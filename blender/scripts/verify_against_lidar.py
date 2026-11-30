@@ -103,7 +103,9 @@ for j in range(ny):
         if model_cov or inside:
             uni_o += 1
             inter_o += model_cov and inside
-        if model_cov and lidar_cov and inside and near_footprint(x, y, 1.5) is False:
+        # roof residual only on flat-ish DSM cells: a cell straddling an internal height step mixes two levels
+        nb = [dsm["z"][jj * nx + ii] for jj in range(max(j - 1, 0), min(j + 2, ny)) for ii in range(max(i - 1, 0), min(i + 2, nx))]
+        if model_cov and lidar_cov and inside and max(nb) - min(nb) < 1.0 and near_footprint(x, y, 1.5) is False:
             r = zm - zd
             residuals.append(r)
             worst.append((abs(r), round(x, 1), round(y, 1), round(zm, 2), round(zd, 2)))
@@ -119,17 +121,16 @@ def pct(a, q):
 worst.sort(reverse=True)
 
 
-def erode(cells):
-    return {(i, j) for (i, j) in cells
-            if all(n in cells for n in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)))}
+def dilate(cells, r=1):
+    return {(i + di, j + dj) for (i, j) in cells for di in range(-r, r + 1) for dj in range(-r, r + 1)}
 
 
-# Edge-tolerant IoU: the 1 m max-surface DSM smears every roof edge outward by up to one cell,
-# so compare interiors (both masks eroded by one cell). Gaps here are real plan errors.
-em, el = erode(cov_m), erode(cov_l)
-iou_eroded = len(em & el) / max(len(em | el), 1)
-only_lidar = sorted(el - em)
-only_model = sorted(em - el)
+# Edge-tolerant comparison: the 1 m max-surface DSM smears every roof edge outward by up to one
+# cell, so only count disagreements more than one cell (8-neighbourhood) away from the other mask.
+# (Eroding both masks does NOT cancel a one-cell offset - it just moves the ring inward.)
+only_lidar = sorted(cov_l - dilate(cov_m))
+only_model = sorted(cov_m - dilate(cov_l))
+iou_eroded = 1 - (len(only_lidar) + len(only_model)) / max(len(cov_m | cov_l), 1)
 result = {
     "cells_compared": len(residuals),
     "roof_residual_median_abs": round(pct(abs_r, 0.5), 3) if abs_r else None,
@@ -137,9 +138,9 @@ result = {
     "roof_bias_median": round(sorted(residuals)[len(residuals) // 2], 3) if residuals else None,
     "iou_lidar": round(inter / max(uni_l, 1), 4),
     "iou_osm": round(inter_o / max(uni_o, 1), 4),
-    "iou_lidar_interior": round(iou_eroded, 4),
-    "interior_cells_lidar_only": len(only_lidar),
-    "interior_cells_model_only": len(only_model),
+    "iou_lidar_tolerant": round(iou_eroded, 4),
+    "cells_lidar_only_beyond_1m": len(only_lidar),
+    "cells_model_only_beyond_1m": len(only_model),
     "lidar_only_sample_xy": [(round(dsm["x0"] + i * c, 1), round(dsm["y0"] + j * c, 1)) for i, j in only_lidar[:: max(len(only_lidar) // 12, 1)]][:12],
     "model_only_sample_xy": [(round(dsm["x0"] + i * c, 1), round(dsm["y0"] + j * c, 1)) for i, j in only_model[:: max(len(only_model) // 12, 1)]][:12],
     "model_max_z": round(max(v.z for v in verts), 2),
