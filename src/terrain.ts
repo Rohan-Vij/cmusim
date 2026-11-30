@@ -16,6 +16,20 @@ const GROUND_COLOURS: Record<string, string> = {
   sidewalk: '#cbc5ba',
   path: '#d4cbbb',
   steps: '#b8afa1',
+  // hand-authored landscape surfaces (data/landscape/*.json)
+  lawn: '#7fb35a',
+  planting: '#5d7f3e',
+  mulch: '#6e4f37',
+  pavers_light: '#d9d0c0',
+  pavers_dark: '#9d958b',
+  brick_pavers: '#a8604a',
+  concrete: '#cfcbc3',
+  asphalt: '#585a5f',
+  gravel: '#c9bea6',
+  stone: '#b3aa98',
+  crosswalk: '#e9e7e1',
+  sports: '#4f9a52',
+  wood_deck: '#9a7350',
 };
 
 /** Heightfield in the local frame with bilinear sampling. */
@@ -24,6 +38,7 @@ export class Terrain {
   private readonly h: Float32Array;
   private readonly t: Meta['terrain'];
 
+  /** `ground` = OSM ground cover then hand-authored landscape surfaces (drawn in order, later on top). */
   constructor(meta: Meta, heights: Float32Array, ground: GroundFeature[]) {
     this.h = heights;
     this.t = meta.terrain;

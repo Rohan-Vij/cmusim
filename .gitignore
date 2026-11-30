@@ -17,3 +17,6 @@ blender/reference/
 
 .DS_Store
 Thumbs.db
+
+# Generated landscaping context packs (rebuild with pipeline/landscape_context.py)
+data/landscape/_context/

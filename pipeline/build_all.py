@@ -5,7 +5,9 @@ from datetime import datetime, timezone
 
 import build_buildings
 import build_ground
+import build_landscape
 import build_terrain
+import build_trees
 import fetch_lidar
 import fetch_osm
 import lidar_points
@@ -20,6 +22,9 @@ def main():
         lidar_points.build_cache()
     build_buildings.main()
     build_ground.main()
+    build_trees.main()
+    if not build_landscape.main():
+        print("landscape validation errors (see above)")
     meta = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "origin": {"lat": ORIGIN_LAT, "lon": ORIGIN_LON},

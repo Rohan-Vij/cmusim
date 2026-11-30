@@ -3,6 +3,7 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { BuildingMeshes } from './buildings';
 import { loadAll } from './data';
 import { DebugView } from './debug';
+import { buildLandscape } from './landscape';
 import { loadModels } from './models';
 import { buildCollider, Player } from './player';
 import { Terrain } from './terrain';
@@ -46,8 +47,11 @@ async function main() {
 
   status.textContent = 'Loading map data…';
   const data = await loadAll();
-  const terrain = new Terrain(data.meta, data.heights, data.ground);
+  const surfaces = data.landscape.surfaces.map((s) => ({ cls: s.type, rings: s.rings }));
+  const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces]);
   scene.add(terrain.mesh);
+  const land = buildLandscape(data.landscape, data.trees, terrain);
+  scene.add(land.group);
 
   status.textContent = 'Loading hand-built models…';
   const models = await loadModels(data.buildings);
@@ -59,11 +63,14 @@ async function main() {
   const player = new Player(camera, document.body, terrain);
   const modelMeshes: THREE.Mesh[] = [];
   for (const m of models) m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelMeshes.push(o as THREE.Mesh); });
-  player.collider = buildCollider([procedural.mesh, ...modelMeshes]);
-  // Spawn on the Tepper Quad lawn looking north-east toward the Tepper Building.
+  player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders]);
+  // Spawn point / fixed viewpoint: ?x=&y=&heading=&pitch=&alt=(m above ground, implies fly)
   const sx = Number(params.get('x') ?? 0), sy = Number(params.get('y') ?? 0);
   player.spawn(sx, sy, Number(params.get('heading') ?? 20));
-  player.fly = params.has('fly');
+  player.fly = params.has('fly') || params.has('alt');
+  if (params.has('alt')) player.feet.y += Number(params.get('alt'));
+  if (params.has('pitch')) camera.rotation.x = THREE.MathUtils.degToRad(Number(params.get('pitch')));
+  if (params.has('nohud')) for (const id of ['hud', 'crosshair']) document.getElementById(id)!.hidden = true;
 
   const debug = new DebugView(procedural, models);
   if (params.has('debug')) debug.toggle(true);

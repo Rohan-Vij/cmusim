@@ -53,6 +53,16 @@ export interface Meta {
 
 export interface GroundFeature { cls: string; rings: XY[][] }
 
+export interface Tree { id: string; x: number; y: number; h: number; r: number; kind: 'deciduous' | 'conifer' | 'ornamental'; species?: string }
+
+export interface Landscape {
+  surfaces: { id: string; type: string; rings: XY[][] }[];
+  lines: { id: string; type: string; path: XY[]; height: number; width: number; closed: boolean }[];
+  steps: { id: string; bottom: XY[]; top: XY[]; risers: number; zBottom?: number; zTop?: number; material: string }[];
+  objects: { id: string; type: string; x: number; y: number; heading: number }[];
+  areas: { area: string; title: string; boundary: XY[] }[];
+}
+
 const base = import.meta.env.BASE_URL;
 
 async function json<T>(path: string): Promise<T> {
@@ -67,7 +77,12 @@ export async function loadAll() {
     json<{ buildings: Building[] }>('data/buildings.json'),
     json<{ features: GroundFeature[] }>('data/ground.json'),
   ]);
-  const r = await fetch(`${base}data/${meta.terrain.file}`);
+  const [r, trees, landscape] = await Promise.all([
+    fetch(`${base}data/${meta.terrain.file}`),
+    json<{ trees: Tree[] }>('data/trees.json').catch(() => ({ trees: [] as Tree[] })),
+    json<Landscape>('data/landscape.json').catch(
+      () => ({ surfaces: [], lines: [], steps: [], objects: [], areas: [] }) as Landscape),
+  ]);
   const heights = new Float32Array(await r.arrayBuffer());
-  return { meta, buildings: buildings.buildings, ground: ground.features, heights };
+  return { meta, buildings: buildings.buildings, ground: ground.features, heights, trees: trees.trees, landscape };
 }

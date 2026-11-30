@@ -9,13 +9,15 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "data": "cd pipeline && uv run python build_all.py",
-    "data:fetch": "cd pipeline && uv run python fetch_osm.py && uv run python fetch_lidar.py"
+    "data:fetch": "cd pipeline && uv run python fetch_osm.py && uv run python fetch_lidar.py",
+    "model:compress": "gltf-transform meshopt public/models/tepper.raw.glb public/models/tepper.glb"
   },
   "dependencies": {
     "three": "^0.187.0",
     "three-mesh-bvh": "^0.10.0"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
     "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
