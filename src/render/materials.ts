@@ -1,13 +1,28 @@
 import * as THREE from 'three';
 
 /**
- * Material factory — the single place materials are created, so shading can evolve
+ * Material factory â€” the single place materials are created, so shading can evolve
  * (wetness, snow, wind sway, night lights, PBR detail) without touching geometry code.
  * Geometry modules (buildings.ts, terrain.ts, landscape.ts, models.ts) call these.
  * Shared env uniforms for shaders: import { envUniforms } from '../env'.
  */
 
 export const FACADE = { floorH: 3.6, bayW: 3.0 };
+
+/**
+ * Surface category, used by finalizeMaterial to decide how a material responds to weather
+ * (wetness darkening/reflections, snow on up-facing surfaces, wind sway) and lighting.
+ */
+export type SurfaceKind = 'ground' | 'facade' | 'hard' | 'foliage' | 'trunk' | 'glass' | 'emissive';
+
+/**
+ * EVERY material in the scene must pass through here once after creation (any module may call it).
+ * The render owner implements weather response / shadow-system setup here.
+ * Baseline: no-op. Must be idempotent and must not replace the material object.
+ */
+export function finalizeMaterial<T extends THREE.Material>(mat: T, _kind: SurfaceKind): T {
+  return mat;
+}
 
 /** Procedural-building facade: vertex colours + window grid on walls (uv.x >= 0), roofs get uv = -1. */
 export function facadeMaterial(): THREE.MeshStandardMaterial {
@@ -28,30 +43,31 @@ export function facadeMaterial(): THREE.MeshStandardMaterial {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.27, 0.33), win * 0.85);
         }`);
   };
-  return mat;
+  return finalizeMaterial(mat, 'facade');
 }
 
 /** Terrain: ground-cover texture (see src/groundcover.ts) on the heightfield. */
 export function terrainMaterial(map: THREE.Texture): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0 });
+  return finalizeMaterial(new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0 }), 'ground');
 }
 
 export type LandscapeKind = 'line' | 'step' | 'object';
 
 /** Landscape geometry (walls/hedges/fences, stairs, street furniture): vertex-coloured. */
 export function landscapeMaterial(kind: LandscapeKind): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: kind === 'object' ? 0.75 : 0.9, flatShading: true });
+  return finalizeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: kind === 'object' ? 0.75 : 0.9, flatShading: true }), 'hard');
 }
 
 /** Trees: trunks and foliage (foliage gets per-instance colours). */
 export function treeMaterials() {
   return {
-    trunk: new THREE.MeshStandardMaterial({ color: '#5b4636', roughness: 1, flatShading: true }),
-    leaf: new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }),
+    trunk: finalizeMaterial(new THREE.MeshStandardMaterial({ color: '#5b4636', roughness: 1, flatShading: true }), 'trunk'),
+    leaf: finalizeMaterial(new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), 'foliage'),
   };
 }
 
 /** Hook for hand-built glTF models: upgrade their imported materials in place. */
-export function upgradeModelMaterial(_mat: THREE.Material): void {
-  // baseline: keep glTF materials as exported
+export function upgradeModelMaterial(mat: THREE.Material): void {
+  // baseline: keep glTF materials as exported; classify glass by name/transparency
+  finalizeMaterial(mat, /glass/i.test(mat.name) ? 'glass' : 'facade');
 }
