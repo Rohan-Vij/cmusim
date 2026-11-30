@@ -80,6 +80,7 @@ dsm, dem = ref["dsm"], ref["dem"]
 nx, ny, c = dsm["nx"], dsm["ny"], dsm["cell"]
 residuals, worst = [], []
 inter = uni_l = inter_o = uni_o = 0
+cov_m, cov_l = set(), set()
 down = mathutils.Vector((0, 0, -1))
 for j in range(ny):
     for i in range(nx):
@@ -92,6 +93,10 @@ for j in range(ny):
         zm = hit[0].z if hit[0] is not None else None
         model_cov = zm is not None and zm - zg > 2.0
         lidar_cov = zd - zg > 2.5
+        if model_cov:
+            cov_m.add((i, j))
+        if lidar_cov:
+            cov_l.add((i, j))
         if model_cov or lidar_cov:
             uni_l += 1
             inter += model_cov and lidar_cov
@@ -112,6 +117,19 @@ def pct(a, q):
 
 
 worst.sort(reverse=True)
+
+
+def erode(cells):
+    return {(i, j) for (i, j) in cells
+            if all(n in cells for n in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)))}
+
+
+# Edge-tolerant IoU: the 1 m max-surface DSM smears every roof edge outward by up to one cell,
+# so compare interiors (both masks eroded by one cell). Gaps here are real plan errors.
+em, el = erode(cov_m), erode(cov_l)
+iou_eroded = len(em & el) / max(len(em | el), 1)
+only_lidar = sorted(el - em)
+only_model = sorted(em - el)
 result = {
     "cells_compared": len(residuals),
     "roof_residual_median_abs": round(pct(abs_r, 0.5), 3) if abs_r else None,
@@ -119,6 +137,11 @@ result = {
     "roof_bias_median": round(sorted(residuals)[len(residuals) // 2], 3) if residuals else None,
     "iou_lidar": round(inter / max(uni_l, 1), 4),
     "iou_osm": round(inter_o / max(uni_o, 1), 4),
+    "iou_lidar_interior": round(iou_eroded, 4),
+    "interior_cells_lidar_only": len(only_lidar),
+    "interior_cells_model_only": len(only_model),
+    "lidar_only_sample_xy": [(round(dsm["x0"] + i * c, 1), round(dsm["y0"] + j * c, 1)) for i, j in only_lidar[:: max(len(only_lidar) // 12, 1)]][:12],
+    "model_only_sample_xy": [(round(dsm["x0"] + i * c, 1), round(dsm["y0"] + j * c, 1)) for i, j in only_model[:: max(len(only_model) // 12, 1)]][:12],
     "model_max_z": round(max(v.z for v in verts), 2),
     "dsm_max_in_footprint": round(max(dsm["z"][j * nx + i] for j in range(ny) for i in range(nx)
                                       if in_footprint(dsm["x0"] + i * c, dsm["y0"] + j * c)), 2),
