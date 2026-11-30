@@ -13,7 +13,12 @@ __pycache__/
 # Blender working files and Google Maps reference captures (reference only, never shipped)
 blender/*.blend
 blender/*.blend1
-blender/reference/
+# reference images and the regenerable lidar dump stay local; notes + modeling scripts are tracked
+blender/reference/**/*.png
+blender/reference/**/*.jpg
+blender/reference/**/*.jpeg
+blender/reference/**/*.webp
+blender/reference/**/ref.json
 
 .DS_Store
 Thumbs.db

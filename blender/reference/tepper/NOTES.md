@@ -1,0 +1,366 @@
+# Tepper Building (David A. Tepper Quadrangle): massing hand-off notes
+
+Massing collection: `TEPPER > TEPPER_MASSING` in `blender/tepper.blend` (45 objects, 816 tris).
+Frame: X = east, Y = north, Z = NAVD88 − 272.0 m, 1 unit = 1 m. Built in place. Every volume's
+bottom sits 1 m below the lowest bare-earth DEM cell under it, so walls already run below grade.
+The massing was regenerated from `massing_src/` (see the end of this file).
+
+## 1. How the plan is organised
+
+The building uses **two plan grids**. Every wall follows one of them:
+
+| Grid | Wall directions (world, CCW from +X / east) | Used by |
+|---|---|---|
+| **A** ("Forbes grid") | 2.6° and 92.6° | Forbes wing (south bar), the north face of the north wing, the high block, all rooftop mech |
+| **B** ("diagonal grid") | 62.5° and 152.5° | atrium/Forum, central tower, west podium and terraces, NW and SE faces of the north wing, the east end of the Forbes wing, the east porch |
+
+Frame conversion (same as `geom.py`): for grid angle θ, `x = u·cosθ − v·sinθ`, `y = u·sinθ + v·cosθ`.
+
+Plan parts: a **Forbes wing** (bar along Forbes Ave, about 107 m E–W), a **north wing** (parallelogram, about 62 m wide,
+with its east face on grid B), and between them the **atrium / Forum** under a glass barrel vault. The vault runs along
+62.5°. Its high NW side has the **central tower**, which steps down to the football field in **podium terraces**.
+The main quad lawn is on the **east**. The football field (Central Catholic) is on the **west**, about 11 m lower than the quad.
+
+## 2. Levels (from lidar roof and terrace elevations; the floor levels are inferred)
+
+| Z (local) | What the lidar shows | Probable level |
+|---|---|---|
+| −3.5 … −1.5 | football-field grade, west and north | garage / lower level (130-car garage under the building) |
+| 2.3 → 6.1 | Forbes Ave sidewalk, rising west → east | Level 1 entries on Forbes (Coulter Welcome Center at about 3.4) |
+| 3.08 / 3.86 | field-side terrace decks (concrete, guardrail) | about L1 floor, outdoors |
+| 8.8 – 9.3 | quad grade (east) | L2 entry from the quad (east porch) |
+| **9.35** | roof of the projecting glass base on Forbes; west podium lower terrace | L2 terrace level |
+| **14.2** | west podium upper terrace; east porch roof (14.14) | L3 |
+| **18.6** | Forbes north roof terrace (green); Coulter pavilion green roof; north-wing roof court | L4 |
+| **22.7** | north-wing court step | L5 |
+| **27.30** | main roof membrane, Forbes and north wings (parapet top about 27.9–28.0) | roof |
+| 28.7 / 29.5 – 30.4 | raised roof bands, mech screens, NE upper block (30.32), SE corner lantern (30.42), west stair tower (30.42) | rooftop |
+| 30.1 → **32.40** crown | atrium glass barrel vault | |
+| **32.82** | Forbes high block and central tower roofs (parapet about 33.4 – 34.0) | penthouse level |
+| 34.38 | clerestory / raised strip on the central tower | top |
+
+Floor-to-floor is about **4.5 m** (9.35 → 14.2 → 18.6 → 22.7 → 27.3). Published: "five stories". This fits L1 to L5
+above the Forbes entry level. The Forbes elevation reads as a 2-storey glass base plus 4 brick storeys. The quad side
+reads as 4–5 storeys because grade there is about 6.5 m higher.
+
+## 3. Materials (identified from imagery and published facts)
+
+- **MAT_Brick**: the main cladding. Custom 21-inch-long Roman brick by Belden Brick, fired in beehive kilns.
+  Warm golden buff in a blend of light, medium and dark units. It references Hornbostel's 1904 buff brick.
+  Long, thin coursing; the panels read as smooth stone from a distance. The base colour is (0.80, 0.66, 0.45).
+- **MAT_Glass**: fritted glass curtain wall and punched windows. The atrium end walls are a Pilkington Planar
+  structural glass wall with glass fins. The vault roof is glass on a light steel grid. The Coulter pavilion,
+  the Forbes base and the SE corner "lantern" are mostly glass.
+- **MAT_MetalPanel**: penthouse / mech enclosures, louvers and screens, roof-edge fascias (light grey).
+- **MAT_RoofMembrane**: highly reflective white membrane, published as "highly reflective roof surfaces".
+- **MAT_GreenRoof**: vegetated roofs on the Coulter pavilion, the Forbes north terrace and the north-wing court.
+- **MAT_Concrete**: field-side terrace decks and retaining walls.
+
+## 4. Elevation by elevation
+
+Face coordinates are world XY of the face's bottom edge, listed as start → end with the outward-normal heading
+(0 = north, 90 = east). Walls run from the object's bottom Z to its top Z.
+
+### 4.1 Forbes Ave / south elevation (`M_ForbesWing`, `M_ForbesBase_South`, `M_CoulterPavilion`, `M_SECornerLantern`, `M_WestStairTower`)
+
+- Main wall: `M_ForbesWing`, heading 177°.
+  - West part (−51.9,−33.7) → (−16.0,−32.1), 36 m.
+  - East part (−0.2,−31.4) → (38.3,−29.6), 38.6 m.
+  - Top 27.30. Sidewalk is about 2.3 (W) to 6 (E), so the wall shows 21–25 m.
+- **Glass base, west half**: `M_ForbesBase_South`, top 9.35. It projects about 2.5–5 m beyond the brick wall.
+  The south face runs (−53.4,−36.0) → (−40,−36.8) → (−28,−37.8) → (−14.5,−38.6) and is slightly skewed (about −4°),
+  so it gets deeper toward the east. Two storeys of glass storefront (L1 + L2). Its roof is a terrace with a glass
+  guardrail. A flat entrance canopy sits at about L1+4 m next to the Coulter entrance.
+- **Coulter Welcome Center pavilion**: `M_CoulterPavilion`, Z 0.2 → 18.65, green roof.
+  - A glass volume with a V-shaped prow toward Forbes. Tip at about (−12.0,−37.2); facets at 149–225°.
+  - It is cut into the brick wing from y = −23.3 to the facade, between x = −17.2 and −0.2.
+  - Above it, the brick wing walls on both sides (x = −14.3…−17.2 skewed, and x = −0.2) and the recess back wall
+    (y = −23.3, heading 180°) rise to 27.3. The facade agent should treat this recess as the full-height glass
+    "welcome" bay that shows on the Forbes elevation.
+- **Upper brick storeys**: 4 storeys (L3–L5 plus the roof storey), about 4.5 m each, with punched windows in horizontal
+  groups of 2–4 units. Lidar cannot resolve the window module; from imagery, bays are about 1.5–1.8 m wide and windows
+  are grouped 3–4 per structural bay of about 9 m. Vertical glass slots break the brick at corners and at the Coulter bay.
+- **Parapet**: flat. Parapet top is about 27.9–28.0, so about 0.6 m above the membrane, and flush with the wall.
+  There is no projecting cornice.
+- **SE corner "lantern"**: `M_SECornerLantern`, a glass-clad box rising to 30.42.
+  - South face (25.5,−30.2) → (38.3,−29.6). Diagonal SE face (38.3,−29.6) → (42.3,−22.0), heading 118°.
+  - It reads as a fully glazed top-floor corner.
+- **West end**: `M_WestStairTower`, Z −1.0 → 30.42, brick. It projects about 6 m west of the wing's west face.
+  - Faces: south 177°, west 267° from (−58.6,−18.6) to (−58.2,−28.9), north 357°.
+  - The wing's west face is heading 267°: (−53.2,−5.1) → (−52.6,−18.3) and (−52.2,−28.6) → (−51.9,−33.7).
+
+### 4.2 East / quad elevation (`M_ForbesWing` east end, `M_Atrium`, `M_AtriumEastPorch`, `M_NorthWing`)
+
+- **Forbes wing east end**: grid B diagonal, heading 118°, (38.3,−29.6) → (55.6,3.4), 37.3 m.
+  It continues as a short end wall at heading 27°, (55.6,3.4) → (40.9,11.1). Brick, 5 storeys above the quad.
+- **Atrium east glass wall**: `M_Atrium`, face heading 118°, (32.8,−4.5) → (45.7,20.3), then (45.7,20.3) → (53.7,35.6).
+  - A full-height structural glass wall with glass fins. Eave at 30.1, under the vault edge.
+  - Its lower 5 m sits behind the porch.
+- **East porch**: `M_AtriumEastPorch`, Z 6.7 → 14.14, glass, heading 117°, (44.3,9.3) → (58.2,35.9), 30 m long, 3.8 m deep.
+  - Main quad entrance at about L2 (grade about 9). Its flat roof (14.14) reads as a deep canopy / terrace.
+- **North wing south face (east of the atrium)**: heading 177°, (53.8,35.7) → (67.3,36.3).
+- **North wing east face**: grid B, heading 117°, (67.3,36.3) → (82.4,65.3), 32.6 m. Brick.
+  The NE corner has a glazed corner on the upper floors (see `M_NorthWing_NEUpper`, roof 30.32).
+
+### 4.3 North elevation (`M_NorthWing`, `M_NorthWing_Court`, `M_NorthWing_CourtStep`, `M_Penthouse_NorthWing`)
+
+- **North face**: heading 357°. Segments (82.4,65.3) → (45.2,63.6), then the court notch, then (31.7,63.0) → (20.4,62.4).
+  Top 27.3. Grade is about 0 (W) to 4 (center) to 9 (E), so the wall shows 6 storeys at the west and about 4 at the east.
+- **Roof court**: a notch at x ≈ 31.7–45.4.
+  - `M_NorthWing_Court`: green roof at 18.65, from the north face back to y ≈ 58.7–59.3.
+  - `M_NorthWing_CourtStep`: about 4 m deeper, roof at 22.68.
+  - So the north face drops to 18.65 over 13.5 m, and the facade agent should add terrace railings there.
+- **Penthouse**: `M_Penthouse_NorthWing` (31.04, metal panel). It sits flush with the north face at x ≈ 45–54 and is
+  14 m deep. On the north elevation it looks like a one-storey taller bay next to the court.
+- **NE upper block**: `M_NorthWing_NEUpper` rises to 30.32 from x ≈ 68 to the NE corner. It is brick and glass and
+  flush with the north and east faces.
+- **NW corner**: grid-B face heading 297°, (20.4,62.4) → (10.3,42.9). This is the north wing's west face toward the field.
+
+### 4.4 West elevation, toward the football field (`M_CentralTower`, `M_WestPodium_L2/L3`, `M_FieldTerrace_West/North`, `M_Atrium`)
+
+- **Central tower NW face**: heading 297°, (10.3,42.9) → (0.6,24.3), 21 m. It is collinear with the north wing's
+  NW face (both at grid-B v = 10.7). Brick. Z −2.2 → 32.82, so it is the tallest face, about 35 m above the field.
+- **Podium**, stepping down from the atrium toward the field:
+  - `M_WestPodium_L3`: roof 14.22, face heading 297°, (4.4,22.3) → (−8.8,−3.1).
+  - `M_WestPodium_L2`: roof 9.35, face heading 298°, (0.6,24.3) → (−13.8,−3.3).
+  - `M_FieldTerrace_West`: deck 3.86, about 6 m wide, outer face (−2.3,32.1) → (−18.4,1.2).
+  - `M_FieldTerrace_North`: deck 3.08 along the Forbes wing's north side, x −45 … −17.5, outer face at y ≈ −0.1…1.2.
+  - `M_FieldTerrace_Ramp`: a sloped concrete ramp continuing the deck west, x −52.5 … −45, top z 3.0 → 0.0
+    (lidar profile). It needs a guardrail.
+- **Atrium west glass wall**: `M_Atrium`, heading 297°, (9.7,19.5) → (2.5,5.7) → (−1.9,−2.8).
+  This is the vault's NW eave wall at about 30.1. The glass shows above the L3 podium roof, between the central tower
+  and the Forbes high block.
+- **Forbes wing north side**:
+  - Main north wall, heading 357°: (−38.9,−4.5) → (−53.2,−5.1), and (12.1,−2.2) → (−27.5,−4.0).
+  - `M_ForbesWing_NorthTerrace`: green roof at 18.64, x −38.9 … −27.5. The north wall drops to L4 there.
+  - `M_ForbesHighBlock` north face sits on top of the wing wall, (12.0,−2.5) → (−27.5,−4.3). It is set back about 0.3 m.
+
+### 4.5 Central element(s)
+
+- **Atrium / Forum vault**: `M_Atrium`, glass.
+  - A shallow barrel vault whose axis runs along 62.5°.
+  - Cross-section in grid B: `z = 32.40 − 0.0096·(v + 15.5)²`. The crown line is at v = −15.5 and z = 32.40.
+    The NW eave is at v = 0.42 (z about 30.1) and the SE eave at v = −31.2 (z about 30.0). Span about 31.6 m, rise about 2.3 m.
+  - The vault ends against the Forbes wing (SW) and the north wing (NE, along a skewed line from B(49.5,−11) to B(55.5,−28.5)).
+  - Small objects at its NE end: `M_AtriumNE_VaultEnd` (31.74) and `M_AtriumNE_EaveStrip` (30.86) are the vault's
+    end / eave pieces where it meets the north wing.
+  - From imagery: a glass grid with ribs across the span, about 3 m bays along the axis. There is a metal fascia band on
+    the SE eave (lidar strip at 29.9–31.0 along v −28…−31).
+- **Central tower**: `M_CentralTower`, brick. Roof 32.82.
+  - Grid-B rectangle u 21.8…47.55, v −10.8…10.72, with a notch at the north corner (u > 42.8, v > 5.96).
+  - It stands at the NW side of the vault and rises one level above the wings.
+  - `M_CentralTower_Clerestory` (34.38, metal / glass) is a raised strip along its SE edge, over the vault
+    (u 24.9…38.1, v −10.8…−7.1).
+- **Forbes high block**: `M_ForbesHighBlock`. Roof 32.82, from 27.3. Grid-A u −27.65…11.9, v −17.7…−3.0,
+  with a notched SW corner. It is set back from Forbes by about 14 m.
+  - From the street it reads as a light-coloured box (metal panel / louver) above the brick parapet: a mechanical
+    penthouse or the top of a tall interior volume. Lidar shows its own rooftop units at 34.0–34.2.
+    It is assigned MAT_Brick on its walls because of this uncertainty; it may be metal panel.
+
+## 5. Rooftop elements
+
+- `M_ForbesWing_RoofStep` (28.72): a raised roof band down the middle of the west Forbes roof.
+- `M_Penthouse_ForbesW` (31.96): a penthouse at x ≈ −47.6 … −43.4.
+- `M_NorthWing_MechSpine` (29.57): a 3 m-wide mech/duct spine along the full north wing at y ≈ 44–49.6.
+- `M_NorthWing_RoofStep_E` (28.82).
+- `M_RoofMech_01…18`: rooftop units and screens, 28.5–30.4 on the wings and 34.0–34.2 on the high block.
+  They were auto-extracted from the lidar as rectangles of at least 4 m² standing more than 0.8 m above the host roof.
+  Treat them as louvered metal enclosures.
+- Parapets are not modelled as separate geometry. Real parapets are about 0.6 m (wings) and about 0.6–1.2 m (32.8 roofs).
+
+## 6. Verification (verify_against_lidar.py, final)
+
+| Metric | Value |
+|---|---|
+| iou_lidar | 0.919 |
+| iou_lidar_interior | 0.884 |
+| interior_cells_lidar_only | 441 |
+| interior_cells_model_only | 402 |
+| roof_residual_median_abs | 0.12 m (meets the target) |
+| roof_residual_p95_abs | 2.60 m |
+| iou_osm | 0.879 |
+
+I checked each gap against the raw REF_lidar points:
+
+- **Lidar-only interior cells are DSM spread plus trees, not missing building.**
+  - Across the six flagged blobs, almost no raw points with height above ground over 2.5 m lie outside the model:
+    0–44 points more than 0.5 m outside and 0–13 more than 1.0 m outside, against about 800–10,000 per blob.
+  - 309 of the 423 lidar-only cells are cells the model does cover. They drop out only because the model mask is eroded.
+    The DSM outline is already about one cell too wide, so eroding both masks by one cell still leaves a one-cell ring
+    at every model edge.
+  - The remaining blobs larger than 8 cells are both trees: one at x 68–77, y 65–68 (points at z about 14, roughly
+    5 m above grade) and one at x 46–54, y 64–66 (irregular points at z 6.5–9.5).
+  - The one real missing structure was the ramp at the west end of the field-side deck. I added it as `M_FieldTerrace_Ramp`.
+- **Model-only interior cells (the 369-cell band at x 19–50, y −1–35) are the atrium glass vault.**
+  - The raw point density there is 4.0 points/m², against 21 points/m² on opaque roofs.
+  - 1,396 of the 1,468 points there lie within 1.5 m of the modelled vault surface.
+  - So the vault is at the right height, and the DSM drops through the glass.
+  - The other small model-only blobs are vault glass or DEM/erosion artifacts. In two of them the model and DSM heights
+    agree (19.0 vs 18.7 and 19.1 vs 18.0).
+- p95 is driven by the same edge spread at internal height steps. I kept the walls where the points put them and did
+  not inflate them to match the DSM.
+
+## 7. Published facts and sources
+
+- 315,000 sq ft; five stories; 600-seat Simmons Auditorium; David & Susan Coulter Welcome Center; multi-use HUB/Forum;
+  a full-height atrium with sweeping stairs; a 7,200 sq ft fitness center; a 130-space garage under the building;
+  reflective and vegetated green roofs; LEED Gold; address 4765 Forbes Ave. Source: CMU Campus Design & Facility
+  Development, https://www.cmu.edu/cdfd/buildings/tepper-quad/index.html
+- Executive and design architect Moore Ruble Yudell; associate Renaissance 3 Architects; engineer Buro Happold; four
+  stories of fritted glass around the atrium; 82,000 sq ft of exterior glass. Source: CMU news and fact sheet,
+  https://www.cmu.edu/tepper/the-intelligent-future/tepper-quad/assets/docs/tepper-quad-fact-sheet.pdf
+- Cladding is 21-inch Roman brick by Belden Brick, beehive-kiln fired, a custom golden-buff blend of light, medium and
+  dark units. Voided-slab floors cut overall building height by 10 ft. Masonry by Franco Associates. Source:
+  https://masonrymagazine.com/blog/2022/02/11/tepper-quad-at-carnegie-mellon-university
+- Pilkington Planar structural glass wall with glass fins; Belden facade brick. Source:
+  https://archello.com/project/tepper-quad-project
+- Elevations come from USGS 3DEP PA_17County_D24 (Apr–May 2024, QL1) point extremes, not the DSM.
+
+## 8. Uncertain or not modelled
+
+- Floor elevations (L1 about 4.8, then about 4.5 m spacing) are inferred from terrace elevations, not drawings.
+- What the 32.8 blocks are made of and used for (penthouse vs. occupied top floor): see 4.5.
+- The vault's exact curve and rib layout. The parabolic fit to the lidar crown and eaves is within about 0.1 m.
+- The vault NE end line is fitted from sparse glass returns (±1 m).
+- The Coulter prow shape and the skewed south face of the Forbes base are traced from points (±0.5 m).
+- Not modelled: the full-height glass recess above the Coulter pavilion (the roof is continuous at 27.3, so it is a
+  facade recess, probably less than 2 m deep); the entrance canopies on Forbes; parapets; the guardrails on the terraces; the garage entrance on the field side.
+
+## 9. Regenerating
+
+The source is in `blender/reference/tepper/massing_src/`:
+
+- `geom.py` holds all measured lines and volumes.
+- `build.py` rebuilds `TEPPER_MASSING`. Run it inside Blender with
+  `exec(open(".../massing_src/build.py").read(), {"__name__": "__b__"})`.
+- `mech.json` holds the auto-extracted rooftop boxes. They were extracted from a build without them, so if you change
+  the main volumes, re-extract them before rebuilding.
+
+## 10. Facade pass 1 (south + west)
+
+Collection `TEPPER > TEPPER_FACADE_SOUTH_WEST`: 113 objects, **9,694 triangles** after modifiers (budget 70k).
+Source: `facade_src/south_west.py`. Run it inside Blender with
+`exec(open(".../facade_src/south_west.py").read(), {"__name__": "__fsw__"})`.
+It is idempotent. The massing edits run once, guarded by the custom property `fsw_done` on each edited object.
+The collection is cleared and rebuilt on every run. All positions are in that file as per-wall `(u, w, z)` numbers.
+
+### How the walls are built
+- Every wall is a `Wall(p0, p1)` frame on the lidar-true massing line.
+  - u runs along p0 → p1. w points outward (to the right of p0 → p1). z is world Z.
+  - Each wall object's `matrix_world` is that frame, so its mesh data is in wall-local coordinates.
+- **Masonry and panel walls** get a skin 0.30 m thick (`D`).
+  - Its outer face sits exactly on the old massing line, so plan and lidar fit are unchanged.
+  - The massing face behind it was pushed in by 0.30 m (see "Massing objects changed" below).
+  - Openings are true holes with 0.30 m reveals: brick jambs, head and sill.
+  - Parapets: the skin rises to 27.90, with an inner face down to the 27.30 roof and a 0.07 m metal coping.
+- **Windows** are one module per size, shared as linked mesh data (`FM_Win_<W>x<H>[_shade]`).
+  - One object per window group, with an Array modifier (constant offset = unit width).
+  - A module contains:
+    - glass recessed 0.18 m
+    - silver mullions at both edges, plus a head frame and a bottom frame
+    - a cast-stone sill that projects 0.05 m
+    - on south and west faces only: a sunshade blade over the head, 0.45 m deep
+- **Curtain walls** where the massing face is already glass (base, Coulter, podium, recess, notch) get no inset.
+  - The glass is the massing face itself.
+  - Mullions (0.06 × 0.10 m), transoms, spandrel and frit bands, and fascias stand proud of it.
+
+### Module sizes and levels
+These were derived from Street View, Google 3D and the lidar.
+
+| Item | Value |
+|---|---|
+| Floor levels, Forbes wing | L2 9.35, L3 13.84, L4 18.33, L5 22.81, roof 27.30 (floor-to-floor 4.49 = 17.95 / 4, matching the window rows in imagery), parapet 27.90 |
+| Field side | L1 about 3.6 (deck 3.08 / 3.86), garage below |
+| Punched windows, Forbes and west | 1.20 m units in groups of 1–10, opening 1.95 m tall, sill 0.45 m above floor |
+| Windows, field side (north) | units of 0.9–1.2 m, no sunshades |
+| Ribbon at L3 on the north face | 2.7 m tall; runs continuously across `N_Terrace` and `N_West` |
+| Glass base on Forbes | mullions about 1.5 m. Vision glass from grade to 8.0, transom at 8.0, frit band 8.0–9.1, metal fascia and cap 9.1–9.5, glass rail 9.5–10.57, planted strip 1.5 m wide behind the rail |
+| East block | panel / brick masonry 12.4 → 27.9 over a two-storey glass base (spandrels 8.8–9.7 and 11.9–12.4) |
+| Coulter pavilion | mullions about 1.5 m, white datum band 6.45–7.15 (the same height as the entrance canopy), transoms at 9.35 / 11.6 / 13.84 / 16.1, white fascia 18.0–18.95 |
+| West stair tower | glass bay stack at the SW corner (3.5 m on the south face, 2.0 m on the west face). Bays at z 1.2–6.4 (entry door), 7.2–12.8, 14.2–21.9 and 22.9–30.75, with white frame edges. The top storey (27.0–30.75) is glazed full width on all three faces. Full-height glass slots: west face u 0.4–1.8, north face u 3.6–5.0. Parapet 30.75 (lidar max 30.7–30.8) |
+
+### Facade materials found in imagery that the massing notes missed
+- The **left bay of the west block** (u 0–20.5 from the SW corner, about x −52 to −32) is clad in smooth light panels, not brick.
+- The same is true of the **west 19 m of the east block** (x −0.2 to about 18.8). Both use `MAT_FacadePanel`.
+- The cream Roman brick (`MAT_Brick`) is on:
+  - the west block east of x ≈ −32 (with a perforated brick screen at u 20.7–22.2, L3)
+  - the east block from x ≈ 18.8 to the SE glass box
+  - all west and field faces
+- **Loggias at L3, boolean-cut 2.4 m deep into `M_ForbesWing`:**
+  - **West block**, u 4.5–18.6. It holds:
+    - a glass box set 0.6 m back (u 4.5–13.2)
+    - a white round column (r 0.3) at u 13.75
+    - an open balcony with a glass rail
+  - **East block**, u 19.4–31.5, glazed at the back, with a projecting brick fin at u 26.1–27.7.
+- **SE glass box**:
+  - It runs u 28.0 → corner and z 18.33 → 27.30, with mullions 1.6 m.
+  - It sits under the 30.42 lantern. The lantern was not modelled here; it is rooftop work.
+- The **canopy** is glass on a white steel frame, which is why the lidar shows only sparse returns.
+  - It is at x −21 … −12.5, projects 2 m past the base face, and spans z 6.55–6.80.
+  - It has a blank sign 0.85 m tall on its front edge and one round column.
+- **Field decks**: cast-stone walls with garage vent slots, which have dark backs, z 0.6–1.8. There is a glass rail on each deck, plus a sloped rail on the ramp.
+- **Podium L2/L3 NW faces** are glass curtain walls with fascias and terrace rails.
+
+### Materials
+Added:
+
+| Material | Base colour | Roughness | Metallic | Notes |
+|---|---|---|---|---|
+| `MAT_CastStone` | (0.78, 0.74, 0.64) | 0.7 | | |
+| `MAT_FacadePanel` | (0.82, 0.80, 0.74) | 0.5 | | |
+| `MAT_MullionSilver` | (0.56, 0.58, 0.60) | 0.35 | 0.7 | |
+| `MAT_SpandrelGlass` | (0.42, 0.55, 0.56) | | | |
+| `MAT_GlassRail` | | | | alpha 0.3, blended, double-sided |
+| `MAT_WhiteSteel` | (0.85, 0.85, 0.83) | | | |
+| `MAT_Void` | (0.035, 0.035, 0.04) | | | |
+
+Changed: **`MAT_Glass`** (shared by every glass object) is now dark blue-grey: (0.10, 0.14, 0.18), roughness 0.06, metallic 0.25, double-sided.
+
+### Massing objects changed (names kept)
+- **`M_ForbesWing`**:
+  - The north face (12.11,−2.15)→(−27.5,−3.95) was split at x = −0.9 and x = −1.9. East of −0.9 it is not inset; −0.9 … −1.9 is a short transition inside the atrium.
+  - Faces inset 0.30 m:
+    - the west face south of the stair tower
+    - both Forbes faces
+    - the north face west of x −1.9
+    - the west wall of the L4 terrace notch
+    - the north face west part
+    - the west face north of the stair tower
+  - Material set to `MAT_Glass` on:
+    - the Coulter recess faces (e5–e8)
+    - the east side wall and back wall of the L4 terrace notch
+  - Two loggia boolean cuts at L3, applied. The cut faces carry materials: glass at the back, metal soffit, concrete floor.
+- Inset 0.30 m on their outward faces:
+  - `M_WestStairTower`: S, W, N
+  - `M_ForbesWing_NorthTerrace`: N
+  - `M_FieldTerrace_North`: N
+  - `M_FieldTerrace_West`: NW
+- **`M_WestPodium_L2`, `M_WestPodium_L3`**: the NW face was set to `MAT_Glass`.
+- To re-run the edits from scratch, regenerate the massing (`massing_src/build.py`) and then run the facade script.
+
+### Verification
+- **Lidar** (`verify_against_lidar.py`, whole TEPPER collection): tolerant IoU 0.982, roof residual median 0.08 m, p95 0.72 m, model-only cells beyond 1 m = 0. This is no regression.
+  - A first canopy, 15 m wide and opaque, produced 7 model-only cells. It was narrowed to the lidar-supported extent and made glass.
+- **Street View.** A Blender camera was placed at the pano position, 1.6 m above `REF_terrain`, and rendered at the same heading and pitch.
+  - Google's `fov=80` in a 1536 × 639 window is about 132° horizontal.
+  - Viewpoints compared:
+    - 4763 Forbes, pano (−35.8, −52.3), heading 0: west block and base
+    - 4818 Forbes, (15.0, −50.3), heading 355: east block
+    - 4800 Forbes, (−5.2, −51.1), heading 10: Coulter and recess
+    - 4720 Forbes, (−65.6, −53.6), heading 15: stair tower and west corner
+    - S Neville St, (−87.4, −6.9), heading 95, eye at z −11.0: west face and stair tower from the field-level street
+  - Window rows, base height and the tower bay levels line up within about one window head.
+  - The field (north) faces have no Street View. They were checked against Google 3D views from the NW and N only, so their window layout is the least certain part of this pass.
+
+### For the next agents, at the corners
+- **SE corner, (38.35, −29.64), with the east agent.**
+  - The south face ends there as follows, with z ranges:
+    - the SE glass box, 18.33–27.30 (glass flush at w = 0)
+    - brick, 12.4–18.33
+    - a glass base, 3–12.4, set back 0.15 m
+  - Because e9 was inset, the massing vertex moved about 0.35 m NE along the diagonal face. Three small `FSW_Corner_SE_*` filler quads close the notch on the diagonal's line.
+  - If you inset the diagonal face, delete or adjust those fillers. Wrap the glass box and lantern around the diagonal.
+- **Coulter recess (−0.2 … −17.2, y −23.3 … −32).** It is glass with mullions plus a fascia 26.9–27.9. The roof above is not touched.
+- **North face at x −1.9 (atrium / podium junction).** My `N_Mid` skin stops at x −1.9, where the atrium west glass wall meets the wing. The massing north face east of −0.9 is not inset.
+- **The central tower NW face, the atrium west glass and all rooftop objects are untouched**, including the lantern, the high block (32.82) and the stair-tower roof surface. The tower parapet is mine.
+- The north wing's NW face and the north elevation are untouched. The `N_*` walls here are the **Forbes wing's** field-facing north side only (x −53 … −1.9).
