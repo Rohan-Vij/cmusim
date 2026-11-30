@@ -1,0 +1,18 @@
+[project]
+name = "cmusim-pipeline"
+version = "0.1.0"
+description = "OSM + USGS lidar -> buildings/terrain data for the CMU simulator"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "laspy[lazrs]>=2.5",
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "shapely>=2.0",
+    "pyproj>=3.6",
+    "rasterio>=1.4",
+    "requests>=2.32",
+    "pillow>=10.4",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,23 @@
+{
+  "generated": "2026-11-30T21:44:54+00:00",
+  "origin": {
+    "lat": 40.445,
+    "lon": -79.9455
+  },
+  "crs": "+proj=tmerc +lat_0=40.445 +lon_0=-79.9455 +k=1 +ellps=GRS80 +units=m",
+  "elevOffset": 272.0,
+  "halfSize": 250.0,
+  "lidar": "PA_17County_D24",
+  "terrain": {
+    "file": "terrain.bin",
+    "nx": 581,
+    "ny": 581,
+    "cell": 1.0,
+    "x0": -290.0,
+    "y0": -290.0,
+    "min": -23.596893310546875,
+    "max": 21.596466064453125,
+    "source": "USGS 3DEP PA_17County_D24 OPR DEM 0.5 m (2024), bilinear to 1 m",
+    "missingFraction": 0.0
+  }
+}

@@ -1,0 +1,37 @@
+"""Run the full data pipeline: fetch (cached) -> terrain -> lidar points -> buildings -> ground -> meta."""
+import json
+import sys
+from datetime import datetime, timezone
+
+import build_buildings
+import build_ground
+import build_terrain
+import fetch_lidar
+import fetch_osm
+import lidar_points
+from config import ELEV_OFFSET, HALF_SIZE_M, LIDAR_PROJECT, ORIGIN_LAT, ORIGIN_LON, OUT, RAW
+
+
+def main():
+    fetch_osm.main(force="--refresh-osm" in sys.argv)
+    fetch_lidar.main()
+    terrain = build_terrain.main()
+    if "--rebuild-points" in sys.argv or not (RAW / "points_above.npz").exists():
+        lidar_points.build_cache()
+    build_buildings.main()
+    build_ground.main()
+    meta = {
+        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "origin": {"lat": ORIGIN_LAT, "lon": ORIGIN_LON},
+        "crs": f"+proj=tmerc +lat_0={ORIGIN_LAT} +lon_0={ORIGIN_LON} +k=1 +ellps=GRS80 +units=m",
+        "elevOffset": ELEV_OFFSET,
+        "halfSize": HALF_SIZE_M,
+        "lidar": LIDAR_PROJECT,
+        "terrain": terrain,
+    }
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=2))
+    print("wrote", OUT / "meta.json")
+
+
+if __name__ == "__main__":
+    main()

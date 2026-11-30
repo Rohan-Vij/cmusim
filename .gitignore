@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.vite/
+
+# Raw downloads (OSM cache, lidar LAZ/DEM/DSM tiles) are reproducible via `npm run data`
+data/raw/
+
+# Python
+pipeline/.venv/
+__pycache__/
+*.pyc
+
+# Blender working files and Google Maps reference captures (reference only, never shipped)
+blender/*.blend
+blender/*.blend1
+blender/reference/
+
+.DS_Store
+Thumbs.db
