@@ -44,6 +44,36 @@ def building_mask(xs, ys):
     return shapely.contains_xy(union, gx, gy)
 
 
+def classify_evergreen(trees):
+    """Leaf-off flight: bare deciduous crowns return few points, evergreen needles return many.
+
+    A tree is a conifer when the above-ground return density in its upper crown is well above
+    the population median and the crown isn't broad. Crown shape alone misfires leaf-off
+    (bare deciduous trees look tall and narrow).
+    """
+    from scipy.spatial import cKDTree
+
+    import lidar_points
+    pts = lidar_points.load()
+    if not len(pts["x"]) or not trees:
+        return
+    kd = cKDTree(np.stack([pts["x"], pts["y"]], 1))
+    hag = pts["hag"]
+    dens = []
+    for t in trees:
+        r = max(min(t["r"], 3.0), 1.2)
+        idx = kd.query_ball_point([t["x"], t["y"]], r)
+        upper = [k for k in idx if hag[k] > 0.4 * t["h"]]
+        dens.append(len(upper) / (np.pi * r * r))
+    med = float(np.median(dens))
+    for t, d in zip(trees, dens):
+        t["density"] = round(d, 1)
+        if d > 2.2 * med and t["r"] < 0.35 * t["h"] and t["h"] > 5:
+            t["kind"] = "conifer"
+    n = sum(t["kind"] == "conifer" for t in trees)
+    print(f"evergreen classification: median crown density {med:.1f} pts/m², {n} conifers")
+
+
 def main():
     r = rasters.load()
     if "dsm" not in r:
@@ -75,9 +105,10 @@ def main():
         rad = float(np.sqrt(area / np.pi))
         rad = min(max(rad, 1.2), 0.45 * h + 2.0)
         x, y = float(xs[i]), float(ys[j])
-        kind = "conifer" if (h > 8 and rad < 0.18 * h) else "deciduous"
+        kind = "deciduous"  # refined by classify_evergreen()
         trees.append({"id": f"t{k}", "x": round(x, 2), "y": round(y, 2), "h": round(h, 1), "r": round(rad, 1),
                       "z": round(float(rasters.sample(r["dem"], x, y)) - ELEV_OFFSET, 2), "kind": kind})
+    classify_evergreen(trees)
     data = {"source": "lidar CHM (USGS 3DEP PA_17County_D24, leaf-off 2024)", "trees": trees}
     (OUT / "trees.json").write_text(json.dumps(data, separators=(",", ":")))
     (RAW / "trees.json").write_text(json.dumps(data))

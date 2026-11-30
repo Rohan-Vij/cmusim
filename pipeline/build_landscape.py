@@ -32,7 +32,8 @@ SURFACE_TYPES = {"lawn", "planting", "mulch", "pavers_light", "pavers_dark", "br
                  "asphalt", "gravel", "stone", "water", "crosswalk", "sports", "wood_deck"}
 LINE_TYPES = {"hedge", "wall", "seat_wall", "retaining_wall", "fence", "railing", "curb", "planter_edge", "bollard_row"}
 OBJECT_TYPES = {"bench", "lamp", "bollard", "bike_rack", "trash", "planter", "table", "chair", "umbrella",
-                "sign", "flagpole", "sculpture", "boulder", "shrub", "light_post_tall", "fire_hydrant", "bus_shelter"}
+                "sign", "flagpole", "sculpture", "boulder", "shrub", "light_post_tall", "fire_hydrant", "bus_shelter",
+                "traffic_signal", "kiosk", "bike_repair_station"}
 TREE_KINDS = {"deciduous", "conifer", "ornamental"}
 
 
@@ -120,7 +121,8 @@ def validate(spec, buildings, rep):
         if path is None:
             continue
         h, w = float(l.get("height", 0.9)), float(l.get("width", 0.4))
-        if not (0.05 <= h <= 6) or not (0.02 <= w <= 4):
+        max_h = 15 if l["type"] == "retaining_wall" else 6
+        if not (0.05 <= h <= max_h) or not (0.02 <= w <= 4):
             rep.err(f"{ctx}: height {h} / width {w} out of range")
         if buildings is not None and LineString(path).within(buildings):
             rep.warn(f"{ctx}: entirely inside a building footprint")
