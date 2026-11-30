@@ -759,10 +759,11 @@ def build():
 
     # ---------------- corner fillers where an inset face meets a face that was not inset
     c = (38.35, -29.64)                                                  # SE corner (east agent's diagonal face)
-    v = moved_vertex("M_ForbesWing", c)
-    filler("Corner_SE_glass", coll, c, v, FL["L4"], FL["R"], "MAT_Glass", (0.89, -0.46))
-    filler("Corner_SE_brick", coll, c, v, EB, FL["L4"], "MAT_Brick", (0.89, -0.46))
-    filler("Corner_SE_base", coll, c, v, 3.0, EB, "MAT_Glass", (0.89, -0.46))
+    if not M["M_ForbesWing"].get("fne_done"):            # pass 2 (north_east.py) insets + skins the diagonal itself
+        v = moved_vertex("M_ForbesWing", c)
+        filler("Corner_SE_glass", coll, c, v, FL["L4"], FL["R"], "MAT_Glass", (0.89, -0.46))
+        filler("Corner_SE_brick", coll, c, v, EB, FL["L4"], "MAT_Brick", (0.89, -0.46))
+        filler("Corner_SE_base", coll, c, v, 3.0, EB, "MAT_Glass", (0.89, -0.46))
     c = (-15.96, -32.11)                                                 # west block / Coulter recess return
     filler("Corner_RecessW", coll, c, moved_vertex("M_ForbesWing", c), 18.6, PAR, "MAT_Brick", (0.86, 0.51))
     c = (-38.37, -15.96)                                                 # L4 terrace notch, back-wall corner
