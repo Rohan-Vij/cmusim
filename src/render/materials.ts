@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Material factory â€” the single place materials are created, so shading can evolve
+ * Material factory — the single place materials are created, so shading can evolve
  * (wetness, snow, wind sway, night lights, PBR detail) without touching geometry code.
  * Geometry modules (buildings.ts, terrain.ts, landscape.ts, models.ts) call these.
  * Shared env uniforms for shaders: import { envUniforms } from '../env'.
