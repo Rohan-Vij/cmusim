@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { Building } from './data';
+import { upgradeModelMaterial } from './render/materials';
 
 /**
  * Hand-built hero models (Blender -> glTF). Models are authored in the shared local
@@ -16,7 +17,9 @@ export async function loadModels(buildings: Building[]) {
       const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}${b.model}`);
       gltf.scene.traverse((o) => {
         const m = o as THREE.Mesh;
-        if (m.isMesh) m.castShadow = m.receiveShadow = true;
+        if (!m.isMesh) return;
+        m.castShadow = m.receiveShadow = true;
+        for (const mat of Array.isArray(m.material) ? m.material : [m.material]) upgradeModelMaterial(mat);
       });
       gltf.scene.name = `model:${b.id}`;
       out.push({ building: b, root: gltf.scene });

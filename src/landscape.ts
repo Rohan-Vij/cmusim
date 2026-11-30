@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Landscape, Tree, XY } from './data';
+import { landscapeMaterial, treeMaterials } from './render/materials';
 import type { Terrain } from './terrain';
 
 // Everything here is built in three.js coords: X = east, Y = up, Z = -north.
@@ -44,7 +45,7 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain)
         top || za + l.height, top || zb + l.height, c);
     }
   }
-  const lineMesh = lineGeo.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }));
+  const lineMesh = lineGeo.mesh(landscapeMaterial('line'));
   if (lineMesh) { group.add(lineMesh); colliders.push(lineMesh); }
 
   // ---- steps (one solid block per tread)
@@ -60,7 +61,7 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain)
       stepGeo.prism(quad, Math.min(zB, zT) - 0.6, zB + (zT - zB) * t1, c);
     }
   }
-  const stepMesh = stepGeo.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }));
+  const stepMesh = stepGeo.mesh(landscapeMaterial('step'));
   if (stepMesh) { group.add(stepMesh); colliders.push(stepMesh); }
 
   // ---- street furniture (instanced per type)
@@ -76,7 +77,7 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain)
       }
     }
   }
-  const objMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, flatShading: true });
+  const objMat = landscapeMaterial('object');
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   for (const [type, items] of byType) {
     const geo = OBJECT_GEOS[type]?.() ?? OBJECT_GEOS.sculpture();
@@ -102,8 +103,7 @@ function buildTrees(trees: Tree[], ground: (x: number, y: number) => number) {
   const trunkGeo = new THREE.CylinderGeometry(0.6, 1, 1, 6).translate(0, 0.5, 0);
   const crownGeo = new THREE.IcosahedronGeometry(1, 1);
   const coneGeo = new THREE.ConeGeometry(1, 1, 8).translate(0, 0.5, 0);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#5b4636', roughness: 1, flatShading: true });
-  const leafMat = new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true });
+  const { trunk: trunkMat, leaf: leafMat } = treeMaterials();
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, trees.length);
   const decid = trees.filter((t) => t.kind !== 'conifer');
   const conif = trees.filter((t) => t.kind === 'conifer');

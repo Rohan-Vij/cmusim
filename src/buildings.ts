@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Building, HeightSource, Part, XY, XYZ } from './data';
+import { facadeMaterial } from './render/materials';
 
 export const SOURCE_COLOURS: Record<HeightSource | 'model', string> = {
   override: '#9b59d0',
@@ -18,8 +19,6 @@ export const SOURCE_LABELS: Record<HeightSource | 'model', string> = {
   model: 'Hand-built Blender model',
 };
 
-const FLOOR_H = 3.6;   // stylized window rhythm
-const BAY_W = 3.0;
 
 /** One merged mesh for all procedural buildings (those without a hand-built model). */
 export class BuildingMeshes {
@@ -119,26 +118,4 @@ function addFace(ring: XYZ[], holes: XYZ[][], c: THREE.Color, emit: Emit, up: bo
     const [p, q, r] = ccw === up ? [A, B, D] : [A, D, B];
     emit(p, c, -1, -1); emit(q, c, -1, -1); emit(r, c, -1, -1);
   }
-}
-
-/** Vertex-coloured standard material with a procedural window grid on walls (uv.x >= 0). */
-function facadeMaterial() {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.0 });
-  const uniforms = { uWindows: { value: 1 } };
-  mat.userData.uniforms = uniforms;
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uWindows = uniforms.uWindows;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFacade;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFacade = uv;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vFacade;\nuniform float uWindows;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        if (uWindows > 0.5 && vFacade.x >= 0.0 && vFacade.y > 1.2) {
-          vec2 cell = vec2(fract(vFacade.x / ${BAY_W.toFixed(1)}), fract((vFacade.y - 0.9) / ${FLOOR_H.toFixed(1)}));
-          float win = step(0.18, cell.x) * step(cell.x, 0.82) * step(0.28, cell.y) * step(cell.y, 0.82);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.27, 0.33), win * 0.85);
-        }`);
-  };
-  return mat;
 }
