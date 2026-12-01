@@ -10,7 +10,12 @@ Outputs
                    style: solid | dashed | double | double_dashed;  colour: white | yellow
      "crosswalks": [{"a": [x,y], "b": [x,y], "width", "style"}]   a->b = the pedestrian path across the road;
                    style: zebra (continental bars) | lines (two transverse lines) | ladder (both)
-     "curbs":      [{"path"}]   road edge where it meets the sidewalk; the roadway is on the LEFT of the path
+     "curbs":      [{"path", "closed"?, "drops"?}]   the major carriageway's edge (rounded corner returns at
+                   junctions), one continuous line per kerb run; the roadway is on the LEFT of the path.
+                   "drops": [[s0, s1, "crosswalk" | "driveway"], ...] arc-length intervals (m) where the kerb
+                   is dropped flush (curb ramp at a crosswalk, apron at a driveway mouth). Crosswalk drops
+                   also get a tactile warning pad (ground class "tactile") behind the kerb unless a
+                   landscape spec already has one there.
      "fixtures":   [{"type": "manhole" | "drain", "x", "y", "heading"}]
 
 Carriageway widths come from OSM width/lanes/cycleway/parking tags. Area specs
@@ -48,9 +53,11 @@ MAJOR = set(LANE_W)
 DRIVABLE = MAJOR | {"service"}
 PAVED_PATH = {"footway", "path", "cycleway", "steps", "pedestrian"}
 ORDER = ["grass", "forest", "scrub", "sand", "water", "paved_area", "parking", "pitch",
-         "road", "sidewalk", "path", "steps"]
+         "road", "sidewalk", "path", "steps", "tactile"]
 BIKE_W, PARK_W, GUTTER = 1.6, 2.4, 0.6
 CORNER_R = 3.0          # curb radius at intersections (closing of the carriageway union)
+DROP_PAD = 0.3          # a kerb drop extends this far past each side of the crosswalk / driveway
+TACTILE_DEPTH, TACTILE_BACK = 0.6, 0.2   # warning pad depth, and its offset behind the kerb line (m)
 LANDSCAPE_DIR = ROOT / "data" / "landscape"
 
 
@@ -172,14 +179,20 @@ def compass_side(line, side):
 
 
 def load_street_specs():
-    roads, suppress = [], []
+    roads, suppress, tactile = [], [], []
     if not LANDSCAPE_DIR.exists():
-        return roads, suppress
+        return roads, suppress, tactile
     for path in sorted(LANDSCAPE_DIR.glob("*.json")):
         try:
             spec = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             continue
+        for sf in spec.get("surfaces", []):
+            if sf.get("type") == "tactile" and sf.get("polygon"):
+                try:
+                    tactile.append(Polygon(sf["polygon"]).buffer(0))
+                except Exception:
+                    pass
         st = spec.get("streets") or {}
         for r in st.get("roads", []):
             try:
@@ -191,7 +204,7 @@ def load_street_specs():
                 suppress.append((Polygon(s["polygon"]).buffer(0), set(s.get("what") or ["markings", "crosswalks", "curbs", "fixtures"])))
             except Exception:
                 pass
-    return roads, suppress
+    return roads, suppress, tactile
 
 
 def apply_road_overrides(way_id, name, line, prof, overrides):
@@ -243,7 +256,29 @@ def _hash(*a):
     return zlib.crc32("|".join(map(str, a)).encode()) / 0xFFFFFFFF
 
 
-def build_streets(osm, clip, overrides, suppress):
+def _drop_intervals(line, zones, tree):
+    """Arc-length intervals [s0, s1, kind] where `line` runs through the drop zones (merged, sorted)."""
+    out = []
+    for k in tree.query(line):
+        poly, kind = zones[k]
+        for seg in _lines(line.intersection(poly)):
+            if seg.length < 0.2:
+                continue
+            sm = line.project(seg.interpolate(0.5, normalized=True))
+            out.append([max(sm - seg.length / 2, 0.0), min(sm + seg.length / 2, line.length), kind])
+    out.sort()
+    merged = []
+    for a, b, kind in out:
+        if merged and a <= merged[-1][1] + 0.5:
+            merged[-1][1] = max(merged[-1][1], b)
+            if kind == "crosswalk":
+                merged[-1][2] = "crosswalk"
+        else:
+            merged.append([a, b, kind])
+    return [[round(a, 2), round(b, 2), kind] for a, b, kind in merged]
+
+
+def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
     roads = []   # {id, name, hw, line, prof, poly}
     for w in osm.ways.values():
         t = w.get("tags", {})
@@ -428,25 +463,58 @@ def build_streets(osm, clip, overrides, suppress):
         side = -1 if d == "backward" else (+1 if d == "forward" else (+1 if s > r["line"].length / 2 else -1))
         stop_bar(r, s, side, 0.0)
 
-    # curbs: carriageway edge alongside major roads, gapped at driveways, crossings, parking lots
-    lots = [osm.way_polygon(w) for w in osm.ways.values() if w.get("tags", {}).get("amenity") == "parking"]
+    # curbs: the edge of the major carriageway, closed with CORNER_R so junctions get rounded corner
+    # returns. One continuous kerb per edge run: crosswalks and driveway mouths (minor drivable ways
+    # joining it) drop it flush instead of cutting it, so there are no gaps, overlaps or loose ends
+    # except where a building or a spec suppression zone really interrupts it.
     buildings = [osm.way_polygon(w) for w in osm.ways.values() if "building" in w.get("tags", {})]
-    major_zone = unary_union([r["line"].buffer(r["prof"]["width"] / 2 + 0.8, cap_style="flat") for r in major])
-    gaps = unary_union([cw_union.buffer(0.4)] + [p.buffer(0.8) for p in lots if p is not None] +
-                       [p for p in buildings if p is not None])
-    curbs = []
-    for piece in _lines(shapely.line_merge(carriage.boundary.intersection(major_zone).difference(gaps))):
+    major_carriage = unary_union([r["poly"] for r in major])
+    major_carriage = major_carriage.buffer(CORNER_R, join_style="round").buffer(-CORNER_R, join_style="round").intersection(clip)
+    cuts = [p for p in buildings if p is not None]
+    cuts += [poly for poly, what in suppress if "curbs" in what]
+    cuts.append(clip.exterior.buffer(0.05))   # the AOI edge is not a kerb
+    edge = major_carriage.boundary.difference(unary_union(cuts)) if cuts else major_carriage.boundary
+    zones = [(c["poly"].buffer(DROP_PAD, cap_style="flat"), "crosswalk") for c in crosswalks]
+    zones += [(r["poly"].buffer(DROP_PAD), "driveway") for r in roads if r["hw"] not in MAJOR]
+    tree = shapely.STRtree([z[0] for z in zones])
+    tactile_specs = unary_union(list(tactile_specs)).buffer(2.0) if tactile_specs else Polygon()
+    curbs, pads = [], []
+    for piece in _lines(shapely.line_merge(edge)):
         if piece.length < 1.5:
             continue
         piece = piece.simplify(0.05)
+        closed = piece.is_ring
         # orient: roadway on the left
         mid = piece.interpolate(0.5, normalized=True)
         a, b = piece.interpolate(max(piece.project(mid) - 0.2, 0)), piece.interpolate(min(piece.project(mid) + 0.2, piece.length))
         dx, dy = b.x - a.x, b.y - a.y
         d = math.hypot(dx, dy) or 1
-        if not carriage.contains(Point(mid.x - dy / d * 0.6, mid.y + dx / d * 0.6)):
+        if not major_carriage.contains(Point(mid.x - dy / d * 0.6, mid.y + dx / d * 0.6)):
             piece = LineString(list(piece.coords)[::-1])
-        curbs.append({"path": _round_path(piece)})
+        line = LineString(_round_path(piece))
+        c = {"path": _round_path(line)}
+        if closed:
+            c["closed"] = True
+        drops = _drop_intervals(line, zones, tree) if zones else []
+        if drops:
+            c["drops"] = drops
+        curbs.append(c)
+        # tactile warning pads behind crosswalk kerb ramps
+        for s0, s1, kind in drops:
+            if kind != "crosswalk" or s1 - s0 < 1.2:
+                continue
+            sm, half = (s0 + s1) / 2, min((s1 - s0) / 2 - DROP_PAD, 1.6)
+            sub = substring(line, max(sm - half, 0), min(sm + half, line.length))
+            if sub.length < 0.8 or tactile_specs.intersects(sub):
+                continue
+            # roadway on the left, so the sidewalk is on the right (negative offset in shapely)
+            back = sub.offset_curve(-(TACTILE_BACK + TACTILE_DEPTH / 2))
+            if back.is_empty or back.geom_type != "LineString":
+                continue
+            pad = back.buffer(TACTILE_DEPTH / 2, cap_style="flat")
+            if pad.area > 0.3:
+                ang = math.degrees(math.atan2(sub.coords[-1][1] - sub.coords[0][1], sub.coords[-1][0] - sub.coords[0][0]))
+                pads.append((pad, ang % 180))
 
     # fixtures: manholes in lanes, storm drains at the curb
     fixtures = []
@@ -472,6 +540,9 @@ def build_streets(osm, clip, overrides, suppress):
         line = LineString(c["path"])
         s = 6 + 10 * _hash("d", k)
         while s < line.length - 2:
+            if any(a - 1.0 <= s <= b + 1.0 for a, b, _ in c.get("drops", [])):
+                s += 3.0
+                continue
             p, q = line.interpolate(s), line.interpolate(min(s + 0.5, line.length))
             dx, dy = q.x - p.x, q.y - p.y
             d = math.hypot(dx, dy) or 1
@@ -490,10 +561,10 @@ def build_streets(osm, clip, overrides, suppress):
         "markings": [m for m in markings if keep("markings", LineString(m["path"]).interpolate(0.5, normalized=True))],
         "crosswalks": [{"a": _round_path(c["line"])[0], "b": _round_path(c["line"])[-1], "width": c["width"], "style": c["style"]}
                        for c in crosswalks if keep("crosswalks", c["line"].interpolate(0.5, normalized=True))],
-        "curbs": [c for c in curbs if keep("curbs", LineString(c["path"]).interpolate(0.5, normalized=True))],
+        "curbs": curbs,   # suppression zones already cut them
         "fixtures": [f for f in fixtures if keep("fixtures", Point(f["x"], f["y"]))],
     }
-    return out, carriage
+    return out, carriage, pads, major_carriage
 
 
 def main():
@@ -514,9 +585,12 @@ def main():
                 f["angle"] = a
             feats.append(f)
 
-    overrides, suppress = load_street_specs()
-    streets, carriage = build_streets(osm, clip, overrides, suppress)
+    overrides, suppress, tactile_specs = load_street_specs()
+    streets, carriage, pads, kerbed = build_streets(osm, clip, overrides, suppress, tactile_specs)
+    shapely.prepare(kerbed)
     add("road", carriage, 0)
+    for pad, ang in pads:
+        add("tactile", pad, ang)
 
     for w in osm.ways.values():
         t = w.get("tags", {})
@@ -537,13 +611,25 @@ def main():
                 continue
             width = parse_length(t.get("width")) or HIGHWAY_WIDTH[hw]
             lcls = "steps" if hw == "steps" else ("path" if hw in PAVED_PATH else "road")
+            crossing = t.get("footway") == "crossing" or hw == "crossing"
             if lcls == "path" and t.get("footway") in ("sidewalk", "crossing"):
                 lcls = "sidewalk"
             if lcls == "road":
                 add(lcls, line.buffer(width / 2, cap_style="flat", join_style="round"), 0)
                 continue
             for run, ang in heading_runs(list(line.coords)):
-                add(lcls, LineString(run).buffer(width / 2, cap_style="round", join_style="round"), ang)
+                g = LineString(run).buffer(width / 2, cap_style="round", join_style="round")
+                # paths and sidewalks stop at the kerb line: the carriageway (and its crosswalk paint)
+                # runs right up to the curb instead of paving spilling past it into the road. A footway
+                # mapped partly inside the carriageway (OSM offset) is a sidewalk along the kerb: it keeps
+                # its paving, moved behind the curb (a band up to width + 0.5 m deep from the kerb line).
+                if kerbed.intersects(g):
+                    if not crossing and g.intersection(kerbed).area > 1.0:
+                        local = kerbed.intersection(g.buffer(2 * width + 1.0).envelope)
+                        band = local.buffer(width + 0.5).difference(local)
+                        g = g.union(g.buffer(width).intersection(band))
+                    g = g.difference(kerbed)
+                add(lcls, g, ang)
     for r in osm.rels.values():
         t = r.get("tags", {})
         if t.get("type") == "multipolygon" and "building" not in t:
@@ -559,8 +645,10 @@ def main():
     for f in feats:
         counts[f["cls"]] = counts.get(f["cls"], 0) + 1
     print(f"ground: {len(feats)} features {counts}")
+    n_drops = sum(len(c.get("drops", [])) for c in streets["curbs"])
+    kerb_m = sum(LineString(c["path"]).length for c in streets["curbs"])
     print(f"streets: {len(streets['roads'])} roads, {len(streets['markings'])} markings, {len(streets['crosswalks'])} crosswalks, "
-          f"{len(streets['curbs'])} curbs, {len(streets['fixtures'])} fixtures")
+          f"{len(streets['curbs'])} curbs ({kerb_m:.0f} m, {n_drops} drops, {len(pads)} tactile pads), {len(streets['fixtures'])} fixtures")
     for r in streets["roads"]:
         if r["name"] and "override" in r:
             print(f"  road override [{r['override']}]: {r['name']} way {r['id']} width {r['width']}")
