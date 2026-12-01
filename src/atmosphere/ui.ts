@@ -34,6 +34,7 @@ export class WeatherPanel {
   private readonly q: <T extends HTMLElement>(sel: string) => T;
   private open = false;
   private acc = 1;
+  private buttonHtml = '';
   private sliding = false;
 
   constructor(atm: Atmosphere) {
@@ -120,7 +121,8 @@ export class WeatherPanel {
     const iconMode: WeatherMode = a.mode;
     const iconSvg = night && (iconMode === 'clear') ? svg('<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>') : svg(ICONS[iconMode]);
     const cond = a.live ? (a.liveData?.description ?? (a.liveStatus === 'error' ? 'Clear (offline)' : 'Syncing…')) : PRESETS[a.mode].name;
-    this.button.innerHTML = `${iconSvg}<span>${temp}</span>${a.live ? '<i class="wx-dot"></i>' : ''}`;
+    const html = `${iconSvg}<span>${temp}</span>${a.live ? '<i class="wx-dot"></i>' : ''}`;
+    if (html !== this.buttonHtml) { this.buttonHtml = html; this.button.innerHTML = html; } // skip re-parsing an unchanged SVG
     this.button.title = `Weather & time (T): ${cond}`;
     if (!this.open) return;
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { env, envUniforms } from '../env';
 import { dirFromAzEl, moonPosition, nyToUtc, nyWallClock, starMatrix, sunPosition, type MoonInfo, type SkyPos } from './astro';
 import { Lightning } from './lightning';
-import { makeCloudNoise } from './noise';
+import { makeCloudNoiseAsync } from './noise';
 import { Precipitation } from './precip';
 import { skyRadiance } from './scatter';
 import { CLOUD_TILE, SKY_SCALE, SkyDome } from './sky';
@@ -40,6 +40,9 @@ const AMB_K = 2.0;
 const smooth = (a: number, b: number, x: number) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
+/** cos(0.05°): the cached sky integrals are recomputed when the sun direction moves further than this */
+const SUN_RECOMPUTE_COS = Math.cos(0.05 * Math.PI / 180);
+
 // horizon sample directions for ambient / fog colour (elevation 4°, 6 azimuths)
 const HORIZON_DIRS: number[] = [];
 for (let i = 0; i < 6; i++) {
@@ -53,6 +56,8 @@ export class Atmosphere {
   readonly lightning: Lightning;
   readonly ui: WeatherPanel;
   readonly noise: THREE.DataTexture;
+  /** resolves once the worker-baked cloud noise has replaced the placeholder texels */
+  readonly noiseReady: Promise<void>;
   private readonly camera: THREE.PerspectiveCamera;
   private readonly fog: THREE.FogExp2;
   private readonly lat: number;
@@ -93,6 +98,8 @@ export class Atmosphere {
   private readonly twilight = new THREE.Color();
   private readonly horView = new THREE.Color();
   private readonly viewDir = new THREE.Vector3();
+  /** sun direction the cached zenith / horizon sky integrals were computed for (NaN = none yet) */
+  private readonly litSunDir = new THREE.Vector3(NaN, NaN, NaN);
   private readonly cityGlow = new THREE.Color(1.0, 0.62, 0.4); // sodium/LED mix over Pittsburgh
   private readonly groundAlbedo = new THREE.Color(0x6d6450);
   private cloudBase = 1500;
@@ -106,10 +113,13 @@ export class Atmosphere {
   private skyClock = 0;
 
   constructor(opts: AtmosphereOptions) {
+    const t0 = performance.now();
     this.camera = opts.camera;
     this.lat = opts.origin.lat;
     this.lon = opts.origin.lon;
-    this.noise = makeCloudNoise();
+    const noise = makeCloudNoiseAsync();
+    this.noise = noise.texture;
+    this.noiseReady = noise.ready;
     envUniforms.uCloudTex.value = this.noise;
 
     this.sky = new SkyDome(this.noise);
@@ -141,6 +151,7 @@ export class Atmosphere {
     this.ui = new WeatherPanel(this);
     if (this.live) this.refreshLive();
     this.update(0, new THREE.Vector3());
+    performance.measure('cm:atmosphere-ctor', { start: t0, end: performance.now() });
   }
 
   // ------------------------------------------------------------------ public API
@@ -371,16 +382,20 @@ export class Atmosphere {
 
   private computeLighting(c: WeatherParams, el: number, surfDt: number, temp: number) {
     const s = env.sunDir;
-    // clear-sky radiance at the zenith and around the horizon (same model as the sky shader)
-    skyRadiance(0, 1, 0, s.x, s.y, s.z, this.rad);
-    this.zen.setRGB(this.rad[0] * SKY_SCALE, this.rad[1] * SKY_SCALE, this.rad[2] * SKY_SCALE);
-    let hr = 0, hg = 0, hb = 0;
-    for (let i = 0; i < HORIZON_DIRS.length; i += 3) {
-      skyRadiance(HORIZON_DIRS[i], HORIZON_DIRS[i + 1], HORIZON_DIRS[i + 2], s.x, s.y, s.z, this.rad);
-      hr += this.rad[0]; hg += this.rad[1]; hb += this.rad[2];
+    // clear-sky radiance at the zenith and around the horizon (same model as the sky shader). These integrals depend
+    // only on the sun direction (not the moon, cover or other weather), so they are cached until the sun moves > 0.05°.
+    if (!(s.dot(this.litSunDir) >= SUN_RECOMPUTE_COS)) {
+      this.litSunDir.copy(s);
+      skyRadiance(0, 1, 0, s.x, s.y, s.z, this.rad);
+      this.zen.setRGB(this.rad[0] * SKY_SCALE, this.rad[1] * SKY_SCALE, this.rad[2] * SKY_SCALE);
+      let hr = 0, hg = 0, hb = 0;
+      for (let i = 0; i < HORIZON_DIRS.length; i += 3) {
+        skyRadiance(HORIZON_DIRS[i], HORIZON_DIRS[i + 1], HORIZON_DIRS[i + 2], s.x, s.y, s.z, this.rad);
+        hr += this.rad[0]; hg += this.rad[1]; hb += this.rad[2];
+      }
+      const k = SKY_SCALE / (HORIZON_DIRS.length / 3);
+      this.hor.setRGB(hr * k, hg * k, hb * k);
     }
-    const k = SKY_SCALE / (HORIZON_DIRS.length / 3);
-    this.hor.setRGB(hr * k, hg * k, hb * k);
     // horizon in the viewing direction: fog matches the sky behind what you're looking at
     this.camera.getWorldDirection(this.viewDir);
     const vl = Math.hypot(this.viewDir.x, this.viewDir.z) || 1;

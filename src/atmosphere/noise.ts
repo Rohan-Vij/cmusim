@@ -1,5 +1,5 @@
 /**
- * Tileable cloud-noise texture, generated once on the CPU (~30 ms):
+ * Tileable cloud-noise texture, generated once on the CPU (0.3-1.5 s, so normally in a worker: noise.worker.ts):
  *   R  low-frequency fbm + cellular billows, histogram-equalised (so "coverage c" ⇒ fraction c of sky)
  *   G  higher-frequency fbm (detail erosion, stratus mottling, moon maria)
  *   B  inverted Worley F1, 8 cells (cauliflower billows)
@@ -81,7 +81,10 @@ function equalise(a: Float32Array) {
   return out;
 }
 
-export function makeCloudNoise(): THREE.DataTexture {
+export const CLOUD_NOISE_SIZE = N;
+
+/** The RGBA8 texel data (N x N x 4). Pure and deterministic: the worker and the sync fallback produce identical bytes. */
+export function makeCloudNoiseData(): Uint8Array {
   const fbm = (periods: number[], weights: number[], seed: number) => {
     const acc = new Float32Array(N * N);
     periods.forEach((p, i) => { const n = gradientNoise(p, seed + i * 101); for (let k = 0; k < acc.length; k++) acc[k] += n[k] * weights[i]; });
@@ -100,6 +103,10 @@ export function makeCloudNoise(): THREE.DataTexture {
     data[i * 4 + 2] = Math.round(w8[i] * 255);
     data[i * 4 + 3] = Math.round(w24[i] * 255);
   }
+  return data;
+}
+
+function noiseTexture(data: Uint8Array): THREE.DataTexture {
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.magFilter = THREE.LinearFilter;
@@ -109,4 +116,55 @@ export function makeCloudNoise(): THREE.DataTexture {
   tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+/** Synchronous bake (blocks the main thread; the fallback when module workers are unavailable). */
+export function makeCloudNoise(): THREE.DataTexture {
+  return noiseTexture(makeCloudNoiseData());
+}
+
+let pending: Promise<Uint8Array> | null = null;
+
+/**
+ * The texel data, baked in a module worker (started at most once; src/data.ts starts it at module evaluation).
+ * Falls back to the synchronous bake if the worker can't be constructed or fails.
+ */
+export function cloudNoiseData(): Promise<Uint8Array> {
+  if (pending) return pending;
+  const t0 = performance.now();
+  const done = (d: Uint8Array) => { performance.measure('cm:cloud-noise', { start: t0, end: performance.now() }); return d; };
+  const sync = () => new Promise<Uint8Array>((res) => setTimeout(() => res(done(makeCloudNoiseData())), 0));
+  pending = new Promise<Uint8Array>((resolve) => {
+    let w: Worker;
+    try {
+      w = new Worker(new URL('./noise.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      resolve(sync());
+      return;
+    }
+    const fail = () => { w.terminate(); resolve(sync()); };
+    w.onmessage = (e: MessageEvent<Uint8Array>) => {
+      w.terminate();
+      if (e.data instanceof Uint8Array && e.data.length === N * N * 4) resolve(done(e.data));
+      else resolve(sync());
+    };
+    w.onerror = (e) => { e.preventDefault(); fail(); };
+    w.onmessageerror = fail;
+  });
+  return pending;
+}
+
+/**
+ * The cloud-noise texture, available immediately: a flat placeholder (same size and format, so swapping the data
+ * never reallocates or recompiles anything) whose texels are replaced when the worker's bake arrives.
+ */
+export function makeCloudNoiseAsync(): { texture: THREE.DataTexture; ready: Promise<void> } {
+  const placeholder = new Uint8Array(N * N * 4);
+  for (let i = 0; i < placeholder.length; i += 4) { placeholder[i] = 128; placeholder[i + 1] = 128; }
+  const texture = noiseTexture(placeholder);
+  const ready = cloudNoiseData().then((data) => {
+    texture.image.data = data;
+    texture.needsUpdate = true;
+  });
+  return { texture, ready };
 }
