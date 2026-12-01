@@ -26,7 +26,7 @@ export interface FoliageOptions {
 
 const VERT_DECL = /* glsl */ `
 uniform float uTime; uniform vec2 uWind; uniform float uSway;
-varying vec3 vLeafP;
+varying vec3 vLeafP; varying vec3 vLeafC;
 #ifdef LS_THIN
 attribute float aLeaf; varying float vLeaf;
 #endif
@@ -38,6 +38,11 @@ const VERT_BODY = /* glsl */ `
   vec4 lsW = modelMatrix * vec4(transformed, 1.0);
 #endif
   vLeafP = lsW.xyz;
+#ifdef USE_INSTANCING
+  vLeafC = (modelMatrix * instanceMatrix * vec4(0.0, 0.55, 0.0, 1.0)).xyz;
+#else
+  vLeafC = lsW.xyz + vec3(0.0, 1e-3, 0.0);
+#endif
 #ifdef LS_THIN
   vLeaf = aLeaf;
 #endif
@@ -51,16 +56,12 @@ const VERT_BODY = /* glsl */ `
 `;
 const FRAG_DECL = /* glsl */ `
 uniform float uLeafScale; uniform float uClump; uniform vec3 uTwig;
-varying vec3 vLeafP;
+varying vec3 vLeafP; varying vec3 vLeafC;
 #ifdef LS_THIN
 varying float vLeaf;
 #endif
 ${GLSL_NOISE}
 float lsLeafMask(vec3 p) { return lsNoise3(p * uLeafScale) * 0.62 + lsNoise3(p * uLeafScale * 2.7 + 7.0) * 0.38; }
-bool lsTwig(vec3 p) {
-  float a = abs(lsNoise3(p * 2.6) - 0.5), b = abs(lsNoise3(p * 6.1 + 3.1) - 0.5);
-  return min(a, b * 1.4) < 0.022;
-}
 `;
 
 function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Record<string, THREE.IUniform>, depth: boolean) {
@@ -71,9 +72,15 @@ function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Recor
   const thin = /* glsl */ `
     float lsM = lsLeafMask(vLeafP);
     #ifdef LS_THIN
+      // twig network: iso-lines of two noise fields, ~1 px wide near the camera, a fine haze far away
+      // squash space along the direction from the crown centre so the iso-lines run radially, like twigs
+      vec3 lsR = vLeafP - vLeafC; vec3 lsD = lsR / max(length(lsR), 1e-3);
+      vec3 lsQ = vLeafP - lsD * dot(lsR, lsD) * 0.8;
+      float lsNa = lsNoise3(lsQ * 3.2), lsNb = lsNoise3(lsQ * 7.5 + 3.1);
+      bool lsT = abs(lsNa - 0.5) < min(fwidth(lsNa) * 0.8 + 0.002, 0.03) || abs(lsNb - 0.5) < min(fwidth(lsNb) * 0.7 + 0.002, 0.03);
       if (lsM > mix(-0.1, 0.86, vLeaf)) {
         // gaps in a leafy crown are see-through; thin / bare crowns show a lacy twig network
-        if (vLeaf > 0.6 || !lsTwig(vLeafP)) discard;
+        if (vLeaf > 0.6 || !lsT) discard;
         ${depth ? '' : 'diffuseColor.rgb = uTwig; lsM = 0.5;'}
       }
     #endif
@@ -90,7 +97,19 @@ function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Recor
         diffuseColor.rgb *= mix(1.0, 0.62 + 0.75 * (1.0 - lsM), uClump);
         diffuseColor.rgb *= 1.0 + (lsNoise3(vLeafP * uLeafScale * 6.0) - 0.5) * 0.25 * uClump;`)
       // thin double-sided leaves/blades: keep the authored (upward-ish) normal on back faces
-      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal = normalize(vNormal);\n#endif');
+      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+        #ifdef DOUBLE_SIDED
+          normal = normalize(vNormal);
+        #endif
+        {
+          // bumpy leaf clumps: perturb the normal by the clump mask
+          float lsH = lsM * 0.6 / uLeafScale * uClump;
+          vec2 dH = vec2(dFdx(lsH), dFdy(lsH));
+          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+          vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
+          float det = dot(sx, R1) * faceDirection;
+          normal = normalize(abs(det) * normal - sign(det) * (dH.x * R1 + dH.y * R2));
+        }`);
   }
 }
 

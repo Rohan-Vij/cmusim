@@ -108,10 +108,33 @@ def main(area, cx, cy, half=90.0, ppm=5.0):
             if any(x0 - 20 <= x <= x1 + 20 and y0 - 20 <= y <= y1 + 20 for x, y in ring):
                 d.polygon(pts, outline=col)
 
+    # automatic OSM streetscape (build_ground.py): curbs magenta, paint white/yellow, crosswalks cyan
+    streets_path = OUT / "streets.json"
+    if streets_path.exists():
+        st = json.loads(streets_path.read_text())
+        near = lambda pts: any(x0 - 20 <= x <= x1 + 20 and y0 - 20 <= y <= y1 + 20 for x, y in pts)
+        for c in st.get("curbs", []):
+            if near(c["path"]):
+                d.line([px(x, y) for x, y in c["path"]], fill=(255, 0, 255, 220), width=2)
+        for m in st.get("markings", []):
+            if near(m["path"]):
+                d.line([px(x, y) for x, y in m["path"]], fill=(255, 220, 0, 230) if m["colour"] == "yellow" else (255, 255, 255, 230), width=1)
+        for c in st.get("crosswalks", []):
+            if near([c["a"], c["b"]]):
+                d.line([px(*c["a"]), px(*c["b"])], fill=(0, 220, 255, 160), width=max(2, int(c["width"] * ppm)))
+
     # existing spec for this area
     spec_path = ROOT / "data" / "landscape" / f"{area}.json"
     spec = json.loads(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else None
     if spec:
+        for k in ("steps", "ramps"):
+            for s in spec.get(k, []):
+                q = [s["bottom"][0], s["bottom"][1], s["top"][1], s["top"][0]]
+                d.polygon([px(x, y) for x, y in q], outline=(255, 140, 0, 255))
+        for m in spec.get("markings", []):
+            d.line([px(x, y) for x, y in m["path"]], fill=(0, 200, 255, 255), width=1)
+        for c in spec.get("crosswalks", []):
+            d.line([px(*c["from"]), px(*c["to"])], fill=(0, 200, 255, 200), width=max(2, int(c.get("width", 3) * ppm)))
         for s in spec.get("surfaces", []):
             c = SURF_COL.get(s.get("type"), (0, 120, 255))
             d.polygon([px(x, y) for x, y in s["polygon"]], fill=c + (110,), outline=(0, 90, 255, 255))

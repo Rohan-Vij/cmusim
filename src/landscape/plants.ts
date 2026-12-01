@@ -106,11 +106,11 @@ function rosette(rand: () => number, n: number, len: number, w: number, h: numbe
   for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, nrm.getX(i) * 0.5, Math.abs(nrm.getY(i)) + 0.5, nrm.getZ(i) * 0.5);
   return g;
 }
-function heads(rand: () => number, n: number, r: number, spread: number, y0: number, y1: number) {
+function heads(rand: () => number, n: number, r: number, spread: number, y0: number, y1: number, detail = 0) {
   const parts: THREE.BufferGeometry[] = [];
   for (let k = 0; k < n; k++) {
     const a = rand() * Math.PI * 2, d = spread * Math.sqrt(rand());
-    const g = clean(new THREE.IcosahedronGeometry(r * (0.7 + rand() * 0.5), 1));
+    const g = clean(new THREE.IcosahedronGeometry(r * (0.7 + rand() * 0.5), detail));
     g.translate(Math.cos(a) * d, y0 + rand() * (y1 - y0), Math.sin(a) * d);
     parts.push(g);
   }
@@ -132,18 +132,18 @@ function merge2(a: THREE.BufferGeometry, b: THREE.BufferGeometry) {
 }
 
 export const PLANTS: Record<string, PlantDef> = {
-  boxwood: { size: [0.55, 0.95], green: '#4b7b37', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.5, 0.55, 2) }) },
-  yew: { size: [0.8, 1.3], green: '#365c2d', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.6, 0.75, 3) }) },
-  juniper: { size: [0.8, 1.4], green: '#4b6c4c', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.75, 0.35, 4) }) },
-  shrub: { size: [0.8, 1.4], green: '#4d7a33', autumn: '#a8502a', winter: 'twigs', build: (r) => ({ leaf: mound(r, 0.6, 0.95, 4) }) },
-  azalea: { size: [0.6, 1.0], green: '#3b6230', winter: 'keep', bloom: { colour: '#e2508c', from: 118, to: 140 }, build: (r) => ({ leaf: mound(r, 0.5, 0.6, 3), bloom: heads(r, 14, 0.07, 0.45, 0.35, 0.62) }) },
-  hydrangea: { size: [0.8, 1.2], green: '#4d7e38', autumn: '#7a7a3a', winter: 'twigs', bloom: { colour: '#e9eef8', from: 168, to: 262, dried: '#b89a6a' }, build: (r) => ({ leaf: mound(r, 0.55, 0.85, 3), bloom: heads(r, 11, 0.09, 0.42, 0.62, 0.95) }) },
+  boxwood: { size: [0.55, 0.95], green: '#4b7b37', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.5, 0.55, 1) }) },
+  yew: { size: [0.8, 1.3], green: '#365c2d', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.6, 0.75, 2) }) },
+  juniper: { size: [0.8, 1.4], green: '#4b6c4c', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.75, 0.35, 2) }) },
+  shrub: { size: [0.8, 1.4], green: '#4d7a33', autumn: '#a8502a', winter: 'twigs', build: (r) => ({ leaf: mound(r, 0.6, 0.95, 2) }) },
+  azalea: { size: [0.6, 1.0], green: '#3b6230', winter: 'keep', bloom: { colour: '#e2508c', from: 118, to: 140 }, build: (r) => ({ leaf: mound(r, 0.5, 0.6, 2), bloom: heads(r, 14, 0.07, 0.45, 0.35, 0.62) }) },
+  hydrangea: { size: [0.8, 1.2], green: '#4d7e38', autumn: '#7a7a3a', winter: 'twigs', bloom: { colour: '#e9eef8', from: 168, to: 262, dried: '#b89a6a' }, build: (r) => ({ leaf: mound(r, 0.55, 0.85, 2), bloom: heads(r, 11, 0.09, 0.42, 0.62, 0.95, 1) }) },
   rose: { size: [0.6, 1.0], green: '#3f6a2f', winter: 'twigs', bloom: { colour: '#c4203a', from: 150, to: 285 }, build: (r) => ({ leaf: mound(r, 0.45, 0.7, 2), bloom: heads(r, 10, 0.05, 0.4, 0.4, 0.75) }) },
-  grass: { size: [0.6, 1.0], green: '#7d9c4a', autumn: '#c7a862', winter: 'straw', build: (r) => ({ leaf: blades(r, 26, 0.75, 0.45, 0.04) }) },
-  tall_grass: { size: [0.9, 1.5], green: '#83a050', autumn: '#c9ab6a', winter: 'straw', build: (r) => ({ leaf: blades(r, 32, 1.3, 0.55, 0.05) }) },
+  grass: { size: [0.6, 1.0], green: '#7d9c4a', autumn: '#c7a862', winter: 'straw', build: (r) => ({ leaf: blades(r, 16, 0.75, 0.45, 0.05) }) },
+  tall_grass: { size: [0.9, 1.5], green: '#83a050', autumn: '#c9ab6a', winter: 'straw', build: (r) => ({ leaf: blades(r, 20, 1.3, 0.55, 0.06) }) },
   perennial: { size: [0.6, 1.0], green: '#4f8a3a', autumn: '#8a7a3a', winter: 'gone', build: (r) => ({ leaf: rosette(r, 9, 0.38, 0.22, 0.28) }) },
   fern: { size: [0.6, 1.0], green: '#4f8a35', autumn: '#9a7a3a', winter: 'gone', build: (r) => ({ leaf: rosette(r, 8, 0.5, 0.14, 0.35) }) },
-  groundcover: { size: [0.7, 1.2], green: '#3a6028', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.45, 0.14, 4) }) },
+  groundcover: { size: [0.7, 1.2], green: '#3a6028', winter: 'keep', build: (r) => ({ leaf: mound(r, 0.45, 0.14, 2) }) },
   flowers_yellow: flowers('#f0c21e'),
   flowers_purple: flowers('#8a4fc8'),
   flowers_red: flowers('#d22c2c'),
@@ -169,7 +169,7 @@ function weighted(mix: Record<string, number>, r: number) {
 }
 
 const CHUNK = 32;
-const VIEW = 170;
+const VIEW = 130;
 
 export class PlantScatter {
   readonly group = new THREE.Group();
@@ -272,7 +272,7 @@ export function plantSeason(def: PlantDef, s: Season): { leaf: string; scale: nu
   let bloom: string | undefined;
   if (def.bloom) {
     if (d >= def.bloom.from && d <= def.bloom.to) bloom = def.bloom.colour;
-    else if (def.bloom.dried && (d > def.bloom.to || d < 90)) bloom = def.bloom.dried;
+    else if (def.bloom.dried && d > def.bloom.to && d < 318) bloom = def.bloom.dried;
   }
   return { leaf: "#" + leaf.getHexString(), scale, density, bloom };
 }
