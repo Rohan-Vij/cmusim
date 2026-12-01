@@ -12,6 +12,7 @@ options
     --ref <path>    ref.json for verify (default blender/reference/<slug>/ref.json, then next to the .blend)
     --json <path>   also write the result JSON to this file
     --no-proxies    export without proxies
+    --accept-iou "<reason>"   verify: waive the IoU gate (recorded in verify.json and the manifest)
 
 Every command prints one line `CMUSIM_RESULT <json>` (kit/common.py) and exits non-zero when a hard
 budget check fails (stats) or the command errors. Example: `... --python blender/scripts/hero.py -- tepper stats`.
@@ -101,7 +102,15 @@ def cmd_verify(slug, coll, args):
     exec((SCRIPTS / "verify_against_lidar.py").read_text(encoding="utf-8"), g)
     r = dict(g["result"])
     r["ref"] = str(ref)
-    r["ok"] = bool((r.get("iou_lidar_tolerant") or 0) >= 0.95 and (r.get("roof_residual_median_abs") or 99) <= 0.3)
+    # thresholds: kit/common.py VERIFY_GATE (fails the stage) and VERIFY_TARGET (reported only)
+    gate = common.threshold_misses(r, common.VERIFY_GATE)
+    waiver = args_opt(args, "--accept-iou")
+    if waiver:
+        r["iou_waiver"] = waiver
+        gate = [m for m in gate if not m.startswith("iou_lidar_tolerant ")]
+    r["gate_missed"] = gate
+    r["targets_missed"] = common.threshold_misses(r, common.VERIFY_TARGET)
+    r["ok"] = not gate
     return r
 
 

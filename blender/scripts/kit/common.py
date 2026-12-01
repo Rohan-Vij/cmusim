@@ -49,6 +49,28 @@ def positional(args):
 BOOL_FLAGS = {"--no-proxies", "--quiet"}
 
 
+# --------------------------------------------------------------------------- lidar fit thresholds
+# The single source of truth for the lidar check: hero.py verify uses these, and SKILL.md /
+# data/heroes/README.md quote them. GATE fails `hero.py verify` (and so `hero.mjs all`); TARGET is what a
+# review expects of a finished hero and is reported as `targets_missed` without failing the stage.
+# `--accept-iou "<reason>"` waives the IoU gate (trees or overhangs the lidar can't separate); the reason is
+# written to verify.json and from there into the manifest (metrics.iouWaiver).
+VERIFY_GATE = {"iou_lidar_tolerant_min": 0.95, "roof_residual_median_abs_max": 0.3}
+VERIFY_TARGET = {"iou_lidar_tolerant_min": 0.97, "roof_residual_median_abs_max": 0.15,
+                 "roof_residual_p95_abs_max": 1.0, "cells_model_only_beyond_1m_max": 0}
+
+
+def threshold_misses(result, table):
+    """Names of the thresholds in `table` that `result` misses (a missing value counts as a miss)."""
+    misses = []
+    for key, limit in table.items():
+        name, kind = key.rsplit("_", 1)
+        v = result.get(name)
+        if v is None or (kind == "min" and v < limit) or (kind == "max" and v > limit):
+            misses.append(f"{name} {v} ({'>=' if kind == 'min' else '<='} {limit})")
+    return misses
+
+
 # --------------------------------------------------------------------------- collections / objects
 def all_objects(c):
     """Objects of collection c and all its child collections (depth first, collection order)."""

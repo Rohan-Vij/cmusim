@@ -19,6 +19,9 @@
 //   --pad 25                 reference padding in metres (ref)
 //   --ref <ref.json>         reference file for verify (default blender/reference/<slug>/ref.json)
 //   --glass-id               bake the _GLASSID vertex attribute while packing
+//   --accept-iou "<reason>"  verify: waive the IoU gate (e.g. trees over the footprint); the reason lands in
+//                            verify.json and the manifest (metrics.iouWaiver). Thresholds: blender/scripts/kit/common.py
+//   --allow-unpacked         manifest: register a model without an ok pack report (legacy glbs only)
 //   --force                  re-run ref/blend in `all` even if their output exists
 //   --keep-raw               keep public/models/<slug>.raw.glb after pack (default: deleted)
 //   --blender <exe>          Blender executable (default env BLENDER, then the Windows install path, then `blender`)
@@ -35,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STAGES = ['ref', 'blend', 'verify', 'export', 'pack', 'manifest', 'stats'];
 const CHAIN = ['ref', 'blend', 'verify', 'export', 'pack', 'manifest'];
-const VALUED = new Set(['--osm', '--name', '--hide', '--pad', '--ref', '--blender']);
+const VALUED = new Set(['--osm', '--name', '--hide', '--pad', '--ref', '--blender', '--accept-iou']);
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
@@ -90,7 +93,10 @@ function plan(name) {
       argv: ['-b', '--factory-startup', '--python', path.join(P.scripts, 'new_building.py'), '--', slug],
       inputs: [path.join(P.refDir, 'ref.json')], outputs: [P.blend],
     };
-    case 'verify': return { ...heroPy('verify', opt('ref') ? ['--ref', P.ref] : []), inputs: [P.blend, P.ref], outputs: [report('verify')] };
+    case 'verify': return {
+      ...heroPy('verify', [...(opt('ref') ? ['--ref', P.ref] : []), ...(opt('accept-iou') ? ['--accept-iou', opt('accept-iou')] : [])]),
+      inputs: [P.blend, P.ref], outputs: [report('verify')],
+    };
     case 'export': return { ...heroPy('export', ['--out', P.raw]), inputs: [P.blend], outputs: [P.raw, report('export')] };
     case 'stats': return { ...heroPy('stats'), inputs: [P.blend], outputs: [report('stats')] };
     case 'pack': return {
@@ -107,13 +113,19 @@ function plan(name) {
 
 function writeManifest() {
   const verify = readJson(report('verify')) ?? {};
-  const pack = readJson(report('pack')) ?? {};
+  const pack = readJson(report('pack'));
+  // integration gate: the glb must have come through export + pack with its proxies and budgets ok
+  if (!flag('allow-unpacked')) {
+    if (!pack) throw new Error(`no pack report (${rel(report('pack'))}): run \`hero.mjs export ${slug}\` and \`hero.mjs pack ${slug} --glass-id\` first`);
+    if (!pack.ok) throw new Error(`pack report is not ok (${rel(report('pack'))}): fix the budgets it lists, re-export and re-pack`);
+  }
   const ref = readJson(P.ref);
   const m = existing ?? {};
   const metrics = { ...(m.metrics ?? {}) };
   if (verify.iou_lidar_tolerant != null) metrics.iou = verify.iou_lidar_tolerant;
   if (verify.roof_residual_median_abs != null) metrics.roofMedian = verify.roof_residual_median_abs;
-  if (pack.tris != null) Object.assign(metrics, { tris: pack.tris, calls: pack.primitives, kb: pack.kb });
+  if (pack?.tris != null) Object.assign(metrics, { tris: pack.tris, calls: pack.primitives, kb: pack.kb });
+  if (verify.iou_waiver) metrics.iouWaiver = verify.iou_waiver;
   const hide = opt('hide') ? opt('hide').split(',').map((s) => s.trim()).filter(Boolean) : null;
   const out = {
     slug,
