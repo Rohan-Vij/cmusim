@@ -47,14 +47,19 @@ export interface QualitySettings {
   envSize: number;
   /** shader micro-detail (0..1) */
   detail: number;
+  /**
+   * compiled shading tier (`#define CM_DETAIL`, src/render/materials.ts): 0 lean (texture noise, no bumps,
+   * cheap IBL), 1 reduced, 2 full. Part of the preset, so a quality switch is the only recompile.
+   */
+  shading: 0 | 1 | 2;
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
-  low: { pixelRatio: 1, msaa: 0, aa: 'fxaa', shadowMap: 1024, shadowFar: 120, shadowRadius: 1.5, shadowInterval: 2, ao: 'off', aoSamples: 0, bloom: false, lampLights: 0, envSize: 64, detail: 0.5 },
-  medium: { pixelRatio: 1, msaa: 0, aa: 'smaa', shadowMap: 2048, shadowFar: 300, shadowRadius: 2, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 4, envSize: 128, detail: 1 },
-  high: { pixelRatio: 1, msaa: 0, aa: 'smaa', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 8, envSize: 256, detail: 1 },
+  low: { pixelRatio: 1, msaa: 0, aa: 'fxaa', shadowMap: 1024, shadowFar: 120, shadowRadius: 1.5, shadowInterval: 2, ao: 'off', aoSamples: 0, bloom: false, lampLights: 0, envSize: 64, detail: 0.5, shading: 0 },
+  medium: { pixelRatio: 1, msaa: 0, aa: 'smaa', shadowMap: 2048, shadowFar: 300, shadowRadius: 2, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 4, envSize: 128, detail: 1, shading: 1 },
+  high: { pixelRatio: 1, msaa: 0, aa: 'smaa', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2 },
   // the pre-rebalance 'high', verbatim (opt-in)
-  ultra: { pixelRatio: 1.5, msaa: 4, aa: 'none', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'full', aoSamples: 16, bloom: true, lampLights: 8, envSize: 256, detail: 1 },
+  ultra: { pixelRatio: 1.5, msaa: 4, aa: 'none', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'full', aoSamples: 16, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2 },
 };
 
 export function isQuality(q: unknown): q is Quality {
