@@ -14,6 +14,16 @@ Overnight run started 2026-11-30 ~23:45; the user is back 2026-12-01 09:00 PST. 
 5. **Sign text.** Building-name lettering, street-name signs, wayfinding and info boards should show real wording (SDF or canvas text). Landscape specs and hero models get `text` fields (hero models have SIGN_<n> objects with a "text" property). Agents fill in the wording from imagery.
 6. **Expand the map** to the main campus (Hunt Library, CFA, Baker/Porter, Doherty/Wean, Gesling, the Cut, the Mall). The current AOI is ±250 m around Tepper; the lidar tile reaches about x −430…+568, y −640…+360. Then run more buildings and landscaping areas there.
 
+## From the perf-pass verifiers (2026-12-01 ~07:30)
+- **Re-pack every hero with the kit** (scripts/hero.mjs / the hero-building skill): CIC, TCS, Hamburg, Gates+Hillman and
+  Newell-Simon (and the lanes still running) were exported the old way, with no SHADOW_/COLLIDER_ proxies, so shadows and
+  collision use the full geometry, which is over the per-hero budget. Also move the CIC from overrides.json to data/heroes/cic.json.
+- Quality switches still compile ~30 programs (stalls of 3–6 s warm, up to 30 s on a cold cache); warmup() needs the presets.
+- Blank frame at quality=high at the Forbes spawn: NaN in the ground shader's CM_DETAIL 2 path, spread by bloom.
+- Bench misses compiles that land after its warm-up window; GPU-bound frames stutter in two bands (~18 ms, then ~1 s stalls).
+- ARCHITECTURE.md is stale (18 "Planned" entries now exist); the 'cmusim:warmup' event isn't dispatched when pipeline.warmup exists.
+  (The perf-pass fix round is addressing these; check its final verdicts.)
+
 ## Known gaps / ideas
 - Landscape schema still lacks: dumpsters, gate arms, standpipes, court nets, pavement arrows/symbols, stepped terrain for vertical retaining walls.
 - Overlaps to reconcile: west_tcs_field ↔ tepper_quad on the football field; morewood ↔ forbes_corridor signals at the Forbes/Morewood corner.
