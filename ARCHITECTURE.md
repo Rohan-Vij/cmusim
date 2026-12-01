@@ -121,7 +121,8 @@ Rendering
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
-- `src/render/text.ts`: sign text. One shared canvas atlas and one alpha-tested material (one program) for the
+- `src/render/text.ts`: sign text, its own chunk (`src/main.ts` fetches it alongside the data and passes it to
+  `buildLandscape`; `loadModels` imports it too). One shared canvas atlas and one alpha-tested material (one program) for the
   wording on landscape signs (`text` on sign-like objects; one merged mesh per 64 m cell and size class, named
   `sign-text`) and on hero `SIGN_<n>` panels (an overlay added to LOD0 through `HeroManager.addMeshHook`; text from
   glTF extras, else `data/signs.json`). Per-face draw distance, dithered out in the shader; no shadows.
@@ -307,7 +308,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 8k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, the feedback tool and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 

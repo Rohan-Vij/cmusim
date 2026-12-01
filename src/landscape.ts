@@ -10,7 +10,7 @@ import { buildStreets } from './landscape/streets';
 import { buildStructures } from './landscape/structures';
 import { buildTrees, type TreeSet } from './landscape/trees';
 import { defaultQuality } from './render/quality';
-import { buildSignText } from './render/text';
+import type { buildSignText } from './render/text';
 import type { Terrain } from './terrain';
 
 /**
@@ -44,7 +44,10 @@ export interface LandscapeMeshes {
 
 const ROADISH = new Set(['road', 'parking', 'sidewalk', 'asphalt', 'crosswalk']);
 
-export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain, streets?: Streets): LandscapeMeshes {
+/** `signText`: the src/render/text.ts module (its own chunk; src/main.ts loads it in parallel with the data). Without it
+ * the signs draw blank. */
+export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain, streets?: Streets,
+  signText?: { buildSignText: typeof buildSignText }): LandscapeMeshes {
   const params = new URLSearchParams(location.search);
   const season = currentSeason();
   // duck-typed: defaultQuality(params) today, defaultQuality() returning the active preset later
@@ -67,7 +70,7 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
   colliders.push(...objs.colliders);
 
   // sign wording (render/text.ts): one shared atlas + material, batched per 64 m cell
-  group.add(buildSignText(land, ground).group);
+  if (signText) group.add(signText.buildSignText(land, ground).group);
 
   group.add(buildStreets(streets ?? { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] },
     { markings: land.markings ?? [], crosswalks: land.crosswalks ?? [] }, ground));

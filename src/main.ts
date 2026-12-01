@@ -33,6 +33,8 @@ applyBenchDefaults(); // ?bench pins weather/time/date in the URL before anythin
 const dataPromise = startData();
 dataPromise.catch(() => { /* reported where it is awaited */ });
 const placesPromise = loadPlaces();
+// sign text (atlas + batching) is its own chunk, fetched alongside the data; buildLandscape needs it
+const signTextPromise = import('./render/text').catch((e) => { console.warn('sign text failed to load', e); return undefined; });
 // the start pose (?place= / ?x= … over places.json's spawn): also decides which heroes load LOD0 eagerly
 const startPromise = placesPromise.then((places) => resolveStart(places, new URLSearchParams(location.search)));
 
@@ -155,7 +157,7 @@ async function main() {
   const s = data.streets;
   boot.log('streets', `**${fmt(s.roads.length)}** roads, ${fmt(s.markings.length)} markings, ${fmt(s.crosswalks.length)} crosswalks, ${fmt(s.curbs.length)} curbs`);
   await boot.flush();
-  const land = buildLandscape(data.landscape, data.trees, terrain, data.streets);
+  const land = buildLandscape(data.landscape, data.trees, terrain, data.streets, await signTextPromise);
   scene.add(land.group);
   load.lap('landscape');
   const bridges = buildBridges(data.bridges, terrain);
