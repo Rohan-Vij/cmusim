@@ -25,3 +25,48 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
 #tooltip { position: fixed; left: 50%; top: calc(50% + 16px); transform: translateX(-50%); padding: 8px 10px;
   border-radius: 6px; background: var(--panel); pointer-events: none; font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre; }
+
+/* ---- weather panel (src/atmosphere/ui.ts) ---- */
+#wx-toggle { position: fixed; left: 12px; top: 12px; z-index: 20; display: flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px 0 9px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 17px;
+  background: var(--panel); color: var(--text); font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer; backdrop-filter: blur(8px); transition: background 0.15s, border-color 0.15s; }
+#wx-toggle[hidden] { display: none; }
+#wx-toggle:hover, #wx-toggle.on { border-color: rgba(196, 18, 48, 0.7); }
+#wx-toggle svg { width: 18px; height: 18px; }
+#wx-toggle .wx-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(196, 18, 48, 0.25); }
+#wx-panel svg, #wx-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#wx-panel { position: fixed; left: 12px; top: 54px; z-index: 20; width: 300px; max-width: calc(100vw - 24px); padding: 12px;
+  border-radius: 10px; background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.06); backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); user-select: none; cursor: default; }
+#wx-panel[hidden] { display: none; }
+#wx-panel header { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+#wx-panel .wx-now { display: flex; align-items: center; gap: 6px; }
+#wx-panel .wx-icon svg { width: 30px; height: 30px; }
+#wx-panel .wx-temp { font-size: 26px; font-weight: 300; letter-spacing: -0.5px; }
+#wx-panel .wx-desc { display: flex; flex-direction: column; min-width: 0; }
+#wx-panel .wx-desc b { font-size: 14px; font-weight: 600; }
+#wx-panel .wx-desc small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#wx-panel .wx-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+#wx-panel .wx-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; width: 48px; flex: none; }
+#wx-panel button { font: inherit; color: var(--text); background: rgba(255, 255, 255, 0.06); border: 1px solid transparent;
+  border-radius: 6px; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+#wx-panel button:hover { background: rgba(255, 255, 255, 0.12); }
+#wx-panel button.on { background: rgba(196, 18, 48, 0.22); border-color: var(--accent); }
+#wx-panel .wx-seg { display: flex; flex: 1; gap: 4px; }
+#wx-panel .wx-seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: 28px; font-size: 12px; }
+#wx-panel .wx-seg svg { width: 15px; height: 15px; }
+#wx-panel .wx-modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 10px 0 12px; }
+#wx-panel .wx-modes button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 5px; font-size: 10px; }
+#wx-panel .wx-modes button svg { width: 20px; height: 20px; }
+#wx-panel .wx-modes button.on.live { background: rgba(196, 18, 48, 0.12); border-color: rgba(196, 18, 48, 0.5); border-style: dashed; }
+#wx-panel .wx-modes span { white-space: nowrap; color: var(--muted); }
+#wx-panel .wx-modes button.on span { color: var(--text); }
+#wx-panel .wx-clock { flex: 1; font: 12px ui-monospace, Consolas, monospace; }
+#wx-panel .wx-now-btn { height: 24px; padding: 0 10px; font-size: 12px; }
+#wx-panel input[type=range] { width: 100%; margin: 2px 0 8px; accent-color: var(--accent); cursor: pointer; }
+#wx-panel .wx-speeds { display: flex; gap: 4px; }
+#wx-panel .wx-speeds button { flex: 1; height: 24px; font-size: 11px; padding: 0; white-space: nowrap; }
+#wx-panel footer { display: flex; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 11px; }
+#wx-panel kbd { font: 10px ui-monospace, Consolas, monospace; padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.25); }

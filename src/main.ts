@@ -54,7 +54,7 @@ async function main() {
   player.fly = params.has('fly') || params.has('alt');
   if (params.has('alt')) player.feet.y += Number(params.get('alt'));
   if (params.has('pitch')) camera.rotation.x = THREE.MathUtils.degToRad(Number(params.get('pitch')));
-  if (params.has('nohud')) for (const id of ['hud', 'crosshair']) document.getElementById(id)!.hidden = true;
+  if (params.has('nohud')) for (const id of ['hud', 'crosshair', 'wx-toggle']) document.getElementById(id)!.hidden = true;
 
   const debug = new DebugView(procedural, models);
   if (params.has('debug')) debug.toggle(true);
