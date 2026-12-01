@@ -12,7 +12,7 @@
     "cfa": { "x": 60, "y": -330, "heading": 100, "pitch": 3, "note": "on the Mall looking east to the College of Fine Arts" },
     "hunt": { "x": 150, "y": -392, "heading": 180, "pitch": 4, "note": "south edge of the CFA lawn, facing Hunt Library" },
     "uc": { "x": 240, "y": -175, "heading": 90, "pitch": 2, "note": "on the Cut facing the west side of the Cohon University Center" },
-    "gesling": { "x": 430, "y": -290, "heading": 10, "pitch": -16, "alt": 25, "note": "25 m above the south end of Gesling Stadium, looking north over the field to the East Campus Garage" },
+    "gesling": { "x": 430, "y": -290, "heading": 10, "pitch": -24, "alt": 45, "note": "45 m above the south end of Gesling Stadium, looking north over the field to the East Campus Garage" },
     "hill-dorms": { "x": 420, "y": -300, "heading": 120, "pitch": -5, "alt": 20, "note": "20 m above Margaret Morrison St, looking east-southeast over Donner, Resnik and the Hill residence halls" },
     "campus-aerial": { "x": 150, "y": 160, "heading": 180, "pitch": -38, "alt": 330, "note": "330 m up over the north edge of the map, looking south over the whole main campus" }
   },
