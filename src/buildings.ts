@@ -31,19 +31,20 @@ export class BuildingMeshes {
 
   constructor(buildings: Building[], skip: (b: Building) => boolean) {
     this.buildings = buildings;
-    const pos: number[] = [], col: number[] = [], dbg: number[] = [], uv: number[] = [], bid: number[] = [];
+    const pos: number[] = [], col: number[] = [], dbg: number[] = [], uv: number[] = [], bid: number[] = [], wallH: number[] = [];
     const c = new THREE.Color(), d = new THREE.Color();
     buildings.forEach((b, bi) => {
       if (skip(b)) return;
       for (const p of b.parts) {
         d.set(SOURCE_COLOURS[p.heightSource] ?? '#888');
-        const emit = (v: XYZ, colour: THREE.Color, u: number, w: number) => {
+        const emit = (v: XYZ, colour: THREE.Color, u: number, w: number, top = 0) => {
           // local (x east, y north, z up) -> three (x, z, -y)
           pos.push(v[0], v[2], -v[1]);
           col.push(colour.r, colour.g, colour.b);
           dbg.push(d.r, d.g, d.b);
           uv.push(u, w);
           bid.push(bi);
+          wallH.push(top);
         };
         c.set(p.colour);
         addWalls(p, p.outer, p.wallTop, c, emit);
@@ -65,6 +66,8 @@ export class BuildingMeshes {
     geo.setAttribute('color', this.colourAttr);
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.setAttribute('bid', new THREE.Float32BufferAttribute(bid, 1));
+    // wall height at each vertex (facade shader: parapet band, no windows above the top floor)
+    geo.setAttribute('wallH', new THREE.Float32BufferAttribute(wallH, 1));
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
     this.mesh = new THREE.Mesh(geo, facadeMaterial());
@@ -84,7 +87,7 @@ export class BuildingMeshes {
   }
 }
 
-type Emit = (v: XYZ, c: THREE.Color, u: number, w: number) => void;
+type Emit = (v: XYZ, c: THREE.Color, u: number, w: number, top?: number) => void;
 
 function addWalls(p: Part, ring: XY[], tops: number[], c: THREE.Color, emit: Emit) {
   let along = 0;
@@ -98,8 +101,8 @@ function addWalls(p: Part, ring: XY[], tops: number[], c: THREE.Color, emit: Emi
     const h0 = 0, ht0 = t0 - b, ht1 = t1 - b;
     // Ring orientation (CCW outer / CW holes) gives outward-facing triangles.
     const A: XYZ = [x0, y0, b], B: XYZ = [x1, y1, b], C: XYZ = [x1, y1, t1], D: XYZ = [x0, y0, t0];
-    emit(A, c, along, h0); emit(B, c, along + len, h0); emit(C, c, along + len, ht1);
-    emit(A, c, along, h0); emit(C, c, along + len, ht1); emit(D, c, along, ht0);
+    emit(A, c, along, h0, ht0); emit(B, c, along + len, h0, ht1); emit(C, c, along + len, ht1, ht1);
+    emit(A, c, along, h0, ht0); emit(C, c, along + len, ht1, ht1); emit(D, c, along, ht0, ht0);
     along += len;
   }
 }
