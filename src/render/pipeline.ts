@@ -107,6 +107,12 @@ export interface PipelineStats {
   chains: number;
 }
 
+/**
+ * GLSL that zeroes a non-finite colour. Valid in GLSL ES 1.00 (OutputPass is a RawShaderMaterial) and 3.00:
+ * any comparison with NaN is false and +-Inf fails the range test, so both land in the branch.
+ */
+const glslSanitize = (v: string) => `if ( !all( lessThan( abs( ${v} ), vec3( 1e30 ) ) ) ) ${v} = vec3( 0.0 );`;
+
 const chainKey = (s: QualitySettings) => `${s.msaa}|${s.aa}|${s.ao}|${s.aoSamples}|${s.bloom ? 1 : 0}`;
 
 /** Render targets owned by a post chain (its own + every pass's, one level of arrays deep). */
@@ -399,6 +405,8 @@ export class RenderPipeline {
       hp.defines = { ...(hp.defines ?? {}), CM_SKY_MASK: sceneRT.depthTexture ? 1 : 0 };
       hp.fragmentShader = hp.fragmentShader
         .replace('uniform float smoothWidth;', 'uniform float smoothWidth;\nuniform sampler2D tDepth;')
+        // NaN-safe: one non-finite scene fragment must never be blurred over the whole screen
+        .replace('vec4 texel = texture2D( tDiffuse, vUv );', `vec4 texel = texture2D( tDiffuse, vUv );\n${glslSanitize('texel.rgb')}`)
         .replace('gl_FragColor = mix( outputColor, texel, alpha );', `
         float k = max( v - luminosityThreshold, 0.0 ) / max( v, 1e-4 );
         vec3 c = texel.rgb * k;
@@ -411,6 +419,12 @@ export class RenderPipeline {
       composer.addPass(bloom);
     }
     const output = new OutputPass();
+    // the scene composite: a non-finite HDR value turns black here instead of reaching grade / AA
+    output.material.fragmentShader = output.material.fragmentShader.replace(
+      'gl_FragColor = texture2D( tDiffuse, vUv );',
+      `gl_FragColor = texture2D( tDiffuse, vUv );\n${glslSanitize('gl_FragColor.rgb')}`,
+    );
+    output.material.needsUpdate = true;
     composer.addPass(output);
     const grade = createGradePass();
     composer.addPass(grade);

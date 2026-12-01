@@ -604,7 +604,12 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
           float det = dot(sx, R1) * faceDirection;
           vec3 grad = sign(det) * (dH.x * R1 + dH.y * R2);
-          normal = normalize(abs(det) * normal - grad);
+          // degenerate screen derivatives (det = 0, e.g. a 2x2 quad along a tile edge or a sliver
+          // triangle) would normalize a zero vector: NaN, which the hemisphere light and bloom then
+          // smear over the frame. Keep the vertex normal there (NaN/Inf fail both comparisons too).
+          vec3 nb = abs(det) * normal - grad;
+          float nl2 = dot(nb, nb);
+          if (nl2 > 1e-20 && nl2 < 1e20) normal = nb * inversesqrt(nl2);
         #endif
           // runs after the render pipeline's ground block: keep glossy classes (water) glossy
           if (gRough < 0.5) roughnessFactor = min(roughnessFactor, gRough);
