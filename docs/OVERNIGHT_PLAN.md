@@ -52,3 +52,7 @@ _(fill in when Phase A finishes)_
   in data/heroes/<slug>.json, HeroManager LOD streaming, ARCHITECTURE.md, a hero-building skill. Buildings: CIC integrated
   (e613377, via overrides.json, predates the kit; migrate it to data/heroes/cic.json), TCS Hall registered via a manifest,
   Hamburg exported.
+- 06:55: buildings in the sim: CIC (e613377), TCS Hall (eac0740), Hamburg Hall (5f25827). Gates+Hillman exported
+  (integration queued), Newell-Simon in fix/export, Purnell in facades. perf-pass: 2/3 verifiers done; the real-GPU perf
+  verifier has run 70+ min. Phase C launched anyway (wf_86668fb9-371, 6 packages in worktrees: feedback, ground-edges,
+  foliage-budget, the-cut, sign-text, map-expand) to use the remaining night.
