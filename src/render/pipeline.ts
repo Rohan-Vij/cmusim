@@ -658,25 +658,32 @@ export class RenderPipeline {
    * them (HDR target: no tone mapping, linear output), the shadow-depth variant of every caster and
    * every post pass — so moving around, night, weather, shadow toggles and quality switches compile
    * nothing later. `presets` are warmed too (silently: no 'cmusim:quality'); the active one is restored.
+   * Window 'cmusim:warmup' {phase: 'begin' | 'end'} brackets it: systems that hide objects at load
+   * (crowd cells, LODs) show everything they can draw on 'begin' and restore on 'end'.
    */
   async warmup(presets: Quality[] = []): Promise<void> {
     const t0 = performance.now();
-    this.policy.check();
-    this.scanLamps(); // adopts stray materials before anything compiles
-    await this.warmCurrent();
-    const home = this.quality;
-    const others = [...new Set(presets)].filter((q) => isQuality(q) && q !== home);
-    for (const q of others) {
-      this.quality = q;
-      this.settings = { ...QUALITY[q], ...this.overrides };
-      this.applyQuality();
+    dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
+    try {
+      this.policy.check();
+      this.scanLamps(); // adopts stray materials before anything compiles
       await this.warmCurrent();
-    }
-    if (others.length) {
-      this.quality = home;
-      this.settings = { ...QUALITY[home], ...this.overrides };
-      this.applyQuality();
-      await this.warmCurrent();
+      const home = this.quality;
+      const others = [...new Set(presets)].filter((q) => isQuality(q) && q !== home);
+      for (const q of others) {
+        this.quality = q;
+        this.settings = { ...QUALITY[q], ...this.overrides };
+        this.applyQuality();
+        await this.warmCurrent();
+      }
+      if (others.length) {
+        this.quality = home;
+        this.settings = { ...QUALITY[home], ...this.overrides };
+        this.applyQuality();
+        await this.warmCurrent();
+      }
+    } finally {
+      dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
     }
     performance.measure('cm:warmup', { start: t0 });
   }

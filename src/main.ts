@@ -99,6 +99,8 @@ function freezeStatic(scene: THREE.Scene, roots: THREE.Object3D[]): number {
 async function warmUp(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, pipeline: RenderPipeline, focus: THREE.Vector3) {
   const p = pipeline as unknown as { warmup?: () => unknown };
   if (typeof p.warmup === 'function') {
+    // the current preset only: setQuality() compiles another preset in the background and swaps when ready.
+    // pipeline.warmup() dispatches 'cmusim:warmup' begin/end itself (crowd cells show both LODs for it)
     await p.warmup();
     return 'pipeline.warmup';
   }
