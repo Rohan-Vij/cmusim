@@ -315,6 +315,8 @@ export class RenderPipeline {
     g.uShadowTint.value.set(-0.012, 0.0, 0.02 + 0.02 * env.night);
     g.uHighlightTint.value.set(0.024, 0.01, -0.018).multiplyScalar(1 - 0.6 * gloom);
     g.uVignette.value = 0.26 + 0.1 * env.night;
+    g.uLift.value = 0.012 * env.night; // keep night shadows readable (moonlit blue-black, not void)
+    g.uShadowTint.value.z += 0.01 * env.night;
     g.uTime.value = this.time;
   }
 

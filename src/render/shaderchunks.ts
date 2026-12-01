@@ -294,10 +294,10 @@ export const CM_FACADE = /* glsl */ `
   // lit windows at night: stable per window, warm with a few cool fluorescent ones
   float litFrac = 0.12 + 0.3 * bA;
   float lit = step( wh, litFrac );
-  vec3 warm = mix( vec3( 1.0, 0.6, 0.28 ), vec3( 0.7, 0.82, 1.0 ), step( 0.82, wh2 ) );
+  vec3 warm = mix( vec3( 1.0, 0.52, 0.2 ), vec3( 0.62, 0.78, 1.0 ), step( 0.82, wh2 ) );
   float level = ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * ( 0.75 + 0.35 * wq.y );
   float litMix = mix( lit * level * mix( 1.0, 0.55, blind ), litFrac * 0.7, wl );
-  vec3 wallEmit = warm * litMix * glass * uNight * 2.2;
+  vec3 wallEmit = warm * litMix * glass * uNight * 1.5;
 
   // roof: gravel / membrane with stains
   vec2 rp = vCmW.xz;
