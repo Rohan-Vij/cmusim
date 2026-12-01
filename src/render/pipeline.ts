@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { SunLight } from 'three/examples/jsm/lights/SunLight.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { FXAAPass } from 'three/examples/jsm/postprocessing/FXAAPass.js';
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import type { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
+import type { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { env } from '../env';
 import { SkyEnvironment } from './environment';
@@ -113,7 +113,20 @@ export interface PipelineStats {
  */
 const glslSanitize = (v: string) => `if ( !all( lessThan( abs( ${v} ), vec3( 1e30 ) ) ) ) ${v} = vec3( 0.0 );`;
 
-const chainKey = (s: QualitySettings) => `${s.msaa}|${s.aa}|${s.ao}|${s.aoSamples}|${s.bloom ? 1 : 0}`;
+/**
+ * SMAAPass and GTAOPass (~75 kB together; low uses neither) live in their own chunk (./postExtras), fetched
+ * in parallel with the data at startup. A chain built before it arrives stands in FXAA for SMAA and no AO
+ * (the effective settings are part of the chain key); warmup() and setQuality() wait for the chunk, so
+ * every warmed chain is the real one.
+ */
+let extras: typeof import('./postExtras') | null = null;
+const extrasReady: Promise<void> = import('./postExtras')
+  .then((m) => { extras = m; })
+  .catch((e) => { console.warn('[pipeline] SMAA / GTAO chunk failed to load: FXAA and no AO instead', e); });
+const effectiveAA = (s: QualitySettings) => (s.aa === 'smaa' && !extras ? 'fxaa' : s.aa);
+const effectiveAO = (s: QualitySettings) => (extras ? s.ao : 'off');
+
+const chainKey = (s: QualitySettings) => `${s.msaa}|${effectiveAA(s)}|${effectiveAO(s)}|${s.aoSamples}|${s.bloom ? 1 : 0}`;
 
 /** Render targets owned by a post chain (its own + every pass's, one level of arrays deep). */
 function chainTargets(c: PostChain): THREE.WebGLRenderTarget[] {
@@ -357,7 +370,8 @@ export class RenderPipeline {
   private buildChain(s: QualitySettings, w: number, h: number): PostChain {
     const r = this.renderer;
     const ms = s.msaa > 0;
-    const depthTex = s.ao !== 'off' || s.bloom; // GTAO and the bloom sky mask read the scene depth
+    const ao = effectiveAO(s);
+    const depthTex = ao !== 'off' || s.bloom; // GTAO and the bloom sky mask read the scene depth
     const target = (o: THREE.RenderTargetOptions) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 0, ...o });
     const rt1 = target({ depthBuffer: !ms, depthTexture: !ms && depthTex ? new THREE.DepthTexture(w, h) : null });
     const rt2 = target({ depthBuffer: false });
@@ -381,9 +395,10 @@ export class RenderPipeline {
     composer.addPass(scenePass);
 
     let gtao: GTAOPass | null = null;
-    if (s.ao !== 'off') {
+    if (ao !== 'off' && extras) {
+      const { GTAOPass } = extras;
       gtao = new GTAOPass(this.scene, this.camera, w, h, { depthTexture: sceneRT.depthTexture! });
-      if (s.ao === 'half') {
+      if (ao === 'half') {
         const base = GTAOPass.prototype.setSize;
         const g = gtao;
         gtao.setSize = (sw: number, sh: number) => base.call(g, Math.ceil(sw / 2), Math.ceil(sh / 2));
@@ -429,8 +444,9 @@ export class RenderPipeline {
     const grade = createGradePass();
     composer.addPass(grade);
     let aa: SMAAPass | FXAAPass | null = null;
-    if (s.aa === 'smaa') aa = new SMAAPass();
-    else if (s.aa === 'fxaa') aa = new FXAAPass();
+    const aaMode = effectiveAA(s);
+    if (aaMode === 'smaa' && extras) aa = new extras.SMAAPass();
+    else if (aaMode === 'fxaa') aa = new FXAAPass();
     if (aa) composer.addPass(aa);
 
     // full-screen passes never depth-test (rt1 may still hold the scene depth)
@@ -665,6 +681,8 @@ export class RenderPipeline {
     const t0 = performance.now();
     dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
     try {
+      await extrasReady;
+      if (chainKey(this.settings) !== this.chain.key) this.applyQuality(); // built with the stand-ins
       this.policy.check();
       this.scanLamps(); // adopts stray materials before anything compiles
       await this.warmCurrent();
@@ -753,6 +771,7 @@ export class RenderPipeline {
    * rendering; the scene is back in its current state before control returns to the frame loop.
    */
   private async precompile(next: QualitySettings) {
+    await extrasReady;
     const r = this.renderer;
     const before = new Set(r.info.programs ?? []);
     const { w, h } = this.pixelSize(next);
