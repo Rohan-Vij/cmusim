@@ -1,8 +1,10 @@
 """Quantitative check of a hand-built model against lidar. Run inside Blender.
 
-    REF_JSON = r".../blender/reference/tepper/ref.json"
-    MODEL_COLLECTION = "TEPPER"          # collection holding the model (children included)
+    REF_JSON = r".../blender/reference/<slug>/ref.json"
+    MODEL_COLLECTION = "<SLUG>"          # collection holding the model (children included)
     exec(open(r".../blender/scripts/verify_against_lidar.py").read())
+
+or headless through the kit: blender -b blender/<slug>.blend --python blender/scripts/hero.py -- <slug> verify
 
 Casts a vertical ray at every 1 m DSM cell centre near the footprint and compares the
 model's top surface with the 2024 lidar max-surface (DSM). Sets `result` to a metrics dict:
@@ -12,36 +14,34 @@ model's top surface with the 2024 lidar max-surface (DSM). Sets `result` to a me
   worst_cells:   largest disagreements (x, y, model_z, dsm_z) to guide fixes
 """
 import json
+import sys
+from pathlib import Path
 
 import bpy
 import mathutils
 from mathutils.bvhtree import BVHTree
 
+
+def _kit_dir():
+    """blender/scripts — from __file__ when run as a file, else next to the open .blend (blender/<slug>.blend)."""
+    here = globals().get("__file__")
+    for d in ([Path(here).resolve().parent] if here else []) + [Path(bpy.data.filepath).resolve().parent / "scripts"]:
+        if (d / "kit" / "common.py").exists():
+            return d
+    raise RuntimeError("cannot find blender/scripts/kit (run this file with --python, or open a .blend in blender/)")
+
+
+if str(_kit_dir()) not in sys.path:
+    sys.path.insert(0, str(_kit_dir()))
+from kit import common  # noqa: E402
+
 ref = json.load(open(REF_JSON))  # noqa: F821
-coll = bpy.data.collections[MODEL_COLLECTION]  # noqa: F821
+coll = common.model_collection(MODEL_COLLECTION)  # noqa: F821
+all_objects = common.all_objects
 
-
-def all_objects(c):
-    objs = list(c.objects)
-    for ch in c.children:
-        objs += all_objects(ch)
-    return objs
-
-
-deps = bpy.context.evaluated_depsgraph_get()
-verts, polys = [], []
-for obj in all_objects(coll):
-    if obj.type != "MESH" or obj.hide_render:
-        continue
-    ev = obj.evaluated_get(deps)
-    me = ev.to_mesh()
-    mw = obj.matrix_world
-    base = len(verts)
-    verts += [mw @ v.co for v in me.vertices]
-    polys += [[base + i for i in p.vertices] for p in me.polygons]
-    ev.to_mesh_clear()
+verts, polys = common.world_mesh_data(common.model_objects(coll, {"MESH"}))
 if not polys:
-    raise RuntimeError(f"no mesh faces in collection {MODEL_COLLECTION}")
+    raise RuntimeError(f"no mesh faces in collection {MODEL_COLLECTION}")  # noqa: F821
 bvh = BVHTree.FromPolygons(verts, polys)
 
 

@@ -1,0 +1,52 @@
+{
+  "slug": "tepper",
+  "osm": "way/583510520",
+  "name": "Tepper Building (David A. Tepper Quadrangle)",
+  "model": "models/tepper.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -6,
+      "y": -59,
+      "heading": 8,
+      "pitch": 7,
+      "alt": 0,
+      "note": "default spawn: south sidewalk of Forbes Ave facing the Forbes front and the Coulter pavilion"
+    },
+    {
+      "name": "quad-lawn",
+      "x": 118,
+      "y": -14,
+      "heading": 315,
+      "pitch": 2,
+      "alt": 0,
+      "note": "SE corner of the Tepper Quad lawn (start of the bench tepper-quad segment)"
+    },
+    {
+      "name": "aerial",
+      "x": 25,
+      "y": -90,
+      "heading": 0,
+      "pitch": -35,
+      "alt": 120
+    }
+  ],
+  "metrics": {
+    "iou": 0.9912,
+    "roofMedian": 0.08,
+    "tris": 31993,
+    "calls": 17,
+    "kb": 662.9
+  },
+  "sources": [
+    "blender/tepper.blend, collection TEPPER (scripts in blender/reference/tepper/massing_src and facade_src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/tepper/ref.json",
+    "https://www.cmu.edu/cdfd/buildings/tepper-quad/index.html",
+    "https://www.cmu.edu/tepper/the-intelligent-future/tepper-quad/assets/docs/tepper-quad-fact-sheet.pdf",
+    "https://masonrymagazine.com/blog/2022/02/11/tepper-quad-at-carnegie-mellon-university",
+    "https://archello.com/project/tepper-quad-project"
+  ],
+  "note": "Hand-built hero model from blender/tepper.blend (collection TEPPER; scripts in blender/reference/tepper/), replaces the procedural mesh. metrics: iou/roofMedian from `hero.py verify`; tris/calls/kb describe the committed public/models/tepper.glb, which predates the kit (17 single-material meshes, no proxies)."
+}
