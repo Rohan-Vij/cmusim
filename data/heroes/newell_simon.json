@@ -1,0 +1,42 @@
+{
+  "slug": "newell_simon",
+  "osm": "way/27551590",
+  "name": "Newell-Simon Hall",
+  "model": "models/newell_simon.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "north-courtyard",
+      "x": -5,
+      "y": -125,
+      "heading": 190,
+      "pitch": 8,
+      "alt": 0,
+      "note": "courtyard between Hamburg Hall and the north bar, facing the north face"
+    },
+    {
+      "name": "aerial",
+      "x": -10,
+      "y": -95,
+      "heading": 180,
+      "pitch": -30,
+      "alt": 80
+    }
+  ],
+  "metrics": {
+    "iou": 0.8618,
+    "roofMedian": 0.149,
+    "tris": 28533,
+    "calls": 16,
+    "kb": 662.4
+  },
+  "sources": [
+    "blender/newell_simon.blend, collection NEWELL_SIMON (scripts in blender/reference/newell_simon/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/newell_simon/ref.json",
+    "https://en.wikipedia.org/wiki/Newell_Simon_Hall",
+    "https://www.cmu.edu/cdfd/about/greenaway.html",
+    "https://en.wikipedia.org/wiki/Main_Building,_U.S._Bureau_of_Mines"
+  ],
+  "note": "Hand-built hero model from blender/newell_simon.blend (collection NEWELL_SIMON; scripts in blender/reference/newell_simon/src/), lidar-verified; includes the enclosed truss bridge to Wean Hall and the glass skybridge to Gates (OSM man_made=bridge way/1569849805). metrics: iou is verify_against_lidar iou_lidar_tolerant (0.862, below the 0.97 target, accepted with a review waiver: most of the 616 lidar-only cells are tree canopy and sparse cells, 0.945 tree-masked, 0.962 tree+sparse masked, plus a 9.2 m shelf SE of the building), roof median 0.149 m, p95 0.297 m, 0 model-only cells, max z 19.69 vs DSM 19.71. Packed with the kit (shadow 566 tris, collider 7388 tris). Open items: north base windows are inferred from the south face, the ramp west of the north entrance deck belongs to landscape, the Wean bridge underside (8.95) is assumed."
+}

@@ -1,0 +1,84 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\newell_simon.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\newell_simon.glb",
+ "inputKb": 2313.3,
+ "kb": 662.4,
+ "meshes": 8,
+ "primitives": 16,
+ "tris": 28533,
+ "materials": 16,
+ "materialNames": [
+  "MAT_BridgeMetal",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_CopperRoof",
+  "MAT_Glass",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneRed",
+  "MAT_SkylightVaultGlass",
+  "MAT_Soffit",
+  "MAT_SplitFaceBlock",
+  "MAT_SteelTeal",
+  "MAT_WhiteSteel",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 195,
+  "meshes": 184,
+  "primitives": 482,
+  "tris": 28533,
+  "materials": 16
+ },
+ "proxies": {
+  "COLLIDER_NEWELL_SIMON": {
+   "role": "collider",
+   "tris": 7388,
+   "primitives": 1
+  },
+  "SHADOW_NEWELL_SIMON": {
+   "role": "shadow",
+   "tris": 566,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": false,
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 28533,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 16,
+   "was": 16,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 28533,
+   "was": 28533,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_NEWELL_SIMON",
+   "value": 566,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_NEWELL_SIMON",
+   "value": 7388,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

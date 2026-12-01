@@ -1,0 +1,52 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\newell_simon.raw.glb",
+ "objects": 195,
+ "triangles": 28533,
+ "materials": 16,
+ "proxies": {
+  "SHADOW_NEWELL_SIMON": {
+   "name": "SHADOW_NEWELL_SIMON",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 566,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 566,
+   "ok": true
+  },
+  "COLLIDER_NEWELL_SIMON": {
+   "name": "COLLIDER_NEWELL_SIMON",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 171,
+   "smallObjects": "box",
+   "smallBelowM": 12.0,
+   "planarTris": 23182,
+   "steps": [
+    [
+     3.0,
+     16004
+    ],
+    [
+     6.0,
+     9462
+    ],
+    [
+     12.0,
+     7388
+    ]
+   ],
+   "usedObjects": 50,
+   "boxedObjects": 121,
+   "tris": 7388,
+   "ok": true
+  }
+ },
+ "kb": 2313.3,
+ "ok": true,
+ "slug": "newell_simon",
+ "command": "export"
+}

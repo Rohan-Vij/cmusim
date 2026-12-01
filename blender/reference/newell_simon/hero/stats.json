@@ -1,0 +1,115 @@
+{
+ "slug": "newell_simon",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\newell_simon.blend",
+ "collection": "NEWELL_SIMON",
+ "children": [
+  "NEWELL_SIMON_MASSING",
+  "NEWELL_SIMON_ROOFS",
+  "NEWELL_SIMON_BRIDGE_DETAIL",
+  "NEWELL_SIMON_FACADE_SOUTH",
+  "NEWELL_SIMON_FACADE_NORTH",
+  "NEWELL_SIMON_FACADE_WEST",
+  "NEWELL_SIMON_FACADE_EAST",
+  "NEWELL_SIMON_FIXES"
+ ],
+ "objects": 193,
+ "meshObjects": 193,
+ "triangles": 28521,
+ "materials": 16,
+ "materialNames": [
+  "MAT_BridgeMetal",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_CopperRoof",
+  "MAT_Glass",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneRed",
+  "MAT_SkylightVaultGlass",
+  "MAT_Soffit",
+  "MAT_SplitFaceBlock",
+  "MAT_SteelTeal",
+  "MAT_WhiteSteel",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SkylightVaultGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_NEWELL_SIMON": {
+   "name": "SHADOW_NEWELL_SIMON",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 566,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 566,
+   "ok": true
+  },
+  "COLLIDER_NEWELL_SIMON": {
+   "name": "COLLIDER_NEWELL_SIMON",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 169,
+   "smallObjects": "box",
+   "smallBelowM": 12.0,
+   "planarTris": 23176,
+   "steps": [
+    [
+     3.0,
+     15998
+    ],
+    [
+     6.0,
+     9458
+    ],
+    [
+     12.0,
+     7364
+    ]
+   ],
+   "usedObjects": 50,
+   "boxedObjects": 119,
+   "tris": 7364,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 28521,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "NEWELL_SIMON_MASSING",
+   "ok": true
+  },
+  "SHADOW_NEWELL_SIMON": {
+   "value": 566,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_NEWELL_SIMON": {
+   "value": 7364,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
