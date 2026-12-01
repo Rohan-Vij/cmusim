@@ -12,7 +12,11 @@ import { hashStr, rng, type Ground } from './util';
  * archetype (round, oval, columnar, vase, spreading, weeping, ornamental, conifer), bark and
  * the seasonal leaf state: spring blossom / flush, summer green, autumn colour + thinning,
  * winter bare twigs (pin/red oaks keep some brown leaves; conifers stay green).
- * Instanced per archetype x variant: ~40 draw calls for thousands of trees.
+ * Trees are bucketed per 64 m grid cell; each cell is a THREE.LOD (ChunkLOD, distance measured to
+ * the cell's bounds) whose levels hold per-archetype InstancedMeshes with matrices relative to the
+ * cell centre:  LOD0 full crown + wood (twigs), LOD1 3-blob detail-0 crown + trunk/limbs,
+ * LOD2 one fitted ellipsoid crown with a trunk stub (one draw for every archetype in the cell).
+ * Level distances come from TREE_QUALITY and follow the quality preset.
  */
 
 interface Species {
@@ -141,8 +145,15 @@ export function leafState(sp: Species, doy: number, rand: number, out: THREE.Col
 
 // ---------------------------------------------------------------------------- archetype geometry
 /** Unit space: crown spans radius 1 horizontally, tree height = 1 (y up, base at 0). */
-interface Archetype { crown: THREE.BufferGeometry; wood: THREE.BufferGeometry }
-interface Blob { x: number; y: number; z: number; rx: number; ry: number }
+interface Archetype {
+  crown: THREE.BufferGeometry;
+  wood: THREE.BufferGeometry;
+  /** LOD1 / LOD2: unit crown box -> this crown's bounds, unit trunk -> this trunk (tree space) */
+  fitCrown: THREE.Matrix4;
+  fitTrunk: THREE.Matrix4;
+  conifer: boolean;
+}
+interface Blob { x: number; y: number; z: number; rx: number; ry: number; rz?: number }
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -152,8 +163,8 @@ function welded(g: THREE.BufferGeometry) {
   return mergeVertices(g, 1e-4);
 }
 
-function blobGeo(b: Blob, rand: () => number, crown: { y0: number; y1: number }): THREE.BufferGeometry {
-  const g = welded(new THREE.IcosahedronGeometry(1, 1));
+function blobGeo(b: Blob, rand: () => number, crown: { y0: number; y1: number }, detail = 1): THREE.BufferGeometry {
+  const g = welded(new THREE.IcosahedronGeometry(detail ? 1 : 1.1, detail));
   const p = g.getAttribute('position');
   const col = new Float32Array(p.count * 3);
   const v = new THREE.Vector3();
@@ -164,7 +175,7 @@ function blobGeo(b: Blob, rand: () => number, crown: { y0: number; y1: number })
       + 0.08 * Math.sin(v.x * 7 + v.z * 5 + phase);
     const ny = v.y;
     v.multiplyScalar(n);
-    const x = b.x + v.x * b.rx, y = b.y + v.y * b.ry, z = b.z + v.z * b.rx;
+    const x = b.x + v.x * b.rx, y = b.y + v.y * b.ry, z = b.z + v.z * (b.rz ?? b.rx);
     p.setXYZ(i, x, y, z);
     // ambient occlusion: darker underneath and toward the crown's base / interior
     const hgt = THREE.MathUtils.clamp((y - crown.y0) / (crown.y1 - crown.y0), 0, 1);
@@ -185,8 +196,8 @@ function limb(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, seg = 
   return g;
 }
 
-function cone(y0: number, h: number, r: number, rand: () => number): THREE.BufferGeometry {
-  const g = welded(new THREE.ConeGeometry(r, h, 10, 2, false).translate(0, y0 + h / 2, 0));
+function cone(y0: number, h: number, r: number, rand: () => number, radial = 10, rows = 2): THREE.BufferGeometry {
+  const g = welded(new THREE.ConeGeometry(r, h, radial, rows, false).translate(0, y0 + h / 2, 0));
   const p = g.getAttribute('position');
   const col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
@@ -280,7 +291,7 @@ function buildArchetype(form: TreeForm, variant: number): Archetype {
       }
       crownGeo.push(cone(0.86, 0.14, 0.18, rand));
       wood.push(limb(new THREE.Vector3(0, -0.02, 0), new THREE.Vector3(0, 0.9, 0), 0.06, 0.015, 6));
-      return { crown: finish(crownGeo, true), wood: finish(wood) };
+      return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: true }, 0.06, 0.3);
     }
   }
   const y0 = Math.min(...blobs.map((b) => b.y - b.ry)), y1 = Math.max(...blobs.map((b) => b.y + b.ry));
@@ -311,24 +322,142 @@ function buildArchetype(form: TreeForm, variant: number): Archetype {
       wood.push(limb(c, tip, trunkR * 0.16, trunkR * 0.05, 4));
     }
   }
-  return { crown: finish(crownGeo, true), wood: finish(wood) };
+  return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: false }, trunkR, fork);
+}
+
+/** LOD1 / LOD2 fits: unit box [-1, 1]^3 -> this archetype's crown bounds; unit trunk -> its trunk */
+function withFits(a: Omit<Archetype, 'fitCrown' | 'fitTrunk'>, trunkR: number, fork: number): Archetype {
+  a.crown.computeBoundingBox();
+  const b = a.crown.boundingBox!, c = b.getCenter(new THREE.Vector3()), h = b.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+  const fitCrown = new THREE.Matrix4().compose(c, new THREE.Quaternion(), h);
+  // the coarse trunk reaches well into the crown (no limbs bridge the gap at LOD1 / LOD2)
+  const top = Math.max(fork, b.min.y + 0.3 * (b.max.y - b.min.y));
+  const fitTrunk = new THREE.Matrix4().compose(new THREE.Vector3(0, -0.03, 0), new THREE.Quaternion(), new THREE.Vector3(trunkR, top + 0.03, trunkR));
+  return { ...a, fitCrown, fitTrunk };
+}
+
+/**
+ * Coarse shapes shared by every archetype (crowns in the unit crown box, see withFits):
+ *   blobs3     LOD1 broadleaf crown: 3 detail-0 blobs (60 tris)
+ *   cones2     LOD1 conifer crown: 2 stacked 8-sided cones (32 tris)
+ *   ellipsoid  LOD2 tree: ellipsoid crown (48 tris) + a dark 6-sided trunk stub reaching below
+ *              the ground for every archetype (12 tris): one draw per far cell
+ *   trunk      LOD1 trunk: 6-sided, no limbs or twigs (12 tris)
+ */
+let coarse: { blobs3: THREE.BufferGeometry; cones2: THREE.BufferGeometry; ellipsoid: THREE.BufferGeometry; trunk: THREE.BufferGeometry } | null = null;
+function coarseShapes() {
+  if (coarse) return coarse;
+  const rand = rng(0.4242);
+  const box = { y0: -1, y1: 1 };
+  const blobs = [0, 1, 2].map((k) => {
+    const a = (k / 3) * Math.PI * 2 + 0.4;
+    return blobGeo({ x: Math.cos(a) * 0.38, y: [0.1, -0.08, 0][k], z: Math.sin(a) * 0.38, rx: 0.6, ry: 0.8 }, rand, box, 0);
+  });
+  const ell = welded(new THREE.SphereGeometry(0.95, 8, 4));
+  const p = ell.getAttribute('position');
+  const col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.6 + 0.45 * (p.getY(i) * 0.5 + 0.5);
+  ell.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // in crown-box units the ground sits 1.3 (columnar) .. 3.6 (vase) below the box centre
+  const stub = new THREE.CylinderGeometry(0.05, 0.075, 3.9, 6, 1, true).translate(0, -4.2 + 3.9 / 2, 0).deleteAttribute('uv');
+  stub.setAttribute('color', new THREE.BufferAttribute(new Float32Array(stub.getAttribute('position').count * 3).fill(0.22), 3));
+  ell.computeVertexNormals(); // smooth crown; merged below without recomputing
+  coarse = {
+    blobs3: finish(blobs, true),
+    cones2: finish([cone(-1, 1.3, 1, rand, 8, 1), cone(-0.2, 1.2, 0.6, rand, 8, 1)], true),
+    ellipsoid: mergeGeometries([ell.toNonIndexed(), stub.toNonIndexed()], false)!,
+    trunk: finish([new THREE.CylinderGeometry(0.72, 1, 1, 6, 1, true).translate(0, 0.5, 0).deleteAttribute('uv')]),
+  };
+  coarse.ellipsoid.computeBoundingSphere();
+  return coarse;
 }
 
 const VARIANTS: Record<TreeForm, number> = { round: 3, oval: 3, vase: 2, spreading: 2, columnar: 2, weeping: 1, ornamental: 2, conifer: 2 };
+
+// ---------------------------------------------------------------------------- quality + LOD
+export interface TreeQuality {
+  /** camera distance (m, to the 64 m cell's bounds) where LOD1 / LOD2 take over */
+  lod1: number;
+  lod2: number;
+}
+/** read as TREE_QUALITY[q] ?? TREE_QUALITY.high */
+export const TREE_QUALITY: Record<string, TreeQuality> = {
+  low: { lod1: 35, lod2: 110 },
+  medium: { lod1: 50, lod2: 160 },
+  high: { lod1: 70, lod2: 220 },
+  ultra: { lod1: 90, lod2: 300 },
+};
+const treeQuality = (q: string) => TREE_QUALITY[q] ?? TREE_QUALITY.high;
+
+const CHUNK = 64;
+/** crowns that are this leafy everywhere in a bucket draw (and cast) without the discard path */
+const FULL_LEAF = 0.95;
+
+const _cam = new THREE.Vector3();
+
+/**
+ * THREE.LOD for one 64 m grid cell: the level is picked by the camera's distance to the cell's
+ * tree bounds (not its centre), so trees next to the camera are never coarse.
+ */
+export class ChunkLOD extends THREE.LOD {
+  /** world-space bounds of the cell's trees */
+  readonly bounds = new THREE.Box3();
+
+  override update(camera: THREE.Camera) {
+    const levels = this.levels;
+    if (levels.length <= 1) return;
+    _cam.setFromMatrixPosition(camera.matrixWorld);
+    const distance = this.bounds.distanceToPoint(_cam) / ((camera as THREE.PerspectiveCamera).zoom || 1);
+    levels[0].object.visible = true;
+    let i = 1;
+    for (; i < levels.length; i++) {
+      let d = levels[i].distance;
+      if (levels[i].object.visible) d -= d * levels[i].hysteresis;
+      if (distance >= d) {
+        levels[i - 1].object.visible = false;
+        levels[i].object.visible = true;
+      } else break;
+    }
+    (this as unknown as { _currentLevel: number })._currentLevel = i - 1;
+    for (; i < levels.length; i++) levels[i].object.visible = false;
+  }
+}
 
 // ---------------------------------------------------------------------------- build
 export interface TreeBuildOptions {
   doy: number;
   /** true if the tree stands by a street (picks street-tree species) */
   nearRoad: (x: number, y: number) => boolean;
+  /** quality preset for the LOD distances (default high) */
+  quality?: string;
 }
 
-export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions): THREE.Group {
+export interface TreeSet {
+  /** 'trees': one ChunkLOD per 64 m cell */
+  group: THREE.Group;
+  lods: ChunkLOD[];
+  /** trees placed */
+  count: number;
+  setQuality(q: string): void;
+}
+
+/** a geometry sharing `src`'s attributes / index plus its own per-instance aLeaf */
+function withLeaf(src: THREE.BufferGeometry, leaf: Float32Array) {
+  const g = new THREE.BufferGeometry();
+  g.setIndex(src.index);
+  for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a);
+  g.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(leaf, 1));
+  g.boundingSphere = src.boundingSphere?.clone() ?? null;
+  return g;
+}
+
+export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions): TreeSet {
   const g = new THREE.Group();
   g.name = 'trees';
-  type Item = { t: Tree; sp: Species; leaf: number; colour: THREE.Color; bark: THREE.Color; form: TreeForm; variant: number };
-  const buckets = new Map<string, Item[]>();
+  type Item = { t: Tree; leaf: number; colour: THREE.Color; bark: THREE.Color; arch: string; m: THREE.Matrix4 };
+  const cells = new Map<string, Item[]>();
   const c = new THREE.Color();
+  const q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
   for (const t of trees) {
     const spName = speciesFor(t, opts.nearRoad(t.x, t.y));
     const sp = SPECIES[spName];
@@ -339,47 +468,124 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     const colour = c.clone().offsetHSL((rand - 0.5) * 0.03, (hashStr(t.id + 's') - 0.5) * 0.12, (hashStr(t.id + 'l') - 0.5) * 0.06);
     const bark = new THREE.Color(sp.bark ?? '#5a4a3d').offsetHSL(0, 0, (rand - 0.5) * 0.06);
     const variant = Math.floor(rand * VARIANTS[form]) % VARIANTS[form];
-    const key = `${form}:${variant}`;
-    (buckets.get(key) ?? buckets.set(key, []).get(key)!).push({ t, sp, leaf, colour, bark, form, variant });
+    // world matrix (made relative to the cell centre below)
+    const z = ground(t.x, t.y);
+    const r = Math.max(t.r, 1.2) * (form === 'conifer' ? 1 : t.kind === 'ornamental' ? 1.0 : 1.12); // leaf-off lidar under-reports crowns
+    const h = Math.max(t.h, 2.5);
+    q.setFromAxisAngle(UP, hashStr(t.id) * Math.PI * 2);
+    const j = 0.92 + hashStr(t.id + 'j') * 0.16;
+    const m = new THREE.Matrix4().compose(pos.set(t.x, z - 0.05, -t.y), q, scl.set(r * j, h, r * (2 - j)));
+    const cell = `${Math.floor(t.x / CHUNK)},${Math.floor(t.y / CHUNK)}`;
+    (cells.get(cell) ?? cells.set(cell, []).get(cell)!).push({ t, leaf, colour, bark, arch: `${form}:${variant}`, m });
   }
-  const crownMat = foliageMaterial({ thinning: true, leafScale: 3.0 });
-  const crownDepth = foliageDepthMaterial({ thinning: true, leafScale: 3.0 });
+
+  const thinCrown = foliageMaterial({ thinning: true, leafScale: 3.0 });
+  const thinDepth = foliageDepthMaterial({ thinning: true, leafScale: 3.0 });
+  const fullCrown = foliageMaterial({ thinning: false, leafScale: 3.0 });
+  const fullDepth = foliageDepthMaterial({ thinning: false, leafScale: 3.0 });
   const woodMat = finalizeMaterial(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, flatShading: true }), 'trunk');
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
-  for (const [key, items] of buckets) {
-    const [form, variant] = key.split(':') as [TreeForm, string];
-    const arch = buildArchetype(form, Number(variant));
-    const crowns = new THREE.InstancedMesh(arch.crown.clone(), crownMat, items.length);
-    const woods = new THREE.InstancedMesh(arch.wood, woodMat, items.length);
-    const leafAttr = new Float32Array(items.length);
-    items.forEach(({ t, leaf, colour, bark }, k) => {
-      const z = ground(t.x, t.y);
-      const conifer = form === 'conifer';
-      const r = Math.max(t.r, 1.2) * (conifer ? 1 : t.kind === 'ornamental' ? 1.0 : 1.12); // leaf-off lidar under-reports crowns
-      const h = Math.max(t.h, 2.5);
-      const ang = hashStr(t.id) * Math.PI * 2;
-      q.setFromAxisAngle(UP, ang);
-      const j = 0.92 + hashStr(t.id + 'j') * 0.16;
-      pos.set(t.x, z - 0.05, -t.y);
-      scl.set(r * j, h, r * (2 - j));
-      m.compose(pos, q, scl);
-      crowns.setMatrixAt(k, m);
-      woods.setMatrixAt(k, m);
-      crowns.setColorAt(k, colour);
-      woods.setColorAt(k, bark);
-      leafAttr[k] = leaf;
-    });
-    crowns.geometry.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(leafAttr, 1));
-    crowns.customDepthMaterial = crownDepth;
-    crowns.name = `trees:crown:${key}`;
-    woods.name = `trees:wood:${key}`;
-    for (const im of [crowns, woods]) {
-      im.castShadow = true;
-      im.receiveShadow = true;
+  const archetypes = new Map<string, Archetype>();
+  const archOf = (key: string) => {
+    let a = archetypes.get(key);
+    if (!a) {
+      const [form, variant] = key.split(':') as [TreeForm, string];
+      archetypes.set(key, (a = buildArchetype(form, Number(variant))));
+    }
+    return a;
+  };
+  const shapes = coarseShapes();
+  const quality = treeQuality(opts.quality ?? 'high');
+  const lods: ChunkLOD[] = [];
+  const rel = new THREE.Matrix4(), inv = new THREE.Matrix4(), fit = new THREE.Matrix4();
+  let count = 0;
+
+  for (const cell of [...cells.keys()].sort()) {
+    const items = cells.get(cell)!;
+    const [cx, cy] = cell.split(',').map(Number);
+    const ex = (cx + 0.5) * CHUNK, ey = (cy + 0.5) * CHUNK;
+    const lod = new ChunkLOD();
+    lod.name = `trees:cell:${cell}`;
+    lod.position.set(ex, ground(ex, ey), -ey);
+    lod.updateMatrix();
+    inv.copy(lod.matrix).invert();
+    const levels = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+    levels.forEach((l, i) => (l.name = `trees:lod${i}`));
+
+    /** one InstancedMesh of `list` in `level` (matrices relative to the cell centre, tight bounds) */
+    const add = (level: number, kind: 'crown' | 'wood', tag: string, geo: THREE.BufferGeometry, list: Item[]) => {
+      const crown = kind === 'crown';
+      // LOD0 crowns keep the leaf-gap discard; coarser crowns drop it when the bucket is in full leaf
+      const thin = crown && (level === 0 || list.some((it) => it.leaf < FULL_LEAF));
+      const gg = thin ? withLeaf(geo, Float32Array.from(list, (it) => it.leaf)) : geo;
+      const im = new THREE.InstancedMesh(gg, crown ? (thin ? thinCrown : fullCrown) : woodMat, list.length);
+      list.forEach((it, k) => {
+        rel.multiplyMatrices(inv, it.m);
+        im.setMatrixAt(k, rel);
+        im.setColorAt(k, crown ? it.colour : it.bark);
+      });
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.computeBoundingSphere();
-      g.add(im);
+      im.name = `trees:${kind}:${tag}:${cell}:l${level}`;
+      im.userData.lodLevel = level;
+      im.receiveShadow = true;
+      if (crown) {
+        im.castShadow = true;
+        im.customDepthMaterial = thin ? thinDepth : fullDepth;
+      } else if (level === 0) {
+        im.castShadow = true;
+        im.customDepthMaterial = fullDepth; // plain instanced depth (no leaf mask)
+        im.userData.shadowCascade = 'near';
+      } else im.castShadow = false;
+      im.matrixAutoUpdate = false;
+      levels[level].add(im);
+    };
+
+    const byArch = new Map<string, Item[]>();
+    for (const it of items) (byArch.get(it.arch) ?? byArch.set(it.arch, []).get(it.arch)!).push(it);
+    const broad: Item[] = [], conif: Item[] = [];
+    for (const key of [...byArch.keys()].sort()) {
+      const list = byArch.get(key)!, a = archOf(key);
+      add(0, 'crown', key, a.crown, list);
+      add(0, 'wood', key, a.wood, list);
+      (a.conifer ? conif : broad).push(...list);
     }
+    // LOD1 / LOD2: shared coarse shapes, each instance fitted to its archetype's crown / trunk
+    const fitted = (list: Item[], which: 'fitCrown' | 'fitTrunk') =>
+      list.map((it) => ({ ...it, m: fit.multiplyMatrices(it.m, archOf(it.arch)[which]).clone() }));
+    const coarseMesh = (level: number, kind: 'crown' | 'wood', tag: string, geo: THREE.BufferGeometry, list: Item[], which: 'fitCrown' | 'fitTrunk') => {
+      if (list.length) add(level, kind, tag, geo, fitted(list, which));
+    };
+    coarseMesh(1, 'crown', 'blobs', shapes.blobs3, broad, 'fitCrown');
+    coarseMesh(1, 'crown', 'cones', shapes.cones2, conif, 'fitCrown');
+    coarseMesh(1, 'wood', 'trunk', shapes.trunk, items, 'fitTrunk');
+    coarseMesh(2, 'crown', 'ellipsoid', shapes.ellipsoid, items, 'fitCrown');
+
+    for (const l of levels) l.matrixAutoUpdate = false;
+    lod.addLevel(levels[0], 0, 0.05);
+    lod.addLevel(levels[1], quality.lod1, 0.05);
+    lod.addLevel(levels[2], quality.lod2, 0.05);
+    lod.matrixAutoUpdate = false;
+    // bounds: trunk base .. crown top, crown radius around each tree
+    for (const it of items) {
+      const r = Math.max(it.t.r, 1.2) * 1.15, base = it.m.elements[13];
+      lod.bounds.expandByPoint(pos.set(it.t.x - r, base, -it.t.y - r));
+      lod.bounds.expandByPoint(pos.set(it.t.x + r, base + Math.max(it.t.h, 2.5), -it.t.y + r));
+    }
+    lods.push(lod);
+    g.add(lod);
+    count += items.length;
   }
-  return g;
+  g.matrixAutoUpdate = false;
+  return {
+    group: g,
+    lods,
+    count,
+    setQuality(qq: string) {
+      const tq = treeQuality(qq);
+      for (const lod of lods) {
+        lod.levels[1].distance = tq.lod1;
+        lod.levels[2].distance = tq.lod2;
+      }
+    },
+  };
 }
