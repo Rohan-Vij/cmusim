@@ -37,6 +37,10 @@ disagree on the same OSM id, the manifest wins.
     "kb": 662.9                     //   size of the packed glb
   },
   "sources": ["https://..."],       // published facts, drawings and photos used (never Google imagery)
+  "standalone": {                   // optional: the model replaces no OSM building (a sculpture, a kiosk);
+    "x": 221.6, "y": -95.5,         //   `osm` may then be any OSM id (e.g. "node/N"), and build_buildings.py
+    "type": "artwork"               //   emits a model-only entry {id: osm, parts: [], model, hero, lighting}
+  },
   "note": "free text"
 }
 ```
@@ -54,6 +58,8 @@ For the building whose id equals `osm`:
 - `lighting`: the manifest `lighting` object (only when it is non-empty).
 
 Each id in `hideProcedural` is dropped, the same as `{"hide": true}` in overrides.json.
+A `standalone` manifest whose `osm` id is not an emitted building gets its own entry with no `parts`
+(ground from the DEM at `x, y`), so the hero loader picks the glb up like any other hero.
 
 ## The glb
 

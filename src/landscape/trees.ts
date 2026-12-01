@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Tree, TreeForm } from '../data';
+import { envUniforms } from '../env';
 import { finalizeMaterial } from '../render/materials';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
 import { ramp } from './season';
@@ -152,6 +153,8 @@ interface Archetype {
   fitCrown: THREE.Matrix4;
   fitTrunk: THREE.Matrix4;
   conifer: boolean;
+  /** trunk, limb and twig segments in unit tree space, [ax, ay, az, bx, by, bz, r0, r1] each (string lights) */
+  strands: number[];
 }
 interface Blob { x: number; y: number; z: number; rx: number; ry: number; rz?: number }
 
@@ -226,12 +229,25 @@ function finish(gs: THREE.BufferGeometry[], smooth = false) {
   return m;
 }
 
+/** Trunk of each archetype in unit tree space: fork height (fraction of h) and trunk radius (fraction of r). */
+const TRUNK: Record<TreeForm, { fork: number; trunkR: number }> = {
+  round: { fork: 0.36, trunkR: 0.075 }, spreading: { fork: 0.3, trunkR: 0.075 }, oval: { fork: 0.28, trunkR: 0.075 },
+  columnar: { fork: 0.12, trunkR: 0.1 }, vase: { fork: 0.36, trunkR: 0.075 }, weeping: { fork: 0.45, trunkR: 0.075 },
+  ornamental: { fork: 0.22, trunkR: 0.08 }, conifer: { fork: 0.3, trunkR: 0.06 },
+};
+
 function buildArchetype(form: TreeForm, variant: number): Archetype {
   const rand = rng(hashStr(form) * 1000 + variant * 7.77 + 0.5);
   const blobs: Blob[] = [];
   const wood: THREE.BufferGeometry[] = [];
   const crownGeo: THREE.BufferGeometry[] = [];
-  let fork = 0.35, trunkR = 0.075;
+  const { fork, trunkR } = TRUNK[form];
+  const strands: number[] = [];
+  /** a wood limb that string lights can follow */
+  const lb = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, seg?: number) => {
+    strands.push(a.x, a.y, a.z, b.x, b.y, b.z, r0, r1);
+    return limb(a, b, r0, r1, seg);
+  };
   const ring = (n: number, rad: number, y: number, size: number, ry: number, jitter = 0.12) => {
     const a0 = rand() * Math.PI * 2;
     for (let k = 0; k < n; k++) {
@@ -242,43 +258,36 @@ function buildArchetype(form: TreeForm, variant: number): Archetype {
   };
   switch (form) {
     case 'round':
-      fork = 0.36;
       blobs.push({ x: 0, y: 0.66, z: 0, rx: 0.68, ry: 0.3 });
       ring(5, 0.5, 0.62, 0.48, 0.24);
       ring(3, 0.28, 0.82, 0.42, 0.18);
       break;
     case 'spreading':
-      fork = 0.3;
       blobs.push({ x: 0, y: 0.7, z: 0, rx: 0.6, ry: 0.24 });
       ring(7, 0.62, 0.6, 0.42, 0.2, 0.15);
       ring(3, 0.3, 0.8, 0.4, 0.17);
       break;
     case 'oval':
-      fork = 0.28;
       blobs.push({ x: 0, y: 0.62, z: 0, rx: 0.6, ry: 0.34 });
       ring(4, 0.42, 0.5, 0.5, 0.2);
       ring(4, 0.38, 0.7, 0.46, 0.18);
       blobs.push({ x: 0, y: 0.88, z: 0, rx: 0.38, ry: 0.13 });
       break;
     case 'columnar':
-      fork = 0.12; trunkR = 0.1;
       for (let k = 0; k < 5; k++) ring(2, 0.35, 0.26 + k * 0.15, 0.62, 0.13, 0.08);
       blobs.push({ x: 0, y: 0.92, z: 0, rx: 0.4, ry: 0.08 });
       break;
     case 'vase':
-      fork = 0.36;
       ring(6, 0.62, 0.74, 0.44, 0.17, 0.1);
       ring(3, 0.25, 0.85, 0.4, 0.14);
       blobs.push({ x: 0, y: 0.68, z: 0, rx: 0.4, ry: 0.14 });
       break;
     case 'weeping':
-      fork = 0.45;
       blobs.push({ x: 0, y: 0.8, z: 0, rx: 0.62, ry: 0.2 });
       ring(8, 0.72, 0.48, 0.33, 0.3, 0.08);
       ring(4, 0.45, 0.66, 0.4, 0.2);
       break;
     case 'ornamental':
-      fork = 0.22; trunkR = 0.08;
       blobs.push({ x: 0, y: 0.68, z: 0, rx: 0.6, ry: 0.22 });
       ring(5, 0.55, 0.62, 0.44, 0.2, 0.15);
       break;
@@ -291,7 +300,7 @@ function buildArchetype(form: TreeForm, variant: number): Archetype {
       }
       crownGeo.push(cone(0.86, 0.14, 0.18, rand));
       wood.push(limb(new THREE.Vector3(0, -0.02, 0), new THREE.Vector3(0, 0.9, 0), 0.06, 0.015, 6));
-      return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: true }, 0.06, 0.3);
+      return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: true, strands }, 0.06, 0.3);
     }
   }
   const y0 = Math.min(...blobs.map((b) => b.y - b.ry)), y1 = Math.max(...blobs.map((b) => b.y + b.ry));
@@ -302,27 +311,27 @@ function buildArchetype(form: TreeForm, variant: number): Archetype {
   if (form === 'ornamental') {
     for (let k = 0; k < 3; k++) {
       const a = (k / 3) * Math.PI * 2 + rand();
-      wood.push(limb(base, new THREE.Vector3(Math.cos(a) * 0.12, fork + 0.08, Math.sin(a) * 0.12), trunkR * 0.7, trunkR * 0.45));
+      wood.push(lb(base, new THREE.Vector3(Math.cos(a) * 0.12, fork + 0.08, Math.sin(a) * 0.12), trunkR * 0.7, trunkR * 0.45));
     }
   } else {
-    wood.push(limb(base, forkP, trunkR, trunkR * 0.72, 7));
+    wood.push(lb(base, forkP, trunkR, trunkR * 0.72, 7));
   }
   for (const b of blobs) {
     const c = new THREE.Vector3(b.x * 0.85, b.y - b.ry * 0.3, b.z * 0.85);
     if (form === 'weeping') {
       const mid = new THREE.Vector3(b.x * 0.5, Math.max(b.y + 0.22, 0.75), b.z * 0.5);
-      wood.push(limb(forkP, mid, trunkR * 0.45, trunkR * 0.28));
-      wood.push(limb(mid, c, trunkR * 0.28, trunkR * 0.12));
+      wood.push(lb(forkP, mid, trunkR * 0.45, trunkR * 0.28));
+      wood.push(lb(mid, c, trunkR * 0.28, trunkR * 0.12));
     } else {
-      wood.push(limb(forkP, c, trunkR * 0.5, trunkR * 0.2));
+      wood.push(lb(forkP, c, trunkR * 0.5, trunkR * 0.2));
     }
     for (let k = 0; k < 3; k++) {
       const a = rand() * Math.PI * 2;
       const tip = new THREE.Vector3(b.x + Math.cos(a) * b.rx * 0.9, b.y + (rand() - 0.2) * b.ry * 0.9, b.z + Math.sin(a) * b.rx * 0.9);
-      wood.push(limb(c, tip, trunkR * 0.16, trunkR * 0.05, 4));
+      wood.push(lb(c, tip, trunkR * 0.16, trunkR * 0.05, 4));
     }
   }
-  return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: false }, trunkR, fork);
+  return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: false, strands }, trunkR, fork);
 }
 
 /** LOD1 / LOD2 fits: unit box [-1, 1]^3 -> this archetype's crown bounds; unit trunk -> its trunk */
@@ -433,11 +442,13 @@ export interface TreeBuildOptions {
 }
 
 export interface TreeSet {
-  /** 'trees': one ChunkLOD per 64 m cell */
+  /** 'trees': one ChunkLOD per 64 m cell (+ 'trees:lights' when any tree carries string lights) */
   group: THREE.Group;
   lods: ChunkLOD[];
   /** trees placed */
   count: number;
+  /** string lights: bulbs and lit trees (zeros when no tree has `lights`) */
+  lights: { bulbs: number; trees: number };
   setQuality(q: string): void;
 }
 
@@ -454,6 +465,8 @@ function withLeaf(src: THREE.BufferGeometry, leaf: Float32Array) {
 export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions): TreeSet {
   const g = new THREE.Group();
   g.name = 'trees';
+  const strands = new StringLights();
+  const litTrees: { t: Tree; form: TreeForm; key: string; m: THREE.Matrix4; r: number; h: number; lit: TreeLights }[] = [];
   type Item = { t: Tree; leaf: number; colour: THREE.Color; bark: THREE.Color; arch: string; m: THREE.Matrix4 };
   const cells = new Map<string, Item[]>();
   const c = new THREE.Color();
@@ -477,6 +490,8 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     const m = new THREE.Matrix4().compose(pos.set(t.x, z - 0.05, -t.y), q, scl.set(r * j, h, r * (2 - j)));
     const cell = `${Math.floor(t.x / CHUNK)},${Math.floor(t.y / CHUNK)}`;
     (cells.get(cell) ?? cells.set(cell, []).get(cell)!).push({ t, leaf, colour, bark, arch: `${form}:${variant}`, m });
+    const lit = (t as Tree & { lights?: TreeLights | null }).lights;
+    if (lit) litTrees.push({ t, form, key: `${form}:${variant}`, m, r, h, lit });
   }
 
   const thinCrown = foliageMaterial({ thinning: true, leafScale: 3.0 });
@@ -493,6 +508,9 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     }
     return a;
   };
+  for (const it of litTrees) strands.addTree(it.t, it.form, archOf(it.key), it.m, it.r, it.h, it.lit);
+  const lights = strands.build();
+  if (lights) g.add(lights);
   const shapes = coarseShapes();
   const quality = treeQuality(opts.quality ?? 'high');
   const lods: ChunkLOD[] = [];
@@ -580,6 +598,7 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     group: g,
     lods,
     count,
+    lights: { bulbs: strands.count, trees: strands.trees },
     setQuality(qq: string) {
       const tq = treeQuality(qq);
       for (const lod of lods) {
@@ -588,4 +607,183 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
       }
     },
   };
+}
+
+// ---------------------------------------------------------------------------- string lights
+/**
+ * String lights on a tree: trees.json `lights` (set per tree by a landscape spec's trees.edit / trees.add, see
+ * pipeline/build_landscape.py):
+ *   style  'wrap'   strands spiralling up the trunk, along the main limbs and out to the branch tips (default)
+ *          'canopy' bulbs draped over the crown (conifers: one strand spiralling round the cone)
+ *   colour bulb colour (default warm white #ffd9a0); density: bulbs per metre multiplier (0.3..3, default 1)
+ */
+export interface TreeLights { style?: 'wrap' | 'canopy'; colour?: string; density?: number }
+
+const BULB_SIZE = 0.07;        // m, glow sprite diameter at the bulb
+const BULB_GAIN = 7;           // emissive strength (linear HDR; the bloom pass picks it up)
+const POOL_MAX = 4;            // pooled point lights (LampRegistry, C4): one per 64 m cell of lit trees, at most this many
+
+const LIGHT_VERT = /* glsl */ `
+uniform float uNight;
+uniform float uPx;
+attribute vec3 aCol;
+attribute float aSeed;
+varying vec3 vCol;
+#include <fog_pars_vertex>
+void main() {
+  vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+  float on = smoothstep( 0.04, 0.3, uNight );
+  float px = ${BULB_SIZE.toFixed(3)} * uPx / max( - mvPosition.z, 0.1 );
+  float s = max( px, 1.6 );
+  // a sub-pixel bulb's energy spreads over the minimum sprite; the floor keeps distant strands sparkling
+  float fade = clamp( ( px * px ) / ( 1.6 * 1.6 ), 0.18, 1.0 );
+  vCol = aCol * on * fade * ( 0.7 + 0.6 * aSeed );
+  gl_Position = projectionMatrix * mvPosition;
+  gl_PointSize = on > 0.0 ? s : 0.0;
+  if ( on <= 0.0 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
+  #include <fog_vertex>
+}`;
+
+const LIGHT_FRAG = /* glsl */ `
+varying vec3 vCol;
+#include <fog_pars_fragment>
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float d2 = dot( p, p );
+  if ( d2 > 1.0 ) discard;
+  vec3 c = vCol * exp( - d2 * 3.5 ) * ${BULB_GAIN.toFixed(1)};
+#if defined( USE_FOG ) && defined( FOG_EXP2 )
+  c *= exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+#endif
+  gl_FragColor = vec4( c, 1.0 );
+}`;
+
+/**
+ * Collects bulbs for every lit tree, in world space, and builds ONE THREE.Points ('trees:lights'): a few
+ * thousand vertices, one draw call, never a shadow caster (C2), additive, fading in with uNight (by day the
+ * vertex shader emits nothing). Lit trees form one small cluster (a single site), so one tight-bounds object
+ * beats a draw per 64 m cell: a deliberate C3 exception whose bounds cover only the lit trees. A few pooled
+ * lamp lights come from userData.lightPoints (one per 64 m cell of lit trees), so the lawn gets a warm wash.
+ */
+class StringLights {
+  count = 0;
+  trees = 0;
+  private readonly pos: number[] = [];
+  private readonly col: number[] = [];
+  private readonly seed: number[] = [];
+  private readonly pools = new Map<string, { x: number; y: number; z: number; n: number }>();
+  private readonly tmp = new THREE.Vector3();
+  private readonly axis = new THREE.Vector3();
+
+  addTree(t: Tree, form: TreeForm, arch: Archetype, m: THREE.Matrix4, r: number, h: number, lit: TreeLights) {
+    const rand = rng(hashStr(t.id + 'lights') + 0.123);
+    const colour = new THREE.Color(lit.colour && /^#[0-9a-f]{6}$/i.test(lit.colour) ? lit.colour : '#ffd9a0');
+    const density = THREE.MathUtils.clamp(lit.density ?? 1, 0.3, 3);
+    const style = lit.style ?? 'wrap';
+    const n0 = this.count;
+    const tr = TRUNK[form];
+    const unit = (x: number, y: number, z: number, out: THREE.Vector3) => out.set(x, y, z).applyMatrix4(m);
+    const add = (p: THREE.Vector3) => {
+      const k = 0.85 + rand() * 0.3;
+      this.pos.push(p.x, p.y, p.z);
+      this.col.push(colour.r * k, colour.g * k, colour.b * k * (0.9 + rand() * 0.2));
+      this.seed.push(rand());
+      this.count++;
+    };
+    if (form === 'conifer' || (style === 'canopy' && form === 'columnar')) {
+      // one strand spiralling round the cone / column, bottom to top
+      const turns = Math.max(3, Math.round(h / 1.1));
+      const steps = Math.round((turns * Math.PI * r) / (0.22 / density));
+      const top = form === 'conifer' ? 0.96 : 0.92;
+      for (let i = 0; i <= steps; i++) {
+        const f = i / steps, ang = f * turns * Math.PI * 2;
+        const rad = form === 'conifer' ? 1.04 * (1 - f * 0.92) : 0.62;
+        add(unit(Math.cos(ang) * rad, 0.1 + f * (top - 0.1), Math.sin(ang) * rad, this.tmp));
+      }
+    } else if (style === 'canopy') {
+      // draped over the crown: a shell just around the crown's ellipsoid, none underneath
+      const cy = 0.62, ry = 0.36, c = ry * h;
+      const area = 4 * Math.PI * Math.pow((r * r * r * r + 2 * r * r * c * c) / 3, 0.5);
+      const n = Math.round(THREE.MathUtils.clamp(area * 1.4, 80, 900) * density);
+      for (let i = 0; i < n; i++) {
+        const u = rand() * 2 - 1, th = rand() * Math.PI * 2, w = Math.sqrt(1 - u * u);
+        if (u < -0.55) continue;
+        add(unit(Math.cos(th) * w * 0.98, cy + u * ry * 1.02, Math.sin(th) * w * 0.98, this.tmp));
+      }
+    } else {
+      // wrap: follow the archetype's own wood (trunk, main limbs, twigs) with a strand spiralling round each
+      // piece; radii are in unit space, so scale them by the crown radius like the trunk geometry
+      const sg = arch.strands;
+      const lo = new THREE.Vector3(), hi = new THREE.Vector3();
+      for (let i = 0; i < sg.length; i += 8) {
+        unit(sg[i], Math.max(sg[i + 1], 0.35 / h), sg[i + 2], lo);
+        unit(sg[i + 3], sg[i + 4], sg[i + 5], hi);
+        const trunk = i === 0 || sg[i + 6] >= tr.trunkR * 0.6;      // trunk / stems: tight, dense wraps
+        const twig = sg[i + 6] < tr.trunkR * 0.2;
+        const rr0 = Math.max(sg[i + 6] * r * 1.15, 0.03), rr1 = Math.max(sg[i + 7] * r * 1.15, 0.02);
+        this.helix(lo, hi, rr0, rr1, (trunk ? 0.3 : twig ? 0.34 : 0.26) / density, (trunk ? 0.13 : twig ? 0.17 : 0.14) / density,
+          rand() * 6.28, add);
+      }
+    }
+    if (this.count > n0) {
+      this.trees++;
+      const p = new THREE.Vector3().setFromMatrixPosition(m);
+      const key = `${Math.floor(t.x / CHUNK)},${Math.floor(t.y / CHUNK)}`;
+      const pool = this.pools.get(key) ?? { x: 0, y: 0, z: 0, n: 0 };
+      pool.x += p.x; pool.y += p.y; pool.z += p.z; pool.n++;
+      this.pools.set(key, pool);
+    }
+  }
+
+  /** bulbs every `spacing` m along a helix (radius r0 -> r1, `pitch` m per turn) around the segment a -> b */
+  private helix(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, pitch: number, spacing: number, phase: number,
+    add: (p: THREE.Vector3) => void) {
+    const axis = this.axis.subVectors(b, a);
+    const len = axis.length();
+    if (len < 0.05) return;
+    axis.divideScalar(len);
+    const u = new THREE.Vector3().crossVectors(axis, Math.abs(axis.y) < 0.9 ? UP : new THREE.Vector3(1, 0, 0)).normalize();
+    const v = new THREE.Vector3().crossVectors(axis, u);
+    const p = new THREE.Vector3();
+    let s = 0, ang = phase;
+    while (s <= len) {
+      const rad = r0 + (r1 - r0) * (s / len);
+      add(p.copy(a).addScaledVector(axis, s).addScaledVector(u, Math.cos(ang) * rad).addScaledVector(v, Math.sin(ang) * rad));
+      // advance `spacing` along the strand, split between going round and climbing
+      const perTurn = Math.hypot(2 * Math.PI * Math.max(rad, 0.01), pitch);
+      ang += (spacing / perTurn) * Math.PI * 2;
+      s += (spacing / perTurn) * pitch;
+    }
+  }
+
+  build(): THREE.Points | null {
+    if (!this.count) return null;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    geo.setAttribute('aCol', new THREE.Float32BufferAttribute(this.col, 3));
+    geo.setAttribute('aSeed', new THREE.Float32BufferAttribute(this.seed, 1));
+    geo.computeBoundingSphere();
+    geo.computeBoundingBox();
+    const uniforms: Record<string, THREE.IUniform> = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uPx: { value: 500 } }]);
+    uniforms.uNight = envUniforms.uNight; // shared: fades with the atmosphere's night factor
+    const mat = new THREE.ShaderMaterial({
+      name: 'cm-string-lights', uniforms, vertexShader: LIGHT_VERT, fragmentShader: LIGHT_FRAG, fog: true,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.name = 'trees:lights';
+    pts.castShadow = false;
+    pts.receiveShadow = false;
+    pts.raycast = () => {}; // never picked or collided
+    pts.matrixAutoUpdate = false;
+    const size = new THREE.Vector2();
+    pts.onBeforeRender = (renderer, _scene, camera) => {
+      const rt = renderer.getRenderTarget();
+      uniforms.uPx.value = (rt ? rt.height : renderer.getDrawingBufferSize(size).y) * camera.projectionMatrix.elements[5] * 0.5;
+    };
+    pts.userData.lightPoints = [...this.pools.values()].sort((p, q) => q.n - p.n).slice(0, POOL_MAX)
+      .map((p) => new THREE.Vector3(p.x / p.n, p.y / p.n + 2.6, p.z / p.n));
+    pts.userData.stringLights = { bulbs: this.count, trees: this.trees };
+    return pts;
+  }
 }

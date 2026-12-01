@@ -1,0 +1,108 @@
+{
+ "source": "USGS 3DEP PA_17County_D24 (2024) class-1 returns, data/raw/points_above.npz",
+ "groundZ": 16.28,
+ "lidarAxis": {
+  "elevationDeg": 74.31,
+  "bearingDeg": 150.8,
+  "baseAtGround": [
+   221.37,
+   -94.89
+  ],
+  "points": 37
+ },
+ "lidarTopReturn": {
+  "xyz": [
+   225.41,
+   -102.26,
+   45.7
+  ],
+  "hag": 29.42
+ },
+ "model": {
+  "base": [
+   221.6,
+   -95.5,
+   16.29
+  ],
+  "tip": [
+   225.52,
+   -102.33,
+   45.65
+  ],
+  "length": 30.4,
+  "elevationDeg": 74.99,
+  "bearingDeg": 150.1,
+  "walkerHeadTops": [
+   6.01,
+   12.3,
+   14.85,
+   18.32,
+   20.89,
+   23.68,
+   27.19
+  ]
+ },
+ "axisResidual": {
+  "baseOffsetM": 0.65,
+  "elevationDiffDeg": 0.68,
+  "bearingDiffDeg": 0.7,
+  "tipDistM": 0.14
+ },
+ "figureClusters": [
+  {
+   "n": 11,
+   "hagTop": 6.08,
+   "hagMean": 5.95
+  },
+  {
+   "n": 10,
+   "hagTop": 12.33,
+   "hagMean": 10.88
+  },
+  {
+   "n": 13,
+   "hagTop": 14.86,
+   "hagMean": 14.19
+  },
+  {
+   "n": 15,
+   "hagTop": 18.34,
+   "hagMean": 17.47
+  },
+  {
+   "n": 14,
+   "hagTop": 20.86,
+   "hagMean": 20.58
+  },
+  {
+   "n": 21,
+   "hagTop": 23.62,
+   "hagMean": 23.41
+  },
+  {
+   "n": 12,
+   "hagTop": 27.2,
+   "hagMean": 27.01
+  },
+  {
+   "n": 2,
+   "hagTop": 29.35,
+   "hagMean": 29.28
+  }
+ ],
+ "walkerHeadResidualM": [
+  0.07,
+  0.03,
+  0.01,
+  0.02,
+  0.03,
+  0.06,
+  0.01
+ ],
+ "published": {
+  "length": "100 ft (30.5 m)",
+  "angle": "75 deg",
+  "figures": "10: 7 on the pole, 3 on the ground"
+ },
+ "ok": true
+}

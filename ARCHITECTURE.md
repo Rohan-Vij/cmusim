@@ -74,7 +74,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/groundcover.ts`: ground class map (4096², ≈0.14 m/px) and the procedural ground shader.
 - `src/landscape/grass.ts`: GPU grass tuft ring around the camera.
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 32 m chunks.
-- `src/landscape/trees.ts`: instanced stylized trees by species. `src/landscape/season.ts`: phenology.
+- `src/landscape/trees.ts`: instanced stylized trees by species, plus string lights on trees with `lights`
+  (one `trees:lights` Points draw for all of them, fading in with `uNight`). `src/landscape/season.ts`: phenology.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
 - `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
@@ -168,6 +169,8 @@ node scripts/hero.mjs all <slug> --osm way/N     # ref → blend → verify → 
 
 `public/data/buildings.json` gives a hero's building `model`, `modelNote`, `hero {slug, metrics}` and,
 when set, `lighting {floorHeight?, spacing?, warm?, intensity?, off?}`. Ids in `hideProcedural` are dropped.
+A manifest with `standalone {x, y, type?}` (a sculpture such as `walking_to_the_sky`) replaces no OSM building:
+it becomes a model-only entry (`parts: []`) keyed by its `osm` id (`node/N`).
 
 ### glb conventions
 

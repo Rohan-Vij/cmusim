@@ -1,0 +1,97 @@
+{
+ "slug": "walking_to_the_sky",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\the-cut\\blender\\walking_to_the_sky.blend",
+ "collection": "WALKING_TO_THE_SKY",
+ "children": [
+  "WALKING_TO_THE_SKY_MASSING",
+  "WALKING_TO_THE_SKY_POLE",
+  "WALKING_TO_THE_SKY_FIGURES_DETAIL",
+  "WALKING_TO_THE_SKY_GROUND_FIGURES"
+ ],
+ "objects": 12,
+ "meshObjects": 12,
+ "triangles": 6602,
+ "materials": 19,
+ "materialNames": [
+  "MAT_FigBlue",
+  "MAT_FigCharcoal",
+  "MAT_FigDenim",
+  "MAT_FigGreen",
+  "MAT_FigGrey",
+  "MAT_FigHairBlond",
+  "MAT_FigHairBrown",
+  "MAT_FigHairDark",
+  "MAT_FigKhaki",
+  "MAT_FigOlive",
+  "MAT_FigRed",
+  "MAT_FigShoe",
+  "MAT_FigSkinBrown",
+  "MAT_FigSkinLight",
+  "MAT_FigSkinTan",
+  "MAT_FigSuitDark",
+  "MAT_FigWhite",
+  "MAT_FigYellow",
+  "MAT_StainlessSteel"
+ ],
+ "glassMaterials": [],
+ "signs": [],
+ "proxies": {
+  "SHADOW_WALKING_TO_THE_SKY": {
+   "name": "SHADOW_WALKING_TO_THE_SKY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 1,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1050,
+   "usedObjects": 1,
+   "boxedObjects": 0,
+   "tris": 1050,
+   "ok": true
+  },
+  "COLLIDER_WALKING_TO_THE_SKY": {
+   "name": "COLLIDER_WALKING_TO_THE_SKY",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 4,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 1614,
+   "usedObjects": 4,
+   "boxedObjects": 0,
+   "tris": 1614,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6602,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WALKING_TO_THE_SKY_MASSING",
+   "ok": true
+  },
+  "SHADOW_WALKING_TO_THE_SKY": {
+   "value": 1050,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WALKING_TO_THE_SKY": {
+   "value": 1614,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

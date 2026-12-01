@@ -1,0 +1,81 @@
+{
+ "length": 30.4,
+ "elevationDeg": 74.99,
+ "bearingDeg": 150.1,
+ "figures": [
+  {
+   "figure": 1,
+   "s": 4.6,
+   "headTop": 22.3,
+   "headTopAboveGround": 6.01,
+   "x": 222.26,
+   "y": -96.66
+  },
+  {
+   "figure": 2,
+   "s": 11.2,
+   "headTop": 28.59,
+   "headTopAboveGround": 12.3,
+   "x": 223.18,
+   "y": -98.26
+  },
+  {
+   "figure": 3,
+   "s": 14.15,
+   "headTop": 31.14,
+   "headTopAboveGround": 14.85,
+   "x": 223.45,
+   "y": -98.73
+  },
+  {
+   "figure": 4,
+   "s": 17.35,
+   "headTop": 34.61,
+   "headTopAboveGround": 18.32,
+   "x": 223.93,
+   "y": -99.57
+  },
+  {
+   "figure": 5,
+   "s": 20.05,
+   "headTop": 37.18,
+   "headTopAboveGround": 20.89,
+   "x": 224.29,
+   "y": -100.18
+  },
+  {
+   "figure": 6,
+   "s": 22.95,
+   "headTop": 39.97,
+   "headTopAboveGround": 23.68,
+   "x": 224.65,
+   "y": -100.82
+  },
+  {
+   "figure": 7,
+   "s": 26.5,
+   "headTop": 43.48,
+   "headTopAboveGround": 27.19,
+   "x": 225.12,
+   "y": -101.63
+  },
+  {
+   "onlooker": 1,
+   "x": 220.0,
+   "y": -96.3,
+   "headTop": 17.94
+  },
+  {
+   "onlooker": 2,
+   "x": 218.2,
+   "y": -93.9,
+   "headTop": 17.92
+  },
+  {
+   "onlooker": 3,
+   "x": 222.9,
+   "y": -93.4,
+   "headTop": 17.87
+  }
+ ]
+}
