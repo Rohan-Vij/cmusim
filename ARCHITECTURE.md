@@ -136,6 +136,15 @@ Characters
   `src/characters/geometry.ts`: placeholder pedestrians (two LODs). Today the crowd is created only by the
   perf chunk: `?crowd=N` (with or without `?stress`).
 
+Dev tools
+- `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
+  crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.
+  `src/feedback/pick.ts`: identification (ColliderSet for procedural buildings, three raycast of visible LODs,
+  instance id maps `userData.ids` on `objects:*` and `userData.treeIds` / `treeSpecies` on `trees:*`, nearest spec
+  feature for merged landscape meshes, terrain ray march). `src/feedback/highlight.ts`: highlight overlay, box and
+  tag markers. `src/feedback/ui.ts`: comment box and list panel. `src/feedback/store.ts`: localStorage, the dev
+  endpoint and the JSONL download. `src/feedback/types.ts`: the tag schema and `foldLines()`.
+
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.
   `src/perf/stats.ts`: frame stats and the GPU timer. `src/perf/overlay.ts`: the `?perf` box.
@@ -362,6 +371,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
    "Planned") and `scripts/counts.mjs`, then one exclusive real-GPU bench.
 10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
+11. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
+    (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
 
 ## Tooling
 
@@ -374,6 +385,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/counts.mjs`: headless draw-call, triangle and program counts per viewpoint × quality, with per-layer deltas.
 - `scripts/foliage-counts.mjs`: headless plant / grass / tree draws, instances and triangles per pass, per preset and viewpoint.
 - `scripts/quantize-terrain.mjs`: writes `public/data/terrain.u16d.bin` (quantized heights) from the pipeline's terrain.
+- `vite.config.ts` registers `scripts/vite-feedback.mjs`: the dev/preview endpoint `/__cmusim/feedback` that appends tags
+  to `data/feedback/feedback.jsonl` of the main checkout (thumbnails in `data/feedback/thumbs/`, both git-ignored).
+  `scripts/feedback.mjs` lists and resolves tags, `scripts/feedback-probe.mjs` is the tool's end-to-end check, and
+  `tools/skills/triage-feedback/SKILL.md` is the fix loop.
 - `scripts/check-architecture.mjs`: keeps this file honest (`npm run check:arch`; `npm run check:arch:planned`
   accepts the paths under "Planned" while packages are in flight).
 - Agent workflows: `tools/workflows/perf-pass.js` (profile, plan, parallel packages, integrate, verify) and

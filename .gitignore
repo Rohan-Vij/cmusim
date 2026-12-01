@@ -28,3 +28,7 @@ data/landscape/_context/
 
 # Unoptimized Blender exports (optimize with gltf-transform into public/models/<name>.glb)
 public/models/*.raw.glb
+
+# Feedback tags from the in-app tool (src/feedback/): user data, read by the triage-feedback skill
+data/feedback/feedback.jsonl
+data/feedback/thumbs/
