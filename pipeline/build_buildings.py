@@ -2,6 +2,11 @@
 
 Per renderable part the first available source wins (recorded as heightSource):
   override -> osm_height -> osm_levels -> lidar -> default
+Hand-built hero buildings come from data/heroes/<slug>.json (schema: data/heroes/README.md) and are merged
+over data/overrides.json (a manifest wins on conflict): the building gets `model`, `modelNote`,
+`hero` {slug, metrics} and `lighting`; ids in `hideProcedural` are hidden.
+
+    uv run python build_buildings.py [--out <dir>]   (default public/data; --out also redirects qa_report.md)
 Buildings with building:part children render their parts and hide the outline
 (OSM Simple 3D Buildings). Outlines without parts whose lidar surface shows
 clear steps are split into stacked auto-parts (heightSource "lidar", autoParts).
@@ -9,7 +14,9 @@ All z values are local (NAVD88 - ELEV_OFFSET).
 """
 import json
 import math
+import sys
 from collections import defaultdict
+from pathlib import Path
 
 import numpy as np
 import shapely
@@ -22,7 +29,7 @@ from shapely.ops import unary_union
 import lidar_points
 import rasters
 import roofs
-from config import ELEV_OFFSET, HALF_SIZE_M, OUT, OVERRIDES, QA_REPORT
+from config import ELEV_OFFSET, HALF_SIZE_M, OUT, OVERRIDES, QA_REPORT, ROOT
 from osm import OsmData, parse_direction, parse_length, parse_number, polygons_of
 
 LEVEL_H = 3.2
@@ -46,11 +53,47 @@ FLAT_ROOF = "#8d8a86"
 PITCHED_ROOF = "#6e5444"
 
 
+HEROES_DIR = ROOT / "data" / "heroes"
+
+
 def load_overrides():
     if not OVERRIDES.exists():
         return {}
     data = json.loads(OVERRIDES.read_text())
     return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def load_heroes(directory=HEROES_DIR):
+    """{osm id: manifest} from data/heroes/*.json (README.md there is the schema)."""
+    heroes = {}
+    for path in sorted(Path(directory).glob("*.json")) if Path(directory).exists() else []:
+        h = json.loads(path.read_text(encoding="utf-8"))
+        h.setdefault("slug", path.stem)
+        if not h.get("osm"):
+            print(f"warn: {path.name} has no 'osm' id; skipped")
+            continue
+        if h["osm"] in heroes:
+            print(f"warn: {path.name} and {heroes[h['osm']]['slug']}.json both claim {h['osm']}; using {path.name}")
+        heroes[h["osm"]] = h
+    return heroes
+
+
+def merge_heroes(overrides, heroes):
+    """Overrides with the hero manifests applied on top (manifests win on conflict)."""
+    out = {k: dict(v) for k, v in overrides.items()}
+    for key, h in heroes.items():
+        e = out.setdefault(key, {})
+        e.pop("hide", None)
+        if h.get("model"):
+            e["model"] = h["model"]
+        if h.get("note") or h.get("name"):
+            e["note"] = h.get("note") or h.get("name")
+        e["hero"] = {"slug": h["slug"], "metrics": h.get("metrics", {})}
+        if h.get("lighting"):
+            e["lighting"] = h["lighting"]
+        for hid in h.get("hideProcedural", []):
+            out.setdefault(hid, {})["hide"] = True
+    return out
 
 
 # --------------------------------------------------------------------------- lidar helpers
@@ -215,9 +258,11 @@ def colour_of(tags, key="building:colour"):
     return named.get(str(c).lower()) if c else None
 
 
-def main():
+def main(out_dir=None):
+    out_dir = Path(out_dir) if out_dir else OUT
     osm = OsmData()
-    overrides = load_overrides()
+    heroes = load_heroes()
+    overrides = merge_heroes(load_overrides(), heroes)
     lid = Lidar()
     aoi = box(-HALF_SIZE_M, -HALF_SIZE_M, HALF_SIZE_M, HALF_SIZE_M)
 
@@ -281,6 +326,10 @@ def main():
         if ov.get("model"):
             b["model"] = ov["model"]
             b["modelNote"] = ov.get("note", "")
+        if ov.get("hero"):
+            b["hero"] = ov["hero"]
+        if ov.get("lighting"):
+            b["lighting"] = ov["lighting"]
         renderables = []  # (key, tags, geom, kind)
         child_parts = parts_of.get(oi, [])
         if child_parts:
@@ -293,19 +342,22 @@ def main():
 
         for key, tags, geom, kind in renderables:
             pov = overrides.get(key, {}) if key != okey else ov
+            if key != okey and pov.get("hide"):
+                continue
             for poly in polygons_of(geom):
                 b["parts"] += make_parts(lid, key, tags, poly, kind, pov, g_min, b, qa_rows, name)
         if b["parts"] or b.get("model"):
             buildings.append(b)
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "buildings.json").write_text(json.dumps({"buildings": buildings}, separators=(",", ":")))
-    write_qa(buildings, qa_rows)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "buildings.json").write_text(json.dumps({"buildings": buildings}, separators=(",", ":")))
+    write_qa(buildings, qa_rows, QA_REPORT if out_dir == OUT else out_dir / "qa_report.md")
     counts = defaultdict(int)
     for b in buildings:
         for p in b["parts"]:
             counts[p["heightSource"]] += 1
-    print(f"{len(buildings)} buildings, {sum(len(b['parts']) for b in buildings)} parts; sources {dict(counts)}")
+    print(f"{len(buildings)} buildings, {sum(len(b['parts']) for b in buildings)} parts; sources {dict(counts)}; "
+          f"{len(heroes)} hero manifest(s) -> {out_dir / 'buildings.json'}")
     return buildings
 
 
@@ -413,7 +465,7 @@ def part_dict(key, poly, ground_min, min_h, height, shape, roof_h, direction, or
     return d
 
 
-def write_qa(buildings, rows):
+def write_qa(buildings, rows, qa_path=QA_REPORT):
     lines = ["# Building QA report", "",
              "Generated by `pipeline/build_buildings.py`. Heights in metres above the lowest ground under the footprint.",
              f"Flag threshold: |OSM − lidar| > {DELTA_FLAG} m.", "",
@@ -424,9 +476,11 @@ def write_qa(buildings, rows):
     flagged = [(b["name"] or b["id"], f) for b in buildings for f in b["flags"]]
     lines += ["", "## Flags", ""] + ([f"- **{n}**: {f}" for n, f in flagged] or ["- none"])
     models = [b for b in buildings if b.get("model")]
-    lines += ["", "## Hand-built models", ""] + ([f"- {b['name'] or b['id']}: `{b['model']}`" for b in models] or ["- none"])
-    QA_REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", "## Hand-built models", ""] + ([f"- {b['name'] or b['id']}: `{b['model']}`"
+                                                  + (f" (hero `{b['hero']['slug']}`: {json.dumps(b['hero']['metrics'])})" if b.get("hero") else "")
+                                                  for b in models] or ["- none"])
+    Path(qa_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None)

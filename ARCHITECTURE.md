@@ -1,0 +1,328 @@
+# CMU Sim architecture
+
+CMU Sim is a 1:1 walkable recreation of Carnegie Mellon's campus in three.js (r187, TypeScript, Vite).
+Geometry comes from OpenStreetMap and USGS 2024 lidar. A few "hero" buildings are hand-built in Blender,
+and the landscaping is authored as JSON specs.
+
+This file is the contract between modules and between the agents that work on them. When code and this
+file disagree, fix one of them. `node scripts/check-architecture.mjs` (`npm run check:arch`) fails when a
+`src/**/*.ts` module is missing from this file or when a path written here does not exist.
+
+## Layers
+
+```
+authoring  ─────────▶  pipeline  ─────────────▶  runtime  ─────────────▶  shell
+Blender .blend files    pipeline/*.py              src/ (three.js scene)      index.html, src/main.ts,
+data/heroes/*.json      scripts/model-pack.mjs     reads public/data/*,       src/ui, src/perf
+data/landscape/*.json   → public/data/*.json/bin   public/models/*.glb        (loading, URL flags,
+data/overrides.json     → public/models/*.glb                                  bench, window.cmusim)
+```
+
+- **Authoring** is the only hand-edited input. Hero buildings: one `blender/<slug>.blend` (git-ignored) per
+  building, with re-runnable scripts in `blender/reference/<slug>/` and one manifest in `data/heroes/`.
+  Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
+  Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
+- **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
+  `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
+  `pipeline/build_trees.py`, `pipeline/build_landscape.py` and `pipeline/build_bridges.py`. Shared modules:
+  `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
+  `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
+  `pipeline/fetch_osm.py`, `pipeline/fetch_lidar.py`. Tools: `pipeline/export_reference.py` (hero reference),
+  `pipeline/landscape_context.py` (landscaping context packs and lat/lon ↔ local conversion).
+  Outputs: `public/data/meta.json`, `public/data/terrain.bin`, `public/data/buildings.json`,
+  `public/data/ground.json`, `public/data/streets.json`, `public/data/trees.json`,
+  `public/data/landscape.json`, `public/data/bridges.json`, plus `data/qa_report.md`. Generated files are
+  committed only by the step that owns them (see "Integration checklist").
+- **Runtime** (`src/`) builds the scene from those files. Each module owns one kind of content and talks to
+  the others through `src/env.ts`, `window` events and `userData` flags (the frozen contracts below).
+- **Shell**: `index.html`, `src/main.ts` (boot order, render loop, `window.cmusim` test API),
+  `src/ui/loading.ts`, `src/perf/` and `src/style.css`.
+
+## Coordinate frame
+
+One local frame everywhere: a transverse-Mercator projection centred on the Tepper Quad lawn
+(40.4450 N, 79.9455 W), in metres. The area of interest is ±250 m (`HALF_SIZE_M`).
+
+| Where | Axes |
+|---|---|
+| pipeline, JSON data, Blender, URL params | x = east, y = north, z = NAVD88 − 272 m (`ELEV_OFFSET`) |
+| three.js | X = east, Y = up, Z = −north, so local (x, y, z) → three (x, z, −y) |
+| glTF from Blender | Blender's Y-up export maps exactly onto the three.js frame: no transform on load |
+
+Headings are compass degrees (0 = north, 90 = east, clockwise). Pattern angles in landscape specs are
+degrees CCW from east. `alt` in URLs is metres above the ground.
+
+## Runtime module map
+
+Shell and data
+- `src/main.ts`: boot order (data → terrain → landscape → bridges → models → buildings → collider → shader
+  compile), render loop, `window.cmusim`.
+- `src/data.ts`: types for `public/data/*` and the loaders.
+- `src/env.ts`: shared environment state (`env`, `envUniforms`). Written only by `src/atmosphere/`, read by
+  render and content modules.
+- `src/ui/loading.ts`: terminal-style loading and pause screen. Its font comes from the `@fontsource/vt323` dependency.
+- `src/debug.ts`: height-source debug view (key B, `?debug`).
+
+Terrain, buildings, models
+- `src/terrain.ts`: lidar heightfield mesh and `heightAt()` (the same triangles the mesh uses).
+- `src/buildings.ts`: one merged mesh for all procedural buildings without a hand-built model.
+- `src/models.ts`: loads hero glbs (meshopt). Being replaced by the hero manager (see "Planned").
+- `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`.
+- `src/player.ts`: first-person walk/fly controller, capsule collision against a BVH, terrain following.
+
+Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
+- `src/groundcover.ts`: ground class map (4096², ≈0.14 m/px) and the procedural ground shader.
+- `src/landscape/grass.ts`: GPU grass tuft ring around the camera.
+- `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 32 m chunks.
+- `src/landscape/trees.ts`: instanced stylized trees by species. `src/landscape/season.ts`: phenology.
+- `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
+- `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
+- `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
+- `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain.
+- `src/landscape/util.ts`: shared geometry helpers (rings, hashing, ground sampling, 64 m tiling).
+
+Rendering
+- `src/render/pipeline.ts`: `RenderPipeline`, which owns the lights, cascaded sun shadows, IBL, the post chain
+  (GTAO, bloom, output, grade, SMAA/FXAA/MSAA), quality presets and pooled lamp lights.
+- `src/render/quality.ts`: the quality tables (C1). `src/render/environment.ts`: sky PMREM environment.
+- `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
+  `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
+- `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
+
+Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`)
+- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. `src/atmosphere/scatter.ts`: single scattering.
+- `src/atmosphere/astro.ts`: sun and moon positions. `src/atmosphere/weather.ts`: presets and Open-Meteo sync.
+- `src/atmosphere/precip.ts`: rain and snow. `src/atmosphere/lightning.ts`: strikes.
+- `src/atmosphere/noise.ts`: cloud noise texture. `src/atmosphere/cloudShadow.ts`: cloud shadows for materials.
+- `src/atmosphere/ui.ts`: weather panel (key T).
+
+Performance tooling (only loaded or active with a URL flag)
+- `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `&crowd` wiring.
+  `src/perf/stats.ts`: frame stats and the GPU timer. `src/perf/overlay.ts`: the `?perf` box.
+  `src/perf/bench.ts`: the camera-path benchmark. `src/perf/stress.ts`: synthetic buildings and the crowd.
+
+## Frozen contracts
+
+These hold in any merge order. New APIs are called duck-typed (`(x as {foo?: () => void}).foo?.()`), so a
+module compiles whether or not the module it talks to has landed.
+
+**C1 Quality.** Presets are `low | medium | high | ultra`. `ultra` is the old `high` and is opt-in; it is never a
+default. `RenderPipeline` dispatches `window` event `'cmusim:quality'` with `detail {quality, settings}` on
+construction, on `setQuality()` and whenever it hears `'cmusim:quality-request'`. `defaultQuality()` returns
+the active preset. Modules keep their own tables and read `T[q] ?? T.high`. A module built before the pipeline
+announces dispatches `'cmusim:quality-request'` (the `onQuality(fn)` helper in `src/landscape/util.ts` does this).
+
+**C2 Shadows.** `sun.castShadow` never flips (flipping recompiles every program). Per-object policy:
+- `userData.shadowCascade = 'near'` casts into cascade 0 only.
+- `userData.shadowMaxDist = <m>` casts only within that distance of the camera.
+- Both are enforced by patching `intersectsFrustum` for the shadow frusta. r187's `WebGLShadowMap` culls each
+  cascade with `intersectsFrustum(shadow.getFrustum(i))`, so meshes keep `frustumCulled = true` and the main
+  pass is untouched.
+- Layer 3 (`SHADOW_PROXY_LAYER`) is seen only by the sun's shadow camera (layers 0 + 3). Put cheap stand-in
+  casters there, and set `castShadow = false` on the detailed mesh.
+- Casters under 0.8 m never cast.
+- Instanced casters set an explicit instanced `customDepthMaterial`.
+
+**C3 Grid.** World cells are 64 m: `floor(x / 64), floor(y / 64)` in local east/north. Each `InstancedMesh` or
+merged static mesh covers one cell and has tight bounds. No campus-spanning meshes. A hero building is
+its own unit, positioned at its base centre.
+
+**C4 Scene change.** After any late add or remove (streamed heroes, crowd cells, quality rebuilds), dispatch
+`window` event `'cmusim:scene-changed'` (optional `detail {source, id}`). Lamps come only from
+`userData.lampHeads` (object-space heads on an `InstancedMesh`) and `userData.lightPoints` (world-space
+points on any `Object3D`). Nothing scans the scene on a timer.
+
+**C5 Static vs dynamic.** `userData.dynamic = true` marks objects that move. Everything else gets
+`matrixAutoUpdate = false` and frozen world matrices after placement.
+
+**C6 Names and measures.** Keep the existing top-level names, because `cmusim.layers()` / `setLayer()`
+attribution matches on them: `terrain`, `buildings`, `model:<osm id>`, `objects`, `streets`, `plants`,
+`trees`, `grass-ring`, `SkyDome`, `Precipitation`, `bridges`, `stress`. Wrap every load or build step in
+`performance.measure('cm:<step>')`.
+
+## Hero buildings
+
+A hero is a hand-built glb that replaces one procedural OSM building. Adding one is a data operation:
+
+```
+node scripts/hero.mjs all <slug> --osm way/N     # ref → blend → verify → export → pack → manifest
+```
+
+| Piece | Role |
+|---|---|
+| `scripts/hero.mjs` | stage runner (`ref`, `blend`, `verify`, `export`, `pack`, `manifest`, `stats`, `all`; `--dry-run`) |
+| `pipeline/export_reference.py` | OSM footprint + lidar points + DSM/DEM patch → `blender/reference/<slug>/ref.json` |
+| `blender/scripts/new_building.py` | bootstraps `blender/<slug>.blend`: `REF` collection, `<SLUG>`, `<SLUG>_MASSING` |
+| `blender/scripts/import_reference.py` | builds the `REF` collection from ref.json (used by new_building.py) |
+| `blender/scripts/hero.py` | headless entry point, `-- <slug> stats|verify|proxies|export`; opens read-only and never saves |
+| `blender/scripts/kit/common.py` | collection lookup, object walk, triangle/material stats, CLI args, `CMUSIM_RESULT` JSON lines |
+| `blender/scripts/kit/proxies.py` | builds `SHADOW_<SLUG>` (≤ 3k tris) and `COLLIDER_<SLUG>` (≤ 8k tris) |
+| `blender/scripts/export_glb.py` | glTF export. Legacy `exec()` form with `MODEL_COLLECTION`/`OUT_GLB` is unchanged; `EXPORT_PROXIES`/`EXPORT_EXTRAS` globals opt in |
+| `blender/scripts/verify_against_lidar.py` | roof residuals and IoU against the lidar |
+| `blender/scripts/render_view.py` | headless WORKBENCH/EEVEE view renders (hold a render-lock slot) |
+| `scripts/model-pack.mjs` | dedup, flatten, join by material, ≤ 8 meshes, weld, meshopt; JSON report; `--glass-id` |
+| `data/heroes/README.md` | manifest schema; one `data/heroes/<slug>.json` per hero |
+| `pipeline/build_buildings.py` | merges manifests over `data/overrides.json` (the manifest wins) into `public/data/buildings.json` |
+| `tools/skills/hero-building/SKILL.md` | the process, budgets and pass prompts for modeling agents |
+| `tools/workflows/model-buildings.js` | parallel lanes over the skill's passes, plus serialized integration |
+
+`public/data/buildings.json` gives a hero's building `model`, `modelNote`, `hero {slug, metrics}` and,
+when set, `lighting {floorHeight?, spacing?, warm?, intensity?, off?}`. Ids in `hideProcedural` are dropped.
+
+### glb conventions
+
+The contract between `blender/scripts/kit`, `scripts/model-pack.mjs` and the runtime hero loader:
+
+- **Visual nodes** are everything not named below. They are joined to one primitive per material (materials
+  are never merged) and grouped into ≤ 8 meshes in world space. Positions are quantized
+  (`KHR_mesh_quantization`, `EXT_meshopt_compression`), so loaders must use the node matrix and convert to
+  Float32 before building colliders.
+- **`SHADOW_<SLUG>`**: one opaque mesh, ≤ 3k triangles, no material. Built from `<SLUG>_MASSING` when it has
+  meshes, otherwise from the opaque meshes ≥ 0.8 m. The runtime puts it on `SHADOW_PROXY_LAYER` only, and the
+  visual meshes stop casting.
+- **`COLLIDER_<SLUG>`**: ≤ 8k triangles, no material, never rendered (`userData.collider = 'proxy'`). Built
+  from the render meshes minus detail (objects or collections with `cm_collide = 0`, and `*_DETAIL`
+  collections), planar-decimated, with small parts replaced by Z-rotated boxes.
+- **`SIGN_<n>`**: signage panels kept as their own nodes, with glTF extras `{"text": "..."}`.
+- **Materials**: glazing is found by name. `*Glass*` is open glass, `*SpandrelGlass*` is opaque spandrel,
+  `*GlassRail*` is a rail, `*Vault*` / `*Atrium*` glow fully at night. Use the same name for the same real
+  material across heroes, because the runtime shares materials by name and colour.
+- **`_GLASSID`** (optional, `--glass-id`; three.js attribute `_glassid`): a per-vertex float on glazing
+  primitives. 1 = open glazing (lit as a whole at night), 0 = punched window (one room). The rule matches the
+  runtime fallback in `src/render/archLighting.ts`, so the runtime can skip its own classification.
+
+### Hero runtime (HeroManager, ColliderSet)
+
+These land with the hero/collision package. Their paths are under "Planned" until merged.
+- `HeroManager` (`src/heroes/manager.ts`): `add(building, {eager?, spawn?, url?})`, `update(camera)`,
+  `heroFor(root)`, `addMeshHook(root, hook)`, `setRenderer(renderer, scene)`, `setQuality(q)`.
+  Each hero is a `HeroLOD` named `model:<osm>` with LOD0 (≤ 8 merged meshes, streamed in and out by
+  distance to its bounding box), LOD1 (the shadow-proxy shell, one draw), the layer-3 shadow proxy, and the
+  collision proxy. A streamed level is compiled before it shows, then `'cmusim:scene-changed'` fires.
+- `src/heroes/conventions.ts` mirrors the glb conventions above (prefixes, `glazingRole()`, `SHADOW_PROXY_LAYER`).
+  `src/heroes/materialLibrary.ts` holds the shared canonical materials and merge classes.
+  `src/heroes/proxies.ts` holds LOD0 merging and proxy extraction.
+- `ColliderSet` (`src/physics/colliders.ts`): one `MeshBVH` per source (`'procedural'`, `'landscape'`,
+  `'bridges'`, `'model:<osm>'`). API: `add(id, meshes, {sync?})`, `remove(id)`, `has(id)`,
+  `raycastFirst(ray, side, near, far, filter?)`, `shapecast(callbacks)`, `ready`. BVHs are built in
+  `src/physics/bvhWorker.ts` when Workers exist. Mesh flags: `userData.collider === false` never collides, and
+  `'proxy'` replaces the other meshes of its source. The player only needs the `Collider` shape
+  (`raycastFirst`, `shapecast`).
+
+## Rendering services
+
+- **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
+  `shadowFar`, `shadowRadius`, `shadowInterval`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`.
+  `RenderPipeline.setQuality(q)` and `override({...})` change them. Content modules keep their own tables
+  (tree/plant density, grass radius, hero distances) keyed by preset.
+- **Events.** `'cmusim:quality'` `{quality, settings}`, `'cmusim:quality-request'`,
+  `'cmusim:scene-changed'` `{source?, id?}`.
+- **LampRegistry** (`src/render/lamps.ts`): collects `lampHeads` and `lightPoints` on construction, on
+  `'cmusim:scene-changed'` and on the first night frame. `nearest(x, y, z, n, idx, d2)` fills preallocated
+  arrays for the pooled point lights.
+- **ShadowPolicy** (`src/render/shadowPolicy.ts`) enforces C2 and exports `SHADOW_PROXY_LAYER = 3`.
+- **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
+- **Programs.** Every shader variant must compile in the loader (`renderer.compileAsync` today; `RenderPipeline.warmup()`
+  warms the scene, shadow depth, post passes and other presets). Night, shadows, weather and quality switches must not compile new programs.
+
+## Performance budgets
+
+Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB RAM) at `low`:
+
+| Budget | Value |
+|---|---|
+| frame rate | ≥ 30 fps over `?bench` |
+| draw calls | ≤ 300 per frame, of which ≤ 120 are shadow passes |
+| triangles | ≤ 3.5M per frame, all passes |
+| shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
+| per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 8k |
+| 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
+
+`renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
+
+## Measurement protocol
+
+- **Worktrees.** Each parallel package works in `../.cmusim-wt/<id>` on branch `perf/<id>`, with a
+  `node_modules` junction to the main checkout, and runs its own `npx vite --port 518x --strictPort`
+  (5181–5188 in package order). Pass `--port` to `scripts/probe.mjs` and `scripts/shot.mjs`. Pipeline runs in a
+  worktree read raw data through `CMUSIM_RAW=<main>/data/raw`.
+- **Baseline first.** Record the numbers on unmodified code before changing anything.
+- **Headless is for logic and counts.** SwiftShader renders about one frame every few seconds. Use it for
+  `renderer.info` counts, same-page ratios and deterministic logic (call `cmusim.player.update(1/30)` in a
+  loop), never for fps or time-based movement. `scripts/probe.mjs` runs JS in the app and prints JSON.
+- **Render lock.** `scripts/render-lock.mjs` is a machine-wide semaphore (3 slots). `shot.mjs` and `probe.mjs`
+  take a slot themselves. Chrome sessions and Blender view renders must `acquire <label>` … `release <label>`.
+- **Real-GPU benches** run only through the integrator, on `vite preview` (production build), holding the
+  exclusive `render-lock --gpu` slot, in one Chrome tab: `?bench=low,medium,high&perf`, then read
+  `cmusim.benchResults`. Use `?stress=N&crowd=M` for capacity planning.
+
+## How to
+
+**Add a hero building.** Follow `tools/skills/hero-building/SKILL.md`. In short: run
+`node scripts/hero.mjs all <slug> --osm way/N` once the modeling passes are done. Then run
+`cd pipeline && uv run python build_buildings.py`, check the building in the app, and commit only that
+building's files. Never edit `data/overrides.json` for a hero.
+
+**Add a landscaped area.** Follow `tools/skills/landscape-area/SKILL.md`: context pack, one subagent per
+area writing `data/landscape/<area>.json`, `build_landscape.py --check <area>`, rebuild, view, commit.
+
+**Add a quality knob.** A pipeline-level knob is a new field in `QualitySettings` with a value for all four
+presets in `src/render/quality.ts`, applied in `RenderPipeline.applyQuality()`. A content-level knob is a local
+table `{low, medium, high, ultra}` in the content module, read as `T[q] ?? T.high` inside an `onQuality` /
+`'cmusim:quality'` listener. Rebuild only what changed, then dispatch `'cmusim:scene-changed'`. Every variant
+must already be compiled in the loader (warm it), so switching presets compiles nothing.
+
+**Add a character type.** Follow the crowd template (`src/characters/crowd.ts`, under "Planned"):
+structure-of-arrays state, agents bucketed into 64 m cells (C3) with one `InstancedMesh` per cell and LOD,
+distance-tiered ticks, `userData.dynamic = true` (C5), an instanced `customDepthMaterial` when it casts
+(C2), and a `'cmusim:scene-changed'` event when cells appear or disappear (C4). Budget: 1,000 agents ≤ 0.5 ms.
+
+## Integration checklist
+
+The duck-typed wiring points to check after merging packages (in `src/main.ts` unless noted):
+
+1. `RenderPipeline` is constructed before content and answers `'cmusim:quality-request'`. Content modules
+   (`src/landscape.ts`, the hero manager, the crowd) subscribe to `'cmusim:quality'`.
+2. Hero buildings load through the hero manager when `src/heroes/manager.ts` exists, otherwise through
+   `loadModels` in `src/models.ts`. Each hero root is named `model:<osm id>`.
+3. `ColliderSet` replaces `buildCollider` when `src/physics/colliders.ts` exists: one body per source
+   (`procedural`, `landscape`, `bridges`, `model:<osm>`), assigned to `player.collider`.
+4. `lightHeroBuilding` (`src/render/archLighting.ts`) runs per hero, uses `building.lighting`, and its anchor
+   carries `userData.lightPoints`.
+5. `LampRegistry` and `ShadowPolicy` rescan on `'cmusim:scene-changed'`. Every late add or remove dispatches it.
+6. Shaders compile in the loader after all content exists (`renderer.compileAsync`, or `RenderPipeline.warmup()`
+   once render-core lands, which also warms shadow depth, post passes and the other presets).
+7. `public/data/places.json` drives spawn, `?place=` and the bench segments when `src/app/places.ts` exists.
+8. `cmusim.layers()` still lists the C6 names, and `performance.measure('cm:<step>')` covers each load step.
+9. Run `npx tsc --noEmit`, `npm run build`, `npm run check:arch` and `scripts/counts.mjs`, then one exclusive real-GPU bench.
+10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
+    integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
+
+## Tooling
+
+- `scripts/shot.mjs`: headless screenshot of a URL query (render-locked).
+- `scripts/probe.mjs`: run JS in the headless app and print JSON (render-locked).
+- `scripts/render-lock.mjs`: the machine-wide render semaphore.
+- `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
+- `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).
+- `scripts/check-architecture.mjs`: keeps this file honest (`--allow-planned` accepts the paths under "Planned").
+- Agent workflows: `tools/workflows/perf-pass.js` (profile, plan, parallel packages, integrate, verify) and
+  `tools/workflows/model-buildings.js`. The backlog is in `docs/BACKLOG.md`.
+
+## Planned
+
+Modules being added by the parallel performance/architecture packages. When one merges, move its entry into
+the module map above. `node scripts/check-architecture.mjs` without `--allow-planned` fails until then, and it
+prints a reminder for planned paths that already exist.
+
+- `src/heroes/manager.ts`, `src/heroes/proxies.ts`, `src/heroes/materialLibrary.ts`, `src/heroes/conventions.ts`:
+  hero streaming, LODs, shared materials, glb conventions.
+- `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet` and the off-thread BVH build.
+- `src/render/lamps.ts`, `src/render/shadowPolicy.ts`, `src/render/gpuTier.ts`: `LampRegistry`,
+  `ShadowPolicy`, the default preset per GPU.
+- `src/app/places.ts`, `public/data/places.json`: named places (spawn, `?place=`, bench segments).
+- `src/characters/crowd.ts`, `src/characters/geometry.ts`: `CrowdSystem` and placeholder pedestrians.
+- `src/perf/perf.ts`: the lazily loaded half of the perf tooling.
+- `src/atmosphere/noise.worker.ts`: cloud noise generated off the main thread.
+- `scripts/counts.mjs`: headless draw-call and triangle counts per viewpoint.
+- `scripts/quantize-terrain.mjs`, `public/data/terrain.u16d.bin`: quantized terrain heights.

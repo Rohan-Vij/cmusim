@@ -5,12 +5,14 @@ a transverse-Mercator projection centred on the Tepper Quad, in metres.
   x = east, y = north (pipeline / Blender);  three.js uses (x, up, -north).
 Elevations are NAVD88 metres minus ELEV_OFFSET, so the quad sits near 0.
 """
+import os
 from pathlib import Path
 
 from pyproj import CRS, Transformer
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw"
+# Raw downloads are git-ignored; a worktree points CMUSIM_RAW at the main checkout's data/raw instead of copying it.
+RAW = Path(os.environ.get("CMUSIM_RAW") or ROOT / "data" / "raw")
 LIDAR_DIR = RAW / "lidar"
 OSM_RAW = RAW / "osm.json"
 OVERRIDES = ROOT / "data" / "overrides.json"

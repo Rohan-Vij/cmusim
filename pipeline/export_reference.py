@@ -6,10 +6,14 @@ Contents (all local frame, metres, z = NAVD88 - ELEV_OFFSET):
   dsm/dem:   1 m grid patches {x0, y0, nx, ny, cell, z: [...row-major, south row first]}
   neighbors: nearby procedural parts (outer ring, bottom, top) for context
 
-Usage: uv run python export_reference.py way/583510520 tepper [--pad 25]
+Usage: uv run python export_reference.py <way/N|relation/N> <slug> [--pad 25] [--out <ref.json>]
+   e.g. uv run python export_reference.py way/583510520 tepper --pad 25
+Usually run through the hero kit: node scripts/hero.mjs ref <slug> --osm <way/N>.
+Prints a last line `CMUSIM_RESULT {json}` with the output path and counts.
 """
+import argparse
 import json
-import sys
+from pathlib import Path
 
 import numpy as np
 import shapely
@@ -20,7 +24,7 @@ from config import ELEV_OFFSET, OUT, ROOT
 from osm import OsmData, polygons_of
 
 
-def main(key, slug, pad=25.0):
+def main(key, slug, pad=25.0, out_path=None):
     osm = OsmData()
     kind, oid = key.split("/")
     if kind == "way":
@@ -81,14 +85,22 @@ def main(key, slug, pad=25.0):
         "notes": "Lidar: USGS 3DEP PA_17County_D24 (Apr-May 2024, QL1). Points are class-1 returns >1.5 m above "
                  "bare earth (roofs + trees). DSM = contractor max-surface 1 m. OSM outline may be offset ~1 m.",
     }
-    dest = ROOT / "blender" / "reference" / slug
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / "ref.json").write_text(json.dumps(out, separators=(",", ":")))
-    print(f"{dest / 'ref.json'}: {len(xyz):,} points, footprint {geom.area:.0f} m², ground {out['ground']}, "
+    dest = out_path or ROOT / "blender" / "reference" / slug / "ref.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, separators=(",", ":")))
+    print(f"{dest}: {len(xyz):,} points, footprint {geom.area:.0f} m², ground {out['ground']}, "
           f"{len(neighbors)} neighbor parts, lidar top p95 {np.percentile(xyz[:, 2], 95) if len(xyz) else 'n/a'}")
+    print("CMUSIM_RESULT " + json.dumps({"ref": str(dest), "key": key, "slug": slug, "name": out["name"],
+                                         "points": out["pointCount"], "footprintArea": out["footprintArea"],
+                                         "neighbors": len(neighbors), "ground": out["ground"]}))
+    return dest
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    pad = float(sys.argv[sys.argv.index("--pad") + 1]) if "--pad" in sys.argv else 25.0
-    main(args[0], args[1], pad)
+    ap = argparse.ArgumentParser(description="Export the modeling reference of one building (OSM + lidar).")
+    ap.add_argument("key", help="OSM id, way/N or relation/N")
+    ap.add_argument("slug", help="lower_snake_case building slug")
+    ap.add_argument("--pad", type=float, default=25.0, help="context padding around the footprint (m)")
+    ap.add_argument("--out", type=Path, default=None, help="output file (default blender/reference/<slug>/ref.json)")
+    a = ap.parse_args()
+    main(a.key, a.slug, a.pad, a.out)
