@@ -5,18 +5,40 @@
  * The dome renders at the far plane, ignores scene fog and does its own horizon haze that
  * converges on env.fogColor so geometry fogs seamlessly into the sky.
  *
- * Cost tiers: the cloud march length and the number of light taps toward the sun / moon are
- * compile-time (#define CM_SKY_STEPS / CM_SKY_LIGHT_TAPS), set per quality preset from the
- * window 'cmusim:quality' event (low 8/1, medium 12/2, high and ultra 20/3) or setSkySteps().
+ * Cloud cost tiers (QualitySettings.skyClouds, src/render/quality.ts):
+ * - 'live' (ultra): the cloud layer is ray-marched per sky pixel. March length and light taps are
+ *   compile-time (#define CM_SKY_STEPS / CM_SKY_LIGHT_TAPS, SKY_TIERS or setSkySteps()).
+ * - 'baked' (low, medium): the same march (always 20 steps / 3 light taps) runs into a 2048 × 512
+ *   half-float panorama of the upper hemisphere (CloudBake), a band of rows per frame, so a full
+ *   refresh takes SKY_TIERS[q].frames frames; it only runs while the clouds' inputs change
+ *   (weather, light, the noise texture), after ~300 m of drift or every 20 s. The dome samples the
+ *   two newest panoramas, cross-fading between them and shifting each by the wind drift since it
+ *   was baked (exact for the layer's base plane), so clouds keep moving smoothly between bakes.
+ *   Sun, moon, stars, cirrus, haze, sunset colours and lightning stay per pixel.
+ * - 'aerial' (high): live while on foot; baked while the camera is above AERIAL_ON (local y, m),
+ *   with hysteresis, and a progressive pre-bake from AERIAL_PREBAKE so the switch never stalls.
+ * The dome program has two variants: baked-only (low / medium share it) and live with the baked
+ * path behind a uniform branch (high / ultra share it), so neither weather nor flying compiles
+ * anything. The bake program compiles in the loader's warm-up frame at every preset.
  */
 import * as THREE from 'three';
-import { defaultQuality } from '../render/quality';
+import { defaultQuality, QUALITY, type QualitySettings } from '../render/quality';
 import { SCATTER_GLSL, MIE_G } from './scatter';
 
 export const SKY_SCALE = 30;
 /** world size of one tile of the cloud-noise texture (metres) */
 export const CLOUD_TILE = 6000;
 
+/** cloud panorama size (texels): azimuth × elevation */
+const BAKE_W = 2048, BAKE_H = 512;
+/** elevation warp v = (el / 90°)^BAKE_EXP: more rows near the horizon, where clouds are compressed */
+const BAKE_EXP = 0.7;
+/** 'aerial' mode thresholds, camera y in the local frame (m; campus terrain spans about -25 .. 53 m) */
+const AERIAL_ON = 80, AERIAL_OFF = 60, AERIAL_PREBAKE = 65;
+/** the bake refreshes after this much wind drift (m) or this long (s) even when nothing else changed */
+const BAKE_MAX_DRIFT = 300, BAKE_MAX_AGE = 20;
+
+/** per-vertex scattering integrals; the dome is pinned to the far plane */
 const vertex = /* glsl */ `
 ${SCATTER_GLSL}
 uniform vec3 uSunDir;
@@ -29,18 +51,62 @@ void main() {
   vec3 d = normalize(vec3(position.x, max(position.y, 0.0) + 0.002, position.z));
   scatterIntegrals(d, uSunDir, vRlh, vMie, vTrans);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  gl_Position.z = gl_Position.w * 0.99999; // pin to the far plane
+  gl_Position.z = gl_Position.w * 0.99999;
 }`;
 
-const fragment = /* glsl */ `
+/**
+ * Shared by the dome and the bake: constants, hashes, the cloud-layer uniforms.
+ * (Shader comments live in TS comments like this one, not in the GLSL strings, which ship verbatim in the main chunk.)
+ * uCloudA: x cover, y stratus, z dark, w cirrus. uCloudB: x base (m), y thickness (m), z 1/tile, w pixel angle (rad).
+ * uCloudSun: direct light radiance on clouds. uCloudAmb: skylight on cloud tops. uCloudAmbLow: light on cloud
+ * bases (ground bounce / city glow).
+ */
+const COMMON_GLSL = /* glsl */ `
 #define PI 3.14159265
+#define BAKE_EXP ${BAKE_EXP.toFixed(3)}
+uniform sampler2D uNoise;
+uniform vec2 uCloudOffset;
+uniform vec4 uCloudA;
+uniform vec4 uCloudB;
+uniform vec3 uCloudSun;
+uniform vec3 uCloudLightDir;
+uniform vec3 uCloudAmb;
+uniform vec3 uCloudAmbLow;
+
+float hash13(vec3 p3) {
+  p3 = fract(p3 * 0.1031);
+  p3 += dot(p3, p3.zyx + 31.32);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float hg(float mu, float g) { float gg = g * g; return (1.0 - gg) / (4.0 * PI * pow(1.0 + gg - 2.0 * g * mu, 1.5)); }
+`;
+
+/**
+ * The cloud march (needs CM_PIX_ANGLE: the angular size of one output pixel / texel).
+ * - Jitter (a fraction of a step) grows as steps get longer, so short marches dither instead of banding.
+ * - cloudColumn(xz): x = base, y = top (0..1 of the layer), z = texture variation. The layer is a heightfield of
+ *   columns: flat-bottomed puffy cumulus or a ragged stratus slab; billows and fine detail erode the silhouettes.
+ *   cloudInside(): signed "inside" distance at height h (positive inside), in layer units; cloudS() adds
+ *   height-varying billows so column sides don't read as extruded curtains.
+ * - cloudLayer(): premultiplied colour (rgb) and opacity (a); dist = distance to the cloud base. Near the zenith
+ *   the march is capped by the slab's vertical extent; the step length scales with the step count, so the
+ *   extinction integral (and the mean colour) holds; the noise LOD follows the pixel footprint on the layer.
+ *   1) march the heightfield with a soft occupancy: the transmittance-weighted mean depth is the "surface" we
+ *      shade (continuous, so no slicing contours or hit/miss stripes);
+ *   2) opacity: what the march accumulated, firmed up by the full path through the column;
+ *   3) lighting at that point: light marched along L through the columns toward the sun / moon (skipped when
+ *      uCloudSun is exactly 0, i.e. both are down). With 2 taps the far tap carries the weight of the dropped
+ *      one; 1 near tap overestimates the path (farther taps sit higher, in thinner cloud), weight tuned on mean
+ *      colour. A multiple-scattering tail keeps cores from going black, thin edges glow (silver lining) toward
+ *      the light, and the ambient term lets bases see the ground (dark) and tops / sides see the sky.
+ */
+const MARCH_GLSL = /* glsl */ `
 #ifndef CM_SKY_STEPS
   #define CM_SKY_STEPS 20
 #endif
 #ifndef CM_SKY_LIGHT_TAPS
   #define CM_SKY_LIGHT_TAPS 3
 #endif
-// jitter (fraction of a step) grows as steps get longer, so short marches dither instead of banding
 #if CM_SKY_STEPS >= 20
   #define CM_SKY_JIT 0.5
 #elif CM_SKY_STEPS >= 12
@@ -48,54 +114,7 @@ const fragment = /* glsl */ `
 #else
   #define CM_SKY_JIT 1.0
 #endif
-varying vec3 vDir;
-varying vec3 vRlh;
-varying vec3 vMie;
-varying vec3 vTrans;
 
-uniform vec3 uSunDir;
-uniform vec3 uMoonDir;
-uniform vec3 uSunColor;     // normalised sun colour (env.sunColor)
-uniform float uSkyScale;
-uniform float uSunDisc;     // sun disc brightness
-uniform sampler2D uNoise;
-uniform vec2 uCloudOffset;
-uniform vec4 uCloudA;       // x cover, y stratus, z dark, w cirrus
-uniform vec4 uCloudB;       // x base (m), y thickness (m), z 1/tile, w pixel angle (rad)
-uniform vec3 uCloudSun;     // direct light radiance on clouds
-uniform vec3 uCloudLightDir;
-uniform vec3 uCloudAmb;     // skylight on cloud tops
-uniform vec3 uCloudAmbLow;  // light on cloud bases (ground bounce / city glow)
-uniform vec3 uFogColor;
-uniform float uHaze;        // 0 clear .. 1 dense fog
-uniform float uHorizonHaze; // aerial-perspective strength at the horizon
-uniform float uNight;
-uniform float uStarVis;   // 0..1 star visibility (from sun elevation)
-uniform mat3 uStarMat;
-uniform float uTime;
-uniform vec3 uNightSky;     // zenith radiance at night (moon-lit sky included)
-uniform vec3 uTwilight;     // multiple-scattering fill during civil/nautical twilight
-uniform vec3 uCityGlow;     // light-pollution radiance at the horizon
-uniform float uMoonBright;
-uniform float uMoonIllum;
-uniform float uLightning;
-uniform vec3 uLightningDir;
-
-float hash13(vec3 p3) {
-  p3 = fract(p3 * 0.1031);
-  p3 += dot(p3, p3.zyx + 31.32);
-  return fract((p3.x + p3.y) * p3.z);
-}
-vec3 hash33(vec3 p3) {
-  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
-  p3 += dot(p3, p3.yxz + 33.33);
-  return fract((p3.xxy + p3.yxx) * p3.zyx);
-}
-float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
-float hg(float mu, float g) { float gg = g * g; return (1.0 - gg) / (4.0 * PI * pow(1.0 + gg - 2.0 * g * mu, 1.5)); }
-
-// Cloud column at xz: x = base, y = top (0..1 of the layer), z = texture variation.
-// The layer is a heightfield of columns: flat-bottomed puffy cumulus or a ragged stratus slab.
 vec3 cloudColumn(vec2 xz, float lod) {
   vec2 uv = (xz - uCloudOffset) * uCloudB.z;
   vec4 n = textureLod(uNoise, uv, lod);
@@ -103,16 +122,13 @@ vec3 cloudColumn(vec2 xz, float lod) {
   float cover = uCloudA.x, strat = uCloudA.y;
   float shape = mix(n.r, 0.42 + 0.58 * n.r, strat);
   float e = shape - (1.0 - cover);
-  // billows and fine detail erode the silhouettes
   e += (n.b - 0.5) * mix(0.16, 0.05, strat) + (d.a - 0.55) * mix(0.05, 0.03, strat);
   float top = clamp(e * mix(3.0, 2.4, strat), 0.0, 1.0);
   top = mix(top, clamp(0.45 + e * 0.8 + (d.g - 0.5) * 0.3, 0.0, 1.0), strat * smoothstep(0.0, 0.08, e));
   float base = strat * (0.04 + 0.22 * d.g * d.g);
   return vec3(base, top, n.g * 0.6 + d.g * 0.4);
 }
-// signed "inside" distance at height h (positive inside the cloud), in layer units
 float cloudInside(vec3 c, float h) { return min(c.y - h, h - c.x); }
-// same, plus height-varying billows so column sides don't read as extruded curtains
 float cloudS(vec2 xz, float h, float lod) {
   float s = cloudInside(cloudColumn(xz, lod), h);
   vec2 uv = (xz - uCloudOffset) * uCloudB.z * 3.0 + h * vec2(0.19, 0.11);
@@ -120,7 +136,6 @@ float cloudS(vec2 xz, float h, float lod) {
   return s + (b - 0.5) * mix(0.07, 0.03, uCloudA.y);
 }
 
-// returns premultiplied cloud colour (rgb) and opacity (a); dist = distance to cloud base
 vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
   dist = 1e6;
   float cover = uCloudA.x;
@@ -128,17 +143,12 @@ vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
   float base = uCloudB.x, thick = uCloudB.y;
   float dy = max(dir.y, 0.012);
   float t0 = base / dy;
-  // near the zenith the slab is short: cap the march by its vertical extent, not a long horizontal one
   float len = min(thick / dy, thick * 2.0);
   dist = t0;
   const int STEPS = CM_SKY_STEPS;
-  // step length scales with the step count, so the extinction integral (and the mean colour) holds
   float dt = len / float(STEPS);
-  // texture LOD from the pixel footprint on the layer (grazing angles stretch it)
-  float lod = log2(max(1.0, t0 * uCloudB.w / dy * uCloudB.z * 256.0));
+  float lod = log2(max(1.0, t0 * CM_PIX_ANGLE / dy * uCloudB.z * 256.0));
 
-  // 1) march the heightfield with a soft occupancy; the transmittance-weighted mean depth is
-  //    the "surface" we shade (continuous, so no slicing contours or hit/miss stripes)
   float dark = uCloudA.z;
   float kExt = mix(0.010, 0.022, dark);
   float T = 1.0, tAcc = 0.0, wAcc = 0.0;
@@ -158,19 +168,15 @@ vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
   vec3 col0 = cloudColumn(dir.xz * tHit, lod);
   dist = tHit;
 
-  // 2) opacity: what the march accumulated, firmed up by the full path through the column
   float colT = max(col0.y - col0.x, 0.0) * thick;
   float pathT = min(colT / max(dy, 0.2), 3000.0);
   float alpha = clamp((1.0 - T) * (1.0 + 0.6 * (1.0 - exp(-pathT * 0.004))), 0.0, 1.0);
   float thickAcc = pathT * 0.004;
 
-  // 3) lighting at the entry point: light marched through the columns toward the sun/moon
   vec3 L = uCloudLightDir;
   float od = dark * 3.0 * (1.0 - hHit);
-  // uCloudSun is exactly 0 once both the sun and the moon are below the horizon: no light to march
   if (max(uCloudSun.r, max(uCloudSun.g, uCloudSun.b)) > 0.0) {
     vec3 p = dir * tHit;
-    // march along L itself (horizontal and vertical steps in proportion)
     vec3 Ls = L.y >= 0.0 ? L : vec3(L.x, -L.y * 0.5, L.z);
     Ls = normalize(vec3(Ls.x, max(Ls.y, 0.12), Ls.z));
     float lstep = thick * 0.22;
@@ -182,35 +188,110 @@ vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
     float l3 = max(cloudInside(cloudColumn(p.xz + lxz * 4.0, lod + 2.0), hHit + lh * 4.0), 0.0);
     float lsum = l1 * 1.0 + l2 * 1.3 + l3 * 1.6;
   #elif CM_SKY_LIGHT_TAPS == 2
-    // the far tap carries the weight of the dropped ones
     float l2 = max(cloudS(p.xz + lxz * 3.0, hHit + lh * 3.0, lod + 1.75), 0.0);
     float lsum = l1 * 1.0 + l2 * 2.9;
   #else
-    // one near tap overestimates the path (farther taps sit higher, in thinner cloud): weight tuned on mean colour
     float lsum = l1 * 2.0;
   #endif
     od = lsum * mix(5.0, 12.0, dark) + od;
   }
-  float beer = exp(-od) + 0.22 * (1.0 - 0.85 * dark) * exp(-od * 0.2);   // multiple-scattering tail keeps cores from going black
+  float beer = exp(-od) + 0.22 * (1.0 - 0.85 * dark) * exp(-od * 0.2);
   float mu = dot(dir, L);
   float phase = mix(hg(mu, 0.5), hg(mu, -0.2), 0.4) * 4.0 * PI;
-  // thin edges glow (silver lining) when looking toward the light
   float edge = 1.0 - alpha;
   float silver = hg(mu, 0.85) * 4.0 * PI * edge * 0.6;
   float powder = 1.0 - 0.55 * exp(-thickAcc * 4.0);
   vec3 S = uCloudSun * (beer * phase * powder + silver * exp(-od * 0.3));
-  // ambient: bases see the ground (dark), tops/sides see the sky
   float up = clamp((hHit - col0.x) * 2.5 + 0.15, 0.0, 1.0);
   float vary = mix(1.0, 0.7 + 0.6 * col0.z, uCloudA.y);
   vec3 A = mix(uCloudAmbLow, uCloudAmb, up) * vary;
   return vec4((S + A) * alpha, alpha);
 }
+`;
+
+/**
+ * The panorama the bake writes and the dome reads. uBakeA = previous, uBakeB = newest, uBakeDrift = wind drift (m)
+ * since A (xy) and B (zw) were baked, uBakeMix 0 = A .. 1 = B. bakeUv(): the panorama uv of the direction whose
+ * cloud, at bake time, sat where dir's cloud is now (the base-plane point moves by the drift: exact at the base, a
+ * small parallax error over the thickness). bakedClouds(): premultiplied colour, already faded by aerial
+ * perspective, and opacity.
+ */
+const PANO_GLSL = /* glsl */ `
+uniform sampler2D uBakeA;
+uniform sampler2D uBakeB;
+uniform vec4 uBakeDrift;
+uniform float uBakeMix;
+vec2 bakeUv(vec3 dir, vec2 drift) {
+  float k = uCloudB.x / max(dir.y, 0.012);
+  vec3 d = normalize(vec3(dir.x * k - drift.x, dir.y * k, dir.z * k - drift.y));
+  float u = atan(d.x, -d.z) * (0.5 / PI) + 0.5;
+  float v = pow(clamp(asin(clamp(d.y, 0.0, 1.0)) * (2.0 / PI), 0.0, 1.0), BAKE_EXP);
+  return vec2(u, v);
+}
+vec4 bakedClouds(vec3 dir) {
+  vec4 b = texture2D(uBakeB, bakeUv(dir, uBakeDrift.zw));
+  if (uBakeMix < 0.999) b = mix(texture2D(uBakeA, bakeUv(dir, uBakeDrift.xy)), b, uBakeMix);
+  return b;
+}
+`;
+
+/**
+ * The dome. Sky: single scattering with the phase per pixel; night airglow / moonlit blue + light pollution near
+ * the horizon; twilight fill. Stars in the celestial frame (they wheel around Polaris; derivatives taken outside
+ * the branch; skipped while uStarVis is 0). Moon disc with real phase (terminator from the sun direction). Sun disc
+ * with limb darkening, attenuated by the view-ray transmittance. High cirrus (thin, wind-streaked, ~9 km). Main
+ * cloud layer, live (CM_SKY_BAKED 0 and uBakeOn 0) or from the panorama, faded toward the horizon sky colour with
+ * distance (baked: rgb is already faded by its exact distance, the haze share uses the layer's mean depth, and
+ * the flash's ambient boost on the deck is added here because the panorama is baked between flashes). Lightning
+ * lights the deck from inside. Horizon haze / fog converges on the scene fog colour (below the horizon = fogged
+ * ground; far below: hazy distant land, darker than the sky).
+ */
+const fragment = /* glsl */ `
+#ifndef CM_SKY_BAKED
+  #define CM_SKY_BAKED 0
+#endif
+#define CM_PIX_ANGLE uCloudB.w
+${COMMON_GLSL}
+varying vec3 vDir;
+varying vec3 vRlh;
+varying vec3 vMie;
+varying vec3 vTrans;
+
+uniform vec3 uSunDir;
+uniform vec3 uMoonDir;
+uniform vec3 uSunColor;
+uniform float uSkyScale;
+uniform float uSunDisc;
+uniform vec3 uFogColor;
+uniform float uHaze;
+uniform float uHorizonHaze;
+uniform float uNight;
+uniform float uStarVis;
+uniform mat3 uStarMat;
+uniform float uTime;
+uniform vec3 uNightSky;
+uniform vec3 uTwilight;
+uniform vec3 uCityGlow;
+uniform float uMoonBright;
+uniform float uMoonIllum;
+uniform float uLightning;
+uniform vec3 uLightningDir;
+uniform float uBakeOn;
+
+vec3 hash33(vec3 p3) {
+  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yxz + 33.33);
+  return fract((p3.xxy + p3.yxx) * p3.zyx);
+}
+${PANO_GLSL}
+#if CM_SKY_BAKED == 0
+${MARCH_GLSL}
+#endif
 
 void main() {
   vec3 dir = normalize(vDir);
   float dyc = max(dir.y, 0.0);
 
-  // ---- clear sky (single scattering, phase per pixel)
   float mu = dot(dir, uSunDir);
   float pR = 3.0 / (16.0 * PI) * (1.0 + mu * mu);
   float g = ${MIE_G.toFixed(3)};
@@ -218,15 +299,13 @@ void main() {
   float pM = 3.0 / (8.0 * PI) * ((1.0 - gg) * (mu * mu + 1.0)) / (pow(1.0 + gg - 2.0 * mu * g, 1.5) * (2.0 + gg));
   vec3 sky = (pR * vRlh + pM * vMie) * uSkyScale;
 
-  // ---- night: airglow / moonlit blue + light pollution near the horizon
   sky += uNightSky * (0.55 + 0.45 * dyc) + uCityGlow * exp(-dyc * 7.0);
   vec2 sunH = normalize(uSunDir.xz + vec2(1e-5));
   float toSun = dot(normalize(dir.xz + vec2(1e-5)), sunH) * 0.5 + 0.5;
   sky += uTwilight * (0.55 + 0.45 * dyc) * (0.7 + 0.6 * toSun * (1.0 - dyc));
 
-  // ---- stars (celestial frame, so they wheel around Polaris); skipped while uStarVis is 0
   vec3 sp = uStarMat * dir * 260.0;
-  float pw = max(length(fwidth(sp)), 1e-3); // derivatives outside the branch
+  float pw = max(length(fwidth(sp)), 1e-3);
   float star = 0.0;
   vec3 starCol = vec3(0.0);
   if (uStarVis > 0.0) {
@@ -240,7 +319,6 @@ void main() {
   }
   float starVis = uStarVis * smoothstep(0.02, 0.3, dir.y);
 
-  // ---- moon disc with real phase (terminator from the sun direction)
   const float MOON_R = 0.0085;
   vec3 mr = normalize(cross(uMoonDir, vec3(0.0, 1.0, 0.0)) + vec3(1e-5));
   vec3 mup = cross(mr, uMoonDir);
@@ -255,7 +333,6 @@ void main() {
   float mang = acos(clamp(dot(dir, uMoonDir), -1.0, 1.0));
   vec3 moonGlow = vec3(0.55, 0.62, 0.8) * uMoonBright * uMoonIllum * 0.006 * exp(-mang * 9.0);
 
-  // ---- sun disc (with limb darkening), attenuated by the view-ray transmittance
   float sang = acos(clamp(mu, -1.0, 1.0));
   const float SUN_R = 0.0068;
   float sdisc = 1.0 - smoothstep(SUN_R * 0.85, SUN_R * 1.08, sang);
@@ -265,7 +342,6 @@ void main() {
   vec3 col = sky + starCol * star * starVis + moonGlow;
   col = mix(col, moon, mdisc * smoothstep(-0.01, 0.01, dir.y)) + sun;
 
-  // ---- high cirrus (thin, wind-streaked, ~9 km)
   if (uCloudA.w > 0.001 && dir.y > 0.0) {
     float ct = 9000.0 / max(dir.y, 0.02);
     vec2 cp = (dir.xz * ct - uCloudOffset * 2.0) / 52000.0;
@@ -277,25 +353,34 @@ void main() {
     col = mix(col, ccol, cirr * 0.55);
   }
 
-  // ---- main cloud layer
-  float cdist;
-  vec4 cl = cloudLayer(dir, hash13(vec3(gl_FragCoord.xy, 7.0)), cdist);
-  // aerial perspective on distant clouds: fade toward the horizon sky colour
-  float cfade = exp(-cdist / mix(26000.0, 9000.0, uCloudA.y));
+  float cfadeK = mix(26000.0, 9000.0, uCloudA.y);
   vec3 hazeCol = mix(sky, uFogColor, 0.6 + 0.4 * uCloudA.x);
-  vec3 clc = mix(hazeCol * cl.a, cl.rgb, cfade);
-  col = col * (1.0 - cl.a) + clc;
-  // lightning lights the cloud deck from inside
+  float ca = 0.0;
+#if CM_SKY_BAKED == 0
+  if (uBakeOn < 0.5) {
+    float cdist;
+    vec4 cl = cloudLayer(dir, hash13(vec3(gl_FragCoord.xy, 7.0)), cdist);
+    float cfade = exp(-cdist / cfadeK);
+    col = col * (1.0 - cl.a) + mix(hazeCol * cl.a, cl.rgb, cfade);
+    ca = cl.a;
+  } else
+#endif
+  if (uCloudA.x >= 0.01 && dir.y > 0.0) {
+    vec4 cl = bakedClouds(dir);
+    float dy = max(dir.y, 0.012);
+    float cfade = exp(-(uCloudB.x / dy + 0.3 * min(uCloudB.y / dy, uCloudB.y * 2.0)) / cfadeK);
+    col = col * (1.0 - cl.a) + cl.rgb + hazeCol * (cl.a * (1.0 - cfade));
+    col += uLightning * vec3(0.36, 0.38, 0.45) * (cl.a * cfade);
+    ca = cl.a;
+  }
   float lmu = max(dot(dir, uLightningDir), 0.0);
-  col += uLightning * vec3(0.72, 0.76, 1.0) * (0.06 + 0.45 * pow(lmu, 10.0) + 1.4 * pow(lmu, 80.0)) * (0.15 + cl.a);
+  col += uLightning * vec3(0.72, 0.76, 1.0) * (0.06 + 0.45 * pow(lmu, 10.0) + 1.4 * pow(lmu, 80.0)) * (0.15 + ca);
 
-  // ---- horizon haze / fog, converging on the scene fog colour
   float band = 1.0 - smoothstep(0.0, uHorizonHaze, dir.y);
   float hz = band * band * band;
   hz = mix(hz, 1.0 - 0.5 * smoothstep(0.0, 1.0, dir.y) * (1.0 - uHaze * 0.6), uHaze);
-  hz = max(hz, 1.0 - smoothstep(-0.03, 0.005, dir.y)); // below horizon = fogged ground
+  hz = max(hz, 1.0 - smoothstep(-0.03, 0.005, dir.y));
   col = mix(col, uFogColor, clamp(hz, 0.0, 1.0));
-  // far below the horizon (beyond the modelled terrain): hazy distant land, darker than the sky
   col = mix(col, uFogColor * vec3(0.34, 0.4, 0.34), (1.0 - smoothstep(-0.09, -0.004, dir.y)) * (1.0 - uHaze * 0.85));
 
   gl_FragColor = vec4(max(col, 0.0), 1.0);
@@ -303,22 +388,58 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/** a band of panorama rows (uRows: its v range) */
+const bakeVertex = /* glsl */ `
+uniform vec2 uRows;
+varying vec2 vUv;
+void main() {
+  float v = mix(uRows.x, uRows.y, position.y * 0.5 + 0.5);
+  vUv = vec2(position.x * 0.5 + 0.5, v);
+  gl_Position = vec4(position.x, v * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+/** one panorama texel: its direction, its footprint (the larger of its elevation and azimuth extent), the march */
+const bakeFragment = /* glsl */ `
+#define CM_SKY_STEPS 20
+#define CM_SKY_LIGHT_TAPS 3
+float gPix;
+#define CM_PIX_ANGLE gPix
+${COMMON_GLSL}
+${MARCH_GLSL}
+uniform vec2 uBakeSize;
+varying vec2 vUv;
+void main() {
+  float el = pow(vUv.y, 1.0 / BAKE_EXP) * (0.5 * PI);
+  float az = (vUv.x - 0.5) * (2.0 * PI);
+  vec3 dir = vec3(sin(az) * cos(el), sin(el), -cos(az) * cos(el));
+  float dEl = 0.5 * PI / BAKE_EXP * pow(max(vUv.y, 1e-4), 1.0 / BAKE_EXP - 1.0) / uBakeSize.y;
+  gPix = max(dEl, 2.0 * PI * cos(el) / uBakeSize.x);
+  float dist;
+  vec4 cl = cloudLayer(dir, hash13(vec3(gl_FragCoord.xy, 7.0)), dist);
+  float cfade = exp(-dist / mix(26000.0, 9000.0, uCloudA.y));
+  gl_FragColor = vec4(cl.rgb * cfade, cl.a);
+}`;
+
 export type SkyQuality = 'low' | 'medium' | 'high' | 'ultra';
-/** cloud-march steps / light taps per quality preset */
-export const SKY_TIERS: Record<SkyQuality, { steps: number; taps: number }> = {
-  low: { steps: 8, taps: 1 },
-  medium: { steps: 12, taps: 2 },
-  high: { steps: 20, taps: 3 },
-  ultra: { steps: 20, taps: 3 },
+export type SkyClouds = QualitySettings['skyClouds'];
+/** live cloud-march steps / light taps, and frames per full panorama refresh (baked clouds), per preset */
+export const SKY_TIERS: Record<SkyQuality, { steps: number; taps: number; frames: number }> = {
+  low: { steps: 8, taps: 1, frames: 32 },
+  medium: { steps: 12, taps: 2, frames: 24 },
+  high: { steps: 20, taps: 3, frames: 20 },
+  ultra: { steps: 20, taps: 3, frames: 20 },
 };
 const skyTier = (q: string) => SKY_TIERS[q as SkyQuality] ?? SKY_TIERS.high;
+const cloudsFor = (q: string): SkyClouds => QUALITY[q as SkyQuality]?.skyClouds ?? 'live';
 
-let skySteps = 20, skyTaps = 3;
+let skySteps = 20, skyTaps = 3, skyFrames = 20;
+let skyClouds: SkyClouds = 'live';
 /** dome tessellation: per-vertex scattering is smooth enough at half the segments on low */
 let skyLowRes = false;
 try {
   const q = defaultQuality(new URLSearchParams(location.search));
-  ({ steps: skySteps, taps: skyTaps } = skyTier(q));
+  ({ steps: skySteps, taps: skyTaps, frames: skyFrames } = skyTier(q));
+  skyClouds = cloudsFor(q);
   skyLowRes = q === 'low';
 } catch { /* no DOM */ }
 const domes = new Set<THREE.ShaderMaterial>();
@@ -330,24 +451,250 @@ function setSkyLowRes(low: boolean) {
   for (const m of domeMeshes) { m.geometry.dispose(); m.geometry = domeGeometry(low); }
 }
 
-/** Set the cloud march (steps 1..32, light taps 1..3) on every sky dome; recompiles the sky once. */
+/** Dome program variant: baked-only (no march; one program for low and medium) or live (+ baked by uniform). */
+function domeDefines(): Record<string, number> {
+  return skyClouds === 'baked'
+    ? { CM_SKY_BAKED: 1 }
+    : { CM_SKY_BAKED: 0, CM_SKY_STEPS: skySteps, CM_SKY_LIGHT_TAPS: skyTaps };
+}
+function applyDefines() {
+  const d = domeDefines(), key = JSON.stringify(d);
+  for (const m of domes) {
+    if (JSON.stringify(m.defines) === key) continue;
+    m.defines = d;
+    m.needsUpdate = true;
+  }
+}
+
+/** Set the live cloud march (steps 1..32, light taps 1..3) on every sky dome; recompiles the sky once if it is live. */
 export function setSkySteps(steps: number, taps: number) {
   const s = Math.round(THREE.MathUtils.clamp(steps, 1, 32)), t = Math.round(THREE.MathUtils.clamp(taps, 1, 3));
   if (s === skySteps && t === skyTaps) return { steps: s, taps: t };
   skySteps = s; skyTaps = t;
-  for (const m of domes) {
-    m.defines.CM_SKY_STEPS = s;
-    m.defines.CM_SKY_LIGHT_TAPS = t;
-    m.needsUpdate = true;
-  }
+  applyDefines();
   return { steps: s, taps: t };
+}
+
+/** Cloud mode on every sky dome ('baked' | 'aerial' | 'live'); a switch to or from 'baked' recompiles the dome once. */
+export function setSkyClouds(mode: SkyClouds, frames = skyFrames) {
+  skyClouds = mode;
+  skyFrames = Math.max(1, Math.round(frames));
+  applyDefines();
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('cmusim:quality', (e: Event) => {
-    const q = (e as CustomEvent<{ quality?: string }>).detail?.quality ?? (e as unknown as { quality?: string }).quality;
-    if (q) { const t = skyTier(q); setSkySteps(t.steps, t.taps); setSkyLowRes(q === 'low'); }
+    const d = (e as CustomEvent<{ quality?: string; settings?: Partial<QualitySettings> }>).detail;
+    const q = d?.quality ?? (e as unknown as { quality?: string }).quality;
+    if (!q) return;
+    const t = skyTier(q);
+    skySteps = t.steps; skyTaps = t.taps;
+    setSkyClouds(d?.settings?.skyClouds ?? cloudsFor(q), t.frames);
+    setSkyLowRes(q === 'low');
   });
+}
+
+// one bake slice per displayed frame, however many times the scene renders in it
+let frameToken = true;
+let tokenLoop = false;
+function startTokenLoop() {
+  if (tokenLoop || typeof requestAnimationFrame !== 'function') return;
+  tokenLoop = true;
+  const tick = () => { frameToken = true; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+type DomeUniforms = SkyDome['uniforms'];
+/** dome uniforms the bake snapshots at the start of each refresh (all it reads besides uNoise) */
+const SNAP = ['uCloudOffset', 'uCloudA', 'uCloudB', 'uCloudSun', 'uCloudLightDir', 'uCloudAmb', 'uCloudAmbLow'] as const;
+const SIG_LEN = 19;
+
+const wrapDelta = (d: number) => {
+  const w = CLOUD_TILE * 10; // the offset wraps here (src/atmosphere/index.ts), a whole number of noise tiles
+  return d - Math.round(d / w) * w;
+};
+
+/**
+ * The baked cloud panorama: three half-float targets (previous, newest, in progress). A refresh
+ * snapshots the cloud uniforms, then marches a band of rows per frame into the in-progress target
+ * from inside the dome's onBeforeRender (a nested render, as three's Reflector does); when the band
+ * reaches the top the targets rotate and the dome cross-fades from the previous to the new one.
+ */
+class CloudBake {
+  readonly targets: THREE.WebGLRenderTarget[] = [];
+  /** cloud offset each target was baked at: [previous, newest, in progress] */
+  private readonly snapOff = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()];
+  private readonly mat: THREE.ShaderMaterial;
+  private readonly scene = new THREE.Scene();
+  private readonly cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private readonly sig = new Float32Array(SIG_LEN);
+  /** signature at the start of the newest refresh */
+  private readonly refSig = new Float32Array(SIG_LEN).fill(NaN);
+  private refTime = -1e9;
+  /** complete panoramas (0..2) */
+  private have = 0;
+  /** next row of the refresh in progress (-1 = idle) */
+  private row = -1;
+  private fade = 1;
+  private aerial = false;
+  private warm = true;
+  /** stats: bands rendered, refreshes completed, whether the dome samples the panorama */
+  bands = 0;
+  refreshes = 0;
+  using = false;
+
+  constructor(private readonly dome: DomeUniforms) {
+    const uniforms: Record<string, THREE.IUniform> = {
+      uRows: { value: new THREE.Vector2(0, 1) },
+      uBakeSize: { value: new THREE.Vector2(BAKE_W, BAKE_H) },
+      uNoise: dome.uNoise,
+    };
+    for (const k of SNAP) uniforms[k] = { value: (dome[k].value as { clone(): unknown }).clone() };
+    this.mat = new THREE.ShaderMaterial({
+      name: 'SkyCloudBake',
+      vertexShader: bakeVertex,
+      fragmentShader: bakeFragment,
+      uniforms,
+      depthTest: false,
+      depthWrite: false,
+      fog: false,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
+    quad.frustumCulled = false;
+    this.scene.add(quad);
+    startTokenLoop();
+  }
+
+  private ensureTargets() {
+    if (this.targets.length) return;
+    for (let i = 0; i < 3; i++) {
+      const rt = new THREE.WebGLRenderTarget(BAKE_W, BAKE_H, {
+        type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false,
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false,
+      });
+      rt.texture.wrapS = THREE.RepeatWrapping;
+      rt.texture.wrapT = THREE.ClampToEdgeWrapping;
+      rt.texture.name = 'SkyCloudPanorama';
+      this.targets.push(rt);
+    }
+  }
+
+  private signature(out: Float32Array) {
+    const u = this.dome;
+    const a = u.uCloudA.value, b = u.uCloudB.value, s = u.uCloudSun.value, l = u.uCloudLightDir.value;
+    const m = u.uCloudAmb.value, n = u.uCloudAmbLow.value;
+    out[0] = a.x; out[1] = a.y; out[2] = a.z; out[3] = b.x; out[4] = b.y;
+    out[5] = s.r; out[6] = s.g; out[7] = s.b; out[8] = l.x; out[9] = l.y; out[10] = l.z;
+    out[11] = m.r; out[12] = m.g; out[13] = m.b; out[14] = n.r; out[15] = n.g; out[16] = n.b;
+    out[17] = (u.uNoise.value as THREE.Texture).version;
+    out[18] = 0;
+  }
+
+  /** inputs moved since the newest refresh started (2 % / small absolute tolerance), or drift / age */
+  private stale(now: number): boolean {
+    this.signature(this.sig);
+    for (let i = 0; i < SIG_LEN; i++) {
+      const r = this.refSig[i], c = this.sig[i];
+      if (!(Math.abs(c - r) <= 0.002 + 0.02 * Math.abs(r))) return true;
+    }
+    if (now - this.refTime > BAKE_MAX_AGE * 1000) return true;
+    const o = this.dome.uCloudOffset.value, s = this.snapOff[2];
+    return Math.hypot(wrapDelta(o.x - s.x), wrapDelta(o.y - s.y)) > BAKE_MAX_DRIFT;
+  }
+
+  private start(now: number) {
+    const u = this.mat.uniforms;
+    for (const k of SNAP) (u[k].value as { copy(v: unknown): unknown }).copy(this.dome[k].value);
+    this.snapOff[2].copy(this.dome.uCloudOffset.value);
+    this.signature(this.refSig);
+    this.refTime = now;
+    this.row = 0;
+  }
+
+  private band(renderer: THREE.WebGLRenderer, r0: number, r1: number) {
+    const prev = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
+    const autoClear = renderer.autoClear, xr = renderer.xr.enabled;
+    (this.mat.uniforms.uRows.value as THREE.Vector2).set(r0 / BAKE_H, r1 / BAKE_H);
+    renderer.autoClear = false;
+    renderer.xr.enabled = false;
+    try {
+      renderer.setRenderTarget(this.targets[2]);
+      renderer.render(this.scene, this.cam);
+    } finally {
+      renderer.setRenderTarget(prev, face, mip);
+      renderer.autoClear = autoClear;
+      renderer.xr.enabled = xr;
+    }
+    this.bands++;
+  }
+
+  private complete() {
+    const t = this.targets, o = this.snapOff;
+    [t[0], t[1], t[2]] = [t[1], t[2], t[0]];
+    [o[0], o[1], o[2]] = [o[1], o[2], o[0]];
+    this.have = Math.min(2, this.have + 1);
+    this.fade = this.have === 1 ? 1 : 0;
+    this.row = -1;
+    this.refreshes++;
+  }
+
+  /** Called from the dome's onBeforeRender: advance the bake and point the dome at the panoramas. */
+  tick(renderer: THREE.WebGLRenderer, camY: number) {
+    const mode = skyClouds, u = this.dome;
+    let baking = mode === 'baked';
+    if (mode === 'aerial') {
+      if (camY > AERIAL_ON) this.aerial = true;
+      else if (camY < AERIAL_OFF) this.aerial = false;
+      baking = this.aerial || camY > AERIAL_PREBAKE;
+    } else this.aerial = false;
+    const now = performance.now();
+    if (this.warm) {
+      // the loader's warm-up frame: compile the bake program at every preset
+      this.warm = false;
+      this.ensureTargets();
+      if (!baking) { this.start(now); this.band(renderer, 0, 1); this.row = -1; }
+    }
+    if (!baking) {
+      this.have = 0;
+      this.row = -1;
+      this.using = false;
+      u.uBakeOn.value = 0;
+      return;
+    }
+    this.ensureTargets();
+    const frame = frameToken;
+    frameToken = false;
+    if (this.row < 0 && (this.have === 0 || (frame && u.uLightning.value <= 0.001 && this.stale(now)))) this.start(now);
+    if (this.row >= 0) {
+      if (this.have === 0 && mode === 'baked') {
+        // nothing to show yet: the whole panorama now (load, or the first frame after a switch)
+        this.band(renderer, this.row, BAKE_H);
+        this.complete();
+      } else if (frame) {
+        const r1 = Math.min(BAKE_H, this.row + Math.ceil(BAKE_H / skyFrames));
+        this.band(renderer, this.row, r1);
+        this.row = r1;
+        if (r1 >= BAKE_H) this.complete();
+      }
+    }
+    // the cross-fade to the newest panorama lasts one refresh, so it ends as the next one lands
+    if (frame && this.fade < 1) this.fade = Math.min(1, this.fade + 1 / skyFrames);
+
+    this.using = this.have > 0 && (mode === 'baked' || this.aerial);
+    u.uBakeOn.value = this.using ? 1 : 0;
+    if (!this.using) return;
+    u.uBakeA.value = this.targets[0].texture;
+    u.uBakeB.value = this.targets[1].texture;
+    u.uBakeMix.value = this.have === 1 ? 1 : this.fade;
+    const o = u.uCloudOffset.value, a = this.snapOff[0], b = this.snapOff[1];
+    u.uBakeDrift.value.set(wrapDelta(o.x - a.x), wrapDelta(o.y - a.y), wrapDelta(o.x - b.x), wrapDelta(o.y - b.y));
+  }
+
+  dispose() {
+    for (const t of this.targets) t.dispose();
+    this.targets.length = 0;
+    this.mat.dispose();
+  }
 }
 
 export class SkyDome {
@@ -362,7 +709,10 @@ export class SkyDome {
     uTime: { value: number }; uNightSky: { value: THREE.Color }; uTwilight: { value: THREE.Color }; uCityGlow: { value: THREE.Color };
     uMoonBright: { value: number }; uMoonIllum: { value: number }; uLightning: { value: number };
     uLightningDir: { value: THREE.Vector3 };
+    uBakeOn: { value: number }; uBakeA: { value: THREE.Texture | null }; uBakeB: { value: THREE.Texture | null };
+    uBakeDrift: { value: THREE.Vector4 }; uBakeMix: { value: number };
   };
+  private readonly bake: CloudBake;
 
   constructor(noise: THREE.Texture) {
     this.uniforms = {
@@ -393,6 +743,11 @@ export class SkyDome {
       uMoonIllum: { value: 1 },
       uLightning: { value: 0 },
       uLightningDir: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
+      uBakeOn: { value: 0 },
+      uBakeA: { value: null },
+      uBakeB: { value: null },
+      uBakeDrift: { value: new THREE.Vector4() },
+      uBakeMix: { value: 1 },
     };
     const mat = new THREE.ShaderMaterial({
       name: 'SkyDome',
@@ -402,9 +757,10 @@ export class SkyDome {
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      defines: { CM_SKY_STEPS: skySteps, CM_SKY_LIGHT_TAPS: skyTaps },
+      defines: domeDefines(),
     });
     domes.add(mat);
+    this.bake = new CloudBake(this.uniforms);
     // dense enough that per-vertex scattering interpolates smoothly (phase is per pixel)
     this.mesh = new THREE.Mesh(domeGeometry(skyLowRes), mat);
     domeMeshes.add(this.mesh);
@@ -413,5 +769,12 @@ export class SkyDome {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1e6; // last opaque: early-z skips sky pixels hidden by the city
     this.mesh.matrixAutoUpdate = true;
+    // the cloud panorama advances right before the dome draws (once per displayed frame)
+    this.mesh.onBeforeRender = (renderer, _scene, camera) => this.bake.tick(renderer, camera.matrixWorld.elements[13]);
+  }
+
+  /** Cloud state for probes: mode, whether the dome samples the panorama, bands / refreshes so far. */
+  cloudStats() {
+    return { mode: skyClouds, using: this.bake.using, bands: this.bake.bands, refreshes: this.bake.refreshes, frames: skyFrames };
   }
 }
