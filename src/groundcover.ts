@@ -98,6 +98,15 @@ const RES = 4096;
 const COL_RES = 2048;
 const CANOPY_RES = 1024;
 
+// scratch buffers for the scanline fill (grown on demand, reused by every feature: no per-row garbage)
+let edgeBuf = new Float64Array(4096);
+let xsBuf = new Float64Array(256);
+const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+
+const measure = (name: string, start: number) => {
+  try { performance.measure(name, { start, end: performance.now() }); } catch { /* no User Timing L3 */ }
+};
+
 export class GroundMap {
   readonly res = RES;
   readonly ids = new Uint8Array(RES * RES * 2);
@@ -108,9 +117,14 @@ export class GroundMap {
   readonly canopyTex: THREE.DataTexture;
   private readonly slotIndex = new Map<string, number>();
 
+  private readonly ids16: Uint16Array | null = LITTLE_ENDIAN ? new Uint16Array(this.ids.buffer) : null;
+  private overflowWarned = false;
+
   constructor(features: GroundFeature[], readonly b: GroundBounds, trees: Tree[] = []) {
+    const t0 = performance.now();
     this.slot('base', {});
     for (const f of features) this.fill(f);
+    measure('cm:groundmap-fill', t0);
     this.idTex = new THREE.DataTexture(this.ids, RES, RES, THREE.RGFormat, THREE.UnsignedByteType);
     this.idTex.magFilter = this.idTex.minFilter = THREE.NearestFilter;
     this.idTex.generateMipmaps = false;
@@ -130,8 +144,11 @@ export class GroundMap {
     this.slotTex.magFilter = this.slotTex.minFilter = THREE.NearestFilter;
     this.slotTex.needsUpdate = true;
 
+    const tc = performance.now();
     this.colTex = this.buildColour();
+    measure('cm:groundmap-colour', tc);
     this.canopyTex = this.buildCanopy(trees);
+    measure('cm:groundmap', t0);
   }
 
   private slot(cls: string, f: Partial<GroundFeature>): number {
@@ -142,7 +159,11 @@ export class GroundMap {
     const key = `${cls}|${patName}|${unit}|${f.colour ?? ''}|${stripes}`;
     let i = this.slotIndex.get(key);
     if (i != null) return i;
-    if (this.slots.length >= 255) return 0;
+    if (this.slots.length >= 255) {
+      if (!this.overflowWarned) console.warn(`[groundcover] more than 255 ground material slots; "${key}" and later ones fall back to the base slot`);
+      this.overflowWarned = true;
+      return 0;
+    }
     i = this.slots.length;
     const colour = new THREE.Color(f.colour ?? def.colour);
     const joint = new THREE.Color(def.joint ?? def.colour).multiplyScalar(f.colour ? 0.75 : 1);
@@ -152,64 +173,92 @@ export class GroundMap {
     return i;
   }
 
-  /** Exact even-odd scanline fill of a feature's rings (pixel centres). */
+  /** Exact even-odd scanline fill of a feature's rings (pixel centres). Allocation-free per row. */
   private fill(f: GroundFeature) {
     const slot = this.slot(f.cls, f);
     const ang = Math.round(((((f.angle ?? 0) % 180) + 180) % 180) / 180 * 256) & 255;
     const { x0, y0, w, d } = this.b;
     const sx = RES / w, sy = RES / d;
-    const edges: number[] = []; // x0, y0, x1, y1 in pixel space
+    let nv = 0;
+    for (const ring of f.rings) nv += ring.length;
+    if (edgeBuf.length < nv * 4) edgeBuf = new Float64Array(nv * 8);
+    if (xsBuf.length < nv) xsBuf = new Float64Array(nv * 2);
+    const edges = edgeBuf; // x0, y0, x1, y1 in pixel space
+    const xs = xsBuf;
+    let ne = 0;
     let ymin = Infinity, ymax = -Infinity;
     for (const ring of f.rings) {
-      for (let i = 0; i < ring.length; i++) {
-        const a = ring[i], c = ring[(i + 1) % ring.length];
+      const n = ring.length;
+      for (let i = 0; i < n; i++) {
+        const a = ring[i], c = ring[i + 1 === n ? 0 : i + 1];
         const ay = (a[1] - y0) * sy, cy = (c[1] - y0) * sy;
         if (ay === cy) continue;
-        edges.push((a[0] - x0) * sx, ay, (c[0] - x0) * sx, cy);
-        ymin = Math.min(ymin, ay, cy); ymax = Math.max(ymax, ay, cy);
+        edges[ne] = (a[0] - x0) * sx; edges[ne + 1] = ay; edges[ne + 2] = (c[0] - x0) * sx; edges[ne + 3] = cy;
+        ne += 4;
+        if (ay < ymin) ymin = ay;
+        if (cy < ymin) ymin = cy;
+        if (ay > ymax) ymax = ay;
+        if (cy > ymax) ymax = cy;
       }
     }
     const j0 = Math.max(0, Math.ceil(ymin - 0.5)), j1 = Math.min(RES - 1, Math.floor(ymax - 0.5));
-    const xs: number[] = [];
-    const ids = this.ids;
+    const ids = this.ids, ids16 = this.ids16;
+    const packed = slot | (ang << 8); // little-endian (slot, angle) byte pair
     for (let j = j0; j <= j1; j++) {
       const yc = j + 0.5;
-      xs.length = 0;
-      for (let e = 0; e < edges.length; e += 4) {
+      let nx = 0;
+      for (let e = 0; e < ne; e += 4) {
         const ay = edges[e + 1], cy = edges[e + 3];
         if ((ay <= yc) !== (cy <= yc)) {
           const t = (yc - ay) / (cy - ay);
-          xs.push(edges[e] + (edges[e + 2] - edges[e]) * t);
+          const x = edges[e] + (edges[e + 2] - edges[e]) * t;
+          // insertion sort (a handful of crossings per row)
+          let q = nx++;
+          while (q > 0 && xs[q - 1] > x) { xs[q] = xs[q - 1]; q--; }
+          xs[q] = x;
         }
       }
-      xs.sort((p, q) => p - q);
-      for (let k = 0; k + 1 < xs.length; k += 2) {
+      const row = j * RES;
+      for (let k = 0; k + 1 < nx; k += 2) {
         const i0 = Math.max(0, Math.ceil(xs[k] - 0.5)), i1 = Math.min(RES - 1, Math.floor(xs[k + 1] - 0.5));
-        for (let i = i0; i <= i1; i++) {
-          const o = (j * RES + i) * 2;
-          ids[o] = slot;
-          ids[o + 1] = ang;
-        }
+        if (i1 < i0) continue;
+        if (ids16) ids16.fill(packed, row + i0, row + i1 + 1);
+        else for (let i = i0; i <= i1; i++) { const o = (row + i) * 2; ids[o] = slot; ids[o + 1] = ang; }
       }
     }
   }
 
   private buildColour() {
     const out = new Uint8Array(COL_RES * COL_RES * 4);
-    const k = RES / COL_RES;
-    const srgb = this.slots.map((s) => {
+    // per-slot sRGB colour (0..255, fractional: averaged then truncated exactly like the per-texel sums)
+    const lut = new Float64Array(256 * 4);
+    this.slots.forEach((s, i) => {
       const c = s.colour.clone().convertLinearToSRGB();
-      return [c.r * 255, c.g * 255, c.b * 255, s.def.natural ? 255 : 0];
+      lut[i * 4] = c.r * 255; lut[i * 4 + 1] = c.g * 255; lut[i * 4 + 2] = c.b * 255; lut[i * 4 + 3] = s.def.natural ? 255 : 0;
     });
+    // a 2×2 block of one slot (most of the map) is a table lookup: the same sums, precomputed per slot
+    const solid = new Uint8Array(256 * 4);
+    for (let q = 0; q < 1024; q++) solid[q] = (lut[q] + lut[q] + lut[q] + lut[q]) / 4;
+    const solid32 = LITTLE_ENDIAN ? new Uint32Array(solid.buffer) : null;
+    const out32 = LITTLE_ENDIAN ? new Uint32Array(out.buffer) : null;
+    const ids = this.ids;
+    const ROW = RES * 2; // bytes per id-map row
+    // 2×2 box filter (RES = 2 × COL_RES), unrolled; sums run in the same order as a nested dj/di loop
     for (let j = 0; j < COL_RES; j++) {
-      for (let i = 0; i < COL_RES; i++) {
-        let r = 0, g = 0, bb = 0, a = 0;
-        for (let dj = 0; dj < k; dj++) for (let di = 0; di < k; di++) {
-          const c = srgb[this.ids[((j * k + dj) * RES + i * k + di) * 2]];
-          r += c[0]; g += c[1]; bb += c[2]; a += c[3];
+      const r0 = 2 * j * ROW, r1 = r0 + ROW;
+      let o = j * COL_RES * 4;
+      for (let x = 0; x < ROW; x += 4, o += 4) {
+        const sa = ids[r0 + x], sb = ids[r0 + x + 2], sc = ids[r1 + x], se = ids[r1 + x + 2];
+        if (sa === sb && sa === sc && sa === se) {
+          if (out32) out32[o >> 2] = solid32![sa];
+          else { const q = sa << 2; out[o] = solid[q]; out[o + 1] = solid[q + 1]; out[o + 2] = solid[q + 2]; out[o + 3] = solid[q + 3]; }
+          continue;
         }
-        const o = (j * COL_RES + i) * 4, n = k * k;
-        out[o] = r / n; out[o + 1] = g / n; out[o + 2] = bb / n; out[o + 3] = a / n;
+        const a = sa << 2, b = sb << 2, c = sc << 2, e = se << 2;
+        out[o] = (lut[a] + lut[b] + lut[c] + lut[e]) / 4;
+        out[o + 1] = (lut[a + 1] + lut[b + 1] + lut[c + 1] + lut[e + 1]) / 4;
+        out[o + 2] = (lut[a + 2] + lut[b + 2] + lut[c + 2] + lut[e + 2]) / 4;
+        out[o + 3] = (lut[a + 3] + lut[b + 3] + lut[c + 3] + lut[e + 3]) / 4;
       }
     }
     const tex = new THREE.DataTexture(out, COL_RES, COL_RES, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -290,6 +339,29 @@ const GLSL_PATTERNS = /* glsl */ `
 uniform vec4 uLsSeason;
 uniform float uLsTime;
 
+// detail tiers (CM_DETAIL from materials.ts setShadingDetail): 2 = full, 1 = 2-octave fbm,
+// 0 = 1-octave fbm and no fine-grain taps (their mean, 0.5, stands in), no cracks, no bump
+#ifndef CM_DETAIL
+  #define CM_DETAIL 2
+#endif
+#if CM_DETAIL >= 2
+  #define gFbm(x) lsFbm(x)
+#elif CM_DETAIL == 1
+  #define gFbm(x) (0.62 * lsNoise(x) + 0.38 * lsNoise((x) * 2.03 + 17.1))
+#else
+  #define gFbm(x) lsNoise(x)
+#endif
+#if CM_DETAIL >= 1
+  #define gFine(x) lsNoise(x)
+  // pixel footprint (m) below which the procedural patterns run, and where they start fading out
+  #define G_NEAR 0.45
+  #define G_FADE 0.22
+#else
+  #define gFine(x) 0.5
+  #define G_NEAR 0.16
+  #define G_FADE 0.08
+#endif
+
 vec3 gDry(vec3 c, float amt) {
   vec3 straw = vec3(dot(c, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
   return mix(c, straw, clamp(amt, 0.0, 1.0));
@@ -344,30 +416,32 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
   float jfade = 1.0 - smoothstep(0.015, 0.09, fp);
   vec3 c = base;
   if (pat == ${PAT.grass} || pat == ${PAT.turf}) {
-    float n1 = lsFbm(p * 0.13);
+    float n1 = gFbm(p * 0.13);
     c = base * (0.84 + 0.32 * n1);
     if (pat == ${PAT.grass}) {
       c = mix(c, c * vec3(1.16, 1.07, 0.7), smoothstep(0.5, 0.85, lsNoise(p * 0.04 + 3.0)) * 0.55);
-      c = mix(c, c * vec3(0.78, 0.9, 0.8), smoothstep(0.55, 0.9, lsNoise(p * 0.6 + 9.0)) * 0.35); // clover / weeds
+      c = mix(c, c * vec3(0.78, 0.9, 0.8), smoothstep(0.55, 0.9, gFine(p * 0.6 + 9.0)) * 0.35); // clover / weeds
     }
-    c *= 1.0 + (lsNoise(p * 7.0) - 0.5) * 0.16 * detail;
-    c *= 1.0 + (lsNoise(p * 70.0) - 0.5) * 0.3 * (1.0 - smoothstep(0.004, 0.025, fp));
+    c *= 1.0 + (gFine(p * 7.0) - 0.5) * 0.16 * detail;
+    c *= 1.0 + (gFine(p * 70.0) - 0.5) * 0.3 * (1.0 - smoothstep(0.004, 0.025, fp));
     if (stripes > 0.0) { float band = smoothstep(0.42, 0.58, abs(fract(q.x / (2.0 * stripes)) - 0.5) * 2.0); c *= mix(0.94, 1.06, band); }
-    if (pat == ${PAT.grass}) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * lsNoise(p * 0.05)));
+    if (pat == ${PAT.grass} && uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * lsNoise(p * 0.05)));
     rough = 0.96;
   } else if (pat == ${PAT.asphalt}) {
-    c = base * (0.88 + 0.22 * lsFbm(p * 0.3));
+    c = base * (0.88 + 0.22 * gFbm(p * 0.3));
     float fineFade = 1.0 - smoothstep(0.004, 0.025, fp);
-    c *= 1.0 + (lsNoise(p * 55.0) - 0.5) * 0.28 * fineFade + (lsNoise(p * 13.0) - 0.5) * 0.12 * detail;
-    c += step(0.965, lsNoise(p * 90.0)) * 0.05 * fineFade;
+    c *= 1.0 + (gFine(p * 55.0) - 0.5) * 0.28 * fineFade + (gFine(p * 13.0) - 0.5) * 0.12 * detail;
+    c += step(0.965, gFine(p * 90.0)) * 0.05 * fineFade;
     // tyre-polished wheel paths are a touch darker and smoother
-    rough -= 0.05 * smoothstep(0.55, 0.75, lsNoise(p * 0.15 + 4.0));
+    rough -= 0.05 * smoothstep(0.55, 0.75, gFine(p * 0.15 + 4.0));
     float patchy = smoothstep(0.7, 0.73, lsNoise(p * 0.08 + 11.0));
     c = mix(c, c * 0.72, patchy * 0.85);
+#if CM_DETAIL >= 1
     float crack = 1.0 - smoothstep(0.0, 0.006 + fp * 0.6, abs(lsNoise(p * 0.35 + 3.0) - 0.5) * 0.5);
     crack *= smoothstep(0.45, 0.6, lsNoise(p * 0.11 + 5.0));
     c = mix(c, base * 0.45, crack * jfade * 0.8);
     hgt = -crack * 0.002;
+#endif
   } else if (pat == ${PAT.slabs} || pat == ${PAT.grid} || pat == ${PAT.running_bond} || pat == ${PAT.herringbone} ||
              pat == ${PAT.basketweave} || pat == ${PAT.flagstone} || pat == ${PAT.planks}) {
     vec2 id; float e;
@@ -378,16 +452,16 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     float t = lsHash12(id + 0.37);
     c = base * (1.0 + (t - 0.5) * 2.0 * vary);
     if (pat == ${PAT.flagstone}) c *= mix(vec3(1.0), vec3(1.08, 0.98, 0.9), lsHash12(id + 5.1));
-    c *= 0.93 + 0.12 * lsFbm(p * (slab ? 0.6 : 1.7));
-    c *= 1.0 + (lsNoise(p * 38.0) - 0.5) * 0.14 * detail;
-    if (pat == ${PAT.planks}) c *= 0.9 + 0.2 * lsNoise(vec2(q.x * 2.5, q.y * 90.0)) * detail;
+    c *= 0.93 + 0.12 * gFbm(p * (slab ? 0.6 : 1.7));
+    c *= 1.0 + (gFine(p * 38.0) - 0.5) * 0.14 * detail;
+    if (pat == ${PAT.planks}) c *= 0.9 + 0.2 * gFine(vec2(q.x * 2.5, q.y * 90.0)) * detail;
     float bevel = slab ? 1.0 : smoothstep(0.0, 0.012, e);
     c *= mix(1.0, 0.86 + 0.14 * bevel, jfade);
     c = mix(c, jc, joint * jfade);
     hgt = -(joint * (slab ? 0.004 : 0.003) + (1.0 - bevel) * 0.003) * jfade;
     rough = rough - 0.04 * t;
   } else if (pat == ${PAT.mulch}) {
-    float chips = lsNoise(vec2(q.x * 22.0, q.y * 7.0)) * 0.55 + lsNoise(p * 11.0) * 0.45;
+    float chips = gFine(vec2(q.x * 22.0, q.y * 7.0)) * 0.55 + gFine(p * 11.0) * 0.45;
     c = base * (0.62 + 0.72 * mix(0.5, chips, detail));
     c = mix(c, c * vec3(1.25, 0.92, 0.72), lsNoise(p * 0.35) * 0.45);
   } else if (pat == ${PAT.gravel}) {
@@ -397,10 +471,10 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     c *= mix(vec3(1.0), vec3(1.06, 1.0, 0.92), lsHash12(floor(g) + 3.0) * detail);
     hgt = pebble * 0.004 * detail;
   } else if (pat == ${PAT.track}) {
-    c = base * (0.9 + 0.16 * lsFbm(p * 0.4));
-    c *= 1.0 + (lsNoise(p * 80.0) - 0.5) * 0.25 * (1.0 - smoothstep(0.004, 0.025, fp));
+    c = base * (0.9 + 0.16 * gFbm(p * 0.4));
+    c *= 1.0 + (gFine(p * 80.0) - 0.5) * 0.25 * (1.0 - smoothstep(0.004, 0.025, fp));
   } else if (pat == ${PAT.water}) {
-    float w = lsNoise(p * 1.4 + vec2(uLsTime * 0.35, uLsTime * 0.21)) + lsNoise(p * 3.3 - vec2(uLsTime * 0.27, -uLsTime * 0.31));
+    float w = lsNoise(p * 1.4 + vec2(uLsTime * 0.35, uLsTime * 0.21)) + gFine(p * 3.3 - vec2(uLsTime * 0.27, -uLsTime * 0.31));
     c = base * (0.8 + 0.22 * w);
     hgt = w * 0.012;
   } else if (pat == ${PAT.tactile}) {
@@ -411,34 +485,36 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     c = mix(c, jc, (1.0 - smoothstep(0.004, 0.006 + fp, e)) * jfade);
     hgt = dome * 0.004 * detail;
   } else if (pat == ${PAT.soil} || pat == ${PAT.forest}) {
-    c = base * (0.75 + 0.45 * lsFbm(p * 1.3));
+    c = base * (0.75 + 0.45 * gFbm(p * 1.3));
     if (pat == ${PAT.forest}) c = mix(c, vec3(0.16, 0.11, 0.06), smoothstep(0.45, 0.8, lsNoise(p * 0.5 + 2.0)) * 0.6);
-    c *= 1.0 + (lsNoise(p * 16.0) - 0.5) * 0.3 * detail;
+    c *= 1.0 + (gFine(p * 16.0) - 0.5) * 0.3 * detail;
     rough = 1.0;
   } else if (pat == ${PAT.stripes}) {
     float band = smoothstep(0.45, 0.55, abs(fract(q.x / (2.0 * unit.x)) - 0.5) * 2.0);
-    c = mix(base, jc, band) * (0.95 + 0.08 * lsFbm(p * 0.7));
+    c = mix(base, jc, band) * (0.95 + 0.08 * gFbm(p * 0.7));
   } else {
-    c = base * (0.94 + 0.1 * lsFbm(p * 0.5));
-    c *= 1.0 + (lsNoise(p * 20.0) - 0.5) * 0.08 * detail;
+    c = base * (0.94 + 0.1 * gFbm(p * 0.5));
+    c *= 1.0 + (gFine(p * 20.0) - 0.5) * 0.08 * detail;
   }
   // large-scale grime / wear so big areas never look flat
-  c *= 0.93 + 0.13 * lsFbm(p * 0.025 + 7.0);
+  c *= 0.93 + 0.13 * gFbm(p * 0.025 + 7.0);
   return c;
 }
 
 // season + canopy effects (leaf litter, shade); natural = 1 for vegetated classes
 vec3 gSeasonal(vec3 c, vec2 p, float natural, float canopy, float detail) {
-  float litterAmt = uLsSeason.y * (0.12 + 0.88 * canopy) * mix(0.06, 1.0, natural) * (0.6 + 0.8 * lsNoise(p * 0.3));
-  vec2 lc = floor(p * 11.0); vec2 lf = fract(p * 11.0) - 0.5;
-  float la = lsHash12(lc + 2.0) * 6.2831;
-  lf = mat2(cos(la), -sin(la), sin(la), cos(la)) * (lf + (lsHash22(lc) - 0.5) * 0.3);
-  float shape = 1.0 - smoothstep(0.24, 0.3, length(lf * vec2(1.0, 1.9)));
-  float leaf = step(1.0 - litterAmt * 0.8, lsHash12(lc)) * shape;
-  vec3 leafCol = mix(vec3(0.36, 0.15, 0.05), vec3(0.5, 0.33, 0.08), lsHash12(lc + 4.0));
-  leafCol = mix(leafCol, vec3(0.24, 0.16, 0.1), lsHash12(lc + 9.0) * 0.7);
-  c = mix(c, mix(c, leafCol, litterAmt * 0.45), 1.0 - detail);
-  c = mix(c, leafCol, leaf * detail);
+  if (uLsSeason.y > 0.0) { // leaf litter (autumn / winter only: a uniform branch)
+    float litterAmt = uLsSeason.y * (0.12 + 0.88 * canopy) * mix(0.06, 1.0, natural) * (0.6 + 0.8 * lsNoise(p * 0.3));
+    vec2 lc = floor(p * 11.0); vec2 lf = fract(p * 11.0) - 0.5;
+    float la = lsHash12(lc + 2.0) * 6.2831;
+    lf = mat2(cos(la), -sin(la), sin(la), cos(la)) * (lf + (lsHash22(lc) - 0.5) * 0.3);
+    float shape = 1.0 - smoothstep(0.24, 0.3, length(lf * vec2(1.0, 1.9)));
+    float leaf = step(1.0 - litterAmt * 0.8, lsHash12(lc)) * shape;
+    vec3 leafCol = mix(vec3(0.36, 0.15, 0.05), vec3(0.5, 0.33, 0.08), lsHash12(lc + 4.0));
+    leafCol = mix(leafCol, vec3(0.24, 0.16, 0.1), lsHash12(lc + 9.0) * 0.7);
+    c = mix(c, mix(c, leafCol, litterAmt * 0.45), 1.0 - detail);
+    c = mix(c, leafCol, leaf * detail);
+  }
   c *= 1.0 - canopy * 0.12 * natural;
   return c;
 }
@@ -467,7 +543,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           float canopy = texture(uGCanopy, guv).r;
           vec3 col = gDry(far.rgb, uLsSeason.x * far.a);
           gRough = 0.92; gH = 0.0;
-          if (fp < 0.45) {
+          if (fp < G_NEAR) {
             vec2 tc = guv * uGRes - 0.5; vec2 i0 = floor(tc); vec2 f = tc - i0;
             ivec2 bi = ivec2(i0); ivec2 hi = ivec2(int(uGRes) - 1);
             vec4 t0 = texelFetch(uGIds, clamp(bi, ivec2(0), hi), 0);
@@ -492,8 +568,14 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
               float t = clamp(0.5 + dd / (2.0 * e), 0.0, 1.0);
               float nat2 = gSlot(s[k2], 3).y;
               if (t < 0.999) {
+              #if CM_DETAIL >= 1
                 float r2, h2;
                 vec3 c2 = gPattern(s[k2], lp, an[k2] * A, fp, r2, h2);
+              #else
+                // low: the other side of an edge is its flat slot colour (one pattern per pixel)
+                float r2 = gSlot(s[k2], 2).z, h2 = 0.0;
+                vec3 c2 = gSlot(s[k2], 0).rgb;
+              #endif
                 c = mix(c2, c1, t); rr = mix(r2, r1, t); hh = mix(h2, h1, t); nat = mix(nat2, nat, t);
               }
               // lawn / bed edge: a thin dark soil line on the vegetated side where it meets hard paving
@@ -505,7 +587,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             }
             float detail = 1.0 - smoothstep(0.03, 0.22, fp);
             c = gSeasonal(c, lp, nat, canopy, detail);
-            float k = smoothstep(0.22, 0.45, fp);
+            float k = smoothstep(G_FADE, G_NEAR, fp);
             col = mix(c, gSeasonal(col, lp, far.a, canopy, 0.0), k);
             gRough = mix(rr, 0.92, k); gH = hh * (1.0 - k);
           } else {
@@ -516,12 +598,14 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = gRough;')
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
         {
+        #if CM_DETAIL >= 2
           vec2 dH = vec2(dFdx(gH), dFdy(gH));
           vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
           vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
           float det = dot(sx, R1) * faceDirection;
           vec3 grad = sign(det) * (dH.x * R1 + dH.y * R2);
           normal = normalize(abs(det) * normal - grad);
+        #endif
           // runs after the render pipeline's ground block: keep glossy classes (water) glossy
           if (gRough < 0.5) roughnessFactor = min(roughnessFactor, gRough);
         }`);

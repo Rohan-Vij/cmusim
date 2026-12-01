@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { envUniforms } from '../env';
-import { finalizeMaterial } from '../render/materials';
+import { finalizeMaterial, trackShadingDetail } from '../render/materials';
 import { GLSL_NOISE } from './util';
 
 /**
@@ -10,6 +10,12 @@ import { GLSL_NOISE } from './util';
  *    mask either become a lacy twig network (bare-winter / thinning-autumn crowns) or are discarded
  *  - gentle wind sway from envUniforms (uWind, uTime), scaled by object-space height
  * The matching depth material keeps shadows consistent with the thinned crowns.
+ *
+ * Detail tiers (CM_DETAIL, see render/materials.ts setShadingDetail):
+ *   2  full: 2-tap leaf mask, twig iso-lines, clump noise, clump bump
+ *   1  2-tap mask + clump noise; twig iso-lines only on thinned (bare / autumn) crowns
+ *   0  1-tap mask, no clump noise, no bump; bare crowns show a twig haze from the mask itself
+ * Only `thinning: true` materials contain a `discard` (it disables early-Z for the whole program).
  */
 export interface FoliageOptions {
   /** use the per-instance `aLeaf` attribute (instanced crowns) */
@@ -60,57 +66,104 @@ varying vec3 vLeafP; varying vec3 vLeafC;
 #ifdef LS_THIN
 varying float vLeaf;
 #endif
+#ifndef CM_DETAIL
+  #define CM_DETAIL 2
+#endif
 ${GLSL_NOISE}
+#if CM_DETAIL >= 1
 float lsLeafMask(vec3 p) { return lsNoise3(p * uLeafScale) * 0.62 + lsNoise3(p * uLeafScale * 2.7 + 7.0) * 0.38; }
+#else
+float lsLeafMask(vec3 p) { return lsNoise3(p * uLeafScale); }
+#endif
 `;
 
-function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Record<string, THREE.IUniform>, depth: boolean) {
-  Object.assign(shader.uniforms, uniforms);
-  shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', `#include <common>\n${VERT_DECL}`)
-    .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_BODY}`);
-  const thin = /* glsl */ `
-    float lsM = lsLeafMask(vLeafP);
-    #ifdef LS_THIN
-      // twig network: iso-lines of two noise fields, ~1 px wide near the camera, a fine haze far away
+/** twig network: iso-lines of two noise fields, ~1 px wide near the camera, a fine haze far away */
+const TWIG_LINES = /* glsl */ `
       // squash space along the direction from the crown centre so the iso-lines run radially, like twigs
       vec3 lsR = vLeafP - vLeafC; vec3 lsD = lsR / max(length(lsR), 1e-3);
       vec3 lsQ = vLeafP - lsD * dot(lsR, lsD) * 0.8;
       float lsNa = lsNoise3(lsQ * 3.2), lsNb = lsNoise3(lsQ * 7.5 + 3.1);
-      bool lsT = abs(lsNa - 0.5) < min(fwidth(lsNa) * 0.8 + 0.002, 0.03) || abs(lsNb - 0.5) < min(fwidth(lsNb) * 0.7 + 0.002, 0.03);
-      if (lsM > mix(-0.1, 0.86, vLeaf)) {
+      lsT = abs(lsNa - 0.5) < min(fwidth(lsNa) * 0.8 + 0.002, 0.03) || abs(lsNb - 0.5) < min(fwidth(lsNb) * 0.7 + 0.002, 0.03);
+`;
+
+/** Leaf mask + (thinning) discard / twigs for the colour pass. */
+function thinBlock(thinning: boolean) {
+  if (!thinning) return 'float lsM = lsLeafMask(vLeafP);';
+  return /* glsl */ `
+    float lsM = lsLeafMask(vLeafP);
+    float lsThr = mix(-0.1, 0.86, vLeaf);
+    #if CM_DETAIL >= 2
+      bool lsT = false;
+      ${TWIG_LINES}
+      if (lsM > lsThr) {
         // gaps in a leafy crown are see-through; thin / bare crowns show a lacy twig network
         if (vLeaf > 0.6 || !lsT) discard;
-        ${depth ? '' : 'diffuseColor.rgb = uTwig; lsM = 0.5;'}
+        diffuseColor.rgb = uTwig; lsM = 0.5;
+      }
+    #elif CM_DETAIL == 1
+      // twigs only where a crown is actually thinned (aLeaf is per instance, so the branch is coherent);
+      // line widths from the position footprint, so no derivatives are taken inside the branch
+      float lsPw = length(fwidth(vLeafP));
+      bool lsT = false;
+      if (vLeaf <= 0.6) {
+        vec3 lsR = vLeafP - vLeafC; vec3 lsD = lsR / max(length(lsR), 1e-3);
+        vec3 lsQ = vLeafP - lsD * dot(lsR, lsD) * 0.8;
+        float lsNa = lsNoise3(lsQ * 3.2), lsNb = lsNoise3(lsQ * 7.5 + 3.1);
+        lsT = abs(lsNa - 0.5) < min(lsPw * 3.2 * 0.8 + 0.002, 0.03) || abs(lsNb - 0.5) < min(lsPw * 7.5 * 0.7 + 0.002, 0.03);
+      }
+      if (lsM > lsThr) {
+        if (vLeaf > 0.6 || !lsT) discard;
+        diffuseColor.rgb = uTwig; lsM = 0.5;
+      }
+    #else
+      // low: no extra noise; a thin band of the leaf mask itself stands in for the twigs
+      float lsW = min(fwidth(lsM) * 0.8 + 0.002, 0.03);
+      if (lsM > lsThr) {
+        if (vLeaf > 0.6 || abs(lsM - 0.5 * (lsThr + 1.0)) > lsW) discard;
+        diffuseColor.rgb = uTwig; lsM = 0.5;
       }
     #endif
   `;
+}
+
+function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Record<string, THREE.IUniform>, depth: boolean, thinning: boolean) {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>\n${VERT_DECL}`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_BODY}`);
   if (depth) {
+    // shadows: thinned crowns drop their gaps (no twig iso-lines); full crowns need no fragment work at all
+    if (!thinning) return;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAG_DECL}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${thin}`);
-  } else {
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${FRAG_DECL}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        ${thin}
-        diffuseColor.rgb *= mix(1.0, 0.62 + 0.75 * (1.0 - lsM), uClump);
-        diffuseColor.rgb *= 1.0 + (lsNoise3(vLeafP * uLeafScale * 6.0) - 0.5) * 0.25 * uClump;`)
-      // thin double-sided leaves/blades: keep the authored (upward-ish) normal on back faces
-      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-        #ifdef DOUBLE_SIDED
-          normal = normalize(vNormal);
-        #endif
-        {
-          // bumpy leaf clumps: perturb the normal by the clump mask
-          float lsH = lsM * 0.6 / uLeafScale * uClump;
-          vec2 dH = vec2(dFdx(lsH), dFdy(lsH));
-          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
-          vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
-          float det = dot(sx, R1) * faceDirection;
-          normal = normalize(abs(det) * normal - sign(det) * (dH.x * R1 + dH.y * R2));
-        }`);
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        if (lsLeafMask(vLeafP) > mix(-0.1, 0.86, vLeaf)) discard;`);
+    return;
   }
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\n${FRAG_DECL}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      ${thinBlock(thinning)}
+      diffuseColor.rgb *= mix(1.0, 0.62 + 0.75 * (1.0 - lsM), uClump);
+      #if CM_DETAIL >= 1
+        diffuseColor.rgb *= 1.0 + (lsNoise3(vLeafP * uLeafScale * 6.0) - 0.5) * 0.25 * uClump;
+      #endif`)
+    // thin double-sided leaves/blades: keep the authored (upward-ish) normal on back faces
+    .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+      #ifdef DOUBLE_SIDED
+        normal = normalize(vNormal);
+      #endif
+      #if CM_DETAIL >= 1
+      {
+        // bumpy leaf clumps: perturb the normal by the clump mask
+        float lsH = lsM * 0.6 / uLeafScale * uClump;
+        vec2 dH = vec2(dFdx(lsH), dFdy(lsH));
+        vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+        vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
+        float det = dot(sx, R1) * faceDirection;
+        normal = normalize(abs(det) * normal - sign(det) * (dH.x * R1 + dH.y * R2));
+      }
+      #endif`);
 }
 
 function makeUniforms(o: FoliageOptions) {
@@ -128,9 +181,10 @@ function makeUniforms(o: FoliageOptions) {
 export function foliageMaterial(o: FoliageOptions = {}): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: o.side ?? THREE.FrontSide });
   const uniforms = makeUniforms(o);
-  if (o.thinning) mat.defines = { LS_THIN: '' };
-  mat.onBeforeCompile = (s) => patch(s, uniforms, false);
-  mat.customProgramCacheKey = () => `cmusim-foliage-${o.thinning ? 1 : 0}`;
+  const thin = !!o.thinning;
+  if (thin) mat.defines = { LS_THIN: '' };
+  mat.onBeforeCompile = (s) => patch(s, uniforms, false, thin);
+  mat.customProgramCacheKey = () => `cmusim-foliage-${thin ? 1 : 0}`;
   mat.userData.foliageUniforms = uniforms;
   return finalizeMaterial(mat, 'foliage');
 }
@@ -139,8 +193,17 @@ export function foliageMaterial(o: FoliageOptions = {}): THREE.MeshStandardMater
 export function foliageDepthMaterial(o: FoliageOptions = {}): THREE.MeshDepthMaterial {
   const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: o.side ?? THREE.FrontSide });
   const uniforms = makeUniforms(o);
-  if (o.thinning) mat.defines = { LS_THIN: '' };
-  mat.onBeforeCompile = (s) => patch(s, uniforms, true);
-  mat.customProgramCacheKey = () => `cmusim-foliage-depth-${o.thinning ? 1 : 0}`;
-  return mat;
+  const thin = !!o.thinning;
+  if (thin) mat.defines = { LS_THIN: '' };
+  mat.onBeforeCompile = (s) => patch(s, uniforms, true, thin);
+  mat.customProgramCacheKey = () => `cmusim-foliage-depth-${thin ? 1 : 0}`;
+  return trackShadingDetail(mat);
 }
+
+/**
+ * Shared plain depth material for instanced shadow casters (contract C2): assign it as
+ * `mesh.customDepthMaterial` on an InstancedMesh that casts shadows and has no shaped depth material
+ * of its own, so three's one default depth material never flips between instanced and non-instanced
+ * programs within a shadow pass. (render/materials.ts also makes it the InstancedMesh default.)
+ */
+export { instancedDepthMaterial } from '../render/materials';

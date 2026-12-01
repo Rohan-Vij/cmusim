@@ -10,6 +10,10 @@
  *   after <emissivemap_fragment>   → adds cmEmit to totalEmissiveRadiance
  *   after <lights_physical_fragment> → specular F0 override (glass / windows)
  *   after <lights_fragment_maps>   → split IBL scaling (diffuse vs specular)
+ *
+ * Detail tiers: `CM_DETAIL` (0 low, 1 medium, 2 high/ultra; set by materials.ts setShadingDetail)
+ * compiles noise taps and the derivative bump in or out. CM_DETAIL 2 is the full shading.
+ * Weather terms (wet, puddles, snow) are uniform branches, never defines, so weather never recompiles.
  */
 
 export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4, glass: 5, emissive: 6 } as const;
@@ -84,6 +88,13 @@ gl_Position = projectionMatrix * mvPosition;
 `;
 
 export const CM_FRAG_PARS = /* glsl */ `
+#ifndef CM_DETAIL
+  #define CM_DETAIL 2
+#endif
+// derivative micro-relief bump: everywhere at full detail, off the ground at medium, nowhere at low
+#if CM_DETAIL >= 2 || ( CM_DETAIL == 1 && CM_KIND != 0 )
+  #define CM_BUMP
+#endif
 varying vec3 vCmW;
 varying float vCmH;
 uniform float uTime;
@@ -166,6 +177,7 @@ export const CM_GROUND = /* glsl */ `
   float asphalt = ( 1.0 - smoothstep( 0.08, 0.2, cmLum0 ) ) * ( 1.0 - grass );
   float nearF = 1.0 - smoothstep( 6.0, 22.0, cmDist );
   float midF = 1.0 - smoothstep( 25.0, 140.0, cmDist );
+#if CM_DETAIL >= 2
   float n1 = cmNoise( p * 0.045 ) * 0.6 + cmNoise( p * 0.11 ) * 0.4;
   float n2 = cmNoise( p * 0.7 );
   float n3 = cmNoise( p * 3.3 );
@@ -178,16 +190,39 @@ export const CM_GROUND = /* glsl */ `
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.93 + 0.12 * n3, midF * uDetail );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
+  cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF ) * midF * uDetail;
+  cmBumpOn = 1.0;
+#elif CM_DETAIL == 1
+  // medium: large patches + mid clumps + near aggregate hash; no fine grain, no bump
+  float n1 = cmNoise( p * 0.045 ) * 0.6 + cmNoise( p * 0.11 ) * 0.4;
+  float n2 = cmNoise( p * 0.7 );
+  float n4 = cmHash12( floor( p * 28.0 ) );
+  vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
+  g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
+  g *= mix( 1.0, 0.82 + 0.36 * n4, nearF * uDetail );
+  vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
+  pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
+#else
+  // low: one large-patch tap
+  float n1 = cmNoise( p * 0.045 );
+  vec3 g = c * ( 0.8 + 0.34 * n1 );
+  g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
+  vec3 pv = c * ( 0.92 + 0.12 * n1 );
+#endif
   diffuseColor.rgb = mix( pv, g, grass );
   roughnessFactor = mix( 0.86, 0.97, grass ) - asphalt * 0.06;
   cmPorosity = mix( 0.72, 0.35, grass );
   cmWetRough = mix( 0.1, 0.42, grass );
-  cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF ) * midF * uDetail;
-  cmBumpOn = 1.0;
-  // puddles in flat, low-noise spots of hard ground
-  float flatG = smoothstep( 0.97, 0.997, cmN.y );
-  float pn = cmNoise( p * 0.09 ) * 0.65 + cmNoise( p * 0.43 ) * 0.35;
-  cmPuddle = smoothstep( 0.66, 0.71, pn + uWetness * 0.1 - 0.06 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
+  // puddles in flat, low-noise spots of hard ground (only once the ground is properly wet)
+  if ( uWetness > 0.45 ) {
+    float flatG = smoothstep( 0.97, 0.997, cmN.y );
+  #if CM_DETAIL >= 2
+    float pn = cmNoise( p * 0.09 ) * 0.65 + cmNoise( p * 0.43 ) * 0.35;
+  #else
+    float pn = cmNoise( p * 0.09 );
+  #endif
+    cmPuddle = smoothstep( 0.66, 0.71, pn + uWetness * 0.1 - 0.06 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
+  }
   cmSnowBias = - 0.75 * asphalt + 0.08 * grass;
   cmSnowTint = mix( vec3( 1.0 ), vec3( 0.62, 0.63, 0.66 ), asphalt ); // ploughed roads: grey slush
 }
@@ -223,7 +258,9 @@ export const CM_FACADE = /* glsl */ `
   masonry = mix( masonry, base * 0.55 + vec3( 0.12, 0.115, 0.105 ), mortar * ( 1.0 - lod ) * 0.75 );
   masonry *= 0.9 + 0.2 * cmNoise( f * vec2( 0.13, 0.35 ) + vCmBid );
   masonry *= mix( 0.72, 1.0, smoothstep( 0.0, 2.2, f.y ) );                 // grime at the base
+#if CM_DETAIL >= 1
   masonry *= 1.0 - 0.07 * smoothstep( 0.55, 0.9, cmNoise( vec2( f.x * 2.3, f.y * 0.12 + vCmBid ) ) ); // rain streaks
+#endif
   float mortarH = - mortar * 0.004 * ( 1.0 - lod );
 
   // ---- windows
@@ -299,7 +336,11 @@ export const CM_FACADE = /* glsl */ `
   // fake reflected skyline: reflections below a noisy horizon see other buildings / trees
   vec3 rv = reflect( normalize( vCmW - cameraPosition ), cmN );
   float raz = atan( rv.z, rv.x );
+#if CM_DETAIL >= 1
   float sky = cmNoise( vec2( raz * 5.0 + vCmBid * 0.37, 0.5 ) ) * 0.22 + cmNoise( vec2( raz * 19.0, 1.5 ) ) * 0.06 + 0.04;
+#else
+  float sky = cmNoise( vec2( raz * 5.0 + vCmBid * 0.37, 0.5 ) ) * 0.22 + 0.07;
+#endif
   float skyVis = smoothstep( sky - 0.02, sky + 0.03, rv.y );
   cmSpecOcc = mix( 1.0, mix( 0.18, 1.0, skyVis ), glassOnly * isWall );
   gl = mix( gl, gl * 0.6 + vec3( 0.01, 0.012, 0.01 ) * ( 1.0 - skyVis ), 1.0 - skyVis );
@@ -318,7 +359,11 @@ export const CM_FACADE = /* glsl */ `
 
   // roof: gravel / membrane with stains
   vec2 rp = vCmW.xz;
+#if CM_DETAIL >= 1
   float rn = cmNoise( rp * 0.3 ) * 0.55 + cmNoise( rp * 1.7 ) * 0.3 + cmHash12( floor( rp * 14.0 ) ) * 0.15 * ( 1.0 - smoothstep( 15.0, 60.0, cmDist ) );
+#else
+  float rn = cmNoise( rp * 0.3 ) * 0.55 + 0.17;
+#endif
   vec3 roof = base * ( 0.8 + 0.34 * rn ) * ( 0.9 + 0.2 * bC );
   roof = mix( roof, vec3( 0.52, 0.53, 0.53 ) * ( 0.85 + 0.3 * rn ), step( 0.82, bB ) * 0.7 ); // pale membrane roofs
   // rooftop mechanical units on a coarse grid (flat roofs only), with a little sun shadow
@@ -355,7 +400,11 @@ export const CM_FACADE = /* glsl */ `
 export const CM_HARD = /* glsl */ `
 {
   vec3 p = vCmW;
+#if CM_DETAIL >= 1
   float n = cmNoise( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmNoise( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
+#else
+  float n = cmNoise( p.xz * 0.8 + p.y * 0.6 );
+#endif
   float leafy = smoothstep( 0.02, 0.07, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );
   diffuseColor.rgb *= mix( 0.9 + 0.2 * n, 0.72 + 0.5 * n, leafy );
   cmPorosity = mix( 0.55, 0.4, leafy );
@@ -376,7 +425,11 @@ export const CM_FOLIAGE = /* glsl */ `
 {
   float grad = smoothstep( - 0.95, 0.95, vCmH );
   float fn = cmNoise( vCmW.xz * 0.9 + vCmW.y * 0.7 );
+#if CM_DETAIL >= 1
   float fn2 = cmNoise( vCmW.xz * 3.7 - vCmW.y * 2.1 );
+#else
+  float fn2 = 0.5;
+#endif
   diffuseColor.rgb *= mix( 0.62, 1.1, grad ) * ( 0.84 + 0.22 * fn + 0.12 * fn2 );
   // seasonal hook: uSeason 0 = summer, 1 = autumn
   vec3 autumn = mix( vec3( 0.55, 0.22, 0.05 ), vec3( 0.65, 0.42, 0.06 ), fn ) * ( 0.6 + 0.6 * grad );
@@ -485,24 +538,34 @@ export const CM_ARCH_LIGHT = /* glsl */ `
 /** wetness, puddles (with rain ripples), snow; applied after the kind block */
 export const CM_WEATHER = /* glsl */ `
 {
-  // micro-relief bump (faded out by snow / puddles)
+  // every weather term sits behind a uniform branch: dry, snow-free pixels pay nothing for it
   // ---- wetness
-  float wetV = uWetness * mix( 0.55, 1.0, smoothstep( 0.2, 0.9, cmN.y ) );
-  diffuseColor.rgb *= mix( 1.0, 1.0 - 0.5 * cmPorosity, wetV );
-  roughnessFactor = mix( roughnessFactor, min( roughnessFactor, cmWetRough ), wetV * 0.9 );
+  float wetV = 0.0;
+  if ( uWetness > 0.001 ) {
+    wetV = uWetness * mix( 0.55, 1.0, smoothstep( 0.2, 0.9, cmN.y ) );
+    diffuseColor.rgb *= mix( 1.0, 1.0 - 0.5 * cmPorosity, wetV );
+    roughnessFactor = mix( roughnessFactor, min( roughnessFactor, cmWetRough ), wetV * 0.9 );
+  }
 
   // ---- snow on up-facing surfaces, noisy edge
   float snow = 0.0;
   if ( uSnow > 0.001 ) {
+  #if CM_DETAIL >= 1
     float sn = cmNoise( vCmW.xz * 0.6 + vCmW.y * 0.3 ) * 0.6 + cmNoise( vCmW.xz * 3.0 - vCmW.y ) * 0.4;
+  #else
+    float sn = cmNoise( vCmW.xz * 0.6 + vCmW.y * 0.3 );
+  #endif
     float cov = uSnow * 1.35 + cmSnowBias - ( 1.0 - cmN.y ) * cmSnowSlope + ( sn - 0.5 ) * 0.8;
     snow = smoothstep( 0.3, 0.55, cov );
   }
   cmPuddle *= 1.0 - snow;
-  cmBumpH = mix( cmBumpH, ( cmNoise( vCmW.xz * 2.0 ) - 0.5 ) * 0.03, snow );
-  cmBumpH *= ( 1.0 - cmPuddle ) * ( 1.0 - 0.75 * wetV ); // water fills the pores: no glossy grain sparkle
 
+  // ---- micro-relief bump (faded out by snow / puddles)
+#ifdef CM_BUMP
+  if ( snow > 0.0 ) cmBumpH = mix( cmBumpH, ( cmNoise( vCmW.xz * 2.0 ) - 0.5 ) * 0.03, snow );
+  cmBumpH *= ( 1.0 - cmPuddle ) * ( 1.0 - 0.75 * wetV ); // water fills the pores: no glossy grain sparkle
   if ( cmBumpOn > 0.5 ) normal = cmBump( - vViewPosition, normal, cmBumpH );
+#endif
 
   // ---- puddles: dark, mirror-like, flat, with rain ripples
   if ( cmPuddle > 0.001 ) {
@@ -527,7 +590,11 @@ export const CM_WEATHER = /* glsl */ `
   }
 
   if ( snow > 0.0 ) {
+  #if CM_DETAIL >= 1
     vec3 snowCol = vec3( 0.82, 0.85, 0.9 ) * cmSnowTint * ( 0.93 + 0.05 * cmNoise( vCmW.xz * 0.35 ) + 0.03 * cmHash12( floor( vCmW.xz * 40.0 ) ) );
+  #else
+    vec3 snowCol = vec3( 0.82, 0.85, 0.9 ) * cmSnowTint * 0.97;
+  #endif
     diffuseColor.rgb = mix( diffuseColor.rgb, snowCol, snow );
     roughnessFactor = mix( roughnessFactor, 0.72, snow );
     metalnessFactor = mix( metalnessFactor, 0.0, snow );
