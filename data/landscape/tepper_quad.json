@@ -4626,6 +4626,27 @@
    "x": 110.6,
    "y": 52.96,
    "heading": 0
+  },
+  {
+   "id": "tepper_canopy_lettering",
+   "type": "lettering",
+   "x": -17.0,
+   "y": -39.9,
+   "heading": 180,
+   "size": [
+    5.4,
+    0,
+    0.84
+   ],
+   "height": 4.5,
+   "text": {
+    "value": "^CARNEGIE MELLON UNIVERSITY\nTEPPER SCHOOL OF BUSINESS",
+    "font": "sans",
+    "colour": "#f6f6f4",
+    "background": "none",
+    "align": "center"
+   },
+   "note": "White letters standing on the Forbes entrance canopy of the Tepper Building (Street View, 4800 Forbes, Nov 2024). Canopy front y -40.05, top 4.1 m above the sidewalk (hero model raycast)."
   }
  ],
  "trees": {

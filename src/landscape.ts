@@ -9,6 +9,7 @@ import { buildStreets } from './landscape/streets';
 import { buildStructures } from './landscape/structures';
 import { buildTrees, type TreeSet } from './landscape/trees';
 import { defaultQuality } from './render/quality';
+import { buildSignText } from './render/text';
 import type { Terrain } from './terrain';
 
 /**
@@ -20,6 +21,7 @@ import type { Terrain } from './terrain';
  *   lines            -> walls, hedges, fences, railings ... (landscape/lines.ts)
  *   steps / ramps    -> landscape/structures.ts
  *   objects          -> instanced furniture library (landscape/objects.ts)
+ *   sign text        -> wording on signs, blades, plaques, lettering (render/text.ts)
  *   planting scatter -> landscape/plants.ts
  *   trees            -> species/archetype/season instanced trees (landscape/trees.ts)
  * Query flags: ?season=…  ?grass=0  ?plants=0
@@ -62,6 +64,9 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
   const objs = buildObjects([...land.objects, ...lines.bollards], ground);
   group.add(objs.group);
   colliders.push(...objs.colliders);
+
+  // sign wording (render/text.ts): one shared atlas + material, batched per 64 m cell
+  group.add(buildSignText(land, ground).group);
 
   group.add(buildStreets(streets ?? { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] },
     { markings: land.markings ?? [], crosswalks: land.crosswalks ?? [] }, ground));

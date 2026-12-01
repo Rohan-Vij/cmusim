@@ -42,6 +42,17 @@ Every field marked ? is optional; old specs stay valid.
                fountain/planter/electrical_box/bus_shelter/tent), "rows": n (stands), "count": n (bike_rack hoops,
                cafe_set chairs), "length": m (traffic_signal arm), "height": m (poles/masts/flagpole),
                "colour": "#rrggbb" (main colour)
+               sign text (SIGN_TYPES only; src/render/text.ts draws it on the object's face(s)):
+               "text": "Line 1\nLine 2"            one face (a leading "^" makes a line half size: "^Oakland 400\nS Craig St")
+                     | ["blade 1", "blade 2"]        one entry per face (street_sign: one per blade, both sides)
+                     | {"value": str | [str], "font"?: TEXT_FONTS, "colour"?: "#rrggbb" (letters),
+                        "align"?: "left"|"center"|"right", "size"?: m (letter height cap),
+                        "background"?: "#rrggbb"|"none", "border"?: "#rrggbb"},
+               "font"?, "align"? (flat shorthands for the same keys). A street_sign without text is named
+               from the two nearest OSM roads (public/data/streets.json), blade 1 along the road closest to
+               heading + 90. A traffic_signal's mast-arm blade names the street its arm runs along (the nearest
+               named road within 40 m whose direction is within 30 degrees of the heading), unless it has text. "lettering" is text alone (building names on facades): "size": [w, 0, h] is the
+               lettering box, "height" the box centre above the ground, heading = the way the facade faces.
   "trees":    {"remove": ["t12" | {"x","y","radius"}], "edit": [{"id","h"?,"r"?,"kind"?,"species"?,"form"?}],
                "add": [{"x","y","h","r","kind": TREE_KINDS, "species"?, "form"?: TREE_FORMS}]},
   "streets":  {"roads": [...], "suppress": [...]}   # corrections to the automatic OSM streetscape;
@@ -93,6 +104,8 @@ OBJECT_TYPES = {
     "planter", "planter_round", "shrub", "boulder", "sculpture", "fountain", "drinking_fountain",
     # structures
     "kiosk", "tent", "pergola", "canopy", "info_board",
+    # signage (text: src/render/text.ts)
+    "plaque", "lettering",
     # sports
     "stands", "bleachers", "goal_post", "soccer_goal", "scoreboard",
 }
@@ -108,7 +121,16 @@ HANDRAILS = {"none", "left", "right", "both", "center", "all"}
 STEP_MATERIALS = {"concrete", "stone", "brick", "granite"}
 LINE_MATERIALS = {"concrete", "stone", "brick", "granite", "wood", "metal"}
 SIZED = {"stands", "bleachers", "scoreboard", "pergola", "canopy", "kiosk", "fountain", "planter", "planter_round",
-         "electrical_box", "bus_shelter", "tent", "info_board"}
+         "electrical_box", "bus_shelter", "tent", "info_board", "lettering"}
+# objects that carry a "text" field (rendered on their faces by src/render/text.ts)
+SIGN_TYPES = {"sign", "info_board", "street_sign", "stop_sign", "plaque", "bus_stop_pole", "kiosk", "lettering",
+              "traffic_signal"}
+TEXT_FONTS = {"sans", "sans-bold", "serif", "condensed", "mono"}
+TEXT_ALIGN = {"left", "center", "right"}
+TEXT_KEYS = {"font", "colour", "align", "size", "background", "border"}
+# OSM name -> street-sign wording (Pittsburgh blades abbreviate the street type and the direction)
+ABBREV = {"Avenue": "Ave", "Street": "St", "Road": "Rd", "Place": "Pl", "Boulevard": "Blvd", "Drive": "Dr",
+          "Lane": "Ln", "Terrace": "Ter", "Court": "Ct", "North": "N", "South": "S", "East": "E", "West": "W"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -200,7 +222,107 @@ def _r(v):
     return round(v, 2)
 
 
-def validate(spec, buildings, rep):
+def sign_name(osm_name):
+    """'South Craig Street' -> 'S Craig St' (street-sign wording)."""
+    return " ".join(ABBREV.get(w, w) for w in osm_name.split())
+
+
+def _text(o, rep, ctx):
+    """Normalized sign text of an object spec: (text, style), or (None, None). text is a str or a list of str."""
+    t = o.get("text")
+    if t is None:
+        if "font" in o or "align" in o:
+            rep.warn(f"{ctx}: font/align without text")
+        return None, None
+    style = {}
+    if isinstance(t, dict):
+        style = {k: v for k, v in t.items() if k != "value"}
+        t = t.get("value")
+    for k in ("font", "align"):
+        if k in o:
+            style.setdefault(k, o[k])
+    if not ((isinstance(t, str) and t.strip()) or (isinstance(t, list) and t and all(isinstance(v, str) for v in t))):
+        rep.err(f"{ctx}: text must be a non-empty string, a list of strings or {{'value': ...}}")
+        return None, None
+    if o.get("type") not in SIGN_TYPES:
+        rep.warn(f"{ctx}: text is only drawn on {sorted(SIGN_TYPES)}")
+    bad = set(style) - TEXT_KEYS
+    if bad:
+        rep.err(f"{ctx}: unknown text keys {sorted(bad)}")
+    if "font" in style and style["font"] not in TEXT_FONTS:
+        rep.err(f"{ctx}: font {style['font']!r} not in {sorted(TEXT_FONTS)}")
+    if "align" in style and style["align"] not in TEXT_ALIGN:
+        rep.err(f"{ctx}: align {style['align']!r} not in {sorted(TEXT_ALIGN)}")
+    for k in ("colour", "border"):
+        if k in style and not (isinstance(style[k], str) and HEX.match(style[k])):
+            rep.err(f"{ctx}: text {k} must be '#rrggbb'")
+    bg = style.get("background")
+    if bg is not None and not (bg == "none" or (isinstance(bg, str) and HEX.match(bg))):
+        rep.err(f"{ctx}: text background must be '#rrggbb' or 'none'")
+    if "size" in style:
+        try:
+            style["size"] = float(style["size"])
+            if not 0.02 <= style["size"] <= 5:
+                raise ValueError
+        except (TypeError, ValueError):
+            rep.err(f"{ctx}: text size must be 0.02..5 m")
+    return t, style
+
+
+def load_roads(out_dir=None):
+    """Named OSM carriageways from streets.json (build_ground.py runs before this step in build_all)."""
+    for d in (Path(out_dir) if out_dir else None, OUT):
+        p = d / "streets.json" if d else None
+        if p and p.exists():
+            roads = json.loads(p.read_text())["roads"]
+            return [(r["name"], LineString(r["path"])) for r in roads if r.get("name") and len(r.get("path", [])) >= 2]
+    return []
+
+
+def street_names(x, y, heading, roads, radius=35.0):
+    """[blade 1, blade 2] for a street_sign at (x, y): the two nearest differently named roads within
+    `radius`. Blade 1 lies along the object's X axis (compass heading + 90) and gets the road whose direction
+    is closest to it."""
+    pt = Point(x, y)
+    best = {}
+    for name, line in roads:
+        d = line.distance(pt)
+        if d <= radius and d < best.get(name, (1e9, 0))[0]:
+            s = line.project(pt)
+            a, b = line.interpolate(max(s - 3, 0)), line.interpolate(min(s + 3, line.length))
+            best[name] = (d, math.degrees(math.atan2(b.x - a.x, b.y - a.y)) % 180)
+    near = sorted(best.items(), key=lambda kv: kv[1][0])[:2]
+    if len(near) < 2:
+        return None
+    axis = (heading + 90) % 180
+
+    def diff(bearing):
+        d = abs(bearing - axis)
+        return min(d, 180 - d)
+
+    (n1, (_, b1)), (n2, (_, b2)) = near
+    if diff(b2) < diff(b1):
+        n1, n2 = n2, n1
+    return [sign_name(n1), sign_name(n2)]
+
+
+def arm_street_name(x, y, heading, roads, radius=40.0, tol=30.0):
+    """The street a signal's mast arm (pointing along `heading`) runs along: its blade names it."""
+    pt = Point(x, y)
+    best = None
+    for name, line in roads:
+        d = line.distance(pt)
+        if d > radius:
+            continue
+        s = line.project(pt)
+        a, b = line.interpolate(max(s - 3, 0)), line.interpolate(min(s + 3, line.length))
+        diff = abs(math.degrees(math.atan2(b.x - a.x, b.y - a.y)) % 180 - heading % 180)
+        if min(diff, 180 - diff) <= tol and (best is None or d < best[0]):
+            best = (d, name)
+    return sign_name(best[1]) if best else None
+
+
+def validate(spec, buildings, rep, roads=None):
     out = {"surfaces": [], "lines": [], "steps": [], "ramps": [], "markings": [], "crosswalks": [], "objects": []}
     ids = set()
 
@@ -481,6 +603,11 @@ def validate(spec, buildings, rep):
             rep.err(f"{ctx}: type {o.get('type')!r} not in {sorted(OBJECT_TYPES)}")
             continue
         base = {"id": uid(o, "o", k), "type": o["type"], **params(o, ctx)}
+        text, style = _text(o, rep, ctx)
+        if text is not None:
+            base["text"] = text
+            if style:
+                base["textStyle"] = style
         if "along" in o:
             path = _pts(o["along"], 2, rep, ctx)
             sp = float(o.get("spacing", 10))
@@ -506,9 +633,20 @@ def validate(spec, buildings, rep):
             except Exception:
                 rep.err(f"{ctx}: needs x, y (or along)")
                 continue
-            if buildings is not None and buildings.contains(Point(x, y)) and o["type"] not in ("sign", "lamp", "info_board"):
+            if buildings is not None and buildings.contains(Point(x, y)) and o["type"] not in ("sign", "lamp", "info_board", "lettering", "plaque"):
                 rep.warn(f"{ctx}: inside a building footprint at ({x:.1f}, {y:.1f})")
-            out["objects"].append({**base, "x": _r(x), "y": _r(y), "heading": float(o.get("heading", 0))})
+            item = {**base, "x": _r(x), "y": _r(y), "heading": float(o.get("heading", 0))}
+            if o["type"] == "street_sign" and "text" not in item and roads:
+                names = street_names(x, y, item["heading"], roads)
+                if names:
+                    item["text"], item["textAuto"] = names, True
+                else:
+                    rep.warn(f"{ctx}: street_sign without text and no two named roads within 35 m")
+            if o["type"] == "traffic_signal" and "text" not in item and roads:
+                name = arm_street_name(x, y, item["heading"], roads)
+                if name:
+                    item["text"], item["textAuto"] = name, True
+            out["objects"].append(item)
 
     # ---------------------------------------------------------------- streets (applied by build_ground.py)
     st = spec.get("streets") or {}
@@ -589,6 +727,7 @@ def main(only=None, out_dir=None, raw_dir=None):
     raw_trees = raw_dir / "trees.json"
     trees = json.loads(raw_trees.read_text())["trees"] if raw_trees.exists() else []
     buildings = load_buildings()
+    roads = load_roads(out_dir)
     merged = {k: [] for k in KEYS}
     merged["areas"] = []
     failed = False
@@ -602,7 +741,7 @@ def main(only=None, out_dir=None, raw_dir=None):
         spec = json.loads(path.read_text(encoding="utf-8"))
         spec.setdefault("area", path.stem)
         rep = Report(spec["area"])
-        part = validate(spec, buildings, rep)
+        part = validate(spec, buildings, rep, roads)
         trees, nrem = apply_tree_edits(trees, spec, rep)
         for k in KEYS:
             merged[k] += part[k]
