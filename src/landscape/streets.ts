@@ -2,24 +2,27 @@ import * as THREE from 'three';
 import type { Crosswalk, Marking, Streets, XY } from '../data';
 import { finalizeMaterial } from '../render/materials';
 import { sweep } from './lines';
-import { cumLen, densify, GeoBuilder, GLSL_NOISE, offsetPath, slice, type Ground } from './util';
+import { cumLen, drape, freeze, GLSL_NOISE, lodByTile, measureStep, offsetPath, slice, TiledBuilder, type Ground } from './util';
 
 /**
  * Streetscape draped on the terrain: lane / centre / bike / stop-bar lines, parking stall lines,
  * crosswalk bars (continental zebra, ladder, transverse lines), manhole covers + storm drains (all as
  * decals with worn-paint breakup), and 3D curbs along road edges (gutter pan, 15 cm face, top,
  * and a back slope that lifts the sidewalk edge).
+ * Every layer is split into 64 m tiles (`streets:<layer>:<i>,<j>`) with tight bounds, so only the
+ * tiles in view are drawn; paths are draped adaptively (util.drape) instead of every metre.
+ * Paint, decals and curbs are too thin to cast shadows.
  */
 
 const PAINT: Record<string, string> = { white: '#f0efea', yellow: '#e6b520', blue: '#2a66c8', red: '#c42a2e', green: '#3a9a4a' };
 const LIFT = 0.025;
 
 class Decals {
-  gb = new GeoBuilder();
+  gb = new TiledBuilder();
   constructor(private ground: Ground) {}
   /** strip of width w centred `off` m to the right of the path */
   strip(path: XY[], w: number, colour: THREE.Color, off = 0, lift = LIFT) {
-    const p = densify(path, 1.0);
+    const p = drape(path, this.ground);
     if (p.length < 2) return;
     const L = offsetPath(p, off - w / 2), R = offsetPath(p, off + w / 2);
     const P = (q: XY) => [q[0], this.ground(q[0], q[1]) + lift, -q[1]];
@@ -112,13 +115,14 @@ function decalMaterial() {
 export interface StreetOptions { markings: Marking[]; crosswalks: Crosswalk[] }
 
 export function buildStreets(streets: Streets, extra: StreetOptions, ground: Ground): THREE.Group {
+  const t0 = performance.now();
   const g = new THREE.Group();
   g.name = 'streets';
   const paint = new Decals(ground);
   for (const m of [...streets.markings, ...extra.markings]) paint.marking(m);
   for (const c of [...streets.crosswalks, ...extra.crosswalks]) paint.crosswalk(c);
-  const pm = paint.gb.mesh(paintMaterial(), false);
-  if (pm) { pm.name = 'streets:paint'; g.add(pm); }
+  // paint and iron decals fade out with distance (DRAW_DIST.paint per quality), curbs a little later
+  for (const l of lodByTile('streets:paint', paint.gb.meshes('streets:paint', paintMaterial(), false), 'paint')) g.add(l);
 
   const iron = new Decals(ground);
   const ironC = new THREE.Color('#3a3a3c'), rim = new THREE.Color('#58585a'), slot = new THREE.Color('#151516');
@@ -135,20 +139,21 @@ export function buildStreets(streets: Streets, extra: StreetOptions, ground: Gro
       }
     }
   }
-  const im = iron.gb.mesh(decalMaterial(), false);
-  if (im) { im.name = 'streets:fixtures'; g.add(im); }
+  for (const l of lodByTile('streets:fixtures', iron.gb.meshes('streets:fixtures', decalMaterial(), false), 'paint')) g.add(l);
 
   // curbs: roadway on the LEFT of the path (u < 0), sidewalk on the right (u > 0)
-  const cb = new GeoBuilder();
+  const cb = new TiledBuilder();
   const gutter = new THREE.Color('#a8a49b'), face = new THREE.Color('#bdb8ae'), topC = new THREE.Color('#cbc6bc'), back = new THREE.Color('#c4bfb5');
   const prof: [number, number][] = [[-0.42, 0.006], [-0.02, 0.012], [0.0, 0.15], [0.03, 0.17], [0.16, 0.17], [0.85, 0.012]];
   // sweep() wants the profile ordered right -> left (sidewalk -> road)
   const swept = [...prof].reverse();
   for (const c of streets.curbs) {
-    const path = densify(c.path, 1.0);
+    const path = drape(c.path, ground);
     sweep(cb, path, swept, ground, [back, topC, topC, face, gutter]);
   }
-  const cm = cb.mesh(finalizeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'hard'));
-  if (cm) { cm.name = 'streets:curbs'; g.add(cm); }
+  const curbMat = finalizeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'hard');
+  for (const l of lodByTile('streets:curbs', cb.meshes('streets:curbs', curbMat, false), 'detail')) g.add(l);
+  freeze(g, false);
+  measureStep('streets', t0);
   return g;
 }

@@ -198,6 +198,242 @@ export class GeoBuilder {
   }
 }
 
+/** performance.measure('cm:<step>') from `t0` (performance.now()) to now; never throws. */
+export function measureStep(step: string, t0: number) {
+  try { performance.measure(`cm:${step}`, { start: t0, end: performance.now() }); } catch { /* old browsers */ }
+}
+
+// ---------------------------------------------------------------------------- 64 m tiles
+/** Tile edge (m). Grid cells are floor(x / TILE), floor(y / TILE) in local east / north. */
+export const TILE = 64;
+
+/** Tile indices [i, j] of a local (east, north) point. */
+export function tile(x: number, y: number): [number, number] {
+  return [Math.floor(x / TILE), Math.floor(y / TILE)];
+}
+
+/** Bake an object's transform and stop three from recomputing it every frame (static scenery). */
+export function freeze<T extends THREE.Object3D>(o: T, deep = true): T {
+  const f = (n: THREE.Object3D) => {
+    n.updateMatrix();
+    n.matrixAutoUpdate = false;
+  };
+  if (deep) o.traverse(f); else f(o);
+  return o;
+}
+
+/**
+ * Triangle soup split into 64 m tiles: every triangle goes to the tile holding its centroid, so
+ * each tile's mesh has tight bounds (inputs are three.js coords: tile of (x, -z)). An optional
+ * `group` prefix keeps separate features (e.g. bridge decks) in separate meshes.
+ */
+export class TiledBuilder extends GeoBuilder {
+  readonly tiles = new Map<string, { i: number; j: number; gb: GeoBuilder }>();
+  group = '';
+  override tri(a: number[], b: number[], c: number[], ca: THREE.Color, cb = ca, cc = ca) {
+    const [i, j] = tile((a[0] + b[0] + c[0]) / 3, -(a[2] + b[2] + c[2]) / 3);
+    const k = `${this.group}${i},${j}`;
+    let t = this.tiles.get(k);
+    if (!t) this.tiles.set(k, (t = { i, j, gb: new GeoBuilder() }));
+    t.gb.tri(a, b, c, ca, cb, cc);
+  }
+  override get empty() { return this.tiles.size === 0; }
+  /** One mesh per tile, named `${name}:${i},${j}` (with the group prefix in front of i,j if set). */
+  meshes(name: string, mat: THREE.Material, shadows = true): THREE.Mesh[] {
+    const out: THREE.Mesh[] = [];
+    for (const [k, t] of this.tiles) {
+      const m = t.gb.mesh(mat, shadows);
+      if (!m) continue;
+      m.name = `${name}:${k}`;
+      m.userData.tile = [t.i, t.j];
+      out.push(freeze(m, false));
+    }
+    return out;
+  }
+}
+
+/**
+ * Size-based shadow casting for static hard-scape (contract C2): the tallest point of the mesh above
+ * the terrain decides. Under 0.8 m it doesn't cast, under 3 m only into the near cascade.
+ */
+export function shadowBySize(m: THREE.Mesh, ground: Ground, minH = 0.8, nearH = 3) {
+  const p = m.geometry.getAttribute('position');
+  m.updateMatrixWorld(true);
+  const e = m.matrixWorld.elements;
+  let h = 0;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) + e[12], y = p.getY(i) + e[13], z = p.getZ(i) + e[14];
+    h = Math.max(h, y - ground(x, -z));
+  }
+  m.castShadow = h >= minH;
+  if (m.castShadow && h < nearH) m.userData.shadowCascade = 'near';
+  else delete m.userData.shadowCascade;
+  m.userData.heightAboveGround = Math.round(h * 100) / 100;
+  return h;
+}
+
+// ---------------------------------------------------------------------------- quality-driven draw distance
+/** Hard-scape draw classes: how far a tile's content stays drawn (m from the tile centre), per quality. */
+export type DrawClass = 'small' | 'medium' | 'far' | 'paint' | 'detail' | 'always';
+const NEVER = 1e9;
+export const DRAW_DIST: Record<DrawClass, Record<string, number>> = {
+  // metres from the camera to the nearest point of the tile content's bounds
+  /** benches, bins, bollards, racks (< 1.2 m) */
+  small: { low: 40, medium: 60, high: 90, ultra: 160 },
+  /** signs, signals, poles under 4 m */
+  medium: { low: 80, medium: 120, high: 180, ultra: NEVER },
+  /** tall poles, lamps (they glow at night), shelters */
+  far: { low: 200, medium: 320, high: 500, ultra: NEVER },
+  /** road paint, manholes, drains */
+  paint: { low: 90, medium: 150, high: 240, ultra: NEVER },
+  /** curbs, rails, fences */
+  detail: { low: 100, medium: 160, high: 260, ultra: NEVER },
+  always: { low: NEVER, medium: NEVER, high: NEVER, ultra: NEVER },
+};
+
+type QualityListener = (q: string) => void;
+const qualityListeners: QualityListener[] = [];
+let activeQuality = (() => {
+  try { return new URLSearchParams(location.search).get('quality') ?? 'high'; } catch { return 'high'; }
+})();
+let qualityHooked = false;
+
+/** Run `fn` now with the active quality preset and again whenever RenderPipeline announces a change ('cmusim:quality'). */
+export function onQuality(fn: QualityListener) {
+  qualityListeners.push(fn);
+  fn(activeQuality);
+  if (qualityHooked || typeof window === 'undefined') return;
+  qualityHooked = true;
+  window.addEventListener('cmusim:quality', (e) => {
+    const q = (e as CustomEvent<{ quality?: string }>).detail?.quality;
+    if (!q) return;
+    activeQuality = q;
+    for (const l of qualityListeners) l(q);
+  });
+  // the pipeline is built before the landscape: ask it to announce the current preset again
+  queueMicrotask(() => window.dispatchEvent(new CustomEvent('cmusim:quality-request')));
+}
+
+const _cam = new THREE.Vector3();
+
+/**
+ * THREE.LOD whose switch distance is measured to the nearest point of its content's world bounds
+ * (0 inside them), not to its origin, so content right next to the camera never drops out just
+ * because the tile centre is far. Level 0 = content, level 1 = an empty stand-in.
+ */
+export class TileLOD extends THREE.LOD {
+  readonly bounds = new THREE.Box3();
+  private boundsReady = false;
+  override update(camera: THREE.Camera) {
+    const levels = this.levels;
+    if (levels.length < 2) return;
+    if (!this.boundsReady) {
+      this.updateWorldMatrix(true, true);
+      this.bounds.setFromObject(levels[0].object);
+      this.boundsReady = !this.bounds.isEmpty();
+    }
+    camera.getWorldPosition(_cam);
+    const near = this.bounds.distanceToPoint(_cam) / ((camera as THREE.PerspectiveCamera).zoom ?? 1) < levels[1].distance;
+    levels[0].object.visible = near;
+    levels[1].object.visible = !near;
+    (this as unknown as { _currentLevel: number })._currentLevel = near ? 0 : 1;
+  }
+}
+
+/**
+ * A tile's content behind a TileLOD at the tile centre: drawn while the camera is within
+ * DRAW_DIST[cls][quality] of the content's bounds, hidden beyond (main view and shadows alike).
+ * Add children in coordinates relative to `lod.position`.
+ */
+export function tileLOD(name: string, i: number, j: number, cls: DrawClass, y = 0): { lod: THREE.LOD; content: THREE.Group } {
+  const lod = new TileLOD();
+  lod.name = name;
+  lod.position.set((i + 0.5) * TILE, y, -(j + 0.5) * TILE);
+  const content = new THREE.Group();
+  content.name = `${name}:near`;
+  const far = new THREE.Object3D();
+  far.name = `${name}:far`;
+  lod.addLevel(content, 0);
+  lod.addLevel(far, DRAW_DIST[cls].high);
+  lod.userData.drawClass = cls;
+  onQuality((q) => { lod.levels[1].distance = (DRAW_DIST[cls][q] ?? DRAW_DIST[cls].high); });
+  return { lod, content };
+}
+
+/**
+ * Group meshes (already in world coords) into per-tile LODs by their userData.tile; returns the LODs
+ * (named `${prefix}:<i>,<j>` so layer prefixes still match), frozen.
+ */
+export function lodByTile(prefix: string, meshes: THREE.Mesh[], cls: DrawClass): THREE.Object3D[] {
+  const tiles = new Map<string, { lod: THREE.LOD; content: THREE.Group }>();
+  const out: THREE.Object3D[] = [];
+  for (const m of meshes) {
+    const [i, j] = (m.userData.tile as [number, number] | undefined) ?? [0, 0];
+    const k = `${i},${j}`;
+    let t = tiles.get(k);
+    if (!t) {
+      t = tileLOD(`${prefix}:${k}`, i, j, cls);
+      // content sits back at the world origin so the world-space meshes need no offset
+      t.content.position.copy(t.lod.position).negate();
+      tiles.set(k, t);
+      out.push(t.lod);
+    }
+    t.content.add(m);
+  }
+  for (const { lod, content } of tiles.values()) {
+    // LOD distance is measured to the tile centre at the content's mean height
+    let y = 0, n = 0;
+    for (const c of content.children) {
+      const g = (c as THREE.Mesh).geometry;
+      if (!g) continue;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      y += g.boundingSphere!.center.y + c.position.y; n++;
+    }
+    lod.position.y = n ? y / n : 0;
+    content.position.copy(lod.position).negate();
+  }
+  for (const o of out) freeze(o);
+  return out;
+}
+
+/**
+ * Resample a polyline for draping on the terrain: sample it every `step` m, then drop the samples
+ * that a straight chord already follows within `tol` m (horizontally and vertically), so flat
+ * straight runs collapse to a few long segments while bends and terrain breaks keep their detail.
+ * Segments never exceed `maxLen` m. The ends are always kept.
+ */
+export function drape(path: XY[], ground: Ground, step = 1, tol = 0.015, maxLen = 16): XY[] {
+  const p = densify(path, step);
+  if (p.length <= 2) return p;
+  const z = p.map(([x, y]) => ground(x, y));
+  const keep = new Uint8Array(p.length);
+  keep[0] = keep[p.length - 1] = 1;
+  const stack: [number, number][] = [[0, p.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    if (b - a < 2) continue;
+    const [ax, ay] = p[a], [bx, by] = p[b];
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9, L = Math.sqrt(L2);
+    let worst = -1, wi = -1;
+    for (let k = a + 1; k < b; k++) {
+      const [x, y] = p[k];
+      const t = Math.min(Math.max(((x - ax) * dx + (y - ay) * dy) / L2, 0), 1);
+      const h = Math.abs((x - ax) * dy - (y - ay) * dx) / L;
+      const v = Math.abs(z[k] - (z[a] + (z[b] - z[a]) * t));
+      const e = Math.max(h, v) / tol;
+      if (e > worst) { worst = e; wi = k; }
+    }
+    if (worst > 1 || L > maxLen) {
+      const s = worst > 1 ? wi : (a + b) >> 1;
+      keep[s] = 1;
+      stack.push([a, s], [s, b]);
+    }
+  }
+  const out: XY[] = [];
+  for (let k = 0; k < p.length; k++) if (keep[k]) out.push(p[k]);
+  return out;
+}
+
 // ---------------------------------------------------------------------------- part library helpers
 /** Colour a geometry (drops uv, converts to non-indexed). */
 export function paint(geo: THREE.BufferGeometry, colour: string | THREE.Color): THREE.BufferGeometry {

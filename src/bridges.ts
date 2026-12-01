@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { landscapeMaterial } from './render/materials';
+import { freeze, GeoBuilder, measureStep, TiledBuilder } from './landscape/util';
 import type { Terrain } from './terrain';
 
 /**
@@ -7,6 +8,8 @@ import type { Terrain } from './terrain';
  * follows the lidar-measured deck profile, parapets/railings on outer edges, simple piers down to the
  * valley floor, and paint on road decks (the terrain's ground paint skips bridges).
  * Local frame in: x east, y north, z up. three.js out: (x, z, -y).
+ * One mesh per deck (`bridges:<k>`, tight bounds, also its collider); a deck longer than 120 m is
+ * further split into 64 m tiles (`bridges:<k>:<i>,<j>`).
  */
 export interface BridgeDeck {
   id: string; name: string; kind: 'road' | 'cycleway' | 'footway' | 'steps'; highway: string;
@@ -30,13 +33,12 @@ const PIER_EVERY = 24;       // m along the deck
 export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
   const group = new THREE.Group();
   group.name = 'bridges';
-  const pos: number[] = [], col: number[] = [];
+  const t0 = performance.now();
+  const mat = landscapeMaterial('line');
+  const colliders: THREE.Mesh[] = [];
+  let gb: GeoBuilder = new GeoBuilder();
   const P = (x: number, y: number, z: number) => [x, z, -y];
-  const tri = (a: number[], b: number[], c: number[], k: THREE.Color) => {
-    pos.push(...a, ...b, ...c);
-    for (let i = 0; i < 3; i++) col.push(k.r, k.g, k.b);
-  };
-  const quad = (a: number[], b: number[], c: number[], d: number[], k: THREE.Color) => { tri(a, b, c, k); tri(a, c, d, k); };
+  const quad = (a: number[], b: number[], c: number[], d: number[], k: THREE.Color) => gb.quad(a, b, c, d, k);
 
   /** Ribbon of width w offset by `off` from the centreline, from z+zb to z+zt at every station. */
   const ribbon = (path: BridgeDeck['path'], offA: number, offB: number, zb: number, zt: number, top: THREE.Color, side: THREE.Color) => {
@@ -63,7 +65,10 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
     }
   };
 
-  for (const d of decks) {
+  decks.forEach((d, deck) => {
+    let ext = 0;
+    for (const p of d.path) ext = Math.max(ext, Math.hypot(p[0] - d.path[0][0], p[1] - d.path[0][1]));
+    gb = ext > 120 ? new TiledBuilder() : new GeoBuilder();
     const hw = d.width / 2;
     const top = COL[d.kind] ?? COL.road;
     ribbon(d.path, -hw, hw, -DECK_T, 0, top, COL.side);
@@ -119,15 +124,19 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
         quad(P(p0[0], p0[1], g - 0.5), P(p1[0], p1[1], g - 0.5), P(p1[0], p1[1], z - DECK_T), P(p0[0], p0[1], z - DECK_T), COL.pier);
       }
     }
-  }
-  if (!pos.length) return { group, colliders: [] as THREE.Mesh[] };
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, landscapeMaterial('line'));
-  mesh.castShadow = mesh.receiveShadow = true;
-  mesh.name = 'bridges';
-  group.add(mesh);
-  return { group, colliders: [mesh] };
+    const meshes: THREE.Mesh[] = [];
+    if (gb instanceof TiledBuilder) meshes.push(...gb.meshes(`bridges:${deck}`, mat));
+    else {
+      const one = gb.mesh(mat);
+      if (one) { one.name = `bridges:${deck}`; meshes.push(one); }
+    }
+    for (const m of meshes) {
+      m.userData.deck = d.id;
+      group.add(m);
+      colliders.push(m);
+    }
+  });
+  freeze(group);
+  measureStep('bridges', t0);
+  return { group, colliders };
 }

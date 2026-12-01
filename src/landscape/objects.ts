@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LandObject } from '../data';
 import { finalizeMaterial, landscapeMaterial } from '../render/materials';
-import { foliageMaterial } from './foliage';
-import { paint, rng, type Ground } from './util';
+import { foliageDepthMaterial, foliageMaterial } from './foliage';
+import { freeze, measureStep, onQuality, paint, rng, tile, TILE, tileLOD, type DrawClass, type Ground } from './util';
 
 /**
  * Low-poly street furniture and site objects, instanced per (type, params).
@@ -20,6 +20,8 @@ const METAL = '#2c2f33', GALV = '#9a9ea2', WOOD = '#8b6647', CONC = '#bcb7ad', R
 const GLOW = '#fff1d0', LEAF = '#4a7432';
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
+const ONE = V(1, 1, 1);
+const WHITE = new THREE.Color(1, 1, 1);
 
 export class Kit {
   readonly parts: Record<PartKind, THREE.BufferGeometry[]> = { hard: [], emissive: [], glass: [], foliage: [] };
@@ -47,6 +49,18 @@ export class Kit {
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, b.clone().sub(a).normalize())).translate(a.x, a.y, a.z);
     return this.add(g, c, kind);
   }
+  /** continuous round rail through `pts`: inner joints are open tubes, only the two ends are capped */
+  rail(pts: THREE.Vector3[], r: number, c: string, seg = 6, kind: PartKind = 'hard') {
+    const n = pts.length - 1;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[i + 1], len = a.distanceTo(b);
+      if (len < 1e-4) continue;
+      const g = new THREE.CylinderGeometry(r, r, len, seg, 1, i > 0 && i < n - 1).translate(0, len / 2, 0);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, b.clone().sub(a).normalize())).translate(a.x, a.y, a.z);
+      this.add(g, c, kind);
+    }
+    return this;
+  }
   sphere(r: number, c: string, x = 0, y = 0, z = 0, kind: PartKind = 'hard', sx = 1, sy = 1, sz = 1) {
     return this.add(new THREE.SphereGeometry(r, 10, 6).scale(sx, sy, sz).translate(x, y, z), c, kind);
   }
@@ -70,6 +84,40 @@ export class Kit {
       g.computeVertexNormals();
       g.computeBoundingSphere();
       out[k] = g;
+    }
+    return out;
+  }
+}
+
+/**
+ * A Kit for world-space parts (rails, posts, fences): every part goes to the 64 m tile holding the
+ * centre of its bounds, and `meshes()` returns one merged mesh per tile with tight bounds.
+ */
+export class TiledKit extends Kit {
+  readonly kits = new Map<string, { i: number; j: number; kit: Kit }>();
+  override add(geo: THREE.BufferGeometry, colour: string, kind: PartKind = 'hard', m?: THREE.Matrix4) {
+    if (m) geo.applyMatrix4(m);
+    geo.computeBoundingBox();
+    const b = geo.boundingBox!;
+    const [i, j] = tile((b.min.x + b.max.x) / 2, -(b.min.z + b.max.z) / 2);
+    const k = `${i},${j}`;
+    let t = this.kits.get(k);
+    if (!t) this.kits.set(k, (t = { i, j, kit: new Kit() }));
+    t.kit.add(geo, colour, kind);
+    return this;
+  }
+  /** one mesh per tile for one part kind, named `${name}:${i},${j}` */
+  meshes(name: string, mat: THREE.Material, shadows = true, kind: PartKind = 'hard'): THREE.Mesh[] {
+    const out: THREE.Mesh[] = [];
+    for (const [k, t] of this.kits) {
+      const g = t.kit.build()[kind];
+      if (!g) continue;
+      const m = new THREE.Mesh(g, mat);
+      m.castShadow = shadows;
+      m.receiveShadow = true;
+      m.name = `${name}:${k}`;
+      m.userData.tile = [t.i, t.j];
+      out.push(freeze(m, false));
     }
     return out;
   }
@@ -517,10 +565,116 @@ export const COLLIDE = new Set(['stands', 'bleachers', 'kiosk', 'bus_shelter', '
 
 export const OBJECT_TYPES = Object.keys(OBJECTS);
 
-/** Paramaterised key: objects that share it share one instanced geometry. */
+// ---------------------------------------------------------------------------- canonical keys
+/** Builder defaults, filled in so an explicit default and a missing value share one key. */
+const PARAM_DEFAULTS: Record<string, Partial<LandObject>> = {
+  lamp: { height: 3.8 }, lamp_double: { height: 4.2 }, light_post_tall: { height: 9 }, field_light: { height: 24 },
+  utility_pole: { height: 11 }, flagpole: { height: 10 }, traffic_signal: { length: 7 }, cafe_set: { count: 4 },
+};
+/**
+ * Size parameters snapped to a few buckets; the instance matrix scales the bucket's geometry back to
+ * the exact value along one axis (poles in height, signal mast arms in length), within a few %.
+ */
+const SNAP: Record<string, { param: 'height' | 'length'; axis: 'y' | 'z'; snap: (v: number) => number }> = {
+  utility_pole: { param: 'height', axis: 'y', snap: (v) => Math.round(v) },
+  field_light: { param: 'height', axis: 'y', snap: (v) => Math.round(v / 1.5) * 1.5 },
+  traffic_signal: { param: 'length', axis: 'z', snap: (v) => +(1.25 ** Math.round(Math.log(v) / Math.log(1.25))).toFixed(3) },
+};
+/** Bike racks are instanced per hoop (an n-hoop rack is n one-hoop instances 0.9 m apart). */
+const HOOP_SPACING = 0.9;
+
+interface Canonical {
+  /** colour-free parameters shared by every instance of the key */
+  rep: LandObject;
+  /** per-instance scale back to the exact parameter */
+  scale: THREE.Vector3;
+  /** per-instance sub-offsets in object space (bike rack hoops) */
+  offsets: THREE.Vector3[];
+}
+
+function stripUndefined(o: LandObject): Partial<LandObject> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(o)) if (v !== undefined) out[k] = v;
+  return out as Partial<LandObject>;
+}
+
+function canonical(o: LandObject): Canonical {
+  const rep = { ...PARAM_DEFAULTS[o.type], ...stripUndefined(o), colour: undefined } as LandObject;
+  const scale = new THREE.Vector3(1, 1, 1);
+  let offsets = [new THREE.Vector3()];
+  const sn = SNAP[o.type];
+  if (sn && rep[sn.param] != null) {
+    const v = rep[sn.param]!, q = sn.snap(v);
+    rep[sn.param] = q;
+    scale[sn.axis] = v / q;
+  }
+  if (o.type === 'bike_rack') {
+    const n = Math.max(1, Math.round(o.count ?? 3));
+    rep.count = 1;
+    offsets = Array.from({ length: n }, (_, i) => new THREE.Vector3((i - (n - 1) / 2) * HOOP_SPACING, 0, 0));
+  }
+  return { rep, scale, offsets };
+}
+
+const paramKey = (o: LandObject) =>
+  `${o.type}|${[o.size?.join(','), o.rows, o.count, o.length, o.height].map((v) => v ?? '').join('|')}`;
+
+/**
+ * Tint analysis of a key's geometry: which vertices take the object's `colour` parameter. Built
+ * three times (no colour, white, black); vertices whose colour follows the parameter are "tinted".
+ */
+interface TintInfo {
+  base: Partial<Record<PartKind, THREE.BufferGeometry>>;
+  /** per kind: 1 where the vertex takes the colour parameter */
+  mask: Partial<Record<PartKind, Uint8Array>>;
+  /** colour the tinted vertices get when no colour is given (null: no tinted vertices) */
+  defaultTint: THREE.Color | null;
+  /** false when the tinted vertices don't share one default colour (colour then stays in the key) */
+  tintable: boolean;
+}
+const tintCache = new Map<string, TintInfo>();
+function tintInfo(rep: LandObject): TintInfo {
+  const pk = paramKey(rep);
+  const hit = tintCache.get(pk);
+  if (hit) return hit;
+  const base = buildObjectGeometry({ ...rep, colour: undefined });
+  const w = buildObjectGeometry({ ...rep, colour: '#ffffff' });
+  const k = buildObjectGeometry({ ...rep, colour: '#000000' });
+  const mask: TintInfo['mask'] = {};
+  let defaultTint: THREE.Color | null = null, tintable = true;
+  for (const kind of KINDS) {
+    const g = base[kind];
+    if (!g) continue;
+    const cw = w[kind]?.getAttribute('color'), ck = k[kind]?.getAttribute('color'), cd = g.getAttribute('color');
+    if (!cw || !ck || cw.count !== cd.count || ck.count !== cd.count) { tintable = false; continue; }
+    const m = new Uint8Array(cd.count);
+    let any = false;
+    for (let i = 0; i < cd.count; i++) {
+      if (Math.abs(cw.getX(i) - ck.getX(i)) + Math.abs(cw.getY(i) - ck.getY(i)) + Math.abs(cw.getZ(i) - ck.getZ(i)) < 1e-6) continue;
+      m[i] = 1;
+      any = true;
+      const c = new THREE.Color(cd.getX(i), cd.getY(i), cd.getZ(i));
+      if (!defaultTint) defaultTint = c;
+      else if (!defaultTint.equals(c)) tintable = false;
+    }
+    if (any) mask[kind] = m;
+  }
+  const info: TintInfo = { base, mask, defaultTint, tintable };
+  tintCache.set(pk, info);
+  return info;
+}
+
+/**
+ * Parameterised key: objects that share it share one instanced geometry. Colour is left out when the
+ * colour parameter maps to a single tint (carried per instance), defaults are filled in, pole heights
+ * and mast-arm lengths are snapped (the instance matrix restores the exact size) and bike racks are
+ * keyed per hoop.
+ */
 export function objectKey(o: LandObject) {
-  const p = [o.size?.join(','), o.rows, o.count, o.length, o.height, o.colour].map((v) => v ?? '').join('|');
-  return `${o.type}|${p}`;
+  const { rep } = canonical(o);
+  const pk = paramKey(rep);
+  if (o.colour == null || OBJECTS[o.type] == null) return pk;
+  return tintInfo(rep).tintable ? pk : `${pk}|${o.colour}`;
 }
 
 export function buildObjectGeometry(o: LandObject) {
@@ -560,49 +714,210 @@ export function lampHeads(o: LandObject): THREE.Vector3[] | null {
   }
 }
 
-/** Instanced objects (one InstancedMesh per type+params per material kind) + merged colliders. */
+// ---------------------------------------------------------------------------- shadows + draw distance
+/** Large site objects that cast (stands, shelters, kiosks, canopies ...); big planters by size. */
+const CAST_LARGE = new Set(['bus_shelter', 'kiosk', 'stands', 'bleachers', 'scoreboard', 'canopy', 'pergola', 'fountain', 'tent']);
+/** Tall thin casters: shadows only near the camera (shadowMaxDist). Lamps and utility poles don't cast. */
+const CAST_POLE = new Set(['light_post_tall', 'field_light', 'traffic_signal', 'flagpole']);
+const POLE_SHADOW_DIST: Record<string, number> = { low: 40, medium: 40, high: 40, ultra: 80 };
+
+/** Shared shadow-pass materials for instanced casters (explicit instanced customDepthMaterial). */
+let depthMats: { hard: THREE.Material; foliage: THREE.Material } | null = null;
+function objectDepthMaterials() {
+  depthMats ??= { hard: new THREE.MeshDepthMaterial(), foliage: foliageDepthMaterial({ leafScale: 6 }) };
+  return depthMats;
+}
+
+interface ShadowRule { cast: boolean; cascade?: 'near'; maxDist?: boolean }
+function shadowRule(rep: LandObject, height: number): ShadowRule {
+  if (CAST_POLE.has(rep.type)) return { cast: true, maxDist: true };
+  const [w, d] = rep.size ?? [0, 0];
+  const big = CAST_LARGE.has(rep.type) || ((rep.type === 'planter' || rep.type === 'planter_round') && (height >= 2 || w * d >= 4));
+  if (!big || height < 0.8) return { cast: false };
+  return height < 3 ? { cast: true, cascade: 'near' } : { cast: true };
+}
+function drawClass(height: number, lamp: boolean, rule: ShadowRule): DrawClass {
+  if (lamp || rule.cast || height >= 4) return 'far';
+  return height >= 1.2 ? 'medium' : 'small';
+}
+
+/** Sub-geometry of non-indexed `g`: the triangles whose first vertex has mask == keep. */
+function subGeometry(g: THREE.BufferGeometry, mask: Uint8Array, keep: 0 | 1, white = false): THREE.BufferGeometry | null {
+  const p = g.getAttribute('position'), c = g.getAttribute('color'), n = g.getAttribute('normal');
+  const idx: number[] = [];
+  for (let t = 0; t < p.count; t += 3) if (mask[t] === keep) idx.push(t, t + 1, t + 2);
+  if (!idx.length) return null;
+  const take = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, size: number, fill?: number) => {
+    const arr = new Float32Array(idx.length * size);
+    idx.forEach((v, k) => { for (let s = 0; s < size; s++) arr[k * size + s] = fill ?? a.getComponent(v, s); });
+    return new THREE.BufferAttribute(arr, size);
+  };
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', take(p, 3));
+  out.setAttribute('color', take(c, 3, white ? 1 : undefined));
+  if (n) out.setAttribute('normal', take(n, 3));
+  out.computeBoundingSphere();
+  return out;
+}
+
+/** `g` with its tinted vertices recoloured to `tint`. */
+function bakeTint(g: THREE.BufferGeometry, mask: Uint8Array, tint: THREE.Color): THREE.BufferGeometry {
+  const out = g.clone();
+  const c = out.getAttribute('color') as THREE.BufferAttribute;
+  for (let i = 0; i < c.count; i++) if (mask[i]) c.setXYZ(i, tint.r, tint.g, tint.b);
+  return out;
+}
+
+/**
+ * Instanced objects in 64 m tiles: one InstancedMesh per key x material kind x tile (tight bounds),
+ * each tile's content behind a quality-driven draw distance (util.tileLOD), plus one merged
+ * position-only collider per tile (`chunk:objects:<i>,<j>`).
+ * Colour: a key's tinted vertices take each instance's colour. A chunk whose instances share one
+ * colour bakes it into its geometry; otherwise the tinted triangles are a second InstancedMesh on a
+ * white base with instanceColor.
+ */
 export function buildObjects(objects: LandObject[], ground: Ground): { group: THREE.Group; colliders: THREE.Mesh[] } {
+  const t0 = performance.now();
   const group = new THREE.Group();
   group.name = 'objects';
-  const colliders: THREE.Mesh[] = [];
-  const byKey = new Map<string, LandObject[]>();
-  for (const o of objects) (byKey.get(objectKey(o)) ?? byKey.set(objectKey(o), []).get(objectKey(o))!).push(o);
   const M = objectMaterials();
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
-  for (const [key, items] of byKey) {
-    const geos = buildObjectGeometry(items[0]);
-    const matrices = items.map((o) => {
-      q.setFromAxisAngle(UP, THREE.MathUtils.degToRad(-o.heading));
-      p.set(o.x, ground(o.x, o.y), -o.y);
-      return m.compose(p, q, one).clone();
-    });
+  const D = objectDepthMaterials();
+  const q = new THREE.Quaternion(), p = new THREE.Vector3(), m = new THREE.Matrix4(), off = new THREE.Matrix4(), sc = new THREE.Matrix4();
+
+  // key -> tile chunk -> world matrices (+ tint per matrix)
+  interface Chunk { i: number; j: number; mats: THREE.Matrix4[]; tints: THREE.Color[] }
+  const keys = new Map<string, { rep: LandObject; chunks: Map<string, Chunk> }>();
+  for (const o of objects) {
+    const key = objectKey(o);
+    const cn = canonical(o);
+    let K = keys.get(key);
+    if (!K) keys.set(key, (K = { rep: cn.rep, chunks: new Map() }));
+    const [i, j] = tile(o.x, o.y);
+    let C = K.chunks.get(`${i},${j}`);
+    if (!C) K.chunks.set(`${i},${j}`, (C = { i, j, mats: [], tints: [] }));
+    const info = tintInfo(cn.rep);
+    const tint = o.colour != null && info.tintable ? new THREE.Color(o.colour) : (info.defaultTint ?? new THREE.Color(1, 1, 1));
+    q.setFromAxisAngle(UP, THREE.MathUtils.degToRad(-o.heading));
+    p.set(o.x, ground(o.x, o.y), -o.y);
+    sc.makeScale(cn.scale.x, cn.scale.y, cn.scale.z);
+    for (const d of cn.offsets) {
+      m.compose(p, q, ONE).multiply(off.makeTranslation(d.x, d.y, d.z)).multiply(sc);
+      C.mats.push(m.clone());
+      C.tints.push(tint);
+    }
+  }
+
+  // tile x draw class -> LOD (instance matrices are relative to the LOD's tile centre)
+  const lods = new Map<string, { lod: THREE.LOD; content: THREE.Group }>();
+  const lodFor = (i: number, j: number, cls: DrawClass) => {
+    const k = `${i},${j}:${cls}`;
+    let t = lods.get(k);
+    if (!t) {
+      t = tileLOD(`tile:objects:${k}`, i, j, cls, ground((i + 0.5) * TILE, (j + 0.5) * TILE));
+      lods.set(k, t);
+      group.add(t.lod);
+    }
+    return t;
+  };
+  const poleCasters: THREE.InstancedMesh[] = [];
+  const colliderGeos = new Map<string, { i: number; j: number; geos: THREE.BufferGeometry[] }>();
+  const geoCache = new Map<string, THREE.BufferGeometry | null>();
+  const local = new THREE.Matrix4();
+
+  for (const [key, K] of keys) {
+    const info = tintInfo(K.rep);
+    const geos = info.base;
+    let height = 0;
     for (const kind of KINDS) {
       const g = geos[kind];
-      if (!g) continue;
-      const inst = new THREE.InstancedMesh(g, M[kind], items.length);
-      matrices.forEach((mm, i) => inst.setMatrixAt(i, mm));
-      inst.castShadow = kind !== 'glass' && kind !== 'emissive';
-      inst.receiveShadow = kind !== 'emissive';
-      // The emissive part carries the plain `objects:<type>` name (render pipeline looks lamps up by it)
-      // and, for light sources, `userData.lampHeads` = light positions in object space.
-      inst.name = kind === 'emissive' ? `objects:${items[0].type}` : `objects:${items[0].type}:${kind}`;
-      inst.userData.objectKey = key;
-      if (kind === 'emissive') {
-        const heads = lampHeads(items[0]);
-        if (heads) inst.userData.lampHeads = heads;
-      }
-      inst.computeBoundingSphere();
-      group.add(inst);
+      if (g) { g.computeBoundingBox(); height = Math.max(height, g.boundingBox!.max.y); }
     }
-    if (COLLIDE.has(items[0].type) && geos.hard) {
-      for (const mm of matrices) {
-        const c = new THREE.Mesh(geos.hard, M.hard);
-        c.matrixAutoUpdate = false;
-        c.matrix.copy(mm);
-        c.matrixWorld.copy(mm);
-        colliders.push(c);
+    const heads = lampHeads(K.rep);
+    const rule = shadowRule(K.rep, height);
+    const cls = drawClass(height, !!heads, rule);
+    const type = K.rep.type;
+    for (const C of K.chunks.values()) {
+      const { lod, content } = lodFor(C.i, C.j, cls);
+      const toLocal = new THREE.Matrix4().makeTranslation(-lod.position.x, -lod.position.y, -lod.position.z);
+      const uniform = C.tints.every((t) => t.equals(C.tints[0]));
+      let headsPlaced = false;
+      const add = (g: THREE.BufferGeometry, kind: PartKind, tinted: boolean) => {
+        const inst = new THREE.InstancedMesh(g, M[kind], C.mats.length);
+        // every object mesh carries instanceColor (white unless tinted), so they all share one
+        // program variant and none can first appear after the loader's compile
+        C.mats.forEach((mm, n) => {
+          inst.setMatrixAt(n, local.copy(mm).premultiply(toLocal));
+          inst.setColorAt(n, tinted ? C.tints[n] : WHITE);
+        });
+        inst.instanceColor!.needsUpdate = true;
+        inst.castShadow = rule.cast && (kind === 'hard' || kind === 'foliage');
+        inst.receiveShadow = kind !== 'emissive';
+        if (inst.castShadow) {
+          inst.customDepthMaterial = kind === 'foliage' ? D.foliage : D.hard;
+          if (rule.cascade) inst.userData.shadowCascade = rule.cascade;
+          if (rule.maxDist) { inst.userData.shadowMaxDist = POLE_SHADOW_DIST.high; poleCasters.push(inst); }
+        }
+        // The emissive part carries the plain `objects:<type>` name (render pipeline looks lamps up by it)
+        // and, for light sources, `userData.lampHeads` = light positions in object space (once per chunk).
+        inst.name = kind === 'emissive' ? `objects:${type}` : `objects:${type}:${kind}`;
+        inst.userData.objectKey = key;
+        inst.userData.tile = [C.i, C.j];
+        if (tinted) inst.userData.tinted = true;
+        if (kind === 'emissive' && heads && !headsPlaced) { inst.userData.lampHeads = heads; headsPlaced = true; }
+        inst.computeBoundingBox();
+        inst.computeBoundingSphere();
+        content.add(freeze(inst, false));
+      };
+      const cached = (ck: string, make: () => THREE.BufferGeometry | null) => {
+        if (!geoCache.has(ck)) geoCache.set(ck, make());
+        return geoCache.get(ck)!;
+      };
+      for (const kind of KINDS) {
+        const g = geos[kind];
+        if (!g) continue;
+        const mask = info.mask[kind];
+        if (!mask || !info.tintable) { add(g, kind, false); continue; }
+        if (uniform) {
+          const tint = C.tints[0];
+          add(cached(`${key}|${kind}|${tint.getHexString()}`, () => (info.defaultTint?.equals(tint) ? g : bakeTint(g, mask, tint)))!, kind, false);
+          continue;
+        }
+        const fixed = cached(`${key}|${kind}|fixed`, () => subGeometry(g, mask, 0));
+        const tinted = cached(`${key}|${kind}|tint`, () => subGeometry(g, mask, 1, true));
+        if (fixed) add(fixed, kind, false);
+        if (tinted) add(tinted, kind, true);
+      }
+      if (COLLIDE.has(type) && geos.hard) {
+        let cg = colliderGeos.get(`${C.i},${C.j}`);
+        if (!cg) colliderGeos.set(`${C.i},${C.j}`, (cg = { i: C.i, j: C.j, geos: [] }));
+        const pos = geos.hard.getAttribute('position') as THREE.BufferAttribute;
+        for (const mm of C.mats) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', pos.clone());
+          cg.geos.push(g.applyMatrix4(mm));
+        }
       }
     }
   }
+  for (const { lod } of lods.values()) freeze(lod, false);
+  for (const { content } of lods.values()) freeze(content, false);
+  freeze(group, false);
+
+  // shadow distance of tall thin casters follows the quality preset (read as T[q] ?? T.high)
+  onQuality((qq) => { for (const c of poleCasters) c.userData.shadowMaxDist = POLE_SHADOW_DIST[qq] ?? POLE_SHADOW_DIST.high; });
+
+  // one merged, position-only, world-space collider per tile
+  const colliders: THREE.Mesh[] = [];
+  for (const cg of colliderGeos.values()) {
+    const g = mergeGeometries(cg.geos, false);
+    if (!g) continue;
+    g.computeBoundingSphere();
+    const c = new THREE.Mesh(g, M.hard);
+    c.name = `chunk:objects:${cg.i},${cg.j}`;
+    freeze(c, false);
+    c.updateMatrixWorld(true);
+    colliders.push(c);
+  }
+  measureStep('objects', t0);
   return { group, colliders };
 }
