@@ -441,7 +441,9 @@ export const CM_ARCH_LIGHT = /* glsl */ `
       if ( vArchOpen > 0.5 ) {
         on = 1.0;
         col = vec3( 1.0, 0.8, 0.58 );
-        level = slab * ( 0.42 + 0.35 * ceiling + 0.08 * cmNoise( vCmW.xz * 0.15 + fl ) );
+        float depthN = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 0.22, fl * 3.1 ) );           // pools of light along the floor
+        float lowShade = 1.0 - 0.35 * ( 1.0 - smoothstep( 0.05, 0.45, fy ) );            // furniture / people low in the room
+        level = slab * lowShade * ( 0.2 + 0.16 * depthN + 0.5 * ceiling + 0.12 * smoothstep( 0.4, 0.8, fy ) );
       }
     #endif
     #ifdef CM_ARCH_ATRIUM
