@@ -135,7 +135,7 @@ export class RenderPipeline {
     const target = new THREE.WebGLRenderTarget(w, h, {
       type: THREE.HalfFloatType,
       samples: s.msaa,
-      depthTexture: s.ao !== 'off' ? new THREE.DepthTexture(w, h) : undefined,
+      depthTexture: s.ao !== 'off' ? new THREE.DepthTexture(w, h) : null,
     });
     const composer = new EffectComposer(this.renderer, target);
     composer.setPixelRatio(pr);
@@ -148,9 +148,9 @@ export class RenderPipeline {
         const base = GTAOPass.prototype.setSize;
         gtao.setSize = (sw: number, sh: number) => base.call(gtao, Math.ceil(sw / 2), Math.ceil(sh / 2));
       }
-      gtao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.6, thickness: 3, distanceFallOff: 1, scale: 1.25, samples: s.aoSamples, screenSpaceRadius: false });
+      gtao.updateGtaoMaterial({ radius: 5, distanceExponent: 1.2, thickness: 8, distanceFallOff: 1, scale: 1.3, samples: s.aoSamples, screenSpaceRadius: false });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-      gtao.blendIntensity = 0.85;
+      gtao.blendIntensity = 0.9;
       composer.addPass(gtao);
       this.gtao = gtao;
     }
