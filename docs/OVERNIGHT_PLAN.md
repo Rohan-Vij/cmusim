@@ -69,3 +69,8 @@ Phase A finished at ~10:00 (run wf_5bccbbe6-430; regression re-verify on 28ddc8b
   (integration queued), Cyert in facades, Warner massing done. perf-pass verdicts: real-GPU fps at low 21→48, medium 11→23,
   cold load 143 s→14 s; open issues are in BACKLOG (shader compile stalls on quality switch, a NaN blank frame at high,
   heroes need re-packing with proxies); its fix round is still running. Phase C: packages still building.
+- ~10:45: perf-pass done (see "Architecture after perf-pass"). Phase C: all 6 packages merged into main (a2852ab..26c4161),
+  verify running. Heroes in sim: + Cyert (3760c2e), Warner (68e2bff); Walking to the Sky shipped with the-cut.
+  User reports lag (esp. flying) and white far buildings. Launched fps-cuts (wf_0f372e75-994) from main bcb38b5 with the user's
+  picks: shadow throttle + no plant casters, lean shaders at low/medium, tree impostors + no plants/grass at low and while
+  flying, cheap cloud dome, coloured far hero shells (cause: LOD1 shell baked from the colourless SHADOW_ proxy).
