@@ -55,9 +55,10 @@ export class SkyEnvironment {
           float s = max( dot( d, uSunDir ), 0.0 );
           float clear = 1.0 - 0.8 * uCloud;
           sky += uSunCol * ( pow( s, 5.0 ) * 0.06 + pow( s, 48.0 ) * 0.25 ) * clear;
-          sky += uSunCol * smoothstep( 0.9993, 0.9997, s ) * 30.0 * ( 1.0 - 0.95 * uCloud );
+          // a broad, moderate disc: a tiny very bright one makes PMREM's GGX sampling sparkle on glass
+          sky += uSunCol * smoothstep( 0.996, 0.9985, s ) * 7.0 * ( 1.0 - 0.95 * uCloud );
           float m = max( dot( d, uMoonDir ), 0.0 );
-          sky += uMoonCol * smoothstep( 0.9996, 0.9998, m ) * 20.0 * clear;
+          sky += uMoonCol * smoothstep( 0.997, 0.999, m ) * 6.0 * clear;
           vec3 gnd = mix( uHorizon * 0.7, uGround, smoothstep( 0.0, - 0.25, h ) );
           vec3 col = mix( sky, gnd, smoothstep( 0.015, - 0.03, h ) );
           gl_FragColor = vec4( col, 1.0 );

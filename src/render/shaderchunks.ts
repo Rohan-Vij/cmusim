@@ -22,7 +22,7 @@ uniform vec2 uWind;
 #ifdef CM_PROC_FACADE
   attribute float bid;
   attribute float wallH;
-  varying float vCmBid;
+  flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
   varying float vCmWallH;
   varying vec2 vCmFacade;
 #endif
@@ -70,7 +70,7 @@ vCmW = cmW.xyz;
 vec4 mvPosition = viewMatrix * cmW;
 gl_Position = projectionMatrix * mvPosition;
 #ifdef CM_PROC_FACADE
-  vCmBid = bid;
+  vCmBid = floor( bid + 0.5 );
   vCmWallH = wallH;
   vCmFacade = uv;
 #endif
@@ -91,7 +91,7 @@ uniform float uSeason;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
 #ifdef CM_PROC_FACADE
-  varying float vCmBid;
+  flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
   varying float vCmWallH;
   varying vec2 vCmFacade;
   uniform float uWindows;
@@ -204,7 +204,7 @@ export const CM_FACADE = /* glsl */ `
   masonry *= 0.9 + 0.2 * cmNoise( f * vec2( 0.13, 0.35 ) + vCmBid );
   masonry *= mix( 0.72, 1.0, smoothstep( 0.0, 2.2, f.y ) );                 // grime at the base
   masonry *= 1.0 - 0.07 * smoothstep( 0.55, 0.9, cmNoise( vec2( f.x * 2.3, f.y * 0.12 + vCmBid ) ) ); // rain streaks
-  float mortarH = - mortar * 0.006 * ( 1.0 - lod );
+  float mortarH = - mortar * 0.004 * ( 1.0 - lod );
 
   // ---- windows
   float floorH = 3.6;
@@ -232,6 +232,11 @@ export const CM_FACADE = /* glsl */ `
   float transomY = 0.74;
   float transom = 1.0 - smoothstep( frameW.y * 0.45, frameW.y * 0.45 + wqw.y, abs( wq.y - transomY ) );
   transom *= step( 0.35, bA );
+  // sub-pixel frames / mullions fade to their coverage instead of aliasing
+  float dl = smoothstep( 0.5, 1.2, max( wqw.x / max( frameW.x, 1e-4 ), wqw.y / max( frameW.y, 1e-4 ) ) );
+  inner = mix( inner, ( 1.0 - 2.0 * frameW.x ) * ( 1.0 - 2.0 * frameW.y ), dl );
+  mull = mix( mull, frameW.x * panes, dl );
+  transom = mix( transom, frameW.y * 0.9 * step( 0.35, bA ), dl );
   float glass = win * inner * ( 1.0 - mull ) * ( 1.0 - transom );
   float frame = win - glass;
   // far away: fade the pattern into its average so it doesn't shimmer
@@ -243,10 +248,10 @@ export const CM_FACADE = /* glsl */ `
   // per-window variation
   float wh = cmHash13( vec3( vCmBid, ci.x, ci.y ) );
   float wh2 = cmHash13( vec3( ci.x * 1.7, ci.y * 3.1, vCmBid * 0.37 ) );
-  float blind = step( wh2, 0.3 ) * step( 1.0 - ( 0.2 + 0.55 * fract( wh2 * 7.0 ) ), wq.y ) * ( 1.0 - wl );
+  float blind = step( wh2, 0.22 ) * step( 1.0 - ( 0.2 + 0.55 * fract( wh2 * 7.0 ) ), wq.y ) * ( 1.0 - wl );
   vec3 frameCol = bC > 0.62 ? vec3( 0.62, 0.6, 0.55 ) : ( bC > 0.3 ? vec3( 0.035, 0.035, 0.037 ) : vec3( 0.16, 0.18, 0.19 ) );
   vec3 glassCol = vec3( 0.018, 0.026, 0.034 ) * ( 0.75 + 0.5 * wh );
-  vec3 blindCol = vec3( 0.42, 0.39, 0.33 ) * ( 0.8 + 0.3 * wh2 );
+  vec3 blindCol = vec3( 0.3, 0.28, 0.24 ) * ( 0.75 + 0.35 * wh2 );
   // stone sill under each window + lintel shadow inside the reveal
   float sillBand = cmBox( cf.y, sill - 0.035, sill - 0.004, cw.y ) * cmBox( cf.x, x0 - 0.02, x1 + 0.02, cw.x ) * valid * ( 1.0 - ribbon ) * ( 1.0 - wl );
   float reveal = smoothstep( 0.82, 1.0, wq.y ) * glass;
@@ -257,6 +262,11 @@ export const CM_FACADE = /* glsl */ `
   float parapetBand = 1.0 - smoothstep( parapet - 0.02, parapet + fwidth( f.y ), fromTop );
   float plinth = 1.0 - smoothstep( 0.55, 0.55 + fwidth( f.y ) * 1.5, f.y );
 
+  // architectural rhythm readable from afar: floor-slab bands and (some buildings) pilasters
+  float slab = cmBox( cf.y, 0.955, 1.02, cw.y ) * step( 0.0, ci.y ) * step( f.y + 0.5, wallH - parapet );
+  float pil = step( 0.55, bB ) * ( 1.0 - ribbon ) * cmBox( abs( cf.x - 0.5 ), 0.5 - 0.06 * 3.0 / bayW, 0.6, cw.x ) * step( 0.6, f.y );
+  masonry = mix( masonry, masonry * 1.12 + 0.015, slab * mix( 0.5, 0.9, 1.0 - brick ) );
+  masonry = mix( masonry, masonry * 0.88, pil * 0.8 );
   vec3 wall = masonry;
   wall = mix( wall, wall * 0.9, parapetBand * 0.6 );
   wall = mix( wall, base * 0.45 + vec3( 0.2, 0.195, 0.18 ), coping );
@@ -264,20 +274,27 @@ export const CM_FACADE = /* glsl */ `
   wall = mix( wall, vec3( 0.42, 0.4, 0.36 ), sillBand );
   wall = mix( wall, frameCol, frame );
   vec3 gl = mix( glassCol, blindCol, blind );
-  wall = mix( wall, gl * ( 1.0 - 0.5 * reveal ), glass );
 
   float glassOnly = glass * ( 1.0 - blind );
+  // fake reflected skyline: reflections below a noisy horizon see other buildings / trees
+  vec3 rv = reflect( normalize( vCmW - cameraPosition ), cmN );
+  float raz = atan( rv.z, rv.x );
+  float sky = cmNoise( vec2( raz * 5.0 + vCmBid * 0.37, 0.5 ) ) * 0.22 + cmNoise( vec2( raz * 19.0, 1.5 ) ) * 0.06 + 0.04;
+  float skyVis = smoothstep( sky - 0.02, sky + 0.03, rv.y );
+  cmSpecOcc = mix( 1.0, mix( 0.18, 1.0, skyVis ), glassOnly * isWall );
+  gl = mix( gl, gl * 0.6 + vec3( 0.01, 0.012, 0.01 ) * ( 1.0 - skyVis ), 1.0 - skyVis );
+  wall = mix( wall, gl * ( 1.0 - 0.5 * reveal ), glass );
   float wallRough = mix( mix( 0.86, 0.9, brick ), 0.4, frame );
   wallRough = mix( wallRough, 0.05, glassOnly );
   wallRough = mix( wallRough, 0.75, glass * blind );
 
   // lit windows at night: stable per window, warm with a few cool fluorescent ones
-  float litFrac = 0.2 + 0.4 * bA;
+  float litFrac = 0.12 + 0.3 * bA;
   float lit = step( wh, litFrac );
   vec3 warm = mix( vec3( 1.0, 0.6, 0.28 ), vec3( 0.7, 0.82, 1.0 ), step( 0.82, wh2 ) );
   float level = ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * ( 0.75 + 0.35 * wq.y );
   float litMix = mix( lit * level * mix( 1.0, 0.55, blind ), litFrac * 0.7, wl );
-  vec3 wallEmit = warm * litMix * glass * uNight * 4.0;
+  vec3 wallEmit = warm * litMix * glass * uNight * 2.2;
 
   // roof: gravel / membrane with stains
   vec2 rp = vCmW.xz;
@@ -345,7 +362,7 @@ export const CM_FOLIAGE = /* glsl */ `
 export const CM_TRUNK = /* glsl */ `
 {
   float b = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );
-  diffuseColor.rgb *= 0.78 + 0.35 * b;
+  diffuseColor.rgb *= ( 0.78 + 0.35 * b ) * 1.6;
   cmPorosity = 0.85;
   cmWetRough = 0.35;
 }

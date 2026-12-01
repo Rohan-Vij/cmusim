@@ -57,6 +57,7 @@ export class RenderPipeline {
   private lampLights: THREE.PointLight[] = [];
   private lampPositions: THREE.Vector3[] = [];
   private lampScanAt = 0;
+  private lampUpdateAt = 0;
   private frame = 0;
   private time = 0;
   private width = innerWidth;
@@ -271,7 +272,7 @@ export class RenderPipeline {
     this.hemi.color.copy(env.skyColor).lerp(FLASH, Math.min(flash, 1));
     this.hemi.groundColor.copy(env.groundColor).lerp(FLASH, Math.min(flash, 1) * 0.5);
     this.hemi.intensity = env.ambientIntensity * 0.15 + flash * 6;
-    renderUniforms.uIblDiffuse.value = 0.85 / Math.PI;
+    renderUniforms.uIblDiffuse.value = 1.05 / Math.PI; // a touch of extra sky fill for the stylized look
     renderUniforms.uIblSpec.value = 1;
     renderUniforms.uSunColor.value.copy(env.sunColor).multiplyScalar(env.sunIntensity);
     renderUniforms.uRain.value = env.precipitation === 'rain' ? env.precipIntensity : 0;
@@ -284,7 +285,10 @@ export class RenderPipeline {
       this.adoptStrayMaterials();
       this.lampScanAt = this.time + (this.lampPositions.length ? 10 : 1);
     }
-    if (this.frame % 6 === 0) this.updateLampLights(camPos);
+    if (this.time >= this.lampUpdateAt) {
+      this.updateLampLights(camPos);
+      this.lampUpdateAt = this.time + 0.12;
+    }
     void focus;
 
     // --- exposure, bloom and grade follow the mood
@@ -292,7 +296,7 @@ export class RenderPipeline {
     if (this.bloom) {
       // the HDR sky is several units bright by day: only sun glints / the sun disc may bloom then;
       // at night the threshold drops so lamps and lit windows glow
-      this.bloom.strength = 0.35 + 0.45 * env.night + 0.4 * flash;
+      this.bloom.strength = 0.35 + 0.1 * env.night + 0.4 * flash;
       this.bloom.threshold = THREE.MathUtils.lerp(6, 0.9, Math.pow(env.night, 0.5));
     }
     const g = this.grade.uniforms;
