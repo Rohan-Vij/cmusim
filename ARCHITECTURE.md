@@ -72,8 +72,9 @@ Terrain, buildings, models
 
 Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/groundcover.ts`: ground class map (4096², ≈0.14 m/px) and the procedural ground shader.
-- `src/landscape/grass.ts`: GPU grass tuft ring around the camera.
-- `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 32 m chunks.
+- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
+- `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells. At low / medium it
+  draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`).
 - `src/landscape/trees.ts`: instanced stylized trees by species. `src/landscape/season.ts`: phenology.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
 - `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
@@ -325,4 +326,5 @@ prints a reminder for planned paths that already exist.
 - `src/perf/perf.ts`: the lazily loaded half of the perf tooling.
 - `src/atmosphere/noise.worker.ts`: cloud noise generated off the main thread.
 - `scripts/counts.mjs`: headless draw-call and triangle counts per viewpoint.
+- `scripts/foliage-counts.mjs`: headless plant / grass / tree draws, instances and triangles per pass, per preset and viewpoint.
 - `scripts/quantize-terrain.mjs`, `public/data/terrain.u16d.bin`: quantized terrain heights.
