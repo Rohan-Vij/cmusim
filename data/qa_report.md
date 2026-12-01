@@ -260,6 +260,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **Gates Center for Computer Science**: rest of the outline kept as mass
 - **Wean Hall**: parts cover only 6% of outline
 - **Wean Hall**: rest of the outline kept as mass
+- **Walking to the Sky**: standalone hero
 
 ## Hand-built models
 
@@ -270,3 +271,4 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Tepper School of Business: `models/tepper.glb` (hero `tepper`: {"iou": 0.9912, "roofMedian": 0.08, "tris": 31993, "calls": 17, "kb": 760.3})
 - TCS Hall: `models/tcs_hall.glb` (hero `tcs_hall`: {"iou": 0.8723, "roofMedian": 0.04, "tris": 9868, "calls": 21, "kb": 291.9})
 - Gates Center for Computer Science: `models/gates_hillman.glb` (hero `gates_hillman`: {"iou": 0.8755, "roofMedian": 0.02, "tris": 19720, "calls": 13, "kb": 463.8})
+- Walking to the Sky: `models/walking_to_the_sky.glb` (hero `walking_to_the_sky`: {"tris": 6602, "calls": 19, "kb": 116.1, "tipDist": 0.14, "axisAngleDiff": 0.68, "headResidualMax": 0.07})
