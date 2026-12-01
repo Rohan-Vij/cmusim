@@ -88,6 +88,12 @@ def main(kinds=("dem", "laz")):
     tiles = set()
     want = needed_tiles()
     print(f"terrain grid needs tile(s) {sorted(want)}")
+    have = {p.name for p in LIDAR_DIR.iterdir()}
+    prefix = {"dem": "USGS_OPR_", "laz": "USGS_LPC_"}
+    ext = {"dem": ".tif", "laz": ".laz"}
+    if all(any(n.startswith(prefix[k]) and n.endswith(f"{w}{ext[k]}") for n in have) for w in want for k in kinds)             and all(f"DSM_17TNE{w}.tif" in have or any(n.startswith("DSM_") and n.endswith(f"{w}.tif") for n in have) for w in want):
+        print("  have every tile (no download needed)")
+        return
     for kind, dataset in DATASETS.items():
         if kind not in kinds:
             continue
