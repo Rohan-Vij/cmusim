@@ -93,8 +93,9 @@ Terrain, buildings, models
 
 Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/groundcover.ts`: ground class map (4096² over the whole terrain: ≈0.24 m/px since the map expansion) and the procedural ground shader.
-- `src/landscape/grass.ts`: GPU grass tuft ring around the camera.
-- `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3).
+- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
+- `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
+  draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`).
 - `src/landscape/trees.ts`: stylized trees as one `THREE.LOD` per 64 m cell (`trees:cell:<x>,<y>`), each level
   instanced per tree kind. `src/landscape/season.ts`: phenology.
 - `src/landscape/farTrees.ts`: groups the 64 m tree cells into 256 m blocks; a block beyond `FAR_DIST` per preset draws
@@ -360,6 +361,7 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).
 - `scripts/counts.mjs`: headless draw-call, triangle and program counts per viewpoint × quality, with per-layer deltas.
+- `scripts/foliage-counts.mjs`: headless plant / grass / tree draws, instances and triangles per pass, per preset and viewpoint.
 - `scripts/quantize-terrain.mjs`: writes `public/data/terrain.u16d.bin` (quantized heights) from the pipeline's terrain.
 - `scripts/check-architecture.mjs`: keeps this file honest (`npm run check:arch`; `npm run check:arch:planned`
   accepts the paths under "Planned" while packages are in flight).

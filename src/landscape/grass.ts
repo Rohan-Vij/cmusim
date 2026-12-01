@@ -14,7 +14,8 @@ import { GLSL_NOISE } from './util';
  *
  * The ring is a 4 x 4 grid of patches (one draw each, own bounding sphere, frustum culled). The
  * middle 2 x 2 patches use 0.25 m cells, the outer ring 0.5 m cells (fewer, wider tufts where the
- * blades are already fading). Radius follows the quality preset (GRASS_QUALITY, 0 = off) and the
+ * blades are already fading). Radius follows the quality preset (GRASS_QUALITY, 0 = off), and so
+ * do the blades drawn per tuft (GRASS_BLADES: a draw range over the same tuft, no rebuild); the
  * ring hides when the camera is more than 25 m above the ground. update() is allocation-free.
  */
 const FINE = 0.25;
@@ -26,12 +27,17 @@ const MAX_ALT = 25;
 const PER_DRAW = 1 << 24;
 
 /** ring radius (m) per quality preset, read as GRASS_QUALITY[q] ?? GRASS_QUALITY.high */
-export const GRASS_QUALITY: Record<string, number> = { low: 0, medium: 12, high: 16, ultra: 19 };
+export const GRASS_QUALITY: Record<string, number> = { low: 0, medium: 10, high: 16, ultra: 19 };
 const grassRadius = (q: string) => GRASS_QUALITY[q] ?? GRASS_QUALITY.high;
+/** blades drawn per tuft (of TUFT_BLADES) per quality preset, read as GRASS_BLADES[q] ?? GRASS_BLADES.high */
+export const GRASS_BLADES: Record<string, number> = { low: 4, medium: 4, high: 6, ultra: 6 };
+const TUFT_BLADES = 6;
+/** vertices per blade (three triangles, non-indexed) */
+const BLADE_VERTS = 9;
 
 function tuftAttributes() {
   const pos: number[] = [], col: number[] = [], nrm: number[] = [];
-  const n = 6;
+  const n = TUFT_BLADES;
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI * 2 + k * 0.7;
     const ca = Math.cos(a), sa = Math.sin(a);
@@ -174,6 +180,8 @@ export class GrassRing {
 
   /** ring radius for a quality preset (0 hides the ring); keeps every geometry, only re-lays the patches */
   setQuality(quality: string) {
+    const blades = Math.min(TUFT_BLADES, Math.max(1, Math.round(GRASS_BLADES[quality] ?? GRASS_BLADES.high)));
+    for (const p of this.patches) p.mesh.geometry.setDrawRange(0, blades * BLADE_VERTS);
     this.setRadius(grassRadius(quality));
   }
 
