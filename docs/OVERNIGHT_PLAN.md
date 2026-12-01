@@ -1,0 +1,43 @@
+# Overnight execution plan (2026-11-30 → 2026-12-01 09:00 PST)
+
+The source of truth for the unattended run. `docs/BACKLOG.md` lists *what* to do; this file says *how, in what order,
+who owns which files, and what "done" means*. The lead (main session) keeps it updated as phases finish.
+
+## Ground rules (all agents)
+- Renders: one machine-wide lock with 3 slots (`scripts/render-lock.mjs`). Every headless shot, Blender render and
+  real-GPU Chrome session holds a slot. Never measure fps headlessly. Test game logic by stepping it in code (`scripts/probe.mjs`).
+- Parallel code agents work in **worktrees of the cmusim repo** (`git -C <repo> worktree add ../.cmusim-wt/<id> -b <branch> main`,
+  with a node_modules junction to the main checkout). Never use the harness `isolation: worktree`: it clones the parent `code` repo.
+- Each code package owns an explicit file list. Shared integration points (`src/main.ts`, `src/data.ts`, `index.html`) are edited
+  by the integrator only; packages expose functions instead.
+- Commits: clear messages, no AI mentions. Keep `tsc --noEmit` and `npm run build` green.
+- Data agents (landscape specs, hero buildings) never edit shared outputs (`public/data/*`, `data/overrides.json`). The lead or a
+  serialized integrate step rebuilds and commits those.
+
+## Phase A: perf-pass (running)
+Profile → plan → packages → integrate → verify. When it finishes, the lead reads its verdicts, fixes anything blocking, and
+records the new architecture (manifest? chunking? entity loop?) under "Architecture after perf-pass" below.
+
+## Phase B: hero buildings (starts when perf profiling ends; runs all night)
+`tools/workflows/model-buildings.js`, 3 lanes, in the order listed in BACKLOG.md. Each building goes massing → facades →
+review → fix/export → serialized integrate.
+Done means: lidar tolerant IoU ≥ 0.97, roof median ≤ 0.15 m, p95 ≤ 1.0 m, model-only beyond 1 m = 0, REVIEW.md high/medium
+defects fixed, glb loads in the app, a collision walk stops at a wall, and one eye-level screenshot looks right.
+
+## Phase C: code packages (after perf-pass merges; in parallel worktrees)
+| # | Package | Owns (adjust to the post-perf architecture) | Done means |
+|---|---|---|---|
+| C1 | Feedback tagging tool | `src/debug/feedback*.ts`, `vite.config.ts` (dev endpoint), `data/feedback/`, `tools/skills/triage-feedback/` | In-app: aim + key → highlight + identify any mesh (building part, landscape object id, tree id, model mesh, terrain), comment box, saved to `data/feedback/*.jsonl` through the dev server (download fallback). A probe test creates and exports one entry. The skill reads the entries and proposes or makes fixes. |
+| C2 | Ground transitions + curbs | `src/groundcover.ts`, ground shader chunk, `pipeline/build_ground.py` | Anti-aliased surface edges at any angle (sidewalk/road/grass/paths), finer near the camera. Continuous curbs with rounded returns and ramps at crosswalks. Before/after screenshots at 3 spots (Forbes at Tepper, the Morewood corner, an angled path on the quad). |
+| C3 | Foliage budget | plant scatter + grass modules only | Measurable fps gain on the real GPU at low/medium. Trees untouched. |
+| C4 | The Cut | `data/landscape/the_cut.json`, sculpture asset (Blender, headless) + string-light feature in the tree renderer | The sculpture at its lidar-verified position. Night shot shows the string-lit trees on the Cut. |
+| C5 | Sign text | text rendering module, the `text` schema field, SIGN_<n> support for hero models | Named signs show real wording. A spot check of 5 signs matches imagery. |
+| C6 | Map expansion | `pipeline/config.py` (AOI centre + size), `pipeline/rasters.py`, terrain chunking if not already done by perf-pass | AOI covers the main campus. `npm run data` is clean. Load time and fps are within the perf budget. |
+
+C6 runs after C2 (both touch ground generation). After C6 come more building lanes and landscape areas for the main campus.
+
+## Architecture after perf-pass
+_(fill in when Phase A finishes)_
+
+## Status log
+- 23:45: perf-pass running (profiling). Blender helpers and the model-buildings workflow committed. Backlog written.
