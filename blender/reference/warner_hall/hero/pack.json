@@ -1,0 +1,84 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\warner_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\warner_hall.glb",
+ "inputKb": 471.9,
+ "kb": 177.7,
+ "meshes": 8,
+ "primitives": 12,
+ "tris": 6858,
+ "materials": 12,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_FanGrille",
+  "MAT_GlassBronze",
+  "MAT_GlassStorefront",
+  "MAT_Joint",
+  "MAT_MeshScreen",
+  "MAT_MetalDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlass_Bronze",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 133,
+  "meshes": 75,
+  "primitives": 152,
+  "tris": 6858,
+  "materials": 12
+ },
+ "proxies": {
+  "COLLIDER_WARNER_HALL": {
+   "role": "collider",
+   "tris": 496,
+   "primitives": 1
+  },
+  "SHADOW_WARNER_HALL": {
+   "role": "shadow",
+   "tris": 372,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 3,
+  "open": 164,
+  "punched": 20
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6858,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 12,
+   "was": 12,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6858,
+   "was": 6858,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WARNER_HALL",
+   "value": 372,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WARNER_HALL",
+   "value": 496,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,38 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\warner_hall.raw.glb",
+ "objects": 133,
+ "triangles": 6858,
+ "materials": 12,
+ "proxies": {
+  "SHADOW_WARNER_HALL": {
+   "name": "SHADOW_WARNER_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 372,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 372,
+   "ok": true
+  },
+  "COLLIDER_WARNER_HALL": {
+   "name": "COLLIDER_WARNER_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 34,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 496,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "tris": 496,
+   "ok": true
+  }
+ },
+ "kb": 471.9,
+ "ok": true,
+ "slug": "warner_hall",
+ "command": "export"
+}
