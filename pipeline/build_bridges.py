@@ -94,14 +94,15 @@ def main():
                 if len(idx) >= 3:
                     z = float(np.median(bz[idx])); src17 += 1
             if z is None and kd1 is not None:
-                # bridge decks over valleys are often unclassified: take the deck-ish surface, i.e. the
-                # lowest dense cluster of returns that is still well above the valley floor near the line
-                idx = kd1.query_ball_point([x, y], 1.5)
+                # Unclassified decks (e.g. the Pausch footbridge, which also sits ~3 m off its OSM way):
+                # take elevated returns (>2 m above bare earth) within 4 m and use their lower quartile —
+                # the deck surface, below railings / lights / overhanging trees. Lawn points are < 2 m HAG.
+                idx = kd1.query_ball_point([x, y], 4.0)
                 if idx:
-                    cand = pts["z"][idx]
-                    cand = cand[(cand > lin[i] - 1.5) & (cand < lin[i] + 3.0)]
-                    if len(cand) >= 3:
-                        z = float(np.percentile(cand, 30))
+                    hag = pts["hag"][idx]
+                    cand = pts["z"][idx][hag > 2.0]
+                    if len(cand) >= 5:
+                        z = float(np.percentile(cand, 25))
             zs.append(lin[i] if z is None else z)
         zs = median_filter(np.array(zs), size=5, mode="nearest")
         # never sink into the abutments

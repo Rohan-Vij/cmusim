@@ -1,0 +1,1068 @@
+{
+ "area": "gates_purnell",
+ "title": "Gates and Hillman Centers, Purnell Center and Newell-Simon",
+ "boundary": [
+  [
+   -35,
+   -150
+  ],
+  [
+   155,
+   -150
+  ],
+  [
+   155,
+   -250
+  ],
+  [
+   -35,
+   -250
+  ]
+ ],
+ "references": [
+  "Google Maps 3D top-down (2026 imagery) at 200 m, 90 m and 57 m over the bridge lawn, garage yard and NSH-Gates valley",
+  "Google Maps 3D obliques from S, N, E, W (110 m) and low obliques from S (sunken court / wooded slope), N (court + Purnell-Hillman drive), W (NSH yard)",
+  "Street View Sep 2023 in the Gates garage yard (52.6, -222.2), headings 30/120/240/330",
+  "User photospheres: on the Pausch Bridge (124.8, -199.7, Jun 2019 / Aug 2022) and under the bridge's Purnell end (128.7, -186.7)",
+  "USGS 2024 lidar DEM/DSM profiles (sunken-court walls, bridge deck, stairs, slope Gates-Purnell)",
+  "OSM ground (paths, steps, service roads, pitch, entrances, bike parking) from context.json / osm.json"
+ ],
+ "notes": "Bridge lawn plateau (z~4.6) between Gates and Purnell under the Randy Pausch bridge; red 9x18 m hard court on the OSM pitch outline (white line layout assumed volleyball-style; no net type). Lidar 'trees' along y -197..-201 were the bridge deck and t148/t149/t142 the wall edge (removed); the bridge itself (deck z~16-17.8, x 97..141, teal glass parapets) is NOT modelled -- needs a structure. South of the curved walk a ~5.5 m concrete wall (garage ventilation openings in its face) drops to a sunken walk at z~-1 that continues west past the Tartan Bike Project to the garage yard; parapet ~1 m above the lawn assumed; terrain mesh can't be cut, so the 1 m DEM slope band sits behind the parapet. Wean north drive: 3-4 m retaining wall between the lower NSH drive (z~-8) and the upper Wean drive/walk (z~-4) from lidar; railing on top unknown. Robotics highbay island (planted, z~-2.6) and its low east wall from lidar + one oblique. Gates loading yard south of the 'Gates Center' part paved (OSM leaves a gap). The elevated walk from the north (x~43) into Gates' west entrance (deck z~3.8) is a bridge in reality; only the OSM draped path exists. NSH east stair: OSM position, DEM rise ~6.7 m; riser count and landings estimated (canopy hides it). Doherty north stair: flight placed on the steep DEM stretch, risers estimated. Gates-Purnell slope bed: species unknown (dense dark shrubs/groundcover). Hillman-Purnell service drive asphalt continues north into hamburg_smith. Lamp/sign in the garage yard from one Street View pano (+-3 m). Red chairs from a user photosphere (+-3 m). NSH north entrance bench/bike racks from OSM nodes (counts guessed). Not modelled: dumpsters, garage gate arm, parked vehicles. No emergency phones seen in this area.",
+ "surfaces": [
+  {
+   "id": "bridge_lawn_n",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     91.2,
+     -203.9
+    ],
+    [
+     89.0,
+     -205.4
+    ],
+    [
+     103.0,
+     -203.1
+    ],
+    [
+     117.4,
+     -200.7
+    ],
+    [
+     121.2,
+     -201.0
+    ],
+    [
+     124.7,
+     -202.4
+    ],
+    [
+     126.8,
+     -204.3
+    ],
+    [
+     128.7,
+     -207.2
+    ],
+    [
+     129.6,
+     -207.4
+    ],
+    [
+     131.0,
+     -190.4
+    ],
+    [
+     126.0,
+     -191.5
+    ],
+    [
+     121.7,
+     -190.0
+    ],
+    [
+     109.0,
+     -176.6
+    ],
+    [
+     104.8,
+     -172.4
+    ],
+    [
+     98.9,
+     -175.9
+    ],
+    [
+     98.4,
+     -177.9
+    ],
+    [
+     94.4,
+     -192.6
+    ],
+    [
+     79.5,
+     -190.3
+    ],
+    [
+     78.6,
+     -192.0
+    ],
+    [
+     77.4,
+     -194.2
+    ]
+   ]
+  },
+  {
+   "id": "bridge_lawn_s",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     89.3,
+     -208.4
+    ],
+    [
+     103.0,
+     -206.0
+    ],
+    [
+     117.9,
+     -203.5
+    ],
+    [
+     120.5,
+     -203.7
+    ],
+    [
+     123.4,
+     -204.9
+    ],
+    [
+     125.5,
+     -207.3
+    ],
+    [
+     126.0,
+     -210.5
+    ],
+    [
+     125.5,
+     -217.5
+    ],
+    [
+     119.6,
+     -218.6
+    ],
+    [
+     119.4,
+     -213.4
+    ],
+    [
+     110.0,
+     -212.0
+    ],
+    [
+     100.0,
+     -210.4
+    ],
+    [
+     88.8,
+     -209.0
+    ]
+   ]
+  },
+  {
+   "id": "gates_terrace_lawn",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     79.5,
+     -190.3
+    ],
+    [
+     94.4,
+     -192.6
+    ],
+    [
+     98.4,
+     -177.9
+    ],
+    [
+     85.6,
+     -174.9
+    ],
+    [
+     79.0,
+     -184.3
+    ],
+    [
+     78.2,
+     -189.1
+    ],
+    [
+     79.9,
+     -189.5
+    ]
+   ]
+  },
+  {
+   "id": "court",
+   "type": "concrete",
+   "pattern": "none",
+   "colour": "#a8434a",
+   "polygon": [
+    [
+     101.23,
+     -183.11
+    ],
+    [
+     114.31,
+     -196.9
+    ],
+    [
+     121.27,
+     -190.29
+    ],
+    [
+     108.19,
+     -176.5
+    ]
+   ]
+  },
+  {
+   "id": "garage_island_lawn",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     60.6,
+     -229.2
+    ],
+    [
+     59.6,
+     -228.7
+    ],
+    [
+     58.9,
+     -227.8
+    ],
+    [
+     58.5,
+     -226.7
+    ],
+    [
+     58.5,
+     -225.9
+    ],
+    [
+     58.7,
+     -225.0
+    ],
+    [
+     59.2,
+     -224.3
+    ],
+    [
+     60.1,
+     -223.6
+    ],
+    [
+     62.5,
+     -222.8
+    ],
+    [
+     67.9,
+     -218.5
+    ],
+    [
+     73.8,
+     -207.5
+    ],
+    [
+     76.6,
+     -211.0
+    ],
+    [
+     79.4,
+     -213.4
+    ],
+    [
+     79.6,
+     -219.0
+    ],
+    [
+     79.2,
+     -223.6
+    ],
+    [
+     79.2,
+     -234.6
+    ]
+   ]
+  },
+  {
+   "id": "gates_loading_yard",
+   "type": "asphalt",
+   "polygon": [
+    [
+     43.5,
+     -204.7
+    ],
+    [
+     55.0,
+     -207.3
+    ],
+    [
+     60.3,
+     -210.2
+    ],
+    [
+     64.0,
+     -212.1
+    ],
+    [
+     60.0,
+     -218.0
+    ],
+    [
+     50.0,
+     -218.5
+    ],
+    [
+     45.5,
+     -216.0
+    ]
+   ]
+  },
+  {
+   "id": "gates_purnell_slope_bed",
+   "type": "planting",
+   "density": 0.7,
+   "mix": {
+    "shrub": 3,
+    "groundcover": 2,
+    "grass": 1
+   },
+   "polygon": [
+    [
+     102.9,
+     -170.8
+    ],
+    [
+     110.5,
+     -161.0
+    ],
+    [
+     118.0,
+     -162.0
+    ],
+    [
+     126.0,
+     -164.5
+    ],
+    [
+     137.1,
+     -168.8
+    ],
+    [
+     131.0,
+     -190.4
+    ],
+    [
+     126.0,
+     -191.5
+    ],
+    [
+     121.7,
+     -190.0
+    ],
+    [
+     109.0,
+     -176.6
+    ],
+    [
+     104.8,
+     -172.4
+    ]
+   ]
+  },
+  {
+   "id": "hillman_purnell_drive",
+   "type": "asphalt",
+   "polygon": [
+    [
+     105.5,
+     -152.5
+    ],
+    [
+     114.9,
+     -155.2
+    ],
+    [
+     118.0,
+     -162.0
+    ],
+    [
+     126.0,
+     -164.5
+    ],
+    [
+     137.1,
+     -168.8
+    ],
+    [
+     139.7,
+     -159.5
+    ],
+    [
+     142.6,
+     -150.0
+    ],
+    [
+     105.0,
+     -150.0
+    ]
+   ]
+  },
+  {
+   "id": "tbp_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     73.8,
+     -207.5
+    ],
+    [
+     80.0,
+     -210.9
+    ],
+    [
+     85.4,
+     -213.6
+    ],
+    [
+     86.2,
+     -216.2
+    ],
+    [
+     79.4,
+     -213.4
+    ],
+    [
+     76.6,
+     -211.0
+    ]
+   ]
+  },
+  {
+   "id": "sunken_court_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     85.4,
+     -213.6
+    ],
+    [
+     88.5,
+     -211.3
+    ],
+    [
+     94.0,
+     -211.6
+    ],
+    [
+     100.0,
+     -212.0
+    ],
+    [
+     104.0,
+     -212.4
+    ],
+    [
+     108.0,
+     -213.2
+    ],
+    [
+     112.0,
+     -213.8
+    ],
+    [
+     118.0,
+     -213.9
+    ],
+    [
+     118.2,
+     -216.6
+    ],
+    [
+     110.0,
+     -216.0
+    ],
+    [
+     100.0,
+     -215.0
+    ],
+    [
+     90.0,
+     -214.6
+    ],
+    [
+     86.2,
+     -216.2
+    ]
+   ]
+  },
+  {
+   "id": "robotics_island_bed",
+   "type": "mulch",
+   "density": 0.3,
+   "mix": {
+    "shrub": 2,
+    "yew": 1,
+    "fern": 1
+   },
+   "polygon": [
+    [
+     26.8,
+     -195.5
+    ],
+    [
+     33.0,
+     -193.5
+    ],
+    [
+     40.6,
+     -196.5
+    ],
+    [
+     42.0,
+     -199.5
+    ],
+    [
+     43.0,
+     -204.6
+    ],
+    [
+     38.9,
+     -222.3
+    ],
+    [
+     36.6,
+     -224.5
+    ],
+    [
+     22.4,
+     -227.7
+    ],
+    [
+     19.9,
+     -227.1
+    ],
+    [
+     18.8,
+     -224.2
+    ]
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "sunken_court_wall_n",
+   "type": "retaining_wall",
+   "material": "concrete",
+   "width": 0.45,
+   "height": 6.3,
+   "path": [
+    [
+     88.8,
+     -211.4
+    ],
+    [
+     94.0,
+     -211.7
+    ],
+    [
+     100.0,
+     -212.1
+    ],
+    [
+     104.0,
+     -212.5
+    ],
+    [
+     108.0,
+     -213.3
+    ]
+   ]
+  },
+  {
+   "id": "sunken_court_wall_ne",
+   "type": "retaining_wall",
+   "material": "concrete",
+   "width": 0.45,
+   "height": 5.4,
+   "path": [
+    [
+     108.0,
+     -213.3
+    ],
+    [
+     112.0,
+     -213.9
+    ],
+    [
+     118.0,
+     -214.0
+    ]
+   ]
+  },
+  {
+   "id": "sunken_court_wall_e",
+   "type": "retaining_wall",
+   "material": "concrete",
+   "width": 0.45,
+   "height": 4.6,
+   "path": [
+    [
+     118.0,
+     -214.0
+    ],
+    [
+     118.1,
+     -216.0
+    ]
+   ]
+  },
+  {
+   "id": "garage_island_curb",
+   "type": "curb",
+   "colour": "#d8b131",
+   "height": 0.18,
+   "width": 0.25,
+   "path": [
+    [
+     79.2,
+     -234.6
+    ],
+    [
+     60.6,
+     -229.2
+    ],
+    [
+     59.6,
+     -228.7
+    ],
+    [
+     58.9,
+     -227.8
+    ],
+    [
+     58.5,
+     -226.7
+    ],
+    [
+     58.5,
+     -225.9
+    ],
+    [
+     58.7,
+     -225.0
+    ],
+    [
+     59.2,
+     -224.3
+    ],
+    [
+     60.1,
+     -223.6
+    ],
+    [
+     62.5,
+     -222.8
+    ],
+    [
+     67.9,
+     -218.5
+    ],
+    [
+     73.8,
+     -207.5
+    ]
+   ]
+  },
+  {
+   "id": "doherty_drive_curb",
+   "type": "curb",
+   "colour": "#d8b131",
+   "height": 0.18,
+   "width": 0.25,
+   "path": [
+    [
+     41.2,
+     -229.0
+    ],
+    [
+     62.0,
+     -234.8
+    ],
+    [
+     84.6,
+     -241.0
+    ]
+   ]
+  },
+  {
+   "id": "robotics_island_wall",
+   "type": "retaining_wall",
+   "material": "concrete",
+   "width": 0.35,
+   "height": 2.1,
+   "path": [
+    [
+     42.6,
+     -200.5
+    ],
+    [
+     43.6,
+     -204.8
+    ],
+    [
+     42.2,
+     -210.6
+    ]
+   ]
+  },
+  {
+   "id": "wean_drive_wall_w",
+   "type": "retaining_wall",
+   "material": "concrete",
+   "width": 0.4,
+   "height": 3.8,
+   "path": [
+    [
+     -35.0,
+     -220.8
+    ],
+    [
+     -30.0,
+     -221.6
+    ],
+    [
+     -26.0,
+     -222.6
+    ]
+   ]
+  },
+  {
+   "id": "wean_drive_wall_e",
+   "type": "retaining_wall",
+   "material": "concrete",
+   "width": 0.4,
+   "height": 3.4,
+   "path": [
+    [
+     -26.0,
+     -222.6
+    ],
+    [
+     -20.0,
+     -224.1
+    ],
+    [
+     -16.0,
+     -225.3
+    ]
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "nsh_east_stair_upper",
+   "bottom": [
+    [
+     30.67,
+     -159.65
+    ],
+    [
+     31.93,
+     -160.95
+    ]
+   ],
+   "top": [
+    [
+     34.07,
+     -156.35
+    ],
+    [
+     35.33,
+     -157.65
+    ]
+   ],
+   "risers": 6,
+   "material": "concrete",
+   "handrails": "both"
+  },
+  {
+   "id": "nsh_east_stair",
+   "bottom": [
+    [
+     26.35,
+     -175.1
+    ],
+    [
+     28.45,
+     -175.7
+    ]
+   ],
+   "top": [
+    [
+     30.55,
+     -159.7
+    ],
+    [
+     32.65,
+     -160.3
+    ]
+   ],
+   "risers": 42,
+   "material": "concrete",
+   "handrails": "both",
+   "cheeks": true,
+   "landings": [
+    {
+     "after": 14,
+     "depth": 1.5
+    },
+    {
+     "after": 28,
+     "depth": 1.5
+    }
+   ]
+  },
+  {
+   "id": "doherty_north_stair",
+   "bottom": [
+    [
+     122.0,
+     -244.9
+    ],
+    [
+     122.8,
+     -242.7
+    ]
+   ],
+   "top": [
+    [
+     133.4,
+     -249.2
+    ],
+    [
+     134.2,
+     -247.0
+    ]
+   ],
+   "risers": 31,
+   "material": "concrete",
+   "handrails": "both",
+   "landings": [
+    {
+     "after": 15,
+     "depth": 1.8
+    }
+   ]
+  }
+ ],
+ "ramps": [],
+ "markings": [
+  {
+   "id": "court_outline",
+   "path": [
+    [
+     101.79,
+     -183.27
+    ],
+    [
+     114.18,
+     -196.33
+    ],
+    [
+     120.71,
+     -190.13
+    ],
+    [
+     108.32,
+     -177.07
+    ]
+   ],
+   "closed": true,
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "court_centre",
+   "colour": "white",
+   "width": 0.05,
+   "path": [
+    [
+     107.99,
+     -189.8
+    ],
+    [
+     114.51,
+     -183.6
+    ]
+   ]
+  },
+  {
+   "id": "court_attack_a",
+   "colour": "white",
+   "width": 0.05,
+   "path": [
+    [
+     110.05,
+     -191.97
+    ],
+    [
+     116.58,
+     -185.78
+    ]
+   ]
+  },
+  {
+   "id": "court_attack_b",
+   "colour": "white",
+   "width": 0.05,
+   "path": [
+    [
+     105.92,
+     -187.62
+    ],
+    [
+     112.45,
+     -181.43
+    ]
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "id": "garage_island_lamp",
+   "type": "lamp",
+   "x": 65.5,
+   "y": -225.3,
+   "heading": 240
+  },
+  {
+   "id": "garage_sign",
+   "type": "street_sign",
+   "x": 69.8,
+   "y": -215.2,
+   "heading": 230
+  },
+  {
+   "id": "nsh_service_bikes",
+   "type": "bike_rack",
+   "x": 23.6,
+   "y": -186.6,
+   "heading": 110,
+   "count": 3
+  },
+  {
+   "id": "wean_north_bike_loops",
+   "type": "bike_rack",
+   "x": -29.3,
+   "y": -236.2,
+   "heading": 344,
+   "count": 8
+  },
+  {
+   "id": "red_chair_1",
+   "type": "chair",
+   "x": 122.8,
+   "y": -195.5,
+   "heading": 20,
+   "colour": "#c23b3b"
+  },
+  {
+   "id": "red_chair_2",
+   "type": "chair",
+   "x": 124.5,
+   "y": -195.0,
+   "heading": 20,
+   "colour": "#c23b3b"
+  },
+  {
+   "id": "red_chair_3",
+   "type": "chair",
+   "x": 126.0,
+   "y": -194.0,
+   "heading": 20,
+   "colour": "#c23b3b"
+  },
+  {
+   "id": "nsh_north_bench",
+   "type": "bench",
+   "x": 0.6,
+   "y": -155.1,
+   "heading": 284
+  },
+  {
+   "id": "nsh_north_bikes_w1",
+   "type": "bike_rack",
+   "x": -7.6,
+   "y": -154.1,
+   "heading": 104,
+   "count": 2
+  },
+  {
+   "id": "nsh_north_bikes_w2",
+   "type": "bike_rack",
+   "x": -7.0,
+   "y": -151.6,
+   "heading": 104,
+   "count": 2
+  },
+  {
+   "id": "nsh_north_bikes_e1",
+   "type": "bike_rack",
+   "x": -1.1,
+   "y": -155.7,
+   "heading": 284,
+   "count": 2
+  },
+  {
+   "id": "nsh_north_bikes_e2",
+   "type": "bike_rack",
+   "x": -0.6,
+   "y": -153.1,
+   "heading": 284,
+   "count": 2
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t180",
+   "t178",
+   "t177",
+   "t172",
+   "t181",
+   "t86",
+   "t141",
+   "t196",
+   "t209",
+   "t218",
+   "t175",
+   "t204",
+   "t149",
+   "t148",
+   "t142"
+  ],
+  "edit": [],
+  "add": []
+ }
+}
