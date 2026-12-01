@@ -91,9 +91,13 @@ export class Atmosphere {
   private readonly tmpC = new THREE.Color();
   private readonly particleLight = new THREE.Color();
   private readonly twilight = new THREE.Color();
-  private readonly cityGlow = new THREE.Color(1.0, 0.56, 0.3); // sodium/LED mix over Pittsburgh
+  private readonly horView = new THREE.Color();
+  private readonly viewDir = new THREE.Vector3();
+  private readonly cityGlow = new THREE.Color(1.0, 0.62, 0.4); // sodium/LED mix over Pittsburgh
   private readonly groundAlbedo = new THREE.Color(0x6d6450);
   private cloudBase = 1500;
+  private seasonDay = -1;
+  private seasonT = 10;
   private labelTemp = NaN;
   private labelMode = '';
   private labelLive = false;
@@ -356,9 +360,13 @@ export class Atmosphere {
   }
 
   private seasonalTemp(): number {
-    const w = nyWallClock(this.simMs);
-    // Pittsburgh monthly mean, rough
-    return [-2, 0, 4, 11, 16, 21, 23, 22, 18, 12, 6, 1][w.mo - 1];
+    // Pittsburgh monthly mean, rough; month cached per sim-day (Intl allocates)
+    const day = Math.floor(this.simMs / 86400000);
+    if (day !== this.seasonDay) {
+      this.seasonDay = day;
+      this.seasonT = [-2, 0, 4, 11, 16, 21, 23, 22, 18, 12, 6, 1][nyWallClock(this.simMs).mo - 1];
+    }
+    return this.seasonT;
   }
 
   private computeLighting(c: WeatherParams, el: number, surfDt: number, temp: number) {
@@ -373,6 +381,12 @@ export class Atmosphere {
     }
     const k = SKY_SCALE / (HORIZON_DIRS.length / 3);
     this.hor.setRGB(hr * k, hg * k, hb * k);
+    // horizon in the viewing direction: fog matches the sky behind what you're looking at
+    this.camera.getWorldDirection(this.viewDir);
+    const vl = Math.hypot(this.viewDir.x, this.viewDir.z) || 1;
+    const ce = Math.cos(4 * Math.PI / 180);
+    skyRadiance(this.viewDir.x / vl * ce, Math.sin(4 * Math.PI / 180), this.viewDir.z / vl * ce, s.x, s.y, s.z, this.rad);
+    this.horView.setRGB(this.rad[0] * SKY_SCALE, this.rad[1] * SKY_SCALE, this.rad[2] * SKY_SCALE);
 
     // ---- direct sun: Kasten–Young air mass + wavelength-dependent extinction
     const elc = Math.max(el, -0.5);
@@ -447,7 +461,7 @@ export class Atmosphere {
     // ---- fog
     env.fogDensity = this.fogDensityFor(c);
     // colour: clear-sky horizon → overcast grey → night glow
-    env.fogColor.copy(this.hor).multiplyScalar(0.92).add(this.twilight);
+    env.fogColor.copy(this.hor).lerp(this.horView, 0.65).multiplyScalar(0.92).add(this.twilight);
     const fogLum = daylight * (0.75 - 0.55 * dark) * (1 + 0.35 * haze);
     this.ovc.setRGB(0.9, 0.93, 0.96).multiplyScalar(fogLum * (1.05 - 0.3 * (rain + snow * 0.2)) + snow * 0.08 * daylight);
     env.fogColor.lerp(this.ovc, Math.max(Math.pow(cover, 1.5), haze));
@@ -459,7 +473,7 @@ export class Atmosphere {
 
     // ---- exposure: a gentle eye adaptation toward dim scenes
     const sceneLum = env.ambientIntensity * 0.5 + env.sunIntensity * Math.max(0.15, sinEl) * 0.5;
-    env.exposure = THREE.MathUtils.clamp(0.9 * Math.pow(1.6 / Math.max(sceneLum, 0.02), 0.22), 0.82, 2.2);
+    env.exposure = THREE.MathUtils.clamp(0.9 * Math.pow(1.6 / Math.max(sceneLum, 0.02), 0.19), 0.82, 2.1);
   }
 
   private fogDensityFor(c: WeatherParams): number {
@@ -511,7 +525,7 @@ export class Atmosphere {
     const low = u.uCloudAmbLow.value.copy(ambSky).multiplyScalar(0.32 * (1 - 0.75 * env.night))
       .add(this.particleLight.copy(env.groundColor).multiplyScalar(0.25 * env.sunIntensity * Math.max(0, env.sunDir.y)));
     low.lerp(this.particleLight.copy(ambSky).multiplyScalar((1.0 - 0.45 * c.dark) * (1 - 0.6 * env.night)), Math.pow(c.cover, 2));
-    const glow = (0.006 + 0.03 * c.cover) * env.night;
+    const glow = (0.01 + 0.04 * c.cover) * env.night;
     low.r += this.cityGlow.r * glow; low.g += this.cityGlow.g * glow; low.b += this.cityGlow.b * glow;
 
     // night sky

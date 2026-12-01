@@ -82,7 +82,7 @@ export class Lightning {
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       name: 'LightningBolt', vertexShader: vert, fragmentShader: frag,
       uniforms: { uFlash: { value: 0 } },
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide,
     }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 5;

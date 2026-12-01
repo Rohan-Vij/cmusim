@@ -144,8 +144,8 @@ export class WeatherPanel {
       b.classList.toggle('live', a.live);
     });
     const w = nyWallClock(a.simTime);
-    const speed = a.realClock ? 'real time' : a.timeScale === 0 ? 'paused' : `${a.timeScale}×`;
-    this.q('[data-k=clock]').textContent = `${pad(w.h)}:${pad(w.mi)} · ${MONTHS[w.mo - 1]} ${w.d} · ${speed}`;
+    const speed = a.realClock ? '' : a.timeScale === 0 ? ' · paused' : ` · ${a.timeScale}×`;
+    this.q('[data-k=clock]').textContent = `${pad(w.h)}:${pad(w.mi)} · ${MONTHS[w.mo - 1]} ${w.d}${speed}`;
     if (!this.sliding) this.q<HTMLInputElement>('[data-k=slider]').value = String(w.h * 60 + w.mi);
     this.q('[data-now]').classList.toggle('on', a.realClock);
     this.panel.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) =>

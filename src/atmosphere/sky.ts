@@ -85,7 +85,7 @@ vec3 cloudColumn(vec2 xz, float lod) {
   float shape = mix(n.r, 0.42 + 0.58 * n.r, strat);
   float e = shape - (1.0 - cover);
   // billows and fine detail erode the silhouettes
-  e += (n.b - 0.5) * mix(0.16, 0.05, strat) + (d.a - 0.55) * mix(0.09, 0.04, strat);
+  e += (n.b - 0.5) * mix(0.16, 0.05, strat) + (d.a - 0.55) * mix(0.05, 0.03, strat);
   float top = clamp(e * mix(3.0, 2.4, strat), 0.0, 1.0);
   top = mix(top, clamp(0.45 + e * 0.8 + (d.g - 0.5) * 0.3, 0.0, 1.0), strat * smoothstep(0.0, 0.08, e));
   float base = strat * (0.04 + 0.22 * d.g * d.g);
@@ -96,9 +96,9 @@ float cloudInside(vec3 c, float h) { return min(c.y - h, h - c.x); }
 // same, plus height-varying billows so column sides don't read as extruded curtains
 float cloudS(vec2 xz, float h, float lod) {
   float s = cloudInside(cloudColumn(xz, lod), h);
-  vec2 uv = (xz - uCloudOffset) * uCloudB.z * 6.0 + h * vec2(0.53, 0.29);
-  float b = textureLod(uNoise, uv, lod + 1.0).a;
-  return s + (b - 0.5) * mix(0.22, 0.08, uCloudA.y);
+  vec2 uv = (xz - uCloudOffset) * uCloudB.z * 3.0 + h * vec2(0.19, 0.11);
+  float b = textureLod(uNoise, uv, lod + 0.5).b;
+  return s + (b - 0.5) * mix(0.07, 0.03, uCloudA.y);
 }
 
 // returns premultiplied cloud colour (rgb) and opacity (a); dist = distance to cloud base
@@ -109,54 +109,55 @@ vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
   float base = uCloudB.x, thick = uCloudB.y;
   float dy = max(dir.y, 0.012);
   float t0 = base / dy;
-  float len = min(thick / dy, thick * 3.0);
+  // near the zenith the slab is short: cap the march by its vertical extent, not a long horizontal one
+  float len = min(thick / dy, thick * 2.0);
   dist = t0;
-  const int STEPS = 14;
+  const int STEPS = 20;
   float dt = len / float(STEPS);
   // texture LOD from the pixel footprint on the layer (grazing angles stretch it)
   float lod = log2(max(1.0, t0 * uCloudB.w / dy * uCloudB.z * 256.0));
 
-  // 1) find the first entry into the heightfield (like parallax occlusion mapping), refine linearly
-  float tHit = -1.0;
-  float prev = -1.0;
-  vec3 col0 = vec3(0.0);
-  float hHit = 0.0;
-  for (int i = 0; i <= STEPS; i++) {
-    float t = t0 + float(i) * dt;
+  // 1) march the heightfield with a soft occupancy; the transmittance-weighted mean depth is
+  //    the "surface" we shade (continuous, so no slicing contours or hit/miss stripes)
+  float dark = uCloudA.z;
+  float kExt = mix(0.010, 0.022, dark);
+  float T = 1.0, tAcc = 0.0, wAcc = 0.0;
+  for (int i = 0; i < STEPS; i++) {
+    float t = t0 + (float(i) + 0.5 + (jitter - 0.5) * 0.5) * dt;
     float h = (dir.y * t - base) / thick;
-    float s = cloudS(dir.xz * t, h, lod);
-    if (s > 0.0) {
-      float f = i == 0 ? 0.0 : prev / (prev - s);
-      tHit = i == 0 ? t0 : t - dt + f * dt;
-      hHit = (dir.y * tHit - base) / thick;
-      col0 = cloudColumn(dir.xz * tHit, lod);
-      break;
-    }
-    prev = s;
+    float occ = smoothstep(-0.05, 0.12, cloudS(dir.xz * t, h, lod));
+    float a = 1.0 - exp(-occ * kExt * dt);
+    tAcc += T * a * t;
+    wAcc += T * a;
+    T *= 1.0 - a;
+    if (T < 0.02) break;
   }
-  if (tHit < 0.0) return vec4(0.0);
+  if (wAcc < 0.004) return vec4(0.0);
+  float tHit = tAcc / wAcc;
+  float hHit = clamp((dir.y * tHit - base) / thick, 0.0, 1.0);
+  vec3 col0 = cloudColumn(dir.xz * tHit, lod);
   dist = tHit;
 
-  // 2) opacity from the path length through the column; soft where the ray only grazes it
-  float dark = uCloudA.z;
+  // 2) opacity: what the march accumulated, firmed up by the full path through the column
   float colT = max(col0.y - col0.x, 0.0) * thick;
   float pathT = min(colT / max(dy, 0.2), 3000.0);
-  float tMid = tHit + dt * 0.5;
-  float sMid = cloudS(dir.xz * tMid, (dir.y * tMid - base) / thick, lod);
-  float alpha = (1.0 - exp(-pathT * mix(0.012, 0.03, dark))) * smoothstep(-0.02, 0.07, sMid);
+  float alpha = clamp((1.0 - T) * (1.0 + 0.6 * (1.0 - exp(-pathT * 0.004))), 0.0, 1.0);
   float thickAcc = pathT * 0.004;
 
   // 3) lighting at the entry point: light marched through the columns toward the sun/moon
   vec3 L = uCloudLightDir;
   vec3 p = dir * tHit;
-  float lstep = thick * 0.28;
-  vec2 lxz = L.xz * lstep / max(abs(L.y), 0.18);
-  float lh = (L.y >= 0.0 ? 1.0 : -1.0) * 0.28;
+  // march along L itself (horizontal and vertical steps in proportion)
+  vec3 Ls = L.y >= 0.0 ? L : vec3(L.x, -L.y * 0.5, L.z);
+  Ls = normalize(vec3(Ls.x, max(Ls.y, 0.12), Ls.z));
+  float lstep = thick * 0.22;
+  vec2 lxz = Ls.xz * lstep;
+  float lh = Ls.y * lstep / thick * (L.y >= 0.0 ? 1.0 : -1.0);
   float l1 = max(cloudS(p.xz + lxz, hHit + lh, lod + 1.0), 0.0);
   float l2 = max(cloudS(p.xz + lxz * 2.2, hHit + lh * 2.2, lod + 1.5), 0.0);
   float l3 = max(cloudInside(cloudColumn(p.xz + lxz * 4.0, lod + 2.0), hHit + lh * 4.0), 0.0);
   float od = (l1 * 1.0 + l2 * 1.3 + l3 * 1.6) * mix(5.0, 12.0, dark) + dark * 3.0 * (1.0 - hHit);
-  float beer = exp(-od) + 0.22 * exp(-od * 0.2);   // multiple-scattering tail keeps cores from going black
+  float beer = exp(-od) + 0.22 * (1.0 - 0.85 * dark) * exp(-od * 0.2);   // multiple-scattering tail keeps cores from going black
   float mu = dot(dir, L);
   float phase = mix(hg(mu, 0.5), hg(mu, -0.2), 0.4) * 4.0 * PI;
   // thin edges glow (silver lining) when looking toward the light
@@ -197,7 +198,7 @@ void main() {
   float sh = hash13(sid);
   vec3 sctr = 0.2 + 0.6 * hash33(sid);
   float sd = length(fract(sp) - sctr);
-  float sb = step(0.955, sh) * pow(hash13(sid + 17.0), 9.0) * 5.0;
+  float sb = step(0.968, sh) * pow(hash13(sid + 17.0), 8.0) * 4.0;
   float star = sb * exp(-sd * sd / (pw * pw * 0.35)) * (0.75 + 0.25 * sin(uTime * (2.0 + sh * 6.0) + sh * 90.0));
   vec3 starCol = mix(vec3(0.75, 0.82, 1.0), vec3(1.0, 0.86, 0.7), hash13(sid + 3.0));
   float starVis = uStarVis * smoothstep(0.02, 0.3, dir.y);
@@ -213,7 +214,7 @@ void main() {
   vec3 mn = q.x * mr + q.y * mup - sqrt(max(0.0, 1.0 - mrad * mrad)) * uMoonDir;
   float mlit = smoothstep(-0.04, 0.12, dot(mn, uSunDir));
   float maria = textureLod(uNoise, q * 0.18 + 0.5, 0.0).g;
-  vec3 moon = vec3(1.0, 0.97, 0.92) * (0.62 + 0.5 * smoothstep(0.35, 0.75, maria)) * (mlit + 0.012) * uMoonBright;
+  vec3 moon = vec3(1.0, 0.97, 0.92) * (0.62 + 0.5 * smoothstep(0.35, 0.75, maria)) * (mlit + 0.004) * uMoonBright;
   float mang = acos(clamp(dot(dir, uMoonDir), -1.0, 1.0));
   vec3 moonGlow = vec3(0.55, 0.62, 0.8) * uMoonBright * uMoonIllum * 0.006 * exp(-mang * 9.0);
 
@@ -241,15 +242,15 @@ void main() {
 
   // ---- main cloud layer
   float cdist;
-  vec4 cl = cloudLayer(dir, ign(gl_FragCoord.xy), cdist);
+  vec4 cl = cloudLayer(dir, hash13(vec3(gl_FragCoord.xy, 7.0)), cdist);
   // aerial perspective on distant clouds: fade toward the horizon sky colour
   float cfade = exp(-cdist / mix(26000.0, 9000.0, uCloudA.y));
-  vec3 hazeCol = mix(sky, uFogColor, 0.6);
+  vec3 hazeCol = mix(sky, uFogColor, 0.6 + 0.4 * uCloudA.x);
   vec3 clc = mix(hazeCol * cl.a, cl.rgb, cfade);
   col = col * (1.0 - cl.a) + clc;
   // lightning lights the cloud deck from inside
   float lmu = max(dot(dir, uLightningDir), 0.0);
-  col += uLightning * vec3(0.72, 0.78, 1.0) * (0.12 + 2.5 * pow(lmu, 6.0) + 6.0 * pow(lmu, 40.0)) * (0.2 + cl.a);
+  col += uLightning * vec3(0.72, 0.76, 1.0) * (0.06 + 0.45 * pow(lmu, 10.0) + 1.4 * pow(lmu, 80.0)) * (0.15 + cl.a);
 
   // ---- horizon haze / fog, converging on the scene fog colour
   float band = 1.0 - smoothstep(0.0, uHorizonHaze, dir.y);
@@ -257,6 +258,8 @@ void main() {
   hz = mix(hz, 1.0 - 0.5 * smoothstep(0.0, 1.0, dir.y) * (1.0 - uHaze * 0.6), uHaze);
   hz = max(hz, 1.0 - smoothstep(-0.03, 0.005, dir.y)); // below horizon = fogged ground
   col = mix(col, uFogColor, clamp(hz, 0.0, 1.0));
+  // far below the horizon (beyond the modelled terrain): hazy distant land, darker than the sky
+  col = mix(col, uFogColor * vec3(0.34, 0.4, 0.34), (1.0 - smoothstep(-0.09, -0.004, dir.y)) * (1.0 - uHaze * 0.85));
 
   gl_FragColor = vec4(max(col, 0.0), 1.0);
   #include <tonemapping_fragment>

@@ -126,6 +126,7 @@ export class Precipitation {
       particleGeometry(RAIN_MAX, [-0.5, 0, 0, 0.5, 0, 0, -0.5, 1, 0, 0.5, 1, 0]),
       new THREE.ShaderMaterial({
         name: 'Rain', vertexShader: rainVert, fragmentShader: rainFrag, transparent: true, depthWrite: false, fog: false,
+        side: THREE.DoubleSide, // streak quads are built in world space; winding depends on the view
         uniforms: {
           uBox: { value: rainBox }, uOffset: { value: this.rainOffset }, uCam: { value: cam }, uVel: { value: this.rainVel },
           uLen: { value: 0.55 }, uWidth: { value: 0.006 }, uColor: { value: new THREE.Color(0.7, 0.75, 0.8) }, uOpacity: { value: 0.5 },

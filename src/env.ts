@@ -11,6 +11,17 @@ import * as THREE from 'three';
  * Shaders should read the `envUniforms` objects (shared by reference, so a value
  * written once is seen by every material that registered the uniform).
  * All directions are in three.js world space (X east, Y up, Z south).
+ *
+ * Units / calibration (all colours linear):
+ *   - sunIntensity ≈ 2.7 at a clear high sun, ~0.1 under overcast, 0 after sunset; sunColor is
+ *     normalised (max channel 1) and reddens with air mass.
+ *   - skyColor is normalised; ambientIntensity carries the level (≈1.3 clear noon, ≈0.6 rain,
+ *     ≈0.1 moonless night — deliberately readable). Lightning adds to ambientIntensity/fogColor.
+ *   - fogColor matches the sky dome's horizon in the current view direction; the sky dome does
+ *     its own haze and is NOT affected by scene.fog.
+ *   - exposure is a gentle eye-adaptation suggestion (0.82 bright day … ~2 at night).
+ *   - wetness/snowCover evolve over sim time (rain wets in minutes, drying takes ~20–40 min).
+ * Optional cloud shadows for materials: see CLOUD_SHADOW_GLSL in src/atmosphere/cloudShadow.ts.
  */
 export type Precipitation = 'none' | 'rain' | 'snow';
 

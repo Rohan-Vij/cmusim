@@ -46,7 +46,7 @@ export const PRESETS: Record<WeatherMode, WeatherPreset> = {
   fog: { name: 'Fog', cover: 0.95, stratus: 1, cirrus: 0, dark: 0.15, rain: 0, snow: 0, visibility: 160, wind: 0.6, gust: 0.05, lightning: 0, temp: null },
   drizzle: { name: 'Drizzle', cover: 1, stratus: 1, cirrus: 0, dark: 0.4, rain: 0.22, snow: 0, visibility: 4000, wind: 3, gust: 0.2, lightning: 0, temp: null },
   rain: { name: 'Rain', cover: 1, stratus: 0.9, cirrus: 0, dark: 0.6, rain: 0.65, snow: 0, visibility: 2200, wind: 5, gust: 0.35, lightning: 0, temp: null },
-  thunderstorm: { name: 'Thunderstorm', cover: 1, stratus: 0.35, cirrus: 0, dark: 0.92, rain: 1, snow: 0, visibility: 1400, wind: 8, gust: 0.8, lightning: 5, temp: null },
+  thunderstorm: { name: 'Thunderstorm', cover: 1, stratus: 0.6, cirrus: 0, dark: 0.92, rain: 1, snow: 0, visibility: 1400, wind: 8, gust: 0.8, lightning: 5, temp: null },
   sleet: { name: 'Sleet', cover: 1, stratus: 1, cirrus: 0, dark: 0.5, rain: 0.45, snow: 0.4, visibility: 2000, wind: 5, gust: 0.35, lightning: 0, temp: 0.5 },
   snow: { name: 'Snow', cover: 1, stratus: 1, cirrus: 0, dark: 0.35, rain: 0, snow: 0.6, visibility: 1200, wind: 2.5, gust: 0.2, lightning: 0, temp: -3 },
   blizzard: { name: 'Blizzard', cover: 1, stratus: 1, cirrus: 0, dark: 0.5, rain: 0, snow: 1, visibility: 220, wind: 13, gust: 0.9, lightning: 0, temp: -8 },
