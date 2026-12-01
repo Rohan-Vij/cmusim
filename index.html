@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CMU Sim</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <!-- start the world data downloading with the HTML (src/main.ts asks for the same URLs) -->
+    <link rel="preload" href="/data/meta.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/buildings.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/ground.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/trees.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/landscape.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/streets.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/bridges.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/places.json" as="fetch" crossorigin />
   </head>
   <body>
     <canvas id="scene"></canvas>

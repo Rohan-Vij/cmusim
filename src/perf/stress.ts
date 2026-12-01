@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CrowdSystem } from '../characters/crowd';
 import type { Streets } from '../data';
 import { landscapeMaterial } from '../render/materials';
 
@@ -11,10 +12,12 @@ import { landscapeMaterial } from '../render/materials';
  *                count grow like N real buildings), shared materials, spread on a golden-angle spiral
  *                120-230 m from the campus centre and set on the terrain. Not added to the collider.
  *                &stressshare=1 shares geometry between copies instead (draw-call / triangle load only).
- *   &crowd=M     M placeholder people (~200 tris) walking the sidewalks of every OSM road, with a step
- *                bob, casting shadows. One InstancedMesh by default (M people = 1 draw call per pass);
- *                &crowddraw=mesh gives every person its own Mesh (M draw calls, like unbatched skinned
- *                characters). CPU cost per frame: M matrix updates + terrain lookups.
+ *                Small parts of the copies (bounding radius < 1.5 m) cast into the near cascade only (C2).
+ *   &crowd=M     M people walking the sidewalks of every OSM road: a CrowdSystem (src/characters/crowd.ts):
+ *                64 m cells × 2 LODs, frustum-culled, tiered ticks, near-cascade shadows. &crowdseed=S
+ *                picks the spawn (default 1).
+ *                &crowddraw=mesh keeps the old path instead: every person its own Mesh (M draw calls, like
+ *                unbatched skinned characters), all updated every frame.
  */
 export interface StressOptions {
   scene: THREE.Scene;
@@ -27,6 +30,11 @@ export interface StressOptions {
   crowd: number;
   shareGeometry: boolean;
   crowdMeshes: boolean;
+  /** camera the crowd LODs / ticks / culling follow (required for the CrowdSystem path) */
+  camera?: THREE.Camera;
+  /** initial quality preset (shadow distance of the crowd) */
+  quality?: string;
+  crowdSeed?: number;
 }
 
 export interface Stress {
@@ -34,6 +42,8 @@ export interface Stress {
   /** which building was copied, and its size */
   source: string;
   sourceTriangles: number;
+  /** the CrowdSystem (crowd=N without crowddraw=mesh) */
+  crowd: CrowdSystem | null;
   update(dt: number): void;
 }
 
@@ -146,6 +156,22 @@ export function buildStress(o: StressOptions): Stress {
       pivot.add(copy);
       group.add(pivot);
     }
+    // small parts (railings, mullions, fixtures) shadow only into the near cascade (C2)
+    group.traverse((m) => {
+      const mesh = m as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+      if (mesh.geometry.boundingSphere!.radius < 1.5) mesh.userData.shadowCascade = 'near';
+    });
+  }
+
+  // ---- crowd: the CrowdSystem (unless &crowddraw=mesh asks for the old one-mesh-per-person path)
+  if (o.crowd > 0 && !o.crowdMeshes && o.camera) {
+    const crowd = new CrowdSystem({ streets: o.streets, ground: o.ground, half: o.half, camera: o.camera, quality: o.quality });
+    crowd.spawn(o.crowd, o.crowdSeed ?? 1);
+    crowd.group.name = 'stress:crowd';
+    group.add(crowd.group);
+    return { group, source, sourceTriangles, crowd, update: (dt) => crowd.update(dt) };
   }
 
   // ---- crowd
@@ -207,5 +233,5 @@ export function buildStress(o: StressOptions): Stress {
     if (inst) inst.instanceMatrix.needsUpdate = true;
   };
   update(0);
-  return { group, source, sourceTriangles, update };
+  return { group, source, sourceTriangles, crowd: null, update };
 }

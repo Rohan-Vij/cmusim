@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
 import { buildBridges } from './bridges';
 import { BuildingMeshes } from './buildings';
-import { loadAll } from './data';
+import * as dataModule from './data';
 import { DebugView } from './debug';
 import { buildLandscape } from './landscape';
 import { loadModels } from './models';
@@ -14,18 +15,116 @@ import { RenderPipeline } from './render/pipeline';
 import { Terrain } from './terrain';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
 
-const readyWaiters: { n: number; res: () => void }[] = [];
+/**
+ * Boot shell. Order matters for load time:
+ *   1. module top level: every data request starts (prefetchAll() when src/data.ts has it, else loadAll()),
+ *      plus places.json; index.html also preloads the JSON files
+ *   2. renderer + pipeline (performance mark 'cm:renderer')
+ *   3. data arrives → the hero models start downloading at once, while terrain / landscape build
+ *   4. static matrices are frozen, then the warm-up compiles every program for the real render targets
+ *      (pipeline.warmup() if the pipeline has one; else compileAsync into a HalfFloat target + one full render)
+ *      behind the loading screen, so the first visible frame compiles nothing
+ * Other systems hook in duck-typed: model roots may carry userData.cmUpdate(camera) (per-frame streaming), and
+ * userData.dynamic marks subtrees that move (they keep their per-frame matrix updates).
+ */
+type Data = Awaited<ReturnType<typeof dataModule.loadAll>>;
 
 applyBenchDefaults(); // ?bench pins weather/time/date in the URL before anything reads it
+const dataPromise = startData();
+dataPromise.catch(() => { /* reported where it is awaited */ });
+const placesPromise = loadPlaces();
+
+function startData(): Promise<Data> {
+  const ns = dataModule as unknown as { prefetchAll?: () => unknown; loadAll: () => Promise<Data> };
+  if (typeof ns.prefetchAll === 'function') {
+    const pre = ns.prefetchAll();
+    if (pre && typeof (pre as PromiseLike<unknown>).then === 'function') {
+      // prefetchAll may resolve to the data itself, or just warm the requests that loadAll() then reads
+      return Promise.resolve(pre as PromiseLike<unknown>).then((r) => (r && typeof r === 'object' && 'meta' in r ? (r as Data) : ns.loadAll()));
+    }
+  }
+  return ns.loadAll();
+}
+
+const readyWaiters: { n: number; res: () => void }[] = [];
 const params = new URLSearchParams(location.search);
 const load = new LoadTimer();
 const boot = new LoadingScreen();
 const overlay = boot.overlay;
 const hud = document.getElementById('hud')!;
 
+/** One-line description of the active preset, read from pipeline.settings (whatever fields it has). */
+function describePreset(pipeline: RenderPipeline, renderer: THREE.WebGLRenderer): string {
+  const s = ((pipeline as unknown as { settings?: Record<string, unknown> }).settings ?? {}) as Record<string, unknown>;
+  const parts = [`quality **${pipeline.quality}**`, `${renderer.getPixelRatio()}x res`];
+  const aa = [Number(s.msaa) > 0 ? `${s.msaa}x MSAA` : '', typeof s.aa === 'string' && s.aa !== 'none' ? s.aa.toUpperCase() : ''].filter(Boolean).join(' + ');
+  parts.push(aa || 'no AA');
+  if (typeof s.shadowMap === 'number') parts.push(`${s.shadowMap}² shadow cascades${typeof s.shadowFar === 'number' ? ` to ${s.shadowFar} m` : ''}`);
+  if (typeof s.ao === 'string') parts.push(s.ao === 'off' ? 'no AO' : `GTAO ${s.ao}`);
+  if (typeof s.bloom === 'boolean') parts.push(s.bloom ? 'bloom' : 'no bloom');
+  if (typeof s.lampLights === 'number' && s.lampLights > 0) parts.push(`${s.lampLights} lamp lights`);
+  return parts.join(', ');
+}
+
+/**
+ * Static matrix freeze (C5): every object under `roots` gets its matrix composed once and
+ * matrixAutoUpdate = false, except userData.dynamic subtrees. A root with no dynamic descendant also stops
+ * recomputing its own world matrix. Returns the number of objects frozen.
+ */
+function freezeStatic(scene: THREE.Scene, roots: THREE.Object3D[]): number {
+  let frozen = 0;
+  for (const root of roots) {
+    let dynamic = false;
+    const walk = (o: THREE.Object3D) => {
+      if (o.userData.dynamic) { dynamic = true; return; }
+      o.updateMatrix();
+      o.matrixAutoUpdate = false;
+      frozen++;
+      for (const c of o.children) walk(c);
+    };
+    walk(root);
+    root.updateMatrixWorld(true);
+    if (!dynamic) root.matrixWorldAutoUpdate = false;
+  }
+  scene.updateMatrixWorld(true);
+  return frozen;
+}
+
+/**
+ * Compile every program the session will need while the loading screen is still up.
+ * pipeline.warmup() when the pipeline provides one; otherwise compileAsync with a HalfFloat render target bound
+ * (the scene pass renders into one, so tone-mapping / colour-space variants match), then one real
+ * update + render with frustum culling off (shadow-depth variants, post passes). ?warm=view keeps culling on.
+ */
+async function warmUp(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, pipeline: RenderPipeline, focus: THREE.Vector3) {
+  const p = pipeline as unknown as { warmup?: () => unknown };
+  if (typeof p.warmup === 'function') {
+    await p.warmup();
+    return 'pipeline.warmup';
+  }
+  dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+  const prev = renderer.getRenderTarget();
+  renderer.setRenderTarget(rt);
+  try { await renderer.compileAsync(scene, camera); } catch { /* compile errors surface on render */ }
+  renderer.setRenderTarget(prev);
+  rt.dispose();
+  const unculled: THREE.Object3D[] = [];
+  if (params.get('warm') !== 'view') scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; unculled.push(o); } });
+  try {
+    pipeline.update(0, focus);
+    pipeline.render();
+  } finally {
+    for (const o of unculled) o.frustumCulled = true;
+    dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
+  }
+  return unculled.length ? 'compileAsync(HalfFloat) + unculled render' : 'compileAsync(HalfFloat) + render';
+}
+
 async function main() {
   const canvas = document.getElementById('scene') as HTMLCanvasElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, powerPreference: 'high-performance' }); // AA happens in the post pipeline
+  performance.mark('cm:renderer');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
 
@@ -34,8 +133,10 @@ async function main() {
 
   boot.log('cmusim', 'boot | Carnegie Mellon University | Pittsburgh, PA');
   await boot.flush();
-  const data = await loadAll();
+  const data = await dataPromise;
   load.lap('data');
+  // hero models download (and decode) while the terrain and landscape build
+  const modelsPromise = loadModels(data.buildings);
   const t = data.meta.terrain;
   boot.log('lidar', `${data.meta.lidar} | USGS 3DEP 2024, QL1`);
   boot.log('terrain', `${t.nx} × ${t.ny} @ ${t.cell} m | origin ${(data.meta.elevOffset).toFixed(1)} m NAVD88`);
@@ -62,7 +163,7 @@ async function main() {
   boot.log('land', `${data.landscape.areas.length} landscaped areas | ${fmt(data.landscape.objects.length)} site objects`);
   await boot.flush();
 
-  const models = await loadModels(data.buildings);
+  const models = await modelsPromise;
   for (const m of models) scene.add(m.root);
   load.lap('models');
   const modelIds = new Set(models.map((m) => m.building.id));
@@ -78,15 +179,19 @@ async function main() {
       const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;
       if (g) tris += (g.index ? g.index.count : g.getAttribute('position').count) / 3;
     });
-    const name = (m.building.name || m.building.id).replace(/ School of Business$/, '');
-    boot.log('model', `${name} | hand-built | **${fmt(Math.round(tris))}** tris`);
+    const b = m.building as typeof m.building & { hero?: { short?: string } };
+    boot.log('model', `${b.hero?.short ?? (b.name || b.id)} | hand-built | **${fmt(Math.round(tris))}** tris`);
   }
   load.lap('buildings');
-  const perf = new Perf({ renderer, scene, camera, pipeline, params, ground: (x, y) => terrain.heightAt(x, y), load, layerGroups: [land.group] });
-  const stress = perf.addStress(models, data.streets, data.meta.halfSize);
+  const places = await placesPromise;
+  const perf = new Perf({
+    renderer, scene, camera, pipeline, params, ground: (x, y) => terrain.heightAt(x, y), load, layerGroups: [land.group],
+    benchSegments: places.bench.segments,
+  });
+  const stress = await perf.addStress(models, data.streets, data.meta.halfSize);
   if (stress) {
     boot.log('stress', `${stress.buildings ? `**${stress.buildings}** × ${stress.source} (${fmt(stress.sourceTriangles)} tris)` : 'no buildings'} | ` +
-      `**${fmt(stress.crowd)}** placeholder people${params.get('crowddraw') === 'mesh' ? ' (one mesh each)' : ' (instanced)'}`);
+      `**${fmt(stress.people)}** people${params.get('crowddraw') === 'mesh' ? ' (one mesh each)' : stress.people ? ' (crowd system: 64 m cells, 2 LODs)' : ''}`);
     load.lap('stress');
   }
   await boot.flush();
@@ -97,17 +202,14 @@ async function main() {
   player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders]);
   load.lap('collider');
   boot.log('physics', 'collision mesh built | terrain following on');
-  // Spawn point / fixed viewpoint: ?x=&y=&heading=&pitch=&alt=(m above ground, implies fly)
-  // Default spawn: south sidewalk of Forbes Ave, facing the Tepper Building's Forbes front and the
-  // Coulter Welcome Center pavilion (x −17…0, y −37…−23) across the street.
-  const SPAWN = { x: -6, y: -59, heading: 8, pitch: 7 };
-  const sx = Number(params.get('x') ?? SPAWN.x), sy = Number(params.get('y') ?? SPAWN.y);
-  player.spawn(sx, sy, Number(params.get('heading') ?? SPAWN.heading));
-  player.fly = params.has('fly') || params.has('alt');
-  if (params.has('alt')) player.feet.y += Number(params.get('alt'));
-  const pitch = params.get('pitch') ?? (params.has('x') ? null : String(SPAWN.pitch));
-  if (pitch != null) camera.rotation.x = THREE.MathUtils.degToRad(Number(pitch));
-  if (params.has('nohud')) for (const id of ['hud', 'crosshair', 'wx-toggle']) document.getElementById(id)!.hidden = true;
+  // Start pose: ?place=<name> (public/data/places.json viewpoints) or the default spawn — south sidewalk of
+  // Forbes Ave facing the Tepper Building — with ?x=&y=&heading=&pitch=&alt= (m above ground, implies fly) on top.
+  const start = resolveStart(places, params);
+  player.spawn(start.x, start.y, start.heading);
+  player.fly = params.has('fly') || start.alt != null;
+  if (start.alt != null) player.feet.y += start.alt;
+  if (start.pitch != null) camera.rotation.x = THREE.MathUtils.degToRad(start.pitch);
+  if (params.has('nohud')) for (const id of ['hud', 'crosshair', 'wx-toggle']) { const el = document.getElementById(id); if (el) el.hidden = true; }
 
   const debug = new DebugView(procedural, models);
   if (params.has('debug')) debug.toggle(true);
@@ -125,14 +227,23 @@ async function main() {
       }
     }, 500);
   }
-  // compile shaders now so the first walking frames don't stutter
+
+  // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
+  const modelRoots = models.map((m) => m.root);
+  const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, land.group, ...modelRoots]);
+  load.lap('freeze');
+
+  // compile every program now, for the real targets, so the first visible frame doesn't stall
   await boot.flush();
-  await renderer.compileAsync(scene, camera).catch(() => {});
+  const warmedBy = await warmUp(renderer, scene, camera, pipeline, player.feet);
   load.lap('compile');
-  boot.log('render', `GTAO, bloom, cascaded shadows | quality ${pipeline.quality} | **${renderer.info.programs?.length ?? 0}** shaders`);
+  const programsAtReady = renderer.info.programs?.length ?? 0;
+  boot.log('render', `${describePreset(pipeline, renderer)} | **${programsAtReady}** shaders compiled up front`);
+  void warmedBy;
+  void frozen;
 
   load.done();
-  const bench = perf.createBench();
+  const bench = await perf.createBench();
   boot.ready();
   if (bench) boot.log('bench', `${bench.seconds.toFixed(0)} s camera path | ${params.get('weather')} ${params.get('time')} | results in window.cmusim.benchResult`);
   overlay.addEventListener('click', () => player.controls.lock());
@@ -150,8 +261,10 @@ async function main() {
 
   // Expose a tiny API for automated screenshots / testing.
   const api: Record<string, unknown> = {
-    player, camera, debug, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain,
+    player, camera, debug, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
     perf: perf.api(), bench, benchResult: null, benchResults: null, stress: perf.stress,
+    /** renderer.info.programs.length when loading finished; firstFrameMs = duration of the first animation frame */
+    programsAtReady, firstFrameMs: null as number | null, frozen, warmedBy,
     layers: () => perf.layers(),
     setLayer: (name: string, visible = false) => perf.setLayer(name, visible),
     /** resolves after `frames` rendered frames — for screenshot scripts */
@@ -169,8 +282,21 @@ async function main() {
     void perf.runBench(api, () => { overlay.hidden = false; });
   }
 
+  // HUD: 4 Hz, and only touch the DOM when the text changes
+  let hudAt = 0, hudText = '';
+  const updateHud = (now: number) => {
+    if (now < hudAt) return;
+    hudAt = now + 250;
+    const [x, y, z] = player.local();
+    const text = `E ${x.toFixed(1)}  N ${y.toFixed(1)}  elev ${(z + data.meta.elevOffset).toFixed(1)} m NAVD88` +
+      `${player.fly ? '  [fly]' : ''}  |  ${env.label.replace(/\s*·\s*/g, ' | ')}`;
+    if (text !== hudText) { hudText = text; hud.textContent = text; }
+  };
+
   const clock = new THREE.Clock();
+  let firstFrame = true;
   renderer.setAnimationLoop(() => {
+    const f0 = performance.now();
     perf.frameStart();
     const dt = clock.getDelta();
     if (!perf.drive(dt)) player.update(dt);
@@ -178,11 +304,11 @@ async function main() {
     atmosphere.update(dt, camera.position);
     syncEnvUniforms(clock.elapsedTime);
     land.update(camera);
+    // model roots may stream LODs / textures per frame (HeroManager): userData.cmUpdate(camera)
+    for (const r of modelRoots) (r.userData.cmUpdate as ((c: THREE.Camera) => void) | undefined)?.(camera);
     pipeline.update(dt, player.feet);
     debug.update(camera);
-    const [x, y, z] = player.local();
-    hud.textContent = `E ${x.toFixed(1)}  N ${y.toFixed(1)}  elev ${(z + data.meta.elevOffset).toFixed(1)} m NAVD88` +
-      `${player.fly ? '  [fly]' : ''}  |  ${env.label.replace(/\s*·\s*/g, ' | ')}`;
+    updateHud(f0);
     perf.gpuBegin();
     pipeline.render();
     perf.gpuEnd();
@@ -190,6 +316,7 @@ async function main() {
       if (--readyWaiters[i].n <= 0) { readyWaiters[i].res(); readyWaiters.splice(i, 1); }
     }
     perf.frameEnd();
+    if (firstFrame) { firstFrame = false; api.firstFrameMs = Math.round(performance.now() - f0); }
   });
 }
 
