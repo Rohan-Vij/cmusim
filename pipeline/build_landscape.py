@@ -53,8 +53,12 @@ Every field marked ? is optional; old specs stay valid.
                heading + 90. A traffic_signal's mast-arm blade names the street its arm runs along (the nearest
                named road within 40 m whose direction is within 30 degrees of the heading), unless it has text. "lettering" is text alone (building names on facades): "size": [w, 0, h] is the
                lettering box, "height" the box centre above the ground, heading = the way the facade faces.
-  "trees":    {"remove": ["t12" | {"x","y","radius"}], "edit": [{"id","h"?,"r"?,"kind"?,"species"?,"form"?}],
-               "add": [{"x","y","h","r","kind": TREE_KINDS, "species"?, "form"?: TREE_FORMS}]},
+  "trees":    {"remove": ["t12" | {"x","y","radius"}], "edit": [{"id","h"?,"r"?,"kind"?,"species"?,"form"?,"lights"?}],
+               "add": [{"x","y","h","r","kind": TREE_KINDS, "species"?, "form"?: TREE_FORMS, "lights"?}]},
+               "lights": string lights on the tree (src/landscape/trees.ts), glowing at night:
+                 {"style"?: "wrap" (trunk spiral + limbs + branch tips, default) | "canopy" (draped over the crown),
+                  "colour"?: "#rrggbb" (default warm white "#ffd9a0"), "density"?: 0.3..3 (bulb spacing multiplier)}
+                 or null to take lights off a tree another spec lit
   "streets":  {"roads": [...], "suppress": [...]}   # corrections to the automatic OSM streetscape;
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
@@ -110,6 +114,7 @@ OBJECT_TYPES = {
 }
 TREE_KINDS = {"deciduous", "conifer", "ornamental"}
 TREE_FORMS = {"round", "oval", "columnar", "vase", "weeping", "conifer", "ornamental", "spreading"}
+LIGHT_STYLES = {"wrap", "canopy"}
 PLANT_SPECIES = {"boxwood", "shrub", "azalea", "hydrangea", "juniper", "yew", "grass", "tall_grass", "perennial",
                  "fern", "groundcover", "flowers_yellow", "flowers_purple", "flowers_red", "flowers_white",
                  "flowers_pink", "rose"}
@@ -675,6 +680,31 @@ def validate(spec, buildings, rep, roads=None):
     return out
 
 
+def tree_lights(v, rep, ctx):
+    """Validated string-light options for a tree, None to clear, or False when invalid."""
+    if v is None:
+        return None
+    if v is True:
+        v = {}
+    if not isinstance(v, dict):
+        rep.err(f"{ctx}: lights must be an object {{style, colour, density}} or null")
+        return False
+    out = {"style": v.get("style", "wrap")}
+    if out["style"] not in LIGHT_STYLES:
+        rep.err(f"{ctx}: lights.style {out['style']!r} not in {sorted(LIGHT_STYLES)}")
+        return False
+    c = _colour(v, rep, f"{ctx} lights")
+    if c:
+        out["colour"] = c
+    d = _num(v, "density", 0.3, 3, rep, f"{ctx} lights")
+    if d is not None:
+        out["density"] = d
+    unknown = set(v) - {"style", "colour", "density"}
+    if unknown:
+        rep.warn(f"{ctx}: lights ignores {sorted(unknown)}")
+    return out
+
+
 def apply_tree_edits(trees, spec, rep):
     t = spec.get("trees", {})
     by_id = {tr["id"]: tr for tr in trees}
@@ -698,6 +728,12 @@ def apply_tree_edits(trees, spec, rep):
         for key in ("h", "r", "kind", "species", "form"):
             if key in e:
                 tr[key] = e[key]
+        if "lights" in e:
+            lights = tree_lights(e["lights"], rep, f"tree edit {e.get('id')}")
+            if lights:
+                tr["lights"] = lights
+            elif lights is None:
+                tr.pop("lights", None)
         tr["edited"] = spec["area"]
     out = [tr for tr in trees if tr["id"] not in removed]
     for k, a in enumerate(t.get("add", [])):
@@ -712,6 +748,10 @@ def apply_tree_edits(trees, spec, rep):
               "r": float(a.get("r", 3)), "kind": kind, "species": a.get("species"), "added": spec["area"]}
         if "form" in a:
             tr["form"] = a["form"]
+        if a.get("lights") is not None:
+            lights = tree_lights(a["lights"], rep, f"tree add {k}")
+            if lights:
+                tr["lights"] = lights
         out.append(tr)
     return out, len(removed)
 
@@ -758,7 +798,8 @@ def main(only=None, out_dir=None, raw_dir=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "landscape.json").write_text(json.dumps(merged, separators=(",", ":")))
     (out_dir / "trees.json").write_text(json.dumps({"source": "lidar CHM + landscape specs", "trees": trees}, separators=(",", ":")))
-    print(f"landscape: {len(specs)} spec(s); {len(trees)} trees after edits -> {out_dir}")
+    lit = sum(1 for tr in trees if tr.get("lights"))
+    print(f"landscape: {len(specs)} spec(s); {len(trees)} trees after edits ({lit} with string lights) -> {out_dir}")
     return not failed
 
 

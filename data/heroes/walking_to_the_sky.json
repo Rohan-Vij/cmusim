@@ -1,0 +1,63 @@
+{
+  "slug": "walking_to_the_sky",
+  "osm": "node/1704446281",
+  "name": "Walking to the Sky",
+  "model": "models/walking_to_the_sky.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "off": true
+  },
+  "viewpoints": [
+    {
+      "name": "cut-north-walk",
+      "x": 214,
+      "y": -84,
+      "heading": 150,
+      "pitch": 28,
+      "alt": 0,
+      "note": "the walk from Forbes Ave onto the Cut, looking up the tube"
+    },
+    {
+      "name": "cut-east-side",
+      "x": 243,
+      "y": -93,
+      "heading": 250,
+      "pitch": 25,
+      "alt": 0,
+      "note": "the UC side of the Cut, the tube leaning left (Street View 2013 match)"
+    },
+    {
+      "name": "base",
+      "x": 213,
+      "y": -97,
+      "heading": 80,
+      "pitch": 12,
+      "alt": 0,
+      "note": "west walk, the three onlookers and the lowest walker"
+    }
+  ],
+  "metrics": {
+    "tris": 6602,
+    "calls": 19,
+    "kb": 116.1,
+    "tipDist": 0.14,
+    "axisAngleDiff": 0.68,
+    "headResidualMax": 0.07
+  },
+  "sources": [
+    "blender/walking_to_the_sky.blend, collection WALKING_TO_THE_SKY (re-runnable: blender/reference/walking_to_the_sky/src/build.py)",
+    "USGS 3DEP PA_17County_D24 lidar (2024): tube axis, tip and 7 figure clusters; blender/reference/walking_to_the_sky/src/measure_lidar.py -> hero/verify.json",
+    "OpenStreetMap node 1704446281 (tourism=artwork, Walking to the Sky, Jonathan Borofsky, 2006-05-15)",
+    "https://en.wikipedia.org/wiki/Walking_to_the_Sky (stainless steel, 100 ft, 75 degrees; installed May 2006 in front of Warner Hall, pole replaced 2009)",
+    "https://publicart.cmu.edu/objects/1086/walking-to-the-sky (100 ft, stainless steel, 2006)",
+    "https://www.cmu.edu/piper/news/archives/2015/march/march-26/news-briefs.html (10 figures; one on the ground and the 2nd, 4th and 6th up the pole removed for restoration)",
+    "https://archive.triblive.com/news/planned-cmu-sculpture-draws-criticism/ (seven life-size resin figures on the pole, three at the base)"
+  ],
+  "standalone": {
+    "x": 221.6,
+    "y": -95.5,
+    "type": "artwork",
+    "note": "not an OSM building: pipeline/build_buildings.py emits a model-only entry (no procedural parts) for it"
+  },
+  "note": "Hand-built hero sculpture on the Cut. Tube 30.4 m long at 75.0 deg leaning to bearing 150 (lidar fit 74.3 deg / 150.8; published 100 ft, 75 deg), base 0.6 m tapering to 0.22 m. 7 walkers placed on the lidar head clusters (residuals <= 0.07 m), 3 onlookers on the lawn at the base (positions from Street View 2013/2017; lidar keeps nothing under 1.5 m). Figures are stylized; clothing colours follow Street View. The walkers' collision is off (out of reach); the onlookers and the tube collide."
+}

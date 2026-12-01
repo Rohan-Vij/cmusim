@@ -4,7 +4,8 @@ Per renderable part the first available source wins (recorded as heightSource):
   override -> osm_height -> osm_levels -> lidar -> default
 Hand-built hero buildings come from data/heroes/<slug>.json (schema: data/heroes/README.md) and are merged
 over data/overrides.json (a manifest wins on conflict): the building gets `model`, `modelNote`,
-`hero` {slug, metrics} and `lighting`; ids in `hideProcedural` are hidden.
+`hero` {slug, metrics} and `lighting`; ids in `hideProcedural` are hidden. A manifest with `standalone`
+{x, y, type?} (a sculpture or other model that replaces no OSM building) becomes a model-only entry.
 
     uv run python build_buildings.py [--out <dir>]   (default public/data; --out also redirects qa_report.md)
 Buildings with building:part children render their parts and hide the outline
@@ -29,7 +30,7 @@ from shapely.ops import unary_union
 import lidar_points
 import rasters
 import roofs
-from config import ELEV_OFFSET, OUT, OVERRIDES, QA_REPORT, ROOT, aoi_rect
+from config import ELEV_OFFSET, OUT, OVERRIDES, QA_REPORT, ROOT, aoi_rect, in_aoi
 from osm import OsmData, parse_direction, parse_length, parse_number, polygons_of
 
 LEVEL_H = 3.2
@@ -356,6 +357,8 @@ def main(out_dir=None):
         if b["parts"] or b.get("model"):
             buildings.append(b)
 
+    buildings += standalone_heroes(heroes, overrides, {b["id"] for b in buildings}, lid)
+
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "buildings.json").write_text(json.dumps({"buildings": buildings}, separators=(",", ":")))
     write_qa(buildings, qa_rows, QA_REPORT if out_dir == OUT else out_dir / "qa_report.md")
@@ -366,6 +369,32 @@ def main(out_dir=None):
     print(f"{len(buildings)} buildings, {sum(len(b['parts']) for b in buildings)} parts; sources {dict(counts)}; "
           f"{len(heroes)} hero manifest(s) -> {out_dir / 'buildings.json'}")
     return buildings
+
+
+def standalone_heroes(heroes, overrides, emitted, lid):
+    """Model-only entries for manifests that replace no OSM building (sculptures, kiosks: `standalone` {x, y, type?}).
+
+    They carry `model`, `hero`, `lighting` like any hero but no procedural `parts`, so the runtime loads the glb
+    and draws nothing else for them. A manifest whose `osm` id already matched a building above is not repeated.
+    """
+    out = []
+    for key, h in sorted(heroes.items()):
+        st = h.get("standalone")
+        if not st or key in emitted or not h.get("model"):
+            continue
+        ov = overrides.get(key, {})
+        x, y = float(st["x"]), float(st["y"])
+        if not in_aoi(x, y):
+            print(f"warn: standalone hero {h['slug']} at ({x:.0f}, {y:.0f}) is outside the AOI; skipped")
+            continue
+        g_min, _ = lid.ground(box(x - 1, y - 1, x + 1, y + 1))
+        b = {"id": key, "name": h.get("name", h["slug"]), "type": st.get("type", "artwork"), "parts": [],
+             "groundMin": round(g_min - ELEV_OFFSET, 3), "flags": ["standalone hero"],
+             "model": ov.get("model", h["model"]), "modelNote": ov.get("note", ""), "hero": ov.get("hero")}
+        if ov.get("lighting"):
+            b["lighting"] = ov["lighting"]
+        out.append(b)
+    return out
 
 
 def make_parts(lid, key, tags, poly, kind, ov, ground_min, b, qa_rows, name):

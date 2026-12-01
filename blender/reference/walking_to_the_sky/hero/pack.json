@@ -1,0 +1,87 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\the-cut\\public\\models\\walking_to_the_sky.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\the-cut\\public\\models\\walking_to_the_sky.glb",
+ "inputKb": 439.1,
+ "kb": 116.1,
+ "meshes": 8,
+ "primitives": 19,
+ "tris": 6602,
+ "materials": 19,
+ "materialNames": [
+  "MAT_FigBlue",
+  "MAT_FigCharcoal",
+  "MAT_FigDenim",
+  "MAT_FigGreen",
+  "MAT_FigGrey",
+  "MAT_FigHairBlond",
+  "MAT_FigHairBrown",
+  "MAT_FigHairDark",
+  "MAT_FigKhaki",
+  "MAT_FigOlive",
+  "MAT_FigRed",
+  "MAT_FigShoe",
+  "MAT_FigSkinBrown",
+  "MAT_FigSkinLight",
+  "MAT_FigSkinTan",
+  "MAT_FigSuitDark",
+  "MAT_FigWhite",
+  "MAT_FigYellow",
+  "MAT_StainlessSteel"
+ ],
+ "input_": {
+  "nodes": 12,
+  "meshes": 12,
+  "primitives": 65,
+  "tris": 6602,
+  "materials": 19
+ },
+ "proxies": {
+  "COLLIDER_WALKING_TO_THE_SKY": {
+   "role": "collider",
+   "tris": 1614,
+   "primitives": 1
+  },
+  "SHADOW_WALKING_TO_THE_SKY": {
+   "role": "shadow",
+   "tris": 1050,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": false,
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6602,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 19,
+   "was": 19,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6602,
+   "was": 6602,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WALKING_TO_THE_SKY",
+   "value": 1050,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WALKING_TO_THE_SKY",
+   "value": 1614,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

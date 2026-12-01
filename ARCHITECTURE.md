@@ -97,7 +97,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`).
 - `src/landscape/trees.ts`: stylized trees as one `THREE.LOD` per 64 m cell (`trees:cell:<x>,<y>`), each level
-  instanced per tree kind. `src/landscape/season.ts`: phenology.
+  instanced per tree kind, plus string lights on trees with `lights` (one `trees:lights` Points draw for all of
+  them, fading in with `uNight`). `src/landscape/season.ts`: phenology.
 - `src/landscape/farTrees.ts`: groups the 64 m tree cells into 256 m blocks; a block beyond `FAR_DIST` per preset draws
   its cells' LOD2 instances as one non-casting InstancedMesh, so far-field tree draws stay flat as the map grows.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
@@ -210,6 +211,8 @@ node scripts/hero.mjs all <slug> --osm way/N     # ref → blend → verify → 
 
 `public/data/buildings.json` gives a hero's building `model`, `modelNote`, `hero {slug, metrics}` and,
 when set, `lighting {floorHeight?, spacing?, warm?, intensity?, off?}`. Ids in `hideProcedural` are dropped.
+A manifest with `standalone {x, y, type?}` (a sculpture such as `walking_to_the_sky`) replaces no OSM building:
+it becomes a model-only entry (`parts: []`) keyed by its `osm` id (`node/N`).
 
 ### glb conventions
 
