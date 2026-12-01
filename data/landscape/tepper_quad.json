@@ -1,505 +1,1023 @@
 {
  "area": "tepper_quad",
- "title": "Tepper Quad and the grounds of the Tepper Building",
+ "title": "Tepper Quad and the grounds around the Tepper Building",
  "boundary": [
   [
-   -82,
-   -45
+   -75.0,
+   -45.2
   ],
   [
-   66,
-   -38
+   -55.0,
+   -45.0
   ],
   [
-   120,
-   -35
+   -45.0,
+   -44.6
   ],
   [
-   120,
-   56
+   -38.0,
+   -44.3
   ],
   [
-   100,
-   70
+   -34.0,
+   -44.1
   ],
   [
-   60,
-   112
+   -31.0,
+   -43.6
   ],
   [
-   35,
-   100
+   -29.5,
+   -41.2
   ],
   [
-   20,
-   70
+   -27.0,
+   -40.6
   ],
   [
-   -10,
-   37
+   -5.0,
+   -40.8
   ],
   [
-   -28,
-   6
+   -2.0,
+   -41.6
   ],
   [
-   -82,
-   11
+   0.0,
+   -41.8
+  ],
+  [
+   10.0,
+   -41.3
+  ],
+  [
+   20.0,
+   -40.6
+  ],
+  [
+   30.0,
+   -39.9
+  ],
+  [
+   45.0,
+   -38.8
+  ],
+  [
+   60.0,
+   -37.7
+  ],
+  [
+   70.0,
+   -37.0
+  ],
+  [
+   80.0,
+   -36.2
+  ],
+  [
+   90.0,
+   -35.6
+  ],
+  [
+   100.0,
+   -35.2
+  ],
+  [
+   110.0,
+   -34.7
+  ],
+  [
+   120.0,
+   -34.4
+  ],
+  [
+   120.0,
+   110.0
+  ],
+  [
+   23.9,
+   110.0
+  ],
+  [
+   33.25,
+   104.68
+  ],
+  [
+   -27.25,
+   4.9
+  ],
+  [
+   -75.0,
+   30.4
   ]
  ],
  "references": [
-  "Google Maps 3D top-down (2026 imagery) centred on the quad, Forbes frontage and west drive",
-  "Google Maps 3D obliques from SE (quad), S (Forbes), W (drive/stair), NW (field side), N (loading ramp), NE (grove), E (entrance plaza)",
-  "Street View Nov 2024 along Forbes Ave (4720-4834 Forbes) looking north at the frontage",
-  "USGS 2024 lidar DSM/DEM samples (stair profiles, wall drops, false-positive trees)",
-  "OSM grass/path/steps geometry from context.json for lawn panels and walks"
+  "USGS 3DEP 2024 lidar, raw LAZ points (class 2 ground + class 1) gridded at 0.25-0.33 m: curb line, stair profiles (north facade stair, west stair, NW steps, diagonal steps), landing levels, retaining-wall tops, terrace / walk levels",
+  "Google Maps 3D obliques (2026): SW corner, Forbes west + east frontage, SE corner, quad from SE, grove from NE, entrance plaza, north stair + service yard, field side, north lot, west stair; top-down of the plaza and the SW corner",
+  "Street View Nov 2024 along Forbes Ave (4720 / 4763 / 4818 / 4834 Forbes): planters, grasses, street trees, bike racks, hydrant, name wall, crosswalk",
+  "Sasaki project page (CMU Tepper Quadrangle): Green, Promenade allee, Grove (crushed stone, tree grid, seat walls, movable + communal tables), Garden Terraces, Forbes streetscape",
+  "blender/reference/tepper/NOTES.md (north stair landing z 6.6, guard wall 7.7, field terrace decks, west base)",
+  "OSM paths / grass / steps from context.json for walk and lawn geometry"
  ],
- "notes": "Quad laid out on a grid rotated 27 deg (parallel to the east facade); lawn/walk geometry from OSM grass+paths, checked against imagery (~1 m). Forbes frontage: curb strip of grasses+street trees, sidewalk, building bed; raised grass planter + bike racks west of the Coulter entrance; corner steps at the SW glass corner (x pos +-2 m). Streetlight positions are spaced estimates (~31 m) from Street View, not measured. W stair to Neville St modelled as two uniform flights from lidar profile. Bike repair station position from the Google POI pin (+-3 m). Not modelled: loading-court details west of the building. Everything clipped at x=120 (quad continues east into the neighbouring area: rest of main lawn, third lawn, bosque). North facade stair kept as one flight: lidar DSM is contaminated by the overhang and imagery does not show the landings.",
+ "notes": "Second pass (full schema). Ownership: x -75..120, y Forbes north curb..110, field polygon and the Blender west base (x -72..-52, y -30..0) excluded. Curb line is lidar-measured (incl. the Coulter drop-off lay-by x -31..-2); the auto OSM curb differs by up to 2 m east of x 40, that is forbes_corridor's to fix. North facade stair: 17 risers from x 52.6 where the first is flush with the Blender landing (6.6) and a 1.64 m landing continues it to the lidar riser line x 54.5, then 16 risers to 9.33 at x 59; stepped guard wall to 10.45. No west descent from the landing exists in the lidar (sheer 4.4 m drop at x 46.8). West stair clipped at x -75. Uncertain: plaza paving (reads as plain light concrete; could be large-format pavers), species (zelkova on Forbes from form + Nov colour, honey locust allee and linden grove are guesses), lamp positions on the promenade, SW corner steps seen by pass 1 are not in the lidar and were dropped, parking stall lines of the north lot not drawn.",
  "surfaces": [
   {
-   "id": "forbes_paving",
+   "id": "sw_corner_plaza",
    "type": "concrete",
    "polygon": [
     [
-     -63.69,
-     -31.04
+     -68.6,
+     -30.0
     ],
     [
-     -63.2,
-     -19.1
+     -56.3,
+     -30.0
     ],
     [
-     -60.6,
-     -19.0
+     -56.3,
+     -39.2
     ],
     [
-     -58.4,
-     -20.0
+     -51.9,
+     -38.7
     ],
     [
-     -58.89,
-     -27.68
+     -52.0,
+     -44.88
     ],
     [
-     -52.17,
-     -27.39
+     -52.0,
+     -44.88
     ],
     [
-     -51.79,
-     -34.81
+     -68.6,
+     -45.14
     ],
     [
-     -27.76,
-     -37.03
-    ],
-    [
-     -17.79,
-     -31.61
-    ],
-    [
-     -15.69,
-     -33.56
-    ],
-    [
-     -12.78,
-     -36.23
-    ],
-    [
-     -3.0,
-     -31.2
-    ],
-    [
-     -3.0,
-     -35.75
-    ],
-    [
-     5.48,
-     -35.26
-    ],
-    [
-     64.0,
-     -30.7
-    ],
-    [
-     64.0,
-     -37.73
-    ],
-    [
-     19.9,
-     -40.0
-    ],
-    [
-     -30.9,
-     -42.6
-    ],
-    [
-     -62.4,
-     -44.1
+     -68.6,
+     -45.14
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.7,
+   "colour": "#c9c5bc"
   },
   {
    "id": "sw_corner_bed",
    "type": "planting",
    "polygon": [
     [
-     -60.5,
-     -28.6
+     -60.0,
+     -30.0
     ],
     [
-     -58.89,
-     -27.68
+     -56.3,
+     -30.0
     ],
     [
-     -52.17,
-     -27.39
+     -56.3,
+     -39.0
     ],
     [
-     -51.79,
-     -34.81
-    ],
-    [
-     -49.6,
-     -36.0
-    ],
-    [
-     -49.6,
-     -40.6
-    ],
-    [
-     -60.5,
-     -40.6
+     -60.0,
+     -39.0
     ]
-   ]
+   ],
+   "mix": {
+    "tall_grass": 5,
+    "grass": 2,
+    "perennial": 1
+   },
+   "density": 4.0,
+   "seed": 11
   },
   {
-   "id": "forbes_w_planter",
+   "id": "sw_base_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     -56.3,
+     -30.0
+    ],
+    [
+     -52.2,
+     -30.0
+    ],
+    [
+     -51.8,
+     -34.6
+    ],
+    [
+     -51.9,
+     -38.7
+    ],
+    [
+     -56.3,
+     -39.2
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.7,
+   "colour": "#c9c5bc"
+  },
+  {
+   "id": "forbes_sidewalk_w",
+   "type": "concrete",
+   "polygon": [
+    [
+     -51.9,
+     -34.8
+    ],
+    [
+     -37.0,
+     -36.2
+    ],
+    [
+     -27.8,
+     -37.0
+    ],
+    [
+     -27.0,
+     -40.6
+    ],
+    [
+     -29.5,
+     -41.2
+    ],
+    [
+     -31.0,
+     -43.6
+    ],
+    [
+     -34.0,
+     -44.1
+    ],
+    [
+     -38.0,
+     -44.3
+    ],
+    [
+     -52.0,
+     -44.88
+    ],
+    [
+     -52.0,
+     -44.88
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.7,
+   "colour": "#c9c5bc"
+  },
+  {
+   "id": "forbes_base_planter",
    "type": "planting",
    "polygon": [
     [
-     -44.6,
-     -34.6
+     -37.0,
+     -36.25
     ],
     [
-     -29.5,
-     -34.6
+     -37.0,
+     -38.5
     ],
     [
-     -29.5,
-     -36.95
+     -51.9,
+     -38.6
     ],
     [
-     -44.6,
-     -37.55
+     -51.9,
+     -34.9
     ]
-   ]
+   ],
+   "mix": {
+    "tall_grass": 6,
+    "grass": 1,
+    "perennial": 1
+   },
+   "density": 4.5,
+   "seed": 12
   },
   {
    "id": "forbes_curb_bed_w",
    "type": "planting",
    "polygon": [
     [
-     -37.0,
-     -40.1
+     -39.0,
+     -42.04
     ],
     [
-     -23.0,
-     -39.45
+     -37.15,
+     -41.96
     ],
     [
-     -23.0,
-     -41.9
+     -35.3,
+     -41.87
     ],
     [
-     -37.0,
-     -42.6
+     -33.45,
+     -41.71
+    ],
+    [
+     -31.6,
+     -41.4
+    ],
+    [
+     -31.6,
+     -43.35
+    ],
+    [
+     -33.45,
+     -43.66
+    ],
+    [
+     -35.3,
+     -43.81
+    ],
+    [
+     -37.15,
+     -43.91
+    ],
+    [
+     -39.0,
+     -43.99
     ]
-   ]
+   ],
+   "mix": {
+    "grass": 5,
+    "perennial": 1,
+    "groundcover": 1
+   },
+   "density": 3.5,
+   "seed": 13
   },
   {
-   "id": "forbes_curb_strip",
-   "type": "planting",
+   "id": "coulter_forecourt",
+   "type": "concrete",
    "polygon": [
     [
-     -3.0,
-     -38.27
+     -27.8,
+     -37.0
     ],
     [
-     5.64,
-     -37.76
+     -17.8,
+     -31.6
     ],
     [
-     58.5,
-     -33.7
+     -15.7,
+     -33.6
     ],
     [
-     58.5,
-     -37.7
+     -12.8,
+     -36.2
     ],
     [
-     19.9,
-     -39.7
-    ],
-    [
-     -3.0,
-     -40.9
-    ]
-   ]
-  },
-  {
-   "id": "forbes_bldg_bed",
-   "type": "planting",
-   "polygon": [
-    [
-     -3.0,
-     -31.2
-    ],
-    [
-     -0.58,
+     -0.6,
      -29.95
     ],
     [
-     37.42,
-     -28.14
+     0.0,
+     -35.7
     ],
     [
-     52.39,
-     0.52
+     0.2,
+     -37.8
     ],
     [
-     59.1,
-     0.5
+     0.0,
+     -41.8
     ],
     [
-     59.1,
-     -31.13
+     -2.0,
+     -41.6
     ],
     [
-     5.48,
-     -35.26
+     -5.0,
+     -40.8
     ],
     [
-     -3.0,
-     -35.75
+     -27.0,
+     -40.6
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.7,
+   "colour": "#c9c5bc"
   },
   {
    "id": "forbes_curb_strip_e",
-   "type": "planting",
+   "type": "meadow",
    "polygon": [
     [
-     66.0,
-     -33.0
+     0.2,
+     -37.89
     ],
     [
-     91.9,
-     -31.5
+     5.13,
+     -37.64
     ],
     [
-     120.0,
-     -30.52
-    ],
-    [
-     120.0,
-     -34.74
-    ],
-    [
-     92.0,
-     -36.0
-    ],
-    [
-     65.0,
+     10.07,
      -37.4
+    ],
+    [
+     15.0,
+     -37.05
+    ],
+    [
+     19.93,
+     -36.7
+    ],
+    [
+     24.87,
+     -36.36
+    ],
+    [
+     29.8,
+     -36.01
+    ],
+    [
+     34.73,
+     -35.65
+    ],
+    [
+     39.67,
+     -35.29
+    ],
+    [
+     44.6,
+     -34.93
+    ],
+    [
+     49.53,
+     -34.57
+    ],
+    [
+     54.47,
+     -34.21
+    ],
+    [
+     59.4,
+     -33.84
+    ],
+    [
+     59.4,
+     -37.44
+    ],
+    [
+     54.47,
+     -37.81
+    ],
+    [
+     49.53,
+     -38.17
+    ],
+    [
+     44.6,
+     -38.53
+    ],
+    [
+     39.67,
+     -38.89
+    ],
+    [
+     34.73,
+     -39.25
+    ],
+    [
+     29.8,
+     -39.61
+    ],
+    [
+     24.87,
+     -39.96
+    ],
+    [
+     19.93,
+     -40.3
+    ],
+    [
+     15.0,
+     -40.65
+    ],
+    [
+     10.07,
+     -41.0
+    ],
+    [
+     5.13,
+     -41.24
+    ],
+    [
+     0.2,
+     -41.49
     ]
-   ]
+   ],
+   "mix": {
+    "grass": 5,
+    "tall_grass": 2,
+    "perennial": 1,
+    "flowers_purple": 0.4
+   },
+   "density": 3.2,
+   "seed": 14
   },
   {
    "id": "forbes_sidewalk_e",
    "type": "concrete",
    "polygon": [
     [
-     91.77,
-     -29.01
+     0.0,
+     -35.4
     ],
     [
-     120.0,
-     -27.98
+     4.95,
+     -35.15
     ],
     [
-     120.0,
-     -30.52
+     9.9,
+     -34.91
     ],
     [
-     91.9,
-     -31.5
+     14.85,
+     -34.56
     ],
     [
-     64.0,
-     -33.0
+     19.8,
+     -34.21
     ],
     [
-     64.0,
-     -30.7
+     24.75,
+     -33.87
+    ],
+    [
+     29.7,
+     -33.52
+    ],
+    [
+     34.65,
+     -33.16
+    ],
+    [
+     39.6,
+     -32.8
+    ],
+    [
+     44.55,
+     -32.43
+    ],
+    [
+     49.5,
+     -32.07
+    ],
+    [
+     54.45,
+     -31.71
+    ],
+    [
+     59.4,
+     -31.34
+    ],
+    [
+     59.4,
+     -33.84
+    ],
+    [
+     54.45,
+     -34.21
+    ],
+    [
+     49.5,
+     -34.57
+    ],
+    [
+     44.55,
+     -34.93
+    ],
+    [
+     39.6,
+     -35.3
+    ],
+    [
+     34.65,
+     -35.66
+    ],
+    [
+     29.7,
+     -36.02
+    ],
+    [
+     24.75,
+     -36.37
+    ],
+    [
+     19.8,
+     -36.71
+    ],
+    [
+     14.85,
+     -37.06
+    ],
+    [
+     9.9,
+     -37.41
+    ],
+    [
+     4.95,
+     -37.65
+    ],
+    [
+     0.0,
+     -37.9
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.7,
+   "colour": "#c9c5bc"
   },
   {
-   "id": "nw_walk",
-   "type": "asphalt",
+   "id": "forbes_bldg_bed",
+   "type": "meadow",
    "polygon": [
     [
-     -41.0,
-     5.0
+     -0.6,
+     -29.95
     ],
     [
-     -19.27,
-     5.0
+     37.4,
+     -28.1
     ],
     [
-     -6.2,
-     34.4
+     52.4,
+     0.5
     ],
     [
-     -3.0,
-     33.0
+     58.6,
+     -0.9
     ],
     [
-     -17.0,
-     1.5
+     59.4,
+     -30.9
     ],
     [
-     -41.0,
-     1.5
+     59.4,
+     -31.34
+    ],
+    [
+     45.0,
+     -32.4
+    ],
+    [
+     30.0,
+     -33.5
+    ],
+    [
+     15.0,
+     -34.55
+    ],
+    [
+     0.0,
+     -35.4
     ]
-   ]
+   ],
+   "mix": {
+    "groundcover": 4,
+    "grass": 3,
+    "tall_grass": 1,
+    "perennial": 1,
+    "shrub": 0.6
+   },
+   "density": 3.0,
+   "seed": 15
   },
   {
-   "id": "nw_turf_apron",
-   "type": "sports",
-   "polygon": [
-    [
-     -9.37,
-     34.4
-    ],
-    [
-     -6.2,
-     34.4
-    ],
-    [
-     -19.27,
-     5.0
-    ],
-    [
-     -27.25,
-     4.9
-    ]
-   ]
-  },
-  {
-   "id": "nw_turf_apron_n",
-   "type": "sports",
-   "polygon": [
-    [
-     11.15,
-     68.25
-    ],
-    [
-     19.9,
-     68.25
-    ],
-    [
-     -2.6,
-     36.0
-    ],
-    [
-     -9.37,
-     34.4
-    ]
-   ]
-  },
-  {
-   "id": "nw_walk_n",
+   "id": "forbes_quad_entry",
    "type": "concrete",
    "polygon": [
     [
-     0.2,
-     34.25
+     59.4,
+     -30.9
     ],
     [
-     19.9,
-     68.25
+     64.6,
+     -30.9
     ],
     [
-     22.5,
-     66.75
+     64.6,
+     -37.38
     ],
     [
-     2.8,
-     32.75
-    ]
-   ]
-  },
-  {
-   "id": "n_landing_walk",
-   "type": "concrete",
-   "polygon": [
-    [
-     59.6,
-     68.2
-    ],
-    [
-     61.2,
-     69.0
-    ],
-    [
-     66.4,
-     79.6
-    ],
-    [
-     88.5,
-     68.4
-    ],
-    [
-     87.7,
-     66.2
-    ],
-    [
-     81.11,
-     65.99
+     64.6,
+     -37.38
     ],
     [
      60.0,
-     65.0
+     -37.7
+    ],
+    [
+     59.4,
+     -37.74
+    ],
+    [
+     59.4,
+     -37.74
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.7,
+   "colour": "#c9c5bc"
   },
   {
-   "id": "n_landing_bed",
-   "type": "planting",
+   "id": "forbes_quad_entry_tactile",
+   "type": "tactile",
    "polygon": [
     [
-     66.8,
-     76.3
+     59.6,
+     -37.07
     ],
     [
-     82.8,
-     68.3
+     64.4,
+     -36.73
     ],
     [
-     63.6,
-     69.0
+     64.4,
+     -37.34
+    ],
+    [
+     59.6,
+     -37.68
     ]
-   ]
+   ],
+   "colour": "#c9a13a"
+  },
+  {
+   "id": "forbes_curb_strip_q",
+   "type": "meadow",
+   "polygon": [
+    [
+     64.6,
+     -33.38
+    ],
+    [
+     70.14,
+     -32.99
+    ],
+    [
+     75.68,
+     -32.55
+    ],
+    [
+     81.22,
+     -32.13
+    ],
+    [
+     86.76,
+     -31.79
+    ],
+    [
+     92.3,
+     -31.51
+    ],
+    [
+     97.84,
+     -31.29
+    ],
+    [
+     103.38,
+     -31.03
+    ],
+    [
+     108.92,
+     -30.75
+    ],
+    [
+     114.46,
+     -30.57
+    ],
+    [
+     120.0,
+     -30.4
+    ],
+    [
+     120.0,
+     -34.1
+    ],
+    [
+     114.46,
+     -34.27
+    ],
+    [
+     108.92,
+     -34.45
+    ],
+    [
+     103.38,
+     -34.73
+    ],
+    [
+     97.84,
+     -34.99
+    ],
+    [
+     92.3,
+     -35.21
+    ],
+    [
+     86.76,
+     -35.49
+    ],
+    [
+     81.22,
+     -35.83
+    ],
+    [
+     75.68,
+     -36.25
+    ],
+    [
+     70.14,
+     -36.69
+    ],
+    [
+     64.6,
+     -37.08
+    ]
+   ],
+   "mix": {
+    "grass": 5,
+    "tall_grass": 2,
+    "perennial": 1,
+    "flowers_purple": 0.4
+   },
+   "density": 3.2,
+   "seed": 16
+  },
+  {
+   "id": "forbes_sidewalk_q",
+   "type": "concrete",
+   "polygon": [
+    [
+     64.6,
+     -30.88
+    ],
+    [
+     70.14,
+     -30.49
+    ],
+    [
+     75.68,
+     -30.05
+    ],
+    [
+     81.22,
+     -29.63
+    ],
+    [
+     86.76,
+     -29.29
+    ],
+    [
+     92.3,
+     -29.01
+    ],
+    [
+     97.84,
+     -28.79
+    ],
+    [
+     103.38,
+     -28.53
+    ],
+    [
+     108.92,
+     -28.25
+    ],
+    [
+     114.46,
+     -28.07
+    ],
+    [
+     120.0,
+     -27.9
+    ],
+    [
+     120.0,
+     -30.4
+    ],
+    [
+     114.46,
+     -30.57
+    ],
+    [
+     108.92,
+     -30.75
+    ],
+    [
+     103.38,
+     -31.03
+    ],
+    [
+     97.84,
+     -31.29
+    ],
+    [
+     92.3,
+     -31.51
+    ],
+    [
+     86.76,
+     -31.79
+    ],
+    [
+     81.22,
+     -32.13
+    ],
+    [
+     75.68,
+     -32.55
+    ],
+    [
+     70.14,
+     -32.99
+    ],
+    [
+     64.6,
+     -33.38
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.7,
+   "colour": "#c9c5bc"
+  },
+  {
+   "id": "quad_ns_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     58.6,
+     -0.9
+    ],
+    [
+     59.1,
+     0.5
+    ],
+    [
+     63.9,
+     0.7
+    ],
+    [
+     64.5,
+     -3.0
+    ],
+    [
+     64.4,
+     -30.9
+    ],
+    [
+     59.4,
+     -30.9
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 92.4,
+   "colour": "#d2cec5"
   },
   {
    "id": "east_plaza",
    "type": "concrete",
    "polygon": [
-    [
-     59.1,
-     0.5
-    ],
     [
      52.39,
      0.52
@@ -537,6 +1055,22 @@
      66.24
     ],
     [
+     73.3,
+     37.0
+    ],
+    [
+     69.6,
+     38.9
+    ],
+    [
+     66.4,
+     33.2
+    ],
+    [
+     70.2,
+     31.2
+    ],
+    [
      69.34,
      29.55
     ],
@@ -558,66 +1092,87 @@
     ],
     [
      63.9,
-     -31.0
+     0.7
     ],
     [
-     59.1,
-     -31.0
+     58.6,
+     -0.9
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 62.5,
+   "colour": "#d2cec5"
   },
   {
-   "id": "east_plaza_planter_s",
+   "id": "plaza_planter_s",
    "type": "planting",
    "polygon": [
     [
-     55.4,
-     16.0
+     54.9,
+     21.5
     ],
     [
-     57.7,
-     17.0
+     56.6,
+     21.5
     ],
     [
-     57.7,
+     56.6,
      3.2
     ],
     [
-     55.4,
+     54.9,
      3.2
     ]
-   ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "yew": 1,
+    "grass": 2,
+    "tall_grass": 1,
+    "perennial": 1
+   },
+   "density": 2.2,
+   "seed": 15
   },
   {
-   "id": "east_plaza_planter_n",
+   "id": "plaza_planter_n",
    "type": "planting",
    "polygon": [
     [
-     57.4,
-     31.0
+     55.6,
+     34.0
     ],
     [
-     60.6,
-     31.0
+     57.1,
+     34.0
     ],
     [
-     60.6,
-     25.6
+     57.1,
+     24.2
     ],
     [
-     57.4,
-     23.8
+     55.6,
+     24.2
     ]
-   ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "yew": 1,
+    "grass": 2,
+    "tall_grass": 1,
+    "perennial": 1
+   },
+   "density": 2.2,
+   "seed": 15
   },
   {
    "id": "quad_lawn_w",
    "type": "lawn",
    "polygon": [
-    [
-     78.78,
-     -3.6
-    ],
     [
      64.5,
      0.71
@@ -641,17 +1196,18 @@
     [
      90.72,
      18.9
+    ],
+    [
+     78.78,
+     -3.6
     ]
-   ]
+   ],
+   "stripes": 3.0
   },
   {
    "id": "quad_lawn_main",
    "type": "lawn",
    "polygon": [
-    [
-     120.0,
-     3.36
-    ],
     [
      120.0,
      -16.0
@@ -663,17 +1219,18 @@
     [
      93.52,
      17.6
+    ],
+    [
+     120.0,
+     3.36
     ]
-   ]
+   ],
+   "stripes": 3.0
   },
   {
    "id": "walk_lawn_south",
    "type": "concrete",
    "polygon": [
-    [
-     78.78,
-     -3.6
-    ],
     [
      81.79,
      -4.73
@@ -695,23 +1252,30 @@
      -6.9
     ],
     [
-     63.9,
+     64.5,
      -3.0
     ],
     [
-     63.9,
+     64.5,
      0.71
+    ],
+    [
+     78.78,
+     -3.6
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": -27.5,
+   "colour": "#d2cec5"
   },
   {
    "id": "walk_diag_forbes",
    "type": "concrete",
    "polygon": [
-    [
-     79.6,
-     -7.9
-    ],
     [
      71.4,
      -29.3
@@ -731,17 +1295,24 @@
     [
      76.4,
      -6.9
+    ],
+    [
+     79.6,
+     -7.9
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 69.0,
+   "colour": "#d2cec5"
   },
   {
    "id": "walk_diag_ne",
    "type": "concrete",
    "polygon": [
-    [
-     108.19,
-     53.74
-    ],
     [
      111.04,
      52.29
@@ -753,39 +1324,322 @@
     [
      78.91,
      -3.73
+    ],
+    [
+     108.19,
+     53.74
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 62.5,
+   "colour": "#d2cec5"
   },
   {
-   "id": "walk_north",
+   "id": "promenade_walk",
    "type": "concrete",
    "polygon": [
     [
-     70.72,
-     37.48
+     72.34,
+     36.23
     ],
     [
      120.0,
-     12.37
+     9.95
     ],
     [
      120.0,
-     3.95
+     5.5
     ],
     [
-     67.32,
-     30.79
+     70.46,
+     32.81
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 152.5,
+   "colour": "#d2cec5"
+  },
+  {
+   "id": "promenade_strip_s",
+   "type": "groundcover",
+   "polygon": [
+    [
+     74.84,
+     30.4
+    ],
+    [
+     120.0,
+     5.5
+    ],
+    [
+     120.0,
+     4.57
+    ],
+    [
+     119.43,
+     3.53
+    ],
+    [
+     73.87,
+     28.64
+    ]
+   ],
+   "mix": {
+    "groundcover": 5,
+    "fern": 1,
+    "perennial": 1
+   },
+   "density": 4.0,
+   "seed": 21
+  },
+  {
+   "id": "promenade_strip_n",
+   "type": "groundcover",
+   "polygon": [
+    [
+     77.5,
+     35.21
+    ],
+    [
+     120.0,
+     11.78
+    ],
+    [
+     120.0,
+     9.95
+    ],
+    [
+     76.72,
+     33.81
+    ]
+   ],
+   "mix": {
+    "groundcover": 5,
+    "fern": 1,
+    "perennial": 1
+   },
+   "density": 4.0,
+   "seed": 22
+  },
+  {
+   "id": "bosque_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     111.04,
+     52.29
+    ],
+    [
+     114.69,
+     50.43
+    ],
+    [
+     103.91,
+     30.33
+    ],
+    [
+     120.0,
+     20.66
+    ],
+    [
+     120.0,
+     11.78
+    ],
+    [
+     100.71,
+     22.41
+    ]
+   ],
+   "mix": {
+    "groundcover": 3,
+    "shrub": 2,
+    "fern": 1,
+    "perennial": 2,
+    "grass": 1
+   },
+   "density": 1.4,
+   "seed": 23
+  },
+  {
+   "id": "grove_walk_s",
+   "type": "concrete",
+   "polygon": [
+    [
+     94.09,
+     26.06
+    ],
+    [
+     73.5,
+     37.42
+    ],
+    [
+     74.47,
+     39.39
+    ],
+    [
+     95.09,
+     28.03
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 152.5,
+   "colour": "#d2cec5"
+  },
+  {
+   "id": "grove_walk_mid",
+   "type": "concrete",
+   "polygon": [
+    [
+     99.59,
+     36.86
+    ],
+    [
+     78.83,
+     48.3
+    ],
+    [
+     79.8,
+     50.28
+    ],
+    [
+     100.59,
+     38.82
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 152.5,
+   "colour": "#d2cec5"
+  },
+  {
+   "id": "grove_walk_n",
+   "type": "concrete",
+   "polygon": [
+    [
+     106.03,
+     49.52
+    ],
+    [
+     105.04,
+     47.56
+    ],
+    [
+     84.12,
+     59.09
+    ],
+    [
+     85.07,
+     61.03
+    ],
+    [
+     86.31,
+     60.4
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 152.5,
+   "colour": "#d2cec5"
+  },
+  {
+   "id": "grove_terrace_1",
+   "type": "gravel",
+   "polygon": [
+    [
+     95.09,
+     28.03
+    ],
+    [
+     74.47,
+     39.39
+    ],
+    [
+     78.83,
+     48.3
+    ],
+    [
+     99.59,
+     36.86
+    ]
+   ],
+   "colour": "#c9b796"
+  },
+  {
+   "id": "grove_terrace_2",
+   "type": "gravel",
+   "polygon": [
+    [
+     100.59,
+     38.82
+    ],
+    [
+     79.8,
+     50.28
+    ],
+    [
+     84.12,
+     59.09
+    ],
+    [
+     105.04,
+     47.56
+    ]
+   ],
+   "colour": "#c9b796"
+  },
+  {
+   "id": "grove_n_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     115.51,
+     52.03
+    ],
+    [
+     112.88,
+     46.86
+    ],
+    [
+     79.91,
+     63.66
+    ],
+    [
+     82.54,
+     68.83
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "yew": 2,
+    "grass": 2,
+    "perennial": 1,
+    "groundcover": 2
+   },
+   "density": 1.3,
+   "seed": 24
   },
   {
    "id": "quad_bed_sw",
    "type": "planting",
    "polygon": [
-    [
-     76.4,
-     -6.9
-    ],
     [
      68.3,
      -27.3
@@ -795,14 +1649,28 @@
      -30.6
     ],
     [
-     63.9,
+     64.6,
      -30.8
     ],
     [
-     63.9,
+     64.5,
      -3.0
+    ],
+    [
+     76.4,
+     -6.9
     ]
-   ]
+   ],
+   "mix": {
+    "tall_grass": 3,
+    "grass": 3,
+    "perennial": 2,
+    "shrub": 1,
+    "flowers_purple": 0.6,
+    "flowers_yellow": 0.5
+   },
+   "density": 2.6,
+   "seed": 25
   },
   {
    "id": "quad_bed_s",
@@ -810,15 +1678,11 @@
    "polygon": [
     [
      120.0,
-     -20.87
-    ],
-    [
-     120.0,
-     -28.04
+     -27.9
     ],
     [
      91.8,
-     -29.0
+     -29.03
     ],
     [
      72.0,
@@ -831,17 +1695,29 @@
     [
      79.6,
      -7.9
+    ],
+    [
+     120.0,
+     -20.87
     ]
-   ]
+   ],
+   "mix": {
+    "perennial": 3,
+    "grass": 2,
+    "tall_grass": 2,
+    "shrub": 2,
+    "hydrangea": 1,
+    "flowers_purple": 0.8,
+    "flowers_yellow": 0.8,
+    "flowers_white": 0.4
+   },
+   "density": 2.3,
+   "seed": 26
   },
   {
    "id": "quad_bed_s_path",
    "type": "gravel",
    "polygon": [
-    [
-     88.0,
-     -20.5
-    ],
     [
      97.0,
      -24.8
@@ -869,925 +1745,746 @@
     [
      80.2,
      -14.6
+    ],
+    [
+     88.0,
+     -20.5
     ]
-   ]
+   ],
+   "colour": "#c9b796"
   },
   {
-   "id": "bosque_bed",
-   "type": "planting",
-   "polygon": [
-    [
-     111.04,
-     52.29
-    ],
-    [
-     114.69,
-     50.43
-    ],
-    [
-     103.91,
-     30.33
-    ],
-    [
-     120.0,
-     20.66
-    ],
-    [
-     120.0,
-     12.37
-    ],
-    [
-     96.74,
-     24.22
-    ]
-   ]
-  },
-  {
-   "id": "grove_bed",
-   "type": "planting",
-   "polygon": [
-    [
-     84.99,
-     61.07
-    ],
-    [
-     106.37,
-     50.18
-    ],
-    [
-     93.89,
-     25.67
-    ],
-    [
-     72.5,
-     36.57
-    ]
-   ]
-  },
-  {
-   "id": "grove_gravel",
-   "type": "gravel",
-   "polygon": [
-    [
-     92.76,
-     54.3
-    ],
-    [
-     98.56,
-     51.35
-    ],
-    [
-     87.21,
-     29.08
-    ],
-    [
-     81.41,
-     32.03
-    ]
-   ]
-  },
-  {
-   "id": "grove_walk_s",
+   "id": "n_stair_head",
    "type": "concrete",
    "polygon": [
     [
-     73.64,
-     38.8
+     59.0,
+     68.0
     ],
     [
-     95.02,
-     27.9
+     63.6,
+     68.3
     ],
     [
-     93.89,
-     25.67
+     63.6,
+     64.4
     ],
     [
-     72.5,
-     36.57
+     59.0,
+     64.19
     ]
-   ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.6
   },
   {
-   "id": "grove_walk_mid",
-   "type": "concrete",
+   "id": "service_yard",
+   "type": "asphalt",
    "polygon": [
     [
-     79.63,
-     50.56
+     20.2,
+     66.0
     ],
     [
-     101.02,
-     39.66
+     21.6,
+     70.0
     ],
     [
-     100.02,
-     37.7
+     26.0,
+     75.5
     ],
     [
-     78.63,
-     48.6
+     29.0,
+     81.5
+    ],
+    [
+     35.4,
+     92.0
+    ],
+    [
+     40.2,
+     101.0
+    ],
+    [
+     43.8,
+     110.0
+    ],
+    [
+     56.9,
+     110.0
+    ],
+    [
+     55.8,
+     108.0
+    ],
+    [
+     49.0,
+     95.0
+    ],
+    [
+     40.4,
+     80.0
+    ],
+    [
+     38.4,
+     69.5
+    ],
+    [
+     42.0,
+     66.5
+    ],
+    [
+     45.2,
+     64.2
+    ],
+    [
+     31.9,
+     63.75
+    ],
+    [
+     19.9,
+     63.3
     ]
    ]
   },
   {
-   "id": "grove_walk_n",
-   "type": "concrete",
-   "polygon": [
-    [
-     79.64,
-     63.8
-    ],
-    [
-     109.22,
-     48.72
-    ],
-    [
-     108.09,
-     46.5
-    ],
-    [
-     78.51,
-     61.57
-    ]
-   ]
-  },
-  {
-   "id": "grove_n_bed",
+   "id": "n_bank",
    "type": "planting",
    "polygon": [
     [
-     82.54,
-     68.83
+     40.5,
+     80.2
     ],
     [
-     115.51,
-     52.03
+     44.0,
+     82.0
     ],
     [
-     112.88,
-     46.86
+     49.0,
+     77.0
     ],
     [
-     79.91,
-     63.66
+     55.0,
+     73.5
+    ],
+    [
+     63.2,
+     73.0
+    ],
+    [
+     61.0,
+     68.6
+    ],
+    [
+     59.0,
+     67.5
+    ],
+    [
+     46.8,
+     67.3
+    ],
+    [
+     42.0,
+     66.6
+    ],
+    [
+     38.4,
+     69.5
+    ]
+   ],
+   "mix": {
+    "shrub": 4,
+    "yew": 1,
+    "tall_grass": 2,
+    "grass": 2,
+    "groundcover": 2
+   },
+   "density": 0.9,
+   "seed": 31
+  },
+  {
+   "id": "n_wall_top_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     46.6,
+     89.82
+    ],
+    [
+     49.51,
+     94.83
+    ],
+    [
+     54.11,
+     103.83
+    ],
+    [
+     56.41,
+     107.83
+    ],
+    [
+     57.51,
+     109.83
+    ],
+    [
+     60.88,
+     107.98
+    ],
+    [
+     59.76,
+     105.94
+    ],
+    [
+     57.49,
+     102.0
+    ],
+    [
+     52.89,
+     92.99
+    ],
+    [
+     49.93,
+     87.89
+    ],
+    [
+     44.13,
+     77.89
+    ],
+    [
+     40.8,
+     79.82
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "grass": 2,
+    "groundcover": 2,
+    "perennial": 1
+   },
+   "density": 1.0,
+   "seed": 32
+  },
+  {
+   "id": "n_walk_stairhead",
+   "type": "concrete",
+   "polygon": [
+    [
+     60.04,
+     66.86
+    ],
+    [
+     65.84,
+     77.96
+    ],
+    [
+     67.96,
+     76.84
+    ],
+    [
+     62.16,
+     65.74
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 62.5,
+   "colour": "#cbc7be"
+  },
+  {
+   "id": "n_walk_lotedge",
+   "type": "concrete",
+   "polygon": [
+    [
+     65.56,
+     77.86
+    ],
+    [
+     86.06,
+     66.96
+    ],
+    [
+     84.94,
+     64.84
+    ],
+    [
+     64.44,
+     75.74
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 152.5,
+   "colour": "#cbc7be"
+  },
+  {
+   "id": "n_stair_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     64.6,
+     72.6
+    ],
+    [
+     67.0,
+     75.2
+    ],
+    [
+     80.91,
+     68.9
+    ],
+    [
+     63.2,
+     68.9
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "boxwood": 1,
+    "grass": 2,
+    "perennial": 2,
+    "groundcover": 2
+   },
+   "density": 1.4,
+   "seed": 33
+  },
+  {
+   "id": "w_stair_mid_landing",
+   "type": "concrete",
+   "polygon": [
+    [
+     -54.6,
+     10.46
+    ],
+    [
+     -50.3,
+     10.4
+    ],
+    [
+     -49.2,
+     6.0
+    ],
+    [
+     -51.6,
+     7.5
+    ],
+    [
+     -54.6,
+     7.98
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "angle": 2.2
+  },
+  {
+   "id": "w_stair_top_landing",
+   "type": "concrete",
+   "polygon": [
+    [
+     -42.53,
+     5.34
+    ],
+    [
+     -43.64,
+     3.1
+    ],
+    [
+     -46.78,
+     4.64
+    ],
+    [
+     -45.67,
+     6.89
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "angle": -26.2
+  },
+  {
+   "id": "fs_walk_w",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -44.5,
+     4.6
+    ],
+    [
+     -17.0,
+     4.4
+    ],
+    [
+     -18.6,
+     1.0
+    ],
+    [
+     -44.5,
+     1.2
+    ]
+   ]
+  },
+  {
+   "id": "fs_walk_nw",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -17.0,
+     4.4
+    ],
+    [
+     -21.55,
+     2.9
+    ],
+    [
+     -5.35,
+     36.17
+    ],
+    [
+     -2.54,
+     32.57
+    ],
+    [
+     -17.87,
+     1.11
+    ]
+   ]
+  },
+  {
+   "id": "nw_walk_n",
+   "type": "concrete",
+   "polygon": [
+    [
+     2.59,
+     33.38
+    ],
+    [
+     18.38,
+     63.72
+    ],
+    [
+     20.68,
+     62.52
+    ],
+    [
+     4.89,
+     32.18
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 62.5,
+   "colour": "#cbc7be"
+  },
+  {
+   "id": "nw_bank",
+   "type": "lawn",
+   "polygon": [
+    [
+     -1.67,
+     38.41
+    ],
+    [
+     13.57,
+     67.69
+    ],
+    [
+     18.38,
+     63.72
+    ],
+    [
+     3.28,
+     34.71
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "fs_turf_apron",
+   "type": "turf",
+   "polygon": [
+    [
+     -27.25,
+     4.9
+    ],
+    [
+     5.0,
+     58.0
+    ],
+    [
+     -5.35,
+     36.17
+    ],
+    [
+     -20.74,
+     4.58
     ]
    ]
   }
  ],
  "lines": [
   {
-   "id": "sw_corner_bed_wall",
+   "id": "sw_corner_bed_edge",
    "type": "planter_edge",
    "path": [
     [
-     -49.6,
+     -56.3,
+     -30.0
+    ],
+    [
+     -60.0,
+     -30.0
+    ],
+    [
+     -60.0,
+     -39.0
+    ],
+    [
+     -56.3,
+     -39.0
+    ],
+    [
+     -56.3,
+     -30.0
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.3,
+   "material": "concrete"
+  },
+  {
+   "id": "sw_drop_parapet",
+   "type": "wall",
+   "path": [
+    [
+     -68.55,
+     -41.3
+    ],
+    [
+     -68.6,
      -36.0
     ],
     [
-     -49.6,
-     -40.6
-    ],
-    [
-     -60.5,
-     -40.6
-    ],
-    [
-     -60.5,
-     -28.6
+     -68.65,
+     -30.2
     ]
    ],
    "height": 0.5,
-   "width": 0.3
+   "width": 0.35,
+   "material": "concrete"
   },
   {
-   "id": "forbes_w_planter_edge",
+   "id": "sw_drop_rail",
+   "type": "railing",
+   "path": [
+    [
+     -68.6,
+     -41.3
+    ],
+    [
+     -68.65,
+     -36.0
+    ],
+    [
+     -68.7,
+     -30.2
+    ]
+   ],
+   "height": 1.07,
+   "width": 0.05,
+   "colour": "#2f3336"
+  },
+  {
+   "id": "forbes_base_planter_edge",
    "type": "planter_edge",
    "path": [
     [
-     -44.6,
-     -34.6
+     -51.9,
+     -34.9
     ],
     [
-     -44.6,
-     -37.55
+     -51.9,
+     -38.6
     ],
     [
-     -29.5,
-     -36.95
+     -37.0,
+     -38.5
     ],
     [
-     -29.5,
-     -35.4
-    ]
-   ],
-   "height": 0.45,
-   "width": 0.3
-  },
-  {
-   "id": "se_corner_stone_seat",
-   "type": "seat_wall",
-   "path": [
-    [
-     51.4,
-     -24.1
-    ],
-    [
-     53.6,
-     -26.3
-    ],
-    [
-     56.0,
-     -28.0
-    ],
-    [
-     58.6,
-     -29.0
-    ]
-   ],
-   "height": 0.45,
-   "width": 0.5
-  },
-  {
-   "id": "tepper_name_wall",
-   "type": "wall",
-   "path": [
-    [
-     41.0,
-     -36.4
-    ],
-    [
-     50.0,
-     -35.9
-    ]
-   ],
-   "height": 0.75,
-   "width": 0.35
-  },
-  {
-   "id": "drive_wall_0",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -69.67,
-     -39.37
-    ],
-    [
-     -68.01,
-     -36.36
-    ]
-   ],
-   "height": 5.34,
-   "width": 3.88
-  },
-  {
-   "id": "drive_wall_foot_0",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -71.45,
-     -39.66
-    ],
-    [
-     -69.66,
-     -36.63
-    ]
-   ],
-   "height": 1.13,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_1",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -68.01,
-     -36.36
-    ],
-    [
-     -68.07,
-     -33.63
-    ]
-   ],
-   "height": 6.14,
-   "width": 3.88
-  },
-  {
-   "id": "drive_wall_foot_1",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -69.66,
-     -36.63
-    ],
-    [
-     -69.85,
-     -33.92
-    ]
-   ],
-   "height": 5.23,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_2",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -68.07,
-     -33.63
-    ],
-    [
-     -68.5,
-     -31.0
-    ]
-   ],
-   "height": 5.98,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_2",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -69.85,
-     -33.92
-    ],
-    [
-     -70.3,
-     -30.93
-    ]
-   ],
-   "height": 4.19,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_3",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -68.5,
-     -31.0
-    ],
-    [
-     -68.63,
-     -27.92
-    ]
-   ],
-   "height": 5.76,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_3",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -70.3,
-     -30.93
-    ],
-    [
-     -70.43,
-     -27.85
-    ]
-   ],
-   "height": 4.09,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_4",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -68.63,
-     -27.92
-    ],
-    [
-     -69.0,
-     -24.83
-    ]
-   ],
-   "height": 5.57,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_4",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -70.43,
-     -27.85
-    ],
-    [
-     -70.8,
-     -24.76
-    ]
-   ],
-   "height": 4.09,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_5",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -69.0,
-     -24.83
-    ],
-    [
-     -68.88,
-     -21.77
-    ]
-   ],
-   "height": 6.17,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_5",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -70.8,
-     -24.76
-    ],
-    [
-     -70.68,
-     -21.69
-    ]
-   ],
-   "height": 4.06,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_6",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -68.88,
-     -21.77
-    ],
-    [
-     -69.0,
-     -18.58
-    ]
-   ],
-   "height": 5.95,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_6",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -70.68,
-     -21.69
-    ],
-    [
-     -70.77,
-     -18.26
-    ]
-   ],
-   "height": 3.97,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_7",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -69.0,
-     -18.58
-    ],
-    [
-     -68.24,
-     -15.77
-    ]
-   ],
-   "height": 5.65,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_7",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -70.77,
-     -18.26
-    ],
-    [
-     -70.02,
-     -15.46
-    ]
-   ],
-   "height": 3.37,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_8",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -68.24,
-     -15.77
-    ],
-    [
-     -67.25,
-     -13.01
-    ]
-   ],
-   "height": 5.23,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_8",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -70.02,
-     -15.46
-    ],
-    [
-     -69.02,
-     -12.7
-    ]
-   ],
-   "height": 3.42,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_9",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -67.25,
-     -13.01
-    ],
-    [
-     -66.35,
-     -10.46
-    ]
-   ],
-   "height": 3.47,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_9",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -69.02,
-     -12.7
-    ],
-    [
-     -67.72,
-     -9.3
-    ]
-   ],
-   "height": 3.42,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_10",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -66.35,
-     -10.46
-    ],
-    [
-     -64.4,
-     -8.16
-    ]
-   ],
-   "height": 5.07,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_10",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -67.72,
-     -9.3
-    ],
-    [
-     -65.77,
-     -6.99
-    ]
-   ],
-   "height": 3.08,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_11",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -64.4,
-     -8.16
-    ],
-    [
-     -62.52,
-     -5.92
-    ]
-   ],
-   "height": 4.15,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_11",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -65.77,
-     -6.99
-    ],
-    [
-     -63.6,
-     -4.48
-    ]
-   ],
-   "height": 1.34,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_12",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -62.52,
-     -5.92
-    ],
-    [
-     -61.83,
-     -5.39
-    ]
-   ],
-   "height": 3.71,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_foot_12",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -63.6,
-     -4.48
-    ],
-    [
-     -62.59,
-     -3.76
-    ]
-   ],
-   "height": 0.74,
-   "width": 0.4
-  },
-  {
-   "id": "drive_wall_13",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -61.83,
-     -5.39
-    ],
-    [
-     -58.74,
-     -3.66
-    ]
-   ],
-   "height": 2.62,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_14",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -58.74,
-     -3.66
-    ],
-    [
-     -55.94,
-     -2.92
-    ]
-   ],
-   "height": 1.43,
-   "width": 4.0
-  },
-  {
-   "id": "drive_wall_15",
-   "type": "retaining_wall",
-   "path": [
-    [
-     -55.94,
-     -2.92
-    ],
-    [
-     -53.61,
-     -0.29
-    ]
-   ],
-   "height": 2.27,
-   "width": 3.88
-  },
-  {
-   "id": "drive_e_terrace_wall",
-   "type": "wall",
-   "path": [
-    [
-     -60.5,
-     -28.6
-    ],
-    [
-     -60.6,
-     -19.0
-    ]
-   ],
-   "height": 0.6,
-   "width": 0.3
-  },
-  {
-   "id": "nw_steps_rail",
-   "type": "railing",
-   "path": [
-    [
-     -2.2,
-     35.8
-    ],
-    [
-     3.9,
-     34.2
-    ]
-   ],
-   "height": 1.0,
-   "width": 0.05
-  },
-  {
-   "id": "w_stair_rail_s",
-   "type": "railing",
-   "path": [
-    [
-     -81.0,
-     6.85
-    ],
-    [
-     -53.6,
-     7.85
-    ],
-    [
-     -40.8,
-     1.2
-    ]
-   ],
-   "height": 1.0,
-   "width": 0.05
-  },
-  {
-   "id": "w_stair_rail_n",
-   "type": "railing",
-   "path": [
-    [
-     -81.1,
-     9.55
-    ],
-    [
-     -52.8,
-     10.55
-    ],
-    [
-     -39.6,
-     3.6
-    ]
-   ],
-   "height": 1.0,
-   "width": 0.05
-  },
-  {
-   "id": "n_ramp_retaining_wall_0",
-   "type": "retaining_wall",
-   "path": [
-    [
-     38.3,
-     74.0
-    ],
-    [
-     39.6,
-     80.0
-    ]
-   ],
-   "height": 4.0,
-   "width": 0.45
-  },
-  {
-   "id": "n_ramp_retaining_wall_1",
-   "type": "retaining_wall",
-   "path": [
-    [
-     39.6,
-     80.0
-    ],
-    [
-     45.0,
-     90.0
-    ]
-   ],
-   "height": 4.5,
-   "width": 0.45
-  },
-  {
-   "id": "n_ramp_retaining_wall_2",
-   "type": "retaining_wall",
-   "path": [
-    [
-     45.0,
-     90.0
-    ],
-    [
-     50.5,
-     100.0
-    ]
-   ],
-   "height": 4.2,
-   "width": 0.45
-  },
-  {
-   "id": "n_ramp_retaining_wall_3",
-   "type": "retaining_wall",
-   "path": [
-    [
-     50.5,
-     100.0
-    ],
-    [
-     55.5,
-     109.5
-    ]
-   ],
-   "height": 3.8,
-   "width": 0.45
-  },
-  {
-   "id": "n_facade_stair_rail",
-   "type": "railing",
-   "path": [
-    [
-     43.5,
-     67.65
-    ],
-    [
-     60.0,
-     67.95
-    ]
-   ],
-   "height": 1.05,
-   "width": 0.05
-  },
-  {
-   "id": "east_plaza_planter_s_edge",
-   "type": "planter_edge",
-   "path": [
-    [
-     55.4,
-     3.2
-    ],
-    [
-     57.7,
-     3.2
-    ],
-    [
-     57.7,
-     17.0
-    ],
-    [
-     55.4,
-     16.0
+     -37.0,
+     -36.25
     ]
    ],
    "height": 0.45,
    "width": 0.3,
+   "material": "concrete"
+  },
+  {
+   "id": "forbes_curb_bed_w_edge",
+   "type": "planter_edge",
+   "path": [
+    [
+     -39.0,
+     -43.99
+    ],
+    [
+     -31.6,
+     -43.35
+    ],
+    [
+     -31.6,
+     -41.4
+    ],
+    [
+     -39.0,
+     -42.04
+    ]
+   ],
+   "height": 0.35,
+   "width": 0.2,
+   "material": "concrete",
    "closed": true
   },
   {
-   "id": "east_plaza_planter_n_edge",
+   "id": "forbes_curb_strip_e_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     0.2,
+     -37.89
+    ],
+    [
+     15,
+     -37.05
+    ],
+    [
+     30,
+     -36.0
+    ],
+    [
+     45,
+     -34.9
+    ],
+    [
+     59.4,
+     -33.84
+    ]
+   ],
+   "height": 0.05,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "forbes_curb_strip_q_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     64.6,
+     -33.38
+    ],
+    [
+     80,
+     -32.2
+    ],
+    [
+     100,
+     -31.2
+    ],
+    [
+     120,
+     -30.4
+    ]
+   ],
+   "height": 0.05,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "quad_name_wall",
+   "type": "wall",
+   "path": [
+    [
+     65.6,
+     -34.91
+    ],
+    [
+     71.6,
+     -34.47
+    ]
+   ],
+   "height": 0.85,
+   "width": 0.4,
+   "colour": "#4b4c4e",
+   "cap": false
+  },
+  {
+   "id": "plaza_planter_s_edge",
    "type": "planter_edge",
    "path": [
     [
-     57.4,
-     23.8
+     54.9,
+     3.2
     ],
     [
-     60.6,
-     25.6
+     56.6,
+     3.2
     ],
     [
-     60.6,
-     31.0
+     56.6,
+     21.5
     ],
     [
-     57.4,
-     31.0
+     54.9,
+     21.5
     ]
    ],
    "height": 0.45,
    "width": 0.3,
+   "material": "concrete",
+   "closed": true
+  },
+  {
+   "id": "plaza_planter_n_edge",
+   "type": "planter_edge",
+   "path": [
+    [
+     55.6,
+     24.2
+    ],
+    [
+     57.1,
+     24.2
+    ],
+    [
+     57.1,
+     34.0
+    ],
+    [
+     55.6,
+     34.0
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.3,
+   "material": "concrete",
    "closed": true
   },
   {
@@ -1795,8 +2492,12 @@
    "type": "seat_wall",
    "path": [
     [
-     62.9,
-     17.4
+     69.34,
+     29.55
+    ],
+    [
+     62.85,
+     17.48
     ],
     [
      63.03,
@@ -1812,7 +2513,235 @@
     ]
    ],
    "height": 0.45,
-   "width": 0.45
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#d9d4c8"
+  },
+  {
+   "id": "quad_lawn_w_edge_e",
+   "type": "lawn_edge",
+   "path": [
+    [
+     78.78,
+     -3.6
+    ],
+    [
+     90.72,
+     18.9
+    ],
+    [
+     69.34,
+     29.55
+    ]
+   ],
+   "height": 0.05,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "quad_lawn_main_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     120.0,
+     -16.0
+    ],
+    [
+     81.79,
+     -4.73
+    ],
+    [
+     93.52,
+     17.6
+    ],
+    [
+     120.0,
+     3.36
+    ]
+   ],
+   "height": 0.05,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "promenade_strip_s_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     73.87,
+     28.64
+    ],
+    [
+     119.43,
+     3.53
+    ],
+    [
+     120.39,
+     5.28
+    ],
+    [
+     74.84,
+     30.4
+    ],
+    [
+     73.87,
+     28.64
+    ]
+   ],
+   "height": 0.06,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "promenade_strip_n_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     76.72,
+     33.81
+    ],
+    [
+     122.28,
+     8.7
+    ],
+    [
+     123.05,
+     10.1
+    ],
+    [
+     77.5,
+     35.21
+    ],
+    [
+     76.72,
+     33.81
+    ]
+   ],
+   "height": 0.06,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "bosque_parking_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     103.6,
+     29.9
+    ],
+    [
+     120.0,
+     20.05
+    ]
+   ],
+   "height": 1.1,
+   "width": 0.9
+  },
+  {
+   "id": "grove_seat_wall_t1_0",
+   "type": "seat_wall",
+   "path": [
+    [
+     75.13,
+     39.2
+    ],
+    [
+     80.38,
+     36.31
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#d9d4c8"
+  },
+  {
+   "id": "grove_seat_wall_t1_1",
+   "type": "seat_wall",
+   "path": [
+    [
+     82.14,
+     35.34
+    ],
+    [
+     87.39,
+     32.44
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#d9d4c8"
+  },
+  {
+   "id": "grove_seat_wall_t1_2",
+   "type": "seat_wall",
+   "path": [
+    [
+     89.14,
+     31.48
+    ],
+    [
+     94.4,
+     28.58
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#d9d4c8"
+  },
+  {
+   "id": "grove_seat_wall_t2_0",
+   "type": "seat_wall",
+   "path": [
+    [
+     85.35,
+     47.39
+    ],
+    [
+     90.61,
+     44.49
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#d9d4c8"
+  },
+  {
+   "id": "grove_seat_wall_t2_1",
+   "type": "seat_wall",
+   "path": [
+    [
+     92.36,
+     43.53
+    ],
+    [
+     97.62,
+     40.63
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#d9d4c8"
+  },
+  {
+   "id": "grove_parking_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     82.27,
+     68.29
+    ],
+    [
+     115.24,
+     51.5
+    ]
+   ],
+   "height": 1.3,
+   "width": 1.0
   },
   {
    "id": "quad_bed_s_seat_wall",
@@ -1828,165 +2757,1304 @@
     ]
    ],
    "height": 0.45,
-   "width": 0.45
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#d9d4c8"
   },
   {
-   "id": "bosque_parking_hedge",
-   "type": "hedge",
+   "id": "n_stair_guard_0",
+   "type": "retaining_wall",
    "path": [
     [
-     103.6,
-     29.9
+     52.6,
+     66.95
     ],
     [
-     120.0,
-     20.05
+     54.5,
+     67.03
     ]
    ],
-   "height": 1.0,
-   "width": 0.9
+   "height": 1.9,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
   },
   {
-   "id": "grove_parking_hedge",
-   "type": "hedge",
+   "id": "n_stair_guard_1",
+   "type": "retaining_wall",
    "path": [
     [
-     82.27,
-     68.29
+     54.5,
+     67.03
     ],
     [
-     115.24,
-     51.5
+     54.78,
+     67.05
     ]
    ],
-   "height": 1.0,
-   "width": 0.9
+   "height": 1.84,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_2",
+   "type": "retaining_wall",
+   "path": [
+    [
+     54.78,
+     67.05
+    ],
+    [
+     55.06,
+     67.06
+    ]
+   ],
+   "height": 1.88,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_3",
+   "type": "retaining_wall",
+   "path": [
+    [
+     55.06,
+     67.06
+    ],
+    [
+     55.34,
+     67.07
+    ]
+   ],
+   "height": 1.95,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_4",
+   "type": "retaining_wall",
+   "path": [
+    [
+     55.34,
+     67.07
+    ],
+    [
+     55.62,
+     67.08
+    ]
+   ],
+   "height": 2.03,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_5",
+   "type": "retaining_wall",
+   "path": [
+    [
+     55.62,
+     67.08
+    ],
+    [
+     55.9,
+     67.1
+    ]
+   ],
+   "height": 2.11,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_6",
+   "type": "retaining_wall",
+   "path": [
+    [
+     55.9,
+     67.1
+    ],
+    [
+     56.18,
+     67.11
+    ]
+   ],
+   "height": 2.15,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_7",
+   "type": "retaining_wall",
+   "path": [
+    [
+     56.18,
+     67.11
+    ],
+    [
+     56.46,
+     67.12
+    ]
+   ],
+   "height": 2.18,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_8",
+   "type": "retaining_wall",
+   "path": [
+    [
+     56.46,
+     67.12
+    ],
+    [
+     56.74,
+     67.14
+    ]
+   ],
+   "height": 2.2,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_9",
+   "type": "retaining_wall",
+   "path": [
+    [
+     56.74,
+     67.14
+    ],
+    [
+     57.02,
+     67.15
+    ]
+   ],
+   "height": 2.22,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_10",
+   "type": "retaining_wall",
+   "path": [
+    [
+     57.02,
+     67.15
+    ],
+    [
+     57.3,
+     67.16
+    ]
+   ],
+   "height": 2.17,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_11",
+   "type": "retaining_wall",
+   "path": [
+    [
+     57.3,
+     67.16
+    ],
+    [
+     57.58,
+     67.17
+    ]
+   ],
+   "height": 2.13,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_12",
+   "type": "retaining_wall",
+   "path": [
+    [
+     57.58,
+     67.17
+    ],
+    [
+     57.86,
+     67.19
+    ]
+   ],
+   "height": 2.08,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_13",
+   "type": "retaining_wall",
+   "path": [
+    [
+     57.86,
+     67.19
+    ],
+    [
+     58.14,
+     67.2
+    ]
+   ],
+   "height": 2.03,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_14",
+   "type": "retaining_wall",
+   "path": [
+    [
+     58.14,
+     67.2
+    ],
+    [
+     58.42,
+     67.21
+    ]
+   ],
+   "height": 1.96,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_15",
+   "type": "retaining_wall",
+   "path": [
+    [
+     58.42,
+     67.21
+    ],
+    [
+     58.7,
+     67.22
+    ]
+   ],
+   "height": 1.9,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "n_stair_guard_16",
+   "type": "retaining_wall",
+   "path": [
+    [
+     58.7,
+     67.22
+    ],
+    [
+     58.98,
+     67.24
+    ]
+   ],
+   "height": 1.84,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#d3c9b2",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_0",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.5,
+     69.08
+    ],
+    [
+     37.55,
+     69.52
+    ]
+   ],
+   "height": 1.77,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_1",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.55,
+     69.52
+    ],
+    [
+     37.59,
+     69.95
+    ]
+   ],
+   "height": 2.23,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_2",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.59,
+     69.95
+    ],
+    [
+     37.64,
+     70.39
+    ]
+   ],
+   "height": 2.68,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_3",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.64,
+     70.39
+    ],
+    [
+     37.68,
+     70.83
+    ]
+   ],
+   "height": 3.12,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_4",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.68,
+     70.83
+    ],
+    [
+     37.72,
+     71.26
+    ]
+   ],
+   "height": 3.57,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_5",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.72,
+     71.26
+    ],
+    [
+     37.77,
+     71.7
+    ]
+   ],
+   "height": 4.0,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_6",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.77,
+     71.7
+    ],
+    [
+     37.81,
+     72.14
+    ]
+   ],
+   "height": 4.43,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_7",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.81,
+     72.14
+    ],
+    [
+     37.92,
+     72.59
+    ]
+   ],
+   "height": 4.6,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_8",
+   "type": "retaining_wall",
+   "path": [
+    [
+     37.92,
+     72.59
+    ],
+    [
+     38.03,
+     73.04
+    ]
+   ],
+   "height": 4.68,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_9",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.03,
+     73.04
+    ],
+    [
+     38.15,
+     73.49
+    ]
+   ],
+   "height": 4.71,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_10",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.15,
+     73.49
+    ],
+    [
+     38.26,
+     73.94
+    ]
+   ],
+   "height": 4.73,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_11",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.26,
+     73.94
+    ],
+    [
+     38.37,
+     74.39
+    ]
+   ],
+   "height": 4.79,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_12",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.37,
+     74.39
+    ],
+    [
+     38.48,
+     74.84
+    ]
+   ],
+   "height": 4.87,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_13",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.48,
+     74.84
+    ],
+    [
+     38.6,
+     75.29
+    ]
+   ],
+   "height": 4.95,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_14",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.6,
+     75.29
+    ],
+    [
+     38.71,
+     75.74
+    ]
+   ],
+   "height": 5.03,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_15",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.71,
+     75.74
+    ],
+    [
+     38.82,
+     76.18
+    ]
+   ],
+   "height": 5.13,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_16",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.82,
+     76.18
+    ],
+    [
+     38.92,
+     76.64
+    ]
+   ],
+   "height": 5.28,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_17",
+   "type": "retaining_wall",
+   "path": [
+    [
+     38.92,
+     76.64
+    ],
+    [
+     39.03,
+     77.1
+    ]
+   ],
+   "height": 5.45,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_18",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.03,
+     77.1
+    ],
+    [
+     39.13,
+     77.55
+    ]
+   ],
+   "height": 5.63,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_19",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.13,
+     77.55
+    ],
+    [
+     39.23,
+     78.01
+    ]
+   ],
+   "height": 5.81,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_20",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.23,
+     78.01
+    ],
+    [
+     39.34,
+     78.47
+    ]
+   ],
+   "height": 5.97,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_21",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.34,
+     78.47
+    ],
+    [
+     39.44,
+     78.93
+    ]
+   ],
+   "height": 6.11,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_22",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.44,
+     78.93
+    ],
+    [
+     39.54,
+     79.38
+    ]
+   ],
+   "height": 6.26,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_23",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.54,
+     79.38
+    ],
+    [
+     39.64,
+     79.84
+    ]
+   ],
+   "height": 6.42,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_24",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.64,
+     79.84
+    ],
+    [
+     39.75,
+     80.3
+    ]
+   ],
+   "height": 6.59,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_25",
+   "type": "retaining_wall",
+   "path": [
+    [
+     39.75,
+     80.3
+    ],
+    [
+     40.58,
+     81.74
+    ]
+   ],
+   "height": 6.26,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_26",
+   "type": "retaining_wall",
+   "path": [
+    [
+     40.58,
+     81.74
+    ],
+    [
+     41.42,
+     83.18
+    ]
+   ],
+   "height": 6.1,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_27",
+   "type": "retaining_wall",
+   "path": [
+    [
+     41.42,
+     83.18
+    ],
+    [
+     42.26,
+     84.63
+    ]
+   ],
+   "height": 5.79,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_28",
+   "type": "retaining_wall",
+   "path": [
+    [
+     42.26,
+     84.63
+    ],
+    [
+     43.1,
+     86.07
+    ]
+   ],
+   "height": 5.67,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_29",
+   "type": "retaining_wall",
+   "path": [
+    [
+     43.1,
+     86.07
+    ],
+    [
+     43.93,
+     87.51
+    ]
+   ],
+   "height": 5.7,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_30",
+   "type": "retaining_wall",
+   "path": [
+    [
+     43.93,
+     87.51
+    ],
+    [
+     44.77,
+     88.96
+    ]
+   ],
+   "height": 5.9,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_31",
+   "type": "retaining_wall",
+   "path": [
+    [
+     44.77,
+     88.96
+    ],
+    [
+     45.61,
+     90.4
+    ]
+   ],
+   "height": 5.8,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_32",
+   "type": "retaining_wall",
+   "path": [
+    [
+     45.61,
+     90.4
+    ],
+    [
+     46.33,
+     91.65
+    ]
+   ],
+   "height": 5.67,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_33",
+   "type": "retaining_wall",
+   "path": [
+    [
+     46.33,
+     91.65
+    ],
+    [
+     47.05,
+     92.89
+    ]
+   ],
+   "height": 5.65,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_34",
+   "type": "retaining_wall",
+   "path": [
+    [
+     47.05,
+     92.89
+    ],
+    [
+     47.77,
+     94.14
+    ]
+   ],
+   "height": 5.38,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_35",
+   "type": "retaining_wall",
+   "path": [
+    [
+     47.77,
+     94.14
+    ],
+    [
+     48.5,
+     95.38
+    ]
+   ],
+   "height": 5.32,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_36",
+   "type": "retaining_wall",
+   "path": [
+    [
+     48.5,
+     95.38
+    ],
+    [
+     49.26,
+     96.88
+    ]
+   ],
+   "height": 5.32,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_37",
+   "type": "retaining_wall",
+   "path": [
+    [
+     49.26,
+     96.88
+    ],
+    [
+     50.03,
+     98.38
+    ]
+   ],
+   "height": 5.35,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_38",
+   "type": "retaining_wall",
+   "path": [
+    [
+     50.03,
+     98.38
+    ],
+    [
+     50.8,
+     99.88
+    ]
+   ],
+   "height": 5.23,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_39",
+   "type": "retaining_wall",
+   "path": [
+    [
+     50.8,
+     99.88
+    ],
+    [
+     51.56,
+     101.38
+    ]
+   ],
+   "height": 4.88,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_40",
+   "type": "retaining_wall",
+   "path": [
+    [
+     51.56,
+     101.38
+    ],
+    [
+     52.33,
+     102.88
+    ]
+   ],
+   "height": 4.78,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_41",
+   "type": "retaining_wall",
+   "path": [
+    [
+     52.33,
+     102.88
+    ],
+    [
+     53.1,
+     104.38
+    ]
+   ],
+   "height": 4.81,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_42",
+   "type": "retaining_wall",
+   "path": [
+    [
+     53.1,
+     104.38
+    ],
+    [
+     53.87,
+     105.72
+    ]
+   ],
+   "height": 4.86,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_43",
+   "type": "retaining_wall",
+   "path": [
+    [
+     53.87,
+     105.72
+    ],
+    [
+     54.63,
+     107.06
+    ]
+   ],
+   "height": 4.57,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_44",
+   "type": "retaining_wall",
+   "path": [
+    [
+     54.63,
+     107.06
+    ],
+    [
+     55.4,
+     108.39
+    ]
+   ],
+   "height": 4.36,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_45",
+   "type": "retaining_wall",
+   "path": [
+    [
+     55.4,
+     108.39
+    ],
+    [
+     55.95,
+     109.39
+    ]
+   ],
+   "height": 4.38,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_ret_wall_46",
+   "type": "retaining_wall",
+   "path": [
+    [
+     55.95,
+     109.39
+    ],
+    [
+     56.5,
+     110.39
+    ]
+   ],
+   "height": 4.38,
+   "width": 0.45,
+   "material": "concrete",
+   "colour": "#bdb7aa",
+   "cap": false
+  },
+  {
+   "id": "service_road_curb_w",
+   "type": "curb",
+   "path": [
+    [
+     21.6,
+     70.0
+    ],
+    [
+     26.0,
+     75.5
+    ],
+    [
+     29.0,
+     81.5
+    ],
+    [
+     35.4,
+     92.0
+    ],
+    [
+     40.2,
+     101.0
+    ],
+    [
+     43.8,
+     110.0
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15
+  },
+  {
+   "id": "fs_walk_field_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -21.21,
+     3.85
+    ],
+    [
+     -13.76,
+     19.13
+    ],
+    [
+     -5.66,
+     35.76
+    ]
+   ],
+   "height": 0.25,
+   "width": 0.3,
+   "material": "concrete"
   }
  ],
  "steps": [
   {
-   "id": "sw_corner_steps",
+   "id": "walk_diag_steps_lower",
    "bottom": [
     [
-     -49.5,
-     -38.4
+     69.06,
+     -24.12
     ],
     [
-     -45.1,
-     -38.4
+     72.14,
+     -25.28
     ]
    ],
    "top": [
     [
-     -49.5,
-     -36.4
+     69.66,
+     -22.52
     ],
     [
-     -45.1,
-     -36.4
+     72.74,
+     -23.68
     ]
    ],
-   "risers": 3,
-   "material": "concrete"
-  },
-  {
-   "id": "nw_steps",
-   "bottom": [
-    [
-     -1.69,
-     35.66
-    ],
-    [
-     -2.31,
-     33.34
-    ]
-   ],
-   "top": [
-    [
-     3.91,
-     34.16
-    ],
-    [
-     3.29,
-     31.84
-    ]
-   ],
-   "risers": 10,
-   "material": "concrete"
-  },
-  {
-   "id": "w_stair_upper",
-   "bottom": [
-    [
-     -52.62,
-     10.31
-    ],
-    [
-     -53.78,
-     8.09
-    ]
-   ],
-   "top": [
-    [
-     -39.62,
-     3.51
-    ],
-    [
-     -40.78,
-     1.29
-    ]
-   ],
-   "risers": 19,
-   "material": "concrete"
-  },
-  {
-   "id": "w_stair_lower",
-   "bottom": [
-    [
-     -81.04,
-     9.45
-    ],
-    [
-     -80.96,
-     6.95
-    ]
-   ],
-   "top": [
-    [
-     -53.24,
-     10.45
-    ],
-    [
-     -53.16,
-     7.95
-    ]
-   ],
-   "risers": 39,
-   "material": "concrete"
-  },
-  {
-   "id": "n_facade_stair",
-   "bottom": [
-    [
-     43.48,
-     67.55
-    ],
-    [
-     43.52,
-     65.05
-    ]
-   ],
-   "top": [
-    [
-     59.98,
-     67.85
-    ],
-    [
-     60.02,
-     65.35
-    ]
-   ],
-   "risers": 48,
+   "risers": 4,
    "material": "concrete"
   },
   {
@@ -2015,129 +4083,500 @@
    "material": "concrete"
   },
   {
-   "id": "walk_diag_steps_lower",
+   "id": "n_facade_stair",
    "bottom": [
     [
-     69.06,
-     -24.12
+     52.6,
+     66.75
     ],
     [
-     72.14,
-     -25.28
+     52.6,
+     63.95
     ]
    ],
    "top": [
     [
-     69.66,
-     -22.52
+     59.0,
+     67.04
     ],
     [
-     72.74,
-     -23.68
+     59.0,
+     64.24
     ]
    ],
-   "risers": 4,
-   "material": "concrete"
+   "risers": 17,
+   "zBottom": 6.43,
+   "zTop": 9.33,
+   "material": "concrete",
+   "landings": [
+    {
+     "after": 1,
+     "depth": 1.64
+    }
+   ],
+   "handrails": "right",
+   "cheeks": true
+  },
+  {
+   "id": "w_stair_lower",
+   "bottom": [
+    [
+     -77.5,
+     9.6
+    ],
+    [
+     -77.5,
+     7.11
+    ]
+   ],
+   "top": [
+    [
+     -54.5,
+     10.47
+    ],
+    [
+     -54.5,
+     7.99
+    ]
+   ],
+   "risers": 36,
+   "zBottom": -11.85,
+   "zTop": -5.65,
+   "material": "concrete",
+   "handrails": "both",
+   "cheeks": true,
+   "landings": [
+    {
+     "after": 9,
+     "depth": 2.5
+    },
+    {
+     "after": 18,
+     "depth": 1.9
+    },
+    {
+     "after": 27,
+     "depth": 2.0
+    }
+   ]
+  },
+  {
+   "id": "w_stair_upper",
+   "bottom": [
+    [
+     -49.62,
+     8.83
+    ],
+    [
+     -50.72,
+     6.59
+    ]
+   ],
+   "top": [
+    [
+     -45.67,
+     6.89
+    ],
+    [
+     -46.78,
+     4.64
+    ]
+   ],
+   "risers": 9,
+   "zBottom": -5.65,
+   "zTop": -4.07,
+   "material": "concrete",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "nw_steps",
+   "bottom": [
+    [
+     -0.69,
+     35.5
+    ],
+    [
+     -1.37,
+     32.98
+    ]
+   ],
+   "top": [
+    [
+     4.62,
+     34.08
+    ],
+    [
+     3.94,
+     31.56
+    ]
+   ],
+   "risers": 12,
+   "zBottom": -2.43,
+   "zTop": -0.4,
+   "material": "concrete",
+   "handrails": "both",
+   "cheeks": true
   }
  ],
+ "ramps": [],
  "objects": [
   {
-   "id": "forbes_streetlight_0",
-   "type": "light_post_tall",
-   "x": -42.5,
-   "y": -42.0,
-   "heading": 180
+   "id": "quad_entry_bollard_0",
+   "type": "bollard",
+   "x": 60.3,
+   "y": -36.08,
+   "heading": 180,
+   "colour": "#26282a"
   },
   {
-   "id": "forbes_streetlight_1",
-   "type": "light_post_tall",
-   "x": -11.0,
-   "y": -40.4,
-   "heading": 180
+   "id": "quad_entry_bollard_1",
+   "type": "bollard",
+   "x": 62.0,
+   "y": -35.96,
+   "heading": 180,
+   "colour": "#26282a"
   },
   {
-   "id": "forbes_streetlight_2",
-   "type": "light_post_tall",
-   "x": 20.0,
-   "y": -39.4,
-   "heading": 180
-  },
-  {
-   "id": "forbes_streetlight_3",
-   "type": "light_post_tall",
-   "x": 51.0,
-   "y": -37.8,
-   "heading": 180
-  },
-  {
-   "id": "forbes_streetlight_4",
-   "type": "light_post_tall",
-   "x": 82.0,
-   "y": -36.2,
-   "heading": 180
-  },
-  {
-   "id": "forbes_streetlight_5",
-   "type": "light_post_tall",
-   "x": 113.0,
-   "y": -34.6,
-   "heading": 180
-  },
-  {
-   "id": "forbes_hydrant",
-   "type": "fire_hydrant",
-   "x": -39.5,
-   "y": -41.8,
-   "heading": 0
+   "id": "quad_entry_bollard_2",
+   "type": "bollard",
+   "x": 63.7,
+   "y": -35.84,
+   "heading": 180,
+   "colour": "#26282a"
   },
   {
    "id": "forbes_bikerack_0",
    "type": "bike_rack",
-   "x": -43.3,
-   "y": -38.7,
-   "heading": 0
+   "x": -45.6,
+   "y": -43.32,
+   "heading": 0,
+   "count": 4
   },
   {
    "id": "forbes_bikerack_1",
    "type": "bike_rack",
-   "x": -41.8,
-   "y": -38.7,
-   "heading": 0
+   "x": -42.0,
+   "y": -43.17,
+   "heading": 0,
+   "count": 4
   },
   {
-   "id": "entrance_bollard_0",
+   "id": "forbes_hydrant_w",
+   "type": "fire_hydrant",
+   "x": -29.0,
+   "y": -40.6,
+   "heading": 180
+  },
+  {
+   "id": "coulter_bollard_0",
    "type": "bollard",
    "x": -16.2,
-   "y": -38.7,
-   "heading": 0
+   "y": -39.4,
+   "heading": 180
   },
   {
-   "id": "entrance_bollard_1",
+   "id": "coulter_bollard_1",
    "type": "bollard",
    "x": -13.4,
-   "y": -38.6,
-   "heading": 0
+   "y": -39.4,
+   "heading": 180
   },
   {
-   "id": "entrance_trash",
-   "type": "trash",
-   "x": -10.5,
-   "y": -37.6,
-   "heading": 0
+   "id": "coulter_trash",
+   "type": "trash_recycling",
+   "x": 2.6,
+   "y": -35.2,
+   "heading": 180
+  },
+  {
+   "id": "forbes_streetlight_0",
+   "type": "light_post_tall",
+   "x": -35.2,
+   "y": -43.56,
+   "heading": 180,
+   "height": 9.0
+  },
+  {
+   "id": "forbes_streetlight_1",
+   "type": "light_post_tall",
+   "x": -4.0,
+   "y": -40.0,
+   "heading": 180,
+   "height": 9.0
+  },
+  {
+   "id": "forbes_streetlight_2",
+   "type": "light_post_tall",
+   "x": 27.6,
+   "y": -39.37,
+   "heading": 180,
+   "height": 9.0
+  },
+  {
+   "id": "forbes_streetlight_3",
+   "type": "light_post_tall",
+   "x": 59.0,
+   "y": -37.07,
+   "heading": 180,
+   "height": 9.0
+  },
+  {
+   "id": "forbes_streetlight_4",
+   "type": "light_post_tall",
+   "x": 90.0,
+   "y": -34.9,
+   "heading": 180,
+   "height": 9.0
+  },
+  {
+   "id": "forbes_streetlight_5",
+   "type": "light_post_tall",
+   "x": 118.0,
+   "y": -33.76,
+   "heading": 180,
+   "height": 9.0
   },
   {
    "id": "forbes_midblock_signal",
    "type": "traffic_signal",
    "x": 58.6,
    "y": -37.3,
-   "heading": 180
+   "heading": 180,
+   "length": 6.0
+  },
+  {
+   "id": "porch_cafe_0",
+   "type": "cafe_set",
+   "x": 46.0,
+   "y": 13.7,
+   "heading": 0,
+   "count": 4
+  },
+  {
+   "id": "porch_cafe_1",
+   "type": "cafe_set",
+   "x": 49.3,
+   "y": 12.4,
+   "heading": 0,
+   "count": 4
+  },
+  {
+   "id": "porch_cafe_2",
+   "type": "cafe_set",
+   "x": 45.7,
+   "y": 11.0,
+   "heading": 0,
+   "count": 4
+  },
+  {
+   "id": "porch_cafe_3",
+   "type": "cafe_set",
+   "x": 48.4,
+   "y": 9.9,
+   "heading": 0,
+   "count": 4
+  },
+  {
+   "id": "porch_trash",
+   "type": "trash_recycling",
+   "x": 53.4,
+   "y": 7.2,
+   "heading": 300
+  },
+  {
+   "id": "plaza_trash",
+   "type": "trash_recycling",
+   "x": 60.6,
+   "y": 19.6,
+   "heading": 270
   },
   {
    "id": "tepper_tent_kiosk",
    "type": "kiosk",
-   "x": 66.3,
-   "y": 25.6,
-   "heading": 297
+   "x": 65.2,
+   "y": 25.8,
+   "heading": 297,
+   "size": [
+    3.6,
+    2.4,
+    2.8
+   ],
+   "colour": "#f2f2ee"
+  },
+  {
+   "id": "walk_south_bench_0",
+   "type": "bench",
+   "x": 86.44,
+   "y": -10.62,
+   "heading": 16
+  },
+  {
+   "id": "walk_south_bench_1",
+   "type": "bench",
+   "x": 88.36,
+   "y": -11.18,
+   "heading": 16
+  },
+  {
+   "id": "walk_south_bench_2",
+   "type": "bench",
+   "x": 109.14,
+   "y": -18.62,
+   "heading": 16
+  },
+  {
+   "id": "walk_south_bench_3",
+   "type": "bench",
+   "x": 111.06,
+   "y": -19.18,
+   "heading": 16
+  },
+  {
+   "id": "promenade_bench_s0",
+   "type": "bench",
+   "x": 89.35,
+   "y": 22.74,
+   "heading": 28.9
+  },
+  {
+   "id": "promenade_bench_s1",
+   "type": "bench",
+   "x": 104.16,
+   "y": 14.57,
+   "heading": 28.9
+  },
+  {
+   "id": "promenade_bench_s2",
+   "type": "bench",
+   "x": 109.68,
+   "y": 11.53,
+   "heading": 28.9
+  },
+  {
+   "id": "promenade_bench_s3",
+   "type": "bench",
+   "x": 115.11,
+   "y": 8.54,
+   "heading": 28.9
+  },
+  {
+   "id": "promenade_bench_n0",
+   "type": "bench",
+   "x": 91.03,
+   "y": 25.58,
+   "heading": 208.9
+  },
+  {
+   "id": "promenade_bench_n1",
+   "type": "bench",
+   "x": 105.49,
+   "y": 17.61,
+   "heading": 208.9
+  },
+  {
+   "id": "promenade_bench_n2",
+   "type": "bench",
+   "x": 111.01,
+   "y": 14.57,
+   "heading": 208.9
+  },
+  {
+   "id": "promenade_trash_0",
+   "type": "trash_recycling",
+   "x": 96.01,
+   "y": 19.07,
+   "heading": 28.9
+  },
+  {
+   "id": "promenade_lamp_0",
+   "type": "lamp",
+   "x": 82.37,
+   "y": 31.62,
+   "heading": 208.9
+  },
+  {
+   "id": "promenade_lamp_1",
+   "type": "lamp",
+   "x": 96.82,
+   "y": 23.65,
+   "heading": 208.9
+  },
+  {
+   "id": "promenade_lamp_2",
+   "type": "lamp",
+   "x": 110.4,
+   "y": 16.16,
+   "heading": 208.9
+  },
+  {
+   "id": "grove_cafe_0",
+   "type": "cafe_set",
+   "x": 83.66,
+   "y": 38.1,
+   "heading": 0,
+   "count": 4
+  },
+  {
+   "id": "grove_cafe_1",
+   "type": "cafe_set",
+   "x": 89.49,
+   "y": 38.31,
+   "heading": 37,
+   "count": 4
+  },
+  {
+   "id": "grove_cafe_2",
+   "type": "cafe_set",
+   "x": 92.18,
+   "y": 32.83,
+   "heading": 74,
+   "count": 4
+  },
+  {
+   "id": "grove_cafe_3",
+   "type": "cafe_set",
+   "x": 91.45,
+   "y": 48.08,
+   "heading": 111,
+   "count": 4
+  },
+  {
+   "id": "grove_cafe_4",
+   "type": "cafe_set",
+   "x": 97.28,
+   "y": 48.3,
+   "heading": 148,
+   "count": 4
+  },
+  {
+   "id": "grove_cafe_5",
+   "type": "cafe_set",
+   "x": 99.97,
+   "y": 42.82,
+   "heading": 185,
+   "count": 4
+  },
+  {
+   "id": "grove_communal_table_0",
+   "type": "picnic_table",
+   "x": 90.86,
+   "y": 35.62,
+   "heading": 62.5
+  },
+  {
+   "id": "grove_communal_table_1",
+   "type": "picnic_table",
+   "x": 98.64,
+   "y": 45.6,
+   "heading": 62.5
+  },
+  {
+   "id": "grove_trash",
+   "type": "trash_recycling",
+   "x": 77.63,
+   "y": 38.57,
+   "heading": 28.9
   },
   {
    "id": "bike_repair_station",
@@ -2147,438 +4586,46 @@
    "heading": 117
   },
   {
-   "id": "east_cafe_table_0",
-   "type": "table",
-   "x": 49.2,
-   "y": 14.3,
-   "heading": 0
-  },
-  {
-   "id": "east_cafe_chair_0a",
-   "type": "chair",
-   "x": 48.45,
-   "y": 14.3,
-   "heading": 90
-  },
-  {
-   "id": "east_cafe_chair_0b",
-   "type": "chair",
-   "x": 49.95,
-   "y": 14.3,
-   "heading": 270
-  },
-  {
-   "id": "east_cafe_table_1",
-   "type": "table",
-   "x": 52.8,
-   "y": 13.3,
-   "heading": 0
-  },
-  {
-   "id": "east_cafe_chair_1a",
-   "type": "chair",
-   "x": 52.05,
-   "y": 13.3,
-   "heading": 90
-  },
-  {
-   "id": "east_cafe_chair_1b",
-   "type": "chair",
-   "x": 53.55,
-   "y": 13.3,
-   "heading": 270
-  },
-  {
-   "id": "east_cafe_table_2",
-   "type": "table",
-   "x": 49.5,
-   "y": 11.0,
-   "heading": 0
-  },
-  {
-   "id": "east_cafe_chair_2a",
-   "type": "chair",
-   "x": 48.75,
-   "y": 11.0,
-   "heading": 90
-  },
-  {
-   "id": "east_cafe_chair_2b",
-   "type": "chair",
-   "x": 50.25,
-   "y": 11.0,
-   "heading": 270
-  },
-  {
-   "id": "east_cafe_table_3",
-   "type": "table",
-   "x": 53.4,
-   "y": 10.0,
-   "heading": 0
-  },
-  {
-   "id": "east_cafe_chair_3a",
-   "type": "chair",
-   "x": 52.65,
-   "y": 10.0,
-   "heading": 90
-  },
-  {
-   "id": "east_cafe_chair_3b",
-   "type": "chair",
-   "x": 54.15,
-   "y": 10.0,
-   "heading": 270
-  },
-  {
-   "id": "walk_south_bench_00",
-   "type": "bench",
-   "x": 86.44,
-   "y": -10.62,
-   "heading": 16
-  },
-  {
-   "id": "walk_south_bench_01",
-   "type": "bench",
-   "x": 88.36,
-   "y": -11.18,
-   "heading": 16
-  },
-  {
-   "id": "walk_south_bench_10",
-   "type": "bench",
-   "x": 109.14,
-   "y": -18.62,
-   "heading": 16
-  },
-  {
-   "id": "walk_south_bench_11",
-   "type": "bench",
-   "x": 111.06,
-   "y": -19.18,
-   "heading": 16
-  },
-  {
-   "id": "bosque_bench_s0",
-   "type": "bench",
-   "x": 101.98,
-   "y": 14.03,
-   "heading": 27
-  },
-  {
-   "id": "bosque_bench_s1",
-   "type": "bench",
-   "x": 112.85,
-   "y": 8.49,
-   "heading": 27
-  },
-  {
-   "id": "bosque_bench_n0",
-   "type": "bench",
-   "x": 99.81,
-   "y": 21.87,
-   "heading": 207
-  },
-  {
-   "id": "bosque_bench_n1",
-   "type": "bench",
-   "x": 111.21,
-   "y": 16.06,
-   "heading": 207
-  },
-  {
    "id": "grove_light_bollard_0",
-   "type": "bollard",
+   "type": "bollard_light",
    "x": 83.87,
    "y": 66.58,
    "heading": 0
   },
   {
    "id": "grove_light_bollard_1",
-   "type": "bollard",
+   "type": "bollard_light",
    "x": 89.21,
    "y": 63.86,
    "heading": 0
   },
   {
    "id": "grove_light_bollard_2",
-   "type": "bollard",
+   "type": "bollard_light",
    "x": 94.56,
    "y": 61.13,
    "heading": 0
   },
   {
    "id": "grove_light_bollard_3",
-   "type": "bollard",
+   "type": "bollard_light",
    "x": 99.91,
    "y": 58.41,
    "heading": 0
   },
   {
    "id": "grove_light_bollard_4",
-   "type": "bollard",
+   "type": "bollard_light",
    "x": 105.25,
    "y": 55.69,
    "heading": 0
   },
   {
    "id": "grove_light_bollard_5",
-   "type": "bollard",
+   "type": "bollard_light",
    "x": 110.6,
    "y": 52.96,
    "heading": 0
-  },
-  {
-   "id": "grove_table_0",
-   "type": "table",
-   "x": 84.52,
-   "y": 34.15,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_0a",
-   "type": "chair",
-   "x": 84.18,
-   "y": 33.48,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_0b",
-   "type": "chair",
-   "x": 84.86,
-   "y": 34.82,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_1",
-   "type": "table",
-   "x": 87.19,
-   "y": 32.79,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_1a",
-   "type": "chair",
-   "x": 86.85,
-   "y": 32.12,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_1b",
-   "type": "chair",
-   "x": 87.53,
-   "y": 33.46,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_2",
-   "type": "table",
-   "x": 86.06,
-   "y": 37.18,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_2a",
-   "type": "chair",
-   "x": 85.72,
-   "y": 36.51,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_2b",
-   "type": "chair",
-   "x": 86.4,
-   "y": 37.85,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_3",
-   "type": "table",
-   "x": 88.73,
-   "y": 35.82,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_3a",
-   "type": "chair",
-   "x": 88.39,
-   "y": 35.15,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_3b",
-   "type": "chair",
-   "x": 89.07,
-   "y": 36.49,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_4",
-   "type": "table",
-   "x": 87.6,
-   "y": 40.21,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_4a",
-   "type": "chair",
-   "x": 87.26,
-   "y": 39.54,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_4b",
-   "type": "chair",
-   "x": 87.94,
-   "y": 40.88,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_5",
-   "type": "table",
-   "x": 90.28,
-   "y": 38.85,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_5a",
-   "type": "chair",
-   "x": 89.94,
-   "y": 38.18,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_5b",
-   "type": "chair",
-   "x": 90.62,
-   "y": 39.52,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_6",
-   "type": "table",
-   "x": 90.69,
-   "y": 46.27,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_6a",
-   "type": "chair",
-   "x": 90.35,
-   "y": 45.6,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_6b",
-   "type": "chair",
-   "x": 91.03,
-   "y": 46.94,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_7",
-   "type": "table",
-   "x": 93.36,
-   "y": 44.91,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_7a",
-   "type": "chair",
-   "x": 93.02,
-   "y": 44.24,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_7b",
-   "type": "chair",
-   "x": 93.7,
-   "y": 45.58,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_8",
-   "type": "table",
-   "x": 92.23,
-   "y": 49.3,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_8a",
-   "type": "chair",
-   "x": 91.89,
-   "y": 48.63,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_8b",
-   "type": "chair",
-   "x": 92.58,
-   "y": 49.97,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_9",
-   "type": "table",
-   "x": 94.91,
-   "y": 47.94,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_9a",
-   "type": "chair",
-   "x": 94.57,
-   "y": 47.27,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_9b",
-   "type": "chair",
-   "x": 95.25,
-   "y": 48.61,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_10",
-   "type": "table",
-   "x": 93.78,
-   "y": 52.33,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_10a",
-   "type": "chair",
-   "x": 93.44,
-   "y": 51.66,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_10b",
-   "type": "chair",
-   "x": 94.12,
-   "y": 53.0,
-   "heading": 207
-  },
-  {
-   "id": "grove_table_11",
-   "type": "table",
-   "x": 96.45,
-   "y": 50.97,
-   "heading": 0
-  },
-  {
-   "id": "grove_chair_11a",
-   "type": "chair",
-   "x": 96.11,
-   "y": 50.3,
-   "heading": 27
-  },
-  {
-   "id": "grove_chair_11b",
-   "type": "chair",
-   "x": 96.79,
-   "y": 51.64,
-   "heading": 207
   }
  ],
  "trees": {
@@ -2600,8 +4647,6 @@
    "t653",
    "t663",
    "t668",
-   "t667",
-   "t670",
    "t509",
    "t515",
    "t516",
@@ -2611,77 +4656,378 @@
    "t584",
    "t433",
    "t581",
-   "t689",
-   "t652",
-   "t396"
+   "t689"
   ],
   "edit": [
    {
+    "id": "t421",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.5
+   },
+   {
+    "id": "t422",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.5
+   },
+   {
+    "id": "t423",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.5
+   },
+   {
+    "id": "t424",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 1.8
+   },
+   {
+    "id": "t425",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.0
+   },
+   {
+    "id": "t426",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.6
+   },
+   {
+    "id": "t429",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 1.8
+   },
+   {
+    "id": "t430",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 1.8
+   },
+   {
+    "id": "t434",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 1.8
+   },
+   {
+    "id": "t437",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 1.8
+   },
+   {
+    "id": "t438",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.4
+   },
+   {
+    "id": "t439",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.4
+   },
+   {
+    "id": "t440",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.4
+   },
+   {
+    "id": "t441",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.3
+   },
+   {
+    "id": "t444",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.3
+   },
+   {
+    "id": "t445",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 1.8
+   },
+   {
+    "id": "t447",
+    "species": "zelkova",
+    "form": "vase",
+    "r": 2.4
+   },
+   {
+    "id": "t418",
+    "species": "honey locust",
+    "form": "vase",
+    "r": 3.0
+   },
+   {
+    "id": "t589",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t582",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t572",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t566",
+    "species": "honey locust",
+    "r": 2.8
+   },
+   {
+    "id": "t553",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t545",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t537",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t531",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t585",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t578",
+    "species": "honey locust",
+    "r": 3.0
+   },
+   {
+    "id": "t567",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t560",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
+    "id": "t550",
+    "species": "honey locust",
+    "r": 2.0
+   },
+   {
     "id": "t619",
-    "r": 2.6
+    "species": "linden",
+    "form": "oval",
+    "r": 3.4
    },
    {
-    "id": "t638",
-    "r": 2.6
+    "id": "t613",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
    },
    {
-    "id": "t655",
-    "r": 2.8
+    "id": "t621",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
    },
    {
-    "id": "t598",
-    "r": 2.6
-   },
-   {
-    "id": "t580",
-    "r": 2.6
-   },
-   {
-    "id": "t561",
-    "r": 2.8
-   },
-   {
-    "id": "t660",
-    "r": 2.6
-   },
-   {
-    "id": "t620",
-    "r": 2.6
+    "id": "t623",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
    },
    {
     "id": "t608",
-    "r": 2.6
+    "species": "linden",
+    "form": "oval",
+    "r": 3.3
+   },
+   {
+    "id": "t620",
+    "species": "linden",
+    "form": "oval",
+    "r": 3.3
+   },
+   {
+    "id": "t617",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
+   },
+   {
+    "id": "t629",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
+   },
+   {
+    "id": "t638",
+    "species": "linden",
+    "form": "oval",
+    "r": 3.4
+   },
+   {
+    "id": "t647",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
+   },
+   {
+    "id": "t639",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
+   },
+   {
+    "id": "t632",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.8
+   },
+   {
+    "id": "t641",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
+   },
+   {
+    "id": "t590",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
+   },
+   {
+    "id": "t586",
+    "species": "linden",
+    "form": "oval",
+    "r": 2.2
+   },
+   {
+    "id": "t598",
+    "species": "linden",
+    "form": "oval",
+    "r": 3.4
+   },
+   {
+    "id": "t580",
+    "species": "linden",
+    "form": "oval",
+    "r": 3.4
+   },
+   {
+    "id": "t660",
+    "species": "linden",
+    "form": "oval",
+    "r": 3.4
+   },
+   {
+    "id": "t655",
+    "species": "linden",
+    "form": "oval",
+    "r": 3.4
    },
    {
     "id": "t465",
-    "kind": "ornamental"
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental",
+    "r": 2.6
    },
    {
     "id": "t469",
-    "kind": "ornamental"
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental",
+    "r": 2.5
    },
    {
     "id": "t472",
-    "kind": "ornamental"
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental",
+    "r": 2.6
    },
    {
     "id": "t476",
-    "kind": "ornamental"
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental",
+    "r": 1.2
    },
    {
     "id": "t477",
     "kind": "ornamental",
-    "r": 2.5
+    "species": "serviceberry",
+    "form": "ornamental",
+    "r": 2.6
    },
    {
     "id": "t490",
-    "kind": "ornamental"
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental",
+    "r": 2.4
    },
    {
     "id": "t491",
-    "kind": "ornamental"
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental",
+    "r": 2.3
+   },
+   {
+    "id": "t604",
+    "kind": "deciduous"
    }
   ],
-  "add": []
+  "add": [
+   {
+    "x": 89.5,
+    "y": -13.8,
+    "h": 4.4,
+    "r": 1.8,
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental"
+   },
+   {
+    "x": 90.8,
+    "y": -17.9,
+    "h": 4.4,
+    "r": 1.8,
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental"
+   },
+   {
+    "x": 110.3,
+    "y": -21.4,
+    "h": 4.4,
+    "r": 1.8,
+    "kind": "ornamental",
+    "species": "serviceberry",
+    "form": "ornamental"
+   }
+  ]
  }
 }
