@@ -454,7 +454,7 @@ function withLeaf(src: THREE.BufferGeometry, leaf: Float32Array) {
 export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions): TreeSet {
   const g = new THREE.Group();
   g.name = 'trees';
-  type Item = { t: Tree; leaf: number; colour: THREE.Color; bark: THREE.Color; arch: string; m: THREE.Matrix4 };
+  type Item = { t: Tree; sp: string; leaf: number; colour: THREE.Color; bark: THREE.Color; arch: string; m: THREE.Matrix4 };
   const cells = new Map<string, Item[]>();
   const c = new THREE.Color();
   const q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
@@ -476,7 +476,7 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     const j = 0.92 + hashStr(t.id + 'j') * 0.16;
     const m = new THREE.Matrix4().compose(pos.set(t.x, z - 0.05, -t.y), q, scl.set(r * j, h, r * (2 - j)));
     const cell = `${Math.floor(t.x / CHUNK)},${Math.floor(t.y / CHUNK)}`;
-    (cells.get(cell) ?? cells.set(cell, []).get(cell)!).push({ t, leaf, colour, bark, arch: `${form}:${variant}`, m });
+    (cells.get(cell) ?? cells.set(cell, []).get(cell)!).push({ t, sp: spName, leaf, colour, bark, arch: `${form}:${variant}`, m });
   }
 
   const thinCrown = foliageMaterial({ thinning: true, leafScale: 3.0 });
@@ -527,6 +527,9 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
       im.computeBoundingSphere();
       im.name = `trees:${kind}:${tag}:${cell}:l${level}`;
       im.userData.lodLevel = level;
+      // tree id and rendered species per instance (feedback picking)
+      im.userData.treeIds = list.map((it) => it.t.id);
+      im.userData.treeSpecies = list.map((it) => it.sp);
       im.receiveShadow = true;
       if (crown) {
         im.castShadow = true;

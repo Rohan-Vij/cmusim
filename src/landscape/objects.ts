@@ -785,7 +785,7 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
   const q = new THREE.Quaternion(), p = new THREE.Vector3(), m = new THREE.Matrix4(), off = new THREE.Matrix4(), sc = new THREE.Matrix4();
 
   // key -> tile chunk -> world matrices (+ tint per matrix)
-  interface Chunk { i: number; j: number; mats: THREE.Matrix4[]; tints: THREE.Color[] }
+  interface Chunk { i: number; j: number; mats: THREE.Matrix4[]; tints: THREE.Color[]; ids: string[] }
   const keys = new Map<string, { rep: LandObject; chunks: Map<string, Chunk> }>();
   for (const o of objects) {
     const key = objectKey(o);
@@ -794,7 +794,7 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
     if (!K) keys.set(key, (K = { rep: cn.rep, chunks: new Map() }));
     const [i, j] = tile(o.x, o.y);
     let C = K.chunks.get(`${i},${j}`);
-    if (!C) K.chunks.set(`${i},${j}`, (C = { i, j, mats: [], tints: [] }));
+    if (!C) K.chunks.set(`${i},${j}`, (C = { i, j, mats: [], tints: [], ids: [] }));
     const info = tintInfo(cn.rep);
     const tint = o.colour != null && info.tintable ? new THREE.Color(o.colour) : (info.defaultTint ?? new THREE.Color(1, 1, 1));
     q.setFromAxisAngle(UP, THREE.MathUtils.degToRad(-o.heading));
@@ -804,6 +804,7 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
       m.compose(p, q, ONE).multiply(off.makeTranslation(d.x, d.y, d.z)).multiply(sc);
       C.mats.push(m.clone());
       C.tints.push(tint);
+      C.ids.push(o.id);
     }
   }
 
@@ -862,6 +863,7 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
         inst.name = kind === 'emissive' ? `objects:${type}` : `objects:${type}:${kind}`;
         inst.userData.objectKey = key;
         inst.userData.tile = [C.i, C.j];
+        inst.userData.ids = C.ids; // spec object id per instance (feedback picking)
         if (tinted) inst.userData.tinted = true;
         if (kind === 'emissive' && heads && !headsPlaced) { inst.userData.lampHeads = heads; headsPlaced = true; }
         inst.computeBoundingBox();

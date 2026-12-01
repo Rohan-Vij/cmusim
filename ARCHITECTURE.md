@@ -96,6 +96,15 @@ Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`
 - `src/atmosphere/noise.ts`: cloud noise texture. `src/atmosphere/cloudShadow.ts`: cloud shadows for materials.
 - `src/atmosphere/ui.ts`: weather panel (key T).
 
+Dev tools
+- `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
+  crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.
+  `src/feedback/pick.ts`: identification (ColliderSet for procedural buildings, three raycast of visible LODs,
+  instance id maps `userData.ids` on `objects:*` and `userData.treeIds` / `treeSpecies` on `trees:*`, nearest spec
+  feature for merged landscape meshes, terrain ray march). `src/feedback/highlight.ts`: highlight overlay, box and
+  tag markers. `src/feedback/ui.ts`: comment box and list panel. `src/feedback/store.ts`: localStorage, the dev
+  endpoint and the JSONL download. `src/feedback/types.ts`: the tag schema and `foldLines()`.
+
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `&crowd` wiring.
   `src/perf/stats.ts`: frame stats and the GPU timer. `src/perf/overlay.ts`: the `?perf` box.
@@ -297,6 +306,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 9. Run `npx tsc --noEmit`, `npm run build`, `npm run check:arch` and `scripts/counts.mjs`, then one exclusive real-GPU bench.
 10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
+11. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
+    (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
 
 ## Tooling
 
@@ -305,6 +316,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).
+- `vite.config.ts` registers `scripts/vite-feedback.mjs`: the dev/preview endpoint `/__cmusim/feedback` that appends tags
+  to `data/feedback/feedback.jsonl` of the main checkout (thumbnails in `data/feedback/thumbs/`, both git-ignored).
+  `scripts/feedback.mjs` lists and resolves tags, `scripts/feedback-probe.mjs` is the tool's end-to-end check, and
+  `tools/skills/triage-feedback/SKILL.md` is the fix loop.
 - `scripts/check-architecture.mjs`: keeps this file honest (`--allow-planned` accepts the paths under "Planned").
 - Agent workflows: `tools/workflows/perf-pass.js` (profile, plan, parallel packages, integrate, verify) and
   `tools/workflows/model-buildings.js`. The backlog is in `docs/BACKLOG.md`.
