@@ -66,6 +66,8 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
     for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       const kind = mat.userData.cmKind;
       if (kind !== 'glass' && kind !== 'facade') continue;
+      // opaque spandrel panels, glass guard rails and structural fins have no lit room behind them
+      if (kind === 'glass' && /spandrel|rail|fin|balustrade/i.test(mat.name)) continue;
       mat.userData.uniforms = { ...(mat.userData.uniforms ?? {}), ...uniforms };
       mat.defines = { ...(mat.defines ?? {}), CM_ARCH: '', CM_ARCH_MAX: ARCH_MAX };
       if (kind === 'glass' && /vault|atrium/i.test(mat.name)) mat.defines.CM_ARCH_ATRIUM = '';
