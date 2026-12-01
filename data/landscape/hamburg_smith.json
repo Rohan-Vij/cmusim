@@ -1,0 +1,2991 @@
+{
+ "area": "hamburg_smith",
+ "title": "Hamburg Hall, Smith Hall and the Cyert/Warner block south of Forbes",
+ "boundary": [
+  [
+   -55,
+   -58.5
+  ],
+  [
+   -31,
+   -58.5
+  ],
+  [
+   46.5,
+   -58.5
+  ],
+  [
+   46.5,
+   -56.5
+  ],
+  [
+   97,
+   -56.5
+  ],
+  [
+   97,
+   -60
+  ],
+  [
+   135,
+   -60
+  ],
+  [
+   135,
+   -150
+  ],
+  [
+   -55,
+   -150
+  ]
+ ],
+ "references": [
+  "Google Maps 3D top-down (2026 imagery) over Hamburg/Smith courtyard and the Cyert drive",
+  "Google Maps 3D obliques from N (Hamburg forecourt, east wing), S (east walk / bank / Forbes crosswalk walk), E (Cyert drive), W (Hamburg west wing turnaround), S (Smith lane / Newell garden)",
+  "Street View Nov 2024 from Forbes Ave at 4763, 4818 and 4834 Forbes looking south (forecourt, corner stair + ramp, east walk head, railing, electrical box)",
+  "Street View Nov 2020 at the Cyert drive mouth; Jun 2019 trekker panos along the Cyert drive and its sidewalk (asphalt, tan curbs, groundcover bank, birch row at Hillman N)",
+  "Street View Sep 2023 on the asphalt lane south of Smith Hall (lantern poles, backless bench, Newell-Simon fence + bike racks, red post); Nov 2020 in the lane between Smith and the west wing",
+  "USGS 2024 lidar DEM samples (east bank, east-west stair, Hillman SW stairs) and OSM path/steps/road geometry from context.json"
+ ],
+ "notes": "Boundary follows the back of the Forbes south sidewalk (y -56.5 east of the east wing, -58.5/-60 at the Hamburg forecourt); the lay-by island, its black cast-iron artefacts and the Forbes curb strip are left to forbes_corridor. Walk/drive geometry is OSM centrelines checked against imagery (~1 m). Riser counts are estimates from lidar rise (no close imagery): east-west stair at y -111 (12 + landing), Hillman SW long stair (21, two landings) and stair (15, one landing), Hillman NE three 3-riser flights. Hamburg portal = 4 granite risers with planter urns; corner stair 8 risers + parallel railed ramp from the sidewalk. East-walk retaining edge (0.6 m) and stair-bank wall (1.6 m) inferred from DEM breaks. Red posts are standpipes / FDC posts modelled as red bollards. Dumpsters in the service yard modelled as dark-green electrical boxes (no dumpster type). Roof terrace on the low Hamburg/Smith link building not modelled. No blue-light emergency phone was visible in the imagery inside this area, so none was placed. Lamp positions are spaced estimates from Street View (+-3 m).",
+ "surfaces": [
+  {
+   "id": "drive_lawn_n",
+   "type": "lawn",
+   "polygon": [
+    [
+     88.8,
+     -56.5
+    ],
+    [
+     84.0,
+     -74.0
+    ],
+    [
+     84.0,
+     -82.0
+    ],
+    [
+     80.0,
+     -84.0
+    ],
+    [
+     75.5,
+     -84.0
+    ],
+    [
+     73.0,
+     -74.0
+    ],
+    [
+     70.0,
+     -66.4
+    ],
+    [
+     64.5,
+     -56.5
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "hillman_n_bank",
+   "type": "groundcover",
+   "polygon": [
+    [
+     80.0,
+     -84.0
+    ],
+    [
+     84.0,
+     -82.0
+    ],
+    [
+     87.6,
+     -89.4
+    ],
+    [
+     100.0,
+     -97.6
+    ],
+    [
+     100.0,
+     -99.0
+    ],
+    [
+     90.0,
+     -104.5
+    ],
+    [
+     80.6,
+     -108.0
+    ],
+    [
+     78.2,
+     -106.4
+    ],
+    [
+     75.2,
+     -84.0
+    ]
+   ],
+   "mix": {
+    "grass": 3,
+    "groundcover": 2,
+    "shrub": 0.3
+   },
+   "density": 3.5,
+   "seed": 3
+  },
+  {
+   "id": "cyert_w_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     97.0,
+     -56.5
+    ],
+    [
+     97.0,
+     -60.0
+    ],
+    [
+     101.39,
+     -60.0
+    ],
+    [
+     101.2,
+     -63.2
+    ],
+    [
+     96.2,
+     -81.0
+    ],
+    [
+     105.2,
+     -84.2
+    ],
+    [
+     104.4,
+     -87.2
+    ],
+    [
+     115.0,
+     -90.0
+    ],
+    [
+     122.0,
+     -91.0
+    ],
+    [
+     120.4,
+     -97.0
+    ],
+    [
+     130.0,
+     -100.0
+    ],
+    [
+     135.0,
+     -106.43
+    ],
+    [
+     135.0,
+     -107.88
+    ],
+    [
+     122.0,
+     -100.6
+    ],
+    [
+     113.0,
+     -96.6
+    ],
+    [
+     103.0,
+     -92.6
+    ],
+    [
+     92.6,
+     -85.6
+    ],
+    [
+     89.6,
+     -80.6
+    ],
+    [
+     89.6,
+     -75.0
+    ],
+    [
+     94.2,
+     -62.0
+    ],
+    [
+     94.6,
+     -56.5
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "triangle_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     73.4,
+     -76.0
+    ],
+    [
+     79.0,
+     -106.4
+    ],
+    [
+     64.0,
+     -108.5
+    ],
+    [
+     63.8,
+     -103.0
+    ],
+    [
+     67.8,
+     -91.0
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "hillman_e_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     120.0,
+     -111.0
+    ],
+    [
+     130.4,
+     -113.4
+    ],
+    [
+     131.0,
+     -116.0
+    ],
+    [
+     126.6,
+     -126.0
+    ],
+    [
+     117.6,
+     -148.0
+    ],
+    [
+     115.0,
+     -150.0
+    ],
+    [
+     112.0,
+     -146.0
+    ],
+    [
+     118.0,
+     -135.0
+    ],
+    [
+     116.0,
+     -134.0
+    ],
+    [
+     117.4,
+     -111.0
+    ]
+   ]
+  },
+  {
+   "id": "drive_e_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     135.0,
+     -150.0
+    ],
+    [
+     124.6,
+     -150.0
+    ],
+    [
+     124.4,
+     -147.0
+    ],
+    [
+     132.0,
+     -128.0
+    ],
+    [
+     135.0,
+     -121.0
+    ]
+   ]
+  },
+  {
+   "id": "east_bank_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     63.0,
+     -56.5
+    ],
+    [
+     70.2,
+     -67.6
+    ],
+    [
+     72.6,
+     -75.4
+    ],
+    [
+     67.0,
+     -91.0
+    ],
+    [
+     62.8,
+     -103.0
+    ],
+    [
+     61.6,
+     -109.6
+    ],
+    [
+     53.6,
+     -109.6
+    ],
+    [
+     54.2,
+     -96.0
+    ],
+    [
+     56.8,
+     -70.0
+    ],
+    [
+     57.2,
+     -56.5
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "grass": 2,
+    "perennial": 2,
+    "hydrangea": 1,
+    "tall_grass": 1
+   },
+   "density": 1.0,
+   "seed": 11
+  },
+  {
+   "id": "wing_e_areaway",
+   "type": "gravel",
+   "polygon": [
+    [
+     53.6,
+     -56.5
+    ],
+    [
+     53.6,
+     -59.0
+    ],
+    [
+     50.2,
+     -64.0
+    ],
+    [
+     48.4,
+     -76.0
+    ],
+    [
+     48.4,
+     -112.0
+    ],
+    [
+     46.8,
+     -112.0
+    ],
+    [
+     46.22,
+     -58.5
+    ],
+    [
+     46.5,
+     -58.5
+    ],
+    [
+     46.5,
+     -56.5
+    ]
+   ],
+   "colour": "#a49e93"
+  },
+  {
+   "id": "wing_e_shrubs",
+   "type": "planting",
+   "polygon": [
+    [
+     54.4,
+     -61.0
+    ],
+    [
+     54.0,
+     -70.0
+    ],
+    [
+     50.6,
+     -112.0
+    ],
+    [
+     48.4,
+     -112.0
+    ],
+    [
+     48.4,
+     -76.0
+    ],
+    [
+     50.2,
+     -64.0
+    ],
+    [
+     53.8,
+     -59.0
+    ]
+   ],
+   "mix": {
+    "yew": 3,
+    "boxwood": 2,
+    "hydrangea": 1,
+    "grass": 1
+   },
+   "density": 1.2,
+   "seed": 5
+  },
+  {
+   "id": "stair_bank_s",
+   "type": "planting",
+   "polygon": [
+    [
+     57.2,
+     -113.4
+    ],
+    [
+     57.6,
+     -130.0
+    ],
+    [
+     50.6,
+     -127.6
+    ],
+    [
+     50.6,
+     -121.0
+    ],
+    [
+     52.4,
+     -113.4
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "groundcover": 2,
+    "fern": 1
+   },
+   "density": 1.2,
+   "seed": 7
+  },
+  {
+   "id": "stair_bank_s_upper",
+   "type": "groundcover",
+   "polygon": [
+    [
+     60.4,
+     -113.4
+    ],
+    [
+     60.0,
+     -124.0
+    ],
+    [
+     60.4,
+     -131.0
+    ],
+    [
+     58.0,
+     -130.0
+    ],
+    [
+     58.0,
+     -113.4
+    ]
+   ],
+   "density": 3
+  },
+  {
+   "id": "hamburg_front_bed_w",
+   "type": "planting",
+   "polygon": [
+    [
+     -31.0,
+     -60.0
+    ],
+    [
+     -23.6,
+     -64.0
+    ],
+    [
+     -30.4,
+     -65.0
+    ],
+    [
+     -38.6,
+     -67.4
+    ],
+    [
+     -37.8,
+     -61.2
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "azalea": 2,
+    "boxwood": 2,
+    "perennial": 1
+   },
+   "density": 1.2,
+   "seed": 2
+  },
+  {
+   "id": "hamburg_found_bed_w",
+   "type": "planting",
+   "polygon": [
+    [
+     -9.6,
+     -64.0
+    ],
+    [
+     -9.6,
+     -66.9
+    ],
+    [
+     -23.6,
+     -67.9
+    ],
+    [
+     -23.6,
+     -64.4
+    ]
+   ],
+   "mix": {
+    "boxwood": 3,
+    "yew": 2,
+    "hydrangea": 1
+   },
+   "density": 1.4,
+   "seed": 4
+  },
+  {
+   "id": "hamburg_found_bed_e",
+   "type": "planting",
+   "polygon": [
+    [
+     11.0,
+     -63.7
+    ],
+    [
+     17.6,
+     -60.0
+    ],
+    [
+     29.8,
+     -60.0
+    ],
+    [
+     29.8,
+     -66.1
+    ],
+    [
+     -1.8,
+     -66.6
+    ],
+    [
+     -1.8,
+     -63.9
+    ]
+   ],
+   "mix": {
+    "tall_grass": 3,
+    "boxwood": 2,
+    "yew": 1,
+    "perennial": 1
+   },
+   "density": 1.3,
+   "seed": 6
+  },
+  {
+   "id": "hamburg_loop_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -24.2,
+     -59.0
+    ],
+    [
+     -20.6,
+     -61.4
+    ],
+    [
+     -5.0,
+     -61.6
+    ],
+    [
+     11.2,
+     -61.2
+    ],
+    [
+     14.4,
+     -59.0
+    ],
+    [
+     19.2,
+     -59.0
+    ],
+    [
+     11.2,
+     -63.8
+    ],
+    [
+     -23.6,
+     -64.2
+    ],
+    [
+     -31.0,
+     -59.0
+    ]
+   ],
+   "unit": [
+    3.0,
+    3.0
+   ]
+  },
+  {
+   "id": "hamburg_portal_landing",
+   "type": "granite",
+   "polygon": [
+    [
+     -1.8,
+     -63.9
+    ],
+    [
+     -1.8,
+     -66.6
+    ],
+    [
+     -9.6,
+     -66.9
+    ],
+    [
+     -9.6,
+     -63.9
+    ]
+   ],
+   "unit": [
+    0.9,
+    0.6
+   ],
+   "pattern": "grid"
+  },
+  {
+   "id": "hamburg_corner_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -37.6,
+     -59.0
+    ],
+    [
+     -37.6,
+     -61.0
+    ],
+    [
+     -38.0,
+     -69.0
+    ],
+    [
+     -41.0,
+     -69.4
+    ],
+    [
+     -41.0,
+     -59.0
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "hamburg_corner_walk_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     -24.76,
+     -63.62
+    ],
+    [
+     -24.44,
+     -65.18
+    ],
+    [
+     -30.39,
+     -66.37
+    ],
+    [
+     -38.15,
+     -68.96
+    ],
+    [
+     -38.65,
+     -67.44
+    ],
+    [
+     -30.81,
+     -64.83
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "smith_s_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     24.2,
+     -123.2
+    ],
+    [
+     24.2,
+     -127.6
+    ],
+    [
+     13.0,
+     -131.6
+    ],
+    [
+     6.0,
+     -131.2
+    ],
+    [
+     -13.0,
+     -128.4
+    ],
+    [
+     -30.2,
+     -128.6
+    ],
+    [
+     -30.2,
+     -125.0
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "smith_s_found",
+   "type": "mulch",
+   "polygon": [
+    [
+     24.2,
+     -123.0
+    ],
+    [
+     24.2,
+     -123.8
+    ],
+    [
+     -30.2,
+     -125.6
+    ],
+    [
+     -30.2,
+     -124.8
+    ]
+   ],
+   "density": 0.3,
+   "mix": {
+    "shrub": 1
+   }
+  },
+  {
+   "id": "wing_s_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     48.9,
+     -121.6
+    ],
+    [
+     48.6,
+     -123.8
+    ],
+    [
+     43.0,
+     -125.0
+    ],
+    [
+     31.2,
+     -127.0
+    ],
+    [
+     31.2,
+     -123.0
+    ]
+   ]
+  },
+  {
+   "id": "lane_s_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -13.0,
+     -132.8
+    ],
+    [
+     6.0,
+     -135.6
+    ],
+    [
+     13.0,
+     -136.0
+    ],
+    [
+     12.8,
+     -132.0
+    ],
+    [
+     28.0,
+     -131.6
+    ],
+    [
+     28.4,
+     -138.6
+    ],
+    [
+     16.0,
+     -146.0
+    ],
+    [
+     9.0,
+     -144.2
+    ],
+    [
+     -1.0,
+     -141.2
+    ],
+    [
+     -12.0,
+     -137.4
+    ],
+    [
+     -18.0,
+     -137.0
+    ],
+    [
+     -34.0,
+     -136.2
+    ],
+    [
+     -31.0,
+     -133.4
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "newell_garden",
+   "type": "planting",
+   "polygon": [
+    [
+     28.0,
+     -131.6
+    ],
+    [
+     43.0,
+     -129.4
+    ],
+    [
+     48.0,
+     -127.4
+    ],
+    [
+     57.6,
+     -130.2
+    ],
+    [
+     60.4,
+     -132.0
+    ],
+    [
+     55.6,
+     -133.2
+    ],
+    [
+     53.4,
+     -145.2
+    ],
+    [
+     57.6,
+     -149.0
+    ],
+    [
+     54.0,
+     -150.0
+    ],
+    [
+     30.0,
+     -150.0
+    ],
+    [
+     16.6,
+     -147.0
+    ],
+    [
+     14.0,
+     -136.4
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "azalea": 2,
+    "fern": 2,
+    "hydrangea": 1,
+    "perennial": 2,
+    "grass": 1
+   },
+   "density": 1.0,
+   "seed": 9
+  },
+  {
+   "id": "hillman_sw_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     70.0,
+     -147.6
+    ],
+    [
+     60.0,
+     -144.4
+    ],
+    [
+     56.2,
+     -143.0
+    ],
+    [
+     58.0,
+     -139.8
+    ],
+    [
+     63.2,
+     -135.4
+    ],
+    [
+     68.6,
+     -140.8
+    ],
+    [
+     70.8,
+     -134.8
+    ],
+    [
+     72.6,
+     -131.0
+    ],
+    [
+     82.2,
+     -135.0
+    ],
+    [
+     85.4,
+     -132.8
+    ],
+    [
+     95.8,
+     -136.6
+    ],
+    [
+     91.2,
+     -148.4
+    ],
+    [
+     90.0,
+     -150.0
+    ],
+    [
+     75.0,
+     -150.0
+    ]
+   ]
+  },
+  {
+   "id": "drive_asphalt",
+   "type": "asphalt",
+   "polygon": [
+    [
+     118.0,
+     -148.0
+    ],
+    [
+     127.0,
+     -126.0
+    ],
+    [
+     131.6,
+     -116.0
+    ],
+    [
+     130.6,
+     -113.0
+    ],
+    [
+     119.0,
+     -105.0
+    ],
+    [
+     101.0,
+     -97.8
+    ],
+    [
+     88.0,
+     -89.6
+    ],
+    [
+     84.2,
+     -82.0
+    ],
+    [
+     84.2,
+     -74.0
+    ],
+    [
+     89.0,
+     -60.0
+    ],
+    [
+     89.0,
+     -56.5
+    ],
+    [
+     94.5,
+     -56.5
+    ],
+    [
+     94.0,
+     -62.0
+    ],
+    [
+     89.2,
+     -75.0
+    ],
+    [
+     89.2,
+     -80.6
+    ],
+    [
+     92.2,
+     -86.0
+    ],
+    [
+     103.0,
+     -93.0
+    ],
+    [
+     113.0,
+     -97.0
+    ],
+    [
+     122.0,
+     -101.0
+    ],
+    [
+     135.0,
+     -109.61
+    ],
+    [
+     135.0,
+     -121.0
+    ],
+    [
+     132.0,
+     -128.0
+    ],
+    [
+     124.4,
+     -147.0
+    ],
+    [
+     124.6,
+     -150.0
+    ],
+    [
+     118.5,
+     -150.0
+    ]
+   ]
+  },
+  {
+   "id": "drive_sidewalk",
+   "type": "concrete",
+   "polygon": [
+    [
+     89.0,
+     -60.0
+    ],
+    [
+     84.2,
+     -74.0
+    ],
+    [
+     84.2,
+     -82.0
+    ],
+    [
+     88.0,
+     -89.6
+    ],
+    [
+     101.0,
+     -97.8
+    ],
+    [
+     119.0,
+     -105.0
+    ],
+    [
+     130.6,
+     -113.0
+    ],
+    [
+     131.6,
+     -116.0
+    ],
+    [
+     129.89,
+     -116.57
+    ],
+    [
+     129.08,
+     -114.14
+    ],
+    [
+     118.14,
+     -106.6
+    ],
+    [
+     100.18,
+     -99.4
+    ],
+    [
+     87.04,
+     -91.12
+    ],
+    [
+     86.56,
+     -90.68
+    ],
+    [
+     82.47,
+     -82.49
+    ],
+    [
+     82.4,
+     -82.0
+    ],
+    [
+     82.41,
+     -73.8
+    ],
+    [
+     87.2,
+     -59.7
+    ],
+    [
+     87.2,
+     -56.5
+    ],
+    [
+     89.0,
+     -56.5
+    ]
+   ],
+   "unit": [
+    1.8,
+    1.8
+   ]
+  },
+  {
+   "id": "smith_lane",
+   "type": "asphalt",
+   "polygon": [
+    [
+     6.21,
+     -131.31
+    ],
+    [
+     12.76,
+     -131.68
+    ],
+    [
+     27.55,
+     -127.34
+    ],
+    [
+     42.5,
+     -125.15
+    ],
+    [
+     48.12,
+     -123.21
+    ],
+    [
+     49.48,
+     -127.19
+    ],
+    [
+     43.5,
+     -129.25
+    ],
+    [
+     28.45,
+     -131.46
+    ],
+    [
+     13.24,
+     -135.92
+    ],
+    [
+     5.79,
+     -135.49
+    ],
+    [
+     -13.13,
+     -132.7
+    ],
+    [
+     -36.45,
+     -133.3
+    ],
+    [
+     -36.55,
+     -129.1
+    ],
+    [
+     -12.87,
+     -128.5
+    ]
+   ]
+  },
+  {
+   "id": "hamburg_turnaround",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -49.0,
+     -130.6
+    ],
+    [
+     -41.0,
+     -129.8
+    ],
+    [
+     -39.0,
+     -128.0
+    ],
+    [
+     -39.0,
+     -107.0
+    ],
+    [
+     -33.6,
+     -107.0
+    ],
+    [
+     -33.6,
+     -129.4
+    ],
+    [
+     -31.0,
+     -133.4
+    ],
+    [
+     -37.0,
+     -136.3
+    ],
+    [
+     -47.0,
+     -139.8
+    ],
+    [
+     -55.0,
+     -139.2
+    ],
+    [
+     -55.0,
+     -129.6
+    ]
+   ]
+  },
+  {
+   "id": "service_yard",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -4.0,
+     -99.2
+    ],
+    [
+     0.0,
+     -98.4
+    ],
+    [
+     4.0,
+     -96.4
+    ],
+    [
+     6.0,
+     -93.0
+    ],
+    [
+     7.0,
+     -88.2
+    ],
+    [
+     28.0,
+     -88.2
+    ],
+    [
+     28.4,
+     -85.4
+    ],
+    [
+     30.0,
+     -85.2
+    ],
+    [
+     32.0,
+     -123.0
+    ],
+    [
+     31.2,
+     -127.6
+    ],
+    [
+     24.2,
+     -127.6
+    ],
+    [
+     24.2,
+     -105.2
+    ],
+    [
+     -12.2,
+     -104.6
+    ],
+    [
+     -10.2,
+     -98.6
+    ]
+   ]
+  },
+  {
+   "id": "east_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     53.29,
+     -112.18
+    ],
+    [
+     51.87,
+     -121.31
+    ],
+    [
+     50.65,
+     -125.89
+    ],
+    [
+     47.75,
+     -125.11
+    ],
+    [
+     48.93,
+     -120.69
+    ],
+    [
+     50.31,
+     -111.82
+    ],
+    [
+     54.11,
+     -69.82
+    ],
+    [
+     56.08,
+     -56.5
+    ],
+    [
+     57.6,
+     -56.5
+    ],
+    [
+     59.08,
+     -56.72
+    ],
+    [
+     57.09,
+     -70.18
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "forbes_xwalk_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     74.66,
+     -74.65
+    ],
+    [
+     80.68,
+     -106.35
+    ],
+    [
+     78.12,
+     -106.85
+    ],
+    [
+     72.14,
+     -75.35
+    ],
+    [
+     69.24,
+     -67.6
+    ],
+    [
+     62.32,
+     -57.22
+    ],
+    [
+     63.4,
+     -56.5
+    ],
+    [
+     64.96,
+     -56.5
+    ],
+    [
+     71.56,
+     -66.4
+    ]
+   ],
+   "unit": [
+    1.3,
+    1.3
+   ]
+  },
+  {
+   "id": "branch_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     64.37,
+     -103.26
+    ],
+    [
+     63.19,
+     -109.14
+    ],
+    [
+     62.0,
+     -124.01
+    ],
+    [
+     62.39,
+     -131.25
+    ],
+    [
+     63.71,
+     -134.08
+    ],
+    [
+     61.89,
+     -134.92
+    ],
+    [
+     60.41,
+     -131.75
+    ],
+    [
+     60.0,
+     -123.99
+    ],
+    [
+     61.21,
+     -108.86
+    ],
+    [
+     62.43,
+     -102.74
+    ],
+    [
+     66.66,
+     -90.67
+    ],
+    [
+     72.06,
+     -75.66
+    ],
+    [
+     73.94,
+     -76.34
+    ],
+    [
+     68.54,
+     -91.33
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "hillman_ne_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     78.87,
+     -106.04
+    ],
+    [
+     96.59,
+     -96.47
+    ],
+    [
+     100.23,
+     -95.53
+    ],
+    [
+     100.77,
+     -97.67
+    ],
+    [
+     97.41,
+     -98.53
+    ],
+    [
+     79.93,
+     -107.96
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cyert_s_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     111.41,
+     -100.48
+    ],
+    [
+     112.61,
+     -90.38
+    ],
+    [
+     114.59,
+     -90.62
+    ],
+    [
+     113.39,
+     -100.72
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "nsh_walk",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -11.72,
+     -137.12
+    ],
+    [
+     9.33,
+     -143.73
+    ],
+    [
+     16.21,
+     -144.72
+    ],
+    [
+     15.79,
+     -147.68
+    ],
+    [
+     8.67,
+     -146.67
+    ],
+    [
+     -12.28,
+     -140.08
+    ],
+    [
+     -18.08,
+     -139.7
+    ],
+    [
+     -34.06,
+     -139.1
+    ],
+    [
+     -33.94,
+     -136.1
+    ],
+    [
+     -17.92,
+     -136.7
+    ]
+   ],
+   "unit": [
+    0.6,
+    0.3
+   ]
+  },
+  {
+   "id": "smith_door_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -14.0,
+     -138.43
+    ],
+    [
+     -14.4,
+     -124.43
+    ],
+    [
+     -12.4,
+     -124.37
+    ],
+    [
+     -12.0,
+     -138.37
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garden_walk0",
+   "type": "concrete",
+   "polygon": [
+    [
+     14.72,
+     -146.41
+    ],
+    [
+     11.72,
+     -133.61
+    ],
+    [
+     13.48,
+     -133.19
+    ],
+    [
+     16.48,
+     -145.99
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garden_walk1",
+   "type": "concrete",
+   "polygon": [
+    [
+     15.2,
+     -146.21
+    ],
+    [
+     16.0,
+     -144.59
+    ],
+    [
+     26.94,
+     -150.0
+    ],
+    [
+     22.88,
+     -150.0
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garden_walk2",
+   "type": "concrete",
+   "polygon": [
+    [
+     27.67,
+     -139.73
+    ],
+    [
+     29.13,
+     -138.67
+    ],
+    [
+     37.28,
+     -150.0
+    ],
+    [
+     35.06,
+     -150.0
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garden_walk3",
+   "type": "concrete",
+   "polygon": [
+    [
+     43.18,
+     -146.6
+    ],
+    [
+     29.18,
+     -139.2
+    ],
+    [
+     30.02,
+     -137.6
+    ],
+    [
+     44.02,
+     -145.0
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garden_walk4",
+   "type": "concrete",
+   "polygon": [
+    [
+     44.81,
+     -145.52
+    ],
+    [
+     43.41,
+     -135.92
+    ],
+    [
+     44.99,
+     -135.68
+    ],
+    [
+     46.39,
+     -145.28
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garden_walk5",
+   "type": "concrete",
+   "polygon": [
+    [
+     61.98,
+     -123.54
+    ],
+    [
+     63.22,
+     -124.86
+    ],
+    [
+     56.52,
+     -131.14
+    ],
+    [
+     44.01,
+     -137.6
+    ],
+    [
+     43.19,
+     -136.0
+    ],
+    [
+     55.48,
+     -129.66
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garden_walk6",
+   "type": "concrete",
+   "polygon": [
+    [
+     -1.87,
+     -141.39
+    ],
+    [
+     -0.13,
+     -141.81
+    ],
+    [
+     -2.12,
+     -150.0
+    ],
+    [
+     -3.98,
+     -150.0
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "hillman_sw_walk0",
+   "type": "concrete",
+   "polygon": [
+    [
+     79.19,
+     -143.12
+    ],
+    [
+     88.69,
+     -144.1
+    ],
+    [
+     88.51,
+     -145.9
+    ],
+    [
+     78.81,
+     -144.88
+    ],
+    [
+     69.52,
+     -141.79
+    ],
+    [
+     62.97,
+     -135.45
+    ],
+    [
+     64.23,
+     -134.15
+    ],
+    [
+     70.48,
+     -140.21
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "hillman_sw_walk1",
+   "type": "concrete",
+   "polygon": [
+    [
+     89.68,
+     -142.75
+    ],
+    [
+     89.12,
+     -144.45
+    ],
+    [
+     76.96,
+     -140.4
+    ],
+    [
+     70.84,
+     -135.5
+    ],
+    [
+     71.96,
+     -134.1
+    ],
+    [
+     77.84,
+     -138.8
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "hillman_sw_walk2",
+   "type": "concrete",
+   "polygon": [
+    [
+     82.05,
+     -134.53
+    ],
+    [
+     70.45,
+     -130.13
+    ],
+    [
+     71.15,
+     -128.27
+    ],
+    [
+     82.75,
+     -132.67
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "hillman_n_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     83.0,
+     -105.6
+    ],
+    [
+     83.0,
+     -107.6
+    ],
+    [
+     75.8,
+     -107.6
+    ],
+    [
+     75.8,
+     -105.6
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "e_stair_landings",
+   "type": "concrete",
+   "polygon": [
+    [
+     64.4,
+     -109.6
+    ],
+    [
+     64.4,
+     -113.4
+    ],
+    [
+     51.0,
+     -113.4
+    ],
+    [
+     51.0,
+     -109.6
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "drive_curb_w",
+   "type": "curb",
+   "path": [
+    [
+     89,
+     -60
+    ],
+    [
+     84.2,
+     -74
+    ],
+    [
+     84.2,
+     -82
+    ],
+    [
+     88,
+     -89.6
+    ],
+    [
+     101,
+     -97.8
+    ],
+    [
+     111,
+     -101.8
+    ],
+    [
+     119,
+     -105
+    ],
+    [
+     130.6,
+     -113
+    ],
+    [
+     131.6,
+     -116
+    ],
+    [
+     127,
+     -126
+    ],
+    [
+     118,
+     -148
+    ],
+    [
+     118.5,
+     -150
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.2,
+   "material": "stone",
+   "colour": "#a39784",
+   "cap": false
+  },
+  {
+   "id": "drive_curb_e",
+   "type": "curb",
+   "path": [
+    [
+     94,
+     -62
+    ],
+    [
+     89.2,
+     -75
+    ],
+    [
+     89.2,
+     -80.6
+    ],
+    [
+     92.2,
+     -86
+    ],
+    [
+     103,
+     -93
+    ],
+    [
+     113,
+     -97
+    ],
+    [
+     122,
+     -101
+    ],
+    [
+     136.5,
+     -110.6
+    ],
+    [
+     137.6,
+     -113.6
+    ],
+    [
+     135,
+     -121
+    ],
+    [
+     132,
+     -128
+    ],
+    [
+     124.4,
+     -147
+    ],
+    [
+     124.6,
+     -150
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.2,
+   "material": "stone",
+   "colour": "#a39784",
+   "cap": false
+  },
+  {
+   "id": "east_walk_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     56.69,
+     -76.16
+    ],
+    [
+     53.49,
+     -109.76
+    ]
+   ],
+   "height": 0.6,
+   "width": 0.3,
+   "material": "concrete"
+  },
+  {
+   "id": "stair_bank_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     57.4,
+     -113.4
+    ],
+    [
+     57.6,
+     -130.0
+    ]
+   ],
+   "height": 1.6,
+   "width": 0.35,
+   "material": "concrete"
+  },
+  {
+   "id": "areaway_railing",
+   "type": "railing",
+   "path": [
+    [
+     47.0,
+     -57.6
+    ],
+    [
+     53.4,
+     -57.6
+    ],
+    [
+     53.9,
+     -60.2
+    ],
+    [
+     50.3,
+     -64.0
+    ],
+    [
+     48.6,
+     -76
+    ]
+   ],
+   "height": 1.07,
+   "width": 0.05,
+   "material": "metal",
+   "colour": "#9a9a96"
+  },
+  {
+   "id": "hamburg_ramp_rail_s",
+   "type": "railing",
+   "path": [
+    [
+     -31.6,
+     -60.0
+    ],
+    [
+     -37.6,
+     -61.4
+    ]
+   ],
+   "height": 1.07,
+   "width": 0.05,
+   "material": "metal",
+   "colour": "#9a9a96"
+  },
+  {
+   "id": "smith_s_lawn_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     -30,
+     -128.8
+    ],
+    [
+     -13,
+     -128.6
+    ],
+    [
+     6,
+     -131.4
+    ],
+    [
+     13,
+     -131.8
+    ],
+    [
+     24,
+     -127.7
+    ]
+   ],
+   "height": 0.05,
+   "width": 0.15,
+   "material": "granite"
+  },
+  {
+   "id": "lane_s_cobble_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     -31,
+     -133.3
+    ],
+    [
+     -13,
+     -132.9
+    ],
+    [
+     6,
+     -135.6
+    ],
+    [
+     13,
+     -136.0
+    ],
+    [
+     28,
+     -131.6
+    ],
+    [
+     43,
+     -129.4
+    ],
+    [
+     48,
+     -127.4
+    ]
+   ],
+   "height": 0.06,
+   "width": 0.25,
+   "material": "granite"
+  },
+  {
+   "id": "nsh_walk_fence",
+   "type": "fence",
+   "path": [
+    [
+     -20.0,
+     -136.4
+    ],
+    [
+     -12.4,
+     -136.8
+    ],
+    [
+     -2.0,
+     -140.0
+    ],
+    [
+     6.0,
+     -142.6
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.05,
+   "colour": "#1e1e1e"
+  },
+  {
+   "id": "smith_w_dock",
+   "type": "wall",
+   "path": [
+    [
+     -31.0,
+     -108.0
+    ],
+    [
+     -31.0,
+     -120.0
+    ]
+   ],
+   "height": 0.5,
+   "width": 1.2,
+   "material": "concrete"
+  },
+  {
+   "id": "smith_w_dock_rail",
+   "type": "railing",
+   "path": [
+    [
+     -31.6,
+     -118.0
+    ],
+    [
+     -31.6,
+     -120.4
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.05,
+   "material": "metal",
+   "colour": "#55606a"
+  }
+ ],
+ "steps": [
+  {
+   "id": "hamburg_portal_steps",
+   "bottom": [
+    [
+     -8.0,
+     -63.9
+    ],
+    [
+     -3.4,
+     -63.9
+    ]
+   ],
+   "top": [
+    [
+     -8.0,
+     -65.9
+    ],
+    [
+     -3.4,
+     -65.9
+    ]
+   ],
+   "handrails": "both",
+   "material": "granite",
+   "risers": 4
+  },
+  {
+   "id": "hamburg_corner_steps",
+   "bottom": [
+    [
+     -40.3,
+     -59.0
+    ],
+    [
+     -38.1,
+     -59.0
+    ]
+   ],
+   "top": [
+    [
+     -40.3,
+     -61.8
+    ],
+    [
+     -38.1,
+     -61.8
+    ]
+   ],
+   "handrails": "both",
+   "risers": 8
+  },
+  {
+   "id": "east_stair",
+   "bottom": [
+    [
+     54.6,
+     -113.1
+    ],
+    [
+     54.6,
+     -109.9
+    ]
+   ],
+   "top": [
+    [
+     62.6,
+     -113.1
+    ],
+    [
+     62.6,
+     -109.9
+    ]
+   ],
+   "handrails": "both",
+   "landings": [
+    {
+     "after": 6,
+     "depth": 2.0
+    }
+   ],
+   "risers": 12
+  },
+  {
+   "id": "hillman_ne_steps0",
+   "bottom": [
+    [
+     82.13,
+     -106.76
+    ],
+    [
+     81.07,
+     -104.84
+    ]
+   ],
+   "top": [
+    [
+     83.93,
+     -105.76
+    ],
+    [
+     82.87,
+     -103.84
+    ]
+   ],
+   "handrails": "right",
+   "risers": 3
+  },
+  {
+   "id": "hillman_ne_steps1",
+   "bottom": [
+    [
+     86.13,
+     -104.56
+    ],
+    [
+     85.07,
+     -102.64
+    ]
+   ],
+   "top": [
+    [
+     87.93,
+     -103.56
+    ],
+    [
+     86.87,
+     -101.64
+    ]
+   ],
+   "handrails": "right",
+   "risers": 3
+  },
+  {
+   "id": "hillman_ne_steps2",
+   "bottom": [
+    [
+     90.13,
+     -102.46
+    ],
+    [
+     89.07,
+     -100.54
+    ]
+   ],
+   "top": [
+    [
+     91.93,
+     -101.46
+    ],
+    [
+     90.87,
+     -99.54
+    ]
+   ],
+   "handrails": "right",
+   "risers": 3
+  },
+  {
+   "id": "hillman_sw_long_stair",
+   "bottom": [
+    [
+     55.73,
+     -145.65
+    ],
+    [
+     53.47,
+     -144.35
+    ]
+   ],
+   "top": [
+    [
+     61.73,
+     -135.25
+    ],
+    [
+     59.47,
+     -133.95
+    ]
+   ],
+   "handrails": "both",
+   "landings": [
+    {
+     "after": 7,
+     "depth": 1.6
+    },
+    {
+     "after": 14,
+     "depth": 1.6
+    }
+   ],
+   "risers": 21
+  },
+  {
+   "id": "hillman_sw_stair",
+   "bottom": [
+    [
+     63.23,
+     -133.03
+    ],
+    [
+     62.37,
+     -130.57
+    ]
+   ],
+   "top": [
+    [
+     71.23,
+     -130.23
+    ],
+    [
+     70.37,
+     -127.77
+    ]
+   ],
+   "handrails": "both",
+   "landings": [
+    {
+     "after": 8,
+     "depth": 2.0
+    }
+   ],
+   "risers": 15
+  }
+ ],
+ "ramps": [
+  {
+   "id": "hamburg_ramp",
+   "bottom": [
+    [
+     -31.57,
+     -58.47
+    ],
+    [
+     -31.23,
+     -59.93
+    ]
+   ],
+   "top": [
+    [
+     -37.57,
+     -59.87
+    ],
+    [
+     -37.23,
+     -61.33
+    ]
+   ],
+   "handrails": "both"
+  }
+ ],
+ "objects": [
+  {
+   "id": "lamp0",
+   "type": "lamp",
+   "x": -14.6,
+   "y": -63.4,
+   "heading": 0
+  },
+  {
+   "id": "lamp1",
+   "type": "lamp",
+   "x": 3.6,
+   "y": -63.4,
+   "heading": 0
+  },
+  {
+   "id": "lamp2",
+   "type": "lamp",
+   "x": 60.6,
+   "y": -58.6,
+   "heading": 0
+  },
+  {
+   "id": "lamp3",
+   "type": "lamp",
+   "x": 82.6,
+   "y": -84.0,
+   "heading": 0
+  },
+  {
+   "id": "lamp4",
+   "type": "lamp",
+   "x": 77.0,
+   "y": -103.0,
+   "heading": 0
+  },
+  {
+   "id": "lamp5",
+   "type": "lamp",
+   "x": 98.0,
+   "y": -95.0,
+   "heading": 0
+  },
+  {
+   "id": "lamp6",
+   "type": "lamp",
+   "x": -26.0,
+   "y": -128.9,
+   "heading": 0
+  },
+  {
+   "id": "lamp7",
+   "type": "lamp",
+   "x": -8.0,
+   "y": -128.9,
+   "heading": 0
+  },
+  {
+   "id": "lamp8",
+   "type": "lamp",
+   "x": 10.6,
+   "y": -131.8,
+   "heading": 0
+  },
+  {
+   "id": "lamp9",
+   "type": "lamp",
+   "x": 31.0,
+   "y": -127.6,
+   "heading": 0
+  },
+  {
+   "id": "lamp10",
+   "type": "lamp",
+   "x": 49.4,
+   "y": -116.0,
+   "heading": 0
+  },
+  {
+   "id": "lamp11",
+   "type": "lamp",
+   "x": 55.8,
+   "y": -90.0,
+   "heading": 0
+  },
+  {
+   "id": "lamp12",
+   "type": "lamp",
+   "x": -29.6,
+   "y": -128.2,
+   "heading": 0
+  },
+  {
+   "id": "drive_flood_pole",
+   "type": "lamp_double",
+   "x": 80.4,
+   "y": -62.2,
+   "heading": 90,
+   "height": 8
+  },
+  {
+   "id": "portal_urn_w",
+   "type": "planter_round",
+   "x": -9.0,
+   "y": -63.6,
+   "heading": 0,
+   "size": [
+    0.9,
+    0.9,
+    1.1
+   ]
+  },
+  {
+   "id": "portal_urn_e",
+   "type": "planter_round",
+   "x": -2.4,
+   "y": -63.6,
+   "heading": 0,
+   "size": [
+    0.9,
+    0.9,
+    1.1
+   ]
+  },
+  {
+   "id": "east_walk_elec",
+   "type": "electrical_box",
+   "x": 53.6,
+   "y": -57.4,
+   "heading": 180,
+   "size": [
+    1.0,
+    0.6,
+    1.6
+   ],
+   "colour": "#b8bcbe"
+  },
+  {
+   "id": "hamburg_fdc_post",
+   "type": "bollard",
+   "x": -33.2,
+   "y": -59.6,
+   "heading": 0,
+   "colour": "#b3201e",
+   "height": 1.2
+  },
+  {
+   "id": "drive_red_post",
+   "type": "bollard",
+   "x": 72.4,
+   "y": -61.4,
+   "heading": 0,
+   "colour": "#b3201e",
+   "height": 1.2
+  },
+  {
+   "id": "nsh_red_post",
+   "type": "bollard",
+   "x": 4.6,
+   "y": -138.6,
+   "heading": 0,
+   "colour": "#b3201e",
+   "height": 1.2
+  },
+  {
+   "id": "cyert_dock_bollard",
+   "type": "bollard",
+   "x": 95.6,
+   "y": -66.0,
+   "heading": 0,
+   "colour": "#e2b21a"
+  },
+  {
+   "id": "smith_bench",
+   "type": "bench_backless",
+   "x": -10.6,
+   "y": -127.0,
+   "heading": 180,
+   "colour": "#9b7a52"
+  },
+  {
+   "id": "nsh_bike_rack",
+   "type": "bike_rack",
+   "x": -9.0,
+   "y": -138.0,
+   "heading": 170,
+   "count": 5
+  },
+  {
+   "id": "nsh_bike_rack2",
+   "type": "bike_rack",
+   "x": 1.0,
+   "y": -141.0,
+   "heading": 160,
+   "count": 4
+  },
+  {
+   "id": "drive_drain_n",
+   "type": "drain",
+   "x": 88.6,
+   "y": -63.0,
+   "heading": 0
+  },
+  {
+   "id": "drive_drain_s",
+   "type": "drain",
+   "x": 86.4,
+   "y": -86.6,
+   "heading": 0
+  },
+  {
+   "id": "lane_vault",
+   "type": "manhole",
+   "x": -36.0,
+   "y": -116.0,
+   "heading": 0
+  },
+  {
+   "id": "yard_dumpster",
+   "type": "electrical_box",
+   "x": 18.0,
+   "y": -101.0,
+   "heading": 0,
+   "size": [
+    2.0,
+    1.6,
+    1.5
+   ],
+   "colour": "#2f5a3a"
+  },
+  {
+   "id": "yard_dumpster2",
+   "type": "electrical_box",
+   "x": 21.6,
+   "y": -101.0,
+   "heading": 0,
+   "size": [
+    2.0,
+    1.6,
+    1.5
+   ],
+   "colour": "#2f5a3a"
+  },
+  {
+   "id": "hillman_n_trash",
+   "type": "trash_recycling",
+   "x": 84.0,
+   "y": -105.2,
+   "heading": 0
+  },
+  {
+   "id": "smith_door_trash",
+   "type": "trash",
+   "x": -15.4,
+   "y": -125.6,
+   "heading": 180
+  }
+ ],
+ "trees": {
+  "remove": [],
+  "edit": [
+   {
+    "id": "t368",
+    "species": "callery pear",
+    "form": "oval"
+   },
+   {
+    "id": "t369",
+    "species": "callery pear",
+    "form": "oval"
+   },
+   {
+    "id": "t377",
+    "species": "callery pear",
+    "form": "oval"
+   },
+   {
+    "id": "t385",
+    "species": "callery pear",
+    "form": "oval"
+   },
+   {
+    "id": "t376",
+    "kind": "ornamental",
+    "species": "japanese maple",
+    "form": "spreading"
+   },
+   {
+    "id": "t386",
+    "kind": "ornamental",
+    "species": "serviceberry"
+   },
+   {
+    "id": "t389",
+    "kind": "ornamental",
+    "species": "serviceberry"
+   },
+   {
+    "id": "t284",
+    "species": "honey locust",
+    "form": "spreading"
+   },
+   {
+    "id": "t288",
+    "species": "honey locust",
+    "form": "spreading"
+   },
+   {
+    "id": "t286",
+    "species": "honey locust",
+    "form": "spreading"
+   },
+   {
+    "id": "t316",
+    "species": "river birch",
+    "form": "oval"
+   },
+   {
+    "id": "t317",
+    "species": "river birch",
+    "form": "oval"
+   },
+   {
+    "id": "t320",
+    "species": "river birch",
+    "form": "oval"
+   },
+   {
+    "id": "t327",
+    "species": "river birch",
+    "form": "oval"
+   },
+   {
+    "id": "t346",
+    "kind": "conifer",
+    "species": "white pine",
+    "form": "conifer"
+   }
+  ],
+  "add": [
+   {
+    "x": 2.0,
+    "y": -65.0,
+    "h": 8.5,
+    "r": 2.0,
+    "kind": "deciduous",
+    "species": "callery pear",
+    "form": "oval"
+   }
+  ]
+ }
+}
