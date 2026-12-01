@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1030,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.16,
+ "roof_bias_median": 0.0,
+ "iou_lidar": 0.7621,
+ "iou_osm": 0.9259,
+ "iou_lidar_tolerant": 0.8312,
+ "cells_lidar_only_beyond_1m": 462,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   95.0,
+   -85.0
+  ],
+  [
+   104.0,
+   -90.0
+  ],
+  [
+   108.0,
+   -63.0
+  ],
+  [
+   112.0,
+   -90.0
+  ],
+  [
+   122.0,
+   -59.0
+  ],
+  [
+   127.0,
+   -104.0
+  ],
+  [
+   131.0,
+   -105.0
+  ],
+  [
+   136.0,
+   -103.0
+  ],
+  [
+   143.0,
+   -58.0
+  ],
+  [
+   148.0,
+   -57.0
+  ],
+  [
+   162.0,
+   -77.0
+  ],
+  [
+   164.0,
+   -66.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 28.03,
+ "dsm_max_in_footprint": 28.0,
+ "worst_cells": [
+  [
+   141.0,
+   -97.0,
+   25.6,
+   25.05
+  ],
+  [
+   142.0,
+   -94.0,
+   24.9,
+   25.25
+  ],
+  [
+   146.0,
+   -74.0,
+   24.9,
+   25.22
+  ],
+  [
+   153.0,
+   -68.0,
+   24.9,
+   25.17
+  ],
+  [
+   121.0,
+   -83.0,
+   24.9,
+   25.17
+  ],
+  [
+   146.0,
+   -66.0,
+   24.9,
+   25.16
+  ],
+  [
+   153.0,
+   -77.0,
+   24.9,
+   25.12
+  ],
+  [
+   142.0,
+   -97.0,
+   25.6,
+   25.38
+  ],
+  [
+   145.0,
+   -75.0,
+   24.9,
+   25.11
+  ],
+  [
+   142.0,
+   -74.0,
+   24.9,
+   25.11
+  ],
+  [
+   129.0,
+   -70.0,
+   24.9,
+   25.11
+  ],
+  [
+   114.0,
+   -86.0,
+   24.9,
+   25.1
+  ],
+  [
+   136.0,
+   -72.0,
+   24.9,
+   25.1
+  ],
+  [
+   146.0,
+   -75.0,
+   24.9,
+   25.1
+  ],
+  [
+   137.0,
+   -72.0,
+   24.9,
+   25.1
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\cyert_hall\\ref.json",
+ "iou_waiver": "431 of the 466 lidar-only cells are rough tree-crown cells (in-cell point std 0.7-2 m vs 0.02-0.03 m on roofs): Forbes street trees, trees NW of the west wing, south of the main block and the belt between the east strip and Warner Hall; without them the tolerant IoU is 0.985",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8312 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "cyert_hall",
+ "command": "verify"
+}
