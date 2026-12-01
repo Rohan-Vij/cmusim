@@ -1,24 +1,58 @@
 ﻿"""Validate + merge hand-authored landscape specs -> public/data/landscape.json, public/data/trees.json.
 
 Specs live in data/landscape/<area>.json (one per area, authored by landscaping agents
-from Street View / Google Maps references). Schema (local frame metres, x east, y north):
+from Street View / Google Maps references). Local frame metres, x east, y north; angles in
+degrees: `heading` = compass (0 = north, 90 = east, clockwise); pattern `angle` = CCW from east.
+Every field marked ? is optional; old specs stay valid.
 
 {
   "area": "tepper_quad", "title": "...", "boundary": [[x,y],...], "references": [...], "notes": "...",
-  "surfaces": [{"id", "type": SURFACE_TYPES, "polygon": [[x,y],...], "holes": [[...]]?}],
-  "lines":    [{"id", "type": LINE_TYPES, "path": [[x,y],...], "height": m, "width": m, "closed": bool?}],
+
+  "surfaces": [{"id", "type": SURFACE_TYPES, "polygon": [[x,y],...], "holes"?: [[...]],
+                "pattern"?: PATTERNS,        # paving layout (default per type, see DEFAULT_PATTERN)
+                "unit"?: [w, l] | m,         # paver / slab / plank size in m (default per type)
+                "angle"?: deg,               # joint orientation, CCW from east (default: polygon's long axis)
+                "colour"?: "#rrggbb",        # tint override (e.g. buff vs charcoal pavers)
+                "stripes"?: m,               # lawn / turf mowing-stripe width (0 = none)
+                "density"?: plants per m²,   # planting / mulch / flower_bed / groundcover / meadow scatter
+                "mix"?: {PLANT_SPECIES: weight, ...},   # species mix for the scatter (default per type)
+                "seed"?: int}],              # vary the scatter deterministically
+  "lines":    [{"id", "type": LINE_TYPES, "path": [[x,y],...], "height": m, "width": m, "closed"?: bool,
+                "colour"?: "#rrggbb", "material"?: "concrete"|"stone"|"brick"|"granite"|"wood"|"metal",
+                "cap"?: bool (coping on walls, default true for wall/seat_wall/retaining_wall/planter_edge)}],
   "steps":    [{"id", "bottom": [[x,y],[x,y]], "top": [[x,y],[x,y]], "risers": n,
-                "zBottom": local z?, "zTop": local z?, "material": "concrete"|"stone"|"brick"?}],
-  "objects":  [{"id", "type": OBJECT_TYPES, "x", "y", "heading": deg?}
-               | {"id", "type", "along": [[x,y],...], "spacing": m, "offset": m?}],
-  "trees":    {"remove": ["t12" | {"x","y","radius"}], "edit": [{"id","h"?,"r"?,"kind"?}],
-               "add": [{"x","y","h","r","kind": "deciduous"|"conifer"|"ornamental", "species"?}]}
+                "zBottom"?: local z, "zTop"?: local z, "material"?: "concrete"|"stone"|"brick"|"granite",
+                "landings"?: [{"after": riser k, "depth": m}],   # flat landings inside the run
+                "handrails"?: "none"|"left"|"right"|"both"|"center"|"all",  # left/right looking up the stair
+                "cheeks"?: bool}],                               # side walls (default false)
+  "ramps":    [{"id", "bottom": [[x,y],[x,y]], "top": [[x,y],[x,y]], "zBottom"?, "zTop"?,
+                "material"?: "concrete"|..., "handrails"?: as steps, "curbs"?: bool}],
+  "markings": [{"id", "path": [[x,y],...], "style"?: "solid"|"dashed"|"double"|"double_dashed"|"dotted",
+                "colour"?: "white"|"yellow"|"blue"|"red"|"green", "width"?: m (0.12),
+                "dash"?: [on, off] m, "closed"?: bool,
+                "repeat"?: n, "spacing"?: m}],     # n parallel copies offset `spacing` m to the right (track lanes)
+  "crosswalks": [{"id", "from": [x,y], "to": [x,y], "width"?: m (3), "style"?: "zebra"|"ladder"|"lines"}],
+                # from->to is the pedestrian path across the road; bars run parallel to traffic
+  "parking":  [{"id", "along": [[x,y],[x,y],...], "side"?: "left"|"right" (of the along direction),
+                "stall"?: m (2.7), "depth"?: m (5.5), "angle"?: deg (90 = perpendicular), "count"?: n,
+                "colour"?: "white"|"yellow"|"blue", "wheel_stops"?: bool}],   # -> markings (+ objects)
+  "objects":  [{"id", "type": OBJECT_TYPES, "x", "y", "heading"?: deg, ...params}
+               | {"id", "type", "along": [[x,y],...], "spacing": m, "offset"?: m, ...params}],
+               params (all optional): "size": [w, d, h] (stands/bleachers/scoreboard/pergola/canopy/kiosk/
+               fountain/planter/electrical_box/bus_shelter/tent), "rows": n (stands), "count": n (bike_rack hoops,
+               cafe_set chairs), "length": m (traffic_signal arm), "height": m (poles/masts/flagpole),
+               "colour": "#rrggbb" (main colour)
+  "trees":    {"remove": ["t12" | {"x","y","radius"}], "edit": [{"id","h"?,"r"?,"kind"?,"species"?,"form"?}],
+               "add": [{"x","y","h","r","kind": TREE_KINDS, "species"?, "form"?: TREE_FORMS}]},
+  "streets":  {"roads": [...], "suppress": [...]}   # corrections to the automatic OSM streetscape;
+                                                   # see pipeline/build_ground.py (re-run it after editing)
 }
 Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover.
 Exit code 1 on validation errors (warnings don't fail).
 """
 import json
 import math
+import re
 import sys
 
 import shapely
@@ -28,13 +62,45 @@ from config import HALF_SIZE_M, OUT, RAW, ROOT
 
 LANDSCAPE_DIR = ROOT / "data" / "landscape"
 
-SURFACE_TYPES = {"lawn", "planting", "mulch", "pavers_light", "pavers_dark", "brick_pavers", "concrete",
-                 "asphalt", "gravel", "stone", "water", "crosswalk", "sports", "wood_deck"}
-LINE_TYPES = {"hedge", "wall", "seat_wall", "retaining_wall", "fence", "railing", "curb", "planter_edge", "bollard_row"}
-OBJECT_TYPES = {"bench", "lamp", "bollard", "bike_rack", "trash", "planter", "table", "chair", "umbrella",
-                "sign", "flagpole", "sculpture", "boulder", "shrub", "light_post_tall", "fire_hydrant", "bus_shelter",
-                "traffic_signal", "kiosk", "bike_repair_station"}
+SURFACE_TYPES = {"lawn", "planting", "mulch", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "concrete",
+                 "asphalt", "parking", "gravel", "stone", "granite", "cobble", "water", "crosswalk", "sports", "turf",
+                 "track", "wood_deck", "tactile", "dirt", "sand", "rubber", "flower_bed", "groundcover", "meadow"}
+PATTERNS = {"none", "slabs", "grid", "running_bond", "herringbone", "basketweave", "flagstone", "planks", "stripes"}
+LINE_TYPES = {"hedge", "wall", "seat_wall", "retaining_wall", "fence", "railing", "handrail", "curb", "planter_edge",
+              "bollard_row", "chainlink_fence", "picket_fence", "guardrail", "jersey_barrier", "lawn_edge", "rope_fence"}
+OBJECT_TYPES = {
+    # seating / tables
+    "bench", "bench_backless", "table", "chair", "cafe_set", "picnic_table", "umbrella",
+    # lighting / poles
+    "lamp", "lamp_double", "light_post_tall", "bollard", "bollard_light", "field_light", "utility_pole", "flagpole",
+    "emergency_phone",
+    # street
+    "fire_hydrant", "traffic_signal", "ped_signal", "street_sign", "stop_sign", "sign", "parking_meter",
+    "newspaper_box", "mailbox", "bus_stop_pole", "bus_shelter", "electrical_box", "manhole", "drain", "tree_grate",
+    "wheel_stop",
+    # bins / bikes
+    "trash", "recycling", "trash_recycling", "bike_rack", "bike_repair_station",
+    # planting / features
+    "planter", "planter_round", "shrub", "boulder", "sculpture", "fountain", "drinking_fountain",
+    # structures
+    "kiosk", "tent", "pergola", "canopy", "info_board",
+    # sports
+    "stands", "bleachers", "goal_post", "soccer_goal", "scoreboard",
+}
 TREE_KINDS = {"deciduous", "conifer", "ornamental"}
+TREE_FORMS = {"round", "oval", "columnar", "vase", "weeping", "conifer", "ornamental", "spreading"}
+PLANT_SPECIES = {"boxwood", "shrub", "azalea", "hydrangea", "juniper", "yew", "grass", "tall_grass", "perennial",
+                 "fern", "groundcover", "flowers_yellow", "flowers_purple", "flowers_red", "flowers_white",
+                 "flowers_pink", "rose"}
+PLANTED = {"planting", "mulch", "flower_bed", "groundcover", "meadow"}
+MARK_STYLES = {"solid", "dashed", "double", "double_dashed", "dotted"}
+MARK_COLOURS = {"white", "yellow", "blue", "red", "green"}
+HANDRAILS = {"none", "left", "right", "both", "center", "all"}
+STEP_MATERIALS = {"concrete", "stone", "brick", "granite"}
+LINE_MATERIALS = {"concrete", "stone", "brick", "granite", "wood", "metal"}
+SIZED = {"stands", "bleachers", "scoreboard", "pergola", "canopy", "kiosk", "fountain", "planter", "planter_round",
+         "electrical_box", "bus_shelter", "tent", "info_board"}
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 class Report:
@@ -63,6 +129,48 @@ def _pts(v, n_min, rep, ctx):
     return pts
 
 
+def _xy(v, rep, ctx):
+    p = _pts([v] if v is not None else [], 1, rep, ctx)
+    return None if p is None else p[0]
+
+
+def _num(d, key, lo, hi, rep, ctx, default=None):
+    if key not in d:
+        return default
+    try:
+        v = float(d[key])
+    except (TypeError, ValueError):
+        rep.err(f"{ctx}: {key} must be a number")
+        return default
+    if not lo <= v <= hi:
+        rep.err(f"{ctx}: {key} {v} outside {lo}..{hi}")
+        return default
+    return v
+
+
+def _colour(d, rep, ctx):
+    c = d.get("colour")
+    if c is None:
+        return None
+    if not isinstance(c, str) or not HEX.match(c):
+        rep.err(f"{ctx}: colour must be '#rrggbb'")
+        return None
+    return c.lower()
+
+
+def principal_angle(poly):
+    try:
+        c = list(poly.minimum_rotated_rectangle.exterior.coords)
+    except Exception:
+        return 0.0
+    best, ang = -1, 0.0
+    for a, b in zip(c, c[1:]):
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        if d > best:
+            best, ang = d, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    return round(ang % 180, 1)
+
+
 def load_buildings():
     path = OUT / "buildings.json"
     if not path.exists():
@@ -79,8 +187,12 @@ def load_buildings():
     return u
 
 
+def _r(v):
+    return round(v, 2)
+
+
 def validate(spec, buildings, rep):
-    out = {"surfaces": [], "lines": [], "steps": [], "objects": []}
+    out = {"surfaces": [], "lines": [], "steps": [], "ramps": [], "markings": [], "crosswalks": [], "objects": []}
     ids = set()
 
     def uid(item, kind, k):
@@ -90,6 +202,7 @@ def validate(spec, buildings, rep):
         ids.add(i)
         return f"{spec['area']}:{i}"
 
+    # ---------------------------------------------------------------- surfaces
     for k, s in enumerate(spec.get("surfaces", [])):
         ctx = f"surface {s.get('id', k)}"
         if s.get("type") not in SURFACE_TYPES:
@@ -104,14 +217,55 @@ def validate(spec, buildings, rep):
             rep.warn(f"{ctx}: self-intersecting polygon repaired")
             poly = poly.buffer(0)
         if poly.area < 0.2:
-            rep.warn(f"{ctx}: tiny ({poly.area:.2f} mÂ²)")
+            rep.warn(f"{ctx}: tiny ({poly.area:.2f} m²)")
+        opts = {}
+        if "pattern" in s:
+            if s["pattern"] not in PATTERNS:
+                rep.err(f"{ctx}: pattern {s['pattern']!r} not in {sorted(PATTERNS)}")
+            else:
+                opts["pattern"] = s["pattern"]
+        if "unit" in s:
+            u = s["unit"]
+            u = [u, u] if isinstance(u, (int, float)) else u
+            try:
+                u = [float(u[0]), float(u[1])]
+                if not all(0.05 <= v <= 10 for v in u):
+                    raise ValueError
+                opts["unit"] = u
+            except Exception:
+                rep.err(f"{ctx}: unit must be m or [w, l] with 0.05..10 m")
+        opts["angle"] = _num(s, "angle", -360, 360, rep, ctx, principal_angle(poly))
+        c = _colour(s, rep, ctx)
+        if c:
+            opts["colour"] = c
+        st = _num(s, "stripes", 0, 20, rep, ctx)
+        if st is not None:
+            opts["stripes"] = st
+        d = _num(s, "density", 0, 20, rep, ctx)
+        if d is not None:
+            opts["density"] = d
+        if "mix" in s:
+            mix = s["mix"]
+            if not isinstance(mix, dict) or not mix:
+                rep.err(f"{ctx}: mix must be {{species: weight}}")
+            else:
+                bad = [m for m in mix if m not in PLANT_SPECIES]
+                if bad:
+                    rep.err(f"{ctx}: mix species {bad} not in {sorted(PLANT_SPECIES)}")
+                else:
+                    opts["mix"] = {m: float(w) for m, w in mix.items()}
+        if ("mix" in s or "density" in s) and s["type"] not in PLANTED:
+            rep.warn(f"{ctx}: density/mix only scatter plants on {sorted(PLANTED)}")
+        if "seed" in s:
+            opts["seed"] = int(s["seed"])
         rings = []
         for g in getattr(poly, "geoms", [poly]):
-            rings.append([list(map(lambda c: [round(c[0], 2), round(c[1], 2)], g.exterior.coords[:-1]))] +
-                         [[[round(x, 2), round(y, 2)] for x, y in h.coords[:-1]] for h in g.interiors])
+            rings.append([list(map(lambda c: [_r(c[0]), _r(c[1])], g.exterior.coords[:-1]))] +
+                         [[[_r(x), _r(y)] for x, y in h.coords[:-1]] for h in g.interiors])
         for r in rings:
-            out["surfaces"].append({"id": uid(s, "s", k), "type": s["type"], "rings": r})
+            out["surfaces"].append({"id": uid(s, "s", k), "type": s["type"], "rings": r, **opts})
 
+    # ---------------------------------------------------------------- lines
     for k, l in enumerate(spec.get("lines", [])):
         ctx = f"line {l.get('id', k)}"
         if l.get("type") not in LINE_TYPES:
@@ -122,34 +276,202 @@ def validate(spec, buildings, rep):
             continue
         h, w = float(l.get("height", 0.9)), float(l.get("width", 0.4))
         max_h = 15 if l["type"] == "retaining_wall" else 6
-        if not (0.05 <= h <= max_h) or not (0.02 <= w <= 4):
+        if not (0.01 <= h <= max_h) or not (0.02 <= w <= 4):
             rep.err(f"{ctx}: height {h} / width {w} out of range")
         if buildings is not None and LineString(path).within(buildings):
             rep.warn(f"{ctx}: entirely inside a building footprint")
-        out["lines"].append({"id": uid(l, "l", k), "type": l["type"], "path": [[round(x, 2), round(y, 2)] for x, y in path],
-                             "height": h, "width": w, "closed": bool(l.get("closed", False))})
+        item = {"id": uid(l, "l", k), "type": l["type"], "path": [[_r(x), _r(y)] for x, y in path],
+                "height": h, "width": w, "closed": bool(l.get("closed", False))}
+        c = _colour(l, rep, ctx)
+        if c:
+            item["colour"] = c
+        if "material" in l:
+            if l["material"] not in LINE_MATERIALS:
+                rep.err(f"{ctx}: material {l['material']!r} not in {sorted(LINE_MATERIALS)}")
+            else:
+                item["material"] = l["material"]
+        if "cap" in l:
+            item["cap"] = bool(l["cap"])
+        out["lines"].append(item)
+
+    # ---------------------------------------------------------------- steps + ramps
+    def stair_like(s, ctx, kind, k):
+        b, t = _pts(s.get("bottom", []), 2, rep, ctx + " bottom"), _pts(s.get("top", []), 2, rep, ctx + " top")
+        if b is None or t is None:
+            return None
+        item = {"id": uid(s, kind, k), "bottom": [list(p) for p in b[:2]], "top": [list(p) for p in t[:2]],
+                "material": s.get("material", "concrete")}
+        if item["material"] not in STEP_MATERIALS:
+            rep.err(f"{ctx}: material {item['material']!r} not in {sorted(STEP_MATERIALS)}")
+        for key in ("zBottom", "zTop"):
+            if key in s:
+                item[key] = float(s[key])
+        hr = s.get("handrails", "none")
+        if hr not in HANDRAILS:
+            rep.err(f"{ctx}: handrails {hr!r} not in {sorted(HANDRAILS)}")
+        elif hr != "none":
+            item["handrails"] = hr
+        return item
 
     for k, s in enumerate(spec.get("steps", [])):
         ctx = f"steps {s.get('id', k)}"
-        b, t = _pts(s.get("bottom", []), 2, rep, ctx + " bottom"), _pts(s.get("top", []), 2, rep, ctx + " top")
+        item = stair_like(s, ctx, "st", k)
         n = int(s.get("risers", 0))
-        if b is None or t is None:
+        if item is None:
             continue
         if not 1 <= n <= 80:
             rep.err(f"{ctx}: risers must be 1..80")
             continue
-        item = {"id": uid(s, "st", k), "bottom": b[:2], "top": t[:2], "risers": n, "material": s.get("material", "concrete")}
-        for key in ("zBottom", "zTop"):
-            if key in s:
-                item[key] = float(s[key])
+        item["risers"] = n
+        run = math.dist([(a + b) / 2 for a, b in zip(*item["bottom"])], [(a + b) / 2 for a, b in zip(*item["top"])])
+        lands = []
+        for L in s.get("landings", []):
+            try:
+                after, depth = int(L["after"]), float(L["depth"])
+            except Exception:
+                rep.err(f"{ctx}: landings need after (riser index) and depth (m)")
+                continue
+            if not 1 <= after < n or not 0.3 <= depth <= 30:
+                rep.err(f"{ctx}: landing after={after} depth={depth} out of range")
+                continue
+            lands.append({"after": after, "depth": depth})
+        if lands:
+            item["landings"] = sorted(lands, key=lambda L: L["after"])
+            tread = (run - sum(L["depth"] for L in lands)) / n
+            if tread < 0.2:
+                rep.err(f"{ctx}: landings leave {tread:.2f} m per tread (run {run:.1f} m)")
+        elif run / n < 0.2 or run / n > 1.5:
+            rep.warn(f"{ctx}: tread depth {run / n:.2f} m looks odd (run {run:.1f} m / {n} risers)")
+        if s.get("cheeks"):
+            item["cheeks"] = True
         out["steps"].append(item)
+
+    for k, s in enumerate(spec.get("ramps", [])):
+        ctx = f"ramp {s.get('id', k)}"
+        item = stair_like(s, ctx, "rp", k)
+        if item is None:
+            continue
+        if s.get("curbs"):
+            item["curbs"] = True
+        out["ramps"].append(item)
+
+    # ---------------------------------------------------------------- markings / crosswalks / parking
+    def add_marking(m, ctx, mid, path=None):
+        path = path or _pts(m.get("path", []), 2, rep, ctx)
+        if path is None:
+            return
+        style, colour = m.get("style", "solid"), m.get("colour", "white")
+        if style not in MARK_STYLES:
+            rep.err(f"{ctx}: style {style!r} not in {sorted(MARK_STYLES)}")
+            return
+        if colour not in MARK_COLOURS:
+            rep.err(f"{ctx}: colour {colour!r} not in {sorted(MARK_COLOURS)}")
+            return
+        width = _num(m, "width", 0.03, 5, rep, ctx, 0.12)
+        if m.get("closed"):
+            path = path + [path[0]]
+        base = LineString(path)
+        n, sp = int(m.get("repeat", 1)), float(m.get("spacing", 1.22))
+        if not 1 <= n <= 60:
+            rep.err(f"{ctx}: repeat must be 1..60")
+            return
+        for j in range(n):
+            g = base if j == 0 else base.offset_curve(-sp * j, join_style="round")
+            for piece in ([g] if g.geom_type == "LineString" else list(getattr(g, "geoms", []))):
+                if piece.length < 0.05:
+                    continue
+                item = {"id": f"{mid}" + (f".{j}" if n > 1 else ""), "path": [[_r(x), _r(y)] for x, y in piece.coords],
+                        "style": style, "colour": colour, "width": width}
+                if "dash" in m:
+                    try:
+                        item["dash"] = [float(m["dash"][0]), float(m["dash"][1])]
+                    except Exception:
+                        rep.err(f"{ctx}: dash must be [on, off]")
+                out["markings"].append(item)
+
+    for k, m in enumerate(spec.get("markings", [])):
+        add_marking(m, f"marking {m.get('id', k)}", uid(m, "m", k))
+
+    for k, c in enumerate(spec.get("crosswalks", [])):
+        ctx = f"crosswalk {c.get('id', k)}"
+        a, b = _xy(c.get("from"), rep, ctx + " from"), _xy(c.get("to"), rep, ctx + " to")
+        if a is None or b is None:
+            continue
+        style = c.get("style", "zebra")
+        if style not in ("zebra", "ladder", "lines"):
+            rep.err(f"{ctx}: style {style!r} not in zebra/ladder/lines")
+            continue
+        out["crosswalks"].append({"id": uid(c, "cw", k), "a": [_r(a[0]), _r(a[1])], "b": [_r(b[0]), _r(b[1])],
+                                  "width": _num(c, "width", 1, 10, rep, ctx, 3.0), "style": style})
+
+    for k, p in enumerate(spec.get("parking", [])):
+        ctx = f"parking {p.get('id', k)}"
+        pid = uid(p, "pk", k)
+        path = _pts(p.get("along", []), 2, rep, ctx)
+        if path is None:
+            continue
+        line = LineString(path)
+        stall = _num(p, "stall", 1.8, 6, rep, ctx, 2.7)
+        depth = _num(p, "depth", 2, 8, rep, ctx, 5.5)
+        ang = math.radians(_num(p, "angle", 20, 160, rep, ctx, 90.0))
+        side = -1 if p.get("side", "left") == "right" else 1
+        count = int(p.get("count", max(int(line.length / (stall / math.sin(ang))), 1)))
+        colour = p.get("colour", "white")
+        spacing = stall / math.sin(ang)
+        for j in range(count + 1):
+            d = j * spacing
+            if d > line.length + 0.01:
+                break
+            q0 = line.interpolate(d)
+            q1 = line.interpolate(min(d + 0.1, line.length)) if d + 0.1 <= line.length else line.interpolate(d)
+            q_ = line.interpolate(max(d - 0.1, 0))
+            tx, ty = (q1.x - q_.x), (q1.y - q_.y)
+            tl = math.hypot(tx, ty) or 1
+            tx, ty = tx / tl, ty / tl
+            nx, ny = -ty * side, tx * side  # toward the stalls
+            dx = math.cos(ang) * tx + math.sin(ang) * nx
+            dy = math.cos(ang) * ty + math.sin(ang) * ny
+            end = (q0.x + dx * depth, q0.y + dy * depth)
+            add_marking({"style": "solid", "colour": colour, "width": 0.1}, ctx, f"{pid}.{j}",
+                        [(q0.x, q0.y), end])
+            if p.get("wheel_stops") and j < count:
+                mid_d = d + spacing / 2
+                if mid_d <= line.length:
+                    qm = line.interpolate(mid_d)
+                    ws = (qm.x + dx * (depth - 0.8), qm.y + dy * (depth - 0.8))
+                    out["objects"].append({"id": f"{pid}.ws{j}", "type": "wheel_stop", "x": _r(ws[0]), "y": _r(ws[1]),
+                                           "heading": round(math.degrees(math.atan2(dx, dy)), 1)})
+
+    # ---------------------------------------------------------------- objects
+    def params(o, ctx):
+        p = {}
+        if "size" in o:
+            try:
+                sz = [float(v) for v in o["size"]]
+                if len(sz) == 2:
+                    sz.append(0)
+                if len(sz) != 3 or not all(0 <= v <= 120 for v in sz):
+                    raise ValueError
+                p["size"] = sz
+            except Exception:
+                rep.err(f"{ctx}: size must be [w, d, h] m")
+            if o["type"] not in SIZED:
+                rep.warn(f"{ctx}: size is ignored for {o['type']} (only {sorted(SIZED)})")
+        for key, lo, hi in (("rows", 1, 60), ("count", 1, 40), ("length", 1, 25), ("height", 0.3, 60)):
+            v = _num(o, key, lo, hi, rep, ctx)
+            if v is not None:
+                p[key] = v
+        c = _colour(o, rep, ctx)
+        if c:
+            p["colour"] = c
+        return p
 
     for k, o in enumerate(spec.get("objects", [])):
         ctx = f"object {o.get('id', k)}"
         if o.get("type") not in OBJECT_TYPES:
             rep.err(f"{ctx}: type {o.get('type')!r} not in {sorted(OBJECT_TYPES)}")
             continue
-        base = {"id": uid(o, "o", k), "type": o["type"]}
+        base = {"id": uid(o, "o", k), "type": o["type"], **params(o, ctx)}
         if "along" in o:
             path = _pts(o["along"], 2, rep, ctx)
             sp = float(o.get("spacing", 10))
@@ -165,8 +487,8 @@ def validate(spec, buildings, rep):
                 p1 = line.interpolate(max(d - 0.1, 0))
                 hd = math.degrees(math.atan2(p2.x - p1.x, p2.y - p1.y))
                 nx, ny = math.cos(math.radians(hd)), -math.sin(math.radians(hd))
-                out["objects"].append({**base, "id": f"{base['id']}.{j}", "x": round(p.x + nx * off, 2),
-                                       "y": round(p.y + ny * off, 2), "heading": round(hd + float(o.get("heading", 0)), 1)})
+                out["objects"].append({**base, "id": f"{base['id']}.{j}", "x": _r(p.x + nx * off),
+                                       "y": _r(p.y + ny * off), "heading": round(hd + float(o.get("heading", 0)), 1)})
                 d += sp
                 j += 1
         else:
@@ -175,9 +497,31 @@ def validate(spec, buildings, rep):
             except Exception:
                 rep.err(f"{ctx}: needs x, y (or along)")
                 continue
-            if buildings is not None and buildings.contains(Point(x, y)) and o["type"] not in ("sign", "lamp"):
+            if buildings is not None and buildings.contains(Point(x, y)) and o["type"] not in ("sign", "lamp", "info_board"):
                 rep.warn(f"{ctx}: inside a building footprint at ({x:.1f}, {y:.1f})")
-            out["objects"].append({**base, "x": round(x, 2), "y": round(y, 2), "heading": float(o.get("heading", 0))})
+            out["objects"].append({**base, "x": _r(x), "y": _r(y), "heading": float(o.get("heading", 0))})
+
+    # ---------------------------------------------------------------- streets (applied by build_ground.py)
+    st = spec.get("streets") or {}
+    for k, r in enumerate(st.get("roads", [])):
+        ctx = f"streets.roads[{k}]"
+        if _xy(r.get("near"), rep, ctx + " near") is None:
+            continue
+        _num(r, "width", 3, 40, rep, ctx)
+        _num(r, "radius", 1, 500, rep, ctx)
+        if "shift" in r and _xy(r["shift"], rep, ctx + " shift") is None:
+            continue
+        for key in ("bike_lanes", "parking"):
+            if key in r and r[key] not in ("none", "both", "north", "south", "east", "west"):
+                rep.err(f"{ctx}: {key} must be none|both|north|south|east|west")
+        if "centre" in r and r["centre"] not in ("double", "dashed", "none"):
+            rep.err(f"{ctx}: centre must be double|dashed|none")
+    for k, s in enumerate(st.get("suppress", [])):
+        ctx = f"streets.suppress[{k}]"
+        _pts(s.get("polygon", []), 3, rep, ctx)
+        bad = [w for w in s.get("what", []) if w not in ("markings", "crosswalks", "curbs", "fixtures")]
+        if bad:
+            rep.err(f"{ctx}: what {bad} not in markings/crosswalks/curbs/fixtures")
     return out
 
 
@@ -199,7 +543,9 @@ def apply_tree_edits(trees, spec, rep):
         if tr is None:
             rep.warn(f"tree edit: unknown id {e.get('id')}")
             continue
-        for key in ("h", "r", "kind", "species"):
+        if "form" in e and e["form"] not in TREE_FORMS:
+            rep.err(f"tree edit {e.get('id')}: form {e['form']!r} not in {sorted(TREE_FORMS)}")
+        for key in ("h", "r", "kind", "species", "form"):
             if key in e:
                 tr[key] = e[key]
         tr["edited"] = spec["area"]
@@ -209,16 +555,26 @@ def apply_tree_edits(trees, spec, rep):
         if kind not in TREE_KINDS:
             rep.err(f"tree add {k}: kind {kind!r} not in {sorted(TREE_KINDS)}")
             continue
-        out.append({"id": f"{spec['area']}:t{k}", "x": float(a["x"]), "y": float(a["y"]), "h": float(a.get("h", 8)),
-                    "r": float(a.get("r", 3)), "kind": kind, "species": a.get("species"), "added": spec["area"]})
+        if "form" in a and a["form"] not in TREE_FORMS:
+            rep.err(f"tree add {k}: form {a['form']!r} not in {sorted(TREE_FORMS)}")
+            continue
+        tr = {"id": f"{spec['area']}:t{k}", "x": float(a["x"]), "y": float(a["y"]), "h": float(a.get("h", 8)),
+              "r": float(a.get("r", 3)), "kind": kind, "species": a.get("species"), "added": spec["area"]}
+        if "form" in a:
+            tr["form"] = a["form"]
+        out.append(tr)
     return out, len(removed)
+
+
+KEYS = ("surfaces", "lines", "steps", "ramps", "markings", "crosswalks", "objects")
 
 
 def main(only=None):
     raw_trees = RAW / "trees.json"
     trees = json.loads(raw_trees.read_text())["trees"] if raw_trees.exists() else []
     buildings = load_buildings()
-    merged = {"surfaces": [], "lines": [], "steps": [], "objects": [], "areas": []}
+    merged = {k: [] for k in KEYS}
+    merged["areas"] = []
     failed = False
     specs = sorted(LANDSCAPE_DIR.glob("*.json")) if LANDSCAPE_DIR.exists() else []
     for path in specs:
@@ -227,11 +583,11 @@ def main(only=None):
         rep = Report(spec["area"])
         part = validate(spec, buildings, rep)
         trees, nrem = apply_tree_edits(trees, spec, rep)
-        for k in ("surfaces", "lines", "steps", "objects"):
+        for k in KEYS:
             merged[k] += part[k]
         merged["areas"].append({"area": spec["area"], "title": spec.get("title", ""), "boundary": spec.get("boundary", [])})
-        print(f"[{spec['area']}] {len(part['surfaces'])} surfaces, {len(part['lines'])} lines, {len(part['steps'])} steps, "
-              f"{len(part['objects'])} objects, trees -{nrem} +{len(spec.get('trees', {}).get('add', []))}")
+        print(f"[{spec['area']}] " + ", ".join(f"{len(part[k])} {k}" for k in KEYS) +
+              f", trees -{nrem} +{len(spec.get('trees', {}).get('add', []))}")
         for w in rep.warnings:
             print(f"  warn: {w}")
         for e in rep.errors:

@@ -31,10 +31,10 @@ async function main() {
   // Atmosphere writes `env` (src/env.ts); the render pipeline reads it.
   const atmosphere = new Atmosphere({ scene, camera, renderer, origin: data.meta.origin, params });
   const pipeline = new RenderPipeline({ renderer, scene, camera });
-  const surfaces = data.landscape.surfaces.map((s) => ({ cls: s.type, rings: s.rings }));
-  const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces]);
+  const surfaces = data.landscape.surfaces.map((s) => ({ ...s, cls: s.type }));
+  const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces], data.trees);
   scene.add(terrain.mesh);
-  const land = buildLandscape(data.landscape, data.trees, terrain);
+  const land = buildLandscape(data.landscape, data.trees, terrain, data.streets);
   scene.add(land.group);
 
   status.textContent = 'Loading hand-built models…';
@@ -75,7 +75,7 @@ async function main() {
 
   // Expose a tiny API for automated screenshots / testing.
   (window as unknown as Record<string, unknown>).cmusim = {
-    player, camera, debug, scene, env, atmosphere, pipeline,
+    player, camera, debug, scene, env, atmosphere, pipeline, landscape: land,
     /** resolves after `frames` rendered frames — for screenshot scripts */
     ready: (frames = 3) => new Promise<void>((res) => { readyWaiters.push({ n: frames, res }); }),
     teleport: (x: number, y: number, heading = 0, fly = false, z?: number) => {
@@ -92,6 +92,7 @@ async function main() {
     player.update(dt);
     atmosphere.update(dt, camera.position);
     syncEnvUniforms(clock.elapsedTime);
+    land.update(camera);
     pipeline.update(dt, player.feet);
     debug.update(camera);
     const [x, y, z] = player.local();

@@ -1,0 +1,323 @@
+import * as THREE from 'three';
+import type { LandLine, LandObject, XY } from '../data';
+import { finalizeMaterial, landscapeMaterial } from '../render/materials';
+import { foliageMaterial } from './foliage';
+import { Kit } from './objects';
+import { cumLen, densify, along, GeoBuilder, offsetPath, vnoise2, type Ground } from './util';
+
+/** Linear landscape features: walls (with coping), hedges (leafy swept volume), metal / picket /
+ *  chain-link fences, railings, handrails, guardrails, jersey barriers, lawn edging, rope fences, curbs. */
+
+const MATERIAL_COLOUR: Record<string, string> = {
+  concrete: '#bdb6a8', stone: '#a69c8a', brick: '#9a5440', granite: '#a4a09a', wood: '#7a5b43', metal: '#3c3f43',
+};
+const DEFAULTS: Record<string, { colour: string; sink: number }> = {
+  wall: { colour: '#b9ae9c', sink: 0.5 },
+  seat_wall: { colour: '#c9c2b5', sink: 0.3 },
+  retaining_wall: { colour: '#b5ad9f', sink: 1.5 },
+  planter_edge: { colour: '#bdb5a6', sink: 0.2 },
+  curb: { colour: '#c4c0b8', sink: 0.2 },
+};
+
+export function sweep(gb: GeoBuilder, path: XY[], profile: [number, number][], ground: Ground, colours: THREE.Color[], caps = false, closed = false) {
+  const pts = closed ? [...path, path[0]] : path;
+  if (pts.length < 2) return;
+  const secs = profile.map(([u]) => offsetPath(pts, u));
+  const P = (i: number, k: number) => {
+    const [x, y] = secs[k][i];
+    return [x, ground(x, y) + profile[k][1], -y];
+  };
+  for (let i = 0; i < pts.length - 1; i++) {
+    for (let k = 0; k < profile.length - 1; k++) {
+      // profile runs from the right side to the left over the top: (i,k),(i+1,k),(i+1,k+1),(i,k+1) is CCW outside
+      gb.quad(P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1), colours[k]);
+    }
+  }
+  if (caps && !closed) {
+    const n = pts.length - 1;
+    for (let k = 1; k < profile.length - 1; k++) {
+      gb.tri(P(0, 0), P(0, k + 1), P(0, k), colours[0]);
+      gb.tri(P(n, 0), P(n, k), P(n, k + 1), colours[0]);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------- hedges
+function hedgeGeometry(l: LandLine, ground: Ground): THREE.BufferGeometry {
+  const w = Math.max(l.width, 0.3), h = Math.max(l.height, 0.3);
+  const path = densify(l.closed ? [...l.path, l.path[0]] : l.path, 0.35);
+  const prof: [number, number][] = [[0.46, -0.1], [0.5, 0.3], [0.49, 0.62], [0.42, 0.86], [0.24, 0.98], [0, 1.0], [-0.24, 0.98], [-0.42, 0.86], [-0.49, 0.62], [-0.5, 0.3], [-0.46, -0.1]];
+  const secs = prof.map(([u]) => offsetPath(path, u * w));
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const base = new THREE.Color(l.colour ?? '#3f6a2c');
+  const c = new THREE.Color();
+  const seed = l.id.length * 13.7;
+  const ring = (i: number) => {
+    for (let k = 0; k < prof.length; k++) {
+      const [x, y] = secs[k][i];
+      const n1 = vnoise2(x * 1.7, y * 1.7, seed) - 0.5, n2 = vnoise2(x * 4.1 + 3, y * 4.1, seed + 1) - 0.5;
+      const v = prof[k][1];
+      const bulge = v > 0 ? (n1 * 0.16 + n2 * 0.08) : 0;
+      const ux = secs[k][i][0] - secs[5][i][0], uy = secs[k][i][1] - secs[5][i][1];
+      const ul = Math.hypot(ux, uy) || 1;
+      const hx = x + (ux / ul) * bulge * (Math.abs(prof[k][0]) > 0.1 ? 1 : 0);
+      const hy = y + (uy / ul) * bulge * (Math.abs(prof[k][0]) > 0.1 ? 1 : 0);
+      const z = ground(x, y) + v * h + (v > 0.9 ? bulge * 0.6 : 0);
+      pos.push(hx, z, -hy);
+      const ao = 0.62 + 0.38 * Math.min(Math.max(v, 0), 1);
+      c.copy(base).multiplyScalar(ao * (0.9 + n2 * 0.5)).offsetHSL(n1 * 0.03, 0, 0);
+      col.push(c.r, c.g, c.b);
+    }
+  };
+  for (let i = 0; i < path.length; i++) ring(i);
+  const K = prof.length;
+  for (let i = 0; i < path.length - 1; i++) {
+    for (let k = 0; k < K - 1; k++) {
+      const a = i * K + k, b = (i + 1) * K + k, cc = (i + 1) * K + k + 1, d = i * K + k + 1;
+      idx.push(a, b, cc, a, cc, d);
+    }
+  }
+  if (!l.closed) {
+    // rounded end caps: fan to a point pushed out along the path
+    for (const [i, dir] of [[0, -1], [path.length - 1, 1]] as const) {
+      const j = dir < 0 ? 1 : path.length - 2;
+      const tx = path[i][0] - path[j][0], ty = path[i][1] - path[j][1];
+      const tl = Math.hypot(tx, ty) || 1;
+      const cx = path[i][0] + (tx / tl) * w * 0.35, cy = path[i][1] + (ty / tl) * w * 0.35;
+      const ci = pos.length / 3;
+      pos.push(cx, ground(cx, cy) + h * 0.55, -cy);
+      c.copy(base).multiplyScalar(0.85);
+      col.push(c.r, c.g, c.b);
+      for (let k = 0; k < K - 1; k++) {
+        if (dir < 0) idx.push(ci, i * K + k, i * K + k + 1);
+        else idx.push(ci, i * K + k + 1, i * K + k);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+
+// ---------------------------------------------------------------------------- chain link
+let chainTex: THREE.Texture | null = null;
+function chainlinkMaterial() {
+  if (!chainTex) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    const ctx = cv.getContext('2d')!;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 32); ctx.lineTo(32, 0); ctx.lineTo(64, 32); ctx.lineTo(32, 64); ctx.closePath();
+    ctx.stroke();
+    chainTex = new THREE.CanvasTexture(cv);
+    chainTex.wrapS = chainTex.wrapT = THREE.RepeatWrapping;
+    chainTex.anisotropy = 4;
+  }
+  const mat = new THREE.MeshStandardMaterial({ color: '#a4a8ab', metalness: 0.5, roughness: 0.5, alphaMap: chainTex, alphaTest: 0.5, side: THREE.DoubleSide });
+  return finalizeMaterial(mat, 'hard');
+}
+
+function chainlinkPanels(path: XY[], h: number, ground: Ground) {
+  const pts = densify(path, 1.5);
+  const cum = cumLen(pts);
+  const pos: number[] = [], uv: number[] = [];
+  const cell = 0.06;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    const za = ground(ax, ay), zb = ground(bx, by);
+    const ua = cum[i] / cell, ub = cum[i + 1] / cell;
+    const quad = [[ax, za + 0.04, ay, ua, 0.04 / cell], [bx, zb + 0.04, by, ub, 0.04 / cell], [bx, zb + h, by, ub, h / cell], [ax, za + h, ay, ua, h / cell]];
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      const q = quad[k];
+      pos.push(q[0], q[1], -q[2]);
+      uv.push(q[3], q[4]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+// ---------------------------------------------------------------------------- posts + rails
+function postsAlong(path: XY[], spacing: number) {
+  const cum = cumLen(path);
+  const L = cum[cum.length - 1];
+  const n = Math.max(1, Math.round(L / spacing));
+  const out: XY[] = [];
+  for (let k = 0; k <= n; k++) out.push(along(path, cum, (k / n) * L).p);
+  return out;
+}
+const V3 = (p: XY, z: number) => new THREE.Vector3(p[0], z, -p[1]);
+
+function railLine(k: Kit, path: XY[], ground: Ground, z: number, r: number, c: string, seg = 5) {
+  const pts = densify(path, 2);
+  for (let i = 0; i < pts.length - 1; i++) k.bar(V3(pts[i], ground(...pts[i]) + z), V3(pts[i + 1], ground(...pts[i + 1]) + z), r, c, seg);
+}
+
+export interface LineMeshes { meshes: THREE.Object3D[]; colliders: THREE.Mesh[]; bollards: LandObject[] }
+
+export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
+  const wallGeo = new GeoBuilder();
+  const kit = new Kit();
+  const hedges: THREE.BufferGeometry[] = [];
+  const chain: THREE.BufferGeometry[] = [];
+  const bollards: LandObject[] = [];
+  for (const l of lines) {
+    const path = l.closed ? [...l.path, l.path[0]] : l.path;
+    const t = l.type;
+    if (t === 'bollard_row') {
+      const cum = cumLen(path), L = cum[cum.length - 1];
+      for (let d = 0, j = 0; d <= L + 1e-6; d += 1.6, j++) {
+        const p = along(path, cum, d).p;
+        bollards.push({ id: `${l.id}.${j}`, type: 'bollard', x: p[0], y: p[1], heading: 0, colour: l.colour });
+      }
+      continue;
+    }
+    if (t === 'hedge') { hedges.push(hedgeGeometry(l, ground)); continue; }
+    const colour = l.colour ?? (l.material ? MATERIAL_COLOUR[l.material] : undefined);
+    if (t in DEFAULTS) {
+      const st = DEFAULTS[t];
+      const c = new THREE.Color(colour ?? st.colour);
+      const cap = (l.cap ?? t !== 'curb') && l.width >= 0.12;
+      const capC = c.clone().multiplyScalar(1.08);
+      const dpath = densify(path, 2);
+      // retaining walls: level top at the highest ground along each run + height
+      const zs = dpath.map((p) => ground(p[0], p[1]));
+      for (let i = 0; i < dpath.length - 1; i++) {
+        const [a, b] = [dpath[i], dpath[i + 1]];
+        const za = zs[i], zb = zs[i + 1];
+        let ta = za + l.height, tb = zb + l.height;
+        if (t === 'retaining_wall') { const top = Math.max(za, zb) + l.height; ta = tb = top; }
+        const th = cap ? 0.06 : 0;
+        wallGeo.wallSegment(a, b, l.width, za - st.sink, zb - st.sink, ta - th, tb - th, c, i === 0 || i === dpath.length - 2);
+        if (cap) wallGeo.wallSegment(a, b, l.width + 0.06, ta - th, tb - th, ta, tb, capC, true);
+      }
+      continue;
+    }
+    const metal = colour ?? '#2b2e31';
+    const h = l.height;
+    switch (t) {
+      case 'fence': {
+        for (const p of postsAlong(path, 2.4)) k_post(kit, p, ground, h + 0.06, 0.035, metal);
+        railLine(kit, path, ground, h - 0.1, 0.02, metal, 4);
+        railLine(kit, path, ground, 0.12, 0.02, metal, 4);
+        for (const p of postsAlong(path, 0.13)) kit.bar(V3(p, ground(...p) + 0.05), V3(p, ground(...p) + h), 0.009, metal, 4);
+        break;
+      }
+      case 'picket_fence': {
+        const c = colour ?? '#eeeeea';
+        for (const p of postsAlong(path, 2.4)) k_post(kit, p, ground, h + 0.05, 0.045, c);
+        railLine(kit, path, ground, h * 0.8, 0.025, c, 4);
+        railLine(kit, path, ground, 0.2, 0.025, c, 4);
+        for (const p of postsAlong(path, 0.15)) kit.bar(V3(p, ground(...p) + 0.05), V3(p, ground(...p) + h), 0.035, c, 4);
+        break;
+      }
+      case 'railing': case 'handrail': {
+        const c = colour ?? (t === 'railing' ? '#45484c' : '#8e9296');
+        const hh = h || 1.0;
+        for (const p of postsAlong(path, t === 'railing' ? 1.5 : 2.0)) kit.bar(V3(p, ground(...p) - 0.05), V3(p, ground(...p) + hh), 0.022, c, 5);
+        railLine(kit, path, ground, hh, 0.028, c, 6);
+        if (t === 'railing') railLine(kit, path, ground, hh * 0.5, 0.016, c, 4);
+        break;
+      }
+      case 'chainlink_fence': {
+        const c = colour ?? '#9fa3a6';
+        for (const p of postsAlong(path, 3)) kit.bar(V3(p, ground(...p) - 0.2), V3(p, ground(...p) + h + 0.05), 0.04, c, 6);
+        railLine(kit, path, ground, h, 0.021, c, 5);
+        railLine(kit, path, ground, 0.05, 0.006, c, 3);
+        chain.push(chainlinkPanels(path, h, ground));
+        break;
+      }
+      case 'guardrail': {
+        const c = colour ?? '#a7abad';
+        for (const p of postsAlong(path, 1.9)) k_post(kit, p, ground, 0.7, 0.07, '#7d6a55');
+        for (const [z, r] of [[0.52, 0.035], [0.6, 0.045], [0.68, 0.035]] as const) railLine(kit, path, ground, z, r, c, 4);
+        break;
+      }
+      case 'rope_fence': {
+        const c = colour ?? '#3a3d40';
+        const posts = postsAlong(path, 2);
+        for (const p of posts) kit.bar(V3(p, ground(...p) - 0.1), V3(p, ground(...p) + (h || 0.9)), 0.04, c, 6);
+        for (let i = 0; i < posts.length - 1; i++) {
+          const a = posts[i], b = posts[i + 1], m: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const top = (h || 0.9) - 0.08;
+          kit.bar(V3(a, ground(...a) + top), V3(m, ground(...m) + top - 0.18), 0.012, '#c9b48a', 4);
+          kit.bar(V3(m, ground(...m) + top - 0.18), V3(b, ground(...b) + top), 0.012, '#c9b48a', 4);
+        }
+        break;
+      }
+      case 'jersey_barrier': {
+        const c = [new THREE.Color(colour ?? '#c4c0b6')];
+        const hh = h || 0.81;
+        sweep(wallGeo, densify(path, 1.5), [[0.3, -0.05], [0.3, 0.08], [0.18, 0.25], [0.08, hh], [-0.08, hh], [-0.18, 0.25], [-0.3, 0.08], [-0.3, -0.05]],
+          ground, Array(7).fill(c[0]), true);
+        break;
+      }
+      case 'lawn_edge': {
+        const c = new THREE.Color(colour ?? (l.material === 'brick' ? '#9a5440' : l.material === 'concrete' ? '#bdb6a8' : '#3a3634'));
+        const w = Math.max(l.width, 0.01) / 2, hh = Math.min(h, 0.15);
+        sweep(wallGeo, densify(path, 1), [[w, -0.05], [w, hh], [-w, hh], [-w, -0.05]], ground, [c, c, c], true);
+        break;
+      }
+      default: {
+        // unknown -> plain wall
+        const c = new THREE.Color(colour ?? '#b9ae9c');
+        const dpath = densify(path, 2);
+        for (let i = 0; i < dpath.length - 1; i++) {
+          const za = ground(...dpath[i]), zb = ground(...dpath[i + 1]);
+          wallGeo.wallSegment(dpath[i], dpath[i + 1], l.width, za - 0.3, zb - 0.3, za + l.height, zb + l.height, c);
+        }
+      }
+    }
+  }
+  const meshes: THREE.Object3D[] = [];
+  const colliders: THREE.Mesh[] = [];
+  const wm = wallGeo.mesh(landscapeMaterial('line'));
+  if (wm) { wm.name = 'lines:walls'; meshes.push(wm); colliders.push(wm); }
+  const kg = kit.build();
+  if (kg.hard) {
+    const km = new THREE.Mesh(kg.hard, landscapeMaterial('object'));
+    km.castShadow = km.receiveShadow = true;
+    km.name = 'lines:metalwork';
+    meshes.push(km);
+  }
+  if (hedges.length) {
+    const g = mergeIndexed(hedges);
+    const hm = new THREE.Mesh(g, foliageMaterial({ leafScale: 7, sway: 0.0, clump: 0.9 }));
+    hm.castShadow = hm.receiveShadow = true;
+    hm.name = 'lines:hedges';
+    meshes.push(hm);
+    colliders.push(hm);
+  }
+  if (chain.length) {
+    const g = mergeIndexed(chain);
+    const cm = new THREE.Mesh(g, chainlinkMaterial());
+    cm.castShadow = true;
+    cm.name = 'lines:chainlink';
+    meshes.push(cm);
+    colliders.push(cm);
+  }
+  return { meshes, colliders, bollards };
+}
+
+function k_post(kit: Kit, p: XY, ground: Ground, h: number, half: number, c: string) {
+  const z = ground(p[0], p[1]);
+  kit.box(half * 2, h + 0.1, half * 2, c, p[0], z - 0.1 + (h + 0.1) / 2, -p[1]);
+}
+
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+function mergeIndexed(gs: THREE.BufferGeometry[]) {
+  const g = mergeGeometries(gs, false)!;
+  g.computeBoundingSphere();
+  return g;
+}

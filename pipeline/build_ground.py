@@ -1,25 +1,57 @@
-"""Ground cover polygons for the terrain texture -> public/data/ground.json.
+"""Ground cover polygons + automatic streetscape from OSM.
 
-Each feature: {"cls": <class>, "rings": [[ [x,y], ... ], ...]} (first ring outer, rest holes),
-drawn in list order (later on top). Linear highways are buffered to typical widths.
+Outputs
+  public/data/ground.json   {"features": [{"cls", "rings", "angle"?}]}  -- painted into the terrain's
+                            class-ID map (first ring outer, rest holes), drawn in list order (later on top).
+                            `angle` = paving/joint orientation, degrees CCW from east.
+  public/data/streets.json  automatic street dressing derived from OSM highways:
+     "roads":      [{"id", "name", "cls", "width", "path"}]   carriageway centrelines (after overrides)
+     "markings":   [{"path", "style", "colour", "width", "dash"?}]  lane/centre/bike/stop-bar lines
+                   style: solid | dashed | double | double_dashed;  colour: white | yellow
+     "crosswalks": [{"a": [x,y], "b": [x,y], "width", "style"}]   a->b = the pedestrian path across the road;
+                   style: zebra (continental bars) | lines (two transverse lines) | ladder (both)
+     "curbs":      [{"path"}]   road edge where it meets the sidewalk; the roadway is on the LEFT of the path
+     "fixtures":   [{"type": "manhole" | "drain", "x", "y", "heading"}]
+
+Carriageway widths come from OSM width/lanes/cycleway/parking tags. Area specs
+(data/landscape/*.json) may correct them in a "streets" section (validated by build_landscape.py):
+  "streets": {
+    "roads": [{"name"?: "Forbes Avenue", "near": [x,y], "radius"?: 60, "width"?: m, "shift"?: [dx,dy],
+               "lanes_forward"?: n, "lanes_backward"?: n, "bike_lanes"?: "none|both|north|south|east|west",
+               "parking"?: "none|both|north|...", "centre"?: "double|dashed|none", "markings"?: bool}],
+    "suppress": [{"polygon": [[x,y],...], "what"?: ["markings","crosswalks","curbs","fixtures"]}]
+  }
+An override applies to every OSM way (whole way) that passes within `radius` of `near` (and has `name`, if given).
 """
 import json
+import math
+import zlib
 
-from shapely.geometry import box
+import shapely
+from shapely.affinity import translate
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
+from shapely.ops import substring, unary_union
 
 import rasters
-from config import HALF_SIZE_M, OUT
+from config import HALF_SIZE_M, OUT, ROOT
 from osm import OsmData, parse_length, polygons_of
 
 HIGHWAY_WIDTH = {
-    "primary": 13.0, "secondary": 11.0, "tertiary": 9.0, "residential": 7.5, "unclassified": 7.0,
+    "trunk": 13.0, "primary": 12.0, "secondary": 10.5, "tertiary": 9.0, "residential": 8.5, "unclassified": 7.0,
     "service": 5.0, "living_street": 6.0, "pedestrian": 6.0,
     "footway": 2.5, "path": 2.0, "cycleway": 2.5, "steps": 2.5, "track": 3.0,
 }
+LANE_W = {"trunk": 3.5, "primary": 3.4, "secondary": 3.3, "tertiary": 3.2, "residential": 3.0,
+          "unclassified": 3.0, "living_street": 3.0}
+MAJOR = set(LANE_W)
+DRIVABLE = MAJOR | {"service"}
 PAVED_PATH = {"footway", "path", "cycleway", "steps", "pedestrian"}
 ORDER = ["grass", "forest", "scrub", "sand", "water", "paved_area", "parking", "pitch",
          "road", "sidewalk", "path", "steps"]
+BIKE_W, PARK_W, GUTTER = 1.6, 2.4, 0.6
+CORNER_R = 3.0          # curb radius at intersections (closing of the carriageway union)
+LANDSCAPE_DIR = ROOT / "data" / "landscape"
 
 
 def classify_area(t):
@@ -43,20 +75,449 @@ def classify_area(t):
     return None
 
 
+def principal_angle(geom):
+    """Orientation (deg CCW from east, 0..180) of the long side of the minimum rotated rectangle."""
+    try:
+        r = geom.minimum_rotated_rectangle
+        c = list(r.exterior.coords)
+    except Exception:
+        return 0.0
+    if len(c) < 4:
+        return 0.0
+    best, ang = -1, 0.0
+    for a, b in zip(c, c[1:]):
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        if d > best:
+            best, ang = d, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    return round(ang % 180, 1)
+
+
+def heading_runs(coords, tol=25.0):
+    """Split a polyline into runs whose segments stay within `tol` degrees of the run's first segment."""
+    runs, cur, h0 = [], [coords[0]], None
+    for a, b in zip(coords, coords[1:]):
+        h = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        if h0 is not None and abs((h - h0 + 180) % 360 - 180) > tol:
+            runs.append(cur)
+            cur, h0 = [a], None
+        if h0 is None:
+            h0 = h
+        cur.append(b)
+    runs.append(cur)
+    return [(r, h % 180) for r, h in ((r, math.degrees(math.atan2(r[-1][1] - r[0][1], r[-1][0] - r[0][0]))) for r in runs) if len(r) >= 2]
+
+
+# ------------------------------------------------------------------------------------- road profiles
+def _int(v):
+    try:
+        return int(str(v).split(";")[0])
+    except (TypeError, ValueError):
+        return None
+
+
+def _side_flags(t, key, yes):
+    """(left, right) booleans for a both/left/right tag family like cycleway / parking."""
+    l = r = False
+    v = t.get(key)
+    if v in yes:
+        l = r = True
+    for k in (f"{key}:both", f"{key}:lane:both"):
+        if t.get(k) in yes:
+            l = r = True
+    if t.get(f"{key}:left") in yes or t.get(f"{key}:lane:left") in yes:
+        l = True
+    if t.get(f"{key}:right") in yes or t.get(f"{key}:lane:right") in yes:
+        r = True
+    return l, r
+
+
+def road_profile(t, hw):
+    oneway = t.get("oneway") in ("yes", "1", "-1", "true")
+    lanes = _int(t.get("lanes"))
+    lf, lb = _int(t.get("lanes:forward")), _int(t.get("lanes:backward"))
+    tagged = lanes is not None
+    if lanes is None:
+        lanes = 1 if oneway else 2
+    if oneway:
+        lf, lb = lanes, 0
+    elif lf is not None and lb is None:
+        lb = max(lanes - lf, 1)
+    elif lb is not None and lf is None:
+        lf = max(lanes - lb, 1)
+    elif lf is None:
+        lb = lanes // 2
+        lf = lanes - lb
+    if lf + lb != lanes and not oneway:
+        lanes = lf + lb
+    bike = _side_flags(t, "cycleway", ("lane", "track_lane"))
+    park = _side_flags(t, "parking", ("lane", "parallel", "diagonal", "perpendicular", "marked", "street_side", "half_on_kerb"))
+    width = parse_length(t.get("width"))
+    if width is None:
+        if tagged or any(bike) or any(park):
+            width = lanes * LANE_W.get(hw, 3.0) + BIKE_W * sum(bike) + PARK_W * sum(park) + GUTTER
+        else:
+            width = HIGHWAY_WIDTH.get(hw, 6.0)
+    marked = hw in MAJOR and t.get("lane_markings") != "no" and (tagged or hw in ("primary", "secondary", "tertiary", "trunk"))
+    centre = "double" if hw in ("primary", "secondary", "tertiary", "trunk") else "dashed"
+    return {"width": round(width, 2), "lf": lf, "lb": lb, "oneway": oneway, "bike": list(bike), "park": list(park),
+            "marked": marked, "centre": centre}
+
+
+def compass_side(line, side):
+    """Which side ('left'/'right' of the way direction) faces the compass word north/south/east/west."""
+    (x0, y0), (x1, y1) = line.coords[0], line.coords[-1]
+    lx, ly = -(y1 - y0), (x1 - x0)  # left normal
+    v = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[side]
+    return "left" if lx * v[0] + ly * v[1] > 0 else "right"
+
+
+def load_street_specs():
+    roads, suppress = [], []
+    if not LANDSCAPE_DIR.exists():
+        return roads, suppress
+    for path in sorted(LANDSCAPE_DIR.glob("*.json")):
+        try:
+            spec = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        st = spec.get("streets") or {}
+        for r in st.get("roads", []):
+            try:
+                roads.append({**r, "_area": spec.get("area", path.stem), "_pt": Point(float(r["near"][0]), float(r["near"][1]))})
+            except Exception:
+                pass
+        for s in st.get("suppress", []):
+            try:
+                suppress.append((Polygon(s["polygon"]).buffer(0), set(s.get("what") or ["markings", "crosswalks", "curbs", "fixtures"])))
+            except Exception:
+                pass
+    return roads, suppress
+
+
+def apply_road_overrides(way_id, name, line, prof, overrides):
+    for o in overrides:
+        if o.get("name") and o["name"] != name:
+            continue
+        if line.distance(o["_pt"]) > float(o.get("radius", 60)):
+            continue
+        if "width" in o:
+            prof["width"] = float(o["width"])
+        if "shift" in o:
+            line = translate(line, float(o["shift"][0]), float(o["shift"][1]))
+        if "lanes_forward" in o:
+            prof["lf"] = int(o["lanes_forward"])
+        if "lanes_backward" in o:
+            prof["lb"] = int(o["lanes_backward"])
+            prof["oneway"] = prof["lb"] == 0
+        for key, pk in (("bike_lanes", "bike"), ("parking", "park")):
+            if key in o:
+                v = o[key]
+                pr = [False, False]
+                if v == "both":
+                    pr = [True, True]
+                elif v in ("north", "south", "east", "west"):
+                    pr[0 if compass_side(line, v) == "left" else 1] = True
+                prof[pk] = pr
+        if "centre" in o:
+            prof["centre"] = o["centre"]
+        if "markings" in o:
+            prof["marked"] = bool(o["markings"])
+        prof["override"] = o["_area"]
+    return line, prof
+
+
+# ------------------------------------------------------------------------------------- streets
+def _round_path(g):
+    return [[round(x, 2), round(y, 2)] for x, y in g.coords]
+
+
+def _lines(g):
+    if g.is_empty:
+        return []
+    if g.geom_type == "LineString":
+        return [g]
+    return [p for p in getattr(g, "geoms", []) if p.geom_type == "LineString"]
+
+
+def _hash(*a):
+    return zlib.crc32("|".join(map(str, a)).encode()) / 0xFFFFFFFF
+
+
+def build_streets(osm, clip, overrides, suppress):
+    roads = []   # {id, name, hw, line, prof, poly}
+    for w in osm.ways.values():
+        t = w.get("tags", {})
+        hw = t.get("highway")
+        if hw not in DRIVABLE or t.get("area") == "yes" or t.get("tunnel") not in (None, "no") \
+                or t.get("layer", "0") not in ("0", "") or t.get("bridge") not in (None, "no"):
+            continue
+        if hw == "service" and t.get("service") in ("parking_aisle", "drive-through"):
+            continue
+        line = osm.way_line(w)
+        if line is None or not line.intersects(clip):
+            continue
+        if t.get("oneway") == "-1":
+            line = LineString(list(line.coords)[::-1])
+        prof = road_profile(t, hw)
+        line, prof = apply_road_overrides(w["id"], t.get("name"), line, prof, overrides)
+        poly = line.buffer(prof["width"] / 2, cap_style="flat", join_style="round")
+        roads.append({"id": w["id"], "name": t.get("name", ""), "hw": hw, "line": line, "prof": prof, "poly": poly,
+                      "nodes": w["nodes"], "tags": t})
+    major = [r for r in roads if r["hw"] in MAJOR]
+    carriage = unary_union([r["poly"] for r in roads])
+    carriage = carriage.buffer(CORNER_R, join_style="round").buffer(-CORNER_R, join_style="round").intersection(clip)
+    shapely.prepare(carriage)
+
+    # junctions: node degree among major ways (interior occurrence counts 2, endpoint 1)
+    deg, members = {}, {}
+    for r in major:
+        ns = r["nodes"]
+        for k, n in enumerate(ns):
+            deg[n] = deg.get(n, 0) + (1 if k in (0, len(ns) - 1) else 2)
+            members.setdefault(n, []).append(r)
+    junction_cuts = []
+    for n, d in deg.items():
+        if d >= 3 and osm.xy(n) is not None:
+            rad = max(r["prof"]["width"] / 2 for r in members[n]) + 1.5
+            junction_cuts.append(Point(osm.xy(n)).buffer(rad))
+    junction_union = unary_union(junction_cuts) if junction_cuts else Polygon()
+
+    # crosswalks
+    crosswalks = []
+    crossing_ways = [w for w in osm.ways.values() if w.get("tags", {}).get("footway") == "crossing"
+                     or w.get("tags", {}).get("highway") == "crossing"]
+    signal_nodes = [Point(osm.xy(n["id"])) for n in osm.nodes.values()
+                    if n.get("tags", {}).get("highway") == "traffic_signals" and osm.xy(n["id"]) is not None]
+
+    def crossing_style(t):
+        m, c = t.get("crossing:markings"), t.get("crossing")
+        if c in ("unmarked", "no") or m in ("no", "surface"):
+            return None
+        if m in ("lines", "dashes", "dots"):
+            return "lines"
+        if m in ("ladder", "ladder:skewed", "ladder:paired"):
+            return "ladder"
+        return "zebra"
+
+    cw_polys = []
+    for w in crossing_ways:
+        t = w["tags"]
+        style = crossing_style(t)
+        if style is None:
+            continue
+        line = osm.way_line(w)
+        if line is None:
+            continue
+        signal = t.get("crossing") == "traffic_signals" or t.get("crossing_ref") == "pelican" or \
+            any(osm.nodes.get(n, {}).get("tags", {}).get("crossing") == "traffic_signals" for n in w["nodes"])
+        width = 3.0 if signal else 2.6
+        for piece in _lines(line.intersection(carriage.buffer(0.3))):
+            if piece.length < 3.0:
+                continue
+            crosswalks.append({"line": piece, "width": width, "style": style, "signal": signal})
+    covered = unary_union([c["line"].buffer(4) for c in crosswalks]) if crosswalks else Polygon()
+    for n in osm.nodes.values():
+        t = n.get("tags", {})
+        if t.get("highway") != "crossing":
+            continue
+        style = crossing_style(t)
+        p = osm.xy(n["id"])
+        if style is None or p is None or covered.contains(Point(p)):
+            continue
+        r = next((r for r in major if n["id"] in r["nodes"]), None)
+        if r is None:
+            continue
+        s = r["line"].project(Point(p))
+        a, b = r["line"].interpolate(max(s - 0.5, 0)), r["line"].interpolate(min(s + 0.5, r["line"].length))
+        dx, dy = b.x - a.x, b.y - a.y
+        L = math.hypot(dx, dy) or 1
+        hw = r["prof"]["width"] / 2 + 0.2
+        piece = LineString([(p[0] + dy / L * hw, p[1] - dx / L * hw), (p[0] - dy / L * hw, p[1] + dx / L * hw)])
+        signal = t.get("crossing") == "traffic_signals"
+        crosswalks.append({"line": piece, "width": 3.0 if signal else 2.6, "style": style, "signal": signal})
+    for c in crosswalks:
+        c["poly"] = c["line"].buffer(c["width"] / 2, cap_style="flat")
+        cw_polys.append(c["poly"])
+    cw_union = unary_union(cw_polys) if cw_polys else Polygon()
+
+    # lane markings
+    markings = []
+    cut = unary_union([junction_union, cw_union.buffer(1.0)])
+    for r in major:
+        pf = r["prof"]
+        if not pf["marked"]:
+            continue
+        W = pf["width"]
+        u = -W / 2  # lateral position from centre, + = right of way direction
+        lines = []   # (u, style, colour, width, dash)
+        if pf["park"][0]:
+            u += PARK_W
+            lines.append((u, "solid", "white", 0.1, None))
+        if pf["bike"][0]:
+            u += BIKE_W
+            lines.append((u, "solid", "white", 0.15, None))
+        right_edge = W / 2 - (PARK_W if pf["park"][1] else 0) - (BIKE_W if pf["bike"][1] else 0)
+        n_lanes = pf["lf"] + pf["lb"]
+        lw = (right_edge - u) / max(n_lanes, 1)
+        for k in range(1, n_lanes):
+            uk = u + k * lw
+            if k == pf["lb"] and pf["lb"] > 0 and pf["lf"] > 0:
+                if pf["centre"] != "none":
+                    lines.append((uk, "double" if pf["centre"] == "double" else "dashed", "yellow", 0.12, None))
+            else:
+                lines.append((uk, "dashed", "white", 0.12, [3.0, 9.0]))
+        if pf["bike"][1]:
+            lines.append((right_edge, "solid", "white", 0.15, None))
+        if pf["park"][1]:
+            lines.append((W / 2 - PARK_W, "solid", "white", 0.1, None))
+        for uk, style, colour, width, dash in lines:
+            g = r["line"] if abs(uk) < 1e-3 else r["line"].offset_curve(-uk, join_style="round")
+            for piece in _lines(g.difference(cut).intersection(clip)):
+                if piece.length < 2.0:
+                    continue
+                m = {"path": _round_path(piece.simplify(0.05)), "style": style, "colour": colour, "width": width}
+                if dash:
+                    m["dash"] = dash
+                markings.append(m)
+        r["lane_w"], r["lane_u0"] = lw, u
+
+    # stop bars at signalised crosswalks and stop signs
+    def stop_bar(r, s, side, back):
+        """bar across the approach half (`side`: +1 forward approach, -1 backward) `back` m before position s."""
+        pf = r["prof"]
+        L = r["line"].length
+        s2 = s - back if side > 0 else s + back
+        if not 0 < s2 < L:
+            return
+        p, q = r["line"].interpolate(max(s2 - 0.3, 0)), r["line"].interpolate(min(s2 + 0.3, L))
+        dx, dy = q.x - p.x, q.y - p.y
+        d = math.hypot(dx, dy) or 1
+        c = r["line"].interpolate(s2)
+        rx, ry = dy / d, -dx / d  # right normal
+        W = pf["width"] / 2 - 0.3
+        if pf["oneway"]:
+            u0, u1 = -W, W
+        else:
+            u0, u1 = (0.25, W) if side > 0 else (-W, -0.25)
+        markings.append({"path": [[round(c.x + rx * u0, 2), round(c.y + ry * u0, 2)], [round(c.x + rx * u1, 2), round(c.y + ry * u1, 2)]],
+                         "style": "solid", "colour": "white", "width": 0.45})
+
+    for c in crosswalks:
+        mid = c["line"].interpolate(0.5, normalized=True)
+        cands = [r for r in major if r["poly"].intersects(c["line"])]
+        if not cands:
+            continue
+        r = max(cands, key=lambda r: r["poly"].intersection(c["line"]).length)
+        c["road"] = r
+        near_signal = any(mid.distance(sn) < 25 for sn in signal_nodes)
+        if not (c["signal"] or near_signal) or r["hw"] == "service":
+            continue
+        s = r["line"].project(mid)
+        stop_bar(r, s, +1, c["width"] / 2 + 1.5)
+        if not r["prof"]["oneway"]:
+            stop_bar(r, s, -1, c["width"] / 2 + 1.5)
+    for n in osm.nodes.values():
+        if n.get("tags", {}).get("highway") != "stop" or osm.xy(n["id"]) is None:
+            continue
+        pt = Point(osm.xy(n["id"]))
+        r = next((r for r in major if n["id"] in r["nodes"]), None)
+        if r is None:
+            continue
+        s = r["line"].project(pt)
+        d = n["tags"].get("direction")
+        side = -1 if d == "backward" else (+1 if d == "forward" else (+1 if s > r["line"].length / 2 else -1))
+        stop_bar(r, s, side, 0.0)
+
+    # curbs: carriageway edge alongside major roads, gapped at driveways, crossings, parking lots
+    lots = [osm.way_polygon(w) for w in osm.ways.values() if w.get("tags", {}).get("amenity") == "parking"]
+    buildings = [osm.way_polygon(w) for w in osm.ways.values() if "building" in w.get("tags", {})]
+    major_zone = unary_union([r["line"].buffer(r["prof"]["width"] / 2 + 0.8, cap_style="flat") for r in major])
+    gaps = unary_union([cw_union.buffer(0.4)] + [p.buffer(0.8) for p in lots if p is not None] +
+                       [p for p in buildings if p is not None])
+    curbs = []
+    for piece in _lines(shapely.line_merge(carriage.boundary.intersection(major_zone).difference(gaps))):
+        if piece.length < 1.5:
+            continue
+        piece = piece.simplify(0.05)
+        # orient: roadway on the left
+        mid = piece.interpolate(0.5, normalized=True)
+        a, b = piece.interpolate(max(piece.project(mid) - 0.2, 0)), piece.interpolate(min(piece.project(mid) + 0.2, piece.length))
+        dx, dy = b.x - a.x, b.y - a.y
+        d = math.hypot(dx, dy) or 1
+        if not carriage.contains(Point(mid.x - dy / d * 0.6, mid.y + dx / d * 0.6)):
+            piece = LineString(list(piece.coords)[::-1])
+        curbs.append({"path": _round_path(piece)})
+
+    # fixtures: manholes in lanes, storm drains at the curb
+    fixtures = []
+    for r in major:
+        L = r["line"].length
+        lw = r.get("lane_w", 3.2)
+        u0 = r.get("lane_u0", -r["prof"]["width"] / 2)
+        s = 18 + 30 * _hash(r["id"], "m")
+        k = 0
+        while s < L:
+            lane = int(_hash(r["id"], k) * max(r["prof"]["lf"] + r["prof"]["lb"], 1))
+            u = u0 + (lane + 0.5) * lw + (_hash(r["id"], k, "j") - 0.5) * 0.8
+            p = r["line"].interpolate(s)
+            q = r["line"].interpolate(min(s + 0.5, L))
+            dx, dy = q.x - p.x, q.y - p.y
+            d = math.hypot(dx, dy) or 1
+            pt = (p.x + dy / d * u, p.y - dx / d * u)
+            if clip.contains(Point(pt)) and not junction_union.contains(Point(pt)):
+                fixtures.append({"type": "manhole", "x": round(pt[0], 2), "y": round(pt[1], 2), "heading": 0})
+            s += 35 + 40 * _hash(r["id"], k, "s")
+            k += 1
+    for k, c in enumerate(curbs):
+        line = LineString(c["path"])
+        s = 6 + 10 * _hash("d", k)
+        while s < line.length - 2:
+            p, q = line.interpolate(s), line.interpolate(min(s + 0.5, line.length))
+            dx, dy = q.x - p.x, q.y - p.y
+            d = math.hypot(dx, dy) or 1
+            fixtures.append({"type": "drain", "x": round(p.x - dy / d * 0.45, 2), "y": round(p.y + dx / d * 0.45, 2),
+                             "heading": round(math.degrees(math.atan2(dx, dy)), 1)})
+            s += 55 + 20 * _hash("d", k, s)
+
+    # spec suppression zones
+    def keep(what, geom):
+        return not any(w_ in what_set and poly.intersects(geom) for poly, what_set in suppress for w_ in (what,))
+
+    out = {
+        "roads": [{"id": r["id"], "name": r["name"], "cls": r["hw"], "width": r["prof"]["width"],
+                   "lanes": [r["prof"]["lb"], r["prof"]["lf"]], "path": _round_path(r["line"].simplify(0.1)),
+                   **({"override": r["prof"]["override"]} if "override" in r["prof"] else {})} for r in major],
+        "markings": [m for m in markings if keep("markings", LineString(m["path"]).interpolate(0.5, normalized=True))],
+        "crosswalks": [{"a": _round_path(c["line"])[0], "b": _round_path(c["line"])[-1], "width": c["width"], "style": c["style"]}
+                       for c in crosswalks if keep("crosswalks", c["line"].interpolate(0.5, normalized=True))],
+        "curbs": [c for c in curbs if keep("curbs", LineString(c["path"]).interpolate(0.5, normalized=True))],
+        "fixtures": [f for f in fixtures if keep("fixtures", Point(f["x"], f["y"]))],
+    }
+    return out, carriage
+
+
 def main():
     osm = OsmData()
     lim = HALF_SIZE_M + rasters.PAD
     clip = box(-lim, -lim, lim, lim)
     feats = []
 
-    def add(cls, geom):
+    def add(cls, geom, angle=None):
         geom = geom.intersection(clip)
         for p in polygons_of(geom):
             if p.area < 0.5:
                 continue
-            p = orient(p.simplify(0.15), 1.0)
+            p = orient(p.simplify(0.1), 1.0)
             rings = [list(p.exterior.coords)[:-1]] + [list(h.coords)[:-1] for h in p.interiors]
-            feats.append({"cls": cls, "rings": [[[round(x, 2), round(y, 2)] for x, y in r] for r in rings]})
+            f = {"cls": cls, "rings": [[[round(x, 2), round(y, 2)] for x, y in r] for r in rings]}
+            a = principal_angle(p) if angle is None else round(angle % 180, 1)
+            if a:
+                f["angle"] = a
+            feats.append(f)
+
+    overrides, suppress = load_street_specs()
+    streets, carriage = build_streets(osm, clip, overrides, suppress)
+    add("road", carriage, 0)
 
     for w in osm.ways.values():
         t = w.get("tags", {})
@@ -69,15 +530,21 @@ def main():
             if g is not None:
                 add(cls, g)
         elif hw in HIGHWAY_WIDTH and t.get("area") != "yes" and t.get("tunnel") not in ("yes", "building_passage") \
-                and t.get("layer", "0") in ("0", "") :
+                and t.get("layer", "0") in ("0", ""):
+            if hw in DRIVABLE and not (hw == "service" and t.get("service") in ("parking_aisle", "drive-through")):
+                continue  # part of the carriageway union
             line = osm.way_line(w)
             if line is None:
                 continue
             width = parse_length(t.get("width")) or HIGHWAY_WIDTH[hw]
             lcls = "steps" if hw == "steps" else ("path" if hw in PAVED_PATH else "road")
-            if lcls == "path" and t.get("footway") == "sidewalk":
+            if lcls == "path" and t.get("footway") in ("sidewalk", "crossing"):
                 lcls = "sidewalk"
-            add(lcls, line.buffer(width / 2, cap_style="flat" if lcls == "road" else "round", join_style="round"))
+            if lcls == "road":
+                add(lcls, line.buffer(width / 2, cap_style="flat", join_style="round"), 0)
+                continue
+            for run, ang in heading_runs(list(line.coords)):
+                add(lcls, LineString(run).buffer(width / 2, cap_style="round", join_style="round"), ang)
     for r in osm.rels.values():
         t = r.get("tags", {})
         if t.get("type") == "multipolygon" and "building" not in t:
@@ -88,10 +555,16 @@ def main():
                     add(cls, g)
     feats.sort(key=lambda f: ORDER.index(f["cls"]))
     (OUT / "ground.json").write_text(json.dumps({"features": feats}, separators=(",", ":")))
+    (OUT / "streets.json").write_text(json.dumps(streets, separators=(",", ":")))
     counts = {}
     for f in feats:
         counts[f["cls"]] = counts.get(f["cls"], 0) + 1
     print(f"ground: {len(feats)} features {counts}")
+    print(f"streets: {len(streets['roads'])} roads, {len(streets['markings'])} markings, {len(streets['crosswalks'])} crosswalks, "
+          f"{len(streets['curbs'])} curbs, {len(streets['fixtures'])} fixtures")
+    for r in streets["roads"]:
+        if r["name"] and "override" in r:
+            print(f"  road override [{r['override']}]: {r['name']} way {r['id']} width {r['width']}")
 
 
 if __name__ == "__main__":

@@ -51,17 +51,80 @@ export interface Meta {
   terrain: { file: string; nx: number; ny: number; cell: number; x0: number; y0: number; min: number; max: number; source: string };
 }
 
-export interface GroundFeature { cls: string; rings: XY[][] }
+/** Ground-cover polygon painted into the terrain's class map (OSM classes or landscape surface types). */
+export interface GroundFeature {
+  cls: string;
+  rings: XY[][];
+  /** paving/joint orientation, degrees CCW from east */
+  angle?: number;
+  pattern?: string;
+  unit?: [number, number];
+  colour?: string;
+  stripes?: number;
+}
 
-export interface Tree { id: string; x: number; y: number; h: number; r: number; kind: 'deciduous' | 'conifer' | 'ornamental'; species?: string }
+export type TreeForm = 'round' | 'oval' | 'columnar' | 'vase' | 'weeping' | 'conifer' | 'ornamental' | 'spreading';
+
+export interface Tree {
+  id: string; x: number; y: number; h: number; r: number;
+  kind: 'deciduous' | 'conifer' | 'ornamental';
+  species?: string | null;
+  form?: TreeForm;
+}
+
+export interface Surface {
+  id: string; type: string; rings: XY[][];
+  pattern?: string; unit?: [number, number]; angle?: number; colour?: string; stripes?: number;
+  /** plant scatter (planting / mulch / flower_bed / groundcover / meadow) */
+  density?: number; mix?: Record<string, number>; seed?: number;
+}
+export interface LandLine {
+  id: string; type: string; path: XY[]; height: number; width: number; closed: boolean;
+  colour?: string; material?: string; cap?: boolean;
+}
+export type Handrails = 'left' | 'right' | 'both' | 'center' | 'all';
+export interface Steps {
+  id: string; bottom: XY[]; top: XY[]; risers: number; zBottom?: number; zTop?: number; material: string;
+  landings?: { after: number; depth: number }[]; handrails?: Handrails; cheeks?: boolean;
+}
+export interface Ramp {
+  id: string; bottom: XY[]; top: XY[]; zBottom?: number; zTop?: number; material: string;
+  handrails?: Handrails; curbs?: boolean;
+}
+export interface Marking {
+  id?: string; path: XY[];
+  style: 'solid' | 'dashed' | 'double' | 'double_dashed' | 'dotted';
+  colour: 'white' | 'yellow' | 'blue' | 'red' | 'green';
+  width: number; dash?: [number, number];
+}
+export interface Crosswalk { id?: string; a: XY; b: XY; width: number; style: 'zebra' | 'ladder' | 'lines' }
+export interface LandObject {
+  id: string; type: string; x: number; y: number; heading: number;
+  size?: [number, number, number]; rows?: number; count?: number; length?: number; height?: number; colour?: string;
+}
 
 export interface Landscape {
-  surfaces: { id: string; type: string; rings: XY[][] }[];
-  lines: { id: string; type: string; path: XY[]; height: number; width: number; closed: boolean }[];
-  steps: { id: string; bottom: XY[]; top: XY[]; risers: number; zBottom?: number; zTop?: number; material: string }[];
-  objects: { id: string; type: string; x: number; y: number; heading: number }[];
+  surfaces: Surface[];
+  lines: LandLine[];
+  steps: Steps[];
+  ramps: Ramp[];
+  markings: Marking[];
+  crosswalks: Crosswalk[];
+  objects: LandObject[];
   areas: { area: string; title: string; boundary: XY[] }[];
 }
+
+/** Automatic streetscape from OSM (pipeline/build_ground.py). Curbs: roadway on the left of the path. */
+export interface Streets {
+  roads: { id: number; name: string; cls: string; width: number; lanes: [number, number]; path: XY[] }[];
+  markings: Marking[];
+  crosswalks: Crosswalk[];
+  curbs: { path: XY[] }[];
+  fixtures: { type: 'manhole' | 'drain'; x: number; y: number; heading: number }[];
+}
+
+const EMPTY_LANDSCAPE: Landscape = { surfaces: [], lines: [], steps: [], ramps: [], markings: [], crosswalks: [], objects: [], areas: [] };
+const EMPTY_STREETS: Streets = { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] };
 
 const base = import.meta.env.BASE_URL;
 
@@ -77,12 +140,16 @@ export async function loadAll() {
     json<{ buildings: Building[] }>('data/buildings.json'),
     json<{ features: GroundFeature[] }>('data/ground.json'),
   ]);
-  const [r, trees, landscape] = await Promise.all([
+  const [r, trees, landscape, streets] = await Promise.all([
     fetch(`${base}data/${meta.terrain.file}`),
     json<{ trees: Tree[] }>('data/trees.json').catch(() => ({ trees: [] as Tree[] })),
-    json<Landscape>('data/landscape.json').catch(
-      () => ({ surfaces: [], lines: [], steps: [], objects: [], areas: [] }) as Landscape),
+    json<Partial<Landscape>>('data/landscape.json').catch(() => ({})),
+    json<Partial<Streets>>('data/streets.json').catch(() => ({})),
   ]);
   const heights = new Float32Array(await r.arrayBuffer());
-  return { meta, buildings: buildings.buildings, ground: ground.features, heights, trees: trees.trees, landscape };
+  return {
+    meta, buildings: buildings.buildings, ground: ground.features, heights, trees: trees.trees,
+    landscape: { ...EMPTY_LANDSCAPE, ...landscape } as Landscape,
+    streets: { ...EMPTY_STREETS, ...streets } as Streets,
+  };
 }
