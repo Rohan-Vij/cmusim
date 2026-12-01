@@ -34,7 +34,7 @@ from shapely.geometry.polygon import orient
 from shapely.ops import substring, unary_union
 
 import rasters
-from config import HALF_SIZE_M, OUT, ROOT
+from config import OUT, ROOT, aoi_rect
 from osm import OsmData, parse_length, polygons_of
 
 HIGHWAY_WIDTH = {
@@ -498,8 +498,7 @@ def build_streets(osm, clip, overrides, suppress):
 
 def main():
     osm = OsmData()
-    lim = HALF_SIZE_M + rasters.PAD
-    clip = box(-lim, -lim, lim, lim)
+    clip = box(*aoi_rect(rasters.PAD))
     feats = []
 
     def add(cls, geom, angle=None):

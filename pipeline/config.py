@@ -13,8 +13,7 @@ from pyproj import CRS, Transformer
 ROOT = Path(__file__).resolve().parent.parent
 # Raw downloads are git-ignored; a worktree points CMUSIM_RAW at the main checkout's data/raw instead of copying it.
 RAW = Path(os.environ.get("CMUSIM_RAW") or ROOT / "data" / "raw")
-LIDAR_DIR = RAW / "lidar"
-OSM_RAW = RAW / "osm.json"
+LIDAR_DIR = RAW / "lidar"  # lidar tiles are shared by every AOI (they are tile-named)
 OVERRIDES = ROOT / "data" / "overrides.json"
 QA_REPORT = ROOT / "data" / "qa_report.md"
 OUT = ROOT / "public" / "data"
@@ -23,8 +22,23 @@ OUT = ROOT / "public" / "data"
 ORIGIN_LAT = 40.4450
 ORIGIN_LON = -79.9455
 
-# Area of interest: ~500 m x 500 m around the origin (local metres).
-HALF_SIZE_M = 250.0
+# Area of interest: a rectangle in local metres, given as a centre + half-extents. The origin (above) stays on the
+# Tepper Quad whatever the AOI is: hero models, landscape specs and places are all in that frame.
+# The main campus: Forbes Ave and the residence halls north of it, down to Hunt Library / CFA / Margaret Morrison,
+# west to the Hamerschlag-Roberts hillside, east past Gesling Stadium to the Hill dorms.
+AOI_CENTER = (150.0, -140.0)
+AOI_HALF = (450.0, 420.0)
+AOI_MIN_X, AOI_MAX_X = AOI_CENTER[0] - AOI_HALF[0], AOI_CENTER[0] + AOI_HALF[0]
+AOI_MIN_Y, AOI_MAX_Y = AOI_CENTER[1] - AOI_HALF[1], AOI_CENTER[1] + AOI_HALF[1]
+# Largest distance from the origin to an AOI edge. Legacy name: the first AOI was +-250 m around the origin.
+HALF_SIZE_M = max(-AOI_MIN_X, AOI_MAX_X, -AOI_MIN_Y, AOI_MAX_Y)
+
+# AOI-dependent caches (OSM extract, resampled rasters, lidar point subsets, raw trees) live in their own folder
+# under RAW, so checkouts on different AOIs can share one data/raw without overwriting each other.
+AOI_TAG = f"aoi_{AOI_MIN_X:+.0f}_{AOI_MIN_Y:+.0f}_{AOI_MAX_X:+.0f}_{AOI_MAX_Y:+.0f}"
+RAW_AOI = RAW / AOI_TAG
+OSM_RAW = RAW_AOI / "osm.json"
+TREES_RAW = RAW_AOI / "trees.json"
 
 # Ground elevation (NAVD88 m) subtracted from all heights. Set to the DEM
 # value near the origin, rounded, so numbers stay readable.
@@ -53,10 +67,21 @@ def to_wgs(x, y):
     return _to_wgs.transform(x, y)
 
 
+def aoi_rect(pad_m: float = 0.0):
+    """(min_x, min_y, max_x, max_y) of the AOI in local metres (+ padding)."""
+    return AOI_MIN_X - pad_m, AOI_MIN_Y - pad_m, AOI_MAX_X + pad_m, AOI_MAX_Y + pad_m
+
+
+def in_aoi(x, y, pad_m: float = 0.0):
+    """Elementwise: inside the AOI rectangle (+ padding). Works on scalars and numpy arrays."""
+    x0, y0, x1, y1 = aoi_rect(pad_m)
+    return (x >= x0) & (x <= x1) & (y >= y0) & (y <= y1)
+
+
 def aoi_bbox_wgs(pad_m: float = 0.0):
     """(min_lon, min_lat, max_lon, max_lat) of the AOI (+ padding)."""
-    h = HALF_SIZE_M + pad_m
-    corners = [to_wgs(sx * h, sy * h) for sx in (-1, 1) for sy in (-1, 1)]
+    x0, y0, x1, y1 = aoi_rect(pad_m)
+    corners = [to_wgs(x, y) for x in (x0, x1) for y in (y0, y1)]
     lons = [c[0] for c in corners]
     lats = [c[1] for c in corners]
     return min(lons), min(lats), max(lons), max(lats)

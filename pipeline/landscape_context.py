@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import rasters
-from config import ELEV_OFFSET, OUT, RAW, ROOT, to_local, to_wgs
+from config import ELEV_OFFSET, OUT, ROOT, TREES_RAW, to_local, to_wgs
 
 CTX_DIR = ROOT / "data" / "landscape" / "_context"
 SURF_COL = {"lawn": (120, 200, 90), "planting": (70, 150, 60), "mulch": (140, 100, 60), "pavers_light": (230, 220, 200),
@@ -163,7 +163,7 @@ def main(area, cx, cy, half=90.0, ppm=5.0):
                 d.text(px(cxb, cyb), b["name"][:28], fill=(160, 0, 0, 255), font=f_med, anchor="mm")
 
     # trees
-    trees = json.loads((RAW / "trees.json").read_text())["trees"]
+    trees = json.loads(TREES_RAW.read_text())["trees"]
     near_t = [t for t in trees if x0 - 5 <= t["x"] <= x1 + 5 and y0 - 5 <= t["y"] <= y1 + 5]
     for t in near_t:
         X_, Y_ = px(t["x"], t["y"])

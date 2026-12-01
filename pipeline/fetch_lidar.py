@@ -1,8 +1,9 @@
 """Download USGS 3DEP lidar tiles (LAZ point cloud, 0.5 m OPR DEM, 1 m DSM) for the AOI.
 
-Uses the TNM Access API to find every tile of LIDAR_PROJECT intersecting the
-AOI. Downloads are resumable (skips files whose size already matches) and
-retry on 429/5xx.
+Uses the TNM Access API to find the tiles of LIDAR_PROJECT around the AOI, then keeps only the 1 km UTM tiles
+(named like 17TNE589477: easting km 589, northing km 4477) that the terrain grid (AOI + TILE_PAD) really touches;
+TNM's bbox search also returns neighbours whose footprints only brush the lon/lat box. Downloads are resumable
+(skips files whose size already matches) and retry on 429/5xx.
 """
 import re
 import sys
@@ -10,12 +11,15 @@ import time
 
 import requests
 
-from config import LIDAR_DIR, LIDAR_PROJECT, USER_AGENT, aoi_bbox_wgs
+import numpy as np
+from pyproj import CRS, Transformer
+
+from config import LIDAR_DIR, LIDAR_PROJECT, LOCAL_CRS, USER_AGENT, aoi_bbox_wgs, aoi_rect
 
 TNM = "https://tnmaccess.nationalmap.gov/api/v1/products"
 DATASETS = {
-    "laz": "Lidar Point Cloud (LPC)",
     "dem": "Original Product Resolution (OPR) Digital Elevation Model (DEM)",
+    "laz": "Lidar Point Cloud (LPC)",
 }
 DSM_URL = (
     "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/metadata/"
@@ -51,6 +55,17 @@ def query(dataset):
     return items
 
 
+TILE_PAD = 10.0  # m around the AOI that must have real lidar; the rest of the terrain pad is filled from its edge
+
+
+def needed_tiles(pad_m=TILE_PAD):
+    """1 km UTM 17N tile codes ("589477") covering the AOI + pad_m, sampled every 10 m."""
+    x0, y0, x1, y1 = aoi_rect(pad_m)
+    gx, gy = np.meshgrid(np.arange(x0, x1 + 10, 10.0), np.arange(y0, y1 + 10, 10.0))
+    e, n = Transformer.from_crs(LOCAL_CRS, CRS.from_epsg(6346), always_xy=True).transform(gx.ravel(), gy.ravel())
+    return {f"{int(a // 1000) % 1000:03d}{int(b // 1000) % 1000:03d}" for a, b in zip(e, n)}
+
+
 def download(url, dest, expected=None):
     if dest.exists() and (expected is None or dest.stat().st_size == expected):
         print(f"  have {dest.name}")
@@ -67,11 +82,16 @@ def download(url, dest, expected=None):
     tmp.replace(dest)
 
 
-def main():
+def main(kinds=("dem", "laz")):
+    """kinds: which TNM products to fetch (the contractor DSM always follows the tiles found)."""
     LIDAR_DIR.mkdir(parents=True, exist_ok=True)
     tiles = set()
+    want = needed_tiles()
+    print(f"terrain grid needs tile(s) {sorted(want)}")
     for kind, dataset in DATASETS.items():
-        items = query(dataset)
+        if kind not in kinds:
+            continue
+        items = [it for it in query(dataset) if any(f"{w}." in it["downloadURL"] for w in want)]
         print(f"{kind}: {len(items)} {LIDAR_PROJECT} tile(s)")
         if not items:
             sys.exit(f"No {LIDAR_PROJECT} {kind} tiles found for AOI")
@@ -91,4 +111,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(kinds=("dem",) if "--no-laz" in sys.argv else ("dem", "laz"))

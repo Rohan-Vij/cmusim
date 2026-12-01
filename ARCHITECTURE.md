@@ -42,7 +42,13 @@ data/overrides.json     → public/models/*.glb                                 
 ## Coordinate frame
 
 One local frame everywhere: a transverse-Mercator projection centred on the Tepper Quad lawn
-(40.4450 N, 79.9455 W), in metres. The area of interest is ±250 m (`HALF_SIZE_M`).
+(40.4450 N, 79.9455 W), in metres. The origin never moves. The area of interest (AOI) is a rectangle given as a
+centre + half-extents in `pipeline/config.py` (`AOI_CENTER`, `AOI_HALF`): today x −300…+600, y −560…+280, the main
+campus from Forbes Ave and the Morewood/Fifth residence halls down to Hunt Library, CFA and Margaret Morrison, and
+east past Gesling Stadium to the Hill dorms. The terrain grid adds `rasters.PAD` (40 m) on every side. Lidar comes
+from USGS tiles 17TNE589477 and 17TNE590477 (`fetch_lidar.py` downloads the tiles the AOI touches). AOI-dependent
+caches live in `data/raw/<AOI tag>/` (`config.RAW_AOI`), so checkouts on different AOIs share one `data/raw`.
+Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.json` (landscape specs refer to them).
 
 | Where | Axes |
 |---|---|
@@ -69,10 +75,13 @@ Shell and data
   (`cmusim.debug` is null until then; `cmusim.loadDebug()`).
 
 Terrain, buildings, models
-- `src/terrain.ts`: lidar heightfield as 8 × 8 frustum-culled tile meshes (group `terrain`) and `heightAt()`
-  (the same triangles the mesh uses).
-- `src/buildings.ts`: one merged mesh for all procedural buildings without a hand-built model (the one
-  campus-spanning mesh: see C3).
+- `src/terrain.ts`: lidar heightfield and `heightAt()` (full-resolution triangles). 128 m tiles, each a `TerrainLOD`
+  with 1 / 2 / 4 m levels picked by camera distance to the tile bounds (`TERRAIN_LOD` per preset); coarse levels
+  carry skirts against cracks.
+- `src/buildings.ts`: procedural buildings without a hand-built model, merged per 64 m cell (`buildings:<i>,<j>`,
+  a building goes to the cell of its footprint centre), grouped in 256 m `BuildingBlock`s that draw as one mesh
+  (same GPU buffers) when the whole block is beyond `BUILDING_FAR` per preset. The parent `buildings` mesh views the
+  same vertex arrays for the whole campus; it is the collision/picking source and sits on a layer no camera draws.
 - `src/models.ts`: `loadModels(buildings, spawn)`, the entry point that hands every building with a `model` to
   the hero manager (`heroManager()`).
 - `src/heroes/manager.ts`, `src/heroes/proxies.ts`, `src/heroes/materialLibrary.ts`, `src/heroes/conventions.ts`:
@@ -83,11 +92,13 @@ Terrain, buildings, models
 - `src/player.ts`: first-person walk/fly controller, capsule collision against a BVH, terrain following.
 
 Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
-- `src/groundcover.ts`: ground class map (4096², ≈0.14 m/px) and the procedural ground shader.
+- `src/groundcover.ts`: ground class map (4096² over the whole terrain: ≈0.24 m/px since the map expansion) and the procedural ground shader.
 - `src/landscape/grass.ts`: GPU grass tuft ring around the camera.
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3).
 - `src/landscape/trees.ts`: stylized trees as one `THREE.LOD` per 64 m cell (`trees:cell:<x>,<y>`), each level
   instanced per tree kind. `src/landscape/season.ts`: phenology.
+- `src/landscape/farTrees.ts`: groups the 64 m tree cells into 256 m blocks; a block beyond `FAR_DIST` per preset draws
+  its cells' LOD2 instances as one non-casting InstancedMesh, so far-field tree draws stay flat as the map grows.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
 - `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
@@ -149,9 +160,9 @@ announces dispatches `'cmusim:quality-request'` (the `onQuality(fn)` helper in `
 
 **C3 Grid.** World cells are 64 m: `floor(x / 64), floor(y / 64)` in local east/north. Each `InstancedMesh` or
 merged static mesh covers one cell and has tight bounds. No campus-spanning meshes. A hero building is
-its own unit, positioned at its base centre. One known exception: `src/buildings.ts` is still a single merged
-mesh named `buildings` for all procedural buildings (about 100; far under the triangle budget and mostly
-hidden behind heroes and trees). Cell it into 64 m chunks before it grows or needs streaming.
+its own unit, positioned at its base centre. Far impostors are the one exception: a 256 m block (4 × 4 cells) may
+draw as one mesh while the camera is beyond a per-preset distance from all of it (`src/buildings.ts`
+`BuildingBlock`, `src/landscape/farTrees.ts`); its 64 m cells take over again as it comes nearer.
 
 **C4 Scene change.** After any late add or remove (streamed heroes, crowd cells, quality rebuilds), dispatch
 `window` event `'cmusim:scene-changed'` (optional `detail {source, id}`). Lamps come only from

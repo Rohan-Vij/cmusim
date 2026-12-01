@@ -13,13 +13,21 @@ from rasterio.merge import merge
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 
-from config import HALF_SIZE_M, LIDAR_DIR, LOCAL_CRS, RAW
+from config import LIDAR_DIR, LOCAL_CRS, RAW_AOI, aoi_rect
 
 CELL = 1.0
 PAD = 40.0  # terrain extends past the AOI so the world edge isn't a cliff at the AOI boundary
-X0 = -(HALF_SIZE_M + PAD)
-Y0 = -(HALF_SIZE_M + PAD)
-NX = NY = int(round(2 * (HALF_SIZE_M + PAD) / CELL)) + 1
+# Grid nodes sit on whole metres of the local frame (the AOI edges are whole metres), so every AOI samples the
+# DEM at the same points and lidar-derived products (trees, roof fits) don't move when the AOI grows.
+X0, Y0, _X1, _Y1 = (float(v) for v in aoi_rect(PAD))
+NX = int(round((_X1 - X0) / CELL)) + 1
+NY = int(round((_Y1 - Y0) / CELL)) + 1
+CACHE = RAW_AOI / "rasters_local.npz"
+
+
+def inside_grid(x, y, margin=0.0):
+    """Elementwise: (x, y) lies on the raster grid (shrunk by `margin` m)."""
+    return (x >= X0 + margin) & (x <= _X1 - margin) & (y >= Y0 + margin) & (y <= _Y1 - margin)
 
 
 def _resample(paths, nodata_fallback=None):
@@ -68,16 +76,16 @@ def build_cache():
         dsm = _resample(dsm_paths)
         dsm = np.where(np.isnan(dsm), dem, dsm)
         out["dsm"] = np.maximum(dsm, dem).astype("float32")
-    np.savez_compressed(RAW / "rasters_local.npz", **out)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(CACHE, **out)
     return out
 
 
 @lru_cache(maxsize=1)
 def load():
-    path = RAW / "rasters_local.npz"
-    if not path.exists():
+    if not CACHE.exists():
         build_cache()
-    z = np.load(path)
+    z = np.load(CACHE)
     return {k: z[k] for k in z.files}
 
 

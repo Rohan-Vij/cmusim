@@ -54,12 +54,11 @@ Exit code 1 on validation errors (warnings don't fail).
   uv run python build_landscape.py                  # validate all specs, write public/data/landscape.json + trees.json
   uv run python build_landscape.py --check <area>   # validate one spec only, write nothing
   uv run python build_landscape.py --out <dir>      # write the outputs to <dir> instead
-  --raw <dir> (or env CMUSIM_RAW): where trees.json (lidar trees) is read from (default data/raw)
+  --raw <dir> (or env CMUSIM_RAW): raw data directory; lidar trees are read from <dir>/<AOI tag>/trees.json
 """
 import argparse
 import json
 import math
-import os
 import re
 import sys
 from pathlib import Path
@@ -67,7 +66,7 @@ from pathlib import Path
 import shapely
 from shapely.geometry import LineString, Point, Polygon
 
-from config import HALF_SIZE_M, OUT, RAW, ROOT
+from config import AOI_TAG, OUT, ROOT, TREES_RAW, aoi_rect, in_aoi
 
 LANDSCAPE_DIR = ROOT / "data" / "landscape"
 
@@ -132,9 +131,9 @@ def _pts(v, n_min, rep, ctx):
     if len(pts) < n_min:
         rep.err(f"{ctx}: needs at least {n_min} points")
         return None
-    lim = HALF_SIZE_M + 40
-    if any(abs(x) > lim or abs(y) > lim for x, y in pts):
-        rep.err(f"{ctx}: point outside the world ({lim} m)")
+    if not all(in_aoi(x, y, 40) for x, y in pts):
+        rep.err(f"{ctx}: point outside the world (AOI + 40 m: x {aoi_rect(40)[0]:.0f}..{aoi_rect(40)[2]:.0f}, "
+                f"y {aoi_rect(40)[1]:.0f}..{aoi_rect(40)[3]:.0f})")
     return pts
 
 
@@ -584,9 +583,9 @@ KEYS = ("surfaces", "lines", "steps", "ramps", "markings", "crosswalks", "object
 
 def main(only=None, out_dir=None, raw_dir=None):
     """Validate every spec (or just area `only`, writing nothing) and merge them into `out_dir`."""
-    raw_dir = Path(raw_dir or os.environ.get("CMUSIM_RAW") or RAW)
     out_dir = Path(out_dir or OUT)
-    raw_trees = raw_dir / "trees.json"
+    # lidar trees of this AOI: <raw>/<AOI tag>/trees.json (config.TREES_RAW honours $CMUSIM_RAW)
+    raw_trees = Path(raw_dir) / AOI_TAG / "trees.json" if raw_dir else TREES_RAW
     trees = json.loads(raw_trees.read_text())["trees"] if raw_trees.exists() else []
     buildings = load_buildings()
     merged = {k: [] for k in KEYS}
@@ -628,6 +627,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Validate + merge data/landscape/*.json")
     ap.add_argument("--check", metavar="AREA", help="validate one area's spec only; write nothing")
     ap.add_argument("--out", metavar="DIR", help=f"output directory (default {OUT})")
-    ap.add_argument("--raw", metavar="DIR", help="raw data directory holding trees.json (default data/raw or $CMUSIM_RAW)")
+    ap.add_argument("--raw", metavar="DIR", help="raw data directory holding <AOI tag>/trees.json (default data/raw or $CMUSIM_RAW)")
     a = ap.parse_args()
     sys.exit(0 if main(only=a.check, out_dir=a.out, raw_dir=a.raw) else 1)

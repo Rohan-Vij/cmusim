@@ -29,7 +29,7 @@ from shapely.ops import unary_union
 import lidar_points
 import rasters
 import roofs
-from config import ELEV_OFFSET, HALF_SIZE_M, OUT, OVERRIDES, QA_REPORT, ROOT
+from config import ELEV_OFFSET, OUT, OVERRIDES, QA_REPORT, ROOT, aoi_rect
 from osm import OsmData, parse_direction, parse_length, parse_number, polygons_of
 
 LEVEL_H = 3.2
@@ -264,7 +264,7 @@ def main(out_dir=None):
     heroes = load_heroes()
     overrides = merge_heroes(load_overrides(), heroes)
     lid = Lidar()
-    aoi = box(-HALF_SIZE_M, -HALF_SIZE_M, HALF_SIZE_M, HALF_SIZE_M)
+    aoi = box(*aoi_rect())
 
     # ---- collect outlines and parts
     items = []  # dicts: key, tags, geom, is_part
@@ -337,6 +337,13 @@ def main(out_dir=None):
             covered = unary_union([p["geom"] for p in child_parts])
             if covered.area < 0.9 * ogeom.area:
                 b["flags"].append(f"parts cover only {covered.area / ogeom.area:.0%} of outline")
+            if covered.area < 0.5 * ogeom.area:
+                # a few parts mapped on a big outline (e.g. one wing of Wean Hall): keep the rest of the outline as
+                # mass too, or most of the building disappears
+                rest = ogeom.difference(covered.buffer(0.05))
+                if rest.area > 20.0:
+                    renderables.append((okey, otags, rest, "outline"))
+                    b["flags"].append("rest of the outline kept as mass")
         else:
             renderables = [(okey, otags, ogeom, "outline")]
 
