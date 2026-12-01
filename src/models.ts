@@ -21,18 +21,14 @@ export function heroManager(): HeroManager {
   return manager;
 }
 
-/** Default spawn (south sidewalk of Forbes Ave), mirrored from main.ts for the eager LOD0 decision. */
-const SPAWN = { x: -6, y: -59 };
-
 /**
  * Load every building with a `model`. Each root is a HeroLOD named model:<osmId>; LOD0 is loaded now
- * for heroes within streamIn of the spawn point and streams in later for the rest.
+ * for heroes within streamIn of `spawn` (the resolved start pose: src/app/places.ts resolveStart) and
+ * streams in later for the rest.
  * Roots carry userData.cmUpdate = (camera) => manager.update(camera) (the LODs also drive it themselves).
  */
-export async function loadModels(buildings: Building[]) {
+export async function loadModels(buildings: Building[], spawn: { x: number; y: number }) {
   const mgr = heroManager();
-  const params = new URLSearchParams(location.search);
-  const spawn = { x: Number(params.get('x') ?? SPAWN.x), y: Number(params.get('y') ?? SPAWN.y) };
   const out: { building: Building; root: THREE.Object3D }[] = [];
   await Promise.all(buildings.filter((b) => b.model).map(async (b) => {
     try {

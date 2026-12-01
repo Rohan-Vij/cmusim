@@ -33,6 +33,8 @@ applyBenchDefaults(); // ?bench pins weather/time/date in the URL before anythin
 const dataPromise = startData();
 dataPromise.catch(() => { /* reported where it is awaited */ });
 const placesPromise = loadPlaces();
+// the start pose (?place= / ?x= … over places.json's spawn): also decides which heroes load LOD0 eagerly
+const startPromise = placesPromise.then((places) => resolveStart(places, new URLSearchParams(location.search)));
 
 function startData(): Promise<Data> {
   const ns = dataModule as unknown as { prefetchAll?: () => unknown; loadAll: () => Promise<Data> };
@@ -138,7 +140,7 @@ async function main() {
   const data = await dataPromise;
   load.lap('data');
   // hero models download (and decode) while the terrain and landscape build
-  const modelsPromise = loadModels(data.buildings);
+  const modelsPromise = startPromise.then((start) => loadModels(data.buildings, start));
   const t = data.meta.terrain;
   boot.log('lidar', `${data.meta.lidar} | USGS 3DEP 2024, QL1`);
   boot.log('terrain', `${t.nx} × ${t.ny} @ ${t.cell} m | origin ${(data.meta.elevOffset).toFixed(1)} m NAVD88`);
@@ -176,12 +178,18 @@ async function main() {
   for (const m of models) {
     const fixtures = lightHeroBuilding(m.root, m.building, terrain);
     if (fixtures) scene.add(fixtures);
-    let tris = 0;
-    m.root.traverse((o) => {
-      const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;
-      if (g) tris += (g.index ? g.index.count : g.getAttribute('position').count) / 3;
-    });
-    const b = m.building as typeof m.building & { hero?: { short?: string } };
+    const b = m.building as typeof m.building & { hero?: { short?: string; metrics?: { tris?: number } } };
+    // visual triangles only: the manifest's packed count, else LOD0 when resident, else the LOD1 shell
+    // (never the shadow / collider proxies, which sit beside the levels)
+    let tris = b.hero?.metrics?.tris ?? 0;
+    if (!tris) {
+      const levels = (m.root as THREE.LOD).levels ?? [];
+      const showing = levels[0]?.object.children.length ? levels[0].object : levels[1]?.object ?? m.root;
+      showing.traverse((o) => {
+        const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;
+        if (g) tris += (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+      });
+    }
     boot.log('model', `${b.hero?.short ?? (b.name || b.id)} | hand-built | **${fmt(Math.round(tris))}** tris`);
   }
   load.lap('buildings');
@@ -206,7 +214,7 @@ async function main() {
   boot.log('physics', 'collision mesh built | terrain following on');
   // Start pose: ?place=<name> (public/data/places.json viewpoints) or the default spawn — south sidewalk of
   // Forbes Ave facing the Tepper Building — with ?x=&y=&heading=&pitch=&alt= (m above ground, implies fly) on top.
-  const start = resolveStart(places, params);
+  const start = await startPromise;
   player.spawn(start.x, start.y, start.heading);
   player.fly = params.has('fly') || start.alt != null;
   if (start.alt != null) player.feet.y += start.alt;
