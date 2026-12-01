@@ -89,13 +89,14 @@ try {
     }
     await s?.page.close();
   }
-  const result = { port, size: `${w}x${h}`, weather: W, extra, generated: new Date().toISOString(), entries };
-  if (out) { fs.writeFileSync(out, JSON.stringify(result, null, 1)); console.log(`wrote ${out} (${entries.length} entries)`); }
-  else console.log(JSON.stringify(result, null, 1));
 } catch (e) {
-  console.log(`counts failed: ${e.message}`);
+  console.log(`counts failed: ${e.message} (note: a dev server reloads the page when a source file changes; prefer vite preview)`);
   code = 1;
 } finally {
+  // partial results are still worth keeping
+  const result = { port, size: `${w}x${h}`, weather: W, extra, generated: new Date().toISOString(), complete: code === 0, entries };
+  if (out) { fs.writeFileSync(out, JSON.stringify(result, null, 1)); console.log(`wrote ${out} (${entries.length} entries)`); }
+  else console.log(JSON.stringify(result, null, 1));
   await browser?.close().catch(() => {});
   if (!outer) release(owner);
 }

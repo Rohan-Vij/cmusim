@@ -310,6 +310,11 @@ export class CrowdSystem {
         new THREE.Vector3((cx + 1) * CELL + MARGIN, zMax + 2 + MARGIN, -cy * CELL + MARGIN),
       );
       m.boundingSphere = m.boundingBox.getBoundingSphere(new THREE.Sphere());
+      // cull by the (tighter) cell box first — a 64 m cell's sphere reaches 45 m into the sky — then by whatever
+      // the prototype does (a shadow policy may patch it), looked up at call time
+      m.intersectsFrustum = function (this: THREE.InstancedMesh, f: THREE.Frustum) {
+        return f.intersectsBox(this.boundingBox!) && THREE.InstancedMesh.prototype.intersectsFrustum.call(this, f);
+      };
       if (lod === 0) {
         m.customDepthMaterial = this.depthMaterial;
         m.userData.shadowCascade = 'near';
@@ -557,7 +562,7 @@ export class CrowdSystem {
       if (c.count) nonEmpty++;
       if (c.lod0.visible) lod0++;
       if (c.lod1.visible) lod1++;
-      if (c.count && frustum.intersectsSphere(c.lod0.boundingSphere!)) inView++;
+      if (c.count && frustum.intersectsBox(c.lod0.boundingBox!)) inView++;
       if (c.lod0.visible && c.lod0.castShadow) casting++;
       maxPerCell = Math.max(maxPerCell, c.count);
     }
