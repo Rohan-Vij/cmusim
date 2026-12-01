@@ -1,0 +1,186 @@
+import * as THREE from 'three';
+import { finalizeMaterial, upgradeModelMaterial, type SurfaceKind } from '../render/materials';
+import { GLAZING_CLASS_NAME, glazingRole, type GlazingRole } from './conventions';
+
+/**
+ * Shared material library for hand-built hero models.
+ *
+ * Two levels:
+ *  - canonical materials: glb materials are keyed by (kind-deciding name traits, colour quantised to
+ *    1/64, roughness / metalness to 0.05, map identity, transparency, side). One shared material per
+ *    key, upgraded once through upgradeModelMaterial, so N heroes using "the same brick" share it.
+ *  - merge classes (what LOD0 actually renders): plain-coloured materials are grouped by
+ *    (kind, glazing role, transparent, side); colour, opacity and roughness/metalness move into vertex
+ *    attributes (`color`, `cmRM`), so a whole hero draws in ~6 meshes and every hero reuses the same
+ *    handful of programs. Textured and emissive materials stay canonical (their own class).
+ *
+ * Night lighting needs per-hero uniforms, so archLighting asks instanceMaterial() for a per-hero copy:
+ * a freshly built material from the same recipe — identical defines and onBeforeCompile, hence the same
+ * compiled program (no new programs per hero).
+ */
+
+export interface Resolved {
+  /** the shared, upgraded canonical material */
+  material: THREE.Material;
+  key: string;
+  kind: SurfaceKind;
+  role: GlazingRole;
+  colour: THREE.Color;
+  opacity: number;
+  roughness: number;
+  metalness: number;
+}
+
+export interface MergeClass {
+  key: string;
+  material: THREE.Material;
+  kind: SurfaceKind;
+  role: GlazingRole;
+  /** geometry carries a `color` attribute (rgb, or rgba when transparent) */
+  vertexColour: boolean;
+  /** geometry carries a `cmRM` attribute (roughness, metalness) */
+  vertexRM: boolean;
+  alpha: boolean;
+  /** geometry keeps uv (the material has maps) */
+  uv: boolean;
+}
+
+const q = (v: number, step: number) => Math.round(v / step);
+const resolved = new WeakMap<THREE.Material, Resolved>();
+const canonical = new Map<string, Resolved>();
+const classes = new Map<string, MergeClass>();
+/** how to build another material identical to a library material (per-hero instances) */
+const recipes = new WeakMap<THREE.Material, () => THREE.Material>();
+
+function canonicalKey(m: THREE.Material): string {
+  const s = m as THREE.MeshStandardMaterial;
+  const c = s.color ?? new THREE.Color(1, 1, 1);
+  const e = s.emissive;
+  const glassyName = /glass|window|glazing/i.test(m.name);
+  return [
+    m.type, glassyName ? 'g' : '', glazingRole(m.name) ?? '',
+    q(c.r, 1 / 64), q(c.g, 1 / 64), q(c.b, 1 / 64),
+    q(s.roughness ?? 1, 0.05), q(s.metalness ?? 0, 0.05),
+    s.map?.uuid ?? '', s.normalMap?.uuid ?? '', s.emissiveMap?.uuid ?? '',
+    e ? e.getHexString() : '', m.transparent ? 't' : '', q(m.opacity, 0.05), m.side, s.vertexColors ? 'vc' : '',
+  ].join('|');
+}
+
+/** The shared canonical material for a glb material (upgraded once per key). */
+export function resolveMaterial(src: THREE.Material): Resolved {
+  const hit = resolved.get(src);
+  if (hit) return hit;
+  const key = canonicalKey(src);
+  let r = canonical.get(key);
+  if (!r) {
+    const pristine = src.clone();
+    const mat = src.clone();
+    mat.name = src.name;
+    upgradeModelMaterial(mat);
+    mat.userData.cmShared = true;
+    recipes.set(mat, () => { const m = pristine.clone(); m.name = pristine.name; upgradeModelMaterial(m); return m; });
+    const s = mat as THREE.MeshStandardMaterial;
+    const kind = (mat.userData.cmKind ?? 'facade') as SurfaceKind;
+    r = {
+      material: mat, key, kind,
+      role: kind === 'glass' ? glazingRole(src.name) ?? 'open' : null,
+      colour: (s.color ?? new THREE.Color(1, 1, 1)).clone(),
+      opacity: mat.opacity,
+      roughness: s.roughness ?? 1,
+      metalness: s.metalness ?? 0,
+    };
+    canonical.set(key, r);
+  }
+  resolved.set(src, r);
+  return r;
+}
+
+function classMaterial(kind: SurfaceKind, role: GlazingRole, transparent: boolean, side: THREE.Side, r: Resolved): THREE.Material {
+  const vertexRM = kind !== 'glass';
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: vertexRM ? 1 : r.roughness,
+    metalness: vertexRM ? 1 : r.metalness,
+    transparent,
+    depthWrite: !transparent,
+    side,
+  });
+  mat.name = role ? GLAZING_CLASS_NAME[role] : `Hero${kind[0].toUpperCase()}${kind.slice(1)}`;
+  if (vertexRM) {
+    // per-vertex roughness / metalness (set BEFORE finalizeMaterial, which chains it)
+    mat.defines = { CM_HERO_RM: '' };
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec2 cmRM;\nvarying vec2 vCmRM;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCmRM = cmRM;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vCmRM;')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nroughnessFactor *= vCmRM.x;\nmetalnessFactor *= vCmRM.y;');
+    };
+  }
+  finalizeMaterial(mat, kind);
+  mat.userData.cmShared = true;
+  return mat;
+}
+
+/** The LOD0 merge class a glb material belongs to (one shared material per class). */
+export function classFor(src: THREE.Material): MergeClass {
+  const r = resolveMaterial(src);
+  const s = r.material as THREE.MeshStandardMaterial;
+  const textured = !!(s.map || s.normalMap || s.emissiveMap || s.roughnessMap || s.metalnessMap || s.alphaMap);
+  if (!s.isMeshStandardMaterial || textured || r.kind === 'emissive' || s.vertexColors) {
+    const key = `canonical:${r.key}`;
+    let c = classes.get(key);
+    if (!c) {
+      c = { key, material: r.material, kind: r.kind, role: r.role, vertexColour: false, vertexRM: false, alpha: false, uv: textured };
+      classes.set(key, c);
+    }
+    return c;
+  }
+  const transparent = r.material.transparent;
+  const key = `${r.kind}|${r.role ?? ''}|${transparent ? 't' : ''}|${r.material.side}`;
+  let c = classes.get(key);
+  if (!c) {
+    const make = () => classMaterial(r.kind, r.role, transparent, r.material.side, r);
+    const material = make();
+    recipes.set(material, make);
+    c = { key, material, kind: r.kind, role: r.role, vertexColour: true, vertexRM: r.kind !== 'glass', alpha: transparent, uv: false };
+    classes.set(key, c);
+  }
+  return c;
+}
+
+/** Material for LOD1 shells and shadow proxies: double-sided, vertex-coloured facade (shares LOD0's facade program). */
+export function shellClass(): MergeClass {
+  const key = 'facade||' + '|' + THREE.DoubleSide;
+  let c = classes.get(key);
+  if (!c) {
+    const r: Resolved = { material: new THREE.MeshStandardMaterial(), key, kind: 'facade', role: null, colour: new THREE.Color(1, 1, 1), opacity: 1, roughness: 1, metalness: 0 };
+    const make = () => classMaterial('facade', null, false, THREE.DoubleSide, r);
+    const material = make();
+    recipes.set(material, make);
+    c = { key, material, kind: 'facade', role: null, vertexColour: true, vertexRM: true, alpha: false, uv: false };
+    classes.set(key, c);
+  }
+  return c;
+}
+
+/**
+ * A per-hero copy of a library material (same recipe, so the same program); materials that are not
+ * from the library are returned as they are.
+ */
+export function instanceMaterial<T extends THREE.Material>(mat: T): T {
+  const make = recipes.get(mat);
+  if (!make) return mat;
+  const m = make() as T;
+  m.userData.cmInstanceOf = mat.uuid;
+  return m;
+}
+
+export function isLibraryMaterial(mat: THREE.Material) {
+  return recipes.has(mat);
+}
+
+export function libraryStats() {
+  return { canonical: canonical.size, classes: classes.size };
+}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { MeshBVH, type ExtendedTriangle } from 'three-mesh-bvh';
+import type { ExtendedTriangle } from 'three-mesh-bvh';
+import { ColliderSet, groupBySource, type Collider, type ShapecastCallbacks } from './physics/colliders';
 import type { Terrain } from './terrain';
 
 const EYE = 1.65;         // eye height above feet (m)
@@ -14,29 +14,19 @@ const GRAVITY = 9.81;
 const JUMP = 4.2;
 const STEP = 0.45;        // max step-up onto building geometry
 
-/** Builds a position-only BVH collider from world-space meshes. */
-export function buildCollider(meshes: THREE.Mesh[]): MeshBVH | null {
-  const geos: THREE.BufferGeometry[] = [];
-  for (const m of meshes) {
-    m.updateWorldMatrix(true, false);
-    const g = new THREE.BufferGeometry();
-    const src = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
-    // always Float32: quantized glTF models (KHR_mesh_quantization) carry normalized Int16 positions,
-    // and mergeGeometries refuses to mix array types
-    const p = src.getAttribute('position');
-    const pos = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-      pos[i * 3] = p.getX(i);
-      pos[i * 3 + 1] = p.getY(i);
-      pos[i * 3 + 2] = p.getZ(i);
-    }
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.applyMatrix4(m.matrixWorld);
-    geos.push(g);
-  }
-  if (!geos.length) return null;
-  const merged = mergeGeometries(geos, false);
-  return merged ? new MeshBVH(merged) : null;
+/**
+ * Builds the collision world from world-space meshes: one BVH per source (procedural buildings,
+ * landscape, bridges, each hero model) in a ColliderSet. Meshes with userData.collider === false are
+ * skipped; userData.collider === 'proxy' replaces the other meshes of its source.
+ * Bodies build in a worker when available (the player stands on the terrain until they are ready);
+ * pass { sync: true } to build them here, now.
+ */
+export function buildCollider(meshes: THREE.Mesh[], opts: { sync?: boolean; set?: ColliderSet } = {}): ColliderSet {
+  const t0 = performance.now();
+  const set = opts.set ?? new ColliderSet();
+  for (const [id, list] of groupBySource(meshes)) void set.add(id, list, { sync: opts.sync });
+  performance.measure?.('cm:collider', { start: t0, end: performance.now() });
+  return set;
 }
 
 export class Player {
@@ -46,13 +36,19 @@ export class Player {
   private readonly keys = new Set<string>();
   private onGround = false;
   fly = false;
-  collider: MeshBVH | null = null;
+  /** a ColliderSet (or any MeshBVH-like collider) */
+  collider: Collider | null = null;
 
   private readonly seg = new THREE.Line3();
   private readonly box = new THREE.Box3();
   private readonly v1 = new THREE.Vector3();
   private readonly v2 = new THREE.Vector3();
   private readonly ray = new THREE.Ray();
+  private readonly move = new THREE.Vector3();
+  private readonly triPoint = new THREE.Vector3();
+  private readonly capPoint = new THREE.Vector3();
+  /** shapecast callbacks, built once (the per-frame path allocates nothing) */
+  private readonly cast: ShapecastCallbacks;
 
   constructor(private camera: THREE.PerspectiveCamera, dom: HTMLElement, private terrain: Terrain) {
     this.controls = new PointerLockControls(camera, dom);
@@ -65,6 +61,22 @@ export class Player {
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
+    const seg = this.seg, triPoint = this.triPoint, capPoint = this.capPoint;
+    this.cast = {
+      intersectsBounds: (b) => b.intersectsBox(this.box),
+      intersectsTriangle: (tri: ExtendedTriangle) => {
+        const dist = tri.closestPointToSegment(seg, triPoint, capPoint);
+        if (dist < RADIUS) {
+          const depth = RADIUS - dist;
+          const dir = capPoint.sub(triPoint).normalize();
+          dir.y = 0; // walls push sideways only; ground handled separately
+          if (dir.lengthSq() < 1e-6) return;
+          dir.normalize();
+          seg.start.addScaledVector(dir, depth);
+          seg.end.addScaledVector(dir, depth);
+        }
+      },
+    };
   }
 
   /** Spawn at local (east, north), standing on the terrain. */
@@ -91,7 +103,7 @@ export class Player {
     if (!this.fly) dir.y = 0;
     dir.normalize();
     const right = this.v2.crossVectors(dir, this.camera.up).normalize();
-    const move = new THREE.Vector3().addScaledVector(dir, fwd).addScaledVector(right, side);
+    const move = this.move.set(0, 0, 0).addScaledVector(dir, fwd).addScaledVector(right, side);
     if (move.lengthSq() > 0) move.normalize().multiplyScalar(speed);
 
     if (this.fly) {
@@ -136,22 +148,7 @@ export class Player {
     this.box.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end);
     this.box.min.addScalar(-RADIUS);
     this.box.max.addScalar(RADIUS);
-    const triPoint = new THREE.Vector3(), capPoint = new THREE.Vector3();
-    this.collider.shapecast({
-      intersectsBounds: (b) => b.intersectsBox(this.box),
-      intersectsTriangle: (tri: ExtendedTriangle) => {
-        const dist = tri.closestPointToSegment(seg, triPoint, capPoint);
-        if (dist < RADIUS) {
-          const depth = RADIUS - dist;
-          const dir = capPoint.sub(triPoint).normalize();
-          dir.y = 0; // walls push sideways only; ground handled separately
-          if (dir.lengthSq() < 1e-6) return;
-          dir.normalize();
-          seg.start.addScaledVector(dir, depth);
-          seg.end.addScaledVector(dir, depth);
-        }
-      },
-    });
+    this.collider.shapecast(this.cast);
     this.feet.x = seg.start.x;
     this.feet.z = seg.start.z;
   }
