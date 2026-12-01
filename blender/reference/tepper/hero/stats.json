@@ -1,0 +1,131 @@
+{
+ "slug": "tepper",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\tepper.blend",
+ "collection": "TEPPER",
+ "children": [
+  "TEPPER_MASSING",
+  "TEPPER_FACADE_SOUTH_WEST",
+  "TEPPER_FACADE_NORTH_EAST",
+  "TEPPER_CORE_ROOFS",
+  "TEPPER_FIXES"
+ ],
+ "objects": 398,
+ "meshObjects": 398,
+ "triangles": 31993,
+ "materials": 17,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_FacadePanel",
+  "MAT_Glass",
+  "MAT_GlassRail",
+  "MAT_GlassVault",
+  "MAT_GreenRoof",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_PVPanel",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlass",
+  "MAT_Void",
+  "MAT_WhiteSteel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassRail",
+  "MAT_GlassVault",
+  "MAT_SpandrelGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_TEPPER": {
+   "name": "SHADOW_TEPPER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 45,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 892,
+   "usedObjects": 45,
+   "boxedObjects": 0,
+   "tris": 892,
+   "ok": true
+  },
+  "COLLIDER_TEPPER": {
+   "name": "COLLIDER_TEPPER",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 398,
+   "smallObjects": "box",
+   "smallBelowM": 48.0,
+   "planarTris": 25218,
+   "steps": [
+    [
+     0.8,
+     25210
+    ],
+    [
+     1.5,
+     25223
+    ],
+    [
+     3.0,
+     22736
+    ],
+    [
+     6.0,
+     19731
+    ],
+    [
+     12.0,
+     16737
+    ],
+    [
+     24.0,
+     13613
+    ],
+    [
+     48.0,
+     6436
+    ]
+   ],
+   "usedObjects": 49,
+   "boxedObjects": 349,
+   "tris": 6436,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 31993,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "TEPPER_MASSING",
+   "ok": true
+  },
+  "SHADOW_TEPPER": {
+   "value": 892,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_TEPPER": {
+   "value": 6436,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

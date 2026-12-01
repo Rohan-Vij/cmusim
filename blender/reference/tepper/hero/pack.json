@@ -1,0 +1,89 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tepper.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tepper.glb",
+ "inputKb": 3091.2,
+ "kb": 760.3,
+ "meshes": 8,
+ "primitives": 17,
+ "tris": 31993,
+ "materials": 17,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_FacadePanel",
+  "MAT_Glass",
+  "MAT_GlassRail",
+  "MAT_GlassVault",
+  "MAT_GreenRoof",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_PVPanel",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlass",
+  "MAT_Void",
+  "MAT_WhiteSteel"
+ ],
+ "input_": {
+  "nodes": 398,
+  "meshes": 386,
+  "primitives": 1074,
+  "tris": 31993,
+  "materials": 17
+ },
+ "proxies": {
+  "COLLIDER_TEPPER": {
+   "role": "collider",
+   "tris": 6436,
+   "primitives": 1
+  },
+  "SHADOW_TEPPER": {
+   "role": "shadow",
+   "tris": 892,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 4,
+  "open": 480,
+  "punched": 954
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 31993,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 17,
+   "was": 17,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 31993,
+   "was": 31993,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_TEPPER",
+   "value": 892,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_TEPPER",
+   "value": 6436,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

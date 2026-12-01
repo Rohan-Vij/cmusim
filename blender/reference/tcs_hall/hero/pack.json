@@ -1,0 +1,104 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tcs_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tcs_hall.glb",
+ "inputKb": 1011.9,
+ "kb": 291.9,
+ "meshes": 8,
+ "primitives": 21,
+ "tris": 9868,
+ "materials": 21,
+ "materialNames": [
+  "MAT_BrownBrick",
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_DarkBrick",
+  "MAT_DarkPanel",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_GlassRail",
+  "MAT_GreyTile",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_Planting",
+  "MAT_RoofMembrane",
+  "MAT_ScreenDark",
+  "MAT_ScreenLight",
+  "MAT_SiteConcrete",
+  "MAT_SpandrelGlass",
+  "MAT_Void",
+  "MAT_WhiteMetal",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 88,
+  "meshes": 77,
+  "primitives": 248,
+  "tris": 9868,
+  "materials": 21
+ },
+ "proxies": {
+  "COLLIDER_TCS_HALL": {
+   "role": "collider",
+   "tris": 3560,
+   "primitives": 1
+  },
+  "SHADOW_TCS_HALL": {
+   "role": "shadow",
+   "tris": 360,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 231,
+   "text": "Carnegie Mellon University"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 53,
+   "text": "TCS HALL"
+  }
+ ],
+ "glassId": {
+  "prims": 4,
+  "open": 170,
+  "punched": 300
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 9868,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 21,
+   "was": 21,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 9868,
+   "was": 9868,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_TCS_HALL",
+   "value": 360,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_TCS_HALL",
+   "value": 3560,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

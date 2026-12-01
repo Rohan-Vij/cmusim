@@ -1,0 +1,60 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tcs_hall.raw.glb",
+ "objects": 90,
+ "triangles": 10152,
+ "materials": 22,
+ "proxies": {
+  "SHADOW_TCS_HALL": {
+   "name": "SHADOW_TCS_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 19,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 360,
+   "usedObjects": 19,
+   "boxedObjects": 0,
+   "tris": 360,
+   "ok": true
+  },
+  "COLLIDER_TCS_HALL": {
+   "name": "COLLIDER_TCS_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 90,
+   "smallObjects": "box",
+   "smallBelowM": 24.0,
+   "planarTris": 10095,
+   "steps": [
+    [
+     1.5,
+     9830
+    ],
+    [
+     3.0,
+     9566
+    ],
+    [
+     6.0,
+     9114
+    ],
+    [
+     12.0,
+     8126
+    ],
+    [
+     24.0,
+     3560
+    ]
+   ],
+   "usedObjects": 27,
+   "boxedObjects": 63,
+   "tris": 3560,
+   "ok": true
+  }
+ },
+ "kb": 1011.9,
+ "ok": true,
+ "slug": "tcs_hall",
+ "command": "export"
+}

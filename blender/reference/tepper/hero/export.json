@@ -1,0 +1,68 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tepper.raw.glb",
+ "objects": 398,
+ "triangles": 31993,
+ "materials": 17,
+ "proxies": {
+  "SHADOW_TEPPER": {
+   "name": "SHADOW_TEPPER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 45,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 892,
+   "usedObjects": 45,
+   "boxedObjects": 0,
+   "tris": 892,
+   "ok": true
+  },
+  "COLLIDER_TEPPER": {
+   "name": "COLLIDER_TEPPER",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 398,
+   "smallObjects": "box",
+   "smallBelowM": 48.0,
+   "planarTris": 25218,
+   "steps": [
+    [
+     0.8,
+     25210
+    ],
+    [
+     1.5,
+     25223
+    ],
+    [
+     3.0,
+     22736
+    ],
+    [
+     6.0,
+     19731
+    ],
+    [
+     12.0,
+     16737
+    ],
+    [
+     24.0,
+     13613
+    ],
+    [
+     48.0,
+     6436
+    ]
+   ],
+   "usedObjects": 49,
+   "boxedObjects": 349,
+   "tris": 6436,
+   "ok": true
+  }
+ },
+ "kb": 3091.2,
+ "ok": true,
+ "slug": "tepper",
+ "command": "export"
+}
