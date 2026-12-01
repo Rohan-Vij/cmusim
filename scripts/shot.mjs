@@ -21,7 +21,9 @@ const port = opt('port', process.env.PORT ?? '5173');
 const [w, h] = opt('size', '960x540').split('x').map(Number);
 const frames = Number(opt('frames', '20'));
 const evalJs = opt('eval', null);
-const owner = `shot:${process.pid}`;
+// Reuse an outer lock (e.g. an agent holding it across rebuild + several shots): RENDER_LOCK_OWNER=<label>
+const owner = process.env.RENDER_LOCK_OWNER || `shot:${process.pid}`;
+const outer = Boolean(process.env.RENDER_LOCK_OWNER);
 
 await acquire(owner);
 let browser;
@@ -47,6 +49,6 @@ try {
   if (status.startsWith('Error')) { console.log(status); failed = true; }
 } finally {
   await browser?.close().catch(() => {});
-  release(owner);
+  if (!outer) release(owner);
 }
 if (failed) process.exit(1);
