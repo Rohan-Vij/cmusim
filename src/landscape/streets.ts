@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import type { Crosswalk, Marking, Streets, XY } from '../data';
 import { finalizeMaterial } from '../render/materials';
-import { sweep } from './lines';
 import { cumLen, drape, freeze, GLSL_NOISE, lodByTile, measureStep, offsetPath, slice, TiledBuilder, type Ground } from './util';
 
 /**
  * Streetscape draped on the terrain: lane / centre / bike / stop-bar lines, parking stall lines,
  * crosswalk bars (continental zebra, ladder, transverse lines), manhole covers + storm drains (all as
  * decals with worn-paint breakup), and 3D curbs along road edges (gutter pan, 15 cm face, top,
- * and a back slope that lifts the sidewalk edge).
+ * and a back slope that lifts the sidewalk edge). Curbs are continuous runs (rounded corner returns
+ * come from the pipeline); at crosswalks and driveway mouths (`drops`) they flare down over FLARE m to
+ * a flush ramp with the tactile pad behind it, and open ends taper into the ground.
  * Every layer is split into 64 m tiles (`streets:<layer>:<i>,<j>`) with tight bounds, so only the
  * tiles in view are drawn; paths are draped adaptively (util.drape) instead of every metre.
  * Paint, decals and curbs are too thin to cast shadows.
@@ -143,17 +144,101 @@ export function buildStreets(streets: Streets, extra: StreetOptions, ground: Gro
 
   // curbs: roadway on the LEFT of the path (u < 0), sidewalk on the right (u > 0)
   const cb = new TiledBuilder();
-  const gutter = new THREE.Color('#a8a49b'), face = new THREE.Color('#bdb8ae'), topC = new THREE.Color('#cbc6bc'), back = new THREE.Color('#c4bfb5');
-  const prof: [number, number][] = [[-0.42, 0.006], [-0.02, 0.012], [0.0, 0.15], [0.03, 0.17], [0.16, 0.17], [0.85, 0.012]];
-  // sweep() wants the profile ordered right -> left (sidewalk -> road)
-  const swept = [...prof].reverse();
-  for (const c of streets.curbs) {
-    const path = drape(c.path, ground);
-    sweep(cb, path, swept, ground, [back, topC, topC, face, gutter]);
-  }
+  for (const c of streets.curbs as CurbRun[]) buildCurb(cb, c, ground);
   const curbMat = finalizeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'hard');
   for (const l of lodByTile('streets:curbs', cb.meshes('streets:curbs', curbMat, false), 'detail')) g.add(l);
   freeze(g, false);
   measureStep('streets', t0);
   return g;
+}
+
+// ---------------------------------------------------------------------------- curbs
+/** streets.json curb run (see pipeline/build_ground.py); `drops` = [s0, s1, kind] arc-length intervals */
+export interface CurbRun { path: XY[]; closed?: boolean; drops?: [number, number, string][] }
+
+/** length of the ramp between full height and a drop, and of the taper at an open end (m) */
+const FLARE = 1.2, TAPER = 0.9;
+const CURB_C = {
+  gutter: new THREE.Color('#a8a49b'), face: new THREE.Color('#bdb8ae'), top: new THREE.Color('#cbc6bc'), back: new THREE.Color('#c4bfb5'),
+};
+const CURB_BANDS = [CURB_C.back, CURB_C.top, CURB_C.top, CURB_C.face, CURB_C.gutter];
+
+/**
+ * Cross-section at raise k (1 = full 15 cm kerb, 0 = dropped flush), right (sidewalk) to left (road):
+ * [lateral offset m, height above the terrain m]. Dropped, the back slope pulls in and sinks so the
+ * tactile pad painted on the ground behind the ramp stays visible.
+ */
+function curbProfile(k: number): [number, number][] {
+  const top = 0.016 + 0.154 * k, face = 0.014 + 0.136 * k;
+  return [[0.3 + 0.55 * k, -0.02 + 0.032 * k], [0.16, top], [0.03, top], [0.0, face], [-0.02, 0.012], [-0.42, 0.006]];
+}
+
+const smooth = (t: number) => { const x = Math.min(Math.max(t, 0), 1); return x * x * (3 - 2 * x); };
+
+/** kerb raise (0..1) at arc length s: drops with smooth flares, tapered open ends */
+function raiseAt(s: number, L: number, drops: [number, number, string][], closed: boolean) {
+  let k = 1;
+  for (const [a, b] of drops) {
+    if (s >= a && s <= b) return 0;
+    k = Math.min(k, smooth((s < a ? a - s : s - b) / FLARE));
+  }
+  if (!closed) k = Math.min(k, smooth(s / TAPER), smooth((L - s) / TAPER));
+  return Math.min(k, 1);
+}
+
+/** offset of a polyline that wraps around (closed: last point == first) */
+function offsetRing(path: XY[], off: number, closed: boolean): XY[] {
+  if (!closed || path.length < 3) return offsetPath(path, off);
+  const n = path.length;
+  const o = offsetPath([path[n - 2], ...path, path[1]], off).slice(1, n + 1);
+  o[n - 1] = o[0];
+  return o;
+}
+
+function buildCurb(gb: TiledBuilder, c: CurbRun, ground: Ground) {
+  const closed = Boolean(c.closed) && c.path.length > 2;
+  const src = closed && (c.path[0][0] !== c.path[c.path.length - 1][0] || c.path[0][1] !== c.path[c.path.length - 1][1]) ? [...c.path, c.path[0]] : c.path;
+  const draped = drape(src, ground);
+  if (draped.length < 2) return;
+  const drops = c.drops ?? [];
+  // add stations through the flares and end tapers so the height ramps are smooth
+  const cum = cumLen(draped), L = cum[cum.length - 1];
+  const extra: number[] = [];
+  const ramp = (a: number, b: number) => { const n = Math.ceil((b - a) / 0.2); for (let q = 0; q <= n; q++) extra.push(a + ((b - a) * q) / n); };
+  for (const [a, b] of drops) { ramp(a - FLARE, a); ramp(b, b + FLARE); }
+  if (!closed) { ramp(0, TAPER); ramp(L - TAPER, L); }
+  const st = [...cum, ...extra.filter((v) => v > 0 && v < L)].sort((x, y) => x - y);
+  const path: XY[] = [], ss: number[] = [];
+  let seg = 1;
+  for (const v of st) {
+    if (ss.length && v - ss[ss.length - 1] < 0.02) continue;
+    while (seg < cum.length - 1 && cum[seg] < v) seg++;
+    const a = draped[seg - 1], b = draped[seg];
+    const f = Math.min(Math.max((v - cum[seg - 1]) / (cum[seg] - cum[seg - 1] || 1), 0), 1);
+    path.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+    ss.push(v);
+  }
+  if (closed) { path[path.length - 1] = path[0]; }
+  const n = path.length;
+  if (n < 2) return;
+  const ks = ss.map((v) => raiseAt(v, L, drops, closed));
+  const profs = ks.map(curbProfile);
+  const P = profs[0].length;
+  // per profile point: offset polylines at the full-kerb and dropped offsets, blended per station
+  const offs = new Map<number, XY[]>();
+  const offAt = (u: number) => { let o = offs.get(u); if (!o) { o = offsetRing(path, u, closed); offs.set(u, o); } return o; };
+  const full = curbProfile(1), flat = curbProfile(0);
+  const V = (i: number, k: number): number[] => {
+    const u = profs[i][k][0];
+    const a = offAt(full[k][0])[i], b = offAt(flat[k][0])[i];
+    const t = full[k][0] === flat[k][0] ? 0 : (u - full[k][0]) / (flat[k][0] - full[k][0]);
+    const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+    return [x, ground(x, y) + profs[i][k][1], -y];
+  };
+  for (let i = 0; i < n - 1; i++) {
+    for (let k = 0; k < P - 1; k++) {
+      // profile runs right -> left over the top: (i,k),(i+1,k),(i+1,k+1),(i,k+1) is CCW from outside
+      gb.quad(V(i, k), V(i + 1, k), V(i + 1, k + 1), V(i, k + 1), CURB_BANDS[k]);
+    }
+  }
 }
