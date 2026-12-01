@@ -37,7 +37,16 @@ defects fixed, glb loads in the app, a collision walk stops at a wall, and one e
 C6 runs after C2 (both touch ground generation). After C6 come more building lanes and landscape areas for the main campus.
 
 ## Architecture after perf-pass
-_(fill in when Phase A finishes)_
+Phase A finished at ~10:00 (run wf_5bccbbe6-430; regression re-verify on 28ddc8b passed). See ARCHITECTURE.md (strict
+`npm run check:arch` passes). In short:
+- Heroes: one manifest per building in `data/heroes/<slug>.json`. HeroManager streams LODs; per-source collider BVHs build in a
+  worker. Kit (`scripts/hero.mjs`, `tools/skills/hero-building`): export with SHADOW_/COLLIDER_ proxies → pack → manifest
+  (refuses unpacked models unless `--allow-unpacked`). Lidar thresholds live in `blender/scripts/kit/common.py`.
+- On the kit: Tepper (shadow 892 / collider 6,436 tris), TCS, Warner onwards. Not yet: CIC, Hamburg (kit box colliders block
+  doorways/sidewalk, so they stay on the old export), Gates+Hillman, Newell-Simon, Purnell.
+- Render: lazy chunks for debug, SMAA/GTAO, perf tools; main chunk 1,030 kB (budget 1,058 kB). `warmup()` dispatches
+  `cmusim:warmup`. NaN guard in ground bump + bloom/output.
+- Real-GPU fps (before → after): low 21 → 48, medium 11 → 23; cold load 143 s → 14 s.
 
 ## Status log
 - 23:45: perf-pass running (profiling). Blender helpers and the model-buildings workflow committed. Backlog written.

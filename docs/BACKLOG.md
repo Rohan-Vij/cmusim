@@ -22,7 +22,11 @@ Overnight run started 2026-11-30 ~23:45; the user is back 2026-12-01 09:00 PST. 
 - Blank frame at quality=high at the Forbes spawn: NaN in the ground shader's CM_DETAIL 2 path, spread by bloom.
 - Bench misses compiles that land after its warm-up window; GPU-bound frames stutter in two bands (~18 ms, then ~1 s stalls).
 - ARCHITECTURE.md is stale (18 "Planned" entries now exist); the 'cmusim:warmup' event isn't dispatched when pipeline.warmup exists.
-  (The perf-pass fix round is addressing these; check its final verdicts.)
+  (Fixed by the perf-pass fix round, 10:00: blank frame, warmup event, ARCHITECTURE, CIC manifest, Tepper+TCS on the kit.)
+- Still open after perf-pass: the kit's box colliders fill doorways and sidewalks on CIC and Hamburg, so it needs better
+  simplification for non-convex parts. Then re-pack CIC, Hamburg, Gates+Hillman, Newell-Simon and Purnell.
+- Lidar tree t396 stands in the Forbes Ave roadway about 5 m in front of the default spawn: filter lidar trees inside carriageways.
+- main.ts uses deprecated THREE.Clock (switch to THREE.Timer). Production hook for characters is documented only, not coded.
 
 ## Known gaps / ideas
 - Landscape schema still lacks: dumpsters, gate arms, standpipes, court nets, pavement arrows/symbols, stepped terrain for vertical retaining walls.
