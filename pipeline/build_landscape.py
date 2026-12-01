@@ -48,12 +48,21 @@ Every field marked ? is optional; old specs stay valid.
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
 Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover.
+Every output feature (surface, line, step, ramp, marking, crosswalk, object) carries its source `area`.
 Exit code 1 on validation errors (warnings don't fail).
+
+  uv run python build_landscape.py                  # validate all specs, write public/data/landscape.json + trees.json
+  uv run python build_landscape.py --check <area>   # validate one spec only, write nothing
+  uv run python build_landscape.py --out <dir>      # write the outputs to <dir> instead
+  --raw <dir> (or env CMUSIM_RAW): where trees.json (lidar trees) is read from (default data/raw)
 """
+import argparse
 import json
 import math
+import os
 import re
 import sys
+from pathlib import Path
 
 import shapely
 from shapely.geometry import LineString, Point, Polygon
@@ -522,6 +531,10 @@ def validate(spec, buildings, rep):
         bad = [w for w in s.get("what", []) if w not in ("markings", "crosswalks", "curbs", "fixtures")]
         if bad:
             rep.err(f"{ctx}: what {bad} not in markings/crosswalks/curbs/fixtures")
+    # area identity survives the merge (additive field; the renderer can group / stream by area)
+    for items in out.values():
+        for item in items:
+            item["area"] = spec["area"]
     return out
 
 
@@ -569,14 +582,22 @@ def apply_tree_edits(trees, spec, rep):
 KEYS = ("surfaces", "lines", "steps", "ramps", "markings", "crosswalks", "objects")
 
 
-def main(only=None):
-    raw_trees = RAW / "trees.json"
+def main(only=None, out_dir=None, raw_dir=None):
+    """Validate every spec (or just area `only`, writing nothing) and merge them into `out_dir`."""
+    raw_dir = Path(raw_dir or os.environ.get("CMUSIM_RAW") or RAW)
+    out_dir = Path(out_dir or OUT)
+    raw_trees = raw_dir / "trees.json"
     trees = json.loads(raw_trees.read_text())["trees"] if raw_trees.exists() else []
     buildings = load_buildings()
     merged = {k: [] for k in KEYS}
     merged["areas"] = []
     failed = False
     specs = sorted(LANDSCAPE_DIR.glob("*.json")) if LANDSCAPE_DIR.exists() else []
+    if only is not None:
+        specs = [p for p in specs if p.stem == only or json.loads(p.read_text(encoding="utf-8")).get("area") == only]
+        if not specs:
+            print(f"no spec for area {only!r} in {LANDSCAPE_DIR}")
+            return False
     for path in specs:
         spec = json.loads(path.read_text(encoding="utf-8"))
         spec.setdefault("area", path.stem)
@@ -593,11 +614,20 @@ def main(only=None):
         for e in rep.errors:
             print(f"  ERROR: {e}")
         failed |= bool(rep.errors)
-    (OUT / "landscape.json").write_text(json.dumps(merged, separators=(",", ":")))
-    (OUT / "trees.json").write_text(json.dumps({"source": "lidar CHM + landscape specs", "trees": trees}, separators=(",", ":")))
-    print(f"landscape: {len(specs)} spec(s); {len(trees)} trees after edits")
+    if only is not None:
+        print(f"check {only}: {'FAILED' if failed else 'ok'} (nothing written)")
+        return not failed
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "landscape.json").write_text(json.dumps(merged, separators=(",", ":")))
+    (out_dir / "trees.json").write_text(json.dumps({"source": "lidar CHM + landscape specs", "trees": trees}, separators=(",", ":")))
+    print(f"landscape: {len(specs)} spec(s); {len(trees)} trees after edits -> {out_dir}")
     return not failed
 
 
 if __name__ == "__main__":
-    sys.exit(0 if main() else 1)
+    ap = argparse.ArgumentParser(description="Validate + merge data/landscape/*.json")
+    ap.add_argument("--check", metavar="AREA", help="validate one area's spec only; write nothing")
+    ap.add_argument("--out", metavar="DIR", help=f"output directory (default {OUT})")
+    ap.add_argument("--raw", metavar="DIR", help="raw data directory holding trees.json (default data/raw or $CMUSIM_RAW)")
+    a = ap.parse_args()
+    sys.exit(0 if main(only=a.check, out_dir=a.out, raw_dir=a.raw) else 1)
