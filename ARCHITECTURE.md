@@ -92,7 +92,9 @@ Terrain, buildings, models
 - `src/player.ts`: first-person walk/fly controller, capsule collision against a BVH, terrain following.
 
 Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
-- `src/groundcover.ts`: ground class map (4096² over the whole terrain: ≈0.24 m/px since the map expansion) and the procedural ground shader.
+- `src/groundcover.ts`: ground class map (4096² RGBA8 over the whole terrain, ≈0.24 m/px: slot, pattern angle, exact
+  distance to the nearest class edge and the slot across it) and the procedural ground shader, which rebuilds a
+  signed distance per pixel for anti-aliased edges at any angle (soil gaps at lawn edges, seams between pavings).
 - `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`).
@@ -104,7 +106,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
 - `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
-- `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain.
+- `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain. Curbs are
+  continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways) with flared ramps.
 - `src/landscape/util.ts`: shared geometry helpers (rings, hashing, ground sampling, 64 m tiling).
 
 Rendering

@@ -46,7 +46,10 @@ export interface Building {
 export interface Meta {
   origin: { lat: number; lon: number };
   elevOffset: number;
+  /** largest distance from the origin to an AOI edge (m) */
   halfSize: number;
+  /** the AOI rectangle in local metres (centre and half-extents); absent in data from before the map expansion */
+  aoi?: { center: [number, number]; half: [number, number] };
   lidar: string;
   terrain: {
     file: string; nx: number; ny: number; cell: number; x0: number; y0: number; min: number; max: number; source: string;
@@ -76,6 +79,8 @@ export interface Tree {
   kind: 'deciduous' | 'conifer' | 'ornamental';
   species?: string | null;
   form?: TreeForm;
+  /** string lights (read by src/landscape/trees.ts); null takes them off */
+  lights?: { style?: 'wrap' | 'canopy'; colour?: string; density?: number } | null;
 }
 
 export interface Surface {
@@ -125,7 +130,8 @@ export interface Streets {
   roads: { id: number; name: string; cls: string; width: number; lanes: [number, number]; path: XY[] }[];
   markings: Marking[];
   crosswalks: Crosswalk[];
-  curbs: { path: XY[] }[];
+  /** closed loops and kerb drops (arc lengths in m) from pipeline/build_ground.py; see CurbRun in src/landscape/streets.ts */
+  curbs: { path: XY[]; closed?: boolean; drops?: [number, number, string][] }[];
   fixtures: { type: 'manhole' | 'drain'; x: number; y: number; heading: number }[];
 }
 

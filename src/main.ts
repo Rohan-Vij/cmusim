@@ -293,6 +293,8 @@ async function main() {
   Object.defineProperty(api, 'debug', { get: () => debug, enumerable: true });
   api.loadDebug = loadDebug;
   (window as unknown as Record<string, unknown>).cmusim = api;
+  // feedback tagging tool (own chunk): G / middle-click pins what is under the crosshair, L lists tags
+  void import('./feedback').then((m) => m.installFeedback(api));
   if (bench) {
     overlay.hidden = true;
     void perf.runBench(api, () => { overlay.hidden = false; });
