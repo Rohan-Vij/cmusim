@@ -9,6 +9,7 @@ Coordinates are the shared local frame (metres). Use eye height = ground + 1.6 f
 from REF_terrain or ref.json). WORKBENCH (default) is fast and shows materials' base colours; EEVEE for lighting.
 `--hide-ref` hides the REF collection (lidar points etc.) except REF_terrain. Never saves the .blend.
 """
+import math
 import sys
 
 import bpy
@@ -38,6 +39,24 @@ if "--hide-ref" in argv and "REF" in bpy.data.collections:
     for o in bpy.data.collections["REF"].objects:
         o.hide_render = o.name != "REF_terrain"
 engine = arg("--engine", "WORKBENCH").upper()
+if engine != "WORKBENCH":
+    # temporary daylight for EEVEE (the .blend is never saved): sky-coloured world + an afternoon sun
+    world = bpy.data.worlds.new("RV_World")
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value = (0.55, 0.68, 0.85, 1.0)
+    bg.inputs["Strength"].default_value = 0.6
+    scene.world = world
+    sun = bpy.data.objects.new("RV_Sun", bpy.data.lights.new("RV_Sun", "SUN"))
+    sun.data.energy = 3.2
+    sun.data.angle = 0.03
+    sun.rotation_euler = (math.radians(50), 0, math.radians(215))
+    scene.collection.objects.link(sun)
+    for o in scene.objects:
+        if o.type == "LIGHT" and o is not sun:
+            o.hide_render = True
+    scene.view_settings.view_transform = "AgX" if "AgX" in [i.identifier for i in scene.view_settings.bl_rna.properties["view_transform"].enum_items] else "Filmic"
+    scene.view_settings.exposure = -0.9
 scene.render.engine = "BLENDER_WORKBENCH" if engine == "WORKBENCH" else "BLENDER_EEVEE_NEXT" if hasattr(bpy.types, "EEVEE_NEXT") else "BLENDER_EEVEE"
 if engine == "WORKBENCH":
     sh = scene.display.shading
