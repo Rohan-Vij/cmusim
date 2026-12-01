@@ -96,7 +96,7 @@ async function main() {
   if (params.has('debug')) debug.toggle(true);
 
   // weather: the live Open-Meteo answer may arrive after boot; update the line when it does
-  const sep = (label: string) => label.replace(/\s*·\s*/g, ' | ');
+  const sep = (label: string) => label.replace(/^Weather:\s*/i, '').replace(/\s*·\s*/g, ' | ');
   const wx = boot.log('weather', env.live ? 'Open-Meteo | live sync for 40.4443 N, 79.9436 W | waiting' : `manual | ${sep(env.label)}`);
   if (env.live) {
     let tries = 0;
