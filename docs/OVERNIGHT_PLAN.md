@@ -74,3 +74,12 @@ Phase A finished at ~10:00 (run wf_5bccbbe6-430; regression re-verify on 28ddc8b
   User reports lag (esp. flying) and white far buildings. Launched fps-cuts (wf_0f372e75-994) from main bcb38b5 with the user's
   picks: shadow throttle + no plant casters, lean shaders at low/medium, tree impostors + no plants/grass at low and while
   flying, cheap cloud dome, coloured far hero shells (cause: LOD1 shell baked from the colourless SHADOW_ proxy).
+- ~11:05 PAUSED at the user's request (machine hibernating). Stopped: model-buildings wf_c92f56f7-262 (Smith in fix/export,
+  Morewood E-Tower in facades, Morewood Gardens started), Phase C wf_86668fb9-371 (all 6 merged; was in verify), fps-cuts
+  wf_0f372e75-994 (5 packages mid-build in .cmusim-wt/fps-*, uncommitted work lives in those worktrees). Resume each with
+  Workflow({scriptPath, resumeFromRunId}); finished agents replay from cache, interrupted ones restart and find their worktree.
+- Resumed after hibernate. Killed ~14 orphaned agent vite servers + 2 headless shots (free RAM 2.0 → 4.6 GB). fps-cuts and
+  Phase C resumed from cache. model-buildings could NOT resume (cache keys missed from Gates onward, it began re-modeling
+  finished buildings; stopped within a minute, no files touched). New run wf_cb051c80-022 with only the remaining buildings:
+  Smith (skip to fix/export), E-Tower (continue facades), Gardens (continue massing), Scott, Wean, Doherty, Hamerschlag,
+  Roberts, Cohon UC. Monitor now also alarms when free RAM < 1.2 GB.
