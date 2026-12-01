@@ -292,12 +292,22 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
     meshes.push(km);
   }
   if (hedges.length) {
-    const g = mergeIndexed(hedges);
-    const hm = new THREE.Mesh(g, foliageMaterial({ leafScale: 7, sway: 0.0, clump: 0.9 }));
-    hm.castShadow = hm.receiveShadow = true;
-    hm.name = 'lines:hedges';
-    meshes.push(hm);
-    colliders.push(hm);
+    // one mesh per hedge with its origin at the hedge's base, so the pipeline's foliage wind sway
+    // (height above the object origin) bends the top, not the whole hedge by its terrain elevation
+    const mat = foliageMaterial({ leafScale: 7, clump: 0.9 });
+    for (const g of hedges) {
+      g.computeBoundingBox();
+      const bb = g.boundingBox!;
+      const o = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y + 0.1, (bb.min.z + bb.max.z) / 2);
+      g.translate(-o.x, -o.y, -o.z);
+      g.computeBoundingSphere();
+      const hm = new THREE.Mesh(g, mat);
+      hm.position.copy(o);
+      hm.castShadow = hm.receiveShadow = true;
+      hm.name = 'lines:hedge';
+      meshes.push(hm);
+      colliders.push(hm);
+    }
   }
   if (chain.length) {
     const g = mergeIndexed(chain);

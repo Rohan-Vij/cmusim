@@ -117,7 +117,8 @@ function makeUniforms(o: FoliageOptions) {
   return {
     uTime: envUniforms.uTime,
     uWind: envUniforms.uWind,
-    uSway: { value: o.sway ?? 0.04 },
+    // wind sway is applied by finalizeMaterial('foliage') (render pipeline); this is extra, off by default
+    uSway: { value: o.sway ?? 0 },
     uLeafScale: { value: o.leafScale ?? 2.2 },
     uClump: { value: o.clump ?? 1 },
     uTwig: { value: new THREE.Color(o.twig ?? '#776a5e') },

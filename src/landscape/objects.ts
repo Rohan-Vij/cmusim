@@ -211,7 +211,7 @@ const OBJECTS: Record<string, Builder> = {
     const h = o.height ?? 11, c = '#6a5440';
     k.cyl(0.12, 0.16, h, c, 0, -0.3, 0, 8);
     k.box(2.4, 0.1, 0.12, c, 0, h - 0.8, 0);
-    for (const x of [-1.05, 0, 1.05]) k.cyl(0.04, 0.05, 0.16, '#d8d4cc', x, h - 0.75, 0, 6);
+    for (const x of [-1.05, 0, 1.05]) k.cyl(0.04, 0.05, 0.16, '#c9c4bb', x, h - 0.75, 0, 6);
     k.cyl(0.25, 0.25, 0.9, '#7d8487', 0, h - 3.4, 0.3, 10);
     k.bar(V(0, h - 3, 0), V(0, h - 2.6, -1.8), 0.04, GALV, 5);
     k.box(0.3, 0.1, 0.5, '#7d8487', 0, h - 2.62, -2.0);
@@ -421,7 +421,7 @@ const OBJECTS: Record<string, Builder> = {
   },
   tent: (k, o) => {
     const [w, d, h] = o.size ?? [3, 3, 2.6];
-    for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) k.box(0.05, h, 0.05, '#d8d8d8', x, h / 2, z);
+    for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) k.box(0.05, h, 0.05, '#c6c6c6', x, h / 2, z);
     k.add(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1, true).rotateY(Math.PI / 4).scale(w, Math.min(w, d) * 0.3, d).translate(0, h + Math.min(w, d) * 0.15, 0), o.colour ?? '#f2f2ee');
     for (const s of [-1, 1]) { k.box(w, 0.25, 0.01, o.colour ?? '#f2f2ee', 0, h - 0.12, s * d / 2); k.box(0.01, 0.25, d, o.colour ?? '#f2f2ee', s * w / 2, h - 0.12, 0); }
   },
@@ -542,9 +542,22 @@ export function objectMaterials(): Record<PartKind, THREE.Material> {
     hard: landscapeMaterial('object'),
     emissive: finalizeMaterial(emissive, 'emissive'),
     glass: finalizeMaterial(glass, 'glass'),
-    foliage: foliageMaterial({ leafScale: 6, sway: 0.02 }),
+    foliage: foliageMaterial({ leafScale: 6 }),
   };
   return mats;
+}
+
+/** Object-space light positions (three coords, before heading rotation) for types that light the ground. */
+export function lampHeads(o: LandObject): THREE.Vector3[] | null {
+  switch (o.type) {
+    case 'lamp': return [V(0, (o.height ?? 3.8) + 0.33, 0)];
+    case 'lamp_double': { const y = (o.height ?? 4.2) - 0.12; return [V(-0.6, y, 0), V(0.6, y, 0)]; }
+    case 'light_post_tall': return [V(0, (o.height ?? 9) + 0.71, -2.55)];
+    case 'bollard_light': return [V(0, 0.82, 0)];
+    case 'field_light': return [V(0, (o.height ?? 24) + 1.0, -0.45)];
+    case 'utility_pole': return [V(0, (o.height ?? 11) - 2.68, -2.0)];
+    default: return null;
+  }
 }
 
 /** Instanced objects (one InstancedMesh per type+params per material kind) + merged colliders. */
@@ -570,7 +583,14 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
       matrices.forEach((mm, i) => inst.setMatrixAt(i, mm));
       inst.castShadow = kind !== 'glass' && kind !== 'emissive';
       inst.receiveShadow = kind !== 'emissive';
-      inst.name = `objects:${key}:${kind}`;
+      // The emissive part carries the plain `objects:<type>` name (render pipeline looks lamps up by it)
+      // and, for light sources, `userData.lampHeads` = light positions in object space.
+      inst.name = kind === 'emissive' ? `objects:${items[0].type}` : `objects:${items[0].type}:${kind}`;
+      inst.userData.objectKey = key;
+      if (kind === 'emissive') {
+        const heads = lampHeads(items[0]);
+        if (heads) inst.userData.lampHeads = heads;
+      }
       inst.computeBoundingSphere();
       group.add(inst);
     }

@@ -522,6 +522,8 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           float det = dot(sx, R1) * faceDirection;
           vec3 grad = sign(det) * (dH.x * R1 + dH.y * R2);
           normal = normalize(abs(det) * normal - grad);
+          // runs after the render pipeline's ground block: keep glossy classes (water) glossy
+          if (gRough < 0.5) roughnessFactor = min(roughnessFactor, gRough);
         }`);
   };
   mat.customProgramCacheKey = () => 'cmusim-ground-v1';

@@ -342,8 +342,8 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     const key = `${form}:${variant}`;
     (buckets.get(key) ?? buckets.set(key, []).get(key)!).push({ t, sp, leaf, colour, bark, form, variant });
   }
-  const crownMat = foliageMaterial({ thinning: true, leafScale: 3.0, sway: 0.03 });
-  const crownDepth = foliageDepthMaterial({ thinning: true, leafScale: 3.0, sway: 0.03 });
+  const crownMat = foliageMaterial({ thinning: true, leafScale: 3.0 });
+  const crownDepth = foliageDepthMaterial({ thinning: true, leafScale: 3.0 });
   const woodMat = finalizeMaterial(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, flatShading: true }), 'trunk');
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
   for (const [key, items] of buckets) {

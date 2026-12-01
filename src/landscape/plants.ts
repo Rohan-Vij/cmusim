@@ -200,8 +200,8 @@ export class PlantScatter {
         }
       }
     }
-    const leafMat = foliageMaterial({ thinning: true, leafScale: 9, sway: 0.08, side: THREE.DoubleSide, clump: 0.7, twig: "#6e6156" });
-    const leafDepth = foliageDepthMaterial({ thinning: true, leafScale: 9, sway: 0.08, side: THREE.DoubleSide });
+    const leafMat = foliageMaterial({ thinning: true, leafScale: 9, side: THREE.DoubleSide, clump: 0.7, twig: "#6e6156" });
+    const leafDepth = foliageDepthMaterial({ thinning: true, leafScale: 9, side: THREE.DoubleSide });
     const geoCache = new Map<string, ReturnType<PlantDef['build']>>();
     const chunkMap = new Map<string, { centre: THREE.Vector3; meshes: THREE.Object3D[] }>();
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);

@@ -123,7 +123,8 @@ export class GrassRing {
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
     };
     mat.customProgramCacheKey = () => 'cmusim-grass-ring';
-    this.mesh = new THREE.Mesh(geo, finalizeMaterial(mat, 'foliage'));
+    // 'ground' kind: wet / snow response like the lawn under it, and no instance-less foliage sway
+    this.mesh = new THREE.Mesh(geo, finalizeMaterial(mat, 'ground'));
     this.mesh.frustumCulled = false;
     this.mesh.receiveShadow = true;
     this.mesh.castShadow = false;
