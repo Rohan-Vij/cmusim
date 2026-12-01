@@ -419,19 +419,19 @@ export const CM_ARCH_LIGHT = /* glsl */ `
     float fl = floor( fz ), fy = fract( fz );
     vec2 room = floor( vCmW.xz / 3.2 );
     float h = cmHash13( vec3( room, fl ) );
-    float on = step( 0.32, h );
+    float on = step( 0.55, h );
     vec3 col = mix( vec3( 1.0, 0.76, 0.5 ), vec3( 0.82, 0.9, 1.0 ), step( 0.86, cmHash13( vec3( room + 7.0, fl ) ) ) );
     float ceiling = smoothstep( 0.78, 0.88, fy ) * ( 1.0 - smoothstep( 0.9, 0.96, fy ) );
     float body = 0.5 + 0.5 * smoothstep( 0.1, 0.85, fy );
     float slab = 1.0 - cmBox( fy, 0.0, 0.05, 0.01 );
-    float level = on * slab * ( body + 1.6 * ceiling ) * ( 0.7 + 0.6 * h );
+    float level = on * slab * ( 0.35 * body + 0.5 * ceiling ) * ( 0.6 + 0.5 * h );
     #ifdef CM_ARCH_ATRIUM
       on = 1.0;
       col = vec3( 1.0, 0.84, 0.64 );
-      level = 0.9 + 0.5 * smoothstep( 0.0, 1.0, ( vCmW.y - uArchGround ) / 30.0 );
+      level = 0.32 + 0.18 * smoothstep( 0.0, 1.0, ( vCmW.y - uArchGround ) / 30.0 );
     #endif
-    cmEmit += col * level * archNight * 2.2;
-    diffuseColor.rgb *= 1.0 - 0.55 * archNight * on; // the glow, not the sky reflection, should read at night
+    cmEmit += col * level * archNight * 0.65;
+    diffuseColor.rgb *= 1.0 - 0.35 * archNight * on; // the glow, not the sky reflection, should read at night
   #elif CM_KIND == 1
     vec3 wash = vec3( 0.0 );
     vec2 nXZ = cmN.xz + vec2( 1e-4 );
@@ -441,19 +441,19 @@ export const CM_ARCH_LIGHT = /* glsl */ `
       vec3 d = vCmW - L.xyz;
       if ( d.y < - 0.3 || d.y > 20.0 ) continue;
       float horiz = length( d.xz );
-      float spread = 0.7 + d.y * 0.3;                  // cone widens with height
+      float spread = 0.6 + d.y * 0.22;                  // cone widens with height
       float cone = exp( - ( horiz * horiz ) / ( spread * spread ) );
-      float fall = exp( - d.y / 10.0 ) * smoothstep( - 0.3, 0.5, d.y );
+      float fall = exp( - d.y / 7.0 ) * smoothstep( - 0.3, 0.5, d.y );
       float facing = clamp( dot( normalize( nXZ ), normalize( - d.xz + vec2( 1e-4 ) ) ), 0.0, 1.0 );
       wash += vec3( cone * fall * ( 0.3 + 0.7 * facing ) * L.w );
     }
-    cmEmit += diffuseColor.rgb * uArchWarm * wash * archNight * 3.2;
+    cmEmit += diffuseColor.rgb * uArchWarm * wash * archNight * 1.0;
     // soffits, canopy and arcade ceilings: recessed downlights on a 1.8 m grid
     float under = smoothstep( - 0.55, - 0.85, cmN.y );
     if ( under > 0.0 ) {
       vec2 g = fract( vCmW.xz / 1.8 ) - 0.5;
       float spot = 1.0 - smoothstep( 0.05, 0.12, length( g ) );
-      cmEmit += uArchWarm * ( spot * 7.0 + 0.3 ) * under * archNight;
+      cmEmit += uArchWarm * ( spot * 2.5 + 0.08 ) * under * archNight;
     }
   #endif
   }
