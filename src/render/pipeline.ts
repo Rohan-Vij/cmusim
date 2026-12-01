@@ -203,6 +203,9 @@ export class RenderPipeline {
     const out: THREE.Vector3[] = [];
     const m = new THREE.Matrix4();
     this.scene.traverse((o) => {
+      // architectural fixtures of hero buildings (src/render/archLighting.ts): world-space points
+      const pts = o.userData.lightPoints as THREE.Vector3[] | undefined;
+      if (pts?.length) { for (const p of pts) out.push(p.clone()); return; }
       const im = o as THREE.InstancedMesh;
       if (!im.isInstancedMesh) return;
       // Light sources describe their own heads (object-space offsets) in userData.lampHeads

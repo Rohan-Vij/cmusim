@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { envUniforms } from '../env';
 import {
-  CM_EMIT, CM_FACADE, CM_FOLIAGE, CM_FRAG_PARS, CM_GLASS, CM_GROUND, CM_HARD, CM_IBL_SCALE, CM_KIND_IDS,
+  CM_ARCH_LIGHT, CM_EMIT, CM_FACADE, CM_FOLIAGE, CM_FRAG_PARS, CM_GLASS, CM_GROUND, CM_HARD, CM_IBL_SCALE, CM_KIND_IDS,
   CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER,
 } from './shaderchunks';
 
@@ -105,7 +105,7 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
 
     let fs = shader.fragmentShader;
     fs = inject(fs, '#include <common>', CM_FRAG_PARS);
-    fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + CM_WEATHER);
+    fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + CM_ARCH_LIGHT + CM_WEATHER);
     fs = inject(fs, '#include <emissivemap_fragment>', CM_EMIT);
     fs = inject(fs, '#include <lights_physical_fragment>', CM_SPECULAR);
     fs = inject(fs, '#include <lights_fragment_maps>', CM_IBL_SCALE);

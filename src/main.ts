@@ -8,6 +8,7 @@ import { buildLandscape } from './landscape';
 import { loadModels } from './models';
 import { env, syncEnvUniforms } from './env';
 import { buildCollider, Player } from './player';
+import { lightHeroBuilding } from './render/archLighting';
 import { RenderPipeline } from './render/pipeline';
 import { Terrain } from './terrain';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
@@ -62,6 +63,8 @@ async function main() {
   const parts = data.buildings.reduce((n, b) => n + b.parts.length, 0);
   boot.log('osm', `**${fmt(data.buildings.length)}** buildings, ${fmt(parts)} parts | heights from OSM and lidar`);
   for (const m of models) {
+    const fixtures = lightHeroBuilding(m.root, m.building, terrain);
+    if (fixtures) scene.add(fixtures);
     let tris = 0;
     m.root.traverse((o) => {
       const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;

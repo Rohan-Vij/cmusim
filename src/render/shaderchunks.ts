@@ -90,6 +90,13 @@ uniform float uDetail;
 uniform float uSeason;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
+#ifdef CM_ARCH
+  uniform vec4 uArchLights[ CM_ARCH_MAX ]; // uplight fixtures: xyz world, w intensity
+  uniform float uArchCount;
+  uniform float uArchGround;               // world y of the lowest ground under the building
+  uniform float uArchFloorH;               // floor-to-floor height (m) for lit-interior rhythm
+  uniform vec3 uArchWarm;                  // fixture colour (linear)
+#endif
 #ifdef CM_PROC_FACADE
   flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
   varying float vCmWallH;
@@ -394,6 +401,64 @@ export const CM_GLASS = /* glsl */ `
   cmPorosity = 0.0;
   cmWetRough = 0.05;
 }
+`;
+
+/**
+ * Architectural night lighting for hand-built hero buildings (src/render/archLighting.ts sets the
+ * CM_ARCH define + uniforms on a model's materials). Glass: lit interiors floor by floor (rooms on/off,
+ * ceiling light strips, slab edges; atrium glass fully lit). Facade: warm uplight wash from fixtures
+ * at the base, and recessed downlights in soffits / canopy undersides.
+ */
+export const CM_ARCH_LIGHT = /* glsl */ `
+#ifdef CM_ARCH
+{
+  float archNight = smoothstep( 0.15, 0.6, uNight );
+  if ( archNight > 0.001 ) {
+  #if CM_KIND == 5
+    float fz = ( vCmW.y - uArchGround ) / uArchFloorH;
+    float fl = floor( fz ), fy = fract( fz );
+    vec2 room = floor( vCmW.xz / 3.2 );
+    float h = cmHash13( vec3( room, fl ) );
+    float on = step( 0.32, h );
+    vec3 col = mix( vec3( 1.0, 0.76, 0.5 ), vec3( 0.82, 0.9, 1.0 ), step( 0.86, cmHash13( vec3( room + 7.0, fl ) ) ) );
+    float ceiling = smoothstep( 0.78, 0.88, fy ) * ( 1.0 - smoothstep( 0.9, 0.96, fy ) );
+    float body = 0.5 + 0.5 * smoothstep( 0.1, 0.85, fy );
+    float slab = 1.0 - cmBox( fy, 0.0, 0.05, 0.01 );
+    float level = on * slab * ( body + 1.6 * ceiling ) * ( 0.7 + 0.6 * h );
+    #ifdef CM_ARCH_ATRIUM
+      on = 1.0;
+      col = vec3( 1.0, 0.84, 0.64 );
+      level = 0.9 + 0.5 * smoothstep( 0.0, 1.0, ( vCmW.y - uArchGround ) / 30.0 );
+    #endif
+    cmEmit += col * level * archNight * 2.2;
+    diffuseColor.rgb *= 1.0 - 0.55 * archNight * on; // the glow, not the sky reflection, should read at night
+  #elif CM_KIND == 1
+    vec3 wash = vec3( 0.0 );
+    vec2 nXZ = cmN.xz + vec2( 1e-4 );
+    for ( int i = 0; i < CM_ARCH_MAX; i ++ ) {
+      if ( float( i ) >= uArchCount ) break;
+      vec4 L = uArchLights[ i ];
+      vec3 d = vCmW - L.xyz;
+      if ( d.y < - 0.3 || d.y > 20.0 ) continue;
+      float horiz = length( d.xz );
+      float spread = 0.7 + d.y * 0.3;                  // cone widens with height
+      float cone = exp( - ( horiz * horiz ) / ( spread * spread ) );
+      float fall = exp( - d.y / 10.0 ) * smoothstep( - 0.3, 0.5, d.y );
+      float facing = clamp( dot( normalize( nXZ ), normalize( - d.xz + vec2( 1e-4 ) ) ), 0.0, 1.0 );
+      wash += vec3( cone * fall * ( 0.3 + 0.7 * facing ) * L.w );
+    }
+    cmEmit += diffuseColor.rgb * uArchWarm * wash * archNight * 3.2;
+    // soffits, canopy and arcade ceilings: recessed downlights on a 1.8 m grid
+    float under = smoothstep( - 0.55, - 0.85, cmN.y );
+    if ( under > 0.0 ) {
+      vec2 g = fract( vCmW.xz / 1.8 ) - 0.5;
+      float spot = 1.0 - smoothstep( 0.05, 0.12, length( g ) );
+      cmEmit += uArchWarm * ( spot * 7.0 + 0.3 ) * under * archNight;
+    }
+  #endif
+  }
+}
+#endif
 `;
 
 /** wetness, puddles (with rain ripples), snow; applied after the kind block */
