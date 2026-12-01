@@ -25,7 +25,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, box
 
 import rasters
-from config import ELEV_OFFSET, HALF_SIZE_M, LIDAR_DIR, LOCAL_CRS, OUT, RAW
+from config import ELEV_OFFSET, LIDAR_DIR, LOCAL_CRS, OUT, RAW_AOI, aoi_rect
 from osm import OsmData, parse_length
 
 WIDTH = {"primary": 12.0, "secondary": 10.5, "tertiary": 9.0, "residential": 8.0, "service": 5.0,
@@ -34,7 +34,7 @@ KIND = {"footway": "footway", "path": "footway", "pedestrian": "footway", "steps
 STATION = 2.0
 MIN_CLEARANCE = 1.5   # m between deck and ground at the highest point; below this it's a culvert/at-grade
 MIN_SPAN_FOR_SURFACE = 25.0  # only long spans read their deck from elevated returns; short ones (tree canopy risk) interpolate
-CACHE = RAW / "points_bridge.npz"
+CACHE = RAW_AOI / "points_bridge.npz"
 
 
 def bridge_points():
@@ -43,7 +43,6 @@ def bridge_points():
         z = np.load(CACHE)
         return z["x"], z["y"], z["z"]
     xs, ys, zs = [], [], []
-    lim = HALF_SIZE_M + rasters.PAD
     for path in sorted(LIDAR_DIR.glob("*.laz")):
         with laspy.open(path) as f:
             tf = Transformer.from_crs(CRS.from_epsg(6346), LOCAL_CRS, always_xy=True)
@@ -53,11 +52,12 @@ def bridge_points():
                     continue
                 x, y = tf.transform(np.asarray(ch.x)[keep], np.asarray(ch.y)[keep])
                 z = np.asarray(ch.z)[keep]
-                m = (np.abs(x) <= lim) & (np.abs(y) <= lim)
+                m = rasters.inside_grid(x, y)
                 xs.append(x[m]); ys.append(y[m]); zs.append(z[m])
     x = np.concatenate(xs) if xs else np.zeros(0)
     y = np.concatenate(ys) if ys else np.zeros(0)
     z = np.concatenate(zs) if zs else np.zeros(0)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(CACHE, x=x, y=y, z=z)
     return x, y, z
 
@@ -70,7 +70,7 @@ def main():
     import lidar_points
     pts = lidar_points.load()
     kd1 = cKDTree(np.stack([pts["x"], pts["y"]], 1)) if len(pts["x"]) else None
-    aoi = box(-(HALF_SIZE_M + rasters.PAD), -(HALF_SIZE_M + rasters.PAD), HALF_SIZE_M + rasters.PAD, HALF_SIZE_M + rasters.PAD)
+    aoi = box(*aoi_rect(rasters.PAD))
     bld = None
     bj = OUT / "buildings.json"
     if bj.exists():

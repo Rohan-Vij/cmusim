@@ -1,4 +1,4 @@
-"""Above-ground lidar returns in the local frame, cached at data/raw/points_above.npz.
+"""Above-ground lidar returns in the local frame, cached at data/raw/<AOI tag>/points_above.npz.
 
 PA_17County_D24 has no class-6 (building) points: rooftops live in class 1
 (unclassified) together with vegetation. We keep class-1 returns inside the
@@ -12,11 +12,11 @@ import numpy as np
 from pyproj import CRS, Transformer
 
 import rasters
-from config import HALF_SIZE_M, LIDAR_DIR, LOCAL_CRS, RAW
+from config import LIDAR_DIR, LOCAL_CRS, RAW_AOI
 
 MIN_HAG = 1.5
 KEEP_CLASSES = (1,)
-CACHE = RAW / "points_above.npz"
+CACHE = RAW_AOI / "points_above.npz"
 
 
 def _src_crs(las):
@@ -31,7 +31,6 @@ def _src_crs(las):
 
 def build_cache():
     dem = rasters.load()["dem"]
-    lim = HALF_SIZE_M + rasters.PAD
     parts = {k: [] for k in ("x", "y", "z", "hag", "rn", "nr")}
     total = 0
     for path in sorted(LIDAR_DIR.glob("*.laz")):
@@ -46,7 +45,7 @@ def build_cache():
                     continue
                 x, y = tf.transform(np.asarray(chunk.x)[keep], np.asarray(chunk.y)[keep])
                 z = np.asarray(chunk.z)[keep]
-                inside = (np.abs(x) <= lim) & (np.abs(y) <= lim)
+                inside = rasters.inside_grid(x, y)
                 x, y, z = x[inside], y[inside], z[inside]
                 hag = z - rasters.sample(dem, x, y)
                 above = hag > MIN_HAG
@@ -57,6 +56,7 @@ def build_cache():
     out = {k: (np.concatenate(v) if v else np.zeros(0)) for k, v in parts.items()}
     for k in ("x", "y", "z", "hag"):
         out[k] = out[k].astype("float32" if k in ("hag",) else "float64")
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(CACHE, **out)
     print(f"read {total:,} points; kept {len(out['x']):,} above-ground class-1 returns in AOI")
     return out

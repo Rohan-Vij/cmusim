@@ -1,9 +1,50 @@
 import * as THREE from 'three';
 import type { GroundFeature, Meta, Tree } from './data';
 import { GroundMap, groundMaterial } from './groundcover';
+import { onQuality } from './landscape/util';
 
-/** Terrain tiles per side: 8 x 8 meshes, each frustum-culled on its own (C3-style tight bounds, Uint16 indices). */
-const TILES = 8;
+/**
+ * Terrain tiles: TILE_CELLS x TILE_CELLS grid cells each (128 m at 1 m cells), so the tile count grows with the map
+ * instead of the tiles growing. Every tile is a TerrainLOD with three meshes (every 1st / 2nd / 4th grid node),
+ * chosen by the camera's distance to the tile's bounds. Coarse levels hang a skirt below their edges that hides the
+ * cracks where they meet a finer neighbour. heightAt() always answers from the full-resolution grid.
+ */
+const TILE_CELLS = 128;
+const LOD_STEPS = [1, 2, 4];
+/** skirt depth (m) per LOD step: deeper than the worst height error of a coarse edge on campus */
+const SKIRT: Record<number, number> = { 2: 3, 4: 6 };
+/** camera distance (m, to the tile's bounds) where the 2 m / 4 m levels take over, per quality preset */
+export const TERRAIN_LOD: Record<string, [number, number]> = {
+  low: [110, 300],
+  medium: [150, 380],
+  high: [200, 480],
+  ultra: [280, 640],
+};
+
+const _camPos = new THREE.Vector3();
+
+/** THREE.LOD measured to the tile's world bounds (0 inside them), like the landscape's ChunkLOD / TileLOD. */
+export class TerrainLOD extends THREE.LOD {
+  readonly bounds = new THREE.Box3();
+  override update(camera: THREE.Camera) {
+    const levels = this.levels;
+    if (levels.length <= 1) return;
+    _camPos.setFromMatrixPosition(camera.matrixWorld);
+    const distance = this.bounds.distanceToPoint(_camPos);
+    levels[0].object.visible = true;
+    let i = 1;
+    for (; i < levels.length; i++) {
+      let d = levels[i].distance;
+      if (levels[i].object.visible) d -= d * levels[i].hysteresis;
+      if (distance >= d) {
+        levels[i - 1].object.visible = false;
+        levels[i].object.visible = true;
+      } else break;
+    }
+    (this as unknown as { _currentLevel: number })._currentLevel = i - 1;
+    for (; i < levels.length; i++) levels[i].object.visible = false;
+  }
+}
 
 /**
  * Vertex normals of the whole heightfield mesh in three.js coords (X east, Y up, Z south), [ny][nx][3].
@@ -61,9 +102,81 @@ function releaseAfterUpload(attr: THREE.BufferAttribute) {
   attr.onUpload(() => { (attr as unknown as { array: ArrayLike<number> | null }).array = null; });
 }
 
+/** Grid indices i0, i0 + step, ... up to and always including i1 (the shared tile edge). */
+function stepIndices(i0: number, i1: number, step: number): number[] {
+  const out: number[] = [];
+  for (let i = i0; i < i1; i += step) out.push(i);
+  out.push(i1);
+  return out;
+}
+
+/**
+ * One terrain tile over grid nodes [i0..i1] x [j0..j1] at every `step`-th node, in three.js coords
+ * (X = east, Y = up, Z = -north). Coarse levels (step > 1) get a skirt: a copy of the edge ring lowered by
+ * SKIRT[step] metres and stitched to the edge, so a finer neighbour never shows a crack.
+ */
+function tileGeometry(heights: Float32Array, normals: Float32Array, t: Meta['terrain'],
+  i0: number, i1: number, j0: number, j1: number, step: number): THREE.BufferGeometry {
+  const { nx, ny, cell, x0, y0 } = t;
+  const is = stepIndices(i0, i1, step), js = stepIndices(j0, j1, step);
+  const tw = is.length, th = js.length;
+  const skirt = SKIRT[step] ?? 0;
+  const ring = skirt ? 2 * (tw - 1) + 2 * (th - 1) : 0;
+  const nv = tw * th + ring;
+  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+  const put = (v: number, gi: number, gj: number, drop: number) => {
+    const k = gj * nx + gi;
+    pos[v * 3] = x0 + gi * cell;
+    pos[v * 3 + 1] = heights[k] - drop;
+    pos[v * 3 + 2] = -(y0 + gj * cell);
+    nrm[v * 3] = normals[k * 3]; nrm[v * 3 + 1] = normals[k * 3 + 1]; nrm[v * 3 + 2] = normals[k * 3 + 2];
+    uv[v * 2] = gi / (nx - 1);
+    uv[v * 2 + 1] = gj / (ny - 1);
+  };
+  for (let j = 0, v = 0; j < th; j++) for (let i = 0; i < tw; i++, v++) put(v, is[i], js[j], 0);
+  const quads = (tw - 1) * (th - 1);
+  const idx = nv > 65535 ? new Uint32Array(quads * 6 + ring * 12) : new Uint16Array(quads * 6 + ring * 12);
+  let n = 0;
+  for (let j = 0; j < th - 1; j++) {
+    for (let i = 0; i < tw - 1; i++) {
+      const a = j * tw + i, b = a + 1, c = a + tw, e = c + 1;
+      // CCW seen from above (+Y) in three coords; the same a-b-e / a-e-c split as heightAt()
+      idx[n++] = a; idx[n++] = b; idx[n++] = e;
+      idx[n++] = a; idx[n++] = e; idx[n++] = c;
+    }
+  }
+  if (skirt) {
+    // the edge ring: south edge west -> east, east edge south -> north, north edge east -> west, west edge north -> south
+    const edge: number[] = [];
+    for (let i = 0; i < tw - 1; i++) edge.push(i);
+    for (let j = 0; j < th - 1; j++) edge.push(j * tw + tw - 1);
+    for (let i = tw - 1; i > 0; i--) edge.push((th - 1) * tw + i);
+    for (let j = th - 1; j > 0; j--) edge.push(j * tw);
+    const base = tw * th;
+    edge.forEach((v, k) => put(base + k, is[v % tw], js[Math.floor(v / tw)], skirt));
+    for (let k = 0; k < ring; k++) {
+      const a = edge[k], b = edge[(k + 1) % ring], a2 = base + k, b2 = base + ((k + 1) % ring);
+      // a vertical strip under the edge, both windings (the ground material is front-sided)
+      idx[n++] = a; idx[n++] = a2; idx[n++] = b2; idx[n++] = a; idx[n++] = b2; idx[n++] = b;
+      idx[n++] = a; idx[n++] = b2; idx[n++] = a2; idx[n++] = a; idx[n++] = b; idx[n++] = b2;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const nAttr = new THREE.BufferAttribute(nrm, 3);
+  releaseAfterUpload(nAttr);
+  geo.setAttribute('normal', nAttr);
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  return geo;
+}
+
 /** Heightfield in the local frame. heightAt() interpolates on the same triangles the mesh uses. */
 export class Terrain {
-  /** Group 'terrain' of 8 x 8 frustum-culled tile meshes sharing one material (just add it to the scene). */
+  /** Group 'terrain' of 128 m TerrainLOD tiles (1 / 2 / 4 m levels) sharing one material (just add it to the scene). */
+  readonly tiles: TerrainLOD[];
   readonly mesh: THREE.Object3D;
   /** ground-cover class map (see src/groundcover.ts), also sampled by grass / plant scatter */
   readonly ground: GroundMap;
@@ -86,63 +199,43 @@ export class Terrain {
     group.name = 'terrain';
     group.matrixAutoUpdate = false;
 
-    // Tile edges in cells; neighbouring tiles share their edge row/column of vertices (identical normals, no seams).
-    const cutsX = Array.from({ length: TILES + 1 }, (_, t) => Math.round((t * (nx - 1)) / TILES));
-    const cutsY = Array.from({ length: TILES + 1 }, (_, t) => Math.round((t * (ny - 1)) / TILES));
+    // Tile edges in cells; neighbouring tiles share their edge row/column of vertices (identical normals, no seams
+    // between tiles of the same level).
+    const cuts = (n: number) => {
+      const k = Math.max(1, Math.ceil((n - 1) / TILE_CELLS));
+      return Array.from({ length: k + 1 }, (_, t) => Math.round((t * (n - 1)) / k));
+    };
+    const cutsX = cuts(nx), cutsY = cuts(ny);
     const tn = performance.now();
     const allNormals = gridNormals(heights, nx, ny, cell);
     performance.measure('cm:terrain-normals', { start: tn, end: performance.now() });
 
-    // Build each tile directly in three.js coords: X = east, Y = up, Z = -north.
-    for (let ty = 0; ty < TILES; ty++) {
-      for (let tx = 0; tx < TILES; tx++) {
-        const i0 = cutsX[tx], j0 = cutsY[ty];
-        const tw = cutsX[tx + 1] - i0 + 1, th = cutsY[ty + 1] - j0 + 1;
-        const pos = new Float32Array(tw * th * 3);
-        const nrmArr = new Float32Array(tw * th * 3);
-        for (let j = 0; j < th; j++) {
-          const from = ((j0 + j) * nx + i0) * 3;
-          nrmArr.set(allNormals.subarray(from, from + tw * 3), j * tw * 3);
-        }
-        const uv = new Float32Array(tw * th * 2);
-        for (let j = 0, v = 0; j < th; j++) {
-          for (let i = 0; i < tw; i++, v++) {
-            const gi = i0 + i, gj = j0 + j;
-            pos[v * 3] = x0 + gi * cell;
-            pos[v * 3 + 1] = heights[gj * nx + gi];
-            pos[v * 3 + 2] = -(y0 + gj * cell);
-            uv[v * 2] = gi / (nx - 1);
-            uv[v * 2 + 1] = gj / (ny - 1);
-          }
-        }
-        const idx = new Uint16Array((tw - 1) * (th - 1) * 6);
-        let n = 0;
-        for (let j = 0; j < th - 1; j++) {
-          for (let i = 0; i < tw - 1; i++) {
-            const a = j * tw + i, b = a + 1, c = a + tw, e = c + 1;
-            // CCW seen from above (+Y) in three coords
-            idx[n++] = a; idx[n++] = b; idx[n++] = e;
-            idx[n++] = a; idx[n++] = e; idx[n++] = c;
-          }
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const nrm = new THREE.BufferAttribute(nrmArr, 3);
-        releaseAfterUpload(nrm);
-        geo.setAttribute('normal', nrm);
-        geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-        geo.setIndex(new THREE.BufferAttribute(idx, 1));
-        geo.computeBoundingBox();
-        geo.computeBoundingSphere();
-        const mesh = new THREE.Mesh(geo, material);
-        mesh.name = `terrain-tile-${tx}-${ty}`;
-        mesh.receiveShadow = true;
-        mesh.frustumCulled = true;
-        mesh.matrixAutoUpdate = false;
-        mesh.updateMatrix();
-        group.add(mesh);
+    const lods: TerrainLOD[] = [];
+    for (let ty = 0; ty < cutsY.length - 1; ty++) {
+      for (let tx = 0; tx < cutsX.length - 1; tx++) {
+        const lod = new TerrainLOD();
+        lod.name = `terrain-tile-${tx}-${ty}`;
+        lod.matrixAutoUpdate = false;
+        LOD_STEPS.forEach((step, level) => {
+          const geo = tileGeometry(heights, allNormals, this.t, cutsX[tx], cutsX[tx + 1], cutsY[ty], cutsY[ty + 1], step);
+          const mesh = new THREE.Mesh(geo, material);
+          mesh.name = level ? `terrain-tile-${tx}-${ty}:lod${level}` : `terrain-tile-${tx}-${ty}`;
+          mesh.receiveShadow = true;
+          mesh.frustumCulled = true;
+          mesh.matrixAutoUpdate = false;
+          mesh.updateMatrix();
+          if (level === 0) lod.bounds.copy(geo.boundingBox!);
+          lod.addLevel(mesh, 0, 0.1);
+        });
+        lods.push(lod);
+        group.add(lod);
       }
     }
+    this.tiles = lods;
+    onQuality((q) => {
+      const [d1, d2] = TERRAIN_LOD[q] ?? TERRAIN_LOD.high;
+      for (const lod of lods) { lod.levels[1].distance = d1; lod.levels[2].distance = d2; }
+    });
     group.updateMatrix();
     this.mesh = group;
 

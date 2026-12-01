@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Landscape, Streets, Tree } from './data';
 import { GrassRing } from './landscape/grass';
+import { installFarTrees } from './landscape/farTrees';
 import { buildLines } from './landscape/lines';
 import { buildObjects } from './landscape/objects';
 import { PlantScatter } from './landscape/plants';
@@ -80,6 +81,7 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
   };
   t0 = performance.now();
   const treeSet = buildTrees(trees, ground, { doy: season.doy, nearRoad, quality });
+  installFarTrees(treeSet); // far 64 m cells draw as one mesh per 256 m block (src/landscape/farTrees.ts)
   group.add(treeSet.group);
   performance.measure('cm:trees', { start: t0, end: performance.now() });
 

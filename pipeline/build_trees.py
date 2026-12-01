@@ -1,4 +1,4 @@
-"""Individual trees from lidar -> public/data/trees.json (and data/raw/trees.json for tooling).
+"""Individual trees from lidar -> public/data/trees.json (and data/raw/<AOI tag>/trees.json for tooling).
 
 Canopy height model (CHM) = 1 m max-surface DSM - bare-earth DEM, with all building
 footprints (buffered 1.5 m) masked out. Tree tops are local maxima of the smoothed
@@ -7,6 +7,10 @@ branch structure - good for positions and heights, crown radius is a slight unde
 
 Each tree: {id, x, y, h (top above ground), r (crown radius), z (ground, local), kind}
 kind: "deciduous" | "conifer" (conifer if the crown is tall and narrow).
+
+Ids are stable across runs and AOI changes: data/tree_ids.json remembers the position of every id handed out, a
+detected tree takes the id of the registered tree within ID_MATCH metres (one-to-one, closest first), and new trees
+get fresh ids. Landscape specs refer to lidar trees by id (trees.remove / trees.edit), so ids must never shift.
 """
 import json
 
@@ -15,10 +19,14 @@ import shapely
 from scipy import ndimage
 
 import rasters
-from config import ELEV_OFFSET, OUT, RAW
+from config import ELEV_OFFSET, OUT, ROOT, TREES_RAW
 from osm import OsmData, polygons_of
 
+ID_REGISTRY = ROOT / "data" / "tree_ids.json"
+ID_MATCH = 1.5  # m
+
 MIN_H = 3.0       # m above ground to count as a tree
+MAX_H = 42.0      # taller "trees" are chimneys / masts missing from OSM (the Bellefield Boiler Plant stack is ~73 m)
 MIN_SEP = 3       # cells (m) between tree tops (maximum filter half-size)
 BUILDING_BUFFER = 1.5
 
@@ -74,6 +82,39 @@ def classify_evergreen(trees):
     print(f"evergreen classification: median crown density {med:.1f} pts/m², {n} conifers")
 
 
+def assign_ids(trees):
+    """Give each tree its registered id (nearest registered position within ID_MATCH, one-to-one) or a new one."""
+    from scipy.spatial import cKDTree
+
+    reg = json.loads(ID_REGISTRY.read_text()) if ID_REGISTRY.exists() else {"next": 1, "ids": {}}
+    ids = list(reg["ids"].keys())
+    taken, matched = set(), 0
+    if ids and trees:
+        kd = cKDTree(np.array([reg["ids"][i] for i in ids], dtype="float64"))
+        q = np.array([[t["x"], t["y"]] for t in trees])
+        d, k = kd.query(q, k=4, distance_upper_bound=ID_MATCH)
+        pairs = sorted((float(d[a, b]), a, int(k[a, b])) for a in range(len(trees)) for b in range(4) if np.isfinite(d[a, b]))
+        done = set()
+        for _, a, b in pairs:
+            if a in done or b in taken:
+                continue
+            trees[a]["id"] = ids[b]
+            done.add(a)
+            taken.add(b)
+        matched = len(done)
+    nxt = int(reg.get("next", 1))
+    # new trees in a fixed order (south to north, west to east) so a rerun on the same data gives the same ids
+    for t in sorted((t for t in trees if "id" not in t), key=lambda t: (t["y"], t["x"])):
+        t["id"] = f"t{nxt}"
+        reg["ids"][t["id"]] = [t["x"], t["y"]]
+        nxt += 1
+    reg["next"] = nxt
+    reg["_doc"] = ("Stable lidar tree ids (pipeline/build_trees.py): id -> [x, y] where it was first detected. "
+                   "Generated; ids are never reused. Landscape specs refer to these ids.")
+    ID_REGISTRY.write_text(json.dumps({"_doc": reg["_doc"], "next": reg["next"], "ids": reg["ids"]}, separators=(",", ":")))
+    print(f"tree ids: {matched} kept from data/tree_ids.json, {len(trees) - matched} new (next t{nxt})")
+
+
 def main():
     r = rasters.load()
     if "dsm" not in r:
@@ -100,18 +141,22 @@ def main():
         j, i = int(round(cj)), int(round(ci))
         h = float(chm[j, i] if chm[j, i] > 0 else sm[j, i])
         h = float(np.max(chm[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2]))
-        if h < MIN_H or area < 2:
+        if h < MIN_H or h > MAX_H or area < 2:
             continue
         rad = float(np.sqrt(area / np.pi))
         rad = min(max(rad, 1.2), 0.45 * h + 2.0)
         x, y = float(xs[i]), float(ys[j])
         kind = "deciduous"  # refined by classify_evergreen()
-        trees.append({"id": f"t{k}", "x": round(x, 2), "y": round(y, 2), "h": round(h, 1), "r": round(rad, 1),
+        trees.append({"x": round(x, 2), "y": round(y, 2), "h": round(h, 1), "r": round(rad, 1),
                       "z": round(float(rasters.sample(r["dem"], x, y)) - ELEV_OFFSET, 2), "kind": kind})
+    assign_ids(trees)
+    trees.sort(key=lambda t: int(t["id"][1:]))
+    trees = [{"id": t.pop("id"), **t} for t in trees]
     classify_evergreen(trees)
     data = {"source": "lidar CHM (USGS 3DEP PA_17County_D24, leaf-off 2024)", "trees": trees}
     (OUT / "trees.json").write_text(json.dumps(data, separators=(",", ":")))
-    (RAW / "trees.json").write_text(json.dumps(data))
+    TREES_RAW.parent.mkdir(parents=True, exist_ok=True)
+    TREES_RAW.write_text(json.dumps(data))
     hs = [t["h"] for t in trees]
     print(f"trees: {len(trees)} detected (h median {np.median(hs):.1f} m, max {max(hs):.1f} m)")
     return trees

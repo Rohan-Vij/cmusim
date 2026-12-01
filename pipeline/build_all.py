@@ -12,14 +12,14 @@ import build_trees
 import fetch_lidar
 import fetch_osm
 import lidar_points
-from config import ELEV_OFFSET, HALF_SIZE_M, LIDAR_PROJECT, ORIGIN_LAT, ORIGIN_LON, OUT, RAW
+from config import AOI_CENTER, AOI_HALF, ELEV_OFFSET, HALF_SIZE_M, LIDAR_PROJECT, ORIGIN_LAT, ORIGIN_LON, OUT
 
 
 def main():
     fetch_osm.main(force="--refresh-osm" in sys.argv)
     fetch_lidar.main()
     terrain = build_terrain.main()
-    if "--rebuild-points" in sys.argv or not (RAW / "points_above.npz").exists():
+    if "--rebuild-points" in sys.argv or not lidar_points.CACHE.exists():
         lidar_points.build_cache()
     build_buildings.main()
     build_ground.main()
@@ -33,6 +33,7 @@ def main():
         "crs": f"+proj=tmerc +lat_0={ORIGIN_LAT} +lon_0={ORIGIN_LON} +k=1 +ellps=GRS80 +units=m",
         "elevOffset": ELEV_OFFSET,
         "halfSize": HALF_SIZE_M,
+        "aoi": {"center": list(AOI_CENTER), "half": list(AOI_HALF)},
         "lidar": LIDAR_PROJECT,
         "terrain": terrain,
     }

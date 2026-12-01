@@ -5,13 +5,23 @@
     "forbes": { "x": -6, "y": -59, "heading": 8, "pitch": 7, "note": "south sidewalk of Forbes Ave facing the Tepper Building and the Coulter Welcome Center (the default spawn)" },
     "quad": { "x": 97, "y": 5, "heading": 312, "pitch": -2, "note": "middle of the Tepper Quad lawn looking north-west (the bench's tepper-quad walk)" },
     "aerial": { "x": 25, "y": -215, "heading": 0, "pitch": -33, "alt": 150, "note": "150 m up, 230 m south of the quad, looking at it (start of the bench's aerial orbit)" },
-    "tepper": { "x": 118, "y": -14, "heading": 312, "pitch": 0, "note": "SE corner of the Tepper Quad" }
+    "tepper": { "x": 118, "y": -14, "heading": 312, "pitch": 0, "note": "SE corner of the Tepper Quad" },
+    "the-cut": { "x": 222, "y": -122, "heading": 190, "pitch": -2, "note": "north end of the Cut by Warner Hall, looking south down the lawn towards the Fence and CFA" },
+    "fence": { "x": 190, "y": -290, "heading": 250, "pitch": 0, "note": "on the Cut beside the Fence (OSM way 39545443), looking west-southwest towards the Mall" },
+    "mall": { "x": 128, "y": -322, "heading": 278, "pitch": 0, "note": "east end of the Mall, looking west between Doherty/Wean (north) and Baker/Porter (south) to Hamerschlag Hall" },
+    "cfa": { "x": 60, "y": -330, "heading": 100, "pitch": 3, "note": "on the Mall looking east to the College of Fine Arts" },
+    "hunt": { "x": 150, "y": -392, "heading": 180, "pitch": 4, "note": "south edge of the CFA lawn, facing Hunt Library" },
+    "uc": { "x": 240, "y": -175, "heading": 90, "pitch": 2, "note": "on the Cut facing the west side of the Cohon University Center" },
+    "gesling": { "x": 430, "y": -290, "heading": 10, "pitch": -24, "alt": 45, "note": "45 m above the south end of Gesling Stadium, looking north over the field to the East Campus Garage" },
+    "hill-dorms": { "x": 420, "y": -300, "heading": 120, "pitch": -5, "alt": 20, "note": "20 m above Margaret Morrison St, looking east-southeast over Donner, Resnik and the Hill residence halls" },
+    "campus-aerial": { "x": 150, "y": 160, "heading": 180, "pitch": -38, "alt": 330, "note": "330 m up over the north edge of the map, looking south over the whole main campus" }
   },
   "bench": {
     "segments": [
       { "name": "tepper-quad", "kind": "walk", "path": [[118, -14], [97, 5], [72, 26]], "yaw": { "base": 0, "amp": 35, "freq": 2 }, "pitch": -2 },
       { "name": "forbes", "kind": "walk", "path": [[-62, -59.5], [-31, -59.5], [20, -57], [92, -55], [112, -54.5]], "yaw": { "base": 18, "amp": 10, "freq": 3 }, "pitch": 1 },
-      { "name": "aerial-orbit", "kind": "orbit", "centre": [25, 15], "radius": 230, "height": 150, "startTurn": -0.25 }
+      { "name": "aerial-orbit", "kind": "orbit", "centre": [25, 15], "radius": 230, "height": 150, "startTurn": -0.25 },
+      { "name": "the-mall", "kind": "walk", "path": [[-75, -318], [0, -322], [80, -326], [140, -322], [190, -300]], "yaw": { "base": 0, "amp": 30, "freq": 2 }, "pitch": 0 }
     ]
   }
 }
