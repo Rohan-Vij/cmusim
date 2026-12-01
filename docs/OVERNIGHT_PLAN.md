@@ -43,3 +43,7 @@ _(fill in when Phase A finishes)_
 - 23:45: perf-pass running (profiling). Blender helpers and the model-buildings workflow committed. Backlog written.
 - 01:00: 4/5 profilers done (GPU profiler still measuring). model-buildings launched early at the user's request (run
   wf_c92f56f7-262, 17 buildings, 3 lanes). GPU profiling numbers may come out slightly pessimistic because of the concurrent load.
+- 02:05: perf-pass is implementing 6 packages in parallel: vegetation, hardscape-tiles, heroes-collision, load-path,
+  hero-kit-docs, shell-tooling-crowd. Buildings: CIC and TCS Hall facades done (in review), Hamburg in its facade pass.
+  Progress renders are sent to the user at each milestone (scripts/progress_shot.py).
+  Note: C2 (ground transitions) and C3 (foliage) must build on whatever hardscape-tiles / vegetation land.
