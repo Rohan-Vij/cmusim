@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import type { Building } from '../data';
+import { instanceMaterial, isLibraryMaterial } from '../heroes/materialLibrary';
+import { heroManager } from '../models';
+import { copyPositions } from '../physics/colliders';
 import type { Terrain } from '../terrain';
 
 /**
@@ -10,18 +13,26 @@ import type { Terrain } from '../terrain';
  *  - a few fixtures are registered as real point-light candidates for the render pipeline's
  *    nearest-lamp pool (Object3D with userData.lightPoints), so the pavement around the building lights up
  * Everything fades in with env.night (uNight) — no cost by day beyond one branch.
- * Per-building options come from data/overrides.json → building.lighting (optional):
+ * Per-building options come from data/overrides.json → building.lighting, or from hero-kit's
+ * data/heroes/<slug>.json → building.hero.lighting (optional; the latter wins):
  *   { floorHeight?: m, spacing?: m, warm?: "#ffc58a", intensity?: n, off?: bool }
+ * Hero roots managed by HeroManager get the lighting through a mesh hook, so LOD0 levels that stream
+ * in later are lit too; shared library materials are replaced by per-hero instances (same program).
+ * Glass classification uses the baked `archOpen` (from the glb's _GLASSID) when present; otherwise it
+ * runs on the indexed geometry (vertices are split only where open and punched glass meet).
  */
 export const ARCH_MAX = 48;
 const SPACING = 12;
 const OUTSET = 0.7;          // fixture distance outside the wall line (m)
 const POOL_EVERY = 3;        // every n-th fixture also feeds the real point-light pool
+/** glazing with no lit room behind it: opaque spandrel panels, glass guard rails, structural fins */
+const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
 
 interface LightingOptions { floorHeight?: number; spacing?: number; warm?: string; intensity?: number; off?: boolean }
 
 export function lightHeroBuilding(root: THREE.Object3D, building: Building, terrain: Terrain): THREE.Object3D | null {
-  const opt: LightingOptions = (building as Building & { lighting?: LightingOptions }).lighting ?? {};
+  const b = building as Building & { lighting?: LightingOptions; hero?: { lighting?: LightingOptions } };
+  const opt: LightingOptions = { ...(b.lighting ?? {}), ...(b.hero?.lighting ?? {}) };
   if (opt.off) return null;
 
   // footprint ring: the largest part outline (local x east / y north)
@@ -60,24 +71,35 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
     uArchWarm: { value: new THREE.Color(opt.warm ?? '#ffc58a') },
   };
 
-  root.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-      const kind = mat.userData.cmKind;
-      if (kind !== 'glass' && kind !== 'facade') continue;
-      // opaque spandrel panels, glass guard rails and structural fins have no lit room behind them
-      if (kind === 'glass' && /spandrel|rail|fin|balustrade/i.test(mat.name)) continue;
-      mat.userData.uniforms = { ...(mat.userData.uniforms ?? {}), ...uniforms };
-      mat.defines = { ...(mat.defines ?? {}), CM_ARCH: '', CM_ARCH_MAX: ARCH_MAX };
-      if (kind === 'glass' && /vault|atrium/i.test(mat.name)) mat.defines.CM_ARCH_ATRIUM = '';
-      if (kind === 'glass' && !Array.isArray(mesh.material)) {
-        classifyGlass(mesh);
-        mat.defines.CM_ARCH_OPEN = '';
-      }
-      mat.needsUpdate = true;
+  // one lit material per (source material, open-glass flag); library materials get per-hero instances
+  const lit = new Map<string, THREE.Material>();
+  const litMaterial = (mat: THREE.Material, openGlass: boolean): THREE.Material => {
+    const kind = mat.userData.cmKind;
+    if (kind !== 'glass' && kind !== 'facade') return mat;
+    if (kind === 'glass' && UNLIT_GLASS.test(mat.name)) return mat;
+    const key = `${mat.uuid}|${openGlass}`;
+    let m = lit.get(key);
+    if (!m) {
+      m = isLibraryMaterial(mat) ? instanceMaterial(mat) : mat;
+      m.userData.uniforms = { ...(m.userData.uniforms ?? {}), ...uniforms };
+      m.defines = { ...(m.defines ?? {}), CM_ARCH: '', CM_ARCH_MAX: ARCH_MAX };
+      if (kind === 'glass' && /vault|atrium/i.test(m.name)) m.defines.CM_ARCH_ATRIUM = '';
+      if (openGlass) m.defines.CM_ARCH_OPEN = '';
+      m.needsUpdate = true;
+      lit.set(key, m);
     }
-  });
+    return m;
+  };
+  const apply = (mesh: THREE.Mesh) => {
+    if (Array.isArray(mesh.material)) { mesh.material = mesh.material.map((m) => litMaterial(m, false)); return; }
+    const mat = mesh.material;
+    const openGlass = mat.userData.cmKind === 'glass' && !UNLIT_GLASS.test(mat.name);
+    if (openGlass) classifyGlass(mesh);
+    mesh.material = litMaterial(mat, openGlass);
+  };
+  if (!heroManager().addMeshHook(root, apply)) {
+    root.traverse((o) => { if ((o as THREE.Mesh).isMesh) apply(o as THREE.Mesh); });
+  }
 
   // real point lights near the player come from the pipeline's lamp pool
   const anchor = new THREE.Object3D();
@@ -94,24 +116,28 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
  * Triangles are grouped by plane, then joined when their in-plane boxes are within MULLION_GAP of each
  * other — mullions are thinner than that, brick piers and spandrels between punched windows are wider.
  * A connected glass region of OPEN_AREA m² or more, or taller than OPEN_HEIGHT, counts as open.
- * Writes a per-vertex `archOpen` attribute (geometry is de-indexed so each triangle owns its vertices).
+ * Writes a per-vertex `archOpen` attribute. Works on indexed geometry: a vertex shared by an open and a
+ * punched triangle is split in two; nothing else is de-indexed.
  */
 const MULLION_GAP = 0.6, OPEN_AREA = 20, OPEN_HEIGHT = 5;
 function classifyGlass(mesh: THREE.Mesh) {
-  let geo = mesh.geometry;
+  const geo = mesh.geometry;
   if (geo.getAttribute('archOpen')) return;
-  if (geo.index) { geo = geo.toNonIndexed(); mesh.geometry = geo; }
-  const pos = geo.getAttribute('position');
-  const n = pos.count / 3;
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const idx = geo.index;
+  const n = idx ? idx.count / 3 : Math.floor(pos.count / 3);
+  const ia = idx ? (idx.array as ArrayLike<number>) : null;
+  const corner = (t: number, k: number) => (ia ? ia[t * 3 + k] : t * 3 + k);
   mesh.updateWorldMatrix(true, false);
-  const m = mesh.matrixWorld;
+  const world = new Float32Array(pos.count * 3);
+  copyPositions(pos, mesh.matrixWorld, world, 0);
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nrm = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
   type Tri = { key: string; u0: number; u1: number; v0: number; v1: number; area: number };
   const tris: Tri[] = [];
   for (let t = 0; t < n; t++) {
-    a.fromBufferAttribute(pos, t * 3).applyMatrix4(m);
-    b.fromBufferAttribute(pos, t * 3 + 1).applyMatrix4(m);
-    c.fromBufferAttribute(pos, t * 3 + 2).applyMatrix4(m);
+    a.fromArray(world, corner(t, 0) * 3);
+    b.fromArray(world, corner(t, 1) * 3);
+    c.fromArray(world, corner(t, 2) * 3);
     e1.subVectors(b, a); e2.subVectors(c, a); nrm.crossVectors(e1, e2);
     const ar = nrm.length() / 2;
     nrm.normalize();
@@ -148,12 +174,48 @@ function classifyGlass(mesh: THREE.Mesh) {
     g.area += t.area; g.v0 = Math.min(g.v0, t.v0); g.v1 = Math.max(g.v1, t.v1);
     agg.set(r, g);
   });
-  const open = new Float32Array(pos.count);
-  tris.forEach((_, i) => {
+  const triOpen = tris.map((_, i) => {
     const g = agg.get(find(i))!;
-    const v = g.area >= OPEN_AREA || g.v1 - g.v0 >= OPEN_HEIGHT ? 1 : 0;
-    open[i * 3] = open[i * 3 + 1] = open[i * 3 + 2] = v;
+    return g.area >= OPEN_AREA || g.v1 - g.v0 >= OPEN_HEIGHT ? 1 : 0;
   });
+
+  // per-vertex flag; split the vertices whose triangles disagree
+  const flag = new Int8Array(pos.count).fill(-1);
+  const extra: number[] = [];               // source vertex of each appended vertex
+  const dupOf = new Map<number, number>();  // source vertex -> its copy carrying the other flag
+  const newIndex = ia ? Array.from(ia) : null;
+  for (let t = 0; t < n; t++) {
+    const f = triOpen[t];
+    for (let k = 0; k < 3; k++) {
+      const v = corner(t, k);
+      if (flag[v] === -1 || flag[v] === f) { flag[v] = f; continue; }
+      if (!newIndex) continue; // non-indexed: every triangle owns its vertices
+      let d = dupOf.get(v);
+      if (d === undefined) { d = pos.count + extra.length; extra.push(v); dupOf.set(v, d); }
+      newIndex[t * 3 + k] = d;
+    }
+  }
+  const total = pos.count + extra.length;
+  const open = new Float32Array(total);
+  for (let v = 0; v < pos.count; v++) open[v] = flag[v] > 0 ? 1 : 0;
+  for (let i = 0; i < extra.length; i++) open[pos.count + i] = flag[extra[i]] > 0 ? 0 : 1;
+  if (extra.length && newIndex) {
+    for (const name of Object.keys(geo.attributes)) {
+      const attr = geo.getAttribute(name) as THREE.BufferAttribute;
+      if ((attr as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) {
+        // rare (interleaved glTF data, not a merged hero mesh): de-index this one mesh instead
+        mesh.geometry = geo.toNonIndexed();
+        classifyGlass(mesh);
+        return;
+      }
+      const src = attr.array as Float32Array;
+      const out = new (src.constructor as Float32ArrayConstructor)(total * attr.itemSize);
+      out.set(src);
+      for (let i = 0; i < extra.length; i++) out.set(src.subarray(extra[i] * attr.itemSize, (extra[i] + 1) * attr.itemSize), (pos.count + i) * attr.itemSize);
+      geo.setAttribute(name, new THREE.BufferAttribute(out, attr.itemSize, attr.normalized));
+    }
+    geo.setIndex(total > 65535 ? new THREE.Uint32BufferAttribute(newIndex, 1) : new THREE.Uint16BufferAttribute(newIndex, 1));
+  }
   geo.setAttribute('archOpen', new THREE.BufferAttribute(open, 1));
 }
 
