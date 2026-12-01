@@ -331,7 +331,10 @@ interface Bucket {
 }
 
 export class PlantScatter {
+  /** 'plants' (its visibility belongs to callers such as cmusim.setLayer) */
   readonly group = new THREE.Group();
+  /** every bucket mesh; hidden while the preset disables plants or the camera is flying */
+  private readonly scatter = new THREE.Group();
   private buckets: Bucket[] = [];
   /** bounds of each cell's plants (all buckets of the cell) */
   private readonly cells: THREE.Sphere[] = [];
@@ -346,6 +349,8 @@ export class PlantScatter {
 
   constructor(surfaces: Surface[], private readonly ground: Ground, season: Season, quality = 'high') {
     this.group.name = 'plants';
+    this.scatter.name = 'plants:scatter';
+    this.group.add(this.scatter);
     this.q = plantQuality(quality);
     this.qName = quality;
 
@@ -496,7 +501,7 @@ export class PlantScatter {
         this.cells[cell].union(im.boundingSphere!);
         bucket.meshes.push(im);
         bucket.geos.push([g, liteG]);
-        this.group.add(im);
+        this.scatter.add(im);
       }
       this.buckets.push(bucket);
       return items.length;
@@ -512,6 +517,7 @@ export class PlantScatter {
     }
     this.cellMerged = new Uint8Array(this.cells.length);
     this.group.matrixAutoUpdate = false;
+    this.scatter.matrixAutoUpdate = false;
     this.setQuality(quality);
   }
 
@@ -530,19 +536,22 @@ export class PlantScatter {
         if (!this.q.enabled) im.castShadow = false;
       }
     }
-    this.group.visible = this.q.enabled;
+    this.scatter.visible = this.q.enabled;
   }
 
   /** false while the scatter draws nothing (disabled by the preset, or skipped while flying) */
   get active() {
-    return this.group.visible;
+    return this.scatter.visible;
   }
 
   /** merged cells, distance culling, lite-geometry LOD and near-only shadow casting per bucket (every frame; no allocations) */
   update(cam: THREE.Vector3) {
-    if (!this.q.enabled) return;
+    if (!this.q.enabled) {
+      this.scatter.visible = false;
+      return;
+    }
     this.flying = skipNearVegetation(this.qName, cam.y - this.ground(cam.x, -cam.z), this.flying);
-    this.group.visible = !this.flying;
+    this.scatter.visible = !this.flying;
     if (this.flying) return;
     const q = this.q, shadows = q.shadows !== 'none', shadowDist = Math.min(q.shadowDist, SHADOW_MAX_DIST);
     for (let i = 0; i < this.cells.length; i++) {
