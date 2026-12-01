@@ -56,3 +56,7 @@ _(fill in when Phase A finishes)_
   (integration queued), Newell-Simon in fix/export, Purnell in facades. perf-pass: 2/3 verifiers done; the real-GPU perf
   verifier has run 70+ min. Phase C launched anyway (wf_86668fb9-371, 6 packages in worktrees: feedback, ground-edges,
   foliage-budget, the-cut, sign-text, map-expand) to use the remaining night.
+- 08:55: 5 campus heroes in the sim: CIC, TCS, Hamburg, Gates+Hillman (9fa8751), Newell-Simon (25f5509). Purnell exported
+  (integration queued), Cyert in facades, Warner massing done. perf-pass verdicts: real-GPU fps at low 21→48, medium 11→23,
+  cold load 143 s→14 s; open issues are in BACKLOG (shader compile stalls on quality switch, a NaN blank frame at high,
+  heroes need re-packing with proxies); its fix round is still running. Phase C: packages still building.
