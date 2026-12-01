@@ -116,6 +116,8 @@ export class Precipitation {
   private readonly rainVel = new THREE.Vector3();
   private readonly snowVel = new THREE.Vector3();
   private time = 0;
+  /** first real frames draw both meshes with zero instances, so their programs exist for the render targets the pipeline actually uses */
+  private warmFrames = 3;
   private quality = 1;
 
   constructor() {
@@ -146,7 +148,9 @@ export class Precipitation {
     for (const m of [this.rain, this.snow]) {
       m.frustumCulled = false;
       m.renderOrder = 10;
-      m.visible = false;
+      // hide via the material, not the mesh: the loader's compileAsync walks visible meshes only, so the
+      // particle programs are built at load (plus warmFrames) and the first rain / snow never compiles mid-game
+      m.material.visible = false;
       this.group.add(m);
     }
     this.group.name = 'Precipitation';
@@ -163,6 +167,8 @@ export class Precipitation {
    */
   update(dt: number, cam: THREE.Vector3, rain: number, snow: number, wind: THREE.Vector2, light: THREE.Color, night: number) {
     this.time += dt;
+    const warm = dt > 0 && this.warmFrames > 0;
+    if (warm) this.warmFrames--;
     const ru = this.rain.material.uniforms, su = this.snow.material.uniforms;
     (ru.uCam.value as THREE.Vector3).copy(cam);
 
@@ -171,7 +177,7 @@ export class Precipitation {
     this.rainVel.set(wind.x * 0.9, -rFall, -wind.y * 0.9);
     advance(this.rainOffset, this.rainVel, dt, ru.uBox.value as THREE.Vector3);
     this.rain.geometry.instanceCount = Math.round(RAIN_MAX * this.quality * Math.min(1, rain * 1.1) ** 1.3);
-    this.rain.visible = this.rain.geometry.instanceCount > 0;
+    this.rain.material.visible = warm || this.rain.geometry.instanceCount > 0;
     ru.uLen.value = 0.35 + 0.85 * rain;
     ru.uOpacity.value = 0.35 + 0.35 * rain + 0.1 * night;
     (ru.uColor.value as THREE.Color).copy(light).multiplyScalar(1.7);
@@ -181,7 +187,7 @@ export class Precipitation {
     this.snowVel.set(wind.x * 0.85, -sFall, -wind.y * 0.85);
     advance(this.snowOffset, this.snowVel, dt, su.uBox.value as THREE.Vector3);
     this.snow.geometry.instanceCount = Math.round(SNOW_MAX * this.quality * Math.min(1, snow * 1.1));
-    this.snow.visible = this.snow.geometry.instanceCount > 0;
+    this.snow.material.visible = warm || this.snow.geometry.instanceCount > 0;
     (su.uCam.value as THREE.Vector3).copy(cam);
     su.uTime.value = this.time;
     (su.uColor.value as THREE.Color).copy(light).multiplyScalar(1.15);

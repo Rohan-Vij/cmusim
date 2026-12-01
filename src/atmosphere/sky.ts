@@ -4,8 +4,13 @@
  * layer (cumulus ↔ stratus) lit by the sun/moon with silver linings and dark undersides.
  * The dome renders at the far plane, ignores scene fog and does its own horizon haze that
  * converges on env.fogColor so geometry fogs seamlessly into the sky.
+ *
+ * Cost tiers: the cloud march length and the number of light taps toward the sun / moon are
+ * compile-time (#define CM_SKY_STEPS / CM_SKY_LIGHT_TAPS), set per quality preset from the
+ * window 'cmusim:quality' event (low 8/1, medium 12/2, high and ultra 20/3) or setSkySteps().
  */
 import * as THREE from 'three';
+import { defaultQuality } from '../render/quality';
 import { SCATTER_GLSL, MIE_G } from './scatter';
 
 export const SKY_SCALE = 30;
@@ -29,6 +34,20 @@ void main() {
 
 const fragment = /* glsl */ `
 #define PI 3.14159265
+#ifndef CM_SKY_STEPS
+  #define CM_SKY_STEPS 20
+#endif
+#ifndef CM_SKY_LIGHT_TAPS
+  #define CM_SKY_LIGHT_TAPS 3
+#endif
+// jitter (fraction of a step) grows as steps get longer, so short marches dither instead of banding
+#if CM_SKY_STEPS >= 20
+  #define CM_SKY_JIT 0.5
+#elif CM_SKY_STEPS >= 12
+  #define CM_SKY_JIT 0.8
+#else
+  #define CM_SKY_JIT 1.0
+#endif
 varying vec3 vDir;
 varying vec3 vRlh;
 varying vec3 vMie;
@@ -112,7 +131,8 @@ vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
   // near the zenith the slab is short: cap the march by its vertical extent, not a long horizontal one
   float len = min(thick / dy, thick * 2.0);
   dist = t0;
-  const int STEPS = 20;
+  const int STEPS = CM_SKY_STEPS;
+  // step length scales with the step count, so the extinction integral (and the mean colour) holds
   float dt = len / float(STEPS);
   // texture LOD from the pixel footprint on the layer (grazing angles stretch it)
   float lod = log2(max(1.0, t0 * uCloudB.w / dy * uCloudB.z * 256.0));
@@ -123,7 +143,7 @@ vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
   float kExt = mix(0.010, 0.022, dark);
   float T = 1.0, tAcc = 0.0, wAcc = 0.0;
   for (int i = 0; i < STEPS; i++) {
-    float t = t0 + (float(i) + 0.5 + (jitter - 0.5) * 0.5) * dt;
+    float t = t0 + (float(i) + 0.5 + (jitter - 0.5) * CM_SKY_JIT) * dt;
     float h = (dir.y * t - base) / thick;
     float occ = smoothstep(-0.05, 0.12, cloudS(dir.xz * t, h, lod));
     float a = 1.0 - exp(-occ * kExt * dt);
@@ -146,17 +166,31 @@ vec4 cloudLayer(vec3 dir, float jitter, out float dist) {
 
   // 3) lighting at the entry point: light marched through the columns toward the sun/moon
   vec3 L = uCloudLightDir;
-  vec3 p = dir * tHit;
-  // march along L itself (horizontal and vertical steps in proportion)
-  vec3 Ls = L.y >= 0.0 ? L : vec3(L.x, -L.y * 0.5, L.z);
-  Ls = normalize(vec3(Ls.x, max(Ls.y, 0.12), Ls.z));
-  float lstep = thick * 0.22;
-  vec2 lxz = Ls.xz * lstep;
-  float lh = Ls.y * lstep / thick * (L.y >= 0.0 ? 1.0 : -1.0);
-  float l1 = max(cloudS(p.xz + lxz, hHit + lh, lod + 1.0), 0.0);
-  float l2 = max(cloudS(p.xz + lxz * 2.2, hHit + lh * 2.2, lod + 1.5), 0.0);
-  float l3 = max(cloudInside(cloudColumn(p.xz + lxz * 4.0, lod + 2.0), hHit + lh * 4.0), 0.0);
-  float od = (l1 * 1.0 + l2 * 1.3 + l3 * 1.6) * mix(5.0, 12.0, dark) + dark * 3.0 * (1.0 - hHit);
+  float od = dark * 3.0 * (1.0 - hHit);
+  // uCloudSun is exactly 0 once both the sun and the moon are below the horizon: no light to march
+  if (max(uCloudSun.r, max(uCloudSun.g, uCloudSun.b)) > 0.0) {
+    vec3 p = dir * tHit;
+    // march along L itself (horizontal and vertical steps in proportion)
+    vec3 Ls = L.y >= 0.0 ? L : vec3(L.x, -L.y * 0.5, L.z);
+    Ls = normalize(vec3(Ls.x, max(Ls.y, 0.12), Ls.z));
+    float lstep = thick * 0.22;
+    vec2 lxz = Ls.xz * lstep;
+    float lh = Ls.y * lstep / thick * (L.y >= 0.0 ? 1.0 : -1.0);
+    float l1 = max(cloudS(p.xz + lxz, hHit + lh, lod + 1.0), 0.0);
+  #if CM_SKY_LIGHT_TAPS >= 3
+    float l2 = max(cloudS(p.xz + lxz * 2.2, hHit + lh * 2.2, lod + 1.5), 0.0);
+    float l3 = max(cloudInside(cloudColumn(p.xz + lxz * 4.0, lod + 2.0), hHit + lh * 4.0), 0.0);
+    float lsum = l1 * 1.0 + l2 * 1.3 + l3 * 1.6;
+  #elif CM_SKY_LIGHT_TAPS == 2
+    // the far tap carries the weight of the dropped ones
+    float l2 = max(cloudS(p.xz + lxz * 3.0, hHit + lh * 3.0, lod + 1.75), 0.0);
+    float lsum = l1 * 1.0 + l2 * 2.9;
+  #else
+    // one near tap overestimates the path (farther taps sit higher, in thinner cloud): weight tuned on mean colour
+    float lsum = l1 * 2.0;
+  #endif
+    od = lsum * mix(5.0, 12.0, dark) + od;
+  }
   float beer = exp(-od) + 0.22 * (1.0 - 0.85 * dark) * exp(-od * 0.2);   // multiple-scattering tail keeps cores from going black
   float mu = dot(dir, L);
   float phase = mix(hg(mu, 0.5), hg(mu, -0.2), 0.4) * 4.0 * PI;
@@ -190,17 +224,20 @@ void main() {
   float toSun = dot(normalize(dir.xz + vec2(1e-5)), sunH) * 0.5 + 0.5;
   sky += uTwilight * (0.55 + 0.45 * dyc) * (0.7 + 0.6 * toSun * (1.0 - dyc));
 
-  // ---- stars (celestial frame, so they wheel around Polaris)
-  vec3 c = uStarMat * dir;
-  vec3 sp = c * 260.0;
-  vec3 sid = floor(sp);
-  float pw = max(length(fwidth(sp)), 1e-3);
-  float sh = hash13(sid);
-  vec3 sctr = 0.2 + 0.6 * hash33(sid);
-  float sd = length(fract(sp) - sctr);
-  float sb = step(0.968, sh) * pow(hash13(sid + 17.0), 8.0) * 4.0;
-  float star = sb * exp(-sd * sd / (pw * pw * 0.35)) * (0.75 + 0.25 * sin(uTime * (2.0 + sh * 6.0) + sh * 90.0));
-  vec3 starCol = mix(vec3(0.75, 0.82, 1.0), vec3(1.0, 0.86, 0.7), hash13(sid + 3.0));
+  // ---- stars (celestial frame, so they wheel around Polaris); skipped while uStarVis is 0
+  vec3 sp = uStarMat * dir * 260.0;
+  float pw = max(length(fwidth(sp)), 1e-3); // derivatives outside the branch
+  float star = 0.0;
+  vec3 starCol = vec3(0.0);
+  if (uStarVis > 0.0) {
+    vec3 sid = floor(sp);
+    float sh = hash13(sid);
+    vec3 sctr = 0.2 + 0.6 * hash33(sid);
+    float sd = length(fract(sp) - sctr);
+    float sb = step(0.968, sh) * pow(hash13(sid + 17.0), 8.0) * 4.0;
+    star = sb * exp(-sd * sd / (pw * pw * 0.35)) * (0.75 + 0.25 * sin(uTime * (2.0 + sh * 6.0) + sh * 90.0));
+    starCol = mix(vec3(0.75, 0.82, 1.0), vec3(1.0, 0.86, 0.7), hash13(sid + 3.0));
+  }
   float starVis = uStarVis * smoothstep(0.02, 0.3, dir.y);
 
   // ---- moon disc with real phase (terminator from the sun direction)
@@ -266,6 +303,53 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+export type SkyQuality = 'low' | 'medium' | 'high' | 'ultra';
+/** cloud-march steps / light taps per quality preset */
+export const SKY_TIERS: Record<SkyQuality, { steps: number; taps: number }> = {
+  low: { steps: 8, taps: 1 },
+  medium: { steps: 12, taps: 2 },
+  high: { steps: 20, taps: 3 },
+  ultra: { steps: 20, taps: 3 },
+};
+const skyTier = (q: string) => SKY_TIERS[q as SkyQuality] ?? SKY_TIERS.high;
+
+let skySteps = 20, skyTaps = 3;
+/** dome tessellation: per-vertex scattering is smooth enough at half the segments on low */
+let skyLowRes = false;
+try {
+  const q = defaultQuality(new URLSearchParams(location.search));
+  ({ steps: skySteps, taps: skyTaps } = skyTier(q));
+  skyLowRes = q === 'low';
+} catch { /* no DOM */ }
+const domes = new Set<THREE.ShaderMaterial>();
+const domeMeshes = new Set<THREE.Mesh>();
+const domeGeometry = (low: boolean) => (low ? new THREE.SphereGeometry(1, 64, 48) : new THREE.SphereGeometry(1, 128, 96));
+function setSkyLowRes(low: boolean) {
+  if (low === skyLowRes) return;
+  skyLowRes = low;
+  for (const m of domeMeshes) { m.geometry.dispose(); m.geometry = domeGeometry(low); }
+}
+
+/** Set the cloud march (steps 1..32, light taps 1..3) on every sky dome; recompiles the sky once. */
+export function setSkySteps(steps: number, taps: number) {
+  const s = Math.round(THREE.MathUtils.clamp(steps, 1, 32)), t = Math.round(THREE.MathUtils.clamp(taps, 1, 3));
+  if (s === skySteps && t === skyTaps) return { steps: s, taps: t };
+  skySteps = s; skyTaps = t;
+  for (const m of domes) {
+    m.defines.CM_SKY_STEPS = s;
+    m.defines.CM_SKY_LIGHT_TAPS = t;
+    m.needsUpdate = true;
+  }
+  return { steps: s, taps: t };
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('cmusim:quality', (e: Event) => {
+    const q = (e as CustomEvent<{ quality?: string }>).detail?.quality ?? (e as unknown as { quality?: string }).quality;
+    if (q) { const t = skyTier(q); setSkySteps(t.steps, t.taps); setSkyLowRes(q === 'low'); }
+  });
+}
+
 export class SkyDome {
   readonly mesh: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   readonly uniforms: {
@@ -318,9 +402,12 @@ export class SkyDome {
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
+      defines: { CM_SKY_STEPS: skySteps, CM_SKY_LIGHT_TAPS: skyTaps },
     });
+    domes.add(mat);
     // dense enough that per-vertex scattering interpolates smoothly (phase is per pixel)
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), mat);
+    this.mesh = new THREE.Mesh(domeGeometry(skyLowRes), mat);
+    domeMeshes.add(this.mesh);
     this.mesh.name = 'SkyDome';
     this.mesh.scale.setScalar(1000);
     this.mesh.frustumCulled = false;

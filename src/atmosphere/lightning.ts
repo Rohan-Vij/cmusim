@@ -46,6 +46,7 @@ export class Lightning {
   private hold = 0;        // testing: hold the flash at peak this many seconds
   private next = 4;
   private boltVisible = false;
+  private warmFrames = 3;
   private readonly px = new Float32Array(MAX_POINTS);
   private readonly py = new Float32Array(MAX_POINTS);
   private readonly pz = new Float32Array(MAX_POINTS);
@@ -86,7 +87,7 @@ export class Lightning {
     }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 5;
-    this.mesh.visible = false;
+    this.mesh.material.visible = false; // material, not mesh: compiled by the loader with the scene (see precip.ts)
     this.mesh.name = 'LightningBolt';
   }
 
@@ -127,7 +128,10 @@ export class Lightning {
       this.flash = f * this.amp;
     }
     const show = this.boltVisible && this.flash > 0.02;
-    this.mesh.visible = show;
+    // the first real frames draw the (empty, drawRange 0) bolt so its program exists for the pipeline's targets
+    const warm = dt > 0 && this.warmFrames > 0;
+    if (warm) this.warmFrames--;
+    this.mesh.material.visible = show || warm;
     if (show) {
       // haze dims distant bolts
       const vis = THREE.MathUtils.clamp(visibility / 3000, 0.25, 1);

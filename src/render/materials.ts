@@ -4,6 +4,7 @@ import {
   CM_ARCH_LIGHT, CM_EMIT, CM_FACADE, CM_FOLIAGE, CM_FRAG_PARS, CM_GLASS, CM_GROUND, CM_HARD, CM_IBL_SCALE, CM_KIND_IDS,
   CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER,
 } from './shaderchunks';
+import { defaultQuality } from './quality';
 
 /**
  * Material factory — the single place materials are created, so shading can evolve
@@ -61,6 +62,100 @@ const lampDefine = (hex: string) => {
 /** Every finalized material (for quality switches / debugging). */
 export const finalizedMaterials = new Set<THREE.Material>();
 
+/**
+ * Shader detail tier, compiled in as `#define CM_DETAIL n` on every finalized material and on the
+ * registered foliage / ground / depth materials (see shaderchunks.ts, groundcover.ts, foliage.ts):
+ *   0 (low)    : no micro-detail noise, no derivative bump, single-tap clump / leaf masks
+ *   1 (medium) : reduced noise, no ground bump
+ *   2 (high / ultra): full shading
+ * Weather never changes it (wet / puddle / snow are uniform branches), only quality does.
+ */
+export type ShadingDetail = 0 | 1 | 2;
+const DETAIL_FOR_QUALITY: Record<string, ShadingDetail> = { low: 0, medium: 1, high: 2, ultra: 2 };
+export const detailForQuality = (q: string): ShadingDetail => DETAIL_FOR_QUALITY[q] ?? 2;
+
+let shadingDetail: ShadingDetail = 2;
+try {
+  shadingDetail = detailForQuality(defaultQuality(new URLSearchParams(location.search)));
+} catch { /* no DOM (tests) */ }
+/** Materials outside finalizeMaterial that still follow CM_DETAIL (foliage depth materials). */
+const detailMaterials = new Set<THREE.Material>();
+
+export function getShadingDetail(): ShadingDetail { return shadingDetail; }
+
+/** Register a material (e.g. a custom depth material) whose shader reads CM_DETAIL. */
+export function trackShadingDetail<T extends THREE.Material>(mat: T): T {
+  mat.defines = { ...(mat.defines ?? {}), CM_DETAIL: shadingDetail };
+  detailMaterials.add(mat);
+  return mat;
+}
+
+/**
+ * Switch the compiled shader detail tier on every finalized + registered material.
+ * Recompiles each program once (a quality switch); a no-op when the tier is unchanged.
+ */
+export function setShadingDetail(d: ShadingDetail): ShadingDetail {
+  const v = (d <= 0 ? 0 : d >= 2 ? 2 : 1) as ShadingDetail;
+  if (v === shadingDetail) return v;
+  shadingDetail = v;
+  for (const set of [finalizedMaterials, detailMaterials]) {
+    for (const m of set) {
+      if (!m.defines || !('CM_DETAIL' in m.defines)) continue;
+      m.defines.CM_DETAIL = v;
+      m.needsUpdate = true;
+    }
+  }
+  return v;
+}
+
+if (typeof window !== 'undefined') {
+  // contract C1: the render pipeline announces the active preset (on construction, setQuality, request)
+  window.addEventListener('cmusim:quality', (e: Event) => {
+    const q = (e as CustomEvent<{ quality?: string }>).detail?.quality ?? (e as unknown as { quality?: string }).quality;
+    if (q) setShadingDetail(detailForQuality(q));
+  });
+}
+
+const instancedDepth: (THREE.MeshDepthMaterial | undefined)[] = [];
+/**
+ * Shared plain depth material for instanced shadow casters (contract C2; also exported by
+ * landscape/foliage.ts). Use it as `instancedMesh.customDepthMaterial` when the caster needs no
+ * shaped (thinned / swaying) depth material of its own. Pass `withColours = true` for meshes that
+ * have per-instance colours (instanceColor is part of the program, so they get their own instance).
+ */
+export function instancedDepthMaterial(withColours = false): THREE.MeshDepthMaterial {
+  const i = withColours ? 1 : 0;
+  return (instancedDepth[i] ??= new THREE.MeshDepthMaterial({ name: withColours ? 'cm-instanced-depth-colour' : 'cm-instanced-depth' }));
+}
+
+/*
+ * Default for contract C2: a shadow-casting InstancedMesh without its own customDepthMaterial casts
+ * with instancedDepthMaterial(). Otherwise three's single built-in depth material alternates between
+ * instanced and non-instanced casters inside every shadow pass, and each switch re-derives its program
+ * (parameters + cache key) — 8 times a frame at high. Meshes whose material changes the depth pass
+ * (alpha test, displacement, clipping) keep three's per-material handling.
+ */
+type DepthHost = THREE.InstancedMesh & { _cmDepth?: THREE.Material };
+const plainDepth = (m: THREE.Material | THREE.Material[]) => !Array.isArray(m) && !!m && !(m.alphaTest > 0) && !m.alphaToCoverage &&
+  !(m as THREE.MeshStandardMaterial).displacementMap && !(m.clippingPlanes && m.clippingPlanes.length);
+if (!Object.getOwnPropertyDescriptor(THREE.InstancedMesh.prototype, 'customDepthMaterial')) {
+  Object.defineProperty(THREE.InstancedMesh.prototype, 'customDepthMaterial', {
+    configurable: true,
+    get(this: DepthHost) {
+      if (this._cmDepth !== undefined) return this._cmDepth;
+      if (this.morphTexture || !plainDepth(this.material)) return undefined;
+      return instancedDepthMaterial(this.instanceColor !== null);
+    },
+    set(this: DepthHost, v: THREE.Material | undefined) { this._cmDepth = v; },
+  });
+}
+
+let flat: THREE.MeshBasicMaterial | null = null;
+/** Shared unlit flat-grey material, for A/B probes (scene.overrideMaterial = flatMaterial()). */
+export function flatMaterial(): THREE.MeshBasicMaterial {
+  return (flat ??= new THREE.MeshBasicMaterial({ color: 0x8c8c8c, name: 'cm-flat' }));
+}
+
 function inject(src: string, anchor: string, code: string, mode: 'after' | 'replace' = 'after') {
   if (!src.includes(anchor)) return src;
   return src.replace(anchor, mode === 'after' ? `${anchor}\n${code}` : code);
@@ -86,7 +181,7 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
     if (std.transparent) std.opacity = Math.max(std.opacity, 0.35);
   }
 
-  mat.defines = { ...(mat.defines ?? {}), CM_KIND: CM_KIND_IDS[kind] };
+  mat.defines = { ...(mat.defines ?? {}), CM_KIND: CM_KIND_IDS[kind], CM_DETAIL: shadingDetail };
   if (kind === 'hard') {
     mat.defines.CM_LAMP_A = lampDefine(LAMP_GLOW_COLOURS[0]);
     mat.defines.CM_LAMP_B = lampDefine(LAMP_GLOW_COLOURS[1]);
@@ -111,7 +206,9 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
     fs = inject(fs, '#include <lights_fragment_maps>', CM_IBL_SCALE);
     shader.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => `${prevKey()}|cm:${kind}|${prevSrc.length}`;
+  // the key never changes after finalizing (CM_DETAIL is a define, so three keys it itself): build it once
+  let key: string | undefined;
+  mat.customProgramCacheKey = () => (key ??= `${prevKey()}|cm:${kind}|${prevSrc.length}`);
   mat.needsUpdate = true;
   return mat;
 }
