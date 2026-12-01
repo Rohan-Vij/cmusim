@@ -47,3 +47,8 @@ _(fill in when Phase A finishes)_
   hero-kit-docs, shell-tooling-crowd. Buildings: CIC and TCS Hall facades done (in review), Hamburg in its facade pass.
   Progress renders are sent to the user at each milestone (scripts/progress_shot.py).
   Note: C2 (ground transitions) and C3 (foliage) must build on whatever hardscape-tiles / vegetation land.
+- 05:20: perf-pass merged 8 packages (render-core, shading-tiers, vegetation, hardscape-tiles, heroes-collision,
+  load-path, hero-kit-docs, shell-tooling-crowd); its integration and verification are still running. New: hero manifests
+  in data/heroes/<slug>.json, HeroManager LOD streaming, ARCHITECTURE.md, a hero-building skill. Buildings: CIC integrated
+  (e613377, via overrides.json, predates the kit; migrate it to data/heroes/cic.json), TCS Hall registered via a manifest,
+  Hamburg exported.
