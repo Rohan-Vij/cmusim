@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01T18:03:59+00:00",
+  "generated": "2026-12-01T18:19:48+00:00",
   "origin": {
     "lat": 40.445,
     "lon": -79.9455
@@ -31,7 +31,8 @@
     "missingFraction": 0.0063110057432144515,
     "patches": [
       "tepper_west_street_and_yard (246 nodes)",
-      "tepper_west_plaza (144 nodes)"
+      "tepper_west_plaza (144 nodes)",
+      "cyert_ne_entry_landing (43 nodes)"
     ],
     "encoding": "u16-delta",
     "scale": 0.01,

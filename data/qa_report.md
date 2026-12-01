@@ -266,6 +266,8 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 
 - Newell-Simon Hall: `models/newell_simon.glb` (hero `newell_simon`: {"iou": 0.8618, "roofMedian": 0.149, "tris": 28533, "calls": 16, "kb": 662.4})
 - Purnell Center for the Arts: `models/purnell.glb` (hero `purnell`: {"iou": 0.862, "roofMedian": 0.04, "tris": 11924, "calls": 16, "kb": 347.1, "iouWaiver": "remaining lidar-only cells are tree canopy, the unmodelled Pausch Bridge span (way/158105937) and its stairs; roof median 0.04 m, p95 0.28 m, 0 model-only cells"})
+- Warner Hall: `models/warner_hall.glb` (hero `warner_hall`: {"iou": 0.8551, "roofMedian": 0.06, "tris": 6858, "calls": 12, "kb": 177.7, "iouWaiver": "tree canopy: all 132 lidar-only cells have raw max z < 30 m vs roof 40.75; tree-filtered tolerant IoU 0.9986"})
+- Cyert Hall: `models/cyert_hall.glb` (hero `cyert_hall`: {"iou": 0.8312, "roofMedian": 0.03, "tris": 10366, "calls": 14, "kb": 304.3, "iouWaiver": "431 of the 466 lidar-only cells are rough tree-crown cells (in-cell point std 0.7-2 m vs 0.02-0.03 m on roofs): Forbes street trees, trees NW of the west wing, south of the main block and the belt between the east strip and Warner Hall; without them the tolerant IoU is 0.985"})
 - Collaborative Innovation Center: `models/cic.glb` (hero `cic`: {"iou": 0.9586, "roofMedian": 0.06, "tris": 18203, "calls": 17, "kb": 401.7})
 - Hamburg Hall: `models/hamburg_hall.glb` (hero `hamburg_hall`: {"iou": 0.944, "roofMedian": 0.074, "tris": 37308, "calls": 18, "kb": 717})
 - Tepper School of Business: `models/tepper.glb` (hero `tepper`: {"iou": 0.9912, "roofMedian": 0.08, "tris": 31993, "calls": 17, "kb": 760.3})

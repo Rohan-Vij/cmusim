@@ -14,6 +14,13 @@
       "mode": "max",
       "z": [-0.78, 0.0, -0.08],
       "polygon": [[-68.05, -39.05], [-62.95, -39.05], [-62.95, -15.95], [-68.05, -15.95]]
+    },
+    {
+      "id": "cyert_ne_entry_landing",
+      "note": "Cyert Hall NE Forbes entry: landing under the canopy at 13.0. The 1 m DEM smears the 16.4 east walk into the recess and buries the storefront. The polygon also covers grid nodes just inside the east strip / bay 5 so the storefront and bay 5 face meet a flat landing; the one-cell step to the east walk is hidden in the model's 2.6 m thick retaining wall (F_EntryRetainingWall, G u 174.0-176.6).",
+      "mode": "set",
+      "z": 13.0,
+      "polygon": [[155.28, -68.71], [161.17, -70.29], [161.48, -69.13], [162.74, -69.47], [164.04, -64.64], [156.89, -62.72]]
     }
   ]
 }

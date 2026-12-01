@@ -1,0 +1,92 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cyert_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cyert_hall.glb",
+ "inputKb": 1102.3,
+ "kb": 304.3,
+ "meshes": 8,
+ "primitives": 14,
+ "tris": 10366,
+ "materials": 14,
+ "materialNames": [
+  "MAT_BrickBrown",
+  "MAT_Concrete",
+  "MAT_DoorMetal",
+  "MAT_GlassDark",
+  "MAT_GlassEntry",
+  "MAT_MetalLouvre",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MullionGrey",
+  "MAT_RollDoor",
+  "MAT_RoofMembrane",
+  "MAT_SignDark",
+  "MAT_SkylightGlass",
+  "MAT_SpandrelGlass"
+ ],
+ "input_": {
+  "nodes": 195,
+  "meshes": 171,
+  "primitives": 244,
+  "tris": 10366,
+  "materials": 14
+ },
+ "proxies": {
+  "COLLIDER_CYERT_HALL": {
+   "role": "collider",
+   "tris": 3985,
+   "primitives": 1
+  },
+  "SHADOW_CYERT_HALL": {
+   "role": "shadow",
+   "tris": 874,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 2,
+   "text": "CYERT HALL"
+  }
+ ],
+ "glassId": {
+  "prims": 4,
+  "open": 290,
+  "punched": 82
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 10366,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 14,
+   "was": 14,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 10366,
+   "was": 10366,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CYERT_HALL",
+   "value": 874,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CYERT_HALL",
+   "value": 3985,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

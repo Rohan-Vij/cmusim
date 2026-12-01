@@ -1,0 +1,96 @@
+{
+ "slug": "warner_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\warner_hall.blend",
+ "collection": "WARNER_HALL",
+ "children": [
+  "WARNER_HALL_MASSING",
+  "WARNER_HALL_FACADE_E",
+  "WARNER_HALL_FACADE_W",
+  "WARNER_HALL_FACADE_N",
+  "WARNER_HALL_FACADE_S",
+  "WARNER_HALL_ROOFS"
+ ],
+ "objects": 133,
+ "meshObjects": 133,
+ "triangles": 6858,
+ "materials": 12,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_FanGrille",
+  "MAT_GlassBronze",
+  "MAT_GlassStorefront",
+  "MAT_Joint",
+  "MAT_MeshScreen",
+  "MAT_MetalDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlass_Bronze",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassBronze",
+  "MAT_GlassStorefront",
+  "MAT_SpandrelGlass_Bronze"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_WARNER_HALL": {
+   "name": "SHADOW_WARNER_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 372,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 372,
+   "ok": true
+  },
+  "COLLIDER_WARNER_HALL": {
+   "name": "COLLIDER_WARNER_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 34,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 496,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "tris": 496,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6858,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WARNER_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_WARNER_HALL": {
+   "value": 372,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WARNER_HALL": {
+   "value": 496,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

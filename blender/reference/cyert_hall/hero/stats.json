@@ -1,0 +1,102 @@
+{
+ "slug": "cyert_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\cyert_hall.blend",
+ "collection": "CYERT_HALL",
+ "children": [
+  "CYERT_HALL_MASSING",
+  "CYERT_HALL_FACADE_NORTH",
+  "CYERT_HALL_FACADE_EAST",
+  "CYERT_HALL_FACADE_SOUTH",
+  "CYERT_HALL_FACADE_WEST",
+  "CYERT_HALL_ROOFS",
+  "CYERT_HALL_MULLION_DETAIL"
+ ],
+ "objects": 196,
+ "meshObjects": 196,
+ "triangles": 10368,
+ "materials": 14,
+ "materialNames": [
+  "MAT_BrickBrown",
+  "MAT_Concrete",
+  "MAT_DoorMetal",
+  "MAT_GlassDark",
+  "MAT_GlassEntry",
+  "MAT_MetalLouvre",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MullionGrey",
+  "MAT_RollDoor",
+  "MAT_RoofMembrane",
+  "MAT_SignDark",
+  "MAT_SkylightGlass",
+  "MAT_SpandrelGlass"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_GlassEntry",
+  "MAT_SkylightGlass",
+  "MAT_SpandrelGlass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_CYERT_HALL": {
+   "name": "SHADOW_CYERT_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 874,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 874,
+   "ok": true
+  },
+  "COLLIDER_CYERT_HALL": {
+   "name": "COLLIDER_CYERT_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 97,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 3985,
+   "usedObjects": 97,
+   "boxedObjects": 0,
+   "tris": 3985,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 10368,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CYERT_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_CYERT_HALL": {
+   "value": 874,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CYERT_HALL": {
+   "value": 3985,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

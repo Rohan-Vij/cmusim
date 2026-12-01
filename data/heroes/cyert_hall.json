@@ -1,0 +1,83 @@
+{
+  "slug": "cyert_hall",
+  "osm": "way/27574718",
+  "name": "Cyert Hall",
+  "model": "models/cyert_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-ne-entry",
+      "x": 163,
+      "y": -55,
+      "heading": 197,
+      "pitch": 6,
+      "alt": 0,
+      "note": "Forbes sidewalk at the NE entrance: canopy with CYERT HALL fascia, storefront and the Warner-side wall"
+    },
+    {
+      "name": "forbes-nw",
+      "x": 104,
+      "y": -47,
+      "heading": 135,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Forbes at the NW: west wing on its brick service base and the sawtooth of glass bays"
+    },
+    {
+      "name": "east-walk",
+      "x": 169,
+      "y": -69,
+      "heading": 215,
+      "pitch": 6,
+      "alt": 0,
+      "note": "east walk between Cyert and Warner, looking along the east strip"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8312,
+    "roofMedian": 0.03,
+    "tris": 10366,
+    "calls": 14,
+    "kb": 304.3,
+    "iouWaiver": "431 of the 466 lidar-only cells are rough tree-crown cells (in-cell point std 0.7-2 m vs 0.02-0.03 m on roofs): Forbes street trees, trees NW of the west wing, south of the main block and the belt between the east strip and Warner Hall; without them the tolerant IoU is 0.985"
+  },
+  "sources": [
+    "blender/cyert_hall.blend, collection CYERT_HALL (scripts in blender/reference/cyert_hall/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/cyert_hall/ref.json",
+    "https://cmu.edu/computing/services/teach-learn/tes/computer-labs/locations/cyert-labs.html"
+  ],
+  "terrainPatchNeeded": {
+    "id": "cyert_ne_entry_landing",
+    "note": "Cyert Hall NE Forbes entry: landing under the canopy at 13.0. The 1 m DEM smears the 16.4 east walk into the recess and buries the storefront. The polygon also covers grid nodes just inside the east strip / bay 5 so the storefront and bay 5 face meet a flat landing; the one-cell step to the east walk is hidden in the model's 2.6 m thick retaining wall (F_EntryRetainingWall, G u 174.0-176.6).",
+    "mode": "set",
+    "z": 13.0,
+    "polygon": [
+      [
+        155.28,
+        -68.71
+      ],
+      [
+        161.17,
+        -70.29
+      ],
+      [
+        161.48,
+        -69.13
+      ],
+      [
+        162.74,
+        -69.47
+      ],
+      [
+        164.04,
+        -64.64
+      ],
+      [
+        156.89,
+        -62.72
+      ]
+    ]
+  },
+  "note": "Hand-built hero model from blender/cyert_hall.blend (collection CYERT_HALL; scripts in blender/reference/cyert_hall/src/), lidar-verified, replaces the procedural mesh. metrics: iou is verify_against_lidar iou_lidar_tolerant, waived for trees (431 of the 466 lidar-only cells are tree crowns; 0.985 without them); roof median 0.03 m, p95 0.16 m, 0 model-only cells. Exported through the hero kit (hero.mjs export + pack --glass-id + manifest), SHADOW_CYERT_HALL 874 tris, COLLIDER_CYERT_HALL 3,985 tris. Open items for integrate/landscaping: add the terrain patch in terrainPatchNeeded to data/terrain_patches.json (without it the NE entry storefront is buried under the smeared DEM), and model the steps + ramp with railings from the Forbes sidewalk (~12.4) up to the 13.0 landing."
+}

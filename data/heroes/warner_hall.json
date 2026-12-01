@@ -1,0 +1,50 @@
+{
+  "slug": "warner_hall",
+  "osm": "way/27574704",
+  "name": "Warner Hall",
+  "model": "models/warner_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "east-entrance",
+      "x": 207,
+      "y": -100,
+      "heading": 288,
+      "pitch": 8,
+      "alt": 0,
+      "note": "lawn east of Warner (Walking to the Sky side) facing the canopied main entrance and the two white piers"
+    },
+    {
+      "name": "forbes-north",
+      "x": 172,
+      "y": -55,
+      "heading": 157,
+      "pitch": 10,
+      "alt": 0,
+      "note": "south sidewalk of Forbes Ave facing the north end and its 2 m overhang"
+    },
+    {
+      "name": "aerial",
+      "x": 130,
+      "y": -150,
+      "heading": 40,
+      "pitch": -30,
+      "alt": 120
+    }
+  ],
+  "metrics": {
+    "iou": 0.8551,
+    "roofMedian": 0.06,
+    "tris": 6858,
+    "calls": 12,
+    "kb": 177.7,
+    "iouWaiver": "tree canopy: all 132 lidar-only cells have raw max z < 30 m vs roof 40.75; tree-filtered tolerant IoU 0.9986"
+  },
+  "sources": [
+    "blender/warner_hall.blend, collection WARNER_HALL (scripts in blender/reference/warner_hall/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP 2024 lidar via blender/reference/warner_hall/ref.json",
+    "https://www.cmu.edu/enrollment/admission/map/warner.html"
+  ],
+  "note": "Hand-built hero (hero kit: hero.mjs verify --accept-iou, export, pack --glass-id). IoU waived: the lidar-only cells are Forbes / lawn tree crowns (raw max z < 30 m vs roof 40.75; tree-filtered tolerant IoU 0.9986). Unconfirmed from imagery (trees hide them in Street View and Google 3D): the east ground-floor screen/glass layout outside the entrance, the NE corner column (mirrored from the NW one) and the north-end screen count. No SIGN_1: the canopy lettering was never legible, so no text is rendered. Expanded-metal screens are flat panels (no texture) to avoid strand aliasing."
+}

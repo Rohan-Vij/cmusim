@@ -1,0 +1,38 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cyert_hall.raw.glb",
+ "objects": 196,
+ "triangles": 10368,
+ "materials": 14,
+ "proxies": {
+  "SHADOW_CYERT_HALL": {
+   "name": "SHADOW_CYERT_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 874,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 874,
+   "ok": true
+  },
+  "COLLIDER_CYERT_HALL": {
+   "name": "COLLIDER_CYERT_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 97,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 3985,
+   "usedObjects": 97,
+   "boxedObjects": 0,
+   "tris": 3985,
+   "ok": true
+  }
+ },
+ "kb": 1102.3,
+ "ok": true,
+ "slug": "cyert_hall",
+ "command": "export"
+}
