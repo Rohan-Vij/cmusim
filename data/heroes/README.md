@@ -30,8 +30,10 @@ disagree on the same OSM id, the manifest wins.
     { "name": "forbes-front", "x": -6, "y": -59, "heading": 8, "pitch": 7, "alt": 0 }
   ],
   "metrics": {                      // written by hero.mjs; numbers, not targets
-    "iou": 0.9912,                  //   verify_against_lidar iou_lidar_tolerant (target >= 0.97)
-    "roofMedian": 0.08,             //   roof_residual_median_abs in m (target <= 0.15)
+    "iou": 0.9912,                  //   verify_against_lidar iou_lidar_tolerant (gate >= 0.95, target >= 0.97)
+    "roofMedian": 0.08,             //   roof_residual_median_abs in m (gate <= 0.3, target <= 0.15)
+                                    //   (thresholds: blender/scripts/kit/common.py VERIFY_GATE / VERIFY_TARGET)
+    "iouWaiver": "trees ...",       //   only when verify ran with --accept-iou "<reason>"
     "tris": 31993,                  //   visual triangles in the packed glb (budget <= 60k)
     "calls": 17,                    //   visual primitives = main-pass draw calls
     "kb": 662.9                     //   size of the packed glb
@@ -59,5 +61,8 @@ Each id in `hideProcedural` is dropped, the same as `{"hide": true}` in override
 
 `public/models/<slug>.glb` is produced by `scripts/model-pack.mjs`. The node naming contract
 (visual meshes, `SHADOW_<SLUG>`, `COLLIDER_<SLUG>`, `SIGN_<n>`, the `_GLASSID` attribute) is described
-in ARCHITECTURE.md under "glb conventions". Proxies only take effect once the runtime hero loader
-(src/heroes/) is merged. Until then, a glb with proxies would draw them as plain grey meshes.
+in ARCHITECTURE.md under "glb conventions". The runtime hero loader (src/heroes/) puts `SHADOW_<SLUG>` on
+the shadow-only layer and uses `COLLIDER_<SLUG>` for collision instead of the visual meshes; a glb without
+them still loads, on fallbacks (every visual triangle casts and collides). `hero.mjs manifest` refuses a glb
+whose `hero/pack.json` is missing or not ok (`--allow-unpacked` registers a legacy export: today `cic` and
+`hamburg_hall`).

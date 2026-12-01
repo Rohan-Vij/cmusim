@@ -13,7 +13,8 @@
     "model:compress": "node scripts/model-pack.mjs public/models/tepper.raw.glb public/models/tepper.glb",
     "model:pack": "node scripts/model-pack.mjs",
     "hero": "node scripts/hero.mjs",
-    "check:arch": "node scripts/check-architecture.mjs --allow-planned"
+    "check:arch": "node scripts/check-architecture.mjs",
+    "check:arch:planned": "node scripts/check-architecture.mjs --allow-planned"
   },
   "dependencies": {
     "@fontsource/vt323": "^5.3.0",
