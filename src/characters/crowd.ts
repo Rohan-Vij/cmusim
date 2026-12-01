@@ -46,6 +46,10 @@ const LOD0_DIST = 60;
 /** shadow casting distance per quality (C1 table: read T[q] ?? T.high) */
 const SHADOW_MAX: Record<string, number> = { low: 0, medium: 25, high: 40 };
 const MARGIN = 2.5;
+/** horizontal slack around the sampled sidewalk extent of a cell (samples are 2 m apart) */
+const PATH_MARGIN = 3;
+/** person height + bob */
+const BODY = 1.85;
 const STRIDE_FREQ = 4.0; // rad/s of the limb swing per m/s of walking speed
 
 const SWING_PARS = /* glsl */ `
@@ -220,7 +224,17 @@ export class CrowdSystem {
     this.sdy = new Float32Array(total);
     this.segLen = new Float32Array(total);
     let k = 0, acc = 0;
-    const cellsSeen = new Set<number>();
+    // per cell: the extent of the sidewalk polylines inside it [minX, maxX, minY, maxY, minZ, maxZ], so the cell
+    // bounds hug the paths agents can stand on (a camera standing off-path in the same cell can cull them)
+    const extents = new Map<number, number[]>();
+    const grow = (x: number, y: number) => {
+      const key = this.key(x, y), z = this.ground(x, y);
+      const e = extents.get(key);
+      if (!e) { extents.set(key, [x, x, y, y, z, z]); return; }
+      if (x < e[0]) e[0] = x; if (x > e[1]) e[1] = x;
+      if (y < e[2]) e[2] = y; if (y > e[3]) e[3] = y;
+      if (z < e[4]) e[4] = z; if (z > e[5]) e[5] = z;
+    };
     paths.forEach((p, pi) => {
       this.pStart[pi] = k;
       this.pCount[pi] = p.length;
@@ -235,16 +249,16 @@ export class CrowdSystem {
           this.sdy[k] = dy / l;
           this.segLen[k] = l;
           // every cell the segment passes through (4 m steps) gets a bucket up front
-          for (let d = 0; d <= l; d += 4) cellsSeen.add(this.key(p[i][0] + (dx / l) * d, p[i][1] + (dy / l) * d));
+          for (let d = 0; d <= l; d += 2) grow(p[i][0] + (dx / l) * d, p[i][1] + (dy / l) * d);
           c += l;
         }
       }
-      cellsSeen.add(this.key(p[p.length - 1][0], p[p.length - 1][1]));
+      grow(p[p.length - 1][0], p[p.length - 1][1]);
       this.pLen[pi] = c;
       acc += c;
       this.pCum[pi] = acc;
     });
-    for (const key of cellsSeen) this.addCell(key, 8);
+    for (const [key, e] of extents) this.addCell(key, 8, e);
 
     addEventListener('cmusim:quality', this.onQuality);
     addEventListener('cmusim:warmup', this.onWarmup);
@@ -275,16 +289,25 @@ export class CrowdSystem {
     return (Math.floor(x / CELL) + 2048) * 4096 + (Math.floor(y / CELL) + 2048);
   }
 
-  private addCell(key: number, cap: number): Cell {
+  /** `ext` = sidewalk extent inside the cell (see the constructor); without it the whole square is used */
+  private addCell(key: number, cap: number, ext?: number[]): Cell {
     const cx = Math.floor(key / 4096) - 2048, cy = (key % 4096) - 2048;
-    // vertical extent of the cell: sample the ground on a 9×9 grid
     let zMin = Infinity, zMax = -Infinity;
-    for (let i = 0; i <= 8; i++) {
-      for (let j = 0; j <= 8; j++) {
-        const h = this.ground(cx * CELL + (i / 8) * CELL, cy * CELL + (j / 8) * CELL);
-        zMin = Math.min(zMin, h);
-        zMax = Math.max(zMax, h);
+    let x0 = cx * CELL - MARGIN, x1 = (cx + 1) * CELL + MARGIN, y0 = cy * CELL - MARGIN, y1 = (cy + 1) * CELL + MARGIN;
+    if (ext) {
+      x0 = Math.max(x0, ext[0] - PATH_MARGIN); x1 = Math.min(x1, ext[1] + PATH_MARGIN);
+      y0 = Math.max(y0, ext[2] - PATH_MARGIN); y1 = Math.min(y1, ext[3] + PATH_MARGIN);
+      zMin = ext[4] - 0.5; zMax = ext[5] + 0.5;
+    } else {
+      // vertical extent of the cell: sample the ground on a 9×9 grid
+      for (let i = 0; i <= 8; i++) {
+        for (let j = 0; j <= 8; j++) {
+          const h = this.ground(cx * CELL + (i / 8) * CELL, cy * CELL + (j / 8) * CELL);
+          zMin = Math.min(zMin, h);
+          zMax = Math.max(zMax, h);
+        }
       }
+      zMin -= MARGIN; zMax += MARGIN;
     }
     const cell: Cell = {
       index: this.cells.length, cx, cy, cap: 0, count: 0, agents: new Int32Array(0),
@@ -306,8 +329,8 @@ export class CrowdSystem {
       m.visible = false;
       m.count = 0;
       m.boundingBox = new THREE.Box3(
-        new THREE.Vector3(cx * CELL - MARGIN, zMin - MARGIN, -(cy + 1) * CELL - MARGIN),
-        new THREE.Vector3((cx + 1) * CELL + MARGIN, zMax + 2 + MARGIN, -cy * CELL + MARGIN),
+        new THREE.Vector3(x0, zMin, -y1),
+        new THREE.Vector3(x1, zMax + BODY, -y0),
       );
       m.boundingSphere = m.boundingBox.getBoundingSphere(new THREE.Sphere());
       // cull by the (tighter) cell box first — a 64 m cell's sphere reaches 45 m into the sky — then by whatever
