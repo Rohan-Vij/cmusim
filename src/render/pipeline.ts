@@ -35,8 +35,8 @@ export interface PipelineOptions {
 
 /** lamp furniture types (InstancedMesh named `objects:<type>` by landscape.ts) and head offsets */
 const LAMP_TYPES: Record<string, THREE.Vector3> = {
-  lamp: new THREE.Vector3(0, 3.9, 0),
-  light_post_tall: new THREE.Vector3(0, 8.8, -0.3),
+  lamp: new THREE.Vector3(0, 4.13, 0),
+  light_post_tall: new THREE.Vector3(0, 9.71, -2.55),
 };
 
 const FLASH = new THREE.Color(0.75, 0.82, 1.0);
@@ -205,13 +205,15 @@ export class RenderPipeline {
     this.scene.traverse((o) => {
       const im = o as THREE.InstancedMesh;
       if (!im.isInstancedMesh) return;
+      // Light sources describe their own heads (object-space offsets) in userData.lampHeads
+      // (src/landscape/objects.ts); LAMP_TYPES is only a fallback for older meshes.
       const type = im.name.startsWith('objects:') ? im.name.slice(8) : '';
-      const head = LAMP_TYPES[type];
-      if (!head) return;
+      const heads: THREE.Vector3[] | undefined = im.userData.lampHeads ?? (LAMP_TYPES[type] ? [LAMP_TYPES[type]] : undefined);
+      if (!heads?.length) return;
       im.updateWorldMatrix(true, false);
       for (let i = 0; i < im.count; i++) {
         im.getMatrixAt(i, m);
-        out.push(head.clone().applyMatrix4(m).applyMatrix4(im.matrixWorld));
+        for (const head of heads) out.push(head.clone().applyMatrix4(m).applyMatrix4(im.matrixWorld));
       }
     });
     this.lampPositions = out;
