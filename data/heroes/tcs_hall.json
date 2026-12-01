@@ -1,0 +1,44 @@
+{
+  "slug": "tcs_hall",
+  "osm": "way/946491335",
+  "name": "TCS Hall",
+  "model": "models/tcs_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "east-lawn",
+      "x": -113,
+      "y": -2,
+      "heading": 245,
+      "pitch": 12,
+      "alt": 0,
+      "note": "ground between TCS Hall and Tepper, facing the east facade"
+    },
+    {
+      "name": "aerial",
+      "x": -100,
+      "y": -110,
+      "heading": 330,
+      "pitch": -30,
+      "alt": 90
+    }
+  ],
+  "metrics": {
+    "iou": 0.8723,
+    "roofMedian": 0.04,
+    "tris": 10152,
+    "calls": 22,
+    "kb": 236
+  },
+  "sources": [
+    "blender/tcs_hall.blend, collection TCS_HALL (scripts in blender/reference/tcs_hall/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/tcs_hall/ref.json",
+    "https://www.bcj.com/projects/academic/carnegie-mellon-university-tcs-hall/",
+    "https://www.bcj.com/news/design-vault-highlights-tcs-hall-at-carnegie-mellon-university/",
+    "https://www.cmu.edu/cdfd/buildings/tcs/index.html",
+    "https://www.cs.cmu.edu/news/2018/architect-reveals-design-tcs-hall",
+    "https://www.langan.com/portfolio/carnegie-mellon-university-tcs-hall"
+  ],
+  "note": "Hand-built hero model from blender/tcs_hall.blend (collection TCS_HALL; scripts in blender/reference/tcs_hall/src/), lidar-verified, replaces the procedural mesh. metrics: iou is verify_against_lidar iou_lidar_tolerant (below the 0.97 target; the review traced the 338 lidar-only cells to trees, the Forbes bridge and low site objects), roof p95 0.32 m, 0 model-only cells. tris/calls/kb describe the committed glb, exported with blender/scripts/export_glb.py + meshopt before the kit (22 primitives, no shadow/collider proxies). Open item: a terrain patch capped at 2.0 over x -148..-144.5, y -47..-43.9 to stop the ground dipping at the Forbes SW corner."
+}
