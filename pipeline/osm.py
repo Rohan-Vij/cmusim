@@ -46,22 +46,29 @@ class OsmData:
         pts = self.way_coords(way)
         return LineString(pts) if pts and len(pts) >= 2 else None
 
-    def relation_polygon(self, rel):
-        """Assemble a multipolygon relation (outer/inner member ways) into (Multi)Polygon."""
-        outers, inners = [], []
+    def relation_polygon(self, rel, _depth=0):
+        """Assemble a multipolygon relation (outer/inner member ways) into (Multi)Polygon.
+        Member relations (e.g. 'Gates and Hillman Centers' containing the Gates relation) are
+        assembled recursively and unioned in as outer area."""
+        outers, inners, nested = [], [], []
         for m in rel.get("members", []):
+            if m["type"] == "relation" and m["ref"] in self.rels and _depth < 4:
+                g = self.relation_polygon(self.rels[m["ref"]], _depth + 1)
+                if g is not None:
+                    nested.append(g)
+                continue
             if m["type"] != "way" or m["ref"] not in self.ways:
                 continue
             line = self.way_line(self.ways[m["ref"]])
             if line is None:
                 return None
             (inners if m.get("role") == "inner" else outers).append(line)
-        if not outers:
+        if not outers and not nested:
             return None
-        outer_polys = list(polygonize(linemerge(outers)))
-        if not outer_polys:
+        outer_polys = list(polygonize(linemerge(outers))) if outers else []
+        if not outer_polys and not nested:
             return None
-        geom = unary_union(outer_polys)
+        geom = unary_union(outer_polys + nested)
         if inners:
             holes = unary_union(list(polygonize(linemerge(inners))))
             geom = geom.difference(holes)
