@@ -414,7 +414,7 @@ export const CM_WEATHER = /* glsl */ `
   }
   cmPuddle *= 1.0 - snow;
   cmBumpH = mix( cmBumpH, ( cmNoise( vCmW.xz * 2.0 ) - 0.5 ) * 0.03, snow );
-  cmBumpH *= 1.0 - cmPuddle;
+  cmBumpH *= ( 1.0 - cmPuddle ) * ( 1.0 - 0.75 * wetV ); // water fills the pores: no glossy grain sparkle
 
   if ( cmBumpOn > 0.5 ) normal = cmBump( - vViewPosition, normal, cmBumpH );
 
