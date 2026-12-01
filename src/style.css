@@ -8,13 +8,29 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; color: var(--text);
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
 #scene { display: block; width: 100vw; height: 100vh; }
-#overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 4px; background: rgba(10, 12, 16, 0.45); cursor: pointer; text-align: center; padding: 16px; }
-#overlay h1 { margin: 0; font-size: 34px; letter-spacing: 0.5px; }
-#overlay h1::after { content: ""; display: block; width: 48px; height: 3px; margin: 8px auto 4px; background: var(--accent); }
-#overlay p { margin: 4px 0; color: var(--muted); }
-#overlay .keys { color: var(--text); }
+
+/* ---- loading / pause screen: red-phosphor terminal (src/ui/loading.ts) */
+#overlay { --phos: #ff6b7e; --phos-hot: #ff2b47; --phos-dim: #a8394a;
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; cursor: pointer;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(120% 120% at 50% 40%, rgba(26, 5, 8, 0.86) 0%, rgba(10, 2, 3, 0.92) 70%);
+  color: var(--phos); font: 400 20px/1.25 "VT323", ui-monospace, Consolas, monospace; transition: background 0.6s; }
+#overlay.booting { background: radial-gradient(120% 120% at 50% 40%, #1a0508 0%, #0a0203 70%); cursor: progress; }
 #overlay[hidden] { display: none; }
+#overlay::after { content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, rgba(0, 0, 0, 0) 2px 4px); mix-blend-mode: multiply; }
+#overlay .term-inner { width: min(980px, 100%); display: grid; gap: 10px; }
+#overlay .term-word { font: 400 clamp(72px, 14vw, 170px)/0.8 "VT323", monospace; color: var(--phos-hot); letter-spacing: 0.02em;
+  transform: skewX(-10deg); transform-origin: left bottom; text-shadow: 0 0 18px rgba(255, 43, 71, 0.55), 5px 5px 0 #4a0610; }
+#overlay .term-sub { color: var(--phos-dim); font-size: 18px; letter-spacing: 0.04em; }
+#boot { margin: 10px 0 0; min-height: 13.5em; max-height: 50vh; overflow: hidden; white-space: pre-wrap;
+  font: inherit; color: var(--phos); text-shadow: 0 0 8px rgba(255, 60, 80, 0.45); }
+#boot b { color: #fff; font-weight: 400; }
+#status { color: #fff; text-shadow: 0 0 10px rgba(255, 90, 110, 0.7); }
+#status.blink::after { content: ""; display: inline-block; width: 0.5em; height: 0.95em; margin-left: 0.25em; vertical-align: -0.1em;
+  background: var(--phos); animation: term-blink 1s steps(2) infinite; }
+@keyframes term-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #status.blink::after { animation: none; } }
 #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
   border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 2px #000; pointer-events: none; }
 #hud { position: fixed; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 6px; background: var(--panel);

@@ -9,14 +9,13 @@
   <body>
     <canvas id="scene"></canvas>
     <div id="crosshair"></div>
-    <div id="overlay">
-      <h1>CMU Sim</h1>
-      <p>Tepper Quad · 1:1 from OpenStreetMap + USGS 2024 lidar</p>
-      <p class="keys">
-        <b>Click</b> to walk · <b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump<br />
-        <b>F</b> fly mode · <b>T</b> weather &amp; time · <b>B</b> height-source debug · <b>Esc</b> release mouse
-      </p>
-      <p id="status">Loading…</p>
+    <div id="overlay" class="booting">
+      <div class="term-inner">
+        <div class="term-word" aria-label="CMU Sim">CMU SIM</div>
+        <div class="term-sub">Carnegie Mellon University | 1:1 from OpenStreetMap and USGS 2024 lidar</div>
+        <pre id="boot" aria-live="polite"></pre>
+        <div id="status">&gt; loading</div>
+      </div>
     </div>
     <div id="hud"></div>
     <div id="legend" hidden></div>

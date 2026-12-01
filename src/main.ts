@@ -9,12 +9,13 @@ import { env, syncEnvUniforms } from './env';
 import { buildCollider, Player } from './player';
 import { RenderPipeline } from './render/pipeline';
 import { Terrain } from './terrain';
+import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
 
 const readyWaiters: { n: number; res: () => void }[] = [];
 
 const params = new URLSearchParams(location.search);
-const status = document.getElementById('status')!;
-const overlay = document.getElementById('overlay')!;
+const boot = new LoadingScreen();
+const overlay = boot.overlay;
 const hud = document.getElementById('hud')!;
 
 async function main() {
@@ -26,43 +27,89 @@ async function main() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
 
-  status.textContent = 'Loading map data…';
+  boot.log('cmusim', 'boot | Carnegie Mellon University | Pittsburgh, PA');
+  await boot.flush();
   const data = await loadAll();
+  const t = data.meta.terrain;
+  boot.log('lidar', `${data.meta.lidar} | USGS 3DEP 2024, QL1`);
+  boot.log('terrain', `${t.nx} × ${t.ny} @ ${t.cell} m | origin ${(data.meta.elevOffset).toFixed(1)} m NAVD88`);
+  await boot.flush();
   // Atmosphere writes `env` (src/env.ts); the render pipeline reads it.
   const atmosphere = new Atmosphere({ scene, camera, renderer, origin: data.meta.origin, params });
   const pipeline = new RenderPipeline({ renderer, scene, camera });
   const surfaces = data.landscape.surfaces.map((s) => ({ ...s, cls: s.type }));
   const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces], data.trees);
   scene.add(terrain.mesh);
+  const s = data.streets;
+  boot.log('streets', `**${fmt(s.roads.length)}** roads, ${fmt(s.markings.length)} markings, ${fmt(s.crosswalks.length)} crosswalks, ${fmt(s.curbs.length)} curbs`);
+  await boot.flush();
   const land = buildLandscape(data.landscape, data.trees, terrain, data.streets);
   scene.add(land.group);
+  const species = new Set(data.trees.map((tr) => tr.species).filter(Boolean)).size;
+  boot.log('trees', `**${fmt(data.trees.length)}** placed | ${species ? `${species} species named | ` : ''}season: ${seasonLabel(env.time)}`);
+  boot.log('land', `${data.landscape.areas.length} landscaped areas | ${fmt(data.landscape.objects.length)} site objects`);
+  await boot.flush();
 
-  status.textContent = 'Loading hand-built models…';
   const models = await loadModels(data.buildings);
   for (const m of models) scene.add(m.root);
   const modelIds = new Set(models.map((m) => m.building.id));
   const procedural = new BuildingMeshes(data.buildings, (b) => modelIds.has(b.id));
   scene.add(procedural.mesh);
+  const parts = data.buildings.reduce((n, b) => n + b.parts.length, 0);
+  boot.log('osm', `**${fmt(data.buildings.length)}** buildings, ${fmt(parts)} parts | heights from OSM and lidar`);
+  for (const m of models) {
+    let tris = 0;
+    m.root.traverse((o) => {
+      const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;
+      if (g) tris += (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+    });
+    const name = (m.building.name || m.building.id).replace(/ School of Business$/, '');
+    boot.log('model', `${name} | hand-built | **${fmt(Math.round(tris))}** tris`);
+  }
+  await boot.flush();
 
   const player = new Player(camera, document.body, terrain);
   const modelMeshes: THREE.Mesh[] = [];
   for (const m of models) m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelMeshes.push(o as THREE.Mesh); });
   player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders]);
+  boot.log('physics', 'collision mesh built | terrain following on');
   // Spawn point / fixed viewpoint: ?x=&y=&heading=&pitch=&alt=(m above ground, implies fly)
-  const sx = Number(params.get('x') ?? 0), sy = Number(params.get('y') ?? 0);
-  player.spawn(sx, sy, Number(params.get('heading') ?? 20));
+  // Default spawn: south sidewalk of Forbes Ave, facing the Tepper Building's Forbes front and the
+  // Coulter Welcome Center pavilion (x −17…0, y −37…−23) across the street.
+  const SPAWN = { x: -6, y: -59, heading: 8, pitch: 7 };
+  const sx = Number(params.get('x') ?? SPAWN.x), sy = Number(params.get('y') ?? SPAWN.y);
+  player.spawn(sx, sy, Number(params.get('heading') ?? SPAWN.heading));
   player.fly = params.has('fly') || params.has('alt');
   if (params.has('alt')) player.feet.y += Number(params.get('alt'));
-  if (params.has('pitch')) camera.rotation.x = THREE.MathUtils.degToRad(Number(params.get('pitch')));
+  const pitch = params.get('pitch') ?? (params.has('x') ? null : String(SPAWN.pitch));
+  if (pitch != null) camera.rotation.x = THREE.MathUtils.degToRad(Number(pitch));
   if (params.has('nohud')) for (const id of ['hud', 'crosshair', 'wx-toggle']) document.getElementById(id)!.hidden = true;
 
   const debug = new DebugView(procedural, models);
   if (params.has('debug')) debug.toggle(true);
 
-  status.textContent = 'Click to start';
+  // weather: the live Open-Meteo answer may arrive after boot; update the line when it does
+  const sep = (label: string) => label.replace(/\s*·\s*/g, ' | ');
+  const wx = boot.log('weather', env.live ? 'Open-Meteo | live sync for 40.4443 N, 79.9436 W | waiting' : `manual | ${sep(env.label)}`);
+  if (env.live) {
+    let tries = 0;
+    const timer = setInterval(() => {
+      const st = (atmosphere as unknown as { liveStatus?: string }).liveStatus;
+      if (st === 'ok' || st === 'error' || ++tries > 40) {
+        clearInterval(timer);
+        wx.update(st === 'ok' ? `Open-Meteo | ${sep(env.label)}` : 'Open-Meteo unavailable | clear sky fallback');
+      }
+    }, 500);
+  }
+  // compile shaders now so the first walking frames don't stutter
+  await boot.flush();
+  await renderer.compileAsync(scene, camera).catch(() => {});
+  boot.log('render', `GTAO, bloom, cascaded shadows | quality ${pipeline.quality} | **${renderer.info.programs?.length ?? 0}** shaders`);
+
+  boot.ready();
   overlay.addEventListener('click', () => player.controls.lock());
   player.controls.addEventListener('lock', () => (overlay.hidden = true));
-  player.controls.addEventListener('unlock', () => (overlay.hidden = false));
+  player.controls.addEventListener('unlock', () => { overlay.hidden = false; boot.paused(); });
   addEventListener('keydown', (e) => {
     if (e.code === 'KeyB') debug.toggle();
     if (e.code === 'KeyF') player.fly = !player.fly;
@@ -97,7 +144,7 @@ async function main() {
     debug.update(camera);
     const [x, y, z] = player.local();
     hud.textContent = `E ${x.toFixed(1)}  N ${y.toFixed(1)}  elev ${(z + data.meta.elevOffset).toFixed(1)} m NAVD88` +
-      `${player.fly ? '  [fly]' : ''}  ·  ${env.label}`;
+      `${player.fly ? '  [fly]' : ''}  |  ${env.label.replace(/\s*·\s*/g, ' | ')}`;
     pipeline.render();
     for (let i = readyWaiters.length - 1; i >= 0; i--) {
       if (--readyWaiters[i].n <= 0) { readyWaiters[i].res(); readyWaiters.splice(i, 1); }
@@ -107,5 +154,5 @@ async function main() {
 
 main().catch((e) => {
   console.error(e);
-  status.textContent = `Error: ${e.message}`;
+  boot.error(e.message);
 });
