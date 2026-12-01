@@ -1,0 +1,17 @@
+{
+  "about": "Sign wording for hero SIGN_<n> nodes, keyed by hero slug and node name (src/render/text.ts). Used when the glb carries no glTF extras {\"text\"}; extras win. Lines split on \n, a leading ^ draws a line at 0.65 size (^^ at 0.45), a text starting with ( is a note and is not drawn. style: font (sans|sans-bold|serif|condensed|mono), colour, background (#rrggbb|none), border, align (left|center|right), size (m). overlay: false = never draw over this node (modelled letters).",
+  "heroes": {
+    "hamburg_hall": {
+      "SIGN_1": { "text": "HAMBURG HALL", "style": { "font": "serif", "colour": "#d9bf86", "background": "#4a3a24", "align": "center" }, "source": "Street View, 4800 Forbes Ave, Nov 2024: bronze plate, left pier of the portal" },
+      "SIGN_2": { "text": "HAMBURG HALL", "style": { "font": "serif", "colour": "#d9bf86", "background": "#4a3a24", "align": "center" }, "source": "Street View, Nov 2024: bronze plate, right pier" },
+      "SIGN_3": { "text": "Hamburg Hall\n^^4800 Forbes Ave", "style": { "font": "sans", "colour": "#f4f4f4", "background": "#3a3c3f", "align": "left" }, "source": "Street View, Nov 2024: dark grey panel with the red CMU tab, right pier" },
+      "SIGN_4": { "text": "(maroon plaque on the left pier; wording illegible in the imagery)" }
+    },
+    "tcs_hall": {
+      "SIGN_1": { "text": "^^Carnegie Mellon University\nTCS HALL", "style": { "font": "sans", "colour": "#e8e8e6", "background": "#4c4f52", "align": "left" }, "source": "Street View, 4648 Forbes Ave, Nov 2024: light letters on the grey stone pier facing Forbes" },
+      "SIGN_2": { "text": "TCS HALL", "style": { "font": "sans", "colour": "#e8e8e6", "background": "none", "align": "left" } }
+    },
+    "tepper": {},
+    "cic": {}
+  }
+}

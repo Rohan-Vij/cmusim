@@ -117,6 +117,10 @@ Rendering
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
+- `src/render/text.ts`: sign text. One shared canvas atlas and one alpha-tested material (one program) for the
+  wording on landscape signs (`text` on sign-like objects; one merged mesh per 64 m cell and size class, named
+  `sign-text`) and on hero `SIGN_<n>` panels (an overlay added to LOD0 through `HeroManager.addMeshHook`; text from
+  glTF extras, else `data/signs.json`). Per-face draw distance, dithered out in the shader; no shadows.
 
 Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`)
 - `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. `src/atmosphere/scatter.ts`: single scattering.
@@ -227,7 +231,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   convex stand-in) of a non-convex part such as a door surround fills its opening, so walk the entrances
   (`player.update(1/30)` steps in `scripts/probe.mjs`) before shipping a kit collider; CIC and Hamburg Hall
   stay on their pre-kit exports for that reason.
-- **`SIGN_<n>`**: signage panels kept as their own nodes, with glTF extras `{"text": "..."}`.
+- **`SIGN_<n>`**: signage panels kept as their own nodes, with glTF extras `{"text": "..."}`. A panel node (≤ 48
+  triangles) gets the text drawn on its largest outward face by `src/render/text.ts`; a node with more triangles is
+  taken to be modelled letters and is left as is. `data/signs.json` supplies the wording per slug and node when the
+  glb has no extras.
 - **Materials**: glazing is found by name. `*Glass*` is open glass, `*SpandrelGlass*` is opaque spandrel,
   `*GlassRail*` is a rail, `*Vault*` / `*Atrium*` glow fully at night. Use the same name for the same real
   material across heroes, because the runtime shares materials by name and colour.
@@ -356,6 +363,7 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 ## Tooling
 
 - `scripts/shot.mjs`: headless screenshot of a URL query (render-locked).
+- `scripts/sign-shots.mjs`: eye-level screenshots of the signs with text, one headless session (render-locked).
 - `scripts/probe.mjs`: run JS in the headless app and print JSON (render-locked).
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.

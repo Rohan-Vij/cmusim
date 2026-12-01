@@ -173,7 +173,7 @@ function freeze(o: THREE.Object3D) {
 }
 
 /** LOD0: merged class meshes + sign meshes, under one group. */
-export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: string): { group: THREE.Group; signs: { name: string; position: [number, number, number] }[] } {
+export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: string): { group: THREE.Group; signs: { name: string; position: [number, number, number]; text?: string }[] } {
   const { visual, signs, toLocal } = collectItems(scene, origin);
   const buckets = new Map<string, { cls: MergeClass; items: Item[] }>();
   for (const it of visual) {
@@ -193,10 +193,13 @@ export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: stri
     freeze(mesh);
     group.add(mesh);
   }
-  const signList: { name: string; position: [number, number, number] }[] = [];
+  const signList: { name: string; position: [number, number, number]; text?: string }[] = [];
   for (const s of signs) {
     const mesh = new THREE.Mesh(s.geometry, Array.isArray(s.material) ? s.material.map((m) => resolveMaterial(m).material) : resolveMaterial(s.material).material);
     mesh.name = s.name;
+    // glTF extras {"text": ...} of the SIGN_ node (or of its parent node, for multi-primitive meshes)
+    const text = typeof s.userData.text === 'string' ? s.userData.text : typeof s.parent?.userData.text === 'string' ? s.parent.userData.text : undefined;
+    if (text !== undefined) mesh.userData.text = text;
     s.userData.cmKeep = true; // its geometry lives on in this mesh
     new THREE.Matrix4().multiplyMatrices(toLocal, s.matrixWorld).decompose(mesh.position, mesh.quaternion, mesh.scale);
     mesh.castShadow = false;
@@ -205,7 +208,7 @@ export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: stri
     freeze(mesh);
     group.add(mesh);
     const p = new THREE.Vector3().setFromMatrixPosition(s.matrixWorld);
-    signList.push({ name: s.name, position: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] });
+    signList.push({ name: s.name, position: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], ...(text !== undefined ? { text } : {}) });
   }
   freeze(group);
   return { group, signs: signList };

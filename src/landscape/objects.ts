@@ -296,7 +296,7 @@ const OBJECTS: Record<string, Builder> = {
     k.bar(V(0, 5.3, 0), V(0, 6.2, -L * 0.35), 0.035, c, 5);
     signalHead(k, 0, 5.6, -L * 0.55);
     signalHead(k, 0, 5.6, -L * 0.95);
-    k.box(0.02, 0.25, 1.4, '#1f6f3a', 0.12, 6.15, -L * 0.25);
+    k.box(0.02, 0.25, 1.4, '#1f57a4', 0.12, 6.15, -L * 0.25); // street-name blade (text: render/text.ts)
     k.box(0.3, 0.42, 0.25, '#1c1d1f', 0.18, 2.9, 0);
     k.box(0.02, 0.3, 0.2, '#ff8a2a', 0.34, 2.9, 0, 'emissive');
     k.box(0.12, 0.18, 0.1, '#e6c11c', 0.14, 1.1, 0);
@@ -309,9 +309,10 @@ const OBJECTS: Record<string, Builder> = {
     k.box(0.12, 0.18, 0.1, '#e6c11c', 0, 1.1, -0.1);
   },
   street_sign: (k) => {
+    // Pittsburgh street-name blades are blue (the wording is drawn by src/render/text.ts)
     k.box(0.06, 3.3, 0.06, GALV, 0, 1.65, 0);
-    k.box(0.9, 0.18, 0.02, '#1d6b3a', 0, 3.1, 0);
-    k.box(0.02, 0.18, 0.9, '#1d6b3a', 0, 3.32, 0);
+    k.box(0.9, 0.18, 0.02, '#1f57a4', 0, 3.1, 0);
+    k.box(0.02, 0.18, 0.9, '#1f57a4', 0, 3.32, 0);
   },
   stop_sign: (k) => {
     k.box(0.06, 2.4, 0.06, GALV, 0, 1.2, 0);
@@ -322,6 +323,14 @@ const OBJECTS: Record<string, Builder> = {
     k.box(0.07, 2.2, 0.07, METAL, 0, 1.1, 0);
     k.box(0.9, 0.6, 0.05, o.colour ?? RED, 0, 1.9, -0.05);
   },
+  plaque: (k, o) => {
+    // bronze plate: on a stone pedestal, or wall-mounted at `height` (centre above the ground)
+    if (o.height != null) { k.box(0.62, 0.47, 0.02, '#5a4126', 0, o.height, 0); return; }
+    k.box(0.5, 0.7, 0.3, '#a9a49a', 0, 0.35, 0);
+    k.box(0.44, 0.32, 0.03, '#5a4126', 0, 0.78, -0.15);
+  },
+  /** building lettering: the letters are all text (src/render/text.ts), no geometry of its own */
+  lettering: () => {},
   parking_meter: (k) => {
     k.cyl(0.04, 0.045, 1.05, '#55595d', 0, 0, 0, 6);
     k.box(0.24, 0.42, 0.18, '#4a4e52', 0, 1.25, 0);

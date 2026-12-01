@@ -2529,7 +2529,8 @@
    "x": -258.8,
    "y": -69.0,
    "heading": 337,
-   "length": 9.5
+   "length": 9.5,
+   "text": "^^Oakland 400\nS Craig St"
   },
   {
    "id": "sig_craig_ne",
@@ -2537,7 +2538,8 @@
    "x": -261.5,
    "y": -50.6,
    "heading": 180,
-   "length": 7
+   "length": 7,
+   "text": "^^Oakland 400\nS Craig St"
   },
   {
    "id": "sig_tepper_ne",
@@ -2698,14 +2700,24 @@
    "type": "street_sign",
    "x": -260.3,
    "y": -50.9,
-   "heading": 135
+   "heading": 351,
+   "text": [
+    "^^Oakland 4600\nForbes Ave",
+    "^^Oakland 400\nS Craig St"
+   ],
+   "note": "Pittsburgh blue blades with the neighbourhood band (Street View, Forbes & S Craig, Nov 2024). Blade 1 (heading + 90) runs along Forbes."
   },
   {
    "id": "sign_tepper",
    "type": "street_sign",
    "x": -51.2,
    "y": -58.3,
-   "heading": 45
+   "heading": 357,
+   "text": [
+    "Forbes Ave",
+    "(cross street unnamed in OSM; blade left blank)"
+   ],
+   "note": "Blue Forbes Ave blade on the signal mast at the Tepper Quad entrance (Street View, 4720 Forbes, Nov 2024); its band is not legible."
   },
   {
    "id": "sign_morewood",
