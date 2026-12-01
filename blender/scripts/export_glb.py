@@ -5,8 +5,10 @@
     exec(open(r".../blender/scripts/export_glb.py").read())
 
 Exports only the objects in MODEL_COLLECTION (never REF), applies modifiers, keeps
-world-space placement (the shared local frame), Y-up. Afterwards compress with:
-    npx gltf-transform meshopt public/models/tepper.raw.glb public/models/tepper.glb
+world-space placement (the shared local frame), Y-up. Objects with hide_render are skipped. Afterwards
+join + compress with (palette/instance off so material names survive, attributes kept so the UVs survive):
+    npx gltf-transform optimize public/models/tepper.raw.glb public/models/tepper.glb --compress meshopt         --simplify false --texture-compress false --palette false --instance false --prune-attributes false
+and delete the .raw.glb (git-ignored).
 """
 import bpy
 

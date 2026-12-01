@@ -271,7 +271,7 @@ def build():
     w.mb.box(0.0, CB, -0.3, 0.04, PAR, PAR + 0.07, "MAT_MetalPanel", "FBT")
     cw(w.mb, -0.1, CB, 5.5, 12.6, g=-0.15, sp=1.5, transoms=(8.9, FL["L2"] + 0.1),
        bands=((11.9, 12.6, "MAT_SpandrelGlass"),))
-    door_pair(w.mb, 1.3, -0.15, 6.15, n=2, dh=2.6)                      # SE corner entrance (No. 4765)
+    door_pair(w.mb, 1.3, -0.15, 6.6, n=2, dh=2.6)                       # SE corner entrance (No. 4765), sill at the sidewalk (DEM 6.62)
     bu0, bu1, bz0, bz1 = BAY
     BP = 1.0
     cw(w.mb, bu0, bu1, bz0, bz1, g=BP, sp=1.45, transoms=(bz0 + 2.6,))

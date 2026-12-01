@@ -1,0 +1,19 @@
+{
+  "_doc": "Hand-authored corrections to the lidar DEM, applied by pipeline/build_terrain.py to the 1 m terrain grid (public/data/terrain.bin). Each patch edits the grid nodes inside `polygon` (local x/y metres): mode 'min' lowers nodes to at most z, 'max' raises them to at least z, 'set' replaces them. z is a number or a plane [a, b, c] meaning z = a + b*x + c*y. Use them where a hand-built model has vertical walls that the 1 m DEM smears into a slope (the model must then hide the one-cell step inside a wall at least 1 m thick). Keys starting with '_' are ignored.",
+  "patches": [
+    {
+      "id": "tepper_west_street_and_yard",
+      "note": "Tepper west end (S Neville St): street in front of the 13 m retaining wall (face x -69.3) and the loading yard under the curved plaza deck, at street level. The DEM smears the wall into a slope from x -72 to -66.",
+      "mode": "min",
+      "z": -11.7,
+      "polygon": [[-75.0, -36.05], [-68.95, -36.05], [-68.95, -15.05], [-62.95, -15.05], [-62.95, -5.95], [-75.0, -5.95]]
+    },
+    {
+      "id": "tepper_west_plaza",
+      "note": "Tepper west end: plaza behind the retaining wall at the grade of the undisturbed plaza DEM (x -64: 0.5 at y -16 rising to 2.1 at y -36).",
+      "mode": "max",
+      "z": [-0.78, 0.0, -0.08],
+      "polygon": [[-68.05, -39.05], [-62.95, -39.05], [-62.95, -15.95], [-68.05, -15.95]]
+    }
+  ]
+}

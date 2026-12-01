@@ -22,6 +22,9 @@ PAR = 27.9
 
 mat("MAT_PVPanel", (0.035, 0.045, 0.075), 0.18, 0.35)            # rooftop photovoltaic modules (dark blue-black)
 mat("MAT_DarkBronze", (0.11, 0.095, 0.08), 0.4, 0.6, update=False)
+# Pale aqua fritted glass of the atrium vault, the east Planar fin wall and the atrium west glass (Google 3D
+# top-down and obliques; review defect 4). Kept separate from the dark MAT_Glass of the punched windows.
+mat("MAT_GlassVault", (0.55, 0.72, 0.70), 0.12, 0.1, cull=False)
 OBJS = []
 
 # ------------------------------------------------------------------ grids (same as massing_src/geom.py)
@@ -403,9 +406,9 @@ def vault_mesh(name):
         um, vm = fromW("B", mx, my)
         am = fromW("A", mx, my)
         if abs(vm - V_SE_V) < 0.05:
-            m = "MAT_Glass" if U_FIN0 - 0.05 < um < U_FIN1 + 0.05 else "MAT_MetalPanel"
+            m = "MAT_GlassVault" if U_FIN0 - 0.05 < um < U_FIN1 + 0.05 else "MAT_MetalPanel"
         elif abs(vm - V_NW_V) < 0.05:
-            m = "MAT_Glass"
+            m = "MAT_GlassVault"
         elif abs(um - 21.8) < 0.05:
             m = "MAT_Glass"
         elif abs(vm + 10.8) < 0.05:
@@ -419,7 +422,7 @@ def vault_mesh(name):
     for k in range(NBAY):
         strip = clip_hp(clip_hp(VPOLY, hp("B", "v", VK[k], 1)), hp("B", "v", VK[k + 1], -1))
         if len(strip) >= 3:
-            wb.fw([(x, y, zf(fromW("B", x, y)[1])) for x, y in strip], (0, 0, 1), "MAT_Glass")
+            wb.fw([(x, y, zf(fromW("B", x, y)[1])) for x, y in strip], (0, 0, 1), "MAT_GlassVault")
     return wb.mesh(name)
 
 
@@ -613,7 +616,7 @@ def build():
     for i in range(1, NC):
         u = i * cwid
         mb.box(u - 0.015, u + 0.015, 0.0, 0.012, ZB, ZT, "MAT_MullionSilver", "FLR")             # joint
-        mb.box(u - 0.025, u + 0.025, -0.60, -0.02, ZB, ZT, "MAT_Glass", "FLR")                   # glass fin
+        mb.box(u - 0.025, u + 0.025, -0.60, -0.02, ZB, ZT, "MAT_GlassVault", "FLR")              # glass fin
         for j in range(1, NR):
             z = ZB + j * rh
             mb.box(u - 0.09, u + 0.09, 0.0, 0.035, z - 0.09, z + 0.09, "MAT_MullionSilver", "FTDLR")   # fitting

@@ -21,7 +21,16 @@ export function buildCollider(meshes: THREE.Mesh[]): MeshBVH | null {
     m.updateWorldMatrix(true, false);
     const g = new THREE.BufferGeometry();
     const src = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
-    g.setAttribute('position', src.getAttribute('position').clone());
+    // always Float32: quantized glTF models (KHR_mesh_quantization) carry normalized Int16 positions,
+    // and mergeGeometries refuses to mix array types
+    const p = src.getAttribute('position');
+    const pos = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      pos[i * 3] = p.getX(i);
+      pos[i * 3 + 1] = p.getY(i);
+      pos[i * 3 + 2] = p.getZ(i);
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.applyMatrix4(m.matrixWorld);
     geos.push(g);
   }

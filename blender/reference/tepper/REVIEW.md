@@ -180,3 +180,40 @@ Floor-to-floor is 4.49 m (L2 9.35, L3 13.84, L4 18.33, L5 22.81, roof 27.30). Th
 - Every massing bottom is below grade.
 - 15 materials, all sensibly named. Every glass material contains "Glass" (`MAT_Glass`, `MAT_SpandrelGlass`, `MAT_GlassRail`).
 - Triangle count is 34,107 against the stated 70k budget.
+
+## Fixes after review
+
+Pass 4, 2026-11-30. Source: `facade_src/fixes.py` (new, runs last) plus small edits to the three facade scripts.
+The whole chain was re-run from the scripts: `south_west.py` → `north_east.py` → `core_roofs.py` → `fixes.py`
+(each re-runnable; re-running the unmodified chain first reproduced the reviewed model exactly, 34,107 tris and the
+same lidar metrics).
+
+| # | Defect | What was done |
+|---|---|---|
+| 1 | West field-level substructure missing | Modelled from Street View 499 / 485 S Neville St (Mar 2025), the Google 3D top-down and the 1 m DSM/DEM (`FIX_West_RetainingWall`, `FIX_West_PlazaDeck`). Board-formed retaining wall on the street, outer face x −69.3 (DSM edge between x −70 and −69), y −39.5 → −15.4, footing −12.6, parapet 1.1 m above the plaza grade (lidar 1.7–3.4), with the dark louvre band high on the wall and two louvred service doors at street level. Curved plaza deck (top 0.4, parapet 1.3, lidar 1.1–1.6) on a circle C (−59.65, −15.4), R 9.65 fitted through the DSM deck edge, tangent to the wall line and to the deck's straight north edge (y −5.75) that runs to the building; deep curved fascia over the yard, full-height wall where the planted bank rises. Round column (r 0.4) at (−64.0, −7.9). Loading yard under the deck at street level (−11.65) with a back wall at x −63 carrying two ribbed roll-up doors, a south wall with two slot windows and a door. **Terrain:** the 1 m DEM smears the 13 m wall into a slope from x −72 to −66, so `data/terrain_patches.json` (new, applied by `pipeline/build_terrain.py`) lowers the street/yard nodes to −11.7 and raises the plaza nodes to the plaza grade; every one-cell terrain step is hidden inside a wall ≥ 1 m thick (wall solid x −69.3 → −67.95, yard south wall y −16.05 → −14.95, back wall x −63 → −61.95). The landscape's stand-in `drive_wall_*` retaining walls (29 lines, up to 3 m above the plaza) were removed from `data/landscape/tepper_quad.json`. |
+| 2 | Entrance doors sunk below grade | `FSW_Coulter_Doors` sill 3.0 → **3.45** (DEM 3.42–3.51), `FSW_Base_W_Doors` 1.5 → **2.0** (DEM 1.98–2.04), both with a threshold bar. All other entrances were sampled against REF_terrain: the SE corner entrance (`north_east.py`, No. 4765) was also 0.47 m low, 6.15 → **6.6** (DEM 6.62). Porch (9.25 vs 9.27–9.29), café / north-wing doors (9.25 vs 8.9–9.3), arcade (9.0 floor on its plinth above the falling grade), tower door (1.5 vs 1.35–1.63) were fine. The curtain-wall bottoms already run below grade. |
+| 3 | No UVs, unmerged draw calls | Box-projected UVs (1 unit = 1 m, local axes: u along the wall, v up on facades) on all 284 mesh datablocks. Export is optimized with gltf-transform (`--palette false --instance false --prune-attributes false` so material names and UVs survive): 1,062 object×material parts → **13 meshes / 17 primitives**. |
+| 4 | Vault + fin wall in dark opaque glass | New `MAT_GlassVault` (0.55, 0.72, 0.70), roughness 0.12, on the vault glazing, the Planar fin wall, its glass fins and the atrium west glass (`core_roofs.py`). `MAT_Glass` stays dark for punched windows and storefronts. The glass stays opaque, so the hidden `FCR_Vault_Structure` (3,024 tris) and `FCR_Atrium_Balconies_Slabs` are kept in the blend but set hide_render, which keeps them out of the export and the lidar check. |
+| 5 | East-block cladding split | Confirmed with Street View 4818 Forbes (Nov 2024, close view h 10, pitch 20): smooth light panels run up to a narrow coursed brick pier beside the SE glass box. `FSW_S_East_Skin` is now `MAT_FacadePanel` from u 0 to 26.1 and brick only from the projecting fin (u 26.1) to the corner. The west block split at x ≈ −32 was kept: Street View 4763 Forbes (Nov 2024, pitch 25) shows visible coursing on the pale masonry east of the left panel bay. |
+| 6 | North elevation / court | Court widened north of y 60.2 to the lidar diagonal: the triangle (31.86, 60.23) – (31.73, 62.95) – (30.27, 62.88) above 18.66 is cut out of `M_NorthWing` (exact boolean, green-roof floor, brick face) and split out of the skins and two L4/L5 window groups on `N_CourtW` / `N_NorthW` / `N_Court`; a diagonal parapet to 28.0 continues `Court_WedgeDiag` and the court parapet (19.75) runs along the widened north edge. Still no ground-level imagery of the north side (no Street View there); not changed otherwise. |
+| 7 | Raised mech deck missing | Metal deck at 29.0 under the units on the Forbes east roof (x 21.6–28, y −23.3…−15.2). |
+| 8 | Roof pinholes | Filler blocks at (−20.1, −17.0) to 32.80, (11.6, −2.3) and (12.1, −2.7) to 32.18, (36.6, 40.9) to 29.5. A 0.05 m ray grid around each now hits no 27.3 roof. (−14.0, −36.6) is not a hole: it is the open exterior nook between the base and the Coulter prow, where the ray hits the door head. |
+| 9 | North-wing mech spine | Spine and its flanges trimmed to x 18.3; duct riser 23.4–26.4 × 43.8–50.2 to 31.0 (DSM 31.0) with a 30.0 plenum beside it. |
+| 10 | Coplanar overlaps | `FSW_Coulter_7_CW` moved 10 mm out, `FSW_Base_S2_CW` 5 mm out and 4 mm up, `FSW_N_TerrBack_CW` and `FCR_Atrium_WestGlass_CW` 5 mm out. |
+| 11 | Signage | Not done (still blank sign band). |
+| 12 | Internal faces | Not done (small cost). |
+
+### Verification after the fixes
+- **Lidar** (`verify_against_lidar.py`, whole TEPPER): tolerant IoU **0.9912** (was 0.9911), roof median **0.08 m**, p95 **0.60 m** (was 0.63), model-only cells beyond 1 m **0**, lidar-only 68 (was 69), model max z 34.80 vs DSM 34.74.
+- **Model:** 31,993 exported triangles (34,107 before; −3.1k hidden interior, +0.8k new parts), 17 materials.
+- **Web export:** `public/models/tepper.glb` 663 KB (meshopt, quantized positions, float UVs), 13 meshes / 17 primitives
+  (draw calls), 31,993 triangles, 17 materials with their names (the app's glass detection works on `*Glass*`).
+- **App** (headless, 960×540, clear 14:00): Forbes eye level, quad and S Neville St views and the aerial were checked.
+  The model sits where the procedural block was, on grade (Forbes sidewalk, quad arcade/porch, the patched west street
+  and plaza), the vault and fin wall read as pale glass, nothing black or missing. The model's quantized Int16
+  positions made the player collider's `mergeGeometries` fail (no collision at all), so `buildCollider`
+  (`src/player.ts`) now copies positions to Float32. Not checked yet: the `?debug` colouring and the scripted walk into a
+  wall after that fix.
+- **Landscape:** the stand-in `drive_wall_*` lines are removed from `tepper_quad.json` in the working tree, where the
+  tepper_quad landscaping pass is rewriting the spec (it excludes the model's west base); its `sw_drop_parapet`/rail at
+  x −68.6 stand inside the model's retaining wall and can go.

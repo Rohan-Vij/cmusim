@@ -25,3 +25,6 @@ Thumbs.db
 
 # Generated landscaping context packs (rebuild with pipeline/landscape_context.py)
 data/landscape/_context/
+
+# Unoptimized Blender exports (optimize with gltf-transform into public/models/<name>.glb)
+public/models/*.raw.glb

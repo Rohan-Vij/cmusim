@@ -133,4 +133,4 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 
 ## Hand-built models
 
-- none
+- Tepper School of Business: `models/tepper.glb`

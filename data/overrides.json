@@ -1,6 +1,7 @@
 {
   "_doc": "Per-building overrides, keyed by OSM id ('way/123' or 'relation/456', or an auto part id). Fields: height, min_height (m above lowest ground), roof_shape, roof_height, colour, roof_colour, hide (bool), no_steps (bool: disable lidar step detection), model (glb path under public/, replaces the procedural mesh), note. Keys starting with '_' are ignored.",
   "way/583510520": {
-    "note": "Tepper Building (David A. Tepper Quadrangle). Hand-modeled hero building; model path added once the Blender export passes verification."
+    "model": "models/tepper.glb",
+    "note": "Tepper Building (David A. Tepper Quadrangle). Hand-built hero model from blender/tepper.blend (collection TEPPER; scripts in blender/reference/tepper/), exported with blender/scripts/export_glb.py and optimized with gltf-transform (meshopt). Replaces the procedural mesh."
   }
 }

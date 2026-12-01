@@ -546,8 +546,11 @@ def build():
     h.append((0.0, 0.8, EB, FL["R"]))                 # vertical glass slot at the Coulter edge
     h.append((*E_LOG, {"head": "MAT_MetalPanel", "sill": "MAT_Concrete"}))
     h.append((GB, w.L, FL["L4"], PAR))
-    skin(w.mb, 0, 19.0, EB, PAR, h, m="MAT_FacadePanel", roof=FL["R"], bottom_cap=-0.15, end_caps=(True, False))
-    skin(w.mb, 19.0, w.L, EB, PAR, h, roof=FL["R"], bottom_cap=-0.15)
+    # Light panels run right up to a narrow brick pier at the SE glass box (Street View 4818 Forbes, Nov 2024);
+    # the pier is the projecting brick fin at GB-1.9 .. GB-0.3 (review defect 5: was brick from u 19.0).
+    PE = GB - 1.9
+    skin(w.mb, 0, PE, EB, PAR, h, m="MAT_FacadePanel", roof=FL["R"], bottom_cap=-0.15, end_caps=(True, False))
+    skin(w.mb, PE, w.L, EB, PAR, h, roof=FL["R"], bottom_cap=-0.15)
     cw(w.mb, 0.0, 0.8, EB, FL["R"], g=-0.12, sp=0.8, transoms=(FL["L3"], FL["L4"], FL["L5"]))
     w.mb.box(GB - 1.9, GB - 0.3, 0.0, 0.25, EB, PAR, "MAT_Brick", "FLR")       # projecting brick fin
     w.mb.box(GB - 1.9, GB - 0.3, -0.3, 0.25, PAR, PAR + 0.07, "MAT_MetalPanel", "FTLR")
@@ -697,9 +700,11 @@ def build():
 
     # base west-end entrance doors (diagonal face toward the stair tower)
     w = Wall("Base_W_Doors", tuple(BASE[0].p0.xy), tuple(BASE[0].p1.xy))
+    BD = 2.0                                           # sill at the sidewalk outside (DEM 1.98-2.04; was 1.5)
     for a in (0.6, 1.5, 2.4):
-        w.mb.box(a, a + 0.08, 0.0, 0.14, 1.5, 4.6, "MAT_MullionSilver", "FLR")
+        w.mb.box(a, a + 0.08, 0.0, 0.14, BD, 4.6, "MAT_MullionSilver", "FLR")
     w.mb.box(0.6, 2.48, 0.0, 0.14, 4.52, 4.6, "MAT_MullionSilver", "FD")
+    w.mb.box(0.6, 2.48, 0.0, 0.14, BD, BD + 0.06, "MAT_MullionSilver", "FT")     # threshold
     emit(w, w.mb, "Doors", coll)
 
     # ---------------- Coulter Welcome Center pavilion
@@ -711,10 +716,12 @@ def build():
         emit(w, w.mb, "CW", coll)
     # entrance doors on the SSW facet under the canopy
     w = Wall("Coulter_Doors", tuple(COUL[2].p0.xy), tuple(COUL[2].p1.xy))
+    CD = 3.45                                          # sill at the sidewalk outside (DEM 3.42-3.51; was 3.0)
     for a in (0.25, 1.15, 2.05):
-        w.mb.box(a, a + 0.08, 0.0, 0.14, 3.0, 6.3, "MAT_MullionSilver", "FLR")
+        w.mb.box(a, a + 0.08, 0.0, 0.14, CD, 6.3, "MAT_MullionSilver", "FLR")
     w.mb.box(0.25, 2.13, 0.0, 0.14, 6.22, 6.3, "MAT_MullionSilver", "FD")
-    w.mb.rect_w(0.33, 2.05, 3.0, 6.22, 0.03, 1, "MAT_Glass")
+    w.mb.box(0.25, 2.13, 0.0, 0.14, CD, CD + 0.06, "MAT_MullionSilver", "FT")     # threshold
+    w.mb.rect_w(0.33, 2.05, CD + 0.06, 6.22, 0.03, 1, "MAT_Glass")
     emit(w, w.mb, "Doors", coll)
 
     # ---------------- Forbes entrance canopy: glass on a white steel frame, one round column, blank sign
