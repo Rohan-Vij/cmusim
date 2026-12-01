@@ -41,3 +41,5 @@ _(fill in when Phase A finishes)_
 
 ## Status log
 - 23:45: perf-pass running (profiling). Blender helpers and the model-buildings workflow committed. Backlog written.
+- 01:00: 4/5 profilers done (GPU profiler still measuring). model-buildings launched early at the user's request (run
+  wf_c92f56f7-262, 17 buildings, 3 lanes). GPU profiling numbers may come out slightly pessimistic because of the concurrent load.
