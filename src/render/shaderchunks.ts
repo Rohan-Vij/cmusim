@@ -1,0 +1,440 @@
+/**
+ * GLSL snippets injected into the built-in MeshStandard/MeshPhysical shaders by
+ * finalizeMaterial (see materials.ts). Everything is prefixed `cm` to avoid clashes
+ * with three.js chunk symbols.
+ *
+ * Injection points (fragment):
+ *   after <common>                 → CM_FRAG_PARS (uniforms, varyings, noise helpers)
+ *   after <normal_fragment_maps>   → CM_SURFACE_BEGIN + per-kind block + CM_WEATHER
+ *                                    (edits diffuseColor / roughnessFactor / normal, sets cmEmit, cmF0)
+ *   after <emissivemap_fragment>   → adds cmEmit to totalEmissiveRadiance
+ *   after <lights_physical_fragment> → specular F0 override (glass / windows)
+ *   after <lights_fragment_maps>   → split IBL scaling (diffuse vs specular)
+ */
+
+export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4, glass: 5, emissive: 6 } as const;
+
+export const CM_VERT_PARS = /* glsl */ `
+varying vec3 vCmW;
+varying float vCmH;
+uniform float uTime;
+uniform vec2 uWind;
+#ifdef CM_PROC_FACADE
+  attribute float bid;
+  attribute float wallH;
+  varying float vCmBid;
+  varying float vCmWallH;
+  varying vec2 vCmFacade;
+#endif
+`;
+
+/** Replaces <project_vertex>: world position (+ foliage wind sway) then view/projection. */
+export const CM_PROJECT_VERTEX = /* glsl */ `
+vec4 cmW = vec4( transformed, 1.0 );
+#ifdef USE_BATCHING
+  cmW = batchingMatrix * cmW;
+#endif
+#ifdef USE_INSTANCING
+  cmW = instanceMatrix * cmW;
+#endif
+cmW = modelMatrix * cmW;
+vCmH = 0.0;
+#if CM_KIND == 3
+{
+  vec4 cmO = vec4( 0.0, 0.0, 0.0, 1.0 );
+  float cmSy = 1.0;
+  #ifdef USE_INSTANCING
+    cmO = instanceMatrix * cmO;
+    cmSy = length( instanceMatrix[ 1 ].xyz );
+  #endif
+  cmO = modelMatrix * cmO;
+  float cmRel = cmW.y - cmO.y;
+  vCmH = cmRel / max( cmSy, 0.01 );
+  // metres above the bottom of the crown: the higher, the more it sways
+  float cmAbove = max( cmRel + cmSy * 0.9, 0.0 );
+  vec2 cmWind = vec2( uWind.x, - uWind.y ); // env wind is (east, north) → three (x, z)
+  float cmWs = length( cmWind );
+  vec2 cmDir = cmWs > 0.01 ? cmWind / cmWs : vec2( 1.0, 0.0 );
+  float cmPhase = dot( cmO.xz, vec2( 0.131, 0.173 ) );
+  float cmStr = min( cmWs / 10.0, 1.5 );
+  float cmGust = 0.55 + 0.45 * sin( uTime * 0.45 + cmPhase * 0.3 ) * sin( uTime * 0.23 + cmPhase );
+  float cmOsc = sin( uTime * ( 1.1 + 0.35 * cmStr ) + cmPhase ) * 0.7 + sin( uTime * 2.7 + cmPhase * 1.7 ) * 0.3;
+  float cmAmp = ( 0.004 + 0.022 * cmStr ) * cmAbove;
+  cmW.xz += cmDir * cmAmp * ( 0.5 * cmGust * cmStr + 0.5 * cmOsc );
+  cmW.xz += vec2( - cmDir.y, cmDir.x ) * cmAmp * 0.25 * sin( uTime * 1.9 + cmPhase * 2.3 );
+  // leaf flutter (per vertex, tiny)
+  cmW.xyz += vec3( 1.0, 0.4, 1.0 ) * ( 0.015 + 0.04 * cmStr ) * sin( uTime * 7.0 + dot( cmW.xyz, vec3( 1.7, 2.3, 1.1 ) ) ) * step( 0.0, cmRel + cmSy * 0.5 );
+}
+#endif
+vCmW = cmW.xyz;
+vec4 mvPosition = viewMatrix * cmW;
+gl_Position = projectionMatrix * mvPosition;
+#ifdef CM_PROC_FACADE
+  vCmBid = bid;
+  vCmWallH = wallH;
+  vCmFacade = uv;
+#endif
+`;
+
+export const CM_FRAG_PARS = /* glsl */ `
+varying vec3 vCmW;
+varying float vCmH;
+uniform float uTime;
+uniform float uWetness;
+uniform float uSnow;
+uniform float uNight;
+uniform float uRain;
+uniform float uIblDiffuse;
+uniform float uIblSpec;
+uniform float uDetail;
+uniform float uSeason;
+uniform vec3 uSunDir;
+uniform vec3 uSunColor;
+#ifdef CM_PROC_FACADE
+  varying float vCmBid;
+  varying float vCmWallH;
+  varying vec2 vCmFacade;
+  uniform float uWindows;
+#endif
+
+float cmHash11( float p ) { p = fract( p * 0.1031 ); p *= p + 33.33; p *= p + p; return fract( p ); }
+float cmHash12( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * 0.1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+float cmHash13( vec3 p3 ) { p3 = fract( p3 * 0.1031 ); p3 += dot( p3, p3.zyx + 31.32 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+vec2 cmHash22( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.xx + p3.yz ) * p3.zy ); }
+float cmNoise( vec2 p ) {
+  vec2 i = floor( p ), f = fract( p );
+  vec2 u = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( cmHash12( i ), cmHash12( i + vec2( 1.0, 0.0 ) ), u.x ),
+              mix( cmHash12( i + vec2( 0.0, 1.0 ) ), cmHash12( i + vec2( 1.0, 1.0 ) ), u.x ), u.y );
+}
+// anti-aliased box: 1 inside [lo, hi], smooth over w
+float cmBox( float x, float lo, float hi, float w ) {
+  w = max( w, 1e-4 );
+  return smoothstep( lo - w, lo + w, x ) - smoothstep( hi - w, hi + w, x );
+}
+// screen-space bump from a height value (metres), view-space position/normal
+vec3 cmBump( vec3 pos, vec3 n, float h ) {
+  vec3 sx = dFdx( pos ), sy = dFdy( pos );
+  vec3 r1 = cross( sy, n ), r2 = cross( n, sx );
+  float det = dot( sx, r1 );
+  vec2 dh = vec2( dFdx( h ), dFdy( h ) );
+  vec3 grad = sign( det ) * ( dh.x * r1 + dh.y * r2 );
+  return normalize( abs( det ) * n - grad );
+}
+`;
+
+export const CM_SURFACE_BEGIN = /* glsl */ `
+vec3 cmN = normalize( inverseTransformDirection( normal, viewMatrix ) );
+float cmDist = length( vCmW - cameraPosition );
+float cmF0 = 0.04;
+vec3 cmEmit = vec3( 0.0 );
+float cmPorosity = 0.6;   // how much wetness darkens the albedo
+float cmWetRough = 0.22;  // roughness when fully wet
+float cmPuddle = 0.0;
+float cmSnowBias = 0.0;
+float cmBumpH = 0.0;
+float cmBumpOn = 0.0;
+float cmLum0 = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+float cmSpecOcc = 1.0;    // reflection occlusion (the env map has no buildings / trees in it)
+`;
+
+/** ground (terrain ground-cover texture) */
+export const CM_GROUND = /* glsl */ `
+{
+  vec2 p = vCmW.xz;
+  vec3 c = diffuseColor.rgb;
+  float grass = smoothstep( 0.025, 0.09, c.g - max( c.r, c.b ) );
+  float asphalt = ( 1.0 - smoothstep( 0.08, 0.2, cmLum0 ) ) * ( 1.0 - grass );
+  float nearF = 1.0 - smoothstep( 6.0, 22.0, cmDist );
+  float midF = 1.0 - smoothstep( 25.0, 140.0, cmDist );
+  float n1 = cmNoise( p * 0.045 ) * 0.6 + cmNoise( p * 0.11 ) * 0.4;
+  float n2 = cmNoise( p * 0.7 );
+  float n3 = cmNoise( p * 3.3 );
+  float n4 = cmHash12( floor( p * 28.0 ) );
+  // grass: large mowing/dry patches, clumps, blades
+  vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
+  g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
+  g *= mix( 1.0, 0.82 + 0.36 * n4, nearF * uDetail );
+  // paving: stains, grain, aggregate
+  vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
+  pv *= mix( 1.0, 0.93 + 0.12 * n3, midF * uDetail );
+  pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
+  diffuseColor.rgb = mix( pv, g, grass );
+  roughnessFactor = mix( 0.86, 0.97, grass ) - asphalt * 0.06;
+  cmPorosity = mix( 0.72, 0.35, grass );
+  cmWetRough = mix( 0.1, 0.42, grass );
+  cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF ) * midF * uDetail;
+  cmBumpOn = 1.0;
+  // puddles in flat, low-noise spots of hard ground
+  float flatG = smoothstep( 0.97, 0.997, cmN.y );
+  float pn = cmNoise( p * 0.09 ) * 0.65 + cmNoise( p * 0.43 ) * 0.35;
+  cmPuddle = smoothstep( 0.6, 0.66, pn + uWetness * 0.16 - 0.08 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
+  cmSnowBias = - 0.35 * asphalt + 0.08 * grass;
+}
+`;
+
+/** procedural building facade (brick/stone, windows with frames & mullions, lit windows, parapet, roof) */
+export const CM_FACADE = /* glsl */ `
+#ifdef CM_PROC_FACADE
+{
+  float bA = cmHash11( vCmBid * 0.6180 + 0.13 );
+  float bB = cmHash11( vCmBid * 1.3247 + 0.71 );
+  float bC = cmHash11( vCmBid * 2.1170 + 0.37 );
+  vec3 base = diffuseColor.rgb;
+  float sat = max( max( base.r, base.g ), base.b ) - min( min( base.r, base.g ), base.b );
+  float isWall = step( 0.0, vCmFacade.x ) * step( 0.5, uWindows );
+  float isRoof = ( 1.0 - step( 0.0, vCmFacade.x ) ) * step( 0.5, uWindows );
+  vec2 f = max( vCmFacade, 0.0 );
+  float wallH = vCmWallH;
+
+  // ---- masonry: brick for warm saturated colours, larger stone blocks otherwise
+  float brick = smoothstep( 0.03, 0.08, sat ) * step( base.b * 1.25, base.r );
+  vec2 bs = mix( vec2( 0.9, 0.45 ), vec2( 0.25, 0.085 ), brick );
+  vec2 bp = f / bs;
+  float row = floor( bp.y );
+  bp.x += mod( row, 2.0 ) * 0.5;
+  vec2 bw = fwidth( bp );
+  float lod = smoothstep( 0.18, 0.5, max( bw.x, bw.y ) );
+  vec2 bf = fract( bp );
+  vec2 mw = mix( vec2( 0.025, 0.05 ), vec2( 0.05, 0.14 ), brick );
+  float mortar = 1.0 - cmBox( bf.x, mw.x, 1.0 - mw.x, bw.x ) * cmBox( bf.y, mw.y, 1.0 - mw.y, bw.y );
+  float bv = cmHash12( floor( bp ) + vCmBid * 3.1 ) - 0.5;
+  vec3 masonry = base * ( 1.0 + bv * mix( 0.1, 0.22, brick ) * ( 1.0 - lod ) );
+  masonry = mix( masonry, base * 0.55 + vec3( 0.12, 0.115, 0.105 ), mortar * ( 1.0 - lod ) * 0.75 );
+  masonry *= 0.9 + 0.2 * cmNoise( f * vec2( 0.13, 0.35 ) + vCmBid );
+  masonry *= mix( 0.72, 1.0, smoothstep( 0.0, 2.2, f.y ) );                 // grime at the base
+  masonry *= 1.0 - 0.07 * smoothstep( 0.55, 0.9, cmNoise( vec2( f.x * 2.3, f.y * 0.12 + vCmBid ) ) ); // rain streaks
+  float mortarH = - mortar * 0.006 * ( 1.0 - lod );
+
+  // ---- windows
+  float floorH = 3.6;
+  float bayW = 2.4 + bA * 1.6;
+  float ribbon = step( bB, 0.22 );
+  float ww = mix( 0.4 + bC * 0.32, 0.93, ribbon );
+  float sill = mix( 0.25, 0.3, ribbon );
+  float head = mix( 0.8, 0.8, ribbon );
+  vec2 c = vec2( f.x / bayW, ( f.y - 0.9 ) / floorH );
+  vec2 cw = fwidth( c );
+  vec2 ci = floor( c );
+  vec2 cf = fract( c );
+  float parapet = 0.9;
+  float winTop = 0.9 + ( ci.y + head ) * floorH;
+  float valid = step( 0.0, ci.y ) * step( winTop, wallH - parapet - 0.15 );
+  float x0 = 0.5 - ww * 0.5, x1 = 0.5 + ww * 0.5;
+  float win = cmBox( cf.x, x0, x1, cw.x ) * cmBox( cf.y, sill, head, cw.y ) * valid;
+  vec2 wq = vec2( ( cf.x - x0 ) / ( x1 - x0 ), ( cf.y - sill ) / ( head - sill ) );
+  vec2 wqw = cw / vec2( x1 - x0, head - sill );
+  vec2 frameW = vec2( 0.07 / ( bayW * ( x1 - x0 ) ), 0.07 / ( floorH * ( head - sill ) ) );
+  float inner = cmBox( wq.x, frameW.x, 1.0 - frameW.x, wqw.x ) * cmBox( wq.y, frameW.y, 1.0 - frameW.y, wqw.y );
+  float panes = mix( bC > 0.55 ? 2.0 : 1.0, max( floor( bayW / 1.3 ), 2.0 ), ribbon );
+  float pf = fract( wq.x * panes );
+  float mull = 1.0 - cmBox( pf, frameW.x * panes * 0.5, 1.0 - frameW.x * panes * 0.5, wqw.x * panes );
+  float transomY = 0.74;
+  float transom = 1.0 - smoothstep( frameW.y * 0.45, frameW.y * 0.45 + wqw.y, abs( wq.y - transomY ) );
+  transom *= step( 0.35, bA );
+  float glass = win * inner * ( 1.0 - mull ) * ( 1.0 - transom );
+  float frame = win - glass;
+  // far away: fade the pattern into its average so it doesn't shimmer
+  float wl = smoothstep( 0.07, 0.22, max( cw.x * bayW / 3.0, cw.y ) );
+  float cover = ww * ( head - sill ) * valid;
+  glass = mix( glass, cover * 0.8, wl );
+  frame = mix( frame, cover * 0.2, wl );
+
+  // per-window variation
+  float wh = cmHash13( vec3( vCmBid, ci.x, ci.y ) );
+  float wh2 = cmHash13( vec3( ci.x * 1.7, ci.y * 3.1, vCmBid * 0.37 ) );
+  float blind = step( wh2, 0.3 ) * step( 1.0 - ( 0.2 + 0.55 * fract( wh2 * 7.0 ) ), wq.y ) * ( 1.0 - wl );
+  vec3 frameCol = bC > 0.62 ? vec3( 0.62, 0.6, 0.55 ) : ( bC > 0.3 ? vec3( 0.035, 0.035, 0.037 ) : vec3( 0.16, 0.18, 0.19 ) );
+  vec3 glassCol = vec3( 0.018, 0.026, 0.034 ) * ( 0.75 + 0.5 * wh );
+  vec3 blindCol = vec3( 0.42, 0.39, 0.33 ) * ( 0.8 + 0.3 * wh2 );
+  // stone sill under each window + lintel shadow inside the reveal
+  float sillBand = cmBox( cf.y, sill - 0.035, sill - 0.004, cw.y ) * cmBox( cf.x, x0 - 0.02, x1 + 0.02, cw.x ) * valid * ( 1.0 - ribbon ) * ( 1.0 - wl );
+  float reveal = smoothstep( 0.82, 1.0, wq.y ) * glass;
+
+  // parapet / coping / plinth
+  float fromTop = wallH - f.y;
+  float coping = 1.0 - smoothstep( 0.14, 0.14 + fwidth( f.y ) * 1.5, fromTop );
+  float parapetBand = 1.0 - smoothstep( parapet - 0.02, parapet + fwidth( f.y ), fromTop );
+  float plinth = 1.0 - smoothstep( 0.55, 0.55 + fwidth( f.y ) * 1.5, f.y );
+
+  vec3 wall = masonry;
+  wall = mix( wall, wall * 0.9, parapetBand * 0.6 );
+  wall = mix( wall, base * 0.45 + vec3( 0.2, 0.195, 0.18 ), coping );
+  wall = mix( wall, base * 0.4 + vec3( 0.05 ), plinth );
+  wall = mix( wall, vec3( 0.42, 0.4, 0.36 ), sillBand );
+  wall = mix( wall, frameCol, frame );
+  vec3 gl = mix( glassCol, blindCol, blind );
+  wall = mix( wall, gl * ( 1.0 - 0.5 * reveal ), glass );
+
+  float glassOnly = glass * ( 1.0 - blind );
+  float wallRough = mix( mix( 0.86, 0.9, brick ), 0.4, frame );
+  wallRough = mix( wallRough, 0.05, glassOnly );
+  wallRough = mix( wallRough, 0.75, glass * blind );
+
+  // lit windows at night: stable per window, warm with a few cool fluorescent ones
+  float litFrac = 0.2 + 0.4 * bA;
+  float lit = step( wh, litFrac );
+  vec3 warm = mix( vec3( 1.0, 0.6, 0.28 ), vec3( 0.7, 0.82, 1.0 ), step( 0.82, wh2 ) );
+  float level = ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * ( 0.75 + 0.35 * wq.y );
+  float litMix = mix( lit * level * mix( 1.0, 0.55, blind ), litFrac * 0.7, wl );
+  vec3 wallEmit = warm * litMix * glass * uNight * 4.0;
+
+  // roof: gravel / membrane with stains
+  vec2 rp = vCmW.xz;
+  float rn = cmNoise( rp * 0.3 ) * 0.55 + cmNoise( rp * 1.7 ) * 0.3 + cmHash12( floor( rp * 14.0 ) ) * 0.15 * ( 1.0 - smoothstep( 15.0, 60.0, cmDist ) );
+  vec3 roof = base * ( 0.8 + 0.34 * rn );
+
+  diffuseColor.rgb = mix( diffuseColor.rgb, wall, isWall );
+  diffuseColor.rgb = mix( diffuseColor.rgb, roof, isRoof );
+  roughnessFactor = mix( roughnessFactor, wallRough, isWall );
+  roughnessFactor = mix( roughnessFactor, 0.92, isRoof );
+  cmF0 = mix( 0.04, 0.1, glassOnly * isWall );
+  cmEmit += wallEmit * isWall;
+  cmPorosity = mix( 0.6, 0.0, glass * isWall );
+  cmWetRough = mix( 0.25, 0.05, glass * isWall );
+  cmSnowBias = 0.12 * isRoof;
+  cmBumpH = mortarH * ( 1.0 - win ) * isWall + rn * 0.01 * isRoof;
+  cmBumpOn = 1.0;
+}
+#endif
+`;
+
+/** landscape walls/steps/street furniture (vertex coloured); lamp heads glow at night */
+export const CM_HARD = /* glsl */ `
+{
+  vec3 p = vCmW;
+  float n = cmNoise( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmNoise( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
+  float leafy = smoothstep( 0.02, 0.07, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );
+  diffuseColor.rgb *= mix( 0.9 + 0.2 * n, 0.72 + 0.5 * n, leafy );
+  cmPorosity = mix( 0.55, 0.4, leafy );
+  cmWetRough = mix( 0.2, 0.45, leafy );
+  cmBumpH = n * mix( 0.004, 0.03, leafy ) * uDetail;
+  cmBumpOn = 1.0;
+  #ifdef USE_COLOR
+    float lampA = 1.0 - smoothstep( 0.004, 0.02, distance( vColor.rgb, CM_LAMP_A ) );
+    float lampB = 1.0 - smoothstep( 0.004, 0.02, distance( vColor.rgb, CM_LAMP_B ) );
+    float lamp = max( lampA, lampB );
+    cmEmit += vec3( 1.0, 0.7, 0.4 ) * lamp * uNight * 9.0;
+    cmBumpH *= 1.0 - lamp;
+  #endif
+}
+`;
+
+export const CM_FOLIAGE = /* glsl */ `
+{
+  float grad = smoothstep( - 0.95, 0.95, vCmH );
+  float fn = cmNoise( vCmW.xz * 0.9 + vCmW.y * 0.7 );
+  float fn2 = cmNoise( vCmW.xz * 3.7 - vCmW.y * 2.1 );
+  diffuseColor.rgb *= mix( 0.62, 1.1, grad ) * ( 0.84 + 0.22 * fn + 0.12 * fn2 );
+  // seasonal hook: uSeason 0 = summer, 1 = autumn
+  vec3 autumn = mix( vec3( 0.55, 0.22, 0.05 ), vec3( 0.65, 0.42, 0.06 ), fn ) * ( 0.6 + 0.6 * grad );
+  diffuseColor.rgb = mix( diffuseColor.rgb, autumn, uSeason * smoothstep( 0.2, 0.7, fn + 0.3 * grad ) );
+  // light passing through the canopy when looking towards the sun
+  vec3 vd = normalize( vCmW - cameraPosition );
+  float back = pow( max( dot( vd, uSunDir ), 0.0 ), 5.0 );
+  cmEmit += diffuseColor.rgb * uSunColor * back * 0.18 * ( 0.4 + 0.6 * grad );
+  roughnessFactor = 0.82;
+  cmPorosity = 0.35;
+  cmWetRough = 0.42;
+  cmSnowBias = 0.12;
+  cmBumpH = fn2 * 0.05 * uDetail;
+  cmBumpOn = 1.0;
+}
+`;
+
+export const CM_TRUNK = /* glsl */ `
+{
+  float b = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );
+  diffuseColor.rgb *= 0.78 + 0.35 * b;
+  cmPorosity = 0.85;
+  cmWetRough = 0.35;
+}
+`;
+
+export const CM_GLASS = /* glsl */ `
+{
+  cmF0 = 0.09;
+  roughnessFactor = min( roughnessFactor, 0.06 );
+  cmPorosity = 0.0;
+  cmWetRough = 0.05;
+}
+`;
+
+/** wetness, puddles (with rain ripples), snow; applied after the kind block */
+export const CM_WEATHER = /* glsl */ `
+{
+  // micro-relief bump (faded out by snow / puddles)
+  // ---- wetness
+  float wetV = uWetness * mix( 0.55, 1.0, smoothstep( 0.2, 0.9, cmN.y ) );
+  diffuseColor.rgb *= mix( 1.0, 1.0 - 0.5 * cmPorosity, wetV );
+  roughnessFactor = mix( roughnessFactor, min( roughnessFactor, cmWetRough ), wetV * 0.9 );
+
+  // ---- snow on up-facing surfaces, noisy edge
+  float snow = 0.0;
+  if ( uSnow > 0.001 ) {
+    float sn = cmNoise( vCmW.xz * 0.6 + vCmW.y * 0.3 ) * 0.6 + cmNoise( vCmW.xz * 3.0 - vCmW.y ) * 0.4;
+    float cov = uSnow * 1.35 + cmSnowBias - ( 1.0 - cmN.y ) * 2.4 + ( sn - 0.5 ) * 0.8;
+    snow = smoothstep( 0.3, 0.55, cov );
+  }
+  cmPuddle *= 1.0 - snow;
+  cmBumpH = mix( cmBumpH, ( cmNoise( vCmW.xz * 2.0 ) - 0.5 ) * 0.03, snow );
+  cmBumpH *= 1.0 - cmPuddle;
+
+  if ( cmBumpOn > 0.5 ) normal = cmBump( - vViewPosition, normal, cmBumpH );
+
+  // ---- puddles: dark, mirror-like, flat, with rain ripples
+  if ( cmPuddle > 0.001 ) {
+    vec3 wn = vec3( 0.0, 1.0, 0.0 );
+    if ( uRain > 0.01 ) {
+      vec2 rp = vCmW.xz * 1.6;
+      vec2 ri = floor( rp );
+      vec2 rf = fract( rp ) - 0.5 - ( cmHash22( ri ) - 0.5 ) * 0.5;
+      float t = fract( uTime * 0.85 + cmHash12( ri ) );
+      float d = length( rf );
+      float ring = exp( - pow( ( d - t * 0.45 ) * 28.0, 2.0 ) ) * ( 1.0 - t );
+      wn.xz += rf / max( d, 1e-3 ) * ring * 0.35 * min( uRain * 2.0, 1.0 );
+      wn = normalize( wn );
+    }
+    vec3 upV = normalize( ( viewMatrix * vec4( wn, 0.0 ) ).xyz );
+    normal = normalize( mix( normal, upV, cmPuddle ) );
+    diffuseColor.rgb *= mix( 1.0, 0.4, cmPuddle );
+    roughnessFactor = mix( roughnessFactor, 0.02, cmPuddle );
+  }
+
+  if ( snow > 0.0 ) {
+    vec3 snowCol = vec3( 0.82, 0.85, 0.9 ) * ( 0.94 + 0.06 * cmHash12( floor( vCmW.xz * 40.0 ) ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, snowCol, snow );
+    roughnessFactor = mix( roughnessFactor, 0.72, snow );
+    metalnessFactor = mix( metalnessFactor, 0.0, snow );
+    cmF0 = mix( cmF0, 0.04, snow );
+    cmEmit *= 1.0 - 0.9 * snow;
+  }
+}
+`;
+
+export const CM_EMIT = /* glsl */ `
+totalEmissiveRadiance += cmEmit;
+#if CM_KIND == 6
+  totalEmissiveRadiance *= 0.35 + 2.65 * uNight;
+#endif
+`;
+
+export const CM_SPECULAR = /* glsl */ `
+if ( cmF0 != 0.04 ) {
+  material.specularColor = vec3( cmF0 );
+  material.specularColorBlended = mix( material.specularColor, diffuseColor.rgb, metalnessFactor );
+}
+`;
+
+export const CM_IBL_SCALE = /* glsl */ `
+#if defined( RE_IndirectDiffuse )
+  iblIrradiance *= uIblDiffuse;
+#endif
+#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+  {
+    // reflections pointing at or below the horizon would see buildings and trees, not open sky
+    vec3 cmR = reflect( normalize( vCmW - cameraPosition ), normalize( inverseTransformDirection( normal, viewMatrix ) ) );
+    radiance *= uIblSpec * cmSpecOcc * mix( 0.45, 1.0, smoothstep( - 0.05, 0.35, cmR.y ) );
+  }
+#endif
+`;
