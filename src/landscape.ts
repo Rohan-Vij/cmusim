@@ -7,7 +7,8 @@ import { PlantScatter } from './landscape/plants';
 import { currentSeason, type Season } from './landscape/season';
 import { buildStreets } from './landscape/streets';
 import { buildStructures } from './landscape/structures';
-import { buildTrees } from './landscape/trees';
+import { buildTrees, type TreeSet } from './landscape/trees';
+import { defaultQuality } from './render/quality';
 import type { Terrain } from './terrain';
 
 /**
@@ -22,11 +23,18 @@ import type { Terrain } from './terrain';
  *   planting scatter -> landscape/plants.ts
  *   trees            -> species/archetype/season instanced trees (landscape/trees.ts)
  * Query flags: ?season=…  ?grass=0  ?plants=0
+ * Vegetation (plants, trees, grass ring) follows the quality preset: built for defaultQuality(),
+ * then re-tuned on window 'cmusim:quality' {quality} (asked for once with 'cmusim:quality-request').
  */
 export interface LandscapeMeshes {
   group: THREE.Group;
   colliders: THREE.Mesh[];
   season: Season;
+  plants?: PlantScatter | null;
+  grass?: GrassRing | null;
+  trees?: TreeSet;
+  /** re-tune vegetation for a quality preset (low | medium | high | ultra); no rebuild */
+  setQuality?(quality: string): void;
   /** per-frame: moves the grass ring and culls far planting chunks (no allocations) */
   update(camera: THREE.Camera): void;
 }
@@ -36,6 +44,8 @@ const ROADISH = new Set(['road', 'parking', 'sidewalk', 'asphalt', 'crosswalk'])
 export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain, streets?: Streets): LandscapeMeshes {
   const params = new URLSearchParams(location.search);
   const season = currentSeason();
+  // duck-typed: defaultQuality(params) today, defaultQuality() returning the active preset later
+  const quality = String((defaultQuality as (p?: URLSearchParams) => string)(params) ?? 'high');
   const group = new THREE.Group();
   group.name = 'landscape';
   const colliders: THREE.Mesh[] = [];
@@ -56,8 +66,10 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
   group.add(buildStreets(streets ?? { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] },
     { markings: land.markings ?? [], crosswalks: land.crosswalks ?? [] }, ground));
 
-  const plants = params.get('plants') === '0' ? null : new PlantScatter(land.surfaces, ground, season);
+  let t0 = performance.now();
+  const plants = params.get('plants') === '0' ? null : new PlantScatter(land.surfaces, ground, season, quality);
   if (plants) group.add(plants.group);
+  performance.measure('cm:plants', { start: t0, end: performance.now() });
 
   const nearRoad = (x: number, y: number) => {
     for (let k = 0; k < 8; k++) {
@@ -66,14 +78,29 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
     }
     return false;
   };
-  group.add(buildTrees(trees, ground, { doy: season.doy, nearRoad }));
+  t0 = performance.now();
+  const treeSet = buildTrees(trees, ground, { doy: season.doy, nearRoad, quality });
+  group.add(treeSet.group);
+  performance.measure('cm:trees', { start: t0, end: performance.now() });
 
-  const grass = params.get('grass') === '0' ? null : new GrassRing(terrain);
-  if (grass) group.add(grass.mesh);
+  const grass = params.get('grass') === '0' ? null : new GrassRing(terrain, quality);
+  if (grass) group.add(grass.group);
+
+  const setQuality = (q: string) => {
+    plants?.setQuality(q);
+    grass?.setQuality(q);
+    treeSet.setQuality(q);
+  };
+  addEventListener('cmusim:quality', (e) => {
+    const q = (e as CustomEvent<{ quality?: string }>).detail?.quality;
+    if (q) setQuality(q);
+  });
+  // the pipeline may have announced its preset before we were listening
+  dispatchEvent(new CustomEvent('cmusim:quality-request'));
 
   const camPos = new THREE.Vector3();
   return {
-    group, colliders, season,
+    group, colliders, season, plants, grass, trees: treeSet, setQuality,
     update(camera) {
       camera.getWorldPosition(camPos);
       grass?.update(camPos);

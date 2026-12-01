@@ -7,15 +7,29 @@ import { seasonUniforms } from './season';
 import { GLSL_NOISE } from './util';
 
 /**
- * 3D grass tufts in a ring around the camera, generated entirely on the GPU: one instanced draw
- * of a fixed grid (cell snapped to the camera so tufts never swim), each tuft looks up the ground
- * class map (blade height per class: lawn, meadow, pitch, forest floor ...) and the terrain height
- * texture in the vertex shader; non-grass cells collapse to nothing. Height fades out with distance.
- * No per-frame allocation: update() only moves one uniform.
+ * 3D grass tufts in a ring around the camera, generated entirely on the GPU: instanced draws of a
+ * fixed grid (cells snapped to the world so tufts never swim), each tuft looks up the ground class
+ * map (blade height per class: lawn, meadow, pitch, forest floor ...) and the terrain height texture
+ * in the vertex shader; non-grass cells collapse to nothing. Height fades out with distance.
+ *
+ * The ring is a 4 x 4 grid of patches (one draw each, own bounding sphere, frustum culled). The
+ * middle 2 x 2 patches use 0.25 m cells, the outer ring 0.5 m cells (fewer, wider tufts where the
+ * blades are already fading). Radius follows the quality preset (GRASS_QUALITY, 0 = off) and the
+ * ring hides when the camera is more than 25 m above the ground. update() is allocation-free.
  */
-const CELL = 0.25;
+const FINE = 0.25;
+const COARSE = 0.5;
+/** fine cells out to this half-size (m) */
+const FINE_HALF = 10;
+const MAX_ALT = 25;
+/** divisor for the per-patch attribute: every instance of a draw reads element 0 */
+const PER_DRAW = 1 << 24;
 
-function tuftGeometry() {
+/** ring radius (m) per quality preset, read as GRASS_QUALITY[q] ?? GRASS_QUALITY.high */
+export const GRASS_QUALITY: Record<string, number> = { low: 0, medium: 12, high: 16, ultra: 19 };
+const grassRadius = (q: string) => GRASS_QUALITY[q] ?? GRASS_QUALITY.high;
+
+function tuftAttributes() {
   const pos: number[] = [], col: number[] = [], nrm: number[] = [];
   const n = 6;
   for (let k = 0; k < n; k++) {
@@ -32,31 +46,39 @@ function tuftGeometry() {
       nrm.push(ca * 0.3, 0.95, sa * 0.3);
     }
   }
-  const g = new THREE.InstancedBufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return g;
+  return {
+    position: new THREE.Float32BufferAttribute(pos, 3),
+    normal: new THREE.Float32BufferAttribute(nrm, 3),
+    color: new THREE.Float32BufferAttribute(col, 3),
+  };
+}
+
+interface Patch {
+  mesh: THREE.Mesh<THREE.InstancedBufferGeometry>;
+  /** (origin cell x, origin cell z, cells across, cell size): offsets from the snapped centre */
+  info: THREE.InstancedBufferAttribute;
+  /** patch rect relative to the snapped centre (m) */
+  x0: number; x1: number; z0: number; z1: number;
 }
 
 export class GrassRing {
-  readonly mesh: THREE.Mesh;
+  /** 'grass-ring': the 16 patch meshes */
+  readonly group = new THREE.Group();
+  private readonly patches: Patch[] = [];
   private readonly centre = new THREE.Vector2();
+  private readonly snap = new THREE.Vector2(NaN, NaN);
   private readonly uniforms: Record<string, THREE.IUniform>;
+  private radius = 0;
 
-  constructor(terrain: Terrain, radius = 19) {
-    const N = Math.ceil((radius * 2) / CELL);
-    const geo = tuftGeometry();
-    geo.instanceCount = N * N;
-    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+  constructor(private readonly terrain: Terrain, quality = 'high') {
+    this.group.name = 'grass-ring';
     this.uniforms = {
       ...terrain.ground.uniforms(),
       uHeights: { value: terrain.heightTex },
       uHGrid: { value: terrain.grid() },
       uGrassCentre: { value: this.centre },
-      uGrassN: { value: N },
-      uGrassCell: { value: CELL },
-      uGrassR: { value: radius },
+      uGrassSnap: { value: this.snap },
+      uGrassR: { value: 1 },
       uLsSeason: seasonUniforms.uLsSeason,
       uLsTime: envUniforms.uTime,
       uLsWind: envUniforms.uWind,
@@ -69,8 +91,9 @@ export class GrassRing {
           ${GLSL_NOISE}
           ${GLSL_GROUND_DECL}
           uniform sampler2D uHeights; uniform vec4 uHGrid;
-          uniform vec2 uGrassCentre; uniform float uGrassN, uGrassCell, uGrassR;
+          uniform vec2 uGrassCentre, uGrassSnap; uniform float uGrassR;
           uniform vec4 uLsSeason; uniform float uLsTime; uniform vec2 uLsWind;
+          attribute vec4 aGrassPatch;
           float gTerrain(vec2 lp) {
             vec2 f = (lp - uHGrid.xy) / uHGrid.z;
             f = clamp(f, vec2(0.0), vec2(uHGrid.w - 1.001));
@@ -79,15 +102,15 @@ export class GrassRing {
             float c = texelFetch(uHeights, i + ivec2(0, 1), 0).r, e = texelFetch(uHeights, i + ivec2(1, 1), 0).r;
             return t.x >= t.y ? a + (b - a) * t.x + (e - b) * t.y : a + (e - c) * t.x + (c - a) * t.y;
           }
-          vec3 gwPos; float gwScale; vec3 gwTint; float gwRot;`)
+          vec3 gwPos; float gwScale; vec3 gwTint; float gwRot; float gwWide;`)
         .replace('#include <color_vertex>', `#include <color_vertex>
           {
-            float N = uGrassN;
+            float nx = aGrassPatch.z, cell = aGrassPatch.w;
             float id = float(gl_InstanceID);
-            vec2 cellI = vec2(mod(id, N), floor(id / N)) - N * 0.5;
-            vec2 cellW = floor(uGrassCentre / uGrassCell) + cellI;       // integer cell in three xz
-            vec2 h2 = lsHash22(cellW);
-            vec2 wp = (cellW + 0.15 + 0.7 * h2) * uGrassCell;
+            vec2 cellI = aGrassPatch.xy + vec2(mod(id, nx), floor(id / nx));
+            vec2 cellW = floor(uGrassSnap / cell + 0.5) + cellI;           // integer cell in three xz
+            vec2 h2 = lsHash22(cellW + (cell > 0.3 ? 517.0 : 0.0));
+            vec2 wp = (cellW + 0.15 + 0.7 * h2) * cell;
             vec2 lp = vec2(wp.x, -wp.y);
             int s = gSlotAt(lp);
             float blade = gSlot(s, 3).x;
@@ -95,6 +118,7 @@ export class GrassRing {
             float fade = 1.0 - smoothstep(uGrassR * 0.55, uGrassR, dist);
             float patchy = 0.7 + 0.6 * lsNoise(lp * 0.4);
             gwScale = blade * fade * patchy * (1.0 - 0.45 * uLsSeason.x);
+            gwWide = cell > 0.3 ? 1.4 : 1.0;                                 // coarse cells: wider tufts
             gwPos = vec3(wp.x, gTerrain(lp) - 0.01, wp.y);
             gwRot = h2.x * 6.2831;
             vec3 base = gSlot(s, 0).rgb;
@@ -108,7 +132,7 @@ export class GrassRing {
             float cs = cos(gwRot), sn = sin(gwRot);
             transformed.xz = mat2(cs, -sn, sn, cs) * transformed.xz;
             float hgt = transformed.y;
-            float xzs = 0.7 + 2.5 * max(gwScale, 0.0);
+            float xzs = (0.7 + 2.5 * max(gwScale, 0.0)) * gwWide;
             transformed *= vec3(xzs, gwScale, xzs);
             float ph = uLsTime * 2.2 + gwPos.x * 0.35 + gwPos.z * 0.27;
             vec2 wind = vec2(uLsWind.x, -uLsWind.y) * 0.015 + vec2(sin(ph), cos(ph * 0.8)) * 0.012;
@@ -122,16 +146,93 @@ export class GrassRing {
       prevCompile.call(mat, s, r);
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
     };
-    mat.customProgramCacheKey = () => 'cmusim-grass-ring';
+    mat.customProgramCacheKey = () => 'cmusim-grass-ring-patches';
     // 'ground' kind: wet / snow response like the lawn under it, and no instance-less foliage sway
-    this.mesh = new THREE.Mesh(geo, finalizeMaterial(mat, 'ground'));
-    this.mesh.frustumCulled = false;
-    this.mesh.receiveShadow = true;
-    this.mesh.castShadow = false;
-    this.mesh.name = 'grass-ring';
+    const material = finalizeMaterial(mat, 'ground');
+    const attrs = tuftAttributes();
+    for (let k = 0; k < 16; k++) {
+      const geo = new THREE.InstancedBufferGeometry();
+      for (const [name, a] of Object.entries(attrs)) geo.setAttribute(name, a);
+      const info = new THREE.InstancedBufferAttribute(new Float32Array(4), 4, false, PER_DRAW);
+      info.setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute('aGrassPatch', info);
+      geo.instanceCount = 0;
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.name = `grass-ring:${k}`;
+      mesh.frustumCulled = true;
+      mesh.receiveShadow = true;
+      mesh.castShadow = false;
+      mesh.matrixAutoUpdate = false;
+      mesh.userData.dynamic = true; // bounds follow the camera
+      this.patches.push({ mesh, info, x0: 0, x1: 0, z0: 0, z1: 0 });
+      this.group.add(mesh);
+    }
+    this.group.matrixAutoUpdate = false;
+    this.setQuality(quality);
   }
 
+  /** ring radius for a quality preset (0 hides the ring); keeps every geometry, only re-lays the patches */
+  setQuality(quality: string) {
+    this.setRadius(grassRadius(quality));
+  }
+
+  setRadius(radius: number) {
+    // patch boundaries on the 0.5 m grid: [-R, -H, 0, H, R], fine cells inside +-H
+    const R = Math.max(0, Math.round(radius / COARSE) * COARSE);
+    const H = Math.min(FINE_HALF, Math.round((R * 0.625) / COARSE) * COARSE);
+    this.radius = R;
+    this.uniforms.uGrassR.value = Math.max(R, 0.01);
+    const B = [-R, -H, 0, H, R];
+    let k = 0;
+    for (let j = 0; j < 4; j++) {
+      for (let i = 0; i < 4; i++, k++) {
+        const p = this.patches[k];
+        const inner = i >= 1 && i <= 2 && j >= 1 && j <= 2;
+        const cell = inner ? FINE : COARSE;
+        p.x0 = B[i]; p.x1 = B[i + 1]; p.z0 = B[j]; p.z1 = B[j + 1];
+        const nx = Math.round((p.x1 - p.x0) / cell), nz = Math.round((p.z1 - p.z0) / cell);
+        p.info.setXYZW(0, Math.round(p.x0 / cell), Math.round(p.z0 / cell), Math.max(nx, 1), cell);
+        p.info.needsUpdate = true;
+        p.mesh.geometry.instanceCount = nx * nz;
+      }
+    }
+    this.snap.set(NaN, NaN); // re-fit the bounds on the next update
+  }
+
+  /** follow the camera (three.js world position); no allocations */
   update(cam: THREE.Vector3) {
+    const off = this.radius <= 0 || cam.y - this.terrain.heightAt(cam.x, -cam.z) > MAX_ALT;
+    for (let k = 0; k < this.patches.length; k++) {
+      const p = this.patches[k];
+      p.mesh.visible = !off && p.mesh.geometry.instanceCount > 0;
+    }
+    if (off) {
+      this.snap.set(NaN, NaN); // bounds are stale while hidden
+      return;
+    }
     this.centre.set(cam.x, cam.z);
+    const sx = Math.floor(cam.x / COARSE) * COARSE, sz = Math.floor(cam.z / COARSE) * COARSE;
+    if (sx === this.snap.x && sz === this.snap.y) return;
+    this.snap.set(sx, sz);
+    for (let k = 0; k < this.patches.length; k++) {
+      const p = this.patches[k];
+      if (!p.mesh.visible) continue;
+      // bounds: patch rect (+ one coarse cell of jitter / tuft lean) x terrain range + blade height
+      const ax = sx + p.x0 - COARSE, bx = sx + p.x1 + COARSE, az = sz + p.z0 - COARSE, bz = sz + p.z1 + COARSE;
+      let lo = Infinity, hi = -Infinity;
+      for (let u = 0; u <= 2; u++) {
+        for (let v = 0; v <= 2; v++) {
+          const h = this.terrain.heightAt(ax + (bx - ax) * u * 0.5, -(az + (bz - az) * v * 0.5));
+          if (h < lo) lo = h;
+          if (h > hi) hi = h;
+        }
+      }
+      hi += 1.6;
+      const s = p.mesh.geometry.boundingSphere!;
+      s.center.set((ax + bx) / 2, (lo + hi) / 2, (az + bz) / 2);
+      // terrain between the 9 samples can bulge: 1 m slack
+      s.radius = Math.hypot((bx - ax) / 2, (hi - lo) / 2, (bz - az) / 2) + 1;
+    }
   }
 }
