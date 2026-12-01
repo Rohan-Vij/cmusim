@@ -17,6 +17,8 @@ import json
 
 import laspy
 import numpy as np
+import shapely
+from shapely.geometry import Polygon
 from pyproj import CRS, Transformer
 from scipy.ndimage import median_filter
 from scipy.spatial import cKDTree
@@ -31,6 +33,7 @@ WIDTH = {"primary": 12.0, "secondary": 10.5, "tertiary": 9.0, "residential": 8.0
 KIND = {"footway": "footway", "path": "footway", "pedestrian": "footway", "steps": "steps", "cycleway": "cycleway"}
 STATION = 2.0
 MIN_CLEARANCE = 1.5   # m between deck and ground at the highest point; below this it's a culvert/at-grade
+MIN_SPAN_FOR_SURFACE = 25.0  # only long spans read their deck from elevated returns; short ones (tree canopy risk) interpolate
 CACHE = RAW / "points_bridge.npz"
 
 
@@ -68,6 +71,12 @@ def main():
     pts = lidar_points.load()
     kd1 = cKDTree(np.stack([pts["x"], pts["y"]], 1)) if len(pts["x"]) else None
     aoi = box(-(HALF_SIZE_M + rasters.PAD), -(HALF_SIZE_M + rasters.PAD), HALF_SIZE_M + rasters.PAD, HALF_SIZE_M + rasters.PAD)
+    bld = None
+    bj = OUT / "buildings.json"
+    if bj.exists():
+        polys = [Polygon(p["outer"]).buffer(0.5) for b in json.loads(bj.read_text())["buildings"] for p in b["parts"]]
+        bld = shapely.union_all([p for p in polys if p.is_valid and not p.is_empty])
+        shapely.prepare(bld)
 
     decks = []
     for w in osm.ways.values():
@@ -93,14 +102,16 @@ def main():
                 idx = kd17.query_ball_point([x, y], 2.5)
                 if len(idx) >= 3:
                     z = float(np.median(bz[idx])); src17 += 1
-            if z is None and kd1 is not None:
+            if z is None and kd1 is not None and line.length >= MIN_SPAN_FOR_SURFACE:
                 # Unclassified decks (e.g. the Pausch footbridge, which also sits ~3 m off its OSM way):
                 # take elevated returns (>2 m above bare earth) within 4 m and use their lower quartile —
                 # the deck surface, below railings / lights / overhanging trees. Lawn points are < 2 m HAG.
-                idx = kd1.query_ball_point([x, y], 4.0)
-                if idx:
-                    hag = pts["hag"][idx]
-                    cand = pts["z"][idx][hag > 2.0]
+                idx = np.asarray(kd1.query_ball_point([x, y], 4.0), dtype=int)
+                if len(idx):
+                    keep = pts["hag"][idx] > 2.0
+                    if bld is not None:   # bridges end at buildings: their walls/roofs aren't deck
+                        keep &= ~shapely.contains_xy(bld, pts["x"][idx], pts["y"][idx])
+                    cand = pts["z"][idx][keep]
                     if len(cand) >= 5:
                         z = float(np.percentile(cand, 25))
             zs.append(lin[i] if z is None else z)
