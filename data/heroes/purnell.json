@@ -1,0 +1,62 @@
+{
+  "slug": "purnell",
+  "osm": "way/27574406",
+  "name": "Purnell Center for the Arts",
+  "model": "models/purnell.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "cut-se-corner",
+      "x": 189.6,
+      "y": -211.8,
+      "heading": 300,
+      "pitch": 6,
+      "alt": 0,
+      "note": "The Cut at the SE corner facing the rotunda, SE pavilion oriel and Drama banner"
+    },
+    {
+      "name": "forbes-north",
+      "x": 191.7,
+      "y": -98.6,
+      "heading": 195,
+      "pitch": 6,
+      "alt": 0,
+      "note": "Forbes Ave facing the corner arcade opening, the 4-bay loggia and the north-box step"
+    },
+    {
+      "name": "arcade",
+      "x": 182.8,
+      "y": -175.1,
+      "heading": 20,
+      "pitch": 6,
+      "alt": 0,
+      "note": "inside the Cut arcade looking north along the piers"
+    },
+    {
+      "name": "aerial",
+      "x": 165,
+      "y": -280,
+      "heading": 0,
+      "pitch": -30,
+      "alt": 90
+    }
+  ],
+  "metrics": {
+    "iou": 0.862,
+    "roofMedian": 0.04,
+    "tris": 11924,
+    "calls": 16,
+    "kb": 347.1,
+    "iouWaiver": "remaining lidar-only cells are tree canopy, the unmodelled Pausch Bridge span (way/158105937) and its stairs; roof median 0.04 m, p95 0.28 m, 0 model-only cells"
+  },
+  "sources": [
+    "blender/purnell.blend, collection PURNELL (scripts in blender/reference/purnell/src, entry point fixes.py; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/purnell/ref.json",
+    "SAH Archipedia, Carnegie Mellon University (PA-01-AL43)",
+    "CMU CDFD, Joe Greenaway project list (1999 - Purnell Center for the Arts)",
+    "https://drama.cmu.edu/about/facilities",
+    "Live Design, Purnell Center at Carnegie Mellon University"
+  ],
+  "note": "Hand-built hero model of the Purnell Center for the Arts from blender/purnell.blend (collection PURNELL; scripts in blender/reference/purnell/src/, entry point fixes.py), lidar-verified. metrics: roof median 0.04 m, p95 0.28 m, 0 model-only cells, max z 43.47 vs DSM 43.54; iou_lidar_tolerant 0.862 is below the 0.97 target because the lidar-only cells are trees, the Pausch Bridge span and its stairs (waived). Packed with the kit (shadow 586 tris, collider 4886 tris). Open items: the Pausch Bridge span (way/158105937, x 97-137) is not modelled by anyone (only the landing and a 5.5 m deck stub at the rotunda); the bridge support column, the scenery door and loading-door positions are inferred; west-wall window counts are partly guessed behind trees."
+}

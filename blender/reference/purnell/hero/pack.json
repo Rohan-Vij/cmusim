@@ -1,0 +1,99 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\purnell.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\purnell.glb",
+ "inputKb": 1029.5,
+ "kb": 347.1,
+ "meshes": 8,
+ "primitives": 16,
+ "tris": 11924,
+ "materials": 16,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DoorGreen",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_Soffit",
+  "MAT_SoffitLight",
+  "MAT_StageHouseRender",
+  "MAT_StageHouseTrim",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 291,
+  "meshes": 158,
+  "primitives": 746,
+  "tris": 11924,
+  "materials": 16
+ },
+ "proxies": {
+  "COLLIDER_PURNELL": {
+   "role": "collider",
+   "tris": 4886,
+   "primitives": 1
+  },
+  "SHADOW_PURNELL": {
+   "role": "shadow",
+   "tris": 586,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Carnegie Mellon University Drama"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "Drama"
+  }
+ ],
+ "glassId": {
+  "prims": 4,
+  "open": 814,
+  "punched": 4116
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 11924,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 16,
+   "was": 16,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 11924,
+   "was": 11924,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_PURNELL",
+   "value": 586,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_PURNELL",
+   "value": 4886,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
