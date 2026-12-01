@@ -72,6 +72,8 @@ export class GpuTimer {
 
   private poll() {
     const gl = this.gl;
+    // GPU_DISJOINT is a synchronous getParameter: only ask once a result is actually ready to be read
+    if (!this.pending.length || !gl.getQueryParameter(this.pending[0], gl.QUERY_RESULT_AVAILABLE)) return;
     const disjoint = gl.getParameter(this.ext!.GPU_DISJOINT_EXT);
     while (this.pending.length) {
       const q = this.pending[0];
@@ -96,6 +98,8 @@ export class FrameStats {
   last: FrameSample = { ms: 0, cpu: 0, calls: 0, triangles: 0 };
   /** called once per finished frame (the bench recorder hooks in here) */
   onFrame: ((s: FrameSample) => void) | null = null;
+  /** more per-frame listeners (perf.ab, scripts); called after onFrame */
+  readonly listeners = new Set<(s: FrameSample) => void>();
   /** called with each GPU frame time as it arrives (a few frames late) */
   onGpu: ((ms: number) => void) | null = null;
   /** time the GPU work of the frame (only while someone looks at it: costs a query per frame) */
@@ -130,6 +134,7 @@ export class FrameStats {
     this.samples.push({ ...s, t: now });
     while (this.samples.length && now - this.samples[0].t > this.windowMs) this.samples.shift();
     this.onFrame?.(s);
+    for (const l of this.listeners) l(s);
   }
 
   counts(): RendererCounts {

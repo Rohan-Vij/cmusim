@@ -1,27 +1,48 @@
-// Machine-wide render semaphore: at most SLOTS headless renders / real-GPU benchmarks run at once,
-// no matter how many agents or worktrees are active (the user's PC can't take more in parallel).
+// Machine-wide render semaphore: at most SLOTS headless renders run at once, no matter how many agents or
+// worktrees are active (the user's PC can't take more in parallel), and real-GPU benchmarks run ALONE.
 //
-//   node scripts/render-lock.mjs acquire <owner> [--timeout 1800]   blocks until <owner> holds a slot
-//   node scripts/render-lock.mjs release <owner>
-//   node scripts/render-lock.mjs status
+//   node scripts/render-lock.mjs acquire <owner> [--timeout 1800]         blocks until <owner> holds a slot
+//   node scripts/render-lock.mjs acquire <owner> --gpu [--timeout 1800]   exclusive: blocks until no slot is held,
+//                                                                          then keeps every other acquire waiting
+//   node scripts/render-lock.mjs release <owner>                           frees <owner>'s slot / exclusive lock
+//   node scripts/render-lock.mjs status                                    lists the holders (and a waiting --gpu)
 //
-// scripts/shot.mjs takes a slot automatically. Agents that drive Chrome for a benchmark/survey must
-// acquire before opening the tab and release right after closing it. Re-acquiring with the same owner
-// is a no-op (re-entrant). Slots older than 10 min (crashed holder) are treated as stale and freed.
-// Slot count: env CMUSIM_RENDER_SLOTS (default 3 = practical max on this 8-core laptop with ~1 GB RAM per SwiftShader render; drop to 1 when the PC needs headroom).
+// REAL-GPU BENCHMARKS (the user's Chrome, `?bench`, fps / GPU ms of any kind) MUST use `acquire <label> --gpu`:
+// a headless SwiftShader render running at the same time takes CPU, memory bandwidth and (on the iGPU laptop)
+// the same shared memory as the GPU, so a plain slot is not enough for trustworthy numbers.
+//
+// scripts/shot.mjs, scripts/probe.mjs and scripts/counts.mjs take a plain slot automatically. Agents that drive
+// Chrome must acquire before opening the tab and release right after closing it (always, even on failure).
+// Re-acquiring with the same owner is a no-op (re-entrant; the exclusive holder may also take plain acquires).
+// A waiting --gpu acquire blocks NEW plain acquires (so a steady stream of screenshots can't starve a bench) and
+// heartbeats its record; a waiter that stops heartbeating (killed) is dropped after 30 s.
+// Slots older than 10 min, and an exclusive lock older than 30 min, are treated as stale (crashed holder) and freed.
+// Slot count: env CMUSIM_RENDER_SLOTS (default 3 = practical max on this 8-core laptop with ~1 GB RAM per
+// SwiftShader render; drop to 1 when the PC needs headroom).
+//
+// JS: import { acquire, release, status } from './render-lock.mjs';
+//     await acquire(owner)                       plain slot (legacy form: acquire(owner, timeoutS))
+//     await acquire(owner, { exclusive: true })  GPU-exclusive; options: { exclusive, timeout (s) }
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 export const SLOTS = Math.max(1, Number(process.env.CMUSIM_RENDER_SLOTS) || 3);
 const STALE_MS = 10 * 60 * 1000;
-const slotPath = (i) => path.join(os.tmpdir(), `cmusim-render.slot${i}.lock`);
+const GPU_STALE_MS = 30 * 60 * 1000;
+const WAIT_STALE_MS = 30 * 1000;
+// lock directory: env CMUSIM_RENDER_LOCK_DIR (tests use a private one), default the OS temp dir
+const DIR = process.env.CMUSIM_RENDER_LOCK_DIR || os.tmpdir();
+const slotPath = (i) => path.join(DIR, `cmusim-render.slot${i}.lock`);
+const GPU = path.join(DIR, 'cmusim-render.gpu.lock');
 // legacy single-lock file from the 1-slot version: honour it as an extra occupied slot until it goes stale
-const LEGACY = path.join(os.tmpdir(), 'cmusim-render.lock');
+const LEGACY = path.join(DIR, 'cmusim-render.lock');
 
 function read(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
 }
+const rm = (p) => { try { fs.unlinkSync(p); } catch {} };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function holders() {
   const out = [];
@@ -31,51 +52,132 @@ function holders() {
   return out;
 }
 
+/** the exclusive (--gpu) record, if live: { owner, pid, at, state: 'waiting' | 'held' } */
+function gpuHolder() {
+  const g = read(GPU);
+  if (!g) return null;
+  const age = Date.now() - g.at;
+  if ((g.state === 'waiting' && age > WAIT_STALE_MS) || age > GPU_STALE_MS) { rm(GPU); return null; }
+  return g;
+}
+
 function clearStale() {
   for (const p of [...Array.from({ length: SLOTS }, (_, i) => slotPath(i)), LEGACY]) {
     const h = read(p);
-    if (h && Date.now() - h.at > STALE_MS) { try { fs.unlinkSync(p); } catch {} }
+    if (h && Date.now() - h.at > STALE_MS) rm(p);
   }
+  gpuHolder();
 }
 
-export async function acquire(owner, timeoutS = 1800) {
+const stamp = (owner, extra = {}) => JSON.stringify({ owner, pid: process.pid, at: Date.now(), ...extra });
+
+async function acquireSlot(owner, timeoutS) {
   const t0 = Date.now();
   let announced = false;
   for (;;) {
     clearStale();
+    const g = gpuHolder();
+    if (g && g.owner === owner && g.state === 'held') return true; // the exclusive holder already owns the machine
     const hs = holders();
     const mine = hs.find((h) => h.owner === owner && h.slot !== 'legacy');
-    if (mine) { fs.writeFileSync(slotPath(mine.slot), JSON.stringify({ owner, pid: process.pid, at: Date.now() })); return true; }
-    const capacity = SLOTS - (hs.some((h) => h.slot === 'legacy') ? 1 : 0);
-    const used = hs.filter((h) => h.slot !== 'legacy').length;
-    if (used < capacity) {
-      for (let i = 0; i < SLOTS; i++) {
-        try {
-          fs.writeFileSync(slotPath(i), JSON.stringify({ owner, pid: process.pid, at: Date.now() }), { flag: 'wx' });
-          return true;
-        } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    if (mine) { fs.writeFileSync(slotPath(mine.slot), stamp(owner)); return true; }
+    if (!g) {
+      const capacity = SLOTS - (hs.some((h) => h.slot === 'legacy') ? 1 : 0);
+      const used = hs.filter((h) => h.slot !== 'legacy').length;
+      if (used < capacity) {
+        for (let i = 0; i < SLOTS; i++) {
+          try {
+            fs.writeFileSync(slotPath(i), stamp(owner), { flag: 'wx' });
+            // an exclusive acquire may have appeared between our check and the write: back off if so
+            if (gpuHolder()) { rm(slotPath(i)); break; }
+            return true;
+          } catch (e) { if (e.code !== 'EEXIST') throw e; }
+        }
       }
     }
-    if (!announced) { console.log(`render slots busy (${hs.map((h) => h.owner).join(', ')}) — waiting…`); announced = true; }
-    if (Date.now() - t0 > timeoutS * 1000) throw new Error(`timed out waiting for a render slot (held by ${hs.map((h) => h.owner).join(', ')})`);
-    await new Promise((r) => setTimeout(r, 1500));
+    const who = [...hs.map((h) => h.owner), ...(g ? [`${g.owner} (gpu, ${g.state})`] : [])];
+    if (!announced) { console.log(`render slots busy (${who.join(', ')}) — waiting…`); announced = true; }
+    if (Date.now() - t0 > timeoutS * 1000) throw new Error(`timed out waiting for a render slot (held by ${who.join(', ')})`);
+    await sleep(1000);
   }
+}
+
+async function acquireExclusive(owner, timeoutS) {
+  const t0 = Date.now();
+  let announced = false;
+  // 1. claim the exclusive record (one --gpu at a time); while we wait for slots it blocks new plain acquires
+  for (;;) {
+    clearStale();
+    const g = gpuHolder();
+    if (g && g.owner === owner) {
+      if (g.state === 'held') { fs.writeFileSync(GPU, stamp(owner, { state: 'held' })); return true; }
+      break;
+    }
+    if (!g) {
+      try { fs.writeFileSync(GPU, stamp(owner, { state: 'waiting' }), { flag: 'wx' }); break; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+      continue;
+    }
+    if (!announced) { console.log(`gpu lock held by ${g.owner} (${g.state}) — waiting…`); announced = true; }
+    if (Date.now() - t0 > timeoutS * 1000) throw new Error(`timed out waiting for the gpu lock (held by ${g.owner})`);
+    await sleep(500);
+  }
+  // 2. wait for every slot to drain (our own slot, if any, doesn't count), heartbeating the record
+  announced = false;
+  try {
+    for (;;) {
+      clearStale();
+      const busy = holders().filter((h) => h.owner !== owner);
+      if (!busy.length) { fs.writeFileSync(GPU, stamp(owner, { state: 'held' })); return true; }
+      fs.writeFileSync(GPU, stamp(owner, { state: 'waiting' }));
+      if (!announced) { console.log(`gpu lock: waiting for ${busy.map((h) => h.owner).join(', ')} to finish…`); announced = true; }
+      if (Date.now() - t0 > timeoutS * 1000) throw new Error(`timed out waiting for render slots to drain (${busy.map((h) => h.owner).join(', ')})`);
+      await sleep(500);
+    }
+  } catch (e) {
+    rm(GPU);
+    throw e;
+  }
+}
+
+/** acquire(owner, { exclusive?, timeout? }) — or the legacy acquire(owner, timeoutS). */
+export async function acquire(owner, opts = {}) {
+  const o = typeof opts === 'number' ? { timeout: opts } : opts;
+  const timeoutS = o.timeout ?? 1800;
+  return o.exclusive ? acquireExclusive(owner, timeoutS) : acquireSlot(owner, timeoutS);
 }
 
 export function release(owner) {
   for (let i = 0; i < SLOTS; i++) {
     const h = read(slotPath(i));
-    if (h && (h.owner === owner || owner === '--force')) { try { fs.unlinkSync(slotPath(i)); } catch {} }
+    if (h && (h.owner === owner || owner === '--force')) rm(slotPath(i));
   }
   const legacy = read(LEGACY);
-  if (legacy && (legacy.owner === owner || owner === '--force')) { try { fs.unlinkSync(LEGACY); } catch {} }
+  if (legacy && (legacy.owner === owner || owner === '--force')) rm(LEGACY);
+  const g = read(GPU);
+  if (g && (g.owner === owner || owner === '--force')) rm(GPU);
+}
+
+export function status() {
+  clearStale();
+  return { slots: SLOTS, holders: holders(), gpu: gpuHolder() };
 }
 
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/render-lock.mjs')) {
-  const [cmd, owner = `pid${process.pid}`] = process.argv.slice(2);
-  const ti = process.argv.indexOf('--timeout');
-  if (cmd === 'acquire') { await acquire(owner, ti > 0 ? Number(process.argv[ti + 1]) : 1800); console.log(`render slot acquired by ${owner}`); }
-  else if (cmd === 'release') { release(owner); console.log(`render slot released by ${owner}`); }
-  else if (cmd === 'status') { const hs = holders(); console.log(hs.length ? `${hs.length}/${SLOTS} busy: ${JSON.stringify(hs)}` : `free (${SLOTS} slots)`); }
-  else { console.log('usage: render-lock.mjs acquire|release|status <owner>'); process.exit(2); }
+  const argv = process.argv.slice(2);
+  const ti = argv.indexOf('--timeout');
+  const pos = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1] === '--timeout'));
+  const [cmd, owner = `pid${process.pid}`] = pos;
+  const exclusive = argv.includes('--gpu');
+  if (cmd === 'acquire') {
+    await acquire(owner, { exclusive, timeout: ti >= 0 ? Number(argv[ti + 1]) : 1800 });
+    console.log(exclusive ? `gpu lock (exclusive) acquired by ${owner}` : `render slot acquired by ${owner}`);
+  } else if (cmd === 'release') {
+    release(argv.includes('--force') ? '--force' : owner);
+    console.log(`render lock released by ${owner}`);
+  } else if (cmd === 'status') {
+    const s = status();
+    const lines = [s.holders.length ? `${s.holders.length}/${s.slots} slots busy: ${JSON.stringify(s.holders)}` : `slots free (${s.slots})`];
+    if (s.gpu) lines.push(`gpu: ${s.gpu.owner} ${s.gpu.state} since ${new Date(s.gpu.at).toISOString()}`);
+    console.log(lines.join('\n'));
+  } else { console.log('usage: render-lock.mjs acquire <owner> [--gpu] [--timeout s] | release <owner> | status'); process.exit(2); }
 }
