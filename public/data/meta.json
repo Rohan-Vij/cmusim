@@ -9,19 +9,23 @@
   "halfSize": 250.0,
   "lidar": "PA_17County_D24",
   "terrain": {
-    "file": "terrain.bin",
+    "file": "terrain.u16d.bin",
     "nx": 581,
     "ny": 581,
-    "cell": 1.0,
-    "x0": -290.0,
-    "y0": -290.0,
+    "cell": 1,
+    "x0": -290,
+    "y0": -290,
     "min": -23.596893310546875,
     "max": 21.596466064453125,
     "source": "USGS 3DEP PA_17County_D24 OPR DEM 0.5 m (2024), bilinear to 1 m",
-    "missingFraction": 0.0,
+    "missingFraction": 0,
     "patches": [
       "tepper_west_street_and_yard (246 nodes)",
       "tepper_west_plaza (144 nodes)"
-    ]
+    ],
+    "encoding": "u16-delta",
+    "scale": 0.01,
+    "offset": -23.596893310546875,
+    "float32File": "terrain.bin"
   }
 }

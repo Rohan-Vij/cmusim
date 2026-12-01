@@ -48,7 +48,13 @@ export interface Meta {
   elevOffset: number;
   halfSize: number;
   lidar: string;
-  terrain: { file: string; nx: number; ny: number; cell: number; x0: number; y0: number; min: number; max: number; source: string };
+  terrain: {
+    file: string; nx: number; ny: number; cell: number; x0: number; y0: number; min: number; max: number; source: string;
+    /** absent: little-endian Float32 [ny][nx]. 'u16-delta': Uint16 row deltas of round((h - offset) / scale) */
+    encoding?: 'u16-delta';
+    scale?: number;
+    offset?: number;
+  };
 }
 
 /** Ground-cover polygon painted into the terrain's class map (OSM classes or landscape surface types). */
@@ -127,8 +133,11 @@ const EMPTY_LANDSCAPE: Landscape = { surfaces: [], lines: [], steps: [], ramps: 
 const EMPTY_STREETS: Streets = { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] };
 
 import type { BridgeDeck } from './bridges';
+import { cloudNoiseData } from './atmosphere/noise';
 
 const base = import.meta.env.BASE_URL;
+/** terrain file the pipeline writes; fetched speculatively alongside meta.json, then checked against meta.terrain.file */
+const TERRAIN_DEFAULT = 'terrain.u16d.bin';
 
 async function json<T>(path: string): Promise<T> {
   const r = await fetch(`${base}${path}`);
@@ -136,20 +145,53 @@ async function json<T>(path: string): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export async function loadAll() {
-  const [meta, buildings, ground] = await Promise.all([
-    json<Meta>('data/meta.json'),
+async function bin(file: string): Promise<ArrayBuffer> {
+  const r = await fetch(`${base}data/${file}`);
+  if (!r.ok) throw new Error(`data/${file}: HTTP ${r.status} (run \`npm run data\`)`);
+  return r.arrayBuffer();
+}
+
+/**
+ * Terrain heights as Float32 [ny][nx]. 'u16-delta' (pipeline/build_terrain.py, scripts/quantize-terrain.mjs):
+ * each row is Uint16 deltas of q = round((h - offset) / scale); a per-row prefix sum with 16-bit wrap gives q back.
+ */
+export function decodeTerrain(buf: ArrayBuffer, t: Meta['terrain']): Float32Array {
+  const n = t.nx * t.ny;
+  if (t.encoding === 'u16-delta') {
+    if (buf.byteLength !== n * 2) throw new Error(`data/${t.file}: ${buf.byteLength} bytes, expected ${n * 2} (${t.nx}x${t.ny} u16)`);
+    const d = new Uint16Array(buf), out = new Float32Array(n);
+    const scale = t.scale ?? 0.01, offset = t.offset ?? t.min;
+    for (let j = 0; j < t.ny; j++) {
+      let q = 0;
+      for (let i = 0, k = j * t.nx; i < t.nx; i++, k++) { q = (q + d[k]) & 0xffff; out[k] = offset + q * scale; }
+    }
+    return out;
+  }
+  if (t.encoding) throw new Error(`data/${t.file}: unknown terrain encoding "${t.encoding}"`);
+  if (buf.byteLength !== n * 4) throw new Error(`data/${t.file}: ${buf.byteLength} bytes, expected ${n * 4} (${t.nx}x${t.ny} f32)`);
+  return new Float32Array(buf);
+}
+
+async function fetchWave() {
+  performance.mark('cm:data-start');
+  // One wave: every file starts now. The terrain is requested by its default name before meta.json says what it is.
+  const metaP = json<Meta>('data/meta.json');
+  const terrainGuess = bin(TERRAIN_DEFAULT);
+  terrainGuess.catch(() => {}); // a miss is handled below, once meta.json names the real file
+  const [meta, buildings, ground, trees, landscape, streets, bridges] = await Promise.all([
+    metaP,
     json<{ buildings: Building[] }>('data/buildings.json'),
     json<{ features: GroundFeature[] }>('data/ground.json'),
-  ]);
-  const [r, trees, landscape, streets, bridges] = await Promise.all([
-    fetch(`${base}data/${meta.terrain.file}`),
     json<{ trees: Tree[] }>('data/trees.json').catch(() => ({ trees: [] as Tree[] })),
     json<Partial<Landscape>>('data/landscape.json').catch(() => ({})),
     json<Partial<Streets>>('data/streets.json').catch(() => ({})),
     json<{ bridges: BridgeDeck[] }>('data/bridges.json').catch(() => ({ bridges: [] as BridgeDeck[] })),
   ]);
-  const heights = new Float32Array(await r.arrayBuffer());
+  const buf = meta.terrain.file === TERRAIN_DEFAULT ? await terrainGuess : await bin(meta.terrain.file);
+  const t0 = performance.now();
+  const heights = decodeTerrain(buf, meta.terrain);
+  performance.measure('cm:terrain-decode', { start: t0, end: performance.now() });
+  performance.measure('cm:data', 'cm:data-start');
   return {
     meta, buildings: buildings.buildings, ground: ground.features, heights, trees: trees.trees,
     landscape: { ...EMPTY_LANDSCAPE, ...landscape } as Landscape,
@@ -157,3 +199,20 @@ export async function loadAll() {
     bridges: bridges.bridges,
   };
 }
+
+export type LoadedData = Awaited<ReturnType<typeof fetchWave>>;
+let wave: Promise<LoadedData> | null = null;
+
+/** Start fetching every data file (at most once; later calls return the same promise). */
+export function prefetchAll(): Promise<LoadedData> {
+  wave ??= fetchWave();
+  return wave;
+}
+
+export async function loadAll(): Promise<LoadedData> {
+  return prefetchAll();
+}
+
+// Kick off the downloads and the cloud-noise worker as soon as this module is evaluated (before main() runs).
+prefetchAll().catch(() => {}); // errors surface through loadAll()
+cloudNoiseData();
