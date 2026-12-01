@@ -155,14 +155,23 @@ export class RenderPipeline {
       this.gtao = gtao;
     }
     if (s.bloom) {
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.3, 0.4, 6);
-      // soft-knee high pass (subtract the threshold) with a luminance cap, so the sun disc or a
-      // lightning-lit sky can't flood the frame
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.3, 0, 6);
+      // tight falloff: most energy in the small mips (glints, lamps), little screen-wide haze
+      this.bloom.compositeMaterial.uniforms.bloomFactors.value = [1.0, 0.7, 0.35, 0.12, 0.04];
+      // soft-knee high pass (subtract the threshold) with a luminance cap; the HDR sky is damped
+      // via the scene depth so a bright sky never washes over the city
       const hp = this.bloom.materialHighPassFilter;
-      hp.fragmentShader = hp.fragmentShader.replace('gl_FragColor = mix( outputColor, texel, alpha );', `
+      hp.uniforms.tDepth = { value: null };
+      hp.defines = { ...(hp.defines ?? {}), CM_SKY_MASK: s.ao !== 'off' ? 1 : 0 };
+      hp.fragmentShader = hp.fragmentShader
+        .replace('uniform float smoothWidth;', 'uniform float smoothWidth;\nuniform sampler2D tDepth;')
+        .replace('gl_FragColor = mix( outputColor, texel, alpha );', `
         float k = max( v - luminosityThreshold, 0.0 ) / max( v, 1e-4 );
         vec3 c = texel.rgb * k;
         c *= min( 1.0, 6.0 / max( v * k, 1e-4 ) );
+        #if CM_SKY_MASK == 1
+          if ( texture2D( tDepth, vUv ).x >= 0.99999 ) c *= 0.1;
+        #endif
         gl_FragColor = vec4( c, 1.0 );`);
       hp.needsUpdate = true;
       composer.addPass(this.bloom);
@@ -330,6 +339,10 @@ export class RenderPipeline {
         this.gtao.pdMaterial.uniforms.tDepth.value = depth;
         this.gtao.depthRenderMaterial.uniforms.tDepth.value = depth;
       }
+    }
+    if (this.bloom) {
+      const depth = this.composer.readBuffer.depthTexture;
+      if (depth) this.bloom.materialHighPassFilter.uniforms.tDepth.value = depth;
     }
     this.composer.render();
   }

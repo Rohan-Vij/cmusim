@@ -132,6 +132,8 @@ float cmPorosity = 0.6;   // how much wetness darkens the albedo
 float cmWetRough = 0.22;  // roughness when fully wet
 float cmPuddle = 0.0;
 float cmSnowBias = 0.0;
+float cmSnowSlope = 2.4; // how fast snow slides off slopes
+vec3 cmSnowTint = vec3( 1.0 );
 float cmBumpH = 0.0;
 float cmBumpOn = 0.0;
 float cmLum0 = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
@@ -168,8 +170,9 @@ export const CM_GROUND = /* glsl */ `
   // puddles in flat, low-noise spots of hard ground
   float flatG = smoothstep( 0.97, 0.997, cmN.y );
   float pn = cmNoise( p * 0.09 ) * 0.65 + cmNoise( p * 0.43 ) * 0.35;
-  cmPuddle = smoothstep( 0.6, 0.66, pn + uWetness * 0.16 - 0.08 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
-  cmSnowBias = - 0.35 * asphalt + 0.08 * grass;
+  cmPuddle = smoothstep( 0.66, 0.71, pn + uWetness * 0.1 - 0.06 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
+  cmSnowBias = - 0.75 * asphalt + 0.08 * grass;
+  cmSnowTint = mix( vec3( 1.0 ), vec3( 0.62, 0.63, 0.66 ), asphalt ); // ploughed roads: grey slush
 }
 `;
 
@@ -299,7 +302,22 @@ export const CM_FACADE = /* glsl */ `
   // roof: gravel / membrane with stains
   vec2 rp = vCmW.xz;
   float rn = cmNoise( rp * 0.3 ) * 0.55 + cmNoise( rp * 1.7 ) * 0.3 + cmHash12( floor( rp * 14.0 ) ) * 0.15 * ( 1.0 - smoothstep( 15.0, 60.0, cmDist ) );
-  vec3 roof = base * ( 0.8 + 0.34 * rn );
+  vec3 roof = base * ( 0.8 + 0.34 * rn ) * ( 0.9 + 0.2 * bC );
+  roof = mix( roof, vec3( 0.52, 0.53, 0.53 ) * ( 0.85 + 0.3 * rn ), step( 0.82, bB ) * 0.7 ); // pale membrane roofs
+  // rooftop mechanical units on a coarse grid (flat roofs only), with a little sun shadow
+  vec2 ug = rp / 8.0;
+  vec2 ugw = fwidth( ug );
+  vec2 uid = floor( ug );
+  vec2 uf = fract( ug );
+  float uh = cmHash12( uid + vCmBid * 1.7 );
+  vec2 usz = vec2( 0.08 + 0.14 * fract( uh * 7.3 ), 0.08 + 0.14 * fract( uh * 3.1 ) );
+  vec2 uc = 0.5 + ( vec2( fract( uh * 11.0 ), fract( uh * 5.0 ) ) - 0.5 ) * 0.35;
+  float uOn = step( uh, 0.16 ) * smoothstep( 0.97, 0.995, cmN.y );
+  float unit = uOn * cmBox( uf.x, uc.x - usz.x, uc.x + usz.x, ugw.x ) * cmBox( uf.y, uc.y - usz.y, uc.y + usz.y, ugw.y );
+  vec2 so = uc - normalize( uSunDir.xz + 1e-4 ) * 0.07 * clamp( 1.2 - uSunDir.y, 0.2, 1.0 );
+  float ush = uOn * cmBox( uf.x, so.x - usz.x, so.x + usz.x, ugw.x ) * cmBox( uf.y, so.y - usz.y, so.y + usz.y, ugw.y ) * ( 1.0 - unit );
+  roof *= 1.0 - 0.45 * ush * step( 0.0, uSunDir.y );
+  roof = mix( roof, vec3( 0.6, 0.61, 0.6 ) * ( 0.9 + 0.2 * fract( uh * 17.0 ) ), unit );
 
   diffuseColor.rgb = mix( diffuseColor.rgb, wall, isWall );
   diffuseColor.rgb = mix( diffuseColor.rgb, roof, isRoof );
@@ -353,7 +371,8 @@ export const CM_FOLIAGE = /* glsl */ `
   roughnessFactor = 0.82;
   cmPorosity = 0.35;
   cmWetRough = 0.42;
-  cmSnowBias = 0.12;
+  cmSnowBias = 0.2;
+  cmSnowSlope = 1.5;
   cmBumpH = fn2 * 0.05 * uDetail;
   cmBumpOn = 1.0;
 }
@@ -390,7 +409,7 @@ export const CM_WEATHER = /* glsl */ `
   float snow = 0.0;
   if ( uSnow > 0.001 ) {
     float sn = cmNoise( vCmW.xz * 0.6 + vCmW.y * 0.3 ) * 0.6 + cmNoise( vCmW.xz * 3.0 - vCmW.y ) * 0.4;
-    float cov = uSnow * 1.35 + cmSnowBias - ( 1.0 - cmN.y ) * 2.4 + ( sn - 0.5 ) * 0.8;
+    float cov = uSnow * 1.35 + cmSnowBias - ( 1.0 - cmN.y ) * cmSnowSlope + ( sn - 0.5 ) * 0.8;
     snow = smoothstep( 0.3, 0.55, cov );
   }
   cmPuddle *= 1.0 - snow;
@@ -403,13 +422,16 @@ export const CM_WEATHER = /* glsl */ `
   if ( cmPuddle > 0.001 ) {
     vec3 wn = vec3( 0.0, 1.0, 0.0 );
     if ( uRain > 0.01 ) {
-      vec2 rp = vCmW.xz * 1.6;
-      vec2 ri = floor( rp );
-      vec2 rf = fract( rp ) - 0.5 - ( cmHash22( ri ) - 0.5 ) * 0.5;
-      float t = fract( uTime * 0.85 + cmHash12( ri ) );
-      float d = length( rf );
-      float ring = exp( - pow( ( d - t * 0.45 ) * 28.0, 2.0 ) ) * ( 1.0 - t );
-      wn.xz += rf / max( d, 1e-3 ) * ring * 0.35 * min( uRain * 2.0, 1.0 );
+      // two layers of expanding rings (small, fading) for raindrop impacts
+      for ( int k = 0; k < 2; k ++ ) {
+        vec2 rp = vCmW.xz * 3.2 + float( k ) * vec2( 0.37, 0.71 );
+        vec2 ri = floor( rp );
+        vec2 rf = fract( rp ) - 0.5 - ( cmHash22( ri ) - 0.5 ) * 0.4;
+        float t = fract( uTime * 1.3 + cmHash12( ri + float( k ) * 7.0 ) );
+        float d = length( rf );
+        float ring = exp( - pow( ( d - t * 0.38 ) * 45.0, 2.0 ) ) * ( 1.0 - t ) * ( 1.0 - t );
+        wn.xz += rf / max( d, 1e-3 ) * ring * 0.16 * min( uRain * 2.0, 1.0 ) * ( 1.0 - smoothstep( 8.0, 25.0, cmDist ) );
+      }
       wn = normalize( wn );
     }
     vec3 upV = normalize( ( viewMatrix * vec4( wn, 0.0 ) ).xyz );
@@ -419,7 +441,7 @@ export const CM_WEATHER = /* glsl */ `
   }
 
   if ( snow > 0.0 ) {
-    vec3 snowCol = vec3( 0.82, 0.85, 0.9 ) * ( 0.94 + 0.06 * cmHash12( floor( vCmW.xz * 40.0 ) ) );
+    vec3 snowCol = vec3( 0.82, 0.85, 0.9 ) * cmSnowTint * ( 0.93 + 0.05 * cmNoise( vCmW.xz * 0.35 ) + 0.03 * cmHash12( floor( vCmW.xz * 40.0 ) ) );
     diffuseColor.rgb = mix( diffuseColor.rgb, snowCol, snow );
     roughnessFactor = mix( roughnessFactor, 0.72, snow );
     metalnessFactor = mix( metalnessFactor, 0.0, snow );
