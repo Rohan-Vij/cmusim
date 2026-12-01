@@ -464,3 +464,119 @@ insets and skins the diagonal itself. The full pipeline is: `massing_src/build.p
 - **`M_NorthWing_NEUpper`** (the NE glass box top) is done here: glass, mullions and coping to 30.72.
 - **`M_SECornerLantern`** above the parapet is untouched. The corner glass below it, on both faces, now reaches 27.97.
 - Rooftop mech, `M_NorthWing_MechSpine`, `M_NorthWing_RoofStep_E`, `M_AtriumNE_*` and the vault are untouched.
+
+## 12. Pass 3 (core + roofs)
+
+Collection `TEPPER > TEPPER_CORE_ROOFS`: 165 objects, **13,650 triangles** after modifiers (budget 70k). All of TEPPER: 34,107.
+Source: `facade_src/core_roofs.py`. Run it inside Blender after `south_west.py` and `north_east.py` with
+`exec(open(".../facade_src/core_roofs.py").read(), {"__name__": "__fcr__"})`.
+It executes the helper half of `south_west.py` like pass 2, reuses pass 2's window modules (`FM_NWin_*`), and is
+re-runnable: edited massing meshes are snapshotted as fake-user meshes `FCR_orig_<object>` and restored on every run
+(flag `fcr_done`). Objects are named `FCR_<part>_<suffix>`. Full pipeline: `massing_src/build.py`, `south_west.py`,
+`north_east.py`, `core_roofs.py`.
+
+### Answers to the hand-off questions
+1. **East porch: an enclosed glass box, not an open canopy.** The massing is kept. Pilkington's project page
+   describes a 51 ft Planar fin wall "above the entrance" and, under it, a separate lower glass wall of point-supported
+   13 ft 4 in panels on steel plate blades. The interior photo (Glass Magazine, Pilkington) shows the lower glass zone
+   projecting out under a white soffit, with the doors in its outer face. The frontal exterior photo (educationsnapshots
+   gallery, image 13) shows the thin white roof slab over a glazed, enclosed ground storey. The lidar sees a dense
+   opaque roof at 14.14. Pass 2's door pairs on the porch face are therefore in the right place.
+2. **The surface over the north stair is a raised landing with a guard wall, not a canopy or bridge.**
+   - Raw points: a flat surface at **z 6.6** over x 46.5–52.6, y 63.5–66.7, in front of the stair-tower slot.
+     A line at **7.7** (6.6 + 1.1) along y 66.7–67.2 is its guard-wall top. That line continues east, rising to 10.5
+     at x 58.5–60: the guard wall of a flight that climbs east along the facade to quad grade (9.4).
+   - The ground north and west of the landing is at 3.5–4.5, so the landing is about 3 m up. Because it is
+     classified non-ground, it shows in the class-1 cloud.
+   - The "12.5" DSM cells at y 65 are wall returns within 0.5 m of the facade, not a structure.
+   - Modelled: `FCR_N_StairLanding`, a cast-stone block to 6.6 with guard walls to 7.7, and a door pair in the slot
+     at 6.6 (`FCR_N_SlotDoor_Door`). Pass 2's slot door at 3.2 is now hidden behind the landing.
+   - The flight itself is landscape. `data/landscape/tepper_quad.json` `n_facade_stair` runs straight from x 43.5 to
+     60 and passes under the landing. It should become two parts: the flight from about x 52.6 (6.6) up east to x 58.5
+     (9.4), and a descent from the landing to the ground on the west. That descent is not resolved: west of x 46.5 the
+     ground is 3.5–4 and it is steep.
+3. **Stair-slot glazing continued up the north penthouse face.** `FCR_PentN_N_Skin` carries it from 27.3 to 31.35,
+   x 51.1 → 45.9, with the same 1.3 m mullions and a transom at 29.2. Above it is a brick parapet to **31.9**, as the
+   lidar shows (the roof stays at 31.04; lidar 31.0–31.1). All four penthouse faces were inset 0.3 and skinned in
+   brick. Imagery from the north shows the penthouse top as buff brick, not metal panel.
+4. **Lidar details from the massing review:**
+   - **(45–48, 37), DSM 31.4–31.8 vs model 27.3: the vault itself.** The glass barrel vault runs about 3.7 m further
+     NE than the massing's skewed end line B(49.5,−11)→B(55.5,−28.5). Raw points show the vault surface continuing to
+     y ≈ 38.4 (x 33) and 39.0 (x 52), along the same parabola. The end line is now grid-A **v = 36.8**, from
+     P_D (32.11, 38.30) to P_E (55.67, 39.37). P_E may be about 0.3 m too far north.
+     `M_AtriumNE_VaultEnd` and `M_AtriumNE_EaveStrip` were stand-in patches of the vault and were collapsed to 27.32.
+     Two mechanical plenums against the new NE gable (lidar 29.5 / 30.4) extend `M_RoofMech_10/08` south to the vault
+     (`FCR_NE_Plenums`).
+   - **(33, 56), DSM 27.6 vs model 22.7: real.** The court notch's west wall is **diagonal**. Its parapet (lidar
+     28.0) runs from (34.4, 55.3) to (30.3, 62.8), not along x ≈ 32. The step (22.7) is correct: it spans y 55.5–58.7.
+     Modelled as `FCR_Court_Wedge`, a roof wedge 18.6–27.3 between the old wall line and the diagonal, with brick
+     parapets to 28.0.
+     Not fixed: north of y 60.2 the diagonal passes *west* of the old wall line, so the real court is up to 1.4 m
+     wider there than the model. Pass 2's `N_CourtW` skin still stands in that triangle.
+5. **The two 32.8 m blocks:**
+   - **Forbes high block: a mechanical penthouse.** Google 3D from Forbes shows a blank light metal-panel wall with
+     doors and louvres at roof level. The roof has two rows of PV modules (lidar ribs 34.0 / 33.5, grid A v −11 and
+     −14) and mechanical units. Its north face continues the field elevation in buff brick, with one small vertical
+     window. Modelled with metal-panel skins (seams every 1.2 m, louvres, doors) on S/E/W and a brick skin on N.
+     Parapet 33.6 (lidar 33.5–33.7). The massing walls are now `MAT_MetalPanel`.
+   - **Central tower: occupied, not a penthouse.** Google labels the block Simmons Auditorium (600 seats), which fits
+     its blank upper walls. The NW and SW faces are brick, with windows on L1–L5. The NW face has a glazed slot at
+     u 9.6–14.4 and a small top-storey window. The roof-level storey toward the north-wing roof (NE face and notch) is
+     light metal panel, with a service door pair and a louvre (Google 3D, headings 200/225). Parapet 33.6. On the roof:
+     the clerestory monitor (34.38, metal), two tilted dark panels (lidar ribs at u_B 38 / 41.5, 34.0), units and
+     hatches.
+
+### What was modelled
+| Part | Content |
+|---|---|
+| `M_Atrium` (massing, rebuilt) | The plan polygon `VPOLY` is P_A…P_H in the script. The top is a parabola `z = 32.40 − 0.0096 (v + 15.5)²` built as **10 planar facets** across the span (`VK`, about 3.2 m bays). Side faces are tagged: glass on the fin wall, the west glass and the faces against the tower; metal panel on the NE gable, the SW gable, the faces against the high block, the SE upstands over the Forbes and north-wing roofs, and the NW side beyond the tower's E corner. The SW gable stays on grid-A v −6.0: lidar puts the edge at −5.9…−6.1 |
+| Vault glazing | White cross-span caps every **3.0 m** along the axis (`FCR_Vault_Caps`), matching the top-down imagery. Silver longitudinal caps on the 9 facet joints. Opaque metal end bands 1.8 m wide at both gables (the light bands in the top-down imagery) |
+| Vault structure (under the glass) | **10 arched trusses every 6.0 m** (u_B 3…57): a wide white bottom chord 0.45 × 0.40 at 1.15 m below the glass, a top chord, and a V web at half-bay nodes. The interior photos (educationsnapshots 19/20/26, Glass Magazine) show solid white arches with V struts. Also purlins under the joints and plan X-bracing between the arches. All of it is kept 0.45 m inside the glazing outline |
+| Gables | NE (over the north wing) and SW (over the Forbes roof): metal with standing seams every 0.8 m, a curved eyebrow fascia following the vault edge, and base flashing |
+| SE eave | Gutter/fascia along V_SE. From u_B 26 to the NE end it is 1.3 m wide (lidar 30.2–30.4 out to v −32.5); SW of u_B 26 it is 0.35 m. A raised eave deck at **28.7**, 4.6 m wide, runs along the vault on the Forbes roof (lidar band at 28.7). NW eave fascia over the west glass |
+| East fin wall (over the porch) | Pilkington Planar, **9 × 7 units** (about 3.09 × 2.17 m; published as 10 ft × 7 ft 5 in units on a 51 ft wall), z 14.45–29.62. Silicone joints, 48 point fittings, glass fins 0.6 m deep inside, base flashing on the porch roof, and the roof-level white steel truss the fins hang from. Three white balcony fronts inside (L3–L5) |
+| Atrium west glass | 14.22–29.55 above the L3 podium. Mullions every 1.52 m, transoms, spandrel bands at L4/L5/roof |
+| Tower | Inset 0.3 on all six faces. Skins as in "Answers" above. The SE and SW faces above the vault follow the glass line (`skin_over_vault`) |
+| High block | Inset 0.3 on all six faces. Skins, louvres, doors, PV rows on racks, roof units |
+| Penthouses | North wing: brick, slot, parapet 31.9, door pair to the roof, roof vent. Forbes west: metal, louvres on N/S, door, the round exhaust fan from the top-down imagery, parapet 32.45 (lidar 32.2–32.5) |
+| SE lantern | Mullions every 1.6 m (matching pass 1's glass box), transom 29.55, spandrel band, coping to 30.80 (lidar 30.7–30.9) |
+| West stair tower | East face above the wing roof (inset 0.3): brick with a glazed door pair. The glazed top storey is carried round the S and N returns past the wing face (pass 1 stopped at the wing line) |
+| Mechanical | Every `M_RoofMech_*`: louvre bands and a cap. `M_NorthWing_MechSpine`, `M_ForbesWing_RoofStep`, `M_NorthWing_RoofStep_E`: duct flanges every 2 m, a top seam and a concrete curb |
+| Terraces | North court: planter along the north parapet (lidar 19.6) and a paver strip at the foot of the step. Forbes north terrace: three planters (lidar 19.3–19.5) and a vent (21.6). Coulter roof: three planters and a glass guardrail along the prow 0.8 m inside the fascia (lidar ring 19.6–19.8) |
+
+### Massing objects changed (names kept)
+- `M_Atrium`: mesh rebuilt as described above. Its NE end moved about 3.7 m, so the vault now overlaps the north-wing
+  roof between the old and new end lines.
+- `M_AtriumNE_VaultEnd`, `M_AtriumNE_EaveStrip`: tops lowered to 27.32, so they are effectively removed.
+- `M_CentralTower`, `M_ForbesHighBlock`, `M_Penthouse_NorthWing`, `M_Penthouse_ForbesW`: all side faces inset 0.30.
+  The high block's side faces are now `MAT_MetalPanel`.
+- `M_WestStairTower`: east face inset 0.30.
+- `M_CentralTower_Clerestory`, `M_SECornerLantern`, `M_AtriumEastPorch` and the mechanical boxes are unchanged
+  (detail added on top).
+
+### Verification
+- **Lidar** (whole TEPPER): tolerant IoU **0.9911** (was 0.9895), roof median 0.08 m, **p95 0.63 m** (was 0.71),
+  model-only cells beyond 1 m = **0**.
+- **Google 3D vs Blender cameras at matching positions and headings.** These line up:
+  - **225°**, from NE above the north wing: the vault NE gable and eyebrow, the plenums, the tower's metal NE face
+    with a door and louvre, the mech spine
+  - **300°**, from the quad: the fin-wall grid, the gutter over the fin wall, the porch slab
+  - **117°**, from the field: the tower NW windows, slot and top window, the west glass bands, the high block's brick
+    north face and slot
+  - **0°**, from Forbes: the high block's metal south face with louvres and doors, the PV rows, the SW gable band
+  - **195°**, from the north: the penthouse slot to the top, the landing
+  - **Top-down**: the vault's cross caps, the two dark panels on the tower roof, the end bands, the eave deck
+- **Photos**: educationsnapshots 13 (frontal fin wall and porch), 19/20/21/26 (arch trusses and the eave truss), and
+  Glass Magazine / Pilkington (fin wall, lower glass wall).
+
+### Uncertain / open
+- The vault's real profile is slightly flatter on the SE side than the parabola (lidar 0.2 m higher at v −25…−30).
+  The arch count (10 at 6 m) is read from interior photos, not counted end to end.
+- The NE end line may be about 0.3 m too far north at its east end. The end bands' width (1.8 m) comes from imagery.
+- Tower SW-face windows (L3–L5 groups) are a guess: no clear imagery. The NE face is called metal panel from Google 3D
+  shading only.
+- The SE upstands of the vault over the Forbes and north-wing roofs are modelled as metal. They may be glass
+  clerestories.
+- North court: the court triangle north of y 60.2 still needs widening (see answer 4). The landscape stair needs
+  splitting (see answer 2).
+- Roof walkway pads (the brown squares in the imagery) are not modelled.
