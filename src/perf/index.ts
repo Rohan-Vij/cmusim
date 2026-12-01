@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BenchSegmentDef } from '../app/places';
+import { FALLBACK_PLACES, type BenchSegmentDef } from '../app/places';
 import type { RenderPipeline } from '../render/pipeline';
 import type { Bench, BenchQuality, BenchResult } from './bench';
 import type { PerfOverlay } from './overlay';
@@ -145,7 +145,7 @@ export class Perf {
     const gl = this.o.renderer.getContext();
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const gpu = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    const segments = this.o.benchSegments ?? (await import('../app/places')).FALLBACK_PLACES.bench.segments;
+    const segments = this.o.benchSegments ?? FALLBACK_PLACES.bench.segments;
     this.bench = new Bench({
       camera: this.o.camera, pipeline: this.o.pipeline, stats: this.stats, ground: this.o.ground, presets, segments,
       programs: () => this.o.renderer.info.programs?.length ?? 0,

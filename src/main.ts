@@ -4,7 +4,7 @@ import { Atmosphere } from './atmosphere';
 import { buildBridges } from './bridges';
 import { BuildingMeshes } from './buildings';
 import * as dataModule from './data';
-import { DebugView } from './debug';
+import type { DebugView } from './debug';
 import { buildLandscape } from './landscape';
 import { loadModels } from './models';
 import { env, syncEnvUniforms } from './env';
@@ -213,8 +213,11 @@ async function main() {
   if (start.pitch != null) camera.rotation.x = THREE.MathUtils.degToRad(start.pitch);
   if (params.has('nohud')) for (const id of ['hud', 'crosshair', 'wx-toggle']) { const el = document.getElementById(id); if (el) el.hidden = true; }
 
-  const debug = new DebugView(procedural, models);
-  if (params.has('debug')) debug.toggle(true);
+  // height-source debug view: its own chunk, loaded on ?debug or the first B press
+  let debug: DebugView | null = null;
+  let debugLoading: Promise<DebugView> | null = null;
+  const loadDebug = () => (debugLoading ??= import('./debug').then((m) => (debug = new m.DebugView(procedural, models))));
+  if (params.has('debug')) (await loadDebug()).toggle(true);
 
   // weather: the live Open-Meteo answer may arrive after boot; update the line when it does
   const sep = (label: string) => label.replace(/^Weather:\s*/i, '').replace(/\s*·\s*/g, ' | ');
@@ -252,7 +255,7 @@ async function main() {
   player.controls.addEventListener('lock', () => (overlay.hidden = true));
   player.controls.addEventListener('unlock', () => { overlay.hidden = false; boot.paused(); });
   addEventListener('keydown', (e) => {
-    if (e.code === 'KeyB') debug.toggle();
+    if (e.code === 'KeyB') void loadDebug().then((d) => d.toggle());
     if (e.code === 'KeyF') player.fly = !player.fly;
   });
   addEventListener('resize', () => {
@@ -263,7 +266,7 @@ async function main() {
 
   // Expose a tiny API for automated screenshots / testing.
   const api: Record<string, unknown> = {
-    player, camera, debug, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
+    player, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
     perf: perf.api(), bench, benchResult: null, benchResults: null, stress: perf.stress,
     /** renderer.info.programs.length when loading finished; firstFrameMs = duration of the first animation frame */
     programsAtReady, firstFrameMs: null as number | null, frozen, warmedBy,
@@ -278,6 +281,9 @@ async function main() {
     },
     look: (pitchDeg: number) => camera.rotation.set(THREE.MathUtils.degToRad(pitchDeg), camera.rotation.y, 0, 'YXZ'),
   };
+  // cmusim.debug: the DebugView once loaded (null before); cmusim.loadDebug() loads it
+  Object.defineProperty(api, 'debug', { get: () => debug, enumerable: true });
+  api.loadDebug = loadDebug;
   (window as unknown as Record<string, unknown>).cmusim = api;
   if (bench) {
     overlay.hidden = true;
@@ -309,7 +315,7 @@ async function main() {
     // model roots may stream LODs / textures per frame (HeroManager): userData.cmUpdate(camera)
     for (const r of modelRoots) (r.userData.cmUpdate as ((c: THREE.Camera) => void) | undefined)?.(camera);
     pipeline.update(dt, player.feet);
-    debug.update(camera);
+    debug?.update(camera);
     updateHud(f0);
     perf.gpuBegin();
     pipeline.render();
