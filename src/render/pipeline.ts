@@ -43,6 +43,17 @@ const FLASH = new THREE.Color(0.75, 0.82, 1.0);
 const MOON = new THREE.Color(0.55, 0.66, 1.0);
 const LAMP_COLOUR = new THREE.Color(1.0, 0.74, 0.46);
 
+/**
+ * Attribution switches (window.cmusim.pipeline.toggle(name, on?)). They survive quality changes.
+ *   post         whole post chain (off = plain renderer.render, no tone-mapping pass)
+ *   gtao, bloom, output, grade, aa   individual composer passes (skipped when off)
+ *   shadows      sun/moon shadow casting (toggling recompiles shaders once)
+ *   shadowUpdate re-render the shadow atlas every frame (off = frozen map, isolates shadow-pass cost)
+ *   lamps        pooled street-lamp point lights + the periodic lamp scan (off removes the lights)
+ */
+export const PIPELINE_SWITCHES = ['post', 'gtao', 'bloom', 'output', 'grade', 'aa', 'shadows', 'shadowUpdate', 'lamps'] as const;
+export type PipelineSwitch = (typeof PIPELINE_SWITCHES)[number];
+
 export class RenderPipeline {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
@@ -54,6 +65,13 @@ export class RenderPipeline {
   private gtao: GTAOPass | null = null;
   private bloom: UnrealBloomPass | null = null;
   private grade!: ShaderPass;
+  private output!: OutputPass;
+  private aa: SMAAPass | FXAAPass | null = null;
+  /** per-setting overrides on top of the preset (see override()) */
+  private overrides: Partial<QualitySettings> = {};
+  readonly switches: Record<PipelineSwitch, boolean> = {
+    post: true, gtao: true, bloom: true, output: true, grade: true, aa: true, shadows: true, shadowUpdate: true, lamps: true,
+  };
   private lampLights: THREE.PointLight[] = [];
   private lampPositions: THREE.Vector3[] = [];
   private lampScanAt = 0;
@@ -64,8 +82,9 @@ export class RenderPipeline {
   private height = innerHeight;
   quality: Quality;
   settings: QualitySettings;
-  /** turn post-processing off entirely (debug / comparison) */
-  postEnabled = true;
+  /** turn post-processing off entirely (debug / comparison); same as toggle('post') */
+  get postEnabled() { return this.switches.post; }
+  set postEnabled(on: boolean) { this.switches.post = on; }
 
   constructor(opts: PipelineOptions) {
     ({ renderer: this.renderer, scene: this.scene, camera: this.camera } = opts);
@@ -93,8 +112,51 @@ export class RenderPipeline {
   setQuality(q: Quality) {
     if (!QUALITY[q]) throw new Error(`unknown quality ${q} (low | medium | high)`);
     this.quality = q;
-    this.settings = QUALITY[q];
+    this.settings = { ...QUALITY[q], ...this.overrides };
     this.applyQuality();
+  }
+
+  /**
+   * Override individual preset settings (kept across setQuality), e.g. override({ ao: 'off' }),
+   * override({ shadowMap: 1024, pixelRatio: 1 }), override({ msaa: 0 }). override(null) clears all.
+   */
+  override(o: Partial<QualitySettings> | null) {
+    this.overrides = o ? { ...this.overrides, ...o } : {};
+    this.settings = { ...QUALITY[this.quality], ...this.overrides };
+    this.applyQuality();
+    return { quality: this.quality, overrides: { ...this.overrides } };
+  }
+
+  /** Flip one attribution switch (see PIPELINE_SWITCHES); returns the full switch state. */
+  toggle(name: PipelineSwitch, on = !this.switches[name]) {
+    if (!(name in this.switches)) throw new Error(`unknown switch ${name} (${PIPELINE_SWITCHES.join(' | ')})`);
+    this.switches[name] = on;
+    if (name === 'lamps') this.setLampLightCount(on ? this.settings.lampLights : 0);
+    if (name === 'lamps' && on) this.lampScanAt = 0;
+    this.applySwitches();
+    return this.passes();
+  }
+
+  /** Current switch state; a pass the preset doesn't build (e.g. gtao on low) reports 'n/a'. */
+  passes(): Record<PipelineSwitch, boolean | 'n/a'> {
+    const sw = this.switches;
+    return {
+      ...sw,
+      gtao: this.gtao ? sw.gtao : 'n/a',
+      bloom: this.bloom ? sw.bloom : 'n/a',
+      aa: this.aa ? sw.aa : 'n/a',
+    };
+  }
+
+  private applySwitches() {
+    const sw = this.switches;
+    if (this.gtao) this.gtao.enabled = sw.gtao;
+    if (this.bloom) this.bloom.enabled = sw.bloom;
+    if (this.aa) this.aa.enabled = sw.aa;
+    if (this.output) this.output.enabled = sw.output;
+    if (this.grade) this.grade.enabled = sw.grade;
+    this.renderer.shadowMap.autoUpdate = sw.shadowUpdate;
+    if (!sw.shadowUpdate) this.renderer.shadowMap.needsUpdate = false;
   }
 
   private applyQuality() {
@@ -120,8 +182,9 @@ export class RenderPipeline {
     this.scene.environment = this.sky.texture;
 
     renderUniforms.uDetail.value = s.detail;
-    this.setLampLightCount(s.lampLights);
+    this.setLampLightCount(this.switches.lamps ? s.lampLights : 0);
     this.buildComposer();
+    this.applySwitches();
   }
 
   private buildComposer() {
@@ -129,7 +192,7 @@ export class RenderPipeline {
     this.composer?.dispose();
     this.gtao?.dispose();
     this.bloom?.dispose();
-    this.gtao = this.bloom = null;
+    this.gtao = this.bloom = this.aa = null;
     const pr = this.renderer.getPixelRatio();
     const w = Math.max(1, Math.floor(this.width * pr)), h = Math.max(1, Math.floor(this.height * pr));
     const target = new THREE.WebGLRenderTarget(w, h, {
@@ -176,11 +239,13 @@ export class RenderPipeline {
       hp.needsUpdate = true;
       composer.addPass(this.bloom);
     }
-    composer.addPass(new OutputPass());
+    this.output = new OutputPass();
+    composer.addPass(this.output);
     this.grade = createGradePass();
     composer.addPass(this.grade);
-    if (s.aa === 'smaa') composer.addPass(new SMAAPass());
-    else if (s.aa === 'fxaa') composer.addPass(new FXAAPass());
+    if (s.aa === 'smaa') this.aa = new SMAAPass();
+    else if (s.aa === 'fxaa') this.aa = new FXAAPass();
+    if (this.aa) composer.addPass(this.aa);
     this.composer = composer;
   }
 
@@ -279,7 +344,7 @@ export class RenderPipeline {
     this.sun.position.normalize();
     if (useMoon) { this.sun.color.copy(MOON); this.sun.intensity = moonLight; }
     else { this.sun.color.copy(env.sunColor); this.sun.intensity = env.sunIntensity; }
-    this.sun.castShadow = this.sun.intensity > 0.01;
+    this.sun.castShadow = this.switches.shadows && this.sun.intensity > 0.01;
 
     // --- ambient: IBL carries most of it, the hemisphere is a weak fill + lightning flash
     const flash = env.lightning;
@@ -295,7 +360,7 @@ export class RenderPipeline {
 
     // --- street lamps
     if (this.time >= this.lampScanAt) {
-      this.scanLamps();
+      if (this.switches.lamps) this.scanLamps();
       this.adoptStrayMaterials();
       this.lampScanAt = this.time + (this.lampPositions.length ? 10 : 1);
     }
