@@ -8,12 +8,12 @@
 // scripts/shot.mjs takes a slot automatically. Agents that drive Chrome for a benchmark/survey must
 // acquire before opening the tab and release right after closing it. Re-acquiring with the same owner
 // is a no-op (re-entrant). Slots older than 10 min (crashed holder) are treated as stale and freed.
-// Slot count: env CMUSIM_RENDER_SLOTS (default 1).
+// Slot count: env CMUSIM_RENDER_SLOTS (default 2 for now; drop to 1 when the PC needs headroom).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const SLOTS = Math.max(1, Number(process.env.CMUSIM_RENDER_SLOTS) || 1);
+export const SLOTS = Math.max(1, Number(process.env.CMUSIM_RENDER_SLOTS) || 2);
 const STALE_MS = 10 * 60 * 1000;
 const slotPath = (i) => path.join(os.tmpdir(), `cmusim-render.slot${i}.lock`);
 // legacy single-lock file from the 1-slot version: honour it as an extra occupied slot until it goes stale
