@@ -364,3 +364,103 @@ Changed: **`MAT_Glass`** (shared by every glass object) is now dark blue-grey: (
 - **North face at x −1.9 (atrium / podium junction).** My `N_Mid` skin stops at x −1.9, where the atrium west glass wall meets the wing. The massing north face east of −0.9 is not inset.
 - **The central tower NW face, the atrium west glass and all rooftop objects are untouched**, including the lantern, the high block (32.82) and the stair-tower roof surface. The tower parapet is mine.
 - The north wing's NW face and the north elevation are untouched. The `N_*` walls here are the **Forbes wing's** field-facing north side only (x −53 … −1.9).
+
+## 11. Facade pass 2 (north + east)
+
+Collection `TEPPER > TEPPER_FACADE_NORTH_EAST`: 75 objects, **9,810 triangles** after modifiers (budget 70k).
+Source: `facade_src/north_east.py`. Run it inside Blender, after `south_west.py`, with
+`exec(open(".../facade_src/north_east.py").read(), {"__name__": "__fne__"})`.
+It executes the helper half of `south_west.py` (everything above `# Wall definitions`) instead of copying it, so
+`Wall`, `skin`, `cw`, `fascia`, `rail`, `inset_prism`, `cutter_box` and `bool_apply` behave exactly as in pass 1.
+Objects are named `FNE_<wall>_<part>`.
+
+It is re-runnable with changed numbers. Before editing a massing object it stores a pristine copy as a fake-user mesh
+`FNE_orig_<object>`, and on every later run it restores that copy and re-applies the edits (flag `fne_done`).
+When the massing is regenerated (no `fne_done`), the snapshot is replaced.
+`south_west.py` now skips its three `FSW_Corner_SE_*` fillers when `M_ForbesWing["fne_done"]` is set, because this pass
+insets and skins the diagonal itself. The full pipeline is: `massing_src/build.py`, then `south_west.py`, then `north_east.py`.
+
+### What was modelled (u measured from the wall's p0, as in the script)
+| Wall | Line | Content |
+|---|---|---|
+| `E_ForbesDiag` | (38.35,−29.64) → (55.56,3.43), 118° | SE corner stack u 0–4.5: glass base 5.5–12.6 with the corner entrance, brick L3, a projecting L4 glass bay (0.8 m, white frame), flush L5 glass to the parapet. Brick u 4.5–37.3 from the soffit at 13.4 to the parapet. L5 groups of 5/7/6, L4 groups of 3/5, L3 groups of 6/5/3/5 (1.5 m units). A cantilevered L4 glass bay u 23–33 projects 1.0 m (lidar roof 22.0). Ground: **arcade** 2.0 m deep, z 9.0–13.4, with dark round columns about 6.5 m apart, a storefront with door pairs at the back, and a cast-stone plinth below 9.0 where the grade falls toward Forbes |
+| `E_ForbesEnd` | (55.56,3.43) → (40.93,11.05), 27°, over the café | L4/L5 group u 6.8–12.8; L3 three pairs; the arcade continues round the corner to the porch (u 12.7), with a column at u 8.1 |
+| `E_Porch` | `M_AtriumEastPorch` east face | Mullions every 1.5 m with a transom at 12.1; four door pairs at u 10.6–19.6; white fascia 13.55–14.5 |
+| `N_SouthE` | north wing south face, east of the atrium | Brick; one window column (2 × 1.4 m) at u 8.3 on L2–L5; the skin over the porch starts at 13.9 |
+| `N_East` | (67.34,36.34) → (82.39,65.25), quad face | L4/L5: pair at u 0.2, 4 × 1.52 at u 9.6. Double-height L2+L3 glazing u 0.15–6.4 with doors. L3 group u 11–16.9; L2 storefront with a door. **NE glass box** u 20.0–32.6: soffit 22.5, glass to 27.3, mullions continue on the `M_NorthWing_NEUpper` glass to 30.32, coping to 30.72. Under the box at L4: glazed u 20–29, one white round column at u 29.5, and an open corner terrace from u 29 round the corner (massing cut 1.6 m deep, glass rail). L3/L2 groups u 24.7–30.7 under the box |
+| `N_NorthE` | (82.39,65.25) → (45.16,63.56) | NE box continued on the north face to u 14.3 (L4 glazed, L5 + top storey). **Exit stair**: a brick landing block u 4.1–9.4 projecting 3.15 m, landing at 14.2, parapet to 15.3 (lidar), 28 risers down west to quad grade at u 19.4, solid brick cheek wall. Two punched window columns (2 × 0.8 m) at x ≈ 61.4 and 55 on L2–L5. **Stair-tower slot** u 31.3–36.5: glazing from grade 3.2 with a door pair, a metal band with a sloped canopy at 14.0–15.5, and glazing to 27.3. The skin under the penthouse (u 28.4–37.3) stops at 27.3 with no coping |
+| `N_Court` | `M_NorthWing_Court` north face | Three ribbon rows (8 × 1.48 m) on L1–L3; two ribbed overhead **loading-dock doors** at grade (u 1.6–5.2 and 7.0–10.6, 2.9 m tall); a 1.1 m brick parapet to 19.75 (lidar 19.7–19.8) |
+| `N_CourtE/W`, `N_CourtStep`, `N_CourtBack` | roof court | Brick side walls above the court. The step's north face and the notch back wall are glass curtain walls with fascias and a glass rail on the 22.68 step |
+| `N_NorthW` | (31.73,62.95) → (20.42,62.44) | Window groups on L1–L5; an **L3 glass bay** wrapping the NW corner (1.0 m projection, roof 17.1 from lidar), u 5.6 → corner |
+| `N_WestFace` | (20.42,62.44) → (10.25,42.91) | Groups of 4/4/3 on L1–L5; the NW bay continues to u 7.6; a cast-stone base course |
+| `NEU_W/S` | `M_NorthWing_NEUpper` inner sides | Mullions on the glass above the roof (27.3 → 30.32) and the coping |
+
+### Modules and levels
+- Floor lines are the same as pass 1: L2 9.35, L3 13.84, L4 18.33, L5 22.81, roof 27.30, parapet 27.90 + 0.07 coping (lidar 27.95–28.05 on every face here).
+- **Forbes wing quad windows** (`FM_EWin_<W>x2.00`): sill FL+0.75, 2.0 m tall. Each unit has a vision light and a 0.42 m white solid panel on its right, a silver frame, a projecting head ledge and a cast-stone sill. That is the alternating glass / white-panel rhythm in the photos.
+- **North wing windows** (`FM_NWin_<W>x2.75`): sill FL+0.10, 2.75 m tall, with a top light 0.5 m below the head. Street View and photo 05 put the sills at about floor level and the heads at about FL+2.8. L1/L2 variants are 2.3–2.6 m tall.
+- The brick soffit over the quad arcade is at 13.4. The arcade floor is at 9.0 (quad grade 9.0–9.3).
+
+### Materials
+- Added `MAT_DarkBronze` (0.11, 0.095, 0.08), roughness 0.4, metallic 0.6, for the arcade columns.
+- Everything else reuses the pass 1 materials. The NE terrace column is `MAT_WhiteSteel`, like pass 1's loggia column.
+
+### Massing objects changed (names kept)
+- **`M_ForbesWing`**:
+  - The quad diagonal (edge from (38.51,−29.33)) and the NE end wall were inset 0.30 m. This moved the SE corner vertex and the vertex at (40.93,11.05), which is now about 0.3 m along the atrium-facing edge.
+  - Two boolean cuts make the quad arcade (z 9.0–13.4, 2.0 m deep): diagonal u 4.5 → corner, and the end wall up to the porch. The cut faces are glass at the back, cast-stone soffit, concrete floor and brick ends.
+- **`M_NorthWing`**:
+  - Faces inset 0.30 m:
+    - the south face east of the atrium
+    - the east face
+    - the north face east part
+    - both court side walls
+    - the north face west part
+    - the NW face
+  - The notch back wall (45.52,55.77)→(32.08,55.16) was set to `MAT_Glass`.
+  - Two boolean cuts make the open L4 terrace at the NE corner: z 18.33–22.5, 1.6 m deep, east face u 29 → corner and north face u 0–6.
+- **`M_NorthWing_Court`**: north face inset 0.30 m.
+- **`M_NorthWing_CourtStep`**: north face set to `MAT_Glass`.
+- **`M_NorthWing_NEUpper`**: all four side faces set to `MAT_Glass`. It is the top storey of the NE glass box.
+- **`M_AtriumEastPorch`**: unchanged.
+
+### Verification
+- **Lidar** (whole TEPPER collection): tolerant IoU **0.9895** (was 0.982), median 0.08 m, p95 0.71 m (was 0.72), model-only cells beyond 1 m = 0.
+- **Street View**, Nov 2017 (late construction, facade complete), pano `31_5MBz1EcB5U1UcU_C2bg` at local (115.0, 32.6).
+  - No newer Street View exists on the quad. The 2007 panos there show the old parking lot.
+  - The camera was 3.7 m above grade: a vehicle mount, so the parapet lines up there.
+  - At heading 290 (vfov 40, pitch +8), these line up within about 10 px on a 1536 px frame:
+    - the north wing east-face window groups
+    - the double-height corner glazing
+    - the storefront
+    - the NE box edges and soffit
+    - the window rows
+  - Window positions were taken from rays intersected with the wall line.
+  - At heading 252, the end-wall windows and arcade columns match after a consistent yaw offset of about 1.3°.
+- **Sasaki photo 01** (frontal, from the quad lawn; standpoint solved from the corners at about (97.4, −3.5), heading 302): the window groups, the L4 bay and the arcade on the Forbes face agree in proportion.
+- **Sasaki photo 05** (from the grove; standpoint solved at about (97.6, 41.0), heading 275): the north wing east face matches in u, and the window rows agree within about 2% of the parapet-to-grade height. This photo fixed the single column at u 29.5.
+- **Google 3D obliques** from N (70,110) and NW (−15,125) were used for the north side. They show the stair-slot band height, the punched window columns, the court ribbons, the loading doors and the NW bay.
+- There is no ground-level imagery of the north side.
+
+### Uncertain / open
+- **The east porch** is kept as an enclosed glass vestibule, which is what the massing says. In the 2017 Street View its roof reads as a thin canopy (fascia about 0.6 m) with the atrium glass visible behind. It may be an open, deep canopy. If so, the porch massing should be cut down to a roof slab and the doors should move to the atrium glass (pass 3).
+- **North stair**: the landscape's `n_facade_stair` (x 43.5–60) meets this pass's exit stair foot at x ≈ 63. The DSM shows an unexplained surface at z ≈ 7.7 (y 66–67) and z ≈ 12.5 (y 65) over x 48–57, probably an overhang or bridge. It was not modelled.
+- The court ribbon windows may sit about 1 m higher than modelled (Google 3D only).
+- The window units on the Forbes quad face and the NW face are counted from photos at moderate resolution (±1 unit).
+- The SE corner stack follows the frontal photo 01 (L4 bay, L5 flush glass). Sasaki 09, taken from Forbes, suggests the corner stack's glass bands sit at slightly different levels.
+
+### Hand-off to pass 3 (atrium / vault / tower / rooftops)
+- **Atrium east glass** over the porch, (40.93,11.05) → (53.77,35.73), is untouched.
+  - The porch fascia cap stops 0.6 m behind the porch face, at the porch roof 14.14.
+  - My skins end at the atrium line: `E_ForbesEnd` at u 16.5, and `N_SouthE` at u 0 above 13.9.
+  - The inset moved both massing vertices about 0.3 m along the atrium-side edges. Check for a slit there when you skin the atrium glass.
+- **Central tower NW face** (10.25,42.91) → (0.56,24.29) is untouched and not inset.
+  - My `N_WestFace` skin ends exactly at (10.25,42.91), with its outer face on the shared line.
+  - The north wing face behind it is inset 0.3 m. If you inset the tower face too, nothing needs a filler.
+- **`M_Penthouse_NorthWing`**: its north face is flush with my north skin and its west face with the court east wall, at w = 0, brick, not inset.
+  - My skins stop at 27.3 under it with no coping.
+  - Continue the stair-slot glazing (u 31.3–36.5 on `N_NorthE`, x 51.1 → 45.9) up the penthouse face. Lidar puts its top at 31.9, not the massing's 31.04.
+  - Add its parapet.
+- **`M_NorthWing_NEUpper`** (the NE glass box top) is done here: glass, mullions and coping to 30.72.
+- **`M_SECornerLantern`** above the parapet is untouched. The corner glass below it, on both faces, now reaches 27.97.
+- Rooftop mech, `M_NorthWing_MechSpine`, `M_NorthWing_RoofStep_E`, `M_AtriumNE_*` and the vault are untouched.
