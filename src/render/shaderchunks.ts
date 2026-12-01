@@ -17,6 +17,10 @@ export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4
 export const CM_VERT_PARS = /* glsl */ `
 varying vec3 vCmW;
 varying float vCmH;
+#ifdef CM_ARCH_OPEN
+  attribute float archOpen; // 1 = curtain wall / open glazed space, 0 = punched window (archLighting.ts)
+  varying float vArchOpen;
+#endif
 uniform float uTime;
 uniform vec2 uWind;
 #ifdef CM_PROC_FACADE
@@ -67,6 +71,9 @@ vCmH = 0.0;
 }
 #endif
 vCmW = cmW.xyz;
+#ifdef CM_ARCH_OPEN
+  vArchOpen = archOpen;
+#endif
 vec4 mvPosition = viewMatrix * cmW;
 gl_Position = projectionMatrix * mvPosition;
 #ifdef CM_PROC_FACADE
@@ -90,6 +97,9 @@ uniform float uDetail;
 uniform float uSeason;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
+#ifdef CM_ARCH_OPEN
+  varying float vArchOpen;
+#endif
 #ifdef CM_ARCH
   uniform vec4 uArchLights[ CM_ARCH_MAX ]; // uplight fixtures: xyz world, w intensity
   uniform float uArchCount;
@@ -425,6 +435,15 @@ export const CM_ARCH_LIGHT = /* glsl */ `
     float body = 0.5 + 0.5 * smoothstep( 0.1, 0.85, fy );
     float slab = 1.0 - cmBox( fy, 0.0, 0.05, 0.01 );
     float level = on * slab * ( 0.35 * body + 0.5 * ceiling ) * ( 0.6 + 0.5 * h );
+    #ifdef CM_ARCH_OPEN
+      // curtain walls front public spaces (lobbies, pavilion, glass base): lit as a whole, evenly warm,
+      // with the ceiling line of each floor still reading through the glass
+      if ( vArchOpen > 0.5 ) {
+        on = 1.0;
+        col = vec3( 1.0, 0.8, 0.58 );
+        level = slab * ( 0.42 + 0.35 * ceiling + 0.08 * cmNoise( vCmW.xz * 0.15 + fl ) );
+      }
+    #endif
     #ifdef CM_ARCH_ATRIUM
       on = 1.0;
       col = vec3( 1.0, 0.84, 0.64 );

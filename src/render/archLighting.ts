@@ -69,6 +69,10 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
       mat.userData.uniforms = { ...(mat.userData.uniforms ?? {}), ...uniforms };
       mat.defines = { ...(mat.defines ?? {}), CM_ARCH: '', CM_ARCH_MAX: ARCH_MAX };
       if (kind === 'glass' && /vault|atrium/i.test(mat.name)) mat.defines.CM_ARCH_ATRIUM = '';
+      if (kind === 'glass' && !Array.isArray(mesh.material)) {
+        classifyGlass(mesh);
+        mat.defines.CM_ARCH_OPEN = '';
+      }
       mat.needsUpdate = true;
     }
   });
@@ -80,6 +84,75 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
     .filter((_, i) => i % POOL_EVERY === 0)
     .map((f) => new THREE.Vector3(f.x, f.y + 0.6, f.z));
   return anchor;
+}
+
+/**
+ * Mark each glass triangle as part of an "open" glazed space (curtain wall, lobby, atrium, pavilion:
+ * lit as a whole at night) or a punched window (an individual room: lit at random).
+ * Triangles are grouped by plane, then joined when their in-plane boxes are within MULLION_GAP of each
+ * other — mullions are thinner than that, brick piers and spandrels between punched windows are wider.
+ * A connected glass region of OPEN_AREA m² or more, or taller than OPEN_HEIGHT, counts as open.
+ * Writes a per-vertex `archOpen` attribute (geometry is de-indexed so each triangle owns its vertices).
+ */
+const MULLION_GAP = 0.6, OPEN_AREA = 20, OPEN_HEIGHT = 5;
+function classifyGlass(mesh: THREE.Mesh) {
+  let geo = mesh.geometry;
+  if (geo.getAttribute('archOpen')) return;
+  if (geo.index) { geo = geo.toNonIndexed(); mesh.geometry = geo; }
+  const pos = geo.getAttribute('position');
+  const n = pos.count / 3;
+  mesh.updateWorldMatrix(true, false);
+  const m = mesh.matrixWorld;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nrm = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  type Tri = { key: string; u0: number; u1: number; v0: number; v1: number; area: number };
+  const tris: Tri[] = [];
+  for (let t = 0; t < n; t++) {
+    a.fromBufferAttribute(pos, t * 3).applyMatrix4(m);
+    b.fromBufferAttribute(pos, t * 3 + 1).applyMatrix4(m);
+    c.fromBufferAttribute(pos, t * 3 + 2).applyMatrix4(m);
+    e1.subVectors(b, a); e2.subVectors(c, a); nrm.crossVectors(e1, e2);
+    const ar = nrm.length() / 2;
+    nrm.normalize();
+    // plane key: quantized normal + offset; in-plane axes: horizontal (u) and vertical-ish (v)
+    const d = nrm.dot(a);
+    const key = `${Math.round(nrm.x * 20)},${Math.round(nrm.y * 20)},${Math.round(nrm.z * 20)},${Math.round(d / 0.4)}`;
+    const ux = Math.abs(nrm.y) > 0.9 ? 1 : -nrm.z, uz = Math.abs(nrm.y) > 0.9 ? 0 : nrm.x; // horizontal axis in the plane
+    const ul = Math.hypot(ux, uz) || 1;
+    const pu = (p: THREE.Vector3) => (p.x * ux + p.z * uz) / ul;
+    const pv = (p: THREE.Vector3) => (Math.abs(nrm.y) > 0.9 ? p.z : p.y);
+    tris.push({ key, u0: Math.min(pu(a), pu(b), pu(c)), u1: Math.max(pu(a), pu(b), pu(c)),
+      v0: Math.min(pv(a), pv(b), pv(c)), v1: Math.max(pv(a), pv(b), pv(c)), area: ar });
+  }
+  // union-find per plane bucket
+  const parent = tris.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const buckets = new Map<string, number[]>();
+  tris.forEach((t, i) => (buckets.get(t.key) ?? buckets.set(t.key, []).get(t.key)!).push(i));
+  for (const ids of buckets.values()) {
+    ids.sort((i, j) => tris[i].u0 - tris[j].u0);
+    for (let x = 0; x < ids.length; x++) {
+      const A = tris[ids[x]];
+      for (let y = x + 1; y < ids.length; y++) {
+        const B = tris[ids[y]];
+        if (B.u0 > A.u1 + MULLION_GAP) break; // sorted by u0: nothing further can touch A
+        if (B.v0 <= A.v1 + MULLION_GAP && A.v0 <= B.v1 + MULLION_GAP) parent[find(ids[x])] = find(ids[y]);
+      }
+    }
+  }
+  const agg = new Map<number, { area: number; v0: number; v1: number }>();
+  tris.forEach((t, i) => {
+    const r = find(i);
+    const g = agg.get(r) ?? { area: 0, v0: Infinity, v1: -Infinity };
+    g.area += t.area; g.v0 = Math.min(g.v0, t.v0); g.v1 = Math.max(g.v1, t.v1);
+    agg.set(r, g);
+  });
+  const open = new Float32Array(pos.count);
+  tris.forEach((_, i) => {
+    const g = agg.get(find(i))!;
+    const v = g.area >= OPEN_AREA || g.v1 - g.v0 >= OPEN_HEIGHT ? 1 : 0;
+    open[i * 3] = open[i * 3 + 1] = open[i * 3 + 2] = v;
+  });
+  geo.setAttribute('archOpen', new THREE.BufferAttribute(open, 1));
 }
 
 function area(p: [number, number][]) {
