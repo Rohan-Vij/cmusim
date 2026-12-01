@@ -118,6 +118,8 @@ Rendering
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
+  `src/render/shadowCascades.ts`: `ShadowCascades`, cascade tiles kept across frames (padded, texel-snapped fit, per-cascade
+  redraws scissored into the atlas) for the low / medium shadow cadence; its own chunk, loaded at startup.
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
@@ -278,7 +280,7 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 ## Rendering services
 
 - **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
-  `shadowFar`, `shadowRadius`, `shadowInterval`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`.
+  `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`.
   `RenderPipeline.setQuality(q)` and `override({...})` change them. Content modules keep their own tables
   (tree/plant density, grass radius, hero distances) keyed by preset.
 - **Events.** `'cmusim:quality'` `{quality, settings}`, `'cmusim:quality-request'`,

@@ -15,6 +15,7 @@ import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
 import { finalizedMaterials, finalizeMaterial, renderUniforms } from './materials';
 import { defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings } from './quality';
+import type { ShadowCascades } from './shadowCascades';
 import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
 
 export { SHADOW_PROXY_LAYER };
@@ -33,8 +34,13 @@ export { SHADOW_PROXY_LAYER };
  * sun by day and the moon by night. sun.castShadow never changes after construction (flipping it
  * recompiles every program): a dim key light or switches.shadows = false clears the atlas once
  * instead. renderer.shadowMap.autoUpdate stays false; the atlas is re-rendered only when the camera,
- * the sun or a dynamic caster moved, at most every `shadowInterval` frames. Per-object policy
- * (cascade-0-only casters, distance-limited casters, layer-3 proxies): src/render/shadowPolicy.ts.
+ * the sun or a dynamic caster moved. With shadowInterval = shadowFarInterval = 1 (high, ultra) the whole
+ * atlas redraws on such a frame. Above 1 (low, medium) each cascade tile is kept across frames
+ * (src/render/shadowCascades.ts, its own chunk: padded, texel-snapped, world-locked fit) and redrawn alone, at most every
+ * shadowInterval (near) / shadowFarInterval (far) frames, or at once when the view leaves what the tile
+ * covers; a due far tile waits a frame when the near one redraws, so the two don't stack. Per-object
+ * policy (cascade-0-only casters, distance-limited casters, layer-3 proxies, the 'major' caster set):
+ * src/render/shadowPolicy.ts.
  *
  * Ambient: sky-matched PMREM environment (IBL) plus a weak hemisphere fill. Night: a pool of point
  * lights, constant in size per preset (intensity 0 by day), at the nearest lamps (src/render/lamps.ts).
@@ -60,6 +66,9 @@ const EMPTY_LAYER = 30;
 /** layer used while warming shadow-depth programs (the main pass sees nothing, the sun is on it) */
 const WARM_LAYER = 29;
 const DEG = Math.PI / 180;
+/** the SunLight's cascade count and the mask of all of them (src/render/shadowCascades.ts) */
+const CASCADES = 2;
+const ALL_CASCADES = 3;
 
 /**
  * Attribution switches (window.cmusim.pipeline.toggle(name, on?)). They survive quality changes.
@@ -101,6 +110,10 @@ export interface PipelineStats {
   patchedCasters: number;
   /** a userData.dynamic shadow caster exists (atlas re-renders every interval frame) */
   dynamicCasters: boolean;
+  /** tile renders per cascade (near, far) since start */
+  cascadeRenders: number[];
+  /** 'major': the C2 small casters are left out of the atlas (QualitySettings.shadowCasters) */
+  shadowCasters: 'all' | 'major';
   lamps: number;
   lampScans: number;
   /** cached post chains */
@@ -123,6 +136,11 @@ let extras: typeof import('./postExtras') | null = null;
 const extrasReady: Promise<void> = import('./postExtras')
   .then((m) => { extras = m; })
   .catch((e) => { console.warn('[pipeline] SMAA / GTAO chunk failed to load: FXAA and no AO instead', e); });
+/** Cascade tiles kept across frames (low / medium cadence); until this chunk arrives the whole atlas redraws. */
+let cascadesMod: typeof import('./shadowCascades') | null = null;
+const cascadesReady: Promise<void> = import('./shadowCascades')
+  .then((m) => { cascadesMod = m; })
+  .catch((e) => { console.warn('[pipeline] shadow cascade chunk failed to load: whole-atlas cadence', e); });
 const effectiveAA = (s: QualitySettings) => (s.aa === 'smaa' && !extras ? 'fxaa' : s.aa);
 const effectiveAO = (s: QualitySettings) => (extras ? s.ao : 'off');
 
@@ -151,6 +169,7 @@ export class RenderPipeline {
   private readonly hemi: THREE.HemisphereLight;
   private readonly sky: SkyEnvironment;
   private readonly policy: ShadowPolicy;
+  private cascades: ShadowCascades | null = null;
   private readonly lamps: LampRegistry;
   private chain!: PostChain;
   private readonly chains = new Map<string, PostChain>();
@@ -177,9 +196,10 @@ export class RenderPipeline {
   private clearAtlasPending = false;
   private shadowUpdates = 0;
   private atlasClears = 0;
-  private readonly shCamPos = new THREE.Vector3(Infinity, 0, 0);
-  private readonly shCamQuat = new THREE.Quaternion();
-  private readonly shSunDir = new THREE.Vector3();
+  /** view and sun at each cascade tile's last render (frame, camera position / rotation, sun direction) */
+  private readonly shTiles = Array.from({ length: CASCADES }, () => ({
+    frame: -Infinity, pos: new THREE.Vector3(Infinity, 0, 0), quat: new THREE.Quaternion(), sun: new THREE.Vector3(),
+  }));
   private depthWarmVersion = -1;
   private qToken = 0;
   /** WebGL renderer string (WEBGL_debug_renderer_info) and the preset it maps to */
@@ -246,6 +266,8 @@ export class RenderPipeline {
       atlasClears: this.atlasClears,
       patchedCasters: this.policy.patched,
       dynamicCasters: this.policy.hasDynamic,
+      cascadeRenders: this.cascades ? [...this.cascades.renders] : [],
+      shadowCasters: this.policy.majorOnly ? 'major' : 'all',
       lamps: this.lamps.count,
       lampScans: this.lampScans,
       chains: this.chains.size,
@@ -343,6 +365,8 @@ export class RenderPipeline {
     sh.radius = s.shadowRadius;
     // world-space normal offset ≈ 1-2 texels of the near cascade
     sh.normalBias = 0.05 * (2048 / s.shadowMap) * (s.shadowFar / 420) + 0.02;
+    this.setupCascades();
+    this.policy.majorOnly = s.shadowCasters === 'major';
     this.forceShadow = true;
 
     // IBL resolution (one PMREM generator per size: no blur-program churn)
@@ -531,7 +555,24 @@ export class RenderPipeline {
     }
   }
 
-  /** Shadow cadence: decide whether the atlas is re-rendered this frame (see header). */
+  /** Create the cascade tiles once their chunk is in, and apply the preset's padding and cadence to them. */
+  private setupCascades() {
+    if (!this.cascades && cascadesMod) this.cascades = new cascadesMod.ShadowCascades(this.sun);
+    const c = this.cascades, s = this.settings;
+    if (!c) return;
+    c.pad = s.shadowPad ?? 0;
+    c.bypass = s.shadowInterval <= 1 && (s.shadowFarInterval ?? s.shadowInterval) <= 1;
+    c.invalidate();
+    this.forceShadow = true;
+  }
+
+  /** world-space texel size of cascade i as last fitted */
+  private texel(i: number) {
+    const sh = this.sun.shadow, c = sh.getCamera(i);
+    return (c.right - c.left) / sh.mapSize.x;
+  }
+
+  /** Shadow cadence: decide which cascade tiles are re-rendered this frame (see header). */
   private updateShadows() {
     const sm = this.renderer.shadowMap;
     sm.autoUpdate = false;
@@ -541,27 +582,60 @@ export class RenderPipeline {
       return;
     }
     if (!this.switches.shadowUpdate) return;
-    const sh = this.sun.shadow;
-    const cam = this.camera;
-    let need = this.forceShadow || this.atlasCleared || sh.map === null;
-    if (!need && this.frame % Math.max(1, this.settings.shadowInterval) === 0) {
-      const c0 = sh.getCamera(0);
-      const halfTexel = 0.5 * (c0.right - c0.left) / sh.mapSize.x;
-      const q = cam.quaternion, lq = this.shCamQuat;
-      const dot = Math.min(1, Math.abs(q.x * lq.x + q.y * lq.y + q.z * lq.z + q.w * lq.w));
-      need = cam.position.distanceToSquared(this.shCamPos) > halfTexel * halfTexel
-        || 2 * Math.acos(dot) > 0.2 * DEG
-        || this.sun.position.angleTo(this.shSunDir) > 0.02 * DEG
-        || this.policy.hasDynamic;
+    const s = this.settings;
+    const nearN = Math.max(1, s.shadowInterval);
+    const farN = Math.max(1, s.shadowFarInterval ?? s.shadowInterval);
+    if (!this.cascades && cascadesMod) this.setupCascades();
+    const tiles = this.cascades;
+    let mask = 0;
+    if (this.forceShadow || this.atlasCleared || this.sun.shadow.map === null) {
+      mask = ALL_CASCADES;
+    } else if (!tiles || tiles.bypass) {
+      // the whole atlas as soon as the view moved half a near texel (every nearN-th frame)
+      if (this.frame % nearN === 0 && this.tileMoved(0)) mask = ALL_CASCADES;
+    } else {
+      const cam = this.camera, sh = this.sun.shadow;
+      cam.updateMatrixWorld();
+      let urgent = 0;
+      for (let i = 0; i < CASCADES; i++) {
+        if (!this.tileMoved(i)) continue;
+        const bit = 1 << i;
+        // normal offset + PCF footprint must stay inside the tile
+        const margin = sh.normalBias + (sh.radius + 2) * this.texel(i);
+        if (!tiles.covers(i, cam, margin)) { mask |= bit; urgent |= bit; }
+        else if (this.frame - this.shTiles[i].frame >= (i === 0 ? nearN : farN)) mask |= bit;
+      }
+      // a far tile that is only due (still covers the view) waits for a frame without the near one
+      if ((mask & 1) && (mask & 2) && !(urgent & 2)) mask &= ~2;
     }
-    if (!need) return;
+    if (!mask) return;
     sm.needsUpdate = true;
-    this.shCamPos.copy(cam.position);
-    this.shCamQuat.copy(cam.quaternion);
-    this.shSunDir.copy(this.sun.position);
+    if (tiles) tiles.mask = mask;
+    const cam = this.camera;
+    for (let i = 0; i < CASCADES; i++) {
+      if (!((mask >> i) & 1)) continue;
+      const t = this.shTiles[i];
+      t.frame = this.frame;
+      t.pos.copy(cam.position);
+      t.quat.copy(cam.quaternion);
+      t.sun.copy(this.sun.position);
+    }
     this.forceShadow = false;
     this.atlasCleared = false;
     this.shadowUpdates++;
+  }
+
+  /** Has the view (half a texel of cascade i, 0.2°), the sun (0.02°) or a dynamic caster moved since tile i was drawn? */
+  private tileMoved(i: number): boolean {
+    const t = this.shTiles[i];
+    const cam = this.camera;
+    const halfTexel = 0.5 * this.texel(i);
+    const q = cam.quaternion, lq = t.quat;
+    const dot = Math.min(1, Math.abs(q.x * lq.x + q.y * lq.y + q.z * lq.z + q.w * lq.w));
+    return cam.position.distanceToSquared(t.pos) > halfTexel * halfTexel
+      || 2 * Math.acos(dot) > 0.2 * DEG
+      || this.sun.position.angleTo(t.sun) > 0.02 * DEG
+      || this.policy.hasDynamic;
   }
 
   /** Called once per frame after Atmosphere.update(). */
@@ -647,6 +721,9 @@ export class RenderPipeline {
       shLayers.set(EMPTY_LAYER);
       r.shadowMap.needsUpdate = true;
     }
+    // a partial atlas render (some cascades only) scissors the map to their tiles
+    const partial = r.shadowMap.needsUpdate && !clear;
+    if (partial) this.cascades?.beginPartial();
     try {
       if (!this.postEnabled) {
         r.render(this.scene, this.camera);
@@ -658,6 +735,7 @@ export class RenderPipeline {
         comp.render();
       }
     } finally {
+      if (partial) this.cascades?.endPartial();
       if (clear) {
         shLayers.mask = mask;
         this.clearAtlasPending = false;
@@ -682,6 +760,8 @@ export class RenderPipeline {
     dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
     try {
       await extrasReady;
+      await cascadesReady;
+      this.setupCascades();
       if (chainKey(this.settings) !== this.chain.key) this.applyQuality(); // built with the stand-ins
       this.policy.check();
       this.scanLamps(); // adopts stray materials before anything compiles
