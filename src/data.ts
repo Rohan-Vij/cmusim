@@ -126,6 +126,8 @@ export interface Streets {
 const EMPTY_LANDSCAPE: Landscape = { surfaces: [], lines: [], steps: [], ramps: [], markings: [], crosswalks: [], objects: [], areas: [] };
 const EMPTY_STREETS: Streets = { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] };
 
+import type { BridgeDeck } from './bridges';
+
 const base = import.meta.env.BASE_URL;
 
 async function json<T>(path: string): Promise<T> {
@@ -140,16 +142,18 @@ export async function loadAll() {
     json<{ buildings: Building[] }>('data/buildings.json'),
     json<{ features: GroundFeature[] }>('data/ground.json'),
   ]);
-  const [r, trees, landscape, streets] = await Promise.all([
+  const [r, trees, landscape, streets, bridges] = await Promise.all([
     fetch(`${base}data/${meta.terrain.file}`),
     json<{ trees: Tree[] }>('data/trees.json').catch(() => ({ trees: [] as Tree[] })),
     json<Partial<Landscape>>('data/landscape.json').catch(() => ({})),
     json<Partial<Streets>>('data/streets.json').catch(() => ({})),
+    json<{ bridges: BridgeDeck[] }>('data/bridges.json').catch(() => ({ bridges: [] as BridgeDeck[] })),
   ]);
   const heights = new Float32Array(await r.arrayBuffer());
   return {
     meta, buildings: buildings.buildings, ground: ground.features, heights, trees: trees.trees,
     landscape: { ...EMPTY_LANDSCAPE, ...landscape } as Landscape,
     streets: { ...EMPTY_STREETS, ...streets } as Streets,
+    bridges: bridges.bridges,
   };
 }

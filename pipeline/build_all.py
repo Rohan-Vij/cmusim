@@ -3,6 +3,7 @@ import json
 import sys
 from datetime import datetime, timezone
 
+import build_bridges
 import build_buildings
 import build_ground
 import build_landscape
@@ -22,6 +23,7 @@ def main():
         lidar_points.build_cache()
     build_buildings.main()
     build_ground.main()
+    build_bridges.main()
     build_trees.main()
     if not build_landscape.main():
         print("landscape validation errors (see above)")

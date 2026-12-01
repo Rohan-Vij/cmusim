@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Atmosphere } from './atmosphere';
+import { buildBridges } from './bridges';
 import { BuildingMeshes } from './buildings';
 import { loadAll } from './data';
 import { DebugView } from './debug';
@@ -45,6 +46,9 @@ async function main() {
   await boot.flush();
   const land = buildLandscape(data.landscape, data.trees, terrain, data.streets);
   scene.add(land.group);
+  const bridges = buildBridges(data.bridges, terrain);
+  scene.add(bridges.group);
+  if (data.bridges.length) boot.log('bridges', `${data.bridges.length} decks | ${data.bridges.filter((b) => b.name).map((b) => b.name).filter((n, i, a) => a.indexOf(n) === i).join(', ')}`);
   const species = new Set(data.trees.map((tr) => tr.species).filter(Boolean)).size;
   boot.log('trees', `**${fmt(data.trees.length)}** placed | ${species ? `${species} species named | ` : ''}season: ${seasonLabel(env.time)}`);
   boot.log('land', `${data.landscape.areas.length} landscaped areas | ${fmt(data.landscape.objects.length)} site objects`);
@@ -71,7 +75,7 @@ async function main() {
   const player = new Player(camera, document.body, terrain);
   const modelMeshes: THREE.Mesh[] = [];
   for (const m of models) m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelMeshes.push(o as THREE.Mesh); });
-  player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders]);
+  player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders]);
   boot.log('physics', 'collision mesh built | terrain following on');
   // Spawn point / fixed viewpoint: ?x=&y=&heading=&pitch=&alt=(m above ground, implies fly)
   // Default spawn: south sidewalk of Forbes Ave, facing the Tepper Building's Forbes front and the
