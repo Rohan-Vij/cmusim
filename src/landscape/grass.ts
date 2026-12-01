@@ -57,9 +57,9 @@ export class GrassRing {
       uGrassN: { value: N },
       uGrassCell: { value: CELL },
       uGrassR: { value: radius },
-      uSeason: seasonUniforms.uSeason,
-      uTime: envUniforms.uTime,
-      uWind: envUniforms.uWind,
+      uLsSeason: seasonUniforms.uLsSeason,
+      uLsTime: envUniforms.uTime,
+      uLsWind: envUniforms.uWind,
     };
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
     mat.onBeforeCompile = (s) => {
@@ -70,7 +70,7 @@ export class GrassRing {
           ${GLSL_GROUND_DECL}
           uniform sampler2D uHeights; uniform vec4 uHGrid;
           uniform vec2 uGrassCentre; uniform float uGrassN, uGrassCell, uGrassR;
-          uniform vec4 uSeason; uniform float uTime; uniform vec2 uWind;
+          uniform vec4 uLsSeason; uniform float uLsTime; uniform vec2 uLsWind;
           float gTerrain(vec2 lp) {
             vec2 f = (lp - uHGrid.xy) / uHGrid.z;
             f = clamp(f, vec2(0.0), vec2(uHGrid.w - 1.001));
@@ -94,11 +94,11 @@ export class GrassRing {
             float dist = length(wp - uGrassCentre);
             float fade = 1.0 - smoothstep(uGrassR * 0.55, uGrassR, dist);
             float patchy = 0.7 + 0.6 * lsNoise(lp * 0.4);
-            gwScale = blade * fade * patchy * (1.0 - 0.45 * uSeason.x);
+            gwScale = blade * fade * patchy * (1.0 - 0.45 * uLsSeason.x);
             gwPos = vec3(wp.x, gTerrain(lp) - 0.01, wp.y);
             gwRot = h2.x * 6.2831;
             vec3 base = gSlot(s, 0).rgb;
-            float dry = uSeason.x * gSlot(s, 3).y * (0.7 + 0.6 * lsNoise(lp * 0.05));
+            float dry = uLsSeason.x * gSlot(s, 3).y * (0.7 + 0.6 * lsNoise(lp * 0.05));
             vec3 straw = vec3(dot(base, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
             gwTint = mix(base, straw, clamp(dry, 0.0, 1.0)) * (0.85 + 0.3 * lsNoise(lp * 0.13));
             vColor.rgb = gwTint * mix(0.55, 1.18, vColor.r);
@@ -110,8 +110,8 @@ export class GrassRing {
             float hgt = transformed.y;
             float xzs = 0.7 + 2.5 * max(gwScale, 0.0);
             transformed *= vec3(xzs, gwScale, xzs);
-            float ph = uTime * 2.2 + gwPos.x * 0.35 + gwPos.z * 0.27;
-            vec2 wind = vec2(uWind.x, -uWind.y) * 0.015 + vec2(sin(ph), cos(ph * 0.8)) * 0.012;
+            float ph = uLsTime * 2.2 + gwPos.x * 0.35 + gwPos.z * 0.27;
+            vec2 wind = vec2(uLsWind.x, -uLsWind.y) * 0.015 + vec2(sin(ph), cos(ph * 0.8)) * 0.012;
             transformed.xz += wind * hgt * hgt * gwScale * 6.0;
             transformed += gwPos;
             if (gwScale < 0.004) transformed = vec3(0.0, -1000.0, 0.0);

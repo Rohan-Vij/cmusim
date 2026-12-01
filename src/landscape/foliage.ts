@@ -25,7 +25,7 @@ export interface FoliageOptions {
 }
 
 const VERT_DECL = /* glsl */ `
-uniform float uTime; uniform vec2 uWind; uniform float uSway;
+uniform float uLsTime; uniform vec2 uLsWind; uniform float uSway;
 varying vec3 vLeafP; varying vec3 vLeafC;
 #ifdef LS_THIN
 attribute float aLeaf; varying float vLeaf;
@@ -48,10 +48,10 @@ const VERT_BODY = /* glsl */ `
 #endif
   {
     float hgt = max(position.y, 0.0);
-    float ph = uTime * 1.6 + lsW.x * 0.21 + lsW.z * 0.17;
-    float ws = 0.35 + length(uWind) * 0.25;
-    transformed.x += (uWind.x * 0.02 + sin(ph) * 0.03 * ws) * uSway * hgt;
-    transformed.z += (-uWind.y * 0.02 + cos(ph * 1.13) * 0.03 * ws) * uSway * hgt;
+    float ph = uLsTime * 1.6 + lsW.x * 0.21 + lsW.z * 0.17;
+    float ws = 0.35 + length(uLsWind) * 0.25;
+    transformed.x += (uLsWind.x * 0.02 + sin(ph) * 0.03 * ws) * uSway * hgt;
+    transformed.z += (-uLsWind.y * 0.02 + cos(ph * 1.13) * 0.03 * ws) * uSway * hgt;
   }
 `;
 const FRAG_DECL = /* glsl */ `
@@ -115,8 +115,8 @@ function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Recor
 
 function makeUniforms(o: FoliageOptions) {
   return {
-    uTime: envUniforms.uTime,
-    uWind: envUniforms.uWind,
+    uLsTime: envUniforms.uTime,
+    uLsWind: envUniforms.uWind,
     // wind sway is applied by finalizeMaterial('foliage') (render pipeline); this is extra, off by default
     uSway: { value: o.sway ?? 0 },
     uLeafScale: { value: o.leafScale ?? 2.2 },

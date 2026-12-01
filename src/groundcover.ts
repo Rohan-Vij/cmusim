@@ -287,8 +287,8 @@ int gSlotAt(vec2 lp) {
 `;
 
 const GLSL_PATTERNS = /* glsl */ `
-uniform vec4 uSeason;
-uniform float uTime;
+uniform vec4 uLsSeason;
+uniform float uLsTime;
 
 vec3 gDry(vec3 c, float amt) {
   vec3 straw = vec3(dot(c, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
@@ -353,7 +353,7 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     c *= 1.0 + (lsNoise(p * 7.0) - 0.5) * 0.16 * detail;
     c *= 1.0 + (lsNoise(p * 70.0) - 0.5) * 0.3 * (1.0 - smoothstep(0.004, 0.025, fp));
     if (stripes > 0.0) { float band = smoothstep(0.42, 0.58, abs(fract(q.x / (2.0 * stripes)) - 0.5) * 2.0); c *= mix(0.94, 1.06, band); }
-    if (pat == ${PAT.grass}) c = gDry(c, uSeason.x * (0.7 + 0.6 * lsNoise(p * 0.05)));
+    if (pat == ${PAT.grass}) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * lsNoise(p * 0.05)));
     rough = 0.96;
   } else if (pat == ${PAT.asphalt}) {
     c = base * (0.88 + 0.22 * lsFbm(p * 0.3));
@@ -400,7 +400,7 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     c = base * (0.9 + 0.16 * lsFbm(p * 0.4));
     c *= 1.0 + (lsNoise(p * 80.0) - 0.5) * 0.25 * (1.0 - smoothstep(0.004, 0.025, fp));
   } else if (pat == ${PAT.water}) {
-    float w = lsNoise(p * 1.4 + vec2(uTime * 0.35, uTime * 0.21)) + lsNoise(p * 3.3 - vec2(uTime * 0.27, -uTime * 0.31));
+    float w = lsNoise(p * 1.4 + vec2(uLsTime * 0.35, uLsTime * 0.21)) + lsNoise(p * 3.3 - vec2(uLsTime * 0.27, -uLsTime * 0.31));
     c = base * (0.8 + 0.22 * w);
     hgt = w * 0.012;
   } else if (pat == ${PAT.tactile}) {
@@ -429,7 +429,7 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
 
 // season + canopy effects (leaf litter, shade); natural = 1 for vegetated classes
 vec3 gSeasonal(vec3 c, vec2 p, float natural, float canopy, float detail) {
-  float litterAmt = uSeason.y * (0.12 + 0.88 * canopy) * mix(0.06, 1.0, natural) * (0.6 + 0.8 * lsNoise(p * 0.3));
+  float litterAmt = uLsSeason.y * (0.12 + 0.88 * canopy) * mix(0.06, 1.0, natural) * (0.6 + 0.8 * lsNoise(p * 0.3));
   vec2 lc = floor(p * 11.0); vec2 lf = fract(p * 11.0) - 0.5;
   float la = lsHash12(lc + 2.0) * 6.2831;
   lf = mat2(cos(la), -sin(la), sin(la), cos(la)) * (lf + (lsHash22(lc) - 0.5) * 0.3);
@@ -449,7 +449,7 @@ export interface GroundMaterialOptions { map: GroundMap }
 /** Terrain material: class map + procedural detail. Passed through finalizeMaterial(…, 'ground'). */
 export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
-  const uniforms = { ...map.uniforms(), uSeason: seasonUniforms.uSeason, uTime: envUniforms.uTime };
+  const uniforms = { ...map.uniforms(), uLsSeason: seasonUniforms.uLsSeason, uLsTime: envUniforms.uTime };
   mat.userData.groundUniforms = uniforms;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -465,7 +465,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           float fp = max(length(dFdx(lp)), length(dFdy(lp)));
           vec4 far = texture(uGCol, guv);
           float canopy = texture(uGCanopy, guv).r;
-          vec3 col = gDry(far.rgb, uSeason.x * far.a);
+          vec3 col = gDry(far.rgb, uLsSeason.x * far.a);
           gRough = 0.92; gH = 0.0;
           if (fp < 0.45) {
             vec2 tc = guv * uGRes - 0.5; vec2 i0 = floor(tc); vec2 f = tc - i0;

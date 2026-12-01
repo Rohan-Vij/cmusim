@@ -59,10 +59,10 @@ export function seasonAt(doy: number): Season {
 }
 
 /** Uniforms shared by the ground / grass / foliage shaders. x = dryness, y = litter, z = bloom, w = growth */
-export const seasonUniforms = { uSeason: { value: new THREE.Vector4() } };
+export const seasonUniforms = { uLsSeason: { value: new THREE.Vector4() } };
 
 export function currentSeason(): Season {
   const s = seasonAt(seasonDoy());
-  seasonUniforms.uSeason.value.set(s.dryness, s.litter, s.bloom, s.growth);
+  seasonUniforms.uLsSeason.value.set(s.dryness, s.litter, s.bloom, s.growth);
   return s;
 }
