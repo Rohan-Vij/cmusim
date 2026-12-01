@@ -1,0 +1,1444 @@
+{
+ "area": "west_tcs_field",
+ "title": "TCS Hall, the Central Catholic football field and the west campus edge (Filmore / Neville)",
+ "boundary": [
+  [
+   -235,
+   -30
+  ],
+  [
+   -218,
+   -30
+  ],
+  [
+   -218,
+   -47
+  ],
+  [
+   -147,
+   -45.3
+  ],
+  [
+   -133,
+   -43
+  ],
+  [
+   -120,
+   -30
+  ],
+  [
+   -82,
+   11
+  ],
+  [
+   -28,
+   6
+  ],
+  [
+   -10,
+   37
+  ],
+  [
+   20,
+   70
+  ],
+  [
+   35,
+   100
+  ],
+  [
+   40,
+   125
+  ],
+  [
+   -30,
+   150
+  ],
+  [
+   -120,
+   150
+  ],
+  [
+   -235,
+   150
+  ]
+ ],
+ "references": [
+  "Google Maps satellite top-down (2026 imagery) over TCS Hall, the TCS lot and the Central Catholic field",
+  "Google Maps 3D obliques: S over Forbes (TCS frontage), E (TCS woods / Schenley Tunnel cut), SE over Tepper, SW/NW/NE over the football field and the Alumni Hall lot, NW over the TCS lot",
+  "Street View Nov 2024: Forbes Ave at TCS / CTTEC (4628-4648 Forbes), Filmore St at the lot wall and the TCS loading drive + ADA ramp (4623/4634 Filmore); Mar 2025: 401 S Neville St (terraced walls, field lights)",
+  "USGS 2024 lidar DEM/DSM: plateau and bank edges, wall drops, light masts, goal frames, parked-car rows",
+  "OSM pitch / parking / service-road / path geometry from context.json"
+ ],
+ "notes": "Field = Central Catholic HS football field (synthetic turf, 5-yd yard lines + 1-yd ticks, HS hash marks); placed on the OSM pitch rotated 59 deg, shifted 0.7 m NE to centre the two lidar goal frames. No football uprights visible in any view - modelled as soccer goals on the end lines (could be football posts that the mesh/lidar misses). Yard numbers, 'Central Catholic' sideline lettering and team boxes not representable. Turf W corner overhangs the Neville bank by a few metres in the (blurred) DEM - the corner is probably held by a wall not visible in imagery. Field light heights from lidar (t723 reads 17.7 m, used 18). Alumni Hall lot: only the stall row along the field sideline is modelled; the stalls along the hall and the lot wrapping the NE end zone (yellow cross-hatching) are left to the OSM parking surface. TCS lot stall rows follow the OSM aisles (5 m wide, narrower than they look); stall counts from imagery +-2. TCS north ADA ramp + corridor steps inferred from Street View + a 1.3 m DEM step at y 8-14 (could be a second ramp). Woods between TCS and Neville (rail cut / Schenley Tunnel portal) left untouched. Utility poles on Neville/Filmore/Winthrop replace narrow lidar 'trees' (r<=1.6, h 11-17). Forbes curb-side bed with the three TCS frontage trees (t409-t411) left to forbes_corridor.",
+ "surfaces": [
+  {
+   "id": "field_turf",
+   "type": "turf",
+   "polygon": [
+    [
+     -68.66,
+     29.69
+    ],
+    [
+     -70.62,
+     42.53
+    ],
+    [
+     -16.03,
+     133.39
+    ],
+    [
+     32.49,
+     104.24
+    ],
+    [
+     -27.25,
+     4.81
+    ]
+   ],
+   "stripes": 4.572,
+   "angle": 59.0
+  },
+  {
+   "id": "alumni_lot",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -95.5,
+     116.0
+    ],
+    [
+     -68.7,
+     125.0
+    ],
+    [
+     -55.6,
+     86.2
+    ],
+    [
+     -51.6,
+     87.4
+    ],
+    [
+     -50.62,
+     76.01
+    ],
+    [
+     -16.11,
+     133.44
+    ],
+    [
+     -21.0,
+     145.0
+    ],
+    [
+     -49.7,
+     145.0
+    ],
+    [
+     -78.9,
+     135.2
+    ],
+    [
+     -104.4,
+     125.1
+    ],
+    [
+     -103.3,
+     119.0
+    ]
+   ]
+  },
+  {
+   "id": "neville_bank_planting",
+   "type": "mulch",
+   "polygon": [
+    [
+     -79.77,
+     35.72
+    ],
+    [
+     -81.97,
+     43.62
+    ],
+    [
+     -85.07,
+     54.63
+    ],
+    [
+     -92.77,
+     78.14
+    ],
+    [
+     -96.77,
+     90.14
+    ],
+    [
+     -91.0,
+     100.6
+    ],
+    [
+     -85.6,
+     84.6
+    ],
+    [
+     -79.6,
+     66.6
+    ],
+    [
+     -79.4,
+     65.5
+    ],
+    [
+     -77.0,
+     55.0
+    ],
+    [
+     -72.5,
+     43.0
+    ],
+    [
+     -68.5,
+     30.0
+    ]
+   ],
+   "mix": {
+    "juniper": 3,
+    "yew": 1,
+    "shrub": 1
+   },
+   "density": 0.3
+  },
+  {
+   "id": "tcs_lot_filmore_bank",
+   "type": "mulch",
+   "polygon": [
+    [
+     -216.6,
+     30.37
+    ],
+    [
+     -167.3,
+     35.31
+    ],
+    [
+     -167.3,
+     32.69
+    ],
+    [
+     -209.9,
+     28.71
+    ],
+    [
+     -216.6,
+     28.9
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "yew": 1
+   },
+   "density": 0.35
+  },
+  {
+   "id": "tcs_n_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -152.6,
+     28.1
+    ],
+    [
+     -143.4,
+     28.4
+    ],
+    [
+     -143.4,
+     38.4
+    ],
+    [
+     -152.6,
+     37.5
+    ]
+   ],
+   "unit": [
+    3.0,
+    3.0
+   ]
+  },
+  {
+   "id": "tcs_n_ramp_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     -160.0,
+     27.6
+    ],
+    [
+     -152.8,
+     28.0
+    ],
+    [
+     -152.8,
+     31.3
+    ],
+    [
+     -160.0,
+     31.3
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "azalea": 1,
+    "grass": 1
+   },
+   "density": 0.9
+  },
+  {
+   "id": "tcs_w_corridor",
+   "type": "concrete",
+   "polygon": [
+    [
+     -166.0,
+     31.4
+    ],
+    [
+     -160.2,
+     31.4
+    ],
+    [
+     -160.6,
+     14.0
+    ],
+    [
+     -166.0,
+     14.0
+    ]
+   ]
+  },
+  {
+   "id": "tcs_w_corridor_upper",
+   "type": "concrete",
+   "polygon": [
+    [
+     -166.0,
+     9.0
+    ],
+    [
+     -162.9,
+     9.0
+    ],
+    [
+     -163.1,
+     -5.5
+    ],
+    [
+     -165.4,
+     -5.5
+    ]
+   ]
+  },
+  {
+   "id": "tcs_ne_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -143.2,
+     28.4
+    ],
+    [
+     -131.4,
+     28.6
+    ],
+    [
+     -131.6,
+     31.0
+    ],
+    [
+     -143.2,
+     31.0
+    ]
+   ]
+  },
+  {
+   "id": "tcs_ne_bed",
+   "type": "mulch",
+   "polygon": [
+    [
+     -143.2,
+     31.2
+    ],
+    [
+     -131.6,
+     31.2
+    ],
+    [
+     -131.8,
+     39.3
+    ],
+    [
+     -143.2,
+     38.3
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "grass": 1
+   },
+   "density": 0.4
+  },
+  {
+   "id": "tcs_forecourt",
+   "type": "concrete",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 2.6,
+   "polygon": [
+    [
+     -178.2,
+     -46.9
+    ],
+    [
+     -147.3,
+     -45.3
+    ],
+    [
+     -147.4,
+     -43.2
+    ],
+    [
+     -151.0,
+     -28.6
+    ],
+    [
+     -157.3,
+     -28.9
+    ],
+    [
+     -157.2,
+     -30.7
+    ],
+    [
+     -164.3,
+     -32.3
+    ],
+    [
+     -164.1,
+     -12.7
+    ],
+    [
+     -163.2,
+     -12.6
+    ],
+    [
+     -163.0,
+     -5.0
+    ],
+    [
+     -168.8,
+     -6.4
+    ],
+    [
+     -178.5,
+     -7.0
+    ],
+    [
+     -179.4,
+     -13.8
+    ],
+    [
+     -178.4,
+     -44.8
+    ]
+   ]
+  },
+  {
+   "id": "cttec_east_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     -178.3,
+     -38.5
+    ],
+    [
+     -175.6,
+     -38.4
+    ],
+    [
+     -175.6,
+     -9.5
+    ],
+    [
+     -179.2,
+     -9.6
+    ],
+    [
+     -178.9,
+     -14.0
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "grass": 2,
+    "perennial": 1
+   },
+   "density": 0.8
+  },
+  {
+   "id": "tcs_west_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     -164.2,
+     -30.0
+    ],
+    [
+     -162.4,
+     -29.6
+    ],
+    [
+     -162.3,
+     -13.0
+    ],
+    [
+     -164.0,
+     -13.0
+    ]
+   ],
+   "mix": {
+    "grass": 2,
+    "shrub": 1
+   },
+   "density": 1.0
+  }
+ ],
+ "lines": [
+  {
+   "id": "field_sw_fence",
+   "type": "chainlink_fence",
+   "path": [
+    [
+     -74.31,
+     31.92
+    ],
+    [
+     -28.45,
+     4.36
+    ]
+   ],
+   "height": 2.4,
+   "width": 0.05
+  },
+  {
+   "id": "neville_bank_wall_lower",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -79.25,
+     27.01
+    ],
+    [
+     -80.05,
+     35.63
+    ],
+    [
+     -82.26,
+     43.54
+    ],
+    [
+     -85.36,
+     54.54
+    ],
+    [
+     -93.06,
+     78.05
+    ],
+    [
+     -97.06,
+     90.05
+    ]
+   ],
+   "height": 0.4,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#cbbfa3"
+  },
+  {
+   "id": "neville_bank_wall_upper",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -78.56,
+     36.06
+    ],
+    [
+     -80.76,
+     43.96
+    ],
+    [
+     -83.88,
+     55.01
+    ],
+    [
+     -91.58,
+     78.53
+    ]
+   ],
+   "height": 0.5,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#cbbfa3"
+  },
+  {
+   "id": "neville_bank_fence",
+   "type": "chainlink_fence",
+   "path": [
+    [
+     -68.5,
+     30.0
+    ],
+    [
+     -72.5,
+     43.0
+    ],
+    [
+     -77.0,
+     55.0
+    ],
+    [
+     -79.4,
+     65.5
+    ]
+   ],
+   "height": 2.4,
+   "width": 0.05
+  },
+  {
+   "id": "tcs_lot_filmore_wall_w",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -217.0,
+     30.63
+    ],
+    [
+     -200.0,
+     32.34
+    ]
+   ],
+   "height": 0.6,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#9a968e"
+  },
+  {
+   "id": "tcs_lot_filmore_wall_m",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -200.0,
+     32.34
+    ],
+    [
+     -180.0,
+     34.34
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#9a968e"
+  },
+  {
+   "id": "tcs_lot_filmore_wall_e",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -180.0,
+     34.34
+    ],
+    [
+     -167.0,
+     35.64
+    ]
+   ],
+   "height": 1.4,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#9a968e"
+  },
+  {
+   "id": "tcs_lot_east_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -166.6,
+     33.4
+    ],
+    [
+     -166.3,
+     14.0
+    ],
+    [
+     -166.1,
+     8.0
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.4,
+   "material": "concrete"
+  },
+  {
+   "id": "tcs_lot_east_railing",
+   "type": "railing",
+   "path": [
+    [
+     -166.7,
+     33.2
+    ],
+    [
+     -166.4,
+     14.0
+    ]
+   ],
+   "height": 1.07,
+   "width": 0.05,
+   "material": "metal"
+  }
+ ],
+ "steps": [
+  {
+   "id": "tcs_w_corridor_steps",
+   "bottom": [
+    [
+     -166.0,
+     13.8
+    ],
+    [
+     -160.6,
+     13.8
+    ]
+   ],
+   "top": [
+    [
+     -166.0,
+     9.2
+    ],
+    [
+     -162.9,
+     9.2
+    ]
+   ],
+   "risers": 8,
+   "material": "concrete",
+   "handrails": "both"
+  },
+  {
+   "id": "cttec_w_stair",
+   "bottom": [
+    [
+     -218.0,
+     -27.8
+    ],
+    [
+     -215.0,
+     -27.6
+    ]
+   ],
+   "top": [
+    [
+     -218.4,
+     -21.3
+    ],
+    [
+     -215.4,
+     -21.1
+    ]
+   ],
+   "risers": 10,
+   "material": "concrete",
+   "landings": [
+    {
+     "after": 5,
+     "depth": 1.6
+    }
+   ],
+   "handrails": "both"
+  }
+ ],
+ "ramps": [
+  {
+   "id": "tcs_n_ada_ramp",
+   "bottom": [
+    [
+     -153.0,
+     31.6
+    ],
+    [
+     -153.0,
+     33.5
+    ]
+   ],
+   "top": [
+    [
+     -164.6,
+     31.6
+    ],
+    [
+     -164.6,
+     33.5
+    ]
+   ],
+   "material": "concrete",
+   "handrails": "both",
+   "curbs": true
+  }
+ ],
+ "markings": [
+  {
+   "id": "field_boundary",
+   "path": [
+    [
+     -70.8,
+     34.63
+    ],
+    [
+     -14.28,
+     128.69
+    ],
+    [
+     27.52,
+     103.57
+    ],
+    [
+     -29.0,
+     9.51
+    ]
+   ],
+   "closed": true,
+   "style": "solid",
+   "colour": "white",
+   "width": 0.2
+  },
+  {
+   "id": "field_goal_lines_and_yard_lines",
+   "path": [
+    [
+     -24.29,
+     17.35
+    ],
+    [
+     -66.09,
+     42.47
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.12,
+   "repeat": 21,
+   "spacing": 4.572
+  },
+  {
+   "id": "field_ticks_0_0",
+   "path": [
+    [
+     -23.94,
+     18.21
+    ],
+    [
+     -24.46,
+     18.52
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 50,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_ticks_0_1",
+   "path": [
+    [
+     -0.4,
+     57.4
+    ],
+    [
+     -0.91,
+     57.71
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 49,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_ticks_1_0",
+   "path": [
+    [
+     -37.49,
+     26.35
+    ],
+    [
+     -38.0,
+     26.66
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 50,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_ticks_1_1",
+   "path": [
+    [
+     -13.94,
+     65.54
+    ],
+    [
+     -14.46,
+     65.85
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 49,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_ticks_2_0",
+   "path": [
+    [
+     -51.43,
+     34.73
+    ],
+    [
+     -51.94,
+     35.04
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 50,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_ticks_2_1",
+   "path": [
+    [
+     -27.88,
+     73.92
+    ],
+    [
+     -28.39,
+     74.23
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 49,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_ticks_3_0",
+   "path": [
+    [
+     -64.97,
+     42.87
+    ],
+    [
+     -65.49,
+     43.18
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 50,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_ticks_3_1",
+   "path": [
+    [
+     -41.43,
+     82.06
+    ],
+    [
+     -41.94,
+     82.37
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1,
+   "repeat": 49,
+   "spacing": 0.9144
+  },
+  {
+   "id": "field_try_mark_sw",
+   "path": [
+    [
+     -43.39,
+     32.03
+    ],
+    [
+     -44.16,
+     32.49
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.12
+  },
+  {
+   "id": "field_try_mark_ne",
+   "path": [
+    [
+     0.88,
+     105.71
+    ],
+    [
+     0.11,
+     106.17
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.12
+  }
+ ],
+ "crosswalks": [],
+ "parking": [
+  {
+   "id": "alumni_lot_field_row",
+   "along": [
+    [
+     -47.87,
+     81.36
+    ],
+    [
+     -17.48,
+     131.93
+    ]
+   ],
+   "side": "left",
+   "stall": 2.75,
+   "depth": 5.5,
+   "angle": 90,
+   "colour": "yellow"
+  },
+  {
+   "id": "tcs_lot_row_n",
+   "along": [
+    [
+     -211.0,
+     23.19
+    ],
+    [
+     -169.5,
+     26.55
+    ]
+   ],
+   "side": "left",
+   "stall": 2.7,
+   "depth": 5.4,
+   "colour": "white"
+  },
+  {
+   "id": "tcs_lot_row_m_n",
+   "along": [
+    [
+     -211.0,
+     18.17
+    ],
+    [
+     -169.5,
+     21.53
+    ]
+   ],
+   "side": "right",
+   "stall": 2.7,
+   "depth": 5.4,
+   "colour": "white"
+  },
+  {
+   "id": "tcs_lot_row_m_s",
+   "along": [
+    [
+     -211.0,
+     6.55
+    ],
+    [
+     -169.5,
+     10.41
+    ]
+   ],
+   "side": "left",
+   "stall": 2.7,
+   "depth": 5.4,
+   "colour": "white"
+  },
+  {
+   "id": "tcs_lot_row_s",
+   "along": [
+    [
+     -213.0,
+     1.34
+    ],
+    [
+     -168.5,
+     5.48
+    ]
+   ],
+   "side": "right",
+   "stall": 2.7,
+   "depth": 5.4,
+   "colour": "white",
+   "wheel_stops": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "field_soccer_goal_sw",
+   "type": "soccer_goal",
+   "x": -50.05,
+   "y": 21.82,
+   "heading": 31.0
+  },
+  {
+   "id": "field_soccer_goal_ne",
+   "type": "soccer_goal",
+   "x": 6.77,
+   "y": 116.38,
+   "heading": 211.0
+  },
+  {
+   "id": "field_light_nw_sw",
+   "type": "field_light",
+   "x": -60.6,
+   "y": 56.6,
+   "heading": 121,
+   "height": 21
+  },
+  {
+   "id": "field_light_nw_ne",
+   "type": "field_light",
+   "x": -30.3,
+   "y": 112.0,
+   "heading": 121,
+   "height": 18
+  },
+  {
+   "id": "field_light_se_ne",
+   "type": "field_light",
+   "x": 21.0,
+   "y": 83.0,
+   "heading": 301,
+   "height": 21.5
+  },
+  {
+   "id": "field_light_se_sw",
+   "type": "field_light",
+   "x": -10.0,
+   "y": 27.0,
+   "heading": 301,
+   "height": 21.5
+  },
+  {
+   "id": "tcs_n_bollard_w",
+   "type": "bollard",
+   "x": -152.9,
+   "y": 28.9,
+   "colour": "#e8c21c"
+  },
+  {
+   "id": "tcs_n_bollard_e",
+   "type": "bollard",
+   "x": -143.2,
+   "y": 29.1,
+   "colour": "#e8c21c"
+  },
+  {
+   "id": "tcs_n_electrical_box",
+   "type": "electrical_box",
+   "x": -141.5,
+   "y": 33.0,
+   "heading": 270,
+   "size": [
+    1.6,
+    0.9,
+    1.6
+   ],
+   "colour": "#3f5a3a"
+  },
+  {
+   "id": "tcs_n_bollard_box",
+   "type": "bollard",
+   "x": -142.9,
+   "y": 31.6,
+   "colour": "#e8c21c"
+  },
+  {
+   "id": "tcs_w_walk_bollard_0",
+   "type": "bollard",
+   "x": -176.6,
+   "y": -45.4,
+   "colour": "#e8c21c"
+  },
+  {
+   "id": "tcs_w_walk_bollard_1",
+   "type": "bollard",
+   "x": -175.2,
+   "y": -45.4,
+   "colour": "#e8c21c"
+  },
+  {
+   "id": "tcs_w_walk_bollard_2",
+   "type": "bollard",
+   "x": -173.8,
+   "y": -45.4,
+   "colour": "#e8c21c"
+  },
+  {
+   "id": "tcs_w_walk_bollard_3",
+   "type": "bollard",
+   "x": -172.4,
+   "y": -45.4,
+   "colour": "#e8c21c"
+  },
+  {
+   "id": "tcs_w_walk_bike_rack",
+   "type": "bike_rack",
+   "x": -177.0,
+   "y": -42.5,
+   "heading": 90,
+   "count": 4
+  },
+  {
+   "id": "tcs_forecourt_planter",
+   "type": "planter_round",
+   "x": -155.5,
+   "y": -41.2,
+   "size": [
+    1.3,
+    1.3,
+    0.8
+   ]
+  },
+  {
+   "id": "tcs_forecourt_bike_rack",
+   "type": "bike_rack",
+   "x": -149.2,
+   "y": -41.8,
+   "heading": 0,
+   "count": 3
+  },
+  {
+   "id": "tcs_forecourt_bench",
+   "type": "bench_backless",
+   "x": -161.5,
+   "y": -40.0,
+   "heading": 90
+  },
+  {
+   "id": "tcs_forecourt_trash",
+   "type": "trash_recycling",
+   "x": -158.2,
+   "y": -31.4,
+   "heading": 180
+  },
+  {
+   "id": "pole_t577",
+   "type": "utility_pole",
+   "x": -78,
+   "y": 25,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t625",
+   "type": "utility_pole",
+   "x": -85,
+   "y": 45,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t640",
+   "type": "utility_pole",
+   "x": -100,
+   "y": 50,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t644",
+   "type": "utility_pole",
+   "x": -87,
+   "y": 52,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t673",
+   "type": "utility_pole",
+   "x": -93,
+   "y": 70,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t716",
+   "type": "utility_pole",
+   "x": -105,
+   "y": 106,
+   "height": 12.5
+  },
+  {
+   "id": "pole_t635",
+   "type": "utility_pole",
+   "x": -132,
+   "y": 48,
+   "height": 12.8
+  },
+  {
+   "id": "pole_t616",
+   "type": "utility_pole",
+   "x": -221,
+   "y": 39,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t704",
+   "type": "utility_pole",
+   "x": -223,
+   "y": 94,
+   "height": 11.2
+  },
+  {
+   "id": "pole_t705",
+   "type": "utility_pole",
+   "x": -191,
+   "y": 96,
+   "height": 12.9
+  },
+  {
+   "id": "pole_t709",
+   "type": "utility_pole",
+   "x": -162,
+   "y": 99,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t712",
+   "type": "utility_pole",
+   "x": -139,
+   "y": 102,
+   "height": 12.4
+  },
+  {
+   "id": "pole_t763",
+   "type": "utility_pole",
+   "x": -125,
+   "y": 136,
+   "height": 13.0
+  },
+  {
+   "id": "pole_t776",
+   "type": "utility_pole",
+   "x": -116,
+   "y": 143,
+   "height": 11.4
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t577",
+   "t625",
+   "t640",
+   "t644",
+   "t673",
+   "t716",
+   "t635",
+   "t616",
+   "t704",
+   "t705",
+   "t709",
+   "t712",
+   "t763",
+   "t776",
+   "t723"
+  ],
+  "edit": [
+   {
+    "id": "t549",
+    "kind": "conifer",
+    "species": "spruce"
+   },
+   {
+    "id": "t557",
+    "kind": "conifer",
+    "species": "spruce",
+    "r": 1.8
+   },
+   {
+    "id": "t559",
+    "kind": "conifer",
+    "species": "spruce"
+   },
+   {
+    "id": "t574",
+    "kind": "conifer",
+    "species": "spruce",
+    "r": 1.8
+   },
+   {
+    "id": "t558",
+    "kind": "conifer",
+    "species": "spruce",
+    "r": 1.8
+   },
+   {
+    "id": "t597",
+    "kind": "ornamental",
+    "species": "red maple"
+   },
+   {
+    "id": "t419",
+    "kind": "ornamental"
+   }
+  ],
+  "add": [
+   {
+    "x": -80.5,
+    "y": 55.5,
+    "h": 4.0,
+    "r": 1.4,
+    "kind": "conifer",
+    "species": "spruce"
+   },
+   {
+    "x": -78.6,
+    "y": 50.6,
+    "h": 5.0,
+    "r": 1.6,
+    "kind": "conifer",
+    "species": "spruce"
+   },
+   {
+    "x": -77.0,
+    "y": 46.6,
+    "h": 4.0,
+    "r": 1.4,
+    "kind": "conifer",
+    "species": "spruce"
+   }
+  ]
+ }
+}
