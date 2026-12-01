@@ -4,6 +4,7 @@ import type { Tree, TreeForm } from '../data';
 import { envUniforms } from '../env';
 import { finalizeMaterial } from '../render/materials';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
+import { impostorGeometry, impostorMaterial, impostorUniforms, isImpostorGeometry } from './impostors';
 import { ramp } from './season';
 import { hashStr, rng, type Ground } from './util';
 
@@ -17,7 +18,11 @@ import { hashStr, rng, type Ground } from './util';
  * the cell's bounds) whose levels hold per-archetype InstancedMeshes with matrices relative to the
  * cell centre:  LOD0 full crown + wood (twigs), LOD1 3-blob detail-0 crown + trunk/limbs,
  * LOD2 one fitted ellipsoid crown with a trunk stub (one draw for every archetype in the cell).
- * Level distances come from TREE_QUALITY and follow the quality preset.
+ * Level distances come from TREE_QUALITY and follow the quality preset. At low / medium / high LOD2 draws
+ * as impostor cards instead (src/landscape/impostors.ts: the same instances, matrices, colours and leaf
+ * state, ray-cast ellipsoid crowns on 2 triangles, no shadows), from nearer than the ellipsoid used to start;
+ * ultra keeps the ellipsoid. The swap is a geometry / material assignment on the LOD2 InstancedMesh (and on
+ * the far-block aggregates of src/landscape/farTrees.ts), so no rebuild.
  */
 
 interface Species {
@@ -388,13 +393,17 @@ export interface TreeQuality {
   /** camera distance (m, to the 64 m cell's bounds) where LOD1 / LOD2 take over */
   lod1: number;
   lod2: number;
+  /** LOD2 draws impostor cards (true) or the 3D ellipsoid crowns (false) */
+  impostor: boolean;
+  /** impostors: metres past lod2 over which the cards dither in while LOD1 still draws (0 = hard switch) */
+  fade: number;
 }
 /** read as TREE_QUALITY[q] ?? TREE_QUALITY.high */
 export const TREE_QUALITY: Record<string, TreeQuality> = {
-  low: { lod1: 35, lod2: 110 },
-  medium: { lod1: 50, lod2: 160 },
-  high: { lod1: 70, lod2: 220 },
-  ultra: { lod1: 90, lod2: 300 },
+  low: { lod1: 35, lod2: 80, impostor: true, fade: 12 },
+  medium: { lod1: 50, lod2: 120, impostor: true, fade: 15 },
+  high: { lod1: 70, lod2: 200, impostor: true, fade: 20 },
+  ultra: { lod1: 90, lod2: 300, impostor: false, fade: 0 },
 };
 const treeQuality = (q: string) => TREE_QUALITY[q] ?? TREE_QUALITY.high;
 
@@ -411,6 +420,8 @@ const _cam = new THREE.Vector3();
 export class ChunkLOD extends THREE.LOD {
   /** world-space bounds of the cell's trees */
   readonly bounds = new THREE.Box3();
+  /** impostor fade band (m): LOD1 stays up this far past the LOD2 switch while the cards dither in */
+  fade = 0;
 
   override update(camera: THREE.Camera) {
     const levels = this.levels;
@@ -429,6 +440,10 @@ export class ChunkLOD extends THREE.LOD {
     }
     (this as unknown as { _currentLevel: number })._currentLevel = i - 1;
     for (; i < levels.length; i++) levels[i].object.visible = false;
+    // impostor fade band: the cards dither in by distance, so LOD1 has to stay under them a little longer
+    if (this.fade > 0 && levels.length > 2 && levels[2].object.visible && distance < levels[2].distance + this.fade) {
+      levels[1].object.visible = true;
+    }
   }
 }
 
@@ -453,13 +468,19 @@ export interface TreeSet {
 }
 
 /** a geometry sharing `src`'s attributes / index plus its own per-instance aLeaf */
-function withLeaf(src: THREE.BufferGeometry, leaf: Float32Array) {
+function withLeaf(src: THREE.BufferGeometry, leaf: Float32Array | THREE.InstancedBufferAttribute) {
   const g = new THREE.BufferGeometry();
   g.setIndex(src.index);
   for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a);
-  g.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(leaf, 1));
+  g.setAttribute('aLeaf', leaf instanceof Float32Array ? new THREE.InstancedBufferAttribute(leaf, 1) : leaf);
   g.boundingSphere = src.boundingSphere?.clone() ?? null;
   return g;
+}
+
+/** the two looks of a LOD2 InstancedMesh (cell level or far-block aggregate), made on first use */
+interface Lod2Looks {
+  ell: { geo: THREE.BufferGeometry; mat: THREE.Material; depth?: THREE.Material };
+  imp: { geo: THREE.BufferGeometry };
 }
 
 export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions): TreeSet {
@@ -514,8 +535,36 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
   const shapes = coarseShapes();
   const quality = treeQuality(opts.quality ?? 'high');
   const lods: ChunkLOD[] = [];
+  /** every cell's LOD2 InstancedMesh (ellipsoid or impostor look) */
+  const lod2: THREE.InstancedMesh[] = [];
   const rel = new THREE.Matrix4(), inv = new THREE.Matrix4(), fit = new THREE.Matrix4();
   let count = 0;
+
+  /**
+   * Give a LOD2 mesh the impostor (true) or the ellipsoid look. Both share the instance matrices, colours
+   * and aLeaf; `aggregate` meshes (farTrees.ts far blocks) never cast either way. Returns true on a change.
+   */
+  const setLod2Look = (im: THREE.InstancedMesh, impostor: boolean, aggregate: boolean): boolean => {
+    let looks = im.userData.lod2Looks as Lod2Looks | undefined;
+    if (!looks) {
+      const geo = im.geometry;
+      let leaf = geo.getAttribute('aLeaf') as THREE.InstancedBufferAttribute | undefined;
+      const thin = !!leaf && (leaf.array as Float32Array).some((v) => v < FULL_LEAF);
+      leaf ??= new THREE.InstancedBufferAttribute(new Float32Array(im.count).fill(1), 1);
+      looks = isImpostorGeometry(geo)
+        ? { ell: { geo: thin ? withLeaf(shapes.ellipsoid, leaf) : shapes.ellipsoid, mat: thin ? thinCrown : fullCrown, depth: thin ? thinDepth : fullDepth }, imp: { geo } }
+        : { ell: { geo, mat: im.material as THREE.Material, depth: im.customDepthMaterial }, imp: { geo: impostorGeometry(leaf) } };
+      im.userData.lod2Looks = looks;
+    }
+    const want = impostor ? looks.imp.geo : looks.ell.geo;
+    if (im.geometry === want) return false;
+    im.geometry = want;
+    im.material = impostor ? impostorMaterial() : looks.ell.mat;
+    if (!impostor && looks.ell.depth) im.customDepthMaterial = looks.ell.depth;
+    im.castShadow = !impostor && !aggregate;
+    im.computeBoundingSphere();
+    return true;
+  };
 
   for (const cell of [...cells.keys()].sort()) {
     const items = cells.get(cell)!;
@@ -559,6 +608,7 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
       } else im.castShadow = false;
       im.matrixAutoUpdate = false;
       levels[level].add(im);
+      return im;
     };
 
     const byArch = new Map<string, Item[]>();
@@ -573,18 +623,22 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     // LOD1 / LOD2: shared coarse shapes, each instance fitted to its archetype's crown / trunk
     const fitted = (list: Item[], which: 'fitCrown' | 'fitTrunk') =>
       list.map((it) => ({ ...it, m: fit.multiplyMatrices(it.m, archOf(it.arch)[which]).clone() }));
-    const coarseMesh = (level: number, kind: 'crown' | 'wood', tag: string, geo: THREE.BufferGeometry, list: Item[], which: 'fitCrown' | 'fitTrunk') => {
-      if (list.length) add(level, kind, tag, geo, fitted(list, which));
-    };
+    const coarseMesh = (level: number, kind: 'crown' | 'wood', tag: string, geo: THREE.BufferGeometry, list: Item[], which: 'fitCrown' | 'fitTrunk') =>
+      list.length ? add(level, kind, tag, geo, fitted(list, which)) : null;
     coarseMesh(1, 'crown', 'blobs', shapes.blobs3, broad, 'fitCrown');
     coarseMesh(1, 'crown', 'cones', shapes.cones2, conif, 'fitCrown');
     coarseMesh(1, 'wood', 'trunk', shapes.trunk, items, 'fitTrunk');
-    coarseMesh(2, 'crown', 'ellipsoid', shapes.ellipsoid, items, 'fitCrown');
+    const far = coarseMesh(2, 'crown', 'ellipsoid', shapes.ellipsoid, items, 'fitCrown');
+    if (far) {
+      lod2.push(far);
+      setLod2Look(far, quality.impostor, false);
+    }
 
     for (const l of levels) l.matrixAutoUpdate = false;
     lod.addLevel(levels[0], 0, 0.05);
     lod.addLevel(levels[1], quality.lod1, 0.05);
     lod.addLevel(levels[2], quality.lod2, 0.05);
+    lod.fade = quality.impostor ? quality.fade : 0;
     lod.matrixAutoUpdate = false;
     // bounds: trunk base .. crown top, crown radius around each tree
     for (const it of items) {
@@ -597,6 +651,7 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     count += items.length;
   }
   g.matrixAutoUpdate = false;
+  impostorUniforms.uImpFade.value.set(quality.lod2, quality.impostor ? quality.fade : 0);
   return {
     group: g,
     lods,
@@ -604,10 +659,20 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     lights: { bulbs: strands.count, trees: strands.trees },
     setQuality(qq: string) {
       const tq = treeQuality(qq);
+      impostorUniforms.uImpFade.value.set(tq.lod2, tq.impostor ? tq.fade : 0);
       for (const lod of lods) {
         lod.levels[1].distance = tq.lod1;
         lod.levels[2].distance = tq.lod2;
+        lod.fade = tq.impostor ? tq.fade : 0;
       }
+      let changed = false;
+      for (const im of lod2) changed = setLod2Look(im, tq.impostor, false) || changed;
+      // far-block aggregates (src/landscape/farTrees.ts) copied a LOD2 look when they were built
+      g.traverse((o) => {
+        const im = o as THREE.InstancedMesh;
+        if (im.isInstancedMesh && im.name.startsWith('trees:far:')) changed = setLod2Look(im, tq.impostor, true) || changed;
+      });
+      if (changed) dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'trees' } }));
     },
   };
 }

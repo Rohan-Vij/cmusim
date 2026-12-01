@@ -402,4 +402,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 
 Modules being added by parallel packages go here while they are in flight (repo-relative paths, so
 `npm run check:arch:planned` accepts them). When one merges, move its entry into the module map above;
-`npm run check:arch` fails while a landed path is still listed here. Nothing is planned right now.
+`npm run check:arch` fails while a landed path is still listed here.
+
+- `src/landscape/impostors.ts` (fps/vegetation-far): tree impostor cards (ray-cast ellipsoid crowns on camera-facing
+  cards) that `src/landscape/trees.ts` swaps in for the LOD2 ellipsoid below ultra, and `skipNearVegetation()` /
+  `setVegetationFlight()`, which drop the plant scatter and the grass ring while flying.
