@@ -1,0 +1,38 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gates_hillman.raw.glb",
+ "objects": 38,
+ "triangles": 19720,
+ "materials": 13,
+ "proxies": {
+  "SHADOW_GATES_HILLMAN": {
+   "name": "SHADOW_GATES_HILLMAN",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 16,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 770,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "tris": 770,
+   "ok": true
+  },
+  "COLLIDER_GATES_HILLMAN": {
+   "name": "COLLIDER_GATES_HILLMAN",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 30,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 2672,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 2672,
+   "ok": true
+  }
+ },
+ "kb": 1559.8,
+ "ok": true,
+ "slug": "gates_hillman",
+ "command": "export"
+}

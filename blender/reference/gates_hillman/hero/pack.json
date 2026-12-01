@@ -1,0 +1,81 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gates_hillman.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gates_hillman.glb",
+ "inputKb": 1559.8,
+ "kb": 463.8,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 19720,
+ "materials": 13,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_GlassCurtain",
+  "MAT_GlassSkylight",
+  "MAT_GreenRoof",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlass",
+  "MAT_Void",
+  "MAT_ZincDark",
+  "MAT_ZincSilver"
+ ],
+ "input_": {
+  "nodes": 38,
+  "meshes": 36,
+  "primitives": 75,
+  "tris": 19720,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_GATES_HILLMAN": {
+   "role": "collider",
+   "tris": 2672,
+   "primitives": 1
+  },
+  "SHADOW_GATES_HILLMAN": {
+   "role": "shadow",
+   "tris": 770,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": false,
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 19720,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 19720,
+   "was": 19720,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_GATES_HILLMAN",
+   "value": 770,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_GATES_HILLMAN",
+   "value": 2672,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

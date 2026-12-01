@@ -1,0 +1,58 @@
+{
+  "slug": "gates_hillman",
+  "osm": "relation/21724637",
+  "name": "Gates and Hillman Centers",
+  "model": "models/gates_hillman.glb",
+  "hideProcedural": [
+    "relation/21724638",
+    "relation/21724636",
+    "way/1569847706",
+    "way/1569847708",
+    "way/1569847709"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "hillman-north",
+      "x": 93.6,
+      "y": -90.5,
+      "heading": 180,
+      "pitch": 6,
+      "alt": 0,
+      "note": "Hillman north walk facing the Hillman north facade"
+    },
+    {
+      "name": "south-garage",
+      "x": 70,
+      "y": -232,
+      "heading": 0,
+      "pitch": 6,
+      "alt": 0,
+      "note": "south tip facing the garage base under the L4 soffit"
+    },
+    {
+      "name": "aerial",
+      "x": 80,
+      "y": -280,
+      "heading": 0,
+      "pitch": -30,
+      "alt": 90
+    }
+  ],
+  "metrics": {
+    "iou": 0.8755,
+    "roofMedian": 0.02,
+    "tris": 19720,
+    "calls": 13,
+    "kb": 463.8
+  },
+  "sources": [
+    "blender/gates_hillman.blend, collection GATES_HILLMAN (scripts in blender/reference/gates_hillman/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/gates_hillman/ref.json",
+    "https://www.archdaily.com/128819/",
+    "https://www.architecturalrecord.com/articles/5779-gates-and-hillman-centers",
+    "https://www.architectmagazine.com/?p=100528",
+    "https://www.architectmagazine.com/?p=92703"
+  ],
+  "note": "Hand-built hero model of the Gates Center and the attached Hillman Center from blender/gates_hillman.blend (collection GATES_HILLMAN; scripts in blender/reference/gates_hillman/src/), lidar-verified; replaces the procedural Gates relation, its parts, Hillman (way/1569847706), the connector and the SW wing. metrics: iou is verify_against_lidar iou_lidar_tolerant (0.876, below the 0.97 target; 669 of the 712 lidar-only cells are tree canopy, 0.992 with trees removed), roof median 0.02 m, p95 0.17 m, 0 model-only cells, max z 39.93 vs DSM 39.97. Packed with the kit (shadow 770 tris, collider 2672 tris). Open items: the Newell-Simon covered bridge (way/1569849805) has no owner, the garage driveway needs landscape work, the soffit height and 2.5 m base set-back come from one pano, the garage 'P' sign is not modelled."
+}
