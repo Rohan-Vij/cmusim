@@ -1,0 +1,3297 @@
+{
+ "area": "forbes_corridor",
+ "title": "Forbes Avenue corridor through CMU (S Craig St to east of Morewood Ave)",
+ "references": [
+  "2024 PA lidar (USGS_LPC_PA_17County_D24): ground-return z steps for curbs, return intensity for paint lines, class-17 bridge deck",
+  "Google Street View Nov 2024 along Forbes Ave at x = -250, -200, -150, -100, -64, -10, 45, 100, 130, 150, 180, 235",
+  "Google satellite top-down (hatched medians, crosswalks)",
+  "OSM: Forbes ways (lanes, cycleway tags), crossings, bus stops, hydrants, waste baskets"
+ ],
+ "surfaces": [
+  {
+   "id": "n_walk_craig",
+   "type": "concrete",
+   "polygon": [
+    [
+     -259.0,
+     -48.9
+    ],
+    [
+     -215.0,
+     -48.9
+    ],
+    [
+     -215.0,
+     -51.4
+    ],
+    [
+     -256.7,
+     -53.25
+    ],
+    [
+     -257.52,
+     -53.1
+    ],
+    [
+     -258.03,
+     -52.87
+    ],
+    [
+     -258.67,
+     -52.38
+    ],
+    [
+     -259.0,
+     -52.39
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 0
+  },
+  {
+   "id": "n_walk_cttec",
+   "type": "concrete",
+   "polygon": [
+    [
+     -215.0,
+     -45.8
+    ],
+    [
+     -180.0,
+     -44.9
+    ],
+    [
+     -180.0,
+     -49.85
+    ],
+    [
+     -215.0,
+     -51.4
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 0
+  },
+  {
+   "id": "n_walk_tcs",
+   "type": "concrete",
+   "polygon": [
+    [
+     -180.0,
+     -46.05
+    ],
+    [
+     -174.0,
+     -45.78
+    ],
+    [
+     -172.0,
+     -46.34
+    ],
+    [
+     -147.0,
+     -45.24
+    ],
+    [
+     -147.0,
+     -49.04
+    ],
+    [
+     -171.82,
+     -50.14
+    ],
+    [
+     -172.9,
+     -49.99
+    ],
+    [
+     -173.72,
+     -49.57
+    ],
+    [
+     -180.0,
+     -49.85
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 0
+  },
+  {
+   "id": "n_strip_cyert",
+   "type": "planting",
+   "polygon": [
+    [
+     120.0,
+     -30.86
+    ],
+    [
+     140.5,
+     -29.9
+    ],
+    [
+     140.5,
+     -33.3
+    ],
+    [
+     120.0,
+     -34.26
+    ]
+   ],
+   "density": 2.5,
+   "mix": {
+    "tall_grass": 3,
+    "grass": 2,
+    "perennial": 1
+   }
+  },
+  {
+   "id": "n_walk_morewood_w",
+   "type": "concrete",
+   "polygon": [
+    [
+     120,
+     -30.7
+    ],
+    [
+     140.5,
+     -29.9
+    ],
+    [
+     141,
+     -29.5
+    ],
+    [
+     141,
+     -25.2
+    ],
+    [
+     120,
+     -27.0
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "n_walk_busbay",
+   "type": "concrete",
+   "polygon": [
+    [
+     141,
+     -32.7
+    ],
+    [
+     146,
+     -30.0
+    ],
+    [
+     160,
+     -29.7
+    ],
+    [
+     181,
+     -29.6
+    ],
+    [
+     184,
+     -31.6
+    ],
+    [
+     184,
+     -25.4
+    ],
+    [
+     141,
+     -25.2
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 0
+  },
+  {
+   "id": "n_walk_morewood_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     184.0,
+     -25.4
+    ],
+    [
+     191.0,
+     -25.6
+    ],
+    [
+     205.0,
+     -28.4
+    ],
+    [
+     205.0,
+     -32.96
+    ],
+    [
+     195.04,
+     -32.63
+    ],
+    [
+     184.0,
+     -32.4
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "n_walk_east",
+   "type": "concrete",
+   "polygon": [
+    [
+     226.0,
+     -32.61
+    ],
+    [
+     254.0,
+     -38.11
+    ],
+    [
+     256.0,
+     -37.58
+    ],
+    [
+     257.03,
+     -38.51
+    ],
+    [
+     256.43,
+     -39.41
+    ],
+    [
+     255.72,
+     -39.95
+    ],
+    [
+     255.18,
+     -40.18
+    ],
+    [
+     254.59,
+     -40.3
+    ],
+    [
+     253.7,
+     -40.26
+    ],
+    [
+     226.0,
+     -34.81
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_walk_rkmellon",
+   "type": "concrete",
+   "polygon": [
+    [
+     -146.0,
+     -65.01
+    ],
+    [
+     -173.0,
+     -66.22
+    ],
+    [
+     -175.0,
+     -65.97
+    ],
+    [
+     -179.0,
+     -66.14
+    ],
+    [
+     -257.0,
+     -69.62
+    ],
+    [
+     -259.0,
+     -69.87
+    ],
+    [
+     -259.0,
+     -66.67
+    ],
+    [
+     -257.34,
+     -66.44
+    ],
+    [
+     -174.55,
+     -62.75
+    ],
+    [
+     -173.89,
+     -62.79
+    ],
+    [
+     -173.07,
+     -63.02
+    ],
+    [
+     -146.0,
+     -61.81
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 0
+  },
+  {
+   "id": "s_walk_bridge_end",
+   "type": "concrete",
+   "polygon": [
+    [
+     -66.6,
+     -61.58
+    ],
+    [
+     -68.0,
+     -61.11
+    ],
+    [
+     -72.0,
+     -61.26
+    ],
+    [
+     -74.0,
+     -62.72
+    ],
+    [
+     -76.0,
+     -62.9
+    ],
+    [
+     -76.0,
+     -58.4
+    ],
+    [
+     -74.0,
+     -58.22
+    ],
+    [
+     -72.84,
+     -57.37
+    ],
+    [
+     -72.79,
+     -58.29
+    ],
+    [
+     -68.36,
+     -58.1
+    ],
+    [
+     -67.77,
+     -58.13
+    ],
+    [
+     -67.21,
+     -58.27
+    ],
+    [
+     -66.6,
+     -58.58
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_walk_hamburg",
+   "type": "concrete",
+   "polygon": [
+    [
+     60.0,
+     -55.83
+    ],
+    [
+     26.4,
+     -57.56
+    ],
+    [
+     22.4,
+     -57.85
+    ],
+    [
+     20.4,
+     -57.58
+    ],
+    [
+     19.36,
+     -57.64
+    ],
+    [
+     20.27,
+     -56.77
+    ],
+    [
+     20.85,
+     -55.89
+    ],
+    [
+     21.24,
+     -55.47
+    ],
+    [
+     21.96,
+     -55.01
+    ],
+    [
+     22.78,
+     -54.76
+    ],
+    [
+     60.0,
+     -52.83
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_walk_mall",
+   "type": "concrete",
+   "polygon": [
+    [
+     88.6,
+     -55.52
+    ],
+    [
+     88.0,
+     -54.99
+    ],
+    [
+     86.0,
+     -54.5
+    ],
+    [
+     60.0,
+     -55.83
+    ],
+    [
+     60.0,
+     -52.83
+    ],
+    [
+     86.48,
+     -51.49
+    ],
+    [
+     87.06,
+     -51.57
+    ],
+    [
+     87.62,
+     -51.77
+    ],
+    [
+     88.13,
+     -52.08
+    ],
+    [
+     88.6,
+     -52.52
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_walk_cyert",
+   "type": "concrete",
+   "polygon": [
+    [
+     158.0,
+     -52.53
+    ],
+    [
+     153.2,
+     -52.76
+    ],
+    [
+     97.2,
+     -55.37
+    ],
+    [
+     97.2,
+     -52.37
+    ],
+    [
+     158.0,
+     -49.53
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_strip_warner",
+   "type": "planting",
+   "polygon": [
+    [
+     197.5,
+     -52.35
+    ],
+    [
+     182.0,
+     -52.0
+    ],
+    [
+     160.0,
+     -52.07
+    ],
+    [
+     160.0,
+     -49.47
+    ],
+    [
+     182.54,
+     -49.4
+    ],
+    [
+     197.5,
+     -49.75
+    ]
+   ],
+   "density": 2.5,
+   "mix": {
+    "tall_grass": 3,
+    "grass": 2,
+    "perennial": 1
+   }
+  },
+  {
+   "id": "s_walk_warner",
+   "type": "concrete",
+   "polygon": [
+    [
+     158,
+     -52.53
+    ],
+    [
+     160,
+     -52.07
+    ],
+    [
+     165,
+     -52.03
+    ],
+    [
+     170,
+     -52.01
+    ],
+    [
+     175,
+     -52.01
+    ],
+    [
+     180,
+     -52.0
+    ],
+    [
+     185,
+     -52.05
+    ],
+    [
+     190,
+     -52.16
+    ],
+    [
+     195,
+     -52.27
+    ],
+    [
+     197.5,
+     -52.35
+    ],
+    [
+     197.5,
+     -55.15
+    ],
+    [
+     195,
+     -55.27
+    ],
+    [
+     190,
+     -55.16
+    ],
+    [
+     185,
+     -55.05
+    ],
+    [
+     180,
+     -55.0
+    ],
+    [
+     175,
+     -55.01
+    ],
+    [
+     170,
+     -55.01
+    ],
+    [
+     165,
+     -55.03
+    ],
+    [
+     160,
+     -55.07
+    ],
+    [
+     158,
+     -55.53
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_walk_morewood_s",
+   "type": "concrete",
+   "polygon": [
+    [
+     224.0,
+     -56.26
+    ],
+    [
+     205.0,
+     -53.6
+    ],
+    [
+     197.5,
+     -55.15
+    ],
+    [
+     197.5,
+     -49.75
+    ],
+    [
+     209.76,
+     -50.18
+    ],
+    [
+     210.35,
+     -50.32
+    ],
+    [
+     210.9,
+     -50.59
+    ],
+    [
+     211.39,
+     -50.95
+    ],
+    [
+     211.77,
+     -51.39
+    ],
+    [
+     222.5,
+     -52.67
+    ],
+    [
+     224.0,
+     -52.96
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_walk_east",
+   "type": "concrete",
+   "polygon": [
+    [
+     262.0,
+     -63.98
+    ],
+    [
+     256.0,
+     -62.53
+    ],
+    [
+     252.0,
+     -61.47
+    ],
+    [
+     224.0,
+     -55.96
+    ],
+    [
+     224.0,
+     -52.96
+    ],
+    [
+     251.83,
+     -58.44
+    ],
+    [
+     257.03,
+     -59.8
+    ],
+    [
+     262.0,
+     -60.98
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "n_busbay_asphalt",
+   "type": "asphalt",
+   "polygon": [
+    [
+     138,
+     -33.4
+    ],
+    [
+     141,
+     -32.7
+    ],
+    [
+     146,
+     -30.0
+    ],
+    [
+     160,
+     -29.7
+    ],
+    [
+     181,
+     -29.6
+    ],
+    [
+     184,
+     -31.6
+    ],
+    [
+     184,
+     -33.2
+    ],
+    [
+     138,
+     -34.4
+    ]
+   ]
+  },
+  {
+   "id": "tac_craig_n",
+   "type": "tactile",
+   "polygon": [
+    [
+     -259.8,
+     -52.45
+    ],
+    [
+     -257.4,
+     -52.45
+    ],
+    [
+     -257.4,
+     -51.85
+    ],
+    [
+     -259.8,
+     -51.85
+    ]
+   ],
+   "angle": 0
+  },
+  {
+   "id": "tac_craig_s",
+   "type": "tactile",
+   "polygon": [
+    [
+     -257.1,
+     -66.57
+    ],
+    [
+     -259.5,
+     -66.57
+    ],
+    [
+     -259.5,
+     -67.17
+    ],
+    [
+     -257.1,
+     -67.17
+    ]
+   ],
+   "angle": 180
+  },
+  {
+   "id": "tac_tep_w_s",
+   "type": "tactile",
+   "polygon": [
+    [
+     -71.4,
+     -58.29
+    ],
+    [
+     -73.8,
+     -58.29
+    ],
+    [
+     -73.8,
+     -58.89
+    ],
+    [
+     -71.4,
+     -58.89
+    ]
+   ],
+   "angle": 180
+  },
+  {
+   "id": "tac_tep_sl_w",
+   "type": "tactile",
+   "polygon": [
+    [
+     -66.6,
+     -60.1
+    ],
+    [
+     -66.6,
+     -57.7
+    ],
+    [
+     -67.2,
+     -57.7
+    ],
+    [
+     -67.2,
+     -60.1
+    ]
+   ],
+   "angle": 90
+  },
+  {
+   "id": "tac_tep_sl_e",
+   "type": "tactile",
+   "polygon": [
+    [
+     -59.3,
+     -57.4
+    ],
+    [
+     -59.3,
+     -59.8
+    ],
+    [
+     -58.7,
+     -59.8
+    ],
+    [
+     -58.7,
+     -57.4
+    ]
+   ],
+   "angle": 270
+  },
+  {
+   "id": "tac_tep_e_s",
+   "type": "tactile",
+   "polygon": [
+    [
+     -49.8,
+     -57.25
+    ],
+    [
+     -52.2,
+     -57.25
+    ],
+    [
+     -52.2,
+     -57.85
+    ],
+    [
+     -49.8,
+     -57.85
+    ]
+   ],
+   "angle": 180
+  },
+  {
+   "id": "tac_mid_s",
+   "type": "tactile",
+   "polygon": [
+    [
+     64.6,
+     -52.65
+    ],
+    [
+     62.2,
+     -52.65
+    ],
+    [
+     62.2,
+     -53.25
+    ],
+    [
+     64.6,
+     -53.25
+    ]
+   ],
+   "angle": 180
+  },
+  {
+   "id": "tac_drive_w",
+   "type": "tactile",
+   "polygon": [
+    [
+     88.6,
+     -54.6
+    ],
+    [
+     88.6,
+     -52.2
+    ],
+    [
+     88.0,
+     -52.2
+    ],
+    [
+     88.0,
+     -54.6
+    ]
+   ],
+   "angle": 90
+  },
+  {
+   "id": "tac_drive_e",
+   "type": "tactile",
+   "polygon": [
+    [
+     97.2,
+     -51.8
+    ],
+    [
+     97.2,
+     -54.2
+    ],
+    [
+     97.8,
+     -54.2
+    ],
+    [
+     97.8,
+     -51.8
+    ]
+   ],
+   "angle": 270
+  },
+  {
+   "id": "tac_mw_w_n",
+   "type": "tactile",
+   "polygon": [
+    [
+     199.7,
+     -32.7
+    ],
+    [
+     202.1,
+     -32.7
+    ],
+    [
+     202.1,
+     -32.1
+    ],
+    [
+     199.7,
+     -32.1
+    ]
+   ],
+   "angle": 0
+  },
+  {
+   "id": "tac_mw_w_s",
+   "type": "tactile",
+   "polygon": [
+    [
+     201.1,
+     -49.83
+    ],
+    [
+     198.7,
+     -49.83
+    ],
+    [
+     198.7,
+     -50.43
+    ],
+    [
+     201.1,
+     -50.43
+    ]
+   ],
+   "angle": 180
+  },
+  {
+   "id": "tac_mw_e_n",
+   "type": "tactile",
+   "polygon": [
+    [
+     224.43,
+     -34.99
+    ],
+    [
+     226.77,
+     -34.49
+    ],
+    [
+     226.65,
+     -33.9
+    ],
+    [
+     224.3,
+     -34.4
+    ]
+   ],
+   "angle": 12
+  },
+  {
+   "id": "tac_mw_e_s",
+   "type": "tactile",
+   "polygon": [
+    [
+     224.1,
+     -52.74
+    ],
+    [
+     221.7,
+     -52.74
+    ],
+    [
+     221.7,
+     -53.34
+    ],
+    [
+     224.1,
+     -53.34
+    ]
+   ],
+   "angle": 180
+  }
+ ],
+ "lines": [
+  {
+   "id": "curb_n_cyert_busbay",
+   "type": "curb",
+   "path": [
+    [
+     92,
+     -35.56
+    ],
+    [
+     96,
+     -35.38
+    ],
+    [
+     100,
+     -35.19
+    ],
+    [
+     104,
+     -35.0
+    ],
+    [
+     108,
+     -34.82
+    ],
+    [
+     112,
+     -34.63
+    ],
+    [
+     116,
+     -34.44
+    ],
+    [
+     120,
+     -34.26
+    ],
+    [
+     124,
+     -34.07
+    ],
+    [
+     128,
+     -33.88
+    ],
+    [
+     132,
+     -33.7
+    ],
+    [
+     136,
+     -33.51
+    ],
+    [
+     141,
+     -32.7
+    ],
+    [
+     146,
+     -30.0
+    ],
+    [
+     160,
+     -29.7
+    ],
+    [
+     181,
+     -29.6
+    ],
+    [
+     184,
+     -31.6
+    ],
+    [
+     185,
+     -32.42
+    ],
+    [
+     188,
+     -32.48
+    ],
+    [
+     191,
+     -32.54
+    ],
+    [
+     194,
+     -32.61
+    ],
+    [
+     197,
+     -32.69
+    ],
+    [
+     200,
+     -32.79
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.18,
+   "material": "concrete"
+  }
+ ],
+ "markings": [
+  {
+   "id": "w_wb_bike_line",
+   "path": [
+    [
+     -254,
+     -54.0
+    ],
+    [
+     -229,
+     -53.66
+    ],
+    [
+     -200,
+     -52.7
+    ],
+    [
+     -172,
+     -51.74
+    ],
+    [
+     -150,
+     -50.9
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "w_centre",
+   "path": [
+    [
+     -254,
+     -57.0
+    ],
+    [
+     -226,
+     -56.9
+    ],
+    [
+     -210,
+     -56.4
+    ],
+    [
+     -185,
+     -55.4
+    ],
+    [
+     -165,
+     -54.8
+    ],
+    [
+     -150,
+     -54.4
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "w_eb_edge",
+   "path": [
+    [
+     -254,
+     -61.0
+    ],
+    [
+     -233,
+     -60.6
+    ],
+    [
+     -195,
+     -58.9
+    ],
+    [
+     -158,
+     -57.6
+    ],
+    [
+     -150,
+     -57.4
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "w_eb_bike_line",
+   "path": [
+    [
+     -254,
+     -63.2
+    ],
+    [
+     -233,
+     -63.0
+    ],
+    [
+     -195,
+     -61.3
+    ],
+    [
+     -150,
+     -60.3
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.12
+  },
+  {
+   "id": "m_wb_bike_line",
+   "path": [
+    [
+     -48.5,
+     -46.24
+    ],
+    [
+     -43.5,
+     -45.98
+    ],
+    [
+     -38.5,
+     -45.73
+    ],
+    [
+     -33.5,
+     -45.47
+    ],
+    [
+     -28.5,
+     -44.51
+    ],
+    [
+     -23.5,
+     -44.26
+    ],
+    [
+     -18.5,
+     -44.0
+    ],
+    [
+     -13.5,
+     -43.74
+    ],
+    [
+     -8.5,
+     -43.49
+    ],
+    [
+     -3.5,
+     -43.23
+    ],
+    [
+     1.5,
+     -42.97
+    ],
+    [
+     6.5,
+     -42.71
+    ],
+    [
+     11.5,
+     -42.46
+    ],
+    [
+     16.5,
+     -42.2
+    ],
+    [
+     21.5,
+     -41.62
+    ],
+    [
+     26.5,
+     -41.36
+    ],
+    [
+     31.5,
+     -41.1
+    ],
+    [
+     36.5,
+     -40.84
+    ],
+    [
+     41.5,
+     -40.59
+    ],
+    [
+     46.5,
+     -40.33
+    ],
+    [
+     51.5,
+     -40.07
+    ],
+    [
+     56.5,
+     -39.81
+    ],
+    [
+     57.5,
+     -39.76
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "m_eb_bike_line",
+   "path": [
+    [
+     -48.5,
+     -55.0
+    ],
+    [
+     -20,
+     -54.4
+    ],
+    [
+     0,
+     -53.6
+    ],
+    [
+     30,
+     -52.2
+    ],
+    [
+     45,
+     -51.6
+    ],
+    [
+     57.5,
+     -51.0
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "m_centre_w",
+   "path": [
+    [
+     -48.5,
+     -51.3
+    ],
+    [
+     -28,
+     -51.0
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "m_wb_turn_line",
+   "path": [
+    [
+     -48.5,
+     -48.8
+    ],
+    [
+     -30,
+     -48.7
+    ]
+   ],
+   "style": "dashed",
+   "colour": "white",
+   "width": 0.12,
+   "dash": [
+    3.0,
+    9.0
+   ]
+  },
+  {
+   "id": "m_median_n",
+   "path": [
+    [
+     -28,
+     -51.0
+    ],
+    [
+     -15,
+     -46.6
+    ],
+    [
+     10,
+     -46.5
+    ],
+    [
+     25,
+     -45.0
+    ],
+    [
+     35,
+     -44.4
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "m_median_s",
+   "path": [
+    [
+     -28,
+     -51.0
+    ],
+    [
+     -15,
+     -50.3
+    ],
+    [
+     10,
+     -50.2
+    ],
+    [
+     25,
+     -48.4
+    ],
+    [
+     35,
+     -44.4
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "m_hatch_0",
+   "path": [
+    [
+     -23.77,
+     -50.77
+    ],
+    [
+     -21.95,
+     -48.95
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_1",
+   "path": [
+    [
+     -20.6,
+     -50.6
+    ],
+    [
+     -17.42,
+     -47.42
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_2",
+   "path": [
+    [
+     -17.43,
+     -50.43
+    ],
+    [
+     -13.59,
+     -46.59
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_3",
+   "path": [
+    [
+     -14.3,
+     -50.3
+    ],
+    [
+     -10.58,
+     -46.58
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_4",
+   "path": [
+    [
+     -11.29,
+     -50.29
+    ],
+    [
+     -7.57,
+     -46.57
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_5",
+   "path": [
+    [
+     -8.27,
+     -50.27
+    ],
+    [
+     -4.56,
+     -46.56
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_6",
+   "path": [
+    [
+     -5.26,
+     -50.26
+    ],
+    [
+     -1.55,
+     -46.55
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_7",
+   "path": [
+    [
+     -2.25,
+     -50.25
+    ],
+    [
+     1.47,
+     -46.53
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_8",
+   "path": [
+    [
+     0.76,
+     -50.24
+    ],
+    [
+     4.48,
+     -46.52
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_9",
+   "path": [
+    [
+     3.78,
+     -50.22
+    ],
+    [
+     7.49,
+     -46.51
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_10",
+   "path": [
+    [
+     6.79,
+     -50.21
+    ],
+    [
+     10.56,
+     -46.44
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_11",
+   "path": [
+    [
+     9.8,
+     -50.2
+    ],
+    [
+     13.89,
+     -46.11
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_12",
+   "path": [
+    [
+     13.18,
+     -49.82
+    ],
+    [
+     17.22,
+     -45.78
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_13",
+   "path": [
+    [
+     16.59,
+     -49.41
+    ],
+    [
+     20.56,
+     -45.44
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_14",
+   "path": [
+    [
+     20.0,
+     -49.0
+    ],
+    [
+     23.89,
+     -45.11
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_15",
+   "path": [
+    [
+     23.41,
+     -48.59
+    ],
+    [
+     27.13,
+     -44.87
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_16",
+   "path": [
+    [
+     27.67,
+     -47.33
+    ],
+    [
+     30.32,
+     -44.68
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_hatch_17",
+   "path": [
+    [
+     32.67,
+     -45.33
+    ],
+    [
+     33.51,
+     -44.49
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "m_centre_e",
+   "path": [
+    [
+     35,
+     -44.4
+    ],
+    [
+     58,
+     -43.8
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "m_eb_lane_line_w",
+   "path": [
+    [
+     37,
+     -48.3
+    ],
+    [
+     57.5,
+     -48.0
+    ]
+   ],
+   "style": "dashed",
+   "colour": "white",
+   "width": 0.12,
+   "dash": [
+    3.0,
+    9.0
+   ]
+  },
+  {
+   "id": "e_wb_bike_line",
+   "path": [
+    [
+     67,
+     -37.4
+    ],
+    [
+     85,
+     -36.9
+    ],
+    [
+     100,
+     -36.6
+    ],
+    [
+     120,
+     -35.7
+    ],
+    [
+     140,
+     -34.9
+    ],
+    [
+     145,
+     -34.6
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "e_wb_bike_line_bay",
+   "path": [
+    [
+     145,
+     -34.6
+    ],
+    [
+     160,
+     -34.3
+    ],
+    [
+     183,
+     -34.6
+    ]
+   ],
+   "style": "dashed",
+   "colour": "white",
+   "width": 0.15,
+   "dash": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "e_wb_bike_line_2",
+   "path": [
+    [
+     183,
+     -34.6
+    ],
+    [
+     196.5,
+     -34.6
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "e_centre",
+   "path": [
+    [
+     67,
+     -43.3
+    ],
+    [
+     89,
+     -43.1
+    ],
+    [
+     115,
+     -42.6
+    ],
+    [
+     125,
+     -42.2
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "e_median_n",
+   "path": [
+    [
+     125,
+     -42.2
+    ],
+    [
+     140,
+     -38.6
+    ],
+    [
+     178,
+     -38.3
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "e_median_s",
+   "path": [
+    [
+     125,
+     -42.2
+    ],
+    [
+     140,
+     -42.0
+    ],
+    [
+     178,
+     -41.9
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "e_hatch_0",
+   "path": [
+    [
+     127.57,
+     -42.17
+    ],
+    [
+     128.2,
+     -41.43
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_1",
+   "path": [
+    [
+     130.61,
+     -42.13
+    ],
+    [
+     131.98,
+     -40.53
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_2",
+   "path": [
+    [
+     133.64,
+     -42.08
+    ],
+    [
+     135.76,
+     -39.62
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_3",
+   "path": [
+    [
+     136.68,
+     -42.04
+    ],
+    [
+     139.53,
+     -38.71
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_4",
+   "path": [
+    [
+     139.71,
+     -42.0
+    ],
+    [
+     142.65,
+     -38.58
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_5",
+   "path": [
+    [
+     142.72,
+     -41.99
+    ],
+    [
+     145.67,
+     -38.56
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_6",
+   "path": [
+    [
+     145.73,
+     -41.98
+    ],
+    [
+     148.69,
+     -38.53
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_7",
+   "path": [
+    [
+     148.73,
+     -41.98
+    ],
+    [
+     151.71,
+     -38.51
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_8",
+   "path": [
+    [
+     151.74,
+     -41.97
+    ],
+    [
+     154.73,
+     -38.48
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_9",
+   "path": [
+    [
+     154.75,
+     -41.96
+    ],
+    [
+     157.75,
+     -38.46
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_10",
+   "path": [
+    [
+     157.75,
+     -41.95
+    ],
+    [
+     160.77,
+     -38.44
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_11",
+   "path": [
+    [
+     160.76,
+     -41.95
+    ],
+    [
+     163.79,
+     -38.41
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_12",
+   "path": [
+    [
+     163.77,
+     -41.94
+    ],
+    [
+     166.81,
+     -38.39
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_13",
+   "path": [
+    [
+     166.77,
+     -41.93
+    ],
+    [
+     169.83,
+     -38.36
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_14",
+   "path": [
+    [
+     169.78,
+     -41.92
+    ],
+    [
+     172.85,
+     -38.34
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_15",
+   "path": [
+    [
+     172.79,
+     -41.91
+    ],
+    [
+     175.87,
+     -38.32
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_hatch_16",
+   "path": [
+    [
+     175.8,
+     -41.91
+    ],
+    [
+     178.0,
+     -39.33
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.3
+  },
+  {
+   "id": "e_centre_bay",
+   "path": [
+    [
+     178,
+     -38.3
+    ],
+    [
+     196.5,
+     -39.4
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "e_lt_bay_line",
+   "path": [
+    [
+     178,
+     -41.9
+    ],
+    [
+     196.5,
+     -41.9
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "e_eb_lane_line",
+   "path": [
+    [
+     67,
+     -47.3
+    ],
+    [
+     100,
+     -46.0
+    ],
+    [
+     124,
+     -45.7
+    ],
+    [
+     143,
+     -44.9
+    ],
+    [
+     175,
+     -43.8
+    ]
+   ],
+   "style": "dashed",
+   "colour": "white",
+   "width": 0.12,
+   "dash": [
+    3.0,
+    9.0
+   ]
+  },
+  {
+   "id": "e_eb_lt_line",
+   "path": [
+    [
+     175,
+     -43.8
+    ],
+    [
+     196.5,
+     -43.8
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "e_eb_bike_line",
+   "path": [
+    [
+     67,
+     -50.9
+    ],
+    [
+     86,
+     -50.6
+    ],
+    [
+     110,
+     -49.6
+    ],
+    [
+     143,
+     -48.2
+    ],
+    [
+     170,
+     -47.4
+    ],
+    [
+     196.5,
+     -47.1
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "x_centre",
+   "path": [
+    [
+     228.5,
+     -45.4
+    ],
+    [
+     240,
+     -47.5
+    ],
+    [
+     262,
+     -51.4
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "x_wb_bike_line",
+   "path": [
+    [
+     228.5,
+     -37.2
+    ],
+    [
+     233.5,
+     -38.19
+    ],
+    [
+     238.5,
+     -39.17
+    ],
+    [
+     243.5,
+     -40.16
+    ],
+    [
+     248.5,
+     -41.14
+    ],
+    [
+     253.5,
+     -42.13
+    ],
+    [
+     258.5,
+     -43.64
+    ],
+    [
+     262,
+     -44.6
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "x_eb_bike_line",
+   "path": [
+    [
+     228.5,
+     -51.94
+    ],
+    [
+     240,
+     -54.21
+    ],
+    [
+     247,
+     -55.58
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "x_eb_bike_line_stop",
+   "path": [
+    [
+     247,
+     -55.58
+    ],
+    [
+     262,
+     -59.08
+    ]
+   ],
+   "style": "dashed",
+   "colour": "white",
+   "width": 0.15,
+   "dash": [
+    1.0,
+    1.0
+   ]
+  }
+ ],
+ "crosswalks": [],
+ "objects": [
+  {
+   "id": "sig_craig_se",
+   "type": "traffic_signal",
+   "x": -258.8,
+   "y": -69.0,
+   "heading": 337,
+   "length": 9.5
+  },
+  {
+   "id": "sig_craig_ne",
+   "type": "traffic_signal",
+   "x": -261.5,
+   "y": -50.6,
+   "heading": 180,
+   "length": 7
+  },
+  {
+   "id": "sig_tepper_ne",
+   "type": "traffic_signal",
+   "x": -57.3,
+   "y": -44.9,
+   "heading": 180,
+   "length": 9
+  },
+  {
+   "id": "sig_tepper_sw",
+   "type": "traffic_signal",
+   "x": -65.0,
+   "y": -59.9,
+   "heading": 343,
+   "length": 11
+  },
+  {
+   "id": "sig_mid_s",
+   "type": "traffic_signal",
+   "x": 66.3,
+   "y": -53.6,
+   "heading": 0,
+   "length": 7
+  },
+  {
+   "id": "sig_morewood_s",
+   "type": "traffic_signal",
+   "x": 212.5,
+   "y": -52.0,
+   "heading": 0,
+   "length": 10
+  },
+  {
+   "id": "sig_morewood_ne",
+   "type": "traffic_signal",
+   "x": 225.8,
+   "y": -29.0,
+   "heading": 190,
+   "length": 8
+  },
+  {
+   "id": "sig_morewood_se",
+   "type": "traffic_signal",
+   "x": 223.4,
+   "y": -52.6,
+   "heading": 350,
+   "length": 8
+  },
+  {
+   "id": "sig_morewood_nw",
+   "type": "traffic_signal",
+   "x": 203.6,
+   "y": -31.2,
+   "heading": 180,
+   "length": 7
+  },
+  {
+   "id": "ped_craig_n",
+   "type": "ped_signal",
+   "x": -259.6,
+   "y": -51.4,
+   "heading": 180
+  },
+  {
+   "id": "ped_craig_s",
+   "type": "ped_signal",
+   "x": -259.2,
+   "y": -66.5,
+   "heading": 0
+  },
+  {
+   "id": "ped_tep_w_n",
+   "type": "ped_signal",
+   "x": -74.0,
+   "y": -44.4,
+   "heading": 180
+  },
+  {
+   "id": "ped_tep_w_s",
+   "type": "ped_signal",
+   "x": -73.6,
+   "y": -60.4,
+   "heading": 0
+  },
+  {
+   "id": "ped_tep_sl_w",
+   "type": "ped_signal",
+   "x": -67.0,
+   "y": -60.0,
+   "heading": 90
+  },
+  {
+   "id": "ped_tep_sl_e",
+   "type": "ped_signal",
+   "x": -58.8,
+   "y": -59.6,
+   "heading": 270
+  },
+  {
+   "id": "ped_tep_e_n",
+   "type": "ped_signal",
+   "x": -53.6,
+   "y": -44.0,
+   "heading": 180
+  },
+  {
+   "id": "ped_tep_e_s",
+   "type": "ped_signal",
+   "x": -50.0,
+   "y": -57.9,
+   "heading": 0
+  },
+  {
+   "id": "ped_mid_s",
+   "type": "ped_signal",
+   "x": 60.6,
+   "y": -53.7,
+   "heading": 0
+  },
+  {
+   "id": "ped_mid_n",
+   "type": "ped_signal",
+   "x": 65.6,
+   "y": -37.3,
+   "heading": 180
+  },
+  {
+   "id": "ped_mw_w_n",
+   "type": "ped_signal",
+   "x": 199.8,
+   "y": -32.4,
+   "heading": 180
+  },
+  {
+   "id": "ped_mw_w_s",
+   "type": "ped_signal",
+   "x": 198.8,
+   "y": -50.6,
+   "heading": 0
+  },
+  {
+   "id": "ped_mw_e_n",
+   "type": "ped_signal",
+   "x": 226.8,
+   "y": -35.0,
+   "heading": 190
+  },
+  {
+   "id": "ped_mw_e_s",
+   "type": "ped_signal",
+   "x": 221.6,
+   "y": -52.8,
+   "heading": 10
+  },
+  {
+   "id": "sign_craig",
+   "type": "street_sign",
+   "x": -260.3,
+   "y": -50.9,
+   "heading": 135
+  },
+  {
+   "id": "sign_tepper",
+   "type": "street_sign",
+   "x": -51.2,
+   "y": -58.3,
+   "heading": 45
+  },
+  {
+   "id": "sign_morewood",
+   "type": "street_sign",
+   "x": 205.0,
+   "y": -31.0,
+   "heading": 135
+  },
+  {
+   "id": "light_n_w0",
+   "type": "light_post_tall",
+   "x": -252,
+   "y": -52.26,
+   "heading": 180
+  },
+  {
+   "id": "light_n_w1",
+   "type": "light_post_tall",
+   "x": -222,
+   "y": -50.91,
+   "heading": 180
+  },
+  {
+   "id": "light_n_w2",
+   "type": "light_post_tall",
+   "x": -192,
+   "y": -49.58,
+   "heading": 180
+  },
+  {
+   "id": "light_n_w3",
+   "type": "light_post_tall",
+   "x": -162,
+   "y": -48.91,
+   "heading": 180
+  },
+  {
+   "id": "light_s_w0",
+   "type": "light_post_tall",
+   "x": -240,
+   "y": -66.46,
+   "heading": 0
+  },
+  {
+   "id": "light_s_w1",
+   "type": "light_post_tall",
+   "x": -210,
+   "y": -65.12,
+   "heading": 0
+  },
+  {
+   "id": "light_s_w2",
+   "type": "light_post_tall",
+   "x": -180,
+   "y": -63.79,
+   "heading": 0
+  },
+  {
+   "id": "light_s_w3",
+   "type": "light_post_tall",
+   "x": -152,
+   "y": -62.88,
+   "heading": 0
+  },
+  {
+   "id": "light_s_m0",
+   "type": "light_post_tall",
+   "x": -33,
+   "y": -57.76,
+   "heading": 0
+  },
+  {
+   "id": "light_s_m1",
+   "type": "light_post_tall",
+   "x": -2,
+   "y": -56.46,
+   "heading": 0
+  },
+  {
+   "id": "light_s_m2",
+   "type": "light_post_tall",
+   "x": 29,
+   "y": -55.13,
+   "heading": 0
+  },
+  {
+   "id": "light_s_m3",
+   "type": "light_post_tall",
+   "x": 84,
+   "y": -52.3,
+   "heading": 0
+  },
+  {
+   "id": "light_s_m4",
+   "type": "light_post_tall",
+   "x": 113,
+   "y": -52.33,
+   "heading": 0
+  },
+  {
+   "id": "light_s_m5",
+   "type": "light_post_tall",
+   "x": 140,
+   "y": -51.07,
+   "heading": 0
+  },
+  {
+   "id": "light_s_warner0",
+   "type": "light_post_tall",
+   "x": 169.0,
+   "y": -50.11,
+   "heading": 0
+  },
+  {
+   "id": "light_s_warner1",
+   "type": "light_post_tall",
+   "x": 192.5,
+   "y": -50.31,
+   "heading": 0
+  },
+  {
+   "id": "light_n_bay",
+   "type": "light_post_tall",
+   "x": 170.8,
+   "y": -28.9,
+   "heading": 180
+  },
+  {
+   "id": "light_n_morewood",
+   "type": "light_post_tall",
+   "x": 194.0,
+   "y": -31.81,
+   "heading": 180
+  },
+  {
+   "id": "light_n_e",
+   "type": "light_post_tall",
+   "x": 242.0,
+   "y": -37.16,
+   "heading": 192
+  },
+  {
+   "id": "light_s_e",
+   "type": "light_post_tall",
+   "x": 238.0,
+   "y": -56.51,
+   "heading": 12
+  },
+  {
+   "id": "bus_shelter_morewood_wb",
+   "type": "bus_shelter",
+   "x": 159.0,
+   "y": -26.6,
+   "heading": 180,
+   "size": [
+    4.2,
+    1.6,
+    2.6
+   ]
+  },
+  {
+   "id": "bus_pole_morewood_wb",
+   "type": "bus_stop_pole",
+   "x": 148.5,
+   "y": -29.0,
+   "heading": 180
+  },
+  {
+   "id": "bus_trash_morewood_wb",
+   "type": "trash",
+   "x": 164.0,
+   "y": -27.3,
+   "heading": 180
+  },
+  {
+   "id": "bus_shelter_opp_morewood",
+   "type": "bus_shelter",
+   "x": 255.0,
+   "y": -63.9,
+   "heading": 13,
+   "size": [
+    4.2,
+    1.6,
+    2.6
+   ]
+  },
+  {
+   "id": "bus_pole_opp_morewood",
+   "type": "bus_stop_pole",
+   "x": 248.0,
+   "y": -58.38,
+   "heading": 13
+  },
+  {
+   "id": "bus_trash_opp_morewood",
+   "type": "trash",
+   "x": 258.8,
+   "y": -62.6,
+   "heading": 13
+  },
+  {
+   "id": "bus_pole_craig",
+   "type": "bus_stop_pole",
+   "x": -251.0,
+   "y": -52.41,
+   "heading": 180
+  },
+  {
+   "id": "hydrant_tepper_se",
+   "type": "fire_hydrant",
+   "x": -52.0,
+   "y": -57.8,
+   "heading": 0
+  },
+  {
+   "id": "hydrant_cyert",
+   "type": "fire_hydrant",
+   "x": 118.0,
+   "y": -53.9,
+   "heading": 0
+  },
+  {
+   "id": "hydrant_craig_ne",
+   "type": "fire_hydrant",
+   "x": -246.0,
+   "y": -52.19,
+   "heading": 180
+  },
+  {
+   "id": "sign_bike_lane",
+   "type": "sign",
+   "x": 128.0,
+   "y": -51.53,
+   "heading": 270,
+   "colour": "#f2f2f2"
+  },
+  {
+   "id": "sign_lane_use",
+   "type": "sign",
+   "x": 160.5,
+   "y": -50.06,
+   "heading": 270,
+   "colour": "#f2f2f2"
+  },
+  {
+   "id": "sign_bike_lane_w",
+   "type": "sign",
+   "x": -42.0,
+   "y": -57.38,
+   "heading": 270,
+   "colour": "#f2f2f2"
+  },
+  {
+   "id": "trash_recycling_warner",
+   "type": "trash_recycling",
+   "x": 194.6,
+   "y": -52.6,
+   "heading": 0
+  },
+  {
+   "id": "rack_4600_0",
+   "type": "bike_rack",
+   "x": -236.5,
+   "y": -49.6,
+   "heading": 180,
+   "count": 1
+  },
+  {
+   "id": "rack_4600_1",
+   "type": "bike_rack",
+   "x": -234.0,
+   "y": -49.6,
+   "heading": 180,
+   "count": 1
+  },
+  {
+   "id": "grate_t409",
+   "type": "tree_grate",
+   "x": -165,
+   "y": -48.6,
+   "heading": 0
+  },
+  {
+   "id": "grate_t410",
+   "type": "tree_grate",
+   "x": -159,
+   "y": -48.0,
+   "heading": 0
+  },
+  {
+   "id": "grate_t411",
+   "type": "tree_grate",
+   "x": -153,
+   "y": -47.6,
+   "heading": 0
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t400",
+   "t401",
+   "t395",
+   "t397",
+   "t374",
+   "t408",
+   "t392",
+   "t388",
+   "t416",
+   "t384",
+   "t457"
+  ],
+  "edit": [],
+  "add": []
+ },
+ "streets": {
+  "roads": [
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     -215.9,
+     -57.6
+    ],
+    "radius": 30,
+    "width": 13.13,
+    "shift": [
+     0,
+     -0.44
+    ],
+    "markings": false
+   },
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     -159.0,
+     -55.0
+    ],
+    "radius": 11.6,
+    "width": 12.81,
+    "shift": [
+     0,
+     -0.94
+    ],
+    "markings": false
+   },
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     -51.8,
+     -50.2
+    ],
+    "radius": 17.0,
+    "width": 12.76,
+    "shift": [
+     0,
+     -0.71
+    ],
+    "markings": false
+   },
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     -5.1,
+     -47.8
+    ],
+    "radius": 20.3,
+    "width": 14.31,
+    "shift": [
+     0,
+     -0.79
+    ],
+    "markings": false
+   },
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     56.3,
+     -44.6
+    ],
+    "radius": 28.9,
+    "width": 15.08,
+    "shift": [
+     0,
+     -0.85
+    ],
+    "markings": false
+   },
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     152.6,
+     -40.0
+    ],
+    "radius": 30,
+    "width": 17.03,
+    "shift": [
+     0,
+     -1.3
+    ],
+    "markings": false
+   },
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     256.9,
+     -48.4
+    ],
+    "radius": 30,
+    "width": 18.19,
+    "shift": [
+     0,
+     -1.91
+    ],
+    "markings": false
+   }
+  ],
+  "suppress": [
+   {
+    "polygon": [
+     [
+      142,
+      -35.5
+     ],
+     [
+      149,
+      -35.5
+     ],
+     [
+      149,
+      -30.5
+     ],
+     [
+      142,
+      -30.5
+     ]
+    ],
+    "what": [
+     "curbs"
+    ]
+   }
+  ]
+ },
+ "boundary": [
+  [
+   -260,
+   -48.6
+  ],
+  [
+   -215,
+   -45.6
+  ],
+  [
+   -180,
+   -44.6
+  ],
+  [
+   -147,
+   -45.0
+  ],
+  [
+   -75,
+   -45.6
+  ],
+  [
+   -50,
+   -44.42
+  ],
+  [
+   -20,
+   -42.18
+  ],
+  [
+   0,
+   -41.15
+  ],
+  [
+   20,
+   -39.79
+  ],
+  [
+   45,
+   -38.5
+  ],
+  [
+   60,
+   -37.73
+  ],
+  [
+   80,
+   -36.7
+  ],
+  [
+   100,
+   -35.19
+  ],
+  [
+   120,
+   -34.26
+  ],
+  [
+   120,
+   -27.0
+  ],
+  [
+   141,
+   -25.0
+  ],
+  [
+   184,
+   -25.2
+  ],
+  [
+   201,
+   -27.4
+  ],
+  [
+   205,
+   -28.0
+  ],
+  [
+   224,
+   -32.6
+  ],
+  [
+   262,
+   -40.5
+  ],
+  [
+   262,
+   -64.6
+  ],
+  [
+   224,
+   -55.4
+  ],
+  [
+   198,
+   -55.2
+  ],
+  [
+   160,
+   -55.3
+  ],
+  [
+   158,
+   -53.7
+  ],
+  [
+   135,
+   -53.61
+  ],
+  [
+   100,
+   -55.24
+  ],
+  [
+   60,
+   -55.83
+  ],
+  [
+   20,
+   -57.6
+  ],
+  [
+   0,
+   -58.7
+  ],
+  [
+   -30,
+   -59.5
+  ],
+  [
+   -60,
+   -60.2
+  ],
+  [
+   -76,
+   -62.9
+  ],
+  [
+   -146,
+   -65.4
+  ],
+  [
+   -260,
+   -68.9
+  ]
+ ],
+ "notes": "Curbs measured from 2024 lidar ground-return z steps (+-0.3 m), paint lines from lidar return intensity; lane roles from Street View (Nov 2024). Carriageway: OSM centrelines re-fitted (width/shift per way) and auto lane markings turned off; all lane lines drawn here: WB bike lane along the north curb the whole way, EB bike lane along the south curb, painted hatched medians in front of Tepper/Hamburg and west of Morewood, EB left-turn bay at Morewood, 2 EB lanes from the mid-block crossing to Morewood. Bus pull-out bay on the north side x 141-184 (WB Morewood stop) as an asphalt surface + curb line; the OSM carriageway still has its own curb along the through lane there. BRIDGE GAP: Forbes crosses Junction Hollow / the CSX line on a bridge (x -145..-73, OSM bridge=yes layer=1, lidar class 17). The pipeline drops bridges and the terrain DEM is the valley floor 6-16 m below the deck, so nothing is drawn there (no deck, barriers, sidewalks or lights) - needs a bridge feature in the pipeline. South side x -258..-150 was the R.K. Mellon Hall construction site in 2024 (jersey barriers + fence over the sidewalk and shoulder); drawn as the finished 3.2 m sidewalk. Street-light positions are ~30 m spaced estimates except the lidar-resolved poles; signal poles from lidar where resolved (Tepper NE/SW, Craig SE, Morewood NE/SE). No on-street parking, meters, newspaper boxes or utility poles seen on this stretch. Pavement symbols (bike symbols, turn arrows, ONLY) not representable."
+}
