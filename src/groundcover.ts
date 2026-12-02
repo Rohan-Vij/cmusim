@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { GroundFeature, Tree } from './data';
 import { envUniforms } from './env';
-import { finalizeMaterial } from './render/materials';
+import { finalizeMaterial, NOISE_TEXELS_PER_CELL } from './render/materials';
+import { CM_NOISE_CELLS } from './render/shaderchunks';
 import { seasonUniforms } from './landscape/season';
 import { GLSL_NOISE } from './landscape/util';
 
@@ -443,29 +444,44 @@ int gSlotAt(vec2 lp) {
 }
 `;
 
+/*
+ * Detail tiers (CM_DETAIL, the preset's `shading`; see render/materials.ts setShadingDetail):
+ *   2 = procedural noise (unchanged)
+ *   1 = every noise call is one tap of the shared noise texture (uCmNoise, declared by the pipeline's
+ *       CM_FRAG_PARS; fbm baked in), fine grain included
+ *   0 = texture taps, no fine-grain taps (their mean, 0.5, stands in), no cracks, a tighter near radius
+ * Bump: full tier only. Noise calls are gN (value noise), gF (fbm) and gFn (fine grain), each given the
+ * noise coordinate x and its scale s per metre: in the lean tiers s and the pixel footprint gFp (set before
+ * the near-field branch, inside which implicit derivatives are undefined) pick the mip.
+ */
 const GLSL_PATTERNS = /* glsl */ `
 uniform vec4 uLsSeason;
 uniform float uLsTime;
-
-// detail tiers (CM_DETAIL from materials.ts setShadingDetail): 2 = full, 1 = 2-octave fbm,
-// 0 = 1-octave fbm and no fine-grain taps (their mean, 0.5, stands in), no cracks, no bump
 #ifndef CM_DETAIL
   #define CM_DETAIL 2
 #endif
 #if CM_DETAIL >= 2
-  #define gFbm(x) lsFbm(x)
-#elif CM_DETAIL == 1
-  #define gFbm(x) (0.62 * lsNoise(x) + 0.38 * lsNoise((x) * 2.03 + 17.1))
+  #define gN(x, s) lsNoise(x)
+  #define gF(x, s) lsFbm(x)
+  #define gFn(x, s) lsNoise(x)
 #else
-  #define gFbm(x) lsNoise(x)
+  float gFp;
+  vec4 gTex(vec2 x, float s) {
+    return textureLod(uCmNoise, x * ${(1 / CM_NOISE_CELLS).toFixed(8)}, log2(max(gFp * s * ${NOISE_TEXELS_PER_CELL.toFixed(1)}, 1e-4)));
+  }
+  #define gN(x, s) gTex(x, s).r
+  #define gF(x, s) gTex(x, s).a
+  #if CM_DETAIL == 1
+    #define gFn(x, s) gTex(x, s).b
+  #else
+    #define gFn(x, s) 0.5
+  #endif
 #endif
 #if CM_DETAIL >= 1
-  #define gFine(x) lsNoise(x)
   // pixel footprint (m) below which the procedural patterns run, and where they start fading out
   #define G_NEAR 0.45
   #define G_FADE 0.22
 #else
-  #define gFine(x) 0.5
   #define G_NEAR 0.16
   #define G_FADE 0.08
 #endif
@@ -524,29 +540,29 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
   float jfade = 1.0 - smoothstep(0.015, 0.09, fp);
   vec3 c = base;
   if (pat == ${PAT.grass} || pat == ${PAT.turf}) {
-    float n1 = gFbm(p * 0.13);
+    float n1 = gF(p * 0.13, 0.13);
     c = base * (0.84 + 0.32 * n1);
     if (pat == ${PAT.grass}) {
-      c = mix(c, c * vec3(1.16, 1.07, 0.7), smoothstep(0.5, 0.85, lsNoise(p * 0.04 + 3.0)) * 0.55);
-      c = mix(c, c * vec3(0.78, 0.9, 0.8), smoothstep(0.55, 0.9, gFine(p * 0.6 + 9.0)) * 0.35); // clover / weeds
+      c = mix(c, c * vec3(1.16, 1.07, 0.7), smoothstep(0.5, 0.85, gN(p * 0.04 + 3.0, 0.04)) * 0.55);
+      c = mix(c, c * vec3(0.78, 0.9, 0.8), smoothstep(0.55, 0.9, gFn(p * 0.6 + 9.0, 0.6)) * 0.35); // clover / weeds
     }
-    c *= 1.0 + (gFine(p * 7.0) - 0.5) * 0.16 * detail;
-    c *= 1.0 + (gFine(p * 70.0) - 0.5) * 0.3 * (1.0 - smoothstep(0.004, 0.025, fp));
+    c *= 1.0 + (gFn(p * 7.0, 7.0) - 0.5) * 0.16 * detail;
+    c *= 1.0 + (gFn(p * 70.0, 70.0) - 0.5) * 0.3 * (1.0 - smoothstep(0.004, 0.025, fp));
     if (stripes > 0.0) { float band = smoothstep(0.42, 0.58, abs(fract(q.x / (2.0 * stripes)) - 0.5) * 2.0); c *= mix(0.94, 1.06, band); }
-    if (pat == ${PAT.grass} && uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * lsNoise(p * 0.05)));
+    if (pat == ${PAT.grass} && uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * gN(p * 0.05, 0.05)));
     rough = 0.96;
   } else if (pat == ${PAT.asphalt}) {
-    c = base * (0.88 + 0.22 * gFbm(p * 0.3));
+    c = base * (0.88 + 0.22 * gF(p * 0.3, 0.3));
     float fineFade = 1.0 - smoothstep(0.004, 0.025, fp);
-    c *= 1.0 + (gFine(p * 55.0) - 0.5) * 0.28 * fineFade + (gFine(p * 13.0) - 0.5) * 0.12 * detail;
-    c += step(0.965, gFine(p * 90.0)) * 0.05 * fineFade;
+    c *= 1.0 + (gFn(p * 55.0, 55.0) - 0.5) * 0.28 * fineFade + (gFn(p * 13.0, 13.0) - 0.5) * 0.12 * detail;
+    c += step(0.965, gFn(p * 90.0, 90.0)) * 0.05 * fineFade;
     // tyre-polished wheel paths are a touch darker and smoother
-    rough -= 0.05 * smoothstep(0.55, 0.75, gFine(p * 0.15 + 4.0));
-    float patchy = smoothstep(0.7, 0.73, lsNoise(p * 0.08 + 11.0));
+    rough -= 0.05 * smoothstep(0.55, 0.75, gFn(p * 0.15 + 4.0, 0.15));
+    float patchy = smoothstep(0.7, 0.73, gN(p * 0.08 + 11.0, 0.08));
     c = mix(c, c * 0.72, patchy * 0.85);
 #if CM_DETAIL >= 1
-    float crack = 1.0 - smoothstep(0.0, 0.006 + fp * 0.6, abs(lsNoise(p * 0.35 + 3.0) - 0.5) * 0.5);
-    crack *= smoothstep(0.45, 0.6, lsNoise(p * 0.11 + 5.0));
+    float crack = 1.0 - smoothstep(0.0, 0.006 + fp * 0.6, abs(gN(p * 0.35 + 3.0, 0.35) - 0.5) * 0.5);
+    crack *= smoothstep(0.45, 0.6, gN(p * 0.11 + 5.0, 0.11));
     c = mix(c, base * 0.45, crack * jfade * 0.8);
     hgt = -crack * 0.002;
 #endif
@@ -560,18 +576,18 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     float t = lsHash12(id + 0.37);
     c = base * (1.0 + (t - 0.5) * 2.0 * vary);
     if (pat == ${PAT.flagstone}) c *= mix(vec3(1.0), vec3(1.08, 0.98, 0.9), lsHash12(id + 5.1));
-    c *= 0.93 + 0.12 * gFbm(p * (slab ? 0.6 : 1.7));
-    c *= 1.0 + (gFine(p * 38.0) - 0.5) * 0.14 * detail;
-    if (pat == ${PAT.planks}) c *= 0.9 + 0.2 * gFine(vec2(q.x * 2.5, q.y * 90.0)) * detail;
+    c *= 0.93 + 0.12 * gF(p * (slab ? 0.6 : 1.7), slab ? 0.6 : 1.7);
+    c *= 1.0 + (gFn(p * 38.0, 38.0) - 0.5) * 0.14 * detail;
+    if (pat == ${PAT.planks}) c *= 0.9 + 0.2 * gFn(vec2(q.x * 2.5, q.y * 90.0), 90.0) * detail;
     float bevel = slab ? 1.0 : smoothstep(0.0, 0.012, e);
     c *= mix(1.0, 0.86 + 0.14 * bevel, jfade);
     c = mix(c, jc, joint * jfade);
     hgt = -(joint * (slab ? 0.004 : 0.003) + (1.0 - bevel) * 0.003) * jfade;
     rough = rough - 0.04 * t;
   } else if (pat == ${PAT.mulch}) {
-    float chips = gFine(vec2(q.x * 22.0, q.y * 7.0)) * 0.55 + gFine(p * 11.0) * 0.45;
+    float chips = gFn(vec2(q.x * 22.0, q.y * 7.0), 22.0) * 0.55 + gFn(p * 11.0, 11.0) * 0.45;
     c = base * (0.62 + 0.72 * mix(0.5, chips, detail));
-    c = mix(c, c * vec3(1.25, 0.92, 0.72), lsNoise(p * 0.35) * 0.45);
+    c = mix(c, c * vec3(1.25, 0.92, 0.72), gN(p * 0.35, 0.35) * 0.45);
   } else if (pat == ${PAT.gravel}) {
     vec2 g = p * 26.0; float h = lsHash12(floor(g));
     float pebble = smoothstep(0.55, 0.2, length(fract(g) - 0.5));
@@ -579,10 +595,10 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     c *= mix(vec3(1.0), vec3(1.06, 1.0, 0.92), lsHash12(floor(g) + 3.0) * detail);
     hgt = pebble * 0.004 * detail;
   } else if (pat == ${PAT.track}) {
-    c = base * (0.9 + 0.16 * gFbm(p * 0.4));
-    c *= 1.0 + (gFine(p * 80.0) - 0.5) * 0.25 * (1.0 - smoothstep(0.004, 0.025, fp));
+    c = base * (0.9 + 0.16 * gF(p * 0.4, 0.4));
+    c *= 1.0 + (gFn(p * 80.0, 80.0) - 0.5) * 0.25 * (1.0 - smoothstep(0.004, 0.025, fp));
   } else if (pat == ${PAT.water}) {
-    float w = lsNoise(p * 1.4 + vec2(uLsTime * 0.35, uLsTime * 0.21)) + gFine(p * 3.3 - vec2(uLsTime * 0.27, -uLsTime * 0.31));
+    float w = gN(p * 1.4 + vec2(uLsTime * 0.35, uLsTime * 0.21), 1.4) + gFn(p * 3.3 - vec2(uLsTime * 0.27, -uLsTime * 0.31), 3.3);
     c = base * (0.8 + 0.22 * w);
     hgt = w * 0.012;
   } else if (pat == ${PAT.tactile}) {
@@ -593,26 +609,26 @@ vec3 gPattern(int s, vec2 p, float ang, float fp, out float rough, out float hgt
     c = mix(c, jc, (1.0 - smoothstep(0.004, 0.006 + fp, e)) * jfade);
     hgt = dome * 0.004 * detail;
   } else if (pat == ${PAT.soil} || pat == ${PAT.forest}) {
-    c = base * (0.75 + 0.45 * gFbm(p * 1.3));
-    if (pat == ${PAT.forest}) c = mix(c, vec3(0.16, 0.11, 0.06), smoothstep(0.45, 0.8, lsNoise(p * 0.5 + 2.0)) * 0.6);
-    c *= 1.0 + (gFine(p * 16.0) - 0.5) * 0.3 * detail;
+    c = base * (0.75 + 0.45 * gF(p * 1.3, 1.3));
+    if (pat == ${PAT.forest}) c = mix(c, vec3(0.16, 0.11, 0.06), smoothstep(0.45, 0.8, gN(p * 0.5 + 2.0, 0.5)) * 0.6);
+    c *= 1.0 + (gFn(p * 16.0, 16.0) - 0.5) * 0.3 * detail;
     rough = 1.0;
   } else if (pat == ${PAT.stripes}) {
     float band = smoothstep(0.45, 0.55, abs(fract(q.x / (2.0 * unit.x)) - 0.5) * 2.0);
-    c = mix(base, jc, band) * (0.95 + 0.08 * gFbm(p * 0.7));
+    c = mix(base, jc, band) * (0.95 + 0.08 * gF(p * 0.7, 0.7));
   } else {
-    c = base * (0.94 + 0.1 * gFbm(p * 0.5));
-    c *= 1.0 + (gFine(p * 20.0) - 0.5) * 0.08 * detail;
+    c = base * (0.94 + 0.1 * gF(p * 0.5, 0.5));
+    c *= 1.0 + (gFn(p * 20.0, 20.0) - 0.5) * 0.08 * detail;
   }
   // large-scale grime / wear so big areas never look flat
-  c *= 0.93 + 0.13 * gFbm(p * 0.025 + 7.0);
+  c *= 0.93 + 0.13 * gF(p * 0.025 + 7.0, 0.025);
   return c;
 }
 
 // season + canopy effects (leaf litter, shade); natural = 1 for vegetated classes
 vec3 gSeasonal(vec3 c, vec2 p, float natural, float canopy, float detail) {
   if (uLsSeason.y > 0.0) { // leaf litter (autumn / winter only: a uniform branch)
-    float litterAmt = uLsSeason.y * (0.12 + 0.88 * canopy) * mix(0.06, 1.0, natural) * (0.6 + 0.8 * lsNoise(p * 0.3));
+    float litterAmt = uLsSeason.y * (0.12 + 0.88 * canopy) * mix(0.06, 1.0, natural) * (0.6 + 0.8 * gN(p * 0.3, 0.3));
     vec2 lc = floor(p * 11.0); vec2 lf = fract(p * 11.0) - 0.5;
     float la = lsHash12(lc + 2.0) * 6.2831;
     lf = mat2(cos(la), -sin(la), sin(la), cos(la)) * (lf + (lsHash22(lc) - 0.5) * 0.3);
@@ -647,6 +663,9 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           vec2 lp = vec2(vGW.x, -vGW.z);
           vec2 guv = (lp - uGBounds.xy) / uGBounds.zw;
           float fp = max(length(dFdx(lp)), length(dFdy(lp)));
+          #if CM_DETAIL < 2
+            gFp = fp;
+          #endif
           // id-map texel coordinates per screen pixel (taken here, in uniform control flow)
           vec2 gTcDx = dFdx(guv) * uGRes, gTcDy = dFdy(guv) * uGRes;
           vec4 far = texture(uGCol, guv);
@@ -695,7 +714,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             bool soft = sb >= 0 && abs(nat1 - nat2) > 0.5; // lawn / bed against paving
             float edgeK = 1.0 - smoothstep(0.02, 0.12, fp);
             // lawn edges are not ruled lines: grass creeps over and recedes by a few cm
-            if (soft) phi += (nat1 > 0.5 ? 1.0 : -1.0) * ((lsNoise(lp * 4.3) - 0.5) * 0.045 + (gFine(lp * 27.0) - 0.5) * 0.02) * edgeK;
+            if (soft) phi += (nat1 > 0.5 ? 1.0 : -1.0) * ((gN(lp * 4.3, 4.3) - 0.5) * 0.045 + (gFn(lp * 27.0, 27.0) - 0.5) * 0.02) * edgeK;
             if (k2 >= 0) {
               float t = clamp(0.5 + phi / max(aa, 0.003), 0.0, 1.0);
               if (t < 0.999) {

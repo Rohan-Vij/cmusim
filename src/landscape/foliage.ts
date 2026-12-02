@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { envUniforms } from '../env';
-import { finalizeMaterial, trackShadingDetail } from '../render/materials';
+import { finalizeMaterial, NOISE3_CELLS, noise3Texture, trackShadingDetail } from '../render/materials';
 import { GLSL_NOISE } from './util';
 
 /**
@@ -11,11 +11,14 @@ import { GLSL_NOISE } from './util';
  *  - gentle wind sway from envUniforms (uWind, uTime), scaled by object-space height
  * The matching depth material keeps shadows consistent with the thinned crowns.
  *
- * Detail tiers (CM_DETAIL, see render/materials.ts setShadingDetail):
- *   2  full: 2-tap leaf mask, twig iso-lines, clump noise, clump bump
- *   1  2-tap mask + clump noise; twig iso-lines only on thinned (bare / autumn) crowns
- *   0  1-tap mask, no clump noise, no bump; bare crowns show a twig haze from the mask itself
- * Only `thinning: true` materials contain a `discard` (it disables early-Z for the whole program).
+ * Detail tiers (CM_DETAIL, the preset's `shading`; see render/materials.ts setShadingDetail):
+ *   2  full: procedural 3D noise. 2-tap leaf mask, twig iso-lines, clump noise, clump bump
+ *   1  texture taps of the shared 3D noise (render/materials.ts noise3Texture()): the two-octave mask in
+ *      one tap, clump noise, twig iso-lines only on thinned (bare / autumn) crowns, clump bump
+ *   0  one texture tap for the (one-octave) mask, no clump noise, no bump; bare crowns show a twig haze
+ *      from the mask itself
+ * Only `thinning: true` materials contain a `discard` (it disables early-Z for the whole program); the full
+ * crowns never do, and their shadow pass runs no fragment code at all.
  */
 export interface FoliageOptions {
   /** use the per-instance `aLeaf` attribute (instanced crowns) */
@@ -70,10 +73,16 @@ varying float vLeaf;
   #define CM_DETAIL 2
 #endif
 ${GLSL_NOISE}
-#if CM_DETAIL >= 1
+#if CM_DETAIL >= 2
 float lsLeafMask(vec3 p) { return lsNoise3(p * uLeafScale) * 0.62 + lsNoise3(p * uLeafScale * 2.7 + 7.0) * 0.38; }
 #else
-float lsLeafMask(vec3 p) { return lsNoise3(p * uLeafScale); }
+uniform highp sampler3D uLsNoise3;
+#define lsTexN3(x) textureLod(uLsNoise3, (x) * ${(1 / NOISE3_CELLS).toFixed(8)}, 0.0).r
+#if CM_DETAIL == 1
+float lsLeafMask(vec3 p) { return textureLod(uLsNoise3, p * uLeafScale * ${(1 / NOISE3_CELLS).toFixed(8)}, 0.0).g; }
+#else
+float lsLeafMask(vec3 p) { return textureLod(uLsNoise3, p * uLeafScale * ${(1 / NOISE3_CELLS).toFixed(8)}, 0.0).r; }
+#endif
 #endif
 `;
 
@@ -108,7 +117,7 @@ function thinBlock(thinning: boolean) {
       if (vLeaf <= 0.6) {
         vec3 lsR = vLeafP - vLeafC; vec3 lsD = lsR / max(length(lsR), 1e-3);
         vec3 lsQ = vLeafP - lsD * dot(lsR, lsD) * 0.8;
-        float lsNa = lsNoise3(lsQ * 3.2), lsNb = lsNoise3(lsQ * 7.5 + 3.1);
+        float lsNa = lsTexN3(lsQ * 3.2), lsNb = lsTexN3(lsQ * 7.5 + 3.1);
         lsT = abs(lsNa - 0.5) < min(lsPw * 3.2 * 0.8 + 0.002, 0.03) || abs(lsNb - 0.5) < min(lsPw * 7.5 * 0.7 + 0.002, 0.03);
       }
       if (lsM > lsThr) {
@@ -145,8 +154,10 @@ function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Recor
     .replace('#include <color_fragment>', `#include <color_fragment>
       ${thinBlock(thinning)}
       diffuseColor.rgb *= mix(1.0, 0.62 + 0.75 * (1.0 - lsM), uClump);
-      #if CM_DETAIL >= 1
+      #if CM_DETAIL >= 2
         diffuseColor.rgb *= 1.0 + (lsNoise3(vLeafP * uLeafScale * 6.0) - 0.5) * 0.25 * uClump;
+      #elif CM_DETAIL == 1
+        diffuseColor.rgb *= 1.0 + (lsTexN3(vLeafP * uLeafScale * 6.0) - 0.5) * 0.25 * uClump;
       #endif`)
     // thin double-sided leaves/blades: keep the authored (upward-ish) normal on back faces
     .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
@@ -175,6 +186,8 @@ function makeUniforms(o: FoliageOptions) {
     uLeafScale: { value: o.leafScale ?? 2.2 },
     uClump: { value: o.clump ?? 1 },
     uTwig: { value: new THREE.Color(o.twig ?? '#776a5e') },
+    // lean tiers only (built on first upload; never at high / ultra, whose programs don't use it)
+    uLsNoise3: { get value() { return noise3Texture(); } },
   };
 }
 

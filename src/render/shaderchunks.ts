@@ -11,12 +11,18 @@
  *   after <lights_physical_fragment> → specular F0 override (glass / windows)
  *   after <lights_fragment_maps>   → split IBL scaling (diffuse vs specular)
  *
- * Detail tiers: `CM_DETAIL` (0 low, 1 medium, 2 high/ultra; set by materials.ts setShadingDetail)
- * compiles noise taps and the derivative bump in or out. CM_DETAIL 2 is the full shading.
+ * Detail tiers: `CM_DETAIL` (the preset's `shading`: 0 low, 1 medium, 2 high/ultra; set by materials.ts
+ * setShadingDetail) compiles noise taps and the derivative bump in or out. CM_DETAIL 2 is the full shading
+ * and its code is unchanged. Below it, value noise is a tap of the shared noise texture (cmTexN*),
+ * facades shade the wall or the roof behind a branch (CM_FACADE), and at 0 rough surfaces take
+ * their specular IBL from the irradiance tap (CM_ENV_MAPS).
  * Weather terms (wet, puddles, snow) are uniform branches, never defines, so weather never recompiles.
  */
 
 export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4, glass: 5, emissive: 6 } as const;
+
+/** lattice cells per period of the shared 2D noise texture (materials.ts noiseTexture()) */
+export const CM_NOISE_CELLS = 32;
 
 export const CM_VERT_PARS = /* glsl */ `
 varying vec3 vCmW;
@@ -91,9 +97,17 @@ export const CM_FRAG_PARS = /* glsl */ `
 #ifndef CM_DETAIL
   #define CM_DETAIL 2
 #endif
-// derivative micro-relief bump: everywhere at full detail, off the ground at medium, nowhere at low
-#if CM_DETAIL >= 2 || ( CM_DETAIL == 1 && CM_KIND != 0 )
+// micro-relief bump: full detail; medium on hard / facade (foliage.ts bumps its own); never at low
+#if CM_DETAIL >= 2 || ( CM_DETAIL == 1 && CM_KIND != 0 && CM_KIND != 3 )
   #define CM_BUMP
+#endif
+#if CM_DETAIL < 2
+  uniform sampler2D uCmNoise;
+  #define cmTexN( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).r
+  #define cmTexN2( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).g
+  #define cmTexNb( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).b
+  #define cmTexNL( x ) textureLod( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)}, 0.0 ).r
+  #define cmTexNG( x, dx, dy ) textureGrad( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)}, ( dx ) * ${(1 / CM_NOISE_CELLS).toFixed(8)}, ( dy ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).r
 #endif
 varying vec3 vCmW;
 varying float vCmH;
@@ -193,9 +207,9 @@ export const CM_GROUND = /* glsl */ `
   cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF ) * midF * uDetail;
   cmBumpOn = 1.0;
 #elif CM_DETAIL == 1
-  // medium: large patches + mid clumps + near aggregate hash; no fine grain, no bump
-  float n1 = cmNoise( p * 0.045 ) * 0.6 + cmNoise( p * 0.11 ) * 0.4;
-  float n2 = cmNoise( p * 0.7 );
+  // medium: large patches + mid clumps (texture taps) + near aggregate hash; no fine grain, no bump
+  float n1 = cmTexN2( p * 0.045 );
+  float n2 = cmTexN( p * 0.7 );
   float n4 = cmHash12( floor( p * 28.0 ) );
   vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
   g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
@@ -203,8 +217,8 @@ export const CM_GROUND = /* glsl */ `
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
 #else
-  // low: one large-patch tap
-  float n1 = cmNoise( p * 0.045 );
+  // low: one texture tap for the large patches
+  float n1 = cmTexN2( p * 0.045 );
   vec3 g = c * ( 0.8 + 0.34 * n1 );
   g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
   vec3 pv = c * ( 0.92 + 0.12 * n1 );
@@ -219,7 +233,7 @@ export const CM_GROUND = /* glsl */ `
   #if CM_DETAIL >= 2
     float pn = cmNoise( p * 0.09 ) * 0.65 + cmNoise( p * 0.43 ) * 0.35;
   #else
-    float pn = cmNoise( p * 0.09 );
+    float pn = cmTexN( p * 0.09 );
   #endif
     cmPuddle = smoothstep( 0.66, 0.71, pn + uWetness * 0.1 - 0.06 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
   }
@@ -228,10 +242,22 @@ export const CM_GROUND = /* glsl */ `
 }
 `;
 
-/** procedural building facade (brick/stone, windows with frames & mullions, lit windows, parapet, roof) */
+/**
+ * Procedural building facade (brick/stone, windows with frames & mullions, lit windows, parapet, roof).
+ * Lean tiers (CM_DETAIL < 2): a pixel shades the wall or the roof, not both (CM_IF; every screen derivative
+ * is taken before), noise is a filtered texture tap, the skyline needs no atan, and at low the rooftop units
+ * cast no sun shadow. At CM_DETAIL 2 the blocks run unconditionally: the same shading as before.
+ */
 export const CM_FACADE = /* glsl */ `
 #ifdef CM_PROC_FACADE
 {
+#if CM_DETAIL >= 2
+  #define CM_IF( c )
+  #define cmFN( x, dx, dy ) cmNoise( x )
+#else
+  #define CM_IF( c ) if ( c )
+  #define cmFN( x, dx, dy ) cmTexNG( x, dx, dy )
+#endif
   float bA = cmHash11( vCmBid * 0.6180 + 0.13 );
   float bB = cmHash11( vCmBid * 1.3247 + 0.71 );
   float bC = cmHash11( vCmBid * 2.1170 + 0.37 );
@@ -241,14 +267,27 @@ export const CM_FACADE = /* glsl */ `
   float isRoof = ( 1.0 - step( 0.0, vCmFacade.x ) ) * step( 0.5, uWindows );
   vec2 f = max( vCmFacade, 0.0 );
   float wallH = vCmWallH;
-
-  // ---- masonry: brick for warm saturated colours, larger stone blocks otherwise
   float brick = smoothstep( 0.03, 0.08, sat ) * step( base.b * 1.25, base.r );
   vec2 bs = mix( vec2( 0.9, 0.45 ), vec2( 0.25, 0.085 ), brick );
   vec2 bp = f / bs;
   float row = floor( bp.y );
   bp.x += mod( row, 2.0 ) * 0.5;
   vec2 bw = fwidth( bp );
+  float floorH = 3.6;
+  float bayW = 2.4 + bA * 1.6;
+  vec2 c = vec2( f.x / bayW, ( f.y - 0.9 ) / floorH );
+  vec2 cw = fwidth( c );
+  float fyw = fwidth( f.y );
+  vec2 fdx = dFdx( f ), fdy = dFdy( f );
+  vec2 rp = vCmW.xz;
+  vec2 rdx = dFdx( rp ), rdy = dFdy( rp );
+  vec2 ug = rp / 8.0;
+  vec2 ugw = fwidth( ug );
+
+  vec3 wall = base, wallEmit = vec3( 0.0 ), roof = base;
+  float wallRough = 0.0, glass = 0.0, glassOnly = 0.0, win = 0.0, mortarH = 0.0, rn = 0.0;
+  CM_IF( isWall > 0.5 ) {
+  // ---- masonry: brick for warm saturated colours, larger stone blocks otherwise
   float lod = smoothstep( 0.18, 0.5, max( bw.x, bw.y ) );
   vec2 bf = fract( bp );
   vec2 mw = mix( vec2( 0.025, 0.05 ), vec2( 0.05, 0.14 ), brick );
@@ -256,29 +295,25 @@ export const CM_FACADE = /* glsl */ `
   float bv = cmHash12( floor( bp ) + vCmBid * 3.1 ) - 0.5;
   vec3 masonry = base * ( 1.0 + bv * mix( 0.1, 0.22, brick ) * ( 1.0 - lod ) );
   masonry = mix( masonry, base * 0.55 + vec3( 0.12, 0.115, 0.105 ), mortar * ( 1.0 - lod ) * 0.75 );
-  masonry *= 0.9 + 0.2 * cmNoise( f * vec2( 0.13, 0.35 ) + vCmBid );
+  masonry *= 0.9 + 0.2 * cmFN( f * vec2( 0.13, 0.35 ) + vCmBid, fdx * vec2( 0.13, 0.35 ), fdy * vec2( 0.13, 0.35 ) );
   masonry *= mix( 0.72, 1.0, smoothstep( 0.0, 2.2, f.y ) );                 // grime at the base
 #if CM_DETAIL >= 1
-  masonry *= 1.0 - 0.07 * smoothstep( 0.55, 0.9, cmNoise( vec2( f.x * 2.3, f.y * 0.12 + vCmBid ) ) ); // rain streaks
+  masonry *= 1.0 - 0.07 * smoothstep( 0.55, 0.9, cmFN( vec2( f.x * 2.3, f.y * 0.12 + vCmBid ), fdx * vec2( 2.3, 0.12 ), fdy * vec2( 2.3, 0.12 ) ) ); // rain streaks
 #endif
-  float mortarH = - mortar * 0.004 * ( 1.0 - lod );
+  mortarH = - mortar * 0.004 * ( 1.0 - lod );
 
   // ---- windows
-  float floorH = 3.6;
-  float bayW = 2.4 + bA * 1.6;
   float ribbon = step( bB, 0.22 );
   float ww = mix( 0.4 + bC * 0.32, 0.93, ribbon );
   float sill = mix( 0.25, 0.3, ribbon );
   float head = mix( 0.8, 0.8, ribbon );
-  vec2 c = vec2( f.x / bayW, ( f.y - 0.9 ) / floorH );
-  vec2 cw = fwidth( c );
   vec2 ci = floor( c );
   vec2 cf = fract( c );
   float parapet = 0.9;
   float winTop = 0.9 + ( ci.y + head ) * floorH;
   float valid = step( 0.0, ci.y ) * step( winTop, wallH - parapet - 0.15 );
   float x0 = 0.5 - ww * 0.5, x1 = 0.5 + ww * 0.5;
-  float win = cmBox( cf.x, x0, x1, cw.x ) * cmBox( cf.y, sill, head, cw.y ) * valid;
+  win = cmBox( cf.x, x0, x1, cw.x ) * cmBox( cf.y, sill, head, cw.y ) * valid;
   vec2 wq = vec2( ( cf.x - x0 ) / ( x1 - x0 ), ( cf.y - sill ) / ( head - sill ) );
   vec2 wqw = cw / vec2( x1 - x0, head - sill );
   vec2 frameW = vec2( 0.07 / ( bayW * ( x1 - x0 ) ), 0.07 / ( floorH * ( head - sill ) ) );
@@ -294,7 +329,7 @@ export const CM_FACADE = /* glsl */ `
   inner = mix( inner, ( 1.0 - 2.0 * frameW.x ) * ( 1.0 - 2.0 * frameW.y ), dl );
   mull = mix( mull, frameW.x * panes, dl );
   transom = mix( transom, frameW.y * 0.9 * step( 0.35, bA ), dl );
-  float glass = win * inner * ( 1.0 - mull ) * ( 1.0 - transom );
+  glass = win * inner * ( 1.0 - mull ) * ( 1.0 - transom );
   float frame = win - glass;
   // far away: fade the pattern into its average so it doesn't shimmer
   float wl = smoothstep( 0.07, 0.22, max( cw.x * bayW / 3.0, cw.y ) );
@@ -315,16 +350,16 @@ export const CM_FACADE = /* glsl */ `
 
   // parapet / coping / plinth
   float fromTop = wallH - f.y;
-  float coping = 1.0 - smoothstep( 0.14, 0.14 + fwidth( f.y ) * 1.5, fromTop );
-  float parapetBand = 1.0 - smoothstep( parapet - 0.02, parapet + fwidth( f.y ), fromTop );
-  float plinth = 1.0 - smoothstep( 0.55, 0.55 + fwidth( f.y ) * 1.5, f.y );
+  float coping = 1.0 - smoothstep( 0.14, 0.14 + fyw * 1.5, fromTop );
+  float parapetBand = 1.0 - smoothstep( parapet - 0.02, parapet + fyw, fromTop );
+  float plinth = 1.0 - smoothstep( 0.55, 0.55 + fyw * 1.5, f.y );
 
   // architectural rhythm readable from afar: floor-slab bands and (some buildings) pilasters
   float slab = cmBox( cf.y, 0.955, 1.02, cw.y ) * step( 0.0, ci.y ) * step( f.y + 0.5, wallH - parapet );
   float pil = step( 0.55, bB ) * ( 1.0 - ribbon ) * cmBox( abs( cf.x - 0.5 ), 0.5 - 0.06 * 3.0 / bayW, 0.6, cw.x ) * step( 0.6, f.y );
   masonry = mix( masonry, masonry * 1.12 + 0.015, slab * mix( 0.5, 0.9, 1.0 - brick ) );
   masonry = mix( masonry, masonry * 0.88, pil * 0.8 );
-  vec3 wall = masonry;
+  wall = masonry;
   wall = mix( wall, wall * 0.9, parapetBand * 0.6 );
   wall = mix( wall, base * 0.45 + vec3( 0.2, 0.195, 0.18 ), coping );
   wall = mix( wall, base * 0.4 + vec3( 0.05 ), plinth );
@@ -332,20 +367,20 @@ export const CM_FACADE = /* glsl */ `
   wall = mix( wall, frameCol, frame );
   vec3 gl = mix( glassCol, blindCol, blind );
 
-  float glassOnly = glass * ( 1.0 - blind );
+  glassOnly = glass * ( 1.0 - blind );
   // fake reflected skyline: reflections below a noisy horizon see other buildings / trees
   vec3 rv = reflect( normalize( vCmW - cameraPosition ), cmN );
+#if CM_DETAIL >= 2
   float raz = atan( rv.z, rv.x );
-#if CM_DETAIL >= 1
   float sky = cmNoise( vec2( raz * 5.0 + vCmBid * 0.37, 0.5 ) ) * 0.22 + cmNoise( vec2( raz * 19.0, 1.5 ) ) * 0.06 + 0.04;
 #else
-  float sky = cmNoise( vec2( raz * 5.0 + vCmBid * 0.37, 0.5 ) ) * 0.22 + 0.07;
+  float sky = cmTexNL( rv.xz * 2.2 + vec2( vCmBid * 0.37, 0.5 ) ) * 0.22 + 0.07;
 #endif
   float skyVis = smoothstep( sky - 0.02, sky + 0.03, rv.y );
   cmSpecOcc = mix( 1.0, mix( 0.18, 1.0, skyVis ), glassOnly * isWall );
   gl = mix( gl, gl * 0.6 + vec3( 0.01, 0.012, 0.01 ) * ( 1.0 - skyVis ), 1.0 - skyVis );
   wall = mix( wall, gl * ( 1.0 - 0.5 * reveal ), glass );
-  float wallRough = mix( mix( 0.86, 0.9, brick ), 0.4, frame );
+  wallRough = mix( mix( 0.86, 0.9, brick ), 0.4, frame );
   wallRough = mix( wallRough, 0.05, glassOnly );
   wallRough = mix( wallRough, 0.75, glass * blind );
 
@@ -355,20 +390,19 @@ export const CM_FACADE = /* glsl */ `
   vec3 warm = mix( vec3( 1.0, 0.52, 0.2 ), vec3( 0.62, 0.78, 1.0 ), step( 0.82, wh2 ) );
   float level = ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * ( 0.75 + 0.35 * wq.y );
   float litMix = mix( lit * level * mix( 1.0, 0.55, blind ), litFrac * 0.7, wl );
-  vec3 wallEmit = warm * litMix * glass * uNight * 1.5;
+  wallEmit = warm * litMix * glass * uNight * 1.5;
+  }
 
+  CM_IF( isRoof > 0.5 ) {
   // roof: gravel / membrane with stains
-  vec2 rp = vCmW.xz;
 #if CM_DETAIL >= 1
-  float rn = cmNoise( rp * 0.3 ) * 0.55 + cmNoise( rp * 1.7 ) * 0.3 + cmHash12( floor( rp * 14.0 ) ) * 0.15 * ( 1.0 - smoothstep( 15.0, 60.0, cmDist ) );
+  rn = cmFN( rp * 0.3, rdx * 0.3, rdy * 0.3 ) * 0.55 + cmFN( rp * 1.7, rdx * 1.7, rdy * 1.7 ) * 0.3 + cmHash12( floor( rp * 14.0 ) ) * 0.15 * ( 1.0 - smoothstep( 15.0, 60.0, cmDist ) );
 #else
-  float rn = cmNoise( rp * 0.3 ) * 0.55 + 0.17;
+  rn = cmFN( rp * 0.3, rdx * 0.3, rdy * 0.3 ) * 0.55 + 0.17;
 #endif
-  vec3 roof = base * ( 0.8 + 0.34 * rn ) * ( 0.9 + 0.2 * bC );
+  roof = base * ( 0.8 + 0.34 * rn ) * ( 0.9 + 0.2 * bC );
   roof = mix( roof, vec3( 0.52, 0.53, 0.53 ) * ( 0.85 + 0.3 * rn ), step( 0.82, bB ) * 0.7 ); // pale membrane roofs
   // rooftop mechanical units on a coarse grid (flat roofs only), with a little sun shadow
-  vec2 ug = rp / 8.0;
-  vec2 ugw = fwidth( ug );
   vec2 uid = floor( ug );
   vec2 uf = fract( ug );
   float uh = cmHash12( uid + vCmBid * 1.7 );
@@ -376,10 +410,13 @@ export const CM_FACADE = /* glsl */ `
   vec2 uc = 0.5 + ( vec2( fract( uh * 11.0 ), fract( uh * 5.0 ) ) - 0.5 ) * 0.35;
   float uOn = step( uh, 0.16 ) * smoothstep( 0.97, 0.995, cmN.y );
   float unit = uOn * cmBox( uf.x, uc.x - usz.x, uc.x + usz.x, ugw.x ) * cmBox( uf.y, uc.y - usz.y, uc.y + usz.y, ugw.y );
+#if CM_DETAIL >= 1
   vec2 so = uc - normalize( uSunDir.xz + 1e-4 ) * 0.07 * clamp( 1.2 - uSunDir.y, 0.2, 1.0 );
   float ush = uOn * cmBox( uf.x, so.x - usz.x, so.x + usz.x, ugw.x ) * cmBox( uf.y, so.y - usz.y, so.y + usz.y, ugw.y ) * ( 1.0 - unit );
   roof *= 1.0 - 0.45 * ush * step( 0.0, uSunDir.y );
+#endif
   roof = mix( roof, vec3( 0.6, 0.61, 0.6 ) * ( 0.9 + 0.2 * fract( uh * 17.0 ) ), unit );
+  }
 
   diffuseColor.rgb = mix( diffuseColor.rgb, wall, isWall );
   diffuseColor.rgb = mix( diffuseColor.rgb, roof, isRoof );
@@ -392,6 +429,8 @@ export const CM_FACADE = /* glsl */ `
   cmSnowBias = 0.12 * isRoof;
   cmBumpH = mortarH * ( 1.0 - win ) * isWall + rn * 0.01 * isRoof;
   cmBumpOn = 1.0;
+#undef CM_IF
+#undef cmFN
 }
 #endif
 `;
@@ -400,10 +439,12 @@ export const CM_FACADE = /* glsl */ `
 export const CM_HARD = /* glsl */ `
 {
   vec3 p = vCmW;
-#if CM_DETAIL >= 1
+#if CM_DETAIL >= 2
   float n = cmNoise( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmNoise( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
+#elif CM_DETAIL == 1
+  float n = cmTexN( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmTexNb( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
 #else
-  float n = cmNoise( p.xz * 0.8 + p.y * 0.6 );
+  float n = cmTexN( p.xz * 0.8 + p.y * 0.6 );
 #endif
   float leafy = smoothstep( 0.02, 0.07, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );
   diffuseColor.rgb *= mix( 0.9 + 0.2 * n, 0.72 + 0.5 * n, leafy );
@@ -424,10 +465,14 @@ export const CM_HARD = /* glsl */ `
 export const CM_FOLIAGE = /* glsl */ `
 {
   float grad = smoothstep( - 0.95, 0.95, vCmH );
+#if CM_DETAIL >= 2
   float fn = cmNoise( vCmW.xz * 0.9 + vCmW.y * 0.7 );
-#if CM_DETAIL >= 1
   float fn2 = cmNoise( vCmW.xz * 3.7 - vCmW.y * 2.1 );
+#elif CM_DETAIL == 1
+  float fn = cmTexN( vCmW.xz * 0.9 + vCmW.y * 0.7 );
+  float fn2 = cmTexNb( vCmW.xz * 3.7 - vCmW.y * 2.1 );
 #else
+  float fn = cmTexN( vCmW.xz * 0.9 + vCmW.y * 0.7 );
   float fn2 = 0.5;
 #endif
   diffuseColor.rgb *= mix( 0.62, 1.1, grad ) * ( 0.84 + 0.22 * fn + 0.12 * fn2 );
@@ -450,7 +495,11 @@ export const CM_FOLIAGE = /* glsl */ `
 
 export const CM_TRUNK = /* glsl */ `
 {
+#if CM_DETAIL >= 2
   float b = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );
+#else
+  float b = cmTexN( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );
+#endif
   diffuseColor.rgb *= ( 0.78 + 0.35 * b ) * 1.6;
   cmPorosity = 0.85;
   cmWetRough = 0.35;
@@ -550,10 +599,12 @@ export const CM_WEATHER = /* glsl */ `
   // ---- snow on up-facing surfaces, noisy edge
   float snow = 0.0;
   if ( uSnow > 0.001 ) {
-  #if CM_DETAIL >= 1
+  #if CM_DETAIL >= 2
     float sn = cmNoise( vCmW.xz * 0.6 + vCmW.y * 0.3 ) * 0.6 + cmNoise( vCmW.xz * 3.0 - vCmW.y ) * 0.4;
+  #elif CM_DETAIL == 1
+    float sn = cmTexN( vCmW.xz * 0.6 + vCmW.y * 0.3 ) * 0.6 + cmTexNb( vCmW.xz * 3.0 - vCmW.y ) * 0.4;
   #else
-    float sn = cmNoise( vCmW.xz * 0.6 + vCmW.y * 0.3 );
+    float sn = cmTexN( vCmW.xz * 0.6 + vCmW.y * 0.3 );
   #endif
     float cov = uSnow * 1.35 + cmSnowBias - ( 1.0 - cmN.y ) * cmSnowSlope + ( sn - 0.5 ) * 0.8;
     snow = smoothstep( 0.3, 0.55, cov );
@@ -616,6 +667,29 @@ if ( cmF0 != 0.04 ) {
   material.specularColor = vec3( cmF0 );
   material.specularColorBlended = mix( material.specularColor, diffuseColor.rgb, metalnessFactor );
 }
+`;
+
+/**
+ * Replaces <lights_fragment_maps>. Full / medium tiers: three's chunk as is. Low (plain standard materials):
+ * one env tap. The irradiance tap is the most-blurred sky along the normal; a rough surface (most of the
+ * scene: ground, foliage, masonry) takes its specular IBL from that too, so only smooth ones (glass,
+ * windows, puddles) pay for the reflection tap.
+ */
+export const CM_ENV_MAPS = /* glsl */ `
+#if CM_DETAIL >= 1 || !defined( STANDARD ) || !defined( USE_ENVMAP ) || !defined( ENVMAP_TYPE_PMREM ) || defined( USE_LIGHTMAP ) || defined( USE_CLEARCOAT ) || defined( USE_ANISOTROPY ) || defined( USE_RETROREFLECTION )
+#include <lights_fragment_maps>
+#else
+{
+  vec3 cmIrr = getIBLIrradiance( geometryNormal );
+  #if defined( RE_IndirectDiffuse )
+    iblIrradiance += cmIrr;
+  #endif
+  #if defined( RE_IndirectSpecular )
+    if ( material.roughness > 0.7 ) radiance += cmIrr * RECIPROCAL_PI;
+    else radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );
+  #endif
+}
+#endif
 `;
 
 export const CM_IBL_SCALE = /* glsl */ `
