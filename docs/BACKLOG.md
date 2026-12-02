@@ -76,6 +76,31 @@ D1 follow-ups:
 10. **Cinematic launch video.** Scripted camera paths at sunrise and sunset showing campus, the Cut, the Fence, buggies,
     Walking to the Sky and the heroes. Frames are captured on the real GPU and encoded with ffmpeg.
 
+**D2/D3 status (integrated 2026-12-02):** 6 web swing done, 7 buggy done, 8 the Fence done (shared paint needs the
+server; offline it stays local), 9 race course + mode done, 10 cinematic tooling done (the final video still has to be
+captured on the real GPU). Wired through `src/app/play.ts`; the key map is `docs/CONTROLS.md`. The AOI now runs south to
+y −780 (Schenley Park, the whole course). End-to-end check: `node scripts/play-check.mjs --port <p> --out <dir>`.
+D2/D3 follow-ups:
+- Launch video: render it on the 4750U from the main checkout (`npm run build`, then
+  `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --encode`, and again with `--cut vertical`);
+  try `--ssaa 1` first. Cloud detail is frame-order dependent below ultra; ultra (the render preset) is exact.
+- Swing: the held-button run off Tepper's roof touches the quad lawn once against Tepper's real hero collider; the rope
+  doesn't wrap around corners; no wall-running; big sideways pivot offsets make the web's angle differ from the swing;
+  no sound. Remote webs show while the rope is attached (not while a web is flying).
+- Buggies: walking players pass through parked buggies (not in the ColliderSet); parked buggies are local only (only
+  driven ones show to others); no sound; liveries' chevrons are blocky. Race buggies: pushers are forces, no pusher
+  characters.
+- Fence: it stands on lawn; add an ~18.5 × 3 m gravel surface around it (centre (174.45, −306.75), bearing 105.2°) to
+  `data/landscape/the_cut.json`. 7 posts is a best fit. While spraying, the pending-stroke image rebuilds every frame
+  (cost on the iGPU unmeasured). Night view is dark. No can model in the hand. Offline paint is replaced by the
+  server's on reconnect. Admin repaint / rollback need `FENCE_ADMIN_TOKEN` on the server.
+- Race: online countdown skew is about one-way latency; course furniture shows every day; elevation gains on the
+  steepest hills come out 1–2 m under the published numbers (DEM smoothing).
+- Map: the Panther Hollow Bridge deck reaches outside the new terrain grid (walk audit: a parapet walk falls off at
+  (−105, −878)); clip bridges to the AOI or extend the grid. Terrain + data fetched at load grew 3.25 → 3.89 MB.
+- Real-GPU bench after D2 (headless only so far): check the Fence's paint passes, the race markers and the buggy
+  draws at low / medium on the 4750U.
+
 ## From the perf-pass verifiers (2026-12-01 ~07:30)
 - **Re-pack every hero with the kit** (scripts/hero.mjs / the hero-building skill): CIC, TCS, Hamburg, Gates+Hillman and
   Newell-Simon (and the lanes still running) were exported the old way, with no SHADOW_/COLLIDER_ proxies, so shadows and

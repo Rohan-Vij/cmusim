@@ -222,6 +222,7 @@ export function buildMarkers(course: Course, ground: Ground): CourseMarkers {
   const ban = new THREE.Mesh(mergeGeometries(banners)!, bannerMat);
   ban.name = 'race:banners';
   ban.castShadow = true;
+  ban.customDepthMaterial = plainDepth();
   ban.userData.shadowMaxDist = 200;
   group.add(ban);
 
@@ -327,4 +328,16 @@ export function buildMarkers(course: Course, ground: Ground): CourseMarkers {
       group.removeFromParent();
     },
   };
+}
+
+/**
+ * Shadow depth for an opaque textured caster without the texture: three copies `material.map` onto whatever depth
+ * material renders a caster, which makes a `uv` depth program that nothing else uses (and that compiled late, the
+ * first time the caster came within its shadow distance). This one ignores the map, so the plain depth program
+ * every untextured caster already uses draws it.
+ */
+function plainDepth(): THREE.MeshDepthMaterial {
+  const m = new THREE.MeshDepthMaterial();
+  Object.defineProperty(m, 'map', { get: () => null, set: () => { /* opaque: the colour never matters to depth */ } });
+  return m;
 }

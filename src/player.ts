@@ -222,7 +222,11 @@ export class Player implements PlayerStateSource {
       this.getState();
       for (const t of this.triggers) if (t(this.ctx)) break;
     }
-    if (this.active && this.ctx) this.active.update(dt, this.ctx);
+    if (this.active && this.ctx) {
+      this.active.update(dt, this.ctx);
+      // a mode that ended itself inside update() (the swing landing) may have written its id after setMode(null)
+      if (!this.active && s.mode !== 'fly') s.mode = 'walk';
+    }
     else if (!m) this.fallback();
     else if (s.mode === 'fly') m.fly(dt, inp, s, this.camera.getWorldDirection(this.dir), ev);
     else m.walk(dt, inp, s, ev);

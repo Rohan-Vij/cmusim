@@ -31,7 +31,7 @@ export interface FenceApp {
   renderer: THREE.WebGLRenderer;
   terrain?: { heightAt(x: number, y: number): number } | null;
   /** the player controller; its `collider` (ColliderSet) gets the fence's collision proxy */
-  player?: { collider?: unknown } | null;
+  player?: { collider?: unknown; eye?: (out?: THREE.Vector3) => THREE.Vector3 } | null;
 }
 
 export interface FenceOptions {
@@ -66,7 +66,20 @@ export interface FenceHandle {
 
 const session = () => Math.random().toString(36).slice(2, 8);
 
+/**
+ * Shadow depth for an opaque textured caster without the texture: three copies `material.map` onto whatever depth
+ * material renders a caster, which makes a `uv` depth program that nothing else uses (and that compiled late, the
+ * first time the caster came within its shadow distance). This one ignores the map, so the plain depth program
+ * every untextured caster already uses draws it.
+ */
+function plainDepth(): THREE.MeshDepthMaterial {
+  const m = new THREE.MeshDepthMaterial();
+  Object.defineProperty(m, 'map', { get: () => null, set: () => { /* opaque: the colour never matters to depth */ } });
+  return m;
+}
+
 const _inv = new THREE.Matrix4();
+const eyeAt = new THREE.Vector3();
 const _ray = new THREE.Ray();
 
 /**
@@ -140,6 +153,7 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
   mesh.name = 'fence-paint';
   mesh.raycast = bvhRaycast;
   mesh.castShadow = true;
+  mesh.customDepthMaterial = plainDepth();
   mesh.receiveShadow = true;
   mesh.userData.shadowMaxDist = 160;
   mesh.userData.collider = false; // the proxy below collides
@@ -163,7 +177,8 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
 
   const author = (opts.author ?? 'p').replace(/[^\w-]/g, '').slice(0, 20) + '.' + session();
   const tool = new SprayTool(app.camera, app.scene, mesh, layout, sync, author,
-    () => (app.player as { collider?: { raycastFirst?: unknown } } | null)?.collider as never);
+    () => (app.player as { collider?: { raycastFirst?: unknown } } | null)?.collider as never,
+    app.player?.eye ? (() => app.player!.eye!(eyeAt)) : null);
 
   // programs: the paint material (scene lights), the atlas passes and the tool helpers, before the first frame
   atlas.compile();

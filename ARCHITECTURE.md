@@ -85,9 +85,17 @@ Shell and data
   players, the local clip as the sent animation, the costume from the name) and forwards name changes to the tag and
   the server. Per frame `social.update(dt, !benchDriving)` after `player.update(dt)`; `cmusim.teleport()` calls
   `social.teleported()`. `cmusim.avatar`, `cmusim.net` and `cmusim.players` (the minimap's `PlayersSource`) expose it.
+- `src/app/play.ts`: the play layer of the shell (Phase D2), its own chunk: `startPlay()` (called by `src/main.ts`
+  after `startSocial()`, before the warm-up) loads the swing, vehicles, Fence and race chunks in parallel and wires them
+  onto the controller, the avatar and multiplayer: the swing's mode trigger (not while flying, with the spray can out or
+  the race lobby open), the avatar's mode clip and camera hints, feature animation ids for other players
+  (`social.setSendAnim` / `addAnimDecoder`: the swing anchor `w<9 base-36>`, `drive-<variant>`), the remote webs, the race
+  buggy adapter (real buggies on the grid: `held` through the countdown, the hill pushers as `pushForce`) and the
+  cinematic's real actors (`app.cinematicActors`). Per frame `play.update(dt)` after `social.update()`. `cmusim.play`,
+  `cmusim.swing`, `cmusim.buggies`, `cmusim.fence`, `cmusim.race`. Key map: `docs/CONTROLS.md`.
 - `src/ui/nameEntry.ts`: the optional player name prompt on the loading / enter screen (`installNameEntry()`,
   localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`.
-- `src/debug.ts`: height-source debug view (key B, `?debug`). Its own chunk, loaded on first use
+- `src/debug.ts`: height-source debug view (key `` ` ``, `?debug`). Its own chunk, loaded on first use
   (`cmusim.debug` is null until then; `cmusim.loadDebug()`).
 
 Terrain, buildings, models
@@ -106,8 +114,10 @@ Terrain, buildings, models
   main thread (see "Hero runtime").
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`.
 - `src/player.ts`: first-person controller (`Player`), walk and fly built in, other movement modes plug in. Implements
-  `PlayerStateSource` (`getState()`), `registerMode(mode)` / `setMode(id | null)`, scripted input (`setInput()`, for
-  tests and camera paths) and `driveCamera` (false while another rig places the camera). The physics is
+  `PlayerStateSource` (`getState()`), `registerMode(mode)` / `setMode(id | null)`, `addModeTrigger(fn)` (asked every
+  frame while walking or flying, before the physics: the swing button), `activeMode` / `modeId` / `modeOwnsCamera`,
+  scripted input (`setInput()`, for tests and camera paths) and `driveCamera` (false while another rig places the
+  camera). A mode with `ownsCamera` (the buggy) places the camera itself; leaving it levels the camera on the heading. The physics is
   `src/player/motor.ts` (`Motor`, its own chunk, loaded at construction; `player.ready`): acceleration and braking,
   Shift sprint, C / Ctrl crouch, buffered jump with coyote time, 0.36 m step-up and snap-down (camera eased over
   steps), 50° slope limit on meshes (60° on terrain) with sliding, ceilings and wedges, a terrain rise taller than a
@@ -116,7 +126,7 @@ Terrain, buildings, models
   for synthetic-key tests) and the movement-mode context. Until it loads the player stands on the terrain.
 - `src/player/state.ts`: `PlayerState` / `PlayerStateSource`, the shared pose (feet, velocity, heading, pitch, grounded,
   mode, speed) that the avatar, minimap and multiplayer read. `src/player/modes.ts`: `MovementMode`, `ModeContext`
-  (raycast, swept `collideCapsule`, `heightAt`) and `ModeInput`. `src/player/input.ts`: keyboard and mouse → `ModeInput`.
+  (raycast, swept `collideCapsule`, `heightAt`; optional `ownsCamera`), `ModeTrigger` and `ModeInput`. `src/player/input.ts`: keyboard and mouse → `ModeInput`.
 - `src/physics/capsule.ts`: `CharacterWorld`, swept capsule collision against the `ColliderSet`, the terrain and tree
   trunks (part of the motor chunk). Moves are split into substeps of at most half the body radius, so nothing tunnels at any speed; walking uses a
   capsule lifted by the step height (lower things are climbed by the ground probe). `src/physics/trunks.ts`: tree trunks
@@ -197,6 +207,9 @@ Characters
   over-the-shoulder rig (scroll zoom 1.5–8 m, smooth follow, camera collision: five rays against the `ColliderSet`,
   snap in when blocked, ease out). `src/avatar/local.ts`: `LocalAvatar` (the local player's avatar + rig, V toggles
   first / third person, the first-person view collapses the head; its state is the `Player` itself).
+  `LocalAvatar.animOverride` (a mode's finer clip) and `cameraHints` (the swing's fov kick, look-ahead lead and boom
+  scale, eased) are set by `src/app/play.ts`. While `state.mode === 'drive'` an avatar shows only its name tag (the
+  buggy draws the driver's helmet).
   `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
   `src/avatar/types.ts`: `AvatarInstance`, the shared avatar interface (dependency-free, so `src/net` and the server's
   typecheck use it without the loaders). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
@@ -211,14 +224,16 @@ Multiplayer (its own chunk, imported by `src/main.ts` only when a server is conf
 - `src/net/interp.ts`: `SnapshotBuffer`, per-player interpolation ≥ 100 ms behind the server clock (adaptive for sparse
   senders), extrapolation ≤ 250 ms, snap on teleports. `src/net/players.ts`: `RemotePlayers` (the `PlayersSource`).
 - `src/net/types.ts`: `RemotePlayer`, `PlayersSource` (shared interface; `PlayerState` comes from `src/player/state.ts`).
-  `src/net/avatarTypes.ts`: `AvatarFactory` (re-exports `AvatarInstance` from `src/avatar/types.ts`). `src/net/shared.ts`: `SharedStateClient` (shared interface) and `SharedState`, the client cache.
+  `src/net/avatarTypes.ts`: `AvatarFactory` (re-exports `AvatarInstance` from `src/avatar/types.ts`). `src/net/shared.ts`: `SharedStateClient` (shared interface) and `SharedState`, the client cache (also `id`, the server's id for this connection, and `connected`).
 - `src/net/view.ts`: `RemoteAvatars`, the `players` group (nearest 16 within 300 m drawn, avatar template shown on
   `'cmusim:warmup'` so joins compile nothing). `src/net/fallbackAvatar.ts`: placeholder person + name sprite behind the
   avatar interface (unused in the app, which passes `createAvatar`; the server tests use it).
 - Server (`server/`, its own package with `ws`; `npm run server`, `npm run test:server`): `server/index.ts` (CLI),
   `server/src/server.ts` (HTTP + WebSocket, `/health`, per-IP and origin checks), `server/src/world.ts` (`World`: one
   room, validation, 15 Hz snapshots with distance tiers), `server/src/store.ts` (`SharedStore`: registered keys,
-  `state.json` snapshot + append-only `events.jsonl`), `server/src/keys.ts` (every shared key; features add theirs here),
+  `state.json` snapshot + append-only `events.jsonl`), `server/src/keys.ts` (every shared key: `counter:*`, `race` from `server/keys/race.mjs`, `fence` from
+  `server/keys/fence.mjs` with its own files under `<data>/fence`, its PNG snapshot served at `/fence/atlas.png`, and
+  strokes broadcast as deltas through a per-op `delta(op)`; `.d.mts` files type the two for the server's typecheck),
   `server/src/limits.ts` (`TokenBucket`). Tests in `server/test/`.
 
 Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
@@ -237,26 +252,28 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   'race' store (same rules, leaderboard in localStorage). `src/race/hud.ts`: lobby, HUD, splits, countdown (DOM).
 - `src/race/markers.ts`: start / finish gantries with banners, painted lines, gate cones, Chute hay bales and
   barriers (group `race`; one instanced draw per 64 m cell, shared landscape program).
-  `src/race/mockBuggy.ts`: the stand-in buggy mesh and handle. `src/race/contracts.ts`: local copies of the Phase D
-  interfaces (PlayerState, MovementMode, SharedStateClient, PlayersSource, `spawnBuggy` / `BuggyHandle`).
+  `src/race/mockBuggy.ts`: the stand-in buggy mesh and handle (only when no `spawnBuggy` is given; the app always
+  passes the real one). `src/race/contracts.ts`: re-exports of the D1 interfaces plus the race's `SpawnBuggy` /
+  `BuggyHandle` (implemented over `src/vehicles` by `src/app/play.ts`).
 
-Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported lazily by `src/main.ts`)
+Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `src/app/play.ts`)
 - `src/vehicles/index.ts`: `BuggySystem` / `createBuggySystem(opts)`. B spawns a buggy in front of the player, E gets in
   and out, C switches the camera. Also `spawnBuggy(at, yaw, variant?)` (the race-mode API), `preload()` (glbs, plus a hidden
   instance for the loader warm-up), `update(dt)` and a `RemoteBuggies` for remote players in mode 'drive'. One `vehicles`
   group (`userData.dynamic`); it dispatches `'cmusim:scene-changed'` on adds and removes. Buggies are never in the ColliderSet.
 - `src/vehicles/drive.ts`: `DriveMode`, the 'drive' MovementMode (push / brake / steer, low chase or driver's-eye camera,
-  writes PlayerState) and `exitPoint()`. `src/vehicles/contracts.ts`: local copies of the D1 PlayerState / MovementMode / RemotePlayer
-  interfaces until the D1 player-mode and net modules land.
+  writes PlayerState; `ownsCamera`) and `exitPoint()`. `src/vehicles/contracts.ts`: re-exports of the D1 PlayerState /
+  MovementMode / RemotePlayer interfaces and the `ModeHost` shape.
 - `src/vehicles/physics.ts`: `BuggyBody`, gravity-only three-wheeler dynamics (Crr, aero drag, brake, low-speed push, steering lock
-  fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests). Collisions are swept: probe rays into the
+  fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests; `held` locks it on a
+  race grid, `pushForce` is an external push for one step). Collisions are swept: probe rays into the
   ColliderSet, curb lines, other buggies as swept circles. `src/vehicles/curbs.ts`: `CurbIndex` (kerbs from streets.json block
   buggies from the road side; drops are open). `src/vehicles/placement.ts`: spawn validation (rideable ground class or road,
   grade, clearance, line of sight, other buggies; aligns with the road).
 - `src/vehicles/specs.ts`: variant specs derived from `src/vehicles/variants.json`, which `blender/vehicles/build_buggies.py`
   also reads (`blender/vehicles/NOTES.md`: sources and dimensions). `src/vehicles/model.ts`: loads
   `public/models/vehicles/buggy_<id>.glb` (BODY, WINDSHIELD, DRIVER, WHEEL_* nodes) with shared materials (2 programs), plus a procedural stand-in.
-  `src/vehicles/remote.ts`: `RemoteBuggies`.
+  `src/vehicles/remote.ts`: `RemoteBuggies` (variant from the sender's `drive-<variant>` animation id, else a hash of its id).
 - Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
   `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
 
@@ -278,9 +295,11 @@ Movement modes (Phase D2; each a `MovementMode` for the D1 player controller, in
 - `src/movement/swing/fx.ts`: `SwingFx`, the web (a camera-facing ribbon of 14 segments with sag, `swing-web`) and
   the anchor puffs; one transparent MeshBasicMaterial program, no shadows, no per-frame allocation, group
   `swing-fx` (`userData.dynamic`). Add it before the warm-up so its program compiles in the loader.
-- `src/movement/swing/tuning.ts`: every constant (`SWING`). `src/movement/swing/contracts.ts`: local copies of the
-  D1 contracts (`PlayerState`, `ModeInput`, `ModeContext`, `MovementMode`), to be replaced by re-exports of
-  D1's `player/state.ts` / `player/modes.ts` once they land. `src/movement/swing/harness.ts`: a `ModeContext` over any
+- `src/movement/swing/remote.ts`: other players' webs: `encodeSwingAnim` / `decodeSwingAnim` (the anchor in the
+  multiplayer animation id while the rope is attached) and `RemoteWebs` (a pool of up to 6 `SwingFx` on the remote
+  players' hands, same program as the local web).
+- `src/movement/swing/tuning.ts`: every constant (`SWING`). `src/movement/swing/contracts.ts`: re-exports of the
+  D1 contracts (`PlayerState`, `ModeInput`, `ModeContext`, `MovementMode`, `RayHit`). `src/movement/swing/harness.ts`: a `ModeContext` over any
   `Collider` and height function (tests, and the in-app probe before D1).
 - Tests: `src/movement/swing/test/scenarios.ts` (fixed-step `Sim` with per-frame clip checks, the scenarios),
   `src/movement/swing/test/worlds.ts` (synthetic downtown; campus massing from `public/data/buildings.json` + lidar
@@ -302,10 +321,12 @@ The Fence (shared spray paint, its own chunk: `installFence(app, { shared })` fr
 - `src/fence/sync.ts`: `FenceSync`: confirmed strokes in server order (every client ends with the same atlas),
   pending local strokes until echoed, reload on join / rollback, offline painting. Type imports only.
 - `src/fence/geometry.ts`: the procedural posts and rails of paint cake (~7k triangles) and the box collider proxy.
-- `src/fence/tool.ts`: the spray can (P equips, hold left mouse, 1–9 colours, [ ] / wheel nozzle), sampling at
+- `src/fence/tool.ts`: the spray can (P equips, hold left mouse, 1–9 colours, [ ] nozzle), sampling at
   30 Hz, flushing a stroke every 0.2 s within the rate limits. `src/fence/ui.ts`: the palette / nozzle panel.
-- `src/fence/iface.ts`: local copies of `SharedStateClient` / `PlayerState` until the multiplayer and walking packages
-  (`net/shared.ts`, `player/state.ts`) land; the integrator turns them into re-exports.
+- `src/fence/iface.ts`: re-exports of `SharedStateClient` / `PlayerState` (`net/shared.ts`, `player/state.ts`).
+  `installFence(app, {shared, author, snapshotBase})`: a server-relative snapshot URL resolves against `snapshotBase`
+  (the multiplayer server's http address). The fence mesh raycasts through its MeshBVH with a local function
+  (three-mesh-bvh's `acceleratedRaycast` would pull `BatchedMesh` into the main chunk).
 - `src/fence/test/harness.ts` (+ `fence.html`): dev-only test bench page; `src/fence/test/browser.test.mjs` drives
   it (two clients, GPU vs CPU, late joiner, restart, offline).
 - Placement: `data/fence/placement.json` (lidar-verified, see `blender/fence/NOTES.md`,
@@ -336,8 +357,10 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
   `scripts/cinematic/test.mjs`.
 - `src/cinematic/overlay.ts`: letterbox, fades, captions, the terminal-style title card (2D canvas, composited
   into captured frames). `src/cinematic/actors.ts`: actor registry (`registerActor(kind, factory)`) and placeholders
-  for the buggy, the Fence and the avatar; picks up the D1 avatar module (avatar/index.ts) when it exists. `src/cinematic/contracts.ts`:
-  local copies of the D1 `PlayerState` / avatar types.
+  for the buggy, the Fence and the avatar; uses the D1 avatar (avatar/index.ts) and, from `app.cinematicActors`
+  (`src/app/play.ts`), the real buggy models and the real Fence. `src/cinematic/contracts.ts`: the D1 `PlayerState` /
+  avatar types. Installed by `src/main.ts` under `?cinematic` (it removes the local avatar; `cmusim.frameHooks` ticks
+  the play layer inside the cinematic's own loop).
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.
@@ -510,7 +533,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the movement modes, the buggies, the Fence, race mode, the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
@@ -584,20 +607,26 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
     `npm run test:server` checks the server and client end to end.
 12. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
     (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
-12. Movement modes (Phase D2) load as their own chunks and register with the D1 controller before the warm-up:
-    `const swing = (await import('./movement/swing')).createSwing({ scene, trees: data.trees, host: player })`, then
-    while no mode is active `if (swing.mode.wants(ctx)) player.setMode('swing')`; the avatar plays `swing.mode.anim`
-    and the third-person camera adds `swing.mode.hints`. `node src/movement/swing/test/run.mjs` must pass.
-12. The Fence: `const fence = await import('./fence').then((m) => m.installFence(api, { shared, author }))` before the
-    loader's warm-up (it compiles its programs itself, so a later install compiles 3–4 programs once), then
-    `fence.update(dt)` in the render loop. Server: `register(registry)` from `server/keys/fence.mjs`. Tests:
-    `node --test server/keys/fence.test.mjs` and `node src/fence/test/browser.test.mjs --port <p>`.
+13. Play layer (Phase D2): `startPlay()` (`src/app/play.ts`) runs after `startSocial()` and before the warm-up, so the
+    swing web, the buggy materials (a hidden warm-up buggy), the Fence (it also compiles its own programs) and the race
+    markers compile in the loader; `play.update(dt)` follows `social.update()`. The controller gets the 'swing' and
+    'drive' modes and the swing's mode trigger; the server registers 'race' and 'fence' in `server/src/keys.ts`.
+    Keys must not collide (`docs/CONTROLS.md` is the map, the loading screen prints its summary). Checks:
+    `node src/movement/swing/test/run.mjs`, `node --test src/vehicles/tests/buggy.test.mjs`,
+    `node --test server/keys/fence.test.mjs`, `node server/keys/race.test.mjs`, `node scripts/cinematic/test.mjs`,
+    `npm run test:server`, and in the app `node scripts/play-check.mjs --port <p> [--out <dir>]` (swing, buggy, Fence,
+    race grid, two clients through a real server, programs after load).
+14. Cinematic (D3): `?cinematic` installs `src/cinematic` after `window.cmusim = api`; systems in the render loop that
+    must keep running inside its loop go into `cmusim.frameHooks`, real actors into `cmusim.cinematicActors`.
 
 ## Tooling
 
 - `scripts/shot.mjs`: headless screenshot of a URL query (render-locked).
 - `scripts/sign-shots.mjs`: eye-level screenshots of the signs with text, one headless session (render-locked).
 - `scripts/probe.mjs`: run JS in the headless app and print JSON (render-locked).
+- `scripts/play-check.mjs`: the play layer end to end in the headless app (render-locked): swing through the controller
+  trigger, a buggy on Schenley Drive, spraying the Fence, a race grid, and with a memory-only server two clients that see
+  each other's webs, buggies, paint and race; programs after load; `--out` writes screenshots.
 - `scripts/walk-audit.mjs`: the clipping audit. Stepped walks, runs and flights (`player.update(1/30)`) into every hero
   (fly at 1 m, 75 m/s at half height, and 25 m/s at 60 % and 85 % of the roof height: modes walk, run, fly, flyfast, flyroof),
   nearby procedural buildings, landscape walls, objects, steps and ramps, bridges and tree trunks, plus the covered

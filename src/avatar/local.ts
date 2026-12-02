@@ -114,7 +114,10 @@ export class LocalAvatar {
       if (hints?.active && !first) {
         const zoom = this.rig.distance;
         this.rig.distance = zoom * hints.distanceScale;
-        this.rig.update(dt, _lead.copy(s.position).add(hints.lead));
+        // look ahead along the travel, but mostly level: a dive must not drop the pivot under the body
+        _lead.copy(hints.lead);
+        _lead.y *= 0.25;
+        this.rig.update(dt, _lead.add(s.position));
         this.rig.distance = zoom;
       } else this.rig.update(dt, s.position);
     }

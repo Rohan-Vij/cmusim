@@ -1,0 +1,356 @@
+// End-to-end check of the Phase D2 play layer in the real app (src/app/play.ts): web swing, buggies, the Fence and
+// race mode on the walking controller, the avatar and multiplayer. Headless (SwiftShader): logic and counts only,
+// stepped deterministically (player.update + social.update + play.update at 1/60 s), never fps.
+//
+//   node scripts/play-check.mjs --port 5199 [--out <dir>] [--server-port 8798] [--no-mp]
+//
+// Needs a Vite dev server on --port (it doesn't start one). With multiplayer (default) it starts the server
+// (node server/index.ts, memory only) on --server-port and stops it at the end. Holds one render-lock slot.
+// Prints a JSON report; exit 1 when a check fails. With --out it writes screenshots: play-swing.png,
+// play-buggy-schenley.png, play-fence.png, play-race-start.png (and play-mp-*.png from the second client).
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { acquire, release } from './render-lock.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : def; };
+const port = opt('port', '5199');
+const out = opt('out', null);
+const serverPort = opt('server-port', '8798');
+const mp = !args.includes('--no-mp');
+if (out) fs.mkdirSync(out, { recursive: true });
+
+const owner = `play-check:${process.pid}`;
+const report = { ok: true, checks: {}, failures: [] };
+const check = (name, ok, info) => {
+  report.checks[name] = { ok: !!ok, ...(info && typeof info === 'object' ? info : { info }) };
+  if (!ok) { report.ok = false; report.failures.push(name); }
+};
+
+let server = null;
+async function startServer() {
+  server = spawn(process.execPath, ['index.ts', '--port', serverPort, '--data', 'none', '--quiet'], { cwd: path.join(ROOT, 'server') });
+  await new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error('server did not start')), 30000);
+    server.stdout.on('data', (d) => { if (String(d).includes('listening')) { clearTimeout(t); res(); } });
+    server.on('exit', (c) => rej(new Error(`server exited ${c}`)));
+  });
+}
+
+async function openPage(browser, name, extra = '') {
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript((n) => { try { localStorage.setItem('cmusim:name', n); localStorage.setItem('cmusim:view', 'third'); } catch { /* */ } }, name);
+  // the target machine's preset, and fixed light for comparable screenshots: a clear October afternoon
+  const q = `view=third&quality=low&weather=clear&time=15:30&date=2026-10-17${mp ? `&server=ws://localhost:${serverPort}` : ''}${extra}`;
+  await page.goto(`http://localhost:${port}/?${q}`, { waitUntil: 'load', timeout: 300000 });
+  const logs = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text().slice(0, 200)); });
+  try {
+    await page.waitForFunction(() => window.cmusim?.ready, null, { timeout: 1500000 });
+  } catch (e) {
+    const boot = await page.evaluate(() => document.getElementById('boot')?.innerText.split(String.fromCharCode(10)).slice(-6).join(' / ')).catch(() => '?');
+    const first = e.message.split(String.fromCharCode(10))[0];
+    throw new Error(`${name}: app never became ready (${first}); last boot lines: ${boot}; console: ${logs.slice(-5).join(' | ')}`);
+  }
+  await page.evaluate(() => window.cmusim.ready(3));
+  await page.evaluate(() => { document.getElementById('overlay').hidden = true; });
+  // in-page helpers: step the app like the render loop does, deterministically
+  await page.evaluate(() => {
+    const c = window.cmusim;
+    c.__step = (n, fn) => {
+      for (let i = 0; i < n; i++) {
+        c.player.update(1 / 60);
+        c.__social?.(1 / 60);
+        c.play.update(1 / 60);
+        if (fn && fn(i) === false) return i;
+      }
+      return n;
+    };
+    // social.update isn't on the api: drive the avatar + rig + net the same way through its parts
+    c.__social = (dt) => { c.avatar.update(dt, !c.player.modeOwnsCamera); c.net?.update(dt); };
+    c.__ground = (x, y) => c.terrain.heightAt(x, y);
+  });
+  return { page, errors };
+}
+
+const shot = async (page, file) => {
+  if (!out) return null;
+  await page.evaluate(() => window.cmusim.ready(2));
+  const p = path.join(out, file);
+  await page.screenshot({ path: p });
+  return p;
+};
+
+await acquire(owner);
+let browser;
+const shots = [];
+try {
+  if (mp) await startServer();
+  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const A = await openPage(browser, 'Scotty');
+  const a = A.page;
+
+  // ------------------------------------------------------------------ swing (the Mall, 12 m up, moving west)
+  const swing = await a.evaluate(() => {
+    const c = window.cmusim;
+    const x = 132, y = -332;
+    c.teleport(x, y, 272, false, c.__ground(x, y) + 12);
+    c.player.state.velocity.set(-10, 0, 0);
+    c.player.setInput({ fire: true, forward: 1 });
+    const fov0 = c.camera.fov;
+    let enteredAt = -1, attached = 0, maxFov = fov0, minClear = Infinity, swingClip = 0, frames = 0;
+    const travel0 = c.player.feet.clone();
+    c.__step(600, (i) => {
+      frames = i;
+      const m = c.player.modeId;
+      if (m === 'swing' && enteredAt < 0) enteredAt = i;
+      if (c.swing.mode.phase === 'swing') attached++;
+      maxFov = Math.max(maxFov, c.camera.fov);
+      const f = c.player.feet;
+      minClear = Math.min(minClear, f.y - c.terrain.heightAt(f.x, -f.z));
+      if (c.avatar.avatar.anim === 'swing') swingClip++;
+    });
+    const stats = { ...c.swing.mode.stats };
+    const travelled = Math.round(c.player.feet.distanceTo(travel0));
+    return { enteredAt, attached, swingClip, fov0, maxFov: Math.round(maxFov * 10) / 10, minClear: Math.round(minClear * 10) / 10, stats, travelled, mode: c.player.modeId, frames };
+  });
+  check('swing: the fire button enters the swing mode through the controller trigger', swing.enteredAt >= 0 && swing.enteredAt < 60, swing);
+  check('swing: webs attach and chain', swing.stats.attaches >= 2, { attaches: swing.stats.attaches, webs: swing.stats.webs });
+  check('swing: the avatar plays the swing clip', swing.swingClip > 30, { frames: swing.swingClip });
+  check('swing: the camera takes the fov hint', swing.maxFov > swing.fov0 + 2, { fov0: swing.fov0, max: swing.maxFov });
+  check('swing: travels and never goes under the terrain', swing.travelled > 60 && swing.minClear > -0.05, { travelled: swing.travelled, minClear: swing.minClear });
+  // a mid-swing screenshot: re-enter from the same start and stop at the first attached frame
+  if (out) {
+    await a.evaluate(() => {
+      const c = window.cmusim;
+      c.player.setInput(null); c.player.setMode(null);
+      const x = 132, y = -332;
+      c.teleport(x, y, 272, false, c.__ground(x, y) + 14);
+      c.player.state.velocity.set(-10, 0, 0);
+      c.player.setInput({ fire: true, forward: 1 });
+      let n = 0;
+      c.__step(400, () => !(c.swing.mode.phase === 'swing' && ++n > 25));
+      c.player.setInput({ fire: true });
+    });
+    shots.push(await shot(a, 'play-swing.png'));
+  }
+  const landed = await a.evaluate(() => {
+    const c = window.cmusim;
+    c.player.setInput({ fire: false });
+    const n = c.__step(900, () => c.player.modeId !== 'walk');
+    c.player.setInput(null);
+    return { frames: n, mode: c.player.modeId, grounded: c.player.state.grounded };
+  });
+  check('swing: letting go lands and hands back to walking', landed.mode === 'walk', landed);
+
+  // ------------------------------------------------------------------ buggy on Schenley Drive (the freeroll)
+  const buggy = await a.evaluate(() => {
+    const c = window.cmusim;
+    const course = c.race.course;
+    const sec = course.data.sections.find((s) => /free/i.test(s.id)) ?? course.data.sections[1];
+    const p = course.sample(sec.from + 40);
+    const heading = (Math.atan2(p.tx, p.ty) * 180) / Math.PI;
+    const z = c.terrain.heightAt(p.x, p.y);
+    const h = c.buggies.spawnBuggy({ x: p.x, z: -p.y }, -heading * Math.PI / 180);
+    // stand beside it and get in through the same path as E
+    const side = { x: p.x + p.ty * 1.2, y: p.y - p.tx * 1.2 };
+    c.teleport(side.x, side.y, heading);
+    c.__step(3);
+    const near = c.buggies.nearest();
+    const entered = c.buggies.enterNearest();
+    const inMode = c.player.modeId, owns = c.player.modeOwnsCamera;
+    c.player.setInput({ forward: 1 });
+    c.__step(90);
+    c.player.setInput({});
+    let maxV = 0;
+    c.__step(240, () => { maxV = Math.max(maxV, Math.abs(h.body.v)); });
+    const cam = c.camera.position, b = h.body.pos;
+    const camDist = Math.hypot(cam.x - b.x, cam.z - b.z);
+    const avatarHidden = !c.avatar.avatar.model.visible;
+    const st = c.player.getState();
+    return {
+      at: [Math.round(p.x), Math.round(p.y)], ground: Math.round(z * 10) / 10, near: !!near, entered, inMode, owns,
+      maxV: Math.round(maxV * 10) / 10, camDist: Math.round(camDist * 10) / 10, avatarHidden, stateMode: st.mode,
+      statePosMatches: st.position.distanceTo(b) < 0.01,
+    };
+  });
+  check('buggy: E path enters the drive mode, which owns the camera', buggy.entered && buggy.inMode === 'drive' && buggy.owns, buggy);
+  check('buggy: rolls downhill on Schenley Drive', buggy.maxV > 3, { maxV: buggy.maxV });
+  check('buggy: chase camera stays with the buggy, avatar body hidden', buggy.camDist < 6 && buggy.avatarHidden, { camDist: buggy.camDist, avatarHidden: buggy.avatarHidden });
+  check('buggy: PlayerState follows the buggy (mode drive)', buggy.stateMode === 'drive' && buggy.statePosMatches);
+  if (out) shots.push(await shot(a, 'play-buggy-schenley.png'));
+  const exited = await a.evaluate(() => {
+    const c = window.cmusim;
+    c.player.setInput({ jump: true }); c.__step(120); c.player.setInput(null);
+    c.buggies.exit();
+    c.__step(5);
+    const r = c.camera.rotation;
+    return { mode: c.player.modeId, owns: c.player.modeOwnsCamera, roll: Math.abs(r.z), up: c.camera.up.y, avatarShown: c.avatar.avatar.model.visible };
+  });
+  check('buggy: getting out returns to walking with a level camera', exited.mode === 'walk' && !exited.owns && exited.roll < 1e-6 && exited.up === 1 && exited.avatarShown, exited);
+
+  // ------------------------------------------------------------------ the Fence: spray it (offline or online)
+  const fence = await a.evaluate(async () => {
+    const c = window.cmusim;
+    const f = c.fence, pl = f.placement;
+    const [cx, cy] = pl.center;
+    const b = (pl.bearing * Math.PI) / 180;
+    // stand 1.4 m off the south face, looking at it (the can reaches 2.6 m from the eye)
+    const nx = Math.sin(b + Math.PI / 2), ny = Math.cos(b + Math.PI / 2);
+    const sx = cx + nx * 1.4, sy = cy + ny * 1.4;
+    const face = ((Math.atan2(-nx, -ny) * 180) / Math.PI + 360) % 360;
+    c.teleport(sx, sy, face);
+    c.__step(3);
+    const applied0 = f.sync.stats.applied, pending0 = f.sync.pendingCount;
+    f.tool.setEquipped(true);
+    // the swing must not fire while the can is out
+    c.player.setInput({ fire: true });
+    c.__step(20);
+    const swingBlocked = c.player.modeId === 'walk';
+    c.player.setInput(null);
+    const colours = [0xd62828, 0xf7b801, 0x1d4f91, 0x2a9d8f];
+    const yaw0 = c.camera.rotation.y;
+    for (let k = 0; k < 4; k++) {
+      f.tool.setColor(colours[k]);
+      f.tool.setSpraying(true);
+      for (let i = 0; i < 40; i++) {
+        c.camera.rotation.set(-0.5 - k * 0.04, yaw0 + 0.35 - (i / 40) * 0.7, 0, 'YXZ'); // third person: the camera is behind and above
+        c.__step(1);
+        f.update(1 / 30);
+      }
+      f.tool.setSpraying(false);
+      c.__step(8);
+    }
+    await new Promise((r) => setTimeout(r, 1500)); // server echo
+    c.__step(4);
+    const res = { swingBlocked, applied: f.sync.stats.applied - applied0, pending: f.sync.pendingCount, pending0, online: f.sync.online, stats: { ...f.sync.stats } };
+    return res;
+  });
+  check('fence: the can blocks the swing button', fence.swingBlocked);
+  check('fence: sprayed strokes are applied', fence.applied >= 4, fence);
+  if (out) shots.push(await shot(a, 'play-fence.png'));
+  await a.evaluate(() => { window.cmusim.fence.tool.setEquipped(false); });
+
+  // ------------------------------------------------------------------ programs: nothing compiled after the loader
+  const progs = await a.evaluate(() => ({ atReady: window.cmusim.programsAtReady, now: window.cmusim.renderer.info.programs.length }));
+  check('programs: swing, buggy, fence compile nothing after load', progs.now === progs.atReady, progs);
+
+  // ------------------------------------------------------------------ multiplayer: a second client sees it all
+  let B = null;
+  if (mp) {
+    B = await openPage(browser, 'Tartan Walker');
+    const b = B.page;
+    await new Promise((r) => setTimeout(r, 2500));
+    const seen = await b.evaluate(() => window.cmusim.players.list().map((p) => p.name));
+    check('mp: the second client lists the first', seen.includes('Scotty'), { seen });
+    // A swings (held: the render loop keeps it swinging) near where B stands
+    await a.evaluate(() => {
+      const c = window.cmusim;
+      const x = 132, y = -332;
+      c.teleport(x, y, 272, false, c.__ground(x, y) + 14);
+      c.player.state.velocity.set(-10, 0, 0);
+      c.player.setInput({ fire: true, forward: 1 });
+      c.__step(400, () => c.swing.mode.phase !== 'swing');
+      c.player.setInput({ fire: true });
+      c.__social(0.2); // send now
+    });
+    await b.evaluate(() => { window.cmusim.teleport(150, -322, 272); });
+    await new Promise((r) => setTimeout(r, 3000));
+    const rs = await b.evaluate(() => {
+      const c = window.cmusim;
+      c.__step(3);
+      const p = c.players.list().find((q) => q.name === 'Scotty');
+      const slot = p && c.net.view.slots.get(p.id);
+      const webs = c.scene.getObjectByName('swing-fx:remote');
+      let ropes = 0;
+      webs?.traverse((o) => { if (o.name === 'swing-web' && o.geometry.drawRange.count > 0) ropes++; });
+      return { mode: p?.state.mode, anim: p?.anim, clip: slot?.avatar.anim, ropes };
+    });
+    check('mp: a remote swinger shows the swing clip and its web', rs.mode === 'swing' && rs.clip === 'swing' && rs.ropes === 1, rs);
+    if (out) shots.push(await shot(b, 'play-mp-swing.png'));
+    // A drives
+    await a.evaluate(() => {
+      const c = window.cmusim;
+      c.player.setInput(null); c.player.setMode(null);
+      c.teleport(150, -330, 272);
+      c.__step(3);
+      const h = c.buggies.spawnInFront('viper') ?? c.buggies.spawnBuggy({ x: 150, z: 336 }, Math.PI / 2, 'viper');
+      c.buggies.enter(h);
+      c.__step(3);
+      c.__social(0.2);
+    });
+    await new Promise((r) => setTimeout(r, 3000));
+    const rd = await b.evaluate(() => {
+      const c = window.cmusim;
+      c.__step(3);
+      const p = c.players.list().find((q) => q.name === 'Scotty');
+      const slot = p && c.net.view.slots.get(p.id);
+      return { mode: p?.state.mode, anim: p?.anim, remoteBuggies: c.buggies.remote.count, bodyShown: slot?.avatar.model.visible };
+    });
+    check('mp: a remote driver gets a buggy (its variant) and no standing body', rd.mode === 'drive' && rd.remoteBuggies === 1 && rd.bodyShown === false && rd.anim === 'drive-viper', rd);
+    await a.evaluate(() => { window.cmusim.buggies.exit(); });
+    // the Fence: B sees A's strokes (A painted above while online)
+    const fb = await b.evaluate(() => ({ applied: window.cmusim.fence.sync.stats.applied, loads: window.cmusim.fence.sync.stats.loads, online: window.cmusim.fence.sync.online }));
+    check('mp: the second client has the Fence paint', fb.online && fb.applied + fb.loads > 0, fb);
+    // race: A creates, B joins, A starts: both go to the grid in real buggies
+    await a.evaluate(() => { const c = window.cmusim.race.controller; c.send({ t: 'create', name: 'Scotty' }); });
+    await new Promise((r) => setTimeout(r, 1500));
+    const joined = await b.evaluate(() => {
+      const c = window.cmusim.race.controller;
+      const r = c.state?.races.find((x) => x.status === 'lobby' && !x.solo);
+      if (r) c.send({ t: 'join', race: r.id, name: 'Tartan Walker' });
+      return r?.id ?? null;
+    });
+    await new Promise((r) => setTimeout(r, 1500));
+    await a.evaluate((id) => { window.cmusim.race.controller.send({ t: 'start', race: id }); }, joined);
+    await new Promise((r) => setTimeout(r, 1500));
+    const grid = await Promise.all([a, b].map((pg) => pg.evaluate(() => {
+      const c = window.cmusim;
+      c.__step(2);
+      const r = c.race.controller.myRace();
+      return { phase: c.race.controller.phase, racers: r?.racers.length, status: r?.status, mode: c.player.modeId, driving: !!c.buggies.driving, held: c.buggies.driving?.body.held };
+    })));
+    check('race: two clients on the grid in real buggies, held for the countdown', grid.every((g) => g.phase === 'grid' && g.racers === 2 && g.mode === 'drive' && g.held), { a: grid[0], b: grid[1] });
+    if (out) shots.push(await shot(a, 'play-race-start.png'));
+    // go: wait out the countdown, then the pushers launch the buggy
+    await new Promise((r) => setTimeout(r, 5500));
+    const go = await a.evaluate(() => {
+      const c = window.cmusim, rc = c.race.controller;
+      let maxV = 0;
+      c.__step(240, () => { maxV = Math.max(maxV, Math.abs(c.buggies.driving?.body.v ?? 0)); });
+      return { phase: rc.phase, held: c.buggies.driving?.body.held, maxV: Math.round(maxV * 10) / 10, next: rc.next };
+    });
+    check('race: after the go the buggy is released and pushed off the line', go.phase === 'racing' && go.held === false && go.maxV > 2, go);
+    await Promise.all([a, b].map((pg) => pg.evaluate(() => window.cmusim.race.controller.leave())));
+    const left = await a.evaluate(() => ({ mode: window.cmusim.player.modeId, buggies: window.cmusim.buggies.buggies.length }));
+    check('race: leaving puts the player back on foot', left.mode === 'walk', left);
+    const progsB = await b.evaluate(() => ({ atReady: window.cmusim.programsAtReady, now: window.cmusim.renderer.info.programs.length }));
+    check('programs: remote webs and remote buggies compile nothing after load', progsB.now === progsB.atReady, progsB);
+  } else {
+    // offline race: a solo time trial on the grid
+    await a.evaluate(() => window.cmusim.race.controller.solo());
+    await new Promise((r) => setTimeout(r, 1000));
+    const g = await a.evaluate(() => { const c = window.cmusim; c.__step(2); return { phase: c.race.controller.phase, mode: c.player.modeId, held: c.buggies.driving?.body.held }; });
+    check('race: solo trial puts the player on the grid in a held buggy', g.phase === 'grid' && g.mode === 'drive' && g.held, g);
+    if (out) shots.push(await shot(a, 'play-race-start.png'));
+    await a.evaluate(() => window.cmusim.race.controller.leave());
+  }
+  const errs = [...A.errors, ...(B?.errors ?? [])];
+  check('no page errors', errs.length === 0, { errors: errs.slice(0, 5) });
+} catch (e) {
+  report.ok = false;
+  report.failures.push(`exception: ${e.message}`);
+} finally {
+  await browser?.close().catch(() => {});
+  server?.kill();
+  release(owner);
+}
+report.screenshots = shots.filter(Boolean);
+console.log(JSON.stringify(report, null, 1));
+process.exit(report.ok ? 0 : 1);

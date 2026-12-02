@@ -57,8 +57,13 @@ export class SprayTool {
     private sync: FenceSync,
     private author: string,
     private collider: () => ColliderLike | null | undefined,
+    /**
+     * where reach is measured from (the player's eye): in third person the camera sits metres behind the player, so
+     * the aim ray starts at the camera but the can only reaches REACH from the body. Absent: from the camera.
+     */
+    private reachFrom: (() => THREE.Vector3 | null) | null = null,
   ) {
-    this.raycaster.far = REACH;
+    this.raycaster.far = reachFrom ? REACH + 12 : REACH;
     const ring = new THREE.RingGeometry(0.82, 1, 40);
     this.cursor = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({
       color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, toneMapped: false,
@@ -130,7 +135,9 @@ export class SprayTool {
     this.raycaster.set(origin, dir);
     const hits = this.raycaster.intersectObject(this.fence, false);
     const h = hits[0];
-    if (!h || !h.uv || h.distance > REACH) return null;
+    if (!h || !h.uv) return null;
+    const from = this.reachFrom?.();
+    if ((from ? h.point.distanceTo(from) : h.distance) > REACH) return null;
     // something else in the way (a bench, a person-sized obstacle in the collider)?
     const col = this.collider();
     if (col) {

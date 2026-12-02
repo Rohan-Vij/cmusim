@@ -295,7 +295,7 @@ async function main() {
 
   // Expose a tiny API for automated screenshots / testing.
   const api: Record<string, unknown> = {
-    player, avatar: social.me, net: social.net, swing: play.swing, buggies: play.buggies, fence: play.fence, race: play.race,
+    player, avatar: social.me, net: social.net, play, swing: play.swing, buggies: play.buggies, fence: play.fence, race: play.race,
     /** systems the cinematic's own loop must still tick (src/cinematic/director.ts), and its real actors */
     frameHooks: [(dt: number) => play.update(dt)], cinematicActors: play.cinematicActors, players: social.net?.players ?? null, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
     perf: perf.api(), bench, benchResult: null, benchResults: null, stress: perf.stress,
