@@ -91,15 +91,17 @@ Terrain, buildings, models
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`.
 - `src/player.ts`: first-person controller (`Player`), walk and fly built in, other movement modes plug in. Implements
   `PlayerStateSource` (`getState()`), `registerMode(mode)` / `setMode(id | null)`, scripted input (`setInput()`, for
-  tests and camera paths) and `driveCamera` (false while another rig places the camera). Walking: acceleration and
-  braking, Shift sprint, C / Ctrl crouch, buffered jump with coyote time, 0.36 m step-up and snap-down (camera eased
-  over steps), 50° slope limit on meshes (60° on terrain) with sliding, ceilings, a landing dip and a light head bob
-  (`?nobob` turns it off).
+  tests and camera paths) and `driveCamera` (false while another rig places the camera). The physics is
+  `src/player/motor.ts` (`Motor`, its own chunk, loaded at construction; `player.ready`): acceleration and braking,
+  Shift sprint, C / Ctrl crouch, buffered jump with coyote time, 0.36 m step-up and snap-down (camera eased over
+  steps), 50° slope limit on meshes (60° on terrain) with sliding, ceilings and wedges, a landing dip and a light
+  head bob (`?nobob` turns it off), keyboard input and the movement-mode context. Until it loads the player stands
+  on the terrain.
 - `src/player/state.ts`: `PlayerState` / `PlayerStateSource`, the shared pose (feet, velocity, heading, pitch, grounded,
   mode, speed) that the avatar, minimap and multiplayer read. `src/player/modes.ts`: `MovementMode`, `ModeContext`
   (raycast, swept `collideCapsule`, `heightAt`) and `ModeInput`. `src/player/input.ts`: keyboard and mouse → `ModeInput`.
 - `src/physics/capsule.ts`: `CharacterWorld`, swept capsule collision against the `ColliderSet`, the terrain and tree
-  trunks. Moves are split into substeps of at most half the body radius, so nothing tunnels at any speed; walking uses a
+  trunks (part of the motor chunk). Moves are split into substeps of at most half the body radius, so nothing tunnels at any speed; walking uses a
   capsule lifted by the step height (lower things are climbed by the ground probe). `src/physics/trunks.ts`: tree trunks
   as cylinders in an 8 m hash (`TrunkSet`), loaded from `public/data/trees.json` when the collider is set.
 
@@ -263,12 +265,12 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **`SHADOW_<SLUG>`**: one opaque mesh, ≤ 3k triangles, no material. Built from `<SLUG>_MASSING` when it has
   meshes, otherwise from the opaque meshes ≥ 0.8 m. The runtime puts it on `SHADOW_PROXY_LAYER` only, and the
   visual meshes stop casting.
-- **`COLLIDER_<SLUG>`**: ≤ 8k triangles, no material, never rendered (`userData.collider = 'proxy'`). Built
-  from the render meshes minus detail (objects or collections with `cm_collide = 0`, and `*_DETAIL`
-  collections), planar-decimated, with small parts replaced by Z-rotated boxes. Known limit: a box (or any
-  convex stand-in) of a non-convex part such as a door surround fills its opening, so walk the entrances
-  (`player.update(1/30)` steps in `scripts/probe.mjs`) before shipping a kit collider; CIC and Hamburg Hall
-  stay on their pre-kit exports for that reason.
+- **`COLLIDER_<SLUG>`**: ≤ 8k triangles, no material, never rendered (`userData.collider = 'proxy'`). Built from every
+  render mesh, per loose part: facade relief (sticks thinner than 0.2 × 0.35 m that hug a larger surface: mullions,
+  frames, trims) is dropped, including in detail objects (`cm_collide = 0`, `*_DETAIL`), whose panels and projecting
+  parts still collide; the walk zone (4.5 m, else 3.2 / 2.6 m over the lidar terrain `REF_terrain`) stays exact
+  and only what is above it is decimated or boxed. Doorways, arcades and sidewalks under canopies keep their
+  openings (`node scripts/walk-audit.mjs` checks them). Whole small objects become boxes only as a last resort.
 - **`SIGN_<n>`**: signage panels kept as their own nodes, with glTF extras `{"text": "..."}`. A panel node (≤ 48
   triangles) gets the text drawn on its largest outward face by `src/render/text.ts`; a node with more triangles is
   taken to be modelled letters and is left as is. `data/signs.json` supplies the wording per slug and node when the

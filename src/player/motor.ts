@@ -212,7 +212,7 @@ export class Motor {
       // the terrain is a heightfield: never inside it. A rise taller than a step that the probe could not see
       // (a lidar cliff at a retaining wall) blocks like a wall.
       const t = world.heightAt(feet.x, feet.z);
-      if (t > Math.max(prev.y, feet.y) + STEP) {
+      if (t > Math.max(prev.y, feet.y) + STEP && prev.y >= world.heightAt(prev.x, prev.z) - 0.05) {
         feet.x = prev.x; feet.z = prev.z;
         v.x = 0; v.z = 0;
       } else if (feet.y < t) feet.y = t;
@@ -268,6 +268,7 @@ export class Motor {
       const c = this.contacts;
       c.wall = c.ceiling = c.trunk = false; c.push.set(0, 0, 0);
       this.world.resolve(feet, prev, FLY_SHAPE, c);
+      const resolvedY = feet.y;
       if (c.wall) ev.wall = true;
       if (c.ceiling) ev.ceiling = true;
       if (c.trunk) ev.trunk = true;
@@ -285,6 +286,11 @@ export class Motor {
       }
       const t = this.world.heightAt(feet.x, feet.z);
       if (feet.y < t) { feet.y = t; if (v.y < 0) v.y = 0; grounded = true; }
+      // wedged between a ceiling and the ground (a slab lower than the body): undo this substep
+      if (c.ceiling && feet.y > resolvedY + 0.01) {
+        feet.copy(prev);
+        v.set(0, Math.max(0, v.y), 0);
+      }
       ev.substeps++;
     }
     s.grounded = grounded;

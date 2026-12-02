@@ -94,18 +94,35 @@ export class CharacterWorld {
           _n.subVectors(this.prevCenter, _tri);
           if (_n.dot(_dir) < 0) _dir.negate();
           depth = r;
+          // walking into the edge of a flat surface (an eave at chest height): back off horizontally instead
+          if (!this.shape.vertical && Math.abs(_dir.y) >= 0.6) {
+            _n.y = 0;
+            const l = _n.length();
+            if (l > 1e-4) _dir.copy(_n).divideScalar(l);
+          }
         }
         if (!this.shape.vertical) {
           if (_dir.y < -0.6) {
             // a surface above (soffit, ceiling, underside of a stair): push down
             this.contacts.ceiling = true;
             _dir.set(0, -1, 0);
-            depth *= 1;
           } else {
             // walls and ledges taller than a step push sideways only
             _dir.y = 0;
-            const l = _dir.length();
-            if (l < 1e-4) return false;
+            let l = _dir.length();
+            if (l < 1e-4) {
+              // a floor-like surface inside the body above the step (the underside of a ramp or deck met from
+              // below): back off horizontally the way the body came, else down
+              _dir.subVectors(this.prevCenter, _tri);
+              _dir.y = 0;
+              l = _dir.length();
+              if (l < 1e-4) {
+                // moving straight up or down into it: out past its nearest edge (away from its middle)
+                _dir.set(_cap.x - (tri.a.x + tri.b.x + tri.c.x) / 3, 0, _cap.z - (tri.a.z + tri.b.z + tri.c.z) / 3);
+                l = _dir.length();
+              }
+              if (l < 1e-4) { _dir.set(0, -1, 0); l = 1; this.contacts.ceiling = true; }
+            }
             _dir.divideScalar(l);
             this.contacts.wall = true;
           }
