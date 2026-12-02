@@ -715,6 +715,26 @@
    "id": "t1820",
    "remove": true,
    "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.4 m into the 1.5 m crown (nearest 0.1 m from the trunk, at 2-7 m)"
+  },
+  {
+   "id": "t1432",
+   "r": 2.8,
+   "note": "hero clash with hall_of_the_arts (auto --fix): crown-deep: solid geometry 2.4 m into the 6.0 m crown (nearest 3.6 m from the trunk, at 4-14 m); crown shrunk"
+  },
+  {
+   "id": "t1442",
+   "r": 2.3,
+   "note": "hero clash with hall_of_the_arts (auto --fix): crown-graze: solid geometry 1.3 m into the 4.4 m crown (nearest 3.1 m from the trunk, at 4-14 m); crown shrunk"
+  },
+  {
+   "id": "t1454",
+   "r": 6.4,
+   "note": "hero clash with hall_of_the_arts (auto --fix): crown-graze: solid geometry 1.5 m into the 9.2 m crown (nearest 7.7 m from the trunk, at 4-14 m); crown shrunk"
+  },
+  {
+   "id": "t1462",
+   "remove": true,
+   "note": "hero clash with hall_of_the_arts (auto --fix): trunk-covered: hero geometry 4.1 m above the trunk base, tree 14.5 m tall; trunk-in-wall: solid geometry within the 0.54 m trunk radius below the fork; crown-deep: solid geometry 8.0 m into the 8.1 m crown (nearest 0.1 m from the trunk, at 4-14 m)"
   }
  ]
 }
