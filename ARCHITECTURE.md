@@ -89,7 +89,19 @@ Terrain, buildings, models
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`.
-- `src/player.ts`: first-person walk/fly controller, capsule collision against a BVH, terrain following.
+- `src/player.ts`: first-person controller (`Player`), walk and fly built in, other movement modes plug in. Implements
+  `PlayerStateSource` (`getState()`), `registerMode(mode)` / `setMode(id | null)`, scripted input (`setInput()`, for
+  tests and camera paths) and `driveCamera` (false while another rig places the camera). Walking: acceleration and
+  braking, Shift sprint, C / Ctrl crouch, buffered jump with coyote time, 0.36 m step-up and snap-down (camera eased
+  over steps), 50° slope limit on meshes (60° on terrain) with sliding, ceilings, a landing dip and a light head bob
+  (`?nobob` turns it off).
+- `src/player/state.ts`: `PlayerState` / `PlayerStateSource`, the shared pose (feet, velocity, heading, pitch, grounded,
+  mode, speed) that the avatar, minimap and multiplayer read. `src/player/modes.ts`: `MovementMode`, `ModeContext`
+  (raycast, swept `collideCapsule`, `heightAt`) and `ModeInput`. `src/player/input.ts`: keyboard and mouse → `ModeInput`.
+- `src/physics/capsule.ts`: `CharacterWorld`, swept capsule collision against the `ColliderSet`, the terrain and tree
+  trunks. Moves are split into substeps of at most half the body radius, so nothing tunnels at any speed; walking uses a
+  capsule lifted by the step height (lower things are climbed by the ground probe). `src/physics/trunks.ts`: tree trunks
+  as cylinders in an 8 m hash (`TrunkSet`), loaded from `public/data/trees.json` when the collider is set.
 
 Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/groundcover.ts`: ground class map (4096² RGBA8 over the whole terrain, ≈0.24 m/px: slot, pattern angle, exact
@@ -396,6 +408,11 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/shot.mjs`: headless screenshot of a URL query (render-locked).
 - `scripts/sign-shots.mjs`: eye-level screenshots of the signs with text, one headless session (render-locked).
 - `scripts/probe.mjs`: run JS in the headless app and print JSON (render-locked).
+- `scripts/walk-audit.mjs`: the clipping audit. Stepped walks, runs and flights (`player.update(1/30)`) into every hero,
+  nearby procedural buildings, landscape walls, objects, steps and ramps, bridges and tree trunks, plus the covered
+  passages (the Purnell arcade); prints a table of tunnelling, visual-shell crossings, enclosed ends, under-terrain
+  ends and trunk hits, exit 1 on any. `--map x,y,w,h` prints a clearance map. Its in-page half is
+  `scripts/walk-audit.page.js` (imported through a Vite dev server it starts itself unless given `--port`).
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).
