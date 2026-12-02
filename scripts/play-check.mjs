@@ -253,6 +253,42 @@ try {
   check('buggy: getting out returns to walking with a level camera', exited.mode === 'walk' && !exited.owns && exited.roll < 1e-6 && exited.up === 1 && exited.avatarShown, exited);
 
   // ------------------------------------------------------------------ the Fence: spray it (offline or online)
+  // aiming: every aim whose crosshair ray lands on the paint within reach gets the cursor (the Fence's own collision
+  // body is not "in the way"), and in third person an ordinary look at the Fence (pitch 0 .. -0.4) reaches it too
+  const aimSweep = await a.evaluate(() => {
+    const c = window.cmusim;
+    const f = c.fence, pl = f.placement;
+    const [cx, cy] = pl.center;
+    const b = (pl.bearing * Math.PI) / 180;
+    const nx = Math.sin(b + Math.PI / 2), ny = Math.cos(b + Math.PI / 2);
+    c.teleport(cx + nx * 1.6, cy + ny * 1.6, ((Math.atan2(-nx, -ny) * 180) / Math.PI + 360) % 360);
+    c.__step(3);
+    f.tool.setEquipped(true);
+    const yaw0 = c.camera.rotation.y;
+    const V3 = c.camera.position.constructor, rc = new f.tool.raycaster.constructor();
+    const eye = c.player.eye(new V3());
+    let onPaint = 0, rejected = 0, level = 0, levelHit = 0;
+    const blocks = [];
+    for (let p = 0; p >= -0.9; p -= 0.05) {
+      for (let y = -0.4; y <= 0.4001; y += 0.1) {
+        c.camera.rotation.set(p, yaw0 + y, 0, 'YXZ');
+        c.__step(1);
+        f.update(1 / 60);
+        const o = c.camera.getWorldPosition(new V3()), d = c.camera.getWorldDirection(new V3());
+        rc.set(o, d);
+        const h = rc.intersectObject(f.mesh, false)[0];
+        if (h && h.point.distanceTo(c.player.eye(eye)) <= 2.6) {
+          onPaint++;
+          if (!f.tool.hit) { rejected++; if (blocks.length < 3) blocks.push({ p: +p.toFixed(2), y: +y.toFixed(2) }); }
+        }
+        if (p > -0.41 && Math.abs(y) < 0.25) { level++; if (f.tool.hit) levelHit++; }
+      }
+    }
+    f.tool.setEquipped(false);
+    return { onPaint, rejected, blocks, level, levelHit };
+  });
+  check('fence: no aim at the paint within reach is refused (own collision body skipped)', aimSweep.onPaint > 20 && aimSweep.rejected === 0, aimSweep);
+  check('fence: third person, a level look at the Fence reaches it', aimSweep.levelHit >= aimSweep.level * 0.6, aimSweep);
   const fence = await a.evaluate(async () => {
     const c = window.cmusim;
     const f = c.fence, pl = f.placement;

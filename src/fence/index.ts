@@ -242,6 +242,7 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
     toWorld: (x, y, z, out = new THREE.Vector3()) => out.set(x, y, z).applyMatrix4(group.matrixWorld),
     update(dt: number) {
       tool.update(dt);
+      if (tool.equipped) panel?.setAim(!!tool.hit);
       atlas.update();
     },
     paint(op: StrokeOp) { sync.paint(op); atlas.update(); },

@@ -17,8 +17,15 @@ import { NOZZLES, PALETTE } from './ui';
 export const REACH = 2.6;
 const FLUSH_S = 0.2;
 const MIST = 64;
+/** third person: when the crosshair ray passes over the Fence, the can also tries the view tilted down this much (rad) */
+const AIM_DROP = 0.35;
+/** the Fence's own collision body (src/fence/index.ts adds it to the player's ColliderSet): never "in the way" */
+const FENCE_BODY = 'fence';
 
-interface ColliderLike { raycastFirst(ray: THREE.Ray, side?: THREE.Side, near?: number, far?: number): { distance: number } | null }
+interface ColliderLike {
+  raycastFirst(ray: THREE.Ray, side?: THREE.Side, near?: number, far?: number, filter?: (id: string) => boolean): { distance: number } | null;
+}
+const notFence = (id: string) => id !== FENCE_BODY;
 
 export interface SprayHit { point: THREE.Vector3; normal: THREE.Vector3; x: number; y: number; island: number; distance: number }
 
@@ -124,11 +131,39 @@ export class SprayTool {
     this.onChange?.();
   }
 
-  /** aim from the camera through the crosshair */
+  private readonly aimO = new THREE.Vector3();
+  private readonly aimD = new THREE.Vector3();
+  private readonly eyeD = new THREE.Vector3();
+  private readonly axis = new THREE.Vector3();
+
+  /**
+   * Aim from the camera through the crosshair. In third person (reachFrom) the camera sits metres behind and above
+   * the player, so at an ordinary pitch its ray passes over the 1.2 m Fence: then the can aims from the eye, first
+   * at what the crosshair points at, then along the view tilted down by AIM_DROP. The cursor ring shows the result.
+   */
   aim(): SprayHit | null {
-    this.camera.getWorldPosition(this.ray.origin);
-    this.camera.getWorldDirection(this.ray.direction);
-    return this.aimRay(this.ray.origin, this.ray.direction);
+    const o = this.camera.getWorldPosition(this.aimO);
+    const d = this.camera.getWorldDirection(this.aimD);
+    const direct = this.aimRay(o, d);
+    if (direct || !this.reachFrom) return direct;
+    const eye = this.reachFrom();
+    if (!eye) return null;
+    // 1. from the eye toward the crosshair's target (what the camera ray hits, else a point 40 m out)
+    let far = 40;
+    const col = this.collider();
+    if (col) {
+      this.ray.origin.copy(o); this.ray.direction.copy(d);
+      const t = col.raycastFirst(this.ray, THREE.DoubleSide, 0, far);
+      if (t) far = t.distance;
+    }
+    const e = this.eyeD.copy(o).addScaledVector(d, far).sub(eye).normalize();
+    const toTarget = this.aimRay(eye, e);
+    if (toTarget) return toTarget;
+    // 2. from the eye along the view, tilted down
+    const right = this.axis.crossVectors(d, this.camera.up).normalize();
+    if (right.lengthSq() < 1e-6) return null;
+    e.copy(d).applyAxisAngle(right, -AIM_DROP);
+    return this.aimRay(eye, e);
   }
 
   aimRay(origin: THREE.Vector3, dir: THREE.Vector3): SprayHit | null {
@@ -142,7 +177,8 @@ export class SprayTool {
     const col = this.collider();
     if (col) {
       this.ray.origin.copy(origin); this.ray.direction.copy(dir);
-      const block = col.raycastFirst(this.ray, THREE.DoubleSide, 0, h.distance);
+      // (the Fence's own collision body sits 0.1-0.27 m in front of the paint: skip it)
+      const block = col.raycastFirst(this.ray, THREE.DoubleSide, 0, h.distance, notFence);
       if (block && block.distance < h.distance - 0.05) return null;
     }
     const x = h.uv.x * ATLAS_W, y = h.uv.y * ATLAS_H;

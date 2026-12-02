@@ -38,7 +38,10 @@ const CSS = `
 #fence-panel .sz.on { opacity: 1; }
 #fence-panel .hint { opacity: 0.7; padding-left: 6px; border-left: 1px solid rgba(255,255,255,0.15); white-space: nowrap; }
 #fence-panel .net { opacity: 0.55; font-size: 11px; }
+#fence-panel .hint.warn { opacity: 1; color: #ffd37a; }
 `;
+
+const HINT = 'hold left mouse to spray · 1–9 colour · [ ] nozzle · P put the can away';
 
 export interface PanelState { color: number; custom: number; size: number; online: boolean }
 
@@ -49,6 +52,7 @@ export class SprayPanel {
   private input: HTMLInputElement;
   private sizes: HTMLSpanElement[] = [];
   private net: HTMLSpanElement;
+  private hint: HTMLSpanElement;
 
   constructor(private onColor: (c: number, custom: boolean) => void, private onSize: (i: number) => void) {
     if (!document.getElementById('fence-css')) {
@@ -92,9 +96,9 @@ export class SprayPanel {
       sizes.appendChild(s);
     });
     el.appendChild(sizes);
-    const hint = document.createElement('span');
+    const hint = (this.hint = document.createElement('span'));
     hint.className = 'hint';
-    hint.textContent = 'hold left mouse to spray · 1–9 colour · [ ] nozzle · P put the can away';
+    hint.textContent = HINT;
     el.appendChild(hint);
     this.net = document.createElement('span');
     this.net.className = 'net';
@@ -103,6 +107,15 @@ export class SprayPanel {
   }
 
   set visible(v: boolean) { this.el.hidden = !v; }
+
+  private aimOff: boolean | null = null;
+  /** the can points at nothing paintable (no cursor ring): say where to look */
+  setAim(onFence: boolean): void {
+    if (this.aimOff === !onFence) return;
+    this.aimOff = !onFence;
+    this.hint.textContent = onFence ? HINT : "look at the Fence, within arm's reach (the ring shows where it paints) · P put the can away";
+    this.hint.classList.toggle('warn', !onFence);
+  }
 
   render(s: PanelState): void {
     PALETTE.forEach((p, i) => this.swatches[i].classList.toggle('on', p.c === s.color));
