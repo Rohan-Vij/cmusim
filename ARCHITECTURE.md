@@ -260,6 +260,34 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported lazily
 - Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
   `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
 
+Movement modes (Phase D2; each a `MovementMode` for the D1 player controller, in its own lazily loaded chunk)
+- `src/movement/swing/index.ts`: web swinging, loaded with `import('./movement/swing')`. `createSwing({ scene, trees?,
+  host?, buttons? })` adds the web renderer to the scene, builds tree-crown anchors from `trees.json` records and
+  registers the mode with the controller (`host.registerMode`, `host.setMode(null)` on landing); returns `{ mode, fx }`.
+- `src/movement/swing/mode.ts`: `SwingMode` (id `'swing'`). While walking, the controller asks `mode.wants(ctx)` each
+  frame and switches to it when the swing button finds an anchor (or the zip button a target); a press with nothing in
+  reach does nothing. Phases free / firing / swing / zip / wall. Rope = one-sided distance constraint on the hand,
+  solved in substeps of ≤ 0.2 m, each swept by leading rays plus `ctx.collideCapsule` (no tunnelling at 40 m/s);
+  gravity ×1.35 falling and ×2.3 on the rope, quadratic drag, swing assist, speed caps, ground-clearance reel, jump boost at the
+  bottom, auto-chain while held, wall cling, web zip with perch. Writes `ctx.state` (mode `'swing'`); exposes
+  `anim` (`swing` / `jump` / `fall` / `idle`) for the avatar and `hints {fovOffset, lead, distanceScale, intensity}`
+  for the third-person camera (the mode never moves the camera).
+- `src/movement/swing/anchors.ts`: auto-aim. A 10 × 9 ray fan ahead and above against the colliders plus tree crowns
+  (`AnchorPoints`, line of sight checked), scored for 12–40 m ahead, near the travel line, 30–60° up, 15–60 m away,
+  walls alongside over walls across; nothing above the hand → no anchor. `findZipTarget()` for the zip / perch.
+- `src/movement/swing/fx.ts`: `SwingFx`, the web (a camera-facing ribbon of 14 segments with sag, `swing-web`) and
+  the anchor puffs; one transparent MeshBasicMaterial program, no shadows, no per-frame allocation, group
+  `swing-fx` (`userData.dynamic`). Add it before the warm-up so its program compiles in the loader.
+- `src/movement/swing/tuning.ts`: every constant (`SWING`). `src/movement/swing/contracts.ts`: local copies of the
+  D1 contracts (`PlayerState`, `ModeInput`, `ModeContext`, `MovementMode`), to be replaced by re-exports of
+  D1's `player/state.ts` / `player/modes.ts` once they land. `src/movement/swing/harness.ts`: a `ModeContext` over any
+  `Collider` and height function (tests, and the in-app probe before D1).
+- Tests: `src/movement/swing/test/scenarios.ts` (fixed-step `Sim` with per-frame clip checks, the scenarios),
+  `src/movement/swing/test/worlds.ts` (synthetic downtown; campus massing from `public/data/buildings.json` + lidar
+  terrain), `src/movement/swing/test/node.ts` (entry bundled and run by `node src/movement/swing/test/run.mjs`),
+  `src/movement/swing/test/inapp.ts` (the same scenarios on the app's real colliders, and staged third-person
+  views; driven by `node src/movement/swing/test/shots.mjs --port <p>` against a dev server).
+
 Dev tools
 - `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
   crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.
@@ -514,6 +542,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
     `npm run test:server` checks the server and client end to end.
 12. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
     (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
+12. Movement modes (Phase D2) load as their own chunks and register with the D1 controller before the warm-up:
+    `const swing = (await import('./movement/swing')).createSwing({ scene, trees: data.trees, host: player })`, then
+    while no mode is active `if (swing.mode.wants(ctx)) player.setMode('swing')`; the avatar plays `swing.mode.anim`
+    and the third-person camera adds `swing.mode.hints`. `node src/movement/swing/test/run.mjs` must pass.
 
 ## Tooling
 
