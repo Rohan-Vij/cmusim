@@ -3,7 +3,7 @@
  * time of day + time speed, current conditions and last sync. Never keeps keyboard focus,
  * so walking controls keep working; opening it with T releases the mouse.
  */
-import { env } from '../env';
+import { env, fahrenheit } from '../env';
 import { nyWallClock } from './astro';
 import { MODES, PRESETS, type WeatherMode } from './weather';
 import type { Atmosphere } from './index';
@@ -116,7 +116,7 @@ export class WeatherPanel {
   refresh() {
     const a = this.atm;
     if (!this.q) return;
-    const temp = env.temperatureC != null ? `${Math.round(env.temperatureC)}°` : '–';
+    const temp = env.temperatureC != null ? `${fahrenheit(env.temperatureC)}°` : '–';
     const night = env.night > 0.6;
     const iconMode: WeatherMode = a.mode;
     const iconSvg = night && (iconMode === 'clear') ? svg('<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>') : svg(ICONS[iconMode]);
@@ -127,7 +127,7 @@ export class WeatherPanel {
     if (!this.open) return;
 
     this.q('[data-k=icon]').innerHTML = iconSvg;
-    this.q('[data-k=temp]').textContent = env.temperatureC != null ? `${Math.round(env.temperatureC)}°C` : '–';
+    this.q('[data-k=temp]').textContent = env.temperatureC != null ? `${fahrenheit(env.temperatureC)}°F` : '–';
     this.q('[data-k=cond]').textContent = cond;
     let sync = 'Manual';
     if (a.live) {
@@ -137,7 +137,7 @@ export class WeatherPanel {
         const mins = Math.floor((Date.now() - a.liveData.fetchedAt) / 60000);
         sync = `Live · synced ${mins < 1 ? 'just now' : `${mins} min ago`} · wind ${a.liveData.windSpeed.toFixed(0)} m/s`;
       }
-    } else if (a.liveData) sync = `Manual · live is ${a.liveData.description.toLowerCase()}, ${Math.round(a.liveData.temperatureC)}°C`;
+    } else if (a.liveData) sync = `Manual · live is ${a.liveData.description.toLowerCase()}, ${fahrenheit(a.liveData.temperatureC)}°F`;
     this.q('[data-k=sync]').textContent = sync;
 
     this.panel.querySelectorAll<HTMLButtonElement>('[data-live]').forEach((b) => b.classList.toggle('on', (b.dataset.live === '1') === a.live));

@@ -60,7 +60,7 @@ export interface EnvState {
   night: number;
   /** suggested tone-mapping exposure */
   exposure: number;
-  /** human-readable state for the HUD, e.g. "Live: Light rain, 7°C" */
+  /** human-readable state for the HUD, e.g. "Live: Light rain, 45°F" */
   label: string;
   /** air temperature °C, if known */
   temperatureC: number | null;
@@ -90,6 +90,9 @@ export interface EnvState {
 export type WeatherMode =
   | 'clear' | 'partly_cloudy' | 'overcast' | 'fog' | 'drizzle' | 'rain'
   | 'thunderstorm' | 'sleet' | 'snow' | 'blizzard';
+
+/** °C (the simulation's unit) -> whole °F for display */
+export const fahrenheit = (c: number) => Math.round(c * 1.8 + 32);
 
 export const env: EnvState = {
   time: new Date(),

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { env, envUniforms } from '../env';
+import { env, envUniforms, fahrenheit } from '../env';
 import { dirFromAzEl, moonPosition, nyToUtc, nyWallClock, starMatrix, sunPosition, type MoonInfo, type SkyPos } from './astro';
 import { Lightning } from './lightning';
 import { makeCloudNoiseAsync } from './noise';
@@ -369,7 +369,7 @@ export class Atmosphere {
       const name = this.live
         ? (this.liveData ? this.liveData.description : this.liveStatus === 'error' ? 'Clear (offline)' : 'Syncing…')
         : PRESETS[this.mode].name;
-      env.label = `Weather: ${this.live ? 'Live · ' : ''}${name}, ${tRound}°C`;
+      env.label = `Weather: ${this.live ? 'Live · ' : ''}${name}, ${fahrenheit(temp)}°F`;
     }
 
     this.ui?.tick(dt);
