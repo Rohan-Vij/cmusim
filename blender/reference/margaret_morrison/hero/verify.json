@@ -1,0 +1,170 @@
+{
+ "cells_compared": 486,
+ "roof_residual_median_abs": 0.117,
+ "roof_residual_p95_abs": 0.51,
+ "roof_bias_median": -0.107,
+ "iou_lidar": 0.7546,
+ "iou_osm": 0.8655,
+ "iou_lidar_tolerant": 0.8315,
+ "cells_lidar_only_beyond_1m": 555,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   307.0,
+   -327.0
+  ],
+  [
+   316.0,
+   -315.0
+  ],
+  [
+   321.0,
+   -301.0
+  ],
+  [
+   324.0,
+   -298.0
+  ],
+  [
+   326.0,
+   -286.0
+  ],
+  [
+   328.0,
+   -275.0
+  ],
+  [
+   331.0,
+   -280.0
+  ],
+  [
+   334.0,
+   -260.0
+  ],
+  [
+   342.0,
+   -261.0
+  ],
+  [
+   352.0,
+   -354.0
+  ],
+  [
+   357.0,
+   -285.0
+  ],
+  [
+   366.0,
+   -354.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 37.74,
+ "dsm_max_in_footprint": 37.7,
+ "worst_cells": [
+  [
+   329.0,
+   -334.0,
+   34.46,
+   35.59
+  ],
+  [
+   342.0,
+   -280.0,
+   35.43,
+   36.37
+  ],
+  [
+   343.0,
+   -278.0,
+   35.91,
+   36.83
+  ],
+  [
+   347.0,
+   -284.0,
+   36.03,
+   36.89
+  ],
+  [
+   329.0,
+   -333.0,
+   34.6,
+   35.4
+  ],
+  [
+   347.0,
+   -279.0,
+   36.13,
+   36.86
+  ],
+  [
+   340.0,
+   -282.0,
+   36.15,
+   36.85
+  ],
+  [
+   339.0,
+   -285.0,
+   35.93,
+   36.59
+  ],
+  [
+   347.0,
+   -282.0,
+   35.78,
+   36.42
+  ],
+  [
+   362.0,
+   -329.0,
+   35.36,
+   35.95
+  ],
+  [
+   346.0,
+   -282.0,
+   35.94,
+   36.52
+  ],
+  [
+   325.0,
+   -336.0,
+   35.58,
+   36.14
+  ],
+  [
+   346.0,
+   -287.0,
+   35.96,
+   36.52
+  ],
+  [
+   342.0,
+   -281.0,
+   36.0,
+   36.55
+  ],
+  [
+   348.0,
+   -283.0,
+   36.19,
+   36.74
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\margaret_morrison\\ref.json",
+ "iou_waiver": "trees against the west/north/east faces and the tree canopy over the plaza north of the studio wing (not MMCH); 0 model-only cells, residual median 0.12 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8315 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "margaret_morrison",
+ "command": "verify"
+}

@@ -1,0 +1,115 @@
+{
+ "slug": "margaret_morrison",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\margaret_morrison.blend",
+ "collection": "MARGARET_MORRISON",
+ "children": [
+  "MARGARET_MORRISON_MASSING",
+  "MARGARET_MORRISON_FACADE_SOUTH",
+  "MARGARET_MORRISON_RAIL_DETAIL",
+  "MARGARET_MORRISON_EAVE_DETAIL",
+  "MARGARET_MORRISON_FACADE_NORTH",
+  "MARGARET_MORRISON_FACADE_WEST",
+  "MARGARET_MORRISON_FACADE_EAST",
+  "MARGARET_MORRISON_ROOFS",
+  "MARGARET_MORRISON_IW_DETAIL",
+  "MARGARET_MORRISON_PILASTER_DETAIL"
+ ],
+ "objects": 400,
+ "meshObjects": 400,
+ "triangles": 47955,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_CopperPatina",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalRoof",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_TerraCotta",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5",
+  "SIGN_6",
+  "SIGN_9",
+  "SIGN_7",
+  "SIGN_8"
+ ],
+ "proxies": {
+  "SHADOW_MARGARET_MORRISON": {
+   "name": "SHADOW_MARGARET_MORRISON",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 48,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1466,
+   "usedObjects": 48,
+   "boxedObjects": 0,
+   "tris": 1466,
+   "ok": true
+  },
+  "COLLIDER_MARGARET_MORRISON": {
+   "name": "COLLIDER_MARGARET_MORRISON",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 400,
+   "usedObjects": 400,
+   "boxedObjects": 0,
+   "parts": 3013,
+   "reliefParts": 1595,
+   "droppedFaces": 6725,
+   "trisAfterRelief": 32810,
+   "smallObjects": "upper decimated",
+   "planarTris": 32810,
+   "partSteps": [],
+   "walkZoneTris": 6441,
+   "upperTris": 8992,
+   "walkZoneM": 4.5,
+   "tris": 15433,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 47955,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "MARGARET_MORRISON_MASSING",
+   "ok": true
+  },
+  "SHADOW_MARGARET_MORRISON": {
+   "value": 1466,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_MARGARET_MORRISON": {
+   "value": 15433,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "margaret_morrison",
+  "osm": "way/27591314",
+  "name": "Margaret Morrison Carnegie Hall",
+  "model": "models/margaret_morrison.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "tech-st-axis",
+      "x": 334.5,
+      "y": -364.7,
+      "heading": 15,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Tech St on the court axis: the three-arch arcade with paired columns and balustrade, the pavilions, the bar's three dormers and the hipped wings"
+    },
+    {
+      "name": "court-inscription",
+      "x": 340.8,
+      "y": -342,
+      "heading": 195,
+      "pitch": 22,
+      "alt": 0,
+      "note": "Inside the rotunda court, looking south at the arcade's inner frieze and its inscription panels"
+    },
+    {
+      "name": "tennis-court-walk",
+      "x": 307.1,
+      "y": -277.2,
+      "heading": 115,
+      "pitch": 15,
+      "alt": 0,
+      "note": "Tennis-court walk: the studio wing's west face with the paired giant-order pilasters, the copper eave and the Intelligent Workplace glazing on the roof"
+    },
+    {
+      "name": "studio-ne",
+      "x": 388.7,
+      "y": -263.5,
+      "heading": 240,
+      "pitch": 12,
+      "alt": 0,
+      "note": "North-east of the studio wing: the north end with its tall two-storey bays, the glazed north gable and the IW band"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8315,
+    "roofMedian": 0.117,
+    "tris": 47865,
+    "calls": 16,
+    "kb": 1139.4,
+    "iouWaiver": "trees against the west/north/east faces and the tree canopy over the plaza north of the studio wing (not MMCH); 0 model-only cells, residual median 0.12 m"
+  },
+  "sources": [
+    "https://www.cmu.edu/125/stories/womens-education.html",
+    "https://www.hmdb.org/m.asp?m=263375",
+    "https://www.pghcitypaper.com/?p=23082",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Hand-built: Hornbostel-era campus building of the Margaret Morrison Carnegie School for Women (school opened 1906; the studio wing's rooftop Intelligent Workplace is later). Rotunda court with a three-arch arcade, banded terra-cotta, an inscription round the court frieze (wording from the published text, read west to east on the north wall then east to west round the ring; placement of the ring phrases follows a court photosphere and is not confirmed by a frontal photo), giant-order pilasters on the tennis-court face, three dormers on the bar, glazed IW on the studio wing. Massing fitted to the 2024 USGS lidar."
+}
