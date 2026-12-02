@@ -51,10 +51,11 @@ export class RemotePlayers implements PlayersSource {
     if (existing) {
       existing.player.name = r.name;
       existing.player.costume = r.costume;
+      if (r.uid) existing.player.uid = r.uid;
     } else {
       this.map.set(id, {
         player: {
-          id, name: r.name, costume: r.costume, anim: 'idle',
+          id, uid: r.uid, name: r.name, costume: r.costume, anim: 'idle',
           state: {
             position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, pitch: 0,
             grounded: true, mode: 'walk', speed: 0,

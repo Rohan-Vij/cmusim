@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Course, fmtTime, standings, type Race, type RaceOp, type RaceState } from './core';
+import { Course, fmtTime, RACE, standings, type Race, type RaceOp, type RaceState } from './core';
 import type { BuggyHandle, PlayersSource, SharedStateClient, SpawnBuggy } from './contracts';
 import { RaceHud, type SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
@@ -135,6 +135,9 @@ export class RaceController {
     });
     const offs = [listen(this.local)];
     if (this.shared) offs.push(listen(this.shared));
+    // the server refuses ops that change nothing, a full race list, too many races from one IP, too many ops: say so
+    const rej = (this.shared as { onReject?(cb: (key: string, code: string, req?: number) => void): () => void } | null)?.onReject;
+    if (rej) offs.push(rej.call(this.shared, (key, code) => { if (key === 'race') this.onReject(code); }));
     this.unsub = () => { for (const off of offs) off(); };
     this.wasOnline = this.online;
     this.onState();
@@ -143,7 +146,16 @@ export class RaceController {
   /** online at the last state change: a flip (socket up or down) re-renders from the other store */
   private wasOnline = false;
 
-  private send(op: RaceOp) { this.store.send('race', op); }
+  private lastOp: RaceOp | null = null;
+  private send(op: RaceOp) { this.lastOp = op; this.store.send('race', op); }
+
+  private onReject(code: string) {
+    const t = this.lastOp?.t;
+    if (code === 'rate') this.hud.toast('Too many race actions at once: try again in a moment', 3000);
+    else if (t === 'create') this.hud.toast(`Can't open a race: the list is full (${RACE.maxRaces} live races) or this network hosts ${RACE.maxRacesPerIp} already`, 4000);
+    else if (t === 'join') this.hud.toast("Can't join: that race started, filled up or closed", 3000);
+    else if (t === 'start') this.hud.toast('Only the host can start, and only from the lobby', 3000);
+  }
 
   /** My race: the live one I'm in, else the most recent finished one I was in. */
   myRace(): Race | null {
@@ -197,7 +209,11 @@ export class RaceController {
     const race = this.myRace();
     if (race && race.id !== this.raceId && race.status !== 'finished') this.raceId = race.id;
     // a solo time trial starts as soon as it exists
-    if (race && race.solo && race.status === 'lobby' && race.host === this.me) this.send({ t: 'start', race: race.id });
+    // (once per race: a second start would be refused as a no-op)
+    if (race && race.solo && race.status === 'lobby' && race.host === this.me && !this.autoStarted.has(`${this.online}:${race.id}`)) {
+      this.autoStarted.add(`${this.online}:${race.id}`);
+      this.send({ t: 'start', race: race.id });
+    }
     const r = this.myRace();
     // only while still in it: a racer who left (DNF), was disqualified or finished stays out of the running race
     const mine = r?.racers.find((x) => x.id === this.me);
@@ -373,11 +389,13 @@ export class RaceController {
   }
 
   private goFlash = 0;
+  /** solo trials this client already sent 'start' for (store:race id) */
+  private readonly autoStarted = new Set<string>();
   /** races this client left (never put back on their grid) */
   private readonly left = new Set<string>();
 
   private remoteProgress(id: string): number | undefined {
-    const rp = this.players?.list().find((p) => p.id === id);
+    const rp = this.players?.list().find((p) => (p.uid ?? p.id) === id);
     if (!rp) return undefined;
     const p = rp.state.position;
     return this.course.project(p.x, -p.z).s;

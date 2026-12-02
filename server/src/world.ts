@@ -1,7 +1,8 @@
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { WebSocket } from 'ws';
 import {
   ANIM_MAX, CLIENT_SEND_HZ, CLOSE, COSTUME_MAX, INTEREST_RADIUS, PROTOCOL_VERSION, SERVER_TICK_HZ, STATE_LEN,
-  sanitizeName, sanitizeToken, validKey, validState, type Limits, type RosterEntry, type StateTuple,
+  sanitizeName, sanitizeToken, validKey, validSessionToken, validState, type Limits, type RosterEntry, type StateTuple,
 } from '../../src/net/protocol.ts';
 import { TokenBucket } from './limits.ts';
 import type { ClientInfo, SharedStore, Subscriber } from './store.ts';
@@ -19,6 +20,8 @@ export interface WorldOptions {
   teleportEveryMs: number;
   helloTimeoutMs: number;
   heartbeatMs: number;
+  /** a shared-state member (racer) not connected for this long is removed from what it holds (store.sweep) */
+  memberGraceMs: number;
   log: (msg: string) => void;
 }
 
@@ -33,6 +36,7 @@ export const DEFAULT_WORLD: WorldOptions = {
   teleportEveryMs: 2000,
   helloTimeoutMs: 5000,
   heartbeatMs: 10000,
+  memberGraceMs: 30000,
   log: () => {},
 };
 
@@ -79,11 +83,16 @@ export class World {
   readonly opts: WorldOptions;
   readonly store: SharedStore;
   private readonly conns = new Map<number, Conn>();
-  private nextId = 1;
+  // connection ids start at a random point: never handed out twice across restarts (ops are stamped with uids,
+  // but a fresh id per server lifetime also keeps logs and player lists unambiguous)
+  private nextId = randomInt(1, 1_000_000_000);
   private tick = 0;
   private readonly t0 = performance.now();
   private tickTimer: ReturnType<typeof setInterval>;
   private beatTimer: ReturnType<typeof setInterval>;
+  private sweepTimer: ReturnType<typeof setInterval>;
+  /** uid -> when its last connection closed (performance.now()) */
+  private readonly goneAt = new Map<string, number>();
   /** counters for /health and tests */
   readonly stats = { joins: 0, leaves: 0, rejectedStates: 0, rateDrops: 0, kicked: 0, snapshotsSent: 0, bytesOut: 0 };
 
@@ -93,6 +102,21 @@ export class World {
     this.store = store;
     this.tickTimer = setInterval(() => this.step(), 1000 / SERVER_TICK_HZ);
     this.beatTimer = setInterval(() => this.heartbeat(), this.opts.heartbeatMs);
+    this.sweepTimer = setInterval(() => this.sweep(), Math.max(1000, Math.min(15000, this.opts.memberGraceMs / 2)));
+    this.sweepTimer.unref?.();
+  }
+
+  /** a member is around when connected, or gone (or unseen since startup) for less than memberGraceMs */
+  private present(uid: string, now = performance.now()): boolean {
+    for (const c of this.conns.values()) if (c.joined && c.info.uid === uid) return true;
+    return now - (this.goneAt.get(uid) ?? this.t0) < this.opts.memberGraceMs;
+  }
+
+  /** Drop the places (racers, lobby hosts) of identities that went away; called periodically. */
+  sweep(): number {
+    const now = performance.now();
+    for (const [uid, at] of this.goneAt) if (now - at > this.opts.memberGraceMs * 4) this.goneAt.delete(uid);
+    return this.store.sweep((uid) => this.present(uid, now));
   }
 
   get limits(): Limits {
@@ -113,7 +137,12 @@ export class World {
 
   roster(): RosterEntry[] {
     const out: RosterEntry[] = [];
-    for (const c of this.conns.values()) if (c.joined) out.push(c.costume ? { id: c.id, name: c.info.name, costume: c.costume } : { id: c.id, name: c.info.name });
+    for (const c of this.conns.values()) {
+      if (!c.joined) continue;
+      const e: RosterEntry = { id: c.id, name: c.info.name, uid: c.info.uid };
+      if (c.costume) e.costume = c.costume;
+      out.push(e);
+    }
     return out;
   }
 
@@ -145,6 +174,7 @@ export class World {
   close(): void {
     clearInterval(this.tickTimer);
     clearInterval(this.beatTimer);
+    clearInterval(this.sweepTimer);
     for (const c of this.conns.values()) {
       try { c.ws.close(CLOSE.shutdown, 'server shutting down'); } catch { /* ignore */ }
     }
@@ -227,13 +257,24 @@ export class World {
     }
     c.info.name = sanitizeName(m.name) || `Guest ${c.id}`;
     c.costume = sanitizeToken(m.costume, COSTUME_MAX, '') || undefined;
+    // identity: the session token this client was given before (a reconnect, a reload, a server restart) keeps its
+    // uid; none, a malformed one, or one another live connection holds gets a fresh random token. The uid is a hash
+    // of the token, so the uid (broadcast in ops and the roster) never reveals the token.
+    let tok = validSessionToken(m.tok) ? m.tok : null;
+    if (tok) {
+      const uid = uidOf(tok);
+      for (const o of this.conns.values()) if (o !== c && o.joined && o.info.uid === uid) { tok = null; break; }
+    }
+    tok ??= randomBytes(24).toString('base64url');
+    c.info.uid = uidOf(tok);
+    this.goneAt.delete(c.info.uid);
     c.joined = true;
     this.stats.joins++;
     c.send(JSON.stringify({
-      t: 'welcome', id: c.id, name: c.info.name, ts: this.now(), hz: SERVER_TICK_HZ, send: CLIENT_SEND_HZ,
+      t: 'welcome', id: c.id, uid: c.info.uid, tok, name: c.info.name, ts: this.now(), hz: SERVER_TICK_HZ, send: CLIENT_SEND_HZ,
       players: this.roster(), limits: this.limits,
     }));
-    const join: RosterEntry & { t: string } = { t: 'join', id: c.id, name: c.info.name };
+    const join: RosterEntry & { t: string } = { t: 'join', id: c.id, name: c.info.name, uid: c.info.uid };
     if (c.costume) join.costume = c.costume;
     this.broadcast(JSON.stringify(join), c);
     this.opts.log(`join #${c.id} "${c.info.name}" from ${c.info.ip} (${this.playerCount} online)`);
@@ -301,6 +342,7 @@ export class World {
     this.store.dropSubscriber(c);
     for (const other of this.conns.values()) other.sentSeq.delete(c.id);
     if (c.joined) {
+      if (c.info.uid) this.goneAt.set(c.info.uid, performance.now());
       this.stats.leaves++;
       this.broadcast(JSON.stringify({ t: 'leave', id: c.id }));
       this.opts.log(`leave #${c.id} "${c.info.name}" (${this.playerCount} online)`);
@@ -351,4 +393,9 @@ export class World {
       try { c.ws.ping(); } catch { /* ignore */ }
     }
   }
+}
+
+/** the public identity of a session token: 'u' + 15 hex chars of its SHA-256 (fits race ids' 16-char alphanumerics) */
+export function uidOf(token: string): string {
+  return 'u' + createHash('sha256').update(token).digest('hex').slice(0, 15);
 }

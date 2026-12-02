@@ -1,7 +1,7 @@
 import { RemotePlayers } from './players';
 import {
   ANIM_MAX, CLIENT_SEND_HZ, CLOSE, COSTUME_MAX, modeIndex, PROTOCOL_VERSION, q2, q3, sanitizeName, sanitizeToken,
-  ENTRY_LEN, STATE_LEN, validState, type Limits, type ServerMsg, type SnapshotEntry, type StateTuple,
+  ENTRY_LEN, STATE_LEN, validSessionToken, validState, type Limits, type ServerMsg, type SnapshotEntry, type StateTuple,
 } from './protocol';
 import { SharedState } from './shared';
 import type { PlayerState, PlayerStateSource } from './types';
@@ -40,6 +40,12 @@ const BACKOFF_MIN = 1000;
 const BACKOFF_MAX = 30000;
 /** client-side teleport detection: a jump this long since the last send is flagged as a teleport */
 const TELEPORT_DIST = 40;
+/** where this tab keeps its session token (per tab, survives reloads; a second tab gets its own identity) */
+const SESSION_KEY = 'cmusim:session';
+
+function storage(): Storage | null {
+  try { return (globalThis as { sessionStorage?: Storage }).sessionStorage ?? null; } catch { return null; }
+}
 
 /**
  * Connection to the multiplayer server. Owns the remote player list (`players`, a PlayersSource) and the
@@ -54,8 +60,12 @@ export class NetClient {
   readonly players = new RemotePlayers();
   readonly shared: SharedState;
   status: NetStatus = 'offline';
-  /** our id on the server while online */
+  /** our id on the server while online (this connection: players, snapshots) */
   id: number | null = null;
+  /** our stable shared-state identity (the `by` of our ops; kept across reconnects and server restarts) */
+  uid: string | null = null;
+  /** the secret that keeps `uid`: issued by the server, sent back in every hello */
+  private token: string | null = null;
   /** our name as the server accepted it */
   name: string;
   costume: string | undefined;
@@ -100,7 +110,8 @@ export class NetClient {
     this.animFn = opts.anim ?? deriveAnim;
     this.WS = opts.WebSocketImpl ?? (globalThis as { WebSocket?: typeof WebSocket }).WebSocket;
     this.log = opts.log ?? ((m) => console.info(`[net] ${m}`));
-    this.shared = new SharedState({ connected: () => this.status === 'online', sendRaw: (m) => this.sendRaw(m), id: () => this.id });
+    try { const t = storage()?.getItem(SESSION_KEY); if (validSessionToken(t)) this.token = t; } catch { /* blocked storage */ }
+    this.shared = new SharedState({ connected: () => this.status === 'online', sendRaw: (m) => this.sendRaw(m), id: () => (this.status === 'online' ? this.uid ?? this.id : null) });
     if (!opts.manual) this.connect();
   }
 
@@ -210,6 +221,7 @@ export class NetClient {
       const hello: Record<string, unknown> = { t: 'hello', v: PROTOCOL_VERSION };
       if (this.name) hello.name = this.name;
       if (this.costume) hello.costume = this.costume;
+      if (this.token) hello.tok = this.token;
       this.sendRaw(hello, true);
     };
     ws.onmessage = (ev) => this.onData(ev.data);
@@ -284,6 +296,11 @@ export class NetClient {
     switch (m.t) {
       case 'welcome': {
         this.id = m.id;
+        this.uid = typeof m.uid === 'string' ? m.uid : null;
+        if (validSessionToken(m.tok) && m.tok !== this.token) {
+          this.token = m.tok;
+          try { storage()?.setItem(SESSION_KEY, m.tok); } catch { /* blocked storage: a new identity next session */ }
+        }
         this.name = m.name;
         this.limits = m.limits;
         this.attempt = 0;

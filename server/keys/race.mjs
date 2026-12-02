@@ -10,7 +10,7 @@
 // apply's third argument (the stamp is then rebuilt from it and the current time).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Course, raceKey } from '../../src/race/core.ts';
+import { Course, RACE, raceKey } from '../../src/race/core.ts';
 
 const COURSE_JSON = fileURLToPath(new URL('../../data/race/course.json', import.meta.url));
 
@@ -19,11 +19,35 @@ export function loadCourse(path = COURSE_JSON) {
   return new Course(JSON.parse(readFileSync(path, 'utf8')));
 }
 
-/** Registers the 'race' key. `clock` is injectable for tests. Returns the key definition. */
+/**
+ * Registers the 'race' key. `clock` is injectable for tests. Returns the key definition.
+ *
+ * On top of the shared rules: one IP hosts at most RACE.maxRacesPerIp live races (so a few sockets can't fill the
+ * global list), judged by the IP each host last sent from (in memory: after a restart, hosts that don't come back are
+ * swept out by the World anyway).
+ */
 export function register(registry, { course = loadCourse(), clock = Date.now } = {}) {
   const def = raceKey(course, clock);
-  registry.registerKey('race', def);
-  return def;
+  /** identity -> the IP it last sent an op from */
+  const ipOf = new Map();
+  const validate = (op, client, state) => {
+    if (!def.validate(op, client, state)) return false;
+    const ip = client?.ip;
+    if (!ip) return true;
+    if (op.t === 'create') {
+      let hosted = 0;
+      for (const r of state?.races ?? []) {
+        if (r.status !== 'finished' && r.host !== op.by && ipOf.get(r.host) === ip) hosted++;
+      }
+      if (hosted >= RACE.maxRacesPerIp) return false;
+    }
+    ipOf.set(op.by, ip);
+    if (ipOf.size > 4096) ipOf.delete(ipOf.keys().next().value);
+    return true;
+  };
+  const spec = { ...def, validate };
+  registry.registerKey('race', spec);
+  return spec;
 }
 
 export default register;

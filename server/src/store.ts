@@ -5,10 +5,16 @@ import { TokenBucket } from './limits.ts';
 
 /** Who sent an op (passed to validate / apply). */
 export interface ClientInfo {
+  /** this connection */
   id: number;
+  /** stable identity across reconnects and restarts (from the client's session token); the `by` of its ops */
+  uid?: string;
   name: string;
   ip: string;
 }
+
+/** the identity ops are stamped with */
+export const whoOf = (info: ClientInfo): string | number => info.uid ?? info.id;
 
 /** A per-key rule set. Register with SharedStore.registerKey(key | 'prefix:*', spec). */
 export interface KeySpec<S = any, O = any> {
@@ -29,6 +35,12 @@ export interface KeySpec<S = any, O = any> {
    * per op (the Fence: strokes go as deltas, admin repaints / rollbacks carry the whole value)
    */
   delta?: boolean | ((op: O) => boolean);
+  /**
+   * Exact keys only: identities (ClientInfo.uid / id) the value holds a place for (a race's racers). With onGone,
+   * SharedStore.sweep() applies onGone's ops as each identity that is no longer around (it left the race).
+   */
+  members?(state: S): string[];
+  onGone?(state: S, who: string): O[];
 }
 
 /** Something that receives broadcasts (a connection). */
@@ -257,6 +269,11 @@ export class SharedStore {
     const conn = (from.opBucket ??= new TokenBucket(L.opsPerSec, L.opsBurst));
     if (!conn.take()) return { ok: false, code: 'rate' };
     if (!bucket.take()) return { ok: false, code: 'rate' };
+    return this.commit(key, spec, op, from, req);
+  }
+
+  /** validate, apply, log and broadcast (no rate limits: op() checks those) */
+  private commit(key: string, spec: KeySpec, op: unknown, from: Subscriber, req?: number): OpResult {
     const state = this.get(key);
     let ok = false;
     try { ok = spec.validate(op, from.info, state) === true; } catch { ok = false; }
@@ -265,7 +282,7 @@ export class SharedStore {
     const next = spec.apply(state, op, from.info);
     this.set(key, next);
     const seq = ++this.seq;
-    const msg: Record<string, unknown> = { t: 'so', k: key, o: op, by: from.info.id };
+    const msg: Record<string, unknown> = { t: 'so', k: key, o: op, by: whoOf(from.info) };
     if (!(typeof spec.delta === 'function' ? spec.delta(op) : spec.delta)) msg.v = next;
     const shared = JSON.stringify(msg);
     const own = req !== undefined ? JSON.stringify({ ...msg, r: req }) : shared;
@@ -276,11 +293,29 @@ export class SharedStore {
     };
     let line: string | undefined;
     if (spec.persist && this.dir) {
-      line = JSON.stringify({ seq, ts: new Date().toISOString(), k: key, o: op, by: `${from.info.name}#${from.info.id}` });
+      line = JSON.stringify({ seq, ts: new Date().toISOString(), k: key, o: op, by: `${from.info.name}#${from.info.id}${from.info.uid ? `/${from.info.uid}` : ''}` });
       this.dirty = true;
     }
     this.queue({ line, deliver });
     return { ok: true, seq };
+  }
+
+  /**
+   * For every exact key whose spec lists members: each member `present(who)` says is gone gets the spec's onGone
+   * ops applied as itself (validated, logged and broadcast like a client op). The World calls this periodically.
+   * Returns the number of ops applied.
+   */
+  sweep(present: (who: string) => boolean): number {
+    let n = 0;
+    for (const [key, spec] of this.specs) {
+      if (!spec.members || !spec.onGone || !this.values.has(key)) continue;
+      const gone = [...new Set(spec.members(this.values.get(key)))].filter((w) => !present(w));
+      for (const who of gone) {
+        const sub: Subscriber = { info: { id: 0, uid: who, name: 'server', ip: '' }, send: () => {} };
+        for (const op of spec.onGone(this.values.get(key), who)) if (this.commit(key, spec, op, sub).ok) n++;
+      }
+    }
+    return n;
   }
 
   /** Append a server-side fact (race result, moderation note...) to the event log. */

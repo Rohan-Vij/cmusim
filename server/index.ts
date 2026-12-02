@@ -13,6 +13,7 @@
  *   --origins / CMUSIM_ORIGINS    comma-separated allowed Origin headers, default any
  *   --trust-proxy / TRUST_PROXY   read the client IP from X-Forwarded-For
  *   --snapshot-ms / CMUSIM_SNAPSHOT_MS   state.json snapshot period, default 5000
+ *   --member-grace-ms / CMUSIM_MEMBER_GRACE_MS   a racer away this long leaves its race, default 30000
  *   --quiet                       no join/leave lines
  *
  * Prints one JSON line {"listening": <port>} once ready (scripts and tests read it).
@@ -33,6 +34,7 @@ const { values: a } = parseArgs({
     origins: { type: 'string' },
     'trust-proxy': { type: 'boolean' },
     'snapshot-ms': { type: 'string' },
+    'member-grace-ms': { type: 'string' },
     quiet: { type: 'boolean' },
   },
   allowPositionals: false,
@@ -52,6 +54,7 @@ const server = await startServer({
   origins: (a.origins ?? env.CMUSIM_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
   trustProxy: a['trust-proxy'] ?? env.TRUST_PROXY === '1',
   snapshotEveryMs: num(a['snapshot-ms'] ?? env.CMUSIM_SNAPSHOT_MS, 5000),
+  memberGraceMs: num(a['member-grace-ms'] ?? env.CMUSIM_MEMBER_GRACE_MS, 30000),
   log,
 });
 console.log(JSON.stringify({ listening: server.port }));

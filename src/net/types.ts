@@ -5,6 +5,8 @@ export type { PlayerState, PlayerStateSource } from '../player/state';
 /** A player connected to the same world, as seen by this client (state already interpolated). */
 export interface RemotePlayer {
   id: string;
+  /** stable shared-state identity (the `by` of race / Fence ops), when the server sent one */
+  uid?: string;
   name: string;
   state: PlayerState;
   anim: string;

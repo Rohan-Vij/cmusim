@@ -179,6 +179,10 @@ export const RACE = {
   falseStartPenaltyMs: 5000,
   leaderboardSize: 20,
   nameMax: 24,
+  /** live (not finished) races one IP may host at once (server/keys/race.mjs) */
+  maxRacesPerIp: 3,
+  /** ops per second per client on the key (a checkpoint every few seconds at most; lobby clicks) */
+  opsPerSec: 4,
 } as const;
 
 export type RaceStatus = 'lobby' | 'countdown' | 'running' | 'finished';
@@ -236,7 +240,8 @@ export type RaceOp =
 /** An op after the server stamped it: who sent it and when (server clock, ms). */
 export type StampedOp = RaceOp & { by: string; at: number };
 
-export interface RaceClient { id?: string | number; [k: string]: unknown }
+/** uid: the stable identity (server/src/world.ts); id: the connection, used when there is no uid */
+export interface RaceClient { id?: string | number; uid?: string; [k: string]: unknown }
 
 export function initialRaceState(): RaceState {
   return { v: 1, seq: 0, now: 0, races: [], leaderboard: [] };
@@ -259,7 +264,7 @@ const fin = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
 export function validateRaceOp(op: unknown, client: RaceClient | undefined, now: number): op is StampedOp {
   if (!op || typeof op !== 'object') return false;
   const o = op as Record<string, unknown>;
-  const by = client?.id;
+  const by = client?.uid ?? client?.id;
   if (by == null || String(by).length === 0 || String(by).length > 64) return false;
   switch (o.t) {
     case 'create': if (o.name != null && typeof o.name !== 'string') return false; break;
@@ -436,20 +441,49 @@ export function standings(race: Race, progress?: (id: string) => number | undefi
 }
 
 /** The shared-state key definition (server and offline store): registerKey('race', raceKey(course)). */
+/**
+ * True when applying the (stamped) op changes anything beyond the clock: a 'leave' of a race the sender isn't in,
+ * a second 'start', a 'create' when the list is full... change nothing, and the key's validate refuses them, so they
+ * are neither logged nor broadcast (and the sender hears 'invalid').
+ */
+export function raceOpChanges(state: RaceState, op: StampedOp, gates: Gate[]): boolean {
+  const before = JSON.parse(JSON.stringify(state)) as RaceState;
+  refreshRaces(before, op.at);
+  const after = JSON.parse(JSON.stringify(state)) as RaceState;
+  applyRaceOp(after, JSON.parse(JSON.stringify(op)) as StampedOp, gates);
+  before.now = after.now = 0;
+  return JSON.stringify(before) !== JSON.stringify(after);
+}
+
+/** Identities holding a place in a live race (racers of races not finished). */
+export function raceMembers(state: RaceState): string[] {
+  const out: string[] = [];
+  for (const r of state?.races ?? []) if (r.status !== 'finished') for (const x of r.racers) if (x.status === 'racing') out.push(x.id);
+  return out;
+}
+
 export function raceKey(course: Course, clock: () => number = Date.now) {
   return {
     initial: initialRaceState(),
-    validate: (op: unknown, client?: RaceClient) => validateRaceOp(op, client, clock()),
+    validate: (op: unknown, client?: RaceClient, state?: RaceState) =>
+      validateRaceOp(op, client, clock()) && (state == null || raceOpChanges(state, op, course.gates)),
     apply: (state: RaceState, op: unknown, client?: RaceClient) => {
       const o = op as StampedOp;
       // registries that hand apply() a copy of the op lose the stamp: take it from the client argument / clock
-      if (o.by == null && client?.id != null) o.by = String(client.id);
+      const who = client?.uid ?? client?.id;
+      if (o.by == null && who != null) o.by = String(who);
       if (typeof o.at !== 'number') o.at = clock();
       if (o.by == null) return state;
       return applyRaceOp(state ?? initialRaceState(), o, course.gates);
     },
-    maxOpsPerSec: 20,
+    maxOpsPerSec: RACE.opsPerSec,
     persist: true,
+    // a racer whose player is gone (disconnected past the grace, or never back after a restart) leaves: a lobby
+    // drops them (and hands the host on, or closes), a running race marks them DNF
+    members: (state: RaceState) => raceMembers(state),
+    onGone: (state: RaceState, who: string): RaceOp[] =>
+      (state?.races ?? []).filter((r) => r.status !== 'finished' && r.racers.some((x) => x.id === who && x.status === 'racing'))
+        .map((r) => ({ t: 'leave', race: r.id })),
   };
 }
 

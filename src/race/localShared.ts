@@ -40,7 +40,7 @@ export class LocalRaceStore implements SharedStateClient {
   send(key: string, op: unknown): void {
     if (key !== 'race') return;
     const o = typeof op === 'object' && op ? { ...(op as object) } : op;
-    if (!this.key.validate(o, { id: this.id })) return;
+    if (!this.key.validate(o, { id: this.id }, this.state)) return;
     this.state = this.key.apply(this.state, o);
     try {
       localStorage.setItem(STORE, JSON.stringify({ leaderboard: this.state.leaderboard, seq: this.state.seq }));

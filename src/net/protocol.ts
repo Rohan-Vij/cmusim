@@ -49,7 +49,8 @@ export const ENTRY_LEN = STATE_LEN + 4;
 
 // ---- client -> server ----
 export type ClientMsg =
-  | { t: 'hello'; v: number; name?: string; costume?: string }
+  /** tok: the session token the server issued in an earlier 'welcome' (keeps the player's shared-state identity) */
+  | { t: 'hello'; v: number; name?: string; costume?: string; tok?: string }
   | { t: 's'; d: StateTuple; a: string; tp?: 1 }
   | { t: 'name'; name: string }
   | { t: 'costume'; costume: string }
@@ -59,17 +60,19 @@ export type ClientMsg =
   | { t: 'op'; k: string; o: unknown; r?: number };
 
 // ---- server -> client ----
-export interface RosterEntry { id: number; name: string; costume?: string }
+/** id: this connection (players, snapshots); uid: the stable identity shared state uses (the `by` of ops, racers) */
+export interface RosterEntry { id: number; name: string; costume?: string; uid?: string }
 export type ServerMsg =
-  | { t: 'welcome'; id: number; name: string; ts: number; hz: number; send: number; players: RosterEntry[]; limits: Limits }
-  | { t: 'join'; id: number; name: string; costume?: string }
+  /** uid: this player's stable shared-state id; tok: the secret that keeps it (send it back in the next hello) */
+  | { t: 'welcome'; id: number; uid: string; tok: string; name: string; ts: number; hz: number; send: number; players: RosterEntry[]; limits: Limits }
+  | { t: 'join'; id: number; name: string; costume?: string; uid?: string }
   | { t: 'leave'; id: number }
   | { t: 'name'; id: number; name: string }
   | { t: 'costume'; id: number; costume: string }
   | { t: 'S'; ts: number; p: SnapshotEntry[] }
   | { t: 'pong'; c: number; s: number }
   | { t: 'sv'; k: string; v: unknown }
-  | { t: 'so'; k: string; o: unknown; v?: unknown; by: number; r?: number }
+  | { t: 'so'; k: string; o: unknown; v?: unknown; by: string | number; r?: number }
   | { t: 'sr'; k: string; c: string; r?: number }
   | { t: 'err'; c: string; m?: string }
   | { t: 'full'; max: number };
@@ -142,6 +145,11 @@ export function sanitizeName(raw: unknown): string {
 export function sanitizeToken(raw: unknown, max: number, fallback: string): string {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > max) return fallback;
   return /^[a-z0-9_-]+$/i.test(raw) ? raw.toLowerCase() : fallback;
+}
+
+/** Session tokens (issued by the server in 'welcome', sent back in 'hello'): 22-64 chars of base64url. */
+export function validSessionToken(t: unknown): t is string {
+  return typeof t === 'string' && t.length >= 22 && t.length <= 64 && /^[A-Za-z0-9_-]+$/.test(t);
 }
 
 /** Shared-state key names: 1-64 chars of [a-z0-9:_.-]. */

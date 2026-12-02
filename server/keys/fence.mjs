@@ -84,7 +84,9 @@ export function encodePngSync(rgba, w = ATLAS_W, h = ATLAS_H) {
   return pngWrap(zlib.deflateSync(pngRows(rgba, w, h), { level: 6 }), w, h);
 }
 
-const clientId = (client) => String(client?.id ?? client?.clientId ?? client?.name ?? 'anon').slice(0, 64);
+// the stable identity (ClientInfo.uid, from the session token) when the server has one: admin rollback {author} and the
+// per-author limits then follow a player across reconnects and restarts, and never match a stranger given a reused id
+const clientId = (client) => String(client?.uid ?? client?.id ?? client?.clientId ?? client?.name ?? 'anon').slice(0, 64);
 
 function tokenOk(token, admin) {
   if (!admin || admin.length < 16 || typeof token !== 'string') return false;
