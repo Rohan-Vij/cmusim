@@ -267,6 +267,28 @@ describe('shared state', () => {
     const lines = fs.readFileSync(`${dir}/events.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     assert.ok(lines.length >= 6);
     assert.ok(lines.every((l, i) => i === 0 || l.seq > lines[i - 1].seq), 'seq strictly increasing');
+
+    // a torn last line (crash mid-append): the next acknowledged op still survives the restart after it
+    await s.kill();
+    fs.appendFileSync(`${dir}/events.jsonl`, '{"seq":99,"ts":"x","k":"counter:te');
+    const slow = ['--snapshot-ms', '60000']; // values come from the log replay, not a snapshot
+    s = await server({ dataDir: dir, args: slow });
+    const w = await rawClient(`ws://127.0.0.1:${s.port}`);
+    await waitFor(() => w.find((m) => m.t === 'welcome'), 3000, 'welcome after torn line');
+    w.send({ t: 'op', k: 'counter:test', o: { add: 1 }, r: 1 });
+    const ack = await waitFor(() => w.find((m) => m.t === 'so' && m.r === 1), 3000, 'ack after torn line');
+    assert.equal(ack.v, 22);
+    w.close();
+    await s.kill();
+    s = await server({ dataDir: dir, args: slow });
+    const r4 = await rawClient(`ws://127.0.0.1:${s.port}`);
+    await waitFor(() => r4.find((m) => m.t === 'welcome'), 3000, 'welcome after second kill');
+    r4.send({ t: 'sub', k: 'counter:test' });
+    const sv4 = await waitFor(() => r4.find((m) => m.t === 'sv' && m.k === 'counter:test'), 3000, 'value after torn line');
+    assert.equal(sv4.v, 22, 'the op acknowledged after a torn line survived');
+    const tail = fs.readFileSync(`${dir}/events.jsonl`, 'utf8');
+    assert.ok(tail.endsWith('\n') && tail.trim().split('\n').every((l) => JSON.parse(l)), 'every log line parses');
+    r4.close();
   });
 
   test('key spray: per-connection op rate, bounded key families, no keys from subscribing', async () => {

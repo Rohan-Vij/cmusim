@@ -176,7 +176,15 @@ export class SharedStore {
     }
     const ep = this.eventsPath!;
     if (fs.existsSync(ep)) {
-      for (const line of fs.readFileSync(ep, 'utf8').split('\n')) {
+      const buf = fs.readFileSync(ep);
+      // a crash mid-append leaves a torn last line: cut it off, or the next append is glued onto it and that
+      // acknowledged op is unreadable on the following restart
+      if (buf.length && buf[buf.length - 1] !== 0x0a) {
+        const keep = buf.lastIndexOf(0x0a) + 1;
+        fs.truncateSync(ep, keep);
+        this.log(`store: dropped a torn last line in events.jsonl (${buf.length - keep} bytes)`);
+      }
+      for (const line of buf.toString('utf8').split('\n')) {
         if (!line) continue;
         let ev: { seq: number; k?: string; o?: unknown };
         try { ev = JSON.parse(line); } catch { continue; } // a torn last line after a crash
