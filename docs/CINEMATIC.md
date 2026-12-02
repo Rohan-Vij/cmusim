@@ -1,0 +1,222 @@
+# Cinematic: the launch video
+
+CMU Sim has a cinematic mode that flies a scripted camera through the campus and renders the launch video frame
+by frame. Three things are involved:
+
+| Piece | What it is |
+|---|---|
+| `scripts/cinematic/shots.json` | The shot list: camera keyframes, time of day, weather, actors, captions, and the cuts (16:9 main, 9:16 vertical). |
+| `src/cinematic/` | The runtime, a lazy chunk loaded only with `?cinematic`. It covers preview and scrubbing, the deterministic renderer, depth of field, the overlay (letterbox, captions, title card) and actor placeholders. |
+| `scripts/cinematic/capture.mjs`, `encode.mjs` | Render frames to PNG, then encode them with ffmpeg. |
+
+Every frame is a function of its time and nothing else. Frame *i* is rendered at *t = i / fps*. The camera,
+the sun, the weather, the actors, the wind gusts, the cloud drift and the shader clocks are all set from *t*
+before the frame renders, so a frame comes out the same whether it is rendered first, last or on its own.
+
+## Preview
+
+Open the app with `?cinematic`. The integrator's hookup is in "Hookup" below. Useful parameters:
+
+```
+/?cinematic                         plays the main cut from the start, looping
+/?cinematic&shot=3                  starts at shot 3 (1-based), or &shot=cut-golden
+/?cinematic&cut=vertical            the 9:16 cut, framed in the window
+/?cinematic&shot=5&t=2.5&paused     a specific moment, paused
+/?cinematic&quality=ultra           what the render uses (slow on the laptop; the preview keeps whatever quality the page loaded with)
+/?cinematic&shots=/my-shots.json    a different shot list (served from public/ or any URL)
+```
+
+Add `&season=autumn&date=2026-10-17&live=0` to match the render. The capture script sets these from
+`shots.json` (`defaults.season`, `defaults.date`). The season of the trees is fixed when the page loads.
+
+Keys while previewing:
+
+| Key | Action |
+|---|---|
+| Space | play / pause |
+| ← / → | one frame back / forward (pauses) |
+| Shift + ← / → | one second |
+| PgUp / PgDn, `[` / `]` | previous / next shot |
+| 1–9 | jump to shot N |
+| Home / End | start / last frame of the current shot |
+| X | letterbox on / off |
+| O | guides: thirds, 90 % title-safe, and the 9:16 crop of the vertical cut |
+| C | free camera: fly with the normal controls (click to lock the mouse) |
+| K | print a keyframe for the current camera to the console (and the clipboard) |
+| H | hide the scrub bar |
+
+The scrub bar at the bottom shows the shots as blocks sized by duration. Click or drag to scrub. Shots that still
+use stand-ins for features in flight (buggy, Fence) are hatched. Hover a block to see what it is waiting for.
+Exit by reloading without `?cinematic`.
+
+## Editing shots
+
+`scripts/cinematic/shots.json` is bundled into the chunk, so the dev server hot-reloads it when you save.
+After editing, run `node scripts/cinematic/test.mjs`. It validates the file against the real map data
+(places, buildings, map bounds) and checks that every frame is deterministic and free of jumps.
+
+### Points
+
+All positions use the sim's local frame: x east, y north, in metres (see `ARCHITECTURE.md`).
+
+| Form | Meaning |
+|---|---|
+| `[x, y, alt]` | `alt` metres above the terrain at (x, y). This is the usual form. |
+| `{"x":…, "y":…, "z":…}` | absolute local height (the `z` of `public/data/*.json`) |
+| `"place:the-cut"` | a `public/data/places.json` viewpoint at eye height. `{"ref": "place:fence", "offset": [dx, dy, dz], "alt": 3}` adjusts it. |
+| `"model:node/1704446281"` | the centre of a hero's bounding box (here Walking to the Sky), with an optional `offset` |
+
+The fastest way to author a shot is to press C in the preview, fly to the spot and press K. That prints
+`{ "t": …, "pos": [x, y, alt], "look": [x, y, alt], "fov": … }`, ready to paste.
+
+### A shot
+
+```jsonc
+{
+  "id": "cut-golden",                  // unique; used by cuts, ?shot= and --shot
+  "title": "The Cut at golden hour",
+  "duration": 9,                       // seconds
+  "date": "2026-10-17",                // optional, defaults.date otherwise
+  "time": { "start": "sunset-25", "end": "sunset+6" },   // or one time; HH:MM[:SS], sunrise±min, sunset±min
+  "weather": "clear",                  // clear | partly_cloudy | overcast | fog | drizzle | rain | thunderstorm | sleet | snow | blizzard
+  "season": "autumn",                  // optional: ground/grass phenology for this shot only
+  "camera": {
+    "interp": "catmull",               // catmull (centripetal, default) | bezier (keys may add "in"/"out" handles) | linear
+    "timing": "keys",                  // keys: each key at its "t" | constant: even speed along the whole path
+    "ease": "inOutSine",               // easing of the shot's time: linear, in/out/inOut Sine|Quad|Cubic, inOutQuint, smooth, smoother
+    "keys": [
+      { "t": 0, "pos": [236, -110, 1.4], "look": [219, -92, 17], "fov": 46, "roll": 0, "ease": "outQuad" },
+      { "t": 9, "pos": [236, -78, 6.5], "heading": 190, "pitch": -5, "fov": 40 }
+    ],
+    "shake": { "amp": 0.025, "freq": 1.3 },   // deterministic handheld wobble (m)
+    "clearance": 0.6                   // never below terrain + this
+  },
+  "track": { "actor": "buggy-a", "weight": 0.85, "lead": 0.25, "offset": [0, 0, 0.3] },  // aim at an actor
+  "dof": { "focus": "look", "aperture": 0.4, "maxBlur": 6 },   // focus: "look" | "actor:<id>" | metres; or false
+  "bloom": { "strength": 0.5, "threshold": 0.9, "radius": 0.4 },
+  "exposure": 1.05,                    // multiplier on the sky-driven exposure
+  "grade": { "saturation": 0.05, "contrast": 0.02, "vignette": 0.05 },   // added to the pipeline grade
+  "fade": { "in": 1.5, "out": 0 },     // from / to black, seconds
+  "caption": { "text": "Walking to the Sky", "sub": "Jonathan Borofsky, 2006", "at": [0.8, 5.2] },
+  "actors": [ … ],
+  "placeholder": "what the final capture still needs"
+}
+```
+
+Key times may be left out, in which case the keys are spread evenly over the shot. `vertical fov` is in
+degrees. `roll` is in degrees, and a positive roll tilts the horizon clockwise. A title shot has
+`"kind": "title"` and `"card": {"text": "CMU SIM", "sub": "…", "background": "scene" | "black", "type": 0.11}`,
+where `type` is seconds per typed character. The card is drawn in the loading screen's terminal style:
+VT323, red phosphor and scanlines.
+
+### Actors
+
+```jsonc
+{ "id": "buggy-a", "kind": "buggy", "path": [[-115, -551], [-124, -534], …], "speed": 13, "offset": 75, "start": 0, "color": "#c41230" }
+{ "id": "painter", "kind": "avatar", "path": [[171.6, -304.5], [178.0, -306.2]], "speed": 0.95, "face": 195, "anim": "paint" }
+{ "id": "fence", "kind": "fence", "path": [[166.5, -304.3], [182.5, -308.7]], "progress": [0.3, 0.7] }
+```
+
+Actors move along a smooth, constant-speed curve through `path`, given as local `[x, y]` on the terrain.
+`offset` sets the metres along the path at the start of the shot, and `start` is a delay in seconds.
+A standing actor uses `at: [x, y]` and `heading` instead of a path. `face` fixes the facing while moving.
+
+Each kind has a placeholder until the real feature registers itself:
+
+| Kind | Placeholder | Replaced by |
+|---|---|---|
+| `buggy` | a glossy torpedo on three wheels, a few cm off the road | the D2 buggy: `cmusim.cinematic.registerActor('buggy', factory)` |
+| `fence` | a thick slab with layers of old paint, gaining a red coat and white lettering as `progress` runs | the D2 Fence: `registerActor('fence', factory)` |
+| `avatar` / `person` | a capsule figure in a red hoodie and jeans | `src/avatar/index.ts` (D1), picked up automatically when the file exists |
+
+A factory is `(actor, {scene, shot, ground}) => {object, update(pose, localTime, dt), dispose()}`, where
+`pose = {pos: [x, y, z] (three.js world), heading (compass °), speed, travelled, moving}`. Shots that use a
+placeholder say so in `"placeholder"`, and the capture prints it.
+
+### Cuts
+
+`cuts.main` is the 16:9 film (`size`, `letterbox` aspect or `false`, and the shot order). `cuts.vertical` is
+the 9:16 version. Each entry is a shot id, or `{ "id", "trim": [start, end], "fov" | "fovScale" }`. The cut's
+`fovScale` (1.45 by default) widens the vertical field of view so the narrow frame still shows the subject.
+Check the framing in the main cut's preview with O (the blue box is the 9:16 crop), or preview the cut
+itself with `&cut=vertical`.
+
+### The current story (main cut, 60 s at 30 fps)
+
+1. **dawn-aerial**: high over Forbes Ave from the north-west at sunrise, fading in from black.
+2. **mall-hamerschlag**: a dolly west down the Mall to Hamerschlag Hall in low morning light.
+3. **cut-golden**: Walking to the Sky against the low sun, then down the Cut as its string lights come on.
+4. **fence-paint**: a student painting the Fence just after sunset. *Placeholder: Fence, avatar.*
+5. **buggies-chute**: two buggies through the Chute (Schenley Dr into Frew St). *Placeholder: buggy.*
+6. **tepper-sunset**: a crane up off the Tepper Quad as the sun sets behind the Tepper Building and the lights come on.
+7. **dusk-aerial**: a wide aerial at dusk, the whole campus lit.
+8. **title**: "CMU SIM" typed onto the dusk aerial in the terminal style, then a fade out.
+
+## Render
+
+Headless runs (SwiftShader) are for checking logic and framing only.
+
+```
+node scripts/cinematic/test.mjs                                           # logic, determinism, shots.json validation
+node scripts/cinematic/capture.mjs --port 5189 --test --encode            # 3 s headless clip, 480×270, low quality
+node scripts/cinematic/capture.mjs --port 5189 --stills "cut-golden@0.3,tepper-sunset@0.8" --scale 0.5 --quality high
+```
+
+The final render must run in the real Chrome on the real GPU while holding the exclusive render lock, on a
+production build:
+
+```
+npm run build
+node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --encode                    # main cut, 1920×1080
+node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut vertical --encode     # 1080×1920
+```
+
+- `--gpu` launches the installed Google Chrome (headed, with a temporary profile and no sign-in) through
+  Playwright. It takes the exclusive lock (`scripts/render-lock.mjs --gpu`) and refreshes it every minute.
+- Quality and supersampling come from `shots.json` (`ultra`, `ssaa 1.5`). Each frame renders at
+  ssaa × 1920×1080 and is downsampled in the page. On the 4750U, try `--ssaa 1` first. Larger values multiply
+  the GPU memory needed (GTAO, MSAA 4×).
+- `--resume` skips frames already on disk, and `--from N --to M` renders a range. A long render can be split
+  across several runs. Frames go to `scripts/cinematic/out/<cut>/` (git-ignored).
+- Hero buildings stream at full detail around the camera. Before each frame the page waits until no stream-in
+  is pending (`HeroManager.whenIdle()`), and after every cut it renders one throw-away frame.
+
+`encode.mjs` writes these files (encode a folder again with `node scripts/cinematic/encode.mjs <frames dir> [--webm]`):
+
+| File | Settings |
+|---|---|
+| `cmusim-<cut>.master.mp4` | H.264 High, CRF 14, preset slow, BT.709 tagged, yuv420p: the archive/upload master |
+| `cmusim-<cut>.web.mp4` | H.264 High, CRF 23, capped at 6 Mbit/s, ≤ 1080 px on the short side, `+faststart` for the site |
+| `cmusim-<cut>.webm` | VP9, with `--webm` |
+
+ffmpeg comes from `$FFMPEG`, then `ffmpeg` on the PATH (this machine has `C:\ffmpeg\bin\ffmpeg.exe`, 2022
+gyan.dev full build with libx264 and libvpx), then the `ffmpeg-static` package if installed. On a machine
+without it, run `winget install Gyan.FFmpeg` or `choco install ffmpeg`, or add `ffmpeg-static` as a devDependency.
+
+## Hookup (src/main.ts, integrator)
+
+One line after `window.cmusim = api` (next to the feedback import):
+
+```ts
+if (params.has('cinematic')) void import('./cinematic').then((m) => m.installCinematic(api));
+```
+
+The chunk replaces the render loop with its own, which has the same steps in the same order. Systems that
+D1/D2 add to `src/main.ts`'s loop (the avatar, remote players, the minimap) should also go into
+`api.frameHooks` (an array of `(dt) => void`), which the cinematic calls every frame. Without that they freeze
+in cinematic mode. In dev without the hookup, `capture.mjs` loads `/src/cinematic/index.ts` straight from
+the dev server.
+
+## How determinism is kept, and where it can break
+
+- `Atmosphere`: `simMs` (the sun), `elapsed` (gusts) and `skyClock` are written from *t*, and the cloud drift
+  offset is set as a function of *t*. Weather snaps with `setMode(mode, true)` at each cut, and live weather is
+  turned off.
+- `RenderPipeline`: `time` is written from *t*. During captures the sky environment map skips its real-time
+  throttle, so it is current every frame.
+- The env uniforms (`syncEnvUniforms(t)`) drive wind sway, water and the other shader clocks.
+- These are private fields, written duck-typed. If one is renamed, frames still render but are less
+  reproducible. `Atmosphere.setSimTime(ms)` is used if it is ever added.
+- `low`/`medium` bake the cloud panorama progressively, and `high` does too above 80 m, so cloud detail there
+  depends on history. `ultra` (the render preset) marches clouds live and is exact. The capture also seeds
+  `Math.random`, which covers rain and snow particles.
