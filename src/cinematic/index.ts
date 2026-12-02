@@ -42,7 +42,8 @@ export interface CaptureInfo {
   duration: number;
   quality: string;
   renderSize: [number, number];
-  shots: { id: string; start: number; dur: number; placeholder: string | null }[];
+  /** per cut entry: its place on the timeline and the shot-local time it starts at (`from`, the trim) */
+  shots: { id: string; start: number; dur: number; from: number; placeholder: string | null }[];
   warnings: string[];
 }
 
@@ -257,7 +258,7 @@ export class Cinematic {
     return {
       cut: d.cut.name, frames: d.cut.frames, fps: d.cut.fps, width: w, height: h, duration: d.cut.duration, quality: pipe.quality,
       renderSize: [c.width, c.height],
-      shots: d.cut.entries.map((e) => ({ id: e.shot.id, start: e.start, dur: e.dur, placeholder: e.shot.placeholder })),
+      shots: d.cut.entries.map((e) => ({ id: e.shot.id, start: e.start, dur: e.dur, from: e.from, placeholder: e.shot.placeholder })),
       warnings: d.list.warnings,
     };
   }

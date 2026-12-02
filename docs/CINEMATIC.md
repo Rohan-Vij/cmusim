@@ -205,26 +205,22 @@ and `buildCut` snaps lengths within 1/1000 of a frame). No lower-third captions 
 | 0.000-2.567 | **title-open** 0-2.567 | "CMU SIM" alone, centred, typed in within 0.5 s over a bright mid-morning aerial (09:40, partly cloudy) rising north from over Schenley Park along the line of the Cut; the music credit small at the bottom (`card.credit`) |
 | 2.567-6.533 | **swing-cut** 0.2-4.167 | the web swing; the second web sticks on the downbeat at 4.32 |
 | 6.533-9.600 | **buggies-schenley** 0-3.067 | cut on the biggest hit of the section (6.52) |
-| 9.600-11.333 | **buggies-chute** 3.767-5.5 | into the Chute, ending at the apex |
-| 11.333-13.133 | **ma-*** (9 buildings) | the guitar run: one hero building per note, golden hour |
+| 9.600-13.133 | **buggies-chute** 1.967-5.5 | down into the Chute, ending at the apex |
 | 13.133-16.633 | **fence-spray** | two students spraying the Fence (`sprayer`) |
-| 16.633-18.400 | **cut-golden** 0-1.767 | Walking to the Sky against the sunset sky |
-| 18.400-20.133 | **cut-lights** 0.75-2.483 | the Cut's string lights switching on |
-| 20.133-21.900 | **mb-*** (7 buildings) | the second guitar run, later in the golden hour |
+| 16.633-19.233 | **cut-golden** 0-2.6 | Walking to the Sky against the sunset sky (cut on the beat at 19.25) |
+| 19.233-21.900 | **cut-lights** 0.5-3.167 | the Cut's string lights switching on |
 | 21.900-30.000 | **dusk-title** 0-8.1 | the dusk aerial; "CMU SIM" types on the downbeat at 25.33 as the band drops out, fade out over the last 0.8 s |
 
-The building runs cut on every note onset of the two densest guitar passages (librosa onset detection, 300 Hz-6 kHz,
-onsets closer than ~0.09 s merged, so a building holds 3 to 14 frames): run a at 11.333, 11.467, 11.767, 11.867,
-11.967, 12.200, 12.433, 12.667, 12.867 s (CFA, Hunt Library, Hamerschlag Hall, Zupanic STEM Center, Margaret
-Morrison, Hall of the Arts, Roberts Hall, ANSYS Hall, Porter Hall), run b at 20.133, 20.300, 20.533, 20.767, 20.967,
-21.200, 21.433 s (Wean Hall, Scott Hall, Posner Hall, Cohon UC, Morewood Gardens, Alumni Hall, Tepper). Each is the
-building's manifest viewpoint (`data/heroes/<slug>.json`) facing away from the low WSW sun, the camera at 1.1 m tilted
-4° up with a small push in. Title cards are centred in the frame (the word, with its sub-line as part of the block
-when there is one).
+v3 also cut two guitar runs (11.33-13.13 s and 20.13-21.90 s) on every note onset to a different hero building: the
+`ma-*` and `mb-*` shots, still in the list (each a hero's manifest viewpoint facing away from the low WSW sun, the
+camera at 1.1 m tilted 4° up with a small push in). v4 dropped them and gave the time to the Chute, Walking to the Sky
+and the string lights. Title cards are centred in the frame (the word, with its sub-line as part of the block when
+there is one).
 
-Rendered with `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut launch30 --jpeg 95` (`ultra`,
-ssaa 1.5, about 10 minutes on the 4750U), then `node scripts/cinematic/encode.mjs scripts/cinematic/out/launch30 --share 25
---audio <the song> --audio-from 130`. The string lights no longer flare from the air: their minimum
+v3 was rendered with `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut launch30 --jpeg 95`
+(`ultra`, ssaa 1.5, about 10 minutes on the 4750U), then `node scripts/cinematic/encode.mjs scripts/cinematic/out/launch30
+--share 25 --audio <the song> --audio-from 130`. v4 was not rendered: it was assembled from frames of earlier captures
+with `scripts/cinematic/assemble.mjs` (below). The string lights no longer flare from the air: their minimum
 brightness for sub-pixel bulbs fades out between 150 and 300 m (`src/landscape/trees.ts`), which fixed the white
 starbursts on the Cut in the dusk aerial.
 
@@ -258,6 +254,19 @@ node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut verti
 - An outer process can hold the lock and pass its owner in `RENDER_LOCK_OWNER`
   (`node scripts/render-lock.mjs acquire cinematic --gpu` … `release cinematic`); the capture keeps refreshing it
   while it runs and leaves the release to the owner.
+- Frames are reused by default. Every rendered frame is also kept in a frame cache
+  (`scripts/cinematic/out/cache/<shot id>-<key>/<k>.jpg`, `k` = the shot-local frame), and a capture takes a frame from
+  it instead of rendering whenever the key matches. The key hashes the shot's JSON, the render settings (quality, ssaa,
+  scale, size, fps, letterbox, labels when the shot has a caption, date, season, image type), the entry's trim and
+  length when the shot has a fade or a title card (both are timed from the entry), and the content: the git trees of
+  `src/`, `public/` and `index.html` plus their uncommitted changes and untracked files. A re-cut that moves or trims
+  shots, or another cut sharing them, renders only the frames it has never rendered. Only frames on the shot's own
+  frame grid are cached (a trim starting half a frame in, like 0.75 s at 30 fps, is rendered). `--fresh` renders every
+  frame; `--cache <dir>` puts the cache elsewhere.
+- `node scripts/cinematic/assemble.mjs <edit.json> [--out <dir>] [--encode -- <encode.mjs options>]` builds a cut from
+  frames that exist without rendering anything: `edit.json` lists named frame folders (`sources`) and entries
+  `{ "shot", "src", "from", "count" }` (frame ranges), laid end to end as hard links (copies across volumes); a missing
+  frame is an error. The result's `capture.json` records where every entry came from.
 - `--resume` skips frames already on disk, and `--from N --to M` renders a range. A long render can be split
   across several runs. Frames go to `scripts/cinematic/out/<cut>/` (git-ignored).
 - Hero buildings stream at full detail around the camera. Before each frame the page waits until no stream-in

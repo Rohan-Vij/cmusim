@@ -182,7 +182,7 @@ try {
       else assert.ok(e.dur >= 1.5 && e.dur <= 4, `${e.shot.id}: ${e.dur} s`);
     }
     const runs = new Set(cut.entries.filter(montage).map((e) => e.shot.id.slice(0, 2)));
-    assert.ok(runs.size >= 1 && runs.size <= 2, `${runs.size} montage runs`);
+    assert.ok(runs.size <= 2, `${runs.size} montage runs`);
     for (const r of runs) {
       const ids = cut.entries.filter((e) => e.shot.id.startsWith(`${r}-`)).map((e) => e.shot.id);
       assert.equal(new Set(ids).size, ids.length, `a building twice in ${r}`);

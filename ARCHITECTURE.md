@@ -673,7 +673,9 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   `scripts/feedback.mjs` lists and resolves tags, `scripts/feedback-probe.mjs` is the tool's end-to-end check, and
   `tools/skills/triage-feedback/SKILL.md` is the fix loop.
 - `scripts/cinematic/capture.mjs` (frame-by-frame PNG capture of a cut, headless or `--gpu` in the real Chrome; `--stills`,
-  `--test`, `--resume`), `scripts/cinematic/encode.mjs` (ffmpeg: H.264 master + web version, optional VP9),
+  `--test`, `--resume`; reuses frames from its frame cache unless `--fresh`), `scripts/cinematic/assemble.mjs` (a cut
+  from already-rendered frame ranges, no rendering), `scripts/cinematic/encode.mjs` (ffmpeg: H.264 master + web version,
+  optional VP9, a size-capped share copy, music with `--audio`),
   `scripts/cinematic/test.mjs` (camera-system tests and `shots.json` validation). See `docs/CINEMATIC.md`.
 - `scripts/check-architecture.mjs`: keeps this file honest (`npm run check:arch`; `npm run check:arch:planned`
   accepts the paths under "Planned" while packages are in flight).

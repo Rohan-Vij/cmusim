@@ -16,6 +16,8 @@
 //   --shot <id> --seconds S   just S seconds starting at that shot
 //   --out <dir>          frame folder (default scripts/cinematic/out/<cut>)
 //   --resume             skip frames that already exist
+//   --fresh              render every frame (by default a frame already in the frame cache is reused, see below)
+//   --cache <dir>        the frame cache (default scripts/cinematic/out/cache)
 //   --jpeg <q>           write JPEG (quality 0-100) instead of PNG
 //   --stills "id@u,…"    one still per shot at fraction u (0..1) instead of a sequence (u default 0.5)
 //   --encode             run scripts/cinematic/encode.mjs on the frames afterwards (--share <MB> also writes a copy under that size)
@@ -25,7 +27,16 @@
 //
 // Headless runs use SwiftShader and hold one render-lock slot (scripts/render-lock.mjs); --gpu holds the
 // exclusive lock and refreshes it while it runs. Math.random is seeded, so precipitation is reproducible too.
+//
+// Frame cache: every rendered frame is also kept under <cache>/<shot id>-<key>/<k>.<ext>, k = the shot-local frame
+// (shot-local time × fps). The key hashes everything a frame depends on: the shot's JSON, the render settings
+// (quality, ssaa, scale, size, fps, letterbox, labels, date, season, image type), the entry's trim and length when
+// the shot has a fade or a title card (those are timed from the entry), and the content (git tree hashes of src/,
+// public/ and index.html plus a hash of their uncommitted changes and untracked files). Any other cut that needs the
+// same shot frames at the same settings on the same content reuses them instead of rendering; --fresh renders anyway.
+// scripts/cinematic/assemble.mjs builds a cut from frame folders without rendering (an edit list of frame ranges).
 import { spawn, spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,12 +65,73 @@ const outDir = path.resolve(opt('out', path.join(here, 'out', test ? `${cut}-tes
 const jpeg = opt('jpeg', null);
 const stills = opt('stills', null);
 const resume = flag('resume');
+const fresh = flag('fresh');
+const cacheRoot = path.resolve(opt('cache', path.join(here, 'out', 'cache')));
 const serve = opt('serve', null);
 
 const owner = process.env.RENDER_LOCK_OWNER || `cinematic:${process.pid}`;
 const outer = Boolean(process.env.RENDER_LOCK_OWNER);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+/** hard link (same volume), else copy */
+function link(src, dst) {
+  try { fs.rmSync(dst, { force: true }); fs.linkSync(src, dst); } catch { fs.copyFileSync(src, dst); }
+}
+
+/** what the page renders from: the committed trees of src/, public/ and index.html, plus uncommitted changes */
+function contentHash() {
+  const git = (a) => spawnSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout ?? '';
+  const h = crypto.createHash('sha1');
+  for (const p of ['src', 'public', 'index.html']) h.update(git(['rev-parse', `HEAD:${p}`]));
+  h.update(git(['diff', 'HEAD', '--', 'src', 'public', 'index.html']));
+  for (const f of git(['ls-files', '--others', '--exclude-standard', '--', 'src', 'public']).split('\n').filter(Boolean)) {
+    const st = fs.statSync(path.join(root, f), { throwIfNoEntry: false });
+    h.update(`${f}:${st?.size}:${st?.mtimeMs}\n`);
+  }
+  return h.digest('hex');
+}
+
+/**
+ * The frame cache for this capture: lookup(i) gives the cached file for cut frame i (or null), store(i, file) keeps a
+ * rendered frame. Frames are keyed per shot (see the header): a frame is only cached when it sits on the shot's own
+ * frame grid (shot-local time × fps a whole number).
+ */
+function frameCache(info, ext, jpegQ) {
+  const content = contentHash();
+  const cut = list.cuts?.[info.cut] ?? {};
+  const render = {
+    quality: info.quality, ssaa, scale, fps: info.fps, size: [info.width, info.height], letterbox: cut.letterbox ?? defaults.letterbox ?? false,
+    labels: cut.labels !== false, date: defaults.date ?? null, season: defaults.season ?? null, ext, jpeg: jpegQ ?? null,
+  };
+  const entries = info.shots.map((e) => {
+    const shot = list.shots.find((s) => s.id === e.id) ?? {};
+    const timedByEntry = !!(shot.card || shot.fade?.in || shot.fade?.out || defaults.fade?.in || defaults.fade?.out);
+    const labels = shot.caption ? render.labels : null;
+    const key = crypto.createHash('sha1').update(JSON.stringify({
+      v: 1, content, render: { ...render, labels }, shot, entry: timedByEntry ? [e.from, e.dur] : null,
+    })).digest('hex').slice(0, 16);
+    return { ...e, dir: path.join(cacheRoot, `${e.id}-${key}`) };
+  });
+  const at = (i) => {
+    const t = i / info.fps;
+    let k = 0;
+    while (k < entries.length - 1 && t >= entries[k + 1].start - 1e-9) k++;
+    const e = entries[k];
+    const f = (e.from + t - e.start) * info.fps;
+    const n = Math.round(f);
+    return Math.abs(f - n) < 1e-3 ? path.join(e.dir, `${n}.${ext}`) : null;
+  };
+  return {
+    lookup(i) { const p = at(i); return p && fs.existsSync(p) ? p : null; },
+    store(i, file) {
+      const p = at(i);
+      if (!p) return;
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      link(file, p);
+    },
+  };
+}
 
 let server = null;
 async function startServer() {
@@ -135,7 +207,8 @@ try {
   const ext = jpeg ? 'jpg' : 'png';
   const type = jpeg ? 'image/jpeg' : 'image/png';
   const jq = jpeg ? Number(jpeg) / 100 : undefined;
-  const save = (file, dataUrl) => fs.writeFileSync(file, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
+  // unlink first: a frame may be a hard link into the frame cache, which must never be written through
+  const save = (file, dataUrl) => { fs.rmSync(file, { force: true }); fs.writeFileSync(file, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64')); };
 
   if (stills) {
     for (const spec of stills.split(',')) {
@@ -156,19 +229,23 @@ try {
     }
     if (seconds) to = Math.min(to, from + Math.round(Number(seconds) * info.fps));
     to = Math.min(to, info.frames);
+    const cache = frameCache(info, ext, jpeg);
     fs.writeFileSync(path.join(outDir, 'capture.json'), JSON.stringify({ ...info, from, to, ext, url, gpu, ssaa, scale, at: new Date().toISOString() }, null, 1));
     const t1 = Date.now();
-    let done = 0;
+    let done = 0, reused = 0;
     for (let i = from; i < to; i++) {
       const file = path.join(outDir, `frame_${String(i).padStart(5, '0')}.${ext}`);
       if (resume && fs.existsSync(file)) continue;
+      const cached = cache.lookup(i);
+      if (cached && !fresh) { link(cached, file); reused++; continue; }
       const data = await page.evaluate(([f, ty, qq]) => window.cmusim.cinematic.captureFrame(f, ty, qq), [i, type, jq]);
       save(file, data);
+      cache.store(i, file);
       done++;
       const per = (Date.now() - t1) / 1000 / done;
       if (done === 1 || done % 10 === 0 || i === to - 1) console.log(`  frame ${i + 1 - from}/${to - from}  ${per.toFixed(2)} s/frame  ETA ${fmtT(per * (to - i - 1))}`);
     }
-    console.log(`${done} frames → ${outDir} in ${fmtT((Date.now() - t1) / 1000)}`);
+    console.log(`${done} frames rendered${reused ? `, ${reused} reused from the frame cache` : ''} → ${outDir} in ${fmtT((Date.now() - t1) / 1000)}`);
   }
   if (errors.length) console.log('page errors:\n  ' + errors.slice(0, 10).join('\n  '));
 } catch (e) {
