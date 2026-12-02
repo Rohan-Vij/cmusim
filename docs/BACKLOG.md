@@ -26,6 +26,9 @@ Overnight run started 2026-11-30 ~23:45; the user is back 2026-12-01 09:00 PST. 
 - Still open after perf-pass: the kit's box colliders fill doorways and sidewalks on CIC and Hamburg, so it needs better
   simplification for non-convex parts. Then re-pack CIC, Hamburg, Gates+Hillman, Newell-Simon and Purnell.
 - Lidar tree t396 stands in the Forbes Ave roadway about 5 m in front of the default spawn: filter lidar trees inside carriageways.
+- In front of the Morewood E-Tower on Forbes (~165, -22) an unnamed OSM building way/1001793197 renders as a plain ~3 m
+  procedural box. Check imagery: if it is part of the E-Tower (UHS vestibule/ramp enclosure), model it in the E-Tower hero
+  and add it to hideProcedural; if it is a separate structure, give it a proper override (height/colour/roof).
 - main.ts uses deprecated THREE.Clock (switch to THREE.Timer). Production hook for characters is documented only, not coded.
 
 ## Known gaps / ideas
