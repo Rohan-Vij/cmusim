@@ -1,0 +1,52 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wean_hall.raw.glb",
+ "objects": 183,
+ "triangles": 30084,
+ "materials": 11,
+ "proxies": {
+  "SHADOW_WEAN_HALL": {
+   "name": "SHADOW_WEAN_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 64,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1032,
+   "usedObjects": 64,
+   "boxedObjects": 0,
+   "tris": 1032,
+   "ok": true
+  },
+  "COLLIDER_WEAN_HALL": {
+   "name": "COLLIDER_WEAN_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 85,
+   "smallObjects": "box",
+   "smallBelowM": 48.0,
+   "planarTris": 9791,
+   "steps": [
+    [
+     12.0,
+     9663
+    ],
+    [
+     24.0,
+     9201
+    ],
+    [
+     48.0,
+     2202
+    ]
+   ],
+   "usedObjects": 65,
+   "boxedObjects": 20,
+   "tris": 2202,
+   "ok": true
+  }
+ },
+ "kb": 2254.0,
+ "ok": true,
+ "slug": "wean_hall",
+ "command": "export"
+}

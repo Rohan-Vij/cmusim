@@ -1,0 +1,54 @@
+{
+  "slug": "wean_hall",
+  "osm": "relation/21724639",
+  "name": "Wean Hall",
+  "model": "models/wean_hall.glb",
+  "hideProcedural": [
+    "way/27551364"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "mall-east",
+      "x": -22.6,
+      "y": -297.8,
+      "heading": 16,
+      "pitch": 10,
+      "alt": 0,
+      "note": "campus mall east of the annex: south facade, floor-5 ribbon, annex over the glazed lobby, louvre crown"
+    },
+    {
+      "name": "mall-sw-entrance",
+      "x": -67.0,
+      "y": -284.5,
+      "heading": 40,
+      "pitch": 8,
+      "alt": 0,
+      "note": "mall west of the annex: SW storefront under the ledge and the entrance corner"
+    },
+    {
+      "name": "hamerschlag-dr",
+      "x": -42.1,
+      "y": -210.3,
+      "heading": 196,
+      "pitch": 18,
+      "alt": 0,
+      "note": "Hamerschlag Dr: north facade, north stair tower and the Newell-Simon bridge"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9132,
+    "roofMedian": 0.04,
+    "tris": 30084,
+    "calls": 11,
+    "kb": 663.1,
+    "iouWaiver": "Lidar-only cells are neighbours and trees the 1 m DSM cannot separate: Doherty Hall (~174 cells, u > 109.5) and Scott Hall (~164 cells, its 23 m roof abuts the west wing) inside the band, and ~110 street-tree cells on Hamerschlag Dr; model-only cells beyond 1 m = 0"
+  },
+  "sources": [
+    "blender/wean_hall.blend, collection WEAN_HALL (scripts in blender/reference/wean_hall/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP 2024 lidar via blender/reference/wean_hall/ref.json",
+    "https://sah-archipedia.org/buildings/PA-01-AL43",
+    "https://en.wikipedia.org/wiki/Wean_Hall"
+  ],
+  "note": "Brutalist board-formed concrete slab (1968-71, Deeter Ritchey Sippel): 8 storeys of paired punched windows, sloped louvre mechanical crown with concrete piers, blank lecture-hall annex over a glazed campus-level lobby."
+}

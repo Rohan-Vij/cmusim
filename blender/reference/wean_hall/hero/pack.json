@@ -1,0 +1,83 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wean_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wean_hall.glb",
+ "inputKb": 2254,
+ "kb": 663.1,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 30084,
+ "materials": 11,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalLouvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneRed",
+  "MAT_SolarPanel",
+  "MAT_Void"
+ ],
+ "input_": {
+  "nodes": 183,
+  "meshes": 178,
+  "primitives": 292,
+  "tris": 30084,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_WEAN_HALL": {
+   "role": "collider",
+   "tris": 2180,
+   "primitives": 1
+  },
+  "SHADOW_WEAN_HALL": {
+   "role": "shadow",
+   "tris": 1010,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 78,
+  "punched": 1606
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 30084,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 30084,
+   "was": 30084,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WEAN_HALL",
+   "value": 1010,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WEAN_HALL",
+   "value": 2180,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

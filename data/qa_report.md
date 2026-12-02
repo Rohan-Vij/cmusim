@@ -112,7 +112,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/173059417 | lidar | 10.3 | 10.3 |  | 1 |
 | — | way/173059419 | lidar | 11.0 | 11.0 |  | 1 |
 | — | way/220799870 | lidar | 14.6 | 14.6 |  | 1 |
-| — | way/27551364 | lidar (steps) | 44.1 | 44.1 | -18.5 | 4 |
 | — | way/27591588 | lidar | 8.5 | 8.5 |  | 1 |
 | — | way/27591674 | lidar | 9.6 | 9.6 |  | 1 |
 | — | way/27630030 | lidar | 12.6 | 12.6 |  | 1 |
@@ -220,7 +219,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 ## Flags
 
 - **Porter Hall**: way/27549961: OSM building:levels gives 9.6 m but lidar shows 23.3 m (Δ -13.7); using lidar (levels likely counted from the uphill entrance)
-- **way/27551364**: way/27551364: OSM building:levels gives 25.6 m but lidar shows 44.1 m (Δ -18.5); using lidar (levels likely counted from the uphill entrance)
 - **Newell-Simon Hall**: way/27551590: OSM building:levels gives 19.2 m but lidar shows 31.3 m (Δ -12.1); using lidar (levels likely counted from the uphill entrance)
 - **Purnell Center for the Arts**: way/27574406: OSM building:levels gives 9.6 m but lidar shows 35.4 m (Δ -25.8); using lidar (levels likely counted from the uphill entrance)
 - **Warner Hall**: way/27574704: OSM building:levels gives 19.2 m but lidar shows 28.5 m (Δ -9.3); using lidar (levels likely counted from the uphill entrance)
@@ -275,4 +273,5 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Morewood E-Tower: `models/morewood_etower.glb` (hero `morewood_etower`: {"iou": 0.7526, "roofMedian": 0.02, "tris": 13458, "calls": 8, "kb": 294.1, "iouWaiver": "lidar-only cells are tree crowns (227 rough cells), Morewood Gardens' podium/wing roofs north of the bar (its own hero, 61 cells) and small grade-level objects and courtyard planting 1.5 m or more outside the walls; excluding trees and the neighbour footprint IoU_tol = 0.96, model-only cells = 0"})
 - Scott Hall: `models/scott_hall.glb` (hero `scott_hall`: {"iou": 0.887, "roofMedian": 0.03, "tris": 8274, "calls": 19, "kb": 219.4, "iouWaiver": "neighbor buildings (Wean, Hamerschlag, FMS) and trees inside the 6 m buffer; all Scott Hall structure is modeled"})
 - Gates Center for Computer Science: `models/gates_hillman.glb` (hero `gates_hillman`: {"iou": 0.8755, "roofMedian": 0.02, "tris": 19720, "calls": 13, "kb": 463.8})
+- Wean Hall: `models/wean_hall.glb` (hero `wean_hall`: {"iou": 0.9132, "roofMedian": 0.04, "tris": 30084, "calls": 11, "kb": 663.1, "iouWaiver": "Lidar-only cells are neighbours and trees the 1 m DSM cannot separate: Doherty Hall (~174 cells, u > 109.5) and Scott Hall (~164 cells, its 23 m roof abuts the west wing) inside the band, and ~110 street-tree cells on Hamerschlag Dr; model-only cells beyond 1 m = 0"})
 - Walking to the Sky: `models/walking_to_the_sky.glb` (hero `walking_to_the_sky`: {"tris": 15444, "calls": 28, "kb": 157.9, "tipDist": 0.0, "axisAngleDiff": 0.0, "lineRms": 0.177, "topAboveLawn": 29.37, "reachResidualMax": 0.04})

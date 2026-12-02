@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1425,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.54,
+ "roof_bias_median": -0.01,
+ "iou_lidar": 0.8433,
+ "iou_osm": 0.9147,
+ "iou_lidar_tolerant": 0.9132,
+ "cells_lidar_only_beyond_1m": 412,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -95.0,
+   -249.0
+  ],
+  [
+   -92.0,
+   -241.0
+  ],
+  [
+   -89.0,
+   -241.0
+  ],
+  [
+   -84.0,
+   -238.0
+  ],
+  [
+   -48.0,
+   -279.0
+  ],
+  [
+   15.0,
+   -242.0
+  ],
+  [
+   18.0,
+   -237.0
+  ],
+  [
+   26.0,
+   -291.0
+  ],
+  [
+   31.0,
+   -240.0
+  ],
+  [
+   35.0,
+   -270.0
+  ],
+  [
+   37.0,
+   -276.0
+  ],
+  [
+   39.0,
+   -279.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 44.3,
+ "dsm_max_in_footprint": 44.29,
+ "worst_cells": [
+  [
+   -34.0,
+   -273.0,
+   29.0,
+   30.0
+  ],
+  [
+   -63.0,
+   -253.0,
+   38.45,
+   39.39
+  ],
+  [
+   -38.0,
+   -272.0,
+   29.0,
+   29.93
+  ],
+  [
+   -56.0,
+   -255.0,
+   38.45,
+   39.36
+  ],
+  [
+   -39.0,
+   -272.0,
+   29.0,
+   29.9
+  ],
+  [
+   -44.0,
+   -259.0,
+   39.35,
+   38.45
+  ],
+  [
+   -43.0,
+   -259.0,
+   39.35,
+   38.45
+  ],
+  [
+   -49.0,
+   -257.0,
+   38.45,
+   39.34
+  ],
+  [
+   -45.0,
+   -259.0,
+   39.35,
+   38.46
+  ],
+  [
+   -61.0,
+   -254.0,
+   39.35,
+   38.46
+  ],
+  [
+   -4.0,
+   -264.0,
+   40.6,
+   41.49
+  ],
+  [
+   -62.0,
+   -254.0,
+   39.35,
+   38.48
+  ],
+  [
+   -60.0,
+   -254.0,
+   39.35,
+   38.48
+  ],
+  [
+   -41.0,
+   -271.0,
+   29.0,
+   29.87
+  ],
+  [
+   -52.0,
+   -256.0,
+   38.45,
+   39.32
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\wean_hall\\ref.json",
+ "iou_waiver": "Lidar-only cells are neighbours and trees the 1 m DSM cannot separate: Doherty Hall (~174 cells, u > 109.5) and Scott Hall (~164 cells, its 23 m roof abuts the west wing) inside the band, and ~110 street-tree cells on Hamerschlag Dr; model-only cells beyond 1 m = 0",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9132 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "wean_hall",
+ "command": "verify"
+}
