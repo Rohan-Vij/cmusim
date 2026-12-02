@@ -150,6 +150,31 @@ Characters
   `src/characters/geometry.ts`: placeholder pedestrians (two LODs). Today the crowd is created only by the
   perf chunk: `?crowd=N` (with or without `?stress`).
 
+The Fence (shared spray paint, its own chunk: `installFence(app, { shared })` from `src/fence/index.ts`, then
+`fence.update(dt)` in the render loop)
+- `src/fence/core.ts`: what the browser and the server share bit for bit, with no imports (Node 24 runs it as is):
+  the 2048 × 1024 paint atlas layout (one island per post and per rail bay, 160 texels/m, 8-texel gutters), the op
+  schema (`StrokeOp`: island, colour, nozzle radius, points in quarter texels; admin `repaint` / `rollback`) and the
+  `FenceState` of shared key `'fence'`, validation (`cleanStroke`) and the per-author `StrokeLimiter`, stroke →
+  dab expansion (spray discs with an integer-hash speckle, drips where paint piles up, running "down" per island),
+  the CPU rasterizer and the base coat.
+- `src/fence/atlas.ts`: `FenceAtlas`, the atlas on the GPU: one instanced splat draw per stroke into a mipmapped
+  render target, the fragment shader evaluating `core.dabAlpha` exactly; a display target composes the local
+  player's pending strokes on top.
+- `src/fence/sync.ts`: `FenceSync`: confirmed strokes in server order (every client ends with the same atlas),
+  pending local strokes until echoed, reload on join / rollback, offline painting. Type imports only.
+- `src/fence/geometry.ts`: the procedural posts and rails of paint cake (~7k triangles) and the box collider proxy.
+- `src/fence/tool.ts`: the spray can (P equips, hold left mouse, 1–9 colours, [ ] / wheel nozzle), sampling at
+  30 Hz, flushing a stroke every 0.2 s within the rate limits. `src/fence/ui.ts`: the palette / nozzle panel.
+- `src/fence/iface.ts`: local copies of `SharedStateClient` / `PlayerState` until the multiplayer and walking packages
+  (`net/shared.ts`, `player/state.ts`) land; the integrator turns them into re-exports.
+- `src/fence/test/harness.ts` (+ `fence.html`): dev-only test bench page; `src/fence/test/browser.test.mjs` drives
+  it (two clients, GPU vs CPU, late joiner, restart, offline).
+- Placement: `data/fence/placement.json` (lidar-verified, see `blender/fence/NOTES.md`,
+  `blender/fence/src/measure_lidar.py`). Server side: `server/keys/fence.mjs` (`register(registry)`: validation,
+  rate limits, append-only `log.jsonl`, CPU raster + PNG snapshots, admin repaint / rollback with
+  `FENCE_ADMIN_TOKEN`), tests in `server/keys/fence.test.mjs` with the mock registry `server/keys/fence.mock.mjs`.
+
 Dev tools
 - `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
   crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.
@@ -390,6 +415,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
 11. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
     (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
+12. The Fence: `const fence = await import('./fence').then((m) => m.installFence(api, { shared, author }))` before the
+    loader's warm-up (it compiles its programs itself, so a later install compiles 3–4 programs once), then
+    `fence.update(dt)` in the render loop. Server: `register(registry)` from `server/keys/fence.mjs`. Tests:
+    `node --test server/keys/fence.test.mjs` and `node src/fence/test/browser.test.mjs --port <p>`.
 
 ## Tooling
 
