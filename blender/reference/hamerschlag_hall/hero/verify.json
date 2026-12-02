@@ -1,0 +1,170 @@
+{
+ "cells_compared": 436,
+ "roof_residual_median_abs": 0.118,
+ "roof_residual_p95_abs": 0.627,
+ "roof_bias_median": -0.065,
+ "iou_lidar": 0.9123,
+ "iou_osm": 0.6807,
+ "iou_lidar_tolerant": 0.9484,
+ "cells_lidar_only_beyond_1m": 160,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -137.0,
+   -327.0
+  ],
+  [
+   -133.0,
+   -283.0
+  ],
+  [
+   -104.0,
+   -268.0
+  ],
+  [
+   -103.0,
+   -251.0
+  ],
+  [
+   -102.0,
+   -265.0
+  ],
+  [
+   -101.0,
+   -269.0
+  ],
+  [
+   -100.0,
+   -262.0
+  ],
+  [
+   -98.0,
+   -272.0
+  ],
+  [
+   -96.0,
+   -271.0
+  ],
+  [
+   -94.0,
+   -318.0
+  ],
+  [
+   -89.0,
+   -320.0
+  ],
+  [
+   -83.0,
+   -323.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 49.05,
+ "dsm_max_in_footprint": 48.97,
+ "worst_cells": [
+  [
+   -129.0,
+   -315.0,
+   26.3,
+   27.24
+  ],
+  [
+   -113.0,
+   -276.0,
+   24.5,
+   23.58
+  ],
+  [
+   -93.0,
+   -311.0,
+   15.72,
+   16.59
+  ],
+  [
+   -117.0,
+   -280.0,
+   30.9,
+   31.77
+  ],
+  [
+   -121.0,
+   -284.0,
+   46.0,
+   46.87
+  ],
+  [
+   -93.0,
+   -312.0,
+   15.72,
+   16.53
+  ],
+  [
+   -99.0,
+   -309.0,
+   15.72,
+   16.53
+  ],
+  [
+   -121.0,
+   -303.0,
+   24.5,
+   23.7
+  ],
+  [
+   -116.0,
+   -272.0,
+   25.61,
+   24.87
+  ],
+  [
+   -107.0,
+   -288.0,
+   29.62,
+   28.93
+  ],
+  [
+   -111.0,
+   -297.0,
+   29.0,
+   28.32
+  ],
+  [
+   -117.0,
+   -272.0,
+   25.49,
+   24.81
+  ],
+  [
+   -108.0,
+   -294.0,
+   29.89,
+   29.22
+  ],
+  [
+   -108.0,
+   -290.0,
+   29.44,
+   28.77
+  ],
+  [
+   -108.0,
+   -292.0,
+   29.66,
+   29.0
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\hamerschlag_hall\\ref.json",
+ "iou_waiver": "neighbours in the 6 m buffer: Scott Hall pavilion + bridge, ANSYS Hall deck, Roberts Hall link, site stairs (src/iou_cells.py; endorsed in REVIEW.md)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9484 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "hamerschlag_hall",
+ "command": "verify"
+}

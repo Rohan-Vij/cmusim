@@ -1,0 +1,58 @@
+{
+  "slug": "hamerschlag_hall",
+  "osm": "way/27551077",
+  "name": "Hamerschlag Hall",
+  "model": "models/hamerschlag_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "mall-axis",
+      "x": -39.5,
+      "y": -310.9,
+      "heading": 285,
+      "pitch": 10,
+      "alt": 0,
+      "note": "On the Mall axis: the cream pedimented Mall front with the tiled exedra, podium and stairs, the colonnaded tower crown behind"
+    },
+    {
+      "name": "mall-plaza",
+      "x": -77.5,
+      "y": -279.5,
+      "heading": 245,
+      "pitch": 15,
+      "alt": 0,
+      "note": "Mall-level plaza north of the east wing: 8 bays of two-storey windows between pilasters, the Mall-side bay, the tower's octagonal attic and 12-arch colonnade"
+    },
+    {
+      "name": "porter-walk-south",
+      "x": -140.1,
+      "y": -336.8,
+      "heading": 21,
+      "pitch": 18,
+      "alt": 0,
+      "note": "Lower level by Porter Hall: the south end of the hollow-side wing with its porch canopy, the tower rising behind"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9484,
+    "roofMedian": 0.118,
+    "tris": 28335,
+    "calls": 15,
+    "kb": 686.9,
+    "iouWaiver": "neighbours in the 6 m buffer: Scott Hall pavilion + bridge, ANSYS Hall deck, Roberts Hall link, site stairs (src/iou_cells.py; endorsed in REVIEW.md)"
+  },
+  "sources": [
+    "https://www.loc.gov/pictures/item/pa0044.sheet.00002a/",
+    "HABS PA,2-PITBU,24A- (Machinery Hall Tower, 1966), sheets 2-4, Library of Congress / Wikimedia Commons, public domain",
+    "https://commons.wikimedia.org/wiki/File:Hamerschlag_Hall,_Carnegie_Mellon_University,_2023-04-27,_02.jpg",
+    "https://commons.wikimedia.org/wiki/File:Hamerschlag_Hall_(5598665188).jpg",
+    "https://commons.wikimedia.org/wiki/File:Pittsburgh_cmu_hammerschlaghall.jpg",
+    "https://www.hmdb.org/m.asp?m=238750",
+    "SAH Archipedia PA-01-AL43 (Carnegie Mellon University campus)",
+    "https://www.cmu.edu/enrollment/admission/map/hamerschlag.html",
+    "CMU digital collections, Machinery Hall construction photos (Sept 1912)",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: Hamerschlag Hall, built as Machinery Hall (Palmer & Hornbostel, 1906-1914). Buff-brick hipped pavilions on the Junction Hollow side either side of a square chamfered tower, a long cream-brick gabled wing to the Mall ending in the pedimented front with a tiled half-domed exedra, and a one-storey arcade band with a roof terrace. The tower has no true dome: an octagonal attic, a 12-arch round colonnade with entablature and railing, and a flat-topped cream terra-cotta crown that encases the old boiler flue (HABS 1966, lidar). Lidar-verified massing; the OSM outline is off by ~6-9 m here, so iou_osm is ~0.68 by design. The Mall entrance podium and lower stair flight are modelled with the building."
+}

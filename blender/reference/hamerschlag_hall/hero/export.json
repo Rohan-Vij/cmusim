@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hamerschlag_hall.raw.glb",
+ "objects": 153,
+ "triangles": 28345,
+ "materials": 16,
+ "proxies": {
+  "SHADOW_HAMERSCHLAG_HALL": {
+   "name": "SHADOW_HAMERSCHLAG_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 16,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 580,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "tris": 580,
+   "ok": true
+  },
+  "COLLIDER_HAMERSCHLAG_HALL": {
+   "name": "COLLIDER_HAMERSCHLAG_HALL",
+   "budget": 8000,
+   "source": "render-minus-relief",
+   "sourceObjects": 153,
+   "usedObjects": 153,
+   "boxedObjects": 0,
+   "parts": 1472,
+   "reliefParts": 912,
+   "droppedFaces": 4136,
+   "trisAfterRelief": 20028,
+   "smallObjects": "upper decimated",
+   "planarTris": 20028,
+   "partSteps": [],
+   "walkZoneTris": 3980,
+   "upperTris": 3782,
+   "walkZoneM": 4.5,
+   "tris": 7762,
+   "ok": true
+  }
+ },
+ "kb": 2360.2,
+ "ok": true,
+ "slug": "hamerschlag_hall",
+ "command": "export"
+}

@@ -260,6 +260,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 
 ## Hand-built models
 
+- Hamerschlag Hall: `models/hamerschlag_hall.glb` (hero `hamerschlag_hall`: {"iou": 0.9484, "roofMedian": 0.118, "tris": 28335, "calls": 15, "kb": 686.9, "iouWaiver": "neighbours in the 6 m buffer: Scott Hall pavilion + bridge, ANSYS Hall deck, Roberts Hall link, site stairs (src/iou_cells.py; endorsed in REVIEW.md)"})
 - Newell-Simon Hall: `models/newell_simon.glb` (hero `newell_simon`: {"iou": 0.8618, "roofMedian": 0.149, "tris": 28533, "calls": 16, "kb": 667.9})
 - Purnell Center for the Arts: `models/purnell.glb` (hero `purnell`: {"iou": 0.862, "roofMedian": 0.04, "tris": 11924, "calls": 16, "kb": 357.4, "iouWaiver": "remaining lidar-only cells are tree canopy, the unmodelled Pausch Bridge span (way/158105937) and its stairs; roof median 0.04 m, p95 0.28 m, 0 model-only cells"})
 - Doherty Hall: `models/doherty_hall.glb` (hero `doherty_hall`: {"iou": 0.8775, "roofMedian": 0.115, "tris": 28343, "calls": 20, "kb": 774.5, "iouWaiver": "Wean Hall abuts the west face (99 cells) + Mall/north/east tree canopy (530) + shrub/spruce canopy over the walk-level planted bed at the SE re-entrant corner (Street View Nov 2017) + Wean-side low structures and sparse north crowns fill the 6 m buffer; neighbour+tree-masked tolerant IoU 0.973; 0 model-only cells (src/classify_cells.py)"})

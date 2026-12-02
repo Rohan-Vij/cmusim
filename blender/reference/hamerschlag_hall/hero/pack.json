@@ -1,0 +1,93 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hamerschlag_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hamerschlag_hall.glb",
+ "inputKb": 2360.2,
+ "kb": 686.9,
+ "meshes": 8,
+ "primitives": 15,
+ "tris": 28335,
+ "materials": 15,
+ "materialNames": [
+  "MAT_AHU",
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_CopperPatina",
+  "MAT_CreamBrick",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_StackDark",
+  "MAT_TerraCotta",
+  "MAT_TileRed",
+  "MAT_Void",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 152,
+  "meshes": 152,
+  "primitives": 296,
+  "tris": 28335,
+  "materials": 15
+ },
+ "proxies": {
+  "COLLIDER_HAMERSCHLAG_HALL": {
+   "role": "collider",
+   "tris": 7754,
+   "primitives": 1
+  },
+  "SHADOW_HAMERSCHLAG_HALL": {
+   "role": "shadow",
+   "tris": 580,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "(plaque on the north pier, wording illegible in imagery)"
+  }
+ ],
+ "glassId": {
+  "prims": 3,
+  "open": 744,
+  "punched": 15112
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 28335,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 15,
+   "was": 15,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 28335,
+   "was": 28335,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HAMERSCHLAG_HALL",
+   "value": 580,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HAMERSCHLAG_HALL",
+   "value": 7754,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
