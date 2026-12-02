@@ -25,7 +25,7 @@
 //
 // Headless runs use SwiftShader and hold one render-lock slot (scripts/render-lock.mjs); --gpu holds the
 // exclusive lock and refreshes it while it runs. Math.random is seeded, so precipitation is reproducible too.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,8 +77,9 @@ async function startServer() {
 }
 function stopServer() {
   if (!server) return;
-  // the shell wrapper on Windows: kill the whole tree
-  if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+  // the shell wrapper on Windows: kill the whole tree, and wait for it (an async taskkill dies with process.exit and
+  // leaves the server listening)
+  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
   else server.kill('SIGTERM');
   server = null;
 }
