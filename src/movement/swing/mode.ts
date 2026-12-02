@@ -250,7 +250,9 @@ export class SwingMode implements MovementMode {
       // how far past the pivot along the direction the swing started in
       _a.subVectors(this.pos, this.pivot);
       const ahead = _a.x * this.swingDir.x + _a.z * this.swingDir.z;
-      if (ahead > 0 && ((this.prevVy > 0 && this.vel.y <= 0) || (ahead > SWING.autoRelease * this.ropeLength && this.vel.y > 0))) {
+      // (a swing circling a corner never gets "ahead": after maxHold it lets go on any upswing)
+      if ((ahead > 0 && ((this.prevVy > 0 && this.vel.y <= 0) || (ahead > SWING.autoRelease * this.ropeLength && this.vel.y > 0)))
+        || (this.phaseT > SWING.maxHold && this.vel.y > 1)) {
         this.release();
         this.retry = 0.05;
       }

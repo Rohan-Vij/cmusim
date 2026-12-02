@@ -23,7 +23,7 @@ export function appWorld(app: App): World {
   return { name: 'app', ctx, inside: () => false, ground: (x, y) => app.terrain.heightAt(x, y), solidDistance: () => Infinity };
 }
 
-export interface RunSummary { ok: boolean; webs: number; attaches: number; clips: string[]; end: number[]; landed: boolean; maxSpeed: number; minAir: number; t: number; path: number[][]; events: string[] }
+export interface RunSummary { ok: boolean; quadTouch: number[] | null; webs: number; attaches: number; clips: string[]; end: number[]; landed: boolean; maxSpeed: number; minAir: number; t: number; path: number[][]; events: string[] }
 
 const SCENARIOS: Record<string, { x: number; y: number; hd: number; speed: number; up: number; alt: number; seconds: number }> = {
   // running jump off Tepper's east roofline, ENE across the Tepper Quad toward the Morewood E-Tower
@@ -32,7 +32,10 @@ const SCENARIOS: Record<string, { x: number; y: number; hd: number; speed: numbe
   mall: { x: 132, y: -332, hd: 272, speed: 10, up: 0, alt: 12, seconds: 10 },
 };
 
+let quadTouch: number[] | null = null;
+
 function simulate(app: App, name: string, until = Infinity, fx?: SwingFx): Sim {
+  quadTouch = null;
   const sc = SCENARIOS[name];
   const world = appWorld(app);
   const sim = new Sim(world, { fx });
@@ -44,6 +47,8 @@ function simulate(app: App, name: string, until = Infinity, fx?: SwingFx): Sim {
     s.input.fire = true;
     s.input.forward = name === 'tepper' ? 1 : 0;
     s.input.yaw = yawOf(sc.hd);
+    const x = s.pos.x, y = -s.pos.z;
+    if (name === 'tepper' && !quadTouch && s.ctx.state.grounded && x > 56 && x < 150 && y > -40 && y < 75) quadTouch = [x, y].map(Math.round);
   });
   return sim;
 }
@@ -54,7 +59,8 @@ export async function run(app: App, name = 'tepper'): Promise<RunSummary> {
   const sim = simulate(app, name);
   const end = sim.landedAt ?? sim.pos;
   return {
-    ok: sim.clips.length === 0 && sim.count('attach') > 0,
+    ok: sim.clips.length === 0 && sim.count('attach') > 0 && !quadTouch && (name !== 'tepper' || end.x > 140),
+    quadTouch,
     webs: sim.count('web'), attaches: sim.count('attach'), clips: sim.clips.slice(0, 5),
     end: [end.x, -end.z, end.y].map((v) => Math.round(v * 10) / 10), landed: Boolean(sim.landedAt),
     maxSpeed: Math.round(sim.maxSpeed * 10) / 10, minAir: Math.round(sim.minAir * 10) / 10, t: Math.round(sim.t * 100) / 100,

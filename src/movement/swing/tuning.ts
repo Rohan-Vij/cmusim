@@ -54,6 +54,8 @@ export const SWING = {
 
   /** holding the button auto-releases once the hand is this fraction of the rope length past the pivot, rising */
   autoRelease: 0.5,
+  /** ...or after this long on one web, on the next upswing */
+  maxHold: 2.4,
   /** hanging still on the rope this long releases it */
   hangRelease: 0.75,
   /** pinned against geometry on the rope (moving slower than pinnedSpeed) this long releases it */
