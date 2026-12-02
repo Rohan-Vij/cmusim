@@ -650,6 +650,17 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     g.add(lod);
     count += items.length;
   }
+  // a hidden one-card mesh in the impostor look: the loader's warm-up compiles hidden meshes too, so the
+  // impostor program exists even when the starting preset (ultra) draws ellipsoids and a later switch shows cards
+  if (lod2.length) {
+    const warm = new THREE.InstancedMesh(impostorGeometry(new THREE.InstancedBufferAttribute(new Float32Array([1]), 1)), impostorMaterial(), 1);
+    warm.setColorAt(0, new THREE.Color(1, 1, 1));
+    warm.name = 'trees:impostor-warm';
+    warm.visible = false;
+    warm.castShadow = false;
+    warm.matrixAutoUpdate = false;
+    g.add(warm);
+  }
   g.matrixAutoUpdate = false;
   impostorUniforms.uImpFade.value.set(quality.lod2, quality.impostor ? quality.fade : 0);
   return {
