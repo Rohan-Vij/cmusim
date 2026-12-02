@@ -70,6 +70,10 @@ Order follows dependencies. D1 runs first, in parallel worktrees (`tools/workflo
 - Walking to the Sky: its 9 base uplights don't glow at night (archLighting only lights building footprints). Add
   standalone-sculpture lighting (an emissive light ring plus a pooled spot/point light up the tube) in src/render. Also
   regenerate public/data/buildings.json so the sculpture's note and metrics match e905b4d (the next hero integration does it).
+- Scott Hall, north side (Hamerschlag Dr viewpoint, x -100.9 y -193.1, heading 200): two big plain grey blocks sit in front of the
+  base, and a tree's branches poke through one of them. Check whether they are leftover procedural parts (missing from
+  hideProcedural), landscape retaining walls at the wrong height, or the north service yard modelled too crudely; also the
+  lidar tree inside the block.
 - main.ts uses deprecated THREE.Clock (switch to THREE.Timer). Production hook for characters is documented only, not coded.
 
 ## Known gaps / ideas
