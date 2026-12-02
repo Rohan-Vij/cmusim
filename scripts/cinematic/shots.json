@@ -19,8 +19,9 @@
       "title": "Dawn over campus",
       "note": "High over Forbes Ave from the north-west, drifting south-east towards the campus and the rising sun (sun azimuth ~105 deg). Long shadows; the sky warms through the shot.",
       "duration": 8,
-      "time": { "start": "sunrise-6", "end": "sunrise+6" },
+      "time": { "start": "sunrise+4", "end": "sunrise+16" },
       "weather": "partly_cloudy",
+      "exposure": 1.15,
       "dof": false,
       "fade": { "in": 1.5 },
       "camera": {
@@ -43,9 +44,9 @@
         "timing": "constant",
         "ease": "inOutSine",
         "keys": [
-          { "pos": [115, -323, 2.2], "look": [-98, -298, 16], "fov": 42 },
-          { "pos": [75, -322, 3.0], "look": [-98, -298, 17], "fov": 40 },
-          { "pos": [35, -320, 4.2], "look": [-98, -298, 18], "fov": 38 }
+          { "pos": [115, -323, 2.2], "look": [-98, -298, 14], "fov": 30 },
+          { "pos": [75, -322, 3.0], "look": [-98, -298, 15], "fov": 27 },
+          { "pos": [35, -320, 4.2], "look": [-98, -298, 16], "fov": 25 }
         ]
       },
       "dof": { "focus": 140, "aperture": 0.35, "maxBlur": 5 },
@@ -61,9 +62,9 @@
         "interp": "catmull",
         "ease": "inOutSine",
         "keys": [
-          { "t": 0, "pos": [236, -110, 1.4], "look": [219, -92, 17], "fov": 46 },
-          { "t": 4.5, "pos": [240, -100, 3.0], "look": [216, -94, 14], "fov": 44 },
-          { "t": 9, "pos": [236, -78, 6.5], "look": [214, -170, 4], "fov": 40 }
+          { "t": 0, "pos": [248, -122, 1.6], "look": { "ref": "model:node/1704446281", "offset": [0, 0, 2] }, "fov": 52 },
+          { "t": 4.5, "pos": [240, -118, 3.0], "look": { "ref": "model:node/1704446281", "offset": [0, 0, -2] }, "fov": 50 },
+          { "t": 9, "pos": [234, -80, 7.5], "look": [214, -175, 2], "fov": 44 }
         ]
       },
       "bloom": { "strength": 0.5 },
@@ -73,15 +74,15 @@
     {
       "id": "fence-paint",
       "title": "Painting the Fence",
-      "note": "The Fence (OSM way 39545443, 166.5,-304.3 to 182.5,-308.7) in the first minutes after sunset. A student sidesteps along it spraying a fresh coat.",
+      "note": "The Fence (OSM way 39545443, 166.5,-304.3 to 182.5,-308.7) in the last golden minutes before sunset. A student sidesteps along it spraying a fresh coat.",
       "placeholder": "fence + painter: the D2 fence (shared, server-synced paint) and the D1 avatar replace the stand-ins; register the fence with cmusim.cinematic.registerActor('fence', ...)",
       "duration": 7,
-      "time": { "start": "sunset+6", "end": "sunset+9" },
+      "time": { "start": "sunset-12", "end": "sunset-9" },
       "camera": {
         "ease": "inOutSine",
         "keys": [
-          { "t": 0, "pos": [187, -297, 1.6], "look": [175, -306.5, 1.1], "fov": 42 },
-          { "t": 7, "pos": [168, -296, 2.0], "look": [176, -306.5, 1.0], "fov": 40 }
+          { "t": 0, "pos": [189, -295, 1.7], "look": [175, -306.5, 1.1], "fov": 40 },
+          { "t": 7, "pos": [166, -294, 2.1], "look": [176, -306.5, 1.0], "fov": 38 }
         ]
       },
       "actors": [
@@ -102,12 +103,12 @@
       "camera": {
         "ease": "linear",
         "keys": [
-          { "t": 0, "pos": [-241, -480, 0.9], "look": [-190, -488, 0.4], "fov": 36 },
-          { "t": 7, "pos": [-238, -474, 1.1], "look": [-200, -440, 0.4], "fov": 34 }
+          { "t": 0, "pos": [-235, -474, 0.8], "look": [-190, -490, 0.4], "fov": 22 },
+          { "t": 7, "pos": [-233, -471, 0.9], "look": [-200, -440, 0.4], "fov": 26 }
         ],
         "shake": { "amp": 0.025, "freq": 1.3 }
       },
-      "track": { "actor": "buggy-a", "weight": 0.85, "lead": 0.25, "offset": [0, 0, 0.3] },
+      "track": { "actor": "buggy-a", "weight": 0.95, "lead": 0.25, "offset": [0, 0, 0.3] },
       "actors": [
         {
           "id": "buggy-a", "kind": "buggy", "speed": 13, "offset": 75, "color": "#c41230",

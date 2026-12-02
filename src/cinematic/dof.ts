@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
+import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
 
 /**
  * Depth of field for cinematic mode only: a gather blur (Vogel disc, 48 taps) on the linear HDR image, sized
@@ -8,6 +9,11 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
  * it blurs before tone mapping (highlights bloom into soft discs) and never touches the normal game's chain:
  * nothing here runs unless ?cinematic loaded this chunk. At low quality there is no depth texture and the
  * pass stays off.
+ *
+ * The depth texture belongs to the chain's scene target, which is also one of the two ping-pong buffers, so the
+ * blur may not draw into the composer's buffers while it samples that depth (a framebuffer feedback loop: the
+ * draw fails and the frame goes black). It draws into its own target, then copies the result back over the read
+ * buffer (no depth sampled there), and does not swap.
  *
  * coc(px) = maxBlur · clamp(aperture · |1 − focus / z|, 0, 1): 0 at the focus distance, → aperture · maxBlur
  * far behind it, growing quickly in front of it (near blur).
@@ -84,14 +90,49 @@ export function activeChain(pipeline: unknown): ChainLike | null {
   return c && c.composer && Array.isArray(c.composer.passes) ? c : null;
 }
 
+/** the gather blur into a private target, then a plain copy back into the composer's read buffer */
+class GatherPass extends Pass {
+  readonly uniforms = THREE.UniformsUtils.clone(DofShader.uniforms);
+  readonly material = new THREE.ShaderMaterial({ name: DofShader.name, uniforms: this.uniforms, vertexShader: DofShader.vertexShader, fragmentShader: DofShader.fragmentShader, depthTest: false, depthWrite: false });
+  private readonly copyMat = new THREE.ShaderMaterial({ name: 'CinematicDofCopy', uniforms: THREE.UniformsUtils.clone(CopyShader.uniforms), vertexShader: CopyShader.vertexShader, fragmentShader: CopyShader.fragmentShader, depthTest: false, depthWrite: false });
+  private readonly quad = new FullScreenQuad(this.material);
+  private readonly copy = new FullScreenQuad(this.copyMat);
+  private target: THREE.WebGLRenderTarget | null = null;
+
+  constructor() {
+    super();
+    this.needsSwap = false;
+  }
+
+  render(renderer: THREE.WebGLRenderer, _write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget) {
+    const w = read.width, h = read.height;
+    if (!this.target || this.target.width !== w || this.target.height !== h) {
+      this.target?.dispose();
+      this.target = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
+    }
+    this.uniforms.tDiffuse.value = read.texture;
+    renderer.setRenderTarget(this.target);
+    this.quad.render(renderer);
+    this.copyMat.uniforms.tDiffuse.value = this.target.texture;
+    renderer.setRenderTarget(read);
+    this.copy.render(renderer);
+  }
+
+  dispose() {
+    this.target?.dispose();
+    this.material.dispose();
+    this.copyMat.dispose();
+    this.quad.dispose();
+    this.copy.dispose();
+  }
+}
+
 export class DofPass {
-  readonly pass = new ShaderPass(DofShader);
+  readonly pass = new GatherPass();
   private chain: ChainLike | null = null;
 
   constructor() {
     this.pass.enabled = false;
-    this.pass.material.depthTest = false;
-    this.pass.material.depthWrite = false;
   }
 
   /** keep the pass in the active chain (re-inserted after a quality switch rebuilt it); false = no depth here */
@@ -125,5 +166,6 @@ export class DofPass {
   detach() {
     if (this.chain && this.chain.composer.passes.includes(this.pass)) this.chain.composer.removePass(this.pass);
     this.chain = null;
+    this.pass.dispose();
   }
 }

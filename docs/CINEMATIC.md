@@ -146,7 +146,7 @@ itself with `&cut=vertical`.
 1. **dawn-aerial**: high over Forbes Ave from the north-west at sunrise, fading in from black.
 2. **mall-hamerschlag**: a dolly west down the Mall to Hamerschlag Hall in low morning light.
 3. **cut-golden**: Walking to the Sky against the low sun, then down the Cut as its string lights come on.
-4. **fence-paint**: a student painting the Fence just after sunset. *Placeholder: Fence, avatar.*
+4. **fence-paint**: a student painting the Fence in the last light before sunset. *Placeholder: Fence, avatar.*
 5. **buggies-chute**: two buggies through the Chute (Schenley Dr into Frew St). *Placeholder: buggy.*
 6. **tepper-sunset**: a crane up off the Tepper Quad as the sun sets behind the Tepper Building and the lights come on.
 7. **dusk-aerial**: a wide aerial at dusk, the whole campus lit.
