@@ -67,6 +67,11 @@ export class LocalAvatar {
   animOverride: ((s: PlayerState) => string | null) | null = null;
   /** read every frame: hints from the active movement mode (null = none) */
   cameraHints: (() => CameraHints | null) | null = null;
+  /**
+   * obstacles the camera boom also avoids while a mode's hints are active (the swing: tree crowns, which are its
+   * anchors, src/avatar/crowns.ts): distance along the unit ray within max, or null
+   */
+  hintObstacles: ((origin: THREE.Vector3, dir: THREE.Vector3, max: number) => number | null) | null = null;
   private readonly state: PlayerStateSource;
   private readonly camera: THREE.PerspectiveCamera;
   private baseFov = 0;
@@ -114,10 +119,13 @@ export class LocalAvatar {
       if (hints?.active && !first) {
         const zoom = this.rig.distance;
         this.rig.distance = zoom * hints.distanceScale;
-        // look ahead along the travel, but mostly level: a dive must not drop the pivot under the body
+        // look ahead along the travel, but mostly level: a dive must not drop the pivot under the body. The rig casts
+        // the lead from the body's own pivot, so a lead into a wall stops at the wall (never behind it).
         _lead.copy(hints.lead);
         _lead.y *= 0.25;
-        this.rig.update(dt, _lead.add(s.position));
+        this.rig.extraCast = this.hintObstacles;
+        this.rig.update(dt, s.position, _lead);
+        this.rig.extraCast = null;
         this.rig.distance = zoom;
       } else this.rig.update(dt, s.position);
     }

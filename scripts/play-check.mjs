@@ -165,6 +165,51 @@ try {
   });
   check('swing: letting go lands and hands back to walking', landed.mode === 'walk', landed);
 
+  // swing camera: never behind a wall from the body (the lead is cast from the body's pivot), rarely inside a crown
+  const swingCam = await a.evaluate(() => {
+    const c = window.cmusim;
+    const Ray = c.avatar.rig.ray.constructor, V3 = c.camera.position.constructor;
+    const ray = new Ray(), body = new V3(), to = new V3();
+    const runs = [
+      { name: 'into Hunt', x: 150, y: -380, h: 180, up: 10, v: 15 },
+      { name: 'Mall west', x: 132, y: -332, h: 272, up: 12, v: 12 },
+      { name: 'Mall east', x: 60, y: -330, h: 92, up: 12, v: 12 },
+      { name: 'the Cut north', x: 40, y: -230, h: 0, up: 12, v: 12 },
+      { name: 'the Cut south', x: 40, y: -150, h: 180, up: 12, v: 12 },
+    ];
+    const out = [];
+    for (const r of runs) {
+      c.player.setInput(null); c.player.setMode(null);
+      c.teleport(r.x, r.y, r.h, false, c.__ground(r.x, r.y) + r.up);
+      const a = (r.h * Math.PI) / 180;
+      c.player.state.velocity.set(Math.sin(a) * r.v, 0, -Math.cos(a) * r.v);
+      c.player.setInput({ fire: true, forward: 1 });
+      let frames = 0, behind = 0, crown = 0, swinging = 0;
+      for (let i = 0; i < 360; i++) {
+        c.__step(1);
+        if (c.player.modeId !== 'swing') continue;
+        swinging++;
+        frames++;
+        const f = c.player.feet;
+        body.set(f.x, f.y + 1.58, f.z);
+        to.copy(c.camera.position).sub(body);
+        const d = to.length();
+        if (d > 0.05) {
+          ray.origin.copy(body); ray.direction.copy(to).divideScalar(d);
+          const hit = c.player.collider?.raycastFirst(ray, 2, 0, d);
+          if (hit && hit.distance < d - 0.05) behind++;
+        }
+        if (c.play.crowns.contains(c.camera.position) && !c.play.crowns.contains(body)) crown++;
+      }
+      out.push({ name: r.name, frames, swinging, behind, crown });
+    }
+    c.player.setInput(null); c.player.setMode(null);
+    const tot = out.reduce((s, r) => ({ frames: s.frames + r.frames, behind: s.behind + r.behind, crown: s.crown + r.crown }), { frames: 0, behind: 0, crown: 0 });
+    return { ...tot, runs: out };
+  });
+  check('swing camera: never behind a wall from the body', swingCam.frames > 200 && swingCam.behind === 0, swingCam);
+  check('swing camera: out of tree crowns (unless the player is in one)', swingCam.crown <= swingCam.frames * 0.01, swingCam);
+
   // ------------------------------------------------------------------ buggy on Schenley Drive (the freeroll)
   const buggy = await a.evaluate(() => {
     const c = window.cmusim;

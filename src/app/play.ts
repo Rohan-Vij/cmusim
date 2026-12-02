@@ -8,6 +8,7 @@ import type { BuggyHandle as RaceBuggy } from '../race/contracts';
 import type { Terrain } from '../terrain';
 import type { BuggySystem } from '../vehicles';
 import type { Social } from './social';
+import { CrownVolumes } from '../avatar/crowns';
 
 /**
  * The play layer of the shell (Phase D2): web swinging, buggies, the Fence and race mode, wired onto the walking
@@ -47,6 +48,8 @@ export interface Play {
   update(dt: number): void;
   /** real actors for the cinematic (src/cinematic reads app.cinematicActors when it installs) */
   cinematicActors: Record<string, unknown>;
+  /** tree crowns the swing camera keeps out of (also for checks) */
+  crowns: CrownVolumes;
 }
 
 const DEG = Math.PI / 180;
@@ -135,6 +138,9 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   const me = social.me;
   me.animOverride = (s) => (s.mode === 'swing' ? swing.mode.anim : null);
   me.cameraHints = () => (player.activeMode === swing.mode ? swing.mode.hints : null);
+  // while swinging the boom also stays out of tree crowns (the swing's anchors): no screen full of leaves
+  const crowns = new CrownVolumes(d.data.trees);
+  me.hintObstacles = (o, dir, max) => crowns.cast(o, dir, max);
   social.setSendAnim((s) => {
     if (s.mode === 'swing') return swingMod.encodeSwingAnim(swing.mode) ?? swing.mode.anim;
     if (s.mode === 'drive' && buggies.driving) return `drive-${buggies.driving.variant}`;
@@ -177,7 +183,7 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   performance.measure('cm:play', { start: t0, end: performance.now() });
 
   return {
-    swing, buggies, fence, race, cinematicActors,
+    swing, buggies, fence, race, cinematicActors, crowns,
     update(dt: number) {
       buggies.update(dt);
       fence.update(dt);

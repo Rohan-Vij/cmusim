@@ -205,7 +205,9 @@ Characters
   into cascade 0 within a per-preset distance (C2) and is `userData.dynamic` (C5); every level shows on
   `'cmusim:warmup'` so its programs compile in the loader. `src/avatar/camera.ts`: `ThirdPersonCamera`, the
   over-the-shoulder rig (scroll zoom 1.5–8 m, smooth follow, camera collision: five rays against the `ColliderSet`,
-  snap in when blocked, ease out). `src/avatar/local.ts`: `LocalAvatar` (the local player's avatar + rig, V toggles
+  snap in when blocked, ease out; a mode's look-ahead `lead` is cast from the body's own pivot first, so it never
+  carries the boom through a wall; `extraCast` adds obstacles). `src/avatar/crowns.ts`: `CrownVolumes`, tree crowns
+  as ellipsoids the swing camera keeps out of (`LocalAvatar.hintObstacles`, set by `src/app/play.ts`). `src/avatar/local.ts`: `LocalAvatar` (the local player's avatar + rig, V toggles
   first / third person, the first-person view collapses the head; its state is the `Player` itself).
   `LocalAvatar.animOverride` (a mode's finer clip) and `cameraHints` (the swing's fov kick, look-ahead lead and boom
   scale, eased) are set by `src/app/play.ts`. While `state.mode === 'drive'` an avatar shows only its name tag (the
