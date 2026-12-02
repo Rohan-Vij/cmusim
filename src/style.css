@@ -115,7 +115,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
   border-radius: 4px; padding: 3px 10px; cursor: pointer; }
 #mm-full button:hover { border-color: #ff6b7e; background: rgba(196, 18, 48, 0.2); }
 #mm-full button.on { border-color: #c41230; background: rgba(196, 18, 48, 0.3); }
-#mm-full .mmf-foot { position: absolute; left: 16px; bottom: 10px; z-index: 1; color: #a8394a; pointer-events: none; }
+#mm-full .mmf-foot { position: absolute; left: 12px; bottom: 8px; z-index: 1; padding: 3px 8px; border-radius: 3px; color: #ff6b7e;
+  background: rgba(12, 6, 7, 0.85); pointer-events: none; }
 #mm-full .mmf-tip { position: absolute; left: 0; top: 0; z-index: 2; padding: 3px 8px; pointer-events: none; color: #fff;
   background: rgba(12, 6, 7, 0.92); border: 1px solid rgba(255, 107, 126, 0.6); border-radius: 3px; white-space: nowrap; }
 #mm-full .mmf-tip[hidden], #mm-full .mmf-info[hidden] { display: none; }

@@ -414,20 +414,24 @@ export class Minimap {
   // ---------------------------------------------------------------- data → paths, labels, cache
 
   private prepare() {
-    const steps: (() => void)[] = [
+    // each step returns true while it has more to do; a slice runs steps until ~8 ms are spent, then yields
+    const steps: ((deadline: number) => boolean | void)[] = [
       () => this.buildGround(),
       () => this.buildBuildings(),
-      () => this.buildHillshade(),
+      (dl) => this.buildHillshade(dl),
       () => this.buildLabels(),
-      () => this.renderCache(),
+      (dl) => this.renderCache(dl),
     ];
     const run = () => {
-      const s = steps.shift();
-      if (!s) { this.ready = true; this.forceDraw = true; this.fullDirty = true; this.scheduleFull(); return; }
-      const t0 = performance.now();
-      try { s(); } catch (e) { console.warn('minimap:', e); }
+      const t0 = performance.now(), deadline = t0 + 8;
+      while (steps.length && performance.now() < deadline) {
+        let more: boolean | void = false;
+        try { more = steps[0](deadline); } catch (e) { console.warn('minimap:', e); }
+        if (!more) steps.shift();
+      }
       performance.measure?.('cm:minimap-build', { start: t0, end: performance.now() });
-      idle(run);
+      if (steps.length) { idle(run); return; }
+      this.ready = true; this.forceDraw = true; this.fullDirty = true; this.scheduleFull();
     };
     idle(run);
   }
@@ -520,20 +524,25 @@ export class Minimap {
   }
 
   /** Lidar hillshade, grey around 128 for flat ground, used with an 'overlay' blend. One pixel per terrain cell. */
-  private buildHillshade() {
+  private hillJob: { img: ImageData; g: CanvasRenderingContext2D; c: HTMLCanvasElement; j: number } | null = null;
+  private buildHillshade(deadline: number): boolean {
     const h = this.data.heights;
     const t = this.data.meta.terrain;
-    if (!h || h.length !== t.nx * t.ny) return;
+    if (!h || h.length !== t.nx * t.ny) return false;
     const { nx, ny, cell } = t;
-    const c = document.createElement('canvas');
-    c.width = nx; c.height = ny;
-    const g = c.getContext('2d');
-    if (!g) return;
-    const img = g.createImageData(nx, ny);
-    const px = img.data;
+    if (!this.hillJob) {
+      const c = document.createElement('canvas');
+      c.width = nx; c.height = ny;
+      const g = c.getContext('2d');
+      if (!g) return false;
+      this.hillJob = { c, g, img: g.createImageData(nx, ny), j: 0 };
+    }
+    const job = this.hillJob;
+    const px = job.img.data;
     // light from the north-west, 45° up; z exaggerated 2x so campus terraces read
     const lx = -0.5, ly = 0.5, lz = Math.SQRT1_2, ex = 2 / (2 * cell);
-    for (let j = 0; j < ny; j++) {
+    for (let j = job.j; j < ny; j++) {
+      if ((j & 31) === 0 && j > job.j && performance.now() > deadline) { job.j = j; return true; }
       const row = (ny - 1 - j) * nx * 4; // image row 0 = north
       const jm = j > 0 ? j - 1 : j, jp = j < ny - 1 ? j + 1 : j;
       for (let i = 0; i < nx; i++) {
@@ -547,8 +556,10 @@ export class Minimap {
         px[o + 3] = 255;
       }
     }
-    g.putImageData(img, 0, 0);
-    this.hill = c;
+    job.g.putImageData(job.img, 0, 0);
+    this.hill = job.c;
+    this.hillJob = null;
+    return false;
   }
 
   private buildLabels() {
@@ -608,37 +619,58 @@ export class Minimap {
     this.labels = out;
   }
 
-  /** Render the static layer once over the whole terrain extent (the minimap blits from it). */
-  private renderCache() {
+  /** Render the static layer once over the whole terrain extent (the minimap blits from it), a few parts per slice. */
+  private cacheJob: { c: HTMLCanvasElement; g: CanvasRenderingContext2D; k: number; part: number } | null = null;
+  private renderCache(deadline: number): boolean {
     const { x0, y0, x1, y1 } = this.ext;
-    const w = x1 - x0, h = y1 - y0;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const want = MINI_ZOOMS[MINI_ZOOMS.length - 2] * dpr * 1.4; // crisp up to the second-largest zoom
-    const k = Math.min(want, 3072 / Math.max(w, h)); // ≤ 3072 px a side (≈35 MB at most)
-    const c = document.createElement('canvas');
-    c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
-    const g = c.getContext('2d');
-    if (!g) return;
-    this.drawStatic(g, k, x0, y1, c.width, c.height, 1);
-    this.cache = c;
-    this.cacheK = k;
+    if (!this.cacheJob) {
+      const w = x1 - x0, h = y1 - y0;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const want = MINI_ZOOMS[MINI_ZOOMS.length - 2] * dpr * 1.4; // crisp up to the second-largest zoom
+      const k = Math.min(want, 3072 / Math.max(w, h)); // ≤ 3072 px a side (≈35 MB at most)
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+      const g = c.getContext('2d');
+      if (!g) return false;
+      this.cacheJob = { c, g, k, part: 0 };
+    }
+    const job = this.cacheJob;
+    const n = this.staticParts();
+    while (job.part < n) {
+      this.drawStatic(job.g, job.k, x0, y1, job.c.width, job.c.height, 1, job.part, job.part + 1);
+      job.part++;
+      if (performance.now() > deadline && job.part < n) return true;
+    }
+    this.cache = job.c;
+    this.cacheK = job.k;
+    this.cacheJob = null;
+    return false;
   }
+
+  /** drawStatic's parts: background, each area / line layer, hillshade, buildings, boundary */
+  private staticParts() { return this.layers.length + 4; }
 
   /**
    * Static vector layer. World (x, y) → canvas ((x - wx) * k, (wy - y) * k) in device pixels: (wx, wy) is the
    * world point at the canvas' top-left. pxScale converts "CSS px" stroke widths to device pixels.
    */
-  private drawStatic(g: CanvasRenderingContext2D, k: number, wx: number, wy: number, cw: number, ch: number, pxScale: number) {
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = OUTSIDE;
-    g.fillRect(0, 0, cw, ch);
+  private drawStatic(g: CanvasRenderingContext2D, k: number, wx: number, wy: number, cw: number, ch: number, pxScale: number,
+    from = 0, to = this.staticParts()) {
+    const L = this.layers.length;
+    const has = (i: number) => from <= i && i < to;
     const { x0, y0, x1, y1 } = this.ext;
     g.setTransform(k, 0, 0, -k, -wx * k, wy * k);
-    g.fillStyle = BG;
-    g.fillRect(x0, y0, x1 - x0, y1 - y0);
     g.lineJoin = 'round';
-    for (const l of this.layers) this.drawLayer(g, l, k, pxScale);
-    if (this.hill) {
+    if (has(0)) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = OUTSIDE;
+      g.fillRect(0, 0, cw, ch);
+      g.setTransform(k, 0, 0, -k, -wx * k, wy * k);
+      g.fillStyle = BG;
+      g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    for (let i = Math.max(from, 1); i < Math.min(to, L + 1); i++) this.drawLayer(g, this.layers[i - 1], k, pxScale);
+    if (this.hill && has(L + 1)) {
       g.save();
       g.setTransform(k, 0, 0, k, (x0 - wx) * k, (wy - y1) * k);
       g.globalCompositeOperation = 'overlay';
@@ -647,8 +679,8 @@ export class Minimap {
       g.drawImage(this.hill, 0, 0, x1 - x0 + this.data.meta.terrain.cell, y1 - y0 + this.data.meta.terrain.cell);
       g.restore();
     }
-    for (const l of this.buildingLayers) this.drawLayer(g, l, k, pxScale);
-    if (this.aoi) {
+    if (has(L + 2)) for (const l of this.buildingLayers) this.drawLayer(g, l, k, pxScale);
+    if (this.aoi && has(L + 3)) {
       const a = this.aoi;
       g.save();
       g.setTransform(1, 0, 0, 1, 0, 0);
