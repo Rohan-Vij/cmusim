@@ -1062,7 +1062,14 @@
    "t148",
    "t142"
   ],
-  "edit": [],
+  "edit": [
+   {
+    "id": "t221",
+    "kind": "deciduous",
+    "species": "birch",
+    "note": "lidar crown density read as conifer (leaf-off 2024 flight); user photosphere Aug 2022 at the Gates west entrance (42,-150) heading 180-195: birch grove and broadleaf trees between Gates and Newell-Simon, no conifer"
+   }
+  ],
   "add": []
  }
 }

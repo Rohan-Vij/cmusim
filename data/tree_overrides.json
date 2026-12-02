@@ -1,0 +1,120 @@
+{
+ "_doc": "Hand corrections to pipeline/build_trees.py classify_evergreen() for lidar trees outside every landscape spec area (trees inside an area are fixed in data/landscape/<area>.json trees.edit). Each entry: id, kind / species / form or remove, and a note with the imagery evidence. Applied by build_trees.py and build_landscape.py.",
+ "trees": [
+  {
+   "id": "t46",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Google Maps satellite 2026: broadleaf crown in the tree group on the lawn south of the Fence, part of t41's crown"
+  },
+  {
+   "id": "t231",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Sep 2023 north of Newell-Simon (-57,-130) heading 160: tall narrow broadleaf tree (compound leaves) at the NSH north-west corner"
+  },
+  {
+   "id": "t1545",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Sep 2022 at 5148 Skibo Dr heading ~120: broadleaf trees above the Henderson/Hamerschlag House stair"
+  },
+  {
+   "id": "t1560",
+   "kind": "deciduous",
+   "species": "oak",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Nov 2024 at 5174 Margaret Morrison St heading 222: oaks holding brown leaves on the wooded bank; satellite shows broadleaf canopy"
+  },
+  {
+   "id": "t1573",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Nov 2024 at 5174 Margaret Morrison St heading 160: deciduous trees in autumn leaf on the bank west of Welch House (sub-peak of t1554)"
+  },
+  {
+   "id": "t1607",
+   "kind": "deciduous",
+   "species": "london plane",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Nov 2024 at 4807 Frew St heading 255: London planes along the north side of Frew St"
+  },
+  {
+   "id": "t1620",
+   "kind": "deciduous",
+   "species": "london plane",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Nov 2024 at 4807 Frew St heading 295: London plane (mottled bark, seed balls) beside Scaife Hall"
+  },
+  {
+   "id": "t1627",
+   "kind": "deciduous",
+   "species": "london plane",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Nov 2024 at 4807 Frew St heading 80: London plane on the south side of Frew St"
+  },
+  {
+   "id": "t1733",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Jun 2013 trekker on the Mall (50,-342) heading 166: deciduous row along Baker Hall, no conifer"
+  },
+  {
+   "id": "t1859",
+   "kind": "deciduous",
+   "species": "pin oak",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Nov 2017 trekker (519,-330) heading 355: pin oaks holding russet leaves along the path by the soccer field"
+  },
+  {
+   "id": "t2044",
+   "kind": "deciduous",
+   "species": "oak",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Nov 2024 at 5094 Forbes Ave heading ~75: oak holding brown leaves at the Forbes/Beeler corner"
+  },
+  {
+   "id": "t2119",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); user photosphere Dec 2023 at Penton Rd/Parish Ln heading ~125: bare deciduous trees on the slope above Forbes-Beeler"
+  },
+  {
+   "id": "t2148",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); user photospheres Dec 2023 at Penton Rd/Parish Ln (heading ~107) and on Dorset St (heading ~203): bare deciduous trees"
+  },
+  {
+   "id": "t2154",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); user photosphere Dec 2023 at Penton Rd/Parish Ln heading 200-250: bare deciduous trees on the slope above Forbes-Beeler"
+  },
+  {
+   "id": "t2199",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Jun 2019 at 1094 Devon Rd heading 115-140: broadleaf maple canopy, no conifer"
+  },
+  {
+   "id": "t2227",
+   "kind": "deciduous",
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Jun 2019 at 1094 Devon Rd heading 40: broadleaf trees on the bank beside Devon Rd"
+  },
+  {
+   "id": "t2052",
+   "remove": true,
+   "note": "not a tree: 18 m return off the Forbes-Beeler Apartments glass corner tower (outside the OSM footprint); Street View Nov 2024 at 5094 Forbes Ave heading 0 shows only grasses and young street trees here"
+  },
+  {
+   "id": "t2054",
+   "remove": true,
+   "note": "not a tree: same Forbes-Beeler corner tower as t2052 (Street View Nov 2024, 5094 Forbes Ave heading 0)"
+  },
+  {
+   "id": "t1655",
+   "kind": "conifer",
+   "species": "white pine",
+   "form": "conifer",
+   "note": "classifier miss (density 27.6 under the cut-off): eastern white pine, Street View Nov 2024 at 5174 Margaret Morrison St heading ~145, on the lawn west of Scobell House"
+  },
+  {
+   "id": "t2198",
+   "kind": "conifer",
+   "species": "white pine",
+   "form": "conifer",
+   "note": "classifier miss: eastern white pine, Street View Jun 2019 at 1094 Devon Rd heading ~150"
+  },
+  {
+   "id": "t2202",
+   "kind": "conifer",
+   "note": "classifier miss: evergreen stand at Penton Rd/Parish Ln (user photosphere Dec 2023 heading 280-300, needles in winter; species not resolved); narrow lidar top"
+  }
+ ]
+}

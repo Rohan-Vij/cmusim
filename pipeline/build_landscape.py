@@ -63,6 +63,7 @@ Every field marked ? is optional; old specs stay valid.
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
 Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover.
+Trees outside every spec area are corrected in data/tree_overrides.json (applied first; see build_trees.py).
 Every output feature (surface, line, step, ramp, marking, crosswalk, object) carries its source `area`.
 Exit code 1 on validation errors (warnings don't fail).
 
@@ -765,6 +766,10 @@ def main(only=None, out_dir=None, raw_dir=None):
     # lidar trees of this AOI: <raw>/<AOI tag>/trees.json (config.TREES_RAW honours $CMUSIM_RAW)
     raw_trees = Path(raw_dir) / AOI_TAG / "trees.json" if raw_dir else TREES_RAW
     trees = json.loads(raw_trees.read_text())["trees"] if raw_trees.exists() else []
+    if only is None:
+        # hand kind fixes for trees outside every spec area (data/tree_overrides.json); specs below still win
+        from build_trees import apply_overrides
+        trees = apply_overrides(trees)
     buildings = load_buildings()
     roads = load_roads(out_dir)
     merged = {k: [] for k in KEYS}

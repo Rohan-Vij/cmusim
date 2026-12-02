@@ -8,6 +8,11 @@ branch structure - good for positions and heights, crown radius is a slight unde
 Each tree: {id, x, y, h (top above ground), r (crown radius), z (ground, local), kind}
 kind: "deciduous" | "conifer" (conifer if the crown is tall and narrow).
 
+data/tree_overrides.json corrects classify_evergreen() by hand for trees outside every landscape spec area (trees
+inside an area are fixed by that area's trees.edit / trees.remove instead): {"trees": [{"id", "kind"?, "species"?,
+"form"?, "remove"?: true, "note"}]}, each entry checked against imagery. apply_overrides() runs after the
+classifier here and again in build_landscape.py, so a landscape rebuild picks up new entries without the lidar pass.
+
 Ids are stable across runs and AOI changes: data/tree_ids.json remembers the position of every id handed out, a
 detected tree takes the id of the registered tree within ID_MATCH metres (one-to-one, closest first), and new trees
 get fresh ids. Landscape specs refer to lidar trees by id (trees.remove / trees.edit), so ids must never shift.
@@ -23,6 +28,7 @@ from config import ELEV_OFFSET, OUT, ROOT, TREES_RAW
 from osm import OsmData, polygons_of
 
 ID_REGISTRY = ROOT / "data" / "tree_ids.json"
+OVERRIDES = ROOT / "data" / "tree_overrides.json"
 ID_MATCH = 1.5  # m
 
 MIN_H = 3.0       # m above ground to count as a tree
@@ -80,6 +86,35 @@ def classify_evergreen(trees):
             t["kind"] = "conifer"
     n = sum(t["kind"] == "conifer" for t in trees)
     print(f"evergreen classification: median crown density {med:.1f} pts/m², {n} conifers")
+
+
+def apply_overrides(trees, path=OVERRIDES):
+    """Hand corrections from data/tree_overrides.json (see the module doc). Returns the kept trees.
+
+    The density rule above misreads dense leaf-off deciduous crowns as conifers: oaks holding dead leaves
+    (marcescent pin / red oaks), London planes full of seed balls, and the edges of buildings the OSM footprint
+    misses. Idempotent, so applying it to trees that already went through it changes nothing.
+    """
+    if not path.exists():
+        return trees
+    entries = json.loads(path.read_text(encoding="utf-8")).get("trees", [])
+    by_id = {t["id"]: t for t in trees}
+    removed, edited = set(), 0
+    for e in entries:
+        t = by_id.get(e["id"])
+        if t is None:
+            print(f"tree override: unknown id {e['id']}")
+            continue
+        if e.get("remove"):
+            removed.add(e["id"])
+            continue
+        for key in ("kind", "species", "form"):
+            if key in e:
+                t[key] = e[key]
+        t.setdefault("edited", "tree_overrides")
+        edited += 1
+    print(f"tree overrides: {edited} edited, {len(removed)} removed ({path.name})")
+    return [t for t in trees if t["id"] not in removed]
 
 
 def assign_ids(trees):
@@ -153,7 +188,8 @@ def main():
     trees.sort(key=lambda t: int(t["id"][1:]))
     trees = [{"id": t.pop("id"), **t} for t in trees]
     classify_evergreen(trees)
-    data = {"source": "lidar CHM (USGS 3DEP PA_17County_D24, leaf-off 2024)", "trees": trees}
+    trees = apply_overrides(trees)
+    data ={"source": "lidar CHM (USGS 3DEP PA_17County_D24, leaf-off 2024)", "trees": trees}
     (OUT / "trees.json").write_text(json.dumps(data, separators=(",", ":")))
     TREES_RAW.parent.mkdir(parents=True, exist_ok=True)
     TREES_RAW.write_text(json.dumps(data))
