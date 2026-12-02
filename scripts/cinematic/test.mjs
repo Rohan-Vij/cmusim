@@ -174,15 +174,34 @@ try {
     const last = cut.entries[cut.entries.length - 1];
     assert.equal(last.shot.kind, 'title');
     assert.ok(last.shot.simStart > SUN.sunTimes(json.defaults.date, LAT, LON).sunset, 'ends on the dusk aerial');
-    for (const e of cut.entries.slice(1, -1)) assert.ok(e.dur >= 2 && e.dur <= 4, `${e.shot.id}: ${e.dur} s`);
+    // feature shots run 1.5-4 s; the building montages are one guitar note each (a few frames), two runs at most,
+    // no building twice in a run
+    const montage = (e) => /^m[ab]-/.test(e.shot.id);
+    for (const e of cut.entries.slice(1, -1)) {
+      if (montage(e)) assert.ok(e.dur >= 2 / cut.fps && e.dur <= 0.5, `${e.shot.id}: ${e.dur} s`);
+      else assert.ok(e.dur >= 1.5 && e.dur <= 4, `${e.shot.id}: ${e.dur} s`);
+    }
+    const runs = new Set(cut.entries.filter(montage).map((e) => e.shot.id.slice(0, 2)));
+    assert.ok(runs.size >= 1 && runs.size <= 2, `${runs.size} montage runs`);
+    for (const r of runs) {
+      const ids = cut.entries.filter((e) => e.shot.id.startsWith(`${r}-`)).map((e) => e.shot.id);
+      assert.equal(new Set(ids).size, ids.length, `a building twice in ${r}`);
+    }
     const ids = cut.entries.map((e) => e.shot.id);
     for (const id of ['swing-cut', 'buggies-schenley', 'buggies-chute', 'fence-spray', 'cut-golden', 'cut-lights']) assert.ok(ids.includes(id), id);
     for (const id of ['mall-hamerschlag', 'hunt-banners', 'tepper-sunset']) assert.ok(!ids.includes(id), id);
     const chute = cut.entries.find((e) => e.shot.id === 'buggies-chute');
-    assert.ok(chute.from + chute.dur <= chute.shot.duration + 1e-9, 'the Chute entry stops at the end of the shot (the apex)');
+    assert.ok(chute.from + chute.dur <= chute.shot.duration + 1e-6, 'the Chute entry stops at the end of the shot (the apex)');
+    // cut to 30.0 s of music: exactly 900 frames, every cut on a whole frame
+    assert.equal(cut.frames, 900);
+    for (const e of cut.entries) assert.ok(Math.abs(e.start * cut.fps - Math.round(e.start * cut.fps)) < 1e-6, `${e.shot.id} starts on a frame`);
     // the closing card waits for card.at: nothing over the aerial before it
-    assert.ok(last.shot.card.at > 2 && last.shot.card.at < last.dur - 2);
-    // both titles are the word alone
+    assert.ok(last.shot.card.at > 1 && last.shot.card.at < last.dur - 2);
+    // both titles are the word alone; the opener lays it over a daytime aerial, typed in fast
+    assert.equal(first.shot.card.background, 'scene');
+    assert.ok(first.shot.card.delay + first.shot.card.type * first.shot.card.text.length < 0.8, 'the opener types in fast');
+    const { sunrise: rise, sunset: set } = SUN.sunTimes(json.defaults.date, LAT, LON);
+    assert.ok(first.shot.simStart > rise + 90 * 60000 && first.shot.simEnd < set - 120 * 60000, 'the opener is in daylight');
     assert.equal(first.shot.card.sub, '');
     assert.equal(last.shot.card.sub, '');
     // the Fence: students spraying it, about 3 s

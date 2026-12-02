@@ -106,9 +106,11 @@ The fastest way to author a shot is to press C in the preview, fly to the spot a
 
 Key times may be left out, in which case the keys are spread evenly over the shot. `vertical fov` is in
 degrees. `roll` is in degrees, and a positive roll tilts the horizon clockwise. A title shot has
-`"kind": "title"` and `"card": {"text": "CMU SIM", "sub": "…", "background": "scene" | "black", "type": 0.11, "at": 0, "dim": 0.9}`,
+`"kind": "title"` and `"card": {"text": "CMU SIM", "sub": "…", "background": "scene" | "black", "type": 0.11, "at": 0, "dim": 0.9, "delay": 0.9}`,
 where `type` is seconds per typed character, `at` is how long the scene plays clean before the card starts
-(seconds into the cut entry), and `dim` is how dark the background gets over a `"scene"` (0..1). The card is
+(seconds into the cut entry), `dim` is how dark the background gets over a `"scene"` (0..1), and `delay` is the
+time from the card's start to its first letter (default 0.3 s on black, 0.9 s over a scene). `credit` adds a small,
+low-contrast line at the bottom centre (a music credit) that fades in with the card. The card is
 drawn in the loading screen's terminal style: VT323, red phosphor and scanlines.
 
 ### Actors
@@ -189,27 +191,40 @@ bottoms sit 12.5 m off the trunks so the flights between webs clear the next cro
 The launch video rendered from this list on 2026-12-02 (main cut, 1920×1080, 71 s, `ultra`, ssaa 1.5) is
 `scripts/cinematic/out/main/cmusim-launch.master.mp4` and `.web.mp4` in the worktree it was rendered in (git-ignored).
 
-### The 30-second cut (`cuts.launch30`, 29 s)
+### The 30-second cut (`cuts.launch30`, 30.0 s, to music)
 
-The short cut for sharing: the title first, then the features rather than single buildings, in cuts of 3 to 4 s,
-with `"labels": false` (no lower-third captions). The clock still runs from the golden hour into dusk.
+The short cut for sharing, edited to AC/DC, "It's a Long Way to the Top (If You Wanna Rock 'N' Roll)", 2:10-2:40
+(`cuts.launch30.music`; the audio is muxed at encode time with `encode.mjs --audio`, it is not in the repo). The
+section runs at 136 BPM: a beat every 0.441 s, bars of 1.765 s, downbeats at 0.82, 2.56, 4.32, 6.09, 7.86, 9.60,
+11.36, 13.14, 14.92, 16.65, 18.39, 20.12, 21.91, 23.65, 25.34 s (librosa beat tracking; the snare lands on the odd
+beats, so bars start on the even ones). Every cut is on a whole frame (trims are written to 7 decimals, 77 / 30 s,
+and `buildCut` snaps lengths within 1/1000 of a frame). No lower-third captions (`"labels": false`).
 
-1. **title-open** (2.5 s): "CMU SIM" alone, centred, on black in the loader's terminal style, typed in under 0.3 s.
-   The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.
-2. **swing-cut** 0.2-4.2 (4 s): the web swing down the Cut, three webs.
-3. **buggies-schenley** 0-3 (3 s): the freeroll down Schenley Drive.
-4. **buggies-chute** 2.5-5.5 (3 s): into the Chute, ending at the apex.
-5. **fence-spray** (3 s): two students at the Fence with cans (`sprayer`), spraying in passes, cardinal in one bay and
-   gold in the next, seen low from the south-east along the south face.
-6. **cut-golden** 0-3 (3 s): Walking to the Sky against the sunset sky.
-7. **cut-lights** (3.5 s): a crane down the Cut while its string lights switch on (sunset-9 to sunset+5).
-8. **dusk-title** (7 s): the dusk aerial (the dusk-aerial camera, a little brighter); at 3.4 s "CMU SIM" types on,
-   centred, over it with the campus showing through (`card.at`, `card.dim`), then a fade out.
+| Cut time (s) | Entry | |
+|---|---|---|
+| 0.000-2.567 | **title-open** 0-2.567 | "CMU SIM" alone, centred, typed in within 0.5 s over a bright mid-morning aerial (09:40, partly cloudy) rising north from over Schenley Park along the line of the Cut; the music credit small at the bottom (`card.credit`) |
+| 2.567-6.533 | **swing-cut** 0.2-4.167 | the web swing; the second web sticks on the downbeat at 4.32 |
+| 6.533-9.600 | **buggies-schenley** 0-3.067 | cut on the biggest hit of the section (6.52) |
+| 9.600-11.333 | **buggies-chute** 3.767-5.5 | into the Chute, ending at the apex |
+| 11.333-13.133 | **ma-*** (9 buildings) | the guitar run: one hero building per note, golden hour |
+| 13.133-16.633 | **fence-spray** | two students spraying the Fence (`sprayer`) |
+| 16.633-18.400 | **cut-golden** 0-1.767 | Walking to the Sky against the sunset sky |
+| 18.400-20.133 | **cut-lights** 0.75-2.483 | the Cut's string lights switching on |
+| 20.133-21.900 | **mb-*** (7 buildings) | the second guitar run, later in the golden hour |
+| 21.900-30.000 | **dusk-title** 0-8.1 | the dusk aerial; "CMU SIM" types on the downbeat at 25.33 as the band drops out, fade out over the last 0.8 s |
 
-Title cards are centred in the frame (the word, with its sub-line as part of the block when there is one).
+The building runs cut on every note onset of the two densest guitar passages (librosa onset detection, 300 Hz-6 kHz,
+onsets closer than ~0.09 s merged, so a building holds 3 to 14 frames): run a at 11.333, 11.467, 11.767, 11.867,
+11.967, 12.200, 12.433, 12.667, 12.867 s (CFA, Hunt Library, Hamerschlag Hall, Zupanic STEM Center, Margaret
+Morrison, Hall of the Arts, Roberts Hall, ANSYS Hall, Porter Hall), run b at 20.133, 20.300, 20.533, 20.767, 20.967,
+21.200, 21.433 s (Wean Hall, Scott Hall, Posner Hall, Cohon UC, Morewood Gardens, Alumni Hall, Tepper). Each is the
+building's manifest viewpoint (`data/heroes/<slug>.json`) facing away from the low WSW sun, the camera at 1.1 m tilted
+4° up with a small push in. Title cards are centred in the frame (the word, with its sub-line as part of the block
+when there is one).
 
-Rendered with `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut launch30 --jpeg 95 --encode --share 25`
-(`ultra`, ssaa 1.5, about 10 minutes on the 4750U). The string lights no longer flare from the air: their minimum
+Rendered with `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut launch30 --jpeg 95` (`ultra`,
+ssaa 1.5, about 10 minutes on the 4750U), then `node scripts/cinematic/encode.mjs scripts/cinematic/out/launch30 --share 25
+--audio <the song> --audio-from 130`. The string lights no longer flare from the air: their minimum
 brightness for sub-pixel bulbs fades out between 150 and 300 m (`src/landscape/trees.ts`), which fixed the white
 starbursts on the Cut in the dusk aerial.
 
@@ -255,6 +270,10 @@ node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut verti
 | `cmusim-<cut>.master.mp4` | H.264 High, CRF 14, preset slow, BT.709 tagged, yuv420p: the archive/upload master |
 | `cmusim-<cut>.web.mp4` | H.264 High, CRF 23, capped at 6 Mbit/s, ≤ 1080 px on the short side, `+faststart` for the site |
 | `cmusim-<cut>.webm` | VP9, with `--webm` |
+| `cmusim-<cut>.share.mp4` | with `--share <MB>`: H.264, two passes at the bitrate that fits under that size (audio included) |
+
+`--audio <file> --audio-from <s>` puts music under every output: AAC 192 kbit/s stereo (Opus in the webm), exactly the
+video's length from that point in the file, faded in over 0.1 s and out over 0.8 s (`--audio-fade-in`, `--audio-fade-out`).
 
 ffmpeg comes from `$FFMPEG`, then `ffmpeg` on the PATH (this machine has `C:\ffmpeg\bin\ffmpeg.exe`, 2022
 gyan.dev full build with libx264 and libvpx), then the `ffmpeg-static` package if installed. On a machine

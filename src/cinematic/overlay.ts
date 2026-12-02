@@ -40,7 +40,7 @@ export function letterboxBar(w: number, h: number, aspect: number | false): numb
 export function drawOverlay(ctx: CanvasRenderingContext2D, w: number, h: number, s: OverlayState) {
   const k = Math.min(w, h) / 1080;
   const bar = letterboxBar(w, h, s.letterbox);
-  if (s.shot.card) drawCard(ctx, w, h, k, s);
+  if (s.shot.card) drawCard(ctx, w, h, k, s, bar);
   else if (s.shot.caption && s.labels !== false) drawCaption(ctx, w, h, k, bar, s);
   if (bar > 0) {
     ctx.fillStyle = '#000';
@@ -83,7 +83,7 @@ function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number, k: num
  * The title card, in the loading screen's terminal look (src/style.css #overlay): red phosphor on near-black,
  * scanlines, the skewed VT323 "CMU SIM" word with its glow and offset shadow, typed on with a block cursor.
  */
-function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number, s: OverlayState) {
+function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number, s: OverlayState, bar = 0) {
   const card = s.shot.card!;
   // card.at: the scene plays clean until then (a title arriving over a running shot)
   const t = s.since - card.at;
@@ -98,7 +98,7 @@ function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   }
-  const start = card.background === 'black' ? 0.3 : 0.9;
+  const start = card.delay;
   const per = card.type; // seconds per character
   const typed = Math.max(0, Math.floor((t - start) / per));
   const word = card.text.slice(0, Math.min(card.text.length, typed));
@@ -133,7 +133,7 @@ function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number
   const typing = typed > 0 && typed < card.text.length;
   const blinkOn = typing || Math.floor(t * 2) % 2 === 0;
   const cursorAfterWord = subTyped <= 0 || !card.sub;
-  if (blinkOn && cursorAfterWord && t > start - 0.4) {
+  if (blinkOn && cursorAfterWord && t > start - Math.min(0.4, start)) {
     const cw = ctx.measureText(word).width;
     ctx.shadowBlur = 0;
     ctx.fillStyle = PHOS;
@@ -153,6 +153,21 @@ function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number
     }
   }
   ctx.restore();
+  // the credit: small, low contrast, bottom centre above the letterbox, fading in with the card
+  if (card.credit) {
+    const a = smooth(0, 0.5, t);
+    if (a > 0.001) {
+      ctx.save();
+      ctx.font = `${Math.round(26 * k)}px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 6 * k;
+      ctx.fillStyle = `rgba(255,150,162,${(0.72 * a).toFixed(3)})`;
+      ctx.fillText(card.credit, w / 2, h - bar - Math.round(26 * k));
+      ctx.restore();
+    }
+  }
   // scanlines over the whole card (multiply-ish darkening every other 2 px row, scaled)
   if (bgA > 0) {
     const step = Math.max(2, Math.round(4 * k));

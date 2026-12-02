@@ -688,31 +688,50 @@
     {
       "id": "title-open",
       "kind": "title",
-      "title": "Opening title (launch30)",
-      "note": "The 30 s cut opens on the title: CMU SIM alone, centred, on black in the loader's terminal style, typed in a blink, then a hard cut to the swing. The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.",
-      "duration": 2.5,
-      "time": "sunset-46",
+      "title": "Opening title over a morning aerial (launch30)",
+      "note": "The 30 s cut opens on CMU SIM typed in fast over a bright mid-morning aerial, the opposite of the closing one (dusk, from the south-east, sliding north): from over Schenley Park south of campus, rising and drifting north up the line of the Cut towards the UC, the CFA lawn, the Mall and the Cut ahead. Looking down steeply enough that the far edge of the frame stays inside the map.",
+      "duration": 3,
+      "time": {
+        "start": "09:40",
+        "end": "09:42"
+      },
+      "weather": "partly_cloudy",
       "dof": false,
       "camera": {
+        "timing": "constant",
+        "ease": "outSine",
         "keys": [
           {
-            "pos": [231.7, -101.6, 1.4],
-            "look": [249.7, -117.6, 4],
+            "pos": [205, -700, 175],
+            "look": [215, -440, 0],
             "fov": 44
+          },
+          {
+            "pos": [208, -665, 200],
+            "look": [217, -400, 0],
+            "fov": 44
+          },
+          {
+            "pos": [210, -630, 225],
+            "look": [218, -365, 0],
+            "fov": 43
           }
         ]
       },
       "card": {
         "text": "CMU SIM",
-        "background": "black",
-        "type": 0.04
+        "background": "scene",
+        "type": 0.04,
+        "delay": 0.2,
+        "dim": 0.22,
+        "credit": "♪ AC/DC | It's a Long Way to the Top (If You Wanna Rock 'N' Roll)"
       }
     },
     {
       "id": "fence-spray",
       "title": "Spray-painting the Fence",
       "note": "Two students at the Fence in the golden hour, each facing it with a can and spraying in passes (kind 'sprayer': the avatar's spray clip, a spray cone, paint where it lands): cardinal over the old blue in the bay west of the middle post, gold in the bay east of it. A 3/4 view from the south-east onto the south face, a little above the rails, with the sun from the side; the clock sits just after the buggies'.",
-      "duration": 3,
+      "duration": 3.5,
       "time": {
         "start": "sunset-36",
         "end": "sunset-34"
@@ -727,7 +746,7 @@
             "fov": 36
           },
           {
-            "t": 3,
+            "t": 3.5,
             "pos": [177.72, -309.78, 1.4],
             "look": [173.98, -306.86, 0.58],
             "fov": 35
@@ -828,7 +847,7 @@
       "kind": "title",
       "title": "Dusk aerial into the closing title (launch30)",
       "note": "The dusk aerial (same camera, clock and look as dusk-aerial) plays clean, then CMU SIM types on over it with the campus still showing through (card.at, card.dim), and fades out.",
-      "duration": 7,
+      "duration": 8.1,
       "time": {
         "start": "sunset+26",
         "end": "sunset+32"
@@ -866,9 +885,442 @@
       "card": {
         "text": "CMU SIM",
         "background": "scene",
-        "type": 0.05,
-        "at": 3.4,
+        "type": 0.04,
+        "at": 3.4333333,
+        "delay": 0,
         "dim": 0.45
+      }
+    },
+    {
+      "id": "ma-cfa",
+      "title": "Montage: College of Fine Arts",
+      "note": "Building montage a (one guitar note): College of Fine Arts from its 'mall-front' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.1333333,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [164.1, -368.5, 1.1],
+            "heading": 103,
+            "pitch": 12,
+            "fov": 54
+          },
+          {
+            "t": 0.1333333,
+            "pos": [164.34, -368.56, 1.15],
+            "heading": 103,
+            "pitch": 12,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-hunt-library",
+      "title": "Montage: Hunt Library",
+      "note": "Building montage a (one guitar note): Hunt Library from its 'frew-st-sw' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.3,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [107.2, -455.2, 1.1],
+            "heading": 76,
+            "pitch": 16,
+            "fov": 54
+          },
+          {
+            "t": 0.3,
+            "pos": [107.67, -455.08, 1.15],
+            "heading": 76,
+            "pitch": 16,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-hamerschlag-hall",
+      "title": "Montage: Hamerschlag Hall",
+      "note": "Building montage a (one guitar note): Hamerschlag Hall from its 'mall-axis' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.1,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-39.5, -310.9, 1.1],
+            "heading": 285,
+            "pitch": 14,
+            "fov": 54
+          },
+          {
+            "t": 0.1,
+            "pos": [-39.74, -310.84, 1.15],
+            "heading": 285,
+            "pitch": 14,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-zupanic-stem",
+      "title": "Montage: Zupanic Family STEM Center",
+      "note": "Building montage a (one guitar note): Zupanic Family STEM Center from its 'east-plaza' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.1,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-73.6, 152.3, 1.1],
+            "heading": 260,
+            "pitch": 16,
+            "fov": 54
+          },
+          {
+            "t": 0.1,
+            "pos": [-73.85, 152.26, 1.15],
+            "heading": 260,
+            "pitch": 16,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-margaret-morrison",
+      "title": "Montage: Margaret Morrison Carnegie Hall",
+      "note": "Building montage a (one guitar note): Margaret Morrison Carnegie Hall from its 'tennis-court-walk' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2333333,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [307.1, -277.2, 1.1],
+            "heading": 115,
+            "pitch": 19,
+            "fov": 54
+          },
+          {
+            "t": 0.2333333,
+            "pos": [307.44, -277.36, 1.15],
+            "heading": 115,
+            "pitch": 19,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-hall-of-the-arts",
+      "title": "Montage: Hall of the Arts",
+      "note": "Building montage a (one guitar note): Hall of the Arts from its 'frew-st-sw' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2333333,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [204.1, -481.4, 1.1],
+            "heading": 75,
+            "pitch": 16,
+            "fov": 54
+          },
+          {
+            "t": 0.2333333,
+            "pos": [204.46, -481.3, 1.15],
+            "heading": 75,
+            "pitch": 16,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-roberts-hall",
+      "title": "Montage: Roberts Engineering Hall",
+      "note": "Building montage a (one guitar note): Roberts Engineering Hall from its 'hollow-west' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2333333,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-200, -266, 1.1],
+            "heading": 106,
+            "pitch": 20,
+            "fov": 54
+          },
+          {
+            "t": 0.2333333,
+            "pos": [-199.64, -266.1, 1.15],
+            "heading": 106,
+            "pitch": 20,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-ansys-hall",
+      "title": "Montage: ANSYS Hall",
+      "note": "Building montage a (one guitar note): ANSYS Hall from its 'prow-sw' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-128.3, -350.5, 1.1],
+            "heading": 69,
+            "pitch": 19,
+            "fov": 54
+          },
+          {
+            "t": 0.2,
+            "pos": [-128.0, -350.39, 1.15],
+            "heading": 69,
+            "pitch": 19,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "ma-porter-hall",
+      "title": "Montage: Porter Hall",
+      "note": "Building montage a (one guitar note): Porter Hall from its 'frew-st-west' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2666667,
+      "time": "sunset-37",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-107.2, -399.9, 1.1],
+            "heading": 65,
+            "pitch": 14,
+            "fov": 54
+          },
+          {
+            "t": 0.2666667,
+            "pos": [-106.81, -399.72, 1.15],
+            "heading": 65,
+            "pitch": 14,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "mb-wean-hall",
+      "title": "Montage: Wean Hall",
+      "note": "Building montage b (one guitar note): Wean Hall from its 'mall-east' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.1666667,
+      "time": "sunset-15",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-22.6, -297.8, 1.1],
+            "heading": 16,
+            "pitch": 14,
+            "fov": 54
+          },
+          {
+            "t": 0.1666667,
+            "pos": [-22.53, -297.54, 1.15],
+            "heading": 16,
+            "pitch": 14,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "mb-scott-hall",
+      "title": "Montage: Scott Hall",
+      "note": "Building montage b (one guitar note): Scott Hall from its 'mall-plaza-south' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2333333,
+      "time": "sunset-15",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-100.9, -250.9, 1.1],
+            "heading": 330,
+            "pitch": 16,
+            "fov": 54
+          },
+          {
+            "t": 0.2333333,
+            "pos": [-101.09, -250.58, 1.15],
+            "heading": 330,
+            "pitch": 16,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "mb-posner-hall",
+      "title": "Montage: Posner Hall",
+      "note": "Building montage b (one guitar note): Posner Hall from its 'kraus-campo' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2333333,
+      "time": "sunset-15",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [255.2, -398.5, 1.1],
+            "heading": 120,
+            "pitch": 16,
+            "fov": 54
+          },
+          {
+            "t": 0.2333333,
+            "pos": [255.52, -398.69, 1.15],
+            "heading": 120,
+            "pitch": 16,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "mb-cohon-uc",
+      "title": "Montage: Cohon University Center",
+      "note": "Building montage b (one guitar note): Cohon University Center from its 'the-cut-loggia' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2,
+      "time": "sunset-15",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [230.7, -145.1, 1.1],
+            "heading": 99,
+            "pitch": 12,
+            "fov": 54
+          },
+          {
+            "t": 0.2,
+            "pos": [231.02, -145.15, 1.15],
+            "heading": 99,
+            "pitch": 12,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "mb-morewood-gardens",
+      "title": "Montage: Morewood Gardens",
+      "note": "Building montage b (one guitar note): Morewood Gardens from its 'lot-west' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2333333,
+      "time": "sunset-15",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [154, 66, 1.1],
+            "heading": 80,
+            "pitch": 19,
+            "fov": 54
+          },
+          {
+            "t": 0.2333333,
+            "pos": [154.37, 66.06, 1.15],
+            "heading": 80,
+            "pitch": 19,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "mb-purnell",
+      "title": "Montage: Purnell Center for the Arts",
+      "note": "Building montage b (one guitar note): Purnell Center for the Arts from its 'arcade' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.2333333,
+      "time": "sunset-15",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [182.8, -175.1, 1.1],
+            "heading": 20,
+            "pitch": 10,
+            "fov": 54
+          },
+          {
+            "t": 0.2333333,
+            "pos": [182.93, -174.75, 1.15],
+            "heading": 20,
+            "pitch": 10,
+            "fov": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "mb-tepper",
+      "title": "Montage: Tepper Building (David A. Tepper Quadrangle)",
+      "note": "Building montage b (one guitar note): Tepper Building (David A. Tepper Quadrangle) from its 'forbes-front' viewpoint, low and tilted up, pushing in.",
+      "duration": 0.4666667,
+      "time": "sunset-15",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-6, -59, 1.1],
+            "heading": 8,
+            "pitch": 11,
+            "fov": 54
+          },
+          {
+            "t": 0.4666667,
+            "pos": [-5.9, -58.26, 1.15],
+            "heading": 8,
+            "pitch": 11,
+            "fov": 53
+          }
+        ]
       }
     }
   ],
@@ -923,31 +1375,63 @@
       ]
     },
     "launch30": {
-      "_doc": "The 30 s launch cut: title first, then the features (swing, buggies, the Fence, the Cut), cuts of 3-4 s, no lower-third labels, ending on the dusk aerial with the title over it.",
+      "_doc": "The 30 s launch cut, edited to AC/DC, It's a Long Way to the Top, 2:10-2:40 (136 BPM: a beat every 0.441 s, bars of 1.765 s, downbeats at 0.82, 2.56, 4.32, 6.09 ... s). The title over a morning aerial; the features, each cut on a downbeat (the buggies on the big hit at 6.52 s); two riff passages (11.33-13.13 s and 20.13-21.90 s) cut on every guitar onset to a different hero building (ma-* in the golden hour, mb-* later in it); the dusk aerial with the title on the downbeat at 25.33 s as the band drops out. Trims are whole frames at 30 fps (7 decimals). No lower-third labels.",
       "size": [1920, 1080],
       "letterbox": 2,
       "labels": false,
+      "music": {
+        "file": "AC/DC - It's a Long Way to the Top (If You Wanna Rock 'N' Roll)",
+        "from": 130,
+        "to": 160,
+        "fadeIn": 0.1,
+        "fadeOut": 0.8
+      },
       "shots": [
-        "title-open",
+        {
+          "id": "title-open",
+          "trim": [0, 2.5666667]
+        },
         {
           "id": "swing-cut",
-          "trim": [0.2, 4.2]
+          "trim": [0.2, 4.1666667]
         },
         {
           "id": "buggies-schenley",
-          "trim": [0, 3]
+          "trim": [0, 3.0666667]
         },
         {
           "id": "buggies-chute",
-          "trim": [2.5, 5.5]
+          "trim": [3.7666667, 5.5]
         },
+        "ma-cfa",
+        "ma-hunt-library",
+        "ma-hamerschlag-hall",
+        "ma-zupanic-stem",
+        "ma-margaret-morrison",
+        "ma-hall-of-the-arts",
+        "ma-roberts-hall",
+        "ma-ansys-hall",
+        "ma-porter-hall",
         "fence-spray",
         {
           "id": "cut-golden",
-          "trim": [0, 3]
+          "trim": [0, 1.7666667]
         },
-        "cut-lights",
-        "dusk-title"
+        {
+          "id": "cut-lights",
+          "trim": [0.75, 2.4833333]
+        },
+        "mb-wean-hall",
+        "mb-scott-hall",
+        "mb-posner-hall",
+        "mb-cohon-uc",
+        "mb-morewood-gardens",
+        "mb-purnell",
+        "mb-tepper",
+        {
+          "id": "dusk-title",
+          "trim": [0, 8.1]
+        }
       ]
     }
   }

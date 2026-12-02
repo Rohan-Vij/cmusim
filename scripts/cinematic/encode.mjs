@@ -5,7 +5,12 @@
 //   <name>.share.mp4    with --share <MB>: H.264 High, two passes at the bitrate that fits under <MB> megabytes,
 //                       ≤ 1080 px on the short side, yuv420p, +faststart: to send by mail or chat
 //
+//   --audio <file>      music under every output: AAC 192 kbit/s stereo (Opus in the webm), from --audio-from <s> for
+//                       exactly the video's length, with --audio-fade-in / --audio-fade-out <s> (default 0.1 / 0.8);
+//                       the share copy's video bitrate leaves room for it
+//
 //   node scripts/cinematic/encode.mjs <frames dir> [--name cmusim-launch] [--out <dir>] [--fps 30] [--webm] [--share 25]
+//        [--audio song.mp3 --audio-from 130]
 //
 // ffmpeg: $FFMPEG, else `ffmpeg` on PATH, else the ffmpeg-static package if it is installed. Not found →
 // install it (winget install Gyan.FFmpeg, or choco install ffmpeg), or add ffmpeg-static as a devDependency.
@@ -16,7 +21,7 @@ import { createRequire } from 'node:module';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 && i + 1 < args.length ? args[i + 1] : d; };
-const valued = new Set(['--name', '--out', '--fps', '--share']);
+const valued = new Set(['--name', '--out', '--fps', '--share', '--audio', '--audio-from', '--audio-fade-in', '--audio-fade-out']);
 const dir = path.resolve(args.find((a, i) => !a.startsWith('--') && !valued.has(args[i - 1])) ?? '.');
 
 export function findFfmpeg() {
@@ -58,23 +63,44 @@ const webScale = short > 1080 ? (w < h ? 'scale=1080:-2:flags=lanczos,' : 'scale
 // yuv420p needs even dimensions
 const even = 'pad=ceil(iw/2)*2:ceil(ih/2)*2,';
 
+// music: the section [from, from + video length), faded in and out, as the second input
+const audio = opt('audio', null);
+const dur = frames.length / fps;
+const AUDIO_KBPS = 192;
+let ain = [], aout = [];
+if (audio) {
+  if (!fs.existsSync(audio)) { console.log(`no audio file ${audio}`); process.exit(1); }
+  const from = Number(opt('audio-from', '0')), fi = Number(opt('audio-fade-in', '0.1')), fo = Number(opt('audio-fade-out', '0.8'));
+  ain = ['-ss', String(from), '-t', dur.toFixed(4), '-i', path.resolve(audio)];
+  const af = `afade=t=in:st=0:d=${fi},afade=t=out:st=${(dur - fo).toFixed(4)}:d=${fo}`;
+  aout = ['-map', '0:v:0', '-map', '1:a:0', '-af', af, '-ac', '2', '-ar', '48000', '-shortest'];
+}
+const withAudio = (a, codec) => {
+  if (!audio) return a;
+  const i = a.indexOf('-an');
+  return [...a.slice(0, input.length), ...ain, ...a.slice(input.length, i), ...aout, ...codec, ...a.slice(i + 1)];
+};
+const aac = ['-c:a', 'aac', '-b:a', `${AUDIO_KBPS}k`];
+
 const jobs = [
   { file: `${name}.master.mp4`, args: [...input, '-vf', even + yuv, '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-profile:v', 'high', '-tune', 'film', ...tags, '-movflags', '+faststart', '-an'] },
   { file: `${name}.web.mp4`, args: [...input, '-vf', webScale + even + yuv, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-profile:v', 'high', '-level', '4.1', ...tags, '-movflags', '+faststart', '-an'] },
 ];
 if (args.includes('--webm') && ff.vp9) jobs.push({ file: `${name}.webm`, args: [...input, '-vf', webScale + even + 'format=yuv420p', '-c:v', 'libvpx-vp9', '-crf', '32', '-b:v', '0', '-row-mt', '1', '-an'] });
+for (const j of jobs) j.args = withAudio(j.args, j.file.endsWith('.webm') ? ['-c:a', 'libopus', '-b:a', '160k'] : aac);
 const shareMb = Number(opt('share', '0'));
 if (shareMb > 0) {
-  // two passes at the average bitrate that lands 6 % under the limit (container overhead, rate-control slack), at most 12 Mbit/s
-  const kbps = Math.min(12000, Math.floor((shareMb * 1e6 * 8 * 0.94) / (frames.length / fps) / 1000));
+  // two passes at the average bitrate that lands 6 % under the limit (container overhead, rate-control slack) after the
+  // audio's share, at most 12 Mbit/s
+  const kbps = Math.min(12000, Math.floor((shareMb * 1e6 * 8 * 0.94) / dur / 1000) - (audio ? AUDIO_KBPS : 0));
   const log = path.join(out, `${name}.share-2pass`);
   const common = [...input, '-vf', webScale + even + yuv, '-c:v', 'libx264', '-preset', 'slow', '-b:v', `${kbps}k`, '-maxrate', `${Math.round(kbps * 1.5)}k`,
     '-bufsize', `${kbps * 2}k`, '-profile:v', 'high', '-level', '4.1', ...tags, '-passlogfile', log, '-an'];
   const nul = process.platform === 'win32' ? 'NUL' : '/dev/null';
-  jobs.push({ file: `${name}.share.mp4`, pre: [...common, '-pass', '1', '-f', 'mp4', nul], args: [...common, '-pass', '2', '-movflags', '+faststart'], log, limit: shareMb });
+  jobs.push({ file: `${name}.share.mp4`, pre: [...common, '-pass', '1', '-f', 'mp4', nul], args: withAudio([...common, '-pass', '2', '-movflags', '+faststart'], aac), log, limit: shareMb });
 }
 
-console.log(`${ff.version}\n${frames.length} frames (${start}..${last}) @ ${fps} fps, ${w}×${h}`);
+console.log(`${ff.version}\n${frames.length} frames (${start}..${last}) @ ${fps} fps${audio ? `, music ${path.basename(audio)} from ${opt('audio-from', '0')} s` : ''}, ${w}×${h}`);
 for (const j of jobs) {
   const file = path.join(out, j.file);
   const t0 = Date.now();

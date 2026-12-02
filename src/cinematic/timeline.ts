@@ -39,8 +39,11 @@ export function buildCut(list: ShotList, name = 'main'): Cut {
     const o: CutShotJson = typeof e === 'string' ? { id: e } : e;
     const shot = list.shots.find((s) => s.id === o.id)!;
     const from = o.trim?.[0] ?? 0, to = o.trim?.[1] ?? shot.duration;
-    entries.push({ shot, start: at, from, dur: to - from, fov: o.fov ?? null, fovScale: o.fovScale ?? c.fovScale ?? 1 });
-    at += to - from;
+    // a length within 1/1000 of a frame of whole frames is whole frames (trims written to 7 decimals: 77 / 30 s)
+    const n = (to - from) * list.fps;
+    const dur = Math.abs(n - Math.round(n)) < 1e-3 ? Math.round(n) / list.fps : to - from;
+    entries.push({ shot, start: at, from, dur, fov: o.fov ?? null, fovScale: o.fovScale ?? c.fovScale ?? 1 });
+    at += dur;
   }
   const fps = list.fps;
   return {
@@ -63,7 +66,8 @@ export interface Located {
 export function locate(cut: Cut, t: number): Located {
   const tc = Math.min(Math.max(t, 0), cut.duration - 1e-9);
   let i = 0;
-  while (i < cut.entries.length - 1 && tc >= cut.entries[i + 1].start) i++;
+  // (1e-9: entry starts are sums of frame lengths, a frame time is i / fps; the two may differ in the last bit)
+  while (i < cut.entries.length - 1 && tc >= cut.entries[i + 1].start - 1e-9) i++;
   const e = cut.entries[i];
   const since = tc - e.start;
   return { entry: e, index: i, local: e.from + since, sinceStart: since, untilEnd: e.dur - since };
