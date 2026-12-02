@@ -40,7 +40,7 @@ export const CULL = 200;
 const SHADOW_DIST: Record<string, number> = { low: 25, medium: 40, high: 60, ultra: 80 };
 export const ANIMS = ['idle', 'walk', 'run', 'jump', 'fall', 'swing', 'drive', 'spray'] as const;
 export type AvatarAnim = (typeof ANIMS)[number];
-const WALK_SPEED = 1.5, RUN_SPEED = 4.5, RUN_FROM = 2.6;
+const WALK_SPEED = 1.5, RUN_SPEED = 4.5, RUN_FROM = 3.6; // clips' authored speeds; the player walks 2.6 and runs 8 m/s
 const FADE = 0.18;
 /** default colours baked into the glb (linear, as vertex colours are stored); the shader swaps these */
 const SKIN_KEY = new THREE.Color('#c8946e');
@@ -308,7 +308,7 @@ export class Avatar implements AvatarInstance {
       if (this.level === 0) {
         const sp = Math.max(state.speed, hs);
         const walk = pl.get('walk'), run = pl.get('run');
-        if (walk) walk.timeScale = THREE.MathUtils.clamp(sp / WALK_SPEED, 0.5, 2.2);
+        if (walk) walk.timeScale = THREE.MathUtils.clamp(sp / WALK_SPEED, 0.5, 2.4);
         if (run) run.timeScale = THREE.MathUtils.clamp(sp / RUN_SPEED, 0.6, 2.0);
         pl.update(dt);
         this.head?.scale.setScalar(this.firstPerson || this.hideHead ? 0.0001 : 1);

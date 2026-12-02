@@ -56,6 +56,10 @@ export const PUSH_MAX = 4;
 export const PUSH_ACC = 1.6;
 /** grade (rise/run) above which the push fades out completely */
 const PUSH_GRADE = 0.1;
+/** free play (not in a race): W is a motor, so a spawned buggy is fun on flat ground and up hills */
+const FREE_MAX = 24;        // m/s the motor pushes to (≈ 54 mph)
+const FREE_ACC = 7;         // m/s² at rest
+const FREE_GRADE = 0.35;    // the motor fades out on grades steeper than this
 const STEER_RATE = 0.9;      // rad/s at the wheels
 const SUBSTEP_MOVE = 0.25;   // m per substep at most
 const MAX_SUBSTEPS = 12;
@@ -120,6 +124,8 @@ export class BuggyBody {
    * traction like the driver's own push, without its speed limit; cleared after every step()
    */
   pushForce = 0;
+  /** free play: W drives a motor (set by BuggySystem when no race owns the ride); races keep gravity + pushers */
+  freePlay = false;
   occupied = false;
   sleeping = false;
   readonly events: BuggyEvents = { impact: 0, bump: 0, scrape: 0, skid: 0, tipped: false };
@@ -240,8 +246,9 @@ export class BuggyBody {
       drive *= 0.6;
     } else if (traction) {
       const grade = Math.max(0, sinP);
-      const pushOk = ctl.push > 0 && this.v > -0.3 && this.v < PUSH_MAX;
-      if (pushOk) drive += clamp(ctl.push, 0, 1) * PUSH_ACC * (1 - Math.max(0, this.v) / PUSH_MAX) * clamp(1 - grade / PUSH_GRADE, 0, 1);
+      const pmax = this.freePlay ? FREE_MAX : PUSH_MAX, pacc = this.freePlay ? FREE_ACC : PUSH_ACC, pgrade = this.freePlay ? FREE_GRADE : PUSH_GRADE;
+      const pushOk = ctl.push > 0 && this.v > -0.3 && this.v < pmax;
+      if (pushOk) drive += clamp(ctl.push, 0, 1) * pacc * (1 - Math.max(0, this.v) / pmax) * clamp(1 - grade / pgrade, 0, 1);
       if (this.pushForce > 0) drive += this.pushForce / sp.mass;
       resist = sp.crr * G * cosP + (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass + brake * sp.brake;
     } else {
