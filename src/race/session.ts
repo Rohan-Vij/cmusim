@@ -120,15 +120,28 @@ export class RaceController {
   /** server-clock estimate (ms) */
   now(): number { return (this.virtual ?? Date.now()) + (this.online ? this.skew : 0); }
 
+  /**
+   * Listen to the offline store and, when there is one, the shared client, both for good: `store` picks the live
+   * one on every read, so a client that connects (or drops) after install follows without re-attaching. The
+   * SharedState keeps 'race' subscribed across reconnects (it resubscribes every key it has listeners for).
+   */
   private attach() {
     this.unsub?.();
-    this.unsub = this.store.subscribe('race', (value, op) => {
+    const listen = (src: SharedStateClient) => src.subscribe('race', (value, op) => {
+      if (src !== this.store) return; // the other store's news: not what we show
       const st = value as RaceState | undefined;
       if (st && op && this.online) this.skew = st.now - (this.virtual ?? Date.now());
       this.onState();
     });
+    const offs = [listen(this.local)];
+    if (this.shared) offs.push(listen(this.shared));
+    this.unsub = () => { for (const off of offs) off(); };
+    this.wasOnline = this.online;
     this.onState();
   }
+
+  /** online at the last state change: a flip (socket up or down) re-renders from the other store */
+  private wasOnline = false;
 
   private send(op: RaceOp) { this.store.send('race', op); }
 
@@ -287,6 +300,7 @@ export class RaceController {
   /** Per frame, after the player controller (so the chase camera wins). */
   update(dt: number) {
     dt = Math.min(dt, 0.05);
+    if (this.online !== this.wasOnline) { this.wasOnline = this.online; this.onState(); }
     if (!this.online) this.local.tick();
     if (this.phase === 'idle') return;
     const race = this.myRace();

@@ -31,17 +31,18 @@ const check = (name, ok, info) => {
   if (!ok) { report.ok = false; report.failures.push(name); }
 };
 
-let server = null;
-async function startServer() {
-  server = spawn(process.execPath, ['index.ts', '--port', serverPort, '--data', 'none', '--quiet'], { cwd: path.join(ROOT, 'server') });
+let server = null, lateServer = null;
+async function startServer(onPort = serverPort) {
+  const srv = spawn(process.execPath, ['index.ts', '--port', onPort, '--data', 'none', '--quiet'], { cwd: path.join(ROOT, 'server') });
   await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('server did not start')), 30000);
-    server.stdout.on('data', (d) => { if (String(d).includes('listening')) { clearTimeout(t); res(); } });
-    server.on('exit', (c) => rej(new Error(`server exited ${c}`)));
+    srv.stdout.on('data', (d) => { if (String(d).includes('listening')) { clearTimeout(t); res(); } });
+    srv.on('exit', (c) => rej(new Error(`server exited ${c}`)));
   });
+  return srv;
 }
 
-async function openPage(browser, name, extra = '') {
+async function openPage(browser, name, extra = '', onPort = serverPort) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -57,7 +58,7 @@ async function openPage(browser, name, extra = '') {
     });
   });
   // the target machine's preset, and fixed light for comparable screenshots: a clear October afternoon
-  const q = `view=third&quality=low&weather=clear&time=15:30&date=2026-10-17${mp ? `&server=ws://localhost:${serverPort}` : ''}${extra}`;
+  const q = `view=third&quality=low&weather=clear&time=15:30&date=2026-10-17${mp ? `&server=ws://localhost:${onPort}` : ''}${extra}`;
   await page.goto(`http://localhost:${port}/?${q}`, { waitUntil: 'load', timeout: 300000 });
   const logs = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text().slice(0, 200)); });
@@ -105,7 +106,7 @@ await acquire(owner);
 let browser;
 const shots = [];
 try {
-  if (mp) await startServer();
+  if (mp) server = await startServer();
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const A = await openPage(browser, 'Scotty');
   const a = A.page;
@@ -386,6 +387,32 @@ try {
     check('race: leaving puts the player back on foot', left.mode === 'walk', left);
     const progsB = await b.evaluate(() => ({ atReady: window.cmusim.programsAtReady, now: window.cmusim.renderer.info.programs.length, late: window.cmusim.__newProgs() }));
     check('programs: remote webs and remote buggies compile nothing after load', progsB.now === progsB.atReady, progsB);
+    await B.page.close();
+
+    // a client opened while its server is down: once the server comes up, races and the Fence go online
+    const latePort = String(Number(serverPort) + 1);
+    const C = await openPage(browser, 'Doherty', '', latePort);
+    const c0 = await C.page.evaluate(() => ({ raceOnline: window.cmusim.race.controller.online, fence: window.cmusim.fence.sync.online }));
+    lateServer = await startServer(latePort);
+    let late = null;
+    for (let t = 0; t < 40; t++) {
+      await new Promise((r) => setTimeout(r, 500));
+      late = await C.page.evaluate(() => {
+        const c = window.cmusim, rc = c.race.controller;
+        c.__step(1);
+        return { raceOnline: rc.online, hasState: !!rc.state, races: rc.state?.races.length ?? null, fence: c.fence.sync.online };
+      });
+      if (late.raceOnline && late.hasState && late.fence) break;
+    }
+    await C.page.evaluate(() => window.cmusim.race.controller.send({ t: 'create', name: 'Doherty' }));
+    let lobby = null;
+    for (let t = 0; t < 20 && !lobby?.listed; t++) {
+      await new Promise((r) => setTimeout(r, 500));
+      lobby = await C.page.evaluate(() => { const rc = window.cmusim.race.controller; window.cmusim.__step(1); return { listed: !!rc.myRace(), races: rc.state?.races.length ?? null }; });
+    }
+    check('race: a client opened before its server starts sees online races once it connects', !c0.raceOnline && late.raceOnline && late.hasState && lobby.listed, { before: c0, after: late, lobby });
+    await C.page.evaluate(() => window.cmusim.race.controller.leave());
+    report.lateErrors = C.errors;
   } else {
     // offline race: a solo time trial on the grid
     await a.evaluate(() => window.cmusim.race.controller.solo());
@@ -403,6 +430,7 @@ try {
 } finally {
   await browser?.close().catch(() => {});
   server?.kill();
+  lateServer?.kill();
   release(owner);
 }
 report.screenshots = shots.filter(Boolean);
