@@ -58,7 +58,7 @@
   "User photo sphere Jan 2015 at night on the Cut (string-lit trees along the UC and Purnell walks, every other tree)",
   "Google Maps satellite over the Cut (walk layout, the two allees)"
  ],
- "notes": "Walking to the Sky is a hero model (data/heroes/walking_to_the_sky.json); its lidar 'tree' t323 is removed. String lights: the 2015 night photo sphere shows every other deciduous tree of the UC and Purnell allees wrapped trunk-to-tips in warm white; which trees are lit changes year to year. East allee species honey locust (fine pinnate leaves, open vase crowns, Street View 2013); the west allee species is not identified. Lamp and bench positions are approximate (no poles in the lidar; spacing from imagery). The Cut south of y = -250 is outside the AOI (map-expansion package).",
+ "notes": "Walking to the Sky is a hero model (data/heroes/walking_to_the_sky.json); its lidar 'tree' t323 is removed. String lights: the 2015 night photo sphere shows every other deciduous tree of the UC and Purnell allees wrapped trunk-to-tips in warm white; which trees are lit changes year to year. East allee species honey locust (fine pinnate leaves, open vase crowns, Street View 2013); the west allee species is not identified. Lamp and bench positions are approximate (no poles in the lidar; spacing from imagery). The Cut south of y = -250 is outside the AOI (map-expansion package). No benches on the Cut lawn (user decision 2026-12-02); do not add any.",
  "surfaces": [
   {
    "id": "lawn0",
