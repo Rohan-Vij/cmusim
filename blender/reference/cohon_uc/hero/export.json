@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cohon_uc.raw.glb",
+ "objects": 260,
+ "triangles": 25284,
+ "materials": 17,
+ "proxies": {
+  "SHADOW_COHON_UC": {
+   "name": "SHADOW_COHON_UC",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 44,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1044,
+   "usedObjects": 44,
+   "boxedObjects": 0,
+   "tris": 1044,
+   "ok": true
+  },
+  "COLLIDER_COHON_UC": {
+   "name": "COLLIDER_COHON_UC",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 260,
+   "usedObjects": 260,
+   "boxedObjects": 0,
+   "parts": 3010,
+   "reliefParts": 1158,
+   "droppedFaces": 3883,
+   "trisAfterRelief": 17397,
+   "smallObjects": "upper decimated",
+   "planarTris": 17397,
+   "partSteps": [],
+   "walkZoneTris": 4193,
+   "upperTris": 7754,
+   "walkZoneM": 4.5,
+   "tris": 11947,
+   "ok": true
+  }
+ },
+ "kb": 2641.9,
+ "ok": true,
+ "slug": "cohon_uc",
+ "command": "export"
+}

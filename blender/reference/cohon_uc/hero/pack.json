@@ -1,0 +1,94 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cohon_uc.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cohon_uc.glb",
+ "inputKb": 2641.9,
+ "kb": 719.9,
+ "meshes": 8,
+ "primitives": 16,
+ "tris": 25272,
+ "materials": 16,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_StonePanelGrey",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 259,
+  "meshes": 222,
+  "primitives": 546,
+  "tris": 25272,
+  "materials": 16
+ },
+ "proxies": {
+  "COLLIDER_COHON_UC": {
+   "role": "collider",
+   "tris": 11947,
+   "primitives": 1
+  },
+  "SHADOW_COHON_UC": {
+   "role": "shadow",
+   "tris": 1044,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Jared L. Cohon University Center"
+  }
+ ],
+ "glassId": {
+  "prims": 6,
+  "open": 962,
+  "punched": 8904
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 25272,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 16,
+   "was": 16,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 25272,
+   "was": 25272,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_COHON_UC",
+   "value": 1044,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_COHON_UC",
+   "value": 11947,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

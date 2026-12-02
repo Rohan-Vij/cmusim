@@ -1,0 +1,113 @@
+{
+ "slug": "cohon_uc",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\cohon_uc.blend",
+ "collection": "COHON_UC",
+ "children": [
+  "COHON_UC_MASSING",
+  "COHON_UC_FACADE_WEST",
+  "COHON_UC_DETAIL",
+  "COHON_UC_FACADE_EAST",
+  "COHON_UC_FACADE_NORTH",
+  "COHON_UC_FACADE_SOUTH",
+  "COHON_UC_ROOFS"
+ ],
+ "objects": 260,
+ "meshObjects": 260,
+ "triangles": 25284,
+ "materials": 17,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_SignPanel",
+  "MAT_SkylightGlass",
+  "MAT_StonePanelGrey",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_AtriumGlass",
+  "MAT_Glass",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_COHON_UC": {
+   "name": "SHADOW_COHON_UC",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 44,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1044,
+   "usedObjects": 44,
+   "boxedObjects": 0,
+   "tris": 1044,
+   "ok": true
+  },
+  "COLLIDER_COHON_UC": {
+   "name": "COLLIDER_COHON_UC",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 260,
+   "usedObjects": 260,
+   "boxedObjects": 0,
+   "parts": 3010,
+   "reliefParts": 1158,
+   "droppedFaces": 3883,
+   "trisAfterRelief": 17397,
+   "smallObjects": "upper decimated",
+   "planarTris": 17397,
+   "partSteps": [],
+   "walkZoneTris": 4193,
+   "upperTris": 7754,
+   "walkZoneM": 4.5,
+   "tris": 11947,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 25284,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "COHON_UC_MASSING",
+   "ok": true
+  },
+  "SHADOW_COHON_UC": {
+   "value": 1044,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_COHON_UC": {
+   "value": 11947,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
