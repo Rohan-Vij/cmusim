@@ -59,7 +59,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #wx-toggle:hover { border-color: var(--ui-key); background: rgba(40, 8, 12, 0.9); }
 #wx-toggle.on { background: rgba(70, 10, 18, 0.92); }
 #wx-toggle svg { width: 18px; height: 18px; color: var(--ui-key); }
-#wx-toggle .wx-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ui-hot); box-shadow: 0 0 0 2px rgba(196, 18, 48, 0.35); }
 #wx-panel svg, #wx-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 /* top-left under its button; never reaches down over the minimap (scrolls instead on short screens) */
 #wx-panel { position: fixed; left: var(--ui-gap); top: 52px; z-index: 20; width: 300px; max-width: calc(100vw - 2 * var(--ui-gap));
