@@ -1,0 +1,93 @@
+{
+ "area": "campus_banners",
+ "title": "Campus banners away from the landscaped areas: Doherty Hall's east entrance and the lawn north of Hunt Library",
+ "boundary": [
+  [
+   125,
+   -284
+  ],
+  [
+   178,
+   -284
+  ],
+  [
+   178,
+   -406
+  ],
+  [
+   125,
+   -406
+  ]
+ ],
+ "references": [
+  "Google Street View Jun 2013, Doherty Hall east entrance (purple 'We cultivate! the curious and the collaborative' banner on the globe lamp)",
+  "Google Street View Nov 2017, Hunt Library north entrance (cardinal-red 'Carnegie Mellon' banners on disc-top lamps)",
+  "CMU Facilities / Student Affairs: student-organization banners are hung over the entrance of Doherty Hall"
+ ],
+ "notes": "Banners only (src/landscape/banners.ts). The data has no lamps here, so each pole banner draws its own post (pole). See docs/BANNERS.md.",
+ "objects": [
+  {
+   "id": "banner_doherty_lamp",
+   "type": "banner",
+   "x": 149.0,
+   "y": -290.2,
+   "heading": 340,
+   "design": "we_cultivate",
+   "mount": "pole",
+   "pole": "globe",
+   "size": [
+    0.6,
+    0,
+    1.2
+   ],
+   "height": 2.3
+  },
+  {
+   "id": "banner_doherty_entrance",
+   "type": "banner",
+   "x": 136.83,
+   "y": -296.24,
+   "heading": 105.8,
+   "design": "doherty_entrance",
+   "mount": "wall",
+   "size": [
+    4.6,
+    0,
+    1.15
+   ],
+   "height": 7.2
+  },
+  {
+   "id": "banner_hunt_w",
+   "type": "banner",
+   "x": 156.2,
+   "y": -400.1,
+   "heading": 0,
+   "design": "cmu_red",
+   "mount": "pole",
+   "pole": "disc",
+   "size": [
+    0.6,
+    0,
+    1.25
+   ],
+   "height": 2.4
+  },
+  {
+   "id": "banner_hunt_e",
+   "type": "banner",
+   "x": 170.1,
+   "y": -400.6,
+   "heading": 70,
+   "design": "cmu_red",
+   "mount": "pole",
+   "pole": "disc",
+   "size": [
+    0.6,
+    0,
+    1.25
+   ],
+   "height": 2.4
+  }
+ ]
+}

@@ -5,6 +5,10 @@ import { finalizeMaterial, landscapeMaterial } from '../render/materials';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
 import { freeze, measureStep, onQuality, paint, rng, tile, TILE, tileLOD, type DrawClass, type Ground } from './util';
 
+// campus banners (./banners.ts): their own chunk, requested as this module loads (long before the data is in)
+let banners: typeof import('./banners') | null = null;
+const bannersReady = import('./banners').then((m) => (banners = m));
+
 /**
  * Low-poly street furniture and site objects, instanced per (type, params).
  * Object-local three.js coords: origin at ground, y up, the object's FRONT faces -Z, which the
@@ -331,6 +335,8 @@ const OBJECTS: Record<string, Builder> = {
   },
   /** building lettering: the letters are all text (src/render/text.ts), no geometry of its own */
   lettering: () => {},
+  /** banner brackets (+ a post where the data has no lamp); fabric: ./banners.ts */
+  banner: (k, o) => banners?.bannerKit(k, o, OBJECTS.lamp),
   parking_meter: (k) => {
     k.cyl(0.04, 0.045, 1.05, '#55595d', 0, 0, 0, 6);
     k.box(0.24, 0.42, 0.18, '#4a4e52', 0, 1.25, 0);
@@ -625,8 +631,8 @@ function canonical(o: LandObject): Canonical {
   return { rep, scale, offsets };
 }
 
-const paramKey = (o: LandObject) =>
-  `${o.type}|${[o.size?.join(','), o.rows, o.count, o.length, o.height].map((v) => v ?? '').join('|')}`;
+const paramKey = (o: LandObject & { mount?: string; pole?: string }) =>
+  `${o.type}|${[o.size?.join(','), o.rows, o.count, o.length, o.height, o.mount, o.pole].map((v) => v ?? '').join('|')}`;
 
 /**
  * Tint analysis of a key's geometry: which vertices take the object's `colour` parameter. Built
@@ -719,6 +725,7 @@ export function lampHeads(o: LandObject): THREE.Vector3[] | null {
     case 'bollard_light': return [V(0, 0.82, 0)];
     case 'field_light': return [V(0, (o.height ?? 24) + 1.0, -0.45)];
     case 'utility_pole': return [V(0, (o.height ?? 11) - 2.68, -2.0)];
+    case 'banner': return banners?.bannerHeads(o) ?? null;
     default: return null;
   }
 }
@@ -789,6 +796,15 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
   const t0 = performance.now();
   const group = new THREE.Group();
   group.name = 'objects';
+  const bannerSpecs = objects.filter((o) => o.type === 'banner');
+  if (bannerSpecs.length && !banners) {
+    // banner chunk still in flight (not expected: it is requested at startup): add them when it lands
+    objects = objects.filter((o) => o.type !== 'banner');
+    void bannersReady.then(() => {
+      group.add(buildObjects(bannerSpecs, ground).group);
+      dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'banners' } }));
+    });
+  }
   const M = objectMaterials();
   const D = objectDepthMaterials();
   const q = new THREE.Quaternion(), p = new THREE.Vector3(), m = new THREE.Matrix4(), off = new THREE.Matrix4(), sc = new THREE.Matrix4();
@@ -909,6 +925,14 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
         }
       }
     }
+  }
+  // banner fabric: one instanced draw per cell, lit at night from the nearest lamp head
+  if (banners && bannerSpecs.length) {
+    const heads: THREE.Vector3[] = [];
+    for (const o of objects) for (const h of lampHeads(o) ?? []) {
+      heads.push(h.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad(-o.heading)).add(p.set(o.x, ground(o.x, o.y), -o.y)));
+    }
+    group.add(banners.buildBannerPanels(bannerSpecs, ground, heads));
   }
   for (const { lod } of lods.values()) freeze(lod, false);
   for (const { content } of lods.values()) freeze(content, false);

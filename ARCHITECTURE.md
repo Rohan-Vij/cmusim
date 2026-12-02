@@ -124,6 +124,11 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   ring are skipped while the camera is > 25 m above the terrain or flying > 4 m up. Low has no plants or grass ring.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
 - `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
+- `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),
+  its own chunk, requested when `objects.ts` loads. `objects.ts` instances the brackets (and the post a banner brings
+  where the data has no lamp) through `bannerKit`; the fabric is one instanced draw per 64 m cell for all designs (a
+  procedural canvas atlas: colour fields, a generated tartan, canvas text), swaying with `uWind` in the vertex shader
+  and glowing at night from the nearest lamp head. Placements and sources: `docs/BANNERS.md`.
 - `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways) with flared ramps.
@@ -335,7 +340,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 8k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, the feedback tool and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the feedback tool and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 

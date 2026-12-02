@@ -1068,6 +1068,39 @@
    "x": 237.5,
    "y": -175.0,
    "heading": 286
+  },
+  {
+   "id": "banner_walk_w0",
+   "type": "banner",
+   "x": 207.96,
+   "y": -89.12,
+   "heading": 14,
+   "design": "event_white",
+   "mount": "pole",
+   "size": [
+    0.55,
+    0,
+    1.1
+   ],
+   "height": 2.3,
+   "note": "on lamp_w.0 (walk from Forbes Ave down to the Cut): light event banner, 2017 Street View"
+  },
+  {
+   "id": "banner_uc_nw",
+   "type": "banner",
+   "x": 238.0,
+   "y": -100.0,
+   "heading": 0,
+   "design": "cmu_mark",
+   "mount": "pole",
+   "pole": "lantern",
+   "size": [
+    0.6,
+    0,
+    1.2
+   ],
+   "height": 2.3,
+   "note": "black lantern post with a single cardinal-red banner in front of the UC's north-west pavilion, 2017 Street View (+-8 m); no lamp in the data here, so the banner brings its post"
   }
  ],
  "trees": {
