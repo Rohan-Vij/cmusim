@@ -1,5 +1,5 @@
 {
- "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tcs_hall.raw.glb",
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\tcs_hall.raw.glb",
  "objects": 90,
  "triangles": 10152,
  "materials": 22,
@@ -20,40 +20,21 @@
   "COLLIDER_TCS_HALL": {
    "name": "COLLIDER_TCS_HALL",
    "budget": 8000,
-   "source": "render-minus-detail",
+   "source": "render-minus-relief",
    "sourceObjects": 90,
-   "smallObjects": "box",
-   "smallBelowM": 24.0,
-   "planarTris": 10095,
-   "steps": [
-    [
-     1.5,
-     9830
-    ],
-    [
-     3.0,
-     9566
-    ],
-    [
-     6.0,
-     9114
-    ],
-    [
-     12.0,
-     8126
-    ],
-    [
-     24.0,
-     3560
-    ]
-   ],
-   "usedObjects": 27,
-   "boxedObjects": 63,
-   "tris": 3560,
+   "usedObjects": 90,
+   "boxedObjects": 0,
+   "parts": 1542,
+   "reliefParts": 1201,
+   "droppedFaces": 3056,
+   "trisAfterRelief": 4252,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4252,
+   "tris": 4252,
    "ok": true
   }
  },
- "kb": 1011.9,
+ "kb": 1047.3,
  "ok": true,
  "slug": "tcs_hall",
  "command": "export"

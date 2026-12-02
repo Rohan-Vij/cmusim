@@ -11,11 +11,11 @@
     "roofMedian": 0.06,
     "tris": 18203,
     "calls": 17,
-    "kb": 401.7
+    "kb": 517.9
   },
   "sources": [
     "blender/cic.blend, collection CIC (scripts in blender/reference/cic/src; NOTES.md, REVIEW.md)",
     "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/cic/ref.json"
   ],
-  "note": "Collaborative Innovation Center. Hand-built hero model from blender/cic.blend (collection CIC; scripts in blender/reference/cic/src/), lidar-verified, replaces the procedural mesh (moved here from data/overrides.json). metrics: iou/roofMedian from `hero.py verify` (blender/reference/cic/hero/verify.json); tris/calls/kb describe the committed glb, exported with blender/scripts/export_glb.py + meshopt before the kit (no shadow/collider proxies). A kit re-export was tried and held back: its collider (small parts replaced by boxes) blocked open sidewalk on the east side."
+  "note": "Collaborative Innovation Center. Hand-built hero model from blender/cic.blend (collection CIC; scripts in blender/reference/cic/src/), lidar-verified, replaces the procedural mesh (moved here from data/overrides.json). metrics: iou/roofMedian from `hero.py verify` (blender/reference/cic/hero/verify.json); tris/calls/kb describe the committed glb, re-exported through the hero kit (hero.mjs export + pack --glass-id + manifest) once the kit collider kept openings: COLLIDER_CIC drops facade relief and keeps the walk zone (4.5 m over the local grade) exact, so the east sidewalk and the entrances stay open; SHADOW_CIC 305 tris."
 }

@@ -29,7 +29,7 @@
     "roofMedian": 0.149,
     "tris": 28533,
     "calls": 16,
-    "kb": 662.4
+    "kb": 667.9
   },
   "sources": [
     "blender/newell_simon.blend, collection NEWELL_SIMON (scripts in blender/reference/newell_simon/src; NOTES.md, REVIEW.md)",

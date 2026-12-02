@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\hamburg_hall.raw.glb",
+ "objects": 152,
+ "triangles": 37308,
+ "materials": 18,
+ "proxies": {
+  "SHADOW_HAMBURG_HALL": {
+   "name": "SHADOW_HAMBURG_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 31,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1284,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "tris": 1284,
+   "ok": true
+  },
+  "COLLIDER_HAMBURG_HALL": {
+   "name": "COLLIDER_HAMBURG_HALL",
+   "budget": 8000,
+   "source": "render-minus-relief",
+   "sourceObjects": 152,
+   "usedObjects": 152,
+   "boxedObjects": 0,
+   "parts": 2120,
+   "reliefParts": 1237,
+   "droppedFaces": 5603,
+   "trisAfterRelief": 25930,
+   "smallObjects": "upper decimated",
+   "planarTris": 25930,
+   "partSteps": [],
+   "walkZoneTris": 4236,
+   "upperTris": 3541,
+   "walkZoneM": 2.6,
+   "tris": 7777,
+   "ok": true
+  }
+ },
+ "kb": 2787.5,
+ "ok": true,
+ "slug": "hamburg_hall",
+ "command": "export"
+}

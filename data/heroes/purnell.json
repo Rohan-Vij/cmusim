@@ -47,7 +47,7 @@
     "roofMedian": 0.04,
     "tris": 11924,
     "calls": 16,
-    "kb": 347.1,
+    "kb": 357.4,
     "iouWaiver": "remaining lidar-only cells are tree canopy, the unmodelled Pausch Bridge span (way/158105937) and its stairs; roof median 0.04 m, p95 0.28 m, 0 model-only cells"
   },
   "sources": [

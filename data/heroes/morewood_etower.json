@@ -39,7 +39,7 @@
     "roofMedian": 0.02,
     "tris": 13458,
     "calls": 8,
-    "kb": 294.1,
+    "kb": 333.1,
     "iouWaiver": "lidar-only cells are tree crowns (227 rough cells), Morewood Gardens' podium/wing roofs north of the bar (its own hero, 61 cells) and small grade-level objects and courtyard planting 1.5 m or more outside the walls; excluding trees and the neighbour footprint IoU_tol = 0.96, model-only cells = 0"
   },
   "sources": [

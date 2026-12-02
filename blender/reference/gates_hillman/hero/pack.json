@@ -1,8 +1,8 @@
 {
- "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gates_hillman.raw.glb",
- "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gates_hillman.glb",
- "inputKb": 1559.8,
- "kb": 463.8,
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\gates_hillman.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\gates_hillman.glb",
+ "inputKb": 1948.7,
+ "kb": 559.7,
  "meshes": 8,
  "primitives": 13,
  "tris": 19720,
@@ -32,7 +32,7 @@
  "proxies": {
   "COLLIDER_GATES_HILLMAN": {
    "role": "collider",
-   "tris": 2672,
+   "tris": 7715,
    "primitives": 1
   },
   "SHADOW_GATES_HILLMAN": {
@@ -42,7 +42,11 @@
   }
  },
  "signs": [],
- "glassId": false,
+ "glassId": {
+  "prims": 4,
+  "open": 479,
+  "punched": 1572
+ },
  "budgets": {
   "meshes": {
    "value": 8,
@@ -72,7 +76,7 @@
   },
   "collider": {
    "name": "COLLIDER_GATES_HILLMAN",
-   "value": 2672,
+   "value": 7715,
    "max": 8000,
    "ok": true
   }
