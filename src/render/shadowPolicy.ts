@@ -17,6 +17,12 @@ import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
  * main pass is untouched (its frustum is never one of the shadow frusta). The patched test allocates
  * nothing. sun.castShadow is never flipped (that would recompile every program).
  *
+ * Caster set (QualitySettings.shadowCasters): 'major' drops the C2 small casters — every patched mesh
+ * (shadowCascade 'near' or shadowMaxDist: plants, hedges, rails, chain-link, low walls, stairs, poles)
+ * except tree meshes (`trees:*`) and dynamic ones (characters) — so only buildings, hero proxies,
+ * bridges, trees, terrain and large site structures cast. Same patch, no castShadow flips, so nothing
+ * recompiles and the depth programs warmed for 'all' cover it.
+ *
  * Scans: on construction, on window 'cmusim:scene-changed', and whenever scene.children.length
  * changes (check() is a length compare, cheap enough for every frame). A scan also caches whether a
  * caster marked userData.dynamic (or under a dynamic parent) exists — the shadow cadence re-renders
@@ -37,6 +43,8 @@ export class ShadowPolicy {
   casters = 0;
   /** bumps on every scan (the pipeline forces an atlas update and re-warms depth programs) */
   version = 0;
+  /** 'major': small casters (see header) don't cast; set by the pipeline from the preset */
+  majorOnly = false;
   private dirty = true;
   private lastChildren = -1;
   private readonly done = new WeakSet<THREE.Object3D>();
@@ -81,7 +89,9 @@ export class ShadowPolicy {
         if (d) dynamic = true;
       }
       const ud = o.userData;
-      if ((ud.shadowCascade === 'near' || typeof ud.shadowMaxDist === 'number') && !this.done.has(o)) this.patch(o as Cullable);
+      if ((ud.shadowCascade === 'near' || typeof ud.shadowMaxDist === 'number') && !this.done.has(o)) {
+        this.patch(o as Cullable, !d && !o.name.startsWith('trees:'));
+      }
       const ch = o.children;
       for (let i = 0; i < ch.length; i++) walk(ch[i], d);
     };
@@ -90,13 +100,16 @@ export class ShadowPolicy {
     this.casters = casters;
   }
 
-  private patch(o: Cullable) {
+  /** `minor`: dropped while majorOnly */
+  private patch(o: Cullable, minor: boolean) {
     this.done.add(o);
     this.patched++;
     const orig = o.intersectsFrustum;
     const { f0, f1, camera } = this;
+    const policy = this;
     o.intersectsFrustum = function (this: Cullable, f: THREE.Frustum) {
       if (f === f0 || f === f1) {
+        if (minor && policy.majorOnly) return false;
         const ud = this.userData;
         if (f === f1 && ud.shadowCascade === 'near') return false;
         const md = ud.shadowMaxDist;

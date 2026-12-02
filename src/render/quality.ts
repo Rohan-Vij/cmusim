@@ -4,8 +4,8 @@ import { gpuTier } from './gpuTier';
  * Quality presets (contract C1). Rough GPU cost at 1080p, scene pass + shadows + post:
  *
  *            integrated (Ryzen 4750U Vega 7)   mid desktop (GTX 1660 / RX 6600)
- *   low      target ≥ 30 fps                   ~ 3-4 ms   1.0x res, FXAA, 1024² cascades (120 m), atlas
- *                                                         every 2nd frame, no AO / bloom / lamp lights
+ *   low      target ≥ 30 fps                   ~ 3-4 ms   1.0x res, FXAA, 1024² cascades (120 m), major
+ *                                                         casters, throttled atlas, no AO / bloom / lamps
  *   medium   ~ 20-30 fps                       ~ 5-7 ms   1.0x res, SMAA, 2048² cascades (300 m),
  *                                                         half-res GTAO (8 samples), bloom, 4 lamp lights
  *   high     ~ 15-25 fps                       ~ 7-9 ms   1.0x res, SMAA, 2048² cascades (420 m),
@@ -14,7 +14,8 @@ import { gpuTier } from './gpuTier';
  *                                                         full-res GTAO (16 samples), bloom, 8 lamp lights
  *
  * The cost is mostly fill rate (shadow atlas, full-screen passes) plus vegetation triangles. The shadow
- * atlas is only re-rendered when the camera, the sun or a dynamic caster moved (src/render/pipeline.ts).
+ * atlas is only re-rendered when the camera, the sun or a dynamic caster moved (src/render/pipeline.ts),
+ * throttled per cascade at low / medium (SHADOW_CADENCE).
  * The default preset comes from the GPU (src/render/gpuTier.ts: integrated → low, otherwise high);
  * ?quality= wins. Modules that scale content keep their own tables read as T[q] ?? T.high and
  * listen for window 'cmusim:quality' (fired by the RenderPipeline; dispatch 'cmusim:quality-request'
@@ -47,6 +48,15 @@ export interface QualitySettings {
   envSize: number;
   /** shader micro-detail (0..1) */
   detail: number;
+  /** shadow cadence (SHADOW_CADENCE below; src/render/shadowPolicy.ts ShadowCascades): the far cascade's
+   *  shadowInterval (default shadowInterval) */
+  shadowFarInterval?: number;
+  /** cascade coverage padding (fraction of the fitted radius): slack that keeps a stale cascade tile valid
+   *  while the camera moves, for that much less texel density (default 0 = three's tight fit) */
+  shadowPad?: number;
+  /** 'major': only buildings, hero proxies, bridges, trees, terrain, tall walls and large structures cast;
+   *  the C2 small casters (plants, hedges, rails, low walls, steps, poles) don't (default 'all') */
+  shadowCasters?: 'all' | 'major';
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
@@ -56,6 +66,20 @@ export const QUALITY: Record<Quality, QualitySettings> = {
   // the pre-rebalance 'high', verbatim (opt-in)
   ultra: { pixelRatio: 1.5, msaa: 4, aa: 'none', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'full', aoSamples: 16, bloom: true, lampLights: 8, envSize: 256, detail: 1 },
 };
+
+/**
+ * Shadow cadence per preset, laid over QUALITY (its shadowInterval wins over the table above). At low /
+ * medium the near cascade re-renders at most every 4th / 2nd frame while the view moves and the far one
+ * every 8th / 4th, sooner when a tile stops covering the view; only major casters draw into the atlas.
+ * high / ultra keep the per-frame atlas with every caster.
+ */
+const SHADOW_CADENCE: Record<Quality, Pick<QualitySettings, 'shadowInterval' | 'shadowFarInterval' | 'shadowPad' | 'shadowCasters'>> = {
+  low: { shadowInterval: 4, shadowFarInterval: 8, shadowPad: 0.1, shadowCasters: 'major' },
+  medium: { shadowInterval: 2, shadowFarInterval: 4, shadowPad: 0.1, shadowCasters: 'major' },
+  high: { shadowInterval: 1, shadowFarInterval: 1, shadowPad: 0, shadowCasters: 'all' },
+  ultra: { shadowInterval: 1, shadowFarInterval: 1, shadowPad: 0, shadowCasters: 'all' },
+};
+for (const q of QUALITIES) Object.assign(QUALITY[q], SHADOW_CADENCE[q]);
 
 export function isQuality(q: unknown): q is Quality {
   return typeof q === 'string' && (QUALITIES as readonly string[]).includes(q);
