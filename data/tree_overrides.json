@@ -755,6 +755,61 @@
    "id": "t1853",
    "remove": true,
    "note": "hero clash with ansys_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.14 m trunk radius below the fork; crown-deep: solid geometry 2.0 m into the 2.0 m crown (nearest 0.0 m from the trunk, at 2-7 m)"
+  },
+  {
+   "id": "t1345",
+   "r": 4.1,
+   "note": "hero clash with highmark_center (auto --fix): crown-graze: solid geometry 0.6 m into the 5.7 m crown (nearest 5.1 m from the trunk, at 5-6 m); crown shrunk"
+  },
+  {
+   "id": "t1355",
+   "r": 5.4,
+   "note": "hero clash with highmark_center (auto --fix): crown-deep: solid geometry 3.7 m into the 10.3 m crown (nearest 6.6 m from the trunk, at 4-9 m); crown shrunk"
+  },
+  {
+   "id": "t1381",
+   "r": 3.1,
+   "note": "hero clash with highmark_center (auto --fix): crown-graze: solid geometry 1.9 m into the 5.9 m crown (nearest 4.0 m from the trunk, at 4-6 m); crown shrunk"
+  },
+  {
+   "id": "t1411",
+   "remove": true,
+   "note": "hero clash with highmark_center (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.2 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 2-8 m)"
+  },
+  {
+   "id": "t1421",
+   "remove": true,
+   "note": "hero clash with highmark_center (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.2 m into the 2.4 m crown (nearest 0.1 m from the trunk, at 2-9 m)"
+  },
+  {
+   "id": "t1433",
+   "r": 2.9,
+   "note": "hero clash with highmark_center (auto --fix): crown-deep: solid geometry 2.0 m into the 5.8 m crown (nearest 3.8 m from the trunk, at 5-8 m); crown shrunk"
+  },
+  {
+   "id": "t1475",
+   "r": 4.8,
+   "note": "hero clash with highmark_center (auto --fix): crown-deep: solid geometry 4.0 m into the 10.0 m crown (nearest 6.0 m from the trunk, at 5-10 m); crown shrunk"
+  },
+  {
+   "id": "t1551",
+   "remove": true,
+   "note": "hero clash with highmark_center (auto --fix): trunk-covered: hero geometry 3.4 m above the trunk base, tree 4.1 m tall; crown-deep: solid geometry 2.8 m into the 2.8 m crown (nearest 0.0 m from the trunk, at 1-4 m)"
+  },
+  {
+   "id": "t1616",
+   "remove": true,
+   "note": "hero clash with highmark_center (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-15 m)"
+  },
+  {
+   "id": "t1642",
+   "remove": true,
+   "note": "hero clash with highmark_center (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 8.7 m into the 8.7 m crown (nearest 0.1 m from the trunk, at 4-16 m)"
+  },
+  {
+   "id": "t1643",
+   "remove": true,
+   "note": "hero clash with highmark_center (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 12-17 m)"
   }
  ]
 }
