@@ -80,6 +80,10 @@ D1 follow-ups:
 server; offline it stays local), 9 race course + mode done, 10 cinematic tooling done (the final video still has to be
 captured on the real GPU). Wired through `src/app/play.ts`; the key map is `docs/CONTROLS.md`. The AOI now runs south to
 y −780 (Schenley Park, the whole course). End-to-end check: `node scripts/play-check.mjs --port <p> --out <dir>`.
+At merge: play-check 23/23 (two clients through a memory-only server); package tests swing 15/15, buggy 12/12, Fence
+7/7, race 11/11, cinematic 25/25, server 15/15; walk audit 5,718 runs, 12 failing (the known Forbes bike-lane bridge
+tunnel, the known Panther Hollow parapet walk, and 10 roof-level fly crossings: Hunt 2, E-Tower 2, Hamerschlag,
+Newell-Simon, Doherty, Baker, Hamburg and Tepper 1 each); the Fence's 6 landscape runs are clean; main chunk 1,051,817 B.
 D2/D3 follow-ups:
 - Launch video: render it on the 4750U from the main checkout (`npm run build`, then
   `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --encode`, and again with `--cut vertical`);
@@ -123,9 +127,12 @@ D2/D3 follow-ups:
   base, and a tree's branches poke through one of them. Check whether they are leftover procedural parts (missing from
   hideProcedural), landscape retaining walls at the wrong height, or the north service yard modelled too crudely; also the
   lidar tree inside the block.
-- One unnamed shadow-depth program compiles after load (causes ~275 ms frames on forbes/aerial-orbit at low, real GPU,
-  after 4edbac4). It isn't a hero material. Suspect the D1 avatar (skinned-mesh depth material) or another newly integrated
-  caster: warm it in pipeline.warmup.
+- ~~One unnamed shadow-depth program compiles after load~~ Fixed in the D2 integration: it was the hero shadow proxies'
+  depth variant (positions only, double-sided). three keys the shared depth material's program on the caster that
+  happens to trigger a re-key (the skinned avatar), not on normals, so the proxy variant compiled the first time a proxy
+  drew right after the avatar. `RenderPipeline.warmShadowDepth()` now re-keys per caster, so every variant compiles in
+  the loader (headless: 73 programs at ready, none later at the Fence, where it used to appear). Re-check the
+  ~275 ms frames on forbes/aerial-orbit at low on the real GPU.
 - Re-pack CIC, Gates, Hamburg and Newell-Simon with `--glass-id` to drop their one-time 20–30 ms glass classification on
   first stream-in.
 - main.ts uses deprecated THREE.Clock (switch to THREE.Timer). Production hook for characters is documented only, not coded.

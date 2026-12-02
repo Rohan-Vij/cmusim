@@ -875,13 +875,29 @@ export class RenderPipeline {
   /**
    * Render the atlas once with every caster visible and unculled while the main pass sees nothing,
    * so the depth-material variant of each caster exists before it first enters a cascade.
+   *
+   * WebGLShadowMap shares one depth material per side among casters, and three only re-keys its program on some
+   * changes (skinning, instancing, morphs...), not on whether the geometry has normals. So the variant a caster
+   * gets depends on which caster drew before it: the hero shadow proxies (positions only) got theirs the first
+   * time one drew right after the skinned avatar, mid-session (a late program near the Fence). During this pass
+   * every caster marks the depth material it is handed as changed, so each one's own variant compiles here.
    */
   private warmShadowDepth() {
     const r = this.renderer, cam = this.camera, sun = this.sun;
     const hidden: THREE.Object3D[] = [], culled: THREE.Object3D[] = [];
+    const hooked: [THREE.Object3D, THREE.Object3D['onBeforeShadow'] | null][] = [];
     this.scene.traverse((o) => {
       if (!o.visible) { hidden.push(o); o.visible = true; }
-      if (o.castShadow && o.frustumCulled && ((o as THREE.Mesh).isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints)) {
+      const drawable = (o as THREE.Mesh).isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints;
+      if (o.castShadow && drawable) {
+        const own = o.onBeforeShadow;
+        hooked.push([o, Object.prototype.hasOwnProperty.call(o, 'onBeforeShadow') ? own : null]);
+        o.onBeforeShadow = function (...a: Parameters<THREE.Object3D['onBeforeShadow']>) {
+          (a[5] as THREE.Material).needsUpdate = true; // the depth material: re-key its program for this caster
+          own.apply(this, a);
+        };
+      }
+      if (o.castShadow && o.frustumCulled && drawable) {
         culled.push(o);
         o.frustumCulled = false;
       }
@@ -900,6 +916,10 @@ export class RenderPipeline {
       sun.layers.mask = sunMask;
       for (const o of hidden) o.visible = false;
       for (const o of culled) o.frustumCulled = true;
+      for (const [o, own] of hooked) {
+        if (own) o.onBeforeShadow = own;
+        else delete (o as Partial<THREE.Object3D>).onBeforeShadow; // back to the prototype's
+      }
       this.forceShadow = true;
     }
   }

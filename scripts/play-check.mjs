@@ -46,6 +46,16 @@ async function openPage(browser, name, extra = '') {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.addInitScript((n) => { try { localStorage.setItem('cmusim:name', n); localStorage.setItem('cmusim:view', 'third'); } catch { /* */ } }, name);
+  // the program list at the moment the app publishes its api (right after the loader's warm-up, before the first
+  // frame), so a program compiled in the first frames shows up by name in __newProgs
+  await page.addInitScript(() => {
+    let api;
+    Object.defineProperty(window, 'cmusim', {
+      configurable: true,
+      get: () => api,
+      set: (v) => { api = v; try { window.__progs0 = v.renderer.info.programs.map((p) => `${p.name || ''}#${p.cacheKey}`); } catch { /* */ } },
+    });
+  });
   // the target machine's preset, and fixed light for comparable screenshots: a clear October afternoon
   const q = `view=third&quality=low&weather=clear&time=15:30&date=2026-10-17${mp ? `&server=ws://localhost:${serverPort}` : ''}${extra}`;
   await page.goto(`http://localhost:${port}/?${q}`, { waitUntil: 'load', timeout: 300000 });
@@ -77,8 +87,8 @@ async function openPage(browser, name, extra = '') {
     c.__ground = (x, y) => c.terrain.heightAt(x, y);
     // programs compiled since load, by material name and shader key (what compiled late, when it did)
     const key = (p) => `${p.name || ''}#${p.cacheKey}`;
-    const base = new Set(c.renderer.info.programs.map(key));
-    c.__newProgs = () => c.renderer.info.programs.map(key).filter((k) => !base.has(k));
+    const base = new Set(window.__progs0 ?? c.renderer.info.programs.map(key));
+    c.__newProgs = () => c.renderer.info.programs.map(key).filter((k) => !base.has(k)).map((k) => k.slice(0, 40) + '…' + k.slice(-90));
   });
   return { page, errors };
 }
@@ -328,7 +338,17 @@ try {
     });
     await new Promise((r) => setTimeout(r, 1500));
     await a.evaluate((id) => { window.cmusim.race.controller.send({ t: 'start', race: id }); }, joined);
-    await new Promise((r) => setTimeout(r, 1500));
+    // a busy headless page can evaluate before its queued socket messages run: wait (up to 20 s) until each page
+    // has seen the start itself, stepping it so the session reacts
+    const seenStart = async (pg) => {
+      for (let t = 0; t < 40; t++) {
+        const s = await pg.evaluate(() => { const c = window.cmusim; c.__step(1); return c.race.controller.myRace()?.status ?? null; });
+        if (s && s !== 'lobby') return t * 500;
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      return -1;
+    };
+    const startSeenMs = await Promise.all([a, b].map(seenStart));
     const grid = await Promise.all([a, b].map((pg) => pg.evaluate(() => {
       const c = window.cmusim;
       c.__step(2);
@@ -340,7 +360,7 @@ try {
     })));
     // each page answers on its own clock (a busy headless page can answer seconds later): held until its own GO
     check('race: two clients on the grid in real buggies, held for the countdown',
-      grid.every((g) => g.racers === 2 && g.mode === 'drive' && (g.toGo > 0 ? g.phase === 'grid' && g.held : g.phase === 'racing' && !g.held)), { a: grid[0], b: grid[1] });
+      grid.every((g) => g.racers === 2 && g.mode === 'drive' && (g.toGo > 0 ? g.phase === 'grid' && g.held : g.phase === 'racing' && !g.held)), { startSeenMs, a: grid[0], b: grid[1] });
     if (out) shots.push(await shot(a, 'play-race-start.png'));
     // go: wait out the countdown, then the pushers launch the buggy
     await new Promise((r) => setTimeout(r, 5500));

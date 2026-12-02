@@ -516,7 +516,9 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **ShadowPolicy** (`src/render/shadowPolicy.ts`) enforces C2 and exports `SHADOW_PROXY_LAYER = 3`.
 - **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
 - **Programs.** Every shader variant of the active preset compiles in the loader: `RenderPipeline.warmup()`
-  (called by `src/main.ts`) warms the scene, shadow depth and post passes; `warmup(presets)` can warm other
+  (called by `src/main.ts`) warms the scene, shadow depth and post passes (in the shadow-depth pass each caster
+  re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
+  hero shadow proxies need their own variant); `warmup(presets)` can warm other
   presets too, but the loader doesn't, to keep load time down. Night, shadows and weather must not compile new
   programs. A switch to a preset that wasn't warmed compiles its programs in the background (`setQuality()`
   keeps the current preset rendering and swaps when ready), so it never stalls a frame.
