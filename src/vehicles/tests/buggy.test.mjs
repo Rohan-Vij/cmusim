@@ -1,0 +1,300 @@
+// Deterministic buggy tests: physics, collisions, curbs, drive mode enter / exit, placement.
+// Runs the TypeScript sources directly (Node type stripping):
+//   node --test src/vehicles/tests/buggy.test.mjs
+// Every scenario steps update(1/60) (or a coarser dt where it says so) in a loop: no clocks, no randomness.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+import { CurbIndex } from '../curbs.ts';
+import { DriveMode } from '../drive.ts';
+import { BuggyBody, PUSH_MAX } from '../physics.ts';
+import { findSpawn } from '../placement.ts';
+import { BUGGY_SPECS, buggySpec } from '../specs.ts';
+
+const DT = 1 / 60;
+const FREE = { steer: 0, brake: 0, push: 0 };
+
+/** a world from a height function and optional meshes (DoubleSide raycasts, like the ColliderSet adapter) */
+function world(height, meshes = [], extra = {}) {
+  const rc = new THREE.Raycaster();
+  for (const m of meshes) m.updateMatrixWorld(true);
+  return {
+    heightAt: height,
+    raycast: meshes.length ? (o, d, max) => {
+      rc.set(o, d);
+      rc.far = max;
+      const h = rc.intersectObjects(meshes, false)[0];
+      if (!h) return null;
+      const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+      return { point: h.point, normal: n, distance: h.distance, object: h.object };
+    } : null,
+    ...extra,
+  };
+}
+
+function box(w, h, d, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  m.position.set(x, y, z);
+  return m;
+}
+
+const flat = () => 0;
+
+function run(body, w, seconds, ctl = FREE, dt = DT, each) {
+  const n = Math.round(seconds / dt);
+  for (let i = 0; i < n; i++) { body.step(dt, ctl, w); each?.(body, i); }
+}
+
+test('every variant: sane dimensions and a tipping limit between 0.5 g and 1 g', () => {
+  assert.ok(BUGGY_SPECS.length >= 3 && BUGGY_SPECS.length <= 5);
+  for (const s of BUGGY_SPECS) {
+    assert.ok(s.length >= 2.5 && s.length <= 3.2, `${s.id} length ${s.length}`);
+    assert.ok(s.width >= 0.55 && s.width <= 0.9, `${s.id} width`);
+    assert.ok(s.height >= 0.5 && s.height <= 0.8, `${s.id} height`);
+    assert.ok(s.clearance <= 0.05, `${s.id} clearance`);
+    assert.equal(s.wheels.length, 3);
+    assert.ok(s.tipAccel > 0.5 * 9.81 && s.tipAccel < 1.0 * 9.81, `${s.id} tipAccel ${s.tipAccel.toFixed(2)}`);
+  }
+});
+
+test('released at the top of a slope it accelerates downhill, then stops on the flat', () => {
+  // 8 % down toward -z (north) for 40 m, then flat
+  const h = (x, z) => (z > -40 ? 0.08 * z : -3.2);
+  const w = world(h);
+  const b = new BuggyBody(buggySpec('comet'));
+  b.place(0, -1.5, 0, w);
+  // parking brake holds it
+  run(b, w, 2);
+  assert.ok(Math.abs(b.v) < 1e-6 && Math.abs(b.pos.z + 1.5) < 1e-3, 'held by the parking brake');
+  b.brakeHold = false;
+  const speeds = [];
+  run(b, w, 6, FREE, DT, (bb, i) => { if (i % 60 === 59) speeds.push(bb.v); });
+  for (let i = 1; i < speeds.length; i++) assert.ok(speeds[i] > speeds[i - 1], `accelerating downhill: ${speeds.map((v) => v.toFixed(2))}`);
+  assert.ok(b.pos.z < -1.5 - 10, 'it went downhill');
+  // energy bound: it can never beat a frictionless drop of 3.2 m
+  let vmax = 0, stoppedAt = -1;
+  run(b, w, 240, FREE, DT, (bb, i) => { vmax = Math.max(vmax, bb.v); if (stoppedAt < 0 && bb.pos.z < -40 && Math.abs(bb.v) < 1e-4) stoppedAt = i; });
+  assert.ok(vmax < Math.sqrt(2 * 9.81 * 3.2), `vmax ${vmax.toFixed(2)} below the free-fall bound`);
+  assert.ok(stoppedAt > 0, 'it came to rest on the flat');
+  assert.ok(Math.abs(b.v) < 1e-4 && b.pos.z < -40, `rests on the flat at z ${b.pos.z.toFixed(1)}`);
+});
+
+test('rolling resistance and drag stop a coasting buggy on the flat in a realistic distance', () => {
+  const w = world(flat);
+  const b = new BuggyBody(buggySpec('kestrel'));
+  b.place(0, 0, 0, w);
+  b.brakeHold = false;
+  b.v = 5;
+  run(b, w, 200);
+  const d = -b.pos.z;
+  assert.equal(b.v, 0);
+  assert.ok(d > 60 && d < 150, `coasted ${d.toFixed(1)} m from 5 m/s`);
+});
+
+test('the brake stops it from 15 mph inside the Sweepstakes brake-test distance (62 ft)', () => {
+  const w = world(flat);
+  for (const s of BUGGY_SPECS) {
+    const b = new BuggyBody(s);
+    b.place(0, 0, 0, w);
+    b.occupied = true;
+    b.v = 6.7;
+    run(b, w, 6, { steer: 0, brake: 1, push: 0 });
+    assert.equal(b.v, 0);
+    assert.ok(-b.pos.z < 18.9, `${s.id} stopped in ${(-b.pos.z).toFixed(1)} m`);
+  }
+});
+
+test('a building stops it: no tunnelling at 15 m/s (dt 1/60) or 30 m/s (dt 1/20), head-on or glancing', () => {
+  const wall = box(200, 10, 10, 0, 5, -25);         // face at z = -20
+  const w = world(flat, [wall]);
+  for (const [v, dt, yaw] of [[15, DT, 0], [30, 1 / 20, 0], [12, DT, 0.6], [25, 1 / 30, -0.4]]) {
+    const b = new BuggyBody(buggySpec('viper'));
+    b.place(0, 0, yaw, w);
+    b.brakeHold = false;
+    b.occupied = true;
+    b.v = v;
+    let minNose = Infinity, impact = 0;
+    run(b, w, 4, FREE, dt, (bb) => {
+      // every probe corner stays on the near side of the face
+      const s = Math.sin(bb.yaw), c = Math.cos(bb.yaw);
+      // the real shell outline (pointed nose) from the section function
+      for (const sf of [0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4]) {
+        const f = bb.spec.length * (0.5 - sf), hw = bb.spec.section(sf).hw;
+        for (const r of [-hw, 0, hw]) minNose = Math.min(minNose, bb.pos.z - c * f - s * r);
+      }
+      impact = Math.max(impact, bb.events.impact);
+    });
+    assert.ok(minNose > -20.05, `v ${v} dt ${dt.toFixed(3)} yaw ${yaw}: reached z ${minNose.toFixed(3)} (wall at -20)`);
+    assert.ok(impact > 1, 'an impact was reported');
+    if (yaw !== 0) assert.ok(Math.abs(b.pos.x) > 2, `glancing hit slides along the wall (x ${b.pos.x.toFixed(2)})`);
+  }
+});
+
+test('a kerb blocks it from the road side, a dropped crossing lets it through', () => {
+  // kerb along three z = -10 (local north y = 10), drawn east→west so the road (left) is to the south
+  const run1 = { path: [[50, 10], [-50, 10]] };
+  const run2 = { path: [[50, 10], [-50, 10]], drops: [[48, 52, 'crosswalk']] }; // s 48..52 ≈ x 2..-2
+  for (const [runDef, through] of [[run1, false], [run2, true]]) {
+    const w = world(flat, [], { curbs: new CurbIndex([runDef]) });
+    const b = new BuggyBody(buggySpec('comet'));
+    b.place(0, 0, 0, w);
+    b.brakeHold = false; b.occupied = true; b.v = 6;
+    run(b, w, 4);
+    const nose = b.pos.z - b.spec.length / 2;
+    if (through) assert.ok(b.pos.z < -10, `drove through the dropped kerb (z ${b.pos.z.toFixed(2)})`);
+    else assert.ok(nose > -10.05, `held by the kerb (nose z ${nose.toFixed(3)})`);
+  }
+  // from the sidewalk side it drops off the kerb onto the road
+  const w = world(flat, [], { curbs: new CurbIndex([run1]) });
+  const b = new BuggyBody(buggySpec('comet'));
+  b.place(0, -14, Math.PI, w);                          // north of the kerb, facing south
+  b.brakeHold = false; b.occupied = true; b.v = 4;
+  run(b, w, 3);
+  assert.ok(b.pos.z > -8, `rolled off the kerb onto the road (z ${b.pos.z.toFixed(2)})`);
+});
+
+test('buggies collide with each other (swept circles) and pass on momentum', () => {
+  const bodies = [];
+  const w = world(flat, [], { bodies });
+  const a = new BuggyBody(buggySpec('comet')), t = new BuggyBody(buggySpec('frost'));
+  bodies.push(a, t);
+  a.place(0, 0, 0, w); t.place(0, -8, 0, w);
+  a.brakeHold = false; a.occupied = true; a.v = 9;
+  t.brakeHold = false;
+  let minGap = Infinity;
+  for (let i = 0; i < 240; i++) {
+    a.step(DT, FREE, w); t.step(DT, FREE, w);
+    // centre distance of the nearest circles
+    for (const f1 of a.spec.circles) for (const f2 of t.spec.circles) {
+      const d = Math.hypot(0, (a.pos.z - f1) - (t.pos.z - f2));
+      minGap = Math.min(minGap, d - a.spec.radius - t.spec.radius);
+    }
+  }
+  assert.ok(minGap > -0.02, `no overlap (min gap ${minGap.toFixed(3)} m)`);
+  assert.ok(t.pos.z < -8.5, 'the struck buggy moved');
+  assert.ok(a.v < 9 * 0.6, 'the striker lost speed');
+});
+
+test('the push works only at low speed and on gentle grades', () => {
+  const w = world(flat);
+  const b = new BuggyBody(buggySpec('nova'));
+  b.place(0, 0, 0, w);
+  b.occupied = true; b.brakeHold = false;
+  run(b, w, 8, { steer: 0, brake: 0, push: 1 });
+  assert.ok(b.v > 2 && b.v <= PUSH_MAX, `pushed to ${b.v.toFixed(2)} m/s`);
+  b.v = 10;
+  run(b, w, 1, { steer: 0, brake: 0, push: 1 });
+  assert.ok(b.v < 10, 'no push at speed');
+  // up a 15 % grade pushing does not hold it
+  const hill = world((x, z) => -0.15 * z);              // uphill toward -z
+  const c = new BuggyBody(buggySpec('nova'));
+  c.place(0, 0, 0, hill);
+  c.occupied = true; c.brakeHold = false;
+  run(c, hill, 3, { steer: 0, brake: 0, push: 1 });
+  assert.ok(c.v < 0, `rolls back down the hill (v ${c.v.toFixed(2)})`);
+});
+
+test('steering: a gentle full-lock turn at low speed circles; at 16 m/s it tips over', () => {
+  const w = world(flat);
+  const b = new BuggyBody(buggySpec('comet'));
+  b.place(0, 0, 0, w);
+  b.occupied = true; b.brakeHold = false; b.v = 5;
+  const yaw0 = b.yaw;
+  run(b, w, 2, { steer: 1, brake: 0, push: 0 });
+  assert.ok(b.yaw < yaw0 - 0.3, `turned right (yaw ${b.yaw.toFixed(2)})`);
+  assert.equal(b.tipped, 0, 'still upright at 5 m/s');
+  const fast = new BuggyBody(buggySpec('comet'));
+  fast.place(0, 0, 0, w);
+  fast.occupied = true; fast.brakeHold = false; fast.v = 16;
+  let tipped = false;
+  run(fast, w, 6, { steer: 1, brake: 0, push: 0 }, DT, (bb) => { tipped ||= bb.events.tipped; });
+  assert.ok(tipped && fast.tipped === -1, 'turning right hard at speed throws it onto its left side');
+  assert.ok(Math.abs(fast.v) < 1, 'and it slides to a stop');
+  fast.rightUp(w);
+  assert.equal(fast.tipped, 0);
+});
+
+test('terrain following: bottoms out on a sharp hump, flies off a ramp lip and lands', () => {
+  // 7 cm hump, 1.2 m wide, at z = -10
+  const hump = (x, z) => Math.max(0, 0.07 - (0.07 * Math.abs(z + 10)) / 0.6);
+  const w = world(hump);
+  const b = new BuggyBody(buggySpec('kestrel'));
+  b.place(0, 0, 0, w);
+  b.occupied = true; b.brakeHold = false; b.v = 3;
+  let scrape = 0;
+  run(b, w, 6, FREE, DT, (bb) => { scrape = Math.max(scrape, bb.events.scrape); });
+  assert.ok(scrape > 0.005, `scraped the belly (${(scrape * 100).toFixed(1)} cm)`);
+  // ramp: 25 % up for 3 m then a 1 m drop
+  const ramp = (x, z) => (z > -3 ? Math.max(0, -0.25 * z) : z > -4 ? 0.75 : -0.25);
+  const w2 = world(ramp);
+  const c = new BuggyBody(buggySpec('kestrel'));
+  c.place(0, 3, 0, w2);
+  c.occupied = true; c.brakeHold = false; c.v = 12;
+  let air = 0, bump = 0;
+  run(c, w2, 3, FREE, DT, (bb) => { if (!bb.grounded) air++; bump = Math.max(bump, bb.events.bump); });
+  assert.ok(air > 3, `airborne for ${air} frames`);
+  assert.ok(bump > 1.2, `landed with a jolt (${bump.toFixed(2)} m/s)`);
+  assert.ok(c.grounded, 'back on the ground');
+});
+
+test('drive mode: enter sets mode drive, the camera chases low, exit puts the player beside the buggy', () => {
+  const wall = box(0.5, 4, 60, -1.05, 2, -20);     // a wall along the left side, face at x = -0.8
+  const w = world(flat, [wall]);
+  const b = new BuggyBody(buggySpec('comet'));
+  b.place(0, 0, 0, w);
+  let occupied = false;
+  const mode = new DriveMode();
+  mode.world = w;
+  mode.target = { body: b, setOccupied(on) { occupied = on; } };
+  const state = { position: new THREE.Vector3(5, 0, 5), velocity: new THREE.Vector3(), heading: 0, pitch: 0, grounded: true, mode: 'walk', speed: 0 };
+  const input = { forward: 0, right: 0, up: 0, jump: false, sprint: false, fire: false, altFire: false, interact: true, yaw: 0, pitch: 0 };
+  const camera = new THREE.PerspectiveCamera();
+  const ctx = { state, input, camera, scene: new THREE.Scene(), heightAt: flat, raycast: w.raycast, collideCapsule: (f, t) => t };
+  let exitAsked = 0;
+  mode.onRequestExit = () => { exitAsked++; };
+  mode.enter(ctx);
+  assert.equal(state.mode, 'drive');
+  assert.ok(occupied && b.occupied && !b.brakeHold);
+  input.forward = 1;
+  for (let i = 0; i < 180; i++) mode.update(DT, ctx);
+  assert.equal(exitAsked, 0, 'the E press that got us in does not get us out');
+  assert.ok(b.v > 1 && state.speed === Math.abs(b.v), 'pushed off');
+  assert.ok(state.position.distanceTo(b.pos) < 1e-9, 'state follows the buggy');
+  assert.ok(camera.position.z > b.pos.z + 2 && camera.position.y < b.pos.y + 1.5, 'low chase camera behind');
+  input.forward = -1;
+  for (let i = 0; i < 180; i++) mode.update(DT, ctx);
+  assert.equal(b.v, 0, 'braked to a stop');
+  input.interact = false; mode.update(DT, ctx);
+  input.interact = true; mode.update(DT, ctx);
+  assert.equal(exitAsked, 1, 'a fresh E press asks to get out');
+  mode.exit(ctx);
+  assert.equal(state.mode, 'walk');
+  assert.ok(!occupied && !b.occupied && b.brakeHold, 'parked again');
+  // the left side is walled off, so the player gets out on the right
+  const s = Math.sin(b.yaw), c = Math.cos(b.yaw);
+  const right = c * (state.position.x - b.pos.x) - s * (state.position.z - b.pos.z);
+  assert.ok(right > b.spec.width / 2 + 0.3, `got out on the right (${right.toFixed(2)} m)`);
+  assert.equal(mode.target, null);
+});
+
+test('placement: fits on open ground, refuses steep ground and walls, avoids other buggies', () => {
+  const spec = buggySpec('comet');
+  const open = world(flat, [box(0.5, 0.5, 0.5, 100, 0, 100)]);
+  const r = findSpawn(spec, 0, 0, 0, open);
+  assert.ok(r.ok, r.reason);
+  assert.ok(r.z < -spec.length / 2, 'in front of the player');
+  const steep = world((x, z) => -0.4 * z);
+  assert.equal(findSpawn(spec, 0, 0, 0, steep).reason, 'too steep');
+  const walled = world(flat, [box(40, 4, 40, 0, 2, -22)]);   // wall face 2 m ahead, covers the whole fan
+  assert.equal(findSpawn(spec, 0, 0, 0, walled).ok, false);
+  const bodies = [];
+  const w = world(flat, [box(0.5, 0.5, 0.5, 100, 0, 100)], { bodies });
+  const first = findSpawn(spec, 0, 0, 0, w);
+  const b = new BuggyBody(spec); b.place(first.x, first.z, first.yaw, w); bodies.push(b);
+  const second = findSpawn(spec, 0, 0, 0, w);
+  assert.ok(second.ok && Math.hypot(second.x - first.x, second.z - first.z) > 0.5, 'the second goes beside the first');
+  // aligned with a road under it
+  const roads = [{ width: 10, path: [[-50, 5], [50, 5]] }];             // east-west road through z = -5
+  const onRoad = findSpawn(spec, 0, 0, 0.3, open, { roads });
+  assert.ok(onRoad.ok && Math.abs(Math.abs(onRoad.yaw) - Math.PI / 2) < 1e-6, `faces along the road (yaw ${onRoad.yaw.toFixed(2)})`);
+});
