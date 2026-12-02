@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { attrView, copyPositions } from '../physics/colliders';
 import { GLASS_ID_ATTRIBUTE, nodeRole, SHADOW_PROXY_LAYER } from './conventions';
-import { classFor, resolveMaterial, shellClass, type MergeClass } from './materialLibrary';
+import { classFor, resolveMaterial, shellClass, type MergeClass, type Resolved } from './materialLibrary';
 
 /**
  * Geometry side of a hero building:
@@ -55,11 +55,16 @@ export function collectItems(scene: THREE.Object3D, origin: THREE.Vector3) {
 
 const _n = new THREE.Matrix3();
 
+/** Per-vertex surface of a source material in a merged mesh (colour, roughness, metalness). */
+export interface Look { colour: THREE.Color; roughness: number; metalness: number }
+const asIs = (r: Resolved): Look => r;
+
 /**
  * Merge items into one indexed geometry. `cls` decides the extra attributes: vertex colour (+alpha),
- * per-vertex roughness/metalness (cmRM), uv; null = positions only (collision).
+ * per-vertex roughness/metalness (cmRM), uv; null = positions only (collision). `look` may restyle a
+ * source material for this merge (the LOD1 shell tints its glazing).
  */
-export function bake(items: Item[], cls: MergeClass | null): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
+export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) => Look = asIs): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
   // vertex windows per item (whole geometry, or the vertices a group references)
   const win = items.map((it) => {
     const g = it.mesh.geometry, idx = g.index;
@@ -110,15 +115,16 @@ export function bake(items: Item[], cls: MergeClass | null): { geometry: THREE.B
       } else needNormals = true;
     }
     const r = cls ? resolveMaterial(it.material) : null;
-    if (colour && r) {
-      const c = r.colour, w = cls!.alpha ? 4 : 3;
+    const l = r ? look(r) : null;
+    if (colour && r && l) {
+      const c = l.colour, w = cls!.alpha ? 4 : 3;
       for (let k = 0, o = vo * w; k < n; k++, o += w) {
         colour[o] = c.r; colour[o + 1] = c.g; colour[o + 2] = c.b;
         if (w === 4) colour[o + 3] = r.material.transparent ? r.opacity : 1;
       }
     }
-    if (rm && r) {
-      for (let k = 0, o = vo * 2; k < n; k++, o += 2) { rm[o] = r.roughness; rm[o + 1] = r.metalness; }
+    if (rm && l) {
+      for (let k = 0, o = vo * 2; k < n; k++, o += 2) { rm[o] = l.roughness; rm[o + 1] = l.metalness; }
     }
     if (uv) {
       const u = g.getAttribute('uv') as THREE.BufferAttribute | undefined;
@@ -226,6 +232,30 @@ export const SHELL_BUDGET = 16000;
 const SHELL_THIN = [0.3, 0.6];
 /** glazing more transparent than this (glass rails) stays out of the shell, which is opaque */
 const SHELL_MIN_OPACITY = 0.6;
+/** the dark blue-grey that see-through glazing reads as from far away (LOD0's glass is dark and reflective) */
+const SHELL_GLASS = new THREE.Color(0.07, 0.1, 0.14);
+const SHELL_GLASS_MAX = 0.16;
+const shellLooks = new WeakMap<Resolved, Look>();
+
+/**
+ * The LOD1 shell's surface for a source material. The shell draws with the facade program, which has no
+ * glass response (stronger F0, near-mirror roughness), so open and atrium glazing is tinted towards dark
+ * blue-grey (luminance at most SHELL_GLASS_MAX) and kept glossy: it reads as glass, never as a white panel.
+ * Spandrels (opaque panels) and everything else keep the glb's colour.
+ */
+function shellLook(r: Resolved): Look {
+  if (r.kind !== 'glass' || r.role === 'spandrel') return r;
+  let l = shellLooks.get(r);
+  if (!l) {
+    const c = r.colour.clone();
+    const lum = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+    if (lum > SHELL_GLASS_MAX) c.multiplyScalar(SHELL_GLASS_MAX / lum);
+    c.lerp(SHELL_GLASS, 0.5);
+    l = { colour: c, roughness: 0.12, metalness: 0.1 };
+    shellLooks.set(r, l);
+  }
+  return l;
+}
 
 /** Shadow proxy (layer 3), LOD1 shell (layer 0) and, when needed, a separate collision mesh. */
 export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: string) {
@@ -238,7 +268,7 @@ export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: s
     const r = resolveMaterial(it.material);
     return !(r.material.transparent && r.opacity < SHELL_MIN_OPACITY);
   });
-  const full = bake(shellItems.length ? shellItems : visual, shell);
+  const full = bake(shellItems.length ? shellItems : visual, shell, shellLook);
   const glazing = (shellItems.length ? shellItems : visual).map((it) => resolveMaterial(it.material).kind === 'glass');
   let { geometry, sources } = full;
   for (const thin of SHELL_THIN) {
@@ -258,7 +288,7 @@ export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: s
 
   // shadow: the SHADOW_ node; else every visual triangle (positions only, unless the shell already is that)
   const fullPositions = !fromNode && !shellIsFull ? bake(visual, null).geometry : null;
-  const shadowGeometry = fromNode ? bake(shadow, shell).geometry : fullPositions ?? geometry;
+  const shadowGeometry = fromNode ? bake(shadow, null).geometry : fullPositions ?? geometry;
   const shadowMesh = new THREE.Mesh(shadowGeometry, shell.material);
   shadowMesh.name = `shadow:${id}`;
   shadowMesh.layers.set(SHADOW_PROXY_LAYER);
