@@ -158,7 +158,7 @@ Movement modes (Phase D2; each a `MovementMode` for the D1 player controller, in
   frame and switches to it when the swing button finds an anchor (or the zip button a target); a press with nothing in
   reach does nothing. Phases free / firing / swing / zip / wall. Rope = one-sided distance constraint on the hand,
   solved in substeps of ≤ 0.2 m, each swept by leading rays plus `ctx.collideCapsule` (no tunnelling at 40 m/s);
-  gravity ×1.75–2.3 in the mode, quadratic drag, swing assist, speed caps, ground-clearance reel, jump boost at the
+  gravity ×1.35 falling and ×2.3 on the rope, quadratic drag, swing assist, speed caps, ground-clearance reel, jump boost at the
   bottom, auto-chain while held, wall cling, web zip with perch. Writes `ctx.state` (mode `'swing'`); exposes
   `anim` (`swing` / `jump` / `fall` / `idle`) for the avatar and `hints {fovOffset, lead, distanceScale, intensity}`
   for the third-person camera (the mode never moves the camera).
