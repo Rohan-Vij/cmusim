@@ -224,7 +224,7 @@ Multiplayer (its own chunk, imported by `src/main.ts` only when a server is conf
 - `src/net/interp.ts`: `SnapshotBuffer`, per-player interpolation ≥ 100 ms behind the server clock (adaptive for sparse
   senders), extrapolation ≤ 250 ms, snap on teleports. `src/net/players.ts`: `RemotePlayers` (the `PlayersSource`).
 - `src/net/types.ts`: `RemotePlayer`, `PlayersSource` (shared interface; `PlayerState` comes from `src/player/state.ts`).
-  `src/net/avatarTypes.ts`: `AvatarFactory` (re-exports `AvatarInstance` from `src/avatar/types.ts`). `src/net/shared.ts`: `SharedStateClient` (shared interface) and `SharedState`, the client cache (also `id`, the server's id for this connection, and `connected`).
+  `src/net/avatarTypes.ts`: `AvatarFactory` (re-exports `AvatarInstance` from `src/avatar/types.ts`). `src/net/shared.ts`: `SharedStateClient` (shared interface) and `SharedState`, the client cache (also `id`, this player's stable `uid` from its session token, `connected`, and `onReject(key, code, req)` with `req` = the id `send()` returned).
 - `src/net/view.ts`: `RemoteAvatars`, the `players` group (nearest 16 within 300 m drawn, avatar template shown on
   `'cmusim:warmup'` so joins compile nothing). `src/net/fallbackAvatar.ts`: placeholder person + name sprite behind the
   avatar interface (unused in the app, which passes `createAvatar`; the server tests use it).

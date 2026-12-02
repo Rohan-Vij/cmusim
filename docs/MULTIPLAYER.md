@@ -61,7 +61,7 @@ Client → server
 
 | `t` | Fields | |
 |---|---|---|
-| `hello` | `v` (protocol version, 1), `name?`, `costume?` | must be the first message, within 5 s |
+| `hello` | `v` (protocol version, 1), `name?`, `costume?`, `tok?` (session token from an earlier `welcome`) | must be the first message, within 5 s |
 | `s` | `d` (StateTuple), `a` (anim id), `tp?` (1 = teleport) | local player, ≤ 15 Hz, only when the quantized state changed |
 | `name` | `name` | rename (≤ 1 per 2 s) |
 | `costume` | `costume` | short token |
@@ -73,13 +73,13 @@ Server → client
 
 | `t` | Fields | |
 |---|---|---|
-| `welcome` | `id`, `name` (as accepted), `ts` (server clock), `hz`, `send`, `players` (roster), `limits` | |
-| `join` / `leave` | `id`, `name`, `costume?` / `id` | |
+| `welcome` | `id`, `uid`, `tok`, `name` (as accepted), `ts` (server clock), `hz`, `send`, `players` (roster, with `uid`), `limits` | |
+| `join` / `leave` | `id`, `name`, `costume?`, `uid` / `id` | |
 | `name` / `costume` | `id`, `name` / `costume` | |
 | `S` | `ts`, `p`: `[id, ...StateTuple, anim, teleportCount, age][]` | snapshot; sample time = `ts - age` |
 | `pong` | `c` (echo), `s` (server clock) | |
 | `sv` | `k`, `v` | full value, after `sub` |
-| `so` | `k`, `o`, `v?`, `by`, `r?` | an applied op (`v` unless the key is a delta key) |
+| `so` | `k`, `o`, `v?`, `by` (the sender's `uid`), `r?` | an applied op (`v` unless the key is a delta key) |
 | `sr` | `k`, `c` (`unknown-key`, `invalid`, `rate`, `limit`), `r?` | rejected op or subscription |
 | `err` | `c` (`rate`, `speed`, `state`, `version`, `unknown`) | at most one per code per second |
 | `full` | `max` | then close 4003 |
@@ -161,6 +161,16 @@ net.client.shared.onReject((key, code) => { /* 'invalid' | 'rate' | 'unknown-key
 - Values travel whole on `sub` and (for non-delta keys) with every op, and `state.json` is rewritten whole: keep
   non-delta values small, and give big ones (the fence bitmap) `delta: true` and, if needed, their own storage.
 - After a reconnect the client resubscribes every key and gets fresh values.
+- Identity: `id` is the connection (players, snapshots; numbered from a random start, so never reused across
+  restarts). Shared state uses `uid`, a stable identity: the server issues a random session token in `welcome`, the
+  client keeps it in sessionStorage (per tab) and sends it back in `hello`, and `uid = 'u' + sha256(token)[0..15]`.
+  A reconnect, a reload or a server restart keeps the uid (a racer keeps their race); a token another live
+  connection holds gets a fresh one. Ops are stamped `by: uid`, so a stranger can never inherit a racer or a lobby.
+- Keys can list `members(state)` and `onGone(state, who)`: every few seconds the World applies `onGone`'s ops as
+  each member not connected for `--member-grace-ms` (default 30 s; also counted from startup). The race key uses it:
+  a racer who is gone leaves (a lobby hands the host on or closes, a running race marks them DNF).
+- The race key refuses ops that change nothing (`invalid`: never logged or broadcast), allows 4 ops/s, and one IP
+  hosts at most `RACE.maxRacesPerIp` (3) live races; the race HUD shows a toast for each rejection.
 
 ## Integration (`src/app/social.ts`)
 
