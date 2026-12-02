@@ -21,7 +21,8 @@ import { loadAll, type Building, type GroundFeature, type Landscape, type Meta, 
  * (or call `minimap.setPlayers(src)` later). It drives itself with requestAnimationFrame; pass { manual: true } and
  * call `minimap.update()` from the render loop instead if the integrator prefers. `api.minimap` is set to the
  * instance. While the full map is open the pointer lock is released (player.controls.unlock()) and taken back on
- * close (player.controls.lock(); the M / Esc key press is the user gesture).
+ * close with M or the close button (player.controls.lock(); that key press or click is the user gesture). Esc closes
+ * without relocking (not a user activation); the pause screen underneath then asks for a click.
  *
  * Keys: M full map (Esc closes it), = / - zoom the minimap (the full map while open). The full map's header toggles
  * north-up vs. rotate-with-player for the minimap (stored in localStorage).
@@ -736,8 +737,6 @@ export class Minimap {
       return [half + dx * cs - dy * sn, half - (dx * sn + dy * cs)];
     };
 
-    // labels: places and heroes, greedy without overlaps
-    g.font = `${Math.round(15 * dpr)}px ${FONT}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     const pad = 4 * dpr;
@@ -746,9 +745,33 @@ export class Minimap {
       const t = (half - 9 * dpr) / Math.max(Math.abs(dx), Math.abs(dy));
       return [half + dx * t, half + dy * t];
     })(Math.sin(-rot), -Math.cos(-rot));
-    // reserved: the scale bar (bottom-right) and the north marker
+    // reserved: the scale bar (bottom-right), the north marker and other players' name tags
     const nr = 10 * dpr;
     const boxes: number[] = [S - 80 * dpr, S - 24 * dpr, S, S, north[0] - nr, north[1] - nr, north[0] + nr, north[1] + nr];
+
+    // other players: placed first (their tags win over landmark labels), drawn last
+    const dots: number[] = [];
+    const tags: (string | null)[] = [];
+    if (others) {
+      g.font = `${Math.round(13 * dpr)}px ${FONT}`;
+      const m = 5 * dpr;
+      for (const o of others) {
+        if (o.id === this.opts.selfId) continue;
+        const [x, y] = toScreen(o.state.position.x, -o.state.position.z);
+        const cx = clamp(x, m, S - m), cy = clamp(y, m, S - m);
+        const off = cx !== x || cy !== y;
+        dots.push(cx, cy, off ? 1 : 0);
+        const tag = !off && o.name ? o.name : null;
+        tags.push(tag);
+        if (tag) {
+          const w = g.measureText(tag).width;
+          boxes.push(cx - w / 2 - 2 * dpr, cy - 16 * dpr, cx + w / 2 + 2 * dpr, cy + 4 * dpr);
+        }
+      }
+    }
+
+    // labels: places and heroes, greedy without overlaps
+    g.font = `${Math.round(15 * dpr)}px ${FONT}`;
     let nLabels = 0;
     for (const l of this.labels) {
       if (nLabels >= 8) break;
@@ -771,30 +794,26 @@ export class Minimap {
       nLabels++;
     }
 
-    // other players
-    let nOthers = 0;
-    if (others) {
-      g.font = `${Math.round(13 * dpr)}px ${FONT}`;
-      for (const o of others) {
-        if (o.id === this.opts.selfId) continue;
-        const [x, y] = toScreen(o.state.position.x, -o.state.position.z);
-        const m = 5 * dpr;
-        const cx = clamp(x, m, S - m), cy = clamp(y, m, S - m);
-        const off = cx !== x || cy !== y;
-        g.beginPath();
-        g.arc(cx, cy, (off ? 2.5 : 3.5) * dpr, 0, Math.PI * 2);
-        g.fillStyle = off ? 'rgba(120, 210, 255, 0.6)' : '#78d2ff';
-        g.fill();
-        g.lineWidth = 1 * dpr;
-        g.strokeStyle = '#0b1a22';
-        g.stroke();
-        if (!off && o.name) {
-          g.fillStyle = '#cfeeff';
-          g.fillText(o.name, cx, cy - 9 * dpr);
-        }
-        nOthers++;
+    g.font = `${Math.round(13 * dpr)}px ${FONT}`;
+    for (let i = 0, j = 0; i < dots.length; i += 3, j++) {
+      const cx = dots[i], cy = dots[i + 1], off = dots[i + 2] === 1;
+      g.beginPath();
+      g.arc(cx, cy, (off ? 2.5 : 3.5) * dpr, 0, Math.PI * 2);
+      g.fillStyle = off ? 'rgba(120, 210, 255, 0.6)' : '#78d2ff';
+      g.fill();
+      g.lineWidth = 1 * dpr;
+      g.strokeStyle = '#0b1a22';
+      g.stroke();
+      const tag = tags[j];
+      if (tag) {
+        g.lineWidth = 3 * dpr;
+        g.strokeStyle = 'rgba(10, 5, 6, 0.9)';
+        g.strokeText(tag, cx, cy - 9 * dpr);
+        g.fillStyle = '#cfeeff';
+        g.fillText(tag, cx, cy - 9 * dpr);
       }
     }
+    const nOthers = dots.length / 3;
 
     // scale bar (bottom-right)
     this.drawScale(g, k, S - 8 * dpr, S - 8 * dpr, dpr, 'right');
