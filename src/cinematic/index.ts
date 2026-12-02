@@ -311,6 +311,9 @@ export async function installCinematic(app: unknown, opts: { capture?: boolean; 
   const url = params.get('shots');
   if (url) json = await (await fetch(url)).json();
   await useRealAvatar();
+  // real actors other features registered on the app before the cinematic loaded (src/app/play.ts: buggy, fence)
+  const extra = (api.cinematicActors ?? {}) as Record<string, ActorFactory>;
+  for (const [kind, factory] of Object.entries(extra)) registerActor(kind, factory);
   // let src/main.ts finish starting its own loop first, so ours replaces it (not the other way round)
   await new Promise((r) => requestAnimationFrame(() => r(null)));
   const cine = new Cinematic(api, json, params);

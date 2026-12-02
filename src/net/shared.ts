@@ -21,6 +21,8 @@ export type Reducer = (state: unknown, op: unknown) => unknown;
 export interface SharedTransport {
   connected(): boolean;
   sendRaw(msg: object): void;
+  /** this connection's player id as the server assigned it (null offline) */
+  id?(): number | string | null;
 }
 
 /**
@@ -43,6 +45,15 @@ export class SharedState implements SharedStateClient {
 
   get<T = unknown>(key: string): T | undefined {
     return this.values.get(key) as T | undefined;
+  }
+
+  /** true while the connection is up (ops go to the server; offline they reduce locally) */
+  get connected(): boolean { return this.transport.connected(); }
+
+  /** this client's id as the server knows it (the `by` the server stamps on ops), undefined offline */
+  get id(): string | undefined {
+    const id = this.transport.id?.();
+    return id == null ? undefined : String(id);
   }
 
   subscribe(key: string, cb: (value: unknown, op?: unknown) => void): () => void {

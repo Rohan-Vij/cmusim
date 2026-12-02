@@ -47,14 +47,35 @@ export function initialView(params = new URLSearchParams(location.search)): View
   return 'third';
 }
 
+/** Camera hints a movement mode offers the rig (the web swing's speed feel): see src/movement/swing/mode.ts. */
+export interface CameraHints {
+  active: boolean;
+  /** degrees added to the base field of view */
+  fovOffset: number;
+  /** world offset added to the rig's look-at pivot */
+  lead: THREE.Vector3;
+  /** multiplies the boom length */
+  distanceScale: number;
+}
+
+const _lead = new THREE.Vector3();
+
 export class LocalAvatar {
   readonly avatar: Avatar;
   readonly rig: ThirdPersonCamera;
+  /** the clip to play instead of the one derived from the state ('' or null = derived); a mode's finer anim */
+  animOverride: ((s: PlayerState) => string | null) | null = null;
+  /** read every frame: hints from the active movement mode (null = none) */
+  cameraHints: (() => CameraHints | null) | null = null;
   private readonly state: PlayerStateSource;
+  private readonly camera: THREE.PerspectiveCamera;
+  private baseFov = 0;
+  private fovAdd = 0;
   private readonly onKey: (e: KeyboardEvent) => void;
 
   constructor(opts: LocalAvatarOptions) {
     this.state = opts.state;
+    this.camera = opts.camera;
     setAvatarCamera(opts.camera);
     this.avatar = createAvatar({ name: opts.name, costume: opts.costume, camera: opts.camera });
     this.avatar.object.name = 'avatar:local';
@@ -86,14 +107,34 @@ export class LocalAvatar {
     const src = this.state as PlayerStateSource & { sample?: (dt: number) => PlayerState };
     const s = src.sample ? src.sample(dt) : src.getState();
     const first = this.rig.mode === 'first' || !moveCamera;
+    const hints = this.cameraHints?.() ?? null;
+    this.applyFov(dt, moveCamera && hints?.active ? hints.fovOffset : 0);
     // the rig first, so this frame's pull-in decides what the avatar shows (it only moves the camera)
-    if (moveCamera) this.rig.update(dt, s.position);
+    if (moveCamera) {
+      if (hints?.active && !first) {
+        const zoom = this.rig.distance;
+        this.rig.distance = zoom * hints.distanceScale;
+        this.rig.update(dt, _lead.copy(s.position).add(hints.lead));
+        this.rig.distance = zoom;
+      } else this.rig.update(dt, s.position);
+    }
     const close = !first && this.rig.tooClose;
     this.avatar.firstPerson = first;
     // camera pulled into the head by a wall: collapse the head and hide the tag; inside the body: hide it all
     this.avatar.hideHead = close;
     this.avatar.hideBody = close && this.rig.current < BODY_HIDE;
-    this.avatar.update(s, '', dt);
+    this.avatar.update(s, this.animOverride?.(s) || '', dt);
+  }
+
+  /** Ease the camera's field of view toward base + `add` degrees (a mode's speed kick), back to base without one. */
+  private applyFov(dt: number, add: number) {
+    const cam = this.camera;
+    if (this.fovAdd === 0 && add === 0) { this.baseFov = cam.fov; return; }
+    if (this.fovAdd === 0) this.baseFov = cam.fov;
+    this.fovAdd += (add - this.fovAdd) * Math.min(1, dt * 6);
+    if (add === 0 && Math.abs(this.fovAdd) < 0.05) this.fovAdd = 0;
+    cam.fov = this.baseFov + this.fovAdd;
+    cam.updateProjectionMatrix();
   }
 
   dispose() {

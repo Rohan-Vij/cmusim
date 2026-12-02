@@ -30,7 +30,8 @@ function buggyGeometry(): THREE.BufferGeometry {
     return geo;
   };
   // +X forward. Shell: a stretched capsule ~2.7 m long, 0.66 m wide, 0.5 m tall, belly 6 cm off the road
-  const shell = new THREE.CapsuleGeometry(0.33, 2.0, 6, 14).rotateZ(-Math.PI / 2).scale(1, 0.76, 1).translate(0, 0.31, 0);
+  // an elongated ellipsoid (CapsuleGeometry would pull a three.js class into the main chunk)
+  const shell = new THREE.SphereGeometry(1, 14, 8).scale(1.33, 0.25, 0.33).translate(0, 0.31, 0);
   const canopy = new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.6, 0.8, 1).translate(0.75, 0.48, 0);
   const stripe = new THREE.BoxGeometry(2.4, 0.03, 0.12).translate(-0.1, 0.565, 0);
   const wheel = (x: number, z: number) => new THREE.CylinderGeometry(0.1, 0.1, 0.05, 10).rotateX(Math.PI / 2).translate(x, 0.1, z);

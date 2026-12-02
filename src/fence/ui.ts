@@ -94,7 +94,7 @@ export class SprayPanel {
     el.appendChild(sizes);
     const hint = document.createElement('span');
     hint.className = 'hint';
-    hint.textContent = 'hold left mouse to spray · 1–9 colour · [ ] or wheel nozzle · P put the can away';
+    hint.textContent = 'hold left mouse to spray · 1–9 colour · [ ] nozzle · P put the can away';
     el.appendChild(hint);
     this.net = document.createElement('span');
     this.net.className = 'net';

@@ -36,6 +36,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 export class DriveMode implements MovementMode {
   readonly id = 'drive';
+  /** the chase / driver's-eye camera is placed here (src/player/modes.ts MovementMode.ownsCamera) */
+  readonly ownsCamera = true;
   target: DriveTarget | null = null;
   view: CameraView = 'chase';
   /** the world the buggy steps in (the BuggySystem sets one with curbs and the other buggies); else built from the context */
@@ -149,6 +151,7 @@ export class DriveMode implements MovementMode {
       _q.setFromEuler(_e);
       cam.quaternion.copy(body.quaternion).multiply(_q);
       this.camInit = false;
+      this.settleYaw(cam);
       return;
     }
     const target = body.yaw + this.orbit;
@@ -171,6 +174,16 @@ export class DriveMode implements MovementMode {
     _c.set(body.pos.x - fs * LOOK_AHEAD, body.pos.y + 0.35, body.pos.z - fc * LOOK_AHEAD);
     cam.up.copy(UP);
     cam.lookAt(_c);
+    this.settleYaw(cam);
+  }
+
+  /**
+   * ModeInput.yaw is the camera's yaw, which this mode just overwrote: remember the yaw it set, so next frame's
+   * difference is the mouse alone (otherwise the camera's own turn would feed back into the orbit).
+   */
+  private settleYaw(cam: THREE.Camera) {
+    const r = (cam as THREE.Object3D).rotation;
+    if (r && r.order === 'YXZ') this.lastYaw = r.y;
   }
 }
 

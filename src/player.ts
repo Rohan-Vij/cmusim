@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js';
 import { ColliderSet, groupBySource, type Collider } from './physics/colliders';
 import type { TrunkTree } from './physics/trunks';
-import type { ModeContext, ModeInput, MovementMode } from './player/modes';
+import type { ModeContext, ModeInput, ModeTrigger, MovementMode } from './player/modes';
 import type { Motor, StepInfo } from './player/motor';
 import type { PlayerState, PlayerStateSource } from './player/state';
 import type { Terrain } from './terrain';
@@ -65,6 +65,7 @@ export class Player implements PlayerStateSource {
   private jumpHeld = false;
   private readonly modes = new Map<string, MovementMode>();
   private active: MovementMode | null = null;
+  private readonly triggers: ModeTrigger[] = [];
   /** the context handed to movement modes (built with the physics chunk) */
   private ctx: ModeContext | null = null;
 
@@ -115,6 +116,21 @@ export class Player implements PlayerStateSource {
 
   registerMode(mode: MovementMode) { this.modes.set(mode.id, mode); }
 
+  /**
+   * Ask `fn` every frame while no mode is active, before walking / flying; it switches modes itself (setMode) and
+   * returns true when it did. Returns a remover.
+   */
+  addModeTrigger(fn: ModeTrigger): () => void {
+    this.triggers.push(fn);
+    return () => { const i = this.triggers.indexOf(fn); if (i >= 0) this.triggers.splice(i, 1); };
+  }
+
+  /** the active registered mode, null while walking / flying */
+  get activeMode(): MovementMode | null { return this.active; }
+
+  /** true while the active mode places the camera (MovementMode.ownsCamera) */
+  get modeOwnsCamera(): boolean { return !!this.active?.ownsCamera; }
+
   /** Switch to a registered mode, or back to walk / fly (null). False for an unknown id. */
   setMode(id: string | null): boolean {
     const next = id == null ? null : this.modes.get(id) ?? null;
@@ -124,8 +140,15 @@ export class Player implements PlayerStateSource {
     if (!ctx) { void this.ready.then(() => this.setMode(id)); return true; }
     this.readInput();
     this.getState();
-    this.active?.exit(ctx);
+    const prev = this.active;
+    prev?.exit(ctx);
     this.active = next;
+    if (prev?.ownsCamera && !next?.ownsCamera) {
+      // the mode aimed the camera (maybe rolled with a buggy): level it on the heading the mode left
+      this.camera.up.set(0, 1, 0);
+      this.camera.rotation.set(0, this.state.heading, 0, 'YXZ');
+      this.motor?.resetCamera();
+    }
     if (next) {
       if (MODE_IDS.has(next.id)) this.state.mode = next.id as PlayerState['mode'];
       next.enter(ctx);
@@ -195,6 +218,10 @@ export class Player implements PlayerStateSource {
     const ev = this.last;
     ev.substeps = 0; ev.wall = ev.ceiling = ev.trunk = ev.landed = false; ev.stepUp = ev.rise = ev.impact = 0;
     const s = this.state, m = this.motor;
+    if (!this.active && this.ctx && m && this.triggers.length) {
+      this.getState();
+      for (const t of this.triggers) if (t(this.ctx)) break;
+    }
     if (this.active && this.ctx) this.active.update(dt, this.ctx);
     else if (!m) this.fallback();
     else if (s.mode === 'fly') m.fly(dt, inp, s, this.camera.getWorldDirection(this.dir), ev);
@@ -210,7 +237,7 @@ export class Player implements PlayerStateSource {
   }
 
   private syncCamera(dt: number) {
-    if (!this.driveCamera) return;
+    if (!this.driveCamera || this.active?.ownsCamera) return;
     const y = this.motor ? this.motor.cameraHeight(dt, this.state, !this.active && this.bob, this.last) : EYE;
     this.camera.position.set(this.feet.x, this.feet.y + y, this.feet.z);
   }

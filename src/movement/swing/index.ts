@@ -13,6 +13,7 @@ export type { ModeContext, ModeInput, MovementMode, PlayerState, PlayerStateSour
 export { SwingFx } from './fx';
 export { SwingMode, type CameraHints, type SwingAnim, type SwingFxSink, type SwingOptions, type SwingPhase } from './mode';
 export { SWING } from './tuning';
+export { RemoteWebs, decodeSwingAnim, encodeSwingAnim } from './remote';
 
 /** The bit of the D1 player controller the swing needs (duck-typed). */
 export interface ModeHost {

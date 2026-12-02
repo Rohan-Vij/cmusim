@@ -24,8 +24,11 @@ export interface KeySpec<S = any, O = any> {
   maxKeys?: number;
   /** write ops to the event log and the value to the snapshot; default false (in memory only) */
   persist: boolean;
-  /** broadcast only the op (clients reduce it themselves); default false: ops carry the new value */
-  delta?: boolean;
+  /**
+   * broadcast only the op (clients reduce it themselves); default false: ops carry the new value. A function picks
+   * per op (the Fence: strokes go as deltas, admin repaints / rollbacks carry the whole value)
+   */
+  delta?: boolean | ((op: O) => boolean);
 }
 
 /** Something that receives broadcasts (a connection). */
@@ -263,7 +266,7 @@ export class SharedStore {
     this.set(key, next);
     const seq = ++this.seq;
     const msg: Record<string, unknown> = { t: 'so', k: key, o: op, by: from.info.id };
-    if (!spec.delta) msg.v = next;
+    if (!(typeof spec.delta === 'function' ? spec.delta(op) : spec.delta)) msg.v = next;
     const shared = JSON.stringify(msg);
     const own = req !== undefined ? JSON.stringify({ ...msg, r: req }) : shared;
     const subs = this.subs.get(key);

@@ -313,7 +313,11 @@ export class Avatar implements AvatarInstance {
       }
     }
 
-    this.model.visible = !this.hideBody;
+    // driving: the driver lies inside the buggy's shell (the buggy draws the helmet); only the name tag shows
+    const driving = state.mode === 'drive';
+    this.model.visible = !this.hideBody && !driving;
+    if (driving) this.far.visible = false;
+    else if (!this.warm) this.far.visible = this.level === 1 || (!this.skinned && this.level === 0);
     const tagOn = !this.firstPerson && !this.hideHead && !this.hideBody && !this.hideTag && level < 2;
     this.tag.place(0, state.mode === 'drive' ? 0.7 : 1.8, 0, dist, tagOn, _camQ);
   }

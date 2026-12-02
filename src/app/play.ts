@@ -1,0 +1,178 @@
+import * as THREE from 'three';
+import type { FenceHandle } from '../fence';
+import type { SwingInstall } from '../movement/swing';
+import type { RemoteWebs } from '../movement/swing/remote';
+import type { Player } from '../player';
+import type { RaceInstall } from '../race';
+import type { BuggyHandle as RaceBuggy } from '../race/contracts';
+import type { Terrain } from '../terrain';
+import type { BuggySystem } from '../vehicles';
+import type { Social } from './social';
+
+/**
+ * The play layer of the shell (Phase D2): web swinging, buggies, the Fence and race mode, wired onto the walking
+ * controller, the avatar and multiplayer. Its own chunk; each feature is its own chunk too, loaded in parallel.
+ * src/main.ts calls startPlay() after startSocial() and before the warm-up (every feature's programs compile in the
+ * loader), then play.update(dt) after social.update() in the render loop. docs/CONTROLS.md has the key map.
+ *
+ * - swing ('swing' mode): left mouse holds a web, right mouse zips; a mode trigger asks the swing every frame while
+ *   walking (not flying, not with the spray can out). The avatar plays the swing's clip, the third-person rig takes
+ *   its camera hints, and the anchor travels in the multiplayer animation id so others see the web (RemoteWebs).
+ * - buggies ('drive' mode, owns the camera): B spawns, E gets in / out, C switches the view; remote drivers get a
+ *   buggy (RemoteBuggies) whose variant travels as 'drive-<variant>'.
+ * - the Fence: P equips the can; strokes go through shared key 'fence' (server/keys/fence.mjs) when online.
+ * - race mode: R opens the lobby; the start grid spawns a real buggy through the adapter below (hold on the grid,
+ *   pushers on the hills); shared key 'race' (server/keys/race.mjs) when online, an offline time trial otherwise.
+ */
+export interface PlayDeps {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  terrain: Terrain;
+  player: Player;
+  social: Social;
+  data: {
+    trees: { x: number; y: number; z?: number; h?: number }[];
+    streets: Parameters<typeof import('../vehicles').createBuggySystem>[0]['streets'];
+  };
+  log: (tag: string, text: string) => void;
+}
+
+export interface Play {
+  swing: SwingInstall;
+  buggies: BuggySystem;
+  fence: FenceHandle;
+  race: RaceInstall;
+  /** per frame, after player.update(dt) and social.update() */
+  update(dt: number): void;
+  /** real actors for the cinematic (src/cinematic reads app.cinematicActors when it installs) */
+  cinematicActors: Record<string, unknown>;
+}
+
+const DEG = Math.PI / 180;
+
+/** ws(s)://host:port/path → http(s)://host:port/ (what the server's HTTP routes resolve against) */
+function httpBase(ws: string | null): string | null {
+  if (!ws) return null;
+  try {
+    const u = new URL(ws);
+    u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:';
+    u.pathname = '/';
+    u.search = '';
+    return u.href;
+  } catch { return null; }
+}
+
+export async function startPlay(d: PlayDeps): Promise<Play> {
+  const t0 = performance.now();
+  const { scene, camera, renderer, terrain, player, social } = d;
+  const net = social.net;
+  const [swingMod, vehiclesMod, fenceMod, raceMod] = await Promise.all([
+    import('../movement/swing'), import('../vehicles'), import('../fence'), import('../race'),
+  ]);
+
+  // ---- buggies: the 'drive' mode registers itself with the controller (host)
+  const buggies = vehiclesMod.createBuggySystem({
+    scene, camera, terrain, streets: d.data.streets, collider: () => player.collider,
+    host: player, player, players: net?.players ?? null,
+  });
+  const preload = buggies.preload();
+
+  // ---- the Fence (adds its collision body to player.collider; compiles its own programs)
+  const fencePromise = fenceMod.installFence({ scene, camera, renderer, terrain, player }, {
+    shared: net?.shared ?? null, author: social.name() || 'p', snapshotBase: httpBase(social.serverUrl),
+  });
+
+  // ---- web swing
+  const swing = swingMod.createSwing({ scene, trees: d.data.trees, host: player, buttons: { swing: 'fire', zip: 'altFire' } });
+
+  const [fence] = await Promise.all([fencePromise, preload]);
+
+  // ---- race mode, with real buggies on the grid
+  const spawnBuggy = (at: THREE.Vector3, headingDeg: number): RaceBuggy => {
+    const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG)!;
+    const body = h.body;
+    const state = { position: body.pos, velocity: new THREE.Vector3(), speed: 0 };
+    return {
+      object: h.visual.root,
+      getState: () => { state.speed = Math.abs(body.v); body.velocity(state.velocity); return state; },
+      place: (p, hd) => { body.place(p.x, p.z, -hd * DEG, buggies.world); h.visual.sync(body); },
+      enter: () => {
+        if (buggies.driving && buggies.driving !== h) buggies.exit();
+        if (buggies.driving !== h) buggies.enter(h);
+      },
+      exit: () => { if (buggies.driving === h) buggies.exit(); },
+      hold: (on) => { body.held = on; if (!on) body.wake(); },
+      push: (n) => { body.pushForce = n; },
+      dispose: () => h.remove(),
+    };
+  };
+  const race = raceMod.installRace({ scene, camera, terrain, player }, {
+    shared: net?.shared ?? null, players: net?.players ?? null, spawnBuggy, name: () => social.name() || 'Racer',
+  });
+
+  // ---- the swing trigger: while walking, not with the can out or the race lobby open
+  player.addModeTrigger((ctx) => {
+    const blocked = player.fly || fence.tool.equipped || race.controller.hud.lobbyOpen;
+    // wants() tracks button edges: ask it every frame, act only when nothing blocks
+    const want = swing.mode.wants(ctx);
+    if (blocked || !want) return false;
+    player.setMode('swing');
+    return true;
+  });
+
+  // ---- avatar + camera + multiplayer
+  const me = social.me;
+  me.animOverride = (s) => (s.mode === 'swing' ? swing.mode.anim : null);
+  me.cameraHints = () => (player.activeMode === swing.mode ? swing.mode.hints : null);
+  social.setSendAnim((s) => {
+    if (s.mode === 'swing') return swingMod.encodeSwingAnim(swing.mode) ?? swing.mode.anim;
+    if (s.mode === 'drive' && buggies.driving) return `drive-${buggies.driving.variant}`;
+    return null;
+  });
+  social.addAnimDecoder((a) => (swingMod.decodeSwingAnim(a) ? 'swing' : a.startsWith('drive-') ? 'drive' : null));
+  let webs: RemoteWebs | null = null;
+  if (net) {
+    webs = new swingMod.RemoteWebs(net.players, camera);
+    scene.add(webs.group);
+  }
+
+  // ---- cinematic actors: the real buggy models, and the real Fence (already in the scene)
+  const cinematicActors = {
+    buggy: (actor: { json: { variant?: string; color?: string } }) => {
+      // the shot's variant, else the one whose livery is nearest the shot's colour
+      const want = new THREE.Color(actor.json.color ?? '#c41230');
+      const near = (hex: string) => { const c = new THREE.Color(hex); return (c.r - want.r) ** 2 + (c.g - want.g) ** 2 + (c.b - want.b) ** 2; };
+      const variant = actor.json.variant && vehiclesMod.BUGGY_IDS.includes(actor.json.variant) ? actor.json.variant
+        : [...vehiclesMod.BUGGY_SPECS].sort((a, b) => near(a.livery.base) - near(b.livery.base))[0].id;
+      const vis = buggies.models.create(variant);
+      vis.setOccupied(true);
+      const body = new vehiclesMod.BuggyBody(vehiclesMod.buggySpec(variant));
+      return {
+        object: vis.root,
+        update(pose: { pos: number[]; heading: number; speed: number; travelled: number }, _local: number, dt: number) {
+          body.pose(pose.pos[0], null, pose.pos[2], -pose.heading * DEG, pose.speed, dt, buggies.world);
+          // wheel spin from the distance travelled: the same at frame i however it was reached
+          for (let i = 0; i < body.spin.length; i++) body.spin[i] = pose.travelled / body.spec.wheelRadius;
+          vis.sync(body);
+        },
+        dispose: () => vis.dispose(),
+      };
+    },
+    fence: () => ({ object: new THREE.Group(), update() { /* the real, shared Fence is in the scene */ }, dispose() {} }),
+  };
+
+  const online = net ? ` | online via ${social.serverUrl}` : ' | offline';
+  d.log('play', `web swing (left / right mouse) | buggies (B, E) | the Fence (P)${online} | race mode (R), course ${(race.course.length / 1000).toFixed(2)} km`);
+  performance.measure('cm:play', { start: t0, end: performance.now() });
+
+  return {
+    swing, buggies, fence, race, cinematicActors,
+    update(dt: number) {
+      buggies.update(dt);
+      fence.update(dt);
+      race.update(dt);
+      webs?.update(dt);
+    },
+  };
+}

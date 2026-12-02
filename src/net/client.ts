@@ -100,7 +100,7 @@ export class NetClient {
     this.animFn = opts.anim ?? deriveAnim;
     this.WS = opts.WebSocketImpl ?? (globalThis as { WebSocket?: typeof WebSocket }).WebSocket;
     this.log = opts.log ?? ((m) => console.info(`[net] ${m}`));
-    this.shared = new SharedState({ connected: () => this.status === 'online', sendRaw: (m) => this.sendRaw(m) });
+    this.shared = new SharedState({ connected: () => this.status === 'online', sendRaw: (m) => this.sendRaw(m), id: () => this.id });
     if (!opts.manual) this.connect();
   }
 

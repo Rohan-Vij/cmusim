@@ -40,6 +40,8 @@ const signTextPromise = import('./render/text').catch((e) => { console.warn('sig
 const startPromise = placesPromise.then((places) => resolveStart(places, new URLSearchParams(location.search)));
 // the player's character, camera rig and multiplayer (own chunks), and the optional name prompt on the loader
 const socialModule = import('./app/social');
+// web swing, buggies, the Fence and race mode (own chunks, wired in src/app/play.ts)
+const playModule = import('./app/play');
 const nameEntryPromise = import('./ui/nameEntry').then((m) => m.installNameEntry());
 
 function startData(): Promise<Data> {
@@ -233,7 +235,13 @@ async function main() {
     scene, camera, player, terrain, params, nameEntry: await nameEntryPromise, log: (tag, text) => boot.log(tag, text),
   });
 
-  // height-source debug view: its own chunk, loaded on ?debug or the first B press
+  // web swing, buggies, the Fence, race mode: registered with the controller and compiled in the warm-up below
+  const play = await (await playModule).startPlay({
+    scene, camera, renderer, terrain, player, social, data: { trees: data.trees, streets: data.streets },
+    log: (tag, text) => boot.log(tag, text),
+  });
+
+  // height-source debug view: its own chunk, loaded on ?debug or the first ` press (B spawns a buggy)
   let debug: DebugView | null = null;
   let debugLoading: Promise<DebugView> | null = null;
   const loadDebug = () => (debugLoading ??= import('./debug').then((m) => (debug = new m.DebugView(procedural, models))));
@@ -276,7 +284,7 @@ async function main() {
   player.controls.addEventListener('lock', () => (overlay.hidden = true));
   player.controls.addEventListener('unlock', () => { overlay.hidden = false; boot.paused(); });
   addEventListener('keydown', (e) => {
-    if (e.code === 'KeyB') void loadDebug().then((d) => d.toggle());
+    if (e.code === 'Backquote') void loadDebug().then((d) => d.toggle());
     if (e.code === 'KeyF') player.fly = !player.fly;
   });
   addEventListener('resize', () => {
@@ -287,7 +295,9 @@ async function main() {
 
   // Expose a tiny API for automated screenshots / testing.
   const api: Record<string, unknown> = {
-    player, avatar: social.me, net: social.net, players: social.net?.players ?? null, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
+    player, avatar: social.me, net: social.net, swing: play.swing, buggies: play.buggies, fence: play.fence, race: play.race,
+    /** systems the cinematic's own loop must still tick (src/cinematic/director.ts), and its real actors */
+    frameHooks: [(dt: number) => play.update(dt)], cinematicActors: play.cinematicActors, players: social.net?.players ?? null, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
     perf: perf.api(), bench, benchResult: null, benchResults: null, stress: perf.stress,
     /** renderer.info.programs.length when loading finished; firstFrameMs = duration of the first animation frame */
     programsAtReady, firstFrameMs: null as number | null, frozen, warmedBy,
@@ -296,6 +306,9 @@ async function main() {
     /** resolves after `frames` rendered frames — for screenshot scripts */
     ready: (frames = 3) => new Promise<void>((res) => { readyWaiters.push({ n: frames, res }); }),
     teleport: (x: number, y: number, heading = 0, fly = false, z?: number) => {
+      // out of the buggy / off the web first: a mode would put the player back where it was
+      if (play.buggies.driving) play.buggies.exit();
+      player.setMode(null);
       player.spawn(x, y, heading);
       player.fly = fly;
       if (z != null) player.feet.y = z;
@@ -309,6 +322,8 @@ async function main() {
   (window as unknown as Record<string, unknown>).cmusim = api;
   // feedback tagging tool (own chunk): G / middle-click pins what is under the crosshair, L lists tags
   void import('./feedback').then((m) => m.installFeedback(api));
+  // ?cinematic: scripted camera paths and capture (own chunk); it runs its own loop and actors (no local avatar)
+  if (params.has('cinematic')) void import('./cinematic').then((m) => m.installCinematic(api)).then(() => social.me.avatar.object.removeFromParent());
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api));
   if (bench) {
@@ -323,7 +338,7 @@ async function main() {
     hudAt = now + 250;
     const [x, y, z] = player.local();
     const text = `E ${x.toFixed(1)}  N ${y.toFixed(1)}  elev ${(z + data.meta.elevOffset).toFixed(1)} m NAVD88` +
-      `${player.fly ? '  [fly]' : ''}  |  ${env.label.replace(/\s*·\s*/g, ' | ')}`;
+      `${player.modeId !== 'walk' ? `  [${player.modeId}]` : ''}  |  ${env.label.replace(/\s*·\s*/g, ' | ')}`;
     if (text !== hudText) { hudText = text; hud.textContent = text; }
   };
 
@@ -336,6 +351,7 @@ async function main() {
     const driven = perf.drive(dt);
     if (!driven) player.update(dt);
     social.update(dt, !driven); // the avatar follows the controller (the rig places the camera in third person); multiplayer
+    play.update(dt); // buggies (parked, remote), the spray can, race mode, other players' webs
     perf.update(dt);
     atmosphere.update(dt, camera.position);
     syncEnvUniforms(clock.elapsedTime);

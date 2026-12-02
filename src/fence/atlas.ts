@@ -246,8 +246,11 @@ export class FenceAtlas implements AtlasBackend {
     this.dirty = this.pending.length > 0;
   }
 
+  /** base URL that a server-relative snapshot path ('/fence/atlas.png?…') resolves against (the server's http address) */
+  snapshotBase: string | null = null;
+
   async loadSnapshot(snap: FenceSnapshot): Promise<void> {
-    const src = snap.url ?? snap.data;
+    const src = snap.url ? new URL(snap.url, this.snapshotBase ?? location.href).href : snap.data;
     if (!src) throw new Error('empty snapshot');
     const blob = await (await fetch(src)).blob();
     const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });

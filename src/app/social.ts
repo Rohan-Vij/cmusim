@@ -1,7 +1,9 @@
 import type * as THREE from 'three';
 import { costumeFor, LocalAvatar, createAvatar, preloadAvatar } from '../avatar';
 import type { Multiplayer } from '../net';
+import type { AvatarInstance } from '../avatar/types';
 import type { Player } from '../player';
+import type { PlayerState } from '../player/state';
 import type { Terrain } from '../terrain';
 import type { NameEntry } from '../ui/nameEntry';
 
@@ -14,10 +16,21 @@ import type { NameEntry } from '../ui/nameEntry';
 export interface Social {
   me: LocalAvatar;
   net: Multiplayer | null;
+  /** the multiplayer server's ws(s):// address, null when playing alone */
+  serverUrl: string | null;
+  /** the name typed on the loader (or stored) */
+  name(): string;
   /** per frame after the controller; `moveCamera` false while the bench drives the camera */
   update(dt: number, moveCamera: boolean): void;
   /** after a teleport: the camera rig snaps, the avatar faces the view, remote clients snap instead of sliding */
   teleported(): void;
+  /**
+   * The animation id sent to other players when `fn` returns one (else the local avatar's clip). Ids are 1-16 chars
+   * of [a-z0-9_-]: the swing sends its web anchor ('w' + 9 base-36 digits), the buggy 'drive-<variant>'.
+   */
+  setSendAnim(fn: ((s: PlayerState) => string | null) | null): void;
+  /** Map a received animation id to an avatar clip ('drive-comet' → 'drive'); the first decoder that answers wins. */
+  addAnimDecoder(fn: (anim: string) => string | null): void;
 }
 
 export async function startSocial(o: {
@@ -38,26 +51,47 @@ export async function startSocial(o: {
   });
   o.log('avatar', `${me.view} person | V switches, wheel zooms | ${name ? `name "${name}"` : 'no name'}`);
 
+  let sendAnim: ((s: PlayerState) => string | null) | null = null;
+  const decoders: ((anim: string) => string | null)[] = [];
+  const decode = (a: string) => { for (const d of decoders) { const r = d(a); if (r) return r; } return a; };
+  // remote avatars play the decoded clip (feature anims carry data the avatar has no clip for)
+  const remoteAvatar = (opts: { name?: string; costume?: string }): AvatarInstance => {
+    const av = createAvatar(opts);
+    const update = av.update.bind(av);
+    av.update = (state, anim, dt) => update(state, decode(anim), dt);
+    return av;
+  };
   let net: Multiplayer | null = null;
+  let serverUrl: string | null = null;
   const fallback = import.meta.env.VITE_CMUSIM_SERVER as string | undefined;
   if (o.params.has('server') || fallback) {
     const m = await import('../net');
     const url = m.serverUrl(o.params, fallback);
     if (url) {
+      serverUrl = url;
       net = m.startMultiplayer({
-        url, scene, camera, source: player, name: name || undefined, costume, createAvatar, anim: () => me.avatar.anim,
+        url, scene, camera, source: player, name: name || undefined, costume, createAvatar: remoteAvatar,
+        anim: (s) => sendAnim?.(s) || me.avatar.anim,
       });
       o.log('net', `multiplayer | ${url}`);
     }
   }
   nameEntry.onChange((n) => { me.setName(n); net?.setName(n); });
 
+  let modeCamera = false;
   return {
-    me, net,
+    me, net, serverUrl,
+    name: () => nameEntry.get(),
     update(dt, moveCamera) {
-      me.update(dt, moveCamera);
+      // a movement mode that places the camera itself (the buggy) pauses the rig; it snaps back when that ends
+      const owned = player.modeOwnsCamera;
+      if (modeCamera && !owned) { me.rig.snap(); me.avatar.faceHeading(); }
+      modeCamera = owned;
+      me.update(dt, moveCamera && !owned);
       net?.update(dt);
     },
+    setSendAnim(fn) { sendAnim = fn; },
+    addAnimDecoder(fn) { decoders.push(fn); },
     teleported() {
       me.rig.snap();
       me.avatar.faceHeading();

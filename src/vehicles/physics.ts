@@ -106,6 +106,13 @@ export class BuggyBody {
   readonly spin: number[];
   /** parking brake: holds the buggy while nobody drives it */
   brakeHold = true;
+  /** held in place whoever drives it (race start grid until the go signal): no rolling, no steering */
+  held = false;
+  /**
+   * external push along the heading for the next step only (N): race-mode pushers on the hills. Applies with
+   * traction like the driver's own push, without its speed limit; cleared after every step()
+   */
+  pushForce = 0;
   occupied = false;
   sleeping = false;
   readonly events: BuggyEvents = { impact: 0, bump: 0, scrape: 0, skid: 0, tipped: false };
@@ -183,6 +190,12 @@ export class BuggyBody {
     const ev = this.events;
     ev.impact = 0; ev.bump = 0; ev.scrape = 0; ev.skid = 0; ev.tipped = false;
     if (dt <= 0) return;
+    if (this.held) {
+      this.v = this.vLat = this.vy = 0;
+      this.pushForce = 0;
+      this.updateQuaternion();
+      return;
+    }
     if (this.sleeping) {
       if (this.occupied || !this.brakeHold) this.sleeping = false;
       else return;
@@ -191,6 +204,7 @@ export class BuggyBody {
     const n = Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil((speed * dt) / SUBSTEP_MOVE)));
     const h = dt / n;
     for (let i = 0; i < n; i++) this.substep(h, ctl, world);
+    this.pushForce = 0;
     this.updateQuaternion();
     if (!this.occupied && this.brakeHold && this.grounded && Math.abs(this.v) < 0.01 && Math.abs(this.vLat) < 0.01 && Math.abs(this.vy) < 0.05) {
       this.v = this.vLat = this.vy = 0;
@@ -221,6 +235,7 @@ export class BuggyBody {
       const grade = Math.max(0, sinP);
       const pushOk = ctl.push > 0 && this.v > -0.3 && this.v < PUSH_MAX;
       if (pushOk) drive += clamp(ctl.push, 0, 1) * PUSH_ACC * (1 - Math.max(0, this.v) / PUSH_MAX) * clamp(1 - grade / PUSH_GRADE, 0, 1);
+      if (this.pushForce > 0) drive += this.pushForce / sp.mass;
       resist = sp.crr * G * cosP + (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass + brake * sp.brake;
     } else {
       drive = 0;

@@ -33,7 +33,7 @@ export interface RunningServer {
 export async function startServer(opts: ServerOptions): Promise<RunningServer> {
   const log = opts.log ?? (() => {});
   const store = new SharedStore({ dir: opts.dataDir, log, snapshotEveryMs: opts.snapshotEveryMs });
-  registerKeys(store);
+  const features = registerKeys(store, { dataDir: opts.dataDir, log });
   const loaded = store.load();
   if (opts.dataDir) log(`store: ${loaded.keys} keys from the snapshot, ${loaded.replayed} events replayed (seq ${store.lastSeq})`);
   const world = new World(store, opts);
@@ -47,6 +47,7 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
       res.end(JSON.stringify({ ok: true, players: world.playerCount, uptime: Math.round((Date.now() - started) / 1000), seq: store.lastSeq }));
       return;
     }
+    if (features.handleHttp(req, res)) return;
     res.writeHead(200, { 'content-type': 'text/plain' });
     res.end('cmusim multiplayer server: connect with a WebSocket\n');
   });
@@ -85,7 +86,7 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
       store.close();
       for (const ws of wss.clients) ws.terminate();
       wss.close();
-      httpServer.close(() => resolve());
+      httpServer.close(() => { void features.close().finally(resolve); });
       httpServer.closeAllConnections?.();
     })),
   };

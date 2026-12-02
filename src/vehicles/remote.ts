@@ -3,7 +3,7 @@
  * position and heading, settled on the local ground (pitch / roll from the wheel contacts), wheels spinning
  * with state.speed and the helmet showing. Players that stop driving or leave lose theirs.
  *
- * The variant comes from `variantOf(player)` (default: from the anim string 'drive:<variant>' when the sender
+ * The variant comes from `variantOf(player)` (default: from the anim string 'drive-<variant>' when the sender
  * puts it there, else a stable hash of the player id). The integrator hides a remote player's avatar while it
  * is in 'drive' mode (the driver lies inside the shell).
  */
@@ -16,7 +16,7 @@ import { BUGGY_IDS, buggySpec } from './specs';
 interface Entry { vis: BuggyVisual; body: BuggyBody; seen: number }
 
 export function defaultVariantOf(p: RemotePlayer): string {
-  const m = /^drive:(\w+)/.exec(p.anim ?? '');
+  const m = /^drive[-:]([a-z]+)/.exec(p.anim ?? '');
   if (m && BUGGY_IDS.includes(m[1])) return m[1];
   let h = 0;
   for (let i = 0; i < p.id.length; i++) h = (h * 31 + p.id.charCodeAt(i)) | 0;

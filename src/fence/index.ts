@@ -12,7 +12,7 @@
  * Placement: data/fence/placement.json (lidar-verified; blender/fence/NOTES.md).
  */
 import * as THREE from 'three';
-import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
+import { MeshBVH } from 'three-mesh-bvh';
 import placement from '../../data/fence/placement.json';
 import { FenceAtlas } from './atlas';
 import { DEFAULT_BASE, hexToInt, makeLayout, type BaseCoat, type FenceSpec, type StrokeOp } from './core';
@@ -43,6 +43,8 @@ export interface FenceOptions {
   input?: boolean;
   /** key that equips the can (default 'KeyP') */
   key?: string;
+  /** what a server-relative snapshot URL resolves against: the multiplayer server's http(s) address */
+  snapshotBase?: string | null;
 }
 
 export interface FenceHandle {
@@ -63,6 +65,29 @@ export interface FenceHandle {
 }
 
 const session = () => Math.random().toString(36).slice(2, 8);
+
+const _inv = new THREE.Matrix4();
+const _ray = new THREE.Ray();
+
+/**
+ * Mesh.raycast through the geometry's MeshBVH (hits carry uv, which the spray tool paints by). Written here rather
+ * than three-mesh-bvh's acceleratedRaycast: that one imports BatchedMesh, which would land in the main chunk
+ * (three and three-mesh-bvh live there).
+ */
+function bvhRaycast(this: THREE.Mesh, raycaster: THREE.Raycaster, out: THREE.Intersection[]) {
+  const bvh = (this.geometry as THREE.BufferGeometry & { boundsTree?: MeshBVH }).boundsTree;
+  if (!bvh) { THREE.Mesh.prototype.raycast.call(this, raycaster, out); return; }
+  _inv.copy(this.matrixWorld).invert();
+  _ray.copy(raycaster.ray).applyMatrix4(_inv);
+  const side = (this.material as THREE.Material).side;
+  for (const h of bvh.raycast(_ray, side)) {
+    h.point.applyMatrix4(this.matrixWorld);
+    h.distance = h.point.distanceTo(raycaster.ray.origin);
+    if (h.distance < raycaster.near || h.distance > raycaster.far) continue;
+    h.object = this;
+    out.push(h);
+  }
+}
 
 function fenceMaterial(map: THREE.Texture): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.58, metalness: 0, name: 'fence-paint' });
@@ -107,12 +132,13 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
   group.rotation.y = Math.atan2(north, east); // local +x → three (east, -north)
 
   const atlas = new FenceAtlas(app.renderer, layout, (t) => { mat.map = t; });
+  atlas.snapshotBase = opts.snapshotBase ?? null;
   const mat = fenceMaterial(atlas.texture);
   const geo = buildFenceGeometry(layout, frame);
   geo.boundsTree = new MeshBVH(geo);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'fence-paint';
-  mesh.raycast = acceleratedRaycast;
+  mesh.raycast = bvhRaycast;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.userData.shadowMaxDist = 160;
@@ -177,17 +203,15 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
       if (document.pointerLockElement || (e.target as HTMLElement)?.id === 'scene') tool.setSpraying(true);
     };
     const onUp = (e: MouseEvent) => { if (e.button === 0) tool.setSpraying(false); };
-    const onWheel = (e: WheelEvent) => { if (tool.equipped && document.pointerLockElement) tool.setSize(tool.size + (e.deltaY > 0 ? -1 : 1)); };
     const onBlur = () => tool.setSpraying(false);
     addEventListener('keydown', onKey);
     addEventListener('mousedown', onDown);
     addEventListener('mouseup', onUp);
-    addEventListener('wheel', onWheel, { passive: true });
     addEventListener('blur', onBlur);
     document.addEventListener('pointerlockchange', onBlur);
     disposers.push(() => {
       removeEventListener('keydown', onKey); removeEventListener('mousedown', onDown); removeEventListener('mouseup', onUp);
-      removeEventListener('wheel', onWheel); removeEventListener('blur', onBlur); document.removeEventListener('pointerlockchange', onBlur);
+      removeEventListener('blur', onBlur); document.removeEventListener('pointerlockchange', onBlur);
     });
     let online = sync.online;
     disposers.push(() => panel?.dispose());

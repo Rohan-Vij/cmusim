@@ -56,8 +56,20 @@ export interface ModeContext {
 
 export interface MovementMode {
   id: string;
+  /**
+   * true when the mode places the camera itself (the buggy's chase / driver's-eye views): the controller then
+   * leaves the camera alone, the third-person rig pauses, and on exit the camera is levelled to state.heading
+   */
+  ownsCamera?: boolean;
   enter(ctx: ModeContext): void;
   exit(ctx: ModeContext): void;
   /** advance by dt seconds; writes ctx.state */
   update(dt: number, ctx: ModeContext): void;
 }
+
+/**
+ * Asked every frame while no mode is active (walking or flying), before the built-in physics: return true after
+ * switching the controller to a mode (e.g. the swing button with an anchor in reach). Registered with
+ * `player.addModeTrigger(fn)`.
+ */
+export type ModeTrigger = (ctx: ModeContext) => boolean;

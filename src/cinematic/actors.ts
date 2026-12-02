@@ -250,12 +250,11 @@ const PLACEHOLDERS: Record<string, ActorFactory> = {
 // ------------------------------------------------------------------ the D1 avatar, when it exists
 
 /**
- * src/avatar/index.ts (Phase D1) is found at build time if it exists (import.meta.glob matches nothing until
- * then), so the cinematic uses the real hoodie-and-jeans avatar for kind 'avatar' with no hookup.
- * PlayerState.heading is passed as compass degrees (ARCHITECTURE.md "Coordinate frame"); if the avatar reads
- * radians, change AVATAR_HEADING below.
+ * src/avatar/index.ts (Phase D1) is found at build time (import.meta.glob), so the cinematic uses the real
+ * hoodie-and-jeans avatar for kind 'avatar' with no hookup. Poses carry compass degrees (ARCHITECTURE.md
+ * "Coordinate frame"); PlayerState.heading is the three.js yaw in radians (0 = north, positive = west), so the
+ * avatar gets -rad(heading).
  */
-const AVATAR_HEADING: 'degrees' | 'radians' = 'degrees';
 const avatarModules = import.meta.glob('../avatar/index.ts');
 
 export async function useRealAvatar(): Promise<boolean> {
@@ -275,8 +274,7 @@ export async function useRealAvatar(): Promise<boolean> {
         object: av.object,
         update(p, _local, dt) {
           state.position.set(p.pos[0], p.pos[1], p.pos[2]);
-          const h = AVATAR_HEADING === 'degrees' ? p.heading : rad(p.heading);
-          state.heading = h;
+          state.heading = -rad(p.heading);
           const v = p.speed;
           state.velocity.set(Math.sin(rad(p.heading)) * v, 0, -Math.cos(rad(p.heading)) * v);
           state.speed = v;
