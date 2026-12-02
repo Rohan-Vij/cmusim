@@ -1,0 +1,129 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\margaret_morrison.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\margaret_morrison.glb",
+ "inputKb": 4137.1,
+ "kb": 1139.4,
+ "meshes": 8,
+ "primitives": 16,
+ "tris": 47865,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_CopperPatina",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalRoof",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_TerraCotta",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 391,
+  "meshes": 347,
+  "primitives": 904,
+  "tris": 47865,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_MARGARET_MORRISON": {
+   "role": "collider",
+   "tris": 15433,
+   "primitives": 1
+  },
+  "SHADOW_MARGARET_MORRISON": {
+   "role": "shadow",
+   "tris": 1466,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "TO LESSEN SUFFERING"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "AND INCREASE HAPPINESS"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "TO AID MANKIND"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "IN ITS UPWARD STRUGGLE"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "TO ENNOBLE AND ADORN"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 10,
+   "text": "LIFE'S WORK HOWEVER HUMBLE"
+  },
+  {
+   "name": "SIGN_7",
+   "tris": 10,
+   "text": "THESE ARE WOMAN'S HIGH PREROGATIVES"
+  },
+  {
+   "name": "SIGN_8",
+   "tris": 10,
+   "text": "TO MAKE AND INSPIRE THE HOME"
+  },
+  {
+   "name": "SIGN_9",
+   "tris": 10,
+   "text": "MARGARET MORRISON"
+  }
+ ],
+ "glassId": {
+  "prims": 4,
+  "open": 291,
+  "punched": 26455
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 47865,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 47865,
+   "was": 47865,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_MARGARET_MORRISON",
+   "value": 1466,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_MARGARET_MORRISON",
+   "value": 15433,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\margaret_morrison.raw.glb",
+ "objects": 400,
+ "triangles": 47955,
+ "materials": 11,
+ "proxies": {
+  "SHADOW_MARGARET_MORRISON": {
+   "name": "SHADOW_MARGARET_MORRISON",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 48,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1466,
+   "usedObjects": 48,
+   "boxedObjects": 0,
+   "tris": 1466,
+   "ok": true
+  },
+  "COLLIDER_MARGARET_MORRISON": {
+   "name": "COLLIDER_MARGARET_MORRISON",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 400,
+   "usedObjects": 400,
+   "boxedObjects": 0,
+   "parts": 3013,
+   "reliefParts": 1595,
+   "droppedFaces": 6725,
+   "trisAfterRelief": 32810,
+   "smallObjects": "upper decimated",
+   "planarTris": 32810,
+   "partSteps": [],
+   "walkZoneTris": 6441,
+   "upperTris": 8992,
+   "walkZoneM": 4.5,
+   "tris": 15433,
+   "ok": true
+  }
+ },
+ "kb": 4137.1,
+ "ok": true,
+ "slug": "margaret_morrison",
+ "command": "export"
+}
