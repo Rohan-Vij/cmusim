@@ -18,8 +18,10 @@ fs.mkdirSync(out, { recursive: true });
 
 // a flat stretch of Forbes Avenue in front of the Tepper building (local east, north)
 const SPOT = { x: -2, y: -50 };
-const owner = `buggy-shots:${process.pid}`;
-await acquire(owner);
+// reuse an outer lock (RENDER_LOCK_OWNER=<label>, as scripts/shot.mjs does) or take a slot, waiting up to 2 h
+const owner = process.env.RENDER_LOCK_OWNER || `buggy-shots:${process.pid}`;
+const outer = Boolean(process.env.RENDER_LOCK_OWNER);
+if (!outer) await acquire(owner, { timeout: 7200 });
 let browser;
 try {
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -75,10 +77,11 @@ try {
       // nose toward the west (compass 270 → three yaw +90°), the person beside it on the camera side, near the cockpit
       sys.spawnBuggy({ x, z: -y }, Math.PI / 2, v);
       const c = window.cmusim;
-      fig.position.set(x - 0.9, c.terrain.heightAt(x - 0.9, y - 0.95), -(y - 0.95));
-      fig.rotation.y = 0.4;
+      // the person stands just beyond the buggy (north side), by the cockpit, so nothing hides the shell
+      fig.position.set(x - 0.6, c.terrain.heightAt(x - 0.6, y + 0.9), -(y + 0.9));
+      fig.rotation.y = 0.5;
     }, [v, SPOT.x, SPOT.y]);
-    await lookFrom(SPOT.x - 3.6, SPOT.y - 4.2, SPOT.x - 0.3, SPOT.y, 0.25);
+    await lookFrom(SPOT.x - 2.6, SPOT.y - 3.0, SPOT.x - 0.4, SPOT.y + 0.2, 0.5);
     await snap(`buggy_${v}`);
   }
   // lineup: all five in echelon, the person at the end
@@ -90,7 +93,7 @@ try {
     fig.position.set(x + 6.4, c.terrain.heightAt(x + 6.4, y - 0.6), -(y - 0.6));
     fig.rotation.y = -0.6;
   }, [SPOT.x, SPOT.y]);
-  await lookFrom(SPOT.x + 1, SPOT.y - 9, SPOT.x + 1, SPOT.y, 0.3);
+  await lookFrom(SPOT.x + 0.5, SPOT.y - 6.5, SPOT.x + 1, SPOT.y, 0.3);
   await snap('buggy_lineup');
   // driving: chase cam, then the driver's eye
   await page.evaluate(([x, y]) => {
@@ -111,5 +114,5 @@ try {
   if (errors.length > errs0 || errors.length) console.log('page errors:\n  ' + errors.slice(0, 10).join('\n  '));
 } finally {
   await browser?.close().catch(() => {});
-  release(owner);
+  if (!outer) release(owner);
 }

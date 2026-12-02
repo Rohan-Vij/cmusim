@@ -111,11 +111,6 @@ def livery_colour(v, s, x, z, hw, zc, up):
         return accent                                             # nose cap
     if s > 0.975:
         return CARBON                                             # tail edge
-    # race roundel on both flanks (blank number disc)
-    side_z = zc + up * 0.1
-    ds = (s - 0.62) * v["length"]
-    if abs(rel) > 0.8 and (ds * ds + (z - side_z) ** 2) < 0.115 ** 2:
-        return "#f8fafc" if p != "pinstripes" else accent
     if p == "center-stripe":
         if top and abs(x) < 0.055:
             return stripe

@@ -114,17 +114,28 @@ if (target) {
   const start = tb.pos.clone();
   tb.brakeHold = false; tb.occupied = true; tb.v = 12;
   const dir = start.clone().set(-Math.sin(target.yaw), 0, -Math.cos(target.yaw));
-  let maxAlong = -Infinity, imp = 0, impAt = null;
+  let maxAlong = -Infinity, imp = 0, impAt = null, crossed = 0, noseIn = 0;
+  const prev = start.clone(), a = start.clone(), d2 = start.clone();
   for (let i = 0; i < 300; i++) {
+    prev.copy(tb.pos);
     tb.step(1 / 60, { steer: 0, brake: 0, push: 0 }, solid);
     t2.sync();
     const along = (tb.pos.x - start.x) * dir.x + (tb.pos.z - start.z) * dir.z + tb.spec.length / 2;
     maxAlong = Math.max(maxAlong, along);
     if (tb.events.impact > imp) { imp = tb.events.impact; impAt = along; }
+    // tunnelling: did the centre cross a surface this step, or is the nose tip behind one?
+    a.set(prev.x, tb.pos.y + 0.3, prev.z);
+    d2.set(tb.pos.x - prev.x, 0, tb.pos.z - prev.z);
+    const ln = d2.length();
+    if (ln > 1e-6 && solid.raycast(a, d2.divideScalar(ln), ln)) crossed++;
+    a.set(tb.pos.x, tb.pos.y + 0.3, tb.pos.z);
+    d2.set(-Math.sin(tb.yaw), 0, -Math.cos(tb.yaw));
+    if (solid.raycast(a, d2, tb.spec.length / 2 - 0.02)) noseIn++;
   }
   checks.building = {
     found: true, wallDistance: r2(target.distance), hitMesh: target.cls, noseMaxAlong: r2(maxAlong), impact: r2(imp), impactAt: impAt && r2(impAt),
-    stoppedAtWall: maxAlong <= target.distance + 0.05 && maxAlong > target.distance - 1 && imp > 1,
+    centreCrossings: crossed, noseInsideSteps: noseIn,
+    stoppedAtWall: crossed === 0 && noseIn === 0 && imp > 1 && impAt != null && Math.abs(impAt - target.distance) < 1,
   };
 }
 

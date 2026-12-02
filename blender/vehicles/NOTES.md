@@ -58,7 +58,7 @@ the repo, and no team logos or liveries were copied: the colours and stripes are
 The test `every variant` in `src/vehicles/tests/buggy.test.mjs` checks every tip limit against the 0.5 to 1 g band.
 Liveries: comet is cobalt with a white centre stripe and a yellow nose; kestrel is crimson with a gold side flash;
 viper is lime with black chevrons; nova is purple over orange (two-tone); frost is white with teal and navy
-pinstripes. Every variant also has blank race roundels on its flanks.
+pinstripes.
 
 ## Physics constants (src/vehicles/specs.ts, physics.ts)
 

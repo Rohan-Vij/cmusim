@@ -139,10 +139,11 @@ export class DriveMode implements MovementMode {
     if (this.view === 'driver') {
       const sp = body.spec;
       const sw = sp.windshield;
-      const s = sw[0] + 0.62 * (sw[1] - sw[0]);
+      // the driver's eye line: just over the front of the windscreen, looking along the nose
+      const s = sw[0] + 0.25 * (sw[1] - sw[0]);
       const sec = sp.section(s);
-      const fwd = sp.length * (0.5 - s) + 0.16;
-      _a.set(0, sec.zc + sec.up - 0.12, -fwd).applyQuaternion(body.quaternion).add(body.pos);
+      const fwd = sp.length * (0.5 - s);
+      _a.set(0, sec.zc + sec.up + 0.07, -fwd).applyQuaternion(body.quaternion).add(body.pos);
       cam.position.copy(_a);
       _e.set(-0.05, this.orbit, 0, 'YXZ');
       _q.setFromEuler(_e);
