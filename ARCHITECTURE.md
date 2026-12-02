@@ -322,6 +322,23 @@ Dev tools
   tag markers. `src/feedback/ui.ts`: comment box and list panel. `src/feedback/store.ts`: localStorage, the dev
   endpoint and the JSONL download. `src/feedback/types.ts`: the tag schema and `foldLines()`.
 
+Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `docs/CINEMATIC.md`)
+- `src/cinematic/index.ts`: `installCinematic(api)` → `Cinematic` (`cmusim.cinematic`): takes over the render loop;
+  preview with scrub keys and bar (`src/cinematic/preview.ts`), or capture (`begin()`, `captureFrame(i)`, `still()`)
+  driven by `scripts/cinematic/capture.mjs`. The shot list `scripts/cinematic/shots.json` is bundled into the chunk.
+- `src/cinematic/director.ts`: applies the shot list as a pure function of cut time t (camera, sim clock, weather,
+  season uniforms, actors, the atmosphere / pipeline clocks, cloud drift), then runs `src/main.ts`'s frame steps
+  (plus duck-typed `api.frameHooks`); per-shot bloom / exposure / grade and the depth of field (`src/cinematic/dof.ts`,
+  a gather blur inserted before the OutputPass, reading the chain's scene depth).
+- `src/cinematic/path.ts` (centripetal Catmull-Rom / Bezier, easing, arc length, shake), `src/cinematic/shots.ts`
+  (schema, validation, point refs `place:` / `model:`), `src/cinematic/timeline.ts` (cuts, frame = i / fps, actor
+  poses, fades), `src/cinematic/sun.ts` (sunrise / sunset from `src/atmosphere/astro.ts`): pure, tested in Node by
+  `scripts/cinematic/test.mjs`.
+- `src/cinematic/overlay.ts`: letterbox, fades, captions, the terminal-style title card (2D canvas, composited
+  into captured frames). `src/cinematic/actors.ts`: actor registry (`registerActor(kind, factory)`) and placeholders
+  for the buggy, the Fence and the avatar; picks up the D1 avatar module (avatar/index.ts) when it exists. `src/cinematic/contracts.ts`:
+  local copies of the D1 `PlayerState` / avatar types.
+
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.
   `src/perf/stats.ts`: frame stats and the GPU timer. `src/perf/overlay.ts`: the `?perf` box.
@@ -493,7 +510,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the buggies (`src/vehicles`) and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the movement modes, the buggies, the Fence, race mode, the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
@@ -603,6 +620,9 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   to `data/feedback/feedback.jsonl` of the main checkout (thumbnails in `data/feedback/thumbs/`, both git-ignored).
   `scripts/feedback.mjs` lists and resolves tags, `scripts/feedback-probe.mjs` is the tool's end-to-end check, and
   `tools/skills/triage-feedback/SKILL.md` is the fix loop.
+- `scripts/cinematic/capture.mjs` (frame-by-frame PNG capture of a cut, headless or `--gpu` in the real Chrome; `--stills`,
+  `--test`, `--resume`), `scripts/cinematic/encode.mjs` (ffmpeg: H.264 master + web version, optional VP9),
+  `scripts/cinematic/test.mjs` (camera-system tests and `shots.json` validation). See `docs/CINEMATIC.md`.
 - `scripts/check-architecture.mjs`: keeps this file honest (`npm run check:arch`; `npm run check:arch:planned`
   accepts the paths under "Planned" while packages are in flight).
 - Agent workflows: `tools/workflows/perf-pass.js` (profile, plan, parallel packages, integrate, verify) and
