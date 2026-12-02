@@ -33,7 +33,7 @@ export const CLOUD_TILE = 6000;
 const BAKE_W = 2048, BAKE_H = 512;
 /** elevation warp v = (el / 90°)^BAKE_EXP: more rows near the horizon, where clouds are compressed */
 const BAKE_EXP = 0.7;
-/** 'aerial' mode thresholds, camera y in the local frame (m; campus terrain spans about -25 .. 53 m) */
+/** 'aerial' mode thresholds: camera height, three.js Y (m; campus terrain spans about -25 .. 53 m) */
 const AERIAL_ON = 80, AERIAL_OFF = 60, AERIAL_PREBAKE = 65;
 /** the bake refreshes after this much wind drift (m) or this long (s) even when nothing else changed */
 const BAKE_MAX_DRIFT = 300, BAKE_MAX_AGE = 20;
@@ -538,6 +538,8 @@ class CloudBake {
   private fade = 1;
   private aerial = false;
   private warm = true;
+  /** bake the next refresh whole, in one frame, and show it without a cross-fade (rebake()) */
+  private flush = false;
   /** stats: bands rendered, refreshes completed, whether the dome samples the panorama */
   bands = 0;
   refreshes = 0;
@@ -590,15 +592,28 @@ class CloudBake {
     out[18] = 0;
   }
 
-  /** inputs moved since the newest refresh started (2 % / small absolute tolerance), or drift / age */
+  /**
+   * Inputs moved since the newest refresh started (2 % / small absolute tolerance), or drift / age. A jump
+   * (an instant weather or time change: cover, stratus or darkness by > 0.2, or the light direction by > ~9°)
+   * sets this.flush, so the new sky is baked whole at once instead of fading in over two refreshes.
+   */
   private stale(now: number): boolean {
-    this.signature(this.sig);
+    const sig = this.sig, ref = this.refSig;
+    this.signature(sig);
+    let moved = false;
     for (let i = 0; i < SIG_LEN; i++) {
-      const r = this.refSig[i], c = this.sig[i];
-      if (!(Math.abs(c - r) <= 0.002 + 0.02 * Math.abs(r))) return true;
+      const r = ref[i], c = sig[i];
+      if (!(Math.abs(c - r) <= 0.002 + 0.02 * Math.abs(r))) { moved = true; break; }
+    }
+    if (moved) {
+      const dl = Math.hypot(sig[8] - ref[8], sig[9] - ref[9], sig[10] - ref[10]);
+      if (Math.abs(sig[0] - ref[0]) > 0.2 || Math.abs(sig[1] - ref[1]) > 0.2 || Math.abs(sig[2] - ref[2]) > 0.2 || dl > 0.16) {
+        this.flush = true;
+      }
+      return true;
     }
     if (now - this.refTime > BAKE_MAX_AGE * 1000) return true;
-    const o = this.dome.uCloudOffset.value, s = this.snapOff[2];
+    const o = this.dome.uCloudOffset.value, s = this.snapOff[1];
     return Math.hypot(wrapDelta(o.x - s.x), wrapDelta(o.y - s.y)) > BAKE_MAX_DRIFT;
   }
 
@@ -664,12 +679,15 @@ class CloudBake {
     this.ensureTargets();
     const frame = frameToken;
     frameToken = false;
-    if (this.row < 0 && (this.have === 0 || (frame && u.uLightning.value <= 0.001 && this.stale(now)))) this.start(now);
+    if (frame && !this.flush && this.row >= 0 && this.have > 0 && u.uLightning.value <= 0.001) this.stale(now); // a jump mid-refresh
+    if (this.flush) this.row = -1;
+    if (this.row < 0 && (this.flush || this.have === 0 || (frame && u.uLightning.value <= 0.001 && this.stale(now)))) this.start(now);
     if (this.row >= 0) {
-      if (this.have === 0 && mode === 'baked') {
-        // nothing to show yet: the whole panorama now (load, or the first frame after a switch)
+      if (this.flush || (this.have === 0 && mode === 'baked')) {
+        // nothing to show yet (load, the first frame after a switch) or asked for: the whole panorama now
         this.band(renderer, this.row, BAKE_H);
         this.complete();
+        if (this.flush) { this.fade = 1; this.flush = false; }
       } else if (frame) {
         const r1 = Math.min(BAKE_H, this.row + Math.ceil(BAKE_H / skyFrames));
         this.band(renderer, this.row, r1);
@@ -688,6 +706,11 @@ class CloudBake {
     u.uBakeMix.value = this.have === 1 ? 1 : this.fade;
     const o = u.uCloudOffset.value, a = this.snapOff[0], b = this.snapOff[1];
     u.uBakeDrift.value.set(wrapDelta(o.x - a.x), wrapDelta(o.y - a.y), wrapDelta(o.x - b.x), wrapDelta(o.y - b.y));
+  }
+
+  /** Re-bake the whole panorama on the next baking frame and show it at once (after an instant weather / time jump). */
+  rebake() {
+    this.flush = true;
   }
 
   dispose() {
@@ -771,6 +794,11 @@ export class SkyDome {
     this.mesh.matrixAutoUpdate = true;
     // the cloud panorama advances right before the dome draws (once per displayed frame)
     this.mesh.onBeforeRender = (renderer, _scene, camera) => this.bake.tick(renderer, camera.matrixWorld.elements[13]);
+  }
+
+  /** Re-bake the cloud panorama whole on the next frame it is used, with no cross-fade (instant weather / time jumps, probes). */
+  rebakeClouds() {
+    this.bake.rebake();
   }
 
   /** Cloud state for probes: mode, whether the dome samples the panorama, bands / refreshes so far. */
