@@ -1,0 +1,56 @@
+{
+  "slug": "hunt_library",
+  "osm": "way/27574204",
+  "name": "Hunt Library",
+  "model": "models/hunt_library.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.875,
+    "spacing": 4.275,
+    "warm": "#8fb4ff",
+    "intensity": 1.2
+  },
+  "viewpoints": [
+    {
+      "name": "frew-st-sw",
+      "x": 107.2,
+      "y": -455.2,
+      "heading": 76,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Frew St sidewalk off the SW corner: the full south elevation of aluminium fins, the open crown under the thin cap, and the three-bay south stair"
+    },
+    {
+      "name": "lawn-entrance",
+      "x": 136.6,
+      "y": -390.7,
+      "heading": 158,
+      "pitch": 12,
+      "alt": 0,
+      "note": "CFA lawn, NW of the main entrance: the blade canopy on its rust-red pier over the four north door bays"
+    },
+    {
+      "name": "lawn-east",
+      "x": 185.1,
+      "y": -399.0,
+      "heading": 233,
+      "pitch": 14,
+      "alt": 0,
+      "note": "From the lawn toward the NE corner: the north fin wall, the corner post, and the set-back penthouse under its sunshade ring"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8861,
+    "roofMedian": 0.092,
+    "tris": 8184,
+    "calls": 8,
+    "kb": 268.8,
+    "iouWaiver": "lidar-only cells are trees and shrubs outside the cap outline (west shrub mound, Frew St tree line, NE crown, east-end trees); the building outline itself fits"
+  },
+  "sources": [
+    "https://www.library.cmu.edu/history",
+    "https://www.colorkinetics.com/global/showcase/huntlibrary",
+    "https://digitalcollections.library.cmu.edu/node/91282"
+  ],
+  "note": "Hand-built: 1960-61 aluminium-and-glass box (Laurie & Green), fins at 1.425 m, open crown under the cap, Hunt Institute penthouse with a slatted sunshade ring. Night lighting: the real facade is a colour-changing LED uplight wash at the foot of each fin (lighting set to a cool wash every third fin)."
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hunt_library.raw.glb",
+ "objects": 41,
+ "triangles": 8184,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_HUNT_LIBRARY": {
+   "name": "SHADOW_HUNT_LIBRARY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 13,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 164,
+   "usedObjects": 13,
+   "boxedObjects": 0,
+   "tris": 164,
+   "ok": true
+  },
+  "COLLIDER_HUNT_LIBRARY": {
+   "name": "COLLIDER_HUNT_LIBRARY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 41,
+   "usedObjects": 41,
+   "boxedObjects": 0,
+   "parts": 839,
+   "reliefParts": 336,
+   "droppedFaces": 1330,
+   "trisAfterRelief": 5520,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5520,
+   "tris": 5520,
+   "ok": true
+  }
+ },
+ "kb": 943.5,
+ "ok": true,
+ "slug": "hunt_library",
+ "command": "export"
+}

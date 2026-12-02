@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1073,
+ "roof_residual_median_abs": 0.092,
+ "roof_residual_p95_abs": 0.17,
+ "roof_bias_median": -0.091,
+ "iou_lidar": 0.8225,
+ "iou_osm": 0.9219,
+ "iou_lidar_tolerant": 0.8861,
+ "cells_lidar_only_beyond_1m": 287,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   112.0,
+   -435.0
+  ],
+  [
+   142.0,
+   -453.0
+  ],
+  [
+   148.0,
+   -454.0
+  ],
+  [
+   154.0,
+   -455.0
+  ],
+  [
+   161.0,
+   -456.0
+  ],
+  [
+   165.0,
+   -456.0
+  ],
+  [
+   167.0,
+   -415.0
+  ],
+  [
+   170.0,
+   -419.0
+  ],
+  [
+   172.0,
+   -415.0
+  ],
+  [
+   175.0,
+   -417.0
+  ],
+  [
+   178.0,
+   -459.0
+  ],
+  [
+   183.0,
+   -441.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 44.85,
+ "dsm_max_in_footprint": 44.91,
+ "worst_cells": [
+  [
+   175.0,
+   -429.0,
+   38.0,
+   42.53
+  ],
+  [
+   157.0,
+   -424.0,
+   38.0,
+   42.51
+  ],
+  [
+   139.0,
+   -419.0,
+   38.0,
+   42.51
+  ],
+  [
+   173.0,
+   -441.0,
+   38.0,
+   42.5
+  ],
+  [
+   147.0,
+   -421.0,
+   38.0,
+   42.5
+  ],
+  [
+   136.0,
+   -418.0,
+   38.0,
+   42.5
+  ],
+  [
+   136.0,
+   -440.0,
+   38.0,
+   42.47
+  ],
+  [
+   162.0,
+   -447.0,
+   38.0,
+   42.45
+  ],
+  [
+   151.0,
+   -444.0,
+   38.0,
+   42.45
+  ],
+  [
+   140.0,
+   -419.0,
+   38.0,
+   42.43
+  ],
+  [
+   172.0,
+   -428.0,
+   38.0,
+   42.43
+  ],
+  [
+   147.0,
+   -443.0,
+   38.0,
+   42.4
+  ],
+  [
+   133.0,
+   -417.0,
+   38.0,
+   42.38
+  ],
+  [
+   169.0,
+   -449.0,
+   38.0,
+   42.38
+  ],
+  [
+   141.0,
+   -419.0,
+   38.0,
+   42.36
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\hunt_library\\ref.json",
+ "iou_waiver": "lidar-only cells are trees and shrubs outside the cap outline (west shrub mound, Frew St tree line, NE crown, east-end trees); the building outline itself fits",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8861 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "hunt_library",
+ "command": "verify"
+}

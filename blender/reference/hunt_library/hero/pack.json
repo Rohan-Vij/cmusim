@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hunt_library.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hunt_library.glb",
+ "inputKb": 943.5,
+ "kb": 268.8,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 8184,
+ "materials": 8,
+ "materialNames": [
+  "MAT_AluminiumPanel",
+  "MAT_Concrete",
+  "MAT_CortenSteel",
+  "MAT_GlassTeal",
+  "MAT_MetalPanelDark",
+  "MAT_RoofMembrane",
+  "MAT_RoofMetal",
+  "MAT_SpandrelGlass"
+ ],
+ "input_": {
+  "nodes": 41,
+  "meshes": 41,
+  "primitives": 56,
+  "tris": 8184,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_HUNT_LIBRARY": {
+   "role": "collider",
+   "tris": 5520,
+   "primitives": 1
+  },
+  "SHADOW_HUNT_LIBRARY": {
+   "role": "shadow",
+   "tris": 164,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 94,
+  "punched": 34
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 8184,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 8184,
+   "was": 8184,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HUNT_LIBRARY",
+   "value": 164,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HUNT_LIBRARY",
+   "value": 5520,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
