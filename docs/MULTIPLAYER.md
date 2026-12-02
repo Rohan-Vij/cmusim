@@ -99,9 +99,9 @@ Close codes: 4002 protocol version, 4003 world full, 4004 no hello, 4005 malform
   spacing (so far players at 5 Hz still have two samples to interpolate between). Past the newest sample they
   extrapolate along its velocity for at most 250 ms, then hold. Heading interpolates along the short arc. A
   teleport (the counter changed, or a jump over 60 m) snaps instead of sliding.
-- Measured on localhost by the end-to-end test: median 144 ms between a player's true position and where others
-  draw it (100 ms delay + the send cadence), largest frame-to-frame step 0.19 m at 4 m/s, and a far (1 km)
-  client got 1 update where a near one got 25.
+- Measured on localhost by the end-to-end test (several runs, on a busy machine): median 120–145 ms between a
+  player's true position and where others draw it (100 ms delay + the send cadence), drawn speed never above
+  ~2x the true 4 m/s between frames (no jumps), and a far (1 km) client got 1 update of a runner where a near one got 22–27.
 
 ### Validation and limits
 
