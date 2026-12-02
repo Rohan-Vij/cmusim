@@ -143,13 +143,13 @@
   },
   {
    "id": "t1606",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 3.7 m into the 9.6 m crown (nearest 5.9 m from the trunk, at 6-12 m)) - lidar top 5.9 m outside the modelled outline, 5.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.5 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 3.7 m into the 9.6 m crown (nearest 5.9 m from the trunk, at 6-12 m)) - lidar top 5.9 m outside the modelled outline, 5.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.9 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 5.5 would clear it",
+   "r": 5.5
   },
   {
    "id": "t1621",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 9.1 m into the 12.8 m crown (nearest 3.6 m from the trunk, at 6-15 m)) - lidar top 3.6 m outside the modelled outline, 9.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.6 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.4 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 9.1 m into the 12.8 m crown (nearest 3.6 m from the trunk, at 6-15 m)) - lidar top 3.6 m outside the modelled outline, 9.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.6 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 3.4 would clear it",
+   "r": 3.4
   },
   {
    "id": "t1622",
@@ -193,13 +193,13 @@
   },
   {
    "id": "t1672",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 3.3 m into the 9.0 m crown (nearest 5.7 m from the trunk, at 4-14 m)) - lidar top 5.7 m outside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.7 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.3 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 3.3 m into the 9.0 m crown (nearest 5.7 m from the trunk, at 4-14 m)) - lidar top 5.7 m outside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.7 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 5.3 would clear it",
+   "r": 5.3
   },
   {
    "id": "t1678",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 1.0 m into the 3.8 m crown (nearest 2.8 m from the trunk, at 3-12 m)) - lidar top 2.1 m outside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.8 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.7 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 1.0 m into the 3.8 m crown (nearest 2.8 m from the trunk, at 3-12 m)) - lidar top 2.1 m outside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.8 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 2.7 would clear it",
+   "r": 2.7
   },
   {
    "id": "t1685",
@@ -223,28 +223,28 @@
   },
   {
    "id": "t1759",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 0.5 m into the 4.1 m crown (nearest 3.6 m from the trunk, at 13-13 m)) - lidar top 3.6 m outside the modelled outline, 4.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.6 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.4 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 0.5 m into the 4.1 m crown (nearest 3.6 m from the trunk, at 13-13 m)) - lidar top 3.6 m outside the modelled outline, 4.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.6 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 3.4 would clear it",
+   "r": 3.4
   },
   {
    "id": "t1765",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 6.0 m into the 13.2 m crown (nearest 7.2 m from the trunk, at 5-16 m)) - lidar top 7.2 m outside the modelled outline, 10.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 6.6 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 6.0 m into the 13.2 m crown (nearest 7.2 m from the trunk, at 5-16 m)) - lidar top 7.2 m outside the modelled outline, 10.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.2 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 6.6 would clear it",
+   "r": 6.6
   },
   {
    "id": "t1778",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 2.5 m into the 9.6 m crown (nearest 7.2 m from the trunk, at 6-13 m)) - lidar top 7.2 m outside the modelled outline, 4.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 6.6 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 2.5 m into the 9.6 m crown (nearest 7.2 m from the trunk, at 6-13 m)) - lidar top 7.2 m outside the modelled outline, 4.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.2 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 6.6 would clear it",
+   "r": 6.6
   },
   {
    "id": "t1787",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 4.6 m into the 11.1 m crown (nearest 6.5 m from the trunk, at 6-15 m)) - lidar top 6.5 m outside the modelled outline, 4.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.5 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 6.0 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 4.6 m into the 11.1 m crown (nearest 6.5 m from the trunk, at 6-15 m)) - lidar top 6.5 m outside the modelled outline, 4.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.5 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 6.0 would clear it",
+   "r": 6.0
   },
   {
    "id": "t245",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Collaborative Innovation Center: crown-graze (solid geometry 0.9 m into the 2.8 m crown (nearest 1.9 m from the trunk, at 2-9 m)) - lidar top 1.9 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.9 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Collaborative Innovation Center: crown-graze (solid geometry 0.9 m into the 2.8 m crown (nearest 1.9 m from the trunk, at 2-9 m)) - lidar top 1.9 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 1.9 would clear it",
+   "r": 1.9
   },
   {
    "id": "t351",
@@ -253,28 +253,28 @@
   },
   {
    "id": "t1961",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 2.3 m into the 4.8 m crown (nearest 2.5 m from the trunk, at 3-12 m)) - lidar top 2.0 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.5 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.4 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 2.3 m into the 4.8 m crown (nearest 2.5 m from the trunk, at 3-12 m)) - lidar top 2.0 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.5 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 2.4 would clear it",
+   "r": 2.4
   },
   {
    "id": "t1966",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 0.9 m into the 3.2 m crown (nearest 2.3 m from the trunk, at 3-12 m)) - lidar top 1.9 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.3 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.3 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 0.9 m into the 3.2 m crown (nearest 2.3 m from the trunk, at 3-12 m)) - lidar top 1.9 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.3 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 2.3 would clear it",
+   "r": 2.3
   },
   {
    "id": "t1971",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 6.7 m into the 8.1 m crown (nearest 1.4 m from the trunk, at 3-12 m)) - lidar top 0.9 m outside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.4 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.5 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 6.7 m into the 8.1 m crown (nearest 1.4 m from the trunk, at 3-12 m)) - lidar top 0.9 m outside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.4 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 1.5 would clear it",
+   "r": 1.5
   },
   {
    "id": "t1975",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 1.6 m into the 7.8 m crown (nearest 6.2 m from the trunk, at 3-11 m)) - lidar top 6.2 m outside the modelled outline, 7.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.8 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 1.6 m into the 7.8 m crown (nearest 6.2 m from the trunk, at 3-11 m)) - lidar top 6.2 m outside the modelled outline, 7.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.2 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 5.8 would clear it",
+   "r": 5.8
   },
   {
    "id": "t1977",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 0.8 m into the 6.8 m crown (nearest 6.1 m from the trunk, at 3-11 m)) - lidar top 6.1 m outside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.1 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.7 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 0.8 m into the 6.8 m crown (nearest 6.1 m from the trunk, at 3-11 m)) - lidar top 6.1 m outside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.1 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 5.7 would clear it",
+   "r": 5.7
   },
   {
    "id": "t2009",
@@ -308,13 +308,13 @@
   },
   {
    "id": "t387",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-deep (solid geometry 4.2 m into the 7.2 m crown (nearest 3.0 m from the trunk, at 2-10 m)) - lidar top 3.0 m outside the modelled outline, 3.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.0 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.9 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-deep (solid geometry 4.2 m into the 7.2 m crown (nearest 3.0 m from the trunk, at 2-10 m)) - lidar top 3.0 m outside the modelled outline, 3.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.0 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 2.9 would clear it",
+   "r": 2.9
   },
   {
    "id": "t393",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-graze (solid geometry 2.2 m into the 7.8 m crown (nearest 5.6 m from the trunk, at 3-12 m)) - lidar top 5.6 m outside the modelled outline, 6.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.6 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.2 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-graze (solid geometry 2.2 m into the 7.8 m crown (nearest 5.6 m from the trunk, at 3-12 m)) - lidar top 5.6 m outside the modelled outline, 6.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.6 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 5.2 would clear it",
+   "r": 5.2
   },
   {
    "id": "t18",
@@ -328,8 +328,8 @@
   },
   {
    "id": "t1862",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: crown-graze (solid geometry 1.1 m into the 9.0 m crown (nearest 7.8 m from the trunk, at 3-13 m)) - lidar top 7.4 m outside the modelled outline, 7.2 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.8 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 7.2 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: crown-graze (solid geometry 1.1 m into the 9.0 m crown (nearest 7.8 m from the trunk, at 3-13 m)) - lidar top 7.4 m outside the modelled outline, 7.2 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.8 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 7.2 would clear it",
+   "r": 7.2
   },
   {
    "id": "t1901",
@@ -343,8 +343,8 @@
   },
   {
    "id": "t305",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamburg Hall: crown-graze (solid geometry 0.9 m into the 3.1 m crown (nearest 2.2 m from the trunk, at 2-8 m)) - lidar top 0.5 m outside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.2 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamburg Hall: crown-graze (solid geometry 0.9 m into the 3.1 m crown (nearest 2.2 m from the trunk, at 2-8 m)) - lidar top 0.5 m outside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.2 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 2.2 would clear it",
+   "r": 2.2
   },
   {
    "id": "t358",
@@ -393,13 +393,13 @@
   },
   {
    "id": "t1482",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: crown-graze (solid geometry 2.0 m into the 8.4 m crown (nearest 6.4 m from the trunk, at 4-17 m)) - lidar top 6.0 m outside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.4 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.9 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: crown-graze (solid geometry 2.0 m into the 8.4 m crown (nearest 6.4 m from the trunk, at 4-17 m)) - lidar top 6.0 m outside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.4 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 5.9 would clear it",
+   "r": 5.9
   },
   {
    "id": "t1494",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: crown-graze (solid geometry 0.7 m into the 8.5 m crown (nearest 7.8 m from the trunk, at 4-16 m)) - lidar top 7.5 m outside the modelled outline, 8.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.8 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 7.2 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: crown-graze (solid geometry 0.7 m into the 8.5 m crown (nearest 7.8 m from the trunk, at 4-16 m)) - lidar top 7.5 m outside the modelled outline, 8.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.8 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 7.2 would clear it",
+   "r": 7.2
   },
   {
    "id": "t1610",
@@ -428,13 +428,13 @@
   },
   {
    "id": "t1783",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 5.8 m into the 7.7 m crown (nearest 1.9 m from the trunk, at 3-13 m)) - lidar top 1.7 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.9 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 5.8 m into the 7.7 m crown (nearest 1.9 m from the trunk, at 3-13 m)) - lidar top 1.7 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 1.9 would clear it",
+   "r": 1.9
   },
   {
    "id": "t1891",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 3.2 m into the 6.5 m crown (nearest 3.3 m from the trunk, at 2-8 m)) - lidar top 3.0 m outside the modelled outline, 3.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.3 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.2 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 3.2 m into the 6.5 m crown (nearest 3.3 m from the trunk, at 2-8 m)) - lidar top 3.0 m outside the modelled outline, 3.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.3 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 3.2 would clear it",
+   "r": 3.2
   },
   {
    "id": "t1897",
@@ -443,18 +443,18 @@
   },
   {
    "id": "t1931",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 4.6 m into the 6.6 m crown (nearest 2.0 m from the trunk, at 4-16 m)) - lidar top 1.6 m outside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.0 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.0 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 4.6 m into the 6.6 m crown (nearest 2.0 m from the trunk, at 4-16 m)) - lidar top 1.6 m outside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.0 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 2.0 would clear it",
+   "r": 2.0
   },
   {
    "id": "t1933",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-graze (solid geometry 1.7 m into the 6.0 m crown (nearest 4.4 m from the trunk, at 2-7 m)) - lidar top 4.0 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 4.1 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-graze (solid geometry 1.7 m into the 6.0 m crown (nearest 4.4 m from the trunk, at 2-7 m)) - lidar top 4.0 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 4.1 would clear it",
+   "r": 4.1
   },
   {
    "id": "t1953",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 4.4 m into the 8.7 m crown (nearest 4.3 m from the trunk, at 3-13 m)) - lidar top 3.8 m outside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.3 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 4.1 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 4.4 m into the 8.7 m crown (nearest 4.3 m from the trunk, at 3-13 m)) - lidar top 3.8 m outside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.3 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 4.1 would clear it",
+   "r": 4.1
   },
   {
    "id": "t496",
@@ -463,13 +463,13 @@
   },
   {
    "id": "t554",
-   "heroClash": "crown-deep",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Morewood E-Tower: crown-deep (solid geometry 2.1 m into the 4.0 m crown (nearest 1.9 m from the trunk, at 2-7 m)) - lidar top 1.9 m outside the modelled outline, 3.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.9 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Morewood E-Tower: crown-deep (solid geometry 2.1 m into the 4.0 m crown (nearest 1.9 m from the trunk, at 2-7 m)) - lidar top 1.9 m outside the modelled outline, 3.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 1.9 would clear it",
+   "r": 1.9
   },
   {
    "id": "t246",
-   "heroClash": "crown-graze",
-   "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: crown-graze (solid geometry 1.3 m into the 4.8 m crown (nearest 3.5 m from the trunk, at 14-15 m)) - lidar top 3.5 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.5 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.3 would clear it"
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: crown-graze (solid geometry 1.3 m into the 4.8 m crown (nearest 3.5 m from the trunk, at 14-15 m)) - lidar top 3.5 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.5 m from it, top outside the modelled outline); crown shrunk to clear it: r <= 3.3 would clear it",
+   "r": 3.3
   },
   {
    "id": "t1646",

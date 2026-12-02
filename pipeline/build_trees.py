@@ -110,7 +110,7 @@ def apply_overrides(trees, path=OVERRIDES):
         if e.get("remove"):
             removed.add(e["id"])
             continue
-        for key in ("kind", "species", "form"):
+        for key in ("h", "r", "kind", "species", "form"):
             if key in e:
                 t[key] = e[key]
         t.setdefault("edited", "tree_overrides")
