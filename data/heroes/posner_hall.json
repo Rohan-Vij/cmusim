@@ -1,0 +1,52 @@
+{
+  "slug": "posner_hall",
+  "osm": "way/27591241",
+  "name": "Posner Hall",
+  "model": "models/posner_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "north-forecourt",
+      "x": 301.4,
+      "y": -357.9,
+      "heading": 196,
+      "pitch": 18,
+      "alt": 0,
+      "note": "North forecourt: the two end blocks, the recessed centre bay with the arched glazed entrance, the iconic column, the curved fascia and the glazed 4th-floor bridge"
+    },
+    {
+      "name": "tech-st-lawn",
+      "x": 320.0,
+      "y": -438.0,
+      "heading": 330,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Tech St looking north along the main (east) facade: the blank brick ground floor with its door and narrow window, the punched 2nd/3rd floors, the green trellised 1993 cornice and the 2000 4th floor"
+    },
+    {
+      "name": "kraus-campo",
+      "x": 255.2,
+      "y": -398.5,
+      "heading": 120,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Kraus Campo: the west facade, 2nd floor just above the garden grade, cornice brackets and the 4th-floor twin lights"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8887,
+    "roofMedian": 0.04,
+    "tris": 20282,
+    "calls": 9,
+    "kb": 599.2,
+    "iouWaiver": "Lidar-only cells are neighbours and trees the lidar can't separate: Hall of the Arts' wings abutting S/SW, the Tech St street trees, the brick dumpster enclosure at the SE corner (Street View Nov 2024) and the Posner Center terraces; masked IoU 0.980, roof median 0.04 m, 0 model-only cells"
+  },
+  "sources": [
+    "https://www.kmwarch.com/carnegie-mellon-university-graduate-school-of-industrial-administration-posner-hall",
+    "https://schooldesigns.com/Projects/carnegie-mellon-university-posner-hall",
+    "https://www.cmu.edu/enrollment/admission/map/posner.html",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Hand-built: Posner Hall (Tepper School), Kallmann McKinnell & Wood 1993 GSIA addition in buff brick with painted metal windows, cast-stone courses and a green trellised metal cornice; 4th floor added in 2000 (Design Alliance) in pale panel cladding with a glazed bridge over the north entrance; arched entrance and free-standing iconic column on the north forecourt; gabled atrium skylight and mechanical yard on the roof. Hall of the Arts abuts the south face. Massing fitted to the 2024 USGS lidar."
+}

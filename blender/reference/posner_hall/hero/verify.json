@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1237,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.28,
+ "roof_bias_median": -0.04,
+ "iou_lidar": 0.8186,
+ "iou_osm": 0.862,
+ "iou_lidar_tolerant": 0.8887,
+ "cells_lidar_only_beyond_1m": 321,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   255.0,
+   -448.0
+  ],
+  [
+   257.0,
+   -438.0
+  ],
+  [
+   259.0,
+   -444.0
+  ],
+  [
+   260.0,
+   -436.0
+  ],
+  [
+   262.0,
+   -433.0
+  ],
+  [
+   269.0,
+   -454.0
+  ],
+  [
+   275.0,
+   -374.0
+  ],
+  [
+   291.0,
+   -448.0
+  ],
+  [
+   295.0,
+   -436.0
+  ],
+  [
+   298.0,
+   -429.0
+  ],
+  [
+   301.0,
+   -421.0
+  ],
+  [
+   304.0,
+   -410.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 44.87,
+ "dsm_max_in_footprint": 45.34,
+ "worst_cells": [
+  [
+   299.0,
+   -382.0,
+   37.59,
+   38.7
+  ],
+  [
+   265.0,
+   -446.0,
+   37.68,
+   38.41
+  ],
+  [
+   282.0,
+   -404.0,
+   37.59,
+   38.26
+  ],
+  [
+   264.0,
+   -445.0,
+   37.68,
+   38.28
+  ],
+  [
+   292.0,
+   -409.0,
+   38.21,
+   38.78
+  ],
+  [
+   297.0,
+   -388.0,
+   37.59,
+   38.15
+  ],
+  [
+   293.0,
+   -409.0,
+   38.21,
+   38.76
+  ],
+  [
+   298.0,
+   -385.0,
+   37.59,
+   38.14
+  ],
+  [
+   293.0,
+   -407.0,
+   37.59,
+   38.14
+  ],
+  [
+   275.0,
+   -402.0,
+   37.59,
+   38.14
+  ],
+  [
+   279.0,
+   -403.0,
+   37.59,
+   38.11
+  ],
+  [
+   297.0,
+   -389.0,
+   37.59,
+   38.09
+  ],
+  [
+   283.0,
+   -407.0,
+   38.21,
+   38.69
+  ],
+  [
+   278.0,
+   -423.0,
+   37.68,
+   38.15
+  ],
+  [
+   278.0,
+   -436.0,
+   44.87,
+   45.34
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\posner_hall\\ref.json",
+ "iou_waiver": "Lidar-only cells are neighbours and trees the lidar can't separate: Hall of the Arts' wings abutting S/SW, the Tech St street trees, the brick dumpster enclosure at the SE corner (Street View Nov 2024) and the Posner Center terraces; masked IoU 0.980, roof median 0.04 m, 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8887 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "posner_hall",
+ "command": "verify"
+}

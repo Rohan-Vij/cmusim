@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\posner_hall.raw.glb",
+ "objects": 85,
+ "triangles": 20292,
+ "materials": 9,
+ "proxies": {
+  "SHADOW_POSNER_HALL": {
+   "name": "SHADOW_POSNER_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 22,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 324,
+   "usedObjects": 22,
+   "boxedObjects": 0,
+   "tris": 324,
+   "ok": true
+  },
+  "COLLIDER_POSNER_HALL": {
+   "name": "COLLIDER_POSNER_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 85,
+   "usedObjects": 85,
+   "boxedObjects": 0,
+   "parts": 1092,
+   "reliefParts": 675,
+   "droppedFaces": 3104,
+   "trisAfterRelief": 13989,
+   "smallObjects": "relief-dropped",
+   "planarTris": 13989,
+   "tris": 13989,
+   "ok": true
+  }
+ },
+ "kb": 2179.3,
+ "ok": true,
+ "slug": "posner_hall",
+ "command": "export"
+}

@@ -1,0 +1,87 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\posner_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\posner_hall.glb",
+ "inputKb": 2179.3,
+ "kb": 599.2,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 20282,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_CorniceGreen",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 84,
+  "meshes": 81,
+  "primitives": 170,
+  "tris": 20282,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_POSNER_HALL": {
+   "role": "collider",
+   "tris": 13989,
+   "primitives": 1
+  },
+  "SHADOW_POSNER_HALL": {
+   "role": "shadow",
+   "tris": 324,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "(stone plaque by the NE corner of the north front; wording not legible in Street View Nov 2017)"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 107,
+  "punched": 295
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 20282,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 20282,
+   "was": 20282,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_POSNER_HALL",
+   "value": 324,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_POSNER_HALL",
+   "value": 13989,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
