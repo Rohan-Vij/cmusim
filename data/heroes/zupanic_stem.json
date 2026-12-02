@@ -1,0 +1,51 @@
+{
+  "slug": "zupanic_stem",
+  "osm": "way/879491687",
+  "name": "Zupanic Family STEM Center",
+  "model": "models/zupanic_stem.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "neville-st-west",
+      "x": -118.6,
+      "y": 140.9,
+      "heading": 70,
+      "pitch": 10,
+      "alt": 0,
+      "note": "S Neville St head-on: the west face, 3 sections of tall 2-lite window groups (clear / blue bands) split by the two brick bays, the parapet lettering and the L1 lites below the belt course"
+    },
+    {
+      "name": "south-lot",
+      "x": -83.3,
+      "y": 106.7,
+      "heading": 341,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Lower campus from the S end of Neville St: the south face with two window groups, the tall light-glass strip over the glass entrance and white canopy, and the SE tower's plain brick front"
+    },
+    {
+      "name": "east-plaza",
+      "x": -73.6,
+      "y": 152.3,
+      "heading": 260,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Upper-campus plaza: the blue curtain wall between brick piers, the cross on the SE tower, the NE tower's glass slit and the one-storey wing's storefront"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9885,
+    "roofMedian": 0.02,
+    "tris": 4746,
+    "calls": 13,
+    "kb": 169.5
+  },
+  "sources": [
+    "https://pjdick.com/project/central-catholic-high-school-zupancic-family-stem-center",
+    "https://www.stantec.com/en/projects/united-states-projects/c/central-catholic-high-school-zupancic-stem",
+    "https://www.wesa.fm/post/central-catholic-add-stem-academic-building",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: the Zupancic Family STEM Center of Central Catholic High School (Stantec, 2016; OSM spells it 'Zupanic'); not a CMU building. Four-storey red-brick block with tall 2-lite window groups in cast-stone surrounds, a blue curtain wall on the plaza, two brick stair / elevator towers (cross on the SE tower) and a one-storey glazed wing on the upper campus. Lidar-verified massing (OSM outline is ~1.1 m off), facades from Street View (Mar 2025, Nov 2020) and 3D obliques, fixed after an independent review."
+}

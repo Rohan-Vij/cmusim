@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\zupanic_stem.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\zupanic_stem.glb",
+ "inputKb": 585.4,
+ "kb": 169.5,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 4746,
+ "materials": 13,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassBlue",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlassBlue",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 64,
+  "meshes": 64,
+  "primitives": 129,
+  "tris": 4746,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_ZUPANIC_STEM": {
+   "role": "collider",
+   "tris": 3165,
+   "primitives": 1
+  },
+  "SHADOW_ZUPANIC_STEM": {
+   "role": "shadow",
+   "tris": 244,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Rudolph F. Zupancic '50"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "Science\nTechnology\nEngineering\nMath"
+  }
+ ],
+ "glassId": {
+  "prims": 4,
+  "open": 68,
+  "punched": 206
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4746,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4746,
+   "was": 4746,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ZUPANIC_STEM",
+   "value": 244,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ZUPANIC_STEM",
+   "value": 3165,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

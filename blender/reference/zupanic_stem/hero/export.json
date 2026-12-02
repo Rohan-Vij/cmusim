@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\zupanic_stem.raw.glb",
+ "objects": 66,
+ "triangles": 4766,
+ "materials": 13,
+ "proxies": {
+  "SHADOW_ZUPANIC_STEM": {
+   "name": "SHADOW_ZUPANIC_STEM",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 244,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 244,
+   "ok": true
+  },
+  "COLLIDER_ZUPANIC_STEM": {
+   "name": "COLLIDER_ZUPANIC_STEM",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 66,
+   "usedObjects": 66,
+   "boxedObjects": 0,
+   "parts": 346,
+   "reliefParts": 213,
+   "droppedFaces": 692,
+   "trisAfterRelief": 3165,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3165,
+   "tris": 3165,
+   "ok": true
+  }
+ },
+ "kb": 585.4,
+ "ok": true,
+ "slug": "zupanic_stem",
+ "command": "export"
+}

@@ -1,0 +1,105 @@
+{
+ "slug": "zupanic_stem",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\zupanic_stem.blend",
+ "collection": "ZUPANIC_STEM",
+ "children": [
+  "ZUPANIC_STEM_MASSING",
+  "ZUPANIC_STEM_FACADE_W",
+  "ZUPANIC_STEM_WINDOW_DETAIL",
+  "ZUPANIC_STEM_FACADE_S",
+  "ZUPANIC_STEM_FACADE_E",
+  "ZUPANIC_STEM_FACADE_N",
+  "ZUPANIC_STEM_ROOFS"
+ ],
+ "objects": 66,
+ "meshObjects": 66,
+ "triangles": 4766,
+ "materials": 13,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassBlue",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlassBlue",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_GlassBlue",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_SpandrelGlassBlue"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_ZUPANIC_STEM": {
+   "name": "SHADOW_ZUPANIC_STEM",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 244,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 244,
+   "ok": true
+  },
+  "COLLIDER_ZUPANIC_STEM": {
+   "name": "COLLIDER_ZUPANIC_STEM",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 66,
+   "usedObjects": 66,
+   "boxedObjects": 0,
+   "parts": 346,
+   "reliefParts": 213,
+   "droppedFaces": 692,
+   "trisAfterRelief": 3165,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3165,
+   "tris": 3165,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 4766,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ZUPANIC_STEM_MASSING",
+   "ok": true
+  },
+  "SHADOW_ZUPANIC_STEM": {
+   "value": 244,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ZUPANIC_STEM": {
+   "value": 3165,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
