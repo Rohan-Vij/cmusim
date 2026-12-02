@@ -43,10 +43,12 @@ data/overrides.json     → public/models/*.glb                                 
 
 One local frame everywhere: a transverse-Mercator projection centred on the Tepper Quad lawn
 (40.4450 N, 79.9455 W), in metres. The origin never moves. The area of interest (AOI) is a rectangle given as a
-centre + half-extents in `pipeline/config.py` (`AOI_CENTER`, `AOI_HALF`): today x −300…+600, y −560…+280, the main
-campus from Forbes Ave and the Morewood/Fifth residence halls down to Hunt Library, CFA and Margaret Morrison, and
-east past Gesling Stadium to the Hill dorms. The terrain grid adds `rasters.PAD` (40 m) on every side. Lidar comes
-from USGS tiles 17TNE589477 and 17TNE590477 (`fetch_lidar.py` downloads the tiles the AOI touches). AOI-dependent
+centre + half-extents in `pipeline/config.py` (`AOI_CENTER`, `AOI_HALF`): today x −300…+600, y −780…+280, the main
+campus from Forbes Ave and the Morewood/Fifth residence halls down to Hunt Library, CFA and Margaret Morrison,
+east past Gesling Stadium to the Hill dorms, and south into Schenley Park around Flagstaff Hill far enough to hold
+the whole buggy course (Schenley Dr bottoms out at y −705; `data/race/NOTES.md`). The terrain grid adds
+`rasters.PAD` (40 m) on every side. Lidar comes from USGS tiles 17TNE589476, 17TNE589477, 17TNE590476 and
+17TNE590477 (`fetch_lidar.py` downloads the tiles the AOI touches). AOI-dependent
 caches live in `data/raw/<AOI tag>/` (`config.RAW_AOI`), so checkouts on different AOIs share one `data/raw`.
 Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.json` (landscape specs refer to them).
 
@@ -150,6 +152,25 @@ Characters
   `src/characters/geometry.ts`: placeholder pedestrians (two LODs). Today the crowd is created only by the
   perf chunk: `?crowd=N` (with or without `?stress`).
 
+Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
+- `src/race/index.ts`: `installRace(app, {shared, players, spawnBuggy, name})` → `{course, markers, controller,
+  update(dt), showLine(on), botTimeTrial()}`; the course comes from `data/race/course.json` (built by
+  `data/race/build_course.py` from OSM ways + the DEM; sources in `data/race/NOTES.md`).
+- `src/race/core.ts`: pure, dependency-free and Node-importable: `Course` (centre line, widths, sections, checkpoint
+  gates, projection, gate crossing, start grid) and the race rules (`raceKey(course)` = the shared-state key
+  `{initial, validate, apply, maxOpsPerSec, persist}`: lobby, countdown, server-stamped checkpoint timing, finish
+  order, leaderboard, anti-cheat on skipped gates, impossible splits and off-course crossings).
+  `server/keys/race.mjs` registers it on the multiplayer server; `server/keys/race.test.mjs` is its test.
+- `src/race/physics.ts`: pure: `BuggySim` (stand-in gravity-roll buggy), the virtual pushers on the hills
+  (`pusherForce`) and `BotDriver` / `runBot` (deterministic test driver).
+- `src/race/session.ts`: `RaceController`: lobby actions, start grid, countdown hold, checkpoint reporting, HUD,
+  chase camera for the stand-in buggy, `botTimeTrial()`. `src/race/localShared.ts`: `LocalRaceStore`, the offline
+  'race' store (same rules, leaderboard in localStorage). `src/race/hud.ts`: lobby, HUD, splits, countdown (DOM).
+- `src/race/markers.ts`: start / finish gantries with banners, painted lines, gate cones, Chute hay bales and
+  barriers (group `race`; one instanced draw per 64 m cell, shared landscape program).
+  `src/race/mockBuggy.ts`: the stand-in buggy mesh and handle. `src/race/contracts.ts`: local copies of the Phase D
+  interfaces (PlayerState, MovementMode, SharedStateClient, PlayersSource, `spawnBuggy` / `BuggyHandle`).
+
 Dev tools
 - `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
   crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.
@@ -203,7 +224,7 @@ points on any `Object3D`). Nothing scans the scene on a timer.
 
 **C6 Names and measures.** Keep the existing top-level names, because `cmusim.layers()` / `setLayer()`
 attribution matches on them: `terrain`, `buildings`, `model:<osm id>`, `objects`, `streets`, `plants`,
-`trees`, `grass-ring`, `SkyDome`, `Precipitation`, `bridges`, `stress`. Wrap every load or build step in
+`trees`, `grass-ring`, `SkyDome`, `Precipitation`, `bridges`, `stress`, `race`. Wrap every load or build step in
 `performance.measure('cm:<step>')`.
 
 ## Hero buildings
