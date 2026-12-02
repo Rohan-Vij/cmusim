@@ -1,0 +1,107 @@
+{
+ "slug": "fms_building",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\fms_building.blend",
+ "collection": "FMS_BUILDING",
+ "children": [
+  "FMS_BUILDING_MASSING",
+  "FMS_BUILDING_FACADE_WEST",
+  "FMS_BUILDING_SCREEN_DETAIL",
+  "FMS_BUILDING_FACADE_SOUTH",
+  "FMS_BUILDING_FACADE_EAST",
+  "FMS_BUILDING_FACADE_NORTH",
+  "FMS_BUILDING_RAIL_DETAIL",
+  "FMS_BUILDING_ROOF_DETAIL",
+  "FMS_BUILDING_ROOFS"
+ ],
+ "objects": 54,
+ "meshObjects": 54,
+ "triangles": 5238,
+ "materials": 16,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_Paving",
+  "MAT_RailSteel",
+  "MAT_SignPanel",
+  "MAT_SplitFaceBlock",
+  "MAT_SteelTeal",
+  "MAT_Void",
+  "MAT_WhiteSteel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassLight"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_FMS_BUILDING": {
+   "name": "SHADOW_FMS_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 460,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 460,
+   "ok": true
+  },
+  "COLLIDER_FMS_BUILDING": {
+   "name": "COLLIDER_FMS_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 444,
+   "reliefParts": 161,
+   "droppedFaces": 302,
+   "trisAfterRelief": 4579,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4579,
+   "tris": 4579,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 5238,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FMS_BUILDING_MASSING",
+   "ok": true
+  },
+  "SHADOW_FMS_BUILDING": {
+   "value": 460,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FMS_BUILDING": {
+   "value": 4579,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

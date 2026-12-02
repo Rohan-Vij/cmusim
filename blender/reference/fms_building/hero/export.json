@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fms_building.raw.glb",
+ "objects": 54,
+ "triangles": 5238,
+ "materials": 16,
+ "proxies": {
+  "SHADOW_FMS_BUILDING": {
+   "name": "SHADOW_FMS_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 460,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 460,
+   "ok": true
+  },
+  "COLLIDER_FMS_BUILDING": {
+   "name": "COLLIDER_FMS_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 444,
+   "reliefParts": 161,
+   "droppedFaces": 302,
+   "trisAfterRelief": 4579,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4579,
+   "tris": 4579,
+   "ok": true
+  }
+ },
+ "kb": 688.0,
+ "ok": true,
+ "slug": "fms_building",
+ "command": "export"
+}

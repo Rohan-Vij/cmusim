@@ -1,0 +1,170 @@
+{
+ "cells_compared": 272,
+ "roof_residual_median_abs": 0.129,
+ "roof_residual_p95_abs": 0.373,
+ "roof_bias_median": -0.091,
+ "iou_lidar": 0.7105,
+ "iou_osm": 0.5942,
+ "iou_lidar_tolerant": 0.7974,
+ "cells_lidar_only_beyond_1m": 438,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -107.0,
+   -160.0
+  ],
+  [
+   -90.0,
+   -157.0
+  ],
+  [
+   -86.0,
+   -209.0
+  ],
+  [
+   -83.0,
+   -219.0
+  ],
+  [
+   -82.0,
+   -164.0
+  ],
+  [
+   -79.0,
+   -171.0
+  ],
+  [
+   -77.0,
+   -166.0
+  ],
+  [
+   -75.0,
+   -161.0
+  ],
+  [
+   -72.0,
+   -219.0
+  ],
+  [
+   -70.0,
+   -156.0
+  ],
+  [
+   -62.0,
+   -220.0
+  ],
+  [
+   -55.0,
+   -225.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 8.55,
+ "dsm_max_in_footprint": 10.76,
+ "worst_cells": [
+  [
+   -102.0,
+   -175.0,
+   2.2,
+   5.16
+  ],
+  [
+   -67.0,
+   -183.0,
+   -0.19,
+   0.78
+  ],
+  [
+   -106.0,
+   -183.0,
+   7.45,
+   8.31
+  ],
+  [
+   -69.0,
+   -187.0,
+   -0.19,
+   0.55
+  ],
+  [
+   -103.0,
+   -181.0,
+   7.45,
+   8.14
+  ],
+  [
+   -102.0,
+   -181.0,
+   7.45,
+   8.03
+  ],
+  [
+   -69.0,
+   -186.0,
+   0.25,
+   0.82
+  ],
+  [
+   -106.0,
+   -179.0,
+   7.45,
+   8.0
+  ],
+  [
+   -107.0,
+   -180.0,
+   7.45,
+   7.96
+  ],
+  [
+   -67.0,
+   -184.0,
+   0.95,
+   0.46
+  ],
+  [
+   -106.0,
+   -181.0,
+   7.45,
+   7.86
+  ],
+  [
+   -70.0,
+   -207.0,
+   2.33,
+   2.72
+  ],
+  [
+   -66.0,
+   -176.0,
+   -0.19,
+   0.19
+  ],
+  [
+   -68.0,
+   -206.0,
+   3.15,
+   3.52
+  ],
+  [
+   -69.0,
+   -207.0,
+   2.78,
+   3.14
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\fms_building\\ref.json",
+ "iou_waiver": "roof plaza is lidar ground (DSM = DEM), so the largest roof never counts; after the lane-deck and walk-bridge fixes the remaining 438 lidar-only cells are trees on the plaza, along Hamerschlag Dr and around the wing, Scott Hall and CIC/Wean edges inside the 6 m ring, yard sheds and site walls (review: renders/review/lidar_only.json)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7974 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "fms_building",
+ "command": "verify"
+}

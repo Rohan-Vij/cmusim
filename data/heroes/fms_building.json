@@ -1,0 +1,233 @@
+{
+  "slug": "fms_building",
+  "osm": "way/27590940",
+  "name": "Facilities Management Services Building",
+  "model": "models/fms_building.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "hamerschlag-sw",
+      "x": -131.6,
+      "y": -193.9,
+      "heading": 65.5,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Hamerschlag Dr south of the tower: tower with the arched window and the open cooling-tower frame, W road tunnel, NW cooler, yard-road portal under the lane deck"
+    },
+    {
+      "name": "hamerschlag-tunnel",
+      "x": -116.9,
+      "y": -161.6,
+      "heading": 100.5,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Hamerschlag Dr at the W road tunnel: segmental arch, louvre, grey roll-up door, brown roll-up door on the tower N face"
+    },
+    {
+      "name": "east-drive-through",
+      "x": -48.6,
+      "y": -209.1,
+      "heading": 285.5,
+      "pitch": 6,
+      "alt": 0,
+      "note": "east approach: drive-through portal with canopy and the Overhead Clearance sign under the cross gable"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7974,
+    "roofMedian": 0.129,
+    "tris": 5226,
+    "calls": 15,
+    "kb": 206.1,
+    "iouWaiver": "roof plaza is lidar ground (DSM = DEM), so the largest roof never counts; after the lane-deck and walk-bridge fixes the remaining 438 lidar-only cells are trees on the plaza, along Hamerschlag Dr and around the wing, Scott Hall and CIC/Wean edges inside the 6 m ring, yard sheds and site walls (review: renders/review/lidar_only.json)"
+  },
+  "sources": [
+    "blender/fms_building.blend, collection FMS_BUILDING (scripts in blender/reference/fms_building/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024) via blender/reference/fms_building/ref.json",
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf"
+  ],
+  "terrainPatchNeeded": [
+    {
+      "id": "fms_w_tunnel",
+      "note": "FMS Building W road tunnel on Hamerschlag Dr (G u -55.0..-49.2, v -188.2..-180.6, crown -9.0): level road at the street grade (DEM -14.1..-14.26 in front). The 1 m DEM smears the wall into a slope up to the plaza (-4.5) and fills the arch. Polygon runs 1.2 m past the tunnel back and sides inside M_Main.",
+      "mode": "set",
+      "z": -14.15,
+      "polygon": [
+        [
+          -104.79,
+          -166.45
+        ],
+        [
+          -103.35,
+          -166.85
+        ],
+        [
+          -103.64,
+          -167.91
+        ],
+        [
+          -96.9,
+          -169.78
+        ],
+        [
+          -94.17,
+          -159.95
+        ],
+        [
+          -100.92,
+          -158.08
+        ],
+        [
+          -101.21,
+          -159.14
+        ],
+        [
+          -102.65,
+          -158.74
+        ]
+      ]
+    },
+    {
+      "id": "fms_w_doors",
+      "note": "FMS Building grey roll-up door on the W face (v -193.1..-190.1) and the brown roll-up door on the tower N face (u -58.3..-55.3): street grade in front of both instead of the 2 m DEM bank. Inner parts lie in M_Main / M_Tower.",
+      "mode": "min",
+      "z": -13.95,
+      "polygon": [
+        [
+          -109.29,
+          -173.3
+        ],
+        [
+          -103.89,
+          -174.79
+        ],
+        [
+          -101.91,
+          -167.66
+        ],
+        [
+          -107.31,
+          -166.17
+        ]
+      ]
+    },
+    {
+      "id": "fms_yard_road",
+      "note": "FMS Building yard road passage (G v -217.4..-211.8, head -5.2) from the S service yard under the lane deck, the roof walk and the east wing to the E drive-through ('Overhead Clearance 13'9\"'): a plane from -10.6 at the yard to -9.45 at the E portal. Lateral margins 1.3 m into the solids (bottoms <= -11.5).",
+      "mode": "set",
+      "z": [
+        -9.5932,
+        0.04312,
+        -0.01196
+      ],
+      "polygon": [
+        [
+          -80.42,
+          -204.65
+        ],
+        [
+          -55.55,
+          -211.55
+        ],
+        [
+          -53.36,
+          -203.65
+        ],
+        [
+          -78.22,
+          -196.75
+        ]
+      ]
+    },
+    {
+      "id": "fms_e_drive",
+      "note": "FMS Building E drive-through apron under the canopy: road at -9.45 (DEM rises to -9.1).",
+      "mode": "min",
+      "z": -9.45,
+      "polygon": [
+        [
+          -55.26,
+          -210.49
+        ],
+        [
+          -53.33,
+          -211.02
+        ],
+        [
+          -51.73,
+          -205.24
+        ],
+        [
+          -53.66,
+          -204.71
+        ]
+      ]
+    },
+    {
+      "id": "fms_lane_deck",
+      "note": "FMS Building lane deck (M_LaneDeck top -4.42): keeps the DEM (-4.47..-4.6 at its N end) 0.3 m under the deck surface so they cannot z-fight.",
+      "mode": "min",
+      "z": -4.75,
+      "polygon": [
+        [
+          -81.24,
+          -213.24
+        ],
+        [
+          -78.69,
+          -213.95
+        ],
+        [
+          -73.8,
+          -196.32
+        ],
+        [
+          -76.35,
+          -195.61
+        ]
+      ]
+    },
+    {
+      "id": "fms_plaza",
+      "note": "FMS Building roof plaza (M_Main paving -4.40; NW corner rises to -3.34 toward the CIC): the lidar classifies the plaza as ground, so the DEM sits 0-16 cm under the paving and up to 0.86 m over it in the NW corner. Lowered 0.25 m under the paving, polygon = the M_Main outline inset 0.5 m.",
+      "mode": "min",
+      "z": -4.65,
+      "polygon": [
+        [
+          -97.76,
+          -148.58
+        ],
+        [
+          -90.34,
+          -150.64
+        ],
+        [
+          -91.57,
+          -155.07
+        ],
+        [
+          -94.48,
+          -165.15
+        ],
+        [
+          -72.82,
+          -167.32
+        ],
+        [
+          -69.97,
+          -168.12
+        ],
+        [
+          -73.59,
+          -181.17
+        ],
+        [
+          -104.43,
+          -172.62
+        ]
+      ]
+    }
+  ],
+  "note": "Hand-built hero model from blender/fms_building.blend (collection FMS_BUILDING; scripts in blender/reference/fms_building/src/: massing.py, facades.py, patches.py), lidar-verified, replaces the procedural mesh. The east wing (green standing-seam gables, Newell-Simon style; Google Maps pins the Robotics Institute there) is kept in this hero because OSM draws it inside way/27590940 and Newell-Simon's outline stops 5 m east. metrics: roof median 0.129 m, p95 0.373 m, 0 model-only cells; IoU waived because the roof plaza is lidar ground (DSM = DEM) and the remaining lidar-only cells are trees, Scott Hall / CIC / Wean edges and site walls. SHADOW_FMS_BUILDING 460 tris, COLLIDER_FMS_BUILDING 4,579 tris. Open items for integrate: copy the six terrainPatchNeeded entries into data/terrain_patches.json and rebuild the terrain (without them the W road tunnel, the roll-up doors, the yard-road passage under the lane deck / wing and the E drive-through are filled by the smeared 1 m DEM, and the plaza paving z-fights the terrain); SIGN_1 style (dark lettering on the tan wall) could go in data/signs.json."
+}

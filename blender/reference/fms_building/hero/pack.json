@@ -1,0 +1,93 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fms_building.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fms_building.glb",
+ "inputKb": 688,
+ "kb": 206.1,
+ "meshes": 8,
+ "primitives": 15,
+ "tris": 5226,
+ "materials": 15,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_Paving",
+  "MAT_RailSteel",
+  "MAT_SplitFaceBlock",
+  "MAT_SteelTeal",
+  "MAT_Void",
+  "MAT_WhiteSteel"
+ ],
+ "input_": {
+  "nodes": 53,
+  "meshes": 53,
+  "primitives": 125,
+  "tris": 5226,
+  "materials": 15
+ },
+ "proxies": {
+  "COLLIDER_FMS_BUILDING": {
+   "role": "collider",
+   "tris": 4579,
+   "primitives": 1
+  },
+  "SHADOW_FMS_BUILDING": {
+   "role": "shadow",
+   "tris": 460,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "^^Overhead Clearance\n13'9\""
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 16,
+  "punched": 80
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5226,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 15,
+   "was": 15,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5226,
+   "was": 5226,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FMS_BUILDING",
+   "value": 460,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FMS_BUILDING",
+   "value": 4579,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
