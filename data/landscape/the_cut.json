@@ -1049,27 +1049,6 @@
    "offset": 1.6
   },
   {
-   "id": "bench_e0",
-   "type": "bench",
-   "x": 249.0,
-   "y": -131.0,
-   "heading": 286
-  },
-  {
-   "id": "bench_e1",
-   "type": "bench",
-   "x": 243.5,
-   "y": -151.5,
-   "heading": 286
-  },
-  {
-   "id": "bench_e2",
-   "type": "bench",
-   "x": 237.5,
-   "y": -175.0,
-   "heading": 286
-  },
-  {
    "id": "banner_walk_w0",
    "type": "banner",
    "x": 207.96,
