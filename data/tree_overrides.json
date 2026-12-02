@@ -645,6 +645,76 @@
    "id": "t1682",
    "r": 1.5,
    "note": "hero clash with Posner Hall: crown-deep (wall 2.2 m from the trunk); crown shrunk to clear it"
+  },
+  {
+   "id": "t1666",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 7 collider faces above; trunk-in-wall: solid geometry within the 0.16 m trunk radius below the fork; crown-deep: solid geometry 2.3 m into the 2.4 m crown (nearest 0.1 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t1670",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 5 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.6 m into the 1.7 m crown (nearest 0.1 m from the trunk, at 6-22 m)"
+  },
+  {
+   "id": "t1674",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 6-23 m)"
+  },
+  {
+   "id": "t1677",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 5 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 6-24 m)"
+  },
+  {
+   "id": "t1679",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-covered: hero geometry 10.6 m above the trunk base, tree 25.6 m tall; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 6-26 m)"
+  },
+  {
+   "id": "t1684",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): crown-deep: solid geometry 0.9 m into the 1.5 m crown (nearest 0.6 m from the trunk, at 6-22 m)"
+  },
+  {
+   "id": "t1708",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.27 m trunk radius below the fork; crown-deep: solid geometry 4.0 m into the 4.0 m crown (nearest 0.1 m from the trunk, at 4-14 m)"
+  },
+  {
+   "id": "t1715",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-14 m)"
+  },
+  {
+   "id": "t1716",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.21 m trunk radius below the fork; crown-deep: solid geometry 3.0 m into the 3.1 m crown (nearest 0.1 m from the trunk, at 4-14 m)"
+  },
+  {
+   "id": "t1751",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 4.0 m into the 4.0 m crown (nearest 0.1 m from the trunk, at 4-15 m)"
+  },
+  {
+   "id": "t1758",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 2-6 m)"
+  },
+  {
+   "id": "t1785",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.7 m into the 1.8 m crown (nearest 0.1 m from the trunk, at 2-7 m)"
+  },
+  {
+   "id": "t1808",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): crown-deep: solid geometry 1.4 m into the 1.8 m crown (nearest 0.4 m from the trunk, at 2-8 m)"
+  },
+  {
+   "id": "t1820",
+   "remove": true,
+   "note": "hero clash with scaife_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.4 m into the 1.5 m crown (nearest 0.1 m from the trunk, at 2-7 m)"
   }
  ]
 }

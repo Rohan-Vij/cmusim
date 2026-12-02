@@ -33,6 +33,7 @@ don't count. Then rebuild (uv run python build_landscape.py) and run this again 
 """
 import argparse
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -49,6 +50,7 @@ OVERRIDES = ROOT / "data" / "tree_overrides.json"
 PUBLIC = ROOT / "public"
 
 TOL = 0.5          # m of crown inside solid geometry that still passes
+CROWN = 1.12       # broadleaf crown scale the renderer applies to r (used by --fix)
 GRAZE = 0.35       # crown-graze up to this fraction of the crown radius, crown-deep beyond
 STEP = 0.3         # m between sample points on collider triangles
 LIFT = 0.3         # m above the ground where the trunk tests start (floor slabs and paving at grade don't count)
@@ -320,6 +322,7 @@ def main():
     ap.add_argument("--trees", default=str(PUBLIC / "data" / "trees.json"))
     ap.add_argument("--tol", type=float, default=TOL, help="crown tolerance in m (default %(default)s)")
     ap.add_argument("--json", help="write the clash list here")
+    ap.add_argument("--fix", action="store_true", help="write default fixes for unresolved clashes (trunk -> remove, crown -> shrink r)")
     a = ap.parse_args()
     trees = json.loads(Path(a.trees).read_text(encoding="utf-8"))["trees"]
     heroes = load_heroes(set(a.hero) if a.hero else None)
@@ -352,7 +355,48 @@ def main():
           f"{unresolved} unresolved")
     if a.json:
         Path(a.json).write_text(json.dumps(clashes, indent=1, ensure_ascii=False), encoding="utf-8")
+    if a.fix and unresolved:
+        fix_clashes([c for c in clashes if not c["acknowledged"]])
+        print("fixed: now run `uv run python build_landscape.py` and re-check")
     return 1 if unresolved else 0
+
+
+def fix_clashes(clashes):
+    """Default decisions (--fix): any trunk clash -> remove (a return off the building, or a tree the building now
+    occupies); a crown-only clash -> shrink r so the drawn crown (r * CROWN) clears the geometry by TOL, or remove if
+    that leaves less than MIN_R. Trees inside a landscape area are edited in that area's spec, others in
+    data/tree_overrides.json. JSON is written with indent=1 like the hand-edited files."""
+    MIN_R = 1.5
+    by_file = {}
+    for c in clashes:
+        kinds = {f["kind"] for f in c["clashes"]}
+        R = c["r"] * CROWN
+        nearest = min((R - f["depth"] for f in c["clashes"] if "depth" in f), default=None)
+        new_r = None if nearest is None else math.floor((nearest - TOL) / CROWN * 10) / 10
+        why = "; ".join(f"{f['kind']}: {f['detail']}" for f in c["clashes"])
+        if any(k.startswith("trunk") for k in kinds) or new_r is None or new_r < MIN_R:
+            entry = {"id": c["tree"], "remove": True, "note": f"hero clash with {c['hero']} (auto --fix): {why}"}
+        else:
+            entry = {"id": c["tree"], "r": new_r, "note": f"hero clash with {c['hero']} (auto --fix): {why}; crown shrunk"}
+        fname = c["area"].split("(")[-1].rstrip(")") if c.get("area") else None
+        by_file.setdefault(fname, []).append(entry)
+    for fname, entries in by_file.items():
+        path = OVERRIDES if fname is None else ROOT / "data" / "landscape" / fname
+        raw = path.read_text(encoding="utf-8")
+        j = json.loads(raw)
+        if fname is None:
+            have = {e["id"] for e in j.setdefault("trees", [])}
+            j["trees"].extend(e for e in entries if e["id"] not in have)
+        else:
+            t = j.setdefault("trees", {})
+            for e in entries:
+                if e.get("remove"):
+                    t.setdefault("remove", []).append(e["id"])
+                else:
+                    t.setdefault("edit", []).append({"id": e["id"], "r": e["r"], "note": e["note"]})
+        path.write_text(json.dumps(j, indent=1, ensure_ascii=False) + ("\n" if raw.endswith("\n") else ""),
+                        encoding="utf-8", newline="\n")
+        print(f"  {len(entries)} fix(es) -> {path.name}")
 
 
 if __name__ == "__main__":
