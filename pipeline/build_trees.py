@@ -73,7 +73,9 @@ def classify_evergreen(trees):
         idx = kd.query_ball_point([t["x"], t["y"]], r)
         upper = [k for k in idx if hag[k] > 0.4 * t["h"]]
         dens.append(len(upper) / (np.pi * r * r))
-    med = float(np.median(dens))
+    # the reference median comes from the campus block only, so extending the AOI doesn't reclassify campus trees
+    inside = [d for t, d in zip(trees, dens) if in_legacy(t["x"], t["y"])]
+    med = float(np.median(inside or dens))
     for t, d in zip(trees, dens):
         t["density"] = round(d, 1)
         if d > 2.2 * med and t["r"] < 0.35 * t["h"] and t["h"] > 5:
@@ -115,6 +117,18 @@ def assign_ids(trees):
     print(f"tree ids: {matched} kept from data/tree_ids.json, {len(trees) - matched} new (next t{nxt})")
 
 
+# The crown watershed is a global flood: its tie-breaks, and so every crown boundary, depend on the grid's extent.
+# Trees whose top lies in this block (the terrain grid of the campus AOI before the Phase D park extension) are
+# segmented on exactly that block, so growing the AOI never changes the campus trees; the rest of the grid is
+# segmented as a whole. Local frame metres: (x0, y0, x1, y1), whole-metre grid nodes.
+LEGACY_BLOCK = (-340.0, -600.0, 640.0, 320.0)
+
+
+def in_legacy(x, y):
+    x0, y0, x1, y1 = LEGACY_BLOCK
+    return x0 <= x <= x1 and y0 <= y <= y1
+
+
 def main():
     r = rasters.load()
     if "dsm" not in r:
@@ -124,6 +138,36 @@ def main():
     chm[chm < 0] = 0
     blocked = building_mask(xs, ys)
     chm[blocked] = 0
+    x0, y0, x1, y1 = LEGACY_BLOCK
+    ii = np.nonzero((xs >= x0) & (xs <= x1))[0]
+    jj = np.nonzero((ys >= y0) & (ys <= y1))[0]
+    whole = len(ii) == len(xs) and len(jj) == len(ys)
+    if whole or not len(ii) or not len(jj):
+        trees = detect(r, chm, xs, ys)
+    else:
+        sub = np.s_[jj[0]:jj[-1] + 1, ii[0]:ii[-1] + 1]
+        legacy = detect(r, chm[sub], xs[sub[1]], ys[sub[0]])
+        rest = [t for t in detect(r, chm, xs, ys) if not in_legacy(t["x"], t["y"])]
+        # a top just outside the block can be the same tree as one just inside it (edge effects of the filters)
+        edge = [(t["x"], t["y"]) for t in legacy if min(t["x"] - x0, x1 - t["x"], t["y"] - y0, y1 - t["y"]) < 2 * MIN_SEP]
+        rest = [t for t in rest if all(abs(t["x"] - ex) > MIN_SEP or abs(t["y"] - ey) > MIN_SEP for ex, ey in edge)]
+        trees = legacy + rest
+        print(f"trees: {len(legacy)} segmented on the legacy campus block, {len(rest)} outside it")
+    assign_ids(trees)
+    trees.sort(key=lambda t: int(t["id"][1:]))
+    trees = [{"id": t.pop("id"), **t} for t in trees]
+    classify_evergreen(trees)
+    data = {"source": "lidar CHM (USGS 3DEP PA_17County_D24, leaf-off 2024)", "trees": trees}
+    (OUT / "trees.json").write_text(json.dumps(data, separators=(",", ":")))
+    TREES_RAW.parent.mkdir(parents=True, exist_ok=True)
+    TREES_RAW.write_text(json.dumps(data))
+    hs = [t["h"] for t in trees]
+    print(f"trees: {len(trees)} detected (h median {np.median(hs):.1f} m, max {max(hs):.1f} m)")
+    return trees
+
+
+def detect(r, chm, xs, ys):
+    """Tree tops and crown radii on one grid block (chm with buildings masked; xs / ys its node coordinates)."""
     sm = ndimage.gaussian_filter(chm, 0.8)
     peaks = (sm == ndimage.maximum_filter(sm, size=2 * MIN_SEP + 1)) & (sm > MIN_H)
     markers, n = ndimage.label(peaks)
@@ -149,16 +193,6 @@ def main():
         kind = "deciduous"  # refined by classify_evergreen()
         trees.append({"x": round(x, 2), "y": round(y, 2), "h": round(h, 1), "r": round(rad, 1),
                       "z": round(float(rasters.sample(r["dem"], x, y)) - ELEV_OFFSET, 2), "kind": kind})
-    assign_ids(trees)
-    trees.sort(key=lambda t: int(t["id"][1:]))
-    trees = [{"id": t.pop("id"), **t} for t in trees]
-    classify_evergreen(trees)
-    data = {"source": "lidar CHM (USGS 3DEP PA_17County_D24, leaf-off 2024)", "trees": trees}
-    (OUT / "trees.json").write_text(json.dumps(data, separators=(",", ":")))
-    TREES_RAW.parent.mkdir(parents=True, exist_ok=True)
-    TREES_RAW.write_text(json.dumps(data))
-    hs = [t["h"] for t in trees]
-    print(f"trees: {len(trees)} detected (h median {np.median(hs):.1f} m, max {max(hs):.1f} m)")
     return trees
 
 
