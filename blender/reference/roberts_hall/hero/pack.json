@@ -1,0 +1,87 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\roberts_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\roberts_hall.glb",
+ "inputKb": 1310.9,
+ "kb": 357.2,
+ "meshes": 8,
+ "primitives": 15,
+ "tris": 10422,
+ "materials": 15,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_DarkBronze",
+  "MAT_FrameTerracotta",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_RailSteel",
+  "MAT_RoofBrown",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 100,
+  "meshes": 100,
+  "primitives": 210,
+  "tris": 10422,
+  "materials": 15
+ },
+ "proxies": {
+  "COLLIDER_ROBERTS_HALL": {
+   "role": "collider",
+   "tris": 7233,
+   "primitives": 1
+  },
+  "SHADOW_ROBERTS_HALL": {
+   "role": "shadow",
+   "tris": 500,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 3,
+  "open": 16,
+  "punched": 264
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 10422,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 15,
+   "was": 15,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 10422,
+   "was": 10422,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ROBERTS_HALL",
+   "value": 500,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ROBERTS_HALL",
+   "value": 7233,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

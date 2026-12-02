@@ -1,0 +1,52 @@
+{
+  "slug": "roberts_hall",
+  "osm": "way/27590641",
+  "name": "Roberts Engineering Hall",
+  "model": "models/roberts_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "hollow-west",
+      "x": -200,
+      "y": -266,
+      "heading": 106,
+      "pitch": 16,
+      "alt": 0,
+      "note": "Junction Hollow floor west of the building: the full-height buff-brick west front (7 bays, framed top row with terracotta piers), the glazed rotunda drum under its solid light band, the set-back ribbon storey and the white V blades over the atrium prow"
+    },
+    {
+      "name": "hollow-southwest",
+      "x": -188,
+      "y": -332,
+      "heading": 34,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Hollow side, south-west: the south end of the west front, the south pavilion prow and the long run of bays toward the rotunda"
+    },
+    {
+      "name": "north-drive",
+      "x": -158,
+      "y": -226,
+      "heading": 148,
+      "pitch": 25,
+      "alt": 0,
+      "note": "Service drive below Scott Hall: the north-west corner, the north pavilion prow with its twin fan units and the inferred service door"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8445,
+    "roofMedian": 0.083,
+    "tris": 10422,
+    "calls": 15,
+    "kb": 357.2,
+    "iouWaiver": "Hamerschlag Hall's lidar west wall + tower base fill the east 6 m buffer along the whole building (247 cells, its OSM is 2-7 m east of its wall); hollow-side tree canopy (90) and ground-level service strip / north drive / SE equipment-yard walls (53, h < 5 m); neighbour+tree-masked tolerant IoU 0.994, 0 model-only cells (src/classify_cells.py)"
+  },
+  "sources": [
+    "https://sah-archipedia.org/buildings/PA-01-AL43",
+    "https://www.andrew.cmu.edu/user/donnab/georgeroberts.htm",
+    "https://www.andrew.cmu.edu/user/donnab/Robertsdedication.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: George A. Roberts Engineering Hall (Payette Associates, 1993-97, dedicated 19 May 1997), a long buff-brick bar on the Junction Hollow escarpment west of Hamerschlag Hall. Full-height west front with a glazed rotunda drum, set-back ribbon storey under a grey metal roof with a brown ridge band, glazed gable atrium with a V-plan prow and white blades, prow-shaped end pavilions. Lidar-verified massing; facades from Street View (S Neville St) and 3D obliques. Floor levels are estimated from window rows. The north pavilion service door (NW face near the body corner) is inferred: no imagery shows a Roberts entrance. No signs found."
+}

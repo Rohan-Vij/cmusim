@@ -1,0 +1,170 @@
+{
+ "cells_compared": 910,
+ "roof_residual_median_abs": 0.083,
+ "roof_residual_p95_abs": 0.432,
+ "roof_bias_median": -0.08,
+ "iou_lidar": 0.7761,
+ "iou_osm": 0.7953,
+ "iou_lidar_tolerant": 0.8445,
+ "cells_lidar_only_beyond_1m": 382,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -172.0,
+   -315.0
+  ],
+  [
+   -168.0,
+   -316.0
+  ],
+  [
+   -163.0,
+   -283.0
+  ],
+  [
+   -154.0,
+   -245.0
+  ],
+  [
+   -139.0,
+   -318.0
+  ],
+  [
+   -134.0,
+   -298.0
+  ],
+  [
+   -130.0,
+   -291.0
+  ],
+  [
+   -128.0,
+   -294.0
+  ],
+  [
+   -127.0,
+   -285.0
+  ],
+  [
+   -126.0,
+   -282.0
+  ],
+  [
+   -125.0,
+   -277.0
+  ],
+  [
+   -124.0,
+   -260.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 17.2,
+ "dsm_max_in_footprint": 34.22,
+ "worst_cells": [
+  [
+   -146.0,
+   -278.0,
+   13.42,
+   14.31
+  ],
+  [
+   -149.0,
+   -303.0,
+   12.25,
+   12.98
+  ],
+  [
+   -151.0,
+   -310.0,
+   12.26,
+   12.98
+  ],
+  [
+   -149.0,
+   -302.0,
+   12.31,
+   13.0
+  ],
+  [
+   -150.0,
+   -306.0,
+   12.29,
+   12.96
+  ],
+  [
+   -140.0,
+   -258.0,
+   12.25,
+   12.92
+  ],
+  [
+   -147.0,
+   -295.0,
+   12.3,
+   12.95
+  ],
+  [
+   -149.0,
+   -289.0,
+   12.16,
+   12.78
+  ],
+  [
+   -152.0,
+   -313.0,
+   12.3,
+   12.92
+  ],
+  [
+   -142.0,
+   -265.0,
+   12.29,
+   12.91
+  ],
+  [
+   -138.0,
+   -251.0,
+   12.27,
+   12.88
+  ],
+  [
+   -141.0,
+   -276.0,
+   12.12,
+   12.73
+  ],
+  [
+   -135.0,
+   -253.0,
+   12.21,
+   12.81
+  ],
+  [
+   -137.0,
+   -260.0,
+   12.23,
+   12.8
+  ],
+  [
+   -133.0,
+   -281.0,
+   12.85,
+   13.41
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\roberts_hall\\ref.json",
+ "iou_waiver": "Hamerschlag Hall's lidar west wall + tower base fill the east 6 m buffer along the whole building (247 cells, its OSM is 2-7 m east of its wall); hollow-side tree canopy (90) and ground-level service strip / north drive / SE equipment-yard walls (53, h < 5 m); neighbour+tree-masked tolerant IoU 0.994, 0 model-only cells (src/classify_cells.py)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8445 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "roberts_hall",
+ "command": "verify"
+}

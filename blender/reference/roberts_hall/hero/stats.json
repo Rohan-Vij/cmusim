@@ -1,0 +1,104 @@
+{
+ "slug": "roberts_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\roberts_hall.blend",
+ "collection": "ROBERTS_HALL",
+ "children": [
+  "ROBERTS_HALL_MASSING",
+  "ROBERTS_HALL_FACADE_WEST",
+  "ROBERTS_HALL_WINDOW_DETAIL",
+  "ROBERTS_HALL_FACADE_ROTUNDA",
+  "ROBERTS_HALL_FACADE_NORTH",
+  "ROBERTS_HALL_FACADE_SOUTH",
+  "ROBERTS_HALL_FACADE_EAST",
+  "ROBERTS_HALL_ROOF_DETAIL"
+ ],
+ "objects": 100,
+ "meshObjects": 100,
+ "triangles": 10422,
+ "materials": 15,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_DarkBronze",
+  "MAT_FrameTerracotta",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_RailSteel",
+  "MAT_RoofBrown",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_AtriumGlass",
+  "MAT_Glass",
+  "MAT_GlassLight"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_ROBERTS_HALL": {
+   "name": "SHADOW_ROBERTS_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 500,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 500,
+   "ok": true
+  },
+  "COLLIDER_ROBERTS_HALL": {
+   "name": "COLLIDER_ROBERTS_HALL",
+   "budget": 8000,
+   "source": "render-minus-relief",
+   "sourceObjects": 100,
+   "usedObjects": 100,
+   "boxedObjects": 0,
+   "parts": 1155,
+   "reliefParts": 534,
+   "droppedFaces": 1565,
+   "trisAfterRelief": 7233,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7233,
+   "tris": 7233,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 10422,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ROBERTS_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_ROBERTS_HALL": {
+   "value": 500,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ROBERTS_HALL": {
+   "value": 7233,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
