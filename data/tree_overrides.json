@@ -735,6 +735,26 @@
    "id": "t1462",
    "remove": true,
    "note": "hero clash with hall_of_the_arts (auto --fix): trunk-covered: hero geometry 4.1 m above the trunk base, tree 14.5 m tall; trunk-in-wall: solid geometry within the 0.54 m trunk radius below the fork; crown-deep: solid geometry 8.0 m into the 8.1 m crown (nearest 0.1 m from the trunk, at 4-14 m)"
+  },
+  {
+   "id": "t1772",
+   "remove": true,
+   "note": "hero clash with ansys_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.8 m into the 3.9 m crown (nearest 0.1 m from the trunk, at 5-19 m)"
+  },
+  {
+   "id": "t1806",
+   "remove": true,
+   "note": "hero clash with ansys_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.8 m into the 3.9 m crown (nearest 0.1 m from the trunk, at 5-19 m)"
+  },
+  {
+   "id": "t1813",
+   "remove": true,
+   "note": "hero clash with ansys_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 4.1 m into the 4.1 m crown (nearest 0.0 m from the trunk, at 5-19 m)"
+  },
+  {
+   "id": "t1853",
+   "remove": true,
+   "note": "hero clash with ansys_hall (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.14 m trunk radius below the fork; crown-deep: solid geometry 2.0 m into the 2.0 m crown (nearest 0.0 m from the trunk, at 2-7 m)"
   }
  ]
 }
