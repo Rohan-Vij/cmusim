@@ -89,22 +89,30 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   const [fence] = await Promise.all([fencePromise, preload]);
 
   // ---- race mode, with real buggies on the grid
+  // while the race owns the buggy, E doesn't get out (R -> Leave does) and the HUD shows the race keys
+  const raceLock = {
+    toast: 'In a race: press R and Leave to get out',
+    keys: 'A/D steer  S/Space brake  C camera  R lobby / leave  (the pushers push on the hills)',
+  };
   const spawnBuggy = (at: THREE.Vector3, headingDeg: number): RaceBuggy => {
     const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG)!;
     const body = h.body;
     const state = { position: body.pos, velocity: new THREE.Vector3(), speed: 0 };
+    const release = () => { if (buggies.exitLock === raceLock && (!buggies.driving || buggies.driving === h)) buggies.exitLock = null; };
     return {
       object: h.visual.root,
       getState: () => { state.speed = Math.abs(body.v); body.velocity(state.velocity); return state; },
       place: (p, hd) => { body.place(p.x, p.z, -hd * DEG, buggies.world); h.visual.sync(body); },
       enter: () => {
-        if (buggies.driving && buggies.driving !== h) buggies.exit();
+        if (buggies.driving && buggies.driving !== h) { buggies.exitLock = null; buggies.exit(); }
         if (buggies.driving !== h) buggies.enter(h);
+        if (buggies.driving === h) buggies.exitLock = raceLock;
       },
-      exit: () => { if (buggies.driving === h) buggies.exit(); },
+      exit: () => { release(); if (buggies.driving === h) buggies.exit(); },
       hold: (on) => { body.held = on; if (!on) body.wake(); },
-      push: (n) => { body.pushForce = n; },
-      dispose: () => h.remove(),
+      // the pushers push a driven buggy only, never an empty one
+      push: (n) => { body.pushForce = buggies.driving === h ? n : 0; },
+      dispose: () => { release(); h.remove(); },
     };
   };
   const race = raceMod.installRace({ scene, camera, terrain, player }, {

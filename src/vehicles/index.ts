@@ -84,6 +84,11 @@ export class BuggySystem {
   driving: Buggy | null = null;
   /** last spawn attempt */
   lastPlacement: Placement | null = null;
+  /**
+   * set by whoever owns the ride (race mode): E doesn't get out, it shows `toast`; the HUD shows `keys` instead of
+   * the free-drive keys. exit() still works (the owner leaves through it).
+   */
+  exitLock: { toast: string; keys: string } | null = null;
 
   private readonly opts: BuggySystemOptions;
   private readonly bodies: BuggyBody[] = [];
@@ -124,7 +129,7 @@ export class BuggySystem {
     if (opts.players) this.remote.attach(opts.players);
     const host = opts.host;
     if (host?.registerMode) host.registerMode(this.mode);
-    this.mode.onRequestExit = () => this.exit();
+    this.mode.onRequestExit = () => this.requestExit();
     this.mode.interactExits = opts.keys === false;
     if (opts.keys !== false) this.listenKeys();
     this.on('cmusim:warmup', (e) => this.onWarmup((e as CustomEvent).detail?.phase));
@@ -273,6 +278,14 @@ export class BuggySystem {
     return true;
   }
 
+  /** E while driving: get out, unless a race owns the buggy (then say how to leave instead) */
+  requestExit(): boolean {
+    if (!this.driving) return false;
+    if (this.exitLock) { this.toast(this.exitLock.toast, 3000); return false; }
+    this.exit();
+    return true;
+  }
+
   exit() {
     const b = this.driving;
     if (!b) return;
@@ -367,7 +380,7 @@ export class BuggySystem {
       this.keys.add(e.code);
       if (e.repeat) return;
       if (e.code === spawnKey) this.spawnInFront();
-      else if (e.code === 'KeyE') { if (this.driving) this.exit(); else this.enterNearest(); }
+      else if (e.code === 'KeyE') { if (this.driving) this.requestExit(); else this.enterNearest(); }
       else if (e.code === 'KeyC' && this.driving) this.mode.view = this.mode.view === 'chase' ? 'driver' : 'chase';
     });
     this.on('keyup', (e) => this.keys.delete((e as KeyboardEvent).code));
@@ -417,7 +430,7 @@ export class BuggySystem {
       const kmh = Math.abs(b.v) * 3.6;
       const state = b.tipped ? (Math.abs(b.v) < 0.3 ? 'TIPPED: Space to stand it up' : 'TIPPED') : !b.grounded ? 'airborne' : b.events.scrape > 0 ? 'scraping' : '';
       const text = `${b.spec.name}  ${kmh.toFixed(0).padStart(3)} km/h ${(kmh / 1.609).toFixed(0).padStart(3)} mph` +
-        `${state ? `  [${state}]` : ''}  |  W push  S/Space brake  A/D steer  C camera  E get out`;
+        `${state ? `  [${state}]` : ''}  |  ${this.exitLock?.keys ?? 'W push  S/Space brake  A/D steer  C camera  E get out'}`;
       if (this.hud.textContent !== text) this.hud.textContent = text;
     } else if (!this.driving && this.buggies.length && this.nearest()) {
       if (this.toastEl && (this.toastEl.hidden || now > this.toastUntil - 2000)) this.toast(this.nearest()!.body.tipped ? 'E to stand the buggy up' : 'E to get in', 400);

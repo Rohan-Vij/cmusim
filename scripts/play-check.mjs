@@ -382,9 +382,19 @@ try {
       return { phase: rc.phase, held: c.buggies.driving?.body.held, maxV: Math.round(maxV * 10) / 10, next: rc.next };
     });
     check('race: after the go the buggy is released and pushed off the line', go.phase === 'racing' && go.held === false && go.maxV > 2, go);
+    // E mid-race doesn't drop the player out of the race buggy; the buggy HUD shows the race keys
+    const eMid = await a.evaluate(() => {
+      const c = window.cmusim;
+      dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e' }));
+      dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' }));
+      c.__step(30);
+      const hud = document.getElementById('buggy-hud')?.textContent ?? '', toast = document.getElementById('buggy-toast')?.textContent ?? '';
+      return { mode: c.player.modeId, phase: c.race.controller.phase, driving: !!c.buggies.driving, hud: hud.slice(-80), toast };
+    });
+    check('race: E mid-race keeps the player in the buggy and says how to leave', eMid.mode === 'drive' && eMid.driving && eMid.phase === 'racing' && /R/.test(eMid.toast) && !/E get out/.test(eMid.hud), eMid);
     await Promise.all([a, b].map((pg) => pg.evaluate(() => window.cmusim.race.controller.leave())));
-    const left = await a.evaluate(() => ({ mode: window.cmusim.player.modeId, buggies: window.cmusim.buggies.buggies.length }));
-    check('race: leaving puts the player back on foot', left.mode === 'walk', left);
+    const left = await a.evaluate(() => ({ mode: window.cmusim.player.modeId, buggies: window.cmusim.buggies.buggies.length, lock: !!window.cmusim.buggies.exitLock }));
+    check('race: leaving puts the player back on foot (and E gets out of buggies again)', left.mode === 'walk' && !left.lock, left);
     const progsB = await b.evaluate(() => ({ atReady: window.cmusim.programsAtReady, now: window.cmusim.renderer.info.programs.length, late: window.cmusim.__newProgs() }));
     check('programs: remote webs and remote buggies compile nothing after load', progsB.now === progsB.atReady, progsB);
     await B.page.close();
