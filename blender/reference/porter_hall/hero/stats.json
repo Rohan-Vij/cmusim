@@ -1,0 +1,104 @@
+{
+ "slug": "porter_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\porter_hall.blend",
+ "collection": "PORTER_HALL",
+ "children": [
+  "PORTER_HALL_MASSING",
+  "PORTER_HALL_FACADE_SOUTH",
+  "PORTER_HALL_EAVE_DETAIL",
+  "PORTER_HALL_FACADE_WEST",
+  "PORTER_HALL_FACADE_EAST",
+  "PORTER_HALL_ENTRANCE_DETAIL",
+  "PORTER_HALL_FACADE_NORTH",
+  "PORTER_HALL_ROOFS",
+  "PORTER_HALL_FRIEZE_DETAIL",
+  "PORTER_HALL_FACADE_COURT"
+ ],
+ "objects": 155,
+ "meshObjects": 155,
+ "triangles": 26588,
+ "materials": 12,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_CopperPatina",
+  "MAT_CreamBrick",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_SignDark",
+  "MAT_SkylightGlass",
+  "MAT_TerraCotta",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_PORTER_HALL": {
+   "name": "SHADOW_PORTER_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 30,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 422,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 422,
+   "ok": true
+  },
+  "COLLIDER_PORTER_HALL": {
+   "name": "COLLIDER_PORTER_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 155,
+   "usedObjects": 155,
+   "boxedObjects": 0,
+   "parts": 2115,
+   "reliefParts": 1332,
+   "droppedFaces": 5779,
+   "trisAfterRelief": 14979,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14979,
+   "tris": 14979,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 26588,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PORTER_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_PORTER_HALL": {
+   "value": 422,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PORTER_HALL": {
+   "value": 14979,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

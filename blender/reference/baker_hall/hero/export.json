@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\baker_hall.raw.glb",
+ "objects": 206,
+ "triangles": 32010,
+ "materials": 12,
+ "proxies": {
+  "SHADOW_BAKER_HALL": {
+   "name": "SHADOW_BAKER_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 36,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 988,
+   "usedObjects": 36,
+   "boxedObjects": 0,
+   "tris": 988,
+   "ok": true
+  },
+  "COLLIDER_BAKER_HALL": {
+   "name": "COLLIDER_BAKER_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 206,
+   "usedObjects": 206,
+   "boxedObjects": 0,
+   "parts": 3994,
+   "reliefParts": 1522,
+   "droppedFaces": 4579,
+   "trisAfterRelief": 22775,
+   "smallObjects": "upper decimated",
+   "planarTris": 22775,
+   "partSteps": [],
+   "walkZoneTris": 4087,
+   "upperTris": 11208,
+   "walkZoneM": 4.5,
+   "tris": 15295,
+   "ok": true
+  }
+ },
+ "kb": 3365.4,
+ "ok": true,
+ "slug": "baker_hall",
+ "command": "export"
+}

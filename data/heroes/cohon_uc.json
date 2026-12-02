@@ -1,0 +1,58 @@
+{
+  "slug": "cohon_uc",
+  "osm": "way/27574394",
+  "name": "Cohon University Center",
+  "model": "models/cohon_uc.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "the-cut-loggia",
+      "x": 230.7,
+      "y": -145.1,
+      "heading": 99,
+      "pitch": 8,
+      "alt": 0,
+      "note": "The Cut lawn west of the long bar: the 19-bay walk-through loggia (piers flush with the upper wall, shops and doors in shadow on the back wall), the attic windows and the north pavilion gable to the left"
+    },
+    {
+      "name": "forbes-entrance",
+      "x": 311.5,
+      "y": -67.6,
+      "heading": 159,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Forbes Ave sidewalk at the NW corner of the 2016 addition: the black box on dark columns over the recessed ground floor, the grey stone west face with its recessed window, the stone-panel portal and the glass box behind it"
+    },
+    {
+      "name": "merson-courtyard",
+      "x": 264.9,
+      "y": -233.2,
+      "heading": 16,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Merson Courtyard mouth looking north: the two buff wings with the green bay windows, the glazed portal under the rotunda drum"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9253,
+    "roofMedian": 0.05,
+    "tris": 25272,
+    "calls": 16,
+    "kb": 719.9,
+    "iouWaiver": "all lidar-only cells are tree crowns outside the OSM outline (Cut tree row, south / east belts, Forbes street trees, Merson Courtyard) and a few service-court vehicles; IoU excluding trees ~0.999; the Cut loggia now sits on the crisp lidar roof edge (u 289.4, eave lip 289.1) instead of over tree-row cells"
+  },
+  "sources": [
+    "https://sah-archipedia.org/buildings/PA-01-AL43",
+    "https://www.cmu.edu/cohon-university-center/about/",
+    "https://machado-silvetti.com/posts/carnegie-mellon",
+    "https://www.architectmagazine.com/?p=28450",
+    "https://commons.wikimedia.org/wiki/File:Carnegie_Mellon_Cohon_University_Center_2016_main_entrance.jpg (Dllu, CC BY-SA 4.0)",
+    "https://commons.wikimedia.org/wiki/File:Carnegie_Mellon_Cohon_University_Center_2016.jpg (Dllu, CC BY-SA 4.0)",
+    "https://commons.wikimedia.org/wiki/File:Jared_Cohon_University_Center_at_Carnegie_Mellon_University.JPG (Dllu)",
+    "https://commons.wikimedia.org/wiki/File:University_Center.JPG",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/cohon_uc/ref.json",
+    "blender/cohon_uc.blend, collection COHON_UC (scripts in blender/reference/cohon_uc/src: massing.py, facades.py; NOTES.md, REVIEW.md)"
+  ],
+  "note": "Hand-built hero: Jared L. Cohon University Center (Michael Dennis with UDA Architects, 1996; Forbes addition by Machado Silvetti, 2016). Buff-brick west bar on the Cut with a 19-bay walk-through giant-order loggia between two gabled pavilions with arcaded long faces; rotunda drum over Merson Courtyard with a sawtooth louvre well; Wiegand Gymnasium hip roof with clerestories; McConomy Auditorium; SE (Rangos) block with tall windows and a ridge clerestory; dark-steel 2016 addition with a grey-stone portal and west face on Forbes. Lidar-verified massing; facades from Street View and published photos."
+}

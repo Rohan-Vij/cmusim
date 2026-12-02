@@ -1,0 +1,89 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\porter_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\porter_hall.glb",
+ "inputKb": 2689.3,
+ "kb": 718.3,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 26578,
+ "materials": 11,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_CopperPatina",
+  "MAT_CreamBrick",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_TerraCotta",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 154,
+  "meshes": 153,
+  "primitives": 314,
+  "tris": 26578,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_PORTER_HALL": {
+   "role": "collider",
+   "tris": 14979,
+   "primitives": 1
+  },
+  "SHADOW_PORTER_HALL": {
+   "role": "shadow",
+   "tris": 422,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Porter Hall\n^4815 Frew St."
+  }
+ ],
+ "glassId": {
+  "prims": 3,
+  "open": 242,
+  "punched": 10464
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 26578,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 26578,
+   "was": 26578,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_PORTER_HALL",
+   "value": 422,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_PORTER_HALL",
+   "value": 14979,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

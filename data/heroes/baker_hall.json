@@ -1,0 +1,52 @@
+{
+  "slug": "baker_hall",
+  "osm": "way/27590907",
+  "name": "Baker Hall",
+  "model": "models/baker_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "east-entrance",
+      "x": 122.8,
+      "y": -410.9,
+      "heading": 285,
+      "pitch": 8,
+      "alt": 0,
+      "note": "east plaza facing Hunt Library side: pedimented frontispiece, two-storey round-arched entrance at plaza grade, paired windows, the Baker Hall plaque"
+    },
+    {
+      "name": "mall-courtyard",
+      "x": 20.4,
+      "y": -341.7,
+      "heading": 195,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Mall courtyard between N1 and N2: wing end bays (arched upper row), the bar wall with three window rows, the courtyard door and the green bracketed cornice"
+    },
+    {
+      "name": "frew-st-s3",
+      "x": 62,
+      "y": -452,
+      "heading": 10,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Frew St facing the later S3 wing: red-brick base storey, two rows of wide 3-light windows, the ribbon top storey under the thin flat eave; the pavilion's south projection and yard skylights to the right"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8235,
+    "roofMedian": 0.097,
+    "tris": 32000,
+    "calls": 11,
+    "kb": 949.6,
+    "iouWaiver": "Mall and Frew St tree canopy (979 tree cells + dense crowns beyond the wing ends, DSM 31-39 m above 30-34 m wing roofs) and grade-level courtyard terraces/areaways fill the 6 m buffer; tree+neighbour-masked tolerant IoU 0.973, 0 model-only cells (src/classify_cells.py, endorsed by the independent review)"
+  },
+  "sources": [
+    "https://www.hmdb.org/m.asp?m=263375",
+    "https://digitalcollections.library.cmu.edu/node/91293",
+    "https://www.cmu.edu/university-press/news-events/henry-hornbostel-journals",
+    "https://sah-archipedia.org/buildings/PA-01-AL43"
+  ],
+  "note": "Palmer & Hornbostel, 1914/1919. Massing follows the 2024 lidar (OSM outline sits ~6 m east); west party wall with Porter Hall at G u 68.6. Porter's procedural/hero volume overlaps u 68.6-76.4 (check at integrate)."
+}

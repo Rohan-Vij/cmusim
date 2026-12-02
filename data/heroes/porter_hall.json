@@ -1,0 +1,52 @@
+{
+  "slug": "porter_hall",
+  "osm": "way/27549961",
+  "name": "Porter Hall",
+  "model": "models/porter_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "frew-st-front",
+      "x": -73.5,
+      "y": -406.9,
+      "heading": 15,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Across Frew St on the spine's axis: the 4815 Frew St front with the twin stair flights, landing door, lamp standards, two window rows and the Greek-key frieze under the bracketed eave"
+    },
+    {
+      "name": "frew-st-west",
+      "x": -107.2,
+      "y": -399.9,
+      "heading": 65,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Frew St below the hollow end: the west wing's 11 arched top-storey bays over the main storey, the spine front and stair beyond"
+    },
+    {
+      "name": "north-court",
+      "x": -52.6,
+      "y": -312.0,
+      "heading": 204,
+      "pitch": 15,
+      "alt": 0,
+      "note": "From the court east of Hamerschlag: the north wing end (3 arches over 2 windows and a door), the pyramid-roofed pavilion over the skylit roof terrace, the bronze-gridded flat range to Baker"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8691,
+    "roofMedian": 0.113,
+    "tris": 26578,
+    "calls": 11,
+    "kb": 718.3,
+    "iouWaiver": "lidar-only cells are Baker Hall's taller block east of the shared party wall (u 68.35; the OSM outline overlaps it by 8 m), ANSYS Hall and tree crowns (north service yard, the court between Porter's east wing and Baker); Porter-only IoU ~0.99 (src/iou_cells.py), model-only cells 0"
+  },
+  "sources": [
+    "https://www.cmu.edu/enrollment/admission/map/porter.html",
+    "https://cee.engineering.cmu.edu/news/2021/09/28-70th-anniversary-porter-hall.html",
+    "https://sah-archipedia.org/buildings/PA-01-AL43",
+    "USGS 3DEP PA_17County_D24 lidar (2024), via blender/reference/porter_hall/ref.json"
+  ],
+  "note": "Hand-built hero: Porter Hall, built as Industries Hall (Palmer & Hornbostel, 1905-06; west end renamed Porter Hall in 1951), the west end of the Baker-Porter range on Frew St. Pale cream brick, light grey standing-seam hipped roofs with deep bracketed eaves and green copper fascias, a tall central spine with the Frew St stair front, a pyramid-roofed pavilion on the Junction Hollow side, and a flat range to the shared party wall with Baker Hall (u 68.35 in the lane grid; Baker is a separate hero). Lidar-verified massing; the OSM outline is ~5 m short at the hollow end and runs ~8 m into Baker, so iou_osm is ~0.77 by design. Hand-offs: the OSM outline of ANSYS Hall (way/1001941217) overlaps Porter's north link strip by ~3 m (v -375.8..-372.6), so its procedural mesh may clip into the strip; the 1.5 m steps/retaining wall with a green railing between the east wing and Baker (lidar 17.3, review defect 6) is left to the landscape-area skill."
+}

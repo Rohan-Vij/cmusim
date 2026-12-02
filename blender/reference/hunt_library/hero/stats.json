@@ -1,0 +1,96 @@
+{
+ "slug": "hunt_library",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\hunt_library.blend",
+ "collection": "HUNT_LIBRARY",
+ "children": [
+  "HUNT_LIBRARY_MASSING",
+  "HUNT_LIBRARY_FACADE_SOUTH",
+  "HUNT_LIBRARY_FACADE_NORTH",
+  "HUNT_LIBRARY_FACADE_WEST",
+  "HUNT_LIBRARY_FACADE_EAST",
+  "HUNT_LIBRARY_ROOFS",
+  "HUNT_LIBRARY_GLAZING_DETAIL",
+  "HUNT_LIBRARY_ROOF_DETAIL"
+ ],
+ "objects": 41,
+ "meshObjects": 41,
+ "triangles": 8184,
+ "materials": 8,
+ "materialNames": [
+  "MAT_AluminiumPanel",
+  "MAT_Concrete",
+  "MAT_CortenSteel",
+  "MAT_GlassTeal",
+  "MAT_MetalPanelDark",
+  "MAT_RoofMembrane",
+  "MAT_RoofMetal",
+  "MAT_SpandrelGlass"
+ ],
+ "glassMaterials": [
+  "MAT_GlassTeal",
+  "MAT_SpandrelGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_HUNT_LIBRARY": {
+   "name": "SHADOW_HUNT_LIBRARY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 13,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 164,
+   "usedObjects": 13,
+   "boxedObjects": 0,
+   "tris": 164,
+   "ok": true
+  },
+  "COLLIDER_HUNT_LIBRARY": {
+   "name": "COLLIDER_HUNT_LIBRARY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 41,
+   "usedObjects": 41,
+   "boxedObjects": 0,
+   "parts": 839,
+   "reliefParts": 336,
+   "droppedFaces": 1330,
+   "trisAfterRelief": 5520,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5520,
+   "tris": 5520,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 8184,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "HUNT_LIBRARY_MASSING",
+   "ok": true
+  },
+  "SHADOW_HUNT_LIBRARY": {
+   "value": 164,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_HUNT_LIBRARY": {
+   "value": 5520,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
