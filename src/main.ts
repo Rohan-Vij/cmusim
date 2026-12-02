@@ -15,6 +15,7 @@ import { lightHeroBuilding } from './render/archLighting';
 import { RenderPipeline } from './render/pipeline';
 import { Terrain } from './terrain';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
+import { panels } from './ui/panels';
 
 /**
  * Boot shell. Order matters for load time:
@@ -282,7 +283,14 @@ async function main() {
   if (bench) boot.log('bench', `${bench.seconds.toFixed(0)} s camera path | ${params.get('weather')} ${params.get('time')} | results in window.cmusim.benchResult`);
   overlay.addEventListener('click', () => player.controls.lock());
   player.controls.addEventListener('lock', () => (overlay.hidden = true));
-  player.controls.addEventListener('unlock', () => { overlay.hidden = false; boot.paused(); });
+  // a panel that takes the mouse (weather, race lobby, full map, feedback) unlocks on purpose: not a pause
+  player.controls.addEventListener('unlock', () => { if (panels.any()) { overlay.hidden = true; return; } overlay.hidden = false; boot.paused(); });
+  panels.onAllClosed = () => {
+    if (player.controls.isLocked) return;
+    player.controls.lock();
+    // refused without a user gesture (e.g. a panel closed by Esc): fall back to the pause screen, which re-locks on click
+    setTimeout(() => { if (!player.controls.isLocked && !panels.any()) { overlay.hidden = false; boot.paused(); } }, 250);
+  };
   addEventListener('keydown', (e) => {
     if (e.code === 'Backquote') void loadDebug().then((d) => d.toggle());
     if (e.code === 'KeyF') player.fly = !player.fly;

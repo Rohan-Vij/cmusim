@@ -1,3 +1,4 @@
+import { panels } from './panels';
 import type { BridgeDeck } from '../bridges';
 import { loadAll, type Building, type GroundFeature, type Landscape, type Meta, type Streets, type XY } from '../data';
 import type { PlayersSource, RemotePlayer } from '../net/types';
@@ -328,6 +329,7 @@ export class Minimap {
     if (this.fullOpen) return;
     this.fullOpen = true;
     this.full.hidden = false;
+    panels.set('map', true);
     if (this.opts.onFullMap) this.opts.onFullMap(true); else this.app.player.controls?.unlock?.();
     this.resizeFull();
     if (!this.viewSet) this.fit();
@@ -342,6 +344,7 @@ export class Minimap {
     this.full.hidden = true;
     this.setHover(null);
     this.drag = null;
+    panels.set('map', false); // Esc (relock false): main.ts falls back to the pause screen if the lock is refused
     if (this.opts.onFullMap) this.opts.onFullMap(false); else if (relock) this.app.player.controls?.lock?.();
     this.forceDraw = true;
   }

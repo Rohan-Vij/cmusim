@@ -1,3 +1,4 @@
+import { panels } from '../ui/panels';
 import { fmtTime, type LeaderEntry, type Race, type Racer } from './core';
 
 /**
@@ -164,6 +165,7 @@ export class RaceHud {
   }
 
   showLobby(v: LobbyView | null) {
+    panels.set('race', !!v); // before the session unlocks the pointer, so the pause screen stays hidden
     if (!v) { this.lobby.hidden = true; return; }
     this.lobby.hidden = false;
     const cur = v.current;

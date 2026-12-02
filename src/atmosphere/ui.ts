@@ -4,6 +4,7 @@
  * so walking controls keep working; opening it with T releases the mouse.
  */
 import { env, fahrenheit } from '../env';
+import { panels } from '../ui/panels';
 import { nyWallClock } from './astro';
 import { MODES, PRESETS, type WeatherMode } from './weather';
 import type { Atmosphere } from './index';
@@ -101,6 +102,7 @@ export class WeatherPanel {
     this.open = force ?? !this.open;
     this.panel.hidden = !this.open;
     this.button.classList.toggle('on', this.open);
+    panels.set('weather', this.open); // before the unlock event, so it isn't treated as a pause
     if (this.open && document.pointerLockElement) document.exitPointerLock();
     this.refresh();
   }

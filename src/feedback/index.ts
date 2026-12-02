@@ -1,3 +1,4 @@
+import { panels } from '../ui/panels';
 import * as THREE from 'three';
 import { loadAll, type LoadedData } from '../data';
 import { FeedbackLayer } from './highlight';
@@ -135,6 +136,7 @@ export class FeedbackTool {
 
   private releasePointer() {
     this.wasLocked = this.wasLocked || this.app.player.controls.isLocked;
+    panels.set('feedback', true); // before the unlock event, so main.ts doesn't show the pause screen
     if (this.app.player.controls.isLocked) this.app.player.controls.unlock();
     this.pauseScreen(false);
   }
@@ -142,6 +144,7 @@ export class FeedbackTool {
   /** back to walking: re-lock the pointer when this came from a key press (user activation), else the pause screen */
   private restorePointer(canLock: boolean) {
     if (this.box.open || this.list.open) return;
+    panels.set('feedback', false);
     const was = this.wasLocked;
     this.wasLocked = false;
     if (!was) return;
