@@ -1,0 +1,13 @@
+{
+  "name": "The Fence",
+  "osm": "way/39545443",
+  "note": "Centre, bearing and length from the 2024 USGS lidar (blender/fence/src/measure_lidar.py); OSM's line is ~1 m north of the returns. Dimensions from Street View (2013, 2017) and the lidar; see blender/fence/NOTES.md.",
+  "center": [174.45, -306.75],
+  "bearing": 105.2,
+  "ground": 19.9,
+  "length": 16.5,
+  "bays": 6,
+  "post": { "width": 0.44, "height": 1.2 },
+  "rail": { "height": 0.3, "thickness": 0.34, "centers": [0.47, 0.82] },
+  "base": { "rail": "#2b4fa3", "post": "#3c9a4a" }
+}
