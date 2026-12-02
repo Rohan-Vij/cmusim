@@ -22,11 +22,11 @@ buggy).
 
 | Key | Does |
 |---|---|
-| Hold left mouse | fire a web at the best anchor ahead and above (walls, roof edges, tall tree crowns) and swing. Keep holding to chain webs; release to let go with your momentum. On the ground it hops first. Nothing in reach: nothing happens |
+| Hold left mouse | fire a web at what the crosshair points at (a wall, roof edge or tall tree crown in reach and above you); pointing at the sky or something out of reach picks the best anchor ahead instead. Keep holding to chain webs; release to let go with your momentum. On the ground it hops first. Nothing in reach: nothing happens |
 | Right mouse | web zip: pull straight to the aimed point, perching on a roof edge when there is one |
 | Space on the rope | jump boost (biggest at the bottom of the arc) |
 | Space on a wall | push off (hitting a wall in the air sticks to it briefly) |
-| W / A / S / D | steer; holding W also shortens the rope a little |
+| W / A / S / D | W pumps and shortens the rope a little, A / D carve the swing left / right, S brakes |
 
 Landing hands you back to walking. Not while flying, with the spray can out or with the race lobby open.
 
