@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\porter_hall.raw.glb",
+ "objects": 155,
+ "triangles": 26588,
+ "materials": 12,
+ "proxies": {
+  "SHADOW_PORTER_HALL": {
+   "name": "SHADOW_PORTER_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 30,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 422,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 422,
+   "ok": true
+  },
+  "COLLIDER_PORTER_HALL": {
+   "name": "COLLIDER_PORTER_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 155,
+   "usedObjects": 155,
+   "boxedObjects": 0,
+   "parts": 2115,
+   "reliefParts": 1332,
+   "droppedFaces": 5779,
+   "trisAfterRelief": 14979,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14979,
+   "tris": 14979,
+   "ok": true
+  }
+ },
+ "kb": 2689.3,
+ "ok": true,
+ "slug": "porter_hall",
+ "command": "export"
+}

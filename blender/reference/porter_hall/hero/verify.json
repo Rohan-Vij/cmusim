@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1475,
+ "roof_residual_median_abs": 0.113,
+ "roof_residual_p95_abs": 0.48,
+ "roof_bias_median": -0.105,
+ "iou_lidar": 0.8174,
+ "iou_osm": 0.7736,
+ "iou_lidar_tolerant": 0.8691,
+ "cells_lidar_only_beyond_1m": 657,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -119.0,
+   -383.0
+  ],
+  [
+   -98.0,
+   -355.0
+  ],
+  [
+   -86.0,
+   -337.0
+  ],
+  [
+   -44.0,
+   -405.0
+  ],
+  [
+   -41.0,
+   -344.0
+  ],
+  [
+   -30.0,
+   -402.0
+  ],
+  [
+   -27.0,
+   -390.0
+  ],
+  [
+   -25.0,
+   -367.0
+  ],
+  [
+   -23.0,
+   -363.0
+  ],
+  [
+   -21.0,
+   -368.0
+  ],
+  [
+   -19.0,
+   -373.0
+  ],
+  [
+   -17.0,
+   -372.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 34.15,
+ "dsm_max_in_footprint": 36.62,
+ "worst_cells": [
+  [
+   -50.0,
+   -368.0,
+   26.25,
+   27.9
+  ],
+  [
+   -49.0,
+   -368.0,
+   26.25,
+   27.8
+  ],
+  [
+   -71.0,
+   -363.0,
+   27.63,
+   29.02
+  ],
+  [
+   -50.0,
+   -369.0,
+   26.25,
+   27.57
+  ],
+  [
+   -70.0,
+   -363.0,
+   28.04,
+   29.31
+  ],
+  [
+   -49.0,
+   -369.0,
+   26.25,
+   27.43
+  ],
+  [
+   -71.0,
+   -364.0,
+   27.74,
+   28.88
+  ],
+  [
+   -99.0,
+   -367.0,
+   24.46,
+   25.58
+  ],
+  [
+   -72.0,
+   -335.0,
+   16.13,
+   15.06
+  ],
+  [
+   -68.0,
+   -352.0,
+   27.66,
+   28.65
+  ],
+  [
+   -78.0,
+   -336.0,
+   15.2,
+   16.18
+  ],
+  [
+   -40.0,
+   -373.0,
+   29.95,
+   30.91
+  ],
+  [
+   -40.0,
+   -374.0,
+   29.95,
+   30.89
+  ],
+  [
+   -79.0,
+   -340.0,
+   15.2,
+   16.13
+  ],
+  [
+   -77.0,
+   -336.0,
+   15.2,
+   16.08
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\porter_hall\\ref.json",
+ "iou_waiver": "lidar-only cells are Baker Hall's taller block east of the shared party wall (u 68.35; the OSM outline overlaps it by 8 m), ANSYS Hall and tree crowns (north service yard, the court between Porter's east wing and Baker); Porter-only IoU ~0.99 (src/iou_cells.py), model-only cells 0",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8691 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "porter_hall",
+ "command": "verify"
+}

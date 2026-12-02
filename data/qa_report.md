@@ -260,6 +260,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 
 ## Hand-built models
 
+- Porter Hall: `models/porter_hall.glb` (hero `porter_hall`: {"iou": 0.8691, "roofMedian": 0.113, "tris": 26578, "calls": 11, "kb": 718.3, "iouWaiver": "lidar-only cells are Baker Hall's taller block east of the shared party wall (u 68.35; the OSM outline overlaps it by 8 m), ANSYS Hall and tree crowns (north service yard, the court between Porter's east wing and Baker); Porter-only IoU ~0.99 (src/iou_cells.py), model-only cells 0"})
 - Hamerschlag Hall: `models/hamerschlag_hall.glb` (hero `hamerschlag_hall`: {"iou": 0.9484, "roofMedian": 0.118, "tris": 28335, "calls": 15, "kb": 745.3, "iouWaiver": "neighbours in the 6 m buffer: Scott Hall pavilion + bridge, ANSYS Hall deck, Roberts Hall link, site stairs (src/iou_cells.py; endorsed in REVIEW.md)"})
 - Newell-Simon Hall: `models/newell_simon.glb` (hero `newell_simon`: {"iou": 0.8618, "roofMedian": 0.149, "tris": 28533, "calls": 16, "kb": 668.6})
 - Purnell Center for the Arts: `models/purnell.glb` (hero `purnell`: {"iou": 0.862, "roofMedian": 0.04, "tris": 11924, "calls": 16, "kb": 357.4, "iouWaiver": "remaining lidar-only cells are tree canopy, the unmodelled Pausch Bridge span (way/158105937) and its stairs; roof median 0.04 m, p95 0.28 m, 0 model-only cells"})
