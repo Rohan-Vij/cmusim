@@ -796,11 +796,16 @@ export class Minimap {
       if (nLabels >= 8) break;
       if (l.kind === 'road' || (l.kind === 'building' && (this.zoom < 1.4 || (l.size ?? 0) * k < 40 * dpr))) continue;
       const [x, y] = toScreen(l.x, l.y);
-      if (x < -60 * dpr || x > S + 60 * dpr || y < 0 || y > S) continue;
+      // the anchor must be on the map: a label pulled in from off the edge lands on some other building
+      if (x < pad || x > S - pad || y < pad || y > S - pad) continue;
       l.w ??= g.measureText(l.text).width / dpr;
       const w = l.w * dpr, h = 13 * dpr;
       if (w > S - 2 * pad) continue;
-      const bx = clamp(x - w / 2, pad, S - pad - w), by = y - h / 2;
+      // building and hero names sit centred on their footprint or not at all; only area (place) names slide to fit
+      let bx = x - w / 2;
+      if (l.kind === 'place') bx = clamp(bx, pad, S - pad - w);
+      else if (bx < pad || bx + w > S - pad) continue;
+      const by = y - h / 2;
       if (by < pad || by + h > S - pad) continue;
       if (Math.hypot(x - half, y - half) < 18 * dpr) continue; // keep the arrow clear
       let clash = false;
