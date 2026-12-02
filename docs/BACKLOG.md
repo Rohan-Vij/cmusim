@@ -152,3 +152,10 @@ D2/D3 follow-ups:
 - Wire per-building `lighting` options (floor height, spacing, colour) from `data/overrides.json` through `build_buildings.py`.
 - A third leftover agent worktree folder in the parent `code` repo (`.worktrees/agent-ab2ab2a769f7075c0`) is empty but was locked by a process; delete it.
 - Battery lid action was set to "Do nothing" for the overnight run; set it back to Sleep afterwards.
+
+## Launch video follow-ups (2026-12-02)
+- Race course data past the Chute apex runs over the grass beside Frew St instead of the road; fix the course line/hay bales/barriers (the video ends that shot at the apex).
+- Avatar has no spray animation (painter only walks + mist); swinger plays 'fall' between webs.
+- Dusk aerial: a cluster of very bright lamp glows near the frame centre.
+- A stylised red tree crown clips the left edge of the Mall shot early on.
+- Render the vertical 9:16 cut (defined in shots.json, not rendered). Outputs live in code/2026/cmusim-media/launch-2026-12-02/.
