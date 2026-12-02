@@ -1,0 +1,106 @@
+{
+ "slug": "cfa",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\cfa.blend",
+ "collection": "CFA",
+ "children": [
+  "CFA_MASSING",
+  "CFA_FACADE_WEST",
+  "CFA_TRIM_DETAIL",
+  "CFA_FACADE_NORTH",
+  "CFA_FACADE_SOUTH",
+  "CFA_FACADE_EAST",
+  "CFA_ROOFS"
+ ],
+ "objects": 82,
+ "meshObjects": 82,
+ "triangles": 16893,
+ "materials": 13,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalRoof",
+  "MAT_RailSteel",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_StoneCarved",
+  "MAT_StonePanelGrey",
+  "MAT_TerraCottaBand",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5"
+ ],
+ "proxies": {
+  "SHADOW_CFA": {
+   "name": "SHADOW_CFA",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 411,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 411,
+   "ok": true
+  },
+  "COLLIDER_CFA": {
+   "name": "COLLIDER_CFA",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 82,
+   "usedObjects": 82,
+   "boxedObjects": 0,
+   "parts": 1964,
+   "reliefParts": 870,
+   "droppedFaces": 2269,
+   "trisAfterRelief": 12256,
+   "smallObjects": "relief-dropped",
+   "planarTris": 12256,
+   "tris": 12256,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 16893,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CFA_MASSING",
+   "ok": true
+  },
+  "SHADOW_CFA": {
+   "value": 411,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CFA": {
+   "value": 12256,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

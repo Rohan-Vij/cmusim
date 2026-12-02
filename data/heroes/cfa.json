@@ -1,0 +1,64 @@
+{
+  "slug": "cfa",
+  "osm": "way/27591225",
+  "name": "College of Fine Arts",
+  "model": "models/cfa.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "mall-front",
+      "x": 164.1,
+      "y": -368.5,
+      "heading": 103,
+      "pitch": 8,
+      "alt": 0,
+      "note": "On the Mall, looking ESE: the five arched niches, the cornice with the inscription tablets, both pavilion fronts"
+    },
+    {
+      "name": "entrance-niches",
+      "x": 191.0,
+      "y": -374.0,
+      "heading": 105,
+      "pitch": 12,
+      "alt": 0,
+      "note": "On the terrace in front of the entrance: N2 aedicule with its shell dome, the coffered entrance niche with its glazed doors, N4's carved screen"
+    },
+    {
+      "name": "north-lot",
+      "x": 231.0,
+      "y": -315.0,
+      "heading": 195,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Fine Arts parking lot: the north elevation head-on, the granite base storey, the green door, the stacked upper units"
+    },
+    {
+      "name": "south-garden",
+      "x": 205.1,
+      "y": -442.3,
+      "heading": 15,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Hunt/Posner garden: the south elevation and the stair up to the first-floor door"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9357,
+    "roofMedian": 0.072,
+    "tris": 16843,
+    "calls": 13,
+    "kb": 574.5,
+    "iouWaiver": "All 233 lidar-only cells are vegetation outside the walls: the Mall trees in front of both pavilions (canopy z 38-41, 16-18 m tall, below the 44.0 eaves), Kraus Campo planting along the back (sparse, uneven z 24-27.6), and trees/shrubs along the Hunt/Posner side (z 25-32). Raw points confirm none is planar roof; the building outline matches the lidar roof edges and cells_model_only_beyond_1m = 0."
+  },
+  "sources": [
+    "https://sah-archipedia.org/buildings/PA-01-AL43",
+    "https://www.cmu.edu/magazine/02spring/cfa.html",
+    "https://www.cmu.edu/homepage/creativity/2014/fall/architectural-legacy.shtml",
+    "https://fatherpitt.com/2024/06/13/niches-on-the-college-of-fine-arts-building-carnegie-mellon-university/",
+    "https://digitalcollections.library.cmu.edu/node/91223",
+    "https://digitalcollections.library.cmu.edu/node/91258",
+    "https://m.csmonitor.com/1991/0520/20131.html"
+  ],
+  "note": "Hand-built: Henry Hornbostel's Beaux-Arts College of Fine Arts (completed 1916) closing the east end of the Mall. Five arched niches on the Mall front, each a different period (N1 Gothic, N2 classical aedicule with a shell dome, N3 the entrance with a coffered dome, N4 a carved screen of arcading and figures in an Indian style, N5 a screen of rectangular panels); the niches were carved 1912 to the 1990s. Frieze tablets are SIGN_1..5 (PAINTING, SCVLPTVRE, ARCHITECTVRE; SIGN_4/5 wording not confirmed, so they are notes). Hipped pale-metal pavilions and back range around a low central block with an octagonal lantern; lidar-verified roofs."
+}
