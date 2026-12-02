@@ -27,7 +27,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const SLOTS = Math.max(1, Number(process.env.CMUSIM_RENDER_SLOTS) || 3);
+export const SLOTS = Math.max(1, Number(process.env.CMUSIM_RENDER_SLOTS) || 2);
 const STALE_MS = 10 * 60 * 1000;
 const GPU_STALE_MS = 30 * 60 * 1000;
 const WAIT_STALE_MS = 30 * 1000;
