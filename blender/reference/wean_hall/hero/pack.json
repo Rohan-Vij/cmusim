@@ -1,8 +1,8 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wean_hall.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wean_hall.glb",
- "inputKb": 2254,
- "kb": 663.1,
+ "inputKb": 2897.3,
+ "kb": 797,
  "meshes": 8,
  "primitives": 11,
  "tris": 30084,
@@ -30,7 +30,7 @@
  "proxies": {
   "COLLIDER_WEAN_HALL": {
    "role": "collider",
-   "tris": 2180,
+   "tris": 13892,
    "primitives": 1
   },
   "SHADOW_WEAN_HALL": {
@@ -74,8 +74,8 @@
   },
   "collider": {
    "name": "COLLIDER_WEAN_HALL",
-   "value": 2180,
-   "max": 8000,
+   "value": 13892,
+   "max": 16000,
    "ok": true
   }
  },

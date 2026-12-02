@@ -19,45 +19,26 @@
   },
   "COLLIDER_MOREWOOD_GARDENS": {
    "name": "COLLIDER_MOREWOOD_GARDENS",
-   "budget": 8000,
-   "source": "render-minus-detail",
-   "sourceObjects": 97,
-   "smallObjects": "box",
-   "smallBelowM": 48.0,
-   "planarTris": 16389,
-   "steps": [
-    [
-     1.5,
-     16363
-    ],
-    [
-     3.0,
-     16251
-    ],
-    [
-     6.0,
-     16172
-    ],
-    [
-     12.0,
-     15108
-    ],
-    [
-     24.0,
-     9543
-    ],
-    [
-     48.0,
-     1440
-    ]
-   ],
-   "usedObjects": 28,
-   "boxedObjects": 69,
-   "tris": 1440,
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 139,
+   "usedObjects": 139,
+   "boxedObjects": 0,
+   "parts": 3379,
+   "reliefParts": 1937,
+   "droppedFaces": 5172,
+   "trisAfterRelief": 22477,
+   "smallObjects": "upper decimated",
+   "planarTris": 22477,
+   "partSteps": [],
+   "walkZoneTris": 6879,
+   "upperTris": 8581,
+   "walkZoneM": 4.5,
+   "tris": 15460,
    "ok": true
   }
  },
- "kb": 2524.5,
+ "kb": 3441.5,
  "ok": true,
  "slug": "morewood_gardens",
  "command": "export"

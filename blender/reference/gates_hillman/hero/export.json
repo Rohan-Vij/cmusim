@@ -1,5 +1,5 @@
 {
- "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\gates_hillman.raw.glb",
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gates_hillman.raw.glb",
  "objects": 38,
  "triangles": 19720,
  "materials": 13,
@@ -19,7 +19,7 @@
   },
   "COLLIDER_GATES_HILLMAN": {
    "name": "COLLIDER_GATES_HILLMAN",
-   "budget": 8000,
+   "budget": 16000,
    "source": "render-minus-relief",
    "sourceObjects": 38,
    "usedObjects": 38,
@@ -28,17 +28,13 @@
    "reliefParts": 506,
    "droppedFaces": 1571,
    "trisAfterRelief": 14246,
-   "smallObjects": "upper decimated",
+   "smallObjects": "relief-dropped",
    "planarTris": 14246,
-   "partSteps": [],
-   "walkZoneTris": 3208,
-   "upperTris": 4507,
-   "walkZoneM": 4.5,
-   "tris": 7715,
+   "tris": 14246,
    "ok": true
   }
  },
- "kb": 1948.7,
+ "kb": 2342.4,
  "ok": true,
  "slug": "gates_hillman",
  "command": "export"

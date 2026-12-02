@@ -3,7 +3,7 @@
 // any run penetrates (tunnel, visual, under, trunk; see walk-audit.page.js) or a passage fails.
 //
 //   node scripts/walk-audit.mjs [--port 5173] [--only hero,procedural,landscape,bridges,trees,passage]
-//        [--hero purnell,cic] [--angles 16] [--offsets 0,40] [--modes walk,run,fly,flyfast] [--json out.json]
+//        [--hero purnell,cic] [--angles 16] [--offsets 0,40] [--modes walk,run,fly,flyfast,flyroof] [--json out.json]
 //        [--map "x,y,w,h;x,y,w,h"]  print clearance maps (1 m cells) around points; audits too only with --only
 //
 // Without --port it starts its own Vite dev server on a free port for this checkout and stops it at the end.

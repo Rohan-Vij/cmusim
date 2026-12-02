@@ -19,7 +19,7 @@
   },
   "COLLIDER_DOHERTY_HALL": {
    "name": "COLLIDER_DOHERTY_HALL",
-   "budget": 8000,
+   "budget": 16000,
    "source": "render-minus-relief",
    "sourceObjects": 212,
    "usedObjects": 212,
@@ -32,13 +32,13 @@
    "planarTris": 21095,
    "partSteps": [],
    "walkZoneTris": 2856,
-   "upperTris": 4839,
+   "upperTris": 12613,
    "walkZoneM": 4.5,
-   "tris": 7695,
+   "tris": 15469,
    "ok": true
   }
  },
- "kb": 2678.9,
+ "kb": 3135.9,
  "ok": true,
  "slug": "doherty_hall",
  "command": "export"

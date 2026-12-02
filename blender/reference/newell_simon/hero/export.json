@@ -1,5 +1,5 @@
 {
- "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\newell_simon.raw.glb",
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\newell_simon.raw.glb",
  "objects": 195,
  "triangles": 28533,
  "materials": 16,
@@ -19,7 +19,7 @@
   },
   "COLLIDER_NEWELL_SIMON": {
    "name": "COLLIDER_NEWELL_SIMON",
-   "budget": 8000,
+   "budget": 16000,
    "source": "render-minus-relief",
    "sourceObjects": 195,
    "usedObjects": 195,
@@ -32,13 +32,13 @@
    "planarTris": 21793,
    "partSteps": [],
    "walkZoneTris": 4186,
-   "upperTris": 3587,
+   "upperTris": 3919,
    "walkZoneM": 4.5,
-   "tris": 7773,
+   "tris": 8105,
    "ok": true
   }
  },
- "kb": 2329.7,
+ "kb": 2337.4,
  "ok": true,
  "slug": "newell_simon",
  "command": "export"

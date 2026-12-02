@@ -285,7 +285,14 @@ export class Motor {
         grounded = true;
       }
       const t = this.world.heightAt(feet.x, feet.z);
-      if (feet.y < t) { feet.y = t; if (v.y < 0) v.y = 0; grounded = true; }
+      if (t > Math.max(prev.y, feet.y) + STEP && prev.y >= this.world.heightAt(prev.x, prev.z) - 0.05) {
+        // a terrain rise taller than a step within one substep (a lidar cliff, often under a building's edge)
+        // blocks like a wall, as when walking: riding it up carried the body through the slabs built over it
+        feet.x = prev.x; feet.z = prev.z;
+        v.x = 0; v.z = 0;
+        ev.wall = true;
+        if (feet.y < this.world.heightAt(feet.x, feet.z)) feet.y = this.world.heightAt(feet.x, feet.z);
+      } else if (feet.y < t) { feet.y = t; if (v.y < 0) v.y = 0; grounded = true; }
       // wedged between a ceiling and the ground (a slab lower than the body): undo this substep
       if (c.ceiling && feet.y > resolvedY + 0.01) {
         feet.copy(prev);

@@ -15,7 +15,9 @@ import * as THREE from 'three';
 import { ColliderSet } from '/src/physics/colliders.ts';
 
 const DT = 1 / 30;
-const SPEED = { walk: 1.5, run: 4.5, fly: 25, flyfast: 75 };
+// flyroof: normal fly speed (25 m/s) at upper-floor and roof heights of a hero (alts: fractions of its height)
+const SPEED = { walk: 1.5, run: 4.5, fly: 25, flyfast: 75, flyroof: 25 };
+const FLY = new Set(['fly', 'flyfast', 'flyroof']);
 
 export async function run(app, opts = {}) {
   const t0 = performance.now();
@@ -140,7 +142,7 @@ export async function run(app, opts = {}) {
   };
 
   /**
-   * One stepped run. x, y local; heading compass degrees; mode walk | run | fly | flyfast; alt metres above ground
+   * One stepped run. x, y local; heading compass degrees; mode walk | run | fly | flyfast | flyroof; alt metres above ground
    * (fly); frames stepped updates. Returns the end state.
    */
   const runPath = ({ cat, target, x, y, heading, mode, alt = 1, frames, visualFilter, pitch = 0, keysHeld }) => {
@@ -149,7 +151,7 @@ export async function run(app, opts = {}) {
     keys([]);
     player.fly = false;
     player.spawn(x, y, heading);
-    if (mode === 'fly' || mode === 'flyfast') {
+    if (FLY.has(mode)) {
       player.fly = true;
       player.feet.y = ground(x, y) + alt;
     }
@@ -159,11 +161,11 @@ export async function run(app, opts = {}) {
       a.set(player.feet.x, player.feet.y + h, player.feet.z);
       if (nearest(player.collider, a, 0.32) < 0.31 || inTrunk(player.feet.x, -player.feet.z, player.feet.y + h)) { r.runs--; r.skipped = (r.skipped ?? 0) + 1; skipped++; return { failed: false, skipped: true, travelled: 0 }; }
     }
-    keys(keysHeld ?? (mode === 'walk' || mode === 'fly' ? ['KeyW'] : ['KeyW', 'ShiftLeft']));
+    keys(keysHeld ?? (mode === 'walk' || mode === 'fly' || mode === 'flyroof' ? ['KeyW'] : ['KeyW', 'ShiftLeft']));
     const f = { tunnel: null, visual: null, enclosed: false, under: false, trunk: null };
     let eyeNear = Infinity, eyeNearAt = null;
     const start = player.feet.clone();
-    const heights = mode === 'fly' || mode === 'flyfast' ? [0.9, 1.5] : [0.9, 1.5];
+    const heights = [0.9, 1.5];
     for (let i = 0; i < frames; i++) {
       const prev = player.feet.clone();
       const u0 = performance.now();
@@ -219,11 +221,13 @@ export async function run(app, opts = {}) {
       const hd = bearing(ux, uy) + off;
       const rad = THREE.MathUtils.degToRad(hd);
       for (const mode of modes) {
-        const back = mode === 'flyfast' ? 45 : mode === 'fly' ? 12 : 3.5;
+        const back = mode === 'flyfast' ? 45 : mode === 'flyroof' ? 30 : mode === 'fly' ? 12 : 3.5;
         const sx = hx - Math.sin(rad) * back, sy = hy - Math.cos(rad) * back;
         const frames = Math.ceil(((back / SPEED[mode]) + (mode === 'flyfast' ? 1.2 : 0.6) + 2.0) / DT);
-        runPath({ cat, target, x: sx, y: sy, heading: hd, mode, alt: alts[mode] ?? 1, frames, visualFilter: filter?.visual });
-        n++;
+        for (const alt of [alts[mode] ?? 1].flat()) {
+          runPath({ cat, target, x: sx, y: sy, heading: hd, mode, alt, frames, visualFilter: filter?.visual });
+          n++;
+        }
       }
     }
     return n;
@@ -233,7 +237,7 @@ export async function run(app, opts = {}) {
     }
   };
 
-  const modesFull = opts.modes ?? ['walk', 'run', 'fly', 'flyfast'];
+  const modesFull = opts.modes ?? ['walk', 'run', 'fly', 'flyfast', 'flyroof'];
   const angles = opts.angles ?? 16;
 
   // ---- heroes
@@ -247,7 +251,9 @@ export async function run(app, opts = {}) {
       const filter = { visual: (id) => id === h.id, collider: (id) => id === h.id };
       for (let k = 0; k < angles; k++) {
         const ang = (k / angles) * Math.PI * 2;
-        approach('hero', h.slug, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R, cx, cy, filter, modesFull, { fly: 1, flyfast: Math.max(1, size.y * 0.5) });
+        const tall = h.box.max.y - ground(cx, cy); // roof height over the grade at the centre
+        approach('hero', h.slug, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R, cx, cy, filter, modesFull,
+          { fly: 1, flyfast: Math.max(1, size.y * 0.5), flyroof: [0.6, 0.85].map((f) => Math.max(4, tall * f)) });
       }
     }
   }

@@ -19,33 +19,26 @@
   },
   "COLLIDER_WEAN_HALL": {
    "name": "COLLIDER_WEAN_HALL",
-   "budget": 8000,
-   "source": "render-minus-detail",
-   "sourceObjects": 85,
-   "smallObjects": "box",
-   "smallBelowM": 48.0,
-   "planarTris": 9791,
-   "steps": [
-    [
-     12.0,
-     9663
-    ],
-    [
-     24.0,
-     9201
-    ],
-    [
-     48.0,
-     2202
-    ]
-   ],
-   "usedObjects": 65,
-   "boxedObjects": 20,
-   "tris": 2202,
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 183,
+   "usedObjects": 183,
+   "boxedObjects": 0,
+   "parts": 2323,
+   "reliefParts": 512,
+   "droppedFaces": 1601,
+   "trisAfterRelief": 26793,
+   "smallObjects": "upper decimated",
+   "planarTris": 26793,
+   "partSteps": [],
+   "walkZoneTris": 3755,
+   "upperTris": 10137,
+   "walkZoneM": 4.5,
+   "tris": 13892,
    "ok": true
   }
  },
- "kb": 2254.0,
+ "kb": 2897.3,
  "ok": true,
  "slug": "wean_hall",
  "command": "export"

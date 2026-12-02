@@ -19,7 +19,7 @@
     },
     {
       "name": "mall-sw-entrance",
-      "x": -67.0,
+      "x": -67,
       "y": -284.5,
       "heading": 40,
       "pitch": 8,
@@ -41,7 +41,7 @@
     "roofMedian": 0.04,
     "tris": 30084,
     "calls": 11,
-    "kb": 663.1,
+    "kb": 797,
     "iouWaiver": "Lidar-only cells are neighbours and trees the 1 m DSM cannot separate: Doherty Hall (~174 cells, u > 109.5) and Scott Hall (~164 cells, its 23 m roof abuts the west wing) inside the band, and ~110 street-tree cells on Hamerschlag Dr; model-only cells beyond 1 m = 0"
   },
   "sources": [

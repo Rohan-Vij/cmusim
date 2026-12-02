@@ -42,7 +42,7 @@
     "roofMedian": 0.03,
     "tris": 8274,
     "calls": 19,
-    "kb": 219.4,
+    "kb": 239,
     "iouWaiver": "neighbor buildings (Wean, Hamerschlag, FMS) and trees inside the 6 m buffer; all Scott Hall structure is modeled"
   },
   "sources": [

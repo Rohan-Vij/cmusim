@@ -1,8 +1,8 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scott_hall.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scott_hall.glb",
- "inputKb": 778.4,
- "kb": 219.4,
+ "inputKb": 863.2,
+ "kb": 239,
  "meshes": 8,
  "primitives": 19,
  "tris": 8274,
@@ -38,7 +38,7 @@
  "proxies": {
   "COLLIDER_SCOTT_HALL": {
    "role": "collider",
-   "tris": 1101,
+   "tris": 2556,
    "primitives": 1
   },
   "SHADOW_SCOTT_HALL": {
@@ -93,8 +93,8 @@
   },
   "collider": {
    "name": "COLLIDER_SCOTT_HALL",
-   "value": 1101,
-   "max": 8000,
+   "value": 2556,
+   "max": 16000,
    "ok": true
   }
  },

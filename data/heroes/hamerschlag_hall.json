@@ -39,7 +39,7 @@
     "roofMedian": 0.118,
     "tris": 28335,
     "calls": 15,
-    "kb": 686.9,
+    "kb": 745.3,
     "iouWaiver": "neighbours in the 6 m buffer: Scott Hall pavilion + bridge, ANSYS Hall deck, Roberts Hall link, site stairs (src/iou_cells.py; endorsed in REVIEW.md)"
   },
   "sources": [

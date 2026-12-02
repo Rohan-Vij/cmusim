@@ -41,12 +41,15 @@ Order follows dependencies. D1 runs first, in parallel worktrees (`tools/workflo
 for the go-ahead), 4 no-clipping partial (see below), 5 banners done. Wired through `src/app/social.ts` and `src/main.ts`.
 Run multiplayer locally: `npm run server`, then open `/?server=ws://localhost:8787` in two tabs.
 D1 follow-ups:
-- Walking: the walk audit on integrated main (4,166 runs) fails 29: 1 tunnel at the west end of the Forbes bike-lane
-  bridge (-73.1, -45.1) and 28 visual crossings. Of those, 14 are 75 m/s flights at roof level on re-packed heroes
-  (Hamburg 6, Gates 4, Tepper 3, E-Tower 1; the 8k collider budget simplifies the upper floors). The other 14 are on the
-  heroes that landed after the kit change and still carry the old box collider: Scott Hall 9 (plus 1 counted under
-  trees), including slow fly and run hits at 5–17 m, Wean 3, and Morewood Gardens 1 (counted under retaining_wall). Re-pack Scott, Wean and Morewood Gardens with the new kit (`hero.mjs export`,
-  `pack --glass-id`, `manifest`, then `build_buildings.py`). All covered passages pass (Purnell arcade, Gates undercroft,
+- Walking: the walk audit now also flies at normal speed (25 m/s) at 60 % and 85 % of each hero's roof height
+  (`flyroof`), which found roof and upper-floor crossings at 18–25 m/s too, not only at 75 m/s. Fixed: the collider
+  budget went from 8k to 16k and Scott, Hamburg, Gates, Tepper, Hamerschlag, Newell-Simon, Doherty, Wean and Morewood
+  Gardens were re-packed (`hero.mjs export`, `pack --glass-id`, `manifest`, `build_buildings.py`; visual meshes
+  unchanged); flying no longer rides a lidar cliff in the terrain up through the slab built over it (Scott's south
+  light well). Hero runs at 25 m/s (fly, flyroof) went from 27 crossings to 4; the full audit (5,232 runs) fails 8: 1 tunnel at the west end of the Forbes bike-lane
+  bridge (-73.1, -45.1, run), and 7 visual crossings at roof edges and parapets: Hamburg's east parapet at 20 m
+  (still collapse-decimated: 26k triangles after relief), Newell-Simon, Hamerschlag and E-Tower 1 each at 25 m/s, and
+  Tepper, Doherty and E-Tower 1 each at 75 m/s. All covered passages pass (Purnell arcade, Gates undercroft,
   Pausch bridge underpass). Grass draws on top of the Purnell arcade slab. Smith, Cyert, Warner and Walking to the Sky
   were not re-packed (they audit clean). The hero-building SKILL.md still describes the old box collider.
 - Avatar: swing and drive are placeholder poses (D2); one hair style; the far figure ignores skin/hair variants; first

@@ -47,7 +47,7 @@
     "roofMedian": 0.115,
     "tris": 28343,
     "calls": 20,
-    "kb": 774.5,
+    "kb": 881.3,
     "iouWaiver": "Wean Hall abuts the west face (99 cells) + Mall/north/east tree canopy (530) + shrub/spruce canopy over the walk-level planted bed at the SE re-entrant corner (Street View Nov 2017) + Wean-side low structures and sparse north crowns fill the 6 m buffer; neighbour+tree-masked tolerant IoU 0.973; 0 model-only cells (src/classify_cells.py)"
   },
   "sources": [

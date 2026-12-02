@@ -1,8 +1,8 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\doherty_hall.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\doherty_hall.glb",
- "inputKb": 2678.9,
- "kb": 774.5,
+ "inputKb": 3135.9,
+ "kb": 881.3,
  "meshes": 8,
  "primitives": 20,
  "tris": 28343,
@@ -39,7 +39,7 @@
  "proxies": {
   "COLLIDER_DOHERTY_HALL": {
    "role": "collider",
-   "tris": 7695,
+   "tris": 15469,
    "primitives": 1
   },
   "SHADOW_DOHERTY_HALL": {
@@ -89,8 +89,8 @@
   },
   "collider": {
    "name": "COLLIDER_DOHERTY_HALL",
-   "value": 7695,
-   "max": 8000,
+   "value": 15469,
+   "max": 16000,
    "ok": true
   }
  },

@@ -1,8 +1,8 @@
 {
- "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\tepper.raw.glb",
- "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\tepper.glb",
- "inputKb": 3214.2,
- "kb": 791.4,
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tepper.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tepper.glb",
+ "inputKb": 3582.5,
+ "kb": 864.8,
  "meshes": 8,
  "primitives": 17,
  "tris": 31993,
@@ -36,7 +36,7 @@
  "proxies": {
   "COLLIDER_TEPPER": {
    "role": "collider",
-   "tris": 7687,
+   "tris": 15420,
    "primitives": 1
   },
   "SHADOW_TEPPER": {
@@ -80,8 +80,8 @@
   },
   "collider": {
    "name": "COLLIDER_TEPPER",
-   "value": 7687,
-   "max": 8000,
+   "value": 15420,
+   "max": 16000,
    "ok": true
   }
  },

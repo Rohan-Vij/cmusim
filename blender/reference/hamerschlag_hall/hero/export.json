@@ -19,7 +19,7 @@
   },
   "COLLIDER_HAMERSCHLAG_HALL": {
    "name": "COLLIDER_HAMERSCHLAG_HALL",
-   "budget": 8000,
+   "budget": 16000,
    "source": "render-minus-relief",
    "sourceObjects": 153,
    "usedObjects": 153,
@@ -32,13 +32,13 @@
    "planarTris": 20028,
    "partSteps": [],
    "walkZoneTris": 3980,
-   "upperTris": 3782,
+   "upperTris": 9706,
    "walkZoneM": 4.5,
-   "tris": 7762,
+   "tris": 13686,
    "ok": true
   }
  },
- "kb": 2360.2,
+ "kb": 2661.3,
  "ok": true,
  "slug": "hamerschlag_hall",
  "command": "export"

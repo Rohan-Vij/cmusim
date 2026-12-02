@@ -28,7 +28,7 @@ from mathutils import Vector, geometry
 from . import common
 
 SHADOW_BUDGET = 3000
-COLLIDER_BUDGET = 8000
+COLLIDER_BUDGET = 16000   # raised from 8k: collapse-decimating the upper floors opened holes fliers passed through
 MIN_CASTER = 0.8          # m: casters smaller than this never cast (ARCHITECTURE.md, C2)
 WELD = 0.01               # m
 PLANAR_DEG = 1.0          # dissolve faces within this angle of coplanar

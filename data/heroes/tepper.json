@@ -38,7 +38,7 @@
     "roofMedian": 0.08,
     "tris": 31993,
     "calls": 17,
-    "kb": 791.4
+    "kb": 864.8
   },
   "sources": [
     "blender/tepper.blend, collection TEPPER (scripts in blender/reference/tepper/massing_src and facade_src; NOTES.md, REVIEW.md)",

@@ -39,7 +39,7 @@
     "roofMedian": 0.05,
     "tris": 33641,
     "calls": 9,
-    "kb": 712.9,
+    "kb": 907.7,
     "iouWaiver": "lidar-only cells are Morewood E-Tower (separate hero way/1002531075 abutting the podium, ~85 cells), tree canopy (~177 rough cells plus ~75 single-return courtyard crowns at u 159-172 whose DSM top jumps 16-20 m cell to cell) and the service-yard trash compactor (~11 cells, a landscape prop); neighbour+tree-masked tolerant IoU 0.972 (independent review re-ran classify_cells), 0 model-only cells"
   },
   "sources": [

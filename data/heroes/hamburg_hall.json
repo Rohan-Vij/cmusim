@@ -40,7 +40,7 @@
     "roofMedian": 0.074,
     "tris": 37268,
     "calls": 15,
-    "kb": 841.9
+    "kb": 896.6
   },
   "sources": [
     "blender/hamburg_hall.blend, collection HAMBURG_HALL (scripts in blender/reference/hamburg_hall/src; NOTES.md, REVIEW.md)",

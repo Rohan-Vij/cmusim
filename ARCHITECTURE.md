@@ -108,9 +108,10 @@ Terrain, buildings, models
   tests and camera paths) and `driveCamera` (false while another rig places the camera). The physics is
   `src/player/motor.ts` (`Motor`, its own chunk, loaded at construction; `player.ready`): acceleration and braking,
   Shift sprint, C / Ctrl crouch, buffered jump with coyote time, 0.36 m step-up and snap-down (camera eased over
-  steps), 50° slope limit on meshes (60° on terrain) with sliding, ceilings and wedges, a landing dip and a light
-  head bob (`?nobob` turns it off), keyboard input and the movement-mode context. Until it loads the player stands
-  on the terrain.
+  steps), 50° slope limit on meshes (60° on terrain) with sliding, ceilings and wedges, a terrain rise taller than a
+  step within one substep blocking like a wall (walking and flying: lidar cliffs under building edges), a landing dip
+  and a light head bob (`?nobob` turns it off), keyboard input (only while the pointer is locked; `requireLock` false
+  for synthetic-key tests) and the movement-mode context. Until it loads the player stands on the terrain.
 - `src/player/state.ts`: `PlayerState` / `PlayerStateSource`, the shared pose (feet, velocity, heading, pitch, grounded,
   mode, speed) that the avatar, minimap and multiplayer read. `src/player/modes.ts`: `MovementMode`, `ModeContext`
   (raycast, swept `collideCapsule`, `heightAt`) and `ModeInput`. `src/player/input.ts`: keyboard and mouse → `ModeInput`.
@@ -290,7 +291,7 @@ node scripts/hero.mjs all <slug> --osm way/N     # ref → blend → verify → 
 | `blender/scripts/import_reference.py` | builds the `REF` collection from ref.json (used by new_building.py) |
 | `blender/scripts/hero.py` | headless entry point, `-- <slug> stats|verify|proxies|export`; opens read-only and never saves |
 | `blender/scripts/kit/common.py` | collection lookup, object walk, triangle/material stats, CLI args, `CMUSIM_RESULT` JSON lines |
-| `blender/scripts/kit/proxies.py` | builds `SHADOW_<SLUG>` (≤ 3k tris) and `COLLIDER_<SLUG>` (≤ 8k tris) |
+| `blender/scripts/kit/proxies.py` | builds `SHADOW_<SLUG>` (≤ 3k tris) and `COLLIDER_<SLUG>` (≤ 16k tris) |
 | `blender/scripts/export_glb.py` | glTF export. Legacy `exec()` form with `MODEL_COLLECTION`/`OUT_GLB` is unchanged; `EXPORT_PROXIES`/`EXPORT_EXTRAS` globals opt in |
 | `blender/scripts/verify_against_lidar.py` | roof residuals and IoU against the lidar |
 | `blender/scripts/render_view.py` | headless WORKBENCH/EEVEE view renders (hold a render-lock slot) |
@@ -319,7 +320,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **`SHADOW_<SLUG>`**: one opaque mesh, ≤ 3k triangles, no material. Built from `<SLUG>_MASSING` when it has
   meshes, otherwise from the opaque meshes ≥ 0.8 m. The runtime puts it on `SHADOW_PROXY_LAYER` only, and the
   visual meshes stop casting.
-- **`COLLIDER_<SLUG>`**: ≤ 8k triangles, no material, never rendered (`userData.collider = 'proxy'`). Built from every
+- **`COLLIDER_<SLUG>`**: ≤ 16k triangles (8k collapse-decimated the upper floors of the big heroes until fliers passed
+  through roofs), no material, never rendered (`userData.collider = 'proxy'`). Built from every
   render mesh, per loose part: facade relief (sticks thinner than 0.2 × 0.35 m that hug a larger surface: mullions,
   frames, trims) is dropped, including in detail objects (`cm_collide = 0`, `*_DETAIL`), whose panels and projecting
   parts still collide; the walk zone (4.5 m, else 3.2 / 2.6 m over the lidar terrain `REF_terrain`) stays exact
@@ -395,7 +397,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | draw calls | ≤ 300 per frame, of which ≤ 120 are shadow passes |
 | triangles | ≤ 3.5M per frame, all passes |
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
-| per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 8k |
+| per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
 | main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool and the workers are separate chunks |
 
@@ -477,7 +479,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/shot.mjs`: headless screenshot of a URL query (render-locked).
 - `scripts/sign-shots.mjs`: eye-level screenshots of the signs with text, one headless session (render-locked).
 - `scripts/probe.mjs`: run JS in the headless app and print JSON (render-locked).
-- `scripts/walk-audit.mjs`: the clipping audit. Stepped walks, runs and flights (`player.update(1/30)`) into every hero,
+- `scripts/walk-audit.mjs`: the clipping audit. Stepped walks, runs and flights (`player.update(1/30)`) into every hero
+  (fly at 1 m, 75 m/s at half height, and 25 m/s at 60 % and 85 % of the roof height: modes walk, run, fly, flyfast, flyroof),
   nearby procedural buildings, landscape walls, objects, steps and ramps, bridges and tree trunks, plus the covered
   passages (the Purnell arcade); prints a table of tunnelling, visual-shell crossings, enclosed ends, under-terrain
   ends and trunk hits, exit 1 on any. `--map x,y,w,h` prints a clearance map. Its in-page half is

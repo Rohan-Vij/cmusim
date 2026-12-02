@@ -29,7 +29,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { clearNodeTransform, dedup, flatten, join, meshopt, prune, unweldPrimitive, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
-export const BUDGETS = { visualMeshes: 8, tris: 60000, shadowTris: 3000, colliderTris: 8000 };
+export const BUDGETS = { visualMeshes: 8, tris: 60000, shadowTris: 3000, colliderTris: 16000 };
 export const PROXY_PREFIXES = ['SHADOW_', 'COLLIDER_', 'SIGN_'];
 
 const isGlass = (name) => { const r = glazingRole(name); return r !== null && r !== 'spandrel'; }; // transparent glazing (own mesh group)
