@@ -178,6 +178,7 @@ export class Avatar implements AvatarInstance {
   firstPerson = false;
   /** hide the tag only (e.g. the local player's own tag) */
   hideTag = false;
+  private faced = false;
   private airTime = 0;
   private lean = 0;
   private warm = false;
@@ -241,6 +242,9 @@ export class Avatar implements AvatarInstance {
     if (this.skinned) this.skinned.userData.shadowMaxDist = shadowDist;
   }
 
+  /** Turn to the state's heading on the next update (after a teleport). */
+  faceHeading() { this.faced = false; }
+
   setName(name: string) {
     this.tag.set(name);
   }
@@ -272,6 +276,7 @@ export class Avatar implements AvatarInstance {
     // facing: movement direction while moving; heading in first person (or when idle and asked to)
     const vx = state.velocity.x, vz = state.velocity.z;
     const hs = Math.hypot(vx, vz);
+    if (!this.faced) { this.faced = true; this.yaw = state.heading + Math.PI; } // spawn facing the view
     let target = this.yaw;
     if (this.firstPerson) target = state.heading + Math.PI;
     else if (hs > 0.3) target = Math.atan2(vx, vz);
