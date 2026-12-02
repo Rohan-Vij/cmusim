@@ -95,6 +95,11 @@ D1 follow-ups:
   base, and a tree's branches poke through one of them. Check whether they are leftover procedural parts (missing from
   hideProcedural), landscape retaining walls at the wrong height, or the north service yard modelled too crudely; also the
   lidar tree inside the block.
+- One unnamed shadow-depth program compiles after load (causes ~275 ms frames on forbes/aerial-orbit at low, real GPU,
+  after 4edbac4). It isn't a hero material. Suspect the D1 avatar (skinned-mesh depth material) or another newly integrated
+  caster: warm it in pipeline.warmup.
+- Re-pack CIC, Gates, Hamburg and Newell-Simon with `--glass-id` to drop their one-time 20–30 ms glass classification on
+  first stream-in.
 - main.ts uses deprecated THREE.Clock (switch to THREE.Timer). Production hook for characters is documented only, not coded.
 
 ## Known gaps / ideas
