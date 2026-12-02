@@ -10,134 +10,606 @@
     "ssaa": 1.5,
     "fov": 45,
     "clearance": 0.6,
-    "dof": { "focus": "look", "aperture": 0.45, "maxBlur": 6 },
-    "fade": { "in": 0, "out": 0 }
+    "dof": {
+      "focus": "look",
+      "aperture": 0.45,
+      "maxBlur": 6
+    },
+    "fade": {
+      "in": 0,
+      "out": 0
+    }
   },
   "shots": [
     {
       "id": "dawn-aerial",
       "title": "Dawn over campus",
       "note": "High over Forbes Ave from the north-west, drifting south-east towards the campus and the rising sun (sun azimuth ~105 deg). Long shadows; the sky warms through the shot.",
-      "duration": 8,
-      "time": { "start": "sunrise+4", "end": "sunrise+16" },
+      "duration": 7,
+      "time": {
+        "start": "sunrise+10",
+        "end": "sunrise+20"
+      },
       "weather": "partly_cloudy",
-      "exposure": 1.15,
+      "exposure": 1.3,
       "dof": false,
-      "fade": { "in": 1.5 },
+      "fade": {
+        "in": 1.5
+      },
       "camera": {
         "timing": "constant",
         "ease": "outSine",
         "keys": [
-          { "pos": [-170, 140, 250], "look": [250, -300, 0], "fov": 50 },
-          { "pos": [-110, 80, 225], "look": [260, -310, 0], "fov": 48 },
-          { "pos": [-60, 30, 205], "look": [270, -320, 0], "fov": 47 }
+          {
+            "pos": [-150, 120, 230],
+            "look": [40, -75, 0],
+            "fov": 48
+          },
+          {
+            "pos": [-105, 75, 210],
+            "look": [60, -95, 0],
+            "fov": 47
+          },
+          {
+            "pos": [-60, 30, 190],
+            "look": [85, -115, 0],
+            "fov": 46
+          }
         ]
       }
     },
     {
       "id": "mall-hamerschlag",
       "title": "Hamerschlag Hall from the Mall",
-      "note": "Dolly west down the Mall (between Doherty/Wean and Baker/Porter) at eye-to-shoulder height; low morning sun from behind the camera lights Hamerschlag's east front and rotunda.",
-      "duration": 7,
-      "time": { "start": "sunrise+45", "end": "sunrise+48" },
+      "note": "Dolly west down the Mall (between Doherty/Wean and Baker/Porter) at shoulder height; low morning sun from behind the camera lights Hamerschlag's east front and rotunda. Students cross the Mall on their way to class.",
+      "duration": 6,
+      "time": {
+        "start": "sunrise+40",
+        "end": "sunrise+42"
+      },
       "camera": {
         "timing": "constant",
         "ease": "inOutSine",
         "keys": [
-          { "pos": [115, -323, 2.2], "look": [-98, -298, 14], "fov": 30 },
-          { "pos": [75, -322, 3.0], "look": [-98, -298, 15], "fov": 27 },
-          { "pos": [35, -320, 4.2], "look": [-98, -298, 16], "fov": 25 }
+          {
+            "pos": [84, -324, 2],
+            "look": [-98, -293, 14],
+            "fov": 25
+          },
+          {
+            "pos": [63, -323, 2.6],
+            "look": [-98, -293, 15],
+            "fov": 23
+          },
+          {
+            "pos": [42, -321, 3.4],
+            "look": [-98, -294, 16],
+            "fov": 21
+          }
         ]
       },
-      "dof": { "focus": 140, "aperture": 0.35, "maxBlur": 5 },
-      "caption": { "text": "Hamerschlag Hall", "sub": "the Mall | Henry Hornbostel, 1912", "at": [1.2, 6.2] }
+      "dof": {
+        "focus": 140,
+        "aperture": 0.35,
+        "maxBlur": 5
+      },
+      "caption": {
+        "text": "Hamerschlag Hall",
+        "sub": "the Mall | Henry Hornbostel, 1912",
+        "at": [1, 5.4]
+      },
+      "actors": [
+        {
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[18, -313.5], [4, -311.8]],
+          "speed": 1.4,
+          "costume": "s1h2"
+        },
+        {
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[-6, -326.5], [10, -327.2]],
+          "speed": 1.3,
+          "costume": "s3h0"
+        },
+        {
+          "id": "w3",
+          "kind": "avatar",
+          "path": [[-1, -327.4], [15, -328.1]],
+          "speed": 1.3,
+          "offset": 0.4,
+          "costume": "s0h3"
+        },
+        {
+          "id": "w4",
+          "kind": "avatar",
+          "path": [[26, -306.5], [21, -318.5]],
+          "speed": 1.2,
+          "costume": "s2h1"
+        }
+      ]
+    },
+    {
+      "id": "hunt-banners",
+      "title": "Banners on the CFA lawn",
+      "note": "Morning on the lawn north of Hunt Library: the camera slides west past the cardinal banner on the disc-top lamp (banner_hunt_e, 170.1,-400.6) towards the second banner and Hunt's aluminium fins. A student walks the lawn path.",
+      "duration": 5,
+      "time": {
+        "start": "sunrise+55",
+        "end": "sunrise+57"
+      },
+      "camera": {
+        "timing": "constant",
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "pos": [161, -393.2, 1.6],
+            "look": [151, -425, 12],
+            "fov": 46
+          },
+          {
+            "pos": [157.5, -393.7, 1.7],
+            "look": [149, -425, 12.5],
+            "fov": 46
+          },
+          {
+            "pos": [154, -394.2, 1.8],
+            "look": [147, -425, 13],
+            "fov": 46
+          }
+        ]
+      },
+      "actors": [
+        {
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[150, -402.5], [163, -404]],
+          "speed": 1.35,
+          "costume": "s2h3"
+        },
+        {
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[145, -396], [139, -409]],
+          "speed": 1.3,
+          "costume": "s1h0"
+        }
+      ],
+      "dof": {
+        "focus": "look",
+        "aperture": 0.35,
+        "maxBlur": 5
+      }
+    },
+    {
+      "id": "swing-cut",
+      "title": "Web-swinging down the Cut",
+      "note": "Golden hour: a student web-swings south down the Cut from tree crown to tree crown (honey locusts t293, t240, t159), the camera chasing from the UC side. Paths from the pendulum arcs (rope length constant while attached).",
+      "duration": 6.5,
+      "time": {
+        "start": "sunset-46",
+        "end": "sunset-44"
+      },
+      "camera": {
+        "timing": "keys",
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [231.7, -101.6, 1.4],
+            "look": [249.7, -117.6, 4],
+            "fov": 44
+          },
+          {
+            "t": 1.63,
+            "pos": [230.6, -124.4, 1.4],
+            "look": [248.6, -140.4, 4],
+            "fov": 44
+          },
+          {
+            "t": 3.25,
+            "pos": [224.2, -144.7, 1.4],
+            "look": [242.2, -160.7, 4],
+            "fov": 44
+          },
+          {
+            "t": 4.88,
+            "pos": [215.6, -161.4, 1.4],
+            "look": [233.6, -177.4, 4],
+            "fov": 44
+          },
+          {
+            "t": 6.5,
+            "pos": [212, -178.7, 1.4],
+            "look": [230, -194.7, 4],
+            "fov": 44
+          }
+        ],
+        "shake": {
+          "amp": 0.04,
+          "freq": 0.9
+        }
+      },
+      "track": {
+        "actor": "swinger",
+        "weight": 0.85,
+        "lead": 0.1,
+        "offset": [0, 0, 1]
+      },
+      "actors": [
+        {
+          "id": "swinger",
+          "kind": "swinger",
+          "path": [[250, -107.9, 6.67], [249.7, -109.4, 5.7], [249.5, -110.9, 4.87], [249.2, -112.4, 4.25], [249, -113.9, 3.79], [248.7, -115.4, 3.5], [248.5, -116.9, 3.41], [248.2, -117.5, 3.24], [247.9, -118, 3.1], [247.6, -118.6, 2.97], [247.4, -119.1, 2.86], [247.2, -119.7, 2.76], [247, -120.3, 2.67], [246.9, -120.9, 2.59], [246.7, -121.5, 2.52], [246.6, -122.1, 2.47], [246.6, -122.7, 2.44], [246.5, -123.4, 2.41], [246.5, -124, 2.4], [246.5, -124.6, 2.4], [246.6, -125.3, 2.42], [246.6, -125.9, 2.44], [246.7, -126.5, 2.47], [246.9, -127.1, 2.52], [247, -127.7, 2.58], [247.2, -128.3, 2.66], [247.4, -128.9, 2.76], [247.6, -129.4, 2.87], [247.9, -130, 2.99], [248.2, -130.5, 3.12], [248.5, -131.1, 3.27], [248.7, -133.1, 4.21], [247, -134.5, 4.95], [244.7, -136.2, 4.66], [244.1, -136.8, 4.33], [243.5, -137.4, 4.02], [243, -138.1, 3.74], [242.5, -138.9, 3.47], [242, -139.7, 3.23], [241.6, -140.5, 3.02], [241.3, -141.4, 2.83], [241, -142.3, 2.68], [240.8, -143.2, 2.57], [240.6, -144.1, 2.48], [240.5, -145.1, 2.42], [240.5, -146, 2.4], [240.5, -146.9, 2.41], [240.6, -147.9, 2.45], [240.8, -148.8, 2.52], [241, -149.7, 2.62], [241.3, -150.6, 2.77], [241.6, -151.5, 2.95], [242, -152.3, 3.16], [242.5, -153.1, 3.4], [243, -153.9, 3.65], [243.5, -154.6, 3.92], [244.1, -155.2, 4.22], [244.7, -155.8, 4.54], [245.5, -157.3, 5.24], [244.5, -158.3, 5.51], [242.4, -159.1, 5.42], [240, -160.1, 4.97], [237.7, -161.5, 4.26], [237.1, -162.1, 3.99], [236.5, -162.8, 3.73], [236, -163.4, 3.49], [235.5, -164.2, 3.27], [235, -164.9, 3.07], [234.6, -165.7, 2.91], [234.3, -166.6, 2.77], [234, -167.4, 2.65], [233.8, -168.3, 2.55], [233.6, -169.2, 2.46], [233.5, -170.1, 2.41], [233.5, -171, 2.4], [233.5, -171.9, 2.42], [233.6, -172.8, 2.44], [233.8, -173.7, 2.5], [234, -174.6, 2.58], [234.3, -175.4, 2.7], [234.6, -176.3, 2.83], [235, -177.1, 2.97], [235.5, -177.8, 3.15], [236, -178.6, 3.35], [236.5, -179.2, 3.59], [237.1, -179.9, 3.85], [237.7, -180.5, 4.12], [238.2, -181.8, 4.96], [236.6, -182.6, 5.66], [234, -183.4, 5.82], [231.7, -184.7, 5.19], [231.1, -185.4, 4.78], [230.5, -186, 4.39], [230, -186.8, 4.03], [229.5, -187.6, 3.7], [229, -188.4, 3.41], [228.6, -189.3, 3.16], [228.3, -190.2, 2.95], [228, -191.1, 2.77], [227.8, -192.1, 2.61], [227.6, -193, 2.49], [227.5, -194, 2.42], [227.5, -195, 2.4], [227.5, -196, 2.41], [227.6, -197, 2.47], [227.8, -197.9, 2.57], [228, -198.9, 2.72], [228.3, -199.8, 2.89], [228.6, -200.7, 3.1], [229, -201.6, 3.35], [229.5, -202.4, 3.64], [230, -203.2, 3.96], [230.5, -204, 4.31], [231.1, -204.6, 4.67], [231.7, -205.3, 5.07], [232.7, -207.2, 6], [231.8, -209.1, 6.25], [229.9, -210.9, 5.88], [227.7, -212.9, 4.91], [227.1, -213.5, 4.52], [226.5, -214.2, 4.16], [226, -214.9, 3.82], [225.5, -215.7, 3.5], [225, -216.5, 3.21], [224.6, -217.4, 2.97], [224.3, -218.3, 2.76], [224, -219.2, 2.59], [223.8, -220.1, 2.49], [223.6, -221.1, 2.44], [223.5, -222, 2.41], [223.5, -223, 2.4], [223.5, -224, 2.43], [223.6, -224.9, 2.5], [223.8, -225.9, 2.6], [224, -226.8, 2.73], [224.3, -227.7, 2.91], [224.6, -228.6, 3.1], [225, -229.5, 3.3], [225.5, -230.3, 3.54], [226, -231.1, 3.8], [226.5, -231.8, 4.12], [227.1, -232.5, 4.47], [227.7, -233.1, 4.84], [229, -234.4, 5.44], [230.3, -235.7, 5.75], [231.7, -237, 5.75], [233, -238.3, 5.39], [234.3, -239.6, 4.7], [235.6, -240.9, 3.69], [236.9, -242.2, 2.39], [238.2, -243.5, 0.7]],
+          "speed": 15,
+          "offset": 2,
+          "webs": [
+            {
+              "u": [0.05775, 0.14625],
+              "anchor": [257.5, -124, 9.5]
+            },
+            {
+              "u": [0.19005000000000002, 0.32330000000000003],
+              "anchor": [251.5, -146, 9.9]
+            },
+            {
+              "u": [0.38722, 0.51532],
+              "anchor": [244.5, -171, 8.9]
+            },
+            {
+              "u": [0.56839, 0.7076],
+              "anchor": [238.5, -195, 11.2]
+            },
+            {
+              "u": [0.76746, 0.90463],
+              "anchor": [234.5, -223, 10.9]
+            }
+          ],
+          "costume": "s1h1",
+          "note": "avatar + D2 swing web (SwingFx)"
+        },
+        {
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[218, -150], [218.5, -170]],
+          "speed": 1.3,
+          "costume": "s3h2"
+        },
+        {
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[233, -196], [232, -176]],
+          "speed": 1.2,
+          "costume": "s0h1"
+        }
+      ],
+      "dof": {
+        "focus": "actor:swinger",
+        "aperture": 0.4,
+        "maxBlur": 5
+      },
+      "bloom": {
+        "strength": 0.5
+      }
+    },
+    {
+      "id": "buggies-schenley",
+      "title": "Buggies down Schenley Drive",
+      "note": "Sweepstakes freeroll: two buggies roll north-west down Schenley Drive through the park towards the Chute (course s 650-800, data/race/course.json), the camera chasing high on the left.",
+      "duration": 6,
+      "time": {
+        "start": "sunset-40",
+        "end": "sunset-39"
+      },
+      "camera": {
+        "timing": "keys",
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-99.9, -627.2, 4.5],
+            "look": [-107, -604.1, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 1,
+            "pos": [-104.1, -612.8, 4.5],
+            "look": [-106.4, -589.3, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 2,
+            "pos": [-106.9, -598.2, 4.5],
+            "look": [-108.3, -574.5, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 3,
+            "pos": [-105.6, -583.3, 4.5],
+            "look": [-112.5, -560.1, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 4,
+            "pos": [-109.1, -568.8, 4.5],
+            "look": [-117.9, -546.2, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 5,
+            "pos": [-113.4, -554.4, 4.5],
+            "look": [-125.8, -533.6, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 6,
+            "pos": [-119.9, -540.9, 4.5],
+            "look": [-137.5, -524.1, 0.4],
+            "fov": 40
+          }
+        ],
+        "shake": {
+          "amp": 0.03,
+          "freq": 0.7
+        }
+      },
+      "track": {
+        "actor": "buggy-a",
+        "weight": 0.35,
+        "lead": 0.3,
+        "offset": [0, 0, 0.3]
+      },
+      "actors": [
+        {
+          "id": "buggy-a",
+          "kind": "buggy",
+          "path": [[-94.5, -645.2], [-96.5, -639.5], [-98.5, -633.9], [-100.4, -628.2], [-102.3, -622.5], [-103.9, -616.7], [-105.4, -610.9], [-106.8, -605], [-107.8, -599.1], [-107.1, -593.1], [-106, -587.3], [-106.6, -581.4], [-108, -575.6], [-109.6, -569.8], [-111.3, -564], [-113, -558.3], [-114.8, -552.6], [-117.3, -547.2], [-120.2, -541.9], [-123.1, -536.7], [-127, -532.2], [-131.7, -528.6], [-136.5, -524.9], [-141.2, -521.2], [-146.1, -517.7], [-151, -514.2], [-155.9, -510.7], [-160.8, -507.3], [-165.7, -503.9]],
+          "speed": 15,
+          "offset": 34,
+          "color": "#c41230"
+        },
+        {
+          "id": "buggy-b",
+          "kind": "buggy",
+          "path": [[-92.9, -644.6], [-94.9, -639], [-96.9, -633.3], [-98.8, -627.7], [-100.6, -622], [-102.3, -616.3], [-103.7, -610.5], [-105.1, -604.7], [-106.1, -599], [-105.5, -593.5], [-104.3, -587.4], [-104.9, -581], [-106.3, -575.1], [-107.9, -569.3], [-109.7, -563.5], [-111.4, -557.8], [-113.2, -552], [-115.9, -546.4], [-118.7, -541.1], [-121.7, -535.8], [-125.9, -530.9], [-130.7, -527.2], [-135.5, -523.5], [-140.2, -519.9], [-145.1, -516.3], [-150, -512.8], [-154.9, -509.4], [-159.8, -505.9], [-164.8, -502.5]],
+          "speed": 15,
+          "offset": 41,
+          "color": "#1d4f91"
+        }
+      ],
+      "dof": false,
+      "caption": {
+        "text": "Sweepstakes",
+        "sub": "the freeroll down Schenley Drive",
+        "at": [0.8, 5.4]
+      }
+    },
+    {
+      "id": "buggies-chute",
+      "title": "Buggies through the Chute",
+      "note": "Two buggies, single file, roll down the last of Schenley Drive into the Chute (apex -215,-462), seen from above the hay bales on the outside of the turn. The shot ends at the apex: past it the race layout (course, bales, barriers) runs over the grass beside Frew Street.",
+      "duration": 5.5,
+      "time": {
+        "start": "sunset-38",
+        "end": "sunset-37"
+      },
+      "camera": {
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-233, -474, 9],
+            "look": [-185, -492, 0.5],
+            "fov": 34
+          },
+          {
+            "t": 5.5,
+            "pos": [-231.5, -471, 9.3],
+            "look": [-212, -464, 0.5],
+            "fov": 36
+          }
+        ],
+        "shake": {
+          "amp": 0.025,
+          "freq": 1.3
+        }
+      },
+      "track": {
+        "actor": "buggy-a",
+        "weight": 0.95,
+        "lead": 0.25,
+        "offset": [0, 0, 0.3]
+      },
+      "actors": [
+        {
+          "id": "buggy-a",
+          "kind": "buggy",
+          "path": [[-154.7, -512.5], [-156.3, -511.4], [-158, -510.3], [-159.6, -509.1], [-161.2, -508], [-162.9, -506.9], [-164.5, -505.7], [-166.2, -504.6], [-167.8, -503.4], [-169.5, -502.3], [-171.1, -501.2], [-172.8, -500.1], [-174.4, -498.9], [-176.1, -497.8], [-177.8, -496.7], [-179.4, -495.6], [-181.1, -494.5], [-182.7, -493.3], [-184.4, -492.2], [-186, -491.1], [-187.7, -490], [-189.3, -488.9], [-191, -487.7], [-192.7, -486.6], [-194.3, -485.5], [-196, -484.4], [-197.6, -483.3], [-199.3, -482.2], [-201, -481.1], [-202.6, -480], [-204.3, -478.9], [-206, -477.9], [-207.8, -476.8], [-209.4, -475.5], [-211, -474.1], [-212.3, -472.4], [-213.5, -470.7], [-214.4, -468.8], [-215.2, -466.8], [-215.7, -464.8], [-216, -462.7], [-216, -460.6], [-215.9, -458.5], [-215.5, -456.4], [-214.8, -454.4], [-214, -452.5], [-212.9, -450.6], [-211.6, -449], [-210.2, -447.4], [-208.9, -446], [-207.5, -444.5], [-206.1, -443.1], [-204.7, -441.7], [-203.3, -440.2], [-201.9, -438.8], [-200.5, -437.3], [-199.1, -435.9], [-197.8, -434.5], [-196.4, -433], [-195, -431.6], [-193.6, -430.1], [-192.2, -428.7], [-190.8, -427.3], [-189.4, -425.8], [-188, -424.4], [-186.6, -422.9], [-185.3, -421.5], [-183.9, -420.1], [-182.5, -418.6], [-181.1, -417.2], [-179.7, -415.8], [-178.3, -414.3], [-176.9, -412.9], [-175.5, -411.5], [-174.1, -410.1], [-172.6, -408.6], [-171.2, -407.2], [-169.8, -405.8], [-168.4, -404.4], [-166.9, -403], [-165.5, -401.6], [-164, -400.2], [-162.6, -398.9], [-161, -397.6], [-159.5, -396.3], [-157.9, -395], [-156.4, -393.7], [-154.8, -392.4], [-153, -391.3], [-151.1, -390.3], [-149.2, -389.6], [-147.1, -389.1]],
+          "speed": 11,
+          "offset": 15,
+          "color": "#c41230"
+        },
+        {
+          "id": "buggy-b",
+          "kind": "buggy",
+          "path": [[-154.7, -512.5], [-156.3, -511.4], [-158, -510.3], [-159.6, -509.1], [-161.2, -508], [-162.9, -506.9], [-164.5, -505.7], [-166.2, -504.6], [-167.8, -503.4], [-169.5, -502.3], [-171.1, -501.2], [-172.8, -500.1], [-174.4, -498.9], [-176.1, -497.8], [-177.8, -496.7], [-179.4, -495.6], [-181.1, -494.5], [-182.7, -493.3], [-184.4, -492.2], [-186, -491.1], [-187.7, -490], [-189.3, -488.9], [-191, -487.7], [-192.7, -486.6], [-194.3, -485.5], [-196, -484.4], [-197.6, -483.3], [-199.3, -482.2], [-201, -481.1], [-202.6, -480], [-204.3, -478.9], [-206, -477.9], [-207.8, -476.8], [-209.4, -475.5], [-211, -474.1], [-212.3, -472.4], [-213.5, -470.7], [-214.4, -468.8], [-215.2, -466.8], [-215.7, -464.8], [-216, -462.7], [-216, -460.6], [-215.9, -458.5], [-215.5, -456.4], [-214.8, -454.4], [-214, -452.5], [-212.9, -450.6], [-211.6, -449], [-210.2, -447.4], [-208.9, -446], [-207.5, -444.5], [-206.1, -443.1], [-204.7, -441.7], [-203.3, -440.2], [-201.9, -438.8], [-200.5, -437.3], [-199.1, -435.9], [-197.8, -434.5], [-196.4, -433], [-195, -431.6], [-193.6, -430.1], [-192.2, -428.7], [-190.8, -427.3], [-189.4, -425.8], [-188, -424.4], [-186.6, -422.9], [-185.3, -421.5], [-183.9, -420.1], [-182.5, -418.6], [-181.1, -417.2], [-179.7, -415.8], [-178.3, -414.3], [-176.9, -412.9], [-175.5, -411.5], [-174.1, -410.1], [-172.6, -408.6], [-171.2, -407.2], [-169.8, -405.8], [-168.4, -404.4], [-166.9, -403], [-165.5, -401.6], [-164, -400.2], [-162.6, -398.9], [-161, -397.6], [-159.5, -396.3], [-157.9, -395], [-156.4, -393.7], [-154.8, -392.4], [-153, -391.3], [-151.1, -390.3], [-149.2, -389.6], [-147.1, -389.1]],
+          "speed": 11,
+          "offset": 5.5,
+          "color": "#1d4f91"
+        }
+      ],
+      "dof": {
+        "focus": "actor:buggy-a",
+        "aperture": 0.9,
+        "maxBlur": 8
+      }
+    },
+    {
+      "id": "fence-paint",
+      "title": "Painting the Fence",
+      "note": "The real Fence (src/fence, way 39545443) in the last golden minutes: a student walks along it spraying a fresh cardinal coat over the old blue and green (src/cinematic/fence.ts paints the atlas as a function of the painter's position); a friend watches.",
+      "duration": 7,
+      "time": {
+        "start": "sunset-16",
+        "end": "sunset-13"
+      },
+      "camera": {
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [168.8, -313.2, 1.5],
+            "look": [172.6, -306.6, 1],
+            "fov": 40
+          },
+          {
+            "t": 7,
+            "pos": [175.8, -314.6, 1.7],
+            "look": [177.6, -307.9, 1],
+            "fov": 38
+          }
+        ]
+      },
+      "actors": [
+        {
+          "id": "fence",
+          "kind": "fence",
+          "path": [[171.13, -306.79], [176.92, -308.34]],
+          "speed": 0.8,
+          "paint": {
+            "rail": "#c41230",
+            "post": "#f4f1ea"
+          },
+          "lead": 0.35,
+          "note": "the real Fence; paint follows the painter"
+        },
+        {
+          "id": "painter",
+          "kind": "avatar",
+          "path": [[171.13, -306.79], [176.92, -308.34]],
+          "speed": 0.8,
+          "anim": "walk",
+          "costume": "s2h2"
+        },
+        {
+          "id": "friend",
+          "kind": "avatar",
+          "at": [179.3, -309.2],
+          "heading": 285,
+          "costume": "s0h0"
+        }
+      ],
+      "bloom": {
+        "strength": 0.55
+      },
+      "dof": {
+        "focus": "actor:painter",
+        "aperture": 0.7,
+        "maxBlur": 7
+      },
+      "caption": {
+        "text": "The Fence",
+        "sub": "repainted by students, night after night",
+        "at": [1, 6.2]
+      }
     },
     {
       "id": "cut-golden",
       "title": "The Cut at golden hour",
       "note": "Walking to the Sky (hero walking_to_the_sky, node 1704446281, base at 221.6, -95.5) against the low western sun, then down the Cut past the string-lit honey locusts (lit trees y -88 .. -229), which switch on as the sun goes down.",
-      "duration": 9,
-      "time": { "start": "sunset-25", "end": "sunset+6" },
+      "duration": 8,
+      "time": {
+        "start": "sunset-10",
+        "end": "sunset+10"
+      },
       "camera": {
         "interp": "catmull",
         "ease": "inOutSine",
         "keys": [
-          { "t": 0, "pos": [248, -122, 1.6], "look": { "ref": "model:node/1704446281", "offset": [0, 0, 2] }, "fov": 52 },
-          { "t": 4.5, "pos": [240, -118, 3.0], "look": { "ref": "model:node/1704446281", "offset": [0, 0, -2] }, "fov": 50 },
-          { "t": 9, "pos": [234, -80, 7.5], "look": [214, -175, 2], "fov": 44 }
+          {
+            "t": 0,
+            "pos": [238, -90, 1.7],
+            "look": [219, -97, 12],
+            "fov": 50
+          },
+          {
+            "t": 3.5,
+            "pos": [231, -104, 3],
+            "look": [221, -91, 11],
+            "fov": 48
+          },
+          {
+            "t": 8,
+            "pos": [225, -110, 7.5],
+            "look": [228, -185, 2],
+            "fov": 46
+          }
         ]
       },
-      "bloom": { "strength": 0.5 },
-      "dof": { "focus": "look", "aperture": 0.4, "maxBlur": 6 },
-      "caption": { "text": "Walking to the Sky", "sub": "Jonathan Borofsky, 2006 | the Cut", "at": [0.8, 5.2] }
-    },
-    {
-      "id": "fence-paint",
-      "title": "Painting the Fence",
-      "note": "The Fence (OSM way 39545443, 166.5,-304.3 to 182.5,-308.7) in the last golden minutes before sunset. A student sidesteps along it spraying a fresh coat.",
-      "placeholder": "fence + painter: the D2 fence (shared, server-synced paint) and the D1 avatar replace the stand-ins; register the fence with cmusim.cinematic.registerActor('fence', ...)",
-      "duration": 7,
-      "time": { "start": "sunset-12", "end": "sunset-9" },
-      "camera": {
-        "ease": "inOutSine",
-        "keys": [
-          { "t": 0, "pos": [189, -295, 1.7], "look": [175, -306.5, 1.1], "fov": 40 },
-          { "t": 7, "pos": [166, -294, 2.1], "look": [176, -306.5, 1.0], "fov": 38 }
-        ]
+      "bloom": {
+        "strength": 0.5
       },
-      "actors": [
-        { "id": "fence", "kind": "fence", "path": [[166.5, -304.3], [182.5, -308.7]], "progress": [0.3, 0.7], "note": "The Fence itself" },
-        { "id": "painter", "kind": "avatar", "path": [[171.6, -304.5], [178.0, -306.2]], "speed": 0.95, "face": 195, "anim": "paint", "name": "painter", "note": "D1 avatar; anim 'paint' falls back to the avatar's idle if it has none" }
-      ],
-      "bloom": { "strength": 0.55 },
-      "dof": { "focus": "actor:painter", "aperture": 0.8, "maxBlur": 8 },
-      "caption": { "text": "The Fence", "sub": "repainted by students, night after night", "at": [1.0, 6.2] }
-    },
-    {
-      "id": "buggies-chute",
-      "title": "Buggies through the Chute",
-      "note": "Sweepstakes: two buggies free-roll down Schenley Drive (way 24931539) and swing right through the Chute onto Frew Street (way 11838419) at (-228, -468). Low camera on the outside of the turn, panning with the lead buggy.",
-      "placeholder": "buggy: the D2 buggy replaces the torpedo stand-ins; register it with cmusim.cinematic.registerActor('buggy', ...)",
-      "duration": 7,
-      "time": { "start": "sunset-55", "end": "sunset-54" },
-      "camera": {
-        "ease": "linear",
-        "keys": [
-          { "t": 0, "pos": [-235, -474, 0.8], "look": [-190, -490, 0.4], "fov": 22 },
-          { "t": 7, "pos": [-233, -471, 0.9], "look": [-200, -440, 0.4], "fov": 26 }
-        ],
-        "shake": { "amp": 0.025, "freq": 1.3 }
+      "dof": {
+        "focus": "look",
+        "aperture": 0.4,
+        "maxBlur": 6
       },
-      "track": { "actor": "buggy-a", "weight": 0.95, "lead": 0.25, "offset": [0, 0, 0.3] },
+      "caption": {
+        "text": "Walking to the Sky",
+        "sub": "Jonathan Borofsky, 2006 | the Cut",
+        "at": [0.8, 4.8]
+      },
       "actors": [
         {
-          "id": "buggy-a", "kind": "buggy", "speed": 13, "offset": 75, "color": "#c41230",
-          "path": [[-115, -551], [-124, -534], [-131, -529], [-148, -515], [-201, -480], [-218, -470], [-224, -462], [-216, -452], [-205, -442], [-185, -423], [-166, -403]]
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[226, -138], [224, -118]],
+          "speed": 1.3,
+          "costume": "s1h3"
         },
         {
-          "id": "buggy-b", "kind": "buggy", "speed": 13, "offset": 58, "color": "#1d4f91",
-          "path": [[-115, -551], [-124, -534], [-131, -529], [-148, -515], [-201, -480], [-218, -470], [-224, -462], [-216, -452], [-205, -442], [-185, -423], [-166, -403]]
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[229, -150], [229.5, -130]],
+          "speed": 1.2,
+          "costume": "s3h1"
         }
-      ],
-      "dof": { "focus": "actor:buggy-a", "aperture": 0.9, "maxBlur": 8 },
-      "caption": { "text": "Sweepstakes", "sub": "the Chute | Schenley Drive into Frew Street", "at": [0.8, 6.2] }
+      ]
     },
     {
       "id": "tepper-sunset",
       "title": "Tepper Quad at sunset",
       "note": "Crane up off the Tepper Quad lawn (place 'quad') looking north-west at the Tepper Building as the sun sets behind it; window, lamp and facade lights come on (env.night) over the time-lapse.",
-      "duration": 8,
-      "time": { "start": "sunset-4", "end": "sunset+24" },
+      "duration": 7,
+      "time": {
+        "start": "sunset+4",
+        "end": "sunset+24"
+      },
       "camera": {
         "timing": "constant",
         "ease": "inOutSine",
         "keys": [
-          { "pos": [118, -16, 1.5], "look": [30, 18, 14], "fov": 46 },
-          { "pos": [126, -26, 7], "look": [28, 18, 13], "fov": 44 },
-          { "pos": [132, -36, 16], "look": [26, 16, 10], "fov": 42 }
+          {
+            "pos": [118, -16, 1.5],
+            "look": [30, 18, 14],
+            "fov": 46
+          },
+          {
+            "pos": [126, -26, 7],
+            "look": [28, 18, 13],
+            "fov": 44
+          },
+          {
+            "pos": [132, -36, 16],
+            "look": [26, 16, 10],
+            "fov": 42
+          }
         ]
       },
-      "bloom": { "strength": 0.6 },
+      "bloom": {
+        "strength": 0.6
+      },
       "exposure": 1.05,
       "dof": false
     },
@@ -145,54 +617,123 @@
       "id": "dusk-aerial",
       "title": "Campus at dusk",
       "note": "Wide aerial from the south-east, sliding across towards the afterglow in the west-south-west: the whole campus lit, from Hunt and CFA to the Cut and Forbes.",
-      "duration": 8,
-      "time": { "start": "sunset+26", "end": "sunset+32" },
+      "duration": 7,
+      "time": {
+        "start": "sunset+26",
+        "end": "sunset+32"
+      },
       "dof": false,
       "camera": {
         "timing": "constant",
         "ease": "inOutSine",
         "keys": [
-          { "pos": [470, -330, 190], "look": [100, -160, 0], "fov": 48 },
-          { "pos": [450, -250, 185], "look": [90, -170, 0], "fov": 48 },
-          { "pos": [420, -170, 180], "look": [80, -185, 0], "fov": 47 }
+          {
+            "pos": [470, -330, 190],
+            "look": [100, -160, 0],
+            "fov": 48
+          },
+          {
+            "pos": [450, -250, 185],
+            "look": [90, -170, 0],
+            "fov": 48
+          },
+          {
+            "pos": [420, -170, 180],
+            "look": [80, -185, 0],
+            "fov": 47
+          }
         ]
       },
-      "bloom": { "strength": 0.65 }
+      "bloom": {
+        "strength": 0.35,
+        "threshold": 0.95
+      },
+      "exposure": 1.1
     },
     {
       "id": "title",
       "kind": "title",
       "title": "Title card",
       "duration": 6,
-      "time": { "start": "sunset+32", "end": "sunset+34" },
+      "time": {
+        "start": "sunset+32",
+        "end": "sunset+34"
+      },
       "dof": false,
-      "fade": { "out": 1.0 },
+      "fade": {
+        "out": 1
+      },
       "camera": {
         "timing": "constant",
         "keys": [
-          { "pos": [420, -170, 180], "look": [80, -185, 0], "fov": 47 },
-          { "pos": [400, -120, 182], "look": [75, -195, 0], "fov": 47 }
+          {
+            "pos": [420, -170, 180],
+            "look": [80, -185, 0],
+            "fov": 47
+          },
+          {
+            "pos": [400, -120, 182],
+            "look": [75, -195, 0],
+            "fov": 47
+          }
         ]
       },
-      "card": { "text": "CMU SIM", "sub": "Carnegie Mellon University | 1:1 | walk it in your browser", "background": "scene", "type": 0.11 }
+      "card": {
+        "text": "CMU SIM",
+        "sub": "Carnegie Mellon University | 1:1 | walk it in your browser",
+        "background": "scene",
+        "type": 0.08
+      }
     }
   ],
   "cuts": {
     "main": {
       "size": [1920, 1080],
-      "letterbox": 2.0,
-      "shots": ["dawn-aerial", "mall-hamerschlag", "cut-golden", "fence-paint", "buggies-chute", "tepper-sunset", "dusk-aerial", "title"]
+      "letterbox": 2,
+      "shots": [
+        "dawn-aerial",
+        "mall-hamerschlag",
+        "hunt-banners",
+        "swing-cut",
+        "buggies-schenley",
+        "buggies-chute",
+        "fence-paint",
+        "cut-golden",
+        "tepper-sunset",
+        "dusk-aerial",
+        "title"
+      ]
     },
     "vertical": {
       "size": [1080, 1920],
       "letterbox": false,
       "fovScale": 1.45,
       "shots": [
-        { "id": "cut-golden", "fovScale": 1.6 },
-        { "id": "mall-hamerschlag", "trim": [1, 6] },
-        { "id": "buggies-chute", "trim": [0.5, 6.5] },
-        { "id": "tepper-sunset", "trim": [1, 8] },
-        { "id": "title", "fovScale": 1.3 }
+        {
+          "id": "swing-cut",
+          "fovScale": 1.5
+        },
+        {
+          "id": "cut-golden",
+          "trim": [0, 6],
+          "fovScale": 1.6
+        },
+        {
+          "id": "buggies-chute",
+          "trim": [0.5, 5.5]
+        },
+        {
+          "id": "fence-paint",
+          "trim": [1, 6]
+        },
+        {
+          "id": "tepper-sunset",
+          "trim": [1, 7]
+        },
+        {
+          "id": "title",
+          "fovScale": 1.3
+        }
       ]
     }
   }

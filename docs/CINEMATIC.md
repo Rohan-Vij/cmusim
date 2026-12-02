@@ -115,8 +115,15 @@ VT323, red phosphor and scanlines.
 ```jsonc
 { "id": "buggy-a", "kind": "buggy", "path": [[-115, -551], [-124, -534], …], "speed": 13, "offset": 75, "start": 0, "color": "#c41230" }
 { "id": "painter", "kind": "avatar", "path": [[171.6, -304.5], [178.0, -306.2]], "speed": 0.95, "face": 195, "anim": "paint" }
-{ "id": "fence", "kind": "fence", "path": [[166.5, -304.3], [182.5, -308.7]], "progress": [0.3, 0.7] }
+{ "id": "fence", "kind": "fence", "path": [[171.1, -306.8], [176.9, -308.3]], "speed": 0.8, "paint": { "rail": "#c41230", "post": "#f4f1ea" }, "lead": 0.35 }
+{ "id": "swinger", "kind": "swinger", "path": [[x, y, alt], …], "speed": 15, "webs": [{ "u": [0.07, 0.24], "anchor": [209, -122, 12.7] }] }
 ```
+
+With the real Fence (`cmusim.fence`), `fence` paints its atlas: the actor follows the painter's path at the painter's
+speed, and every stroke up to the painter's position along the Fence (+ `lead` m) is on (`src/cinematic/fence.ts`).
+Without a path, `progress: [from, to]` (0..1 along the Fence) runs over the shot. `swinger` is the avatar with the
+swing's web from the hand to `anchor` (`[x, y, alt]`) between the fractions `u` of the path; clip `swing` while
+attached, `fall` in between. Avatars take `costume` (`s<skin>h<hair>`, src/avatar) and an empty `name` (no tag).
 
 Actors move along a smooth, constant-speed curve through `path`, given as local `[x, y]` on the terrain.
 `offset` sets the metres along the path at the start of the shot, and `start` is a delay in seconds.
@@ -142,16 +149,32 @@ the 9:16 version. Each entry is a shot id, or `{ "id", "trim": [start, end], "fo
 Check the framing in the main cut's preview with O (the blue box is the 9:16 crop), or preview the cut
 itself with `&cut=vertical`.
 
-### The current story (main cut, 60 s at 30 fps)
+### The current story (main cut, 71 s at 30 fps)
 
-1. **dawn-aerial**: high over Forbes Ave from the north-west at sunrise, fading in from black.
-2. **mall-hamerschlag**: a dolly west down the Mall to Hamerschlag Hall in low morning light.
-3. **cut-golden**: Walking to the Sky against the low sun, then down the Cut as its string lights come on.
-4. **fence-paint**: a student painting the Fence in the last light before sunset. *Placeholder: Fence, avatar.*
-5. **buggies-chute**: two buggies through the Chute (Schenley Dr into Frew St). *Placeholder: buggy.*
-6. **tepper-sunset**: a crane up off the Tepper Quad as the sun sets behind the Tepper Building and the lights come on.
-7. **dusk-aerial**: a wide aerial at dusk, the whole campus lit.
-8. **title**: "CMU SIM" typed onto the dusk aerial in the terminal style, then a fade out.
+Every shot uses the real features: the D1 avatar (students walking, a painter, a swinger), the D2 buggies, the real
+Fence and the swing's web, the hero buildings, the banners and the string-lit trees of the Cut. Morning first, then
+the golden hour into sunset and dusk (2026-10-17, autumn).
+
+1. **dawn-aerial** (7 s, sunrise): high over Forbes Ave from the north-west, fading in from black.
+2. **mall-hamerschlag** (6 s): a dolly west down the Mall to Hamerschlag Hall in low morning light; students cross the Mall.
+3. **hunt-banners** (5 s): the cardinal banners on the disc-top lamps of the CFA lawn, sliding towards Hunt Library.
+4. **swing-cut** (6.5 s, golden hour): a student web-swings down the Cut from tree crown to tree crown (`swinger`).
+5. **buggies-schenley** (6 s): two buggies on the freeroll down Schenley Drive, chased by a low drone (`data/race/course.json`).
+6. **buggies-chute** (5.5 s): the pair, single file, down the last of Schenley Drive into the Chute, seen from above the
+   hay bales. It ends at the apex: past it the race layout (course line, bales, barriers) runs over the grass beside
+   Frew Street, not on the road mesh, so a buggy there looks off-road.
+7. **fence-paint** (7 s): a student walks along the Fence spraying a fresh cardinal coat over the old blue and green.
+8. **cut-golden** (8 s, sunset): Walking to the Sky against the low sun, then down the Cut as its string lights come on.
+9. **tepper-sunset** (7 s): a crane up off the Tepper Quad as the sun sets behind the Tepper Building.
+10. **dusk-aerial** (7 s): a wide aerial at dusk, the whole campus lit.
+11. **title**: "CMU SIM" typed onto the dusk aerial in the terminal style, then a fade out.
+
+The swing, buggy and walker paths were generated from the data (pendulum arcs on the Cut's honey locusts, the
+Sweepstakes course polyline with a lateral offset per buggy); they are plain `path` arrays in `shots.json`. Swing
+bottoms sit 12.5 m off the trunks so the flights between webs clear the next crowns.
+
+The launch video rendered from this list on 2026-12-02 (main cut, 1920×1080, 71 s, `ultra`, ssaa 1.5) is
+`scripts/cinematic/out/main/cmusim-launch.master.mp4` and `.web.mp4` in the worktree it was rendered in (git-ignored).
 
 ## Render
 
@@ -175,8 +198,14 @@ node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut verti
 - `--gpu` launches the installed Google Chrome (headed, with a temporary profile and no sign-in) through
   Playwright. It takes the exclusive lock (`scripts/render-lock.mjs --gpu`) and refreshes it every minute.
 - Quality and supersampling come from `shots.json` (`ultra`, `ssaa 1.5`). Each frame renders at
-  ssaa × 1920×1080 and is downsampled in the page. On the 4750U, try `--ssaa 1` first. Larger values multiply
-  the GPU memory needed (GTAO, MSAA 4×).
+  ssaa × 1920×1080 and is downsampled in the page. Larger values multiply the GPU memory needed (GTAO, MSAA 4×).
+  Measured on the 4750U (2026-12-02, main cut, 2130 frames): `ultra`, `ssaa 1.5` (2880×1620), `--jpeg 95` runs at
+  about 0.5 s a frame, about 20 minutes in all; `ssaa 1` is about 0.22 s a frame. The first frame of each shot
+  takes 15-20 s (actors, programs, streamed heroes). PNG frames are about 3 MB each (6 GB for the cut); JPEG 95 is
+  enough for the CRF 14 master.
+- An outer process can hold the lock and pass its owner in `RENDER_LOCK_OWNER`
+  (`node scripts/render-lock.mjs acquire cinematic --gpu` … `release cinematic`); the capture keeps refreshing it
+  while it runs and leaves the release to the owner.
 - `--resume` skips frames already on disk, and `--from N --to M` renders a range. A long render can be split
   across several runs. Frames go to `scripts/cinematic/out/<cut>/` (git-ignored).
 - Hero buildings stream at full detail around the camera. Before each frame the page waits until no stream-in

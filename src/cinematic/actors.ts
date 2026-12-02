@@ -14,6 +14,8 @@ export interface ActorContext {
   scene: THREE.Scene;
   shot: Shot;
   ground(x: number, y: number): number;
+  /** the shot camera (camera-facing effects such as the swing web) */
+  camera?: THREE.Camera;
 }
 
 export interface ActorInstance {
@@ -240,12 +242,61 @@ function markerActor(): ActorInstance {
   };
 }
 
+// ------------------------------------------------------------------ the web-swinger
+
+/**
+ * A web-swinger: the avatar (kind 'avatar', real or placeholder) flying along its path, with the D2 swing's web
+ * (src/movement/swing/fx.ts SwingFx) from the hand to an anchor while a web is on. `webs` lists the anchors as
+ * fractions `u: [attach, release]` of the path length and `anchor: [x, y, alt]` (alt above the terrain there).
+ * The clip is 'swing' while attached and 'fall' between webs; the web shoots out over the last 0.12 s before it
+ * sticks (a puff at the anchor), so everything follows from the distance travelled, i.e. from shot time.
+ */
+interface WebJson { u: number[]; anchor: number[] }
+
+async function swingerActor(actor: Actor, ctx: ActorContext): Promise<ActorInstance> {
+  const json = { ...actor.json, anim: 'fall' };
+  const body = await (registry.get('avatar') ?? personPlaceholder)({ ...actor, json }, ctx);
+  const { SwingFx } = await import('../movement/swing/fx');
+  const fx = new SwingFx();
+  const root = new THREE.Group();
+  root.add(body.object, fx.group);
+  const total = actor.path?.length ?? 1;
+  const webs = ((actor.json as { webs?: WebJson[] }).webs ?? []).map((w) => {
+    const [x, y, alt = 0] = w.anchor;
+    return { d0: w.u[0] * total, d1: w.u[1] * total, at: new THREE.Vector3(x, ctx.ground(x, y) + alt, -y) };
+  });
+  const hand = new THREE.Vector3();
+  let lastD = -1;
+  return {
+    object: root,
+    update(pose, local, dt) {
+      const d = pose.travelled;
+      const shoot = Math.max(0.5, actor.speed * 0.12);
+      const w = webs.find((q) => d >= q.d0 - shoot && d <= q.d1) ?? null;
+      json.anim = w && d >= w.d0 ? 'swing' : 'fall';
+      body.update(pose, local, dt);
+      if (w && lastD < w.d0 && d >= w.d0 && lastD >= 0) fx.puff(w.at);
+      lastD = d;
+      hand.set(pose.pos[0], pose.pos[1] + 1.85, pose.pos[2]);
+      const tip = w ? Math.min(1, Math.max(0.02, (d - (w.d0 - shoot)) / shoot)) : 0;
+      if (ctx.camera) fx.update(hand, w ? w.at : null, tip, 0, ctx.camera, dt);
+    },
+    dispose() {
+      fx.dispose();
+      body.dispose();
+      root.removeFromParent();
+    },
+  };
+}
+
 const PLACEHOLDERS: Record<string, ActorFactory> = {
   buggy: buggyPlaceholder,
   avatar: personPlaceholder,
   person: personPlaceholder,
   fence: fencePlaceholder,
 };
+// not a stand-in: it wraps whichever avatar is registered
+registerActor('swinger', swingerActor);
 
 // ------------------------------------------------------------------ the D1 avatar, when it exists
 
@@ -265,7 +316,7 @@ export async function useRealAvatar(): Promise<boolean> {
     if (typeof mod.createAvatar !== 'function') return false;
     const create = mod.createAvatar;
     registerActor('avatar', async (actor) => {
-      const av = await create({ name: actor.json.name, costume: actor.json.color });
+      const av = await create({ name: actor.json.name, costume: (actor.json as { costume?: string }).costume ?? actor.json.color });
       const state: PlayerState = {
         position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, pitch: 0,
         grounded: true, mode: 'walk', speed: 0,

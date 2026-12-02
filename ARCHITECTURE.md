@@ -358,7 +358,11 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
 - `src/cinematic/overlay.ts`: letterbox, fades, captions, the terminal-style title card (2D canvas, composited
   into captured frames). `src/cinematic/actors.ts`: actor registry (`registerActor(kind, factory)`) and placeholders
   for the buggy, the Fence and the avatar; uses the D1 avatar (avatar/index.ts) and, from `app.cinematicActors`
-  (`src/app/play.ts`), the real buggy models and the real Fence. `src/cinematic/contracts.ts`: the D1 `PlayerState` /
+  (`src/app/play.ts`), the real buggy models and the real Fence; kind `swinger` is the avatar on a web (the D2
+  swing's `SwingFx` rope from the hand to `webs[].anchor` while attached). `src/cinematic/fence.ts`: the real Fence
+  (`cmusim.fence`) as actor `fence`: a fresh coat goes into its confirmed atlas (`atlas.apply`, never the shared key)
+  as a pure function of the painter's position, with a paint mist; every other shot sees the finished coat.
+  `src/cinematic/contracts.ts`: the D1 `PlayerState` /
   avatar types. Installed by `src/main.ts` under `?cinematic` (it removes the local avatar; `cmusim.frameHooks` ticks
   the play layer inside the cinematic's own loop).
 
