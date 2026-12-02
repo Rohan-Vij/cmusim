@@ -1,81 +1,156 @@
 {
- "length": 30.4,
- "elevationDeg": 74.99,
- "bearingDeg": 150.1,
+ "base": [
+  221.714,
+  -95.338,
+  16.28
+ ],
+ "top": [
+  225.391,
+  -102.172,
+  45.652
+ ],
+ "length": 30.38,
+ "elevationDeg": 75.2,
+ "bearingDeg": 151.72,
+ "radiusBase": 0.32,
+ "radiusTop": 0.13,
  "figures": [
   {
-   "figure": 1,
-   "s": 4.6,
-   "headTop": 22.3,
-   "headTopAboveGround": 6.01,
-   "x": 222.26,
-   "y": -96.66
+   "kind": "walker",
+   "n": 1,
+   "name": "WhiteTee",
+   "s": 5.93,
+   "height": 1.68,
+   "headTop": [
+    221.57,
+    -95.08,
+    22.52
+   ],
+   "reachFromAxis": 1.88,
+   "headS": 5.96
   },
   {
-   "figure": 2,
-   "s": 11.2,
-   "headTop": 28.59,
-   "headTopAboveGround": 12.3,
-   "x": 223.18,
-   "y": -98.26
+   "kind": "walker",
+   "n": 2,
+   "name": "Businessman",
+   "s": 10.19,
+   "height": 1.74,
+   "headTop": [
+    222.07,
+    -96.01,
+    26.58
+   ],
+   "reachFromAxis": 1.9,
+   "headS": 10.15
   },
   {
-   "figure": 3,
-   "s": 14.15,
-   "headTop": 31.14,
-   "headTopAboveGround": 14.85,
-   "x": 223.45,
-   "y": -98.73
+   "kind": "walker",
+   "n": 3,
+   "name": "Girl",
+   "s": 14.29,
+   "height": 1.43,
+   "headTop": [
+    222.7,
+    -97.17,
+    30.47
+   ],
+   "reachFromAxis": 1.61,
+   "headS": 14.25
   },
   {
-   "figure": 4,
-   "s": 17.35,
-   "headTop": 34.61,
-   "headTopAboveGround": 18.32,
-   "x": 223.93,
-   "y": -99.57
+   "kind": "walker",
+   "n": 4,
+   "name": "KhakiMan",
+   "s": 17.73,
+   "height": 1.72,
+   "headTop": [
+    223.02,
+    -97.77,
+    33.88
+   ],
+   "reachFromAxis": 1.83,
+   "headS": 17.72
   },
   {
-   "figure": 5,
-   "s": 20.05,
-   "headTop": 37.18,
-   "headTopAboveGround": 20.89,
-   "x": 224.29,
-   "y": -100.18
+   "kind": "walker",
+   "n": 5,
+   "name": "TealTee",
+   "s": 21.06,
+   "height": 1.73,
+   "headTop": [
+    223.43,
+    -98.53,
+    37.13
+   ],
+   "reachFromAxis": 1.82,
+   "headS": 21.08
   },
   {
-   "figure": 6,
-   "s": 22.95,
-   "headTop": 39.97,
-   "headTopAboveGround": 23.68,
-   "x": 224.65,
-   "y": -100.82
+   "kind": "walker",
+   "n": 6,
+   "name": "YellowSkirt",
+   "s": 24.04,
+   "height": 1.6,
+   "headTop": [
+    223.85,
+    -99.31,
+    39.98
+   ],
+   "reachFromAxis": 1.69,
+   "headS": 24.06
   },
   {
-   "figure": 7,
-   "s": 26.5,
-   "headTop": 43.48,
-   "headTopAboveGround": 27.19,
-   "x": 225.12,
-   "y": -101.63
+   "kind": "walker",
+   "n": 7,
+   "name": "DarkGreen",
+   "s": 27.72,
+   "height": 1.5,
+   "headTop": [
+    224.36,
+    -100.25,
+    43.54
+   ],
+   "reachFromAxis": 1.57,
+   "headS": 27.78
   },
   {
-   "onlooker": 1,
-   "x": 220.0,
-   "y": -96.3,
-   "headTop": 17.94
+   "kind": "onlooker",
+   "name": "Teen",
+   "x": 219.13,
+   "y": -94.89,
+   "height": 1.58,
+   "facingDeg": 130.1,
+   "headTop": [
+    218.98,
+    -94.77,
+    17.77
+   ]
   },
   {
-   "onlooker": 2,
-   "x": 218.2,
-   "y": -93.9,
-   "headTop": 17.92
+   "kind": "onlooker",
+   "name": "Father",
+   "x": 222.25,
+   "y": -91.85,
+   "height": 1.74,
+   "facingDeg": 170.1,
+   "headTop": [
+    222.22,
+    -91.68,
+    17.84
+   ]
   },
   {
-   "onlooker": 3,
-   "x": 222.9,
-   "y": -93.4,
-   "headTop": 17.87
+   "kind": "onlooker",
+   "name": "Child",
+   "x": 221.6598619234562,
+   "y": -92.07480449795722,
+   "height": 1.06,
+   "facingDeg": 164.7,
+   "headTop": [
+    221.62,
+    -91.94,
+    17.2
+   ]
   }
  ]
 }

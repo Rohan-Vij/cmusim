@@ -1,53 +1,68 @@
 {
- "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\the-cut\\public\\models\\walking_to_the_sky.raw.glb",
- "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\the-cut\\public\\models\\walking_to_the_sky.glb",
- "inputKb": 439.1,
- "kb": 116.1,
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\walking_to_the_sky.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\walking_to_the_sky.glb",
+ "inputKb": 561.3,
+ "kb": 157.9,
  "meshes": 8,
- "primitives": 19,
- "tris": 6602,
- "materials": 19,
+ "primitives": 28,
+ "tris": 15444,
+ "materials": 28,
  "materialNames": [
-  "MAT_FigBlue",
-  "MAT_FigCharcoal",
-  "MAT_FigDenim",
-  "MAT_FigGreen",
-  "MAT_FigGrey",
-  "MAT_FigHairBlond",
-  "MAT_FigHairBrown",
-  "MAT_FigHairDark",
-  "MAT_FigKhaki",
-  "MAT_FigOlive",
-  "MAT_FigRed",
-  "MAT_FigShoe",
-  "MAT_FigSkinBrown",
-  "MAT_FigSkinLight",
-  "MAT_FigSkinTan",
-  "MAT_FigSuitDark",
-  "MAT_FigWhite",
-  "MAT_FigYellow",
+  "MAT_BronzePlaque",
+  "MAT_FixtureLens",
+  "MAT_PaintBlack",
+  "MAT_PaintBrown",
+  "MAT_PaintCharcoal",
+  "MAT_PaintCream",
+  "MAT_PaintDarkGreen",
+  "MAT_PaintForest",
+  "MAT_PaintGreen",
+  "MAT_PaintHairAuburn",
+  "MAT_PaintHairBlack",
+  "MAT_PaintHairBrown",
+  "MAT_PaintJeans",
+  "MAT_PaintKhaki",
+  "MAT_PaintLightBlue",
+  "MAT_PaintPaleYellow",
+  "MAT_PaintPink",
+  "MAT_PaintRed",
+  "MAT_PaintRose",
+  "MAT_PaintSkinBrown",
+  "MAT_PaintSkinLight",
+  "MAT_PaintSkinTan",
+  "MAT_PaintSlate",
+  "MAT_PaintTeal",
+  "MAT_PaintTurquoise",
+  "MAT_PaintWhite",
+  "MAT_PaintYellow",
   "MAT_StainlessSteel"
  ],
  "input_": {
-  "nodes": 12,
-  "meshes": 12,
-  "primitives": 65,
-  "tris": 6602,
-  "materials": 19
+  "nodes": 14,
+  "meshes": 14,
+  "primitives": 80,
+  "tris": 15444,
+  "materials": 28
  },
  "proxies": {
   "COLLIDER_WALKING_TO_THE_SKY": {
    "role": "collider",
-   "tris": 1614,
+   "tris": 752,
    "primitives": 1
   },
   "SHADOW_WALKING_TO_THE_SKY": {
    "role": "shadow",
-   "tris": 1050,
+   "tris": 1928,
    "primitives": 1
   }
  },
- "signs": [],
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "(flush ground plaque in the lawn, bronze frame, dark face, gold letters; HMdb photo Nov 2023) WALKING TO THE SKY\n2006\nARTIST\nJONATHAN BOROFSKY (A 1964)\nDONATED BY\nJILL (A 1974) & PETER KRAUS"
+  }
+ ],
  "glassId": false,
  "budgets": {
   "meshes": {
@@ -56,29 +71,29 @@
    "ok": true
   },
   "tris": {
-   "value": 6602,
+   "value": 15444,
    "max": 60000,
    "ok": true
   },
   "materialsUnchanged": {
-   "value": 19,
-   "was": 19,
+   "value": 28,
+   "was": 28,
    "ok": true
   },
   "trisUnchanged": {
-   "value": 6602,
-   "was": 6602,
+   "value": 15444,
+   "was": 15444,
    "ok": true
   },
   "shadow": {
    "name": "SHADOW_WALKING_TO_THE_SKY",
-   "value": 1050,
+   "value": 1928,
    "max": 3000,
    "ok": true
   },
   "collider": {
    "name": "COLLIDER_WALKING_TO_THE_SKY",
-   "value": 1614,
+   "value": 752,
    "max": 8000,
    "ok": true
   }
