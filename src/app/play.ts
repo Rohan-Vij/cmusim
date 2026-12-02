@@ -118,6 +118,8 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   const race = raceMod.installRace({ scene, camera, terrain, player }, {
     shared: net?.shared ?? null, players: net?.players ?? null, spawnBuggy, name: () => social.name() || 'Racer',
   });
+  // no kerb across the race line: the street data closes a corner island over the Chute apex
+  buggies.openCurbs(race.course.corridor(raceMod.COURSE_KERB_FREE));
 
   // ---- the swing trigger: while walking, not with the can out or the race lobby open
   player.addModeTrigger((ctx) => {

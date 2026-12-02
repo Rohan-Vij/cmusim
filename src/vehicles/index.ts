@@ -135,6 +135,15 @@ export class BuggySystem {
     this.on('cmusim:warmup', (e) => this.onWarmup((e as CustomEvent).detail?.phase));
   }
 
+  /**
+   * Open the kerbs where `mask` (local east, north) says so: the race corridor, so a buggy on the Sweepstakes line
+   * never meets a kerb the street data drew across it. Rebuilds the curb index (once, at install).
+   */
+  openCurbs(mask: ((x: number, y: number) => boolean) | null) {
+    const runs = this.opts.streets?.curbs;
+    this.world.curbs = runs?.length ? new CurbIndex(runs, { open: mask }) : null;
+  }
+
   // ------------------------------------------------------------------------------------------ world
   private raycast(o: THREE.Vector3, d: THREE.Vector3, max: number): RayHit | null {
     const c = this.opts.collider?.();

@@ -198,6 +198,21 @@ try {
   });
   check('buggy: E path enters the drive mode, which owns the camera', buggy.entered && buggy.inMode === 'drive' && buggy.owns, buggy);
   check('buggy: rolls downhill on Schenley Drive', buggy.maxV > 3, { maxV: buggy.maxV });
+  // the buggies' kerbs leave the race line open (the street data closes an island over the Chute apex)
+  const kerbs = await a.evaluate(() => {
+    const c = window.cmusim, course = c.race.course, curbs = c.buggies.world.curbs;
+    const hits = [];
+    for (let off = -1.5; off <= 1.5; off += 0.5) {
+      let px = null, py = null;
+      for (let s = course.start - 20; s <= course.finish + 5; s += 0.25) {
+        const p = course.sample(s), x = p.x - p.ty * off, y = p.y + p.tx * off;
+        if (px != null && curbs?.cross(px, -py, x, -y)?.up) hits.push(`${off}@${s.toFixed(0)}`);
+        px = x; py = y;
+      }
+    }
+    return { hasCurbs: !!curbs, hits: hits.slice(0, 10) };
+  });
+  check('buggy: no blocking kerb within 1.5 m of the race line', kerbs.hasCurbs && kerbs.hits.length === 0, kerbs);
   check('buggy: chase camera stays with the buggy, avatar body hidden', buggy.camDist < 6 && buggy.avatarHidden, { camDist: buggy.camDist, avatarHidden: buggy.avatarHidden });
   check('buggy: PlayerState follows the buggy (mode drive)', buggy.stateMode === 'drive' && buggy.statePosMatches);
   report.programsAfter.buggy = await a.evaluate(() => window.cmusim.__newProgs());

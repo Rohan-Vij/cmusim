@@ -9,6 +9,14 @@
  */
 export interface CurbRunLike { path: [number, number][]; closed?: boolean; drops?: [number, number, string][] }
 
+export interface CurbIndexOptions {
+  /**
+   * kerb is open (flat) where this says so, local frame (east, north): e.g. the race corridor, where the street data
+   * puts a kerb across the Sweepstakes line. Tested every OPEN_STEP m along each run.
+   */
+  open?: ((x: number, y: number) => boolean) | null;
+}
+
 export interface CurbHit {
   /** fraction of the move (0..1) where it crosses the curb line */
   t: number;
@@ -25,6 +33,8 @@ export interface CurbQuery {
 const CELL = 8;
 /** the ramp either side of a drop is passable for this much of its length (streets.ts FLARE = 1.2 m) */
 const DROP_PAD = 0.6;
+/** resolution of the `open` mask along a run, m */
+const OPEN_STEP = 0.25;
 
 export class CurbIndex implements CurbQuery {
   /** segments as flat floats: ax, ay, bx, by (local frame) */
@@ -32,7 +42,8 @@ export class CurbIndex implements CurbQuery {
   private readonly cells = new Map<number, number[]>();
   readonly count: number;
 
-  constructor(runs: CurbRunLike[]) {
+  constructor(runs: CurbRunLike[], opts: CurbIndexOptions = {}) {
+    const mask = opts.open ?? null;
     for (const run of runs) {
       const pts = run.closed ? [...run.path, run.path[0]] : run.path;
       const open = (run.drops ?? []).map(([a, b]) => [a - DROP_PAD, b + DROP_PAD] as const);
@@ -54,9 +65,25 @@ export class CurbIndex implements CurbQuery {
           }
           cuts = next;
         }
+        const ux = (bx - ax) / len, uy = (by - ay) / len;
+        if (mask) {
+          // split again where the mask opens the kerb (tested at the middle of each OPEN_STEP piece)
+          const next: [number, number][] = [];
+          for (const [c0, c1] of cuts) {
+            let run0 = -1;
+            const steps = Math.max(1, Math.ceil((c1 - c0) / OPEN_STEP));
+            for (let k = 0; k <= steps; k++) {
+              const a = c0 + ((c1 - c0) * k) / steps, b = c0 + ((c1 - c0) * (k + 1)) / steps;
+              const m = (a + b) / 2;
+              const closed = k < steps && !mask(ax + ux * m, ay + uy * m);
+              if (closed && run0 < 0) run0 = a;
+              if (!closed && run0 >= 0) { next.push([run0, a]); run0 = -1; }
+            }
+          }
+          cuts = next;
+        }
         for (const [c0, c1] of cuts) {
           if (c1 - c0 < 0.05) continue;
-          const ux = (bx - ax) / len, uy = (by - ay) / len;
           this.add(ax + ux * c0, ay + uy * c0, ax + ux * c1, ay + uy * c1);
         }
         s += len;

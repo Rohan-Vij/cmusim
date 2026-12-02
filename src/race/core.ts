@@ -144,6 +144,39 @@ export class Course {
     return da / (2 * span);
   }
 
+  /**
+   * The racing corridor: a test for "within `halfWidth` m of the centre line between arc lengths `from` and `to`"
+   * (default: the start grid to just past the finish). The buggies open the kerbs inside it (src/vehicles/curbs.ts):
+   * where the street data puts a kerb across the race line (the Chute corner), the race goes over flat road.
+   */
+  corridor(halfWidth: number, from = this.start - 30, to = this.finish + 10): (x: number, y: number) => boolean {
+    const CELL = 8;
+    const k0 = Math.max(0, Math.floor(from / this.step)), k1 = Math.min(this.n - 2, Math.ceil(to / this.step));
+    const cells = new Map<number, number[]>();
+    const key = (i: number, j: number) => (i + 4096) * 8192 + (j + 4096);
+    for (let k = k0; k <= k1; k++) {
+      const x0 = Math.min(this.xs[k], this.xs[k + 1]) - halfWidth, x1 = Math.max(this.xs[k], this.xs[k + 1]) + halfWidth;
+      const y0 = Math.min(this.ys[k], this.ys[k + 1]) - halfWidth, y1 = Math.max(this.ys[k], this.ys[k + 1]) + halfWidth;
+      for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) {
+        const c = key(i, j);
+        const list = cells.get(c);
+        if (list) list.push(k); else cells.set(c, [k]);
+      }
+    }
+    const r2 = halfWidth * halfWidth;
+    return (x, y) => {
+      const list = cells.get(key(Math.floor(x / CELL), Math.floor(y / CELL)));
+      if (!list) return false;
+      for (const k of list) {
+        const ax = this.xs[k], ay = this.ys[k], dx = this.xs[k + 1] - ax, dy = this.ys[k + 1] - ay;
+        const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-9)));
+        const ex = ax + dx * t - x, ey = ay + dy * t - y;
+        if (ex * ex + ey * ey <= r2) return true;
+      }
+      return false;
+    };
+  }
+
   /** Start-grid slot `lane` (0-based): three abreast behind the start line (centre first), rows 5 m apart. */
   gridSlot(lane: number): { x: number; y: number; heading: number; s: number } {
     const row = Math.floor(lane / 3), col = [1, 0, 2][lane % 3];
@@ -153,6 +186,12 @@ export class Course {
     return { x: p.x - p.ty * off, y: p.y + p.tx * off, heading: compassDeg(p.tx, p.ty), s };
   }
 }
+
+/**
+ * Half-width (m) of the race corridor kept free of kerbs for the buggies (Course.corridor; src/app/play.ts passes it to
+ * buggies.openCurbs). A buggy is ~1 m wide and the bots hold the line within ~0.6 m.
+ */
+export const COURSE_KERB_FREE = 1.75;
 
 /** Compass heading (0 = north, 90 = east) of a local-frame direction. */
 export function compassDeg(dx: number, dy: number): number {

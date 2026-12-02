@@ -298,3 +298,83 @@ test('placement: fits on open ground, refuses steep ground and walls, avoids oth
   const onRoad = findSpawn(spec, 0, 0, 0.3, open, { roads });
   assert.ok(onRoad.ok && Math.abs(Math.abs(onRoad.yaw) - Math.PI / 2) < 1e-6, `faces along the road (yaw ${onRoad.yaw.toFixed(2)})`);
 });
+
+// ------------------------------------------------------------------ the Sweepstakes course with the real street kerbs
+import fs from 'node:fs';
+import { COURSE_KERB_FREE, Course } from '../../race/core.ts';
+import { BotDriver, PUSHER, pusherForce } from '../../race/physics.ts';
+
+const ROOT = new URL('../../../', import.meta.url);
+const course = new Course(JSON.parse(fs.readFileSync(new URL('data/race/course.json', ROOT), 'utf8')));
+const streets = JSON.parse(fs.readFileSync(new URL('public/data/streets.json', ROOT), 'utf8'));
+
+/** blocking (up) kerb crossings along the course line offset `off` m to the left */
+function kerbsOnLine(curbs, off) {
+  const hits = [];
+  let px = null, py = null;
+  for (let s = course.start - 20; s <= course.finish + 5; s += 0.25) {
+    const p = course.sample(s);
+    const x = p.x - p.ty * off, y = p.y + p.tx * off;
+    if (px != null) {
+      const h = curbs.cross(px, -py, x, -y);
+      if (h?.up) hits.push(`s ${s.toFixed(1)} (${x.toFixed(0)}, ${y.toFixed(0)})`);
+    }
+    px = x; py = y;
+  }
+  return hits;
+}
+
+test('course: no blocking kerb within ±1.5 m of the race line once the race corridor is open', () => {
+  const raw = new CurbIndex(streets.curbs);
+  // the street data closes a corner island over the Chute apex: the raw kerbs block the line there
+  assert.ok(kerbsOnLine(raw, 0).length > 0, 'the raw street kerbs cross the race line (the test would catch a regression)');
+  const open = new CurbIndex(streets.curbs, { open: course.corridor(COURSE_KERB_FREE) });
+  for (let off = -1.5; off <= 1.5; off += 0.25) {
+    assert.deepEqual(kerbsOnLine(open, off), [], `offset ${off} m`);
+  }
+  // kerbs away from the course stay
+  assert.ok(open.count > raw.count * 0.95, `${open.count} of ${raw.count} kerb segments kept`);
+});
+
+/** the real BuggyBody driven by the race bot over the course profile, with the street kerbs */
+function realTrial(curbs) {
+  const spec = BUGGY_SPECS[0];
+  let hint = -1;
+  const heightAt = (x, z) => { const p = course.project(x, -z, hint, 40); hint = p.s; return course.sample(p.s).z; };
+  const w = { heightAt, raycast: null, curbs, bodies: [] };
+  const b = new BuggyBody(spec);
+  const g = course.gridSlot(0);
+  b.place(g.x, -g.y, -g.heading * Math.PI / 180, w);
+  b.occupied = true; b.brakeHold = false;
+  w.bodies.push(b);
+  // a cautious speed plan (lateral 4 m/s²): the real buggy's steering lock fades with speed, the stand-in's doesn't
+  const bot = new BotDriver(course, 0, 4);
+  // BotDriver drives the race's stand-in (compass heading, local frame): an adapter over the body
+  const view = { x: 0, y: 0, heading: 0, v: 0, p: { wheelbase: spec.wheelbase, maxSteer: spec.maxSteer, brake: spec.brake } };
+  let t = 0, maxImpact = 0, hits = 0, s = g.s, slowAfterChute = 0;
+  for (; t < 400; t += DT) {
+    view.x = b.pos.x; view.y = -b.pos.z; view.heading = -b.yaw; view.v = b.v;
+    view.p.maxSteer = spec.maxSteer / (1 + (b.v / spec.steerFade) ** 2);
+    const inp = bot.drive(view);
+    s = bot.s;
+    b.pushForce = s < course.start + 1 ? PUSHER.force : pusherForce(course, s, b.v);
+    b.step(DT, { steer: inp.steer, brake: inp.brake, push: 0 }, w);
+    if (b.events.impact > 0.3) hits++;
+    maxImpact = Math.max(maxImpact, b.events.impact);
+    if (s > course.data.chute.apex + 10 && s < course.data.chute.apex + 100 && b.v < 3.5) slowAfterChute += DT;
+    if (s >= course.finish || b.tipped) break;
+  }
+  return { finished: s >= course.finish, t, maxImpact, hits, slowAfterChute, tipped: !!b.tipped, s };
+}
+
+test('course: the real buggy runs the whole course over the street kerbs without hitting one', () => {
+  const run = realTrial(new CurbIndex(streets.curbs, { open: course.corridor(COURSE_KERB_FREE) }));
+  console.log(`     real buggy: ${run.t.toFixed(1)} s, max impact ${run.maxImpact.toFixed(2)} m/s, ${run.hits} impact frames, ${run.slowAfterChute.toFixed(1)} s under 3.5 m/s out of the Chute`);
+  assert.ok(run.finished, `finished (stopped at s ${run.s.toFixed(0)}, tipped ${run.tipped})`);
+  assert.equal(run.hits, 0, `no kerb impacts (max ${run.maxImpact.toFixed(2)} m/s)`);
+  assert.ok(run.slowAfterChute < 2, `no crawl out of the Chute (${run.slowAfterChute.toFixed(1)} s under 3.5 m/s)`);
+  assert.ok(run.t < 170, `time ${run.t.toFixed(1)} s`);
+  // the same run on the raw street kerbs slams into the Chute island (what the corridor fixes)
+  const raw = realTrial(new CurbIndex(streets.curbs));
+  assert.ok(raw.maxImpact > 1 && raw.slowAfterChute > 5, `raw kerbs: max impact ${raw.maxImpact.toFixed(2)} m/s, ${raw.slowAfterChute.toFixed(1)} s crawling`);
+});

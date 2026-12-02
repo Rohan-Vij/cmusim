@@ -13,6 +13,8 @@ import { RaceController, type RaceApp, type RaceOptions } from './session';
  *   api.race = race;
  */
 
+export { COURSE_KERB_FREE } from './core';
+
 export interface RaceInstall {
   course: Course;
   markers: CourseMarkers;
