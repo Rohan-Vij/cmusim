@@ -5,8 +5,8 @@
                      opaque render meshes (not all-glass) whose largest dimension is >= MIN_CASTER.
     COLLIDER_<SLUG>  <= COLLIDER_BUDGET triangles. Source: the render meshes minus detail — objects or
                      collections with custom property cm_collide = 0, and everything in a *_DETAIL collection.
-                     Built per loose part (build_collider): facade relief (mullions, frames, trims: thin, under
-                     RELIEF_MAX long, every vertex within RELIEF_SKIN of a larger surface, not glass or a door) is
+                     Built per loose part (build_collider): facade relief (mullions, frames, trims: sticks thinner
+                     than RELIEF_THIN and RELIEF_MID, under RELIEF_MAX long; never a panel such as a door, every vertex within RELIEF_SKIN of a larger surface, not glass or a door) is
                      dropped first; then the walk zone (WALK_ZONE over the local grade) stays exact while what is
                      above it is decimated; then small loose parts above the walk zone become boxes one by one.
                      Openings people walk through (doorways, arcades, sidewalks under canopies) are never filled.
@@ -62,8 +62,8 @@ def shadow_sources(coll):
 
 def collider_sources(coll):
     """(objects, keep, method, detail): every render mesh. Objects flagged cm_collide = 0 or in a *_DETAIL
-    collection are `detail`: their thin parts that hug a larger surface are dropped like facade relief, but
-    detail that stands out (a projecting bay, a box window, a fin) still collides."""
+    collection are `detail`: their sticks that hug a larger surface are dropped like facade relief (even glass
+    mullions), but detail that stands out or is a panel (a projecting bay, a box window, a fin, a door) collides."""
     objs, detail = [], set()
     for o in common.model_objects(coll, {"MESH"}):
         path = common.collections_of(o, coll)
@@ -237,6 +237,7 @@ def build(name, objs, keep, budget, method, small="drop"):
 
 
 RELIEF_THIN = 0.2     # m: a part thinner than this ...
+RELIEF_MID = 0.35     # m: ... and narrower than this (a stick: mullion, frame, trim; panels such as doors stay) ...
 RELIEF_MAX = 8.0      # m: ... and shorter than this ...
 RELIEF_NEAR = 0.45    # m: ... whose centre is this close to a larger surface ...
 RELIEF_SKIN = 0.3     # m: ... and that stands out no further than this from it is facade relief (dropped)
@@ -311,6 +312,8 @@ def collider_parts(objs, deps, detail=frozenset()):
     for part in parts:
         pts = list({v.index: v.co.copy() for f in part for v in f.verts}.values())
         thin, mid, long = _extents(pts)
+        if mid >= RELIEF_MID:
+            thin = RELIEF_THIN  # a panel (door, louvre, cladding): never relief
         keep = any(f[flags] & 1 for f in part)
         info.append((part, pts, thin, long, keep, all(f[flags] & 2 for f in part)))
     big = [p for p in info if not (p[2] < RELIEF_THIN and p[3] < RELIEF_MAX) and not p[5]]
@@ -323,9 +326,7 @@ def collider_parts(objs, deps, detail=frozenset()):
     tree = BVHTree.FromPolygons(verts, polys) if polys else None
     drop = []
     for part, pts, thin, long, keep, det in info:
-        if tree is None or (keep and not det):
-            continue
-        if not det and not (thin < RELIEF_THIN and long < RELIEF_MAX):
+        if tree is None or (keep and not det) or not (thin < RELIEF_THIN and long < RELIEF_MAX):
             continue
         c = sum(pts, Vector()) / len(pts)
         if tree.find_nearest(c, RELIEF_NEAR)[0] is None:
@@ -375,14 +376,32 @@ def _box_parts(bm, below):
     return len(boxes)
 
 
-WALK_ZONE = 4.5   # m above the local base: faces below stay exact (doorways, arcades, steps, columns)
+WALK_ZONE = 4.5   # m above the local grade (lidar terrain): faces below stay exact (doorways, arcades, steps)
 WALK_ZONES = (WALK_ZONE, 3.2, 2.6)  # tried in turn while the exact zone alone is over budget (2.6 = body + jump)
 UPPER_SPECK = 2.6  # m: over budget, loose pieces above the walk zone shorter than this are dropped
 BASE_CELL = 2.0   # m: grid of the lowest geometry, min-filtered over BASE_REACH cells, as the local grade
 
 
 def _base_fn(bm):
-    """local_base(x, y): the lowest geometry within BASE_CELL * 3 m, i.e. the local grade under the model."""
+    """local_base(x, y): the local grade. The lidar terrain (REF_terrain, from the reference) when the .blend has
+    it; else the lowest model geometry within BASE_CELL * 3 m."""
+    ref = bpy.data.objects.get("REF_terrain")
+    if ref is not None and ref.type == "MESH" and len(ref.data.polygons):
+        from mathutils.bvhtree import BVHTree
+        mw = ref.matrix_world
+        tree = BVHTree.FromPolygons([mw @ v.co for v in ref.data.vertices], [list(p.vertices) for p in ref.data.polygons])
+        down = Vector((0.0, 0.0, -1.0))
+        fallback = _grid_base(bm)
+
+        def terrain_base(x, y):
+            hit = tree.ray_cast(Vector((x, y, 1.0e4)), down, 2.0e4)
+            return hit[0].z if hit[0] is not None else fallback(x, y)
+        return terrain_base
+    return _grid_base(bm)
+
+
+def _grid_base(bm):
+    """local_base(x, y) from the model itself: the lowest geometry within BASE_CELL * 3 m."""
     base = {}
     for v in bm.verts:
         k = (math.floor(v.co.x / BASE_CELL), math.floor(v.co.y / BASE_CELL))

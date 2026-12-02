@@ -1,7 +1,7 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\tcs_hall.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\tcs_hall.glb",
- "inputKb": 1047.2,
+ "inputKb": 1047.3,
  "kb": 298.8,
  "meshes": 8,
  "primitives": 21,
@@ -40,7 +40,7 @@
  "proxies": {
   "COLLIDER_TCS_HALL": {
    "role": "collider",
-   "tris": 4242,
+   "tris": 4252,
    "primitives": 1
   },
   "SHADOW_TCS_HALL": {
@@ -95,7 +95,7 @@
   },
   "collider": {
    "name": "COLLIDER_TCS_HALL",
-   "value": 4242,
+   "value": 4252,
    "max": 8000,
    "ok": true
   }

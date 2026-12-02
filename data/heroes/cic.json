@@ -11,7 +11,7 @@
     "roofMedian": 0.06,
     "tris": 18203,
     "calls": 17,
-    "kb": 520.3
+    "kb": 517.9
   },
   "sources": [
     "blender/cic.blend, collection CIC (scripts in blender/reference/cic/src; NOTES.md, REVIEW.md)",

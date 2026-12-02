@@ -1,8 +1,8 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\hamburg_hall.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\hamburg_hall.glb",
- "inputKb": 2819,
- "kb": 850.9,
+ "inputKb": 2787.5,
+ "kb": 841.9,
  "meshes": 8,
  "primitives": 15,
  "tris": 37268,
@@ -34,7 +34,7 @@
  "proxies": {
   "COLLIDER_HAMBURG_HALL": {
    "role": "collider",
-   "tris": 7635,
+   "tris": 7758,
    "primitives": 1
   },
   "SHADOW_HAMBURG_HALL": {
@@ -99,7 +99,7 @@
   },
   "collider": {
    "name": "COLLIDER_HAMBURG_HALL",
-   "value": 7635,
+   "value": 7758,
    "max": 8000,
    "ok": true
   }

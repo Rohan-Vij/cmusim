@@ -25,16 +25,16 @@
    "usedObjects": 90,
    "boxedObjects": 0,
    "parts": 1542,
-   "reliefParts": 1392,
-   "droppedFaces": 3067,
-   "trisAfterRelief": 4242,
+   "reliefParts": 1201,
+   "droppedFaces": 3056,
+   "trisAfterRelief": 4252,
    "smallObjects": "relief-dropped",
-   "planarTris": 4242,
-   "tris": 4242,
+   "planarTris": 4252,
+   "tris": 4252,
    "ok": true
   }
  },
- "kb": 1047.2,
+ "kb": 1047.3,
  "ok": true,
  "slug": "tcs_hall",
  "command": "export"

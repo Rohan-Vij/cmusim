@@ -1,8 +1,8 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\newell_simon.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\newell_simon.glb",
- "inputKb": 2218.2,
- "kb": 643.1,
+ "inputKb": 2329.7,
+ "kb": 667.9,
  "meshes": 8,
  "primitives": 16,
  "tris": 28533,
@@ -35,7 +35,7 @@
  "proxies": {
   "COLLIDER_NEWELL_SIMON": {
    "role": "collider",
-   "tris": 5617,
+   "tris": 7773,
    "primitives": 1
   },
   "SHADOW_NEWELL_SIMON": {
@@ -79,7 +79,7 @@
   },
   "collider": {
    "name": "COLLIDER_NEWELL_SIMON",
-   "value": 5617,
+   "value": 7773,
    "max": 8000,
    "ok": true
   }
