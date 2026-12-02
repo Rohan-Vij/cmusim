@@ -40,6 +40,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #hud { position: fixed; left: var(--ui-gap); bottom: var(--ui-gap); max-width: calc(100vw - 2 * var(--ui-gap)); padding: 2px 10px;
   font-size: 17px; pointer-events: none; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 #hud:empty { display: none; }
+#hud kbd { margin-right: 2px; }
+#hud .hud-sep { color: var(--ui-dim); margin: 0 7px; }
 #legend { position: fixed; right: var(--ui-gap); top: var(--ui-gap); padding: 8px 12px 6px; pointer-events: none; }
 #legend h3 { margin: 0 0 6px; font-weight: 400; color: var(--ui-dim); font-size: var(--ui-fs-sm); text-transform: uppercase; letter-spacing: 0.08em; }
 #legend div { display: flex; align-items: center; gap: 8px; margin: 2px 0; }

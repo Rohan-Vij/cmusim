@@ -339,15 +339,24 @@ async function main() {
     void perf.runBench(api, () => { overlay.hidden = false; });
   }
 
-  // HUD: 4 Hz, and only touch the DOM when the text changes
+  // HUD: an always-open controls strip that follows what you're doing (docs/CONTROLS.md). 4 Hz, DOM only on change.
+  const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
+  const CONTROLS: Record<string, string[]> = {
+    walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
+      k('B', 'buggy'), k('E', 'get in'), k('P', 'spray'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather')],
+    fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
+    swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
+    drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
+    spray: [k('Hold LMB', 'spray'), k('Wheel', 'nozzle'), k('1-9', 'colour'), k('P', 'put away'), k('WASD', 'move')],
+  };
   let hudAt = 0, hudText = '';
   const updateHud = (now: number) => {
     if (now < hudAt) return;
     hudAt = now + 250;
-    const [x, y, z] = player.local();
-    const text = `E ${x.toFixed(1)}  N ${y.toFixed(1)}  elev ${(z + data.meta.elevOffset).toFixed(1)} m NAVD88` +
-      `${player.modeId !== 'walk' ? `  [${player.modeId}]` : ''}  |  ${env.label.replace(/\s*·\s*/g, ' | ')}`;
-    if (text !== hudText) { hudText = text; hud.textContent = text; }
+    const mode = (play.fence as { tool?: { equipped?: boolean } } | null)?.tool?.equipped ? 'spray'
+      : player.modeId === 'drive' || player.modeId === 'swing' ? player.modeId : player.fly ? 'fly' : 'walk';
+    const text = (CONTROLS[mode] ?? CONTROLS.walk).join('<span class="hud-sep">|</span>');
+    if (text !== hudText) { hudText = text; hud.innerHTML = text; }
   };
 
   const clock = new THREE.Clock();
