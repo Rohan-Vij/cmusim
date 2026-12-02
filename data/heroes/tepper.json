@@ -38,7 +38,7 @@
     "roofMedian": 0.08,
     "tris": 31993,
     "calls": 17,
-    "kb": 760.3
+    "kb": 784.2
   },
   "sources": [
     "blender/tepper.blend, collection TEPPER (scripts in blender/reference/tepper/massing_src and facade_src; NOTES.md, REVIEW.md)",
@@ -48,5 +48,5 @@
     "https://masonrymagazine.com/blog/2022/02/11/tepper-quad-at-carnegie-mellon-university",
     "https://archello.com/project/tepper-quad-project"
   ],
-  "note": "Hand-built hero model from blender/tepper.blend (collection TEPPER; scripts in blender/reference/tepper/), replaces the procedural mesh. metrics: iou/roofMedian from `hero.py verify`; tris/calls/kb from the kit's pack report (blender/reference/tepper/hero/pack.json). Re-exported through the hero kit (hero.mjs export + pack --glass-id + manifest): SHADOW_TEPPER 892 tris, COLLIDER_TEPPER 6,436 tris, _GLASSID baked."
+  "note": "Hand-built hero model from blender/tepper.blend (collection TEPPER; scripts in blender/reference/tepper/), replaces the procedural mesh. metrics: iou/roofMedian from `hero.py verify`; tris/calls/kb from the kit's pack report (blender/reference/tepper/hero/pack.json). Re-exported through the hero kit (hero.mjs export + pack --glass-id + manifest): SHADOW_TEPPER 892 tris, COLLIDER_TEPPER 7,641 tris (relief dropped, walk zone exact; re-packed with the openings-aware kit collider), _GLASSID baked."
 }

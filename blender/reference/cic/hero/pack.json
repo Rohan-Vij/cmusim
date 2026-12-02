@@ -1,0 +1,89 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\cic.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\cic.glb",
+ "inputKb": 1732.1,
+ "kb": 520.3,
+ "meshes": 8,
+ "primitives": 17,
+ "tris": 18203,
+ "materials": 17,
+ "materialNames": [
+  "MAT_AHU",
+  "MAT_Concrete",
+  "MAT_DarkSteel",
+  "MAT_GarageSlat",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_Louver",
+  "MAT_MetalFrame",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SafetyYellow",
+  "MAT_SpandrelGlass",
+  "MAT_TerraCotta",
+  "MAT_TerraCottaBand",
+  "MAT_Void",
+  "MAT_WhiteLedge"
+ ],
+ "input_": {
+  "nodes": 99,
+  "meshes": 70,
+  "primitives": 227,
+  "tris": 18203,
+  "materials": 17
+ },
+ "proxies": {
+  "COLLIDER_CIC": {
+   "role": "collider",
+   "tris": 7688,
+   "primitives": 1
+  },
+  "SHADOW_CIC": {
+   "role": "shadow",
+   "tris": 305,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 3,
+  "open": 106,
+  "punched": 266
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 18203,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 17,
+   "was": 17,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 18203,
+   "was": 18203,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CIC",
+   "value": 305,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CIC",
+   "value": 7688,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

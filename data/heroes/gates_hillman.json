@@ -44,7 +44,7 @@
     "roofMedian": 0.02,
     "tris": 19720,
     "calls": 13,
-    "kb": 463.8
+    "kb": 564.6
   },
   "sources": [
     "blender/gates_hillman.blend, collection GATES_HILLMAN (scripts in blender/reference/gates_hillman/src; NOTES.md, REVIEW.md)",

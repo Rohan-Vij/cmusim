@@ -1,5 +1,5 @@
 {
- "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\morewood_etower.raw.glb",
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\morewood_etower.raw.glb",
  "objects": 73,
  "triangles": 13458,
  "materials": 8,
@@ -20,18 +20,21 @@
   "COLLIDER_MOREWOOD_ETOWER": {
    "name": "COLLIDER_MOREWOOD_ETOWER",
    "budget": 8000,
-   "source": "render-minus-detail",
-   "sourceObjects": 25,
-   "smallObjects": "box",
-   "smallBelowM": 0.0,
-   "planarTris": 692,
-   "usedObjects": 25,
+   "source": "render-minus-relief",
+   "sourceObjects": 73,
+   "usedObjects": 73,
    "boxedObjects": 0,
-   "tris": 692,
+   "parts": 1439,
+   "reliefParts": 1073,
+   "droppedFaces": 4115,
+   "trisAfterRelief": 5226,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5226,
+   "tris": 5226,
    "ok": true
   }
  },
- "kb": 502.4,
+ "kb": 766.5,
  "ok": true,
  "slug": "morewood_etower",
  "command": "export"

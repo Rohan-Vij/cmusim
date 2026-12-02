@@ -1,8 +1,8 @@
 {
- "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\purnell.raw.glb",
- "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\purnell.glb",
- "inputKb": 1029.5,
- "kb": 347.1,
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\purnell.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\purnell.glb",
+ "inputKb": 1036.1,
+ "kb": 349.5,
  "meshes": 8,
  "primitives": 16,
  "tris": 11924,
@@ -35,7 +35,7 @@
  "proxies": {
   "COLLIDER_PURNELL": {
    "role": "collider",
-   "tris": 4886,
+   "tris": 4932,
    "primitives": 1
   },
   "SHADOW_PURNELL": {
@@ -90,7 +90,7 @@
   },
   "collider": {
    "name": "COLLIDER_PURNELL",
-   "value": 4886,
+   "value": 4932,
    "max": 8000,
    "ok": true
   }

@@ -1,0 +1,108 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\hamburg_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\hamburg_hall.glb",
+ "inputKb": 2819,
+ "kb": 850.9,
+ "meshes": 8,
+ "primitives": 15,
+ "tris": 37268,
+ "materials": 15,
+ "materialNames": [
+  "MAT_BaseConcrete",
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_ConcretePanel",
+  "MAT_CopperRoof",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MetalRail",
+  "MAT_PanelJoint",
+  "MAT_PlanterSoil",
+  "MAT_RoofMembrane",
+  "MAT_Soffit",
+  "MAT_Stone",
+  "MAT_StoneCarved",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 148,
+  "meshes": 131,
+  "primitives": 311,
+  "tris": 37268,
+  "materials": 15
+ },
+ "proxies": {
+  "COLLIDER_HAMBURG_HALL": {
+   "role": "collider",
+   "tris": 7635,
+   "primitives": 1
+  },
+  "SHADOW_HAMBURG_HALL": {
+   "role": "shadow",
+   "tris": 1284,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "HAMBURG HALL"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "HAMBURG HALL"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "Hamburg Hall"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "(plaque, wording illegible in imagery)"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 2534,
+  "punched": 16960
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 37268,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 15,
+   "was": 15,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 37268,
+   "was": 37268,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HAMBURG_HALL",
+   "value": 1284,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HAMBURG_HALL",
+   "value": 7635,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

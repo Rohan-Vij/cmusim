@@ -1,5 +1,5 @@
 {
- "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tepper.raw.glb",
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\tepper.raw.glb",
  "objects": 398,
  "triangles": 31993,
  "materials": 17,
@@ -20,48 +20,25 @@
   "COLLIDER_TEPPER": {
    "name": "COLLIDER_TEPPER",
    "budget": 8000,
-   "source": "render-minus-detail",
+   "source": "render-minus-relief",
    "sourceObjects": 398,
-   "smallObjects": "box",
-   "smallBelowM": 48.0,
-   "planarTris": 25218,
-   "steps": [
-    [
-     0.8,
-     25210
-    ],
-    [
-     1.5,
-     25223
-    ],
-    [
-     3.0,
-     22736
-    ],
-    [
-     6.0,
-     19731
-    ],
-    [
-     12.0,
-     16737
-    ],
-    [
-     24.0,
-     13613
-    ],
-    [
-     48.0,
-     6436
-    ]
-   ],
-   "usedObjects": 49,
-   "boxedObjects": 349,
-   "tris": 6436,
+   "usedObjects": 398,
+   "boxedObjects": 0,
+   "parts": 2612,
+   "reliefParts": 2067,
+   "droppedFaces": 8334,
+   "trisAfterRelief": 12028,
+   "smallObjects": "upper decimated",
+   "planarTris": 12028,
+   "partSteps": [],
+   "walkZoneTris": 1940,
+   "upperTris": 5701,
+   "walkZoneM": 4.5,
+   "tris": 7641,
    "ok": true
   }
  },
- "kb": 3091.2,
+ "kb": 3192.3,
  "ok": true,
  "slug": "tepper",
  "command": "export"

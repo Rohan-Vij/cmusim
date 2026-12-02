@@ -1,5 +1,5 @@
 {
- "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\purnell.raw.glb",
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\purnell.raw.glb",
  "objects": 293,
  "triangles": 11948,
  "materials": 17,
@@ -20,18 +20,21 @@
   "COLLIDER_PURNELL": {
    "name": "COLLIDER_PURNELL",
    "budget": 8000,
-   "source": "render-minus-detail",
-   "sourceObjects": 116,
-   "smallObjects": "box",
-   "smallBelowM": 0.0,
-   "planarTris": 4886,
-   "usedObjects": 116,
+   "source": "render-minus-relief",
+   "sourceObjects": 293,
+   "usedObjects": 293,
    "boxedObjects": 0,
-   "tris": 4886,
+   "parts": 1167,
+   "reliefParts": 946,
+   "droppedFaces": 3367,
+   "trisAfterRelief": 4932,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4932,
+   "tris": 4932,
    "ok": true
   }
  },
- "kb": 1029.5,
+ "kb": 1036.1,
  "ok": true,
  "slug": "purnell",
  "command": "export"
