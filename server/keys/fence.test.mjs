@@ -231,20 +231,87 @@ test('offline: with no server the tool paints locally; an unanswered stroke is k
   const expect = baseImage(layout, DEFAULT_BASE);
   for (const op of ops) rasterStroke(expect, op, layout);
   assert.equal(atlas.hash(), hashBytes(expect));
-  // a server that went silent: the pending stroke times out and is kept locally
+  // the connection drops with a stroke unanswered: it times out and is kept locally
   const clock = { t: 0 };
-  const silent = { get: () => ({ v: 1, epoch: 1, rev: 0, base: DEFAULT_BASE, snap: null, seq: 0, ops: [] }), subscribe: () => () => {}, send: () => {} };
+  const dropped = { connected: true, get: () => ({ v: 1, epoch: 1, rev: 0, base: DEFAULT_BASE, snap: null, seq: 0, ops: [] }), subscribe: () => () => {}, send: () => {} };
   const atlas2 = new CpuAtlas();
-  const s2 = new FenceSync(atlas2, silent, { base: DEFAULT_BASE, now: () => clock.t });
+  const s2 = new FenceSync(atlas2, dropped, { base: DEFAULT_BASE, now: () => clock.t });
   s2.start();
   await flush();
   const op = stroke(me, rnd);
   s2.paint(op);
   assert.equal(s2.pendingCount, 1);
-  clock.t += 5000;
-  s2.tick();
+  dropped.connected = false;
+  for (let k = 0; k < 300; k++) { clock.t += 16; s2.tick(); }
   assert.equal(s2.pendingCount, 0);
   assert.equal(s2.stats.keptOffline, 1);
+  assert.equal(s2.online, false);
   const e2 = baseImage(layout, DEFAULT_BASE); rasterStroke(e2, op, layout);
   assert.equal(atlas2.hash(), hashBytes(e2));
+});
+
+/** a connected client whose server never echoes; records what it sent and lets the test reject by request id */
+function silentShared() {
+  const subs = new Set(), rejects = new Set(), sent = [];
+  let req = 0;
+  return {
+    connected: true, sent, subs,
+    get: () => ({ v: 1, epoch: 1, rev: 0, base: DEFAULT_BASE, snap: null, seq: 0, ops: [] }),
+    subscribe(k, cb) { subs.add(cb); return () => subs.delete(cb); },
+    send(k, op) { sent.push(op.id); return ++req; },
+    onReject(cb) { rejects.add(cb); return () => rejects.delete(cb); },
+    reject(r, code = 'rate') { for (const cb of rejects) cb('fence', code, r); },
+  };
+}
+
+test('connected: a missing echo or a server reject never turns the painter offline', async () => {
+  const rnd = rng(7);
+  const me = { id: 'me', n: 0 };
+  const clock = { t: 0 };
+  const shared = silentShared();
+  const atlas = new CpuAtlas();
+  const s = new FenceSync(atlas, shared, { base: DEFAULT_BASE, now: () => clock.t });
+  s.start();
+  await flush();
+  assert.equal(s.online, true);
+  const base = atlas.hash();
+  // no echo within the timeout: the overlay goes, nothing is committed locally, still online
+  s.paint(stroke(me, rnd));
+  for (let k = 0; k < 300; k++) { clock.t += 16; s.tick(); }
+  assert.equal(s.pendingCount, 0);
+  assert.equal(s.stats.dropped, 1);
+  assert.equal(s.stats.keptOffline, 0);
+  assert.equal(s.online, true);
+  assert.equal(atlas.hash(), base, 'an unanswered stroke must not be painted only locally while connected');
+  // a reject names the stroke by request id: that one goes, the other stays pending
+  s.paint(stroke(me, rnd));
+  s.paint(stroke(me, rnd));
+  assert.equal(s.pendingCount, 2);
+  shared.reject(2);
+  assert.equal(s.pendingCount, 1);
+  assert.equal(s.stats.rejected, 1);
+  assert.equal(s.online, true);
+  // every stroke went to the server
+  s.paint(stroke(me, rnd));
+  assert.deepEqual(shared.sent, ['me:1', 'me:2', 'me:3', 'me:4']);
+  // a late echo still paints the dropped stroke
+  for (const cb of shared.subs) cb(undefined, { ...stroke({ id: 'x', n: 0 }, rng(7)), id: 'me:1', q: 1 });
+  assert.notEqual(atlas.hash(), base);
+});
+
+test('a stalled main thread does not expire pending strokes', async () => {
+  const rnd = rng(9);
+  const me = { id: 'me', n: 0 };
+  const clock = { t: 0 };
+  const shared = silentShared();
+  const s = new FenceSync(new CpuAtlas(), shared, { base: DEFAULT_BASE, now: () => clock.t });
+  s.start();
+  await flush();
+  s.tick();
+  s.paint(stroke(me, rnd));
+  clock.t += 6000; // one 6 s frame
+  s.tick();
+  assert.equal(s.pendingCount, 1);
+  assert.equal(s.stats.dropped + s.stats.keptOffline, 0);
+  assert.equal(s.online, true);
 });

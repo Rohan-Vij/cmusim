@@ -251,6 +251,7 @@ try {
   });
   check('fence: the can blocks the swing button', fence.swingBlocked);
   check('fence: sprayed strokes are applied', fence.applied >= 4, fence);
+  if (mp) check('fence: the painter stays online (strokes go to the server, none kept only locally)', fence.online && fence.stats.keptOffline === 0, fence);
   if (out) shots.push(await shot(a, 'play-fence.png'));
   await a.evaluate(() => { window.cmusim.fence.tool.setEquipped(false); });
 
@@ -327,6 +328,15 @@ try {
     // the Fence: B sees A's strokes (A painted above while online)
     const fb = await b.evaluate(() => ({ applied: window.cmusim.fence.sync.stats.applied, loads: window.cmusim.fence.sync.stats.loads, online: window.cmusim.fence.sync.online }));
     check('mp: the second client has the Fence paint', fb.online && fb.applied + fb.loads > 0, fb);
+    // both clients hold the same confirmed atlas (the painter's strokes all reached the server)
+    const atlasHash = () => {
+      const px = window.cmusim.fence.atlas.read('confirmed');
+      let h = 2166136261;
+      for (let i = 0; i < px.length; i++) h = Math.imul(h ^ px[i], 16777619) >>> 0;
+      return { hash: h, online: window.cmusim.fence.sync.online, stats: { ...window.cmusim.fence.sync.stats } };
+    };
+    const ha = await a.evaluate(atlasHash), hb = await b.evaluate(atlasHash);
+    check('mp: the painter and the second client hold the same Fence atlas', ha.online && ha.hash === hb.hash, { a: ha, b: hb });
     // race: A creates, B joins, A starts: both go to the grid in real buggies
     await a.evaluate(() => { const c = window.cmusim.race.controller; c.send({ t: 'create', name: 'Scotty' }); });
     await new Promise((r) => setTimeout(r, 1500));

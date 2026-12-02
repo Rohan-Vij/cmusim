@@ -34,7 +34,7 @@ export class SharedState implements SharedStateClient {
   private readonly values = new Map<string, unknown>();
   private readonly subs = new Map<string, Set<(value: unknown, op?: unknown) => void>>();
   private readonly reducers = new Map<string, Reducer>();
-  private readonly rejectCbs = new Set<(key: string, code: string) => void>();
+  private readonly rejectCbs = new Set<(key: string, code: string, req?: number) => void>();
   private nextReq = 1;
   private readonly transport: SharedTransport;
 
@@ -76,16 +76,19 @@ export class SharedState implements SharedStateClient {
     };
   }
 
-  send(key: string, op: unknown): void {
+  /** returns the request id when the op went to the server (a rejection names it: onReject's `req`) */
+  send(key: string, op: unknown): number | undefined {
     if (this.transport.connected()) {
-      this.transport.sendRaw({ t: 'op', k: key, o: op, r: this.nextReq++ });
-      return;
+      const r = this.nextReq++;
+      this.transport.sendRaw({ t: 'op', k: key, o: op, r });
+      return r;
     }
     const reduce = this.reducers.get(key) ?? this.prefixReducer(key);
-    if (!reduce) return;
+    if (!reduce) return undefined;
     const v = reduce(this.values.get(key), op);
     this.values.set(key, v);
     this.emit(key, v, op);
+    return undefined;
   }
 
   /** Register the key's reducer (same function as the server's apply) for delta keys and offline play. */
@@ -93,8 +96,8 @@ export class SharedState implements SharedStateClient {
     this.reducers.set(key, apply);
   }
 
-  /** Listen for rejected ops: (key, code) with codes like 'invalid', 'rate', 'unknown-key'. */
-  onReject(cb: (key: string, code: string) => void): () => void {
+  /** Listen for rejected ops: (key, code, req) with codes like 'invalid', 'rate', 'unknown-key'; req is send()'s id. */
+  onReject(cb: (key: string, code: string, req?: number) => void): () => void {
     this.rejectCbs.add(cb);
     return () => this.rejectCbs.delete(cb);
   }
@@ -106,7 +109,7 @@ export class SharedState implements SharedStateClient {
     for (const k of this.subs.keys()) this.transport.sendRaw({ t: 'sub', k });
   }
 
-  handle(msg: { t: string; k?: string; v?: unknown; o?: unknown; c?: string }): boolean {
+  handle(msg: { t: string; k?: string; v?: unknown; o?: unknown; c?: string; r?: number }): boolean {
     const k = msg.k;
     if (typeof k !== 'string') return false;
     if (msg.t === 'sv') {
@@ -126,7 +129,8 @@ export class SharedState implements SharedStateClient {
       return true;
     }
     if (msg.t === 'sr') {
-      for (const cb of this.rejectCbs) cb(k, msg.c ?? 'rejected');
+      const req = typeof msg.r === 'number' ? msg.r : undefined;
+      for (const cb of [...this.rejectCbs]) cb(k, msg.c ?? 'rejected', req);
       return true;
     }
     return false;
