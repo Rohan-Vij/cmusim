@@ -62,6 +62,7 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 | Esc | close the lobby |
 
 On the grid you sit in a buggy, held until GO. The buggy keys above drive it; the pushers push on the hills.
+E doesn't get out during a race: R and Leave does (that is a DNF once the race is running).
 
 ## Map and world
 
