@@ -140,7 +140,7 @@ export class Director {
     if (this.loadingShot === shot && this.shotReady) return this.shotReady;
     this.loadingShot = shot;
     this.shotReady = (async () => {
-      const ctx = { scene: this.api.scene, shot, ground: this.ground };
+      const ctx = { scene: this.api.scene, shot, ground: this.ground, camera: this.api.camera };
       const created: { inst: ActorInstance; id: string }[] = [];
       for (const a of shot.actors) {
         try { created.push({ inst: await createActor(a, ctx), id: a.id }); } catch (e) { console.warn(`[cinematic] actor ${a.id} (${a.kind}) failed`, e); }

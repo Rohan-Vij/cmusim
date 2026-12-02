@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import shotsJson from '../../scripts/cinematic/shots.json';
 import { registerActor, useRealAvatar, type ActorFactory } from './actors';
 import { Director, type AppApi } from './director';
+import { fencePainterFactory, paintFenceFinished, type FenceLike } from './fence';
 import { loadFonts } from './overlay';
 import { PreviewBar } from './preview';
 import type { ShotListJson } from './shots';
@@ -314,6 +315,12 @@ export async function installCinematic(app: unknown, opts: { capture?: boolean; 
   // real actors other features registered on the app before the cinematic loaded (src/app/play.ts: buggy, fence)
   const extra = (api.cinematicActors ?? {}) as Record<string, ActorFactory>;
   for (const [kind, factory] of Object.entries(extra)) registerActor(kind, factory);
+  // the real Fence takes a fresh coat as the painter walks along it (src/cinematic/fence.ts); every other shot sees it finished
+  const fence = api.fence as FenceLike | undefined;
+  if (fence?.atlas && fence.layout) {
+    registerActor('fence', fencePainterFactory(fence));
+    paintFenceFinished(fence);
+  }
   // let src/main.ts finish starting its own loop first, so ours replaces it (not the other way round)
   await new Promise((r) => requestAnimationFrame(() => r(null)));
   const cine = new Cinematic(api, json, params);

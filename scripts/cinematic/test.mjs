@@ -147,9 +147,9 @@ try {
     assert.deepEqual(list.warnings, []);
     assert.ok(list.shots.length >= 8);
   });
-  await test('tells a story: dawn → Hamerschlag → the Cut → the Fence → buggies → Tepper → dusk → title', () => {
+  await test('tells a story: dawn → Hamerschlag → banners → swing → buggies → the Fence → the Cut → Tepper → dusk → title', () => {
     const ids = list.cuts.main.shots.map((s) => (typeof s === 'string' ? s : s.id));
-    assert.deepEqual(ids, ['dawn-aerial', 'mall-hamerschlag', 'cut-golden', 'fence-paint', 'buggies-chute', 'tepper-sunset', 'dusk-aerial', 'title']);
+    assert.deepEqual(ids, ['dawn-aerial', 'mall-hamerschlag', 'hunt-banners', 'swing-cut', 'buggies-schenley', 'buggies-chute', 'fence-paint', 'cut-golden', 'tepper-sunset', 'dusk-aerial', 'title']);
     const byId = Object.fromEntries(list.shots.map((s) => [s.id, s]));
     const { sunrise, sunset } = SUN.sunTimes(json.defaults.date, LAT, LON);
     assert.ok(Math.abs(byId['dawn-aerial'].simStart - sunrise) < 15 * 60000, 'dawn shot at sunrise');
@@ -157,15 +157,19 @@ try {
     assert.ok(byId['dusk-aerial'].simStart > sunset, 'dusk after sunset');
     assert.equal(byId.title.kind, 'title');
     assert.equal(byId.title.card.text, 'CMU SIM');
-    assert.ok(byId['fence-paint'].placeholder && byId['buggies-chute'].placeholder, 'placeholders flagged');
+    // every feature is real now (D1 avatar, D2 buggy / Fence / swing): no stand-ins left in the film
+    for (const sh of list.shots) assert.equal(sh.placeholder, null, `${sh.id} still waits for a feature`);
+    for (const id of ['swing-cut', 'buggies-schenley', 'buggies-chute', 'fence-paint']) assert.ok(Math.abs(byId[id].simStart - sunset) < 60 * 60000, `${id} in the golden hour`);
   });
   await test('bad shot lists fail with the JSON path', () => {
     const bad = structuredClone(json);
-    bad.shots[2].camera.keys[1].look = 'place:nowhere';
-    assert.throws(() => S.resolveShotList(bad, resolver), /shots\[2\] \(cut-golden\)\.camera\.keys\[1\]\.look: unknown place "nowhere"/);
+    const ci = bad.shots.findIndex((s) => s.id === 'cut-golden');
+    bad.shots[ci].camera.keys[1].look = 'place:nowhere';
+    assert.throws(() => S.resolveShotList(bad, resolver), (e) => e.message.includes(`shots[${ci}] (cut-golden).camera.keys[1].look: unknown place "nowhere"`));
     const bad2 = structuredClone(json);
     bad2.cuts.vertical.shots.push('missing');
-    assert.throws(() => S.resolveShotList(bad2, resolver), /cuts\.vertical\.shots\[5\]: no shot "missing"/);
+    const vi = bad2.cuts.vertical.shots.length - 1;
+    assert.throws(() => S.resolveShotList(bad2, resolver), (e) => e.message.includes(`cuts.vertical.shots[${vi}]: no shot "missing"`));
     const bad3 = structuredClone(json);
     bad3.shots[0].weather = 'sunny';
     assert.throws(() => S.resolveShotList(bad3, resolver), /weather/);
@@ -218,13 +222,13 @@ try {
     const cut = T.buildCut(list, 'vertical');
     assert.equal(cut.width, 1080);
     assert.equal(cut.height, 1920);
-    const mall = cut.entries.find((e) => e.shot.id === 'mall-hamerschlag');
+    const mall = cut.entries.find((e) => e.shot.id === 'fence-paint');
     assert.equal(mall.from, 1);
     assert.equal(mall.dur, 5);
     const l = T.locate(cut, mall.start);
     assert.ok(Math.abs(l.local - 1) < 1e-9);
     const main = T.buildCut(list, 'main');
-    const lm = T.locate(main, main.entries.find((e) => e.shot.id === 'mall-hamerschlag').start + 1);
+    const lm = T.locate(main, main.entries.find((e) => e.shot.id === 'fence-paint').start + 1);
     const fv = T.cameraAt(mall, 1, ground).fov, fm = T.cameraAt(lm.entry, lm.local, ground).fov;
     assert.ok(Math.abs(fv / fm - 1.45) < 1e-9, `vertical fov ${fv} vs main ${fm}`);
   });

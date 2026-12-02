@@ -84,8 +84,9 @@ function stopServer() {
 }
 
 await acquire(owner, { exclusive: gpu, timeout: gpu ? 3600 : 1800 });
-// refresh the lock while we hold it (stale after 10 min for a slot, 30 min for the exclusive lock)
-const heartbeat = outer ? null : setInterval(() => { acquire(owner, { exclusive: gpu, timeout: 5 }).catch(() => {}); }, 60000);
+// refresh the lock while we hold it (stale after 10 min for a slot, 30 min for the exclusive lock), also when an
+// outer process took it as RENDER_LOCK_OWNER (re-acquiring with the same owner only refreshes the record)
+const heartbeat = setInterval(() => { acquire(owner, { exclusive: gpu, timeout: 5 }).catch(() => {}); }, 60000);
 let browser, code = 0;
 try {
   await startServer();
