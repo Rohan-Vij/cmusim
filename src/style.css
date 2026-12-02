@@ -161,4 +161,10 @@ body:has(#fence-panel:not([hidden])) #buggy-toast { bottom: 170px; } /* above th
 #overlay .av-name input:focus { border-bottom-style: solid; border-bottom-color: var(--phos-hot); }
 #overlay .av-name input:focus-visible { box-shadow: 0 2px 0 0 var(--phos-hot); }
 #overlay .av-name-hint { color: var(--phos-dim); font-size: 16px; }
+#overlay .av-name-hint.bad { color: var(--phos-hot); }
 @media (max-width: 520px) { #overlay .av-name-hint { flex-basis: 100%; } }
+
+/* ---- dev.cmusim.com badge (src/app/buildMode.ts): top right, above the loader (30), under the full map (36); the debug legend moves below it */
+#env-badge { position: fixed; right: var(--ui-gap); top: var(--ui-gap); z-index: 35; padding: 1px 9px; pointer-events: none;
+  color: var(--ui-warn); border-color: var(--ui-warn); font-size: var(--ui-fs); letter-spacing: 0.12em; }
+body.env-dev #legend { top: calc(var(--ui-gap) + 36px); }

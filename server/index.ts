@@ -14,6 +14,9 @@
  *   --trust-proxy / TRUST_PROXY   read the client IP from X-Forwarded-For
  *   --snapshot-ms / CMUSIM_SNAPSHOT_MS   state.json snapshot period, default 5000
  *   --member-grace-ms / CMUSIM_MEMBER_GRACE_MS   a racer away this long leaves its race, default 30000
+ *   --backup-days / CMUSIM_BACKUP_DAYS   daily copies kept in <data>/backups, default 7 (0 = off)
+ *   CMUSIM_ADMIN_TOKEN            (env only, never a flag) operator token for /admin/ and the Fence's admin ops,
+ *                                 >= 16 chars; FENCE_ADMIN_TOKEN is accepted too. Unset = no admin access at all.
  *   --quiet                       no join/leave lines
  *
  * Prints one JSON line {"listening": <port>} once ready (scripts and tests read it).
@@ -35,6 +38,7 @@ const { values: a } = parseArgs({
     'trust-proxy': { type: 'boolean' },
     'snapshot-ms': { type: 'string' },
     'member-grace-ms': { type: 'string' },
+    'backup-days': { type: 'string' },
     quiet: { type: 'boolean' },
   },
   allowPositionals: false,
@@ -55,10 +59,18 @@ const server = await startServer({
   trustProxy: a['trust-proxy'] ?? env.TRUST_PROXY === '1',
   snapshotEveryMs: num(a['snapshot-ms'] ?? env.CMUSIM_SNAPSHOT_MS, 5000),
   memberGraceMs: num(a['member-grace-ms'] ?? env.CMUSIM_MEMBER_GRACE_MS, 30000),
+  backupDays: num(a['backup-days'] ?? env.CMUSIM_BACKUP_DAYS, 7),
+  adminToken: env.CMUSIM_ADMIN_TOKEN || env.FENCE_ADMIN_TOKEN || '',
   log,
 });
 console.log(JSON.stringify({ listening: server.port }));
 log(`cmusim server on ws://localhost:${server.port} (data: ${dataArg === 'none' ? 'memory only' : path.resolve(dataArg)})`);
+{
+  const origins = (a.origins ?? env.CMUSIM_ORIGINS ?? '').trim();
+  const token = env.CMUSIM_ADMIN_TOKEN || env.FENCE_ADMIN_TOKEN || '';
+  log(`origins: ${origins || 'any'} | trust proxy: ${a['trust-proxy'] ?? env.TRUST_PROXY === '1' ? 'yes' : 'no'} | ` +
+    `admin: ${token.length >= 16 ? 'on' : token ? 'off (token shorter than 16 chars)' : 'off'}`);
+}
 
 let stopping = false;
 const stop = (sig: string) => {

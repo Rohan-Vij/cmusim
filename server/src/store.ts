@@ -272,6 +272,16 @@ export class SharedStore {
     return this.commit(key, spec, op, from, req);
   }
 
+  /**
+   * An operator's op (server/src/admin.ts): validated, applied, logged and broadcast like a client op, without the
+   * client rate limits, as identity `admin`.
+   */
+  adminOp(key: string, op: unknown): OpResult {
+    const spec = this.spec(key);
+    if (!spec) return { ok: false, code: 'unknown-key' };
+    return this.commit(key, spec, op, { info: { id: 0, uid: 'admin', name: 'admin', ip: '' }, send: () => {} });
+  }
+
   /** validate, apply, log and broadcast (no rate limits: op() checks those) */
   private commit(key: string, spec: KeySpec, op: unknown, from: Subscriber, req?: number): OpResult {
     const state = this.get(key);

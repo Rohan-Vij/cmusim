@@ -10,8 +10,14 @@
  *   nameEntry.get()                                 // '' when the player gave none
  *   nameEntry.onChange((name) => me.setName(name))  // committed on blur / Enter
  */
+import nameList from '../../data/name_filter.json';
+import { makeNameFilter } from '../net/nameFilter';
+
 export const NAME_MAX = 20;
 const KEY = 'cmusim:name';
+/** the server's display-name filter (src/net/nameFilter.ts): a blocked name is not kept, and the hint says why */
+export const nameBlocked = makeNameFilter(nameList);
+const HINT = 'optional | shown above your head';
 
 /** Trim, drop control / format / bidi characters and markup brackets, collapse spaces, cap at NAME_MAX. */
 export function sanitizeName(raw: string): string {
@@ -22,7 +28,10 @@ export function sanitizeName(raw: string): string {
 }
 
 export function loadName(): string {
-  try { return sanitizeName(localStorage.getItem(KEY) ?? ''); } catch { return ''; }
+  try {
+    const n = sanitizeName(localStorage.getItem(KEY) ?? '');
+    return nameBlocked(n) ? '' : n;
+  } catch { return ''; }
 }
 
 export function saveName(name: string) {
@@ -61,13 +70,19 @@ export function installNameEntry(opts: { container?: HTMLElement | null; before?
   input.setAttribute('aria-label', 'Your name (optional, shown above your character)');
   const hint = document.createElement('span');
   hint.className = 'av-name-hint';
-  hint.textContent = 'optional | shown above your head';
+  hint.textContent = HINT;
+  const refuse = (bad: boolean) => {
+    hint.textContent = bad ? 'not allowed here | pick another name' : HINT;
+    hint.classList.toggle('bad', bad);
+  };
   row.append(prompt, input, hint);
   if (before && before.parentElement === container) container.insertBefore(row, before);
   else container.appendChild(row);
 
   const commit = () => {
-    const n = sanitizeName(input.value);
+    let n = sanitizeName(input.value);
+    // the server would refuse it (others would see "Guest N"): keep the previous name and say so
+    if (n && nameBlocked(n)) { n = name; refuse(true); } else refuse(false);
     input.value = n;
     if (n === name) return;
     name = n;
@@ -92,6 +107,7 @@ export function installNameEntry(opts: { container?: HTMLElement | null; before?
   input.addEventListener('input', () => {
     const n = sanitizeName(input.value);
     if (Array.from(input.value).length > NAME_MAX) input.value = n;
+    refuse(!!n && nameBlocked(n));
   });
   input.addEventListener('blur', commit);
   input.addEventListener('change', commit);

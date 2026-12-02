@@ -1,0 +1,13 @@
+// Production site: the "cmusim" Worker (static assets only, no Worker script) at https://cmusim.com.
+// Workers Builds (docs/DEPLOY.md): branch main, build `npm ci && npm run build:prod`, deploy `npx wrangler deploy`.
+// dist/ carries _headers (caching, CSP, Permissions-Policy) from public/. Custom domains (cmusim.com, www.cmusim.com)
+// are attached in the dashboard; www → apex is a Cloudflare Redirect Rule (static-asset _redirects can't match a host).
+{
+  "name": "cmusim",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // the app has one page (state lives in the query string); unknown paths get public/404.html with a 404
+    "not_found_handling": "404-page"
+  }
+}

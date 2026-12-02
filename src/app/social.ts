@@ -6,11 +6,12 @@ import type { Player } from '../player';
 import type { PlayerState } from '../player/state';
 import type { Terrain } from '../terrain';
 import type { NameEntry } from '../ui/nameEntry';
+import { DEFAULT_SERVER, DEV_TOOLS } from './buildMode';
 
 /**
  * The people layer of the shell, kept out of the main chunk: the local character with its third-person camera
  * (src/avatar, V toggles first person), the name from the loader prompt (src/ui/nameEntry.ts) and, with
- * ?server[=ws://host:port] or VITE_CMUSIM_SERVER, the shared world (src/net, its own chunk; ?server=off plays alone).
+ * the build's server (src/app/buildMode.ts) or, in dev and local builds, ?server[=ws://host:port], the shared world (src/net, its own chunk; ?server=off plays alone).
  * src/main.ts calls startSocial() after the spawn and before the warm-up, so the avatar programs compile in the loader.
  */
 export interface Social {
@@ -63,10 +64,13 @@ export async function startSocial(o: {
   };
   let net: Multiplayer | null = null;
   let serverUrl: string | null = null;
-  const fallback = import.meta.env.VITE_CMUSIM_SERVER as string | undefined;
-  if (o.params.has('server') || fallback) {
+  // the build's server (vite.config.ts: production wss://mp.cmusim.com, dev wss://mp-dev.cmusim.com, local none);
+  // ?server= overrides it only where developer tools are on (dev and local builds)
+  const fallback = DEFAULT_SERVER || undefined;
+  const params = DEV_TOOLS ? o.params : new URLSearchParams();
+  if (params.has('server') || fallback) {
     const m = await import('../net');
-    const url = m.serverUrl(o.params, fallback);
+    const url = m.serverUrl(params, fallback);
     if (url) {
       serverUrl = url;
       net = m.startMultiplayer({
