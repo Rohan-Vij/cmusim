@@ -1,0 +1,343 @@
+import type { WebSocket } from 'ws';
+import {
+  ANIM_MAX, CLIENT_SEND_HZ, CLOSE, COSTUME_MAX, INTEREST_RADIUS, PROTOCOL_VERSION, SERVER_TICK_HZ, STATE_LEN,
+  sanitizeName, sanitizeToken, validKey, validState, type Limits, type RosterEntry, type StateTuple,
+} from '../../src/net/protocol.ts';
+import { TokenBucket } from './limits.ts';
+import type { ClientInfo, SharedStore, Subscriber } from './store.ts';
+
+export interface WorldOptions {
+  maxPlayers: number;
+  /** client message token bucket */
+  msgRate: number;
+  msgBurst: number;
+  /** close a client after this many dropped (over-rate) messages within 10 s */
+  maxDrops: number;
+  maxMessage: number;
+  /** movement budget, m/s; a longer jump is a teleport */
+  maxSpeed: number;
+  teleportEveryMs: number;
+  helloTimeoutMs: number;
+  heartbeatMs: number;
+  log: (msg: string) => void;
+}
+
+export const DEFAULT_WORLD: WorldOptions = {
+  maxPlayers: 64,
+  msgRate: 40,
+  msgBurst: 80,
+  maxDrops: 150,
+  maxMessage: 8192,
+  // fly sprint is 75 m/s; swing and buggy stay below that. Slack for bunched packets comes from the budget cap.
+  maxSpeed: 120,
+  teleportEveryMs: 2000,
+  helloTimeoutMs: 5000,
+  heartbeatMs: 10000,
+  log: () => {},
+};
+
+/** Distance tiers (m) and how many ticks apart a player in that tier is sent (15 Hz tick). */
+const TIERS: [number, number][] = [[60, 1], [150, 2], [INTEREST_RADIUS, 3], [Infinity, 30]];
+
+interface Conn extends Subscriber {
+  id: number;
+  ws: WebSocket;
+  info: ClientInfo;
+  joined: boolean;
+  costume: string | undefined;
+  state: StateTuple | null;
+  anim: string;
+  /** bumps on every accepted state */
+  seq: number;
+  teleports: number;
+  /** cached snapshot entry JSON for this tick */
+  entry: string;
+  lastMoveAt: number;
+  /** server clock (ms) when the current state arrived */
+  stateAt: number;
+  moveBudget: number;
+  tpBucket: TokenBucket;
+  msgBucket: TokenBucket;
+  nameBucket: TokenBucket;
+  drops: number;
+  dropWindowAt: number;
+  errAt: Map<string, number>;
+  alive: boolean;
+  /** what we last sent this connection, per other player id: that player's seq */
+  sentSeq: Map<number, number>;
+  helloTimer: ReturnType<typeof setTimeout> | null;
+}
+
+/**
+ * One world room: every joined player sees every other (subject to interest management). Designed so a
+ * front end can later route connections to several World instances (shards by area or by load); nothing
+ * here is global except the shared store, which shards would share.
+ */
+export class World {
+  readonly opts: WorldOptions;
+  readonly store: SharedStore;
+  private readonly conns = new Map<number, Conn>();
+  private nextId = 1;
+  private tick = 0;
+  private readonly t0 = performance.now();
+  private tickTimer: ReturnType<typeof setInterval>;
+  private beatTimer: ReturnType<typeof setInterval>;
+  /** counters for /health and tests */
+  readonly stats = { joins: 0, leaves: 0, rejectedStates: 0, rateDrops: 0, kicked: 0, snapshotsSent: 0, bytesOut: 0 };
+
+  constructor(store: SharedStore, opts: Partial<WorldOptions> = {}) {
+    const given = Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined));
+    this.opts = { ...DEFAULT_WORLD, ...given };
+    this.store = store;
+    this.tickTimer = setInterval(() => this.step(), 1000 / SERVER_TICK_HZ);
+    this.beatTimer = setInterval(() => this.heartbeat(), this.opts.heartbeatMs);
+  }
+
+  get limits(): Limits {
+    const o = this.opts;
+    return { maxPlayers: o.maxPlayers, msgRate: o.msgRate, msgBurst: o.msgBurst, maxMessage: o.maxMessage, maxSpeed: o.maxSpeed, teleportEveryMs: o.teleportEveryMs };
+  }
+
+  /** server clock in ms (what snapshots and pongs carry) */
+  now(): number {
+    return Math.round(performance.now() - this.t0);
+  }
+
+  get playerCount(): number {
+    let n = 0;
+    for (const c of this.conns.values()) if (c.joined) n++;
+    return n;
+  }
+
+  roster(): RosterEntry[] {
+    const out: RosterEntry[] = [];
+    for (const c of this.conns.values()) if (c.joined) out.push(c.costume ? { id: c.id, name: c.info.name, costume: c.costume } : { id: c.id, name: c.info.name });
+    return out;
+  }
+
+  accept(ws: WebSocket, ip: string): void {
+    const id = this.nextId++;
+    const now = performance.now();
+    const o = this.opts;
+    const c: Conn = {
+      id, ws, info: { id, name: '', ip }, joined: false, costume: undefined,
+      state: null, anim: 'idle', seq: 0, teleports: 0, entry: '',
+      lastMoveAt: now, stateAt: 0, moveBudget: 0,
+      tpBucket: new TokenBucket(1000 / o.teleportEveryMs, 3, now),
+      msgBucket: new TokenBucket(o.msgRate, o.msgBurst, now),
+      nameBucket: new TokenBucket(0.5, 2, now),
+      drops: 0, dropWindowAt: now, errAt: new Map(), alive: true, sentSeq: new Map(),
+      helloTimer: null,
+      send: (data: string) => {
+        if (ws.readyState === 1) { ws.send(data); this.stats.bytesOut += data.length; }
+      },
+    };
+    c.helloTimer = setTimeout(() => { if (!c.joined) this.kick(c, CLOSE.helloTimeout, 'no hello'); }, o.helloTimeoutMs);
+    this.conns.set(id, c);
+    ws.on('message', (data, isBinary) => this.onMessage(c, data as Buffer, isBinary));
+    ws.on('pong', () => { c.alive = true; });
+    ws.on('close', () => this.remove(c));
+    ws.on('error', () => this.remove(c));
+  }
+
+  close(): void {
+    clearInterval(this.tickTimer);
+    clearInterval(this.beatTimer);
+    for (const c of this.conns.values()) {
+      try { c.ws.close(CLOSE.shutdown, 'server shutting down'); } catch { /* ignore */ }
+    }
+  }
+
+  // ---- messages ----
+
+  private onMessage(c: Conn, data: Buffer, isBinary: boolean) {
+    c.alive = true;
+    const now = performance.now();
+    if (!c.msgBucket.take(1, now)) {
+      this.stats.rateDrops++;
+      if (now - c.dropWindowAt > 10000) { c.dropWindowAt = now; c.drops = 0; }
+      if (++c.drops > this.opts.maxDrops) { this.kick(c, CLOSE.rate, 'rate limit'); return; }
+      this.err(c, 'rate', now);
+      return;
+    }
+    if (isBinary || data.length > this.opts.maxMessage) { this.kick(c, CLOSE.bad, 'bad message'); return; }
+    let m: Record<string, unknown>;
+    try { m = JSON.parse(data.toString('utf8')); } catch { this.kick(c, CLOSE.bad, 'bad json'); return; }
+    if (!m || typeof m !== 'object' || typeof m.t !== 'string') { this.kick(c, CLOSE.bad, 'bad message'); return; }
+
+    if (!c.joined) {
+      if (m.t !== 'hello') { this.kick(c, CLOSE.bad, 'hello first'); return; }
+      this.hello(c, m);
+      return;
+    }
+    switch (m.t) {
+      case 's': this.onState(c, m, now); break;
+      case 'ping': c.send(JSON.stringify({ t: 'pong', c: typeof m.c === 'number' ? m.c : 0, s: this.now() })); break;
+      case 'name': {
+        if (!c.nameBucket.take(1, now)) { this.err(c, 'rate', now); break; }
+        const name = sanitizeName(m.name);
+        if (!name || name === c.info.name) break;
+        c.info.name = name;
+        this.broadcast(JSON.stringify({ t: 'name', id: c.id, name }));
+        break;
+      }
+      case 'costume': {
+        if (!c.nameBucket.take(1, now)) { this.err(c, 'rate', now); break; }
+        const costume = sanitizeToken(m.costume, COSTUME_MAX, '');
+        if (!costume || costume === c.costume) break;
+        c.costume = costume;
+        this.broadcast(JSON.stringify({ t: 'costume', id: c.id, costume }));
+        break;
+      }
+      case 'sub':
+        if (!validKey(m.k) || !this.store.subscribe(m.k, c)) c.send(JSON.stringify({ t: 'sr', k: String(m.k).slice(0, 64), c: 'unknown-key' }));
+        break;
+      case 'unsub':
+        if (validKey(m.k)) this.store.unsubscribe(m.k, c);
+        break;
+      case 'op': {
+        const r = typeof m.r === 'number' ? m.r : undefined;
+        if (!validKey(m.k)) { c.send(JSON.stringify({ t: 'sr', k: '', c: 'unknown-key', r })); break; }
+        const res = this.store.op(m.k, m.o, c, r);
+        if (!res.ok) c.send(JSON.stringify({ t: 'sr', k: m.k, c: res.code, r }));
+        break;
+      }
+      case 'hello': break; // repeated hello: ignore
+      default: this.err(c, 'unknown', now);
+    }
+  }
+
+  private hello(c: Conn, m: Record<string, unknown>) {
+    if (c.helloTimer) { clearTimeout(c.helloTimer); c.helloTimer = null; }
+    if (m.v !== PROTOCOL_VERSION) {
+      c.send(JSON.stringify({ t: 'err', c: 'version', m: `server speaks protocol ${PROTOCOL_VERSION}` }));
+      this.kick(c, CLOSE.version, 'protocol version');
+      return;
+    }
+    if (this.playerCount >= this.opts.maxPlayers) {
+      c.send(JSON.stringify({ t: 'full', max: this.opts.maxPlayers }));
+      this.kick(c, CLOSE.full, 'world full');
+      return;
+    }
+    c.info.name = sanitizeName(m.name) || `Guest ${c.id}`;
+    c.costume = sanitizeToken(m.costume, COSTUME_MAX, '') || undefined;
+    c.joined = true;
+    this.stats.joins++;
+    c.send(JSON.stringify({
+      t: 'welcome', id: c.id, name: c.info.name, ts: this.now(), hz: SERVER_TICK_HZ, send: CLIENT_SEND_HZ,
+      players: this.roster(), limits: this.limits,
+    }));
+    const join: RosterEntry & { t: string } = { t: 'join', id: c.id, name: c.info.name };
+    if (c.costume) join.costume = c.costume;
+    this.broadcast(JSON.stringify(join), c);
+    this.opts.log(`join #${c.id} "${c.info.name}" from ${c.info.ip} (${this.playerCount} online)`);
+  }
+
+  private onState(c: Conn, m: Record<string, unknown>, now: number) {
+    const d = m.d;
+    if (!validState(d)) { this.reject(c, 'state', now); return; }
+    const anim = sanitizeToken(m.a, ANIM_MAX, 'idle');
+    const o = this.opts;
+    const cap = o.maxSpeed * 1.5 + 10;
+    c.moveBudget = Math.min(cap, c.moveBudget + ((now - c.lastMoveAt) / 1000) * o.maxSpeed);
+    c.lastMoveAt = now;
+    if (c.state) {
+      const dx = d[0] - c.state[0], dy = d[1] - c.state[1], dz = d[2] - c.state[2];
+      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (m.tp === 1 || dist > c.moveBudget) {
+        if (!c.tpBucket.take(1, now)) { this.reject(c, 'speed', now); return; }
+        c.teleports++;
+        c.moveBudget = cap;
+      } else {
+        c.moveBudget -= dist;
+      }
+    } else {
+      c.moveBudget = cap;
+    }
+    // copy: never keep the parsed array (it is the client's object)
+    const s = (c.state ??= new Array(STATE_LEN).fill(0) as StateTuple);
+    for (let i = 0; i < STATE_LEN; i++) s[i] = d[i];
+    c.anim = anim;
+    c.stateAt = this.now();
+    c.seq++;
+  }
+
+  private reject(c: Conn, code: string, now: number) {
+    this.stats.rejectedStates++;
+    this.err(c, code, now);
+  }
+
+  /** Error notice, at most one per code per second per client. */
+  private err(c: Conn, code: string, now: number) {
+    const at = c.errAt.get(code) ?? -Infinity;
+    if (now - at < 1000) return;
+    c.errAt.set(code, now);
+    c.send(JSON.stringify({ t: 'err', c: code }));
+  }
+
+  private kick(c: Conn, code: number, reason: string) {
+    this.stats.kicked++;
+    this.opts.log(`kick #${c.id} "${c.info.name}": ${reason}`);
+    try { c.ws.close(code, reason); } catch { /* ignore */ }
+    // don't wait for the close handshake
+    setTimeout(() => { try { c.ws.terminate(); } catch { /* ignore */ } }, 1000).unref?.();
+    this.remove(c);
+  }
+
+  private remove(c: Conn) {
+    if (!this.conns.delete(c.id)) return;
+    if (c.helloTimer) clearTimeout(c.helloTimer);
+    this.store.dropSubscriber(c);
+    for (const other of this.conns.values()) other.sentSeq.delete(c.id);
+    if (c.joined) {
+      this.stats.leaves++;
+      this.broadcast(JSON.stringify({ t: 'leave', id: c.id }));
+      this.opts.log(`leave #${c.id} "${c.info.name}" (${this.playerCount} online)`);
+    }
+  }
+
+  private broadcast(data: string, except?: Conn) {
+    for (const c of this.conns.values()) if (c.joined && c !== except) c.send(data);
+  }
+
+  // ---- tick ----
+
+  private step() {
+    this.tick++;
+    const ts = this.now();
+    const movers: Conn[] = [];
+    for (const c of this.conns.values()) {
+      if (!c.joined || !c.state) continue;
+      movers.push(c);
+      c.entry = JSON.stringify([c.id, ...c.state, c.anim, c.teleports, Math.max(0, ts - c.stateAt)]);
+    }
+    if (movers.length < 2) return;
+    for (const to of movers) {
+      if (to.ws.bufferedAmount > 256 * 1024) continue; // slow consumer: skip a tick rather than queue forever
+      const parts: string[] = [];
+      const [x, y, z] = to.state!;
+      for (const p of movers) {
+        if (p === to || to.sentSeq.get(p.id) === p.seq) continue;
+        const dx = p.state![0] - x, dy = p.state![1] - y, dz = p.state![2] - z;
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        let every = 1;
+        for (const [r, e] of TIERS) if (dist < r) { every = e; break; }
+        // first sight of a player goes out at once; otherwise stagger by id so tiers spread over ticks
+        if (every > 1 && to.sentSeq.has(p.id) && (this.tick + p.id) % every !== 0) continue;
+        to.sentSeq.set(p.id, p.seq);
+        parts.push(p.entry);
+      }
+      if (!parts.length) continue;
+      to.send(`{"t":"S","ts":${ts},"p":[${parts.join(',')}]}`);
+      this.stats.snapshotsSent++;
+    }
+  }
+
+  private heartbeat() {
+    for (const c of this.conns.values()) {
+      if (!c.alive) { this.opts.log(`timeout #${c.id}`); try { c.ws.terminate(); } catch { /* ignore */ } this.remove(c); continue; }
+      c.alive = false;
+      try { c.ws.ping(); } catch { /* ignore */ }
+    }
+  }
+}
