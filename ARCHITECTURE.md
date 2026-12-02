@@ -71,6 +71,12 @@ Shell and data
 - `src/env.ts`: shared environment state (`env`, `envUniforms`). Written only by `src/atmosphere/`, read by
   render and content modules.
 - `src/ui/loading.ts`: terminal-style loading and pause screen. Its font comes from the `@fontsource/vt323` dependency.
+- `src/ui/minimap.ts`: corner minimap (bottom-left, above the HUD) and the full-screen campus map (key M), its own chunk
+  (`void import('./ui/minimap').then((m) => m.installMinimap(api))`). Drawn from our data: footprints (heroes in CMU red),
+  roads, paths, lawns, landscape surfaces, bridges, a lidar hillshade and the AOI boundary. Each class is one Path2D,
+  rendered once into an offscreen canvas in idle slices after load; per frame it blits around the player and draws the
+  markers (player arrow, other players from a `PlayersSource`, landmark labels), skipping frames where nothing moved.
+  North-up or rotate-with-player (stored locally); `=` / `-` zoom. Styles: the `/* minimap */` section of `src/style.css`.
 - `src/debug.ts`: height-source debug view (key B, `?debug`). Its own chunk, loaded on first use
   (`cmusim.debug` is null until then; `cmusim.loadDebug()`).
 

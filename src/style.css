@@ -86,3 +86,43 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #wx-panel .wx-speeds button { flex: 1; height: 24px; font-size: 11px; padding: 0; white-space: nowrap; }
 #wx-panel footer { display: flex; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 11px; }
 #wx-panel kbd { font: 10px ui-monospace, Consolas, monospace; padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.25); }
+
+/* minimap */
+/* src/ui/minimap.ts: the corner map above the HUD, and the full-screen map (key M) */
+#minimap { --mm: 200px; position: fixed; left: 12px; bottom: 44px; z-index: 15; width: calc(var(--mm) + 8px); padding: 4px;
+  border: 1px solid rgba(196, 18, 48, 0.75); border-radius: 6px; background: rgba(12, 6, 7, 0.82);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.3); font: 400 15px/1 "VT323", ui-monospace, Consolas, monospace; }
+#minimap[hidden] { display: none; }
+#minimap canvas { display: block; width: var(--mm); height: var(--mm); border-radius: 3px; cursor: pointer; }
+#minimap .mm-cap { display: flex; justify-content: space-between; padding: 4px 2px 0; color: #a8394a; letter-spacing: 0.06em; }
+#minimap .mm-key { color: #ff6b7e; }
+@media (max-height: 560px), (max-width: 560px) { #minimap { --mm: 140px; } }
+#mm-full { position: fixed; inset: 0; z-index: 36; background: #0d0b0b; color: #f1eee8; user-select: none;
+  font: 400 18px/1.1 "VT323", ui-monospace, Consolas, monospace; }
+#mm-full[hidden] { display: none; }
+#mm-full canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#mm-full .mmf-dyn { cursor: grab; touch-action: none; }
+#mm-full::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 2px, rgba(0, 0, 0, 0) 2px 4px); }
+#mm-full .mmf-head { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px;
+  padding: 8px max(16px, env(safe-area-inset-left, 0px)); background: linear-gradient(rgba(12, 6, 7, 0.95), rgba(12, 6, 7, 0.75));
+  border-bottom: 1px solid rgba(196, 18, 48, 0.7); white-space: nowrap; overflow-x: auto; }
+#mm-full .mmf-head b { color: #ff2b47; font-weight: 400; font-size: 24px; letter-spacing: 0.04em; text-shadow: 0 0 10px rgba(255, 43, 71, 0.5); }
+#mm-full .mmf-title { color: #a8394a; }
+#mm-full .mmf-coords { color: #ff6b7e; }
+#mm-full .mmf-gap { flex: 1; }
+#mm-full button { font: inherit; color: #f1eee8; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 107, 126, 0.35);
+  border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+#mm-full button:hover { border-color: #ff6b7e; background: rgba(196, 18, 48, 0.2); }
+#mm-full button.on { border-color: #c41230; background: rgba(196, 18, 48, 0.3); }
+#mm-full .mmf-foot { position: absolute; left: 12px; bottom: 8px; z-index: 1; padding: 3px 8px; border-radius: 3px; color: #ff6b7e;
+  background: rgba(12, 6, 7, 0.85); pointer-events: none; }
+#mm-full .mmf-tip { position: absolute; left: 0; top: 0; z-index: 2; padding: 3px 8px; pointer-events: none; color: #fff;
+  background: rgba(12, 6, 7, 0.92); border: 1px solid rgba(255, 107, 126, 0.6); border-radius: 3px; white-space: nowrap; }
+#mm-full .mmf-tip[hidden], #mm-full .mmf-info[hidden] { display: none; }
+#mm-full .mmf-info { position: absolute; right: 16px; top: 58px; z-index: 1; width: min(340px, calc(100vw - 32px)); padding: 10px 12px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; background: rgba(12, 6, 7, 0.92);
+  border: 1px solid rgba(196, 18, 48, 0.75); border-left-width: 3px; border-radius: 4px; }
+#mm-full .mmf-info b { font-weight: 400; font-size: 24px; color: #fff; }
+#mm-full .mmf-info small { flex-basis: 100%; color: #b9b4ab; font-size: 16px; }
+#mm-full .mmf-badge { color: #ff6b7e; border: 1px solid #c41230; border-radius: 3px; padding: 0 5px; font-size: 15px; }
