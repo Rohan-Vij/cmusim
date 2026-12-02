@@ -1,0 +1,56 @@
+{
+  "slug": "scott_hall",
+  "osm": "relation/13441031",
+  "name": "Scott Hall",
+  "model": "models/scott_hall.glb",
+  "hideProcedural": [
+    "way/1444791398",
+    "relation/19755654"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "hamerschlag-dr-north",
+      "x": -100.9,
+      "y": -193.1,
+      "heading": 200,
+      "pitch": 20,
+      "alt": 0,
+      "note": "Hamerschlag Dr below the north wall: the cantilevered pixel-glass box over the dark brick base with white accent bars, the north service yard, the sloped white columns to the west"
+    },
+    {
+      "name": "mall-plaza-south",
+      "x": -100.9,
+      "y": -250.9,
+      "heading": 330,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Mall plaza by Hamerschlag Hall: the south curtain wall with indigo slab bands and staggered blue / amber / green glass fins, the walkway over the light well"
+    },
+    {
+      "name": "bertucci-pavilion",
+      "x": -91.5,
+      "y": -253.5,
+      "heading": 200,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Mall level north of the Bertucci pavilion: the glass entry pavilion with its east-end door, glass canopy and lettering (SIGN_2); turn left for the Scott Hall entrance and SIGN_1"
+    }
+  ],
+  "metrics": {
+    "iou": 0.887,
+    "roofMedian": 0.03,
+    "tris": 8274,
+    "calls": 19,
+    "kb": 219.4,
+    "iouWaiver": "neighbor buildings (Wean, Hamerschlag, FMS) and trees inside the 6 m buffer; all Scott Hall structure is modeled"
+  },
+  "sources": [
+    "https://www.cmu.edu/news/stories/archives/2016/april/scott-hall-dedication.html",
+    "https://www.cmu.edu/cdfd/buildings/scott/index.html",
+    "https://www.architectmagazine.com/?p=273299",
+    "https://www.cmu.edu/piper/briefs/2016/may/great-scott.html",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: Sherman and Joyce Bowie Scott Hall (OFFICE 52 Architecture with Stantec, 2016). Four-storey glass North Wing box cantilevered over Junction Hollow on sloped white columns, tied to grade by a dark brick base, stair/mechanical tower and east block against Wean; south curtain wall with tinted glass fins; the glazed entry pavilion of the below-grade Claire and John Bertucci Nanotechnology Laboratory on the Mall. Lidar-verified massing, facades from Street View. hideProcedural drops two duplicate procedural Scott Hall entries over the same footprint."
+}

@@ -76,7 +76,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Scobell House | way/27591482 | lidar | 13.4 | 13.4 | -3.8 | 1 |
 | Scott Hall | relation/13441031 | lidar | 33.5 | 33.5 |  | 1 |
 | Scott Hall | relation/13441031 | lidar (steps) | 42.8 | 42.8 |  | 4 |
-| Scott Hall | way/1444791398 | lidar (steps) | 42.8 | 42.8 |  | 4 |
 | Seoul Mart | way/1010489527 | osm_levels | 9.6 | 11.2 | -1.6 | 1 |
 | Smith Hall | way/27591104 | lidar | 12.2 | 12.2 |  | 1 |
 | Starbucks | way/1306720931 | lidar | 15.0 | 15.0 |  | 1 |
@@ -96,7 +95,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Welch House | way/27591484 | lidar | 14.0 | 14.0 |  | 1 |
 | West Wing | way/27591351 | lidar | 18.1 | 18.1 |  | 1 |
 | Zupanic Family STEM Center | way/879491687 | lidar (steps) | 22.3 | 22.3 |  | 4 |
-| — | relation/19755654 | lidar (steps) | 42.8 | 42.8 |  | 4 |
 | — | way/1001793197 | lidar | 3.8 | 3.8 |  | 1 |
 | — | way/1511149577 | lidar (steps) | 20.0 | 20.0 |  | 2 |
 | — | way/166499085 | lidar | 17.8 | 17.8 |  | 1 |
@@ -275,5 +273,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Tepper School of Business: `models/tepper.glb` (hero `tepper`: {"iou": 0.9912, "roofMedian": 0.08, "tris": 31993, "calls": 17, "kb": 760.3})
 - TCS Hall: `models/tcs_hall.glb` (hero `tcs_hall`: {"iou": 0.8723, "roofMedian": 0.04, "tris": 9868, "calls": 21, "kb": 291.9})
 - Morewood E-Tower: `models/morewood_etower.glb` (hero `morewood_etower`: {"iou": 0.7526, "roofMedian": 0.02, "tris": 13458, "calls": 8, "kb": 294.1, "iouWaiver": "lidar-only cells are tree crowns (227 rough cells), Morewood Gardens' podium/wing roofs north of the bar (its own hero, 61 cells) and small grade-level objects and courtyard planting 1.5 m or more outside the walls; excluding trees and the neighbour footprint IoU_tol = 0.96, model-only cells = 0"})
+- Scott Hall: `models/scott_hall.glb` (hero `scott_hall`: {"iou": 0.887, "roofMedian": 0.03, "tris": 8274, "calls": 19, "kb": 219.4, "iouWaiver": "neighbor buildings (Wean, Hamerschlag, FMS) and trees inside the 6 m buffer; all Scott Hall structure is modeled"})
 - Gates Center for Computer Science: `models/gates_hillman.glb` (hero `gates_hillman`: {"iou": 0.8755, "roofMedian": 0.02, "tris": 19720, "calls": 13, "kb": 463.8})
 - Walking to the Sky: `models/walking_to_the_sky.glb` (hero `walking_to_the_sky`: {"tris": 15444, "calls": 28, "kb": 157.9, "tipDist": 0.0, "axisAngleDiff": 0.0, "lineRms": 0.177, "topAboveLawn": 29.37, "reachResidualMax": 0.04})

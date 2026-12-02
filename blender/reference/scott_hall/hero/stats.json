@@ -1,0 +1,113 @@
+{
+ "slug": "scott_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\scott_hall.blend",
+ "collection": "SCOTT_HALL",
+ "children": [
+  "SCOTT_HALL_MASSING",
+  "SCOTT_HALL_FACADE_NORTH",
+  "SCOTT_HALL_MULLION_DETAIL",
+  "SCOTT_HALL_ROOFS",
+  "SCOTT_HALL_FACADE_WEST",
+  "SCOTT_HALL_FACADE_SOUTH",
+  "SCOTT_HALL_FACADE_UNDERCROFT"
+ ],
+ "objects": 97,
+ "meshObjects": 97,
+ "triangles": 8298,
+ "materials": 19,
+ "materialNames": [
+  "MAT_AccentWhite",
+  "MAT_Concrete",
+  "MAT_CurtainGlass",
+  "MAT_DarkPanel",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_GlassRail",
+  "MAT_MasonryDark",
+  "MAT_MetalPanel",
+  "MAT_MetalScreen",
+  "MAT_MullionDark",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlassFinAmber",
+  "MAT_SpandrelGlassFinBlue",
+  "MAT_SpandrelGlassFinGreen",
+  "MAT_SpandrelGlassFrit",
+  "MAT_SpandrelGlassIndigo",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_CurtainGlass",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_GlassRail",
+  "MAT_SpandrelGlassFinAmber",
+  "MAT_SpandrelGlassFinBlue",
+  "MAT_SpandrelGlassFinGreen",
+  "MAT_SpandrelGlassFrit",
+  "MAT_SpandrelGlassIndigo"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_SCOTT_HALL": {
+   "name": "SHADOW_SCOTT_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 300,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 300,
+   "ok": true
+  },
+  "COLLIDER_SCOTT_HALL": {
+   "name": "COLLIDER_SCOTT_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 34,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 1101,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "tris": 1101,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 8298,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "SCOTT_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_SCOTT_HALL": {
+   "value": 300,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_SCOTT_HALL": {
+   "value": 1101,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
