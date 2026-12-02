@@ -3,6 +3,7 @@ import { envUniforms } from '../env';
 import { GLSL_GROUND_DECL } from '../groundcover';
 import { finalizeMaterial } from '../render/materials';
 import type { Terrain } from '../terrain';
+import { skipNearVegetation } from './impostors';
 import { seasonUniforms } from './season';
 import { GLSL_NOISE } from './util';
 
@@ -16,7 +17,8 @@ import { GLSL_NOISE } from './util';
  * middle 2 x 2 patches use 0.25 m cells, the outer ring 0.5 m cells (fewer, wider tufts where the
  * blades are already fading). Radius follows the quality preset (GRASS_QUALITY, 0 = off), and so
  * do the blades drawn per tuft (GRASS_BLADES: a draw range over the same tuft, no rebuild); the
- * ring hides when the camera is more than 25 m above the ground. update() is allocation-free.
+ * ring hides when the camera is more than 25 m above the ground, and below ultra while flying (the player's fly
+ * mode, src/landscape/impostors.ts skipNearVegetation). low has no ring at all. update() is allocation-free.
  */
 const FINE = 0.25;
 const COARSE = 0.5;
@@ -75,6 +77,9 @@ export class GrassRing {
   private readonly snap = new THREE.Vector2(NaN, NaN);
   private readonly uniforms: Record<string, THREE.IUniform>;
   private radius = 0;
+  private quality = 'high';
+  /** hidden last frame because the camera is flying (hysteresis for skipNearVegetation) */
+  private flying = false;
 
   constructor(private readonly terrain: Terrain, quality = 'high') {
     this.group.name = 'grass-ring';
@@ -180,6 +185,7 @@ export class GrassRing {
 
   /** ring radius for a quality preset (0 hides the ring); keeps every geometry, only re-lays the patches */
   setQuality(quality: string) {
+    this.quality = quality;
     const blades = Math.min(TUFT_BLADES, Math.max(1, Math.round(GRASS_BLADES[quality] ?? GRASS_BLADES.high)));
     for (const p of this.patches) p.mesh.geometry.setDrawRange(0, blades * BLADE_VERTS);
     this.setRadius(grassRadius(quality));
@@ -210,7 +216,12 @@ export class GrassRing {
 
   /** follow the camera (three.js world position); no allocations */
   update(cam: THREE.Vector3) {
-    const off = this.radius <= 0 || cam.y - this.terrain.heightAt(cam.x, -cam.z) > MAX_ALT;
+    let off = this.radius <= 0;
+    if (!off) {
+      const above = cam.y - this.terrain.heightAt(cam.x, -cam.z);
+      this.flying = skipNearVegetation(this.quality, above, this.flying);
+      off = this.flying || above > MAX_ALT;
+    }
     for (let k = 0; k < this.patches.length; k++) {
       const p = this.patches[k];
       p.mesh.visible = !off && p.mesh.geometry.instanceCount > 0;

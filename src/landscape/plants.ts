@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Surface } from '../data';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
+import { skipNearVegetation } from './impostors';
 import type { Season } from './season';
 import { bbox, hashN, hashStr, inRings, rng, type Ground } from './util';
 
@@ -22,6 +23,10 @@ import { bbox, hashN, hashStr, inRings, rng, type Ground } from './util';
  * 'merged cells'. Buckets of only small plants (flowers, perennials, ferns, groundcover) have their own,
  * shorter view distance, and low / medium give little or no extra view distance to a camera high
  * above the beds. high / ultra draw exactly what they did before the budget pass.
+ *
+ * low draws no scattered plants at all (`enabled: false`; hedges, walls and lawns are other modules), and
+ * below ultra the whole scatter is skipped while flying (src/landscape/impostors.ts skipNearVegetation):
+ * no draws, no shadow casters and no per-bucket work.
  */
 
 type Winter = 'keep' | 'gone' | 'straw' | 'twigs';
@@ -205,6 +210,8 @@ function weighted(mix: Record<string, number>, r: number) {
 
 // ---------------------------------------------------------------------------- quality + grid
 export interface PlantQuality {
+  /** false: no scattered plants at all (the group is hidden and update() returns at once) */
+  enabled: boolean;
   /** max horizontal distance (m) from the camera to a bucket's bounds before it is hidden */
   view: number;
   /** the same for buckets of small plants only (all under SMALL_PLANT: flowers, perennials, groundcover) */
@@ -223,10 +230,10 @@ export interface PlantQuality {
 }
 /** read as PLANT_QUALITY[q] ?? PLANT_QUALITY.high */
 export const PLANT_QUALITY: Record<string, PlantQuality> = {
-  low: { view: 50, smallView: 22, altitude: 0, density: 0.5, lite: 0, merge: 12, shadows: 'none', shadowDist: 0 },
-  medium: { view: 80, smallView: 40, altitude: 0.2, density: 0.7, lite: 18, merge: 40, shadows: 'near', shadowDist: 25 },
-  high: { view: 130, smallView: 130, altitude: 0.5, density: 1, lite: Infinity, merge: Infinity, shadows: 'near', shadowDist: 35 },
-  ultra: { view: 130, smallView: 130, altitude: 0.5, density: 1, lite: Infinity, merge: Infinity, shadows: 'near', shadowDist: 35 },
+  low: { enabled: false, view: 50, smallView: 22, altitude: 0, density: 0.5, lite: 0, merge: 12, shadows: 'none', shadowDist: 0 },
+  medium: { enabled: true, view: 80, smallView: 40, altitude: 0.2, density: 0.7, lite: 18, merge: 40, shadows: 'near', shadowDist: 25 },
+  high: { enabled: true, view: 130, smallView: 130, altitude: 0.5, density: 1, lite: Infinity, merge: Infinity, shadows: 'near', shadowDist: 35 },
+  ultra: { enabled: true, view: 130, smallView: 130, altitude: 0.5, density: 1, lite: Infinity, merge: Infinity, shadows: 'near', shadowDist: 35 },
 };
 const plantQuality = (q: string) => PLANT_QUALITY[q] ?? PLANT_QUALITY.high;
 
@@ -324,7 +331,10 @@ interface Bucket {
 }
 
 export class PlantScatter {
+  /** 'plants' (its visibility belongs to callers such as cmusim.setLayer) */
   readonly group = new THREE.Group();
+  /** every bucket mesh; hidden while the preset disables plants or the camera is flying */
+  private readonly scatter = new THREE.Group();
   private buckets: Bucket[] = [];
   /** bounds of each cell's plants (all buckets of the cell) */
   private readonly cells: THREE.Sphere[] = [];
@@ -333,10 +343,16 @@ export class PlantScatter {
   /** plants placed (all buckets, before quality thinning) */
   count = 0;
   private q: PlantQuality;
+  private qName: string;
+  /** skipped last frame because the camera is flying (hysteresis for skipNearVegetation) */
+  private flying = false;
 
-  constructor(surfaces: Surface[], ground: Ground, season: Season, quality = 'high') {
+  constructor(surfaces: Surface[], private readonly ground: Ground, season: Season, quality = 'high') {
     this.group.name = 'plants';
+    this.scatter.name = 'plants:scatter';
+    this.group.add(this.scatter);
     this.q = plantQuality(quality);
+    this.qName = quality;
 
     // ---- merged cells draw every plant as this one mound (MW / MT: its half-width / top)
     const mergedGeo = FAMILIES['low-mound'](rng(hashStr('merged')), true);
@@ -485,7 +501,7 @@ export class PlantScatter {
         this.cells[cell].union(im.boundingSphere!);
         bucket.meshes.push(im);
         bucket.geos.push([g, liteG]);
-        this.group.add(im);
+        this.scatter.add(im);
       }
       this.buckets.push(bucket);
       return items.length;
@@ -501,6 +517,7 @@ export class PlantScatter {
     }
     this.cellMerged = new Uint8Array(this.cells.length);
     this.group.matrixAutoUpdate = false;
+    this.scatter.matrixAutoUpdate = false;
     this.setQuality(quality);
   }
 
@@ -510,14 +527,32 @@ export class PlantScatter {
    */
   setQuality(quality: string) {
     this.q = plantQuality(quality);
+    this.qName = quality;
     for (const b of this.buckets) {
       const n = Math.min(b.n, Math.ceil(b.n * this.q.density));
-      for (const im of b.meshes) im.count = n;
+      for (const im of b.meshes) {
+        im.count = n;
+        // disabled: nothing casts (update() restores the casters once the scatter is back)
+        if (!this.q.enabled) im.castShadow = false;
+      }
     }
+    this.scatter.visible = this.q.enabled;
+  }
+
+  /** false while the scatter draws nothing (disabled by the preset, or skipped while flying) */
+  get active() {
+    return this.scatter.visible;
   }
 
   /** merged cells, distance culling, lite-geometry LOD and near-only shadow casting per bucket (every frame; no allocations) */
   update(cam: THREE.Vector3) {
+    if (!this.q.enabled) {
+      this.scatter.visible = false;
+      return;
+    }
+    this.flying = skipNearVegetation(this.qName, cam.y - this.ground(cam.x, -cam.z), this.flying);
+    this.scatter.visible = !this.flying;
+    if (this.flying) return;
     const q = this.q, shadows = q.shadows !== 'none', shadowDist = Math.min(q.shadowDist, SHADOW_MAX_DIST);
     for (let i = 0; i < this.cells.length; i++) {
       const s = this.cells[i];
