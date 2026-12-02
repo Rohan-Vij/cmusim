@@ -42,6 +42,10 @@ Every field marked ? is optional; old specs stay valid.
                fountain/planter/electrical_box/bus_shelter/tent), "rows": n (stands), "count": n (bike_rack hoops,
                cafe_set chairs), "length": m (traffic_signal arm), "height": m (poles/masts/flagpole),
                "colour": "#rrggbb" (main colour)
+               banner (src/landscape/banners.ts): "design": BANNER_DESIGNS, "mount"?: "pole" (on a lamp post at x, y;
+               panels out along heading + 90, "count": 2 = double) | "blade" (projecting from a wall) | "wall" (flat on a
+               facade, facing heading), "size"?: [w, 0, h] panel m, "height"?: panel bottom m, "pole"?: BANNER_POLES (draws
+               a post where the data has no lamp)
                sign text (SIGN_TYPES only; src/render/text.ts draws it on the object's face(s)):
                "text": "Line 1\nLine 2"            one face (a leading "^" makes a line half size: "^Oakland 400\nS Craig St")
                      | ["blade 1", "blade 2"]        one entry per face (street_sign: one per blade, both sides)
@@ -109,6 +113,8 @@ OBJECT_TYPES = {
     "kiosk", "tent", "pergola", "canopy", "info_board",
     # signage (text: src/render/text.ts)
     "plaque", "lettering",
+    # campus banners (fabric: src/landscape/banners.ts)
+    "banner",
     # sports
     "stands", "bleachers", "goal_post", "soccer_goal", "scoreboard",
 }
@@ -125,7 +131,11 @@ HANDRAILS = {"none", "left", "right", "both", "center", "all"}
 STEP_MATERIALS = {"concrete", "stone", "brick", "granite"}
 LINE_MATERIALS = {"concrete", "stone", "brick", "granite", "wood", "metal"}
 SIZED = {"stands", "bleachers", "scoreboard", "pergola", "canopy", "kiosk", "fountain", "planter", "planter_round",
-         "electrical_box", "bus_shelter", "tent", "info_board", "lettering"}
+         "electrical_box", "bus_shelter", "tent", "info_board", "lettering", "banner"}
+# banner fields (src/landscape/banners.ts): design id, mount, optional post where the data has no lamp
+BANNER_DESIGNS = {"cmu_red", "cmu_mark", "cmu_tartan", "event_white", "we_cultivate", "doherty_entrance"}
+BANNER_MOUNTS = {"pole", "blade", "wall"}
+BANNER_POLES = {"lantern", "globe", "disc"}
 # objects that carry a "text" field (rendered on their faces by src/render/text.ts)
 SIGN_TYPES = {"sign", "info_board", "street_sign", "stop_sign", "plaque", "bus_stop_pole", "kiosk", "lettering",
               "traffic_signal"}
@@ -599,6 +609,13 @@ def validate(spec, buildings, rep, roads=None):
         c = _colour(o, rep, ctx)
         if c:
             p["colour"] = c
+        if o["type"] == "banner":
+            for key, allowed in (("design", BANNER_DESIGNS), ("mount", BANNER_MOUNTS), ("pole", BANNER_POLES)):
+                if key in o:
+                    if o[key] in allowed:
+                        p[key] = o[key]
+                    else:
+                        rep.err(f"{ctx}: banner {key} {o[key]!r} not in {sorted(allowed)}")
         return p
 
     for k, o in enumerate(spec.get("objects", [])):
@@ -637,7 +654,7 @@ def validate(spec, buildings, rep, roads=None):
             except Exception:
                 rep.err(f"{ctx}: needs x, y (or along)")
                 continue
-            if buildings is not None and buildings.contains(Point(x, y)) and o["type"] not in ("sign", "lamp", "info_board", "lettering", "plaque"):
+            if buildings is not None and buildings.contains(Point(x, y)) and o["type"] not in ("sign", "lamp", "info_board", "lettering", "plaque", "banner"):
                 rep.warn(f"{ctx}: inside a building footprint at ({x:.1f}, {y:.1f})")
             item = {**base, "x": _r(x), "y": _r(y), "heading": float(o.get("heading", 0))}
             if o["type"] == "street_sign" and "text" not in item and roads:
