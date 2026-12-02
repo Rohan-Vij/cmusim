@@ -81,10 +81,11 @@ function shadowy(root: THREE.Object3D) {
 function buggyPlaceholder(actor: Actor): ActorInstance {
   const root = new THREE.Group();
   const color = actor.json.color ?? '#c41230';
-  const shell = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.9, 6, 16), std(color, 0.25, 0.1));
-  shell.rotation.x = Math.PI / 2; // capsule axis Y → Z (nose to -Z)
-  shell.scale.set(1, 1, 0.78); // after rotation: flatter vertically
-  shell.position.y = 0.32;
+  // an elongated ellipsoid (no CapsuleGeometry: three.js lives in the main chunk, and a class only this chunk
+  // used would be pulled into it, against the main-chunk budget)
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), std(color, 0.25, 0.1));
+  shell.scale.set(0.32, 0.24, 1.3);
+  shell.position.y = 0.33;
   const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), std('#141820', 0.08, 0.4));
   canopy.scale.set(1, 0.7, 2.2);
   canopy.position.set(0, 0.48, -0.55);
@@ -119,16 +120,17 @@ function personPlaceholder(actor: Actor): ActorInstance {
   const hoodie = std(actor.json.color ?? '#b0102a', 0.85);
   const jeans = std('#2b3f66', 0.9);
   const skin = std('#c99a7a', 0.7);
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.45, 4, 12), hoodie);
-  body.position.y = 1.2;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), hoodie);
+  body.scale.set(0.22, 0.36, 0.16);
+  body.position.y = 1.22;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), skin);
   head.position.y = 1.62;
   const hood = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hoodie);
   hood.position.set(0, 1.63, 0.02);
-  const legGeo = new THREE.CapsuleGeometry(0.075, 0.62, 4, 8);
-  legGeo.translate(0, -0.38, 0);
+  const legGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.86, 8);
+  legGeo.translate(0, -0.43, 0);
   const legs = [-0.1, 0.1].map((x) => { const l = new THREE.Mesh(legGeo, jeans); l.position.set(x, 0.86, 0); return l; });
-  const armGeo = new THREE.CapsuleGeometry(0.06, 0.5, 4, 8);
+  const armGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.6, 8);
   armGeo.translate(0, -0.3, 0);
   const arms = [-0.27, 0.27].map((x) => { const a = new THREE.Mesh(armGeo, hoodie); a.position.set(x, 1.42, 0); return a; });
   root.add(body, head, hood, ...legs, ...arms);

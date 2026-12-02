@@ -47,7 +47,8 @@ Keys while previewing:
 
 The scrub bar at the bottom shows the shots as blocks sized by duration. Click or drag to scrub. Shots that still
 use stand-ins for features in flight (buggy, Fence) are hatched. Hover a block to see what it is waiting for.
-Exit by reloading without `?cinematic`.
+Exit by reloading without `?cinematic`. Playback runs in real time while the GPU keeps up. A frame never
+advances more than 0.1 s, so a slow preview plays in slow motion instead of skipping, and the render is unaffected.
 
 ## Editing shots
 
