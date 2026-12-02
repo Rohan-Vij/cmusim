@@ -14,9 +14,16 @@ import {
   type Island, type Layout,
 } from './core';
 
-const RAIL_ALONG = 12;
-const RAIL_AROUND = 20;
+const RAIL_ALONG = 14;
+const RAIL_AROUND = 18;
 const POST_AROUND = 18;
+
+/** periodic-in-t noise: samples the 2D noise along a circle, so t = 0 and t = 1 agree (no crease at the seam) */
+function cnoise(u: number, t: number, r: number, seed: number): number {
+  const a = t * Math.PI * 2;
+  return 0.5 * (vnoise(u + Math.cos(a) * r, Math.sin(a) * r, seed) + vnoise(u * 0.7 + 17.3 + Math.sin(a) * r, Math.cos(a) * r + 9.1, seed + 7));
+}
+const hashf = (i: number, seed: number) => vnoise(i * 1.618 + 0.37, seed * 0.731 + 0.11, seed);
 
 /** smooth value noise, deterministic */
 function vnoise(x: number, y: number, seed: number): number {
@@ -101,21 +108,30 @@ function rail(b: Builder, layout: Layout, frame: FenceFrame, isl: Island): void 
   const cy = spec.rail.centers[isl.rail];
   const seed = isl.id * 31 + 7;
   const base = b.pos.length / 3;
+  // a few globs of paint per bay (where someone overdid it), at a seeded spot and angle
+  const globs = [0, 1, 2, 3].map((g) => ({
+    x: x0 + 0.25 + hashf(g, seed) * (x1 - x0 - 0.5), th: hashf(g + 9, seed) * Math.PI * 2, a: 0.08 + 0.14 * hashf(g + 19, seed),
+  }));
   for (let i = 0; i <= RAIL_ALONG; i++) {
     const s = i / RAIL_ALONG;
     const x = x0 + (x1 - x0) * s;
-    // pooled paint near the posts, a slight sag in the middle of the bay
+    // pooled paint near the posts, a slight sag in the middle of the bay, the cake's thickness wandering
     const toPost = Math.min(x - x0, x1 - x);
-    const pool = 1 + 0.16 * Math.exp(-((toPost / 0.28) ** 2));
-    const sag = -0.012 * Math.sin(Math.PI * s);
+    const pool = 1 + 0.2 * Math.exp(-((toPost / 0.3) ** 2));
+    const sag = -0.014 * Math.sin(Math.PI * s);
+    const thick = 1 + 0.12 * (vnoise(x * 0.9, 3.3, seed + 3) - 0.5);
     for (let j = 0; j <= RAIL_AROUND; j++) {
       const t = j / RAIL_AROUND;
       const th = railThetaAt(layout, t);
       const [sz, sy] = railSection(th, a, h);
-      const lump = 1 + 0.07 * (vnoise(x * 2.2, t * 5, seed) - 0.5) + 0.035 * (vnoise(x * 7, t * 11, seed + 1) - 0.5);
-      // paint creeps down: the underside bulges a little lower
-      const under = Math.max(0, -Math.cos(th)) ** 3 * 0.018 * vnoise(x * 3.1, 0.5, seed + 2);
-      const k = pool * lump;
+      let lump = 1 + 0.17 * (cnoise(x * 1.5, t, 1.3, seed) - 0.5) + 0.07 * (cnoise(x * 4.6, t, 2.6, seed + 1) - 0.5);
+      for (const g of globs) {
+        const dth = Math.atan2(Math.sin(th - g.th), Math.cos(th - g.th));
+        lump += g.a * Math.exp(-(((x - g.x) / 0.13) ** 2) - (dth / 0.7) ** 2);
+      }
+      // paint creeps down: the underside sags in lumpy runs
+      const under = Math.max(0, -Math.cos(th)) ** 2 * (0.012 + 0.03 * vnoise(x * 5.5, 0.5, seed + 2));
+      const k = pool * lump * thick;
       b.vertex(x, groundAt(frame, x) + cy + sag + sy * k - under, sz * k, isl.x + s * isl.w, isl.y + t * isl.h);
     }
   }
@@ -146,10 +162,12 @@ function post(b: Builder, layout: Layout, frame: FenceFrame, isl: Island): void 
       const t = j / POST_AROUND;
       const phi = phi0 + t * Math.PI * 2;
       const [sx, sz] = postSection(phi, a);
-      const tw = j === POST_AROUND ? 0 : t;
-      const lump = apex ? 1 : 1 + 0.06 * (vnoise(tw * 6, hy * 3, seed) - 0.5) + 0.03 * (vnoise(tw * 14, hy * 9, seed + 1) - 0.5);
-      const r = rs * lump;
-      b.vertex(px + sx * r, gy + hy, sz * r, isl.x + t * isl.w, isl.y + (len[i] / total) * isl.h);
+      // lumps (periodic round the post), and paint pooled where the rails run into it
+      let lump = 1 + 0.13 * (cnoise(hy * 2.2, t, 1.2, seed) - 0.5) + 0.05 * (cnoise(hy * 7, t, 2.5, seed + 1) - 0.5);
+      for (const c of spec.rail.centers) lump += 0.08 * Math.exp(-(((hy - c) / 0.16) ** 2));
+      const r = rs * (apex ? 1 : lump);
+      const top = apex ? 0.015 * (hashf(isl.index, seed) - 0.5) : 0;
+      b.vertex(px + sx * r, gy + hy + top, sz * r, isl.x + t * isl.w, isl.y + (len[i] / total) * isl.h);
     }
   }
   const w = POST_AROUND + 1;

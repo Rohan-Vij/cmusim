@@ -81,7 +81,7 @@ const PAINT = async () => {
     const p = post(i);
     const y = p.y + p.h * 0.62;
     const pts = [];
-    for (let k = 0; k <= 40; k++) pts.push([p.x + p.w * (0.5 + 0.48 * (k / 40)), y + Math.sin(k / 6) * 3]);
+    for (let k = 0; k <= 40; k++) pts.push([p.x + p.w * (0.26 + 0.48 * (k / 40)), y + Math.sin(k / 6) * 3]);
     for (let k = 0; k < 16; k++) pts.push(pts[pts.length - 1]);
     op(p.id, RED, 14, pts);
   }

@@ -490,9 +490,9 @@ export function baseImage(layout: Layout, base: BaseCoat, img = new Uint8Array(A
       for (let x = x0; x < x1; x++) {
         // brush streaks run along the rail (x) and up the post (y)
         const along = isl.kind === 'rail' ? y : x;
-        const band = hash01(along >> 1, isl.id, 0x51ab) - 0.5;
+        const band = hash01(along >> 2, isl.id, 0x51ab) - 0.5;
         const fine = hash01(x, y, 0x77) - 0.5;
-        const k = 1 + band * 0.06 + fine * 0.025;
+        const k = 1 + band * 0.035 + fine * 0.03;
         const o = (y * ATLAS_W + x) * 4;
         img[o] = Math.min(255, Math.round(cr * k));
         img[o + 1] = Math.min(255, Math.round(cg * k));
