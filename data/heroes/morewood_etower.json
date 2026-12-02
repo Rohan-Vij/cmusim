@@ -1,0 +1,51 @@
+{
+  "slug": "morewood_etower",
+  "osm": "way/1002531075",
+  "name": "Morewood E-Tower",
+  "model": "models/morewood_etower.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-uhs",
+      "x": 162,
+      "y": -42,
+      "heading": 8,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Forbes sidewalk facing the leg: projecting leg bay with the grey panel strip and the glazed UHS door, cream bays on the leg and bar"
+    },
+    {
+      "name": "forbes-se",
+      "x": 195,
+      "y": -42,
+      "heading": 340,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Forbes at the SE: the seven Forbes bays with floor-2 box windows, the base course and the E end"
+    },
+    {
+      "name": "morewood-ave-w-end",
+      "x": 140,
+      "y": 14,
+      "heading": 81,
+      "pitch": 18,
+      "alt": 0,
+      "note": "Morewood Ave: W end with its central bay, floor-2 box windows and the brown door"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7526,
+    "roofMedian": 0.02,
+    "tris": 13458,
+    "calls": 8,
+    "kb": 294.1,
+    "iouWaiver": "lidar-only cells are tree crowns (227 rough cells), Morewood Gardens' podium/wing roofs north of the bar (its own hero, 61 cells) and small grade-level objects and courtyard planting 1.5 m or more outside the walls; excluding trees and the neighbour footprint IoU_tol = 0.96, model-only cells = 0"
+  },
+  "sources": [
+    "https://cmu.edu/housing/our-communities/residences/etower.html",
+    "https://www.cmu.edu/piper/stories/2020/march/housing-master-plan.html",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: 7-storey brick slab with cream cast-stone window bays (lidar-verified massing, facades from Street View). Includes the breezeway link to Morewood Gardens (u 152.3-156.0 in the building grid)."
+}

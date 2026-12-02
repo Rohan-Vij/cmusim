@@ -1,0 +1,38 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\morewood_etower.raw.glb",
+ "objects": 73,
+ "triangles": 13458,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_MOREWOOD_ETOWER": {
+   "name": "SHADOW_MOREWOOD_ETOWER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 124,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 124,
+   "ok": true
+  },
+  "COLLIDER_MOREWOOD_ETOWER": {
+   "name": "COLLIDER_MOREWOOD_ETOWER",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 25,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 692,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 692,
+   "ok": true
+  }
+ },
+ "kb": 502.4,
+ "ok": true,
+ "slug": "morewood_etower",
+ "command": "export"
+}

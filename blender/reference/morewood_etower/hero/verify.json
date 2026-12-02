@@ -1,0 +1,170 @@
+{
+ "cells_compared": 421,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.15,
+ "roof_bias_median": 0.0,
+ "iou_lidar": 0.6486,
+ "iou_osm": 0.8754,
+ "iou_lidar_tolerant": 0.7526,
+ "cells_lidar_only_beyond_1m": 328,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   155.0,
+   -3.0
+  ],
+  [
+   160.0,
+   -11.0
+  ],
+  [
+   166.0,
+   -12.0
+  ],
+  [
+   170.0,
+   27.0
+  ],
+  [
+   174.0,
+   24.0
+  ],
+  [
+   177.0,
+   -4.0
+  ],
+  [
+   181.0,
+   21.0
+  ],
+  [
+   188.0,
+   17.0
+  ],
+  [
+   194.0,
+   13.0
+  ],
+  [
+   202.0,
+   -12.0
+  ],
+  [
+   205.0,
+   -12.0
+  ],
+  [
+   207.0,
+   10.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 36.45,
+ "dsm_max_in_footprint": 36.55,
+ "worst_cells": [
+  [
+   166.0,
+   -5.0,
+   30.95,
+   31.93
+  ],
+  [
+   165.0,
+   5.0,
+   30.95,
+   31.87
+  ],
+  [
+   167.0,
+   -5.0,
+   30.95,
+   31.83
+  ],
+  [
+   166.0,
+   7.0,
+   30.95,
+   31.78
+  ],
+  [
+   169.0,
+   -6.0,
+   30.95,
+   31.77
+  ],
+  [
+   175.0,
+   10.0,
+   35.75,
+   36.34
+  ],
+  [
+   176.0,
+   10.0,
+   35.75,
+   36.31
+  ],
+  [
+   196.0,
+   7.0,
+   30.95,
+   31.4
+  ],
+  [
+   195.0,
+   7.0,
+   30.95,
+   31.37
+  ],
+  [
+   187.0,
+   11.0,
+   30.95,
+   31.35
+  ],
+  [
+   189.0,
+   10.0,
+   30.95,
+   31.33
+  ],
+  [
+   191.0,
+   9.0,
+   30.95,
+   31.32
+  ],
+  [
+   190.0,
+   5.0,
+   30.95,
+   31.3
+  ],
+  [
+   170.0,
+   11.0,
+   35.75,
+   36.04
+  ],
+  [
+   186.0,
+   11.0,
+   30.95,
+   31.24
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\morewood_etower\\ref.json",
+ "iou_waiver": "lidar-only cells are tree crowns (227 rough cells), Morewood Gardens' podium/wing roofs north of the bar (its own hero, 61 cells) and small grade-level objects and courtyard planting 1.5 m or more outside the walls; excluding trees and the neighbour footprint IoU_tol = 0.96, model-only cells = 0",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7526 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "morewood_etower",
+ "command": "verify"
+}

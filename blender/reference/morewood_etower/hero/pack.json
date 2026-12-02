@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\morewood_etower.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\morewood_etower.glb",
+ "inputKb": 502.4,
+ "kb": 294.1,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 13458,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_WhiteSteel"
+ ],
+ "input_": {
+  "nodes": 73,
+  "meshes": 48,
+  "primitives": 180,
+  "tris": 13458,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_MOREWOOD_ETOWER": {
+   "role": "collider",
+   "tris": 692,
+   "primitives": 1
+  },
+  "SHADOW_MOREWOOD_ETOWER": {
+   "role": "shadow",
+   "tris": 124,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 726
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 13458,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 13458,
+   "was": 13458,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_MOREWOOD_ETOWER",
+   "value": 124,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_MOREWOOD_ETOWER",
+   "value": 692,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,91 @@
+{
+ "slug": "morewood_etower",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\morewood_etower.blend",
+ "collection": "MOREWOOD_ETOWER",
+ "children": [
+  "MOREWOOD_ETOWER_MASSING",
+  "MOREWOOD_ETOWER_FACADE_S",
+  "MOREWOOD_ETOWER_FACADE_N",
+  "MOREWOOD_ETOWER_FACADE_W",
+  "MOREWOOD_ETOWER_FACADE_E",
+  "MOREWOOD_ETOWER_WINDOW_DETAIL",
+  "MOREWOOD_ETOWER_ROOFS"
+ ],
+ "objects": 73,
+ "meshObjects": 73,
+ "triangles": 13458,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_WhiteSteel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_MOREWOOD_ETOWER": {
+   "name": "SHADOW_MOREWOOD_ETOWER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 124,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 124,
+   "ok": true
+  },
+  "COLLIDER_MOREWOOD_ETOWER": {
+   "name": "COLLIDER_MOREWOOD_ETOWER",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 25,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 692,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 692,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 13458,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "MOREWOOD_ETOWER_MASSING",
+   "ok": true
+  },
+  "SHADOW_MOREWOOD_ETOWER": {
+   "value": 124,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_MOREWOOD_ETOWER": {
+   "value": 692,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
