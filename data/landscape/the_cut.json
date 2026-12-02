@@ -1111,7 +1111,11 @@
    "t325",
    "t333",
    "t341",
-   "t347"
+   "t347",
+   "t156",
+   "t163",
+   "t258",
+   "t279"
   ],
   "edit": [
    {
@@ -1158,7 +1162,9 @@
     "lights": {
      "style": "wrap",
      "colour": "#ffd9a0"
-    }
+    },
+    "r": 4.1,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 1.1 m into the 5.5 m crown (nearest 4.4 m from the trunk, at 3-13 m)) - lidar top 4.2 m outside the modelled outline, 4.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it); r 4.9 -> 4.1 keeps the drawn crown out of the wall"
    },
    {
     "id": "t159",
@@ -1168,7 +1174,9 @@
    {
     "id": "t117",
     "species": "honey locust",
-    "form": "vase"
+    "form": "vase",
+    "r": 1.4,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 6.7 m into the 8.0 m crown (nearest 1.3 m from the trunk, at 3-13 m)) - lidar top 0.7 m outside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.3 m from it); r 7.1 -> 1.4 keeps the drawn crown out of the wall"
    },
    {
     "id": "t103",
@@ -1215,14 +1223,18 @@
     "lights": {
      "style": "wrap",
      "colour": "#ffd9a0"
-    }
+    },
+    "r": 4.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: crown-graze (solid geometry 1.7 m into the 6.6 m crown (nearest 4.9 m from the trunk, at 4-14 m)) - lidar top 4.9 m outside the modelled outline, 5.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.9 m from it); r 5.9 -> 4.6 keeps the drawn crown out of the wall"
    },
    {
     "id": "t186",
     "lights": {
      "style": "wrap",
      "colour": "#ffd9a0"
-    }
+    },
+    "r": 3.7,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: crown-deep (solid geometry 2.8 m into the 6.7 m crown (nearest 3.9 m from the trunk, at 4-14 m)) - lidar top 3.9 m outside the modelled outline, 4.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.9 m from it); r 6.0 -> 3.7 keeps the drawn crown out of the wall"
    },
    {
     "id": "t291",
@@ -1242,7 +1254,44 @@
    {
     "id": "t293",
     "kind": "deciduous",
-    "note": "lidar crown density read as conifer; the Cut has no pines (user, 2026-12-02)"
+    "note": "lidar crown density read as conifer; the Cut has no pines (user, 2026-12-02); hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: crown-graze (solid geometry 1.2 m into the 5.6 m crown (nearest 4.4 m from the trunk, at 4-14 m)) - lidar top 4.4 m outside the modelled outline, 5.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it); r 5.0 -> 4.1 keeps the drawn crown out of the wall",
+    "r": 4.1
+   },
+   {
+    "id": "t89",
+    "r": 1.7,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 1.9 m into the 3.6 m crown (nearest 1.7 m from the trunk, at 3-11 m)) - lidar top 1.2 m outside the modelled outline, 3.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.7 m from it); r 3.2 -> 1.7 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t156",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 3-11 m)) - lidar top 0.8 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+   },
+   {
+    "id": "t163",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-inside (inside a closed volume, 5 collider faces above); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 3-10 m)) - lidar top 0.1 m inside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t355",
+    "r": 2.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-deep (solid geometry 2.3 m into the 5.0 m crown (nearest 2.7 m from the trunk, at 3-5 m)) - lidar top 2.7 m outside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.7 m from it); r 4.5 -> 2.6 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t391",
+    "r": 3.7,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-graze (solid geometry 1.6 m into the 5.5 m crown (nearest 3.9 m from the trunk, at 2-9 m)) - lidar top 3.9 m outside the modelled outline, 4.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.9 m from it); r 4.9 -> 3.7 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t201",
+    "r": 5.1,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: crown-graze (solid geometry 1.3 m into the 6.8 m crown (nearest 5.5 m from the trunk, at 4-14 m)) - lidar top 5.5 m outside the modelled outline, 6.4 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.5 m from it); r 6.1 -> 5.1 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t258",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 3.7 m into the 3.8 m crown (nearest 0.1 m from the trunk, at 1-6 m)) - lidar top 2.1 m inside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t279",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: crown-deep (solid geometry 0.8 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 4-15 m)) - lidar top 0.5 m outside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.6 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
    }
   ],
   "add": []

@@ -1373,7 +1373,9 @@
    "t712",
    "t763",
    "t776",
-   "t723"
+   "t723",
+   "t521",
+   "t596"
   ],
   "edit": [
    {
@@ -1412,6 +1414,24 @@
    {
     "id": "t419",
     "kind": "ornamental"
+   },
+   {
+    "id": "t502",
+    "r": 3.0,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-graze (solid geometry 1.2 m into the 4.4 m crown (nearest 3.1 m from the trunk, at 1-4 m)) - lidar top 3.1 m outside the modelled outline, 4.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.1 m from it); r 3.9 -> 3.0 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t521",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-deep (solid geometry 1.0 m into the 1.3 m crown (nearest 0.4 m from the trunk, at 3-12 m)) - lidar top 0.2 m inside the modelled outline, 2.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.4 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+   },
+   {
+    "id": "t530",
+    "r": 3.2,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-deep (solid geometry 2.2 m into the 5.5 m crown (nearest 3.3 m from the trunk, at 2-6 m)) - lidar top 3.3 m outside the modelled outline, 4.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.3 m from it); r 4.9 -> 3.2 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t596",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-deep (solid geometry 1.9 m into the 2.2 m crown (nearest 0.3 m from the trunk, at 1-3 m)) - lidar top 0.3 m outside the modelled outline, 6.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.3 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
    }
   ],
   "add": [

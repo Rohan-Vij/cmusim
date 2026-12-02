@@ -1,5 +1,5 @@
 {
- "_doc": "Hand corrections to pipeline/build_trees.py classify_evergreen() for lidar trees outside every landscape spec area (trees inside an area are fixed in data/landscape/<area>.json trees.edit). Each entry: id, kind / species / form or remove, and a note with the imagery evidence. Applied by build_trees.py and build_landscape.py.",
+ "_doc": "Hand corrections for lidar trees outside every landscape spec area (trees inside an area are fixed in data/landscape/<area>.json trees.edit / trees.remove). Each entry: id, kind / species / form or remove, and a note with the evidence. Applied by build_trees.py and build_landscape.py. Kind fixes correct classify_evergreen(); removals and \"heroClash\" acknowledgements come from pipeline/tree_hero_clash.py (trees inside or through hand-built heroes): \"heroClash\": \"<clash kinds>\" marks a clash checked and kept on purpose, so the check doesn't count it.",
  "trees": [
   {
    "id": "t46",
@@ -115,6 +115,496 @@
    "id": "t2202",
    "kind": "conifer",
    "note": "classifier miss: evergreen stand at Penton Rd/Parish Ln (user photosphere Dec 2023 heading 280-300, needles in winter; species not resolved); narrow lidar top"
+  },
+  {
+   "id": "t1559",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-covered (hero geometry 13.9 m above the trunk base, tree 14.4 m tall); crown-deep (solid geometry 2.1 m into the 2.1 m crown (nearest 0.0 m from the trunk, at 4-14 m)) - lidar top 0.4 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1584",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-covered (hero geometry 12.7 m above the trunk base, tree 13.2 m tall); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 3-13 m)) - lidar top 0.1 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1589",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-covered (hero geometry 11.2 m above the trunk base, tree 11.6 m tall); crown-deep (solid geometry 1.8 m into the 1.9 m crown (nearest 0.1 m from the trunk, at 3-12 m)) - lidar top 0.3 m inside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1591",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-covered (hero geometry 13.1 m above the trunk base, tree 16.1 m tall); crown-deep (solid geometry 6.2 m into the 6.3 m crown (nearest 0.0 m from the trunk, at 4-16 m)) - lidar top 2.6 m inside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1600",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 3.1 m into the 3.1 m crown (nearest 0.1 m from the trunk, at 4-15 m)) - lidar top 2.9 m inside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1606",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 3.7 m into the 9.6 m crown (nearest 5.9 m from the trunk, at 6-12 m)) - lidar top 5.9 m outside the modelled outline, 5.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.5 would clear it"
+  },
+  {
+   "id": "t1621",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 9.1 m into the 12.8 m crown (nearest 3.6 m from the trunk, at 6-15 m)) - lidar top 3.6 m outside the modelled outline, 9.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.6 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.4 would clear it"
+  },
+  {
+   "id": "t1622",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 4.6 m into the 4.6 m crown (nearest 0.0 m from the trunk, at 3-13 m)) - lidar top 2.5 m inside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1629",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 1.2 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-14 m)) - lidar top 0.1 m outside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.1 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+  },
+  {
+   "id": "t1631",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 0.9 m into the 1.3 m crown (nearest 0.4 m from the trunk, at 3-13 m)) - lidar top 0.4 m outside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.4 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+  },
+  {
+   "id": "t1640",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 3.1 m into the 3.1 m crown (nearest 0.1 m from the trunk, at 3-14 m)) - lidar top 2.6 m inside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1653",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-covered (hero geometry 14.0 m above the trunk base, tree 15.5 m tall); crown-deep (solid geometry 3.1 m into the 3.1 m crown (nearest 0.0 m from the trunk, at 4-15 m)) - lidar top 0.4 m inside the modelled outline, 2.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1663",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-covered (hero geometry 14.2 m above the trunk base, tree 15.7 m tall); crown-deep (solid geometry 1.7 m into the 1.7 m crown (nearest 0.0 m from the trunk, at 4-16 m)) - lidar top 0.5 m inside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1667",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 2.7 m into the 2.8 m crown (nearest 0.1 m from the trunk, at 4-15 m)) - lidar top 1.4 m inside the modelled outline, 3.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1671",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 6.1 m into the 6.2 m crown (nearest 0.1 m from the trunk, at 3-14 m)) - lidar top 2.8 m inside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1672",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 3.3 m into the 9.0 m crown (nearest 5.7 m from the trunk, at 4-14 m)) - lidar top 5.7 m outside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.7 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.3 would clear it"
+  },
+  {
+   "id": "t1678",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 1.0 m into the 3.8 m crown (nearest 2.8 m from the trunk, at 3-12 m)) - lidar top 2.1 m outside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.8 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.7 would clear it"
+  },
+  {
+   "id": "t1685",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 1.2 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-16 m)) - lidar top 0.0 m outside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.1 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+  },
+  {
+   "id": "t1692",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-covered (hero geometry 15.8 m above the trunk base, tree 17.9 m tall); crown-deep (solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 5-18 m)) - lidar top 0.3 m inside the modelled outline, 3.4 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1717",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 5.1 m into the 5.2 m crown (nearest 0.0 m from the trunk, at 4-15 m)) - lidar top 2.4 m inside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1752",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 6.9 m into the 6.9 m crown (nearest 0.0 m from the trunk, at 4-15 m)) - lidar top 2.8 m inside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1759",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 0.5 m into the 4.1 m crown (nearest 3.6 m from the trunk, at 13-13 m)) - lidar top 3.6 m outside the modelled outline, 4.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.6 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.4 would clear it"
+  },
+  {
+   "id": "t1765",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 6.0 m into the 13.2 m crown (nearest 7.2 m from the trunk, at 5-16 m)) - lidar top 7.2 m outside the modelled outline, 10.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 6.6 would clear it"
+  },
+  {
+   "id": "t1778",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-graze (solid geometry 2.5 m into the 9.6 m crown (nearest 7.2 m from the trunk, at 6-13 m)) - lidar top 7.2 m outside the modelled outline, 4.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 6.6 would clear it"
+  },
+  {
+   "id": "t1787",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Baker Hall: crown-deep (solid geometry 4.6 m into the 11.1 m crown (nearest 6.5 m from the trunk, at 6-15 m)) - lidar top 6.5 m outside the modelled outline, 4.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.5 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 6.0 would clear it"
+  },
+  {
+   "id": "t245",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Collaborative Innovation Center: crown-graze (solid geometry 0.9 m into the 2.8 m crown (nearest 1.9 m from the trunk, at 2-9 m)) - lidar top 1.9 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.9 would clear it"
+  },
+  {
+   "id": "t351",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Collaborative Innovation Center: trunk-covered (hero geometry 3.2 m above the trunk base, tree 3.7 m tall); crown-deep (solid geometry 1.5 m into the 1.6 m crown (nearest 0.1 m from the trunk, at 1-4 m)) - lidar top 0.8 m inside the modelled outline, 2.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1961",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 2.3 m into the 4.8 m crown (nearest 2.5 m from the trunk, at 3-12 m)) - lidar top 2.0 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.5 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.4 would clear it"
+  },
+  {
+   "id": "t1966",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 0.9 m into the 3.2 m crown (nearest 2.3 m from the trunk, at 3-12 m)) - lidar top 1.9 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.3 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.3 would clear it"
+  },
+  {
+   "id": "t1971",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-deep (solid geometry 6.7 m into the 8.1 m crown (nearest 1.4 m from the trunk, at 3-12 m)) - lidar top 0.9 m outside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.4 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.5 would clear it"
+  },
+  {
+   "id": "t1975",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 1.6 m into the 7.8 m crown (nearest 6.2 m from the trunk, at 3-11 m)) - lidar top 6.2 m outside the modelled outline, 7.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.8 would clear it"
+  },
+  {
+   "id": "t1977",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: crown-graze (solid geometry 0.8 m into the 6.8 m crown (nearest 6.1 m from the trunk, at 3-11 m)) - lidar top 6.1 m outside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.1 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.7 would clear it"
+  },
+  {
+   "id": "t2009",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.7 m into the 1.8 m crown (nearest 0.1 m from the trunk, at 4-14 m)) - lidar top 0.8 m inside the modelled outline, 2.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t2025",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-covered (hero geometry 4.8 m above the trunk base, tree 7.6 m tall); crown-deep (solid geometry 2.4 m into the 2.5 m crown (nearest 0.0 m from the trunk, at 2-8 m)) - lidar top 1.9 m inside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t2032",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-covered (hero geometry 4.9 m above the trunk base, tree 8.2 m tall); crown-deep (solid geometry 2.3 m into the 2.5 m crown (nearest 0.1 m from the trunk, at 2-8 m)) - lidar top 1.9 m inside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t2036",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-covered (hero geometry 4.8 m above the trunk base, tree 8.1 m tall); crown-deep (solid geometry 2.9 m into the 2.9 m crown (nearest 0.0 m from the trunk, at 2-8 m)) - lidar top 1.6 m inside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t2040",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-covered (hero geometry 4.8 m above the trunk base, tree 8.4 m tall); crown-deep (solid geometry 3.4 m into the 3.5 m crown (nearest 0.0 m from the trunk, at 2-8 m)) - lidar top 1.8 m inside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t2067",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cohon University Center: trunk-covered (hero geometry 10.5 m above the trunk base, tree 11.9 m tall); crown-deep (solid geometry 3.4 m into the 3.5 m crown (nearest 0.1 m from the trunk, at 3-12 m)) - lidar top 1.6 m inside the modelled outline, 5.4 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t387",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-deep (solid geometry 4.2 m into the 7.2 m crown (nearest 3.0 m from the trunk, at 2-10 m)) - lidar top 3.0 m outside the modelled outline, 3.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.0 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.9 would clear it"
+  },
+  {
+   "id": "t393",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-graze (solid geometry 2.2 m into the 7.8 m crown (nearest 5.6 m from the trunk, at 3-12 m)) - lidar top 5.6 m outside the modelled outline, 6.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.6 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.2 would clear it"
+  },
+  {
+   "id": "t18",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 3.0 m into the 3.0 m crown (nearest 0.0 m from the trunk, at 8-31 m)) - lidar top 0.7 m inside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1858",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: crown-deep (solid geometry 0.6 m into the 1.3 m crown (nearest 0.7 m from the trunk, at 3-12 m)) - lidar top 0.1 m outside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.7 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+  },
+  {
+   "id": "t1862",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: crown-graze (solid geometry 1.1 m into the 9.0 m crown (nearest 7.8 m from the trunk, at 3-13 m)) - lidar top 7.4 m outside the modelled outline, 7.2 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.8 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 7.2 would clear it"
+  },
+  {
+   "id": "t1901",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 3-4 m)) - lidar top 1.6 m inside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1914",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 5.5 m into the 5.6 m crown (nearest 0.1 m from the trunk, at 2-7 m)) - lidar top 0.1 m inside the modelled outline, 3.2 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t305",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamburg Hall: crown-graze (solid geometry 0.9 m into the 3.1 m crown (nearest 2.2 m from the trunk, at 2-8 m)) - lidar top 0.5 m outside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.2 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.2 would clear it"
+  },
+  {
+   "id": "t358",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamburg Hall: crown-deep (solid geometry 1.3 m into the 1.5 m crown (nearest 0.2 m from the trunk, at 13-13 m)) - lidar top 0.2 m outside the modelled outline, 1.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.2 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+  },
+  {
+   "id": "t54",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 7.8 m into the 7.8 m crown (nearest 0.1 m from the trunk, at 6-23 m)) - lidar top 1.9 m inside the modelled outline, 4.1 m outside the OSM outline the lidar building mask (1.5 m) used | Roberts Engineering Hall: crown-deep (solid geometry 5.2 m into the 7.8 m crown (nearest 2.6 m from the trunk, at 6-8 m)) - lidar top 2.6 m outside the modelled outline, 6.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1828",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: trunk-inside (inside a closed volume, 1 collider faces above); trunk-in-wall (solid geometry within the 0.19 m trunk radius below the fork); crown-deep (solid geometry 2.8 m into the 2.8 m crown (nearest 0.0 m from the trunk, at 4-16 m)) - lidar top 0.1 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1844",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: crown-deep (solid geometry 2.6 m into the 2.8 m crown (nearest 0.2 m from the trunk, at 2-8 m)) - lidar top 0.2 m outside the modelled outline, 2.5 m outside the OSM outline the lidar building mask (1.5 m) used | Porter Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 2.0 m into the 2.8 m crown (nearest 0.8 m from the trunk, at 2-8 m)) - lidar top 0.8 m inside the modelled outline, 5.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1866",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: trunk-inside (inside a closed volume, 3 collider faces above); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 2-7 m)) - lidar top 0.4 m inside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1883",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 6.3 m into the 6.4 m crown (nearest 0.1 m from the trunk, at 5-19 m)) - lidar top 2.0 m inside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1890",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: trunk-inside (inside a closed volume, 1 collider faces above); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork) - lidar top 7.2 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1899",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 3.7 m into the 3.7 m crown (nearest 0.0 m from the trunk, at 5-20 m)) - lidar top 2.2 m inside the modelled outline, 3.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1909",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hamerschlag Hall: trunk-covered (hero geometry 27.1 m above the trunk base, tree 27.9 m tall); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.7 m into the 1.8 m crown (nearest 0.0 m from the trunk, at 7-28 m)) - lidar top 0.8 m inside the modelled outline, 2.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1482",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: crown-graze (solid geometry 2.0 m into the 8.4 m crown (nearest 6.4 m from the trunk, at 4-17 m)) - lidar top 6.0 m outside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 6.4 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 5.9 would clear it"
+  },
+  {
+   "id": "t1494",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: crown-graze (solid geometry 0.7 m into the 8.5 m crown (nearest 7.8 m from the trunk, at 4-16 m)) - lidar top 7.5 m outside the modelled outline, 8.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.8 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 7.2 would clear it"
+  },
+  {
+   "id": "t1610",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: trunk-covered (hero geometry 3.0 m above the trunk base, tree 3.7 m tall); crown-deep (solid geometry 1.6 m into the 1.7 m crown (nearest 0.1 m from the trunk, at 3-4 m)) - lidar top 2.4 m inside the modelled outline, 3.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1763",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 3.1 m into the 3.1 m crown (nearest 0.0 m from the trunk, at 3-11 m)) - lidar top 1.7 m inside the modelled outline, 6.9 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): no tree inside the three-arch arcade on Tech St, the trees flank it outside; the lidar top is at the arcade's height, so a return off the arcade roof and balustrade. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1766",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 2.7 m into the 2.8 m crown (nearest 0.1 m from the trunk, at 3-11 m)) - lidar top 1.5 m inside the modelled outline, 10.3 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): no tree inside the three-arch arcade on Tech St, the trees flank it outside; the lidar top is at the arcade's height, so a return off the arcade roof and balustrade. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1767",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 3-11 m)) - lidar top 1.2 m inside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): no tree inside the three-arch arcade on Tech St, the trees flank it outside; the lidar top is at the arcade's height, so a return off the arcade roof and balustrade. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1773",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 3.0 m into the 3.0 m crown (nearest 0.0 m from the trunk, at 3-11 m)) - lidar top 1.4 m inside the modelled outline, 6.3 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): no tree inside the three-arch arcade on Tech St, the trees flank it outside; the lidar top is at the arcade's height, so a return off the arcade roof and balustrade. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1783",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 5.8 m into the 7.7 m crown (nearest 1.9 m from the trunk, at 3-13 m)) - lidar top 1.7 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.9 would clear it"
+  },
+  {
+   "id": "t1891",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 3.2 m into the 6.5 m crown (nearest 3.3 m from the trunk, at 2-8 m)) - lidar top 3.0 m outside the modelled outline, 3.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.3 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.2 would clear it"
+  },
+  {
+   "id": "t1897",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.6 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 2-4 m)) - lidar top 0.2 m inside the modelled outline, 2.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1931",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 4.6 m into the 6.6 m crown (nearest 2.0 m from the trunk, at 4-16 m)) - lidar top 1.6 m outside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.0 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 2.0 would clear it"
+  },
+  {
+   "id": "t1933",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-graze (solid geometry 1.7 m into the 6.0 m crown (nearest 4.4 m from the trunk, at 2-7 m)) - lidar top 4.0 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 4.1 would clear it"
+  },
+  {
+   "id": "t1953",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Margaret Morrison Carnegie Hall: crown-deep (solid geometry 4.4 m into the 8.7 m crown (nearest 4.3 m from the trunk, at 3-13 m)) - lidar top 3.8 m outside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.3 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 4.1 would clear it"
+  },
+  {
+   "id": "t496",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Morewood E-Tower: crown-deep (solid geometry 0.9 m into the 1.3 m crown (nearest 0.5 m from the trunk, at 3-11 m)) - lidar top 0.5 m outside the modelled outline, 2.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.5 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+  },
+  {
+   "id": "t554",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Morewood E-Tower: crown-deep (solid geometry 2.1 m into the 4.0 m crown (nearest 1.9 m from the trunk, at 2-7 m)) - lidar top 1.9 m outside the modelled outline, 3.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.9 would clear it"
+  },
+  {
+   "id": "t246",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: crown-graze (solid geometry 1.3 m into the 4.8 m crown (nearest 3.5 m from the trunk, at 14-15 m)) - lidar top 3.5 m outside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.5 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 3.3 would clear it"
+  },
+  {
+   "id": "t1646",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 1 collider faces above); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.2 m into the 1.3 m crown (nearest 0.2 m from the trunk, at 3-10 m)) - lidar top 0.1 m inside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1652",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 2.1 m into the 2.2 m crown (nearest 0.1 m from the trunk, at 2-9 m)) - lidar top 1.3 m inside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1662",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-covered (hero geometry 0.4 m above the trunk base, tree 15.0 m tall); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-15 m)) - lidar top 1.7 m inside the modelled outline, 2.4 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1675",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 5 collider faces above); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 3-13 m)) - lidar top 0.8 m inside the modelled outline, 1.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1681",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 3-13 m)) - lidar top 0.3 m inside the modelled outline, 2.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1694",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-covered (hero geometry 3.6 m above the trunk base, tree 10.0 m tall); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 3-10 m)) - lidar top 0.3 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1696",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 2.0 m into the 2.1 m crown (nearest 0.1 m from the trunk, at 1-4 m)) - lidar top 0.4 m inside the modelled outline, 2.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1697",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-covered (hero geometry 3.6 m above the trunk base, tree 9.1 m tall); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 2-9 m)) - lidar top 0.2 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1705",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 4.3 m into the 4.4 m crown (nearest 0.0 m from the trunk, at 4-16 m)) - lidar top 2.3 m inside the modelled outline, 3.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1726",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 3.0 m into the 3.0 m crown (nearest 0.0 m from the trunk, at 4-17 m)) - lidar top 2.8 m inside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1748",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-covered (hero geometry 16.6 m above the trunk base, tree 19.5 m tall); trunk-in-wall (solid geometry within the 0.30 m trunk radius below the fork); crown-deep (solid geometry 4.4 m into the 4.5 m crown (nearest 0.1 m from the trunk, at 5-19 m)) - lidar top 1.3 m inside the modelled outline, 6.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1829",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Porter Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 3.7 m into the 3.7 m crown (nearest 0.0 m from the trunk, at 1-5 m)) - lidar top 1.5 m inside the modelled outline, 3.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t10",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Roberts Engineering Hall: trunk-in-wall (solid geometry within the 0.17 m trunk radius below the fork); crown-deep (solid geometry 2.4 m into the 2.6 m crown (nearest 0.2 m from the trunk, at 4-16 m)) - lidar top 0.1 m outside the modelled outline, 2.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t19",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Roberts Engineering Hall: trunk-inside (inside a closed volume, 1 collider faces above); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.5 m into the 1.6 m crown (nearest 0.1 m from the trunk, at 4-17 m)) - lidar top 0.7 m inside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t45",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Roberts Engineering Hall: trunk-inside (inside a closed volume, 1 collider faces above); trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 5-20 m)) - lidar top 0.7 m inside the modelled outline, 1.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t63",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Roberts Engineering Hall: trunk-covered (hero geometry 2.1 m above the trunk base, tree 20.5 m tall); trunk-in-wall (solid geometry within the 0.17 m trunk radius below the fork); crown-deep (solid geometry 2.5 m into the 2.6 m crown (nearest 0.0 m from the trunk, at 5-20 m)) - lidar top 0.4 m inside the modelled outline, 2.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t71",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Roberts Engineering Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 2.4 m into the 2.5 m crown (nearest 0.1 m from the trunk, at 5-21 m)) - lidar top 0.9 m inside the modelled outline, 2.4 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1848",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Roberts Engineering Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 2.1 m into the 2.2 m crown (nearest 0.1 m from the trunk, at 3-12 m)) - lidar top 1.3 m inside the modelled outline, 2.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t1908",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Roberts Engineering Hall: trunk-in-wall (solid geometry within the 0.55 m trunk radius below the fork); crown-deep (solid geometry 8.7 m into the 9.1 m crown (nearest 0.4 m from the trunk, at 3-14 m)) - lidar top 0.3 m outside the modelled outline, 2.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t57",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Scott Hall: trunk-covered (hero geometry 8.3 m above the trunk base, tree 12.3 m tall); crown-deep (solid geometry 1.5 m into the 1.6 m crown (nearest 0.1 m from the trunk, at 8-10 m)) - lidar top 0.9 m inside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): real trees in planters on the deck south of the Scott Hall curtain wall, but the runtime stands a tree on the terrain 8 m below the deck, so it rose through the modelled walkway over the light well. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t165",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Scott Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.4 m into the 1.6 m crown (nearest 0.1 m from the trunk, at 4-4 m)) - lidar top 2.8 m inside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t166",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Scott Hall: crown-deep (solid geometry 0.9 m into the 2.2 m crown (nearest 1.3 m from the trunk, at 2-3 m)) - lidar top 1.3 m outside the modelled outline, 7.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.3 m from it, top outside the modelled outline); kept as is: tree_overrides.json can't change r (build_trees.apply_overrides takes kind / species / form / remove); r <= 1.4 would clear it"
+  },
+  {
+   "id": "t169",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Scott Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 3.5 m into the 3.6 m crown (nearest 0.1 m from the trunk, at 1-4 m)) - lidar top 2.5 m inside the modelled outline, 2.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t14",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Wean Hall: trunk-in-wall (solid geometry within the 0.12 m trunk radius below the fork); crown-deep (solid geometry 1.5 m into the 1.6 m crown (nearest 0.1 m from the trunk, at 4-15 m)) - lidar top 0.1 m outside the modelled outline, 1.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+  },
+  {
+   "id": "t48",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Wean Hall: crown-deep (solid geometry 1.2 m into the 1.3 m crown (nearest 0.2 m from the trunk, at 2-8 m)) - lidar top 0.1 m outside the modelled outline, 1.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.2 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+  },
+  {
+   "id": "t49",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Wean Hall: trunk-inside (inside a closed volume, 1 collider faces above); trunk-in-wall (solid geometry within the 0.19 m trunk radius below the fork); crown-deep (solid geometry 2.7 m into the 2.8 m crown (nearest 0.1 m from the trunk, at 2-7 m)) - lidar top 0.2 m inside the modelled outline, 2.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t56",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with Wean Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.8 m into the 1.9 m crown (nearest 0.1 m from the trunk, at 1-5 m)) - lidar top 1.0 m inside the modelled outline, 1.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
   }
  ]
 }

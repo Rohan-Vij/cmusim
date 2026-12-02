@@ -635,6 +635,12 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   passages (the Purnell arcade); prints a table of tunnelling, visual-shell crossings, enclosed ends, under-terrain
   ends and trunk hits, exit 1 on any. `--map x,y,w,h` prints a clearance map. Its in-page half is
   `scripts/walk-audit.page.js` (imported through a Vite dev server it starts itself unless given `--port`).
+- `pipeline/tree_hero_clash.py`: trees vs hero buildings (`cd pipeline && uv run python tree_hero_clash.py`, exit 1 on any
+  unresolved clash). Decodes every `data/heroes/*.json` glb (meshopt, through the repo's `@gltf-transform` in Node) and
+  tests each tree in `public/data/trees.json`: trunk inside a closed volume, under hero geometry (arcade, roof, deck) or
+  in a wall, and a crown cylinder (drawn radius, crown base to h) that holds collider geometry more than 0.5 m deep.
+  Fixes go in `data/tree_overrides.json` or the area's `trees.edit` / `trees.remove`; `"heroClash": "<kinds>"` on an
+  entry acknowledges a clash kept on purpose. Run it after every hero integration and every tree change.
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).

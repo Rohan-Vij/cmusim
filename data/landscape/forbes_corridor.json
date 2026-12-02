@@ -3029,7 +3029,13 @@
    "t384",
    "t457"
   ],
-  "edit": [],
+  "edit": [
+   {
+    "id": "t412",
+    "r": 4.1,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-deep (solid geometry 4.7 m into the 9.2 m crown (nearest 4.4 m from the trunk, at 3-14 m)) - lidar top 4.2 m outside the modelled outline, 5.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it); r 8.2 -> 4.1 keeps the drawn crown out of the wall"
+   }
+  ],
   "add": []
  },
  "streets": {

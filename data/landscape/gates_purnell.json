@@ -1060,7 +1060,18 @@
    "t204",
    "t149",
    "t148",
-   "t142"
+   "t142",
+   "t168",
+   "t171",
+   "t183",
+   "t189",
+   "t192",
+   "t197",
+   "t206",
+   "t92",
+   "t121",
+   "t153",
+   "t195"
   ],
   "edit": [
    {
@@ -1068,6 +1079,85 @@
     "kind": "deciduous",
     "species": "birch",
     "note": "lidar crown density read as conifer (leaf-off 2024 flight); user photosphere Aug 2022 at the Gates west entrance (42,-150) heading 180-195: birch grove and broadleaf trees between Gates and Newell-Simon, no conifer"
+   },
+   {
+    "id": "t93",
+    "r": 5.1,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Doherty Hall: crown-graze (solid geometry 1.1 m into the 6.6 m crown (nearest 5.5 m from the trunk, at 3-11 m)) - lidar top 5.5 m outside the modelled outline, 5.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 5.5 m from it); r 5.9 -> 5.1 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t134",
+    "r": 6.5,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: crown-graze (solid geometry 1.9 m into the 8.8 m crown (nearest 7.0 m from the trunk, at 3-13 m)) - lidar top 5.2 m outside the modelled outline, 5.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 7.0 m from it); r 7.9 -> 6.5 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t167",
+    "r": 4.0,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: crown-deep (solid geometry 3.5 m into the 7.7 m crown (nearest 4.2 m from the trunk, at 4-7 m)) - lidar top 4.2 m outside the modelled outline, 21.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.2 m from it); r 6.9 -> 4.0 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t168",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 2.1 m into the 2.2 m crown (nearest 0.1 m from the trunk, at 2-8 m)) - lidar top 2.2 m inside the modelled outline, 4.1 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): Gates wings stand here (the OSM outline predates them); the real trees of the Newell garden are west of the wings, not under them. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t171",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 2.7 m into the 2.8 m crown (nearest 0.1 m from the trunk, at 2-8 m)) - lidar top 2.7 m inside the modelled outline, 10.8 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): Gates wings stand here (the OSM outline predates them); the real trees of the Newell garden are west of the wings, not under them. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t183",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 6.2 m into the 6.3 m crown (nearest 0.1 m from the trunk, at 2-8 m)) - lidar top 7.5 m inside the modelled outline, 4.3 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): Gates wings stand here (the OSM outline predates them); the real trees of the Newell garden are west of the wings, not under them. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t189",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-covered (hero geometry 14.4 m above the trunk base, tree 18.7 m tall); crown-deep (solid geometry 2.8 m into the 2.8 m crown (nearest 0.0 m from the trunk, at 14-14 m)) - lidar top 3.5 m inside the modelled outline, 12.0 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): Gates wings stand here (the OSM outline predates them); the real trees of the Newell garden are west of the wings, not under them. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t192",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-covered (hero geometry 15.2 m above the trunk base, tree 18.8 m tall); crown-deep (solid geometry 3.2 m into the 3.2 m crown (nearest 0.0 m from the trunk, at 15-15 m)) - lidar top 5.0 m inside the modelled outline, 5.0 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): Gates wings stand here (the OSM outline predates them); the real trees of the Newell garden are west of the wings, not under them. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t197",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-covered (hero geometry 14.1 m above the trunk base, tree 18.7 m tall); crown-deep (solid geometry 2.7 m into the 2.8 m crown (nearest 0.1 m from the trunk, at 14-14 m)) - lidar top 4.1 m inside the modelled outline, 5.0 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): Gates wings stand here (the OSM outline predates them); the real trees of the Newell garden are west of the wings, not under them. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t205",
+    "r": 4.0,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: crown-graze (solid geometry 0.8 m into the 5.0 m crown (nearest 4.2 m from the trunk, at 7-11 m)) - lidar top 4.0 m outside the modelled outline, 4.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.2 m from it); r 4.5 -> 4.0 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t206",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-covered (hero geometry 14.9 m above the trunk base, tree 18.9 m tall); crown-deep (solid geometry 7.8 m into the 7.8 m crown (nearest 0.0 m from the trunk, at 5-19 m)) - lidar top 2.9 m inside the modelled outline, 2.7 m outside the OSM outline the lidar building mask (1.5 m) used; Google Maps 3D (2026): Gates wings stand here (the OSM outline predates them); the real trees of the Newell garden are west of the wings, not under them. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t92",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: crown-deep (solid geometry 4.6 m into the 5.8 m crown (nearest 1.2 m from the trunk, at 13-18 m)) - lidar top 1.2 m outside the modelled outline, 26.9 m outside the OSM outline the lidar building mask (1.5 m) used | Wean Hall: trunk-covered (hero geometry 13.2 m above the trunk base, tree 17.8 m tall); crown-deep (solid geometry 5.8 m into the 5.8 m crown (nearest 0.0 m from the trunk, at 4-18 m)) - lidar top 1.2 m inside the modelled outline, 4.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t121",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: trunk-covered (hero geometry 16.1 m above the trunk base, tree 20.6 m tall); crown-deep (solid geometry 5.3 m into the 5.4 m crown (nearest 0.0 m from the trunk, at 5-21 m)) - lidar top 2.7 m inside the modelled outline, 15.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t153",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: trunk-covered (hero geometry 19.7 m above the trunk base, tree 24.5 m tall); crown-deep (solid geometry 2.7 m into the 2.7 m crown (nearest 0.0 m from the trunk, at 20-24 m)) - lidar top 2.4 m inside the modelled outline, 3.2 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t155",
+    "r": 4.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: crown-graze (solid geometry 0.7 m into the 5.6 m crown (nearest 4.9 m from the trunk, at 4-16 m)) - lidar top 3.3 m outside the modelled outline, 4.1 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.9 m from it); r 5.0 -> 4.6 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t195",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: trunk-covered (hero geometry 13.5 m above the trunk base, tree 19.0 m tall); crown-deep (solid geometry 5.7 m into the 5.7 m crown (nearest 0.0 m from the trunk, at 5-19 m)) - lidar top 1.6 m inside the modelled outline, 4.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t217",
+    "r": 1.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Newell-Simon Hall: crown-graze (solid geometry 0.8 m into the 2.4 m crown (nearest 1.5 m from the trunk, at 15-15 m)) - lidar top 1.5 m outside the modelled outline, 2.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.5 m from it); r 2.1 -> 1.6 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t144",
+    "r": 3.9,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: crown-deep (solid geometry 5.7 m into the 9.7 m crown (nearest 4.1 m from the trunk, at 5-18 m)) - lidar top 3.8 m outside the modelled outline, 4.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.1 m from it); r 8.7 -> 3.9 keeps the drawn crown out of the wall"
    }
   ],
   "add": []

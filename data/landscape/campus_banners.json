@@ -89,5 +89,16 @@
    ],
    "height": 2.4
   }
- ]
+ ],
+ "trees": {
+  "remove": [
+   "t1624"
+  ],
+  "edit": [
+   {
+    "id": "t1624",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Hunt Library: trunk-covered (hero geometry 3.0 m above the trunk base, tree 3.6 m tall); crown-deep (solid geometry 3.9 m into the 4.0 m crown (nearest 0.1 m from the trunk, at 1-3 m)) - lidar top 1.6 m inside the modelled outline, 8.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   }
+  ]
+ }
 }

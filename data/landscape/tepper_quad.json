@@ -4677,7 +4677,8 @@
    "t584",
    "t433",
    "t581",
-   "t689"
+   "t689",
+   "t669"
   ],
   "edit": [
    {
@@ -5019,6 +5020,15 @@
    {
     "id": "t604",
     "kind": "deciduous"
+   },
+   {
+    "id": "t428",
+    "r": 1.7,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Tepper Building (David A. Tepper Quadrangle): crown-graze (solid geometry 0.5 m into the 2.2 m crown (nearest 1.7 m from the trunk, at 4-14 m)) - lidar top 1.7 m outside the modelled outline, 15.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.7 m from it); r 2.0 -> 1.7 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t669",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Tepper Building (David A. Tepper Quadrangle): trunk-inside (inside a closed volume, 1 collider faces above); trunk-in-wall (solid geometry within the 0.22 m trunk radius below the fork); crown-deep (solid geometry 3.2 m into the 3.4 m crown (nearest 0.1 m from the trunk, at 1-6 m)) - lidar top 0.1 m inside the modelled outline, 2.2 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
    }
   ],
   "add": [

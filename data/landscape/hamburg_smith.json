@@ -2896,7 +2896,11 @@
   }
  ],
  "trees": {
-  "remove": [],
+  "remove": [
+   "t257",
+   "t264",
+   "t307"
+  ],
   "edit": [
    {
     "id": "t368",
@@ -2937,17 +2941,23 @@
    {
     "id": "t284",
     "species": "honey locust",
-    "form": "spreading"
+    "form": "spreading",
+    "r": 4.0,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Smith Hall: crown-graze (solid geometry 0.6 m into the 4.8 m crown (nearest 4.2 m from the trunk, at 8-8 m)) - lidar top 4.2 m outside the modelled outline, 4.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.2 m from it); r 4.3 -> 4.0 keeps the drawn crown out of the wall"
    },
    {
     "id": "t288",
     "species": "honey locust",
-    "form": "spreading"
+    "form": "spreading",
+    "r": 2.4,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Smith Hall: crown-deep (solid geometry 1.4 m into the 3.9 m crown (nearest 2.5 m from the trunk, at 3-9 m)) - lidar top 2.5 m outside the modelled outline, 2.9 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.5 m from it); r 3.5 -> 2.4 keeps the drawn crown out of the wall"
    },
    {
     "id": "t286",
     "species": "honey locust",
-    "form": "spreading"
+    "form": "spreading",
+    "r": 1.9,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Smith Hall: crown-deep (solid geometry 2.9 m into the 4.8 m crown (nearest 1.9 m from the trunk, at 3-10 m)) - lidar top 1.9 m outside the modelled outline, 2.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.9 m from it); r 4.3 -> 1.9 keeps the drawn crown out of the wall"
    },
    {
     "id": "t316",
@@ -2974,6 +2984,38 @@
     "kind": "conifer",
     "species": "white pine",
     "form": "conifer"
+   },
+   {
+    "id": "t315",
+    "r": 3.1,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-deep (solid geometry 3.7 m into the 6.9 m crown (nearest 3.2 m from the trunk, at 3-10 m)) - lidar top 3.2 m outside the modelled outline, 3.4 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.2 m from it); r 6.2 -> 3.1 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t331",
+    "r": 3.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Cyert Hall: crown-graze (solid geometry 1.2 m into the 5.0 m crown (nearest 3.8 m from the trunk, at 4-10 m)) - lidar top 3.8 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.8 m from it); r 4.5 -> 3.6 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t257",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 3.7 m into the 3.8 m crown (nearest 0.1 m from the trunk, at 4-16 m)) - lidar top 1.6 m inside the modelled outline, 5.3 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t264",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 2.3 m into the 2.4 m crown (nearest 0.1 m from the trunk, at 6-21 m)) - lidar top 1.1 m inside the modelled outline, 3.0 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t266",
+    "r": 1.4,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: crown-deep (solid geometry 3.7 m into the 5.0 m crown (nearest 1.3 m from the trunk, at 3-10 m)) - lidar top 1.3 m outside the modelled outline, 5.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 1.3 m from it); r 4.5 -> 1.4 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t267",
+    "r": 2.4,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Gates and Hillman Centers: crown-graze (solid geometry 0.9 m into the 3.2 m crown (nearest 2.4 m from the trunk, at 3-9 m)) - lidar top 2.4 m outside the modelled outline, 3.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 2.4 m from it); r 2.9 -> 2.4 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t307",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Hamburg Hall: crown-deep (solid geometry 2.3 m into the 2.9 m crown (nearest 0.6 m from the trunk, at 2-3 m)) - lidar top 0.6 m outside the modelled outline, 7.1 m outside the OSM outline the lidar building mask (1.5 m) used | Smith Hall: crown-deep (solid geometry 1.7 m into the 2.9 m crown (nearest 1.2 m from the trunk, at 2-8 m)) - lidar top 0.1 m outside the modelled outline, 1.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.6 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
    }
   ],
   "add": [
