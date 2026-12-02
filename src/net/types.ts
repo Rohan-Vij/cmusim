@@ -1,6 +1,6 @@
-import type { PlayerState } from './playerState';
+import type { PlayerState } from '../player/state';
 
-export type { PlayerState, PlayerStateSource } from './playerState';
+export type { PlayerState, PlayerStateSource } from '../player/state';
 
 /** A player connected to the same world, as seen by this client (state already interpolated). */
 export interface RemotePlayer {

@@ -77,6 +77,12 @@ Shell and data
   rendered once into an offscreen canvas in idle slices after load; per frame it blits around the player and draws the
   markers (player arrow, other players from a `PlayersSource`, landmark labels), skipping frames where nothing moved.
   North-up or rotate-with-player (stored locally); `=` / `-` zoom. Styles: the `/* minimap */` section of `src/style.css`.
+- `src/app/social.ts`: the people layer of the shell, its own chunk (with the avatar): `startSocial()` (called by
+  `src/main.ts` after the spawn, before the warm-up) preloads the student, builds the `LocalAvatar` on the `Player`
+  (third person by default, V toggles), starts multiplayer when a server is configured (`createAvatar` for remote
+  players, the local clip as the sent animation, the costume from the name) and forwards name changes to the tag and
+  the server. Per frame `social.update(dt, !benchDriving)` after `player.update(dt)`; `cmusim.teleport()` calls
+  `social.teleported()`. `cmusim.avatar`, `cmusim.net` and `cmusim.players` (the minimap's `PlayersSource`) expose it.
 - `src/ui/nameEntry.ts`: the optional player name prompt on the loading / enter screen (`installNameEntry()`,
   localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`.
 - `src/debug.ts`: height-source debug view (key B, `?debug`). Its own chunk, loaded on first use
@@ -170,7 +176,7 @@ Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`
 - `src/atmosphere/precip.ts`: rain and snow. `src/atmosphere/lightning.ts`: strikes.
 - `src/atmosphere/noise.ts`: cloud noise texture, generated off the main thread by `src/atmosphere/noise.worker.ts`.
   `src/atmosphere/cloudShadow.ts`: cloud shadows for materials.
-- `src/atmosphere/ui.ts`: weather panel (key T).
+- `src/atmosphere/ui.ts`: weather panel (key T), its own chunk (`atmosphere.ui` is null until it arrives).
 
 Characters
 - `src/characters/crowd.ts`: `CrowdSystem`, the template for any character type (see "How to").
@@ -187,10 +193,10 @@ Characters
   `'cmusim:warmup'` so its programs compile in the loader. `src/avatar/camera.ts`: `ThirdPersonCamera`, the
   over-the-shoulder rig (scroll zoom 1.5–8 m, smooth follow, camera collision: five rays against the `ColliderSet`,
   snap in when blocked, ease out). `src/avatar/local.ts`: `LocalAvatar` (the local player's avatar + rig, V toggles
-  first / third person, the first-person view collapses the head) and `LegacyPlayerState` (a `PlayerStateSource` for
-  today's `Player`). `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
-  `src/avatar/types.ts`: a local copy of `PlayerState` / `PlayerStateSource` (owner: the walking package's player state
-  module). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
+  first / third person, the first-person view collapses the head; its state is the `Player` itself).
+  `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
+  `src/avatar/types.ts`: `AvatarInstance`, the shared avatar interface (dependency-free, so `src/net` and the server's
+  typecheck use it without the loaders). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
   turnaround renders) and packed by `blender/characters/src/pack_character.mjs` (meshopt; skinning survives).
 
 Multiplayer (its own chunk, imported by `src/main.ts` only when a server is configured; see `docs/MULTIPLAYER.md`)
@@ -201,12 +207,11 @@ Multiplayer (its own chunk, imported by `src/main.ts` only when a server is conf
   ping clock sync, offline mode, `deriveAnim`).
 - `src/net/interp.ts`: `SnapshotBuffer`, per-player interpolation ≥ 100 ms behind the server clock (adaptive for sparse
   senders), extrapolation ≤ 250 ms, snap on teleports. `src/net/players.ts`: `RemotePlayers` (the `PlayersSource`).
-- `src/net/types.ts`: `RemotePlayer`, `PlayersSource` (shared interface). `src/net/playerState.ts`: local copy of
-  `PlayerState` / `PlayerStateSource` until the walking package's state module lands (then it re-exports that). `src/net/avatarTypes.ts`: local copy of
-  `AvatarInstance`. `src/net/shared.ts`: `SharedStateClient` (shared interface) and `SharedState`, the client cache.
+- `src/net/types.ts`: `RemotePlayer`, `PlayersSource` (shared interface; `PlayerState` comes from `src/player/state.ts`).
+  `src/net/avatarTypes.ts`: `AvatarFactory` (re-exports `AvatarInstance` from `src/avatar/types.ts`). `src/net/shared.ts`: `SharedStateClient` (shared interface) and `SharedState`, the client cache.
 - `src/net/view.ts`: `RemoteAvatars`, the `players` group (nearest 16 within 300 m drawn, avatar template shown on
   `'cmusim:warmup'` so joins compile nothing). `src/net/fallbackAvatar.ts`: placeholder person + name sprite behind the
-  avatar interface. `src/net/legacySource.ts`: `PlayerStateSource` over the current `Player`.
+  avatar interface (unused in the app, which passes `createAvatar`; the server tests use it).
 - Server (`server/`, its own package with `ws`; `npm run server`, `npm run test:server`): `server/index.ts` (CLI),
   `server/src/server.ts` (HTTP + WebSocket, `/health`, per-IP and origin checks), `server/src/world.ts` (`World`: one
   room, validation, 15 Hz snapshots with distance tiers), `server/src/store.ts` (`SharedStore`: registered keys,
@@ -384,7 +389,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 8k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the feedback tool and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
@@ -451,9 +456,11 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
    "Planned") and `scripts/counts.mjs`, then one exclusive real-GPU bench.
 10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
-11. Multiplayer: `startMultiplayer()` runs before the warm-up (only with `?server=` or `VITE_CMUSIM_SERVER`),
-    `net?.update(dt)` follows `player.update(dt)` in the loop, `cmusim.teleport()` calls `net?.teleported()`, and
-    `cmusim.net` exposes it. `npm run test:server` checks the server and client end to end.
+11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
+    only with `?server=` or `VITE_CMUSIM_SERVER`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
+    in the loop, `cmusim.teleport()` calls `social.teleported()`, and `cmusim.avatar` / `cmusim.net` / `cmusim.players`
+    expose them. The minimap is installed after `window.cmusim = api` (not under `?bench`) and reads `cmusim.players`.
+    `npm run test:server` checks the server and client end to end.
 12. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
     (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
 

@@ -6,7 +6,7 @@ import { makeCloudNoiseAsync } from './noise';
 import { Precipitation } from './precip';
 import { skyRadiance } from './scatter';
 import { CLOUD_TILE, SKY_SCALE, SkyDome } from './sky';
-import { WeatherPanel } from './ui';
+import type { WeatherPanel } from './ui';
 import {
   approachParams, copyParams, fetchLiveWeather, isMode, MODES, PRESETS,
   type LiveWeather, type WeatherMode, type WeatherParams,
@@ -54,7 +54,8 @@ export class Atmosphere {
   readonly sky: SkyDome;
   readonly precip: Precipitation;
   readonly lightning: Lightning;
-  readonly ui: WeatherPanel;
+  /** the weather panel (key T): its own chunk, null until it arrives a few ms after boot */
+  ui: WeatherPanel | null = null;
   readonly noise: THREE.DataTexture;
   /** resolves once the worker-baked cloud noise has replaced the placeholder texels */
   readonly noiseReady: Promise<void>;
@@ -148,7 +149,10 @@ export class Atmosphere {
     if (isMode(w)) this.applyMode(w, true);
     env.live = this.live;
 
-    this.ui = new WeatherPanel(this);
+    void import('./ui').then((m) => {
+      this.ui = new m.WeatherPanel(this);
+      if (p.has('nohud')) this.ui.button.hidden = true;
+    });
     if (this.live) this.refreshLive();
     this.update(0, new THREE.Vector3());
     performance.measure('cm:atmosphere-ctor', { start: t0, end: performance.now() });
@@ -171,7 +175,7 @@ export class Atmosphere {
     const [y, mo, d] = date ? date.split('-').map(Number) : [w.y, w.mo, w.d];
     this.simMs = nyToUtc(y, mo, d, h, mi || 0);
     if (this.realClock) { this.realClock = false; this.timeScale = 0; }
-    this.ui.refresh();
+    this.ui?.refresh();
   }
 
   /** minutes after New York midnight → sets time of day (UI slider) */
@@ -184,7 +188,7 @@ export class Atmosphere {
     if (this.realClock) this.simMs = Date.now();
     this.realClock = false;
     this.timeScale = n;
-    this.ui.refresh();
+    this.ui?.refresh();
   }
 
   /** follow the wall clock again */
@@ -192,7 +196,7 @@ export class Atmosphere {
     this.realClock = true;
     this.timeScale = 1;
     this.simMs = Date.now();
-    this.ui.refresh();
+    this.ui?.refresh();
   }
 
   setLive(on: boolean) {
@@ -206,7 +210,7 @@ export class Atmosphere {
       this.liveAbort?.abort();
       this.liveStatus = this.liveData ? 'ok' : 'idle';
     }
-    this.ui.refresh();
+    this.ui?.refresh();
   }
 
   /**
@@ -232,7 +236,7 @@ export class Atmosphere {
     this.liveAbort = ctrl;
     this.liveStatus = 'loading';
     this.liveTimer = 0;
-    this.ui.refresh();
+    this.ui?.refresh();
     try {
       const timeout = setTimeout(() => ctrl.abort(), 12000);
       const data = await fetchLiveWeather(this.lat, this.lon, ctrl.signal);
@@ -255,7 +259,7 @@ export class Atmosphere {
       console.warn('[atmosphere] live weather unavailable, falling back to clear:', this.liveError);
       if (this.live && !this.liveData) { this.mode = 'clear'; copyParams(this.tgt, PRESETS.clear); }
     }
-    this.ui.refresh();
+    this.ui?.refresh();
     return this.liveData;
   }
 
@@ -368,7 +372,7 @@ export class Atmosphere {
       env.label = `Weather: ${this.live ? 'Live · ' : ''}${name}, ${tRound}°C`;
     }
 
-    this.ui.tick(dt);
+    this.ui?.tick(dt);
   }
 
   private seasonalTemp(): number {

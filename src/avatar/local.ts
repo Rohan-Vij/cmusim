@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ThirdPersonCamera, type RayCollider, type ViewMode } from './camera';
 import { createAvatar, setAvatarCamera, type Avatar } from './avatar';
-import type { PlayerState, PlayerStateSource } from './types';
+import type { PlayerState, PlayerStateSource } from '../player/state';
 
 /**
  * The local player's avatar: the student model under the player, the third-person camera rig, V to switch first /
@@ -11,8 +11,7 @@ import type { PlayerState, PlayerStateSource } from './types';
  *                                groundY: (x, z) => terrain.heightAt(x, -z), name: nameEntry.get() });
  *   per frame, after player.update(dt):  me.update(dt, !benchDriving)
  *
- * `state` is any PlayerStateSource (src/player/state.ts once the walking package lands); LegacyPlayerState below
- * derives one from today's Player (feet, fly, camera) for builds without it.
+ * `state` is any PlayerStateSource: the Player controller (src/player.ts) in the app.
  *
  * View: ?view=first|third wins; else first person when the URL pins a camera (x, place, alt, fly, bench, nohud,
  * stress: screenshot and benchmark tooling expects the eye camera), else the last choice (localStorage
@@ -79,7 +78,7 @@ export class LocalAvatar {
 
   /** After the controller's update. `moveCamera` false while something else (the bench) drives the camera. */
   update(dt: number, moveCamera = true) {
-    // a source that can step explicitly (LegacyPlayerState) advances with this frame's dt: deterministic in tests
+    // a source that can step explicitly (sample(dt)) advances with this frame's dt: deterministic in tests
     const src = this.state as PlayerStateSource & { sample?: (dt: number) => PlayerState };
     const s = src.sample ? src.sample(dt) : src.getState();
     const first = this.rig.mode === 'first' || !moveCamera;
@@ -96,55 +95,5 @@ export class LocalAvatar {
     removeEventListener('keydown', this.onKey);
     this.rig.dispose();
     this.avatar.dispose();
-  }
-}
-
-/**
- * PlayerStateSource for today's first-person Player (src/player.ts): position = feet, velocity by finite
- * difference, heading / pitch from the camera, grounded from the controller's private onGround (duck-typed),
- * mode walk / fly. Call sample(dt) once per frame after player.update(dt) (LocalAvatar does not, so the owner
- * decides the order), or let getState() sample lazily from performance.now().
- */
-export class LegacyPlayerState implements PlayerStateSource {
-  private readonly s: PlayerState = {
-    position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, pitch: 0, grounded: true, mode: 'walk', speed: 0,
-  };
-  private readonly last = new THREE.Vector3();
-  private has = false;
-  private lastT = 0;
-  private readonly euler = new THREE.Euler(0, 0, 0, 'YXZ');
-
-  constructor(private readonly player: { feet: THREE.Vector3; fly?: boolean }, private readonly camera: THREE.Camera) {}
-
-  /** Advance with an explicit step (deterministic tests); returns the state. */
-  sample(dt: number): PlayerState {
-    const s = this.s;
-    const p = this.player.feet;
-    if (this.has && dt > 0) {
-      const v = s.velocity.set((p.x - this.last.x) / dt, (p.y - this.last.y) / dt, (p.z - this.last.z) / dt);
-      // a teleport is not a velocity
-      if (v.lengthSq() > 200 * 200) v.set(0, 0, 0);
-    } else {
-      s.velocity.set(0, 0, 0);
-    }
-    this.has = true;
-    this.last.copy(p);
-    s.position.copy(p);
-    this.euler.setFromQuaternion(this.camera.quaternion, 'YXZ');
-    s.heading = this.euler.y;
-    s.pitch = this.euler.x;
-    s.mode = this.player.fly ? 'fly' : 'walk';
-    const og = (this.player as unknown as { onGround?: boolean }).onGround;
-    s.grounded = s.mode === 'fly' ? false : og ?? Math.abs(s.velocity.y) < 0.5;
-    s.speed = Math.hypot(s.velocity.x, s.velocity.z);
-    this.lastT = performance.now();
-    return s;
-  }
-
-  getState(): PlayerState {
-    const now = performance.now();
-    if (!this.has) return this.sample(0);
-    if (now - this.lastT > 1) return this.sample(Math.min(0.1, (now - this.lastT) / 1000));
-    return this.s;
   }
 }

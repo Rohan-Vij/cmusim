@@ -49,7 +49,7 @@ export class LoadingScreen {
   ready() {
     this.finished = true;
     this.overlay.classList.remove('booting');
-    this.log('controls', 'WASD move, Shift run, Space jump | F fly, T weather, B height debug | Esc release mouse');
+    this.log('controls', 'WASD move, Shift run, Space jump, C crouch | V camera, wheel zoom, M map | F fly, T weather, B height debug | Esc release mouse');
     this.log('cmusim', 'welcome to campus **:-)**');
     this.setPrompt('click to enter', true);
   }

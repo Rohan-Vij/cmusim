@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { personLod0 } from '../characters/geometry';
 import { landscapeMaterial } from '../render/materials';
 import type { AvatarInstance } from './avatarTypes';
-import type { PlayerState } from './playerState';
+import type { PlayerState } from '../player/state';
 
 /**
  * Stand-in remote player until src/avatar lands: the crowd's placeholder person (~300 triangles, one draw)

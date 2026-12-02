@@ -38,6 +38,9 @@ const placesPromise = loadPlaces();
 const signTextPromise = import('./render/text').catch((e) => { console.warn('sign text failed to load', e); return undefined; });
 // the start pose (?place= / ?x= … over places.json's spawn): also decides which heroes load LOD0 eagerly
 const startPromise = placesPromise.then((places) => resolveStart(places, new URLSearchParams(location.search)));
+// the player's character, camera rig and multiplayer (own chunks), and the optional name prompt on the loader
+const socialModule = import('./app/social');
+const nameEntryPromise = import('./ui/nameEntry').then((m) => m.installNameEntry());
 
 function startData(): Promise<Data> {
   const ns = dataModule as unknown as { prefetchAll?: () => unknown; loadAll: () => Promise<Data> };
@@ -209,7 +212,7 @@ async function main() {
   }
   await boot.flush();
 
-  const player = new Player(camera, document.body, terrain);
+  const player = new Player(camera, document.body, terrain, scene);
   setVegetationFlight(() => player.fly);
   const modelMeshes: THREE.Mesh[] = [];
   for (const m of models) m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelMeshes.push(o as THREE.Mesh); });
@@ -224,6 +227,11 @@ async function main() {
   if (start.alt != null) player.feet.y += start.alt;
   if (start.pitch != null) camera.rotation.x = THREE.MathUtils.degToRad(start.pitch);
   if (params.has('nohud')) for (const id of ['hud', 'crosshair', 'wx-toggle']) { const el = document.getElementById(id); if (el) el.hidden = true; }
+
+  // the local character + third-person camera (V toggles first person) and multiplayer, before the warm-up
+  const social = await (await socialModule).startSocial({
+    scene, camera, player, terrain, params, nameEntry: await nameEntryPromise, log: (tag, text) => boot.log(tag, text),
+  });
 
   // height-source debug view: its own chunk, loaded on ?debug or the first B press
   let debug: DebugView | null = null;
@@ -260,6 +268,7 @@ async function main() {
   void frozen;
 
   load.done();
+  await player.ready; // the physics chunk: keyboard movement works on the first frame
   const bench = await perf.createBench();
   boot.ready();
   if (bench) boot.log('bench', `${bench.seconds.toFixed(0)} s camera path | ${params.get('weather')} ${params.get('time')} | results in window.cmusim.benchResult`);
@@ -278,7 +287,7 @@ async function main() {
 
   // Expose a tiny API for automated screenshots / testing.
   const api: Record<string, unknown> = {
-    player, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
+    player, avatar: social.me, net: social.net, players: social.net?.players ?? null, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
     perf: perf.api(), bench, benchResult: null, benchResults: null, stress: perf.stress,
     /** renderer.info.programs.length when loading finished; firstFrameMs = duration of the first animation frame */
     programsAtReady, firstFrameMs: null as number | null, frozen, warmedBy,
@@ -290,6 +299,7 @@ async function main() {
       player.spawn(x, y, heading);
       player.fly = fly;
       if (z != null) player.feet.y = z;
+      social.teleported();
     },
     look: (pitchDeg: number) => camera.rotation.set(THREE.MathUtils.degToRad(pitchDeg), camera.rotation.y, 0, 'YXZ'),
   };
@@ -299,6 +309,8 @@ async function main() {
   (window as unknown as Record<string, unknown>).cmusim = api;
   // feedback tagging tool (own chunk): G / middle-click pins what is under the crosshair, L lists tags
   void import('./feedback').then((m) => m.installFeedback(api));
+  // corner minimap + full map (M), own chunk; other players come from api.players
+  if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api));
   if (bench) {
     overlay.hidden = true;
     void perf.runBench(api, () => { overlay.hidden = false; });
@@ -321,7 +333,9 @@ async function main() {
     const f0 = performance.now();
     perf.frameStart();
     const dt = clock.getDelta();
-    if (!perf.drive(dt)) player.update(dt);
+    const driven = perf.drive(dt);
+    if (!driven) player.update(dt);
+    social.update(dt, !driven); // the avatar follows the controller (the rig places the camera in third person); multiplayer
     perf.update(dt);
     atmosphere.update(dt, camera.position);
     syncEnvUniforms(clock.elapsedTime);

@@ -1,6 +1,7 @@
-import type * as THREE from 'three';
 import type { BridgeDeck } from '../bridges';
 import { loadAll, type Building, type GroundFeature, type Landscape, type Meta, type Streets, type XY } from '../data';
+import type { PlayersSource, RemotePlayer } from '../net/types';
+import type { PlayerStateSource } from '../player/state';
 
 /**
  * Corner minimap and the full-screen campus map (key M), drawn from our own data: building footprints (hand-built
@@ -29,21 +30,7 @@ import { loadAll, type Building, type GroundFeature, type Landscape, type Meta, 
  * ?nohud or ?nomap hides the minimap.
  */
 
-// ---- shared interfaces (local copies; the owners are src/player/state.ts ("walking") and src/net/types.ts
-// ("multiplayer"). Same shapes, so the real ones are assignable here. The integrator can switch these to
-// `import type` once both files exist.)
-interface PlayerState {
-  position: THREE.Vector3; // feet, three.js world
-  velocity: THREE.Vector3;
-  heading: number; // radians, yaw: three.js rotation about +Y (0 = facing -Z = north, + = turning left)
-  pitch: number;
-  grounded: boolean;
-  mode: 'walk' | 'fly' | 'swing' | 'drive';
-  speed: number;
-}
-interface PlayerStateSource { getState(): PlayerState }
-interface RemotePlayer { id: string; name: string; state: PlayerState; anim: string; costume?: string }
-interface PlayersSource { list(): RemotePlayer[]; onChange(cb: () => void): () => void }
+// heading is three.js yaw (rotation about +Y: 0 = facing -Z = north, + = turning left), so compass = -heading
 
 type V3 = { x: number; y: number; z: number };
 

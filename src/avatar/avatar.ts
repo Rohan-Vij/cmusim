@@ -7,7 +7,8 @@ import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
 import { farGeometry, farMaterial } from './lod';
 import { NameTag } from './nameTag';
-import type { PlayerState } from './types';
+import type { PlayerState } from '../player/state';
+import type { AvatarInstance } from './types';
 
 
 /**
@@ -45,12 +46,7 @@ const HAIR_KEY = new THREE.Color('#3a271b');
 export const SKIN_TONES = ['#f2cdb0', '#e3b08c', '#c8946e', '#a66e48', '#7b4c30', '#55331f'];
 export const HAIR_COLOURS = ['#3a271b', '#16110e', '#6b4428', '#b08a52', '#7a3519', '#2c2c30'];
 
-export interface AvatarInstance {
-  object: THREE.Object3D;
-  update(state: PlayerState, anim: string, dt: number): void;
-  setName(name: string): void;
-  dispose(): void;
-}
+export type { AvatarInstance };
 
 interface Template {
   scene: THREE.Object3D;

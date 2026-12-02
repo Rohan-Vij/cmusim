@@ -7,7 +7,6 @@ import type { PlayerState, PlayersSource, PlayerStateSource } from './types';
 import { RemoteAvatars } from './view';
 
 export { NetClient, deriveAnim, type NetStatus } from './client';
-export { legacyPlayerSource } from './legacySource';
 export { RemotePlayers } from './players';
 export { SharedState, type SharedStateClient } from './shared';
 export type { PlayersSource, RemotePlayer, PlayerState, PlayerStateSource } from './types';
@@ -20,7 +19,7 @@ export interface MultiplayerOptions {
   url: string;
   scene: THREE.Scene;
   camera: THREE.Camera;
-  /** the local player (walking controller, or legacyPlayerSource(player, camera)) */
+  /** the local player (the Player controller, a PlayerStateSource) */
   source: PlayerStateSource;
   /** default: localStorage[NAME_KEY], else the server assigns "Guest N" */
   name?: string;

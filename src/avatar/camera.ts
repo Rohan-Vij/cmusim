@@ -79,6 +79,8 @@ export class ThirdPersonCamera {
     this.dom = opts.dom ?? window;
     const onWheel = (e: Event) => {
       if (this.mode !== 'third' || !this.enabled) return;
+      // the full map (#mm-full) and the loader overlay use the wheel themselves
+      if ((e.target as Element | null)?.closest?.('#mm-full, #overlay')) return;
       const we = e as WheelEvent;
       const dy = we.deltaMode === 1 ? we.deltaY * 16 : we.deltaY;
       this.zoom(Math.exp(dy * 0.0012));
