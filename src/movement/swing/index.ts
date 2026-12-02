@@ -8,7 +8,7 @@ import { SwingMode, type SwingOptions } from './mode';
  * Web swinging (Phase D2). A lazily loaded chunk: `const { createSwing } = await import('./movement/swing')`.
  * See ARCHITECTURE.md "Movement modes" for the hookup.
  */
-export { AnchorPoints, findAnchor, findZipTarget, scoreAnchor, treeAnchorPoints, type Anchor } from './anchors';
+export { AnchorPoints, findAimedAnchor, findAnchor, findZipTarget, scoreAnchor, treeAnchorPoints, type Anchor } from './anchors';
 export type { ModeContext, ModeInput, MovementMode, PlayerState, PlayerStateSource, RayHit } from './contracts';
 export { SwingFx } from './fx';
 export { SwingMode, type CameraHints, type SwingAnim, type SwingFxSink, type SwingOptions, type SwingPhase } from './mode';

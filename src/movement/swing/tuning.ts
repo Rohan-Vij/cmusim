@@ -66,10 +66,14 @@ export const SWING = {
   spentRelease: 1.2,
 
   /** steering accelerations */
-  swingSteer: 6.5,
+  swingSteer: 13,
+  /** A/D turn the swing's travel plane (rad/s at full input), so steering carves a curve instead of fighting sideDamp */
+  swingTurn: 1.5,
+  /** S on the rope: extra drag (1/s) along the travel direction, a gentle brake */
+  swingBrake: 0.6,
   /** damping (1/s) of sideways velocity across the swing's travel plane */
   sideDamp: 1.6,
-  airSteer: 4,
+  airSteer: 8,
   /** swing assist: tangential push along the travel direction while below cruise speed */
   assist: 3.2,
   cruise: 22,

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { findAnchor, findZipTarget, type Anchor, type AnchorPoints } from './anchors';
+import { findAimedAnchor, findAnchor, findZipTarget, type Anchor, type AnchorPoints } from './anchors';
 import type { ModeContext, ModeInput, MovementMode } from './contracts';
 import { SWING } from './tuning';
 
@@ -153,7 +153,7 @@ export class SwingMode implements MovementMode {
     }
     // held in the air: retry every few frames (≈ SWING.retry at 60 fps) until an anchor comes into reach
     if (sw && (swEdge || (!st.grounded && ++this.wantsCalls % 6 === 0))) {
-      const a = findAnchor(ctx, st.position, st.velocity, input.yaw, this.opts.points, this.anchorBuf);
+      const a = this.aimAnchor(ctx, st.position, st.velocity);
       if (a) { this.pending = { kind: 'web', anchor: a }; return true; }
       if (swEdge) this.opts.onEvent?.('miss', st.position);
     }
@@ -222,7 +222,7 @@ export class SwingMode implements MovementMode {
     if (this.phase === 'firing' && !sw) { this.phase = 'free'; this.phaseT = 0; }
     if ((this.phase === 'free' || this.phase === 'wall') && sw && (swEdge || this.retry <= 0)) {
       this.retry = SWING.retry;
-      const a = findAnchor(ctx, this.pos, this.vel, input.yaw, this.opts.points, this.anchorBuf);
+      const a = this.aimAnchor(ctx, this.pos, this.vel);
       if (a && this.phase === 'wall') {
         // webbing off a wall: kick away from it first so the swing starts clear of the facade
         this.vel.copy(this.wallNormal).multiplyScalar(SWING.wallKick).addScaledVector(this.fwd, 2);
@@ -276,6 +276,16 @@ export class SwingMode implements MovementMode {
   }
 
   // ---------------------------------------------------------------------------------------------------------
+  /** The web goes where the crosshair points when that's a usable anchor; otherwise the auto-aim picks one. */
+  private aimAnchor(ctx: ModeContext, feet: THREE.Vector3, vel: THREE.Vector3): Anchor | null {
+    const p = ctx.input.pitch, y = ctx.input.yaw;
+    _dir.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p));
+    ctx.camera.getWorldPosition(_origin);
+    if (_origin.distanceToSquared(feet) > 15 * 15) _origin.copy(feet).add(_c.set(0, SWING.hand, 0));
+    return findAimedAnchor(ctx, _origin, _dir, feet, this.opts.points, this.anchorBuf)
+      ?? findAnchor(ctx, feet, vel, y, this.opts.points, this.anchorBuf);
+  }
+
   private aimZip(ctx: ModeContext, feet: THREE.Vector3) {
     const p = ctx.input.pitch, y = ctx.input.yaw;
     _dir.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p));
@@ -416,6 +426,17 @@ export class SwingMode implements MovementMode {
       // steering, tangential to the rope
       _b.addScaledVector(_n, -_b.dot(_n));
       _a.addScaledVector(_b, SWING.swingSteer);
+      // A/D turn the travel plane itself, so the swing carves toward the steering side
+      if (Math.abs(input.right) >= 0.2) {
+        const ang = -input.right * SWING.swingTurn * h, c = Math.cos(ang), s = Math.sin(ang);
+        const x = this.swingDir.x, z = this.swingDir.z;
+        this.swingDir.set(x * c - z * s, 0, x * s + z * c).normalize();
+      }
+      // S: a gentle brake along the travel direction
+      if (input.forward < -0.3) {
+        const along = v.x * this.swingDir.x + v.z * this.swingDir.z;
+        if (along > 0) { _a.x -= this.swingDir.x * along * SWING.swingBrake; _a.z -= this.swingDir.z * along * SWING.swingBrake; }
+      }
       // keep the arc in the travel plane: damp sideways drift (unless the player steers sideways)
       if (Math.abs(input.right) < 0.2) {
         const side = v.x * -this.swingDir.z + v.z * this.swingDir.x;

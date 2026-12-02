@@ -143,6 +143,46 @@ export function findAnchor(ctx: Pick<ModeContext, 'raycast'>, feet: THREE.Vector
 }
 
 /**
+ * The anchor under the crosshair, if usable: the aim ray (camera → crosshair) hits geometry (or passes within
+ * AIM_POINT_TOL of a tree-crown point) within reach, above the hand, and the hand can see it. The web goes exactly
+ * where the player points; null (sky, too far, below the hand, blocked) lets the caller fall back to findAnchor.
+ */
+const AIM_POINT_TOL = 2.5; // m from the aim ray for a tree-crown point to count as aimed at
+export function findAimedAnchor(ctx: Pick<ModeContext, 'raycast'>, origin: THREE.Vector3, dir: THREE.Vector3,
+  feet: THREE.Vector3, points?: AnchorPoints | null, out?: Anchor): Anchor | null {
+  const hand = _hand.copy(feet); hand.y += SWING.hand;
+  const hit = ctx.raycast(origin, dir, SWING.rayMax + 15);
+  let p: THREE.Vector3 | null = hit ? hit.point : null;
+  let normal: THREE.Vector3 | null = hit ? hit.normal : null;
+  let kind: Anchor['kind'] = 'surface';
+  if (points) {
+    // a tree crown the ray passes close to, nearer than any geometry hit
+    let bestT = hit ? hit.distance : Infinity;
+    for (const q of points.near(hand.x, hand.z, SWING.rayMax)) {
+      _to.subVectors(q, origin);
+      const t = _to.dot(dir);
+      if (t <= 0 || t >= bestT) continue;
+      if (_to.addScaledVector(dir, -t).length() > AIM_POINT_TOL) continue;
+      bestT = t; p = q; normal = null; kind = 'point';
+    }
+  }
+  if (!p) return null;
+  const d = p.distanceTo(hand);
+  if (d < SWING.minAnchorDist || d > SWING.rayMax || p.y - hand.y < SWING.minAnchorRise) return null;
+  // the hand must see it (the camera can see past a corner the hand can't)
+  _dir.subVectors(p, hand).divideScalar(d);
+  const block = ctx.raycast(hand, _dir, d - 0.6);
+  if (block) return null;
+  const res = out ?? { point: new THREE.Vector3(), normal: new THREE.Vector3(), distance: 0, score: 0, kind: 'surface' };
+  res.point.copy(p);
+  if (normal) res.normal.copy(normal); else res.normal.set(0, 1, 0);
+  res.distance = d;
+  res.score = 1;
+  res.kind = kind;
+  return res;
+}
+
+/**
  * Web-zip target along the aim ray (camera → crosshair). A wall hit near its top becomes a perch on the roof
  * edge above it. Returns the feet position to arrive at and whether it is a perch (land there).
  */
