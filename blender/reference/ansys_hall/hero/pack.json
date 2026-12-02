@@ -1,0 +1,87 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ansys_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ansys_hall.glb",
+ "inputKb": 687,
+ "kb": 189.3,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 5556,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Glass",
+  "MAT_GlassRail",
+  "MAT_GreenRoof",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_Paving",
+  "MAT_RoofMembrane",
+  "MAT_TerraCottaBaguette"
+ ],
+ "input_": {
+  "nodes": 69,
+  "meshes": 69,
+  "primitives": 106,
+  "tris": 5556,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_ANSYS_HALL": {
+   "role": "collider",
+   "tris": 3638,
+   "primitives": 1
+  },
+  "SHADOW_ANSYS_HALL": {
+   "role": "shadow",
+   "tris": 516,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "^^Carnegie Mellon University\nANSYS HALL"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 58,
+  "punched": 94
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5556,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5556,
+   "was": 5556,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ANSYS_HALL",
+   "value": 516,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ANSYS_HALL",
+   "value": 3638,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

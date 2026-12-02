@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ansys_hall.raw.glb",
+ "objects": 70,
+ "triangles": 5566,
+ "materials": 9,
+ "proxies": {
+  "SHADOW_ANSYS_HALL": {
+   "name": "SHADOW_ANSYS_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 516,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 516,
+   "ok": true
+  },
+  "COLLIDER_ANSYS_HALL": {
+   "name": "COLLIDER_ANSYS_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 70,
+   "usedObjects": 70,
+   "boxedObjects": 0,
+   "parts": 490,
+   "reliefParts": 333,
+   "droppedFaces": 951,
+   "trisAfterRelief": 3638,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3638,
+   "tris": 3638,
+   "ok": true
+  }
+ },
+ "kb": 687.0,
+ "ok": true,
+ "slug": "ansys_hall",
+ "command": "export"
+}

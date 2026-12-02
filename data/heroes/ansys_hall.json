@@ -1,0 +1,54 @@
+{
+  "slug": "ansys_hall",
+  "osm": "way/1001941217",
+  "name": "ANSYS Hall",
+  "model": "models/ansys_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "maker-court",
+      "x": -125.5,
+      "y": -325.3,
+      "heading": 114,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Maker Court looking ESE at the west face: glazed high bay with its sectional door, the buff box with two two-storey slots, the full-height glass strip, the baguette-screened prow bay and the lettered buff block"
+    },
+    {
+      "name": "court-stair",
+      "x": -114.2,
+      "y": -310.8,
+      "heading": 138,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Court NW of the stair looking SE: the 19-riser stair up to the walkway, the north deck box and high-bay glazing, the deck rails"
+    },
+    {
+      "name": "prow-sw",
+      "x": -128.3,
+      "y": -350.5,
+      "heading": 69,
+      "pitch": 15,
+      "alt": 0,
+      "note": "SW of the prow looking ENE: terra-cotta baguette bands over the clear vision bands, the screen above the roof, the CMU / ANSYS HALL lettering and the side door"
+    }
+  ],
+  "metrics": {
+    "iou": 0.5826,
+    "roofMedian": 0.03,
+    "tris": 5556,
+    "calls": 9,
+    "kb": 189.3,
+    "iouWaiver": "lidar-only cells are the modelled neighbours inside the 6 m buffer of the oversized OSM outline: Hamerschlag arcade band/Mall plaza, Porter terrace base, Porter north link strip and pavilion (src/iou_cells.py: ANSYS-only tolerant IoU 0.999); roof median 0.03 m, p95 0.19 m, 0 model-only cells"
+  },
+  "sources": [
+    "https://www.bcj.com/projects/carnegie-mellon-university-ansys-hall-and-undergraduate-maker-center",
+    "https://metropolismag.com/projects/carnegie-mellon-ansys-hall-bcj/",
+    "https://www.cmu.edu/cdfd/buildings/ansys/index.html",
+    "https://www.cmu.edu/news/stories/archives/2018/november/topping-off-ansys-hall.html",
+    "https://www.architectmagazine.com/?p=272421",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Hand-built hero: ANSYS Hall (Bohlin Cywinski Jackson, 2019), the College of Engineering maker building wedged between Hamerschlag, Porter and Scaife. Four-storey buff masonry block with Hornbostel-style relief, a west glass prow screened by terra-cotta baguettes, a glass top storey under a thin eave, and north of it a one-storey high bay whose roof is the Mall-level deck (planter, glass rails, a deck-level bridge) over an east-west walkway at 11.5 that climbs from the Maker Court by a 19-riser stair. Massing fitted to the 2024 USGS lidar. The OSM outline is ~5-7 m east of the real west wall and reaches into Porter and Hamerschlag; the IoU gate is waived because every lidar-only cell belongs to those neighbour heroes. Integrate: SIGN_1 wants dark letters in data/signs.json: \"ansys_hall\": {\"SIGN_1\": {\"style\": {\"font\": \"sans\", \"colour\": \"#3b3936\", \"background\": \"none\", \"align\": \"left\"}}}."
+}

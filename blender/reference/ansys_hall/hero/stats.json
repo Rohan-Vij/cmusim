@@ -1,0 +1,103 @@
+{
+ "slug": "ansys_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\ansys_hall.blend",
+ "collection": "ANSYS_HALL",
+ "children": [
+  "ANSYS_HALL_MASSING",
+  "ANSYS_HALL_FACADE_W",
+  "ANSYS_HALL_MULLION_DETAIL",
+  "ANSYS_HALL_BAGUETTE_DETAIL",
+  "ANSYS_HALL_FACADE_S",
+  "ANSYS_HALL_FACADE_N",
+  "ANSYS_HALL_FACADE_E",
+  "ANSYS_HALL_ROOFS",
+  "ANSYS_HALL_FENCE_DETAIL",
+  "ANSYS_HALL_RAIL_DETAIL",
+  "ANSYS_HALL_BRICK_DETAIL",
+  "ANSYS_HALL_PLANT_DETAIL"
+ ],
+ "objects": 70,
+ "meshObjects": 70,
+ "triangles": 5566,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Glass",
+  "MAT_GlassRail",
+  "MAT_GreenRoof",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_Paving",
+  "MAT_RoofMembrane",
+  "MAT_TerraCottaBaguette"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassRail"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_ANSYS_HALL": {
+   "name": "SHADOW_ANSYS_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 516,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 516,
+   "ok": true
+  },
+  "COLLIDER_ANSYS_HALL": {
+   "name": "COLLIDER_ANSYS_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 70,
+   "usedObjects": 70,
+   "boxedObjects": 0,
+   "parts": 490,
+   "reliefParts": 333,
+   "droppedFaces": 951,
+   "trisAfterRelief": 3638,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3638,
+   "tris": 3638,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 5566,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ANSYS_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_ANSYS_HALL": {
+   "value": 516,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ANSYS_HALL": {
+   "value": 3638,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
