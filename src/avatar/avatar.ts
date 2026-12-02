@@ -223,6 +223,8 @@ export class Avatar implements AvatarInstance {
         m.receiveShadow = true;
         m.userData.collider = false;
         m.userData.shadowCascade = 'near';
+        // SkinnedMesh culls with its own sphere (computed once from the first pose): make it cover every clip
+        m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.35);
       }
       const b = o as THREE.Bone;
       if (b.isBone && b.name === 'head') this.head = b;
