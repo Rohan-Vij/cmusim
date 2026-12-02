@@ -67,6 +67,9 @@ Order follows dependencies. D1 runs first, in parallel worktrees (`tools/workflo
 - In front of the Morewood E-Tower on Forbes (~165, -22) an unnamed OSM building way/1001793197 renders as a plain ~3 m
   procedural box. Check imagery: if it is part of the E-Tower (UHS vestibule/ramp enclosure), model it in the E-Tower hero
   and add it to hideProcedural; if it is a separate structure, give it a proper override (height/colour/roof).
+- Walking to the Sky: its 9 base uplights don't glow at night (archLighting only lights building footprints). Add
+  standalone-sculpture lighting (an emissive light ring plus a pooled spot/point light up the tube) in src/render. Also
+  regenerate public/data/buildings.json so the sculpture's note and metrics match e905b4d (the next hero integration does it).
 - main.ts uses deprecated THREE.Clock (switch to THREE.Timer). Production hook for characters is documented only, not coded.
 
 ## Known gaps / ideas
