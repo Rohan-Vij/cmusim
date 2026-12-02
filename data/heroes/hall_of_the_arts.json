@@ -1,0 +1,53 @@
+{
+  "slug": "hall_of_the_arts",
+  "osm": "way/1002857138",
+  "name": "Hall of the Arts",
+  "model": "models/hall_of_the_arts.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "frew-st-sw",
+      "x": 204.1,
+      "y": -481.4,
+      "heading": 75,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Frew St looking ENE: the grey metal-panel 2008 addition on its columns and glazed undercroft lobby, then the cream-brick Frew St front with 12 bays of 3-light windows"
+    },
+    {
+      "name": "tech-frew-se",
+      "x": 279.3,
+      "y": -494.4,
+      "heading": 339,
+      "pitch": 15,
+      "alt": 0,
+      "note": "Tech St / Frew St corner looking NNW: the five-storey stair tower with its louvres and the Carnegie Mellon University / HALL OF THE ARTS lettering, and the Tech St lobby under its deep flat canopy"
+    },
+    {
+      "name": "peace-garden-west",
+      "x": 202.7,
+      "y": -447.9,
+      "heading": 139,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Peace Garden looking SE: the west wing's punched windows, the full-height glazed slot, and the addition's west face with punched windows and the finned clerestory band"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8245,
+    "roofMedian": 0.036,
+    "tris": 11572,
+    "calls": 13,
+    "kb": 366.2,
+    "iouWaiver": "Posner Hall abuts the north/east sides inside the 6 m verify buffer, plus Frew St and courtyard trees; 0 model-only cells, residual median 0.04 m"
+  },
+  "sources": [
+    "https://www.gbbn.com/work/carnegie-mellon-university-posner-hall-of-the-arts-renovation/",
+    "https://digitalcollections.library.cmu.edu/node/91424",
+    "https://digitalcollections.library.cmu.edu/node/91429",
+    "https://www.cmu.edu/cdfd/process/drc/20-years-drc-collection.pdf",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Hand-built: the Hall of the Arts, built as the GSIA building (dedicated 1952; later the Tepper School of Business) and gut-renovated by GBBN (Posner + Hall of the Arts, about 2021). It has a cream-brick bar along Frew St with a five-storey stair tower at Tech St, a Tech St entrance lobby under a deep flat canopy, a west wing on the Peace Garden, a blue-panelled north wing on Kraus Campo, an open courtyard, and the grey metal-panel west entry addition (2008) on columns at the west end of the Frew St front. Massing fitted to the 2024 USGS lidar: roof median 0.04 m, 0 model-only cells. The tolerant IoU gate is waived because Posner Hall (way/27591241, a separate building) abuts the north and east sides inside the verify band, and the Frew St and courtyard trees fall in it too. SIGN_1 may need a style in data/signs.json (dark sans, left-aligned, no background)."
+}

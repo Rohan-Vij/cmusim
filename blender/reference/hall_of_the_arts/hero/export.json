@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hall_of_the_arts.raw.glb",
+ "objects": 96,
+ "triangles": 11592,
+ "materials": 13,
+ "proxies": {
+  "SHADOW_HALL_OF_THE_ARTS": {
+   "name": "SHADOW_HALL_OF_THE_ARTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 21,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 248,
+   "usedObjects": 21,
+   "boxedObjects": 0,
+   "tris": 248,
+   "ok": true
+  },
+  "COLLIDER_HALL_OF_THE_ARTS": {
+   "name": "COLLIDER_HALL_OF_THE_ARTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 96,
+   "usedObjects": 96,
+   "boxedObjects": 0,
+   "parts": 1034,
+   "reliefParts": 680,
+   "droppedFaces": 1466,
+   "trisAfterRelief": 8451,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8451,
+   "tris": 8451,
+   "ok": true
+  }
+ },
+ "kb": 1307.8,
+ "ok": true,
+ "slug": "hall_of_the_arts",
+ "command": "export"
+}
