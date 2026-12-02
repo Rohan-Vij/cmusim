@@ -1,0 +1,89 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\baker_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\baker_hall.glb",
+ "inputKb": 3365.4,
+ "kb": 949.6,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 32000,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_CorniceGreen",
+  "MAT_DoorGreen",
+  "MAT_FrameTerracotta",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_SeamRoofGrey",
+  "MAT_Soffit",
+  "MAT_TerraCottaBand",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 205,
+  "meshes": 166,
+  "primitives": 694,
+  "tris": 32000,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_BAKER_HALL": {
+   "role": "collider",
+   "tris": 15295,
+   "primitives": 1
+  },
+  "SHADOW_BAKER_HALL": {
+   "role": "shadow",
+   "tris": 988,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Baker Hall"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 125,
+  "punched": 2668
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 32000,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 32000,
+   "was": 32000,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_BAKER_HALL",
+   "value": 988,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_BAKER_HALL",
+   "value": 15295,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
