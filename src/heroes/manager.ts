@@ -12,7 +12,8 @@ import { buildLod0, buildProxies } from './proxies';
  * Per hero, a HeroLOD named model:<osmId> positioned at the hero's base centre:
  *   level 0  LOD0 group (merged by library material, ≤ 6-8 meshes), streamed in within streamIn of the
  *            camera and disposed (geometry only; materials are shared) beyond streamOut
- *   level 1  LOD1 shell (the shadow-proxy geometry, one draw) beyond heroLod1, or while LOD0 is absent
+ *   level 1  LOD1 shell (the visual geometry in the glb's colours, thin parts dropped when large; one draw)
+ *            beyond heroLod1, and always while LOD0 is absent or streaming in, so a hero is never missing
  *   child    shadow proxy on layer 3 (the sun's shadow camera only), always resident
  *   child    collision proxy (invisible) when the glb has COLLIDER_ / SHADOW_ nodes
  * Distances are measured to the hero's bounding box, not its centre (heroes are 100+ m long).
@@ -91,6 +92,8 @@ export interface Hero {
   loading: boolean;
   hooks: MeshHook[];
   shellTris: number;
+  /** triangles of the shell before thin parts were dropped (the opaque visual merge) */
+  shellFullTris: number;
 }
 
 const _cam = new THREE.Vector3();
@@ -166,7 +169,7 @@ export class HeroManager {
     root.userData.cmUpdate = (camera: THREE.Camera) => this.update(camera);
     root.updateMatrixWorld(true);
 
-    const hero: Hero = { building, root, url, box, origin, resident: false, loading: false, hooks: [], shellTris: proxies.triangles };
+    const hero: Hero = { building, root, url, box, origin, resident: false, loading: false, hooks: [], shellTris: proxies.triangles, shellFullTris: proxies.fullTriangles };
     root.onLodUpdate = (camera) => this.update(camera);
     const spawn = opts.spawn;
     const eager = opts.eager ?? (spawn ? this.distanceXZ(box, spawn.x, -spawn.y) < this.dist.streamIn : true);
@@ -302,11 +305,13 @@ export class HeroManager {
   }
 
   stats() {
-    let residentLod0 = 0, tris = 0, calls = 0, meshesPerHero = 0;
+    let residentLod0 = 0, tris = 0, calls = 0, meshesPerHero = 0, shells = 0, shellTris = 0;
     for (const h of this.heroes) {
       if (h.resident) residentLod0++;
+      shellTris += h.shellTris;
       const lv = h.root.levels;
       const showing = lv[0].object.visible && lv[0].object.children.length ? lv[0].object : lv[1].object;
+      if (showing === lv[1].object) shells++;
       let meshes = 0;
       showing.traverse((o) => {
         const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;
@@ -317,7 +322,7 @@ export class HeroManager {
       meshesPerHero = Math.max(meshesPerHero, meshes);
       calls += meshes + 1; // + the shadow proxy (once per cascade it falls in)
     }
-    return { heroes: this.heroes.length, residentLod0, meshesPerHero, tris: Math.round(tris), calls, inflight: this.inflight, quality: this.quality, ...this.dist };
+    return { heroes: this.heroes.length, residentLod0, shells, shellTris, meshesPerHero, tris: Math.round(tris), calls, inflight: this.inflight, quality: this.quality, ...this.dist };
   }
 
   /** C2: the sun's shadow camera must see layer 3 (shadow proxies). Idempotent; render-core does it too. */

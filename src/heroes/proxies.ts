@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { attrView, copyPositions } from '../physics/colliders';
 import { GLASS_ID_ATTRIBUTE, nodeRole, SHADOW_PROXY_LAYER } from './conventions';
-import { classFor, resolveMaterial, shellClass, type MergeClass } from './materialLibrary';
+import { classFor, resolveMaterial, shellClass, type MergeClass, type Resolved } from './materialLibrary';
 
 /**
  * Geometry side of a hero building:
@@ -10,7 +10,10 @@ import { classFor, resolveMaterial, shellClass, type MergeClass } from './materi
  *    source table in userData.sources ({node, material, start, count} in triangles).
  *  - shadow proxy: the SHADOW_ node if the glb has one, else every triangle merged into one mesh. It is
  *    on layer 3 only (seen by the sun's shadow camera, never by the main camera), castShadow = true.
- *  - LOD1 shell: the same proxy geometry on layer 0 with the shared facade material.
+ *  - LOD1 shell: the VISUAL geometry in one draw with the shared vertex-coloured facade material (glb
+ *    colours and roughness / metalness per vertex, so a far hero keeps its facade colours and dark glass).
+ *    Above SHELL_BUDGET triangles its thin parts are dropped (dropThin). Never the SHADOW_ node: that
+ *    has no material, so a shell made from it renders as a white box.
  *  - collision: the COLLIDER_ node if present; else the full-detail merge (the shell when it is one).
  * All positions are relative to the hero origin (the LOD's position).
  */
@@ -52,11 +55,16 @@ export function collectItems(scene: THREE.Object3D, origin: THREE.Vector3) {
 
 const _n = new THREE.Matrix3();
 
+/** Per-vertex surface of a source material in a merged mesh (colour, roughness, metalness). */
+export interface Look { colour: THREE.Color; roughness: number; metalness: number }
+const asIs = (r: Resolved): Look => r;
+
 /**
  * Merge items into one indexed geometry. `cls` decides the extra attributes: vertex colour (+alpha),
- * per-vertex roughness/metalness (cmRM), uv; null = positions only (collision).
+ * per-vertex roughness/metalness (cmRM), uv; null = positions only (collision). `look` may restyle a
+ * source material for this merge (the LOD1 shell tints its glazing).
  */
-export function bake(items: Item[], cls: MergeClass | null): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
+export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) => Look = asIs): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
   // vertex windows per item (whole geometry, or the vertices a group references)
   const win = items.map((it) => {
     const g = it.mesh.geometry, idx = g.index;
@@ -107,15 +115,16 @@ export function bake(items: Item[], cls: MergeClass | null): { geometry: THREE.B
       } else needNormals = true;
     }
     const r = cls ? resolveMaterial(it.material) : null;
-    if (colour && r) {
-      const c = r.colour, w = cls!.alpha ? 4 : 3;
+    const l = r ? look(r) : null;
+    if (colour && r && l) {
+      const c = l.colour, w = cls!.alpha ? 4 : 3;
       for (let k = 0, o = vo * w; k < n; k++, o += w) {
         colour[o] = c.r; colour[o + 1] = c.g; colour[o + 2] = c.b;
         if (w === 4) colour[o + 3] = r.material.transparent ? r.opacity : 1;
       }
     }
-    if (rm && r) {
-      for (let k = 0, o = vo * 2; k < n; k++, o += 2) { rm[o] = r.roughness; rm[o + 1] = r.metalness; }
+    if (rm && l) {
+      for (let k = 0, o = vo * 2; k < n; k++, o += 2) { rm[o] = l.roughness; rm[o + 1] = l.metalness; }
     }
     if (uv) {
       const u = g.getAttribute('uv') as THREE.BufferAttribute | undefined;
@@ -214,12 +223,61 @@ export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: stri
   return { group, signs: signList };
 }
 
+/**
+ * LOD1 shell budget (triangles). Above it, thin parts (mullions, frames, louvre blades, rails) are dropped from
+ * the shell, coarser and coarser (SHELL_THIN, metres of middle extent), until it fits or the steps run out.
+ * The shell only shows beyond heroLod1 (120-300 m by preset), where a 0.3 m bar is about two pixels.
+ */
+export const SHELL_BUDGET = 16000;
+const SHELL_THIN = [0.3, 0.6];
+/** glazing more transparent than this (glass rails) stays out of the shell, which is opaque */
+const SHELL_MIN_OPACITY = 0.6;
+/** the dark blue-grey that see-through glazing reads as from far away (LOD0's glass is dark and reflective) */
+const SHELL_GLASS = new THREE.Color(0.07, 0.1, 0.14);
+const SHELL_GLASS_MAX = 0.16;
+const shellLooks = new WeakMap<Resolved, Look>();
+
+/**
+ * The LOD1 shell's surface for a source material. The shell draws with the facade program, which has no
+ * glass response (stronger F0, near-mirror roughness), so open and atrium glazing is tinted towards dark
+ * blue-grey (luminance at most SHELL_GLASS_MAX) and kept glossy: it reads as glass, never as a white panel.
+ * Spandrels (opaque panels) and everything else keep the glb's colour.
+ */
+function shellLook(r: Resolved): Look {
+  if (r.kind !== 'glass' || r.role === 'spandrel') return r;
+  let l = shellLooks.get(r);
+  if (!l) {
+    const c = r.colour.clone();
+    const lum = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+    if (lum > SHELL_GLASS_MAX) c.multiplyScalar(SHELL_GLASS_MAX / lum);
+    c.lerp(SHELL_GLASS, 0.5);
+    l = { colour: c, roughness: 0.12, metalness: 0.1 };
+    shellLooks.set(r, l);
+  }
+  return l;
+}
+
 /** Shadow proxy (layer 3), LOD1 shell (layer 0) and, when needed, a separate collision mesh. */
 export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: string) {
   const { visual, shadow, collider } = collectItems(scene, origin);
   const shell = shellClass();
   const fromNode = shadow.length > 0;
-  const { geometry, sources } = bake(fromNode ? shadow : visual, shell);
+
+  // LOD1 shell: the visual geometry with its real colours, thinned when large
+  const shellItems = visual.filter((it) => {
+    const r = resolveMaterial(it.material);
+    return !(r.material.transparent && r.opacity < SHELL_MIN_OPACITY);
+  });
+  const full = bake(shellItems.length ? shellItems : visual, shell, shellLook);
+  const glazing = (shellItems.length ? shellItems : visual).map((it) => resolveMaterial(it.material).kind === 'glass');
+  let { geometry, sources } = full;
+  for (const thin of SHELL_THIN) {
+    if (geometry.index!.count / 3 <= SHELL_BUDGET) break;
+    ({ geometry, sources } = dropThin(full.geometry, full.sources, glazing, thin));
+  }
+  const fullTriangles = full.geometry.index!.count / 3;
+  /** the shell is exactly the full visual merge (pre-kit heroes then use it for shadow and collision too) */
+  const shellIsFull = geometry === full.geometry && shellItems.length === visual.length;
 
   const shellMesh = new THREE.Mesh(geometry, shell.material);
   shellMesh.name = `shell:${id}`;
@@ -228,7 +286,10 @@ export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: s
   shellMesh.userData.sources = sources;
   freeze(shellMesh);
 
-  const shadowMesh = new THREE.Mesh(geometry, shell.material);
+  // shadow: the SHADOW_ node; else every visual triangle (positions only, unless the shell already is that)
+  const fullPositions = !fromNode && !shellIsFull ? bake(visual, null).geometry : null;
+  const shadowGeometry = fromNode ? bake(shadow, null).geometry : fullPositions ?? geometry;
+  const shadowMesh = new THREE.Mesh(shadowGeometry, shell.material);
   shadowMesh.name = `shadow:${id}`;
   shadowMesh.layers.set(SHADOW_PROXY_LAYER);
   shadowMesh.castShadow = true;
@@ -238,8 +299,8 @@ export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: s
 
   // collision: COLLIDER_ node, else the full-detail geometry (the shell itself when it is the full merge)
   let colliderMesh: THREE.Mesh | null = null;
-  if (collider.length || fromNode) {
-    const { geometry: cg } = bake(collider.length ? collider : visual, null);
+  if (collider.length || !shellIsFull) {
+    const cg = collider.length ? bake(collider, null).geometry : fullPositions ?? bake(visual, null).geometry;
     colliderMesh = new THREE.Mesh(cg, shell.material);
     colliderMesh.name = `collider:${id}`;
     colliderMesh.visible = false;
@@ -249,5 +310,128 @@ export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: s
   } else {
     shellMesh.userData.collider = 'proxy';
   }
-  return { shell: shellMesh, shadow: shadowMesh, collider: colliderMesh, triangles: geometry.index!.count / 3 };
+  return {
+    shell: shellMesh, shadow: shadowMesh, collider: colliderMesh,
+    triangles: geometry.index!.count / 3, fullTriangles,
+  };
 }
+
+/**
+ * Drop thin details from a merged shell: per source range (one glb material), triangles are grouped into
+ * connected parts (vertices welded by position to 1 cm, so a flat-shaded box is one part); a part whose
+ * middle principal extent (2 sigma of its vertices) is under `thin` metres is a stick or a speck
+ * (mullions, frames, louvre blades, rails) and is dropped unless its range is glazing (`keep[i]`), so walls,
+ * roofs and glass stay whole. Returns a compacted copy, or the input when nothing is dropped.
+ */
+export function dropThin(geometry: THREE.BufferGeometry, sources: SourceRange[], keep: boolean[], thin: number) {
+  const pos = geometry.getAttribute('position').array as Float32Array;
+  const index = geometry.index!.array;
+  const triKeep = new Uint8Array(index.length / 3).fill(1);
+  const parent = new Int32Array(pos.length / 3);
+  const weld = new Map<number, number>();
+  const find = (v: number) => { while (parent[v] !== v) { parent[v] = parent[parent[v]]; v = parent[v]; } return v; };
+  let dropped = 0;
+  sources.forEach((s, i) => {
+    if (keep[i] || s.count === 0) return;
+    const t0 = s.start, t1 = s.start + s.count;
+    // vertex window of this range
+    let v0 = Infinity, v1 = -1;
+    for (let k = t0 * 3; k < t1 * 3; k++) { const v = index[k]; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+    weld.clear();
+    for (let v = v0; v <= v1; v++) {
+      // 1 cm cells, ±327 m around the hero origin: 16 bits per axis, exact in a double
+      const key = cell(pos[v * 3]) + cell(pos[v * 3 + 1]) * 65536 + cell(pos[v * 3 + 2]) * 4294967296;
+      const w = weld.get(key);
+      parent[v] = w ?? v;
+      if (w === undefined) weld.set(key, v);
+    }
+    for (let k = t0 * 3; k < t1 * 3; k += 3) {
+      const a = find(index[k]), b = find(index[k + 1]), c = find(index[k + 2]);
+      if (b !== a) parent[b] = a;
+      if (c !== a && find(c) !== a) parent[find(c)] = a;
+    }
+    // per part: vertex count, mean, second moments
+    const acc = new Map<number, Float64Array>();
+    for (let v = v0; v <= v1; v++) {
+      const r = find(v);
+      let m = acc.get(r);
+      if (!m) acc.set(r, (m = new Float64Array(10)));
+      const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+      m[0]++; m[1] += x; m[2] += y; m[3] += z;
+      m[4] += x * x; m[5] += y * y; m[6] += z * z; m[7] += x * y; m[8] += x * z; m[9] += y * z;
+    }
+    const thinPart = new Map<number, boolean>();
+    for (const [r, m] of acc) thinPart.set(r, middleExtent(m) < thin);
+    for (let k = t0 * 3, t = t0; k < t1 * 3; k += 3, t++) {
+      if (thinPart.get(find(index[k]))) { triKeep[t] = 0; dropped++; }
+    }
+  });
+  if (!dropped) return { geometry, sources };
+  return compact(geometry, sources, triKeep);
+}
+
+/** 2 sigma along the middle principal axis of a point set given as [n, Σx, Σy, Σz, Σxx, Σyy, Σzz, Σxy, Σxz, Σyz]. */
+function middleExtent(m: Float64Array): number {
+  const n = m[0];
+  const mx = m[1] / n, my = m[2] / n, mz = m[3] / n;
+  const a = m[4] / n - mx * mx, d = m[5] / n - my * my, f = m[6] / n - mz * mz;
+  const b = m[7] / n - mx * my, c = m[8] / n - mx * mz, e = m[9] / n - my * mz;
+  // eigenvalues of [[a b c] [b d e] [c e f]] (symmetric): trigonometric solution
+  const p1 = b * b + c * c + e * e;
+  const tr = (a + d + f) / 3;
+  let l1: number, l2: number, l3: number;
+  if (p1 < 1e-12) {
+    [l3, l2, l1] = [a, d, f].sort((x, y) => x - y);
+  } else {
+    const p2 = (a - tr) ** 2 + (d - tr) ** 2 + (f - tr) ** 2 + 2 * p1;
+    const p = Math.sqrt(p2 / 6);
+    const A = (a - tr) / p, D = (d - tr) / p, F = (f - tr) / p, B = b / p, C = c / p, E = e / p;
+    const r = Math.max(-1, Math.min(1, (A * (D * F - E * E) - B * (B * F - E * C) + C * (B * E - D * C)) / 2));
+    const phi = Math.acos(r) / 3;
+    l1 = tr + 2 * p * Math.cos(phi);
+    l3 = tr + 2 * p * Math.cos(phi + (2 * Math.PI) / 3);
+    l2 = 3 * tr - l1 - l3;
+  }
+  void l1; void l3;
+  return 2 * Math.sqrt(Math.max(l2, 0));
+}
+
+/** Copy of an indexed geometry with only the kept triangles (and the vertices they use); sources re-ranged. */
+function compact(geometry: THREE.BufferGeometry, sources: SourceRange[], triKeep: Uint8Array) {
+  const index = geometry.index!.array;
+  const nv = geometry.getAttribute('position').count;
+  const remap = new Int32Array(nv).fill(-1);
+  let verts = 0, tris = 0;
+  for (let t = 0; t < triKeep.length; t++) {
+    if (!triKeep[t]) continue;
+    tris++;
+    for (let k = t * 3; k < t * 3 + 3; k++) if (remap[index[k]] < 0) remap[index[k]] = verts++;
+  }
+  const out = new THREE.BufferGeometry();
+  for (const [name, attr] of Object.entries(geometry.attributes) as [string, THREE.BufferAttribute][]) {
+    const w = attr.itemSize, src = attr.array as Float32Array;
+    const dst = new Float32Array(verts * w);
+    for (let v = 0; v < nv; v++) {
+      const r = remap[v];
+      if (r >= 0) for (let k = 0; k < w; k++) dst[r * w + k] = src[v * w + k];
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(dst, w));
+  }
+  const idx = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
+  const ranges: SourceRange[] = [];
+  let o = 0;
+  for (const s of sources) {
+    const start = o / 3;
+    for (let t = s.start; t < s.start + s.count; t++) {
+      if (!triKeep[t]) continue;
+      idx[o++] = remap[index[t * 3]]; idx[o++] = remap[index[t * 3 + 1]]; idx[o++] = remap[index[t * 3 + 2]];
+    }
+    if (o / 3 > start) ranges.push({ ...s, start, count: o / 3 - start });
+  }
+  out.setIndex(new THREE.BufferAttribute(idx, 1));
+  out.computeBoundingBox();
+  out.computeBoundingSphere();
+  return { geometry: out, sources: ranges };
+}
+
+const cell = (v: number) => Math.min(65535, Math.max(0, Math.round(v * 100) + 32768));
