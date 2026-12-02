@@ -1,0 +1,52 @@
+{
+  "slug": "scaife_hall",
+  "osm": "way/27550292",
+  "name": "Scaife Hall",
+  "model": "models/scaife_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "frew-st-courtyard",
+      "x": -154.9,
+      "y": -382.2,
+      "heading": 16,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Frew St courtyard looking NNE: the bar's finned south face, the glazed connector at the tower, and the open undercroft and portal with the café box, through to the plaza"
+    },
+    {
+      "name": "frew-st-tower-se",
+      "x": -165.7,
+      "y": -402.1,
+      "heading": 342,
+      "pitch": 18,
+      "alt": 0,
+      "note": "Frew St at the tower's SE corner: angled champagne panels with bronze floor ledges, the Carnegie Mellon University / SCAIFE HALL sign, and the east curtain wall"
+    },
+    {
+      "name": "plaza-north",
+      "x": -165.4,
+      "y": -327.3,
+      "heading": 196,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Plaza on the plinth roof looking SSW: the bar's north face and lobby doors, the tower's finned north wall and the black-brick plinth edge"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9582,
+    "roofMedian": 0.07,
+    "tris": 6944,
+    "calls": 14,
+    "kb": 241.9
+  },
+  "sources": [
+    "https://www.architecturalrecord.com/articles/17815-kierantimberlakes-partially-buried-scaife-hall-revitalizes-a-neglected-corner-of-carnegie-mellons-campus",
+    "https://www.cmu.edu/cdfd/buildings/scaife/index.html",
+    "https://www.cmu.edu/news/stories/archives/2023/november/cmu-celebrates-alan-magee-scaife-hall-grand-opening",
+    "https://aiaphiladelphia.org/news/context-winter-2025/1318/1318-Design-Profile-Alan-Magee-Scaife-Hall-Of-Engineering-At-Carnegie-Mellon-University",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Hand-built: Alan Magee Scaife Hall of Engineering (KieranTimberlake, opened Nov 2023), which replaced the 1962 Scaife Hall (OSM way/27550292 still traces the demolished building). It has three volumes: a black-brick plinth dug into the Junction Hollow slope whose roof is the plaza, a two-storey champagne-aluminium bar lifted over an open undercroft and the emergency portal, and a four-storey finned tower with unitized curtain walls on its east and north faces. Massing fitted to the 2024 USGS lidar. The tolerant IoU target miss comes from trees on the hollow slope and in the courtyard, plus Porter Hall's west wing inside the verify band."
+}

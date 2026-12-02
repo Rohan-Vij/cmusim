@@ -1,0 +1,92 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scaife_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scaife_hall.glb",
+ "inputKb": 878,
+ "kb": 241.9,
+ "meshes": 8,
+ "primitives": 14,
+ "tris": 6944,
+ "materials": 14,
+ "materialNames": [
+  "MAT_AluminiumChampagne",
+  "MAT_Concrete",
+  "MAT_DarkBrick",
+  "MAT_DarkPanel",
+  "MAT_Glass",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_GreenRoof",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlass",
+  "MAT_WoodCladding"
+ ],
+ "input_": {
+  "nodes": 61,
+  "meshes": 61,
+  "primitives": 136,
+  "tris": 6944,
+  "materials": 14
+ },
+ "proxies": {
+  "COLLIDER_SCAIFE_HALL": {
+   "role": "collider",
+   "tris": 5343,
+   "primitives": 1
+  },
+  "SHADOW_SCAIFE_HALL": {
+   "role": "shadow",
+   "tris": 316,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "^Carnegie Mellon University\nSCAIFE HALL"
+  }
+ ],
+ "glassId": {
+  "prims": 4,
+  "open": 68,
+  "punched": 368
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6944,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 14,
+   "was": 14,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6944,
+   "was": 6944,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_SCAIFE_HALL",
+   "value": 316,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_SCAIFE_HALL",
+   "value": 5343,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

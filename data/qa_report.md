@@ -266,6 +266,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 ## Hand-built models
 
 - Porter Hall: `models/porter_hall.glb` (hero `porter_hall`: {"iou": 0.8691, "roofMedian": 0.113, "tris": 26578, "calls": 11, "kb": 718.3, "iouWaiver": "lidar-only cells are Baker Hall's taller block east of the shared party wall (u 68.35; the OSM outline overlaps it by 8 m), ANSYS Hall and tree crowns (north service yard, the court between Porter's east wing and Baker); Porter-only IoU ~0.99 (src/iou_cells.py), model-only cells 0"})
+- Scaife Hall: `models/scaife_hall.glb` (hero `scaife_hall`: {"iou": 0.9582, "roofMedian": 0.07, "tris": 6944, "calls": 14, "kb": 241.9})
 - Hamerschlag Hall: `models/hamerschlag_hall.glb` (hero `hamerschlag_hall`: {"iou": 0.9484, "roofMedian": 0.118, "tris": 28335, "calls": 15, "kb": 745.3, "iouWaiver": "neighbours in the 6 m buffer: Scott Hall pavilion + bridge, ANSYS Hall deck, Roberts Hall link, site stairs (src/iou_cells.py; endorsed in REVIEW.md)"})
 - Newell-Simon Hall: `models/newell_simon.glb` (hero `newell_simon`: {"iou": 0.8618, "roofMedian": 0.149, "tris": 28533, "calls": 16, "kb": 668.6})
 - Hunt Library: `models/hunt_library.glb` (hero `hunt_library`: {"iou": 0.8861, "roofMedian": 0.092, "tris": 8184, "calls": 8, "kb": 268.8, "iouWaiver": "lidar-only cells are trees and shrubs outside the cap outline (west shrub mound, Frew St tree line, NE crown, east-end trees); the building outline itself fits"})

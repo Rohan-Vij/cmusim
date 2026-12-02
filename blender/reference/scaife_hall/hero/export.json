@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scaife_hall.raw.glb",
+ "objects": 62,
+ "triangles": 6954,
+ "materials": 14,
+ "proxies": {
+  "SHADOW_SCAIFE_HALL": {
+   "name": "SHADOW_SCAIFE_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 316,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 316,
+   "ok": true
+  },
+  "COLLIDER_SCAIFE_HALL": {
+   "name": "COLLIDER_SCAIFE_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 62,
+   "usedObjects": 62,
+   "boxedObjects": 0,
+   "parts": 801,
+   "reliefParts": 293,
+   "droppedFaces": 765,
+   "trisAfterRelief": 5343,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5343,
+   "tris": 5343,
+   "ok": true
+  }
+ },
+ "kb": 878.0,
+ "ok": true,
+ "slug": "scaife_hall",
+ "command": "export"
+}
