@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\highmark_center.raw.glb",
+ "objects": 166,
+ "triangles": 13891,
+ "materials": 16,
+ "proxies": {
+  "SHADOW_HIGHMARK_CENTER": {
+   "name": "SHADOW_HIGHMARK_CENTER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 348,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 348,
+   "ok": true
+  },
+  "COLLIDER_HIGHMARK_CENTER": {
+   "name": "COLLIDER_HIGHMARK_CENTER",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 166,
+   "usedObjects": 166,
+   "boxedObjects": 0,
+   "parts": 1073,
+   "reliefParts": 579,
+   "droppedFaces": 2089,
+   "trisAfterRelief": 9544,
+   "smallObjects": "relief-dropped",
+   "planarTris": 9544,
+   "tris": 9544,
+   "ok": true
+  }
+ },
+ "kb": 1691.9,
+ "ok": true,
+ "slug": "highmark_center",
+ "command": "export"
+}

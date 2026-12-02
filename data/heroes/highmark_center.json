@@ -1,0 +1,51 @@
+{
+  "slug": "highmark_center",
+  "osm": "relation/22228892",
+  "name": "Highmark Center",
+  "model": "models/highmark_center.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "tech-st-mid",
+      "x": 303.4,
+      "y": -421.5,
+      "heading": 142,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Tech St at the mid-block entry: the white diagonal soffit cascading to the NW, finned dark glass above, the white canopy and storefront, the folded silver metal south block beyond"
+    },
+    {
+      "name": "frew-st-skibo",
+      "x": 334.3,
+      "y": -522.3,
+      "heading": 23,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Frew St: the retained 1923 Skibo Gymnasium face, six round-arched windows with green sash, dark-brown frieze and green tile eave"
+    },
+    {
+      "name": "nw-corner",
+      "x": 333.9,
+      "y": -360.3,
+      "heading": 156,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Tech St x Margaret Morrison St: the finned glass corner volume over the main entrance and the north bar's brick window grid (north bar unverified)"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9617,
+    "roofMedian": 0.03,
+    "tris": 13881,
+    "calls": 16,
+    "kb": 432.6
+  },
+  "sources": [
+    "https://cmu.edu/cdfd/buildings/highmark-center/index.html",
+    "https://www.bcj.com/news/a-new-home-for-holistic-student-health-and-wellness-takes-shape-at-carnegie-mellon-university/",
+    "https://www.cmu.edu/news/stories/archives/2024/august/highmark-center-to-welcome-campus-community-as-destination-for-well-being",
+    "https://www.kpff.com/project/university-highmark-center-for-health-wellness-athletics-at-carnegie-melon-university/"
+  ],
+  "note": "Hand-built from the 2024 lidar + Nov 2024 Tech St and Sep 2022 Frew St imagery. The south hall is the retained 1923 Skibo Gymnasium (field house). North (Margaret Morrison St) and east facades are unverified (no imagery / trees)."
+}

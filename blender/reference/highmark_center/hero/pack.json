@@ -1,0 +1,94 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\highmark_center.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\highmark_center.glb",
+ "inputKb": 1691.9,
+ "kb": 432.6,
+ "meshes": 8,
+ "primitives": 16,
+ "tris": 13881,
+ "materials": 16,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BrickBrown",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Glass",
+  "MAT_GlassRail",
+  "MAT_GreenRoof",
+  "MAT_GreenTile",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_Paving",
+  "MAT_RoofMembrane",
+  "MAT_SashGreen",
+  "MAT_TerraCotta",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 165,
+  "meshes": 165,
+  "primitives": 234,
+  "tris": 13881,
+  "materials": 16
+ },
+ "proxies": {
+  "COLLIDER_HIGHMARK_CENTER": {
+   "role": "collider",
+   "tris": 9544,
+   "primitives": 1
+  },
+  "SHADOW_HIGHMARK_CENTER": {
+   "role": "shadow",
+   "tris": 348,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "^^Carnegie Mellon University\nHIGHMARK CENTER FOR HEALTH, WELLNESS AND ATHLETICS"
+  }
+ ],
+ "glassId": {
+  "prims": 3,
+  "open": 80,
+  "punched": 467
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 13881,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 16,
+   "was": 16,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 13881,
+   "was": 13881,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HIGHMARK_CENTER",
+   "value": 348,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HIGHMARK_CENTER",
+   "value": 9544,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

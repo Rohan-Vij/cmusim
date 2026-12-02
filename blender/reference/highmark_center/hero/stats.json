@@ -1,0 +1,112 @@
+{
+ "slug": "highmark_center",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\highmark_center.blend",
+ "collection": "HIGHMARK_CENTER",
+ "children": [
+  "HIGHMARK_CENTER_MASSING",
+  "HIGHMARK_CENTER_FACADE_W",
+  "HIGHMARK_CENTER_MULLION_DETAIL",
+  "HIGHMARK_CENTER_FIN_DETAIL",
+  "HIGHMARK_CENTER_RELIEF_DETAIL",
+  "HIGHMARK_CENTER_FACADE_S",
+  "HIGHMARK_CENTER_FACADE_N",
+  "HIGHMARK_CENTER_FACADE_E",
+  "HIGHMARK_CENTER_ROOFS",
+  "HIGHMARK_CENTER_COURT",
+  "HIGHMARK_CENTER_PLANT_DETAIL",
+  "HIGHMARK_CENTER_RAIL_DETAIL",
+  "HIGHMARK_CENTER_ROOF_DETAIL"
+ ],
+ "objects": 166,
+ "meshObjects": 166,
+ "triangles": 13891,
+ "materials": 16,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BrickBrown",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Glass",
+  "MAT_GlassRail",
+  "MAT_GreenRoof",
+  "MAT_GreenTile",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_Paving",
+  "MAT_RoofMembrane",
+  "MAT_SashGreen",
+  "MAT_TerraCotta",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_AtriumGlass",
+  "MAT_Glass",
+  "MAT_GlassRail"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_HIGHMARK_CENTER": {
+   "name": "SHADOW_HIGHMARK_CENTER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 348,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 348,
+   "ok": true
+  },
+  "COLLIDER_HIGHMARK_CENTER": {
+   "name": "COLLIDER_HIGHMARK_CENTER",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 166,
+   "usedObjects": 166,
+   "boxedObjects": 0,
+   "parts": 1073,
+   "reliefParts": 579,
+   "droppedFaces": 2089,
+   "trisAfterRelief": 9544,
+   "smallObjects": "relief-dropped",
+   "planarTris": 9544,
+   "tris": 9544,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 13891,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "HIGHMARK_CENTER_MASSING",
+   "ok": true
+  },
+  "SHADOW_HIGHMARK_CENTER": {
+   "value": 348,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_HIGHMARK_CENTER": {
+   "value": 9544,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
