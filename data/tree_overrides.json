@@ -605,6 +605,46 @@
    "id": "t56",
    "remove": true,
    "note": "hero clash (pipeline/tree_hero_clash.py) with Wean Hall: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.8 m into the 1.9 m crown (nearest 0.1 m from the trunk, at 1-5 m)) - lidar top 1.0 m inside the modelled outline, 1.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: trunk inside or under the modelled building (a lidar top just past the 1.5 m building mask, at about roof height: a return off the facade, cornice or eave)"
+  },
+  {
+   "id": "t1651",
+   "remove": true,
+   "note": "hero clash with Posner Hall: trunk-covered (Posner geometry ~14 m above the trunk base) - lidar return off the building, not a tree"
+  },
+  {
+   "id": "t1688",
+   "remove": true,
+   "note": "hero clash with Posner Hall: trunk-covered (Posner geometry ~14 m above the trunk base) - lidar return off the building, not a tree"
+  },
+  {
+   "id": "t1706",
+   "remove": true,
+   "note": "hero clash with Posner Hall: trunk-covered (Posner geometry ~14 m above the trunk base) - lidar return off the building, not a tree"
+  },
+  {
+   "id": "t1710",
+   "remove": true,
+   "note": "hero clash with Posner Hall: trunk-covered (Posner geometry ~14 m above the trunk base) - lidar return off the building, not a tree"
+  },
+  {
+   "id": "t1521",
+   "remove": true,
+   "note": "hero clash with Posner Hall: crown-deep with the trunk 1.1-1.5 m from the wall - removed rather than shrunk to a sliver"
+  },
+  {
+   "id": "t1611",
+   "remove": true,
+   "note": "hero clash with Posner Hall: crown-deep with the trunk 1.1-1.5 m from the wall - removed rather than shrunk to a sliver"
+  },
+  {
+   "id": "t1543",
+   "r": 2.3,
+   "note": "hero clash with Posner Hall: crown-deep (wall 3.1 m from the trunk); crown shrunk to clear it"
+  },
+  {
+   "id": "t1682",
+   "r": 1.5,
+   "note": "hero clash with Posner Hall: crown-deep (wall 2.2 m from the trunk); crown shrunk to clear it"
   }
  ]
 }
