@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\doherty_hall.raw.glb",
+ "objects": 212,
+ "triangles": 28353,
+ "materials": 21,
+ "proxies": {
+  "SHADOW_DOHERTY_HALL": {
+   "name": "SHADOW_DOHERTY_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 35,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1048,
+   "usedObjects": 35,
+   "boxedObjects": 0,
+   "tris": 1048,
+   "ok": true
+  },
+  "COLLIDER_DOHERTY_HALL": {
+   "name": "COLLIDER_DOHERTY_HALL",
+   "budget": 8000,
+   "source": "render-minus-relief",
+   "sourceObjects": 212,
+   "usedObjects": 212,
+   "boxedObjects": 0,
+   "parts": 3690,
+   "reliefParts": 1735,
+   "droppedFaces": 3625,
+   "trisAfterRelief": 21095,
+   "smallObjects": "upper decimated",
+   "planarTris": 21095,
+   "partSteps": [],
+   "walkZoneTris": 2856,
+   "upperTris": 4839,
+   "walkZoneM": 4.5,
+   "tris": 7695,
+   "ok": true
+  }
+ },
+ "kb": 2678.9,
+ "ok": true,
+ "slug": "doherty_hall",
+ "command": "export"
+}

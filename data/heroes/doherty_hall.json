@@ -1,0 +1,62 @@
+{
+  "slug": "doherty_hall",
+  "osm": "way/27574545",
+  "name": "Doherty Hall",
+  "model": "models/doherty_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "mall-forecourt",
+      "x": 57,
+      "y": -319,
+      "heading": 345,
+      "pitch": 8,
+      "alt": 0,
+      "note": "the Mall on the forecourt axis: SW 1950 wing with its Mall door, the green forecourt roof with its brick retaining wall, the slot arch and the mid wing"
+    },
+    {
+      "name": "east-entrance",
+      "x": 149,
+      "y": -304.5,
+      "heading": 285,
+      "pitch": 12,
+      "alt": 0,
+      "note": "east walk facing the entrance pavilion: two-storey round arch up 5 steps, the name plaque, 5 lights and the medallion in the gable"
+    },
+    {
+      "name": "mall-se",
+      "x": 108,
+      "y": -331,
+      "heading": 335,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Mall south-east: mid wing S face (blank top-floor panels), the SE re-entrant corner and the east block"
+    },
+    {
+      "name": "aerial",
+      "x": 85,
+      "y": -370,
+      "heading": 0,
+      "pitch": -25,
+      "alt": 70
+    }
+  ],
+  "metrics": {
+    "iou": 0.8775,
+    "roofMedian": 0.115,
+    "tris": 28343,
+    "calls": 20,
+    "kb": 774.5,
+    "iouWaiver": "Wean Hall abuts the west face (99 cells) + Mall/north/east tree canopy (530) + shrub/spruce canopy over the walk-level planted bed at the SE re-entrant corner (Street View Nov 2017) + Wean-side low structures and sparse north crowns fill the 6 m buffer; neighbour+tree-masked tolerant IoU 0.973; 0 model-only cells (src/classify_cells.py)"
+  },
+  "sources": [
+    "blender/doherty_hall.blend, collection DOHERTY_HALL (scripts in blender/reference/doherty_hall/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP 2024 lidar via blender/reference/doherty_hall/ref.json",
+    "https://www.hmdb.org/m.asp?m=239176",
+    "https://historicpittsburgh.org/islandora/object/pitt:MSP285.B004.F02.I04",
+    "https://www.cmu.edu/cmnews/051001/051001_doherty.html",
+    "https://www.cmu.edu/homepage/environment/2009/spring/doherty-hall.shtml"
+  ],
+  "note": "Hand-built hero (hero kit: massing + facades + review + fixes; hero.mjs verify --accept-iou, export, pack --glass-id). Engineering Hall (Palmer & Hornbostel, 1908-09), 1950 Mall wings and the 2001 eight-storey lab addition: buff brick, stone base and belt, green multi-light sashes, deep green eaves under pale grey standing-seam roofs, a planted forecourt roof between the 1950 wings. IoU waived: Wean Hall abuts the west face and Mall/north/east trees plus the shrubs of the SE planted bed fill the 6 m buffer. Landscape hand-off: the SE re-entrant corner (world ~x 94-114, y -309..-300) is a walk-level planted bed with shrubs, a spruce and a white sphere sculpture near (106, -306); the east entrance steps sit partly below the DEM there (walk ~20.6)."
+}

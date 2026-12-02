@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1501,
+ "roof_residual_median_abs": 0.115,
+ "roof_residual_p95_abs": 0.348,
+ "roof_bias_median": -0.109,
+ "iou_lidar": 0.8113,
+ "iou_osm": 0.8762,
+ "iou_lidar_tolerant": 0.8775,
+ "cells_lidar_only_beyond_1m": 783,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   28.0,
+   -294.0
+  ],
+  [
+   33.0,
+   -270.0
+  ],
+  [
+   35.0,
+   -256.0
+  ],
+  [
+   38.0,
+   -265.0
+  ],
+  [
+   51.0,
+   -235.0
+  ],
+  [
+   70.0,
+   -241.0
+  ],
+  [
+   79.0,
+   -239.0
+  ],
+  [
+   99.0,
+   -305.0
+  ],
+  [
+   109.0,
+   -307.0
+  ],
+  [
+   120.0,
+   -278.0
+  ],
+  [
+   130.0,
+   -280.0
+  ],
+  [
+   139.0,
+   -284.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 47.79,
+ "dsm_max_in_footprint": 47.84,
+ "worst_cells": [
+  [
+   103.0,
+   -260.0,
+   36.66,
+   37.75
+  ],
+  [
+   103.0,
+   -261.0,
+   36.77,
+   37.73
+  ],
+  [
+   108.0,
+   -262.0,
+   36.74,
+   37.66
+  ],
+  [
+   86.0,
+   -257.0,
+   9.22,
+   8.34
+  ],
+  [
+   85.0,
+   -257.0,
+   9.18,
+   8.34
+  ],
+  [
+   86.0,
+   -280.0,
+   38.82,
+   39.66
+  ],
+  [
+   71.0,
+   -292.0,
+   19.95,
+   20.75
+  ],
+  [
+   102.0,
+   -274.0,
+   37.76,
+   38.55
+  ],
+  [
+   123.0,
+   -297.0,
+   37.41,
+   38.15
+  ],
+  [
+   51.0,
+   -240.0,
+   41.11,
+   41.83
+  ],
+  [
+   107.0,
+   -298.0,
+   36.64,
+   37.35
+  ],
+  [
+   85.0,
+   -280.0,
+   38.94,
+   39.62
+  ],
+  [
+   105.0,
+   -262.0,
+   37.71,
+   38.38
+  ],
+  [
+   104.0,
+   -266.0,
+   37.75,
+   38.41
+  ],
+  [
+   103.0,
+   -270.0,
+   37.76,
+   38.39
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\doherty_hall\\ref.json",
+ "iou_waiver": "Wean Hall abuts the west face (99 cells) + Mall/north/east tree canopy (530) + shrub/spruce canopy over the walk-level planted bed at the SE re-entrant corner (Street View Nov 2017) + Wean-side low structures and sparse north crowns fill the 6 m buffer; neighbour+tree-masked tolerant IoU 0.973; 0 model-only cells (src/classify_cells.py)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8775 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "doherty_hall",
+ "command": "verify"
+}
