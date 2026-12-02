@@ -689,7 +689,7 @@
       "id": "title-open",
       "kind": "title",
       "title": "Opening title (launch30)",
-      "note": "The 30 s cut opens on the title: CMU SIM on black in the loader's terminal style, typed in a blink, then a hard cut to the swing. The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.",
+      "note": "The 30 s cut opens on the title: CMU SIM alone, centred, on black in the loader's terminal style, typed in a blink, then a hard cut to the swing. The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.",
       "duration": 2.5,
       "time": "sunset-46",
       "dof": false,
@@ -704,9 +704,68 @@
       },
       "card": {
         "text": "CMU SIM",
-        "sub": "Carnegie Mellon University | 1:1",
         "background": "black",
         "type": 0.04
+      }
+    },
+    {
+      "id": "fence-spray",
+      "title": "Spray-painting the Fence",
+      "note": "Two students at the Fence in the golden hour, each facing it with a can and spraying in passes (kind 'sprayer': the avatar's spray clip, a spray cone, paint where it lands): cardinal over the old blue in the bay west of the middle post, gold in the bay east of it. A 3/4 view from the south-east onto the south face, a little above the rails, with the sun from the side; the clock sits just after the buggies'.",
+      "duration": 3,
+      "time": {
+        "start": "sunset-36",
+        "end": "sunset-34"
+      },
+      "camera": {
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [177.9, -309.7, 1.45],
+            "look": [174.07, -306.82, 0.6],
+            "fov": 36
+          },
+          {
+            "t": 3,
+            "pos": [177.72, -309.78, 1.4],
+            "look": [173.98, -306.86, 0.58],
+            "fov": 35
+          }
+        ]
+      },
+      "actors": [
+        {
+          "id": "painter",
+          "kind": "sprayer",
+          "at": [172.874, -307.306],
+          "heading": 15.2,
+          "color": "#c41230",
+          "amp": 0.5,
+          "phase": 0.2,
+          "costume": "s2h2",
+          "prepaint": [[-8.25, -1.95]]
+        },
+        {
+          "id": "friend",
+          "kind": "sprayer",
+          "at": [175.528, -308.027],
+          "heading": 15.2,
+          "color": "#f2b705",
+          "amp": 0.5,
+          "phase": 0.95,
+          "costume": "s4h1",
+          "prepaint": [[0.05, 0.8]]
+        }
+      ],
+      "bloom": {
+        "strength": 0.45
+      },
+      "exposure": 1.1,
+      "dof": {
+        "focus": 3.6,
+        "aperture": 0.3,
+        "maxBlur": 5
       }
     },
     {
@@ -806,7 +865,6 @@
       "exposure": 1.25,
       "card": {
         "text": "CMU SIM",
-        "sub": "walk it in your browser",
         "background": "scene",
         "type": 0.05,
         "at": 3.4,
@@ -883,10 +941,7 @@
           "id": "buggies-chute",
           "trim": [2.5, 5.5]
         },
-        {
-          "id": "fence-paint",
-          "trim": [2.5, 5.5]
-        },
+        "fence-spray",
         {
           "id": "cut-golden",
           "trim": [0, 3]

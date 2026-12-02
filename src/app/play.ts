@@ -136,7 +136,9 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
 
   // ---- avatar + camera + multiplayer
   const me = social.me;
-  me.animOverride = (s) => (s.mode === 'swing' ? swing.mode.anim : null);
+  // the can held down while standing on the ground: the spray-painting clip (it sweeps on its own)
+  me.animOverride = (s) => (s.mode === 'swing' ? swing.mode.anim
+    : fence.tool.spraying && s.grounded && Math.hypot(s.velocity.x, s.velocity.z) < 0.6 ? 'spray' : null);
   me.cameraHints = () => (player.activeMode === swing.mode ? swing.mode.hints : null);
   // while swinging the boom also stays out of tree crowns (the swing's anchors): no screen full of leaves
   const crowns = new CrownVolumes(d.data.trees);

@@ -107,12 +107,19 @@ function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number
   const sub = card.sub.slice(0, Math.min(card.sub.length, subTyped));
   const portrait = h > w;
   const size = Math.round(portrait ? 0.24 * w : 0.15 * w);
-  const x0 = Math.round(portrait ? w * 0.08 : w * 0.5 - size * card.text.length * 0.25);
-  const y0 = Math.round(h * 0.52);
+  const subSize = Math.round(size * 0.17);
+  const tanSkew = Math.tan((10 * Math.PI) / 180);
 
   ctx.save();
   ctx.font = `${size}px ${FONT}`;
   ctx.textBaseline = 'alphabetic';
+  // centred in the frame: the whole word (so it doesn't shift while it types), the skew's lean at half the cap
+  // height, and the sub-line (when there is one) as part of the block
+  const m = ctx.measureText(card.text);
+  const capH = m.actualBoundingBoxAscent > 0 ? m.actualBoundingBoxAscent : size * 0.62;
+  const blockH = capH + (card.sub ? subSize * 1.9 : 0);
+  const x0 = Math.round(w / 2 - m.width / 2 - (tanSkew * capH) / 2);
+  const y0 = Math.round(h / 2 - blockH / 2 + capH);
   // skewX(-10deg) about the baseline's left end, like .term-word
   ctx.setTransform(1, 0, -Math.tan((10 * Math.PI) / 180), 1, 0, 0);
   const skx = (x: number, y: number) => x + Math.tan((10 * Math.PI) / 180) * y;
@@ -134,7 +141,6 @@ function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (sub) {
-    const subSize = Math.round(size * 0.17);
     ctx.font = `${subSize}px ${FONT}`;
     ctx.shadowColor = 'rgba(255,60,80,0.45)';
     ctx.shadowBlur = 8 * k;

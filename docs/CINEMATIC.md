@@ -118,6 +118,7 @@ drawn in the loading screen's terminal style: VT323, red phosphor and scanlines.
 { "id": "painter", "kind": "avatar", "path": [[171.6, -304.5], [178.0, -306.2]], "speed": 0.95, "face": 195, "anim": "paint" }
 { "id": "fence", "kind": "fence", "path": [[171.1, -306.8], [176.9, -308.3]], "speed": 0.8, "paint": { "rail": "#c41230", "post": "#f4f1ea" }, "lead": 0.35 }
 { "id": "swinger", "kind": "swinger", "path": [[x, y, alt], …], "speed": 15, "webs": [{ "u": [0.07, 0.24], "anchor": [209, -122, 12.7] }] }
+{ "id": "painter", "kind": "sprayer", "at": [172.874, -307.306], "heading": 15.2, "color": "#c41230", "amp": 0.5, "phase": 0.2, "prepaint": [[-8.25, -1.95]] }
 ```
 
 With the real Fence (`cmusim.fence`), `fence` paints its atlas: the actor follows the painter's path at the painter's
@@ -125,6 +126,14 @@ speed, and every stroke up to the painter's position along the Fence (+ `lead` m
 Without a path, `progress: [from, to]` (0..1 along the Fence) runs over the shot. `swinger` is the avatar with the
 swing's web from the hand to `anchor` (`[x, y, alt]`) between the fractions `u` of the path; clip `swing` while
 attached, `fall` in between. Avatars take `costume` (`s<skin>h<hair>`, src/avatar) and an empty `name` (no tag).
+
+`sprayer` is a student spray-painting the real Fence: standing at `at`, facing it (`heading`), can in hand, playing the
+avatar's `spray` clip pinned to shot time (`Avatar.pose`). One loop of the clip (1.6 s) is two passes: to the
+student's right along the upper rail, back along the lower one, `amp` m either side of `at` projected onto the
+Fence; `phase` (s) shifts it. A spray cone and droplets run from the nozzle to where the aim lands, and the paint
+goes on there as short strokes through the atlas's splat pass, so a second pass builds the first up. `prepaint`
+ranges (along-Fence metres, 0 = the middle) are coated before the shot. Sprayers in one shot share the replay;
+after the shot the Fence gets its finished coat back.
 
 Actors move along a smooth, constant-speed curve through `path`, given as local `[x, y]` on the terrain.
 `offset` sets the metres along the path at the start of the shot, and `start` is a delay in seconds.
@@ -185,16 +194,19 @@ The launch video rendered from this list on 2026-12-02 (main cut, 1920×1080, 71
 The short cut for sharing: the title first, then the features rather than single buildings, in cuts of 3 to 4 s,
 with `"labels": false` (no lower-third captions). The clock still runs from the golden hour into dusk.
 
-1. **title-open** (2.5 s): "CMU SIM" on black in the loader's terminal style, typed in under 0.3 s, with the sub-line
-   "Carnegie Mellon University | 1:1". The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.
+1. **title-open** (2.5 s): "CMU SIM" alone, centred, on black in the loader's terminal style, typed in under 0.3 s.
+   The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.
 2. **swing-cut** 0.2-4.2 (4 s): the web swing down the Cut, three webs.
 3. **buggies-schenley** 0-3 (3 s): the freeroll down Schenley Drive.
 4. **buggies-chute** 2.5-5.5 (3 s): into the Chute, ending at the apex.
-5. **fence-paint** 2.5-5.5 (3 s): the fresh cardinal coat going on behind the painter.
+5. **fence-spray** (3 s): two students at the Fence with cans (`sprayer`), spraying in passes, cardinal in one bay and
+   gold in the next, seen low from the south-east along the south face.
 6. **cut-golden** 0-3 (3 s): Walking to the Sky against the sunset sky.
 7. **cut-lights** (3.5 s): a crane down the Cut while its string lights switch on (sunset-9 to sunset+5).
-8. **dusk-title** (7 s): the dusk aerial (the dusk-aerial camera, a little brighter); at 3.4 s "CMU SIM / walk it in
-   your browser" types on over it with the campus showing through (`card.at`, `card.dim`), then a fade out.
+8. **dusk-title** (7 s): the dusk aerial (the dusk-aerial camera, a little brighter); at 3.4 s "CMU SIM" types on,
+   centred, over it with the campus showing through (`card.at`, `card.dim`), then a fade out.
+
+Title cards are centred in the frame (the word, with its sub-line as part of the block when there is one).
 
 Rendered with `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut launch30 --jpeg 95 --encode --share 25`
 (`ultra`, ssaa 1.5, about 10 minutes on the 4750U). The string lights no longer flare from the air: their minimum

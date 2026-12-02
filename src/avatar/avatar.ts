@@ -19,8 +19,10 @@ import type { AvatarInstance } from './types';
  *   const a = createAvatar({ name, costume });     // sync; an avatar created before the load fills in later
  *   scene.add(a.object); … a.update(state, '', dt) // '' = pick the clip from the state (animFor)
  *
- * - Clips: idle, walk (authored at 1.5 m/s), run (4.5 m/s), jump (once), fall, swing, drive. ClipPlayer cross-fades
+ * - Clips: idle, walk (authored at 1.5 m/s), run (4.5 m/s), jump (once), fall, swing, drive, spray (spray-painting a
+ *   low surface in front, a 1.6 s loop of two sweeps; the Fence's can and the cinematic painter). ClipPlayer cross-fades
  *   (0.18 s; src/avatar/clips.ts) and scales walk / run playback to the ground speed; walk ↔ run keep the stride phase.
+ *   pose(anim, time) pins a clip at a time (no fade): scripted, time-driven playback (the cinematic).
  * - Facing: the movement direction while moving (else the last facing); `faceHeading` (first person) follows
  *   state.heading. Fly mode leans into the flight.
  * - LOD: skinned within LOD_NEAR (60 m), a rigid ~150-tri figure (src/avatar/lod.ts) to CULL (200 m), nothing
@@ -36,7 +38,7 @@ export const LOD_NEAR = 60;
 export const CULL = 200;
 /** shadow casting distance of the skinned mesh per preset (C1 table) */
 const SHADOW_DIST: Record<string, number> = { low: 25, medium: 40, high: 60, ultra: 80 };
-export const ANIMS = ['idle', 'walk', 'run', 'jump', 'fall', 'swing', 'drive'] as const;
+export const ANIMS = ['idle', 'walk', 'run', 'jump', 'fall', 'swing', 'drive', 'spray'] as const;
 export type AvatarAnim = (typeof ANIMS)[number];
 const WALK_SPEED = 1.5, RUN_SPEED = 4.5, RUN_FROM = 2.6;
 const FADE = 0.18;
@@ -320,6 +322,28 @@ export class Avatar implements AvatarInstance {
     else if (!this.warm) this.far.visible = this.level === 1 || (!this.skinned && this.level === 0);
     const tagOn = !this.firstPerson && !this.hideHead && !this.hideBody && !this.hideTag && level < 2;
     this.tag.place(0, state.mode === 'drive' ? 0.7 : 1.8, 0, dist, tagOn, _camQ);
+  }
+
+  /**
+   * Pin clip `anim` at `time` seconds (wrapped for loops), fully weighted, the others off: a pose that is a pure
+   * function of the caller's clock. Call after update() (which places and turns the avatar).
+   */
+  pose(anim: AvatarAnim, time: number) {
+    const pl = this.player;
+    if (!pl || !pl.get(anim)) return;
+    this.anim = anim;
+    for (const c of pl.clips.values()) {
+      c.weight = c.name === anim ? 1 : 0;
+      if (c.name === anim) { c.time = 0; c.advance(time); }
+    }
+    if (this.level === 0) pl.update(0);
+  }
+
+  /** a bone of the skinned rig by name (e.g. 'hand_R', for a held prop), once the model is loaded */
+  bone(name: string): THREE.Bone | null {
+    let found: THREE.Bone | null = null;
+    this.skinned?.skeleton.bones.forEach((b) => { if (b.name === name) found = b; });
+    return found;
   }
 
   private play(name: AvatarAnim) {

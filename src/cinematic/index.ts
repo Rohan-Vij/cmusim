@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import shotsJson from '../../scripts/cinematic/shots.json';
 import { registerActor, useRealAvatar, type ActorFactory } from './actors';
 import { Director, type AppApi } from './director';
-import { fencePainterFactory, paintFenceFinished, type FenceLike } from './fence';
+import { fencePainterFactory, paintFenceFinished, sprayerFactory, type FenceLike } from './fence';
 import { loadFonts } from './overlay';
 import { PreviewBar } from './preview';
 import type { ShotListJson } from './shots';
@@ -319,6 +319,7 @@ export async function installCinematic(app: unknown, opts: { capture?: boolean; 
   const fence = api.fence as FenceLike | undefined;
   if (fence?.atlas && fence.layout) {
     registerActor('fence', fencePainterFactory(fence));
+    registerActor('sprayer', sprayerFactory(fence));
     paintFenceFinished(fence);
   }
   // let src/main.ts finish starting its own loop first, so ours replaces it (not the other way round)

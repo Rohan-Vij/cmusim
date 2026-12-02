@@ -17,8 +17,9 @@ Conventions (read by src/avatar/):
   the runtime finds those vertices by colour and swaps in per-player variants.
 - Armature `Rig`, 19 bones, names without dots (three.js strips dots from track names).
 - Actions (glTF animations): idle, walk (authored at 1.5 m/s), run (4.5 m/s), jump (one shot), fall,
-  swing and drive (placeholder poses for Phase D2). Every action keys every bone, so blending never
-  inherits a stray bone from another clip. In place: no root motion.
+  swing and drive (placeholder poses for Phase D2), spray (spray-painting a low surface in front: a 1.6 s
+  loop, see pose_spray). Every action keys every bone, so blending never inherits a stray bone from another
+  clip. In place: no root motion.
 - --render writes turnaround.png (front / side / back) and poses.png (idle, walk, run, jump) with EEVEE.
 """
 import json
@@ -730,6 +731,30 @@ def pose_drive(p):
         arms(s, -150, 12, 70)
 
 
+def pose_spray(p):
+    """Spray-painting a fence rail in front of the character: a slight crouch leaning in, the right arm out at
+    the surface with the can, sweeping in a steady rhythm. One loop = two passes: phase 0.75 -> 0.25 sweeps
+    to the character's right on the upper band, 0.25 -> 0.75 back to the left on the lower band (the turns at
+    0.25 / 0.75 drop or lift the arm). The runtime paints the same pattern (src/cinematic/fence.ts SPRAY_*):
+    aim offset to the right = sin(2 pi p), band = tanh(3 cos(2 pi p)) / tanh(3)."""
+    w = math.sin(2 * math.pi * p)
+    band = math.tanh(3 * math.cos(2 * math.pi * p)) / math.tanh(3)
+    move("hips", dz=-0.06, dy=0.03)
+    for s, side in (("L", 4.0), ("R", 4.0)):
+        legs(s, -16, 30, 0, side_deg=side)
+    rot("hips", ("X", 4), ("Z", -3 * w))
+    rot("spine", ("X", 8), ("Z", -3 * w))
+    rot("chest", ("X", 9), ("Z", -6 * w))
+    rot("neck", ("X", 4))
+    rot("head", ("X", 10 - 4 * band), ("Z", -9 * w))
+    # right arm: forward and down at the rail, sweeping about the vertical; the band lifts or drops it
+    rot("upper_arm_R", ("Z", -24 * w), ("X", -66 - 8 * band), ("Y", 6))
+    rot("forearm_R", ("X", -14))
+    rot("hand_R", ("X", -8))
+    # left arm: relaxed, a little forward, elbow bent (a second can or the cap)
+    arms("L", -16, 8, 48)
+
+
 ACTIONS = [  # name, frames (loop length), loop, pose fn
     ("idle", 90, True, pose_idle),
     ("walk", 30, True, pose_walk),     # 1.0 s cycle = 2 steps of 0.75 m at 1.5 m/s
@@ -738,6 +763,7 @@ ACTIONS = [  # name, frames (loop length), loop, pose fn
     ("fall", 30, True, pose_fall),
     ("swing", 30, True, pose_swing),
     ("drive", 60, True, pose_drive),
+    ("spray", 48, True, pose_spray),   # 1.6 s: two passes of 0.8 s
 ]
 
 rig.animation_data_create()

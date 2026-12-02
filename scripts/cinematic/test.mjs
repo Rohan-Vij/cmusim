@@ -176,12 +176,28 @@ try {
     assert.ok(last.shot.simStart > SUN.sunTimes(json.defaults.date, LAT, LON).sunset, 'ends on the dusk aerial');
     for (const e of cut.entries.slice(1, -1)) assert.ok(e.dur >= 2 && e.dur <= 4, `${e.shot.id}: ${e.dur} s`);
     const ids = cut.entries.map((e) => e.shot.id);
-    for (const id of ['swing-cut', 'buggies-schenley', 'buggies-chute', 'fence-paint', 'cut-golden', 'cut-lights']) assert.ok(ids.includes(id), id);
+    for (const id of ['swing-cut', 'buggies-schenley', 'buggies-chute', 'fence-spray', 'cut-golden', 'cut-lights']) assert.ok(ids.includes(id), id);
     for (const id of ['mall-hamerschlag', 'hunt-banners', 'tepper-sunset']) assert.ok(!ids.includes(id), id);
     const chute = cut.entries.find((e) => e.shot.id === 'buggies-chute');
     assert.ok(chute.from + chute.dur <= chute.shot.duration + 1e-9, 'the Chute entry stops at the end of the shot (the apex)');
     // the closing card waits for card.at: nothing over the aerial before it
     assert.ok(last.shot.card.at > 2 && last.shot.card.at < last.dur - 2);
+    // both titles are the word alone
+    assert.equal(first.shot.card.sub, '');
+    assert.equal(last.shot.card.sub, '');
+    // the Fence: students spraying it, about 3 s
+    const fence = cut.entries.find((e) => e.shot.id === 'fence-spray');
+    assert.ok(fence.dur >= 2.5 && fence.dur <= 3.5);
+    assert.ok(fence.shot.actors.filter((a) => a.kind === 'sprayer').length >= 1);
+  });
+  await test('spray aim: two passes a loop, right along the upper rail, back along the lower', async () => {
+    const F = await vite.ssrLoadModule('/src/cinematic/fence.ts');
+    const a0 = F.sprayAim(0), a25 = F.sprayAim(0.25), a5 = F.sprayAim(0.5), a75 = F.sprayAim(0.75);
+    assert.ok(a0.band > 0.99 && Math.abs(a0.x) < 1e-9, 'mid-pass on the upper rail');
+    assert.ok(Math.abs(a25.x - 1) < 1e-9 && Math.abs(a25.band) < 1e-9, 'turns at the right end');
+    assert.ok(a5.band < -0.99, 'back on the lower rail');
+    assert.ok(Math.abs(a75.x + 1) < 1e-9, 'turns at the left end');
+    assert.ok(Math.abs(F.sprayAim(1.1).x - F.sprayAim(0.1).x) < 1e-9, 'loops');
   });
   await test('bad shot lists fail with the JSON path', () => {
     const bad = structuredClone(json);

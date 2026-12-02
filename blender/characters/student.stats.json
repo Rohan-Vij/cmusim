@@ -10,7 +10,8 @@
   "jump",
   "fall",
   "swing",
-  "drive"
+  "drive",
+  "spray"
  ],
  "materials": 1
 }
