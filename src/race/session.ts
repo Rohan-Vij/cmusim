@@ -160,7 +160,7 @@ export class RaceController {
   }
 
   leave() {
-    if (this.raceId) this.send({ t: 'leave', race: this.raceId });
+    if (this.raceId) { this.left.add(this.raceId); this.send({ t: 'leave', race: this.raceId }); }
     this.endRun();
     this.raceId = null;
     this.renderLobby(this.hud.lobbyOpen);
@@ -186,7 +186,10 @@ export class RaceController {
     // a solo time trial starts as soon as it exists
     if (race && race.solo && race.status === 'lobby' && race.host === this.me) this.send({ t: 'start', race: race.id });
     const r = this.myRace();
-    if (r && (r.status === 'countdown' || r.status === 'running') && this.phase === 'idle') this.toGrid(r);
+    // only while still in it: a racer who left (DNF), was disqualified or finished stays out of the running race
+    const mine = r?.racers.find((x) => x.id === this.me);
+    // (and never back into one this client left: another racer's op can arrive before the server applied our leave)
+    if (r && mine?.status === 'racing' && !this.left.has(r.id) && (r.status === 'countdown' || r.status === 'running') && this.phase === 'idle') this.toGrid(r);
     if (r && this.phase !== 'idle') {
       const me = r.racers.find((x) => x.id === this.me);
       if (me && me.status === 'dsq' && this.phase !== 'done') { this.hud.toast(`Disqualified: ${me.reason ?? ''}`, 4000); this.finishRun(); }
@@ -356,6 +359,8 @@ export class RaceController {
   }
 
   private goFlash = 0;
+  /** races this client left (never put back on their grid) */
+  private readonly left = new Set<string>();
 
   private remoteProgress(id: string): number | undefined {
     const rp = this.players?.list().find((p) => p.id === id);
