@@ -83,3 +83,4 @@ Phase A finished at ~10:00 (run wf_5bccbbe6-430; regression re-verify on 28ddc8b
   finished buildings; stopped within a minute, no files touched). New run wf_cb051c80-022 with only the remaining buildings:
   Smith (skip to fix/export), E-Tower (continue facades), Gardens (continue massing), Scott, Wean, Doherty, Hamerschlag,
   Roberts, Cohon UC. Monitor now also alarms when free RAM < 1.2 GB.
+- ~22:10 paused for hibernate. FPS cuts merged + integrated (baa2e25); its integrate agent's final checks and the real-GPU bench were interrupted (resume wf_b68f709e-bae). Buildings: Smith (3fea205), E-Tower (10181c4) in; Gardens facades and Scott massing in progress (resume wf_56a8fba5-2a8). Walking to the Sky rebuild: agent stopped mid-way; its new build.py/figures.json (30.4 m pole, 75 deg, bearing 152, 7 walkers + 3 onlookers) and .blend are uncommitted on disk; restart a fresh agent from them (export, verify, shots, commit).
