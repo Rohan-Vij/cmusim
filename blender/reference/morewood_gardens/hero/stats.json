@@ -1,0 +1,120 @@
+{
+ "slug": "morewood_gardens",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\morewood_gardens.blend",
+ "collection": "MOREWOOD_GARDENS",
+ "children": [
+  "MOREWOOD_GARDENS_MASSING",
+  "MOREWOOD_GARDENS_FACADE_S",
+  "MOREWOOD_GARDENS_WINDOW_DETAIL",
+  "MOREWOOD_GARDENS_FACADE_E",
+  "MOREWOOD_GARDENS_FACADE_N",
+  "MOREWOOD_GARDENS_FACADE_W",
+  "MOREWOOD_GARDENS_ROOFS"
+ ],
+ "objects": 139,
+ "meshObjects": 139,
+ "triangles": 33651,
+ "materials": 9,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RubbleStone",
+  "MAT_Slate",
+  "MAT_WhiteSteel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_MOREWOOD_GARDENS": {
+   "name": "SHADOW_MOREWOOD_GARDENS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 28,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 612,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "tris": 612,
+   "ok": true
+  },
+  "COLLIDER_MOREWOOD_GARDENS": {
+   "name": "COLLIDER_MOREWOOD_GARDENS",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 97,
+   "smallObjects": "box",
+   "smallBelowM": 48.0,
+   "planarTris": 16389,
+   "steps": [
+    [
+     1.5,
+     16363
+    ],
+    [
+     3.0,
+     16251
+    ],
+    [
+     6.0,
+     16172
+    ],
+    [
+     12.0,
+     15108
+    ],
+    [
+     24.0,
+     9543
+    ],
+    [
+     48.0,
+     1440
+    ]
+   ],
+   "usedObjects": 28,
+   "boxedObjects": 69,
+   "tris": 1440,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 33651,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "MOREWOOD_GARDENS_MASSING",
+   "ok": true
+  },
+  "SHADOW_MOREWOOD_GARDENS": {
+   "value": 612,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_MOREWOOD_GARDENS": {
+   "value": 1440,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

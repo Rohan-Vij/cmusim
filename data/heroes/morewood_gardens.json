@@ -1,0 +1,53 @@
+{
+  "slug": "morewood_gardens",
+  "osm": "way/544174675",
+  "name": "Morewood Gardens",
+  "model": "models/morewood_gardens.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "morewood-ave-courtyard",
+      "x": 247,
+      "y": 51,
+      "heading": 300,
+      "pitch": 15,
+      "alt": 0,
+      "note": "Morewood Ave at the courtyard mouth: both wing ends with the rubble-stone base, limestone water table, front gables and half-timbered top storey, the U courtyard and the crenellated main slab behind"
+    },
+    {
+      "name": "lot-west",
+      "x": 154,
+      "y": 66,
+      "heading": 80,
+      "pitch": 15,
+      "alt": 0,
+      "note": "Parking lot: the 8-storey slab's brick west face with its limestone courses, the tall west stack, the glazed lounge pavilion and the cream louvre block"
+    },
+    {
+      "name": "front-entrance",
+      "x": 171,
+      "y": 61,
+      "heading": 125,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Front entrance: the porch double door under the white steel canopy with the Cyert Center plaque (SIGN_1), the two-tier glazed lounge to the left"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8993,
+    "roofMedian": 0.05,
+    "tris": 33641,
+    "calls": 9,
+    "kb": 712.9,
+    "iouWaiver": "lidar-only cells are Morewood E-Tower (separate hero way/1002531075 abutting the podium, ~85 cells), tree canopy (~177 rough cells plus ~75 single-return courtyard crowns at u 159-172 whose DSM top jumps 16-20 m cell to cell) and the service-yard trash compactor (~11 cells, a landscape prop); neighbour+tree-masked tolerant IoU 0.972 (independent review re-ran classify_cells), 0 model-only cells"
+  },
+  "sources": [
+    "https://historicpittsburgh.org/islandora/object/pitt:MSP33.B010.F08.I05",
+    "https://www.cmu.edu/housing/about-us/news/2020/morewood-gardens.html",
+    "https://www.cmu.edu/housing/about-us/news/2015/reimagine-morewood-gardens.html",
+    "https://digitalcollections.library.cmu.edu/node/91465",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: 1948 Tudor-Gothic dormitory (Victor C. Farrar with Marks & Kann). U-shaped plan: 8-storey crenellated brick slab on the west, two slate-mansard wings to Morewood Ave with front gables and half-timbered top storeys, rubble-stone base, 1-2 storey podium with the glazed lounge pavilion and the porch entrance (Cyert Center for Early Education on the first floor). Lidar-verified massing, facades from Street View. Morewood E-Tower (way/1002531075) is its own hero."
+}

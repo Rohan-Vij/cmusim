@@ -1,0 +1,64 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\morewood_gardens.raw.glb",
+ "objects": 139,
+ "triangles": 33651,
+ "materials": 9,
+ "proxies": {
+  "SHADOW_MOREWOOD_GARDENS": {
+   "name": "SHADOW_MOREWOOD_GARDENS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 28,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 612,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "tris": 612,
+   "ok": true
+  },
+  "COLLIDER_MOREWOOD_GARDENS": {
+   "name": "COLLIDER_MOREWOOD_GARDENS",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 97,
+   "smallObjects": "box",
+   "smallBelowM": 48.0,
+   "planarTris": 16389,
+   "steps": [
+    [
+     1.5,
+     16363
+    ],
+    [
+     3.0,
+     16251
+    ],
+    [
+     6.0,
+     16172
+    ],
+    [
+     12.0,
+     15108
+    ],
+    [
+     24.0,
+     9543
+    ],
+    [
+     48.0,
+     1440
+    ]
+   ],
+   "usedObjects": 28,
+   "boxedObjects": 69,
+   "tris": 1440,
+   "ok": true
+  }
+ },
+ "kb": 2524.5,
+ "ok": true,
+ "slug": "morewood_gardens",
+ "command": "export"
+}

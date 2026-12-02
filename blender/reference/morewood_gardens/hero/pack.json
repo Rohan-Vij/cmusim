@@ -1,0 +1,87 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\morewood_gardens.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\morewood_gardens.glb",
+ "inputKb": 2524.5,
+ "kb": 712.9,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 33641,
+ "materials": 9,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RubbleStone",
+  "MAT_Slate",
+  "MAT_WhiteSteel"
+ ],
+ "input_": {
+  "nodes": 138,
+  "meshes": 138,
+  "primitives": 324,
+  "tris": 33641,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_MOREWOOD_GARDENS": {
+   "role": "collider",
+   "tris": 1440,
+   "primitives": 1
+  },
+  "SHADOW_MOREWOOD_GARDENS": {
+   "role": "shadow",
+   "tris": 612,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Carnegie Mellon\n^^Cyert Center\n^^for Early Education"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 10,
+  "punched": 2104
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 33641,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 33641,
+   "was": 33641,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_MOREWOOD_GARDENS",
+   "value": 612,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_MOREWOOD_GARDENS",
+   "value": 1440,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
