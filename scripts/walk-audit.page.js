@@ -24,6 +24,9 @@ export async function run(app, opts = {}) {
   const want = (c) => !only || only.has(c);
   await player.collider.ready;
   if (player.ready) await player.ready;
+  // synthetic key events drive the controller here, with no pointer lock
+  const requireLock = player.requireLock;
+  player.requireLock = false;
   // the controller may still be fetching its tree trunks
   for (let i = 0; i < 50 && player.motor && !player.motor.world.trunks; i++) await new Promise((r) => setTimeout(r, 100));
   const json = (u) => fetch(u).then((r) => r.json());
@@ -423,6 +426,7 @@ export async function run(app, opts = {}) {
   }
 
   keys([]);
+  player.requireLock = requireLock;
   const table = [...rows.values()].map((r) => ({ ...r, eyeNear: Number.isFinite(r.eyeNear) ? +r.eyeNear.toFixed(3) : null }));
   const severity = (f) => (f.tunnel ? 0 : f.under ? 1 : f.visual ? 2 : f.trunk ? 3 : f.fell ? 1 : 4);
   failures.sort((p, q) => severity(p) - severity(q));

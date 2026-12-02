@@ -14,9 +14,16 @@ export class KeyboardInput {
       this.keys.add(e.code);
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => { this.keys.clear(); this.fire = this.altFire = false; });
+    addEventListener('blur', () => this.clear());
     addEventListener('mousedown', (e) => { if (e.button === 0) this.fire = true; else if (e.button === 2) this.altFire = true; });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.fire = false; else if (e.button === 2) this.altFire = false; });
+  }
+
+  /** forget every held key and button (focus lost, pointer unlocked: their keyup may never arrive) */
+  clear() {
+    this.keys.clear();
+    this.fire = this.altFire = false;
+    this.jumpPressed = false;
   }
 
   get crouch() { return this.keys.has('KeyC') || this.keys.has('ControlLeft') || this.keys.has('ControlRight'); }

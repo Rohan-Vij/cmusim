@@ -47,6 +47,12 @@ export class Player implements PlayerStateSource {
   bob = typeof location === 'undefined' || !new URLSearchParams(location.search).has('nobob');
   /** what the last update did */
   readonly last: StepInfo = { substeps: 0, wall: false, ceiling: false, trunk: false, stepUp: 0, rise: 0, landed: false, impact: 0 };
+  /**
+   * The keyboard and mouse drive the player only while the pointer is locked: the paused overlay, the full map and
+   * the feedback box all release the lock, and keys held behind them must not walk the player. Tests that send
+   * synthetic key events without a lock (the walk audit) set this false.
+   */
+  requireLock = true;
   /** the physics, once its chunk has loaded (null before) */
   motor: Motor | null = null;
   /** resolves when the physics chunk is in */
@@ -66,6 +72,8 @@ export class Player implements PlayerStateSource {
 
   constructor(private camera: THREE.PerspectiveCamera, dom: HTMLElement, private terrain: Terrain, private scene?: THREE.Scene) {
     this.controls = new PointerLockControls(camera, dom);
+    // drop held keys and buttons on unlock: a key released behind the overlay or the map never sends its keyup here
+    this.controls.addEventListener('unlock', () => this.motor?.keyboard.clear());
     this.ready = import('./player/motor').then((m) => {
       const motor = new m.Motor((x, y) => terrain.heightAt(x, y));
       this.ctx = motor.context(this.state, this.input, camera, () => this.scene);
@@ -166,6 +174,11 @@ export class Player implements PlayerStateSource {
       }
       if (s.jump && !this.jumpHeld) m?.pressJump();
       this.jumpHeld = !!s.jump;
+    } else if (m && this.requireLock && !this.controls.isLocked) {
+      // paused, full map or feedback box open: no movement from keys held behind them
+      inp.forward = inp.right = inp.up = 0;
+      inp.jump = inp.sprint = inp.fire = inp.altFire = inp.interact = false;
+      m.keyboard.jumpPressed = false;
     } else if (m) {
       m.keyboard.read(inp);
       if (m.keyboard.jumpPressed) { m.keyboard.jumpPressed = false; m.pressJump(); }
