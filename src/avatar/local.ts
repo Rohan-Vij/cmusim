@@ -5,7 +5,7 @@ import type { PlayerState, PlayerStateSource } from '../player/state';
 
 /**
  * The local player's avatar: the student model under the player, the third-person camera rig, V to switch first /
- * third person, the floating name. One object for the integrator (src/main.ts):
+ * third person (your own name tag stays hidden; others see it). One object for the integrator (src/main.ts):
  *
  *   const me = new LocalAvatar({ scene, camera, state, collider: () => player.collider,
  *                                groundY: (x, z) => terrain.heightAt(x, -z), name: nameEntry.get() });
@@ -58,6 +58,8 @@ export class LocalAvatar {
     setAvatarCamera(opts.camera);
     this.avatar = createAvatar({ name: opts.name, costume: opts.costume, camera: opts.camera });
     this.avatar.object.name = 'avatar:local';
+    // no own name tag: it sits on the line of sight (1.8 m up) and fills the screen when zoomed in
+    this.avatar.hideTag = true;
     opts.scene.add(this.avatar.object);
     this.rig = new ThirdPersonCamera({
       camera: opts.camera, collider: opts.collider, groundY: opts.groundY, mode: opts.view ?? initialView(),
