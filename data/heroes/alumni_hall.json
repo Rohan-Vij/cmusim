@@ -1,0 +1,52 @@
+{
+  "slug": "alumni_hall",
+  "osm": "way/544174664",
+  "name": "Alumni Hall",
+  "model": "models/alumni_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "neville-st-west",
+      "x": -97,
+      "y": 78,
+      "heading": 72,
+      "pitch": 8,
+      "alt": 0,
+      "note": "S Neville St head-on: the west face with its 5 recessed brick panels and clerestory band, the flat south section with louvre, low enclosure and service door"
+    },
+    {
+      "name": "lot-entrance",
+      "x": -111,
+      "y": 119,
+      "heading": 112,
+      "pitch": 3,
+      "alt": 0,
+      "note": "School-lot entrance: the stepped north annex with the yellow Welcome! / Visitor Parking sign (SIGN_1) on tier B and the dark door with its B label (SIGN_2) on tier A, the gym NW corner beyond"
+    },
+    {
+      "name": "annex-porch",
+      "x": -85.1,
+      "y": 127.9,
+      "heading": 162,
+      "pitch": 5,
+      "alt": 0,
+      "note": "In front of the annex entrance porch: 5 deep brick fins under the brick fascia, glass entrance doors in the two middle bays"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9959,
+    "roofMedian": 0.06,
+    "tris": 1640,
+    "calls": 5,
+    "kb": 68.9
+  },
+  "sources": [
+    "https://www.centralcatholichs.com/page.cfm?p=507",
+    "https://www.centralcatholichs.com/pages/fast-facts",
+    "https://www.centralcatholichs.com/pages/facilities",
+    "https://www.yahoo.com/news/central-catholic-plans-102-000-134452307.html",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: Alumni Hall, the Central Catholic High School gymnasium (opened 1978), on S Neville St; not a CMU building. Red-brown brick box with recessed panels and a clerestory band, black membrane roof with seams and exhaust fans, a stepped one-storey brick annex with an open entrance porch on the north. Lidar-verified massing, facades from Street View (Mar 2025) and 3D obliques. Status risk: in May 2025 the school presented a plan for a 3-storey student center (HDG Architects) on the Neville St side that demolishes the current gym; modelled as it stood in 2024-25."
+}

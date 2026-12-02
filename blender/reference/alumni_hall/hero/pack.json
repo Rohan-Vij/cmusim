@@ -1,0 +1,88 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\alumni_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\alumni_hall.glb",
+ "inputKb": 234.4,
+ "kb": 68.9,
+ "meshes": 5,
+ "primitives": 5,
+ "tris": 1640,
+ "materials": 5,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark"
+ ],
+ "input_": {
+  "nodes": 42,
+  "meshes": 42,
+  "primitives": 58,
+  "tris": 1640,
+  "materials": 5
+ },
+ "proxies": {
+  "COLLIDER_ALUMNI_HALL": {
+   "role": "collider",
+   "tris": 1242,
+   "primitives": 1
+  },
+  "SHADOW_ALUMNI_HALL": {
+   "role": "shadow",
+   "tris": 228,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Welcome!\n^Visitor Parking"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "B"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 40
+ },
+ "budgets": {
+  "meshes": {
+   "value": 5,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1640,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 5,
+   "was": 5,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1640,
+   "was": 1640,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ALUMNI_HALL",
+   "value": 228,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ALUMNI_HALL",
+   "value": 1242,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

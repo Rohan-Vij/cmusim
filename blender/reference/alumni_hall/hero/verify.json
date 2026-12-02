@@ -1,0 +1,143 @@
+{
+ "cells_compared": 902,
+ "roof_residual_median_abs": 0.06,
+ "roof_residual_p95_abs": 0.18,
+ "roof_bias_median": 0.01,
+ "iou_lidar": 0.9185,
+ "iou_osm": 0.9398,
+ "iou_lidar_tolerant": 0.9959,
+ "cells_lidar_only_beyond_1m": 6,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -92.0,
+   87.0
+  ],
+  [
+   -92.0,
+   88.0
+  ],
+  [
+   -90.0,
+   81.0
+  ],
+  [
+   -90.0,
+   82.0
+  ],
+  [
+   -89.0,
+   78.0
+  ],
+  [
+   -64.0,
+   65.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 7.2,
+ "dsm_max_in_footprint": 7.28,
+ "worst_cells": [
+  [
+   -72.0,
+   86.0,
+   5.3,
+   6.23
+  ],
+  [
+   -76.0,
+   99.0,
+   5.3,
+   6.15
+  ],
+  [
+   -72.0,
+   87.0,
+   5.3,
+   6.07
+  ],
+  [
+   -75.0,
+   99.0,
+   5.3,
+   6.03
+  ],
+  [
+   -77.0,
+   100.0,
+   5.3,
+   5.98
+  ],
+  [
+   -76.0,
+   101.0,
+   5.3,
+   5.96
+  ],
+  [
+   -71.0,
+   88.0,
+   5.3,
+   5.92
+  ],
+  [
+   -75.0,
+   101.0,
+   5.3,
+   5.89
+  ],
+  [
+   -70.0,
+   87.0,
+   5.3,
+   5.88
+  ],
+  [
+   -87.0,
+   110.0,
+   1.08,
+   1.6
+  ],
+  [
+   -87.0,
+   111.0,
+   1.08,
+   1.54
+  ],
+  [
+   -74.0,
+   116.0,
+   1.08,
+   1.49
+  ],
+  [
+   -75.0,
+   115.0,
+   1.08,
+   1.48
+  ],
+  [
+   -71.0,
+   85.0,
+   5.3,
+   5.63
+  ],
+  [
+   -72.0,
+   85.0,
+   5.3,
+   5.6
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\alumni_hall\\ref.json",
+ "gate_missed": [],
+ "targets_missed": [],
+ "ok": true,
+ "slug": "alumni_hall",
+ "command": "verify"
+}

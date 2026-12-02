@@ -1,0 +1,96 @@
+{
+ "slug": "alumni_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\alumni_hall.blend",
+ "collection": "ALUMNI_HALL",
+ "children": [
+  "ALUMNI_HALL_MASSING",
+  "ALUMNI_HALL_FACADE_W",
+  "ALUMNI_HALL_TRIM_DETAIL",
+  "ALUMNI_HALL_FACADE_E",
+  "ALUMNI_HALL_FACADE_S",
+  "ALUMNI_HALL_FACADE_N",
+  "ALUMNI_HALL_ROOFS"
+ ],
+ "objects": 44,
+ "meshObjects": 44,
+ "triangles": 1660,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_SignWhite",
+  "MAT_SignYellow"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_ALUMNI_HALL": {
+   "name": "SHADOW_ALUMNI_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 228,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 228,
+   "ok": true
+  },
+  "COLLIDER_ALUMNI_HALL": {
+   "name": "COLLIDER_ALUMNI_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 44,
+   "usedObjects": 44,
+   "boxedObjects": 0,
+   "parts": 141,
+   "reliefParts": 58,
+   "droppedFaces": 209,
+   "trisAfterRelief": 1242,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1242,
+   "tris": 1242,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 1660,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ALUMNI_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_ALUMNI_HALL": {
+   "value": 228,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ALUMNI_HALL": {
+   "value": 1242,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
