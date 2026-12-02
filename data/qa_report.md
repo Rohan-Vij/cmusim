@@ -14,10 +14,12 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Baker Hall | way/27590907 | lidar | 22.8 | 22.8 | -13.2 | 1 |
 | Bellefield Boiler Plant | way/302715370 | lidar (steps) | 26.9 | 26.9 |  | 2 |
 | Boss House | way/27591450 | osm_levels | 12.8 | 15.7 | -2.9 | 1 |
+| Botany Hall | way/1581787346 | lidar | 12.2 | 12.2 |  | 1 |
 | Bramer House | way/27643509 | lidar (steps) | 17.0 | 17.0 |  | 4 |
 | Campus Design and Facility Development | way/545283494 | lidar (steps) | 15.7 | 15.7 |  | 3 |
 | Carnegie Mellon University | way/44157443 | lidar | 12.7 | 12.7 |  | 1 |
 | Carnegie Museum of Art | way/31899525 | lidar | 19.8 | 19.8 |  | 1 |
+| Center for Sustainable Landscapes | way/392348779 | lidar (steps) | 12.7 | 12.7 |  | 3 |
 | Center for Technology Transfer and Enterprise Creation | way/44157444 | lidar | 10.9 | 10.9 |  | 1 |
 | Central Catholic High School | way/1010489886 | lidar | 9.4 | 9.4 |  | 1 |
 | Central Catholic High School | way/544174671 | lidar (steps) | 33.6 | 33.6 |  | 2 |
@@ -63,6 +65,8 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | PNC Bank | way/34264357 | lidar | 7.1 | 7.1 |  | 1 |
 | Park Mansions | way/544174646 | osm_levels | 32.0 | 39.9 | -7.9 | 1 |
 | Pepper Space | way/172658860 | lidar (steps) | 7.4 | 7.4 | -4.2 | 2 |
+| Phipps Conservatory | relation/18260908 | lidar (steps) | 13.0 | 13.0 |  | 6 |
+| Phipps Conservatory | relation/2785563 | lidar | 15.3 | 15.3 |  | 1 |
 | Pittsburgh Golf Club | way/544173624 | lidar (steps) | 13.9 | 13.9 |  | 3 |
 | Pittsburgh Golf Club | way/544173665 | lidar (steps) | 18.4 | 18.4 |  | 3 |
 | Porter Hall | way/27549961 | lidar (steps) | 23.3 | 23.3 | -13.7 | 3 |
@@ -73,6 +77,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Roberts Engineering Hall | way/27590641 | lidar (steps) | 26.3 | 26.3 |  | 2 |
 | Rodef Shalom Congregation | way/158307506 | lidar (steps) | 32.2 | 32.2 |  | 2 |
 | Scaife Hall | way/27550292 | lidar (steps) | 33.7 | 33.7 |  | 2 |
+| Schenley Park Café and Visitor Center | way/305687963 | lidar | 9.6 | 9.6 |  | 1 |
 | Scobell House | way/27591482 | lidar | 13.4 | 13.4 | -3.8 | 1 |
 | Scott Hall | relation/13441031 | lidar | 33.5 | 33.5 |  | 1 |
 | Scott Hall | relation/13441031 | lidar (steps) | 42.8 | 42.8 |  | 4 |
@@ -114,6 +119,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/220799870 | lidar | 14.6 | 14.6 |  | 1 |
 | — | way/27591588 | lidar | 8.5 | 8.5 |  | 1 |
 | — | way/27591674 | lidar | 9.6 | 9.6 |  | 1 |
+| — | way/27610994 | lidar | 21.4 | 21.4 |  | 1 |
 | — | way/27630030 | lidar | 12.6 | 12.6 |  | 1 |
 | — | way/27630031 | lidar | 11.2 | 11.2 |  | 1 |
 | — | way/27630032 | lidar | 12.5 | 12.5 |  | 1 |
@@ -126,6 +132,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/324870286 | lidar (steps) | 10.8 | 10.8 |  | 2 |
 | — | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | — | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
+| — | way/534164154 | lidar | 5.8 | 5.8 |  | 1 |
 | — | way/543159677 | lidar | 20.1 | 20.1 |  | 1 |
 | — | way/543159678 | lidar | 7.5 | 7.5 |  | 1 |
 | — | way/543159679 | lidar | 7.6 | 7.6 |  | 1 |
@@ -252,8 +259,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **Residence on Fifth**: way/739910512: osm_levels 19.2 m vs lidar 24.1 m (Δ -4.9)
 - **Fifth and Clyde Residence Hall**: way/1007453778: OSM building:levels gives 19.2 m but lidar shows 26.0 m (Δ -6.8); using lidar (levels likely counted from the uphill entrance)
 - **Forbes Beeler Apartments**: way/1203786280: OSM building:levels gives 12.8 m but lidar shows 20.0 m (Δ -7.2); using lidar (levels likely counted from the uphill entrance)
-- **Gates Center for Computer Science**: parts cover only 4% of outline
-- **Gates Center for Computer Science**: rest of the outline kept as mass
 - **Wean Hall**: parts cover only 6% of outline
 - **Wean Hall**: rest of the outline kept as mass
 - **Walking to the Sky**: standalone hero

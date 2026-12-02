@@ -1,34 +1,34 @@
 {
-  "generated": "2026-12-01T18:19:48+00:00",
+  "generated": "2026-12-02T08:10:11+00:00",
   "origin": {
     "lat": 40.445,
     "lon": -79.9455
   },
   "crs": "+proj=tmerc +lat_0=40.445 +lon_0=-79.9455 +k=1 +ellps=GRS80 +units=m",
   "elevOffset": 272.0,
-  "halfSize": 600.0,
+  "halfSize": 780.0,
   "aoi": {
     "center": [
       150.0,
-      -140.0
+      -250.0
     ],
     "half": [
       450.0,
-      420.0
+      530.0
     ]
   },
   "lidar": "PA_17County_D24",
   "terrain": {
     "file": "terrain.u16d.bin",
     "nx": 981,
-    "ny": 921,
+    "ny": 1141,
     "cell": 1.0,
     "x0": -340.0,
-    "y0": -600.0,
+    "y0": -820.0,
     "min": -24.52203369140625,
-    "max": 53.067718505859375,
+    "max": 53.579132080078125,
     "source": "USGS 3DEP PA_17County_D24 OPR DEM 0.5 m (2024), bilinear to 1 m",
-    "missingFraction": 0.0063110057432144515,
+    "missingFraction": 0.005094159762927704,
     "patches": [
       "tepper_west_street_and_yard (246 nodes)",
       "tepper_west_plaza (144 nodes)",
