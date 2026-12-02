@@ -159,8 +159,10 @@ the golden hour into sunset and dusk (2026-10-17, autumn).
 2. **mall-hamerschlag** (6 s): a dolly west down the Mall to Hamerschlag Hall in low morning light; students cross the Mall.
 3. **hunt-banners** (5 s): the cardinal banners on the disc-top lamps of the CFA lawn, sliding towards Hunt Library.
 4. **swing-cut** (6.5 s, golden hour): a student web-swings down the Cut from tree crown to tree crown (`swinger`).
-5. **buggies-schenley** (6 s): two buggies on the freeroll down Schenley Drive, chased from above (`data/race/course.json`).
-6. **buggies-chute** (5.5 s): the same pair swinging right through the Chute onto Frew Street, from the outside of the turn.
+5. **buggies-schenley** (6 s): two buggies on the freeroll down Schenley Drive, chased by a low drone (`data/race/course.json`).
+6. **buggies-chute** (5.5 s): the pair, single file, down the last of Schenley Drive into the Chute, seen from above the
+   hay bales. It ends at the apex: past it the race layout (course line, bales, barriers) runs over the grass beside
+   Frew Street, not on the road mesh, so a buggy there looks off-road.
 7. **fence-paint** (7 s): a student walks along the Fence spraying a fresh cardinal coat over the old blue and green.
 8. **cut-golden** (8 s, sunset): Walking to the Sky against the low sun, then down the Cut as its string lights come on.
 9. **tepper-sunset** (7 s): a crane up off the Tepper Quad as the sun sets behind the Tepper Building.
@@ -168,7 +170,11 @@ the golden hour into sunset and dusk (2026-10-17, autumn).
 11. **title**: "CMU SIM" typed onto the dusk aerial in the terminal style, then a fade out.
 
 The swing, buggy and walker paths were generated from the data (pendulum arcs on the Cut's honey locusts, the
-Sweepstakes course polyline with a lateral offset per buggy); they are plain `path` arrays in `shots.json`.
+Sweepstakes course polyline with a lateral offset per buggy); they are plain `path` arrays in `shots.json`. Swing
+bottoms sit 12.5 m off the trunks so the flights between webs clear the next crowns.
+
+The launch video rendered from this list on 2026-12-02 (main cut, 1920×1080, 71 s, `ultra`, ssaa 1.5) is
+`scripts/cinematic/out/main/cmusim-launch.master.mp4` and `.web.mp4` in the worktree it was rendered in (git-ignored).
 
 ## Render
 
@@ -192,8 +198,14 @@ node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut verti
 - `--gpu` launches the installed Google Chrome (headed, with a temporary profile and no sign-in) through
   Playwright. It takes the exclusive lock (`scripts/render-lock.mjs --gpu`) and refreshes it every minute.
 - Quality and supersampling come from `shots.json` (`ultra`, `ssaa 1.5`). Each frame renders at
-  ssaa × 1920×1080 and is downsampled in the page. On the 4750U, try `--ssaa 1` first. Larger values multiply
-  the GPU memory needed (GTAO, MSAA 4×).
+  ssaa × 1920×1080 and is downsampled in the page. Larger values multiply the GPU memory needed (GTAO, MSAA 4×).
+  Measured on the 4750U (2026-12-02, main cut, 2130 frames): `ultra`, `ssaa 1.5` (2880×1620), `--jpeg 95` runs at
+  about 0.5 s a frame, about 20 minutes in all; `ssaa 1` is about 0.22 s a frame. The first frame of each shot
+  takes 15-20 s (actors, programs, streamed heroes). PNG frames are about 3 MB each (6 GB for the cut); JPEG 95 is
+  enough for the CRF 14 master.
+- An outer process can hold the lock and pass its owner in `RENDER_LOCK_OWNER`
+  (`node scripts/render-lock.mjs acquire cinematic --gpu` … `release cinematic`); the capture keeps refreshing it
+  while it runs and leaves the release to the owner.
 - `--resume` skips frames already on disk, and `--from N --to M` renders a range. A long render can be split
   across several runs. Frames go to `scripts/cinematic/out/<cut>/` (git-ignored).
 - Hero buildings stream at full detail around the camera. Before each frame the page waits until no stream-in

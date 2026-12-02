@@ -241,10 +241,11 @@ try {
     assert.ok(Math.abs(p0.pos[1] - ground(p0.pos[0], -p0.pos[2])) < 1e-9, 'on the terrain');
     const end = T.actorPose(a, shot.duration, ground);
     assert.ok(end.travelled <= a.path.length + 1e-6);
-    // north-west down Schenley Drive, then north-east up Frew Street after the Chute
-    const before = T.actorPose(a, 0.5, ground).heading, after = T.actorPose(a, 6.5, ground).heading;
+    // north-west down Schenley Drive, then swinging right into the Chute (the shot ends at the apex)
+    const before = T.actorPose(a, 0.5, ground).heading, after = T.actorPose(a, shot.duration, ground).heading;
     assert.ok(before > 270 && before < 340, `heading before the Chute ${before.toFixed(0)}`);
-    assert.ok(after > 20 && after < 80, `heading after the Chute ${after.toFixed(0)}`);
+    const turn = ((after - before + 540) % 360) - 180;
+    assert.ok(turn > 30, `turned ${turn.toFixed(0)} deg right into the Chute`);
   });
   await test('fades: fade-in from black, out to black', () => {
     const cut = T.buildCut(list, 'main');
