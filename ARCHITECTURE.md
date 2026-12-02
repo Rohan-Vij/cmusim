@@ -154,8 +154,9 @@ Characters
 - `src/avatar/index.ts`: player avatars, the public surface (`createAvatar`, `preloadAvatar`, `LocalAvatar`,
   `ThirdPersonCamera`, `animFor`, costumes). `src/avatar/avatar.ts`: the CMU student
   (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, ~4k tris, 19 bones), cloned
-  per player with `SkeletonUtils`; an `AnimationMixer` cross-fades idle / walk / run / jump / fall / swing / drive from
-  the `PlayerState`; skin and hair are recoloured in the vertex shader (per-avatar uniforms, one shared program); LOD:
+  per player with `SkeletonUtils`; `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
+  `THREE.AnimationMixer`, which would put ~15 kB of three into the main chunk) cross-fades idle / walk / run / jump /
+  fall / swing / drive from the `PlayerState`; skin and hair are recoloured in the vertex shader (per-avatar uniforms, one shared program); LOD:
   skinned within 60 m, the rigid ~150-tri figure of `src/avatar/lod.ts` to 200 m, culled beyond. The skinned mesh casts
   into cascade 0 within a per-preset distance (C2) and is `userData.dynamic` (C5); every level shows on
   `'cmusim:warmup'` so its programs compile in the loader. `src/avatar/camera.ts`: `ThirdPersonCamera`, the
