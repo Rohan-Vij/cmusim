@@ -1193,27 +1193,23 @@
    },
    {
     "id": "t291",
-    "kind": "conifer",
-    "species": "white pine",
-    "form": "conifer"
+    "kind": "deciduous",
+    "note": "lidar crown density read as conifer; the Cut has no pines (user, 2026-12-02)"
    },
    {
     "id": "t256",
-    "kind": "conifer",
-    "species": "white pine",
-    "form": "conifer"
+    "kind": "deciduous",
+    "note": "lidar crown density read as conifer; the Cut has no pines (user, 2026-12-02)"
    },
    {
     "id": "t198",
-    "kind": "conifer",
-    "species": "white pine",
-    "form": "conifer"
+    "kind": "deciduous",
+    "note": "lidar crown density read as conifer; the Cut has no pines (user, 2026-12-02)"
    },
    {
     "id": "t293",
-    "kind": "conifer",
-    "species": "white pine",
-    "form": "conifer"
+    "kind": "deciduous",
+    "note": "lidar crown density read as conifer; the Cut has no pines (user, 2026-12-02)"
    }
   ],
   "add": []
