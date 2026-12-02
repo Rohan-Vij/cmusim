@@ -213,6 +213,31 @@ try {
     return { hasCurbs: !!curbs, hits: hits.slice(0, 10) };
   });
   check('buggy: no blocking kerb within 1.5 m of the race line', kerbs.hasCurbs && kerbs.hits.length === 0, kerbs);
+  // tree trunks stop buggies too (t396 stands in the Forbes Ave roadway near (-2, -54))
+  const trunk = await a.evaluate(() => {
+    const c = window.cmusim, T = c.player.motor?.world.trunks;
+    let tr = null;
+    T?.near(-2, -54, 3, (x, y, r) => { if (!tr || Math.hypot(x + 2, y + 54) < Math.hypot(tr.x + 2, tr.y + 54)) tr = { x, y, r }; });
+    if (!tr) return { trunk: null };
+    const out = [];
+    for (const dir of [1, -1]) {
+      const h = c.buggies.spawnBuggy({ x: tr.x + 15 * dir, z: -tr.y }, (dir * Math.PI) / 2);
+      if (!h) { out.push({ dir, spawned: false }); continue; }
+      h.release();
+      h.body.brakeHold = false;
+      h.body.v = 10;
+      let maxImpact = 0, minD = Infinity;
+      for (let i = 0; i < 150; i++) {
+        c.__step(1);
+        maxImpact = Math.max(maxImpact, h.body.events.impact);
+        minD = Math.min(minD, Math.hypot(h.body.pos.x - tr.x, h.body.pos.z + tr.y));
+      }
+      out.push({ dir, maxImpact: Math.round(maxImpact * 100) / 100, minD: Math.round(minD * 100) / 100, v: Math.round(h.body.v * 10) / 10 });
+      h.remove();
+    }
+    return { trunk: tr, runs: out };
+  });
+  check('buggy: tree trunks stop a buggy (Forbes Ave tree from both sides)', trunk.trunk && trunk.runs.every((r) => r.maxImpact > 2 && r.minD > 0.6), trunk);
   check('buggy: chase camera stays with the buggy, avatar body hidden', buggy.camDist < 6 && buggy.avatarHidden, { camDist: buggy.camDist, avatarHidden: buggy.avatarHidden });
   check('buggy: PlayerState follows the buggy (mode drive)', buggy.stateMode === 'drive' && buggy.statePosMatches);
   report.programsAfter.buggy = await a.evaluate(() => window.cmusim.__newProgs());

@@ -11,7 +11,7 @@
  * speed); over crests faster than gravity can follow the buggy leaves the ground and lands with a jolt.
  * Collisions are swept: the move of every substep (≤ 0.25 m) is raycast from probe points on the leading side
  * of the shell at two heights (walls, buildings, site objects in the ColliderSet), tested against curb lines
- * (src/vehicles/curbs.ts) and against the other buggies as swept circles, then slides along what it hit.
+ * (src/vehicles/curbs.ts), against tree trunks and the other buggies as swept circles, then slides along what it hit.
  *
  * Pure: imports only three (and types), so the Node tests in src/vehicles/tests/ run it directly.
  * Frame: three.js world. yaw is rotation.y (0 = nose toward -z = north); forward = (-sin yaw, 0, -cos yaw).
@@ -22,12 +22,19 @@ import type { BuggySpec } from './specs';
 
 export interface RayHit { point: THREE.Vector3; normal: THREE.Vector3; distance: number; object?: THREE.Object3D }
 
+/** Tree trunks as vertical cylinders (src/physics/trunks.ts TrunkSet): local frame (east, north = -z), Y span. */
+export interface TrunkQuery {
+  near(x: number, y: number, reach: number, visit: (cx: number, cy: number, r: number, base: number, top: number) => void): void;
+}
+
 export interface BuggyWorld {
   /** terrain height at three.js (x, z) */
   heightAt(x: number, z: number): number;
   /** first hit along a ray (dir normalized) within max, or null; both sides of a triangle count */
   raycast?: ((origin: THREE.Vector3, dir: THREE.Vector3, max: number) => RayHit | null) | null;
   curbs?: CurbQuery | null;
+  /** tree trunks (the walker's TrunkSet); a buggy hits them like walls */
+  trunks?: TrunkQuery | null;
   /** all buggies (the stepping body skips itself) */
   bodies?: readonly BuggyBody[];
 }
@@ -401,6 +408,11 @@ export class BuggyBody {
           }
         }
       }
+      // swept circles against tree trunks (static: like a wall)
+      if (world.trunks) {
+        const t = this.sweepTrunks(world.trunks, ux, uz, len);
+        if (t && t.t < tMin) { tMin = t.t; nx = t.nx; nz = t.nz; other = null; hit = true; }
+      }
       // swept circles against the other buggies
       if (world.bodies) {
         for (const ob of world.bodies) {
@@ -453,6 +465,40 @@ export class BuggyBody {
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     this.v = -s * vx - c * vz;
     this.vLat = c * vx - s * vz;
+  }
+
+  /** earliest contact of this body's circles moving by (ux, uz)·len against the trunks around it */
+  private sweepTrunks(trunks: TrunkQuery, ux: number, uz: number, len: number): { t: number; nx: number; nz: number } | null {
+    const s1 = Math.sin(this.yaw), c1 = Math.cos(this.yaw);
+    const R0 = this.spec.radius;
+    const dx = ux * len, dz = uz * len;
+    const a = dx * dx + dz * dz;
+    const y = this.pos.y;
+    let best: { t: number; nx: number; nz: number } | null = null;
+    trunks.near(this.pos.x, -this.pos.z, this.spec.length * 0.5 + R0 + len, (cx, cy, r, base, top) => {
+      if (y + 0.6 < base || y > top) return;
+      const bx = cx, bz = -cy, R = R0 + r;
+      for (const f1 of this.spec.circles) {
+        const px = this.pos.x - s1 * f1 - bx, pz = this.pos.z - c1 * f1 - bz;
+        const b = 2 * (px * dx + pz * dz);
+        if (b >= 0) continue;                   // moving away
+        const cc = px * px + pz * pz - R * R;
+        let t: number;
+        if (cc <= 0) t = 0;
+        else {
+          const disc = b * b - 4 * a * cc;
+          if (disc < 0) continue;
+          t = (-b - Math.sqrt(disc)) / (2 * a);
+          if (t < 0 || t > 1) continue;
+        }
+        const dist = Math.max(0, t * len - SKIN);
+        if (!best || dist < best.t) {
+          const qx = px + dx * t, qz = pz + dz * t, ql = Math.hypot(qx, qz) || 1;
+          best = { t: dist, nx: qx / ql, nz: qz / ql };
+        }
+      }
+    });
+    return best;
   }
 
   /** earliest contact of this body's circles moving by (ux, uz)·len against `ob`'s circles */

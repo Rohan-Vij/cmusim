@@ -378,3 +378,40 @@ test('course: the real buggy runs the whole course over the street kerbs without
   const raw = realTrial(new CurbIndex(streets.curbs));
   assert.ok(raw.maxImpact > 1 && raw.slowAfterChute > 5, `raw kerbs: max impact ${raw.maxImpact.toFixed(2)} m/s, ${raw.slowAfterChute.toFixed(1)} s crawling`);
 });
+
+// ------------------------------------------------------------------ tree trunks (the walker's TrunkSet)
+import { TrunkSet } from '../../physics/trunks.ts';
+
+test('trunks: a buggy hits a tree trunk like a wall and slides off it; a glancing pass goes by', () => {
+  const spec = buggySpec('comet');
+  // one tree 20 m north of the origin (local y = 20 -> three.js z = -20); trunk radius from the crown (0.55 m cap)
+  const trunks = new TrunkSet([{ x: 0, y: 20, h: 12, r: 8 }], () => 0);
+  for (const [label, x0] of [['head on', 0], ['off-centre', 0.6]]) {
+    const w = world(flat, [], { trunks, bodies: [] });
+    const b = new BuggyBody(spec);
+    b.place(x0, -5, 0, w);                                 // facing north (-z), 15 m short of the trunk
+    b.occupied = true; b.brakeHold = false;
+    b.v = 10;
+    let maxImpact = 0, minD = Infinity;
+    for (let i = 0; i < 180; i++) {
+      b.step(DT, FREE, w);
+      maxImpact = Math.max(maxImpact, b.events.impact);
+      for (const f of spec.circles) {
+        const cx = b.pos.x + Math.sin(b.yaw) * -f, cz = b.pos.z - Math.cos(b.yaw) * f;
+        minD = Math.min(minD, Math.hypot(cx - 0, cz + 20));
+      }
+    }
+    assert.ok(maxImpact > 2, `${label}: impact ${maxImpact.toFixed(2)} m/s`);
+    assert.ok(minD > spec.radius + 0.55 - 0.05, `${label}: no circle inside the trunk (closest ${minD.toFixed(2)} m)`);
+    assert.ok(b.pos.z > -20 || Math.abs(b.pos.x) > spec.radius + 0.5, `${label}: did not pass through (at ${b.pos.x.toFixed(2)}, ${b.pos.z.toFixed(2)})`);
+  }
+  // far to the side: no contact
+  const w = world(flat, [], { trunks, bodies: [] });
+  const b = new BuggyBody(spec);
+  b.place(3, -5, 0, w);
+  b.occupied = true; b.brakeHold = false; b.v = 10;
+  let maxImpact = 0;
+  for (let i = 0; i < 180; i++) { b.step(DT, FREE, w); maxImpact = Math.max(maxImpact, b.events.impact); }
+  assert.equal(maxImpact, 0);
+  assert.ok(b.pos.z < -25, 'rolled on past');
+});

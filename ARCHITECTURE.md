@@ -267,7 +267,7 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
 - `src/vehicles/physics.ts`: `BuggyBody`, gravity-only three-wheeler dynamics (Crr, aero drag, brake, low-speed push, steering lock
   fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests; `held` locks it on a
   race grid, `pushForce` is an external push for one step). Collisions are swept: probe rays into the
-  ColliderSet, curb lines, other buggies as swept circles. `src/vehicles/curbs.ts`: `CurbIndex` (kerbs from streets.json block
+  ColliderSet, curb lines, tree trunks (the walker's `TrunkSet`, `src/physics/trunks.ts` `near()`) and other buggies as swept circles. `src/vehicles/curbs.ts`: `CurbIndex` (kerbs from streets.json block
   buggies from the road side; drops are open, and so is an `open` mask: `BuggySystem.openCurbs()` gets the race corridor,
   `Course.corridor(COURSE_KERB_FREE)` from `src/race/core.ts`, so no kerb lies across the Sweepstakes line). `src/vehicles/placement.ts`: spawn validation (rideable ground class or road,
   grade, clearance, line of sight, other buggies; aligns with the road).

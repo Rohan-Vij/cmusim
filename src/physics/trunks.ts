@@ -61,6 +61,27 @@ export class TrunkSet {
     return hits;
   }
 
+  /**
+   * Every trunk whose circle comes within `reach` m of (x, y) (local frame): visit(cx, cy, r, base, top), with the
+   * vertical span in three.js Y. For swept tests by other bodies (the buggies, src/vehicles/physics.ts).
+   */
+  near(x: number, y: number, reach: number, visit: (cx: number, cy: number, r: number, base: number, top: number) => void): void {
+    const d = this.data;
+    const pad = reach + 0.6;
+    const i0 = Math.floor((x - pad) / CELL), i1 = Math.floor((x + pad) / CELL);
+    const j0 = Math.floor((y - pad) / CELL), j1 = Math.floor((y + pad) / CELL);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const list = this.cells.get(key(i, j));
+      if (!list) continue;
+      for (const n of list) {
+        const o = n * 5;
+        const dx = d[o] - x, dy = d[o + 1] - y, m = reach + d[o + 2];
+        if (dx * dx + dy * dy > m * m) continue;
+        visit(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4]);
+      }
+    }
+  }
+
   /** Nearest trunk hit by a horizontal-ish ray (local frame, 2D), for raycasts: distance along the 2D ray or -1. */
   raycast2D(x: number, y: number, dx: number, dy: number, max: number): number {
     const l = Math.hypot(dx, dy);

@@ -19,7 +19,7 @@ import type { ModeContext, ModeHost, ModeInput, PlayerState, PlayerStateSource, 
 import { CurbIndex, type CurbRunLike } from './curbs';
 import { DriveMode, type CameraView } from './drive';
 import { BuggyModels, type BuggyVisual } from './model';
-import { BuggyBody, type BuggyWorld, type RayHit } from './physics';
+import { BuggyBody, type BuggyWorld, type RayHit, type TrunkQuery } from './physics';
 import { findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
 import { RemoteBuggies } from './remote';
 import { BUGGY_IDS, buggySpec } from './specs';
@@ -40,6 +40,8 @@ export interface BuggySystemOptions {
   terrain: { heightAt(x: number, y: number): number; ground?: GroundClassMap };
   /** the collision world (a getter: the ColliderSet is assigned after boot and its bodies build in a worker) */
   collider?: () => ColliderLike | null | undefined;
+  /** tree trunks (a getter: the walker's TrunkSet, src/physics/trunks.ts, loads after the physics chunk) */
+  trunks?: () => TrunkQuery | null | undefined;
   /** public/data/streets.json: roads (placement, alignment) and curbs (kerbs block buggies) */
   streets?: { roads?: RoadLike[]; curbs?: CurbRunLike[] } | null;
   /** D1 player controller (registerMode / setMode, getState) */
@@ -121,6 +123,7 @@ export class BuggySystem {
       heightAt: (x, z) => terrain.heightAt(x, -z),
       raycast: (o, d, max) => this.raycast(o, d, max),
       curbs,
+      get trunks() { return opts.trunks?.() ?? null; },
       bodies: this.bodies,
     };
     this.mode.world = this.world;
