@@ -32,6 +32,8 @@ export interface LocalAvatarOptions {
 }
 
 const VIEW_KEY = 'cmusim:view';
+/** rig distance (m) under which the camera is inside the body: hide the whole model */
+const BODY_HIDE = 0.5;
 const PINNED = ['x', 'place', 'alt', 'fly', 'bench', 'nohud', 'stress'];
 
 export function initialView(params = new URLSearchParams(location.search)): ViewMode {
@@ -82,13 +84,14 @@ export class LocalAvatar {
     const src = this.state as PlayerStateSource & { sample?: (dt: number) => PlayerState };
     const s = src.sample ? src.sample(dt) : src.getState();
     const first = this.rig.mode === 'first' || !moveCamera;
+    // the rig first, so this frame's pull-in decides what the avatar shows (it only moves the camera)
+    if (moveCamera) this.rig.update(dt, s.position);
+    const close = !first && this.rig.tooClose;
     this.avatar.firstPerson = first;
+    // camera pulled into the head by a wall: collapse the head and hide the tag; inside the body: hide it all
+    this.avatar.hideHead = close;
+    this.avatar.hideBody = close && this.rig.current < BODY_HIDE;
     this.avatar.update(s, '', dt);
-    if (moveCamera) {
-      this.rig.update(dt, s.position);
-      // camera pulled into the head by a wall: hide the head like first person (keeps the tag hidden too)
-      if (this.rig.tooClose) this.avatar.firstPerson = true;
-    }
   }
 
   dispose() {

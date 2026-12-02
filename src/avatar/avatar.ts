@@ -174,6 +174,10 @@ export class Avatar implements AvatarInstance {
   firstPerson = false;
   /** hide the tag only (e.g. the local player's own tag) */
   hideTag = false;
+  /** collapse the head and hide the tag without first-person facing (third-person camera pulled in by a wall) */
+  hideHead = false;
+  /** hide the whole model (the camera is inside the body) */
+  hideBody = false;
   private faced = false;
   private airTime = 0;
   private lean = 0;
@@ -305,11 +309,13 @@ export class Avatar implements AvatarInstance {
         if (walk) walk.timeScale = THREE.MathUtils.clamp(sp / WALK_SPEED, 0.5, 2.2);
         if (run) run.timeScale = THREE.MathUtils.clamp(sp / RUN_SPEED, 0.6, 2.0);
         pl.update(dt);
-        this.head?.scale.setScalar(this.firstPerson ? 0.0001 : 1);
+        this.head?.scale.setScalar(this.firstPerson || this.hideHead ? 0.0001 : 1);
       }
     }
 
-    this.tag.place(0, state.mode === 'drive' ? 0.7 : 1.8, 0, dist, !this.firstPerson && !this.hideTag && level < 2, _camQ);
+    this.model.visible = !this.hideBody;
+    const tagOn = !this.firstPerson && !this.hideHead && !this.hideBody && !this.hideTag && level < 2;
+    this.tag.place(0, state.mode === 'drive' ? 0.7 : 1.8, 0, dist, tagOn, _camQ);
   }
 
   private play(name: AvatarAnim) {
