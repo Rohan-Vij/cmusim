@@ -1,0 +1,16 @@
+{
+ "tris": 4033,
+ "verts": 2265,
+ "bones": 19,
+ "height_m": 1.802,
+ "actions": [
+  "idle",
+  "walk",
+  "run",
+  "jump",
+  "fall",
+  "swing",
+  "drive"
+ ],
+ "materials": 1
+}

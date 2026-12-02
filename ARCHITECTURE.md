@@ -71,6 +71,8 @@ Shell and data
 - `src/env.ts`: shared environment state (`env`, `envUniforms`). Written only by `src/atmosphere/`, read by
   render and content modules.
 - `src/ui/loading.ts`: terminal-style loading and pause screen. Its font comes from the `@fontsource/vt323` dependency.
+- `src/ui/nameEntry.ts`: the optional player name prompt on the loading / enter screen (`installNameEntry()`,
+  localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`.
 - `src/debug.ts`: height-source debug view (key B, `?debug`). Its own chunk, loaded on first use
   (`cmusim.debug` is null until then; `cmusim.loadDebug()`).
 
@@ -149,6 +151,21 @@ Characters
 - `src/characters/crowd.ts`: `CrowdSystem`, the template for any character type (see "How to").
   `src/characters/geometry.ts`: placeholder pedestrians (two LODs). Today the crowd is created only by the
   perf chunk: `?crowd=N` (with or without `?stress`).
+- `src/avatar/index.ts`: player avatars, the public surface (`createAvatar`, `preloadAvatar`, `LocalAvatar`,
+  `ThirdPersonCamera`, `animFor`, costumes). `src/avatar/avatar.ts`: the CMU student
+  (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, ~4k tris, 19 bones), cloned
+  per player with `SkeletonUtils`; an `AnimationMixer` cross-fades idle / walk / run / jump / fall / swing / drive from
+  the `PlayerState`; skin and hair are recoloured in the vertex shader (per-avatar uniforms, one shared program); LOD:
+  skinned within 60 m, the rigid ~150-tri figure of `src/avatar/lod.ts` to 200 m, culled beyond. The skinned mesh casts
+  into cascade 0 within a per-preset distance (C2) and is `userData.dynamic` (C5); every level shows on
+  `'cmusim:warmup'` so its programs compile in the loader. `src/avatar/camera.ts`: `ThirdPersonCamera`, the
+  over-the-shoulder rig (scroll zoom 1.5–8 m, smooth follow, camera collision: five rays against the `ColliderSet`,
+  snap in when blocked, ease out). `src/avatar/local.ts`: `LocalAvatar` (the local player's avatar + rig, V toggles
+  first / third person, the first-person view collapses the head) and `LegacyPlayerState` (a `PlayerStateSource` for
+  today's `Player`). `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
+  `src/avatar/types.ts`: a local copy of `PlayerState` / `PlayerStateSource` (owner: the walking package's player state
+  module). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
+  turnaround renders) and packed by `blender/characters/src/pack_character.mjs` (meshopt; skinning survives).
 
 Dev tools
 - `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the

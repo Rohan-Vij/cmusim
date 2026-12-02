@@ -1,0 +1,105 @@
+/**
+ * Optional player name on the loading / enter screen: one terminal prompt line (`> name  ________`) inside
+ * #overlay .term-inner, just above #status, in the loader's VT323 phosphor style (CSS under the avatar section of
+ * src/style.css). Stored in localStorage ('cmusim:name'), at most NAME_MAX characters, sanitized.
+ *
+ * Clicks and keys inside the field never reach the overlay (its click locks the pointer and enters the world);
+ * Enter commits the name and enters, Escape just leaves the field.
+ *
+ *   const nameEntry = installNameEntry();           // at boot, while the loader shows
+ *   nameEntry.get()                                 // '' when the player gave none
+ *   nameEntry.onChange((name) => me.setName(name))  // committed on blur / Enter
+ */
+export const NAME_MAX = 20;
+const KEY = 'cmusim:name';
+
+/** Trim, drop control / format / bidi characters and markup brackets, collapse spaces, cap at NAME_MAX. */
+export function sanitizeName(raw: string): string {
+  let s = String(raw ?? '').normalize('NFKC');
+  s = s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>`"\\]/gu, '');
+  s = s.replace(/\s+/g, ' ').trim();
+  return Array.from(s).slice(0, NAME_MAX).join('').trim();
+}
+
+export function loadName(): string {
+  try { return sanitizeName(localStorage.getItem(KEY) ?? ''); } catch { return ''; }
+}
+
+export function saveName(name: string) {
+  try {
+    if (name) localStorage.setItem(KEY, name);
+    else localStorage.removeItem(KEY);
+  } catch { /* storage blocked: the name lasts this session */ }
+}
+
+export interface NameEntry {
+  get(): string;
+  onChange(cb: (name: string) => void): () => void;
+  /** the input element (hidden when the overlay pauses mid-session only if the caller wants) */
+  readonly input: HTMLInputElement;
+  dispose(): void;
+}
+
+export function installNameEntry(opts: { container?: HTMLElement | null; before?: HTMLElement | null } = {}): NameEntry {
+  const container = opts.container ?? document.querySelector<HTMLElement>('#overlay .term-inner') ?? document.body;
+  const before = opts.before === undefined ? document.getElementById('status') : opts.before;
+  let name = loadName();
+  const subs = new Set<(n: string) => void>();
+
+  const row = document.createElement('label');
+  row.className = 'av-name';
+  const prompt = document.createElement('span');
+  prompt.className = 'av-name-prompt';
+  prompt.textContent = '> name';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = NAME_MAX * 2; // sanitize trims; surrogate pairs count double here
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.placeholder = 'anonymous scottie';
+  input.value = name;
+  input.setAttribute('aria-label', 'Your name (optional, shown above your character)');
+  const hint = document.createElement('span');
+  hint.className = 'av-name-hint';
+  hint.textContent = 'optional | shown above your head';
+  row.append(prompt, input, hint);
+  if (before && before.parentElement === container) container.insertBefore(row, before);
+  else container.appendChild(row);
+
+  const commit = () => {
+    const n = sanitizeName(input.value);
+    input.value = n;
+    if (n === name) return;
+    name = n;
+    saveName(n);
+    for (const cb of subs) cb(n);
+  };
+  const stop = (e: Event) => e.stopPropagation();
+  for (const t of ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'dblclick', 'wheel'] as const) row.addEventListener(t, stop);
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // WASD / F / T / B / V typed here must not reach the game
+    if (e.key === 'Enter') {
+      commit();
+      input.blur();
+      // enter the world like a click on the overlay would
+      row.closest('#overlay')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    } else if (e.key === 'Escape') {
+      input.value = name;
+      input.blur();
+    }
+  });
+  input.addEventListener('keyup', stop);
+  input.addEventListener('input', () => {
+    const n = sanitizeName(input.value);
+    if (Array.from(input.value).length > NAME_MAX) input.value = n;
+  });
+  input.addEventListener('blur', commit);
+  input.addEventListener('change', commit);
+
+  return {
+    input,
+    get: () => name,
+    onChange(cb) { subs.add(cb); return () => subs.delete(cb); },
+    dispose() { subs.clear(); row.remove(); },
+  };
+}
