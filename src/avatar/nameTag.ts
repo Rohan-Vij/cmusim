@@ -99,7 +99,7 @@ export class NameTag {
     if (!s.visible) return;
     const h = Math.min(0.9, Math.max(0.16, dist * 0.024));
     s.scale.set(h * this.aspect, h, 1);
-    s.position.set(x, headY + 0.12, z);
+    s.position.set(x, headY + 0.06, z);
     if (camQuat) s.quaternion.copy(camQuat);
   }
 

@@ -308,7 +308,7 @@ export class Avatar implements AvatarInstance {
       }
     }
 
-    this.tag.place(0, state.mode === 'drive' ? 0.7 : 1.85, 0, dist, !this.firstPerson && !this.hideTag && level < 2, _camQ);
+    this.tag.place(0, state.mode === 'drive' ? 0.7 : 1.8, 0, dist, !this.firstPerson && !this.hideTag && level < 2, _camQ);
   }
 
   private play(name: AvatarAnim) {
