@@ -69,6 +69,11 @@ export class ShadowPolicy {
     removeEventListener('cmusim:scene-changed', this.onChanged);
   }
 
+  /** Drop a pending rescan: the pipeline found the scene changes inert (hero LOD0 streaming). */
+  markClean() {
+    this.dirty = false;
+  }
+
   /** Per frame: rescan if the scene changed. Returns true when it did. */
   check(): boolean {
     if (!this.dirty && this.scene.children.length === this.lastChildren) return false;

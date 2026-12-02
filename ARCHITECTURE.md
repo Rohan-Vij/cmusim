@@ -343,10 +343,18 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   Each hero is a `HeroLOD` named `model:<osm>` with LOD0 (≤ 8 merged meshes, streamed in and out by
   distance to its bounding box), LOD1 (the far shell: the visual geometry merged in the glb's own vertex colours,
   glazing tinted dark, thin parts under 0.3 / 0.6 m dropped while over 16k triangles, one draw), the layer-3 shadow proxy, and the
-  collision proxy. A streamed level is compiled before it shows, then `'cmusim:scene-changed'` fires.
+  collision proxy. Each root also holds invisible one-triangle stand-ins, one per LOD0 material (`warm:<osm>`):
+  `compileAsync` walks invisible objects too, so the loader compiles every program a later stream-in needs and a
+  stream-in compiles nothing (`RenderPipeline.compileLate()` binds the scene pass's HDR target first: a compile
+  against the canvas would build tone-mapped variants the scene never draws). A stream-in runs one step per idle slot (fetch, one merged class, one mesh's hooks),
+  then `'cmusim:scene-changed'` fires. A stream-out frees LOD0's GPU buffers and keeps its CPU geometry (merged and
+  classified) in a 32 MB LRU (all 13 heroes take about 20 MB), so a return is an upload. Beyond the LOD1 distance, stream-in waits while the camera
+  flies fast (> 40 m/s) or high (> 80 m above the hero's base), and `streamOut` is far past `streamIn`
+  (low 300 / 520 m), so an aerial orbit doesn't churn levels; the LOD1 shell carries far views.
 - `src/heroes/conventions.ts` mirrors the glb conventions above (prefixes, `glazingRole()`, `SHADOW_PROXY_LAYER`).
   `src/heroes/materialLibrary.ts` holds the shared canonical materials and merge classes.
-  `src/heroes/proxies.ts` holds LOD0 merging and proxy extraction.
+  `src/heroes/proxies.ts` holds LOD0 merging, the warm stand-ins and proxy extraction; the manager imports it lazily
+  (its own chunk).
 - `ColliderSet` (`src/physics/colliders.ts`): one `MeshBVH` per source (`'procedural'`, `'landscape'`,
   `'bridges'`, `'model:<osm>'`). API: `add(id, meshes, {sync?})`, `remove(id)`, `has(id)`,
   `raycastFirst(ray, side, near, far, filter?)`, `shapecast(callbacks)`, `ready`. BVHs are built in
@@ -478,8 +486,9 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).
 - `scripts/counts.mjs`: headless draw-call, triangle and program counts per viewpoint × quality, with per-layer deltas.
-- `scripts/fly-trace.mjs`: headless per-subsystem CPU trace of a bench segment stepped frame by frame (draw calls stubbed,
-  so a frame's time is its CPU work): spike frames, rescans, shadow tiles, uploads, programs and a CPU profile (render-locked).
+- `scripts/fly-trace.mjs`: headless per-subsystem CPU trace of a bench segment (or a `--walk` path, with `--query` URL
+  parameters such as `place=hunt`) stepped frame by frame (draw calls stubbed, so a frame's time is its CPU work): spike
+  frames, rescans, shadow tiles, uploads, programs, hero stream steps and events, and a CPU profile (render-locked).
 - `scripts/foliage-counts.mjs`: headless plant / grass / tree draws, instances and triangles per pass, per preset and viewpoint.
 - `scripts/quantize-terrain.mjs`: writes `public/data/terrain.u16d.bin` (quantized heights) from the pipeline's terrain.
 - `vite.config.ts` also registers `scripts/vite-glsl-min.mjs` (build only): it drops line indentation and whole-line

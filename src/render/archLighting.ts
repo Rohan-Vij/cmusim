@@ -19,7 +19,8 @@ import type { Terrain } from '../terrain';
  * Hero roots managed by HeroManager get the lighting through a mesh hook, so LOD0 levels that stream
  * in later are lit too; shared library materials are replaced by per-hero instances (same program).
  * Glass classification uses the baked `archOpen` (from the glb's _GLASSID) when present; otherwise it
- * runs on the indexed geometry (vertices are split only where open and punched glass meet).
+ * runs on the indexed geometry (vertices are split only where open and punched glass meet), and its
+ * per-triangle result is kept per hero, so a LOD0 rebuilt after streaming out skips the grouping.
  */
 export const ARCH_MAX = 48;
 const SPACING = 12;
@@ -90,11 +91,12 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
     }
     return m;
   };
+  const glass = new Map<string, Uint8Array>();
   const apply = (mesh: THREE.Mesh) => {
     if (Array.isArray(mesh.material)) { mesh.material = mesh.material.map((m) => litMaterial(m, false)); return; }
     const mat = mesh.material;
     const openGlass = mat.userData.cmKind === 'glass' && !UNLIT_GLASS.test(mat.name);
-    if (openGlass) classifyGlass(mesh);
+    if (openGlass) classifyGlass(mesh, glass);
     mesh.material = litMaterial(mat, openGlass);
   };
   if (!heroManager().addMeshHook(root, apply)) {
@@ -117,10 +119,11 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
  * other — mullions are thinner than that, brick piers and spandrels between punched windows are wider.
  * A connected glass region of OPEN_AREA m² or more, or taller than OPEN_HEIGHT, counts as open.
  * Writes a per-vertex `archOpen` attribute. Works on indexed geometry: a vertex shared by an open and a
- * punched triangle is split in two; nothing else is de-indexed.
+ * punched triangle is split in two; nothing else is de-indexed. `memo` keeps the per-triangle result by
+ * mesh name and triangle count (the same merged mesh built again classifies the same way).
  */
-const MULLION_GAP = 0.6, OPEN_AREA = 20, OPEN_HEIGHT = 5;
-function classifyGlass(mesh: THREE.Mesh) {
+const MULLION_GAP = 0.6, OPEN_AREA = 20, OPEN_HEIGHT = 5, GRID = 2;
+function classifyGlass(mesh: THREE.Mesh, memo: Map<string, Uint8Array>) {
   const geo = mesh.geometry;
   if (geo.getAttribute('archOpen')) return;
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
@@ -128,56 +131,9 @@ function classifyGlass(mesh: THREE.Mesh) {
   const n = idx ? idx.count / 3 : Math.floor(pos.count / 3);
   const ia = idx ? (idx.array as ArrayLike<number>) : null;
   const corner = (t: number, k: number) => (ia ? ia[t * 3 + k] : t * 3 + k);
-  mesh.updateWorldMatrix(true, false);
-  const world = new Float32Array(pos.count * 3);
-  copyPositions(pos, mesh.matrixWorld, world, 0);
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nrm = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
-  type Tri = { key: string; u0: number; u1: number; v0: number; v1: number; area: number };
-  const tris: Tri[] = [];
-  for (let t = 0; t < n; t++) {
-    a.fromArray(world, corner(t, 0) * 3);
-    b.fromArray(world, corner(t, 1) * 3);
-    c.fromArray(world, corner(t, 2) * 3);
-    e1.subVectors(b, a); e2.subVectors(c, a); nrm.crossVectors(e1, e2);
-    const ar = nrm.length() / 2;
-    nrm.normalize();
-    // plane key: quantized normal + offset; in-plane axes: horizontal (u) and vertical-ish (v)
-    const d = nrm.dot(a);
-    const key = `${Math.round(nrm.x * 20)},${Math.round(nrm.y * 20)},${Math.round(nrm.z * 20)},${Math.round(d / 0.4)}`;
-    const ux = Math.abs(nrm.y) > 0.9 ? 1 : -nrm.z, uz = Math.abs(nrm.y) > 0.9 ? 0 : nrm.x; // horizontal axis in the plane
-    const ul = Math.hypot(ux, uz) || 1;
-    const pu = (p: THREE.Vector3) => (p.x * ux + p.z * uz) / ul;
-    const pv = (p: THREE.Vector3) => (Math.abs(nrm.y) > 0.9 ? p.z : p.y);
-    tris.push({ key, u0: Math.min(pu(a), pu(b), pu(c)), u1: Math.max(pu(a), pu(b), pu(c)),
-      v0: Math.min(pv(a), pv(b), pv(c)), v1: Math.max(pv(a), pv(b), pv(c)), area: ar });
-  }
-  // union-find per plane bucket
-  const parent = tris.map((_, i) => i);
-  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-  const buckets = new Map<string, number[]>();
-  tris.forEach((t, i) => (buckets.get(t.key) ?? buckets.set(t.key, []).get(t.key)!).push(i));
-  for (const ids of buckets.values()) {
-    ids.sort((i, j) => tris[i].u0 - tris[j].u0);
-    for (let x = 0; x < ids.length; x++) {
-      const A = tris[ids[x]];
-      for (let y = x + 1; y < ids.length; y++) {
-        const B = tris[ids[y]];
-        if (B.u0 > A.u1 + MULLION_GAP) break; // sorted by u0: nothing further can touch A
-        if (B.v0 <= A.v1 + MULLION_GAP && A.v0 <= B.v1 + MULLION_GAP) parent[find(ids[x])] = find(ids[y]);
-      }
-    }
-  }
-  const agg = new Map<number, { area: number; v0: number; v1: number }>();
-  tris.forEach((t, i) => {
-    const r = find(i);
-    const g = agg.get(r) ?? { area: 0, v0: Infinity, v1: -Infinity };
-    g.area += t.area; g.v0 = Math.min(g.v0, t.v0); g.v1 = Math.max(g.v1, t.v1);
-    agg.set(r, g);
-  });
-  const triOpen = tris.map((_, i) => {
-    const g = agg.get(find(i))!;
-    return g.area >= OPEN_AREA || g.v1 - g.v0 >= OPEN_HEIGHT ? 1 : 0;
-  });
+  const key = `${mesh.name}|${n}`;
+  const triOpen = memo.get(key) ?? openTriangles(mesh, n, corner);
+  memo.set(key, triOpen);
 
   // per-vertex flag; split the vertices whose triangles disagree
   const flag = new Int8Array(pos.count).fill(-1);
@@ -205,7 +161,7 @@ function classifyGlass(mesh: THREE.Mesh) {
       if ((attr as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) {
         // rare (interleaved glTF data, not a merged hero mesh): de-index this one mesh instead
         mesh.geometry = geo.toNonIndexed();
-        classifyGlass(mesh);
+        classifyGlass(mesh, memo);
         return;
       }
       const src = attr.array as Float32Array;
@@ -217,6 +173,71 @@ function classifyGlass(mesh: THREE.Mesh) {
     geo.setIndex(total > 65535 ? new THREE.Uint32BufferAttribute(newIndex, 1) : new THREE.Uint16BufferAttribute(newIndex, 1));
   }
   geo.setAttribute('archOpen', new THREE.BufferAttribute(open, 1));
+}
+
+/** classifyGlass's grouping: 1 per open-glazing triangle, 0 per punched window. */
+function openTriangles(mesh: THREE.Mesh, n: number, corner: (t: number, k: number) => number): Uint8Array {
+  const pos = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+  mesh.updateWorldMatrix(true, false);
+  const world = new Float32Array(pos.count * 3);
+  copyPositions(pos, mesh.matrixWorld, world, 0);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nrm = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  // per triangle: in-plane box (u horizontal, v vertical-ish) and area; triangles bucketed by plane
+  const U0 = new Float64Array(n), U1 = new Float64Array(n), V0 = new Float64Array(n), V1 = new Float64Array(n), AR = new Float64Array(n);
+  const buckets = new Map<string, number[]>();
+  for (let t = 0; t < n; t++) {
+    a.fromArray(world, corner(t, 0) * 3);
+    b.fromArray(world, corner(t, 1) * 3);
+    c.fromArray(world, corner(t, 2) * 3);
+    e1.subVectors(b, a); e2.subVectors(c, a); nrm.crossVectors(e1, e2);
+    AR[t] = nrm.length() / 2;
+    nrm.normalize();
+    // plane key: quantized normal + offset
+    const d = nrm.dot(a);
+    const key = `${Math.round(nrm.x * 20)},${Math.round(nrm.y * 20)},${Math.round(nrm.z * 20)},${Math.round(d / 0.4)}`;
+    (buckets.get(key) ?? buckets.set(key, []).get(key)!).push(t);
+    const flat = Math.abs(nrm.y) > 0.9;
+    const ux = flat ? 1 : -nrm.z, uz = flat ? 0 : nrm.x; // horizontal axis in the plane
+    const ul = Math.hypot(ux, uz) || 1;
+    const ua = (a.x * ux + a.z * uz) / ul, ub = (b.x * ux + b.z * uz) / ul, uc = (c.x * ux + c.z * uz) / ul;
+    const va = flat ? a.z : a.y, vb = flat ? b.z : b.y, vc = flat ? c.z : c.y;
+    U0[t] = Math.min(ua, ub, uc); U1[t] = Math.max(ua, ub, uc);
+    V0[t] = Math.min(va, vb, vc); V1[t] = Math.max(va, vb, vc);
+  }
+  // union-find per plane bucket. Candidate pairs share a cell of a GRID m grid over the in-plane boxes grown by
+  // half the gap (two boxes within MULLION_GAP always share one), so a tall curtain wall costs about linear time
+  // instead of testing every pane against its whole column; the test itself is the exact box-gap test.
+  const parent = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (i: number) => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  const G = MULLION_GAP, h = G / 2 + 1e-3, cell = (x: number) => Math.floor(x / GRID);
+  for (const ids of buckets.values()) {
+    const cells = new Map<number, number[]>();
+    for (const i of ids) {
+      for (let cu = cell(U0[i] - h), cu1 = cell(U1[i] + h); cu <= cu1; cu++) {
+        for (let cv = cell(V0[i] - h), cv1 = cell(V1[i] + h); cv <= cv1; cv++) {
+          const k = cu * 65536 + cv, list = cells.get(k);
+          if (!list) { cells.set(k, [i]); continue; }
+          for (const j of list) {
+            if (U0[i] <= U1[j] + G && U0[j] <= U1[i] + G && V0[i] <= V1[j] + G && V0[j] <= V1[i] + G) {
+              const ra = find(j), rb = find(i);
+              if (ra !== rb) parent[rb] = ra;
+            }
+          }
+          list.push(i);
+        }
+      }
+    }
+  }
+  // per region: area and height; a triangle is open when its region is large or tall
+  const sum = new Float64Array(n), lo = new Float64Array(n).fill(Infinity), hi = new Float64Array(n).fill(-Infinity);
+  for (let i = 0; i < n; i++) {
+    const r = find(i);
+    sum[r] += AR[i]; lo[r] = Math.min(lo[r], V0[i]); hi[r] = Math.max(hi[r], V1[i]);
+  }
+  return Uint8Array.from({ length: n }, (_, i) => {
+    const r = find(i);
+    return sum[r] >= OPEN_AREA || hi[r] - lo[r] >= OPEN_HEIGHT ? 1 : 0;
+  });
 }
 
 function area(p: [number, number][]) {

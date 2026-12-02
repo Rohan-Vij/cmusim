@@ -2,6 +2,8 @@
 //
 //   node scripts/fly-trace.mjs [--port 5173] [--quality low] [--seg aerial-orbit] [--frames 300] [--pre 60]
 //                              [--settle 25] [--fly] [--draw] [--noprofile] [--out trace.json]
+//                              [--walk "x,y x,y ..."]   (a custom eye-level walk instead of --seg; local x east / y north)
+//                              [--query "place=hunt"]  (extra URL parameters, e.g. a start pose far from the heroes)
 //
 // Stops the app's render loop and steps it by hand: `--pre` frames along the bench segment before `--seg` (as the
 // bench runs them), `--settle` frames at the segment's start pose, then `--frames` frames along it (u = i / frames, so
@@ -23,6 +25,7 @@ const cfg = {
   quality: opt('quality', 'low'), seg: opt('seg', 'aerial-orbit'), frames: Number(opt('frames', '300')),
   pre: Number(opt('pre', '60')), settle: Number(opt('settle', '25')), fly: args.includes('--fly'), dt: 1 / 50,
   draw: args.includes('--draw'),
+  walk: opt('walk', '') ? opt('walk', '').trim().split(/\s+/).map((p) => p.split(',').map(Number)) : null,
 };
 const profile = !args.includes('--noprofile');
 const owner = process.env.RENDER_LOCK_OWNER || `fly-trace:${process.pid}`;
@@ -35,7 +38,8 @@ async function trace(c) {
   const gl = renderer.getContext();
   renderer.setAnimationLoop(null);
   const defs = places.bench.segments;
-  const si = defs.findIndex((d) => d.name === c.seg);
+  if (c.walk) defs.push({ name: 'walk', kind: 'walk', path: c.walk, yaw: { base: 0, amp: 20, freq: 2 }, pitch: 0 });
+  const si = c.walk ? defs.length - 1 : defs.findIndex((d) => d.name === c.seg);
   const ground = (x, y) => api.terrain.heightAt(x, y);
   const pose = (d, u) => {
     if (d.kind === 'orbit') {
@@ -118,8 +122,17 @@ async function trace(c) {
   // long tasks (> 50 ms) between the traced frames: async work such as hero stream-in, worker replies, GC
   const longTasks = [];
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) longTasks.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: false }); } catch { /* unsupported */ }
-  let changes = 0;
-  addEventListener('cmusim:scene-changed', (e) => { changes++; if (cur) cnt(`changed:${e.detail?.source ?? '?'}`); });
+  // hero streaming work, as HeroManager measures it ('cm:hero-*' performance measures)
+  const heroWork = [];
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (recording && e.name.startsWith('cm:hero-')) heroWork.push([e.name, e.duration]); }).observe({ type: 'measure' }); } catch { /* unsupported */ }
+  let changes = 0, recording = false;
+  const changedBy = {};
+  addEventListener('cmusim:scene-changed', (e) => {
+    changes++;
+    const k = e.detail?.source ?? '?';
+    if (recording) changedBy[k] = (changedBy[k] ?? 0) + 1;
+    if (cur) cnt(`changed:${k}`);
+  });
   const raf = () => new Promise((r) => requestAnimationFrame(() => r()));
   player.fly = c.fly;
   let lastCasc = [...(pipeline.stats?.cascadeRenders ?? [0, 0])];
@@ -152,10 +165,12 @@ async function trace(c) {
     frames.push(cur);
     cur = null;
   };
+  const progAtReady = renderer.info.programs?.length ?? 0;
   const pre = defs[Math.max(0, si - 1)];
-  for (let i = 0; i < c.pre; i++) await step('pre', pre, i / c.pre);
+  for (let i = 0; i < c.pre; i++) await step('pre', c.walk ? defs[si] : pre, c.walk ? 0 : i / c.pre);
   if (window.flyProfileStart) await window.flyProfileStart();
   const progAtSettle = renderer.info.programs?.length ?? 0;
+  recording = true;
   for (let i = 0; i < c.settle; i++) await step('settle', defs[si], 0);
   for (let i = 0; i <= c.frames; i++) await step('record', defs[si], i / c.frames);
   const cloud = atmosphere.sky?.cloudStats?.() ?? null;
@@ -163,7 +178,7 @@ async function trace(c) {
   const progNames = (renderer.info.programs ?? []).map((p) => `${p.name}`);
   const recStart = frames.find((f) => f.phase !== 'pre').win[0], end = frames[frames.length - 1].win[1];
   const between = longTasks.filter(([s0, d]) => s0 >= recStart && s0 <= end && !frames.some((f) => s0 < f.win[1] && s0 + d > f.win[0]));
-  return { frames, between, changes, progNames, progAtSettle, cascadeRenders: pipeline.stats?.cascadeRenders ?? null, cloud, protos: [...protos.values()] };
+  return { frames, between, heroWork, changes, changedBy, progNames, progAtSettle, progAtReady, cascadeRenders: pipeline.stats?.cascadeRenders ?? null, cloud, protos: [...protos.values()] };
 }
 /* eslint-enable no-undef */
 
@@ -177,7 +192,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  const q = `quality=${cfg.quality}&weather=clear&time=14:00&date=2026-07-15&nohud`;
+  const q = `quality=${cfg.quality}&weather=clear&time=14:00&date=2026-07-15&nohud${opt('query') ? `&${opt('query')}` : ''}`;
   await page.goto(`http://localhost:${port}/?${q}`, { waitUntil: 'load', timeout: 300000 });
   await page.waitForFunction(() => window.cmusim?.ready, null, { timeout: 600000 });
   await page.evaluate(() => window.cmusim.ready(3));
@@ -219,7 +234,7 @@ try {
   if (opt('out')) fs.writeFileSync(opt('out'), JSON.stringify({ cfg, ...res, profileText: undefined }, null, 1));
   const rec = res.frames.filter((f) => f.phase !== 'pre');
   const keys = [...new Set(rec.flatMap((f) => Object.keys(f.t)))].sort();
-  console.log(`${cfg.seg} @ ${cfg.quality}: ${rec.length} frames (settle ${cfg.settle} + record ${cfg.frames + 1}), fly=${cfg.fly}`);
+  console.log(`${cfg.walk ? 'walk' : cfg.seg} @ ${cfg.quality}: ${rec.length} frames (settle ${cfg.settle} + record ${cfg.frames + 1}), fly=${cfg.fly}`);
   console.log('subsystem                         p50     p95     max   (ms)   frames>2ms');
   const row = (k, vals) => console.log(`${k.padEnd(30)} ${f1(pct(vals, 0.5)).padStart(7)} ${f1(pct(vals, 0.95)).padStart(7)} ${f1(Math.max(...vals)).padStart(7)}   ${String(vals.filter((v) => v > 2).length).padStart(8)}`);
   row('TOTAL (cpu, excl. gpu drain)', rec.map((f) => f.total));
@@ -241,7 +256,12 @@ try {
     console.log(`  ${f.phase} u=${f.u} total ${f.total.toFixed(1)}: ${top} | ${n}`);
   }
   console.log(`long tasks between traced frames (settle+record): ${res.between.length}, durations ms: ${res.between.map(([, d]) => Math.round(d)).join(' ')}`);
+  const hw = {};
+  for (const [k, d] of res.heroWork) { const a = (hw[k] ??= { n: 0, max: 0, sum: 0 }); a.n++; a.sum += d; a.max = Math.max(a.max, d); }
+  console.log(`hero streaming work (settle+record): ${Object.entries(hw).map(([k, a]) => `${k} n=${a.n} max ${a.max.toFixed(1)} ms sum ${a.sum.toFixed(0)} ms`).join('; ') || 'none'}`);
+  console.log(`scene-changed events (settle+record): ${JSON.stringify(res.changedBy)}`);
   console.log(`cascade renders: ${JSON.stringify(res.cascadeRenders)}  cloud: ${JSON.stringify(res.cloud)}`);
+  console.log(`programs at ready ${res.progAtReady}, after the pre segment ${res.progAtSettle}, at the end ${res.progNames.length}; compiled after ready: ${res.progNames.slice(res.progAtReady).join(', ') || 'none'}`);
   console.log(`programs compiled after the pre segment: ${res.progNames.slice(res.progAtSettle).join(', ') || 'none'}`);
   if (res.profileText) console.log(res.profileText);
   if (errors.length) console.log('page errors:\n  ' + errors.slice(0, 10).join('\n  '));

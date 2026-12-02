@@ -684,7 +684,7 @@ export class RenderPipeline {
     if (this.heroChanges.size && !this.otherChange && this.inertHeroChanges()) {
       // only hero LOD0 levels streamed in / out, holding nothing either scan acts on: skip the two whole-scene
       // walks and the full atlas redraw (a stream event every second or so while flying made each a hitch)
-      (this.policy as unknown as { dirty: boolean }).dirty = false;
+      this.policy.markClean();
       this.lamps.dirty = false;
     }
     this.heroChanges.clear();
@@ -856,6 +856,20 @@ export class RenderPipeline {
       this.applySwitches();
     }
     await this.waitPrograms(before);
+  }
+
+  /**
+   * Compile a late add (a streamed-in hero level) as the scene pass will draw it: with the HDR scene target bound
+   * when post is on (no tone mapping, linear output), not the canvas, whose variants the scene never uses.
+   */
+  compileLate(object: THREE.Object3D): Promise<unknown> {
+    const r = this.renderer, prev = r.getRenderTarget();
+    r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
+    try {
+      return r.compileAsync(object, this.camera, this.scene);
+    } finally {
+      r.setRenderTarget(prev);
+    }
   }
 
   /**

@@ -4,7 +4,10 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { Building } from '../data';
 import { defaultQuality } from '../render/quality';
 import { SHADOW_PROXY_LAYER } from './conventions';
-import { buildLod0, buildProxies } from './proxies';
+import type { Lod0 } from './proxies';
+
+/** LOD0 merging, proxies and warm stand-ins: their own chunk, fetched while the glbs download */
+const proxies = import('./proxies');
 
 /**
  * HeroManager: hand-built hero buildings as streamable LODs.
@@ -16,23 +19,40 @@ import { buildLod0, buildProxies } from './proxies';
  *            beyond heroLod1, and always while LOD0 is absent or streaming in, so a hero is never missing
  *   child    shadow proxy on layer 3 (the sun's shadow camera only), always resident
  *   child    collision proxy (invisible) when the glb has COLLIDER_ / SHADOW_ nodes
+ *   child    warm stand-ins (invisible; proxies.ts warmGroup), so the loader compiles LOD0's programs
  * Distances are measured to the hero's bounding box, not its centre (heroes are 100+ m long).
  *
- * Streaming: at most one fetch in flight; a streamed-in level is compiled (renderer.compileAsync) before
- * it becomes visible, then 'cmusim:scene-changed' is dispatched (also after a dispose).
+ * Streaming: one stream-in at a time, cut into steps that each run on idle time (the glb fetch, one merged
+ * class, one mesh's hooks such as the night-lighting glass classification); the level is compiled
+ * (RenderPipeline.compileLate, which finds the programs warm) before it becomes visible, then
+ * 'cmusim:scene-changed' is dispatched (also after a stream-out). A streamed-out LOD0 frees its GPU buffers but
+ * keeps its CPU geometry (merged, hooked, classified) in an LRU of CACHE_BYTES, so coming back is an upload.
+ * Beyond lod1, stream-in waits while the camera flies fast or high (the LOD1 shell carries far views), and
+ * streamOut sits well past streamIn, so an aerial orbit doesn't churn levels in and out.
  * Quality: per-preset distances, from 'cmusim:quality' (C1).
  */
 
 type Q = 'low' | 'medium' | 'high' | 'ultra';
 interface Dist { lod1: number; streamIn: number; streamOut: number }
 const DIST: Record<Q, Dist> = {
-  low: { lod1: 120, streamIn: 300, streamOut: 400 },
-  medium: { lod1: 180, streamIn: 350, streamOut: 450 },
-  high: { lod1: 250, streamIn: 400, streamOut: 500 },
-  ultra: { lod1: 300, streamIn: 450, streamOut: 550 },
+  low: { lod1: 120, streamIn: 300, streamOut: 520 },
+  medium: { lod1: 180, streamIn: 350, streamOut: 600 },
+  high: { lod1: 250, streamIn: 400, streamOut: 680 },
+  ultra: { lod1: 300, streamIn: 450, streamOut: 760 },
 };
 /** LOD switch hysteresis (fraction of the switch distance) */
 const HYST = 0.08;
+/** beyond lod1, stream-in waits while the camera moves faster than FAST m/s or is HIGH m above a hero's base */
+const FAST = 40, HIGH = 80;
+/** CPU geometry of streamed-out LOD0 levels kept for a cheap return (bytes; the least recently streamed out goes first) */
+const CACHE_BYTES = 32 << 20;
+/** a slice of idle time (or a task after 50 ms when the frame loop leaves none) */
+const idle = () => new Promise<void>((r) => (typeof requestIdleCallback == 'function' ? requestIdleCallback(() => r(), { timeout: 50 }) : setTimeout(r, 0)));
+/** run one stream-in step, measured as 'cm:hero-<what>' */
+function step<T>(what: string, f: () => T): T {
+  const t = performance.now();
+  try { return f(); } finally { performance.measure?.(`cm:hero-${what}`, { start: t }); }
+}
 
 interface HeroOptions { slug?: string; lighting?: Record<string, unknown> }
 
@@ -111,6 +131,15 @@ export class HeroManager {
   private lastFrame = -1;
   private readonly lastPos = new THREE.Vector3(NaN, NaN, NaN);
   private proxyLayerLights = new WeakSet<THREE.Object3D>();
+  /** streamed-out LOD0 levels (CPU geometry), oldest first */
+  private readonly cache = new Map<Hero, { meshes: THREE.Object3D[]; signs: Lod0['signs']; bytes: number }>();
+  private cacheBytes = 0;
+  /** camera speed (m/s), sampled every 50+ ms */
+  private speed = 0;
+  private sampleT = 0;
+  private readonly samplePos = new THREE.Vector3();
+  /** stream-ins (cache hits among them) and stream-outs so far */
+  readonly streams = { in: 0, cached: 0, out: 0 };
 
   constructor() {
     try {
@@ -145,13 +174,13 @@ export class HeroManager {
    */
   async add(building: Building, opts: { eager?: boolean; spawn?: { x: number; y: number }; url?: string } = {}): Promise<Hero> {
     const url = opts.url ?? `${import.meta.env.BASE_URL}${building.model}`;
-    const gltf = await this.loader.loadAsync(url);
+    const [gltf, P] = await Promise.all([this.loader.loadAsync(url), proxies]);
     const t0 = performance.now();
     gltf.scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const origin = new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2);
     const id = building.id;
-    const proxies = buildProxies(gltf.scene, origin, id);
+    const px = P.buildProxies(gltf.scene, origin, id);
     const root = new HeroLOD();
     root.name = `model:${id}`;
     root.position.copy(origin);
@@ -161,19 +190,20 @@ export class HeroManager {
     lod0.name = `lod0:${id}`;
     lod0.matrixAutoUpdate = false;
     root.addLevel(lod0, 0);
-    root.addLevel(proxies.shell, this.dist.lod1);
-    root.add(proxies.shadow);
-    if (proxies.collider) root.add(proxies.collider);
+    root.addLevel(px.shell, this.dist.lod1);
+    root.add(px.shadow);
+    if (px.collider) root.add(px.collider);
+    root.add(P.warmGroup(gltf.scene, origin, id));
     const heroOpts = (building as Building & { hero?: HeroOptions }).hero;
     root.userData.hero = { id, slug: heroOpts?.slug ?? null, url };
     root.userData.cmUpdate = (camera: THREE.Camera) => this.update(camera);
     root.updateMatrixWorld(true);
 
-    const hero: Hero = { building, root, url, box, origin, resident: false, loading: false, hooks: [], shellTris: proxies.triangles, shellFullTris: proxies.fullTriangles };
+    const hero: Hero = { building, root, url, box, origin, resident: false, loading: false, hooks: [], shellTris: px.triangles, shellFullTris: px.fullTriangles };
     root.onLodUpdate = (camera) => this.update(camera);
     const spawn = opts.spawn;
     const eager = opts.eager ?? (spawn ? this.distanceXZ(box, spawn.x, -spawn.y) < this.dist.streamIn : true);
-    if (eager) this.attachLod0(hero, gltf);
+    if (eager) this.attach(hero, P.buildLod0(gltf.scene, origin, id));
     disposeGltf(gltf);
     this.heroes.push(hero);
     performance.measure?.('cm:hero-build', { start: t0, end: performance.now() });
@@ -196,25 +226,38 @@ export class HeroManager {
     return out;
   }
 
-  private attachLod0(hero: Hero, gltf: GLTF) {
-    const { group, signs } = buildLod0(gltf.scene, hero.origin, hero.building.id);
+  /** Show a built LOD0 (its meshes went through the hooks already, or there are none yet). */
+  private attach(hero: Hero, { group, signs }: Lod0) {
     const lod0 = hero.root.lod0!;
-    for (const m of [...group.children]) {
-      lod0.add(m);
-      for (const hook of hero.hooks) if ((m as THREE.Mesh).isMesh) hook(m as THREE.Mesh);
-    }
+    for (const m of [...group.children]) lod0.add(m);
     hero.root.userData.signs = signs;
     lod0.updateMatrixWorld(true);
     hero.resident = true;
   }
 
+  /** Stream LOD0 out: its GPU buffers go now, its CPU geometry into the cache (LRU, CACHE_BYTES). */
   private disposeLod0(hero: Hero) {
     const lod0 = hero.root.lod0!;
-    for (const m of [...lod0.children]) {
+    const meshes = [...lod0.children];
+    let bytes = 0;
+    for (const m of meshes) {
       lod0.remove(m);
-      m.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+      m.traverse((o) => {
+        const g = (o as THREE.Mesh).geometry;
+        if (!g) return;
+        g.dispose();
+        for (const a of [g.index, ...Object.values(g.attributes)]) bytes += a?.array.byteLength ?? 0;
+      });
     }
     hero.resident = false;
+    this.streams.out++;
+    this.cache.set(hero, { meshes, signs: hero.root.userData.signs, bytes });
+    this.cacheBytes += bytes;
+    for (const [h, c] of this.cache) {
+      if (this.cacheBytes <= CACHE_BYTES) break;
+      this.cache.delete(h);
+      this.cacheBytes -= c.bytes;
+    }
   }
 
   private distanceXZ(box: THREE.Box3, x: number, z: number) {
@@ -231,11 +274,20 @@ export class HeroManager {
     this.lastCamera = camera;
     this.lastFrame = frame;
     this.lastPos.copy(_cam);
+    const now = performance.now(), dt = now - this.sampleT;
+    if (dt > 50) {
+      // a jump (teleport, bench segment start) reads as at most 200 m/s and fades in a few samples
+      this.speed = (this.speed + Math.min(_cam.distanceTo(this.samplePos) / dt * 1000, 200)) / 2;
+      this.samplePos.copy(_cam);
+      this.sampleT = now;
+    }
     this.enableProxyLayer();
-    const d = this.dist;
+    const d = this.dist, fast = this.speed > FAST;
     for (const h of this.heroes) {
       const dist = h.box.distanceToPoint(_cam);
-      if (!h.resident && !h.loading && dist < d.streamIn) this.queue.add(h);
+      // flying fast or high, the LOD1 shell carries the view until LOD0 would show
+      const wait = dist > d.lod1 * (1 + HYST) && (fast || _cam.y - h.box.min.y > HIGH);
+      if (!h.resident && !h.loading && dist < d.streamIn && !wait) this.queue.add(h);
       else if (h.resident && !h.loading && dist > d.streamOut) {
         // after the current render (update may run inside the renderer's scene traversal)
         h.loading = true;
@@ -245,7 +297,7 @@ export class HeroManager {
           this.settle();
         });
       }
-      if (this.queue.has(h) && dist > d.streamIn) this.queue.delete(h);
+      if (this.queue.has(h) && (dist > d.streamIn || wait)) this.queue.delete(h);
     }
     this.pump();
   }
@@ -260,23 +312,8 @@ export class HeroManager {
     const hero = best;
     hero.loading = true;
     this.inflight++;
-    this.loader.loadAsync(hero.url)
-      .then(async (gltf) => {
-        const { group, signs } = buildLod0(gltf.scene, hero.origin, hero.building.id);
-        disposeGltf(gltf);
-        for (const m of group.children) for (const hook of hero.hooks) if ((m as THREE.Mesh).isMesh) hook(m as THREE.Mesh);
-        // compile before the level can become visible (no first-frame stall)
-        const r = this.renderer ?? this.rendererFromApp();
-        const scene = this.scene ?? this.sceneOf(hero.root);
-        const cam = this.lastCamera;
-        if (r && cam) await r.compileAsync(group, cam, scene ?? undefined).catch(() => {});
-        const lod0 = hero.root.lod0!;
-        for (const m of [...group.children]) lod0.add(m);
-        hero.root.userData.signs = signs;
-        lod0.updateMatrixWorld(true);
-        hero.resident = true;
-        dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'heroes', id: hero.building.id } }));
-      })
+    this.streamIn(hero)
+      .then(() => dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'heroes', id: hero.building.id } })))
       .catch((e) => console.warn(`hero ${hero.building.id}: stream-in failed`, e))
       .finally(() => {
         hero.loading = false;
@@ -287,6 +324,39 @@ export class HeroManager {
         }
         this.pump();
       });
+  }
+
+  /** Bring LOD0 back from the cache, or fetch and build it in idle-time steps. */
+  private async streamIn(hero: Hero) {
+    this.streams.in++;
+    const hit = this.cache.get(hero);
+    if (hit) {
+      this.cache.delete(hero);
+      this.cacheBytes -= hit.bytes;
+      this.streams.cached++;
+      const group = new THREE.Group();
+      group.add(...hit.meshes);
+      this.attach(hero, { group, signs: hit.signs });
+      return;
+    }
+    const [gltf, P] = await Promise.all([this.loader.loadAsync(hero.url), proxies]);
+    await idle();
+    const steps = P.lod0Steps(gltf.scene, hero.origin, hero.building.id);
+    let s: IteratorResult<void, Lod0>;
+    while (!(s = step('merge', () => steps.next())).done) await idle();
+    const lod0 = s.value;
+    disposeGltf(gltf);
+    for (const m of lod0.group.children) {
+      if (!(m as THREE.Mesh).isMesh || !hero.hooks.length) continue;
+      await idle();
+      step('hooks', () => { for (const hook of hero.hooks) hook(m as THREE.Mesh); });
+    }
+    // compile before the level can become visible, into the target the scene pass draws to (the pipeline's), so
+    // it finds the programs the warm stand-ins made in the loader instead of compiling canvas variants
+    const pl = (window as unknown as { cmusim?: { pipeline?: { compileLate?: (o: THREE.Object3D) => Promise<unknown> } } }).cmusim?.pipeline;
+    const r = this.renderer ?? this.rendererFromApp(), cam = this.lastCamera;
+    await step('compile', () => (pl?.compileLate ? pl.compileLate(lod0.group) : r && cam ? r.compileAsync(lod0.group, cam, this.scene ?? this.sceneOf(hero.root) ?? undefined) : null))?.catch(() => {});
+    this.attach(hero, lod0);
   }
 
   private settle() {
@@ -322,7 +392,10 @@ export class HeroManager {
       meshesPerHero = Math.max(meshesPerHero, meshes);
       calls += meshes + 1; // + the shadow proxy (once per cascade it falls in)
     }
-    return { heroes: this.heroes.length, residentLod0, shells, shellTris, meshesPerHero, tris: Math.round(tris), calls, inflight: this.inflight, quality: this.quality, ...this.dist };
+    return {
+      heroes: this.heroes.length, residentLod0, shells, shellTris, meshesPerHero, tris: Math.round(tris), calls, inflight: this.inflight,
+      quality: this.quality, ...this.dist, streams: { ...this.streams }, cachedLod0: this.cache.size, cacheMB: +(this.cacheBytes / 2 ** 20).toFixed(1), speed: Math.round(this.speed),
+    };
   }
 
   /** C2: the sun's shadow camera must see layer 3 (shadow proxies). Idempotent; render-core does it too. */

@@ -15,7 +15,10 @@ import { classFor, resolveMaterial, shellClass, type MergeClass, type Resolved }
  *    Above SHELL_BUDGET triangles its thin parts are dropped (dropThin). Never the SHADOW_ node: that
  *    has no material, so a shell made from it renders as a white box.
  *  - collision: the COLLIDER_ node if present; else the full-detail merge (the shell when it is one).
- * All positions are relative to the hero origin (the LOD's position).
+ *  - warm stand-ins (warmGroup): one invisible one-triangle mesh per LOD0 material, so the loader compiles
+ *    LOD0's programs before LOD0 ever streams in.
+ * All positions are relative to the hero origin (the LOD's position). HeroManager imports this module
+ * lazily (its own chunk).
  */
 
 export interface SourceRange { node: string; material: string; start: number; count: number }
@@ -181,8 +184,17 @@ function freeze(o: THREE.Object3D) {
   o.matrixAutoUpdate = false;
 }
 
+export interface SignInfo { name: string; position: [number, number, number]; text?: string }
+export interface Lod0 { group: THREE.Group; signs: SignInfo[] }
+
 /** LOD0: merged class meshes + sign meshes, under one group. */
-export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: string): { group: THREE.Group; signs: { name: string; position: [number, number, number]; text?: string }[] } {
+export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: string): Lod0 {
+  const steps = lod0Steps(scene, origin, id);
+  for (;;) { const r = steps.next(); if (r.done) return r.value; }
+}
+
+/** buildLod0 in steps: it yields after each merged class (HeroManager runs one step per idle slot). */
+export function* lod0Steps(scene: THREE.Object3D, origin: THREE.Vector3, id: string): Generator<void, Lod0> {
   const { visual, signs, toLocal } = collectItems(scene, origin);
   const buckets = new Map<string, { cls: MergeClass; items: Item[] }>();
   for (const it of visual) {
@@ -201,10 +213,11 @@ export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: stri
     mesh.userData.collider = false; // the hero's collision comes from its proxy (always resident)
     freeze(mesh);
     group.add(mesh);
+    yield;
   }
-  const signList: { name: string; position: [number, number, number]; text?: string }[] = [];
+  const signList: SignInfo[] = [];
   for (const s of signs) {
-    const mesh = new THREE.Mesh(s.geometry, Array.isArray(s.material) ? s.material.map((m) => resolveMaterial(m).material) : resolveMaterial(s.material).material);
+    const mesh = new THREE.Mesh(s.geometry, signMaterial(s));
     mesh.name = s.name;
     // glTF extras {"text": ...} of the SIGN_ node (or of its parent node, for multi-primitive meshes)
     const text = typeof s.userData.text === 'string' ? s.userData.text : typeof s.parent?.userData.text === 'string' ? s.parent.userData.text : undefined;
@@ -221,6 +234,47 @@ export function buildLod0(scene: THREE.Object3D, origin: THREE.Vector3, id: stri
   }
   freeze(group);
   return { group, signs: signList };
+}
+
+const signMaterial = (s: THREE.Mesh) => (Array.isArray(s.material) ? s.material.map((m) => resolveMaterial(m).material) : resolveMaterial(s.material).material);
+
+/**
+ * Invisible stand-ins for a hero's LOD0: one degenerate triangle per merged class and per sign, with the
+ * material, attribute layout (colour with or without alpha, cmRM, uv) and flags LOD0 will have. They stay
+ * in the hero's root, hidden: renderer.compile / compileAsync walk invisible objects too, so the loader's
+ * warm-up (and every preset precompile) builds each program a later stream-in needs, including the per-hero
+ * night-lighting instances that the mesh hooks swap in. Never drawn, never collide.
+ */
+export function warmGroup(scene: THREE.Object3D, origin: THREE.Vector3, id: string): THREE.Group {
+  const { visual, signs } = collectItems(scene, origin);
+  const group = new THREE.Group();
+  group.name = `warm:${id}`;
+  group.visible = false;
+  const add = (name: string, material: THREE.Material | THREE.Material[], layout: [string, number][]) => {
+    const g = new THREE.BufferGeometry();
+    for (const [a, size] of layout) g.setAttribute(a, new THREE.BufferAttribute(new Float32Array(3 * size), size));
+    const m = new THREE.Mesh(g, material);
+    m.name = `warm:${name}`;
+    m.castShadow = false;
+    m.receiveShadow = true;
+    m.userData.collider = false;
+    freeze(m);
+    group.add(m);
+  };
+  const seen = new Set<string>();
+  for (const it of visual) {
+    const c = classFor(it.material);
+    if (seen.has(c.key)) continue;
+    seen.add(c.key);
+    const layout: [string, number][] = [['position', 3], ['normal', 3]];
+    if (c.vertexColour) layout.push(['color', c.alpha ? 4 : 3]);
+    if (c.vertexRM) layout.push(['cmRM', 2]);
+    if (c.uv) layout.push(['uv', 2]);
+    add(c.material.name, c.material, layout);
+  }
+  for (const s of signs) add(s.name, signMaterial(s), Object.entries(s.geometry.attributes).map(([a, v]) => [a, v.itemSize]));
+  freeze(group);
+  return group;
 }
 
 /**
