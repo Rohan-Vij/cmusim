@@ -126,3 +126,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #mm-full .mmf-info b { font-weight: 400; font-size: 24px; color: #fff; }
 #mm-full .mmf-info small { flex-basis: 100%; color: #b9b4ab; font-size: 16px; }
 #mm-full .mmf-badge { color: #ff6b7e; border: 1px solid #c41230; border-radius: 3px; padding: 0 5px; font-size: 15px; }
+/* avatar */
+/* ---- name entry on the loading / enter screen (src/ui/nameEntry.ts): one terminal prompt line */
+#overlay .av-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; cursor: text;
+  color: var(--phos); text-shadow: 0 0 8px rgba(255, 60, 80, 0.45); }
+#overlay .av-name-prompt { color: #fff; white-space: nowrap; }
+#overlay .av-name input { flex: 0 1 15em; min-width: 0; padding: 0 2px; border: 0; border-bottom: 2px dashed var(--phos-dim);
+  border-radius: 0; background: transparent; color: #fff; font: inherit; letter-spacing: 0.04em; caret-color: var(--phos-hot);
+  text-shadow: inherit; outline: none; }
+#overlay .av-name input::placeholder { color: var(--phos-dim); opacity: 1; }
+#overlay .av-name input:focus { border-bottom-style: solid; border-bottom-color: var(--phos-hot); }
+#overlay .av-name input:focus-visible { box-shadow: 0 2px 0 0 var(--phos-hot); }
+#overlay .av-name-hint { color: var(--phos-dim); font-size: 16px; }
+@media (max-width: 520px) { #overlay .av-name-hint { flex-basis: 100%; } }

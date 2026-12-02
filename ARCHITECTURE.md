@@ -77,6 +77,8 @@ Shell and data
   rendered once into an offscreen canvas in idle slices after load; per frame it blits around the player and draws the
   markers (player arrow, other players from a `PlayersSource`, landmark labels), skipping frames where nothing moved.
   North-up or rotate-with-player (stored locally); `=` / `-` zoom. Styles: the `/* minimap */` section of `src/style.css`.
+- `src/ui/nameEntry.ts`: the optional player name prompt on the loading / enter screen (`installNameEntry()`,
+  localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`.
 - `src/debug.ts`: height-source debug view (key B, `?debug`). Its own chunk, loaded on first use
   (`cmusim.debug` is null until then; `cmusim.loadDebug()`).
 
@@ -174,6 +176,22 @@ Characters
 - `src/characters/crowd.ts`: `CrowdSystem`, the template for any character type (see "How to").
   `src/characters/geometry.ts`: placeholder pedestrians (two LODs). Today the crowd is created only by the
   perf chunk: `?crowd=N` (with or without `?stress`).
+- `src/avatar/index.ts`: player avatars, the public surface (`createAvatar`, `preloadAvatar`, `LocalAvatar`,
+  `ThirdPersonCamera`, `animFor`, costumes). `src/avatar/avatar.ts`: the CMU student
+  (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, ~4k tris, 19 bones), cloned
+  per player with `SkeletonUtils`; `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
+  `THREE.AnimationMixer`, which would put ~15 kB of three into the main chunk) cross-fades idle / walk / run / jump /
+  fall / swing / drive from the `PlayerState`; skin and hair are recoloured in the vertex shader (per-avatar uniforms, one shared program); LOD:
+  skinned within 60 m, the rigid ~150-tri figure of `src/avatar/lod.ts` to 200 m, culled beyond. The skinned mesh casts
+  into cascade 0 within a per-preset distance (C2) and is `userData.dynamic` (C5); every level shows on
+  `'cmusim:warmup'` so its programs compile in the loader. `src/avatar/camera.ts`: `ThirdPersonCamera`, the
+  over-the-shoulder rig (scroll zoom 1.5–8 m, smooth follow, camera collision: five rays against the `ColliderSet`,
+  snap in when blocked, ease out). `src/avatar/local.ts`: `LocalAvatar` (the local player's avatar + rig, V toggles
+  first / third person, the first-person view collapses the head) and `LegacyPlayerState` (a `PlayerStateSource` for
+  today's `Player`). `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
+  `src/avatar/types.ts`: a local copy of `PlayerState` / `PlayerStateSource` (owner: the walking package's player state
+  module). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
+  turnaround renders) and packed by `blender/characters/src/pack_character.mjs` (meshopt; skinning survives).
 
 Multiplayer (its own chunk, imported by `src/main.ts` only when a server is configured; see `docs/MULTIPLAYER.md`)
 - `src/net/index.ts`: `startMultiplayer({url, scene, camera, source, createAvatar?})` → `{client, players, shared, view,
