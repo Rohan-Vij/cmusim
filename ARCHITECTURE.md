@@ -103,6 +103,11 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   them, fading in with `uNight`). `src/landscape/season.ts`: phenology.
 - `src/landscape/farTrees.ts`: groups the 64 m tree cells into 256 m blocks; a block beyond `FAR_DIST` per preset draws
   its cells' LOD2 instances as one non-casting InstancedMesh, so far-field tree draws stay flat as the map grows.
+- `src/landscape/impostors.ts`: tree impostor cards (a ray-cast ellipsoid crown and a trunk on two camera-facing
+  cards, one instanced draw per cell, never casting) that `src/landscape/trees.ts` and `farTrees.ts` swap in for the
+  LOD2 ellipsoids below ultra (`TREE_QUALITY.impostor` / `fade`), plus `skipNearVegetation()` and
+  `setVegetationFlight()` (hooked to `player.fly` in `src/main.ts`): below ultra the plant scatter and the grass
+  ring are skipped while the camera is > 25 m above the terrain or flying > 4 m up. Low has no plants or grass ring.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
 - `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
@@ -130,7 +135,10 @@ Rendering
   glTF extras, else `data/signs.json`). Per-face draw distance, dithered out in the shader; no shadows.
 
 Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`)
-- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. `src/atmosphere/scatter.ts`: single scattering.
+- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium), and at
+  'aerial' (high) above 80 m, the dome samples a 2048 × 512 cloud panorama the same march refreshes a band of
+  rows per frame (two panoramas, cross-faded and shifted by wind drift); sun, moon, stars, haze and lightning stay
+  per pixel. `cloudStats()`, `rebakeClouds()` (called on instant weather switches). `src/atmosphere/scatter.ts`: single scattering.
 - `src/atmosphere/astro.ts`: sun and moon positions. `src/atmosphere/weather.ts`: presets and Open-Meteo sync.
 - `src/atmosphere/precip.ts`: rain and snow. `src/atmosphere/lightning.ts`: strikes.
 - `src/atmosphere/noise.ts`: cloud noise texture, generated off the main thread by `src/atmosphere/noise.worker.ts`.
@@ -265,7 +273,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - `HeroManager` (`src/heroes/manager.ts`): `add(building, {eager?, spawn?, url?})`, `update(camera)`,
   `heroFor(root)`, `addMeshHook(root, hook)`, `setRenderer(renderer, scene)`, `setQuality(q)`.
   Each hero is a `HeroLOD` named `model:<osm>` with LOD0 (≤ 8 merged meshes, streamed in and out by
-  distance to its bounding box), LOD1 (the shadow-proxy shell, one draw), the layer-3 shadow proxy, and the
+  distance to its bounding box), LOD1 (the far shell: the visual geometry merged in the glb's own vertex colours,
+  glazing tinted dark, thin parts under 0.3 / 0.6 m dropped while over 16k triangles, one draw), the layer-3 shadow proxy, and the
   collision proxy. A streamed level is compiled before it shows, then `'cmusim:scene-changed'` fires.
 - `src/heroes/conventions.ts` mirrors the glb conventions above (prefixes, `glazingRole()`, `SHADOW_PROXY_LAYER`).
   `src/heroes/materialLibrary.ts` holds the shared canonical materials and merge classes.
@@ -280,7 +289,9 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 ## Rendering services
 
 - **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
-  `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`.
+  `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
+  `shading` (the compiled `#define CM_DETAIL` tier: 0 low, lean texture noise, no bumps, cheap IBL; 1 medium; 2 high /
+  ultra, full procedural), `skyClouds` (`'baked'` low / medium, `'aerial'` high, `'live'` ultra; see `src/atmosphere/sky.ts`).
   `RenderPipeline.setQuality(q)` and `override({...})` change them. Content modules keep their own tables
   (tree/plant density, grass radius, hero distances) keyed by preset.
 - **Events.** `'cmusim:quality'` `{quality, settings}`, `'cmusim:quality-request'`,
@@ -391,6 +402,9 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/counts.mjs`: headless draw-call, triangle and program counts per viewpoint × quality, with per-layer deltas.
 - `scripts/foliage-counts.mjs`: headless plant / grass / tree draws, instances and triangles per pass, per preset and viewpoint.
 - `scripts/quantize-terrain.mjs`: writes `public/data/terrain.u16d.bin` (quantized heights) from the pipeline's terrain.
+- `vite.config.ts` also registers `scripts/vite-glsl-min.mjs` (build only): it drops line indentation and whole-line
+  `//` comments inside GLSL template literals of every chunk (~13 kB of the main chunk). Newlines stay, so `#include`
+  and single-line `.replace()` anchors still match; never anchor a shader patch on indentation or a comment.
 - `vite.config.ts` registers `scripts/vite-feedback.mjs`: the dev/preview endpoint `/__cmusim/feedback` that appends tags
   to `data/feedback/feedback.jsonl` of the main checkout (thumbnails in `data/feedback/thumbs/`, both git-ignored).
   `scripts/feedback.mjs` lists and resolves tags, `scripts/feedback-probe.mjs` is the tool's end-to-end check, and
@@ -404,8 +418,4 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 
 Modules being added by parallel packages go here while they are in flight (repo-relative paths, so
 `npm run check:arch:planned` accepts them). When one merges, move its entry into the module map above;
-`npm run check:arch` fails while a landed path is still listed here.
-
-- `src/landscape/impostors.ts` (fps/vegetation-far): tree impostor cards (ray-cast ellipsoid crowns on camera-facing
-  cards) that `src/landscape/trees.ts` swaps in for the LOD2 ellipsoid below ultra, and `skipNearVegetation()` /
-  `setVegetationFlight()`, which drop the plant scatter and the grass ring while flying.
+`npm run check:arch` fails while a landed path is still listed here. Nothing is planned right now.

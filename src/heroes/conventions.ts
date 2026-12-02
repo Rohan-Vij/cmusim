@@ -3,7 +3,7 @@
  * runtime (HeroManager, proxies, archLighting, ColliderSet). A glb that follows them gets its proxies
  * straight from the file; one that doesn't (today's tepper.glb) gets runtime fallbacks.
  *
- *   SHADOW_<SLUG>      low-poly shadow caster. Becomes the layer-3 shadow proxy and the LOD1 shell.
+ *   SHADOW_<SLUG>      low-poly shadow caster. Becomes the layer-3 shadow proxy.
  *                      Fallback: every visual triangle merged into one mesh.
  *   COLLIDER_<SLUG>    collision proxy (userData.collider = 'proxy': it replaces the hero's other
  *                      meshes in the ColliderSet). Fallback: the full visual geometry.

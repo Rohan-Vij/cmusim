@@ -6,6 +6,7 @@ import { BuildingMeshes } from './buildings';
 import * as dataModule from './data';
 import type { DebugView } from './debug';
 import { buildLandscape } from './landscape';
+import { setVegetationFlight } from './landscape/impostors';
 import { loadModels } from './models';
 import { env, syncEnvUniforms } from './env';
 import { applyBenchDefaults, LoadTimer, Perf } from './perf';
@@ -209,6 +210,7 @@ async function main() {
   await boot.flush();
 
   const player = new Player(camera, document.body, terrain);
+  setVegetationFlight(() => player.fly);
   const modelMeshes: THREE.Mesh[] = [];
   for (const m of models) m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelMeshes.push(o as THREE.Mesh); });
   player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders]);

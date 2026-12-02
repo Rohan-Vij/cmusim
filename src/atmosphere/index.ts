@@ -161,6 +161,7 @@ export class Atmosphere {
     if (!isMode(mode)) throw new Error(`unknown weather mode "${mode}" (one of ${MODES.join(', ')})`);
     this.setLive(false);
     this.applyMode(mode, instant);
+    if (instant) this.sky.rebakeClouds();
   }
 
   /** set the New York time of day ('HH:MM'), optionally a date ('YYYY-MM-DD'); freezes the clock if it was live */
