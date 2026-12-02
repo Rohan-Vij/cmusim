@@ -268,6 +268,38 @@ describe('shared state', () => {
     assert.ok(lines.length >= 6);
     assert.ok(lines.every((l, i) => i === 0 || l.seq > lines[i - 1].seq), 'seq strictly increasing');
   });
+
+  test('key spray: per-connection op rate, bounded key families, no keys from subscribing', async () => {
+    const dir = tempDir('spray');
+    const s = await server({ dataDir: dir, args: ['--snapshot-ms', '200'] });
+    const url = `ws://127.0.0.1:${s.port}`;
+    const sp = await rawClient(url, { t: 'hello', v: 1, name: 'Sprayer' });
+    await waitFor(() => sp.find((m) => m.t === 'welcome'), 3000, 'welcome');
+    // subscribing to unwritten keys stores nothing; past 32 subscriptions they are refused
+    for (let i = 0; i < 40; i++) sp.send({ t: 'sub', k: `counter:sub${i}` });
+    await waitFor(() => sp.msgs.filter((m) => m.t === 'sv' || m.t === 'sr').length >= 40, 3000, 'sub answers');
+    assert.equal(sp.msgs.filter((m) => m.t === 'sv').length, 32);
+    assert.equal(sp.msgs.filter((m) => m.t === 'sr' && m.c === 'limit').length, 8);
+    const answers = (from: number) => sp.msgs.filter((m) => (m.t === 'so' || m.t === 'sr') && typeof m.r === 'number' && m.r >= from);
+    await sleep(2100); // the message bucket (40/s, burst 80) refills
+    // one op bucket across keys (30/s, burst 60): 4 keys x 20 (their own bursts) still runs out at about 60
+    for (let i = 0; i < 80; i++) sp.send({ t: 'op', k: `counter:spray${i % 4}`, o: { add: 1 }, r: i });
+    await waitFor(() => answers(0).length >= 80, 3000, 'op answers');
+    const rate = answers(0).filter((m) => m.t === 'sr' && m.c === 'rate').length;
+    assert.ok(rate >= 15 && rate <= 20, `connection-wide rate limit (${rate} of 80 refused)`);
+    await sleep(2100);
+    // a new name per op: the family cap (16 counters, 4 exist) and the keys-per-connection cap (32) hold
+    for (let i = 4; i < 74; i++) sp.send({ t: 'op', k: `counter:spray${i}`, o: { add: 1 }, r: 100 + i });
+    await waitFor(() => answers(100).length >= 70, 3000, 'second answers');
+    assert.equal(answers(100).filter((m) => m.t === 'so').length, 12, 'family cap');
+    assert.equal(answers(100).filter((m) => m.t === 'sr' && m.c === 'limit').length, 58);
+    await sleep(500); // > snapshot period
+    const snap = JSON.parse(fs.readFileSync(`${dir}/state.json`, 'utf8'));
+    const keys = Object.keys(snap.values);
+    assert.equal(keys.length, 16, keys.join(','));
+    assert.ok(keys.every((k) => k.startsWith('counter:spray')), 'only written keys are stored');
+    sp.close();
+  });
 });
 
 describe('client resilience', () => {

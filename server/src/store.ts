@@ -18,8 +18,10 @@ export interface KeySpec<S = any, O = any> {
   validate(op: unknown, client: ClientInfo, state: S): boolean;
   /** pure-ish reducer: return the new state (may mutate and return `state` for big values) */
   apply(state: S, op: O, client: ClientInfo | null): S;
-  /** per client and key; default 10 */
+  /** per client and key; default 10 (every client is also held to the store's per-connection rate across keys) */
   maxOpsPerSec?: number;
+  /** 'prefix:*' families only: most distinct keys the family may hold (default 64); ops on new names beyond it get 'limit' */
+  maxKeys?: number;
   /** write ops to the event log and the value to the snapshot; default false (in memory only) */
   persist: boolean;
   /** broadcast only the op (clients reduce it themselves); default false: ops carry the new value */
@@ -32,9 +34,27 @@ export interface Subscriber {
   send(data: string): void;
   /** per-key op buckets, owned by the store */
   opBuckets?: Map<string, TokenBucket>;
+  /** op bucket across every key, owned by the store */
+  opBucket?: TokenBucket;
+  /** keys this subscriber is subscribed to, owned by the store */
+  subKeys?: Set<string>;
 }
 
-export type OpResult = { ok: true; seq: number } | { ok: false; code: 'unknown-key' | 'invalid' | 'rate' };
+/** Per-connection limits that hold whatever the key specs say. */
+export interface StoreLimits {
+  /** ops per second per connection across all keys (token bucket refill) and its burst */
+  opsPerSec: number;
+  opsBurst: number;
+  /** distinct keys one connection may write to, and subscribe to */
+  maxKeysPerConn: number;
+  maxSubsPerConn: number;
+}
+
+export const DEFAULT_STORE_LIMITS: StoreLimits = { opsPerSec: 30, opsBurst: 60, maxKeysPerConn: 32, maxSubsPerConn: 32 };
+const DEFAULT_FAMILY_KEYS = 64;
+
+export type RejectCode = 'unknown-key' | 'invalid' | 'rate' | 'limit';
+export type OpResult = { ok: true; seq: number } | { ok: false; code: RejectCode };
 
 interface Pending {
   line?: string;
@@ -50,12 +70,20 @@ interface Pending {
  *   `<dir>/state.json` is a periodic snapshot (every 5 s while dirty, and on close); on start the store loads
  *   it and replays the newer events. The log is never rewritten: it is also the history (race results...).
  * - appendEvent(type, data) logs other facts (e.g. a finished race) to the same file.
+ * - A key exists (in memory, in the snapshot) only once an op on it was applied: reading or subscribing to an
+ *   unwritten key returns its initial value without storing it. Families ('prefix:*') hold at most `maxKeys`
+ *   names. Every connection is held to StoreLimits across keys (op rate, keys written, subscriptions).
  */
 export class SharedStore {
   readonly dir: string | null;
   private readonly specs = new Map<string, KeySpec>();
   private readonly prefixes: [string, KeySpec][] = [];
   private readonly values = new Map<string, unknown>();
+  /** stored keys per family prefix */
+  private readonly familyCount = new Map<string, number>();
+  readonly limits: StoreLimits;
+  private writing = false;
+  private tmpN = 0;
   private readonly subs = new Map<string, Set<Subscriber>>();
   private seq = 0;
   private snapshotSeq = 0;
@@ -66,12 +94,13 @@ export class SharedStore {
   private readonly log: (msg: string) => void;
   private closed = false;
 
-  constructor(opts: { dir?: string | null; log?: (msg: string) => void; snapshotEveryMs?: number } = {}) {
+  constructor(opts: { dir?: string | null; log?: (msg: string) => void; snapshotEveryMs?: number; limits?: Partial<StoreLimits> } = {}) {
     this.dir = opts.dir ?? null;
     this.log = opts.log ?? (() => {});
+    this.limits = { ...DEFAULT_STORE_LIMITS, ...opts.limits };
     if (this.dir) {
       fs.mkdirSync(this.dir, { recursive: true });
-      this.snapshotTimer = setInterval(() => this.snapshot(), opts.snapshotEveryMs ?? 5000);
+      this.snapshotTimer = setInterval(() => this.snapshotAsync(), opts.snapshotEveryMs ?? 5000);
       this.snapshotTimer.unref?.();
     }
   }
@@ -87,21 +116,41 @@ export class SharedStore {
   }
 
   spec(key: string): KeySpec | undefined {
-    if (!validKey(key)) return undefined;
-    const exact = this.specs.get(key);
-    if (exact) return exact;
-    let best: [string, KeySpec] | undefined;
-    for (const p of this.prefixes) if (key.startsWith(p[0]) && (!best || p[0].length > best[0].length)) best = p;
-    return best?.[1];
+    return this.match(key)?.[1];
   }
 
+  /** [family prefix ('' for an exact key), spec] */
+  private match(key: string): [string, KeySpec] | undefined {
+    if (!validKey(key)) return undefined;
+    const exact = this.specs.get(key);
+    if (exact) return ['', exact];
+    let best: [string, KeySpec] | undefined;
+    for (const p of this.prefixes) if (key.startsWith(p[0]) && (!best || p[0].length > best[0].length)) best = p;
+    return best;
+  }
+
+  /** The key's value, or its initial value when nobody has written it (not stored: only applied ops store). */
   get(key: string): unknown {
     if (this.values.has(key)) return this.values.get(key);
     const spec = this.spec(key);
     if (!spec) return undefined;
-    const v = typeof spec.initial === 'function' ? (spec.initial as () => unknown)() : structuredClone(spec.initial);
+    return typeof spec.initial === 'function' ? (spec.initial as () => unknown)() : structuredClone(spec.initial);
+  }
+
+  private set(key: string, v: unknown) {
+    if (!this.values.has(key)) {
+      const fam = this.match(key)?.[0];
+      if (fam) this.familyCount.set(fam, (this.familyCount.get(fam) ?? 0) + 1);
+    }
     this.values.set(key, v);
-    return v;
+  }
+
+  /** a new name in a family that is full */
+  private familyFull(key: string): boolean {
+    if (this.values.has(key)) return false;
+    const m = this.match(key);
+    if (!m || !m[0]) return false;
+    return (this.familyCount.get(m[0]) ?? 0) >= (m[1].maxKeys ?? DEFAULT_FAMILY_KEYS);
   }
 
   /** Load the snapshot and replay newer events. Call after every key is registered. */
@@ -109,17 +158,20 @@ export class SharedStore {
     if (!this.dir) return { keys: 0, replayed: 0 };
     let keys = 0, replayed = 0;
     const sp = this.statePath!;
+    // temp files of snapshots cut short by a crash
+    for (const f of fs.readdirSync(this.dir)) if (/^state\.json\.\d+\.tmp$/.test(f)) fs.rmSync(path.join(this.dir, f), { force: true });
     if (fs.existsSync(sp)) {
       try {
         const snap = JSON.parse(fs.readFileSync(sp, 'utf8')) as { seq: number; values: Record<string, unknown> };
         this.seq = this.snapshotSeq = snap.seq | 0;
         for (const [k, v] of Object.entries(snap.values ?? {})) {
-          if (this.spec(k)?.persist) { this.values.set(k, v); keys++; }
+          if (this.spec(k)?.persist) { this.set(k, v); keys++; }
         }
       } catch (e) {
         this.log(`store: state.json unreadable (${(e as Error).message}); rebuilding from the event log`);
         this.seq = this.snapshotSeq = 0;
         this.values.clear();
+        this.familyCount.clear();
       }
     }
     const ep = this.eventsPath!;
@@ -134,7 +186,7 @@ export class SharedStore {
         const spec = this.spec(ev.k);
         if (!spec?.persist) continue;
         try {
-          this.values.set(ev.k, spec.apply(this.get(ev.k), ev.o, null));
+          this.set(ev.k, spec.apply(this.get(ev.k), ev.o, null));
           replayed++;
         } catch (e) {
           this.log(`store: replay of #${ev.seq} on ${ev.k} failed: ${(e as Error).message}`);
@@ -147,8 +199,12 @@ export class SharedStore {
 
   // ---- subscriptions ----
 
-  subscribe(key: string, sub: Subscriber): boolean {
-    if (!this.spec(key)) return false;
+  /** Subscribe and send the current value; 'limit' past StoreLimits.maxSubsPerConn. */
+  subscribe(key: string, sub: Subscriber): true | 'unknown-key' | 'limit' {
+    if (!this.spec(key)) return 'unknown-key';
+    const mine = (sub.subKeys ??= new Set());
+    if (!mine.has(key) && mine.size >= this.limits.maxSubsPerConn) return 'limit';
+    mine.add(key);
     let set = this.subs.get(key);
     if (!set) this.subs.set(key, (set = new Set()));
     set.add(sub);
@@ -157,6 +213,7 @@ export class SharedStore {
   }
 
   unsubscribe(key: string, sub: Subscriber): void {
+    sub.subKeys?.delete(key);
     const set = this.subs.get(key);
     if (!set) return;
     set.delete(sub);
@@ -164,6 +221,7 @@ export class SharedStore {
   }
 
   dropSubscriber(sub: Subscriber): void {
+    sub.subKeys?.clear();
     for (const [k, set] of this.subs) {
       set.delete(sub);
       if (set.size === 0) this.subs.delete(k);
@@ -176,19 +234,25 @@ export class SharedStore {
   op(key: string, op: unknown, from: Subscriber, req?: number): OpResult {
     const spec = this.spec(key);
     if (!spec) return { ok: false, code: 'unknown-key' };
+    const L = this.limits;
     const buckets = (from.opBuckets ??= new Map());
     let bucket = buckets.get(key);
     if (!bucket) {
+      // a fresh bucket per key name would otherwise hand out a fresh burst for every new name
+      if (buckets.size >= L.maxKeysPerConn) return { ok: false, code: 'limit' };
       const rate = spec.maxOpsPerSec ?? 10;
       buckets.set(key, (bucket = new TokenBucket(rate, Math.max(1, rate * 2))));
     }
+    const conn = (from.opBucket ??= new TokenBucket(L.opsPerSec, L.opsBurst));
+    if (!conn.take()) return { ok: false, code: 'rate' };
     if (!bucket.take()) return { ok: false, code: 'rate' };
     const state = this.get(key);
     let ok = false;
     try { ok = spec.validate(op, from.info, state) === true; } catch { ok = false; }
     if (!ok) return { ok: false, code: 'invalid' };
+    if (this.familyFull(key)) return { ok: false, code: 'limit' };
     const next = spec.apply(state, op, from.info);
-    this.values.set(key, next);
+    this.set(key, next);
     const seq = ++this.seq;
     const msg: Record<string, unknown> = { t: 'so', k: key, o: op, by: from.info.id };
     if (!spec.delta) msg.v = next;
@@ -252,17 +316,42 @@ export class SharedStore {
     for (const p of batch) p.deliver();
   }
 
-  /** Write state.json (atomically: temp file + rename) when something changed. */
-  snapshot(): void {
-    if (!this.dir || !this.dirty) return;
+  /** The snapshot body: every persistent value as of the current seq (consistent with the log at that seq). */
+  private snapshotBody(): string {
     this.flush();
     const values: Record<string, unknown> = {};
     for (const [k, v] of this.values) if (this.spec(k)?.persist) values[k] = v;
-    const tmp = this.statePath + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ seq: this.seq, savedAt: new Date().toISOString(), values }));
-    fs.renameSync(tmp, this.statePath!);
     this.snapshotSeq = this.seq;
     this.dirty = false;
+    return JSON.stringify({ seq: this.seq, savedAt: new Date().toISOString(), values });
+  }
+
+  /** Write state.json now (atomically: temp file + rename) when something changed. */
+  snapshot(): void {
+    if (!this.dir || !this.dirty) return;
+    const tmp = `${this.statePath}.${++this.tmpN}.tmp`;
+    fs.writeFileSync(tmp, this.snapshotBody());
+    fs.renameSync(tmp, this.statePath!);
+  }
+
+  /**
+   * The periodic snapshot, off the event loop: the body is built synchronously (one consistent cut), then
+   * written and renamed asynchronously. An older snapshot landing after a newer one is still correct: load()
+   * replays every logged op after the snapshot's seq.
+   */
+  private snapshotAsync(): void {
+    if (!this.dir || !this.dirty || this.writing) return;
+    const body = this.snapshotBody();
+    const tmp = `${this.statePath}.${++this.tmpN}.tmp`;
+    this.writing = true;
+    fs.promises.writeFile(tmp, body)
+      .then(() => fs.promises.rename(tmp, this.statePath!))
+      .catch((e: Error) => {
+        this.dirty = true;
+        this.log(`store: snapshot failed (${e.message})`);
+        return fs.promises.rm(tmp, { force: true }).catch(() => {});
+      })
+      .finally(() => { this.writing = false; });
   }
 
   close(): void {

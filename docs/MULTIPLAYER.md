@@ -80,7 +80,7 @@ Server → client
 | `pong` | `c` (echo), `s` (server clock) | |
 | `sv` | `k`, `v` | full value, after `sub` |
 | `so` | `k`, `o`, `v?`, `by`, `r?` | an applied op (`v` unless the key is a delta key) |
-| `sr` | `k`, `c` (`unknown-key`, `invalid`, `rate`), `r?` | rejected op |
+| `sr` | `k`, `c` (`unknown-key`, `invalid`, `rate`, `limit`), `r?` | rejected op or subscription |
 | `err` | `c` (`rate`, `speed`, `state`, `version`, `unknown`) | at most one per code per second |
 | `full` | `max` | then close 4003 |
 
@@ -118,7 +118,8 @@ Close codes: 4002 protocol version, 4003 world full, 4004 no hello, 4005 malform
 | Teleports | 1 per 2 s, burst 3 | over that: `err speed`, state ignored (the client resumes once a teleport token is back) |
 | Names | NFKC; control, format and private-use characters, `<>"'\`` and backslash removed; whitespace collapsed; ≤ 20 code points; empty → "Guest N" | |
 | Anim / costume ids | `[a-z0-9_-]`, ≤ 16 / 24 chars | replaced by `idle` / dropped |
-| Shared-state ops | per key spec (default 10/s per client, burst 2×) plus the key's validator | `sr` |
+| Shared-state ops | per key spec (default 10/s per client, burst 2×), and 30/s (burst 60) per client across all keys, plus the key's validator | `sr rate` / `sr invalid` |
+| Shared-state keys | a client writes at most 32 distinct keys and holds at most 32 subscriptions; a `prefix:*` family holds at most `maxKeys` names (default 64, `counter:*` 16) | `sr limit` |
 | Liveness | WebSocket ping every 10 s | no pong by the next ping → terminated |
 
 The server trusts nothing a client says about other players and never echoes raw client strings except
@@ -144,16 +145,18 @@ store.registerKey('fence', {
 const off = net.shared.subscribe('fence', (value, op) => { /* full value on (re)subscribe, then every op */ });
 net.shared.send('fence', { x, y, colour });
 net.client.shared.reducer('fence', applyFenceOp);     // for delta keys, and so offline play still works
-net.client.shared.onReject((key, code) => { /* 'invalid' | 'rate' | 'unknown-key' */ });
+net.client.shared.onReject((key, code) => { /* 'invalid' | 'rate' | 'unknown-key' | 'limit' */ });
 ```
 
 - Keys are exact names or `prefix:*` families (`race:*`). Unknown keys are refused.
-- `counter:*` (op `{add: -10..10}`) is registered as the template and test key.
+- `counter:*` (op `{add: -10..10}`) is registered as the template and test key, capped at 16 names.
+- A key is stored (and snapshotted) only once an op on it is applied: `sub` on an unwritten key sends its
+  initial value and stores nothing, so subscribing cannot grow the store.
 - Persistence lives in `--data`: `events.jsonl` gets one line per accepted op on a persistent key
   (`{seq, ts, k, o, by}`) and one per `store.appendEvent(type, data)` (`{seq, ts, e, d}`; race results go here,
   read back with `store.readEvents({type})`). Ops are appended (one synchronous write per event-loop turn)
   before they are broadcast, so anything a client saw acknowledged survives a crash. `state.json` is an atomic
-  snapshot (temp file + rename) every 5 s while dirty and on shutdown; startup loads it and replays newer log
+  snapshot (temp file + rename; written asynchronously every 5 s while dirty, synchronously on shutdown); startup loads it and replays newer log
   lines. The log is never rewritten; archive it by hand if it ever gets large.
 - Values travel whole on `sub` and (for non-delta keys) with every op, and `state.json` is rewritten whole: keep
   non-delta values small, and give big ones (the fence bitmap) `delta: true` and, if needed, their own storage.

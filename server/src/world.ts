@@ -193,9 +193,11 @@ export class World {
         this.broadcast(JSON.stringify({ t: 'costume', id: c.id, costume }));
         break;
       }
-      case 'sub':
-        if (!validKey(m.k) || !this.store.subscribe(m.k, c)) c.send(JSON.stringify({ t: 'sr', k: String(m.k).slice(0, 64), c: 'unknown-key' }));
+      case 'sub': {
+        const res = validKey(m.k) ? this.store.subscribe(m.k, c) : 'unknown-key';
+        if (res !== true) c.send(JSON.stringify({ t: 'sr', k: String(m.k).slice(0, 64), c: res }));
         break;
+      }
       case 'unsub':
         if (validKey(m.k)) this.store.unsubscribe(m.k, c);
         break;
