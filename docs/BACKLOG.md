@@ -14,6 +14,44 @@ Overnight run started 2026-11-30 ~23:45; the user is back 2026-12-01 09:00 PST. 
 5. **Sign text.** Building-name lettering, street-name signs, wayfinding and info boards should show real wording (SDF or canvas text). Landscape specs and hero models get `text` fields (hero models have SIGN_<n> objects with a "text" property). Agents fill in the wording from imagery.
 6. **Expand the map** to the main campus (Hunt Library, CFA, Baker/Porter, Doherty/Wean, Gesling, the Cut, the Mall). The current AOI is ±250 m around Tepper; the lidar tile reaches about x −430…+568, y −640…+360. Then run more buildings and landscaping areas there.
 
+## Phase D: make it a game (user request 2026-12-01 ~23:15)
+Order follows dependencies. D1 runs first, in parallel worktrees (`tools/workflows/phase-d1.js`).
+
+**D1: foundations**
+1. **Third-person avatar.** The player is a 3D character in a CMU hoodie and jeans, modeled, rigged and animated in headless
+   Blender (idle, walk, run, jump, fall; swing and drive poses come later). Add a third-person camera that never clips
+   through walls, with V to toggle first/third person. Name entry on the loading screen is optional (stored locally), and
+   the name floats above the head.
+2. **Minimap.** A corner map drawn from our own data (footprints, roads, paths, the Cut), with a player arrow, other players
+   and landmark labels. M opens a full map.
+3. **Multiplayer.** A Node WebSocket server (`server/`) for one shared world:
+   - position, animation state and name sync at 10–20 Hz, with client interpolation;
+   - join and leave, rate limits and input validation;
+   - a persistent shared-state store, which the fence will use.
+   Runs locally with `npm run server`. Public hosting (e.g. cmusim.com) is a later step and needs the user's go-ahead
+   (domain, host, cost).
+4. **No clipping + the walking experience.** Audit every collider (heroes, procedural buildings, landscape, bridges) and add
+   collision substeps so fast movement can't tunnel through walls. Steps, slopes and stairs feel right. Walking under
+   Purnell (the drama building beside the Cut) and other covered passages works, with ceilings. Add small touches to the
+   feel of walking.
+5. **CMU banners.** Lamp-post and building banners as seen in real photos of campus, added to the landscape specs with a
+   banner object kind. Generic red/plaid styling with text; no copied logos.
+
+**D2: play**
+6. **Web-swing traversal.** Spider-Man-style: fire a rope or web at buildings and trees, then pendulum physics with
+   momentum, release and chaining, using the usual game controls.
+7. **Buggy.** Spawn or enter a CMU buggy: a low, small, torpedo-shaped racer. The design comes from real photos (the driver
+   lies prone and the buggy sits a few centimetres off the ground). Gravity-roll physics, with steering and a brake.
+8. **The Fence.** The famous painted fence on the Cut, as a global shared object. Any player can spray-paint it, and the
+   paint is stored and synced by the server.
+9. **Buggy race route + race mode.** The real Sweepstakes course through Schenley Park (Tech St, Schenley Dr, Frew St, the
+   Chute, the hills). This needs the map extended to cover the course. Add race mode: join a race, start gates, a
+   timer/leaderboard and checkpoints.
+
+**D3: launch**
+10. **Cinematic launch video.** Scripted camera paths at sunrise and sunset showing campus, the Cut, the Fence, buggies,
+    Walking to the Sky and the heroes. Frames are captured on the real GPU and encoded with ffmpeg.
+
 ## From the perf-pass verifiers (2026-12-01 ~07:30)
 - **Re-pack every hero with the kit** (scripts/hero.mjs / the hero-building skill): CIC, TCS, Hamburg, Gates+Hillman and
   Newell-Simon (and the lanes still running) were exported the old way, with no SHADOW_/COLLIDER_ proxies, so shadows and
