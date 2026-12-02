@@ -1,0 +1,51 @@
+{
+  "slug": "ini",
+  "osm": "way/44156184",
+  "name": "Information Networking Institute",
+  "model": "models/ini.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "winthrop-front",
+      "x": -216.2,
+      "y": 96.2,
+      "heading": 4,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Winthrop St head-on: the rounded south stair tower, the ribbon windows in deep stucco reveals, the ini sign and glazed entrance, the grey roll-up door and the Carnegie Mellon University letters at the SW corner"
+    },
+    {
+      "name": "winthrop-zebina-corner",
+      "x": -236.2,
+      "y": 94.8,
+      "heading": 41,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Winthrop St / Zebina Way corner: the south and west faces together, the west ribbon windows on the two upper rows and the vent pipe on the pier"
+    },
+    {
+      "name": "henry-st-lot",
+      "x": -219.5,
+      "y": 155.7,
+      "heading": 178,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Henry St parking lot: the half-round north tower, the rear block with the Henry St entrance (ini sign, 4616), the NW annex's dark standing-seam roof and the roof guardrail"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7961,
+    "roofMedian": 0.023,
+    "tris": 2334,
+    "calls": 6,
+    "kb": 97.8,
+    "iouWaiver": "lidar-only cells are neighbours (row houses east, buildings north of the wall and across Zebina Way) and the tree crown over the NE corner; 0.984 with those cells masked (NOTES.md)"
+  },
+  "sources": [
+    "https://www.cmu.edu/ini/about/facilities.html",
+    "https://www.cmu.edu/ini/student-services/resources-files/inibuildingpolicies-2023-8-25-23.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (2024)"
+  ],
+  "note": "4616 Henry St, front on Winthrop St. Sign colours (CMU red #c41230) still need heroes.ini styles in data/signs.json at integrate."
+}

@@ -1,0 +1,109 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ini.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ini.glb",
+ "inputKb": 319.8,
+ "kb": 97.8,
+ "meshes": 6,
+ "primitives": 6,
+ "tris": 2334,
+ "materials": 6,
+ "materialNames": [
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_StuccoWhite"
+ ],
+ "input_": {
+  "nodes": 37,
+  "meshes": 37,
+  "primitives": 59,
+  "tris": 2334,
+  "materials": 6
+ },
+ "proxies": {
+  "COLLIDER_INI": {
+   "role": "collider",
+   "tris": 1782,
+   "primitives": 1
+  },
+  "SHADOW_INI": {
+   "role": "shadow",
+   "tris": 392,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "ini\n^Information\n^Networking\n^Institute"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "(dark grey address plaque with the red CMU tab; wording illegible in Street View)"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "Carnegie Mellon University"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "Carnegie Mellon University"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "ini\n^Information\n^Networking\n^Institute"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 10,
+   "text": "4616"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 48
+ },
+ "budgets": {
+  "meshes": {
+   "value": 6,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2334,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 6,
+   "was": 6,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2334,
+   "was": 2334,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_INI",
+   "value": 392,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_INI",
+   "value": 1782,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

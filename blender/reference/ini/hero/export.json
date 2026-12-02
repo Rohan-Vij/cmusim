@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ini.raw.glb",
+ "objects": 43,
+ "triangles": 2394,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_INI": {
+   "name": "SHADOW_INI",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 392,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 392,
+   "ok": true
+  },
+  "COLLIDER_INI": {
+   "name": "COLLIDER_INI",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 43,
+   "usedObjects": 43,
+   "boxedObjects": 0,
+   "parts": 191,
+   "reliefParts": 88,
+   "droppedFaces": 287,
+   "trisAfterRelief": 1782,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1782,
+   "tris": 1782,
+   "ok": true
+  }
+ },
+ "kb": 319.8,
+ "ok": true,
+ "slug": "ini",
+ "command": "export"
+}

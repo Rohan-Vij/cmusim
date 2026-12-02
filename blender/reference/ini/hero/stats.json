@@ -1,0 +1,101 @@
+{
+ "slug": "ini",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\ini.blend",
+ "collection": "INI",
+ "children": [
+  "INI_MASSING",
+  "INI_FACADE_S",
+  "INI_TRIM_DETAIL",
+  "INI_FACADE_W",
+  "INI_FACADE_E",
+  "INI_FACADE_N",
+  "INI_ROOFS"
+ ],
+ "objects": 43,
+ "meshObjects": 43,
+ "triangles": 2394,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_SignDark",
+  "MAT_SignWhite",
+  "MAT_StuccoWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5",
+  "SIGN_6"
+ ],
+ "proxies": {
+  "SHADOW_INI": {
+   "name": "SHADOW_INI",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 392,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 392,
+   "ok": true
+  },
+  "COLLIDER_INI": {
+   "name": "COLLIDER_INI",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 43,
+   "usedObjects": 43,
+   "boxedObjects": 0,
+   "parts": 191,
+   "reliefParts": 88,
+   "droppedFaces": 287,
+   "trisAfterRelief": 1782,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1782,
+   "tris": 1782,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2394,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "INI_MASSING",
+   "ok": true
+  },
+  "SHADOW_INI": {
+   "value": 392,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_INI": {
+   "value": 1782,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
