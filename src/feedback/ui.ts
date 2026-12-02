@@ -16,9 +16,10 @@ const CSS = `
 .fb-sub { margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: 1.15; word-break: break-word; }
 .fb-box textarea, .fb-item textarea { width: 100%; min-height: 64px; margin-top: 8px; padding: 6px 8px; resize: vertical; }
 .fb-hint { margin-top: 6px; color: var(--ui-muted); font-size: var(--ui-fs-sm); display: flex; gap: 14px; flex-wrap: wrap; }
-.fb-list { right: 12px; top: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px)); display: flex; flex-direction: column; }
+.fb-list { right: 12px; top: 12px; bottom: 12px; width: min(440px, calc(100vw - 24px)); display: flex; flex-direction: column; }
 .fb-list header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px; border-bottom: 1px solid var(--ui-sep); background: var(--ui-bg-head); }
 .fb-list header h3 { margin: 0; flex: 1 0 auto; font-size: 22px; white-space: nowrap; }
+.fb-list header .fb-btn { font-size: var(--ui-fs-sm); padding: 2px 7px; }
 .fb-list .fb-status { padding: 5px 12px; color: var(--ui-muted); font-size: var(--ui-fs-sm); border-bottom: 1px solid var(--ui-sep); word-break: break-all; }
 .fb-items { overflow: auto; padding: 6px; flex: 1; }
 .fb-item { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 8px; border-radius: var(--ui-r-sm); border: 1px solid transparent; }
