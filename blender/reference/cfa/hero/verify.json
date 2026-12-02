@@ -1,0 +1,170 @@
+{
+ "cells_compared": 878,
+ "roof_residual_median_abs": 0.072,
+ "roof_residual_p95_abs": 0.31,
+ "roof_bias_median": -0.06,
+ "iou_lidar": 0.8814,
+ "iou_osm": 0.9537,
+ "iou_lidar_tolerant": 0.9357,
+ "cells_lidar_only_beyond_1m": 233,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   186.0,
+   -410.0
+  ],
+  [
+   188.0,
+   -402.0
+  ],
+  [
+   190.0,
+   -407.0
+  ],
+  [
+   191.0,
+   -404.0
+  ],
+  [
+   192.0,
+   -397.0
+  ],
+  [
+   202.0,
+   -353.0
+  ],
+  [
+   204.0,
+   -352.0
+  ],
+  [
+   205.0,
+   -347.0
+  ],
+  [
+   233.0,
+   -417.0
+  ],
+  [
+   248.0,
+   -365.0
+  ],
+  [
+   250.0,
+   -367.0
+  ],
+  [
+   251.0,
+   -359.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 49.4,
+ "dsm_max_in_footprint": 49.47,
+ "worst_cells": [
+  [
+   205.0,
+   -381.0,
+   33.72,
+   34.74
+  ],
+  [
+   206.0,
+   -378.0,
+   33.72,
+   34.69
+  ],
+  [
+   224.0,
+   -419.0,
+   46.28,
+   47.22
+  ],
+  [
+   211.0,
+   -374.0,
+   34.76,
+   35.61
+  ],
+  [
+   219.0,
+   -412.0,
+   48.3,
+   49.1
+  ],
+  [
+   225.0,
+   -419.0,
+   46.41,
+   47.19
+  ],
+  [
+   206.0,
+   -381.0,
+   33.72,
+   34.48
+  ],
+  [
+   243.0,
+   -354.0,
+   46.71,
+   47.46
+  ],
+  [
+   209.0,
+   -371.0,
+   34.78,
+   34.16
+  ],
+  [
+   223.0,
+   -418.0,
+   46.62,
+   47.21
+  ],
+  [
+   214.0,
+   -392.0,
+   33.72,
+   34.31
+  ],
+  [
+   213.0,
+   -396.0,
+   33.72,
+   34.31
+  ],
+  [
+   217.0,
+   -376.0,
+   35.07,
+   35.66
+  ],
+  [
+   240.0,
+   -357.0,
+   47.69,
+   48.22
+  ],
+  [
+   204.0,
+   -393.0,
+   33.72,
+   34.24
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\cfa\\ref.json",
+ "iou_waiver": "All 233 lidar-only cells are vegetation outside the walls: the Mall trees in front of both pavilions (canopy z 38-41, 16-18 m tall, below the 44.0 eaves), Kraus Campo planting along the back (sparse, uneven z 24-27.6), and trees/shrubs along the Hunt/Posner side (z 25-32). Raw points confirm none is planar roof; the building outline matches the lidar roof edges and cells_model_only_beyond_1m = 0.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9357 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "cfa",
+ "command": "verify"
+}

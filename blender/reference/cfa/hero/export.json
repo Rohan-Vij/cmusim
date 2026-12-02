@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cfa.raw.glb",
+ "objects": 82,
+ "triangles": 16893,
+ "materials": 13,
+ "proxies": {
+  "SHADOW_CFA": {
+   "name": "SHADOW_CFA",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 411,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 411,
+   "ok": true
+  },
+  "COLLIDER_CFA": {
+   "name": "COLLIDER_CFA",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 82,
+   "usedObjects": 82,
+   "boxedObjects": 0,
+   "parts": 1964,
+   "reliefParts": 870,
+   "droppedFaces": 2269,
+   "trisAfterRelief": 12256,
+   "smallObjects": "relief-dropped",
+   "planarTris": 12256,
+   "tris": 12256,
+   "ok": true
+  }
+ },
+ "kb": 2021.2,
+ "ok": true,
+ "slug": "cfa",
+ "command": "export"
+}

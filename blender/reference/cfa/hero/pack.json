@@ -1,0 +1,111 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cfa.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cfa.glb",
+ "inputKb": 2021.2,
+ "kb": 574.5,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 16843,
+ "materials": 13,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalRoof",
+  "MAT_RailSteel",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass",
+  "MAT_StoneCarved",
+  "MAT_StonePanelGrey",
+  "MAT_TerraCottaBand",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 77,
+  "meshes": 68,
+  "primitives": 232,
+  "tris": 16843,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_CFA": {
+   "role": "collider",
+   "tris": 12256,
+   "primitives": 1
+  },
+  "SHADOW_CFA": {
+   "role": "shadow",
+   "tris": 411,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "PAINTING"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "SCVLPTVRE"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "ARCHITECTVRE"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "(N4 tablet: probably MUSIC, not legible in the Oct 2015 pano)"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "(N5 tablet: name of an art, not legible in the Oct 2015 pano)"
+  }
+ ],
+ "glassId": {
+  "prims": 3,
+  "open": 712,
+  "punched": 650
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 16843,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 16843,
+   "was": 16843,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CFA",
+   "value": 411,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CFA",
+   "value": 12256,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
