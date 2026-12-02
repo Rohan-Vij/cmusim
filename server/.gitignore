@@ -1,0 +1,3 @@
+node_modules/
+# runtime state (state.json, events.jsonl): user data, never committed
+data/

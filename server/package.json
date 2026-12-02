@@ -1,0 +1,20 @@
+{
+  "name": "cmusim-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CMU Sim multiplayer server: one shared world over WebSocket, plus a persistent shared-state store",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node index.ts",
+    "test": "node --import ./test/register.mjs --test --test-concurrency=1 test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.5.12"
+  }
+}

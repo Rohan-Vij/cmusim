@@ -1,0 +1,21 @@
+{
+  // Server + its tests. The server runs on Node's built-in type stripping (no build step), so only
+  // erasable syntax is allowed and relative imports carry the .ts extension. The tests also load the
+  // browser client (src/net/*.ts, extensionless imports) through test/register.mjs, hence "bundler".
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node"]
+  },
+  "include": ["index.ts", "src/**/*.ts", "test/**/*.ts", "../src/net/**/*.ts"]
+}

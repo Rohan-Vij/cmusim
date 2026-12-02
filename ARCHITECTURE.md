@@ -175,6 +175,26 @@ Characters
   `src/characters/geometry.ts`: placeholder pedestrians (two LODs). Today the crowd is created only by the
   perf chunk: `?crowd=N` (with or without `?stress`).
 
+Multiplayer (its own chunk, imported by `src/main.ts` only when a server is configured; see `docs/MULTIPLAYER.md`)
+- `src/net/index.ts`: `startMultiplayer({url, scene, camera, source, createAvatar?})` → `{client, players, shared, view,
+  update(dt), setName, teleported, dispose}`, and `serverUrl(params, envDefault)` (`?server=ws://…`, `?server=off`).
+- `src/net/protocol.ts`: the wire protocol, limits, close codes, name / state validation. No imports: the Node server
+  loads it directly. `src/net/client.ts`: `NetClient` (connect, backoff reconnect, 15 Hz state send when changed,
+  ping clock sync, offline mode, `deriveAnim`).
+- `src/net/interp.ts`: `SnapshotBuffer`, per-player interpolation ≥ 100 ms behind the server clock (adaptive for sparse
+  senders), extrapolation ≤ 250 ms, snap on teleports. `src/net/players.ts`: `RemotePlayers` (the `PlayersSource`).
+- `src/net/types.ts`: `RemotePlayer`, `PlayersSource` (shared interface). `src/net/playerState.ts`: local copy of
+  `PlayerState` / `PlayerStateSource` until the walking package's state module lands (then it re-exports that). `src/net/avatarTypes.ts`: local copy of
+  `AvatarInstance`. `src/net/shared.ts`: `SharedStateClient` (shared interface) and `SharedState`, the client cache.
+- `src/net/view.ts`: `RemoteAvatars`, the `players` group (nearest 16 within 300 m drawn, avatar template shown on
+  `'cmusim:warmup'` so joins compile nothing). `src/net/fallbackAvatar.ts`: placeholder person + name sprite behind the
+  avatar interface. `src/net/legacySource.ts`: `PlayerStateSource` over the current `Player`.
+- Server (`server/`, its own package with `ws`; `npm run server`, `npm run test:server`): `server/index.ts` (CLI),
+  `server/src/server.ts` (HTTP + WebSocket, `/health`, per-IP and origin checks), `server/src/world.ts` (`World`: one
+  room, validation, 15 Hz snapshots with distance tiers), `server/src/store.ts` (`SharedStore`: registered keys,
+  `state.json` snapshot + append-only `events.jsonl`), `server/src/keys.ts` (every shared key; features add theirs here),
+  `server/src/limits.ts` (`TokenBucket`). Tests in `server/test/`.
+
 Dev tools
 - `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
   crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.
@@ -413,7 +433,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
    "Planned") and `scripts/counts.mjs`, then one exclusive real-GPU bench.
 10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
-11. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
+11. Multiplayer: `startMultiplayer()` runs before the warm-up (only with `?server=` or `VITE_CMUSIM_SERVER`),
+    `net?.update(dt)` follows `player.update(dt)` in the loop, `cmusim.teleport()` calls `net?.teleported()`, and
+    `cmusim.net` exposes it. `npm run test:server` checks the server and client end to end.
+12. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
     (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
 
 ## Tooling
