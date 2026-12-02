@@ -400,6 +400,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).
 - `scripts/counts.mjs`: headless draw-call, triangle and program counts per viewpoint × quality, with per-layer deltas.
+- `scripts/fly-trace.mjs`: headless per-subsystem CPU trace of a bench segment stepped frame by frame (draw calls stubbed,
+  so a frame's time is its CPU work): spike frames, rescans, shadow tiles, uploads, programs and a CPU profile (render-locked).
 - `scripts/foliage-counts.mjs`: headless plant / grass / tree draws, instances and triangles per pass, per preset and viewpoint.
 - `scripts/quantize-terrain.mjs`: writes `public/data/terrain.u16d.bin` (quantized heights) from the pipeline's terrain.
 - `vite.config.ts` also registers `scripts/vite-glsl-min.mjs` (build only): it drops line indentation and whole-line

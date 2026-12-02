@@ -49,7 +49,8 @@ export { SHADOW_PROXY_LAYER };
  * setQuality / override and whenever 'cmusim:quality-request' arrives. setQuality() compiles the next
  * preset while the current one keeps rendering and swaps when ready. warmup() compiles everything
  * (scene, shadow depth, post passes; optionally other presets) so nothing compiles afterwards.
- * Scene changes (contract C4): window 'cmusim:scene-changed' rescans shadow policy and lamps.
+ * Scene changes (contract C4): window 'cmusim:scene-changed' rescans shadow policy and lamps (and redraws the
+ * atlas), except when only hero LOD0 levels streamed in / out and they hold nothing either scan acts on.
  */
 export interface PipelineOptions {
   renderer: THREE.WebGLRenderer;
@@ -201,6 +202,9 @@ export class RenderPipeline {
     frame: -Infinity, pos: new THREE.Vector3(Infinity, 0, 0), quat: new THREE.Quaternion(), sun: new THREE.Vector3(),
   }));
   private depthWarmVersion = -1;
+  /** hero ids of the 'heroes' / 'sign-text' scene changes since the last update(); otherChange: any other source */
+  private readonly heroChanges = new Set<string>();
+  private otherChange = false;
   private qToken = 0;
   /** WebGL renderer string (WEBGL_debug_renderer_info) and the preset it maps to */
   readonly gpu: string;
@@ -242,10 +246,42 @@ export class RenderPipeline {
     this.lamps = new LampRegistry(this.scene, (m) => this.adoptStray(m));
     this.applyQuality();
     addEventListener('cmusim:quality-request', this.onQualityRequest);
+    addEventListener('cmusim:scene-changed', this.onSceneChanged);
     this.announce();
   }
 
   private readonly onQualityRequest = () => this.announce();
+
+  private readonly onSceneChanged = (e: Event) => {
+    const d = (e as CustomEvent<{ source?: string; id?: string } | undefined>).detail;
+    if ((d?.source === 'heroes' || d?.source === 'sign-text') && d.id) this.heroChanges.add(d.id);
+    else this.otherChange = true;
+  };
+
+  /**
+   * True when every hero in heroChanges is a top-level hero root whose LOD0 (the level that streams) holds nothing
+   * the shadow policy or the lamp registry acts on: no caster, no C2 / dynamic flags, no lamps, only finalized
+   * materials. Then neither whole-scene rescan can change anything (the shadow / collision proxies and the
+   * night-lighting anchor stay resident and were scanned when they were added).
+   */
+  private inertHeroChanges(): boolean {
+    for (const id of this.heroChanges) {
+      const root = this.scene.children.find((o) => o.name === `model:${id}` || (o.userData.hero as { id?: string } | undefined)?.id === id);
+      const lod0 = (root as THREE.LOD | undefined)?.levels?.[0]?.object;
+      if (!lod0) return false;
+      let inert = true;
+      lod0.traverse((o) => {
+        const ud = o.userData;
+        if (o.castShadow || ud.dynamic || ud.shadowCascade || ud.shadowMaxDist !== undefined || ud.lampHeads || ud.lightPoints) inert = false;
+        const m = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).material : null;
+        for (const mat of m ? (Array.isArray(m) ? m : [m]) : []) {
+          if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial && !finalizedMaterials.has(mat)) inert = false;
+        }
+      });
+      if (!inert) return false;
+    }
+    return true;
+  }
 
   private announce() {
     this.contentQuality = this.quality;
@@ -645,6 +681,14 @@ export class RenderPipeline {
     void focus;
 
     // --- late scene changes (contract C4): shadow policy, lamp registry, stray materials
+    if (this.heroChanges.size && !this.otherChange && this.inertHeroChanges()) {
+      // only hero LOD0 levels streamed in / out, holding nothing either scan acts on: skip the two whole-scene
+      // walks and the full atlas redraw (a stream event every second or so while flying made each a hitch)
+      (this.policy as unknown as { dirty: boolean }).dirty = false;
+      this.lamps.dirty = false;
+    }
+    this.heroChanges.clear();
+    this.otherChange = false;
     if (this.policy.check()) {
       this.lamps.dirty = true;
       this.forceShadow = true;
