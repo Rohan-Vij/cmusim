@@ -15,6 +15,8 @@ export interface OverlayState {
   /** 0 = clear … 1 = black */
   fade: number;
   letterbox: number | false;
+  /** lower-third captions on (the cut's `labels`; default true) */
+  labels?: boolean;
   /** preview only: thirds, title-safe and the 9:16 crop */
   guides?: boolean;
 }
@@ -39,7 +41,7 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, w: number, h: number,
   const k = Math.min(w, h) / 1080;
   const bar = letterboxBar(w, h, s.letterbox);
   if (s.shot.card) drawCard(ctx, w, h, k, s);
-  else if (s.shot.caption) drawCaption(ctx, w, h, k, bar, s);
+  else if (s.shot.caption && s.labels !== false) drawCaption(ctx, w, h, k, bar, s);
   if (bar > 0) {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, bar);
@@ -83,9 +85,11 @@ function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number, k: num
  */
 function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number, k: number, s: OverlayState) {
   const card = s.shot.card!;
-  const t = s.since;
-  // background: over the scene it darkens in over 1.2 s; "black" is opaque from the first frame
-  const bgA = card.background === 'black' ? 1 : 0.9 * smooth(0, 1.2, t);
+  // card.at: the scene plays clean until then (a title arriving over a running shot)
+  const t = s.since - card.at;
+  if (t < 0) return;
+  // background: over the scene it darkens in over 1.2 s (to card.dim); "black" is opaque from the first frame
+  const bgA = card.background === 'black' ? 1 : card.dim * smooth(0, 1.2, t);
   if (bgA > 0) {
     const g = ctx.createRadialGradient(w * 0.5, h * 0.4, 0, w * 0.5, h * 0.4, Math.hypot(w, h) * 0.6);
     g.addColorStop(0, `rgba(26,5,8,${bgA})`);

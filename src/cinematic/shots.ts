@@ -101,8 +101,11 @@ export interface ShotJson {
   fade?: { in?: number; out?: number };
   /** lower-third caption: [start, end] seconds of the shot */
   caption?: { text: string; sub?: string; at?: number[] };
-  /** kind 'title': the card */
-  card?: { text: string; sub?: string; background?: 'scene' | 'black'; type?: number };
+  /**
+   * kind 'title': the card. `at`: seconds into the cut entry before the card starts (the scene plays clean until
+   * then); `dim`: how dark the card's background gets over the scene (0..1, default 0.9).
+   */
+  card?: { text: string; sub?: string; background?: 'scene' | 'black'; type?: number; at?: number; dim?: number };
   actors?: ActorJson[];
   /** what the final capture still needs from features in flight */
   placeholder?: string;
@@ -131,6 +134,8 @@ export interface CutJson {
   /** aspect of the letterbox bars (2.39), or false */
   letterbox?: number | false;
   fovScale?: number;
+  /** lower-third captions (shot `caption`); false leaves them out of this cut (title cards still draw) */
+  labels?: boolean;
   shots: (string | CutShotJson)[];
 }
 
@@ -204,7 +209,7 @@ export interface Shot {
   grade: { saturation: number; contrast: number; vignette: number };
   fade: { in: number; out: number };
   caption: { text: string; sub: string; at: [number, number] } | null;
-  card: { text: string; sub: string; background: 'scene' | 'black'; type: number } | null;
+  card: { text: string; sub: string; background: 'scene' | 'black'; type: number; at: number; dim: number } | null;
   actors: Actor[];
   placeholder: string | null;
 }
@@ -353,6 +358,9 @@ function resolveShot(j: ShotJson, index: number, list: ShotListJson, r: Resolver
   if (dof && typeof dof.focus === 'string' && dof.focus.startsWith('actor:') && !ids.has(dof.focus.slice(6))) throw new ShotError(`${w}.dof.focus: no actor "${dof.focus.slice(6)}"`);
   const kind = j.kind ?? 'scene';
   if (kind === 'title' && !j.card?.text) throw new ShotError(`${w}: a title shot needs card.text`);
+  if (j.card?.type != null && (!isNum(j.card.type) || j.card.type < 0)) throw new ShotError(`${w}.card.type: seconds per character, >= 0`);
+  if (j.card?.at != null && (!isNum(j.card.at) || j.card.at < 0 || j.card.at >= j.duration)) throw new ShotError(`${w}.card.at: seconds within 0..${j.duration}`);
+  if (j.card?.dim != null && (!isNum(j.card.dim) || j.card.dim < 0 || j.card.dim > 1)) throw new ShotError(`${w}.card.dim: 0..1`);
   const fade = { in: j.fade?.in ?? d.fade?.in ?? 0, out: j.fade?.out ?? d.fade?.out ?? 0 };
 
   return {
@@ -368,7 +376,8 @@ function resolveShot(j: ShotJson, index: number, list: ShotListJson, r: Resolver
     grade: { saturation: j.grade?.saturation ?? 0, contrast: j.grade?.contrast ?? 0, vignette: j.grade?.vignette ?? 0 },
     fade,
     caption: j.caption?.text ? { text: j.caption.text, sub: j.caption.sub ?? '', at: [j.caption.at?.[0] ?? 0.6, j.caption.at?.[1] ?? j.duration - 0.6] } : null,
-    card: kind === 'title' && j.card ? { text: j.card.text, sub: j.card.sub ?? '', background: j.card.background ?? 'scene', type: j.card.type ?? 0.11 } : null,
+    card: kind === 'title' && j.card ? { text: j.card.text, sub: j.card.sub ?? '', background: j.card.background ?? 'scene', type: j.card.type ?? 0.11,
+      at: j.card.at ?? 0, dim: j.card.dim ?? 0.9 } : null,
     actors,
     placeholder: j.placeholder ?? null,
   };
@@ -393,6 +402,7 @@ export function resolveShotList(json: ShotListJson, r: Resolver): ShotList {
   for (const [name, c] of Object.entries(cuts)) {
     if (!Array.isArray(c.size) || !isNum(c.size[0]) || !isNum(c.size[1])) throw new ShotError(`cuts.${name}.size: [width, height]`);
     if (!Array.isArray(c.shots) || !c.shots.length) throw new ShotError(`cuts.${name}.shots: at least one shot`);
+    if (c.labels != null && typeof c.labels !== 'boolean') throw new ShotError(`cuts.${name}.labels: true or false`);
     c.shots.forEach((e, i) => {
       const id = typeof e === 'string' ? e : e?.id;
       const shot = shots.find((s) => s.id === id);

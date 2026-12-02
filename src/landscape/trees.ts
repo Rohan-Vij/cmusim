@@ -714,8 +714,10 @@ void main() {
   float on = smoothstep( 0.04, 0.3, uNight );
   float px = ${BULB_SIZE.toFixed(3)} * uPx / max( - mvPosition.z, 0.1 );
   float s = max( px, 1.6 );
-  // a sub-pixel bulb's energy spreads over the minimum sprite; the floor keeps distant strands sparkling
-  float fade = clamp( ( px * px ) / ( 1.6 * 1.6 ), 0.18, 1.0 );
+  // a sub-pixel bulb's energy spreads over the minimum sprite; the floor keeps strands across a lawn sparkling,
+  // and goes away from 150 to 300 m, so from the air a lit tree shows its true brightness, not a white starburst
+  float lo = 0.18 * ( 1.0 - smoothstep( 150.0, 300.0, - mvPosition.z ) );
+  float fade = clamp( ( px * px ) / ( 1.6 * 1.6 ), lo, 1.0 );
   vCol = aCol * on * fade * ( 0.7 + 0.6 * aSeed );
   gl_Position = projectionMatrix * mvPosition;
   gl_PointSize = on > 0.0 ? s : 0.0;

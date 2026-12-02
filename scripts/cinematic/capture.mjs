@@ -18,7 +18,7 @@
 //   --resume             skip frames that already exist
 //   --jpeg <q>           write JPEG (quality 0-100) instead of PNG
 //   --stills "id@u,…"    one still per shot at fraction u (0..1) instead of a sequence (u default 0.5)
-//   --encode             run scripts/cinematic/encode.mjs on the frames afterwards
+//   --encode             run scripts/cinematic/encode.mjs on the frames afterwards (--share <MB> also writes a copy under that size)
 //   --gpu                the real Chrome (installed Google Chrome) on the real GPU, headed, holding the
 //                        exclusive render lock: the only way to render the final video
 //   --test               quick headless check: --scale 0.25 --ssaa 1 --quality low --seconds 3 (--shot cut-golden)
@@ -181,7 +181,8 @@ try {
   if (!outer) release(owner);
 }
 if (!code && flag('encode') && !stills) {
-  const enc = spawn(process.execPath, [path.join(here, 'encode.mjs'), outDir], { stdio: 'inherit' });
+  const share = opt('share', null);
+  const enc = spawn(process.execPath, [path.join(here, 'encode.mjs'), outDir, ...(share ? ['--share', share] : [])], { stdio: 'inherit' });
   code = await new Promise((r) => enc.on('exit', r));
 }
 process.exit(code);

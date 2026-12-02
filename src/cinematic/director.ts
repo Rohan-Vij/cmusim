@@ -310,7 +310,7 @@ export class Director {
     const loc = locate(this.cut, t);
     return {
       shot: loc.entry.shot, local: loc.local, since: loc.sinceStart, fade: fadeAt(loc),
-      letterbox: this.letterbox ? this.cut.letterbox : false, guides: this.guides,
+      letterbox: this.letterbox ? this.cut.letterbox : false, labels: this.cut.labels, guides: this.guides,
     };
   }
 

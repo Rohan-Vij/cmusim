@@ -684,6 +684,134 @@
         "background": "scene",
         "type": 0.08
       }
+    },
+    {
+      "id": "title-open",
+      "kind": "title",
+      "title": "Opening title (launch30)",
+      "note": "The 30 s cut opens on the title: CMU SIM on black in the loader's terminal style, typed in a blink, then a hard cut to the swing. The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.",
+      "duration": 2.5,
+      "time": "sunset-46",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "pos": [231.7, -101.6, 1.4],
+            "look": [249.7, -117.6, 4],
+            "fov": 44
+          }
+        ]
+      },
+      "card": {
+        "text": "CMU SIM",
+        "sub": "Carnegie Mellon University | 1:1",
+        "background": "black",
+        "type": 0.04
+      }
+    },
+    {
+      "id": "cut-lights",
+      "title": "The Cut as the string lights come on",
+      "note": "Down the middle of the Cut, looking south past the string-lit honey locusts (y -88 .. -229) as they switch on mid-shot: the sim clock sweeps sunset-9 to sunset+5 across the lights' ramp (env.night 0.04 .. 0.3, about sunset-5 to sunset-1). A crane south and up, tilting down onto the two rows of lit trees.",
+      "duration": 3.5,
+      "time": {
+        "start": "sunset-9",
+        "end": "sunset+5"
+      },
+      "camera": {
+        "timing": "constant",
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "pos": [231, -94, 4],
+            "look": [227, -180, 0],
+            "fov": 44
+          },
+          {
+            "pos": [230, -101, 6.5],
+            "look": [227, -185, 0],
+            "fov": 44
+          },
+          {
+            "pos": [229, -108, 9],
+            "look": [226, -190, 0],
+            "fov": 43
+          }
+        ]
+      },
+      "bloom": {
+        "strength": 0.5
+      },
+      "dof": {
+        "focus": "look",
+        "aperture": 0.35,
+        "maxBlur": 5
+      },
+      "actors": [
+        {
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[226, -138], [224, -118]],
+          "speed": 1.3,
+          "costume": "s1h3"
+        },
+        {
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[231, -150], [231.5, -130]],
+          "speed": 1.2,
+          "costume": "s3h1"
+        }
+      ]
+    },
+    {
+      "id": "dusk-title",
+      "kind": "title",
+      "title": "Dusk aerial into the closing title (launch30)",
+      "note": "The dusk aerial (same camera, clock and look as dusk-aerial) plays clean, then CMU SIM types on over it with the campus still showing through (card.at, card.dim), and fades out.",
+      "duration": 7,
+      "time": {
+        "start": "sunset+26",
+        "end": "sunset+32"
+      },
+      "dof": false,
+      "fade": {
+        "out": 0.8
+      },
+      "camera": {
+        "timing": "constant",
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "pos": [470, -330, 190],
+            "look": [100, -160, 0],
+            "fov": 48
+          },
+          {
+            "pos": [450, -250, 185],
+            "look": [90, -170, 0],
+            "fov": 48
+          },
+          {
+            "pos": [420, -170, 180],
+            "look": [80, -185, 0],
+            "fov": 47
+          }
+        ]
+      },
+      "bloom": {
+        "strength": 0.35,
+        "threshold": 0.95
+      },
+      "exposure": 1.25,
+      "card": {
+        "text": "CMU SIM",
+        "sub": "walk it in your browser",
+        "background": "scene",
+        "type": 0.05,
+        "at": 3.4,
+        "dim": 0.45
+      }
     }
   ],
   "cuts": {
@@ -734,6 +862,37 @@
           "id": "title",
           "fovScale": 1.3
         }
+      ]
+    },
+    "launch30": {
+      "_doc": "The 30 s launch cut: title first, then the features (swing, buggies, the Fence, the Cut), cuts of 3-4 s, no lower-third labels, ending on the dusk aerial with the title over it.",
+      "size": [1920, 1080],
+      "letterbox": 2,
+      "labels": false,
+      "shots": [
+        "title-open",
+        {
+          "id": "swing-cut",
+          "trim": [0.2, 4.2]
+        },
+        {
+          "id": "buggies-schenley",
+          "trim": [0, 3]
+        },
+        {
+          "id": "buggies-chute",
+          "trim": [2.5, 5.5]
+        },
+        {
+          "id": "fence-paint",
+          "trim": [2.5, 5.5]
+        },
+        {
+          "id": "cut-golden",
+          "trim": [0, 3]
+        },
+        "cut-lights",
+        "dusk-title"
       ]
     }
   }

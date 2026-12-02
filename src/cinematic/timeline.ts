@@ -22,6 +22,8 @@ export interface Cut {
   width: number;
   height: number;
   letterbox: number | false;
+  /** draw the shots' lower-third captions (cuts.<name>.labels, default true) */
+  labels: boolean;
   fps: number;
   entries: CutEntry[];
   duration: number;
@@ -42,7 +44,7 @@ export function buildCut(list: ShotList, name = 'main'): Cut {
   }
   const fps = list.fps;
   return {
-    name, width: c.size[0], height: c.size[1], letterbox: c.letterbox ?? list.letterbox, fps, entries,
+    name, width: c.size[0], height: c.size[1], letterbox: c.letterbox ?? list.letterbox, labels: c.labels !== false, fps, entries,
     duration: at, frames: Math.max(1, Math.round(at * fps)),
   };
 }

@@ -2,8 +2,10 @@
 //   <name>.master.mp4   H.264 High, CRF 14, preset slow, BT.709, yuv420p: the archive / upload master
 //   <name>.web.mp4      H.264 High, CRF 23 capped at 6 Mbit/s, ≤ 1080 px on the short side, +faststart: for the site
 //   <name>.webm         VP9 (with --webm), for browsers that prefer it
+//   <name>.share.mp4    with --share <MB>: H.264 High, two passes at the bitrate that fits under <MB> megabytes,
+//                       ≤ 1080 px on the short side, yuv420p, +faststart: to send by mail or chat
 //
-//   node scripts/cinematic/encode.mjs <frames dir> [--name cmusim-launch] [--out <dir>] [--fps 30] [--webm]
+//   node scripts/cinematic/encode.mjs <frames dir> [--name cmusim-launch] [--out <dir>] [--fps 30] [--webm] [--share 25]
 //
 // ffmpeg: $FFMPEG, else `ffmpeg` on PATH, else the ffmpeg-static package if it is installed. Not found →
 // install it (winget install Gyan.FFmpeg, or choco install ffmpeg), or add ffmpeg-static as a devDependency.
@@ -14,7 +16,7 @@ import { createRequire } from 'node:module';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 && i + 1 < args.length ? args[i + 1] : d; };
-const valued = new Set(['--name', '--out', '--fps']);
+const valued = new Set(['--name', '--out', '--fps', '--share']);
 const dir = path.resolve(args.find((a, i) => !a.startsWith('--') && !valued.has(args[i - 1])) ?? '.');
 
 export function findFfmpeg() {
@@ -61,12 +63,25 @@ const jobs = [
   { file: `${name}.web.mp4`, args: [...input, '-vf', webScale + even + yuv, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-profile:v', 'high', '-level', '4.1', ...tags, '-movflags', '+faststart', '-an'] },
 ];
 if (args.includes('--webm') && ff.vp9) jobs.push({ file: `${name}.webm`, args: [...input, '-vf', webScale + even + 'format=yuv420p', '-c:v', 'libvpx-vp9', '-crf', '32', '-b:v', '0', '-row-mt', '1', '-an'] });
+const shareMb = Number(opt('share', '0'));
+if (shareMb > 0) {
+  // two passes at the average bitrate that lands 6 % under the limit (container overhead, rate-control slack), at most 12 Mbit/s
+  const kbps = Math.min(12000, Math.floor((shareMb * 1e6 * 8 * 0.94) / (frames.length / fps) / 1000));
+  const log = path.join(out, `${name}.share-2pass`);
+  const common = [...input, '-vf', webScale + even + yuv, '-c:v', 'libx264', '-preset', 'slow', '-b:v', `${kbps}k`, '-maxrate', `${Math.round(kbps * 1.5)}k`,
+    '-bufsize', `${kbps * 2}k`, '-profile:v', 'high', '-level', '4.1', ...tags, '-passlogfile', log, '-an'];
+  const nul = process.platform === 'win32' ? 'NUL' : '/dev/null';
+  jobs.push({ file: `${name}.share.mp4`, pre: [...common, '-pass', '1', '-f', 'mp4', nul], args: [...common, '-pass', '2', '-movflags', '+faststart'], log, limit: shareMb });
+}
 
 console.log(`${ff.version}\n${frames.length} frames (${start}..${last}) @ ${fps} fps, ${w}×${h}`);
 for (const j of jobs) {
   const file = path.join(out, j.file);
   const t0 = Date.now();
+  if (j.pre && spawnSync(ff.bin, j.pre, { stdio: 'inherit' }).status !== 0) { console.log(`ffmpeg failed on ${j.file} (pass 1)`); process.exit(1); }
   const r = spawnSync(ff.bin, [...j.args, file], { stdio: 'inherit' });
+  if (j.log) for (const f of fs.readdirSync(out)) if (f.startsWith(path.basename(j.log))) fs.rmSync(path.join(out, f), { force: true });
   if (r.status !== 0) { console.log(`ffmpeg failed on ${j.file}`); process.exit(1); }
+  if (j.limit && fs.statSync(file).size > j.limit * 1e6) { console.log(`${j.file}: ${(fs.statSync(file).size / 1e6).toFixed(2)} MB is over the ${j.limit} MB limit`); process.exit(1); }
   console.log(`  ${file}  ${(fs.statSync(file).size / 1e6).toFixed(2)} MB  (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }

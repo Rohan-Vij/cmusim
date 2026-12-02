@@ -106,9 +106,10 @@ The fastest way to author a shot is to press C in the preview, fly to the spot a
 
 Key times may be left out, in which case the keys are spread evenly over the shot. `vertical fov` is in
 degrees. `roll` is in degrees, and a positive roll tilts the horizon clockwise. A title shot has
-`"kind": "title"` and `"card": {"text": "CMU SIM", "sub": "…", "background": "scene" | "black", "type": 0.11}`,
-where `type` is seconds per typed character. The card is drawn in the loading screen's terminal style:
-VT323, red phosphor and scanlines.
+`"kind": "title"` and `"card": {"text": "CMU SIM", "sub": "…", "background": "scene" | "black", "type": 0.11, "at": 0, "dim": 0.9}`,
+where `type` is seconds per typed character, `at` is how long the scene plays clean before the card starts
+(seconds into the cut entry), and `dim` is how dark the background gets over a `"scene"` (0..1). The card is
+drawn in the loading screen's terminal style: VT323, red phosphor and scanlines.
 
 ### Actors
 
@@ -144,7 +145,10 @@ placeholder say so in `"placeholder"`, and the capture prints it.
 ### Cuts
 
 `cuts.main` is the 16:9 film (`size`, `letterbox` aspect or `false`, and the shot order). `cuts.vertical` is
-the 9:16 version. Each entry is a shot id, or `{ "id", "trim": [start, end], "fov" | "fovScale" }`. The cut's
+the 9:16 version, and `cuts.launch30` the 30-second cut (below). `"labels": false` on a cut leaves out the shots'
+lower-third captions; title cards still draw. Each entry is a shot id, or
+`{ "id", "trim": [start, end], "fov" | "fovScale" }`. A trim keeps the shot's own clock, actors and camera, so a
+trimmed entry shows exactly those frames of the full shot. The cut's
 `fovScale` (1.45 by default) widens the vertical field of view so the narrow frame still shows the subject.
 Check the framing in the main cut's preview with O (the blue box is the 9:16 crop), or preview the cut
 itself with `&cut=vertical`.
@@ -175,6 +179,27 @@ bottoms sit 12.5 m off the trunks so the flights between webs clear the next cro
 
 The launch video rendered from this list on 2026-12-02 (main cut, 1920×1080, 71 s, `ultra`, ssaa 1.5) is
 `scripts/cinematic/out/main/cmusim-launch.master.mp4` and `.web.mp4` in the worktree it was rendered in (git-ignored).
+
+### The 30-second cut (`cuts.launch30`, 29 s)
+
+The short cut for sharing: the title first, then the features rather than single buildings, in cuts of 3 to 4 s,
+with `"labels": false` (no lower-third captions). The clock still runs from the golden hour into dusk.
+
+1. **title-open** (2.5 s): "CMU SIM" on black in the loader's terminal style, typed in under 0.3 s, with the sub-line
+   "Carnegie Mellon University | 1:1". The hidden scene is the swing's first frame, so the Cut is streamed in before the cut.
+2. **swing-cut** 0.2-4.2 (4 s): the web swing down the Cut, three webs.
+3. **buggies-schenley** 0-3 (3 s): the freeroll down Schenley Drive.
+4. **buggies-chute** 2.5-5.5 (3 s): into the Chute, ending at the apex.
+5. **fence-paint** 2.5-5.5 (3 s): the fresh cardinal coat going on behind the painter.
+6. **cut-golden** 0-3 (3 s): Walking to the Sky against the sunset sky.
+7. **cut-lights** (3.5 s): a crane down the Cut while its string lights switch on (sunset-9 to sunset+5).
+8. **dusk-title** (7 s): the dusk aerial (the dusk-aerial camera, a little brighter); at 3.4 s "CMU SIM / walk it in
+   your browser" types on over it with the campus showing through (`card.at`, `card.dim`), then a fade out.
+
+Rendered with `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut launch30 --jpeg 95 --encode --share 25`
+(`ultra`, ssaa 1.5, about 10 minutes on the 4750U). The string lights no longer flare from the air: their minimum
+brightness for sub-pixel bulbs fades out between 150 and 300 m (`src/landscape/trees.ts`), which fixed the white
+starbursts on the Cut in the dusk aerial.
 
 ## Render
 

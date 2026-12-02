@@ -161,6 +161,28 @@ try {
     for (const sh of list.shots) assert.equal(sh.placeholder, null, `${sh.id} still waits for a feature`);
     for (const id of ['swing-cut', 'buggies-schenley', 'buggies-chute', 'fence-paint']) assert.ok(Math.abs(byId[id].simStart - sunset) < 60 * 60000, `${id} in the golden hour`);
   });
+  await test('launch30: 30 s at most, title first, no labels, quick cuts, the Chute ends at the apex', () => {
+    const cut = T.buildCut(list, 'launch30');
+    assert.ok(cut.duration <= 30 + 1e-9, `${cut.duration} s`);
+    assert.equal(cut.labels, false);
+    assert.equal(T.buildCut(list, 'main').labels, true);
+    const first = cut.entries[0];
+    assert.equal(first.shot.kind, 'title');
+    assert.equal(first.shot.card.text, 'CMU SIM');
+    assert.ok(first.dur <= 3, `opening title ${first.dur} s`);
+    assert.ok(first.shot.card.type * first.shot.card.text.length < 0.5, 'the title types on in a blink');
+    const last = cut.entries[cut.entries.length - 1];
+    assert.equal(last.shot.kind, 'title');
+    assert.ok(last.shot.simStart > SUN.sunTimes(json.defaults.date, LAT, LON).sunset, 'ends on the dusk aerial');
+    for (const e of cut.entries.slice(1, -1)) assert.ok(e.dur >= 2 && e.dur <= 4, `${e.shot.id}: ${e.dur} s`);
+    const ids = cut.entries.map((e) => e.shot.id);
+    for (const id of ['swing-cut', 'buggies-schenley', 'buggies-chute', 'fence-paint', 'cut-golden', 'cut-lights']) assert.ok(ids.includes(id), id);
+    for (const id of ['mall-hamerschlag', 'hunt-banners', 'tepper-sunset']) assert.ok(!ids.includes(id), id);
+    const chute = cut.entries.find((e) => e.shot.id === 'buggies-chute');
+    assert.ok(chute.from + chute.dur <= chute.shot.duration + 1e-9, 'the Chute entry stops at the end of the shot (the apex)');
+    // the closing card waits for card.at: nothing over the aerial before it
+    assert.ok(last.shot.card.at > 2 && last.shot.card.at < last.dur - 2);
+  });
   await test('bad shot lists fail with the JSON path', () => {
     const bad = structuredClone(json);
     const ci = bad.shots.findIndex((s) => s.id === 'cut-golden');
@@ -173,10 +195,16 @@ try {
     const bad3 = structuredClone(json);
     bad3.shots[0].weather = 'sunny';
     assert.throws(() => S.resolveShotList(bad3, resolver), /weather/);
+    const bad4 = structuredClone(json);
+    bad4.cuts.launch30.labels = 'no';
+    assert.throws(() => S.resolveShotList(bad4, resolver), /cuts\.launch30\.labels/);
+    const bad5 = structuredClone(json);
+    bad5.shots.find((s) => s.id === 'dusk-title').card.at = 99;
+    assert.throws(() => S.resolveShotList(bad5, resolver), /card\.at/);
   });
 
   console.log('timeline (determinism)');
-  for (const cutName of ['main', 'vertical']) {
+  for (const cutName of ['main', 'vertical', 'launch30']) {
     await test(`${cutName}: frame count, entry boundaries`, () => {
       const cut = T.buildCut(list, cutName);
       assert.equal(cut.frames, Math.round(cut.duration * cut.fps));
