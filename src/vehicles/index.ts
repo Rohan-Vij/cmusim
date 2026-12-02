@@ -1,0 +1,450 @@
+/**
+ * CMU buggies you can spawn and drive (Phase D2 "buggy"). Its own chunk: src/main.ts imports it lazily.
+ *
+ *   B   spawn a buggy in front of you (on a road / path / plaza; it lines up with the road)
+ *   E   get in (within ~2 m of a buggy) / get out; on a tipped buggy, E first stands it back up
+ *   while driving: W push (only at low speed), S or Space brake, A / D steer, C chase / driver's-eye camera,
+ *   Space on a tipped buggy that has stopped stands it up
+ *
+ * The 'drive' MovementMode (src/vehicles/drive.ts) plugs into the D1 player controller (registerMode /
+ * setMode). Without one (today's src/player.ts), the system drives the buggy itself from update(dt), which must
+ * then run after player.update(dt) in the render loop. Remote players in 'drive' mode get a buggy from
+ * RemoteBuggies (src/vehicles/remote.ts). spawnBuggy() is the API race mode uses.
+ *
+ * Scene: one 'vehicles' group (userData.dynamic, C5); 'cmusim:scene-changed' {source: 'vehicles'} after adds and
+ * removes (C4). Buggies are never in the ColliderSet: they collide through their own swept physics.
+ */
+import * as THREE from 'three';
+import type { ModeContext, ModeHost, ModeInput, PlayerState, PlayerStateSource, PlayersSource } from './contracts';
+import { CurbIndex, type CurbRunLike } from './curbs';
+import { DriveMode, type CameraView } from './drive';
+import { BuggyModels, type BuggyVisual } from './model';
+import { BuggyBody, type BuggyWorld, type RayHit } from './physics';
+import { findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
+import { RemoteBuggies } from './remote';
+import { BUGGY_IDS, buggySpec } from './specs';
+
+export { DriveMode } from './drive';
+export { BuggyBody } from './physics';
+export { BUGGY_SPECS, BUGGY_IDS, buggySpec } from './specs';
+export { RemoteBuggies } from './remote';
+
+export interface ColliderLike {
+  raycastFirst(ray: THREE.Ray, side?: THREE.Side, near?: number, far?: number): THREE.Intersection | null;
+}
+
+export interface BuggySystemOptions {
+  scene: THREE.Scene;
+  camera: THREE.Camera;
+  /** src/terrain.ts Terrain: heightAt(east, north) and its ground class map */
+  terrain: { heightAt(x: number, y: number): number; ground?: GroundClassMap };
+  /** the collision world (a getter: the ColliderSet is assigned after boot and its bodies build in a worker) */
+  collider?: () => ColliderLike | null | undefined;
+  /** public/data/streets.json: roads (placement, alignment) and curbs (kerbs block buggies) */
+  streets?: { roads?: RoadLike[]; curbs?: CurbRunLike[] } | null;
+  /** D1 player controller (registerMode / setMode, getState) */
+  host?: (ModeHost & Partial<PlayerStateSource>) | null;
+  /** today's first-person Player (src/player.ts), used when there is no host */
+  player?: { feet: THREE.Vector3; fly?: boolean } | null;
+  /** remote players to draw in buggies */
+  players?: PlayersSource | null;
+  /** listen to B / E / C itself (default true) */
+  keys?: boolean;
+  spawnKey?: string;
+  /** where buggy_<id>.glb live (default <base>models/vehicles/) */
+  baseUrl?: string;
+  /** spawned buggies kept at once (the oldest empty one goes) */
+  maxBuggies?: number;
+}
+
+export interface BuggyHandle {
+  readonly id: number;
+  readonly variant: string;
+  readonly body: BuggyBody;
+  readonly visual: BuggyVisual;
+  /** release the parking brake (it rolls if on a slope) */
+  release(): void;
+  remove(): void;
+}
+
+interface Buggy extends BuggyHandle { setOccupied(on: boolean): void; sync(): void; born: number }
+
+const ENTER_DIST = 2.2;
+const DRAW_DIST = 300;
+const UP = new THREE.Vector3(0, 1, 0);
+
+export class BuggySystem {
+  readonly group = new THREE.Group();
+  readonly mode = new DriveMode();
+  readonly models: BuggyModels;
+  readonly remote: RemoteBuggies;
+  readonly world: BuggyWorld;
+  readonly buggies: Buggy[] = [];
+  /** the buggy being driven, if any */
+  driving: Buggy | null = null;
+  /** last spawn attempt */
+  lastPlacement: Placement | null = null;
+
+  private readonly opts: BuggySystemOptions;
+  private readonly bodies: BuggyBody[] = [];
+  private nextId = 1;
+  private nextVariant = 0;
+  private readonly ray = new THREE.Ray();
+  private readonly hit: RayHit = { point: new THREE.Vector3(), normal: new THREE.Vector3(), distance: 0 };
+  private readonly keys = new Set<string>();
+  private legacyYaw = 0;
+  private readonly legacyState: PlayerState = { position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, pitch: 0, grounded: true, mode: 'walk', speed: 0 };
+  private legacyCtx: ModeContext | null = null;
+  private hud: HTMLElement | null = null;
+  private toastEl: HTMLElement | null = null;
+  private toastUntil = 0;
+  private hudAt = 0;
+  private warm: BuggyVisual | null = null;
+  private readonly listeners: [string, EventListener][] = [];
+  private readonly scratch = new THREE.Vector3();
+
+  constructor(opts: BuggySystemOptions) {
+    this.opts = opts;
+    this.group.name = 'vehicles';
+    this.group.userData.dynamic = true;
+    this.group.userData.collider = false;
+    opts.scene.add(this.group);
+    this.models = new BuggyModels(opts.baseUrl);
+    const curbs = opts.streets?.curbs?.length ? new CurbIndex(opts.streets.curbs) : null;
+    const terrain = opts.terrain;
+    this.world = {
+      heightAt: (x, z) => terrain.heightAt(x, -z),
+      raycast: (o, d, max) => this.raycast(o, d, max),
+      curbs,
+      bodies: this.bodies,
+    };
+    this.mode.world = this.world;
+    this.remote = new RemoteBuggies(this.models, () => this.world);
+    this.group.add(this.remote.group);
+    if (opts.players) this.remote.attach(opts.players);
+    const host = opts.host;
+    if (host?.registerMode) host.registerMode(this.mode);
+    this.mode.onRequestExit = () => this.exit();
+    this.mode.interactExits = opts.keys === false;
+    if (opts.keys !== false) this.listenKeys();
+    this.on('cmusim:warmup', (e) => this.onWarmup((e as CustomEvent).detail?.phase));
+  }
+
+  // ------------------------------------------------------------------------------------------ world
+  private raycast(o: THREE.Vector3, d: THREE.Vector3, max: number): RayHit | null {
+    const c = this.opts.collider?.();
+    if (!c) return null;
+    this.ray.origin.copy(o);
+    this.ray.direction.copy(d);
+    const h = c.raycastFirst(this.ray, THREE.DoubleSide, 0, max);
+    if (!h || h.distance > max) return null;
+    this.hit.point.copy(h.point);
+    this.hit.normal.copy(h.face?.normal ?? UP);
+    this.hit.distance = h.distance;
+    this.hit.object = h.object;
+    return this.hit;
+  }
+
+  // ------------------------------------------------------------------------------------------ spawning
+  /** Load every variant's glb and keep one hidden instance for the loader's shader warm-up. */
+  async preload(): Promise<void> {
+    await Promise.all(BUGGY_IDS.map((id) => this.models.load(id)));
+    if (!this.warm) {
+      this.warm = this.models.create(BUGGY_IDS[0]);
+      this.warm.setOccupied(true);
+      this.warm.root.visible = false;
+      this.warm.root.name = 'vehicles:warmup';
+      this.group.add(this.warm.root);
+    }
+  }
+
+  private onWarmup(phase: string | undefined) {
+    if (!this.warm) return;
+    if (phase === 'begin') {
+      // in front of the camera so the warm-up render sees it
+      const cam = this.opts.camera;
+      cam.getWorldDirection(this.scratch);
+      this.warm.root.position.copy(cam.position).addScaledVector(this.scratch, 4);
+      this.warm.root.visible = true;
+    } else if (phase === 'end') this.warm.root.visible = false;
+  }
+
+  /**
+   * Put a buggy at three.js (x, z) facing `yaw` (radians, three.js rotation.y), on the ground, parking brake on.
+   * No placement check unless opts.validate (race grids place their own).
+   */
+  spawnBuggy(at: { x: number; z: number }, yaw: number, variant?: string, opts: { validate?: boolean } = {}): BuggyHandle | null {
+    const spec = buggySpec(variant ?? BUGGY_IDS[this.nextVariant++ % BUGGY_IDS.length]);
+    if (opts.validate) {
+      const r = findSpawn(spec, at.x, at.z, yaw, this.world, this.placementOpts());
+      if (!r.ok) return null;
+    }
+    this.trim();
+    const body = new BuggyBody(spec);
+    body.place(at.x, at.z, yaw, this.world);
+    const visual = this.models.create(spec.id);
+    const id = this.nextId++;
+    const self = this;
+    const b: Buggy = {
+      id, variant: spec.id, body, visual, born: performance.now(),
+      release() { body.brakeHold = false; body.wake(); },
+      remove() { self.remove(b); },
+      setOccupied(on: boolean) { visual.setOccupied(on); },
+      sync() { visual.sync(body); },
+    };
+    visual.sync(body);
+    this.group.add(visual.root);
+    this.buggies.push(b);
+    this.bodies.push(body);
+    dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'vehicles', id: `buggy:${id}` } }));
+    return b;
+  }
+
+  /** B: a buggy in front of the player, on a valid spot. */
+  spawnInFront(variant?: string): BuggyHandle | null {
+    if (this.driving) return null;
+    const { pos, yaw } = this.viewer();
+    const spec = buggySpec(variant ?? BUGGY_IDS[this.nextVariant % BUGGY_IDS.length]);
+    const r = findSpawn(spec, pos.x, pos.z, yaw, this.world, this.placementOpts());
+    this.lastPlacement = r;
+    if (!r.ok) { this.toast(`Can't put a buggy here: ${r.reason}`); return null; }
+    if (!variant) this.nextVariant++;
+    const b = this.spawnBuggy({ x: r.x, z: r.z }, r.yaw, spec.id);
+    if (b) this.toast(`${spec.name} on the ${r.surface ?? 'ground'}. Walk up and press E to get in`);
+    return b;
+  }
+
+  remove(h: BuggyHandle) {
+    const i = this.buggies.indexOf(h as Buggy);
+    if (i < 0) return;
+    if (this.driving === h) this.exit();
+    this.buggies.splice(i, 1);
+    this.bodies.splice(this.bodies.indexOf(h.body), 1);
+    h.visual.dispose();
+    dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'vehicles', id: `buggy:${h.id}` } }));
+  }
+
+  private trim() {
+    const max = this.opts.maxBuggies ?? 8;
+    while (this.buggies.length >= max) {
+      const old = this.buggies.filter((b) => b !== this.driving).sort((a, b) => a.born - b.born)[0];
+      if (!old) break;
+      this.remove(old);
+    }
+  }
+
+  private placementOpts() {
+    return { ground: this.opts.terrain.ground ?? null, roads: this.opts.streets?.roads ?? null };
+  }
+
+  // ------------------------------------------------------------------------------------------ enter / exit
+  /** The nearest buggy within reach of the player (distance to its outline), or null. */
+  nearest(maxDist = ENTER_DIST): Buggy | null {
+    const { pos } = this.viewer();
+    let best: Buggy | null = null, bestD = maxDist;
+    for (const b of this.buggies) {
+      const d = outlineDistance(b.body, pos.x, pos.z);
+      if (d < bestD && Math.abs(b.body.pos.y - pos.y) < 2) { bestD = d; best = b; }
+    }
+    return best;
+  }
+
+  /** E: get into the nearest buggy (a tipped one is stood up first). */
+  enterNearest(): boolean {
+    const b = this.nearest();
+    if (!b) { this.toast('No buggy within reach'); return false; }
+    if (b.body.tipped) { b.body.rightUp(this.world); b.sync(); this.toast('Stood it back up. E again to get in'); return false; }
+    return this.enter(b);
+  }
+
+  enter(h: BuggyHandle): boolean {
+    const b = h as Buggy;
+    if (this.driving) return false;
+    this.driving = b;
+    this.mode.target = b;
+    const host = this.opts.host;
+    if (host?.setMode) host.setMode('drive');
+    else {
+      if (this.opts.player) this.opts.player.fly = false;
+      this.legacyYaw = 0;
+      this.mode.enter(this.legacyContext());
+    }
+    this.showHud(true);
+    return true;
+  }
+
+  exit() {
+    const b = this.driving;
+    if (!b) return;
+    const host = this.opts.host;
+    if (host?.setMode) host.setMode(null);
+    else {
+      const ctx = this.legacyContext();
+      this.mode.exit(ctx);
+      const p = this.opts.player;
+      if (p) p.feet.copy(ctx.state.position);
+      const cam = this.opts.camera;
+      cam.up.copy(UP);
+      cam.rotation.set(0, ctx.state.heading, 0, 'YXZ');
+      if (p) cam.position.set(p.feet.x, p.feet.y + 1.65, p.feet.z);
+    }
+    if (this.mode.target) {
+      // the host did not call mode.exit(): release the buggy ourselves
+      b.body.occupied = false;
+      b.body.brakeHold = true;
+      b.setOccupied(false);
+      this.mode.target = null;
+    }
+    this.driving = null;
+    this.showHud(false);
+  }
+
+  setView(v: CameraView) { this.mode.view = v; }
+
+  // ------------------------------------------------------------------------------------------ per frame
+  /** Once per frame. Without a D1 host, call it after player.update(dt). */
+  update(dt: number) {
+    dt = Math.min(dt, 0.1);
+    if (this.driving && !this.opts.host?.setMode) {
+      const ctx = this.legacyContext();
+      this.mode.update(dt, ctx);
+      this.opts.player?.feet.copy(this.driving.body.pos);
+    }
+    const none = { steer: 0, brake: 0, push: 0 };
+    const cam = this.opts.camera.position;
+    for (const b of this.buggies) {
+      if (b !== this.driving) b.body.step(Math.min(dt, 0.05), none, this.world);
+      const far = Math.hypot(b.body.pos.x - cam.x, b.body.pos.z - cam.z) > DRAW_DIST;
+      b.visual.root.visible = !far;
+      if (!far) b.sync();
+    }
+    this.remote.update(dt);
+    this.updateHud();
+  }
+
+  private viewer(): { pos: THREE.Vector3; yaw: number } {
+    const cam = this.opts.camera;
+    cam.getWorldDirection(this.scratch);
+    const yaw = Math.atan2(-this.scratch.x, -this.scratch.z);
+    const st = this.opts.host?.getState?.();
+    const pos = st?.position ?? this.opts.player?.feet ?? cam.position;
+    return { pos, yaw };
+  }
+
+  private legacyContext(): ModeContext {
+    const k = this.keys;
+    const input: ModeInput = {
+      forward: (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0),
+      right: (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0),
+      up: 0, jump: k.has('Space'), sprint: k.has('ShiftLeft'), fire: false, altFire: false, interact: false,
+      yaw: this.legacyYaw, pitch: 0,
+    };
+    if (!this.legacyCtx) {
+      this.legacyCtx = {
+        state: this.legacyState, input,
+        raycast: (o, d, m) => this.raycast(o, d, m),
+        collideCapsule: (_f, t) => t.clone(),
+        heightAt: (x, z) => this.world.heightAt(x, z),
+        camera: this.opts.camera, scene: this.opts.scene,
+      };
+    }
+    this.legacyCtx.input = input;
+    return this.legacyCtx;
+  }
+
+  // ------------------------------------------------------------------------------------------ input + HUD
+  private on(type: string, fn: EventListener) {
+    addEventListener(type, fn);
+    this.listeners.push([type, fn]);
+  }
+
+  private listenKeys() {
+    const spawnKey = this.opts.spawnKey ?? 'KeyB';
+    this.on('keydown', (ev) => {
+      const e = ev as KeyboardEvent;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      this.keys.add(e.code);
+      if (e.repeat) return;
+      if (e.code === spawnKey) this.spawnInFront();
+      else if (e.code === 'KeyE') { if (this.driving) this.exit(); else this.enterNearest(); }
+      else if (e.code === 'KeyC' && this.driving) this.mode.view = this.mode.view === 'chase' ? 'driver' : 'chase';
+    });
+    this.on('keyup', (e) => this.keys.delete((e as KeyboardEvent).code));
+    this.on('blur', () => this.keys.clear());
+    this.on('mousemove', (ev) => {
+      const e = ev as MouseEvent;
+      if (this.driving && document.pointerLockElement) this.legacyYaw -= (e.movementX || 0) * 0.002;
+    });
+  }
+
+  private ensureDom() {
+    if (this.hud || typeof document === 'undefined') return;
+    const css = 'position:fixed;left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:13px/1.35 ui-monospace,Consolas,monospace;' +
+      'color:#f3f4f6;background:rgba(10,12,16,.62);padding:6px 12px;border-radius:6px;white-space:nowrap;';
+    this.hud = document.createElement('div');
+    this.hud.id = 'buggy-hud';
+    this.hud.style.cssText = css + 'bottom:18px;';
+    this.hud.hidden = true;
+    this.toastEl = document.createElement('div');
+    this.toastEl.id = 'buggy-toast';
+    this.toastEl.style.cssText = css + 'bottom:58px;';
+    this.toastEl.hidden = true;
+    document.body.append(this.hud, this.toastEl);
+  }
+
+  toast(text: string, ms = 2600) {
+    this.ensureDom();
+    if (!this.toastEl) return;
+    this.toastEl.textContent = text;
+    this.toastEl.hidden = false;
+    this.toastUntil = performance.now() + ms;
+  }
+
+  private showHud(on: boolean) {
+    this.ensureDom();
+    if (this.hud) this.hud.hidden = !on;
+    this.hudAt = 0;
+  }
+
+  private updateHud() {
+    const now = performance.now();
+    if (this.toastEl && !this.toastEl.hidden && now > this.toastUntil) this.toastEl.hidden = true;
+    if (now < this.hudAt) return;
+    this.hudAt = now + 250;
+    if (this.driving && this.hud) {
+      const b = this.driving.body;
+      const kmh = Math.abs(b.v) * 3.6;
+      const state = b.tipped ? (Math.abs(b.v) < 0.3 ? 'TIPPED: Space to stand it up' : 'TIPPED') : !b.grounded ? 'airborne' : b.events.scrape > 0 ? 'scraping' : '';
+      const text = `${b.spec.name}  ${kmh.toFixed(0).padStart(3)} km/h ${(kmh / 1.609).toFixed(0).padStart(3)} mph` +
+        `${state ? `  [${state}]` : ''}  |  W push  S/Space brake  A/D steer  C camera  E get out`;
+      if (this.hud.textContent !== text) this.hud.textContent = text;
+    } else if (!this.driving && this.buggies.length && this.nearest()) {
+      if (this.toastEl && (this.toastEl.hidden || now > this.toastUntil - 2000)) this.toast(this.nearest()!.body.tipped ? 'E to stand the buggy up' : 'E to get in', 400);
+    }
+  }
+
+  dispose() {
+    if (this.driving) this.exit();
+    for (const [t, fn] of this.listeners) removeEventListener(t, fn);
+    for (const b of [...this.buggies]) this.remove(b);
+    this.remote.dispose();
+    this.hud?.remove();
+    this.toastEl?.remove();
+    this.group.removeFromParent();
+  }
+}
+
+/** Plan distance from (x, z) to the buggy's outline (0 inside). */
+function outlineDistance(body: BuggyBody, x: number, z: number): number {
+  const s = Math.sin(body.yaw), c = Math.cos(body.yaw);
+  const dx = x - body.pos.x, dz = z - body.pos.z;
+  const f = -s * dx - c * dz, r = c * dx - s * dz;          // forward / right in the body frame
+  const hl = body.spec.length * 0.5, hw = body.spec.width * 0.5;
+  const ex = Math.max(0, Math.abs(f) - hl), ey = Math.max(0, Math.abs(r) - hw);
+  return Math.hypot(ex, ey);
+}
+
+export function createBuggySystem(opts: BuggySystemOptions): BuggySystem {
+  return new BuggySystem(opts);
+}

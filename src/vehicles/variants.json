@@ -1,0 +1,50 @@
+{
+  "_doc": "CMU buggy variants: one source of truth for the Blender build (blender/vehicles/build_buggies.py) and the runtime (src/vehicles/specs.ts). Metres and kilograms. Model frame: origin on the road under the middle of the shell, nose toward +Y in Blender (-Z in three.js). layout 'reverse' = 2 front wheels + 1 rear, 'forward' = 1 front + 2 rear. frontAxle = nose tip to the front axle. Shape fractions: s = 0 at the nose, 1 at the tail. Sources and reasoning: blender/vehicles/NOTES.md.",
+  "variants": [
+    {
+      "id": "comet", "name": "Comet", "layout": "reverse",
+      "length": 2.9, "width": 0.64, "height": 0.6, "clearance": 0.035,
+      "wheelRadius": 0.076, "wheelWidth": 0.03, "frontAxle": 0.62, "wheelbase": 1.95, "track": 0.46,
+      "widthMaxAt": 0.3, "heightMaxAt": 0.26, "nose": 2.2, "tailWidth": 0.18, "tailHeight": 0.4,
+      "windshield": [0.1, 0.25], "cg": 0.45, "cgHeight": 0.19,
+      "shellMass": 34, "driverMass": 50, "cd": 0.18,
+      "livery": { "pattern": "center-stripe", "base": "#1d4ed8", "stripe": "#f8fafc", "accent": "#facc15", "helmet": "#f8fafc" }
+    },
+    {
+      "id": "kestrel", "name": "Kestrel", "layout": "forward",
+      "length": 3.1, "width": 0.66, "height": 0.64, "clearance": 0.03,
+      "wheelRadius": 0.076, "wheelWidth": 0.03, "frontAxle": 0.4, "wheelbase": 2.1, "track": 0.36,
+      "widthMaxAt": 0.42, "heightMaxAt": 0.28, "nose": 2.0, "tailWidth": 0.4, "tailHeight": 0.45,
+      "windshield": [0.11, 0.26], "cg": 0.56, "cgHeight": 0.17,
+      "shellMass": 40, "driverMass": 50, "cd": 0.2,
+      "livery": { "pattern": "side-flash", "base": "#c8102e", "stripe": "#f5c518", "accent": "#111111", "helmet": "#111111" }
+    },
+    {
+      "id": "viper", "name": "Viper", "layout": "reverse",
+      "length": 2.7, "width": 0.6, "height": 0.56, "clearance": 0.03,
+      "wheelRadius": 0.07, "wheelWidth": 0.028, "frontAxle": 0.58, "wheelbase": 1.8, "track": 0.42,
+      "widthMaxAt": 0.3, "heightMaxAt": 0.24, "nose": 2.4, "tailWidth": 0.16, "tailHeight": 0.38,
+      "windshield": [0.1, 0.24], "cg": 0.44, "cgHeight": 0.18,
+      "shellMass": 30, "driverMass": 48, "cd": 0.17,
+      "livery": { "pattern": "chevrons", "base": "#7ed321", "stripe": "#151515", "accent": "#f8fafc", "helmet": "#151515" }
+    },
+    {
+      "id": "nova", "name": "Nova", "layout": "forward",
+      "length": 3.0, "width": 0.74, "height": 0.7, "clearance": 0.04,
+      "wheelRadius": 0.08, "wheelWidth": 0.032, "frontAxle": 0.42, "wheelbase": 1.95, "track": 0.42,
+      "widthMaxAt": 0.45, "heightMaxAt": 0.3, "nose": 1.9, "tailWidth": 0.5, "tailHeight": 0.5,
+      "windshield": [0.12, 0.27], "cg": 0.56, "cgHeight": 0.19,
+      "shellMass": 45, "driverMass": 52, "cd": 0.22,
+      "livery": { "pattern": "two-tone", "base": "#6d28d9", "stripe": "#f97316", "accent": "#f8fafc", "helmet": "#f97316" }
+    },
+    {
+      "id": "frost", "name": "Frost", "layout": "reverse",
+      "length": 2.8, "width": 0.62, "height": 0.58, "clearance": 0.035,
+      "wheelRadius": 0.076, "wheelWidth": 0.03, "frontAxle": 0.6, "wheelbase": 1.9, "track": 0.44,
+      "widthMaxAt": 0.31, "heightMaxAt": 0.27, "nose": 2.1, "tailWidth": 0.2, "tailHeight": 0.42,
+      "windshield": [0.1, 0.25], "cg": 0.45, "cgHeight": 0.19,
+      "shellMass": 33, "driverMass": 50, "cd": 0.18,
+      "livery": { "pattern": "pinstripes", "base": "#f1f5f9", "stripe": "#0f766e", "accent": "#1e3a8a", "helmet": "#1e3a8a" }
+    }
+  ]
+}

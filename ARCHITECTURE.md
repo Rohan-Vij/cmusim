@@ -150,6 +150,26 @@ Characters
   `src/characters/geometry.ts`: placeholder pedestrians (two LODs). Today the crowd is created only by the
   perf chunk: `?crowd=N` (with or without `?stress`).
 
+Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported lazily by `src/main.ts`)
+- `src/vehicles/index.ts`: `BuggySystem` / `createBuggySystem(opts)`. B spawns a buggy in front of the player, E gets in
+  and out, C switches the camera. Also `spawnBuggy(at, yaw, variant?)` (the race-mode API), `preload()` (glbs, plus a hidden
+  instance for the loader warm-up), `update(dt)` and a `RemoteBuggies` for remote players in mode 'drive'. One `vehicles`
+  group (`userData.dynamic`); it dispatches `'cmusim:scene-changed'` on adds and removes. Buggies are never in the ColliderSet.
+- `src/vehicles/drive.ts`: `DriveMode`, the 'drive' MovementMode (push / brake / steer, low chase or driver's-eye camera,
+  writes PlayerState) and `exitPoint()`. `src/vehicles/contracts.ts`: local copies of the D1 PlayerState / MovementMode / RemotePlayer
+  interfaces until the D1 player-mode and net modules land.
+- `src/vehicles/physics.ts`: `BuggyBody`, gravity-only three-wheeler dynamics (Crr, aero drag, brake, low-speed push, steering lock
+  fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests). Collisions are swept: probe rays into the
+  ColliderSet, curb lines, other buggies as swept circles. `src/vehicles/curbs.ts`: `CurbIndex` (kerbs from streets.json block
+  buggies from the road side; drops are open). `src/vehicles/placement.ts`: spawn validation (rideable ground class or road,
+  grade, clearance, line of sight, other buggies; aligns with the road).
+- `src/vehicles/specs.ts`: variant specs derived from `src/vehicles/variants.json`, which `blender/vehicles/build_buggies.py`
+  also reads (`blender/vehicles/NOTES.md`: sources and dimensions). `src/vehicles/model.ts`: loads
+  `public/models/vehicles/buggy_<id>.glb` (BODY, WINDSHIELD, DRIVER, WHEEL_* nodes) with shared materials (2 programs), plus a procedural stand-in.
+  `src/vehicles/remote.ts`: `RemoteBuggies`.
+- Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
+  `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
+
 Dev tools
 - `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
   crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.
@@ -321,7 +341,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 8k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, the feedback tool and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, the feedback tool, the vehicles (buggies) and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
