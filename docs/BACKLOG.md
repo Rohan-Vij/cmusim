@@ -135,6 +135,10 @@ D2/D3 follow-ups:
   ~275 ms frames on forbes/aerial-orbit at low on the real GPU.
 - Re-pack CIC, Gates, Hamburg and Newell-Simon with `--glass-id` to drop their one-time 20–30 ms glass classification on
   first stream-in.
+- Trees intersecting hero geometry: lidar trees stand inside Margaret Morrison's arcade and poke through it, and through
+  a block at Scott Hall's north side. Systemic fix: when a hero is integrated (or in build_landscape), drop or flag lidar
+  trees whose trunk is inside the hero's visual footprint/collider (with an allowlist for real courtyard trees). Audit
+  every hero once.
 - main.ts uses deprecated THREE.Clock (switch to THREE.Timer). Production hook for characters is documented only, not coded.
 
 ## Known gaps / ideas
