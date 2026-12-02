@@ -343,19 +343,23 @@ async function main() {
   const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
   const CONTROLS: Record<string, string[]> = {
     walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
-      k('B', 'buggy'), k('E', 'get in'), k('P', 'spray'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather')],
+      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather')],
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
     drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
     spray: [k('Hold LMB', 'spray'), k('Wheel', 'nozzle'), k('1-9', 'colour'), k('P', 'put away'), k('WASD', 'move')],
   };
-  let hudAt = 0, hudText = '';
+  let hudAt = 0, hudText = '', fpsFrames = 0, fpsSince = 0, fps = 0;
   const updateHud = (now: number) => {
+    fpsFrames++;
     if (now < hudAt) return;
-    hudAt = now + 250;
+    if (fpsSince) fps = (fpsFrames * 1000) / (now - fpsSince);
+    fpsSince = now; fpsFrames = 0;
+    hudAt = now + 500;
     const mode = (play.fence as { tool?: { equipped?: boolean } } | null)?.tool?.equipped ? 'spray'
       : player.modeId === 'drive' || player.modeId === 'swing' ? player.modeId : player.fly ? 'fly' : 'walk';
-    const text = (CONTROLS[mode] ?? CONTROLS.walk).join('<span class="hud-sep">|</span>');
+    const text = `<span class="hud-fps">${fps ? Math.round(fps) : '--'} fps</span><span class="hud-sep">|</span>` +
+      (CONTROLS[mode] ?? CONTROLS.walk).join('<span class="hud-sep">|</span>');
     if (text !== hudText) { hudText = text; hud.innerHTML = text; }
   };
 
