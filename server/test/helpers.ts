@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { NetClient } from '../../src/net/client.ts';
-import type { PlayerState } from '../../src/net/playerState.ts';
+import type { PlayerState } from '../../src/player/state.ts';
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

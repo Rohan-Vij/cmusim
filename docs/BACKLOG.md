@@ -37,6 +37,27 @@ Order follows dependencies. D1 runs first, in parallel worktrees (`tools/workflo
 5. **CMU banners.** Lamp-post and building banners as seen in real photos of campus, added to the landscape specs with a
    banner object kind. Generic red/plaid styling with text; no copied logos.
 
+**D1 status (integrated 2026-12-02):** 1 avatar done, 2 minimap done, 3 multiplayer done (local only; hosting waits
+for the go-ahead), 4 no-clipping partial (see below), 5 banners done. Wired through `src/app/social.ts` and `src/main.ts`.
+Run multiplayer locally: `npm run server`, then open `/?server=ws://localhost:8787` in two tabs.
+D1 follow-ups:
+- Walking: the walk audit on integrated main (4,166 runs) fails 29: 1 tunnel at the west end of the Forbes bike-lane
+  bridge (-73.1, -45.1) and 28 visual crossings. Of those, 14 are 75 m/s flights at roof level on re-packed heroes
+  (Hamburg 6, Gates 4, Tepper 3, E-Tower 1; the 8k collider budget simplifies the upper floors). The other 14 are on the
+  heroes that landed after the kit change and still carry the old box collider: Scott Hall 9 (plus 1 counted under
+  trees), including slow fly and run hits at 5–17 m, Wean 3, and Morewood Gardens 1 (counted under retaining_wall). Re-pack Scott, Wean and Morewood Gardens with the new kit (`hero.mjs export`,
+  `pack --glass-id`, `manifest`, then `build_buildings.py`). All covered passages pass (Purnell arcade, Gates undercroft,
+  Pausch bridge underpass). Grass draws on top of the Purnell arcade slab. Smith, Cyert, Warner and Walking to the Sky
+  were not re-packed (they audit clean). The hero-building SKILL.md still describes the old box collider.
+- Avatar: swing and drive are placeholder poses (D2); one hair style; the far figure ignores skin/hair variants; first
+  person shows the headless body when looking down; thin landscape colliders (lamp posts) briefly pull the camera in.
+- Minimap: one static-build slice still takes up to ~150 ms headless (ground/building path construction); full-map
+  name tags can overlap landmark labels; no pinch zoom; under `?nohud` M still opens the full map.
+- Multiplayer: no accounts or profanity filter; interest management is all-pairs (fine to a few hundred); no load test.
+- Banners: positions from Street View bearings (±3–8 m); re-check `banner_doherty_entrance` when the Doherty hero lands;
+  the sway isn't visually proven.
+- No real-GPU bench since D1 (headless only): run `?bench=low,medium&perf` on the 4750U and check the avatar's cost.
+
 **D2: play**
 6. **Web-swing traversal.** Spider-Man-style: fire a rope or web at buildings and trees, then pendulum physics with
    momentum, release and chaining, using the usual game controls.

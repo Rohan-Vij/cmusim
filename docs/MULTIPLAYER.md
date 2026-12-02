@@ -159,24 +159,23 @@ net.client.shared.onReject((key, code) => { /* 'invalid' | 'rate' | 'unknown-key
   non-delta values small, and give big ones (the fence bitmap) `delta: true` and, if needed, their own storage.
 - After a reconnect the client resubscribes every key and gets fresh values.
 
-## Integration (`src/main.ts`)
+## Integration (`src/app/social.ts`)
+
+`src/main.ts` calls `startSocial()` after the spawn and before the warm-up (so the avatar programs compile in the
+loader). It builds the local avatar on the `Player` and, only with `?server[=ws://host:port]` or
+`VITE_CMUSIM_SERVER` (`?server=off` plays alone), imports this chunk and calls:
 
 ```ts
-// after the player is spawned, before the warm-up (so the avatar programs compile in the loader)
-let net: import('./net').Multiplayer | null = null;
-if (params.has('server') || import.meta.env.VITE_CMUSIM_SERVER) {
-  const m = await import('./net');
-  const url = m.serverUrl(params, import.meta.env.VITE_CMUSIM_SERVER);
-  if (url) net = m.startMultiplayer({ url, scene, camera, source: m.legacyPlayerSource(player, camera) });
-}
-// render loop, after player.update(dt):   net?.update(dt);
-// api: add `net` to window.cmusim; in teleport(): net?.teleported();
+net = m.startMultiplayer({
+  url, scene, camera, source: player,          // the Player is the PlayerStateSource (src/player/state.ts)
+  name, costume, createAvatar,                 // src/avatar: remote players are the same CMU student
+  anim: () => me.avatar.anim,                  // the clip the local avatar plays is what others see
+});
 ```
 
-When the walking package lands, pass its controller (a `PlayerStateSource`) as `source`, and make
-`src/net/playerState.ts` re-export its types. When the avatar package lands, pass `createAvatar` from
-`src/avatar` (same `AvatarInstance` shape; it reads the name from the server). The player's chosen name is
-read from `localStorage['cmusim:name']`; `net.setName(name)` renames live and stores it.
+Per frame `net.update(dt)` runs after `player.update(dt)`; `cmusim.teleport()` calls `net.teleported()`; the name
+prompt on the loader (`src/ui/nameEntry.ts`, `localStorage['cmusim:name']`) renames live through `net.setName()`.
+`cmusim.net` is the `Multiplayer`, and `cmusim.players` (its `PlayersSource`) feeds the minimap.
 
 Remote avatars: nearest 16 within 300 m are drawn (one draw each plus a name sprite with the placeholder),
 `userData.dynamic`, shadows only within 40 m (C2), `'cmusim:scene-changed'` on every add and remove (C4).
