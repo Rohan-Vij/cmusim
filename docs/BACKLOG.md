@@ -84,7 +84,12 @@ At merge: play-check 23/23 (two clients through a memory-only server); package t
 7/7, race 11/11, cinematic 25/25, server 15/15; walk audit 5,718 runs, 12 failing (the known Forbes bike-lane bridge
 tunnel, the known Panther Hollow parapet walk, and 10 roof-level fly crossings: Hunt 2, E-Tower 2, Hamerschlag,
 Newell-Simon, Doherty, Baker, Hamburg and Tepper 1 each); the Fence's 6 landscape runs are clean; main chunk 1,051,817 B.
+Re-verified on main with 23 heroes (after CFA and Margaret Morrison): play-check 23/23 (75 programs at ready, none
+later); package tests unchanged; walk audit 5,999 runs, the same 12 failing, CFA (150 runs) and Margaret Morrison (178)
+clean; main chunk 1,051,817 B. The d2-* worktrees and branches are removed.
 D2/D3 follow-ups:
+- `npm run test:server` failed once in four runs (an `assert` of `true`, right after the Fence suite had run) and
+  passed 15/15 on every rerun; find the timing-dependent check.
 - Launch video: render it on the 4750U from the main checkout (`npm run build`, then
   `node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --encode`, and again with `--cut vertical`);
   try `--ssaa 1` first. Cloud detail is frame-order dependent below ultra; ultra (the render preset) is exact.
