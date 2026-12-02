@@ -157,6 +157,33 @@ describe('limits', () => {
     assert.ok(pongs >= 70 && pongs <= 100, `answered ${pongs} pings (burst 80)`);
   });
 
+  test('a kicked connection: nothing it already sent is processed, one kick per flood', async () => {
+    const s = await server({ dataDir: null });
+    const url = `ws://127.0.0.1:${s.port}`;
+    const obs = await rawClient(url, { t: 'hello', v: 1, name: 'Observer' });
+    await waitFor(() => obs.find((m) => m.t === 'welcome'), 3000, 'observer in');
+    obs.send({ t: 'sub', k: 'counter:kick' });
+    const k = await rawClient(url, { t: 'hello', v: 1, name: 'Kicked' });
+    await waitFor(() => obs.find((m) => m.t === 'join'), 3000, 'join seen');
+    // back to back: the bad json kicks; the op and the rename behind it must not apply
+    k.send('{bad json');
+    k.send({ t: 'op', k: 'counter:kick', o: { add: 5 } });
+    k.send({ t: 'name', name: 'StillHere' });
+    await waitFor(() => k.closed, 3000, 'kick');
+    assert.equal(k.closed!.code, CLOSE.bad);
+    await sleep(200);
+    assert.ok(!obs.find((m) => m.t === 'name' || m.t === 'so'), 'no rename or op from the kicked socket');
+    // a flood logs one kick, not one per buffered message
+    const f = await rawClient(url, { t: 'hello', v: 1, name: 'Flooder' });
+    await waitFor(() => f.find((m) => m.t === 'welcome'), 3000, 'flooder in');
+    for (let i = 0; i < 600; i++) f.send({ t: 'ping', c: i });
+    await waitFor(() => f.closed, 3000, 'flood kick');
+    await sleep(200);
+    const kicks = s.output.join('').split('\n').filter((l) => l.includes('kick #') && l.includes('Flooder'));
+    assert.equal(kicks.length, 1, kicks.join('\n'));
+    obs.close();
+  });
+
   test('protocol: version mismatch, message before hello, max players', async () => {
     const s = await server({ dataDir: null, args: ['--max-players', '2'] });
     const url = `ws://127.0.0.1:${s.port}`;

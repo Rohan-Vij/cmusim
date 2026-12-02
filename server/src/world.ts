@@ -63,6 +63,8 @@ interface Conn extends Subscriber {
   dropWindowAt: number;
   errAt: Map<string, number>;
   alive: boolean;
+  /** kicked or gone: every further message from this socket is ignored */
+  dead: boolean;
   /** what we last sent this connection, per other player id: that player's seq */
   sentSeq: Map<number, number>;
   helloTimer: ReturnType<typeof setTimeout> | null;
@@ -126,7 +128,7 @@ export class World {
       tpBucket: new TokenBucket(1000 / o.teleportEveryMs, 3, now),
       msgBucket: new TokenBucket(o.msgRate, o.msgBurst, now),
       nameBucket: new TokenBucket(0.5, 2, now),
-      drops: 0, dropWindowAt: now, errAt: new Map(), alive: true, sentSeq: new Map(),
+      drops: 0, dropWindowAt: now, errAt: new Map(), alive: true, dead: false, sentSeq: new Map(),
       helloTimer: null,
       send: (data: string) => {
         if (ws.readyState === 1) { ws.send(data); this.stats.bytesOut += data.length; }
@@ -151,6 +153,8 @@ export class World {
   // ---- messages ----
 
   private onMessage(c: Conn, data: Buffer, isBinary: boolean) {
+    // messages already buffered (or still arriving) after a kick must not rename, broadcast or write state
+    if (c.dead) return;
     c.alive = true;
     const now = performance.now();
     if (!c.msgBucket.take(1, now)) {
@@ -276,15 +280,20 @@ export class World {
   }
 
   private kick(c: Conn, code: number, reason: string) {
+    if (c.dead) return; // one kick per connection (a flood would otherwise log and count one per message)
     this.stats.kicked++;
     this.opts.log(`kick #${c.id} "${c.info.name}": ${reason}`);
-    try { c.ws.close(code, reason); } catch { /* ignore */ }
-    // don't wait for the close handshake
-    setTimeout(() => { try { c.ws.terminate(); } catch { /* ignore */ } }, 1000).unref?.();
     this.remove(c);
+    const ws = c.ws;
+    // frames still arrive (the close handshake needs them) but nothing reads their messages any more
+    ws.removeAllListeners('message');
+    try { ws.close(code, reason); } catch { /* ignore */ }
+    // don't wait for the close handshake
+    setTimeout(() => { try { ws.terminate(); } catch { /* ignore */ } }, 1000).unref?.();
   }
 
   private remove(c: Conn) {
+    c.dead = true;
     if (!this.conns.delete(c.id)) return;
     if (c.helloTimer) clearTimeout(c.helloTimer);
     this.store.dropSubscriber(c);
