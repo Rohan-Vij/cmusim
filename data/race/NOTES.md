@@ -66,8 +66,10 @@ west side, right at the Chute onto Frew St and east along Porter, Baker and Hunt
 The DEM is bare earth with the road surface, so hill gains come out 1-2 m under the club's numbers (which are
 probably rounded from survey or GPS profiles); lengths match by construction for the hills and to 0.6 % overall.
 
-A bot on the stand-in buggy (`server/keys/race.test.mjs`) runs it in about 2:19 with a top speed of 36 mph and
-about 25 mph through the Chute; real records are a little over 2:00, typical heats 2:10-2:40.
+A bot on the stand-in buggy runs it in 2:18.95 over the course profile (`server/keys/race.test.mjs`) and 2:20.3 on the
+app's terrain (`race.botTimeTrial()`), with a top speed of 36 mph and about 25 mph through the Chute; real records
+are a little over 2:00, typical heats 2:10-2:40. The terrain under the centre line matches the course's DEM heights
+to 2 cm.
 
 ## Map extension
 
@@ -75,6 +77,29 @@ The course reaches y = -705 (Schenley Dr's lowest point, south of Flagstaff Hill
 `pipeline/config.py` now has `AOI_CENTER = (150, -250)`, `AOI_HALF = (450, 530)`: x -300..600, y -780..280
 (75 m below the course, plus the terrain's 40 m pad), cache folder `aoi_-300_-780_+600_+280`. That needed the lidar
 tiles 17TNE589476 and 17TNE590476 (DEM, LAZ, DSM) beside the two campus tiles.
+
+Inside the old terrain grid the regenerated terrain is bit-identical, 210 of 211 buildings are identical (Gates
+changed with an upstream OSM edit; it is a hero, so its procedural mass is hidden anyway), landscape.json is
+unchanged, and 2,558 of 2,583 trees are identical (`pipeline/build_trees.py` now segments the old grid block on
+its own, because the crown watershed's tie-breaks depend on the grid extent; the 25 that differ stand on the old
+grid's south edge at y = -600, in the terrain pad outside the old AOI). Roads that cross the old south edge got
+longer, so the drains spaced along them and a few tactile pads moved by centimetres to metres.
+
+| public/data | before | after |
+|---|---|---|
+| terrain.u16d.bin | 1,807,002 B (981 × 921) | 2,238,642 B (981 × 1141) |
+| buildings.json | 528,219 B, 211 buildings | 563,449 B, 218 |
+| ground.json | 343,718 B | 430,752 B |
+| trees.json | 252,200 B, 2,583 trees | 313,273 B, 3,214 |
+| streets.json | 86,110 B | 98,422 B |
+| bridges.json | 11,943 B | 19,205 B |
+| all data fetched at load | 3.25 MB | 3.89 MB (+19.5 %) |
+| terrain tiles (128 m) | 64 | 72 |
+
+Headless load phases on the shared machine got slower in the same proportion as unrelated work (the cloud noise
+bake took 2.0× as long in the "after" run), so they don't isolate the extension; per byte, the terrain, tree
+and ground steps scale with the +19-24 % data. The far park needs no separate light tile: the terrain's 1/2/4 m
+distance LODs already draw it coarse.
 
 ## Sources
 

@@ -4,7 +4,7 @@ import type { BuggyHandle, PlayersSource, SharedStateClient, SpawnBuggy } from '
 import { RaceHud, type SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
-import { BotDriver, pusherForce, type BuggyInput } from './physics';
+import { BotDriver, PUSHER, pusherForce, type BuggyInput } from './physics';
 
 /**
  * RaceController: joins the shared 'race' state (or the offline store), puts the local player in a buggy on the
@@ -312,10 +312,12 @@ export class RaceController {
     const before = this.pose();
     if (this.mock && this.phase !== 'grid') {
       const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog);
+      // the Hill 1 pushers launch the buggy from the line
+      if (prog < this.course.start + 1) inp.push = Math.max(inp.push, PUSHER.force);
       if (this.phase === 'done') { inp.push = 0; inp.brake = Math.max(inp.brake, 0.6); }
       this.mock.step(dt, inp);
     } else if (this.buggy && this.phase === 'racing') {
-      this.buggy.push?.(pusherForce(this.course, prog, before?.v ?? 0) + (prog < this.course.start + 1 ? 420 : 0));
+      this.buggy.push?.(prog < this.course.start + 1 ? PUSHER.force : pusherForce(this.course, prog, before?.v ?? 0));
     }
     const cur = this.pose();
     if (!cur) return;
@@ -370,7 +372,7 @@ export class RaceController {
     this.steer += Math.max(-rate * dt, Math.min(rate * dt, want / (1 + v / 14) - this.steer));
     const brake = k.has('KeyS') || k.has('ArrowDown') || k.has('Space') ? 1 : 0;
     // compass heading turns clockwise: steer right (+) = heading increases
-    return { steer: this.steer, brake, push: pusherForce(this.course, s, v) + (s < this.course.start + 1 ? 420 : 0) };
+    return { steer: this.steer, brake, push: pusherForce(this.course, s, v) };
   }
 
   private chaseCamera(dt: number) {
@@ -443,7 +445,10 @@ export class RaceController {
       };
     } finally {
       this.bot = null;
+      // a trial that didn't finish is abandoned, so it can't come back as a live race
+      if (this.raceId && this.myRace()?.status !== 'finished') this.send({ t: 'leave', race: this.raceId });
       this.endRun();
+      this.raceId = null;
       this.virtual = null;
       this.shared = saved.shared;
       this.spawnBuggy = saved.spawn;

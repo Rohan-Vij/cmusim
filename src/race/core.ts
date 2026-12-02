@@ -144,9 +144,9 @@ export class Course {
     return da / (2 * span);
   }
 
-  /** Start-grid slot `lane` (0-based): three abreast behind the start line, rows 5 m apart. */
+  /** Start-grid slot `lane` (0-based): three abreast behind the start line (centre first), rows 5 m apart. */
   gridSlot(lane: number): { x: number; y: number; heading: number; s: number } {
-    const row = Math.floor(lane / 3), col = lane % 3;
+    const row = Math.floor(lane / 3), col = [1, 0, 2][lane % 3];
     const s = this.start - 3 - row * 5;
     const p = this.sample(s);
     const off = (col - 1) * Math.min(2.6, p.w / 3.2);
