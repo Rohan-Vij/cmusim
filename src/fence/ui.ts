@@ -44,7 +44,7 @@ const CSS = `
 #fence-panel .hint.warn { color: var(--ui-warn); }
 `;
 
-const HINT = 'hold left mouse to spray | 1-9 colour | [ ] nozzle | P put the can away';
+const HINT = 'hold left mouse to spray | 1-9 colour | wheel or [ ] nozzle | P put the can away';
 
 export interface PanelState { color: number; custom: number; size: number; online: boolean }
 

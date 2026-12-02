@@ -189,6 +189,10 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
   // input
   const disposers: (() => void)[] = [];
   let panel: SprayPanel | null = null;
+  let hint: HTMLDivElement | null = null;
+  const fenceBox = new THREE.Box3().setFromObject(mesh);
+  const near = new THREE.Vector3();
+  const HINT_DIST = 6; // m from the Fence's bounding box
   if (opts.input !== false) {
     panel = new SprayPanel((c, custom) => tool.setColor(c, custom), (i) => tool.setSize(i));
     const render = () => {
@@ -217,6 +221,17 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
       if (e.button !== 0 || !tool.equipped || typing(e) || (e.target as HTMLElement)?.closest?.('#fence-panel')) return;
       if (document.pointerLockElement || (e.target as HTMLElement)?.id === 'scene') tool.setSpraying(true);
     };
+    // mouse wheel = nozzle size while the can is out (the panel's nozzle buttons can't be clicked with the pointer locked).
+    // Capture phase on window, so the third-person camera's wheel zoom (window, bubble) never sees it.
+    let wheelAcc = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (!tool.equipped || typing(e) || (e.target as Element | null)?.closest?.('#mm-full, #overlay')) return;
+      e.stopPropagation();
+      wheelAcc += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      if (Math.abs(wheelAcc) >= 60) { tool.setSize(tool.size + (wheelAcc < 0 ? 1 : -1)); wheelAcc = 0; } // wheel up = bigger
+    };
+    addEventListener('wheel', onWheel, { capture: true, passive: true });
+    disposers.push(() => removeEventListener('wheel', onWheel, { capture: true }));
     const onUp = (e: MouseEvent) => { if (e.button === 0) tool.setSpraying(false); };
     const onBlur = () => tool.setSpraying(false);
     addEventListener('keydown', onKey);
@@ -228,6 +243,16 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
       removeEventListener('keydown', onKey); removeEventListener('mousedown', onDown); removeEventListener('mouseup', onUp);
       removeEventListener('blur', onBlur); document.removeEventListener('pointerlockchange', onBlur);
     });
+    // walk up to the Fence: a hint to open the can (hidden while it's out, or when the pointer isn't in the game)
+    hint = document.createElement('div');
+    hint.id = 'fence-hint';
+    hint.className = 'ui-panel ui-toast';
+    hint.innerHTML = `<kbd>${key.replace(/^Key/, '')}</kbd> open the spray can`;
+    hint.style.cssText = 'position:fixed;left:50%;bottom:22%;transform:translateX(-50%);pointer-events:none;z-index:15';
+    hint.hidden = true;
+    document.body.appendChild(hint);
+    const h = hint;
+    disposers.push(() => h.remove());
     let online = sync.online;
     disposers.push(() => panel?.dispose());
     const poll = setInterval(() => { if (sync.online !== online) { online = sync.online; render(); } }, 1000);
@@ -243,6 +268,11 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
     update(dt: number) {
       tool.update(dt);
       if (tool.equipped) panel?.setAim(!!tool.hit);
+      if (hint) {
+        const feet = (app.player as { feet?: THREE.Vector3 } | null)?.feet ?? app.camera.position;
+        const show = !tool.equipped && !!document.pointerLockElement && fenceBox.distanceToPoint(near.copy(feet)) < HINT_DIST;
+        if (hint.hidden === show) hint.hidden = !show;
+      }
       atlas.update();
     },
     paint(op: StrokeOp) { sync.paint(op); atlas.update(); },
