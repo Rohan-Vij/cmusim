@@ -1,0 +1,60 @@
+{
+  "slug": "smith_hall",
+  "osm": "way/27591104",
+  "name": "Smith Hall",
+  "model": "models/smith_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "south-entrance",
+      "x": -14,
+      "y": -140,
+      "heading": 356,
+      "pitch": 8,
+      "alt": 0,
+      "note": "south garden path facing the recessed vestibule entrance (4th bay from the west) and the Smith Hall sign"
+    },
+    {
+      "name": "west-lane",
+      "x": -36,
+      "y": -131,
+      "heading": 28,
+      "pitch": 10,
+      "alt": 0,
+      "note": "service lane at the SW corner looking along the west end: narrow | 4 wide | narrow, service door, ramp and the Hamburg accessible-entrance sign"
+    },
+    {
+      "name": "courtyard",
+      "x": 16,
+      "y": -95,
+      "heading": 212,
+      "pitch": 10,
+      "alt": 0,
+      "note": "courtyard between Hamburg and Smith facing the north face and its cast-stone door east of the rotunda"
+    },
+    {
+      "name": "aerial",
+      "x": -5,
+      "y": -175,
+      "heading": 0,
+      "pitch": -25,
+      "alt": 60
+    }
+  ],
+  "metrics": {
+    "iou": 0.8496,
+    "roofMedian": 0.109,
+    "tris": 10706,
+    "calls": 19,
+    "kb": 275.8,
+    "iouWaiver": "S garden trees + Hamburg auditorium terrace + W courtyard-classroom wall (6.9 m) fill the 6 m buffer; 0 building cells missed (src/classify_cells.py)"
+  },
+  "sources": [
+    "blender/smith_hall.blend, collection SMITH_HALL (scripts in blender/reference/smith_hall/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP 2024 lidar via blender/reference/smith_hall/ref.json",
+    "https://en.wikipedia.org/wiki/Main_Building,_U.S._Bureau_of_Mines",
+    "https://www.cmu.edu/cdfd/buildings/building-list.html"
+  ],
+  "note": "Hand-built hero (hero kit: hero.mjs verify --accept-iou, export, pack --glass-id). Two storeys of pale buff brick under a green standing-seam hip roof, same family as Hamburg Hall (former Bureau of Mines complex; Smith Hall date/architect unconfirmed). IoU waived: the lidar-only cells are the south garden trees, Hamburg auditorium terrace and the west courtyard-classroom deck at z ~6.9 (owned by neither OSM building; left to Hamburg / landscaping). E/W wall lines are assumed from the S/N overhang (no lidar wall returns, about +-0.3 m). East end layout mirrored from the west end (trees and Hamburg hide it in imagery)."
+}

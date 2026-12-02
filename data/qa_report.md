@@ -270,6 +270,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Cyert Hall: `models/cyert_hall.glb` (hero `cyert_hall`: {"iou": 0.8312, "roofMedian": 0.03, "tris": 10366, "calls": 14, "kb": 304.3, "iouWaiver": "431 of the 466 lidar-only cells are rough tree-crown cells (in-cell point std 0.7-2 m vs 0.02-0.03 m on roofs): Forbes street trees, trees NW of the west wing, south of the main block and the belt between the east strip and Warner Hall; without them the tolerant IoU is 0.985"})
 - Collaborative Innovation Center: `models/cic.glb` (hero `cic`: {"iou": 0.9586, "roofMedian": 0.06, "tris": 18203, "calls": 17, "kb": 401.7})
 - Hamburg Hall: `models/hamburg_hall.glb` (hero `hamburg_hall`: {"iou": 0.944, "roofMedian": 0.074, "tris": 37308, "calls": 18, "kb": 717})
+- Smith Hall: `models/smith_hall.glb` (hero `smith_hall`: {"iou": 0.8496, "roofMedian": 0.109, "tris": 10706, "calls": 19, "kb": 275.8, "iouWaiver": "S garden trees + Hamburg auditorium terrace + W courtyard-classroom wall (6.9 m) fill the 6 m buffer; 0 building cells missed (src/classify_cells.py)"})
 - Tepper School of Business: `models/tepper.glb` (hero `tepper`: {"iou": 0.9912, "roofMedian": 0.08, "tris": 31993, "calls": 17, "kb": 760.3})
 - TCS Hall: `models/tcs_hall.glb` (hero `tcs_hall`: {"iou": 0.8723, "roofMedian": 0.04, "tris": 9868, "calls": 21, "kb": 291.9})
 - Gates Center for Computer Science: `models/gates_hillman.glb` (hero `gates_hillman`: {"iou": 0.8755, "roofMedian": 0.02, "tris": 19720, "calls": 13, "kb": 463.8})

@@ -1,0 +1,107 @@
+{
+ "slug": "smith_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\smith_hall.blend",
+ "collection": "SMITH_HALL",
+ "children": [
+  "SMITH_HALL_MASSING",
+  "SMITH_HALL_FACADE_SOUTH",
+  "SMITH_HALL_DETAIL",
+  "SMITH_HALL_FACADE_NORTH",
+  "SMITH_HALL_FACADE_WEST",
+  "SMITH_HALL_FACADE_EAST",
+  "SMITH_HALL_ROOFS"
+ ],
+ "objects": 48,
+ "meshObjects": 48,
+ "triangles": 10726,
+ "materials": 21,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_BuffBrickSoldier",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_DoorGreen",
+  "MAT_FlueSteel",
+  "MAT_Glass",
+  "MAT_LampGlobe",
+  "MAT_Louvre",
+  "MAT_Plaster",
+  "MAT_QuarryTile",
+  "MAT_RailSteel",
+  "MAT_SignGreen",
+  "MAT_SignMaroon",
+  "MAT_SignPanel",
+  "MAT_Soffit",
+  "MAT_VentBronze",
+  "MAT_VentWhite",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_SMITH_HALL": {
+   "name": "SHADOW_SMITH_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 13,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 176,
+   "usedObjects": 13,
+   "boxedObjects": 0,
+   "tris": 176,
+   "ok": true
+  },
+  "COLLIDER_SMITH_HALL": {
+   "name": "COLLIDER_SMITH_HALL",
+   "budget": 8000,
+   "source": "render-minus-detail",
+   "sourceObjects": 18,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 1282,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 1282,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 10726,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "SMITH_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_SMITH_HALL": {
+   "value": 176,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_SMITH_HALL": {
+   "value": 1282,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,102 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\smith_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\smith_hall.glb",
+ "inputKb": 826.5,
+ "kb": 275.8,
+ "meshes": 8,
+ "primitives": 19,
+ "tris": 10706,
+ "materials": 19,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_BuffBrickSoldier",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_DoorGreen",
+  "MAT_FlueSteel",
+  "MAT_Glass",
+  "MAT_LampGlobe",
+  "MAT_Louvre",
+  "MAT_Plaster",
+  "MAT_QuarryTile",
+  "MAT_RailSteel",
+  "MAT_SignMaroon",
+  "MAT_Soffit",
+  "MAT_VentBronze",
+  "MAT_VentWhite",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 46,
+  "meshes": 46,
+  "primitives": 112,
+  "tris": 10706,
+  "materials": 19
+ },
+ "proxies": {
+  "COLLIDER_SMITH_HALL": {
+   "role": "collider",
+   "tris": 1282,
+   "primitives": 1
+  },
+  "SHADOW_SMITH_HALL": {
+   "role": "shadow",
+   "tris": 176,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Smith Hall\n4802 Forbes Ave.\nCarnegie Mellon University"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "Hamburg Hall\n♿ Accessible Entrance ←"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 0,
+  "punched": 5828
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 10706,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 19,
+   "was": 19,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 10706,
+   "was": 10706,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_SMITH_HALL",
+   "value": 176,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_SMITH_HALL",
+   "value": 1282,
+   "max": 8000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
