@@ -9,12 +9,8 @@ export class PerfOverlay {
   private next = 0;
 
   constructor(private readonly stats: FrameStats, private readonly info: () => string) {
-    this.el.id = 'perf';
-    Object.assign(this.el.style, {
-      position: 'fixed', right: '12px', bottom: '12px', zIndex: '25', margin: '0', padding: '6px 9px',
-      font: '11px/1.35 ui-monospace, Consolas, monospace', color: '#e8e8e8', background: 'rgba(10,10,14,0.72)',
-      borderRadius: '6px', pointerEvents: 'none', whiteSpace: 'pre',
-    } satisfies Partial<CSSStyleDeclaration>);
+    this.el.id = 'perf'; // styles: #perf in src/style.css
+    this.el.className = 'ui-panel';
     document.body.appendChild(this.el);
   }
 

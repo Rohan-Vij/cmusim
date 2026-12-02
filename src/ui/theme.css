@@ -1,0 +1,82 @@
+/* ---- in-game UI theme: tokens and shared classes, taken from the minimap and the full map (src/ui/minimap.ts).
+   Every in-game panel, button, label, key hint and toast draws from these, so they read as one family with the map:
+   VT323 on a near-black red-tinted panel, a CMU red hairline, phosphor-red keys and labels, square-ish corners.
+   The loading / pause screen (#overlay, src/ui/loading.ts) keeps its own terminal palette (--phos*). */
+:root {
+  --ui-font: "VT323", ui-monospace, Consolas, monospace;
+  --ui-fs-sm: 15px;  /* captions, key hints, small labels (the minimap caption) */
+  --ui-fs: 18px;     /* body text (the full map) */
+  --ui-fs-lg: 24px;  /* panel titles and big readouts (the full map title) */
+  --ui-fs-xl: 32px;
+
+  --ui-bg: rgba(12, 6, 7, 0.84);        /* corner panels (the minimap frame) */
+  --ui-bg-solid: rgba(12, 6, 7, 0.93);  /* panels holding body text or forms (the map's info card) */
+  --ui-bg-head: linear-gradient(rgba(12, 6, 7, 0.95), rgba(12, 6, 7, 0.75)); /* header bars */
+  --ui-line: rgba(196, 18, 48, 0.75);       /* panel border: CMU red hairline */
+  --ui-line-soft: rgba(255, 107, 126, 0.35); /* button and input borders */
+  --ui-sep: rgba(196, 18, 48, 0.35);        /* separators inside a panel */
+  --ui-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.3);
+
+  --ui-text: #f1eee8;
+  --ui-bright: #fff;
+  --ui-muted: #b9b4ab;  /* secondary text */
+  --ui-key: #ff6b7e;    /* phosphor: keys, live values, hover */
+  --ui-hot: #ff2b47;    /* titles */
+  --ui-dim: #d0606f;    /* labels and captions (the map's #a8394a, lifted to about 4:1 over a bright sky) */
+  --ui-accent: #c41230; /* CMU red: selected state, accents */
+  --ui-good: #8be8b0;
+  --ui-warn: #ffd37a;
+  --ui-bad: #ff7a8a;
+
+  --ui-btn-bg: rgba(255, 255, 255, 0.05);
+  --ui-btn-hover: rgba(196, 18, 48, 0.2);
+  --ui-btn-on: rgba(196, 18, 48, 0.3);
+  --ui-focus: #fff;
+
+  --ui-r: 6px;     /* panels */
+  --ui-r-sm: 4px;  /* buttons, cards */
+  --ui-r-xs: 3px;  /* chips, key caps, tooltips */
+  --ui-gap: 12px;  /* screen edge inset */
+
+  /* the corner minimap's footprint (bottom-left), so other bottom / left UI can keep clear of it */
+  --ui-mm: 200px;
+  --ui-mm-top: calc(var(--ui-mm) + 88px);    /* minimap top edge, from the bottom of the screen, plus a gap */
+  --ui-mm-side: calc(var(--ui-mm) + 40px);   /* minimap right edge, from the left of the screen, plus a gap */
+}
+@media (max-height: 560px), (max-width: 560px) { :root { --ui-mm: 140px; } }
+
+/* a panel: the minimap frame */
+.ui-panel { color: var(--ui-text); background: var(--ui-bg); border: 1px solid var(--ui-line); border-radius: var(--ui-r);
+  box-shadow: var(--ui-shadow); font: 400 var(--ui-fs)/1.2 var(--ui-font); }
+.ui-panel.solid { background: var(--ui-bg-solid); }
+.ui-panel, .ui-panel * { scrollbar-width: thin; scrollbar-color: var(--ui-accent) transparent; }
+/* a short status line (toasts, prompts): a panel with the map info card's accent edge */
+.ui-toast { padding: 4px 12px; border-left-width: 3px; background: var(--ui-bg-solid); }
+
+/* buttons: the full map's header buttons */
+.ui-btn { font: inherit; color: var(--ui-text); background: var(--ui-btn-bg); border: 1px solid var(--ui-line-soft);
+  border-radius: var(--ui-r-sm); padding: 3px 10px; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.ui-btn:hover { border-color: var(--ui-key); background: var(--ui-btn-hover); }
+.ui-btn.on { border-color: var(--ui-accent); background: var(--ui-btn-on); }
+.ui-btn.primary { border-color: var(--ui-accent); background: var(--ui-btn-on); color: var(--ui-bright); }
+.ui-btn.primary:hover { border-color: var(--ui-key); background: rgba(196, 18, 48, 0.45); }
+.ui-btn:disabled, .ui-btn:disabled:hover { opacity: 0.45; cursor: default; border-color: var(--ui-line-soft); background: var(--ui-btn-bg); }
+
+/* labels, rows, key caps, chips */
+.ui-label { color: var(--ui-dim); font-size: var(--ui-fs-sm); text-transform: uppercase; letter-spacing: 0.08em; }
+.ui-title { color: var(--ui-hot); font: 400 var(--ui-fs-lg)/1 var(--ui-font); letter-spacing: 0.04em; text-shadow: 0 0 10px rgba(255, 43, 71, 0.5); }
+.ui-row { display: flex; align-items: center; gap: 8px; }
+.ui-kbd, .ui-panel kbd { font: 400 var(--ui-fs-sm)/1 var(--ui-font); color: var(--ui-key); padding: 1px 5px; border-radius: var(--ui-r-xs);
+  border: 1px solid var(--ui-line-soft); background: rgba(255, 255, 255, 0.04); }
+.ui-chip { color: var(--ui-key); border: 1px solid var(--ui-accent); border-radius: var(--ui-r-xs); padding: 0 5px; font-size: var(--ui-fs-sm); }
+
+/* inputs inside panels */
+.ui-panel input[type=range] { accent-color: var(--ui-accent); }
+.ui-panel textarea, .ui-panel input[type=text] { font: 400 var(--ui-fs)/1.25 var(--ui-font); color: var(--ui-bright);
+  background: rgba(0, 0, 0, 0.4); border: 1px solid var(--ui-line-soft); border-radius: var(--ui-r-sm); }
+.ui-panel textarea:focus, .ui-panel input[type=text]:focus { border-color: var(--ui-key); outline: none; }
+
+/* keyboard focus: a white ring outside a red edge reads on bright sky and at night */
+.ui-panel :focus-visible, .ui-btn:focus-visible {
+  outline: 2px solid var(--ui-focus); outline-offset: 1px; box-shadow: 0 0 0 4px var(--ui-accent); }
+.ui-panel:focus { outline: none; } /* a panel focused only to take its keys (the tag list) */

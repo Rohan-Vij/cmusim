@@ -42,10 +42,12 @@ export class WeatherPanel {
     this.atm = atm;
     this.button = document.createElement('button');
     this.button.id = 'wx-toggle';
+    this.button.className = 'ui-panel';
     this.button.type = 'button';
     this.button.title = 'Weather & time (T)';
     this.panel = document.createElement('div');
     this.panel.id = 'wx-panel';
+    this.panel.className = 'ui-panel solid';
     this.panel.hidden = true;
     this.panel.innerHTML = `
       <header>
@@ -133,13 +135,13 @@ export class WeatherPanel {
     this.q('[data-k=cond]').textContent = cond;
     let sync = 'Manual';
     if (a.live) {
-      if (a.liveStatus === 'loading') sync = 'Live · syncing…';
-      else if (a.liveStatus === 'error') sync = `Live · offline (${a.liveError || 'no connection'})`;
+      if (a.liveStatus === 'loading') sync = 'Live | syncing…';
+      else if (a.liveStatus === 'error') sync = `Live | offline (${a.liveError || 'no connection'})`;
       else if (a.liveData) {
         const mins = Math.floor((Date.now() - a.liveData.fetchedAt) / 60000);
-        sync = `Live · synced ${mins < 1 ? 'just now' : `${mins} min ago`} · wind ${a.liveData.windSpeed.toFixed(0)} m/s`;
+        sync = `Live | synced ${mins < 1 ? 'just now' : `${mins} min ago`} | wind ${a.liveData.windSpeed.toFixed(0)} m/s`;
       }
-    } else if (a.liveData) sync = `Manual · live is ${a.liveData.description.toLowerCase()}, ${fahrenheit(a.liveData.temperatureC)}°F`;
+    } else if (a.liveData) sync = `Manual | live is ${a.liveData.description.toLowerCase()}, ${fahrenheit(a.liveData.temperatureC)}°F`;
     this.q('[data-k=sync]').textContent = sync;
 
     this.panel.querySelectorAll<HTMLButtonElement>('[data-live]').forEach((b) => b.classList.toggle('on', (b.dataset.live === '1') === a.live));
@@ -148,14 +150,14 @@ export class WeatherPanel {
       b.classList.toggle('live', a.live);
     });
     const w = nyWallClock(a.simTime);
-    const speed = a.realClock ? '' : a.timeScale === 0 ? ' · paused' : ` · ${a.timeScale}×`;
-    this.q('[data-k=clock]').textContent = `${pad(w.h)}:${pad(w.mi)} · ${MONTHS[w.mo - 1]} ${w.d}${speed}`;
+    const speed = a.realClock ? '' : a.timeScale === 0 ? ' | paused' : ` | ${a.timeScale}×`;
+    this.q('[data-k=clock]').textContent = `${pad(w.h)}:${pad(w.mi)} | ${MONTHS[w.mo - 1]} ${w.d}${speed}`;
     if (!this.sliding) this.q<HTMLInputElement>('[data-k=slider]').value = String(w.h * 60 + w.mi);
     this.q('[data-now]').classList.toggle('on', a.realClock);
     this.panel.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) =>
       b.classList.toggle('on', !a.realClock && Number(b.dataset.speed) === a.timeScale));
     const el = env.sunElevation;
     const moon = ['New', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent'][Math.round(env.moonPhase * 8) % 8];
-    this.q('[data-k=sun]').textContent = `Sun ${el >= 0 ? '+' : ''}${el.toFixed(0)}° · ${moon} moon`;
+    this.q('[data-k=sun]').textContent = `Sun ${el >= 0 ? '+' : ''}${el.toFixed(0)}° | ${moon} moon`;
   }
 }

@@ -37,7 +37,7 @@ data/overrides.json     → public/models/*.glb                                 
 - **Runtime** (`src/`) builds the scene from those files. Each module owns one kind of content and talks to
   the others through `src/env.ts`, `window` events and `userData` flags (the frozen contracts below).
 - **Shell**: `index.html`, `src/main.ts` (boot order, render loop, `window.cmusim` test API),
-  `src/ui/loading.ts`, `src/perf/` and `src/style.css`.
+  `src/ui/loading.ts`, `src/perf/`, `src/style.css` and `src/ui/theme.css`.
 
 ## Coordinate frame
 
@@ -74,12 +74,19 @@ Shell and data
   render and content modules.
 - `src/ui/loading.ts`: terminal-style loading and pause screen. Its font comes from the `@fontsource/vt323` dependency.
 - `src/ui/minimap.ts`: corner minimap (bottom-left, above the HUD) and the full-screen campus map (key M), its own chunk
-- `src/ui/panels.ts`: registry of open UI panels that take the mouse (weather T, race lobby R, full map M, feedback G). While any is open, a pointer unlock is not a pause (main.ts keeps the pause screen hidden); when the last closes, main.ts re-locks the pointer.
   (`void import('./ui/minimap').then((m) => m.installMinimap(api))`). Drawn from our data: footprints (heroes in CMU red),
   roads, paths, lawns, landscape surfaces, bridges, a lidar hillshade and the AOI boundary. Each class is one Path2D,
   rendered once into an offscreen canvas in idle slices after load; per frame it blits around the player and draws the
   markers (player arrow, other players from a `PlayersSource`, landmark labels), skipping frames where nothing moved.
   North-up or rotate-with-player (stored locally); `=` / `-` zoom. Styles: the `/* minimap */` section of `src/style.css`.
+- `src/ui/panels.ts`: registry of open UI panels that take the mouse (weather T, race lobby R, full map M, feedback G). While any is open, a pointer unlock is not a pause (main.ts keeps the pause screen hidden); when the last closes, main.ts re-locks the pointer.
+- `src/ui/theme.css`: the in-game UI theme, imported first by `src/style.css`. Design tokens taken from the minimap and full
+  map (`--ui-font` VT323, `--ui-bg` near-black red panel, `--ui-line` CMU red hairline, `--ui-key` / `--ui-dim` / `--ui-hot`
+  phosphor reds, radii, shadow, button states, a white-on-red focus ring) and the shared classes `.ui-panel` (`.solid`),
+  `.ui-toast`, `.ui-btn` (`.on`, `.primary`), `.ui-label`, `.ui-title`, `.ui-chip`, `.ui-kbd`. Every in-game panel uses
+  them (HUD, weather, race HUD and lobby, feedback, debug, perf, buggy prompts, the Fence palette); module CSS only
+  places things. `--ui-mm-top` / `--ui-mm-side` give the minimap's footprint (bottom-left) so bottom and left UI stays
+  clear of it. The loading / pause screen keeps its own terminal palette.
 - `src/app/social.ts`: the people layer of the shell, its own chunk (with the avatar): `startSocial()` (called by
   `src/main.ts` after the spawn, before the warm-up) preloads the student, builds the `LocalAvatar` on the `Player`
   (third person by default, V toggles), starts multiplayer when a server is configured (`createAvatar` for remote

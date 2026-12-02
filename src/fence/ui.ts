@@ -1,6 +1,6 @@
 /**
  * Spray-can panel: palette (8 colours + a custom one), nozzle size, and the key hints. Shown while the can
- * is equipped. Its CSS is injected here (no edits to src/style.css). It sits above the pause overlay, so the
+ * is equipped. Its layout CSS is injected here; the panel look is the shared theme (.ui-panel, src/ui/theme.css). It sits above the pause overlay, so the
  * custom colour picker can be used after Esc frees the mouse.
  */
 import { intToHex } from './core';
@@ -23,25 +23,28 @@ export const NOZZLES = [
 ];
 
 const CSS = `
-#fence-panel { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center;
-  gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(14, 14, 18, 0.78); color: #ececec;
-  font: 500 12px/1.2 system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,0.35); user-select: none; max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center; }
+#fence-panel { position: fixed; left: 50%; bottom: 50px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center;
+  gap: 10px; padding: 12px 12px 6px; user-select: none; max-width: calc(100vw - 2 * var(--ui-mm-side)); flex-wrap: wrap; justify-content: center;
+  font-size: var(--ui-fs-sm); }
 #fence-panel[hidden] { display: none; }
 #fence-panel .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; position: relative; padding: 0; }
-#fence-panel .sw.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.35); }
-#fence-panel .sw small { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-size: 9px; opacity: 0.6; }
+#fence-panel .sw:hover { border-color: var(--ui-key); }
+#fence-panel .sw.on { border-color: #fff; box-shadow: 0 0 0 2px var(--ui-accent); }
+#fence-panel .sw small { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font: 400 13px/1 var(--ui-font); color: var(--ui-dim); }
+#fence-panel .sw.on small { color: var(--ui-key); }
 #fence-panel .custom { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 2px dashed rgba(255,255,255,0.45); position: relative; cursor: pointer; }
-#fence-panel .custom.on { border-style: solid; border-color: #fff; }
+#fence-panel .custom.on { border-style: solid; border-color: #fff; box-shadow: 0 0 0 2px var(--ui-accent); }
+#fence-panel .custom:focus-within { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 #fence-panel .custom input { position: absolute; inset: -6px; width: 34px; height: 34px; border: 0; padding: 0; cursor: pointer; background: none; }
-#fence-panel .sizes { display: flex; align-items: center; gap: 6px; padding-left: 6px; border-left: 1px solid rgba(255,255,255,0.15); }
-#fence-panel .sz { border-radius: 50%; background: #ddd; opacity: 0.45; cursor: pointer; }
-#fence-panel .sz.on { opacity: 1; }
-#fence-panel .hint { opacity: 0.7; padding-left: 6px; border-left: 1px solid rgba(255,255,255,0.15); white-space: nowrap; }
-#fence-panel .net { opacity: 0.55; font-size: 11px; }
-#fence-panel .hint.warn { opacity: 1; color: #ffd37a; }
+#fence-panel .sizes { display: flex; align-items: center; gap: 6px; padding-left: 8px; border-left: 1px solid var(--ui-sep); }
+#fence-panel .sz { border-radius: 50%; background: var(--ui-text); opacity: 0.4; cursor: pointer; }
+#fence-panel .sz.on { opacity: 1; background: var(--ui-key); }
+#fence-panel .hint { color: var(--ui-muted); padding-left: 8px; border-left: 1px solid var(--ui-sep); white-space: nowrap; }
+#fence-panel .net { color: var(--ui-dim); }
+#fence-panel .hint.warn { color: var(--ui-warn); }
 `;
 
-const HINT = 'hold left mouse to spray · 1–9 colour · [ ] nozzle · P put the can away';
+const HINT = 'hold left mouse to spray | 1-9 colour | [ ] nozzle | P put the can away';
 
 export interface PanelState { color: number; custom: number; size: number; online: boolean }
 
@@ -63,6 +66,7 @@ export class SprayPanel {
     }
     const el = (this.el = document.createElement('div'));
     el.id = 'fence-panel';
+    el.className = 'ui-panel';
     el.hidden = true;
     PALETTE.forEach((p, i) => {
       const b = document.createElement('button');
@@ -113,7 +117,7 @@ export class SprayPanel {
   setAim(onFence: boolean): void {
     if (this.aimOff === !onFence) return;
     this.aimOff = !onFence;
-    this.hint.textContent = onFence ? HINT : "look at the Fence, within arm's reach (the ring shows where it paints) · P put the can away";
+    this.hint.textContent = onFence ? HINT : "look at the Fence, within arm's reach (the ring shows where it paints) | P put the can away";
     this.hint.classList.toggle('warn', !onFence);
   }
 

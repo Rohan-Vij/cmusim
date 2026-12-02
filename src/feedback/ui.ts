@@ -3,43 +3,37 @@ import type { FeedbackTag, PickIdentity } from './types';
 
 /**
  * DOM for the feedback tool: the comment box (opens on a pin) and the tag list (key L). Built lazily on first
- * use; styles are injected once. Keys typed into these never reach the walk controls or the app's key
+ * use; styles are injected once (layout only: the look is the shared theme in src/ui/theme.css). Keys typed into these never reach the walk controls or the app's key
  * handlers (stopPropagation on the panel).
  */
 
 const CSS = `
-.fb-box, .fb-list, .fb-toast { position: fixed; z-index: 40; color: #f1eee8; background: rgba(20, 22, 26, 0.92);
-  border: 1px solid rgba(255, 47, 180, 0.5); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; backdrop-filter: blur(8px); }
-.fb-box { left: 50%; bottom: 64px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); padding: 12px; }
+.fb-box, .fb-list, .fb-toast { position: fixed; z-index: 40; }
+.fb-box { left: 50%; bottom: 64px; transform: translateX(-50%); width: min(560px, max(320px, calc(100vw - 2 * var(--ui-mm-side))), calc(100vw - 32px)); padding: 10px 12px; }
 .fb-box[hidden], .fb-list[hidden], .fb-toast[hidden] { display: none; }
-.fb-kind { display: inline-block; padding: 1px 7px; margin-right: 6px; border-radius: 9px; background: #ff2fb4; color: #1a0512;
-  font: 600 11px/1.6 ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.04em; }
-.fb-id { font: 12px/1.45 ui-monospace, Consolas, monospace; word-break: break-word; }
-.fb-sub { margin-top: 2px; color: #b9b4ab; font: 11px/1.4 ui-monospace, Consolas, monospace; word-break: break-word; }
-.fb-box textarea, .fb-item textarea { width: 100%; min-height: 64px; margin-top: 8px; padding: 8px; resize: vertical; border-radius: 6px;
-  border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.35); color: inherit; font: 13px/1.4 system-ui, sans-serif; }
-.fb-box textarea:focus, .fb-item textarea:focus { outline: 2px solid #ff2fb4; outline-offset: 0; }
-.fb-hint { margin-top: 6px; color: #b9b4ab; font-size: 11px; display: flex; gap: 12px; flex-wrap: wrap; }
-.fb-hint kbd { font: 11px ui-monospace, Consolas, monospace; padding: 0 4px; border-radius: 3px; background: rgba(255,255,255,0.12); }
+.fb-kind { display: inline-block; margin-right: 8px; vertical-align: 1px; text-transform: uppercase; letter-spacing: 0.04em; }
+.fb-id { color: var(--ui-bright); word-break: break-word; }
+.fb-sub { margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: 1.15; word-break: break-word; }
+.fb-box textarea, .fb-item textarea { width: 100%; min-height: 64px; margin-top: 8px; padding: 6px 8px; resize: vertical; }
+.fb-hint { margin-top: 6px; color: var(--ui-muted); font-size: var(--ui-fs-sm); display: flex; gap: 14px; flex-wrap: wrap; }
 .fb-list { right: 12px; top: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px)); display: flex; flex-direction: column; }
-.fb-list header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-.fb-list header h3 { margin: 0; font-size: 14px; flex: 1; }
-.fb-list .fb-status { padding: 6px 12px; color: #b9b4ab; font-size: 11px; border-bottom: 1px solid rgba(255,255,255,0.06); word-break: break-all; }
+.fb-list header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px; border-bottom: 1px solid var(--ui-sep); background: var(--ui-bg-head); }
+.fb-list header h3 { margin: 0; flex: 1 0 auto; font-size: 22px; white-space: nowrap; }
+.fb-list .fb-status { padding: 5px 12px; color: var(--ui-muted); font-size: var(--ui-fs-sm); border-bottom: 1px solid var(--ui-sep); word-break: break-all; }
 .fb-items { overflow: auto; padding: 6px; flex: 1; }
-.fb-item { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 8px; border-radius: 8px; }
-.fb-item:hover, .fb-item.sel { background: rgba(255,255,255,0.06); }
-.fb-item img, .fb-item .fb-noimg { width: 96px; height: 54px; object-fit: cover; border-radius: 4px; background: #000; cursor: pointer; }
-.fb-item .fb-comment { white-space: pre-wrap; word-break: break-word; }
+.fb-item { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 8px; border-radius: var(--ui-r-sm); border: 1px solid transparent; }
+.fb-item:hover { background: rgba(255,255,255,0.05); }
+.fb-item.sel { background: var(--ui-btn-hover); border-color: var(--ui-line); }
+.fb-item img, .fb-item .fb-noimg { width: 96px; height: 54px; object-fit: cover; border-radius: var(--ui-r-xs); background: #000; cursor: pointer; }
+.fb-item .fb-comment { word-break: break-word; }
 .fb-item .fb-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-.fb-btn { border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: inherit; border-radius: 6px;
-  padding: 3px 9px; font: 12px system-ui, sans-serif; cursor: pointer; }
-.fb-btn:hover { border-color: #ff2fb4; }
-.fb-btn.danger:hover { border-color: #ff4d5e; color: #ffb3ba; }
-.fb-fixed { color: #7fdc8a; font-size: 11px; margin-left: 6px; }
-.fb-unsynced { color: #ffb35c; font-size: 11px; margin-left: 6px; }
-.fb-empty { padding: 24px 12px; color: #b9b4ab; text-align: center; }
-.fb-toast { left: 50%; top: 16px; transform: translateX(-50%); padding: 8px 14px; pointer-events: none; }
+.fb-btn { padding: 2px 9px; }
+.fb-btn.danger:hover { border-color: var(--ui-bad); color: #ffb3ba; }
+.fb-fixed { color: var(--ui-good); font-size: var(--ui-fs-sm); margin-left: 8px; }
+.fb-unsynced { color: var(--ui-warn); font-size: var(--ui-fs-sm); margin-left: 8px; }
+.fb-empty { padding: 24px 12px; color: var(--ui-muted); text-align: center; }
+.fb-empty b { color: var(--ui-key); font-weight: 400; }
+.fb-toast { left: 50%; top: 16px; transform: translateX(-50%); pointer-events: none; }
 `;
 
 let styled = false;
@@ -64,15 +58,15 @@ export function describe(p: PickIdentity): { kind: string; title: string; sub: s
   const sub: string[] = [];
   switch (p.kind) {
     case 'building':
-      if (p.part) sub.push(`part ${p.part.id} (${p.part.kind}) · height ${p.part.height} m from ${p.part.heightSource} · roof ${p.part.roofShape}/${p.part.roofSource}${p.part.lidarHeight != null ? ` · lidar ${p.part.lidarHeight}` : ''}`);
+      if (p.part) sub.push(`part ${p.part.id} (${p.part.kind}) | height ${p.part.height} m from ${p.part.heightSource} | roof ${p.part.roofShape}/${p.part.roofSource}${p.part.lidarHeight != null ? ` | lidar ${p.part.lidarHeight}` : ''}`);
       if (p.flags.length) sub.push(`flags: ${p.flags.join(', ')}`);
       break;
-    case 'hero': sub.push(`glb ${p.glb ?? '?'} · mesh ${p.mesh ?? '?'}${p.node ? ` · node ${p.node} · material ${p.nodeMaterial}` : ''}`); break;
-    case 'landscape': sub.push(`${p.source === 'spec' ? `spec area ${p.area ?? '?'}` : 'OSM streets.json'} · ${p.match}${p.matchDistance != null ? ` (${p.matchDistance} m)` : ''} · mesh ${p.mesh}${p.instanceId != null ? ` #${p.instanceId}` : ''}`); break;
-    case 'tree': sub.push(`${p.treeKind ?? ''} h ${p.h ?? '?'} m r ${p.r ?? '?'} m · ${p.match} · mesh ${p.mesh}`); break;
-    case 'terrain': sub.push(`ground class ${p.groundClass}${p.area ? ` · area ${p.area}` : ''}`); break;
+    case 'hero': sub.push(`glb ${p.glb ?? '?'} | mesh ${p.mesh ?? '?'}${p.node ? ` | node ${p.node} | material ${p.nodeMaterial}` : ''}`); break;
+    case 'landscape': sub.push(`${p.source === 'spec' ? `spec area ${p.area ?? '?'}` : 'OSM streets.json'} | ${p.match}${p.matchDistance != null ? ` (${p.matchDistance} m)` : ''} | mesh ${p.mesh}${p.instanceId != null ? ` #${p.instanceId}` : ''}`); break;
+    case 'tree': sub.push(`${p.treeKind ?? ''} h ${p.h ?? '?'} m r ${p.r ?? '?'} m | ${p.match} | mesh ${p.mesh}`); break;
+    case 'terrain': sub.push(`ground class ${p.groundClass}${p.area ? ` | area ${p.area}` : ''}`); break;
     case 'bridge': sub.push(`mesh ${p.mesh}`); break;
-    case 'sky': sub.push(`sun ${p.sunElevation}° · ${p.weather} · cloud ${p.cloudCover}`); break;
+    case 'sky': sub.push(`sun ${p.sunElevation}° | ${p.weather} | cloud ${p.cloudCover}`); break;
     default: sub.push(`material ${p.material ?? '?'}`);
   }
   sub.push(`owner: ${p.owner}`);
@@ -91,7 +85,7 @@ export class CommentBox {
   private build() {
     style();
     const el = document.createElement('div');
-    el.className = 'fb-box';
+    el.className = 'fb-box ui-panel solid';
     el.hidden = true;
     el.innerHTML = `<div class="fb-head"></div><textarea placeholder="What looks wrong here?" aria-label="Feedback comment"></textarea>
       <div class="fb-hint"><span><kbd>Enter</kbd> save</span><span><kbd>Shift+Enter</kbd> new line</span><span><kbd>Esc</kbd> cancel</span></div>`;
@@ -116,7 +110,7 @@ export class CommentBox {
     if (!this.el) this.build();
     this.done?.(null);
     const d = describe(identity);
-    this.head.innerHTML = `<div class="fb-id"><span class="fb-kind">${esc(d.kind)}</span>${esc(d.title)}</div><div class="fb-sub">${esc(d.sub)}</div>`;
+    this.head.innerHTML = `<div class="fb-id"><span class="ui-chip fb-kind">${esc(d.kind)}</span>${esc(d.title)}</div><div class="fb-sub">${esc(d.sub)}</div>`;
     this.area.value = initial;
     this.el!.hidden = false;
     // after the key that opened the box has been handled (so a 'g' doesn't land in the box)
@@ -162,12 +156,12 @@ export class ListPanel {
   private build() {
     style();
     const el = document.createElement('div');
-    el.className = 'fb-list';
+    el.className = 'fb-list ui-panel solid';
     el.hidden = true;
-    el.innerHTML = `<header><h3>Feedback tags</h3>
-      <button class="fb-btn" data-a="markers" title="Show tag markers while walking (one draw call)"></button>
-      <button class="fb-btn" data-a="download" title="Download every tag as JSONL">Download</button>
-      <button class="fb-btn" data-a="close" title="Close (L)">Close</button></header>
+    el.innerHTML = `<header><h3 class="ui-title">Feedback tags</h3>
+      <button class="ui-btn fb-btn" data-a="markers" title="Show tag markers while walking (one draw call)"></button>
+      <button class="ui-btn fb-btn" data-a="download" title="Download every tag as JSONL">Download</button>
+      <button class="ui-btn fb-btn" data-a="close" title="Close (L)">Close</button></header>
       <div class="fb-status"></div><div class="fb-items"></div>`;
     isolate(el);
     el.addEventListener('keydown', (e) => {
@@ -220,12 +214,12 @@ export class ListPanel {
       const src = !t.thumbnail ? '' : t.thumbnail.startsWith('data:') ? t.thumbnail : `${ENDPOINT}/${t.thumbnail}`;
       const when = new Date(t.updated ?? t.time).toLocaleString();
       row.innerHTML = `${src ? `<img alt="" src="${esc(src)}">` : '<div class="fb-noimg"></div>'}
-        <div><div class="fb-id"><span class="fb-kind">${esc(d.kind)}</span>${esc(d.title)}${t.status === 'fixed' ? '<span class="fb-fixed">fixed</span>' : ''}${t.synced === false ? '<span class="fb-unsynced">local only</span>' : ''}</div>
+        <div><div class="fb-id"><span class="ui-chip fb-kind">${esc(d.kind)}</span>${esc(d.title)}${t.status === 'fixed' ? '<span class="fb-fixed">fixed</span>' : ''}${t.synced === false ? '<span class="fb-unsynced">local only</span>' : ''}</div>
         <div class="fb-sub">${esc(when)}</div>
         ${this.editing === t.id ? `<textarea>${esc(t.comment)}</textarea>` : `<div class="fb-comment">${esc(t.comment || '(no comment)')}</div>`}
         <div class="fb-actions">${this.editing === t.id
-          ? '<button class="fb-btn" data-a="save">Save</button><button class="fb-btn" data-a="cancel">Cancel</button>'
-          : '<button class="fb-btn" data-a="go">Go there</button><button class="fb-btn" data-a="edit">Edit</button><button class="fb-btn danger" data-a="delete">Delete</button>'}</div></div>`;
+          ? '<button class="ui-btn fb-btn" data-a="save">Save</button><button class="ui-btn fb-btn" data-a="cancel">Cancel</button>'
+          : '<button class="ui-btn fb-btn" data-a="go">Go there</button><button class="ui-btn fb-btn" data-a="edit">Edit</button><button class="ui-btn fb-btn danger" data-a="delete">Delete</button>'}</div></div>`;
       row.addEventListener('click', (e) => {
         const a = (e.target as HTMLElement).closest('button')?.dataset.a;
         if (!a) {
@@ -264,7 +258,7 @@ export class Toast {
     style();
     if (!this.el) {
       this.el = document.createElement('div');
-      this.el.className = 'fb-toast';
+      this.el.className = 'fb-toast ui-panel ui-toast';
       this.el.setAttribute('role', 'status');
       document.body.appendChild(this.el);
     }

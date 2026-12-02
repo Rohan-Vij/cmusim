@@ -41,7 +41,7 @@ export class DebugView {
       for (const p of b.parts) counts[p.heightSource] = (counts[p.heightSource] ?? 0) + 1;
     }
     this.legend.innerHTML = '<h3>Height source</h3>' + (Object.keys(SOURCE_COLOURS) as (keyof typeof SOURCE_COLOURS)[])
-      .map((k) => `<div><i style="background:${SOURCE_COLOURS[k]}"></i>${SOURCE_LABELS[k]} <span style="opacity:.6">(${counts[k] ?? 0})</span></div>`)
+      .map((k) => `<div><i style="background:${SOURCE_COLOURS[k]}"></i>${SOURCE_LABELS[k]} <span>(${counts[k] ?? 0})</span></div>`)
       .join('');
     this.raycaster.far = FAR;
     // streamed-in hero levels arrive with their own materials

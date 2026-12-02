@@ -312,13 +312,8 @@ export class Bench {
 /** Results panel (centred, above the loading overlay). */
 export function showBenchPanel(results: BenchResult[], onClose: () => void) {
   const el = document.createElement('div');
-  el.id = 'bench-results';
-  Object.assign(el.style, {
-    position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', zIndex: '40',
-    maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)', overflow: 'auto', padding: '14px 16px',
-    font: '12px/1.45 ui-monospace, Consolas, monospace', color: '#eee', background: 'rgba(12,12,16,0.92)',
-    border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px',
-  } satisfies Partial<CSSStyleDeclaration>);
+  el.id = 'bench-results'; // styles: #bench-results in src/style.css
+  el.className = 'ui-panel solid';
   const f = (v: number | null, d = 1) => (v == null || !Number.isFinite(v) ? '-' : v.toFixed(d));
   const k = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : String(v));
   const cfg = results[0].config;
@@ -333,7 +328,7 @@ export function showBenchPanel(results: BenchResult[], onClose: () => void) {
   }
   const last = results[results.length - 1];
   el.innerHTML = `
-    <div style="font-size:14px;margin-bottom:6px"><b>cmusim bench</b> | ${cfg.weather} ${cfg.time} ${cfg.date} | ${cfg.resolution} @${cfg.pixelRatio}x` +
+    <div style="margin-bottom:6px"><b class="ui-title">cmusim bench</b> | ${cfg.weather} ${cfg.time} ${cfg.date} | ${cfg.resolution} @${cfg.pixelRatio}x` +
     `${cfg.stress ? ` | stress ${cfg.stress}` : ''}${cfg.crowd ? ` | crowd ${cfg.crowd}` : ''}</div>
     <div style="opacity:.7;margin-bottom:8px">${cfg.gpu}</div>
     <table style="border-collapse:collapse;text-align:right" cellpadding="3">
@@ -342,9 +337,8 @@ export function showBenchPanel(results: BenchResult[], onClose: () => void) {
     </table>
     <div style="margin-top:8px;opacity:.8">${results.every((r) => r.valid) ? 'valid' : '<b>INVALID run (hidden tab or too few frames)</b>'} | ${cfg.viteMode ?? '?'} | load ${(last.loadMs / 1000).toFixed(1)} s | programs ${last.programs} | textures ${last.textures} | geometries ${last.geometries} | heap ${f(last.heapMB, 0)} MB | ms columns are per frame (p50 unless noted)</div>
     <div style="margin-top:10px;display:flex;gap:8px">
-      <button data-a="copy">copy JSON</button><button data-a="close">close</button>
+      <button class="ui-btn" data-a="copy">copy JSON</button><button class="ui-btn" data-a="close">close</button>
     </div>`;
-  el.querySelectorAll('td').forEach((td) => { (td as HTMLElement).style.padding = '2px 8px'; });
   el.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).dataset.a;
     if (a === 'copy') void navigator.clipboard?.writeText(JSON.stringify(results.length === 1 ? results[0] : results, null, 1));

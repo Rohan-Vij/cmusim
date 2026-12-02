@@ -405,15 +405,14 @@ export class BuggySystem {
 
   private ensureDom() {
     if (this.hud || typeof document === 'undefined') return;
-    const css = 'position:fixed;left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:13px/1.35 ui-monospace,Consolas,monospace;' +
-      'color:#f3f4f6;background:rgba(10,12,16,.62);padding:6px 12px;border-radius:6px;white-space:nowrap;';
+    // look and placement: #buggy-hud / #buggy-toast in src/style.css (theme panels, clear of the minimap)
     this.hud = document.createElement('div');
     this.hud.id = 'buggy-hud';
-    this.hud.style.cssText = css + 'bottom:18px;';
+    this.hud.className = 'ui-panel';
     this.hud.hidden = true;
     this.toastEl = document.createElement('div');
     this.toastEl.id = 'buggy-toast';
-    this.toastEl.style.cssText = css + 'bottom:58px;';
+    this.toastEl.className = 'ui-panel ui-toast';
     this.toastEl.hidden = true;
     document.body.append(this.hud, this.toastEl);
   }
