@@ -1,0 +1,97 @@
+{
+ "slug": "delta_tau_delta_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\delta_tau_delta_house.blend",
+ "collection": "DELTA_TAU_DELTA_HOUSE",
+ "children": [
+  "DELTA_TAU_DELTA_HOUSE_MASSING",
+  "DELTA_TAU_DELTA_HOUSE_FACADE_N",
+  "DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL",
+  "DELTA_TAU_DELTA_HOUSE_FACADE_S",
+  "DELTA_TAU_DELTA_HOUSE_FACADE_W",
+  "DELTA_TAU_DELTA_HOUSE_FACADE_E",
+  "DELTA_TAU_DELTA_HOUSE_FACADE_LINK",
+  "DELTA_TAU_DELTA_HOUSE_FACADE_STREET",
+  "DELTA_TAU_DELTA_HOUSE_ROOFS",
+  "DELTA_TAU_DELTA_HOUSE_STREET_FRAME",
+  "DELTA_TAU_DELTA_HOUSE_GAP_WALKS"
+ ],
+ "objects": 31,
+ "meshObjects": 31,
+ "triangles": 5042,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickBrown",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_DELTA_TAU_DELTA_HOUSE": {
+   "name": "SHADOW_DELTA_TAU_DELTA_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 7,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 216,
+   "usedObjects": 7,
+   "boxedObjects": 0,
+   "tris": 216,
+   "ok": true
+  },
+  "COLLIDER_DELTA_TAU_DELTA_HOUSE": {
+   "name": "COLLIDER_DELTA_TAU_DELTA_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 31,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "parts": 442,
+   "reliefParts": 296,
+   "droppedFaces": 763,
+   "trisAfterRelief": 3324,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3324,
+   "tris": 3324,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 5042,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "DELTA_TAU_DELTA_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_DELTA_TAU_DELTA_HOUSE": {
+   "value": 216,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_DELTA_TAU_DELTA_HOUSE": {
+   "value": 3324,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

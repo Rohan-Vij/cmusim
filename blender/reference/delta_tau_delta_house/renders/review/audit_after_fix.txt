@@ -1,0 +1,85 @@
+00:19.484  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\delta_tau_delta_house.blend"
+NOBJ 31
+MAT MAT_BrickBrown users 6 cull True (0.3, 0.25, 0.22, 1.0)
+MAT MAT_BrickRed users 16 cull True (0.45, 0.2, 0.15, 1.0)
+MAT MAT_Concrete users 15 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_GlassDark users 7 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_MetalGrey users 7 cull True (0.55, 0.56, 0.57, 1.0)
+MAT MAT_MullionDark users 14 cull True (0.15, 0.16, 0.17, 1.0)
+MAT MAT_RoofMembrane users 2 cull True (0.82, 0.82, 0.8, 1.0)
+OBJ F_E_skin DELTA_TAU_DELTA_HOUSE_FACADE_E 70 u 338.03 338.1 v -575.78 -559.8 z 19.05 31.5 bot-dem -4.07 -0.65 collide None text None MAT_BrickRed,MAT_GlassDark
+OBJ F_Link_N_skin DELTA_TAU_DELTA_HOUSE_FACADE_LINK 36 u 338.1 342.43 v -559.87 -559.8 z 23.03 27.05 bot-dem 4.43 4.68 collide None text None MAT_BrickRed,MAT_GlassDark
+OBJ F_Link_cap_skin DELTA_TAU_DELTA_HOUSE_FACADE_LINK 10 u 337.95 342.43 v -560.25 -559.76 z 27.05 27.27 bot-dem 8.37 8.62 collide None text None MAT_Concrete
+OBJ F_Link_S1_skin DELTA_TAU_DELTA_HOUSE_FACADE_LINK 16 u 338.1 340.3 v -566.7 -566.63 z 19.25 27.28 bot-dem -0.47 -0.3 collide None text None MAT_BrickRed,MAT_MullionDark
+OBJ F_Link_E1_skin DELTA_TAU_DELTA_HOUSE_FACADE_LINK 2 u 340.3 340.3 v -566.7 -564.35 z 18.45 27.13 bot-dem -1.1 -0.68 collide None text None MAT_BrickRed
+OBJ F_Link_S2_skin DELTA_TAU_DELTA_HOUSE_FACADE_LINK 18 u 340.3 342.43 v -564.45 -564.38 z 18.61 27.13 bot-dem -0.54 -0.39 collide None text None MAT_BrickRed,MAT_GlassDark
+OBJ F_N_skin DELTA_TAU_DELTA_HOUSE_FACADE_N 320 u 322.62 338.1 v -559.87 -559.8 z 23.03 31.5 bot-dem 3.96 4.48 collide None text None MAT_BrickRed,MAT_GlassDark
+OBJ F_S_skin DELTA_TAU_DELTA_HOUSE_FACADE_S 316 u 322.62 338.1 v -576.88 -575.68 z 22.58 31.5 bot-dem -0.54 -0.5 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark,MAT_MullionDark
+OBJ F_Shop_skin DELTA_TAU_DELTA_HOUSE_FACADE_STREET 76 u 323.05 338.83 v -557.4 -556.9 z 17.83 21.91 bot-dem -0.61 -0.31 collide None text None MAT_BrickBrown,MAT_BrickRed,MAT_GlassDark,MAT_MullionDark
+OBJ F_Passage_skin DELTA_TAU_DELTA_HOUSE_FACADE_STREET 16 u 338.83 342.43 v -559.9 -559.8 z 17.97 21.9 bot-dem -0.58 -0.46 collide None text None MAT_BrickRed,MAT_MullionDark
+OBJ F_W_skin DELTA_TAU_DELTA_HOUSE_FACADE_W 86 u 322.62 322.69 v -575.78 -559.8 z 17.9 31.5 bot-dem -5.18 -0.75 collide None text None MAT_BrickRed,MAT_GlassDark
+OBJ F_GapWalks DELTA_TAU_DELTA_HOUSE_GAP_WALKS 250 u 320.32 340.53 v -575.8 -556.9 z 17.84 24.4 bot-dem -0.53 -0.42 collide None text None MAT_BrickBrown,MAT_BrickRed,MAT_Concrete
+OBJ M_Body DELTA_TAU_DELTA_HOUSE_MASSING 12 u 322.72 338.0 v -575.68 -559.9 z 17.45 31.3 bot-dem -5.67 -1.17 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_Parapet DELTA_TAU_DELTA_HOUSE_MASSING 48 u 322.72 338.0 v -575.68 -559.9 z 31.25 31.62 bot-dem 8.13 12.63 collide None text None MAT_BrickRed
+OBJ M_Roof_Duct DELTA_TAU_DELTA_HOUSE_MASSING 24 u 325.65 335.24 v -569.6 -567.2 z 31.25 31.95 bot-dem 9.73 11.16 collide None text None MAT_MetalGrey
+OBJ M_Podium DELTA_TAU_DELTA_HOUSE_MASSING 48 u 320.3 342.45 v -559.95 -556.9 z 17.02 23.05 bot-dem -1.75 -1.18 collide None text None MAT_BrickBrown,MAT_BrickRed,MAT_Concrete
+OBJ M_Frame DELTA_TAU_DELTA_HOUSE_MASSING 36 u 319.2 342.45 v -557.7 -556.9 z 17.28 26.65 bot-dem -1.02 -0.97 collide None text None MAT_BrickBrown
+OBJ M_Link DELTA_TAU_DELTA_HOUSE_MASSING 24 u 338.0 342.43 v -566.6 -559.9 z 17.27 27.3 bot-dem -2.01 -1.18 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_GapWalk_E DELTA_TAU_DELTA_HOUSE_MASSING 24 u 337.95 342.43 v -575.7 -564.3 z 17.85 23.05 bot-dem -1.68 -1.13 collide None text None MAT_BrickBrown,MAT_Concrete
+OBJ F_Roof_copings DELTA_TAU_DELTA_HOUSE_ROOFS 54 u 322.58 342.43 v -575.82 -559.76 z 27.1 31.68 bot-dem 7.82 8.15 collide None text None MAT_BrickRed,MAT_Concrete
+OBJ F_Roof_detail DELTA_TAU_DELTA_HOUSE_ROOFS 128 u 325.65 341.2 v -572.97 -561.4 z 27.13 31.9 bot-dem 8.09 8.53 collide 0 text None MAT_MetalGrey,MAT_MullionDark
+OBJ F_Terrace DELTA_TAU_DELTA_HOUSE_STREET_FRAME 80 u 320.3 342.45 v -559.95 -556.86 z 23.03 25.97 bot-dem 4.38 4.9 collide None text None MAT_BrickBrown,MAT_Concrete
+OBJ F_N_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 1032 u 323.34 337.38 v -559.9 -559.49 z 23.06 30.6 bot-dem 3.96 4.02 collide 0 text None MAT_Concrete,MAT_MetalGrey,MAT_MullionDark
+OBJ F_S_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 1014 u 323.34 337.38 v -576.73 -575.68 z 23.21 30.6 bot-dem -0.01 0.05 collide 0 text None MAT_Concrete,MAT_MetalGrey,MAT_MullionDark
+OBJ F_W_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 186 u 322.52 322.72 v -575.38 -563.4 z 22.92 31.15 bot-dem -0.12 -0.1 collide 0 text None MAT_Concrete,MAT_MullionDark
+OBJ F_E_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 120 u 338.0 338.15 v -572.18 -563.27 z 24.19 30.6 bot-dem 2.37 2.85 collide 0 text None MAT_Concrete,MAT_MullionDark
+OBJ F_Link_N_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 62 u 338.84 341.8 v -559.9 -559.75 z 23.06 25.35 bot-dem 4.65 4.69 collide 0 text None MAT_Concrete,MAT_MetalGrey,MAT_MullionDark
+OBJ F_Link_S1_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 44 u 338.45 339.85 v -567.65 -566.6 z 23.03 25.5 bot-dem 3.35 3.47 collide 0 text None MAT_Concrete,MAT_MetalGrey,MAT_MullionDark
+OBJ F_Link_S2_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 30 u 340.86 341.87 v -564.5 -564.35 z 24.19 25.35 bot-dem 5.11 5.21 collide 0 text None MAT_Concrete,MAT_MullionDark
+OBJ F_Shop_detail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 248 u 325.01 335.96 v -557.4 -557.1 z 18.41 21.9 bot-dem -0.0 0.1 collide 0 text None MAT_Concrete,MAT_MetalGrey,MAT_MullionDark
+OBJ F_Terrace_rail DELTA_TAU_DELTA_HOUSE_TRIM_DETAIL 612 u 320.32 342.4 v -575.82 -557.07 z 19.02 25.46 bot-dem 0.74 0.75 collide 0 text None MAT_MullionDark
+MASS M_Body nonmanifold 0 vol 3339.5 faces 6
+MASS M_Parapet nonmanifold 0 vol 7.9 faces 24
+MASS M_Roof_Duct nonmanifold 0 vol 7.2 faces 12
+MASS M_Podium nonmanifold 0 vol 288.5 faces 24
+MASS M_Frame nonmanifold 0 vol 22.6 faces 18
+MASS M_Link nonmanifold 0 vol 242.1 faces 12
+MASS M_GapWalk_E nonmanifold 0 vol 227.7 faces 12
+COPLANAR 4 ('M_Body', 'MAT_BrickRed', 'M_Parapet', 'MAT_BrickRed') (0.05, 15.28, (330.36, -575.68), 24.38, (0.47, -0.88, 0.0))
+COPLANAR 2 ('M_Parapet', 'MAT_BrickRed', 'M_Roof_Duct', 'MAT_MetalGrey') (5.35, 1.55, (322.89, -567.79), 31.25, (0.0, 0.0, -1.0))
+COPLANAR 2 ('M_Podium', 'MAT_BrickBrown', 'M_Frame', 'MAT_BrickBrown') (0.05, 0.8, (332.13, -556.9), 22.47, (-0.47, 0.88, 0.0))
+COPLANAR 2 ('M_Podium', 'MAT_BrickBrown', 'F_Shop_skin', 'MAT_BrickBrown') (0.89, 1.07, (330.94, -558.67), 21.91, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Link', 'MAT_BrickRed', 'M_GapWalk_E', 'MAT_BrickBrown') (5.2, 0.05, (342.43, -562.13), 22.21, (0.88, 0.47, 0.0))
+COPLANAR 1 ('M_Roof_Duct', 'MAT_MetalGrey', 'F_Roof_detail', 'MAT_MetalGrey') (0.24, 0.95, (335.24, -567.67), 31.6, (0.88, 0.47, 0.0))
+COPLANAR 1 ('M_Podium', 'MAT_Concrete', 'M_GapWalk_E', 'MAT_Concrete') (3.88, 0.87, (332.13, -558.43), 23.05, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Frame', 'MAT_BrickBrown', 'F_Terrace', 'MAT_BrickBrown') (0.82, 0.8, (322.2, -556.9), 24.5, (-0.47, 0.88, 0.0))
+COPLANAR 1 ('M_Podium', 'MAT_BrickBrown', 'M_Podium', 'MAT_BrickRed') (2.69, 1.2, (322.42, -558.42), 17.02, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Link', 'MAT_BrickRed', 'F_Roof_copings', 'MAT_BrickRed') (0.05, 4.33, (340.22, -564.35), 22.21, (0.47, -0.88, 0.0))
+COPLANAR 1 ('F_Terrace_rail', 'MAT_MullionDark', 'F_GapWalks', 'MAT_Concrete') (6.32, 3.05, (342.37, -569.98), 24.05, (0.0, 0.0, 1.0))
+COV model 366 lidar 511 only_lidar 88
+LIDARONLY 45 neighbour:McGill House ring
+LIDARONLY 22 multi-return(tree) ring
+LIDARONLY 11 solid>4m ring
+LIDARONLY 6 low<4m ring
+LIDARONLY 2 nopoints(dsm only) ring
+LIDARONLY 2 neighbour:Disability Resources ring
+LO low<4m False 319.6 -554.6 20.95 18.3 2.65 2 0.13 None
+LO solid>4m False 317.7 -560.4 27.64 19.16 8.48 6 0.83 None
+LO solid>4m False 321.0 -554.2 22.8 18.24 4.56 1 0.0 None
+LO solid>4m False 318.6 -560.9 28.64 19.22 9.42 6 0.91 None
+LO solid>4m False 320.3 -561.8 23.48 19.3 4.18 4 0.29 None
+LO solid>4m False 319.8 -564.9 33.34 20.55 12.79 8 0.28 None
+LO solid>4m False 319.7 -567.2 33.14 21.34 11.8 9 0.24 None
+LO solid>4m False 320.2 -566.3 32.83 21.02 11.81 2 0.15 None
+LO low<4m False 320.7 -565.4 24.05 20.63 3.42 2 0.15 22.15
+LO solid>4m False 320.1 -568.5 32.64 21.81 10.83 3 0.31 None
+LO solid>4m False 320.1 -570.8 32.55 21.99 10.56 3 0.1 None
+LO solid>4m False 320.8 -577.9 27.41 23.2 4.21 7 1.35 None
+LO low<4m False 321.3 -577.0 26.96 23.05 3.91 4 1.01 None
+LO low<4m False 323.0 -578.0 25.82 23.12 2.7 2 0.43 None
+LO solid>4m False 323.0 -580.2 27.91 23.47 4.44 5 0.33 None
+LO low<4m False 323.4 -579.3 25.82 23.14 2.68 3 0.68 None
+LO low<4m False 342.3 -575.8 26.64 23.09 3.55 1 0.0 None
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

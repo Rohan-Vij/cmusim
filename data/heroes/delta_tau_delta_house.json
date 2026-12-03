@@ -1,0 +1,48 @@
+{
+  "slug": "delta_tau_delta_house",
+  "osm": "way/27591621",
+  "name": "Delta Tau Delta House",
+  "model": "models/delta_tau_delta_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.75
+  },
+  "viewpoints": [
+    {
+      "name": "margaret-morrison-street-front",
+      "x": 549.5,
+      "y": -327.8,
+      "heading": 152,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "west-end-pier-and-street-stair",
+      "x": 540.5,
+      "y": -332.7,
+      "heading": 125,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "back-south-face",
+      "x": 568.2,
+      "y": -363.4,
+      "heading": 332,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8304,
+    "roofMedian": 0.02,
+    "tris": 5042,
+    "calls": 7,
+    "kb": 174.6,
+    "iouWaiver": "88 lidar-only cells, none DTD structure (renders/review/audit.py after the export fixes): 45 McGill House + 5 McGill E-eave cells just outside its outline and 2 EMS / Disability Resources W edge; 22 multi-return tree crowns (W of the podium, SW of the body) and 4 crown/rail cells over the McGill gap walk; 5 the steps and raised plaza with the round pavilion S of the SW corner (landscape); 2 overhead-wire, 1 single-return and 2 DSM-only cells; 0 model-only cells"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/greek-housing/margaret-morrison.html"
+  ],
+  "note": "Margaret Morrison Greek Row house (CMU houses 101-105; a third-party directory puts Delta Tau Delta at 105, not confirmed by CMU). Flat-roofed red-brown brick block, 3 floors over a raised street terrace (deck 23.05) on a street-level storefront floor; an open dark-brick frame (piers + beam at 26.65) on the terrace edge; a lower brick link to the E. The street front, frame piers, storefronts and the W end (full-height end pier, stair bay, street stair) follow Street View Nov 2024 and the lidar. The street stair climbs S out of the frame bay and carries on as a stepped walk along the W wall in the McGill gap to a landing at 24.4 at the body's S line; its continuation (steps up to the raised plaza with the round pavilion S of the SW corner, 27.7-28.0) belongs to a landscape spec, like McGill House's E plaza, so the landing ends at a guard rail for now. The raised walk in the E gap (23.05, with a low brick wall on the lidar's 24.0 strip) is modelled; the link's back door opens onto it and it meets the back grade at the S. The S, W and E window layouts are assumed (the S face agrees with Google 3D at low resolution; the W and E faces are hidden 2-5 m from McGill and the EMS house). In reality the terrace, frame and storefront row continue E across the procedural EMS / Disability Resources house (way/27591646) to u ~362.5; this hero ends with a clean brick end pier at that house's W wall, and the procedural house is set back 1.6 m and coloured beige (#cdbfae) where the real one is the same brick: an override or a future EMS hero should fix both. No sign: no lettering was readable (the '5180/5182 Margaret Morrison St' labels are Google place cards). At integrate: run pipeline/tree_hero_clash.py --hero delta_tau_delta_house --fix, then build_landscape.py, re-check to 0 unresolved clashes and commit public/data/trees.json (expect the crowns at u 315-319 in front of McGill's NE corner against the new end pier)."
+}

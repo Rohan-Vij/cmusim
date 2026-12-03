@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\delta_tau_delta_house.raw.glb",
+ "objects": 31,
+ "triangles": 5042,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_DELTA_TAU_DELTA_HOUSE": {
+   "name": "SHADOW_DELTA_TAU_DELTA_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 7,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 216,
+   "usedObjects": 7,
+   "boxedObjects": 0,
+   "tris": 216,
+   "ok": true
+  },
+  "COLLIDER_DELTA_TAU_DELTA_HOUSE": {
+   "name": "COLLIDER_DELTA_TAU_DELTA_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 31,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "parts": 442,
+   "reliefParts": 296,
+   "droppedFaces": 763,
+   "trisAfterRelief": 3324,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3324,
+   "tris": 3324,
+   "ok": true
+  }
+ },
+ "kb": 612.0,
+ "ok": true,
+ "slug": "delta_tau_delta_house",
+ "command": "export"
+}

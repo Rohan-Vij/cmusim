@@ -1,0 +1,79 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\delta_tau_delta_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\delta_tau_delta_house.glb",
+ "inputKb": 612,
+ "kb": 174.6,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 5042,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickBrown",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 31,
+  "meshes": 31,
+  "primitives": 67,
+  "tris": 5042,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_DELTA_TAU_DELTA_HOUSE": {
+   "role": "collider",
+   "tris": 3324,
+   "primitives": 1
+  },
+  "SHADOW_DELTA_TAU_DELTA_HOUSE": {
+   "role": "shadow",
+   "tris": 216,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 128
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5042,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5042,
+   "was": 5042,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_DELTA_TAU_DELTA_HOUSE",
+   "value": 216,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_DELTA_TAU_DELTA_HOUSE",
+   "value": 3324,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

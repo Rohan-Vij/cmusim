@@ -1236,6 +1236,21 @@
    "id": "t2293",
    "remove": true,
    "note": "hero clash with greek_house_27630030 (auto --fix): crown-deep: solid geometry 0.5 m into the 1.3 m crown (nearest 0.8 m from the trunk, at 2-9 m)"
+  },
+  {
+   "id": "t1762",
+   "remove": true,
+   "note": "hero clash with delta_tau_delta_house (auto --fix): crown-deep: solid geometry 1.0 m into the 1.3 m crown (nearest 0.4 m from the trunk, at 2-8 m)"
+  },
+  {
+   "id": "t1795",
+   "remove": true,
+   "note": "hero clash with delta_tau_delta_house (auto --fix): crown-deep: solid geometry 2.4 m into the 4.5 m crown (nearest 2.1 m from the trunk, at 3-8 m)"
+  },
+  {
+   "id": "t1810",
+   "remove": true,
+   "note": "hero clash with delta_tau_delta_house (auto --fix): trunk-covered: hero geometry 8.4 m above the trunk base, tree 10.0 m tall; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 8-9 m)"
   }
  ]
 }
