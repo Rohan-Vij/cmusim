@@ -1,0 +1,49 @@
+{
+  "slug": "welch_house",
+  "osm": "way/27591484",
+  "name": "Welch House",
+  "model": "models/welch_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3
+  },
+  "viewpoints": [
+    {
+      "name": "skibo-north-front",
+      "x": 500.2,
+      "y": -414.4,
+      "heading": 151,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "northwest-enclosure-fire-escape",
+      "x": 480.1,
+      "y": -426.8,
+      "heading": 106,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "northeast-corner",
+      "x": 524.3,
+      "y": -403.4,
+      "heading": 196,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7883,
+    "roofMedian": 0.171,
+    "tris": 6066,
+    "calls": 7,
+    "kb": 206.6,
+    "iouWaiver": "160 lidar-only cells, none of them Welch House: 111 multi-return tree cells and 27 smooth crown tops (the S tree belt between Welch and Henderson, crowns W of the W gable and off the SE corner), 12 the red maple E of the entrance, 5 hedges/shrubs (N hedge, E-gable shrubs), 1 S-belt crown edge, 4 DSM-only under crowns (renders/review/audit.py, audit_after_fix.txt). 6 model-only cells are the real low mechanical enclosure (L, 2.0-2.5 m over grade, under the 2.5 m lidar threshold; Street View + lidar p50 27.7-28.1). Roof median 0.171 is the DSM max-of-cell bias: raw-point median - model = +0.001 m."
+  },
+  "sources": [
+    "https://cmu.edu/housing/our-communities/residences/welch.html",
+    "https://www.cmu.edu/conferences/accommodations/portfolio/welch-house.html"
+  ],
+  "note": "WHeSco dormitory on the Hill (5110 Skibo Drive): buff brick over a rubble-fieldstone base, three storeys over a part-sunk ground floor under a grey shingle gable, central N entrance with a pointed cast-stone surround, round fanlight, WELCH HOUSE lintel and a maroon Welch House plaque. Massing and roof planes on the raw lidar (+0.001 m median); N face from Street View. The S face and E gable window layouts are assumed (the S face is behind the tree belt, the E gable is hidden by Hamerschlag House; neither is in any imagery). The NW mechanical enclosure is an L (W leg u 215-220, E leg along the N face to u 231), modelled with a near-flush grille top and fan rims; the real one is open-topped with condensers inside. At integrate: run uv run --project pipeline python pipeline/tree_hero_clash.py --hero welch_house --fix, then uv run python build_landscape.py in pipeline/, re-check to 0 unresolved and commit public/data/trees.json with the hero (expect the S tree belt, especially the crown at the chimney, and the red maple ~4 m off the N wall E of the entrance). Site items for a landscape spec: the second flight of steps from the walk down to Skibo Drive with green rails, the flower beds N of the N face, the dumpsters W of the enclosure, the red maple E of the entrance."
+}

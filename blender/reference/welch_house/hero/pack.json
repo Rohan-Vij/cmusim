@@ -1,0 +1,90 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\welch_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\welch_house.glb",
+ "inputKb": 711.8,
+ "kb": 206.6,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 6066,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_DarkBronze",
+  "MAT_DoorGreen",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_RoofShingle"
+ ],
+ "input_": {
+  "nodes": 22,
+  "meshes": 22,
+  "primitives": 44,
+  "tris": 6066,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_WELCH_HOUSE": {
+   "role": "collider",
+   "tris": 4535,
+   "primitives": 1
+  },
+  "SHADOW_WELCH_HOUSE": {
+   "role": "shadow",
+   "tris": 126,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "WELCH HOUSE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "Welch House"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 209
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6066,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6066,
+   "was": 6066,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WELCH_HOUSE",
+   "value": 126,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WELCH_HOUSE",
+   "value": 4535,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

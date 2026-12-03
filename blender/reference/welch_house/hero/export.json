@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\welch_house.raw.glb",
+ "objects": 24,
+ "triangles": 6088,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_WELCH_HOUSE": {
+   "name": "SHADOW_WELCH_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 126,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 126,
+   "ok": true
+  },
+  "COLLIDER_WELCH_HOUSE": {
+   "name": "COLLIDER_WELCH_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 24,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "parts": 391,
+   "reliefParts": 232,
+   "droppedFaces": 715,
+   "trisAfterRelief": 4535,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4535,
+   "tris": 4535,
+   "ok": true
+  }
+ },
+ "kb": 711.8,
+ "ok": true,
+ "slug": "welch_house",
+ "command": "export"
+}

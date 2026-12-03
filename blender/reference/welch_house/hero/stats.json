@@ -1,0 +1,98 @@
+{
+ "slug": "welch_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\welch_house.blend",
+ "collection": "WELCH_HOUSE",
+ "children": [
+  "WELCH_HOUSE_MASSING",
+  "WELCH_HOUSE_FACADE_N",
+  "WELCH_HOUSE_TRIM_DETAIL",
+  "WELCH_HOUSE_SIGN_DETAIL",
+  "WELCH_HOUSE_FACADE_S",
+  "WELCH_HOUSE_FACADE_W",
+  "WELCH_HOUSE_FACADE_E",
+  "WELCH_HOUSE_FIRE_ESCAPE_DETAIL",
+  "WELCH_HOUSE_ROOFS"
+ ],
+ "objects": 24,
+ "meshObjects": 24,
+ "triangles": 6088,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_DarkBronze",
+  "MAT_DoorGreen",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_RoofShingle"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_WELCH_HOUSE": {
+   "name": "SHADOW_WELCH_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 126,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 126,
+   "ok": true
+  },
+  "COLLIDER_WELCH_HOUSE": {
+   "name": "COLLIDER_WELCH_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 24,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "parts": 391,
+   "reliefParts": 232,
+   "droppedFaces": 715,
+   "trisAfterRelief": 4535,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4535,
+   "tris": 4535,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6088,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WELCH_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_WELCH_HOUSE": {
+   "value": 126,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WELCH_HOUSE": {
+   "value": 4535,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

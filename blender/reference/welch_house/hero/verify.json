@@ -1,0 +1,197 @@
+{
+ "cells_compared": 90,
+ "roof_residual_median_abs": 0.171,
+ "roof_residual_p95_abs": 0.321,
+ "roof_bias_median": -0.166,
+ "iou_lidar": 0.5969,
+ "iou_osm": 0.726,
+ "iou_lidar_tolerant": 0.7883,
+ "cells_lidar_only_beyond_1m": 160,
+ "cells_model_only_beyond_1m": 6,
+ "lidar_only_sample_xy": [
+  [
+   492.0,
+   -445.0
+  ],
+  [
+   505.0,
+   -441.0
+  ],
+  [
+   507.0,
+   -440.0
+  ],
+  [
+   509.0,
+   -441.0
+  ],
+  [
+   510.0,
+   -417.0
+  ],
+  [
+   514.0,
+   -438.0
+  ],
+  [
+   516.0,
+   -435.0
+  ],
+  [
+   519.0,
+   -434.0
+  ],
+  [
+   524.0,
+   -429.0
+  ],
+  [
+   527.0,
+   -429.0
+  ],
+  [
+   530.0,
+   -428.0
+  ],
+  [
+   532.0,
+   -426.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   488.0,
+   -436.0
+  ],
+  [
+   489.0,
+   -436.0
+  ],
+  [
+   490.0,
+   -436.0
+  ],
+  [
+   492.0,
+   -429.0
+  ],
+  [
+   492.0,
+   -428.0
+  ],
+  [
+   494.0,
+   -427.0
+  ]
+ ],
+ "model_max_z": 40.15,
+ "dsm_max_in_footprint": 40.14,
+ "worst_cells": [
+  [
+   514.0,
+   -427.0,
+   39.28,
+   39.78
+  ],
+  [
+   511.0,
+   -429.0,
+   39.13,
+   39.53
+  ],
+  [
+   511.0,
+   -430.0,
+   38.7,
+   39.04
+  ],
+  [
+   512.0,
+   -429.0,
+   38.89,
+   39.22
+  ],
+  [
+   499.0,
+   -433.0,
+   39.19,
+   39.51
+  ],
+  [
+   513.0,
+   -425.0,
+   39.08,
+   39.4
+  ],
+  [
+   502.0,
+   -431.0,
+   39.04,
+   39.34
+  ],
+  [
+   524.0,
+   -419.0,
+   39.13,
+   39.42
+  ],
+  [
+   504.0,
+   -430.0,
+   39.09,
+   39.38
+  ],
+  [
+   510.0,
+   -427.0,
+   39.23,
+   39.52
+  ],
+  [
+   502.0,
+   -434.0,
+   39.13,
+   39.41
+  ],
+  [
+   513.0,
+   -429.0,
+   38.65,
+   38.93
+  ],
+  [
+   508.0,
+   -428.0,
+   39.18,
+   39.46
+  ],
+  [
+   500.0,
+   -435.0,
+   39.18,
+   39.45
+  ],
+  [
+   501.0,
+   -432.0,
+   39.24,
+   39.51
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\welch_house\\ref.json",
+ "iou_waiver": "160 lidar-only cells, none of them Welch House: 111 multi-return tree cells and 27 smooth crown tops (the S tree belt between Welch and Henderson, crowns W of the W gable and off the SE corner), 12 the red maple E of the entrance, 5 hedges/shrubs (N hedge, E-gable shrubs), 1 S-belt crown edge, 4 DSM-only under crowns (renders/review/audit.py, audit_after_fix.txt). 6 model-only cells are the real low mechanical enclosure (L, 2.0-2.5 m over grade, under the 2.5 m lidar threshold; Street View + lidar p50 27.7-28.1). Roof median 0.171 is the DSM max-of-cell bias: raw-point median - model = +0.001 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7883 (>= 0.97)",
+  "roof_residual_median_abs 0.171 (<= 0.15)",
+  "cells_model_only_beyond_1m 6 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "welch_house",
+ "command": "verify"
+}
