@@ -1,0 +1,53 @@
+{
+  "slug": "fairfax_apartments",
+  "osm": "way/152567349",
+  "name": "Fairfax Apartments",
+  "model": "models/fairfax_apartments.glb",
+  "hideProcedural": [
+    "way/172944551"
+  ],
+  "lighting": {
+    "floorHeight": 3.04
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-ave-front",
+      "x": -226.2,
+      "y": 229.2,
+      "heading": 174,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "fifth-ave-ne-annex",
+      "x": -201.0,
+      "y": 227.6,
+      "heading": 140,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "henry-st-wing-ends",
+      "x": -218.0,
+      "y": 144.6,
+      "heading": 354,
+      "pitch": 15,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9238,
+    "roofMedian": 0.04,
+    "tris": 40599,
+    "calls": 8,
+    "kb": 919.8,
+    "iouWaiver": "lidar-only cells are trees, a shrub and a neighbour (iou_cells.py, review audit.py): the courtyard tree (crown z 18-29, fills the S half of the U and spills past the wing ends), trees W/S of the W wing and S of the E wing, Fifth Ave street trees, the ~3 m round clipped shrub at the bar's NE corner on Fifth Ave (u -173..-169.5, v 231.5..234.5; lidar dome, Street View), plus 3 cells of PNC Bank's roof; every flat-roof cell of the Fairfax and its annex is modelled (0 model-only cells)"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Fairfax_Apartments",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/fairfax-apartments/faf-fl-1.pdf",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/fairfax-apartments/faf-annex-fl-1-2-3.pdf",
+    "USGS 3DEP 2024 lidar (ref.json)"
+  ],
+  "note": "Philip Morrison Jullien, 1926-27, Jacobethan Revival, 9 storeys (NRHP 2021); U plan with the 3-storey annex (way/172944551, hidden). Light-court blocks unidentified (kept as plain brick)."
+}

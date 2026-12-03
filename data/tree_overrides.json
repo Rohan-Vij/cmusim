@@ -1251,6 +1251,101 @@
    "id": "t1810",
    "remove": true,
    "note": "hero clash with delta_tau_delta_house (auto --fix): trunk-covered: hero geometry 8.4 m above the trunk base, tree 10.0 m tall; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 8-9 m)"
+  },
+  {
+   "id": "t813",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-covered: hero geometry 28.4 m above the trunk base, tree 29.8 m tall; trunk-in-wall: solid geometry within the 0.17 m trunk radius below the fork; crown-deep: solid geometry 2.6 m into the 2.6 m crown (nearest 0.0 m from the trunk, at 7-30 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t814",
+   "r": 4.7,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-graze: solid geometry 3.0 m into the 8.8 m crown (nearest 5.9 m from the trunk, at 7-28 m); crown shrunk - the Fairfax courtyard tree (trunk in the open court, G u -205.1 v 184.7, 6 m from the W wing face); kept, crown shrunk so it clears both wings"
+  },
+  {
+   "id": "t818",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-covered: hero geometry 29.0 m above the trunk base, tree 30.6 m tall; crown-deep: solid geometry 1.7 m into the 1.7 m crown (nearest 0.0 m from the trunk, at 8-30 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t830",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.6 m into the 1.7 m crown (nearest 0.1 m from the trunk, at 7-29 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t837",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.0 m into the 3.1 m crown (nearest 0.1 m from the trunk, at 8-30 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t847",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.0 m into the 2.0 m crown (nearest 0.0 m from the trunk, at 7-30 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t856",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.6 m into the 1.7 m crown (nearest 0.1 m from the trunk, at 8-30 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t872",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-covered: hero geometry 28.2 m above the trunk base, tree 29.5 m tall; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.7 m into the 1.8 m crown (nearest 0.1 m from the trunk, at 7-29 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t875",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.1 m into the 3.1 m crown (nearest 0.1 m from the trunk, at 7-30 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t879",
+   "r": 2.1,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-graze: solid geometry 0.8 m into the 3.7 m crown (nearest 2.9 m from the trunk, at 2-7 m); crown shrunk"
+  },
+  {
+   "id": "t889",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.8 m into the 2.8 m crown (nearest 0.0 m from the trunk, at 7-29 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t898",
+   "r": 3.1,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-graze: solid geometry 0.7 m into the 4.8 m crown (nearest 4.1 m from the trunk, at 2-10 m); crown shrunk"
+  },
+  {
+   "id": "t900",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): trunk-covered: hero geometry 28.1 m above the trunk base, tree 29.4 m tall; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 7-29 m) - a lidar return off the Fairfax roof or walls (tree top 29-31 m = the parapet height)"
+  },
+  {
+   "id": "t903",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-deep: solid geometry 0.8 m into the 1.3 m crown (nearest 0.5 m from the trunk, at 6-25 m) - lidar ref.json has no returns above z 13 in front of the Fifth Ave face (v > 234.3): a facade return 0.7-1.1 m off the wall, not a 25 m street tree"
+  },
+  {
+   "id": "t905",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-deep: solid geometry 0.7 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 3-14 m) - lidar ref.json shows only low planting (z 11-13) 2-4 m off the Fifth Ave face here; the 13.7 m tree 0.8 m off the wall is a facade return"
+  },
+  {
+   "id": "t909",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-deep: solid geometry 0.8 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 5-19 m) - no lidar returns above z 11 in front of the Fifth Ave face (ref.json): a facade return, not a street tree"
+  },
+  {
+   "id": "t912",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-deep: solid geometry 0.7 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 4-15 m) - no lidar returns in front of the Fifth Ave face (ref.json): a facade return"
+  },
+  {
+   "id": "t914",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-deep: solid geometry 0.6 m into the 1.3 m crown (nearest 0.7 m from the trunk, at 3-12 m) - no lidar returns in front of the Fifth Ave face (ref.json): a facade return"
+  },
+  {
+   "id": "t916",
+   "remove": true,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-graze: solid geometry 0.5 m into the 1.5 m crown (nearest 1.0 m from the trunk, at 2-9 m) - no lidar returns in front of the Fifth Ave face (ref.json): a facade return"
   }
  ]
 }

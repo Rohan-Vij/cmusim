@@ -1,0 +1,170 @@
+{
+ "cells_compared": 726,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.22,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.8426,
+ "iou_osm": 0.7295,
+ "iou_lidar_tolerant": 0.9238,
+ "cells_lidar_only_beyond_1m": 187,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -258.0,
+   200.0
+  ],
+  [
+   -246.0,
+   167.0
+  ],
+  [
+   -245.0,
+   170.0
+  ],
+  [
+   -227.0,
+   171.0
+  ],
+  [
+   -226.0,
+   170.0
+  ],
+  [
+   -225.0,
+   169.0
+  ],
+  [
+   -224.0,
+   167.0
+  ],
+  [
+   -223.0,
+   165.0
+  ],
+  [
+   -222.0,
+   164.0
+  ],
+  [
+   -221.0,
+   165.0
+  ],
+  [
+   -214.0,
+   170.0
+  ],
+  [
+   -199.0,
+   162.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 40.32,
+ "dsm_max_in_footprint": 40.41,
+ "worst_cells": [
+  [
+   -207.0,
+   183.0,
+   35.56,
+   36.89
+  ],
+  [
+   -232.0,
+   197.0,
+   35.56,
+   36.61
+  ],
+  [
+   -232.0,
+   196.0,
+   35.56,
+   36.61
+  ],
+  [
+   -232.0,
+   195.0,
+   35.56,
+   36.6
+  ],
+  [
+   -226.0,
+   209.0,
+   35.56,
+   36.59
+  ],
+  [
+   -195.0,
+   210.0,
+   35.56,
+   36.54
+  ],
+  [
+   -195.0,
+   209.0,
+   35.56,
+   36.53
+  ],
+  [
+   -227.0,
+   209.0,
+   35.56,
+   36.39
+  ],
+  [
+   -228.0,
+   209.0,
+   35.56,
+   36.32
+  ],
+  [
+   -222.0,
+   210.0,
+   35.56,
+   36.31
+  ],
+  [
+   -224.0,
+   210.0,
+   35.56,
+   36.3
+  ],
+  [
+   -226.0,
+   210.0,
+   35.56,
+   36.3
+  ],
+  [
+   -227.0,
+   210.0,
+   35.56,
+   36.29
+  ],
+  [
+   -196.0,
+   209.0,
+   35.56,
+   36.26
+  ],
+  [
+   -196.0,
+   210.0,
+   35.56,
+   36.23
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\fairfax_apartments\\ref.json",
+ "iou_waiver": "lidar-only cells are trees, a shrub and a neighbour (iou_cells.py, review audit.py): the courtyard tree (crown z 18-29, fills the S half of the U and spills past the wing ends), trees W/S of the W wing and S of the E wing, Fifth Ave street trees, the ~3 m round clipped shrub at the bar's NE corner on Fifth Ave (u -173..-169.5, v 231.5..234.5; lidar dome, Street View), plus 3 cells of PNC Bank's roof; every flat-roof cell of the Fairfax and its annex is modelled (0 model-only cells)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9238 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "fairfax_apartments",
+ "command": "verify"
+}
