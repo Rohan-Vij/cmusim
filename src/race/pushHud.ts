@@ -1,5 +1,5 @@
 import type { HandoffGrade, HandoffZone } from './handoff';
-import { RHYTHM, type BeatGrade } from './rhythm';
+import { perfectFor, windowFor, type BeatGrade } from './rhythm';
 
 /**
  * The push HUD: the stride beat meter and the hand-off prompt, stacked at the bottom centre over the controls strip,
@@ -39,7 +39,22 @@ const CSS = `
 #race-ho[data-kind=good] .rho-text b { color: var(--ui-good); }
 #race-ho[data-kind=bad] .rho-text b { color: var(--ui-bad); }
 #race-ho[data-kind=bad] .rho-text { border-left-color: var(--ui-bad); }
-#race-ho canvas { display: block; width: 240px; height: 16px; }
+#race-ho .rho-qte { display: flex; align-items: center; gap: 10px; }
+#race-ho .rho-qte[hidden] { display: none; }
+#race-ho .rho-key { position: relative; width: 56px; height: 56px; display: grid; place-items: center; }
+#race-ho .rho-key canvas { position: absolute; inset: 0; width: 56px; height: 56px; }
+#race-ho .rho-key kbd { position: relative; font-size: 22px; min-width: 34px; height: 34px; line-height: 34px; padding: 0; text-align: center;
+  border-radius: 8px; transition: background .08s, color .08s, transform .08s; }
+#race-ho[data-st=wait] .rho-key kbd { opacity: .55; }
+#race-ho[data-st=go] .rho-key kbd { background: var(--ui-good); color: #0c0607; }
+#race-ho[data-st=now] .rho-key kbd { background: #ffe066; color: #0c0607; animation: rho-pulse .32s ease-in-out infinite alternate; box-shadow: 0 0 18px rgba(255, 224, 102, .8); }
+#race-ho[data-st=late] .rho-key kbd { background: var(--ui-bad); color: #0c0607; }
+#race-ho[data-st=now] .rho-text b { color: #ffe066; }
+#race-ho[data-st=go] .rho-text b { color: var(--ui-good); }
+#race-ho[data-st=late] .rho-text b, #race-ho[data-st=soon] .rho-text b { color: var(--ui-bad); }
+#race-ho .rho-text .gold { color: #ffe066; }
+@keyframes rho-pulse { from { transform: scale(1); } to { transform: scale(1.18); } }
+#race-ho canvas.rho-zone { display: block; width: 300px; height: 22px; }
 @media (max-width: 640px) {
   #race-beat { width: min(316px, calc(100vw - 2 * var(--ui-gap))); }
   #race-beat canvas { width: 100%; }
@@ -48,7 +63,11 @@ const CSS = `
 
 /** px between footfalls on the strip, and the hit line's x (css px) */
 const STEP_PX = 64, HIT_X = 64;
-const BEAT_W = 296, BEAT_H = 26, ZONE_W = 240, ZONE_H = 16;
+const BEAT_W = 296, BEAT_H = 26, ZONE_W = 300, ZONE_H = 22, KEY_PX = 56;
+/** the zone bar's lead-in before the zone's first line and its run-out after the last (x the zone's length) */
+const LEAD = 0.75, TAIL = 0.08;
+/** how long the "too soon" nudge for a press before the zone shows (s) */
+const NUDGE = 0.7;
 /** how long a grade / tap flash stays lit (s) */
 const FLASH = 0.35;
 const GRADE_TEXT: Record<BeatGrade, string> = { perfect: 'PERFECT', good: 'GOOD', off: 'OFF BEAT', miss: 'MISS' };
@@ -76,6 +95,9 @@ export class PushHud {
   private readonly beatCtx: CanvasRenderingContext2D | null;
   private readonly zoneCtx: CanvasRenderingContext2D | null;
   private readonly zoneCanvas: HTMLCanvasElement;
+  private readonly ringCtx: CanvasRenderingContext2D | null;
+  private readonly qte: HTMLElement;
+  private readonly keyEl: HTMLElement;
   private readonly gradeEl: HTMLElement;
   private readonly streakEl: HTMLElement;
   private readonly pushEl: HTMLElement;
@@ -102,7 +124,7 @@ export class PushHud {
     this.ho.id = 'race-ho';
     this.ho.hidden = true;
     this.ho.setAttribute('role', 'status');
-    this.ho.innerHTML = '<div class="ui-panel ui-toast rho-text"></div><canvas class="rho-zone"></canvas>';
+    this.ho.innerHTML = '<div class="ui-panel ui-toast rho-text"></div><div class="rho-qte"><div class="rho-key"><canvas></canvas><kbd>F</kbd></div><canvas class="rho-zone"></canvas></div>';
     document.body.append(this.beat, this.ho);
     this.gradeEl = this.beat.querySelector('.rb-grade')!;
     this.streakEl = this.beat.querySelector('.rb-streak')!;
@@ -112,9 +134,14 @@ export class PushHud {
     const bc = this.beat.querySelector('canvas')!;
     bc.width = Math.round(BEAT_W * this.dpr); bc.height = Math.round(BEAT_H * this.dpr);
     this.beatCtx = bc.getContext('2d');
-    this.zoneCanvas = this.ho.querySelector('canvas')!;
+    this.qte = this.ho.querySelector('.rho-qte')!;
+    this.keyEl = this.ho.querySelector('.rho-key kbd')!;
+    this.zoneCanvas = this.ho.querySelector('canvas.rho-zone')!;
     this.zoneCanvas.width = Math.round(ZONE_W * this.dpr); this.zoneCanvas.height = Math.round(ZONE_H * this.dpr);
     this.zoneCtx = this.zoneCanvas.getContext('2d');
+    const rc = this.ho.querySelector<HTMLCanvasElement>('.rho-key canvas')!;
+    rc.width = rc.height = Math.round(KEY_PX * this.dpr);
+    this.ringCtx = rc.getContext('2d');
   }
 
   /** forget the footfall grades (a new run) */
@@ -161,9 +188,13 @@ export class PushHud {
     ctx.fillStyle = 'rgba(255, 107, 126, .28)';
     ctx.fillRect(0, mid - 0.5, BEAT_W, 1);
     // the on-beat window around the hit line, at the current spacing
-    const win = (RHYTHM.window / Math.max(0.05, v.interval)) * STEP_PX;
+    const iv = Math.max(0.05, v.interval);
+    const win = (windowFor(iv) / iv) * STEP_PX, pw = (perfectFor(iv) / iv) * STEP_PX;
     ctx.fillStyle = 'rgba(196, 18, 48, .22)';
     ctx.fillRect(HIT_X - win, 2, 2 * win, BEAT_H - 4);
+    // the perfect core
+    ctx.fillStyle = 'rgba(255, 224, 102, .16)';
+    ctx.fillRect(HIT_X - pw, 2, 2 * pw, BEAT_H - 4);
     // the footfalls: from one behind the hit line to the right edge
     const k0 = Math.floor(v.step) - 1;
     for (let k = k0; k <= k0 + 6; k++) {
@@ -197,49 +228,98 @@ export class PushHud {
   handoffResult(g: HandoffGrade, title: string, sub: string) {
     this.hoMode = 3;
     this.ho.dataset.kind = g === 'perfect' ? 'perfect' : g === 'good' ? 'good' : 'bad';
+    this.ho.dataset.st = '';
     this.hoText.innerHTML = `<b>${title}</b>${sub}`;
-    this.zoneCanvas.hidden = true;
+    this.qte.hidden = true;
     this.ho.hidden = false;
   }
 
-  /** `zone` ahead of the buggy at s (m), or the buggy in it: the distance and the key, then the zone's bar */
-  handoffPrompt(zone: HandoffZone, s: number, key: string) {
+  /**
+   * The hand-off as a quick-time prompt, from HANDOFF_PROMPT m out to the press: a key badge whose ring closes onto it
+   * at the zone's centre (the perfect spot), lit by what a press would get now, and a bar of the lead-in and the
+   * zone's sixths (early | good | perfect | perfect | good | late) with the buggy's place sliding along it. The text
+   * says what to do: wait for the gold, then press. `t` (s) times the "too soon" nudge (nudge()).
+   */
+  handoffPrompt(zone: HandoffZone, s: number, key: string, t = 0) {
     const inside = s >= zone.a;
-    const m = Math.max(0, Math.ceil(zone.a - s));
-    if (this.hoMode !== (inside ? 2 : 1) || (!inside && m !== this.hoM)) {
+    const u = (s - zone.a) / zone.length;
+    const st = t - this.nudgeAt < NUDGE ? 'soon' : !inside || u < 1 / 6 ? 'wait' : u <= 1 / 3 || u > 2 / 3 && u <= 5 / 6 ? 'go' : u <= 2 / 3 ? 'now' : 'late';
+    // metres to the gold (the perfect third's first line), whole metres while approaching
+    const m = Math.max(0, Math.ceil(zone.a + zone.length / 3 - s));
+    if (this.hoMode !== (inside ? 2 : 1) || st !== this.hoSt || (st === 'wait' && m !== this.hoM)) {
       this.hoMode = inside ? 2 : 1;
+      this.hoSt = st;
       this.hoM = m;
       this.ho.dataset.kind = '';
-      this.hoText.innerHTML = inside ? `<b>HAND-OFF</b>press <kbd>${key}</kbd> now` : `<b>HAND-OFF ZONE</b>${m} m | press <kbd>${key}</kbd>`;
-      // the zone's bar once in it
-      this.zoneCanvas.hidden = !inside;
+      this.ho.dataset.st = st;
+      this.keyEl.textContent = key;
+      const k = `<kbd>${key}</kbd>`;
+      this.hoText.innerHTML =
+        st === 'soon' ? `<b>TOO SOON</b>wait for the <span class="gold">gold</span>`
+        : st === 'wait' ? (inside ? `<b>WAIT</b>${k} in the <span class="gold">gold</span> | ${m} m` : `<b>HAND-OFF AHEAD</b>press ${k} when the marker is in the <span class="gold">gold</span>`)
+        : st === 'now' ? `<b>NOW</b>press ${k}`
+        : st === 'go' ? `<b>PRESS ${key}</b>${u < 0.5 ? 'gold next: or now' : 'hand off'}`
+        : `<b>LATE</b>press ${k}!`;
+      this.qte.hidden = false;
     }
     this.ho.hidden = false;
-    if (inside) this.drawZone(Math.min(1.08, (s - zone.a) / zone.length));
+    this.drawZone(zone, s);
+    this.drawRing(zone, s, st);
   }
+
+  /** the hand-off key pressed before the zone (no effect on the race): say to wait for the gold */
+  nudge(t: number) { this.nudgeAt = t; this.hoSt = ''; }
 
   /** what the prompt shows: 0 nothing, 1 approaching, 2 in the zone, 3 a result */
   get handoffShown(): number { return this.ho.hidden ? 0 : this.hoMode; }
   private hoMode = 0;
   private hoM = -1;
+  private hoSt = '';
+  private nudgeAt = -1e9;
 
-  /** the zone's bar: early | good | perfect | good | late, and the buggy's place in it (u 0..1) */
-  private drawZone(u: number) {
+  /** the bar: a lead-in, then the zone's sixths (early | good | perfect x2 | good | late), and the buggy's marker */
+  private drawZone(zone: HandoffZone, s: number) {
     const ctx = this.zoneCtx;
     if (!ctx) return;
     const d = this.dpr, W = ZONE_W, H = ZONE_H, pad = 8, w = W - 2 * pad;
+    const L = zone.length, span = L * (1 + LEAD + TAIL), x0 = pad + (LEAD * L / span) * w, zw = (L / span) * w;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(12, 6, 7, .8)';
-    ctx.fillRect(0, 3, W, H - 6);
-    // sixths: early, good, perfect (two), good, late
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = i === 0 || i === 5 ? 'rgba(255, 122, 138, .55)' : i === 1 || i === 4 ? 'rgba(139, 232, 176, .55)' : 'rgba(255, 224, 102, .8)';
-      ctx.fillRect(pad + (i * w) / 6 + 1, 5, w / 6 - 2, H - 10);
+    ctx.fillStyle = 'rgba(12, 6, 7, .82)';
+    ctx.fillRect(0, 4, W, H - 8);
+    // the lead-in: a dim track with chevrons pointing at the zone
+    ctx.fillStyle = 'rgba(241, 238, 232, .18)';
+    ctx.fillRect(pad, H / 2 - 1, x0 - pad - 2, 2);
+    for (let x = pad + 6; x < x0 - 8; x += 14) {
+      ctx.beginPath(); ctx.moveTo(x, H / 2 - 4); ctx.lineTo(x + 4, H / 2); ctx.lineTo(x, H / 2 + 4); ctx.closePath(); ctx.fill();
     }
+    const seg = (i: number, n: number, col: string) => { ctx.fillStyle = col; ctx.fillRect(x0 + (i * zw) / 6 + 1, 6, (n * zw) / 6 - 2, H - 12); };
+    seg(0, 1, 'rgba(255, 122, 138, .6)'); seg(1, 1, 'rgba(139, 232, 176, .6)'); seg(2, 2, '#ffe066');
+    seg(4, 1, 'rgba(139, 232, 176, .6)'); seg(5, 1, 'rgba(255, 122, 138, .6)');
+    // the buggy: clamped to the bar's left end while further out
+    const u = Math.max(0, Math.min(1, (s - (zone.a - LEAD * L)) / span));
     const x = pad + u * w;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(Math.round(x) - 1.5, 0, 3, H);
+    ctx.beginPath(); ctx.moveTo(x - 5, 0); ctx.lineTo(x + 5, 0); ctx.lineTo(x, 5); ctx.closePath(); ctx.fill();
+  }
+
+  /** the key's ring: closes onto the key at the zone's centre, coloured by what a press would get now */
+  private drawRing(zone: HandoffZone, s: number, st: string) {
+    const ctx = this.ringCtx;
+    if (!ctx) return;
+    const d = this.dpr, c = KEY_PX / 2, r0 = 19, r1 = 27;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, KEY_PX, KEY_PX);
+    // the target circle at the key
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 224, 102, .45)';
+    ctx.beginPath(); ctx.arc(c, c, r0, 0, Math.PI * 2); ctx.stroke();
+    const k = Math.max(0, Math.min(1, (zone.at - s) / (zone.length * (0.5 + LEAD))));
+    if (s > zone.at + zone.length / 6) return; // past the gold: the ring has closed
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = st === 'now' ? '#ffe066' : st === 'go' ? '#8be8b0' : st === 'late' || st === 'soon' ? '#ff7a8a' : 'rgba(241, 238, 232, .8)';
+    ctx.beginPath(); ctx.arc(c, c, r0 + (r1 - r0) * k, 0, Math.PI * 2); ctx.stroke();
   }
 
   dispose() {

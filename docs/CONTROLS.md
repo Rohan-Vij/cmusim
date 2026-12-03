@@ -61,7 +61,7 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 | R | open / close the race lobby (solo time trial, create, join, start, leave, leaderboard). The lobby frees the mouse |
 | Esc | close the lobby |
 | W | while a pusher has the bar: tap on each of their footfalls (the beat meter at the bottom shows them coming) |
-| F | in a hand-off zone (Hill 1 -> 2, 3 -> 4, 4 -> 5): hand the buggy to the next pusher running alongside |
+| F | in a hand-off zone (Hill 1 -> 2, 3 -> 4, 4 -> 5), when the marker is in the gold: hand the buggy to the next pusher running alongside |
 
 On the grid you sit in a buggy, held until GO. A/D steer, S or Space brake; the pushers push on the hills.
 E doesn't get out during a race: R and Leave does (that is a DNF once the race is running).
@@ -75,7 +75,10 @@ through a run of misses.
 
 F is the hand-off key: next to D under the index finger, clear of Space (brake) and E (get out, refused in a race).
 Each hand-off zone lies between two white lines across the road, 45 ft apart. The
-prompt over the beat meter counts down to it, then shows where you are in it. Press F in the middle third for a
+prompt over the beat meter is a quick-time prompt: from 45 m out it shows a bar with the zone's red, green and gold
+parts and your marker sliding toward them, plus an F badge whose ring closes onto it at the zone's centre. The first
+hand-off of each run also gets a "HAND-OFF COMING" callout. Pressing F before the zone does nothing except a "TOO SOON"
+nudge. Press F while the marker is in the gold (the middle third; the badge pulses gold and says NOW) for a
 PERFECT hand-off, which gives a short boost. Elsewhere in the middle two thirds is a good one. In the first or last
 sixth the new pusher fumbles the bar and you lose the push for half a second. Leave the zone without pressing and
 the old pusher carries on, tired at 70 %, to the end of the next hill, while the new one drops away. Your hand-offs

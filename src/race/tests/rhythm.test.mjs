@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Course } from '../core.ts';
 import { BuggySim, BotDriver, PUSHER, pushAt, pusherForce, pusherOn } from '../physics.ts';
-import { cadence, CADENCE, DEFAULT_EFFORT, FOOTFALL_PHASE, pusherForm, RHYTHM, RhythmMeter, StrideClock } from '../rhythm.ts';
+import { cadence, CADENCE, DEFAULT_EFFORT, FOOTFALL_PHASE, pusherForm, RHYTHM, RhythmMeter, StrideClock, windowFor } from '../rhythm.ts';
 import { gradeHandoff, HANDOFF, HANDOFF_ZONE, HandoffTracker, handoffZones, zonesForLane } from '../handoff.ts';
 
 const data = JSON.parse(readFileSync(new URL('../../../data/race/course.json', import.meta.url), 'utf8'));
@@ -51,13 +51,16 @@ test('scoring: on the beat is perfect (or good a little off), and pushes harder 
   assert.equal(p.m.perfects, 20);
   assert.equal(p.m.streak, 20);
   assert.ok(p.m.effort > 1.09 && p.m.effort <= RHYTHM.top, `effort ${p.m.effort}`);
-  const g = play(20, (k, F) => [F + 0.07]);
+  const g = play(20, (k, F) => [F + 0.11]);
   assert.ok(g.grades.every((x) => x === 'good'), g.grades.join());
   assert.ok(Math.abs(g.m.effort - RHYTHM.good) < 0.01 && g.m.effort > DEFAULT_EFFORT, `effort ${g.m.effort}`);
   // the window's edge
-  assert.equal(play(1, (k, F) => [F + RHYTHM.window - 0.005]).grades[0], 'good');
-  assert.equal(play(1, (k, F) => [F - RHYTHM.window + 0.005]).grades[0], 'good');
-  assert.equal(play(1, (k, F) => [F + RHYTHM.window + 0.01]).grades[0], 'off');
+  const W = windowFor(I);
+  assert.equal(play(1, (k, F) => [F + W - 0.005]).grades[0], 'good');
+  assert.equal(play(1, (k, F) => [F - W + 0.005]).grades[0], 'good');
+  assert.equal(play(1, (k, F) => [F + W + 0.01]).grades[0], 'off');
+  // forgiving: +-0.16 s from standing, still over +-0.11 s at a sprint (where it is 40 % of the interval either side)
+  assert.ok(windowFor(1 / CADENCE.base) >= 0.159 && windowFor(1 / CADENCE.max) >= 0.11);
 });
 
 test('scoring: off-beat taps and no taps drop the push to the floor', () => {

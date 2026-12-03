@@ -11,7 +11,7 @@
  * (`cadence`): a slow beat as Hill 1 pushes off from standing, quicker as it gets going.
  *
  * Scoring (RhythmMeter), per footfall: each footfall owns the taps nearest to it (half an interval either side).
- *  - one tap within RHYTHM.window of the footfall: on the beat ('perfect' within RHYTHM.perfect, else 'good')
+ *  - one tap within windowFor(interval) of the footfall: on the beat ('perfect' within perfectFor(interval), else 'good')
  *  - no tap: 'miss'; a tap but off the window, or two or more taps (mashing): 'off'
  * Each graded footfall moves `effort` a share (RHYTHM.rate) of the way to its target: RHYTHM.top for perfect,
  * RHYTHM.good for good, RHYTHM.floor for a miss or an off-beat. So mashing (two taps every beat) is exactly as good as
@@ -22,10 +22,12 @@
  */
 
 export const RHYTHM = {
-  /** s either side of a footfall that count as on the beat */
-  window: 0.09,
-  /** s either side: perfect */
-  perfect: 0.045,
+  /** s either side of a footfall that count as on the beat (at most `windowShare` of the interval: windowFor) */
+  window: 0.16,
+  windowShare: 0.4,
+  /** s either side: perfect (at most `perfectShare` of the interval) */
+  perfect: 0.075,
+  perfectShare: 0.2,
   /** effort targets: perfect, good, and missed / off-beat */
   top: 1.1,
   good: 1.04,
@@ -35,6 +37,11 @@ export const RHYTHM = {
   /** effort at the start of a run */
   start: 1,
 };
+
+/** s either side of a footfall that count as on the beat, at a footfall interval of `interval` s (narrower at a sprint) */
+export function windowFor(interval: number): number { return Math.min(RHYTHM.window, RHYTHM.windowShare * interval); }
+/** s either side of a footfall that count as perfect */
+export function perfectFor(interval: number): number { return Math.min(RHYTHM.perfect, RHYTHM.perfectShare * interval); }
 
 /** the key the racer taps on the footfalls (KeyboardEvent.code) */
 export const STRIDE_KEY = 'KeyW';
@@ -165,7 +172,7 @@ export class RhythmMeter {
 
   /** Is the tap at time t on the beat of the footfall collecting now (for the HUD's flash before it's graded)? */
   onBeat(t: number): boolean {
-    return !Number.isNaN(this.beatT) && Math.abs(t - this.beatT) <= RHYTHM.window && this.beatTaps <= 1;
+    return !Number.isNaN(this.beatT) && Math.abs(t - this.beatT) <= windowFor(this.beatI) && this.beatTaps <= 1;
   }
 
   private give(t: number) {
@@ -176,7 +183,7 @@ export class RhythmMeter {
 
   private grade(now: number) {
     const n = this.beatTaps, d = Math.abs(this.beatBest);
-    const g: BeatGrade = n === 0 ? 'miss' : n > 1 || d > RHYTHM.window ? 'off' : d <= RHYTHM.perfect ? 'perfect' : 'good';
+    const g: BeatGrade = n === 0 ? 'miss' : n > 1 || d > windowFor(this.beatI) ? 'off' : d <= perfectFor(this.beatI) ? 'perfect' : 'good';
     const target = g === 'perfect' ? RHYTHM.top : g === 'good' ? RHYTHM.good : RHYTHM.floor;
     this.effort += (target - this.effort) * RHYTHM.rate;
     if (g === 'perfect' || g === 'good') {

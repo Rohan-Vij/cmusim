@@ -73,9 +73,11 @@ export interface RaceOptions {
 }
 
 const BEST_KEY = 'cmusim:race:best';
-const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap on each of your pusher\'s footfalls | F: hand off to the next pusher in the zone';
+const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap on each of your pusher\'s footfalls | F: hand off to the next pusher when the marker is in the gold';
 /** how long a hand-off result stays in the prompt (ms); a phase callout this soon after a hand-off callout doesn't replace it */
 const HANDOFF_SHOW_MS = 1600, HANDOFF_CALLOUT_HOLD = 900;
+/** the first hand-off's callout goes up this far before the zone (m) */
+const HANDOFF_TELL = 32;
 /** how long the next pusher takes the bar (s): a perfect hand-off's quick grab, a fumble */
 const GRAB_PERFECT = 0.22, GRAB_FUMBLE = 0.8;
 
@@ -155,6 +157,8 @@ export class RaceController {
   /** the hand-off result in the prompt until (ms, clock) and the last hand-off callout (ms) */
   private hoShowUntil = -1;
   private hoCalloutAt = -1e9;
+  /** the run's first hand-off callout has been shown */
+  private hoTold = false;
 
   constructor(private readonly app: RaceApp, course: Course, opts: RaceOptions = {}) {
     this.course = course;
@@ -380,6 +384,7 @@ export class RaceController {
     this.grab = 0;
     this.hoShowUntil = -1;
     this.hoCalloutAt = -1e9;
+    this.hoTold = false;
   }
 
   /** The racer times the strides and calls the hand-offs (not 'auto', and not a plain bot run). */
@@ -401,7 +406,10 @@ export class RaceController {
   handoffPress() {
     if (this.phase !== 'racing' || !this.manualPush) return;
     const ev = this.handoffs.press(this.s, this.clock() / 1000);
-    if (ev) this.onHandoff(ev);
+    if (ev) { this.onHandoff(ev); return; }
+    // pressed on the approach (no effect): the prompt says to wait for the gold
+    const z = this.handoffs.next;
+    if (z && this.s < z.a && this.s >= z.a - HANDOFF_PROMPT) this.hud.push.nudge(this.clock() / 1000);
   }
 
   private onHandoff(ev: HandoffEvent) {
@@ -758,7 +766,14 @@ export class RaceController {
     if (now < this.hoShowUntil) return; // a result on show
     const z = this.handoffs.next;
     // from HANDOFF_PROMPT m out to the press (or the end of the zone)
-    if (z && this.s >= z.a - HANDOFF_PROMPT && (this.s < z.a || this.handoffs.inZone(this.s))) ph.handoffPrompt(z, this.s, 'F');
+    if (z && this.s >= z.a - HANDOFF_PROMPT && (this.s < z.a || this.handoffs.inZone(this.s))) {
+      // the run's first hand-off: a callout says what the prompt wants, once
+      if (!this.hoTold && this.s >= z.a - HANDOFF_TELL) {
+        this.hoTold = true;
+        this.announce({ title: 'HAND-OFF COMING', sub: 'press F when the marker is in the gold', kind: 'push' }, 2600);
+      }
+      ph.handoffPrompt(z, this.s, 'F', t);
+    }
     else ph.hideHandoff();
   }
 
