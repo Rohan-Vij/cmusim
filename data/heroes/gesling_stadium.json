@@ -1,0 +1,51 @@
+{
+  "slug": "gesling_stadium",
+  "osm": "way/220799870",
+  "name": "Gesling Stadium",
+  "model": "models/gesling_stadium.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "field-50yd",
+      "x": 448.8,
+      "y": -184.2,
+      "heading": 16,
+      "pitch": 10,
+      "alt": 0,
+      "note": "from midfield toward the home stands: 16 rows of aluminium benches, 4 vomitories, the press box between its tan pylons, the tan back wall (garage parapet) with the 4 north masts"
+    },
+    {
+      "name": "south-track",
+      "x": 440.0,
+      "y": -246.2,
+      "heading": 30,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Jul 2015 photosphere spot on the south side: the whole grandstand across the field, east scoreboard to the right"
+    },
+    {
+      "name": "campus-gateway",
+      "x": 433.8,
+      "y": -236.6,
+      "heading": 196,
+      "pitch": 6,
+      "alt": 0,
+      "note": "from the track up the gateway stair: tan-brick piers with cast-stone caps, green gate, West Wing / Resnik passage behind"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9732,
+    "roofMedian": 0.17,
+    "tris": 16488,
+    "calls": 15,
+    "kb": 552.3
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Gesling_Stadium",
+    "https://sportspittsburgh.com/directory/gesling-stadium",
+    "https://www.cmu.edu/cdfd/about/greenaway.html",
+    "https://athletics.cmu.edu/facilities/gesling"
+  ],
+  "note": "Richard M. Lackner Field at Gesling Stadium (1990, East Campus Project). Hero = home grandstand (16 rows at the lidar 0.61 m pitch, 4 vomitories, bank stairs at the ends and centre aisles), press box with solid tan pylons, the tan back wall that is the East Campus Garage's south parapet (modelled here; the garage hero starts at the shared edge v = 0 with the same deck heights: 27.6, then a ramp 24.5 -> 27.55 east of u 55), 8 light masts, the east scoreboard, goal posts and the campus gateway (brick piers, green gate, stair) between West Wing and Resnik. No permanent south stands (lidar + Google 3D). Verify uses ref_masked.json (garage outline set to the DEM); the 0.17 median misses the 0.15 target only on the 0.4-slope press-box roof and the stepped rake (max-DSM sampling). Field turf, end zones, yard lines, the red 8-lane track, the west-D apron and the chain-link track fence are NOT in the hero: no data/landscape spec covers way/220799873 yet (needs a landscape-area run). At integrate: tree_hero_clash --hero gesling_stadium reports 5 lidar 'trees' that are the 4 south masts (t1980, t1972, t1965, t1957) and the scoreboard (t1981): remove them in data/tree_overrides.json."
+}

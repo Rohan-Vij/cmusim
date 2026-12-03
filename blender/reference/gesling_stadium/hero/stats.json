@@ -1,0 +1,109 @@
+{
+ "slug": "gesling_stadium",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\gesling_stadium.blend",
+ "collection": "GESLING_STADIUM",
+ "children": [
+  "GESLING_STADIUM_MASSING",
+  "GESLING_STADIUM_SEATING_DETAIL",
+  "GESLING_STADIUM_FACADE_S",
+  "GESLING_STADIUM_ROOFS",
+  "GESLING_STADIUM_FACADE_N",
+  "GESLING_STADIUM_FACADE_W",
+  "GESLING_STADIUM_RAIL_DETAIL",
+  "GESLING_STADIUM_MAST_DETAIL",
+  "GESLING_STADIUM_SCOREBOARD",
+  "GESLING_STADIUM_FIELD",
+  "GESLING_STADIUM_GATE"
+ ],
+ "objects": 51,
+ "meshObjects": 51,
+ "triangles": 16524,
+ "materials": 15,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkPanel",
+  "MAT_DoorGreen",
+  "MAT_Floodlight",
+  "MAT_MetalPanelDark",
+  "MAT_MetalRoof",
+  "MAT_PrecastTan",
+  "MAT_PressBoxGlass",
+  "MAT_ScoreboardRed",
+  "MAT_SteelGalv",
+  "MAT_Void",
+  "MAT_WhiteMetal",
+  "MAT_WhiteSteel"
+ ],
+ "glassMaterials": [
+  "MAT_PressBoxGlass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_GESLING_STADIUM": {
+   "name": "SHADOW_GESLING_STADIUM",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 35,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1736,
+   "usedObjects": 35,
+   "boxedObjects": 0,
+   "tris": 1736,
+   "ok": true
+  },
+  "COLLIDER_GESLING_STADIUM": {
+   "name": "COLLIDER_GESLING_STADIUM",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 1325,
+   "reliefParts": 889,
+   "droppedFaces": 952,
+   "trisAfterRelief": 14616,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14616,
+   "tris": 14616,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 16524,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "GESLING_STADIUM_MASSING",
+   "ok": true
+  },
+  "SHADOW_GESLING_STADIUM": {
+   "value": 1736,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_GESLING_STADIUM": {
+   "value": 14616,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
