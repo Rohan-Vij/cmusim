@@ -2542,7 +2542,7 @@
    "text": "^^Oakland 400\nS Craig St"
   },
   {
-   "id": "sig_tepper_ne",
+   "id": "sig_tepper_ne", "text": "(mast-arm blade over Forbes: names the Tepper Quad / CIC entrance drive, which has no confirmed name; blade left blank)",
    "type": "traffic_signal",
    "x": -57.3,
    "y": -44.9,
@@ -2550,7 +2550,7 @@
    "length": 9
   },
   {
-   "id": "sig_tepper_sw",
+   "id": "sig_tepper_sw", "text": "(mast-arm blade over Forbes: names the Tepper Quad / CIC entrance drive, which has no confirmed name; blade left blank)",
    "type": "traffic_signal",
    "x": -65.0,
    "y": -59.9,
@@ -2558,7 +2558,7 @@
    "length": 11
   },
   {
-   "id": "sig_mid_s",
+   "id": "sig_mid_s", "text": "(mast-arm blade over Forbes at the Tepper Quad mid-block signal: wording not confirmed; blade left blank)",
    "type": "traffic_signal",
    "x": 66.3,
    "y": -53.6,
@@ -2879,7 +2879,7 @@
    ]
   },
   {
-   "id": "bus_pole_morewood_wb",
+   "id": "bus_pole_morewood_wb", "text": "(PRT bus stop flag, Forbes Ave at Morewood Ave: the 2023 PRT design carries the PRT mark, stop number, routes and a QR code; exact layout and routes not confirmed in imagery)",
    "type": "bus_stop_pole",
    "x": 148.5,
    "y": -29.0,
@@ -2905,7 +2905,7 @@
    ]
   },
   {
-   "id": "bus_pole_opp_morewood",
+   "id": "bus_pole_opp_morewood", "text": "(PRT bus stop flag, Forbes Ave opposite Morewood Ave: layout and routes not confirmed in imagery)",
    "type": "bus_stop_pole",
    "x": 248.0,
    "y": -58.38,
@@ -2919,7 +2919,7 @@
    "heading": 13
   },
   {
-   "id": "bus_pole_craig",
+   "id": "bus_pole_craig", "text": "(PRT bus stop flag, Forbes Ave at S Craig St: layout and routes not confirmed in imagery)",
    "type": "bus_stop_pole",
    "x": -251.0,
    "y": -52.41,
@@ -2947,7 +2947,7 @@
    "heading": 180
   },
   {
-   "id": "sign_bike_lane",
+   "id": "sign_bike_lane", "text": "(white regulatory sign by the bike lane, R3-17 type: its exact legend and symbol not confirmed in imagery)",
    "type": "sign",
    "x": 128.0,
    "y": -51.53,
@@ -2955,7 +2955,7 @@
    "colour": "#f2f2f2"
   },
   {
-   "id": "sign_lane_use",
+   "id": "sign_lane_use", "text": "(white lane-use sign, R3-8 type: arrow symbols, wording (if any) not confirmed in imagery)",
    "type": "sign",
    "x": 160.5,
    "y": -50.06,
@@ -2963,7 +2963,7 @@
    "colour": "#f2f2f2"
   },
   {
-   "id": "sign_bike_lane_w",
+   "id": "sign_bike_lane_w", "text": "(white regulatory sign by the bike lane, R3-17 type: its exact legend and symbol not confirmed in imagery)",
    "type": "sign",
    "x": -42.0,
    "y": -57.38,

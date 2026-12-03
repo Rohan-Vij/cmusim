@@ -4313,7 +4313,7 @@
    "heading": 114.1
   },
   {
-   "id": "mg_shuttle_sign",
+   "id": "mg_shuttle_sign", "text": "(CMU shuttle stop board at the Morewood Gardens bus loop: wording not confirmed in imagery)",
    "type": "info_board",
    "x": 239.62,
    "y": 58.36,
@@ -4393,14 +4393,14 @@
    "colour": "#c8342b"
   },
   {
-   "id": "mw_bus_stop_e",
+   "id": "mw_bus_stop_e", "text": "(PRT bus stop flag on Morewood Ave: layout and routes not confirmed in imagery)",
    "type": "bus_stop_pole",
    "x": 244.33,
    "y": 18.17,
    "heading": 294.7
   },
   {
-   "id": "mw_sign_w",
+   "id": "mw_sign_w", "text": ["(blade 1: cross street not confirmed)", "(blade 2: not confirmed; probably Morewood Ave)"],
    "type": "street_sign",
    "x": 240.27,
    "y": 37.03

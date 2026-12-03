@@ -958,7 +958,7 @@
    "heading": 240
   },
   {
-   "id": "garage_sign",
+   "id": "garage_sign", "text": ["(blade 1: sign in the Gates garage yard, wording not legible in the one pano)", "(blade 2: not legible)"],
    "type": "street_sign",
    "x": 69.8,
    "y": -215.2,

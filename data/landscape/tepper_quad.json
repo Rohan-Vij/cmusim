@@ -4338,7 +4338,7 @@
    "height": 9.0
   },
   {
-   "id": "forbes_midblock_signal",
+   "id": "forbes_midblock_signal", "text": "(mast-arm blade at the Tepper Quad mid-block signal: wording not confirmed; blade left blank)",
    "type": "traffic_signal",
    "x": 58.6,
    "y": -37.3,
@@ -4392,7 +4392,7 @@
    "heading": 270
   },
   {
-   "id": "tepper_tent_kiosk",
+   "id": "tepper_tent_kiosk", "text": "(tent kiosk fascia: event wording changes, none confirmed)",
    "type": "kiosk",
    "x": 65.2,
    "y": 25.8,
