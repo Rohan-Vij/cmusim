@@ -2,7 +2,9 @@ import { panels } from '../ui/panels';
 import { fmtTime, type LeaderEntry, type Race, type Racer } from './core';
 
 /**
- * Race DOM: the in-race HUD (countdown, timer, position, section, splits), the lobby panel (time trial, create /
+ * Race DOM: the in-race HUD (countdown, timer, position, phase, next checkpoint, speed, splits), the phase
+ * callouts (a big banner for each phase of the course: src/race/phases.ts), the off-course / wrong-way warning,
+ * the lobby panel (time trial, create /
  * join / start / leave, open races, leaderboard) and the results card. Styles are injected once from here; the look
  * (panels, buttons, labels) comes from the shared theme classes in src/ui/theme.css.
  */
@@ -10,12 +12,42 @@ import { fmtTime, type LeaderEntry, type Race, type Racer } from './core';
 const CSS = `
 #race-hud { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 18; pointer-events: none;
   display: flex; gap: 8px; align-items: stretch; }
-#race-hud[hidden], #race-count[hidden], #race-splits[hidden], #race-lobby[hidden], #race-toast[hidden] { display: none; }
+#race-hud[hidden], #race-count[hidden], #race-splits[hidden], #race-lobby[hidden], #race-toast[hidden], #race-callout[hidden], #race-warn[hidden] { display: none; }
 #race-hud .rh-box { padding: 4px 12px 2px; min-width: 70px; text-align: center; }
 #race-hud .rh-k { display: block; color: var(--ui-dim); font-size: var(--ui-fs-sm); line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
 #race-hud .rh-v { display: block; font-size: 28px; line-height: 1; color: var(--ui-bright); }
 #race-hud .rh-timer .rh-v { font-size: 34px; min-width: 128px; color: var(--ui-key); }
-#race-hud .rh-sect .rh-v { font-size: 20px; padding-top: 6px; }
+#race-hud .rh-sect .rh-v, #race-hud .rh-next .rh-v { font-size: 20px; padding-top: 6px; }
+#race-hud .rh-sect { min-width: 104px; }
+#race-hud .rh-sect[data-kind=push] .rh-v { color: var(--ui-key); }
+#race-hud .rh-sect[data-kind=roll] .rh-v { color: var(--ui-warn); }
+#race-hud .rh-sect[data-kind=end] .rh-v { color: var(--ui-good); }
+#race-hud .rh-next { min-width: 92px; }
+#race-hud .rh-next[hidden] { display: none; }
+/* under the HUD and the warning, above the horizon of the low chase camera, where the chevrons run */
+#race-callout { position: fixed; left: 50%; top: 118px; transform: translateX(-50%); z-index: 19; pointer-events: none;
+  display: grid; justify-items: center; gap: 6px; text-align: center; white-space: nowrap; }
+#race-callout .rc-bar { width: min(480px, 56vw); height: 3px; background: var(--ui-accent); box-shadow: 0 0 12px rgba(255, 43, 71, .7); }
+#race-callout .rc-title { font: 400 clamp(48px, 8vw, 104px)/.86 var(--ui-font); color: var(--ui-bright); letter-spacing: .06em;
+  text-shadow: 0 0 24px rgba(196, 18, 48, .9), 5px 5px 0 #4a0610; }
+#race-callout .rc-sub { font-size: clamp(19px, 2.3vw, 28px); padding: 2px 14px; color: var(--ui-key); }
+#race-callout .rc-sub[hidden] { display: none; }
+#race-callout[data-kind=roll] .rc-title { color: #fff4d6; }
+#race-callout[data-kind=end] .rc-title { color: #ffe066; }
+#race-callout[data-kind=bad] .rc-title { color: var(--ui-bad); }
+#race-callout.in .rc-title { animation: rc-in .2s cubic-bezier(.2, .9, .3, 1.2) both; }
+#race-callout.in .rc-bar { animation: rc-wipe .24s ease-out both; }
+#race-callout.in .rc-sub { animation: rc-up .2s .08s ease-out both; }
+#race-callout.out { animation: rc-out .22s ease-in forwards; }
+@keyframes rc-in { from { opacity: 0; transform: scale(1.35); letter-spacing: .3em; } to { opacity: 1; transform: none; } }
+@keyframes rc-wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rc-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes rc-out { to { opacity: 0; transform: translate(-50%, -10px); } }
+#race-warn { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 19; pointer-events: none; font-size: 22px;
+  color: var(--ui-bad); border-color: var(--ui-bad); white-space: nowrap; animation: rw-blink 1s steps(2, jump-none) infinite; }
+#race-warn b { font-weight: 400; color: var(--ui-bright); letter-spacing: .08em; margin-right: 8px; }
+@keyframes rw-blink { 50% { border-color: var(--ui-line); } }
+@media (prefers-reduced-motion: reduce) { #race-callout.in .rc-title, #race-callout.in .rc-bar, #race-callout.in .rc-sub, #race-callout.out, #race-warn { animation: none; } }
 #race-count { position: fixed; inset: 0; display: grid; place-items: center; z-index: 19; pointer-events: none;
   font: 400 min(30vw, 240px)/1 var(--ui-font); color: #fff; text-shadow: 0 0 24px rgba(196,18,48,.9), 6px 6px 0 #4a0610; }
 #race-count.go { color: #ffe066; }
@@ -50,6 +82,9 @@ const CSS = `
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+export type CalloutKind = 'push' | 'roll' | 'end' | 'bad';
+export interface Callout { title: string; sub: string; kind: CalloutKind }
+
 export interface SplitRow { name: string; ms: number | null; delta?: number | null }
 export interface LobbyView {
   online: boolean;
@@ -79,8 +114,18 @@ export class RaceHud {
   private readonly splits: HTMLElement;
   private readonly lobby: HTMLElement;
   private readonly toastEl: HTMLElement;
+  private readonly next: HTMLElement;
+  private readonly nextK: HTMLElement;
+  private readonly nextV: HTMLElement;
+  private readonly calloutEl: HTMLElement;
+  private readonly warnEl: HTMLElement;
   private toastTimer = 0;
-  private last = { timer: '', pos: '', sect: '', speed: '', count: '' };
+  private last = { timer: '', pos: '', sect: '', speed: '', count: '', nextK: '', nextV: '', warn: '' };
+  /** when the callout on screen ends (the caller's clock, ms; -1 = none) */
+  private calloutEnd = -1;
+  private calloutOut = false;
+  /** callouts shown so far (newest last) with the caller's clock: for probes and tests */
+  readonly calloutLog: (Callout & { at: number })[] = [];
 
   constructor(actions: LobbyActions) {
     if (!document.getElementById('race-style')) {
@@ -100,16 +145,24 @@ export class RaceHud {
     this.root = el('race-hud', `
       <div class="ui-panel rh-box rh-pos"><span class="rh-k">pos</span><span class="rh-v">-</span></div>
       <div class="ui-panel rh-box rh-timer"><span class="rh-k">time</span><span class="rh-v">0:00.00</span></div>
-      <div class="ui-panel rh-box rh-sect"><span class="rh-k">section</span><span class="rh-v">-</span></div>
+      <div class="ui-panel rh-box rh-sect"><span class="rh-k">phase</span><span class="rh-v">-</span></div>
+      <div class="ui-panel rh-box rh-next"><span class="rh-k">next</span><span class="rh-v">-</span></div>
       <div class="ui-panel rh-box rh-speed"><span class="rh-k">mph</span><span class="rh-v">0</span></div>`);
     this.pos = this.root.querySelector('.rh-pos .rh-v')!;
     this.timer = this.root.querySelector('.rh-timer .rh-v')!;
     this.sect = this.root.querySelector('.rh-sect .rh-v')!;
     this.speed = this.root.querySelector('.rh-speed .rh-v')!;
+    this.next = this.root.querySelector('.rh-next')!;
+    this.nextK = this.next.querySelector('.rh-k')!;
+    this.nextV = this.next.querySelector('.rh-v')!;
     this.count = el('race-count');
     this.splits = el('race-splits');
     this.lobby = el('race-lobby');
     this.toastEl = el('race-toast');
+    this.calloutEl = el('race-callout', '<div class="rc-bar"></div><div class="rc-title"></div><div class="ui-panel ui-toast rc-sub"></div>');
+    this.calloutEl.setAttribute('role', 'status');
+    this.warnEl = el('race-warn');
+    this.warnEl.className = 'ui-panel ui-toast';
     this.splits.className = 'ui-panel';
     this.lobby.className = 'ui-panel solid';
     this.toastEl.className = 'ui-panel ui-toast';
@@ -131,11 +184,87 @@ export class RaceHud {
   showHud(on: boolean) {
     this.root.hidden = !on;
     this.splits.hidden = !on;
+    if (!on) this.setWarning(null);
   }
 
   setTimer(ms: number | null) { this.set('timer', this.timer, fmtTime(ms)); }
   setPosition(p: number, of: number) { this.set('pos', this.pos, of > 1 ? `${p}/${of}` : 'TT'); }
   setSection(name: string) { this.set('sect', this.sect, name); }
+  /** the phase box: its label, tinted by kind (pushed, rolling, at the end) */
+  setPhase(label: string, kind: 'push' | 'roll' | 'end' | null) {
+    this.set('sect', this.sect, label);
+    const k = kind ?? '';
+    const box = this.sect.parentElement!;
+    if (box.dataset.kind !== k) {
+      box.dataset.kind = k;
+      (box.firstElementChild as HTMLElement).textContent = kind === 'push' ? 'phase | pushed' : kind === 'roll' ? 'phase | rolling' : 'phase';
+    }
+  }
+  /** the next checkpoint and how far along the course it is; null hides the box */
+  setNext(name: string | null, metres = 0) {
+    this.next.hidden = name == null;
+    if (name == null) return;
+    this.set('nextK', this.nextK, `next | ${name}`);
+    this.set('nextV', this.nextV, `${Math.max(0, Math.round(metres))} m`);
+  }
+
+  /**
+   * Big centred banner for a phase change: animates in, holds, and animates out at `now + ms` (the caller's
+   * clock, advanced by tickCallout). A new callout replaces the one on screen.
+   */
+  callout(c: Callout, now: number, ms = 1800) {
+    this.calloutLog.push({ ...c, at: now });
+    if (this.calloutLog.length > 64) this.calloutLog.shift();
+    const el = this.calloutEl;
+    el.dataset.kind = c.kind;
+    (el.querySelector('.rc-title') as HTMLElement).textContent = c.title;
+    const sub = el.querySelector('.rc-sub') as HTMLElement;
+    sub.textContent = c.sub;
+    sub.hidden = !c.sub;
+    el.classList.remove('in', 'out');
+    el.hidden = false;
+    void el.offsetWidth; // restart the animation
+    el.classList.add('in');
+    this.calloutEnd = now + ms;
+    this.calloutOut = false;
+  }
+
+  /** run the callout's out animation and hide it when its time is up (the caller's clock, ms) */
+  tickCallout(now: number) {
+    if (this.calloutEnd < 0) return;
+    if (!this.calloutOut && now >= this.calloutEnd - 220) {
+      this.calloutOut = true;
+      this.calloutEl.classList.remove('in');
+      this.calloutEl.classList.add('out');
+    }
+    if (now >= this.calloutEnd) {
+      this.calloutEl.hidden = true;
+      this.calloutEl.classList.remove('out');
+      this.calloutEnd = -1;
+    }
+  }
+
+  /** take the callout off the screen now (e.g. when the clock it was timed on goes away) */
+  clearCallout() {
+    this.calloutEl.hidden = true;
+    this.calloutEl.classList.remove('in', 'out');
+    this.calloutEnd = -1;
+  }
+
+  /** the title of the callout on screen, or null */
+  get calloutShown(): string | null { return this.calloutEl.hidden ? null : this.calloutEl.querySelector('.rc-title')!.textContent; }
+
+  /** the small warning under the HUD (off course, wrong way); null hides it */
+  setWarning(title: string | null, text = '') {
+    const key = title == null ? '' : `${title}|${text}`;
+    if (key === this.last.warn) return;
+    this.last.warn = key;
+    this.warnEl.hidden = title == null;
+    if (title != null) this.warnEl.innerHTML = `<b>${esc(title)}</b>${esc(text)}`;
+  }
+
+  /** the warning on screen, or null */
+  get warning(): string | null { return this.warnEl.hidden ? null : this.warnEl.textContent; }
   setSpeed(ms: number) { this.set('speed', this.speed, String(Math.round(Math.max(0, ms) * 2.23694))); }
 
   /** big centre text: 5..1, GO, or null to hide */
@@ -196,7 +325,7 @@ export class RaceHud {
   }
 
   dispose() {
-    for (const e of [this.root, this.count, this.splits, this.lobby, this.toastEl]) e.remove();
+    for (const e of [this.root, this.count, this.splits, this.lobby, this.toastEl, this.calloutEl, this.warnEl]) e.remove();
   }
 
   private set(k: keyof RaceHud['last'], el: HTMLElement, text: string) {

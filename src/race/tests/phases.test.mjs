@@ -1,0 +1,111 @@
+// Race phases and callouts (src/race/phases.ts), Node >= 22.18, no dependencies:
+//   node --test src/race/tests/phases.test.mjs
+// 1. the phase list comes from the course definition, in race order, with the Chute's turn-in before its apex
+// 2. a bot time trial over the course profile at 1/60 s: every phase begins exactly once, within a step of its
+//    boundary (+ the hysteresis), in order
+// 3. jitter: progress oscillating around each boundary (checkpoint noise, rolling back) never fires a phase twice
+// 4. a detour far off the line fires nothing until the racer is back; then the missed phases follow in order
+// 5. the guide's chevrons stay inside the kerb-free corridor (COURSE_KERB_FREE) on the whole course
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { Course, COURSE_KERB_FREE } from '../core.ts';
+import { PhaseTracker, racePhases, chuteTurnIn, FINAL_PUSH, PHASE_HYSTERESIS, PHASE_NEAR } from '../phases.ts';
+import { BuggySim, BotDriver, PUSHER } from '../physics.ts';
+
+const course = new Course(JSON.parse(readFileSync(new URL('../../../data/race/course.json', import.meta.url), 'utf8')));
+const phases = racePhases(course);
+
+function profileGround() {
+  let hint = -1;
+  return (x, y) => {
+    const p = course.project(x, y, hint, 40);
+    hint = p.s;
+    return course.sample(p.s).z;
+  };
+}
+
+test('phase list: from the course data, in race order', () => {
+  assert.deepEqual(phases.map((p) => p.id), ['hill1', 'hill2', 'freeroll', 'chuteflag', 'chute', 'rollout', 'hill3', 'hill4', 'hill5', 'final']);
+  assert.deepEqual(phases.map((p) => p.title), ['START', 'HILL 2', 'FREE ROLL', 'CHUTE AHEAD', 'THE CHUTE', 'ROLLOUT', 'HILL 3', 'HILL 4', 'HILL 5', 'FINAL PUSH']);
+  const sec = (id) => course.data.sections.find((s) => s.id === id);
+  for (const id of ['hill2', 'freeroll', 'hill3', 'hill4', 'hill5']) assert.equal(phases.find((p) => p.id === id).at, sec(id).from, id);
+  assert.equal(phases.find((p) => p.id === 'chuteflag').at, course.data.chute.flag);
+  assert.equal(phases.find((p) => p.id === 'rollout').at, course.data.chute.window0);
+  const fin = phases.find((p) => p.id === 'final');
+  assert.equal(fin.at, course.finish - FINAL_PUSH);
+  assert.ok(fin.at > course.data.sections.find((s) => s.id === 'hill5').from, 'the final push is the end of Hill 5');
+  const turnIn = chuteTurnIn(course);
+  assert.ok(turnIn > course.data.chute.flag && turnIn < course.data.chute.apex, `turn-in ${turnIn}`);
+  assert.ok(course.data.chute.apex - turnIn < 30, `turn-in ${turnIn} is near the apex ${course.data.chute.apex}`);
+  // the Chute is a right turn (negative curvature) at the apex
+  assert.ok(course.curvature(course.data.chute.apex) < -0.02);
+  for (let i = 1; i < phases.length; i++) assert.ok(phases[i].at > phases[i - 1].at);
+});
+
+test('bot time trial: each phase begins once, at its boundary, in order', () => {
+  const dt = 1 / 60;
+  const b = new BuggySim(profileGround());
+  const slot = course.gridSlot(0);
+  b.place(slot.x, slot.y, slot.heading);
+  const bot = new BotDriver(course, 0);
+  const tr = new PhaseTracker(phases);
+  const fired = [];
+  let t = 0, s = slot.s, maxStep = 0;
+  tr.go();
+  fired.push({ id: tr.current.id, s });
+  while (t < 400 && s < course.finish + 2) {
+    const inp = bot.drive(b);
+    if (bot.s < course.start + 1) inp.push = Math.max(inp.push, PUSHER.force);
+    b.step(dt, inp);
+    t += dt;
+    const pr = course.project(b.x, b.y, s);
+    maxStep = Math.max(maxStep, pr.s - s);
+    s = pr.s;
+    for (const ph of tr.update(s, pr.d - course.sample(s).w / 2)) fired.push({ id: ph.id, s });
+  }
+  assert.ok(s >= course.finish, `reached the finish (s ${s.toFixed(1)} after ${t.toFixed(1)} s)`);
+  assert.deepEqual(fired.map((f) => f.id), phases.map((p) => p.id), 'every phase once, in order');
+  for (const f of fired.slice(1)) {
+    const at = phases.find((p) => p.id === f.id).at;
+    assert.ok(f.s >= at + PHASE_HYSTERESIS && f.s <= at + PHASE_HYSTERESIS + maxStep + 1e-6, `${f.id} at ${f.s.toFixed(2)} (boundary ${at})`);
+  }
+});
+
+test('jitter around every boundary fires each phase once', () => {
+  const tr = new PhaseTracker(phases);
+  tr.go();
+  const fired = [];
+  for (const ph of phases.slice(1)) {
+    // creep up to the boundary, then wobble ±3 m around it (and over the hysteresis) a few dozen times
+    for (let k = 0; k < 40; k++) {
+      const s = ph.at + Math.sin(k * 1.7) * 3 + (k > 20 ? PHASE_HYSTERESIS : 0);
+      for (const f of tr.update(s, 0)) fired.push(f.id);
+    }
+    // and roll back 15 m and forward again
+    for (const s of [ph.at - 15, ph.at + 5]) for (const f of tr.update(s, 0)) fired.push(f.id);
+  }
+  assert.deepEqual(fired, phases.slice(1).map((p) => p.id));
+});
+
+test('off the course: nothing fires until back near the line, then the missed phases in order', () => {
+  const tr = new PhaseTracker(phases);
+  tr.go();
+  assert.deepEqual(tr.update(300, PHASE_NEAR + 5), [], 'far off the road');
+  assert.deepEqual(tr.update(300, 0).map((p) => p.id), ['hill2', 'freeroll']);
+  assert.equal(tr.current.id, 'freeroll');
+  // before the go nothing fires
+  const t2 = new PhaseTracker(phases);
+  assert.deepEqual(t2.update(500, 0), []);
+  t2.seek(900);
+  assert.equal(t2.current.id, 'chute');
+});
+
+test('chevrons follow the line inside the kerb-free corridor', async () => {
+  const { CHEVRON_HALF_WIDTH } = await import('../guide.ts');
+  // the chevrons are centred on the line: their arms reach CHEVRON_HALF_WIDTH to each side
+  assert.ok(CHEVRON_HALF_WIDTH < COURSE_KERB_FREE, `${CHEVRON_HALF_WIDTH} m arms inside the ${COURSE_KERB_FREE} m corridor`);
+  let minW = Infinity;
+  for (let s = course.start; s <= course.finish; s += 1) minW = Math.min(minW, course.sample(s).w);
+  assert.ok(CHEVRON_HALF_WIDTH < minW / 2, `inside the narrowest road (${minW} m)`);
+});

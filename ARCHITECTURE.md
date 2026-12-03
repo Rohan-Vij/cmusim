@@ -80,6 +80,8 @@ Shell and data
   rendered once into an offscreen canvas in idle slices after load; per frame it blits around the player and draws the
   markers (player arrow, other players from a `PlayersSource`, landmark labels), skipping frames where nothing moved.
   North-up or rotate-with-player (stored locally); `=` / `-` zoom. Styles: the `/* minimap */` section of `src/style.css`.
+  `setCourse(MapCourse | null)` overlays a course (line + start / finish / next marks): mode 'race' on both maps,
+  'faint' as a dashed line on the full map only (race mode sets it, `src/race/session.ts`).
 - `src/ui/panels.ts`: registry of open UI panels that take the mouse (weather T, race lobby R, full map M, feedback G). While any is open, a pointer unlock is not a pause (main.ts keeps the pause screen hidden); when the last closes, main.ts re-locks the pointer.
 - `src/ui/theme.css`: the in-game UI theme, imported first by `src/style.css`. Design tokens taken from the minimap and full
   map (`--ui-font` VT323, `--ui-bg` near-black red panel, `--ui-line` CMU red hairline, `--ui-key` / `--ui-dim` / `--ui-hot`
@@ -272,7 +274,7 @@ Multiplayer (its own chunk, imported by `src/main.ts` only when a server is conf
   site's `wrangler.jsonc`, `wrangler.dev.jsonc`, `public/_headers`) is in docs/DEPLOY.md.
 
 Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
-- `src/race/index.ts`: `installRace(app, {shared, players, spawnBuggy, name})` → `{course, markers, controller,
+- `src/race/index.ts`: `installRace(app, {shared, players, spawnBuggy, name})` → `{course, markers, guide, controller,
   update(dt), showLine(on), botTimeTrial()}`; the course comes from `data/race/course.json` (built by
   `data/race/build_course.py` from OSM ways + the DEM; sources in `data/race/NOTES.md`).
 - `src/race/core.ts`: pure, dependency-free and Node-importable: `Course` (centre line, widths, sections, checkpoint
@@ -283,8 +285,23 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
 - `src/race/physics.ts`: pure: `BuggySim` (stand-in gravity-roll buggy), the virtual pushers on the hills
   (`pusherForce`) and `BotDriver` / `runBot` (deterministic test driver).
 - `src/race/session.ts`: `RaceController`: lobby actions, start grid, countdown hold, checkpoint reporting, HUD,
-  chase camera for the stand-in buggy, `botTimeTrial()`. `src/race/localShared.ts`: `LocalRaceStore`, the offline
-  'race' store (same rules, leaderboard in localStorage). `src/race/hud.ts`: lobby, HUD, splits, countdown (DOM).
+  chase camera for the stand-in buggy, `botTimeTrial({ onStep })`, `debugPlace(s, …)` (test hook). It also runs the
+  racer's guidance, online and offline alike: a callout per phase change, the phase and next checkpoint in the HUD,
+  the off-course / wrong-way warning (hysteresis; the pushers don't push a buggy pointed backwards), the guide
+  below, and the course on the maps through `minimap.setCourse` (looked up as `window.cmusim.minimap`; a faint
+  line on the full map outside races). `src/race/localShared.ts`: `LocalRaceStore`, the offline 'race' store (same
+  rules, leaderboard in localStorage). `src/race/hud.ts`: lobby, HUD, splits, countdown, the callout banner and
+  the warning (DOM; its CSS is injected from there and uses the `src/ui/theme.css` tokens).
+- `src/race/phases.ts`: pure: `racePhases(course)` (START = Hill 1 at the go signal, Hill 2, the free roll, the
+  Chute's flagger, its turn-in (`chuteTurnIn`), the rollout from Window 0, Hills 3-5, the final push `FINAL_PUSH` m
+  before the finish; all from the course data) and `PhaseTracker` (forward only, each phase once per run,
+  `PHASE_HYSTERESIS` m past its boundary and only near the road). Tests: `node --test src/race/tests/phases.test.mjs`
+  (Node), `node src/race/tests/guidance.browser.mjs --port 5173` (the real app on a dev server: a stepped bot time
+  trial, the warnings, a two-client race).
+- `src/race/guide.ts`: `buildGuide(course, ground)`: chevrons standing on the racing line 6-120 m ahead (~1 m
+  tall and tilted, since the chase camera rides ~1 m up where flat paint is edge-on; instanced, draped, fading with distance, amber in hard bends, inside the kerb-free corridor) and the next checkpoint lit (posts, a bar
+  and a floating arrow); one unlit transparent program compiled in the warm-up, hidden outside races (group
+  `race-guide`).
 - `src/race/markers.ts`: start / finish gantries with banners, painted lines, gate cones, Chute hay bales and
   barriers (group `race`; one instanced draw per 64 m cell, shared landscape program).
   `src/race/mockBuggy.ts`: the stand-in buggy mesh and handle (only when no `spawnBuggy` is given; the app always

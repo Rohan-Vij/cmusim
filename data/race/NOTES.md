@@ -49,6 +49,14 @@ west side, right at the Chute onto Frew St and east along Porter, Baker and Hunt
 - **Height**: bilinear from the USGS 3DEP 0.5 m OPR DEM tiles (2024). The runtime drapes everything on the
   terrain with `heightAt()`; `z` in the file is for checks and Node tests.
 
+## Race phases (callouts)
+
+The in-race callouts (`src/race/phases.ts`) use these boundaries as they are: `sections` hill1..hill5 and
+freeroll (`from`), `chute.flag` (CHUTE AHEAD), `chute.window0` (ROLLOUT). Two are derived: the Chute's turn-in,
+where the centre line starts bending into `chute.apex` (curvature over 1/100 m): s = 849, 19 m before the apex;
+and FINAL PUSH, 60 m before the finish line (s = 1331, with the finish gantry in plain view). START (Hill 1) is
+called at the go signal; FINISH, DNF and DSQ come from the race state.
+
 ## Check against the published figures
 
 | | built | published |

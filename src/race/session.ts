@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { Course, fmtTime, RACE, standings, type Race, type RaceOp, type RaceState } from './core';
+import type { MapCourse } from '../ui/minimap';
 import type { BuggyHandle, PlayersSource, SharedStateClient, SpawnBuggy } from './contracts';
-import { RaceHud, type SplitRow } from './hud';
+import type { CourseGuide } from './guide';
+import { RaceHud, type Callout, type SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
+import { PhaseTracker, racePhases, type RacePhase } from './phases';
 import { BotDriver, PUSHER, pusherForce, type BuggyInput } from './physics';
 
 /**
@@ -11,7 +14,21 @@ import { BotDriver, PUSHER, pusherForce, type BuggyInput } from './physics';
  * start grid, holds it through the countdown, tracks checkpoint crossings and reports them, and drives the HUD.
  * Timing shown while racing is local; the splits, finish times and order that count are the server's (the
  * state's), which every client renders the same way.
+ *
+ * Guidance, the same online and offline (it follows the local racer only): a callout banner at every phase change
+ * (src/race/phases.ts; the start after the GO, then each hill hand-off, the free roll, the Chute's flag and turn-in,
+ * the rollout, Hills 3-5, the final push, and the finish, DNF or DSQ), the phase and the next checkpoint in the HUD, the chevrons
+ * and the lit next gate on the road (src/race/guide.ts), an off-course / wrong-way warning (with hysteresis; the
+ * pushers don't push a buggy going the wrong way), and the course on the minimap and full map through the minimap's
+ * setCourse (found as window.cmusim.minimap once it installs; outside a race only a faint line on the full map).
  */
+
+/** Off course: this far beyond the road edge (m) for WARN_ON s; cleared back within WARN_OFF_NEAR m for WARN_OFF s. */
+const OFF_COURSE = 5, WARN_OFF_NEAR = 2.5;
+/** Wrong way: travel (or facing, when nearly stopped) against the course, cos < WRONG_DOT; cleared at cos > RIGHT_DOT. */
+const WRONG_DOT = -0.35, RIGHT_DOT = 0.2;
+const WARN_ON = 0.6, WARN_OFF = 0.4;
+const CALLOUT_MS = 1800;
 
 export interface RaceApp {
   scene: THREE.Scene;
@@ -74,8 +91,25 @@ export class RaceController {
   private readonly camPos = new THREE.Vector3();
   private readonly tmpV = new THREE.Vector3();
 
+  /** the phases of the course and the local racer's place in them */
+  readonly tracker: PhaseTracker;
+  /** phase changes of the current run, where (s, m) and when (ms after the go, local clock): tests and probes */
+  readonly phaseLog: { id: string; s: number; ms: number }[] = [];
+  /** how long a callout stays up (ms) */
+  calloutMs = CALLOUT_MS;
+  private pendingStart: RacePhase | null = null;
+  private guide: CourseGuide | null = null;
+  private wrongWay = false;
+  private offCourse = false;
+  private wrongT = 0;
+  private offT = 0;
+  private map: { setCourse(c: MapCourse | null): void } | null = null;
+  private mapKey = '';
+  private mapLine: Float32Array | null = null;
+
   constructor(private readonly app: RaceApp, course: Course, opts: RaceOptions = {}) {
     this.course = course;
+    this.tracker = new PhaseTracker(racePhases(course));
     this.local = new LocalRaceStore(course, () => this.now());
     this.shared = opts.shared ?? null;
     this.players = opts.players ?? null;
@@ -185,7 +219,10 @@ export class RaceController {
   }
 
   leave() {
+    const racing = this.phase === 'racing';
     if (this.raceId) { this.left.add(this.raceId); this.send({ t: 'leave', race: this.raceId }); }
+    // (offline the store already answered with the DNF, and onState announced it)
+    if (racing && this.phase === 'racing') this.announce({ title: 'DNF', sub: 'left the race', kind: 'bad' });
     this.endRun();
     this.raceId = null;
     this.renderLobby(this.hud.lobbyOpen);
@@ -221,7 +258,8 @@ export class RaceController {
     if (r && mine?.status === 'racing' && !this.left.has(r.id) && (r.status === 'countdown' || r.status === 'running') && this.phase === 'idle') this.toGrid(r);
     if (r && this.phase !== 'idle') {
       const me = r.racers.find((x) => x.id === this.me);
-      if (me && me.status === 'dsq' && this.phase !== 'done') { this.hud.toast(`Disqualified: ${me.reason ?? ''}`, 4000); this.finishRun(); }
+      if (me && me.status === 'dsq' && this.phase !== 'done') { this.announce({ title: 'DSQ', sub: me.reason ?? 'disqualified', kind: 'bad' }, 3000); this.finishRun(); }
+      if (me && me.status === 'dnf' && this.phase === 'racing') { this.announce({ title: 'DNF', sub: me.reason ?? 'did not finish', kind: 'bad' }, 3000); this.finishRun(); }
       if (me && me.status === 'finished' && this.phase === 'racing') this.finishRun();
     }
     this.renderLobby(this.hud.lobbyOpen);
@@ -258,19 +296,79 @@ export class RaceController {
     this.camPos.set(0, 0, 0);
     this.hud.showLobby(null);
     this.hud.showHud(true);
-    this.hud.setSection('Start');
+    this.hud.setPhase('On the grid', null);
+    this.tracker.reset();
+    this.phaseLog.length = 0;
+    this.pendingStart = null;
+    this.wrongWay = this.offCourse = false;
+    this.wrongT = this.offT = 0;
+    this.guide?.setVisible(true);
   }
 
   private finishRun() {
     this.phase = 'done';
-    this.doneAt = this.virtual ?? performance.now();
+    this.doneAt = this.clock();
+    this.pendingStart = null;
+    this.guide?.setVisible(false);
+    this.hud.setWarning(null);
+    this.hud.setNext(null);
     const race = this.myRace();
     const me = race?.racers.find((x) => x.id === this.me);
     if (me?.status === 'finished' && me.finishMs != null) {
       const pos = race ? standings(race).findIndex((x) => x.id === this.me) + 1 : 1;
-      this.hud.toast(`Finished ${fmtTime(me.finishMs)}${race && race.racers.length > 1 ? ` | P${pos}` : ''}`, 5000);
+      this.hud.setPhase('Finish', 'end');
+      this.phaseLog.push({ id: 'finish', s: this.s, ms: this.clock() - this.goLocal });
+      this.announce({ title: 'FINISH', sub: `${fmtTime(me.finishMs)}${race && race.racers.length > 1 ? ` | P${pos} of ${race.racers.length}` : ' | time trial'}`, kind: 'end' }, 3000);
       this.saveBest(me.splits, me.finishMs);
+    } else if (me?.status === 'dsq' || me?.status === 'dnf') this.hud.setPhase(me.status.toUpperCase(), null);
+  }
+
+  /** the clock callouts and the run use: virtual in stepped tests, else performance.now() (ms) */
+  private clock(): number { return this.virtual ?? performance.now(); }
+
+  /** A callout banner now (replacing the one on screen). */
+  private announce(c: Callout, ms = this.calloutMs) {
+    this.hud.callout(c, this.clock(), Math.max(ms, this.calloutMs));
+  }
+
+  private announcePhase(ph: RacePhase) {
+    this.phaseLog.push({ id: ph.id, s: Math.round(this.s * 10) / 10, ms: Math.round(this.clock() - this.goLocal) });
+    this.announce({ title: ph.title, sub: ph.sub, kind: ph.kind === 'end' ? 'end' : ph.kind });
+  }
+
+  /** The in-world guide (chevrons and the next gate; src/race/index.ts builds it). */
+  setGuide(g: CourseGuide | null) {
+    this.guide = g;
+    g?.setVisible(this.phase === 'grid' || this.phase === 'racing');
+  }
+
+  /**
+   * The course on the minimap / full map: bold with start, finish and the next checkpoint during a run, a faint
+   * line on the full map otherwise. The minimap is its own chunk and installs after the race: looked up until found.
+   */
+  private syncMap() {
+    if (!this.map) {
+      const m = (globalThis as { cmusim?: { minimap?: { setCourse?: unknown } } }).cmusim?.minimap;
+      if (!m || typeof m.setCourse !== 'function') return;
+      this.map = m as { setCourse(c: MapCourse | null): void };
+      this.mapKey = '';
     }
+    const racing = this.phase !== 'idle';
+    const gate = racing && this.phase !== 'done' ? this.course.gates[this.next] : undefined;
+    const key = racing ? `race:${gate?.id ?? '-'}` : 'faint';
+    if (key === this.mapKey) return;
+    this.mapKey = key;
+    if (!this.mapLine) {
+      const c = this.course, pts: number[] = [];
+      for (let s = c.start; s < c.finish; s += 4) { const p = c.sample(s); pts.push(p.x, p.y); }
+      const f = c.sample(c.finish);
+      pts.push(f.x, f.y);
+      this.mapLine = new Float32Array(pts);
+    }
+    const st = this.course.sample(this.course.start), fin = this.course.sample(this.course.finish);
+    const marks: NonNullable<MapCourse['marks']> = [{ x: st.x, y: st.y, kind: 'start', label: racing ? 'START' : undefined }, { x: fin.x, y: fin.y, kind: 'finish', label: racing ? 'FINISH' : undefined }];
+    if (gate && gate.i > 0 && gate.i < this.course.gates.length - 1) marks.push({ x: gate.x, y: gate.y, kind: 'next', label: gate.name });
+    this.map.setCourse({ line: this.mapLine, mode: racing ? 'race' : 'faint', marks: racing ? marks : [] });
   }
 
   /** Back to walking: buggy removed, the player standing beside where it stopped. */
@@ -285,6 +383,8 @@ export class RaceController {
       p.spawn(c.x - c.ty * off, c.y + c.tx * off, (Math.atan2(c.tx, c.ty) * 180) / Math.PI);
     }
     this.phase = 'idle';
+    this.pendingStart = null;
+    this.guide?.setVisible(false);
     this.hud.showHud(false);
     this.hud.setCountdown(null);
   }
@@ -302,22 +402,54 @@ export class RaceController {
     this.mock = null;
   }
 
-  /** local (x, y) of the buggy */
-  private pose(): { x: number; y: number; v: number } | null {
+  /** local (x, y) of the buggy, its speed, and the direction it travels (or faces, nearly stopped) */
+  private pose(): { x: number; y: number; v: number; dx: number; dy: number; fx: number; fy: number } | null {
     const b = this.buggy;
     if (!b) return null;
     const st = b.getState?.();
     const p = st?.position ?? b.object?.position;
     if (!p) return null;
     const v = st?.speed ?? (st?.velocity ? Math.hypot(st.velocity.x, st.velocity.z) : 0);
-    return { x: p.x, y: -p.z, v };
+    // facing (local x, y)
+    let fx = 0, fy = 0;
+    if (this.mock) { fx = Math.sin(this.mock.sim.heading); fy = Math.cos(this.mock.sim.heading); }
+    else if (b.object) {
+      // the real buggy's nose is its -Z (src/vehicles/physics.ts)
+      const f = this.tmpV.set(0, 0, -1).applyQuaternion(b.object.quaternion);
+      const l = Math.hypot(f.x, f.z) || 1;
+      fx = f.x / l; fy = -f.z / l;
+    }
+    // travelling: the velocity, else (nearly stopped) the facing
+    const vh = st?.velocity ? Math.hypot(st.velocity.x, st.velocity.z) : 0;
+    const dx = vh > 1.2 ? st!.velocity!.x / vh : fx, dy = vh > 1.2 ? -st!.velocity!.z / vh : fy;
+    return { x: p.x, y: -p.z, v, dx, dy, fx, fy };
   }
+
+  /** Off-course and wrong-way warnings, with hysteresis (on after WARN_ON s, off after WARN_OFF s). */
+  private warnings(dt: number, cur: { dx: number; dy: number }, off: number, d: number, lat: number) {
+    const c = this.course.sample(this.s);
+    const dot = cur.dx * c.tx + cur.dy * c.ty;
+    const moving = cur.dx !== 0 || cur.dy !== 0;
+    if (!this.wrongWay) { this.wrongT = moving && dot < WRONG_DOT ? this.wrongT + dt : 0; if (this.wrongT >= WARN_ON) { this.wrongWay = true; this.wrongT = 0; } }
+    else { this.wrongT = dot > RIGHT_DOT ? this.wrongT + dt : 0; if (this.wrongT >= WARN_OFF) { this.wrongWay = false; this.wrongT = 0; } }
+    if (!this.offCourse) { this.offT = off > OFF_COURSE ? this.offT + dt : 0; if (this.offT >= WARN_ON) { this.offCourse = true; this.offT = 0; } }
+    else { this.offT = off < WARN_OFF_NEAR ? this.offT + dt : 0; if (this.offT >= WARN_OFF) { this.offCourse = false; this.offT = 0; } }
+    // lat > 0: left of the line (facing along the course), so the line is to the right
+    if (this.wrongWay) this.hud.setWarning('WRONG WAY', 'turn around: the course runs the other way');
+    else if (this.offCourse) this.hud.setWarning('OFF COURSE', `the line is ${Math.round(d)} m to your ${lat > 0 ? 'right' : 'left'}`);
+    else this.hud.setWarning(null);
+  }
+
+  /** the warning on screen for probes: 'wrong-way', 'off-course' or null */
+  get warning(): 'wrong-way' | 'off-course' | null { return this.wrongWay ? 'wrong-way' : this.offCourse ? 'off-course' : null; }
 
   /** Per frame, after the player controller (so the chase camera wins). */
   update(dt: number) {
     dt = Math.min(dt, 0.05);
     if (this.online !== this.wasOnline) { this.wasOnline = this.online; this.onState(); }
     if (!this.online) this.local.tick();
+    this.hud.tickCallout(this.clock());
+    this.syncMap();
     if (this.phase === 'idle') return;
     const race = this.myRace();
     const nowS = this.now();
@@ -334,27 +466,42 @@ export class RaceController {
         this.buggy?.hold?.(false);
         this.hud.setCountdown('GO');
         this.goFlash = 1;
+        // Hill 1: called once the GO has cleared the screen
+        this.pendingStart = this.tracker.go();
+        if (this.pendingStart) this.phaseLog.push({ id: this.pendingStart.id, s: Math.round(this.s * 10) / 10, ms: 0 });
       }
     } else if (this.goFlash > 0) {
       this.goFlash -= dt;
-      if (this.goFlash <= 0) this.hud.setCountdown(null);
+      if (this.goFlash <= 0) {
+        this.hud.setCountdown(null);
+        if (this.pendingStart && this.phase === 'racing') this.announce({ title: this.pendingStart.title, sub: this.pendingStart.sub, kind: 'push' });
+        this.pendingStart = null;
+      }
     }
 
     // drive: the stand-in buggy is stepped here (keyboard or bot); a real buggy drives itself and only gets pushed
     const prog = this.s;
     const before = this.pose();
+    // the pushers don't push a buggy pointed back down the course (at once: their push would drive it the wrong way)
+    const t0 = this.course.sample(prog);
+    const backwards = !!before && this.phase === 'racing' && before.fx * t0.tx + before.fy * t0.ty < WRONG_DOT;
     if (this.mock && this.phase !== 'grid') {
       const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog);
       // the Hill 1 pushers launch the buggy from the line
       if (prog < this.course.start + 1) inp.push = Math.max(inp.push, PUSHER.force);
-      if (this.phase === 'done') { inp.push = 0; inp.brake = Math.max(inp.brake, 0.6); }
+      if (this.phase === 'done' || backwards) inp.push = 0;
+      if (this.phase === 'done') inp.brake = Math.max(inp.brake, 0.6);
       this.mock.step(dt, inp);
     } else if (this.buggy && this.phase === 'racing') {
-      this.buggy.push?.(prog < this.course.start + 1 ? PUSHER.force : pusherForce(this.course, prog, before?.v ?? 0));
+      this.buggy.push?.(backwards ? 0 : prog < this.course.start + 1 ? PUSHER.force : pusherForce(this.course, prog, before?.v ?? 0));
     }
     const cur = this.pose();
     if (!cur) return;
-    this.s = this.course.project(cur.x, cur.y, this.s).s;
+    const pr = this.course.project(cur.x, cur.y, this.s);
+    this.s = pr.s;
+    const here = this.course.sample(this.s);
+    /** metres beyond the road edge (negative: on the road) */
+    const off = pr.d - here.w / 2;
 
     // checkpoints, in order; several can fall in one step
     if (this.phase !== 'done') {
@@ -377,8 +524,19 @@ export class RaceController {
     const running = this.phase === 'racing';
     this.hud.setTimer(me?.finishMs != null ? me.finishMs : running ? (this.virtual ?? performance.now()) - this.goLocal : null);
     this.hud.setSpeed(cur.v);
-    const sec = this.course.sectionAt(this.s);
-    this.hud.setSection(this.s < this.course.start ? 'Start' : this.s >= this.course.finish ? 'Finish' : sec?.name ?? '');
+
+    // phases (callouts), warnings, the guide
+    if (running) {
+      for (const ph of this.tracker.update(this.s, off)) this.announcePhase(ph);
+      this.warnings(dt, cur, off, pr.d, pr.lat);
+    }
+    if (this.phase !== 'done') {
+      const ph = this.tracker.current;
+      this.hud.setPhase(ph?.label ?? 'On the grid', ph?.kind === 'end' ? 'end' : ph?.kind ?? null);
+      const g = this.course.gates[this.next];
+      this.hud.setNext(g ? g.name : null, g ? g.s - this.s : 0);
+      this.guide?.update(this.s, g ? this.next : -1, this.clock() / 1000);
+    }
     const order = standings(race, (id) => (id === this.me ? this.s : this.remoteProgress(id)));
     this.hud.setPosition(Math.max(1, order.findIndex((x) => x.id === this.me) + 1), race.racers.length);
     this.renderSplits(me?.splits ?? []);
@@ -455,7 +613,7 @@ export class RaceController {
    * Deterministic offline time trial with the bot driving the stand-in buggy on the real terrain: steps the
    * controller at `dt` on a virtual clock and returns the offline store's (server-rule) result.
    */
-  botTimeTrial(opts: { dt?: number; maxTime?: number } = {}) {
+  botTimeTrial(opts: { dt?: number; maxTime?: number; onStep?: (c: RaceController, step: number) => void } = {}) {
     const dt = opts.dt ?? 1 / 60, maxTime = opts.maxTime ?? 600;
     const saved = { shared: this.shared, spawn: this.spawnBuggy };
     this.shared = null;
@@ -471,6 +629,7 @@ export class RaceController {
         this.virtual += dt * 1000;
         this.update(dt);
         steps++;
+        opts.onStep?.(this, steps);
         if (this.phase === 'done') break;
       }
       const race = this.myRace();
@@ -479,6 +638,7 @@ export class RaceController {
         race: race?.id, status: me?.status, reason: me?.reason ?? null, finishMs: me?.finishMs ?? null, time: fmtTime(me?.finishMs),
         splits: this.course.gates.map((g, i) => ({ id: g.id, ms: me?.splits[i] ?? null })), steps,
         leaderboard: this.state?.leaderboard.slice(0, 3),
+        phases: this.phaseLog.slice(),
       };
     } finally {
       this.bot = null;
@@ -487,10 +647,41 @@ export class RaceController {
       this.endRun();
       this.raceId = null;
       this.virtual = null;
+      // its callout was timed on the virtual clock: don't leave it up on the real one
+      this.hud.clearCallout();
       this.shared = saved.shared;
       this.spawnBuggy = saved.spawn;
       this.attach();
     }
+  }
+
+  /**
+   * Test hook (probes, screenshots): during a run, put the buggy at arc length `s` (`lat` m left of the line,
+   * `reverse` pointing back down the course) and the run's bookkeeping with it: the next checkpoint is the first one
+   * ahead, and the phase is the one before `s` when `announce` (so the next update calls the phase at `s`), else
+   * the one at `s`. Checkpoints jumped over are not reported, so the run can't finish after this.
+   */
+  debugPlace(s: number, opts: { lat?: number; reverse?: boolean; announce?: boolean } = {}) {
+    if (!this.buggy || (this.phase !== 'racing' && this.phase !== 'grid')) return false;
+    const p = this.course.sample(s);
+    const lat = opts.lat ?? 0;
+    const x = p.x - p.ty * lat, y = p.y + p.tx * lat;
+    let heading = (Math.atan2(p.tx, p.ty) * 180) / Math.PI;
+    if (opts.reverse) heading += 180;
+    const at = new THREE.Vector3(x, this.app.terrain.heightAt(x, y), -y);
+    this.buggy.place?.(at, heading);
+    this.s = s;
+    this.prev = { x, y };
+    this.next = this.course.gates.findIndex((g) => g.s > s);
+    if (this.next < 0) this.next = this.course.gates.length;
+    this.tracker.seek(s);
+    if (opts.announce && this.tracker.index > 0) this.tracker.index--;
+    this.pendingStart = null;
+    this.goFlash = 0;
+    this.hud.setCountdown(null);
+    this.wrongWay = this.offCourse = false;
+    this.wrongT = this.offT = 0;
+    return true;
   }
 
   dispose() {

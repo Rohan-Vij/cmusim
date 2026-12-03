@@ -111,6 +111,17 @@ const LS_ZOOM = 'cmusim:minimap:zoom';
 const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
+/**
+ * A course drawn over the maps (race mode sets it through `setCourse`; src/race/session.ts): its centre line, and
+ * marks along it. 'race' draws it on the minimap and the full map; 'faint' only as a thin line on the full map.
+ */
+export interface MapCourse {
+  /** centre line in local metres: x0, y0, x1, y1, ... */
+  line: ArrayLike<number>;
+  mode: 'race' | 'faint';
+  marks?: { x: number; y: number; kind: 'start' | 'finish' | 'next'; label?: string }[];
+}
+
 interface Label { text: string; x: number; y: number; prio: number; kind: 'hero' | 'building' | 'place' | 'road'; angle?: number; size?: number; w?: number }
 interface Hit { b: Building; hero: boolean; minX: number; minY: number; maxX: number; maxY: number; area: number; cx: number; cy: number }
 interface Layer { path: Path2D; fill?: string; stroke?: string; widthM?: number; widthPx?: number; cap?: CanvasLineCap }
@@ -216,7 +227,8 @@ export class Minimap {
   /** CPU time of the last minimap draw (ms), the running max and the number of draws vs. skipped frames */
   readonly perf = { lastMs: 0, maxMs: 0, avgMs: 0, draws: 0, skips: 0 };
   /** state of the last draw, for probes: player in local metres, arrow and map rotation (radians, compass) */
-  readonly drawn = { x: 0, y: 0, arrow: 0, mapRotation: 0, labels: 0, others: 0 };
+  readonly drawn = { x: 0, y: 0, arrow: 0, mapRotation: 0, labels: 0, others: 0, course: 0, fullCourse: 0 };
+  private course: MapCourse | null = null;
 
   // full map state
   private fullOpen = false;
@@ -320,6 +332,13 @@ export class Minimap {
   }
 
   setVisible(on: boolean) { this.root.hidden = !on; this.forceDraw = true; }
+
+  /** A course over the maps (race mode), or null to remove it. Call again when its marks change. */
+  setCourse(c: MapCourse | null) {
+    this.course = c;
+    this.forceDraw = this.dynDirty = true;
+    this.scheduleFull();
+  }
 
   get isFullOpen() { return this.fullOpen; }
 
@@ -759,6 +778,9 @@ export class Minimap {
       return [half + dx * cs - dy * sn, half - (dx * sn + dy * cs)];
     };
 
+    // the race course (under the labels and markers)
+    this.drawn.course = this.course?.mode === 'race' ? this.drawCourse(g, this.course, toScreen, dpr, S, S) : 0;
+
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     const pad = 4 * dpr;
@@ -860,6 +882,69 @@ export class Minimap {
 
     this.drawn.x = px; this.drawn.y = py; this.drawn.arrow = arrow; this.drawn.mapRotation = rot;
     this.drawn.labels = nLabels; this.drawn.others = nOthers;
+  }
+
+  /**
+   * The course line and its marks through `toScreen` (world → canvas pixels at scale `s`); returns the number of
+   * line points inside the W × H canvas.
+   */
+  private drawCourse(g: CanvasRenderingContext2D, c: MapCourse, toScreen: (x: number, y: number) => [number, number], s: number, W: number, H: number): number {
+    const L = c.line;
+    if (L.length < 4) return 0;
+    let inside = 0;
+    const path = new Path2D();
+    for (let i = 0; i + 1 < L.length; i += 2) {
+      const [x, y] = toScreen(L[i], L[i + 1]);
+      if (x >= 0 && x <= W && y >= 0 && y <= H) inside++;
+      if (i) path.lineTo(x, y); else path.moveTo(x, y);
+    }
+    g.save();
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    if (c.mode === 'faint') {
+      g.strokeStyle = 'rgba(255, 107, 126, 0.45)';
+      g.lineWidth = 2 * s;
+      g.setLineDash([6 * s, 5 * s]);
+      g.stroke(path);
+      g.restore();
+      return inside;
+    }
+    g.strokeStyle = 'rgba(10, 5, 6, 0.85)';
+    g.lineWidth = 6 * s;
+    g.stroke(path);
+    g.strokeStyle = PHOS;
+    g.lineWidth = 2.75 * s;
+    g.stroke(path);
+    g.font = `${Math.round(13 * s)}px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'bottom';
+    for (const m of c.marks ?? []) {
+      const [x, y] = toScreen(m.x, m.y);
+      if (x < -20 * s || x > W + 20 * s || y < -20 * s || y > H + 20 * s) continue;
+      g.lineWidth = 1.5 * s;
+      g.strokeStyle = '#0c0607';
+      if (m.kind === 'finish') {
+        const q = 3 * s; // a 2 x 2 chequer
+        for (let i = 0; i < 4; i++) { g.fillStyle = (i === 0 || i === 3) ? '#f4f2ec' : '#151515'; g.fillRect(x - q + (i % 2) * q, y - q + Math.floor(i / 2) * q, q, q); }
+        g.strokeRect(x - q, y - q, 2 * q, 2 * q);
+      } else if (m.kind === 'start') {
+        g.beginPath(); g.arc(x, y, 4 * s, 0, Math.PI * 2);
+        g.fillStyle = '#f4f2ec'; g.fill(); g.stroke();
+      } else {
+        g.beginPath(); g.arc(x, y, 6 * s, 0, Math.PI * 2);
+        g.lineWidth = 3 * s; g.strokeStyle = '#0c0607'; g.stroke();
+        g.lineWidth = 1.75 * s; g.strokeStyle = '#ffe066'; g.stroke();
+      }
+      if (m.label) {
+        g.lineWidth = 3 * s;
+        g.strokeStyle = 'rgba(10, 5, 6, 0.9)';
+        g.strokeText(m.label, x, y - 7 * s);
+        g.fillStyle = m.kind === 'next' ? '#ffe066' : LABEL;
+        g.fillText(m.label, x, y - 7 * s);
+      }
+    }
+    g.restore();
+    return inside;
   }
 
   private drawLabel(g: CanvasRenderingContext2D, text: string, x: number, y: number, kind: Label['kind'], dpr: number) {
@@ -1053,6 +1138,7 @@ export class Minimap {
     };
     if (this.selected) outline(this.selected, '#ffffff', 2.5, 'rgba(255, 107, 126, 0.25)');
     if (this.hover && this.hover !== this.selected) outline(this.hover, PHOS, 2, 'rgba(255, 255, 255, 0.08)');
+    this.drawn.fullCourse = this.course ? this.drawCourse(g, this.course, (x, y) => [this.fx(x), this.fy(y)], 1.25, this.W, this.H) : 0;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     if (this.players) {

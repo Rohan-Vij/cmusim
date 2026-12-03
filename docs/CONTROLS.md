@@ -64,6 +64,22 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 On the grid you sit in a buggy, held until GO. The buggy keys above drive it; the pushers push on the hills.
 E doesn't get out during a race: R and Leave does (that is a DNF once the race is running).
 
+What the race shows you (solo time trials and multiplayer races alike):
+
+- **Callouts**: a big banner for a couple of seconds at each phase of the course: START (Hill 1, after the GO),
+  HILL 2 (the hand-off at the top of Tech St), FREE ROLL (the pusher lets go: Schenley Drive), CHUTE AHEAD (the
+  flagger, 80 m out), THE CHUTE (the turn-in, hard right onto Frew), ROLLOUT (Window 0 at Porter Hall), HILL 3
+  (pushers on), HILL 4, HILL 5, FINAL PUSH (the last 60 m), then FINISH with your time, or DNF / DSQ with the reason.
+  Each fires once per run.
+- **HUD**: position, time, the current phase (red while pushed, amber while rolling), the next checkpoint and how
+  far it is, speed; splits on the right.
+- **On the road**: red chevrons standing on the racing line every 5 m for the next 120 m, fading past 60 m (amber
+  through hard bends), and the next checkpoint lit up with two posts, a bar and a floating arrow.
+- **Warnings**: WRONG WAY when you travel (or point, nearly stopped) back down the course; the pushers won't push you
+  that way. OFF COURSE when you're more than 5 m off the road, with the side the line is on.
+- **Maps**: the course on the minimap and the full map (M) with START, FINISH and the next checkpoint; outside a race
+  the full map shows it as a faint dashed line.
+
 ## Map and world
 
 | Key | Does |
