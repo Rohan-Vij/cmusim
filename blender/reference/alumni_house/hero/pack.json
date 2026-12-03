@@ -1,0 +1,91 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\alumni_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\alumni_house.glb",
+ "inputKb": 1205.6,
+ "kb": 335.9,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 11286,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_PaintRed",
+  "MAT_RoofShingle",
+  "MAT_Slate",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 49,
+  "meshes": 49,
+  "primitives": 91,
+  "tris": 11286,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_ALUMNI_HOUSE": {
+   "role": "collider",
+   "tris": 6078,
+   "primitives": 1
+  },
+  "SHADOW_ALUMNI_HOUSE": {
+   "role": "shadow",
+   "tris": 332,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Alumni House"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "5017"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 148
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 11286,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 11286,
+   "was": 11286,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ALUMNI_HOUSE",
+   "value": 332,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ALUMNI_HOUSE",
+   "value": 6078,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

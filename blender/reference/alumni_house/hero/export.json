@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\alumni_house.raw.glb",
+ "objects": 51,
+ "triangles": 11310,
+ "materials": 10,
+ "proxies": {
+  "SHADOW_ALUMNI_HOUSE": {
+   "name": "SHADOW_ALUMNI_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 26,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 332,
+   "usedObjects": 26,
+   "boxedObjects": 0,
+   "tris": 332,
+   "ok": true
+  },
+  "COLLIDER_ALUMNI_HOUSE": {
+   "name": "COLLIDER_ALUMNI_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 977,
+   "reliefParts": 746,
+   "droppedFaces": 2553,
+   "trisAfterRelief": 6078,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6078,
+   "tris": 6078,
+   "ok": true
+  }
+ },
+ "kb": 1205.6,
+ "ok": true,
+ "slug": "alumni_house",
+ "command": "export"
+}

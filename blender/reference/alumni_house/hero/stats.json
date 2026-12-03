@@ -1,0 +1,102 @@
+{
+ "slug": "alumni_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\alumni_house.blend",
+ "collection": "ALUMNI_HOUSE",
+ "children": [
+  "ALUMNI_HOUSE_MASSING",
+  "ALUMNI_HOUSE_FACADE_S",
+  "ALUMNI_HOUSE_TRIM_DETAIL",
+  "ALUMNI_HOUSE_SIGN_DETAIL",
+  "ALUMNI_HOUSE_FACADE_E",
+  "ALUMNI_HOUSE_FACADE_W",
+  "ALUMNI_HOUSE_FACADE_N",
+  "ALUMNI_HOUSE_FIRE_ESCAPE_DETAIL",
+  "ALUMNI_HOUSE_PORCH",
+  "ALUMNI_HOUSE_ROOF_DETAIL"
+ ],
+ "objects": 51,
+ "meshObjects": 51,
+ "triangles": 11310,
+ "materials": 10,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_PaintRed",
+  "MAT_RoofShingle",
+  "MAT_SignCream",
+  "MAT_SignPanel",
+  "MAT_Slate",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_ALUMNI_HOUSE": {
+   "name": "SHADOW_ALUMNI_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 26,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 332,
+   "usedObjects": 26,
+   "boxedObjects": 0,
+   "tris": 332,
+   "ok": true
+  },
+  "COLLIDER_ALUMNI_HOUSE": {
+   "name": "COLLIDER_ALUMNI_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 977,
+   "reliefParts": 746,
+   "droppedFaces": 2553,
+   "trisAfterRelief": 6078,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6078,
+   "tris": 6078,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 11310,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ALUMNI_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_ALUMNI_HOUSE": {
+   "value": 332,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ALUMNI_HOUSE": {
+   "value": 6078,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
