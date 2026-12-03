@@ -90,7 +90,7 @@ export class BuggySystem {
    * set by whoever owns the ride (race mode): E doesn't get out, it shows `toast`; the HUD shows `keys` instead of
    * the free-drive keys. exit() still works (the owner leaves through it).
    */
-  exitLock: { toast: string; keys: string } | null = null;
+  exitLock: { toast: string } | null = null;
 
   private readonly opts: BuggySystemOptions;
   private readonly bodies: BuggyBody[] = [];
@@ -441,8 +441,10 @@ export class BuggySystem {
       const b = this.driving.body;
       const kmh = Math.abs(b.v) * 3.6;
       const state = b.tipped ? (Math.abs(b.v) < 0.3 ? 'TIPPED: Space to stand it up' : 'TIPPED') : !b.grounded ? 'airborne' : b.events.scrape > 0 ? 'scraping' : '';
+      // keys live in the bottom controls strip; in a race the race HUD shows the speed, so only a state is worth a panel
       const text = `${b.spec.name}  ${kmh.toFixed(0).padStart(3)} km/h ${(kmh / 1.609).toFixed(0).padStart(3)} mph` +
-        `${state ? `  [${state}]` : ''}  |  ${this.exitLock?.keys ?? 'W push  S/Space brake  A/D steer  C camera  E get out'}`;
+        `${state ? `  [${state}]` : ''}`;
+      this.hud.hidden = Boolean(this.exitLock) && !state;
       if (this.hud.textContent !== text) this.hud.textContent = text;
     } else if (!this.driving && this.buggies.length && this.nearest()) {
       if (this.toastEl && (this.toastEl.hidden || now > this.toastUntil - 2000)) this.toast(this.nearest()!.body.tipped ? 'E to stand the buggy up' : 'E to get in', 400);

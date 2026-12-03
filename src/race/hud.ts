@@ -277,6 +277,9 @@ export class RaceHud {
   }
 
   setSplits(title: string, rows: SplitRow[]) {
+    // compact while racing: the last split taken and the next one; the full list once every split is in
+    const done = rows.filter((r) => r.ms != null).length;
+    if (done < rows.length) rows = rows.slice(Math.max(0, done - 1), done + 1);
     const html = `<h4>${esc(title)}</h4>` + rows.map((r) => {
       const d = r.delta;
       const dcls = d == null ? '' : d > 0 ? 'up' : 'down';
