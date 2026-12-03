@@ -1,0 +1,50 @@
+{
+  "slug": "greek_house_27630030",
+  "osm": "way/27630030",
+  "name": "Pi Kappa Alpha & Kappa Kappa Gamma (Greek Quad)",
+  "model": "models/greek_house_27630030.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3
+  },
+  "viewpoints": [
+    {
+      "name": "morewood-pl-e",
+      "x": 357.3,
+      "y": 43.6,
+      "heading": 294,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "s-walk",
+      "x": 331.3,
+      "y": 19,
+      "heading": 24,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "quad-w",
+      "x": 310.1,
+      "y": 65.3,
+      "heading": 114,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8017,
+    "roofMedian": 0.03,
+    "tris": 6892,
+    "calls": 8,
+    "kb": 236.6,
+    "iouWaiver": "All 266 lidar-only cells are site features, classified against raw points (src/lidar_only.py): 180 rough tree-crown cells (90 under the big Quad tree W of the house, 48 in the N trees, 18 in the W courtyard tree, 15 S, 9 E), 33 flat-topped crown cells (the W tree's dome falling 28.9 to 23 m, the SE, N and S-walk trees), 24 low flat cells (the fenced AC / service yard between the E annexes, hedges), 25 low-vegetation or DSM-only cells, 1 neighbour. 0 model-only cells; roof residual median 0.03 m, p95 0.20 m."
+  },
+  "sources": [
+    "https://www.cmu.edu/student-affairs/celd/voter-resources/polling-locations-by-housing-address.pdf",
+    "https://cmu.edu/housing/our-communities/greek-housing/greek-quad.html",
+    "https://www.andrew.cmu.edu/user/kapsig/DAhistory.htm"
+  ],
+  "note": "Greek Quad duplex chapter house at 1063 / 1065 Morewood Ave (OSM addr 1063), built 1970 (Kappa Sigma chapter history: house at 1063 Morewood Ave completed March 1970). CMU's Fall 2024 polling list gives Pi Kappa Alpha at 1063 and Kappa Kappa Gamma at 1065; the Google Maps 'Pi Kappa Alpha Beta Sigma' pin sits over the N block and the Street View pano at the S block's SE door is tagged 1065, so PiKA is taken as the N block and KKG the S block (inferred, not signed: no Greek letters are readable anywhere; the only lettering is the '1065' address plate by the S block's E door, SIGN_1). Google Maps lists its 'Kappa Kappa Gamma' place on Bayard Street, not Morewood, so KKG may no longer use 1065. Two flat-roofed red-brick blocks with a split level, four shed-roofed bays with slatted top-storey porches under the high eaves, seven brick stair / flue stacks, full-height bronze-framed stair slots, window AC units, a board-formed concrete annex, a red-stained board lean-to and timber shed on Morewood Pl, and a full-height brick pier with the exhaust hood between the two steel doors of 1065. The E face follows Street View (Nov 2020); the S, W, courtyard and N faces are tree-screened and use the house's window rhythm. At integrate: run pipeline/tree_hero_clash.py --hero greek_house_27630030 --fix, then build_landscape.py, re-check and commit the tree fix."
+}

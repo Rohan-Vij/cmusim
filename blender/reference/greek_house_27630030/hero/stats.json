@@ -1,0 +1,99 @@
+{
+ "slug": "greek_house_27630030",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\greek_house_27630030.blend",
+ "collection": "GREEK_HOUSE_27630030",
+ "children": [
+  "GREEK_HOUSE_27630030_MASSING",
+  "GREEK_HOUSE_27630030_FACADE_S",
+  "GREEK_HOUSE_27630030_FACADE_W",
+  "GREEK_HOUSE_27630030_FACADE_E",
+  "GREEK_HOUSE_27630030_WINDOW_DETAIL",
+  "GREEK_HOUSE_27630030_FACADE_N",
+  "GREEK_HOUSE_27630030_SIGN_DETAIL",
+  "GREEK_HOUSE_27630030_ROOFS",
+  "GREEK_HOUSE_27630030_ROOF_DETAIL"
+ ],
+ "objects": 138,
+ "meshObjects": 138,
+ "triangles": 6904,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_SignPanel",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_GREEK_HOUSE_27630030": {
+   "name": "SHADOW_GREEK_HOUSE_27630030",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 19,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 300,
+   "usedObjects": 19,
+   "boxedObjects": 0,
+   "tris": 300,
+   "ok": true
+  },
+  "COLLIDER_GREEK_HOUSE_27630030": {
+   "name": "COLLIDER_GREEK_HOUSE_27630030",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 138,
+   "usedObjects": 138,
+   "boxedObjects": 0,
+   "parts": 632,
+   "reliefParts": 392,
+   "droppedFaces": 1013,
+   "trisAfterRelief": 4778,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4778,
+   "tris": 4778,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6904,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "GREEK_HOUSE_27630030_MASSING",
+   "ok": true
+  },
+  "SHADOW_GREEK_HOUSE_27630030": {
+   "value": 300,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_GREEK_HOUSE_27630030": {
+   "value": 4778,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

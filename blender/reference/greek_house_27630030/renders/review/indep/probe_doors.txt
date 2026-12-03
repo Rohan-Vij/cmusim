@@ -1,0 +1,44 @@
+DOORISH F_Body_N_S0_skin ['MAT_BrickRed', 'MAT_GlassDark'] u,v 293.3 185.05 z 19.87 22.17 grade 19.97 20.31 gap -0.44 faces 5
+DOORISH F_Shed_S_S0_skin ['MAT_BrickRed', 'MAT_DarkBronze'] u,v 296.2 161.3 z 28.92 31.06 grade 19.44 19.64 gap 9.28 faces 5
+DOORISH F_Shed_C_W3_skin ['MAT_BrickRed', 'MAT_DarkBronze'] u,v 292.8 179.45 z 28.92 31.07 grade 19.62 19.7 gap 9.22 faces 5
+DOORISH F_Body_S_E5_skin ['MAT_BrickRed', 'MAT_MetalPanel'] u,v 305.0 171.05 z 19.7 21.85 grade 19.66 19.67 gap 0.03 faces 5
+DOORISH F_Shed_NE_E1_skin ['MAT_BrickRed', 'MAT_DarkBronze'] u,v 302.65 196.3 z 29.85 31.85 grade 20.46 20.62 gap 9.23 faces 5
+DOORISH F_Annex_SE_E1_skin ['MAT_BrickRed', 'MAT_MetalPanel'] u,v 307.07 165.75 z 19.04 22.13 grade 19.46 19.64 gap -0.6 faces 7
+DOORISH F_Body_S_E5_detail ['MAT_DarkBronze'] u,v 305.0 168.1 z 19.67 21.82 grade 19.66 19.66 gap 0.01 faces 3
+DOORISH F_Body_S_E5_detail ['MAT_DarkBronze'] u,v 305.0 168.99 z 19.67 21.82 grade 19.65 19.65 gap 0.02 faces 3
+DOORISH F_Body_S_E5_detail ['MAT_DarkBronze'] u,v 305.0 170.6 z 19.7 21.85 grade 19.66 19.66 gap 0.04 faces 3
+DOORISH F_Body_S_E5_detail ['MAT_DarkBronze'] u,v 305.0 171.49 z 19.7 21.85 grade 19.67 19.67 gap 0.03 faces 3
+DOORISH F_Body_S_E7_detail ['MAT_DarkBronze'] u,v 304.15 181.7 z 19.59 21.74 grade 19.55 19.55 gap 0.04 faces 3
+DOORISH F_Body_S_E7_detail ['MAT_DarkBronze'] u,v 304.15 182.59 z 19.59 21.74 grade 19.55 19.55 gap 0.04 faces 3
+DOORISH F_Body_N_S0_detail ['MAT_DarkBronze'] u,v 292.43 185.04 z 19.87 22.17 grade 20.02 20.31 gap -0.44 faces 3
+DOORISH F_Body_N_S0_detail ['MAT_DarkBronze'] u,v 293.3 185.04 z 19.87 22.17 grade 20.04 20.04 gap -0.17 faces 3
+DOORISH F_Body_N_S0_detail ['MAT_DarkBronze'] u,v 294.16 185.04 z 19.87 22.17 grade 19.97 19.97 gap -0.1 faces 3
+DOORISH F_Shed_S_S0_detail ['MAT_DarkBronze'] u,v 292.95 161.21 z 28.92 31.06 grade 19.57 19.57 gap 9.35 faces 3
+DOORISH F_Shed_S_S0_detail ['MAT_DarkBronze'] u,v 296.2 161.21 z 28.92 31.06 grade 19.55 19.55 gap 9.37 faces 3
+DOORISH F_Shed_S_S0_detail ['MAT_DarkBronze'] u,v 299.44 161.21 z 28.92 31.06 grade 19.5 19.5 gap 9.42 faces 3
+DOORISH F_Shed_S_S0_detail ['MAT_DarkBronze'] u,v 295.53 161.29 z 19.55 21.85 grade 19.55 19.59 gap -0.04 faces 3
+DOORISH F_Shed_S_S0_detail ['MAT_DarkBronze'] u,v 296.4 161.29 z 19.55 21.85 grade 19.55 19.55 gap -0.0 faces 3
+DOORISH F_Shed_S_S0_detail ['MAT_DarkBronze'] u,v 297.27 161.29 z 19.55 21.85 grade 19.55 19.55 gap -0.0 faces 3
+DOORISH F_Shed_C_W3_detail ['MAT_DarkBronze'] u,v 292.71 182.74 z 28.92 31.07 grade 19.7 19.7 gap 9.22 faces 3
+DOORISH F_Shed_C_W3_detail ['MAT_DarkBronze'] u,v 292.71 179.45 z 28.92 31.07 grade 19.66 19.66 gap 9.26 faces 3
+DOORISH F_Shed_C_W3_detail ['MAT_DarkBronze'] u,v 292.71 176.16 z 28.92 31.07 grade 19.66 19.66 gap 9.26 faces 3
+DOORISH F_Shed_NE_E1_detail ['MAT_DarkBronze'] u,v 302.74 193.01 z 29.85 31.85 grade 20.5 20.5 gap 9.35 faces 3
+DOORISH F_Shed_NE_E1_detail ['MAT_DarkBronze'] u,v 302.74 196.3 z 29.85 31.85 grade 20.57 20.57 gap 9.28 faces 3
+DOORISH F_Shed_NE_E1_detail ['MAT_DarkBronze'] u,v 302.74 199.59 z 29.85 31.85 grade 20.6 20.6 gap 9.25 faces 3
+DOORISH F_Annex_NE_E1_detail ['MAT_DarkBronze'] u,v 303.7 200.91 z 20.67 22.82 grade 20.62 20.63 gap 0.04 faces 3
+DOORISH F_Annex_NE_E1_detail ['MAT_DarkBronze'] u,v 303.7 201.8 z 20.67 22.82 grade 20.63 20.63 gap 0.04 faces 3
+DOORISH F_Annex_SE_E1_detail ['MAT_DarkBronze'] u,v 307.05 165.01 z 19.42 21.47 grade 19.55 19.55 gap -0.13 faces 3
+DOORISH F_Annex_SE_E1_detail ['MAT_DarkBronze'] u,v 307.05 166.5 z 19.42 21.47 grade 19.56 19.56 gap -0.14 faces 3
+DOORISH F_Annex_SE_E1_detail ['MAT_DarkBronze'] u,v 307.04 165.75 z 19.42 21.41 grade 19.51 19.51 gap -0.09 faces 3
+DOORISH F_Annex_SE_N2_detail ['MAT_DarkBronze'] u,v 306.37 167.95 z 19.67 21.72 grade 19.58 19.58 gap 0.09 faces 3
+DOORISH F_Annex_SE_N2_detail ['MAT_DarkBronze'] u,v 305.53 167.95 z 19.67 21.72 grade 19.66 19.66 gap 0.01 faces 3
+DOORISH F_TimberShed_detail ['MAT_MetalPanel'] u,v 302.5 207.71 z 20.58 22.58 grade 20.61 20.61 gap -0.03 faces 4
+DOORISH F_TimberShed_detail ['MAT_DarkBronze'] u,v 302.5 207.73 z 20.58 22.58 grade 20.61 20.61 gap -0.03 faces 3
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 300.14 163.46 z 29.3 31.47 grade 19.47 19.69 gap 9.61 faces 8
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 292.26 163.36 z 29.34 31.51 grade 19.64 19.72 gap 9.62 faces 8
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 295.06 175.46 z 29.17 31.48 grade 19.66 19.7 gap 9.47 faces 8
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 295.41 183.44 z 29.32 31.52 grade 19.6 19.97 gap 9.35 faces 8
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 288.39 195.6 z 30.14 32.15 grade 20.19 20.61 gap 9.53 faces 8
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 280.21 196.4 z 30.19 32.21 grade 18.28 19.34 gap 10.85 faces 4
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 300.53 192.46 z 30.21 32.43 grade 20.43 20.57 gap 9.64 faces 8
+DOORISH F_Coping ['MAT_MetalPanel'] u,v 300.53 200.14 z 30.19 32.41 grade 20.6 20.66 gap 9.53 faces 8

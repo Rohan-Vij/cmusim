@@ -1206,6 +1206,36 @@
    "id": "t2348",
    "r": 4.4,
    "note": "hero clash with greek_house_27630032 (auto --fix): crown-graze: solid geometry 1.6 m into the 7.1 m crown (nearest 5.5 m from the trunk, at 3-4 m); crown shrunk"
+  },
+  {
+   "id": "t2220",
+   "r": 3.4,
+   "note": "hero clash with greek_house_27630030 (auto --fix): crown-deep: solid geometry 5.0 m into the 9.4 m crown (nearest 4.4 m from the trunk, at 4-12 m); crown shrunk"
+  },
+  {
+   "id": "t2224",
+   "remove": true,
+   "note": "hero clash with greek_house_27630030 (auto --fix): crown-deep: solid geometry 3.2 m into the 4.1 m crown (nearest 0.9 m from the trunk, at 4-9 m)"
+  },
+  {
+   "id": "t2250",
+   "remove": true,
+   "note": "hero clash with greek_house_27630030 (auto --fix): trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.2 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 2-9 m)"
+  },
+  {
+   "id": "t2256",
+   "remove": true,
+   "note": "hero clash with greek_house_27630030 (auto --fix): trunk-in-wall: solid geometry within the 0.25 m trunk radius below the fork; crown-deep: solid geometry 3.7 m into the 3.7 m crown (nearest 0.0 m from the trunk, at 3-12 m)"
+  },
+  {
+   "id": "t2265",
+   "remove": true,
+   "note": "hero clash with greek_house_27630030 (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 2-9 m)"
+  },
+  {
+   "id": "t2293",
+   "remove": true,
+   "note": "hero clash with greek_house_27630030 (auto --fix): crown-deep: solid geometry 0.5 m into the 1.3 m crown (nearest 0.8 m from the trunk, at 2-9 m)"
   }
  ]
 }
