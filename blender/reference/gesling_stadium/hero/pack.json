@@ -1,0 +1,103 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gesling_stadium.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gesling_stadium.glb",
+ "inputKb": 2087,
+ "kb": 552.3,
+ "meshes": 8,
+ "primitives": 15,
+ "tris": 16488,
+ "materials": 15,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkPanel",
+  "MAT_DoorGreen",
+  "MAT_Floodlight",
+  "MAT_MetalPanelDark",
+  "MAT_MetalRoof",
+  "MAT_PrecastTan",
+  "MAT_PressBoxGlass",
+  "MAT_ScoreboardRed",
+  "MAT_SteelGalv",
+  "MAT_Void",
+  "MAT_WhiteMetal",
+  "MAT_WhiteSteel"
+ ],
+ "input_": {
+  "nodes": 48,
+  "meshes": 48,
+  "primitives": 60,
+  "tris": 16488,
+  "materials": 15
+ },
+ "proxies": {
+  "COLLIDER_GESLING_STADIUM": {
+   "role": "collider",
+   "tris": 14424,
+   "primitives": 1
+  },
+  "SHADOW_GESLING_STADIUM": {
+   "role": "shadow",
+   "tris": 1544,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "GESLING STADIUM"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "Carnegie Mellon"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "(plaque)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 8,
+  "punched": 0
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 16488,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 15,
+   "was": 15,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 16488,
+   "was": 16488,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_GESLING_STADIUM",
+   "value": 1544,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_GESLING_STADIUM",
+   "value": 14424,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

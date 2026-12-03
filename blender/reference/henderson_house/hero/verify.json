@@ -1,0 +1,181 @@
+{
+ "cells_compared": 154,
+ "roof_residual_median_abs": 0.195,
+ "roof_residual_p95_abs": 0.324,
+ "roof_bias_median": -0.194,
+ "iou_lidar": 0.6007,
+ "iou_osm": 0.7685,
+ "iou_lidar_tolerant": 0.7283,
+ "cells_lidar_only_beyond_1m": 230,
+ "cells_model_only_beyond_1m": 2,
+ "lidar_only_sample_xy": [
+  [
+   505.0,
+   -447.0
+  ],
+  [
+   509.0,
+   -448.0
+  ],
+  [
+   512.0,
+   -446.0
+  ],
+  [
+   516.0,
+   -439.0
+  ],
+  [
+   526.0,
+   -433.0
+  ],
+  [
+   531.0,
+   -433.0
+  ],
+  [
+   534.0,
+   -431.0
+  ],
+  [
+   546.0,
+   -428.0
+  ],
+  [
+   548.0,
+   -425.0
+  ],
+  [
+   550.0,
+   -428.0
+  ],
+  [
+   552.0,
+   -435.0
+  ],
+  [
+   554.0,
+   -442.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   511.0,
+   -458.0
+  ],
+  [
+   512.0,
+   -460.0
+  ]
+ ],
+ "model_max_z": 42.21,
+ "dsm_max_in_footprint": 42.2,
+ "worst_cells": [
+  [
+   535.0,
+   -445.0,
+   41.16,
+   42.0
+  ],
+  [
+   522.0,
+   -452.0,
+   41.26,
+   41.76
+  ],
+  [
+   546.0,
+   -438.0,
+   41.08,
+   41.57
+  ],
+  [
+   535.0,
+   -444.0,
+   41.53,
+   41.96
+  ],
+  [
+   545.0,
+   -439.0,
+   42.05,
+   41.62
+  ],
+  [
+   545.0,
+   -433.0,
+   40.43,
+   40.79
+  ],
+  [
+   545.0,
+   -437.0,
+   41.24,
+   41.57
+  ],
+  [
+   534.0,
+   -445.0,
+   41.37,
+   41.69
+  ],
+  [
+   544.0,
+   -437.0,
+   41.61,
+   41.93
+  ],
+  [
+   515.0,
+   -450.0,
+   40.96,
+   41.27
+  ],
+  [
+   544.0,
+   -436.0,
+   41.4,
+   41.7
+  ],
+  [
+   544.0,
+   -440.0,
+   41.15,
+   41.44
+  ],
+  [
+   543.0,
+   -439.0,
+   41.72,
+   42.0
+  ],
+  [
+   543.0,
+   -434.0,
+   40.84,
+   41.12
+  ],
+  [
+   521.0,
+   -452.0,
+   41.46,
+   41.74
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\henderson_house\\ref.json",
+ "iou_waiver": "lidar-only cells (230, all in the 6 m ring, none inside OSM) are not Henderson structure: 120 multi-return tree crowns (N tree line, big SE crown, W end), 69 Hamerschlag House flat roof 0.9 m E of the E eave (63 inside its OSM outline, 6 at its edge), 3 the timber gazebo between Henderson and Welch, and 38 other crown/shrub/sparse under-canopy cells (renders/review/lidar_only.json); the 2 model-only cells are the SW corner of the west annex, whose real 32.2 roof (raw points) stands only 2.1 m over the DEM there, below the 2.5 m lidar mask",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7283 (>= 0.97)",
+  "roof_residual_median_abs 0.195 (<= 0.15)",
+  "cells_model_only_beyond_1m 2 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "henderson_house",
+ "command": "verify"
+}

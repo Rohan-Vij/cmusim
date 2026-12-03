@@ -95,7 +95,6 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   // while the race owns the buggy, E doesn't get out (R -> Leave does) and the HUD shows the race keys
   const raceLock = {
     toast: 'In a race: press R and Leave to get out',
-    keys: 'A/D steer  S/Space brake  C camera  R lobby / leave  (the pushers push on the hills)',
   };
   const spawnBuggy = (at: THREE.Vector3, headingDeg: number): RaceBuggy => {
     const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG)!;

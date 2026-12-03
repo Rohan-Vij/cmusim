@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gesling_stadium.raw.glb",
+ "objects": 51,
+ "triangles": 16524,
+ "materials": 15,
+ "proxies": {
+  "SHADOW_GESLING_STADIUM": {
+   "name": "SHADOW_GESLING_STADIUM",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 35,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1736,
+   "usedObjects": 35,
+   "boxedObjects": 0,
+   "tris": 1736,
+   "ok": true
+  },
+  "COLLIDER_GESLING_STADIUM": {
+   "name": "COLLIDER_GESLING_STADIUM",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 1325,
+   "reliefParts": 889,
+   "droppedFaces": 952,
+   "trisAfterRelief": 14616,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14616,
+   "tris": 14616,
+   "ok": true
+  }
+ },
+ "kb": 2087.0,
+ "ok": true,
+ "slug": "gesling_stadium",
+ "command": "export"
+}

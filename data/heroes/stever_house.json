@@ -1,0 +1,51 @@
+{
+  "slug": "stever_house",
+  "osm": "way/27591700",
+  "name": "Stever House",
+  "model": "models/stever_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.15
+  },
+  "viewpoints": [
+    {
+      "name": "morewood-entrance",
+      "x": 267.0,
+      "y": 136.3,
+      "heading": 268,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "morewood-gable-corner",
+      "x": 270.1,
+      "y": 106.4,
+      "heading": 303,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "morewood-north",
+      "x": 265.4,
+      "y": 178.3,
+      "heading": 218,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8926,
+    "roofMedian": 0.01,
+    "tris": 10663,
+    "calls": 14,
+    "kb": 330.9,
+    "iouWaiver": "159 lidar-only cells, none inside OSM and all outside the walls: 102 multi-return tree crowns (Morewood lawn, between Stever and Mudge, the W side), 34 young street trees on the Morewood lawn, 6 the big crown N of the NW block, its skirt in front of the N entry and a crown at the gable, 15 shrubs along the W side and lawn edges, 2 DSM interpolation next to crowns; no missing Stever volume (review: renders/review/lidar_only.json)"
+  },
+  "sources": [
+    "https://www.cmu.edu/cdfd/buildings/stever/index.html",
+    "https://www.cmu.edu/environment/campus-green-design/green-buildings/stever-house.html",
+    "https://cmu.edu/housing/our-communities/residences/stever.html",
+    "https://www.cmu.edu/housing/about-us/news/2017/stever-house-reimagined.html"
+  ],
+  "note": "Bohlin Cywinski Jackson, 2003 (New House; renamed 2008). SIGN_1 is a '(' note (the entrance plaque's wording is not legible). At integrate: run pipeline/tree_hero_clash.py --hero stever_house --fix (the Morewood lawn street trees and the big crown N of the NW block are the likely clashes). The retaining wall + railing and ramp along the wing's S face, the brick entrance walk and planters, and the lawn street trees belong to a landscape spec, not this hero."
+}

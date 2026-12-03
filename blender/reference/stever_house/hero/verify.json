@@ -1,0 +1,170 @@
+{
+ "cells_compared": 552,
+ "roof_residual_median_abs": 0.01,
+ "roof_residual_p95_abs": 0.12,
+ "roof_bias_median": -0.01,
+ "iou_lidar": 0.8149,
+ "iou_osm": 0.9041,
+ "iou_lidar_tolerant": 0.8926,
+ "cells_lidar_only_beyond_1m": 159,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   228.0,
+   175.0
+  ],
+  [
+   230.0,
+   176.0
+  ],
+  [
+   232.0,
+   177.0
+  ],
+  [
+   235.0,
+   174.0
+  ],
+  [
+   237.0,
+   177.0
+  ],
+  [
+   250.0,
+   175.0
+  ],
+  [
+   252.0,
+   165.0
+  ],
+  [
+   253.0,
+   166.0
+  ],
+  [
+   254.0,
+   122.0
+  ],
+  [
+   254.0,
+   173.0
+  ],
+  [
+   255.0,
+   140.0
+  ],
+  [
+   256.0,
+   128.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 37.56,
+ "dsm_max_in_footprint": 37.56,
+ "worst_cells": [
+  [
+   241.0,
+   132.0,
+   33.28,
+   33.86
+  ],
+  [
+   235.0,
+   169.0,
+   29.15,
+   29.69
+  ],
+  [
+   236.0,
+   115.0,
+   32.2,
+   32.74
+  ],
+  [
+   234.0,
+   115.0,
+   32.2,
+   32.72
+  ],
+  [
+   235.0,
+   115.0,
+   32.2,
+   32.71
+  ],
+  [
+   232.0,
+   115.0,
+   32.2,
+   32.71
+  ],
+  [
+   233.0,
+   115.0,
+   32.2,
+   32.7
+  ],
+  [
+   232.0,
+   148.0,
+   29.15,
+   29.58
+  ],
+  [
+   241.0,
+   133.0,
+   33.28,
+   33.69
+  ],
+  [
+   231.0,
+   129.0,
+   29.15,
+   29.51
+  ],
+  [
+   231.0,
+   130.0,
+   29.15,
+   29.5
+  ],
+  [
+   231.0,
+   128.0,
+   29.15,
+   29.5
+  ],
+  [
+   231.0,
+   133.0,
+   29.15,
+   29.49
+  ],
+  [
+   232.0,
+   147.0,
+   29.15,
+   29.49
+  ],
+  [
+   238.0,
+   148.0,
+   29.15,
+   29.48
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\stever_house\\ref.json",
+ "iou_waiver": "159 lidar-only cells, none inside OSM and all outside the walls: 102 multi-return tree crowns (Morewood lawn, between Stever and Mudge, the W side), 34 young street trees on the Morewood lawn, 6 the big crown N of the NW block, its skirt in front of the N entry and a crown at the gable, 15 shrubs along the W side and lawn edges, 2 DSM interpolation next to crowns; no missing Stever volume (review: renders/review/lidar_only.json)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8926 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "stever_house",
+ "command": "verify"
+}

@@ -1,0 +1,97 @@
+{
+ "slug": "mudge_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\mudge_house.blend",
+ "collection": "MUDGE_HOUSE",
+ "children": [
+  "MUDGE_HOUSE_MASSING",
+  "MUDGE_HOUSE_FACADE_E",
+  "MUDGE_HOUSE_TRIM_DETAIL",
+  "MUDGE_HOUSE_FACADE_S",
+  "MUDGE_HOUSE_FACADE_N",
+  "MUDGE_HOUSE_FACADE_W",
+  "MUDGE_HOUSE_ROOFS"
+ ],
+ "objects": 132,
+ "meshObjects": 132,
+ "triangles": 26579,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RoofTile",
+  "MAT_SignRed",
+  "MAT_Stone",
+  "MAT_WhiteSteel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_MUDGE_HOUSE": {
+   "name": "SHADOW_MUDGE_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 30,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 640,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 640,
+   "ok": true
+  },
+  "COLLIDER_MUDGE_HOUSE": {
+   "name": "COLLIDER_MUDGE_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 132,
+   "usedObjects": 132,
+   "boxedObjects": 0,
+   "parts": 2106,
+   "reliefParts": 1517,
+   "droppedFaces": 5499,
+   "trisAfterRelief": 15401,
+   "smallObjects": "relief-dropped",
+   "planarTris": 15401,
+   "tris": 15401,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 26579,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "MUDGE_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_MUDGE_HOUSE": {
+   "value": 640,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_MUDGE_HOUSE": {
+   "value": 15401,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

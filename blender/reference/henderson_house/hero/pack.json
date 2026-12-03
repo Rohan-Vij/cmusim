@@ -1,0 +1,81 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henderson_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henderson_house.glb",
+ "inputKb": 715,
+ "kb": 197.2,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 5792,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_RoofShingle",
+  "MAT_Soffit",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 58,
+  "meshes": 58,
+  "primitives": 114,
+  "tris": 5792,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_HENDERSON_HOUSE": {
+   "role": "collider",
+   "tris": 3818,
+   "primitives": 1
+  },
+  "SHADOW_HENDERSON_HOUSE": {
+   "role": "shadow",
+   "tris": 398,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 190
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5792,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5792,
+   "was": 5792,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HENDERSON_HOUSE",
+   "value": 398,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HENDERSON_HOUSE",
+   "value": 3818,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
