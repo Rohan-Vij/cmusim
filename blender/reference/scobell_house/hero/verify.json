@@ -1,0 +1,171 @@
+{
+ "cells_compared": 86,
+ "roof_residual_median_abs": 0.199,
+ "roof_residual_p95_abs": 0.325,
+ "roof_bias_median": -0.194,
+ "iou_lidar": 0.7227,
+ "iou_osm": 0.8278,
+ "iou_lidar_tolerant": 0.8479,
+ "cells_lidar_only_beyond_1m": 96,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   489.0,
+   -398.0
+  ],
+  [
+   492.0,
+   -401.0
+  ],
+  [
+   493.0,
+   -399.0
+  ],
+  [
+   494.0,
+   -396.0
+  ],
+  [
+   496.0,
+   -399.0
+  ],
+  [
+   497.0,
+   -396.0
+  ],
+  [
+   498.0,
+   -394.0
+  ],
+  [
+   500.0,
+   -397.0
+  ],
+  [
+   501.0,
+   -394.0
+  ],
+  [
+   502.0,
+   -391.0
+  ],
+  [
+   504.0,
+   -391.0
+  ],
+  [
+   506.0,
+   -388.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 38.62,
+ "dsm_max_in_footprint": 39.28,
+ "worst_cells": [
+  [
+   495.0,
+   -409.0,
+   37.91,
+   38.34
+  ],
+  [
+   488.0,
+   -411.0,
+   37.53,
+   37.87
+  ],
+  [
+   496.0,
+   -402.0,
+   35.52,
+   35.86
+  ],
+  [
+   505.0,
+   -404.0,
+   37.68,
+   38.01
+  ],
+  [
+   485.0,
+   -413.0,
+   37.68,
+   38.0
+  ],
+  [
+   508.0,
+   -400.0,
+   37.56,
+   37.85
+  ],
+  [
+   497.0,
+   -406.0,
+   37.52,
+   37.81
+  ],
+  [
+   509.0,
+   -402.0,
+   37.59,
+   37.88
+  ],
+  [
+   486.0,
+   -412.0,
+   37.48,
+   37.77
+  ],
+  [
+   501.0,
+   -404.0,
+   37.61,
+   37.9
+  ],
+  [
+   510.0,
+   -399.0,
+   37.6,
+   37.89
+  ],
+  [
+   498.0,
+   -402.0,
+   36.0,
+   36.29
+  ],
+  [
+   499.0,
+   -405.0,
+   37.56,
+   37.85
+  ],
+  [
+   493.0,
+   -411.0,
+   37.52,
+   37.81
+  ],
+  [
+   503.0,
+   -403.0,
+   37.66,
+   37.94
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\scobell_house\\ref.json",
+ "iou_waiver": "96 lidar-only cells, none Scobell structure (renders/review/audit.py): 71 multi-return + 13 solid-edge + 2 high cells of the N-lawn tree crowns, 5 DSM-only cells under them, 3 crown-edge low cells, the 2.5 m object at the N wall's E end and one empty DSM cell S of the S wall; 86 compared cells only; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8479 (>= 0.97)",
+  "roof_residual_median_abs 0.199 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "scobell_house",
+ "command": "verify"
+}

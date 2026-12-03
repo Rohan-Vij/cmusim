@@ -1,0 +1,48 @@
+{
+  "slug": "scobell_house",
+  "osm": "way/27591482",
+  "name": "Scobell House",
+  "model": "models/scobell_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.9
+  },
+  "viewpoints": [
+    {
+      "name": "court-s-face-centre-bay",
+      "x": 493.4,
+      "y": -420.7,
+      "heading": 37,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "skibo-path-w-gable-fire-escape",
+      "x": 478.4,
+      "y": -425.6,
+      "heading": 24,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "n-lawn-ne-corner",
+      "x": 508,
+      "y": -385.2,
+      "heading": 199,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8479,
+    "roofMedian": 0.199,
+    "tris": 6764,
+    "calls": 9,
+    "kb": 228,
+    "iouWaiver": "96 lidar-only cells, none Scobell structure (renders/review/audit.py): 71 multi-return + 13 solid-edge + 2 high cells of the N-lawn tree crowns, 5 DSM-only cells under them, 3 crown-edge low cells, the 2.5 m object at the N wall's E end and one empty DSM cell S of the S wall; 86 compared cells only; 0 model-only cells"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/scobell.html"
+  ],
+  "note": "Fieldstone ground storey with a cast-stone water table under three buff-brick storeys, symmetric 26.5 deg gable roof with ~1 m eaves, dark green double-hung windows, W-gable steel fire escape, yellow engine-off sign by the SE corner. The S court face and the W gable follow Street View; the E gable (three window columns) and the N face W half (end pair, downspout, second pair) follow Google 3D. Assumed: the N face centre and E half (mirrored), the N entrance door and hood at the E end (the lidar object there may be shrubs), and the E-gable ground floor. At integrate: add a data/signs.json style for SIGN_1 (dark text on yellow #dbb21f), then run pipeline/tree_hero_clash.py --hero scobell_house --fix (N-lawn crowns over the N eave) and build_landscape.py."
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scobell_house.raw.glb",
+ "objects": 22,
+ "triangles": 6776,
+ "materials": 10,
+ "proxies": {
+  "SHADOW_SCOBELL_HOUSE": {
+   "name": "SHADOW_SCOBELL_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 3,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 38,
+   "usedObjects": 3,
+   "boxedObjects": 0,
+   "tris": 38,
+   "ok": true
+  },
+  "COLLIDER_SCOBELL_HOUSE": {
+   "name": "COLLIDER_SCOBELL_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 22,
+   "usedObjects": 22,
+   "boxedObjects": 0,
+   "parts": 501,
+   "reliefParts": 319,
+   "droppedFaces": 928,
+   "trisAfterRelief": 4794,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4794,
+   "tris": 4794,
+   "ok": true
+  }
+ },
+ "kb": 787.3,
+ "ok": true,
+ "slug": "scobell_house",
+ "command": "export"
+}

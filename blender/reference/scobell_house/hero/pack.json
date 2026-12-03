@@ -1,0 +1,87 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scobell_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\scobell_house.glb",
+ "inputKb": 787.3,
+ "kb": 228,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 6764,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_MullionDark",
+  "MAT_RoofShingle",
+  "MAT_Soffit",
+  "MAT_WhiteMetal",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 21,
+  "meshes": 21,
+  "primitives": 58,
+  "tris": 6764,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_SCOBELL_HOUSE": {
+   "role": "collider",
+   "tris": 4794,
+   "primitives": 1
+  },
+  "SHADOW_SCOBELL_HOUSE": {
+   "role": "shadow",
+   "tris": 38,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "ALL DRIVERS\nTURN OFF ENGINES\n^BUILDING AIR INTAKE\n^LOCATED NEARBY"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 238,
+  "punched": 3498
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6764,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6764,
+   "was": 6764,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_SCOBELL_HOUSE",
+   "value": 38,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_SCOBELL_HOUSE",
+   "value": 4794,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
