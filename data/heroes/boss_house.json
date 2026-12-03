@@ -1,0 +1,50 @@
+{
+  "slug": "boss_house",
+  "osm": "way/27591450",
+  "name": "Boss House",
+  "model": "models/boss_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.2
+  },
+  "viewpoints": [
+    {
+      "name": "margaret-morrison-n-gable",
+      "x": 513.1,
+      "y": -348,
+      "heading": 167,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "nw-stair-gable-and-west",
+      "x": 496.2,
+      "y": -357.2,
+      "heading": 125,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "courtyard-stair-hall",
+      "x": 537.1,
+      "y": -366.5,
+      "heading": 220,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.691,
+    "roofMedian": 0.208,
+    "tris": 3973,
+    "calls": 8,
+    "kb": 136.7,
+    "iouWaiver": "262 lidar-only cells, none Boss structure (renders/review/audit.py): 164 multi-return tree crowns (courtyard, W side, SE corner); 26 + 7 + 5 solid crown/pavilion cells (the two Street-View-confirmed trees off the N gable, the W crowns, the courtyard pavilion); 25 + 11 the Hamerschlag/Commons terrace 3.7-5.8 m south of the S gable; 5 Hamerschlag House; 11 DSM-only; 0 model-only cells"
+  },
+  "sources": [
+    "https://cmu.edu/housing/our-communities/residences/boss.html",
+    "https://www.e-yearbook.com/yearbooks/Carnegie_Mellon_University_Thistle_Yearbook/1926/Page_33.html",
+    "https://www.bcj.com/projects/academic/carnegie-mellon-university-margaret-morrison-street-neighborhood-commons/"
+  ],
+  "note": "Fieldstone ground storey under three red-brick storeys, gable roof, W chimney breast with twin stacks, twin of McGill House. The N gable (3 window columns, arched vent) and the W face follow Street View / Google 3D; the S gable (hidden by the Hamerschlag wing, no Street View) and the E courtyard face (columns mirror the W face; the stair-hall door below the arched window is assumed) are assumptions. No ground-row windows on the long faces: the 0.3 m grade rule drops them and trees hide the wall foot in every view. No sign: no lettering was readable. At integrate: run pipeline/tree_hero_clash.py --hero boss_house --fix (N-gable trees, W crowns, courtyard trees), then build_landscape.py. The courtyard pavilion, the W/NW stair and rail and the stairs beside the N gable belong to a landscape spec."
+}

@@ -1,0 +1,94 @@
+{
+ "slug": "boss_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\boss_house.blend",
+ "collection": "BOSS_HOUSE",
+ "children": [
+  "BOSS_HOUSE_MASSING",
+  "BOSS_HOUSE_FACADE_N",
+  "BOSS_HOUSE_TRIM_DETAIL",
+  "BOSS_HOUSE_FACADE_S",
+  "BOSS_HOUSE_FACADE_W",
+  "BOSS_HOUSE_FACADE_E",
+  "BOSS_HOUSE_ROOFS"
+ ],
+ "objects": 16,
+ "meshObjects": 16,
+ "triangles": 3973,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_MullionDark",
+  "MAT_RoofShingle",
+  "MAT_Soffit",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_BOSS_HOUSE": {
+   "name": "SHADOW_BOSS_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 7,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 102,
+   "usedObjects": 7,
+   "boxedObjects": 0,
+   "tris": 102,
+   "ok": true
+  },
+  "COLLIDER_BOSS_HOUSE": {
+   "name": "COLLIDER_BOSS_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 16,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "parts": 290,
+   "reliefParts": 183,
+   "droppedFaces": 646,
+   "trisAfterRelief": 2659,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2659,
+   "tris": 2659,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3973,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "BOSS_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_BOSS_HOUSE": {
+   "value": 102,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_BOSS_HOUSE": {
+   "value": 2659,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

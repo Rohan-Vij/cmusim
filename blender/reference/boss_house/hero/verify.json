@@ -1,0 +1,171 @@
+{
+ "cells_compared": 92,
+ "roof_residual_median_abs": 0.208,
+ "roof_residual_p95_abs": 0.313,
+ "roof_bias_median": -0.206,
+ "iou_lidar": 0.5731,
+ "iou_osm": 0.9056,
+ "iou_lidar_tolerant": 0.691,
+ "cells_lidar_only_beyond_1m": 262,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   505.0,
+   -364.0
+  ],
+  [
+   508.0,
+   -361.0
+  ],
+  [
+   510.0,
+   -360.0
+  ],
+  [
+   513.0,
+   -377.0
+  ],
+  [
+   518.0,
+   -359.0
+  ],
+  [
+   521.0,
+   -355.0
+  ],
+  [
+   527.0,
+   -363.0
+  ],
+  [
+   530.0,
+   -369.0
+  ],
+  [
+   532.0,
+   -398.0
+  ],
+  [
+   534.0,
+   -369.0
+  ],
+  [
+   538.0,
+   -395.0
+  ],
+  [
+   539.0,
+   -378.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 36.58,
+ "dsm_max_in_footprint": 36.62,
+ "worst_cells": [
+  [
+   521.0,
+   -368.0,
+   35.9,
+   36.25
+  ],
+  [
+   523.0,
+   -372.0,
+   36.01,
+   36.35
+  ],
+  [
+   522.0,
+   -370.0,
+   35.96,
+   36.28
+  ],
+  [
+   531.0,
+   -391.0,
+   35.96,
+   36.28
+  ],
+  [
+   529.0,
+   -387.0,
+   36.07,
+   36.38
+  ],
+  [
+   520.0,
+   -366.0,
+   35.85,
+   36.16
+  ],
+  [
+   526.0,
+   -377.0,
+   35.93,
+   36.24
+  ],
+  [
+   528.0,
+   -386.0,
+   35.88,
+   36.19
+  ],
+  [
+   518.0,
+   -363.0,
+   35.98,
+   36.28
+  ],
+  [
+   526.0,
+   -382.0,
+   35.99,
+   36.29
+  ],
+  [
+   530.0,
+   -389.0,
+   36.01,
+   36.31
+  ],
+  [
+   527.0,
+   -384.0,
+   35.94,
+   36.23
+  ],
+  [
+   525.0,
+   -380.0,
+   36.04,
+   36.33
+  ],
+  [
+   523.0,
+   -382.0,
+   34.72,
+   35.01
+  ],
+  [
+   527.0,
+   -379.0,
+   35.98,
+   36.27
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\boss_house\\ref.json",
+ "iou_waiver": "262 lidar-only cells, none Boss structure (renders/review/audit.py): 164 multi-return tree crowns (courtyard, W side, SE corner); 26 + 7 + 5 solid crown/pavilion cells (the two Street-View-confirmed trees off the N gable, the W crowns, the courtyard pavilion); 25 + 11 the Hamerschlag/Commons terrace 3.7-5.8 m south of the S gable; 5 Hamerschlag House; 11 DSM-only; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.691 (>= 0.97)",
+  "roof_residual_median_abs 0.208 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "boss_house",
+ "command": "verify"
+}
