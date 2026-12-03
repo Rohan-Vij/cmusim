@@ -385,8 +385,19 @@ def fix_clashes(clashes):
         raw = path.read_text(encoding="utf-8")
         j = json.loads(raw)
         if fname is None:
-            have = {e["id"] for e in j.setdefault("trees", [])}
-            j["trees"].extend(e for e in entries if e["id"] not in have)
+            have = {e["id"]: e for e in j.setdefault("trees", [])}
+            for e in entries:
+                old = have.get(e["id"])
+                if old is None:
+                    j["trees"].append(e)
+                    continue
+                # the tree already has an entry (a kind fix, or an earlier hero's shrink): merge into it
+                if e.get("remove"):
+                    old["remove"] = True
+                    old.pop("r", None)
+                elif not old.get("remove"):
+                    old["r"] = min(e["r"], old.get("r", e["r"]))
+                old["note"] = f"{old['note']}; {e['note']}" if old.get("note") else e["note"]
         else:
             t = j.setdefault("trees", {})
             for e in entries:

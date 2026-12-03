@@ -14,7 +14,8 @@
   {
    "id": "t1545",
    "kind": "deciduous",
-   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Sep 2022 at 5148 Skibo Dr heading ~120: broadleaf trees above the Henderson/Hamerschlag House stair"
+   "note": "lidar crown density read as conifer (leaf-off 2024 flight); Street View Sep 2022 at 5148 Skibo Dr heading ~120: broadleaf trees above the Henderson/Hamerschlag House stair; hero clash with hamerschlag_house (auto --fix): crown-graze: solid geometry 0.8 m into the 3.5 m crown (nearest 2.7 m from the trunk, at 5-5 m); crown shrunk",
+   "r": 1.9
   },
   {
    "id": "t1560",
@@ -953,8 +954,8 @@
   },
   {
    "id": "t1526",
-   "r": 6.5,
-   "note": "hero clash with henderson_house (auto --fix): crown-graze: solid geometry 3.6 m into the 11.4 m crown (nearest 7.8 m from the trunk, at 6-10 m); crown shrunk"
+   "r": 3.4,
+   "note": "hero clash with henderson_house (auto --fix): crown-graze: solid geometry 3.6 m into the 11.4 m crown (nearest 7.8 m from the trunk, at 6-10 m); crown shrunk; hero clash with hamerschlag_house (auto --fix): crown-deep: solid geometry 2.9 m into the 7.3 m crown (nearest 4.3 m from the trunk, at 6-7 m); crown shrunk"
   },
   {
    "id": "t1957",
@@ -1115,6 +1116,11 @@
    "id": "t2165",
    "remove": true,
    "note": "hero clash with alumni_house (auto --fix): crown-deep: solid geometry 1.1 m into the 2.8 m crown (nearest 1.7 m from the trunk, at 2-6 m)"
+  },
+  {
+   "id": "t822",
+   "r": 2.4,
+   "note": "hero clash with stever_house (auto --fix): crown-graze: solid geometry 1.2 m into the 4.4 m crown (nearest 3.2 m from the trunk, at 2-7 m); crown shrunk"
   }
  ]
 }
