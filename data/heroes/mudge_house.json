@@ -1,0 +1,60 @@
+{
+  "slug": "mudge_house",
+  "osm": "way/27591703",
+  "name": "Mudge House",
+  "model": "models/mudge_house.glb",
+  "hideProcedural": [
+    "way/27591706",
+    "way/27591702"
+  ],
+  "lighting": {
+    "floorHeight": 2.8
+  },
+  "viewpoints": [
+    {
+      "name": "morewood-front",
+      "x": 268,
+      "y": 212,
+      "heading": 270,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "portico",
+      "x": 254,
+      "y": 207,
+      "heading": 307,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "fifth-morewood-corner",
+      "x": 262,
+      "y": 254,
+      "heading": 225,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "morewood-south",
+      "x": 262,
+      "y": 176,
+      "heading": 295,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7733,
+    "roofMedian": 0.03,
+    "tris": 26569,
+    "calls": 8,
+    "kb": 718.2,
+    "iouWaiver": "trees: the courtyard tree (crown z 32-34, ~25 x 30 m over all three wings), the Fifth Ave tree/hedge row, the Morewood street trees, the tree canopy W of B (61 of its 71 cells multi-return) and the tree row S of C overhang every roof edge; 459 tree + 70 canopy_high + 76 low_edge of the 703 lidar-only cells (0.958 without them); 0 model-only cells, roof median 0.03 m"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/mudge.html",
+    "https://www.cmu.edu/homepage/beyond/2008/spring/home-away-from-home.shtml"
+  ],
+  "note": "One hero for the three OSM ways: A way/27591703 (the 1920s Mudge mansion on Morewood Ave, replaced through 'osm'), B way/27591706 (north suite tower on Fifth Ave) and C way/27591702 (south suite tower); only B and C are in hideProcedural, because merge_heroes would set hide on A's own key. A: pale ashlar, open half-round portico on two columns with an arched, grilled door, dark-framed casements. B / C: street faces pale limestone ashlar (Street View), courtyard faces red brick over a stone garden level (courtyard photos). IoU waiver: trees over every roof edge (REVIEW.md). Courtyard, koi pond, the terrace on A's W side, the arcaded garden pavilion and the Fifth Ave retaining wall belong to a landscape spec."
+}
