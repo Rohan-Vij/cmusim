@@ -1,0 +1,111 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\greek_house_27630035.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\greek_house_27630035.glb",
+ "inputKb": 603.7,
+ "kb": 168.8,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 4346,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_StuccoTan",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 70,
+  "meshes": 70,
+  "primitives": 118,
+  "tris": 4346,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_GREEK_HOUSE_27630035": {
+   "role": "collider",
+   "tris": 3392,
+   "primitives": 1
+  },
+  "SHADOW_GREEK_HOUSE_27630035": {
+   "role": "shadow",
+   "tris": 412,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Σ\nΑ\nΕ"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "ΣΑΕ"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "(Sigma Alpha Epsilon crest)"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "ΑΕΠ"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "Α\nΕ\nΠ"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 12,
+   "text": "1085"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 2,
+  "punched": 106
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4346,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4346,
+   "was": 4346,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_GREEK_HOUSE_27630035",
+   "value": 412,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_GREEK_HOUSE_27630035",
+   "value": 3392,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

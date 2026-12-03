@@ -1,0 +1,170 @@
+{
+ "cells_compared": 295,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.26,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.7466,
+ "iou_osm": 0.8978,
+ "iou_lidar_tolerant": 0.8581,
+ "cells_lidar_only_beyond_1m": 103,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   235.0,
+   -13.0
+  ],
+  [
+   237.0,
+   -16.0
+  ],
+  [
+   238.0,
+   -8.0
+  ],
+  [
+   239.0,
+   -6.0
+  ],
+  [
+   240.0,
+   -19.0
+  ],
+  [
+   241.0,
+   -33.0
+  ],
+  [
+   242.0,
+   -33.0
+  ],
+  [
+   243.0,
+   -33.0
+  ],
+  [
+   246.0,
+   -2.0
+  ],
+  [
+   249.0,
+   -37.0
+  ],
+  [
+   250.0,
+   -33.0
+  ],
+  [
+   252.0,
+   -36.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 26.24,
+ "dsm_max_in_footprint": 25.81,
+ "worst_cells": [
+  [
+   250.0,
+   -17.0,
+   24.18,
+   25.17
+  ],
+  [
+   251.0,
+   -13.0,
+   24.18,
+   24.99
+  ],
+  [
+   252.0,
+   -17.0,
+   24.18,
+   24.97
+  ],
+  [
+   253.0,
+   -18.0,
+   24.18,
+   24.9
+  ],
+  [
+   254.0,
+   -18.0,
+   24.18,
+   24.81
+  ],
+  [
+   255.0,
+   -14.0,
+   24.18,
+   24.77
+  ],
+  [
+   254.0,
+   -17.0,
+   24.18,
+   24.73
+  ],
+  [
+   253.0,
+   -30.0,
+   24.18,
+   24.71
+  ],
+  [
+   253.0,
+   -17.0,
+   25.0,
+   24.53
+  ],
+  [
+   243.0,
+   -12.0,
+   24.18,
+   24.6
+  ],
+  [
+   252.0,
+   -12.0,
+   25.27,
+   24.98
+  ],
+  [
+   252.0,
+   -18.0,
+   24.18,
+   24.47
+  ],
+  [
+   254.0,
+   -31.0,
+   24.18,
+   24.46
+  ],
+  [
+   254.0,
+   -14.0,
+   24.18,
+   24.44
+  ],
+  [
+   246.0,
+   -13.0,
+   24.18,
+   24.44
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\greek_house_27630035\\ref.json",
+ "iou_waiver": "All 103 lidar-only cells are vegetation, terrace-side shrubs or edge smear, checked against the raw points (src/lidar_only.py, renders/review/audit.py): the tree row along Forbes Ave S of the house (crowns z 18-23), shrubs, low conifers and two small trees along the Morewood Ave face of the wing and beside both terraces (z 15.9-17.5 over DEM 13.4-14.7, the strips first read as terrace rails), shrubs NW of the N wall, and 4 DSM-only edge cells at the SW corner. 0 model-only cells; roof residual median 0.02 m, p95 0.26 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8581 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "greek_house_27630035",
+ "command": "verify"
+}

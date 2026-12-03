@@ -1,0 +1,49 @@
+{
+  "slug": "greek_house_27630035",
+  "osm": "way/27630035",
+  "name": "Sigma Alpha Epsilon and Alpha Epsilon Pi House",
+  "model": "models/greek_house_27630035.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.9
+  },
+  "viewpoints": [
+    {
+      "name": "morewood-ave-wing",
+      "x": 224.1,
+      "y": -3.2,
+      "heading": 113,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "morewood-forbes-corner-aepi",
+      "x": 224.7,
+      "y": -22.5,
+      "heading": 83,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "forbes-s-end-aepi-letters",
+      "x": 242.4,
+      "y": -45,
+      "heading": 23,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8581,
+    "roofMedian": 0.02,
+    "tris": 4346,
+    "calls": 8,
+    "kb": 168.8,
+    "iouWaiver": "All 103 lidar-only cells are vegetation, terrace-side shrubs or edge smear, checked against the raw points (src/lidar_only.py, renders/review/audit.py): the tree row along Forbes Ave S of the house (crowns z 18-23), shrubs, low conifers and two small trees along the Morewood Ave face of the wing and beside both terraces (z 15.9-17.5 over DEM 13.4-14.7, the strips first read as terrace rails), shrubs NW of the N wall, and 4 DSM-only edge cells at the SW corner. 0 model-only cells; roof residual median 0.02 m, p95 0.26 m."
+  },
+  "sources": [
+    "https://www.cmu.edu/fsl/about/history.html",
+    "https://cmu.edu/housing/our-communities/greek-housing/greek-quad.html"
+  ],
+  "note": "Greek Quad double chapter house at 1085 Morewood Ave, the NE corner of Forbes Ave and Morewood Ave: per CMU's fraternity history, the duplex Sigma Alpha Epsilon and Alpha Tau Omega moved into in 1957. As of Street View 2023-2024 the N half carries Sigma Alpha Epsilon letters, crest and the '1085' canopy, and the S half Alpha Epsilon Pi letters on the Forbes end and a crest by its door (a Google pin on the N half still reads Sigma Nu). Three storeys, flat roof with a dark metal coping; red-brown brick ends, E side and two raised stair towers on the Morewood front, tan stucco on the long block's W faces and the recess between the towers; dark-bronze sliders on the W, white sliders with window AC units on the E lot side, a brick chase with a stainless flue. Raised terraces on brick plinths with pipe railings in front of each half; the N one has a bronze storefront and stair to the Morewood lawn. The S end is blank brick but for the stacked letters (checked on the Forbes pano and Google 3D). Assumed: the N end window column (never seen) and the exact E window positions (+-0.3 m). Not modelled: the lion statues, lawn steps, dumpsters and bike rack (landscape). At integrate: run pipeline/tree_hero_clash.py --hero greek_house_27630035 --fix (the Forbes tree row S of the house, shrubs and small trees on the Morewood face), then build_landscape.py, re-check and commit the tree fix."
+}
