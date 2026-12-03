@@ -35,8 +35,8 @@ const CSS = `
 #race-ho .rho-text { font-size: clamp(19px, 2.3vw, 28px); line-height: 1.1; color: var(--ui-key); }
 #race-ho .rho-text b { font-weight: 400; color: var(--ui-bright); letter-spacing: .08em; margin-right: 10px; }
 #race-ho .rho-text kbd { font-size: .8em; vertical-align: 2px; }
-#race-ho[data-kind=perfect] .rho-text b { color: #ffe066; }
-#race-ho[data-kind=good] .rho-text b { color: var(--ui-good); }
+#race-ho[data-kind=perfect] .rho-text b { color: #4fe07f; }
+#race-ho[data-kind=good] .rho-text b { color: #ffc24d; }
 #race-ho[data-kind=bad] .rho-text b { color: var(--ui-bad); }
 #race-ho[data-kind=bad] .rho-text { border-left-color: var(--ui-bad); }
 #race-ho .rho-qte { display: flex; align-items: center; gap: 10px; }
@@ -46,13 +46,13 @@ const CSS = `
 #race-ho .rho-key kbd { position: relative; font-size: 22px; min-width: 34px; height: 34px; line-height: 34px; padding: 0; text-align: center;
   border-radius: 8px; transition: background .08s, color .08s, transform .08s; }
 #race-ho[data-st=wait] .rho-key kbd { opacity: .55; }
-#race-ho[data-st=go] .rho-key kbd { background: var(--ui-good); color: #0c0607; }
-#race-ho[data-st=now] .rho-key kbd { background: #ffe066; color: #0c0607; animation: rho-pulse .32s ease-in-out infinite alternate; box-shadow: 0 0 18px rgba(255, 224, 102, .8); }
+#race-ho[data-st=go] .rho-key kbd { background: #ffc24d; color: #0c0607; }
+#race-ho[data-st=now] .rho-key kbd { background: #4fe07f; color: #0c0607; animation: rho-pulse .32s ease-in-out infinite alternate; box-shadow: 0 0 18px rgba(79, 224, 127, .8); }
 #race-ho[data-st=late] .rho-key kbd { background: var(--ui-bad); color: #0c0607; }
-#race-ho[data-st=now] .rho-text b { color: #ffe066; }
-#race-ho[data-st=go] .rho-text b { color: var(--ui-good); }
+#race-ho[data-st=now] .rho-text b { color: #4fe07f; }
+#race-ho[data-st=go] .rho-text b { color: #ffc24d; }
 #race-ho[data-st=late] .rho-text b, #race-ho[data-st=soon] .rho-text b { color: var(--ui-bad); }
-#race-ho .rho-text .gold { color: #ffe066; }
+#race-ho .rho-text .best { color: #4fe07f; }
 @keyframes rho-pulse { from { transform: scale(1); } to { transform: scale(1.18); } }
 #race-ho canvas.rho-zone { display: block; width: 300px; height: 22px; }
 @media (max-width: 640px) {
@@ -238,13 +238,13 @@ export class PushHud {
    * The hand-off as a quick-time prompt, from HANDOFF_PROMPT m out to the press: a key badge whose ring closes onto it
    * at the zone's centre (the perfect spot), lit by what a press would get now, and a bar of the lead-in and the
    * zone's sixths (early | good | perfect | perfect | good | late) with the buggy's place sliding along it. The text
-   * says what to do: wait for the gold, then press. `t` (s) times the "too soon" nudge (nudge()).
+   * says what to do: wait for the green, then press. `t` (s) times the "too soon" nudge (nudge()).
    */
   handoffPrompt(zone: HandoffZone, s: number, key: string, t = 0) {
     const inside = s >= zone.a;
     const u = (s - zone.a) / zone.length;
     const st = t - this.nudgeAt < NUDGE ? 'soon' : !inside || u < 1 / 6 ? 'wait' : u <= 1 / 3 || u > 2 / 3 && u <= 5 / 6 ? 'go' : u <= 2 / 3 ? 'now' : 'late';
-    // metres to the gold (the perfect third's first line), whole metres while approaching
+    // metres to the green (the perfect third's first line), whole metres while approaching
     const m = Math.max(0, Math.ceil(zone.a + zone.length / 3 - s));
     if (this.hoMode !== (inside ? 2 : 1) || st !== this.hoSt || (st === 'wait' && m !== this.hoM)) {
       this.hoMode = inside ? 2 : 1;
@@ -255,10 +255,10 @@ export class PushHud {
       this.keyEl.textContent = key;
       const k = `<kbd>${key}</kbd>`;
       this.hoText.innerHTML =
-        st === 'soon' ? `<b>TOO SOON</b>wait for the <span class="gold">gold</span>`
-        : st === 'wait' ? (inside ? `<b>WAIT</b>${k} in the <span class="gold">gold</span> | ${m} m` : `<b>HAND-OFF AHEAD</b>press ${k} when the marker is in the <span class="gold">gold</span>`)
+        st === 'soon' ? `<b>TOO SOON</b>wait for the <span class="best">green</span>`
+        : st === 'wait' ? (inside ? `<b>WAIT</b>${k} in the <span class="best">green</span> | ${m} m` : `<b>HAND-OFF AHEAD</b>press ${k} when the marker is in the <span class="best">green</span>`)
         : st === 'now' ? `<b>NOW</b>press ${k}`
-        : st === 'go' ? `<b>PRESS ${key}</b>${u < 0.5 ? 'gold next: or now' : 'hand off'}`
+        : st === 'go' ? `<b>PRESS ${key}</b>${u < 0.5 ? 'green next: or now' : 'hand off'}`
         : `<b>LATE</b>press ${k}!`;
       this.qte.hidden = false;
     }
@@ -267,7 +267,7 @@ export class PushHud {
     this.drawRing(zone, s, st);
   }
 
-  /** the hand-off key pressed before the zone (no effect on the race): say to wait for the gold */
+  /** the hand-off key pressed before the zone (no effect on the race): say to wait for the green */
   nudge(t: number) { this.nudgeAt = t; this.hoSt = ''; }
 
   /** what the prompt shows: 0 nothing, 1 approaching, 2 in the zone, 3 a result */
@@ -277,7 +277,7 @@ export class PushHud {
   private hoSt = '';
   private nudgeAt = -1e9;
 
-  /** the bar: a lead-in, then the zone's sixths (early | good | perfect x2 | good | late), and the buggy's marker */
+  /** the bar: a lead-in, then the zone's sixths (early (red) | good (amber) | perfect x2 (green) | good | late), and the buggy's marker */
   private drawZone(zone: HandoffZone, s: number) {
     const ctx = this.zoneCtx;
     if (!ctx) return;
@@ -294,8 +294,8 @@ export class PushHud {
       ctx.beginPath(); ctx.moveTo(x, H / 2 - 4); ctx.lineTo(x + 4, H / 2); ctx.lineTo(x, H / 2 + 4); ctx.closePath(); ctx.fill();
     }
     const seg = (i: number, n: number, col: string) => { ctx.fillStyle = col; ctx.fillRect(x0 + (i * zw) / 6 + 1, 6, (n * zw) / 6 - 2, H - 12); };
-    seg(0, 1, 'rgba(255, 122, 138, .6)'); seg(1, 1, 'rgba(139, 232, 176, .6)'); seg(2, 2, '#ffe066');
-    seg(4, 1, 'rgba(139, 232, 176, .6)'); seg(5, 1, 'rgba(255, 122, 138, .6)');
+    seg(0, 1, 'rgba(255, 122, 138, .6)'); seg(1, 1, 'rgba(255, 194, 77, .6)'); seg(2, 2, '#4fe07f');
+    seg(4, 1, 'rgba(255, 194, 77, .6)'); seg(5, 1, 'rgba(255, 122, 138, .6)');
     // the buggy: clamped to the bar's left end while further out
     const u = Math.max(0, Math.min(1, (s - (zone.a - LEAD * L)) / span));
     const x = pad + u * w;
@@ -313,12 +313,12 @@ export class PushHud {
     ctx.clearRect(0, 0, KEY_PX, KEY_PX);
     // the target circle at the key
     ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(255, 224, 102, .45)';
+    ctx.strokeStyle = 'rgba(79, 224, 127, .45)';
     ctx.beginPath(); ctx.arc(c, c, r0, 0, Math.PI * 2); ctx.stroke();
     const k = Math.max(0, Math.min(1, (zone.at - s) / (zone.length * (0.5 + LEAD))));
-    if (s > zone.at + zone.length / 6) return; // past the gold: the ring has closed
+    if (s > zone.at + zone.length / 6) return; // past the green: the ring has closed
     ctx.lineWidth = 3;
-    ctx.strokeStyle = st === 'now' ? '#ffe066' : st === 'go' ? '#8be8b0' : st === 'late' || st === 'soon' ? '#ff7a8a' : 'rgba(241, 238, 232, .8)';
+    ctx.strokeStyle = st === 'now' ? '#4fe07f' : st === 'go' ? '#ffc24d' : st === 'late' || st === 'soon' ? '#ff7a8a' : 'rgba(241, 238, 232, .8)';
     ctx.beginPath(); ctx.arc(c, c, r0 + (r1 - r0) * k, 0, Math.PI * 2); ctx.stroke();
   }
 
