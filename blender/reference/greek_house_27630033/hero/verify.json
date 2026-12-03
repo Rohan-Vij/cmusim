@@ -1,0 +1,170 @@
+{
+ "cells_compared": 284,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.16,
+ "roof_bias_median": -0.04,
+ "iou_lidar": 0.7725,
+ "iou_osm": 0.8655,
+ "iou_lidar_tolerant": 0.9043,
+ "cells_lidar_only_beyond_1m": 69,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   251.0,
+   17.0
+  ],
+  [
+   252.0,
+   18.0
+  ],
+  [
+   253.0,
+   18.0
+  ],
+  [
+   254.0,
+   24.0
+  ],
+  [
+   256.0,
+   23.0
+  ],
+  [
+   257.0,
+   29.0
+  ],
+  [
+   258.0,
+   30.0
+  ],
+  [
+   262.0,
+   31.0
+  ],
+  [
+   287.0,
+   25.0
+  ],
+  [
+   289.0,
+   27.0
+  ],
+  [
+   290.0,
+   25.0
+  ],
+  [
+   290.0,
+   30.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 27.06,
+ "dsm_max_in_footprint": 27.25,
+ "worst_cells": [
+  [
+   272.0,
+   20.0,
+   25.45,
+   26.0
+  ],
+  [
+   271.0,
+   20.0,
+   25.45,
+   25.83
+  ],
+  [
+   275.0,
+   18.0,
+   25.45,
+   25.81
+  ],
+  [
+   272.0,
+   19.0,
+   25.45,
+   25.79
+  ],
+  [
+   277.0,
+   28.0,
+   25.45,
+   25.77
+  ],
+  [
+   279.0,
+   29.0,
+   25.45,
+   25.75
+  ],
+  [
+   280.0,
+   29.0,
+   25.45,
+   25.74
+  ],
+  [
+   271.0,
+   19.0,
+   25.45,
+   25.73
+  ],
+  [
+   275.0,
+   17.0,
+   25.45,
+   25.71
+  ],
+  [
+   278.0,
+   29.0,
+   25.45,
+   25.68
+  ],
+  [
+   277.0,
+   30.0,
+   25.45,
+   25.66
+  ],
+  [
+   277.0,
+   27.0,
+   25.45,
+   25.66
+  ],
+  [
+   277.0,
+   29.0,
+   25.45,
+   25.64
+  ],
+  [
+   276.0,
+   28.0,
+   25.45,
+   25.63
+  ],
+  [
+   278.0,
+   28.0,
+   25.45,
+   25.61
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\greek_house_27630033\\ref.json",
+ "iou_waiver": "All 69 lidar-only cells are site features, classified against raw points (src/lidar_only.py): about 25 under the NE tree (u 253-257, v 138-144; crown to z 30, 7 DSM-only cells), 6 in the SW tree, about 20 rough shrub cells along the W face and E side, and flat-ish low cells from the clipped hedge line along the W face (2.5-3.3 m) and the furniture and railings on the NW deck (the deck slab itself is modelled). 0 model-only cells; roof residual median 0.04 m, p95 0.16 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9043 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "greek_house_27630033",
+ "command": "verify"
+}

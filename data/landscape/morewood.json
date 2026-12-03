@@ -4469,6 +4469,11 @@
     "id": "t681",
     "r": 3.0,
     "note": "hero clash (pipeline/tree_hero_clash.py) with Morewood Gardens: crown-deep (solid geometry 1.7 m into the 4.8 m crown (nearest 3.1 m from the trunk, at 2-8 m)) - lidar top 3.1 m outside the modelled outline, 5.7 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 3.1 m from it); r 4.3 -> 3.0 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t630",
+    "r": 1.2,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with greek_house_27630033 (Alpha Phi House): crown-graze (solid geometry 0.7 m into the 2.6 m crown (nearest 1.9 m from the trunk, at 2-2 m), the NW deck stair and railings). Decision: a real lidar tree (h 8.9) beside the deck, trunk clear of the model; r 2.3 -> 1.2 keeps the drawn crown out of the deck"
    }
   ],
   "add": []

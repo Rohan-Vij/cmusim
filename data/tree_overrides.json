@@ -1136,6 +1136,16 @@
    "id": "t2226",
    "r": 5.4,
    "note": "hero clash with greek_house_27630031 (auto --fix): crown-graze: solid geometry 1.6 m into the 8.3 m crown (nearest 6.7 m from the trunk, at 4-11 m); crown shrunk"
+  },
+  {
+   "id": "t591",
+   "remove": true,
+   "note": "hero clash with greek_house_27630033 (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork"
+  },
+  {
+   "id": "t600",
+   "remove": true,
+   "note": "hero clash with greek_house_27630033 (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 2-8 m)"
   }
  ]
 }

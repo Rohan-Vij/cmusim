@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\greek_house_27630033.raw.glb",
+ "objects": 40,
+ "triangles": 7384,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_GREEK_HOUSE_27630033": {
+   "name": "SHADOW_GREEK_HOUSE_27630033",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 7,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 140,
+   "usedObjects": 7,
+   "boxedObjects": 0,
+   "tris": 140,
+   "ok": true
+  },
+  "COLLIDER_GREEK_HOUSE_27630033": {
+   "name": "COLLIDER_GREEK_HOUSE_27630033",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 40,
+   "usedObjects": 40,
+   "boxedObjects": 0,
+   "parts": 701,
+   "reliefParts": 583,
+   "droppedFaces": 747,
+   "trisAfterRelief": 5758,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5758,
+   "tris": 5758,
+   "ok": true
+  }
+ },
+ "kb": 907.2,
+ "ok": true,
+ "slug": "greek_house_27630033",
+ "command": "export"
+}
