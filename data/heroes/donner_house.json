@@ -1,0 +1,49 @@
+{
+  "slug": "donner_house",
+  "osm": "way/27591346",
+  "name": "Donner House",
+  "model": "models/donner_house.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "pavilion-street",
+      "x": 464.0,
+      "y": -368.7,
+      "heading": 331,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "west-front",
+      "x": 440.6,
+      "y": -365.6,
+      "heading": 41,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "rear-court",
+      "x": 425.0,
+      "y": -325.1,
+      "heading": 151,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8679,
+    "roofMedian": 0.03,
+    "tris": 22432,
+    "calls": 8,
+    "kb": 645.5,
+    "iouWaiver": "250 lidar-only cells, none inside OSM: about 160 are tree crowns at both ends and south of the pavilion, about 37 the small trees between the east bar and the street, about 20 the clipped hedges along both street faces, about 10 the NE low site structure (u 270-275, v -512..-497), the rest DSM interpolation next to crowns; no missing Donner volume (review: renders/review/lidar_only.json)"
+  },
+  "sources": [
+    "https://www.architectmagazine.com/design/carnegie-mellons-donner-house-and-how-to-build-the-future_o/",
+    "https://www.cmu.edu/housing/our-communities/residences/donner.html",
+    "https://digitalcollections.library.cmu.edu/node/91377",
+    "http://doi.library.cmu.edu/10.1184/pmc/GPC/0000000181"
+  ],
+  "note": "Mitchell & Ritchey, 1952-54. At integrate: SIGN_1 / SIGN_2 'DONNER HOUSE' want a data/signs.json style (spaced light-metal capitals, no panel colour); SIGN_3 is a '(' note. The sunken lawn's retaining wall + rail along the east bar, the steps east of the pavilion and the clipped street hedges belong to a landscape spec, not this hero."
+}

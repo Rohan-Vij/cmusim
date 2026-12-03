@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\donner_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\donner_house.glb",
+ "inputKb": 2326.7,
+ "kb": 645.5,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 22432,
+ "materials": 8,
+ "materialNames": [
+  "MAT_GlassTeal",
+  "MAT_GreenGlazedBrick",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_PaintPaleGreen",
+  "MAT_RoofMembrane",
+  "MAT_Stucco",
+  "MAT_TealGlazedBrick"
+ ],
+ "input_": {
+  "nodes": 46,
+  "meshes": 46,
+  "primitives": 89,
+  "tris": 22432,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_DONNER_HOUSE": {
+   "role": "collider",
+   "tris": 12194,
+   "primitives": 1
+  },
+  "SHADOW_DONNER_HOUSE": {
+   "role": "shadow",
+   "tris": 108,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "DONNER HOUSE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "DONNER HOUSE"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "(small plaque by the SE corner; wording not legible in Street View Nov 2024)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 832,
+  "punched": 48
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 22432,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 22432,
+   "was": 22432,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_DONNER_HOUSE",
+   "value": 108,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_DONNER_HOUSE",
+   "value": 12194,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

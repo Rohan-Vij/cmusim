@@ -1,0 +1,98 @@
+{
+ "slug": "donner_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\donner_house.blend",
+ "collection": "DONNER_HOUSE",
+ "children": [
+  "DONNER_HOUSE_MASSING",
+  "DONNER_HOUSE_FACADE_N",
+  "DONNER_HOUSE_ALU_DETAIL",
+  "DONNER_HOUSE_FACADE_S",
+  "DONNER_HOUSE_FACADE_W",
+  "DONNER_HOUSE_FACADE_E",
+  "DONNER_HOUSE_ROOFS"
+ ],
+ "objects": 49,
+ "meshObjects": 49,
+ "triangles": 22462,
+ "materials": 8,
+ "materialNames": [
+  "MAT_GlassTeal",
+  "MAT_GreenGlazedBrick",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_PaintPaleGreen",
+  "MAT_RoofMembrane",
+  "MAT_Stucco",
+  "MAT_TealGlazedBrick"
+ ],
+ "glassMaterials": [
+  "MAT_GlassTeal"
+ ],
+ "signs": [
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_DONNER_HOUSE": {
+   "name": "SHADOW_DONNER_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 5,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 108,
+   "usedObjects": 5,
+   "boxedObjects": 0,
+   "tris": 108,
+   "ok": true
+  },
+  "COLLIDER_DONNER_HOUSE": {
+   "name": "COLLIDER_DONNER_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 49,
+   "usedObjects": 49,
+   "boxedObjects": 0,
+   "parts": 2019,
+   "reliefParts": 1396,
+   "droppedFaces": 5064,
+   "trisAfterRelief": 12194,
+   "smallObjects": "relief-dropped",
+   "planarTris": 12194,
+   "tris": 12194,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 22462,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "DONNER_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_DONNER_HOUSE": {
+   "value": 108,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_DONNER_HOUSE": {
+   "value": 12194,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

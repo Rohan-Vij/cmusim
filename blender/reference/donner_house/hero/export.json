@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\donner_house.raw.glb",
+ "objects": 49,
+ "triangles": 22462,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_DONNER_HOUSE": {
+   "name": "SHADOW_DONNER_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 5,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 108,
+   "usedObjects": 5,
+   "boxedObjects": 0,
+   "tris": 108,
+   "ok": true
+  },
+  "COLLIDER_DONNER_HOUSE": {
+   "name": "COLLIDER_DONNER_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 49,
+   "usedObjects": 49,
+   "boxedObjects": 0,
+   "parts": 2019,
+   "reliefParts": 1396,
+   "droppedFaces": 5064,
+   "trisAfterRelief": 12194,
+   "smallObjects": "relief-dropped",
+   "planarTris": 12194,
+   "tris": 12194,
+   "ok": true
+  }
+ },
+ "kb": 2326.7,
+ "ok": true,
+ "slug": "donner_house",
+ "command": "export"
+}

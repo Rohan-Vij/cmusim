@@ -1,0 +1,170 @@
+{
+ "cells_compared": 833,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.07,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.7512,
+ "iou_osm": 0.8488,
+ "iou_lidar_tolerant": 0.8679,
+ "cells_lidar_only_beyond_1m": 250,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   402.0,
+   -362.0
+  ],
+  [
+   409.0,
+   -366.0
+  ],
+  [
+   445.0,
+   -360.0
+  ],
+  [
+   462.0,
+   -361.0
+  ],
+  [
+   465.0,
+   -357.0
+  ],
+  [
+   467.0,
+   -344.0
+  ],
+  [
+   475.0,
+   -340.0
+  ],
+  [
+   483.0,
+   -314.0
+  ],
+  [
+   485.0,
+   -310.0
+  ],
+  [
+   489.0,
+   -312.0
+  ],
+  [
+   492.0,
+   -330.0
+  ],
+  [
+   494.0,
+   -319.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 31.0,
+ "dsm_max_in_footprint": 31.06,
+ "worst_cells": [
+  [
+   424.0,
+   -347.0,
+   29.42,
+   30.42
+  ],
+  [
+   462.0,
+   -340.0,
+   29.42,
+   30.28
+  ],
+  [
+   422.0,
+   -347.0,
+   29.42,
+   30.0
+  ],
+  [
+   424.0,
+   -348.0,
+   29.42,
+   29.93
+  ],
+  [
+   410.0,
+   -356.0,
+   29.42,
+   29.8
+  ],
+  [
+   483.0,
+   -326.0,
+   29.42,
+   29.79
+  ],
+  [
+   488.0,
+   -327.0,
+   29.42,
+   29.7
+  ],
+  [
+   422.0,
+   -348.0,
+   29.42,
+   29.69
+  ],
+  [
+   462.0,
+   -339.0,
+   29.42,
+   29.67
+  ],
+  [
+   453.0,
+   -336.0,
+   29.42,
+   29.64
+  ],
+  [
+   453.0,
+   -343.0,
+   29.42,
+   29.58
+  ],
+  [
+   409.0,
+   -356.0,
+   29.42,
+   29.56
+  ],
+  [
+   409.0,
+   -357.0,
+   29.42,
+   29.56
+  ],
+  [
+   484.0,
+   -326.0,
+   29.42,
+   29.55
+  ],
+  [
+   445.0,
+   -345.0,
+   29.42,
+   29.54
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\donner_house\\ref.json",
+ "iou_waiver": "250 lidar-only cells, none inside OSM: about 160 are tree crowns at both ends and south of the pavilion, about 37 the small trees between the east bar and the street, about 20 the clipped hedges along both street faces, about 10 the NE low site structure (u 270-275, v -512..-497), the rest DSM interpolation next to crowns; no missing Donner volume (review: renders/review/lidar_only.json)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8679 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "donner_house",
+ "command": "verify"
+}
