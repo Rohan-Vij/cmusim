@@ -3,6 +3,7 @@
   "osm": "way/544174664",
   "name": "Alumni Hall",
   "model": "models/alumni_hall.glb",
+  "cmu": false,
   "hideProcedural": [],
   "lighting": {},
   "viewpoints": [

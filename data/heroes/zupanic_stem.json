@@ -3,6 +3,7 @@
   "osm": "way/879491687",
   "name": "Zupanic Family STEM Center",
   "model": "models/zupanic_stem.glb",
+  "cmu": false,
   "hideProcedural": [],
   "lighting": {},
   "viewpoints": [
