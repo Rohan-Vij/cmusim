@@ -1,0 +1,96 @@
+{
+ "slug": "hamerschlag_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\hamerschlag_house.blend",
+ "collection": "HAMERSCHLAG_HOUSE",
+ "children": [
+  "HAMERSCHLAG_HOUSE_MASSING",
+  "HAMERSCHLAG_HOUSE_ROOFS",
+  "HAMERSCHLAG_HOUSE_FACADE_S",
+  "HAMERSCHLAG_HOUSE_WINDOW_DETAIL",
+  "HAMERSCHLAG_HOUSE_FACADE_COURT",
+  "HAMERSCHLAG_HOUSE_FACADE_N",
+  "HAMERSCHLAG_HOUSE_FACADE_W",
+  "HAMERSCHLAG_HOUSE_FACADE_E",
+  "HAMERSCHLAG_HOUSE_RAIL_DETAIL"
+ ],
+ "objects": 20,
+ "meshObjects": 20,
+ "triangles": 11294,
+ "materials": 8,
+ "materialNames": [
+  "MAT_AHU",
+  "MAT_BrickBrown",
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MullionSilver",
+  "MAT_RailSteel",
+  "MAT_RoofMembrane"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_HAMERSCHLAG_HOUSE": {
+   "name": "SHADOW_HAMERSCHLAG_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 12,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 518,
+   "usedObjects": 12,
+   "boxedObjects": 0,
+   "tris": 518,
+   "ok": true
+  },
+  "COLLIDER_HAMERSCHLAG_HOUSE": {
+   "name": "COLLIDER_HAMERSCHLAG_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 20,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "parts": 735,
+   "reliefParts": 462,
+   "droppedFaces": 1371,
+   "trisAfterRelief": 8552,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8552,
+   "tris": 8552,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 11294,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "HAMERSCHLAG_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_HAMERSCHLAG_HOUSE": {
+   "value": 518,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_HAMERSCHLAG_HOUSE": {
+   "value": 8552,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

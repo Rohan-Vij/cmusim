@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hamerschlag_house.raw.glb",
+ "objects": 20,
+ "triangles": 11294,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_HAMERSCHLAG_HOUSE": {
+   "name": "SHADOW_HAMERSCHLAG_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 12,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 518,
+   "usedObjects": 12,
+   "boxedObjects": 0,
+   "tris": 518,
+   "ok": true
+  },
+  "COLLIDER_HAMERSCHLAG_HOUSE": {
+   "name": "COLLIDER_HAMERSCHLAG_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 20,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "parts": 735,
+   "reliefParts": 462,
+   "droppedFaces": 1371,
+   "trisAfterRelief": 8552,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8552,
+   "tris": 8552,
+   "ok": true
+  }
+ },
+ "kb": 1329.6,
+ "ok": true,
+ "slug": "hamerschlag_house",
+ "command": "export"
+}

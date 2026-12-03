@@ -1,0 +1,180 @@
+{
+ "cells_compared": 789,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.12,
+ "roof_bias_median": -0.01,
+ "iou_lidar": 0.6731,
+ "iou_osm": 0.8104,
+ "iou_lidar_tolerant": 0.7688,
+ "cells_lidar_only_beyond_1m": 510,
+ "cells_model_only_beyond_1m": 2,
+ "lidar_only_sample_xy": [
+  [
+   532.0,
+   -395.0
+  ],
+  [
+   538.0,
+   -424.0
+  ],
+  [
+   542.0,
+   -430.0
+  ],
+  [
+   549.0,
+   -438.0
+  ],
+  [
+   557.0,
+   -380.0
+  ],
+  [
+   564.0,
+   -428.0
+  ],
+  [
+   569.0,
+   -421.0
+  ],
+  [
+   574.0,
+   -393.0
+  ],
+  [
+   577.0,
+   -425.0
+  ],
+  [
+   580.0,
+   -403.0
+  ],
+  [
+   583.0,
+   -425.0
+  ],
+  [
+   584.0,
+   -404.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   553.0,
+   -397.0
+  ],
+  [
+   562.0,
+   -412.0
+  ]
+ ],
+ "model_max_z": 40.1,
+ "dsm_max_in_footprint": 54.59,
+ "worst_cells": [
+  [
+   568.0,
+   -403.0,
+   38.62,
+   39.61
+  ],
+  [
+   550.0,
+   -419.0,
+   38.62,
+   39.41
+  ],
+  [
+   548.0,
+   -415.0,
+   38.62,
+   39.35
+  ],
+  [
+   548.0,
+   -414.0,
+   38.62,
+   39.34
+  ],
+  [
+   567.0,
+   -403.0,
+   38.62,
+   39.26
+  ],
+  [
+   552.0,
+   -420.0,
+   38.62,
+   39.25
+  ],
+  [
+   571.0,
+   -409.0,
+   38.62,
+   39.13
+  ],
+  [
+   547.0,
+   -414.0,
+   38.62,
+   39.04
+  ],
+  [
+   569.0,
+   -403.0,
+   38.62,
+   38.94
+  ],
+  [
+   556.0,
+   -406.0,
+   34.04,
+   34.28
+  ],
+  [
+   555.0,
+   -407.0,
+   34.04,
+   34.28
+  ],
+  [
+   550.0,
+   -418.0,
+   38.62,
+   38.81
+  ],
+  [
+   551.0,
+   -420.0,
+   39.5,
+   39.33
+  ],
+  [
+   566.0,
+   -397.0,
+   38.77,
+   38.62
+  ],
+  [
+   556.0,
+   -419.0,
+   38.62,
+   38.77
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\hamerschlag_house\\ref.json",
+ "iou_waiver": "510 lidar-only cells, none Hamerschlag structure (blender/reference/hamerschlag_house/renders/review/audit.py): 385 canopy over the S and E ends (359 multi-return, 13 crown tops, 13 DSM-only), 65 neighbours' roofs past their OSM outlines (Henderson 47, Boss 7, McGill 7, way/27591674 4), 17 McGill/Boss eaves in the 2 m gap, 31 cells of the shrub mass W of the W wing (vegetation in Google 3D), and steps/landings; the 2 model-only cells are the deck and link roof, which carry lidar returns. Every roof edge is fitted on planar roof returns (NOTES.md)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7688 (>= 0.97)",
+  "cells_model_only_beyond_1m 2 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "hamerschlag_house",
+ "command": "verify"
+}

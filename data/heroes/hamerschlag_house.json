@@ -1,0 +1,50 @@
+{
+  "slug": "hamerschlag_house",
+  "osm": "way/27591466",
+  "name": "Hamerschlag House",
+  "model": "models/hamerschlag_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.0
+  },
+  "viewpoints": [
+    {
+      "name": "skibo-dr-w-face-sawtooth",
+      "x": 516.7,
+      "y": -405.8,
+      "heading": 120,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "mcgill-gap-n-ends-and-deck",
+      "x": 545.0,
+      "y": -385.6,
+      "heading": 151,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "courtyard-s-of-link",
+      "x": 565.9,
+      "y": -422.7,
+      "heading": 331,
+      "pitch": 18,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7688,
+    "roofMedian": 0.02,
+    "tris": 11294,
+    "calls": 8,
+    "kb": 364.6,
+    "iouWaiver": "510 lidar-only cells, none Hamerschlag structure (blender/reference/hamerschlag_house/renders/review/audit.py): 385 canopy over the S and E ends (359 multi-return, 13 crown tops, 13 DSM-only), 65 neighbours' roofs past their OSM outlines (Henderson 47, Boss 7, McGill 7, way/27591674 4), 17 McGill/Boss eaves in the 2 m gap, 31 cells of the shrub mass W of the W wing (vegetation in Google 3D), and steps/landings; the 2 model-only cells are the deck and link roof, which carry lidar returns. Every roof edge is fitted on planar roof returns (NOTES.md)"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/hamerschlag.html",
+    "https://cmu.edu/cdfd/buildings/hamerschlag-house/index.html",
+    "https://www.cmu.edu/housing/about-us/news/2018/hamerschlag.html"
+  ],
+  "note": "1960 residence hall: two flat-roofed buff-brick wings (First/Second/Third over an open column storey) joined by a one-storey link with a chevron front, on a first-floor deck that roofs the 2024 Margaret Morrison Street Neighborhood Commons (Bohlin Cywinski Jackson). Footprint, roofs, coping and roof units are lidar-fitted (roof median 0.02 m). The long faces are sawtooth walls under an overhanging roof slab: tips 0.24-0.46 m and end walls 0.5 m behind the roof edge, teeth 1.05-1.25 m deep (raw lidar wall returns); outer W/E faces turn their dark-brown steps N (W face confirmed in 2022 Street View), the courtyard faces turn them S (W court face by lidar fit; the E court face is a lidar tie and is taken as the mirror). Strip windows sit next to the step at each panel's recessed end (Street View on the W face; assumed on the court and E faces). Assumed, with no image: the 2024 Commons storefront, N double door and deck guard rail, the link's glazed front and doors, the S-end window slots (under canopy), and the concrete columns under every tooth (2022 Street View shows them on the W face only). The roof reads darker than its light pavers (MAT_RoofMembrane is shared). No sign found. At integrate: run pipeline/tree_hero_clash.py --hero hamerschlag_house --fix (canopy over the E wing's E edge S of the link, its roof at the SE, and both S ends), then build_landscape.py, re-check to 0 unresolved and commit public/data/trees.json. The shrub mass W of the W wing, the steps E of the deck and a 2.7 m object in the courtyard (~564, -427) belong to a landscape spec."
+}

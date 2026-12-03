@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hamerschlag_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hamerschlag_house.glb",
+ "inputKb": 1329.6,
+ "kb": 364.6,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 11294,
+ "materials": 8,
+ "materialNames": [
+  "MAT_AHU",
+  "MAT_BrickBrown",
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MullionSilver",
+  "MAT_RailSteel",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 20,
+  "meshes": 20,
+  "primitives": 43,
+  "tris": 11294,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_HAMERSCHLAG_HOUSE": {
+   "role": "collider",
+   "tris": 8552,
+   "primitives": 1
+  },
+  "SHADOW_HAMERSCHLAG_HOUSE": {
+   "role": "shadow",
+   "tris": 518,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 138,
+  "punched": 408
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 11294,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 11294,
+   "was": 11294,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HAMERSCHLAG_HOUSE",
+   "value": 518,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HAMERSCHLAG_HOUSE",
+   "value": 8552,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
