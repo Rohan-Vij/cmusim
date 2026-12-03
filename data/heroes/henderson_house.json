@@ -1,0 +1,50 @@
+{
+  "slug": "henderson_house",
+  "osm": "way/27591488",
+  "name": "Henderson House",
+  "model": "models/henderson_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.0
+  },
+  "viewpoints": [
+    {
+      "name": "ne-entrance-stair",
+      "x": 532.0,
+      "y": -421.0,
+      "heading": 146,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "north-walk",
+      "x": 522.7,
+      "y": -433.0,
+      "heading": 136,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "west-end-annex",
+      "x": 502.7,
+      "y": -464.8,
+      "heading": 61,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7283,
+    "roofMedian": 0.195,
+    "tris": 5792,
+    "calls": 9,
+    "kb": 197.2,
+    "iouWaiver": "lidar-only cells (230, all in the 6 m ring, none inside OSM) are not Henderson structure: 120 multi-return tree crowns (N tree line, big SE crown, W end), 69 Hamerschlag House flat roof 0.9 m E of the E eave (63 inside its OSM outline, 6 at its edge), 3 the timber gazebo between Henderson and Welch, and 38 other crown/shrub/sparse under-canopy cells (renders/review/lidar_only.json); the 2 model-only cells are the SW corner of the west annex, whose real 32.2 roof (raw points) stands only 2.1 m over the DEM there, below the 2.5 m lidar mask"
+  },
+  "sources": [
+    "https://www.cmu.edu/cdfd/buildings/henderson/index.html",
+    "https://www.cmu.edu/cmnews/extra/050107_henderson.html",
+    "https://cmu.edu/housing/our-communities/residences/henderson.html"
+  ],
+  "note": "Henry Hornbostel dormitory; 2003-04 renovation by RSH Architects kept the two-storey fieldstone walls and added brick storeys above (LEED Silver). The S face window layout is assumed (mirrors the N columns; trees hide it in every Google 3D view and there is no Street View). The NE entrance is modelled as a raised first-floor landing with a stair on its E side (lidar flat 31.4 = first floor; Google top-down shows uncovered treads there). No sign: no lettering was readable. At integrate: run pipeline/tree_hero_clash.py --hero henderson_house --fix (the SE crown and the N tree line sit close to the eaves). The timber gazebo and pergola between Henderson and Welch, the fence by the annex and the hedge line belong to a landscape spec."
+}

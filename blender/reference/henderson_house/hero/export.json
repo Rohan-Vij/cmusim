@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henderson_house.raw.glb",
+ "objects": 58,
+ "triangles": 5792,
+ "materials": 9,
+ "proxies": {
+  "SHADOW_HENDERSON_HOUSE": {
+   "name": "SHADOW_HENDERSON_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 28,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 398,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "tris": 398,
+   "ok": true
+  },
+  "COLLIDER_HENDERSON_HOUSE": {
+   "name": "COLLIDER_HENDERSON_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 58,
+   "usedObjects": 58,
+   "boxedObjects": 0,
+   "parts": 414,
+   "reliefParts": 280,
+   "droppedFaces": 967,
+   "trisAfterRelief": 3818,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3818,
+   "tris": 3818,
+   "ok": true
+  }
+ },
+ "kb": 715.0,
+ "ok": true,
+ "slug": "henderson_house",
+ "command": "export"
+}
