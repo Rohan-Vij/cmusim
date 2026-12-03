@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_beeler_apartments.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_beeler_apartments.glb",
+ "inputKb": 2493.5,
+ "kb": 639.3,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 20576,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_GreenRoof",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_StonePanelGrey",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 103,
+  "meshes": 103,
+  "primitives": 176,
+  "tris": 20576,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_FORBES_BEELER_APARTMENTS": {
+   "role": "collider",
+   "tris": 15389,
+   "primitives": 1
+  },
+  "SHADOW_FORBES_BEELER_APARTMENTS": {
+   "role": "shadow",
+   "tris": 700,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "scotty's market"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 112,
+  "punched": 626
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 20576,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 20576,
+   "was": 20576,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FORBES_BEELER_APARTMENTS",
+   "value": 700,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FORBES_BEELER_APARTMENTS",
+   "value": 15389,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

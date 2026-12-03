@@ -1381,6 +1381,31 @@
    "id": "t1673",
    "r": 2.4,
    "note": "hero clash with mm_house_27591674 (auto --fix): crown-deep: solid geometry 3.2 m into the 6.4 m crown (nearest 3.2 m from the trunk, at 5-6 m); crown shrunk - a real deciduous tree on the hillside SE of the block (export IoU notes: tree crowns S, SW and SE on the hillside, multi-return), trunk clear of the walls, so it stays with a crown that stops at the SE corner"
+  },
+  {
+   "id": "t2085",
+   "remove": true,
+   "note": "hero clash with forbes_beeler_apartments (auto --fix): trunk-covered: hero geometry 3.3 m above the trunk base, tree 15.4 m tall; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-15 m) - not a real tree: a narrow (r 1.2-1.5 m) lidar cluster standing on the Forbes bar S wall line (y -76..-81, the face runs y -71.3..-79.9 over x 428-518), where the 2024 lidar sees the finished building; the returns are the bar facade and its glazed oriels, and the real Forbes Ave street trees stand at the curb ~15 m further S"
+  },
+  {
+   "id": "t2091",
+   "remove": true,
+   "note": "hero clash with forbes_beeler_apartments (auto --fix): trunk-covered: hero geometry 3.1 m above the trunk base, tree 15.0 m tall; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.1 m from the trunk, at 4-15 m) - not a real tree: a narrow (r 1.2-1.5 m) lidar cluster standing on the Forbes bar S wall line (y -76..-81, the face runs y -71.3..-79.9 over x 428-518), where the 2024 lidar sees the finished building; the returns are the bar facade and its glazed oriels, and the real Forbes Ave street trees stand at the curb ~15 m further S"
+  },
+  {
+   "id": "t2093",
+   "remove": true,
+   "note": "hero clash with forbes_beeler_apartments (auto --fix): crown-deep: solid geometry 1.0 m into the 1.3 m crown (nearest 0.3 m from the trunk, at 3-12 m) - not a real tree: a narrow (r 1.2-1.5 m) lidar cluster standing on the Forbes bar S wall line (y -76..-81, the face runs y -71.3..-79.9 over x 428-518), where the 2024 lidar sees the finished building; the returns are the bar facade and its glazed oriels, and the real Forbes Ave street trees stand at the curb ~15 m further S"
+  },
+  {
+   "id": "t2094",
+   "remove": true,
+   "note": "hero clash with forbes_beeler_apartments (auto --fix): trunk-covered: hero geometry 2.7 m above the trunk base, tree 10.6 m tall; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 3-11 m) - not a real tree: a narrow (r 1.2-1.5 m) lidar cluster standing on the Forbes bar S wall line (y -76..-81, the face runs y -71.3..-79.9 over x 428-518), where the 2024 lidar sees the finished building; the returns are the bar facade and its glazed oriels, and the real Forbes Ave street trees stand at the curb ~15 m further S"
+  },
+  {
+   "id": "t2095",
+   "remove": true,
+   "note": "hero clash with forbes_beeler_apartments (auto --fix): crown-deep: solid geometry 1.3 m into the 1.7 m crown (nearest 0.4 m from the trunk, at 2-10 m) - not a real tree: a narrow (r 1.2-1.5 m) lidar cluster standing on the Forbes bar S wall line (y -76..-81, the face runs y -71.3..-79.9 over x 428-518), where the 2024 lidar sees the finished building; the returns are the bar facade and its glazed oriels, and the real Forbes Ave street trees stand at the curb ~15 m further S"
   }
  ]
 }

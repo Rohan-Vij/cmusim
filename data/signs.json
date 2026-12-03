@@ -92,6 +92,9 @@
     },
     "walking_to_the_sky": {
       "SIGN_1": { "override": true, "up": 90, "text": "WALKING TO THE SKY\n^2006\n^^ARTIST\n^JONATHAN BOROFSKY (A 1964)\n^^DONATED BY\n^JILL (A 1974) & PETER KRAUS", "style": { "font": "serif", "colour": "#cfb06a", "background": "#25221e", "align": "center" }, "source": "flush ground plaque, gold letters on a dark face (HMdb marker 236018, photo Nov 2023); read standing west of it facing the sculpture. The glb text carries an authoring note in front of the wording" }
+    },
+    "forbes_beeler_apartments": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#f4f4f2", "background": "none", "align": "center" }, "source": "Street View panos 2OapsoDB and GgDY2R6l: white lower-case letters applied to the greige band over the Scotty's Market storefront at the Forbes / Beeler corner (blender/reference/forbes_beeler_apartments/NOTES.md)" }
     }
   }
 }

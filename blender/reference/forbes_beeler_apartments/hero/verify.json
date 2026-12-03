@@ -1,0 +1,170 @@
+{
+ "cells_compared": 2615,
+ "roof_residual_median_abs": 0.041,
+ "roof_residual_p95_abs": 0.29,
+ "roof_bias_median": -0.04,
+ "iou_lidar": 0.8831,
+ "iou_osm": 0.8984,
+ "iou_lidar_tolerant": 0.9449,
+ "cells_lidar_only_beyond_1m": 241,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   423.0,
+   -59.0
+  ],
+  [
+   460.0,
+   -54.0
+  ],
+  [
+   509.0,
+   -56.0
+  ],
+  [
+   528.0,
+   -45.0
+  ],
+  [
+   535.0,
+   -46.0
+  ],
+  [
+   541.0,
+   -49.0
+  ],
+  [
+   544.0,
+   -48.0
+  ],
+  [
+   556.0,
+   -48.0
+  ],
+  [
+   565.0,
+   -47.0
+  ],
+  [
+   569.0,
+   -48.0
+  ],
+  [
+   573.0,
+   -51.0
+  ],
+  [
+   578.0,
+   -71.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 39.16,
+ "dsm_max_in_footprint": 39.97,
+ "worst_cells": [
+  [
+   522.0,
+   -79.0,
+   35.5,
+   38.68
+  ],
+  [
+   517.0,
+   -65.0,
+   38.75,
+   39.88
+  ],
+  [
+   562.0,
+   -99.0,
+   38.94,
+   39.97
+  ],
+  [
+   518.0,
+   -65.0,
+   38.75,
+   39.75
+  ],
+  [
+   548.0,
+   -60.0,
+   35.78,
+   36.74
+  ],
+  [
+   519.0,
+   -64.0,
+   38.75,
+   39.65
+  ],
+  [
+   561.0,
+   -58.0,
+   36.41,
+   35.59
+  ],
+  [
+   563.0,
+   -99.0,
+   38.94,
+   39.76
+  ],
+  [
+   560.0,
+   -58.0,
+   36.41,
+   35.61
+  ],
+  [
+   558.0,
+   -60.0,
+   36.54,
+   35.75
+  ],
+  [
+   519.0,
+   -65.0,
+   38.75,
+   39.5
+  ],
+  [
+   517.0,
+   -66.0,
+   38.75,
+   39.5
+  ],
+  [
+   518.0,
+   -64.0,
+   38.75,
+   39.48
+  ],
+  [
+   533.0,
+   -62.0,
+   36.01,
+   36.73
+  ],
+  [
+   533.0,
+   -61.0,
+   35.94,
+   36.59
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\forbes_beeler_apartments\\ref.json",
+ "iou_waiver": "lidar-only cells are vegetation and no-return cells, not building (src/iou_cells.py, renders/review/audit.py): 241 after the review fixes, all outside the footprint - most N of the building in the wooded Penton Rd hillside that the north band and bar are cut into (crowns to z 44, within 6 m of the N faces), shrubs/trees on the Beeler St slope E of the east face, Forbes Ave street trees plus DSM-interpolated cells with no lidar returns in front of the core's glass bay, 3 trees W of the bar; every roof cell of the building is modelled (0 model-only cells, roof residual median 0.04 m)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9449 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "forbes_beeler_apartments",
+ "command": "verify"
+}
