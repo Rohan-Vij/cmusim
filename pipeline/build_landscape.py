@@ -57,6 +57,19 @@ Every field marked ? is optional; old specs stay valid.
                heading + 90. A traffic_signal's mast-arm blade names the street its arm runs along (the nearest
                named road within 40 m whose direction is within 30 degrees of the heading), unless it has text. "lettering" is text alone (building names on facades): "size": [w, 0, h] is the
                lettering box, "height" the box centre above the ground, heading = the way the facade faces.
+  "ground_text": [{"id", "text": "CARNEGIE MELLON" ("
+" splits lines), "at": [x, y] (centre of the text block),
+                "heading": deg (compass direction the tops of the letters point; the text reads left to right
+                toward heading + 90, so a reader faces `heading`),
+                "height_m": m (cap height of a full-size line, 0.05..12),
+                "font"?: GROUND_FONTS (default "sans-bold"), "colour"?: "#rrggbb" (default white),
+                "opacity"?: 0.1..1 (worn paint: grass / asphalt shows through, default 1),
+                "width_m"?: m (stretch or condense the widest line to exactly this width),
+                "tracking"?: em (extra letter spacing, -0.2..2), "align"?: "left"|"center"|"right" (lines in a block),
+                "line_gap"?: line pitch in cap heights (default 1.4),
+                "outline"?: "#rrggbb", "outline_m"?: m (outline width, default 0.08 x height_m)}]
+               painted lettering and numbers flat on the ground / turf, drawn from real font glyphs
+               (src/render/groundText.ts: SDF glyph atlas, draped on the terrain). Never fake letters with markings.
   "trees":    {"remove": ["t12" | {"x","y","radius"}], "edit": [{"id","h"?,"r"?,"kind"?,"species"?,"form"?,"lights"?}],
                "add": [{"x","y","h","r","kind": TREE_KINDS, "species"?, "form"?: TREE_FORMS, "lights"?}]},
                "lights": string lights on the tree (src/landscape/trees.ts), glowing at night:
@@ -141,6 +154,10 @@ BANNER_POLES = {"lantern", "globe", "disc"}
 SIGN_TYPES = {"sign", "info_board", "street_sign", "stop_sign", "plaque", "bus_stop_pole", "kiosk", "lettering",
               "traffic_signal"}
 TEXT_FONTS = {"sans", "sans-bold", "serif", "condensed", "mono"}
+# ground lettering (src/render/groundText.ts): the sign fonts plus athletic faces
+GROUND_FONTS = TEXT_FONTS | {"block", "condensed-bold", "slab", "roman", "athletic"}
+GROUND_TEXT_KEYS = {"id", "text", "at", "heading", "height_m", "font", "colour", "opacity", "width_m", "tracking",
+                    "align", "line_gap", "outline", "outline_m"}
 TEXT_ALIGN = {"left", "center", "right"}
 TEXT_KEYS = {"font", "colour", "align", "size", "background", "border"}
 # OSM name -> street-sign wording (Pittsburgh blades abbreviate the street type and the direction)
@@ -338,7 +355,8 @@ def arm_street_name(x, y, heading, roads, radius=40.0, tol=30.0):
 
 
 def validate(spec, buildings, rep, roads=None):
-    out = {"surfaces": [], "lines": [], "steps": [], "ramps": [], "markings": [], "crosswalks": [], "objects": []}
+    out = {"surfaces": [], "lines": [], "steps": [], "ramps": [], "markings": [], "crosswalks": [], "objects": [],
+           "groundText": []}
     ids = set()
 
     def uid(item, kind, k):
@@ -670,6 +688,49 @@ def validate(spec, buildings, rep, roads=None):
                     item["text"], item["textAuto"] = name, True
             out["objects"].append(item)
 
+    # ---------------------------------------------------------------- ground text (painted lettering)
+    for k, g in enumerate(spec.get("ground_text", [])):
+        ctx = f"ground_text {g.get('id', k)}"
+        bad = set(g) - GROUND_TEXT_KEYS
+        if bad:
+            rep.err(f"{ctx}: unknown keys {sorted(bad)}")
+        t = g.get("text")
+        if not isinstance(t, str) or not t.strip():
+            rep.err(f"{ctx}: text must be a non-empty string")
+            continue
+        at = _xy(g.get("at"), rep, ctx + " at")
+        if at is None:
+            continue
+        if "height_m" not in g:
+            rep.err(f"{ctx}: needs height_m (cap height, m)")
+            continue
+        item = {"id": uid(g, "gt", k), "text": t, "x": _r(at[0]), "y": _r(at[1]),
+                "heading": _num(g, "heading", -360, 360, rep, ctx, 0.0),
+                "height": _num(g, "height_m", 0.05, 12, rep, ctx, 1.0)}
+        font = g.get("font", "sans-bold")
+        if font not in GROUND_FONTS:
+            rep.err(f"{ctx}: font {font!r} not in {sorted(GROUND_FONTS)}")
+        item["font"] = font
+        item["colour"] = _colour(g, rep, ctx) or "#ffffff"
+        for key, out_key, lo, hi in (("opacity", "opacity", 0.1, 1), ("width_m", "width", 0.1, 200),
+                                     ("tracking", "tracking", -0.2, 2), ("line_gap", "lineGap", 0.8, 4),
+                                     ("outline_m", "outlineWidth", 0.005, 2)):
+            v = _num(g, key, lo, hi, rep, ctx)
+            if v is not None:
+                item[out_key] = v
+        if "align" in g:
+            if g["align"] not in TEXT_ALIGN:
+                rep.err(f"{ctx}: align {g['align']!r} not in {sorted(TEXT_ALIGN)}")
+            else:
+                item["align"] = g["align"]
+        if "outline" in g:
+            oc = _colour({"colour": g["outline"]}, rep, ctx + " outline")
+            if oc:
+                item["outline"] = oc
+        elif "outline_m" in g:
+            rep.warn(f"{ctx}: outline_m without outline colour")
+        out["groundText"].append(item)
+
     # ---------------------------------------------------------------- streets (applied by build_ground.py)
     st = spec.get("streets") or {}
     for k, r in enumerate(st.get("roads", [])):
@@ -774,7 +835,7 @@ def apply_tree_edits(trees, spec, rep):
     return out, len(removed)
 
 
-KEYS = ("surfaces", "lines", "steps", "ramps", "markings", "crosswalks", "objects")
+KEYS = ("surfaces", "lines", "steps", "ramps", "markings", "crosswalks", "objects", "groundText")
 
 
 def main(only=None, out_dir=None, raw_dir=None):

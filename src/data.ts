@@ -114,6 +114,28 @@ export interface LandObject {
   size?: [number, number, number]; rows?: number; count?: number; length?: number; height?: number; colour?: string;
 }
 
+/** Painted lettering flat on the ground (spec `ground_text`; drawn from font glyphs by src/render/groundText.ts). */
+export interface GroundText {
+  id: string; text: string; x: number; y: number;
+  /** compass direction the tops of the letters point (the text reads toward heading + 90) */
+  heading: number;
+  /** cap height of a full-size line (m) */
+  height: number;
+  font: 'sans' | 'sans-bold' | 'serif' | 'condensed' | 'mono' | 'block' | 'condensed-bold' | 'slab' | 'roman' | 'athletic';
+  colour: string;
+  opacity?: number;
+  /** the widest line is stretched or condensed to this width (m) */
+  width?: number;
+  /** extra letter spacing (em) */
+  tracking?: number;
+  align?: 'left' | 'center' | 'right';
+  /** line pitch in cap heights */
+  lineGap?: number;
+  outline?: string;
+  outlineWidth?: number;
+  area?: string;
+}
+
 export interface Landscape {
   surfaces: Surface[];
   lines: LandLine[];
@@ -122,6 +144,7 @@ export interface Landscape {
   markings: Marking[];
   crosswalks: Crosswalk[];
   objects: LandObject[];
+  groundText?: GroundText[];
   areas: { area: string; title: string; boundary: XY[] }[];
 }
 

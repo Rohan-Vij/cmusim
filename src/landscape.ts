@@ -10,7 +10,7 @@ import { buildStreets } from './landscape/streets';
 import { buildStructures } from './landscape/structures';
 import { buildTrees, type TreeSet } from './landscape/trees';
 import { defaultQuality } from './render/quality';
-import type { buildSignText } from './render/text';
+import type { buildGroundText, buildSignText } from './render/text';
 import type { Terrain } from './terrain';
 
 /**
@@ -23,6 +23,7 @@ import type { Terrain } from './terrain';
  *   steps / ramps    -> landscape/structures.ts
  *   objects          -> instanced furniture library (landscape/objects.ts)
  *   sign text        -> wording on signs, blades, plaques, lettering (render/text.ts)
+ *   ground text      -> painted lettering / numbers on the ground, from font glyphs (render/groundText.ts)
  *   planting scatter -> landscape/plants.ts
  *   trees            -> species/archetype/season instanced trees (landscape/trees.ts)
  * Query flags: ?season=…  ?grass=0  ?plants=0
@@ -49,7 +50,7 @@ const ROADISH = new Set(['road', 'parking', 'sidewalk', 'asphalt', 'crosswalk'])
 /** `signText`: the src/render/text.ts module (its own chunk; src/main.ts loads it in parallel with the data). Without it
  * the signs draw blank. */
 export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain, streets?: Streets,
-  signText?: { buildSignText: typeof buildSignText }): LandscapeMeshes {
+  signText?: { buildSignText: typeof buildSignText; buildGroundText?: typeof buildGroundText }): LandscapeMeshes {
   const params = new URLSearchParams(location.search);
   const season = currentSeason();
   // duck-typed: defaultQuality(params) today, defaultQuality() returning the active preset later
@@ -73,6 +74,8 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
 
   // sign wording (render/text.ts): one shared atlas + material, batched per 64 m cell
   if (signText) group.add(signText.buildSignText(land, ground).group);
+  // painted ground lettering (render/groundText.ts, same chunk): SDF font glyphs draped on the terrain, per 64 m cell
+  if (signText?.buildGroundText && land.groundText?.length) group.add(signText.buildGroundText(land.groundText, ground).group);
 
   group.add(buildStreets(streets ?? { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] },
     { markings: land.markings ?? [], crosswalks: land.crosswalks ?? [] }, ground));

@@ -28,6 +28,9 @@ import { finalizeMaterial } from './materials';
  * is an authoring note and is not drawn.
  */
 
+// painted ground lettering (SDF glyph atlas) ships in this chunk too
+export { buildGroundText, groundFontsReady, groundTextInfo } from './groundText';
+
 // ------------------------------------------------------------------------------------------ types
 export type TextFont = 'sans' | 'sans-bold' | 'serif' | 'condensed' | 'mono';
 export interface TextStyle {

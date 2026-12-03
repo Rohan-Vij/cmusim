@@ -220,6 +220,13 @@ Rendering
   wording on landscape signs (`text` on sign-like objects; one merged mesh per 64 m cell and size class, named
   `sign-text`) and on hero `SIGN_<n>` panels (an overlay added to LOD0 through `HeroManager.addMeshHook`; text from
   glTF extras, else `data/signs.json`). Per-face draw distance, dithered out in the shader; no shadows.
+- `src/render/groundText.ts`: painted lettering flat on the ground (spec `ground_text`: end-zone wordmarks, yard and
+  lane numbers, road legends), in the sign-text chunk (`text.ts` re-exports `buildGroundText`). Letters are real font
+  glyphs, never line markings: each distinct (font, character) is rasterized by the canvas and turned into a signed
+  distance field in one R8 atlas (2048 wide, mipmapped), laid out with the font's own advances and kerning, so they
+  stay sharp underfoot. One quad per glyph, draped on the terrain and merged per 64 m cell (`ground-text`, bounds
+  LOD); one material and program (finalized as 'ground'), outlines from the same field, per-glyph draw distance
+  dithered out in the shader, worn paint (`opacity`) as discarded flecks. No shadows cast.
 
 Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`)
 - `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium), and at

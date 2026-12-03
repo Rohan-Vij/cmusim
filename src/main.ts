@@ -37,7 +37,9 @@ const dataPromise = startData();
 dataPromise.catch(() => { /* reported where it is awaited */ });
 const placesPromise = loadPlaces();
 // sign text (atlas + batching) is its own chunk, fetched alongside the data; buildLandscape needs it
-const signTextPromise = import('./render/text').catch((e) => { console.warn('sign text failed to load', e); return undefined; });
+const signTextPromise = import('./render/text')
+  .then(async (m) => { await m.groundFontsReady(); return m; }) // the shipped ground-text fonts (src/render/groundText.ts)
+  .catch((e) => { console.warn('sign text failed to load', e); return undefined; });
 // the start pose (?place= / ?x= … over places.json's spawn): also decides which heroes load LOD0 eagerly
 const startPromise = placesPromise.then((places) => resolveStart(places, new URLSearchParams(location.search)));
 // the player's character, camera rig and multiplayer (own chunks), and the optional name prompt on the loader
