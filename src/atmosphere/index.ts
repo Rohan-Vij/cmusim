@@ -36,6 +36,12 @@ const TRANSITION_TAU = 2.0; // s; ~95 % of a weather change happens within 6 s
 const PREVAILING_WIND_FROM = 250; // Pittsburgh: WSW
 /** sky radiance (luminance) → hemisphere-light intensity */
 const AMB_K = 2.0;
+/** night ambient floor (airglow + starlight, linear rgb; brighter than nature so a moonless campus stays readable) */
+const NIGHT_FLOOR = [0.068, 0.08, 0.108];
+/** clear-night share of the orange city glow in the ambient (cloud and haze add to it) */
+const NIGHT_GLOW = 0.016;
+/** eye adaptation: exposure ∝ sceneLum^-EXPOSURE_ADAPT, × (1 + NIGHT_EYE × night) (dark-adapted eyes), ≤ EXPOSURE_MAX */
+const EXPOSURE_ADAPT = 0.21, NIGHT_EYE = 0.32, EXPOSURE_MAX = 2.6;
 
 const smooth = (a: number, b: number, x: number) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -427,7 +433,7 @@ export class Atmosphere {
 
     // ---- moon
     const moonUp = smooth(-1, 8, this.moonPos.elevation);
-    env.moonIntensity = 0.32 * this.moonPos.illumination * moonUp * (1 - 0.85 * cover) * env.night;
+    env.moonIntensity = 0.42 * this.moonPos.illumination * moonUp * (1 - 0.85 * cover) * env.night;
 
     // ---- ambient (hemisphere)
     const sinEl = Math.max(0, Math.sin(el * Math.PI / 180));
@@ -445,11 +451,12 @@ export class Atmosphere {
     this.amb.add(this.tmpC.copy(this.twilight).multiplyScalar(0.8));
     // night: airglow/starlight floor + moonlight + city glow (much brighter under cloud / fog)
     const haze = smooth(0.002, 0.008, this.fogDensityFor(c));
-    const glow = (0.006 + 0.03 * cover + 0.03 * haze) * env.night;
+    // Pittsburgh's sodium / LED sky glow: a little orange even on a clear night
+    const glow = (NIGHT_GLOW + 0.03 * cover + 0.03 * haze) * env.night;
     // (floor is brighter than nature so the campus stays readable on a moonless night)
-    this.amb.r += 0.04 * env.night + env.moonIntensity * 0.07 + this.cityGlow.r * glow;
-    this.amb.g += 0.05 * env.night + env.moonIntensity * 0.085 + this.cityGlow.g * glow;
-    this.amb.b += 0.075 * env.night + env.moonIntensity * 0.11 + this.cityGlow.b * glow;
+    this.amb.r += NIGHT_FLOOR[0] * env.night + env.moonIntensity * 0.07 + this.cityGlow.r * glow;
+    this.amb.g += NIGHT_FLOOR[1] * env.night + env.moonIntensity * 0.085 + this.cityGlow.g * glow;
+    this.amb.b += NIGHT_FLOOR[2] * env.night + env.moonIntensity * 0.11 + this.cityGlow.b * glow;
     const ambLum = lum(this.amb.r, this.amb.g, this.amb.b);
     const ambMax = Math.max(this.amb.r, this.amb.g, this.amb.b, 1e-6);
     env.skyColor.setRGB(this.amb.r / ambMax, this.amb.g / ambMax, this.amb.b / ambMax);
@@ -493,7 +500,7 @@ export class Atmosphere {
 
     // ---- exposure: a gentle eye adaptation toward dim scenes
     const sceneLum = env.ambientIntensity * 0.5 + env.sunIntensity * Math.max(0.15, sinEl) * 0.5;
-    env.exposure = THREE.MathUtils.clamp(0.9 * Math.pow(1.6 / Math.max(sceneLum, 0.02), 0.19), 0.82, 2.1);
+    env.exposure = THREE.MathUtils.clamp(0.9 * Math.pow(1.6 / Math.max(sceneLum, 0.02), EXPOSURE_ADAPT) * (1 + NIGHT_EYE * env.night), 0.82, EXPOSURE_MAX);
   }
 
   private fogDensityFor(c: WeatherParams): number {
@@ -551,7 +558,7 @@ export class Atmosphere {
     // night sky
     const moonUp = smooth(-2, 10, this.moonPos.elevation) * env.moonIllumination;
     u.uNightSky.value.setRGB(0.0012 + 0.006 * moonUp, 0.0018 + 0.009 * moonUp, 0.0038 + 0.017 * moonUp).multiplyScalar(env.night);
-    u.uCityGlow.value.copy(this.cityGlow).multiplyScalar(0.022 * env.night);
+    u.uCityGlow.value.copy(this.cityGlow).multiplyScalar(0.028 * env.night);
     u.uTwilight.value.copy(this.twilight);
     u.uNight.value = env.night;
     u.uStarVis.value = (1 - smooth(-14, -5, el)) * (1 - 0.7 * smooth(0.002, 0.006, env.fogDensity));

@@ -31,6 +31,10 @@ varying float vCmH;
   attribute float archOpen; // 1 = curtain wall / open glazed space, 0 = punched window (archLighting.ts)
   varying float vArchOpen;
 #endif
+#if defined( CM_ARCH ) && defined( CM_ARCH_SHELL )
+  attribute float cmGlass; // LOD1 shell: 0 wall, 1 punched window, 2 open glass, 3 atrium, 4 unlit glass (heroes/proxies.ts)
+  varying float vCmGlass;
+#endif
 uniform float uTime;
 uniform vec2 uWind;
 #ifdef CM_PROC_FACADE
@@ -84,6 +88,9 @@ vCmW = cmW.xyz;
 #ifdef CM_ARCH_OPEN
   vArchOpen = archOpen;
 #endif
+#if defined( CM_ARCH ) && defined( CM_ARCH_SHELL )
+  vCmGlass = cmGlass;
+#endif
 vec4 mvPosition = viewMatrix * cmW;
 gl_Position = projectionMatrix * mvPosition;
 #ifdef CM_PROC_FACADE
@@ -125,6 +132,9 @@ uniform vec3 uSunColor;
 #ifdef CM_ARCH_OPEN
   varying float vArchOpen;
 #endif
+#if defined( CM_ARCH ) && defined( CM_ARCH_SHELL )
+  varying float vCmGlass;
+#endif
 #ifdef CM_ARCH
   uniform vec4 uArchLights[ CM_ARCH_MAX ]; // uplight fixtures: xyz world, w intensity
   uniform float uArchCount;
@@ -137,6 +147,11 @@ uniform vec3 uSunColor;
   varying float vCmWallH;
   varying vec2 vCmFacade;
   uniform float uWindows;
+#endif
+#if CM_KIND == 0
+  uniform sampler2D uLampPool;   // baked street-lamp light pools (render/lamps.ts bakePools), sqrt-encoded
+  uniform vec4 uLampPoolBox;     // world x0, z0, 1 / width, 1 / depth
+  uniform vec3 uLampPoolK;       // x: real pooled lights on, y: their reach from the camera (m), z: gain
 #endif
 
 float cmHash11( float p ) { p = fract( p * 0.1031 ); p *= p + 33.33; p *= p + p; return fract( p ); }
@@ -239,6 +254,12 @@ export const CM_GROUND = /* glsl */ `
   }
   cmSnowBias = - 0.75 * asphalt + 0.08 * grass;
   cmSnowTint = mix( vec3( 1.0 ), vec3( 0.62, 0.63, 0.66 ), asphalt ); // ploughed roads: grey slush
+  // street-lamp pools at night: baked for every lamp; near the camera the real pooled point lights take over
+  if ( uNight > 0.01 ) {
+    float pool = texture( uLampPool, ( vCmW.xz - uLampPoolBox.xy ) * uLampPoolBox.zw ).r;
+    pool *= pool * uNight * mix( 1.0, smoothstep( uLampPoolK.y * 0.55, uLampPoolK.y, cmDist ), uLampPoolK.x );
+    cmEmit += diffuseColor.rgb * vec3( 1.0, 0.74, 0.46 ) * pool * uLampPoolK.z;
+  }
 }
 `;
 
@@ -389,8 +410,12 @@ export const CM_FACADE = /* glsl */ `
   float lit = step( wh, litFrac );
   vec3 warm = mix( vec3( 1.0, 0.52, 0.2 ), vec3( 0.62, 0.78, 1.0 ), step( 0.82, wh2 ) );
   float level = ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * ( 0.75 + 0.35 * wq.y );
-  float litMix = mix( lit * level * mix( 1.0, 0.55, blind ), litFrac * 0.7, wl );
-  wallEmit = warm * litMix * glass * uNight * 1.5;
+  // far away (window shapes faded, wl) each lit window still glows across its cell, so distant facades keep
+  // small warm points; only once whole windows are sub-pixel (wl2) does it become the average glow
+  float wl2 = smoothstep( 0.35, 0.9, max( cw.x * bayW / 3.0, cw.y ) );
+  float litFar = mix( lit * ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * 0.94, litFrac * 0.7, wl2 );
+  float litMix = mix( lit * level * mix( 1.0, 0.55, blind ), litFar, wl );
+  wallEmit = warm * litMix * glass * uNight * 1.25;
   }
 
   CM_IF( isRoof > 0.5 ) {
@@ -518,17 +543,15 @@ export const CM_GLASS = /* glsl */ `
 /**
  * Architectural night lighting for hand-built hero buildings (src/render/archLighting.ts sets the
  * CM_ARCH define + uniforms on a model's materials). Glass: lit interiors floor by floor (rooms on/off,
- * ceiling light strips, slab edges; atrium glass fully lit). Facade: warm uplight wash from fixtures
- * at the base, and recessed downlights in soffits / canopy undersides.
+ * ceiling light strips, slab edges; open glass lit as a whole; atrium glass fully lit). Facade: warm uplight
+ * wash from fixtures at the base, and recessed downlights in soffits / canopy undersides.
+ * The LOD1 shell (CM_ARCH_SHELL, one facade-program draw) carries the glazing role per vertex (`cmGlass`) and
+ * runs the same glass code on its glass pixels, so the windows a far hero shows are the ones LOD0 shows.
+ * The floor detail (ceiling strips, slab edges) fades into its mean once a floor spans only a few pixels:
+ * far windows keep their room pattern without shimmering, and LOD0 and the shell agree at the switch.
  */
-export const CM_ARCH_LIGHT = /* glsl */ `
-#ifdef CM_ARCH
-{
-  float archNight = smoothstep( 0.15, 0.6, uNight );
-  if ( archNight > 0.001 ) {
-  #if CM_KIND == 5
-    float fz = ( vCmW.y - uArchGround ) / uArchFloorH;
-    float fl = floor( fz ), fy = fract( fz );
+const CM_ARCH_GLASS = /* glsl */ `
+    float fl = floor( archFz ), fy = fract( archFz );
     vec2 room = floor( vCmW.xz / 3.2 );
     float h = cmHash13( vec3( room, fl ) );
     float on = step( 0.55, h );
@@ -536,26 +559,26 @@ export const CM_ARCH_LIGHT = /* glsl */ `
     float ceiling = smoothstep( 0.78, 0.88, fy ) * ( 1.0 - smoothstep( 0.9, 0.96, fy ) );
     float body = 0.5 + 0.5 * smoothstep( 0.1, 0.85, fy );
     float slab = 1.0 - cmBox( fy, 0.0, 0.05, 0.01 );
-    float level = on * slab * ( 0.35 * body + 0.5 * ceiling ) * ( 0.6 + 0.5 * h );
-    #ifdef CM_ARCH_OPEN
+    float level = on * mix( slab * ( 0.35 * body + 0.5 * ceiling ), 0.3085, archFar ) * ( 0.6 + 0.5 * h );
+    if ( archRole > 1.5 && archRole < 2.5 ) {
       // curtain walls front public spaces (lobbies, pavilion, glass base): lit as a whole, evenly warm,
       // with the ceiling line of each floor still reading through the glass
-      if ( vArchOpen > 0.5 ) {
-        on = 1.0;
-        col = vec3( 1.0, 0.8, 0.58 );
-        float depthN = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 0.22, fl * 3.1 ) );           // pools of light along the floor
-        float lowShade = 1.0 - 0.35 * ( 1.0 - smoothstep( 0.05, 0.45, fy ) );            // furniture / people low in the room
-        level = slab * lowShade * ( 0.2 + 0.16 * depthN + 0.5 * ceiling + 0.12 * smoothstep( 0.4, 0.8, fy ) );
-      }
-    #endif
-    #ifdef CM_ARCH_ATRIUM
       on = 1.0;
-      col = vec3( 1.0, 0.84, 0.64 );
-      level = 0.32 + 0.18 * smoothstep( 0.0, 1.0, ( vCmW.y - uArchGround ) / 30.0 );
-    #endif
-    cmEmit += col * level * archNight * 0.65;
+      col = vec3( 1.0, 0.76, 0.5 );
+      float depthN = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 0.22, fl * 3.1 ) );           // pools of light along the floor
+      float lowShade = 1.0 - 0.35 * ( 1.0 - smoothstep( 0.05, 0.45, fy ) );            // furniture / people low in the room
+      level = 0.75 * mix( slab * lowShade * ( 0.2 + 0.16 * depthN + 0.5 * ceiling + 0.12 * smoothstep( 0.4, 0.8, fy ) ), 0.2742 + 0.141 * depthN, archFar );
+    }
+    if ( archRole > 2.5 ) {
+      on = 1.0;
+      col = vec3( 1.0, 0.8, 0.56 );
+      level = 0.18 + 0.11 * smoothstep( 0.0, 1.0, ( vCmW.y - uArchGround ) / 30.0 );
+    }
+    cmEmit += col * level * archNight * 0.52;
     diffuseColor.rgb *= 1.0 - 0.35 * archNight * on; // the glow, not the sky reflection, should read at night
-  #elif CM_KIND == 1
+`;
+
+const CM_ARCH_FACADE = /* glsl */ `
     vec3 wash = vec3( 0.0 );
     vec2 nXZ = cmN.xz + vec2( 1e-4 );
     for ( int i = 0; i < CM_ARCH_MAX; i ++ ) {
@@ -570,7 +593,7 @@ export const CM_ARCH_LIGHT = /* glsl */ `
       float facing = clamp( dot( normalize( nXZ ), normalize( - d.xz + vec2( 1e-4 ) ) ), 0.0, 1.0 );
       wash += vec3( cone * fall * ( 0.3 + 0.7 * facing ) * L.w );
     }
-    cmEmit += diffuseColor.rgb * uArchWarm * wash * archNight * 1.0;
+    cmEmit += diffuseColor.rgb * uArchWarm * wash * archNight * 1.3;
     // soffits, canopy and arcade ceilings: recessed downlights on a 1.8 m grid
     float under = smoothstep( - 0.55, - 0.85, cmN.y );
     if ( under > 0.0 ) {
@@ -578,6 +601,36 @@ export const CM_ARCH_LIGHT = /* glsl */ `
       float spot = 1.0 - smoothstep( 0.05, 0.12, length( g ) );
       cmEmit += uArchWarm * ( spot * 2.5 + 0.08 ) * under * archNight;
     }
+`;
+
+export const CM_ARCH_LIGHT = /* glsl */ `
+#ifdef CM_ARCH
+{
+  float archNight = smoothstep( 0.15, 0.6, uNight );
+#if CM_KIND == 5 || ( CM_KIND == 1 && defined( CM_ARCH_SHELL ) )
+  // floors per pixel, taken in uniform control flow
+  float archFz = ( vCmW.y - uArchGround ) / uArchFloorH;
+  float archFar = smoothstep( 0.08, 0.3, fwidth( archFz ) );
+  #if CM_KIND == 5
+    float archRole = 1.0;
+    #ifdef CM_ARCH_OPEN
+      archRole = vArchOpen > 0.5 ? 2.0 : 1.0;
+    #endif
+    #ifdef CM_ARCH_ATRIUM
+      archRole = 3.0;
+    #endif
+  #else
+    float archRole = floor( vCmGlass + 0.5 );
+  #endif
+#endif
+  if ( archNight > 0.001 ) {
+  #if CM_KIND == 5
+    {${CM_ARCH_GLASS}}
+  #elif CM_KIND == 1 && defined( CM_ARCH_SHELL )
+    if ( archRole > 0.5 && archRole < 3.5 ) {${CM_ARCH_GLASS}}
+    else if ( archRole < 0.5 ) {${CM_ARCH_FACADE}}
+  #elif CM_KIND == 1
+    {${CM_ARCH_FACADE}}
   #endif
   }
 }

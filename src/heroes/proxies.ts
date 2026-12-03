@@ -63,11 +63,22 @@ export interface Look { colour: THREE.Color; roughness: number; metalness: numbe
 const asIs = (r: Resolved): Look => r;
 
 /**
+ * The night-lighting role of a source material's vertices in the LOD1 shell (`cmGlass`, read by CM_ARCH_LIGHT):
+ * 0 wall, 1 punched window, 2 open glazing, 3 atrium / vault, 4 glazing with no lit room behind it (spandrels,
+ * rails, fins). The same split archLighting makes on LOD0 (glazing role by name, `_GLASSID` for open vs punched).
+ */
+const GLASS_WALL = 0, GLASS_PUNCHED = 1, GLASS_OPEN = 2, GLASS_ATRIUM = 3, GLASS_UNLIT = 4;
+function glassCode(r: Resolved): number {
+  if (r.kind !== 'glass') return GLASS_WALL;
+  return r.role === 'atrium' ? GLASS_ATRIUM : r.role === 'spandrel' || r.role === 'rail' ? GLASS_UNLIT : GLASS_PUNCHED;
+}
+
+/**
  * Merge items into one indexed geometry. `cls` decides the extra attributes: vertex colour (+alpha),
  * per-vertex roughness/metalness (cmRM), uv; null = positions only (collision). `look` may restyle a
- * source material for this merge (the LOD1 shell tints its glazing).
+ * source material for this merge (the LOD1 shell tints its glazing); `glass` adds the shell's `cmGlass`.
  */
-export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) => Look = asIs): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
+export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) => Look = asIs, glass = false): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
   // vertex windows per item (whole geometry, or the vertices a group references)
   const win = items.map((it) => {
     const g = it.mesh.geometry, idx = g.index;
@@ -91,6 +102,7 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
   const uv = cls?.uv ? new Float32Array(verts * 2) : null;
   const glassIds = cls && items.length > 0 && items.every((it) => it.mesh.geometry.getAttribute(GLASS_ID_ATTRIBUTE));
   const open = glassIds ? new Float32Array(verts) : null;
+  const role = cls && glass ? new Float32Array(verts) : null;
   const index = verts > 65535 ? new Uint32Array(indices) : new Uint16Array(indices);
   const sources: SourceRange[] = [];
   let needNormals = false;
@@ -141,6 +153,14 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
       const { array: a, stride, offset, scale } = attrView(gid);
       for (let k = 0, s = offset + v0 * stride; k < n; k++, s += stride) open[vo + k] = a[s] * scale >= 0.5 ? 1 : 0;
     }
+    if (role && r) {
+      const code = glassCode(r);
+      const gid = code === GLASS_PUNCHED ? g.getAttribute(GLASS_ID_ATTRIBUTE) as THREE.BufferAttribute | undefined : undefined;
+      if (gid) {
+        const { array: a, stride, offset, scale } = attrView(gid);
+        for (let k = 0, s = offset + v0 * stride; k < n; k++, s += stride) role[vo + k] = a[s] * scale >= 0.5 ? GLASS_OPEN : GLASS_PUNCHED;
+      } else role.fill(code, vo, vo + n);
+    }
     const triStart = io / 3;
     if (g.index) {
       const a = g.index.array;
@@ -158,6 +178,7 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
   if (rm) geometry.setAttribute('cmRM', new THREE.BufferAttribute(rm, 2));
   if (uv) geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   if (open) geometry.setAttribute('archOpen', new THREE.BufferAttribute(open, 1));
+  if (role) geometry.setAttribute('cmGlass', new THREE.BufferAttribute(role, 1));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   if (needNormals) geometry.computeVertexNormals();
   geometry.computeBoundingBox();
@@ -322,7 +343,7 @@ export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: s
     const r = resolveMaterial(it.material);
     return !(r.material.transparent && r.opacity < SHELL_MIN_OPACITY);
   });
-  const full = bake(shellItems.length ? shellItems : visual, shell, shellLook);
+  const full = bake(shellItems.length ? shellItems : visual, shell, shellLook, true);
   const glazing = (shellItems.length ? shellItems : visual).map((it) => resolveMaterial(it.material).kind === 'glass');
   let { geometry, sources } = full;
   for (const thin of SHELL_THIN) {
