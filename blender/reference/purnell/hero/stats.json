@@ -1,6 +1,6 @@
 {
  "slug": "purnell",
- "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\purnell.blend",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a197d0b7b362b2ca5\\blender\\purnell.blend",
  "collection": "PURNELL",
  "children": [
   "PURNELL_MASSING",
@@ -12,9 +12,9 @@
   "PURNELL_WINDOW_DETAIL",
   "PURNELL_FIXES"
  ],
- "objects": 293,
- "meshObjects": 293,
- "triangles": 11948,
+ "objects": 300,
+ "meshObjects": 300,
+ "triangles": 12848,
  "materials": 17,
  "materialNames": [
   "MAT_BuffBrick",
@@ -52,29 +52,32 @@
    "sourceObjects": 15,
    "smallObjects": "drop",
    "smallBelowM": 0.0,
-   "planarTris": 586,
+   "planarTris": 826,
    "usedObjects": 15,
    "boxedObjects": 0,
-   "tris": 586,
+   "tris": 826,
    "ok": true
   },
   "COLLIDER_PURNELL": {
    "name": "COLLIDER_PURNELL",
-   "budget": 8000,
-   "source": "render-minus-detail",
-   "sourceObjects": 116,
-   "smallObjects": "box",
-   "smallBelowM": 0.0,
-   "planarTris": 4886,
-   "usedObjects": 116,
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 300,
+   "usedObjects": 300,
    "boxedObjects": 0,
-   "tris": 4886,
+   "parts": 1220,
+   "reliefParts": 611,
+   "droppedFaces": 1890,
+   "trisAfterRelief": 8632,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8632,
+   "tris": 8632,
    "ok": true
   }
  },
  "checks": {
   "triangles": {
-   "value": 11948,
+   "value": 12848,
    "max": 60000,
    "ok": true
   },
@@ -91,13 +94,13 @@
    "ok": true
   },
   "SHADOW_PURNELL": {
-   "value": 586,
+   "value": 826,
    "max": 3000,
    "ok": true
   },
   "COLLIDER_PURNELL": {
-   "value": 4886,
-   "max": 8000,
+   "value": 8632,
+   "max": 16000,
    "ok": true
   }
  },

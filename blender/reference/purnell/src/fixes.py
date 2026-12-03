@@ -18,10 +18,14 @@ Added here:  [2] west loading-dock hood + raised dock platform with rails
              [6] Cut arcade floor slab at 17.45 with a nosing and a lower step at the south end
              [7] loggia floor slab at 17.15
              [11] SIGN_2, the red Drama banner at the Forbes / Cut corner
+             [undercroft] covered walk under the rotunda (massing cavity, back-wall glazing, railing) and the Cut
+             arcade's passage through the SE pavilion (cavity + floor ramp); see facades.py [undercroft]
 """
 from pathlib import Path
 
-_SRC = Path(r"C:/Users/Rohan/Documents/code/2026/cmusim/blender/reference/purnell/src")
+import bpy
+
+_SRC = Path(bpy.data.filepath).resolve().parents[1] / "blender/reference/purnell/src"
 _fac = open(_SRC / "facades.py", encoding="utf-8").read()
 _MARK = "# ------------------------------------------------------------------ UVs"
 _head, _tail = _fac.split(_MARK)
@@ -192,6 +196,119 @@ sg2.matrix_world = sw2.M
 sg2["text"] = "Drama"
 sg2["cm_collide"] = 0
 OBJS.append(sg2)
+
+# ======================================================================= [undercroft] covered walk under the rotunda
+# See the [undercroft] notes in facades.py (UC_* constants). The massing gets the cavity (it is the shadow caster and
+# part of the collider): an annular walk between the pier ring (UC_R_OUT) and the curved back wall (UC_R_BACK) from
+# UC_ARC[0] to UC_ARC[1], plus one cut per open bay through the pier ring. Cavity faces take the cutter's materials:
+# light soffit, brick back wall / pier faces, concrete floor.
+def bool_world(target, verts, faces, mats):
+    """Boolean DIFFERENCE of target with a closed cutter given in world coordinates (faces may be wound either way;
+    mats[k] is the material of face k, i.e. of the cavity face it leaves)."""
+    me = bpy.data.meshes.new("PF_tmp_cutter")
+    me.from_pydata(verts, [], faces)
+    names = sorted(set(mats))
+    for n in names:
+        me.materials.append(bpy.data.materials[n])
+    for poly, m in zip(me.polygons, mats):
+        poly.material_index = names.index(m)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    cut = bpy.data.objects.new("PF_tmp_cutter", me)
+    bpy.context.scene.collection.objects.link(cut)
+    mod = target.modifiers.new("pf_cut", "BOOLEAN")
+    mod.operation = "DIFFERENCE"
+    mod.solver = "EXACT"
+    mod.object = cut
+    mod.material_mode = "TRANSFER"
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    new = bpy.data.meshes.new_from_object(target.evaluated_get(deps), depsgraph=deps)
+    old = target.data
+    target.modifiers.remove(mod)
+    nm = old.name
+    target.data = new
+    bpy.data.meshes.remove(old)
+    new.name = nm
+    bpy.data.objects.remove(cut)
+    bpy.data.meshes.remove(me)
+
+
+def box_cutter(corners_xy, z0, z1, side_mats, top, bot):
+    """Prism over a quad (world xy, CCW or CW): verts, faces, mats for bool_world."""
+    v = [(x, y, z0) for x, y in corners_xy] + [(x, y, z1) for x, y in corners_xy]
+    f = [(0, 1, 2, 3), (4, 5, 6, 7)] + [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)]
+    return v, f, [bot, top] + list(side_mats)
+
+
+def GA(r, deg):
+    """World xy of the drum point at radius r and G-frame angle deg (CCW from +u)."""
+    a = math.radians(deg)
+    return W(ROT_C[0] + r * math.cos(a), ROT_C[1] + r * math.sin(a))
+
+
+ROT = MO["M_RotundaLower"]
+a0, a1 = UC_ARC
+angs = [a0] + [7.5 * k for k in range(int(a0 // 7.5) + 1, int(a1 // 7.5) + 1) if a0 < 7.5 * k < a1] + [a1]
+n = len(angs)
+ring_o = [GA(UC_R_OUT, a) for a in angs]
+ring_i = [GA(UC_R_BACK, a) for a in angs]
+verts = ([(x, y, UC_FL) for x, y in ring_o] + [(x, y, UC_TOP) for x, y in ring_o]
+         + [(x, y, UC_FL) for x, y in ring_i] + [(x, y, UC_TOP) for x, y in ring_i])
+O0, O1, I0, I1 = 0, n, 2 * n, 3 * n
+faces, mats = [], []
+for k in range(n - 1):
+    faces += [(O0 + k, O0 + k + 1, O1 + k + 1, O1 + k), (I0 + k, I1 + k, I1 + k + 1, I0 + k + 1),
+              (O1 + k, O1 + k + 1, I1 + k + 1, I1 + k), (O0 + k, I0 + k, I0 + k + 1, O0 + k + 1)]
+    mats += ["MAT_BuffBrick", "MAT_BuffBrick", "MAT_SoffitLight", "MAT_Concrete"]
+for k in (0, n - 1):
+    faces.append((O0 + k, O1 + k, I1 + k, I0 + k))
+    mats.append("MAT_BuffBrick")
+bool_world(ROT, verts, faces, mats)
+# one cut per open bay through the pier ring, in the drum segment's skin frame (as facades.py drum() builds it)
+r_face = R_LO - CP
+for i in UC_OPEN:
+    pa = GA(r_face, 7.5 * i)
+    pb = GA(r_face, 7.5 * (i + 1))
+    sw = Wall(f"UC{i}", pa, pb)
+    q = [sw.xy(-UC_JAMB, -1.4), sw.xy(sw.L + UC_JAMB, -1.4), sw.xy(sw.L + UC_JAMB, 0.8), sw.xy(-UC_JAMB, 0.8)]
+    bool_world(ROT, *box_cutter(q, UC_FL, UC_TOP, ["MAT_BuffBrick"] * 4, "MAT_SoffitLight", "MAT_Concrete"))
+
+# back wall: curved storefront glazing with doors opposite the bridge mouth (29) and the two Cut-side bays (41, 43);
+# the rest of the back wall is brick. Door positions are inferred (the 2013 / 2017 panos show glazing at the back of
+# 41 and 43; the back opposite the bridge mouth is in shadow in the 2022 photosphere).
+UC_GLASS = {28: False, 29: True, 30: False, 40: False, 41: True, 42: False, 43: True, 44: False}
+for k, is_door in UC_GLASS.items():
+    bw = Wall(f"S_UCBack{k:02d}", GA(UC_R_BACK, 7.5 * k), GA(UC_R_BACK, 7.5 * (k + 1)))
+    H = UC_TOP - UC_FL - 0.05
+    if is_door:
+        place(bw, door_mod(bw.L - 0.1, H, 1, H - 2.4, surface=True), 0.05, UC_FL, CD, tag="door")
+    else:
+        place(bw, win_mod(bw.L - 0.1, H, 1, 3, surface=True, sill=False), 0.05, UC_FL, CD, tag="glz")
+# pier-ring railing across bay 39, where the hillside falls away outside (Street View 2013: dark metal railing)
+mbr = MB()
+s39 = Wall("UC39r", GA(r_face, 7.5 * 39), GA(r_face, 7.5 * 40))
+ra, rb = s39.xy(-UC_JAMB + 0.05, -0.15), s39.xy(s39.L + UC_JAMB - 0.05, -0.15)
+rail(mbr, (*ra, UC_FL), (*rb, UC_FL), UC_FL, post=0.6)
+ob = emit_world("UC_Railing39", mbr, CF, collide=1)
+
+# ======================================================================= [undercroft] Cut arcade through the SE pavilion
+# Cavity under the pavilion between the arcade back-wall line and the pier face (facades.py PAV_*), and its floor:
+# a ramp from the arcade slab (17.45) up to PAV_FL over 2 m (the DEM under the pavilion rises to 17.60), then flat to
+# the south mouth.
+PAV_VN, PAV_VS = -140.3, -148.75 + DG          # pavilion north face (on the arcade) / inset south massing face
+q = [W(PAV_U0, PAV_VS - 0.9), W(PAV_U1, PAV_VS - 0.9), W(PAV_U1, PAV_VN + 0.1), W(PAV_U0, PAV_VN + 0.1)]
+bool_world(MO["M_SEPavilion"], *box_cutter(q, 17.30, PAV_TOP, ["MAT_BuffBrick"] * 4, "MAT_SoffitLight", "MAT_Concrete"))
+mbf = MB()
+v_r = PAV_VN - 2.0
+ramp = [W(PAV_U0, PAV_VN - 0.05), W(PAV_U1, PAV_VN - 0.05), W(PAV_U1, v_r), W(PAV_U0, v_r)]
+wprism(mbf, ramp, [G_CUT, G_CUT, PAV_FL, PAV_FL], 17.30, "MAT_Concrete", "MAT_Concrete")
+flat = [W(PAV_U0, v_r), W(PAV_U1, v_r), W(PAV_U1, PAV_VS), W(PAV_U0, PAV_VS)]   # to the skin's inner face
+wprism(mbf, flat, PAV_FL, 17.30, "MAT_Concrete", "MAT_Concrete")
+emit_world("SEPavPassageFloor", mbf, CF, collide=1)
 
 print("PURNELL fixes added:", len(CF.objects), "objects")
 exec(_MARK + _tail, globals())

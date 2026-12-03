@@ -15,7 +15,7 @@ from pathlib import Path
 import bmesh
 import bpy
 
-ROOT = Path(r"C:/Users/Rohan/Documents/code/2026/cmusim")
+ROOT = Path(bpy.data.filepath).resolve().parents[1]     # the checkout that holds blender/purnell.blend
 REF = ROOT / "blender/reference/purnell/ref.json"
 TH = -15.6
 C_, S_ = math.cos(math.radians(TH)), math.sin(math.radians(TH))

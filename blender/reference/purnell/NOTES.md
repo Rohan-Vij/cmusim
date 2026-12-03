@@ -268,13 +268,79 @@ The PASS 2 text above is superseded on these points:
   - the 25 ft scenery door at G v −114 is **inferred from the program** (shops behind the stage) and has not been
     seen in any imagery
 - **SW pavilion south face**: blank masonry, with one small high window.
-- **Bridge landing**:
-  - lower-drum segments 25–31 are a curtain wall from 17.6 to 30.95
-  - the bridge door is on segment 29, on the lidar deck axis y = −202.55 − 0.17 (x − 140)
+- **Bridge landing** (revised in §12):
+  - lower-drum segments 25–27 are a curtain wall from 17.6 to 30.95 (was 25–31)
+  - segment 29, on the lidar deck axis y = −202.55 − 0.17 (x − 140), is the open bridge mouth of the covered walk (§12)
   - a landing (17.55) and a 5.5 m deck stub with glass parapets are modelled
-  - the rest of the Pausch Bridge (OSM `way/158105937`, x 97 → 137) is **not** modelled; integrate must flag it
+  - the rest of the Pausch Bridge (OSM `way/158105937`, x 97 → 137) is built by the bridges pipeline
+    (`public/data/bridges.json`), not by this hero
 - **Fly tower**: `MAT_StageHouseRender` / `MAT_StageHouseTrim`; parapet band per side W 2.2 / S 2.2 / N 2.0 / E 1.4.
 - **Roof**: RTUs re-fitted to the lidar, plus 6 fans and 4 smoke hatches.
 - **Signs**: SIGN_2 ("Drama") at the Forbes / Cut corner.
 - **Ground contact**: arcade slab at 17.45 with a south step; loggia floor at 17.15.
 - **hideProcedural**: none. No other OSM building or part overlaps `way/27574406` in `public/data/buildings.json`.
+
+## 12. Covered walk under the rotunda, and the arcade through the SE pavilion (Dec 2026)
+
+User report: the rotunda's ground storey is open to the walkway, with the drum carried on piers; the model had it as a
+solid drum down to grade. Code: the `[undercroft]` blocks in `src/facades.py` (`UC_*`, `PAV_*`) and `src/fixes.py`.
+
+**Evidence** (reference only, nothing saved): Street View Jun 2013 and Nov 2017 from the Cut walkway south and
+south-east of the drum; a 2022 user photosphere on the Pausch Bridge deck looking at the landing; the Google top-down,
+whose footpath crosses the drum. OSM confirms it: footway `166667464` continues from the bridge end (145.8, −203.0)
+under the drum at R 11.5–12 from the centre, via (153.6, −206.9), (161.1, −208.5) and (166.4, −206.9), out to the Cut walkway.
+Footway `506453531` (`covered=colonnade`) runs north through the SE pavilion at G u ≈ 223.5 into the Cut arcade.
+
+**What is there**
+- The drum's ground storey on the south / Cut side is a covered walk at L1 behind a ring of square brick piers on the
+  cast-stone base, with light precast lintels under the 21.45 band. It runs from the Pausch Bridge mouth round to the
+  Cut walkway.
+- Openings in the pier ring (drum segments, G angle 7.5° each, CCW from +u):
+  - 29 is the bridge mouth (compass 244°). The bridge photosphere shows it as one open bay in the brick under a
+    two-storey window, with a brick pier (28) between it and the curtain wall, so the glazing now stops at 27.
+  - 39 (compass 169°) has a dark metal railing, because the hillside drops away outside.
+  - 41 and 43 (compass 154° / 139°) open at the Cut walkway grade, on the paved circle with the curved bench. Glass
+    entrance doors are seen at the back of both.
+  - 44–46 are broad plain masonry up to the SE pavilion (the bay 45 ground door is gone).
+- Segments 31–37 stay drum wall with their windows. Trees hide that stretch in every view: **inferred**.
+- Pier count on the open side: the bays are separated by the piers on 40 and 42, framed by 38 and 44, with 30 and 28
+  at the bridge mouth. Each opening is its window bay plus 0.3 m into each neighbour: about 2.5 m wide, 3.4 m clear
+  (17.61 → 21.0). Piers are 1.3 m wide at the face and 0.9 m deep (R 14.6 → 13.7).
+- The walk is 3.1 m clear between the pier ring (R 13.7) and the curved back wall (R 10.6), 4.0 m in from the
+  brick face. It runs over G angles 214°–332.5°, with a light soffit at 21.0 and the floor at 17.61; the DEM under it
+  is ≤ 17.58. The depth is read from the OSM path radius and the 2013 frontal view of bay 41; it is not measured.
+- Back wall: curved storefront glazing with doors opposite 41–43 (back segments 40–44) and opposite the bridge mouth
+  (28–30), brick elsewhere. The doors opposite the bridge are **inferred** (that back is in shadow in the photosphere).
+- The ground storey under the curtain wall (25–27) looks recessed behind a column in the photosphere. That is not
+  modelled: the curtain wall still starts at L1.
+
+**SE pavilion**
+- The Cut arcade's walk (G u 222.65 → 227.45, the arcade back-wall line to the pier face) continues south through
+  the pavilion's ground storey to the plaza.
+- The south mouth is a single opening under a widened lintel, with one round concrete column (Ø 0.6 m) in it. Street
+  View 2013 shows a utility cart driving out of it.
+- This replaces the glazed entrance bay drawn there in PASS 2.
+- The floor ramps from the arcade slab (17.45) to 17.64 over 2 m (the DEM under the pavilion reaches 17.60).
+
+**Model and proxies**
+- The massing gets the cavities (`M_RotundaLower`: an annular cut plus one cut per open bay; `M_SEPavilion`: the
+  passage box). The shadow proxy (massing) and the collider (render meshes) therefore both have the walk and the
+  passage open.
+- Bay 39 has a collidable railing.
+- In-app walk check (`scripts/probe.mjs`, scripted input, 1/30 s steps):
+  - in through bay 41, stopped by the back-wall glazing at R 10.9
+  - stopped at the face of pier 42 at R 14.9
+  - in through bay 43, along the whole walk and out onto the bridge landing (17.55)
+  - stopped by the bay 39 railing at R 14.1
+  - from the plaza through the pavilion passage (round the column) into the Cut arcade
+
+| | before | after |
+|---|---|---|
+| iou_lidar_tolerant (waived) / roof median / p95 | 0.862 / 0.04 / 0.28 | 0.862 / 0.04 / 0.28 |
+| visual tris (packed) | 11,924 | 12,824 |
+| primitives (draw calls) | 16 | 16 |
+| glb | 357.4 kB | 413.2 kB |
+| SHADOW / COLLIDER tris | 586 / 5,496 | 826 / 8,632 |
+
+**Scripts.** `massing.py`, `facades.py`, `fixes.py` and `verify.py` now find the checkout from the .blend's own path
+(`bpy.data.filepath`) instead of a hard-coded main-checkout path, so they run in a worktree too.

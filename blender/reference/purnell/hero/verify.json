@@ -158,8 +158,8 @@
   "median_abs": "<= 0.3 m",
   "p95_abs": "<= 1.0 m"
  },
- "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\purnell\\ref.json",
- "iou_waiver": "remaining lidar-only cells are tree canopy, the unmodelled Pausch Bridge span (way/158105937) and its stairs; roof median 0.04 m, p95 0.28 m, 0 model-only cells",
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a197d0b7b362b2ca5\\blender\\reference\\purnell\\ref.json",
+ "iou_waiver": "remaining lidar-only cells are tree canopy, the Pausch Bridge span (way/158105937, built by the bridges pipeline, not part of this hero) and its stairs; roof median 0.04 m, p95 0.28 m, 0 model-only cells",
  "gate_missed": [],
  "targets_missed": [
   "iou_lidar_tolerant 0.862 (>= 0.97)"

@@ -1,11 +1,11 @@
 {
- "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\purnell.raw.glb",
- "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\.cmusim-wt\\d1-walking\\public\\models\\purnell.glb",
- "inputKb": 1072.3,
- "kb": 357.4,
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a197d0b7b362b2ca5\\public\\models\\purnell.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a197d0b7b362b2ca5\\public\\models\\purnell.glb",
+ "inputKb": 1294.1,
+ "kb": 413.2,
  "meshes": 8,
  "primitives": 16,
- "tris": 11924,
+ "tris": 12824,
  "materials": 16,
  "materialNames": [
   "MAT_BuffBrick",
@@ -26,21 +26,21 @@
   "MAT_WindowFrameGreen"
  ],
  "input_": {
-  "nodes": 291,
-  "meshes": 158,
-  "primitives": 746,
-  "tris": 11924,
+  "nodes": 298,
+  "meshes": 157,
+  "primitives": 768,
+  "tris": 12824,
   "materials": 16
  },
  "proxies": {
   "COLLIDER_PURNELL": {
    "role": "collider",
-   "tris": 5496,
+   "tris": 8632,
    "primitives": 1
   },
   "SHADOW_PURNELL": {
    "role": "shadow",
-   "tris": 586,
+   "tris": 826,
    "primitives": 1
   }
  },
@@ -58,8 +58,8 @@
  ],
  "glassId": {
   "prims": 4,
-  "open": 814,
-  "punched": 4116
+  "open": 688,
+  "punched": 4358
  },
  "budgets": {
   "meshes": {
@@ -68,7 +68,7 @@
    "ok": true
   },
   "tris": {
-   "value": 11924,
+   "value": 12824,
    "max": 60000,
    "ok": true
   },
@@ -78,20 +78,20 @@
    "ok": true
   },
   "trisUnchanged": {
-   "value": 11924,
-   "was": 11924,
+   "value": 12824,
+   "was": 12824,
    "ok": true
   },
   "shadow": {
    "name": "SHADOW_PURNELL",
-   "value": 586,
+   "value": 826,
    "max": 3000,
    "ok": true
   },
   "collider": {
    "name": "COLLIDER_PURNELL",
-   "value": 5496,
-   "max": 8000,
+   "value": 8632,
+   "max": 16000,
    "ok": true
   }
  },

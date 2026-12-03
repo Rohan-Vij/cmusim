@@ -2,10 +2,15 @@
     blender -b blender/purnell.blend --python blender/reference/purnell/src/verify.py
 """
 import json
+from pathlib import Path
 
-g = {"REF_JSON": r"C:/Users/Rohan/Documents/code/2026/cmusim/blender/reference/purnell/ref.json",
+import bpy
+
+ROOT = Path(bpy.data.filepath).resolve().parents[1]
+
+g = {"REF_JSON": str(ROOT / "blender/reference/purnell/ref.json"),
      "MODEL_COLLECTION": "PURNELL", "__name__": "__v__"}
-exec(open(r"C:/Users/Rohan/Documents/code/2026/cmusim/blender/scripts/verify_against_lidar.py").read(), g)
+exec(open(ROOT / "blender/scripts/verify_against_lidar.py").read(), g)
 print("VERIFY " + json.dumps(g["result"]))
 import sys
 if "--cells" in sys.argv:

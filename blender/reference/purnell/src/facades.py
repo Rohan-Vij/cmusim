@@ -25,7 +25,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-ROOT = Path(r"C:/Users/Rohan/Documents/code/2026/cmusim")
+ROOT = Path(bpy.data.filepath).resolve().parents[1]     # the checkout that holds blender/purnell.blend
 SRC = ROOT / "blender/reference/purnell/src"
 exec(open(SRC / "massing.py").read(), {"__name__": "__purnell_massing__"})     # fresh massing every run
 
@@ -622,16 +622,30 @@ mb = wSS.mb
 ua_vis = 221.3 - 215.1
 g0 = wSS.grade_min(ua_vis, wSS.L)
 holes = []
-# imagery: deep entrance bay with glass doors (west), tall two-storey windows above, ground window east
-ent0 = 222.6 - 215.1
-holes.append((ent0, ent0 + 2.6, L1 - 0.1, 21.4))
-place(wSS, door_mod(2.6, 3.5, 2, 0.9, g=-0.22), ent0, L1 - 0.1, CD, tag="door")
+# [undercroft] The Cut arcade runs on through the SE pavilion's ground storey to the plaza in front of the rotunda
+# (OSM footway 506453531, covered = colonnade, at G u 223.5; Street View 2013 / 2017: a one-storey opening the width of
+# the arcade walk with one round column in it). It replaces the glazed entrance bay drawn here before. The cavity and
+# its floor are added in fixes.py. Tall two-storey windows above, ground window east.
+PAV_U0, PAV_U1 = UE - CP - ARC_D, UE - CP       # arcade back-wall line .. pier face (G u 222.65 .. 227.45)
+PAV_FL, PAV_TOP = 17.64, 21.2                   # passage floor (DEM under it up to 17.60) and soffit
+ent0, ent1 = PAV_U0 - 215.1, PAV_U1 - 215.1
+holes.append((ent0, ent1, PAV_FL, PAV_TOP))
+_cu = (ent0 + ent1) / 2                         # round column in the mouth (concrete, ~0.6 m)
+for k in range(12):
+    a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
+    p0 = (_cu + 0.3 * math.cos(a0), -0.2 + 0.3 * math.sin(a0))
+    p1 = (_cu + 0.3 * math.cos(a1), -0.2 + 0.3 * math.sin(a1))
+    am_ = (a0 + a1) / 2
+    mb.face([(p0[0], p0[1], PAV_FL), (p1[0], p1[1], PAV_FL), (p1[0], p1[1], PAV_TOP - 0.2), (p0[0], p0[1], PAV_TOP - 0.2)],
+            (math.cos(am_), math.sin(am_), 0), "MAT_CastStone")
+mb.box(_cu - 0.4, _cu + 0.4, -0.6, 0.2, PAV_TOP - 0.2, PAV_TOP - 0.01, "MAT_CastStone", "FBLRD")    # capital
+mb.box(_cu - 0.38, _cu + 0.38, -0.58, 0.18, PAV_FL - 0.1, PAV_FL + 0.25, "MAT_CastStone", "FBLRT")  # plinth
 for uc in (223.9, 229.0):
     punched(wSS, holes, uc - 215.1 - 0.8, 22.6, 1.6, 6.0, cols=2, rows=4)
 punched(wSS, holes, 228.2 - 215.1, 18.3, 1.6, 2.6, cols=2, rows=2)
 two_tone(mb, ua_vis, wSS.L, g0 - 0.6, g0 + 1.1, 31.47 + CPG * (32.95 - 31.47) / 4.25, holes)
 band(mb, ua_vis, wSS.L, 21.4, 21.7, 0.08)
-mb.box(ent0 - 0.3, ent0 + 2.9, 0.0, 0.5, 21.4, 21.75, "MAT_CastStone", "FTDLR")      # entrance lintel
+mb.box(ent0 - 0.3, ent1 + 0.3, -D, 0.5, PAV_TOP - 0.02, 21.75, "MAT_CastStone", "FTDLR")   # passage lintel
 emit(wSS, mb, "Skin", CS)
 
 
@@ -755,9 +769,26 @@ def lower_exposed(mu, mv):
 # heading 30), masonry below where the hillside exposes it.
 _bg = G(146.0, -203.3)
 BRIDGE_ANG = math.atan2(_bg[1] - ROT_C[1], _bg[0] - ROT_C[0]) % (2 * math.pi)
-BRIDGE_I = int(BRIDGE_ANG / (2 * math.pi / 48))      # drum segment the Pausch Bridge deck lands against
-GLASS_I = set(range(25, 32))
+BRIDGE_I = int(BRIDGE_ANG / (2 * math.pi / 48))      # drum segment the Pausch Bridge deck lands against (29)
+# [undercroft] A 2022 photosphere on the bridge deck shows the deck running into an OPEN one-bay opening in the brick
+# of the drum, under a two-storey window, with a brick pier between it and the curtain wall: the glazing stops at
+# segment 27 (it was 25-31), segment 28 is a pier and 29 is the open bridge mouth.
+GLASS_I = set(range(25, 28))
 CW_TRANSOMS = (22.1, 26.6)
+# [undercroft] The drum's ground storey on the south / Cut side is a covered walk (OSM footway 166667464 runs from the
+# bridge end under the drum at R 11.5-12 and out to the Cut walkway; Street View 2013 / 2017 from the Cut walkway;
+# 2022 bridge photosphere). Behind the outer ring of square brick piers a curved walk at L1 runs from the bridge mouth
+# (segment 29) round to the Cut side; the outer ring is open on segment 29 (bridge), 39 (railing, the hillside drops
+# outside), 41 and 43 (at the Cut walkway grade); 31-37 stay walls with their windows (trees hide that stretch in every
+# view: inferred). Each opening is its window bay widened UC_JAMB into both neighbouring segments, so the piers are
+# 1.3 m wide and 0.9 m deep. The cavity (massing boolean), back wall glazing and railing are added in fixes.py.
+UC_FL = 17.61          # walk floor (DEM under the ring <= 17.58; bridge landing 17.55, Cut walkway 17.51)
+UC_TOP = 21.0          # soffit = underside of the precast lintels (the 21.45 band sits on them)
+UC_OPEN = (29, 39, 41, 43)
+UC_JAMB = 0.3
+UC_R_OUT = 13.7        # inner face of the pier ring
+UC_R_BACK = 10.6       # curved back wall (glass entrances opposite 29 and 41-43)
+UC_ARC = (214.0, 332.5)  # degrees (G frame, CCW from +u): the walk's west / east ends, inside piers 28 and 44
 
 
 def cw_mod(Wd, z0, z1):
@@ -779,15 +810,18 @@ def cw_mod(Wd, z0, z1):
 
 def lower_rows(w, i, am, holes, zb):
     gr = ground(*w.xy(w.L / 2, 1.2))
-    if i in GLASS_I:                        # curtain-wall bay over the bridge landing
+    if i in GLASS_I:                        # curtain-wall bay north of the bridge landing
         z_top = 31.50 - 0.55
         holes.append((0.0, w.L, L1, z_top))
-        if i == BRIDGE_I:                   # Pausch Bridge entrance in the base of the glazing (deck 17.55)
-            place(w, door_mod(w.L - 0.2, 3.3, 2, 0.0, g=-0.10), 0.1, L1, CD, tag="door")
-            place(w, cw_mod(w.L, L1 + 3.3, z_top), 0.0, L1 + 3.3, CD, tag="cw")
-        else:
-            place(w, cw_mod(w.L, L1, z_top), 0.0, L1, CD, tag="cw")
+        place(w, cw_mod(w.L, L1, z_top), 0.0, L1, CD, tag="cw")
         return
+    # [undercroft] open bays of the covered walk: the whole odd segment plus UC_JAMB of each neighbour, under a
+    # precast lintel (UC_TOP -> 21.45) carrying the 21.45 band
+    for j, a0, a1 in ((i, 0.0, w.L), (i - 1, 0.0, UC_JAMB), (i + 1, w.L - UC_JAMB, w.L)):
+        if j in UC_OPEN and (j == i or i % 2 == 0):
+            holes.append((a0, a1, UC_FL, UC_TOP))
+            w.mb.box(a0, a1, -D, 0.06, UC_TOP - 0.02, 21.45, "MAT_CastStone",
+                     "FD" + ("L" if a0 > 0 else "") + ("R" if a1 < w.L else ""))
     if i % 2 == 0:
         band(w.mb, 0, w.L, 21.45, 21.8, 0.08)
         band(w.mb, 0, w.L, 28.85, 29.1, 0.06)
@@ -795,9 +829,8 @@ def lower_rows(w, i, am, holes, zb):
     band(w.mb, 0, w.L, 21.45, 21.8, 0.08)
     band(w.mb, 0, w.L, 28.85, 29.1, 0.06)
     a, Wd = 0.2, w.L - 0.4
-    if gr > 16.8:                           # Cut-level side: glazed entrance bays
-        holes.append((a, a + Wd, gr, 21.2))
-        place(w, door_mod(Wd, 21.2 - gr, 2, 0.9, g=-0.22), a, gr, CD, tag="door")
+    if i in UC_OPEN or gr > 16.8:           # open walk bays; the last Cut-level bay (45, by the SE pavilion) is
+        pass                                # plain brick at the ground storey (Street View 2017)
     elif gr < L1 - 0.5:
         punched(w, holes, a, 18.4, Wd, 2.6, cols=2, rows=2)
     punched(w, holes, a, 22.5, Wd, 6.0, cols=2, rows=5)                # two-storey windows
