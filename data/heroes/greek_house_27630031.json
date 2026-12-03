@@ -1,0 +1,49 @@
+{
+  "slug": "greek_house_27630031",
+  "osm": "way/27630031",
+  "name": "Delta Delta Delta & Alpha Chi Omega (Greek Quad)",
+  "model": "models/greek_house_27630031.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3
+  },
+  "viewpoints": [
+    {
+      "name": "front-lot",
+      "x": 303.3,
+      "y": -18.4,
+      "heading": 24,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "morewood-pl-se",
+      "x": 327.4,
+      "y": -18.4,
+      "heading": 344,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "quad-north",
+      "x": 328,
+      "y": 36.2,
+      "heading": 204,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.818,
+    "roofMedian": 0.02,
+    "tris": 3978,
+    "calls": 8,
+    "kb": 145,
+    "iouWaiver": "146 lidar-only cells, none house structure (renders/review/audit.py): 116 multi-return tree crowns (the big trees off the NW and NE corners of the rear block, crowns to z 34), 22 dense crown cells (NW tree, small tree N of the rear block), 7 DSM-only under crowns, 1 low; the 2 model-only cells are the real E brick lean-to (1.8-2.4 m above grade, under the 2.5 m mask); roof residual median 0.02 m."
+  },
+  "sources": [
+    "https://www.cmu.edu/fsl/about/history.html",
+    "https://cmu.edu/housing/our-communities/greek-housing/greek-quad.html"
+  ],
+  "note": "Greek Quad chapter house at 1069 / 1071 Morewood Ave, shared by Delta Delta Delta (moved into Kappa Delta Rho's former facility at 1071 Morewood Ave in 2009, per CMU Fraternity & Sorority Life) and Alpha Chi Omega; which half is whose comes only from the map pin positions (Tri Delta W, Alpha Chi Omega E). Plain flat-roofed red-brick block: three storeys over a half-sunk basement, stepped-forward end bays with half-landing stair windows, a full-height brick chimney on the front, white aluminium sliders with window AC units, round wall exhaust caps, a dark metal coping, two roof exhaust fans with white ducts, brick lean-tos at both ends (E one with a timber gate on Morewood Pl). The rear block's recesses have cream panels over brick, a glazed storefront, a full-height stair glass strip and the canopy-covered entrance reached by concrete steps with steel handrails from the Morewood Pl plaza. Ground AC condensers stand on the front lot; the W lean-to's white door is at its E end. The S front and E side follow Street View (Nov 2020); the rear N face (3 window columns) and the W recess / W end wall are assumed or mirrored (trees, no Street View). At integrate: run pipeline/tree_hero_clash.py --hero greek_house_27630031 --fix, then build_landscape.py, re-check and commit the tree fix."
+}

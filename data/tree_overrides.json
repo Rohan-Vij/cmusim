@@ -1121,6 +1121,21 @@
    "id": "t822",
    "r": 2.4,
    "note": "hero clash with stever_house (auto --fix): crown-graze: solid geometry 1.2 m into the 4.4 m crown (nearest 3.2 m from the trunk, at 2-7 m); crown shrunk"
+  },
+  {
+   "id": "t2200",
+   "remove": true,
+   "note": "hero clash with greek_house_27630031 (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.7 m into the 2.8 m crown (nearest 0.1 m from the trunk, at 1-4 m)"
+  },
+  {
+   "id": "t2217",
+   "r": 4.6,
+   "note": "hero clash with greek_house_27630031 (auto --fix): crown-graze: solid geometry 2.2 m into the 8.0 m crown (nearest 5.7 m from the trunk, at 4-11 m); crown shrunk"
+  },
+  {
+   "id": "t2226",
+   "r": 5.4,
+   "note": "hero clash with greek_house_27630031 (auto --fix): crown-graze: solid geometry 1.6 m into the 8.3 m crown (nearest 6.7 m from the trunk, at 4-11 m); crown shrunk"
   }
  ]
 }

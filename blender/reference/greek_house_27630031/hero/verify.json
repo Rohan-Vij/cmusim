@@ -1,0 +1,180 @@
+{
+ "cells_compared": 271,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.08,
+ "roof_bias_median": 0.01,
+ "iou_lidar": 0.6999,
+ "iou_osm": 0.8048,
+ "iou_lidar_tolerant": 0.818,
+ "cells_lidar_only_beyond_1m": 146,
+ "cells_model_only_beyond_1m": 2,
+ "lidar_only_sample_xy": [
+  [
+   301.0,
+   19.0
+  ],
+  [
+   304.0,
+   19.0
+  ],
+  [
+   307.0,
+   18.0
+  ],
+  [
+   309.0,
+   17.0
+  ],
+  [
+   310.0,
+   22.0
+  ],
+  [
+   313.0,
+   25.0
+  ],
+  [
+   322.0,
+   19.0
+  ],
+  [
+   324.0,
+   21.0
+  ],
+  [
+   327.0,
+   10.0
+  ],
+  [
+   328.0,
+   17.0
+  ],
+  [
+   329.0,
+   17.0
+  ],
+  [
+   330.0,
+   16.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   329.0,
+   -5.0
+  ],
+  [
+   329.0,
+   -4.0
+  ]
+ ],
+ "model_max_z": 29.9,
+ "dsm_max_in_footprint": 30.1,
+ "worst_cells": [
+  [
+   312.0,
+   6.0,
+   28.42,
+   28.93
+  ],
+  [
+   315.0,
+   4.0,
+   28.42,
+   28.88
+  ],
+  [
+   315.0,
+   5.0,
+   28.95,
+   28.5
+  ],
+  [
+   312.0,
+   5.0,
+   28.42,
+   28.87
+  ],
+  [
+   316.0,
+   4.0,
+   28.42,
+   28.76
+  ],
+  [
+   318.0,
+   13.0,
+   28.42,
+   28.69
+  ],
+  [
+   316.0,
+   5.0,
+   28.42,
+   28.61
+  ],
+  [
+   320.0,
+   15.0,
+   28.42,
+   28.58
+  ],
+  [
+   317.0,
+   16.0,
+   28.42,
+   28.58
+  ],
+  [
+   318.0,
+   12.0,
+   28.42,
+   28.58
+  ],
+  [
+   317.0,
+   7.0,
+   28.42,
+   28.55
+  ],
+  [
+   312.0,
+   7.0,
+   28.42,
+   28.53
+  ],
+  [
+   316.0,
+   7.0,
+   28.42,
+   28.52
+  ],
+  [
+   317.0,
+   13.0,
+   28.42,
+   28.5
+  ],
+  [
+   313.0,
+   9.0,
+   28.42,
+   28.5
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\greek_house_27630031\\ref.json",
+ "iou_waiver": "146 lidar-only cells, none house structure (renders/review/audit.py): 116 multi-return tree crowns (the big trees off the NW and NE corners of the rear block, crowns to z 34), 22 dense crown cells (NW tree, small tree N of the rear block), 7 DSM-only under crowns, 1 low; the 2 model-only cells are the real E brick lean-to (1.8-2.4 m above grade, under the 2.5 m mask); roof residual median 0.02 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.818 (>= 0.97)",
+  "cells_model_only_beyond_1m 2 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "greek_house_27630031",
+ "command": "verify"
+}
