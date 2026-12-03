@@ -91,7 +91,7 @@ const ATLAS_W = 2048;
 const INF = 1e20;
 
 interface Glyph {
-  /** atlas cell in px */
+  /** atlas cell in px (x < 0 until packed) */
   x: number; y: number; w: number; h: number;
   /** quad relative to the pen position on the baseline, px (y up) */
   qx0: number; qy0: number;
@@ -208,34 +208,63 @@ class GlyphAtlas {
       const d = Math.sqrt(outer[i]) - Math.sqrt(inner[i]); // > 0 outside the glyph
       data[i] = Math.max(0, Math.min(255, Math.round(255 * (EDGE - d / RADIUS))));
     }
-    return { x: 0, y: 0, w, h, qx0: -(BUF + L), qy0: -(D + BUF), data };
+    return { x: -1, y: 0, w, h, qx0: -(BUF + L), qy0: -(D + BUF), data };
   }
 
-  /** Shelf-pack every glyph into one R8 texture (height: the next power of two that fits). */
+  private px = 0;
+  private py = 0;
+  private rowH = 0;
+  private data = new Uint8Array(0);
+  height = 0;
+  tex: THREE.DataTexture | null = null;
+
+  /**
+   * Shelf-pack the glyphs not packed yet into the one R8 texture. Packed glyphs never move: a later build (a
+   * lazily loaded chunk's lettering) only appends, growing the texture height to the next power of two, so
+   * every mesh built earlier keeps sampling the right cells (uv v is stored in V_UNITS rows, the shader rescales).
+   */
   texture(): THREE.DataTexture {
-    const list = [...this.glyphs.values()].filter((g): g is Glyph => g != null).sort((a, b) => b.h - a.h);
-    let x = 0, y = 0, rowH = 0;
-    for (const g of list) {
-      if (x + g.w > ATLAS_W) { x = 0; y += rowH; rowH = 0; }
-      g.x = x; g.y = y;
-      x += g.w; rowH = Math.max(rowH, g.h);
+    let fresh = false;
+    for (const g of this.glyphs.values()) {
+      if (!g || g.x >= 0) continue;
+      if (this.px + g.w > ATLAS_W) { this.px = 0; this.py += this.rowH; this.rowH = 0; }
+      g.x = this.px; g.y = this.py;
+      this.px += g.w; this.rowH = Math.max(this.rowH, g.h);
+      fresh = true;
     }
-    const H = Math.max(64, THREE.MathUtils.ceilPowerOfTwo(Math.max(1, y + rowH)));
-    const data = new Uint8Array(ATLAS_W * H);
-    for (const g of list) {
-      for (let r = 0; r < g.h; r++) data.set(g.data.subarray(r * g.w, (r + 1) * g.w), (g.y + r) * ATLAS_W + g.x);
+    const need = Math.max(64, THREE.MathUtils.ceilPowerOfTwo(Math.max(1, this.py + this.rowH)));
+    if (!this.tex || need > this.height) {
+      const data = new Uint8Array(ATLAS_W * need);
+      data.set(this.data);
+      this.data = data;
+      this.height = need;
+      this.tex?.dispose();
+      const t = new THREE.DataTexture(data, ATLAS_W, need, THREE.RedFormat, THREE.UnsignedByteType);
+      t.generateMipmaps = true;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.magFilter = THREE.LinearFilter;
+      t.anisotropy = 8;
+      t.colorSpace = THREE.NoColorSpace;
+      t.name = 'cm-ground-text-sdf';
+      this.tex = t;
+      fresh = true;
     }
-    const t = new THREE.DataTexture(data, ATLAS_W, H, THREE.RedFormat, THREE.UnsignedByteType);
-    t.generateMipmaps = true;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.anisotropy = 8;
-    t.colorSpace = THREE.NoColorSpace;
-    t.name = 'cm-ground-text-sdf';
-    t.needsUpdate = true;
-    return t;
+    if (fresh) {
+      for (const g of this.glyphs.values()) {
+        if (!g) continue;
+        for (let r = 0; r < g.h; r++) this.data.set(g.data.subarray(r * g.w, (r + 1) * g.w), (g.y + r) * ATLAS_W + g.x);
+      }
+      this.tex.needsUpdate = true;
+    }
+    return this.tex;
   }
 }
+
+/** the one glyph atlas (every buildGroundText call adds to it) */
+let glyphAtlas: GlyphAtlas | null = null;
+/** uv v unit (px): stored glyph v = rows / V_UNITS; uGlyphVScale = V_UNITS / atlas height */
+const V_UNITS = 4096;
+const vScale = { value: 1 };
 
 // ------------------------------------------------------------------------------------------ material
 const DIST_SCALE: Record<string, number> = { low: 0.7, medium: 0.85, high: 1, ultra: 1.4 };
@@ -251,7 +280,7 @@ function groundTextMaterial(): THREE.MeshStandardMaterial {
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
   });
   m.name = 'cm-ground-text';
-  m.userData.uniforms = { uGroundTextDistScale: distScale, uGlyphSDF: sdfUniform };
+  m.userData.uniforms = { uGroundTextDistScale: distScale, uGlyphSDF: sdfUniform, uGlyphVScale: vScale };
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
@@ -267,6 +296,7 @@ vGlyphW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D uGlyphSDF;
+uniform float uGlyphVScale;
 uniform float uGroundTextDistScale;
 varying vec2 vGlyphUv;
 varying vec3 vGlyphStyle;
@@ -274,7 +304,7 @@ varying vec3 vGlyphW;`)
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
 {
   // glyph coverage: the distance field thresholded at the edge (x = outline reach for the outline coat)
-  float gsd = texture2D( uGlyphSDF, vGlyphUv ).r;
+  float gsd = texture2D( uGlyphSDF, vec2( vGlyphUv.x, vGlyphUv.y * uGlyphVScale ) ).r;
   if ( gsd < ${EDGE.toFixed(3)} - vGlyphStyle.x ) discard;
   // worn paint: a fixed world-space fraction of 2 cm flecks is missing (y = opacity)
   if ( vGlyphStyle.y < 0.999 ) {
@@ -361,7 +391,7 @@ export function buildGroundText(items: GroundText[], ground: Ground): { group: T
   const t0 = performance.now();
   const group = new THREE.Group();
   group.name = 'ground-text';
-  const atlas = new GlyphAtlas();
+  const atlas = (glyphAtlas ??= new GlyphAtlas());
   const placed: PlacedGlyph[] = [];
   for (const it of items ?? []) {
     if (it.text.trim().startsWith('(')) continue; // an authoring note (wording not confirmed), not paint
@@ -409,7 +439,8 @@ export function buildGroundText(items: GroundText[], ground: Ground): { group: T
 
   const tex = atlas.texture();
   sdfUniform.value = tex;
-  const AW = tex.image.width, AH = tex.image.height;
+  vScale.value = V_UNITS / atlas.height;
+  const AW = ATLAS_W, AH = atlas.height;
   const batches = new Map<string, { i: number; j: number; b: Batch }>();
   const nrm = (x: number, y: number) => {
     const e = 0.5;
@@ -438,7 +469,7 @@ export function buildGroundText(items: GroundText[], ground: Ground): { group: T
         b.nrm.push(n.x, n.y, n.z);
         b.col.push(p.colour.r, p.colour.g, p.colour.b);
         // atlas rows run top-down: the quad's top (c = 1) is the cell's first row
-        b.uv.push((g.x + a * g.w) / AW, (g.y + (1 - c) * g.h) / AH);
+        b.uv.push((g.x + a * g.w) / AW, (g.y + (1 - c) * g.h) / V_UNITS);
         b.style.push(p.reach, p.opacity, p.dist);
       }
     }

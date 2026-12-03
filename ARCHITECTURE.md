@@ -221,7 +221,7 @@ Rendering
   `sign-text`) and on hero `SIGN_<n>` panels (an overlay added to LOD0 through `HeroManager.addMeshHook`; text from
   glTF extras, else `data/signs.json`, whose `override` corrects glb wording without a re-export). Per-face draw
   distance, dithered out in the shader; no shadows. Faces use the ground-text fonts (`fontCss`: sans, serif, roman,
-  athletic, ...); letters-only faces are cropped to their text block and cells are shelf-packed, so every hero's
+  athletic, ...); letters-only faces are cropped to their text block, cells are at most 200 px tall and skyline-packed, so every hero's
   signs fit the one atlas. Finishes are baked into the atlas: `effect` 'carved' (incised stone) or 'raised' (applied
   letters with a cast shadow), `tracking` (letter spacing); `glow` lights a face at night through a per-vertex flag
   scaled by `uNight` in the same program. A flat-lying panel (a ground plaque) takes text when its entry gives `up`.
