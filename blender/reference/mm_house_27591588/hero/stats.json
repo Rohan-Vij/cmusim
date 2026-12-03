@@ -1,0 +1,95 @@
+{
+ "slug": "mm_house_27591588",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\mm_house_27591588.blend",
+ "collection": "MM_HOUSE_27591588",
+ "children": [
+  "MM_HOUSE_27591588_MASSING",
+  "MM_HOUSE_27591588_FACADE_E",
+  "MM_HOUSE_27591588_TRIM_DETAIL",
+  "MM_HOUSE_27591588_FACADE_W",
+  "MM_HOUSE_27591588_FACADE_N",
+  "MM_HOUSE_27591588_FACADE_S",
+  "MM_HOUSE_27591588_PORCHES",
+  "MM_HOUSE_27591588_ROOFS"
+ ],
+ "objects": 24,
+ "meshObjects": 24,
+ "triangles": 6985,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_RoofMembrane",
+  "MAT_RoofShingle",
+  "MAT_Soffit",
+  "MAT_Stucco",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_MM_HOUSE_27591588": {
+   "name": "SHADOW_MM_HOUSE_27591588",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 12,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 150,
+   "usedObjects": 12,
+   "boxedObjects": 0,
+   "tris": 150,
+   "ok": true
+  },
+  "COLLIDER_MM_HOUSE_27591588": {
+   "name": "COLLIDER_MM_HOUSE_27591588",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 24,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "parts": 619,
+   "reliefParts": 428,
+   "droppedFaces": 1383,
+   "trisAfterRelief": 4077,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4077,
+   "tris": 4077,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6985,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "MM_HOUSE_27591588_MASSING",
+   "ok": true
+  },
+  "SHADOW_MM_HOUSE_27591588": {
+   "value": 150,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_MM_HOUSE_27591588": {
+   "value": 4077,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

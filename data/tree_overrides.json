@@ -1371,6 +1371,11 @@
    "id": "t1842",
    "remove": true,
    "note": "hero clash with disability_resources (auto --fix): crown-deep: solid geometry 0.6 m into the 1.6 m crown (nearest 0.9 m from the trunk, at 3-12 m) - the lidar shows no tree crowns over the building (export review, NOTES.md): a return off the brick block, its street frame, the utility pole and wires in front of the terrace or MM Apartments' N wall"
+  },
+  {
+   "id": "t1846",
+   "remove": true,
+   "note": "hero clash with mm_house_27591588 (auto --fix): trunk-covered: hero geometry 1.5 m above the trunk base, tree 8.4 m tall; trunk-in-wall: solid geometry within the 0.13 m trunk radius below the fork; crown-deep: solid geometry 1.9 m into the 1.9 m crown (nearest 0.0 m from the trunk, at 2-7 m) - the trunk point lies about 2.3 m out from the E front, 4.6 m from the N end, i.e. under the N porch roof: a lidar return off the porch and the lawn shrubs E of it (export IoU notes: multi-return tree and shrub crowns on the front lawn), not a standing tree"
   }
  ]
 }

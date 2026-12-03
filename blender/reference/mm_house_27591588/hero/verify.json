@@ -1,0 +1,170 @@
+{
+ "cells_compared": 142,
+ "roof_residual_median_abs": 0.09,
+ "roof_residual_p95_abs": 0.41,
+ "roof_bias_median": -0.07,
+ "iou_lidar": 0.6742,
+ "iou_osm": 0.7093,
+ "iou_lidar_tolerant": 0.7772,
+ "cells_lidar_only_beyond_1m": 119,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   586.0,
+   -325.0
+  ],
+  [
+   587.0,
+   -323.0
+  ],
+  [
+   588.0,
+   -322.0
+  ],
+  [
+   590.0,
+   -331.0
+  ],
+  [
+   592.0,
+   -336.0
+  ],
+  [
+   595.0,
+   -319.0
+  ],
+  [
+   599.0,
+   -317.0
+  ],
+  [
+   606.0,
+   -348.0
+  ],
+  [
+   609.0,
+   -348.0
+  ],
+  [
+   611.0,
+   -345.0
+  ],
+  [
+   613.0,
+   -346.0
+  ],
+  [
+   614.0,
+   -344.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 32.4,
+ "dsm_max_in_footprint": 32.18,
+ "worst_cells": [
+  [
+   603.0,
+   -338.0,
+   29.2,
+   29.96
+  ],
+  [
+   604.0,
+   -330.0,
+   29.2,
+   29.93
+  ],
+  [
+   604.0,
+   -331.0,
+   29.2,
+   29.9
+  ],
+  [
+   597.0,
+   -327.0,
+   29.2,
+   29.88
+  ],
+  [
+   598.0,
+   -328.0,
+   29.2,
+   29.79
+  ],
+  [
+   599.0,
+   -321.0,
+   29.2,
+   29.78
+  ],
+  [
+   597.0,
+   -328.0,
+   29.2,
+   29.71
+  ],
+  [
+   604.0,
+   -338.0,
+   29.2,
+   29.61
+  ],
+  [
+   596.0,
+   -322.0,
+   28.88,
+   29.28
+  ],
+  [
+   605.0,
+   -330.0,
+   29.2,
+   29.54
+  ],
+  [
+   605.0,
+   -331.0,
+   29.2,
+   29.51
+  ],
+  [
+   604.0,
+   -342.0,
+   29.2,
+   29.51
+  ],
+  [
+   604.0,
+   -337.0,
+   29.2,
+   29.5
+  ],
+  [
+   600.0,
+   -321.0,
+   29.2,
+   29.49
+  ],
+  [
+   606.0,
+   -331.0,
+   29.2,
+   29.39
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\mm_house_27591588\\ref.json",
+ "iou_waiver": "119 lidar-only cells (123 at massing), none Roselawn row structure (src/iou_cells.py): the next Roselawn row 0.6-1 m S (flat roof 30.6-32.5 from v -593.5), Disability Resources' E wall and roof edge 5 m W (roof 31.4-31.6), multi-return tree and shrub crowns (S gap, front lawn E of the porches, N end), low smooth cells (shrubs on the N-end terrace the DEM misses, rear landings, lawn kiosk), a few DSM-only/ambiguous; 0 model-only cells. Every roof edge is fitted on roof returns (NOTES.md)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7772 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "mm_house_27591588",
+ "command": "verify"
+}

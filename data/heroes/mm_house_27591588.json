@@ -1,0 +1,50 @@
+{
+  "slug": "mm_house_27591588",
+  "osm": "way/27591588",
+  "name": "Roselawn Houses (10 Roselawn Terrace)",
+  "model": "models/mm_house_27591588.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.9
+  },
+  "viewpoints": [
+    {
+      "name": "roselawn-terrace-front",
+      "x": 622.3,
+      "y": -321.4,
+      "heading": 241,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "s-porch-entries",
+      "x": 617.1,
+      "y": -330.8,
+      "heading": 236,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "ne-n-end-chimney",
+      "x": 609.3,
+      "y": -306.0,
+      "heading": 191,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7772,
+    "roofMedian": 0.09,
+    "tris": 6985,
+    "calls": 8,
+    "kb": 235.4,
+    "iouWaiver": "119 lidar-only cells (123 at massing), none Roselawn row structure (src/iou_cells.py): the next Roselawn row 0.6-1 m S (flat roof 30.6-32.5 from v -593.5), Disability Resources' E wall and roof edge 5 m W (roof 31.4-31.6), multi-return tree and shrub crowns (S gap, front lawn E of the porches, N end), low smooth cells (shrubs on the N-end terrace the DEM misses, rear landings, lawn kiosk), a few DSM-only/ambiguous; 0 model-only cells. Every roof edge is fitted on roof returns (NOTES.md)"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/roselawn.html",
+    "https://www.cmu.edu/conferences/accommodations/portfolio/roselawn-houses.html",
+    "https://www.quad3.com/carnegie-mellon-university-roselawn-terrace-student-housing.php"
+  ],
+  "note": "Roselawn Houses, the row at 10 Roselawn Terrace: four two-storey townhouses, red-brick ground floor under a cream stucco upper floor, hipped shingle roof with a flat deck, two shared front porches (square posts, X-lattice rails, concrete steps, brick piers with shadowed panels), a small front gable with a plant shelf over the S pair, brick chimneys and flues, a TV mast by the S chimney. The E front, the N chimney breast and the roof follow Street View (July 2007) and the top-down view; the wall round the paired entrances under each porch is cream. Trim, brick and stucco colours are from the 2007 imagery (the later renovation may have repainted the trim). ASSUMED (no imagery): the W back (doors, concrete pads, windows), the S end (faces the next row 0.6-1 m away) and the N-end window layout. Behind houses 1-2 the grade climbs back to floor level, so their back doors open on concrete pads with a single riser; houses 3-4 have steps down. No sign: no lettering was legible. At integrate: run pipeline/tree_hero_clash.py --hero mm_house_27591588 --fix, then build_landscape.py. The front-lawn kiosk and shrubs, the N-end terrace and the front walks belong to a landscape spec."
+}
