@@ -1,0 +1,49 @@
+{
+  "slug": "greek_house_27630262",
+  "osm": "way/27630262",
+  "name": "Alpha Sigma Phi House (Greek Quad)",
+  "model": "models/greek_house_27630262.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.7
+  },
+  "viewpoints": [
+    {
+      "name": "forbes-ave-letters",
+      "x": 344.5,
+      "y": -72.3,
+      "heading": 13,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "forbes-ave-sw-terrace",
+      "x": 315.1,
+      "y": -65.7,
+      "heading": 28,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "parking-lot-n-side",
+      "x": 349.6,
+      "y": -16.9,
+      "heading": 204,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8156,
+    "roofMedian": 0.05,
+    "tris": 4610,
+    "calls": 8,
+    "kb": 172,
+    "iouWaiver": "151 lidar-only cells after the facade pass, none house structure (src/lidar_only.py, massing pass: 177): tree crowns (the big street trees along Forbes Ave S of the wing, crowns to z 33, and the large tree W of the house, to z 35), shrubs on and beside both terraces, low railings and 4 DSM-only edge cells; the terraces, railings and the E entrance canopy (lidar flat 21.7-22.4) are now modelled; roof residual median 0.05 m"
+  },
+  "sources": [
+    "https://www.cmu.edu/fsl/about/history.html",
+    "https://www.cmu.edu/housing/our-communities/greek-housing/greek-quad.html"
+  ],
+  "note": "Alpha Sigma Phi fraternity house, 5031 Forbes Ave (Greek Quad); Delta Gamma's house from 2007 until Alpha Sigma Phi moved onto the Quad in fall 2021 (CMU FSL history). Identity from the raised \"ΑΣΦ\" letters over the storefront on the S face (Street View Nov 2024); the Google Maps \"Delta Gamma\" pin is stale. Three-storey flat-roofed T-plan block in red brick with cream stucco panels on the Forbes faces, a wing toward Forbes with a glazed stair slot, raised W and E terraces with white pipe railings, a brick chimney on the N side, two mushroom fans on the roof. Assumed (no imagery): the wing's W face (mirrors the E face), the E lean-to (lidar only, behind arborvitae), the N service door position and the E entrance canopy (lidar only)."
+}
