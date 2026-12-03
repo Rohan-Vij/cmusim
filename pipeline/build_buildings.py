@@ -90,6 +90,8 @@ def merge_heroes(overrides, heroes):
         if h.get("note") or h.get("name"):
             e["note"] = h.get("note") or h.get("name")
         e["hero"] = {"slug": h["slug"], "metrics": h.get("metrics", {})}
+        if h.get("cmu") is False:  # a hand-built neighbour that isn't CMU's: not CMU red on the maps
+            e["hero"]["cmu"] = False
         if h.get("lighting"):
             e["lighting"] = h["lighting"]
         for hid in h.get("hideProcedural", []):

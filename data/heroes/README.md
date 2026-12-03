@@ -19,6 +19,8 @@ disagree on the same OSM id, the manifest wins.
   "model": "models/tepper.glb",     // path under public/
   "hideProcedural": ["way/123"],    // other OSM ids (outlines or building:part ways) whose procedural mesh
                                     // this model also replaces, e.g. separate ways for wings of the same complex
+  "cmu": false,                     // only for a hand-built neighbour that isn't CMU's (Phipps, Central Catholic ...):
+                                    // the maps draw it like other buildings instead of CMU red (default: CMU's)
   "lighting": {                     // optional night-lighting options (src/render/archLighting.ts):
     "floorHeight": 4.5,             //   m between lit floors in glass
     "spacing": 12,                  //   m between facade uplights around the footprint

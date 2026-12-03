@@ -123,7 +123,7 @@ export interface MapCourse {
 }
 
 interface Label { text: string; x: number; y: number; prio: number; kind: 'hero' | 'building' | 'place' | 'road'; angle?: number; size?: number; w?: number }
-interface Hit { b: Building; hero: boolean; minX: number; minY: number; maxX: number; maxY: number; area: number; cx: number; cy: number }
+interface Hit { b: Building; hero: boolean; /** CMU's (CMU red); false for hand-built neighbours (hero.cmu false) */ cmu: boolean; minX: number; minY: number; maxX: number; maxY: number; area: number; cx: number; cy: number }
 interface Layer { path: Path2D; fill?: string; stroke?: string; widthM?: number; widthPx?: number; cap?: CanvasLineCap }
 
 // ---- geometry helpers
@@ -508,7 +508,9 @@ export class Minimap {
     const proc = new Path2D(), hero = new Path2D();
     for (const b of this.data.buildings) {
       const isHero = !!b.model;
-      const target = isHero ? hero : proc;
+      // only CMU's own heroes are CMU red; hand-built neighbours (Phipps, Central Catholic ...) draw like the rest
+      const cmu = isHero && (b as Building & { hero?: { cmu?: boolean } }).hero?.cmu !== false;
+      const target = cmu ? hero : proc;
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, best = 0, cx = 0, cy = 0, area = 0;
       for (const part of b.parts) {
         if (part.outer.length < 3) continue;
@@ -520,7 +522,7 @@ export class Minimap {
         if (a > best) { best = a; cx = px; cy = py; }
       }
       if (minX === Infinity) continue;
-      const hit: Hit = { b, hero: isHero, minX, minY, maxX, maxY, area, cx, cy };
+      const hit: Hit = { b, hero: isHero, cmu, minX, minY, maxX, maxY, area, cx, cy };
       if (!this.hitAt(cx, cy, hit)) { cx = (minX + maxX) / 2; cy = (minY + maxY) / 2; hit.cx = cx; hit.cy = cy; }
       this.hits.push(hit);
     }
@@ -576,7 +578,7 @@ export class Minimap {
     for (const h of this.hits) {
       const name = h.b.name?.trim();
       if (!name || name.length > 40) continue; // some OSM "names" are descriptions
-      out.push({ text: name, x: h.cx, y: h.cy, prio: (h.hero ? 2e6 : 0) + h.area, kind: h.hero ? 'hero' : 'building', size: Math.sqrt(h.area) });
+      out.push({ text: name, x: h.cx, y: h.cy, prio: (h.hero ? 2e6 : 0) + h.area, kind: h.cmu ? 'hero' : 'building', size: Math.sqrt(h.area) });
     }
     for (const b of this.data.buildings) {
       const at = STANDALONE[b.id];
