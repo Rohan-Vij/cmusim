@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mcgill_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mcgill_house.glb",
+ "inputKb": 483.5,
+ "kb": 142.8,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 4133,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_MullionDark",
+  "MAT_RoofShingle",
+  "MAT_Soffit",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 16,
+  "meshes": 16,
+  "primitives": 41,
+  "tris": 4133,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_MCGILL_HOUSE": {
+   "role": "collider",
+   "tris": 2793,
+   "primitives": 1
+  },
+  "SHADOW_MCGILL_HOUSE": {
+   "role": "shadow",
+   "tris": 102,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 161
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4133,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4133,
+   "was": 4133,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_MCGILL_HOUSE",
+   "value": 102,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_MCGILL_HOUSE",
+   "value": 2793,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

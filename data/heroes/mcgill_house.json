@@ -1,0 +1,49 @@
+{
+  "slug": "mcgill_house",
+  "osm": "way/27591456",
+  "name": "McGill House",
+  "model": "models/mcgill_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.2
+  },
+  "viewpoints": [
+    {
+      "name": "margaret-morrison-n-gable",
+      "x": 540.5,
+      "y": -332.7,
+      "heading": 172,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "stair-foot-n-gable-and-west",
+      "x": 522.0,
+      "y": -342.7,
+      "heading": 135,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "courtyard-west-face",
+      "x": 535.0,
+      "y": -372.0,
+      "heading": 60,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.639,
+    "roofMedian": 0.177,
+    "tris": 4133,
+    "calls": 8,
+    "kb": 142.8,
+    "iouWaiver": "331 lidar-only cells, none McGill structure (renders/review/audit.py): 200 multi-return tree crowns (courtyard W, SE, off the N gable); 40 Delta Tau Delta House + 5 Hamerschlag House (in their OSM outlines); 25 the Hamerschlag/Commons terrace 3.5-6 m S of the S gable; 11 solid crown cells off the N gable; 9 + 16 the raised plaza/pavilion E of the chimney; 6 DTD roof-edge, 5 courtyard crown/shed, 7 low edge and 7 DSM-only cells; 0 model-only cells"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/mcgill.html",
+    "https://www.e-yearbook.com/yearbooks/Carnegie_Mellon_University_Thistle_Yearbook/1926/Page_33.html"
+  ],
+  "note": "Fieldstone ground storey under three red-brick storeys, gable roof, E chimney breast through a notched eave with twin stacks, mirror twin of Boss House across their shared courtyard. The N gable (3 window columns, arched vent, window AC box) and the W courtyard face (stair-hall round-headed window, window AC units) follow Street View / Google 3D; the E (chimney) face and S gable have no eye-level view (DTD House and the Hamerschlag/Commons terrace hide them) and follow Boss mirrored. The courtyard door below the stair-hall window is assumed. No ground-row windows at the N end of the W face (grade rule; the wall foot is hidden by the garden wall and shrubs in every view). Lidar shows a flat surface at z 27.2-28.0 against the E wall S of the breast: if it is a terrace, the First-floor window at v -590.4 is hidden in reality. MAT_Fieldstone is shared with Boss/Henderson (real stone is warmer brown-grey). No sign: no lettering was readable. At integrate: run pipeline/tree_hero_clash.py --hero mcgill_house --fix, then build_landscape.py, re-check to 0 unresolved clashes and commit public/data/trees.json. The Boss/McGill stair and rubble garden walls on Margaret Morrison St, the courtyard trees and shed, the E plaza with steps and round pavilion, and the Hamerschlag/Commons terrace belong to a landscape spec."
+}

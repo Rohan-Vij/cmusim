@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mcgill_house.raw.glb",
+ "objects": 16,
+ "triangles": 4133,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_MCGILL_HOUSE": {
+   "name": "SHADOW_MCGILL_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 7,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 102,
+   "usedObjects": 7,
+   "boxedObjects": 0,
+   "tris": 102,
+   "ok": true
+  },
+  "COLLIDER_MCGILL_HOUSE": {
+   "name": "COLLIDER_MCGILL_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 16,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "parts": 319,
+   "reliefParts": 206,
+   "droppedFaces": 651,
+   "trisAfterRelief": 2793,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2793,
+   "tris": 2793,
+   "ok": true
+  }
+ },
+ "kb": 483.5,
+ "ok": true,
+ "slug": "mcgill_house",
+ "command": "export"
+}

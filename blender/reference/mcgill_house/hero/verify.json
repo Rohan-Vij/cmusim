@@ -1,0 +1,171 @@
+{
+ "cells_compared": 88,
+ "roof_residual_median_abs": 0.177,
+ "roof_residual_p95_abs": 0.323,
+ "roof_bias_median": -0.175,
+ "iou_lidar": 0.5191,
+ "iou_osm": 0.9305,
+ "iou_lidar_tolerant": 0.639,
+ "cells_lidar_only_beyond_1m": 331,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   534.0,
+   -362.0
+  ],
+  [
+   538.0,
+   -367.0
+  ],
+  [
+   540.0,
+   -364.0
+  ],
+  [
+   543.0,
+   -376.0
+  ],
+  [
+   545.0,
+   -377.0
+  ],
+  [
+   547.0,
+   -380.0
+  ],
+  [
+   549.0,
+   -340.0
+  ],
+  [
+   552.0,
+   -344.0
+  ],
+  [
+   555.0,
+   -351.0
+  ],
+  [
+   558.0,
+   -363.0
+  ],
+  [
+   561.0,
+   -367.0
+  ],
+  [
+   563.0,
+   -364.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 36.75,
+ "dsm_max_in_footprint": 39.68,
+ "worst_cells": [
+  [
+   543.0,
+   -351.0,
+   36.25,
+   36.62
+  ],
+  [
+   544.0,
+   -352.0,
+   36.06,
+   36.42
+  ],
+  [
+   550.0,
+   -373.0,
+   34.82,
+   35.16
+  ],
+  [
+   545.0,
+   -354.0,
+   36.11,
+   36.44
+  ],
+  [
+   553.0,
+   -373.0,
+   36.14,
+   36.46
+  ],
+  [
+   552.0,
+   -378.0,
+   34.46,
+   34.78
+  ],
+  [
+   551.0,
+   -364.0,
+   35.95,
+   36.27
+  ],
+  [
+   549.0,
+   -361.0,
+   36.09,
+   36.4
+  ],
+  [
+   552.0,
+   -367.0,
+   36.26,
+   36.56
+  ],
+  [
+   552.0,
+   -377.0,
+   34.71,
+   35.01
+  ],
+  [
+   546.0,
+   -356.0,
+   36.17,
+   36.47
+  ],
+  [
+   554.0,
+   -375.0,
+   36.08,
+   36.38
+  ],
+  [
+   555.0,
+   -376.0,
+   36.27,
+   36.56
+  ],
+  [
+   556.0,
+   -378.0,
+   36.22,
+   36.5
+  ],
+  [
+   545.0,
+   -355.0,
+   36.36,
+   36.64
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\mcgill_house\\ref.json",
+ "iou_waiver": "331 lidar-only cells, none McGill structure (renders/review/audit.py): 200 multi-return tree crowns (courtyard W, SE, off the N gable); 40 Delta Tau Delta House + 5 Hamerschlag House (in their OSM outlines); 25 the Hamerschlag/Commons terrace 3.5-6 m S of the S gable; 11 solid crown cells off the N gable; 9 + 16 the raised plaza/pavilion E of the chimney; 6 DTD roof-edge, 5 courtyard crown/shed, 7 low edge and 7 DSM-only cells; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.639 (>= 0.97)",
+  "roof_residual_median_abs 0.177 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "mcgill_house",
+ "command": "verify"
+}
