@@ -87,6 +87,9 @@
       "SIGN_1": { "style": { "font": "sans", "colour": "#f2f2f2", "background": "none", "align": "center", "effect": "raised" }, "source": "applied letters on the green glazed brick" },
       "SIGN_2": { "style": { "font": "sans", "colour": "#f2f2f2", "background": "none", "align": "center", "effect": "raised" } }
     },
+    "mm_house_27591674": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#f4f4f2", "background": "none", "align": "center", "effect": "raised" }, "source": "blender/reference/mm_house_27591674/NOTES.md: white Greek letters (Kappa Phi Lambda) applied to the brick over the W stoop, read in Google 3D; chapter per a third-party directory, not confirmed by CMU" }
+    },
     "walking_to_the_sky": {
       "SIGN_1": { "override": true, "up": 90, "text": "WALKING TO THE SKY\n^2006\n^^ARTIST\n^JONATHAN BOROFSKY (A 1964)\n^^DONATED BY\n^JILL (A 1974) & PETER KRAUS", "style": { "font": "serif", "colour": "#cfb06a", "background": "#25221e", "align": "center" }, "source": "flush ground plaque, gold letters on a dark face (HMdb marker 236018, photo Nov 2023); read standing west of it facing the sculpture. The glb text carries an authoring note in front of the wording" }
     }

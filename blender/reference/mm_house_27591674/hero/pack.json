@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mm_house_27591674.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mm_house_27591674.glb",
+ "inputKb": 397.9,
+ "kb": 126.1,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 3498,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneBrown",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 15,
+  "meshes": 15,
+  "primitives": 35,
+  "tris": 3498,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_MM_HOUSE_27591674": {
+   "role": "collider",
+   "tris": 2160,
+   "primitives": 1
+  },
+  "SHADOW_MM_HOUSE_27591674": {
+   "role": "shadow",
+   "tris": 68,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "ΚΦΛ"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 98
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3498,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3498,
+   "was": 3498,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_MM_HOUSE_27591674",
+   "value": 68,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_MM_HOUSE_27591674",
+   "value": 2160,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

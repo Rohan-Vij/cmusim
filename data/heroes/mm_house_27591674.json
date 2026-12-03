@@ -1,0 +1,53 @@
+{
+  "slug": "mm_house_27591674",
+  "osm": "way/27591674",
+  "name": "Margaret Morrison Apartments 131-134",
+  "model": "models/mm_house_27591674.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.7
+  },
+  "viewpoints": [
+    {
+      "name": "courtyard-n-face",
+      "x": 569.9,
+      "y": -361.5,
+      "heading": 151,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "w-stoop-kappa-phi-lambda",
+      "x": 569.8,
+      "y": -367.9,
+      "heading": 151,
+      "pitch": 18,
+      "alt": 0
+    },
+    {
+      "name": "ne-plaza-n-and-e-faces",
+      "x": 580.2,
+      "y": -359.8,
+      "heading": 181,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6063,
+    "roofMedian": 0.05,
+    "tris": 3498,
+    "calls": 8,
+    "kb": 126.1,
+    "iouWaiver": "211 lidar-only cells after the facade pass (217 at massing; the skins, coping cap and N stoops now cover 6), none part of this block (src/iou_cells.py, massing classification): 168 tree crowns (multi-return or DSM > 36 m: the big crowns S, SW and SE on the hillside and over the E gap), 13 neighbour cells (Hamerschlag House W/SW, McGill House NW, Margaret Morrison Apartments E), 18 low smooth cells (shrubs and a small tree in the 4 m gap E of the E wall, plaza items N), 18 other (a low roof or canopy at Hamerschlag House 4-6 m W, the plaza canopy 6 m N, DSM-only cells under the S crowns); 0 model-only cells. Every wall is fitted on wall returns and the roof on 4,872 roof returns (NOTES.md)"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/mma.html",
+    "https://www.cmu.edu/housing/our-communities/residences/margaret-morrison.html",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/greeks/mma_131-134_entry_level.pdf",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/greeks/mma_131-134_2nd_level.pdf",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/greeks/mma_131-134_3rd_level.pdf",
+    "https://www.cmu.edu/fsl/about/history.html"
+  ],
+  "note": "Margaret Morrison Apartments 131-134 (5142 Skibo Dr; CMU Housing's 'Maggie Mo' houses 131-134): a square three-storey red-brick block of four apartment doubles side by side, on the courtyard / plaza shared with the Margaret Morrison Apartments row to the E and Hamerschlag House 4-6 m W. Flat brown membrane roof with a light coping and a light T-shaped duct run with three low boxes. N (courtyard) face: two upper rows of eight small recessed windows, most with window A/C units, and an entry level with two concrete stoops (doors to 131-132 on the E, paired doors to 133 / 134 on the W), living-room windows and planters; blank E and W end walls, a side door near the S end of the E face. Massing, walls and roof are lidar-fitted (roof median 0.05 m; the IoU waiver is trees and neighbours). The white Greek letters ΚΦΛ (Kappa Phi Lambda) on the brick over the W stoop are SIGN_1: read in Google 3D; a third-party Greek directory (Foursquare list 'go greek cmu') puts Kappa Phi Lambda in house 133, behind that stoop; not confirmed by CMU (the chapter is current per CMU FSL history). At integrate add a data/signs.json style for SIGN_1: colour #f4f4f2, sans-bold, effect raised, no background. ASSUMED (no imagery): the S face windows and A/C units (hidden by the hillside crowns) and the N entry level detail (hidden by a tree; stoop riser counts 5 W / 8 E come from the DEM, the plan sketch shows ~6). Not in this hero: the raised equipment base with condensers 4-6 m W of the NW corner (Hamerschlag House / landscape). At integrate: run pipeline/tree_hero_clash.py --hero mm_house_27591674 --fix (the E-gap tree and the S / SW crowns), then build_landscape.py."
+}

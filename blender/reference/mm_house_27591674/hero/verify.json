@@ -1,0 +1,170 @@
+{
+ "cells_compared": 143,
+ "roof_residual_median_abs": 0.05,
+ "roof_residual_p95_abs": 0.43,
+ "roof_bias_median": -0.04,
+ "iou_lidar": 0.4757,
+ "iou_osm": 0.8679,
+ "iou_lidar_tolerant": 0.6063,
+ "cells_lidar_only_beyond_1m": 211,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   563.0,
+   -376.0
+  ],
+  [
+   567.0,
+   -371.0
+  ],
+  [
+   571.0,
+   -388.0
+  ],
+  [
+   574.0,
+   -394.0
+  ],
+  [
+   577.0,
+   -395.0
+  ],
+  [
+   581.0,
+   -391.0
+  ],
+  [
+   585.0,
+   -389.0
+  ],
+  [
+   586.0,
+   -364.0
+  ],
+  [
+   588.0,
+   -372.0
+  ],
+  [
+   590.0,
+   -387.0
+  ],
+  [
+   592.0,
+   -385.0
+  ],
+  [
+   593.0,
+   -381.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 34.22,
+ "dsm_max_in_footprint": 39.62,
+ "worst_cells": [
+  [
+   576.0,
+   -381.0,
+   33.41,
+   34.04
+  ],
+  [
+   581.0,
+   -378.0,
+   33.41,
+   34.01
+  ],
+  [
+   579.0,
+   -379.0,
+   33.41,
+   34.01
+  ],
+  [
+   583.0,
+   -377.0,
+   33.41,
+   33.98
+  ],
+  [
+   581.0,
+   -381.0,
+   33.41,
+   33.88
+  ],
+  [
+   578.0,
+   -381.0,
+   33.41,
+   33.85
+  ],
+  [
+   581.0,
+   -380.0,
+   33.41,
+   33.84
+  ],
+  [
+   579.0,
+   -381.0,
+   33.41,
+   33.84
+  ],
+  [
+   577.0,
+   -380.0,
+   33.41,
+   33.77
+  ],
+  [
+   575.0,
+   -382.0,
+   33.41,
+   33.74
+  ],
+  [
+   578.0,
+   -379.0,
+   33.41,
+   33.71
+  ],
+  [
+   576.0,
+   -382.0,
+   34.22,
+   33.94
+  ],
+  [
+   580.0,
+   -378.0,
+   33.41,
+   33.69
+  ],
+  [
+   575.0,
+   -381.0,
+   33.41,
+   33.69
+  ],
+  [
+   584.0,
+   -377.0,
+   34.12,
+   33.85
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\mm_house_27591674\\ref.json",
+ "iou_waiver": "211 lidar-only cells after the facade pass (217 at massing; the skins, coping cap and N stoops now cover 6), none part of this block (src/iou_cells.py, massing classification): 168 tree crowns (multi-return or DSM > 36 m: the big crowns S, SW and SE on the hillside and over the E gap), 13 neighbour cells (Hamerschlag House W/SW, McGill House NW, Margaret Morrison Apartments E), 18 low smooth cells (shrubs and a small tree in the 4 m gap E of the E wall, plaza items N), 18 other (a low roof or canopy at Hamerschlag House 4-6 m W, the plaza canopy 6 m N, DSM-only cells under the S crowns); 0 model-only cells. Every wall is fitted on wall returns and the roof on 4,872 roof returns (NOTES.md)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6063 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "mm_house_27591674",
+ "command": "verify"
+}

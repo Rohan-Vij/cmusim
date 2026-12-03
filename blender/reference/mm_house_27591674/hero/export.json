@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mm_house_27591674.raw.glb",
+ "objects": 16,
+ "triangles": 3508,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_MM_HOUSE_27591674": {
+   "name": "SHADOW_MM_HOUSE_27591674",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 4,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 68,
+   "usedObjects": 4,
+   "boxedObjects": 0,
+   "tris": 68,
+   "ok": true
+  },
+  "COLLIDER_MM_HOUSE_27591674": {
+   "name": "COLLIDER_MM_HOUSE_27591674",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 16,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "parts": 270,
+   "reliefParts": 163,
+   "droppedFaces": 664,
+   "trisAfterRelief": 2160,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2160,
+   "tris": 2160,
+   "ok": true
+  }
+ },
+ "kb": 397.9,
+ "ok": true,
+ "slug": "mm_house_27591674",
+ "command": "export"
+}

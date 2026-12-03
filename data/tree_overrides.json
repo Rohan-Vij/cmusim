@@ -1376,6 +1376,11 @@
    "id": "t1846",
    "remove": true,
    "note": "hero clash with mm_house_27591588 (auto --fix): trunk-covered: hero geometry 1.5 m above the trunk base, tree 8.4 m tall; trunk-in-wall: solid geometry within the 0.13 m trunk radius below the fork; crown-deep: solid geometry 1.9 m into the 1.9 m crown (nearest 0.0 m from the trunk, at 2-7 m) - the trunk point lies about 2.3 m out from the E front, 4.6 m from the N end, i.e. under the N porch roof: a lidar return off the porch and the lawn shrubs E of it (export IoU notes: multi-return tree and shrub crowns on the front lawn), not a standing tree"
+  },
+  {
+   "id": "t1673",
+   "r": 2.4,
+   "note": "hero clash with mm_house_27591674 (auto --fix): crown-deep: solid geometry 3.2 m into the 6.4 m crown (nearest 3.2 m from the trunk, at 5-6 m); crown shrunk - a real deciduous tree on the hillside SE of the block (export IoU notes: tree crowns S, SW and SE on the hillside, multi-return), trunk clear of the walls, so it stays with a crown that stops at the SE corner"
   }
  ]
 }
