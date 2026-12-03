@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 import build_bridges
 import build_buildings
+import build_canopy
 import build_ground
 import build_landscape
 import build_terrain
@@ -27,6 +28,7 @@ def main():
     build_trees.main()
     if not build_landscape.main():
         print("landscape validation errors (see above)")
+    build_canopy.main()  # reads the final trees.json
     meta = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "origin": {"lat": ORIGIN_LAT, "lon": ORIGIN_LON},

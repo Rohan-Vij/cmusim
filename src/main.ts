@@ -262,6 +262,7 @@ async function main() {
     }, 500);
   }
 
+  await land.ready; // the low / medium tree chunk, so its meshes freeze and compile with the rest
   // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
   const modelRoots = models.map((m) => m.root);
   const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, land.group, ...modelRoots]);

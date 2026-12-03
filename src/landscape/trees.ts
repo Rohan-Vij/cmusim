@@ -235,7 +235,7 @@ function finish(gs: THREE.BufferGeometry[], smooth = false) {
 }
 
 /** Trunk of each archetype in unit tree space: fork height (fraction of h) and trunk radius (fraction of r). */
-const TRUNK: Record<TreeForm, { fork: number; trunkR: number }> = {
+export const TRUNK: Record<TreeForm, { fork: number; trunkR: number }> = {
   round: { fork: 0.36, trunkR: 0.075 }, spreading: { fork: 0.3, trunkR: 0.075 }, oval: { fork: 0.28, trunkR: 0.075 },
   columnar: { fork: 0.12, trunkR: 0.1 }, vase: { fork: 0.36, trunkR: 0.075 }, weeping: { fork: 0.45, trunkR: 0.075 },
   ornamental: { fork: 0.22, trunkR: 0.08 }, conifer: { fork: 0.3, trunkR: 0.06 },
@@ -422,6 +422,8 @@ export class ChunkLOD extends THREE.LOD {
   readonly bounds = new THREE.Box3();
   /** impostor fade band (m): LOD1 stays up this far past the LOD2 switch while the cards dither in */
   fade = 0;
+  /** low preset (src/landscape/treeLow.ts): solid crowns that stand in for LOD0 + LOD1 */
+  solid: THREE.Object3D | null = null;
 
   override update(camera: THREE.Camera) {
     const levels = this.levels;
@@ -444,6 +446,11 @@ export class ChunkLOD extends THREE.LOD {
     if (this.fade > 0 && levels.length > 2 && levels[2].object.visible && distance < levels[2].distance + this.fade) {
       levels[1].object.visible = true;
     }
+    const s = this.solid;
+    if (s) {
+      s.visible = levels[0].object.visible || levels[1].object.visible;
+      levels[0].object.visible = levels[1].object.visible = false;
+    }
   }
 }
 
@@ -465,6 +472,18 @@ export interface TreeSet {
   /** string lights: bulbs and lit trees (zeros when no tree has `lights`) */
   lights: { bulbs: number; trees: number };
   setQuality(q: string): void;
+  /** for src/landscape/treeLow.ts (lazy): per-cell trees, archetypes, materials, ground */
+  inner: TreeInner;
+  /** the low / medium tree module once loaded (its setQuality follows this one's) */
+  low?: { setQuality(q: string): void };
+}
+export type TreeItem = { t: Tree; sp: string; leaf: number; colour: THREE.Color; bark: THREE.Color; arch: string; m: THREE.Matrix4 };
+export interface TreeInner {
+  cells: Map<string, TreeItem[]>;
+  arch(key: string): { crown: THREE.BufferGeometry; wood: THREE.BufferGeometry; conifer: boolean; strands: number[] };
+  mats: Record<'thinCrown' | 'fullCrown' | 'thinDepth' | 'fullDepth' | 'wood', THREE.Material>;
+  ground: Ground;
+  doy: number;
 }
 
 /** a geometry sharing `src`'s attributes / index plus its own per-instance aLeaf */
@@ -488,7 +507,7 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
   g.name = 'trees';
   const strands = new StringLights();
   const litTrees: { t: Tree; form: TreeForm; key: string; m: THREE.Matrix4; r: number; h: number; lit: TreeLights }[] = [];
-  type Item = { t: Tree; sp: string; leaf: number; colour: THREE.Color; bark: THREE.Color; arch: string; m: THREE.Matrix4 };
+  type Item = TreeItem;
   const cells = new Map<string, Item[]>();
   const c = new THREE.Color();
   const q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
@@ -663,11 +682,12 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
   }
   g.matrixAutoUpdate = false;
   impostorUniforms.uImpFade.value.set(quality.lod2, quality.impostor ? quality.fade : 0);
-  return {
+  const set: TreeSet = {
     group: g,
     lods,
     count,
     lights: { bulbs: strands.count, trees: strands.trees },
+    inner: { cells, arch: archOf, mats: { thinCrown, fullCrown, thinDepth, fullDepth, wood: woodMat }, ground, doy: opts.doy },
     setQuality(qq: string) {
       const tq = treeQuality(qq);
       impostorUniforms.uImpFade.value.set(tq.lod2, tq.impostor ? tq.fade : 0);
@@ -684,8 +704,10 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
         if (im.isInstancedMesh && im.name.startsWith('trees:far:')) changed = setLod2Look(im, tq.impostor, true) || changed;
       });
       if (changed) dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'trees' } }));
+      set.low?.setQuality(qq);
     },
   };
+  return set;
 }
 
 // ---------------------------------------------------------------------------- string lights
