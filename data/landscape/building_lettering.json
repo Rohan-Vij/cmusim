@@ -25,9 +25,9 @@
       "note": "CFA entrance niche (N3): the carved stone panel over the doors (glb MAT_StoneCarved 27.0-27.8, front plane through (202.06, -375.70)-(201.41, -378.12))"
     },
     {
-      "id": "cfa_wayfinding", "type": "lettering", "x": 199.68, "y": -379.88, "heading": 285, "size": [0.9, 0, 0.48], "height": 1.6,
+      "id": "cfa_wayfinding", "type": "lettering", "x": 199.53, "y": -379.84, "heading": 285, "size": [0.9, 0, 0.48], "height": 1.6,
       "text": { "value": "College of Fine Arts", "font": "sans", "colour": "#f4f4f4", "background": "#1d1d1d", "align": "left" },
-      "note": "black CMU wayfinding panel on the pier south of the entrance arch, eye height (position read from the Apr 2023 Commons photo, +-0.5 m)"
+      "note": "black CMU wayfinding panel on the pier south of the entrance arch, eye height, standing 0.15 m off the pier face so it clears the pilaster strips (position read from the Apr 2023 Commons photo, +-0.5 m)"
     }
   ]
 }
