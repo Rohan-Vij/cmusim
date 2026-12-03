@@ -51,7 +51,9 @@ Every field marked ? is optional; old specs stay valid.
                      | ["blade 1", "blade 2"]        one entry per face (street_sign: one per blade, both sides)
                      | {"value": str | [str], "font"?: TEXT_FONTS, "colour"?: "#rrggbb" (letters),
                         "align"?: "left"|"center"|"right", "size"?: m (letter height cap),
-                        "background"?: "#rrggbb"|"none", "border"?: "#rrggbb"},
+                        "background"?: "#rrggbb"|"none", "border"?: "#rrggbb" (frame; with an effect, its
+                        second tone), "effect"?: "flat"|"carved"|"raised" (incised stone / applied letters),
+                        "glow"?: bool (lit at night), "tracking"?: em (letter spacing)},
                "font"?, "align"? (flat shorthands for the same keys). A street_sign without text is named
                from the two nearest OSM roads (public/data/streets.json), blade 1 along the road closest to
                heading + 90. A traffic_signal's mast-arm blade names the street its arm runs along (the nearest
@@ -153,13 +155,14 @@ BANNER_POLES = {"lantern", "globe", "disc"}
 # objects that carry a "text" field (rendered on their faces by src/render/text.ts)
 SIGN_TYPES = {"sign", "info_board", "street_sign", "stop_sign", "plaque", "bus_stop_pole", "kiosk", "lettering",
               "traffic_signal"}
-TEXT_FONTS = {"sans", "sans-bold", "serif", "condensed", "mono"}
-# ground lettering (src/render/groundText.ts): the sign fonts plus athletic faces
-GROUND_FONTS = TEXT_FONTS | {"block", "condensed-bold", "slab", "roman", "athletic"}
+# sign and ground lettering share the faces of src/render/groundText.ts (sign text: src/render/text.ts)
+GROUND_FONTS = {"sans", "sans-bold", "serif", "condensed", "mono", "block", "condensed-bold", "slab", "roman", "athletic"}
+TEXT_FONTS = GROUND_FONTS
+TEXT_EFFECTS = {"flat", "carved", "raised"}
 GROUND_TEXT_KEYS = {"id", "text", "at", "heading", "height_m", "font", "colour", "opacity", "width_m", "tracking",
                     "align", "line_gap", "outline", "outline_m"}
 TEXT_ALIGN = {"left", "center", "right"}
-TEXT_KEYS = {"font", "colour", "align", "size", "background", "border"}
+TEXT_KEYS = {"font", "colour", "align", "size", "background", "border", "effect", "glow", "tracking"}
 # OSM name -> street-sign wording (Pittsburgh blades abbreviate the street type and the direction)
 ABBREV = {"Avenue": "Ave", "Street": "St", "Road": "Rd", "Place": "Pl", "Boulevard": "Blvd", "Drive": "Dr",
           "Lane": "Ln", "Terrace": "Ter", "Court": "Ct", "North": "N", "South": "S", "East": "E", "West": "W"}
@@ -298,6 +301,12 @@ def _text(o, rep, ctx):
                 raise ValueError
         except (TypeError, ValueError):
             rep.err(f"{ctx}: text size must be 0.02..5 m")
+    if "effect" in style and style["effect"] not in TEXT_EFFECTS:
+        rep.err(f"{ctx}: text effect {style['effect']!r} not in {sorted(TEXT_EFFECTS)}")
+    if "glow" in style and not isinstance(style["glow"], bool):
+        rep.err(f"{ctx}: text glow must be true or false")
+    if "tracking" in style and not (isinstance(style["tracking"], (int, float)) and -0.2 <= style["tracking"] <= 2):
+        rep.err(f"{ctx}: text tracking must be -0.2..2 em")
     return t, style
 
 

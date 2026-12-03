@@ -219,7 +219,12 @@ Rendering
   `buildLandscape`; `loadModels` imports it too). One shared canvas atlas and one alpha-tested material (one program) for the
   wording on landscape signs (`text` on sign-like objects; one merged mesh per 64 m cell and size class, named
   `sign-text`) and on hero `SIGN_<n>` panels (an overlay added to LOD0 through `HeroManager.addMeshHook`; text from
-  glTF extras, else `data/signs.json`). Per-face draw distance, dithered out in the shader; no shadows.
+  glTF extras, else `data/signs.json`, whose `override` corrects glb wording without a re-export). Per-face draw
+  distance, dithered out in the shader; no shadows. Faces use the ground-text fonts (`fontCss`: sans, serif, roman,
+  athletic, ...); letters-only faces are cropped to their text block and cells are shelf-packed, so every hero's
+  signs fit the one atlas. Finishes are baked into the atlas: `effect` 'carved' (incised stone) or 'raised' (applied
+  letters with a cast shadow), `tracking` (letter spacing); `glow` lights a face at night through a per-vertex flag
+  scaled by `uNight` in the same program. A flat-lying panel (a ground plaque) takes text when its entry gives `up`.
 - `src/render/groundText.ts`: painted lettering flat on the ground (spec `ground_text`: end-zone wordmarks, yard and
   lane numbers, road legends), in the sign-text chunk (`text.ts` re-exports `buildGroundText`). Letters are real font
   glyphs, never line markings: each distinct (font, character) is rasterized by the canvas and turned into a signed
@@ -565,7 +570,9 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **`SIGN_<n>`**: signage panels kept as their own nodes, with glTF extras `{"text": "..."}`. A panel node (≤ 48
   triangles) gets the text drawn on its largest outward face by `src/render/text.ts`; a node with more triangles is
   taken to be modelled letters and is left as is. `data/signs.json` supplies the wording per slug and node when the
-  glb has no extras.
+  glb has no extras (or always, with `override`), and the look (font, colours, effect, which side of a closed panel
+  with `face`). Lettering a hero has no panel for goes in `data/landscape/building_lettering.json` (`lettering`
+  objects in the plane of the wall).
 - **Materials**: glazing is found by name. `*Glass*` is open glass, `*SpandrelGlass*` is opaque spandrel,
   `*GlassRail*` is a rail, `*Vault*` / `*Atrium*` glow fully at night. Use the same name for the same real
   material across heroes, because the runtime shares materials by name and colour.

@@ -76,7 +76,8 @@ export function groundFontsReady(): Promise<void> {
   })).then(() => undefined);
   return fontsReady;
 }
-const fontCss = (f: string, px: number) => (FONTS[f] ?? FONTS['sans-bold']).css.replace('{px}', String(px));
+/** canvas font string for a face (sign text uses the same faces: src/render/text.ts) */
+export const fontCss = (f: string, px: number) => (FONTS[f] ?? FONTS['sans-bold']).css.replace('{px}', String(px));
 
 // ------------------------------------------------------------------------------------------ SDF atlas
 /** raster size of a glyph's em (px): cap height is ~0.72 of it */
@@ -363,6 +364,7 @@ export function buildGroundText(items: GroundText[], ground: Ground): { group: T
   const atlas = new GlyphAtlas();
   const placed: PlacedGlyph[] = [];
   for (const it of items ?? []) {
+    if (it.text.trim().startsWith('(')) continue; // an authoring note (wording not confirmed), not paint
     const font = FONTS[it.font] ? it.font : 'sans-bold';
     const lines = it.text.split('\n');
     const capPx = atlas.cap(font);
