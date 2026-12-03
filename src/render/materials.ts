@@ -43,6 +43,11 @@ export const renderUniforms = {
   uDetail: { value: 1 },
   /** 0 = summer foliage, 1 = autumn (hook for the atmosphere/season logic) */
   uSeason: { value: 0 },
+  /** baked street-lamp ground pools (render/lamps.ts bakePools; set by the pipeline) */
+  uLampPool: { value: null as THREE.Texture | null },
+  uLampPoolBox: { value: new THREE.Vector4() },
+  /** x: real pooled lamp lights on, y: their reach (m), z: gain */
+  uLampPoolK: { value: new THREE.Vector3() },
   /** shared tiling value-noise texture for the lean shading tiers (built on first upload, see noiseTexture()) */
   uCmNoise: { get value() { return noiseTexture(); } },
 };

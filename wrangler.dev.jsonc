@@ -1,0 +1,11 @@
+// Dev site: the "cmusim-dev" Worker (static assets only) at https://dev.cmusim.com.
+// Workers Builds (docs/DEPLOY.md): branch dev, build `npm ci && npm run build:dev`,
+// deploy `npx wrangler deploy --config wrangler.dev.jsonc`. The dev build's _headers add noindex.
+{
+  "name": "cmusim-dev",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,95 @@
+{
+ "slug": "resnik_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\resnik_house.blend",
+ "collection": "RESNIK_HOUSE",
+ "children": [
+  "RESNIK_HOUSE_MASSING",
+  "RESNIK_HOUSE_FACADE_S",
+  "RESNIK_HOUSE_TRIM_DETAIL",
+  "RESNIK_HOUSE_FACADE_E",
+  "RESNIK_HOUSE_FACADE_N",
+  "RESNIK_HOUSE_FACADE_W",
+  "RESNIK_HOUSE_ROOFS"
+ ],
+ "objects": 138,
+ "meshObjects": 138,
+ "triangles": 17035,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_RESNIK_HOUSE": {
+   "name": "SHADOW_RESNIK_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 494,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 494,
+   "ok": true
+  },
+  "COLLIDER_RESNIK_HOUSE": {
+   "name": "COLLIDER_RESNIK_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 138,
+   "usedObjects": 138,
+   "boxedObjects": 0,
+   "parts": 1400,
+   "reliefParts": 800,
+   "droppedFaces": 3067,
+   "trisAfterRelief": 10801,
+   "smallObjects": "relief-dropped",
+   "planarTris": 10801,
+   "tris": 10801,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 17035,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "RESNIK_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_RESNIK_HOUSE": {
+   "value": 494,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_RESNIK_HOUSE": {
+   "value": 10801,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

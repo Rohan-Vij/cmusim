@@ -88,6 +88,11 @@ Shell and data
   them (HUD, weather, race HUD and lobby, feedback, debug, perf, buggy prompts, the Fence palette); module CSS only
   places things. `--ui-mm-top` / `--ui-mm-side` give the minimap's footprint (bottom-left) so bottom and left UI stays
   clear of it. The loading / pause screen keeps its own terminal palette.
+- `src/app/buildMode.ts`: the build environment (`BUILD_ENV`: production | dev | local, `DEV_TOOLS`, `DEFAULT_SERVER`;
+  `vite.config.ts` defines them from `VITE_CMUSIM_ENV` / `--mode prod|dev`). Imported first by `src/main.ts`: in production
+  it drops the developer URL flags (`?bench`, `?stress`, `?debug`, `?cinematic`, `?server`...) before anything reads them
+  and silences `console.log/info/debug`; in dev it adds the DEV badge. `src/main.ts` gates the backquote debug view and
+  the feedback tool on `DEV_TOOLS`, `src/app/social.ts` the `?server=` override. docs/DEPLOY.md has the table.
 - `src/app/social.ts`: the people layer of the shell, its own chunk (with the avatar): `startSocial()` (called by
   `src/main.ts` after the spawn, before the warm-up) preloads the student, builds the `LocalAvatar` on the `Player`
   (third person by default, V toggles), starts multiplayer when a server is configured (`createAvatar` for remote
@@ -243,7 +248,9 @@ Multiplayer (its own chunk, imported by `src/main.ts` only when a server is conf
 - `src/net/index.ts`: `startMultiplayer({url, scene, camera, source, createAvatar?})` → `{client, players, shared, view,
   update(dt), setName, teleported, dispose}`, and `serverUrl(params, envDefault)` (`?server=ws://…`, `?server=off`).
 - `src/net/protocol.ts`: the wire protocol, limits, close codes, name / state validation. No imports: the Node server
-  loads it directly. `src/net/client.ts`: `NetClient` (connect, backoff reconnect, 15 Hz state send when changed,
+  loads it directly. `src/net/nameFilter.ts`: `makeNameFilter(list)`, the display-name filter over `data/name_filter.json`
+  (leetspeak, accents, look-alikes, separators, repeats; substring / whole-word / allow lists), no imports either: the
+  server enforces it, the loader's name prompt (`src/ui/nameEntry.ts`) hints with it. `src/net/client.ts`: `NetClient` (connect, backoff reconnect, 15 Hz state send when changed,
   ping clock sync, offline mode, `deriveAnim`).
 - `src/net/interp.ts`: `SnapshotBuffer`, per-player interpolation ≥ 100 ms behind the server clock (adaptive for sparse
   senders), extrapolation ≤ 250 ms, snap on teleports. `src/net/players.ts`: `RemotePlayers` (the `PlayersSource`).
@@ -258,7 +265,11 @@ Multiplayer (its own chunk, imported by `src/main.ts` only when a server is conf
   `state.json` snapshot + append-only `events.jsonl`), `server/src/keys.ts` (every shared key: `counter:*`, `race` from `server/keys/race.mjs`, `fence` from
   `server/keys/fence.mjs` with its own files under `<data>/fence`, its PNG snapshot served at `/fence/atlas.png`, and
   strokes broadcast as deltas through a per-op `delta(op)`; `.d.mts` files type the two for the server's typecheck),
-  `server/src/limits.ts` (`TokenBucket`). Tests in `server/test/`.
+  `server/src/limits.ts` (`TokenBucket`), `server/src/admin.ts` (the operator API under `/admin/`, bearer
+  `CMUSIM_ADMIN_TOKEN`: players, kick, bans, Fence rollback / repaint through `SharedStore.adminOp()`, backup files),
+  `server/src/bans.ts` (`Bans`, `<data>/bans.json`), `server/src/backup.ts` (`BACKUP_FILES`, the daily copy to
+  `<data>/backups/<day>/`). Tests in `server/test/`. Deployment (root `Dockerfile`, `fly.toml`, `fly.dev.toml`; the static
+  site's `wrangler.jsonc`, `wrangler.dev.jsonc`, `public/_headers`) is in docs/DEPLOY.md.
 
 Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
 - `src/race/index.ts`: `installRace(app, {shared, players, spawnBuggy, name})` → `{course, markers, controller,
@@ -632,12 +643,12 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
 11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
-    only with `?server=` or `VITE_CMUSIM_SERVER`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
+    only with a built-in server (`src/app/buildMode.ts`) or, in dev and local builds, `?server=`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
     in the loop, `cmusim.teleport()` calls `social.teleported()`, and `cmusim.avatar` / `cmusim.net` / `cmusim.players`
     expose them. The minimap is installed after `window.cmusim = api` (not under `?bench`) and reads `cmusim.players`.
     `npm run test:server` checks the server and client end to end.
-12. The feedback tool is installed after `window.cmusim = api` with `void import('./feedback').then((m) => m.installFeedback(api))`
-    (its own chunk; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
+12. The feedback tool is installed after `window.cmusim = api` with `if (DEV_TOOLS) void import('./feedback').then((m) => m.installFeedback(api))`
+    (its own chunk, not in production builds; G / middle-click pins, L lists). `node scripts/feedback-probe.mjs --port <p> --cleanup` checks it end to end.
 13. Play layer (Phase D2): `startPlay()` (`src/app/play.ts`) runs after `startSocial()` and before the warm-up, so the
     swing web, the buggy materials (a hidden warm-up buggy), the Fence (it also compiles its own programs) and the race
     markers compile in the loader; `play.update(dt)` follows `social.update()`. The controller gets the 'swing' and
@@ -691,6 +702,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   from already-rendered frame ranges, no rendering), `scripts/cinematic/encode.mjs` (ffmpeg: H.264 master + web version,
   optional VP9, a size-capped share copy, music with `--audio`),
   `scripts/cinematic/test.mjs` (camera-system tests and `shots.json` validation). See `docs/CINEMATIC.md`.
+- Deployment (docs/DEPLOY.md): `scripts/fly.mjs` (runs flyctl from PATH or `~/.fly/bin`; `npm run deploy:server`,
+  `deploy:server:dev`), `scripts/server-admin.mjs` (the operator API: players, kick, ban, Fence rollback / repaint),
+  `scripts/server-backup.mjs` (pulls the server's files through `/admin/backup`), `scripts/name-filter.mjs` (checks names
+  against `data/name_filter.json`). `npm run build:prod` / `build:dev` build the production / dev site.
 - `scripts/check-architecture.mjs`: keeps this file honest (`npm run check:arch`; `npm run check:arch:planned`
   accepts the paths under "Planned" while packages are in flight).
 - Agent workflows: `tools/workflows/perf-pass.js` (profile, plan, parallel packages, integrate, verify) and

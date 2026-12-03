@@ -1,0 +1,51 @@
+{
+  "slug": "west_wing",
+  "osm": "way/27591351",
+  "name": "West Wing",
+  "model": "models/west_wing.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "s-walk",
+      "x": 386.4,
+      "y": -281.2,
+      "heading": 16.1,
+      "pitch": 12,
+      "alt": 0,
+      "note": "S walk head-on (Nov 2017 pano spot, set back): 9 bays, French windows between pilasters, plain centre entrance, W wing and E end glazed stair bays running to the attic"
+    },
+    {
+      "name": "ww-west",
+      "x": 355.6,
+      "y": -239.2,
+      "heading": 106.1,
+      "pitch": 12,
+      "alt": 0,
+      "note": "W wing W face: 2-leaf windows over the brick dado, centre triple over the light panel, brick planter wall swelling into the half-round planter, glazed bay above"
+    },
+    {
+      "name": "east-gap",
+      "x": 431.2,
+      "y": -247.8,
+      "heading": 216.9,
+      "pitch": 14,
+      "alt": 0,
+      "note": "gap to Resnik House: curved brick wing wall with its door and lamps, round half-column on the pavilion E face, E end doors"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7839,
+    "roofMedian": 0.03,
+    "tris": 13434,
+    "calls": 7,
+    "kb": 389.4,
+    "iouWaiver": "all 322 lidar-only cells are vegetation: dense crowns W of the W wing and in the stadium-side court, small trees on the S walk (review: 189 multi-return, 88 dense canopy, 36 low, 10 DSM-only; renders/review/lidar_only.json); 0 model-only cells, roof median 0.03 m"
+  },
+  "sources": [
+    "https://www.cmu.edu/cmnews/020107/020107_res.html",
+    "https://cmu.edu/housing/our-communities/residences/west-wing.html",
+    "USGS 3DEP PA_17County_D24 lidar (2024)",
+    "OpenStreetMap way/27591351"
+  ]
+}

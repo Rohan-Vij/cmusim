@@ -1,0 +1,93 @@
+{
+ "slug": "west_wing",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\west_wing.blend",
+ "collection": "WEST_WING",
+ "children": [
+  "WEST_WING_MASSING",
+  "WEST_WING_FACADE_S",
+  "WEST_WING_TRIM_DETAIL",
+  "WEST_WING_FACADE_N",
+  "WEST_WING_FACADE_E",
+  "WEST_WING_FACADE_W",
+  "WEST_WING_ROOFS"
+ ],
+ "objects": 59,
+ "meshObjects": 59,
+ "triangles": 13434,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_WhiteSteel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_WEST_WING": {
+   "name": "SHADOW_WEST_WING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 156,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 156,
+   "ok": true
+  },
+  "COLLIDER_WEST_WING": {
+   "name": "COLLIDER_WEST_WING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 59,
+   "usedObjects": 59,
+   "boxedObjects": 0,
+   "parts": 1321,
+   "reliefParts": 789,
+   "droppedFaces": 2907,
+   "trisAfterRelief": 7612,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7612,
+   "tris": 7612,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 13434,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WEST_WING_MASSING",
+   "ok": true
+  },
+  "SHADOW_WEST_WING": {
+   "value": 156,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WEST_WING": {
+   "value": 7612,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

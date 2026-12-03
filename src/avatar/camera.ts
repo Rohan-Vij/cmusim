@@ -64,6 +64,9 @@ export class ThirdPersonCamera {
   private readonly colliderOpt: CameraRigOptions['collider'];
   private readonly groundY?: (x: number, z: number) => number;
   private readonly pivot = new THREE.Vector3();
+  /** last frame's body pivot and target pivot (teleport check, and carrying the pivot during fast travel) */
+  private readonly prevBody = new THREE.Vector3();
+  private readonly prevP = new THREE.Vector3();
   private hasPivot = false;
   private readonly ray = new THREE.Ray();
   private readonly fwd = new THREE.Vector3();
@@ -141,13 +144,20 @@ export class ThirdPersonCamera {
         px += ld.x * len; py += ld.y * len; pz += ld.z * len;
       }
     }
-    // smooth follow of the pivot (vertical slower: steps and stairs don't jolt the view); snap on teleports
-    const pv = this.pivot;
-    if (!this.hasPivot || Math.abs(pv.x - px) + Math.abs(pv.y - py) + Math.abs(pv.z - pz) > 4) {
+    // smooth follow of the pivot (vertical slower: steps and stairs don't jolt the view); snap on teleports.
+    // A teleport is a jump of the body between frames, not the trailing distance: at flying / swinging speeds the
+    // lag alone exceeded the old 4 m threshold and the rig snapped every few frames (jitter).
+    const pv = this.pivot, prev = this.prevBody;
+    const moved = this.hasPivot ? Math.hypot(body.x - prev.x, body.y - prev.y, body.z - prev.z) : Infinity;
+    prev.copy(body);
+    if (!this.hasPivot || moved > 40) {
       pv.set(px, py, pz);
       this.hasPivot = true;
       this.current = this.distance;
     } else {
+      // fast travel (fly, swing, buggy): the pivot moves with the body exactly; smoothing is only for small
+      // discontinuities (steps, landing), which shows as the residual below
+      if (moved / Math.max(dt, 1e-3) > 6) { pv.x += px - this.prevP.x; pv.y += py - this.prevP.y; pv.z += pz - this.prevP.z; }
       const kh = 1 - Math.exp(-dt * 30), kv = 1 - Math.exp(-dt * 14);
       pv.x += (px - pv.x) * kh;
       pv.z += (pz - pv.z) * kh;
@@ -161,6 +171,7 @@ export class ThirdPersonCamera {
         if (hit !== null) pv.copy(body).addScaledVector(to, Math.max(0, hit - PAD));
       }
     }
+    this.prevP.set(px, py, pz);
 
     const q = cam.quaternion;
     const f = this.fwd.set(0, 0, -1).applyQuaternion(q);

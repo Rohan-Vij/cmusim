@@ -1,0 +1,49 @@
+{
+  "slug": "resnik_house",
+  "osm": "way/27591352",
+  "name": "Resnik House",
+  "model": "models/resnik_house.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "south-walk",
+      "x": 447.2,
+      "y": -287,
+      "heading": 16,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "octagon-plaza",
+      "x": 501.9,
+      "y": -311.4,
+      "heading": 331,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "sw-corner",
+      "x": 418.4,
+      "y": -283.5,
+      "heading": 61,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7973,
+    "roofMedian": 0.07,
+    "tris": 17025,
+    "calls": 7,
+    "kb": 518.7,
+    "iouWaiver": "199 of 432 lidar-only cells are Tartan's Pavilion (way/1000419332, a separate procedural building in the 6 m ring), about 200 are south-walk and NE trees, 2 are Gesling Stadium light masts; no missing Resnik volume (review: renders/review/lidar_only.json)"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/resnik.html",
+    "https://www.cmu.edu/cmnews/020107/020107_res.html",
+    "https://www.cmu.edu/cdfd/about/greenaway.html",
+    "https://sah-archipedia.org/buildings/PA-01-AL43"
+  ],
+  "note": "Tartan's Pavilion (way/1000419332) stays a separate procedural building. SIGN_1 'Cafe' needs a red script style in data/signs.json at integrate (confirm current wording)."
+}

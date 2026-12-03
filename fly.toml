@@ -1,0 +1,52 @@
+# Production multiplayer server: wss://mp.cmusim.com (docs/DEPLOY.md). Deploy: npm run deploy:server
+# One always-on machine in iad with a 1 GB volume at /data. Secrets (never in this file): fly secrets set
+# CMUSIM_ADMIN_TOKEN=... --app cmusim-mp
+app = "cmusim-mp"
+primary_region = "iad"
+# server/index.ts saves state.json on SIGTERM; give it time
+kill_signal = "SIGTERM"
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  CMUSIM_DATA = "/data"
+  CMUSIM_ORIGINS = "https://cmusim.com,https://www.cmusim.com"
+  TRUST_PROXY = "1"
+  PORT = "8080"
+  MAX_PLAYERS = "64"
+  # campus networks put many players behind few addresses
+  MAX_PER_IP = "12"
+  CMUSIM_BACKUP_DAYS = "7"
+
+[[mounts]]
+  source = "cmusim_data"
+  destination = "/data"
+  # Fly's daily volume snapshots, kept this many days
+  snapshot_retention = 14
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  # WebSocket players are connections: refuse new ones above the hard limit (MAX_PLAYERS turns players away first)
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 150
+    hard_limit = 200
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

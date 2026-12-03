@@ -1,0 +1,26 @@
+{
+  "_about": "Display-name filter list (src/net/nameFilter.ts explains the matching). substring: blocked anywhere in the name; word: blocked as a whole word or the whole name; allow: innocent words cut out first. Lowercase letters only; leetspeak, accents, separators and repeated letters are handled by the matcher. The server reads this at startup (restart to apply); the client bundles it for the name prompt's hint. Test a change with: node scripts/name-filter.mjs \"some name\".",
+  "substring": [
+    "fuck", "phuck", "motherf", "shit", "bitch", "biatch", "cunt", "asshole", "arsehole", "dickhead", "cocksuck",
+    "bastard", "whore", "slut", "wank", "jizz", "dildo", "blowjob", "handjob", "rimjob", "titties", "boobies", "pussy",
+    "penis", "vagina", "porn", "hentai", "orgasm", "masturbat", "ejaculat", "rapist", "molest", "pedophil",
+    "paedophil", "nigger", "nigga", "niggr", "faggot", "fagot", "faggit", "retard", "tranny", "trannie", "spastic",
+    "wetback", "beaner", "chinaman", "kyke", "raghead", "towelhead", "sandnigg", "coonass", "darkie", "honkey",
+    "hitler", "heilhitler", "siegheil", "whitepower", "whitepride", "kkk", "gasthe", "killallthe",
+    "killyourself", "neckyourself", "cumslut", "cumshot", "creampie", "bukkake", "goatse", "moderator", "cmuofficial"
+  ],
+  "word": [
+    "fuk", "fuq", "ass", "arse", "asses", "anal", "anus", "butthole", "cum", "cums", "dick", "dicks", "cock", "cocks", "tit",
+    "tits", "boob", "boobs", "fag", "fags", "dyke", "dykes", "homo", "kike", "kikes", "spic", "spics", "spick", "chink",
+    "chinks", "gook", "gooks", "coon", "coons", "jap", "japs", "paki", "pakis", "wop", "negro", "negroes", "nig", "nigs",
+    "nigr", "rape", "raped", "rapes", "raping", "sex", "sexy", "semen", "piss", "twat", "prick", "knob", "bollocks",
+    "tosser", "skank", "hoe", "hoes", "thot", "milf", "pedo", "pedos", "incest", "nazi", "nazis", "heil", "swastika",
+    "kys", "admin", "suicide"
+  ],
+  "allow": [
+    "scunthorpe", "cockburn", "penistone", "assassin", "classic", "grasshopper", "therapist", "shitake", "shiitake",
+    "matsushita", "yamashita", "kinoshita", "morishita", "takeshita", "dickens", "hancock", "peacock", "babcock",
+    "hitchcock", "cockpit", "cocktail", "analyst", "analysis", "japan", "japanese", "raccoon", "cocoon", "pakistan",
+    "pakistani"
+  ]
+}

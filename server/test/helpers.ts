@@ -18,9 +18,9 @@ export interface ServerProc {
 }
 
 /** Start the real server (node server/index.ts) on a free port, or `port`. */
-export async function startServerProc(opts: { dataDir: string | null; port?: number; args?: string[] }): Promise<ServerProc> {
+export async function startServerProc(opts: { dataDir: string | null; port?: number; args?: string[]; env?: Record<string, string> }): Promise<ServerProc> {
   const args = ['index.ts', '--port', String(opts.port ?? 0), '--data', opts.dataDir ?? 'none', ...(opts.args ?? [])];
-  const proc = spawn(process.execPath, args, { cwd: serverDir, stdio: ['ignore', 'pipe', 'pipe'] });
+  const proc = spawn(process.execPath, args, { cwd: serverDir, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...opts.env } });
   const output: string[] = [];
   const port = await new Promise<number>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`server did not start:\n${output.join('')}`)), 10000);

@@ -26,7 +26,7 @@ export interface FeatureKeys {
  *
  * Keys are exact names or 'prefix:*' families. Unknown keys are refused.
  */
-export function registerKeys(store: SharedStore, opts: { dataDir?: string | null; log?: (m: string) => void } = {}): FeatureKeys {
+export function registerKeys(store: SharedStore, opts: { dataDir?: string | null; log?: (m: string) => void; adminToken?: string } = {}): FeatureKeys {
   // counter:<name>: a persistent integer, op { add: -10..10 }. The template for new keys, and the store's test key.
   // At most 16 names ever (they persist): an open family must not let clients mint keys without bound.
   store.registerKey<number, { add: number }>('counter:*', {
@@ -53,7 +53,7 @@ export function registerKeys(store: SharedStore, opts: { dataDir?: string | null
   const fence = registerFence({
     registerKey: (key: string, spec: Record<string, unknown>) =>
       store.registerKey(key, { ...spec, delta: (op: { t?: string }) => op?.t === 's' } as never),
-  }, { dir, snapshotUrl: '/fence/atlas.png', log: (m: string) => opts.log?.(`fence: ${m}`) });
+  }, { dir, snapshotUrl: '/fence/atlas.png', adminToken: opts.adminToken, log: (m: string) => opts.log?.(`fence: ${m}`) });
   return {
     fence,
     handleHttp: (req, res) => fence.handleHttp(req, res),

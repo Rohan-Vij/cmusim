@@ -1,0 +1,20 @@
+# The server image (Dockerfile) takes only what server/index.ts loads: everything else is excluded.
+*
+!server/
+!src/net/protocol.ts
+!src/net/nameFilter.ts
+!src/race/core.ts
+!src/fence/core.ts
+!data/race/course.json
+!data/fence/placement.json
+!data/name_filter.json
+
+# inside server/: no local installs, state, tests or editor files
+server/node_modules
+server/data
+server/test
+server/keys/*.test.mjs
+server/keys/fence.mock.mjs
+server/**/*.d.mts
+server/tsconfig.json
+server/.gitignore

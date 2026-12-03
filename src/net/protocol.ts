@@ -98,6 +98,8 @@ export const CLOSE = {
   helloTimeout: 4004,
   bad: 4005,
   rate: 4008,
+  /** removed by an operator (kick or ban) */
+  kicked: 4009,
   shutdown: 4010,
 } as const;
 

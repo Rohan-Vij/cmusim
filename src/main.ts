@@ -1,3 +1,4 @@
+import { DEV_TOOLS } from './app/buildMode'; // first: production drops the developer URL flags before anything reads them
 import * as THREE from 'three';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
@@ -246,7 +247,7 @@ async function main() {
   let debug: DebugView | null = null;
   let debugLoading: Promise<DebugView> | null = null;
   const loadDebug = () => (debugLoading ??= import('./debug').then((m) => (debug = new m.DebugView(procedural, models))));
-  if (params.has('debug')) (await loadDebug()).toggle(true);
+  if (DEV_TOOLS && params.has('debug')) (await loadDebug()).toggle(true);
 
   // weather: the live Open-Meteo answer may arrive after boot; update the line when it does
   const sep = (label: string) => label.replace(/^Weather:\s*/i, '').replace(/\s*·\s*/g, ' | ');
@@ -293,7 +294,7 @@ async function main() {
     setTimeout(() => { if (!player.controls.isLocked && !panels.any()) { overlay.hidden = false; boot.paused(); } }, 250);
   };
   addEventListener('keydown', (e) => {
-    if (e.code === 'Backquote') void loadDebug().then((d) => d.toggle());
+    if (DEV_TOOLS && e.code === 'Backquote') void loadDebug().then((d) => d.toggle());
     if (e.code === 'KeyF') player.fly = !player.fly;
   });
   addEventListener('resize', () => {
@@ -329,8 +330,8 @@ async function main() {
   Object.defineProperty(api, 'debug', { get: () => debug, enumerable: true });
   api.loadDebug = loadDebug;
   (window as unknown as Record<string, unknown>).cmusim = api;
-  // feedback tagging tool (own chunk): G / middle-click pins what is under the crosshair, L lists tags
-  void import('./feedback').then((m) => m.installFeedback(api));
+  // feedback tagging tool (own chunk, not in production): G / middle-click pins what is under the crosshair, L lists tags
+  if (DEV_TOOLS) void import('./feedback').then((m) => m.installFeedback(api));
   // ?cinematic: scripted camera paths and capture (own chunk); it runs its own loop and actors (no local avatar)
   if (params.has('cinematic')) void import('./cinematic').then((m) => m.installCinematic(api)).then(() => social.me.avatar.object.removeFromParent());
   // corner minimap + full map (M), own chunk; other players come from api.players

@@ -1,0 +1,38 @@
+# Response headers for the static site (Cloudflare Workers static assets, wrangler.jsonc; docs/DEPLOY.md).
+# Copied into dist/ by the build; the dev build adds
+# X-Robots-Tag: noindex, lets the CSP connect to any ws(s):// server and drops the upgrade of insecure requests,
+# so ?server= can point anywhere, ws://localhost included (vite.config.ts devHeaders).
+# Every matching block applies, in file order; a header set by two blocks gets both values joined, so each path
+# below sets Cache-Control in exactly one block. Limits: 100 rules, 2,000 characters per line.
+#
+# CSP notes: 'wasm-unsafe-eval' is the meshopt decoder (glTF models); blob: and data: are three.js loading
+# embedded textures and buffers; style-src needs 'unsafe-inline' for the UI's style attributes; the mp hosts are
+# the multiplayer servers (WebSocket, plus the Fence snapshot image over https); api.open-meteo.com is live weather.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mp.cmusim.com https://mp-dev.cmusim.com; font-src 'self' data:; connect-src 'self' data: blob: wss://mp.cmusim.com wss://mp-dev.cmusim.com https://mp.cmusim.com https://mp-dev.cmusim.com https://api.open-meteo.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), fullscreen=(self), gamepad=(self)
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+# the page itself: always revalidated, so a deploy is picked up on the next load
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Vite's content-hashed bundles, styles, fonts and workers: a new build gets new names
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# hero, character and vehicle models: not hashed but rarely change; a day fresh, then served from cache while
+# revalidating in the background (a changed model is seen on the visit after next at worst)
+/models/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# world data (JSON and terrain): regenerated with the content and read by the new code of the same deploy, so
+# kept short and never served stale (a revalidation that finds it unchanged is a cheap 304)
+/data/*
+  Cache-Control: public, max-age=300, must-revalidate

@@ -353,6 +353,7 @@ export class NetClient {
       case 'err':
         this.stats.rejected++;
         if (m.c === 'version') this.log('protocol version mismatch');
+        else if (m.c === 'name') this.log('name refused by the server (others still see the previous one)');
         break;
       case 'full':
         this.log(`server full (${m.max} players); retrying later`);

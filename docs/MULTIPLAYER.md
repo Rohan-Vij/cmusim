@@ -29,9 +29,11 @@ Options, as flags after `npm run server --` or as environment variables:
 | `--data` | `CMUSIM_DATA` | `server/data` | `none` keeps everything in memory |
 | `--max-players` | `MAX_PLAYERS` | 64 | |
 | `--max-per-ip` | `MAX_PER_IP` | 8 | simultaneous connections |
-| `--origins` | `CMUSIM_ORIGINS` | any | comma-separated allowed `Origin`s; set it in production |
-| `--trust-proxy` | `TRUST_PROXY=1` | off | client IP from `X-Forwarded-For` (only behind a proxy you control) |
+| `--origins` | `CMUSIM_ORIGINS` | any | comma-separated allowed `Origin`s; `*` matches within one DNS label (`https://*-cmusim-dev.*.workers.dev`); set it in production |
+| `--trust-proxy` | `TRUST_PROXY=1` | off | client IP from `Fly-Client-IP`, else the last `X-Forwarded-For` hop (only behind a proxy you control) |
 | `--snapshot-ms` | `CMUSIM_SNAPSHOT_MS` | 5000 | `state.json` period |
+| `--backup-days` | `CMUSIM_BACKUP_DAYS` | 7 | daily copies kept in `<data>/backups/` (0 = off) |
+| | `CMUSIM_ADMIN_TOKEN` | unset | operator API (`/admin/`) and the Fence's admin ops; ≥ 16 chars; env only (`FENCE_ADMIN_TOKEN` also read) |
 | `--quiet` | | | no join/leave lines |
 
 The server prints `{"listening": <port>}` once ready, logs joins, leaves and kicks, and answers `GET /health`
@@ -39,10 +41,12 @@ with `{ok, players, uptime, seq}`. Ctrl+C saves the state and closes.
 
 Which server the page uses:
 
-- `?server=ws://host:port` (or `wss://`, or `http(s)://`, which is turned into `ws(s)://`);
-- `?server` alone: port 8787 on the page's own host;
-- `?server=off`: single-player even when a default is built in;
-- otherwise `VITE_CMUSIM_SERVER` at build time (e.g. `VITE_CMUSIM_SERVER=wss://mp.example.com npm run build`);
+- in dev and local builds (not production, docs/DEPLOY.md "Build modes"):
+  - `?server=ws://host:port` (or `wss://`, or `http(s)://`, which is turned into `ws(s)://`);
+  - `?server` alone: port 8787 on the page's own host;
+  - `?server=off`: single-player even when a default is built in;
+- otherwise the build's server: production `wss://mp.cmusim.com`, dev `wss://mp-dev.cmusim.com`, local none, or
+  `VITE_CMUSIM_SERVER` at build time when set (e.g. `VITE_CMUSIM_SERVER=wss://mp.example.com npm run build`);
 - with none of these the multiplayer chunk is never loaded.
 
 If the server can't be reached the game stays single-player: one `[net] ... unreachable, playing offline`
@@ -81,11 +85,11 @@ Server → client
 | `sv` | `k`, `v` | full value, after `sub` |
 | `so` | `k`, `o`, `v?`, `by` (the sender's `uid`), `r?` | an applied op (`v` unless the key is a delta key) |
 | `sr` | `k`, `c` (`unknown-key`, `invalid`, `rate`, `limit`), `r?` | rejected op or subscription |
-| `err` | `c` (`rate`, `speed`, `state`, `version`, `unknown`) | at most one per code per second |
+| `err` | `c` (`rate`, `speed`, `state`, `name`, `version`, `unknown`) | at most one per code per second; `name`: a rename the name filter refused |
 | `full` | `max` | then close 4003 |
 
 Close codes: 4002 protocol version, 4003 world full, 4004 no hello, 4005 malformed message, 4008 rate limit,
-4010 server shutting down.
+4009 removed by an operator (kick or ban), 4010 server shutting down.
 
 ### Timing and interest management
 
@@ -113,17 +117,20 @@ Close codes: 4002 protocol version, 4003 world full, 4004 no hello, 4005 malform
 | Players | 64 | `full`, close 4003 |
 | Connections per IP | 8 | HTTP upgrade refused |
 | Origin | `--origins` list, when set | upgrade refused |
+| Bans | operator IP bans (`/admin/ban`, `<data>/bans.json`) / identity bans | upgrade refused / close 4009 at hello |
 | State shape | 11 finite numbers, inside ±5 km horizontally and −500…3000 m vertically, valid mode, \|v\| ≤ 1000 | `err state`, ignored |
 | Movement | budget refilled at 120 m/s (fly sprint is 75), capped at 190 m | a longer jump counts as a teleport |
 | Teleports | 1 per 2 s, burst 3 | over that: `err speed`, state ignored (the client resumes once a teleport token is back) |
 | Names | NFKC; control, format and private-use characters, `<>"'\`` and backslash removed; whitespace collapsed; ≤ 20 code points; empty → "Guest N" | |
+| Name filter | `data/name_filter.json` through `src/net/nameFilter.ts` (leetspeak, accents, look-alikes, separators, repeats) | at hello "Guest N"; a rename is ignored + `err name` |
 | Anim / costume ids | `[a-z0-9_-]`, ≤ 16 / 24 chars | replaced by `idle` / dropped |
 | Shared-state ops | per key spec (default 10/s per client, burst 2×), and 30/s (burst 60) per client across all keys, plus the key's validator | `sr rate` / `sr invalid` |
 | Shared-state keys | a client writes at most 32 distinct keys and holds at most 32 subscriptions; a `prefix:*` family holds at most `maxKeys` names (default 64, `counter:*` 16) | `sr limit` |
 | Liveness | WebSocket ping every 10 s | no pong by the next ping → terminated |
 
 The server trusts nothing a client says about other players and never echoes raw client strings except
-sanitized names. It does not authenticate anyone: names are unverified and anyone can join.
+sanitized names. It does not authenticate anyone: names are unverified and anyone can join. Operators moderate
+through `/admin/` (docs/DEPLOY.md, "Moderation").
 
 ## Shared state
 
@@ -175,8 +182,8 @@ net.client.shared.onReject((key, code) => { /* 'invalid' | 'rate' | 'unknown-key
 ## Integration (`src/app/social.ts`)
 
 `src/main.ts` calls `startSocial()` after the spawn and before the warm-up (so the avatar programs compile in the
-loader). It builds the local avatar on the `Player` and, only with `?server[=ws://host:port]` or
-`VITE_CMUSIM_SERVER` (`?server=off` plays alone), imports this chunk and calls:
+loader). It builds the local avatar on the `Player` and, only with the build's server or (dev and local builds)
+`?server[=ws://host:port]` (`?server=off` plays alone), imports this chunk and calls:
 
 ```ts
 net = m.startMultiplayer({
@@ -201,50 +208,15 @@ Past that: a 64 m grid (C3 cells) for the neighbour query, then several `World`s
 area or load, sharing the `SharedStore` (or a database). Binary snapshots (≈ 30 bytes per player instead of ≈ 70)
 are the next bandwidth step; the protocol version in `hello` lets old clients be refused cleanly.
 
-## Hosting plan (not done; needs the owner's go-ahead)
+## Hosting
 
-Nothing has been deployed, bought or signed up for. Prices are approximate list prices as of late 2026, from
-memory; check them before choosing.
+Live: the static site on Cloudflare Workers static assets (`cmusim.com` from GitHub `main`, `dev.cmusim.com` from
+`dev`) and the server on Fly.io (`mp.cmusim.com`, app `cmusim-mp`, always on; `mp-dev.cmusim.com`, app
+`cmusim-mp-dev`, stops when idle), each with a 1 GB volume at `/data`. docs/DEPLOY.md has the architecture, the build
+modes, the release flow, first-time setup, secrets, moderation, backups and rollback.
 
-The game is two pieces: the static site (`npm run build` → `dist/`, ~15 MB with data and models) and the
-WebSocket server (one small Node process with a little disk). Bandwidth is modest: a snapshot entry is ≈ 70 bytes,
-so a player surrounded by 15 moving players receives ≈ 17 kB/s and sends ≈ 1.5 kB/s. Ten players online around the
-clock is on the order of 0.5 TB a month of server egress; a casual audience is far less.
-
-Static site (any of these is free at this size): Cloudflare Pages, Netlify, GitHub Pages, Vercel. Cloudflare Pages
-has unlimited bandwidth on the free plan and a 25 MiB per-file limit (our largest file is well under that).
-
-WebSocket server:
-
-| Option | Cost / month | Pros | Cons |
-|---|---|---|---|
-| Fly.io, 1 × shared-cpu-1x 256 MB + 1 GB volume | ≈ $2–3 | WebSockets and TLS built in, regions near Pittsburgh (`iad`, `ewr`), deploy from a Dockerfile | volume is single-machine; small accounts may need a card on file |
-| Hetzner Cloud CX22 (2 vCPU, 4 GB) + Caddy for TLS | ≈ €4–5 | most headroom per dollar, plain VM, US regions (Ashburn) | you patch the OS and run the service (systemd) |
-| DigitalOcean / Vultr / Linode smallest droplet | ≈ $4–6 | same VM model, very well documented | same upkeep as Hetzner |
-| Railway (Hobby) | $5 includes usage | git-push deploys, volumes | usage-based billing beyond the included amount |
-| Render (Starter web service + disk) | ≈ $7 + $0.25/GB | simple, WebSockets supported | the free tier sleeps after idle and has no disk, so it isn't usable for this |
-| Cloudflare Durable Objects (Workers Paid) | $5 base | edge, scales to zero, storage included | needs a port of `World`/`SharedStore` to the Durable Object API |
-
-Domain: a `.com` is ≈ $10–12 a year (Cloudflare Registrar sells at cost). A name containing "CMU" or "Carnegie
-Mellon" may touch the university's trademarks; check its policy before registering one.
-
-Suggested setup: static site on Cloudflare Pages (free) built with `VITE_CMUSIM_SERVER=wss://mp.<domain>`, the
-server on one Fly.io machine with a 1 GB volume mounted at `/data` (`CMUSIM_DATA=/data`,
-`CMUSIM_ORIGINS=https://<domain>`, `TRUST_PROXY=1`), with a `/health` check. That's about $3 a month plus the
-domain. A Hetzner VM with Caddy is the alternative if a plain server is preferred. Before going public: set
-`CMUSIM_ORIGINS`, decide on a name filter or report flow, and back up `events.jsonl` (it is the paint and race history).
-
-A minimal container for any of the container hosts (with a `.dockerignore` that lists `server/node_modules` and
-`server/data`):
-
-```dockerfile
-FROM node:24-slim
-WORKDIR /app
-COPY src/net/protocol.ts src/net/protocol.ts
-COPY server/package.json server/package-lock.json server/
-RUN cd server && npm ci --omit=dev
-COPY server server
-ENV PORT=8080 CMUSIM_DATA=/data
-EXPOSE 8080
-CMD ["node", "server/index.ts"]
-```
+Bandwidth for sizing: a snapshot entry is ≈ 70 bytes, so a player surrounded by 15 moving players receives
+≈ 17 kB/s and sends ≈ 1.5 kB/s. Ten players online around the clock is on the order of 0.5 TB a month of server
+egress; a casual audience is far less. If one Fly machine stops being enough, the options considered were a
+Hetzner / DigitalOcean VM behind Caddy (more headroom per dollar, but OS upkeep) or a port of `World` /
+`SharedStore` to Cloudflare Durable Objects (edge, scales to zero).

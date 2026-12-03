@@ -23,6 +23,21 @@ export interface WorldOptions {
   /** a shared-state member (racer) not connected for this long is removed from what it holds (store.sweep) */
   memberGraceMs: number;
   log: (msg: string) => void;
+  /** display names this returns true for are refused (data/name_filter.json through src/net/nameFilter.ts) */
+  nameBlocked?: (name: string) => boolean;
+  /** identities refused at hello (admin bans, server/src/admin.ts) */
+  uidBanned?: (uid: string) => boolean;
+}
+
+/** A connected player as the operator sees it (GET /admin/players). */
+export interface AdminPlayer {
+  id: number;
+  uid?: string;
+  name: string;
+  ip: string;
+  costume?: string;
+  /** x, y, z in three.js world metres, when the player has sent a state */
+  at?: [number, number, number];
 }
 
 export const DEFAULT_WORLD: WorldOptions = {
@@ -146,6 +161,45 @@ export class World {
     return out;
   }
 
+  /** a display name the filter allows, else '' */
+  private cleanName(raw: unknown): string {
+    const name = sanitizeName(raw);
+    return name && this.opts.nameBlocked?.(name) ? '' : name;
+  }
+
+  /** every joined player with IP and position (operators only: GET /admin/players) */
+  adminPlayers(): AdminPlayer[] {
+    const out: AdminPlayer[] = [];
+    for (const c of this.conns.values()) {
+      if (!c.joined) continue;
+      const p: AdminPlayer = { id: c.id, uid: c.info.uid, name: c.info.name, ip: c.info.ip };
+      if (c.costume) p.costume = c.costume;
+      if (c.state) p.at = [c.state[0], c.state[1], c.state[2]];
+      out.push(p);
+    }
+    return out;
+  }
+
+  /** the last display name each identity used this server lifetime (admin listings of fence authors) */
+  readonly namesSeen = new Map<string, string>();
+  private noteName(c: Conn) {
+    if (!c.info.uid) return;
+    this.namesSeen.delete(c.info.uid);
+    this.namesSeen.set(c.info.uid, c.info.name);
+    if (this.namesSeen.size > 5000) this.namesSeen.delete(this.namesSeen.keys().next().value!);
+  }
+
+  /** Close every connection `match` picks (operator kick / ban). Returns how many. */
+  kickWhere(match: (p: AdminPlayer) => boolean, reason = 'removed by an operator'): number {
+    let n = 0;
+    for (const c of [...this.conns.values()]) {
+      if (c.dead || !match({ id: c.id, uid: c.info.uid, name: c.info.name, ip: c.info.ip })) continue;
+      this.kick(c, CLOSE.kicked, reason);
+      n++;
+    }
+    return n;
+  }
+
   accept(ws: WebSocket, ip: string): void {
     const id = this.nextId++;
     const now = performance.now();
@@ -209,9 +263,11 @@ export class World {
       case 'ping': c.send(JSON.stringify({ t: 'pong', c: typeof m.c === 'number' ? m.c : 0, s: this.now() })); break;
       case 'name': {
         if (!c.nameBucket.take(1, now)) { this.err(c, 'rate', now); break; }
-        const name = sanitizeName(m.name);
-        if (!name || name === c.info.name) break;
+        const name = this.cleanName(m.name);
+        if (!name) { if (sanitizeName(m.name)) this.err(c, 'name', now); break; }
+        if (name === c.info.name) break;
         c.info.name = name;
+        this.noteName(c);
         this.broadcast(JSON.stringify({ t: 'name', id: c.id, name }));
         break;
       }
@@ -255,7 +311,7 @@ export class World {
       this.kick(c, CLOSE.full, 'world full');
       return;
     }
-    c.info.name = sanitizeName(m.name) || `Guest ${c.id}`;
+    c.info.name = this.cleanName(m.name) || `Guest ${c.id}`;
     c.costume = sanitizeToken(m.costume, COSTUME_MAX, '') || undefined;
     // identity: the session token this client was given before (a reconnect, a reload, a server restart) keeps its
     // uid; none, a malformed one, or one another live connection holds gets a fresh random token. The uid is a hash
@@ -267,6 +323,8 @@ export class World {
     }
     tok ??= randomBytes(24).toString('base64url');
     c.info.uid = uidOf(tok);
+    if (this.opts.uidBanned?.(c.info.uid)) { this.kick(c, CLOSE.kicked, 'banned'); return; }
+    this.noteName(c);
     this.goneAt.delete(c.info.uid);
     c.joined = true;
     this.stats.joins++;
@@ -277,7 +335,7 @@ export class World {
     const join: RosterEntry & { t: string } = { t: 'join', id: c.id, name: c.info.name, uid: c.info.uid };
     if (c.costume) join.costume = c.costume;
     this.broadcast(JSON.stringify(join), c);
-    this.opts.log(`join #${c.id} "${c.info.name}" from ${c.info.ip} (${this.playerCount} online)`);
+    this.opts.log(`join #${c.id} ${c.info.uid} "${c.info.name}" from ${c.info.ip} (${this.playerCount} online)`);
   }
 
   private onState(c: Conn, m: Record<string, unknown>, now: number) {

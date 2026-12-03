@@ -12,6 +12,9 @@
       "SIGN_2": { "text": "TCS HALL", "style": { "font": "sans", "colour": "#e8e8e6", "background": "none", "align": "left" } }
     },
     "tepper": {},
-    "cic": {}
+    "cic": {},
+    "resnik_house": {
+      "SIGN_1": { "text": "Café", "style": { "font": "serif", "colour": "#c41e2a", "background": "none", "align": "center" }, "source": "Street View Nov 2017, cafe pano at the round tower (u 537, v -156): red script \"Café\" on the grey curved fascia; no newer imagery checked, so the wording is the 2017 one. serif stands in for the script face (text.ts has no script font)" }
+    }
   }
 }
