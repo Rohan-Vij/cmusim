@@ -3,6 +3,7 @@ import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferG
 import type { Tree, TreeForm } from '../data';
 import { envUniforms } from '../env';
 import { finalizeMaterial } from '../render/materials';
+import type { BareSource } from './bareTrees';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
 import { impostorGeometry, impostorMaterial, impostorUniforms, isImpostorGeometry } from './impostors';
 import { ramp } from './season';
@@ -13,11 +14,13 @@ import { hashStr, rng, type Ground } from './util';
  * deterministic, plausible pick from kind / size / street context), which drives the crown
  * archetype (round, oval, columnar, vase, spreading, weeping, ornamental, conifer), bark and
  * the seasonal leaf state: spring blossom / flush, summer green, autumn colour + thinning,
- * winter bare twigs (pin/red oaks keep some brown leaves; conifers stay green).
+ * winter bare branches (pin/red oaks keep some brown leaves; conifers stay green).
  * Trees are bucketed per 64 m grid cell; each cell is a THREE.LOD (ChunkLOD, distance measured to
  * the cell's bounds) whose levels hold per-archetype InstancedMeshes with matrices relative to the
  * cell centre:  LOD0 full crown + wood (twigs), LOD1 3-blob detail-0 crown + trunk/limbs,
  * LOD2 one fitted ellipsoid crown with a trunk stub (one draw for every archetype in the cell).
+ * Leaf-off deciduous trees (aLeaf < BARE_LEAF) leave the LOD0 / LOD1 wood (and the crowns, once no leaves hang on): their
+ * branches + twig haze are added to the same levels by src/landscape/bareTrees.ts, its own chunk (src/landscape.ts).
  * Level distances come from TREE_QUALITY and follow the quality preset. At low / medium / high LOD2 draws
  * as impostor cards instead (src/landscape/impostors.ts: the same instances, matrices, colours and leaf
  * state, ray-cast ellipsoid crowns on 2 triangles, no shadows), from nearer than the ellipsoid used to start;
@@ -151,7 +154,7 @@ export function leafState(sp: Species, doy: number, rand: number, out: THREE.Col
 
 // ---------------------------------------------------------------------------- archetype geometry
 /** Unit space: crown spans radius 1 horizontally, tree height = 1 (y up, base at 0). */
-interface Archetype {
+export interface Archetype {
   crown: THREE.BufferGeometry;
   wood: THREE.BufferGeometry;
   /** LOD1 / LOD2: unit crown box -> this crown's bounds, unit trunk -> this trunk (tree space) */
@@ -160,6 +163,9 @@ interface Archetype {
   conifer: boolean;
   /** trunk, limb and twig segments in unit tree space, [ax, ay, az, bx, by, bz, r0, r1] each (string lights) */
   strands: number[];
+  /** deciduous: what the leaf-off wood grows from, and that wood + haze once a bare tree asks for it */
+  bareSrc?: BareSource;
+  bare?: { wood: THREE.BufferGeometry; haze: THREE.BufferGeometry };
 }
 interface Blob { x: number; y: number; z: number; rx: number; ry: number; rz?: number }
 
@@ -321,8 +327,12 @@ function buildArchetype(form: TreeForm, variant: number): Archetype {
   } else {
     wood.push(lb(base, forkP, trunkR, trunkR * 0.72, 7));
   }
+  const limbEnds: THREE.Vector3[] = [], tips: THREE.Vector3[][] = [];
   for (const b of blobs) {
     const c = new THREE.Vector3(b.x * 0.85, b.y - b.ry * 0.3, b.z * 0.85);
+    const bt: THREE.Vector3[] = [];
+    limbEnds.push(c);
+    tips.push(bt);
     if (form === 'weeping') {
       const mid = new THREE.Vector3(b.x * 0.5, Math.max(b.y + 0.22, 0.75), b.z * 0.5);
       wood.push(lb(forkP, mid, trunkR * 0.45, trunkR * 0.28));
@@ -333,10 +343,15 @@ function buildArchetype(form: TreeForm, variant: number): Archetype {
     for (let k = 0; k < 3; k++) {
       const a = rand() * Math.PI * 2;
       const tip = new THREE.Vector3(b.x + Math.cos(a) * b.rx * 0.9, b.y + (rand() - 0.2) * b.ry * 0.9, b.z + Math.sin(a) * b.rx * 0.9);
+      bt.push(tip);
       wood.push(lb(c, tip, trunkR * 0.16, trunkR * 0.05, 4));
     }
   }
-  return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: false, strands }, trunkR, fork);
+  // the leaf-off wood keeps the trunk and limbs (twig strands have r0 = 0.16 trunkR) and grows its own secondaries
+  const limbs: number[] = [];
+  for (let i = 0; i < strands.length; i += 8) if (strands[i + 6] > trunkR * 0.17) limbs.push(...strands.slice(i, i + 8));
+  const bareSrc: BareSource = { blobs, limbEnds, tips, limbs, trunkR, weeping: form === 'weeping', seed: hashStr(form) * 1000 + variant * 3.3 + 0.77 };
+  return withFits({ crown: finish(crownGeo, true), wood: finish(wood), conifer: false, strands, bareSrc }, trunkR, fork);
 }
 
 /** LOD1 / LOD2 fits: unit box [-1, 1]^3 -> this archetype's crown bounds; unit trunk -> its trunk */
@@ -410,6 +425,10 @@ const treeQuality = (q: string) => TREE_QUALITY[q] ?? TREE_QUALITY.high;
 const CHUNK = 64;
 /** crowns that are this leafy everywhere in a bucket draw (and cast) without the discard path */
 const FULL_LEAF = 0.95;
+/** deciduous trees below this leaf density draw their bare wood + twig haze (LOD0 / LOD1) instead of the leafy wood */
+export const BARE_LEAF = 0.6;
+/** ... and keep a (thinned) crown only above this */
+const NO_CROWN = 0.02;
 
 const _cam = new THREE.Vector3();
 
@@ -469,6 +488,8 @@ export interface TreeSet {
   lods: ChunkLOD[];
   /** trees placed */
   count: number;
+  /** some deciduous tree is leaf-off (src/landscape.ts then loads src/landscape/bareTrees.ts) */
+  anyBare: boolean;
   /** string lights: bulbs and lit trees (zeros when no tree has `lights`) */
   lights: { bulbs: number; trees: number };
   setQuality(q: string): void;
@@ -480,7 +501,11 @@ export interface TreeSet {
 export type TreeItem = { t: Tree; sp: string; leaf: number; colour: THREE.Color; bark: THREE.Color; arch: string; m: THREE.Matrix4 };
 export interface TreeInner {
   cells: Map<string, TreeItem[]>;
-  arch(key: string): { crown: THREE.BufferGeometry; wood: THREE.BufferGeometry; conifer: boolean; strands: number[] };
+  arch(key: string): Archetype;
+  /** a leaf-off deciduous tree: bare wood + twig haze instead of the leafy wood (and no crown when fully bare) */
+  isBare(it: TreeItem): boolean;
+  /** true when a bare tree still draws a thinned crown */
+  hasCrown(it: TreeItem): boolean;
   mats: Record<'thinCrown' | 'fullCrown' | 'thinDepth' | 'fullDepth' | 'wood', THREE.Material>;
   ground: Ground;
   doy: number;
@@ -534,7 +559,9 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     if (lit) litTrees.push({ t, form, key: `${form}:${variant}`, m, r, h, lit });
   }
 
-  const thinCrown = foliageMaterial({ thinning: true, leafScale: 3.0 });
+  // no twig iso-lines in the tree crowns (bare trees draw branches + haze); the ultra LOD2 ellipsoids keep them
+  const thinCrown = foliageMaterial({ thinning: true, leafScale: 3.0, twigs: false });
+  const thinFar = foliageMaterial({ thinning: true, leafScale: 3.0 });
   const thinDepth = foliageDepthMaterial({ thinning: true, leafScale: 3.0 });
   const fullCrown = foliageMaterial({ thinning: false, leafScale: 3.0 });
   const fullDepth = foliageDepthMaterial({ thinning: false, leafScale: 3.0 });
@@ -558,6 +585,8 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
   const lod2: THREE.InstancedMesh[] = [];
   const rel = new THREE.Matrix4(), inv = new THREE.Matrix4(), fit = new THREE.Matrix4();
   let count = 0;
+  const isBare = (it: Item) => it.leaf < BARE_LEAF && !!archOf(it.arch).bareSrc;
+  const hasCrown = (it: Item) => !isBare(it) || it.leaf > NO_CROWN;
 
   /**
    * Give a LOD2 mesh the impostor (true) or the ellipsoid look. Both share the instance matrices, colours
@@ -571,7 +600,7 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
       const thin = !!leaf && (leaf.array as Float32Array).some((v) => v < FULL_LEAF);
       leaf ??= new THREE.InstancedBufferAttribute(new Float32Array(im.count).fill(1), 1);
       looks = isImpostorGeometry(geo)
-        ? { ell: { geo: thin ? withLeaf(shapes.ellipsoid, leaf) : shapes.ellipsoid, mat: thin ? thinCrown : fullCrown, depth: thin ? thinDepth : fullDepth }, imp: { geo } }
+        ? { ell: { geo: thin ? withLeaf(shapes.ellipsoid, leaf) : shapes.ellipsoid, mat: thin ? thinFar : fullCrown, depth: thin ? thinDepth : fullDepth }, imp: { geo } }
         : { ell: { geo, mat: im.material as THREE.Material, depth: im.customDepthMaterial }, imp: { geo: impostorGeometry(leaf) } };
       im.userData.lod2Looks = looks;
     }
@@ -635,8 +664,15 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     const broad: Item[] = [], conif: Item[] = [];
     for (const key of [...byArch.keys()].sort()) {
       const list = byArch.get(key)!, a = archOf(key);
-      add(0, 'crown', key, a.crown, list);
-      add(0, 'wood', key, a.wood, list);
+      if (!list.some(isBare)) {
+        add(0, 'crown', key, a.crown, list);
+        add(0, 'wood', key, a.wood, list);
+      } else {
+        // leaf-off trees: crown only while leaves hang on, no leafy wood (src/landscape/bareTrees.ts adds theirs)
+        const crowned = list.filter(hasCrown), leafy = list.filter((it) => !isBare(it));
+        if (crowned.length) add(0, 'crown', key, a.crown, crowned);
+        if (leafy.length) add(0, 'wood', key, a.wood, leafy);
+      }
       (a.conifer ? conif : broad).push(...list);
     }
     // LOD1 / LOD2: shared coarse shapes, each instance fitted to its archetype's crown / trunk
@@ -644,9 +680,10 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
       list.map((it) => ({ ...it, m: fit.multiplyMatrices(it.m, archOf(it.arch)[which]).clone() }));
     const coarseMesh = (level: number, kind: 'crown' | 'wood', tag: string, geo: THREE.BufferGeometry, list: Item[], which: 'fitCrown' | 'fitTrunk') =>
       list.length ? add(level, kind, tag, geo, fitted(list, which)) : null;
-    coarseMesh(1, 'crown', 'blobs', shapes.blobs3, broad, 'fitCrown');
+    const anyBare = items.some(isBare);
+    coarseMesh(1, 'crown', 'blobs', shapes.blobs3, anyBare ? broad.filter(hasCrown) : broad, 'fitCrown');
     coarseMesh(1, 'crown', 'cones', shapes.cones2, conif, 'fitCrown');
-    coarseMesh(1, 'wood', 'trunk', shapes.trunk, items, 'fitTrunk');
+    coarseMesh(1, 'wood', 'trunk', shapes.trunk, anyBare ? items.filter((it) => !isBare(it)) : items, 'fitTrunk');
     const far = coarseMesh(2, 'crown', 'ellipsoid', shapes.ellipsoid, items, 'fitCrown');
     if (far) {
       lod2.push(far);
@@ -686,8 +723,9 @@ export function buildTrees(trees: Tree[], ground: Ground, opts: TreeBuildOptions
     group: g,
     lods,
     count,
+    anyBare: [...cells.values()].some((list) => list.some(isBare)),
     lights: { bulbs: strands.count, trees: strands.trees },
-    inner: { cells, arch: archOf, mats: { thinCrown, fullCrown, thinDepth, fullDepth, wood: woodMat }, ground, doy: opts.doy },
+    inner: { cells, arch: archOf, isBare, hasCrown, mats: { thinCrown, fullCrown, thinDepth, fullDepth, wood: woodMat }, ground, doy: opts.doy },
     setQuality(qq: string) {
       const tq = treeQuality(qq);
       impostorUniforms.uImpFade.value.set(tq.lod2, tq.impostor ? tq.fade : 0);

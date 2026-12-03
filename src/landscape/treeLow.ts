@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { TreeForm } from '../data';
+import { bareGeometry } from './bareTrees';
 import { loadCanopy, type CanopyShells } from './canopy';
 import { impostorUniforms } from './impostors';
 import { bareSegments, bareStrokes, finish, hullRadius, solidCrown, solidMesh, solidTrunk, type Hull } from './solidTrees';
@@ -197,8 +198,17 @@ export async function installTreeLow(set: TreeSet, quality: string) {
     nearKinds = [];
     for (const [key, items] of [...byArch].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
       const a = inner.arch(key);
-      nearKinds.push({ name: `crown:${key}`, geo: a.crown, items, leaf: true });
-      nearKinds.push({ name: `wood:${key}`, geo: a.wood, items });
+      const bare = items.filter((it) => inner.isBare(it));
+      if (!bare.length) {
+        nearKinds.push({ name: `crown:${key}`, geo: a.crown, items, leaf: true });
+        nearKinds.push({ name: `wood:${key}`, geo: a.wood, items });
+        continue;
+      }
+      // leaf-off trees cast through their bare wood (and a crown only while some leaves hang on)
+      const crowned = items.filter((it) => inner.hasCrown(it)), leafy = items.filter((it) => !inner.isBare(it));
+      if (crowned.length) nearKinds.push({ name: `crown:${key}`, geo: a.crown, items: crowned, leaf: true });
+      if (leafy.length) nearKinds.push({ name: `wood:${key}`, geo: a.wood, items: leafy });
+      nearKinds.push({ name: `bare:${key}`, geo: bareGeometry(inner, key)!.wood, items: bare, bare: true });
     }
     shadows.addKinds(nearKinds);
   };

@@ -165,7 +165,19 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   LOD2 ellipsoids below ultra (`TREE_QUALITY.impostor` / `fade`), plus `skipNearVegetation()` and
   `setVegetationFlight()` (hooked to `player.fly` in `src/main.ts`): below ultra the plant scatter and the grass
   ring are skipped while the camera is > 25 m above the terrain or flying > 4 m up. Low has no plants or grass ring.
-- `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
+- `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs; the tree crowns turn the
+  twig network off with `twigs: false`, shrubs keep it).
+- `src/landscape/bareTrees.ts`: leaf-off deciduous trees at medium / high / ultra (`aLeaf` < `BARE_LEAF` in trees.ts), its own
+  chunk: `src/landscape.ts` loads it when any tree is bare and `installBareTrees()` adds its meshes to the cells' LOD0 /
+  LOD1 groups (trees.ts leaves those trees' leafy wood out) before the low tree module installs.
+  LOD0 draws the archetype's bare wood (tapered tubes: its trunk and main limbs, which the string lights follow, the
+  leafy wood's twigs as sagging secondaries plus one more per blob, and short upward-curving tertiary twigs), lighter and
+  greyer toward the tips, plus a twig haze: a star-shaped shell round the leaf blobs drawn double-sided, alpha-blended,
+  densest through the middle, fading out inside the silhouette and within a few metres of the camera, streaked radially.
+  LOD1 draws one shared bare tree and an ellipsoid haze. Fine branches stay round under the tree's non-uniform scale
+  and narrow away in the vertex shader below ~0.4 px (`uBarePx`, set in `onBeforeRender`) instead of aliasing; the
+  tertiary twigs never cast. Marcescent oaks keep their thinned crown on top. Three programs (`cm-tree-bare`, its
+  depth variant, `cm-tree-haze`), one bare and one haze InstancedMesh per archetype per cell (LOD1: per cell).
 - `src/landscape/treeLow.ts`: cheap trees at low and near-only tree shadows at low / medium, its own chunk (`src/landscape.ts`
   imports it after `buildTrees()`; `src/main.ts` awaits `land.ready` before freezing and the warm-up). At low each cell's
   LOD0 + LOD1 become solid crowns (`ChunkLOD.solid`): `src/landscape/solidTrees.ts` builds one opaque ~140-triangle hull per
@@ -592,7 +604,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the low tree module (`src/landscape/treeLow.ts`), the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 

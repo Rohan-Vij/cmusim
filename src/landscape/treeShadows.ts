@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { env, envUniforms } from '../env';
+import { bareMaterials } from './bareTrees';
 import { solidMesh } from './solidTrees';
 import type { TreeItem, TreeSet } from './trees';
 
@@ -7,7 +8,7 @@ import type { TreeItem, TreeSet } from './trees';
  * Tree shadows at low and medium (src/landscape/treeLow.ts): real shadows only near the camera, a soft ground blob
  * for every other tree.
  *
- * Near casters: per caster kind (a solid crown form at low, an archetype's LOD0 crown or wood at medium) one
+ * Near casters: per caster kind (a solid crown form at low, an archetype's LOD0 crown, wood or bare wood at medium) one
  * InstancedMesh on SHADOW_PROXY_LAYER (3), which only the sun's shadow camera sees (contract C2), refilled with the
  * trees within `radius` m of the camera whenever the camera has moved 2 m. The cells' own tree meshes stop casting
  * (treeLow.ts flips their castShadow), so the shadow passes draw a few dozen trees instead of every cell in range.
@@ -28,6 +29,8 @@ export interface CasterKind {
   leaf?: boolean;
   /** solid-crown kind (src/landscape/treeLow.ts): the solid material */
   solid?: boolean;
+  /** leaf-off wood (src/landscape/bareTrees.ts): its material and depth variant (tertiary twigs don't cast) */
+  bare?: boolean;
 }
 
 const MOVE = 2;
@@ -138,9 +141,10 @@ export class TreeShadows extends THREE.LOD {
         for (const [k, a] of Object.entries(kind.geo.attributes)) g.setAttribute(k, a);
         if (kind.leaf) g.setAttribute('aLeaf', (leaf = new THREE.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1)));
         g.boundingSphere = kind.geo.boundingSphere?.clone() ?? null;
-        im = new THREE.InstancedMesh(g, kind.leaf ? mats.thinCrown : mats.wood, cap);
+        const bm = kind.bare ? bareMaterials() : null;
+        im = new THREE.InstancedMesh(g, kind.leaf ? mats.thinCrown : bm ? bm.wood : mats.wood, cap);
         im.setColorAt(0, new THREE.Color(1, 1, 1)); // same program variant as the cell meshes
-        im.customDepthMaterial = kind.leaf ? mats.thinDepth : mats.fullDepth;
+        im.customDepthMaterial = kind.leaf ? mats.thinDepth : bm ? bm.depth : mats.fullDepth;
       }
       im.name = `trees:caster:${kind.name}`;
       im.layers.set(3);

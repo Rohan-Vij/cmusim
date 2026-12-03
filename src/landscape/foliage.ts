@@ -29,6 +29,9 @@ export interface FoliageOptions {
   sway?: number;
   side?: THREE.Side;
   twig?: string;
+  /** thinning: bare / thin gaps show the twig network (default) or are simply discarded (tree crowns, whose bare
+   *  trees draw real branches: src/landscape/bareTrees.ts). A uniform, so both share one program */
+  twigs?: boolean;
   /** strength of clump shading 0..1 */
   clump?: number;
 }
@@ -64,7 +67,7 @@ const VERT_BODY = /* glsl */ `
   }
 `;
 const FRAG_DECL = /* glsl */ `
-uniform float uLeafScale; uniform float uClump; uniform vec3 uTwig;
+uniform float uLeafScale; uniform float uClump; uniform vec3 uTwig; uniform float uTwigOn;
 varying vec3 vLeafP; varying vec3 vLeafC;
 #ifdef LS_THIN
 varying float vLeaf;
@@ -106,7 +109,7 @@ function thinBlock(thinning: boolean) {
       ${TWIG_LINES}
       if (lsM > lsThr) {
         // gaps in a leafy crown are see-through; thin / bare crowns show a lacy twig network
-        if (vLeaf > 0.6 || !lsT) discard;
+        if (vLeaf > 0.6 || !lsT || uTwigOn < 0.5) discard;
         diffuseColor.rgb = uTwig; lsM = 0.5;
       }
     #elif CM_DETAIL == 1
@@ -121,14 +124,14 @@ function thinBlock(thinning: boolean) {
         lsT = abs(lsNa - 0.5) < min(lsPw * 3.2 * 0.8 + 0.002, 0.03) || abs(lsNb - 0.5) < min(lsPw * 7.5 * 0.7 + 0.002, 0.03);
       }
       if (lsM > lsThr) {
-        if (vLeaf > 0.6 || !lsT) discard;
+        if (vLeaf > 0.6 || !lsT || uTwigOn < 0.5) discard;
         diffuseColor.rgb = uTwig; lsM = 0.5;
       }
     #else
       // low: no extra noise; a thin band of the leaf mask itself stands in for the twigs
       float lsW = min(fwidth(lsM) * 0.8 + 0.002, 0.03);
       if (lsM > lsThr) {
-        if (vLeaf > 0.6 || abs(lsM - 0.5 * (lsThr + 1.0)) > lsW) discard;
+        if (vLeaf > 0.6 || abs(lsM - 0.5 * (lsThr + 1.0)) > lsW || uTwigOn < 0.5) discard;
         diffuseColor.rgb = uTwig; lsM = 0.5;
       }
     #endif
@@ -186,6 +189,7 @@ function makeUniforms(o: FoliageOptions) {
     uLeafScale: { value: o.leafScale ?? 2.2 },
     uClump: { value: o.clump ?? 1 },
     uTwig: { value: new THREE.Color(o.twig ?? '#776a5e') },
+    uTwigOn: { value: o.twigs === false ? 0 : 1 },
     // lean tiers only (built on first upload; never at high / ultra, whose programs don't use it)
     uLsNoise3: { get value() { return noise3Texture(); } },
   };

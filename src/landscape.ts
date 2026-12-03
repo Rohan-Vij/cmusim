@@ -93,8 +93,12 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
   const treeSet = buildTrees(trees, ground, { doy: season.doy, nearRoad, quality });
   installFarTrees(treeSet); // far 64 m cells draw as one mesh per 256 m block (src/landscape/farTrees.ts)
   group.add(treeSet.group);
-  // solid crowns, canopy shells, near-only tree shadows + ground blobs at low / medium (src/landscape/treeLow.ts)
-  const ready = import('./landscape/treeLow').then((m) => m.installTreeLow(treeSet, quality))
+  // leaf-off branches + twig haze for bare deciduous trees (src/landscape/bareTrees.ts), then solid crowns, canopy shells,
+  // near-only tree shadows + ground blobs at low / medium (src/landscape/treeLow.ts)
+  const bare = treeSet.anyBare
+    ? import('./landscape/bareTrees').then((m) => { m.installBareTrees(treeSet); }).catch((e) => console.warn('bare tree module failed', e))
+    : Promise.resolve();
+  const ready = bare.then(() => import('./landscape/treeLow')).then((m) => m.installTreeLow(treeSet, quality))
     .catch((e) => console.warn('tree low module failed', e));
   performance.measure('cm:trees', { start: t0, end: performance.now() });
 
