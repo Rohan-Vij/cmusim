@@ -46,6 +46,8 @@ export interface BuggyControls {
   brake: number;
   /** 0..1: pushers (only at low speed) */
   push: number;
+  /** 0..1: back up (free play only: S held once the buggy has stopped; until then S brakes) */
+  reverse?: number;
 }
 
 export const G = 9.81;
@@ -67,7 +69,10 @@ const SKIN = 0.03;           // m kept from walls
 const RESTITUTION = 0.2;
 const STEP_UP = 0.06;        // collider tops this far above the wheel count as ground (bridge joints, plates)
 const AIR_GAP = 0.03;        // above the ground by more than this = airborne (no traction)
-const TIP_TIME = 0.18;       // s over the tipping limit before it goes over
+const TIP_TIME = 0.5;        // s over the tipping limit before it goes over (a jerk of the wheel or a bump doesn't do it)
+const TIP_MARGIN = 1.08;     // the limit, x the wheel-geometry one (spec tipAccel): a forgiving margin before it rolls
+const REV_MAX = 3;           // m/s backward in free play (S held once stopped)
+const REV_ACC = 2.2;         // m/s² backing up from rest
 const SCRAPE_MU = 0.45;      // shell on asphalt
 const BELLY_S = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95];
 
@@ -240,7 +245,9 @@ export class BuggyBody {
     const traction = this.grounded && !this.tipped;
 
     // ---- longitudinal
-    const brake = Math.max(clamp(ctl.brake, 0, 1), this.brakeHold && !this.occupied ? 1 : 0);
+    // free play: S brakes to a stop, then backs up while held (races: S only brakes)
+    const backing = this.freePlay && this.driverPush && traction && (ctl.reverse ?? 0) > 0 && ctl.push <= 0 && this.v < 0.4;
+    const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), this.brakeHold && !this.occupied ? 1 : 0);
     let drive = -G * sinP;
     let resist: number;
     if (this.tipped) {
@@ -252,6 +259,7 @@ export class BuggyBody {
       const pushOk = ctl.push > 0 && this.driverPush && this.v > -0.3 && this.v < pmax;
       if (pushOk) drive += clamp(ctl.push, 0, 1) * pacc * (1 - Math.max(0, this.v) / pmax) * clamp(1 - grade / pgrade, 0, 1);
       if (this.pushForce > 0) drive += this.pushForce / sp.mass;
+      if (backing) drive -= clamp(ctl.reverse ?? 0, 0, 1) * REV_ACC * (1 - Math.min(1, Math.max(0, -this.v) / REV_MAX));
       resist = sp.crr * G * cosP + (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass + brake * sp.brake;
     } else {
       drive = 0;
@@ -276,7 +284,7 @@ export class BuggyBody {
       }
       this.yaw -= this.v * k * h;
       const demand = aLat - gLat;
-      const ratio = demand / sp.tipAccel;
+      const ratio = demand / (sp.tipAccel * TIP_MARGIN);
       this.lean = Math.abs(ratio) > 0.7 ? -Math.sign(ratio) * Math.min(1, (Math.abs(ratio) - 0.7) / 0.3) * 0.06 : this.lean * 0.9;
       if (Math.abs(ratio) > 1) {
         this.tipTimer += h;
@@ -286,7 +294,7 @@ export class BuggyBody {
           // the slide carries on sideways out of the turn
           this.vLat += -this.tipped * -Math.abs(this.v) * 0.25;
         }
-      } else this.tipTimer = Math.max(0, this.tipTimer - 2 * h);
+      } else this.tipTimer = Math.max(0, this.tipTimer - 3 * h);
     }
     if (this.tipped) {
       this.tipAngle = Math.min(1.35, this.tipAngle + h * 4);

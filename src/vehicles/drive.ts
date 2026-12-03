@@ -4,7 +4,7 @@
  * heading = its yaw) and owns the camera: a low chase camera that swings around with the mouse and settles
  * back behind, pulled in by walls, or the driver's eye view through the windscreen (`view`).
  *
- * Controls: W = push (only at low speed), S / Space = brake, A / D = steer, Space on a tipped buggy that has
+ * Controls: W = push (only at low speed), S / Space = brake (S then backs up once stopped, outside races), A / D = steer, Space on a tipped buggy that has
  * stopped stands it back up. Leaving (E) is handled by the BuggySystem's key listener, or by
  * ModeInput.interact when `interactExits` is on.
  *
@@ -61,7 +61,7 @@ export class DriveMode implements MovementMode {
   interactExits = true;
   /** called when the mode asks to be left (interact); the host then calls setMode(null) */
   onRequestExit: (() => void) | null = null;
-  readonly controls: BuggyControls = { steer: 0, brake: 0, push: 0 };
+  readonly controls: BuggyControls = { steer: 0, brake: 0, push: 0, reverse: 0 };
   /** where the player ended up on exit (three.js feet) */
   readonly exitPoint = new THREE.Vector3();
 
@@ -98,6 +98,8 @@ export class DriveMode implements MovementMode {
     this.controls.steer = clamp(inp.right, -1, 1);
     this.controls.push = Math.max(0, inp.forward);
     this.controls.brake = Math.max(0, -inp.forward, inp.jump ? 1 : 0);
+    // S also backs up once stopped (free play only: physics.ts); Space only brakes
+    this.controls.reverse = Math.max(0, -inp.forward);
     if (inp.jump && !this.wasJump && body.tipped && Math.abs(body.v) < 0.3) body.rightUp(world);
     this.wasJump = inp.jump;
     body.step(dt, this.controls, world);

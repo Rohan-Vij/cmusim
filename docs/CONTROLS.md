@@ -37,7 +37,8 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 | B | spawn a buggy in front of you (on a road, path or plaza; it lines up with the road) |
 | E | get in (within about 2 m) / get out. E on a tipped buggy stands it back up first |
 | W | push (only at walking pace: buggies roll on gravity) |
-| S or Space | brake |
+| S | brake; once stopped, hold to back up (up to 3 m/s; not in a race) |
+| Space | brake |
 | A / D | steer |
 | C | chase camera / driver's eye |
 | Mouse | swing the chase camera around (it settles back behind) |

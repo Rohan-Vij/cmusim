@@ -194,7 +194,7 @@ test('the push works only at low speed and on gentle grades', () => {
   assert.ok(c.v < 0, `rolls back down the hill (v ${c.v.toFixed(2)})`);
 });
 
-test('steering: a gentle full-lock turn at low speed circles; at 16 m/s it tips over', () => {
+test('steering: a gentle full-lock turn at low speed circles; at 16 m/s the tippiest buggy goes over', () => {
   const w = world(flat);
   const b = new BuggyBody(buggySpec('comet'));
   b.place(0, 0, 0, w);
@@ -203,7 +203,8 @@ test('steering: a gentle full-lock turn at low speed circles; at 16 m/s it tips 
   run(b, w, 2, { steer: 1, brake: 0, push: 0 });
   assert.ok(b.yaw < yaw0 - 0.3, `turned right (yaw ${b.yaw.toFixed(2)})`);
   assert.equal(b.tipped, 0, 'still upright at 5 m/s');
-  const fast = new BuggyBody(buggySpec('comet'));
+  // (the most stable ones, Comet included, skid and scrub off speed before they roll on the flat)
+  const fast = new BuggyBody(buggySpec('kestrel'));
   fast.place(0, 0, 0, w);
   fast.occupied = true; fast.brakeHold = false; fast.v = 16;
   let tipped = false;
@@ -414,4 +415,32 @@ test('trunks: a buggy hits a tree trunk like a wall and slides off it; a glancin
   for (let i = 0; i < 180; i++) { b.step(DT, FREE, w); maxImpact = Math.max(maxImpact, b.events.impact); }
   assert.equal(maxImpact, 0);
   assert.ok(b.pos.z < -25, 'rolled on past');
+});
+
+test('tipping: a quick jerk of the wheel at speed does not roll it (the limit has to hold for half a second)', () => {
+  const w = world(flat);
+  const b = new BuggyBody(buggySpec('kestrel'));
+  b.place(0, 0, 0, w);
+  b.occupied = true; b.brakeHold = false; b.v = 14;
+  run(b, w, 0.3, { steer: 1, brake: 0, push: 0 });
+  run(b, w, 2, { steer: 0, brake: 0, push: 0 });
+  assert.equal(b.tipped, 0, 'still upright after a 0.3 s jerk at 14 m/s');
+});
+
+test('reverse: in free play S brakes to a stop, then backs up (to about 3 m/s); a race ride only brakes', () => {
+  const w = world(flat);
+  const b = new BuggyBody(buggySpec('comet'));
+  b.place(0, 0, 0, w);
+  b.occupied = true; b.brakeHold = false; b.freePlay = true; b.v = 5;
+  run(b, w, 0.5, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(b.v > 0 && b.v < 5, `still braking forward (${b.v.toFixed(2)})`);
+  run(b, w, 6, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(b.v < -2.5 && b.v >= -3.01, `backing up at ${b.v.toFixed(2)} m/s`);
+  run(b, w, 3, { steer: 0, brake: 1, push: 0, reverse: 0 });
+  assert.ok(Math.abs(b.v) < 0.05, 'Space alone (brake, no reverse) stops it');
+  const race = new BuggyBody(buggySpec('comet'));
+  race.place(0, 0, 0, w);
+  race.occupied = true; race.brakeHold = false; race.freePlay = false; race.driverPush = false; race.v = 2;
+  run(race, w, 4, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(Math.abs(race.v) < 0.05, 'a race ride stops and stays stopped');
 });
