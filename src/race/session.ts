@@ -6,7 +6,7 @@ import type { CourseGuide } from './guide';
 import { RaceHud, type Callout, type SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
-import { PhaseTracker, racePhases, type RacePhase } from './phases';
+import { PhaseTracker, racePhases, rolloutMark, type RacePhase } from './phases';
 import { HANDOFF_KEY, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
 import { BotDriver, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
 import { PusherCrew, type CrewFrame } from './pushers';
@@ -161,6 +161,9 @@ export class RaceController {
   private hoTold = false;
   /** the rollout's pusher has met the buggy after the Chute (physics.ts rolloutPickup) */
   private picked = false;
+  /** where this run's rollout ended (the first push after the Chute), once called */
+  rolledTo: string | null = null;
+  private rolloutCalled = false;
 
   constructor(private readonly app: RaceApp, course: Course, opts: RaceOptions = {}) {
     this.course = course;
@@ -366,6 +369,8 @@ export class RaceController {
     this.hud.setPhase('On the grid', null);
     this.tracker.reset();
     this.phaseLog.length = 0;
+    this.rolledTo = null;
+    this.rolloutCalled = false;
     this.pendingStart = null;
     this.wrongWay = this.offCourse = false;
     this.wrongT = this.offT = 0;
@@ -631,6 +636,12 @@ export class RaceController {
     // the racer's part: the stride (always run: the drawn pusher runs to it), its timing and the hand-offs
     const manual = this.phase === 'racing' && this.manualPush;
     const tS = this.clock() / 1000;
+    // the rollout: where the Hill 3 pusher took the buggy after the Chute, in Porter Hall windows
+    if (pushing && !this.rolloutCalled && this.phase === 'racing' && prog > this.course.data.chute.apex + 10) {
+      this.rolloutCalled = true;
+      this.rolledTo = rolloutMark(this.course, prog);
+      if (this.rolledTo) this.hud.toast(`Rolled to ${this.rolledTo}`, 2600);
+    }
     this.stepPush(dt, tS, prog, before?.v ?? 0, pushing, manual);
     const effort = manual ? this.rhythm.effort : DEFAULT_EFFORT, mul = manual ? this.handoffs.mul(tS) : 1;
     if (this.mock && this.phase !== 'grid') {
@@ -870,6 +881,8 @@ export class RaceController {
         localSplits: this.course.gates.map((g, i) => ({ id: g.id, ms: this.localSplits[i] ?? null })),
         leaderboard: this.state?.leaderboard.slice(0, 3),
         phases: this.phaseLog.slice(),
+        /** where the rollout ended (Porter Hall windows) */
+        rolledTo: this.rolledTo,
         s: Math.round(this.s * 10) / 10,
         handoffs: this.handoffs.zones.map((z, i) => ({ id: z.id, grade: this.handoffs.results[i] })),
         rhythm: { effort: Math.round(r.effort * 1000) / 1000, perfects: r.perfects, goods: r.goods, offs: r.offs, misses: r.misses, best: r.best },

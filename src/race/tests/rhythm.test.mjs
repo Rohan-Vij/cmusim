@@ -17,14 +17,23 @@ import { gradeHandoff, HANDOFF, HANDOFF_ZONE, HandoffTracker, handoffZones, zone
 
 const data = JSON.parse(readFileSync(new URL('../../../data/race/course.json', import.meta.url), 'utf8'));
 const course = new Course(data);
-/** the course without `transitions` (the boundary-centred fallback) */
-const fallback = new Course({ ...data, transitions: undefined });
-/** the course with the researched transition zones and hill boundaries (data/race/RESEARCH.md) */
-const research = new Course({
+/** course.json's transition zones (data/race/RESEARCH.md "Transition-zone lines"): Hill 1 -> 2, 3 -> 4, 4 -> 5 */
+const T = Object.fromEntries(data.transitions.map((t) => [t.id, t]));
+/**
+ * the course without `transitions` (the boundary-centred fallback): each hill runs on to the middle of the zone,
+ * where the next one starts, so the hills meet
+ */
+const fallback = new Course({
   ...data,
-  sections: data.sections.map((s) => ({ ...s, ...({ hill1: { to: 117.2 }, hill2: { from: 130.9 }, hill3: { to: 1066.7 }, hill4: { from: 1080.4, to: 1204.5 }, hill5: { from: 1218.2 } }[s.id] ?? {}) })),
-  transitions: [{ id: 't12', from: 117.2, to: 130.9, lane: 1.83 }, { id: 't34', from: 1066.7, to: 1080.4 }, { id: 't45', from: 1204.5, to: 1218.2 }],
+  transitions: undefined,
+  sections: data.sections.map((s) => {
+    const mid = (t) => (t.from + t.to) / 2;
+    const meet = { hill1: { to: mid(T.t12) }, hill2: { from: mid(T.t12) }, hill3: { to: mid(T.t34) }, hill4: { from: mid(T.t34), to: mid(T.t45) }, hill5: { from: mid(T.t45) } }[s.id];
+    return { ...s, ...(meet ?? {}) };
+  }),
 });
+/** the course as built: the researched transition zones and hill boundaries, a gap between the hills */
+const research = course;
 const I = 0.4; // footfall interval used by the scoring tests (s)
 
 /** n footfalls every I s from t0; tap(k, F) gives the taps (s) for footfall k at time F */
@@ -148,25 +157,36 @@ test('hand-off zones without `transitions`: 45 ft, centred on the hill-to-hill b
 test('hand-off zones from course.json `transitions` (data/race/RESEARCH.md), with a gap between the hills', () => {
   const z = handoffZones(research);
   assert.deepEqual(z.map((x) => [x.id, x.from, x.to, x.a, x.b]), [
-    ['t12', 'hill1', 'hill2', 117.2, 130.9], ['t34', 'hill3', 'hill4', 1066.7, 1080.4], ['t45', 'hill4', 'hill5', 1204.5, 1218.2]]);
-  assert.ok(Math.abs(z[0].length - HANDOFF_ZONE) < 0.02);
-  assert.equal(z[1].end, 1204.5, 'a tired Hill 3 pusher carries on to the end of Hill 4');
+    ['t12', 'hill1', 'hill2', T.t12.from, T.t12.to], ['t34', 'hill3', 'hill4', T.t34.from, T.t34.to], ['t45', 'hill4', 'hill5', T.t45.from, T.t45.to]]);
+  // where the brief puts them: its s values are on a line whose start was at 6.0 (data/race/RESEARCH.md)
+  const brief = (v) => v - 6.0 + data.start;
+  for (const [id, a, b] of [['t12', 117.2, 130.9], ['t34', 1066.7, 1080.4], ['t45', 1204.5, 1218.2]]) {
+    assert.ok(Math.abs(T[id].from - brief(a)) < 0.3 && Math.abs(T[id].to - brief(b)) < 0.3, `${id} ${T[id].from}-${T[id].to} (brief ${brief(a)}-${brief(b)})`);
+  }
+  for (const x of z) assert.ok(Math.abs(x.length - HANDOFF_ZONE) < 0.11, `${x.id} is 45 ft long`);
+  const sec = (id) => data.sections.find((s) => s.id === id);
+  assert.equal(sec('hill1').to, T.t12.from);
+  assert.equal(sec('hill2').from, T.t12.to);
+  assert.equal(z[1].end, sec('hill4').to, 'a tired Hill 3 pusher carries on to the end of Hill 4');
   // staggered lanes: Lane 2 +1.83 m, Lane 3 +3.66 m
   assert.equal(z[0].lane, 1.83);
   const l3 = zonesForLane(z, 2);
-  assert.ok(Math.abs(l3[0].a - (117.2 + 3.66)) < 1e-9 && Math.abs(l3[0].b - (130.9 + 3.66)) < 1e-9 && l3[1].a === 1066.7);
+  assert.ok(Math.abs(l3[0].a - (T.t12.from + 3.66)) < 1e-9 && Math.abs(l3[0].b - (T.t12.to + 3.66)) < 1e-9 && l3[1].a === T.t34.from);
   const h = new HandoffTracker(z);
   h.setLane(1);
-  assert.ok(Math.abs(h.zones[0].a - 119.03) < 1e-9);
+  assert.ok(Math.abs(h.zones[0].a - (T.t12.from + 1.83)) < 1e-9);
   // the pushers push all through each zone, gap included, and not in the free roll
-  for (const s of [117.5, 124, 130.5, 1070, 1210]) assert.ok(pusherOn(research, s, 6), `push at ${s}`);
-  assert.equal(research.sectionAt(124)?.kind ?? null, null, 'the gap is in no section');
+  const into = (t, u) => t.from + u * (t.to - t.from);
+  for (const s of [into(T.t12, 0.02), into(T.t12, 0.5), into(T.t12, 0.97), into(T.t34, 0.3), into(T.t45, 0.4)]) assert.ok(pusherOn(research, s, 6), `push at ${s}`);
+  const gap = into(T.t12, 0.5);
+  assert.equal(research.sectionAt(gap)?.kind ?? null, null, 'the gap is in no section');
   assert.ok(!pusherOn(research, 400, 10));
   // the old pusher keeps the bar in the gap until the press; the swap at the press
-  h.update(125);
-  assert.equal(h.holder(125), 'hill1');
-  assert.equal(h.press(125, 3).grade, 'perfect');
-  assert.equal(h.holder(125.5), 'hill2');
+  const mid = h.zones[0].at;
+  h.update(mid);
+  assert.equal(h.holder(mid), 'hill1');
+  assert.equal(h.press(mid, 3).grade, 'perfect');
+  assert.equal(h.holder(mid + 0.5), 'hill2');
 });
 
 test('hand-off grading: middle third perfect, then good, the ends fumbled, outside nothing', () => {

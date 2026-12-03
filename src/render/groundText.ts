@@ -385,12 +385,13 @@ interface PlacedGlyph {
 
 /**
  * Lay out every ground_text item into glyph quads (local metres), then build one merged mesh per 64 m cell.
- * Returns a frozen group named 'ground-text' (add it to the landscape group).
+ * Returns a frozen group named `name` (default 'ground-text': the landscape's, add it to the landscape group; its
+ * stats are what groundTextInfo() reports; the race course's lettering is 'race-text').
  */
-export function buildGroundText(items: GroundText[], ground: Ground): { group: THREE.Group; stats: GroundTextStats } {
+export function buildGroundText(items: GroundText[], ground: Ground, name = 'ground-text'): { group: THREE.Group; stats: GroundTextStats } {
   const t0 = performance.now();
   const group = new THREE.Group();
-  group.name = 'ground-text';
+  group.name = name;
   const atlas = (glyphAtlas ??= new GlyphAtlas());
   const placed: PlacedGlyph[] = [];
   for (const it of items ?? []) {
@@ -486,14 +487,14 @@ export function buildGroundText(items: GroundText[], ground: Ground): { group: T
   for (const { i, j, b } of batches.values()) {
     if (b.empty) continue;
     const cell = new GroundTextCell();
-    cell.name = `tile:ground-text:${i},${j}`;
+    cell.name = `tile:${name}:${i},${j}`;
     cell.position.set((i + 0.5) * TILE, 0, -(j + 0.5) * TILE);
     const content = new THREE.Group();
     content.name = `${cell.name}:near`;
     const far = new THREE.Object3D();
     far.name = `${cell.name}:far`;
     const mesh = new THREE.Mesh(b.geometry(), mat);
-    mesh.name = `ground-text:${i},${j}`;
+    mesh.name = `${name}:${i},${j}`;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     mesh.userData.collider = false;
@@ -509,13 +510,13 @@ export function buildGroundText(items: GroundText[], ground: Ground): { group: T
   group.updateMatrix();
   group.matrixAutoUpdate = false;
   const ms = performance.now() - t0;
-  try { performance.measure('cm:ground-text', { start: t0, end: performance.now() }); } catch { /* old browsers */ }
+  try { performance.measure(`cm:${name}`, { start: t0, end: performance.now() }); } catch { /* old browsers */ }
   const stats: GroundTextStats = {
     items: items.length, glyphs: placed.length, atlasGlyphs: [...atlas.glyphs.values()].filter(Boolean).length,
     atlasHeight: AH, cells: group.children.length, ms: Math.round(ms),
   };
   group.userData.stats = stats;
-  lastStats = stats;
+  if (name === 'ground-text') lastStats = stats;
   return { group, stats };
 }
 

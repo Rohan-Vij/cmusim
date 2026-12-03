@@ -1,180 +1,44 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { finalizeMaterial, landscapeMaterial } from '../render/materials';
-import { textAtlas, textMaterial } from '../render/text';
-import type { Course } from './core';
+import type { GroundText } from '../data';
+import { buildGroundText } from '../render/groundText';
+import { landscapeMaterial } from '../render/materials';
+import { compassDeg, type Course } from './core';
+import { buildDressing } from './dressing';
 import type { HandoffZone } from './handoff';
 
 /**
- * Course furniture, built once before the loader's warm-up (so its programs compile there) and never toggled:
- * the start and finish gantries with their banners, the painted start line and chequered finish line, the two white
- * lines of each hand-off zone (across the road, or per lane when staggered) (src/race/handoff.ts) with "HAND-OFF" lettered on the road between them (sign-text
- * glyphs), cones at every checkpoint gate, hay bales on the outside of the Chute and a run of plastic barriers on its
- * inside.
+ * The course's Raceday look, built once before the loader's warm-up (so its programs compile there) and never
+ * toggled (data/race/RESEARCH.md):
+ *  - paint (one merged mesh): the three lanes' staggered start lines with a V behind each, the lane lines on Hills 1
+ *    and 2 up to the single line that ends them, the two lines of each transition zone (per lane on T12, staggered
+ *    6 ft a lane; across the road on T34 and T45) with a thin green edge along the middle (perfect) third, and a
+ *    plain white finish line across the road. Lines are 2-6 in wide like the rulebook's, lane lines 3-3.5 in.
+ *  - "HAND-OFF" lettered in each zone: real font glyphs from the ground-text SDF atlas (src/render/groundText.ts,
+ *    its own build and material on the shared program), not the sign-text atlas
+ *  - the furniture (src/race/dressing.ts): hay bales, flex posts, the screened fence, stanchions, the gazebo,
+ *    Jumbotrons, tents, Type III barricades.
  *
- * Draw budget: gantry structure 1 draw, banners 1, paint 1, zone lettering 1 (the sign-text program, compiled with
- * the landscape's signs), plus one instanced draw per 64 m cell (C3) for the
- * cones, bales and barriers (all on the landscape's shared vertex-colour program; ~8 draws). Static (C5).
+ * Draw budget: paint 1, lettering 1 per 64 m cell with letters (3), dressing (see dressing.ts). Static (C5).
  * Root group name: 'race'.
  */
 
 export type Ground = (x: number, y: number) => number;
 
-const RED = new THREE.Color('#c41230');
 const WHITE = new THREE.Color('#f4f2ec');
-const STEEL = new THREE.Color('#8a8f96');
-const CONE = new THREE.Color('#ff6a13');
-const STRAW = new THREE.Color('#d8b35a');
-
-/** three.js position of local (x, y) at ground + dz */
-const v3 = (g: Ground, x: number, y: number, dz = 0) => new THREE.Vector3(x, g(x, y) + dz, -y);
-
-function coloured(geo: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry {
-  const g = geo.index ? geo.toNonIndexed() : geo;
-  const n = g.getAttribute('position').count;
-  const col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.deleteAttribute('uv');
-  return g;
-}
-
-/** Instances bucketed into 64 m cells (C3): one InstancedMesh per cell with tight bounds. */
-function instancedByCell(name: string, geo: THREE.BufferGeometry, mat: THREE.Material, items: { m: THREE.Matrix4; c: THREE.Color }[], cast: boolean): THREE.Object3D[] {
-  const cells = new Map<string, typeof items>();
-  const p = new THREE.Vector3();
-  for (const it of items) {
-    p.setFromMatrixPosition(it.m);
-    const k = `${Math.floor(p.x / 64)},${Math.floor(-p.z / 64)}`;
-    let list = cells.get(k);
-    if (!list) cells.set(k, (list = []));
-    list.push(it);
-  }
-  const out: THREE.Object3D[] = [];
-  for (const [k, list] of cells) {
-    const inst = new THREE.InstancedMesh(geo, mat, list.length);
-    inst.name = `${name}:${k}`;
-    list.forEach((it, i) => { inst.setMatrixAt(i, it.m); inst.setColorAt(i, it.c); });
-    inst.instanceMatrix.needsUpdate = true;
-    inst.instanceColor!.needsUpdate = true;
-    inst.computeBoundingBox();
-    inst.computeBoundingSphere();
-    inst.castShadow = cast;
-    inst.receiveShadow = true;
-    if (cast) {
-      inst.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-      inst.userData.shadowMaxDist = 120;
-    }
-    out.push(inst);
-  }
-  return out;
-}
-
-/** Pose matrix at local (x, y) facing compass direction (tx, ty), sitting on the ground (+ dz). */
-function poseAt(g: Ground, x: number, y: number, tx: number, ty: number, dz: number, scale = 1): THREE.Matrix4 {
-  const yaw = Math.atan2(ty, tx); // rotates the object's +X onto local (tx, ty), i.e. three.js (tx, 0, -ty)
-  return new THREE.Matrix4().compose(v3(g, x, y, dz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(scale, scale, scale));
-}
-
-function bannerTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 256;
-  const ctx = c.getContext('2d')!;
-  const row = (y: number, text: string, chequer: boolean) => {
-    ctx.fillStyle = '#c41230';
-    ctx.fillRect(0, y, 1024, 128);
-    if (chequer) {
-      for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
-        ctx.fillStyle = (i + j) % 2 ? '#111' : '#f4f2ec';
-        ctx.fillRect(i * 16, y + j * 32, 16, 32);
-        ctx.fillRect(1024 - 96 + i * 16, y + j * 32, 16, 32);
-      }
-    }
-    ctx.fillStyle = '#f4f2ec';
-    ctx.fillRect(chequer ? 104 : 0, y + 8, chequer ? 816 : 1024, 4);
-    ctx.fillRect(chequer ? 104 : 0, y + 116, chequer ? 816 : 1024, 4);
-    ctx.font = 'bold 78px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 512, y + 60);
-    ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('S W E E P S T A K E S   ·   C M U   B U G G Y', 512, y + 104);
-  };
-  row(0, 'START', false);
-  row(128, 'FINISH', true);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
-/** A plane between two road-edge posts, uv rows v0..v1 of the banner atlas; one face each way. */
-function bannerGeometry(a: THREE.Vector3, b: THREE.Vector3, bottom: number, top: number, v0: number, v1: number): THREE.BufferGeometry {
-  const pos: number[] = [], uv: number[] = [], nrm: number[] = [];
-  const quad = (p: THREE.Vector3, q: THREE.Vector3, flip: boolean) => {
-    const n = new THREE.Vector3().subVectors(q, p).cross(new THREE.Vector3(0, 1, 0)).normalize();
-    if (flip) n.negate();
-    const pts = [[p, bottom, 0], [q, bottom, 1], [q, top, 1], [p, top, 0]] as const;
-    const order = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
-    for (const k of order) {
-      const [pt, h, u] = pts[k];
-      pos.push(pt.x, h, pt.z);
-      uv.push(flip ? 1 - u : u, h === bottom ? v0 : v1);
-      nrm.push(n.x, n.y, n.z);
-    }
-  };
-  // front reads left-to-right for a racer approaching (a = left post); the back face reads correctly from behind
-  quad(a, b, false);
-  quad(b, a, false);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  return g;
-}
-
-/** Strip of quads draped on the ground across the road at arc length s (depth along the course, cells across). */
-function paintStrip(course: Course, g: Ground, s: number, depth: number, chequer: boolean, paint = WHITE, across: [number, number] = [0, 1]): THREE.BufferGeometry {
-  const p = course.sample(s);
-  // (`across`: the share of the road it spans, from its right edge: one lane's third)
-  const half = (p.w / 2) * (across[1] - across[0]);
-  const mid = (p.w / 2) * (across[0] + across[1] - 1);
-  const nx = -p.ty, ny = p.tx; // left normal
-  const cell = chequer ? depth / 2 : depth;
-  const rows = chequer ? 2 : 1;
-  const cols = chequer ? Math.max(2, Math.round((2 * half) / cell)) : Math.max(1, Math.round(2 * half));
-  const cw = (2 * half) / cols;
-  const pos: number[] = [], col: number[] = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const colr = chequer ? ((r + c) % 2 ? new THREE.Color('#151515') : WHITE) : paint;
-    const a0 = -depth / 2 + r * (depth / rows), a1 = a0 + depth / rows;
-    const l0 = mid - half + c * cw, l1 = l0 + cw;
-    const corner = (a: number, l: number) => {
-      const x = p.x + p.tx * a + nx * l, y = p.y + p.ty * a + ny * l;
-      return [x, g(x, y) + 0.05, -y];
-    };
-    const q = [corner(a0, l0), corner(a1, l0), corner(a1, l1), corner(a0, l1)];
-    for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...q[k]); col.push(colr.r, colr.g, colr.b); }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.computeVertexNormals();
-  // the strips were wound for local (x, y); flip to face up in three.js if needed
-  const n = geo.getAttribute('normal');
-  if (n.getY(0) < 0) {
-    const idx = pos.length / 9;
-    for (let t = 0; t < idx; t++) {
-      for (let k = 0; k < 3; k++) {
-        const i = t * 9 + 3 + k, j = t * 9 + 6 + k;
-        [pos[i], pos[j]] = [pos[j], pos[i]];
-      }
-    }
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.computeVertexNormals();
-  }
-  return geo;
-}
+/** paint lifted this far over the terrain (m), over the street markings (which sit at 0.025) */
+const LIFT = 0.05;
+/** transverse lines (start, zones, lanes' end, finish): 6 in; lane lines 3.5 in (CourseDescription.tex "Lines") */
+const LINE = 0.15;
+const LANE_LINE = 0.09;
+/** the perfect third's green edge (the HUD's colour for a perfect hand-off): muted, thin, just inside each lane (or the road) */
+const PERFECT = new THREE.Color('#4f9a5c');
+const PERFECT_W = 0.08;
+const PERFECT_INSET = 0.16;
+/** "HAND-OFF" in a lane (T12) and across the road (T34, T45): width across, cap height along the road (m) */
+const ZONE_TEXT_LANE = { w: 1.7, h: 0.9 };
+const ZONE_TEXT_ROAD = { w: 3.4, h: 1.2 };
+/** the lettering starts this far past the zone's first line (m) */
+const ZONE_TEXT_AT = 1.6;
 
 export interface CourseMarkers {
   group: THREE.Group;
@@ -183,71 +47,137 @@ export interface CourseMarkers {
   dispose(): void;
 }
 
-/** hand-off zone paint: the lines' depth along the road (m) and colour; the lettering's size (m) and draw distance */
-const HANDOFF_LINE = 0.3;
-// white, like the real ones (data/race/RESEARCH.md "Transition-zone lines")
-const ZONE_PAINT = WHITE;
-const ZONE_TEXT = { w: 3.4, h: 0.85, stretch: 2.4, at: 1.9, dist: 80 };
-const zoneFace = () => textAtlas().face(['HAND-OFF'], ZONE_TEXT.w, ZONE_TEXT.h, { font: 'sans-bold', colour: '#f4f2ec', background: 'none', align: 'center' });
+/** Collects draped, upward-facing paint triangles (local metres in, three.js out). */
+class Paint {
+  readonly pos: number[] = [];
+  readonly col: number[] = [];
+  constructor(private readonly ground: Ground) {}
 
-/**
- * "HAND-OFF" across each zone, just past its first line, reading from an approaching buggy: a face of the shared
- * sign-text atlas (src/render/text.ts: real font glyphs on the one sign-text program) on a quad lying on the road,
- * stretched along it like road lettering (it's read at a glancing angle). One merged mesh; null without zones, or
- * when the atlas has no room left (the landscape's signs fill it at boot, before the race installs: then the zones
- * are the lines alone, and the HUD prompt names them).
- */
-function zoneLettering(course: Course, ground: Ground, zones: readonly HandoffZone[]): THREE.Mesh | null {
-  if (!zones.length) return null;
-  const rect = zoneFace();
-  if (!rect) { console.warn('[race] hand-off lettering: no room in the sign-text atlas'); return null; }
-  const pos: number[] = [], nrm: number[] = [], uv: number[] = [], dist: number[] = [], idx: number[] = [];
-  const N = 4; // rows along the road, draped
-  const len = ZONE_TEXT.h * ZONE_TEXT.stretch;
+  private v(x: number, y: number) { return [x, this.ground(x, y) + LIFT, -y]; }
+
+  /** a quad from four local (x, y) corners in order around it, both triangles facing up */
+  quad(c: [number, number][], colour = WHITE) {
+    const q = c.map(([x, y]) => this.v(x, y));
+    for (const [a, b, d] of [[0, 1, 2], [0, 2, 3]]) {
+      const A = q[a], B = q[b], D = q[d];
+      // (B - A) x (D - A), y component: > 0 faces up
+      const ny = (B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]);
+      const tri = ny >= 0 ? [A, B, D] : [A, D, B];
+      for (const p of tri) { this.pos.push(...p); this.col.push(colour.r, colour.g, colour.b); }
+    }
+  }
+
+  /** a line across the course at s from lat0 to lat1 (+ = left), `depth` m along it from s - depth / 2 */
+  across(course: Course, s: number, lat0: number, lat1: number, depth = LINE, colour = WHITE) {
+    const p = course.sample(s);
+    const nx = -p.ty, ny = p.tx;
+    const n = Math.max(1, Math.ceil(Math.abs(lat1 - lat0) / 1.0));
+    for (let i = 0; i < n; i++) {
+      const l0 = lat0 + ((lat1 - lat0) * i) / n, l1 = lat0 + ((lat1 - lat0) * (i + 1)) / n;
+      const c = (a: number, l: number): [number, number] => [p.x + p.tx * a + nx * l, p.y + p.ty * a + ny * l];
+      this.quad([c(-depth / 2, l0), c(depth / 2, l0), c(depth / 2, l1), c(-depth / 2, l1)], colour);
+    }
+  }
+
+  /** a line along the course from s0 to s1 at lat(s), `width` m wide, in about 1 m pieces */
+  along(course: Course, s0: number, s1: number, lat: (s: number) => number, width = LANE_LINE, colour = WHITE) {
+    const n = Math.max(1, Math.ceil((s1 - s0) / 1.0));
+    let prev: [number, number][] | null = null;
+    for (let i = 0; i <= n; i++) {
+      const s = s0 + ((s1 - s0) * i) / n;
+      const p = course.sample(s);
+      const l = lat(s);
+      const nx = -p.ty, ny = p.tx;
+      const cur: [number, number][] = [[p.x + nx * (l - width / 2), p.y + ny * (l - width / 2)], [p.x + nx * (l + width / 2), p.y + ny * (l + width / 2)]];
+      if (prev) this.quad([prev[0], cur[0], cur[1], prev[1]], colour);
+      prev = cur;
+    }
+  }
+
+  /** a V in a lane pointing along the course, its point at s (arms `len` m back, spread `spread` m) */
+  vee(course: Course, s: number, lat: number, len = 1.2, spread = 0.9, width = 0.12) {
+    for (const side of [-1, 1]) {
+      const a = course.sample(s - len), b = course.sample(s);
+      const la = lat + (side * spread) / 2;
+      const ax = a.x - a.ty * la, ay = a.y + a.tx * la, bx = b.x - b.ty * lat, by = b.y + b.tx * lat;
+      const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+      const ox = (-dy / L) * (width / 2), oy = (dx / L) * (width / 2);
+      this.quad([[ax - ox, ay - oy], [bx - ox, by - oy], [bx + ox, by + oy], [ax + ox, ay + oy]]);
+    }
+  }
+
+  geometry(): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    return g;
+  }
+}
+
+/** The painted lines of the course (one geometry). */
+function paintLines(course: Course, ground: Ground, zones: readonly HandoffZone[]): THREE.BufferGeometry {
+  const P = new Paint(ground);
+  const L = course.data.lanes;
+  const halfW = (s: number) => course.sample(s).w / 2;
+  if (L) {
+    const edge = (j: number) => (s: number) => course.laneLat(0, s, true)! + L.width * j;
+    // each lane's start line across that lane (measured to its edge farthest from Hill 1), a V just behind it
+    for (let k = 0; k < 3; k++) {
+      const s = L.start[k] - LINE / 2;
+      P.across(course, s, edge(k)(s), edge(k + 1)(s));
+      P.vee(course, s - 1.0, course.laneLat(k, s)!);
+    }
+    // lane lines: from behind the first start line to the line across all three that ends them
+    for (let j = 0; j <= 3; j++) P.along(course, L.start[0] - 4, L.end, edge(j));
+    P.across(course, L.end, edge(0)(L.end), edge(3)(L.end));
+  } else {
+    P.across(course, course.start - LINE / 2, -halfW(course.start), halfW(course.start));
+  }
+  // transition zones: per lane (each lane's lines staggered) or across the road; a thin green edge marks the middle
+  // third, where a hand-off is perfect (src/race/handoff.ts gradeHandoff), matching the HUD's green target
   for (const z of zones) {
-    // (past every lane's first line when they're staggered)
-    const s0 = z.a + Math.max(ZONE_TEXT.at, 2 * z.lane + 0.8);
-    const base = pos.length / 3;
-    for (let r = 0; r <= N; r++) {
-      const p = course.sample(s0 + (r / N) * len);
-      const w = Math.min(ZONE_TEXT.w, p.w - 0.8);
-      for (let c = 0; c <= 1; c++) {
-        // left to right as the driver sees it: from the left of travel (+lat) to the right
-        const lat = (0.5 - c) * w;
-        const x = p.x - p.ty * lat, y = p.y + p.tx * lat;
-        pos.push(x, ground(x, y) + 0.06, -y);
-        nrm.push(0, 1, 0);
-        uv.push(c ? rect.u1 : rect.u0, rect.v0 + (rect.v1 - rect.v0) * (r / N));
-        dist.push(ZONE_TEXT.dist);
+    for (const s0 of [z.a, z.b]) {
+      if (z.lane && L) {
+        for (let k = 0; k < 3; k++) {
+          const s = s0 + k * z.lane;
+          P.across(course, s, course.laneLat(k, s, true)!, course.laneLat(k + 1, s, true)!);
+        }
+      } else P.across(course, s0, -halfW(s0), halfW(s0));
+    }
+    const g0 = z.a + z.length / 3, g1 = z.a + (2 * z.length) / 3;
+    if (z.lane && L) {
+      for (let k = 0; k < 3; k++) {
+        const d = k * z.lane;
+        P.along(course, g0 + d, g1 + d, (s) => course.laneLat(k, s, true)! + PERFECT_INSET, PERFECT_W, PERFECT);
+        P.along(course, g0 + d, g1 + d, (s) => course.laneLat(k + 1, s, true)! - PERFECT_INSET, PERFECT_W, PERFECT);
       }
-    }
-    // counter-clockwise seen from above (three.js: +y up)
-    for (let r = 0; r < N; r++) {
-      const i = base + r * 2;
-      idx.push(i, i + 1, i + 3, i, i + 3, i + 2);
+    } else for (const side of [-1, 1]) P.along(course, g0, g1, (s) => side * (halfW(s) - 0.7), PERFECT_W, PERFECT);
+  }
+  // the finish: plain white across the whole road, measured to the edge nearest Hill 5
+  P.across(course, course.finish + LINE / 2, -halfW(course.finish), halfW(course.finish));
+  return P.geometry();
+}
+
+/** "HAND-OFF" just past each zone's first line: in each lane (T12) or across the road (T34, T45). */
+function zoneText(course: Course, zones: readonly HandoffZone[]): GroundText[] {
+  const out: GroundText[] = [];
+  const L = course.data.lanes;
+  for (const z of zones) {
+    const lanes = z.lane && L ? [0, 1, 2] : [-1];
+    for (const k of lanes) {
+      const t = k >= 0 ? ZONE_TEXT_LANE : ZONE_TEXT_ROAD;
+      const s = z.a + (k >= 0 ? k * z.lane : 0) + ZONE_TEXT_AT + t.h / 2;
+      const p = course.sample(s);
+      const lat = k >= 0 ? course.laneLat(k, s)! : 0;
+      out.push({
+        id: `race-${z.id}-${k + 1}`, text: 'HAND-OFF', x: p.x - p.ty * lat, y: p.y + p.tx * lat,
+        heading: compassDeg(p.tx, p.ty), height: t.h, width: Math.min(t.w, p.w - 1), font: 'sans-bold', colour: '#f4f2ec', opacity: 0.92,
+      });
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute('textDist', new THREE.Float32BufferAttribute(dist, 1));
-  g.setIndex(idx);
-  // wound for one handedness: check the first triangle faces up, else flip them all
-  const a = new THREE.Vector3().fromArray(pos, idx[0] * 3), b = new THREE.Vector3().fromArray(pos, idx[1] * 3), c = new THREE.Vector3().fromArray(pos, idx[2] * 3);
-  if (b.sub(a).cross(c.sub(a)).y < 0) {
-    for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
-    g.setIndex(idx);
-  }
-  g.computeBoundingBox();
-  g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, textMaterial());
-  m.name = 'race:handoff-text';
-  m.castShadow = false;
-  m.receiveShadow = true;
-  m.userData.collider = false;
-  m.userData.signText = true;
-  return m;
+  return out;
 }
 
 export function buildMarkers(course: Course, ground: Ground, zones: readonly HandoffZone[] = []): CourseMarkers {
@@ -255,127 +185,21 @@ export function buildMarkers(course: Course, ground: Ground, zones: readonly Han
   const group = new THREE.Group();
   group.name = 'race';
   const hard = landscapeMaterial('object');
-  const structure: THREE.BufferGeometry[] = [];
-  const banners: THREE.BufferGeometry[] = [];
 
-  // gantries: posts just off the road edge, a truss beam, a banner under it
-  const gantry = (s: number, v0: number, v1: number) => {
-    const p = course.sample(s);
-    const off = p.w / 2 + 0.7;
-    const L = [p.x - p.ty * off, p.y + p.tx * off], R = [p.x + p.ty * off, p.y - p.tx * off];
-    const gl = ground(L[0], L[1]), gr = ground(R[0], R[1]);
-    const top = Math.max(gl, gr) + 5.2;
-    for (const [x, y, gz] of [[L[0], L[1], gl], [R[0], R[1], gr]]) {
-      const h = top - gz + 0.25;
-      const post = new THREE.CylinderGeometry(0.11, 0.13, h, 8).translate(x, gz + h / 2, -y);
-      structure.push(coloured(post, STEEL));
-      structure.push(coloured(new THREE.BoxGeometry(0.6, 0.12, 0.6).translate(x, gz + 0.06, -y), STEEL));
-    }
-    const a = new THREE.Vector3(L[0], 0, -L[1]), b = new THREE.Vector3(R[0], 0, -R[1]);
-    const mid = a.clone().add(b).multiplyScalar(0.5);
-    const span = a.distanceTo(b);
-    const beam = new THREE.BoxGeometry(span, 0.32, 0.32);
-    beam.rotateY(Math.atan2(-(b.z - a.z), b.x - a.x));
-    beam.translate(mid.x, top + 0.1, mid.z);
-    structure.push(coloured(beam, STEEL));
-    // inset the banner from the posts
-    const ia = a.clone().lerp(b, 0.03), ib = b.clone().lerp(a, 0.03);
-    banners.push(bannerGeometry(ia, ib, top - 1.25, top - 0.06, v0, v1));
-  };
-  gantry(course.start, 0.5, 1.0);
-  gantry(course.finish, 0.0, 0.5);
-
-  const struct = new THREE.Mesh(mergeGeometries(structure)!, hard);
-  struct.name = 'race:gantries';
-  struct.castShadow = true;
-  struct.receiveShadow = true;
-  struct.userData.shadowMaxDist = 200;
-  group.add(struct);
-
-  const bannerMat = finalizeMaterial(new THREE.MeshStandardMaterial({ map: bannerTexture(), roughness: 0.8, side: THREE.FrontSide }), 'hard');
-  const ban = new THREE.Mesh(mergeGeometries(banners)!, bannerMat);
-  ban.name = 'race:banners';
-  ban.castShadow = true;
-  ban.customDepthMaterial = plainDepth();
-  ban.userData.shadowMaxDist = 200;
-  group.add(ban);
-
-  // painted lines: start (white bar), finish (chequer), and the two lines of each hand-off zone (yellow)
-  const lines = [
-    paintStrip(course, ground, course.start, 0.4, false),
-    paintStrip(course, ground, course.finish, 1.2, true),
-  ];
-  for (const z of zones) {
-    // across the road, or (staggered lines) across each of three lanes, Lane 1 in the middle (the grid's lane order)
-    if (!z.lane) for (const s of [z.a, z.b]) lines.push(paintStrip(course, ground, s, HANDOFF_LINE, false, ZONE_PAINT));
-    else for (let k = 0; k < 3; k++) {
-      const c = [1, 0, 2][k];
-      for (const s of [z.a, z.b]) lines.push(paintStrip(course, ground, s + k * z.lane, HANDOFF_LINE, false, ZONE_PAINT, [c / 3, (c + 1) / 3]));
-    }
-  }
-  const paint = new THREE.Mesh(mergeGeometries(lines)!, hard);
+  const paint = new THREE.Mesh(paintLines(course, ground, zones), hard);
   paint.name = 'race:lines';
   paint.receiveShadow = true;
+  paint.userData.collider = false;
   group.add(paint);
-  // the zones' lettering, painted on the road past the first line: real glyphs from the sign-text atlas
-  const letters = zoneLettering(course, ground, zones);
-  if (letters) group.add(letters);
 
-  // cones at both ends of every checkpoint gate
-  const cones: { m: THREE.Matrix4; c: THREE.Color }[] = [];
-  for (const gt of course.gates) {
-    const p = course.sample(gt.s);
-    for (const side of [-1, 1]) {
-      const off = side * (p.w / 2 + 0.5);
-      cones.push({ m: poseAt(ground, p.x - p.ty * off, p.y + p.tx * off, p.tx, p.ty, 0), c: WHITE });
-    }
-  }
-  const coneGeo = coloured(mergeGeometries([
-    new THREE.ConeGeometry(0.17, 0.62, 10, 1, true).translate(0, 0.33, 0),
-    new THREE.BoxGeometry(0.42, 0.03, 0.42).translate(0, 0.015, 0),
-  ].map((x) => x.toNonIndexed()))!, WHITE);
-  // a white reflective band: recolour the upper-middle cone vertices
-  {
-    const pos = coneGeo.getAttribute('position'), col = coneGeo.getAttribute('color');
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      const c = y > 0.36 && y < 0.48 ? WHITE : y > 0.03 ? CONE : new THREE.Color('#2a2a2a');
-      col.setXYZ(i, c.r, c.g, c.b);
-    }
-  }
-  for (const o of instancedByCell('race:cones', coneGeo, hard, cones, false)) group.add(o);
+  // the zones' lettering: real glyphs, the ground-text program (its own atlas and material)
+  const text = buildGroundText(zoneText(course, zones), ground, 'race-text');
+  group.add(text.group);
 
-  // the Chute: hay bales on the outside of the turn, barriers on the inside
-  const { apex, flag, window0 } = course.data.chute;
-  const turnSign = Math.sign(course.curvature(apex, 10)) || -1; // - = right turn
-  const outer = -turnSign; // outside of a right turn is the left (+lat)
-  const bales: { m: THREE.Matrix4; c: THREE.Color }[] = [];
-  const baleGeo = coloured(new THREE.BoxGeometry(1.0, 0.5, 0.48).translate(0, 0.25, 0), WHITE);
-  const tint = (k: number) => STRAW.clone().offsetHSL(0, 0, ((Math.sin(k * 12.9898) * 43758.5453) % 1) * 0.06);
-  let k = 0;
-  for (let s = Math.max(flag, apex - 70); s <= Math.min(window0, apex + 35); s += 1.05) {
-    const p = course.sample(s);
-    const off = outer * (p.w / 2 + 0.9);
-    const x = p.x - p.ty * off, y = p.y + p.tx * off;
-    bales.push({ m: poseAt(ground, x, y, p.tx, p.ty, 0), c: tint(k++) });
-    if (Math.abs(s - apex) < 22) bales.push({ m: poseAt(ground, x, y, p.tx, p.ty, 0.5), c: tint(k++) });
-  }
-  for (const o of instancedByCell('race:bales', baleGeo, hard, bales, false)) group.add(o);
+  const dressing = buildDressing(course, ground, hard);
+  group.add(dressing.group);
 
-  const barrierGeo = coloured(mergeGeometries([
-    new THREE.BoxGeometry(1.9, 0.75, 0.28).translate(0, 0.42, 0),
-    new THREE.BoxGeometry(1.9, 0.06, 0.5).translate(0, 0.03, 0),
-  ].map((x) => x.toNonIndexed()))!, WHITE);
-  const barriers: { m: THREE.Matrix4; c: THREE.Color }[] = [];
-  let bi = 0;
-  for (let s = apex - 30; s <= apex + 12; s += 2) {
-    const p = course.sample(s);
-    const off = -outer * (p.w / 2 + 0.6);
-    barriers.push({ m: poseAt(ground, p.x - p.ty * off, p.y + p.tx * off, p.tx, p.ty, 0), c: bi++ % 2 ? WHITE : RED });
-  }
-  for (const o of instancedByCell('race:barriers', barrierGeo, hard, barriers, false)) group.add(o);
-
-  group.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
+  group.traverse((o) => { if (o.matrixAutoUpdate) { o.matrixAutoUpdate = false; o.updateMatrix(); } });
   group.updateMatrixWorld(true);
   performance.measure('cm:race-markers', { start: t0, end: performance.now() });
 
@@ -409,21 +233,8 @@ export function buildMarkers(course: Course, ground: Ground, zones: readonly Han
         const m = o as THREE.Mesh;
         if (m.isMesh) m.geometry.dispose();
       });
-      bannerMat.map?.dispose();
-      bannerMat.dispose();
+      dressing.dispose();
       group.removeFromParent();
     },
   };
-}
-
-/**
- * Shadow depth for an opaque textured caster without the texture: three copies `material.map` onto whatever depth
- * material renders a caster, which makes a `uv` depth program that nothing else uses (and that compiled late, the
- * first time the caster came within its shadow distance). This one ignores the map, so the plain depth program
- * every untextured caster already uses draws it.
- */
-function plainDepth(): THREE.MeshDepthMaterial {
-  const m = new THREE.MeshDepthMaterial();
-  Object.defineProperty(m, 'map', { get: () => null, set: () => { /* opaque: the colour never matters to depth */ } });
-  return m;
 }

@@ -44,6 +44,9 @@ try {
     const rc = window.cmusim.race.controller;
     const zones = rc.handoffs.zones;
     const z1 = zones[0];
+    // runs end just into the free roll; Hill 2 is from the zone's end to the release (course.json sections)
+    const sec = (id) => window.cmusim.race.course.data.sections.find((x) => x.id === id);
+    const release = sec('hill2').to, until = Math.ceil(sec('freeroll').from) + 8;
     /** a scripted run: `tap` = W on each footfall, `press(u)` = F at that place in each zone (null: never) */
     const run = ({ tap, pressAt, until }) => {
       let lastK = 0, seen = 0;
@@ -75,7 +78,7 @@ try {
           const bar = c.crew.debug.find((p) => p.mode === 'push');
           if (bar && c.phase === 'racing') { out.paced++; if (bar.stride != null && Math.abs(bar.stride - c.stride.clipPhase) < 1e-6) out.pacedOk++; }
           // up Hill 2: who pushes, and the push
-          if (c.s > z1.b + 2 && c.s < 200) {
+          if (c.s > z1.b + 2 && c.s < release - 6) {
             out.carry.push(bar?.hill ?? null);
             out.pushOnHill2.push(c.handoffs.mul(c.clock() / 1000));
           }
@@ -89,12 +92,12 @@ try {
         carry: [...new Set(out.carry)], pushOnHill2: [...new Set(out.pushOnHill2)], freeroll: res.phases.some((p) => p.id === 'freeroll'),
       };
     };
-    const perfect = run({ tap: true, pressAt: 0.5, until: 215 });
-    const none = run({ tap: false, pressAt: null, until: 215 });
-    const early = run({ tap: true, pressAt: 0.02, until: 160 });
+    const perfect = run({ tap: true, pressAt: 0.5, until });
+    const none = run({ tap: false, pressAt: null, until });
+    const early = run({ tap: true, pressAt: 0.02, until: Math.ceil(z1.b) + 17 });
     // 'auto': the bot's run, as before
     rc.setRhythm('auto');
-    const auto = rc.botTimeTrial({ until: 215 });
+    const auto = rc.botTimeTrial({ until });
     rc.setRhythm('play');
     const split = (r, id) => r.localSplits.find((x) => x.id === id)?.ms;
     return { perfect, none, early, auto: { hill1: Math.round(split(auto, 'hill2') - split(auto, 'start')) / 1000, handoffs: auto.handoffs, effort: auto.rhythm.effort } };

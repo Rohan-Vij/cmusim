@@ -17,6 +17,15 @@ export interface CourseCheckpoint { id: string; name: string; s: number }
  * lines), `lane` = the lines' stagger per lane (m). See src/race/handoff.ts.
  */
 export interface CourseTransition { id: string; from: number; to: number; lane?: number }
+/**
+ * The three painted lanes on Hills 1 and 2 (data/race/RESEARCH.md "Painted markings"): Lane 1 is on the right (the
+ * west curb going south), Lane 3 on the left. `start` = each lane's start line (m along the course: staggered 6 ft
+ * per lane for the right turn onto Schenley Dr), `end` = the single line that ends them, `width` = one lane (m),
+ * `right` = [s, lat] samples of Lane 1's right edge (lat + = left of travel).
+ */
+export interface CourseLanes { start: number[]; end: number; width: number; right: [number, number][] }
+/** a Type III barricade across a closed side street: centre, the compass direction it faces (along the side street), its span (m) */
+export interface CourseClosure { x: number; y: number; heading: number; width: number; s: number; note?: string }
 export interface CourseData {
   name: string;
   /** start -> finish, m */
@@ -32,9 +41,23 @@ export interface CourseData {
   width: number[];
   sections: CourseSection[];
   checkpoints: CourseCheckpoint[];
-  chute: { apex: number; flag: number; window0: number };
+  /**
+   * The Chute: its apex, the flagger callout and Window 0 (m along the course); optional: the flagger's stand, Porter
+   * Hall's Window 1 and the window pitch (Window n = window1 + windowPitch (n - 1)).
+   */
+  chute: { apex: number; flag: number; window0: number; flagger?: number; window1?: number; windowPitch?: number };
   /** the hand-off zones (optional: without them src/race/handoff.ts centres one on each hill-to-hill boundary) */
   transitions?: CourseTransition[];
+  /** the painted lanes and staggered start lines (optional: without them the grid is three abreast behind `start`) */
+  lanes?: CourseLanes;
+  /** the Bigelow monument: the legal (unpainted) end of Hill 2 */
+  bigelow?: { s: number; x: number; y: number; lat: number };
+  /** named spots along the course (m): techFrew, crest, releaseCrosswalk, frewCrosswalk, scaifeDriveway, porterSpine, bakerGable */
+  marks?: Record<string, number>;
+  /** Raceday road closures */
+  closures?: CourseClosure[];
+  /** the Chute's hay-bale walls: [from, to] runs (m) along the left and right curbs */
+  bales?: { left: [number, number][]; right: [number, number][] };
   osmWays?: number[];
   startWgs?: [number, number];
   finishWgs?: [number, number];
@@ -192,12 +215,37 @@ export class Course {
     };
   }
 
-  /** Start-grid slot `lane` (0-based): three abreast behind the start line (centre first), rows 5 m apart. */
+  /**
+   * Lateral offset (m, + = left) of painted lane k's centre (0 = Lane 1, the right-hand one) at s, or of its right
+   * edge with edge = true; null without lane data.
+   */
+  laneLat(k: number, s: number, edge = false): number | null {
+    const L = this.data.lanes;
+    if (!L?.right.length) return null;
+    const r = L.right;
+    let right: number;
+    if (s <= r[0][0]) right = r[0][1];
+    else if (s >= r[r.length - 1][0]) right = r[r.length - 1][1];
+    else {
+      let i = 1;
+      while (r[i][0] < s) i++;
+      const [s0, a] = r[i - 1], [s1, b] = r[i];
+      right = a + ((b - a) * (s - s0)) / (s1 - s0 || 1);
+    }
+    return right + L.width * (k + (edge ? 0 : 0.5));
+  }
+
+  /**
+   * Start-grid slot `lane` (0-based): three abreast, rows 5 m apart. With painted lanes, racer lane 0, 1, 2 takes
+   * Lane 1, 2, 3 (right to left), each just behind its own staggered start line; without, the centre first behind
+   * `start`.
+   */
   gridSlot(lane: number): { x: number; y: number; heading: number; s: number } {
-    const row = Math.floor(lane / 3), col = [1, 0, 2][lane % 3];
-    const s = this.start - 3 - row * 5;
+    const row = Math.floor(lane / 3), k = lane % 3;
+    const L = this.data.lanes;
+    const s = Math.max(0, (L ? L.start[k] ?? this.start : this.start) - 3 - row * 5);
     const p = this.sample(s);
-    const off = (col - 1) * Math.min(2.6, p.w / 3.2);
+    const off = L ? this.laneLat(k, s)! : ([1, 0, 2][k] - 1) * Math.min(2.6, p.w / 3.2);
     return { x: p.x - p.ty * off, y: p.y + p.tx * off, heading: compassDeg(p.tx, p.ty), s };
   }
 }

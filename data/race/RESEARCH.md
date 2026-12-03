@@ -6,6 +6,10 @@ whose index 0 is 30.7 m before today's start) and/or local `(x, y)` (pipeline fr
 signed offset from the centre line, **positive = left** of the direction of travel. All `s` values were computed
 against the current course.json, so they stay valid until the line itself is rebuilt.
 
+**Applied.** `build_course.py` now places the lines from the landmarks below and the rebuilt line starts where Tech
+St does, at the Margaret Morrison St junction, 12.0 m before the old index 0. Add 12.0 to every `s` in this brief to
+get the value in today's course.json (start 18.1, T12 129.3 to 143.1, finish 1394.1).
+
 Scope note: this brief covers geometry and appearance only. Rules are quoted only where they fix a painted line or
 a piece of course furniture.
 

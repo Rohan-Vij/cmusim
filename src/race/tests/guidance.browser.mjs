@@ -156,6 +156,7 @@ try {
     return {
       status: res.status, time: res.time, finishMs: res.finishMs, steps: res.steps, phaseLog: res.phases,
       fired, shownAt, warnings: [...warnings],
+      finishAt: window.cmusim.race.course.finish, rolledTo: res.rolledTo,
       phaseAt: phases.map((p) => ({ id: p.id, title: p.title, at: Math.round(p.at * 10) / 10 })),
       chevrons: { checks: chevChecks, offRoad: offRoad.slice(0, 10), nOff: offRoad.length, cls,
         chuteCorner: { n: onCorner.length, s: [...new Set(onCorner.map((o) => o.s))].sort((a, b) => a - b), cls: [...new Set(onCorner.map((o) => o.cls))] }, maxDz: Math.round(maxDz * 1000) / 1000,
@@ -178,7 +179,7 @@ try {
     if (!(f.s >= p.at + 1 && f.s <= p.at + 1 + 0.6)) misplaced.push({ ...f, boundary: p.at });
   }
   const fin = solo.fired.find((f) => f.title === 'FINISH');
-  check('solo: each callout at its trigger point', misplaced.length === 0 && fin && fin.s >= 1391 - 0.5, { misplaced, finish: fin, fired: solo.fired });
+  check('solo: each callout at its trigger point', misplaced.length === 0 && fin && fin.s >= solo.finishAt - 0.5, { misplaced, finish: fin, fired: solo.fired });
   const durations = Object.fromEntries(Object.entries(solo.shownAt).map(([k, v]) => [k, Math.round(((v.last - v.first + 1) / 60) * 100) / 100]));
   check('solo: each callout stays up about 1.5-2 s (FINISH longer)', Object.entries(durations).every(([k, d]) => k === 'FINISH' || k === 'START' || (d >= 1.5 && d <= 2.0)), { durations });
   check('solo: no warning on a clean run', solo.warnings.length === 0, { warnings: solo.warnings });

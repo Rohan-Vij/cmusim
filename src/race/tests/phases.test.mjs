@@ -109,3 +109,40 @@ test('chevrons follow the line inside the kerb-free corridor', async () => {
   for (let s = course.start; s <= course.finish; s += 1) minW = Math.min(minW, course.sample(s).w);
   assert.ok(CHEVRON_HALF_WIDTH < minW / 2, `inside the narrowest road (${minW} m)`);
 });
+
+test('rollout marks: Porter Hall windows, then the stairs', async () => {
+  const { rolloutMark } = await import('../phases.ts');
+  const { window0, window1, windowPitch } = course.data.chute;
+  assert.equal(rolloutMark(course, window0 - 1), null, 'before Window 0');
+  assert.equal(rolloutMark(course, window0), 'Window 0');
+  assert.equal(rolloutMark(course, window1 + 0.1), 'Window 1');
+  // the brief's Window 4 and Window 7 (data/race/RESEARCH.md "Section 5"), on a line whose start was at 6.0
+  const brief = (v) => v - 6.0 + course.start;
+  assert.equal(rolloutMark(course, brief(1009.0) + 0.3), 'Window 4');
+  assert.equal(rolloutMark(course, brief(1019.8) + 0.3), 'Window 7');
+  assert.equal(rolloutMark(course, window1 + windowPitch * 10 + 0.1), 'Window 11');
+  assert.equal(rolloutMark(course, course.data.marks.porterSpine), 'the stairs');
+  assert.equal(rolloutMark(course, course.data.marks.porterSpine + 20), null);
+});
+
+test('lanes: three 7 ft lanes, Lane 1 on the right, staggered starts, the grid behind its own lines', () => {
+  const L = course.data.lanes;
+  assert.equal(L.start.length, 3);
+  for (let k = 1; k < 3; k++) assert.ok(Math.abs(L.start[k] - L.start[k - 1] - 1.83) < 0.06, 'staggered 6 ft');
+  assert.equal(L.start[0], course.start);
+  // the lanes fit the road on Tech St: Lane 1's right edge 6 ft 6 in from the right curb
+  const s0 = course.start + 20, w = course.sample(s0).w;
+  assert.ok(Math.abs(course.laneLat(0, s0, true) - (-w / 2 + 1.98)) < 0.02);
+  assert.ok(course.laneLat(3, s0, true) <= w / 2 + 1e-6, 'Lane 3 inside the road');
+  const gates = course.gates;
+  assert.equal(gates[0].id, 'start');
+  for (let k = 0; k < 6; k++) {
+    const g = course.gridSlot(k), lane = k % 3;
+    const p = course.project(g.x, g.y);
+    assert.ok(g.s < L.start[lane] && g.s > L.start[lane] - 15, `slot ${k} behind its line`);
+    assert.ok(Math.abs(p.lat - course.laneLat(lane, g.s)) < 0.05, `slot ${k} in Lane ${lane + 1}`);
+    // every grid slot is behind the start gate (it's crossed after the go)
+    assert.ok(g.s < gates[0].s, `slot ${k} behind the start gate`);
+  }
+  assert.ok(course.laneLat(0, course.start) < course.laneLat(2, course.start), 'Lane 1 right of Lane 3');
+});

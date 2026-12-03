@@ -44,6 +44,21 @@ export function chuteTurnIn(course: Course): number {
   return s;
 }
 
+/**
+ * Where a rollout got to, in the club's terms (data/race/RESEARCH.md "Section 5"): Porter Hall's windows along Frew
+ * St, Window n at `chute.window1` + `chute.windowPitch` (n - 1), Window 0 the driveway edge before them; past the
+ * west wing's 11 bays, "the stairs" (the spine's front stair, `marks.porterSpine` ± 6 m). Null before Window 0,
+ * beyond the stairs, or without the window data.
+ */
+export function rolloutMark(course: Course, s: number): string | null {
+  const { window0, window1, windowPitch = 3.6 } = course.data.chute;
+  if (window1 == null || s < window0) return null;
+  const n = Math.max(0, Math.floor((s - window1) / windowPitch) + 1);
+  if (n <= 11) return `Window ${n}`;
+  const stairs = course.data.marks?.porterSpine;
+  return stairs != null && Math.abs(s - stairs) <= 6 ? 'the stairs' : null;
+}
+
 /** The phase list for a course, in race order. */
 export function racePhases(course: Course): RacePhase[] {
   const sec = (id: string) => course.data.sections.find((x) => x.id === id);

@@ -9,8 +9,8 @@ race server key (`server/keys/race.mjs`) and the tests (`server/keys/race.test.m
 - About 0.84 mi (1,352 m) of public roads through and behind campus, run clockwise around Flagstaff Hill; about
   85 ft of climbing, net +24 ft start to finish. Roughly half is pushed uphill by five pushers in relay, the other
   half is the freeroll, where the prone driver steers alone at up to ~40 mph.
-- **Start**: Tech St at the bottom of Hill 1, by the Margaret Morrison rotunda (the club's overview names the
-  Margaret Morrison St / Tech St intersection). Buggies start stationary.
+- **Start**: Tech St at the bottom of Hill 1, just past the Margaret Morrison St zebra crossing by the Highmark
+  Center, three staggered lane lines. Buggies start stationary.
 - **Hill 1** (365 ft, +27 ft, Rule 5.3.2): up Tech St to the stop sign at the top, where it meets Frew St.
 - **Hill 2** (211 ft, net 0, Rule 5.3.3): over the crest at the top of Tech St and down Schenley Dr to the monument;
   the pusher lets go around the Schenley Dr crosswalk.
@@ -40,11 +40,25 @@ west side, right at the Chute onto Frew St and east along Porter, Baker and Hunt
   radius where the road allows it (the Chute becomes an 18 m arc instead of OSM's single junction node), two
   Chaikin passes, resampled every 2 m. The tightest remaining bend is the Tech St / Schenley Dr T at the top of Hill
   2 (about 7 m, taken at pushing speed).
-- **Section boundaries** come from the published lengths, anchored on landmarks read off the OSM footprints:
-  the top of Tech St (OSM node at the Frew St junction) fixes Hill 1 (start = 365 ft before it) and Hill 2; the
-  Porter / Baker transition on Frew St (x = -20) fixes Hill 3's end (Hill 3 starts 223 ft before it, Hill 4 and
-  Hill 5 follow at their published lengths, which puts the finish in front of CFA); Window 0 is the Porter / Scaife
-  driveway (x = -121); the Chute's apex is the Schenley Dr / Frew St node and its flagger is placed 80 m before it.
+- **Section boundaries** are the rulebook's painted lines, each measured from its building landmark
+  (`RESEARCH.md` "Course corrections"; the builder's constants): Hill 1 ends 14 ft 5 in past the Hall of the Arts'
+  SE stair tower and the start (Lane 1) is 365 ft before that; Hill 3 ends 60 ft east of Porter Hall's spine door;
+  Hill 4 ends 60 ft west of Baker Hall's east gable; the finish is 19 ft 6 in west of the Hall of the Arts' tower
+  block. A 45 ft transition zone follows each of those three hill ends (`transitions`: t12, t34, t45), and the next
+  hill starts at its second line, so the hills don't meet: the pushers push through the zone (src/race/handoff.ts).
+  Hill 2 runs to the usual release at the Schenley Dr ladder crosswalk (the legal zone goes on to the Bigelow
+  monument, `bigelow`, unpainted). Hill 3's section starts at Window 11, a "latest pickup"; the real pickup is
+  wherever the rollout stops. Window 0 is the Porter / Scaife driveway edge (x = -121) and Window n is
+  `chute.window1` + 3.6 (n - 1); the Chute's apex is the Schenley Dr / Frew St node, its flagger callout 80 m before
+  it and the flagger's stand (`chute.flagger`) 53 m before it.
+- **Lanes**: three 7 ft lanes on Hills 1 and 2 (`lanes`), Lane 1 on the right, starting on lines staggered 6 ft per
+  lane (Lane 3 furthest along: the outside of the right turn onto Schenley Dr) and ending on one line 58 ft before the
+  gravel path to Circuit Rd. `lanes.right` is Lane 1's right edge: 6 ft 6 in from the right curb on Tech St, 4 ft
+  halfway between Frew St and Schenley Dr, 8 ft on Schenley Dr. The start checkpoint is Lane 3's start line, so every
+  lane's buggy crosses it after the go; the grid puts racer lanes 0, 1, 2 in Lanes 1, 2, 3 behind their own lines.
+- **Run-in**: the line starts at the Margaret Morrison St junction, where Tech St begins, 18 m before the start.
+- **Raceday**: `closures` (Type III barricades across the side streets the rules close) and `marks` (the crosswalks,
+  junctions and landmarks the course dressing hangs on, src/race/dressing.ts).
 - **Width**: the pipeline's road width of the nearest route way (`public/data/streets.json`), at least 6 m.
 - **Height**: bilinear from the USGS 3DEP 0.5 m OPR DEM tiles (2024). The runtime drapes everything on the
   terrain with `heightAt()`; `z` in the file is for checks and Node tests.
@@ -53,28 +67,30 @@ west side, right at the Chute onto Frew St and east along Porter, Baker and Hunt
 
 The in-race callouts (`src/race/phases.ts`) use these boundaries as they are: `sections` hill1..hill5 and
 freeroll (`from`), `chute.flag` (CHUTE AHEAD), `chute.window0` (ROLLOUT). Two are derived: the Chute's turn-in,
-where the centre line starts bending into `chute.apex` (curvature over 1/100 m): s = 849, 19 m before the apex;
-and FINAL PUSH, 60 m before the finish line (s = 1331, with the finish gantry in plain view). START (Hill 1) is
-called at the go signal; FINISH, DNF and DSQ come from the race state.
+where the centre line starts bending into `chute.apex` (curvature over 1/100 m): s = 861, 19 m before the apex;
+and FINAL PUSH, 60 m before the finish line (s = 1334). START (Hill 1) is called at the go signal; FINISH, DNF and
+DSQ come from the race state.
 
 ## Check against the published figures
 
 | | built | published |
 |---|---|---|
-| start to finish | 1,360 m (0.845 mi) | 0.84 mi = 1,352 m |
-| Hill 1 | 111.3 m, +6.3 m | 365 ft = 111.3 m, +27 ft = +8.2 m |
-| Hill 2 | 64.3 m, -1.3 m | 211 ft = 64.3 m, net 0 |
-| Hill 3 | 68.0 m, +4.9 m | 223 ft, +20 ft = +6.1 m |
-| Hill 4 | 123.1 m, +4.5 m | 404 ft, +20 ft = +6.1 m |
-| Hill 5 | 165.8 m, +2.5 m | 544 ft, +9 ft = +2.7 m |
-| freeroll: end of Hill 2 to the Chute's apex / to Window 0 | -17.7 m / -13.4 m | net -52 ft = -15.8 m |
-| net start to finish | +6.2 m | +24 ft = +7.3 m |
+| start (Lane 1) to finish | 1,376 m (0.855 mi) | 0.84 mi = 1,352 m |
+| Hill 1 | 111.3 m, +6.1 m | 365 ft = 111.3 m, +27 ft = +8.2 m |
+| Hill 2 (T12 to the release) | 75.6 m, -0.7 m | 211 ft = 64.3 m, net 0 |
+| Hill 3 (Window 0 to its line) | 68.7 m, +5.2 m | 223 ft = 68.0 m, +20 ft = +6.1 m |
+| Hill 4 | 124.1 m, +5.5 m | 404 ft = 123.1 m, +20 ft = +6.1 m |
+| Hill 5 | 163.9 m, +2.4 m | 544 ft = 165.8 m, +9 ft = +2.7 m |
+| freeroll: the release to the Chute's apex / to Window 0 | -17.6 m / -13.3 m | net -52 ft = -15.8 m |
+| net start to finish | +7.3 m | +24 ft = +7.3 m |
 | lowest point | at the Chute (-213, -453) | "the chute is at the very bottom of the descent" |
 
 The DEM is bare earth with the road surface, so hill gains come out 1-2 m under the club's numbers (which are
-probably rounded from survey or GPS profiles); lengths match by construction for the hills and to 0.6 % overall.
+probably rounded from survey or GPS profiles). The hills' lengths come out within 2 m of the published ones from
+the landmarks alone; the course is 1.8 % long because the freeroll is measured on the road's centre line, not a
+racing line.
 
-A bot on the stand-in buggy runs it in 2:18.95 over the course profile (`server/keys/race.test.mjs`) and 2:20.3 on the
+A bot on the stand-in buggy runs it in 2:20.31 over the course profile (`server/keys/race.test.mjs`) and 2:16.8 on the
 app's terrain (`race.botTimeTrial()`), with a top speed of 36 mph and about 25 mph through the Chute; real records
 are a little over 2:00, typical heats 2:10-2:40. The terrain under the centre line matches the course's DEM heights
 to 2 cm.
