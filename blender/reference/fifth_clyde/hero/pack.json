@@ -1,0 +1,90 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_clyde.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_clyde.glb",
+ "inputKb": 1871.6,
+ "kb": 496.2,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 16228,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickLightGrey",
+  "MAT_FinRust",
+  "MAT_Glass",
+  "MAT_GreenRoof",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 89,
+  "meshes": 89,
+  "primitives": 194,
+  "tris": 16228,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_FIFTH_CLYDE": {
+   "role": "collider",
+   "tris": 13671,
+   "primitives": 1
+  },
+  "SHADOW_FIFTH_CLYDE": {
+   "role": "shadow",
+   "tris": 433,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Carnegie Mellon University"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "Carnegie Mellon University"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 64,
+  "punched": 516
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 16228,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 16228,
+   "was": 16228,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FIFTH_CLYDE",
+   "value": 433,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FIFTH_CLYDE",
+   "value": 13671,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

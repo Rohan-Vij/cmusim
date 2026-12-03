@@ -1,0 +1,170 @@
+{
+ "cells_compared": 706,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.13,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.798,
+ "iou_osm": 0.8782,
+ "iou_lidar_tolerant": 0.8982,
+ "cells_lidar_only_beyond_1m": 209,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -52.0,
+   277.0
+  ],
+  [
+   -48.0,
+   269.0
+  ],
+  [
+   -46.0,
+   258.0
+  ],
+  [
+   -31.0,
+   286.0
+  ],
+  [
+   -26.0,
+   291.0
+  ],
+  [
+   -6.0,
+   304.0
+  ],
+  [
+   -5.0,
+   309.0
+  ],
+  [
+   -4.0,
+   302.0
+  ],
+  [
+   -3.0,
+   279.0
+  ],
+  [
+   -3.0,
+   301.0
+  ],
+  [
+   -2.0,
+   281.0
+  ],
+  [
+   -1.0,
+   270.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 28.37,
+ "dsm_max_in_footprint": 28.53,
+ "worst_cells": [
+  [
+   -14.0,
+   308.0,
+   24.75,
+   28.06
+  ],
+  [
+   -22.0,
+   309.0,
+   24.75,
+   27.9
+  ],
+  [
+   -10.0,
+   271.0,
+   24.86,
+   25.75
+  ],
+  [
+   -11.0,
+   271.0,
+   24.86,
+   25.61
+  ],
+  [
+   -13.0,
+   276.0,
+   24.62,
+   24.96
+  ],
+  [
+   -20.0,
+   275.0,
+   24.62,
+   24.96
+  ],
+  [
+   -21.0,
+   275.0,
+   24.62,
+   24.95
+  ],
+  [
+   -10.0,
+   276.0,
+   24.62,
+   24.95
+  ],
+  [
+   -22.0,
+   275.0,
+   24.62,
+   24.95
+  ],
+  [
+   -11.0,
+   276.0,
+   24.62,
+   24.94
+  ],
+  [
+   -12.0,
+   276.0,
+   24.62,
+   24.92
+  ],
+  [
+   -14.0,
+   276.0,
+   24.62,
+   24.92
+  ],
+  [
+   -44.0,
+   272.0,
+   24.62,
+   24.91
+  ],
+  [
+   -9.0,
+   273.0,
+   24.62,
+   24.9
+  ],
+  [
+   -19.0,
+   271.0,
+   24.86,
+   25.13
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\fifth_clyde\\ref.json",
+ "iou_waiver": "209 lidar-only cells, all vegetation: 124 the Clyde St columnar street trees (66 multi-return, 31 crown tops 4-9.6 m over grade, 15 low crowns, 12 DSM-only), 48 courtyard plaza trees and planting, 23 small trees in the W/SW plaza (scattered returns 6.0-7.7, no flat layer), 9 Fifth Ave street trees, 5 N; 0 model-only cells (src/iou_cells.py, src/treecheck.py, renders/review/audit.py)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8982 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "fifth_clyde",
+ "command": "verify"
+}

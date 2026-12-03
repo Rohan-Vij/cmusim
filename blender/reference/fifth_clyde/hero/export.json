@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_clyde.raw.glb",
+ "objects": 91,
+ "triangles": 16252,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_FIFTH_CLYDE": {
+   "name": "SHADOW_FIFTH_CLYDE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 16,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 440,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "tris": 440,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_CLYDE": {
+   "name": "COLLIDER_FIFTH_CLYDE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 91,
+   "usedObjects": 91,
+   "boxedObjects": 0,
+   "parts": 904,
+   "reliefParts": 408,
+   "droppedFaces": 1239,
+   "trisAfterRelief": 13678,
+   "smallObjects": "relief-dropped",
+   "planarTris": 13678,
+   "tris": 13678,
+   "ok": true
+  }
+ },
+ "kb": 1871.6,
+ "ok": true,
+ "slug": "fifth_clyde",
+ "command": "export"
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "fifth_clyde",
+  "osm": "way/1007453778",
+  "name": "Fifth and Clyde Residence Hall",
+  "model": "models/fifth_clyde.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.1
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-ave-south-front",
+      "x": -25.9,
+      "y": 241.0,
+      "heading": 354,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "fifth-clyde-corner-entrance",
+      "x": 6.4,
+      "y": 244.3,
+      "heading": 337,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "sw-plaza-west-face",
+      "x": -60.8,
+      "y": 253.3,
+      "heading": 60,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8982,
+    "roofMedian": 0.03,
+    "tris": 16228,
+    "calls": 7,
+    "kb": 496.2,
+    "iouWaiver": "209 lidar-only cells, all vegetation: 124 the Clyde St columnar street trees (66 multi-return, 31 crown tops 4-9.6 m over grade, 15 low crowns, 12 DSM-only), 48 courtyard plaza trees and planting, 23 small trees in the W/SW plaza (scattered returns 6.0-7.7, no flat layer), 9 Fifth Ave street trees, 5 N; 0 model-only cells (src/iou_cells.py, src/treecheck.py, renders/review/audit.py)"
+  },
+  "sources": [
+    "https://www.cmu.edu/cdfd/buildings/fifth-clyde/index.html",
+    "https://www.cmu.edu/housing/our-communities/residences/fifth-clyde.html",
+    "https://ltlarchitects.com/carnegie-mellon-university",
+    "https://aiapgh.org/design-pittsburgh-entries/fifth-clyde-residence-hall-and-neighborhood-commons/",
+    "https://www.cmu.edu/news/stories/archives/2023/march/ansys-hall-and-fifth-clyde-residence-hall-earn-building-excellence-awards"
+  ],
+  "note": "LTL Architects residence hall (4735 Fifth Ave, opened 2021): six storeys in a C open to the W, grey blend brick on the street faces with corbelled window surrounds and rust-red jamb reveals, light metal panel on the W end and courtyard faces, two-storey glazed lounges with rust-red fins, and a metal-panel roof cap that overhangs everything (deeply at the W end, the SE corner and the courtyard side). The SW lobby and the Clyde St entrance (recessed storefront under a canopy, in a metal-panel slot between the S bar and the E wing) both carry 'Carnegie Mellon University' fascia lettering. Massing and roof from the lidar (roof median 0.03 m); facades from Street View. The courtyard faces and the S lobby's E end are partly assumed. At integrate: run uv run --project pipeline python pipeline/tree_hero_clash.py --hero fifth_clyde --fix, then uv run python build_landscape.py in pipeline/, re-check to 0 unresolved and commit public/data/trees.json with the hero (expect the Clyde St columnar street trees 1-4 m off the E wall and the courtyard plaza trees). Site items for a landscape spec: the ramp and planter walls up to the Clyde St entrance, the raised planters and benches along Fifth Ave and the SW plaza."
+}
