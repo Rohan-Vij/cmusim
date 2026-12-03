@@ -799,6 +799,44 @@ void main() {
   gl_FragColor = vec4( c, 1.0 );
 }`;
 
+const _wAxis = new THREE.Vector3(), _wU = new THREE.Vector3(), _wV = new THREE.Vector3(), _wP = new THREE.Vector3(), _wX = new THREE.Vector3(1, 0, 0);
+
+/**
+ * A string-light strand wound round the segment a -> b by hand (world space; radius r0 -> r1 m): bulbs about every
+ * `spacing` m, about `pitch` m climbed per turn. The pitch wanders turn to turn, the strand sits a little off the
+ * bark here and there, the bulb spacing varies, and on a limb (`sag` m) it droops below the wood between wraps.
+ * Shared by the full trees and the low preset's (src/landscape/treeLow.ts).
+ */
+export function windStrand(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, pitch: number, spacing: number,
+  phase: number, add: (p: THREE.Vector3) => void, rand: () => number, sag = 0) {
+  const axis = _wAxis.subVectors(b, a);
+  const len = axis.length();
+  if (len < 0.05) return;
+  axis.divideScalar(len);
+  const u = _wU.crossVectors(axis, Math.abs(axis.y) < 0.9 ? UP : _wX).normalize();
+  const v = _wV.crossVectors(axis, u);
+  let s = 0, ang = phase, turnPitch = pitch * (0.65 + rand() * 0.7), lastTurn = phase;
+  while (s <= len) {
+    const rad = (r0 + (r1 - r0) * (s / len)) * (1 + (rand() - 0.35) * 0.3);
+    const p = _wP.copy(a).addScaledVector(axis, s).addScaledVector(u, Math.cos(ang) * rad).addScaledVector(v, Math.sin(ang) * rad);
+    if (sag > 0) p.y -= sag * Math.max(0, -Math.sin(ang)) * (0.5 + rand());
+    add(p);
+    // each new turn gets its own pitch: wound by hand, not on a lathe
+    if (ang - lastTurn > Math.PI * 2) { lastTurn = ang; turnPitch = pitch * (0.65 + rand() * 0.7); }
+    const step = spacing * (0.8 + rand() * 0.4);
+    const perTurn = Math.hypot(2 * Math.PI * Math.max(rad, 0.01), turnPitch);
+    ang += (step / perTurn) * Math.PI * 2;
+    s += (step / perTurn) * turnPitch;
+  }
+}
+
+/** one bulb's colour (pushed to `out`): mini bulbs aren't matched, a spread of brightness, a few dim duds, a warm/cool drift */
+export function bulbColour(colour: THREE.Color, rand: () => number, out: number[]) {
+  const k = rand() < 0.06 ? 0.25 + rand() * 0.25 : 0.6 + rand() * 0.55;
+  const warm = 0.94 + rand() * 0.1;
+  out.push(colour.r * k, colour.g * k * warm, colour.b * k * (0.85 + rand() * 0.25) * warm);
+}
+
 /**
  * Collects bulbs for every lit tree, in world space, and builds ONE THREE.Points ('trees:lights'): a few
  * thousand vertices, one draw call, never a shadow caster (C2), additive, fading in with uNight (by day the
@@ -814,7 +852,6 @@ class StringLights {
   private readonly seed: number[] = [];
   private readonly pools = new Map<string, { x: number; y: number; z: number; n: number }>();
   private readonly tmp = new THREE.Vector3();
-  private readonly axis = new THREE.Vector3();
 
   addTree(t: Tree, form: TreeForm, arch: Archetype, m: THREE.Matrix4, r: number, h: number, lit: TreeLights) {
     const rand = rng(hashStr(t.id + 'lights') + 0.123);
@@ -825,12 +862,8 @@ class StringLights {
     const tr = TRUNK[form];
     const unit = (x: number, y: number, z: number, out: THREE.Vector3) => out.set(x, y, z).applyMatrix4(m);
     const add = (p: THREE.Vector3) => {
-      // mini bulbs aren't matched: a spread of brightness, a few dim or near-dead ones, a slight warm/cool drift
-      const dud = rand() < 0.06;
-      const k = dud ? 0.25 + rand() * 0.25 : 0.6 + rand() * 0.55;
-      const warm = 0.94 + rand() * 0.1;
       this.pos.push(p.x, p.y, p.z);
-      this.col.push(colour.r * k, colour.g * k * warm, colour.b * k * (0.85 + rand() * 0.25) * warm);
+      bulbColour(colour, rand, this.col);
       this.seed.push(rand());
       this.count++;
     };
@@ -886,35 +919,10 @@ class StringLights {
     }
   }
 
-  /**
-   * bulbs about every `spacing` m along a hand-wound helix (radius r0 -> r1, about `pitch` m per turn) around the
-   * segment a -> b: the pitch wanders turn to turn, the strand sits a little off the bark here and there, the
-   * spacing between bulbs varies, and on limbs (`sag` m) the strand droops under the branch between wraps
-   */
+  /** a hand-wound strand round a -> b (windStrand) */
   private helix(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, pitch: number, spacing: number, phase: number,
     add: (p: THREE.Vector3) => void, rand: () => number, sag = 0) {
-    const axis = this.axis.subVectors(b, a);
-    const len = axis.length();
-    if (len < 0.05) return;
-    axis.divideScalar(len);
-    const u = new THREE.Vector3().crossVectors(axis, Math.abs(axis.y) < 0.9 ? UP : new THREE.Vector3(1, 0, 0)).normalize();
-    const v = new THREE.Vector3().crossVectors(axis, u);
-    const p = new THREE.Vector3();
-    let s = 0, ang = phase, turnPitch = pitch, lastTurn = 0;
-    while (s <= len) {
-      const rad = (r0 + (r1 - r0) * (s / len)) * (1 + (rand() - 0.35) * 0.3);
-      p.copy(a).addScaledVector(axis, s).addScaledVector(u, Math.cos(ang) * rad).addScaledVector(v, Math.sin(ang) * rad);
-      // on a limb the strand hangs below the wood between wraps (lowest under the branch)
-      if (sag > 0) p.y -= sag * Math.max(0, -Math.sin(ang)) * (0.5 + rand());
-      add(p);
-      // each new turn gets its own pitch: wound by hand, not on a lathe
-      if (ang - lastTurn > Math.PI * 2) { lastTurn = ang; turnPitch = pitch * (0.65 + rand() * 0.7); }
-      // advance about `spacing` along the strand, split between going round and climbing
-      const step = spacing * (0.8 + rand() * 0.4);
-      const perTurn = Math.hypot(2 * Math.PI * Math.max(rad, 0.01), turnPitch);
-      ang += (step / perTurn) * Math.PI * 2;
-      s += (step / perTurn) * turnPitch;
-    }
+    windStrand(a, b, r0, r1, pitch, spacing, phase, add, rand, sag);
   }
 
   build(): THREE.Points | null {

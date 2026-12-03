@@ -5,7 +5,7 @@ import { loadCanopy, type CanopyShells } from './canopy';
 import { impostorUniforms } from './impostors';
 import { bareSegments, bareStrokes, finish, hullRadius, solidCrown, solidMesh, solidTrunk, type Hull } from './solidTrees';
 import { TreeShadows, type CasterKind } from './treeShadows';
-import { TRUNK, type ChunkLOD, type TreeItem, type TreeSet } from './trees';
+import { bulbColour, TRUNK, windStrand, type ChunkLOD, type TreeItem, type TreeSet } from './trees';
 
 /**
  * Cheap trees for the low preset (and near-only tree shadows at low + medium), its own chunk: src/landscape.ts
@@ -136,7 +136,7 @@ export async function installTreeLow(set: TreeSet, quality: string) {
   let lowLights: THREE.BufferGeometry | null = null;
   const buildLowLights = () => {
     const pos: number[] = [], col: number[] = [], seed: number[] = [];
-    const m = new THREE.Matrix4(), p = new THREE.Vector3(), ax = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3();
+    const m = new THREE.Matrix4(), p = new THREE.Vector3();
     for (const items of inner.cells.values()) for (const it of items) {
       const lit = it.t.lights;
       if (!lit) continue;
@@ -147,40 +147,41 @@ export async function installTreeLow(set: TreeSet, quality: string) {
       lowMatrix(it, m);
       const r = Math.hypot(m.elements[0], m.elements[1], m.elements[2]), h = it.t.h;
       const add = (q: THREE.Vector3) => {
-        const k = 0.85 + rand() * 0.3;
         pos.push(q.x, q.y, q.z);
-        col.push(colour.r * k, colour.g * k, colour.b * k * (0.9 + rand() * 0.2));
+        bulbColour(colour, rand, col);
         seed.push(rand());
       };
-      /** bulbs every `sp` m along a helix of radius rr (m) round the unit-space segment a -> b */
-      const helix = (a: THREE.Vector3, b: THREE.Vector3, rr: number, pitch: number, sp: number) => {
-        const A = a.clone().applyMatrix4(m), B = b.clone().applyMatrix4(m);
-        const len = ax.subVectors(B, A).length();
-        if (len < 0.05) return;
-        ax.divideScalar(len);
-        u.crossVectors(ax, Math.abs(ax.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize();
-        v.crossVectors(ax, u);
-        const turn = Math.hypot(2 * Math.PI * rr, pitch);
-        for (let s = 0, ang = rand() * 6.28; s <= len; s += (sp / turn) * pitch, ang += (sp / turn) * Math.PI * 2) {
-          add(p.copy(A).addScaledVector(ax, s).addScaledVector(u, Math.cos(ang) * rr).addScaledVector(v, Math.sin(ang) * rr));
-        }
-      };
+      const A = new THREE.Vector3(), B = new THREE.Vector3();
+      /** a hand-wound strand (trees.ts windStrand) round the unit-space segment a -> b, radius rr0 -> rr1 m */
+      const helix = (a: THREE.Vector3, b: THREE.Vector3, rr0: number, rr1: number, pitch: number, sp: number, sag = 0) =>
+        windStrand(A.copy(a).applyMatrix4(m), B.copy(b).applyMatrix4(m), rr0, rr1, pitch, sp, rand() * 6.28, add, rand, sag);
       const kind = kindOf(it), form = kind.slice(2) as TreeForm;
       if (kind[0] === 'b') {
-        for (const [a, b, r0] of bareSegments(form, inner.arch(`${form}:0`).strands)) helix(a, b, r0 * r * 1.5 + 0.03, 0.28 / density, 0.14 / density);
+        // the trunk and main limbs as the low tree draws them: an open, uneven wrap up the trunk, looser along the
+        // limbs (drooping between wraps, some left bare, some not run out to the tip)
+        const segs = bareSegments(form, inner.arch(`${form}:0`).strands), tr = TRUNK[form].trunkR;
+        segs.forEach(([a, b, r0, r1], i) => {
+          const trunk = i === 0 || r0 >= tr * 0.6 * 1.15;
+          if (!trunk && rand() > 0.85) return;
+          const end = trunk ? b : a.clone().lerp(b, 0.75 + rand() * 0.25);
+          helix(a, end, r0 * r * 1.35 + 0.03, r1 * r * 1.35 + 0.025, (trunk ? 0.26 + rand() * 0.16 : 0.32 + rand() * 0.2) / density,
+            (trunk ? 0.15 : 0.17) / density, trunk ? 0 : 0.04);
+        });
         continue;
       }
       const hull = solidGeo(kind).userData.hull as Hull;
       // trunk up to the crown, then two strands spiralling over the crown's surface (not underneath)
-      helix(new THREE.Vector3(0, Math.max(0.03, 0.35 / h), 0), new THREE.Vector3(0, hull.y0 + hull.dy * 0.5, 0),
-        TRUNK[form].trunkR * r * 1.3 + 0.02, 0.3 / density, 0.13 / density);
+      const tR = TRUNK[form].trunkR * r * 1.3 + 0.02;
+      helix(new THREE.Vector3(0, Math.max(0.03, 0.35 / h), 0), new THREE.Vector3(0, hull.y0 + hull.dy * 0.5, 0), tR, tR,
+        (0.26 + rand() * 0.16) / density, 0.15 / density);
       const ya = hull.y0 + hull.dy * 0.7, yb = hull.y1 - hull.dy * 0.25;
       const turns = Math.max(3, Math.round(((yb - ya) * h) / 0.8));
       const around = 2 * Math.PI * r * 0.7;
       const steps = Math.round((turns * around) / (0.24 / density));
       for (const phase of [0, Math.PI]) for (let i = 0; i <= steps; i++) {
         const f = i / steps, ang = f * turns * Math.PI * 2 + phase, y = ya + f * (yb - ya);
-        const rad = hullRadius(hull, y, ang) * 1.05 + 0.06 / r;
+        if (rand() < 0.04) continue; // a gap where the strand tucks into the crown
+        const rad = hullRadius(hull, y, ang) * (1.02 + rand() * 0.06) + 0.06 / r;
         add(p.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad).applyMatrix4(m));
       }
     }
