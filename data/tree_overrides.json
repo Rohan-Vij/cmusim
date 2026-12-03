@@ -1156,6 +1156,16 @@
    "id": "t2155",
    "r": 5.8,
    "note": "hero clash with greek_house_27630262 (auto --fix): crown-graze: solid geometry 0.8 m into the 7.8 m crown (nearest 7.1 m from the trunk, at 4-10 m); crown shrunk"
+  },
+  {
+   "id": "t2152",
+   "heroClash": "trunk-inside,trunk-in-wall,crown-graze",
+   "note": "hero clash with greek_house_27630242, kept: a real tree on the planted terrace at Devon Rd level (G u 347.1, v 125.3, 2.9 m inside the S retaining wall; NOTES.md: trees and shrubs grow on the terrace, crowns to 34-40; top 30.8). Its lidar ground (22.24) is the 1 m DEM smear of the S retaining wall, so the trunk base sits inside the solid terrace volume and the trunk comes out of the lawn top (23.68), which renders correctly; the 0.8 m crown graze is the terrace S wall coping."
+  },
+  {
+   "id": "t2156",
+   "remove": true,
+   "note": "hero clash with greek_house_27630242: trunk-inside (solid terrace at its SW corner, G u 338.6, v 124.8) and crown-deep (solid geometry 0.1 m from the trunk at 1-5 m). Not a terrace tree: lidar ground 20.67 is the lot-side smear of the S retaining wall and its top (26.1) sits just under the brick pier M_Pier_SE (u 337.0-338.6, v 126.0-127.3, top 26.75; pier returns 26.2-26.9) 1.2 m away, so these are returns off the pier / terrace corner block, now modelled; removed."
   }
  ]
 }

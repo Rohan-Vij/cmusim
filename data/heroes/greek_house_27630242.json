@@ -1,0 +1,96 @@
+{
+  "slug": "greek_house_27630242",
+  "osm": "way/27630242",
+  "name": "5035 Forbes Ave Garages (Greek Quad)",
+  "model": "models/greek_house_27630242.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "court-mouth-morewood-pl",
+      "x": 334.8,
+      "y": 3.4,
+      "heading": 114,
+      "pitch": 4,
+      "alt": 0
+    },
+    {
+      "name": "court-e-end",
+      "x": 347.4,
+      "y": -2.7,
+      "heading": 114,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "lot-s-of-s-bar",
+      "x": 349,
+      "y": -28.6,
+      "heading": 85,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.365,
+    "roofMedian": 0.03,
+    "tris": 4550,
+    "calls": 6,
+    "kb": 160.9,
+    "iouWaiver": "Not a building-sized volume: a one-storey garage court whose E arm is an earth terrace at grade (DEM 23.7) and whose N bar roof is at grade on the hill, so most of the OSM outline is ground to the IoU check; about 620 of the ~630 lidar-only cells are tree / shrub crowns (median z spread 6.6 m, median top 34.3 m) over the terrace, the N bar roof and the ring around the outline, the rest are a shrub at the S bar's NW corner and DSM smear. Roof residual median 0.03 m. The 5 model-only cells are the N bar's S fascia (raw points 23.05-23.37) where the DEM is smeared up to ~21 by the bermed roof."
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/greek-housing/greek-quad.html"
+  ],
+  "terrainPatchNeeded": [
+    {
+      "id": "greek_house_27630242_court",
+      "note": "5035 Forbes Ave garage court (Greek Quad, off Morewood Pl): flat asphalt court at 19.65-19.75 between the two garage bars (grid G -24.2 deg, u 311.0-341.25, v 133.65-146.9, 1 m into both bars and the terrace, so the one-cell step hides inside them). The 1 m DEM smears the bermed N bar into a ridge (20.5-20.75 on its court face) that buries the bottom 0.3-1.0 m of its doors.",
+      "mode": "min",
+      "z": 19.75,
+      "polygon": [
+        [
+          338.46,
+          -5.58
+        ],
+        [
+          366.05,
+          -17.98
+        ],
+        [
+          371.48,
+          -5.9
+        ],
+        [
+          343.89,
+          6.5
+        ]
+      ]
+    },
+    {
+      "id": "greek_house_27630242_terrace",
+      "note": "5035 Forbes Ave garage court: keep the terrain just under the model's terrace lawn top (23.68), inside its retaining walls (u 337.6-350.4, v 123.1-148.4); the DEM is smeared up by the shrubs and coplanar elsewhere, so it pokes through and z-fights.",
+      "mode": "min",
+      "z": 23.55,
+      "polygon": [
+        [
+          358.39,
+          -26.11
+        ],
+        [
+          370.07,
+          -31.36
+        ],
+        [
+          380.44,
+          -8.28
+        ],
+        [
+          368.76,
+          -3.03
+        ]
+      ]
+    }
+  ],
+  "note": "Hand-built hero model from blender/greek_house_27630242.blend (collection GREEK_HOUSE_27630242; scripts in blender/reference/greek_house_27630242/src/: massing.py, facades.py), lidar-verified, replaces the procedural mesh. Not a chapter house: a one-storey red-brick garage court labelled \"5035\" (Google Maps \"5035 Forbes Ave\"), no signage naming it; CMU ownership is inferred from its place inside the Greek Quad, not from a document. Two flat-roofed garage bars face each other across a paved court that opens W onto Morewood Pl, with cream raised-panel sectional garage doors, cream steel man-doors and a cream precast fascia band; the court's E end is a brick base with doors under a cast-concrete retaining wall holding a planted terrace at Devon Rd level (black picket fence on its edge), with a tall brick pier at the terrace's SW corner. The N bar is dug into the hill. Street View (Nov 2020) confirms the N bar's door rhythm, the E two thirds of the S bar, the court E end and the blank S / W faces. Assumed (no imagery): the W third of the S bar's court face (planter shrub), the 5th door of the court E end (behind the dumpster) and the buried N face of the N bar. metrics: iou waived (most of the outline is an at-grade terrace and a bermed roof; ~620 of 630 lidar-only cells are tree crowns); roof median 0.03 m, p95 0.08 m; the 5 model-only cells are the real N fascia over DEM smear. SHADOW 208 tris, COLLIDER 3,646 tris. The terrace-edge fence is detail only (no collider-only objects in the kit), so a player can step off the terrace into the court. Open items for integrate: copy both terrainPatchNeeded entries into data/terrain_patches.json and rebuild the terrain (without them the smeared DEM buries the N bar's court doors and z-fights with the terrace lawn); run pipeline/tree_hero_clash.py --hero greek_house_27630242 --fix (keep the terrace trees and the planter shrubs at the court mouth; remove only crowns whose trunk is inside a bar), then build_landscape.py, re-check and commit the tree fix. Dumpsters, planters and the terrace hedge belong to landscape."
+}

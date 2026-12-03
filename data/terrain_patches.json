@@ -21,6 +21,20 @@
       "mode": "set",
       "z": 13.0,
       "polygon": [[155.28, -68.71], [161.17, -70.29], [161.48, -69.13], [162.74, -69.47], [164.04, -64.64], [156.89, -62.72]]
+    },
+    {
+      "id": "greek_house_27630242_court",
+      "note": "5035 Forbes Ave garage court (Greek Quad, off Morewood Pl): flat asphalt court at 19.65-19.75 between the two garage bars (grid G -24.2 deg, u 311.0-341.25, v 133.65-146.9, 1 m into both bars and the terrace, so the one-cell step hides inside them). The 1 m DEM smears the bermed N bar into a ridge (20.5-20.75 on its court face) that buries the bottom 0.3-1.0 m of its doors.",
+      "mode": "min",
+      "z": 19.75,
+      "polygon": [[338.46, -5.58], [366.05, -17.98], [371.48, -5.9], [343.89, 6.5]]
+    },
+    {
+      "id": "greek_house_27630242_terrace",
+      "note": "5035 Forbes Ave garage court: keep the terrain just under the model's terrace lawn top (23.68), inside its retaining walls (u 337.6-350.4, v 123.1-148.4); the DEM is smeared up by the shrubs and coplanar elsewhere, so it pokes through and z-fights.",
+      "mode": "min",
+      "z": 23.55,
+      "polygon": [[358.39, -26.11], [370.07, -31.36], [380.44, -8.28], [368.76, -3.03]]
     }
   ]
 }

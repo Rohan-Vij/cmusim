@@ -1,0 +1,192 @@
+{
+ "cells_compared": 74,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.08,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.262,
+ "iou_osm": 0.25,
+ "iou_lidar_tolerant": 0.365,
+ "cells_lidar_only_beyond_1m": 630,
+ "cells_model_only_beyond_1m": 5,
+ "lidar_only_sample_xy": [
+  [
+   338.0,
+   -18.0
+  ],
+  [
+   350.0,
+   17.0
+  ],
+  [
+   357.0,
+   4.0
+  ],
+  [
+   361.0,
+   1.0
+  ],
+  [
+   364.0,
+   4.0
+  ],
+  [
+   367.0,
+   -25.0
+  ],
+  [
+   369.0,
+   -19.0
+  ],
+  [
+   371.0,
+   2.0
+  ],
+  [
+   374.0,
+   -27.0
+  ],
+  [
+   376.0,
+   -8.0
+  ],
+  [
+   379.0,
+   -10.0
+  ],
+  [
+   382.0,
+   -2.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   350.0,
+   3.0
+  ],
+  [
+   352.0,
+   2.0
+  ],
+  [
+   354.0,
+   1.0
+  ],
+  [
+   356.0,
+   0.0
+  ],
+  [
+   365.0,
+   -4.0
+  ]
+ ],
+ "model_max_z": 26.77,
+ "dsm_max_in_footprint": 36.53,
+ "worst_cells": [
+  [
+   347.0,
+   -10.0,
+   22.85,
+   22.96
+  ],
+  [
+   349.0,
+   -11.0,
+   22.85,
+   22.95
+  ],
+  [
+   356.0,
+   -14.0,
+   22.85,
+   22.94
+  ],
+  [
+   351.0,
+   -12.0,
+   22.85,
+   22.93
+  ],
+  [
+   342.0,
+   -8.0,
+   22.85,
+   22.92
+  ],
+  [
+   360.0,
+   -16.0,
+   22.85,
+   22.91
+  ],
+  [
+   358.0,
+   -15.0,
+   22.85,
+   22.91
+  ],
+  [
+   349.0,
+   -13.0,
+   22.85,
+   22.9
+  ],
+  [
+   342.0,
+   -10.0,
+   22.85,
+   22.9
+  ],
+  [
+   359.0,
+   -16.0,
+   22.85,
+   22.9
+  ],
+  [
+   359.0,
+   -17.0,
+   22.85,
+   22.9
+  ],
+  [
+   355.0,
+   -14.0,
+   22.85,
+   22.9
+  ],
+  [
+   349.0,
+   -14.0,
+   22.85,
+   22.9
+  ],
+  [
+   348.0,
+   -11.0,
+   22.85,
+   22.9
+  ],
+  [
+   341.0,
+   -9.0,
+   22.85,
+   22.9
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\greek_house_27630242\\ref.json",
+ "iou_waiver": "Not a building-sized volume: a one-storey garage court whose E arm is an earth terrace at grade (DEM 23.7) and whose N bar roof is at grade on the hill, so most of the OSM outline is ground to the IoU check; about 620 of the ~630 lidar-only cells are tree / shrub crowns (median z spread 6.6 m, median top 34.3 m) over the terrace, the N bar roof and the ring around the outline, the rest are a shrub at the S bar's NW corner and DSM smear. Roof residual median 0.03 m. The 5 model-only cells are the N bar's S fascia (raw points 23.05-23.37) where the DEM is smeared up to ~21 by the bermed roof.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.365 (>= 0.97)",
+  "cells_model_only_beyond_1m 5 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "greek_house_27630242",
+ "command": "verify"
+}
