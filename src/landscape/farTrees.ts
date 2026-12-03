@@ -102,6 +102,7 @@ export function installFarTrees(set: TreeSet): FarTreeBlock[] {
     im.receiveShadow = true;
     im.frustumCulled = true;
     im.userData.lodLevel = 2;
+    im.userData.treeIds = parts.flatMap((p) => (p.userData.treeIds as string[] | undefined) ?? []);
     im.matrixAutoUpdate = false;
     const block = new FarTreeBlock(cells, im);
     block.name = `trees:block:${key}`;

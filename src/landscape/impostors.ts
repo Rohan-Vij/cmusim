@@ -35,6 +35,8 @@ export const impostorUniforms = {
   uImpFade: { value: new THREE.Vector2(0, 0) },
   /** twig haze colour (the 3D crowns' bare-twig colour) */
   uImpTwig: { value: new THREE.Color('#776a5e') },
+  /** 1 at low (src/landscape/treeLow.ts): crowns solid (no noise), bare (aLeaf < .35) ones a twig haze, like its solid trees */
+  uImpSolid: { value: 0 },
 };
 
 let sharedMaterial: THREE.MeshStandardMaterial | null = null;
@@ -125,7 +127,7 @@ float t=(-b-sqrt(q))/a;vec3 h=o+r*t;
 iH=cameraPosition+(iW-cameraPosition)*t;
 iNV=normalize((viewMatrix*vec4(normalize(mat3(iN0,iN1,iN2)*h),0)).xyz);
 iS=.6+.45*(h.y/${CROWN_R}*.5+.5);
-if(iP.z<.95&&lsNoise3(h*2.6+iP.w)>mix(-.1,.86,iP.z)){
+if(uImpSolid>.5?iP.z<.35:iP.z<.95&&lsNoise3(h*2.6+iP.w)>mix(-.1,.86,iP.z)){
 if(iD>.15+.4*sqrt(max((b*b/a-c)/${R2},0.)))discard;
 iT=true;
 }
@@ -147,7 +149,7 @@ export function impostorMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <common>', `#include <common>\nattribute vec3 aImp;attribute float aLeaf;${VARY}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_BODY}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform mat4 projectionMatrix;uniform vec2 uImpFade;uniform vec3 uImpTwig;${VARY}${GLSL_NOISE}`)
+      .replace('#include <common>', `#include <common>\nuniform mat4 projectionMatrix;uniform vec2 uImpFade;uniform vec3 uImpTwig;uniform float uImpSolid;${VARY}${GLSL_NOISE}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FRAG_BEGIN}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=iT?uImpTwig:diffuseColor.rgb*iS;')
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=iNV;');

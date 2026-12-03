@@ -25,14 +25,15 @@ data/overrides.json     → public/models/*.glb                                 
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
   `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
-  `pipeline/build_trees.py`, `pipeline/build_landscape.py` and `pipeline/build_bridges.py`. Shared modules:
+  `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
+  final trees) and `pipeline/build_bridges.py`. Shared modules:
   `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
   `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
   `pipeline/fetch_osm.py`, `pipeline/fetch_lidar.py`. Tools: `pipeline/export_reference.py` (hero reference),
   `pipeline/landscape_context.py` (landscaping context packs and lat/lon ↔ local conversion).
   Outputs: `public/data/meta.json`, `public/data/terrain.bin`, `public/data/buildings.json`,
   `public/data/ground.json`, `public/data/streets.json`, `public/data/trees.json`,
-  `public/data/landscape.json`, `public/data/bridges.json`, plus `data/qa_report.md`. Generated files are
+  `public/data/landscape.json`, `public/data/bridges.json`, `public/data/canopy.json`, plus `data/qa_report.md`. Generated files are
   committed only by the step that owns them (see "Integration checklist").
 - **Runtime** (`src/`) builds the scene from those files. Each module owns one kind of content and talks to
   the others through `src/env.ts`, `window` events and `userData` flags (the frozen contracts below).
@@ -163,6 +164,19 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   `setVegetationFlight()` (hooked to `player.fly` in `src/main.ts`): below ultra the plant scatter and the grass
   ring are skipped while the camera is > 25 m above the terrain or flying > 4 m up. Low has no plants or grass ring.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs).
+- `src/landscape/treeLow.ts`: cheap trees at low and near-only tree shadows at low / medium, its own chunk (`src/landscape.ts`
+  imports it after `buildTrees()`; `src/main.ts` awaits `land.ready` before freezing and the warm-up). At low each cell's
+  LOD0 + LOD1 become solid crowns (`ChunkLOD.solid`): `src/landscape/solidTrees.ts` builds one opaque ~140-triangle hull per
+  crown form (the silhouette of the form's LOD0 leaf blobs) with its trunk, or a few solid branch strokes for leaf-off
+  trees, one program (`cm-tree-solid`: baked vertex AO × the seasonal instance colour, per-instance bark `aBark` where
+  `aTrunk` = 1), no discard, one InstancedMesh per kind per cell; impostors take their solid look (`uImpSolid`).
+  `src/landscape/canopy.ts` loads `public/data/canopy.json` (built by `pipeline/build_canopy.py` from the lidar canopy height
+  model: closed canopy at least 25 m from any path, road or building) and draws each wood as one lumpy shell with seasonal
+  colour and a fake-AO skirt; the trees under a shell leave the solid crowns, the impostors and the far blocks.
+  `src/landscape/treeShadows.ts` (`TreeShadows`): at low and medium the cells' tree meshes stop casting; trees within 30 m
+  of the camera cast through shadow-only proxies on layer 3 (refilled as the camera moves), every other tree gets a soft
+  ground blob pushed away from the sun, fading with sun elevation and intensity (one instanced draw for the whole map,
+  a C3 exception like the string lights). high / ultra are untouched.
 - `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),
   its own chunk, requested when `objects.ts` loads. `objects.ts` instances the brackets (and the post a banner brings
@@ -561,7 +575,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the low tree module (`src/landscape/treeLow.ts`), the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
