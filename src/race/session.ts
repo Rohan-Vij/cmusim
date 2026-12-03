@@ -8,7 +8,7 @@ import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
 import { PhaseTracker, racePhases, type RacePhase } from './phases';
 import { HANDOFF_KEY, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
-import { BotDriver, PUSHER, pusherForce, pusherOn, type BuggyInput } from './physics';
+import { BotDriver, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
 import { PusherCrew, type CrewFrame } from './pushers';
 import { DEFAULT_EFFORT, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock } from './rhythm';
 
@@ -159,6 +159,8 @@ export class RaceController {
   private hoCalloutAt = -1e9;
   /** the run's first hand-off callout has been shown */
   private hoTold = false;
+  /** the rollout's pusher has met the buggy after the Chute (physics.ts rolloutPickup) */
+  private picked = false;
 
   constructor(private readonly app: RaceApp, course: Course, opts: RaceOptions = {}) {
     this.course = course;
@@ -385,6 +387,7 @@ export class RaceController {
     this.hoShowUntil = -1;
     this.hoCalloutAt = -1e9;
     this.hoTold = false;
+    this.picked = false;
   }
 
   /** The racer times the strides and calls the hand-offs (not 'auto', and not a plain bot run). */
@@ -622,7 +625,9 @@ export class RaceController {
     const t0 = this.course.sample(prog);
     const backwards = !!before && this.phase === 'racing' && before.fx * t0.tx + before.fy * t0.ty < WRONG_DOT;
     // the rule the push force follows (with the launch off the line); the drawn pushers follow it too
-    const pushing = this.phase === 'racing' && !backwards && (prog < this.course.start + 1 || pusherOn(this.course, prog, before?.v ?? 0));
+    // the rollout's pusher, once they have the buggy, keeps it (no letting go each time it's back over 3 m/s)
+    if (this.phase === 'racing' && !this.picked && rolloutPickup(this.course, prog, before?.v ?? 0)) this.picked = true;
+    const pushing = this.phase === 'racing' && !backwards && (prog < this.course.start + 1 || pusherOn(this.course, prog, before?.v ?? 0, this.picked));
     // the racer's part: the stride (always run: the drawn pusher runs to it), its timing and the hand-offs
     const manual = this.phase === 'racing' && this.manualPush;
     const tS = this.clock() / 1000;
@@ -630,14 +635,14 @@ export class RaceController {
     const effort = manual ? this.rhythm.effort : DEFAULT_EFFORT, mul = manual ? this.handoffs.mul(tS) : 1;
     if (this.mock && this.phase !== 'grid') {
       const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog, effort, mul);
-      if (this.bot && manual) inp.push = pusherForce(this.course, prog, before?.v ?? 0, effort, mul);
+      if (this.bot && manual) inp.push = pusherForce(this.course, prog, before?.v ?? 0, effort, mul, this.picked);
       // the Hill 1 pushers launch the buggy from the line
       if (prog < this.course.start + 1) inp.push = Math.max(inp.push, PUSHER.force);
       if (this.phase === 'done' || backwards) inp.push = 0;
       if (this.phase === 'done') inp.brake = Math.max(inp.brake, 0.6);
       this.mock.step(dt, inp);
     } else if (this.buggy && this.phase === 'racing') {
-      this.buggy.push?.(backwards ? 0 : prog < this.course.start + 1 ? PUSHER.force : pusherForce(this.course, prog, before?.v ?? 0, effort, mul));
+      this.buggy.push?.(backwards ? 0 : prog < this.course.start + 1 ? PUSHER.force : pusherForce(this.course, prog, before?.v ?? 0, effort, mul, this.picked));
     }
     const cur = this.pose();
     if (!cur) return;
@@ -785,7 +790,7 @@ export class RaceController {
     this.steer += Math.max(-rate * dt, Math.min(rate * dt, want / (1 + v / 14) - this.steer));
     const brake = k.has('KeyS') || k.has('ArrowDown') || k.has('Space') ? 1 : 0;
     // compass heading turns clockwise: steer right (+) = heading increases
-    return { steer: this.steer, brake, push: pusherForce(this.course, s, v, effort, mul) };
+    return { steer: this.steer, brake, push: pusherForce(this.course, s, v, effort, mul, this.picked) };
   }
 
   private chaseCamera(dt: number) {
@@ -908,6 +913,7 @@ export class RaceController {
     this.tracker.seek(s);
     if (opts.announce && this.tracker.index > 0) this.tracker.index--;
     this.handoffs.seek(s);
+    this.picked = false;
     this.hoShowUntil = -1;
     this.pendingStart = null;
     this.goFlash = 0;

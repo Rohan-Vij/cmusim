@@ -103,9 +103,14 @@ export const PUSHER = { speed: 8.2, force: 420 };
  * the default, the bots' and remote racers'): it scales the force and, gently, the speed the pusher can run the
  * buggy up to. `mul` scales the result (a hand-off's boost, fumble or tired pusher: src/race/handoff.ts).
  */
-export function pusherForce(course: Course, s: number, v: number, effort = 1, mul = 1): number {
-  if (!pusherOn(course, s, v)) return 0;
+export function pusherForce(course: Course, s: number, v: number, effort = 1, mul = 1, picked = false): number {
+  if (!pusherOn(course, s, v, picked)) return 0;
   return pushAt(v, effort) * mul;
+}
+
+/** Has the rollout's pusher met the buggy at s, v (past the Chute and slowed under 3 m/s)? Latch it for pusherOn's `picked`. */
+export function rolloutPickup(course: Course, s: number, v: number): boolean {
+  return s > course.data.chute.apex + 10 && v < 3;
 }
 
 /** the push of a pusher with the bar at speed v and `effort` (N); effort 1 is the classic push */
@@ -117,10 +122,12 @@ export function pushAt(v: number, effort = 1): number {
 /**
  * Is a pusher on the buggy at `s` (m along the course) and speed `v`: a 'push' section or a transition zone, or the rollout (a buggy
  * slowing on Frew St after the Chute is met by the Hill 3 pusher running down to it). pusherForce's rule without the
- * speed cap; the drawn pushers (src/race/pushers.ts) follow the same rule.
+ * speed cap; the drawn pushers (src/race/pushers.ts) follow the same rule. `picked`: the Hill 3 pusher already has
+ * the buggy in the rollout (the caller latches it: rolloutPickup), so they keep pushing once it's back over 3 m/s
+ * instead of letting go and grabbing again every few metres.
  */
-export function pusherOn(course: Course, s: number, v: number): boolean {
-  if (s > course.data.chute.apex + 10 && v < 3) return true;
+export function pusherOn(course: Course, s: number, v: number, picked = false): boolean {
+  if (s > course.data.chute.apex + 10 && (picked || v < 3)) return true;
   const sec = course.sectionAt(s);
   // (and all through a hand-off transition zone, also where it lies between the two hills' sections)
   return (!!sec && sec.kind === 'push') || course.transitionAt(s) !== null;
@@ -132,6 +139,8 @@ export function pusherOn(course: Course, s: number, v: number): boolean {
  */
 export class BotDriver {
   s = -1;
+  /** the rollout's pusher has the buggy (rolloutPickup) */
+  picked = false;
   private readonly tmp: CourseSample = { x: 0, y: 0, z: 0, tx: 0, ty: 0, w: 0, s: 0 };
 
   private readonly course: Course;
@@ -166,7 +175,9 @@ export class BotDriver {
       const vNeed = Math.sqrt(vmax * vmax + 2 * b.p.brake * 0.7 * d);
       if (b.v > vNeed) { brake = Math.max(brake, Math.min(1, (b.v - vNeed) / 2 + 0.4)); }
     }
-    return { steer, brake, push: pusherForce(c, this.s, b.v) };
+    // the rollout's pusher keeps the buggy once they have it (as the racer's: session.ts)
+    if (!this.picked && rolloutPickup(c, this.s, b.v)) this.picked = true;
+    return { steer, brake, push: pusherForce(c, this.s, b.v, 1, 1, this.picked) };
   }
 }
 
