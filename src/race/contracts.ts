@@ -37,6 +37,10 @@ export interface BuggyHandle {
   push?(newtons: number): void;
   /** move to a pose (start gate placement) */
   place?(at: THREE.Vector3, heading: number): void;
+  /** world position of the push bar's handle, where the drawn pusher's hands go (src/race/pushers.ts) */
+  pushBar?(out: THREE.Vector3): THREE.Vector3;
+  /** 0..1, eased by the race: how far the chase camera pulls back and up to frame the pusher behind the buggy */
+  pushView?(k: number): void;
   dispose?(): void;
 }
 

@@ -27,6 +27,19 @@ export type CameraView = 'chase' | 'driver';
 const CHASE_BACK = 3.6;
 const CHASE_UP = 1.0;
 const LOOK_AHEAD = 2.5;
+/**
+ * Pushed (race mode, `pushView` = 1): pulled back and up over the pusher running bent at the tail, so the pusher and
+ * the buggy are both in frame, looking at a point a little nearer and higher. A wall that pulls the camera in closer
+ * than PUSH_CLEAR (m behind the buggy's middle, past the pusher) lifts it by the shortfall instead, so it rises over
+ * the pusher rather than into them (src/race/pushers.ts also hides a pusher the camera ends up inside).
+ */
+const PUSH_BACK = 6.0;
+const PUSH_UP = 3.0;
+/** and a little off to the side: a three-quarter view shows the pusher's arms on the bar, not just their back */
+const PUSH_SIDE = 1.0;
+const PUSH_LOOK_AHEAD = 1.4;
+const PUSH_LOOK_UP = 0.45;
+const PUSH_CLEAR = 3.4;
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
 const _c = new THREE.Vector3();
@@ -40,6 +53,8 @@ export class DriveMode implements MovementMode {
   readonly ownsCamera = true;
   target: DriveTarget | null = null;
   view: CameraView = 'chase';
+  /** 0..1: the pushed chase framing (set every frame by race mode, eased; 0 = the normal chase camera) */
+  pushView = 0;
   /** the world the buggy steps in (the BuggySystem sets one with curbs and the other buggies); else built from the context */
   world: BuggyWorld | null = null;
   /** leave on ModeInput.interact (rising edge); the BuggySystem turns this off when its own E key listener runs */
@@ -159,19 +174,27 @@ export class DriveMode implements MovementMode {
     this.camYaw += wrap(target - this.camYaw) * (1 - Math.exp(-6 * dt));
     this.camY += (body.pos.y - this.camY) * (1 - Math.exp(-8 * dt));
     const s = Math.sin(this.camYaw), c = Math.cos(this.camYaw);
+    const k = clamp(this.pushView, 0, 1);
+    const back = CHASE_BACK + (PUSH_BACK - CHASE_BACK) * k, up = CHASE_UP + (PUSH_UP - CHASE_UP) * k;
     // pivot over the buggy, camera behind it
     const pivot = _a.set(body.pos.x, this.camY + 0.6, body.pos.z);
-    const want = _b.set(body.pos.x + s * CHASE_BACK, this.camY + CHASE_UP, body.pos.z + c * CHASE_BACK);
+    const side = PUSH_SIDE * k;
+    // (to the left, where the pusher's arms on the bar show; the next hill's pusher runs up on the far side, the right,
+    // and the one letting go drops back on this side, under the raised camera: src/race/pushers.ts)
+    const want = _b.set(body.pos.x + s * back + c * side, this.camY + up, body.pos.z + c * back - s * side);
     const dir = _c.subVectors(want, pivot);
     const dist = dir.length();
     dir.divideScalar(dist);
     const hit = world.raycast?.(pivot, dir, dist + 0.3);
     const d = hit ? Math.max(0.6, hit.distance - 0.3) : dist;
     want.copy(pivot).addScaledVector(dir, d);
+    // pushed and pulled in by a wall: rise over the pusher rather than into them
+    if (k > 0 && d < dist) want.y += k * Math.max(0, PUSH_CLEAR - d * Math.hypot(dir.x, dir.z)) * 0.9;
     want.y = Math.max(want.y, world.heightAt(want.x, want.z) + 0.3);
     cam.position.copy(want);
     const fs = Math.sin(body.yaw), fc = Math.cos(body.yaw);
-    _c.set(body.pos.x - fs * LOOK_AHEAD, body.pos.y + 0.35, body.pos.z - fc * LOOK_AHEAD);
+    const ahead = LOOK_AHEAD + (PUSH_LOOK_AHEAD - LOOK_AHEAD) * k;
+    _c.set(body.pos.x - fs * ahead, body.pos.y + 0.35 + (PUSH_LOOK_UP - 0.35) * k, body.pos.z - fc * ahead);
     cam.up.copy(UP);
     cam.lookAt(_c);
     this.settleYaw(cam);

@@ -99,11 +99,19 @@ export class BuggySim {
 export const PUSHER = { speed: 8.2, force: 420 };
 
 export function pusherForce(course: Course, s: number, v: number): number {
-  const sec = course.sectionAt(s);
-  // the rollout: a buggy slowing on Frew St after the Chute is met by the Hill 3 pusher running down to it
-  const rollout = s > course.data.chute.apex + 10 && v < 3;
-  if (!rollout && (!sec || sec.kind !== 'push')) return 0;
+  if (!pusherOn(course, s, v)) return 0;
   return Math.max(0, Math.min(PUSHER.force, (PUSHER.speed - v) * 260));
+}
+
+/**
+ * Is a pusher on the buggy at `s` (m along the course) and speed `v`: a 'push' section, or the rollout (a buggy
+ * slowing on Frew St after the Chute is met by the Hill 3 pusher running down to it). pusherForce's rule without the
+ * speed cap; the drawn pushers (src/race/pushers.ts) follow the same rule.
+ */
+export function pusherOn(course: Course, s: number, v: number): boolean {
+  if (s > course.data.chute.apex + 10 && v < 3) return true;
+  const sec = course.sectionAt(s);
+  return !!sec && sec.kind === 'push';
 }
 
 /**

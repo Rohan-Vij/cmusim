@@ -100,7 +100,14 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
     const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG)!;
     const body = h.body;
     const state = { position: body.pos, velocity: new THREE.Vector3(), speed: 0 };
-    const release = () => { if (buggies.exitLock === raceLock && (!buggies.driving || buggies.driving === h)) buggies.exitLock = null; };
+    const release = () => {
+      if (buggies.exitLock === raceLock && (!buggies.driving || buggies.driving === h)) buggies.exitLock = null;
+      if (!buggies.driving || buggies.driving === h) buggies.mode.pushView = 0;
+    };
+    // the push bar's handle in the body frame (blender/vehicles/build_buggies.py build_pushbar: a post 0.24 m long
+    // leaning back 18° from the shell top at 0.9 of the length, 4 cm aft; the handle across its top)
+    const sp = h.body.spec, sec = sp.section(0.9), lean = 18 * DEG;
+    const bar = new THREE.Vector3(0, sec.zc + sec.up - 0.01 + 0.235 * Math.cos(lean), sp.length * 0.4 + 0.04 + 0.235 * Math.sin(lean));
     return {
       object: h.visual.root,
       getState: () => { state.speed = Math.abs(body.v); body.velocity(state.velocity); return state; },
@@ -114,6 +121,8 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
       hold: (on) => { body.held = on; if (!on) body.wake(); },
       // the pushers push a driven buggy only, never an empty one
       push: (n) => { body.pushForce = buggies.driving === h ? n : 0; },
+      pushBar: (out) => out.copy(bar).applyQuaternion(body.quaternion).add(body.pos),
+      pushView: (k) => { if (buggies.driving === h) buggies.mode.pushView = k; },
       dispose: () => { release(); h.remove(); },
     };
   };

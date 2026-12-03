@@ -7,7 +7,8 @@ import { RaceHud, type Callout, type SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
 import { PhaseTracker, racePhases, type RacePhase } from './phases';
-import { BotDriver, PUSHER, pusherForce, type BuggyInput } from './physics';
+import { BotDriver, PUSHER, pusherForce, pusherOn, type BuggyInput } from './physics';
+import { PusherCrew, type CrewFrame } from './pushers';
 
 /**
  * RaceController: joins the shared 'race' state (or the offline store), puts the local player in a buggy on the
@@ -21,6 +22,10 @@ import { BotDriver, PUSHER, pusherForce, type BuggyInput } from './physics';
  * and the lit next gate on the road (src/race/guide.ts), an off-course / wrong-way warning (with hysteresis; the
  * pushers don't push a buggy going the wrong way), and the course on the minimap and full map through the minimap's
  * setCourse (found as window.cmusim.minimap once it installs; outside a race only a faint line on the full map).
+ *
+ * The pushers are drawn (src/race/pushers.ts) for the local racer: whenever the push force applies, a hoodie avatar has
+ * the push bar, with the hand-offs between hills; while one does, the chase camera eases back and up over them
+ * (`pushView`, passed to the buggy's camera through BuggyHandle.pushView, or used by the stand-in's chase camera here).
  */
 
 /** Off course: this far beyond the road edge (m) for WARN_ON s; cleared back within WARN_OFF_NEAR m for WARN_OFF s. */
@@ -29,6 +34,8 @@ const OFF_COURSE = 5, WARN_OFF_NEAR = 2.5;
 const WRONG_DOT = -0.35, RIGHT_DOT = 0.2;
 const WARN_ON = 0.6, WARN_OFF = 0.4;
 const CALLOUT_MS = 1800;
+/** the chase camera eases to and from the pushed framing at this rate (1/s) */
+const PUSH_VIEW_RATE = 2.2;
 
 export interface RaceApp {
   scene: THREE.Scene;
@@ -106,6 +113,12 @@ export class RaceController {
   private map: { setCourse(c: MapCourse | null): void } | null = null;
   private mapKey = '';
   private mapLine: Float32Array | null = null;
+  /** the drawn pushers behind the local racer's buggy (src/race/pushers.ts) */
+  readonly crew: PusherCrew;
+  /** 0..1: the chase camera's pushed framing (pulled back and up over the pusher), eased */
+  pushView = 0;
+  private readonly barV = new THREE.Vector3();
+  private readonly crewFrame: CrewFrame;
 
   constructor(private readonly app: RaceApp, course: Course, opts: RaceOptions = {}) {
     this.course = course;
@@ -123,6 +136,10 @@ export class RaceController {
       leave: () => this.leave(),
       close: () => this.closeLobby(),
     });
+    this.crew = new PusherCrew(course, (x, y) => app.terrain.heightAt(x, y), app.camera);
+    this.crewFrame = { active: true, push: false, racing: false, s: 0, lat: 0, v: 0, fx: 0, fy: 1, bar: this.barV, camera: app.camera.position };
+    app.scene.add(this.crew.group);
+    void this.crew.load();
     this.attach();
     const key = opts.key ?? 'KeyR';
     addEventListener('keydown', (e) => {
@@ -375,6 +392,9 @@ export class RaceController {
   private endRun() {
     if (this.phase === 'idle') return;
     const pos = this.pose();
+    this.crew.reset();
+    this.pushView = 0;
+    this.buggy?.pushView?.(0);
     this.disposeBuggy();
     const p = this.app.player;
     if (pos && p?.spawn) {
@@ -485,6 +505,8 @@ export class RaceController {
     // the pushers don't push a buggy pointed back down the course (at once: their push would drive it the wrong way)
     const t0 = this.course.sample(prog);
     const backwards = !!before && this.phase === 'racing' && before.fx * t0.tx + before.fy * t0.ty < WRONG_DOT;
+    // the rule the push force follows (with the launch off the line); the drawn pushers follow it too
+    const pushing = this.phase === 'racing' && !backwards && (prog < this.course.start + 1 || pusherOn(this.course, prog, before?.v ?? 0));
     if (this.mock && this.phase !== 'grid') {
       const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog);
       // the Hill 1 pushers launch the buggy from the line
@@ -518,6 +540,17 @@ export class RaceController {
       }
     }
     this.prev = { x: cur.x, y: cur.y };
+
+    // the pushers: Hill 1's at the bar on the grid, then whoever the push rule says, hand-offs and all
+    const bar = this.buggy?.pushBar?.(this.barV) ?? this.barV.set(cur.x - cur.fx * 1.25, this.app.terrain.heightAt(cur.x, cur.y) + 0.62, -(cur.y - cur.fy * 1.25));
+    const cf = this.crewFrame;
+    cf.push = this.phase === 'grid' || pushing;
+    cf.racing = this.phase === 'racing' && !backwards;
+    cf.s = this.s; cf.lat = pr.lat; cf.v = cur.v; cf.fx = cur.fx; cf.fy = cur.fy;
+    cf.bar = bar;
+    this.crew.update(dt, cf);
+    this.pushView += (this.crew.framing - this.pushView) * (1 - Math.exp(-dt * PUSH_VIEW_RATE));
+    this.buggy?.pushView?.(this.pushView);
 
     // HUD
     const me = race.racers.find((x) => x.id === this.me);
@@ -573,7 +606,9 @@ export class RaceController {
   private chaseCamera(dt: number) {
     const b = this.mock!.sim;
     const fx = Math.sin(b.heading), fy = Math.cos(b.heading);
-    const want = this.tmpV.set(b.x - fx * 6.5, b.z + 2.2, -(b.y - fy * 6.5));
+    // pushed: pulled back and up so the pusher and the buggy are both in frame
+    const k = this.pushView, back = 6.5 + 1.8 * k, up = 2.2 + 1.0 * k;
+    const want = this.tmpV.set(b.x - fx * back, b.z + up, -(b.y - fy * back));
     const gz = this.app.terrain.heightAt(want.x, -want.z) + 1.2;
     if (want.y < gz) want.y = gz;
     if (this.camPos.lengthSq() === 0) this.camPos.copy(want);
@@ -687,6 +722,7 @@ export class RaceController {
   dispose() {
     this.endRun();
     this.unsub?.();
+    this.crew.dispose();
     this.hud.dispose();
   }
 }

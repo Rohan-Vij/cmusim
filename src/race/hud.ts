@@ -10,27 +10,35 @@ import { fmtTime, type LeaderEntry, type Race, type Racer } from './core';
  */
 
 const CSS = `
-#race-hud { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 18; pointer-events: none;
-  display: flex; gap: 8px; align-items: stretch; }
+/* the top row: one height, fixed widths per box (no reflow as values change), one label size, one value size */
+#race-hud { --rh-h: 56px; position: fixed; top: var(--ui-gap); left: 50%; transform: translateX(-50%); z-index: 18; pointer-events: none;
+  display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
 #race-hud[hidden], #race-count[hidden], #race-splits[hidden], #race-lobby[hidden], #race-toast[hidden], #race-callout[hidden], #race-warn[hidden] { display: none; }
-#race-hud .rh-box { padding: 4px 12px 2px; min-width: 70px; text-align: center; }
-#race-hud .rh-k { display: block; color: var(--ui-dim); font-size: var(--ui-fs-sm); line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
-#race-hud .rh-v { display: block; font-size: 28px; line-height: 1; color: var(--ui-bright); }
-#race-hud .rh-timer .rh-v { font-size: 34px; min-width: 128px; color: var(--ui-key); }
-#race-hud .rh-sect .rh-v, #race-hud .rh-next .rh-v { font-size: 20px; padding-top: 6px; }
-#race-hud .rh-sect { min-width: 104px; }
-#race-hud .rh-sect[data-kind=push] .rh-v { color: var(--ui-key); }
-#race-hud .rh-sect[data-kind=roll] .rh-v { color: var(--ui-warn); }
-#race-hud .rh-sect[data-kind=end] .rh-v { color: var(--ui-good); }
-#race-hud .rh-next { min-width: 92px; }
+#race-hud .rh-box { box-sizing: border-box; flex: none; height: var(--rh-h); padding: 7px 10px 6px; min-width: 0;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
+#race-hud .rh-pos, #race-hud .rh-speed { width: 66px; }
+#race-hud .rh-timer { width: 128px; }
+#race-hud .rh-sect, #race-hud .rh-next { width: 148px; }
 #race-hud .rh-next[hidden] { display: none; }
+#race-hud .rh-k { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; height: 15px;
+  color: var(--ui-dim); font-size: var(--ui-fs-sm); line-height: 15px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+#race-hud .rh-k b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; color: var(--ui-muted); letter-spacing: .06em; }
+#race-hud .rh-tag { flex: none; font-style: normal; font-size: 13px; line-height: 12px; letter-spacing: .06em; padding: 0 4px 1px;
+  border: 1px solid currentColor; border-radius: var(--ui-r-xs); opacity: .95; }
+#race-hud .rh-tag:empty { display: none; }
+#race-hud .rh-v { display: block; max-width: 100%; height: 26px; font-size: 28px; line-height: 26px; color: var(--ui-bright);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#race-hud .rh-timer .rh-v { color: var(--ui-key); }
+#race-hud .rh-sect[data-kind=push] .rh-v, #race-hud .rh-sect[data-kind=push] .rh-tag { color: var(--ui-key); }
+#race-hud .rh-sect[data-kind=roll] .rh-v, #race-hud .rh-sect[data-kind=roll] .rh-tag { color: var(--ui-warn); }
+#race-hud .rh-sect[data-kind=end] .rh-v, #race-hud .rh-sect[data-kind=end] .rh-tag { color: var(--ui-good); }
 /* under the HUD and the warning, above the horizon of the low chase camera, where the chevrons run */
 #race-callout { position: fixed; left: 50%; top: 118px; transform: translateX(-50%); z-index: 19; pointer-events: none;
   display: grid; justify-items: center; gap: 6px; text-align: center; white-space: nowrap; }
-#race-callout .rc-bar { width: min(480px, 56vw); height: 3px; background: var(--ui-accent); box-shadow: 0 0 12px rgba(255, 43, 71, .7); }
+#race-callout .rc-bar { width: min(440px, 46vw); height: 3px; background: var(--ui-accent); box-shadow: 0 0 12px rgba(255, 43, 71, .7); }
 #race-callout .rc-title { font: 400 clamp(48px, 8vw, 104px)/.86 var(--ui-font); color: var(--ui-bright); letter-spacing: .06em;
   text-shadow: 0 0 24px rgba(196, 18, 48, .9), 5px 5px 0 #4a0610; }
-#race-callout .rc-sub { font-size: clamp(19px, 2.3vw, 28px); padding: 2px 14px; color: var(--ui-key); }
+#race-callout .rc-sub { font-size: clamp(19px, 2.3vw, 28px); padding: 2px 14px; color: var(--ui-key); max-width: calc(100vw - 2 * var(--ui-gap)); box-sizing: border-box; white-space: normal; }
 #race-callout .rc-sub[hidden] { display: none; }
 #race-callout[data-kind=roll] .rc-title { color: #fff4d6; }
 #race-callout[data-kind=end] .rc-title { color: #ffe066; }
@@ -51,9 +59,14 @@ const CSS = `
 #race-count { position: fixed; inset: 0; display: grid; place-items: center; z-index: 19; pointer-events: none;
   font: 400 min(30vw, 240px)/1 var(--ui-font); color: #fff; text-shadow: 0 0 24px rgba(196,18,48,.9), 6px 6px 0 #4a0610; }
 #race-count.go { color: #ffe066; }
-#race-splits { position: fixed; right: 12px; top: 72px; z-index: 18; pointer-events: none; min-width: 230px; padding: 6px 10px; font-size: 17px; }
-#race-splits h4 { margin: 0 0 4px; color: var(--ui-dim); font-size: var(--ui-fs-sm); font-weight: 400; letter-spacing: .1em; }
-#race-splits .row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; }
+#race-splits { position: fixed; right: var(--ui-gap); top: calc(var(--ui-gap) + 56px + 8px); z-index: 18; pointer-events: none; box-sizing: border-box;
+  width: 236px; min-height: 56px; padding: 7px 10px 6px; font-size: var(--ui-fs); line-height: 20px; font-variant-numeric: tabular-nums; }
+#race-splits h4 { display: flex; justify-content: space-between; gap: 8px; height: 15px; margin: 0 0 4px; color: var(--ui-dim); font-size: var(--ui-fs-sm);
+  line-height: 15px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+#race-splits h4 small { font-size: inherit; color: var(--ui-muted); letter-spacing: .06em; text-transform: none; }
+#race-splits .row { display: grid; grid-template-columns: minmax(0, 1fr) 60px 60px; gap: 8px; white-space: nowrap; }
+#race-splits .row > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+#race-splits .row > span:not(:first-child) { text-align: right; }
 #race-splits .row.pending { color: var(--ui-muted); }
 #race-splits .up { color: var(--ui-bad); } #race-splits .down { color: var(--ui-good); }
 #race-lobby { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 25;
@@ -78,6 +91,22 @@ const CSS = `
 #race-lobby td { padding: 0 4px; } #race-lobby td:last-child { text-align: right; color: var(--ui-key); }
 #race-lobby .keys { margin-top: 12px; color: var(--ui-muted); font-size: var(--ui-fs-sm); }
 #race-toast { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 19; pointer-events: none; font-size: 20px; }
+/* wide enough for the row and the splits side by side: the splits top-aligned with the row */
+@media (min-width: 1100px) { #race-splits { top: var(--ui-gap); } }
+/* phone width: the row in two lines under the weather button, the splits under it */
+@media (max-width: 640px) {
+  #race-hud { --rh-h: 46px; top: 52px; width: calc(100vw - 2 * var(--ui-gap)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "pos time time speed" "sect sect next next"; }
+  #race-hud .rh-box { width: auto; padding: 5px 6px 4px; }
+  #race-hud .rh-pos { grid-area: pos; } #race-hud .rh-timer { grid-area: time; } #race-hud .rh-speed { grid-area: speed; }
+  #race-hud .rh-sect { grid-area: sect; } #race-hud .rh-next { grid-area: next; }
+  #race-hud .rh-k { font-size: 13px; height: 13px; line-height: 13px; }
+  #race-hud .rh-v { font-size: 22px; height: 20px; line-height: 20px; }
+  #race-splits { top: calc(52px + 2 * 46px + 6px + 8px); width: 204px; min-height: 0; font-size: var(--ui-fs-sm); line-height: 17px; }
+  #race-splits .row { grid-template-columns: minmax(0, 1fr) 50px 50px; gap: 6px; }
+  #race-warn, #race-toast { top: calc(52px + 2 * 46px + 6px + 8px); max-width: calc(100vw - 2 * var(--ui-gap)); white-space: normal; }
+  #race-callout { top: 45%; }
+}
 `;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -116,6 +145,7 @@ export class RaceHud {
   private readonly toastEl: HTMLElement;
   private readonly next: HTMLElement;
   private readonly nextK: HTMLElement;
+  private readonly tag: HTMLElement;
   private readonly nextV: HTMLElement;
   private readonly calloutEl: HTMLElement;
   private readonly warnEl: HTMLElement;
@@ -145,15 +175,16 @@ export class RaceHud {
     this.root = el('race-hud', `
       <div class="ui-panel rh-box rh-pos"><span class="rh-k">pos</span><span class="rh-v">-</span></div>
       <div class="ui-panel rh-box rh-timer"><span class="rh-k">time</span><span class="rh-v">0:00.00</span></div>
-      <div class="ui-panel rh-box rh-sect"><span class="rh-k">phase</span><span class="rh-v">-</span></div>
-      <div class="ui-panel rh-box rh-next"><span class="rh-k">next</span><span class="rh-v">-</span></div>
+      <div class="ui-panel rh-box rh-sect"><span class="rh-k">phase<i class="rh-tag"></i></span><span class="rh-v">-</span></div>
+      <div class="ui-panel rh-box rh-next"><span class="rh-k">next<b></b></span><span class="rh-v">-</span></div>
       <div class="ui-panel rh-box rh-speed"><span class="rh-k">mph</span><span class="rh-v">0</span></div>`);
     this.pos = this.root.querySelector('.rh-pos .rh-v')!;
     this.timer = this.root.querySelector('.rh-timer .rh-v')!;
     this.sect = this.root.querySelector('.rh-sect .rh-v')!;
     this.speed = this.root.querySelector('.rh-speed .rh-v')!;
     this.next = this.root.querySelector('.rh-next')!;
-    this.nextK = this.next.querySelector('.rh-k')!;
+    this.nextK = this.next.querySelector('.rh-k b')!;
+    this.tag = this.root.querySelector('.rh-sect .rh-tag')!;
     this.nextV = this.next.querySelector('.rh-v')!;
     this.count = el('race-count');
     this.splits = el('race-splits');
@@ -197,14 +228,14 @@ export class RaceHud {
     const box = this.sect.parentElement!;
     if (box.dataset.kind !== k) {
       box.dataset.kind = k;
-      (box.firstElementChild as HTMLElement).textContent = kind === 'push' ? 'phase | pushed' : kind === 'roll' ? 'phase | rolling' : 'phase';
+      this.tag.textContent = kind === 'push' ? 'pushed' : kind === 'roll' ? 'rolling' : '';
     }
   }
   /** the next checkpoint and how far along the course it is; null hides the box */
   setNext(name: string | null, metres = 0) {
     this.next.hidden = name == null;
     if (name == null) return;
-    this.set('nextK', this.nextK, `next | ${name}`);
+    this.set('nextK', this.nextK, name);
     this.set('nextV', this.nextV, `${Math.max(0, Math.round(metres))} m`);
   }
 
@@ -280,7 +311,8 @@ export class RaceHud {
     // compact while racing: the last split taken and the next one; the full list once every split is in
     const done = rows.filter((r) => r.ms != null).length;
     if (done < rows.length) rows = rows.slice(Math.max(0, done - 1), done + 1);
-    const html = `<h4>${esc(title)}</h4>` + rows.map((r) => {
+    const [head, ...rest] = title.split(' | ');
+    const html = `<h4><span>${esc(head)}</span>${rest.length ? `<small>${esc(rest.join(' | '))}</small>` : ''}</h4>` + rows.map((r) => {
       const d = r.delta;
       const dcls = d == null ? '' : d > 0 ? 'up' : 'down';
       return `<div class="row${r.ms == null ? ' pending' : ''}"><span>${esc(r.name)}</span><span>${fmtTime(r.ms)}</span>` +

@@ -295,9 +295,17 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   order, leaderboard, anti-cheat on skipped gates, impossible splits and off-course crossings).
   `server/keys/race.mjs` registers it on the multiplayer server; `server/keys/race.test.mjs` is its test.
 - `src/race/physics.ts`: pure: `BuggySim` (stand-in gravity-roll buggy), the virtual pushers on the hills
-  (`pusherForce`) and `BotDriver` / `runBot` (deterministic test driver).
+  (`pusherForce`; `pusherOn` is its rule without the speed cap) and `BotDriver` / `runBot` (deterministic test driver).
+- `src/race/pushers.ts`: `PusherCrew`, the drawn pushers behind the local racer's buggy: two `src/avatar` hoodie
+  avatars (loaded lazily) that follow the push rule (`pusherOn`, the launch, the grid). Each hill has its own pusher;
+  the next hill's waits short of its line, runs up alongside on the right and takes the bar as the old one lets go,
+  drops back and peels off left; the Hill 3 pusher runs down to a buggy slowing in the rollout. Pose: the avatar's
+  idle / walk / run clip at the buggy's speed, a lean through hips and spine, two-bone IK putting the hands on the
+  push bar (`BuggyHandle.pushBar`), the body slid along the buggy so the arms reach. `framing` drives the chase
+  camera's pushed view (`BuggyHandle.pushView` → `DriveMode.pushView`).
 - `src/race/session.ts`: `RaceController`: lobby actions, start grid, countdown hold, checkpoint reporting, HUD,
-  chase camera for the stand-in buggy, `botTimeTrial({ onStep })`, `debugPlace(s, …)` (test hook). It also runs the
+  chase camera for the stand-in buggy, the pushers (`crew`) and the eased `pushView`, `botTimeTrial({ onStep })`,
+  `debugPlace(s, …)` (test hook). It also runs the
   racer's guidance, online and offline alike: a callout per phase change, the phase and next checkpoint in the HUD,
   the off-course / wrong-way warning (hysteresis; the pushers don't push a buggy pointed backwards), the guide
   below, and the course on the maps through `minimap.setCourse` (looked up as `window.cmusim.minimap`; a faint
@@ -326,7 +334,8 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   instance for the loader warm-up), `update(dt)` and a `RemoteBuggies` for remote players in mode 'drive'. One `vehicles`
   group (`userData.dynamic`); it dispatches `'cmusim:scene-changed'` on adds and removes. Buggies are never in the ColliderSet.
 - `src/vehicles/drive.ts`: `DriveMode`, the 'drive' MovementMode (push / brake / steer, low chase or driver's-eye camera,
-  writes PlayerState; `ownsCamera`) and `exitPoint()`. `src/vehicles/contracts.ts`: re-exports of the D1 PlayerState /
+  writes PlayerState; `ownsCamera`; `pushView` 0..1 pulls the chase camera back, up and to the left over a race
+  pusher) and `exitPoint()`. `src/vehicles/contracts.ts`: re-exports of the D1 PlayerState /
   MovementMode / RemotePlayer interfaces and the `ModeHost` shape.
 - `src/vehicles/physics.ts`: `BuggyBody`, gravity-only three-wheeler dynamics (Crr, aero drag, brake, low-speed push, steering lock
   fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests; `held` locks it on a

@@ -16,6 +16,8 @@ export interface MockBuggy extends BuggyHandle {
 }
 
 let sharedGeo: THREE.BufferGeometry | null = null;
+/** the push bar's handle in the model frame (+X forward) */
+const PUSH_BAR = { x: -1.16, y: 0.66 };
 
 function buggyGeometry(): THREE.BufferGeometry {
   if (sharedGeo) return sharedGeo;
@@ -34,9 +36,12 @@ function buggyGeometry(): THREE.BufferGeometry {
   const shell = new THREE.SphereGeometry(1, 14, 8).scale(1.33, 0.25, 0.33).translate(0, 0.31, 0);
   const canopy = new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.6, 0.8, 1).translate(0.75, 0.48, 0);
   const stripe = new THREE.BoxGeometry(2.4, 0.03, 0.12).translate(-0.1, 0.565, 0);
+  // the push bar: a post leaning back off the tail with a cross handle at PUSH_BAR (what the pushers hold)
+  const post = new THREE.CylinderGeometry(0.016, 0.016, 0.26, 6).rotateZ(0.3).translate(PUSH_BAR.x + 0.04, PUSH_BAR.y - 0.12, 0);
+  const handle = new THREE.CylinderGeometry(0.014, 0.014, 0.22, 6).rotateX(Math.PI / 2).translate(PUSH_BAR.x, PUSH_BAR.y, 0);
   const wheel = (x: number, z: number) => new THREE.CylinderGeometry(0.1, 0.1, 0.05, 10).rotateX(Math.PI / 2).translate(x, 0.1, z);
   sharedGeo = mergeGeometries([
-    paint(shell, '#c41230'), paint(canopy, '#1d2430'), paint(stripe, '#f4f2ec'),
+    paint(shell, '#c41230'), paint(canopy, '#1d2430'), paint(stripe, '#f4f2ec'), paint(post, '#1a1b1e'), paint(handle, '#1a1b1e'),
     paint(wheel(0.95, 0.24), '#151515'), paint(wheel(0.95, -0.24), '#151515'), paint(wheel(-1.05, 0), '#151515'),
   ])!;
   return sharedGeo;
@@ -72,6 +77,7 @@ export function spawnMockBuggy(heightAt: (x: number, y: number) => number, at: T
     hold(on: boolean) { sim.held = on; },
     push(n: number) { push = n; },
     place(p: THREE.Vector3, h: number) { sim.place(p.x, -p.z, h); sync(); },
+    pushBar(out: THREE.Vector3) { mesh.updateMatrixWorld(); return mesh.localToWorld(out.set(PUSH_BAR.x, PUSH_BAR.y, 0)); },
     step(dt: number, input: BuggyInput) {
       sim.step(dt, { ...input, push: Math.max(input.push, push) });
       push = 0;
