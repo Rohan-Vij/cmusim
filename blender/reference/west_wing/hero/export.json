@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\west_wing.raw.glb",
+ "objects": 59,
+ "triangles": 13434,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_WEST_WING": {
+   "name": "SHADOW_WEST_WING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 156,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 156,
+   "ok": true
+  },
+  "COLLIDER_WEST_WING": {
+   "name": "COLLIDER_WEST_WING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 59,
+   "usedObjects": 59,
+   "boxedObjects": 0,
+   "parts": 1321,
+   "reliefParts": 789,
+   "droppedFaces": 2907,
+   "trisAfterRelief": 7612,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7612,
+   "tris": 7612,
+   "ok": true
+  }
+ },
+ "kb": 1401.3,
+ "ok": true,
+ "slug": "west_wing",
+ "command": "export"
+}

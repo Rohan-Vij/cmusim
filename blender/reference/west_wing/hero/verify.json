@@ -1,0 +1,170 @@
+{
+ "cells_compared": 593,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.122,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.6725,
+ "iou_osm": 0.8696,
+ "iou_lidar_tolerant": 0.7839,
+ "cells_lidar_only_beyond_1m": 322,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   362.0,
+   -257.0
+  ],
+  [
+   365.0,
+   -249.0
+  ],
+  [
+   367.0,
+   -247.0
+  ],
+  [
+   369.0,
+   -240.0
+  ],
+  [
+   371.0,
+   -231.0
+  ],
+  [
+   384.0,
+   -239.0
+  ],
+  [
+   386.0,
+   -237.0
+  ],
+  [
+   388.0,
+   -242.0
+  ],
+  [
+   393.0,
+   -267.0
+  ],
+  [
+   398.0,
+   -245.0
+  ],
+  [
+   405.0,
+   -270.0
+  ],
+  [
+   412.0,
+   -248.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 35.6,
+ "dsm_max_in_footprint": 35.46,
+ "worst_cells": [
+  [
+   382.0,
+   -255.0,
+   33.21,
+   34.02
+  ],
+  [
+   377.0,
+   -245.0,
+   33.84,
+   34.55
+  ],
+  [
+   381.0,
+   -253.0,
+   33.21,
+   33.91
+  ],
+  [
+   382.0,
+   -256.0,
+   33.21,
+   33.86
+  ],
+  [
+   415.0,
+   -259.0,
+   34.82,
+   35.29
+  ],
+  [
+   405.0,
+   -259.0,
+   33.21,
+   33.58
+  ],
+  [
+   377.0,
+   -244.0,
+   33.91,
+   34.21
+  ],
+  [
+   411.0,
+   -260.0,
+   33.21,
+   33.46
+  ],
+  [
+   387.0,
+   -257.0,
+   33.21,
+   33.41
+  ],
+  [
+   415.0,
+   -260.0,
+   34.9,
+   35.09
+  ],
+  [
+   381.0,
+   -251.0,
+   33.21,
+   33.39
+  ],
+  [
+   419.0,
+   -254.0,
+   35.06,
+   35.23
+  ],
+  [
+   400.0,
+   -258.0,
+   33.21,
+   33.37
+  ],
+  [
+   378.0,
+   -248.0,
+   33.21,
+   33.36
+  ],
+  [
+   382.0,
+   -254.0,
+   33.21,
+   33.36
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\west_wing\\ref.json",
+ "iou_waiver": "all 322 lidar-only cells are vegetation: dense crowns W of the W wing and in the stadium-side court, small trees on the S walk (review: 189 multi-return, 88 dense canopy, 36 low, 10 DSM-only; renders/review/lidar_only.json); 0 model-only cells, roof median 0.03 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7839 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "west_wing",
+ "command": "verify"
+}
