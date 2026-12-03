@@ -1,0 +1,94 @@
+{
+ "slug": "margaret_morrison_apts",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\margaret_morrison_apts.blend",
+ "collection": "MARGARET_MORRISON_APTS",
+ "children": [
+  "MARGARET_MORRISON_APTS_MASSING",
+  "MARGARET_MORRISON_APTS_FACADE_W",
+  "MARGARET_MORRISON_APTS_TRIM_DETAIL",
+  "MARGARET_MORRISON_APTS_FACADE_E",
+  "MARGARET_MORRISON_APTS_FACADE_N",
+  "MARGARET_MORRISON_APTS_FACADE_S",
+  "MARGARET_MORRISON_APTS_ROOFS"
+ ],
+ "objects": 50,
+ "meshObjects": 50,
+ "triangles": 6918,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_MARGARET_MORRISON_APTS": {
+   "name": "SHADOW_MARGARET_MORRISON_APTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 16,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 292,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "tris": 292,
+   "ok": true
+  },
+  "COLLIDER_MARGARET_MORRISON_APTS": {
+   "name": "COLLIDER_MARGARET_MORRISON_APTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 50,
+   "usedObjects": 50,
+   "boxedObjects": 0,
+   "parts": 544,
+   "reliefParts": 338,
+   "droppedFaces": 1054,
+   "trisAfterRelief": 4706,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4706,
+   "tris": 4706,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6918,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "MARGARET_MORRISON_APTS_MASSING",
+   "ok": true
+  },
+  "SHADOW_MARGARET_MORRISON_APTS": {
+   "value": 292,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_MARGARET_MORRISON_APTS": {
+   "value": 4706,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

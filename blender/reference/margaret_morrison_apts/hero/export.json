@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\margaret_morrison_apts.raw.glb",
+ "objects": 50,
+ "triangles": 6918,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_MARGARET_MORRISON_APTS": {
+   "name": "SHADOW_MARGARET_MORRISON_APTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 16,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 292,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "tris": 292,
+   "ok": true
+  },
+  "COLLIDER_MARGARET_MORRISON_APTS": {
+   "name": "COLLIDER_MARGARET_MORRISON_APTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 50,
+   "usedObjects": 50,
+   "boxedObjects": 0,
+   "parts": 544,
+   "reliefParts": 338,
+   "droppedFaces": 1054,
+   "trisAfterRelief": 4706,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4706,
+   "tris": 4706,
+   "ok": true
+  }
+ },
+ "kb": 819.0,
+ "ok": true,
+ "slug": "margaret_morrison_apts",
+ "command": "export"
+}

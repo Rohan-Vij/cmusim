@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\margaret_morrison_apts.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\margaret_morrison_apts.glb",
+ "inputKb": 819,
+ "kb": 228.1,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 6918,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 50,
+  "meshes": 50,
+  "primitives": 122,
+  "tris": 6918,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_MARGARET_MORRISON_APTS": {
+   "role": "collider",
+   "tris": 4706,
+   "primitives": 1
+  },
+  "SHADOW_MARGARET_MORRISON_APTS": {
+   "role": "shadow",
+   "tris": 292,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 158
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6918,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6918,
+   "was": 6918,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_MARGARET_MORRISON_APTS",
+   "value": 292,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_MARGARET_MORRISON_APTS",
+   "value": 4706,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

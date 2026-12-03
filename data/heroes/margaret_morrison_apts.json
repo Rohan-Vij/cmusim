@@ -1,0 +1,49 @@
+{
+  "slug": "margaret_morrison_apts",
+  "osm": "way/27591681",
+  "name": "Margaret Morrison Apartments",
+  "model": "models/margaret_morrison_apts.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.7
+  },
+  "viewpoints": [
+    {
+      "name": "w-court-north-along-west-faces",
+      "x": 573.3,
+      "y": -346.4,
+      "heading": 141.5,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "east-lane-south-looking-north",
+      "x": 614.0,
+      "y": -373.3,
+      "heading": 341.5,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "west-court-door-of-b",
+      "x": 578.2,
+      "y": -359.7,
+      "heading": 51.5,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.728,
+    "roofMedian": 0.05,
+    "tris": 6918,
+    "calls": 8,
+    "kb": 228.1,
+    "iouWaiver": "lidar-only cells (269 after the export-pass fixes, 267 after the facade pass, 281 at massing) are the tall tree crowns over and S of the S unit and on the hillside (12-20 m crowns), the neighbouring buildings inside the 6 m check ring (Disability Resources 4 m N, way/27591674 W, Roselawn row E), DSM interpolation across the unlit 4 m alley N and the E lane plus shrubs along the W side, and a few ambiguous cells under crowns (classified in src/iou_cells.py at massing: 173 tree / 63 neighbour / 37 low / 8 other; independent review re-classification: 178 multi-return crowns, 31 solid crown fringe / Disability Resources S wall, 24 low shrubs / alley DSM, 14 neighbour, 11 DSM-only, 9 crown tops, none apartment structure); 0 model-only cells"
+  },
+  "sources": [
+    "https://cmu.edu/housing/our-communities/residences/margaret-morrison.html",
+    "https://www.cmu.edu/housing/our-communities/residences/mma.html"
+  ],
+  "note": "Five staggered three-level brick townhouse units (A-E, N to S) stepping up the hill 0.4 m each, flat white membrane roofs with a light coping and a duct loop. Massing, roof heights, wall lines, stagger and the stoop positions (d 2.9 m from each unit's N end, entry floor zr-5.4) are lidar-measured; there is no Street View in this block interior, so window sizes, the three-column rhythm, the half-sunk lower hopper row, the end-face windows and the two doors per unit (back-to-back, landings confirmed by lidar on both long faces of A-C and D E) are assumed from Google 3D obliques and the CMU Housing description. IoU waived: the lidar-only cells are tree crowns, neighbours and shrubs (see iouWaiver). At integration run pipeline/tree_hero_clash.py --hero margaret_morrison_apts --fix, then build_landscape.py, re-check to 0 unresolved, and commit the tree fix."
+}
