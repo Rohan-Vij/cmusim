@@ -58,6 +58,8 @@ export interface TextStyle {
   /** lit at night (illuminated letters, light boxes) */
   glow?: boolean;
 }
+/** A resolved face style: font, colours and alignment always set, finishes optional. */
+export type FaceStyle = Required<Pick<TextStyle, 'font' | 'colour' | 'align' | 'background'>> & TextStyle;
 /** A landscape object as build_landscape.py writes it, with the sign-text fields. */
 export interface TextObject extends LandObject {
   text?: string | string[];
@@ -203,7 +205,7 @@ class TextAtlas {
   }
 
   /** Rasterize one face (deduplicated by content); null when the text is empty or the atlas is full. */
-  face(lines: string[], w: number, h: number, st: Required<Omit<TextStyle, 'size' | 'border'>> & TextStyle): Rect | null {
+  face(lines: string[], w: number, h: number, st: FaceStyle): Rect | null {
     const key = JSON.stringify([lines, w.toFixed(3), h.toFixed(3), st]);
     if (this.rects.has(key)) return this.rects.get(key)!;
     const r = this.draw(lines, w, h, st);
@@ -286,7 +288,7 @@ class TextAtlas {
 
   private font(f: TextFont, px: number) { return fontCss(f ?? 'sans', Math.max(1, Math.round(px))); }
 
-  private draw(rawLines: string[], w: number, h: number, st: Required<Omit<TextStyle, 'size' | 'border'>> & TextStyle): Rect | null {
+  private draw(rawLines: string[], w: number, h: number, st: FaceStyle): Rect | null {
     const lines = rawLines.map((l) => (l.startsWith('^^') ? { s: l.slice(2), k: 0.45 } : l.startsWith('^') ? { s: l.slice(1), k: 0.65 } : { s: l, k: 1 })).filter((l) => l.s.trim());
     if (!lines.length) return null;
     const ctx = this.ctx;
@@ -515,7 +517,7 @@ function resolveStyle(type: string, own?: TextStyle, face?: TextStyle) {
   // a face style that sets 'none' (info board header) keeps it, whatever the object says
   if (face?.background) s.background = face.background;
   if (face?.colour && type === 'info_board') s.colour = face.colour;
-  return s as Required<Omit<TextStyle, 'size' | 'border'>> & TextStyle;
+  return s as FaceStyle;
 }
 
 function faceLines(text: string | string[] | undefined, f: FaceDef): string[] | null {
@@ -752,7 +754,7 @@ export function attachHeroSigns(root: THREE.Object3D, manager: HeroManagerLike):
       if (!entry || entry.overlay === false) continue;
       const lines = faceLines(entry.text, { c: [0, 0, 0], n: 'z-', w: 1, h: 1, t: 0 });
       if (!lines) continue;
-      const st = { ...HERO_DEFAULT, ...(entry.style ?? {}) } as Required<Omit<TextStyle, 'size' | 'border'>> & TextStyle;
+      const st = { ...HERO_DEFAULT, ...(entry.style ?? {}) } as FaceStyle;
       for (const face of panelFaces(s, centre, entry.up, entry.face)) {
         const rect = textAtlas().face(lines, face.w, face.h, st);
         if (!rect) continue;
