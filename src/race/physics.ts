@@ -98,20 +98,32 @@ export class BuggySim {
  */
 export const PUSHER = { speed: 8.2, force: 420 };
 
-export function pusherForce(course: Course, s: number, v: number): number {
+/**
+ * The push (N) at s, v. `effort` is how hard the pusher drives (src/race/rhythm.ts: the racer's stride timing; 1 =
+ * the default, the bots' and remote racers'): it scales the force and, gently, the speed the pusher can run the
+ * buggy up to. `mul` scales the result (a hand-off's boost, fumble or tired pusher: src/race/handoff.ts).
+ */
+export function pusherForce(course: Course, s: number, v: number, effort = 1, mul = 1): number {
   if (!pusherOn(course, s, v)) return 0;
-  return Math.max(0, Math.min(PUSHER.force, (PUSHER.speed - v) * 260));
+  return pushAt(v, effort) * mul;
+}
+
+/** the push of a pusher with the bar at speed v and `effort` (N); effort 1 is the classic push */
+export function pushAt(v: number, effort = 1): number {
+  const top = PUSHER.speed * (0.8 + 0.2 * effort);
+  return Math.max(0, Math.min(PUSHER.force * effort, (top - v) * 260));
 }
 
 /**
- * Is a pusher on the buggy at `s` (m along the course) and speed `v`: a 'push' section, or the rollout (a buggy
+ * Is a pusher on the buggy at `s` (m along the course) and speed `v`: a 'push' section or a transition zone, or the rollout (a buggy
  * slowing on Frew St after the Chute is met by the Hill 3 pusher running down to it). pusherForce's rule without the
  * speed cap; the drawn pushers (src/race/pushers.ts) follow the same rule.
  */
 export function pusherOn(course: Course, s: number, v: number): boolean {
   if (s > course.data.chute.apex + 10 && v < 3) return true;
   const sec = course.sectionAt(s);
-  return !!sec && sec.kind === 'push';
+  // (and all through a hand-off transition zone, also where it lies between the two hills' sections)
+  return (!!sec && sec.kind === 'push') || course.transitionAt(s) !== null;
 }
 
 /**

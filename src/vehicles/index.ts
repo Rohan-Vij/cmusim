@@ -335,7 +335,10 @@ export class BuggySystem {
       this.mode.update(dt, ctx);
       this.opts.player?.feet.copy(this.driving.body.pos);
     }
-    if (this.driving) this.driving.body.freePlay = !this.exitLock; // race-owned rides stay gravity + pushers
+    if (this.driving) {
+      this.driving.body.freePlay = !this.exitLock; // race-owned rides stay gravity + pushers
+      this.driving.body.driverPush = !this.exitLock; // (and W is the race's stride key there, not a push)
+    }
     const none = { steer: 0, brake: 0, push: 0 };
     const cam = this.opts.camera.position;
     for (const b of this.buggies) {

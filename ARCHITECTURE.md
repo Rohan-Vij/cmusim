@@ -302,16 +302,30 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   order, leaderboard, anti-cheat on skipped gates, impossible splits and off-course crossings).
   `server/keys/race.mjs` registers it on the multiplayer server; `server/keys/race.test.mjs` is its test.
 - `src/race/physics.ts`: pure: `BuggySim` (stand-in gravity-roll buggy), the virtual pushers on the hills
-  (`pusherForce`; `pusherOn` is its rule without the speed cap) and `BotDriver` / `runBot` (deterministic test driver).
+  (`pusherForce(course, s, v, effort = 1, mul = 1)`; `pusherOn` is its rule without the speed cap: push sections,
+  transition zones, the rollout) and `BotDriver` / `runBot` (deterministic test driver, always the default effort).
+- `src/race/rhythm.ts`: pure: the stride rhythm. `StrideClock` (the pusher's footfalls, cadence from the speed; the
+  drawn pusher's run clip is pinned to its `clipPhase`, `FOOTFALL_PHASE` measured on the glb) and `RhythmMeter` (W
+  taps graded per footfall: perfect / good inside `RHYTHM.window`, off-beat, mash = off, miss; the grades ease the
+  push `effort` between `RHYTHM.floor` and `RHYTHM.top`). `src/race/handoff.ts`: pure: the hand-off zones
+  (`handoffZones`: course.json `transitions`, else `HANDOFF_ZONE` m centred on each hill-to-hill boundary; lane
+  stagger), `gradeHandoff` (thirds), `HandoffTracker` (F presses, who has the bar, boost / fumble / tired push).
+  `src/race/pushHud.ts`: the beat meter and the hand-off prompt (bottom centre; canvases, no per-frame allocation).
+  Tests: `node --test src/race/tests/rhythm.test.mjs`, `node src/race/tests/rhythm.browser.mjs --port 5173`.
 - `src/race/pushers.ts`: `PusherCrew`, the drawn pushers behind the local racer's buggy: two `src/avatar` hoodie
   avatars (loaded lazily) that follow the push rule (`pusherOn`, the launch, the grid). Each hill has its own pusher;
   the next hill's waits short of its line, runs up alongside on the right and takes the bar as the old one lets go,
   drops back and peels off left; the Hill 3 pusher runs down to a buggy slowing in the rollout. Pose: the avatar's
   idle / walk / run clip at the buggy's speed, a lean through hips and spine, two-bone IK putting the hands on the
   push bar (`BuggyHandle.pushBar`), the body slid along the buggy so the arms reach. `framing` drives the chase
-  camera's pushed view (`BuggyHandle.pushView` → `DriveMode.pushView`).
+  camera's pushed view (`BuggyHandle.pushView` → `DriveMode.pushView`). The racer's part comes in the `CrewFrame`:
+  the stride phase the pusher with the bar runs to (`Avatar.stride`), their form (deeper lean on a streak, stumbles
+  on a run of misses), and at a hand-off zone who holds the bar (`holder`: the swap happens at the F press; a
+  perfect grab is quick, a fumble slow; after a miss the old pusher carries on and the runner peels off right).
 - `src/race/session.ts`: `RaceController`: lobby actions, start grid, countdown hold, checkpoint reporting, HUD,
-  chase camera for the stand-in buggy, the pushers (`crew`) and the eased `pushView`, `botTimeTrial({ onStep })`,
+  chase camera for the stand-in buggy, the pushers (`crew`) and the eased `pushView`, the racer's pushes (`rhythmMode`
+  'play': W / F, or 'auto' with `?race-auto` / `setRhythm('auto')`: the default effort and automatic hand-offs, as for
+  bots and remote racers), `botTimeTrial({ onStep, rhythm, until })`,
   `debugPlace(s, …)` (test hook). It also runs the
   racer's guidance, online and offline alike: a callout per phase change, the phase and next checkpoint in the HUD,
   the off-course / wrong-way warning (hysteresis; the pushers don't push a buggy pointed backwards), the guide
@@ -329,8 +343,10 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   tall and tilted, since the chase camera rides ~1 m up where flat paint is edge-on; instanced, draped, fading with distance, amber in hard bends, inside the kerb-free corridor) and the next checkpoint lit (posts, a bar
   and a floating arrow); one unlit transparent program compiled in the warm-up, hidden outside races (group
   `race-guide`).
-- `src/race/markers.ts`: start / finish gantries with banners, painted lines, gate cones, Chute hay bales and
-  barriers (group `race`; one instanced draw per 64 m cell, shared landscape program).
+- `src/race/markers.ts`: start / finish gantries with banners, painted lines (start, finish, the white lines of each
+  hand-off zone), "HAND-OFF" lettered on the road in each zone when the shared sign-text atlas has room (a face of it,
+  `textAtlas()` / `textMaterial()`; the landscape's signs fill it at boot today, so the zones are the lines alone), gate cones, Chute hay bales and barriers (group `race`; one instanced draw per
+  64 m cell, shared landscape program).
   `src/race/mockBuggy.ts`: the stand-in buggy mesh and handle (only when no `spawnBuggy` is given; the app always
   passes the real one). `src/race/contracts.ts`: re-exports of the D1 interfaces plus the race's `SpawnBuggy` /
   `BuggyHandle` (implemented over `src/vehicles` by `src/app/play.ts`).

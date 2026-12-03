@@ -180,6 +180,11 @@ export class Avatar implements AvatarInstance {
   hideHead = false;
   /** hide the whole model (the camera is inside the body) */
   hideBody = false;
+  /**
+   * When set (0..1), the walk and run clips play at this phase of their cycle instead of their own clock: a stride
+   * the caller runs (the race's pushers, whose footfalls are the racer's beat: src/race/rhythm.ts).
+   */
+  stride: number | null = null;
   private faced = false;
   private airTime = 0;
   private lean = 0;
@@ -310,6 +315,10 @@ export class Avatar implements AvatarInstance {
         const walk = pl.get('walk'), run = pl.get('run');
         if (walk) walk.timeScale = THREE.MathUtils.clamp(sp / WALK_SPEED, 0.5, 2.4);
         if (run) run.timeScale = THREE.MathUtils.clamp(sp / RUN_SPEED, 0.6, 2.0);
+        // a stride clock someone else runs (the race's pushers): walk and run pinned to its phase
+        const st = this.stride;
+        if (st != null && walk) { walk.timeScale = 0; walk.phase = st; }
+        if (st != null && run) { run.timeScale = 0; run.phase = st; }
         pl.update(dt);
         this.head?.scale.setScalar(this.firstPerson || this.hideHead ? 0.0001 : 1);
       }

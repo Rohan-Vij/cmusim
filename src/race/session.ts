@@ -7,8 +7,10 @@ import { RaceHud, type Callout, type SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
 import { PhaseTracker, racePhases, type RacePhase } from './phases';
+import { HANDOFF_KEY, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
 import { BotDriver, PUSHER, pusherForce, pusherOn, type BuggyInput } from './physics';
 import { PusherCrew, type CrewFrame } from './pushers';
+import { DEFAULT_EFFORT, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock } from './rhythm';
 
 /**
  * RaceController: joins the shared 'race' state (or the offline store), puts the local player in a buggy on the
@@ -26,6 +28,12 @@ import { PusherCrew, type CrewFrame } from './pushers';
  * The pushers are drawn (src/race/pushers.ts) for the local racer: whenever the push force applies, a hoodie avatar has
  * the push bar, with the hand-offs between hills; while one does, the chase camera eases back and up over them
  * (`pushView`, passed to the buggy's camera through BuggyHandle.pushView, or used by the stand-in's chase camera here).
+ *
+ * The pushes are the racer's to time (`rhythm` 'play', the default): W on each of the pusher's footfalls sets how hard
+ * they drive (src/race/rhythm.ts; the beat is the stride clock the drawn pusher runs to), and F in each hand-off zone
+ * swaps pushers (src/race/handoff.ts), with the beat meter and the hand-off prompt at the bottom of the screen
+ * (src/race/pushHud.ts). 'auto' (?race-auto, setRhythm('auto'), and every bot run) pushes as the bots do: the default
+ * effort and the automatic hand-off at the line, deterministic for tests. Remote racers are pushed by their own clients.
  */
 
 /** Off course: this far beyond the road edge (m) for WARN_ON s; cleared back within WARN_OFF_NEAR m for WARN_OFF s. */
@@ -60,10 +68,18 @@ export interface RaceOptions {
   name?: () => string;
   /** lobby key (KeyboardEvent.code) */
   key?: string;
+  /** 'play' (the racer times the strides and calls the hand-offs) or 'auto'; default 'play', or 'auto' with ?race-auto */
+  rhythm?: RhythmMode;
 }
 
 const BEST_KEY = 'cmusim:race:best';
-const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | the pushers push on the hills';
+const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap on each of your pusher\'s footfalls | F: hand off to the next pusher in the zone';
+/** how long a hand-off result stays in the prompt (ms); a phase callout this soon after a hand-off callout doesn't replace it */
+const HANDOFF_SHOW_MS = 1600, HANDOFF_CALLOUT_HOLD = 900;
+/** how long the next pusher takes the bar (s): a perfect hand-off's quick grab, a fumble */
+const GRAB_PERFECT = 0.22, GRAB_FUMBLE = 0.8;
+
+export type RhythmMode = 'play' | 'auto';
 
 type Phase = 'idle' | 'grid' | 'racing' | 'done';
 
@@ -120,9 +136,34 @@ export class RaceController {
   private readonly barV = new THREE.Vector3();
   private readonly crewFrame: CrewFrame;
 
+  /** who times the pushes: the racer ('play') or nobody ('auto': the default effort, automatic hand-offs) */
+  rhythmMode: RhythmMode;
+  /** the pusher's stride (the drawn pusher runs to it; its footfalls are the beat) and the racer's timing of it */
+  readonly stride = new StrideClock();
+  readonly rhythm = new RhythmMeter();
+  /** the racer's hand-offs this run */
+  readonly handoffs: HandoffTracker;
+  /** a scripted bot run with the racer's pushes (tests): the bot steers, the rhythm and hand-offs are the script's */
+  private botPlays = false;
+  /** the pushers pushed on the last step (the push ends: grade the last footfall) */
+  private wasPushing = false;
+  /** graded footfalls seen (RhythmMeter.lastAt), for the HUD's ticks and the pusher's stumbles */
+  private gradedAt = -1e9;
+  private stumbles = 0;
+  /** the next pusher's grab time for the crew (s; set by a hand-off, used once) */
+  private grab = 0;
+  /** the hand-off result in the prompt until (ms, clock) and the last hand-off callout (ms) */
+  private hoShowUntil = -1;
+  private hoCalloutAt = -1e9;
+
   constructor(private readonly app: RaceApp, course: Course, opts: RaceOptions = {}) {
     this.course = course;
     this.tracker = new PhaseTracker(racePhases(course));
+    const zones = handoffZones(course);
+    this.handoffs = new HandoffTracker(zones);
+    let auto = false;
+    try { auto = new URLSearchParams(location.search).has('race-auto'); } catch { /* no location (tests) */ }
+    this.rhythmMode = opts.rhythm ?? (auto ? 'auto' : 'play');
     this.local = new LocalRaceStore(course, () => this.now());
     this.shared = opts.shared ?? null;
     this.players = opts.players ?? null;
@@ -136,8 +177,9 @@ export class RaceController {
       leave: () => this.leave(),
       close: () => this.closeLobby(),
     });
-    this.crew = new PusherCrew(course, (x, y) => app.terrain.heightAt(x, y), app.camera);
-    this.crewFrame = { active: true, push: false, racing: false, s: 0, lat: 0, v: 0, fx: 0, fy: 1, bar: this.barV, camera: app.camera.position };
+    this.crew = new PusherCrew(course, (x, y) => app.terrain.heightAt(x, y), app.camera, zones);
+    this.crewFrame = { active: true, push: false, racing: false, s: 0, lat: 0, v: 0, fx: 0, fy: 1, bar: this.barV, camera: app.camera.position,
+      holder: null, dropped: null, grab: 0, stride: -1, form: 0, stumble: 0 };
     app.scene.add(this.crew.group);
     void this.crew.load();
     this.attach();
@@ -146,6 +188,8 @@ export class RaceController {
       if ((e.target as HTMLElement | null)?.closest?.('input, textarea, [contenteditable]')) return;
       this.keys.add(e.code);
       if (e.code === key && !e.repeat) this.toggleLobby();
+      if (e.code === STRIDE_KEY && !e.repeat) this.strideTap();
+      if (e.code === HANDOFF_KEY && !e.repeat) this.handoffPress();
       if (e.code === 'Escape' && this.hud.lobbyOpen) this.closeLobby();
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
@@ -320,6 +364,67 @@ export class RaceController {
     this.wrongWay = this.offCourse = false;
     this.wrongT = this.offT = 0;
     this.guide?.setVisible(true);
+    this.resetPush();
+    // staggered transition lines: this racer's lane's
+    this.handoffs.setLane(me.lane);
+  }
+
+  /** a new run's stride, rhythm and hand-offs */
+  private resetPush() {
+    this.stride.reset();
+    this.rhythm.reset();
+    this.handoffs.reset();
+    this.hud.push.reset();
+    this.wasPushing = false;
+    this.gradedAt = -1e9;
+    this.grab = 0;
+    this.hoShowUntil = -1;
+    this.hoCalloutAt = -1e9;
+  }
+
+  /** The racer times the strides and calls the hand-offs (not 'auto', and not a plain bot run). */
+  get manualPush(): boolean { return this.rhythmMode === 'play' && (!this.bot || this.botPlays); }
+
+  /** 'play': the racer times the pushes; 'auto': the default effort and automatic hand-offs (tests, ?race-auto). */
+  setRhythm(mode: RhythmMode) {
+    this.rhythmMode = mode;
+    if (mode === 'auto') { this.hud.push.showBeat(false); this.hud.push.hideHandoff(); }
+  }
+
+  /** The stride key: a tap on the pusher's footfall (now, on the race's clock). */
+  strideTap() {
+    if (this.phase !== 'racing' || !this.manualPush) return;
+    this.rhythm.tap(this.clock() / 1000);
+  }
+
+  /** The hand-off key: swap pushers if the buggy is in a hand-off zone (graded by where in it). */
+  handoffPress() {
+    if (this.phase !== 'racing' || !this.manualPush) return;
+    const ev = this.handoffs.press(this.s, this.clock() / 1000);
+    if (ev) this.onHandoff(ev);
+  }
+
+  private onHandoff(ev: HandoffEvent) {
+    const { zone, grade } = ev;
+    const hill = zone.to.replace(/^\D+/, ''), old = zone.from.replace(/^\D+/, '');
+    const now = this.clock();
+    this.phaseLog.push({ id: `handoff:${zone.id}:${grade}`, s: Math.round(this.s * 10) / 10, ms: Math.round(now - this.goLocal) });
+    if (grade === 'perfect') {
+      this.grab = GRAB_PERFECT;
+      this.announce({ title: 'PERFECT HAND-OFF', sub: `${zone.label}: the new pusher hits the bar flying`, kind: 'push' });
+      this.hoCalloutAt = now;
+      this.hud.push.handoffResult('perfect', 'PERFECT', `Hill ${hill} pusher on: boost`);
+    } else if (grade === 'good') {
+      this.hud.push.handoffResult('good', 'GOOD HAND-OFF', `Hill ${hill} pusher on`);
+    } else if (grade === 'early' || grade === 'late') {
+      this.grab = GRAB_FUMBLE;
+      this.hud.push.handoffResult(grade, 'FUMBLED', grade === 'early' ? 'too early: the new pusher wasn\'t level' : 'too late: the new pusher ran out of room');
+    } else {
+      this.announce({ title: 'MISSED HAND-OFF', sub: `the Hill ${old} pusher keeps going, tired, to the end of Hill ${hill}`, kind: 'bad' });
+      this.hoCalloutAt = now;
+      this.hud.push.handoffResult('missed', 'MISSED', `Hill ${old} pusher carries on, tired`);
+    }
+    this.hoShowUntil = now + HANDOFF_SHOW_MS;
   }
 
   private finishRun() {
@@ -350,6 +455,8 @@ export class RaceController {
 
   private announcePhase(ph: RacePhase) {
     this.phaseLog.push({ id: ph.id, s: Math.round(this.s * 10) / 10, ms: Math.round(this.clock() - this.goLocal) });
+    // a hand-off's callout just went up for this hill (the line is in the middle of the zone): it stays
+    if (this.clock() - this.hoCalloutAt < HANDOFF_CALLOUT_HOLD) return;
     this.announce({ title: ph.title, sub: ph.sub, kind: ph.kind === 'end' ? 'end' : ph.kind });
   }
 
@@ -494,7 +601,8 @@ export class RaceController {
       this.goFlash -= dt;
       if (this.goFlash <= 0) {
         this.hud.setCountdown(null);
-        if (this.pendingStart && this.phase === 'racing') this.announce({ title: this.pendingStart.title, sub: this.pendingStart.sub, kind: 'push' });
+        // (timing the pushes: the start says how)
+        if (this.pendingStart && this.phase === 'racing') this.announce({ title: this.pendingStart.title, sub: this.manualPush ? 'tap W on each of your pusher\'s footfalls' : this.pendingStart.sub, kind: 'push' });
         this.pendingStart = null;
       }
     }
@@ -507,15 +615,21 @@ export class RaceController {
     const backwards = !!before && this.phase === 'racing' && before.fx * t0.tx + before.fy * t0.ty < WRONG_DOT;
     // the rule the push force follows (with the launch off the line); the drawn pushers follow it too
     const pushing = this.phase === 'racing' && !backwards && (prog < this.course.start + 1 || pusherOn(this.course, prog, before?.v ?? 0));
+    // the racer's part: the stride (always run: the drawn pusher runs to it), its timing and the hand-offs
+    const manual = this.phase === 'racing' && this.manualPush;
+    const tS = this.clock() / 1000;
+    this.stepPush(dt, tS, prog, before?.v ?? 0, pushing, manual);
+    const effort = manual ? this.rhythm.effort : DEFAULT_EFFORT, mul = manual ? this.handoffs.mul(tS) : 1;
     if (this.mock && this.phase !== 'grid') {
-      const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog);
+      const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog, effort, mul);
+      if (this.bot && manual) inp.push = pusherForce(this.course, prog, before?.v ?? 0, effort, mul);
       // the Hill 1 pushers launch the buggy from the line
       if (prog < this.course.start + 1) inp.push = Math.max(inp.push, PUSHER.force);
       if (this.phase === 'done' || backwards) inp.push = 0;
       if (this.phase === 'done') inp.brake = Math.max(inp.brake, 0.6);
       this.mock.step(dt, inp);
     } else if (this.buggy && this.phase === 'racing') {
-      this.buggy.push?.(backwards ? 0 : prog < this.course.start + 1 ? PUSHER.force : pusherForce(this.course, prog, before?.v ?? 0));
+      this.buggy.push?.(backwards ? 0 : prog < this.course.start + 1 ? PUSHER.force : pusherForce(this.course, prog, before?.v ?? 0, effort, mul));
     }
     const cur = this.pose();
     if (!cur) return;
@@ -548,7 +662,16 @@ export class RaceController {
     cf.racing = this.phase === 'racing' && !backwards;
     cf.s = this.s; cf.lat = pr.lat; cf.v = cur.v; cf.fx = cur.fx; cf.fy = cur.fy;
     cf.bar = bar;
+    cf.holder = manual ? this.handoffs.holder(this.s) : null;
+    cf.dropped = manual ? this.handoffs.dropped : null;
+    cf.grab = this.grab;
+    this.grab = 0;
+    cf.stride = this.phase === 'racing' ? this.stride.clipPhase : -1;
+    // a tired pusher (after a missed hand-off) loses their form too
+    cf.form = manual ? (this.handoffs.carry ? Math.min(-0.5, pusherForm(this.rhythm)) : pusherForm(this.rhythm)) : 0;
+    cf.stumble = this.stumbles;
     this.crew.update(dt, cf);
+    this.pushHud(tS, pushing && manual, manual);
     this.pushView += (this.crew.framing - this.pushView) * (1 - Math.exp(-dt * PUSH_VIEW_RATE));
     this.buggy?.pushView?.(this.pushView);
 
@@ -592,7 +715,54 @@ export class RaceController {
     return this.course.project(p.x, -p.z).s;
   }
 
-  private keyboardInput(dt: number, v: number, s: number): BuggyInput {
+  /**
+   * One step of the pushes at time t (s): the stride clock runs while the pushers push (its footfalls go to the
+   * rhythm meter when the racer times them; when the push ends the last footfall is graded), and the hand-off
+   * zones are tracked (leaving one without a press is a miss).
+   */
+  private stepPush(dt: number, t: number, s: number, v: number, pushing: boolean, manual: boolean) {
+    if (manual) {
+      const ev = this.handoffs.update(s);
+      if (ev) this.onHandoff(ev);
+    }
+    if (pushing) {
+      const ago = this.stride.advance(dt, v);
+      if (ago >= 0 && manual) this.rhythm.footfall(t - ago, StrideClock.interval(v));
+    } else if (this.wasPushing && manual) this.rhythm.end(t);
+    this.wasPushing = pushing;
+    if (this.rhythm.lastAt !== this.gradedAt) {
+      this.gradedAt = this.rhythm.lastAt;
+      const g = this.rhythm.lastGrade;
+      // the footfall just graded is the one before the latest
+      if (g) this.hud.push.mark(Math.floor(this.stride.step) - (pushing ? 1 : 0), g);
+      // the pusher stumbles every other footfall of a run of misses
+      if ((g === 'miss' || g === 'off') && this.rhythm.missStreak >= 2 && this.rhythm.missStreak % 2 === 0) this.stumbles++;
+    }
+  }
+
+  /** the beat meter and the hand-off prompt */
+  private readonly beatView = { step: 0, t: 0, effort: 1, streak: 0, lastGrade: null as RhythmMeter['lastGrade'], lastAt: 0, lastTap: 0, interval: 0.5, tapOnBeat: false };
+  private pushHud(t: number, pushing: boolean, manual: boolean) {
+    const ph = this.hud.push;
+    ph.showBeat(pushing);
+    if (pushing) {
+      const bv = this.beatView, r = this.rhythm;
+      bv.step = this.stride.step; bv.t = t; bv.effort = r.effort; bv.streak = r.streak;
+      bv.lastGrade = r.lastGrade; bv.lastAt = r.lastAt; bv.lastTap = r.lastTap;
+      bv.interval = StrideClock.interval(this.crewFrame.v);
+      bv.tapOnBeat = r.onBeat(r.lastTap);
+      ph.drawBeat(bv);
+    }
+    if (!manual) { ph.hideHandoff(); return; }
+    const now = t * 1000;
+    if (now < this.hoShowUntil) return; // a result on show
+    const z = this.handoffs.next;
+    // from HANDOFF_PROMPT m out to the press (or the end of the zone)
+    if (z && this.s >= z.a - HANDOFF_PROMPT && (this.s < z.a || this.handoffs.inZone(this.s))) ph.handoffPrompt(z, this.s, 'F');
+    else ph.hideHandoff();
+  }
+
+  private keyboardInput(dt: number, v: number, s: number, effort = DEFAULT_EFFORT, mul = 1): BuggyInput {
     const k = this.keys;
     const want = (k.has('KeyA') || k.has('ArrowLeft') ? -1 : 0) + (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0);
     // steering ramps in and self-centres; less lock at speed
@@ -600,7 +770,7 @@ export class RaceController {
     this.steer += Math.max(-rate * dt, Math.min(rate * dt, want / (1 + v / 14) - this.steer));
     const brake = k.has('KeyS') || k.has('ArrowDown') || k.has('Space') ? 1 : 0;
     // compass heading turns clockwise: steer right (+) = heading increases
-    return { steer: this.steer, brake, push: pusherForce(this.course, s, v) };
+    return { steer: this.steer, brake, push: pusherForce(this.course, s, v, effort, mul) };
   }
 
   private chaseCamera(dt: number) {
@@ -629,7 +799,7 @@ export class RaceController {
       const b = best?.splits[i];
       rows.push({ name: g.name, ms, delta: ms != null && b != null ? ms - b : null });
     });
-    this.hud.setSplits(best ? `SPLITS | best ${fmtTime(best.ms)}` : 'SPLITS', rows);
+    this.hud.setSplits(best ? `SPLITS | best ${fmtTime(best.ms)}` : 'SPLITS', rows, this.manualPush && this.phase !== 'grid' ? this.handoffs.results : null);
   }
 
   private loadBest(): { ms: number; splits: number[] } | null {
@@ -647,16 +817,19 @@ export class RaceController {
   /**
    * Deterministic offline time trial with the bot driving the stand-in buggy on the real terrain: steps the
    * controller at `dt` on a virtual clock and returns the offline store's (server-rule) result.
+   * `rhythm: 'play'`: the bot only steers and brakes; the pushes are the racer's, timed by `onStep` (strideTap(),
+   * handoffPress() on the virtual clock) or by nobody. `until`: stop once past this arc length (m).
    */
-  botTimeTrial(opts: { dt?: number; maxTime?: number; onStep?: (c: RaceController, step: number) => void } = {}) {
+  botTimeTrial(opts: { dt?: number; maxTime?: number; rhythm?: RhythmMode; until?: number; onStep?: (c: RaceController, step: number) => void } = {}) {
     const dt = opts.dt ?? 1 / 60, maxTime = opts.maxTime ?? 600;
-    const saved = { shared: this.shared, spawn: this.spawnBuggy };
+    const saved = { shared: this.shared, spawn: this.spawnBuggy, rhythm: this.rhythmMode };
     this.shared = null;
     this.spawnBuggy = null;
     this.attach();
     this.virtual = 1_000_000;
     let steps = 0;
     try {
+      if (opts.rhythm === 'play') { this.rhythmMode = 'play'; this.botPlays = true; }
       this.solo();
       if (!this.mock) throw new Error('time trial did not start');
       this.bot = new BotDriver(this.course, 0);
@@ -665,18 +838,26 @@ export class RaceController {
         this.update(dt);
         steps++;
         opts.onStep?.(this, steps);
-        if (this.phase === 'done') break;
+        if (this.phase === 'done' || (opts.until != null && this.s >= opts.until)) break;
       }
       const race = this.myRace();
       const me = race?.racers.find((x) => x.id === this.me);
+      const r = this.rhythm;
       return {
         race: race?.id, status: me?.status, reason: me?.reason ?? null, finishMs: me?.finishMs ?? null, time: fmtTime(me?.finishMs),
         splits: this.course.gates.map((g, i) => ({ id: g.id, ms: me?.splits[i] ?? null })), steps,
+        /** this client's own split times (ms after the go), by gate */
+        localSplits: this.course.gates.map((g, i) => ({ id: g.id, ms: this.localSplits[i] ?? null })),
         leaderboard: this.state?.leaderboard.slice(0, 3),
         phases: this.phaseLog.slice(),
+        s: Math.round(this.s * 10) / 10,
+        handoffs: this.handoffs.zones.map((z, i) => ({ id: z.id, grade: this.handoffs.results[i] })),
+        rhythm: { effort: Math.round(r.effort * 1000) / 1000, perfects: r.perfects, goods: r.goods, offs: r.offs, misses: r.misses, best: r.best },
       };
     } finally {
       this.bot = null;
+      this.botPlays = false;
+      this.rhythmMode = saved.rhythm;
       // a trial that didn't finish is abandoned, so it can't come back as a live race
       if (this.raceId && this.myRace()?.status !== 'finished') this.send({ t: 'leave', race: this.raceId });
       this.endRun();
@@ -711,6 +892,8 @@ export class RaceController {
     if (this.next < 0) this.next = this.course.gates.length;
     this.tracker.seek(s);
     if (opts.announce && this.tracker.index > 0) this.tracker.index--;
+    this.handoffs.seek(s);
+    this.hoShowUntil = -1;
     this.pendingStart = null;
     this.goFlash = 0;
     this.hud.setCountdown(null);

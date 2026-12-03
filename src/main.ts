@@ -297,7 +297,8 @@ async function main() {
   };
   addEventListener('keydown', (e) => {
     if (DEV_TOOLS && e.code === 'Backquote') void loadDebug().then((d) => d.toggle());
-    if (e.code === 'KeyF') player.fly = !player.fly;
+    // (not during a race run: F is the race's hand-off key there)
+    if (e.code === 'KeyF' && play.race.controller.phase === 'idle') player.fly = !player.fly;
   });
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
@@ -351,7 +352,7 @@ async function main() {
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
     drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
-    race: [k('A/D', 'steer'), k('S / Space', 'brake'), k('C', 'camera'), k('R', 'lobby / leave'), k('M', 'map')],
+    race: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'on the footfalls'), k('F', 'hand-off'), k('C', 'camera'), k('R', 'lobby / leave'), k('M', 'map')],
     spray: [k('Hold LMB', 'spray'), k('Wheel', 'nozzle'), k('1-9', 'colour'), k('P', 'put away'), k('WASD', 'move')],
   };
   let hudAt = 0, hudText = '', fpsFrames = 0, fpsSince = 0, fps = 0;

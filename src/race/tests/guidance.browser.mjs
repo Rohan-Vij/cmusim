@@ -37,7 +37,9 @@ async function openPage(browser, name, server = null) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.addInitScript((n) => { try { localStorage.setItem('cmusim:name', n); localStorage.removeItem('cmusim:race:best'); } catch { /* */ } }, name);
-  const q = `quality=low&weather=clear&time=15:30&date=2026-10-17${server ? `&server=ws://localhost:${server}` : ''}`;
+  // race-auto: the pushers push at the default effort with automatic hand-offs (the stride rhythm and hand-off keys
+  // are src/race/tests/rhythm.browser.mjs's)
+  const q = `quality=low&weather=clear&time=15:30&date=2026-10-17&race-auto${server ? `&server=ws://localhost:${server}` : ''}`;
   await page.goto(`http://localhost:${port}/?${q}`, { waitUntil: 'load', timeout: 300000 });
   await page.waitForFunction(() => window.cmusim?.ready, null, { timeout: 1500000 });
   await page.evaluate(() => window.cmusim.ready(3));

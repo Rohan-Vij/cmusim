@@ -126,6 +126,8 @@ export class BuggyBody {
   pushForce = 0;
   /** free play: W drives a motor (set by BuggySystem when no race owns the ride); races keep gravity + pushers */
   freePlay = false;
+  /** the driver's own W push works (off on a race-owned ride: the race's pushers push, and W times their strides) */
+  driverPush = true;
   occupied = false;
   sleeping = false;
   readonly events: BuggyEvents = { impact: 0, bump: 0, scrape: 0, skid: 0, tipped: false };
@@ -247,7 +249,7 @@ export class BuggyBody {
     } else if (traction) {
       const grade = Math.max(0, sinP);
       const pmax = this.freePlay ? FREE_MAX : PUSH_MAX, pacc = this.freePlay ? FREE_ACC : PUSH_ACC, pgrade = this.freePlay ? FREE_GRADE : PUSH_GRADE;
-      const pushOk = ctl.push > 0 && this.v > -0.3 && this.v < pmax;
+      const pushOk = ctl.push > 0 && this.driverPush && this.v > -0.3 && this.v < pmax;
       if (pushOk) drive += clamp(ctl.push, 0, 1) * pacc * (1 - Math.max(0, this.v) / pmax) * clamp(1 - grade / pgrade, 0, 1);
       if (this.pushForce > 0) drive += this.pushForce / sp.mass;
       resist = sp.crr * G * cosP + (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass + brake * sp.brake;

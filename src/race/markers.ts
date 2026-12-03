@@ -1,14 +1,19 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { finalizeMaterial, landscapeMaterial } from '../render/materials';
+import { textAtlas, textMaterial } from '../render/text';
 import type { Course } from './core';
+import type { HandoffZone } from './handoff';
 
 /**
  * Course furniture, built once before the loader's warm-up (so its programs compile there) and never toggled:
- * the start and finish gantries with their banners, the painted start line and chequered finish line, cones at
- * every checkpoint gate, hay bales on the outside of the Chute and a run of plastic barriers on its inside.
+ * the start and finish gantries with their banners, the painted start line and chequered finish line, the two white
+ * lines of each hand-off zone (across the road, or per lane when staggered) (src/race/handoff.ts) with "HAND-OFF" lettered on the road between them (sign-text
+ * glyphs), cones at every checkpoint gate, hay bales on the outside of the Chute and a run of plastic barriers on its
+ * inside.
  *
- * Draw budget: gantry structure 1 draw, banners 1, paint 1, plus one instanced draw per 64 m cell (C3) for the
+ * Draw budget: gantry structure 1 draw, banners 1, paint 1, zone lettering 1 (the sign-text program, compiled with
+ * the landscape's signs), plus one instanced draw per 64 m cell (C3) for the
  * cones, bales and barriers (all on the landscape's shared vertex-colour program; ~8 draws). Static (C5).
  * Root group name: 'race'.
  */
@@ -129,9 +134,11 @@ function bannerGeometry(a: THREE.Vector3, b: THREE.Vector3, bottom: number, top:
 }
 
 /** Strip of quads draped on the ground across the road at arc length s (depth along the course, cells across). */
-function paintStrip(course: Course, g: Ground, s: number, depth: number, chequer: boolean): THREE.BufferGeometry {
+function paintStrip(course: Course, g: Ground, s: number, depth: number, chequer: boolean, paint = WHITE, across: [number, number] = [0, 1]): THREE.BufferGeometry {
   const p = course.sample(s);
-  const half = p.w / 2;
+  // (`across`: the share of the road it spans, from its right edge: one lane's third)
+  const half = (p.w / 2) * (across[1] - across[0]);
+  const mid = (p.w / 2) * (across[0] + across[1] - 1);
   const nx = -p.ty, ny = p.tx; // left normal
   const cell = chequer ? depth / 2 : depth;
   const rows = chequer ? 2 : 1;
@@ -139,9 +146,9 @@ function paintStrip(course: Course, g: Ground, s: number, depth: number, chequer
   const cw = (2 * half) / cols;
   const pos: number[] = [], col: number[] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const colr = chequer ? ((r + c) % 2 ? new THREE.Color('#151515') : WHITE) : WHITE;
+    const colr = chequer ? ((r + c) % 2 ? new THREE.Color('#151515') : WHITE) : paint;
     const a0 = -depth / 2 + r * (depth / rows), a1 = a0 + depth / rows;
-    const l0 = -half + c * cw, l1 = l0 + cw;
+    const l0 = mid - half + c * cw, l1 = l0 + cw;
     const corner = (a: number, l: number) => {
       const x = p.x + p.tx * a + nx * l, y = p.y + p.ty * a + ny * l;
       return [x, g(x, y) + 0.05, -y];
@@ -176,7 +183,74 @@ export interface CourseMarkers {
   dispose(): void;
 }
 
-export function buildMarkers(course: Course, ground: Ground): CourseMarkers {
+/** hand-off zone paint: the lines' depth along the road (m) and colour; the lettering's size (m) and draw distance */
+const HANDOFF_LINE = 0.3;
+// white, like the real ones (data/race/RESEARCH.md "Transition-zone lines")
+const ZONE_PAINT = WHITE;
+const ZONE_TEXT = { w: 3.4, h: 0.85, stretch: 2.4, at: 1.9, dist: 80 };
+const zoneFace = () => textAtlas().face(['HAND-OFF'], ZONE_TEXT.w, ZONE_TEXT.h, { font: 'sans-bold', colour: '#f4f2ec', background: 'none', align: 'center' });
+
+/**
+ * "HAND-OFF" across each zone, just past its first line, reading from an approaching buggy: a face of the shared
+ * sign-text atlas (src/render/text.ts: real font glyphs on the one sign-text program) on a quad lying on the road,
+ * stretched along it like road lettering (it's read at a glancing angle). One merged mesh; null without zones, or
+ * when the atlas has no room left (the landscape's signs fill it at boot, before the race installs: then the zones
+ * are the lines alone, and the HUD prompt names them).
+ */
+function zoneLettering(course: Course, ground: Ground, zones: readonly HandoffZone[]): THREE.Mesh | null {
+  if (!zones.length) return null;
+  const rect = zoneFace();
+  if (!rect) { console.warn('[race] hand-off lettering: no room in the sign-text atlas'); return null; }
+  const pos: number[] = [], nrm: number[] = [], uv: number[] = [], dist: number[] = [], idx: number[] = [];
+  const N = 4; // rows along the road, draped
+  const len = ZONE_TEXT.h * ZONE_TEXT.stretch;
+  for (const z of zones) {
+    // (past every lane's first line when they're staggered)
+    const s0 = z.a + Math.max(ZONE_TEXT.at, 2 * z.lane + 0.8);
+    const base = pos.length / 3;
+    for (let r = 0; r <= N; r++) {
+      const p = course.sample(s0 + (r / N) * len);
+      const w = Math.min(ZONE_TEXT.w, p.w - 0.8);
+      for (let c = 0; c <= 1; c++) {
+        // left to right as the driver sees it: from the left of travel (+lat) to the right
+        const lat = (0.5 - c) * w;
+        const x = p.x - p.ty * lat, y = p.y + p.tx * lat;
+        pos.push(x, ground(x, y) + 0.06, -y);
+        nrm.push(0, 1, 0);
+        uv.push(c ? rect.u1 : rect.u0, rect.v0 + (rect.v1 - rect.v0) * (r / N));
+        dist.push(ZONE_TEXT.dist);
+      }
+    }
+    // counter-clockwise seen from above (three.js: +y up)
+    for (let r = 0; r < N; r++) {
+      const i = base + r * 2;
+      idx.push(i, i + 1, i + 3, i, i + 3, i + 2);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('textDist', new THREE.Float32BufferAttribute(dist, 1));
+  g.setIndex(idx);
+  // wound for one handedness: check the first triangle faces up, else flip them all
+  const a = new THREE.Vector3().fromArray(pos, idx[0] * 3), b = new THREE.Vector3().fromArray(pos, idx[1] * 3), c = new THREE.Vector3().fromArray(pos, idx[2] * 3);
+  if (b.sub(a).cross(c.sub(a)).y < 0) {
+    for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
+    g.setIndex(idx);
+  }
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, textMaterial());
+  m.name = 'race:handoff-text';
+  m.castShadow = false;
+  m.receiveShadow = true;
+  m.userData.collider = false;
+  m.userData.signText = true;
+  return m;
+}
+
+export function buildMarkers(course: Course, ground: Ground, zones: readonly HandoffZone[] = []): CourseMarkers {
   const t0 = performance.now();
   const group = new THREE.Group();
   group.name = 'race';
@@ -226,14 +300,26 @@ export function buildMarkers(course: Course, ground: Ground): CourseMarkers {
   ban.userData.shadowMaxDist = 200;
   group.add(ban);
 
-  // painted lines: start (white bar) and finish (chequer)
-  const paint = new THREE.Mesh(mergeGeometries([
+  // painted lines: start (white bar), finish (chequer), and the two lines of each hand-off zone (yellow)
+  const lines = [
     paintStrip(course, ground, course.start, 0.4, false),
     paintStrip(course, ground, course.finish, 1.2, true),
-  ])!, hard);
+  ];
+  for (const z of zones) {
+    // across the road, or (staggered lines) across each of three lanes, Lane 1 in the middle (the grid's lane order)
+    if (!z.lane) for (const s of [z.a, z.b]) lines.push(paintStrip(course, ground, s, HANDOFF_LINE, false, ZONE_PAINT));
+    else for (let k = 0; k < 3; k++) {
+      const c = [1, 0, 2][k];
+      for (const s of [z.a, z.b]) lines.push(paintStrip(course, ground, s + k * z.lane, HANDOFF_LINE, false, ZONE_PAINT, [c / 3, (c + 1) / 3]));
+    }
+  }
+  const paint = new THREE.Mesh(mergeGeometries(lines)!, hard);
   paint.name = 'race:lines';
   paint.receiveShadow = true;
   group.add(paint);
+  // the zones' lettering, painted on the road past the first line: real glyphs from the sign-text atlas
+  const letters = zoneLettering(course, ground, zones);
+  if (letters) group.add(letters);
 
   // cones at both ends of every checkpoint gate
   const cones: { m: THREE.Matrix4; c: THREE.Color }[] = [];

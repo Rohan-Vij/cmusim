@@ -1,5 +1,6 @@
 import courseData from '../../data/race/course.json';
 import { Course, type CourseData } from './core';
+import { handoffZones } from './handoff';
 import { buildGuide, type CourseGuide } from './guide';
 import { buildMarkers, type CourseMarkers } from './markers';
 import { RaceController, type RaceApp, type RaceOptions } from './session';
@@ -40,7 +41,7 @@ export function loadCourse(): Course {
 export function installRace(app: RaceApp, opts: RaceOptions = {}): RaceInstall {
   const t0 = performance.now();
   const c = loadCourse();
-  const markers = buildMarkers(c, (x, y) => app.terrain.heightAt(x, y));
+  const markers = buildMarkers(c, (x, y) => app.terrain.heightAt(x, y), handoffZones(c));
   app.scene.add(markers.group);
   const guide = buildGuide(c, (x, y) => app.terrain.heightAt(x, y));
   app.scene.add(guide.group);

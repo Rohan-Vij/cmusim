@@ -1,5 +1,9 @@
 import { panels } from '../ui/panels';
 import { fmtTime, type LeaderEntry, type Race, type Racer } from './core';
+import type { HandoffGrade } from './handoff';
+import { PushHud } from './pushHud';
+
+const HO_SHORT: Record<HandoffGrade, string> = { perfect: 'PERF', good: 'GOOD', early: 'EARLY', late: 'LATE', missed: 'MISS' };
 
 /**
  * Race DOM: the in-race HUD (countdown, timer, position, phase, next checkpoint, speed, splits), the phase
@@ -69,6 +73,12 @@ const CSS = `
 #race-splits .row > span:not(:first-child) { text-align: right; }
 #race-splits .row.pending { color: var(--ui-muted); }
 #race-splits .up { color: var(--ui-bad); } #race-splits .down { color: var(--ui-good); }
+#race-splits .ho { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 44px); gap: 4px; margin-top: 4px; padding-top: 4px;
+  border-top: 1px solid var(--ui-sep); white-space: nowrap; }
+#race-splits .ho > span { color: var(--ui-dim); font-size: var(--ui-fs-sm); letter-spacing: .06em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; }
+#race-splits .ho i { font-style: normal; text-align: right; color: var(--ui-muted); }
+#race-splits .ho i.perfect { color: #ffe066; } #race-splits .ho i.good { color: var(--ui-good); }
+#race-splits .ho i.early, #race-splits .ho i.late, #race-splits .ho i.missed { color: var(--ui-bad); }
 #race-lobby { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 25;
   width: min(560px, max(360px, calc(100vw - 2 * var(--ui-mm-side))), calc(100vw - 32px));
   max-height: calc(100vh - 48px); overflow: auto; padding: 14px 16px; }
@@ -156,6 +166,8 @@ export class RaceHud {
   private calloutOut = false;
   /** callouts shown so far (newest last) with the caller's clock: for probes and tests */
   readonly calloutLog: (Callout & { at: number })[] = [];
+  /** the stride beat meter and the hand-off prompt (src/race/pushHud.ts) */
+  readonly push: PushHud;
 
   constructor(actions: LobbyActions) {
     if (!document.getElementById('race-style')) {
@@ -208,6 +220,7 @@ export class RaceHud {
       else if (a === 'leave') actions.leave();
       else if (a === 'close') actions.close();
     });
+    this.push = new PushHud();
   }
 
   get lobbyOpen(): boolean { return !this.lobby.hidden; }
@@ -215,7 +228,7 @@ export class RaceHud {
   showHud(on: boolean) {
     this.root.hidden = !on;
     this.splits.hidden = !on;
-    if (!on) this.setWarning(null);
+    if (!on) { this.setWarning(null); this.push.reset(); }
   }
 
   setTimer(ms: number | null) { this.set('timer', this.timer, fmtTime(ms)); }
@@ -307,7 +320,8 @@ export class RaceHud {
     this.count.classList.toggle('go', v === 'GO');
   }
 
-  setSplits(title: string, rows: SplitRow[]) {
+  /** the splits; `handoffs` (the racer's hand-off grades in course order, null = not yet) adds a row under them */
+  setSplits(title: string, rows: SplitRow[], handoffs: readonly (HandoffGrade | null)[] | null = null) {
     // compact while racing: the last split taken and the next one; the full list once every split is in
     const done = rows.filter((r) => r.ms != null).length;
     if (done < rows.length) rows = rows.slice(Math.max(0, done - 1), done + 1);
@@ -317,7 +331,8 @@ export class RaceHud {
       const dcls = d == null ? '' : d > 0 ? 'up' : 'down';
       return `<div class="row${r.ms == null ? ' pending' : ''}"><span>${esc(r.name)}</span><span>${fmtTime(r.ms)}</span>` +
         `<span class="${dcls}">${d == null ? '' : fmtTime(d, true)}</span></div>`;
-    }).join('');
+    }).join('') + (handoffs?.length ? `<div class="ho"><span>hand-offs</span>${handoffs.map((g) =>
+      `<i class="${g ?? 'pending'}">${g ? HO_SHORT[g] : '-'}</i>`).join('')}</div>` : '');
     if (html !== this.splits.innerHTML) this.splits.innerHTML = html;
   }
 
@@ -361,6 +376,7 @@ export class RaceHud {
 
   dispose() {
     for (const e of [this.root, this.count, this.splits, this.lobby, this.toastEl, this.calloutEl, this.warnEl]) e.remove();
+    this.push.dispose();
   }
 
   private set(k: keyof RaceHud['last'], el: HTMLElement, text: string) {

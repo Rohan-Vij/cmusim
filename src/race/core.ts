@@ -12,6 +12,11 @@
 
 export interface CourseSection { id: string; name: string; kind: 'push' | 'roll'; from: number; to: number; note?: string }
 export interface CourseCheckpoint { id: string; name: string; s: number }
+/**
+ * A hand-off transition zone between two hills' pushers ('t12', 't34', 't45'): from / to m along the course (Lane 1
+ * lines), `lane` = the lines' stagger per lane (m). See src/race/handoff.ts.
+ */
+export interface CourseTransition { id: string; from: number; to: number; lane?: number }
 export interface CourseData {
   name: string;
   /** start -> finish, m */
@@ -28,6 +33,8 @@ export interface CourseData {
   sections: CourseSection[];
   checkpoints: CourseCheckpoint[];
   chute: { apex: number; flag: number; window0: number };
+  /** the hand-off zones (optional: without them src/race/handoff.ts centres one on each hill-to-hill boundary) */
+  transitions?: CourseTransition[];
   osmWays?: number[];
   startWgs?: [number, number];
   finishWgs?: [number, number];
@@ -126,6 +133,14 @@ export class Course {
     const t = da / (da - db);
     const cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t;
     return Math.abs(-(cx - g.x) * g.ty + (cy - g.y) * g.tx) <= g.hw;
+  }
+
+  /** a hand-off transition zone (data `transitions`, Lane 1 lines) containing s, or null */
+  transitionAt(s: number): CourseTransition | null {
+    const ts = this.data.transitions;
+    if (!ts) return null;
+    for (let i = 0; i < ts.length; i++) if (s >= ts[i].from && s <= ts[i].to) return ts[i];
+    return null;
   }
 
   sectionAt(s: number): CourseSection | null {
