@@ -825,9 +825,12 @@ class StringLights {
     const tr = TRUNK[form];
     const unit = (x: number, y: number, z: number, out: THREE.Vector3) => out.set(x, y, z).applyMatrix4(m);
     const add = (p: THREE.Vector3) => {
-      const k = 0.85 + rand() * 0.3;
+      // mini bulbs aren't matched: a spread of brightness, a few dim or near-dead ones, a slight warm/cool drift
+      const dud = rand() < 0.06;
+      const k = dud ? 0.25 + rand() * 0.25 : 0.6 + rand() * 0.55;
+      const warm = 0.94 + rand() * 0.1;
       this.pos.push(p.x, p.y, p.z);
-      this.col.push(colour.r * k, colour.g * k, colour.b * k * (0.9 + rand() * 0.2));
+      this.col.push(colour.r * k, colour.g * k * warm, colour.b * k * (0.85 + rand() * 0.25) * warm);
       this.seed.push(rand());
       this.count++;
     };
@@ -852,18 +855,25 @@ class StringLights {
         add(unit(Math.cos(th) * w * 0.98, cy + u * ry * 1.02, Math.sin(th) * w * 0.98, this.tmp));
       }
     } else {
-      // wrap: follow the archetype's own wood (trunk, main limbs, twigs) with a strand spiralling round each
-      // piece; radii are in unit space, so scale them by the crown radius like the trunk geometry
+      // wrap: follow the archetype's own wood (trunk, main limbs, some twigs) with a strand wound round each piece
+      // by hand: an uneven, fairly open spiral up the trunk, looser along the limbs, only some twigs and those not
+      // to their tips. Radii are in unit space, so scale them by the crown radius like the trunk geometry
       const sg = arch.strands;
       const lo = new THREE.Vector3(), hi = new THREE.Vector3();
       for (let i = 0; i < sg.length; i += 8) {
-        unit(sg[i], Math.max(sg[i + 1], 0.35 / h), sg[i + 2], lo);
-        unit(sg[i + 3], sg[i + 4], sg[i + 5], hi);
-        const trunk = i === 0 || sg[i + 6] >= tr.trunkR * 0.6;      // trunk / stems: tight, dense wraps
+        const trunk = i === 0 || sg[i + 6] >= tr.trunkR * 0.6;
         const twig = sg[i + 6] < tr.trunkR * 0.2;
-        const rr0 = Math.max(sg[i + 6] * r * 1.15, 0.03), rr1 = Math.max(sg[i + 7] * r * 1.15, 0.02);
-        this.helix(lo, hi, rr0, rr1, (trunk ? 0.3 : twig ? 0.34 : 0.26) / density, (trunk ? 0.13 : twig ? 0.17 : 0.14) / density,
-          rand() * 6.28, add);
+        // a ladder doesn't reach every twig: most get a strand, some not run out to the tip
+        if (twig && rand() > 0.7) continue;
+        if (!trunk && !twig && rand() > 0.85) continue;
+        const reach = trunk ? 1 : twig ? 0.6 + rand() * 0.4 : 0.8 + rand() * 0.2;
+        unit(sg[i], Math.max(sg[i + 1], 0.35 / h), sg[i + 2], lo);
+        unit(sg[i] + (sg[i + 3] - sg[i]) * reach, sg[i + 1] + (sg[i + 4] - sg[i + 1]) * reach, sg[i + 2] + (sg[i + 5] - sg[i + 2]) * reach, hi);
+        const rr0 = Math.max(sg[i + 6] * r * 1.2, 0.04), rr1 = Math.max(sg[i + 7] * r * 1.2, 0.025);
+        // pitch (m climbed per turn) and bulb spacing along the strand (m): open on the trunk, looser on limbs
+        const pitch = (trunk ? 0.26 + rand() * 0.16 : twig ? 0.4 + rand() * 0.3 : 0.32 + rand() * 0.2) / density;
+        const spacing = (trunk ? 0.15 : twig ? 0.2 : 0.17) / density;
+        this.helix(lo, hi, rr0, rr1, pitch, spacing, rand() * 6.28, add, rand, trunk ? 0 : 0.04);
       }
     }
     if (this.count > n0) {
@@ -876,9 +886,13 @@ class StringLights {
     }
   }
 
-  /** bulbs every `spacing` m along a helix (radius r0 -> r1, `pitch` m per turn) around the segment a -> b */
+  /**
+   * bulbs about every `spacing` m along a hand-wound helix (radius r0 -> r1, about `pitch` m per turn) around the
+   * segment a -> b: the pitch wanders turn to turn, the strand sits a little off the bark here and there, the
+   * spacing between bulbs varies, and on limbs (`sag` m) the strand droops under the branch between wraps
+   */
   private helix(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, pitch: number, spacing: number, phase: number,
-    add: (p: THREE.Vector3) => void) {
+    add: (p: THREE.Vector3) => void, rand: () => number, sag = 0) {
     const axis = this.axis.subVectors(b, a);
     const len = axis.length();
     if (len < 0.05) return;
@@ -886,14 +900,20 @@ class StringLights {
     const u = new THREE.Vector3().crossVectors(axis, Math.abs(axis.y) < 0.9 ? UP : new THREE.Vector3(1, 0, 0)).normalize();
     const v = new THREE.Vector3().crossVectors(axis, u);
     const p = new THREE.Vector3();
-    let s = 0, ang = phase;
+    let s = 0, ang = phase, turnPitch = pitch, lastTurn = 0;
     while (s <= len) {
-      const rad = r0 + (r1 - r0) * (s / len);
-      add(p.copy(a).addScaledVector(axis, s).addScaledVector(u, Math.cos(ang) * rad).addScaledVector(v, Math.sin(ang) * rad));
-      // advance `spacing` along the strand, split between going round and climbing
-      const perTurn = Math.hypot(2 * Math.PI * Math.max(rad, 0.01), pitch);
-      ang += (spacing / perTurn) * Math.PI * 2;
-      s += (spacing / perTurn) * pitch;
+      const rad = (r0 + (r1 - r0) * (s / len)) * (1 + (rand() - 0.35) * 0.3);
+      p.copy(a).addScaledVector(axis, s).addScaledVector(u, Math.cos(ang) * rad).addScaledVector(v, Math.sin(ang) * rad);
+      // on a limb the strand hangs below the wood between wraps (lowest under the branch)
+      if (sag > 0) p.y -= sag * Math.max(0, -Math.sin(ang)) * (0.5 + rand());
+      add(p);
+      // each new turn gets its own pitch: wound by hand, not on a lathe
+      if (ang - lastTurn > Math.PI * 2) { lastTurn = ang; turnPitch = pitch * (0.65 + rand() * 0.7); }
+      // advance about `spacing` along the strand, split between going round and climbing
+      const step = spacing * (0.8 + rand() * 0.4);
+      const perTurn = Math.hypot(2 * Math.PI * Math.max(rad, 0.01), turnPitch);
+      ang += (step / perTurn) * Math.PI * 2;
+      s += (step / perTurn) * turnPitch;
     }
   }
 

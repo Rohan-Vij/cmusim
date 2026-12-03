@@ -28,7 +28,7 @@ export interface Places {
 }
 
 export const FALLBACK_PLACES: Places = {
-  spawn: { x: -6, y: -59, heading: 8, pitch: 7 },
+  spawn: { x: 224, y: -86, heading: 192, pitch: 12 },
   viewpoints: {
     forbes: { x: -6, y: -59, heading: 8, pitch: 7 },
     quad: { x: 97, y: 5, heading: 312, pitch: -2 },

@@ -225,8 +225,8 @@ async function main() {
   player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders]);
   load.lap('collider');
   boot.log('physics', 'collision mesh built | terrain following on');
-  // Start pose: ?place=<name> (public/data/places.json viewpoints) or the default spawn — south sidewalk of
-  // Forbes Ave facing the Tepper Building — with ?x=&y=&heading=&pitch=&alt= (m above ground, implies fly) on top.
+  // Start pose: ?place=<name> (public/data/places.json viewpoints) or the default spawn — on the Cut beside
+  // Walking to the Sky, looking up at the walkers — with ?x=&y=&heading=&pitch=&alt= (m above ground, implies fly) on top.
   const start = await startPromise;
   player.spawn(start.x, start.y, start.heading);
   player.fly = params.has('fly') || start.alt != null;
