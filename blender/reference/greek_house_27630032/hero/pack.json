@@ -1,0 +1,79 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\greek_house_27630032.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\greek_house_27630032.glb",
+ "inputKb": 918.8,
+ "kb": 216.7,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 6061,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 180,
+  "meshes": 180,
+  "primitives": 296,
+  "tris": 6061,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_GREEK_HOUSE_27630032": {
+   "role": "collider",
+   "tris": 4812,
+   "primitives": 1
+  },
+  "SHADOW_GREEK_HOUSE_27630032": {
+   "role": "shadow",
+   "tris": 506,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 18,
+  "punched": 148
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6061,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6061,
+   "was": 6061,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_GREEK_HOUSE_27630032",
+   "value": 506,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_GREEK_HOUSE_27630032",
+   "value": 4812,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

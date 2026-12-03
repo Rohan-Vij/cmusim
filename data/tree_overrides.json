@@ -1166,6 +1166,46 @@
    "id": "t2156",
    "remove": true,
    "note": "hero clash with greek_house_27630242: trunk-inside (solid terrace at its SW corner, G u 338.6, v 124.8) and crown-deep (solid geometry 0.1 m from the trunk at 1-5 m). Not a terrace tree: lidar ground 20.67 is the lot-side smear of the S retaining wall and its top (26.1) sits just under the brick pier M_Pier_SE (u 337.0-338.6, v 126.0-127.3, top 26.75; pier returns 26.2-26.9) 1.2 m away, so these are returns off the pier / terrace corner block, now modelled; removed."
+  },
+  {
+   "id": "t688",
+   "r": 1.8,
+   "note": "hero clash with greek_house_27630032 (auto --fix): crown-deep: solid geometry 5.2 m into the 7.7 m crown (nearest 2.6 m from the trunk, at 6-9 m); crown shrunk"
+  },
+  {
+   "id": "t717",
+   "r": 2.3,
+   "note": "hero clash with greek_house_27630032 (auto --fix): crown-deep: solid geometry 1.8 m into the 4.9 m crown (nearest 3.2 m from the trunk, at 1-5 m); crown shrunk"
+  },
+  {
+   "id": "t2303",
+   "r": 2.6,
+   "note": "hero clash with greek_house_27630032 (auto --fix): crown-deep: solid geometry 5.3 m into the 8.7 m crown (nearest 3.5 m from the trunk, at 4-11 m); crown shrunk"
+  },
+  {
+   "id": "t2319",
+   "r": 5.7,
+   "note": "hero clash with greek_house_27630032 (auto --fix): crown-graze: solid geometry 2.7 m into the 9.6 m crown (nearest 6.9 m from the trunk, at 4-8 m); crown shrunk"
+  },
+  {
+   "id": "t2331",
+   "remove": true,
+   "note": "hero clash with greek_house_27630032 (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 0.8 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 3-13 m). Narrow 13 m column (r 1.2) = returns off the brick chimney stack, now modelled; removed."
+  },
+  {
+   "id": "t2332",
+   "remove": true,
+   "note": "hero clash with greek_house_27630032 (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 4.6 m into the 4.6 m crown (nearest 0.0 m from the trunk, at 3-11 m). Trunk sits under the NW annex roof, so returns off the annex / overhanging canopy; removed."
+  },
+  {
+   "id": "t2342",
+   "r": 3.1,
+   "note": "hero clash with greek_house_27630032 (auto --fix): crown-deep: solid geometry 3.1 m into the 7.1 m crown (nearest 4.0 m from the trunk, at 4-10 m); crown shrunk"
+  },
+  {
+   "id": "t2348",
+   "r": 4.4,
+   "note": "hero clash with greek_house_27630032 (auto --fix): crown-graze: solid geometry 1.6 m into the 7.1 m crown (nearest 5.5 m from the trunk, at 3-4 m); crown shrunk"
   }
  ]
 }

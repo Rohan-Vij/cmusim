@@ -1,0 +1,50 @@
+{
+  "slug": "greek_house_27630032",
+  "osm": "way/27630032",
+  "name": "Phi Delta Theta House",
+  "model": "models/greek_house_27630032.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3
+  },
+  "viewpoints": [
+    {
+      "name": "morewood-ave-w-end",
+      "x": 267,
+      "y": 92,
+      "heading": 85,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "n-service-drive",
+      "x": 316,
+      "y": 113,
+      "heading": 212,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "morewood-pl-n-entrance",
+      "x": 335,
+      "y": 110,
+      "heading": 223,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7195,
+    "roofMedian": 0.01,
+    "tris": 6061,
+    "calls": 7,
+    "kb": 216.7,
+    "iouWaiver": "Lidar-only cells are trees, classified against raw points (src/lidar_only.py): 415 cells, 291 with tree-like spread (std > 0.6 m); the rest are canopy tops 4-22 m above grade (zmax up to 37) over the Quad lawn and S courtyard, along Morewood Ave, over the N service drive (u 259-280, v 223-229) and over the E end. The two flat-ish patches were checked in the raw points: 29.0-29.4 over the E end has 152 points above 29.4 and mixed returns 19-31 (a crown, not a tower); 22-26 returns N of the E block are irregular, 6-8 m above grade (the big N-drive tree in Street View). 0 model-only cells; roof residual median 0.01 m, p95 0.12 m."
+  },
+  "sources": [
+    "https://www.cmu.edu/fsl/about/history.html",
+    "https://cmu.edu/housing/our-communities/greek-housing/greek-quad.html",
+    "https://phideltatheta.org/news-stories/phi-delta-theta-installs-pennsylvania-rho-carnegie-mellon-university/"
+  ],
+  "note": "Phi Delta Theta chapter house (Pennsylvania Rho, established at CMU 2012-13), 1057 Morewood Pl / 1063 Morewood Ave, the N edge of the Greek Quad. Identity from the Google Maps \"Phi Delta Theta\" place pin on the roof and the Street View addresses, both on CMU Housing's Greek Quad list; no letters or crest were readable in any pano. Red-brown brick, split level (E block half a storey above the W block), buff concrete bands, dark-framed deep-set windows with AC units, two shed-roofed clerestory volumes on the W block, projecting bays on the E block, a tall brick chimney stack and a projecting stair tower on the N service drive. The street entrance on Morewood Ave (glazed door under a concrete lintel at the foot of the SW wing's stair strip) is from Street View (Sep 2022). The S (Quad) faces are under tree canopy in every view: their openings repeat the N typology, and the Quad entrance E of bay S3 (glazed door under a thin flat canopy) and the courtyard lounge door are inferred from sparse lidar returns, not seen."
+}

@@ -1,0 +1,93 @@
+{
+ "slug": "greek_house_27630032",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\greek_house_27630032.blend",
+ "collection": "GREEK_HOUSE_27630032",
+ "children": [
+  "GREEK_HOUSE_27630032_MASSING",
+  "GREEK_HOUSE_27630032_FACADE_S",
+  "GREEK_HOUSE_27630032_TRIM_DETAIL",
+  "GREEK_HOUSE_27630032_FACADE_E",
+  "GREEK_HOUSE_27630032_FACADE_N",
+  "GREEK_HOUSE_27630032_FACADE_W",
+  "GREEK_HOUSE_27630032_ROOFS"
+ ],
+ "objects": 180,
+ "meshObjects": 180,
+ "triangles": 6061,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_GREEK_HOUSE_27630032": {
+   "name": "SHADOW_GREEK_HOUSE_27630032",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 36,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 506,
+   "usedObjects": 36,
+   "boxedObjects": 0,
+   "tris": 506,
+   "ok": true
+  },
+  "COLLIDER_GREEK_HOUSE_27630032": {
+   "name": "COLLIDER_GREEK_HOUSE_27630032",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 180,
+   "usedObjects": 180,
+   "boxedObjects": 0,
+   "parts": 453,
+   "reliefParts": 171,
+   "droppedFaces": 610,
+   "trisAfterRelief": 4812,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4812,
+   "tris": 4812,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6061,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "GREEK_HOUSE_27630032_MASSING",
+   "ok": true
+  },
+  "SHADOW_GREEK_HOUSE_27630032": {
+   "value": 506,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_GREEK_HOUSE_27630032": {
+   "value": 4812,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

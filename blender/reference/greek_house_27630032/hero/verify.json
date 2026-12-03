@@ -1,0 +1,170 @@
+{
+ "cells_compared": 255,
+ "roof_residual_median_abs": 0.01,
+ "roof_residual_p95_abs": 0.12,
+ "roof_bias_median": -0.0,
+ "iou_lidar": 0.6131,
+ "iou_osm": 0.7078,
+ "iou_lidar_tolerant": 0.7195,
+ "cells_lidar_only_beyond_1m": 377,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   284.0,
+   82.0
+  ],
+  [
+   287.0,
+   91.0
+  ],
+  [
+   292.0,
+   76.0
+  ],
+  [
+   298.0,
+   78.0
+  ],
+  [
+   302.0,
+   80.0
+  ],
+  [
+   304.0,
+   103.0
+  ],
+  [
+   308.0,
+   83.0
+  ],
+  [
+   312.0,
+   102.0
+  ],
+  [
+   330.0,
+   78.0
+  ],
+  [
+   334.0,
+   77.0
+  ],
+  [
+   343.0,
+   82.0
+  ],
+  [
+   345.0,
+   93.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 29.2,
+ "dsm_max_in_footprint": 35.99,
+ "worst_cells": [
+  [
+   307.0,
+   93.0,
+   25.56,
+   24.78
+  ],
+  [
+   300.0,
+   86.0,
+   24.6,
+   25.34
+  ],
+  [
+   329.0,
+   95.0,
+   27.25,
+   27.95
+  ],
+  [
+   299.0,
+   94.0,
+   24.6,
+   25.29
+  ],
+  [
+   329.0,
+   88.0,
+   27.25,
+   27.49
+  ],
+  [
+   330.0,
+   88.0,
+   27.25,
+   27.49
+  ],
+  [
+   300.0,
+   87.0,
+   24.6,
+   24.82
+  ],
+  [
+   339.0,
+   91.0,
+   27.25,
+   27.42
+  ],
+  [
+   330.0,
+   89.0,
+   27.25,
+   27.39
+  ],
+  [
+   331.0,
+   92.0,
+   27.25,
+   27.38
+  ],
+  [
+   297.0,
+   96.0,
+   26.21,
+   26.33
+  ],
+  [
+   300.0,
+   93.0,
+   25.86,
+   25.74
+  ],
+  [
+   338.0,
+   91.0,
+   27.25,
+   27.37
+  ],
+  [
+   337.0,
+   83.0,
+   27.25,
+   27.36
+  ],
+  [
+   336.0,
+   92.0,
+   27.25,
+   27.36
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\greek_house_27630032\\ref.json",
+ "iou_waiver": "Lidar-only cells are trees, classified against raw points (src/lidar_only.py): 415 cells, 291 with tree-like spread (std > 0.6 m); the rest are canopy tops 4-22 m above grade (zmax up to 37) over the Quad lawn and S courtyard, along Morewood Ave, over the N service drive (u 259-280, v 223-229) and over the E end. The two flat-ish patches were checked in the raw points: 29.0-29.4 over the E end has 152 points above 29.4 and mixed returns 19-31 (a crown, not a tower); 22-26 returns N of the E block are irregular, 6-8 m above grade (the big N-drive tree in Street View). 0 model-only cells; roof residual median 0.01 m, p95 0.12 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7195 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "greek_house_27630032",
+ "command": "verify"
+}
