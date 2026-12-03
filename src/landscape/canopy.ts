@@ -24,7 +24,7 @@ interface Wood {
 
 const PALETTE = ['red_oak', 'red_maple', 'sugar_maple', 'tulip_tree', 'pin_oak', 'white_oak', 'norway_maple', 'sweetgum', 'red_maple', 'red_oak'];
 const PATCH = 12;
-const BARE = new THREE.Color('#6e6257');
+const BARE = new THREE.Color('#8f8576');
 const PINE = new THREE.Color('#2f4f33');
 
 const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -78,7 +78,9 @@ export async function loadCanopy(inner: TreeInner): Promise<CanopyShells> {
       a.copy(patch(pi, pj)).lerp(patch(pi + 1, pj), tx);
       b.copy(patch(pi, pj + 1)).lerp(patch(pi + 1, pj + 1), tx);
       tmp.copy(a).lerp(b, ty).lerp(PINE, con[k] / 255);
-      const shade = (0.42 + 0.68 * (ao[k] / 255)) * (0.94 + 0.12 * hash(i, j, 4)) / 0.62;
+      // leaf-off woods read as a flatter, hazier grey-brown (less AO contrast) than a leafy canopy
+      const leafy = tmp.g - tmp.r > 0.02;
+      const shade = (leafy ? 0.42 + 0.68 * (ao[k] / 255) : 0.72 + 0.3 * (ao[k] / 255)) * (0.94 + 0.12 * hash(i, j, 4)) / 0.62;
       col[v * 3] = tmp.r * shade;
       col[v * 3 + 1] = tmp.g * shade;
       col[v * 3 + 2] = tmp.b * shade;

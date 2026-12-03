@@ -73,22 +73,27 @@ export function solidCrown(crown: THREE.BufferGeometry, conifer: boolean, seed: 
       pos.push(Math.cos(a) * r, y + (h2(s, seed + k * 3) - 0.5) * dy * 0.3, Math.sin(a) * r);
     }
   }
-  pos.push(0, y1, 0);
-  const top = 1 + K * S;
+  // a half ring just under the top so the crown closes in a dome, not a flat lid
+  for (let s = 0; s < S; s++) {
+    const r = ring[(K - 1) * S + s] * 0.55, a = ((s + 0.5 + (K % 2) * 0.5) / S) * Math.PI * 2;
+    pos.push(Math.cos(a) * r, y1 - dy * 0.12, Math.sin(a) * r);
+  }
+  pos.push(0, y1 + dy * 0.1, 0);
+  const top = 1 + (K + 1) * S;
   for (let s = 0; s < S; s++) idx.push(0, 1 + ((s + 1) % S), 1 + s);
-  for (let k = 0; k < K - 1; k++) for (let s = 0; s < S; s++) {
+  for (let k = 0; k < K; k++) for (let s = 0; s < S; s++) {
     const a = 1 + k * S + s, b = 1 + k * S + ((s + 1) % S), c = 1 + (k + 1) * S + s, d = 1 + (k + 1) * S + ((s + 1) % S);
     if (k % 2 === 0) idx.push(a, b, c, b, d, c);
     else idx.push(a, d, c, a, b, d);
   }
-  for (let s = 0; s < S; s++) idx.push(top, 1 + (K - 1) * S + s, 1 + (K - 1) * S + ((s + 1) % S));
+  for (let s = 0; s < S; s++) idx.push(top, 1 + K * S + s, 1 + K * S + ((s + 1) % S));
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
   // baked light: darker underneath and inside, a little per-vertex variation instead of a noise texture
   g.userData.hull = { y0, y1, dy, K, S, ring } satisfies Hull;
-  return withAttrs(g, 0, (y, i) => (0.62 + 0.5 * THREE.MathUtils.smoothstep((y - y0) / (y1 - y0), 0, 1)) * (0.92 + 0.16 * h2(i, seed)));
+  return withAttrs(g, 0, (y, i) => (0.8 + 0.5 * THREE.MathUtils.smoothstep((y - y0) / (y1 - y0), 0, 1)) * (0.92 + 0.16 * h2(i, seed)));
 }
 
 /** an open n-sided prism from a to b (radius r0 -> r1) */
@@ -101,12 +106,12 @@ export function stroke(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: numbe
 
 export function solidTrunk(form: TreeForm, top: number) {
   const r = TRUNK[form].trunkR;
-  return withAttrs(stroke(new THREE.Vector3(0, -0.03, 0), new THREE.Vector3(0, top, 0), r, r * 0.7, 5), 1, (y) => 0.75 + 0.3 * y);
+  return withAttrs(stroke(new THREE.Vector3(0, -0.03, 0), new THREE.Vector3(0, top, 0), r, r * 0.7, 5), 1, (y) => 0.95 + 0.3 * y);
 }
 
 /** leaf-off: the form's trunk, main limbs and one twig in three as solid strokes */
 export function bareStrokes(form: TreeForm, strands: number[]) {
-  const parts = bareSegments(form, strands).map(([a, b, r0, r1]) => withAttrs(stroke(a, b, r0, r1, 4), 1, (y) => 0.7 + 0.35 * y));
+  const parts = bareSegments(form, strands).map(([a, b, r0, r1]) => withAttrs(stroke(a, b, r0, r1, 4), 1, (y) => 0.9 + 0.35 * y));
   if (!parts.length) parts.push(solidTrunk(form, 0.9));
   return finish(parts);
 }
