@@ -1,0 +1,43 @@
+{
+  "slug": "tartans_pavilion",
+  "osm": "way/1000419332",
+  "name": "Tartans Pavilion",
+  "model": "models/tartans_pavilion.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "south-track",
+      "x": 440.0,
+      "y": -246.2,
+      "heading": 140,
+      "pitch": 4,
+      "alt": 0
+    },
+    {
+      "name": "west-entrance",
+      "x": 436.2,
+      "y": -242.8,
+      "heading": 148,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "north-front",
+      "x": 464.3,
+      "y": -242.5,
+      "heading": 196,
+      "pitch": 6,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9944,
+    "roofMedian": 0.054,
+    "tris": 8752,
+    "calls": 12,
+    "kb": 309.3
+  },
+  "sources": [],
+  "note": "Attached to Resnik House (resnik_house) on its stadium side; no other OSM ways hidden. Listed as permanently closed on Google Maps (Dec 2026); facade and sign wording from the only imagery at the spot, a Jul 2015 Street View photosphere (reference only, not a source). No published photos or drawings found. At integrate, add to data/signs.json: SIGN_1 'Tartans' {font serif, colour #c41e2a, background none, align center}; SIGN_2 'PAVILION' {font sans, colour #7d7b76, background none, align center, tracking 0.15, effect carved}; SIGN_3 'Tartans' {font serif, colour #b98d5a, background none, align center, effect raised}; each with source 'Street View Jul 2015; venue closed per Google Maps Dec 2026'. Also update resnik_house.json iouWaiver (it still calls this pavilion a separate procedural building), then run tree_hero_clash.py --hero tartans_pavilion --fix and build_landscape.py."
+}

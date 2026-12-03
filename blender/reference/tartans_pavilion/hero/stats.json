@@ -1,0 +1,105 @@
+{
+ "slug": "tartans_pavilion",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\tartans_pavilion.blend",
+ "collection": "TARTANS_PAVILION",
+ "children": [
+  "TARTANS_PAVILION_MASSING",
+  "TARTANS_PAVILION_FACADE_N",
+  "TARTANS_PAVILION_FRAME_DETAIL",
+  "TARTANS_PAVILION_SUNSHADE_DETAIL",
+  "TARTANS_PAVILION_FACADE_W",
+  "TARTANS_PAVILION_FACADE_E",
+  "TARTANS_PAVILION_ROOFS",
+  "TARTANS_PAVILION_ROOF_DETAIL",
+  "TARTANS_PAVILION_SIGNS"
+ ],
+ "objects": 26,
+ "meshObjects": 26,
+ "triangles": 8782,
+ "materials": 12,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionBeige",
+  "MAT_SkylightGlass",
+  "MAT_SteelGalv",
+  "MAT_WoodCladding",
+  "MAT_WoodRedBrown"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_TARTANS_PAVILION": {
+   "name": "SHADOW_TARTANS_PAVILION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 13,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 338,
+   "usedObjects": 13,
+   "boxedObjects": 0,
+   "tris": 338,
+   "ok": true
+  },
+  "COLLIDER_TARTANS_PAVILION": {
+   "name": "COLLIDER_TARTANS_PAVILION",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 26,
+   "usedObjects": 26,
+   "boxedObjects": 0,
+   "parts": 293,
+   "reliefParts": 201,
+   "droppedFaces": 932,
+   "trisAfterRelief": 6638,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6638,
+   "tris": 6638,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 8782,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "TARTANS_PAVILION_MASSING",
+   "ok": true
+  },
+  "SHADOW_TARTANS_PAVILION": {
+   "value": 338,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_TARTANS_PAVILION": {
+   "value": 6638,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

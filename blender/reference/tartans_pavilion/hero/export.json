@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tartans_pavilion.raw.glb",
+ "objects": 26,
+ "triangles": 8782,
+ "materials": 12,
+ "proxies": {
+  "SHADOW_TARTANS_PAVILION": {
+   "name": "SHADOW_TARTANS_PAVILION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 13,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 338,
+   "usedObjects": 13,
+   "boxedObjects": 0,
+   "tris": 338,
+   "ok": true
+  },
+  "COLLIDER_TARTANS_PAVILION": {
+   "name": "COLLIDER_TARTANS_PAVILION",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 26,
+   "usedObjects": 26,
+   "boxedObjects": 0,
+   "parts": 293,
+   "reliefParts": 201,
+   "droppedFaces": 932,
+   "trisAfterRelief": 6638,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6638,
+   "tris": 6638,
+   "ok": true
+  }
+ },
+ "kb": 1035.2,
+ "ok": true,
+ "slug": "tartans_pavilion",
+ "command": "export"
+}
