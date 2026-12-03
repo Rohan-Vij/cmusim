@@ -62,6 +62,10 @@ export interface PipelineOptions {
 const FLASH = new THREE.Color(0.75, 0.82, 1.0);
 const MOON = new THREE.Color(0.55, 0.66, 1.0);
 const LAMP_COLOUR = new THREE.Color(1.0, 0.74, 0.46);
+/** pooled lamp light: intensity (cd) at full night and range (m) */
+const LAMP_INTENSITY = 26, LAMP_RANGE = 30;
+/** baked pool gain: a pooled light's diffuse peak straight under a 4.5 m head (intensity / (h² π)) */
+const LAMP_POOL_GAIN = LAMP_INTENSITY / (4.5 * 4.5 * Math.PI);
 /** a layer nothing is on: an atlas pass that sees only it just clears the map */
 const EMPTY_LAYER = 30;
 /** layer used while warming shadow-depth programs (the main pass sees nothing, the sun is on it) */
@@ -540,7 +544,7 @@ export class RenderPipeline {
       l.dispose();
     }
     while (this.lampLights.length < n) {
-      const l = new THREE.PointLight(LAMP_COLOUR, 0, 26, 2);
+      const l = new THREE.PointLight(LAMP_COLOUR, 0, LAMP_RANGE, 2);
       this.lampLights.push(l);
       this.lampGroup.add(l);
     }
@@ -560,6 +564,10 @@ export class RenderPipeline {
   private scanLamps() {
     const t0 = performance.now();
     this.lamps.scan(env.night > 0.01);
+    if (this.lamps.bakePools()) {
+      renderUniforms.uLampPool.value = this.lamps.poolMap.texture;
+      renderUniforms.uLampPoolBox.value.copy(this.lamps.poolMap.box);
+    }
     this.lampScans++;
     this.lampUpdateAt = 0;
     performance.measure('cm:lamp-scan', { start: t0 });
@@ -568,6 +576,8 @@ export class RenderPipeline {
   private updateLampLights() {
     const lights = this.lampLights;
     const n = lights.length;
+    // baked ground pools (CM_GROUND): everywhere without real lights, else beyond the pooled ones' reach
+    const pk = renderUniforms.uLampPoolK.value.set(0, 0, LAMP_POOL_GAIN);
     if (!n) return;
     const night = env.night;
     if (night <= 0.01 || !this.lamps.count) {
@@ -581,13 +591,14 @@ export class RenderPipeline {
     const idx = this.lampIdx, d2 = this.lampD2, p = this.lamps.positions;
     const found = this.lamps.nearest(c.x, c.y, c.z, n + 1, idx, d2);
     const cutoff = Math.sqrt(d2[Math.min(n, found - 1)]);
+    pk.set(1, cutoff, LAMP_POOL_GAIN);
     for (let i = 0; i < n; i++) {
       const l = lights[i];
       if (i >= found) { l.intensity = 0; continue; }
       const fade = found > n ? 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2[i]), cutoff * 0.75, cutoff) : 1;
       const k = idx[i] * 3;
       l.position.set(p[k], p[k + 1], p[k + 2]);
-      l.intensity = 22 * night * fade;
+      l.intensity = LAMP_INTENSITY * night * fade;
     }
   }
 

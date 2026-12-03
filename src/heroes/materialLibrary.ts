@@ -109,6 +109,12 @@ function classMaterial(kind: SurfaceKind, role: GlazingRole, transparent: boolea
   if (vertexRM) {
     // per-vertex roughness / metalness (set BEFORE finalizeMaterial, which chains it)
     mat.defines = { CM_HERO_RM: '' };
+    if (isShellClass(kind, transparent, side)) {
+      // the LOD1 shell's class: its glazing role per vertex (`cmGlass`, proxies.ts) lights its windows at night
+      // (CM_ARCH_LIGHT). LOD0 meshes of this class have no such attribute: they read the default, 0 = wall.
+      mat.defines.CM_ARCH_SHELL = '';
+      (mat as THREE.Material & { defaultAttributeValues?: Record<string, number[]> }).defaultAttributeValues = { cmGlass: [0] };
+    }
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nattribute vec2 cmRM;\nvarying vec2 vCmRM;')
@@ -150,7 +156,12 @@ export function classFor(src: THREE.Material): MergeClass {
   return c;
 }
 
-/** Material for LOD1 shells and shadow proxies: double-sided, vertex-coloured facade (shares LOD0's facade program). */
+const isShellClass = (kind: SurfaceKind, transparent: boolean, side: THREE.Side) => kind === 'facade' && !transparent && side === THREE.DoubleSide;
+
+/**
+ * Material for LOD1 shells and shadow proxies: double-sided, vertex-coloured facade (shares LOD0's double-sided
+ * facade program; CM_ARCH_SHELL: with night lighting, glass pixels of the shell glow like LOD0's glazing).
+ */
 export function shellClass(): MergeClass {
   const key = 'facade||' + '|' + THREE.DoubleSide;
   let c = classes.get(key);
