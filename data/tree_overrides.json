@@ -980,6 +980,31 @@
    "id": "t1981",
    "remove": true,
    "note": "hero clash with gesling_stadium (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.18 m trunk radius below the fork; crown-deep: solid geometry 2.6 m into the 2.7 m crown (nearest 0.1 m from the trunk, at 3-10 m)"
+  },
+  {
+   "id": "t2005",
+   "r": 3.7,
+   "note": "hero clash with east_campus_garage (auto --fix): crown-graze: solid geometry 0.9 m into the 5.6 m crown (nearest 4.7 m from the trunk, at 3-12 m); crown shrunk"
+  },
+  {
+   "id": "t2008",
+   "r": 3.6,
+   "note": "hero clash with east_campus_garage (auto --fix): crown-graze: solid geometry 1.9 m into the 6.5 m crown (nearest 4.6 m from the trunk, at 3-12 m); crown shrunk"
+  },
+  {
+   "id": "t2010",
+   "r": 4.7,
+   "note": "hero clash with east_campus_garage (auto --fix): crown-graze: solid geometry 1.1 m into the 6.9 m crown (nearest 5.9 m from the trunk, at 3-12 m); crown shrunk"
+  },
+  {
+   "id": "t2037",
+   "remove": true,
+   "note": "hero clash with east_campus_garage (auto --fix): crown-deep: solid geometry 1.1 m into the 1.3 m crown (nearest 0.2 m from the trunk, at 2-7 m)"
+  },
+  {
+   "id": "t1707",
+   "r": 3.9,
+   "note": "hero clash with boss_house (auto --fix): crown-graze: solid geometry 1.7 m into the 6.6 m crown (nearest 4.9 m from the trunk, at 3-12 m); crown shrunk"
   }
  ]
 }
