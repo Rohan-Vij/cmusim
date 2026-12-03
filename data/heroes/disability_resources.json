@@ -1,0 +1,58 @@
+{
+  "slug": "disability_resources",
+  "osm": "way/27591646",
+  "name": "Disability Resources",
+  "model": "models/disability_resources.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.75
+  },
+  "viewpoints": [
+    {
+      "name": "margaret-morrison-street-front",
+      "x": 569.3,
+      "y": -316.0,
+      "heading": 151,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "storefront-arcade-and-window-lettering",
+      "x": 570.1,
+      "y": -323.0,
+      "heading": 151,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "east-end-from-the-ene",
+      "x": 597.0,
+      "y": -304.5,
+      "heading": 200,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "back-alley-se-corner",
+      "x": 597.5,
+      "y": -337.0,
+      "heading": 276,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8119,
+    "roofMedian": 0.03,
+    "tris": 5374,
+    "calls": 7,
+    "kb": 183.4,
+    "iouWaiver": "lidar-only cells are the neighbours inside the 6 m check ring (Delta Tau Delta's link block, frame and body W, way/27591588 E, Margaret Morrison Apartments' N wall S) and the utility pole, wires and street clutter in front of the terrace (renders/review/audit.py: 120 cells: 48 multi-return pole/wires/MMA wall spread, 23 solid DTD link + pole, 12 DTD, 11 low street clutter, 11 MMA, 8 way/27591588, 7 DSM-only); 0 model-only cells"
+  },
+  "sources": [
+    "https://www.cmu.edu/leadership/the-provost/campus-comms/2017/2017-01-24.html",
+    "https://www.cmu.edu/disability-resources/about/index.html",
+    "https://www.cmu.edu/housing/our-communities/greek-housing/margaret-morrison.html"
+  ],
+  "note": "E end of the Margaret Morrison Plaza / Greek Row block, next to Delta Tau Delta (same brick, same flat roof at 31.27, same street terrace and frame). The OSM name 'Disability Resources' is out of date: the office (once Margaret Morrison Plaza A30, 5136 Margaret Morrison St) moved to Posner Hall, and the street front is now CMU EMS (Emergency Medical Service) and The Intersection Lounge, with '5140' on the shop glass. Flat-roofed red-brown brick block, 3 floors over a raised street terrace (deck 23.05) on a street-level storefront arcade; a dark-brick band (21.90-23.85, coping to 23.92, the same heights as DTD's) carries an open frame of piers to a beam at 26.65, with a full-height end pier at the E end. The frame face (v -562.97 in grid +29.1) is flush with DTD's and runs 3-4 cm into DTD's E end faces, so DTD's (invented) E end pier and this pier 0 now read as one wide pier; removing DTD's pier is a DTD change. Window lettering (SIGN_1-3) from Street View Nov 2024: 'Carnegie Mellon University / The Intersection Lounge', 'Carnegie Mellon University / Emergency Medical Service', '5140'; real white decals on the glass, so data/signs.json styles (small white text) can be set at integrate. Estimates, not measured: the shopfront line (2.0 m behind the pier faces) and the arcade soffit (22.20). The S window layout is assumed from a low-resolution Google 3D view (3 rows of about 14 even openings with AC units); the W face is hidden by DTD's link and the back door is hidden by MM Apartments. Site items left to landscape: the utility poles and wires in front of the terrace, the kerb parking signs, bike racks and planters, and the planted slope with its retaining wall in the E gap. At integrate: run pipeline/tree_hero_clash.py --hero disability_resources --fix, then build_landscape.py, re-check to 0 unresolved clashes and commit public/data/trees.json with the hero (the lidar shows no crowns over the building; expect only pole/wire candidates)."
+}

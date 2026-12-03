@@ -1346,6 +1346,31 @@
    "id": "t916",
    "remove": true,
    "note": "hero clash with fairfax_apartments (auto --fix): crown-graze: solid geometry 0.5 m into the 1.5 m crown (nearest 1.0 m from the trunk, at 2-9 m) - no lidar returns in front of the Fifth Ave face (ref.json): a facade return"
+  },
+  {
+   "id": "t1779",
+   "remove": true,
+   "note": "hero clash with disability_resources (auto --fix): crown-deep: solid geometry 1.4 m into the 1.6 m crown (nearest 0.2 m from the trunk, at 2-8 m) - the lidar shows no tree crowns over the building (export review, NOTES.md): a return off the brick block, its street frame, the utility pole and wires in front of the terrace or MM Apartments' N wall"
+  },
+  {
+   "id": "t1792",
+   "remove": true,
+   "note": "hero clash with disability_resources (auto --fix): trunk-covered: hero geometry 3.9 m above the trunk base, tree 8.5 m tall; crown-deep: solid geometry 1.9 m into the 1.9 m crown (nearest 0.0 m from the trunk, at 2-8 m) - the lidar shows no tree crowns over the building (export review, NOTES.md): a return off the brick block, its street frame, the utility pole and wires in front of the terrace or MM Apartments' N wall"
+  },
+  {
+   "id": "t1811",
+   "remove": true,
+   "note": "hero clash with disability_resources (auto --fix): trunk-inside: inside a closed volume, 5 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 2-9 m) - the lidar shows no tree crowns over the building (export review, NOTES.md): a return off the brick block, its street frame, the utility pole and wires in front of the terrace or MM Apartments' N wall"
+  },
+  {
+   "id": "t1838",
+   "remove": true,
+   "note": "hero clash with disability_resources (auto --fix): crown-deep: solid geometry 4.4 m into the 4.6 m crown (nearest 0.2 m from the trunk, at 2-8 m) - the lidar shows no tree crowns over the building (export review, NOTES.md): a return off the brick block, its street frame, the utility pole and wires in front of the terrace or MM Apartments' N wall"
+  },
+  {
+   "id": "t1842",
+   "remove": true,
+   "note": "hero clash with disability_resources (auto --fix): crown-deep: solid geometry 0.6 m into the 1.6 m crown (nearest 0.9 m from the trunk, at 3-12 m) - the lidar shows no tree crowns over the building (export review, NOTES.md): a return off the brick block, its street frame, the utility pole and wires in front of the terrace or MM Apartments' N wall"
   }
  ]
 }

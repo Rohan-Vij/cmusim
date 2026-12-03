@@ -1,0 +1,95 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\disability_resources.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\disability_resources.glb",
+ "inputKb": 632.4,
+ "kb": 183.4,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 5374,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickBrown",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 39,
+  "meshes": 39,
+  "primitives": 59,
+  "tris": 5374,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_DISABILITY_RESOURCES": {
+   "role": "collider",
+   "tris": 3563,
+   "primitives": 1
+  },
+  "SHADOW_DISABILITY_RESOURCES": {
+   "role": "shadow",
+   "tris": 288,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Carnegie Mellon University\nThe Intersection Lounge"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "Carnegie Mellon University\nEmergency Medical Service"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "5140"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 178
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5374,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5374,
+   "was": 5374,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_DISABILITY_RESOURCES",
+   "value": 288,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_DISABILITY_RESOURCES",
+   "value": 3563,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

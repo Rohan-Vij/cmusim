@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\disability_resources.raw.glb",
+ "objects": 42,
+ "triangles": 5410,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_DISABILITY_RESOURCES": {
+   "name": "SHADOW_DISABILITY_RESOURCES",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 288,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 288,
+   "ok": true
+  },
+  "COLLIDER_DISABILITY_RESOURCES": {
+   "name": "COLLIDER_DISABILITY_RESOURCES",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 42,
+   "usedObjects": 42,
+   "boxedObjects": 0,
+   "parts": 445,
+   "reliefParts": 305,
+   "droppedFaces": 861,
+   "trisAfterRelief": 3563,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3563,
+   "tris": 3563,
+   "ok": true
+  }
+ },
+ "kb": 632.4,
+ "ok": true,
+ "slug": "disability_resources",
+ "command": "export"
+}
