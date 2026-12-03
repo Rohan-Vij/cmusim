@@ -91,6 +91,8 @@ const ORDER = ['forest', 'wood', 'scrub', 'meadow', 'grass', 'lawn', 'turf', 'pi
   'brick_pavers', 'tactile', 'steps'];
 const BUILDING = { fill: '#6c6760', stroke: '#8f8980' };
 const HERO = { fill: '#74192a', stroke: '#ff6b7e' };
+/** hand-built neighbours that aren't CMU's (hero.cmu false): a muted gold, neither CMU red nor procedural grey */
+const NEIGHBOUR = { fill: '#5a4a1e', stroke: '#e0b84f', label: '#f3e2b0' };
 const ACCENT = '#c41230';
 const PHOS = '#ff6b7e';
 const LABEL = '#f3e6e7';
@@ -122,8 +124,8 @@ export interface MapCourse {
   marks?: { x: number; y: number; kind: 'start' | 'finish' | 'next'; label?: string }[];
 }
 
-interface Label { text: string; x: number; y: number; prio: number; kind: 'hero' | 'building' | 'place' | 'road'; angle?: number; size?: number; w?: number }
-interface Hit { b: Building; hero: boolean; /** CMU's (CMU red); false for hand-built neighbours (hero.cmu false) */ cmu: boolean; minX: number; minY: number; maxX: number; maxY: number; area: number; cx: number; cy: number }
+interface Label { text: string; x: number; y: number; prio: number; kind: 'hero' | 'neighbour' | 'building' | 'place' | 'road'; angle?: number; size?: number; w?: number }
+interface Hit { b: Building; hero: boolean; /** CMU's (CMU red); false for hand-built neighbours (hero.cmu false, drawn gold) */ cmu: boolean; minX: number; minY: number; maxX: number; maxY: number; area: number; cx: number; cy: number }
 interface Layer { path: Path2D; fill?: string; stroke?: string; widthM?: number; widthPx?: number; cap?: CanvasLineCap }
 
 // ---- geometry helpers
@@ -505,12 +507,12 @@ export class Minimap {
   }
 
   private buildBuildings() {
-    const proc = new Path2D(), hero = new Path2D();
+    const proc = new Path2D(), hero = new Path2D(), neighbour = new Path2D();
     for (const b of this.data.buildings) {
       const isHero = !!b.model;
-      // only CMU's own heroes are CMU red; hand-built neighbours (Phipps, Central Catholic ...) draw like the rest
+      // only CMU's own heroes are CMU red; hand-built neighbours (Phipps, Central Catholic ...) are gold
       const cmu = isHero && (b as Building & { hero?: { cmu?: boolean } }).hero?.cmu !== false;
-      const target = cmu ? hero : proc;
+      const target = cmu ? hero : isHero ? neighbour : proc;
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, best = 0, cx = 0, cy = 0, area = 0;
       for (const part of b.parts) {
         if (part.outer.length < 3) continue;
@@ -531,6 +533,7 @@ export class Minimap {
     this.buildingLayers = [
       { path: proc, fill: BUILDING.fill, stroke: BUILDING.stroke, widthPx: 0.75 },
       { path: hero, fill: HERO.fill, stroke: HERO.stroke, widthPx: 1 },
+      { path: neighbour, fill: NEIGHBOUR.fill, stroke: NEIGHBOUR.stroke, widthPx: 1 },
     ];
   }
 
@@ -578,7 +581,7 @@ export class Minimap {
     for (const h of this.hits) {
       const name = h.b.name?.trim();
       if (!name || name.length > 40) continue; // some OSM "names" are descriptions
-      out.push({ text: name, x: h.cx, y: h.cy, prio: (h.hero ? 2e6 : 0) + h.area, kind: h.cmu ? 'hero' : 'building', size: Math.sqrt(h.area) });
+      out.push({ text: name, x: h.cx, y: h.cy, prio: (h.hero ? 2e6 : 0) + h.area, kind: h.cmu ? 'hero' : h.hero ? 'neighbour' : 'building', size: Math.sqrt(h.area) });
     }
     for (const b of this.data.buildings) {
       const at = STANDALONE[b.id];
@@ -954,7 +957,7 @@ export class Minimap {
     g.strokeStyle = 'rgba(10, 5, 6, 0.9)';
     g.lineJoin = 'round';
     g.strokeText(text, x, y);
-    g.fillStyle = kind === 'hero' ? '#ffd1d8' : kind === 'place' ? PHOS : kind === 'road' ? '#c9c2b8' : LABEL;
+    g.fillStyle = kind === 'hero' ? '#ffd1d8' : kind === 'neighbour' ? NEIGHBOUR.label : kind === 'place' ? PHOS : kind === 'road' ? '#c9c2b8' : LABEL;
     g.fillText(text, x, y);
   }
 
@@ -1095,7 +1098,7 @@ export class Minimap {
       if (l.kind === 'building') {
         if (k < 0.9 || (l.size ?? 0) * k < 34) continue;
         size = k > 3 ? 18 : 15;
-      } else if (l.kind === 'hero') size = k > 2 ? 19 : 16;
+      } else if (l.kind === 'hero' || l.kind === 'neighbour') size = k > 2 ? 19 : 16;
       else if (l.kind === 'road') { if (k < 1.1) continue; size = 15; }
       else size = 18;
       g.font = `${size}px ${FONT}`;
