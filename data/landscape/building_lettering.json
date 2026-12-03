@@ -1,0 +1,33 @@
+{
+  "area": "building_lettering",
+  "title": "Building lettering on hero facades that the hero models carry no SIGN_ panel for: carved inscriptions, name bands and wayfinding panels",
+  "boundary": [[120, -140], [470, -140], [470, -390], [120, -390]],
+  "references": [
+    "Wikimedia Commons, 'Doherty Hall - Engineering and Science - Carnegie Mellon University (48069291522).jpg' (Tony Webster, 2019): ENGINEERING · AND · SCIENCE incised in the stone band over the top-row windows of the east entrance gable, under the sunburst medallion",
+    "Wikimedia Commons, 'Football at Carnegie Mellon.jpg' (c.2015): press box with CARNEGIE MELLON in dark serif capitals above the upper window row and GESLING STADIUM between the rows",
+    "Wikimedia Commons, 'Entrance, College of Fine Arts, Carnegie Mellon University, in sunset light, 2024-05-23.jpg' and 'College of Fine Arts, Carnegie Mellon University, 2023-04-27, 01.jpg' (Father Pitt): C R E A R E incised over the doors in the entrance niche; a black CMU wayfinding panel with the white building name on the pier just south of the entrance arch"
+  ],
+  "notes": "Text only (src/render/text.ts 'lettering': a face at `height` above the ground, facing `heading`, in the plane of the wall it sits on; positions from the hero glbs (public/models/<slug>.glb) and their Blender sources). CFA's RATIO and COGITATIO (over the side doors inside the entrance vestibule) are not drawn: the model has no vestibule side doors to carry them.",
+  "objects": [
+    {
+      "id": "doherty_engineering_and_science", "type": "lettering", "x": 135.24, "y": -300.91, "heading": 105, "size": [8.6, 0, 0.62], "height": 14.25,
+      "text": { "value": "ENGINEERING · AND · SCIENCE", "font": "roman", "colour": "#7a6e5c", "background": "none", "align": "center", "size": 0.5, "effect": "carved", "tracking": 0.35 },
+      "note": "Doherty Hall east entrance gable (blender/reference/doherty_hall/src/facades.py entrances (1)): band between the top-row window heads (35.35) and the eave (36.1), centred on the arch axis (135.22, -300.9), face 105 deg"
+    },
+    {
+      "id": "gesling_pressbox_carnegie_mellon", "type": "lettering", "x": 458.70, "y": -151.09, "heading": 196, "size": [9.6, 0, 1.3], "height": 12.73,
+      "text": { "value": "CARNEGIE MELLON", "font": "roman", "colour": "#262626", "background": "none", "align": "center", "size": 0.8 },
+      "note": "Gesling Stadium press box fascia above the upper window row (blender/reference/gesling_stadium/src/facades.py: Z_U1 + 0.15 = 29.1 to Z_FASC 30.6, glazed width 9.9 m), in the plane of SIGN_1 (GESLING STADIUM); ground under it 17.12"
+    },
+    {
+      "id": "cfa_creare", "type": "lettering", "x": 201.725, "y": -376.907, "heading": 285, "size": [2.5, 0, 0.8], "height": 4.42,
+      "text": { "value": "CREARE", "font": "roman", "colour": "#8a8273", "background": "none", "align": "center", "size": 0.42, "effect": "carved", "tracking": 0.45 },
+      "note": "CFA entrance niche (N3): the carved stone panel over the doors (glb MAT_StoneCarved 27.0-27.8, front plane through (202.06, -375.70)-(201.41, -378.12))"
+    },
+    {
+      "id": "cfa_wayfinding", "type": "lettering", "x": 199.68, "y": -379.88, "heading": 285, "size": [0.9, 0, 0.48], "height": 1.6,
+      "text": { "value": "College of Fine Arts", "font": "sans", "colour": "#f4f4f4", "background": "#1d1d1d", "align": "left" },
+      "note": "black CMU wayfinding panel on the pier south of the entrance arch, eye height (position read from the Apr 2023 Commons photo, +-0.5 m)"
+    }
+  ]
+}
