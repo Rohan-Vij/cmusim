@@ -6,7 +6,7 @@ import { BEAT_STEPS, isBeat, perfectFor, windowFor, type BeatGrade } from './rhy
  * where the racer looks while the pusher has the bar (src/race/session.ts drives both; src/race/rhythm.ts and
  * src/race/handoff.ts are the rules).
  *
- *  - #race-beat (a theme panel): a strip of the beats (the pusher's left footfalls, once a stride) scrolling in from
+ *  - #race-beat (a theme panel): a strip of the beats (every third footfall of the pusher) scrolling in from
  *    the right to the hit line as wide markers (each tinted by its grade once it's passed), the on-beat window and
  *    its perfect core drawn to scale around the line, the key to tap, the last beat's grade, the streak on the beat and the push it buys (the effort, as a %).
  *  - #race-ho: the hand-off prompt, the size of a callout's sub-line: the distance to the zone and the key while
@@ -195,7 +195,7 @@ export class PushHud {
     // the perfect core
     ctx.fillStyle = 'rgba(255, 224, 102, .16)';
     ctx.fillRect(HIT_X - pw, 2, 2 * pw, BEAT_H - 4);
-    // the beats (the pusher's left footfalls, once a stride): from one behind the hit line to the right edge
+    // the beats (every third footfall): from one behind the hit line to the right edge
     const k0 = Math.floor(v.step) - BEAT_STEPS;
     for (let k = k0; k <= k0 + 4 * BEAT_STEPS; k++) {
       if (!isBeat(k)) continue;

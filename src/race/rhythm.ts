@@ -44,12 +44,12 @@ export function windowFor(interval: number): number { return Math.min(RHYTHM.win
 export function perfectFor(interval: number): number { return Math.min(RHYTHM.perfect, RHYTHM.perfectShare * interval); }
 
 /**
- * The racer taps once a stride, on the pusher's left footfall (every BEAT_STEPS-th step of the stride clock), not on
- * every footfall: 0.8 taps/s from standing to 1.7 at the pushers' sprint.
+ * The racer taps on every BEAT_STEPS-th footfall of the pusher (the feet alternate, so the beat does too), not on
+ * every one: 0.48 taps/s from standing to 1.02 at the pushers' sprint.
  */
-export const BEAT_STEPS = 2;
+export const BEAT_STEPS = 3;
 /** is the stride clock's step k a beat (a footfall the racer taps)? */
-export function isBeat(k: number): boolean { return k % BEAT_STEPS === 0; }
+export function isBeat(k: number): boolean { return ((k % BEAT_STEPS) + BEAT_STEPS) % BEAT_STEPS === 0; }
 
 /** the key the racer taps on the footfalls (KeyboardEvent.code) */
 export const STRIDE_KEY = 'KeyW';
@@ -60,8 +60,8 @@ export const DEFAULT_EFFORT = 1;
 /** Run-clip phase of the left foot's footfall (the right lands half a cycle later). */
 export const FOOTFALL_PHASE = 0.23;
 
-/** footfalls per second at buggy speed v (m/s): 1.6 from standing to 3.4 at the pushers' sprint */
-export const CADENCE = { base: 1.6, perMs: 0.22, max: 3.4 };
+/** footfalls per second at buggy speed v (m/s): 1.44 from standing to 3.06 at the pushers' sprint (long, loping strides) */
+export const CADENCE = { base: 1.44, perMs: 0.198, max: 3.06 };
 export function cadence(v: number): number {
   return Math.min(CADENCE.max, CADENCE.base + CADENCE.perMs * Math.max(0, v));
 }

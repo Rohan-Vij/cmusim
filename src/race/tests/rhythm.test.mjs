@@ -113,7 +113,7 @@ test('scoring: recovering from misses, streaks, form', () => {
 test('stride clock: cadence scales with speed; footfalls alternate feet at the run clip footfall phase', () => {
   assert.equal(cadence(0), CADENCE.base);
   assert.ok(cadence(4) > cadence(1) && cadence(8.2) <= CADENCE.max && cadence(20) === CADENCE.max);
-  assert.ok(Math.abs(StrideClock.interval(0) - 1 / 1.6) < 1e-9);
+  assert.ok(Math.abs(StrideClock.interval(0) - 1 / CADENCE.base) < 1e-9);
   const c = new StrideClock();
   let n = 0, t = 0, last = -1, gaps = [];
   for (let i = 0; i < 600; i++) {
@@ -300,8 +300,8 @@ for (const [name, course] of [['boundary zones', fallback], ['researched zones, 
   const perfect = hill1(course, () => 0.01);
   const none = hill1(course, null);
   const auto = hill1(course, 'auto');
-  assert.ok(perfect.m.perfects > 10 && perfect.m.misses === 0, `${perfect.m.perfects} perfect`);
-  assert.ok(none.m.misses > 10 && none.m.perfects === 0);
-  assert.ok(perfect.time < auto.time && auto.time < none.time - 1, `Hill 1: perfect ${perfect.time.toFixed(2)} s, default ${auto.time.toFixed(2)} s, no input ${none.time.toFixed(2)} s`);
+  assert.ok(perfect.m.perfects > 6 && perfect.m.misses === 0, `${perfect.m.perfects} perfect`);
+  assert.ok(none.m.misses > 6 && none.m.perfects === 0);
+  assert.ok(perfect.time < auto.time && auto.time < none.time - 0.75, `Hill 1: perfect ${perfect.time.toFixed(2)} s, default ${auto.time.toFixed(2)} s, no input ${none.time.toFixed(2)} s`);
   console.log(`Hill 1 (${name}): perfect ${perfect.time.toFixed(2)} s, default effort ${auto.time.toFixed(2)} s, no input ${none.time.toFixed(2)} s (effort ${perfect.effort.toFixed(2)} / ${none.effort.toFixed(2)})`);
 });

@@ -29,7 +29,7 @@ import { BEAT_STEPS, DEFAULT_EFFORT, isBeat, pusherForm, RhythmMeter, STRIDE_KEY
  * the push bar, with the hand-offs between hills; while one does, the chase camera eases back and up over them
  * (`pushView`, passed to the buggy's camera through BuggyHandle.pushView, or used by the stand-in's chase camera here).
  *
- * The pushes are the racer's to time (`rhythm` 'play', the default): W on each of the pusher's left footfalls (once a stride) sets how hard
+ * The pushes are the racer's to time (`rhythm` 'play', the default): W on the beats of the pusher's stride (every third footfall) sets how hard
  * they drive (src/race/rhythm.ts; the beat is the stride clock the drawn pusher runs to), and F in each hand-off zone
  * swaps pushers (src/race/handoff.ts), with the beat meter and the hand-off prompt at the bottom of the screen
  * (src/race/pushHud.ts). 'auto' (?race-auto, setRhythm('auto'), and every bot run) pushes as the bots do: the default
@@ -73,7 +73,7 @@ export interface RaceOptions {
 }
 
 const BEST_KEY = 'cmusim:race:best';
-const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap each time your pusher\'s left foot lands | F: hand off to the next pusher when the marker is in the green';
+const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap on each beat of your pusher\'s stride | F: hand off to the next pusher when the marker is in the green';
 /** how long a hand-off result stays in the prompt (ms); a phase callout this soon after a hand-off callout doesn't replace it */
 const HANDOFF_SHOW_MS = 1600, HANDOFF_CALLOUT_HOLD = 900;
 /** the first hand-off's callout goes up this far before the zone (m) */
@@ -618,7 +618,7 @@ export class RaceController {
       if (this.goFlash <= 0) {
         this.hud.setCountdown(null);
         // (timing the pushes: the start says how)
-        if (this.pendingStart && this.phase === 'racing') this.announce({ title: this.pendingStart.title, sub: this.manualPush ? 'tap W each time your pusher\'s left foot lands' : this.pendingStart.sub, kind: 'push' });
+        if (this.pendingStart && this.phase === 'racing') this.announce({ title: this.pendingStart.title, sub: this.manualPush ? 'tap W on each beat (the markers on the meter)' : this.pendingStart.sub, kind: 'push' });
         this.pendingStart = null;
       }
     }
@@ -751,7 +751,7 @@ export class RaceController {
     }
     if (pushing) {
       const ago = this.stride.advance(dt, v);
-      // the racer taps once a stride: the left footfalls are the beats
+      // the racer taps on the beats: every BEAT_STEPS-th footfall
       if (ago >= 0 && manual && isBeat(Math.floor(this.stride.step))) this.rhythm.footfall(t - ago, StrideClock.beatInterval(v));
     } else if (this.wasPushing && manual) this.rhythm.end(t);
     this.wasPushing = pushing;
