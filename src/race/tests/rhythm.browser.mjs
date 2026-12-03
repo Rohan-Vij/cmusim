@@ -62,7 +62,7 @@ try {
           if (sh === 2) out.promptIn++;
           // W on the footfall just landed (a frame late at most: well inside 'perfect')
           const k = Math.floor(c.stride.step);
-          if (tap && k !== lastK) c.strideTap();
+          if (tap && k !== lastK && k % 2 === 0) c.strideTap(); // once a stride: the left footfalls
           lastK = k;
           // F at u of the zone the buggy is in
           const z = c.handoffs.inZone(c.s);

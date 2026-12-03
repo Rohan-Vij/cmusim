@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Course } from '../core.ts';
 import { BuggySim, BotDriver, PUSHER, pushAt, pusherForce, pusherOn } from '../physics.ts';
-import { cadence, CADENCE, DEFAULT_EFFORT, FOOTFALL_PHASE, pusherForm, RHYTHM, RhythmMeter, StrideClock, windowFor } from '../rhythm.ts';
+import { cadence, CADENCE, DEFAULT_EFFORT, FOOTFALL_PHASE, pusherForm, RHYTHM, RhythmMeter, StrideClock, windowFor, isBeat } from '../rhythm.ts';
 import { gradeHandoff, HANDOFF, HANDOFF_ZONE, HandoffTracker, handoffZones, zonesForLane } from '../handoff.ts';
 
 const data = JSON.parse(readFileSync(new URL('../../../data/race/course.json', import.meta.url), 'utf8'));
@@ -68,8 +68,11 @@ test('scoring: on the beat is perfect (or good a little off), and pushes harder 
   assert.equal(play(1, (k, F) => [F + W - 0.005]).grades[0], 'good');
   assert.equal(play(1, (k, F) => [F - W + 0.005]).grades[0], 'good');
   assert.equal(play(1, (k, F) => [F + W + 0.01]).grades[0], 'off');
-  // forgiving: +-0.16 s from standing, still over +-0.11 s at a sprint (where it is 40 % of the interval either side)
-  assert.ok(windowFor(1 / CADENCE.base) >= 0.159 && windowFor(1 / CADENCE.max) >= 0.11);
+  // one tap a stride: +-0.15 s on the beat (+-0.07 perfect) from standing to a sprint, about half the cycle at a sprint
+  for (const v of [0, 4, 20]) {
+    const iv = StrideClock.beatInterval(v);
+    assert.ok(windowFor(iv) >= 0.149 && windowFor(iv) <= 0.3 * iv + 1e-9, `v ${v}: window ${windowFor(iv)} of ${iv}`);
+  }
 });
 
 test('scoring: off-beat taps and no taps drop the push to the floor', () => {
@@ -280,8 +283,8 @@ function hill1(course, tapper) {
     const inp = bot.drive(b);
     const s = bot.s;
     const ago = clock.advance(dt, b.v);
-    if (ago >= 0) {
-      m.footfall(t + dt - ago, StrideClock.interval(b.v));
+    if (ago >= 0 && isBeat(Math.floor(clock.step))) {
+      m.footfall(t + dt - ago, StrideClock.beatInterval(b.v));
       if (typeof tapper === 'function') m.tap(t + dt - ago + tapper());
     }
     inp.push = s < course.start + 1 ? PUSHER.force : pusherForce(course, s, b.v, tapper === 'auto' ? DEFAULT_EFFORT : m.effort);

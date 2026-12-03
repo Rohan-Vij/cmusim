@@ -1,14 +1,14 @@
 import type { HandoffGrade, HandoffZone } from './handoff';
-import { perfectFor, windowFor, type BeatGrade } from './rhythm';
+import { BEAT_STEPS, isBeat, perfectFor, windowFor, type BeatGrade } from './rhythm';
 
 /**
  * The push HUD: the stride beat meter and the hand-off prompt, stacked at the bottom centre over the controls strip,
  * where the racer looks while the pusher has the bar (src/race/session.ts drives both; src/race/rhythm.ts and
  * src/race/handoff.ts are the rules).
  *
- *  - #race-beat (a theme panel): a strip of the pusher's footfalls scrolling in from the right to the hit line (tall
- *    ticks the left foot, short the right; each tinted by its grade once it's passed), the key to tap, the last
- *    footfall's grade, the streak on the beat and the push it buys (the effort, as a %).
+ *  - #race-beat (a theme panel): a strip of the beats (the pusher's left footfalls, once a stride) scrolling in from
+ *    the right to the hit line as wide markers (each tinted by its grade once it's passed), the on-beat window and
+ *    its perfect core drawn to scale around the line, the key to tap, the last beat's grade, the streak on the beat and the push it buys (the effort, as a %).
  *  - #race-ho: the hand-off prompt, the size of a callout's sub-line: the distance to the zone and the key while
  *    approaching, then (in it) a bar of the zone's thirds with the buggy's place on it, then the result.
  * The two strips are canvases redrawn each frame without allocating; the text only changes when its value does.
@@ -17,7 +17,7 @@ import { perfectFor, windowFor, type BeatGrade } from './rhythm';
 const CSS = `
 #race-beat { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 18; pointer-events: none; box-sizing: border-box;
   width: 316px; padding: 5px 10px 7px; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
-#race-beat[hidden], #race-ho[hidden], #race-ho .rho-zone[hidden] { display: none; }
+#race-beat[hidden], #race-ho[hidden], #race-ho .rho-zone[hidden], #race-ho .rho-text[hidden] { display: none; }
 #race-beat .rb-k { display: flex; align-items: center; gap: 8px; height: 18px; line-height: 18px; font-size: var(--ui-fs-sm);
   color: var(--ui-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 #race-beat .rb-k kbd { letter-spacing: 0; }
@@ -48,7 +48,7 @@ const CSS = `
 #race-ho[data-st=wait] .rho-key kbd { opacity: .55; }
 #race-ho[data-st=go] .rho-key kbd { background: #ffc24d; color: #0c0607; }
 #race-ho[data-st=now] .rho-key kbd { background: #4fe07f; color: #0c0607; animation: rho-pulse .32s ease-in-out infinite alternate; box-shadow: 0 0 18px rgba(79, 224, 127, .8); }
-#race-ho[data-st=late] .rho-key kbd { background: var(--ui-bad); color: #0c0607; }
+#race-ho[data-st=late] .rho-key kbd, #race-ho[data-st=soon] .rho-key kbd { background: var(--ui-bad); color: #0c0607; }
 #race-ho[data-st=now] .rho-text b { color: #4fe07f; }
 #race-ho[data-st=go] .rho-text b { color: #ffc24d; }
 #race-ho[data-st=late] .rho-text b, #race-ho[data-st=soon] .rho-text b { color: var(--ui-bad); }
@@ -61,8 +61,8 @@ const CSS = `
 }
 `;
 
-/** px between footfalls on the strip, and the hit line's x (css px) */
-const STEP_PX = 64, HIT_X = 64;
+/** px between beats (the strides the racer taps) on the strip, the hit line's x and a beat marker's width (css px) */
+const BEAT_PX = 112, HIT_X = 56, MARK_W = 12;
 const BEAT_W = 296, BEAT_H = 26, ZONE_W = 300, ZONE_H = 22, KEY_PX = 56;
 /** the zone bar's lead-in before the zone's first line and its run-out after the last (x the zone's length) */
 const LEAD = 0.75, TAIL = 0.08;
@@ -83,7 +83,7 @@ export interface BeatView {
   lastGrade: BeatGrade | null;
   lastAt: number;
   lastTap: number;
-  /** s between footfalls now (draws the on-beat window to scale) */
+  /** s between beats now (draws the on-beat window to scale) */
   interval: number;
   /** the tap was on the beat (flash bright) */
   tapOnBeat: boolean;
@@ -189,24 +189,26 @@ export class PushHud {
     ctx.fillRect(0, mid - 0.5, BEAT_W, 1);
     // the on-beat window around the hit line, at the current spacing
     const iv = Math.max(0.05, v.interval);
-    const win = (windowFor(iv) / iv) * STEP_PX, pw = (perfectFor(iv) / iv) * STEP_PX;
+    const win = (windowFor(iv) / iv) * BEAT_PX, pw = (perfectFor(iv) / iv) * BEAT_PX;
     ctx.fillStyle = 'rgba(196, 18, 48, .22)';
     ctx.fillRect(HIT_X - win, 2, 2 * win, BEAT_H - 4);
     // the perfect core
     ctx.fillStyle = 'rgba(255, 224, 102, .16)';
     ctx.fillRect(HIT_X - pw, 2, 2 * pw, BEAT_H - 4);
-    // the footfalls: from one behind the hit line to the right edge
-    const k0 = Math.floor(v.step) - 1;
-    for (let k = k0; k <= k0 + 6; k++) {
-      const x = HIT_X + (k - v.step) * STEP_PX;
-      if (x < -4 || x > BEAT_W + 4) continue;
-      const left = (k & 1) === 0;
-      const h = left ? 20 : 12;
+    // the beats (the pusher's left footfalls, once a stride): from one behind the hit line to the right edge
+    const k0 = Math.floor(v.step) - BEAT_STEPS;
+    for (let k = k0; k <= k0 + 4 * BEAT_STEPS; k++) {
+      if (!isBeat(k)) continue;
+      const x = HIT_X + ((k - v.step) / BEAT_STEPS) * BEAT_PX;
+      if (x < -MARK_W || x > BEAT_W + MARK_W) continue;
       const past = k <= v.step;
       const code = this.gradeStep[k & 7] === k ? this.grades[k & 7] : 0;
-      ctx.globalAlpha = past ? Math.max(0, 1 - (v.step - k) * 0.9) : Math.min(1, 1.15 - (x - HIT_X) / (BEAT_W - HIT_X));
+      ctx.globalAlpha = past ? Math.max(0, 1 - ((v.step - k) / BEAT_STEPS) * 1.2) : Math.min(1, 1.15 - (x - HIT_X) / (BEAT_W - HIT_X));
       ctx.fillStyle = COLOURS[code];
-      ctx.fillRect(Math.round(x) - 2, mid - h / 2, 4, h);
+      const h = 20, x0 = Math.round(x - MARK_W / 2), y0 = mid - h / 2, r = 3;
+      ctx.beginPath();
+      ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + MARK_W, y0, x0 + MARK_W, y0 + h, r); ctx.arcTo(x0 + MARK_W, y0 + h, x0, y0 + h, r);
+      ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + MARK_W, y0, r); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 1;
     // the hit line: flashes on a tap (bright on the beat, red off it) and in the grade's colour
@@ -230,6 +232,7 @@ export class PushHud {
     this.ho.dataset.kind = g === 'perfect' ? 'perfect' : g === 'good' ? 'good' : 'bad';
     this.ho.dataset.st = '';
     this.hoText.innerHTML = `<b>${title}</b>${sub}`;
+    this.hoText.hidden = false;
     this.qte.hidden = true;
     this.ho.hidden = false;
   }
@@ -237,8 +240,8 @@ export class PushHud {
   /**
    * The hand-off as a quick-time prompt, from HANDOFF_PROMPT m out to the press: a key badge whose ring closes onto it
    * at the zone's centre (the perfect spot), lit by what a press would get now, and a bar of the lead-in and the
-   * zone's sixths (early | good | perfect | perfect | good | late) with the buggy's place sliding along it. The text
-   * says what to do: wait for the green, then press. `t` (s) times the "too soon" nudge (nudge()).
+   * zone's sixths (early | good | perfect | perfect | good | late) with the buggy's place sliding along it. No text:
+   * the colours say when. `t` (s) times the "too soon" nudge (nudge(): the ring and badge go red for a moment).
    */
   handoffPrompt(zone: HandoffZone, s: number, key: string, t = 0) {
     const inside = s >= zone.a;
@@ -253,13 +256,8 @@ export class PushHud {
       this.ho.dataset.kind = '';
       this.ho.dataset.st = st;
       this.keyEl.textContent = key;
-      const k = `<kbd>${key}</kbd>`;
-      this.hoText.innerHTML =
-        st === 'soon' ? `<b>TOO SOON</b>wait for the <span class="best">green</span>`
-        : st === 'wait' ? (inside ? `<b>WAIT</b>${k} in the <span class="best">green</span> | ${m} m` : `<b>HAND-OFF AHEAD</b>press ${k} when the marker is in the <span class="best">green</span>`)
-        : st === 'now' ? `<b>NOW</b>press ${k}`
-        : st === 'go' ? `<b>PRESS ${key}</b>${u < 0.5 ? 'green next: or now' : 'hand off'}`
-        : `<b>LATE</b>press ${k}!`;
+      // no instruction text over the minigame: the bar, the badge and its ring say when
+      this.hoText.hidden = true;
       this.qte.hidden = false;
     }
     this.ho.hidden = false;

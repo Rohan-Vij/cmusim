@@ -23,11 +23,11 @@
 
 export const RHYTHM = {
   /** s either side of a footfall that count as on the beat (at most `windowShare` of the interval: windowFor) */
-  window: 0.16,
-  windowShare: 0.4,
+  window: 0.15,
+  windowShare: 0.3,
   /** s either side: perfect (at most `perfectShare` of the interval) */
-  perfect: 0.075,
-  perfectShare: 0.2,
+  perfect: 0.07,
+  perfectShare: 0.12,
   /** effort targets: perfect, good, and missed / off-beat */
   top: 1.1,
   good: 1.04,
@@ -42,6 +42,14 @@ export const RHYTHM = {
 export function windowFor(interval: number): number { return Math.min(RHYTHM.window, RHYTHM.windowShare * interval); }
 /** s either side of a footfall that count as perfect */
 export function perfectFor(interval: number): number { return Math.min(RHYTHM.perfect, RHYTHM.perfectShare * interval); }
+
+/**
+ * The racer taps once a stride, on the pusher's left footfall (every BEAT_STEPS-th step of the stride clock), not on
+ * every footfall: 0.8 taps/s from standing to 1.7 at the pushers' sprint.
+ */
+export const BEAT_STEPS = 2;
+/** is the stride clock's step k a beat (a footfall the racer taps)? */
+export function isBeat(k: number): boolean { return k % BEAT_STEPS === 0; }
 
 /** the key the racer taps on the footfalls (KeyboardEvent.code) */
 export const STRIDE_KEY = 'KeyW';
@@ -92,6 +100,8 @@ export class StrideClock {
 
   /** seconds between footfalls at speed v */
   static interval(v: number): number { return 1 / cadence(v); }
+  /** s between beats (the footfalls the racer taps: BEAT_STEPS apart) at buggy speed v */
+  static beatInterval(v: number): number { return BEAT_STEPS / cadence(v); }
 }
 
 const MAX_PENDING = 8;

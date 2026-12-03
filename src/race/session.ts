@@ -10,7 +10,7 @@ import { PhaseTracker, racePhases, rolloutMark, type RacePhase } from './phases'
 import { HANDOFF_KEY, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
 import { BotDriver, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
 import { PusherCrew, type CrewFrame } from './pushers';
-import { DEFAULT_EFFORT, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock } from './rhythm';
+import { BEAT_STEPS, DEFAULT_EFFORT, isBeat, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock } from './rhythm';
 
 /**
  * RaceController: joins the shared 'race' state (or the offline store), puts the local player in a buggy on the
@@ -29,7 +29,7 @@ import { DEFAULT_EFFORT, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock } from
  * the push bar, with the hand-offs between hills; while one does, the chase camera eases back and up over them
  * (`pushView`, passed to the buggy's camera through BuggyHandle.pushView, or used by the stand-in's chase camera here).
  *
- * The pushes are the racer's to time (`rhythm` 'play', the default): W on each of the pusher's footfalls sets how hard
+ * The pushes are the racer's to time (`rhythm` 'play', the default): W on each of the pusher's left footfalls (once a stride) sets how hard
  * they drive (src/race/rhythm.ts; the beat is the stride clock the drawn pusher runs to), and F in each hand-off zone
  * swaps pushers (src/race/handoff.ts), with the beat meter and the hand-off prompt at the bottom of the screen
  * (src/race/pushHud.ts). 'auto' (?race-auto, setRhythm('auto'), and every bot run) pushes as the bots do: the default
@@ -73,7 +73,7 @@ export interface RaceOptions {
 }
 
 const BEST_KEY = 'cmusim:race:best';
-const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap on each of your pusher\'s footfalls | F: hand off to the next pusher when the marker is in the green';
+const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap each time your pusher\'s left foot lands | F: hand off to the next pusher when the marker is in the green';
 /** how long a hand-off result stays in the prompt (ms); a phase callout this soon after a hand-off callout doesn't replace it */
 const HANDOFF_SHOW_MS = 1600, HANDOFF_CALLOUT_HOLD = 900;
 /** the first hand-off's callout goes up this far before the zone (m) */
@@ -618,7 +618,7 @@ export class RaceController {
       if (this.goFlash <= 0) {
         this.hud.setCountdown(null);
         // (timing the pushes: the start says how)
-        if (this.pendingStart && this.phase === 'racing') this.announce({ title: this.pendingStart.title, sub: this.manualPush ? 'tap W on each of your pusher\'s footfalls' : this.pendingStart.sub, kind: 'push' });
+        if (this.pendingStart && this.phase === 'racing') this.announce({ title: this.pendingStart.title, sub: this.manualPush ? 'tap W each time your pusher\'s left foot lands' : this.pendingStart.sub, kind: 'push' });
         this.pendingStart = null;
       }
     }
@@ -751,16 +751,17 @@ export class RaceController {
     }
     if (pushing) {
       const ago = this.stride.advance(dt, v);
-      if (ago >= 0 && manual) this.rhythm.footfall(t - ago, StrideClock.interval(v));
+      // the racer taps once a stride: the left footfalls are the beats
+      if (ago >= 0 && manual && isBeat(Math.floor(this.stride.step))) this.rhythm.footfall(t - ago, StrideClock.beatInterval(v));
     } else if (this.wasPushing && manual) this.rhythm.end(t);
     this.wasPushing = pushing;
     if (this.rhythm.lastAt !== this.gradedAt) {
       this.gradedAt = this.rhythm.lastAt;
       const g = this.rhythm.lastGrade;
       // the footfall just graded is the one before the latest
-      if (g) this.hud.push.mark(Math.floor(this.stride.step) - (pushing ? 1 : 0), g);
+      if (g) { const k = Math.floor(this.stride.step), kb = k - (((k % BEAT_STEPS) + BEAT_STEPS) % BEAT_STEPS); this.hud.push.mark(pushing ? kb - BEAT_STEPS : kb, g); }
       // the pusher stumbles every other footfall of a run of misses
-      if ((g === 'miss' || g === 'off') && this.rhythm.missStreak >= 2 && this.rhythm.missStreak % 2 === 0) this.stumbles++;
+      if ((g === 'miss' || g === 'off') && this.rhythm.missStreak >= 2) this.stumbles++;
     }
   }
 
@@ -773,7 +774,7 @@ export class RaceController {
       const bv = this.beatView, r = this.rhythm;
       bv.step = this.stride.step; bv.t = t; bv.effort = r.effort; bv.streak = r.streak;
       bv.lastGrade = r.lastGrade; bv.lastAt = r.lastAt; bv.lastTap = r.lastTap;
-      bv.interval = StrideClock.interval(this.crewFrame.v);
+      bv.interval = StrideClock.beatInterval(this.crewFrame.v);
       bv.tapOnBeat = r.onBeat(r.lastTap);
       ph.drawBeat(bv);
     }

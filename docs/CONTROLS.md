@@ -60,17 +60,19 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 |---|---|
 | R | open / close the race lobby (solo time trial, create, join, start, leave, leaderboard). The lobby frees the mouse |
 | Esc | close the lobby |
-| W | while a pusher has the bar: tap on each of their footfalls (the beat meter at the bottom shows them coming) |
+| W | while a pusher has the bar: tap once a stride, as their left foot lands (the beat meter at the bottom shows the beats coming) |
 | F | in a hand-off zone (Hill 1 -> 2, 3 -> 4, 4 -> 5), when the marker is in the green: hand the buggy to the next pusher running alongside |
 
 On the grid you sit in a buggy, held until GO. A/D steer, S or Space brake; the pushers push on the hills.
 E doesn't get out during a race: R and Leave does (that is a DNF once the race is running).
 
 The pushes are yours to time. W is the stride key: the middle finger taps it while the ring and index fingers stay
-on A and D, and it is the push key outside races. Each footfall of your pusher is a beat, slow as Hill 1 pushes off
-and quicker as the buggy picks up speed. One tap within 90 ms of a footfall is on the beat (within 45 ms: PERFECT) and
-pushes harder, up to 110 % of the usual push on a steady run of them. A missed footfall, a tap off the beat or two taps
-on one footfall (mashing) all ease the push down toward 60 %. Your pusher drives harder on a streak and stumbles
+on A and D, and it is the push key outside races. Each stride of your pusher (their left foot landing) is a beat, about
+0.8 a second as Hill 1 pushes off and up to 1.7 a second as the buggy picks up speed. One tap within 150 ms of a beat
+is on the beat (within 70 ms: PERFECT), at most 30 % of the gap between beats either side, and pushes harder, up to
+110 % of the usual push on a steady run of them. A missed beat, a tap off the beat or two taps on one beat (mashing)
+all ease the push down toward 60 %. The hand-off prompt has no instruction text: the bar's colours and the F badge's
+closing ring show when to press. Your pusher drives harder on a streak and stumbles
 through a run of misses.
 
 F is the hand-off key: next to D under the index finger, clear of Space (brake) and E (get out, refused in a race).
