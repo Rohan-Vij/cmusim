@@ -1,5 +1,5 @@
 {
-  "about": "Sign wording for hero SIGN_<n> nodes, keyed by hero slug and node name (src/render/text.ts). Used when the glb carries no glTF extras {\"text\"}; extras win. Lines split on \n, a leading ^ draws a line at 0.65 size (^^ at 0.45), a text starting with ( is a note and is not drawn. style: font (sans|sans-bold|serif|condensed|mono), colour, background (#rrggbb|none), border, align (left|center|right), size (m). overlay: false = never draw over this node (modelled letters).",
+  "about": "Sign wording and look for hero SIGN_<n> nodes, keyed by hero slug and node name (src/render/text.ts). The text is used when the glb carries no glTF extras {\"text\"}; extras win, unless the entry sets override: true (a wording correction without a re-export). Lines split on \n, a leading ^ draws a line at 0.65 size (^^ at 0.45), a text starting with ( is a note and is not drawn. style: font (the src/render/groundText.ts faces: sans|sans-bold|serif|condensed|mono|roman|block|slab|condensed-bold|athletic), colour, background (#rrggbb|none), border (frame; with an effect, its second tone), align (left|center|right), size (m, letter em cap), effect (carved = incised in stone, raised = applied letters with a cast shadow), glow (lit at night), tracking (em letter spacing). up: compass degrees the letters' tops point, for a flat-lying panel (ground plaque). face: compass heading the text faces on a panel closed on both sides (default: away from the hero centre). overlay: false = never draw over this node (modelled letters).",
   "heroes": {
     "hamburg_hall": {
       "SIGN_1": { "text": "HAMBURG HALL", "style": { "font": "serif", "colour": "#d9bf86", "background": "#4a3a24", "align": "center" }, "source": "Street View, 4800 Forbes Ave, Nov 2024: bronze plate, left pier of the portal" },
@@ -15,6 +15,80 @@
     "cic": {},
     "resnik_house": {
       "SIGN_1": { "text": "Café", "style": { "font": "serif", "colour": "#c41e2a", "background": "none", "align": "center" }, "source": "Street View Nov 2017, cafe pano at the round tower (u 537, v -156): red script \"Café\" on the grey curved fascia; no newer imagery checked, so the wording is the 2017 one. serif stands in for the script face (text.ts has no script font)" }
+    },
+    "cfa": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#d6d1c4", "background": "#8f8b81", "align": "center", "size": 0.4, "effect": "carved", "tracking": 0.08 }, "source": "Mall front frieze tablets, north to south: incised capitals with V for U, light letters on the weathered grey tablet (Wikimedia Commons, Father Pitt, Apr 2023)" },
+      "SIGN_2": { "style": { "font": "roman", "colour": "#d6d1c4", "background": "#8f8b81", "align": "center", "size": 0.4, "effect": "carved", "tracking": 0.08 } },
+      "SIGN_3": { "style": { "font": "roman", "colour": "#d6d1c4", "background": "#8f8b81", "align": "center", "size": 0.4, "effect": "carved", "tracking": 0.08 } },
+      "SIGN_4": { "override": true, "text": "MVSIC", "style": { "font": "roman", "colour": "#d6d1c4", "background": "#8f8b81", "align": "center", "size": 0.4, "effect": "carved", "tracking": 0.08 }, "source": "Commons photo Apr 2023 (Father Pitt), the tablet over the Roman / Renaissance niche reads MVSIC; replaces the glb note" },
+      "SIGN_5": { "override": true, "text": "DRAMA", "style": { "font": "roman", "colour": "#d6d1c4", "background": "#8f8b81", "align": "center", "size": 0.4, "effect": "carved", "tracking": 0.08 }, "source": "Commons photo Apr 2023 (Father Pitt), the south tablet reads DRAMA (the fifth of the five arts first taught: SAH Archipedia PA-01-AL43); replaces the glb note" }
+    },
+    "margaret_morrison": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 }, "source": "Court rotunda frieze: incised capitals, unpainted, in the white glazed terra cotta (Commons, Father Pitt, Dec 2023: '...UFFERING AND...'); wording as transcribed on site (allartburns.org Sep 2006, sidewalksafari.com 2016)" },
+      "SIGN_2": { "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_3": { "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_4": { "override": true, "text": "IN ITS UPWARD STRUGGLES", "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 }, "source": "both on-site transcriptions read 'TO AID MANKIND IN ITS UPWARD STRUGGLES' (plural); the glb has STRUGGLE" },
+      "SIGN_5": { "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_6": { "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_7": { "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_8": { "style": { "font": "roman", "colour": "#9d988c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_9": { "override": true, "text": "MARGARET MORRISON CARNEGIE HALL", "style": { "font": "roman", "colour": "#cda859", "background": "#2e2a26", "align": "center", "effect": "raised" }, "source": "raised gilt capitals on a dark panel in the transom over the double doors (Commons 'Entrance, Margaret Morrison Carnegie Hall, 2023-12-04')" }
+    },
+    "gesling_stadium": {
+      "SIGN_1": { "face": 196, "style": { "font": "roman", "colour": "#262626", "background": "none", "align": "center" }, "source": "press box: dark serif capitals on the light band between the window rows (Commons 'Football at Carnegie Mellon', c.2015); CARNEGIE MELLON on the fascia above is a landscape lettering object (data/landscape/building_lettering.json)" },
+      "SIGN_2": { "face": 286, "style": { "font": "serif", "colour": "#f4f4f4", "background": "none", "align": "center" }, "source": "scoreboard header: white script on the maroon cabinet (Street View 2015); serif stands in for the script face" }
+    },
+    "ansys_hall": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#3b3936", "background": "none", "align": "left", "effect": "raised" }, "source": "blender/reference/ansys_hall/NOTES.md: raised dark grey letters on the buff masonry" }
+    },
+    "hall_of_the_arts": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#3b3a36", "background": "none", "align": "left", "effect": "raised" }, "source": "blender/reference/hall_of_the_arts/NOTES.md: dark metal letters on cream brick" }
+    },
+    "scaife_hall": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#3b3b3b", "background": "none", "align": "center", "effect": "raised" }, "source": "blender/reference/scaife_hall/NOTES.md: dark grey letters on the champagne panel" }
+    },
+    "fms_building": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#2a2a2a", "background": "#cfc3a8", "align": "center" }, "source": "blender/reference/fms_building/NOTES.md: dark lettering painted on the tan wall over the portal" }
+    },
+    "ini": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#c41230", "background": "none", "align": "left" }, "source": "blender/reference/ini/NOTES.md: red ini logo lettering (sub-lines grey in reality; one colour per face here)" },
+      "SIGN_3": { "style": { "font": "serif", "colour": "#c41230", "background": "none", "align": "center" }, "source": "blender/reference/ini/NOTES.md: the red serif Carnegie Mellon wordmark" },
+      "SIGN_4": { "style": { "font": "serif", "colour": "#c41230", "background": "none", "align": "center" } },
+      "SIGN_5": { "style": { "font": "sans-bold", "colour": "#c41230", "background": "none", "align": "left" } }
+    },
+    "zupanic_stem": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#e6e6e2", "background": "none", "align": "left", "effect": "raised" }, "source": "blender/reference/zupanic_stem/NOTES.md: light metal letters on brick" },
+      "SIGN_2": { "style": { "font": "sans", "colour": "#e6e6e2", "background": "none", "align": "left", "effect": "raised" } }
+    },
+    "welch_house": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#857d6f", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 }, "source": "blender/reference/welch_house/NOTES.md: the name is cut in the cast-stone lintel" },
+      "SIGN_2": { "style": { "font": "serif", "colour": "#d9bf86", "background": "#4a3a24", "align": "center" }, "source": "bronze plaque" }
+    },
+    "cohon_uc": {
+      "SIGN_1": { "override": true, "text": "JARED L. COHON UNIVERSITY CENTER", "style": { "font": "sans", "colour": "#d9dadc", "background": "none", "align": "center", "effect": "raised" }, "source": "raised silver sans-serif capitals over the glass doors of the 2016 addition's entrance (Commons 'Carnegie Mellon Cohon University Center 2016 main entrance'); the glb has mixed case" }
+    },
+    "scobell_house": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#141414", "background": "none", "align": "center" }, "source": "black letters on the yellow warning sign" }
+    },
+    "alumni_hall": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#141414", "background": "none", "align": "center" }, "source": "black letters on the yellow posted sign" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#141414", "background": "none", "align": "center" } }
+    },
+    "alumni_house": {
+      "SIGN_1": { "style": { "font": "serif", "colour": "#2b2b2b", "background": "none", "align": "center" }, "source": "dark letters on the cream sign" }
+    },
+    "morewood_gardens": {
+      "SIGN_1": { "style": { "font": "serif", "colour": "#d9bf86", "background": "none", "align": "center" }, "source": "bronze plaque: gilt letters" }
+    },
+    "cyert_hall": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#f2f2f2", "background": "none", "align": "center", "effect": "raised" }, "source": "light letters standing on the dark canopy fascia" }
+    },
+    "donner_house": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#f2f2f2", "background": "none", "align": "center", "effect": "raised" }, "source": "applied letters on the green glazed brick" },
+      "SIGN_2": { "style": { "font": "sans", "colour": "#f2f2f2", "background": "none", "align": "center", "effect": "raised" } }
+    },
+    "walking_to_the_sky": {
+      "SIGN_1": { "override": true, "up": 90, "text": "WALKING TO THE SKY\n^2006\n^^ARTIST\n^JONATHAN BOROFSKY (A 1964)\n^^DONATED BY\n^JILL (A 1974) & PETER KRAUS", "style": { "font": "serif", "colour": "#cfb06a", "background": "#25221e", "align": "center" }, "source": "flush ground plaque, gold letters on a dark face (HMdb marker 236018, photo Nov 2023); read standing west of it facing the sculpture. The glb text carries an authoring note in front of the wording" }
     }
   }
 }
