@@ -1,0 +1,98 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\east_campus_garage.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\east_campus_garage.glb",
+ "inputKb": 2153.2,
+ "kb": 586.8,
+ "meshes": 8,
+ "primitives": 10,
+ "tris": 21376,
+ "materials": 10,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DoorGreen",
+  "MAT_MetalPanelDark",
+  "MAT_ParkingDeck",
+  "MAT_SafetyYellow",
+  "MAT_SteelGalv",
+  "MAT_Void",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 34,
+  "meshes": 34,
+  "primitives": 90,
+  "tris": 21376,
+  "materials": 10
+ },
+ "proxies": {
+  "COLLIDER_EAST_CAMPUS_GARAGE": {
+   "role": "collider",
+   "tris": 10284,
+   "primitives": 1
+  },
+  "SHADOW_EAST_CAMPUS_GARAGE": {
+   "role": "shadow",
+   "tris": 392,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "(door sign)"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "DO NOT ENTER"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "(door signs)"
+  }
+ ],
+ "glassId": {
+  "prims": 0,
+  "open": 0,
+  "punched": 0
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 21376,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 10,
+   "was": 10,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 21376,
+   "was": 21376,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_EAST_CAMPUS_GARAGE",
+   "value": 392,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_EAST_CAMPUS_GARAGE",
+   "value": 10284,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

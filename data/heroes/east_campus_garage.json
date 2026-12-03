@@ -1,0 +1,51 @@
+{
+  "slug": "east_campus_garage",
+  "osm": "way/27574237",
+  "name": "East Campus Garage",
+  "model": "models/east_campus_garage.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-mid",
+      "x": 474.5,
+      "y": -95.9,
+      "heading": 196,
+      "pitch": 6,
+      "alt": 0,
+      "note": "from the far Forbes sidewalk at ~5087 Forbes: buff-brick pilasters with cast-stone caps, white-framed green grille screens, the wide 3-screen bay, pipe rail on the parapet"
+    },
+    {
+      "name": "west-drive",
+      "x": 364.7,
+      "y": -97.3,
+      "heading": 91,
+      "pitch": 8,
+      "alt": 0,
+      "note": "west end by the entrance drive: two white-framed 3-panel screens, the white booth with its window ribbon and door, the south vehicle opening with yellow bollards"
+    },
+    {
+      "name": "forbes-beeler",
+      "x": 572.5,
+      "y": -134.8,
+      "heading": 246,
+      "pitch": 8,
+      "alt": 0,
+      "note": "NE corner at Forbes / Beeler: the east entrance (beam, column, bollards, DO NOT ENTER banner) and the east face's tall 4-column screens"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9613,
+    "roofMedian": 0.042,
+    "tris": 21376,
+    "calls": 10,
+    "kb": 586.8
+  },
+  "sources": [
+    "https://www.cmu.edu/cdfd/about/greenaway.html",
+    "https://www.cmu.edu/transportation/park/visitor.html",
+    "https://www.cmu.edu/transportation/park/parking-policies.pdf",
+    "https://support.parkmobile.io/hc/en-us/articles/36854434843163-Carnegie-Mellon-University-Campus-Events-Pittsburgh-PA"
+  ],
+  "note": "East Campus Garage (1990, East Campus Project with Gesling Stadium). Three blocks (west, middle projecting 3.2 m on Forbes, east), two stair towers against the grandstand ends, roof deck heightfield and open speed ramp lidar-fit in the Gesling Stadium frame G, so the shared edge v = 0 matches the stadium's deck strip (no parapet on that side). The ramp's low end runs under the roof slab into level 3 (4 m recess). Verify uses ref_masked.json (grandstand masked); the 0.961 tolerant IoU misses the 0.97 target only on tree crowns and Forbes street trees / lamp posts. At integrate: (1) gesling_stadium's deck strips and RAMP step at u 55.0 while this ramp edge is at u 54.2 (a 0.6 x 0.8 m post at the ramp corner): change 55.0 -> 54.2 in gesling_stadium/src/massing.py and re-export it; (2) tree_hero_clash --hero east_campus_garage: expect t2010/t2008/t2006/t2005 (east block south face) and t2028/t2023 (west block south face), real trees: shrink r rather than remove."
+}

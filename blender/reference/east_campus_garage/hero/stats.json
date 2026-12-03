@@ -1,0 +1,102 @@
+{
+ "slug": "east_campus_garage",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\east_campus_garage.blend",
+ "collection": "EAST_CAMPUS_GARAGE",
+ "children": [
+  "EAST_CAMPUS_GARAGE_MASSING",
+  "EAST_CAMPUS_GARAGE_ROOFS",
+  "EAST_CAMPUS_GARAGE_FACADE_N",
+  "EAST_CAMPUS_GARAGE_FACADE_W",
+  "EAST_CAMPUS_GARAGE_FACADE_E",
+  "EAST_CAMPUS_GARAGE_FACADE_S",
+  "EAST_CAMPUS_GARAGE_TOWERS",
+  "EAST_CAMPUS_GARAGE_GRILLE_DETAIL",
+  "EAST_CAMPUS_GARAGE_RAIL_DETAIL",
+  "EAST_CAMPUS_GARAGE_ROOF_DETAIL"
+ ],
+ "objects": 37,
+ "meshObjects": 37,
+ "triangles": 21412,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DoorGreen",
+  "MAT_MetalPanelDark",
+  "MAT_ParkingDeck",
+  "MAT_SafetyYellow",
+  "MAT_SignRed",
+  "MAT_SteelGalv",
+  "MAT_Void",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [],
+ "signs": [
+  "SIGN_2",
+  "SIGN_1",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_EAST_CAMPUS_GARAGE": {
+   "name": "SHADOW_EAST_CAMPUS_GARAGE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 392,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 392,
+   "ok": true
+  },
+  "COLLIDER_EAST_CAMPUS_GARAGE": {
+   "name": "COLLIDER_EAST_CAMPUS_GARAGE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 37,
+   "usedObjects": 37,
+   "boxedObjects": 0,
+   "parts": 1886,
+   "reliefParts": 1313,
+   "droppedFaces": 5135,
+   "trisAfterRelief": 10284,
+   "smallObjects": "relief-dropped",
+   "planarTris": 10284,
+   "tris": 10284,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 21412,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "EAST_CAMPUS_GARAGE_MASSING",
+   "ok": true
+  },
+  "SHADOW_EAST_CAMPUS_GARAGE": {
+   "value": 392,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_EAST_CAMPUS_GARAGE": {
+   "value": 10284,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

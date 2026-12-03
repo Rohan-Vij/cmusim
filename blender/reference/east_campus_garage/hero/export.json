@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\east_campus_garage.raw.glb",
+ "objects": 37,
+ "triangles": 21412,
+ "materials": 11,
+ "proxies": {
+  "SHADOW_EAST_CAMPUS_GARAGE": {
+   "name": "SHADOW_EAST_CAMPUS_GARAGE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 392,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 392,
+   "ok": true
+  },
+  "COLLIDER_EAST_CAMPUS_GARAGE": {
+   "name": "COLLIDER_EAST_CAMPUS_GARAGE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 37,
+   "usedObjects": 37,
+   "boxedObjects": 0,
+   "parts": 1886,
+   "reliefParts": 1313,
+   "droppedFaces": 5135,
+   "trisAfterRelief": 10284,
+   "smallObjects": "relief-dropped",
+   "planarTris": 10284,
+   "tris": 10284,
+   "ok": true
+  }
+ },
+ "kb": 2153.2,
+ "ok": true,
+ "slug": "east_campus_garage",
+ "command": "export"
+}
