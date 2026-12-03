@@ -1005,6 +1005,116 @@
    "id": "t1707",
    "r": 3.9,
    "note": "hero clash with boss_house (auto --fix): crown-graze: solid geometry 1.7 m into the 6.6 m crown (nearest 4.9 m from the trunk, at 3-12 m); crown shrunk"
+  },
+  {
+   "id": "t1702",
+   "r": 2.6,
+   "note": "hero clash with mcgill_house (auto --fix): crown-deep: solid geometry 3.0 m into the 6.4 m crown (nearest 3.4 m from the trunk, at 4-11 m); crown shrunk"
+  },
+  {
+   "id": "t1730",
+   "r": 2.3,
+   "note": "hero clash with mcgill_house (auto --fix): crown-deep: solid geometry 2.0 m into the 5.2 m crown (nearest 3.1 m from the trunk, at 4-12 m); crown shrunk"
+  },
+  {
+   "id": "t1664",
+   "r": 8.2,
+   "note": "hero clash with scobell_house (auto --fix): crown-graze: solid geometry 1.3 m into the 11.0 m crown (nearest 9.7 m from the trunk, at 5-12 m); crown shrunk"
+  },
+  {
+   "id": "t1530",
+   "r": 2.9,
+   "note": "hero clash with welch_house (auto --fix): crown-deep: solid geometry 2.5 m into the 6.3 m crown (nearest 3.8 m from the trunk, at 3-11 m); crown shrunk"
+  },
+  {
+   "id": "t1541",
+   "r": 2.1,
+   "note": "hero clash with welch_house (auto --fix): crown-deep: solid geometry 1.7 m into the 4.6 m crown (nearest 2.9 m from the trunk, at 3-11 m); crown shrunk"
+  },
+  {
+   "id": "t1561",
+   "r": 2.2,
+   "note": "hero clash with welch_house (auto --fix): crown-deep: solid geometry 3.5 m into the 6.6 m crown (nearest 3.1 m from the trunk, at 3-11 m); crown shrunk"
+  },
+  {
+   "id": "t1638",
+   "remove": true,
+   "note": "hero clash with hamerschlag_house (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.9 m into the 2.0 m crown (nearest 0.1 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t1658",
+   "remove": true,
+   "note": "hero clash with hamerschlag_house (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.5 m into the 3.6 m crown (nearest 0.1 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t1659",
+   "r": 2.0,
+   "note": "hero clash with hamerschlag_house (auto --fix): crown-deep: solid geometry 4.1 m into the 6.9 m crown (nearest 2.8 m from the trunk, at 4-12 m); crown shrunk"
+  },
+  {
+   "id": "t1690",
+   "remove": true,
+   "note": "hero clash with hamerschlag_house (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.7 m into the 2.8 m crown (nearest 0.1 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t1010",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): trunk-covered: hero geometry 19.7 m above the trunk base, tree 21.3 m tall; crown-deep: solid geometry 1.4 m into the 1.5 m crown (nearest 0.0 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t1011",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 1.4 m into the 1.9 m crown (nearest 0.5 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t1013",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 1.4 m into the 1.9 m crown (nearest 0.5 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t1015",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 1.4 m into the 1.8 m crown (nearest 0.4 m from the trunk, at 5-22 m)"
+  },
+  {
+   "id": "t1017",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 1.4 m into the 1.7 m crown (nearest 0.3 m from the trunk, at 5-22 m)"
+  },
+  {
+   "id": "t2634",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 0.7 m into the 1.5 m crown (nearest 0.8 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t2640",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 1.4 m into the 1.9 m crown (nearest 0.5 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t2645",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 1.3 m into the 1.5 m crown (nearest 0.1 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t2653",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 0.7 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 3-11 m)"
+  },
+  {
+   "id": "t2683",
+   "remove": true,
+   "note": "hero clash with fifth_clyde (auto --fix): crown-deep: solid geometry 0.6 m into the 1.6 m crown (nearest 1.0 m from the trunk, at 4-14 m)"
+  },
+  {
+   "id": "t1720",
+   "remove": true,
+   "note": "hero clash with margaret_morrison_apts (auto --fix): crown-deep: solid geometry 0.9 m into the 2.6 m crown (nearest 1.6 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t2165",
+   "remove": true,
+   "note": "hero clash with alumni_house (auto --fix): crown-deep: solid geometry 1.1 m into the 2.8 m crown (nearest 1.7 m from the trunk, at 2-6 m)"
   }
  ]
 }
