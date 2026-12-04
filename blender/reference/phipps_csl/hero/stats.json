@@ -1,0 +1,108 @@
+{
+ "slug": "phipps_csl",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\phipps_csl.blend",
+ "collection": "PHIPPS_CSL",
+ "children": [
+  "PHIPPS_CSL_MASSING",
+  "PHIPPS_CSL_FACADE_S",
+  "PHIPPS_CSL_CURTAIN_DETAIL",
+  "PHIPPS_CSL_SHADE_DETAIL",
+  "PHIPPS_CSL_FACADE_E",
+  "PHIPPS_CSL_WINDOW_DETAIL",
+  "PHIPPS_CSL_MAST_DETAIL",
+  "PHIPPS_CSL_FACADE_W",
+  "PHIPPS_CSL_FACADE_N",
+  "PHIPPS_CSL_SIGN_DETAIL",
+  "PHIPPS_CSL_LEVEL3",
+  "PHIPPS_CSL_ROOFS",
+  "PHIPPS_CSL_ROOF_RAIL"
+ ],
+ "objects": 42,
+ "meshObjects": 42,
+ "triangles": 5678,
+ "materials": 14,
+ "materialNames": [
+  "MAT_AluminiumPanel",
+  "MAT_Concrete",
+  "MAT_FiberCementPanel",
+  "MAT_GlassDark",
+  "MAT_GreenRoof",
+  "MAT_MullionDark",
+  "MAT_MullionSilver",
+  "MAT_Paving",
+  "MAT_RailAluminium",
+  "MAT_RoofMembrane",
+  "MAT_SignPanel",
+  "MAT_SolarPanel",
+  "MAT_WhitePanel",
+  "MAT_WoodCladding"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_PHIPPS_CSL": {
+   "name": "SHADOW_PHIPPS_CSL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 14,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 240,
+   "usedObjects": 14,
+   "boxedObjects": 0,
+   "tris": 240,
+   "ok": true
+  },
+  "COLLIDER_PHIPPS_CSL": {
+   "name": "COLLIDER_PHIPPS_CSL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 42,
+   "usedObjects": 42,
+   "boxedObjects": 0,
+   "parts": 398,
+   "reliefParts": 279,
+   "droppedFaces": 632,
+   "trisAfterRelief": 4408,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4408,
+   "tris": 4408,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 5678,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PHIPPS_CSL_MASSING",
+   "ok": true
+  },
+  "SHADOW_PHIPPS_CSL": {
+   "value": 240,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PHIPPS_CSL": {
+   "value": 4408,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

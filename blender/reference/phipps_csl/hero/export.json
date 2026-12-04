@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\phipps_csl.raw.glb",
+ "objects": 42,
+ "triangles": 5678,
+ "materials": 14,
+ "proxies": {
+  "SHADOW_PHIPPS_CSL": {
+   "name": "SHADOW_PHIPPS_CSL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 14,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 240,
+   "usedObjects": 14,
+   "boxedObjects": 0,
+   "tris": 240,
+   "ok": true
+  },
+  "COLLIDER_PHIPPS_CSL": {
+   "name": "COLLIDER_PHIPPS_CSL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 42,
+   "usedObjects": 42,
+   "boxedObjects": 0,
+   "parts": 398,
+   "reliefParts": 279,
+   "droppedFaces": 632,
+   "trisAfterRelief": 4408,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4408,
+   "tris": 4408,
+   "ok": true
+  }
+ },
+ "kb": 685.8,
+ "ok": true,
+ "slug": "phipps_csl",
+ "command": "export"
+}

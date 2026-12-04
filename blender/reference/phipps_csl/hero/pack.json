@@ -1,0 +1,91 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\phipps_csl.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\phipps_csl.glb",
+ "inputKb": 685.8,
+ "kb": 195.3,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 5668,
+ "materials": 13,
+ "materialNames": [
+  "MAT_AluminiumPanel",
+  "MAT_Concrete",
+  "MAT_FiberCementPanel",
+  "MAT_GlassDark",
+  "MAT_GreenRoof",
+  "MAT_MullionDark",
+  "MAT_MullionSilver",
+  "MAT_Paving",
+  "MAT_RailAluminium",
+  "MAT_RoofMembrane",
+  "MAT_SolarPanel",
+  "MAT_WhitePanel",
+  "MAT_WoodCladding"
+ ],
+ "input_": {
+  "nodes": 41,
+  "meshes": 41,
+  "primitives": 61,
+  "tris": 5668,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_PHIPPS_CSL": {
+   "role": "collider",
+   "tris": 4408,
+   "primitives": 1
+  },
+  "SHADOW_PHIPPS_CSL": {
+   "role": "shadow",
+   "tris": 240,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Center for Sustainable Landscapes"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 52,
+  "punched": 62
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5668,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5668,
+   "was": 5668,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_PHIPPS_CSL",
+   "value": 240,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_PHIPPS_CSL",
+   "value": 4408,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

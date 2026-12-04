@@ -1,0 +1,57 @@
+{
+  "slug": "phipps_csl",
+  "osm": "way/392348779",
+  "name": "Phipps Center for Sustainable Landscapes",
+  "model": "models/phipps_csl.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "lagoon-face",
+      "x": -287.6,
+      "y": -769.8,
+      "heading": 31,
+      "pitch": 7,
+      "alt": 0,
+      "note": "Lagoon side: grey fibre-cement level 1 with its clerestory strip under the tube-edged canopy, the reclaimed-wood level 2 with one ribbon window behind the 7.0 m louvred sunshade, the guard rail on the green roof"
+    },
+    {
+      "name": "se-entrance",
+      "x": -244.9,
+      "y": -786.2,
+      "heading": 342,
+      "pitch": 8,
+      "alt": 0,
+      "note": "SE plaza: level 1 storefront recessed under the cantilevered wood box (white columns, door pair), the full-height glazed stair and the concrete stair tower"
+    },
+    {
+      "name": "plaza-entrance",
+      "x": -238.3,
+      "y": -738.9,
+      "heading": 218,
+      "pitch": 6,
+      "alt": 0,
+      "note": "Hill-side plaza: the glazed level-3 pavilion under its thin overhanging white roof, the glass roof monitor, the entrance doors with the 'Center for Sustainable Landscapes' lettering"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7688,
+    "roofMedian": 0.03,
+    "tris": 5668,
+    "calls": 13,
+    "kb": 195.3,
+    "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"
+  },
+  "sources": [
+    "https://commons.wikimedia.org/wiki/Category:Center_for_Sustainable_Landscapes",
+    "https://www.archdaily.com/364575/center-for-sustainable-landscapes-the-design-alliance-architects",
+    "https://www.architecturalrecord.com/articles/7905-center-for-sustainable-landscapes",
+    "https://engr.psu.edu/ae/thesis/portfolios/2012/DWZ5012/Building%20Statistics.html",
+    "https://phipps.conservatory.org/csl",
+    "https://sustainablesites.org/phipps-center-sustainable-landscapes",
+    "https://www.openstreetmap.org/way/392348779",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "Phipps Conservatory and Botanical Gardens' Center for Sustainable Landscapes (not CMU; The Design Alliance Architects, 2012; Living Building Challenge, LEED / WELL / SITES Platinum): a net-zero education, research and office building cut into the hill SW of the conservatory (hero phipps_conservatory), above the lagoon. Lidar-fitted massing; facades from published photos (Wikimedia Commons, ArchDaily): fibre-cement level 1, reclaimed-wood level 2 with a ribbon window and louvred sunshade, glazed level-3 pavilion and roof monitor, green roof with a guard rail."
+}

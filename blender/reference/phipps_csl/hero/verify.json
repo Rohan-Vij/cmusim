@@ -1,0 +1,170 @@
+{
+ "cells_compared": 407,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.19,
+ "roof_bias_median": 0.0,
+ "iou_lidar": 0.6913,
+ "iou_osm": 0.8349,
+ "iou_lidar_tolerant": 0.7688,
+ "cells_lidar_only_beyond_1m": 385,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -297.0,
+   -734.0
+  ],
+  [
+   -289.0,
+   -725.0
+  ],
+  [
+   -284.0,
+   -756.0
+  ],
+  [
+   -277.0,
+   -736.0
+  ],
+  [
+   -274.0,
+   -737.0
+  ],
+  [
+   -270.0,
+   -742.0
+  ],
+  [
+   -268.0,
+   -736.0
+  ],
+  [
+   -263.0,
+   -770.0
+  ],
+  [
+   -259.0,
+   -734.0
+  ],
+  [
+   -254.0,
+   -733.0
+  ],
+  [
+   -249.0,
+   -732.0
+  ],
+  [
+   -241.0,
+   -744.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 17.2,
+ "dsm_max_in_footprint": 16.19,
+ "worst_cells": [
+  [
+   -255.0,
+   -745.0,
+   9.0,
+   12.79
+  ],
+  [
+   -261.0,
+   -759.0,
+   9.0,
+   9.99
+  ],
+  [
+   -288.0,
+   -737.0,
+   10.8,
+   11.69
+  ],
+  [
+   -268.0,
+   -748.0,
+   9.04,
+   9.63
+  ],
+  [
+   -264.0,
+   -755.0,
+   9.0,
+   9.59
+  ],
+  [
+   -288.0,
+   -733.0,
+   10.28,
+   10.84
+  ],
+  [
+   -259.0,
+   -738.0,
+   9.0,
+   9.31
+  ],
+  [
+   -264.0,
+   -741.0,
+   9.0,
+   9.31
+  ],
+  [
+   -287.0,
+   -734.0,
+   11.17,
+   10.87
+  ],
+  [
+   -263.0,
+   -741.0,
+   9.0,
+   9.28
+  ],
+  [
+   -262.0,
+   -738.0,
+   9.0,
+   9.27
+  ],
+  [
+   -263.0,
+   -740.0,
+   9.0,
+   9.25
+  ],
+  [
+   -263.0,
+   -738.0,
+   9.0,
+   9.25
+  ],
+  [
+   -264.0,
+   -756.0,
+   9.0,
+   9.25
+  ],
+  [
+   -271.0,
+   -746.0,
+   9.04,
+   9.28
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\phipps_csl\\ref.json",
+ "iou_waiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7688 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "phipps_csl",
+ "command": "verify"
+}
