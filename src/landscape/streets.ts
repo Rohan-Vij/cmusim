@@ -81,13 +81,11 @@ class Decals {
     }
   }
   rect(x: number, y: number, headingDeg: number, w: number, d: number, colour: THREE.Color, lift = LIFT + 0.004) {
-    const h = THREE.MathUtils.degToRad(headingDeg);
-    const fx = Math.sin(h), fy = Math.cos(h), rx = fy, ry = -fx;
-    const pts: XY[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + rx * a * w / 2 + fx * b * d / 2, y + ry * a * w / 2 + fy * b * d / 2]);
-    this.strip([lerpMid(pts[0], pts[3]), lerpMid(pts[1], pts[2])], d, colour, 0, lift);
+    // a strip of width d along the rect's right axis (w long), centred on (x, y)
+    const h = THREE.MathUtils.degToRad(headingDeg), rx = Math.cos(h) * w / 2, ry = -Math.sin(h) * w / 2;
+    this.strip([[x - rx, y - ry], [x + rx, y + ry]], d, colour, 0, lift);
   }
 }
-const lerpMid = (a: XY, b: XY): XY => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 function paintMaterial() {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
@@ -183,25 +181,11 @@ function curbProfile(k: number, g = 0): [number, number][] {
 
 const smooth = (t: number) => { const x = Math.min(Math.max(t, 0), 1); return x * x * (3 - 2 * x); };
 
-/** kerb raise (0..1) at arc length s: drops with smooth flares, tapered open ends */
-function raiseAt(s: number, L: number, drops: [number, number, string][], closed: boolean) {
+/** 0 inside any of the intervals, easing up to 1 over `r` m outside them */
+function away(s: number, ivs: readonly (readonly [number, number, ...unknown[]])[], r: number) {
   let k = 1;
-  for (const [a, b] of drops) {
-    if (s >= a && s <= b) return 0;
-    k = Math.min(k, smooth((s < a ? a - s : s - b) / FLARE));
-  }
-  if (!closed) k = Math.min(k, smooth(s / TAPER), smooth((L - s) / TAPER));
-  return Math.min(k, 1);
-}
-
-/** 1 inside a `soft` interval, easing to 0 over SOFT_RAMP m outside it */
-function softAt(s: number, soft: [number, number][]) {
-  let g = 0;
-  for (const [a, b] of soft) {
-    if (s >= a && s <= b) return 1;
-    g = Math.max(g, 1 - smooth((s < a ? a - s : s - b) / SOFT_RAMP));
-  }
-  return g;
+  for (const [a, b] of ivs) k = Math.min(k, s >= a && s <= b ? 0 : smooth((s < a ? a - s : s - b) / r));
+  return k;
 }
 
 /** offset of a polyline that wraps around (closed: last point == first) */
@@ -241,8 +225,9 @@ function buildCurb(gb: TiledBuilder, c: CurbRun, ground: Ground) {
   if (closed) { path[path.length - 1] = path[0]; }
   const n = path.length;
   if (n < 2) return;
-  const ks = ss.map((v) => raiseAt(v, L, drops, closed));
-  const profs = ks.map((k, i) => curbProfile(k, soft.length ? softAt(ss[i], soft) : 0));
+  // kerb raise (0..1): drops with smooth flares, tapered open ends; soft (0..1): lawn behind
+  const ks = ss.map((v) => Math.min(away(v, drops, FLARE), closed ? 1 : Math.min(smooth(v / TAPER), smooth((L - v) / TAPER))));
+  const profs = ks.map((k, i) => curbProfile(k, 1 - away(ss[i], soft, SOFT_RAMP)));
   const P = profs[0].length;
   // per profile point: offset polylines at the full-kerb and dropped offsets, blended per station
   const offs = new Map<number, XY[]>();
