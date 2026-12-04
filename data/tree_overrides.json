@@ -1561,6 +1561,16 @@
    "id": "t939",
    "r": 3.7,
    "note": "hero clash with residence_on_fifth (auto --fix): crown-graze: solid geometry 2.0 m into the 6.7 m crown (nearest 4.7 m from the trunk, at 3-12 m); crown shrunk"
+  },
+  {
+   "id": "t360",
+   "remove": true,
+   "note": "lidar 'tree' is the sig_craig_se signal pole"
+  },
+  {
+   "id": "t458",
+   "remove": true,
+   "note": "lidar 'tree' is the sig_morewood_ne signal pole"
   }
  ]
 }
