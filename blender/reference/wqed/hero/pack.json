@@ -1,0 +1,100 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wqed.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wqed.glb",
+ "inputKb": 1860.1,
+ "kb": 475.7,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 15868,
+ "materials": 7,
+ "materialNames": [
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_PrecastJoint",
+  "MAT_PrecastTan",
+  "MAT_RoofMembraneDark",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 36,
+  "meshes": 36,
+  "primitives": 82,
+  "tris": 15868,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_WQED": {
+   "role": "collider",
+   "tris": 12000,
+   "primitives": 1
+  },
+  "SHADOW_WQED": {
+   "role": "shadow",
+   "tris": 1420,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Q"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "WQED"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "Q"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "WQED"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 28,
+  "punched": 396
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 15868,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 15868,
+   "was": 15868,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WQED",
+   "value": 1420,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WQED",
+   "value": 12000,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

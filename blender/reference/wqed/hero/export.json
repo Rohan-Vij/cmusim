@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\wqed.raw.glb",
+ "objects": 40,
+ "triangles": 15916,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_WQED": {
+   "name": "SHADOW_WQED",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1420,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 1420,
+   "ok": true
+  },
+  "COLLIDER_WQED": {
+   "name": "COLLIDER_WQED",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 40,
+   "usedObjects": 40,
+   "boxedObjects": 0,
+   "parts": 1515,
+   "reliefParts": 1010,
+   "droppedFaces": 1893,
+   "trisAfterRelief": 12000,
+   "smallObjects": "relief-dropped",
+   "planarTris": 12000,
+   "tris": 12000,
+   "ok": true
+  }
+ },
+ "kb": 1860.1,
+ "ok": true,
+ "slug": "wqed",
+ "command": "export"
+}

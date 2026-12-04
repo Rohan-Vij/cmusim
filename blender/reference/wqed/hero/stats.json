@@ -1,0 +1,100 @@
+{
+ "slug": "wqed",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\wqed.blend",
+ "collection": "WQED",
+ "children": [
+  "WQED_MASSING",
+  "WQED_FACADE_N",
+  "WQED_FACADE_S",
+  "WQED_FACADE_E",
+  "WQED_FACADE_W",
+  "WQED_ROOFS",
+  "WQED_WINDOW_DETAIL",
+  "WQED_JOINT_DETAIL",
+  "WQED_SIGN_DETAIL"
+ ],
+ "objects": 40,
+ "meshObjects": 40,
+ "triangles": 15916,
+ "materials": 7,
+ "materialNames": [
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_PrecastJoint",
+  "MAT_PrecastTan",
+  "MAT_RoofMembraneDark",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4"
+ ],
+ "proxies": {
+  "SHADOW_WQED": {
+   "name": "SHADOW_WQED",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1420,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 1420,
+   "ok": true
+  },
+  "COLLIDER_WQED": {
+   "name": "COLLIDER_WQED",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 40,
+   "usedObjects": 40,
+   "boxedObjects": 0,
+   "parts": 1515,
+   "reliefParts": 1010,
+   "droppedFaces": 1893,
+   "trisAfterRelief": 12000,
+   "smallObjects": "relief-dropped",
+   "planarTris": 12000,
+   "tris": 12000,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 15916,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WQED_MASSING",
+   "ok": true
+  },
+  "SHADOW_WQED": {
+   "value": 1420,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WQED": {
+   "value": 12000,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
