@@ -1,0 +1,165 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_center.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_center.glb",
+ "inputKb": 899.3,
+ "kb": 273.4,
+ "meshes": 8,
+ "primitives": 17,
+ "tris": 7634,
+ "materials": 17,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneDark",
+  "MAT_Shrub",
+  "MAT_SignPanel",
+  "MAT_SignRed",
+  "MAT_Slate",
+  "MAT_SplitFaceBlock",
+  "MAT_Stucco",
+  "MAT_StuccoTan",
+  "MAT_TrimBlueGrey",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 39,
+  "meshes": 39,
+  "primitives": 111,
+  "tris": 7634,
+  "materials": 17
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_CENTER": {
+   "role": "collider",
+   "tris": 4433,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_CENTER": {
+   "role": "shadow",
+   "tris": 268,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "CRAIG\nSQUARE\nSHOPS"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "CRAIG CENTER\n^^311 South Craig Street"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "eatunique"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "BERRY"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "FRESH"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 12,
+   "text": "frozen yogurt"
+  },
+  {
+   "name": "SIGN_7",
+   "tris": 12,
+   "text": "301\n305"
+  },
+  {
+   "name": "SIGN_8",
+   "tris": 12,
+   "text": "FROZEN\nYOGURT"
+  },
+  {
+   "name": "SIGN_9",
+   "tris": 12,
+   "text": "WELCOME\nSTUDENTS"
+  },
+  {
+   "name": "SIGN_10",
+   "tris": 12,
+   "text": "CRAIG\nCENTER\n^^301-303-305\n^^South Craig Street"
+  },
+  {
+   "name": "SIGN_11",
+   "tris": 12,
+   "text": "(small white arrow sign over the FROZEN YOGURT board: '<- IR...', the rest hidden)"
+  },
+  {
+   "name": "SIGN_12",
+   "tris": 12,
+   "text": "IRISH\n^^design center"
+  },
+  {
+   "name": "SIGN_13",
+   "tris": 12,
+   "text": "IRISH\n^^design center"
+  },
+  {
+   "name": "SIGN_14",
+   "tris": 12,
+   "text": "IRISH\n^^design center"
+  },
+  {
+   "name": "SIGN_15",
+   "tris": 12,
+   "text": "(green blade sign: triskele logo and 'IRISH design center' set vertically)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 2,
+  "punched": 186
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 7634,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 17,
+   "was": 17,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 7634,
+   "was": 7634,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_CENTER",
+   "value": 268,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_CENTER",
+   "value": 4433,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

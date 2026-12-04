@@ -1,0 +1,170 @@
+{
+ "cells_compared": 284,
+ "roof_residual_median_abs": 0.1,
+ "roof_residual_p95_abs": 0.45,
+ "roof_bias_median": -0.08,
+ "iou_lidar": 0.6379,
+ "iou_osm": 0.8497,
+ "iou_lidar_tolerant": 0.7268,
+ "cells_lidar_only_beyond_1m": 424,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -278.0,
+   86.0
+  ],
+  [
+   -275.0,
+   62.0
+  ],
+  [
+   -272.0,
+   49.0
+  ],
+  [
+   -267.0,
+   75.0
+  ],
+  [
+   -249.0,
+   91.0
+  ],
+  [
+   -247.0,
+   70.0
+  ],
+  [
+   -246.0,
+   50.0
+  ],
+  [
+   -245.0,
+   38.0
+  ],
+  [
+   -245.0,
+   73.0
+  ],
+  [
+   -244.0,
+   65.0
+  ],
+  [
+   -243.0,
+   59.0
+  ],
+  [
+   -242.0,
+   56.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 19.1,
+ "dsm_max_in_footprint": 19.14,
+ "worst_cells": [
+  [
+   -253.0,
+   54.0,
+   13.37,
+   14.26
+  ],
+  [
+   -263.0,
+   49.0,
+   16.17,
+   17.05
+  ],
+  [
+   -253.0,
+   55.0,
+   13.37,
+   14.24
+  ],
+  [
+   -262.0,
+   78.0,
+   10.27,
+   9.43
+  ],
+  [
+   -263.0,
+   82.0,
+   12.02,
+   12.74
+  ],
+  [
+   -260.0,
+   73.0,
+   9.8,
+   10.37
+  ],
+  [
+   -253.0,
+   51.0,
+   13.37,
+   13.94
+  ],
+  [
+   -253.0,
+   53.0,
+   13.37,
+   13.93
+  ],
+  [
+   -253.0,
+   50.0,
+   13.37,
+   13.92
+  ],
+  [
+   -253.0,
+   66.0,
+   13.18,
+   13.73
+  ],
+  [
+   -253.0,
+   52.0,
+   13.37,
+   13.9
+  ],
+  [
+   -254.0,
+   47.0,
+   14.25,
+   13.73
+  ],
+  [
+   -258.0,
+   79.0,
+   8.75,
+   9.26
+  ],
+  [
+   -253.0,
+   65.0,
+   13.14,
+   13.62
+  ],
+  [
+   -253.0,
+   49.0,
+   13.37,
+   13.82
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_center\\ref.json",
+ "iou_waiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7268 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_center",
+ "command": "verify"
+}

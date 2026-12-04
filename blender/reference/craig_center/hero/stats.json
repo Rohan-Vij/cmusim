@@ -1,0 +1,131 @@
+{
+ "slug": "craig_center",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_center.blend",
+ "collection": "CRAIG_CENTER",
+ "children": [
+  "CRAIG_CENTER_MASSING",
+  "CRAIG_CENTER_SIGN_DETAIL",
+  "CRAIG_CENTER_FACADE_ROWS",
+  "CRAIG_CENTER_ROWS_DETAIL",
+  "CRAIG_CENTER_FACADE_ROWN",
+  "CRAIG_CENTER_ROWN_DETAIL",
+  "CRAIG_CENTER_FACADE_STUCCO",
+  "CRAIG_CENTER_STUCCO_DETAIL",
+  "CRAIG_CENTER_COURTYARD",
+  "CRAIG_CENTER_COURTYARD_DETAIL",
+  "CRAIG_CENTER_FACADE_IDC",
+  "CRAIG_CENTER_IDC_DETAIL",
+  "CRAIG_CENTER_FACADE_WINTHROP",
+  "CRAIG_CENTER_WINTHROP_DETAIL",
+  "CRAIG_CENTER_ROOFS",
+  "CRAIG_CENTER_ROOFS_DETAIL"
+ ],
+ "objects": 54,
+ "meshObjects": 54,
+ "triangles": 7814,
+ "materials": 20,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneDark",
+  "MAT_Shrub",
+  "MAT_SignGreen",
+  "MAT_SignMaroon",
+  "MAT_SignPanel",
+  "MAT_SignPurple",
+  "MAT_SignRed",
+  "MAT_Slate",
+  "MAT_SplitFaceBlock",
+  "MAT_Stucco",
+  "MAT_StuccoTan",
+  "MAT_TrimBlueGrey",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5",
+  "SIGN_6",
+  "SIGN_7",
+  "SIGN_8",
+  "SIGN_9",
+  "SIGN_10",
+  "SIGN_11",
+  "SIGN_12",
+  "SIGN_13",
+  "SIGN_14",
+  "SIGN_15"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_CENTER": {
+   "name": "SHADOW_CRAIG_CENTER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 268,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 268,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_CENTER": {
+   "name": "COLLIDER_CRAIG_CENTER",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 561,
+   "reliefParts": 384,
+   "droppedFaces": 1647,
+   "trisAfterRelief": 4433,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4433,
+   "tris": 4433,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 7814,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_CENTER_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_CENTER": {
+   "value": 268,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_CENTER": {
+   "value": 4433,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_center.raw.glb",
+ "objects": 54,
+ "triangles": 7814,
+ "materials": 20,
+ "proxies": {
+  "SHADOW_CRAIG_CENTER": {
+   "name": "SHADOW_CRAIG_CENTER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 268,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 268,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_CENTER": {
+   "name": "COLLIDER_CRAIG_CENTER",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 561,
+   "reliefParts": 384,
+   "droppedFaces": 1647,
+   "trisAfterRelief": 4433,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4433,
+   "tris": 4433,
+   "ok": true
+  }
+ },
+ "kb": 899.3,
+ "ok": true,
+ "slug": "craig_center",
+ "command": "export"
+}

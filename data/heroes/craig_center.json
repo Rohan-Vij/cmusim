@@ -1,0 +1,32 @@
+{
+  "slug": "craig_center",
+  "osm": "way/543159680",
+  "name": "Craig Center (Berry Fresh II)",
+  "model": "models/craig_center.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.4
+  },
+  "viewpoints": [
+    { "name": "craig-st-courtyard-mouth", "x": -276.3, "y": 76.0, "heading": 85, "pitch": 6, "alt": 0 },
+    { "name": "berry-fresh-storefront", "x": -268.1, "y": 74.4, "heading": 85, "pitch": 10, "alt": 0 },
+    { "name": "irish-design-center-corner", "x": -280.2, "y": 82.1, "heading": 115, "pitch": 5, "alt": 0 },
+    { "name": "craig-square-shops-front", "x": -278.2, "y": 48.5, "heading": 75, "pitch": 10, "alt": 0 },
+    { "name": "winthrop-st", "x": -259.4, "y": 93.4, "heading": 170, "pitch": 8, "alt": 0 }
+  ],
+  "metrics": {
+    "iou": 0.7268,
+    "roofMedian": 0.1,
+    "tris": 7634,
+    "calls": 17,
+    "kb": 273.4,
+    "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/543159680",
+    "https://www.pennsylvasia.com/2026/02/berry-fresh-ii-opens-in-oakland-in.html",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Berry Fresh II (self-serve frozen yogurt, opened Feb 2026) at 301 S Craig St is the storefront at the back of the courtyard, modelled in detail with its BERRY FRESH sign, pergola and sign boards. The rest of the OSM outline (the 313 S Craig 'Craig Square Shops' brick row with its mansard, the taller N row, the EatUnique stucco block, the Irish Design Center and the Winthrop St block) is simpler but faithful. Not CMU's. floorHeight 3.4 m = the brick rows' storeys."
+}

@@ -30,6 +30,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Cohon University Center | way/27574394 | lidar (steps) | 17.1 | 17.1 |  | 3 |
 | Collaborative Innovation Center | way/27591069 | lidar (steps) | 39.9 | 39.9 |  | 2 |
 | College of Fine Arts | way/27591225 | lidar (steps) | 30.4 | 30.4 |  | 2 |
+| Craig Center (Berry Fresh II) | way/543159680 | lidar (steps) | 12.8 | 12.8 |  | 4 |
 | Craig Hall | way/154387896 | lidar | 23.3 | 23.3 | -7.3 | 1 |
 | Crêpes Parisiennes | way/173057615 | lidar | 10.3 | 10.3 |  | 1 |
 | Cyert Hall | way/27574718 | lidar (steps) | 18.6 | 18.6 | -12.2 | 2 |
@@ -132,7 +133,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/543159677 | lidar | 20.1 | 20.1 |  | 1 |
 | — | way/543159678 | lidar | 7.5 | 7.5 |  | 1 |
 | — | way/543159679 | lidar | 7.6 | 7.6 |  | 1 |
-| — | way/543159680 | lidar (steps) | 12.8 | 12.8 |  | 4 |
 | — | way/543159681 | lidar | 10.0 | 10.0 |  | 1 |
 | — | way/543159682 | lidar | 8.5 | 8.5 |  | 1 |
 | — | way/543159683 | default | 6.0 |  |  | 1 |
@@ -310,6 +310,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Gesling Stadium: `models/gesling_stadium.glb` (hero `gesling_stadium`: {"iou": 0.9732, "roofMedian": 0.17, "tris": 16488, "calls": 15, "kb": 552.3})
 - Bellefield Boiler Plant: `models/bellefield_boiler_plant.glb` (hero `bellefield_boiler_plant`: {"iou": 0.9798, "roofMedian": 0.093, "tris": 18093, "calls": 11, "kb": 474.1})
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})
+- Craig Center (Berry Fresh II): `models/craig_center.glb` (hero `craig_center`: {"iou": 0.7268, "roofMedian": 0.1, "tris": 7634, "calls": 17, "kb": 273.4, "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"})
 - Alumni Hall: `models/alumni_hall.glb` (hero `alumni_hall`: {"iou": 0.9959, "roofMedian": 0.06, "tris": 1640, "calls": 5, "kb": 68.9})
 - Central Catholic High School: `models/central_catholic.glb` (hero `central_catholic`: {"iou": 0.962, "roofMedian": 0.151, "tris": 22270, "calls": 8, "kb": 594.6})
 - Morewood Gardens: `models/morewood_gardens.glb` (hero `morewood_gardens`: {"iou": 0.8993, "roofMedian": 0.05, "tris": 33641, "calls": 9, "kb": 907.7, "iouWaiver": "lidar-only cells are Morewood E-Tower (separate hero way/1002531075 abutting the podium, ~85 cells), tree canopy (~177 rough cells plus ~75 single-return courtyard crowns at u 159-172 whose DSM top jumps 16-20 m cell to cell) and the service-yard trash compactor (~11 cells, a landscape prop); neighbour+tree-masked tolerant IoU 0.972 (independent review re-ran classify_cells), 0 model-only cells"})

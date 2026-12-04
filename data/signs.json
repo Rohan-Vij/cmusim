@@ -95,6 +95,21 @@
     },
     "forbes_beeler_apartments": {
       "SIGN_1": { "style": { "font": "sans", "colour": "#f4f4f2", "background": "none", "align": "center" }, "source": "Street View panos 2OapsoDB and GgDY2R6l: white lower-case letters applied to the greige band over the Scotty's Market storefront at the Forbes / Beeler corner (blender/reference/forbes_beeler_apartments/NOTES.md)" }
+    },
+    "craig_center": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#e6e2d8", "background": "#a49d8e", "align": "center", "effect": "carved" }, "source": "Street View Sep 2026: stone plaque on the pier N of the 313 S Craig entrance (blender/reference/craig_center/NOTES.md)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "#1c2a4a", "align": "center" }, "source": "Street View Sep 2026: tenant directory header under the plaque; tenant strips not legible" },
+      "SIGN_3": { "style": { "font": "sans", "colour": "#ffffff", "background": "#1e1e1f", "align": "center" }, "source": "Street View Sep 2026: EatUnique awning valance on the stucco block (start of the word hidden by a street tree)" },
+      "SIGN_4": { "style": { "font": "block", "colour": "#d2232a", "background": "none", "border": "#ffffff", "align": "center", "effect": "raised" }, "source": "Berry Fresh II owner photo (Google place page, 2026): red channel letters with a white outline, left of the strawberry" },
+      "SIGN_5": { "style": { "font": "block", "colour": "#d2232a", "background": "none", "border": "#ffffff", "align": "center", "effect": "raised" }, "source": "Berry Fresh II owner photo: right of the strawberry" },
+      "SIGN_6": { "style": { "font": "serif", "colour": "#ffffff", "background": "#6d1f45", "align": "center" }, "source": "Berry Fresh II owner photo: white script 'frozen yogurt' on the maroon swoosh band (serif stands in for the script)" },
+      "SIGN_7": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "none", "align": "center" }, "source": "Berry Fresh II owner photo: white vinyl street numbers on the N sidelight" },
+      "SIGN_8": { "style": { "font": "block", "colour": "#ffffff", "background": "#3d2160", "align": "center" }, "source": "Street View Sep 2026: purple FROZEN YOGURT board in the courtyard sign cluster" },
+      "SIGN_9": { "style": { "font": "sans-bold", "colour": "#a3195b", "background": "#f6eef2", "align": "center" }, "source": "Street View Sep 2026: WELCOME STUDENTS board" },
+      "SIGN_10": { "style": { "font": "serif", "colour": "#ffffff", "background": "#1f2b45", "align": "center" }, "source": "Street View Sep 2026: navy Craig Center post sign at the courtyard mouth" },
+      "SIGN_12": { "style": { "font": "serif", "colour": "#ffffff", "background": "#0f7a43", "align": "center" }, "source": "Street View Sep 2026: Irish Design Center fascia, S display window" },
+      "SIGN_13": { "style": { "font": "serif", "colour": "#ffffff", "background": "#0f7a43", "align": "center" }, "source": "Street View Sep 2026: Irish Design Center fascia over the door" },
+      "SIGN_14": { "style": { "font": "serif", "colour": "#ffffff", "background": "#0f7a43", "align": "center" }, "source": "Street View Sep 2026: Irish Design Center fascia, N display window" }
     }
   }
 }
