@@ -463,6 +463,14 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
     cuts = [p for p in buildings if p is not None]
     cuts += [poly for poly, what in suppress if "curbs" in what]
     cuts.append(clip.exterior.buffer(0.05))   # the AOI edge is not a kerb
+    # nor is the end of the carriageway where the road runs on onto a bridge (build_bridges.py draws the deck, and cuts
+    # the kerbs under the stretch it carries past the OSM node)
+    for w in osm.ways.values():
+        t = w.get("tags", {})
+        if t.get("highway") in DRIVABLE and t.get("bridge") not in (None, "no"):
+            line = osm.way_line(w)
+            if line is not None:
+                cuts.append(line.buffer((parse_length(t.get("width")) or HIGHWAY_WIDTH.get(t["highway"], 8.0)) / 2 + 1.5))
     edge = major_carriage.boundary.difference(unary_union(cuts)) if cuts else major_carriage.boundary
     zones = [(c["poly"].buffer(DROP_PAD, cap_style="flat"), "crosswalk") for c in crosswalks]
     zones += [(r["poly"].buffer(DROP_PAD), "driveway") for r in roads if r["hw"] not in MAJOR]

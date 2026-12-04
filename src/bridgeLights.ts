@@ -163,7 +163,9 @@ export function addBridgeLights(group: THREE.Group, decks: BridgeDeck[], terrain
     const L = st[st.length - 1].s;
     const hw = d.width / 2;
     const sg = sc.side === 'left' ? 1 : -1;
-    const s0 = THREE.MathUtils.clamp(sc.from ?? 0, 0, L), s1 = THREE.MathUtils.clamp(sc.to ?? L, s0, L);
+    // never past the deck's landings (where it runs on under a hero's stub or the ground)
+    const lo0 = d.ends?.[0]?.land ?? 0, hi0 = L - (d.ends?.[1]?.land ?? 0);
+    const s0 = THREE.MathUtils.clamp(sc.from ?? 0, lo0, hi0), s1 = THREE.MathUtils.clamp(sc.to ?? hi0, s0, hi0);
     const run = span(st, s0, s1);
     const oIn = sg * (hw - 0.03), oOut = sg * (hw + sc.depth);
     const lo = Math.min(oIn, oOut), hi = Math.max(oIn, oOut);
@@ -235,8 +237,8 @@ export function addBridgeLights(group: THREE.Group, decks: BridgeDeck[], terrain
     // pedestrian lighting on the other rail: a strip under the hand rail and a white wash on the deck
     if (lit.pedestrian) {
       const ps = lit.pedestrian.side === 'left' ? 1 : -1;
-      const f = THREE.MathUtils.clamp(lit.pedestrian.from ?? 0.3, 0, L);
-      const all = span(st, f, THREE.MathUtils.clamp(lit.pedestrian.to ?? L - 0.3, f, L));
+      const f = THREE.MathUtils.clamp(lit.pedestrian.from ?? 0.3, lo0, hi0);
+      const all = span(st, f, THREE.MathUtils.clamp(lit.pedestrian.to ?? hi0 - 0.3, f, hi0));
       strip(all, ps * (hw - 0.07), ps * (hw - 0.07), 0.95, 1.01, 0, 1, K_PED, ps < 0);
       strip(all, ps * (hw - 0.05), ps * (hw - 0.05 - PED_WASH_W), 0.008, 0.008, 0, 1, K_PED_WASH, ps > 0);
     }

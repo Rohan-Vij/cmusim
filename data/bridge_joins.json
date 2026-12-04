@@ -1,0 +1,43 @@
+{
+  "_doc": "Hand-placed bridge deck ends, keyed by the bridge's OSM id, read by pipeline/build_bridges.py. Use them where a deck lands on something the terrain and OSM do not describe: a hand-built hero's deck stub, landing or wall. Per deck: optional `width` (m, the deck's real width), and per end (`start` / `end`, the OSM way's first / last node): `kind` (building | ground | edge; default from OSM), `at` [x, y] (local m: where the deck surface meets the landing, on the deck axis; the deck is moved sideways onto it and trimmed or extended along its line to it), `z` (deck top there) and `grade` (dz per m going out of the deck), eased in over the last 6 m, and `tuck` (m): the deck runs on that far past `at`, `tuckDepth` (m, default 0.03) under the landing's plane, so a landing edge that is not square to the deck leaves no crack and nothing z-fights. Keys starting with '_' are ignored. The audit is scripts/bridge-joins.mjs (data) and scripts/bridge-joins.browser.mjs (in the app, against the hero colliders).",
+  "way/158105937": {
+    "name": "Randy Pausch Memorial Bridge",
+    "width": 3.95,
+    "start": {
+      "kind": "building",
+      "at": [77.75, -191.96],
+      "z": 14.98,
+      "grade": 0.0,
+      "note": "Gates Center, level 5 (about 15.0, blender/reference/gates_hillman/NOTES.md): the hero does not model the door, so the deck ends in the zinc facade. The facade is not square to the deck (it meets the north edge 0.7 m before the OSM node and the south edge 0.5 m past it), so the end runs 0.8 m past the node to reach into the wall across the whole width. The axis is the lidar deck axis y = -202.55 - 0.17 (x - 140) from the Purnell notes."
+    },
+    "end": {
+      "kind": "building",
+      "at": [137.0, -202.04],
+      "z": 17.27,
+      "grade": 0.051,
+      "tuck": 0.6,
+      "tuckDepth": 0.03,
+      "note": "Purnell hero's 5.5 m deck stub (blender/reference/purnell/NOTES.md, PASS 4): its slab starts at x 137.0 at 17.27 and rises to the 17.55 landing at x 142.5 (5.1 %), 4 m wide in y about the lidar deck axis. Its start edge runs north-south, not square to the deck, so the deck runs 0.6 m on under the stub's surface."
+    }
+  },
+  "way/392332369": {
+    "name": "Bellefield Boiler Plant footbridge",
+    "end": {
+      "kind": "building",
+      "at": [-299.55, -285.84],
+      "note": "The OSM node sits on the plant's mapped outline, 4.5 m short of the hero's east wall (louvres under the 1.9 pipe deck, square to the deck). With no door modelled the deck runs level (0.75, the street end) into the wall, 0.3 m past its face, so no slot is left between them."
+    }
+  },
+  "way/1002857131": {
+    "name": "footbridge to ANSYS Hall",
+    "end": {
+      "kind": "building",
+      "at": [-83.2, -322.39],
+      "z": 11.5,
+      "grade": 0.0,
+      "tuck": 0.6,
+      "tuckDepth": 0.03,
+      "note": "Lands on the ANSYS hero's open east-west walkway (M_Walk, floor 11.39-11.55, its east end at (-82.99, -323.59); blender/reference/ansys_hall/NOTES.md): the lidar has the deck coming down to 11.4 at the OSM node, which sits 1.5 m onto the walkway. The deck ends 0.2 m onto the walkway's east end at its floor level and runs on 0.6 m under it."
+    }
+  }
+}

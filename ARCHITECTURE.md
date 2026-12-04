@@ -24,15 +24,18 @@ data/overrides.json     → public/models/*.glb                                 
   Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
   Street sidewalk widths and tree lawns per street side: `data/sidewalks.json`.
   Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
-  Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`.
+  Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`; deck ends that land on a hero
+  (a deck stub, a facade) are placed in `data/bridge_joins.json`.
   Parking lots (which lots get cars, their stall layout, occupancy, measured rows, garage roof decks): `data/parking.json`.
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
   `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
   `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
-  final trees), `pipeline/build_bridges.py` and `pipeline/build_parking.py` (last: it reads the final trees, landscape,
-  ground and streets; it writes the stall lines as the generated spec `data/landscape/parking_lots.json` and re-runs
-  `pipeline/build_landscape.py` when that changes). Shared modules:
+  final trees), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
+  cuts the `streets.json` kerbs inside the deck footprints; `build_ground.py` already draws no kerb, and so no sidewalk
+  band, across a carriageway where it runs onto a bridge) and `pipeline/build_parking.py` (last: it reads the final
+  trees, landscape, ground and streets; it writes the stall lines as the generated spec
+  `data/landscape/parking_lots.json` and re-runs `pipeline/build_landscape.py` when that changes). Shared modules:
   `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
   `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
   `pipeline/fetch_osm.py`, `pipeline/fetch_lidar.py`. Tools: `pipeline/export_reference.py` (hero reference),
@@ -150,8 +153,24 @@ Terrain, buildings, models
   hero streaming, LODs, shared materials and the glb conventions (see "Hero runtime").
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
-- `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`. A deck with `lights` loads
+- `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`, its own chunk (`src/main.ts`
+  imports it alongside the data and awaits it before building the decks). A deck with `lights` loads
   `src/bridgeLights.ts` (its own chunk; `buildBridges().ready`, awaited before the collider is built).
+  Deck ends (`ends`: ground | deck | building | edge, from `pipeline/build_bridges.py`): a ground end has been run out
+  along its approach to where the terrain meets the deck's line (a deck that stopped short of its abutment left a
+  cliff), eased into the approach's grade over its last 6 m, and dives 0.6 m past the landing just under the ground.
+  Each cross-profile column (`xk`, 0.75 m) lands on its own, so the stations there carry a row of heights across the
+  deck (right edge to left) that follows the ground's own cross shape: the walker and the buggies meet no step at the
+  seam. Parapets, kerbs and paint stop at the landing (`land` m from the end); up to the abutment (`abut`) the sides go
+  down into the ground as wing walls and a face closes the space under the deck. A road deck takes the approach
+  carriageway's position and width (and reaches out to sidewalk decks mapped clear of it); the approaches' lane lines
+  (`streets.json` and landscape markings) carry across it (`paint`, offsets at each end); sidewalk and bike decks beside
+  it follow its profile edge to edge; an approach sidewalk no deck carries becomes a `walks` band, with `kerb` strips on
+  the carriageway edges. A building end is placed by `data/bridge_joins.json` (`at`, `z`, `grade`, `tuck`: the Pausch
+  Bridge into the Gates facade and onto the Purnell hero's deck stub, the footbridges into the Bellefield Boiler Plant
+  and onto the ANSYS walkway); an edge end is clipped where the way leaves the terrain grid, and a ground end whose
+  approach never comes up to the deck (stairs the sim does not model) is `closed` by a barrier. The join audit is
+  `scripts/bridge-joins.mjs` (data, `npm run check:bridges`) and `scripts/bridge-joins.browser.mjs` (in the app).
 - `src/bridgeLights.ts`: the Randy Pausch Memorial Bridge's LED lighting. Its spec is `data/bridge_lights.json`, keyed
   by OSM id, which `pipeline/build_bridges.py` copies into the deck as `lights` (`--lights-only` re-attaches it without
   the lidar). `screen` is the south rail's aluminium screen (side, `from` / `to` m along the path, `bottom` / `top` m
@@ -831,6 +850,9 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
     `public/data/parked_cars.json` and `data/landscape/parking_lots.json` read all of those: rebuild them (`cd pipeline && uv run python build_parking.py`)
     after a landscape, tree, street or race-course change that touches a lot, and commit it with that change.
+    `public/data/bridges.json` (and the kerb cut in `streets.json`) reads the terrain, ground, streets and landscape at
+    the deck ends: after `build_ground.py`, or a terrain or landscape change near a bridge, rerun
+    `uv run python build_bridges.py` and `npm run check:bridges`.
 11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
     only with a built-in server (`src/app/buildMode.ts`) or, in dev and local builds, `?server=`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
     in the loop, `cmusim.teleport()` calls `social.teleported()`, and `cmusim.avatar` / `cmusim.net` / `cmusim.players`
@@ -870,6 +892,12 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   in a wall, and a crown cylinder (drawn radius, crown base to h) that holds collider geometry more than 0.5 m deep.
   Fixes go in `data/tree_overrides.json` or the area's `trees.edit` / `trees.remove`; `"heroClash": "<kinds>"` on an
   entry acknowledges a clash kept on purpose. Run it after every hero integration and every tree change.
+- `scripts/bridge-joins.mjs`: the bridge join audit (`npm run check:bridges`, data only): at every deck end, the walking
+  surface (the deck as `src/bridges.ts` triangulates it, or the terrain as `heightAt()` answers it) along lines across
+  the deck, 2 cm steps; exit 1 on a step over 3 cm, a crack over 5 cm, an edge end that dives, or two decks overlapping.
+  `scripts/bridge-joins.browser.mjs --port <p>` checks the same joins in the app against the whole ColliderSet (hero
+  landings and facades), then walks the player and drives a buggy across every bridge with scripted input and logs
+  step-ups, falls, stops, airborne frames and jumps (render-locked).
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).

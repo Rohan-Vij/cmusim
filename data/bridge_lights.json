@@ -10,17 +10,17 @@
     ],
     "screen": {
       "side": "right",
-      "from": 2.5,
-      "to": 62.4,
+      "from": 3.3,
+      "to": 60.1,
       "bottom": -1.18,
       "top": 1.14,
       "depth": 0.32,
       "cavity": 1.3,
       "elements": 4,
       "colour": "#9fa3a6",
-      "note": "the south rail: aluminium screen panels in cavities about 1.3 m long (four-element 4 ft ColorGraze units), from just below the deck soffit to the hand rail. Runs from the Gates slot to the start of the Purnell hero's 5.5 m deck stub (x 140.3), which carries the last stretch to the rotunda mouth. Cavity length and panel depth are inferred from the fixture counts and the photo."
+      "note": "the south rail: aluminium screen panels in cavities about 1.3 m long (four-element 4 ft ColorGraze units), from just below the deck soffit to the hand rail. Runs from the Gates slot (x 81) to the start of the Purnell hero's 5.5 m deck stub (x 137.0), which carries the last stretch to the rotunda mouth; the deck starts 0.8 m inside the Gates facade (data/bridge_joins.json), so `from` is 0.8 m more than the slot's distance from the OSM node. Cavity length and panel depth are inferred from the fixture counts and the photo."
     },
-    "pedestrian": { "side": "left", "from": 0.3, "to": 62.4, "colour": "#fff1dc", "note": "white downlights under the north (glass) rail's hand rail, up to the Purnell stub" },
+    "pedestrian": { "side": "left", "from": 1.9, "to": 60.1, "colour": "#fff1dc", "note": "white downlights under the north (glass) rail's hand rail, from the Gates facade (x 79.6 on that side) up to the Purnell stub" },
     "pattern": "rainbow",
     "patterns": {
       "rainbow": { "period": 40, "wave": 64, "note": "a slow rainbow travelling Gates -> Purnell: one spectrum over about the whole span, one cycle every 40 s" },

@@ -2,7 +2,6 @@ import { DEV_TOOLS } from './app/buildMode'; // first: production drops the deve
 import * as THREE from 'three';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
-import { buildBridges } from './bridges';
 import { BuildingMeshes } from './buildings';
 import * as dataModule from './data';
 import type { DebugView } from './debug';
@@ -40,6 +39,8 @@ const placesPromise = loadPlaces();
 const signTextPromise = import('./render/text')
   .then(async (m) => { await m.groundFontsReady(); return m; }) // the shipped ground-text fonts (src/render/groundText.ts)
   .catch((e) => { console.warn('sign text failed to load', e); return undefined; });
+// bridge decks (their joins, abutments and paint) are their own chunk, fetched alongside the data too
+const bridgesModule = import('./bridges');
 // the start pose (?place= / ?x= … over places.json's spawn): also decides which heroes load LOD0 eagerly
 const startPromise = placesPromise.then((places) => resolveStart(places, new URLSearchParams(location.search)));
 // the player's character, camera rig and multiplayer (own chunks), and the optional name prompt on the loader
@@ -170,7 +171,7 @@ async function main() {
   const land = buildLandscape(data.landscape, data.trees, terrain, data.streets, await signTextPromise);
   scene.add(land.group);
   load.lap('landscape');
-  const bridges = buildBridges(data.bridges, terrain);
+  const bridges = (await bridgesModule).buildBridges(data.bridges, terrain);
   scene.add(bridges.group);
   load.lap('bridges');
   if (data.bridges.length) boot.log('bridges', `${data.bridges.length} decks | ${data.bridges.filter((b) => b.name).map((b) => b.name).filter((n, i, a) => a.indexOf(n) === i).join(', ')}`);

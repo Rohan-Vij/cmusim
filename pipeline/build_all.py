@@ -25,11 +25,11 @@ def main():
         lidar_points.build_cache()
     build_buildings.main()
     build_ground.main()
-    build_bridges.main()
     build_trees.main()
     if not build_landscape.main():
         print("landscape validation errors (see above)")
     build_canopy.main()  # reads the final trees.json
+    build_bridges.main(terrain)  # reads the painted ground (ground + landscape) at the deck ends; trims streets.json kerbs
     build_parking.main()  # reads the final trees, landscape, ground and streets
     meta = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
