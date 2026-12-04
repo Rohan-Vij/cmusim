@@ -101,7 +101,9 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
   const bare = treeSet.anyBare
     ? import('./landscape/bareTrees').then((m) => { m.installBareTrees(treeSet); }).catch((e) => console.warn('bare tree module failed', e))
     : Promise.resolve();
-  const ready = bare.then(() => import('./landscape/treeLow')).then((m) => m.installTreeLow(treeSet, quality))
+  // + the boiler plant's steam plume (src/landscape/plume.ts, data/plumes.json), so the warm-up compiles it too
+  const ready = Promise.all([bare.then(() => import('./landscape/treeLow')).then((m) => m.installTreeLow(treeSet, quality)),
+    import('./landscape/plume').then((m) => m.buildPlumes(group))])
     .catch((e) => console.warn('tree low module failed', e));
   performance.measure('cm:trees', { start: t0, end: performance.now() });
 

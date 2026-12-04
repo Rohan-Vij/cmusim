@@ -22,6 +22,7 @@ data/overrides.json     → public/models/*.glb                                 
 - **Authoring** is the only hand-edited input. Hero buildings: one `blender/<slug>.blend` (git-ignored) per
   building, with re-runnable scripts in `blender/reference/<slug>/` and one manifest in `data/heroes/`.
   Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
+  Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
   `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
@@ -197,6 +198,18 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   where the data has no lamp) through `bannerKit`; the fabric is one instanced draw per 64 m cell for all designs (a
   procedural canvas atlas: colour fields, a generated tartan, canvas text), swaying with `uWind` in the vertex shader
   and glowing at night from the nearest lamp head. Placements and sources: `docs/BANNERS.md`.
+- `src/landscape/plume.ts`: steam plumes from stacks (the Bellefield Boiler Plant's "Cloud Factory"), its own chunk,
+  requested by `src/landscape.ts` with the low tree module so the warm-up compiles it. Placement is `data/plumes.json`
+  (hand-authored, bundled into the chunk): per stack `x`, `y` (local m), `z` the lip (terrain frame), `r` the outer radius
+  at the lip, `rate` 0..1 and the measurement it came from. It is measured from the lidar, never read from a model, so
+  it sits right on the procedural building and on a hero alike. One `plume` mesh: up to 80 / 150 / 220 / 260 puffs per
+  stack (low / medium / high / ultra), camera-facing instanced quads sorted back to front on the CPU, one draw and one
+  program (`cm-steam-plume`), no shadow, static bounds over the plume's whole reach (culled off screen, and then its
+  per-frame work in `onBeforeRender` doesn't run either). Each puff is a pure function of the plume clock (the sim
+  clock while it runs at wall speed, so clients agree; real seconds while it is frozen or scaled) and the low-passed
+  wind: no `Math.random`. Weather: visible life and density follow the air's saturation deficit (`env.temperatureC`,
+  humidity guessed from `env.weather`, `env.visibility` and the night), strong wind lays it over and dilutes it; lit by
+  the scene's sun / moon, sky and ground colours and fogged like the rest. `?plume=0` leaves it out.
 - `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways) with flared ramps.
@@ -643,7 +656,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
@@ -758,9 +771,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   frames, rescans, shadow tiles, uploads, programs, hero stream steps and events, and a CPU profile (render-locked).
 - `scripts/foliage-counts.mjs`: headless plant / grass / tree draws, instances and triangles per pass, per preset and viewpoint.
 - `scripts/quantize-terrain.mjs`: writes `public/data/terrain.u16d.bin` (quantized heights) from the pipeline's terrain.
-- `vite.config.ts` also registers `scripts/vite-glsl-min.mjs` (build only): it drops line indentation and whole-line
-  `//` comments inside GLSL template literals of every chunk (~13 kB of the main chunk). Newlines stay, so `#include`
-  and single-line `.replace()` anchors still match; never anchor a shader patch on indentation or a comment.
+- `vite.config.ts` also registers `scripts/vite-glsl-min.mjs` (build only): it drops line indentation, whole-line
+  `//` comments, trailing `//` comments after code and trailing blanks inside GLSL template literals of every chunk
+  (~15 kB of the main chunk). Newlines stay, so `#include` and single-line `.replace()` anchors still match; never
+  anchor a shader patch on indentation or a comment.
 - `vite.config.ts` registers `scripts/vite-feedback.mjs`: the dev/preview endpoint `/__cmusim/feedback` that appends tags
   to `data/feedback/feedback.jsonl` of the main checkout (thumbnails in `data/feedback/thumbs/`, both git-ignored).
   `scripts/feedback.mjs` lists and resolves tags, `scripts/feedback-probe.mjs` is the tool's end-to-end check, and

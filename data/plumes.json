@@ -1,0 +1,17 @@
+{
+  "_doc": "Hand-authored steam plumes, drawn by src/landscape/plume.ts (bundled into its chunk). Local frame: x east, y north (m); z is the lip of the stack (NAVD88 - 272 m, the terrain's frame); r the stack's outer radius at the lip (m); rate 0..1 the share of the full output (1 = a working boiler plant). Placement is measured, not taken from a model, so it lines up with the procedural building and any hero alike. See ARCHITECTURE.md (src/landscape/plume.ts).",
+  "plumes": [
+    {
+      "id": "bellefield-stack",
+      "name": "Bellefield Boiler Plant stack (the Cloud Factory)",
+      "osm": "node/3382324173",
+      "building": "way/302715370",
+      "x": -308.44,
+      "y": -288.03,
+      "z": 54.36,
+      "r": 2.0,
+      "rate": 1,
+      "source": "2024 lidar (PA_17County_D24): circle fits of the stack's returns in 4 m slices give the centre (-308.44, -288.03) +-0.05 m and radius 3.03 (z 14-18, the gallery) tapering to 2.00 (z 50-54); the highest return is 54.36 and the DSM peaks at 54.32. Grade is -19.3 (DEM, west) to -23.6 (east yard), so the lip stands 74-78 m up, the 1966 concrete stack's published 255 ft. The OSM node sits 1.0 m from the lidar centre; it is the only man_made=chimney within 400 m (the 1907 brick chimney came down in 2010)."
+    }
+  ]
+}

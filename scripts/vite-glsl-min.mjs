@@ -1,7 +1,8 @@
 // Build-only GLSL squeeze for the bundled chunks: inside template literals that hold GLSL (ours and three's
-// shader chunks), drop the indentation at the start of each line and whole-line `//` comments. Newlines stay,
-// so preprocessor lines, #include anchors and every single-line .replace() anchor are untouched. Dev serves
-// the sources as written. Saves ~15 kB of the main chunk.
+// shader chunks), drop the indentation at the start of each line, whole-line `//` comments, trailing `//` comments
+// after code and trailing blanks. Newlines stay, so preprocessor lines, #include anchors and every single-line
+// .replace() anchor without a comment in it are untouched. Dev serves the sources as written. Saves ~17 kB of the
+// main chunk.
 import { parseAst } from 'rolldown/parseAst';
 
 const GLSL = /\b(?:vec[234]|gl_FragColor|gl_Position|#include|uniform|varying)\b/;
@@ -18,6 +19,10 @@ export function squeeze(raw) {
   return raw
     // whole-line comments with no escapes / substitutions in them (a `\n` escape would hide code after it)
     .replace(/\n[ \t]*\/\/[^\n\\$`]*(?=\n)/g, '')
+    // trailing comments after code: a space before the `//` (so `a//b` and `http://` stay), and no escape,
+    // substitution or `*` in the comment (a `*/` closing a block comment on the same line)
+    .replace(/[ \t]+\/\/[^\n\\$`*]*(?=\n)/g, '')
+    .replace(/[ \t]+(?=\n)/g, '')
     .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{2,}/g, '\n');
 }

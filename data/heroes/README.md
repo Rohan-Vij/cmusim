@@ -66,6 +66,12 @@ Each id in `hideProcedural` is dropped, the same as `{"hide": true}` in override
 A `standalone` manifest whose `osm` id is not an emitted building gets its own entry with no `parts`
 (ground from the DEM at `x, y`), so the hero loader picks the glb up like any other hero.
 
+## Steam from a stack
+
+A stack that steams (the Bellefield Boiler Plant's) gets its plume from `data/plumes.json`, not from the manifest:
+`x`, `y`, `z` (the lip, same frame as here) and `r` (outer radius at the lip), measured from the lidar. The plume
+doesn't read the glb, so model the stack's lip at that position and height and the two line up.
+
 ## The glb
 
 `public/models/<slug>.glb` is produced by `scripts/model-pack.mjs`. The node naming contract
