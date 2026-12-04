@@ -1,0 +1,28 @@
+{
+  "area": "rkm_hall_of_sciences",
+  "title": "Richard King Mellon Hall of Sciences: plaza, Forbes terrace and the S Neville St apron (finished state)",
+  "boundary": [[-258.0, -69.9], [-179.0, -66.4], [-151.0, -65.2], [-130.0, -88.0], [-160.0, -150.0], [-167.0, -161.0], [-176.0, -160.0], [-214.0, -136.0], [-236.0, -124.0], [-258.0, -116.0]],
+  "references": [
+    "Pittsburgh Planning Commission minutes 2024-04-02 (DCP-ZDR-2023-11179): plaza in front of the building blending into the Carnegie Museum plaza across the S Craig St stub, gallery / restaurant / academic terraces along Forbes, the new sidewalk along S Neville St",
+    "OxBlue construction cameras (PJ Dick, 2026-12-03): the plaza is still a construction yard; finished surfaces not built yet",
+    "ZGF / Atchain renderings (CMU news 2023-11, rkm-hos-2000-02 aerial, -03 plaza): light paving across the plaza and terrace, planting beds"
+  ],
+  "notes": "Surfaces only, on the finished grade of data/terrain_patches.json (rkm_forbes_terrace, rkm_plaza, rkm_neville_drive); the 2024 lidar and Google imagery show the excavation, so the layout follows the renderings and the minutes. The plaza and the Forbes terrace are one light paving field up to the building faces (under the ground-floor overhang the model's own paving covers it); the strip between the tower's Junction Hollow face and S Neville St is the concrete drive / sidewalk into the loading undercroft. The north edge is the back of forbes_corridor's south Forbes sidewalk (s_walk_rkmellon), which stays as it is. Planting beds, seating blocks and the plaza sculpture are not modelled: their layout is not known until the plaza is built. Trees removed: t280, t287, t292, t303, t319 are 2024 lidar saplings (3.7-5.5 m) on the slope between the excavation's shoring and S Neville St; that strip is now the concrete drive into the loading undercroft (all trucks come in from S Neville and turn on site, Planning Commission 2024-04-02; nothing stands in front of the undercroft in the ZGF rendering from across the hollow), and they stood in front of the dock doors in the app. The Forbes street trees t354 and t359 stay (the minutes keep a continuous tree planter along Forbes).",
+  "surfaces": [
+    {
+      "id": "rkm_plaza_paving",
+      "type": "pavers_light",
+      "polygon": [[-257.0, -69.6], [-179.0, -66.14], [-175.0, -65.97], [-173.0, -66.22], [-152.0, -65.27], [-151.2, -90.5], [-152.22, -93.72], [-186.49, -75.42], [-242.22, -86.4], [-233.74, -118.82], [-236.0, -121.5], [-246.0, -116.0], [-255.0, -113.5], [-257.0, -90.0]],
+      "pattern": "slabs",
+      "unit": [1.2, 0.6]
+    },
+    {
+      "id": "rkm_neville_apron",
+      "type": "concrete",
+      "polygon": [[-141.6, -99.32], [-133.61, -94.46], [-159.15, -146.46], [-165.02, -158.46], [-171.74, -156.44]]
+    }
+  ],
+  "trees": {
+    "remove": ["t280", "t287", "t292", "t303", "t319"]
+  }
+}

@@ -18,11 +18,12 @@
     },
     {
       "name": "forbes-bridge",
-      "x": -110,
-      "y": -61,
-      "heading": 255,
+      "x": -122,
+      "y": -58,
+      "heading": 245,
       "pitch": 8,
-      "alt": 0
+      "alt": 14.6,
+      "note": "on the Forbes Ave bridge deck (1.9), south edge; alt is above the valley floor under the deck"
     },
     {
       "name": "neville-hollow",

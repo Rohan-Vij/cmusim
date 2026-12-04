@@ -91,10 +91,30 @@ changes):
   road's west edge (-15.3 .. -17.0), carried 6.5 m into the outline so the undercroft floor shows no pit.
 
 Each runs far enough into the outline that the paving under the 3 m ground-floor recess never has terrain through it.
+Surfaces on that grade: landscape area `data/landscape/rkm_hall_of_sciences.json` (light slab paving across the plaza,
+the Forbes terrace and the academic terrace up to the building faces; concrete for the S Neville apron). Planting beds,
+seating and the plaza sculpture are left out until the plaza is built (no layout published). The same spec removes five
+2024 lidar saplings (t280, t287, t292, t303, t319) that stood on the old shoring slope, now the drive in front of the
+loading undercroft; the Forbes street trees stay.
 The model reads its grades from `public/data/terrain.bin` (massing.py `dem_at`), so rebuild the terrain before the
 model: the steps on Forbes / the plaza / SW / the NE face (`F_GradeApron`), the undercroft slab, `Z_ACAD` and `Z_BASE`
 (-17.29) all follow it. Not patched (2024 DEM kept): the lower museum drive south of the building and the slope from the
 academic terrace down to Junction Hollow east of the tower's NE end.
+
+### Metrics (hero.mjs verify / export / pack)
+
+| | before | after |
+|---|---|---|
+| visual tris (packed) / calls / kb | 17,285 / 8 / 517.7 | 17,125 / 8 / 507.1 |
+| SHADOW / COLLIDER tris | 316 / 11,125 | 316 / 10,716 |
+| iou_lidar_tolerant (waived) / iou_osm | 0.089 / 0.9705 | 0.0885 / 0.9646 |
+| roof_residual_median_abs (9 cells of 2024 ground / crane; gate not waivable, verify exits 2) | 16.66 | 10.46 |
+| model_max_z | 47.95 | 43.85 |
+
+In the app (probe, scripted walk, 1/30 s steps): from the plaza up the two risers onto the paving under the overhang
+and stopped at the ground-floor glass (-235.7, -101.1, 3.8); from the Forbes sidewalk up the terrace steps and stopped
+at the restaurant storefront (-212.6, -83.2, 3.8); from S Neville St into the undercroft on the drive slab and stopped
+at the dock wall (-152.9, -113.0, -15.67). No tree clashes (`tree_hero_clash.py --hero construction_1511149577`: 0).
 
 ### Still inferred
 
@@ -213,6 +233,9 @@ SHADOW 256 tris, COLLIDER 256 tris, ok.
 Check renders: renders/massing_wnw_aerial.png (same direction as the published aerial), renders/massing_se_hollow.png.
 
 ## Facades (src/facades.py)
+
+(First-pass record, from the renderings only. Heights, the plaza face, the entrances, the tower NE end, the hollow-side
+base and the dock were corrected in the verification pass above; where they differ, that section wins.)
 
 Re-runnable: re-execs massing.py, rebuilds every other child collection, adds box UVs (1 unit = 1 m), runs the lidar
 check and saves. Sources: the published renderings only (no photo of the finished building exists; Street View is
