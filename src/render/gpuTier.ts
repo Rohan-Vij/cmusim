@@ -8,7 +8,8 @@ import type { Quality } from './quality';
  *
  * Integrated / mobile GPUs (shared memory, low fill rate) start at 'low'. Software renderers and
  * unknown strings start at 'high' so headless screenshots keep the reference look; discrete GPUs
- * start at 'high' ('ultra' is always opt-in). Pure: no DOM or WebGL access.
+ * start at 'high' ('ultra' is always opt-in). Phones and tablets start at 'low' whatever their GPU string says
+ * (src/render/quality.ts defaultQuality). Pure: no DOM or WebGL access.
  */
 export function gpuTier(renderer: string | null | undefined): Quality {
   const s = (renderer ?? '').toLowerCase();
@@ -31,7 +32,7 @@ export function gpuTier(renderer: string | null | undefined): Quality {
   if (/apple gpu/.test(s)) return 'low';
 
   // mobile GPUs
-  if (/\bmali\b|adreno|powervr|videocore|immortalis/.test(s)) return 'low';
+  if (/\bmali\b|adreno|powervr|videocore|immortalis|xclipse/.test(s)) return 'low';
 
   return 'high';
 }

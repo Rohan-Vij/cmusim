@@ -1,4 +1,4 @@
-import { gpuTier } from './gpuTier';
+import { gpuTier, rendererString } from './gpuTier';
 
 /**
  * Quality presets (contract C1). Rough GPU cost at 1080p, scene pass + shadows + post:
@@ -16,7 +16,7 @@ import { gpuTier } from './gpuTier';
  * The cost is mostly fill rate (shadow atlas, full-screen passes) plus vegetation triangles. The shadow
  * atlas is only re-rendered when the camera, the sun or a dynamic caster moved (src/render/pipeline.ts),
  * throttled per cascade at low / medium (SHADOW_CADENCE).
- * The default preset comes from the GPU (src/render/gpuTier.ts: integrated → low, otherwise high);
+ * The default preset comes from the GPU (src/render/gpuTier.ts: integrated or mobile → low, otherwise high);
  * ?quality= wins. Modules that scale content keep their own tables read as T[q] ?? T.high and
  * listen for window 'cmusim:quality' (fired by the RenderPipeline; dispatch 'cmusim:quality-request'
  * to have it fired again).
@@ -112,9 +112,7 @@ function probeGpu(): string {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
     if (gl) {
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const v = gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
-      probedGpu = typeof v === 'string' ? v : '';
+      probedGpu = rendererString(gl);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   } catch { /* no WebGL: gpuTier('') → 'high' */ }
@@ -124,11 +122,14 @@ function probeGpu(): string {
 /**
  * The active preset once a pipeline exists. Before that (the pipeline's first resolve): ?quality= if
  * given, else the GPU tier of `gpu` (a WebGL renderer string; probed from a throwaway context when
- * omitted).
+ * omitted); phones and tablets start at 'low'.
  */
 export function defaultQuality(params: URLSearchParams, gpu?: string): Quality {
   if (active) return active;
   const q = params.get('quality');
   if (isQuality(q)) return q;
+  // a phone or tablet (a coarse primary pointer, no mouse or trackpad): 'low' whatever the GPU string says (browsers
+  // mask or genericise it, and a tablet's fill rate can't take 'medium' at its native size either)
+  if (globalThis.matchMedia?.('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) return 'low';
   return gpuTier(gpu ?? probeGpu());
 }

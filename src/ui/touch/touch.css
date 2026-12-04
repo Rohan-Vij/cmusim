@@ -1,0 +1,116 @@
+/* ---- touch controls (src/ui/touch/index.ts) and the touch layout of the rest of the UI: only under html.touch, which
+   only phones and tablets get (this file ships in the touch chunk, so desktop never loads it).
+   --tk scales the controls: 1 on phones, more on tablets, less on short landscape phones. --t-clear is how far the
+   bottom-centre HUD (beat meter, hand-off prompt, buggy readout, spray palette) sits above the bottom: in portrait
+   the thumb clusters fill the bottom corners and the middle, in landscape the middle between them is free. */
+html.touch { --tk: 1; --t-clear: 0px;
+  --t-sl: max(12px, env(safe-area-inset-left, 0px)); --t-sr: max(12px, env(safe-area-inset-right, 0px));
+  --t-st: max(12px, env(safe-area-inset-top, 0px)); --t-sb: max(12px, env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 700px) and (min-height: 700px) { html.touch { --tk: 1.2; } }
+@media (max-height: 430px) { html.touch { --tk: 0.88; } }
+@media (orientation: portrait) { html.touch { --t-clear: calc(196px * var(--tk)); } }
+
+/* no page zoom, scroll bounce, text selection or long-press callouts; text fields stay selectable */
+html.touch, html.touch body { touch-action: pan-x pan-y; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+html.touch input, html.touch textarea { -webkit-user-select: text; user-select: text; }
+html.touch #scene { touch-action: none; }
+
+#touch { position: fixed; inset: 0; z-index: 16; touch-action: none; --k: var(--tk);
+  font: 400 18px/1 var(--ui-font); color: var(--ui-text); }
+#touch[hidden], #touch [hidden] { display: none !important; }
+#touch.menu { z-index: 22; }
+
+/* ---- buttons: --x / --y the centre from the bottom-right corner, --s the size (px at scale 1, set per mode) */
+#touch .t-btn { position: absolute; box-sizing: border-box;
+  right: calc(var(--t-sr) + (var(--x) - var(--s) / 2) * var(--k) * 1px);
+  bottom: calc(var(--t-sb) + (var(--y) - var(--s) / 2) * var(--k) * 1px);
+  width: calc(var(--s) * var(--k) * 1px); height: calc(var(--s) * var(--k) * 1px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 50%;
+  background: rgba(12, 6, 7, 0.52); border: 2px solid var(--ui-line-soft); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.06s, background 0.06s, border-color 0.06s, opacity 0.15s; }
+#touch .t-btn.primary { border-color: var(--ui-line); background: rgba(40, 8, 12, 0.58); }
+#touch .t-l { font-size: max(15px, calc(var(--s) * var(--k) * 0.22px)); letter-spacing: 0.04em; color: var(--ui-bright);
+  text-shadow: 0 1px 2px #000; white-space: nowrap; }
+#touch .t-cap { font-size: 12px; color: var(--ui-dim); letter-spacing: 0.06em; text-transform: uppercase; }
+#touch .t-btn.down { background: rgba(196, 18, 48, 0.78); border-color: #fff; transform: scale(0.92); }
+#touch .t-btn.down .t-cap { color: #fff; }
+#touch .t-btn.lit { border-color: var(--ui-warn); }
+#touch .t-btn.lit .t-cap { color: var(--ui-warn); }
+#touch .t-btn.off { opacity: 0.4; }
+/* the hand-off button follows the prompt: amber in the zone, pulsing green in the middle third */
+#touch .t-btn[data-st=go] { border-color: #ffc24d; background: rgba(90, 60, 8, 0.6); }
+#touch .t-btn[data-st=now] { border-color: #4fe07f; background: rgba(20, 90, 44, 0.7); box-shadow: 0 0 18px rgba(79, 224, 127, 0.75);
+  animation: t-pulse 0.32s ease-in-out infinite alternate; }
+#touch .t-btn[data-st=late], #touch .t-btn[data-st=soon] { border-color: var(--ui-bad); }
+@keyframes t-pulse { to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { #touch .t-btn[data-st=now] { animation: none; } }
+
+/* ---- the thumbstick: resting faded in the bottom-left corner, centred under the thumb while held */
+#touch .t-stick { position: absolute; box-sizing: border-box; pointer-events: none;
+  left: calc(var(--t-sl) + 20px * var(--k)); bottom: calc(var(--t-sb) + 20px * var(--k));
+  width: calc(124px * var(--k)); height: calc(124px * var(--k)); border-radius: 50%;
+  border: 2px solid var(--ui-line-soft); background: radial-gradient(rgba(12, 6, 7, 0.2), rgba(12, 6, 7, 0.5)); opacity: 0.5;
+  transition: opacity 0.12s, border-color 0.12s; }
+#touch .t-stick.on { opacity: 1; transition: none; }
+#touch .t-stick.over { border-color: var(--ui-warn); box-shadow: 0 0 0 5px rgba(255, 211, 122, 0.22); }
+#touch .t-knob { position: absolute; left: 27%; top: 27%; width: 46%; height: 46%; border-radius: 50%;
+  background: rgba(241, 238, 232, 0.82); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+#touch .t-stick.over .t-knob { background: var(--ui-warn); }
+/* steering only (buggy, race): a track across the ring */
+#touch[data-mode=drive] .t-stick::before, #touch[data-mode=race] .t-stick::before { content: ""; position: absolute; left: 8%; right: 8%; top: 50%;
+  height: 2px; margin-top: -1px; background: var(--ui-line-soft); }
+
+/* ---- the menu: top right */
+#touch .t-menu-btn { position: absolute; top: var(--t-st); right: var(--t-sr); width: 48px; height: 48px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  border-radius: var(--ui-r); background: var(--ui-bg); border: 1px solid var(--ui-line); box-shadow: var(--ui-shadow); }
+#touch .t-menu-btn i { display: block; width: 22px; height: 2px; background: var(--ui-key); }
+#touch .t-menu-btn.down { background: rgba(196, 18, 48, 0.6); }
+#touch .t-menu { position: absolute; top: calc(var(--t-st) + 56px); right: var(--t-sr); box-sizing: border-box;
+  width: min(360px, calc(100vw - var(--t-sl) - var(--t-sr))); max-height: calc(100% - var(--t-st) - 68px); overflow-y: auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+#touch .t-item { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border-radius: var(--ui-r-sm); border: 1px solid var(--ui-line-soft); background: var(--ui-btn-bg); text-align: center; }
+#touch .t-item .t-l { font-size: 19px; }
+#touch .t-item.down { background: var(--ui-btn-on); border-color: var(--ui-key); }
+
+/* ---- the rest of the UI on touch: no keyboard strip, bigger targets, clear of the thumbs and the notch */
+html.touch #hud { display: none; }
+html.touch #wx-toggle { top: var(--t-st); left: var(--t-sl); height: 48px; padding: 0 14px 0 11px; }
+html.touch #wx-panel { top: calc(var(--t-st) + 56px); left: var(--t-sl); max-height: calc(100dvh - var(--t-st) - 68px);
+  touch-action: pan-y; overscroll-behavior: contain; }
+html.touch #wx-panel .wx-seg button, html.touch #wx-panel .wx-now-btn, html.touch #wx-panel .wx-speeds button { height: 44px; }
+html.touch #wx-panel .wx-modes button { min-height: 56px; }
+html.touch #wx-panel input[type=range] { height: 36px; }
+html.touch #minimap { --mm: calc(112px * var(--tk)); left: var(--t-sl); bottom: auto; top: calc(var(--t-st) + 56px); z-index: 17; }
+html.touch #minimap .mm-key { font-size: 0; }
+html.touch #minimap .mm-key::after { content: "tap: map"; font-size: var(--ui-fs-sm); }
+@media (max-width: 700px) { html.touch[data-touch-mode=race] #minimap { display: none; } }
+
+html.touch .ui-btn { min-height: 44px; padding: 8px 16px; }
+html.touch #race-lobby { max-height: calc(100dvh - var(--t-st) - var(--t-sb)); touch-action: pan-y; overscroll-behavior: contain; }
+html.touch #race-lobby .item { min-height: 48px; }
+html.touch #race-lobby .keys { font-size: 0; }
+html.touch #race-lobby .keys::after { font-size: var(--ui-fs-sm);
+  content: "Left stick: steer | STRIDE: tap on each beat of your pusher | HAND-OFF: when the marker is in the green | BRAKE | menu > LOBBY to leave"; }
+html.touch #race-hud { top: var(--t-st); }
+@media (max-width: 640px) {
+  html.touch #race-hud { top: calc(var(--t-st) + 56px); }
+  html.touch #race-splits, html.touch #race-warn, html.touch #race-toast { top: calc(var(--t-st) + 56px + 2 * 46px + 14px); }
+}
+html.touch #race-beat { bottom: calc(48px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }
+html.touch #race-ho { bottom: calc(48px + 66px + 8px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }
+html.touch #buggy-hud, html.touch #buggy-toast { max-width: calc(100vw - var(--t-sl) - var(--t-sr)); } /* no bottom-left minimap to keep clear of */
+html.touch #buggy-hud { bottom: calc(50px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }
+html.touch #buggy-toast { bottom: calc(92px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }
+html.touch #fence-panel { bottom: calc(50px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 24px); }
+html.touch #fence-panel .sw, html.touch #fence-panel .custom { width: 34px; height: 34px; }
+
+html.touch #mm-full .mmf-head { padding-top: max(8px, env(safe-area-inset-top, 0px)); padding-right: var(--t-sr); }
+html.touch #mm-full button { flex: none; min-height: 44px; min-width: 48px; padding: 6px 12px; } /* the bar scrolls sideways rather than squeezing them */
+html.touch #mm-full .mmf-foot { font-size: 0; left: var(--t-sl); bottom: var(--t-sb); }
+html.touch #mm-full .mmf-foot::after { content: "drag to pan | pinch to zoom | tap a building"; font-size: var(--ui-fs); }
+@media (max-width: 560px) { html.touch #mm-full .mmf-title, html.touch #mm-full .mmf-coords { display: none; } }
+
+html.touch #overlay .av-name input { min-height: 44px; }

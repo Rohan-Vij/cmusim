@@ -1,0 +1,457 @@
+import * as THREE from 'three';
+import { panels } from '../panels';
+import { Thumbstick } from './stick';
+import './touch.css';
+
+/**
+ * On-screen controls for phones and tablets (its own chunk, loaded only on touch-primary devices: src/app/play.ts).
+ * Nothing here is a second input system: the buttons send the same KeyboardEvents (on document.body) and mouse
+ * buttons (on the canvas) the keyboard and mouse do, so every feature keeps its own key handling; the thumbstick
+ * writes the analog axis of the controller's KeyboardInput (src/player/input.ts `stick`); a drag on the right
+ * side turns the camera the way PointerLockControls does with the mouse, and a pinch zooms the third-person camera.
+ *
+ * Pointer lock does not exist on phones (iOS Safari has no requestPointerLock; Android Chrome refuses it), and the
+ * app enters, pauses and hands the pointer to panels through `player.controls` lock / unlock. install() swaps those
+ * two for a virtual lock (isLocked plus the same 'lock' / 'unlock' events), so the loading screen's tap enters, the
+ * race lobby, the full map and the feedback box "release" and "retake" it as on desktop, and the controls hide
+ * while anything has it. The mouse look of PointerLockControls is switched off.
+ *
+ * Layout per mode (CSS in touch.css; positions are centres from the bottom-right corner, px at scale 1):
+ *   walk   JUMP, SWING (hold: web swing, drag on it to aim), ZIP, FLY, GET IN (near a buggy)
+ *   fly    UP, DOWN, LAND, FAST (run lock)
+ *   swing  BOOST (Space), SWING (hold), ZIP
+ *   drive  PUSH (W), BRAKE (Space), REVERSE (S), GET OUT (E); the stick only steers (BUGGY VIEW, C, is in the menu)
+ *   race   STRIDE (W, tap on the beats), HAND-OFF (F, lights up in the green), BRAKE (Space); the stick only steers
+ *   spray  SPRAY (hold), JUMP, CAN (P: put it away); the colours and nozzles on the Fence panel are tappable
+ * The menu (top right) holds the rest: map (M), view (V), weather (T), race lobby (R), buggy (B), spray can (P),
+ * run lock, look speed, full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
+ */
+
+type Mode = 'walk' | 'fly' | 'swing' | 'drive' | 'race' | 'spray';
+
+interface LockControls {
+  isLocked: boolean;
+  enabled?: boolean;
+  lock(): void;
+  unlock(): void;
+  addEventListener(type: 'lock' | 'unlock', fn: () => void): void;
+  dispatchEvent(e: { type: 'lock' | 'unlock' }): void;
+}
+
+export interface TouchDeps {
+  camera: THREE.Camera;
+  player: {
+    controls: LockControls;
+    motor: { keyboard: { stick: { forward: number; right: number; sprint: boolean } } } | null;
+    readonly modeId: string;
+    readonly fly: boolean;
+  };
+  /** the third-person camera rig (pinch zoom) */
+  rig?: { mode: string; zoom(f: number): void } | null;
+  buggies: { driving: unknown; exitLock: unknown; buggies: readonly unknown[]; nearest(): unknown };
+  race: { controller: { phase: string; manualPush: boolean } };
+  fence: { tool: { equipped: boolean } };
+  /** a line on the loading screen */
+  log(tag: string, text: string): void;
+  /** the tag tool (G) is in this build */
+  tags?: boolean;
+  /** hide the controls (?nohud) */
+  hidden?: boolean;
+}
+
+export interface TouchControls {
+  readonly root: HTMLElement;
+  /** the layout showing */
+  readonly mode: Mode;
+  readonly stick: Thumbstick;
+  /** look speed: 0 slow, 1 normal, 2 fast */
+  look: number;
+  /** run without pushing the stick past its ring */
+  runLock: boolean;
+  /** per frame (src/app/play.ts) */
+  update(dt: number): void;
+  /** the buttons showing now, by id (tests) */
+  visibleButtons(): string[];
+  dispose(): void;
+}
+
+/** A button: `code` is the key it holds (KeyboardEvent.code), `mouse` the mouse button; `look` lets a drag on it aim. */
+interface Btn { id: string; label: string; cap: string; code?: string; mouse?: 0 | 2; look?: boolean; primary?: boolean }
+
+const BUTTONS: Btn[] = [
+  { id: 'jump', label: 'JUMP', cap: 'Space', code: 'Space', primary: true },
+  { id: 'swing', label: 'SWING', cap: 'hold', mouse: 0, look: true },
+  { id: 'zip', label: 'ZIP', cap: 'RMB', mouse: 2 },
+  { id: 'fly', label: 'FLY', cap: 'F', code: 'KeyF' },
+  { id: 'use', label: 'GET IN', cap: 'E', code: 'KeyE' },
+  { id: 'up', label: 'UP', cap: 'Space', code: 'Space', primary: true },
+  { id: 'down', label: 'DOWN', cap: 'C', code: 'KeyC' },
+  { id: 'fast', label: 'FAST', cap: 'Shift' },
+  { id: 'push', label: 'PUSH', cap: 'W', code: 'KeyW', primary: true },
+  { id: 'brake', label: 'BRAKE', cap: 'Space', code: 'Space' },
+  { id: 'rev', label: 'REVERSE', cap: 'S', code: 'KeyS' },
+  { id: 'stride', label: 'STRIDE', cap: 'W', code: 'KeyW', primary: true },
+  { id: 'handoff', label: 'HAND-OFF', cap: 'F', code: 'KeyF' },
+  { id: 'can', label: 'CAN', cap: 'P', code: 'KeyP' },
+];
+
+/** per mode: button id → [x, y, size] (centre from the bottom-right corner, px at scale 1) and a label override */
+const LAYOUT: Record<Mode, Record<string, [number, number, number, string?]>> = {
+  walk: { jump: [62, 62, 88], swing: [166, 50, 68], zip: [150, 140, 56], fly: [54, 168, 54], use: [150, 222, 58] },
+  fly: { up: [62, 62, 88], down: [166, 50, 68], fast: [150, 140, 56], fly: [54, 168, 54, 'LAND'] },
+  swing: { jump: [62, 62, 88, 'BOOST'], swing: [166, 50, 68], zip: [150, 140, 56] },
+  drive: { push: [62, 62, 88], brake: [166, 50, 68], rev: [150, 140, 56], use: [54, 168, 54, 'GET OUT'] },
+  race: { stride: [66, 66, 104], handoff: [150, 150, 80], brake: [186, 48, 70] },
+  spray: { swing: [62, 62, 88, 'SPRAY'], jump: [166, 50, 68], can: [54, 168, 54] },
+};
+
+/** menu items: [id, label, key] (the key is sent as a tap) */
+const MENU: [string, string, string?][] = [
+  ['map', 'MAP', 'KeyM'], ['view', 'VIEW', 'KeyV'], ['weather', 'WEATHER', 'KeyT'], ['race', 'RACE', 'KeyR'],
+  ['buggy', 'BUGGY', 'KeyB'], ['spray', 'SPRAY CAN', 'KeyP'], ['bview', 'BUGGY VIEW', 'KeyC'], ['tag', 'TAG', 'KeyG'],
+  ['run', 'RUN'], ['look', 'LOOK'], ['full', 'FULL SCREEN'],
+];
+
+const KEY_NAMES: Record<string, string> = { Space: ' ', Escape: 'Escape' };
+/** radians of turn per px of drag, x the screen's short side: a drag across it turns about 150 degrees */
+const LOOK_SPEED = [1.7, 2.6, 3.9];
+const LOOK_NAMES = ['SLOW', 'NORMAL', 'FAST'];
+const LS_LOOK = 'cmusim:touch:look', LS_RUN = 'cmusim:touch:run';
+/** the thumbstick takes touches that start in this left share of the screen */
+const STICK_SHARE = 0.45;
+const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
+const HALF_PI = Math.PI / 2;
+
+const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
+
+/** Send a key the way the keyboard does (window listeners see it bubble up from <body>). */
+function key(code: string, down: boolean) {
+  const name = KEY_NAMES[code] ?? code.replace(/^(Key|Digit)/, '').toLowerCase();
+  document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: name, bubbles: true, cancelable: true }));
+}
+
+/** Send a mouse button on the canvas (the web swing, the spray can and the zip read these). */
+function mouse(button: 0 | 2, down: boolean) {
+  const target = document.getElementById('scene') ?? document.body;
+  const x = innerWidth / 2, y = innerHeight / 2;
+  target.dispatchEvent(new MouseEvent(down ? 'mousedown' : 'mouseup', { button, buttons: down ? (button ? 2 : 1) : 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+}
+
+/** Swap PointerLockControls' lock for a virtual one: the same isLocked and events, no pointer lock. */
+function virtualLock(c: LockControls) {
+  c.enabled = false; // its mouse look (touch drags turn the camera here instead)
+  c.lock = () => {
+    (document.activeElement as HTMLElement | null)?.blur?.(); // the name field's soft keyboard goes away on entering
+    if (c.isLocked) return;
+    c.isLocked = true;
+    c.dispatchEvent({ type: 'lock' });
+  };
+  c.unlock = () => {
+    if (!c.isLocked) return;
+    c.isLocked = false;
+    c.dispatchEvent({ type: 'unlock' });
+  };
+}
+
+type Role = { kind: 'stick' } | { kind: 'look'; x: number; y: number } | { kind: 'btn'; id: string; x: number; y: number } | { kind: 'menu' };
+
+export function installTouch(d: TouchDeps): TouchControls {
+  const { player, camera } = d;
+  const controls = player.controls;
+  virtualLock(controls);
+  document.documentElement.classList.add('touch');
+
+  const root = document.createElement('div');
+  root.id = 'touch';
+  root.hidden = true;
+  root.setAttribute('aria-hidden', 'true'); // the keyboard and the panels stay the accessible way in
+  const stick = new Thumbstick(root);
+  const els = new Map<string, HTMLElement>();
+  const btns = new Map<string, Btn>();
+  for (const b of BUTTONS) {
+    const el = document.createElement('div');
+    el.className = `t-btn${b.primary ? ' primary' : ''}`;
+    el.dataset.b = b.id;
+    el.innerHTML = `<span class="t-l">${b.label}</span><span class="t-cap">${b.cap}</span>`;
+    el.hidden = true;
+    root.appendChild(el);
+    els.set(b.id, el);
+    btns.set(b.id, b);
+  }
+  const menuBtn = document.createElement('div');
+  menuBtn.className = 't-menu-btn';
+  menuBtn.innerHTML = '<i></i><i></i><i></i>';
+  menuBtn.dataset.m = 'toggle';
+  const menu = document.createElement('div');
+  menu.className = 't-menu ui-panel solid';
+  menu.hidden = true;
+  menu.innerHTML = MENU.map(([id, label, code]) =>
+    `<div class="t-item" data-m="${id}"><span class="t-l">${label}</span><span class="t-cap">${code ? code.replace(/^Key/, '') : ''}</span></div>`).join('');
+  root.append(menuBtn, menu);
+  document.body.appendChild(root);
+  const item = (id: string) => menu.querySelector<HTMLElement>(`[data-m="${id}"]`)!;
+  const fullscreen = !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
+  item('full').hidden = !fullscreen;
+  item('tag').hidden = !d.tags;
+
+  const ctl: TouchControls = {
+    root, stick,
+    get mode() { return mode; },
+    look: ({ '0': 0, '2': 2 } as Record<string, number>)[lsGet(LS_LOOK) ?? ''] ?? 1,
+    runLock: lsGet(LS_RUN) === '1',
+    update,
+    visibleButtons: () => [...els].filter(([, e]) => !e.hidden).map(([id]) => id),
+    dispose,
+  };
+
+  // ---- pointers: each one has a role from where it came down
+  const roles = new Map<number, Role>();
+  /** fingers on each button (a key goes down with the first and up with the last) */
+  const held = new Map<string, number>();
+
+  const press = (id: string) => {
+    const n = held.get(id) ?? 0;
+    held.set(id, n + 1);
+    if (n) return;
+    const b = btns.get(id)!;
+    els.get(id)!.classList.add('down');
+    if (b.code) key(b.code, true);
+    if (b.mouse != null) mouse(b.mouse, true);
+    if (id === 'fast') { ctl.runLock = !ctl.runLock; lsSet(LS_RUN, ctl.runLock ? '1' : '0'); syncMenu(); }
+  };
+  const release = (id: string) => {
+    const n = (held.get(id) ?? 0) - 1;
+    if (n > 0) { held.set(id, n); return; }
+    held.delete(id);
+    const b = btns.get(id)!, el = els.get(id)!;
+    el.classList.remove('down');
+    if (b.code) key(b.code, false);
+    if (b.mouse != null) mouse(b.mouse, false);
+    if (!LAYOUT[mode][id]) el.hidden = true; // kept through a mode change while held (layout below)
+  };
+
+  const look = (dx: number, dy: number) => {
+    const k = LOOK_SPEED[ctl.look] / Math.max(320, Math.min(innerWidth, innerHeight));
+    _euler.setFromQuaternion(camera.quaternion, 'YXZ');
+    _euler.y -= dx * k;
+    _euler.x = Math.min(HALF_PI, Math.max(-HALF_PI, _euler.x - dy * k));
+    camera.quaternion.setFromEuler(_euler);
+  };
+
+  /** two fingers on the look side: pinch zooms the third-person camera */
+  let pinch = 0;
+  const lookers = () => [...roles.values()].filter((r): r is Extract<Role, { kind: 'look' }> => r.kind === 'look');
+  const spread = () => { const l = lookers(); return l.length >= 2 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : 0; };
+
+  const onDown = (e: PointerEvent) => {
+    e.preventDefault(); // no compatibility mouse events (they would fire the web swing) and no text selection
+    const t = e.target as HTMLElement;
+    if (!menu.hidden && !t.closest('.t-menu, .t-menu-btn')) { showMenu(false); return; }
+    const m = t.closest<HTMLElement>('[data-m]');
+    if (m) {
+      roles.set(e.pointerId, { kind: 'menu' });
+      if (m.dataset.m === 'toggle') showMenu(menu.hidden !== false);
+      else menuItem(m.dataset.m!, m);
+      return;
+    }
+    root.setPointerCapture?.(e.pointerId);
+    const b = t.closest<HTMLElement>('[data-b]');
+    if (b && !b.hidden) {
+      roles.set(e.pointerId, { kind: 'btn', id: b.dataset.b!, x: e.clientX, y: e.clientY });
+      press(b.dataset.b!);
+      return;
+    }
+    if (e.clientX < innerWidth * STICK_SHARE && !stick.active) {
+      roles.set(e.pointerId, { kind: 'stick' });
+      stick.start(e.pointerId, e.clientX, e.clientY);
+      return;
+    }
+    roles.set(e.pointerId, { kind: 'look', x: e.clientX, y: e.clientY });
+    pinch = spread();
+  };
+
+  const onMove = (e: PointerEvent) => {
+    const r = roles.get(e.pointerId);
+    if (!r) return;
+    e.preventDefault();
+    if (r.kind === 'stick') { stick.move(e.clientX, e.clientY); return; }
+    if (r.kind === 'menu') return;
+    const dx = e.clientX - r.x, dy = e.clientY - r.y;
+    r.x = e.clientX; r.y = e.clientY;
+    if (r.kind === 'btn') { if (btns.get(r.id)?.look) look(dx, dy); return; }
+    const p = spread();
+    if (p && pinch) {
+      if (d.rig?.mode === 'third') d.rig.zoom(pinch / p);
+      pinch = p;
+      return;
+    }
+    look(dx, dy);
+  };
+
+  const onUp = (e: PointerEvent) => {
+    const r = roles.get(e.pointerId);
+    if (!r) return;
+    roles.delete(e.pointerId);
+    if (r.kind === 'stick') stick.end();
+    else if (r.kind === 'btn') release(r.id);
+    pinch = spread();
+  };
+
+  const releaseAll = () => {
+    for (const [id, r] of roles) { if (r.kind === 'btn') release(r.id); roles.delete(id); }
+    for (const id of [...held.keys()]) { held.set(id, 1); release(id); }
+    stick.end();
+    pinch = 0;
+    showMenu(false);
+    writeStick();
+  };
+
+  root.addEventListener('pointerdown', onDown);
+  root.addEventListener('pointermove', onMove);
+  root.addEventListener('pointerup', onUp);
+  root.addEventListener('pointercancel', onUp);
+  root.addEventListener('lostpointercapture', onUp);
+  // no page scroll, pinch-zoom, rubber-banding, compatibility mouse events or callouts from the controls (iOS needs
+  // the touch events stopped as well as touch-action: none)
+  const stop = (e: Event) => e.preventDefault();
+  root.addEventListener('touchstart', stop, { passive: false });
+  root.addEventListener('touchmove', stop, { passive: false });
+  root.addEventListener('contextmenu', (e) => e.preventDefault());
+  const onGesture = (e: Event) => e.preventDefault();
+  document.addEventListener('gesturestart', onGesture);
+  const onContext = (e: Event) => { if ((e.target as HTMLElement)?.id === 'scene') e.preventDefault(); };
+  addEventListener('contextmenu', onContext);
+  // a text field (the name on the loader, the tag box) closes its soft keyboard: put the page back where it was
+  const onFocusOut = (e: FocusEvent) => {
+    if ((e.target as HTMLElement)?.matches?.('input, textarea')) setTimeout(() => { if (scrollX || scrollY) scrollTo(0, 0); }, 60);
+  };
+  document.addEventListener('focusout', onFocusOut);
+  // switching apps: let go of everything and pause (tap to resume), like losing the pointer lock on desktop
+  const onVisibility = () => { if (document.hidden) { releaseAll(); if (controls.isLocked && !panels.any()) controls.unlock(); } };
+  document.addEventListener('visibilitychange', onVisibility);
+  const onLock = () => { root.hidden = !!d.hidden; };
+  const onUnlock = () => { releaseAll(); root.hidden = true; };
+  controls.addEventListener('lock', onLock);
+  controls.addEventListener('unlock', onUnlock);
+
+  // ---- the loading / pause screen speaks touch: "tap to enter", and the touch controls at the end of its log
+  const status = document.getElementById('status');
+  let told = false;
+  const retext = () => {
+    if (!status || !/click/.test(status.textContent ?? '')) return;
+    status.textContent = status.textContent!.replace(/click/g, 'tap');
+    if (told) return;
+    told = true;
+    d.log('touch', 'left thumb: move (past the ring: run) | right side: drag to look, pinch to zoom');
+    d.log('touch', 'JUMP, SWING (hold, drag to aim), ZIP, FLY, GET IN near a buggy | menu: map, view, weather, race, buggy');
+  };
+  const obs = status ? new MutationObserver(retext) : null;
+  if (status) obs!.observe(status, { childList: true, characterData: true, subtree: true });
+  retext();
+
+  // ---- menu
+  function syncMenu() {
+    item('run').querySelector('.t-cap')!.textContent = ctl.runLock ? 'ON' : 'OFF';
+    item('look').querySelector('.t-cap')!.textContent = LOOK_NAMES[ctl.look];
+    item('race').querySelector('.t-l')!.textContent = mode === 'race' ? 'LOBBY' : 'RACE';
+    item('bview').hidden = mode !== 'drive' && mode !== 'race';
+    item('buggy').hidden = mode === 'race';
+    els.get('fast')!.classList.toggle('lit', ctl.runLock);
+  }
+  function showMenu(on: boolean) {
+    menu.hidden = !on;
+    menuBtn.classList.toggle('down', on);
+    root.classList.toggle('menu', on); // over the minimap and the weather button while open
+    if (on) syncMenu();
+  }
+  function menuItem(id: string, el: HTMLElement) {
+    const code = MENU.find((m) => m[0] === id)?.[2];
+    el.classList.add('down');
+    setTimeout(() => el.classList.remove('down'), 120);
+    if (id === 'run') { ctl.runLock = !ctl.runLock; lsSet(LS_RUN, ctl.runLock ? '1' : '0'); syncMenu(); return; }
+    if (id === 'look') { ctl.look = (ctl.look + 1) % 3; lsSet(LS_LOOK, String(ctl.look)); syncMenu(); return; }
+    if (id === 'full') {
+      if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+      else void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+      showMenu(false);
+      return;
+    }
+    showMenu(false);
+    if (code) { key(code, true); key(code, false); }
+  }
+
+  // ---- per frame: the layout for what the player is doing, the stick into the controller
+  let mode: Mode = 'walk';
+  let laidOut: Mode | null = null;
+  let ctxAt = 0;
+  function currentMode(): Mode {
+    if (d.fence.tool.equipped) return 'spray';
+    if (player.modeId === 'drive') return d.buggies.exitLock ? 'race' : 'drive';
+    if (player.modeId === 'swing') return 'swing';
+    return player.fly ? 'fly' : 'walk';
+  }
+  function layout(m: Mode) {
+    const L = LAYOUT[m];
+    for (const [id, el] of els) {
+      const p = L[id];
+      // a button held through the change (the swing button as the web fires) keeps its place until it is let go
+      if (!p) { if (!held.has(id)) el.hidden = true; continue; }
+      el.hidden = false;
+      el.style.setProperty('--x', String(p[0]));
+      el.style.setProperty('--y', String(p[1]));
+      el.style.setProperty('--s', String(p[2]));
+      el.querySelector('.t-l')!.textContent = p[3] ?? btns.get(id)!.label;
+    }
+    stick.axis = m === 'drive' || m === 'race' ? 'x' : 'xy';
+    root.dataset.mode = m;
+    document.documentElement.dataset.touchMode = m;
+    laidOut = m;
+    ctxAt = 0; // the context buttons below follow at once (no GET IN flash on entering walk)
+    syncMenu();
+  }
+  function writeStick() {
+    const st = player.motor?.keyboard.stick;
+    if (!st) return;
+    const steerOnly = mode === 'drive' || mode === 'race';
+    st.right = stick.x;
+    st.forward = steerOnly ? 0 : -stick.y;
+    st.sprint = !steerOnly && (stick.over || (ctl.runLock && (stick.x !== 0 || stick.y !== 0)));
+  }
+  function update() {
+    if (root.hidden) return;
+    mode = currentMode();
+    if (mode !== laidOut) layout(mode);
+    writeStick();
+    // HAND-OFF follows the prompt every frame: the green third lasts a fraction of a second at speed
+    if (mode === 'race') els.get('handoff')!.dataset.st = document.getElementById('race-ho')?.dataset.st ?? '';
+    const now = performance.now();
+    if (now < ctxAt) return;
+    ctxAt = now + 100;
+    // context: GET IN only beside a buggy; HAND-OFF lights with the prompt; STRIDE / HAND-OFF only when they count
+    if (mode === 'walk') {
+      const near = d.buggies.buggies.length > 0 && !!d.buggies.nearest();
+      const use = els.get('use')!;
+      if (!held.has('use')) use.hidden = !near;
+    } else if (mode === 'race') {
+      const rc = d.race.controller, manual = rc.manualPush;
+      els.get('stride')!.classList.toggle('off', !manual || rc.phase !== 'racing');
+      els.get('handoff')!.classList.toggle('off', !manual || rc.phase !== 'racing');
+    }
+  }
+
+  function dispose() {
+    releaseAll();
+    obs?.disconnect();
+    document.removeEventListener('gesturestart', onGesture);
+    removeEventListener('contextmenu', onContext);
+    document.removeEventListener('focusout', onFocusOut);
+    document.removeEventListener('visibilitychange', onVisibility);
+    root.remove();
+    document.documentElement.classList.remove('touch');
+  }
+
+  layout('walk');
+  if (controls.isLocked) onLock();
+  return ctl;
+}

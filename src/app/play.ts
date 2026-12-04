@@ -7,9 +7,11 @@ import type { Player } from '../player';
 import type { RaceInstall } from '../race';
 import type { BuggyHandle as RaceBuggy } from '../race/contracts';
 import type { Terrain } from '../terrain';
+import type { TouchControls } from '../ui/touch';
 import type { BuggySystem } from '../vehicles';
 import type { Social } from './social';
 import { CrownVolumes } from '../avatar/crowns';
+import { DEV_TOOLS } from './buildMode';
 
 /**
  * The play layer of the shell (Phase D2): web swinging, buggies, the Fence and race mode, wired onto the walking
@@ -25,6 +27,9 @@ import { CrownVolumes } from '../avatar/crowns';
  * - the Fence: P equips the can; strokes go through shared key 'fence' (server/keys/fence.mjs) when online.
  * - race mode: R opens the lobby; the start grid spawns a real buggy through the adapter below (hold on the grid,
  *   pushers on the hills); shared key 'race' (server/keys/race.mjs) when online, an offline time trial otherwise.
+ * - touch controls (src/ui/touch, own chunk): on phones and tablets only (a coarse primary pointer; ?touch forces them,
+ *   ?touch=off leaves them out), installed here before the loader says "tap to enter", since entering needs their
+ *   virtual pointer lock. They drive all of the above through the same keys, mouse buttons and input axis.
  */
 export interface PlayDeps {
   scene: THREE.Scene;
@@ -53,6 +58,8 @@ export interface Play {
   cinematicActors: Record<string, unknown>;
   /** tree crowns the swing camera keeps out of (also for checks) */
   crowns: CrownVolumes;
+  /** the on-screen controls, on touch devices only (null elsewhere) */
+  touch: TouchControls | null;
 }
 
 const DEG = Math.PI / 180;
@@ -73,6 +80,9 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   const t0 = performance.now();
   const { scene, camera, renderer, terrain, player, social } = d;
   const net = social.net;
+  const touchFlag = new URLSearchParams(location.search).get('touch');
+  const touchModule = touchFlag === 'off' ? null
+    : touchFlag != null || matchMedia('(pointer: coarse)').matches ? import('../ui/touch') : null;
   const [swingMod, vehiclesMod, fenceMod, raceMod] = await Promise.all([
     import('../movement/swing'), import('../vehicles'), import('../fence'), import('../race'),
   ]);
@@ -196,13 +206,20 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
     fence: () => ({ object: new THREE.Group(), update() { /* the real, shared Fence is in the scene */ }, dispose() {} }),
   };
 
+  // ---- touch controls: they replace the pointer lock, so before the loader offers to enter
+  const touch = touchModule ? (await touchModule).installTouch({
+    camera, player, rig: social.me.rig, buggies, race, fence, log: d.log, tags: DEV_TOOLS,
+    hidden: new URLSearchParams(location.search).has('nohud'),
+  }) : null;
+
   const online = net ? ` | online via ${social.serverUrl}` : ' | offline';
   d.log('play', `web swing (left / right mouse) | buggies (B, E) | the Fence (P)${online} | race mode (R), course ${(race.course.length / 1000).toFixed(2)} km`);
   performance.measure('cm:play', { start: t0, end: performance.now() });
 
   return {
-    swing, buggies, fence, race, parking, cinematicActors, crowns,
+    swing, buggies, fence, race, parking, cinematicActors, crowns, touch,
     update(dt: number) {
+      touch?.update(dt);
       parking?.update(dt);
       buggies.update(dt);
       fence.update(dt);

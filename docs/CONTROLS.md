@@ -5,6 +5,33 @@ captured. The loading screen prints a short version of this list. Every key does
 used twice, the two uses never apply at the same time (for example C crouches on foot and switches the camera in a
 buggy).
 
+## Touch screens (phones and tablets)
+
+Phones and tablets get on-screen controls instead (any device whose main pointer is a finger; `?touch` turns them on
+anywhere, `?touch=off` leaves them out). Tap the loading screen to enter: there is no mouse to capture. The keyboard
+strip at the bottom is hidden; a keyboard still works alongside the controls. The controls hide while a panel (the race
+lobby, the full map, the tag box) is open, and come back when it closes. Switching to another app pauses (tap to resume).
+
+| Control | Does |
+|---|---|
+| Left thumb, anywhere on the left part of the screen | thumbstick: it centres under the thumb. Walk / fly / steer the web; pull past the ring to run |
+| Right side, drag | look (Menu > LOOK: slow, normal, fast) |
+| Right side, two fingers | pinch: third-person camera zoom |
+| Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building, close at the top right |
+| Weather button (top left) | the weather and time panel |
+| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), RUN lock, LOOK speed, FULL SCREEN (where the browser allows it) |
+
+The buttons in the bottom-right corner change with what you are doing; each shows the key it stands for.
+
+| Mode | Buttons |
+|---|---|
+| On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy) |
+| Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
+| On a web | BOOST (Space), SWING (keep holding), ZIP |
+| In a buggy | the stick only steers; PUSH (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped), GET OUT (E); Menu > BUGGY VIEW (C) switches the camera |
+| Racing | the stick steers; STRIDE (W) to tap on each beat, HAND-OFF (F) which lights amber in the zone and pulses green in the middle third, BRAKE (Space). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
+| Spray can | SPRAY (hold, drag to aim), JUMP, CAN (P: put it away); tap the colours and nozzles on the palette |
+
 ## Moving
 
 | Key | On foot | Notes |

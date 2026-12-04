@@ -84,7 +84,8 @@ Shell and data
   roads, paths, lawns, landscape surfaces, bridges, a lidar hillshade and the AOI boundary. Each class is one Path2D,
   rendered once into an offscreen canvas in idle slices after load; per frame it blits around the player and draws the
   markers (player arrow, other players from a `PlayersSource`, landmark labels), skipping frames where nothing moved.
-  North-up or rotate-with-player (stored locally); `=` / `-` zoom. Styles: the `/* minimap */` section of `src/style.css`.
+  North-up or rotate-with-player (stored locally); `=` / `-` zoom; on a touch screen the full map pans with one finger and
+  pinch-zooms with two. Styles: the `/* minimap */` section of `src/style.css`.
   `setCourse(MapCourse | null)` overlays a course (line + start / finish / next marks): mode 'race' on both maps,
   'faint' as a dashed line on the full map only (race mode sets it, `src/race/session.ts`).
 - `src/ui/panels.ts`: registry of open UI panels that take the mouse (weather T, race lobby R, full map M, feedback G). While any is open, a pointer unlock is not a pause (main.ts keeps the pause screen hidden); when the last closes, main.ts re-locks the pointer.
@@ -112,10 +113,24 @@ Shell and data
   the race lobby open), the avatar's mode clip and camera hints, feature animation ids for other players
   (`social.setSendAnim` / `addAnimDecoder`: the swing anchor `w<9 base-36>`, `drive-<variant>`), the remote webs, the race
   buggy adapter (real buggies on the grid: `held` through the countdown, the hill pushers as `pushForce`) and the
-  cinematic's real actors (`app.cinematicActors`). Per frame `play.update(dt)` after `social.update()`. `cmusim.play`,
+  cinematic's real actors (`app.cinematicActors`). On touch devices it also installs the touch controls
+  (`src/ui/touch/index.ts`) before returning, so their virtual pointer lock is in place when the loader offers to enter.
+  Per frame `play.update(dt)` after `social.update()`. `cmusim.play`,
   `cmusim.swing`, `cmusim.buggies`, `cmusim.fence`, `cmusim.race`. Key map: `docs/CONTROLS.md`.
 - `src/ui/nameEntry.ts`: the optional player name prompt on the loading / enter screen (`installNameEntry()`,
   localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`.
+- `src/ui/touch/index.ts`: on-screen controls for phones and tablets, its own chunk (JS and `src/ui/touch/touch.css`),
+  imported by `src/app/play.ts` only on a coarse primary pointer (`?touch` forces it, `?touch=off` leaves it out), so
+  desktop never loads it. `installTouch()` swaps `player.controls` lock / unlock for a virtual lock (same `isLocked` and
+  'lock' / 'unlock' events, no pointer lock, which phones don't have), so the loader's tap enters and the panels release
+  and retake it as on desktop; the controls hide while anything holds it. Input goes through the existing path: buttons
+  dispatch the keys (on `document.body`) and mouse buttons (on the canvas) the keyboard and mouse would, the thumbstick
+  writes `KeyboardInput.stick`, a drag on the right turns the camera as PointerLockControls does, a pinch zooms the
+  third-person rig. Layout per mode (walk, fly, swing, drive, race, spray) from `player.modeId`, `fly`, the race's
+  `exitLock` and the spray can; a menu for the rest. Under `html.touch` its CSS also reflows the HUD (no key strip,
+  minimap top-left, bottom-centre race and buggy HUD above the thumbs in portrait, 44 px targets in the lobby, weather
+  panel and full map, safe-area insets). `cmusim.play.touch` exposes it. `src/ui/touch/stick.ts`: the floating
+  thumbstick (dead zone, run past the ring, steering-only axis). Test: `node src/ui/tests/touch.browser.mjs --port <p>`.
 - `src/debug.ts`: height-source debug view (key `` ` ``, `?debug`). Its own chunk, loaded on first use
   (`cmusim.debug` is null until then; `cmusim.loadDebug()`).
 
@@ -161,7 +176,8 @@ Terrain, buildings, models
   for synthetic-key tests) and the movement-mode context. Until it loads the player stands on the terrain.
 - `src/player/state.ts`: `PlayerState` / `PlayerStateSource`, the shared pose (feet, velocity, heading, pitch, grounded,
   mode, speed) that the avatar, minimap and multiplayer read. `src/player/modes.ts`: `MovementMode`, `ModeContext`
-  (raycast, swept `collideCapsule`, `heightAt`; optional `ownsCamera`), `ModeTrigger` and `ModeInput`. `src/player/input.ts`: keyboard and mouse → `ModeInput`.
+  (raycast, swept `collideCapsule`, `heightAt`; optional `ownsCamera`), `ModeTrigger` and `ModeInput`. `src/player/input.ts`: keyboard and mouse → `ModeInput`, plus the analog `stick` the
+  touch controls write (added to the keys).
 - `src/physics/capsule.ts`: `CharacterWorld`, swept capsule collision against the `ColliderSet`, the terrain and tree
   trunks (part of the motor chunk). Moves are split into substeps of at most half the body radius, so nothing tunnels at any speed; walking uses a
   capsule lifted by the step height (lower things are climbed by the ground probe). `src/physics/trunks.ts`: tree trunks
@@ -696,6 +712,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   arrays for the pooled point lights.
 - **ShadowPolicy** (`src/render/shadowPolicy.ts`) enforces C2 and exports `SHADOW_PROXY_LAYER = 3`.
 - **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
+  Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
+  (`defaultQuality()` in `src/render/quality.ts`); `?quality=` still wins.
 - **Programs.** Every shader variant of the active preset compiles in the loader: `RenderPipeline.warmup()`
   (called by `src/main.ts`) warms the scene, shadow depth and post passes (in the shadow-depth pass each caster
   re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
@@ -716,7 +734,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 

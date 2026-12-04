@@ -32,6 +32,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #status.blink::after { content: ""; display: inline-block; width: 0.5em; height: 0.95em; margin-left: 0.25em; vertical-align: -0.1em;
   background: var(--phos); animation: term-blink 1s steps(2) infinite; }
 @keyframes term-blink { 50% { opacity: 0; } }
+/* short screens (a phone on its side): a smaller word mark and a log that fits, scrolling if it still can't */
+@media (max-height: 520px) {
+  #overlay { overflow-y: auto; place-items: start center; font-size: 17px; }
+  #overlay .term-word { font-size: clamp(44px, 9vw, 72px); }
+  #overlay .term-sub { font-size: 15px; }
+  #boot { min-height: 0; max-height: calc(100vh - 210px); margin-top: 2px; }
+}
 @media (prefers-reduced-motion: reduce) { #status.blink::after { animation: none; } }
 #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
   border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 2px #000; pointer-events: none; }

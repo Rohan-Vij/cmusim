@@ -26,7 +26,8 @@ import type { PlayerStateSource } from '../player/state';
  * close with M or the close button (player.controls.lock(); that key press or click is the user gesture). Esc closes
  * without relocking (not a user activation); the pause screen underneath then asks for a click.
  *
- * Keys: M full map (Esc closes it), = / - zoom the minimap (the full map while open). The full map's header toggles
+ * Keys: M full map (Esc closes it), = / - zoom the minimap (the full map while open); on a touch screen the full map
+ * pans with one finger and pinch-zooms with two, and a tap on the minimap opens it. The full map's header toggles
  * north-up vs. rotate-with-player for the minimap (stored in localStorage).
  * ?nohud or ?nomap hides the minimap.
  */
@@ -242,6 +243,9 @@ export class Minimap {
   private dynDirty = true;
   private fullRaf = 0;
   private drag: { x: number; y: number; cx: number; cy: number; moved: boolean; id: number } | null = null;
+  /** fingers on the full map (two pinch-zoom about their midpoint) and the last spread between them */
+  private readonly touches = new Map<number, { x: number; y: number }>();
+  private pinch = 0;
   private hover: Hit | null = null;
   private selected: Hit | null = null;
   private lastVectorMs = 0;
@@ -1225,11 +1229,31 @@ export class Minimap {
 
   private onDown(e: PointerEvent) {
     if (e.button !== 0) return;
-    this.drag = { x: e.clientX, y: e.clientY, cx: this.view.cx, cy: this.view.cy, moved: false, id: e.pointerId };
     this.fDyn.setPointerCapture?.(e.pointerId);
+    if (e.pointerType === 'touch') {
+      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      // a second finger: pinch instead of drag (the drag ends without selecting)
+      if (this.touches.size === 2) { this.pinch = this.spread(); this.drag = null; this.fullDirty = true; return; }
+    }
+    this.drag = { x: e.clientX, y: e.clientY, cx: this.view.cx, cy: this.view.cy, moved: false, id: e.pointerId };
+  }
+
+  private spread(): number {
+    const [a, b] = [...this.touches.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
   }
 
   private onMove(e: PointerEvent) {
+    const t = this.touches.get(e.pointerId);
+    if (t) {
+      t.x = e.clientX; t.y = e.clientY;
+      if (this.touches.size === 2) {
+        const p = this.spread(), [a, b] = [...this.touches.values()];
+        if (this.pinch > 0 && p > 0) this.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, p / this.pinch);
+        this.pinch = p;
+        return;
+      }
+    }
     const d = this.drag;
     if (d && d.id === e.pointerId) {
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -1240,12 +1264,14 @@ export class Minimap {
       this.setView(d.cx - dx / this.view.k, d.cy + dy / this.view.k);
       return;
     }
+    if (e.pointerType === 'touch') return; // no hover tooltip under a finger
     const r = this.fDyn.getBoundingClientRect();
     const sx = e.clientX - r.left, sy = e.clientY - r.top;
     this.setHover(this.hitAt(this.wx(sx), this.wy(sy)), sx, sy);
   }
 
   private onUp(e: PointerEvent) {
+    if (this.touches.delete(e.pointerId) && this.touches.size) { this.pinch = 0; return; }
     const d = this.drag;
     if (!d || d.id !== e.pointerId) return;
     this.drag = null;
