@@ -1,0 +1,85 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\residence_on_fifth.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\residence_on_fifth.glb",
+ "inputKb": 647,
+ "kb": 174.1,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 5324,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 33,
+  "meshes": 33,
+  "primitives": 78,
+  "tris": 5324,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_RESIDENCE_ON_FIFTH": {
+   "role": "collider",
+   "tris": 4000,
+   "primitives": 1
+  },
+  "SHADOW_RESIDENCE_ON_FIFTH": {
+   "role": "shadow",
+   "tris": 136,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "4700"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 8,
+  "punched": 252
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5324,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5324,
+   "was": 5324,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_RESIDENCE_ON_FIFTH",
+   "value": 136,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_RESIDENCE_ON_FIFTH",
+   "value": 4000,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

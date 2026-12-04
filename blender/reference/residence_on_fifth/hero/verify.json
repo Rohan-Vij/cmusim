@@ -1,0 +1,170 @@
+{
+ "cells_compared": 683,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.2,
+ "roof_bias_median": -0.0,
+ "iou_lidar": 0.7543,
+ "iou_osm": 0.9223,
+ "iou_lidar_tolerant": 0.8264,
+ "cells_lidar_only_beyond_1m": 253,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -137.0,
+   221.0
+  ],
+  [
+   -134.0,
+   218.0
+  ],
+  [
+   -133.0,
+   224.0
+  ],
+  [
+   -131.0,
+   203.0
+  ],
+  [
+   -130.0,
+   224.0
+  ],
+  [
+   -128.0,
+   224.0
+  ],
+  [
+   -124.0,
+   222.0
+  ],
+  [
+   -120.0,
+   222.0
+  ],
+  [
+   -96.0,
+   225.0
+  ],
+  [
+   -93.0,
+   223.0
+  ],
+  [
+   -90.0,
+   190.0
+  ],
+  [
+   -87.0,
+   221.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 29.8,
+ "dsm_max_in_footprint": 28.57,
+ "worst_cells": [
+  [
+   -101.0,
+   205.0,
+   29.8,
+   27.25
+  ],
+  [
+   -103.0,
+   206.0,
+   27.05,
+   27.92
+  ],
+  [
+   -98.0,
+   211.0,
+   23.46,
+   24.27
+  ],
+  [
+   -99.0,
+   211.0,
+   23.46,
+   24.25
+  ],
+  [
+   -100.0,
+   214.0,
+   23.46,
+   24.21
+  ],
+  [
+   -117.0,
+   209.0,
+   23.88,
+   23.4
+  ],
+  [
+   -102.0,
+   206.0,
+   27.05,
+   27.49
+  ],
+  [
+   -111.0,
+   213.0,
+   23.88,
+   23.44
+  ],
+  [
+   -122.0,
+   213.0,
+   23.88,
+   23.47
+  ],
+  [
+   -100.0,
+   216.0,
+   23.88,
+   23.48
+  ],
+  [
+   -101.0,
+   214.0,
+   23.46,
+   23.85
+  ],
+  [
+   -108.0,
+   216.0,
+   23.88,
+   23.5
+  ],
+  [
+   -116.0,
+   216.0,
+   23.88,
+   23.51
+  ],
+  [
+   -113.0,
+   196.0,
+   23.88,
+   23.52
+  ],
+  [
+   -127.0,
+   215.0,
+   23.88,
+   23.53
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\residence_on_fifth\\ref.json",
+ "iou_waiver": "lidar-only cells are trees (iou_cells.py + raw-point grids): Fifth Ave street trees N of the building, the tree line along the oblique S Neville St (W) face, trees/shrubs S of the building; 0 model-only cells, roof median 0.04 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8264 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "residence_on_fifth",
+ "command": "verify"
+}

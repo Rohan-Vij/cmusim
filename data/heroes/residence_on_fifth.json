@@ -1,0 +1,49 @@
+{
+  "slug": "residence_on_fifth",
+  "osm": "way/739910512",
+  "name": "Residence on Fifth",
+  "model": "models/residence_on_fifth.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.07
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-ave-front",
+      "x": -114.7,
+      "y": 232.2,
+      "heading": 172,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "fifth-ave-entrance",
+      "x": -106.4,
+      "y": 228.9,
+      "heading": 198,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "s-neville-west-face",
+      "x": -138.8,
+      "y": 201.8,
+      "heading": 72,
+      "pitch": 15,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8264,
+    "roofMedian": 0.04,
+    "tris": 5324,
+    "calls": 7,
+    "kb": 174.1,
+    "iouWaiver": "lidar-only cells are trees (iou_cells.py + raw-point grids): Fifth Ave street trees N of the building, the tree line along the oblique S Neville St (W) face, trees/shrubs S of the building; 0 model-only cells, roof median 0.04 m"
+  },
+  "sources": [
+    "https://cmu.edu/housing/our-communities/residences/res-on-fifth.html",
+    "https://www.cmu.edu/piper/news/archives/2011/june/construction.html",
+    "https://cmu.edu/cmtoday/issues/january-2011-issue/the-fence/taking-the-fifth/index.html"
+  ]
+}
