@@ -24,13 +24,14 @@ data/overrides.json     → public/models/*.glb                                 
   Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
   Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
   Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`.
-  Parking lots (which lots get cars, their layout, occupancy and hand-measured rows): `data/parking.json`.
+  Parking lots (which lots get cars, their stall layout, occupancy, measured rows, garage roof decks): `data/parking.json`.
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
   `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
   `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
   final trees), `pipeline/build_bridges.py` and `pipeline/build_parking.py` (last: it reads the final trees, landscape,
-  ground and streets). Shared modules:
+  ground and streets; it writes the stall lines as the generated spec `data/landscape/parking_lots.json` and re-runs
+  `pipeline/build_landscape.py` when that changes). Shared modules:
   `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
   `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
   `pipeline/fetch_osm.py`, `pipeline/fetch_lidar.py`. Tools: `pipeline/export_reference.py` (hero reference),
@@ -428,24 +429,42 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
 - Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
   `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
 
-Parked cars (the surface lots; `src/parking/index.ts` is its own chunk, installed by `src/app/play.ts` before the warm-up;
-`cmusim.play.parking`)
+Parked cars (the surface lots and the East Campus Garage roof deck; `src/parking/index.ts` is its own chunk, installed by
+`src/app/play.ts` before the warm-up; `cmusim.play.parking`)
 - Data: `pipeline/build_parking.py` reads the OSM `amenity=parking` areas in the AOI (multi-storey, underground and rooftop
-  lots skipped) and `data/parking.json` (per lot: name, `kind` commuter / visitor / resident, peak `occupancy`, layout,
-  stall angle, hand-authored `rows` measured on the lidar, `grow` / `exclude` polygons, `ignore_ways`) and writes
-  `public/data/parked_cars.json`: car types `{id, length, width, height}`, a weighted colour palette (mostly white, black,
-  greys and silvers, some blue and red), lots, and one row per stall `[sx, sy, sh, sw, sd, lot, type, colour, x, y,
-  heading, u]` (the stall's centre, heading into it, width and depth; the car's type, colour, centre and nose heading;
-  its occupancy threshold u). Stalls come from the landscape specs' painted `parking` rows first (one car per painted
-  stall, centred and aligned), then the lot's hand rows, then rows either side of the OSM `parking_aisle` ways, else
-  double-loaded rows of 2.6 × 5.2 m stalls with 7 m aisles along the lot's long axis. A stall must sit inside the lot,
-  on paved ground, clear of buildings, tree trunks (1 m: lot trees stand in islands), low lidar structures (2.9-4.8 m
-  above the DEM), landscape lines, steps and objects, OSM lamps / poles / bollards, roads, footways, entrances, the
-  lot's own aisles and the buggy race corridor (2 m past the road). Everything per stall is seeded by its id (blake2b):
-  the type, colour, nose-in or backed in (angled stalls nose-in, parallel bays either way), pull-in gap, a few cm of
-  offset and up to 2.5° of yaw; overlapping cars are straightened, then shortened to a smaller type. `--report`
-  prints, per lot, the share of the 2024 lidar's car-height returns that land inside a stall; `--debug <json>` dumps
-  every rejected candidate with its reason.
+  lots skipped unless they have a `deck`) and `data/parking.json` (per lot: name, `kind` commuter / visitor / resident,
+  peak `occupancy`, paint `colour`, layout, stall angle, `paint` rows measured on the lidar, aisle `rows`, `grow` /
+  `exclude` polygons, `ignore_ways`, `deck`) and writes `public/data/parked_cars.json`: car types
+  `{id, length, width, height}`, a weighted colour palette (mostly white, black, greys and silvers, some blue and red),
+  lots, and one row per stall `[sx, sy, sh, sw, sd, lot, type, colour, x, y, heading, u, sk, sl, z, zf, zr]` (the
+  stall's centre between its dividers, heading into it, width across the dividers, divider length, the mouth line's
+  skew and a centred car's place along it; the car's type, colour, centre and nose heading; its occupancy threshold u;
+  for a roof-deck car the deck height under it and the deck's grade along / across it, null on the ground).
+- One stall layout drives the paint and the cars: every stall is the space between two dividers of a landscape-format
+  `parking` row, expanded with build_landscape.py's own math. Rows come from the landscape specs' painted `parking`
+  rows first, then the lot's `paint` rows (measured: fitted to the rows of parked cars the 2024 lidar saw as gaps in
+  its ground returns, checked on top-down imagery), its aisle `rows`, rows either side of the OSM `parking_aisle`
+  ways, else double-loaded rows of 2.6 x 5.5 m stalls with 7 m aisles along the lot's long axis. Every generated row
+  (all but the specs' own) goes to `data/landscape/parking_lots.json` (generated; edit `data/parking.json`), which
+  build_landscape.py turns into markings that `src/landscape/streets.ts` drapes with the rest of the paint, in the same
+  `streets:paint` tiles. A generated stall must sit inside the lot, on paved ground, clear of buildings, tree trunks
+  (1 m), low lidar structures (2.9-4.8 m above the DEM), landscape lines, steps and objects, OSM lamps / poles /
+  bollards, roads, footways, entrances, the lot's own aisles and the buggy race corridor (2 m past the road); a
+  measured stall only of what a car standing in it would hit. Everything per stall is seeded by its id (blake2b): the
+  type, colour, nose-in or backed in (angled stalls nose-in) and the car's place in the stall: always inside the lines
+  (between the dividers' inner edges, behind the head line; at an angled stall's mouth no further than the outer
+  divider's end) with at most 0.25 m sideways, 0.4 m along (toward the head) and 2.5 deg of yaw; a type that doesn't
+  fit or would touch an obstacle gives way to a shorter one. `--report` prints, per lot, the share of the lidar's
+  car-height returns inside a stall; `--debug <json>` dumps every rejected stall with its reason.
+- Roof decks (`deck` in `data/parking.json`, the East Campus Garage): rows in the hero's frame G, kept off its stair
+  towers, the open ramp, the crosswalk and the light-pole piers; the deck height from the hero's own heightfield,
+  rebuilt from the same lidar returns (`blender/reference/east_campus_garage/src/massing.py` TILES / deck_z). Their
+  dividers go to `blender/reference/east_campus_garage/roof_stalls.json`, which the hero's `blender/reference/east_campus_garage/src/facades.py` drapes on
+  the deck and bakes into `public/models/east_campus_garage.glb` (the line renderer drapes on the terrain only):
+  after a deck layout change re-run that script, then `node scripts/hero.mjs export|pack east_campus_garage`.
+- Check: `node --test src/parking/tests/lines.test.mjs` fails if any car's footprint crosses a painted line (the
+  landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, or if a stall lacks a
+  painted divider.
 - `src/parking/occupancy.ts`: pure. A stall shows its car while `u < occupancy(lot) × dayFactor(kind, hour, weekday)`
   (New York time from the sim clock `env.time`), so a stall fills and empties once a day and every player sharing the
   clock sees the same cars. Re-evaluated every 2 s; a car due to arrive where the player stands waits until they leave.
@@ -453,7 +472,7 @@ Parked cars (the surface lots; `src/parking/index.ts` is its own chunk, installe
   a covered bed) built procedurally at the data's exact sizes: a lofted tub and glasshouse, wheels with hubs, head and
   tail lights, grille, a blank plate, mirrors; about 240-260 triangles each. The far level is two boxes (20 triangles).
 - `src/parking/index.ts`: `installParking({scene, terrain, player})` → `{group, update(dt), stats(), refresh(), dispose()}`.
-  Cars are posed on the terrain (pitch and roll from the four wheel contacts) and merged per 64 m cell (C3) into one
+  Cars are posed on the terrain (pitch and roll from the four wheel contacts), roof-deck cars on their deck plane, and merged per 64 m cell (C3) into one
   `parked:<i>,<j>` LOD whose near mesh (every car of the cell) is ONE draw within the near distance of the cell's bounds
   (low 110 / medium 160 / high 220 / ultra 320 m). Farther, to 380 / 520 / 700 / 1000 m, the cell's cars draw as two
   boxes each in the far mesh of its 256 m block (`parked:far:<bi>,<bj>`, the C3 far exception: ONE draw for all of the
@@ -801,7 +820,7 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
    "Planned") and `scripts/counts.mjs`, then one exclusive real-GPU bench.
 10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
-    `public/data/parked_cars.json` reads all of those: rebuild it (`cd pipeline && uv run python build_parking.py`)
+    `public/data/parked_cars.json` and `data/landscape/parking_lots.json` read all of those: rebuild them (`cd pipeline && uv run python build_parking.py`)
     after a landscape, tree, street or race-course change that touches a lot, and commit it with that change.
 11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
     only with a built-in server (`src/app/buildMode.ts`) or, in dev and local builds, `?server=`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`

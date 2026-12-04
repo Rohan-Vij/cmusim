@@ -24,13 +24,14 @@
 # transom and a slot between them, yellow stall stripes at +0.025, ramp recess into level 3 (M_Recess_* in massing.py).
 # Frame G (massing.py): u along the garage (ESE), v across (v = 0 the grandstand edge, v ~ 31-34 the Forbes face).
 import json
+import os
 import math
 
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-ROOT = r"C:/Users/Rohan/Documents/code/2026/cmusim"
+ROOT = os.environ.get("CMUSIM_ROOT", r"C:/Users/Rohan/Documents/code/2026/cmusim")
 SLUG, TOP = "east_campus_garage", "EAST_CAMPUS_GARAGE"
 SRC = ROOT + f"/blender/reference/{SLUG}/src/"
 
@@ -545,37 +546,27 @@ for (u, v), two in [(p, False) for p in POLES_N + POLES_S] + [(p, True) for p in
         din = -1 if v > 20 else 1                                           # head leans over the deck
         roofd.gbox(u - 0.18, u + 0.18, v + din * 0.05, v + din * 0.65, Z_HEAD - 0.2, Z_HEAD, GALV)
 
-# stall striping: aisles run along u (Google 3D); stalls 2.75 m wide, rows from the deck plan (NOTES.md)
-ROWS = {
-    "W": ((U_W, U_JOG_W), [(V_S_W + 0.5, V_S_W + 6.0), (9.35, 20.35), (V_N_W - 5.8, V_N_W - 0.4)]),
-    "M": ((U_JOG_W, U_JOG_E), [(9.35, 20.35), (V_N_M - 5.8, V_N_M - 0.4)]),
-    "E": ((U_JOG_E, U_E), [(V_S_E + 0.5, V_S_E + 6.0), (9.35, 20.35), (V_N_E - 5.8, V_N_E - 0.4)]),
-}
-POLES_ALL = POLES_N + POLES_C + POLES_S
+# stall striping: the dividers of the roof-deck stalls, the same layout the parked cars stand in. data/parking.json
+# (the garage's `deck` rows, measured on imagery) -> pipeline/build_parking.py -> ../roof_stalls.json (frame G);
+# draped on the deck here (yellow, review 4). Re-run this script and re-export after build_parking.py rewrites it.
+STALLS = json.load(open(ROOT + f"/blender/reference/{SLUG}/roof_stalls.json"))
+HW = STALLS["width"] / 2
 n_stripes = 0
-for blk, ((u0, u1), rows) in ROWS.items():
-    n = int((u1 - u0 - 2.0) / 2.75)
-    for k in range(n + 1):
-        u = u0 + 1.0 + k * 2.75
-        for (v0, v1) in rows:
-            if RAMP_U0 - 0.5 < u < RAMP_U1 + 0.3:
-                v0 = max(v0, RAMP_WALL_V1 + 0.15)
-            if TOWER_W[0] - 0.4 < u < TOWER_W[1] + 0.4:
-                v0 = max(v0, TOWER_W[3] + 0.3)
-            if TOWER_E[0] - 0.4 < u < TOWER_E[1] + 0.4:
-                v0 = max(v0, TOWER_E[3] + 0.3)
-            if any(abs(u - pu) < 0.5 and v0 - 0.5 < pv < v1 + 0.5 for pu, pv in POLES_ALL):
-                continue
-            vs = [v0, (v0 + v1) / 2, v1]
-            zs = [deck_at(u, v) for v in vs]
-            if any(z is None or z > 27.85 for z in zs):
-                continue
-            L = [(*G(u - 0.05, v), z + 0.025) for v, z in zip(vs, zs)]
-            R = [(*G(u + 0.05, v), z + 0.025) for v, z in zip(vs, zs)]
-            for i in range(2):
-                roofd.poly([L[i], R[i], R[i + 1], L[i + 1]], YELLOW, (0, 0, 1))   # yellow stall lines (review 4)
-            n_stripes += 1
-print("STRIPES", n_stripes)
+for (u0, v0), (u1, v1) in STALLS["lines"]:
+    du, dv = u1 - u0, v1 - v0
+    ln = math.hypot(du, dv)
+    nu, nv = -dv / ln * HW, du / ln * HW                     # half the line width, to the left of the line
+    ts = [i / 4 for i in range(5)]                            # a point every quarter (rows are 4.6-6.9 m long)
+    pts = [(u0 + du * t, v0 + dv * t) for t in ts]
+    zs = [deck_at(u, v) for u, v in pts]
+    if any(z is None or z > 27.85 for z in zs):
+        continue
+    L = [(*G(u + nu, v + nv), z + 0.025) for (u, v), z in zip(pts, zs)]
+    R = [(*G(u - nu, v - nv), z + 0.025) for (u, v), z in zip(pts, zs)]
+    for i in range(len(pts) - 1):
+        roofd.poly([L[i], R[i], R[i + 1], L[i + 1]], YELLOW, (0, 0, 1))
+    n_stripes += 1
+print("STRIPES", n_stripes, "of", len(STALLS["lines"]))
 
 # =====================================================================================================
 # RAMP LOW END: the ramp runs on under the roof slab into level 3 (massing M_Recess_*; review defect 1)

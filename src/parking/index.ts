@@ -6,10 +6,12 @@ import { buildCar, type CarMesh, type CarShape } from './models';
 import { dayFactor, type LotKind } from './occupancy';
 
 /**
- * Parked cars in the surface lots (its own chunk, installed by src/app/play.ts before the warm-up).
+ * Parked cars in the surface lots and on the East Campus Garage roof deck (its own chunk, installed by
+ * src/app/play.ts before the warm-up).
  *
  * Data: public/data/parked_cars.json (pipeline/build_parking.py): one record per stall with its car's type,
- * colour, pose and a stable occupancy threshold u. A stall shows its car while u < lot occupancy x the lot kind's
+ * colour, pose (inside its stall's painted lines, which the landscape markings draw) and a stable occupancy
+ * threshold u. A roof-deck car carries the deck height under it and the deck's grade; the rest stand on the terrain. A stall shows its car while u < lot occupancy x the lot kind's
  * time-of-day factor (src/parking/occupancy.ts, from the sim clock in New York time), so a stall fills and
  * empties once a day, never flickers, and players sharing the clock see the same cars.
  *
@@ -37,7 +39,8 @@ interface ParkedData {
   palette: string[];
   fields: string[];
   lots: { id: string; name: string; kind?: LotKind; occupancy: number; stalls: number }[];
-  stalls: number[][];
+  /** one row per stall (see `fields`); `z`, `zf`, `zr` are null on the ground */
+  stalls: (number | null)[][];
 }
 
 export interface ParkingDeps {
@@ -326,17 +329,24 @@ export async function installParking(deps: ParkingDeps): Promise<Parking> {
   const F = Object.fromEntries(data.fields.map((f, i) => [f, i])) as Record<string, number>;
   const shapes = data.types.map((t) => buildCar(t));
   const palette = data.palette.map((h) => new THREE.Color(h));
-  const ground = (x: number, y: number) => deps.terrain.heightAt(x, y);
+  const terrainAt = (x: number, y: number) => deps.terrain.heightAt(x, y);
 
   // ---- cars: pose on the terrain (pitch and roll from the four wheel contacts)
   const UP = new THREE.Vector3(0, 1, 0);
   const q = new THREE.Quaternion(), qp = new THREE.Quaternion(), qr = new THREE.Quaternion();
   const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
-  const cars: Car[] = data.stalls.map((r) => {
+  const cars: Car[] = data.stalls.map((row) => {
+    const r = row as number[];
     const x = r[F.x], y = r[F.y], heading = r[F.heading], type = r[F.type];
     const sh = shapes[type];
     const h = THREE.MathUtils.degToRad(heading);
     const fx = Math.sin(h), fy = Math.cos(h), rx = Math.cos(h), ry = -Math.sin(h);
+    // a roof-deck car stands on the deck (its height under the car and its grade along / across the car), the rest
+    // on the terrain
+    const z = F.z !== undefined ? row[F.z] : null;
+    const zf = z == null ? 0 : row[F.zf] ?? 0, zr = z == null ? 0 : row[F.zr] ?? 0;
+    const ground = z == null ? terrainAt
+      : (px: number, py: number) => z + zf * ((px - x) * fx + (py - y) * fy) + zr * ((px - x) * rx + (py - y) * ry);
     const wb = sh.wheelbase / 2, tr = sh.track / 2;
     const hf = (ground(x + fx * wb + rx * tr, y + fy * wb + ry * tr) + ground(x + fx * wb - rx * tr, y + fy * wb - ry * tr)) / 2;
     const hb = (ground(x - fx * wb + rx * tr, y - fy * wb + ry * tr) + ground(x - fx * wb - rx * tr, y - fy * wb - ry * tr)) / 2;

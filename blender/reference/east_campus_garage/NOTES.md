@@ -111,7 +111,7 @@ Bases are the DEM minimum under each part minus 0.5 m (15.5-16.9).
 
 ## Roof deck (detail for the facade pass, `cm_collide = 0` where noted)
 
-- Concrete, white stall striping. Drive aisles run along u (Google 3D). Direction arrows sit near the ramp, and an
+- Concrete, yellow stall striping (review 4). Drive aisles run along u (Google 3D). Direction arrows sit near the ramp, and an
   orange-and-white crosswalk crosses at the W tower.
 - **Light poles** (single heads ~32.5, two-arm heads 32.3-32.5 on the centre line), from `lidar_probe.py poles 30`:
   - north row, v 29.7-33.0, at u -33.9, -10.4, 15.3, 38.7, 61.8, 85.3, 111.1, 134.4
@@ -189,7 +189,7 @@ south lawn of the west block.
 | `_ROOFS` | cast-stone coping on all 9 parapets (top stays 28.08), concrete light-pole piers | yes |
 | `_GRILLE_DETAIL` | dark open-level panels (`MAT_Void`, 0.01 m proud) + dark-green steel grilles (3 x 8 bays, `MAT_DoorGreen`), the lower L1 screen at the north end of the east face, basement-window grilles | `cm_collide 0` |
 | `_RAIL_DETAIL` | galvanised two-rail pipe rail on every outer parapet (posts ~2.4 m), guard rails across the L3 slots | `cm_collide 0` |
-| `_ROOF_DETAIL` | the 20 light poles (heads 32.45; two-arm heads on the centre row), 152 white stall lines (2.75 m stalls, rows from the deck plan, draped on the deck by ray cast) | `cm_collide 0` |
+| `_ROOF_DETAIL` | the 20 light poles (heads 32.45; two-arm heads on the centre row), 186 yellow stall dividers (2.75 m stalls; `../roof_stalls.json`, see Roof-deck parking below; draped on the deck by ray cast) | `cm_collide 0` |
 
 Signs: `SIGN_1` "P" (blue, west face pier), `SIGN_2` "DO NOT ENTER" (red banner under the east entrance beam over the
 exit lane), `SIGN_3` "(door signs)" (note, not drawn: red signs on the W tower's field door, illegible).
@@ -212,7 +212,7 @@ the OSM outline), `model_max_z` 32.45 (pole heads). `hero.mjs stats`: ok, SHADOW
 **Estimated, not measured** (check in review): the west entrance and L1 opening extents (from one oblique photo),
 which west opening is the way in, the east entrance span (the two Forbes bays at the NE corner), the east-face
 screen extents and the SE doors, the south-face L1/L2/L3 bay treatment (one 2013 photo through trees), the tower
-stair windows and doors, the stall layout (aisles along u per Google 3D; exact rows not measured), sconce height.
+stair windows and doors, sconce height. (The stall layout is now measured: see Roof-deck parking.)
 Not modelled: the free-standing red CMU garage sign near the NW corner, the orange crosswalk and direction arrows on
 the deck, gate arms / ticket machines (none seen).
 
@@ -220,3 +220,20 @@ the deck, gate arms / ticket machines (none seen).
 edge at u 54.2 (one-line fix in gesling_stadium/src/massing.py). The south-row light poles at u 15.3 / 38.7 / 62.1 /
 85.4 were moved from the lidar v ~ -0.1 (inside the stadium's parapet strip) to v 0.3 so they stand on this hero's
 deck / ramp.
+
+## Roof-deck parking (stall lines and parked cars)
+
+The roof deck is a parking lot in `data/parking.json` (the `deck` of way/27574237): its rows, in frame G, were measured
+on Google top-down imagery turned to the frame (reference only), scaled by the parapets and anchored on the lidar's
+centre light-pole line (v 14.85). Yellow 2.75 m stalls: a north row on the parapet (v 25.8-30.4 west / 28.3-33.6
+middle / 26.2-30.8 east), a double row either side of the pale median under the centre poles (v 15.8-20.7 and
+8.9-13.6), a south row on the end blocks only (v about -4.3..2.5; the grandstand side of the middle block is a drive
+aisle), rows nosed to the west and east parapets inside the white lane loops (u -41.3..-36.0 and 137.0..142.3), and a
+plain apron behind the E tower. Kept clear: the stair towers, the open ramp and its walls (it has stalls in reality),
+the crosswalk at the W tower and every light-pole pier. `pipeline/build_parking.py` expands the rows into stalls (the
+parked cars, 168 of them, at the deck height of this hero's heightfield, rebuilt from the same lidar returns) and
+writes the dividers to `roof_stalls.json`; `src/facades.py` reads that file and drapes them on the deck, so the paint
+and the cars share one layout. After changing the deck rows: `cd pipeline && uv run python build_parking.py`, then
+`"<blender>" -b blender/east_campus_garage.blend --python blender/reference/east_campus_garage/src/facades.py`
+(`CMUSIM_ROOT` points it at a worktree) and `node scripts/hero.mjs export|pack east_campus_garage`.
+Not modelled: the white lane loops, arrows and the stalls on the ramp.
