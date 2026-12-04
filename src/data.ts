@@ -114,6 +114,8 @@ export interface LandObject {
   size?: [number, number, number]; rows?: number; count?: number; length?: number; height?: number; colour?: string;
   /** traffic_signal: false = the mast arm carries no street-name blade */
   blade?: boolean;
+  /** flagpole cloth (src/landscape/flags.ts): 'us' (default) | 'none' | '#rrggbb' plain colour; size = [fly, 0, hoist] m */
+  flag?: string;
 }
 
 /** Painted lettering flat on the ground (spec `ground_text`; drawn from font glyphs by src/render/groundText.ts). */

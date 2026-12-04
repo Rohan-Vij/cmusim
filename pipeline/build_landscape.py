@@ -42,6 +42,10 @@ Every field marked ? is optional; old specs stay valid.
                fountain/planter/electrical_box/bus_shelter/tent), "rows": n (stands), "count": n (bike_rack hoops,
                cafe_set chairs), "length": m (traffic_signal arm), "height": m (poles/masts/flagpole),
                "colour": "#rrggbb" (main colour)
+               flagpole (cloth animated in the live wind: src/landscape/flags.ts): "flag"?: "us" (default, the US flag
+               drawn procedurally) | "none" (bare pole) | "#rrggbb" (plain-coloured cloth; a pole "colour" without "flag"
+               does the same), "size"?: [fly, 0, hoist] cloth m (default [1.8, 0, 0.95]; hoist 0 = fly x 10/19),
+               "height"?: pole m (default 10)
                banner (src/landscape/banners.ts): "design": BANNER_DESIGNS, "mount"?: "pole" (on a lamp post at x, y;
                panels out along heading + 90, "count": 2 = double) | "blade" (projecting from a wall) | "wall" (flat on a
                facade, facing heading), "size"?: [w, 0, h] panel m, "height"?: panel bottom m, "pole"?: BANNER_POLES (draws
@@ -149,11 +153,13 @@ HANDRAILS = {"none", "left", "right", "both", "center", "all"}
 STEP_MATERIALS = {"concrete", "stone", "brick", "granite"}
 LINE_MATERIALS = {"concrete", "stone", "brick", "granite", "wood", "metal"}
 SIZED = {"stands", "bleachers", "scoreboard", "pergola", "canopy", "kiosk", "fountain", "planter", "planter_round",
-         "electrical_box", "bus_shelter", "tent", "info_board", "lettering", "banner"}
+         "electrical_box", "bus_shelter", "tent", "info_board", "lettering", "banner", "flagpole"}
 # banner fields (src/landscape/banners.ts): design id, mount, optional post where the data has no lamp
 BANNER_DESIGNS = {"cmu_red", "cmu_mark", "cmu_tartan", "event_white", "we_cultivate", "doherty_entrance"}
 BANNER_MOUNTS = {"pole", "blade", "wall"}
 BANNER_POLES = {"lantern", "globe", "disc"}
+# flagpole cloth (src/landscape/flags.ts): the US flag, none, or a plain '#rrggbb'
+FLAG_KINDS = {"us", "none"}
 # objects that carry a "text" field (rendered on their faces by src/render/text.ts)
 SIGN_TYPES = {"sign", "info_board", "street_sign", "stop_sign", "plaque", "bus_stop_pole", "kiosk", "lettering",
               "traffic_signal"}
@@ -644,6 +650,14 @@ def validate(spec, buildings, rep, roads=None):
                 rep.err(f"{ctx}: blade must be true or false, and only on a traffic_signal")
             elif not o["blade"]:
                 p["blade"] = False
+        if "flag" in o:
+            f = o["flag"]
+            if o["type"] != "flagpole":
+                rep.err(f"{ctx}: flag is only for a flagpole")
+            elif f in FLAG_KINDS or (isinstance(f, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", f)):
+                p["flag"] = f
+            else:
+                rep.err(f"{ctx}: flag {f!r} must be one of {sorted(FLAG_KINDS)} or '#rrggbb'")
         if o["type"] == "banner":
             for key, allowed in (("design", BANNER_DESIGNS), ("mount", BANNER_MOUNTS), ("pole", BANNER_POLES)):
                 if key in o:

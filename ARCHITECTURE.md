@@ -266,6 +266,13 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   where the data has no lamp) through `bannerKit`; the fabric is one instanced draw per 64 m cell for all designs (a
   procedural canvas atlas: colour fields, a generated tartan, canvas text), swaying with `uWind` in the vertex shader
   and glowing at night from the nearest lamp head. Placements and sources: `docs/BANNERS.md`.
+- `src/landscape/flags.ts`: flag cloth on `flagpole` objects (`flag`: `us` default, `none`, or a plain `#rrggbb`), its
+  own chunk, requested when `objects.ts` loads (which instances the pole). The US flag is drawn on a canvas; all flags
+  in a 64 m cell are one instanced draw (one program) behind a `far` TileLOD. The vertex shader builds the cloth
+  (droop arc, travelling waves growing toward the fly, finite-difference normals, DoubleSide) and turns it downwind
+  from `env.wind`, smoothed and integrated into a wave clock on the CPU from the meshes' `onBeforeRender` (so it
+  only runs while a flag is drawn); beyond 150 m a flag holds still. Casts through an instanced depth material
+  within the pole shadow distance.
 - `src/landscape/plume.ts`: steam plumes from stacks (the Bellefield Boiler Plant's "Cloud Factory"), its own chunk,
   requested by `src/landscape.ts` with the low tree module so the warm-up compiles it. Placement is `data/plumes.json`
   (hand-authored, bundled into the chunk): per stack `x`, `y` (local m), `z` the lip (terrain frame), `r` the outer radius
@@ -810,7 +817,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, flags, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 

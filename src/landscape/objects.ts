@@ -8,6 +8,9 @@ import { freeze, measureStep, onQuality, paint, rng, tile, TILE, tileLOD, type D
 // campus banners (./banners.ts): their own chunk, requested as this module loads (long before the data is in)
 let banners: typeof import('./banners') | null = null;
 const bannersReady = import('./banners').then((m) => (banners = m));
+// flag cloth on flagpoles (./flags.ts): its own chunk too, requested the same way
+let flags: typeof import('./flags') | null = null;
+const flagsReady = import('./flags').then((m) => (flags = m));
 
 /**
  * Low-poly street furniture and site objects, instanced per (type, params).
@@ -269,11 +272,12 @@ const OBJECTS: Record<string, Builder> = {
     k.box(0.3, 0.1, 0.5, '#7d8487', 0, h - 2.62, -2.0);
     k.box(0.24, 0.02, 0.4, GLOW, 0, h - 2.68, -2.0, 'emissive');
   },
+  /** pole, truck + gilt ball finial and base; the cloth (US flag by default, `flag`) is animated in ./flags.ts */
   flagpole: (k, o) => {
     const h = o.height ?? 10;
     k.cyl(0.04, 0.09, h, '#d6d6d6', 0, 0, 0, 8);
-    k.sphere(0.08, '#d8b23a', 0, h + 0.06, 0);
-    k.box(1.5, 0.9, 0.02, o.colour ?? RED, 0.78, h - 0.6, 0);
+    k.cyl(0.055, 0.055, 0.07, '#c9cbcc', 0, h - 0.02, 0, 8);
+    k.sphere(0.08, '#d8b23a', 0, h + 0.13, 0);
     k.cyl(0.35, 0.4, 0.15, CONC, 0, 0, 0, 10);
   },
   emergency_phone: (k, o) => {
@@ -615,6 +619,7 @@ function stripUndefined(o: LandObject): Partial<LandObject> {
 
 function canonical(o: LandObject): Canonical {
   const rep = { ...PARAM_DEFAULTS[o.type], ...stripUndefined(o), colour: undefined } as LandObject;
+  if (o.type === 'flagpole') { delete rep.size; delete rep.flag; } // cloth options (./flags.ts) leave the pole as is
   const scale = new THREE.Vector3(1, 1, 1);
   let offsets = [new THREE.Vector3()];
   const sn = SNAP[o.type];
@@ -806,6 +811,16 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
       dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'banners' } }));
     });
   }
+  const flagSpecs = objects.filter((o) => o.type === 'flagpole');
+  if (flagSpecs.length && !flags) {
+    // flag chunk still in flight (not expected: it is requested at startup): add the cloth when it lands
+    void flagsReady.then(() => {
+      const f = flags!.buildFlags(flagSpecs, ground);
+      onQuality((qq) => { for (const c of f.casters) c.userData.shadowMaxDist = POLE_SHADOW_DIST[qq] ?? POLE_SHADOW_DIST.high; });
+      group.add(f.group);
+      dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'flags' } }));
+    });
+  }
   const M = objectMaterials();
   const D = objectDepthMaterials();
   const q = new THREE.Quaternion(), p = new THREE.Vector3(), m = new THREE.Matrix4(), off = new THREE.Matrix4(), sc = new THREE.Matrix4();
@@ -934,6 +949,12 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
       heads.push(h.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad(-o.heading)).add(p.set(o.x, ground(o.x, o.y), -o.y)));
     }
     group.add(banners.buildBannerPanels(bannerSpecs, ground, heads));
+  }
+  // flag cloth: one instanced draw per cell, waving in the live wind; casts within the pole shadow distance
+  if (flags && flagSpecs.length) {
+    const f = flags.buildFlags(flagSpecs, ground);
+    for (const c of f.casters) { c.userData.shadowMaxDist = POLE_SHADOW_DIST.high; poleCasters.push(c); }
+    group.add(f.group);
   }
   for (const { lod } of lods.values()) freeze(lod, false);
   for (const { content } of lods.values()) freeze(content, false);
