@@ -1,0 +1,55 @@
+{
+  "slug": "phipps_conservatory",
+  "osm": "relation/2785563",
+  "name": "Phipps Conservatory",
+  "model": "models/phipps_conservatory.glb",
+  "hideProcedural": [
+    "relation/18260908"
+  ],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "front-lawn",
+      "x": -140.7,
+      "y": -626.2,
+      "heading": 227,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Front lawn on the Welcome Center axis: the glass dome on its terrace over the cream lower storey (arched openings, entrance under a flat canopy), the limestone vestibule and the tiered Palm Court with its white cresting behind"
+    },
+    {
+      "name": "nw-cross-wing",
+      "x": -211.4,
+      "y": -582.7,
+      "heading": 192,
+      "pitch": 6,
+      "alt": 0,
+      "note": "North lawn: the curvilinear NW cross wing with its apsidal ends and octagonal crossing dome, white glazing bars and ribs on a low stone kneewall, the front spine running SE"
+    },
+    {
+      "name": "se-cross-wing",
+      "x": -99.2,
+      "y": -714.7,
+      "heading": 272,
+      "pitch": 6,
+      "alt": 0,
+      "note": "SE garden path: the SE cross wing and crossing dome, the SE porch doors, the Palm Court beyond"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8644,
+    "roofMedian": 0.09,
+    "tris": 55192,
+    "calls": 8,
+    "kb": 1466.5,
+    "iouWaiver": "trees outside the outline; ~10 lidar-only cells inside, building-only IoU ~0.998"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Phipps_Conservatory_and_Botanical_Gardens",
+    "https://www.openstreetmap.org/relation/2785563",
+    "https://www.openstreetmap.org/relation/18260908",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Phipps Conservatory and Botanical Gardens (not CMU): the 1893 Lord & Burnham Victorian glasshouse (relation/18260908, hidden), the 2005 Welcome Center dome on its terrace, the 2006 Tropical Forest Conservatory and exhibit hall, and the production greenhouses. The Center for Sustainable Landscapes (way/392348779) is a separate hero."
+}

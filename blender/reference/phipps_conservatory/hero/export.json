@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\phipps_conservatory.raw.glb",
+ "objects": 40,
+ "triangles": 55192,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_PHIPPS_CONSERVATORY": {
+   "name": "SHADOW_PHIPPS_CONSERVATORY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 31,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2334,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "tris": 2334,
+   "ok": true
+  },
+  "COLLIDER_PHIPPS_CONSERVATORY": {
+   "name": "COLLIDER_PHIPPS_CONSERVATORY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 40,
+   "usedObjects": 40,
+   "boxedObjects": 0,
+   "parts": 13075,
+   "reliefParts": 5653,
+   "droppedFaces": 11916,
+   "trisAfterRelief": 30385,
+   "smallObjects": "upper decimated",
+   "planarTris": 30385,
+   "partSteps": [],
+   "walkZoneTris": 11042,
+   "upperTris": 4468,
+   "walkZoneM": 4.5,
+   "tris": 15510,
+   "ok": true
+  }
+ },
+ "kb": 5041.4,
+ "ok": true,
+ "slug": "phipps_conservatory",
+ "command": "export"
+}

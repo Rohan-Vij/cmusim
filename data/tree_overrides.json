@@ -1481,6 +1481,41 @@
    "id": "t877",
    "remove": true,
    "note": "hero clash with central_catholic (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 2-9 m) - not a real tree: the trunk stands at hero (u 24.4, v 194.6), inside M_LeanToE (the shed-roofed lean-to E of the link to the S wing, u 21.5..25.4 x v 193.5..196.6, roof 11.0 -> 8.7 m); its 9.2 m top (on z 1.3) is that roof"
+  },
+  {
+   "id": "t2998",
+   "r": 1.6,
+   "note": "hero clash with phipps_conservatory (auto --fix): crown-deep: solid geometry 1.5 m into the 3.8 m crown (nearest 2.3 m from the trunk, at 3-4 m); crown shrunk"
+  },
+  {
+   "id": "t3027",
+   "r": 2.0,
+   "note": "hero clash with phipps_conservatory (auto --fix): crown-graze: solid geometry 0.6 m into the 3.4 m crown (nearest 2.7 m from the trunk, at 2-4 m); crown shrunk"
+  },
+  {
+   "id": "t3126",
+   "r": 2.3,
+   "note": "hero clash with phipps_conservatory (auto --fix): crown-graze: solid geometry 0.9 m into the 4.0 m crown (nearest 3.2 m from the trunk, at 2-6 m); crown shrunk"
+  },
+  {
+   "id": "t3161",
+   "r": 2.8,
+   "note": "hero clash with phipps_conservatory (auto --fix): crown-graze: solid geometry 1.3 m into the 5.0 m crown (nearest 3.7 m from the trunk, at 2-5 m); crown shrunk"
+  },
+  {
+   "id": "t3211",
+   "r": 2.3,
+   "note": "hero clash with phipps_conservatory (auto --fix): crown-graze: solid geometry 1.2 m into the 4.4 m crown (nearest 3.2 m from the trunk, at 1-4 m); crown shrunk"
+  },
+  {
+   "id": "t3285",
+   "r": 1.9,
+   "note": "hero clash with phipps_conservatory (auto --fix): crown-graze: solid geometry 1.1 m into the 3.8 m crown (nearest 2.7 m from the trunk, at 4-4 m); crown shrunk"
+  },
+  {
+   "id": "t3330",
+   "r": 2.1,
+   "note": "hero clash with phipps_conservatory (auto --fix): crown-deep: solid geometry 1.9 m into the 4.8 m crown (nearest 2.9 m from the trunk, at 2-5 m); crown shrunk"
   }
  ]
 }

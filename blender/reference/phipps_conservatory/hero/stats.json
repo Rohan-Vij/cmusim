@@ -1,0 +1,98 @@
+{
+ "slug": "phipps_conservatory",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\phipps_conservatory.blend",
+ "collection": "PHIPPS_CONSERVATORY",
+ "children": [
+  "PHIPPS_CONSERVATORY_MASSING",
+  "PHIPPS_CONSERVATORY_IRON_DETAIL",
+  "PHIPPS_CONSERVATORY_FACADE_VICTORIAN",
+  "PHIPPS_CONSERVATORY_ROOFS",
+  "PHIPPS_CONSERVATORY_FACADE_WELCOME"
+ ],
+ "objects": 40,
+ "meshObjects": 40,
+ "triangles": 55192,
+ "materials": 8,
+ "materialNames": [
+  "MAT_ConservatoryVaultGlass",
+  "MAT_GreenhouseGlass",
+  "MAT_Limestone",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_SolarPanel",
+  "MAT_TFCGlass",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_ConservatoryVaultGlass",
+  "MAT_GreenhouseGlass",
+  "MAT_TFCGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_PHIPPS_CONSERVATORY": {
+   "name": "SHADOW_PHIPPS_CONSERVATORY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 31,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2334,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "tris": 2334,
+   "ok": true
+  },
+  "COLLIDER_PHIPPS_CONSERVATORY": {
+   "name": "COLLIDER_PHIPPS_CONSERVATORY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 40,
+   "usedObjects": 40,
+   "boxedObjects": 0,
+   "parts": 13075,
+   "reliefParts": 5653,
+   "droppedFaces": 11916,
+   "trisAfterRelief": 30385,
+   "smallObjects": "upper decimated",
+   "planarTris": 30385,
+   "partSteps": [],
+   "walkZoneTris": 11042,
+   "upperTris": 4468,
+   "walkZoneM": 4.5,
+   "tris": 15510,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 55192,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PHIPPS_CONSERVATORY_MASSING",
+   "ok": true
+  },
+  "SHADOW_PHIPPS_CONSERVATORY": {
+   "value": 2334,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PHIPPS_CONSERVATORY": {
+   "value": 15510,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
