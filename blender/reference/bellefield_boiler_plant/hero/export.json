@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bellefield_boiler_plant.raw.glb",
+ "objects": 54,
+ "triangles": 18103,
+ "materials": 11,
+ "proxies": {
+  "SHADOW_BELLEFIELD_BOILER_PLANT": {
+   "name": "SHADOW_BELLEFIELD_BOILER_PLANT",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 568,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 568,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_BOILER_PLANT": {
+   "name": "COLLIDER_BELLEFIELD_BOILER_PLANT",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 1060,
+   "reliefParts": 859,
+   "droppedFaces": 5727,
+   "trisAfterRelief": 6047,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6047,
+   "tris": 6047,
+   "ok": true
+  }
+ },
+ "kb": 1675.1,
+ "ok": true,
+ "slug": "bellefield_boiler_plant",
+ "command": "export"
+}

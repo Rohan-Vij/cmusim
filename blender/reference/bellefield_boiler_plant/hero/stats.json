@@ -1,0 +1,105 @@
+{
+ "slug": "bellefield_boiler_plant",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\bellefield_boiler_plant.blend",
+ "collection": "BELLEFIELD_BOILER_PLANT",
+ "children": [
+  "BELLEFIELD_BOILER_PLANT_MASSING",
+  "BELLEFIELD_BOILER_PLANT_FACADE_E",
+  "BELLEFIELD_BOILER_PLANT_WINDOW_DETAIL",
+  "BELLEFIELD_BOILER_PLANT_FACADE_N",
+  "BELLEFIELD_BOILER_PLANT_FACADE_W",
+  "BELLEFIELD_BOILER_PLANT_FACADE_S",
+  "BELLEFIELD_BOILER_PLANT_CORBEL_DETAIL",
+  "BELLEFIELD_BOILER_PLANT_STAIR_DETAIL",
+  "BELLEFIELD_BOILER_PLANT_SIGNS",
+  "BELLEFIELD_BOILER_PLANT_ROOFS",
+  "BELLEFIELD_BOILER_PLANT_ROOF_DETAIL",
+  "BELLEFIELD_BOILER_PLANT_STACK_DETAIL",
+  "BELLEFIELD_BOILER_PLANT_BRIDGE_DETAIL"
+ ],
+ "objects": 54,
+ "meshObjects": 54,
+ "triangles": 18103,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_PaintedBrickWhite",
+  "MAT_RoofMembrane",
+  "MAT_SteelGalv",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_BELLEFIELD_BOILER_PLANT": {
+   "name": "SHADOW_BELLEFIELD_BOILER_PLANT",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 568,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 568,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_BOILER_PLANT": {
+   "name": "COLLIDER_BELLEFIELD_BOILER_PLANT",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 1060,
+   "reliefParts": 859,
+   "droppedFaces": 5727,
+   "trisAfterRelief": 6047,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6047,
+   "tris": 6047,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 18103,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "BELLEFIELD_BOILER_PLANT_MASSING",
+   "ok": true
+  },
+  "SHADOW_BELLEFIELD_BOILER_PLANT": {
+   "value": 568,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_BOILER_PLANT": {
+   "value": 6047,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

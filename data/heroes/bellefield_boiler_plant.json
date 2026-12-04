@@ -1,0 +1,47 @@
+{
+  "slug": "bellefield_boiler_plant",
+  "osm": "way/302715370",
+  "name": "Bellefield Boiler Plant",
+  "model": "models/bellefield_boiler_plant.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "neville-st-yard",
+      "x": -268.9,
+      "y": -323,
+      "heading": 291,
+      "pitch": 18,
+      "alt": 0
+    },
+    {
+      "name": "neville-st-south",
+      "x": -298.9,
+      "y": -375.7,
+      "heading": 351,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "boundary-st-stack",
+      "x": -247.3,
+      "y": -291.7,
+      "heading": 271,
+      "pitch": 25,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9798,
+    "roofMedian": 0.093,
+    "tris": 18093,
+    "calls": 11,
+    "kb": 474.1
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Bellefield_Boiler_Plant",
+    "USGS 3DEP 2024 lidar (ref.json): hall, annexes, stack height and taper"
+  ],
+  "cmu": false,
+  "note": "Not CMU: the shared Oakland steam plant ('The Cloud Factory'), built 1907 by Longfellow, Alden & Harlow for the Carnegie Institute; gas-fired since 2009. Painted-brick Romanesque Revival boiler hall with arched corbel tables under every eave and a full-length ridge monitor, a flat north block with a 6-fan cooling housing, a 2-storey tan-brick east annex (SIGN_1 'BELLEFIELD / BOILER PLANT', letters applied on the wall: style it dark grey (~#3a3a3a) with no background in data/signs.json), a steel breeching duct into the 1966 concrete stack (255 ft; shaft r 3.05 at the base tapering to 1.97 at the top), and an elevated steel pipe bridge ~17 m up running WNW past the stack onto the museum slope. STEAM PLUME ANCHORS (local frame, z = NAVD88 - 272 m; steam is not in the glb): stack mouth centre x -308.40, y -287.95, lip z 54.36, open flue inner r 1.65 m (outer lip r 2.08, lip band z 53.61-54.36, flue floor z 53.9); annex roof vents (the lidar caught a plume drifting east from these at z 2-8): vent A x -297.64, y -324.55, top z 0.2, r 0.28; vent B x -297.36, y -319.94, top z 1.2, r 0.12. hideProcedural empty: the only OSM neighbours (way/878747158, way/878747159) lie 15-40 m SE of the model, outside it."
+}

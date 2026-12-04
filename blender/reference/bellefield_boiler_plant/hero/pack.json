@@ -1,0 +1,89 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bellefield_boiler_plant.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bellefield_boiler_plant.glb",
+ "inputKb": 1675.1,
+ "kb": 474.1,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 18093,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_PaintedBrickWhite",
+  "MAT_RoofMembrane",
+  "MAT_SteelGalv",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 53,
+  "meshes": 53,
+  "primitives": 109,
+  "tris": 18093,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_BELLEFIELD_BOILER_PLANT": {
+   "role": "collider",
+   "tris": 6047,
+   "primitives": 1
+  },
+  "SHADOW_BELLEFIELD_BOILER_PLANT": {
+   "role": "shadow",
+   "tris": 568,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "BELLEFIELD\nBOILER PLANT"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 77,
+  "punched": 239
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 18093,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 18093,
+   "was": 18093,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_BELLEFIELD_BOILER_PLANT",
+   "value": 568,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_BELLEFIELD_BOILER_PLANT",
+   "value": 6047,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
