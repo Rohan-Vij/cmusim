@@ -153,8 +153,8 @@ export interface Streets {
   roads: { id: number; name: string; cls: string; width: number; lanes: [number, number]; path: XY[] }[];
   markings: Marking[];
   crosswalks: Crosswalk[];
-  /** closed loops and kerb drops (arc lengths in m) from pipeline/build_ground.py; see CurbRun in src/landscape/streets.ts */
-  curbs: { path: XY[]; closed?: boolean; drops?: [number, number, string][] }[];
+  /** closed loops, kerb drops and lawn-backed stretches (arc lengths in m) from pipeline/build_ground.py; see CurbRun in src/landscape/streets.ts */
+  curbs: { path: XY[]; closed?: boolean; drops?: [number, number, string][]; soft?: [number, number][] }[];
   fixtures: { type: 'manhole' | 'drain'; x: number; y: number; heading: number }[];
 }
 

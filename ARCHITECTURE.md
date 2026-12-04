@@ -22,6 +22,7 @@ data/overrides.json     → public/models/*.glb                                 
 - **Authoring** is the only hand-edited input. Hero buildings: one `blender/<slug>.blend` (git-ignored) per
   building, with re-runnable scripts in `blender/reference/<slug>/` and one manifest in `data/heroes/`.
   Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
+  Street sidewalk widths and tree lawns per street side: `data/sidewalks.json`.
   Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
   Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`.
   Parking lots (which lots get cars, their stall layout, occupancy, measured rows, garage roof decks): `data/parking.json`.
@@ -247,7 +248,15 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   the scene's sun / moon, sky and ground colours and fogged like the rest. `?plume=0` leaves it out.
 - `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain. Curbs are
-  continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways) with flared ramps.
+  continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways, `soft` where a tree lawn is
+  behind the kerb: a short steep back instead of the slope up to a sidewalk) with flared ramps.
+- Street sidewalks are ground classes, not meshes: `pipeline/sidewalks.py` (called by `build_ground.py`) walks every
+  kerb run in 1 m stations, matches each to its street and side, and lays a band of that side's width behind its
+  tree lawn (`data/sidewalks.json`, imagery-checked per street; presence from OSM sidewalk ways and tags), paved
+  through driveways, short gaps and corner returns, with crosswalk landings. It replaces the OSM sidewalk ways it
+  covers and cuts paths back to its edge. Each straight stretch carries the kerb direction, and the `sidewalk` /
+  `path` classes are scored square across every 1.5 m (`src/groundcover.ts`), so the joints follow the walk. Kerbs
+  next to hand-landscaped surfaces are left to the spec. streets.json `sidewalks` lists the bands.
 - `src/landscape/util.ts`: shared geometry helpers (rings, hashing, ground sampling, 64 m tiling).
 
 Rendering

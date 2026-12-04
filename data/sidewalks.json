@@ -1,0 +1,39 @@
+{
+  "_doc": "Street sidewalk profiles for pipeline/sidewalks.py (run build_ground.py after editing). Per street side the sidewalk is a band `width` m wide behind a tree lawn of `lawn` m (0 = the sidewalk meets the kerb). `streets`: by OSM name, a street-wide width / lawn plus per-side entries (north / south / east / west: the side of the street the sidewalk is on); a side entry may say `present`: false (no sidewalk there whatever OSM maps). `defaults`: per OSM highway class, for streets and sides not listed. `overrides`: near a point (`radius` m, optional `name` and `side`): `width` / `lawn`, or `present` true / false. Presence otherwise comes from OSM (separately mapped sidewalks, sidewalk tags). Streets inside hand-landscaped areas (data/landscape) keep the spec's own sidewalks. Widths: Google satellite (measured across, ~0.25 m) and Street View (eyeballed, ~0.5 m), surveyed 2026-12-03 at the points in `survey`.",
+  "defaults": {
+    "trunk": { "width": 2.0, "lawn": 0 },
+    "primary": { "width": 2.25, "lawn": 0 },
+    "secondary": { "width": 2.0, "lawn": 0 },
+    "tertiary": { "width": 1.8, "lawn": 0 },
+    "residential": { "width": 1.6, "lawn": 0 },
+    "unclassified": { "width": 1.6, "lawn": 0 },
+    "living_street": { "width": 1.6, "lawn": 0 },
+    "default": { "width": 1.8, "lawn": 0 }
+  },
+  "streets": {
+    "Fifth Avenue": { "north": { "width": 1.75, "lawn": 0 }, "south": { "width": 1.75, "lawn": 0 } },
+    "Morewood Avenue": { "east": { "width": 1.75, "lawn": 0 }, "west": { "width": 2.0, "lawn": 0 } },
+    "Forbes Avenue": { "north": { "width": 2.25, "lawn": 0 }, "south": { "width": 2.5, "lawn": 0 } },
+    "South Craig Street": { "west": { "width": 4.0, "lawn": 0 }, "east": { "width": 3.75, "lawn": 0 } },
+    "Margaret Morrison Street": { "north": { "width": 2.0, "lawn": 0 }, "south": { "width": 1.75, "lawn": 0 } },
+    "Tech Street": { "east": { "width": 2.0, "lawn": 0 }, "west": { "width": 1.75, "lawn": 0 } },
+    "Frew Street": { "north": { "width": 2.5, "lawn": 0 }, "south": { "present": false } },
+    "Schenley Drive": { "width": 1.8, "lawn": 0, "south": { "width": 1.8, "lawn": 2.75 } },
+    "Henry Street": { "north": { "width": 2.0, "lawn": 0 }, "south": { "width": 1.5, "lawn": 0 } },
+    "Filmore Street": { "width": 1.75, "lawn": 0 }
+  },
+  "overrides": [
+    { "near": [430, -80], "radius": 35, "name": "Forbes Avenue", "side": "north", "lawn": 3.0, "width": 3.5,
+      "note": "TCS Hall frontage: ornamental-grass bed with boulders and street trees between kerb and walk" }
+  ],
+  "survey": [
+    "Fifth Ave (60, 258) N 1.5 / S 2.5 (WQED plaza), (200, 266) N 1.75-2 / S 1.5; no tree lawn; Street View Sep 2026",
+    "Morewood Ave (262, 200) E 1.5-1.75 / W ~2.5 (forecourt); no tree lawn; Street View Sep 2023",
+    "Forbes Ave (330, -62) N 2-2.25 / S 2.5-3 with planted beds in places, (430, -90) N 3-3.5 m bed + 3.5 walk / S 2.25; Street View Nov 2024",
+    "S Craig St (-290, 10) W 1.5 brick band + 2.5 / E 1.5 + 3.5, (-285, 120) W 4.25 / E 3.75 with tree pits; drawn as one concrete band; Street View Sep 2026",
+    "Margaret Morrison St (370, -358) N 2.5-3 / S none at a driveway island, (440, -388) N 2 / S 1.75-2; Street View Nov 2024",
+    "Tech St (315, -440) E 2 / W 1.75; Frew St (-50, -403) N 2.5 / S none (bike lane, park slope), (150, -468) N 2.5-3 / S none (wall)",
+    "Schenley Dr (-150, -560) S 2.5-3 m grass + 1.75-2 walk / N none at the Phipps lawn circle; Henry St (-200, 155) N 2 / S 1.5; Filmore St 1.5-2 both sides",
+    "Not surveyed (defaults): S Neville St, Winthrop St, Devon Rd, Beeler St, N Craig St, Panther Hollow Rd and the other residential streets"
+  ]
+}

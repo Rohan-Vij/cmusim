@@ -67,8 +67,11 @@ export const GROUND_CLASSES: Record<string, ClassDef> = {
   parking: { colour: '#55575b', pattern: 'asphalt', rough: 0.95 },
   pitch: { colour: '#5b8f4b', pattern: 'grass', stripes: 5, blade: 0.06, natural: true },
   road: { colour: '#4f5155', pattern: 'asphalt', rough: 0.95 },
-  sidewalk: { colour: '#c5c0b6', pattern: 'slabs', unit: [1.5, 1.5], joint: '#8c877e', vary: 0.06 },
-  path: { colour: '#c9c2b4', pattern: 'slabs', unit: [1.5, 1.5], joint: '#908a80', vary: 0.06 },
+  // street sidewalks and campus walks: poured concrete scored square across the walk every 1.5 m (the pipeline gives
+  // each straight stretch the walk's own direction as its angle), no lengthwise joints: their lateral phase would not
+  // follow the walk's edges
+  sidewalk: { colour: '#c5c0b6', pattern: 'slabs', unit: [1.5, 1000], joint: '#8c877e', vary: 0.06 },
+  path: { colour: '#c9c2b4', pattern: 'slabs', unit: [1.5, 1000], joint: '#908a80', vary: 0.06 },
   steps: { colour: '#b8afa1', pattern: 'slabs', unit: [2.0, 0.35], joint: '#7e776c' },
   // hand-authored landscape surfaces
   lawn: { colour: '#6f9f49', pattern: 'grass', stripes: 2.2, blade: 0.12, natural: true },

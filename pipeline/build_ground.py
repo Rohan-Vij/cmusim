@@ -15,7 +15,11 @@ Outputs
                    "drops": [[s0, s1, "crosswalk" | "driveway"], ...] arc-length intervals (m) where the kerb
                    is dropped flush (curb ramp at a crosswalk, apron at a driveway mouth). Crosswalk drops
                    also get a tactile warning pad (ground class "tactile") behind the kerb unless a
-                   landscape spec already has one there.
+                   landscape spec already has one there. "soft": [[s0, s1], ...] stretches with a tree lawn (or
+                   no paving) right behind the kerb (pipeline/sidewalks.py), where the kerb's back is short and steep.
+     "sidewalks":  [{"street", "side", "lawn", "width", "src", "path"}]   the structured street sidewalks
+                   (pipeline/sidewalks.py, data/sidewalks.json): `path` is the kerb line (roadway on its left), the
+                   sidewalk a band from `lawn` to `lawn + width` m to its right. Drawn as ground class "sidewalk".
      "fixtures":   [{"type": "manhole" | "drain", "x", "y", "heading"}]
 
 Carriageway widths come from OSM width/lanes/cycleway/parking tags. Area specs
@@ -39,6 +43,7 @@ from shapely.geometry.polygon import orient
 from shapely.ops import substring, unary_union
 
 import rasters
+import sidewalks
 from config import OUT, ROOT, aoi_rect
 from osm import OsmData, parse_length, polygons_of
 
@@ -97,21 +102,6 @@ def principal_angle(geom):
         if d > best:
             best, ang = d, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
     return round(ang % 180, 1)
-
-
-def heading_runs(coords, tol=25.0):
-    """Split a polyline into runs whose segments stay within `tol` degrees of the run's first segment."""
-    runs, cur, h0 = [], [coords[0]], None
-    for a, b in zip(coords, coords[1:]):
-        h = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        if h0 is not None and abs((h - h0 + 180) % 360 - 180) > tol:
-            runs.append(cur)
-            cur, h0 = [a], None
-        if h0 is None:
-            h0 = h
-        cur.append(b)
-    runs.append(cur)
-    return [(r, h % 180) for r, h in ((r, math.degrees(math.atan2(r[-1][1] - r[0][1], r[-1][0] - r[0][0]))) for r in runs) if len(r) >= 2]
 
 
 # ------------------------------------------------------------------------------------- road profiles
@@ -564,7 +554,8 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
         "curbs": curbs,   # suppression zones already cut them
         "fixtures": [f for f in fixtures if keep("fixtures", Point(f["x"], f["y"]))],
     }
-    return out, carriage, pads, major_carriage
+    ctx = {"major": major, "roads": roads, "crosswalks": crosswalks, "buildings": buildings}
+    return out, carriage, pads, major_carriage, ctx
 
 
 def main():
@@ -586,9 +577,14 @@ def main():
             feats.append(f)
 
     overrides, suppress, tactile_specs = load_street_specs()
-    streets, carriage, pads, kerbed = build_streets(osm, clip, overrides, suppress, tactile_specs)
+    streets, carriage, pads, kerbed, ctx = build_streets(osm, clip, overrides, suppress, tactile_specs)
     shapely.prepare(kerbed)
     add("road", carriage, 0)
+    # structured street sidewalks along the kerbs (pipeline/sidewalks.py); the OSM footways they replace are dropped
+    sw = sidewalks.build(osm, streets["curbs"], ctx["major"], ctx["roads"], ctx["crosswalks"], kerbed, ctx["buildings"], clip)
+    for poly, ang in sw.pieces:
+        add("sidewalk", poly, ang)
+    streets["sidewalks"] = sw.model
     for pad, ang in pads:
         add("tactile", pad, ang)
 
@@ -617,8 +613,8 @@ def main():
             if lcls == "road":
                 add(lcls, line.buffer(width / 2, cap_style="flat", join_style="round"), 0)
                 continue
-            for run, ang in heading_runs(list(line.coords)):
-                g = LineString(run).buffer(width / 2, cap_style="round", join_style="round")
+            parts = [line] if crossing or lcls == "steps" else sw.leftover(line)
+            for g, ang in [pc for part in parts for pc in sidewalks.path_pieces(part, width)]:
                 # paths and sidewalks stop at the kerb line: the carriageway (and its crosswalk paint)
                 # runs right up to the curb instead of paving spilling past it into the road. A footway
                 # mapped partly inside the carriageway (OSM offset) is a sidewalk along the kerb: it keeps
@@ -629,6 +625,7 @@ def main():
                         band = local.buffer(width + 0.5).difference(local)
                         g = g.union(g.buffer(width).intersection(band))
                     g = g.difference(kerbed)
+                g = sw.cut(g)   # paths join the street sidewalk at its edge
                 add(lcls, g, ang)
     for r in osm.rels.values():
         t = r.get("tags", {})
@@ -649,6 +646,7 @@ def main():
     kerb_m = sum(LineString(c["path"]).length for c in streets["curbs"])
     print(f"streets: {len(streets['roads'])} roads, {len(streets['markings'])} markings, {len(streets['crosswalks'])} crosswalks, "
           f"{len(streets['curbs'])} curbs ({kerb_m:.0f} m, {n_drops} drops, {len(pads)} tactile pads), {len(streets['fixtures'])} fixtures")
+    print(f"sidewalks: {sw.stats}")
     for r in streets["roads"]:
         if r["name"] and "override" in r:
             print(f"  road override [{r['override']}]: {r['name']} way {r['id']} width {r['width']}")
