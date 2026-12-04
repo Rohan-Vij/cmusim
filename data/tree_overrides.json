@@ -1406,6 +1406,81 @@
    "id": "t2095",
    "remove": true,
    "note": "hero clash with forbes_beeler_apartments (auto --fix): crown-deep: solid geometry 1.3 m into the 1.7 m crown (nearest 0.4 m from the trunk, at 2-10 m) - not a real tree: a narrow (r 1.2-1.5 m) lidar cluster standing on the Forbes bar S wall line (y -76..-81, the face runs y -71.3..-79.9 over x 428-518), where the 2024 lidar sees the finished building; the returns are the bar facade and its glazed oriels, and the real Forbes Ave street trees stand at the curb ~15 m further S"
+  },
+  {
+   "id": "t11",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.8 m into the 2.8 m crown (nearest 0.0 m from the trunk, at 2-4 m)"
+  },
+  {
+   "id": "t1768",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-covered: hero geometry 4.9 m above the trunk base, tree 6.3 m tall; crown-deep: solid geometry 2.9 m into the 2.9 m crown (nearest 0.0 m from the trunk, at 2-6 m)"
+  },
+  {
+   "id": "t1776",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-covered: hero geometry 4.9 m above the trunk base, tree 11.4 m tall; crown-deep: solid geometry 3.2 m into the 3.2 m crown (nearest 0.0 m from the trunk, at 3-11 m)"
+  },
+  {
+   "id": "t1782",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): crown-deep: solid geometry 1.3 m into the 1.7 m crown (nearest 0.3 m from the trunk, at 4-18 m)"
+  },
+  {
+   "id": "t1788",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.17 m trunk radius below the fork; crown-deep: solid geometry 1.5 m into the 2.5 m crown (nearest 1.0 m from the trunk, at 3-12 m)"
+  },
+  {
+   "id": "t1817",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.6 m into the 3.7 m crown (nearest 0.1 m from the trunk, at 4-13 m)"
+  },
+  {
+   "id": "t1825",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.20 m trunk radius below the fork; crown-deep: solid geometry 2.9 m into the 2.9 m crown (nearest 0.1 m from the trunk, at 7-24 m)"
+  },
+  {
+   "id": "t1834",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.2 m into the 3.2 m crown (nearest 0.1 m from the trunk, at 2-7 m)"
+  },
+  {
+   "id": "t1857",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 10.5 m into the 10.5 m crown (nearest 0.1 m from the trunk, at 4-16 m)"
+  },
+  {
+   "id": "t1932",
+   "remove": true,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): trunk-covered: hero geometry 13.7 m above the trunk base, tree 24.4 m tall; crown-deep: solid geometry 2.8 m into the 2.8 m crown (nearest 0.0 m from the trunk, at 14-15 m)"
+  },
+  {
+   "id": "t1944",
+   "r": 4.5,
+   "note": "hero clash with bellefield_boiler_plant (auto --fix): crown-graze: solid geometry 0.9 m into the 6.5 m crown (nearest 5.6 m from the trunk, at 5-5 m); crown shrunk"
+  },
+  {
+   "id": "t858",
+   "remove": true,
+   "note": "hero clash with central_catholic (auto --fix): crown-deep: solid geometry 0.5 m into the 1.3 m crown (nearest 0.8 m from the trunk, at 3-13 m)"
+  },
+  {
+   "id": "t873",
+   "remove": true,
+   "note": "hero clash with central_catholic (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.0 m into the 1.6 m crown (nearest 0.5 m from the trunk, at 2-7 m)"
+  },
+  {
+   "id": "t876",
+   "remove": true,
+   "note": "hero clash with central_catholic (auto --fix): crown-deep: solid geometry 1.0 m into the 1.5 m crown (nearest 0.4 m from the trunk, at 5-20 m)"
+  },
+  {
+   "id": "t877",
+   "remove": true,
+   "note": "hero clash with central_catholic (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 2-9 m)"
   }
  ]
 }
