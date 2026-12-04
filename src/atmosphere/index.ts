@@ -20,9 +20,7 @@ export type { WeatherMode };
  * Owns: sky dome / clouds, scene.fog, precipitation particles, lightning, weather UI, live weather sync.
  * Does NOT own lights or post-processing (src/render/pipeline.ts reads env for those).
  *
- * URL params: ?time=HH:MM  ?date=YYYY-MM-DD  ?timescale=N  ?weather=<mode>  ?live=0|1
- * With none of them the scene opens at dusk (DEFAULT_DUSK_EL) under a clear sky, clock stopped; ?live=1 follows the
- * real clock and the live Pittsburgh weather instead. The weather panel (T) changes either.
+ * URL params: ?time=HH:MM  ?date=YYYY-MM-DD  ?timescale=N  ?weather=<mode>  ?live=0
  */
 export interface AtmosphereOptions {
   scene: THREE.Scene;
@@ -34,18 +32,6 @@ export interface AtmosphereOptions {
 }
 
 const LIVE_REFRESH_MS = 10 * 60 * 1000;
-/** the default scene: the sun this far below the horizon (deg) on today's evening, when the window lights are on */
-const DEFAULT_DUSK_EL = -4;
-
-/** Today's (New York) evening moment when the sun sinks to `el` degrees; 18:00 if it never does. */
-function duskMs(lat: number, lon: number, el: number, now = Date.now()): number {
-  const w = nyWallClock(now), pos = { azimuth: 0, elevation: 0 } as SkyPos;
-  for (let min = 14 * 60; min <= 22 * 60; min++) {
-    const ms = nyToUtc(w.y, w.mo, w.d, Math.floor(min / 60), min % 60);
-    if (sunPosition(ms, lat, lon, pos).elevation <= el) return ms;
-  }
-  return nyToUtc(w.y, w.mo, w.d, 18, 0);
-}
 const TRANSITION_TAU = 2.0; // s; ~95 % of a weather change happens within 6 s
 const PREVAILING_WIND_FROM = 250; // Pittsburgh: WSW
 /** sky radiance (luminance) → hemisphere-light intensity */
@@ -165,21 +151,8 @@ export class Atmosphere {
       this.timeScale = Number(scale) || 0;
     }
     const w = p.get('weather');
-    // no time / weather in the URL: dusk, clear, clock stopped (?live=1 for the real clock and weather)
-    const dusk = !time && !date && scale == null && !p.has('weather') && !p.has('live');
-    if (dusk) {
-      this.simMs = duskMs(this.lat, this.lon, DEFAULT_DUSK_EL);
-      this.realClock = false;
-      this.timeScale = 0;
-    }
-    this.live = !dusk && p.get('live') !== '0' && !isMode(w);
+    this.live = p.get('live') !== '0' && !isMode(w);
     if (isMode(w)) this.applyMode(w, true);
-    else if (dusk) {
-      // clear with no puffs at all (the Clear preset keeps a few small cumulus); the high cirrus catches the dusk
-      this.applyMode('clear', true);
-      this.tgt.cover = 0;
-      this.snap(0, 0);
-    }
     env.live = this.live;
 
     void import('./ui').then((m) => {
