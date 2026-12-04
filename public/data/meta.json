@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T13:03:05+00:00",
+  "generated": "2026-12-04T22:30:25+00:00",
   "origin": {
     "lat": 40.445,
     "lon": -79.9455
@@ -9,39 +9,39 @@
   "halfSize": 780.0,
   "aoi": {
     "center": [
-      150.0,
+      0.0,
       -250.0
     ],
     "half": [
-      450.0,
+      600.0,
       530.0
     ]
   },
   "lidar": "PA_17County_D24",
   "terrain": {
     "file": "terrain.u16d.bin",
-    "nx": 981,
+    "nx": 1281,
     "ny": 1141,
     "cell": 1.0,
-    "x0": -340.0,
+    "x0": -640.0,
     "y0": -820.0,
-    "min": -24.52203369140625,
+    "min": -31.325164794921875,
     "max": 53.579132080078125,
     "source": "USGS 3DEP PA_17County_D24 OPR DEM 0.5 m (2024), bilinear to 1 m",
-    "missingFraction": 0.005094159762927704,
+    "missingFraction": 0.003901148108846274,
     "patches": [
       "tepper_west_street_and_yard (246 nodes)",
       "tepper_west_plaza (144 nodes)",
       "cyert_ne_entry_landing (43 nodes)",
       "greek_house_27630242_court (402 nodes)",
       "greek_house_27630242_terrace (324 nodes)",
-      "rkm_forbes_terrace (2050 nodes)",
+      "rkm_forbes_terrace (2235 nodes)",
       "rkm_plaza (1006 nodes)",
       "rkm_neville_drive (875 nodes)"
     ],
     "encoding": "u16-delta",
     "scale": 0.01,
-    "offset": -24.52203369140625,
+    "offset": -31.325164794921875,
     "float32File": "terrain.bin"
   }
 }

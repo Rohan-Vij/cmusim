@@ -27,9 +27,10 @@ ORIGIN_LON = -79.9455
 # The main campus: Forbes Ave and the residence halls north of it, down to Hunt Library / CFA / Margaret Morrison,
 # west to the Hamerschlag-Roberts hillside, east past Gesling Stadium to the Hill dorms; south into Schenley Park
 # far enough to hold the whole buggy (Sweepstakes) course: Schenley Drive's lowest point is at y = -705, so the
-# south edge sits 75 m below it (data/race/NOTES.md). Was y -560 before Phase D (aoi_-300_-560_+600_+280).
-AOI_CENTER = (150.0, -250.0)
-AOI_HALF = (450.0, 530.0)
+# south edge sits 75 m below it (data/race/NOTES.md). Was y -560 before Phase D (aoi_-300_-560_+600_+280); west edge
+# x -300 until 2026-12-04, widened to x -600 for the Mellon Institute and the SEI on Fifth Ave (aoi_-300_-780_+600_+280).
+AOI_CENTER = (0.0, -250.0)
+AOI_HALF = (600.0, 530.0)
 AOI_MIN_X, AOI_MAX_X = AOI_CENTER[0] - AOI_HALF[0], AOI_CENTER[0] + AOI_HALF[0]
 AOI_MIN_Y, AOI_MAX_Y = AOI_CENTER[1] - AOI_HALF[1], AOI_CENTER[1] + AOI_HALF[1]
 # Largest distance from the origin to an AOI edge. Legacy name: the first AOI was +-250 m around the origin.

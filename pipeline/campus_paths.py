@@ -35,7 +35,7 @@ import shapely
 from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Polygon
 from shapely.ops import nearest_points, substring
 
-from config import ROOT
+from config import ROOT, aoi_rect
 from osm import parse_length
 from sidewalks import angled_pieces
 
@@ -362,6 +362,10 @@ def flights(osm, table, specs, buildings=None):
                 cx, cy = p[0] + ux * s, p[1] + uy * s
                 return [[round(cx + nx, 2), round(cy + ny, 2)], [round(cx - nx, 2), round(cy - ny, 2)]]
             item = {"id": f"osm{w['id']}_{k}", "bottom": cross(s0), "top": cross(s1), "risers": n, "material": "concrete"}
+            # a stair crossing the world's edge (AOI + 40 m terrain pad) has no ground under part of it: leave it out
+            x0, y0, x1, y1 = aoi_rect(40)
+            if any(not (x0 <= x <= x1 and y0 <= y <= y1) for x, y in item["bottom"] + item["top"]):
+                continue
             if buildings is not None:
                 quad = Polygon(item["bottom"] + item["top"][::-1])
                 if quad.intersection(buildings).area > 0.5 * quad.area:

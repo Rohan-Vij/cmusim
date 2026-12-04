@@ -57,11 +57,11 @@ data/overrides.json     → public/models/*.glb                                 
 
 One local frame everywhere: a transverse-Mercator projection centred on the Tepper Quad lawn
 (40.4450 N, 79.9455 W), in metres. The origin never moves. The area of interest (AOI) is a rectangle given as a
-centre + half-extents in `pipeline/config.py` (`AOI_CENTER`, `AOI_HALF`): today x −300…+600, y −780…+280, the main
+centre + half-extents in `pipeline/config.py` (`AOI_CENTER`, `AOI_HALF`): today x −600…+600, y −780…+280, the main
 campus from Forbes Ave and the Morewood/Fifth residence halls down to Hunt Library, CFA and Margaret Morrison,
-east past Gesling Stadium to the Hill dorms, and south into Schenley Park around Flagstaff Hill far enough to hold
+west along Fifth Ave past the SEI and the Mellon Institute, east past Gesling Stadium to the Hill dorms, and south into Schenley Park around Flagstaff Hill far enough to hold
 the whole buggy course (Schenley Dr bottoms out at y −705; `data/race/NOTES.md`). The terrain grid adds
-`rasters.PAD` (40 m) on every side. Lidar comes from USGS tiles 17TNE589476, 17TNE589477, 17TNE590476 and
+`rasters.PAD` (40 m) on every side. Lidar comes from USGS tiles 17TNE588476, 17TNE588477, 17TNE589476, 17TNE589477, 17TNE590476 and
 17TNE590477 (`fetch_lidar.py` downloads the tiles the AOI touches). AOI-dependent
 caches live in `data/raw/<AOI tag>/` (`config.RAW_AOI`), so checkouts on different AOIs share one `data/raw`.
 Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.json` (landscape specs refer to them).

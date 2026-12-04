@@ -1488,6 +1488,11 @@
    {
     "id": "t279",
     "note": "hero clash (pipeline/tree_hero_clash.py) with Purnell Center for the Arts: crown-deep (solid geometry 0.8 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 4-15 m)) - lidar top 0.5 m outside the modelled outline, 1.8 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.6 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+   },
+   {
+    "id": "t318",
+    "r": 2.3,
+    "note": "hero clash with cohon_uc (auto --fix): crown-graze: solid geometry 0.7 m into the 3.8 m crown (nearest 3.1 m from the trunk, at 3-11 m); crown shrunk"
    }
   ],
   "add": []
