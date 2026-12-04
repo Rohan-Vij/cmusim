@@ -22,7 +22,11 @@ import './touch.css';
  *   swing  BOOST (Space), SWING (hold), ZIP
  *   drive  PUSH (W), BRAKE (Space), REVERSE (S), GET OUT (E); the stick only steers (BUGGY VIEW, C, is in the menu)
  *   race   STRIDE (W, tap on the beats), HAND-OFF (F, lights up in the green), BRAKE (Space); the stick only steers
- *   spray  SPRAY (hold), JUMP, CAN (P: put it away); the colours and nozzles on the Fence panel are tappable
+ *   spray  SPRAY (hold; drag on it to aim, at half the look speed), COLOUR (opens the tray: the Fence panel's palette,
+ *          custom colour and nozzles), JUMP, DONE (P: put the can away). A finger put down on the Fence (right of the
+ *          stick's share) paints where it touches and follows the finger, without turning the camera; a ring on the
+ *          surface (projected from the tool's hit) shows where the paint lands, in the paint colour
+ *   walk near the Fence: CAN (P) takes the can out
  * The menu (top right) holds the rest: map (M), view (V), weather (T), race lobby (R), buggy (B), spray can (P),
  * run lock, look speed, full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
  */
@@ -50,7 +54,14 @@ export interface TouchDeps {
   rig?: { mode: string; zoom(f: number): void } | null;
   buggies: { driving: unknown; exitLock: unknown; buggies: readonly unknown[]; nearest(): unknown };
   race: { controller: { phase: string; manualPush: boolean } };
-  fence: { tool: { equipped: boolean } };
+  fence: {
+    tool: {
+      equipped: boolean; spraying: boolean; color: number; readonly radiusM: number;
+      hit: { point: THREE.Vector3 } | null; aimNdc: THREE.Vector2 | null;
+      setSpraying(on: boolean): void; probe(ndc: THREE.Vector2): unknown;
+    };
+    near(): boolean;
+  };
   /** a line on the loading screen */
   log(tag: string, text: string): void;
   /** the tag tool (G) is in this build */
@@ -93,16 +104,17 @@ const BUTTONS: Btn[] = [
   { id: 'stride', label: 'STRIDE', cap: 'W', code: 'KeyW', primary: true },
   { id: 'handoff', label: 'HAND-OFF', cap: 'F', code: 'KeyF' },
   { id: 'can', label: 'CAN', cap: 'P', code: 'KeyP' },
+  { id: 'paint', label: 'COLOUR', cap: 'nozzle' },
 ];
 
 /** per mode: button id → [x, y, size] (centre from the bottom-right corner, px at scale 1) and a label override */
 const LAYOUT: Record<Mode, Record<string, [number, number, number, string?]>> = {
-  walk: { jump: [62, 62, 88], swing: [166, 50, 68], zip: [150, 140, 56], fly: [54, 168, 54], use: [150, 222, 58] },
+  walk: { jump: [62, 62, 88], swing: [166, 50, 68], zip: [150, 140, 56], fly: [54, 168, 54], use: [150, 222, 58], can: [150, 300, 58] },
   fly: { up: [62, 62, 88], down: [166, 50, 68], fast: [150, 140, 56], fly: [54, 168, 54, 'LAND'] },
   swing: { jump: [62, 62, 88, 'BOOST'], swing: [166, 50, 68], zip: [150, 140, 56] },
   drive: { push: [62, 62, 88], brake: [166, 50, 68], rev: [150, 140, 56], use: [54, 168, 54, 'GET OUT'] },
   race: { stride: [66, 66, 104], handoff: [150, 150, 80], brake: [186, 48, 70] },
-  spray: { swing: [62, 62, 88, 'SPRAY'], jump: [166, 50, 68], can: [54, 168, 54] },
+  spray: { swing: [66, 66, 104, 'SPRAY'], paint: [166, 50, 70], jump: [150, 150, 56], can: [54, 180, 60, 'DONE'] },
 };
 
 /** menu items: [id, label, key] (the key is sent as a tap) */
@@ -154,7 +166,12 @@ function virtualLock(c: LockControls) {
   };
 }
 
-type Role = { kind: 'stick' } | { kind: 'look'; x: number; y: number } | { kind: 'btn'; id: string; x: number; y: number } | { kind: 'menu' };
+type Role = { kind: 'stick' } | { kind: 'look'; x: number; y: number } | { kind: 'btn'; id: string; x: number; y: number } | { kind: 'menu' }
+  | { kind: 'paint' } | { kind: 'tray' };
+/** a drag on SPRAY aims at this share of the look speed: paint wants a finer hand than turning around */
+const SPRAY_LOOK = 0.5;
+const _ndc = new THREE.Vector2();
+const _v = new THREE.Vector3();
 
 export function installTouch(d: TouchDeps): TouchControls {
   const { player, camera } = d;
@@ -188,7 +205,13 @@ export function installTouch(d: TouchDeps): TouchControls {
   menu.hidden = true;
   menu.innerHTML = MENU.map(([id, label, code]) =>
     `<div class="t-item" data-m="${id}"><span class="t-l">${label}</span><span class="t-cap">${code ? code.replace(/^Key/, '') : ''}</span></div>`).join('');
-  root.append(menuBtn, menu);
+  // the spray reticle: a ring where the paint lands (or a dashed one at the aim, with a tip, off the Fence)
+  const aim = document.createElement('div');
+  aim.className = 't-aim';
+  aim.hidden = true;
+  aim.innerHTML = '<span class="t-aim-tip">aim at the Fence, within reach</span>';
+  const tip = aim.firstElementChild as HTMLElement;
+  root.append(menuBtn, menu, aim);
   document.body.appendChild(root);
   const item = (id: string) => menu.querySelector<HTMLElement>(`[data-m="${id}"]`)!;
   const fullscreen = !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
@@ -219,6 +242,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     if (b.code) key(b.code, true);
     if (b.mouse != null) mouse(b.mouse, true);
     if (id === 'fast') { ctl.runLock = !ctl.runLock; lsSet(LS_RUN, ctl.runLock ? '1' : '0'); syncMenu(); }
+    if (id === 'paint') showTray(!trayOpen());
   };
   const release = (id: string) => {
     const n = (held.get(id) ?? 0) - 1;
@@ -228,11 +252,35 @@ export function installTouch(d: TouchDeps): TouchControls {
     el.classList.remove('down');
     if (b.code) key(b.code, false);
     if (b.mouse != null) mouse(b.mouse, false);
+    if (id === 'swing' && painting != null) tool.setSpraying(true); // a finger still paints on the Fence
     if (!LAYOUT[mode][id]) el.hidden = true; // kept through a mode change while held (layout below)
   };
 
-  const look = (dx: number, dy: number) => {
-    const k = LOOK_SPEED[ctl.look] / Math.max(320, Math.min(innerWidth, innerHeight));
+  // ---- the spray can: paint where a finger touches the Fence; the colour tray is the Fence panel
+  const tool = d.fence.tool;
+  /** the finger painting on the Fence (pointer id), if any */
+  let painting: number | null = null;
+  const toNdc = (x: number, y: number, out: THREE.Vector2) => out.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  const tray = () => document.getElementById('fence-panel');
+  const trayOpen = () => !!tray()?.classList.contains('open');
+  function showTray(on: boolean) {
+    tray()?.classList.toggle('open', on);
+    els.get('paint')!.classList.toggle('lit', on);
+  }
+  // picking a colour closes the tray (a nozzle doesn't: pick both in one go); the custom colour closes it when chosen
+  const onTrayClick = (e: Event) => { if ((e.target as HTMLElement).closest?.('#fence-panel .sw')) showTray(false); };
+  const onTrayChange = (e: Event) => { if ((e.target as HTMLElement).closest?.('#fence-panel')) showTray(false); };
+  document.addEventListener('click', onTrayClick, true); // capture: the swatches stop their clicks' propagation
+  document.addEventListener('change', onTrayChange);
+  function endPaint() {
+    if (painting == null) return;
+    painting = null;
+    tool.aimNdc = null;
+    tool.setSpraying(held.has('swing'));
+  }
+
+  const look = (dx: number, dy: number, f = 1) => {
+    const k = (f * LOOK_SPEED[ctl.look]) / Math.max(320, Math.min(innerWidth, innerHeight));
     _euler.setFromQuaternion(camera.quaternion, 'YXZ');
     _euler.y -= dx * k;
     _euler.x = Math.min(HALF_PI, Math.max(-HALF_PI, _euler.x - dy * k));
@@ -248,6 +296,8 @@ export function installTouch(d: TouchDeps): TouchControls {
     e.preventDefault(); // no compatibility mouse events (they would fire the web swing) and no text selection
     const t = e.target as HTMLElement;
     if (!menu.hidden && !t.closest('.t-menu, .t-menu-btn')) { showMenu(false); return; }
+    // a tap beside the open colour tray closes it (and does nothing else: no stray spray or turn)
+    if (trayOpen() && !t.closest('[data-b=paint]')) { roles.set(e.pointerId, { kind: 'tray' }); showTray(false); return; }
     const m = t.closest<HTMLElement>('[data-m]');
     if (m) {
       roles.set(e.pointerId, { kind: 'menu' });
@@ -260,6 +310,14 @@ export function installTouch(d: TouchDeps): TouchControls {
     if (b && !b.hidden) {
       roles.set(e.pointerId, { kind: 'btn', id: b.dataset.b!, x: e.clientX, y: e.clientY });
       press(b.dataset.b!);
+      return;
+    }
+    // spray mode: a finger put down on the Fence within reach paints there (and keeps painting where it moves)
+    if (mode === 'spray' && tool.equipped && painting == null && e.clientX >= innerWidth * STICK_SHARE && tool.probe(toNdc(e.clientX, e.clientY, _ndc))) {
+      roles.set(e.pointerId, { kind: 'paint' });
+      painting = e.pointerId;
+      tool.aimNdc = (tool.aimNdc ?? new THREE.Vector2()).copy(_ndc);
+      tool.setSpraying(true);
       return;
     }
     if (e.clientX < innerWidth * STICK_SHARE && !stick.active) {
@@ -276,10 +334,11 @@ export function installTouch(d: TouchDeps): TouchControls {
     if (!r) return;
     e.preventDefault();
     if (r.kind === 'stick') { stick.move(e.clientX, e.clientY); return; }
-    if (r.kind === 'menu') return;
+    if (r.kind === 'menu' || r.kind === 'tray') return;
+    if (r.kind === 'paint') { if (tool.aimNdc) toNdc(e.clientX, e.clientY, tool.aimNdc); return; }
     const dx = e.clientX - r.x, dy = e.clientY - r.y;
     r.x = e.clientX; r.y = e.clientY;
-    if (r.kind === 'btn') { if (btns.get(r.id)?.look) look(dx, dy); return; }
+    if (r.kind === 'btn') { if (btns.get(r.id)?.look) look(dx, dy, mode === 'spray' ? SPRAY_LOOK : 1); return; }
     const p = spread();
     if (p && pinch) {
       if (d.rig?.mode === 'third') d.rig.zoom(pinch / p);
@@ -295,10 +354,12 @@ export function installTouch(d: TouchDeps): TouchControls {
     roles.delete(e.pointerId);
     if (r.kind === 'stick') stick.end();
     else if (r.kind === 'btn') release(r.id);
+    else if (r.kind === 'paint') endPaint();
     pinch = spread();
   };
 
   const releaseAll = () => {
+    endPaint();
     for (const [id, r] of roles) { if (r.kind === 'btn') release(r.id); roles.delete(id); }
     for (const id of [...held.keys()]) { held.set(id, 1); release(id); }
     stick.end();
@@ -345,6 +406,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     told = true;
     d.log('touch', 'left thumb: move (past the ring: run) | right side: drag to look, pinch to zoom');
     d.log('touch', 'JUMP, SWING (hold, drag to aim), ZIP, FLY, GET IN near a buggy | menu: map, view, weather, race, buggy');
+    d.log('touch', 'spray can (CAN by the Fence, or the menu): touch the Fence to paint, or hold SPRAY and drag | COLOUR: palette, nozzle | DONE');
   };
   const obs = status ? new MutationObserver(retext) : null;
   if (status) obs!.observe(status, { childList: true, characterData: true, subtree: true });
@@ -404,6 +466,7 @@ export function installTouch(d: TouchDeps): TouchControls {
       el.querySelector('.t-l')!.textContent = p[3] ?? btns.get(id)!.label;
     }
     stick.axis = m === 'drive' || m === 'race' ? 'x' : 'xy';
+    if (m !== 'spray') { showTray(false); endPaint(); aim.hidden = true; }
     root.dataset.mode = m;
     document.documentElement.dataset.touchMode = m;
     laidOut = m;
@@ -425,6 +488,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     writeStick();
     // HAND-OFF follows the prompt every frame: the green third lasts a fraction of a second at speed
     if (mode === 'race') els.get('handoff')!.dataset.st = document.getElementById('race-ho')?.dataset.st ?? '';
+    if (mode === 'spray') sprayFrame();
     const now = performance.now();
     if (now < ctxAt) return;
     ctxAt = now + 100;
@@ -433,6 +497,7 @@ export function installTouch(d: TouchDeps): TouchControls {
       const near = d.buggies.buggies.length > 0 && !!d.buggies.nearest();
       const use = els.get('use')!;
       if (!held.has('use')) use.hidden = !near;
+      if (!held.has('can')) els.get('can')!.hidden = !d.fence.near();
     } else if (mode === 'race') {
       const rc = d.race.controller, manual = rc.manualPush;
       els.get('stride')!.classList.toggle('off', !manual || rc.phase !== 'racing');
@@ -440,8 +505,40 @@ export function installTouch(d: TouchDeps): TouchControls {
     }
   }
 
+  /** per frame in spray mode: the colour chip, and the reticle on the surface where the paint lands */
+  function sprayFrame() {
+    const hex = `#${tool.color.toString(16).padStart(6, '0')}`;
+    els.get('paint')!.style.setProperty('--paint', hex);
+    aim.hidden = false;
+    aim.style.setProperty('--paint', hex);
+    aim.classList.toggle('spraying', tool.spraying);
+    const hit = tool.hit;
+    aim.classList.toggle('off', !hit);
+    let x = innerWidth / 2, y = innerHeight / 2, size = 34;
+    if (hit) {
+      _v.copy(hit.point).project(camera);
+      x = ((_v.x + 1) / 2) * innerWidth;
+      y = ((1 - _v.y) / 2) * innerHeight;
+      // the nozzle footprint at that distance, never smaller than a fingertip ring
+      const fov = ((camera as THREE.PerspectiveCamera).fov ?? 70) * (Math.PI / 180);
+      const dist = Math.max(0.05, camera.getWorldPosition(_v).distanceTo(hit.point));
+      size = Math.min(160, Math.max(26, (tool.radiusM * innerHeight) / (dist * Math.tan(fov / 2))));
+    } else if (painting != null && tool.aimNdc) {
+      x = ((tool.aimNdc.x + 1) / 2) * innerWidth;
+      y = ((1 - tool.aimNdc.y) / 2) * innerHeight;
+    }
+    aim.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    if (!hit) { // the tip stays on screen near the edges
+      const half = tip.offsetWidth / 2 + 8;
+      tip.style.marginLeft = `${(Math.min(innerWidth - half, Math.max(half, x)) - x).toFixed(0)}px`;
+    }
+    aim.style.setProperty('--d', `${size.toFixed(1)}px`);
+  }
+
   function dispose() {
     releaseAll();
+    document.removeEventListener('click', onTrayClick, true);
+    document.removeEventListener('change', onTrayChange);
     obs?.disconnect();
     document.removeEventListener('gesturestart', onGesture);
     removeEventListener('contextmenu', onContext);

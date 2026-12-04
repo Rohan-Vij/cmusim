@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { costumeFor, LocalAvatar, createAvatar, preloadAvatar } from '../avatar';
+import { costumeFor, LocalAvatar, createAvatar, preloadAvatar, type Avatar } from '../avatar';
 import type { Multiplayer } from '../net';
 import type { AvatarInstance } from '../avatar/types';
 import type { Player } from '../player';
@@ -32,6 +32,8 @@ export interface Social {
   setSendAnim(fn: ((s: PlayerState) => string | null) | null): void;
   /** Map a received animation id to an avatar clip ('drive-comet' → 'drive'); the first decoder that answers wins. */
   addAnimDecoder(fn: (anim: string) => string | null): void;
+  /** Called after each remote avatar's per-frame update with the animation id it received (the spray can in their hand). */
+  onRemoteAvatar(fn: (avatar: Avatar, anim: string) => void): void;
 }
 
 export async function startSocial(o: {
@@ -56,10 +58,11 @@ export async function startSocial(o: {
   const decoders: ((anim: string) => string | null)[] = [];
   const decode = (a: string) => { for (const d of decoders) { const r = d(a); if (r) return r; } return a; };
   // remote avatars play the decoded clip (feature anims carry data the avatar has no clip for)
+  const remoteHooks: ((avatar: Avatar, anim: string) => void)[] = [];
   const remoteAvatar = (opts: { name?: string; costume?: string }): AvatarInstance => {
     const av = createAvatar(opts);
     const update = av.update.bind(av);
-    av.update = (state, anim, dt) => update(state, decode(anim), dt);
+    av.update = (state, anim, dt) => { update(state, decode(anim), dt); for (const h of remoteHooks) h(av, anim); };
     return av;
   };
   let net: Multiplayer | null = null;
@@ -96,6 +99,7 @@ export async function startSocial(o: {
     },
     setSendAnim(fn) { sendAnim = fn; },
     addAnimDecoder(fn) { decoders.push(fn); },
+    onRemoteAvatar(fn) { remoteHooks.push(fn); },
     teleported() {
       me.rig.snap();
       me.avatar.faceHeading();

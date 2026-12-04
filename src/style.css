@@ -135,7 +135,7 @@ body:has(#fence-panel:not([hidden])) #buggy-toast { bottom: 170px; } /* above th
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 2px, rgba(0, 0, 0, 0) 2px 4px); }
 #mm-full .mmf-head { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px;
   padding: 8px max(16px, env(safe-area-inset-left, 0px)); background: var(--ui-bg-head);
-  border-bottom: 1px solid var(--ui-line); white-space: nowrap; overflow-x: auto; }
+  border-bottom: 1px solid var(--ui-line); white-space: nowrap; flex-wrap: wrap; } /* wraps, never scrolls close off screen */
 #mm-full .mmf-head b { color: var(--ui-hot); font-weight: 400; font-size: var(--ui-fs-lg); letter-spacing: 0.04em; text-shadow: 0 0 10px rgba(255, 43, 71, 0.5); }
 #mm-full .mmf-title { color: var(--ui-dim); }
 #mm-full .mmf-coords { color: var(--ui-key); }

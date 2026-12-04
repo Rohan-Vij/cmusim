@@ -27,7 +27,8 @@ import type { PlayerStateSource } from '../player/state';
  * without relocking (not a user activation); the pause screen underneath then asks for a click.
  *
  * Keys: M full map (Esc closes it), = / - zoom the minimap (the full map while open); on a touch screen the full map
- * pans with one finger and pinch-zooms with two, and a tap on the minimap opens it. The full map's header toggles
+ * pans with one finger and pinch-zooms with two, a tap on the minimap opens it, and the system back gesture closes it
+ * (opening it pushes a history entry; closing it otherwise takes that entry back). The full map's header toggles
  * north-up vs. rotate-with-player for the minimap (stored in localStorage).
  * ?nohud or ?nomap hides the minimap.
  */
@@ -249,6 +250,9 @@ export class Minimap {
   private hover: Hit | null = null;
   private selected: Hit | null = null;
   private lastVectorMs = 0;
+  /** openFull pushed a history entry (touch), so the back gesture closes the map */
+  private backEntry = false;
+  private ownBacks = 0;
   private settleTimer = 0;
   private readonly listeners: [EventTarget, string, EventListener][] = [];
 
@@ -274,7 +278,7 @@ export class Minimap {
         <button data-act="me" title="Centre on you">me</button>
         <button data-act="fit" title="Whole map">fit</button>
         <button data-act="rotate" title="Minimap orientation"></button>
-        <button data-act="close" title="Close (M / Esc)">close [M]</button></header>
+        <button data-act="close" title="Close (M / Esc)">close<span class="mmf-k"> [M]</span></button></header>
       <div class="mmf-tip" hidden></div>
       <div class="mmf-info" hidden></div>
       <footer class="mmf-foot">drag to pan | wheel or = / - to zoom | click a building | M or Esc to close</footer>`;
@@ -304,6 +308,11 @@ export class Minimap {
     this.on(this.fDyn, 'wheel', (e) => this.onWheel(e as WheelEvent), { passive: false });
     this.on(this.fDyn, 'dblclick', (e) => { const me = e as MouseEvent; this.zoomAt(me.clientX, me.clientY, 2); });
     this.on(this.canvas, 'click', () => this.openFull());
+    // touch: the system back gesture closes the full map (openFull pushes a history entry for it)
+    this.on(window, 'popstate', () => {
+      if (this.ownBacks) { this.ownBacks--; return; } // the history.back() of closeFull below
+      if (this.fullOpen && this.backEntry) { this.backEntry = false; this.closeFull(); }
+    });
 
     this.setPlayers(opts.players !== undefined ? opts.players : app.players ?? null);
     this.prepare();
@@ -356,6 +365,9 @@ export class Minimap {
     this.full.hidden = false;
     panels.set('map', true);
     if (this.opts.onFullMap) this.opts.onFullMap(true); else this.app.player.controls?.unlock?.();
+    if (document.documentElement.classList.contains('touch') && !this.backEntry) {
+      try { history.pushState({ ...(history.state ?? {}), cmusimMap: 1 }, ''); this.backEntry = true; } catch { /* history blocked */ }
+    }
     this.resizeFull();
     if (!this.viewSet) this.fit();
     this.fullDirty = this.dynDirty = true;
@@ -370,6 +382,8 @@ export class Minimap {
     this.setHover(null);
     this.drag = null;
     panels.set('map', false); // Esc (relock false): main.ts falls back to the pause screen if the lock is refused
+    // closed by a button or a key: take back the history entry the back gesture would have used
+    if (this.backEntry) { this.backEntry = false; try { this.ownBacks++; history.back(); } catch { this.ownBacks = 0; } }
     if (this.opts.onFullMap) this.opts.onFullMap(false); else if (relock) this.app.player.controls?.lock?.();
     this.forceDraw = true;
   }
@@ -1015,7 +1029,7 @@ export class Minimap {
   // ---------------------------------------------------------------- full map
 
   private syncRotateButton() {
-    this.rotBtn.textContent = this.rotate ? 'minimap: follow' : 'minimap: north up';
+    this.rotBtn.innerHTML = `<span class="mmf-long">minimap: </span>${this.rotate ? 'follow' : 'north up'}`;
     this.rotBtn.classList.toggle('on', this.rotate);
   }
 

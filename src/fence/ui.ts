@@ -37,7 +37,7 @@ const CSS = `
 #fence-panel .custom:focus-within { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 #fence-panel .custom input { position: absolute; inset: -6px; width: 34px; height: 34px; border: 0; padding: 0; cursor: pointer; background: none; }
 #fence-panel .sizes { display: flex; align-items: center; gap: 6px; padding-left: 8px; border-left: 1px solid var(--ui-sep); }
-#fence-panel .sz { border-radius: 50%; background: var(--ui-text); opacity: 0.4; cursor: pointer; }
+#fence-panel .sz { width: var(--d); height: var(--d); border-radius: 50%; background: var(--ui-text); opacity: 0.4; cursor: pointer; }
 #fence-panel .sz.on { opacity: 1; background: var(--ui-key); }
 #fence-panel .hint { color: var(--ui-muted); padding-left: 8px; border-left: 1px solid var(--ui-sep); white-space: nowrap; }
 #fence-panel .net { color: var(--ui-dim); }
@@ -71,6 +71,7 @@ export class SprayPanel {
     PALETTE.forEach((p, i) => {
       const b = document.createElement('button');
       b.className = 'sw';
+      b.dataset.i = String(i);
       b.title = `${p.name} (${i + 1})`;
       b.style.background = intToHex(p.c);
       b.innerHTML = `<small>${i + 1}</small>`;
@@ -92,8 +93,9 @@ export class SprayPanel {
     NOZZLES.forEach((n, i) => {
       const s = document.createElement('span');
       s.className = 'sz';
+      s.dataset.i = String(i);
       const px = 6 + i * 4;
-      s.style.width = s.style.height = `${px}px`;
+      s.style.setProperty('--d', `${px}px`);
       s.title = `${n.name} nozzle ([ / ])`;
       s.addEventListener('click', (e) => { e.stopPropagation(); this.onSize(i); });
       this.sizes.push(s);

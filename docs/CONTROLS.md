@@ -17,7 +17,7 @@ lobby, the full map, the tag box) is open, and come back when it closes. Switchi
 | Left thumb, anywhere on the left part of the screen | thumbstick: it centres under the thumb. Walk / fly / steer the web; pull past the ring to run |
 | Right side, drag | look (Menu > LOOK: slow, normal, fast) |
 | Right side, two fingers | pinch: third-person camera zoom |
-| Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building, close at the top right |
+| Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building; close at the top right (always on screen) or the system back gesture |
 | Weather button (top left) | the weather and time panel |
 | Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), RUN lock, LOOK speed, FULL SCREEN (where the browser allows it) |
 
@@ -25,12 +25,24 @@ The buttons in the bottom-right corner change with what you are doing; each show
 
 | Mode | Buttons |
 |---|---|
-| On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy) |
+| On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy), CAN (P: shows beside the Fence) |
 | Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
 | On a web | BOOST (Space), SWING (keep holding), ZIP |
 | In a buggy | the stick only steers; PUSH (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped), GET OUT (E); Menu > BUGGY VIEW (C) switches the camera |
 | Racing | the stick steers; STRIDE (W) to tap on each beat, HAND-OFF (F) which lights amber in the zone and pulses green in the middle third, BRAKE (Space). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
-| Spray can | SPRAY (hold, drag to aim), JUMP, CAN (P: put it away); tap the colours and nozzles on the palette |
+| Spray can | SPRAY (hold to spray at the ring; drag on it to aim, at half the look speed), COLOUR (shows the paint colour; opens the tray), JUMP, DONE (P: put the can away) |
+
+Painting by touch (the spray can out, at the Fence):
+
+| Touch | Does |
+|---|---|
+| A finger on the Fence (right of the thumbstick's side) | sprays exactly where it touches, and follows the finger as it moves; the camera stays still. Lift to stop |
+| SPRAY, held | sprays where the ring is (the centre of the view, or where the third-person aim lands); dragging the thumb on it aims |
+| COLOUR | opens the tray: 8 colours, the custom colour (the system colour picker) and the 4 nozzles. A colour closes it; a tap beside it closes it too |
+| The ring | where the paint lands, in the paint colour and the nozzle's size (filled while spraying); dashed with "aim at the Fence, within reach" when the aim isn't on paintable Fence |
+| Right side, drag off the Fence | look, as on foot |
+
+There is no undo (nor on the desktop).
 
 ## Moving
 
@@ -80,6 +92,8 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 | 9 | the custom colour (the picker in the panel works while the mouse is released) |
 | [ and ] | nozzle size (4 sizes) |
 
+The can is in your avatar's right hand (first person: at the lower right of the view) and the spray flies from its
+nozzle to where you aim; the aim itself is the crosshair. Other players spraying hold a can and spray in their colour.
 Paint is shared through the multiplayer server and kept there; offline it stays on your screen.
 
 ## Race mode (the Sweepstakes course in Schenley Park)

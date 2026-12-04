@@ -7,7 +7,8 @@
  * - geometry.ts: posts + rails of built-up paint, one atlas island per surface (core.makeLayout)
  * - atlas.ts:    the paint atlas on the GPU (render-target splats, mirrored bit-for-bit by core's CPU raster)
  * - sync.ts:     server ordering, pending local strokes, offline mode (shared key 'fence')
- * - tool.ts:     the spray can (P), ui.ts: palette / nozzle panel
+ * - tool.ts:     the spray can (P), ui.ts: palette / nozzle panel (on touch: the colour tray, src/ui/touch)
+ * - can.ts:      the can in the painter's hand (or the first-person view), the nozzle the mist leaves from
  * - core.ts:     what the client and server/keys/fence.mjs share (layout, ops, limits, dabs, rasterizer)
  * Placement: data/fence/placement.json (lidar-verified; blender/fence/NOTES.md).
  */
@@ -61,6 +62,8 @@ export interface FenceHandle {
   update(dt: number): void;
   /** paint a ready-made stroke as the local player (tests, scripted painting) */
   paint(op: StrokeOp): void;
+  /** the player is within a few metres of the Fence (where the "open the spray can" hint shows; touch: the CAN button) */
+  near(): boolean;
   dispose(): void;
 }
 
@@ -193,6 +196,10 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
   const fenceBox = new THREE.Box3().setFromObject(mesh);
   const near = new THREE.Vector3();
   const HINT_DIST = 6; // m from the Fence's bounding box
+  const isNear = () => {
+    const feet = (app.player as { feet?: THREE.Vector3 } | null)?.feet ?? app.camera.position;
+    return fenceBox.distanceToPoint(near.copy(feet)) < HINT_DIST;
+  };
   if (opts.input !== false) {
     panel = new SprayPanel((c, custom) => tool.setColor(c, custom), (i) => tool.setSize(i));
     const render = () => {
@@ -269,13 +276,13 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
       tool.update(dt);
       if (tool.equipped) panel?.setAim(!!tool.hit);
       if (hint) {
-        const feet = (app.player as { feet?: THREE.Vector3 } | null)?.feet ?? app.camera.position;
-        const show = !tool.equipped && !!document.pointerLockElement && fenceBox.distanceToPoint(near.copy(feet)) < HINT_DIST;
+        const show = !tool.equipped && !!document.pointerLockElement && isNear();
         if (hint.hidden === show) hint.hidden = !show;
       }
       atlas.update();
     },
     paint(op: StrokeOp) { sync.paint(op); atlas.update(); },
+    near: isNear,
     dispose() {
       for (const d of disposers) d();
       tool.dispose();

@@ -104,13 +104,50 @@ html.touch #race-ho { bottom: calc(48px + 66px + 8px + var(--t-clear) + env(safe
 html.touch #buggy-hud, html.touch #buggy-toast { max-width: calc(100vw - var(--t-sl) - var(--t-sr)); } /* no bottom-left minimap to keep clear of */
 html.touch #buggy-hud { bottom: calc(50px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }
 html.touch #buggy-toast { bottom: calc(92px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }
-html.touch #fence-panel { bottom: calc(50px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 24px); }
-html.touch #fence-panel .sw, html.touch #fence-panel .custom { width: 34px; height: 34px; }
+/* ---- the spray can. COLOUR shows the paint colour and opens the tray: the Fence panel (src/fence/ui.ts) as a grid of
+   thumb-sized swatches, the custom colour and the four nozzles, above the buttons (beside them on a phone on its side) */
+#touch .t-btn[data-b=paint] { background: radial-gradient(circle, var(--paint, #c41230) 0 46%, rgba(12, 6, 7, 0.52) 48%); }
+#touch .t-btn[data-b=paint].lit { border-color: #fff; }
+html.touch #fence-panel { left: auto; right: var(--t-sr); bottom: calc(var(--t-sb) + 262px * var(--tk)); transform: none; max-width: none;
+  display: grid; grid-template-columns: repeat(4, 44px); gap: 8px; padding: 10px; }
+html.touch #fence-panel:not(.open) { display: none; }
+html.touch #fence-panel .sw, html.touch #fence-panel .custom { width: 44px; height: 44px; border-width: 3px; }
+html.touch #fence-panel .sw small, html.touch #fence-panel .hint { display: none; }
+html.touch #fence-panel .sizes { order: 1; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 44px); gap: 8px; padding: 8px 0 0;
+  border-left: 0; border-top: 1px solid var(--ui-sep); }
+html.touch #fence-panel .sz { position: relative; width: 44px; height: 44px; border-radius: var(--ui-r-sm); border: 1px solid var(--ui-line-soft);
+  background: var(--ui-btn-bg); opacity: 1; }
+html.touch #fence-panel .sz::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--d) * 1.4); height: calc(var(--d) * 1.4);
+  transform: translate(-50%, -50%); border-radius: 50%; background: var(--ui-text); opacity: 0.55; }
+html.touch #fence-panel .sz.on { border-color: var(--ui-key); background: var(--ui-btn-on); }
+html.touch #fence-panel .sz.on::after { background: var(--ui-key); opacity: 1; }
+html.touch #fence-panel .custom { order: 2; }
+html.touch #fence-panel .net { order: 3; grid-column: 2 / -1; align-self: center; white-space: normal; font-size: var(--ui-fs-sm); line-height: 1.1; }
+@media (orientation: landscape) and (max-height: 560px) {
+  html.touch #fence-panel { bottom: var(--t-sb); right: calc(var(--t-sr) + 212px * var(--tk)); }
+}
+/* the reticle: a ring in the paint colour where it lands (filled while spraying); dashed, with a tip, off the Fence */
+#touch .t-aim { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+#touch .t-aim::before { content: ""; position: absolute; left: calc(var(--d, 34px) / -2); top: calc(var(--d, 34px) / -2);
+  width: var(--d, 34px); height: var(--d, 34px); box-sizing: border-box; border-radius: 50%;
+  border: 3px solid var(--paint, #fff); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.7); }
+#touch .t-aim.spraying::before { background: color-mix(in srgb, var(--paint, #fff) 35%, transparent); }
+#touch .t-aim.off::before { border: 2px dashed rgba(255, 255, 255, 0.8); background: none; }
+#touch .t-aim-tip { position: absolute; left: 0; top: 26px; transform: translateX(-50%); white-space: nowrap; padding: 2px 8px;
+  border-radius: var(--ui-r-xs); background: rgba(12, 6, 7, 0.8); color: var(--ui-warn); font-size: var(--ui-fs-sm); }
+#touch .t-aim:not(.off) .t-aim-tip { display: none; }
+html.touch[data-touch-mode=spray] #crosshair { display: none; }
 
-html.touch #mm-full .mmf-head { padding-top: max(8px, env(safe-area-inset-top, 0px)); padding-right: var(--t-sr); }
-html.touch #mm-full button { flex: none; min-height: 44px; min-width: 48px; padding: 6px 12px; } /* the bar scrolls sideways rather than squeezing them */
-html.touch #mm-full .mmf-foot { font-size: 0; left: var(--t-sl); bottom: var(--t-sb); }
-html.touch #mm-full .mmf-foot::after { content: "drag to pan | pinch to zoom | tap a building"; font-size: var(--ui-fs); }
-@media (max-width: 560px) { html.touch #mm-full .mmf-title, html.touch #mm-full .mmf-coords { display: none; } }
+/* the full map's bar fits the screen (it wraps rather than scroll): short labels, no key hints, close at the top right
+   inside the safe area; the back gesture closes the map too (src/ui/minimap.ts) */
+html.touch #mm-full .mmf-head { gap: 8px; padding: max(8px, env(safe-area-inset-top, 0px)) var(--t-sr) 8px var(--t-sl); }
+html.touch #mm-full button { flex: none; min-height: 44px; min-width: 48px; padding: 6px 12px; }
+html.touch #mm-full .mmf-k { display: none; }
+html.touch #mm-full [data-act=close] { margin-left: auto; min-width: 72px; color: var(--ui-bright); border-color: var(--ui-line); }
+html.touch #mm-full .mmf-info { top: calc(max(8px, env(safe-area-inset-top, 0px)) + 60px); right: var(--t-sr); max-width: calc(100% - var(--t-sl) - var(--t-sr)); }
+html.touch #mm-full .mmf-foot { font-size: 0; left: var(--t-sl); bottom: var(--t-sb); max-width: calc(100% - var(--t-sl) - var(--t-sr)); white-space: normal; }
+html.touch #mm-full .mmf-foot::after { content: "drag to pan | pinch to zoom | tap a building | back or close to leave"; font-size: var(--ui-fs); }
+@media (max-width: 560px) { html.touch #mm-full .mmf-title, html.touch #mm-full .mmf-coords, html.touch #mm-full .mmf-long { display: none; } }
+@media (max-width: 420px) { html.touch #mm-full .mmf-head b { display: none; } }
 
 html.touch #overlay .av-name input { min-height: 44px; }

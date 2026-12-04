@@ -90,7 +90,8 @@ Shell and data
   rendered once into an offscreen canvas in idle slices after load; per frame it blits around the player and draws the
   markers (player arrow, other players from a `PlayersSource`, landmark labels), skipping frames where nothing moved.
   North-up or rotate-with-player (stored locally); `=` / `-` zoom; on a touch screen the full map pans with one finger and
-  pinch-zooms with two. Styles: the `/* minimap */` section of `src/style.css`.
+  pinch-zooms with two, and opening it pushes a history entry so the back gesture closes it. Styles: the `/* minimap */`
+  section of `src/style.css`.
   `setCourse(MapCourse | null)` overlays a course (line + start / finish / next marks): mode 'race' on both maps,
   'faint' as a dashed line on the full map only (race mode sets it, `src/race/session.ts`).
 - `src/ui/panels.ts`: registry of open UI panels that take the mouse (weather T, race lobby R, full map M, feedback G). While any is open, a pointer unlock is not a pause (main.ts keeps the pause screen hidden); when the last closes, main.ts re-locks the pointer.
@@ -116,7 +117,9 @@ Shell and data
   after `startSocial()`, before the warm-up) loads the swing, vehicles, Fence, race and parked-car chunks in parallel and wires them
   onto the controller, the avatar and multiplayer: the swing's mode trigger (not while flying, with the spray can out or
   the race lobby open), the avatar's mode clip and camera hints, feature animation ids for other players
-  (`social.setSendAnim` / `addAnimDecoder`: the swing anchor `w<9 base-36>`, `drive-<variant>`), the remote webs, the race
+  (`social.setSendAnim` / `addAnimDecoder`: the swing anchor `w<9 base-36>`, `drive-<variant>`, `spray-<rrggbb>`; remote
+  avatars playing it get the can and mist through `social.onRemoteAvatar` and `fence.tool.remote()`), the spray can's
+  holder (the local avatar's hand in third person, the view in first person), the remote webs, the race
   buggy adapter (real buggies on the grid: `held` through the countdown, the hill pushers as `pushForce`) and the
   cinematic's real actors (`app.cinematicActors`). On touch devices it also installs the touch controls
   (`src/ui/touch/index.ts`) before returning, so their virtual pointer lock is in place when the loader offers to enter.
@@ -132,9 +135,12 @@ Shell and data
   dispatch the keys (on `document.body`) and mouse buttons (on the canvas) the keyboard and mouse would, the thumbstick
   writes `KeyboardInput.stick`, a drag on the right turns the camera as PointerLockControls does, a pinch zooms the
   third-person rig. Layout per mode (walk, fly, swing, drive, race, spray) from `player.modeId`, `fly`, the race's
-  `exitLock` and the spray can; a menu for the rest. Under `html.touch` its CSS also reflows the HUD (no key strip,
-  minimap top-left, bottom-centre race and buggy HUD above the thumbs in portrait, 44 px targets in the lobby, weather
-  panel and full map, safe-area insets). `cmusim.play.touch` exposes it. `src/ui/touch/stick.ts`: the floating
+  `exitLock` and the spray can; a menu for the rest. Spray mode: SPRAY (hold, drag to aim at half speed), COLOUR (the
+  Fence panel as a tray of 44 px swatches and nozzles), DONE; a finger put down on the Fence paints where it touches
+  (`tool.aimNdc`, no camera turn), and a reticle ring projected from the tool's hit shows where paint lands. Under
+  `html.touch` its CSS also reflows the HUD (no key strip, minimap top-left, bottom-centre race and buggy HUD above the
+  thumbs in portrait, 44 px targets in the lobby, weather panel and full map, whose bar wraps instead of scrolling
+  sideways so close stays on screen, safe-area insets). `cmusim.play.touch` exposes it. `src/ui/touch/stick.ts`: the floating
   thumbstick (dead zone, run past the ring, steering-only axis). Test: `node src/ui/tests/touch.browser.mjs --port <p>`.
 - `src/debug.ts`: height-source debug view (key `` ` ``, `?debug`). Its own chunk, loaded on first use
   (`cmusim.debug` is null until then; `cmusim.loadDebug()`).
@@ -560,7 +566,13 @@ The Fence (shared spray paint, its own chunk: `installFence(app, { shared })` fr
   pending local strokes until echoed, reload on join / rollback, offline painting. Type imports only.
 - `src/fence/geometry.ts`: the procedural posts and rails of paint cake (~7k triangles) and the box collider proxy.
 - `src/fence/tool.ts`: the spray can (P equips, hold left mouse, 1–9 colours, [ ] nozzle), sampling at
-  30 Hz, flushing a stroke every 0.2 s within the rate limits. `src/fence/ui.ts`: the palette / nozzle panel.
+  30 Hz, flushing a stroke every 0.2 s within the rate limits. The camera ray picks the target (the crosshair, or
+  `aimNdc`, a screen point: a finger on the Fence); the mist flies from the can's nozzle to the hit, never from the
+  camera. `holder` (set by `src/app/play.ts`) says who holds the can; `remote()` takes other players seen spraying.
+  `src/fence/ui.ts`: the palette / nozzle panel (on touch it is the COLOUR tray).
+- `src/fence/can.ts`: `SprayCans`, every can on screen in one InstancedMesh (one draw call, painted parts in the
+  instance colour): in an avatar's right fist from its `hand_R` / `forearm_R` bones (third person, and remote
+  painters), or at the lower right of the view (first person); it writes the nozzle the mist starts from.
 - `src/fence/iface.ts`: re-exports of `SharedStateClient` / `PlayerState` (`net/shared.ts`, `player/state.ts`).
   `installFence(app, {shared, author, snapshotBase})`: a server-relative snapshot URL resolves against `snapshotBase`
   (the multiplayer server's http address). The fence mesh raycasts through its MeshBVH with a local function

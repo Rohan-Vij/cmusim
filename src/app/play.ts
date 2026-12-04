@@ -169,12 +169,21 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   // while swinging the boom also stays out of tree crowns (the swing's anchors): no screen full of leaves
   const crowns = new CrownVolumes(d.data.trees);
   me.hintObstacles = (o, dir, max) => crowns.cast(o, dir, max);
+  // the spray can: in the avatar's right hand in third person, in the view in first person (or with the body hidden)
+  const holder = { avatar: me.avatar, first: false };
+  fence.tool.holder = () => { holder.first = me.view === 'first' || me.avatar.hideBody; return holder; };
   social.setSendAnim((s) => {
     if (s.mode === 'swing') return swingMod.encodeSwingAnim(swing.mode) ?? swing.mode.anim;
     if (s.mode === 'drive' && buggies.driving) return `drive-${buggies.driving.variant}`;
+    // spraying: the clip plus the paint colour, so others see the can in your hand and the mist in your colour
+    if (me.avatar.anim === 'spray' && fence.tool.spraying) return `spray-${fence.tool.color.toString(16).padStart(6, '0')}`;
     return null;
   });
-  social.addAnimDecoder((a) => (swingMod.decodeSwingAnim(a) ? 'swing' : a.startsWith('drive-') ? 'drive' : null));
+  social.addAnimDecoder((a) => (swingMod.decodeSwingAnim(a) ? 'swing' : a.startsWith('drive-') ? 'drive' : a.startsWith('spray-') ? 'spray' : null));
+  social.onRemoteAvatar((av, anim) => {
+    const m = /^spray(?:-([0-9a-f]{6}))?$/.exec(anim);
+    if (m) fence.tool.remote(av, m[1] ? parseInt(m[1], 16) : 0xc41230);
+  });
   let webs: RemoteWebs | null = null;
   if (net) {
     webs = new swingMod.RemoteWebs(net.players, camera);

@@ -11,11 +11,20 @@
 //    beside it and gets in, the stick steers and PUSH / BRAKE push and brake, GET OUT gets out; the menu's RACE opens
 //    the lobby with thumb-sized buttons, a tap on Solo time trial starts the run, STRIDE / HAND-OFF / BRAKE show clear of
 //    the beat meter and the hand-off prompt, a STRIDE tap lands on the beat meter's clock, HAND-OFF in the zone hands
-//    off, and LOBBY -> Leave -> Close gets back to walking.
+//    off, and LOBBY -> Leave -> Close gets back to walking. The full map, the race lobby, the menu, the weather panel
+//    and the feedback box never scroll the page sideways or reach off screen (document.scrollingElement.scrollWidth
+//    <= innerWidth, every element inside the screen, no bar scrolling sideways), the map's close button is inside
+//    the screen and >= 44 px, and the back gesture closes the map. Then the spray can (sprayCheck), in portrait and
+//    in landscape: CAN beside the Fence, the COLOUR tray (on screen, thumb-sized), a colour and a nozzle by touch, a
+//    finger on the Fence painting exactly where it touches (read back from the paint atlas) without turning the
+//    camera, the reticle on the hit, SPRAY held and dragged, the mist leaving the can in the avatar's hand (first
+//    person: the can at the lower right of the view), DONE.
 // 2. Pixel 7, portrait then landscape: the name field on the loader takes typing from the soft keyboard and Enter
 //    enters the world with the page unscrolled; the layout holds in both orientations.
-// 3. iPad Pro 11, portrait then landscape: a tap enters; the layout holds; the menu fits on screen.
-// 4. Desktop (no touch): no touch chunk, no controls, the keyboard strip as before.
+// 3. iPad Pro 11, portrait then landscape: a tap enters; the layout holds; the menu fits on screen; the full map and
+//    the spray can as on the iPhone.
+// 4. Desktop (no touch): no touch chunk, no controls, the keyboard strip as before; the left button sprays and the
+//    mist leaves the can in the avatar's hand, not the camera.
 // --shots <dir> saves a screenshot of each screen checked (for a person to look at; nothing compares them).
 // Prints a JSON report; exit 1 when a check fails.
 import fs from 'node:fs';
@@ -133,6 +142,217 @@ const steps = (page, n, dt = 1 / 30) => page.evaluate(([n, dt]) => {
   const c = window.cmusim;
   for (let i = 0; i < n; i++) { c.play.touch?.update(dt); c.player.update(dt); c.play.update(dt); }
 }, [n, dt]);
+
+/** step everything the render loop does, the avatar and its camera rig included (the spray can is in its hand) */
+const fullSteps = (page, n, dt = 1 / 30) => page.evaluate(([n, dt]) => {
+  const c = window.cmusim;
+  for (let i = 0; i < n; i++) { c.play.touch?.update(dt); c.player.update(dt); c.avatar.update(dt, !c.player.modeOwnsCamera); c.play.update(dt); }
+}, [n, dt]);
+
+/**
+ * No sideways scrolling and nothing off screen: the page doesn't scroll sideways (document.scrollingElement), no element
+ * under `sel` reaches past the left or right edge, and no bar in it scrolls sideways to hide what doesn't fit.
+ * `close`: that element is inside the screen and at least 44 px both ways.
+ */
+const noSideways = (page, sel = 'body', close = null) => page.evaluate(([sel, close]) => {
+  const W = innerWidth, H = innerHeight;
+  const root = document.querySelector(sel);
+  const shown = (el) => !el.closest('[hidden]') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+  const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : ''}`;
+  const out = [], sideways = [];
+  if (root && shown(root)) {
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      if (!shown(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && (r.right > W + 0.5 || r.left < -0.5)) out.push(`${name(el)} ${r.left.toFixed(0)}..${r.right.toFixed(0)}`);
+      const ox = getComputedStyle(el).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) sideways.push(`${name(el)} ${el.scrollWidth}/${el.clientWidth}`);
+    }
+  }
+  let btn = null;
+  if (close) {
+    const el = document.querySelector(close), r = el?.getBoundingClientRect();
+    btn = r ? { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height, inside: r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H } : null;
+  }
+  const se = document.scrollingElement;
+  const res = { W, H, open: !!root && shown(root), scrollWidth: se.scrollWidth, scrollX, out: out.slice(0, 8), sideways: sideways.slice(0, 8), close: btn };
+  res.ok = res.open && se.scrollWidth <= W && scrollX === 0 && !out.length && !sideways.length && (!close || (!!btn && btn.inside && btn.w >= 44 && btn.h >= 44));
+  return res;
+}, [sel, close]);
+
+/** the full map from a tap on the minimap: fits the screen, close reachable; the back gesture closes it too */
+async function mapCheck(page, tag) {
+  const mm = await centre(page, '#minimap canvas');
+  if (mm) await page.touchscreen.tap(mm.x, mm.y);
+  await page.waitForFunction(() => window.cmusim.minimap?.isFullOpen, null, { timeout: 5000 }).catch(() => {});
+  const fit = await noSideways(page, '#mm-full', '#mm-full [data-act=close]');
+  check(`${tag}: the full map fits the screen: no sideways scroll, the close button inside it (>= 44 px)`, !!mm && fit.ok, fit);
+  await shot(page, `${tag.replace(/\W+/g, '-')}-map`);
+  // the system back gesture (history back) closes it and gives the controls back
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => !window.cmusim.minimap?.isFullOpen, null, { timeout: 5000 }).catch(() => {});
+  await sleep(150);
+  const back = await page.evaluate(() => ({ open: window.cmusim.minimap?.isFullOpen, locked: window.cmusim.player.controls.isLocked, controls: !document.getElementById('touch').hidden, url: location.href }));
+  check(`${tag}: back closes the full map and gives the controls back`, !back.open && back.locked && back.controls, back);
+}
+
+/**
+ * The spray can by touch, at the Fence (third person): CAN shows beside it and takes the can out; COLOUR opens the tray
+ * (on screen, clear of the buttons, thumb-sized), a nozzle and a colour pick; a finger on the Fence paints exactly there
+ * and follows the finger without turning the camera; SPRAY held and dragged aims at half the look speed; the mist leaves
+ * the can in the avatar's hand (first person: the can at the lower right of the view); DONE puts the can away.
+ */
+let sprayRuns = 0;
+async function sprayCheck(page, f, tag) {
+  log(`${tag}: spray`);
+  // a colour of its own each run (the Fence keeps the paint of the runs before): blue, green, purple, orange
+  const pick = 4 + (sprayRuns++ % 4), PAINT = [0x2457c5, 0x2f9e4b, 0x7a3fb0, 0xf07c1e][pick - 4];
+  const HEX = `#${PAINT.toString(16).padStart(6, "0")}`;
+  await page.evaluate(() => {
+    const c = window.cmusim, fe = c.fence, pl = fe.placement;
+    fe.tool.setEquipped(false);
+    c.avatar.setView('third');
+    const [cx, cy] = pl.center, b = (pl.bearing * Math.PI) / 180;
+    const nx = Math.sin(b + Math.PI / 2), ny = Math.cos(b + Math.PI / 2);
+    c.teleport(cx + nx * 1.4, cy + ny * 1.4, ((Math.atan2(-nx, -ny) * 180) / Math.PI + 360) % 360);
+  });
+  await fullSteps(page, 4);
+  await page.evaluate(() => { const c = window.cmusim; c.camera.rotation.set(-0.42, c.camera.rotation.y, 0, 'YXZ'); });
+  await fullSteps(page, 8);
+  // ---- CAN beside the Fence
+  const canAt = await centre(page, '#touch [data-b=can]');
+  if (canAt) await page.touchscreen.tap(canAt.x, canAt.y);
+  await fullSteps(page, 3);
+  const mode = await page.evaluate(() => ({ equipped: window.cmusim.fence.tool.equipped, layout: window.cmusim.play.touch.mode, buttons: window.cmusim.play.touch.visibleButtons(),
+    done: document.querySelector('#touch [data-b=can] .t-l')?.textContent }));
+  check(`${tag}: CAN shows beside the Fence and takes the can out: SPRAY, COLOUR, JUMP, DONE`, !!canAt && mode.equipped && mode.layout === 'spray' &&
+    ['swing', 'paint', 'jump', 'can'].every((b) => mode.buttons.includes(b)) && mode.done === 'DONE', { canAt, ...mode });
+  const sprayLayout = await layoutCheck(page);
+  check(`${tag}: spray layout inside the screen, nothing overlapping, targets >= 44 px`, layoutOk(sprayLayout), sprayLayout);
+  await shot(page, `${tag.replace(/\W+/g, '-')}-spray`);
+
+  // ---- COLOUR: the tray
+  const paintAt = await centre(page, '#touch [data-b=paint]');
+  await page.touchscreen.tap(paintAt.x, paintAt.y);
+  const tray = await page.evaluate(() => {
+    const el = document.getElementById('fence-panel');
+    const r = el.getBoundingClientRect();
+    const box = (e) => { const q = e.getBoundingClientRect(); return { x: q.x, y: q.y, r: q.right, b: q.bottom, w: q.width, h: q.height }; };
+    const targets = [...el.querySelectorAll('.sw, .custom, .sz')].map(box);
+    const hit = (a, b) => a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && b.y < a.b - 0.5;
+    const R = box(el);
+    const under = [...document.querySelectorAll('#touch .t-btn, #touch .t-stick, #touch .t-menu-btn, #minimap')]
+      .filter((e) => !e.closest('[hidden]') && getComputedStyle(e).display !== 'none' && hit(box(e), R)).map((e) => e.dataset.b ?? e.className ?? e.id);
+    return { open: el.classList.contains('open') && r.width > 0, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+      n: targets.length, small: targets.filter((t) => t.w < 44 || t.h < 44).length, under, rect: R };
+  });
+  const trayFit = await noSideways(page, '#fence-panel');
+  check(`${tag}: COLOUR opens the tray: on screen, clear of the controls, 13 targets >= 44 px, no sideways scroll`,
+    tray.open && tray.inside && tray.n === 13 && tray.small === 0 && tray.under.length === 0 && trayFit.ok, { tray, trayFit });
+  await shot(page, `${tag.replace(/\W+/g, '-')}-tray`);
+  const szAt = await centre(page, '#fence-panel .sz[data-i="2"]');
+  await page.touchscreen.tap(szAt.x, szAt.y);
+  const swAt = await centre(page, `#fence-panel .sw[data-i="${pick}"]`);
+  await page.touchscreen.tap(swAt.x, swAt.y);
+  await fullSteps(page, 2);
+  const picked = await page.evaluate(() => ({ color: window.cmusim.fence.tool.color, size: window.cmusim.fence.tool.size, open: document.getElementById('fence-panel').classList.contains('open'),
+    chip: getComputedStyle(document.querySelector('#touch [data-b=paint]')).getPropertyValue('--paint').trim() }));
+  check(`${tag}: a nozzle tap sets the nozzle, a swatch tap the colour and closes the tray; the COLOUR chip shows it`,
+    picked.size === 2 && picked.color === PAINT && !picked.open && picked.chip === HEX, picked);
+
+  // ---- a finger on the Fence paints there: find a spot within reach right of the stick's share, then a short stroke
+  const spot = await page.evaluate(() => {
+    const c = window.cmusim, t = c.fence.tool, W = innerWidth, H = innerHeight;
+    const V = c.camera.position.constructor; // probe() reads x and y only
+    const ndc = (x, y) => new V((x / W) * 2 - 1, -(y / H) * 2 + 1, 0);
+    const hits = [];
+    for (let y = H * 0.25; y < H * 0.95; y += 12) for (let x = W * 0.5; x < W * 0.92; x += 12) {
+      const h = t.probe(ndc(x, y));
+      const h2 = h && t.probe(ndc(x - 36, y));
+      if (h && h2 && h.island === h2.island) hits.push({ x, y, a: { x: h.x, y: h.y }, b: { x: h2.x, y: h2.y } });
+    }
+    return hits.length ? { n: hits.length, ...hits[Math.floor(hits.length / 2)] } : { n: 0 };
+  });
+  let painted = { skipped: true };
+  if (spot.n) {
+    const readAt = (pts) => page.evaluate((pts) => {
+      const px = window.cmusim.fence.atlas.read('confirmed');
+      return pts.map((p) => { const i = (Math.floor(p.y) * 2048 + Math.floor(p.x)) * 4; return [px[i], px[i + 1], px[i + 2]]; });
+    }, pts);
+    // a control spot a few cm beside the stroke's line, which must stay as it was
+    const ctrl = { x: spot.a.x, y: spot.a.y + 48 };
+    const before = await readAt([spot.a, spot.b, ctrl]);
+    const q0 = await page.evaluate(() => window.cmusim.camera.quaternion.toArray());
+    await f.start(30, spot.x, spot.y);
+    await fullSteps(page, 10);
+    const during = await page.evaluate(() => {
+      const c = window.cmusim, t = c.fence.tool, el = document.querySelector('#touch .t-aim');
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(el.style.transform);
+      const p = t.hit ? t.hit.point.clone().project(c.camera) : null;
+      return { spraying: t.spraying, hit: !!t.hit, reticle: m ? { x: +m[1], y: +m[2] } : null, off: el.classList.contains('off'), hidden: el.hidden,
+        proj: p ? { x: ((p.x + 1) / 2) * innerWidth, y: ((1 - p.y) / 2) * innerHeight } : null, from: t.nozzleFrom,
+        nozzleToCam: t.nozzle.distanceTo(c.camera.position), nozzleToBody: t.nozzle.distanceTo(c.player.feet.clone().setY(c.player.feet.y + 1.1)) };
+    });
+    for (let k = 1; k <= 4; k++) { await f.move(30, spot.x - 9 * k, spot.y, 1); await fullSteps(page, 4); }
+    await fullSteps(page, 8);
+    await f.end(30);
+    await fullSteps(page, 10);
+    const after = await readAt([spot.a, spot.b, ctrl]);
+    const q1 = await page.evaluate(() => window.cmusim.camera.quaternion.toArray());
+    const toward = (c0, c1) => { const t = [PAINT >> 16, (PAINT >> 8) & 255, PAINT & 255]; const d = (c) => Math.hypot(c[0] - t[0], c[1] - t[1], c[2] - t[2]); return { before: d(c0), after: d(c1) }; };
+    const turned = Math.max(...q0.map((v, i) => Math.abs(v - q1[i])));
+    painted = { spot: { x: spot.x, y: spot.y, n: spot.n }, during, start: toward(before[0], after[0]), end: toward(before[1], after[1]),
+      control: { before: before[2], after: after[2] }, turned, spraying: await page.evaluate(() => window.cmusim.fence.tool.spraying) };
+    const landed = (c) => c.after < 60 && c.after < c.before * 0.5;
+    const reticleOk = during.reticle && during.proj && Math.hypot(during.reticle.x - during.proj.x, during.reticle.y - during.proj.y) < 6 && !during.off && !during.hidden;
+    check(`${tag}: a finger on the Fence sprays exactly there and along its path (its colour where aimed, untouched beside), no camera turn`,
+      during.spraying && during.hit && landed(painted.start) && landed(painted.end) && painted.control.before.every((v, i) => v === painted.control.after[i]) &&
+      turned < 1e-6 && !painted.spraying, painted);
+    check(`${tag}: the reticle sits on the surface where the paint lands`, !!reticleOk, during);
+    check(`${tag}: third person, the mist leaves the can in the avatar's hand (not the camera)`,
+      during.from === 'hand' && during.nozzleToBody < 1.0 && during.nozzleToCam > 1.2, during);
+  }
+  check(`${tag}: found the Fence within reach on screen to paint`, spot.n > 0, { spot });
+
+  // ---- SPRAY held: sprays at the reticle; a drag on it aims at half the look speed
+  const sprayAt = await centre(page, '#touch [data-b=swing]');
+  const yaw0 = await page.evaluate(() => window.cmusim.camera.rotation.y);
+  await f.start(31, sprayAt.x, sprayAt.y);
+  await fullSteps(page, 3);
+  await f.move(31, sprayAt.x - 60, sprayAt.y, 6);
+  const held = await page.evaluate((yaw0) => {
+    const c = window.cmusim, t = c.fence.tool;
+    const mist = t.helpers.find((o) => o.name === 'fence-mist');
+    return { spraying: t.spraying, dYaw: c.camera.rotation.y - yaw0, mistShown: mist.visible, W: innerWidth, H: innerHeight };
+  }, yaw0);
+  await f.end(31);
+  await fullSteps(page, 3);
+  const expectYaw = (60 * 2.6 * 0.5) / Math.max(320, Math.min(held.W, held.H));
+  const released = await page.evaluate(() => window.cmusim.fence.tool.spraying);
+  check(`${tag}: SPRAY held sprays; dragging on it aims at half the look speed; letting go stops`,
+    held.spraying && Math.abs(held.dYaw - expectYaw) < expectYaw * 0.3 && !released, { ...held, expectYaw, released });
+
+  // ---- first person: the can at the lower right of the view, the mist from it
+  const first = await page.evaluate(() => {
+    const c = window.cmusim, t = c.fence.tool;
+    c.avatar.setView('first');
+    c.camera.rotation.set(-0.5, c.camera.rotation.y, 0, 'YXZ');
+    for (let i = 0; i < 4; i++) { c.play.touch.update(1 / 30); c.player.update(1 / 30); c.avatar.update(1 / 30, true); c.play.update(1 / 30); }
+    c.camera.updateMatrixWorld();
+    const local = t.nozzle.clone().applyMatrix4(c.camera.matrixWorldInverse);
+    const res = { from: t.nozzleFrom, x: local.x, y: local.y, z: local.z, dist: t.nozzle.distanceTo(c.camera.position) };
+    c.avatar.setView('third');
+    return res;
+  });
+  check(`${tag}: first person, the mist leaves the can at the lower right of the view`, first.from === 'view' && first.x > 0.05 && first.y < -0.05 && first.z < -0.2 && first.dist < 0.7, first);
+
+  // ---- DONE
+  const doneAt = await centre(page, '#touch [data-b=can]');
+  await page.touchscreen.tap(doneAt.x, doneAt.y);
+  await fullSteps(page, 3);
+  const away = await page.evaluate(() => ({ equipped: window.cmusim.fence.tool.equipped, layout: window.cmusim.play.touch.mode, aim: document.querySelector('#touch .t-aim').hidden }));
+  check(`${tag}: DONE puts the can away (walk layout, no reticle)`, !away.equipped && away.layout === 'walk' && away.aim, away);
+}
 
 async function tapEnter(page) {
   const status = await page.evaluate(() => document.getElementById('status')?.textContent ?? '');
@@ -309,6 +529,8 @@ async function iphone(browser) {
   });
   check('iphone: menu > RACE opens the lobby: on screen, buttons >= 44 px, controls out of the way, no pause screen',
     lobby.open && lobby.controlsHidden && lobby.overlayHidden && lobby.fits && lobby.btns.length > 0 && lobby.btns.every((b) => b.h >= 44 && b.w >= 44), lobby);
+  const lobbyFit = await noSideways(page, '#race-lobby', '#race-lobby [data-act=close]');
+  check('iphone: the race lobby: no sideways scroll, nothing off screen, its close button inside the screen', lobbyFit.ok, lobbyFit);
   await shot(page, 'iphone-portrait-lobby');
   const solo = await page.evaluate(() => {
     const b = [...document.querySelectorAll('#race-lobby button')].find((x) => x.dataset.act === 'solo');
@@ -402,6 +624,8 @@ async function iphone(browser) {
     const btn = document.querySelector('#mm-full [data-act=close]').getBoundingClientRect();
     return { open: m?.isFullOpen, k0, k: m?.view?.k, controlsHidden: document.getElementById('touch').hidden, closeH: btn.height };
   }, k0);
+  const mapFit = await noSideways(page, '#mm-full', '#mm-full [data-act=close]');
+  check('iphone: the full map fits the screen: no sideways scroll, nothing off screen, close inside it (>= 44 px)', mapFit.ok, mapFit);
   await shot(page, 'iphone-portrait-map');
   const closeMap = await centre(page, '#mm-full [data-act=close]');
   if (closeMap) await page.touchscreen.tap(closeMap.x, closeMap.y);
@@ -409,6 +633,33 @@ async function iphone(browser) {
   const mapClosed = await page.evaluate(() => ({ open: window.cmusim.minimap?.isFullOpen, locked: window.cmusim.player.controls.isLocked, controls: !document.getElementById('touch').hidden }));
   check('iphone: a tap on the minimap opens the full map, a pinch zooms it, close gives the controls back',
     !!mm && map.open && map.controlsHidden && map.k > map.k0 * 1.3 && map.closeH >= 44 && !mapClosed.open && mapClosed.locked && mapClosed.controls, { map, mapClosed });
+  await mapCheck(page, 'iphone portrait');
+
+  // ---- the other overlays: none scrolls the page sideways or reaches off screen
+  await page.touchscreen.tap(menuAt.x, menuAt.y);
+  const menuFit = await noSideways(page, '#touch .t-menu');
+  check('iphone: the controls menu: no sideways scroll, nothing off screen', menuFit.ok, menuFit);
+  const wxItem = await centre(page, '#touch [data-m=weather]');
+  await page.touchscreen.tap(wxItem.x, wxItem.y);
+  await page.waitForFunction(() => !document.getElementById('wx-panel')?.hidden, null, { timeout: 5000 }).catch(() => {});
+  const wxFit = await noSideways(page, '#wx-panel');
+  check('iphone: the weather panel: no sideways scroll, nothing off screen', wxFit.ok, wxFit);
+  const wxToggle = await centre(page, '#wx-toggle');
+  await page.touchscreen.tap(wxToggle.x, wxToggle.y);
+  await page.waitForFunction(() => document.getElementById('wx-panel')?.hidden && !document.getElementById('touch').hidden, null, { timeout: 5000 }).catch(() => {});
+  const tagShown = await page.evaluate(() => !document.querySelector('#touch [data-m=tag]').hidden);
+  if (tagShown) {
+    await page.touchscreen.tap(menuAt.x, menuAt.y);
+    const tagItem = await centre(page, '#touch [data-m=tag]');
+    await page.touchscreen.tap(tagItem.x, tagItem.y);
+    await page.waitForFunction(() => { const b = document.querySelector('.fb-box'); return b && !b.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    const fbFit = await noSideways(page, '.fb-box');
+    check('iphone: the feedback box (menu > TAG): no sideways scroll, nothing off screen', fbFit.ok, fbFit);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('.fb-box')?.hidden !== false, null, { timeout: 5000 }).catch(() => {});
+    await page.evaluate(() => { if (!window.cmusim.player.controls.isLocked) window.cmusim.player.controls.lock(); document.getElementById('overlay').hidden = true; });
+  }
+  await sprayCheck(page, f, 'iphone portrait');
 
   // ---- landscape
   await page.setViewportSize({ width: 844, height: 390 });
@@ -417,6 +668,8 @@ async function iphone(browser) {
   const land = await layoutCheck(page);
   check('iphone: landscape walk layout holds', layoutOk(land), land);
   await shot(page, 'iphone-landscape-walk');
+  await mapCheck(page, 'iphone landscape');
+  await sprayCheck(page, f, 'iphone landscape');
   check('iphone: no page errors', errors.length === 0, { errors });
   await context.close();
 }
@@ -454,7 +707,8 @@ async function pixel(browser) {
 
 // ------------------------------------------------------------------------------------------------- 3. iPad Pro 11
 async function ipad(browser) {
-  const { context, page, errors } = await open(browser, devices['iPad Pro 11']);
+  const { context, page, errors, cdp } = await open(browser, devices['iPad Pro 11']);
+  const f = fingers(cdp);
   const enter = await tapEnter(page);
   check('ipad: one tap enters', enter.overlayHidden && enter.locked && enter.controls, enter);
   for (const orient of ['portrait', 'landscape']) {
@@ -471,6 +725,8 @@ async function ipad(browser) {
     check(`ipad: ${orient} menu opens on screen`, menu.open && menu.fits, menu);
     await shot(page, `ipad-${orient}-menu`);
     await within(page.touchscreen.tap(m.x, m.y), 240000, 'tap the menu shut');
+    await mapCheck(page, `ipad ${orient}`);
+    await sprayCheck(page, f, `ipad ${orient}`);
   }
   check('ipad: no page errors', errors.length === 0, { errors });
   await context.close();
@@ -486,6 +742,37 @@ async function desktop(browser) {
   }));
   check('desktop: no touch chunk, no controls, "click to enter", the key strip and mouse look as before',
     !d.touchClass && !d.touchEl && d.touch === null && !d.chunk && /click to enter/.test(d.status) && d.hudStrip !== 'none' && d.plcEnabled, d);
+  // the spray can on desktop: the left button sprays where the crosshair points, the mist leaves the can in the hand
+  const spray = await page.evaluate(() => {
+    const c = window.cmusim, fe = c.fence, t = fe.tool, pl = fe.placement;
+    document.getElementById('overlay').hidden = true;
+    c.avatar.setView('third');
+    const [cx, cy] = pl.center, b = (pl.bearing * Math.PI) / 180;
+    const nx = Math.sin(b + Math.PI / 2), ny = Math.cos(b + Math.PI / 2);
+    c.teleport(cx + nx * 1.4, cy + ny * 1.4, ((Math.atan2(-nx, -ny) * 180) / Math.PI + 360) % 360);
+    const step = (n) => { for (let i = 0; i < n; i++) { c.player.update(1 / 30); c.avatar.update(1 / 30, true); c.play.update(1 / 30); } };
+    step(4);
+    c.camera.rotation.set(-0.42, c.camera.rotation.y, 0, 'YXZ');
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', bubbles: true }));
+    document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', bubbles: true }));
+    step(6);
+    const canvas = document.getElementById('scene');
+    canvas.dispatchEvent(new MouseEvent('mousedown', { button: 0, buttons: 1, bubbles: true, clientX: innerWidth / 2, clientY: innerHeight / 2 }));
+    step(8);
+    const mist = t.helpers.find((o) => o.name === 'fence-mist'), cans = t.helpers.find((o) => o.name === 'fence-cans');
+    const P = mist.geometry.getAttribute('position').array;
+    let near = Infinity;
+    for (let i = 0; i < P.length; i += 3) if (P[i + 1] > -1e4) near = Math.min(near, Math.hypot(P[i] - t.nozzle.x, P[i + 1] - t.nozzle.y, P[i + 2] - t.nozzle.z));
+    const res = { equipped: t.equipped, spraying: t.spraying, hit: !!t.hit, from: t.nozzleFrom, cans: cans.count, mist: mist.visible, nearestDroplet: near,
+      nozzleToCam: t.nozzle.distanceTo(c.camera.position), nozzleToBody: t.nozzle.distanceTo(c.player.feet.clone().setY(c.player.feet.y + 1.1)) };
+    canvas.dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true }));
+    t.setEquipped(false);
+    step(2);
+    return res;
+  });
+  check('desktop: the spray leaves the can in the avatar\'s hand (third person), not the camera',
+    spray.equipped && spray.spraying && spray.hit && spray.from === 'hand' && spray.cans === 1 && spray.mist && spray.nearestDroplet < 0.4 &&
+    spray.nozzleToBody < 1.0 && spray.nozzleToCam > 1.2, spray);
   check('desktop: no page errors', errors.length === 0, { errors });
   await context.close();
 }
