@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\construction_1511149577.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\construction_1511149577.glb",
+ "inputKb": 1899.6,
+ "kb": 517.7,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 17285,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_CopperTrim",
+  "MAT_DarkBrick",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_GreenRoof",
+  "MAT_MullionDark",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 62,
+  "meshes": 62,
+  "primitives": 115,
+  "tris": 17285,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_CONSTRUCTION_1511149577": {
+   "role": "collider",
+   "tris": 11125,
+   "primitives": 1
+  },
+  "SHADOW_CONSTRUCTION_1511149577": {
+   "role": "shadow",
+   "tris": 316,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 59,
+  "punched": 658
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 17285,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 17285,
+   "was": 17285,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CONSTRUCTION_1511149577",
+   "value": 316,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CONSTRUCTION_1511149577",
+   "value": 11125,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

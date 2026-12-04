@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\construction_1511149577.raw.glb",
+ "objects": 62,
+ "triangles": 17285,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_CONSTRUCTION_1511149577": {
+   "name": "SHADOW_CONSTRUCTION_1511149577",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 25,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 316,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "tris": 316,
+   "ok": true
+  },
+  "COLLIDER_CONSTRUCTION_1511149577": {
+   "name": "COLLIDER_CONSTRUCTION_1511149577",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 62,
+   "usedObjects": 62,
+   "boxedObjects": 0,
+   "parts": 1409,
+   "reliefParts": 893,
+   "droppedFaces": 2894,
+   "trisAfterRelief": 11125,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11125,
+   "tris": 11125,
+   "ok": true
+  }
+ },
+ "kb": 1899.6,
+ "ok": true,
+ "slug": "construction_1511149577",
+ "command": "export"
+}
