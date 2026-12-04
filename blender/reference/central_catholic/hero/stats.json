@@ -1,0 +1,105 @@
+{
+ "slug": "central_catholic",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\central_catholic.blend",
+ "collection": "CENTRAL_CATHOLIC",
+ "children": [
+  "CENTRAL_CATHOLIC_MASSING",
+  "CENTRAL_CATHOLIC_WINDOW_DETAIL",
+  "CENTRAL_CATHOLIC_FACADE_N",
+  "CENTRAL_CATHOLIC_TRIM_DETAIL",
+  "CENTRAL_CATHOLIC_FACADE_S",
+  "CENTRAL_CATHOLIC_FACADE_W",
+  "CENTRAL_CATHOLIC_FACADE_E",
+  "CENTRAL_CATHOLIC_FACADE_WING_E",
+  "CENTRAL_CATHOLIC_FACADE_WING_W",
+  "CENTRAL_CATHOLIC_FACADE_WING_S",
+  "CENTRAL_CATHOLIC_ROOFS"
+ ],
+ "objects": 230,
+ "meshObjects": 230,
+ "triangles": 22280,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CopperRoof",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalGrey",
+  "MAT_Slate",
+  "MAT_SpandrelGlassBlue",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SpandrelGlassBlue"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_CENTRAL_CATHOLIC": {
+   "name": "SHADOW_CENTRAL_CATHOLIC",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 43,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1020,
+   "usedObjects": 43,
+   "boxedObjects": 0,
+   "tris": 1020,
+   "ok": true
+  },
+  "COLLIDER_CENTRAL_CATHOLIC": {
+   "name": "COLLIDER_CENTRAL_CATHOLIC",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 230,
+   "usedObjects": 230,
+   "boxedObjects": 0,
+   "parts": 1289,
+   "reliefParts": 541,
+   "droppedFaces": 1822,
+   "trisAfterRelief": 18368,
+   "smallObjects": "upper decimated",
+   "planarTris": 18368,
+   "partSteps": [],
+   "walkZoneTris": 6142,
+   "upperTris": 6893,
+   "walkZoneM": 4.5,
+   "tris": 13035,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 22280,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CENTRAL_CATHOLIC_MASSING",
+   "ok": true
+  },
+  "SHADOW_CENTRAL_CATHOLIC": {
+   "value": 1020,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CENTRAL_CATHOLIC": {
+   "value": 13035,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\central_catholic.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\central_catholic.glb",
+ "inputKb": 1763.7,
+ "kb": 594.6,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 22270,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CopperRoof",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalGrey",
+  "MAT_Slate",
+  "MAT_SpandrelGlassBlue",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 229,
+  "meshes": 129,
+  "primitives": 587,
+  "tris": 22270,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_CENTRAL_CATHOLIC": {
+   "role": "collider",
+   "tris": 13035,
+   "primitives": 1
+  },
+  "SHADOW_CENTRAL_CATHOLIC": {
+   "role": "shadow",
+   "tris": 1020,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "A"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 910,
+  "punched": 1618
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 22270,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 22270,
+   "was": 22270,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CENTRAL_CATHOLIC",
+   "value": 1020,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CENTRAL_CATHOLIC",
+   "value": 13035,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

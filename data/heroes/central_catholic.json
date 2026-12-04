@@ -1,0 +1,53 @@
+{
+  "slug": "central_catholic",
+  "osm": "way/544174671",
+  "name": "Central Catholic High School",
+  "model": "models/central_catholic.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-ave-portal",
+      "x": -27.6,
+      "y": 234,
+      "heading": 175,
+      "pitch": 15,
+      "alt": 0,
+      "note": "Fifth Ave sidewalk on the tower axis: the stone portal and steps, the tower's 3-light window between the round NW / NE turrets, the slate hip roof and the louvred lantern, with 6 + 6 window strips either side"
+    },
+    {
+      "name": "east-lot",
+      "x": 29.2,
+      "y": 235.5,
+      "heading": 218,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Fifth Ave at the E lot (the Dec 2016 photosphere spot): the E gable with its lancet between two buttresses, the dark cross on the gable face, the limestone vestibule with corner pinnacles, and the Fifth Ave front in perspective"
+    },
+    {
+      "name": "lower-lot-wing",
+      "x": 8,
+      "y": 118,
+      "heading": 355,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Lower campus lot: the S wing's gable with the stone tabernacle niche, the stone-framed entrance between two short buttresses and the small window groups, the tower and lantern beyond"
+    }
+  ],
+  "metrics": {
+    "iou": 0.962,
+    "roofMedian": 0.151,
+    "tris": 22270,
+    "calls": 8,
+    "kb": 594.6
+  },
+  "sources": [
+    "https://fatherpitt.com/2021/07/23/central-catholic-high-school",
+    "https://sah-archipedia.org/node/16950",
+    "https://www.centralcatholichs.com/students/handbook/about-central",
+    "https://phlf.org/?p=178",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "Hand-built hero: the 1927 main building of Central Catholic High School, 4720 Fifth Ave (Edward J. Weber of Link, Weber & Bowers; 'Flemish Gothic'; a City of Pittsburgh historic landmark); not a CMU building. Red-brown brick with limestone trim and grey slate roofs: a 72 m gabled block with 6 + 6 window strips, a central tower with four round turrets, a steep hip roof and an octagonal louvred lantern and spire, pinnacled end gables with buttresses, and a long S wing with a tabernacle-niche gable and a round stair turret. Its STEM center (zupanic_stem) and gym (alumni_hall) are separate heroes. Lidar-verified massing (the OSM outline is 0.6-1.8 m off), facades from Street View (Sep 2026, Nov 2020, Dec 2016) and Google 3D obliques, fixed after an independent review. The OSM building:part way/1010489886 (SE annex) is a part of this way and is replaced with it."
+}

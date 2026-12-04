@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\central_catholic.raw.glb",
+ "objects": 230,
+ "triangles": 22280,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_CENTRAL_CATHOLIC": {
+   "name": "SHADOW_CENTRAL_CATHOLIC",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 43,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1020,
+   "usedObjects": 43,
+   "boxedObjects": 0,
+   "tris": 1020,
+   "ok": true
+  },
+  "COLLIDER_CENTRAL_CATHOLIC": {
+   "name": "COLLIDER_CENTRAL_CATHOLIC",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 230,
+   "usedObjects": 230,
+   "boxedObjects": 0,
+   "parts": 1289,
+   "reliefParts": 541,
+   "droppedFaces": 1822,
+   "trisAfterRelief": 18368,
+   "smallObjects": "upper decimated",
+   "planarTris": 18368,
+   "partSteps": [],
+   "walkZoneTris": 6142,
+   "upperTris": 6893,
+   "walkZoneM": 4.5,
+   "tris": 13035,
+   "ok": true
+  }
+ },
+ "kb": 1763.7,
+ "ok": true,
+ "slug": "central_catholic",
+ "command": "export"
+}

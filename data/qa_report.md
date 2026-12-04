@@ -311,6 +311,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Gesling Stadium: `models/gesling_stadium.glb` (hero `gesling_stadium`: {"iou": 0.9732, "roofMedian": 0.17, "tris": 16488, "calls": 15, "kb": 552.3})
 - Bellefield Boiler Plant: `models/bellefield_boiler_plant.glb` (hero `bellefield_boiler_plant`: {"iou": 0.9798, "roofMedian": 0.093, "tris": 18093, "calls": 11, "kb": 474.1})
 - Alumni Hall: `models/alumni_hall.glb` (hero `alumni_hall`: {"iou": 0.9959, "roofMedian": 0.06, "tris": 1640, "calls": 5, "kb": 68.9})
+- Central Catholic High School: `models/central_catholic.glb` (hero `central_catholic`: {"iou": 0.962, "roofMedian": 0.151, "tris": 22270, "calls": 8, "kb": 594.6})
 - Morewood Gardens: `models/morewood_gardens.glb` (hero `morewood_gardens`: {"iou": 0.8993, "roofMedian": 0.05, "tris": 33641, "calls": 9, "kb": 907.7, "iouWaiver": "lidar-only cells are Morewood E-Tower (separate hero way/1002531075 abutting the podium, ~85 cells), tree canopy (~177 rough cells plus ~75 single-return courtyard crowns at u 159-172 whose DSM top jumps 16-20 m cell to cell) and the service-yard trash compactor (~11 cells, a landscape prop); neighbour+tree-masked tolerant IoU 0.972 (independent review re-ran classify_cells), 0 model-only cells"})
 - Tepper School of Business: `models/tepper.glb` (hero `tepper`: {"iou": 0.9912, "roofMedian": 0.08, "tris": 31993, "calls": 17, "kb": 864.8})
 - Zupanic Family STEM Center: `models/zupanic_stem.glb` (hero `zupanic_stem`: {"iou": 0.9885, "roofMedian": 0.02, "tris": 4746, "calls": 13, "kb": 169.5})
