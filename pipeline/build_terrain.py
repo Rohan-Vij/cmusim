@@ -31,7 +31,11 @@ def encode_u16_delta(h32, offset, scale=SCALE):
 
 def apply_patches(dem):
     """Hand-authored DEM corrections (data/terrain_patches.json), e.g. where the 1 m DEM smears a retaining wall
-    of a hand-built model into a slope. Returns the ids applied."""
+    of a hand-built model into a slope, or where the 2024 DEM is a construction site and the finished grade is known
+    (see the file's _doc). Patches apply in file order, each to the result of the ones before it. Optional "blend"
+    (m): grid nodes inside the polygon closer than that to its edge mix the patched value with the terrain under
+    them, linearly from 0 at the edge to 1 at `blend` m in, so the patch meets the surrounding ground without a
+    step; nodes outside the polygon never change. Returns the ids applied."""
     if not PATCHES.exists():
         return []
     spec = json.loads(PATCHES.read_text(encoding="utf-8"))
@@ -45,14 +49,21 @@ def apply_patches(dem):
         z = p["z"]
         zz = (z[0] + z[1] * gx + z[2] * gy) if isinstance(z, list) else np.full_like(dem, float(z))
         mode = p.get("mode", "set")
+        old = dem[inside]
         if mode == "min":
-            dem[inside] = np.minimum(dem[inside], zz[inside])
+            new = np.minimum(old, zz[inside])
         elif mode == "max":
-            dem[inside] = np.maximum(dem[inside], zz[inside])
+            new = np.maximum(old, zz[inside])
         elif mode == "set":
-            dem[inside] = zz[inside]
+            new = zz[inside]
         else:
             raise ValueError(f"terrain patch {p.get('id')}: unknown mode {mode!r}")
+        blend = float(p.get("blend", 0.0))
+        if blend > 0:
+            d = shapely.distance(poly.exterior, shapely.points(gx[inside], gy[inside]))
+            w = np.clip(d / blend, 0.0, 1.0)
+            new = old + (new - old) * w
+        dem[inside] = new
         done.append(f"{p.get('id')} ({int(inside.sum())} nodes)")
     return done
 

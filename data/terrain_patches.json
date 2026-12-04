@@ -1,5 +1,5 @@
 {
-  "_doc": "Hand-authored corrections to the lidar DEM, applied by pipeline/build_terrain.py to the 1 m terrain grid (public/data/terrain.bin). Each patch edits the grid nodes inside `polygon` (local x/y metres): mode 'min' lowers nodes to at most z, 'max' raises them to at least z, 'set' replaces them. z is a number or a plane [a, b, c] meaning z = a + b*x + c*y. Use them where a hand-built model has vertical walls that the 1 m DEM smears into a slope (the model must then hide the one-cell step inside a wall at least 1 m thick). Keys starting with '_' are ignored.",
+  "_doc": "Hand-authored corrections to the lidar DEM, applied by pipeline/build_terrain.py to the 1 m terrain grid (public/data/terrain.bin). Each patch edits the grid nodes inside `polygon` (local x/y metres): mode 'min' lowers nodes to at most z, 'max' raises them to at least z, 'set' replaces them. z is a number or a plane [a, b, c] meaning z = a + b*x + c*y. Use them where a hand-built model has vertical walls that the 1 m DEM smears into a slope (the model must then hide the one-cell step inside a wall at least 1 m thick), or where the 2024 DEM shows a construction site whose finished grade is known (the rkm_* patches round the Richard King Mellon Hall of Sciences). Optional 'blend' (m): nodes inside the polygon within that distance of its edge mix the patched value with the terrain under them (0 at the edge, 1 at `blend` m in), so a patch meets the ground round it without a step; nodes outside a polygon never change. Patches apply in file order, each on top of the ones before. Keys starting with '_' are ignored.",
   "patches": [
     {
       "id": "tepper_west_street_and_yard",
@@ -35,6 +35,30 @@
       "mode": "min",
       "z": 23.55,
       "polygon": [[358.39, -26.11], [370.07, -31.36], [380.44, -8.28], [368.76, -3.03]]
+    },
+    {
+      "id": "rkm_forbes_terrace",
+      "note": "Richard King Mellon Hall of Sciences (way/1511149577): the strip between the south Forbes Ave sidewalk (forbes_corridor s_walk_rkmellon, whose back edge is the north side of this polygon) and the loop's Forbes face, from S Craig St to the academic terrace off the Forbes Ave bridge (the east edge runs from the sidewalk at the bridge abutment to 3 m off the tower's NE end, in front of the academic entry; east of it the ground still falls to Junction Hollow). The 2024 DEM here is the construction site. Finished grade: the plane that fits the sidewalk's back edge (3.72 at S Craig, 2.4 at the NE corner, 1.9 near the bridge; 'about 6 feet of grade along Forbes Ave from S Craig St to the bridge', Pittsburgh Planning Commission minutes 2024-04-02), so the terrace runs level with the sidewalk and the model's steps take it up to the ground floor (3.8). The polygon runs 5.5 m into the building outline (past the 3 m ground-floor recess plus the blend), so no terrain shows through the paving under the overhang.",
+      "mode": "set",
+      "z": [-1.149, -0.0188, 0.0],
+      "blend": 2.0,
+      "polygon": [[-259.0, -69.87], [-257.0, -69.62], [-179.0, -66.14], [-175.0, -65.97], [-173.0, -66.22], [-152.0, -65.27], [-150.81, -91.05], [-154.35, -97.77], [-187.35, -81.19], [-235.42, -90.66], [-259.0, -90.66]]
+    },
+    {
+      "id": "rkm_plaza",
+      "note": "Richard King Mellon Hall of Sciences: the plaza west of the loop, between the S Craig St stub / museum drive (west edge x -257.5; the road itself is left alone) and the plaza face, from Forbes to where the museum drive starts down. Planning Commission 2024-04-02: plaza in front of the building, the ICA entrance off Craig St on this face; the OxBlue PTZ #2 camera (2026-12-03) shows the boarded entrances at grade along the face. The 2024 DEM is the construction pad (3.8 falling to 0.2). Finished grade: 3.75 at the S Craig end (5 cm under the 3.8 ground floor, so the paving under the overhang never z-fights), falling 0.5 m to the south end of the face, blended over 5 m into the drive on the west and south. The polygon runs 8.5 m into the building outline (past the recess plus the blend).",
+      "mode": "set",
+      "z": [5.057, 0.0, 0.0152],
+      "blend": 5.0,
+      "polygon": [[-257.5, -79.5], [-243.0, -79.5], [-242.4, -85.5], [-231.71, -92.99], [-226.24, -113.91], [-228.09, -121.35], [-236.0, -123.5], [-246.0, -117.5], [-257.5, -115.0]]
+    },
+    {
+      "id": "rkm_neville_drive",
+      "note": "Richard King Mellon Hall of Sciences: the drive and sidewalk between the tower's Junction Hollow face and the west edge of S Neville St (centreline + 3.5 m), where the 2024 DEM is the shoring edge of the excavation (-12.6 at the face, falling to -17 within 4 m). Finished grade: S Neville's own grade carried to the building, since all service and the two loading bays come in from S Neville at road level (Planning Commission 2024-04-02; the truck under the tower in the ZGF rendering from across the hollow): the plane through the road's west edge, -15.3 at the NE end to -17.0 at the S corner. The polygon runs 6.5 m into the building outline, past the back wall of the open drive-level undercroft (4 m in) plus the blend, so the pit never shows on the undercroft floor (the model's drive slab sits 0.12 m over this plane).",
+      "mode": "set",
+      "z": [-12.4246, 0.0, 0.0294],
+      "blend": 1.5,
+      "polygon": [[-146.42, -94.52], [-133.61, -94.46], [-159.15, -146.46], [-165.02, -158.46], [-178.89, -156.06]]
     }
   ]
 }

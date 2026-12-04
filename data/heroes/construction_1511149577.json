@@ -5,7 +5,7 @@
   "model": "models/construction_1511149577.glb",
   "hideProcedural": [],
   "lighting": {
-    "floorHeight": 4.6
+    "floorHeight": 4.75
   },
   "viewpoints": [
     {
@@ -34,12 +34,12 @@
     }
   ],
   "metrics": {
-    "iou": 0.089,
-    "roofMedian": 16.66,
-    "tris": 17285,
+    "iou": 0.0885,
+    "roofMedian": 10.46,
+    "tris": 17125,
     "calls": 8,
-    "kb": 517.7,
-    "iouWaiver": "building did not exist in the 2024 lidar (USGS 3DEP Apr-May 2024: cleared lot / excavation, DSM-DEM < 2 m over 97.5% of the footprint; Google 3D + Street View Nov 2024 also show the pit). Massing from the OSM outline + published ZGF renderings; topped out 2026-06-08, opens 2027. Roof residual compares the finished roofs with 2024 ground/crane returns and is meaningless here too."
+    "kb": 507.1,
+    "iouWaiver": "building did not exist in the 2024 lidar (USGS 3DEP Apr-May 2024: cleared lot / excavation, DSM-DEM < 2 m over 97.5% of the footprint; Google 3D + Street View Nov 2024 also show the pit). Massing from the OSM outline, the published ZGF renderings, the Planning Commission minutes (2024-04-02) and the OxBlue construction cameras (2026-12-03); topped out 2026-06-08, opens 2027. Roof residual compares the finished roofs with 2024 ground/crane returns and is meaningless here too."
   },
   "sources": [
     "https://www.cmu.edu/news/stories/archives/2023/november/carnegie-mellon-unveils-design-for-new-richard-king-mellon-hall-of-sciences",
@@ -48,7 +48,12 @@
     "https://www.cmu.edu/hall-of-sciences/index.html",
     "https://archinect.com/news/article/150398658/pittsburgh-s-institute-for-contemporary-art-reveals-zgf-designed-expansion-at-carnegie-mellon-university",
     "https://www.opdc.org/design-development-review-projects/rkmellonhallofsciences",
-    "USGS 3DEP 2024 lidar (ref.json): shows the excavation only, not used for form"
+    "https://www.pittsburghpa.gov/files/assets/city/v/1/dcp/documents/planning-commission/25174_planning_commission_minutes_2024_04-02_approved.pdf (Pittsburgh Planning Commission hearing and action on DCP-MPZC-2023-00693 / DCP-ZDR-2023-11179, 2024-04-02: loop parapet matches the Carnegie Museum of Art's Scaife wing, 7-storey lab tower over 4 lower storeys, 10 ft ground-floor setback on Forbes, ~6 ft of grade along Forbes, ~75 ft of grade down to S Neville St, ICA entrance off Craig St, academic entry off the Forbes Ave bridge, restaurant on Forbes, service and two loading bays from S Neville St, materials)",
+    "https://app.oxblue.com/?openlink=pjdick/cmurkmhallofsciences (PJ Dick OxBlue construction cameras, linked from the CDFD page; PTZ #1 from the north side of Forbes east of the bridge, PTZ #2 from the Carnegie Museum of Art roof, PTZ #3 from across Junction Hollow; frames of 2026-12-03 12:26-12:30 viewed, cladding largely up; not saved)",
+    "https://www.cmu.edu/cdfd/buildings/rkm/rkm-flythrough-rendering-3.27.24.mp4 (CMU CDFD fly-through rendering, March 2024: no exterior lettering)",
+    "https://www.tradelineinc.com/reports/2023-11/carnegie-mellon-universitys-new-science-building-designed-support-evolving (three-storey urban section + seven-storey building, four levels underground, 11 ft planning module, cores at both ends of the tower)",
+    "https://ica.cmu.edu/new-building/",
+    "USGS 3DEP 2024 lidar (ref.json): shows the excavation only, not used for form; its Scaife wing returns (parapet 16.8-17.5) set the loop parapet"
   ],
-  "note": "Richard King Mellon Hall of Sciences (CMU; OSM tags the outline building=construction). ZGF with R3A, 4644 Forbes Ave at S Craig St; groundbreaking Apr 2024, steel topped out 2026-06-08, opens 2027. Modelled complete, as designed: a 7-storey two-tone brick tartan lab tower over a louvre band and an open drive-level undercroft with the loading dock on the Junction Hollow side, a light-grey core and penthouse at the S end with a glass stair, and the UHPC loop (ICA gallery, restaurant) with copper fins and trim, two-storey gallery windows, a recessed colonnade on Forbes with the main entrance near S Craig, a glazed setback storey with a green roof and triangular atrium skylight, and a planted terrace on the plaza side. Which source wins: the 2024 lidar (USGS 3DEP Apr-May 2024) is the cleared lot / excavation (DSM within 2 m of the DEM over 97.5% of the footprint), and Google 3D and the newest Street View (Nov 2024) show the pit, so none of them constrain the building. Plan = the OSM outline (square, traced from the site plan); form, floor counts, setbacks and materials = the published ZGF/Atchain renderings and the July 2026 topping-out photo; heights = floor counts x typical floor heights (no published height, +-3 m). metrics.iou (0.089) and metrics.roofMedian (16.66 m, 9 cells of 2024 ground and crane returns) compare the finished building with the 2024 pit and are meaningless here; the IoU gate is waived and the roof gate cannot be met by any model of the finished building. Ground floor at 3.8 (S Craig corner sidewalk); steps and planted tiers meet the lower 2024 grade along Forbes, the plaza and the SW face until the sim terrain is patched for the finished plaza. No lettering in any rendering, so no SIGN_ panel. One OSM way; nothing else hidden."
+  "note": "Richard King Mellon Hall of Sciences (CMU; OSM tags the outline building=construction). ZGF with R3A, 4644 Forbes Ave at S Craig St; groundbreaking Apr 2024, steel topped out 2026-06-08, cladding largely up by Dec 2026, opens 2027. Modelled complete. Loop (W and N): ground floor + two storeys of warm-white Fibonacci UHPC panels with copper joints, fins and corner trim, parapet at 17.4 to match the Carnegie Museum of Art Scaife wing (Planning Commission 2024-04-02), a glazed setback storey to 20.8 on the Forbes / NE sides and green roofs; plaza face with one big L3 window and the ICA entrance (main ICA entrance off Craig St), restaurant on Forbes behind a recessed colonnade, academic entry off the Forbes Ave bridge under a glass curtain wall on the tower end. Tower (E): ground floor + 6 lab floors of brick tartan to 38.1, light-grey core and penthouse at the S end with a glass stair, over four dark louvred lower storeys and an open loading undercroft at S Neville St level (-15.3 .. -17.0). Which source wins: the 2024 lidar (USGS 3DEP Apr-May 2024) is the cleared lot / excavation and Google 3D / Street View (Nov 2024) show the pit, so none of them constrain the building; plan = the OSM outline; loop height = the Planning Commission minutes (matches the Scaife parapet, lidar 16.8-17.5); floor counts, window rhythm, plaza-face layout and the NE end = the OxBlue construction cameras of 2026-12-03 over the ZGF renderings where they differ; materials = the minutes and the renderings; tower height = camera-view proportions on the coplanar NE end (about 21 m over the loop parapet, +-1.5 m) with 4.75 m lab floors. metrics.iou (0.0885) and metrics.roofMedian (10.46 m, 9 cells of 2024 ground and crane returns) compare the finished building with the 2024 pit and are meaningless here; the IoU gate is waived and the roof gate cannot be met by any model of the finished building. The ground round it is the finished grade from data/terrain_patches.json (rkm_forbes_terrace, rkm_plaza, rkm_neville_drive), not the 2024 pit. No lettering on the building in any photo or rendering, so no SIGN_ panel. One OSM way; nothing else hidden."
 }

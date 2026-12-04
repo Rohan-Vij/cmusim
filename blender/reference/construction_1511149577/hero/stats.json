@@ -1,6 +1,6 @@
 {
  "slug": "construction_1511149577",
- "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\construction_1511149577.blend",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a9ef6e8da46b9624b\\blender\\construction_1511149577.blend",
  "collection": "CONSTRUCTION_1511149577",
  "children": [
   "CONSTRUCTION_1511149577_MASSING",
@@ -25,7 +25,7 @@
  ],
  "objects": 62,
  "meshObjects": 62,
- "triangles": 17285,
+ "triangles": 17125,
  "materials": 8,
  "materialNames": [
   "MAT_Concrete",
@@ -63,19 +63,19 @@
    "sourceObjects": 62,
    "usedObjects": 62,
    "boxedObjects": 0,
-   "parts": 1409,
-   "reliefParts": 893,
-   "droppedFaces": 2894,
-   "trisAfterRelief": 11125,
+   "parts": 1424,
+   "reliefParts": 932,
+   "droppedFaces": 3030,
+   "trisAfterRelief": 10716,
    "smallObjects": "relief-dropped",
-   "planarTris": 11125,
-   "tris": 11125,
+   "planarTris": 10716,
+   "tris": 10716,
    "ok": true
   }
  },
  "checks": {
   "triangles": {
-   "value": 17285,
+   "value": 17125,
    "max": 60000,
    "ok": true
   },
@@ -97,7 +97,7 @@
    "ok": true
   },
   "COLLIDER_CONSTRUCTION_1511149577": {
-   "value": 11125,
+   "value": 10716,
    "max": 16000,
    "ok": true
   }

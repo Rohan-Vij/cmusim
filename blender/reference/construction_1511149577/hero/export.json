@@ -1,7 +1,7 @@
 {
- "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\construction_1511149577.raw.glb",
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a9ef6e8da46b9624b\\public\\models\\construction_1511149577.raw.glb",
  "objects": 62,
- "triangles": 17285,
+ "triangles": 17125,
  "materials": 8,
  "proxies": {
   "SHADOW_CONSTRUCTION_1511149577": {
@@ -24,17 +24,17 @@
    "sourceObjects": 62,
    "usedObjects": 62,
    "boxedObjects": 0,
-   "parts": 1409,
-   "reliefParts": 893,
-   "droppedFaces": 2894,
-   "trisAfterRelief": 11125,
+   "parts": 1424,
+   "reliefParts": 932,
+   "droppedFaces": 3030,
+   "trisAfterRelief": 10716,
    "smallObjects": "relief-dropped",
-   "planarTris": 11125,
-   "tris": 11125,
+   "planarTris": 10716,
+   "tris": 10716,
    "ok": true
   }
  },
- "kb": 1899.6,
+ "kb": 1872.4,
  "ok": true,
  "slug": "construction_1511149577",
  "command": "export"

@@ -26,8 +26,86 @@ Manifest (set at the manifest stage): `--name "Richard King Mellon Hall of Scien
   view from across Junction Hollow)
 - https://www.cmu.edu/hall-of-sciences/index.html (exterior aerial rendering, academic-entry atrium rendering)
 - https://www.opdc.org/design-development-review-projects/rkmellonhallofsciences (links the Planning Commission
-  briefing PDF, apps.pittsburghpa.gov/redtail/images/24415_..._2024-3-19.pdf, which timed out from here: the
-  elevations/heights in it are the first thing to check if it can be fetched)
+  briefing PDF, apps.pittsburghpa.gov/redtail/images/24415_DCP-ZDR-2023-11179_Planning_Commission_Briefing_Presentation_2024-3-19.pdf,
+  which still cannot be fetched: apps.pittsburghpa.gov refuses / times out on ports 80 and 443 from here and from the
+  fetch service, and the Wayback Machine has no copy)
+- Later additions: see "Verification against the real building" below.
+
+## Verification against the real building (2026-12-03)
+
+The first passes had renderings only. This pass checked the model against what has been published or can be seen of the
+real building and corrected it. Nothing was saved to the repo (camera frames, renderings and PDFs were viewed in a
+temporary folder only); no Google imagery was used.
+
+### Sources found
+
+| source | what it gives | status |
+|---|---|---|
+| Pittsburgh Planning Commission minutes, hearing and action 2024-04-02 (DCP-MPZC-2023-00693, DCP-ZDR-2023-11179), https://www.pittsburghpa.gov/files/assets/city/v/1/dcp/documents/planning-commission/25174_planning_commission_minutes_2024_04-02_approved.pdf | the presenters' description: "three-story part along Forbes Ave that matches the setback of the existing Carnegie Museum of Art [Scaife wing] ... as well as the parapet height along the northern edge"; "the tower, which is the seven stories of lab and office space, will be on top of four floors of parking below"; ground level 10 ft setback on Forbes, the 2nd floor overhangs to 4 ft 11 in; "about 75 feet of grade" from Forbes / S Craig down to S Neville St; "about 6 feet of grade along Forbes Ave from S Craig St to the bridge" in three trays (gallery terrace, restaurant terrace, academic terrace off the bridge); entrances: the academic / campus entry "directly from the bridge over the railroad" and the ICA entrance "off Craig St" at the Forbes / Craig corner, about 50-60 ft back from Forbes; full-service restaurant on Forbes "where the building comes closest to Forbes Ave"; all service from S Neville St, "two loading bays and a trash compactor next to Bay 2", main garage entry off Neville, a secondary one off the lower Museum Access Drive; materials: street level glass with "slightly glazed terracotta ribbed-shaped detailing", UHPC "in a warm white with a bit of speckled aggregate", copper vertical fins ("new penny copper"), tower brick in "a light, medium, and dark color range ... projecting the brick ... woven Tartan pattern", the four lower storeys "a dark shadowy tone"; green roof "on part of the second floor and all of the third floor" | fetched (PDF text) |
+| Planning Commission minutes 2024-03-19 (briefing), .../24671_approved_pc_minutes_2024-03-19.pdf | the briefing is not minuted in detail | fetched, nothing on RKM |
+| Planning Commission briefing presentation 2024-03-19, apps.pittsburghpa.gov/redtail/images/24415_DCP-ZDR-2023-11179_Planning_Commission_Briefing_Presentation_2024-3-19.pdf | elevations / sections (would give real heights) | **could not be fetched** (host unreachable, no archive copy) |
+| PJ Dick OxBlue construction cameras, https://app.oxblue.com/?openlink=pjdick/cmurkmhallofsciences (linked from the CDFD and ICA pages) | 12 live views, archive from 2025-05-28. Viewed the 2026-12-03 12:26-12:30 frames: PTZ #1 (north side of Forbes, east of the bridge, looking WSW over the bridge): tower NE end in grey brick tartan with darker rectangles, a full-height glass curtain-wall box on its Forbes half from the setback roof to the top, the loop's NE end (UHPC with vertical copper stripes and a window strip) with the glazed setback storey above it; tower about 21 m above the loop parapet on that coplanar face. PTZ #2 (Carnegie Museum roof, looking NE at the plaza face): warm-white staggered UHPC panels in vertical columns with thin dark copper joints, no fins yet, one big window over the upper loop storey with a spandrel band at its floor line, about 9.5-21 m from the Forbes corner; ground floor recessed under the panels with glazing at the Craig end, the boarded ICA entrance, dark horizontal louvres over grey ribbed panels, a second boarded entrance near the S end. PTZ #3 (across Junction Hollow): the E face's staggered tall-slot window grid (brick still going on behind scaffolding) and the full-height glass stair column at the S end standing on a concrete pier at about plaza level | viewed |
+| CMU CDFD fly-through rendering, March 2024, https://www.cmu.edu/cdfd/buildings/rkm/rkm-flythrough-rendering-3.27.24.mp4 | exterior and interior views; no lettering on the exterior anywhere | about 75 % downloaded (timed out), frames viewed |
+| Tradeline, 2023-11, https://www.tradelineinc.com/reports/2023-11/carnegie-mellon-universitys-new-science-building-designed-support-evolving | "three-story urban section" + "seven-story building", "four levels underground", 11 ft planning module, cores at both ends of the tower | fetched |
+| ICA Pittsburgh new building page, https://ica.cmu.edu/new-building/ | loop = ICA + restaurant; 25,000 sq ft; camera link | fetched |
+| CMU news 2026-07 (topping out), CDFD page, cmu.edu/hall-of-sciences, Archinect, CMU news 2023-11 (renderings 02-06) | as before; re-viewed renderings 02, 03, 05, 06 | fetched |
+| ZGF project page | none found | - |
+| 2025-26 Street View / press photos of the cladding | none found (the camera archive is the only current imagery) | - |
+| USGS 3DEP 2024 lidar, Scaife wing | parapet of the Carnegie Museum of Art along Forbes: DSM 16.8 at the edge, 16.6-18 on the roof | used for the loop parapet |
+
+### Evidence table (which source wins per item)
+
+| item | model before | real / source value | wins | fixed? |
+|---|---|---|---|---|
+| loop storeys | ground + 3 panel storeys (roof 22.8, parapet 23.8) | ground + 2 panel storeys (cameras: one big window over the upper storey with a slab line below it; minutes: "three-story part" with the setback storey on top); parapet = Scaife wing 16.8-17.5 | minutes + lidar of the Scaife wing + cameras | yes: L2 8.6, L3 12.6, roof 16.6, parapet 17.4 |
+| setback storey | 22.8-27.4 | one storey on the loop roof (cameras, PTZ #1) | cameras | yes: 16.6-20.8, coping 21.4 |
+| tower | ground floor + 7 lab floors, roof 41.2, parapet 42.2, core 47.7 | "seven stories of lab and office space ... on top of four floors of parking"; NE end about 21 m over the loop parapet (camera, coplanar face) | minutes + cameras | yes: ground floor + 6 lab floors of 4.75, roof 37.1, parapet 38.1, core 43.6 (height +-1.5 m) |
+| tower brick extent | brick L2-L8, louvre band -6.0..9.0 | brick from the ground floor (r05, PTZ #3: glass stair from about plaza level); four lower storeys in a dark tone | minutes + cameras | yes: brick from 3.8, louvre band -10.6..3.8 |
+| hollow-side grade / undercroft | drive slab at -12.6 (2024 shoring edge) | S Neville St: -15.3 (NE end) .. -17.0 (S corner); service and loading from S Neville at road level | lidar of the road + minutes | yes: undercroft floor follows the road (+0.12), terrain patch rkm_neville_drive |
+| loading dock | three truck bays | "two loading bays and a trash compactor next to Bay 2" | minutes | yes: two bays + compactor door |
+| plaza face (DE) | copper fins over UHPC, big window L2-L3 at 17-31 m from D | staggered UHPC with thin copper joints, no fins; one big window over L3 at about 9.5-21 m from D | cameras | yes |
+| main / ICA entrance | revolving door on Forbes 3-9 m from D | ICA entrance off Craig St (plaza face), under the big window | minutes + cameras | yes: revolving door group on the plaza face at 5.6-12.4 m |
+| plaza-face ground floor | full-length glazing | glazing, ICA entrance, louvres over ribbed panels, second entrance, glazing | cameras + minutes | yes |
+| Forbes face (CD) | gallery window L2-L3 18-38 m from D, slot windows toward C, restaurant doors | restaurant on Forbes; big glazing in the loop's Forbes face (PTZ #1, not measurable) | renderings | kept (window resized to two storeys); no revolving door |
+| tower NE end | curtain wall n 10-23.6 from L2 to the parapet, brick tartan below | glass box on the Forbes half from the setback roof up; the loop's UHPC + copper box across the lower tower end; academic entry under it off the bridge | cameras + minutes + r06 | yes: CW n 13-23.6 from 20.8, loop box 8.6-17.4, setback glazing, entry glazing from the terrace (1.9) |
+| glass stair | E face u 0.5-5.5 from L2 | E face, from about plaza level | cameras | yes: from 4.1 |
+| UHPC colour | light grey (0.70, 0.69, 0.66) | "warm white with a bit of speckled aggregate"; warm white in the camera frames | minutes + cameras | yes: (0.75, 0.71, 0.66) |
+| tower brick colour | mid-grey with dark piers / bands | light / medium / dark brick range, grey with darker rectangles (PTZ #1) | minutes + cameras | kept (mid-grey + dark tartan bands) |
+| plan / setbacks | OSM outline; ground-floor recess 3 m on Forbes and the plaza | minutes: 10 ft ground-floor setback, 2nd floor overhang to 4 ft 11 in on Forbes (property-line distances, not the recess depth) | OSM + minutes | kept |
+| SW / S faces | copper fins over UHPC | renderings only (no camera view of the fins) | renderings | kept |
+| lettering | none | none on the building in any camera frame, rendering or the fly-through | all | no SIGN_ panel |
+
+### Terrain (finished grade)
+
+The sim terrain round the building was the 2024 excavation. Three patches in `data/terrain_patches.json` (applied by
+`pipeline/build_terrain.py`, which now has an optional `blend` width: nodes inside a patch near its edge mix the patched
+value with the ground under them, so a patch meets the surrounding terrain without a step; nothing outside a polygon
+changes):
+
+- `rkm_forbes_terrace`: the strip between the south Forbes sidewalk and the loop's Forbes / NE faces, set to the plane
+  through the sidewalk's back edge (3.72 at S Craig, 2.4 at C, 1.9 near the bridge), extended in front of the academic
+  entry on the tower's NE end; blend 2 m.
+- `rkm_plaza`: the plaza between the S Craig stub / museum drive and the plaza face, 3.75 at the Forbes end falling to
+  3.25 at the S end; blend 5 m into the drive (west and south).
+- `rkm_neville_drive`: the drive / sidewalk between the Junction Hollow face and S Neville St, the plane through the
+  road's west edge (-15.3 .. -17.0), carried 6.5 m into the outline so the undercroft floor shows no pit.
+
+Each runs far enough into the outline that the paving under the 3 m ground-floor recess never has terrain through it.
+The model reads its grades from `public/data/terrain.bin` (massing.py `dem_at`), so rebuild the terrain before the
+model: the steps on Forbes / the plaza / SW / the NE face (`F_GradeApron`), the undercroft slab, `Z_ACAD` and `Z_BASE`
+(-17.29) all follow it. Not patched (2024 DEM kept): the lower museum drive south of the building and the slope from the
+academic terrace down to Junction Hollow east of the tower's NE end.
+
+### Still inferred
+
+- Tower height: camera proportions on the coplanar NE end (+-1.5 m), lab floor 4.75 m. The briefing PDF with the
+  elevations could not be fetched.
+- L1 height 4.8 m (loop / tower ground floor) and the 4.0 m loop storeys: split of the 13 m between plaza and Scaife
+  parapet; the camera frames show the two panel storeys about equal.
+- Lower storeys: four of about 4.95 m between S Neville St and the plaza; louvre band / undercroft split from r05.
+- Forbes face window positions, the SW / S fins and the NE loop face: renderings (the cameras see them only obliquely).
+- The three Forbes "trays" are modelled as one sloping terrace at sidewalk grade plus steps up to the 3.8 ground floor;
+  the real ground floor may step down toward the bridge.
 
 ## Which source wins (manifest note)
 
@@ -81,11 +159,13 @@ hollow side), so no gap opens whatever grade the sim shows.
 
 Setback storey corners (T): (3.0,24.0) (60.58,24.0) (60.76,49.45) (28.62,89.2) (8.03,70.34) (3.1,43.31).
 
-Levels (z = NAVD88 - 272): ground floor / plaza FFE 3.0 (Forbes sidewalk along the site 2.2-3.4 and the S Craig
-corner 3.4-3.8 on the 2024 DEM); L1 6.0 m tall (3.0-9.0); lab floors 4.6 m: L2 9.0, L3 13.6, L4 18.2, L5 22.8,
-L6 27.4, L7 32.0, L8 36.6, tower roof 41.2. The loop is L1-L4 (roof ledge 22.8) plus a glazed setback L5 (green roof
-27.4). The tower is L1 + 7 storeys (L2-L8). On the hollow side (AB) the tower stands on two more levels below the
-plaza: a loading / service level at the drive grade (open bays, columns, a truck dock) and the garage behind.
+Levels (z = NAVD88 - 272), as corrected in the verification pass: ground floor / plaza FFE 3.8 (S Craig corner
+sidewalk 3.72); L1 4.8 m (3.8-8.6). Loop: L2 8.6, L3 12.6, roof 16.6, parapet 17.4 (= Scaife wing), glazed setback
+storey 16.6-20.8 (coping 21.4). Tower: L1 + 6 lab floors of 4.75 (L2 8.6, L3 13.35, L4 18.1, L5 22.85, L6 27.6,
+L7 32.35), roof 37.1, parapet 38.1, core / penthouse to 43.6, plant to 40.6, stacks to 43.6. Below the plaza on the
+hollow side: four lower storeys (about 4.95 m) down to S Neville St (-15.3 .. -17.0): a dark louvre band -10.6..3.8 over
+an open undercroft with the loading dock at road level. (The first pass had FFE 3.0, a loop of L1-L4 to 22.8 with a
+setback L5 to 27.4, and a tower of L1 + 7 lab floors to 41.2; the table below keeps those first-pass numbers.)
 
 ## For the facade pass (renderings; no photos of the finished building exist yet)
 

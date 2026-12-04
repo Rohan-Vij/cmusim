@@ -28,16 +28,28 @@
 # grey panel; two brick tones (piers / string courses in MAT_MullionDark); setback storey pulled back from the plaza /
 # SW / S sides over a planted terrace with a stair; glass / louvre / door-leaf / copper-frame offsets against z-fight.
 #
+# Verification pass (2026-12-03, NOTES.md "Verification against the real building"): the OxBlue construction cameras
+# (cladding largely up) and the Planning Commission minutes (2024-04-02) correct the renderings-only model: loop =
+# ground floor + 2 panel storeys with its parapet at the Scaife wing's (17.4), setback storey 16.6-20.8, tower = ground
+# floor + 6 lab floors (roof 37.1) over 4 lower storeys down to S Neville St (-15.3 .. -17.0, the finished grade of
+# data/terrain_patches.json rkm_neville_drive); brick from the ground floor up and the dark louvre band only on the
+# lower storeys; plaza face = staggered UHPC panels with thin copper joints and one big window at L3 near the middle,
+# the ICA entrance under it (main ICA entrance off Craig St); restaurant doors on Forbes; tower NE end = blind tartan on
+# the hollow side, a loop-panel box over the academic entry (from the Forbes Ave bridge) under a glass curtain wall from
+# the setback roof to the parapet. Grades are read from the sim terrain (public/data/terrain.bin), not the 2024 DEM.
+#
 # Frames: T = tower grid (massing.py): +u along AB (NNE, Junction Hollow face), +n WNW.
 # Wall frame: s along p0->p1, w outward (right of p0->p1 for a CCW ring), z = world Z.
 import json
 import math
+import os
 
 import bpy
 import bmesh
 from mathutils import Vector
 
-ROOT = r"C:/Users/Rohan/Documents/code/2026/cmusim"
+# repo root = the folder above blender/ that holds this .blend (works in any checkout or worktree)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(bpy.data.filepath))).replace("\\", "/")
 SLUG, TOP = "construction_1511149577", "CONSTRUCTION_1511149577"
 SRC = ROOT + f"/blender/reference/{SLUG}/src/"
 
@@ -46,9 +58,10 @@ exec(open(SRC + "massing.py").read(), MS)          # fresh massing (no verify / 
 T, Tinv, prism, inset = MS["T"], MS["Tinv"], MS["prism"], MS["inset"]
 UX, UY, NX, NY = MS["UX"], MS["UY"], MS["NX"], MS["NY"]
 U_LEN, N_TOWER, U_CORE = MS["U_LEN"], MS["N_TOWER"], MS["U_CORE"]
-Z_BASE, Z_FFE, Z_L2 = MS["Z_BASE"], MS["Z_FFE"], MS["Z_L2"]
+Z_BASE, Z_FFE, Z_L2, Z_L3 = MS["Z_BASE"], MS["Z_FFE"], MS["Z_L2"], MS["Z_L3"]
 Z_LOOP, Z_SETB, Z_TOWER, Z_CORE = MS["Z_LOOP_ROOF"], MS["Z_SETBACK_ROOF"], MS["Z_TOWER_ROOF"], MS["Z_CORE_TOP"]
-H_FLOOR, PARAPET, PAR_T = MS["H_FLOOR"], MS["PARAPET"], MS["PAR_T"]
+H_FLOOR, H_LOOP, PARAPET, PAR_T = MS["H_FLOOR"], MS["H_LOOP"], MS["PARAPET"], MS["PAR_T"]
+LOOP_PARAPET = MS["LOOP_PARAPET"]
 LOOP, SETB = MS["loop"], MS["setback"]
 assert abs(LOOP[0][0]) < 1e-6 and abs(LOOP[0][1] - N_TOWER) < 1e-6, LOOP   # loop ring starts at the tower W face
 
@@ -77,7 +90,7 @@ def mat(name, rgb, rough, metal=0.0, cull=True):
 # (S core, penthouse, rooftop plant, setback fascia); sedum; copper-coloured aluminium trim and fins; dark grey
 # mullions, louvres, garage screens; dark tinted lab glazing (tower); light clear glazing (loop, setback, stair).
 mat(BRICK, (0.29, 0.29, 0.30), 0.9)        # mid-grey speckled field; piers / bands are MAT_MullionDark (tartan)
-mat(CONC, (0.70, 0.69, 0.66), 0.85)
+mat(CONC, (0.75, 0.71, 0.66), 0.85)        # UHPC "in a warm white with a bit of speckled aggregate" (Planning Commission)
 mat(WHITE, (0.80, 0.80, 0.79), 0.6, 0.1)
 mat(GREEN, (0.24, 0.34, 0.15), 0.95)
 mat(COPPER, (0.62, 0.36, 0.22), 0.45, 0.6)
@@ -114,14 +127,23 @@ L1RING = inset(LOOP, [REC if k in (E_CD, E_DE) else 0.0 for k in range(len(LOOP)
 drop("M_Loop")
 prism("M_LoopBase", LOOP, Z_BASE, Z_FFE, [CONC])                  # podium: its top is the paving under the overhang
 prism("M_LoopL1", L1RING, Z_FFE, Z_L2, [CONC])                     # recessed ground floor
-prism("M_LoopUpper", LOOP, Z_L2, Z_LOOP, [CONC, CONC], top_mat=1)  # L2-L4, soffit at 9.0, gravel roof ledge
+prism("M_LoopUpper", LOOP, Z_L2, Z_LOOP, [CONC, CONC], top_mat=1)  # L2-L3, soffit at 8.6, gravel roof ledge
 
 # ------------------------------------------------------------------ massing: drive-level undercroft on the hollow face
-# rkm-hos-2000-05: under the brick a ~15 m dark louvre band (L1 + two garage levels) floats over an open undercroft with
-# columns and the loading dock at the S Neville St drive level; solid concrete only at the S end under the glass stair.
-Z_UC = -6.0                     # louvre-band bottom = undercroft soffit
-Z_DRIVE = -12.6                 # undercroft floor = drive grade (2024 DEM along AB: -12.5..-13.9 just outside)
+# rkm-hos-2000-05 + Planning Commission 2024-04-02 ("the four lower stories of parking, loading dock, and mechanical
+# level are treated with a dark shadowy tone"; trucks come in from S Neville St): under the brick (from the ground floor
+# up) a ~14 m dark louvre band floats over an open undercroft with columns and the loading dock at S Neville St level;
+# solid concrete only at the S end under the glass stair.
+Z_UC = -10.6                    # louvre-band bottom = undercroft soffit
 U_UC0, N_UC = 6.0, 4.0          # undercroft from u 6 to the NE end, 4 m deep (back wall at n = 4)
+
+
+def drive_z(u):
+    """undercroft floor at frame-T u: 0.12 over the rkm_neville_drive plane (S Neville St's grade, -15.3 .. -17.0)"""
+    return -12.4246 + 0.0294 * (MS["AY"] + u * UY) + 0.12
+
+
+Z_DRIVE = drive_z(U_UC0)        # lowest drive level (S end of the undercroft)
 drop("M_Tower")
 _t = prism("M_TowerUpper", MS["tower"], Z_UC, Z_TOWER, [BRICK, CONC], top_mat=1)
 for p in _t.data.polygons:
@@ -135,14 +157,7 @@ for o in MCOLL.objects:
         if m is not None and m.name in REMAP:
             me.materials[i] = bpy.data.materials[REMAP[m.name]]
 
-ref = json.load(open(ROOT + f"/blender/reference/{SLUG}/ref.json"))
-_d = ref["dem"]
-
-
-def gz(x, y):
-    i = min(max(int(round((x - _d["x0"]) / _d["cell"])), 0), _d["nx"] - 1)
-    j = min(max(int(round((y - _d["y0"]) / _d["cell"])), 0), _d["ny"] - 1)
-    return _d["z"][j * _d["nx"] + i]
+gz = MS["dem_at"]              # sim terrain (finished grade), bilinear
 
 
 # ------------------------------------------------------------------ mesh builder (world coords)
@@ -311,15 +326,17 @@ def put(mb, name, cname, collide=True):
 
 
 def floors(k0, k1):
-    """lab floors k0..k1-1 (k = 0 is L2 at 9.0) as (k, z0, z1)"""
+    """tower lab floors k0..k1-1 (k = 0 is L2 at 8.6) as (k, z0, z1)"""
     return [(k, Z_L2 + k * H_FLOOR, Z_L2 + (k + 1) * H_FLOOR) for k in range(k0, k1)]
 
 
+TFLOORS = [(-1, Z_FFE, Z_L2)] + floors(0, 6)     # tower L1..L7 (k = -1 is the ground floor), 3.8..37.1
+
 # ------------------------------------------------------------------ below-plaza levels (hollow, S, NE sides)
-# FFE 3.0 is the Forbes / plaza level; the site falls ~17 m to the Junction Hollow drive (2024 DEM -14 along AB).
-# Below the plaza: garage P1 (-2.5..3.0), garage P2 (-8.0..-2.5), service / loading level at the drive (-14.0..-8.0).
+# FFE 3.8 is the Forbes / plaza level; the site falls ~20 m to S Neville St (-15.3 .. -17.0) over four lower storeys
+# (about 4.95 m each): garage P1 (-1.15..3.8), P2 (-6.1..-1.15), P3 / plant (-11.05..-6.1), loading at the drive.
 # Garage levels get screened openings where they stand clear of the outside grade.
-GARAGE = [(-1.4, 1.8), (-6.9, -3.7)]
+GARAGE = [(-0.8, 2.6), (-5.7, -2.5), (-10.6, -7.4)]
 
 
 def garage_holes(wl, s0, s1, levels=GARAGE, width=3.2, pitch=4.2, skip=()):
@@ -402,97 +419,136 @@ tw = {"E": Wall("T_E", (0.0, 0.0), (U_LEN, 0.0)),               # Junction Hollo
       "NE": Wall("T_NE", (U_LEN, 0.0), (U_LEN, N_TOWER)),       # N end, toward the Forbes Ave bridge
       "W": Wall("T_W", (U_LEN, N_TOWER), (0.0, N_TOWER)),       # over the loop / green roof (WNW)
       "S": Wall("T_S", (0.0, N_TOWER), (0.0, 0.0))}             # S end on the museum drive (SSW)
-LAB = floors(0, 7)                                               # L2..L8, 9.0..41.2
-Z_PAR = Z_TOWER + PARAPET                                        # 42.2
+LAB = TFLOORS                                                    # L1..L7, 3.8..37.1 (brick from the ground floor up)
+Z_PAR = Z_TOWER + PARAPET                                        # 38.1
 
-# --- E (hollow) face: glass stair at the S end, tartan L2-L8, 15 m louvre band (-6.0..9.0) over the open drive-level
-# undercroft (columns on the ~6.5 m bays, loading dock on the back wall 4 m in); solid concrete at the S end (u 0-6)
+# --- E (hollow) face: glass stair at the S end, tartan L1-L7, ~14 m louvre band (-10.6..3.8) over the open drive-level
+# undercroft at S Neville St grade (columns on the ~6.5 m bays, loading dock on the back wall 4 m in); solid concrete at
+# the S end (u 0-6). OxBlue PTZ #3 (2026-12-03): the glass stair column stands on a concrete pier at about the plaza
+# level and runs to the top; the window grid starts just above it.
 w = tw["E"]
 mb, det = MB(), MB()
 STAIR = (0.5, 5.5)                                                # u 0.5..5.5 (rkm-hos-2000-05)
-st_h = [(STAIR[0], STAIR[1], Z_L2 + 0.3, Z_TOWER - 0.3)]
-skin(w, mb, 0.0, 5.5, Z_L2, Z_TOWER, st_h, WHITE, cap=True)      # light-grey frame round the stair
+st_h = [(STAIR[0], STAIR[1], Z_FFE + 0.3, Z_TOWER - 0.3)]
+skin(w, mb, 0.0, 5.5, Z_FFE, Z_TOWER, st_h, WHITE, cap=True)     # light-grey frame round the stair
 openings(w, mb, st_h, GLASS_L, COPPER, COPPER)
 mullions(w, det, STAIR[0], STAIR[1], st_h[0][2], st_h[0][3], 1.25,
-         transoms=[Z_L2 + i * H_FLOOR / 2 for i in range(1, 14)])
+         transoms=[z for _, z0, z1 in LAB for z in (z0, 0.5 * (z0 + z1)) if z0 > Z_FFE + 0.5])
 for sc in STAIR:                                                  # copper edge fins of the stair
-    w.box(det, sc - 0.08, sc + 0.08, OFF, OFF + 0.45, Z_L2, Z_TOWER + 0.6, COPPER)
+    w.box(det, sc - 0.08, sc + 0.08, OFF, OFF + 0.45, Z_FFE, Z_TOWER + 0.6, COPPER)
 tartan(w, mb, det, 5.5, U_CORE, 2, LAB, Z_TOWER, cap=True)        # under the core box (the core face rises behind)
 tartan(w, mb, det, U_CORE, w.L, 8, LAB, Z_PAR)                    # N of the core: up to the parapet
-skin(w, mb, 0.0, U_UC0, Z_BASE, Z_L2, [], CONC)                   # S end: concrete to the ground
-louvre_screen(w, mb, det, U_UC0, w.L, Z_UC, Z_L2)
+skin(w, mb, 0.0, U_UC0, Z_BASE, Z_FFE, [], CONC)                  # S end: concrete to the ground
+louvre_screen(w, mb, det, U_UC0, w.L, Z_UC, Z_FFE)
 w.box(mb, U_UC0, w.L, -0.7, OFF + 0.05, Z_UC - 0.9, Z_UC, CONC, "FDR")      # transfer beam / fascia over the bays
 NB = 9
 for i in range(1, NB + 1):                                        # undercroft columns, 0.8 m square
     c = U_UC0 + (w.L - U_UC0) * i / NB
     a, b = (c - 0.4, c + 0.4) if i < NB else (w.L - 0.8, w.L)
-    w.box(mb, a, b, -0.7, 0.1, Z_DRIVE, Z_UC - 0.9, CONC, "FBLR")
-w.box(mb, U_UC0, w.L, -N_UC, 0.3, Z_BASE, Z_DRIVE, CONC, "FTR")  # drive-level slab / dock apron
+    w.box(mb, a, b, -0.7, 0.1, drive_z(a) - 0.05, Z_UC - 0.9, CONC, "FBLR")
+# drive-level slab / dock apron: top follows S Neville St's grade along u (0.12 over the finished-grade plane)
+P0, P1 = w.P(U_UC0, -N_UC, drive_z(U_UC0)), w.P(w.L, -N_UC, drive_z(w.L))
+Q0, Q1 = w.P(U_UC0, 0.3, drive_z(U_UC0)), w.P(w.L, 0.3, drive_z(w.L))
+mb.face([P0, P1, Q1, Q0], (0, 0, 1), CONC)
+mb.face([Q0, Q1, w.P(w.L, 0.3, Z_BASE), w.P(U_UC0, 0.3, Z_BASE)], w.N(0, 1, 0), CONC)
+mb.face([P1, Q1, w.P(w.L, 0.3, Z_BASE), w.P(w.L, -N_UC, Z_BASE)], w.N(1, 0, 0), CONC)
 wb = Wall("T_UC", (U_UC0, N_UC), (U_LEN, N_UC))                   # undercroft back wall (s = u - 6)
-DOCK = [(38.0, 42.0), (43.5, 47.5), (49.0, 53.0)]                # three truck bays, u 44-59
-dock_h = [(a, b, Z_DRIVE + 0.05, Z_DRIVE + 4.3) for a, b in DOCK]
-svc_h = [(a, a + 1.8, Z_DRIVE + 0.05, Z_DRIVE + 2.4) for a in (6.0, 20.0)]     # service doors
-skin(wb, mb, 0.0, wb.L, Z_DRIVE, Z_UC, dock_h + svc_h, CONC, close_ends=False)
+DOCK = [(38.0, 42.0), (43.5, 47.5)]                               # two truck bays (Planning Commission: "two loading
+CMP = (49.5, 52.5)                                                # bays and a trash compactor next to Bay 2")
+dock_h = [(a, b, drive_z(a + U_UC0) + 0.05, drive_z(a + U_UC0) + 4.3) for a, b in DOCK + [CMP]]
+svc_h = [(a, a + 1.8, drive_z(a + U_UC0) + 0.05, drive_z(a + U_UC0) + 2.4) for a in (6.0, 20.0)]   # service doors
+skin(wb, mb, 0.0, wb.L, Z_DRIVE - 0.2, Z_UC, dock_h + svc_h, CONC, close_ends=False)
 openings(wb, mb, dock_h + svc_h, DARK, CONC, CONC, gw=0.10)
 for a, b, z0, z1 in dock_h:                                       # roll-up door ribs + bumpers
     for i in range(1, 7):
         zc = z0 + (z1 - z0) * i / 7
         wb.box(det, a, b, 0.10, 0.14, zc - 0.03, zc + 0.03, DARK, "FTD")
     for sc in (a + 0.3, b - 0.6):
-        wb.box(det, sc, sc + 0.3, OFF, OFF + 0.15, Z_DRIVE + 0.9, Z_DRIVE + 1.3, DARK)
+        wb.box(det, sc, sc + 0.3, OFF, OFF + 0.15, z0 + 0.85, z0 + 1.25, DARK)
 put(mb, "F_TowerE", "FACADE_E")
 put(det, "D_TowerE", "FACADE_E_DETAIL", collide=False)
 
-# --- NE end (toward the Forbes Ave bridge, rkm-forbes-street-view): n 10-24 a copper-framed glass curtain wall from L2 to
-# the parapet; n 0-10 blind tartan (dark piers and bands, one copper strip); louvre band -6..9; concrete below
+# --- NE end (toward the Forbes Ave bridge; rkm-forbes-street-view + OxBlue PTZ #1 2026-12-03 from TCS Hall): n 0-13 blind
+# tartan to the parapet (dark piers and bands, one copper strip); n 13-24 the loop runs across the tower's end: the academic
+# entry (glazed, at the terrace level off the bridge) under a UHPC box with copper fins (L2-L3), the setback storey's
+# glazing (16.6-20.8), and from the setback roof a copper-framed glass curtain wall to the parapet. Louvre band below the
+# ground floor, concrete under the undercroft end.
 w = tw["NE"]
 mb, det = MB(), MB()
-CW = (10.0, 23.6)
-cw_h = [(CW[0], CW[1], Z_L2, Z_PAR - 0.5, "u")]
-skin(w, mb, 0.0, w.L, Z_L2, Z_PAR, cw_h, BRICK)
+CW = (13.0, 23.6)
+Z_ACAD = round(max(gz(*T(U_LEN + 2.0, 18.5)), Z_FFE - 1.9), 2)   # academic terrace grade at the entry (~2.0)
+cw_h = [(CW[0], CW[1], Z_SETB, Z_PAR - 0.5, "u")]
+skin(w, mb, 0.0, CW[0], Z_FFE, Z_PAR, [], BRICK)
+skin(w, mb, CW[0], w.L, Z_SETB, Z_PAR, cw_h, BRICK, close_ends=False)
 openings(w, mb, cw_h, GLASS_L, COPPER, COPPER)
-mullions(w, det, CW[0], CW[1], Z_L2, Z_PAR - 0.5, 1.5, transoms=[Z_L2 + i * H_FLOOR for i in range(1, 8)])
-w.box(mb, CW[0] - 0.4, CW[0] + 0.03, OFF, OFF + 0.3, Z_L2, Z_PAR - 0.2, COPPER, "FLRT")       # copper side frames
-w.box(mb, CW[1] - 0.03, CW[1] + 0.37, OFF, OFF + 0.3, Z_L2, Z_PAR - 0.2, COPPER, "FLRT")
-for sc in (3.3, 6.7):                                             # blind tartan: piers
-    w.box(det, sc - 0.25, sc + 0.25, OFF, OFF + 0.10, Z_L2, Z_PAR, DARK, "FLR")
+mullions(w, det, CW[0], CW[1], Z_SETB, Z_PAR - 0.5, 1.5,
+         transoms=[z0 for _, z0, _ in LAB if z0 > Z_SETB + 0.5])
+w.box(mb, CW[0] - 0.4, CW[0] + 0.03, OFF, OFF + 0.3, Z_ACAD, Z_PAR - 0.2, COPPER, "FLRT")     # copper side frames
+w.box(mb, CW[1] - 0.03, CW[1] + 0.37, OFF, OFF + 0.3, Z_ACAD, Z_PAR - 0.2, COPPER, "FLRT")
+# loop box across the tower end (L2-L3): UHPC with copper fins and a window strip, parapet at the loop's
+nb_h = [(CW[0] + 1.0, CW[1] - 1.0, Z_L3 + 0.6, Z_LOOP - 0.6)]
+skin(w, mb, CW[0], w.L, Z_L2, Z_LOOP + LOOP_PARAPET, nb_h, CONC, close_ends=False)
+openings(w, mb, nb_h, GLASS_L, COPPER, CONC)
+fin_n = 12
+for i in range(fin_n + 1):
+    sc = CW[0] + 0.4 + (CW[1] - CW[0] - 0.8) * i / fin_n
+    w.box(det, sc - 0.04, sc + 0.04, OFF, OFF + 0.38, Z_L2 + 0.3, Z_LOOP + LOOP_PARAPET - 0.1, COPPER)
+w.box(mb, CW[0], w.L, 0.0, OFF + 0.25, Z_L2, Z_L2 + 0.8, CONC, "FTDLR")                      # soffit band
+# setback storey across the tower end (16.6..20.8): glazing, white fascia
+sb_h = [(CW[0] + 0.3, CW[1] - 0.3, Z_LOOP + LOOP_PARAPET + 0.1, Z_SETB - 0.6)]
+skin(w, mb, CW[0], w.L, Z_LOOP + LOOP_PARAPET, Z_SETB, sb_h, WHITE, close_ends=False)
+openings(w, mb, sb_h, GLASS_L, DARK, DARK)
+mullions(w, det, sb_h[0][0], sb_h[0][1], sb_h[0][2], sb_h[0][3], 1.5)
+# academic entry (ground floor) at the terrace level: glazed, doors
+ae_h = [(CW[0] + 0.5, CW[1] - 0.5, Z_ACAD, Z_L2 - 0.5, "u")]
+skin(w, mb, CW[0], w.L, Z_ACAD, Z_L2, ae_h, CONC, close_ends=False)
+openings(w, mb, ae_h, GLASS_L, DARK, DARK)
+mullions(w, det, ae_h[0][0], ae_h[0][1], Z_ACAD, Z_L2 - 0.5, 1.5, transoms=[Z_ACAD + 3.0])
+for sc in (CW[0] + 4.0, CW[0] + 6.2):                            # door pair
+    w.box(mb, sc, sc + 2.0, GW, GW + 0.12, Z_ACAD, Z_ACAD + 2.6, DARK, "FLRT")
+    w.rw(mb, sc + 0.08, sc + 1.92, Z_ACAD, Z_ACAD + 2.52, GW + 0.16, GLASS_D)
+skin(w, mb, CW[0], w.L, Z_BASE, Z_ACAD, [], CONC, close_ends=False)
+for sc in (3.3, 6.7, 10.0):                                       # blind tartan: piers
+    w.box(det, sc - 0.25, sc + 0.25, OFF, OFF + 0.10, Z_FFE, Z_PAR, DARK, "FLR")
 for k, f0, f1 in LAB:                                             # ... and floor bands
     w.box(det, 0.0, CW[0] - 0.4, OFF, OFF + 0.06, f0 - 0.15, f0 + 0.25, DARK, "FTD")
-w.box(det, 4.8, 5.2, OFF, OFF + 0.12, Z_L2, Z_PAR, COPPER, "FLR")  # one copper strip
-louvre_screen(w, mb, det, 0.0, w.L, Z_UC, Z_L2)
+w.box(det, 4.8, 5.2, OFF, OFF + 0.12, Z_FFE, Z_PAR, COPPER, "FLR")  # one copper strip
+louvre_screen(w, mb, det, 0.0, CW[0], Z_UC, Z_FFE)
 w.box(mb, 0.0, N_UC + 0.7, -0.7, OFF + 0.05, Z_UC - 0.9, Z_UC, CONC, "FDR")   # fascia over the undercroft end
-skin(w, mb, N_UC, w.L, Z_BASE, Z_UC, [], CONC)
+skin(w, mb, N_UC, CW[0], Z_BASE, Z_UC, [], CONC)
 put(mb, "F_TowerNE", "FACADE_NE")
 put(det, "D_TowerNE", "FACADE_NE_DETAIL", collide=False)
 
-# --- W face over the loop: tartan on the three floors that clear the setback storey's green roof (L6-L8) N of the core;
-# under the core (u 0-16) the light-grey core volume runs from the terrace to the penthouse top (aerial rendering), with a
-# copper-framed glass strip at the SW corner (u 0.5-4.5)
+# --- W face over the loop: plain brick from the loop roof to L5, tartan on L5-L7 (above the setback storey's green
+# roof, 20.8) N of the core; under the core (u 0-16) the light-grey core volume runs from the loop roof to the penthouse
+# top (aerial rendering), with a copper-framed glass strip at the SW corner (u 0.5-4.5)
 w = tw["W"]
 mb, det = MB(), MB()
 S_CORE = w.L - U_CORE                                             # s where the core box starts (u = 16)
-tartan(w, mb, det, 0.0, S_CORE, 8, floors(4, 7), Z_PAR)
+TW_UP = [f for f in LAB if f[1] >= Z_SETB]                        # L5..L7
+skin(w, mb, 0.0, S_CORE, Z_LOOP, TW_UP[0][1], [], BRICK)
+tartan(w, mb, det, 0.0, S_CORE, 8, TW_UP, Z_PAR)
 GS = (w.L - 4.5, w.L - 0.5)
 gs_h = [(GS[0], GS[1], Z_LOOP + 0.6, Z_TOWER)]
 skin(w, mb, S_CORE, w.L, Z_LOOP, Z_CORE, gs_h, WHITE, cap=True)
 openings(w, mb, gs_h, GLASS_L, COPPER, COPPER)
-mullions(w, det, GS[0], GS[1], gs_h[0][2], Z_TOWER, 1.0, transoms=[Z_L2 + i * H_FLOOR for i in range(4, 7)])
+mullions(w, det, GS[0], GS[1], gs_h[0][2], Z_TOWER, 1.0, transoms=[z0 for _, z0, _ in LAB if z0 > Z_LOOP + 1.0])
 w.box(mb, GS[0] - 0.3, GS[0] + 0.03, OFF, OFF + 0.25, gs_h[0][2], Z_TOWER + 0.3, COPPER, "FLRT")
 w.box(mb, GS[1] - 0.03, GS[1] + 0.3, OFF, OFF + 0.25, gs_h[0][2], Z_TOWER + 0.3, COPPER, "FLRT")
-for k, z0, z1 in floors(3, 8):                                    # panel joints
+for z0 in [f[1] for f in LAB if f[1] > Z_LOOP + 0.5] + [Z_TOWER]:  # panel joints
     w.box(det, S_CORE + 0.3, GS[0] - 0.4, OFF, OFF + 0.05, z0 - 0.08, z0 + 0.08, WHITE, "FTD")
 put(mb, "F_TowerW", "FACADE_TOWER_W")
 put(det, "D_TowerW", "FACADE_TOWER_W_DETAIL", collide=False)
 
-# --- S end: light grey metal-panel field across the full width (to the penthouse top), board-formed concrete below L2
-# with garage screens toward the museum drive
+# --- S end: light grey metal-panel field across the full width (to the penthouse top), board-formed concrete below the
+# ground floor with garage screens toward the museum drive (secondary garage entry off the lower Museum Access Drive)
 w = tw["S"]
 mb, det = MB(), MB()
-skin(w, mb, 0.0, w.L, Z_L2, Z_CORE, [], WHITE, cap=True)
+skin(w, mb, 0.0, w.L, Z_FFE, Z_CORE, [], WHITE, cap=True)
 gh = garage_holes(w, 0.0, w.L - 0.5)
-skin(w, mb, 0.0, w.L, Z_BASE, Z_L2, gh, CONC)
+skin(w, mb, 0.0, w.L, Z_BASE, Z_FFE, gh, CONC)
 garage_fill(w, mb, det, gh)
-for k, z0, z1 in floors(0, 8):                                    # panel joints: floor-line reveal bands
+for z0 in [f[1] for f in LAB[1:]] + [Z_TOWER]:                    # panel joints: floor-line reveal bands
     w.box(det, 0.3, w.L - 0.3, OFF, OFF + 0.05, z0 - 0.08, z0 + 0.08, WHITE, "FTD")
 for i in range(1, 12):                                            # vertical panel joints, 2 m
     sc = i * 2.0
@@ -543,8 +599,8 @@ def loop_wall(k, ring=LOOP, nm=None):
 
 
 lw = {k: loop_wall(k) for k in (E_NE, E_CD, E_DE, E_EF, E_S)}
-UP = floors(0, 3)                                               # L2..L4, 9.0..22.8
-Z_LPAR = Z_LOOP + PARAPET                                       # 23.8
+UP = [(0, Z_L2, Z_L3), (1, Z_L3, Z_LOOP)]                       # loop L2..L3, 8.6..16.6
+Z_LPAR = Z_LOOP + LOOP_PARAPET                                  # 17.4 (Scaife wing parapet)
 PW = (1.0, 1.6, 2.6, 1.0, 1.6, 4.2, 1.0, 2.6, 1.6, 1.0)         # panel widths (Fibonacci-like)
 SW_ = (0.55, 0.9, 0.55, 1.2, 0.55, 0.9)                         # slot-window widths
 CORNER = 3.6                                                    # copper fin field wrapping each corner
@@ -573,11 +629,12 @@ def fin_field(wl, det, s0, s1, z0, z1, pitch=0.6):
         wl.box(det, sc - 0.035, sc + 0.035, OFF, OFF + 0.38, z0, z1, COPPER)
 
 
-def loop_upper(k, mb, det, zones=(), big=None, shift=0, slots_in=(), fins=None, joints=()):
-    """L2-L4 + parapet of loop face k. zones: s ranges that are copper fin fields over glass; big: (s0, s1) of a
-    two-storey copper-framed gallery window (L2-L3); slots_in: s ranges with staggered slot windows; fins: pitch of
-    copper fins over the opaque UHPC across the face (plaza / SW / S); joints: s ranges of plain panels with thin copper
-    joints at Fibonacci widths (Forbes)."""
+def loop_upper(k, mb, det, zones=(), big=None, shift=0, slots_in=(), fins=None, joints=(), big3=None):
+    """L2-L3 + parapet of loop face k. zones: s ranges that are copper fin fields over glass; big: (s0, s1) of a
+    two-storey copper-framed gallery window (L2-L3); big3: (s0, s1) of a one-storey window over L3 with a spandrel band
+    at the L3 floor line, running up to the coping (plaza face, OxBlue PTZ #2); slots_in: s ranges with staggered slot
+    windows; fins: pitch of copper fins over the opaque UHPC across the face (SW / S); joints: s ranges of plain panels
+    with thin copper joints at Fibonacci widths (Forbes, plaza)."""
     w = lw[k]
     holes = []
     for k_, z0, z1 in UP:
@@ -585,7 +642,10 @@ def loop_upper(k, mb, det, zones=(), big=None, shift=0, slots_in=(), fins=None, 
             holes.append((a, b, z0 + 0.5 if k_ else Z_L2 + 1.0, z1))
     if big:
         a, b = big
-        holes += [(a, b, Z_L2 + 1.0, Z_L2 + H_FLOOR, "o"), (a, b, Z_L2 + H_FLOOR, Z_L2 + 2 * H_FLOOR, "u")]
+        holes += [(a, b, Z_L2 + 1.0, Z_L3, "o"), (a, b, Z_L3, Z_LOOP - 0.2, "u")]
+    if big3:
+        a, b = big3
+        holes += [(a, b, Z_L3 - 0.6, Z_L3 + 0.2, "o"), (a, b, Z_L3 + 0.2, Z_LPAR - 0.35, "u")]
     slots = [h for a, b in slots_in for h in slot_holes(a, b, UP, shift)]
     skin(w, mb, 0.0, w.L, Z_L2, Z_LPAR, holes + slots, CONC)
     openings(w, mb, holes, GLASS_L, CONC, CONC)
@@ -598,28 +658,38 @@ def loop_upper(k, mb, det, zones=(), big=None, shift=0, slots_in=(), fins=None, 
         n = max(1, round((w.L - 1.2) / fins))
         for i in range(n + 1):
             sc = 0.6 + (w.L - 1.2) * i / n
-            if big and big[0] - 0.7 < sc < big[1] + 0.7:
+            if any(r and r[0] - 0.7 < sc < r[1] + 0.7 for r in (big, big3)):
                 continue
             w.box(det, sc - 0.04, sc + 0.04, OFF, OFF + 0.38, Z_L2 + 1.0, Z_LOOP, COPPER)
+    big_s = [r for r in (big, big3) if r]
     for a, b in joints:                                          # thin copper joints between tall UHPC panels
         sc, i = a, shift % len(PW)
         while sc + PW[i] < b:
             sc += PW[i]
-            w.box(det, sc - 0.025, sc + 0.025, OFF, OFF + 0.03, Z_L2 + 1.0, Z_LOOP, COPPER, "FLR")
+            if not any(r[0] - 0.6 < sc < r[1] + 0.6 for r in big_s):
+                w.box(det, sc - 0.025, sc + 0.025, OFF, OFF + 0.03, Z_L2 + 1.0, Z_LPAR - 0.05, COPPER, "FLR")
             i = (i + 1) % len(PW)
-    if big:
-        a, b = big
-        z0, z1 = Z_L2 + 1.0, Z_L2 + 2 * H_FLOOR
+    for rng, z0, z1, tr in ((big, Z_L2 + 1.0, Z_LOOP - 0.2, [Z_L3, Z_L3 + 2.3]),
+                            (big3, Z_L3 - 0.6, Z_LPAR - 0.35, [Z_L3 + 0.2])):
+        if not rng:
+            continue
+        a, b = rng
+        zt = min(z1 + 0.45, Z_LPAR - 0.02)
         # copper frame, 0.03 into the opening so its faces never share a plane with the UHPC reveals
-        w.box(mb, a - 0.45, a + 0.03, 0.0, OFF + 0.45, z0, z1 + 0.45, COPPER, "FLRD")
-        w.box(mb, b - 0.03, b + 0.45, 0.0, OFF + 0.45, z0, z1 + 0.45, COPPER, "FLRD")
-        w.box(mb, a + 0.03, b - 0.03, 0.0, OFF + 0.45, z1 - 0.03, z1 + 0.45, COPPER, "FTD")
-        mullions(w, det, a, b, z0, z1, 1.6, transoms=[Z_L2 + H_FLOOR, Z_L2 + H_FLOOR + 2.3])
+        w.box(mb, a - 0.45, a + 0.03, 0.0, OFF + 0.45, z0, zt, COPPER, "FLRD")
+        w.box(mb, b - 0.03, b + 0.45, 0.0, OFF + 0.45, z0, zt, COPPER, "FLRD")
+        w.box(mb, a + 0.03, b - 0.03, 0.0, OFF + 0.45, z1 - 0.03, zt, COPPER, "FTD")
+        mullions(w, det, a, b, z0, z1, 1.6, transoms=tr)
     # deep L2 floor-line band (short panels), continuous; parapet coping
     w.box(mb, 0.0, w.L, 0.0, OFF + 0.25, Z_L2, Z_L2 + 1.0, CONC, "FTDLR")
     w.box(mb, 0.0, w.L, -PAR_T, OFF + 0.05, Z_LPAR, Z_LPAR + 0.10, CONC, "FTDLR")
     for k_, z0, z1 in UP[1:]:                                    # floor-line joints in the panels
-        w.box(det, 0.0, w.L, OFF, OFF + 0.04, z0 - 0.05, z0 + 0.05, CONC, "FTD")
+        segs = [(0.0, w.L)]
+        for r in big_s:                                          # not across a window
+            segs = [p for s0_, s1_ in segs for p in ((s0_, min(s1_, r[0] - 0.45)), (max(s0_, r[1] + 0.45), s1_))
+                    if p[1] - p[0] > 0.05]
+        for s0_, s1_ in segs:
+            w.box(det, s0_, s1_, OFF, OFF + 0.04, z0 - 0.05, z0 + 0.05, CONC, "FTD")
 
 
 mb, det = MB(), MB()
@@ -638,8 +708,13 @@ put(mb, "F_LoopForbes", "FACADE_FORBES")
 put(det, "D_LoopForbes", "FACADE_FORBES_DETAIL", collide=False)
 
 mb, det = MB(), MB()
-w = lw[E_DE]            # W plaza face (D -> E): copper fins over UHPC, big copper-framed window on the S half
-loop_upper(E_DE, mb, det, big=(17.0, 31.0), fins=1.35)
+# W plaza face (D -> E), as built (OxBlue PTZ #2 from the Carnegie Museum roof, 2026-12-03): staggered warm-white UHPC
+# panels in Fibonacci columns with thin copper joints, no fins; one big copper-framed window over L3 (spandrel band at the
+# L3 floor line, up to the coping) about 9.5-21 m from D; copper edges at both corners
+w = lw[E_DE]
+loop_upper(E_DE, mb, det, big3=(9.5, 21.0), joints=[(0.4, w.L - 0.4)], shift=2)
+for a, b in ((-0.03, 0.45), (w.L - 0.45, w.L + 0.03)):          # proud of every plane round it (no z-fight)
+    w.box(mb, a, b, 0.0, OFF + 0.30, Z_L2 - 0.04, Z_LPAR + 0.14, COPPER, "FLRTD")
 put(mb, "F_LoopW", "FACADE_W")
 put(det, "D_LoopW", "FACADE_W_DETAIL", collide=False)
 
@@ -707,24 +782,37 @@ def revolving(wl, mb, RC, RR=1.4, seg=16):
 
 
 # Forbes (C' -> D'): restaurant / gallery storefront behind the colonnade, louvre panels in two stretches, restaurant
-# doors, and the main entrance (revolving door between swing doors) 3-9 m from corner D (rkm-hos-2000-03)
+# doors (Planning Commission 2024-04-02: the full-service restaurant on Forbes, where the building comes closest to it;
+# the ICA's main entrance is off Craig St, on the plaza face)
 w = Wall("L1_Forbes", L1RING[E_CD], L1RING[E_DE])
 mb, det = MB(), MB()
 storefront(w, mb, det, 0.0, w.L)
 for a, b in ((8.0, 16.0), (24.0, 30.0)):
-    for i in range(13):
-        zc = Z_FFE + 0.5 + i * 0.36
+    for i in range(12):
+        zc = Z_FFE + 0.5 + i * 0.33
         w.box(det, a, b, OFF + 0.05, OFF + 0.17, zc - 0.03, zc + 0.03, DARK, "FTD")
 for a in (33.0, 40.0):                                           # restaurant doors (pairs)
     door(w, mb, a, 2.0, 2.5)
-revolving(w, mb, w.L - 6.0)
 put(mb, "F_L1Forbes", "FACADE_FORBES")
 put(det, "D_L1Forbes", "FACADE_FORBES_DETAIL", collide=False)
 
-# W plaza (D' -> E'): full-height storefront glazing (wraps corner D from the entrance)
+# W plaza (D' -> E'), as built (OxBlue PTZ #2, 2026-12-03): glazing at the Craig St end, the ICA entrance (revolving door
+# between swing doors, boarded on the camera) under the big L3 window, then an opaque stretch of dark horizontal louvres
+# over grey ribbed panels ("slightly glazed terracotta ribbed-shaped detailing", Planning Commission), a second entrance
+# toward the S end and glazing round corner E
 w = Wall("L1_W", L1RING[E_DE], L1RING[E_EF])
 mb, det = MB(), MB()
-storefront(w, mb, det, 0.0, w.L, glass=GLASS_L)
+storefront(w, mb, det, 0.0, 13.0, glass=GLASS_L)
+revolving(w, mb, 9.0)
+skin(w, mb, 13.0, 25.0, Z_FFE, Z_L2, [], CONC)
+for i in range(13):                                              # louvre slats over the ribbed panels
+    zc = Z_FFE + 0.35 + i * 0.33
+    w.box(det, 13.3, 24.7, OFF + 0.05, OFF + 0.17, zc - 0.03, zc + 0.03, DARK, "FTD")
+for i in range(1, 12):                                           # panel ribs
+    sc = 13.0 + i * 1.0
+    w.box(det, sc - 0.04, sc + 0.04, OFF, OFF + 0.04, Z_FFE + 0.1, Z_L2 - 0.3, CONC, "FLR")
+storefront(w, mb, det, 25.0, w.L, glass=GLASS_L)
+door(w, mb, 27.0, 2.0, 2.5)
 put(mb, "F_L1W", "FACADE_W")
 put(det, "D_L1W", "FACADE_W_DETAIL", collide=False)
 
@@ -751,7 +839,7 @@ for k, nm, side in ((E_EF, "SW", "FACADE_SW"), (E_S, "S", "FACADE_S")):
 # grade apron on the low sides (review defect 1): the ground floor is at the S Craig corner sidewalk grade (3.8); where
 # the 2024 grade (= sim terrain) falls away along Forbes toward C, the S half of the plaza face and the SW face, the
 # paving steps down to it: stairs (risers <= 0.17, walkable) up to a 1.7 m drop, planted concrete tiers below that.
-def apron(wl, mb, s0, s1, w0=0.0, seg=2.0):
+def apron(wl, mb, s0, s1, w0=0.0, seg=2.0, max_stair=1.7):
     nseg = max(1, round((s1 - s0) / seg))
     runs = []
     for i in range(nseg):
@@ -760,7 +848,7 @@ def apron(wl, mb, s0, s1, w0=0.0, seg=2.0):
         drop = Z_FFE - g
         if drop < 0.12:
             kind = None
-        elif drop <= 1.7:
+        elif drop <= max_stair:
             kind = ("stair", math.ceil(drop / 0.17))
         else:
             kind = ("tier", min(5, math.ceil(drop / 0.9)))
@@ -792,6 +880,7 @@ mb = MB()
 napr = apron(lw[E_CD], mb, 0.3, lw[E_CD].L - 0.3)
 napr += apron(lw[E_DE], mb, 0.3, lw[E_DE].L - 0.3)
 napr += apron(lw[E_EF], mb, 0.3, lw[E_EF].L - 0.3, w0=OFF)
+napr += apron(lw[E_NE], mb, 0.3, lw[E_NE].L - 0.3, w0=OFF, max_stair=2.1)   # academic terrace (~2.0) up to 3.8
 put(mb, "F_GradeApron", "FACADE_W")
 print("APRON treads", napr)
 

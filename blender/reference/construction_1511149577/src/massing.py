@@ -10,11 +10,16 @@
 # 2026-06-08 and the building opens in 2027. So:
 #   plan  = the OSM outline (traced from the site plan: AB is square to FA and to BC within 0.1 deg, i.e. the
 #           tower block is a true rectangle) - nothing else gives the footprint;
-#   form  = the published ZGF / Atchain renderings (CMU news Nov 2023, Archinect): a 7-storey brick "tower" over a
-#           tall ground floor, set back along Junction Hollow (E), wrapped on the W and N by a 4-storey "loop" (ground
-#           floor + 3 storeys of Fibonacci concrete panels) with a glazed setback storey and a green roof on top;
-#   heights = floor counts from the renderings x typical floor heights (6.0 m ground, 4.6 m lab floors). No
-#           published height. The lidar cannot check any of it; the verify gates are waived with that reason.
+#   form  = the published ZGF / Atchain renderings (CMU news Nov 2023, Archinect) checked against the building as built
+#           (OxBlue construction cameras, 2026-12-03, cladding largely up) and the Pittsburgh Planning Commission minutes
+#           (2024-04-02): a 7-storey brick "tower" (ground floor + 6 lab floors) over 4 lower storeys of parking /
+#           loading / plant down to S Neville St, pushed back along Junction Hollow (E); wrapped on the W and N by the
+#           3-storey "loop": a ground floor + 2 storeys of Fibonacci UHPC panels whose parapet "maintains the parapet
+#           height" of the Carnegie Museum of Art's Scaife wing (lidar: 16.8), with a glazed setback storey and green
+#           roofs on top (green roof "on part of the second floor and all of the third floor");
+#   heights = Scaife parapet for the loop; tower from the camera views (tower parapet about 21 m over the loop
+#           parapet on the coplanar NE end: 37.6-39.5) and lab floors of 4.75 m. No published height. The lidar cannot
+#           check any of it; the IoU gate is waived with that reason.
 #
 # Frame T (tower grid): origin = OSM vertex A (S corner, -171.739, -156.436);
 #   +u along AB (bearing 27.8 deg, NNE, the Junction Hollow / S Neville St face), +n = WNW (bearing 297.8 deg).
@@ -25,7 +30,12 @@ import math
 import bpy
 import bmesh
 
-ROOT = r"C:/Users/Rohan/Documents/code/2026/cmusim"
+import os
+
+import numpy as np
+
+# repo root = the folder above blender/ that holds this .blend (works in any checkout or worktree)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(bpy.data.filepath))).replace("\\", "/")
 SLUG, TOP, COLL = "construction_1511149577", "CONSTRUCTION_1511149577", "CONSTRUCTION_1511149577_MASSING"
 
 AX, AY = -171.739, -156.436
@@ -53,18 +63,21 @@ A, B, C, D, E, F = FP
 U_LEN = B[0]                 # 64.58 tower length along the hollow (whole AB edge)
 N_TOWER = 24.0               # tower depth (lab slab): renderings show the slab about a third of the site depth
                              # (C is 50.9 m from AB); 24 m also closes the published GSF (NOTES.md)
-Z_FFE = 3.8                  # ground floor = sidewalk grade at the S Craig corner (3.7-3.8 on the 2024 DEM / sim
-                             # terrain), so the main entrance is not buried; the lower Forbes / plaza / SW grade is
-                             # met with steps and planter tiers in facades.py (review defect 1)
-H_GROUND = 5.2               # tall ground floor (ICA gallery, restaurant, lobby); L2 stays at 9.0
-H_FLOOR = 4.6                # lab floor-to-floor
-Z_L2 = Z_FFE + H_GROUND      # 9.0
-Z_LOOP_ROOF = Z_L2 + 3 * H_FLOOR          # 22.8  loop: ground + 3 panel-clad storeys
-Z_SETBACK_ROOF = Z_LOOP_ROOF + H_FLOOR    # 27.4  glazed setback storey under the green roof
-Z_TOWER_ROOF = Z_L2 + 7 * H_FLOOR         # 41.2  "seven-story tower above a separate ground floor"
-PARAPET = 1.0                # parapet height over each roof
+Z_FFE = 3.8                  # ground floor = sidewalk grade at the S Craig corner (3.72) and the finished plaza
+                             # (data/terrain_patches.json rkm_*); the lower Forbes / SW grade is met with steps in facades.py
+H_GROUND = 4.8               # tall ground floor (ICA gallery, restaurant, lobby, teaching labs)
+H_LOOP = 4.0                 # loop L2 / L3 (ICA galleries, classrooms): the camera views show two storeys of panels
+H_FLOOR = 4.75               # tower lab floor-to-floor (L2-L7)
+Z_L2 = Z_FFE + H_GROUND      # 8.6
+Z_L3 = Z_L2 + H_LOOP         # 12.6
+Z_LOOP_ROOF = Z_L2 + 2 * H_LOOP           # 16.6  loop: ground + 2 panel-clad storeys
+LOOP_PARAPET = 0.8                        # loop parapet top 17.4 = the Scaife wing's Forbes parapet (lidar 16.8-17.5)
+H_SETBACK = 4.2
+Z_SETBACK_ROOF = Z_LOOP_ROOF + H_SETBACK  # 20.8  glazed setback storey (L4) under the upper green roof
+Z_TOWER_ROOF = Z_L2 + 6 * H_FLOOR         # 37.1  tower: ground floor + 6 lab floors = "seven stories"
+PARAPET = 1.0                # tower parapet (top 38.1)
 PAR_T = 0.35                 # parapet thickness
-Z_CORE_TOP = Z_TOWER_ROOF + PARAPET + 5.5  # 47.7  light-grey core / penthouse box at the S end of the tower
+Z_CORE_TOP = Z_TOWER_ROOF + PARAPET + 5.5  # 43.6  light-grey core / penthouse box at the S end of the tower
 U_CORE = 16.0                # core box length along u from the S end (renderings: about a quarter of the tower)
 # setback storey inset from the loop faces: the aerial rendering shows the glazed setback storey along Forbes and the
 # NE end; on the plaza, SW and S sides the green roof steps down to a planted terrace on the loop roof (review defect 7)
@@ -76,13 +89,21 @@ STACKS = [(23.0, 6.0), (27.0, 6.0), (31.0, 6.0)]   # (u, n) centres, 1.6 m squar
 STACK_W, Z_STACK_TOP = 1.6, Z_TOWER_ROOF + 6.5
 
 # ---------------- base: below the lowest ground the sim can show around the building ----------------
-dem = ref["dem"]
+# The sim's own terrain (public/data/terrain.bin = the 2024 DEM with the finished-grade rkm_* patches of
+# data/terrain_patches.json; rebuild the terrain first), not the 2024 lidar DEM in ref.json (the excavation).
+_meta = json.load(open(ROOT + "/public/data/meta.json"))["terrain"]
+TERRAIN = np.fromfile(ROOT + "/public/data/terrain.bin", dtype="<f4").reshape(_meta["ny"], _meta["nx"])
+dem = {"x0": _meta["x0"], "y0": _meta["y0"], "nx": _meta["nx"], "ny": _meta["ny"], "cell": _meta["cell"]}
 
 
 def dem_at(x, y):
-    i = min(max(int(round((x - dem["x0"]) / dem["cell"])), 0), dem["nx"] - 1)
-    j = min(max(int(round((y - dem["y0"]) / dem["cell"])), 0), dem["ny"] - 1)
-    return dem["z"][j * dem["nx"] + i]
+    """bilinear sample of the sim terrain at local (x, y)"""
+    fx, fy = (x - dem["x0"]) / dem["cell"], (y - dem["y0"]) / dem["cell"]
+    i, j = min(max(int(math.floor(fx)), 0), dem["nx"] - 2), min(max(int(math.floor(fy)), 0), dem["ny"] - 2)
+    tx, ty = min(max(fx - i, 0.0), 1.0), min(max(fy - j, 0.0), 1.0)
+    a = TERRAIN[j, i] * (1 - tx) + TERRAIN[j, i + 1] * tx
+    b = TERRAIN[j + 1, i] * (1 - tx) + TERRAIN[j + 1, i + 1] * tx
+    return float(a * (1 - ty) + b * ty)
 
 
 def ring_ground(poly, off=1.0):
@@ -100,14 +121,13 @@ def ring_ground(poly, off=1.0):
 
 
 _ins = []
-for j in range(dem["ny"]):
-    for i in range(dem["nx"]):
+for j in range(int(-182 - dem["y0"]), int(-50 - dem["y0"])):
+    for i in range(int(-268 - dem["x0"]), int(-116 - dem["x0"])):
         x, y = dem["x0"] + i * dem["cell"], dem["y0"] + j * dem["cell"]
         u, n = Tinv(x, y)
         if -1 <= u <= U_LEN + 1 and -1 <= n <= 96:
-            _ins.append(dem["z"][j * dem["nx"] + i])
-# The 2024 DEM is the excavation; the finished building sits on its own grade, so the volumes run down to the pit
-# floor (no gap whatever terrain the sim ends up with). Hollow side (AB) grade will be the loading drive.
+            _ins.append(float(TERRAIN[j, i]))
+# The volumes run down below the lowest sim ground in and around the outline (S Neville St at the S corner, -17).
 Z_BASE = round(min(min(ring_ground(FP)), min(_ins)) - 0.3, 2)
 
 # ---------------- collections / materials ----------------
@@ -236,7 +256,7 @@ prism("M_Loop", loop, Z_BASE, Z_LOOP_ROOF, ["MAT_Concrete", "MAT_RoofMembrane"],
 _tw = [k for k in range(len(loop))
        if abs(loop[k][1] - N_TOWER) < 1e-6 and abs(loop[(k + 1) % len(loop)][1] - N_TOWER) < 1e-6]
 parapet_ring("M_LoopParapet", loop, [k for k in range(len(loop)) if k not in _tw],
-             Z_LOOP_ROOF, Z_LOOP_ROOF + PARAPET, ["MAT_Concrete"])
+             Z_LOOP_ROOF, Z_LOOP_ROOF + LOOP_PARAPET, ["MAT_Concrete"])
 
 
 # ---- glazed setback storey with the green roof: loop inset per face, flush against the tower ----
