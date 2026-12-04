@@ -15,7 +15,8 @@ disagree on the same OSM id, the manifest wins.
 {
   "slug": "tepper",                 // lower_snake_case; blender/<slug>.blend, collection <SLUG>, public/models/<slug>.glb
   "osm": "way/583510520",           // the OSM outline this model replaces ("way/N" or "relation/N")
-  "name": "Tepper Building",        // display name (loading screen, debug tooltip)
+  "name": "Tepper Building",        // display name (loading screen, debug tooltip); also the map label of a building
+                                    // OSM leaves unnamed (not placeholders like "... (way/N)" or "(identify) ...")
   "model": "models/tepper.glb",     // path under public/
   "hideProcedural": ["way/123"],    // other OSM ids (outlines or building:part ways) whose procedural mesh
                                     // this model also replaces, e.g. separate ways for wings of the same complex

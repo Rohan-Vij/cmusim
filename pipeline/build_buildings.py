@@ -90,6 +90,11 @@ def merge_heroes(overrides, heroes):
         if h.get("note") or h.get("name"):
             e["note"] = h.get("note") or h.get("name")
         e["hero"] = {"slug": h["slug"], "metrics": h.get("metrics", {})}
+        # the manifest's name labels a building OSM leaves unnamed (maps, tooltips); placeholder names such as
+        # "Greek Quad house (way/27630030)" or "(identify) ..." don't
+        nm = (h.get("name") or "").strip()
+        if nm and not nm.startswith("(") and "(way/" not in nm and "(relation/" not in nm:
+            e["name"] = nm
         if h.get("cmu") is False:  # a hand-built neighbour that isn't CMU's: not CMU red on the maps
             e["hero"]["cmu"] = False
         if h.get("lighting"):
@@ -323,7 +328,7 @@ def main(out_dir=None):
         if ov.get("hide"):
             continue
         g_min, g_med = lid.ground(ogeom)
-        name = otags.get("name") or otags.get("description") or ""
+        name = otags.get("name") or otags.get("description") or ov.get("name") or ""
         b = {"id": okey, "name": name, "type": otags.get("building", "yes"), "parts": [],
              "groundMin": round(g_min - ELEV_OFFSET, 3), "flags": []}
         if ov.get("model"):
