@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { FenceHandle } from '../fence';
 import type { SwingInstall } from '../movement/swing';
+import type { Parking } from '../parking';
 import type { RemoteWebs } from '../movement/swing/remote';
 import type { Player } from '../player';
 import type { RaceInstall } from '../race';
@@ -44,6 +45,8 @@ export interface Play {
   buggies: BuggySystem;
   fence: FenceHandle;
   race: RaceInstall;
+  /** parked cars in the surface lots (null if their data failed to load) */
+  parking: Parking | null;
   /** per frame, after player.update(dt) and social.update() */
   update(dt: number): void;
   /** real actors for the cinematic (src/cinematic reads app.cinematicActors when it installs) */
@@ -73,6 +76,11 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   const [swingMod, vehiclesMod, fenceMod, raceMod] = await Promise.all([
     import('../movement/swing'), import('../vehicles'), import('../fence'), import('../race'),
   ]);
+  // parked cars in the surface lots: scenery, but they collide (walkers, the camera, buggies), so they go into
+  // player.collider here alongside the Fence; their own chunk, built while the features below load
+  const parkingPromise = import('../parking')
+    .then((m) => m.installParking({ scene, terrain, player }))
+    .catch((e: unknown) => { console.warn('parked cars:', e); return null; });
 
   // ---- buggies: the 'drive' mode registers itself with the controller (host)
   const buggies = vehiclesMod.createBuggySystem({
@@ -89,7 +97,7 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   // ---- web swing
   const swing = swingMod.createSwing({ scene, trees: d.data.trees, host: player, buttons: { swing: 'fire', zip: 'altFire' } });
 
-  const [fence] = await Promise.all([fencePromise, preload]);
+  const [fence, parking] = await Promise.all([fencePromise, parkingPromise, preload]);
 
   // ---- race mode, with real buggies on the grid
   // while the race owns the buggy, E doesn't get out (R -> Leave does) and the HUD shows the race keys
@@ -193,8 +201,9 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   performance.measure('cm:play', { start: t0, end: performance.now() });
 
   return {
-    swing, buggies, fence, race, cinematicActors, crowns,
+    swing, buggies, fence, race, parking, cinematicActors, crowns,
     update(dt: number) {
+      parking?.update(dt);
       buggies.update(dt);
       fence.update(dt);
       race.update(dt);

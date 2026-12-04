@@ -1,0 +1,40 @@
+{
+  "about": "Surface parking lots that get parked cars (pipeline/build_parking.py -> public/data/parked_cars.json -> src/parking). Every OSM amenity=parking area in the AOI is laid out unless `skip`; multi-storey garages always are. Per lot: name; kind ('commuter' fills on weekday working hours, 'visitor' around midday, 'resident' at night: the runtime's time-of-day curve); occupancy (0..1, the share of stalls taken at the kind's peak); layout ('aisles' = rows either side of the OSM parking aisles, the default when the lot has some; 'rows' = double-loaded rows along the long axis; 'row' = one row on the centre line); angle (deg off the aisle, 90 = perpendicular), lean (+1 / -1: which way angled stalls tilt), axis (compass deg of the reference axis), stall / depth / aisle (m); auto (false = painted stalls only); rows (hand-authored rows measured on the 2024 lidar's car-height returns and checked against aerial imagery: `line` = the aisle centre line [[x, y], [x, y]], `side` left | right | both of the line's direction, `aisle` m, `angle`, or `parallel: true` for a parallel-parking lane along the line itself; with rows the automatic layout is off unless auto_rows); grow (polygons added to a too-tight OSM outline); ignore_ways (OSM way ids drawn through the lot that don't block stalls: footways painted across a lot, a mis-drawn sidewalk); paved (extra ground classes stalls may stand on, e.g. the path strip of an ignored footway); exclude (polygons kept clear); note (sources).",
+  "lots": [
+    {"osm": "relation/6922071", "name": "Morewood Gardens lot", "kind": "commuter", "angle": 60, "lean": 1, "aisle": 5.5, "occupancy": 0.85,
+     "ignore_ways": [723286226, 1009992195, 1010489472, 1010489473, 1010489474],
+     "paved": ["path"],
+     "note": "imagery: double rows of angled stalls (about 60 deg) between one-way aisles, perpendicular rows along the north and south-west edges; nearly full on weekdays. The OSM footways 723286226 and 1009992195 run along stall rows where the lidar shows parked cars, so they don't block stalls, nor does the path strip ground.json paints on them"},
+    {"osm": "way/1010489487", "name": "Central Catholic HS lot", "kind": "commuter", "occupancy": 0.6, "auto_rows": true,
+     "ignore_ways": [1010489489, 1010489491, 1010489492],
+     "rows": [
+       {"id": "wall", "line": [[-104.0, 118.2], [-24.0, 145.4]], "side": "left", "aisle": 7.2,
+        "note": "lidar: a band of cars 4-9 m north of OSM aisle 749802111, nosed to the retaining wall (the OSM outline and sidewalk 1010489492 run through it)"},
+       {"id": "east-w", "line": [[19.3, 142.0], [19.6, 226.0]], "parallel": true,
+        "note": "lidar: a 2-3 m strip of cars along the west kerb of the east drive"},
+       {"id": "east-e", "line": [[32.9, 122.0], [33.2, 232.0]], "parallel": true,
+        "note": "lidar: a 2-3 m strip of cars along the east kerb of the east drive"}
+     ],
+     "note": "imagery: yellow perpendicular stalls along the north wall, the west triangle and both sides of the east drive; the row along the field is painted in data/landscape/west_tcs_field.json"},
+    {"osm": "way/313330278", "name": "TCS Hall lot", "kind": "commuter", "auto": false, "occupancy": 0.8, "note": "four painted rows in data/landscape/west_tcs_field.json"},
+    {"osm": "way/27574335", "name": "CFA / tennis courts lot", "kind": "commuter", "occupancy": 0.85, "grow": [[[250.0, -343.2], [295.5, -355.6], [295.0, -359.2], [250.0, -347.0]]],
+     "note_grow": "lidar and imagery: a row nosed to the sidewalk along the south edge east of x 250, just outside the tight OSM outline",
+     "exclude": [[[250.4, -331.5], [253.6, -331.5], [253.6, -325.5], [250.4, -325.5]], [[274.2, -338.0], [277.6, -338.0], [277.6, -332.0], [274.2, -332.0]]],
+     "note": "imagery: perpendicular stalls both sides of the aisle, two trees in curbed islands in the north row (exclude), the south row only on the east half"},
+    {"osm": "way/27591134", "name": "Warner Hall lot", "kind": "commuter", "occupancy": 0.7},
+    {"osm": "way/392332365", "name": "Junction Hollow lot", "kind": "commuter", "angle": 60, "lean": 1, "occupancy": 0.55,
+     "note": "imagery: angled stalls both sides of the one aisle in the north half; in the south half a long shed takes the east side and cars line the Neville St wall"},
+    {"osm": "way/392332373", "name": "Museum lot (Forbes / S Neville)", "kind": "visitor", "angle": 60, "lean": 1, "occupancy": 0.7},
+    {"osm": "way/331173863", "name": "Bellefield boiler plant lot", "kind": "commuter", "occupancy": 0.6},
+    {"osm": "way/27630523", "name": "Cohon Center service lot", "kind": "commuter", "occupancy": 0.55, "note": "imagery: cars nose to the walls on three sides, the middle is the turning area"},
+    {"osm": "way/27630566", "name": "Phipps visitor parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.7,
+     "note": "imagery and lidar: one row of 45 deg stalls on the median of Schenley Dr, kept off the race road"},
+    {"osm": "way/27630571", "name": "Bigelow statue parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.65},
+    {"osm": "way/27630132", "name": "Alumni House lot", "kind": "commuter", "occupancy": 0.6},
+    {"osm": "way/27630268", "name": "Alumni House drive", "kind": "commuter", "occupancy": 0.5},
+    {"osm": "way/27623258", "name": "Scott Hall service yard", "kind": "commuter", "occupancy": 0.5},
+    {"osm": "way/1010489478", "name": "WQED east lot", "kind": "commuter", "occupancy": 0.55},
+    {"osm": "way/1010489484", "name": "WQED west lot", "kind": "commuter", "occupancy": 0.55},
+    {"osm": "way/158123823", "name": "Posner service strip", "skip": true, "note": "a 7 m drive between buildings; the lidar shows no cars"}
+  ]
+}

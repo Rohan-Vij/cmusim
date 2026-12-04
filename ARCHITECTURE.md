@@ -24,18 +24,21 @@ data/overrides.json     → public/models/*.glb                                 
   Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
   Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
   Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`.
+  Parking lots (which lots get cars, their layout, occupancy and hand-measured rows): `data/parking.json`.
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
   `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
   `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
-  final trees) and `pipeline/build_bridges.py`. Shared modules:
+  final trees), `pipeline/build_bridges.py` and `pipeline/build_parking.py` (last: it reads the final trees, landscape,
+  ground and streets). Shared modules:
   `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
   `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
   `pipeline/fetch_osm.py`, `pipeline/fetch_lidar.py`. Tools: `pipeline/export_reference.py` (hero reference),
   `pipeline/landscape_context.py` (landscaping context packs and lat/lon ↔ local conversion).
   Outputs: `public/data/meta.json`, `public/data/terrain.bin`, `public/data/buildings.json`,
   `public/data/ground.json`, `public/data/streets.json`, `public/data/trees.json`,
-  `public/data/landscape.json`, `public/data/bridges.json`, `public/data/canopy.json`, plus `data/qa_report.md`. Generated files are
+  `public/data/landscape.json`, `public/data/bridges.json`, `public/data/canopy.json`, `public/data/parked_cars.json`,
+  plus `data/qa_report.md`. Generated files are
   committed only by the step that owns them (see "Integration checklist").
 - **Runtime** (`src/`) builds the scene from those files. Each module owns one kind of content and talks to
   the others through `src/env.ts`, `window` events and `userData` flags (the frozen contracts below).
@@ -104,7 +107,7 @@ Shell and data
   the server. Per frame `social.update(dt, !benchDriving)` after `player.update(dt)`; `cmusim.teleport()` calls
   `social.teleported()`. `cmusim.avatar`, `cmusim.net` and `cmusim.players` (the minimap's `PlayersSource`) expose it.
 - `src/app/play.ts`: the play layer of the shell (Phase D2), its own chunk: `startPlay()` (called by `src/main.ts`
-  after `startSocial()`, before the warm-up) loads the swing, vehicles, Fence and race chunks in parallel and wires them
+  after `startSocial()`, before the warm-up) loads the swing, vehicles, Fence, race and parked-car chunks in parallel and wires them
   onto the controller, the avatar and multiplayer: the swing's mode trigger (not while flying, with the spray can out or
   the race lobby open), the avatar's mode clip and camera hints, feature animation ids for other players
   (`social.setSendAnim` / `addAnimDecoder`: the swing anchor `w<9 base-36>`, `drive-<variant>`), the remote webs, the race
@@ -409,6 +412,44 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
 - Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
   `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
 
+Parked cars (the surface lots; `src/parking/index.ts` is its own chunk, installed by `src/app/play.ts` before the warm-up;
+`cmusim.play.parking`)
+- Data: `pipeline/build_parking.py` reads the OSM `amenity=parking` areas in the AOI (multi-storey, underground and rooftop
+  lots skipped) and `data/parking.json` (per lot: name, `kind` commuter / visitor / resident, peak `occupancy`, layout,
+  stall angle, hand-authored `rows` measured on the lidar, `grow` / `exclude` polygons, `ignore_ways`) and writes
+  `public/data/parked_cars.json`: car types `{id, length, width, height}`, a weighted colour palette (mostly white, black,
+  greys and silvers, some blue and red), lots, and one row per stall `[sx, sy, sh, sw, sd, lot, type, colour, x, y,
+  heading, u]` (the stall's centre, heading into it, width and depth; the car's type, colour, centre and nose heading;
+  its occupancy threshold u). Stalls come from the landscape specs' painted `parking` rows first (one car per painted
+  stall, centred and aligned), then the lot's hand rows, then rows either side of the OSM `parking_aisle` ways, else
+  double-loaded rows of 2.6 × 5.2 m stalls with 7 m aisles along the lot's long axis. A stall must sit inside the lot,
+  on paved ground, clear of buildings, tree trunks (1 m: lot trees stand in islands), low lidar structures (2.9-4.8 m
+  above the DEM), landscape lines, steps and objects, OSM lamps / poles / bollards, roads, footways, entrances, the
+  lot's own aisles and the buggy race corridor (2 m past the road). Everything per stall is seeded by its id (blake2b):
+  the type, colour, nose-in or backed in (angled stalls nose-in, parallel bays either way), pull-in gap, a few cm of
+  offset and up to 2.5° of yaw; overlapping cars are straightened, then shortened to a smaller type. `--report`
+  prints, per lot, the share of the 2024 lidar's car-height returns that land inside a stall; `--debug <json>` dumps
+  every rejected candidate with its reason.
+- `src/parking/occupancy.ts`: pure. A stall shows its car while `u < occupancy(lot) × dayFactor(kind, hour, weekday)`
+  (New York time from the sim clock `env.time`), so a stall fills and empties once a day and every player sharing the
+  clock sees the same cars. Re-evaluated every 2 s; a car due to arrive where the player stands waits until they leave.
+- `src/parking/models.ts`: six generic, unbranded body types (compact, sedan, hatchback, small SUV, large SUV, pickup with
+  a covered bed) built procedurally at the data's exact sizes: a lofted tub and glasshouse, wheels with hubs, head and
+  tail lights, grille, a blank plate, mirrors; about 240-260 triangles each. The far level is two boxes (20 triangles).
+- `src/parking/index.ts`: `installParking({scene, terrain, player})` → `{group, update(dt), stats(), refresh(), dispose()}`.
+  Cars are posed on the terrain (pitch and roll from the four wheel contacts) and merged per 64 m cell (C3) into one
+  `parked:<i>,<j>` LOD: a near mesh (every car of the cell) and a far box mesh, ONE draw each, switched by the camera's
+  distance to the cell's bounds (near: low 110 / medium 160 / high 220 / ultra 320 m; far boxes to 380 / 520 / 700 /
+  1000 m; hidden beyond). Both are a single-instance `InstancedMesh` with instanceColor on the site objects' shared hard
+  material (taken from an `objects:*:hard` mesh in the scene, not imported, so the main chunk gets no new export), with
+  the car colours in the vertex colours and Int8 normals (the variant keys on a normal attribute): no new program. Present cars are a compacted index range, rewritten for a
+  cell only when its cars change. Cars never cast shadows; one instanced draw of soft ground blobs for every car
+  (`parked:blobs`, ShaderMaterial `cm-car-blob`, the C3 exception like the tree blobs) gives a contact shadow pushed
+  away from the sun, fading with distance. No emissive parts: the cars stay dark at night. Collision: per cell one
+  ColliderSet body `parked:<i>,<j>` (two boxes a car: the tub from 0.3 m under the ground to the beltline, the
+  glasshouse to the roof), rebuilt with the cell; the walker, the third-person camera and the buggies' probe rays
+  (0.09 / 0.32 m up, `src/vehicles/physics.ts`) stop at it, and buggy spawn placement sees it.
+
 Movement modes (Phase D2; each a `MovementMode` for the D1 player controller, in its own lazily loaded chunk)
 - `src/movement/swing/index.ts`: web swinging, loaded with `import('./movement/swing')`. `createSwing({ scene, trees?,
   host?, buttons? })` adds the web renderer to the scene, builds tree-crown anchors from `trees.json` records and
@@ -673,7 +714,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the cinematic and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
@@ -740,6 +781,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
    "Planned") and `scripts/counts.mjs`, then one exclusive real-GPU bench.
 10. Generated data is regenerated and committed by its owner only: `public/data/buildings.json` by hero
     integration, `public/data/landscape.json`, `ground.json`, `streets.json` and `trees.json` by landscaping.
+    `public/data/parked_cars.json` reads all of those: rebuild it (`cd pipeline && uv run python build_parking.py`)
+    after a landscape, tree, street or race-course change that touches a lot, and commit it with that change.
 11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
     only with a built-in server (`src/app/buildMode.ts`) or, in dev and local builds, `?server=`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
     in the loop, `cmusim.teleport()` calls `social.teleported()`, and `cmusim.avatar` / `cmusim.net` / `cmusim.players`
