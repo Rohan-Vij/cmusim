@@ -115,6 +115,7 @@ const FACES: Record<string, (o: TextObject) => FaceDef[]> = {
   stop_sign: () => [{ c: [0, 2.1, -0.064], n: 'z-', w: 0.56, h: 0.3, t: 0 }],
   // the street-name blade on the mast arm (both sides): it names the street the arm runs along
   traffic_signal: (o) => {
+    if (o.blade === false) return [];
     const z = -(o.length ?? 7) * 0.25;
     return [
       { c: [0.134, 6.15, z], n: 'x+', w: 1.4, h: 0.25, t: 0 },

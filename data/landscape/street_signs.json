@@ -1,0 +1,49 @@
+{
+ "area": "street_signs",
+ "title": "Street signs at campus intersections outside the landscaped areas: Tech St at Frew St and at Schenley Dr, Frew St at Schenley Dr",
+ "boundary": [],
+ "references": [
+  "Google Street View Nov 2024, 5000 Tech St (Tech St / Frew St): stop sign on the north side of Frew St's east leg, seen from behind; BEGIN ONE WAY over a one-way arrow on the west side of Tech St's south leg",
+  "Google Street View Nov 2024, 100 Tech St (Tech St / Schenley Dr): blue Tech St blade (no neighbourhood band) with a cross blade on a pole at the north-east corner",
+  "Google Street View Nov 2024, Schenley Dr at Frew St: DO NOT ENTER over a one-way arrow at the mouth of Frew St"
+ ],
+ "notes": "Objects only (no boundary: nothing here is landscaped). Positions are triangulated from one pano each against the OSM carriageways in public/data/streets.json (+-3 m; the Tech / Schenley pole +-5 m). The one-way arrow plates under BEGIN ONE WAY and DO NOT ENTER are not drawn (no arrow object). The Tech / Schenley cross blade is named from OSM (only its Tech St blade was legible).",
+ "objects": [
+  {
+   "id": "tech_frew_stop",
+   "type": "stop_sign",
+   "x": 290.5,
+   "y": -502.5,
+   "heading": 115,
+   "note": "stops westbound Frew St traffic at Tech St; 1 m off the kerbs of Frew St's east leg and Tech St's north leg"
+  },
+  {
+   "id": "tech_frew_begin_one_way",
+   "type": "sign",
+   "x": 276.5,
+   "y": -512.0,
+   "heading": 15,
+   "colour": "#f2f2f2",
+   "text": "BEGIN\nONE WAY",
+   "note": "faces southbound traffic entering Tech St's south leg from Frew St"
+  },
+  {
+   "id": "tech_schenley_blades",
+   "type": "street_sign",
+   "x": 283.0,
+   "y": -535.5,
+   "heading": 37,
+   "note": "blade 1 (heading + 90) along Schenley Dr, blade 2 along Tech St; wording from OSM (the Tech St blade reads Tech St)"
+  },
+  {
+   "id": "frew_schenley_do_not_enter",
+   "type": "sign",
+   "x": -222.5,
+   "y": -455.5,
+   "heading": 221,
+   "colour": "#c8102e",
+   "text": {"value": "DO NOT\nENTER", "colour": "#ffffff", "background": "none"},
+   "note": "at the mouth of Frew St, facing traffic on Schenley Dr; 0.5 m off the north-west kerb"
+  }
+ ]
+}

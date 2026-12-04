@@ -4313,8 +4313,9 @@
    "heading": 114.1
   },
   {
-   "id": "mg_shuttle_sign", "text": "(CMU shuttle stop board at the Morewood Gardens bus loop: wording not confirmed in imagery)",
-   "type": "info_board",
+   "id": "mg_shuttle_sign", "text": {"value": "\nMorewood\nTurnaround\nShuttle\nStop", "font": "sans-bold", "colour": "#1d1d1d", "align": "center"},
+   "note": "White A-frame board beside the bins east of the shelter (Street View, 1060 Morewood Ave, Apr 2023): Morewood / Turnaround / Shuttle / Stop in dark bold type; its small red header and the fine print are not legible, so the board's header band stays blank",
+   "type": "info_board", "colour": "#f2f2f2",
    "x": 239.62,
    "y": 58.36,
    "heading": 114.1

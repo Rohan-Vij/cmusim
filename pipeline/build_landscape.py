@@ -57,7 +57,8 @@ Every field marked ? is optional; old specs stay valid.
                "font"?, "align"? (flat shorthands for the same keys). A street_sign without text is named
                from the two nearest OSM roads (public/data/streets.json), blade 1 along the road closest to
                heading + 90. A traffic_signal's mast-arm blade names the street its arm runs along (the nearest
-               named road within 40 m whose direction is within 30 degrees of the heading), unless it has text. "lettering" is text alone (building names on facades): "size": [w, 0, h] is the
+               named road within 40 m whose direction is within 30 degrees of the heading), unless it has text;
+               "blade": false leaves the blade off an arm that carries none (no text either). "lettering" is text alone (building names on facades): "size": [w, 0, h] is the
                lettering box, "height" the box centre above the ground, heading = the way the facade faces.
   "ground_text": [{"id", "text": "CARNEGIE MELLON" ("
 " splits lines), "at": [x, y] (centre of the text block),
@@ -637,6 +638,11 @@ def validate(spec, buildings, rep, roads=None):
         c = _colour(o, rep, ctx)
         if c:
             p["colour"] = c
+        if "blade" in o:
+            if o["type"] != "traffic_signal" or not isinstance(o["blade"], bool):
+                rep.err(f"{ctx}: blade must be true or false, and only on a traffic_signal")
+            elif not o["blade"]:
+                p["blade"] = False
         if o["type"] == "banner":
             for key, allowed in (("design", BANNER_DESIGNS), ("mount", BANNER_MOUNTS), ("pole", BANNER_POLES)):
                 if key in o:
@@ -691,7 +697,7 @@ def validate(spec, buildings, rep, roads=None):
                     item["text"], item["textAuto"] = names, True
                 else:
                     rep.warn(f"{ctx}: street_sign without text and no two named roads within 35 m")
-            if o["type"] == "traffic_signal" and "text" not in item and roads:
+            if o["type"] == "traffic_signal" and "text" not in item and item.get("blade", True) and roads:
                 name = arm_street_name(x, y, item["heading"], roads)
                 if name:
                     item["text"], item["textAuto"] = name, True

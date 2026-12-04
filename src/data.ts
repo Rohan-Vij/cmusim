@@ -112,6 +112,8 @@ export interface Crosswalk { id?: string; a: XY; b: XY; width: number; style: 'z
 export interface LandObject {
   id: string; type: string; x: number; y: number; heading: number;
   size?: [number, number, number]; rows?: number; count?: number; length?: number; height?: number; colour?: string;
+  /** traffic_signal: false = the mast arm carries no street-name blade */
+  blade?: boolean;
 }
 
 /** Painted lettering flat on the ground (spec `ground_text`; drawn from font glyphs by src/render/groundText.ts). */

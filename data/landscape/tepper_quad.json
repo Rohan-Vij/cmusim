@@ -4225,7 +4225,8 @@
   },
   {
    "id": "forbes_midblock_signal",
-   "text": "(mast-arm blade at the Tepper Quad mid-block signal: wording not confirmed; blade left blank)",
+   "blade": false,
+   "note": "no street-name blade on this arm (Street View, 4902 Forbes, Nov 2024)",
    "type": "traffic_signal",
    "x": 58.6,
    "y": -37.3,
@@ -4507,6 +4508,17 @@
     "align": "center"
    },
    "note": "White letters standing on the Forbes entrance canopy of the Tepper Building (Street View, 4800 Forbes, Nov 2024). Canopy front y -40.05, top 4.1 m above the sidewalk (hero model raycast)."
+  },
+  {
+   "id": "quad_name_wall_lettering",
+   "type": "lettering",
+   "x": 68.62,
+   "y": -34.9,
+   "heading": 175.8,
+   "size": [5.4, 0, 0.66],
+   "height": 0.45,
+   "text": {"value": "DAVID A. TEPPER\n^QUADRANGLE", "font": "sans", "colour": "#d9d9d6", "background": "none", "align": "left", "size": 0.3, "effect": "raised"},
+   "note": "Light capitals on the charcoal name wall at the Forbes mid-block entrance (quad_name_wall), name over a smaller QUADRANGLE, set left (Street View, 4902 Forbes, Nov 2024). Box in the wall's south face (wall centreline y -34.69 at x 68.6, 0.4 m thick), under its 0.85 m top"
   }
  ],
  "trees": {

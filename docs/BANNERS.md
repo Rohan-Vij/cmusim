@@ -16,6 +16,7 @@ Positions are local metres (x east, y north); headings are compass degrees.
 | Facade banners | Purnell Center (north-east porch): red "Drama" panel, a magenta pier banner, a wide red "Celebrating..." banner | Left to the Purnell hero model, which owns that facade (its manifest already notes the Drama banner) | Nov 2017 |
 | Forbes Ave street poles | Craig St to past Morewood Ave | No banners on the tall gooseneck poles in any Street View year (Sep 2019, Nov 2020, Sep 2022, Apr 2023, Nov 2024). None are placed there | 2019-2024 |
 | The Mall, the Cut lawn, Margaret Morrison St | The lamps carried no banners in the 2013 / 2017 imagery | None placed | 2013, 2017 |
+| Tech St, Frew St, Margaret Morrison St, Schenley Dr, Forbes Ave (re-checked) | No banner on any lamp or pole along them in the newest drive-by imagery; Schenley Dr has no lamps where it passes campus. The walks inside campus have no imagery newer than the 2013 / 2017 trekker, so the placements below still rest on it | None placed | Nov 2024 |
 
 No double (paired) banners showed up in the imagery around the AOI. The `count: 2` option exists for them anyway.
 

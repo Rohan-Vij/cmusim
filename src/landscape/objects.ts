@@ -300,7 +300,7 @@ const OBJECTS: Record<string, Builder> = {
     k.bar(V(0, 5.3, 0), V(0, 6.2, -L * 0.35), 0.035, c, 5);
     signalHead(k, 0, 5.6, -L * 0.55);
     signalHead(k, 0, 5.6, -L * 0.95);
-    k.box(0.02, 0.25, 1.4, '#1f57a4', 0.12, 6.15, -L * 0.25); // street-name blade (text: render/text.ts)
+    if (o.blade !== false) k.box(0.02, 0.25, 1.4, '#1f57a4', 0.12, 6.15, -L * 0.25); // street-name blade (text: render/text.ts)
     k.box(0.3, 0.42, 0.25, '#1c1d1f', 0.18, 2.9, 0);
     k.box(0.02, 0.3, 0.2, '#ff8a2a', 0.34, 2.9, 0, 'emissive');
     k.box(0.12, 0.18, 0.1, '#e6c11c', 0.14, 1.1, 0);
@@ -631,8 +631,9 @@ function canonical(o: LandObject): Canonical {
   return { rep, scale, offsets };
 }
 
+// join() writes undefined / null as '' and a nested array (size) as 'w,d,h'
 const paramKey = (o: LandObject & { mount?: string; pole?: string }) =>
-  `${o.type}|${[o.size?.join(','), o.rows, o.count, o.length, o.height, o.mount, o.pole].map((v) => v ?? '').join('|')}`;
+  `${o.type}|${[o.size, o.rows, o.count, o.length, o.height, o.mount, o.pole, o.blade].join('|')}`;
 
 /**
  * Tint analysis of a key's geometry: which vertices take the object's `colour` parameter. Built
