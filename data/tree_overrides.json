@@ -1516,6 +1516,51 @@
    "id": "t3330",
    "r": 2.1,
    "note": "hero clash with phipps_conservatory (auto --fix): crown-deep: solid geometry 1.9 m into the 4.8 m crown (nearest 2.9 m from the trunk, at 2-5 m); crown shrunk"
+  },
+  {
+   "id": "t2829",
+   "r": 3.2,
+   "note": "hero clash with phipps_csl (auto --fix): crown-deep: solid geometry 3.1 m into the 7.2 m crown (nearest 4.1 m from the trunk, at 2-10 m); crown shrunk"
+  },
+  {
+   "id": "t2838",
+   "remove": true,
+   "note": "hero clash with phipps_csl (auto --fix): trunk-inside: inside a closed volume, 11 collider faces above; crown-deep: solid geometry 1.6 m into the 1.7 m crown (nearest 0.0 m from the trunk, at 2-8 m)"
+  },
+  {
+   "id": "t2849",
+   "r": 3.3,
+   "note": "hero clash with phipps_csl (auto --fix): crown-deep: solid geometry 3.0 m into the 7.3 m crown (nearest 4.3 m from the trunk, at 3-10 m); crown shrunk"
+  },
+  {
+   "id": "t2857",
+   "remove": true,
+   "note": "hero clash with phipps_csl (auto --fix): trunk-covered: hero geometry 6.5 m above the trunk base, tree 7.5 m tall; crown-deep: solid geometry 1.4 m into the 1.6 m crown (nearest 0.1 m from the trunk, at 4-7 m)"
+  },
+  {
+   "id": "t2913",
+   "r": 2.4,
+   "note": "hero clash with phipps_csl (auto --fix): crown-deep: solid geometry 2.2 m into the 5.5 m crown (nearest 3.3 m from the trunk, at 2-7 m); crown shrunk"
+  },
+  {
+   "id": "t2935",
+   "r": 2.3,
+   "note": "hero clash with phipps_csl (auto --fix): crown-deep: solid geometry 2.3 m into the 5.5 m crown (nearest 3.2 m from the trunk, at 2-7 m); crown shrunk"
+  },
+  {
+   "id": "t927",
+   "r": 3.3,
+   "note": "hero clash with residence_on_fifth (auto --fix): crown-deep: solid geometry 2.9 m into the 7.2 m crown (nearest 4.3 m from the trunk, at 3-11 m); crown shrunk"
+  },
+  {
+   "id": "t934",
+   "remove": true,
+   "note": "hero clash with residence_on_fifth (auto --fix): trunk-covered: hero geometry 3.2 m above the trunk base, tree 4.3 m tall; crown-deep: solid geometry 2.1 m into the 2.1 m crown (nearest 0.0 m from the trunk, at 1-4 m)"
+  },
+  {
+   "id": "t939",
+   "r": 3.7,
+   "note": "hero clash with residence_on_fifth (auto --fix): crown-graze: solid geometry 2.0 m into the 6.7 m crown (nearest 4.7 m from the trunk, at 3-12 m); crown shrunk"
   }
  ]
 }
