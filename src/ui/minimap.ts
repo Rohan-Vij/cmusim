@@ -281,7 +281,7 @@ export class Minimap {
         <button data-act="close" title="Close (M / Esc)">close<span class="mmf-k"> [M]</span></button></header>
       <div class="mmf-tip" hidden></div>
       <div class="mmf-info" hidden></div>
-      <footer class="mmf-foot">drag to pan | wheel or = / - to zoom | click a building | M or Esc to close</footer>`;
+      <footer class="mmf-foot">drag to pan | wheel or = / - to zoom | click a building | M or Esc to close<span class="mmf-credit">map data © OpenStreetMap contributors | terrain USGS 3DEP 2024 lidar</span></footer>`;
     this.fStatic = this.full.querySelector('.mmf-static')!;
     this.fDyn = this.full.querySelector('.mmf-dyn')!;
     this.fsx = this.fStatic.getContext('2d')!;

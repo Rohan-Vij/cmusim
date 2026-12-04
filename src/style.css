@@ -147,6 +147,7 @@ body:has(#fence-panel:not([hidden])) #buggy-toast { bottom: 170px; } /* above th
 #mm-full button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; box-shadow: 0 0 0 4px var(--ui-accent); }
 #mm-full .mmf-foot { position: absolute; left: 12px; bottom: 8px; z-index: 1; padding: 3px 8px; border-radius: var(--ui-r-xs); color: var(--ui-key);
   background: rgba(12, 6, 7, 0.85); pointer-events: none; }
+#mm-full .mmf-credit { display: block; margin-top: 2px; font-size: var(--ui-fs); color: var(--ui-text); opacity: 0.7; }
 #mm-full .mmf-tip { position: absolute; left: 0; top: 0; z-index: 2; padding: 3px 8px; pointer-events: none; color: var(--ui-bright);
   background: rgba(12, 6, 7, 0.92); border: 1px solid rgba(255, 107, 126, 0.6); border-radius: var(--ui-r-xs); white-space: nowrap; }
 #mm-full .mmf-tip[hidden], #mm-full .mmf-info[hidden] { display: none; }
