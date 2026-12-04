@@ -443,4 +443,15 @@ test('reverse: in free play S brakes to a stop, then backs up (to about 3 m/s); 
   race.occupied = true; race.brakeHold = false; race.freePlay = false; race.driverPush = false; race.v = 2;
   run(race, w, 4, { steer: 0, brake: 1, push: 0, reverse: 1 });
   assert.ok(Math.abs(race.v) < 0.05, 'a race ride stops and stays stopped');
+  // free play: W while backing up stops it and pulls forward at once (no waiting to come to rest)
+  b.v = -3;
+  run(b, w, 0.5, { steer: 0, brake: 0, push: 1, reverse: 0 });
+  assert.ok(b.v > 0, `W while rolling backwards pulls forward within half a second (${b.v.toFixed(2)})`);
+  // and on a 20 % grade, rolling back, W stops the roll
+  const hill = world((x, z) => -0.2 * z);
+  const c = new BuggyBody(buggySpec('comet'));
+  c.place(0, 0, 0, hill);
+  c.occupied = true; c.brakeHold = false; c.freePlay = true; c.v = -3;
+  run(c, hill, 1.5, { steer: 0, brake: 0, push: 1, reverse: 0 });
+  assert.ok(c.v > -0.05, `W on a hill stops the roll back (${c.v.toFixed(2)})`);
 });

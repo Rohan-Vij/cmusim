@@ -14,7 +14,7 @@ lobby, the full map, the tag box) is open, and come back when it closes. Switchi
 
 | Control | Does |
 |---|---|
-| Left thumb, anywhere on the left part of the screen | thumbstick: it centres under the thumb. Walk / fly / steer the web; pull past the ring to run |
+| Left thumb, anywhere on the left part of the screen | thumbstick: it centres under the thumb. Walk / fly / steer the web; hold it past the ring for half a second to run (the ring turns yellow) |
 | Right side, drag | look (Menu > LOOK: slow, normal, fast) |
 | Right side, two fingers | pinch: third-person camera zoom |
 | Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building; close at the top right (always on screen) or the system back gesture |
@@ -28,7 +28,7 @@ The buttons in the bottom-right corner change with what you are doing; each show
 | On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy), CAN (P: shows beside the Fence) |
 | Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
 | On a web | BOOST (Space), SWING (keep holding), ZIP |
-| In a buggy | the stick only steers; PUSH (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped), GET OUT (E); Menu > BUGGY VIEW (C) switches the camera |
+| In a buggy | the stick only steers; PUSH (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped; PUSH while rolling backwards stops it and pulls forward), GET OUT (E); Menu > BUGGY VIEW (C) switches the camera |
 | Racing | the stick steers; STRIDE (W) to tap on each beat, HAND-OFF (F) which lights amber in the zone and pulses green in the middle third, BRAKE (Space). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
 | Spray can | SPRAY (hold to spray at the ring; drag on it to aim, at half the look speed), COLOUR (shows the paint colour; opens the tray), JUMP, DONE (P: put the can away) |
 
@@ -75,7 +75,7 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 |---|---|
 | B | spawn a buggy in front of you (on a road, path or plaza; it lines up with the road) |
 | E | get in (within about 2 m) / get out. E on a tipped buggy stands it back up first |
-| W | push (only at walking pace: buggies roll on gravity) |
+| W | push (only at walking pace: buggies roll on gravity). Rolling backwards in free play, W brakes the roll and pulls forward |
 | S | brake; once stopped, hold to back up (up to 3 m/s; not in a race) |
 | Space | brake |
 | A / D | steer |

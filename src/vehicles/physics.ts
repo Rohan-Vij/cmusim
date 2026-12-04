@@ -247,7 +247,9 @@ export class BuggyBody {
     // ---- longitudinal
     // free play: S brakes to a stop, then backs up while held (races: S only brakes)
     const backing = this.freePlay && this.driverPush && traction && (ctl.reverse ?? 0) > 0 && ctl.push <= 0 && this.v < 0.4;
-    const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), this.brakeHold && !this.occupied ? 1 : 0);
+    // free play: W while rolling backwards also brakes, so it stops and pulls away instead of waiting to stop first
+    const pushBrake = this.freePlay && this.driverPush && ctl.push > 0 && this.v < 0 ? clamp(ctl.push, 0, 1) : 0;
+    const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), pushBrake, this.brakeHold && !this.occupied ? 1 : 0);
     let drive = -G * sinP;
     let resist: number;
     if (this.tipped) {
@@ -256,7 +258,7 @@ export class BuggyBody {
     } else if (traction) {
       const grade = Math.max(0, sinP);
       const pmax = this.freePlay ? FREE_MAX : PUSH_MAX, pacc = this.freePlay ? FREE_ACC : PUSH_ACC, pgrade = this.freePlay ? FREE_GRADE : PUSH_GRADE;
-      const pushOk = ctl.push > 0 && this.driverPush && this.v > -0.3 && this.v < pmax;
+      const pushOk = ctl.push > 0 && this.driverPush && (this.freePlay || this.v > -0.3) && this.v < pmax;
       if (pushOk) drive += clamp(ctl.push, 0, 1) * pacc * (1 - Math.max(0, this.v) / pmax) * clamp(1 - grade / pgrade, 0, 1);
       if (this.pushForce > 0) drive += this.pushForce / sp.mass;
       if (backing) drive -= clamp(ctl.reverse ?? 0, 0, 1) * REV_ACC * (1 - Math.min(1, Math.max(0, -this.v) / REV_MAX));
