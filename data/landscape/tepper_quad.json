@@ -119,7 +119,7 @@
   "blender/reference/tepper/NOTES.md (north stair landing z 6.6, guard wall 7.7, field terrace decks, west base)",
   "OSM paths / grass / steps from context.json for walk and lawn geometry"
  ],
- "notes": "Second pass (full schema). Ownership: x -75..120, y Forbes north curb..110, field polygon and the Blender west base (x -72..-52, y -30..0) excluded. Curb line is lidar-measured (incl. the Coulter drop-off lay-by x -31..-2); the auto OSM curb differs by up to 2 m east of x 40, that is forbes_corridor's to fix. North facade stair: 17 risers from x 52.6 where the first is flush with the Blender landing (6.6) and a 1.64 m landing continues it to the lidar riser line x 54.5, then 16 risers to 9.33 at x 59; stepped guard wall to 10.45. No west descent from the landing exists in the lidar (sheer 4.4 m drop at x 46.8). West stair clipped at x -75. Uncertain: plaza paving (reads as plain light concrete; could be large-format pavers), species (zelkova on Forbes from form + Nov colour, honey locust allee and linden grove are guesses), lamp positions on the promenade, SW corner steps seen by pass 1 are not in the lidar and were dropped, parking stall lines of the north lot not drawn.",
+ "notes": "Second pass (full schema). Ownership: x -75..120, y Forbes north curb..110, field polygon and the Blender west base (x -72..-52, y -30..0) excluded. Curb line is lidar-measured (incl. the Coulter drop-off lay-by x -31..-2); the auto OSM curb differs by up to 2 m east of x 40, that is forbes_corridor's to fix. North facade stair: 17 risers from x 52.6 where the first is flush with the Blender landing (6.6) and a 1.64 m landing continues it to the lidar riser line x 54.5, then 16 risers to 9.33 at x 59; stepped guard wall to 10.45. No west descent from the landing exists in the lidar (sheer 4.4 m drop at x 46.8). West stair clipped at x -75. Uncertain: plaza paving (reads as plain light concrete; could be large-format pavers), species (zelkova on Forbes from form + Nov colour, honey locust allee and linden grove are guesses), lamp positions on the promenade, SW corner steps seen by pass 1 are not in the lidar and were dropped, parking stall lines of the north lot not drawn. Removed 2026-12-04 at the user's request: the two plaza planters (plaza_planter_s/n), the tent kiosk and the porch/plaza trash cans in front of the north entrance; the porch cafe sets moved 3 m off the facade, clear of the entrance.",
  "surfaces": [
   {
    "id": "sw_corner_plaza",
@@ -1106,68 +1106,6 @@
    ],
    "angle": 62.5,
    "colour": "#d2cec5"
-  },
-  {
-   "id": "plaza_planter_s",
-   "type": "planting",
-   "polygon": [
-    [
-     54.9,
-     21.5
-    ],
-    [
-     56.6,
-     21.5
-    ],
-    [
-     56.6,
-     3.2
-    ],
-    [
-     54.9,
-     3.2
-    ]
-   ],
-   "mix": {
-    "boxwood": 2,
-    "yew": 1,
-    "grass": 2,
-    "tall_grass": 1,
-    "perennial": 1
-   },
-   "density": 2.2,
-   "seed": 15
-  },
-  {
-   "id": "plaza_planter_n",
-   "type": "planting",
-   "polygon": [
-    [
-     55.6,
-     34.0
-    ],
-    [
-     57.1,
-     34.0
-    ],
-    [
-     57.1,
-     24.2
-    ],
-    [
-     55.6,
-     24.2
-    ]
-   ],
-   "mix": {
-    "boxwood": 2,
-    "yew": 1,
-    "grass": 2,
-    "tall_grass": 1,
-    "perennial": 1
-   },
-   "density": 2.2,
-   "seed": 15
   },
   {
    "id": "quad_lawn_w",
@@ -2434,58 +2372,6 @@
    "width": 0.4,
    "colour": "#4b4c4e",
    "cap": false
-  },
-  {
-   "id": "plaza_planter_s_edge",
-   "type": "planter_edge",
-   "path": [
-    [
-     54.9,
-     3.2
-    ],
-    [
-     56.6,
-     3.2
-    ],
-    [
-     56.6,
-     21.5
-    ],
-    [
-     54.9,
-     21.5
-    ]
-   ],
-   "height": 0.45,
-   "width": 0.3,
-   "material": "concrete",
-   "closed": true
-  },
-  {
-   "id": "plaza_planter_n_edge",
-   "type": "planter_edge",
-   "path": [
-    [
-     55.6,
-     24.2
-    ],
-    [
-     57.1,
-     24.2
-    ],
-    [
-     57.1,
-     34.0
-    ],
-    [
-     55.6,
-     34.0
-    ]
-   ],
-   "height": 0.45,
-   "width": 0.3,
-   "material": "concrete",
-   "closed": true
   },
   {
    "id": "quad_lawn_w_seatwall",
@@ -4338,7 +4224,8 @@
    "height": 9.0
   },
   {
-   "id": "forbes_midblock_signal", "text": "(mast-arm blade at the Tepper Quad mid-block signal: wording not confirmed; blade left blank)",
+   "id": "forbes_midblock_signal",
+   "text": "(mast-arm blade at the Tepper Quad mid-block signal: wording not confirmed; blade left blank)",
    "type": "traffic_signal",
    "x": 58.6,
    "y": -37.3,
@@ -4348,61 +4235,34 @@
   {
    "id": "porch_cafe_0",
    "type": "cafe_set",
-   "x": 46.0,
-   "y": 13.7,
+   "x": 46.06,
+   "y": 17.05,
    "heading": 0,
    "count": 4
   },
   {
    "id": "porch_cafe_1",
    "type": "cafe_set",
-   "x": 49.3,
-   "y": 12.4,
+   "x": 49.36,
+   "y": 15.75,
    "heading": 0,
    "count": 4
   },
   {
    "id": "porch_cafe_2",
    "type": "cafe_set",
-   "x": 45.7,
-   "y": 11.0,
+   "x": 45.76,
+   "y": 14.35,
    "heading": 0,
    "count": 4
   },
   {
    "id": "porch_cafe_3",
    "type": "cafe_set",
-   "x": 48.4,
-   "y": 9.9,
+   "x": 48.46,
+   "y": 13.25,
    "heading": 0,
    "count": 4
-  },
-  {
-   "id": "porch_trash",
-   "type": "trash_recycling",
-   "x": 53.4,
-   "y": 7.2,
-   "heading": 300
-  },
-  {
-   "id": "plaza_trash",
-   "type": "trash_recycling",
-   "x": 60.6,
-   "y": 19.6,
-   "heading": 270
-  },
-  {
-   "id": "tepper_tent_kiosk", "text": "(tent kiosk fascia: event wording changes, none confirmed)",
-   "type": "kiosk",
-   "x": 65.2,
-   "y": 25.8,
-   "heading": 297,
-   "size": [
-    3.6,
-    2.4,
-    2.8
-   ],
-   "colour": "#f2f2ee"
   },
   {
    "id": "walk_south_bench_0",
