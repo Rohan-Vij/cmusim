@@ -95,7 +95,7 @@ export class TreeShadows extends THREE.LOD {
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('corner', new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, 1], 2));
     g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3));
-    g.setIndex([0, 1, 2, 0, 2, 3]);
+    g.setIndex([0, 2, 1, 0, 3, 2]); // wound to face up (the xz corners map to x, z: the other order faces down and is culled)
     const b0 = new Float32Array(all.length * 4), b1 = new Float32Array(all.length * 4);
     all.forEach((it, i) => {
       const e = it.m.elements, x = it.t.x, y = it.t.y;
