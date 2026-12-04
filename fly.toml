@@ -15,7 +15,7 @@ kill_timeout = "10s"
   CMUSIM_ORIGINS = "https://cmusim.com,https://www.cmusim.com"
   TRUST_PROXY = "1"
   PORT = "8080"
-  MAX_PLAYERS = "64"
+  MAX_PLAYERS = "150"
   # campus networks put many players behind few addresses
   MAX_PER_IP = "12"
   CMUSIM_BACKUP_DAYS = "7"
@@ -37,8 +37,8 @@ kill_timeout = "10s"
   # WebSocket players are connections: refuse new ones above the hard limit (MAX_PLAYERS turns players away first)
   [http_service.concurrency]
     type = "connections"
-    soft_limit = 150
-    hard_limit = 200
+    soft_limit = 200
+    hard_limit = 250
 
   [[http_service.checks]]
     method = "GET"
@@ -48,5 +48,5 @@ kill_timeout = "10s"
     grace_period = "15s"
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  size = "performance-1x"
+  memory = "2gb"

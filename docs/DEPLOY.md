@@ -181,10 +181,10 @@ still read when `CMUSIM_ADMIN_TOKEN` is unset.
 
 | | cmusim-mp | cmusim-mp-dev |
 |---|---|---|
-| Machine | shared-cpu-1x, 512 MB, always on (`min_machines_running = 1`) | shared-cpu-1x, 256 MB, `auto_stop_machines = "stop"`, `min_machines_running = 0` |
+| Machine | performance-1x (1 dedicated core), 2 GB, always on; shared CPUs throttle to a 6.25% baseline under sustained load (`min_machines_running = 1`) | shared-cpu-1x, 256 MB, `auto_stop_machines = "stop"`, `min_machines_running = 0` |
 | Volume | `cmusim_data` → `/data`, snapshots kept 14 days | `cmusim_dev_data` → `/data`, 5 days |
 | `CMUSIM_ORIGINS` | `https://cmusim.com,https://www.cmusim.com` | `https://dev.cmusim.com`, the Worker's `workers.dev` and version-preview URLs, `http://localhost:5173`, `http://localhost:4173` |
-| `MAX_PLAYERS` / `MAX_PER_IP` | 64 / 12 | 32 / 12 |
+| `MAX_PLAYERS` / `MAX_PER_IP` | 150 / 12 | 32 / 12 |
 | `TRUST_PROXY` | 1 (client IP from `Fly-Client-IP`) | 1 |
 | `CMUSIM_BACKUP_DAYS` | 7 | 3 |
 | Health check | `GET /health` every 30 s | every 60 s (does not keep the machine awake) |
