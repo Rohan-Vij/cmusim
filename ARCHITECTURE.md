@@ -365,6 +365,8 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   hand-off zone), "HAND-OFF" lettered on the road in each zone when the shared sign-text atlas has room (a face of it,
   `textAtlas()` / `textMaterial()`; the landscape's signs fill it at boot today, so the zones are the lines alone), gate cones, Chute hay bales and barriers (group `race`; one instanced draw per
   64 m cell, shared landscape program).
+  `src/race/dressing.ts` (`buildDressing`, called by markers.ts): the Raceday course furniture placed from course.json
+  (hay bales, flex posts, the Hills 4-5 fence, stanchions, the gazebo, Jumbotrons, tents, ROAD CLOSED barricades).
   `src/race/mockBuggy.ts`: the stand-in buggy mesh and handle (only when no `spawnBuggy` is given; the app always
   passes the real one). `src/race/contracts.ts`: re-exports of the D1 interfaces plus the race's `SpawnBuggy` /
   `BuggyHandle` (implemented over `src/vehicles` by `src/app/play.ts`).
