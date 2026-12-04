@@ -125,8 +125,8 @@ const MENU: [string, string, string?][] = [
 ];
 
 const KEY_NAMES: Record<string, string> = { Space: ' ', Escape: 'Escape' };
-/** radians of turn per px of drag, x the screen's short side: a drag across it turns about 150 degrees */
-const LOOK_SPEED = [1.7, 2.6, 3.9];
+/** radians of turn per px of drag, x the screen's short side: a drag across it turns about 90 degrees (normal) */
+const LOOK_SPEED = [1.0, 1.6, 2.4];
 const LOOK_NAMES = ['SLOW', 'NORMAL', 'FAST'];
 const LS_LOOK = 'cmusim:touch:look', LS_RUN = 'cmusim:touch:run';
 /** the thumbstick takes touches that start in this left share of the screen */
@@ -170,6 +170,8 @@ type Role = { kind: 'stick' } | { kind: 'look'; x: number; y: number } | { kind:
   | { kind: 'paint' } | { kind: 'tray' };
 /** a drag on SPRAY aims at this share of the look speed: paint wants a finer hand than turning around */
 const SPRAY_LOOK = 0.5;
+/** the thumb has to stay past the stick's ring this long (s) before the player runs */
+const RUN_HOLD = 0.5;
 const _ndc = new THREE.Vector2();
 const _v = new THREE.Vector3();
 
@@ -365,7 +367,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     stick.end();
     pinch = 0;
     showMenu(false);
-    writeStick();
+    writeStick(0);
   };
 
   root.addEventListener('pointerdown', onDown);
@@ -404,7 +406,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     status.textContent = status.textContent!.replace(/click/g, 'tap');
     if (told) return;
     told = true;
-    d.log('touch', 'left thumb: move (past the ring: run) | right side: drag to look, pinch to zoom');
+    d.log('touch', 'left thumb: move (hold past the ring: run) | right side: drag to look, pinch to zoom');
     d.log('touch', 'JUMP, SWING (hold, drag to aim), ZIP, FLY, GET IN near a buggy | menu: map, view, weather, race, buggy');
     d.log('touch', 'spray can (CAN by the Fence, or the menu): touch the Fence to paint, or hold SPRAY and drag | COLOUR: palette, nozzle | DONE');
   };
@@ -473,19 +475,24 @@ export function installTouch(d: TouchDeps): TouchControls {
     ctxAt = 0; // the context buttons below follow at once (no GET IN flash on entering walk)
     syncMenu();
   }
-  function writeStick() {
+  /** seconds the thumb has been held past the ring; running starts at RUN_HOLD (a brief overshoot only walks) */
+  let overT = 0;
+  function writeStick(dt: number) {
     const st = player.motor?.keyboard.stick;
     if (!st) return;
     const steerOnly = mode === 'drive' || mode === 'race';
+    overT = stick.over && !steerOnly ? Math.min(RUN_HOLD, overT + dt) : 0;
+    const running = overT >= RUN_HOLD;
+    stick.el.classList.toggle('over', running);
     st.right = stick.x;
     st.forward = steerOnly ? 0 : -stick.y;
-    st.sprint = !steerOnly && (stick.over || (ctl.runLock && (stick.x !== 0 || stick.y !== 0)));
+    st.sprint = !steerOnly && (running || (ctl.runLock && (stick.x !== 0 || stick.y !== 0)));
   }
-  function update() {
+  function update(dt = 1 / 60) {
     if (root.hidden) return;
     mode = currentMode();
     if (mode !== laidOut) layout(mode);
-    writeStick();
+    writeStick(dt);
     // HAND-OFF follows the prompt every frame: the green third lasts a fraction of a second at speed
     if (mode === 'race') els.get('handoff')!.dataset.st = document.getElementById('race-ho')?.dataset.st ?? '';
     if (mode === 'spray') sprayFrame();

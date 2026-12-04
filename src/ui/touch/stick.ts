@@ -1,12 +1,13 @@
 /**
  * The left thumbstick of the touch controls (src/ui/touch/index.ts): a floating stick that centres where the thumb
  * lands in the left part of the screen and rests, faded, in the bottom-left corner. Output on screen axes, -1..1:
- * `x` right, `y` down, a small dead zone and a smooth ramp past it. `over` is the thumb pulled out past the ring
- * (run). `axis: 'x'` locks it to steering (the buggy, races): the knob only slides sideways.
+ * `x` right, `y` down, a dead zone and a smooth ramp past it. `over` is the thumb pulled out past the ring (the owner
+ * runs once it has been held there a moment, and shows that with the `over` class). `axis: 'x'` locks it to steering
+ * (the buggy, races): the knob only slides sideways.
  *
  * DOM only, no game state: the owner feeds it pointer positions and reads x / y / over.
  */
-const DEAD = 0.14;
+const DEAD = 0.2;
 /** the thumb this far out (x the ring's radius) counts as pulled past it */
 const OVER = 1.18;
 
@@ -60,7 +61,6 @@ export class Thumbstick {
     this.x = dx * k;
     this.y = dy * k;
     this.knob.style.transform = `translate(${dx * r}px, ${dy * r}px)`;
-    this.el.classList.toggle('over', this.over);
   }
 
   /** the thumb lifts (or the controls hide): back to rest */

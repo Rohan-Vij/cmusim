@@ -327,7 +327,7 @@ async function sprayCheck(page, f, tag) {
   }, yaw0);
   await f.end(31);
   await fullSteps(page, 3);
-  const expectYaw = (60 * 2.6 * 0.5) / Math.max(320, Math.min(held.W, held.H));
+  const expectYaw = (60 * 1.6 * 0.5) / Math.max(320, Math.min(held.W, held.H));
   const released = await page.evaluate(() => window.cmusim.fence.tool.spraying);
   check(`${tag}: SPRAY held sprays; dragging on it aims at half the look speed; letting go stops`,
     held.spraying && Math.abs(held.dYaw - expectYaw) < expectYaw * 0.3 && !released, { ...held, expectYaw, released });
@@ -404,15 +404,24 @@ async function iphone(browser) {
     return { dist: Math.hypot(d.x, d.z), fwd, sprint: p.motor.keyboard.stick.sprint, stick: { ...p.motor.keyboard.stick } };
   });
   check('iphone: the thumbstick walks the player forward', walked.dist > 1 && walked.fwd > 0.85 * walked.dist && !walked.sprint, walked);
+  // a brief overshoot past the ring (one frame, in one synchronous step so no real frames run) only walks
+  const early = await page.evaluate(({ x, y }) => {
+    const c = window.cmusim, t = c.play.touch;
+    t.stick.move(x, y - 120); t.update(1 / 30);
+    const sprint = c.player.motor.keyboard.stick.sprint, over = t.stick.over;
+    t.stick.move(x, y - 55); t.update(1 / 30);
+    return { sprint, over };
+  }, stick);
   await f.move(1, stick.x, stick.y - 120, 4);
   const ran = await page.evaluate(() => {
     const c = window.cmusim, p = c.player;
-    c.play.touch.update(1 / 30);
+    for (let i = 0; i < 20; i++) c.play.touch.update(1 / 30);
     const f0 = p.feet.clone();
     for (let i = 0; i < 45; i++) { c.play.touch.update(1 / 30); p.update(1 / 30); }
     return { dist: Math.hypot(p.feet.x - f0.x, p.feet.z - f0.z), sprint: p.motor.keyboard.stick.sprint, over: c.play.touch.stick.over };
   });
-  check('iphone: the thumb past the ring runs (faster than walking)', ran.sprint && ran.over && ran.dist > walked.dist * 1.3, { walked: walked.dist, ran });
+  check('iphone: the thumb held past the ring runs after a moment (faster than walking); a brief overshoot does not',
+    early.over && !early.sprint && ran.sprint && ran.over && ran.dist > walked.dist * 1.3, { walked: walked.dist, early, ran });
 
   // ---- look: a drag on the right turns the camera, with the stick still held (two fingers)
   const W = await page.evaluate(() => innerWidth), H = await page.evaluate(() => innerHeight);
@@ -424,9 +433,9 @@ async function iphone(browser) {
     c.play.touch.update(1 / 30);
     return { dYaw: c.camera.rotation.y - yaw0, pitch: c.camera.rotation.x, stickHeld: c.play.touch.stick.active, fwd: c.player.motor.keyboard.stick.forward };
   }, yaw0);
-  const expect = (120 * 2.6) / Math.min(W, H);
+  const expect = (120 * 1.6) / Math.min(W, H);
   check('iphone: a drag on the right turns the camera (left drag turns left, down drag looks down) while the stick is held',
-    Math.abs(look.dYaw - expect) < expect * 0.25 && look.pitch < -0.05 && look.stickHeld && look.fwd > 0.5, { ...look, expect });
+    Math.abs(look.dYaw - expect) < expect * 0.25 && look.pitch < -0.03 && look.stickHeld && look.fwd > 0.5, { ...look, expect });
   await f.end(2);
   await f.end(1);
   const released = await page.evaluate(() => { window.cmusim.play.touch.update(1 / 30); return { ...window.cmusim.player.motor.keyboard.stick }; });
