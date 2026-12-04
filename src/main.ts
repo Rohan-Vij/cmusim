@@ -222,6 +222,7 @@ async function main() {
   setVegetationFlight(() => player.fly);
   const modelMeshes: THREE.Mesh[] = [];
   for (const m of models) m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelMeshes.push(o as THREE.Mesh); });
+  await bridges.ready; // the Pausch Bridge's screen joins its deck (and collider) and its lights the group
   player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders]);
   load.lap('collider');
   boot.log('physics', 'collision mesh built | terrain following on');

@@ -23,6 +23,7 @@ data/overrides.json     → public/models/*.glb                                 
   building, with re-runnable scripts in `blender/reference/<slug>/` and one manifest in `data/heroes/`.
   Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
   Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
+  Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`.
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
   `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
@@ -129,7 +130,21 @@ Terrain, buildings, models
   hero streaming, LODs, shared materials and the glb conventions (see "Hero runtime").
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
-- `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`.
+- `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`. A deck with `lights` loads
+  `src/bridgeLights.ts` (its own chunk; `buildBridges().ready`, awaited before the collider is built).
+- `src/bridgeLights.ts`: the Randy Pausch Memorial Bridge's LED lighting. Its spec is `data/bridge_lights.json`, keyed
+  by OSM id, which `pipeline/build_bridges.py` copies into the deck as `lights` (`--lights-only` re-attaches it without
+  the lidar). `screen` is the south rail's aluminium screen (side, `from` / `to` m along the path, `bottom` / `top` m
+  from the deck surface, `depth`, `cavity` length and RGB `elements` per cavity). The screen is merged into the deck
+  mesh, so it adds no draw and is part of the deck's collider. The light is one additive mesh per lit deck
+  (`bridges:<k>:lights`, one program `cm-bridge-lights`, no shadow): glow on both screen faces, colour washes on the
+  deck, the soffit and the pier tops, and the white pedestrian strip on the other rail (`pedestrian`). Colour comes
+  from the fragment shader. Patterns (`patterns`, default `pattern`) are uniforms: `colour` gives a solid colour,
+  `wave` (m) a rainbow travelling along the span once per `period` s, and `period` alone cycles the whole bridge
+  through the spectrum. The clock is the sim clock (`envUniforms.uTime`) anchored to UTC at the first lit frame, so
+  every player sees the same colours. The lights fade on with `uNight` and are hidden by day. They are not in the lamp
+  pool, because a pooled light is warm white and would bake a ground pool on the hollow 13 m below. Switch patterns
+  with `?bridgelights=<name>|off` or the window event `'cmusim:bridge-lights'` (detail: the name).
 - `src/player.ts`: first-person controller (`Player`), walk and fly built in, other movement modes plug in. Implements
   `PlayerStateSource` (`getState()`), `registerMode(mode)` / `setMode(id | null)`, `addModeTrigger(fn)` (asked every
   frame while walking or flying, before the physics: the swing button), `activeMode` / `modeId` / `modeOwnsCamera`,

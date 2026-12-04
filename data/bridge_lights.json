@@ -1,0 +1,31 @@
+{
+  "_doc": "Bridge lighting specs, keyed by the bridge's OSM id. pipeline/build_bridges.py copies each entry into its deck in public/data/bridges.json as `lights` (`uv run python build_bridges.py --lights-only` re-attaches them without the lidar); src/bridgeLights.ts draws them. Distances `from` / `to` are metres along the deck path from its first point; `side` is left / right of the path direction. See ARCHITECTURE.md (Bridges).",
+  "way/158105937": {
+    "name": "Randy Pausch Memorial Bridge",
+    "sources": [
+      "Pausch Bridge User Guide, Lighting Fixtures (CMU IDeATe 15-661, 2024): 114 fixtures, 422 RGB elements, 57 cavities; on the main span a pair of four-element fixtures per cavity, the top one under the hand rail facing down and the bottom one below the deck facing up, filling the metal screens that form the south rail; the north side is the glass rail with white pedestrian lighting only",
+      "Color Kinetics showcase, Pausch Bridge: ColorGraze Powercore 2/3/4 ft units end to end uplight and downlight the aluminium panels of one rail; 2/3 ft units downlight the glass panels of the other rail; Pharos LPC-20 controller, dusk-to-dawn shows (C & C Lighting: Popowich, Limauro)",
+      "CMU News 2009 'Lighting the way': more than 7,000 Color Kinetics LEDs; architect Mack Scogin Merrill Elam",
+      "Wikimedia Commons, 'Carnegie Mellon University Pausch Bridge rainbow.jpg': night view from the lawn south-east of the bridge, a rainbow spread over the span, the lit band running from just below the deck to the hand rail, colour spilling onto the deck underside and the piers"
+    ],
+    "screen": {
+      "side": "right",
+      "from": 2.5,
+      "to": 62.4,
+      "bottom": -1.18,
+      "top": 1.14,
+      "depth": 0.32,
+      "cavity": 1.3,
+      "elements": 4,
+      "colour": "#9fa3a6",
+      "note": "the south rail: aluminium screen panels in cavities about 1.3 m long (four-element 4 ft ColorGraze units), from just below the deck soffit to the hand rail. Runs from the Gates slot to the start of the Purnell hero's 5.5 m deck stub (x 140.3), which carries the last stretch to the rotunda mouth. Cavity length and panel depth are inferred from the fixture counts and the photo."
+    },
+    "pedestrian": { "side": "left", "from": 0.3, "to": 62.4, "colour": "#fff1dc", "note": "white downlights under the north (glass) rail's hand rail, up to the Purnell stub" },
+    "pattern": "rainbow",
+    "patterns": {
+      "rainbow": { "period": 40, "wave": 64, "note": "a slow rainbow travelling Gates -> Purnell: one spectrum over about the whole span, one cycle every 40 s" },
+      "red": { "colour": "#c41230", "note": "solid Carnegie red" },
+      "cycle": { "period": 90, "note": "the whole bridge in one colour, slowly through the spectrum" }
+    }
+  }
+}

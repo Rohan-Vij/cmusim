@@ -16,7 +16,8 @@
     "gesling": { "x": 430, "y": -290, "heading": 10, "pitch": -24, "alt": 45, "note": "45 m above the south end of Gesling Stadium, looking north over the field to the East Campus Garage" },
     "hill-dorms": { "x": 420, "y": -300, "heading": 120, "pitch": -5, "alt": 20, "note": "20 m above Margaret Morrison St, looking east-southeast over Donner, Resnik and the Hill residence halls" },
     "campus-aerial": { "x": 150, "y": 160, "heading": 180, "pitch": -38, "alt": 330, "note": "330 m up over the north edge of the map, looking south over the whole main campus" },
-    "cloud-factory": { "x": -230, "y": -440, "heading": 333, "pitch": 12, "alt": 70, "note": "70 m up over Schenley Drive's bridge, looking north-north-west at the Bellefield Boiler Plant stack and its steam plume (data/plumes.json)" }
+    "cloud-factory": { "x": -230, "y": -440, "heading": 333, "pitch": 12, "alt": 70, "note": "70 m up over Schenley Drive's bridge, looking north-north-west at the Bellefield Boiler Plant stack and its steam plume (data/plumes.json)" },
+    "pausch-bridge": { "x": 128, "y": -222, "heading": 300, "pitch": 20, "note": "on the lawn south-east of the Randy Pausch Memorial Bridge, looking up along its lit south screen to Gates (best after dusk: &time=21:30)" }
   },
   "bench": {
     "segments": [

@@ -12,8 +12,12 @@ Each deck: {"id", "name", "kind": road|cycleway|footway|steps, "width", "lanes",
             "path": [[x, y, z], ...], "parapet": [left: bool, right: bool]}   (z local, NAVD88 - ELEV_OFFSET)
 Parapets go only on outer edges: a side that touches another deck ribbon (e.g. Forbes' bike lane next
 to the carriageway) gets none.
+Lighting (the Pausch Bridge's LED screen) comes from data/bridge_lights.json, keyed by OSM id, and is copied into
+the deck as "lights". `uv run python build_bridges.py --lights-only` re-attaches it to the existing bridges.json
+without reading the lidar.
 """
 import json
+import sys
 
 import laspy
 import numpy as np
@@ -25,7 +29,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, box
 
 import rasters
-from config import ELEV_OFFSET, LIDAR_DIR, LOCAL_CRS, OUT, RAW_AOI, aoi_rect
+from config import ELEV_OFFSET, LIDAR_DIR, LOCAL_CRS, OUT, RAW_AOI, ROOT, aoi_rect
 from osm import OsmData, parse_length
 
 WIDTH = {"primary": 12.0, "secondary": 10.5, "tertiary": 9.0, "residential": 8.0, "service": 5.0,
@@ -35,6 +39,19 @@ STATION = 2.0
 MIN_CLEARANCE = 1.5   # m between deck and ground at the highest point; below this it's a culvert/at-grade
 MIN_SPAN_FOR_SURFACE = 25.0  # only long spans read their deck from elevated returns; short ones (tree canopy risk) interpolate
 CACHE = RAW_AOI / "points_bridge.npz"
+LIGHTS = ROOT / "data" / "bridge_lights.json"
+
+
+def attach_lights(decks):
+    """Copy the data/bridge_lights.json entries (keyed by OSM id) into their decks as "lights"."""
+    spec = json.loads(LIGHTS.read_text(encoding="utf-8")) if LIGHTS.exists() else {}
+    for d in decks:
+        d.pop("lights", None)
+        lit = spec.get(d["id"])
+        if lit:
+            d["lights"] = {k: v for k, v in lit.items() if k not in ("name", "sources")}
+            print(f"lights {d['id']:>16} {lit.get('name', '')}: default pattern {lit.get('pattern', 'rainbow')}")
+    return decks
 
 
 def bridge_points():
@@ -144,6 +161,7 @@ def main():
                     near += 1
             sides.append(near / len(samples) < 0.5)
         d["parapet"] = sides
+    attach_lights(decks)
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "bridges.json").write_text(json.dumps({"bridges": decks}, separators=(",", ":")))
@@ -155,4 +173,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--lights-only" in sys.argv:
+        out = OUT / "bridges.json"
+        data = json.loads(out.read_text())
+        attach_lights(data["bridges"])
+        out.write_text(json.dumps(data, separators=(",", ":")))
+    else:
+        main()

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { landscapeMaterial } from './render/materials';
 import { freeze, GeoBuilder, measureStep, TiledBuilder } from './landscape/util';
 import type { Terrain } from './terrain';
+import type { BridgeLights } from './bridgeLights';
 
 /**
  * Bridge decks (public/data/bridges.json, built by pipeline/build_bridges.py): a deck ribbon that
@@ -10,6 +11,8 @@ import type { Terrain } from './terrain';
  * Local frame in: x east, y north, z up. three.js out: (x, z, -y).
  * One mesh per deck (`bridges:<k>`, tight bounds, also its collider); a deck longer than 120 m is
  * further split into 64 m tiles (`bridges:<k>:<i>,<j>`).
+ * A deck with `lights` (data/bridge_lights.json: the Pausch Bridge's LED screen) loads src/bridgeLights.ts (own
+ * chunk), which adds the screen to its deck mesh and the light mesh to the group; `ready` settles when done.
  */
 export interface BridgeDeck {
   id: string; name: string; kind: 'road' | 'cycleway' | 'footway' | 'steps'; highway: string;
@@ -17,6 +20,7 @@ export interface BridgeDeck {
   path: [number, number, number][];
   parapet: [boolean, boolean];
   clearance: number;
+  lights?: BridgeLights;
 }
 
 const COL = {
@@ -25,10 +29,10 @@ const COL = {
   parapet: new THREE.Color('#bfb9ae'), rail: new THREE.Color('#3c3f43'), pier: new THREE.Color('#8f8a82'),
   yellow: new THREE.Color('#e3b52a'), white: new THREE.Color('#ecebe6'),
 };
-const DECK_T = 1.1;          // deck structural depth
+export const DECK_T = 1.1;   // deck structural depth
 const PARAPET_H = 1.05, PARAPET_W = 0.35;
 const RAIL_H = 1.1;
-const PIER_EVERY = 24;       // m along the deck
+export const PIER_EVERY = 24; // m along the deck
 
 export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
   const group = new THREE.Group();
@@ -81,19 +85,12 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
         ribbon(d.path, s * (hw - 0.06), s * hw, RAIL_H - 0.08, RAIL_H, COL.rail, COL.rail);       // top rail
         ribbon(d.path, s * (hw - 0.05), s * hw, 0, 0.12, COL.rail, COL.rail);                     // kick plate
         const n = d.path.length;
-        for (let i = 0; i < n; i += 1) {                                                          // posts every station (2 m)
+        for (let i = 0; i < n; i++) {                                                             // 8 cm posts every station (2 m)
           const [x, y, z] = d.path[i];
           const a = d.path[Math.max(i - 1, 0)], b = d.path[Math.min(i + 1, n - 1)];
-          const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-          const nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
-          const cx = x + nx * s * (hw - 0.04), cy = y + ny * s * (hw - 0.04);
-          const ux = (b[0] - a[0]) / len * 0.04, uy = (b[1] - a[1]) / len * 0.04;
-          const c = [[cx - ux - nx * 0.04, cy - uy - ny * 0.04], [cx + ux - nx * 0.04, cy + uy - ny * 0.04],
-            [cx + ux + nx * 0.04, cy + uy + ny * 0.04], [cx - ux + nx * 0.04, cy - uy + ny * 0.04]];
-          for (let e = 0; e < 4; e++) {
-            const p0 = c[e], p1 = c[(e + 1) % 4];
-            quad(P(p0[0], p0[1], z), P(p1[0], p1[1], z), P(p1[0], p1[1], z + RAIL_H), P(p0[0], p0[1], z + RAIL_H), COL.rail);
-          }
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+          const cx = x - uy * s * (hw - 0.04), cy = y + ux * s * (hw - 0.04);
+          gb.wallSegment([cx - ux * 0.04, cy - uy * 0.04], [cx + ux * 0.04, cy + uy * 0.04], 0.08, z, z, z + RAIL_H, z + RAIL_H, COL.rail);
         }
       }
     });
@@ -113,16 +110,10 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
       const [x, y, z] = d.path[i];
       const g = terrain.heightAt(x, y);
       if (z - DECK_T - g < 3) continue;
-      const pw = Math.min(hw * 0.6, 2.5), pd = 0.9;
+      // 1.8 m along the deck, 2 * min(0.6 hw, 2.5) m across (src/bridgeLights.ts washes the same piers)
       const a = d.path[i - 1], b = d.path[i + 1];
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, nx = -uy, ny = ux;
-      const corner = (su: number, sn: number) => [x + ux * su * pd + nx * sn * pw, y + uy * su * pd + ny * sn * pw];
-      const c = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
-      for (let e = 0; e < 4; e++) {
-        const p0 = c[e], p1 = c[(e + 1) % 4];
-        quad(P(p0[0], p0[1], g - 0.5), P(p1[0], p1[1], g - 0.5), P(p1[0], p1[1], z - DECK_T), P(p0[0], p0[1], z - DECK_T), COL.pier);
-      }
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / len * 0.9, uy = (b[1] - a[1]) / len * 0.9;
+      gb.wallSegment([x - ux, y - uy], [x + ux, y + uy], 2 * Math.min(hw * 0.6, 2.5), g - 0.5, g - 0.5, z - DECK_T, z - DECK_T, COL.pier);
     }
     const meshes: THREE.Mesh[] = [];
     if (gb instanceof TiledBuilder) meshes.push(...gb.meshes(`bridges:${deck}`, mat));
@@ -138,5 +129,7 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
   });
   freeze(group);
   measureStep('bridges', t0);
-  return { group, colliders };
+  const lit = decks.filter((d) => d.lights);
+  const ready = lit.length ? import('./bridgeLights').then((m) => m.addBridgeLights(group, lit, terrain)) : null;
+  return { group, colliders, ready };
 }

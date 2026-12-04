@@ -3,8 +3,9 @@
 //
 //   node scripts/counts.mjs [--port 5173] [--out counts.json] [--places forbes,quad,aerial]
 //                           [--qualities low,medium,high] [--size 960x540] [--query "<extra url params>"] [--fresh]
+//                           [--env "weather=clear&time=21:30&date=2026-07-15"]
 //
-// For each quality it loads the app once with the weather pinned (W: weather=clear&time=14:00&date=2026-07-15)
+// For each quality it loads the app once with the weather pinned (W, --env: default weather=clear&time=14:00&date=2026-07-15)
 // at the first place, then visits every place (public/data/places.json viewpoints); --fresh reloads per entry.
 // Per entry: calls / triangles of a whole frame (all passes: shadow cascades, scene, post), programs, and the
 // delta of hiding each layer (plants, trees, objects, grass-ring, terrain, model:, SkyDome); per load:
@@ -23,7 +24,7 @@ const qualities = opt('qualities', 'low,medium,high').split(',');
 const [w, h] = opt('size', '960x540').split('x').map(Number);
 const extra = opt('query', '');
 const fresh = args.includes('--fresh');
-const W = 'weather=clear&time=14:00&date=2026-07-15';
+const W = opt('env', 'weather=clear&time=14:00&date=2026-07-15');
 const LAYERS = ['plants', 'trees', 'objects', 'grass-ring', 'terrain', 'model:', 'SkyDome'];
 const owner = process.env.RENDER_LOCK_OWNER || `counts:${process.pid}`;
 const outer = Boolean(process.env.RENDER_LOCK_OWNER);
