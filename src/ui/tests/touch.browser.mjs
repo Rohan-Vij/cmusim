@@ -555,10 +555,10 @@ async function iphone(browser) {
       buttons: c.play.touch.visibleButtons(), beat: !document.getElementById('race-beat').hidden, manual: rc.manualPush };
   });
   check('iphone: a tap on Solo time trial starts the run; the race buttons show and the beat meter is up',
-    racing.phase === 'racing' && racing.locked && racing.controls && racing.layout === 'race' && ['stride', 'handoff', 'brake'].every((b) => racing.buttons.includes(b)) && racing.beat && racing.manual, racing);
+    racing.phase === 'racing' && racing.locked && racing.controls && racing.layout === 'race' && ['stride', 'handoff', 'brake', 'rev'].every((b) => racing.buttons.includes(b)) && racing.beat && racing.manual, racing);
   await within(page.evaluate(() => window.cmusim.ready(2)), 120000, 'frames');
   const raceLayout = await layoutCheck(page, ['#race-beat', '#race-ho', '#race-hud', '#race-splits']);
-  check('iphone: race layout: STRIDE / HAND-OFF / BRAKE clear of the beat meter, the prompt and the race HUD', layoutOk(raceLayout), raceLayout);
+  check('iphone: race layout: STRIDE / HAND-OFF / BRAKE / REVERSE clear of the beat meter, the prompt and the race HUD', layoutOk(raceLayout), raceLayout);
   await shot(page, 'iphone-portrait-race');
   const strideAt = await centre(page, '#touch [data-b=stride]');
   const tap0 = await page.evaluate(() => window.cmusim.race.controller.rhythm.lastTap);

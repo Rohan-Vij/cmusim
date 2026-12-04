@@ -46,7 +46,7 @@ export interface BuggyControls {
   brake: number;
   /** 0..1: pushers (only at low speed) */
   push: number;
-  /** 0..1: back up (free play only: S held once the buggy has stopped; until then S brakes) */
+  /** 0..1: back up (S held once the buggy has stopped; until then S brakes) */
   reverse?: number;
 }
 
@@ -71,7 +71,7 @@ const STEP_UP = 0.06;        // collider tops this far above the wheel count as 
 const AIR_GAP = 0.03;        // above the ground by more than this = airborne (no traction)
 const TIP_TIME = 0.5;        // s over the tipping limit before it goes over (a jerk of the wheel or a bump doesn't do it)
 const TIP_MARGIN = 1.08;     // the limit, x the wheel-geometry one (spec tipAccel): a forgiving margin before it rolls
-const REV_MAX = 3;           // m/s backward in free play (S held once stopped)
+const REV_MAX = 3;           // m/s backward (S held once stopped)
 const REV_ACC = 2.2;         // m/s² backing up from rest
 const SCRAPE_MU = 0.45;      // shell on asphalt
 const BELLY_S = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95];
@@ -245,9 +245,10 @@ export class BuggyBody {
     const traction = this.grounded && !this.tipped;
 
     // ---- longitudinal
-    // free play: S brakes to a stop, then backs up while held (races: S only brakes)
-    const backing = this.freePlay && this.driverPush && traction && (ctl.reverse ?? 0) > 0 && ctl.push <= 0 && this.v < 0.4;
+    // S brakes to a stop, then backs up while held (free play and races alike; a held buggy stays put)
+    const backing = traction && (ctl.reverse ?? 0) > 0 && ctl.push <= 0 && this.v < 0.4;
     // free play: W while rolling backwards also brakes, so it stops and pulls away instead of waiting to stop first
+    // (races: W is the stride key and the pushers do the pushing)
     const pushBrake = this.freePlay && this.driverPush && ctl.push > 0 && this.v < 0 ? clamp(ctl.push, 0, 1) : 0;
     const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), pushBrake, this.brakeHold && !this.occupied ? 1 : 0);
     let drive = -G * sinP;

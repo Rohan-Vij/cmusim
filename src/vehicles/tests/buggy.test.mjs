@@ -262,8 +262,9 @@ test('drive mode: enter sets mode drive, the camera chases low, exit puts the pl
   assert.ok(b.v > 1 && state.speed === Math.abs(b.v), 'pushed off');
   assert.ok(state.position.distanceTo(b.pos) < 1e-9, 'state follows the buggy');
   assert.ok(camera.position.z > b.pos.z + 2 && camera.position.y < b.pos.y + 1.5, 'low chase camera behind');
-  input.forward = -1;
+  input.forward = 0; input.jump = true; // Space only brakes (S would back up once stopped)
   for (let i = 0; i < 180; i++) mode.update(DT, ctx);
+  input.jump = false;
   assert.equal(b.v, 0, 'braked to a stop');
   input.interact = false; mode.update(DT, ctx);
   input.interact = true; mode.update(DT, ctx);
@@ -427,7 +428,7 @@ test('tipping: a quick jerk of the wheel at speed does not roll it (the limit ha
   assert.equal(b.tipped, 0, 'still upright after a 0.3 s jerk at 14 m/s');
 });
 
-test('reverse: in free play S brakes to a stop, then backs up (to about 3 m/s); a race ride only brakes', () => {
+test('reverse: S brakes to a stop, then backs up (to about 3 m/s), in free play and on a race ride', () => {
   const w = world(flat);
   const b = new BuggyBody(buggySpec('comet'));
   b.place(0, 0, 0, w);
@@ -441,8 +442,17 @@ test('reverse: in free play S brakes to a stop, then backs up (to about 3 m/s); 
   const race = new BuggyBody(buggySpec('comet'));
   race.place(0, 0, 0, w);
   race.occupied = true; race.brakeHold = false; race.freePlay = false; race.driverPush = false; race.v = 2;
-  run(race, w, 4, { steer: 0, brake: 1, push: 0, reverse: 1 });
-  assert.ok(Math.abs(race.v) < 0.05, 'a race ride stops and stays stopped');
+  run(race, w, 0.3, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(race.v > 0, `a race ride brakes first (${race.v.toFixed(2)})`);
+  run(race, w, 6, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(race.v < -2.5 && race.v >= -3.01, `a race ride backs up too (${race.v.toFixed(2)} m/s)`);
+  run(race, w, 3, { steer: 0, brake: 1, push: 0, reverse: 0 });
+  assert.ok(Math.abs(race.v) < 0.05, 'Space alone stops the race ride');
+  // a race ride held on the grid never backs up
+  race.held = true; race.v = 0;
+  run(race, w, 1, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(Math.abs(race.v) < 0.01, 'held on the grid, S does nothing');
+  race.held = false;
   // free play: W while backing up stops it and pulls forward at once (no waiting to come to rest)
   b.v = -3;
   run(b, w, 0.5, { steer: 0, brake: 0, push: 1, reverse: 0 });

@@ -98,7 +98,7 @@ export class DriveMode implements MovementMode {
     this.controls.steer = clamp(inp.right, -1, 1);
     this.controls.push = Math.max(0, inp.forward);
     this.controls.brake = Math.max(0, -inp.forward, inp.jump ? 1 : 0);
-    // S also backs up once stopped (free play only: physics.ts); Space only brakes
+    // S also backs up once stopped (physics.ts); Space only brakes
     this.controls.reverse = Math.max(0, -inp.forward);
     if (inp.jump && !this.wasJump && body.tipped && Math.abs(body.v) < 0.3) body.rightUp(world);
     this.wasJump = inp.jump;

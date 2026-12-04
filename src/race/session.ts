@@ -73,7 +73,7 @@ export interface RaceOptions {
 }
 
 const BEST_KEY = 'cmusim:race:best';
-const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S or Space: brake | W: tap on each beat of your pusher\'s stride | F: hand off to the next pusher when the marker is in the green';
+const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S: brake, then back up | Space: brake | W: tap on each beat of your pusher\'s stride | F: hand off to the next pusher when the marker is in the green';
 /** how long a hand-off result stays in the prompt (ms); a phase callout this soon after a hand-off callout doesn't replace it */
 const HANDOFF_SHOW_MS = 1600, HANDOFF_CALLOUT_HOLD = 900;
 /** the first hand-off's callout goes up this far before the zone (m) */
@@ -564,7 +564,10 @@ export class RaceController {
     }
     // travelling: the velocity, else (nearly stopped) the facing
     const vh = st?.velocity ? Math.hypot(st.velocity.x, st.velocity.z) : 0;
-    const dx = vh > 1.2 ? st!.velocity!.x / vh : fx, dy = vh > 1.2 ? -st!.velocity!.z / vh : fy;
+    // (backing up, S, moves against the facing: that's still facing the right way, not a wrong-way run)
+    const vx = vh > 1.2 ? st!.velocity!.x / vh : 0, vy = vh > 1.2 ? -st!.velocity!.z / vh : 0;
+    const fwd = vh > 1.2 && ((fx === 0 && fy === 0) || vx * fx + vy * fy > 0);
+    const dx = fwd ? vx : fx, dy = fwd ? vy : fy;
     return { x: p.x, y: -p.z, v, dx, dy, fx, fy };
   }
 

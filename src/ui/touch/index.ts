@@ -21,7 +21,8 @@ import './touch.css';
  *   fly    UP, DOWN, LAND, FAST (run lock)
  *   swing  BOOST (Space), SWING (hold), ZIP
  *   drive  PUSH (W), BRAKE (Space), REVERSE (S), GET OUT (E); the stick only steers (BUGGY VIEW, C, is in the menu)
- *   race   STRIDE (W, tap on the beats), HAND-OFF (F, lights up in the green), BRAKE (Space); the stick only steers
+ *   race   STRIDE (W, tap on the beats), HAND-OFF (F, lights up in the green), BRAKE (Space), REVERSE (S); the stick
+ *          only steers
  *   spray  SPRAY (hold; drag on it to aim, at half the look speed), COLOUR (opens the tray: the Fence panel's palette,
  *          custom colour and nozzles), JUMP, DONE (P: put the can away). A finger put down on the Fence (right of the
  *          stick's share) paints where it touches and follows the finger, without turning the camera; a ring on the
@@ -113,7 +114,7 @@ const LAYOUT: Record<Mode, Record<string, [number, number, number, string?]>> = 
   fly: { up: [62, 62, 88], down: [166, 50, 68], fast: [150, 140, 56], fly: [54, 168, 54, 'LAND'] },
   swing: { jump: [62, 62, 88, 'BOOST'], swing: [166, 50, 68], zip: [150, 140, 56] },
   drive: { push: [62, 62, 88], brake: [166, 50, 68], rev: [150, 140, 56], use: [54, 168, 54, 'GET OUT'] },
-  race: { stride: [66, 66, 104], handoff: [150, 150, 80], brake: [186, 48, 70] },
+  race: { stride: [66, 66, 104], handoff: [150, 150, 80], brake: [186, 48, 70], rev: [54, 168, 54] },
   spray: { swing: [66, 66, 104, 'SPRAY'], paint: [166, 50, 70], jump: [150, 150, 56], can: [54, 180, 60, 'DONE'] },
 };
 

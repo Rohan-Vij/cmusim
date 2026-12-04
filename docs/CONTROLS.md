@@ -29,7 +29,7 @@ The buttons in the bottom-right corner change with what you are doing; each show
 | Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
 | On a web | BOOST (Space), SWING (keep holding), ZIP |
 | In a buggy | the stick only steers; PUSH (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped; PUSH while rolling backwards stops it and pulls forward), GET OUT (E); Menu > BUGGY VIEW (C) switches the camera |
-| Racing | the stick steers; STRIDE (W) to tap on each beat, HAND-OFF (F) which lights amber in the zone and pulses green in the middle third, BRAKE (Space). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
+| Racing | the stick steers; STRIDE (W) to tap on each beat, HAND-OFF (F) which lights amber in the zone and pulses green in the middle third, BRAKE (Space), REVERSE (S: brake, then back up once stopped). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
 | Spray can | SPRAY (hold to spray at the ring; drag on it to aim, at half the look speed), COLOUR (shows the paint colour; opens the tray), JUMP, DONE (P: put the can away) |
 
 Painting by touch (the spray can out, at the Fence):
@@ -76,7 +76,7 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 | B | spawn a buggy in front of you (on a road, path or plaza; it lines up with the road) |
 | E | get in (within about 2 m) / get out. E on a tipped buggy stands it back up first |
 | W | push (only at walking pace: buggies roll on gravity). Rolling backwards in free play, W brakes the roll and pulls forward |
-| S | brake; once stopped, hold to back up (up to 3 m/s; not in a race) |
+| S | brake; once stopped, hold to back up (up to 3 m/s; in a race too) |
 | Space | brake |
 | A / D | steer |
 | C | chase camera / driver's eye |
@@ -105,7 +105,7 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 | W | while a pusher has the bar: tap on each beat of their stride (the beat meter at the bottom shows the beats coming) |
 | F | in a hand-off zone (Hill 1 -> 2, 3 -> 4, 4 -> 5), when the marker is in the green: hand the buggy to the next pusher running alongside |
 
-On the grid you sit in a buggy, held until GO. A/D steer, S or Space brake; the pushers push on the hills.
+On the grid you sit in a buggy, held until GO. A/D steer, Space brakes, S brakes then backs up once stopped; the pushers push on the hills.
 E doesn't get out during a race: R and Leave does (that is a DNF once the race is running).
 
 The pushes are yours to time. W is the stride key: the middle finger taps it while the ring and index fingers stay
