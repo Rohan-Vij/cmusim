@@ -13,13 +13,14 @@ import { dayFactor, type LotKind } from './occupancy';
  * time-of-day factor (src/parking/occupancy.ts, from the sim clock in New York time), so a stall fills and
  * empties once a day, never flickers, and players sharing the clock see the same cars.
  *
- * Drawing (contracts C3 / C5): per 64 m cell one ParkedCell (a THREE.LOD named `parked:<i>,<j>`) holding a near
- * level (every car of the cell merged, ~250 triangles a car) and a far level (two boxes a car, 20 triangles),
- * each ONE draw. Both are a single-instance InstancedMesh with instanceColor on the landscape objects' shared
- * material (`objectMaterials().hard`), so they draw with the program the site objects already compiled: no new
- * program. The car colours are baked into vertex colours. Present cars are a compacted index range: when the
- * occupancy changes, only that cell's index buffer (and collider) is rebuilt. Draw distances per preset (NEAR,
- * FAR) are measured to the cell's bounds; beyond FAR the cell is hidden.
+ * Drawing (contracts C3 / C5): per 64 m cell one ParkedCell (a THREE.LOD named `parked:<i>,<j>`) with the near level
+ * (every car of the cell merged, ~230 triangles a car, ONE draw) while the camera is within NEAR of the cell's
+ * bounds; between NEAR and FAR the cell's cars draw in the far level of its 256 m block (FarBlock
+ * `parked:far:<bi>,<bj>`, the C3 far exception: two boxes a car, 20 triangles, ONE draw for all the block's far
+ * cells); beyond FAR they are hidden. Both levels are a single-instance InstancedMesh with instanceColor on the
+ * landscape objects' shared material (`objectMaterials().hard`), so they draw with the program the site objects
+ * already compiled: no new program. The car colours are baked into vertex colours. Present cars are a compacted
+ * index range: when the occupancy changes, only that cell's index (and collider) and its block's index are rebuilt.
  *
  * Shadows: the cars never cast. One instanced draw of soft ground blobs for every car (the C3 exception, like
  * the tree blobs: ~600 quads), a contact shadow under the body pushed away from the sun as it gets lower,
@@ -52,7 +53,7 @@ export interface Parking {
   /** per frame (cheap): re-evaluates occupancy every couple of seconds */
   update(dt: number): void;
   /** cars present now / stalls */
-  stats(): { stalls: number; present: number; cells: number; lots: number; nearTris: Record<string, number>; farTris: number };
+  stats(): { stalls: number; present: number; cells: number; farBlocks: number; lots: number; nearTris: Record<string, number>; farTris: number };
   /** force an occupancy pass now (tests, after a clock jump) */
   refresh(): void;
   /** every stall's car (local x east, y north; compass heading of the nose), for tests and tools */
@@ -84,14 +85,14 @@ const _v = new THREE.Vector3();
 class ParkedCell extends THREE.LOD {
   readonly bounds = new THREE.Box3();
   near!: THREE.InstancedMesh;
-  far!: THREE.InstancedMesh;
   nearDist = NEAR.high;
   farDist = FAR.high;
-  /** per car: [start, count] in the near / far full index arrays */
+  /** per car: [start, count] in the near full index array */
   nearRange!: Uint32Array;
-  farRange!: Uint32Array;
   nearFull!: Uint32Array | Uint16Array;
-  farFull!: Uint32Array | Uint16Array;
+  /** this cell's cars draw in its block's far mesh */
+  farOn = false;
+  block!: FarBlock;
   constructor(readonly i: number, readonly j: number, readonly cars: Car[]) {
     super();
     this.name = `parked:${i},${j}`;
@@ -99,8 +100,33 @@ class ParkedCell extends THREE.LOD {
   override update(camera: THREE.Camera) {
     camera.getWorldPosition(_cam);
     const d = this.bounds.distanceToPoint(_cam) / ((camera as THREE.PerspectiveCamera).zoom ?? 1);
-    this.near.visible = d < this.nearDist;
-    this.far.visible = !this.near.visible && d < this.farDist;
+    const near = d < this.nearDist, far = !near && d < this.farDist;
+    this.near.visible = near;
+    if (far !== this.farOn) { this.farOn = far; this.block.dirty = true; }
+  }
+}
+
+/**
+ * The far level of a 256 m block (4 x 4 cells, the C3 far exception): every car of the block as two boxes in one
+ * mesh, drawing only the present cars of the cells that are at far distance. Added to the group after the cells, so
+ * the renderer updates the cells' levels first and the block rebuilds its index in the same frame, only on a change.
+ */
+class FarBlock extends THREE.LOD {
+  mesh!: THREE.InstancedMesh;
+  full!: Uint32Array | Uint16Array;
+  range!: Uint32Array;
+  readonly cars: Car[] = [];
+  readonly cellOf: ParkedCell[] = [];
+  dirty = true;
+  constructor(readonly bi: number, readonly bj: number) {
+    super();
+    this.name = `parked:far:${bi},${bj}`;
+  }
+  override update() {
+    if (!this.dirty) return;
+    this.dirty = false;
+    const tris = compact(this.mesh.geometry, this.full, this.range, this.cars, (c, n) => c.shown && this.cellOf[n].farOn);
+    this.mesh.visible = tris > 0;
   }
 }
 
@@ -145,13 +171,14 @@ function mergeCell(cars: Car[], shapes: CarShape[], pick: (s: CarShape) => CarMe
   return { geo, full, range };
 }
 
-/** Write the shown cars' index ranges to the front of the geometry's index; returns the triangle count. */
-function compact(geo: THREE.BufferGeometry, full: Uint32Array | Uint16Array, range: Uint32Array, cars: Car[]) {
+/** Write the kept cars' index ranges to the front of the geometry's index; returns the triangle count. */
+function compact(geo: THREE.BufferGeometry, full: Uint32Array | Uint16Array, range: Uint32Array, cars: Car[],
+  keep: (c: Car, n: number) => boolean = (c) => c.shown) {
   const idx = geo.index!;
   const out = idx.array as Uint32Array | Uint16Array;
   let k = 0;
   cars.forEach((c, n) => {
-    if (!c.shown) return;
+    if (!keep(c, n)) return;
     const s = range[n * 2], len = range[n * 2 + 1];
     out.set(full.subarray(s, s + len), k);
     k += len;
@@ -336,8 +363,22 @@ export async function installParking(deps: ParkingDeps): Promise<Parking> {
     list.push(c);
   }
   const cells: ParkedCell[] = [];
+  const blocks = new Map<string, FarBlock>();
   const WHITE = new THREE.Color(1, 1, 1);
   const ID = new THREE.Matrix4();
+  const mk = (g: THREE.BufferGeometry, name: string) => {
+    const im = new THREE.InstancedMesh(g, mat, 1);
+    im.setMatrixAt(0, ID);
+    im.setColorAt(0, WHITE); // instanceColor, like every object mesh: the same program variant
+    im.name = name;
+    im.castShadow = false;
+    im.receiveShadow = true;
+    im.computeBoundingBox();
+    im.computeBoundingSphere();
+    im.matrixAutoUpdate = false;
+    return im;
+  };
+  const place = (o: THREE.Object3D) => { o.updateMatrix(); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); };
   for (const [k, list] of byCell) {
     const [i, j] = k.split(',').map(Number);
     const cell = new ParkedCell(i, j, list);
@@ -345,30 +386,30 @@ export async function installParking(deps: ParkingDeps): Promise<Parking> {
     for (const c of list) y += c.ground;
     cell.position.set((i + 0.5) * TILE, y / list.length, -(j + 0.5) * TILE);
     const near = mergeCell(list, shapes, (s) => s.near, palette, cell.position);
-    const far = mergeCell(list, shapes, (s) => s.far, palette, cell.position);
-    const mk = (g: THREE.BufferGeometry, name: string) => {
-      const im = new THREE.InstancedMesh(g, mat, 1);
-      im.setMatrixAt(0, ID);
-      im.setColorAt(0, WHITE); // instanceColor, like every object mesh: the same program variant
-      im.name = name;
-      im.castShadow = false;
-      im.receiveShadow = true;
-      im.computeBoundingBox();
-      im.computeBoundingSphere();
-      im.matrixAutoUpdate = false;
-      return im;
-    };
     cell.near = mk(near.geo, `parked:${k}:near`);
-    cell.far = mk(far.geo, `parked:${k}:far`);
     cell.nearFull = near.full; cell.nearRange = near.range;
-    cell.farFull = far.full; cell.farRange = far.range;
-    cell.add(cell.near, cell.far);
-    cell.updateMatrix();
-    cell.matrixAutoUpdate = false;
-    cell.updateMatrixWorld(true);
+    cell.add(cell.near);
+    place(cell);
     cell.bounds.copy(near.geo.boundingBox!).translate(cell.position);
     cells.push(cell);
     group.add(cell);
+    const bk = `${Math.floor(i / 4)},${Math.floor(j / 4)}`;
+    let block = blocks.get(bk);
+    if (!block) blocks.set(bk, (block = new FarBlock(Math.floor(i / 4), Math.floor(j / 4))));
+    cell.block = block;
+    for (const c of list) { block.cars.push(c); block.cellOf.push(cell); }
+  }
+  // far levels after the cells (see FarBlock)
+  for (const block of blocks.values()) {
+    let y = 0;
+    for (const c of block.cars) y += c.ground;
+    block.position.set((block.bi * 4 + 2) * TILE, y / block.cars.length, -(block.bj * 4 + 2) * TILE);
+    const far = mergeCell(block.cars, shapes, (s) => s.far, palette, block.position);
+    block.mesh = mk(far.geo, `${block.name}:boxes`);
+    block.full = far.full; block.range = far.range;
+    block.add(block.mesh);
+    place(block);
+    group.add(block);
   }
   const blobs = buildBlobs(cars, shapes);
   group.add(blobs.mesh);
@@ -389,7 +430,7 @@ export async function installParking(deps: ParkingDeps): Promise<Parking> {
   let present = 0;
   const applyCell = (cell: ParkedCell) => {
     compact(cell.near.geometry, cell.nearFull, cell.nearRange, cell.cars);
-    compact(cell.far.geometry, cell.farFull, cell.farRange, cell.cars);
+    cell.block.dirty = true;
     const col = collider();
     const id = `parked:${cell.i},${cell.j}`;
     const mesh = colliderMesh(cell.cars, shapes);
@@ -453,7 +494,7 @@ export async function installParking(deps: ParkingDeps): Promise<Parking> {
       evaluate();
     },
     stats: () => ({
-      stalls: cars.length, present, cells: cells.length, lots: lots.length, nearTris,
+      stalls: cars.length, present, cells: cells.length, farBlocks: blocks.size, lots: lots.length, nearTris,
       farTris: shapes[0] ? shapes[0].far.index.length / 3 : 0,
     }),
     refresh: () => evaluate(),
@@ -465,9 +506,10 @@ export async function installParking(deps: ParkingDeps): Promise<Parking> {
       removeEventListener('cmusim:warmup', onWarm);
       group.removeFromParent();
       for (const c of cells) {
-        c.near.geometry.dispose(); c.far.geometry.dispose();
+        c.near.geometry.dispose();
         collider()?.remove?.(`parked:${c.i},${c.j}`);
       }
+      for (const b of blocks.values()) b.mesh.geometry.dispose();
       blobs.mesh.geometry.dispose();
       (blobs.mesh.material as THREE.Material).dispose();
       dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'parking' } }));

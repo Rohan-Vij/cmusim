@@ -438,9 +438,11 @@ Parked cars (the surface lots; `src/parking/index.ts` is its own chunk, installe
   tail lights, grille, a blank plate, mirrors; about 240-260 triangles each. The far level is two boxes (20 triangles).
 - `src/parking/index.ts`: `installParking({scene, terrain, player})` → `{group, update(dt), stats(), refresh(), dispose()}`.
   Cars are posed on the terrain (pitch and roll from the four wheel contacts) and merged per 64 m cell (C3) into one
-  `parked:<i>,<j>` LOD: a near mesh (every car of the cell) and a far box mesh, ONE draw each, switched by the camera's
-  distance to the cell's bounds (near: low 110 / medium 160 / high 220 / ultra 320 m; far boxes to 380 / 520 / 700 /
-  1000 m; hidden beyond). Both are a single-instance `InstancedMesh` with instanceColor on the site objects' shared hard
+  `parked:<i>,<j>` LOD whose near mesh (every car of the cell) is ONE draw within the near distance of the cell's bounds
+  (low 110 / medium 160 / high 220 / ultra 320 m). Farther, to 380 / 520 / 700 / 1000 m, the cell's cars draw as two
+  boxes each in the far mesh of its 256 m block (`parked:far:<bi>,<bj>`, the C3 far exception: ONE draw for all of the
+  block's far cells, its index rebuilt only when a cell changes level); hidden beyond. Both are a single-instance
+  `InstancedMesh` with instanceColor on the site objects' shared hard
   material (taken from an `objects:*:hard` mesh in the scene, not imported, so the main chunk gets no new export), with
   the car colours in the vertex colours and Int8 normals (the variant keys on a normal attribute): no new program. Present cars are a compacted index range, rewritten for a
   cell only when its cars change. Cars never cast shadows; one instanced draw of soft ground blobs for every car
