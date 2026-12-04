@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_neville.raw.glb",
+ "objects": 32,
+ "triangles": 13032,
+ "materials": 6,
+ "proxies": {
+  "SHADOW_FIFTH_NEVILLE": {
+   "name": "SHADOW_FIFTH_NEVILLE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 196,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 196,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_NEVILLE": {
+   "name": "COLLIDER_FIFTH_NEVILLE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 32,
+   "usedObjects": 32,
+   "boxedObjects": 0,
+   "parts": 968,
+   "reliefParts": 663,
+   "droppedFaces": 2170,
+   "trisAfterRelief": 8531,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8531,
+   "tris": 8531,
+   "ok": true
+  }
+ },
+ "kb": 1410.1,
+ "ok": true,
+ "slug": "fifth_neville",
+ "command": "export"
+}

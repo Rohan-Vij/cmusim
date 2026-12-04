@@ -1,0 +1,170 @@
+{
+ "cells_compared": 410,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.13,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.8287,
+ "iou_osm": 0.7172,
+ "iou_lidar_tolerant": 0.9463,
+ "cells_lidar_only_beyond_1m": 64,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -122.0,
+   267.0
+  ],
+  [
+   -120.0,
+   268.0
+  ],
+  [
+   -105.0,
+   294.0
+  ],
+  [
+   -104.0,
+   295.0
+  ],
+  [
+   -103.0,
+   296.0
+  ],
+  [
+   -100.0,
+   297.0
+  ],
+  [
+   -98.0,
+   298.0
+  ],
+  [
+   -93.0,
+   298.0
+  ],
+  [
+   -88.0,
+   295.0
+  ],
+  [
+   -86.0,
+   252.0
+  ],
+  [
+   -85.0,
+   252.0
+  ],
+  [
+   -82.0,
+   253.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 30.53,
+ "dsm_max_in_footprint": 30.47,
+ "worst_cells": [
+  [
+   -96.0,
+   262.0,
+   29.41,
+   28.26
+  ],
+  [
+   -105.0,
+   261.0,
+   23.35,
+   22.8
+  ],
+  [
+   -93.0,
+   291.0,
+   22.8,
+   23.32
+  ],
+  [
+   -94.0,
+   291.0,
+   22.8,
+   23.28
+  ],
+  [
+   -104.0,
+   265.0,
+   22.8,
+   23.25
+  ],
+  [
+   -114.0,
+   264.0,
+   22.8,
+   23.17
+  ],
+  [
+   -110.0,
+   262.0,
+   26.01,
+   25.65
+  ],
+  [
+   -97.0,
+   280.0,
+   26.01,
+   25.67
+  ],
+  [
+   -92.0,
+   291.0,
+   22.8,
+   23.09
+  ],
+  [
+   -98.0,
+   280.0,
+   26.01,
+   25.74
+  ],
+  [
+   -110.0,
+   261.0,
+   26.01,
+   25.74
+  ],
+  [
+   -97.0,
+   281.0,
+   26.01,
+   25.75
+  ],
+  [
+   -100.0,
+   290.0,
+   22.8,
+   22.99
+  ],
+  [
+   -100.0,
+   284.0,
+   22.8,
+   22.98
+  ],
+  [
+   -103.0,
+   265.0,
+   22.8,
+   22.98
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\fifth_neville\\ref.json",
+ "iou_waiver": "64 lidar-only cells, none part of this building (grid G = world rotated 5.7 deg). The facade pass's 0.15 m brick skin and the entrance ramp took 8 of the massing pass's 72 (DSM edge smear off the S bar and the S face). The rest are the same things the massing pass found: a separate flat neighbour roof N of the E wing (v 305-306, flat returns at z 7.5 and 10.3, 5.7 m off the N face) and tree edges NE of it, the tree crown over the walk N of the E wing (z 7-12.4), street trees at the SE corner and E of the E wing (scatter z 7.9-15.9), and a small tree in the rear driveway (z 7.7-11.1). 0 model-only cells (src/iou_cells.py, src/_lidar_only.json)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9463 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "fifth_neville",
+ "command": "verify"
+}

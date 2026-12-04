@@ -1571,6 +1571,56 @@
    "id": "t458",
    "remove": true,
    "note": "lidar 'tree' is the sig_morewood_ne signal pole"
+  },
+  {
+   "id": "t987",
+   "remove": true,
+   "note": "hero clash with fifth_neville: crown-deep: solid geometry 1.7 m into the 1.9 m crown, nearest 0.2 m from the trunk at 5-19 m, h 19.0, 2 m off the S face; a 'tree' as tall as the facade with a narrow crown hugging the wall: lidar returns off the Fifth Neville brick face, not a tree (the eye-level shot from fifth-ave-south-front showed it as a pale stick tree against the wall; the real Fifth Ave street trees stand at the curb)"
+  },
+  {
+   "id": "t990",
+   "remove": true,
+   "note": "hero clash with fifth_neville: trunk-covered (hero geometry 18.8 m above the trunk base, tree 18.9 m), trunk-in-wall, crown-deep 1.3 m into the 1.3 m crown; trunk on the S face; a 'tree' as tall as the facade with a narrow crown hugging the wall: lidar returns off the Fifth Neville brick face, not a tree (the eye-level shot from fifth-ave-south-front showed it as a pale stick tree against the wall; the real Fifth Ave street trees stand at the curb)"
+  },
+  {
+   "id": "t991",
+   "remove": true,
+   "note": "hero clash with fifth_neville: crown-deep: solid geometry 1.2 m into the 1.6 m crown, nearest 0.3 m from the trunk at 5-19 m, h 18.9, against the S face; a 'tree' as tall as the facade with a narrow crown hugging the wall: lidar returns off the Fifth Neville brick face, not a tree (the eye-level shot from fifth-ave-south-front showed it as a pale stick tree against the wall; the real Fifth Ave street trees stand at the curb)"
+  },
+  {
+   "id": "t992",
+   "remove": true,
+   "note": "hero clash with fifth_neville: trunk-inside (13 collider faces above), trunk-in-wall, crown-deep 4.1 m into the 4.1 m crown at (-92, 252): inside the SE balcony stack; lidar returns off the balconies, not a tree"
+  },
+  {
+   "id": "t1004",
+   "remove": true,
+   "note": "hero clash with fifth_neville: trunk-inside (1 collider face above), trunk-in-wall at (-75, 255): the lidar crown centre lands on the 1:12 entrance ramp E of the SE corner. A real tree overhangs the ramp (Street View Sep 2026 gWafobK1BLIHJZyQXl_SLQ) but its trunk position is not measured and overrides cannot move a tree, so it is removed per the hero-building rule (trunk inside the model); re-add at the real trunk position in a landscape spec if this corner is landscaped"
+  },
+  {
+   "id": "t1009",
+   "remove": true,
+   "note": "hero clash with fifth_neville: crown-deep: solid geometry 1.0 m into the 1.3 m crown, nearest 0.3 m from the trunk at 5-18 m, h 18.3, 1.8 m off the E face; a 'tree' as tall as the facade with a narrow crown hugging the wall: lidar returns off the Fifth Neville brick face, not a tree (the eye-level shot from fifth-ave-south-front showed it as a pale stick tree against the wall; the real Fifth Ave street trees stand at the curb)"
+  },
+  {
+   "id": "t1025",
+   "remove": true,
+   "note": "hero clash with fifth_neville: crown-deep: solid geometry 1.2 m into the 1.3 m crown, nearest 0.2 m from the trunk at 5-19 m, h 18.9, against the E face; a 'tree' as tall as the facade with a narrow crown hugging the wall: lidar returns off the Fifth Neville brick face, not a tree (the eye-level shot from fifth-ave-south-front showed it as a pale stick tree against the wall; the real Fifth Ave street trees stand at the curb)"
+  },
+  {
+   "id": "t1044",
+   "remove": true,
+   "note": "hero clash with fifth_neville: trunk-covered (hero geometry 2.4 m above the trunk base, tree 4.0 m) and crown-deep at (-108, 278): under the parking deck inside the L (deck top ~2.4 m above grade); lidar returns off the deck / parked cars, not a tree"
+  },
+  {
+   "id": "t1051",
+   "remove": true,
+   "note": "hero clash with fifth_neville: trunk-covered (hero geometry 2.3 m above the trunk base, tree 4.0 m) and crown-deep 4.1 m into the 4.1 m crown at (-109, 285): under the parking deck; deck / parked-car returns, not a tree"
+  },
+  {
+   "id": "t1066",
+   "remove": true,
+   "note": "hero clash with fifth_neville: trunk-covered (hero geometry 2.5 m above the trunk base, tree 3.4 m) and crown-deep at (-107, 290): under the parking deck; deck / parked-car returns, not a tree"
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+  "slug": "fifth_neville",
+  "osm": "way/545283450",
+  "name": "Fifth Neville Apartments",
+  "model": "models/fifth_neville.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.75
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-ave-south-front",
+      "x": -103.2,
+      "y": 238.4,
+      "heading": 354,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "se-entrance-balconies-ramp",
+      "x": -74.7,
+      "y": 244.8,
+      "heading": 296,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "cdfd-lawn-east-face",
+      "x": -66.8,
+      "y": 266.7,
+      "heading": 264,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9463,
+    "roofMedian": 0.02,
+    "tris": 13020,
+    "calls": 6,
+    "kb": 384.5,
+    "iouWaiver": "64 lidar-only cells, none part of this building (grid G = world rotated 5.7 deg). The facade pass's 0.15 m brick skin and the entrance ramp took 8 of the massing pass's 72 (DSM edge smear off the S bar and the S face). The rest are the same things the massing pass found: a separate flat neighbour roof N of the E wing (v 305-306, flat returns at z 7.5 and 10.3, 5.7 m off the N face) and tree edges NE of it, the tree crown over the walk N of the E wing (z 7-12.4), street trees at the SE corner and E of the E wing (scatter z 7.9-15.9), and a small tree in the rear driveway (z 7.7-11.1). 0 model-only cells (src/iou_cells.py, src/_lidar_only.json)"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/fifth-neville.html",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/fifth-neville/fifth-neville-lower-level.pdf",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/fifth-neville/fifth-neville-floor-one.pdf",
+    "https://www.cmu.edu/housing/our-communities/residences/floor-plans/fifth-neville/fifthneville-floor6.pdf"
+  ],
+  "note": "Hand-built hero: Fifth Neville Apartments, 4705 Fifth Ave at N Neville St (c. 1950), a CMU upper-class apartment residence (OSM operator=Carnegie Mellon University, amenity=student_accommodation). L-shaped red-brown brick block, lower level plus 6 floors, open balcony stack and entrance porch with stairs and a 1:12 ramp on Fifth Ave, a one-level parking deck inside the L (not in OSM; its lower level and car access are not modelled). W and rear faces are assumed (not visible from any street). IoU waiver: trees and a neighbour roof, see metrics.iouWaiver."
+}
