@@ -188,16 +188,6 @@ def angled_pieces(poly, ref, depth, tol=ANGLE_TOL):
     return out
 
 
-def path_pieces(line, width, tol=12.0):
-    """A footway as one clean polygon (round joins and ends), split into straight stretches with their own joint
-    direction; replaces one overlapping round-capped polygon per heading run."""
-    ref = line.simplify(0.15)
-    if ref.length < 0.3:
-        return []
-    poly = ref.buffer(width / 2, cap_style="round", join_style="round")
-    return angled_pieces(poly, ref, width, tol)
-
-
 class Sidewalks:
     """The generated sidewalks: ground pieces, the band (for joining paths to it), the absorb corridor, and the
     structured model for streets.json."""

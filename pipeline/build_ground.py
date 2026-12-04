@@ -4,6 +4,8 @@ Outputs
   public/data/ground.json   {"features": [{"cls", "rings", "angle"?}]}  -- painted into the terrain's
                             class-ID map (first ring outer, rest holes), drawn in list order (later on top).
                             `angle` = paving/joint orientation, degrees CCW from east.
+                            Street sidewalks: pipeline/sidewalks.py; campus walks (OSM footways, paths and
+                            stairs corrected by data/campus_paths.json): pipeline/campus_paths.py.
   public/data/streets.json  automatic street dressing derived from OSM highways:
      "roads":      [{"id", "name", "cls", "width", "path"}]   carriageway centrelines (after overrides)
      "markings":   [{"path", "style", "colour", "width", "dash"?}]  lane/centre/bike/stop-bar lines
@@ -42,6 +44,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import substring, unary_union
 
+import campus_paths
 import rasters
 import sidewalks
 from config import OUT, ROOT, aoi_rect
@@ -56,14 +59,15 @@ LANE_W = {"trunk": 3.5, "primary": 3.4, "secondary": 3.3, "tertiary": 3.2, "resi
           "unclassified": 3.0, "living_street": 3.0}
 MAJOR = set(LANE_W)
 DRIVABLE = MAJOR | {"service"}
-PAVED_PATH = {"footway", "path", "cycleway", "steps", "pedestrian"}
 ORDER = ["grass", "forest", "scrub", "sand", "water", "paved_area", "parking", "pitch",
-         "road", "sidewalk", "path", "steps", "tactile"]
+         "road", "sidewalk", *campus_paths.CLASSES, "steps", "tactile"]
 BIKE_W, PARK_W, GUTTER = 1.6, 2.4, 0.6
 CORNER_R = 3.0          # curb radius at intersections (closing of the carriageway union)
 DROP_PAD = 0.3          # a kerb drop extends this far past each side of the crosswalk / driveway
 TACTILE_DEPTH, TACTILE_BACK = 0.6, 0.2   # warning pad depth, and its offset behind the kerb line (m)
 LANDSCAPE_DIR = ROOT / "data" / "landscape"
+NATURAL = {"grass", "forest", "scrub", "pitch"}   # natural ground cover, drawn under the paving
+NATURAL_REACH = 0.8     # how far natural ground is extended under the paving next to it (m)
 
 
 def classify_area(t):
@@ -571,7 +575,16 @@ def main():
     clip = box(*aoi_rect(rasters.PAD))
     feats = []
 
+    natural, hard = [], []
+
     def add(cls, geom, angle=None):
+        if cls in NATURAL:
+            natural.append((cls, geom))   # added last, grown under the paving next to it (see below)
+            return
+        hard.append(geom)
+        put(cls, geom, angle)
+
+    def put(cls, geom, angle=None):
         geom = geom.intersection(clip)
         for p in polygons_of(geom):
             if p.area < 0.5:
@@ -585,6 +598,7 @@ def main():
             feats.append(f)
 
     overrides, suppress, tactile_specs = load_street_specs()
+    paths_table = campus_paths.load_table()
     streets, carriage, pads, kerbed, ctx = build_streets(osm, clip, overrides, suppress, tactile_specs)
     shapely.prepare(kerbed)
     add("road", carriage, 0)
@@ -606,35 +620,42 @@ def main():
             g = osm.way_polygon(w)
             if g is not None:
                 add(cls, g)
-        elif hw in HIGHWAY_WIDTH and t.get("area") != "yes" and t.get("tunnel") not in ("yes", "building_passage") \
-                and t.get("layer", "0") in ("0", ""):
+        elif hw in HIGHWAY_WIDTH and hw not in campus_paths.WALKS and t.get("area") != "yes" \
+                and t.get("tunnel") not in ("yes", "building_passage") and t.get("layer", "0") in ("0", ""):
             if hw in DRIVABLE and not (hw == "service" and t.get("service") in ("parking_aisle", "drive-through")):
                 continue  # part of the carriageway union
             line = osm.way_line(w)
             if line is None:
                 continue
             width = parse_length(t.get("width")) or HIGHWAY_WIDTH[hw]
-            lcls = "steps" if hw == "steps" else ("path" if hw in PAVED_PATH else "road")
-            crossing = t.get("footway") == "crossing" or hw == "crossing"
-            if lcls == "path" and t.get("footway") in ("sidewalk", "crossing"):
-                lcls = "sidewalk"
-            if lcls == "road":
-                add(lcls, line.buffer(width / 2, cap_style="flat", join_style="round"), 0)
-                continue
-            parts = [line] if crossing or lcls == "steps" else sw.leftover(line)
-            for g, ang in [pc for part in parts for pc in sidewalks.path_pieces(part, width)]:
-                # paths and sidewalks stop at the kerb line: the carriageway (and its crosswalk paint)
-                # runs right up to the curb instead of paving spilling past it into the road. A footway
-                # mapped partly inside the carriageway (OSM offset) is a sidewalk along the kerb: it keeps
-                # its paving, moved behind the curb (a band up to width + 0.5 m deep from the kerb line).
-                if kerbed.intersects(g):
-                    if not crossing and g.intersection(kerbed).area > 1.0:
-                        local = kerbed.intersection(g.buffer(2 * width + 1.0).envelope)
-                        band = local.buffer(width + 0.5).difference(local)
-                        g = g.union(g.buffer(width).intersection(band))
-                    g = g.difference(kerbed)
-                g = sw.cut(g)   # paths join the street sidewalk at its edge
-                add(lcls, g, ang)
+            add("road", line.buffer(width / 2, cap_style="flat", join_style="round"), 0)
+    # campus walks (pipeline/campus_paths.py): one crisp strip network, corrected by data/campus_paths.json
+    walks = campus_paths.osm_walks(osm, paths_table)
+    specs = sidewalks.spec_zones()
+    spec_polys = list(polygons_of(specs))
+    spec_tree = shapely.STRtree(spec_polys)
+    for wk in walks:
+        wk.parts = [wk.line] if wk.crossing or wk.kind == "steps" else sw.leftover(wk.line)
+    for g, lcls, ang, width, crossing in campus_paths.strips(walks):
+        # paths and sidewalks stop at the kerb line: the carriageway (and its crosswalk paint)
+        # runs right up to the curb instead of paving spilling past it into the road. A footway
+        # mapped partly inside the carriageway (OSM offset) is a sidewalk along the kerb: it keeps
+        # its paving, moved behind the curb (a band up to width + 0.5 m deep from the kerb line).
+        if kerbed.intersects(g):
+            if not crossing and g.intersection(kerbed).area > 1.0:
+                local = kerbed.intersection(g.buffer(2 * width + 1.0, join_style="mitre").envelope)
+                band = local.buffer(width + 0.5).difference(local)
+                g = g.union(g.buffer(width, join_style="mitre").intersection(band))
+            g = g.difference(kerbed)
+        g = sw.cut(g)   # paths join the street sidewalk at its edge
+        near = [spec_polys[k] for k in spec_tree.query(g) if spec_polys[k].intersects(g)]
+        if near:
+            # and stop at the hand-landscaped surfaces (drawn over them anyway): their edges meet exactly, with no
+            # sliver of walk showing beside a spec's own paving or lawn
+            g = shapely.difference(shapely.make_valid(g), unary_union(near), grid_size=0.01)
+        add(lcls, g, ang)
+    for g, lcls, ang in campus_paths.areas(paths_table):
+        add(lcls, sw.cut(g.difference(kerbed)), ang)
     for r in osm.rels.values():
         t = r.get("tags", {})
         if t.get("type") == "multipolygon" and "building" not in t:
@@ -643,6 +664,12 @@ def main():
                 g = osm.relation_polygon(r)
                 if g is not None:
                     add(cls, g)
+    # Natural ground (lawns, woods) reaches under the paving drawn over it: an OSM lawn edge that stops a few cm short
+    # of a walk's edge (or a few cm inside it) would otherwise leave a sliver of the base ground, or a second edge,
+    # within a texel of the walk's edge and spoil its sharp line in the ground map (src/groundcover.ts).
+    paved = unary_union(hard).buffer(NATURAL_REACH, join_style="mitre")
+    for cls, g in natural:
+        put(cls, g.union(g.buffer(NATURAL_REACH, join_style="mitre").intersection(paved)))
     feats.sort(key=lambda f: ORDER.index(f["cls"]))
     (OUT / "ground.json").write_text(json.dumps({"features": feats}, separators=(",", ":")))
     (OUT / "streets.json").write_text(json.dumps(streets, separators=(",", ":")))

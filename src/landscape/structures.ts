@@ -134,12 +134,14 @@ export function buildStructures(steps: Steps[], ramps: Ramp[], ground: Ground): 
   const meshes: THREE.Object3D[] = [];
   const colliders: THREE.Mesh[] = [];
   const stepMat = landscapeMaterial('step');
-  for (const m of [...stepGeo.meshes('steps', stepMat), ...rampGeo.meshes('ramps', stepMat)]) {
+  const flights = [...stepGeo.meshes('steps', stepMat), ...rampGeo.meshes('ramps', stepMat)];
+  for (const m of flights) {
     // short flights (< 0.8 m above the ground) don't cast; the rest only into the near cascade
     shadowBySize(m, ground, 0.8, 1e9);
-    meshes.push(m);
     colliders.push(m);
   }
+  // drawn out to the curb distance: further off, a flight on its terrain slope is the walk's paving (colliders stay)
+  meshes.push(...lodByTile('steps', flights, 'detail'));
   // handrails: thin, so only the near cascade
   const railMeshes = kit.meshes('handrails', landscapeMaterial('object'));
   for (const m of railMeshes) m.userData.shadowCascade = 'near';

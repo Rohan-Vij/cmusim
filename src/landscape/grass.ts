@@ -128,7 +128,8 @@ export class GrassRing {
             float dist = length(wp - uGrassCentre);
             float fade = 1.0 - smoothstep(uGrassR * 0.55, uGrassR, dist);
             float patchy = 0.7 + 0.6 * lsNoise(lp * 0.4);
-            gwScale = blade * fade * patchy * (1.0 - 0.45 * uLsSeason.x);
+            // tufts next to paving keep inside the lawn (gEdgeM from gSlotAt), so the path edge stays a clean line
+            gwScale = blade * fade * patchy * (1.0 - 0.45 * uLsSeason.x) * step(0.04, gEdgeM);
             gwWide = cell > 0.3 ? 1.4 : 1.0;                                 // coarse cells: wider tufts
             gwPos = vec3(wp.x, gTerrain(lp) - 0.01, wp.y);
             gwRot = h2.x * 6.2831;
@@ -143,7 +144,7 @@ export class GrassRing {
             float cs = cos(gwRot), sn = sin(gwRot);
             transformed.xz = mat2(cs, -sn, sn, cs) * transformed.xz;
             float hgt = transformed.y;
-            float xzs = (0.7 + 2.5 * max(gwScale, 0.0)) * gwWide;
+            float xzs = min((0.7 + 2.5 * max(gwScale, 0.0)) * gwWide, gEdgeM * 6.0);
             transformed *= vec3(xzs, gwScale, xzs);
             float ph = uLsTime * 2.2 + gwPos.x * 0.35 + gwPos.z * 0.27;
             vec2 wind = vec2(uLsWind.x, -uLsWind.y) * 0.015 + vec2(sin(ph), cos(ph * 0.8)) * 0.012;

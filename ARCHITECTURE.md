@@ -23,6 +23,8 @@ data/overrides.json     → public/models/*.glb                                 
   building, with re-runnable scripts in `blender/reference/<slug>/` and one manifest in `data/heroes/`.
   Landscaping: one spec per area in `data/landscape/`. Procedural building fixes go in `data/overrides.json`.
   Street sidewalk widths and tree lawns per street side: `data/sidewalks.json`.
+  Campus walk corrections (OSM ways' widths, materials, shapes, removals, added walks and aprons, stairs and ramps
+  outside the landscaped areas): `data/campus_paths.json`.
   Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
   Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`; deck ends that land on a hero
   (a deck stub, a facade) are placed in `data/bridge_joins.json`.
@@ -37,7 +39,8 @@ data/overrides.json     → public/models/*.glb                                 
   trees, landscape, ground and streets; it writes the stall lines as the generated spec
   `data/landscape/parking_lots.json` and re-runs `pipeline/build_landscape.py` when that changes). Shared modules:
   `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
-  `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
+  `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/sidewalks.py`, `pipeline/campus_paths.py`,
+  `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
   `pipeline/fetch_osm.py`, `pipeline/fetch_lidar.py`. Tools: `pipeline/export_reference.py` (hero reference),
   `pipeline/landscape_context.py` (landscaping context packs and lat/lon ↔ local conversion).
   Outputs: `public/data/meta.json`, `public/data/terrain.bin`, `public/data/buildings.json`,
@@ -214,6 +217,10 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/groundcover.ts`: ground class map (4096² RGBA8 over the whole terrain, ≈0.24 m/px: slot, pattern angle, exact
   distance to the nearest class edge and the slot across it) and the procedural ground shader, which rebuilds a
   signed distance per pixel for anti-aliased edges at any angle (soil gaps at lawn edges, seams between pavings).
+  The distances come only from edges that really draw a boundary (the feature's class on exactly one side), and out
+  to `G_CRISP` (1.1 m pixel footprint) flat slot colours with that exact edge replace the filtered colour map, so walk
+  and lawn edges stay straight and sharp in the middle distance and from the air at every preset. Grass tufts next
+  to paving shrink to stay inside the lawn (`gEdgeM`).
 - `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`).
@@ -271,7 +278,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   wind: no `Math.random`. Weather: visible life and density follow the air's saturation deficit (`env.temperatureC`,
   humidity guessed from `env.weather`, `env.visibility` and the night), strong wind lays it over and dilutes it; lit by
   the scene's sun / moon, sky and ground colours and fogged like the rest. `?plume=0` leaves it out.
-- `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps.
+- `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps (one mesh per
+  64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways, `soft` where a tree lawn is
   behind the kerb: a short steep back instead of the slope up to a sidewalk) with flared ramps.
@@ -282,6 +290,15 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   covers and cuts paths back to its edge. Each straight stretch carries the kerb direction, and the `sidewalk` /
   `path` classes are scored square across every 1.5 m (`src/groundcover.ts`), so the joints follow the walk. Kerbs
   next to hand-landscaped surfaces are left to the spec. streets.json `sidewalks` lists the bands.
+- Campus walks are ground classes too: `pipeline/campus_paths.py` (called by `build_ground.py`) turns the OSM footways,
+  paths, cycleways and stairs plus `data/campus_paths.json` (per-way width, material, reshaped or removed ways, added
+  walks, paved aprons) into one strip network: free ends snapped onto the walk they meet, same-width chains merged,
+  straightened and buffered with flat ends and mitred bends, a straight-edged hub where strip ends meet, each straight
+  stretch carrying its own joint angle. The class follows the OSM `surface` (`path` scored concrete, `asphalt`,
+  pavers, `granite`, `dirt`...). Natural ground (OSM lawns, woods) is extended under the paving next to it so no
+  sliver or second edge sits beside a walk's edge. `build_landscape.py` adds the file's `steps` / `ramps` and a 3D
+  flight for every OSM steps way outside the landscaped areas (`flights()`: stair count from `step_count` or the
+  lidar rise, shared over the straight runs) to landscape.json as area `campus_paths`.
 - `src/landscape/util.ts`: shared geometry helpers (rings, hashing, ground sampling, 64 m tiling).
 
 Rendering

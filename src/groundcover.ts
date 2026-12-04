@@ -249,16 +249,17 @@ export class GroundMap {
 
   /**
    * Edge distances, after every feature is painted. For each texel within EDGE_R of one of the
-   * feature's edges: the exact distance to the segment, kept when the final map has a different
-   * class on the far side of the edge (sampled 1 texel past it) and it beats the texel's current
-   * distance. Edges painted over by later features separate equal classes and are ignored, so the
-   * result only depends on the final map, not on paint order.
+   * feature's edges: the exact distance to the segment, kept when the final map has the feature's
+   * class on exactly one side of the edge (sampled 0.75 texel either side) and it beats the texel's
+   * current distance. Edges painted over by later features (on either side, or on the inside: a
+   * lawn's edge under a walk) are ignored, so the result only depends on the final map, not on paint
+   * order, and a boundary's distances all come from the edge that really draws it.
    */
   private edges(f: GroundFeature) {
     const { x0, y0, w, d } = this.b;
     const sx = RES / w, sy = RES / d;
     const ids = this.ids;
-    const R = EDGE_R, top = RES - 1;
+    const R = EDGE_R, top = RES - 1, fs = this.slot(f.cls, f);
     const slotAt = (px: number, py: number) => {
       const i = px < 0 ? 0 : px >= RES ? top : px | 0;
       const j = py < 0 ? 0 : py >= RES ? top : py | 0;
@@ -303,10 +304,12 @@ export class GroundMap {
             // the classes on both sides of the edge (past a segment end: along the texel's direction)
             let mx = nx, my = ny;
             if (clamped && u > 0.25) { mx = ux / u; my = uy / u; }
+            // a real boundary has this feature's class on exactly one side (an edge painted over on its inside, like
+            // a lawn's edge under a walk, is not one), and the texel is on one of the two sides
             const sp = ids[o];
-            const s1 = slotAt(qx + mx, qy + my), s2 = slotAt(qx - mx, qy - my);
+            const s1 = slotAt(qx + mx * 0.75, qy + my * 0.75), s2 = slotAt(qx - mx * 0.75, qy - my * 0.75);
+            if ((s1 === fs) === (s2 === fs) || (sp !== s1 && sp !== s2)) continue;
             const across = s1 !== sp ? s1 : s2;
-            if (across === sp) continue;
             ids[o + 2] = q;
             ids[o + 3] = across;
           }
@@ -430,19 +433,22 @@ uniform float uGRes;
 // range of the id map's edge-distance channel (B), in texels (EDGE_R in groundcover.ts)
 #define G_EDGE_R ${EDGE_R}.0
 vec4 gSlot(int s, int row) { return texelFetch(uGSlots, ivec2(s, row), 0); }
-// ground slot at local (x, y); exact to the sub-texel edge (signed distance from the 4 nearest texels)
+// ground slot at local (x, y); exact to the sub-texel edge (signed distance from the 4 nearest texels). Also sets
+// gEdgeM: the distance (m) from lp to the nearest class edge with no grass across it (paving), else 9
+float gEdgeM;
 int gSlotAt(vec2 lp) {
   vec2 tc = (lp - uGBounds.xy) / uGBounds.zw * uGRes;
   ivec2 hi = ivec2(int(uGRes) - 1);
   vec4 n = texelFetch(uGIds, clamp(ivec2(tc), ivec2(0), hi), 0);
   int s = int(n.r * 255.0 + 0.5);
+  gEdgeM = n.b > 0.99 || gSlot(int(n.a * 255.0 + 0.5), 3).x > 0.0 ? 9.0 : n.b * G_EDGE_R * uGBounds.z / uGRes;
   if (n.b * G_EDGE_R > 0.75) return s; // the nearest centre is further from any edge than from lp
-  vec2 c = tc - 0.5; ivec2 b = ivec2(floor(c)); vec2 f = c - floor(c);
-  vec4 t0 = texelFetch(uGIds, clamp(b, ivec2(0), hi), 0), t1 = texelFetch(uGIds, clamp(b + ivec2(1, 0), ivec2(0), hi), 0);
-  vec4 t2 = texelFetch(uGIds, clamp(b + ivec2(0, 1), ivec2(0), hi), 0), t3 = texelFetch(uGIds, clamp(b + ivec2(1, 1), ivec2(0), hi), 0);
-  int s0 = int(t0.r * 255.0 + 0.5), s1 = int(t1.r * 255.0 + 0.5), s2 = int(t2.r * 255.0 + 0.5), s3 = int(t3.r * 255.0 + 0.5);
-  float p0 = s0 == s ? t0.b : -t0.b, p1 = s1 == s ? t1.b : -t1.b, p2 = s2 == s ? t2.b : -t2.b, p3 = s3 == s ? t3.b : -t3.b;
-  if (mix(mix(p0, p1, f.x), mix(p2, p3, f.x), f.y) >= 0.0) return s;
+  vec2 c = tc - 0.5, f = fract(c); float p[4];
+  for (int k = 0; k < 4; k++) {
+    vec4 t = texelFetch(uGIds, clamp(ivec2(floor(c)) + ivec2(k & 1, k >> 1), ivec2(0), hi), 0);
+    p[k] = int(t.r * 255.0 + 0.5) == s ? t.b : -t.b;
+  }
+  if (mix(mix(p[0], p[1], f.x), mix(p[2], p[3], f.x), f.y) >= 0.0) return s;
   return int(n.a * 255.0 + 0.5);
 }
 `;
@@ -488,6 +494,8 @@ uniform float uLsTime;
   #define G_NEAR 0.16
   #define G_FADE 0.08
 #endif
+// ... and out to which the class edges are rebuilt exactly from the id map (flat slot colours beyond G_NEAR)
+#define G_CRISP 1.1
 
 vec3 gDry(vec3 c, float amt) {
   vec3 straw = vec3(dot(c, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
@@ -674,36 +682,50 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           vec4 far = texture(uGCol, guv);
           float canopy = texture(uGCanopy, guv).r;
           vec3 col = gDry(far.rgb, uLsSeason.x * far.a);
+          float farN = far.a;
           gRough = 0.92; gH = 0.0;
-          if (fp < G_NEAR) {
-            vec2 tc = guv * uGRes - 0.5; vec2 i0 = floor(tc); vec2 f = tc - i0;
-            ivec2 bi = ivec2(i0); ivec2 hi = ivec2(int(uGRes) - 1);
-            vec4 t0 = texelFetch(uGIds, clamp(bi, ivec2(0), hi), 0);
-            vec4 t1 = texelFetch(uGIds, clamp(bi + ivec2(1, 0), ivec2(0), hi), 0);
-            vec4 t2 = texelFetch(uGIds, clamp(bi + ivec2(0, 1), ivec2(0), hi), 0);
-            vec4 t3 = texelFetch(uGIds, clamp(bi + ivec2(1, 1), ivec2(0), hi), 0);
-            int s[4]; s[0] = int(t0.r * 255.0 + 0.5); s[1] = int(t1.r * 255.0 + 0.5); s[2] = int(t2.r * 255.0 + 0.5); s[3] = int(t3.r * 255.0 + 0.5);
-            float an[4]; an[0] = t0.g; an[1] = t1.g; an[2] = t2.g; an[3] = t3.g;
-            // edge distance (m) and the slot across it, per tap
-            float tm = uGBounds.z / uGRes * G_EDGE_R;
-            float dk[4]; dk[0] = t0.b * tm; dk[1] = t1.b * tm; dk[2] = t2.b * tm; dk[3] = t3.b * tm;
-            float ax[4]; ax[0] = t0.a; ax[1] = t1.a; ax[2] = t2.a; ax[3] = t3.a;
-            float w[4]; w[0] = (1.0 - f.x) * (1.0 - f.y); w[1] = f.x * (1.0 - f.y); w[2] = (1.0 - f.x) * f.y; w[3] = f.x * f.y;
+          ivec2 hi = ivec2(int(uGRes) - 1);
+          vec4 tn = texelFetch(uGIds, clamp(ivec2(guv * uGRes), ivec2(0), hi), 0);
+          // the slot here and the one across the nearest edge, mixed by te (1 = all here)
+          int sa = int(tn.r * 255.0 + 0.5), sf = sa; float te = 1.0;
+          vec2 tc = guv * uGRes - 0.5, f = fract(tc);
+          // per tap (k: x = k & 1, y = k >> 1): slot, angle (g), edge distance in m (b * tm), slot across it (a)
+          float tm = uGBounds.z / uGRes * G_EDGE_R;
+          vec4 T[4]; int s[4]; float dk[4], w[4], P[4];
+          int k1 = 0, k2 = -1; float phi = 1.0, aa = 0.0;
+          // mid range two texels or more from any class edge needs only the nearest texel's slot
+          if (fp < G_NEAR || (fp < G_CRISP && tn.b < 0.99)) {
+            for (int k = 0; k < 4; k++) {
+              T[k] = texelFetch(uGIds, clamp(ivec2(floor(tc)) + ivec2(k & 1, k >> 1), ivec2(0), hi), 0);
+              s[k] = int(T[k].r * 255.0 + 0.5); dk[k] = T[k].b * tm;
+              w[k] = ((k & 1) > 0 ? f.x : 1.0 - f.x) * (k > 1 ? f.y : 1.0 - f.y);
+            }
             float tot[4];
             for (int k = 0; k < 4; k++) { tot[k] = 0.0; for (int j = 0; j < 4; j++) tot[k] += s[j] == s[k] ? w[j] : 0.0; }
-            int k1 = 0; for (int k = 1; k < 4; k++) if (tot[k] > tot[k1]) k1 = k;
-            int k2 = -1; float W2 = 0.0;
+            for (int k = 1; k < 4; k++) if (tot[k] > tot[k1]) k1 = k;
+            float W2 = 0.0;
             for (int k = 0; k < 4; k++) if (s[k] != s[k1] && tot[k] > W2) { k2 = k; W2 = tot[k]; }
             // signed distance (m) to the edge of slot s[k1]: bilinear over the taps (exact for straight
             // edges at any angle); its screen-space width comes from the analytic gradient, so it never
             // depends on derivatives taken inside this branch
-            float P[4]; for (int j = 0; j < 4; j++) P[j] = s[j] == s[k1] ? dk[j] : -dk[j];
-            float phi = mix(mix(P[0], P[1], f.x), mix(P[2], P[3], f.x), f.y);
+            for (int j = 0; j < 4; j++) P[j] = s[j] == s[k1] ? dk[j] : -dk[j];
+            phi = mix(mix(P[0], P[1], f.x), mix(P[2], P[3], f.x), f.y);
             vec2 gphi = vec2(mix(P[1] - P[0], P[3] - P[2], f.y), mix(P[2] - P[0], P[3] - P[1], f.x));
-            float aa = abs(dot(gphi, gTcDx)) + abs(dot(gphi, gTcDy));
+            aa = abs(dot(gphi, gTcDx)) + abs(dot(gphi, gTcDy));
+            sa = sf = s[k1];
+            if (k2 >= 0) { sf = s[k2]; te = clamp(0.5 + phi / max(aa, 0.003), 0.0, 1.0); }
+          }
+          if (fp < G_CRISP) {
+            // out to G_CRISP the flat slot colours with the exact edge replace the colour map (one texel per two id
+            // texels, filtered), so path and lawn edges stay sharp in the middle distance and from the air
+            float ck = smoothstep(G_CRISP * 0.6, G_CRISP, fp);
+            farN = mix(mix(gSlot(sf, 3).y, gSlot(sa, 3).y, te), far.a, ck);
+            col = mix(gDry(mix(gSlot(sf, 0).rgb, gSlot(sa, 0).rgb, te), uLsSeason.x * farN), col, ck);
+          }
+          if (fp < G_NEAR) {
             float r1, h1;
             float A = 3.14159265 * 255.0 / 256.0;
-            vec3 c1 = gPattern(s[k1], lp, an[k1] * A, fp, r1, h1);
+            vec3 c1 = gPattern(s[k1], lp, T[k1].g * A, fp, r1, h1);
             vec3 c = c1; float rr = r1, hh = h1; float nat1 = gSlot(s[k1], 3).y, nat = nat1;
             // the class across the nearest edge: the other slot in this cell, else (a cell of one slot
             // near an edge) the across-slot stored with the nearest tap
@@ -711,26 +733,21 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             if (k2 >= 0) sb = s[k2];
             else if (phi < 0.3) {
               int kn = 0; for (int k = 1; k < 4; k++) if (dk[k] < dk[kn]) kn = k;
-              if (dk[kn] < tm * 0.99) sb = int(ax[kn] * 255.0 + 0.5);
+              if (dk[kn] < tm * 0.99) sb = int(T[kn].a * 255.0 + 0.5);
             }
             float nat2 = sb >= 0 ? gSlot(sb, 3).y : nat1;
             bool soft = sb >= 0 && abs(nat1 - nat2) > 0.5; // lawn / bed against paving
             float edgeK = 1.0 - smoothstep(0.02, 0.12, fp);
-            // lawn edges are not ruled lines: grass creeps over and recedes by a few cm
-            if (soft) phi += (nat1 > 0.5 ? 1.0 : -1.0) * ((gN(lp * 4.3, 4.3) - 0.5) * 0.045 + (gFn(lp * 27.0, 27.0) - 0.5) * 0.02) * edgeK;
-            if (k2 >= 0) {
-              float t = clamp(0.5 + phi / max(aa, 0.003), 0.0, 1.0);
-              if (t < 0.999) {
-              #if CM_DETAIL >= 1
-                float r2, h2;
-                vec3 c2 = gPattern(s[k2], lp, an[k2] * A, fp, r2, h2);
-              #else
-                // low: the other side of an edge is its flat slot colour (one pattern per pixel)
-                float r2 = gSlot(s[k2], 2).z, h2 = 0.0;
-                vec3 c2 = gSlot(s[k2], 0).rgb;
-              #endif
-                c = mix(c2, c1, t); rr = mix(r2, r1, t); hh = mix(h2, h1, t); nat = mix(nat2, nat1, t);
-              }
+            if (te < 0.999) {
+            #if CM_DETAIL >= 1
+              float r2, h2;
+              vec3 c2 = gPattern(s[k2], lp, T[k2].g * A, fp, r2, h2);
+            #else
+              // low: the other side of an edge is its flat slot colour (one pattern per pixel)
+              float r2 = gSlot(s[k2], 2).z, h2 = 0.0;
+              vec3 c2 = gSlot(s[k2], 0).rgb;
+            #endif
+              c = mix(c2, c1, te); rr = mix(r2, r1, te); hh = mix(h2, h1, te); nat = mix(nat2, nat1, te);
             }
             if (soft) {
               // + on the vegetated side: a dark soil gap at the cut edge, worn grass behind it, and soil
@@ -755,11 +772,9 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             float detail = 1.0 - smoothstep(0.03, 0.22, fp);
             c = gSeasonal(c, lp, nat, canopy, detail);
             float k = smoothstep(G_FADE, G_NEAR, fp);
-            col = mix(c, gSeasonal(col, lp, far.a, canopy, 0.0), k);
+            col = mix(c, gSeasonal(col, lp, farN, canopy, 0.0), k);
             gRough = mix(rr, 0.92, k); gH = hh * (1.0 - k);
-          } else {
-            col = gSeasonal(col, lp, far.a, canopy, 0.0);
-          }
+          } else col = gSeasonal(col, lp, farN, canopy, 0.0);
           diffuseColor.rgb *= col;
         }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = gRough;')

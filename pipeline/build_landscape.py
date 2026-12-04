@@ -89,6 +89,7 @@ Exit code 1 on validation errors (warnings don't fail).
 
   uv run python build_landscape.py                  # validate all specs, write public/data/landscape.json + trees.json
   uv run python build_landscape.py --check <area>   # validate one spec only, write nothing
+                                                   # (--check campus_paths: data/campus_paths.json's steps / ramps)
   uv run python build_landscape.py --out <dir>      # write the outputs to <dir> instead
   --raw <dir> (or env CMUSIM_RAW): raw data directory; lidar trees are read from <dir>/<AOI tag>/trees.json
 """
@@ -871,7 +872,7 @@ def main(only=None, out_dir=None, raw_dir=None):
     specs = sorted(LANDSCAPE_DIR.glob("*.json")) if LANDSCAPE_DIR.exists() else []
     if only is not None:
         specs = [p for p in specs if p.stem == only or json.loads(p.read_text(encoding="utf-8")).get("area") == only]
-        if not specs:
+        if not specs and only != "campus_paths":
             print(f"no spec for area {only!r} in {LANDSCAPE_DIR}")
             return False
     for path in specs:
@@ -885,6 +886,24 @@ def main(only=None, out_dir=None, raw_dir=None):
         merged["areas"].append({"area": spec["area"], "title": spec.get("title", ""), "boundary": spec.get("boundary", [])})
         print(f"[{spec['area']}] " + ", ".join(f"{len(part[k])} {k}" for k in KEYS) +
               f", trees -{nrem} +{len(spec.get('trees', {}).get('add', []))}")
+        for w in rep.warnings:
+            print(f"  warn: {w}")
+        for e in rep.errors:
+            print(f"  ERROR: {e}")
+        failed |= bool(rep.errors)
+    if only in (None, "campus_paths"):
+        # the stairs and ramps of the campus walks outside the hand-landscaped areas: data/campus_paths.json's own,
+        # and a flight for every OSM steps way there (pipeline/campus_paths.py flights())
+        import campus_paths
+        from osm import OsmData
+        table = campus_paths.load_table()
+        all_specs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(LANDSCAPE_DIR.glob("*.json"))]
+        auto = campus_paths.flights(OsmData(), table, all_specs, buildings)
+        rep = Report("campus_paths")
+        part = validate({"area": "campus_paths", "steps": table["steps"] + auto, "ramps": table["ramps"]}, buildings, rep, roads)
+        merged["steps"] += part["steps"]
+        merged["ramps"] += part["ramps"]
+        print(f"[campus_paths] {len(part['steps'])} steps ({len(auto)} from OSM steps ways), {len(part['ramps'])} ramps")
         for w in rep.warnings:
             print(f"  warn: {w}")
         for e in rep.errors:

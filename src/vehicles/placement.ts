@@ -30,7 +30,8 @@ export interface PlacementOptions {
 
 export interface Placement { ok: boolean; x: number; z: number; yaw: number; reason: string; surface?: string }
 
-const RIDEABLE = new Set(['road', 'sidewalk', 'path', 'paved_area', 'parking', 'plaza', 'concrete', 'asphalt', 'footway', 'pedestrian']);
+const RIDEABLE = new Set(['road', 'sidewalk', 'path', 'paved_area', 'parking', 'plaza', 'concrete', 'asphalt', 'footway', 'pedestrian',
+  'aggregate', 'pavers_light', 'pavers_dark', 'pavers_red', 'brick_pavers', 'granite']);
 
 /** Ground class at three.js (x, z), or null when there is no map / outside it. */
 export function classAt(map: GroundClassMap | null | undefined, x: number, z: number): string | null {
