@@ -1,0 +1,52 @@
+{
+  "slug": "carnegie_museum_of_art",
+  "osm": "way/31899525",
+  "name": "Carnegie Museum of Art",
+  "model": "models/carnegie_museum_of_art.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -310.4,
+      "y": -80.7,
+      "heading": 162,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Forbes Ave opposite the main block: the dark Larvikite mass cantilevered over the glazed ground storey, the NE corner block and the Forbes glass bay; the sawtooth wing beyond"
+    },
+    {
+      "name": "east-lot",
+      "x": -229.1,
+      "y": -166.3,
+      "heading": 285,
+      "pitch": 10,
+      "alt": 0,
+      "note": "East parking lot: the east face's stone mass over the recessed glass, with the lower stone corner blocks at both ends"
+    },
+    {
+      "name": "south-lot",
+      "x": -281.2,
+      "y": -199.5,
+      "heading": 335,
+      "pitch": 12,
+      "alt": 0,
+      "note": "South lot: five stone bays with the ribbon window and one square window each, the copper-roofed gallery lifted over its glazed south entrance at the west end"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8573,
+    "roofMedian": 0.08,
+    "tris": 9048,
+    "calls": 7,
+    "kb": 243.2,
+    "iouWaiver": "All lidar-only cells (1081 after the facades pass) lie outside the massing plan and are not museum structure (src/iou_cells.py): about 406 the abutting 1895/1907 Carnegie Institute (out of scope; OSM runs ~4 m into it), 286 Sculpture Court trees, 181 Forbes Ave trees and the Fountain Plaza hedge, 110 trees along the east parking lot, 100 shrub crowns along the south face. 0 model-only cells; roof residual median 0.08 m."
+  },
+  "sources": [
+    "https://carnegieart.org/about/our-building",
+    "https://carnegiemuseums.org/magazine-archive/2003/julaug/feature2.html",
+    "USGS 3DEP lidar (2024), re-read west of the AOI by src/extend_ref.py"
+  ],
+  "cmu": false,
+  "note": "Hand-built hero: the Sarah Scaife Galleries of the Carnegie Museum of Art, 4400 Forbes Ave (Edward Larrabee Barnes, 1974); not a CMU building. Only OSM way/31899525 is modelled; the abutting 1895/1907 Carnegie Institute and Library (relation 16196638) is out of scope. Dark warm-brown Norwegian Larvikite in long running-bond panels: a top-lit gallery block with seven solar-clad roof monitors, a sawtooth gallery wing on Forbes over a straight stone ground storey, a copper-roofed gallery on the Sculpture Court, the stone mass cantilevered over glazed ground storeys on Forbes, the east lot and the gallery's south entrance, and a ribbon window on the south face. Lidar-verified massing, facades from Street View (Sep 2026, Apr 2024) and Google 3D, fixed after an independent review. The wing and the copper gallery reach past the west edge of the sim terrain (x = -340): their bases follow the DEM there, and the terrain/AOI would need extending to about x = -410 to ground them."
+}

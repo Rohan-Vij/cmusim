@@ -1,0 +1,85 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_museum_of_art.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_museum_of_art.glb",
+ "inputKb": 868.2,
+ "kb": 243.2,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 9048,
+ "materials": 7,
+ "materialNames": [
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Larvikite",
+  "MAT_MetalGrey",
+  "MAT_RoofMembrane",
+  "MAT_SolarPanel"
+ ],
+ "input_": {
+  "nodes": 33,
+  "meshes": 33,
+  "primitives": 68,
+  "tris": 9048,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_CARNEGIE_MUSEUM_OF_ART": {
+   "role": "collider",
+   "tris": 2969,
+   "primitives": 1
+  },
+  "SHADOW_CARNEGIE_MUSEUM_OF_ART": {
+   "role": "shadow",
+   "tris": 623,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "(Carnegie Museum of Art lettering on the south entrance glass; too small to read in the Apr 2024 imagery)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 170,
+  "punched": 18
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 9048,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 9048,
+   "was": 9048,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CARNEGIE_MUSEUM_OF_ART",
+   "value": 623,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CARNEGIE_MUSEUM_OF_ART",
+   "value": 2969,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

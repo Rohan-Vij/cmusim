@@ -1621,6 +1621,51 @@
    "id": "t1066",
    "remove": true,
    "note": "hero clash with fifth_neville: trunk-covered (hero geometry 2.5 m above the trunk base, tree 3.4 m) and crown-deep at (-107, 290): under the parking deck; deck / parked-car returns, not a tree"
+  },
+  {
+   "id": "t202",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): crown-deep: solid geometry 1.2 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-15 m)"
+  },
+  {
+   "id": "t211",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.2 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 4-17 m)"
+  },
+  {
+   "id": "t215",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 4-17 m)"
+  },
+  {
+   "id": "t1993",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): trunk-covered: hero geometry 7.7 m above the trunk base, tree 18.4 m tall; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 8-18 m)"
+  },
+  {
+   "id": "t1994",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): crown-deep: solid geometry 2.3 m into the 2.4 m crown (nearest 0.1 m from the trunk, at 8-18 m)"
+  },
+  {
+   "id": "t1997",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): crown-deep: solid geometry 1.3 m into the 1.6 m crown (nearest 0.3 m from the trunk, at 4-14 m)"
+  },
+  {
+   "id": "t2001",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): crown-deep: solid geometry 0.7 m into the 1.3 m crown (nearest 0.6 m from the trunk, at 3-11 m)"
+  },
+  {
+   "id": "t2004",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 3-13 m)"
+  },
+  {
+   "id": "t2041",
+   "remove": true,
+   "note": "hero clash with carnegie_museum_of_art (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.6 m into the 1.7 m crown (nearest 0.1 m from the trunk, at 3-14 m)"
   }
  ]
 }

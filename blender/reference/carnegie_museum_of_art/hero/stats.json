@@ -1,0 +1,93 @@
+{
+ "slug": "carnegie_museum_of_art",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\carnegie_museum_of_art.blend",
+ "collection": "CARNEGIE_MUSEUM_OF_ART",
+ "children": [
+  "CARNEGIE_MUSEUM_OF_ART_MASSING",
+  "CARNEGIE_MUSEUM_OF_ART_SIGN_DETAIL",
+  "CARNEGIE_MUSEUM_OF_ART_FACADE",
+  "CARNEGIE_MUSEUM_OF_ART_JOINT_DETAIL",
+  "CARNEGIE_MUSEUM_OF_ART_ROOFS"
+ ],
+ "objects": 34,
+ "meshObjects": 34,
+ "triangles": 9058,
+ "materials": 7,
+ "materialNames": [
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Larvikite",
+  "MAT_MetalGrey",
+  "MAT_RoofMembrane",
+  "MAT_SolarPanel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_CARNEGIE_MUSEUM_OF_ART": {
+   "name": "SHADOW_CARNEGIE_MUSEUM_OF_ART",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 30,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 624,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 624,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_MUSEUM_OF_ART": {
+   "name": "COLLIDER_CARNEGIE_MUSEUM_OF_ART",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 2761,
+   "reliefParts": 2327,
+   "droppedFaces": 2748,
+   "trisAfterRelief": 2970,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2970,
+   "tris": 2970,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 9058,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CARNEGIE_MUSEUM_OF_ART_MASSING",
+   "ok": true
+  },
+  "SHADOW_CARNEGIE_MUSEUM_OF_ART": {
+   "value": 624,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_MUSEUM_OF_ART": {
+   "value": 2970,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_museum_of_art.raw.glb",
+ "objects": 34,
+ "triangles": 9058,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_CARNEGIE_MUSEUM_OF_ART": {
+   "name": "SHADOW_CARNEGIE_MUSEUM_OF_ART",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 30,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 624,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 624,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_MUSEUM_OF_ART": {
+   "name": "COLLIDER_CARNEGIE_MUSEUM_OF_ART",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 2761,
+   "reliefParts": 2327,
+   "droppedFaces": 2748,
+   "trisAfterRelief": 2970,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2970,
+   "tris": 2970,
+   "ok": true
+  }
+ },
+ "kb": 868.2,
+ "ok": true,
+ "slug": "carnegie_museum_of_art",
+ "command": "export"
+}
