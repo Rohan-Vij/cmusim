@@ -103,7 +103,12 @@ export class Player implements PlayerStateSource {
     if (this.active || on === this.fly) return;
     this.state.mode = on ? 'fly' : 'walk';
     this.state.grounded = false;
-    if (!on) this.state.velocity.y = Math.min(this.state.velocity.y, 0);
+    if (on) this.motor?.clearFlightExit();
+    else {
+      // no carried dive or climb; the motor eases the flight speed down to a run and steers until landing
+      this.state.velocity.y = 0;
+      this.motor?.leftFlight();
+    }
   }
 
   getState(): PlayerState {
@@ -150,6 +155,7 @@ export class Player implements PlayerStateSource {
       this.motor?.resetCamera();
     }
     if (next) {
+      this.motor?.clearFlightExit();
       if (MODE_IDS.has(next.id)) this.state.mode = next.id as PlayerState['mode'];
       next.enter(ctx);
     } else {

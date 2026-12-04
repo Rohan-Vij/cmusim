@@ -27,6 +27,9 @@ const DECEL = 26;           // m/s² on the ground, slowing down and turning
 const AIR_ACCEL = 2.5;
 const FLY = 45;
 const FLY_ACCEL = 80;
+/** leaving flight: horizontal speed above RUN eases away with this time constant (s), gone in about 0.3 s */
+const FLY_EXIT_TAU = 0.08;
+const FLY_EXIT_EASE = 0.35;
 const GRAVITY = 9.81;
 const JUMP = 4.2;           // ≈ 0.9 m
 const COYOTE = 0.12;        // s after walking off a ledge during which a jump still works
@@ -121,6 +124,20 @@ export class Motor {
   /** A jump press: remembered for JUMP_BUFFER seconds. */
   pressJump() { this.jumpBuffer = JUMP_BUFFER; }
 
+  /** seconds left of the speed ease after leaving flight */
+  private flyExitEase = 0;
+  /** left flight and not yet landed: ground-strength steering in the air */
+  private flyExitAir = false;
+
+  /**
+   * Flight just ended (F / LAND): flying runs at 45-135 m/s and plain air control can't steer that, so the speed
+   * eases down to a run over about 0.3 s and the body steers like on the ground until it lands. Only after flight:
+   * a swing or zip release keeps its momentum.
+   */
+  leftFlight() { this.flyExitEase = FLY_EXIT_EASE; this.flyExitAir = true; }
+  /** a mode (swing, drive) took over, or flight began again: no exit handling */
+  clearFlightExit() { this.flyExitEase = 0; this.flyExitAir = false; }
+
   walk(dt: number, inp: ModeInput, s: PlayerState, ev: StepInfo) {
     const v = s.velocity, feet = s.position, world = this.world;
 
@@ -137,7 +154,16 @@ export class Motor {
     if (wl > 1) { wx /= wl; wz /= wl; }
     const speed = this.crouching ? CROUCH_SPEED : inp.sprint ? RUN : WALK;
     const tx = wx * speed, tz = wz * speed;
-    if (s.grounded) {
+    if (this.flyExitEase > 0) {
+      // just out of flight: the excess over a run eases away (keeps the heading, never adds speed)
+      const hs = Math.hypot(v.x, v.z);
+      if (hs > RUN) {
+        this.flyExitEase -= dt;
+        const ns = this.flyExitEase > 0 ? RUN + (hs - RUN) * Math.exp(-dt / FLY_EXIT_TAU) : RUN;
+        v.x *= ns / hs; v.z *= ns / hs;
+      } else this.flyExitEase = 0;
+    }
+    if (s.grounded || this.flyExitAir) {
       // speed up gently, stop and turn more firmly: no ice, no instant start
       const faster = wl > 0.01 && v.x * tx + v.z * tz >= 0 && tx * tx + tz * tz >= v.x * v.x + v.z * v.z - 1e-6;
       approach2(v, tx, tz, (faster ? ACCEL : DECEL) * dt);
@@ -227,6 +253,7 @@ export class Motor {
       ev.substeps++;
     }
     s.grounded = grounded;
+    if (grounded) this.clearFlightExit();
   }
 
   /** Highest support under the body (centre ray + four rays at 0.6 r); walkable surfaces win over steep ones. */

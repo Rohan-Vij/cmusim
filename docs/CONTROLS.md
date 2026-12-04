@@ -52,7 +52,7 @@ There is no undo (nor on the desktop).
 | Shift | run | |
 | Space | jump | buffered, with a little coyote time |
 | C / Ctrl | crouch | fly: down |
-| F | fly on / off | Space up, C down while flying; no effect in a buggy or on a web |
+| F | fly on / off | Space up, C down while flying; leaving flight slows you to a run and you steer freely until you land; no effect in a buggy or on a web |
 | Mouse | look | |
 | V | first / third person | remembered between visits |
 | Wheel | third-person camera zoom | |
