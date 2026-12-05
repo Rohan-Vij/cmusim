@@ -19,7 +19,9 @@
     "cloud-factory": { "x": -230, "y": -440, "heading": 333, "pitch": 12, "alt": 70, "note": "70 m up over Schenley Drive's bridge, looking north-north-west at the Bellefield Boiler Plant stack and its steam plume (data/plumes.json)" },
     "pausch-bridge": { "x": 128, "y": -222, "heading": 300, "pitch": 20, "note": "on the lawn south-east of the Randy Pausch Memorial Bridge, looking up along its lit south screen to Gates (best after dusk: &time=21:30)" },
     "morewood-lot": { "x": 160, "y": 112, "heading": 218, "pitch": -32, "alt": 32, "note": "32 m over the north-east corner of the Morewood Gardens lot, looking down its angled stall rows (parked cars, painted lines)" },
-    "garage-roof": { "x": 437.6, "y": -115.3, "heading": 106, "pitch": -6, "alt": 8, "note": "on the East Campus Garage roof deck (27.5 m, about 8 m over the ground under it), in the north aisle looking east along the stall rows" }
+    "garage-roof": { "x": 437.6, "y": -115.3, "heading": 106, "pitch": -6, "alt": 8, "note": "on the East Campus Garage roof deck (27.5 m, about 8 m over the ground under it), in the north aisle looking east along the stall rows" },
+    "soccer-field": { "x": 560, "y": -205, "heading": 146, "pitch": -6, "alt": 4, "note": "north end of the CMU soccer field east of Gesling, looking down the pitch" },
+    "sei-flag": { "x": -374, "y": 203, "heading": 112, "pitch": 22, "note": "Fifth Ave sidewalk at the SEI, looking up at the US flag" }
   },
   "bench": {
     "segments": [
