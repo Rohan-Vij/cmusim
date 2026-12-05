@@ -1,0 +1,115 @@
+{
+ "slug": "sei",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\sei.blend",
+ "collection": "SEI",
+ "children": [
+  "SEI_MASSING",
+  "SEI_FACADE_N",
+  "SEI_FACADE_S",
+  "SEI_FACADE_E",
+  "SEI_FACADE_W",
+  "SEI_ROOFS",
+  "SEI_ENTRANCES",
+  "SEI_WINDOW_DETAIL",
+  "SEI_JOINT_DETAIL",
+  "SEI_PERGOLA_DETAIL",
+  "SEI_SIGN_DETAIL"
+ ],
+ "objects": 57,
+ "meshObjects": 57,
+ "triangles": 14864,
+ "materials": 15,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkPanel",
+  "MAT_GlassDark",
+  "MAT_GlassReflective",
+  "MAT_Granite",
+  "MAT_LinePaint",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_MullionSilver",
+  "MAT_ParkingDeck",
+  "MAT_PrecastJointGrey",
+  "MAT_RoofMembrane",
+  "MAT_SignBanner",
+  "MAT_Void"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_GlassReflective"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5",
+  "SIGN_6",
+  "SIGN_7",
+  "SIGN_8"
+ ],
+ "proxies": {
+  "SHADOW_SEI": {
+   "name": "SHADOW_SEI",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 32,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 544,
+   "usedObjects": 32,
+   "boxedObjects": 0,
+   "tris": 544,
+   "ok": true
+  },
+  "COLLIDER_SEI": {
+   "name": "COLLIDER_SEI",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 57,
+   "usedObjects": 57,
+   "boxedObjects": 0,
+   "parts": 2264,
+   "reliefParts": 1668,
+   "droppedFaces": 2848,
+   "trisAfterRelief": 8960,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8960,
+   "tris": 8960,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 14864,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "SEI_MASSING",
+   "ok": true
+  },
+  "SHADOW_SEI": {
+   "value": 544,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_SEI": {
+   "value": 8960,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

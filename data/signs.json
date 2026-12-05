@@ -93,6 +93,16 @@
     "mellon_institute": {
       "SIGN_1": { "style": { "font": "roman", "colour": "#8f897d", "background": "#cdc6b8", "align": "center", "size": 0.3, "effect": "carved", "tracking": 0.12 }, "source": "Street View Dec 2024, Fifth Ave: MELLON INSTITUTE incised in Roman capitals on the limestone architrave over the entrance (letters in shadow, same stone as the band)" }
     },
+    "sei": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#8f8b84", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 }, "source": "Street View Dec 2024, Fifth Ave in front of the NE corner: SOFTWARE ENGINEERING INSTITUTE incised in unpainted capitals on the curved precast exedra wall, one word per facet reading E to W (blender/reference/sei/NOTES.md)" },
+      "SIGN_2": { "style": { "font": "roman", "colour": "#8f8b84", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_3": { "style": { "font": "roman", "colour": "#8f8b84", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 } },
+      "SIGN_4": { "style": { "font": "serif", "colour": "#ffffff", "background": "#c41230", "align": "center" }, "source": "Street View Nov 2024, 252 S Dithridge St: red Carnegie Mellon University band at the top of the garage pylon" },
+      "SIGN_5": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "#2f3133", "align": "center" }, "source": "Street View Nov 2024: DITHRIDGE STREET GARAGE in white on the dark pylon body" },
+      "SIGN_6": { "style": { "font": "sans", "colour": "#5d5a55", "background": "none", "effect": "raised" }, "source": "Street View Nov 2024: applied Exit / Entrance letters on the garage lane lintels" },
+      "SIGN_7": { "style": { "font": "sans", "colour": "#5d5a55", "background": "none", "effect": "raised" } },
+      "SIGN_8": { "style": { "font": "sans", "colour": "#5d5a55", "background": "none", "effect": "raised" } }
+    },
     "walking_to_the_sky": {
       "SIGN_1": { "override": true, "up": 90, "text": "WALKING TO THE SKY\n^2006\n^^ARTIST\n^JONATHAN BOROFSKY (A 1964)\n^^DONATED BY\n^JILL (A 1974) & PETER KRAUS", "style": { "font": "serif", "colour": "#cfb06a", "background": "#25221e", "align": "center" }, "source": "flush ground plaque, gold letters on a dark face (HMdb marker 236018, photo Nov 2023); read standing west of it facing the sculpture. The glb text carries an authoring note in front of the wording" }
     },

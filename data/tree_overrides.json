@@ -1766,6 +1766,66 @@
    "id": "t4161",
    "remove": true,
    "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.50 m trunk radius below the fork"
+  },
+  {
+   "id": "t4102",
+   "r": 5.0,
+   "note": "hero clash with sei (auto --fix): crown-graze: solid geometry 0.7 m into the 6.8 m crown (nearest 6.1 m from the trunk, at 4-15 m); crown shrunk"
+  },
+  {
+   "id": "t4117",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): crown-deep: solid geometry 1.1 m into the 1.5 m crown (nearest 0.3 m from the trunk, at 6-23 m)"
+  },
+  {
+   "id": "t4121",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): crown-deep: solid geometry 0.9 m into the 1.3 m crown (nearest 0.4 m from the trunk, at 5-22 m)"
+  },
+  {
+   "id": "t4136",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.20 m trunk radius below the fork; crown-deep: solid geometry 2.9 m into the 2.9 m crown (nearest 0.0 m from the trunk, at 6-23 m)"
+  },
+  {
+   "id": "t4137",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): crown-deep: solid geometry 3.4 m into the 4.1 m crown (nearest 0.7 m from the trunk, at 6-23 m)"
+  },
+  {
+   "id": "t4138",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): crown-deep: solid geometry 0.9 m into the 1.6 m crown (nearest 0.7 m from the trunk, at 6-23 m)"
+  },
+  {
+   "id": "t4140",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): crown-deep: solid geometry 1.3 m into the 1.8 m crown (nearest 0.5 m from the trunk, at 6-23 m)"
+  },
+  {
+   "id": "t4142",
+   "r": 1.8,
+   "note": "hero clash with sei (auto --fix): crown-deep: solid geometry 2.8 m into the 5.4 m crown (nearest 2.6 m from the trunk, at 2-6 m); crown shrunk"
+  },
+  {
+   "id": "t4143",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.2 m into the 1.8 m crown (nearest 0.6 m from the trunk, at 4-17 m)"
+  },
+  {
+   "id": "t4146",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): crown-deep: solid geometry 5.2 m into the 5.7 m crown (nearest 0.5 m from the trunk, at 2-7 m)"
+  },
+  {
+   "id": "t4155",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.4 m into the 3.8 m crown (nearest 0.4 m from the trunk, at 6-24 m)"
+  },
+  {
+   "id": "t4162",
+   "remove": true,
+   "note": "hero clash with sei (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.15 m trunk radius below the fork; crown-deep: solid geometry 2.2 m into the 2.2 m crown (nearest 0.1 m from the trunk, at 6-25 m)"
   }
  ]
 }

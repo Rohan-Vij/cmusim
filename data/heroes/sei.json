@@ -1,0 +1,51 @@
+{
+  "slug": "sei",
+  "osm": "way/44150733",
+  "name": "Software Engineering Institute",
+  "model": "models/sei.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-ave-exedra",
+      "x": -359.2,
+      "y": 195.3,
+      "heading": 215,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Fifth Ave sidewalk by the flagpole (the Dec 2024 Street View spot): the faceted glass NE corner over the curved precast exedra wall carved SOFTWARE ENGINEERING INSTITUTE, the granite steps and the east-wing entrance tower"
+    },
+    {
+      "name": "fifth-dithridge-corner",
+      "x": -425.4,
+      "y": 184.7,
+      "heading": 150,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Fifth Ave / S Dithridge St corner (the Nov 2024 Street View spot): the NW chamfer, the reflective curtain wall with light pilasters over the precast base with slot windows"
+    },
+    {
+      "name": "dithridge-garage",
+      "x": -426.3,
+      "y": 102.2,
+      "heading": 84,
+      "pitch": 10,
+      "alt": 0,
+      "note": "S Dithridge St square-on to the Dithridge Street Garage (the Nov 2024 Street View spot at 252 S Dithridge): the three lanes (Exit, Entrance, CMU pylon, Entrance) under louvres, the dark-panel curtain wall and the blue glass bay by the SW pier"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9427,
+    "roofMedian": 0.03,
+    "tris": 14768,
+    "calls": 14,
+    "kb": 448.5,
+    "iouWaiver": "trees S of the garage and on Fifth Ave, neighbour way/543159676 on Utica Way, and the open pergola / flagpole on the NE plaza (all outside the building, within 6 m of the outline)"
+  },
+  "sources": [
+    "https://sah-archipedia.org/buildings/PA-01-AL44",
+    "AIA Pittsburgh newsletter, Nov 1988: 1988 Pittsburgh AIA Design Award for the Software Engineering Institute (Bohlin Powell Larkin Cywinski with Burt Hill Kosar Rittelmann Associates, 1987), a five-story structure",
+    "USGS 3DEP PA_17County_D24 lidar (2024)"
+  ],
+  "note": "Includes the Dithridge Street Garage behind it (same OSM outline). US flagpole on the plaza at x -351.9, y 193.9 (grade 9.12, top z 28.28, ~19.2 m, US flag only) is a landscape flagpole object, not part of this glb. Sign styles for SIGN_1..8 are listed in blender/reference/sei/NOTES.md for data/signs.json heroes.sei."
+}

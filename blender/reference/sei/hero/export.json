@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\sei.raw.glb",
+ "objects": 57,
+ "triangles": 14864,
+ "materials": 15,
+ "proxies": {
+  "SHADOW_SEI": {
+   "name": "SHADOW_SEI",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 32,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 544,
+   "usedObjects": 32,
+   "boxedObjects": 0,
+   "tris": 544,
+   "ok": true
+  },
+  "COLLIDER_SEI": {
+   "name": "COLLIDER_SEI",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 57,
+   "usedObjects": 57,
+   "boxedObjects": 0,
+   "parts": 2264,
+   "reliefParts": 1668,
+   "droppedFaces": 2848,
+   "trisAfterRelief": 8960,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8960,
+   "tris": 8960,
+   "ok": true
+  }
+ },
+ "kb": 1633.9,
+ "ok": true,
+ "slug": "sei",
+ "command": "export"
+}

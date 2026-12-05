@@ -1,0 +1,170 @@
+{
+ "cells_compared": 2249,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.53,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.8682,
+ "iou_osm": 0.8334,
+ "iou_lidar_tolerant": 0.9427,
+ "cells_lidar_only_beyond_1m": 266,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -418.0,
+   170.0
+  ],
+  [
+   -404.0,
+   90.0
+  ],
+  [
+   -399.0,
+   90.0
+  ],
+  [
+   -391.0,
+   91.0
+  ],
+  [
+   -388.0,
+   192.0
+  ],
+  [
+   -379.0,
+   92.0
+  ],
+  [
+   -375.0,
+   91.0
+  ],
+  [
+   -371.0,
+   189.0
+  ],
+  [
+   -369.0,
+   124.0
+  ],
+  [
+   -368.0,
+   121.0
+  ],
+  [
+   -367.0,
+   109.0
+  ],
+  [
+   -359.0,
+   156.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 37.62,
+ "dsm_max_in_footprint": 37.7,
+ "worst_cells": [
+  [
+   -387.0,
+   116.0,
+   27.97,
+   29.55
+  ],
+  [
+   -388.0,
+   116.0,
+   27.97,
+   29.55
+  ],
+  [
+   -405.0,
+   152.0,
+   37.34,
+   36.44
+  ],
+  [
+   -398.0,
+   163.0,
+   37.62,
+   36.77
+  ],
+  [
+   -390.0,
+   103.0,
+   27.97,
+   28.78
+  ],
+  [
+   -388.0,
+   135.0,
+   31.63,
+   32.42
+  ],
+  [
+   -390.0,
+   104.0,
+   27.97,
+   28.72
+  ],
+  [
+   -405.0,
+   151.0,
+   35.89,
+   36.64
+  ],
+  [
+   -391.0,
+   116.0,
+   27.97,
+   28.71
+  ],
+  [
+   -390.0,
+   105.0,
+   27.97,
+   28.63
+  ],
+  [
+   -380.0,
+   136.0,
+   32.41,
+   31.79
+  ],
+  [
+   -389.0,
+   103.0,
+   27.97,
+   28.57
+  ],
+  [
+   -398.0,
+   162.0,
+   37.51,
+   36.92
+  ],
+  [
+   -381.0,
+   128.0,
+   27.97,
+   27.39
+  ],
+  [
+   -388.0,
+   128.0,
+   27.97,
+   27.39
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\sei\\ref.json",
+ "iou_waiver": "trees S of the garage and on Fifth Ave, neighbour way/543159676 on Utica Way, and the open pergola / flagpole on the NE plaza (all outside the building, within 6 m of the outline)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9427 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "sei",
+ "command": "verify"
+}

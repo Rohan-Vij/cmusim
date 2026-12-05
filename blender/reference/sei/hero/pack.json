@@ -1,0 +1,127 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\sei.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\sei.glb",
+ "inputKb": 1633.9,
+ "kb": 448.5,
+ "meshes": 8,
+ "primitives": 14,
+ "tris": 14768,
+ "materials": 14,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkPanel",
+  "MAT_GlassDark",
+  "MAT_GlassReflective",
+  "MAT_Granite",
+  "MAT_LinePaint",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_MullionSilver",
+  "MAT_ParkingDeck",
+  "MAT_PrecastJointGrey",
+  "MAT_RoofMembrane",
+  "MAT_Void"
+ ],
+ "input_": {
+  "nodes": 49,
+  "meshes": 49,
+  "primitives": 135,
+  "tris": 14768,
+  "materials": 14
+ },
+ "proxies": {
+  "COLLIDER_SEI": {
+   "role": "collider",
+   "tris": 8960,
+   "primitives": 1
+  },
+  "SHADOW_SEI": {
+   "role": "shadow",
+   "tris": 544,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "SOFTWARE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "ENGINEERING"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "INSTITUTE"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "Carnegie Mellon\nUniversity"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "DITHRIDGE\nSTREET\nGARAGE"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 12,
+   "text": "Exit"
+  },
+  {
+   "name": "SIGN_7",
+   "tris": 12,
+   "text": "Entrance"
+  },
+  {
+   "name": "SIGN_8",
+   "tris": 12,
+   "text": "Entrance"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 28,
+  "punched": 114
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 14768,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 14,
+   "was": 14,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 14768,
+   "was": 14768,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_SEI",
+   "value": 544,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_SEI",
+   "value": 8960,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
