@@ -284,11 +284,15 @@ is ultra's; on top of it:
   lit by a light march with multiple scattering (dark bases, silver linings), true parallax as the camera moves, the
   same footprints as the clouds' ground shadows; softer, streaked cirrus.
 - **Reflections**: a probe at the camera, rendered every frame from the real scene (sky, clouds, sun disc, buildings,
-  trees), is what glass, windows, metals, puddles and wet paving reflect, with Fresnel. Glazing reflects as coated
-  architectural glass (F0 0.22) over a dimmer interior, and smooth glass and metal show a sun glint: the sun's energy
-  spread over a lobe of about 0.6° (panel waviness), shadowed, bright enough to bloom. Metals are recognised by
-  material name (aluminium, steel, zinc, mullions, bronze, metal roofs) or, on hero buildings, by their modelled
-  per-vertex metalness, and shade as smoother metal, so they catch the sun.
+  trees, street) and prefiltered like the environment, is what glass, windows, metals, puddles and wet paving reflect,
+  with Fresnel. Glazing is coated architectural glass (F0 0.35, roughness 0.02) over a dark interior, so by day the
+  reflection dominates, and each ~1.5 m pane is slightly tilted and bowed (~0.3°), so the reflection breaks from pane
+  to pane like a real curtain wall. Metals (by material name, or on hero buildings any part modelled with metalness
+  ≥ 0.15 that isn't rough, e.g. Hunt's aluminium fins) become satin-polished metal (metalness 1, roughness 0.1-0.2).
+  The sun glints: on glass and smooth metal its energy spread over a ~0.6° lobe (panel waviness), on vertical metal a
+  vertical streak (brushed along the height) wherever the reflection's azimuth meets the sun's; both are shadowed and
+  bright enough to bloom. There is no screen-space reflection: the probe is seen from the camera, so a reflection of
+  something close to the glass is slightly displaced (parallax), which a moving shot doesn't show.
 - **Surfaces**: faint weathering on facades and paving (broad mottle, rain streaks, roughness variation).
 - **Shadows and AO**: 4096² cascades and 32 GTAO samples.
 - **Sub-frames**: each captured frame is 8 renders averaged, each with a sub-pixel jitter and the sun moved across

@@ -13,9 +13,10 @@ import { setCinemaSurface } from './materials';
  *
  * - the sky: volumetric clouds and soft cirrus (src/atmosphere/cinemaClouds.ts) through setSkyCinema;
  * - the surface terms (materials CM_DETAIL 3): broad weathering mottle, faint vertical rain streaks and roughness
- *   variation on facades and hard landscape, so sunlit masonry and concrete aren't flat plastic; metals by material
- *   name (aluminium, steel, zinc, mullions, bronze, metal roofs: uCineMetal) shade as metal, smoother, so they take
- *   the sun's highlight and reflect;
+ *   variation on facades and hard landscape, so sunlit masonry and concrete aren't flat plastic; polished metal (by
+ *   name, uCineMetal, or a hero part's modelled metalness); coated glazing with per-pane waviness (SURFACE_GLSL);
+ * - sun glints (IBL_GLSL): the sun's energy in a narrow lobe on glass and smooth metal, a vertical streak on vertical
+ *   metal, shadowed;
  * - reflections: a probe at the camera, rendered fresh every frame (a cube of the real scene: sky, clouds, sun disc,
  *   buildings, trees; prefiltered by PMREM at the environment's size), is the specular IBL of every smooth or metallic
  *   surface (glass, windows, metals, puddles, wet paving) instead of the sky-only gradient environment. Before it the
@@ -35,7 +36,7 @@ export interface CinemaHost {
   camera: THREE.PerspectiveCamera;
   /** the cinema tier is active */
   active(): boolean;
-  /** the environment's PMREM cube size (the probe matches it: the materials' CUBEUV defines come from it) */
+  /** the environment's PMREM cube size (the probe matches it: the materials' ENVMAP_MAX_LOD comes from it) */
   envSize(): number;
   sun: SunLight;
   chain(): { composer: EffectComposer; w: number; h: number };
@@ -62,7 +63,7 @@ function metalOf(name: string): number {
 
 const PARS_GLSL = /* glsl */ `
 #if CM_DETAIL >= 3
-  uniform sampler2D uCineProbe;
+  uniform samplerCube uCineProbe;
   uniform float uCineProbeOn;
   uniform float uCineMetal;
 #endif
@@ -73,12 +74,12 @@ const PARS_GLSL = /* glsl */ `
  * occlusion guesses apply to it): weight 1 below roughness 0.3, fading out by 0.7, at least the metalness.
  */
 const IBL_GLSL = /* glsl */ `
-#if CM_DETAIL >= 3 && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular ) && defined( ENVMAP_TYPE_CUBE_UV )
+#if CM_DETAIL >= 3 && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular ) && defined( ENVMAP_TYPE_PMREM )
   if ( uCineProbeOn > 0.5 ) {
     float cpw = max( 1.0 - smoothstep( 0.3, 0.7, material.roughness ), metalnessFactor );
     vec3 crv = reflect( - geometryViewDir, geometryNormal );
     crv = inverseTransformDirection( normalize( mix( crv, geometryNormal, pow4( material.roughness ) ) ), viewMatrix );
-    radiance = mix( radiance, textureCubeUV( uCineProbe, envMapRotation * crv, material.roughness ).rgb * envMapIntensity * uIblSpec, cpw );
+    radiance = mix( radiance, textureLod( uCineProbe, envMapRotation * crv, roughnessToMip( material.roughness ) ).rgb * envMapIntensity * uIblSpec, cpw );
   }
 #endif
 #if CM_DETAIL >= 3 && defined( RE_IndirectSpecular )
@@ -86,7 +87,7 @@ const IBL_GLSL = /* glsl */ `
     // sun glint: the sun seen in a smooth surface, spread by panel waviness (glass ~0.6 deg) or roughness, with its
     // energy kept (a Gaussian lobe of solid angle pi w^2 over the sun's irradiance). The direct GGX term draws a
     // pinpoint there; this is the glare off a curtain wall or a fin. Rough surfaces keep the GGX highlight alone.
-    float smooth_ = 1.0 - smoothstep( 0.08, 0.2, material.roughness );
+    float smooth_ = 1.0 - smoothstep( 0.16, 0.3, material.roughness );
     vec3 gR = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
     float ca = dot( gR, uSunDir );
     if ( smooth_ > 0.0 && ca > 0.99 && uSunDir.y > - 0.02 ) {
@@ -98,27 +99,41 @@ const IBL_GLSL = /* glsl */ `
       #endif
       radiance += uSunColor * min( g, 600.0 ) * smooth_ * vis * smoothstep( - 0.02, 0.04, uSunDir.y );
     }
+    // vertical metal (fins, mullions, panels) is brushed along its height: the sun smears into a vertical streak
+    // wherever the reflection's azimuth meets the sun's, whatever the elevation mismatch (up to ~20 deg)
+    vec3 wN = inverseTransformDirection( geometryNormal, viewMatrix );
+    if ( metalnessFactor > 0.5 && abs( wN.y ) < 0.3 && uSunDir.y > - 0.02 ) {
+      vec2 rh = gR.xz, sh = uSunDir.xz;
+      float lr = length( rh ), ls = length( sh );
+      if ( lr > 1e-3 && ls > 1e-3 ) {
+        float cah = dot( rh / lr, sh / ls );
+        float de = asin( clamp( gR.y, - 1.0, 1.0 ) ) - asin( clamp( uSunDir.y, - 1.0, 1.0 ) );
+        const float WH = 0.03, WV = 0.35;
+        float g = exp( - 2.0 * ( 1.0 - cah ) / ( WH * WH ) - de * de / ( WV * WV ) ) / ( PI * WH * WV );
+        if ( g > 0.01 ) {
+          float vis = 1.0;
+          #if defined( USE_SHADOWMAP ) && NUM_SUN_LIGHT_SHADOWS > 0
+            if ( receiveShadow ) vis = getSunShadow( sunShadowMap[ 0 ], sunLightShadows[ 0 ], 0 );
+          #endif
+          radiance += uSunColor * g * ( metalnessFactor - 0.5 ) * 2.0 * vis * smoothstep( - 0.02, 0.04, uSunDir.y );
+        }
+      }
+    }
   }
 #endif
 `;
 
-/** CM_DETAIL 3 surface terms (after the kind block, before weather): metals; facades (1) and hard landscape (2) */
+/**
+ * CM_DETAIL 3 surface terms (after the kind block, before weather):
+ * - facades (1) and hard landscape (2): weathering (broad mottle, rain streaks, roughness variation);
+ * - metal: named metals (uCineMetal) and any hero part modelled with metalness >= ~0.15 that is not rough (hero classes
+ *   merge their materials and keep only per-vertex roughness / metalness; stone, brick, concrete, membranes are 0 and
+ *   corten is rough) become satin-polished metal: metalness 1, roughness 0.1-0.2 (Hunt's fins ~0.16: smoother reads as
+ *   dark chrome, since they mirror the trees across the street), so they reflect the scene and catch the sun;
+ * - glazing (5): coated architectural glass (F0 0.22, roughness 0.02, no metal tint) over a dark interior, each pane
+ *   slightly tilted and bowed (per-pane normal waviness, ~0.3°) so the reflection breaks pane to pane like a real wall.
+ */
 const SURFACE_GLSL = /* glsl */ `
-#if CM_DETAIL >= 3 && CM_KIND != 5
-{
-  // metal: by name (uCineMetal), or any part modelled with some metalness and not rough (hero classes merge their
-  // materials and keep only per-vertex roughness / metalness; stone, brick, concrete and roofing are 0 there)
-  float cmet = max( uCineMetal, smoothstep( 0.08, 0.25, metalnessFactor ) * ( 1.0 - smoothstep( 0.6, 0.8, roughnessFactor ) ) );
-  if ( cmet > 0.0 ) {
-    metalnessFactor = mix( metalnessFactor, 1.0, cmet );
-    roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor * 0.55 + 0.04, 0.12, 0.45 ), cmet );
-  }
-}
-#endif
-#if CM_DETAIL >= 3 && CM_KIND == 5
-  cmF0 = max( cmF0, 0.22 ); // architectural (coated) glazing reflects far more than bare glass's 4 %
-  diffuseColor.rgb *= 0.6;   // and lets less of the (dim) interior through: the reflection dominates by day
-#endif
 #if CM_DETAIL >= 3 && ( CM_KIND == 1 || CM_KIND == 2 )
 {
   vec3 cw = vCmW;
@@ -129,6 +144,34 @@ const SURFACE_GLSL = /* glsl */ `
   float cfar = 1.0 - 0.6 * smoothstep( 80.0, 400.0, cmDist );
   diffuseColor.rgb *= 1.0 + ( ( cmott - 0.5 ) * 0.16 - cstreak * 0.08 ) * cfar;
   roughnessFactor = clamp( roughnessFactor + ( cmott - 0.5 ) * 0.14 * cfar, 0.03, 1.0 );
+}
+#endif
+#if CM_DETAIL >= 3 && CM_KIND != 5
+{
+  float cmet = max( uCineMetal, smoothstep( 0.1, 0.15, metalnessFactor ) * ( 1.0 - smoothstep( 0.55, 0.75, roughnessFactor ) ) );
+  if ( cmet > 0.0 ) {
+    metalnessFactor = mix( metalnessFactor, 1.0, cmet );
+    roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor * 0.45, 0.1, 0.2 ), cmet );
+  }
+}
+#endif
+#if CM_DETAIL >= 3 && CM_KIND == 5
+{
+  cmF0 = max( cmF0, 0.35 );
+  roughnessFactor = min( roughnessFactor, 0.02 );
+  metalnessFactor = 0.0;
+  diffuseColor.rgb *= 0.2;
+  // panes of ~1.5 m: u along the wall (or x on a roof), v up the wall (or z)
+  vec3 wn = cmN;
+  bool roof = abs( wn.y ) > 0.7;
+  vec3 tu = roof ? vec3( 1.0, 0.0, 0.0 ) : normalize( vec3( - wn.z, 0.0, wn.x ) );
+  vec3 tv = normalize( cross( wn, tu ) );
+  vec2 pc = vec2( dot( vCmW, tu ), dot( vCmW, tv ) ) / vec2( 1.5, 1.6 );
+  vec2 cell = floor( pc ), f = fract( pc ) - 0.5;
+  vec2 tilt = vec2( cmHash12( cell ), cmHash12( cell + 17.3 ) ) - 0.5;
+  vec2 d = tilt * 0.011 + f * 0.008 * ( cmHash12( cell + 5.1 ) > 0.5 ? 1.0 : - 1.0 );
+  d *= 1.0 - smoothstep( 150.0, 600.0, cmDist );
+  normal = normalize( normal + ( viewMatrix * vec4( tu * d.x + tv * d.y, 0.0 ) ).xyz );
 }
 #endif
 `;
@@ -159,7 +202,7 @@ class Accumulator {
   private cube: THREE.WebGLCubeRenderTarget | null = null;
   private cubeCam: THREE.CubeCamera | null = null;
   private readonly pmrem: THREE.PMREMGenerator;
-  private probe: THREE.WebGLRenderTarget | null = null;
+  private probe: THREE.WebGLCubeRenderTarget | null = null;
   private readonly sun0 = new THREE.Vector3();
   private readonly u = new THREE.Vector3();
   private readonly v = new THREE.Vector3();
@@ -208,8 +251,8 @@ class Accumulator {
     } finally {
       r.shadowMap.needsUpdate = needs;
     }
-    // (three's typings say a cube target; it takes and returns the CubeUV 2D target it reuses)
-    this.probe = this.pmrem.fromCubemap(this.cube.texture, this.probe as unknown as THREE.WebGLCubeRenderTarget) as THREE.WebGLRenderTarget;
+    // r187's PMREM is a mipmapped cube (ENVMAP_TYPE_PMREM, textureLod with roughnessToMip); the target is reused
+    this.probe = this.pmrem.fromCubemap(this.cube.texture, this.probe);
     this.probeU.uCineProbe.value = this.probe.texture;
     this.probeU.uCineProbeOn.value = 1;
   }
