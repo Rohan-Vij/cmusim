@@ -1,0 +1,53 @@
+{
+  "slug": "mellon_institute",
+  "osm": "way/25795368",
+  "name": "Mellon Institute",
+  "model": "models/mellon_institute.glb",
+  "hideProcedural": [
+    "relation/20147694"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-ave-front",
+      "x": -488.3,
+      "y": 200.6,
+      "heading": 168,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Fifth Ave on the building axis: the 16-column Ionic colonnade, the MELLON INSTITUTE inscription, the three-bay bronze entrance screen and the two granite stair flights"
+    },
+    {
+      "name": "fifth-bellefield-corner",
+      "x": -538.9,
+      "y": 174.2,
+      "heading": 129,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Fifth Ave at Bellefield Ave: the NW chamfered corner, the Bellefield colonnade over the rusticated podium and the attic storey above the cornice"
+    },
+    {
+      "name": "fifth-dithridge-corner",
+      "x": -431.4,
+      "y": 197.6,
+      "heading": 212,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Fifth Ave at Dithridge St: the NE corner, the Dithridge colonnade and the east end of the Fifth Ave steps sinking into the rising grade"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9827,
+    "roofMedian": 0.115,
+    "tris": 31332,
+    "calls": 14,
+    "kb": 777.3
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Mellon_Institute_of_Industrial_Research",
+    "https://sah-archipedia.org/buildings/PA-01-AL37",
+    "Pittsburgh Supercomputing Center, \"The Mellon Institute Building\" (psc.edu/general/mi.html): 62 monolithic columns, hollow trapezoid plan with four courts, quarry-tile roof, granite platform and steps",
+    "USGS 3DEP PA_17County_D24 lidar (2024), tile 17TNE588477"
+  ],
+  "note": "Hand-built hero: the Mellon Institute, 4400 Fifth Ave (Janssen & Cocken, 1931-37), CMU's Mellon College of Science. A hollow trapezoidal Indiana limestone block on a granite platform over a sloping site, ringed by 62 monolithic unfluted Ionic columns (16 Fifth Ave, 17 Bellefield, 17 Dithridge, 12 alley) in front of a dark ashlar loggia wall, with an attic storey, quarry-tile roof, four terra-cotta light courts split by the spine and connecting wings, and rooftop plant and ducts. Lidar-verified massing (iou 0.983, roof median 0.115 m), facades from Street View and Google 3D, fixed after an independent review. The OSM building:part relation 20147694 (same outline) is hidden. SIGN_1 (the carved architrave inscription) wants the signs.json style font roman, effect carved at integration."
+}

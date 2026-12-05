@@ -141,7 +141,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Welch House | way/27591484 | lidar | 14.0 | 14.0 |  | 1 |
 | West Wing | way/27591351 | lidar | 18.1 | 18.1 |  | 1 |
 | Zupanic Family STEM Center | way/879491687 | lidar (steps) | 22.3 | 22.3 |  | 4 |
-| — | relation/20147694 | lidar (steps) | 37.0 | 37.0 |  | 2 |
 | — | way/1001793197 | lidar | 3.8 | 3.8 |  | 1 |
 | — | way/1363617687 | lidar | 14.7 | 14.7 | -5.1 | 1 |
 | — | way/1363617688 | lidar | 15.2 | 15.2 | -5.6 | 1 |
@@ -413,6 +412,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 
 ## Hand-built models
 
+- Mellon Institute: `models/mellon_institute.glb` (hero `mellon_institute`: {"iou": 0.9827, "roofMedian": 0.115, "tris": 31332, "calls": 14, "kb": 777.3})
 - Porter Hall: `models/porter_hall.glb` (hero `porter_hall`: {"iou": 0.8691, "roofMedian": 0.113, "tris": 26578, "calls": 11, "kb": 718.3, "iouWaiver": "lidar-only cells are Baker Hall's taller block east of the shared party wall (u 68.35; the OSM outline overlaps it by 8 m), ANSYS Hall and tree crowns (north service yard, the court between Porter's east wing and Baker); Porter-only IoU ~0.99 (src/iou_cells.py), model-only cells 0"})
 - Scaife Hall: `models/scaife_hall.glb` (hero `scaife_hall`: {"iou": 0.9582, "roofMedian": 0.07, "tris": 6944, "calls": 14, "kb": 241.9})
 - Hamerschlag Hall: `models/hamerschlag_hall.glb` (hero `hamerschlag_hall`: {"iou": 0.9484, "roofMedian": 0.118, "tris": 28335, "calls": 15, "kb": 745.3, "iouWaiver": "neighbours in the 6 m buffer: Scott Hall pavilion + bridge, ANSYS Hall deck, Roberts Hall link, site stairs (src/iou_cells.py; endorsed in REVIEW.md)"})

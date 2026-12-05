@@ -1696,6 +1696,76 @@
    "id": "t967",
    "r": 2.9,
    "note": "hero clash with mudge_house (auto --fix): crown-graze: solid geometry 0.6 m into the 4.4 m crown (nearest 3.7 m from the trunk, at 4-11 m); crown shrunk"
+  },
+  {
+   "id": "t4082",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 4.9 m into the 4.9 m crown (nearest 0.1 m from the trunk, at 1-4 m)"
+  },
+  {
+   "id": "t4090",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.6 m into the 1.7 m crown (nearest 0.0 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t4094",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 3.8 m into the 3.9 m crown (nearest 0.1 m from the trunk, at 1-4 m)"
+  },
+  {
+   "id": "t4096",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 4.3 m into the 4.4 m crown (nearest 0.1 m from the trunk, at 1-3 m)"
+  },
+  {
+   "id": "t4099",
+   "r": 2.0,
+   "note": "hero clash with mellon_institute (auto --fix): crown-deep: solid geometry 2.4 m into the 5.2 m crown (nearest 2.8 m from the trunk, at 1-4 m); crown shrunk"
+  },
+  {
+   "id": "t4109",
+   "r": 2.1,
+   "note": "hero clash with mellon_institute (auto --fix): crown-deep: solid geometry 2.4 m into the 5.4 m crown (nearest 2.9 m from the trunk, at 2-4 m); crown shrunk"
+  },
+  {
+   "id": "t4141",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.12 m trunk radius below the fork; crown-deep: solid geometry 1.0 m into the 1.3 m crown (nearest 0.3 m from the trunk, at 3-10 m)"
+  },
+  {
+   "id": "t4148",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 2.1 m into the 2.1 m crown (nearest 0.0 m from the trunk, at 3-5 m)"
+  },
+  {
+   "id": "t4149",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 2.4 m into the 2.5 m crown (nearest 0.0 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t4150",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 4-5 m)"
+  },
+  {
+   "id": "t4153",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 5.1 m into the 5.2 m crown (nearest 0.0 m from the trunk, at 1-6 m)"
+  },
+  {
+   "id": "t4154",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.0 m from the trunk, at 4-5 m)"
+  },
+  {
+   "id": "t4157",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.8 m into the 2.8 m crown (nearest 0.0 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t4161",
+   "remove": true,
+   "note": "hero clash with mellon_institute (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.50 m trunk radius below the fork"
   }
  ]
 }

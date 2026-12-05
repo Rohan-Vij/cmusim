@@ -1,0 +1,97 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mellon_institute.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\mellon_institute.glb",
+ "inputKb": 1559.7,
+ "kb": 777.3,
+ "meshes": 8,
+ "primitives": 14,
+ "tris": 31332,
+ "materials": 14,
+ "materialNames": [
+  "MAT_CopperPatina",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Granite",
+  "MAT_Joint",
+  "MAT_Limestone",
+  "MAT_LimestoneDark",
+  "MAT_MetalGrey",
+  "MAT_QuarryTile",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneRed",
+  "MAT_TerraCotta",
+  "MAT_Void",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 106,
+  "meshes": 45,
+  "primitives": 155,
+  "tris": 31332,
+  "materials": 14
+ },
+ "proxies": {
+  "COLLIDER_MELLON_INSTITUTE": {
+   "role": "collider",
+   "tris": 15089,
+   "primitives": 1
+  },
+  "SHADOW_MELLON_INSTITUTE": {
+   "role": "shadow",
+   "tris": 836,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "MELLON INSTITUTE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "(Carnegie Mellon sign panel, wording not legible)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 96,
+  "punched": 1392
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 31332,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 14,
+   "was": 14,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 31332,
+   "was": 31332,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_MELLON_INSTITUTE",
+   "value": 836,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_MELLON_INSTITUTE",
+   "value": 15089,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

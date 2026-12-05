@@ -1,0 +1,111 @@
+{
+ "slug": "mellon_institute",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\mellon_institute.blend",
+ "collection": "MELLON_INSTITUTE",
+ "children": [
+  "MELLON_INSTITUTE_MASSING",
+  "MELLON_INSTITUTE_FACADE_S",
+  "MELLON_INSTITUTE_FACADE_E",
+  "MELLON_INSTITUTE_FACADE_N",
+  "MELLON_INSTITUTE_FACADE_W",
+  "MELLON_INSTITUTE_WINDOW_DETAIL",
+  "MELLON_INSTITUTE_STONE_DETAIL",
+  "MELLON_INSTITUTE_DOOR_DETAIL",
+  "MELLON_INSTITUTE_COURTS_DETAIL",
+  "MELLON_INSTITUTE_SIGN_DETAIL"
+ ],
+ "objects": 108,
+ "meshObjects": 108,
+ "triangles": 31356,
+ "materials": 15,
+ "materialNames": [
+  "MAT_CopperPatina",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Granite",
+  "MAT_Joint",
+  "MAT_Limestone",
+  "MAT_LimestoneDark",
+  "MAT_MetalGrey",
+  "MAT_QuarryTile",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneRed",
+  "MAT_SignPanel",
+  "MAT_TerraCotta",
+  "MAT_Void",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_MELLON_INSTITUTE": {
+   "name": "SHADOW_MELLON_INSTITUTE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 836,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 836,
+   "ok": true
+  },
+  "COLLIDER_MELLON_INSTITUTE": {
+   "name": "COLLIDER_MELLON_INSTITUTE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 108,
+   "usedObjects": 108,
+   "boxedObjects": 0,
+   "parts": 1805,
+   "reliefParts": 351,
+   "droppedFaces": 720,
+   "trisAfterRelief": 29520,
+   "smallObjects": "upper decimated",
+   "planarTris": 29520,
+   "partSteps": [],
+   "walkZoneTris": 609,
+   "upperTris": 14480,
+   "walkZoneM": 4.5,
+   "tris": 15089,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 31356,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "MELLON_INSTITUTE_MASSING",
+   "ok": true
+  },
+  "SHADOW_MELLON_INSTITUTE": {
+   "value": 836,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_MELLON_INSTITUTE": {
+   "value": 15089,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
