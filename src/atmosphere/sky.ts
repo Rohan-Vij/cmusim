@@ -17,6 +17,8 @@
  *   Sun, moon, stars, cirrus, haze, sunset colours and lightning stay per pixel.
  * - 'aerial' (high): live while on foot; baked while the camera is above AERIAL_ON (local y, m),
  *   with hysteresis, and a progressive pre-bake from AERIAL_PREBAKE so the switch never stalls.
+ * - 'cinema' (the video-only tier): the live dome patched by src/atmosphere/cinemaClouds.ts (setSkyCinema, from the
+ *   cinema chunk): volumetric clouds and soft cirrus. Until the patch arrives it renders as 'live'.
  * The dome program has two variants: baked-only (low / medium share it) and live with the baked
  * path behind a uniform branch (high / ultra share it), so neither weather nor flying compiles
  * anything. The bake program compiles in the loader's warm-up frame at every preset.
@@ -451,6 +453,9 @@ function setSkyLowRes(low: boolean) {
   for (const m of domeMeshes) { m.geometry.dispose(); m.geometry = domeGeometry(low); }
 }
 
+/** the cinema tier's dome: a fragment patch and its extra uniforms (setSkyCinema) */
+let cinema: { patch: (fragment: string) => string; uniforms: Record<string, THREE.IUniform> } | null = null;
+
 /** Dome program variant: baked-only (no march; one program for low and medium) or live (+ baked by uniform). */
 function domeDefines(): Record<string, number> {
   return skyClouds === 'baked'
@@ -459,11 +464,20 @@ function domeDefines(): Record<string, number> {
 }
 function applyDefines() {
   const d = domeDefines(), key = JSON.stringify(d);
+  const fs = skyClouds === 'cinema' && cinema ? cinema.patch(fragment) : fragment;
   for (const m of domes) {
-    if (JSON.stringify(m.defines) === key) continue;
+    if (JSON.stringify(m.defines) === key && m.fragmentShader === fs) continue;
+    if (cinema) Object.assign(m.uniforms, cinema.uniforms);
     m.defines = d;
+    m.fragmentShader = fs;
     m.needsUpdate = true;
   }
+}
+
+/** The cinema chunk's dome (src/atmosphere/cinemaClouds.ts): used while the clouds are 'cinema'. */
+export function setSkyCinema(patch: (fragment: string) => string, uniforms: Record<string, THREE.IUniform>) {
+  cinema = { patch, uniforms };
+  applyDefines();
 }
 
 /** Set the live cloud march (steps 1..32, light taps 1..3) on every sky dome; recompiles the sky once if it is live. */

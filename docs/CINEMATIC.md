@@ -272,6 +272,32 @@ node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut verti
 - Hero buildings stream at full detail around the camera. Before each frame the page waits until no stream-in
   is pending (`HeroManager.whenIdle()`), and after every cut it renders one throw-away frame.
 
+### The cinema tier
+
+`quality: "cinema"` (in `shots.json` `defaults.quality`, `--quality cinema`, or `/?cinematic&quality=cinema`) is a
+render tier for the video only (`src/render/cinema.ts`, its own chunk; the game's `low`…`ultra` never load it). Content
+is ultra's; on top of it:
+
+- **Sky**: volumetric clouds (`src/atmosphere/cinemaClouds.ts`): cumulus with flat bases and domed, billowed tops
+  (each cloud's height follows its distance in from the footprint's edge, so small ones are low mounds and big ones
+  towers, never slabs or spires),
+  lit by a light march with multiple scattering (dark bases, silver linings), true parallax as the camera moves, the
+  same footprints as the clouds' ground shadows; softer, streaked cirrus.
+- **Reflections**: a probe at the camera, rendered every frame from the real scene (sky, clouds, sun disc, buildings,
+  trees), is what glass, windows, metals, puddles and wet paving reflect, with Fresnel. Glazing reflects as coated
+  architectural glass (F0 0.22) over a dimmer interior, and smooth glass and metal show a sun glint: the sun's energy
+  spread over a lobe of about 0.6° (panel waviness), shadowed, bright enough to bloom. Metals are recognised by
+  material name (aluminium, steel, zinc, mullions, bronze, metal roofs) or, on hero buildings, by their modelled
+  per-vertex metalness, and shade as smoother metal, so they catch the sun.
+- **Surfaces**: faint weathering on facades and paving (broad mottle, rain streaks, roughness variation).
+- **Shadows and AO**: 4096² cascades and 32 GTAO samples.
+- **Sub-frames**: each captured frame is 8 renders averaged, each with a sub-pixel jitter and the sun moved across
+  its 0.53° disc: antialiasing on top of the supersampling, penumbrae that are sharp at contact and widen with
+  distance, and the clouds' sampling grain averaged away. Everything is recomputed inside the frame, so a frame is still
+  a pure function of t.
+
+The preview (`?cinematic&quality=cinema`) shows the sky, reflections and surfaces but renders one sub-frame.
+
 `encode.mjs` writes these files (encode a folder again with `node scripts/cinematic/encode.mjs <frames dir> [--webm]`):
 
 | File | Settings |
@@ -313,5 +339,7 @@ the dev server.
 - These are private fields, written duck-typed. If one is renamed, frames still render but are less
   reproducible. `Atmosphere.setSimTime(ms)` is used if it is ever added.
 - `low`/`medium` bake the cloud panorama progressively, and `high` does too above 80 m, so cloud detail there
-  depends on history. `ultra` (the render preset) marches clouds live and is exact. The capture also seeds
+  depends on history. `ultra` and `cinema` march clouds live and are exact. `cinema`'s sub-frames, its shadow-only
+  pre-pass and its reflection probe are all redone inside each frame (the probe's cube is drawn without the previous
+  probe), so nothing carries over between frames. The capture also seeds
   `Math.random`, which covers rain and snow particles.

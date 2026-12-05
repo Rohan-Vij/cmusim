@@ -321,6 +321,14 @@ Rendering
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
+- `src/render/cinema.ts`: the video-only `cinema` tier's look, its own chunk, imported only when the pipeline is asked
+  for 'cinema' (`?quality=cinema`, or the cinematic capture's quality). It patches the sky (`setSkyCinema`, with
+  `src/atmosphere/cinemaClouds.ts`) and the materials (CM_DETAIL 3 through `cmCinema` in `src/render/materials.ts`:
+  weathering on facades and hard landscape, metals by material name or hero per-vertex metalness, coated glazing, a
+  shadowed sun glint on smooth glass and metal), renders a reflection probe at the camera every
+  frame (a cube of the real scene, PMREM at the environment's size) that is the specular IBL of smooth and metallic
+  surfaces, and, with `pipeline.accumulate` on (the capture), averages `CINEMA.samples` sub-frames per render, each with
+  a sub-pixel projection jitter and the sun moved across its disc (true penumbrae), all recomputed inside the frame.
 - `src/render/text.ts`: sign text, its own chunk (`src/main.ts` fetches it alongside the data and passes it to
   `buildLandscape`; `loadModels` imports it too). One shared canvas atlas and one alpha-tested material (one program) for the
   wording on landscape signs (`text` on sign-like objects; one merged mesh per 64 m cell and size class, named
@@ -344,6 +352,11 @@ Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`
   'aerial' (high) above 80 m, the dome samples a 2048 × 512 cloud panorama the same march refreshes a band of
   rows per frame (two panoramas, cross-faded and shifted by wind drift); sun, moon, stars, haze and lightning stay
   per pixel. `cloudStats()`, `rebakeClouds()` (called on instant weather switches). `src/atmosphere/scatter.ts`: single scattering.
+- `src/atmosphere/cinemaClouds.ts`: the cinema tier's dome patch (in the cinema chunk): volumetric clouds (the 2D noise
+  footprint as a hull with a flat base and a domed top whose height follows the distance in from the footprint's edge,
+  displaced by a 128³ Perlin-Worley texture and eroded by a 32³
+  Worley one, both built on the CPU; a light march, multiple-scattering octaves and a two-lobe phase), jittered per
+  sub-frame (`uCineSeed`), and softer cirrus.
 - `src/atmosphere/astro.ts`: sun and moon positions. `src/atmosphere/weather.ts`: presets and Open-Meteo sync.
 - `src/atmosphere/precip.ts`: rain and snow. `src/atmosphere/lightning.ts`: strikes.
 - `src/atmosphere/noise.ts`: cloud noise texture, generated off the main thread by `src/atmosphere/noise.worker.ts`.
@@ -652,7 +665,9 @@ These hold in any merge order. New APIs are called duck-typed (`(x as {foo?: () 
 module compiles whether or not the module it talks to has landed.
 
 **C1 Quality.** Presets are `low | medium | high | ultra`. `ultra` is the old `high` and is opt-in; it is never a
-default. `RenderPipeline` dispatches `window` event `'cmusim:quality'` with `detail {quality, settings}` on
+default. `cinema` (`?quality=cinema`, `setQuality('cinema')`) is a tier over `ultra` for the offline video: content is
+told `quality: 'ultra'` (with `tier: 'cinema'` in the event), and only the pipeline, the sky and the materials read the
+`CINEMA` settings (`src/render/quality.ts`; the look itself is `src/render/cinema.ts`). `RenderPipeline` dispatches `window` event `'cmusim:quality'` with `detail {quality, settings}` on
 construction, on `setQuality()` and whenever it hears `'cmusim:quality-request'`. `defaultQuality()` returns
 the active preset. Modules keep their own tables and read `T[q] ?? T.high`. A module built before the pipeline
 announces dispatches `'cmusim:quality-request'` (the `onQuality(fn)` helper in `src/landscape/util.ts` does this).
@@ -783,7 +798,9 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
   `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
   `shading` (the compiled `#define CM_DETAIL` tier: 0 low, lean texture noise, no bumps, cheap IBL; 1 medium; 2 high /
-  ultra, full procedural), `skyClouds` (`'baked'` low / medium, `'aerial'` high, `'live'` ultra; see `src/atmosphere/sky.ts`).
+  ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium, `'aerial'` high,
+  `'live'` ultra, `'cinema'`; see `src/atmosphere/sky.ts`), `samples` (cinema sub-frames). `CINEMA` is the cinema tier's
+  settings (ultra with 4096² cascades, 32 AO samples, a 512² IBL).
   `RenderPipeline.setQuality(q)` and `override({...})` change them. Content modules keep their own tables
   (tree/plant density, grass radius, hero distances) keyed by preset.
 - **Events.** `'cmusim:quality'` `{quality, settings}`, `'cmusim:quality-request'`,

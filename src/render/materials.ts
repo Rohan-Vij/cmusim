@@ -195,9 +195,22 @@ export const finalizedMaterials = new Set<THREE.Material>();
  *                tap for rough surfaces
  *   1 (medium) : reduced. Texture-tap noise, a few fine terms, bump only on hard surfaces and facades
  *   2 (high / ultra): full shading, unchanged
+ *   3 (cinema) : full, plus cmCinema.surface (weathering; set by the cinema chunk, src/render/cinema.ts)
  * Weather never changes it (wet / puddle / snow are uniform branches), only quality does.
  */
-export type ShadingDetail = 0 | 1 | 2;
+export type ShadingDetail = 0 | 1 | 2 | 3;
+
+/**
+ * GLSL the cinema chunk adds (each behind #if CM_DETAIL >= 3; part of every program key once set): pars after
+ * CM_FRAG_PARS, surface after the kind block, ibl after the IBL scaling; uniforms join every finalized material's.
+ */
+export const cmCinema = { pars: '', surface: '', ibl: '', uniforms: (_m: THREE.Material): Record<string, THREE.IUniform> => ({}) };
+
+/** Install the cinema GLSL (src/render/cinema.ts) and recompile the tier-3 materials compiled without it. */
+export function setCinemaSurface(glsl: Omit<typeof cmCinema, 'uniforms'>, uniforms: typeof cmCinema.uniforms) {
+  Object.assign(cmCinema, glsl, { uniforms });
+  for (const m of finalizedMaterials) if (m.defines?.CM_DETAIL === 3) m.needsUpdate = true;
+}
 export const detailForQuality = (q: string): ShadingDetail => (isQuality(q) ? QUALITY[q].shading : 2);
 
 let shadingDetail: ShadingDetail = 2;
@@ -221,7 +234,7 @@ export function trackShadingDetail<T extends THREE.Material>(mat: T): T {
  * Recompiles each program once (a quality switch); a no-op when the tier is unchanged.
  */
 export function setShadingDetail(d: ShadingDetail): ShadingDetail {
-  const v = (d <= 0 ? 0 : d >= 2 ? 2 : 1) as ShadingDetail;
+  const v = (d <= 0 ? 0 : d >= 3 ? 3 : d >= 2 ? 2 : 1) as ShadingDetail;
   if (v === shadingDetail) return v;
   shadingDetail = v;
   for (const set of [finalizedMaterials, detailMaterials]) {
@@ -240,7 +253,7 @@ if (typeof window !== 'undefined') {
     const d = (e as CustomEvent<{ quality?: string; settings?: { shading?: number } }>).detail;
     const q = d?.quality ?? (e as unknown as { quality?: string }).quality;
     const tier = d?.settings?.shading; // the preset's field, so pipeline.override({ shading }) works too
-    if (tier === 0 || tier === 1 || tier === 2) setShadingDetail(tier);
+    if (tier === 0 || tier === 1 || tier === 2 || tier === 3) setShadingDetail(tier);
     else if (q) setShadingDetail(detailForQuality(q));
   });
 }
@@ -321,23 +334,23 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
   const prevSrc = prev === THREE.Material.prototype.onBeforeCompile ? '' : prev.toString();
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevSrc) prev.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, envUniforms, renderUniforms, mat.userData.uniforms ?? {});
+    Object.assign(shader.uniforms, envUniforms, renderUniforms, cmCinema.uniforms(mat), mat.userData.uniforms ?? {});
     let vs = shader.vertexShader;
     vs = inject(vs, '#include <common>', CM_VERT_PARS);
     vs = inject(vs, '#include <project_vertex>', CM_PROJECT_VERTEX, 'replace');
     shader.vertexShader = vs;
 
     let fs = shader.fragmentShader;
-    fs = inject(fs, '#include <common>', CM_FRAG_PARS);
-    fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + CM_ARCH_LIGHT + CM_WEATHER);
+    fs = inject(fs, '#include <common>', CM_FRAG_PARS + cmCinema.pars);
+    fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + cmCinema.surface + CM_ARCH_LIGHT + CM_WEATHER);
     fs = inject(fs, '#include <emissivemap_fragment>', CM_EMIT);
     fs = inject(fs, '#include <lights_physical_fragment>', CM_SPECULAR);
-    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE, 'replace');
+    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + cmCinema.ibl, 'replace');
     shader.fragmentShader = fs;
   };
   // the key never changes after finalizing (CM_DETAIL is a define, so three keys it itself): build it once
   let key: string | undefined;
-  mat.customProgramCacheKey = () => (key ??= `${prevKey()}|cm:${kind}|${prevSrc.length}`);
+  mat.customProgramCacheKey = () => (key ??= `${prevKey()}|cm:${kind}|${prevSrc.length}`) + (cmCinema.surface ? '|cine' : '');
   mat.needsUpdate = true;
   return mat;
 }

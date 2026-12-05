@@ -14,7 +14,7 @@ import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
 import { finalizedMaterials, finalizeMaterial, renderUniforms } from './materials';
-import { defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings } from './quality';
+import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
 import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
 
@@ -51,6 +51,10 @@ export { SHADOW_PROXY_LAYER };
  * (scene, shadow depth, post passes; optionally other presets) so nothing compiles afterwards.
  * Scene changes (contract C4): window 'cmusim:scene-changed' rescans shadow policy and lamps (and redraws the
  * atlas), except when only hero LOD0 levels streamed in / out and they hold nothing either scan acts on.
+ *
+ * Cinema (the video-only tier, ?quality=cinema or setQuality('cinema')): quality stays 'ultra' (what content builds
+ * for), the settings are CINEMA, and the cinema chunk (./cinema, loaded on demand) patches the sky and the materials;
+ * with `accumulate` on (the cinematic capture sets it) render() averages CINEMA.samples jittered sub-frames.
  */
 export interface PipelineOptions {
   renderer: THREE.WebGLRenderer;
@@ -214,6 +218,12 @@ export class RenderPipeline {
   readonly gpu: string;
   readonly gpuQuality: Quality;
   quality: Quality;
+  /** the cinema tier is on (quality is then 'ultra') */
+  cinema = false;
+  /** cinema: render() averages jittered sub-frames (set by the cinematic capture) */
+  accumulate = false;
+  private cinemaFx: { render(): boolean } | null = null;
+  private cinemaReady: Promise<void> | null = null;
   /** the preset last announced via 'cmusim:quality' (what content modules should build for) */
   contentQuality: Quality;
   settings: QualitySettings;
@@ -241,9 +251,12 @@ export class RenderPipeline {
 
     this.gpu = rendererString(r.getContext());
     this.gpuQuality = gpuTier(this.gpu);
-    this.quality = opts.quality ?? defaultQuality(new URLSearchParams(location.search), this.gpu);
+    const params = new URLSearchParams(location.search);
+    this.quality = opts.quality ?? defaultQuality(params, this.gpu);
+    this.cinema = !opts.quality && params.get('quality') === 'cinema';
+    if (this.cinema) void this.loadCinema();
     this.contentQuality = this.quality;
-    this.settings = { ...QUALITY[this.quality] };
+    this.settings = { ...this.preset() };
     setActiveQuality(this.quality);
     this.sky = new SkyEnvironment(r, this.settings.envSize);
     this.policy = new ShadowPolicy(this.scene, this.camera, this.sun);
@@ -290,7 +303,24 @@ export class RenderPipeline {
   private announce() {
     this.contentQuality = this.quality;
     setActiveQuality(this.quality);
-    dispatchEvent(new CustomEvent('cmusim:quality', { detail: { quality: this.quality, settings: { ...this.settings } } }));
+    dispatchEvent(new CustomEvent('cmusim:quality', { detail: { quality: this.quality, tier: this.tier, settings: { ...this.settings } } }));
+  }
+
+  /** the active tier: the preset, or 'cinema' */
+  get tier(): Tier { return this.cinema ? 'cinema' : this.quality; }
+
+  private preset(): QualitySettings { return this.cinema ? CINEMA : QUALITY[this.quality]; }
+
+  /** fetch the cinema chunk once and install its sky, surface terms and sub-frame renderer */
+  private loadCinema(): Promise<void> {
+    return (this.cinemaReady ??= import('./cinema').then((m) => {
+      this.cinemaFx = m.installCinema({
+        renderer: this.renderer, scene: this.scene, camera: this.camera, sun: this.sun, chain: () => this.chain,
+        once: () => this.renderOnce(), active: () => this.cinema && this.postEnabled, envSize: () => this.settings.envSize,
+        samples: () => (this.cinema && this.accumulate && this.postEnabled ? this.settings.samples ?? 1 : 1),
+        lit: () => this.switches.shadows && this.switches.shadowUpdate && this.sun.intensity > 0.01,
+      });
+    }).catch((e) => { console.warn('[pipeline] cinema chunk failed to load: ultra look instead', e); }));
   }
 
   /** the active post chain's composer */
@@ -324,14 +354,17 @@ export class RenderPipeline {
    * post chain compile while the current one keeps rendering; the promise resolves once swapped.
    * A newer call supersedes a pending one.
    */
-  async setQuality(q: Quality): Promise<void> {
-    if (!isQuality(q)) throw new Error(`unknown quality ${q} (low | medium | high | ultra)`);
+  async setQuality(tier: Tier): Promise<void> {
+    const cinema = tier === 'cinema', q = cinema ? 'ultra' : tier;
+    if (!isQuality(q)) throw new Error(`unknown quality ${q} (low | medium | high | ultra | cinema)`);
     const token = ++this.qToken;
     const t0 = performance.now();
-    const next = { ...QUALITY[q], ...this.overrides };
+    if (cinema) await this.loadCinema();
+    const next = { ...(cinema ? CINEMA : QUALITY[q]), ...this.overrides };
     await this.precompile(next);
     if (token !== this.qToken) return;
     this.quality = q;
+    this.cinema = cinema;
     this.settings = next;
     this.applyQuality();
     this.announce();
@@ -345,7 +378,7 @@ export class RenderPipeline {
    */
   override(o: Partial<QualitySettings> | null) {
     this.overrides = o ? { ...this.overrides, ...o } : {};
-    this.settings = { ...QUALITY[this.quality], ...this.overrides };
+    this.settings = { ...this.preset(), ...this.overrides };
     this.applyQuality();
     this.announce();
     return { quality: this.quality, overrides: { ...this.overrides } };
@@ -767,6 +800,11 @@ export class RenderPipeline {
   }
 
   render() {
+    if (!this.cinemaFx?.render()) this.renderOnce();
+  }
+
+  /** one pass of the scene and the post chain (render(); the cinema sub-frames call it once per sub-frame) */
+  private renderOnce() {
     const r = this.renderer;
     const clear = this.clearAtlasPending;
     const shLayers = this.sun.shadow.camera.layers;
@@ -816,6 +854,7 @@ export class RenderPipeline {
     try {
       await extrasReady;
       await cascadesReady;
+      if (this.cinema) await this.loadCinema();
       this.setupCascades();
       if (chainKey(this.settings) !== this.chain.key) this.applyQuality(); // built with the stand-ins
       this.policy.check();
@@ -831,7 +870,7 @@ export class RenderPipeline {
       }
       if (others.length) {
         this.quality = home;
-        this.settings = { ...QUALITY[home], ...this.overrides };
+        this.settings = { ...this.preset(), ...this.overrides };
         this.applyQuality();
         await this.warmCurrent();
       }

@@ -22,6 +22,11 @@ import { gpuTier, rendererString } from './gpuTier';
  * to have it fired again).
  */
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
+/**
+ * A pipeline tier: a preset, or 'cinema', the video-only tier (?quality=cinema, shots.json defaults.quality "cinema").
+ * Cinema is ultra's content (modules are told 'ultra') with CINEMA's settings and the look of src/render/cinema.ts.
+ */
+export type Tier = Quality | 'cinema';
 
 export const QUALITIES: readonly Quality[] = ['low', 'medium', 'high', 'ultra'];
 
@@ -59,14 +64,18 @@ export interface QualitySettings {
   shadowCasters?: 'all' | 'major';
   /**
    * compiled shading tier (`#define CM_DETAIL`, src/render/materials.ts): 0 lean (texture noise, no bumps,
-   * cheap IBL), 1 reduced, 2 full. Part of the preset, so a quality switch is the only recompile.
+   * cheap IBL), 1 reduced, 2 full, 3 full + the cinema surface terms. Part of the preset, so a quality switch is the
+   * only recompile.
    */
-  shading: 0 | 1 | 2;
+  shading: 0 | 1 | 2 | 3;
   /**
    * cloud layer (src/atmosphere/sky.ts): 'baked' samples a panorama the cloud march refreshes a few
-   * rows per frame, 'aerial' marches live per sky pixel but bakes while flying high, 'live' always marches
+   * rows per frame, 'aerial' marches live per sky pixel but bakes while flying high, 'live' always marches,
+   * 'cinema' marches the volumetric clouds of src/atmosphere/cinemaClouds.ts
    */
-  skyClouds: 'baked' | 'aerial' | 'live';
+  skyClouds: 'baked' | 'aerial' | 'live' | 'cinema';
+  /** cinema: jittered sub-frames averaged per captured frame (src/render/cinema.ts; default 1) */
+  samples?: number;
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
@@ -90,6 +99,14 @@ const SHADOW_CADENCE: Record<Quality, Pick<QualitySettings, 'shadowInterval' | '
   ultra: { shadowInterval: 1, shadowFarInterval: 1, shadowPad: 0, shadowCasters: 'all' },
 };
 for (const q of QUALITIES) Object.assign(QUALITY[q], SHADOW_CADENCE[q]);
+
+/**
+ * The cinema tier (offline video only, never a default): ultra plus 4096² cascades with a tighter PCF (the sub-frames'
+ * sun-disc jitter makes the penumbra), 32 GTAO samples, a 512² IBL, the cinema shading (3) and sky, and 8 sub-frames.
+ */
+export const CINEMA: QualitySettings = {
+  ...QUALITY.ultra, shadowMap: 4096, shadowRadius: 1.5, aoSamples: 32, envSize: 512, shading: 3, skyClouds: 'cinema', samples: 8,
+};
 
 export function isQuality(q: unknown): q is Quality {
   return typeof q === 'string' && (QUALITIES as readonly string[]).includes(q);
@@ -128,6 +145,7 @@ export function defaultQuality(params: URLSearchParams, gpu?: string): Quality {
   if (active) return active;
   const q = params.get('quality');
   if (isQuality(q)) return q;
+  if (q === 'cinema') return 'ultra';
   // a phone or tablet (a coarse primary pointer, no mouse or trackpad): 'low' whatever the GPU string says (browsers
   // mask or genericise it, and a tablet's fill rate can't take 'medium' at its native size either)
   if (globalThis.matchMedia?.('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) return 'low';

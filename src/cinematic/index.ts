@@ -243,8 +243,10 @@ export class Cinematic {
     const d = this.director;
     if (o.json) d.load(o.json, o.cut ?? 'main');
     else d.setCut(o.cut ?? d.cut.name);
-    const pipe = this.api.pipeline as { quality: string; setQuality(q: string): Promise<void> };
-    if (o.quality && pipe.quality !== o.quality) await pipe.setQuality(o.quality);
+    // 'cinema' is a tier over ultra (src/render/cinema.ts): pipe.tier names it, and the capture averages its sub-frames
+    const pipe = this.api.pipeline as { quality: string; tier?: string; accumulate?: boolean; setQuality(q: string): Promise<void> };
+    if (o.quality && (pipe.tier ?? pipe.quality) !== o.quality) await pipe.setQuality(o.quality);
+    pipe.accumulate = true;
     const scale = o.scale ?? 1, ssaa = o.ssaa ?? 1;
     const w = Math.round(d.cut.width * scale), h = Math.round(d.cut.height * scale);
     this.layout(w, h, ssaa);
@@ -256,7 +258,7 @@ export class Cinematic {
     this.lastCaptured = -2;
     const c = this.api.renderer.domElement;
     return {
-      cut: d.cut.name, frames: d.cut.frames, fps: d.cut.fps, width: w, height: h, duration: d.cut.duration, quality: pipe.quality,
+      cut: d.cut.name, frames: d.cut.frames, fps: d.cut.fps, width: w, height: h, duration: d.cut.duration, quality: pipe.tier ?? pipe.quality,
       renderSize: [c.width, c.height],
       shots: d.cut.entries.map((e) => ({ id: e.shot.id, start: e.start, dur: e.dur, from: e.from, placeholder: e.shot.placeholder })),
       warnings: d.list.warnings,
