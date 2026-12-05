@@ -1,0 +1,13 @@
+{
+  "area": "sei_plaza",
+  "title": "Software Engineering Institute: the US flag on the Fifth Ave plaza",
+  "boundary": [[-357.0, 189.0], [-347.0, 189.0], [-347.0, 199.0], [-357.0, 199.0]],
+  "references": [
+    "USGS 3DEP 2024 lidar: pole top / truck returns at z 28.27-28.28 at (-351.72, 193.96) and (-352.03, 193.82); flag returns just NE (blender/reference/sei/NOTES.md, Flagpole)",
+    "Google Street View, Fifth Ave, Dec 2024: one tapered aluminium pole with a ball finial on a low concrete plinth, US flag only"
+  ],
+  "notes": "Only the SEI flagpole for now (19.2 m over grade 9.1; a 60 ft class pole, so a 6 x 10 ft flag). The plaza paving, pergola and steps east of the SEI are not landscaped yet.",
+  "objects": [
+    {"id": "sei_flagpole", "type": "flagpole", "x": -351.9, "y": 193.85, "heading": 0, "height": 19.2, "flag": "us", "size": [3.05, 0, 1.6]}
+  ]
+}
