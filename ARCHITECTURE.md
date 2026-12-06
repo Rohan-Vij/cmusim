@@ -26,6 +26,8 @@ data/overrides.json     → public/models/*.glb                                 
   Campus walk corrections (OSM ways' widths, materials, shapes, removals, added walks and aprons, stairs and ramps
   outside the landscaped areas): `data/campus_paths.json`.
   Steam plumes (stack positions) go in `data/plumes.json` (read by `src/landscape/plume.ts`).
+  The railway in Junction Hollow (track centre lines, the Schenley Tunnel's south portal, level crossings) goes in
+  `data/railway.json`.
   Bridge lighting (the Pausch Bridge's LED screen) goes in `data/bridge_lights.json`; deck ends that land on a hero
   (a deck stub, a facade) are placed in `data/bridge_joins.json`.
   Parking lots (which lots get cars, their stall layout, occupancy, measured rows, garage roof decks): `data/parking.json`.
@@ -35,7 +37,9 @@ data/overrides.json     → public/models/*.glb                                 
   `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
   final trees), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
   cuts the `streets.json` kerbs inside the deck footprints; `build_ground.py` already draws no kerb, and so no sidewalk
-  band, across a carriageway where it runs onto a bridge) and `pipeline/build_parking.py` (last: it reads the final
+  band, across a carriageway where it runs onto a bridge), `pipeline/build_railway.py` (after the bridges: heights from
+  the terrain, level crossings from the `streets.json` roads, the decks over the line from `bridges.json`) and
+  `pipeline/build_parking.py` (last: it reads the final
   trees, landscape, ground and streets; it writes the stall lines as the generated spec
   `data/landscape/parking_lots.json` and re-runs `pipeline/build_landscape.py` when that changes). Shared modules:
   `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
@@ -45,8 +49,8 @@ data/overrides.json     → public/models/*.glb                                 
   `pipeline/landscape_context.py` (landscaping context packs and lat/lon ↔ local conversion).
   Outputs: `public/data/meta.json`, `public/data/terrain.bin`, `public/data/buildings.json`,
   `public/data/ground.json`, `public/data/streets.json`, `public/data/trees.json`,
-  `public/data/landscape.json`, `public/data/bridges.json`, `public/data/canopy.json`, `public/data/parked_cars.json`,
-  plus `data/qa_report.md`. Generated files are
+  `public/data/landscape.json`, `public/data/bridges.json`, `public/data/railway.json`, `public/data/canopy.json`,
+  `public/data/parked_cars.json`, plus `data/qa_report.md`. Generated files are
   committed only by the step that owns them (see "Integration checklist").
 - **Runtime** (`src/`) builds the scene from those files. Each module owns one kind of content and talks to
   the others through `src/env.ts`, `window` events and `userData` flags (the frozen contracts below).
@@ -78,7 +82,7 @@ degrees CCW from east. `alt` in URLs is metres above the ground.
 ## Runtime module map
 
 Shell and data
-- `src/main.ts`: boot order (data → terrain → landscape → bridges → models → buildings → collider → shader
+- `src/main.ts`: boot order (data → terrain → landscape → bridges → railway → models → buildings → collider → shader
   compile), render loop, `window.cmusim`.
 - `src/data.ts`: types for `public/data/*` and the loaders (terrain heights from `public/data/terrain.u16d.bin`,
   written by `scripts/quantize-terrain.mjs`; `public/data/terrain.bin` is the float fallback).
@@ -180,6 +184,16 @@ Terrain, buildings, models
   and onto the ANSYS walkway); an edge end is clipped where the way leaves the terrain grid, and a ground end whose
   approach never comes up to the deck (stairs the sim does not model) is `closed` by a barrier. The join audit is
   `scripts/bridge-joins.mjs` (data, `npm run check:bridges`) and `scripts/bridge-joins.browser.mjs` (in the app).
+- `src/railway.ts`: the railway from `public/data/railway.json`, its own chunk (`src/main.ts` imports it alongside the
+  data; it fetches its own file): ballast (crest, tie band, shoulders draped to the terrain) and track (ties every
+  0.5 m, rails with head, web and foot at the gauge, timber panels flush with the heads in a level crossing, a
+  turnout's long ties where a branch runs within reach of its parent) as 64 m tile meshes (`railway:ballast:i,j`, draw
+  class `far`; `railway:track:i,j`, `detail`; none casts a shadow), and the Schenley Tunnel's south portal
+  (`railway:portal`, one mesh that casts): a coursed stone headwall with a projecting ring of voussoirs and a coping, a
+  lined bore `depth` m long whose vertex colours (and the track's inside it) fade to black, and a black cap. The
+  terrain over the bore is raised by the `schenley_portal_*` patches in `data/terrain_patches.json`, and the one-cell
+  step up to it inside the opening is cut out of the ground by `setGroundHoles()` (`src/groundcover.ts`). The headwall
+  is a box collider proxy (source `'railway'`) that also closes the opening: the bore is not walkable.
 - `src/bridgeLights.ts`: the Randy Pausch Memorial Bridge's LED lighting. Its spec is `data/bridge_lights.json`, keyed
   by OSM id, which `pipeline/build_bridges.py` copies into the deck as `lights` (`--lights-only` re-attaches it without
   the lidar). `screen` is the south rail's aluminium screen (side, `from` / `to` m along the path, `bottom` / `top` m
@@ -220,7 +234,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   The distances come only from edges that really draw a boundary (the feature's class on exactly one side), and out
   to `G_CRISP` (1.1 m pixel footprint) flat slot colours with that exact edge replace the filtered colour map, so walk
   and lawn edges stay straight and sharp in the middle distance and from the air at every preset. Grass tufts next
-  to paving shrink to stay inside the lawn (`gEdgeM`).
+  to paving shrink to stay inside the lawn (`gEdgeM`). `setGroundHoles()` cuts up to `GROUND_HOLES` boxes out of the
+  terrain below a height (a uniform array, so no recompile): the railway's tunnel opening.
 - `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`).
@@ -728,7 +743,7 @@ points on any `Object3D`). Nothing scans the scene on a timer.
 
 **C6 Names and measures.** Keep the existing top-level names, because `cmusim.layers()` / `setLayer()`
 attribution matches on them: `terrain`, `buildings`, `model:<osm id>`, `objects`, `streets`, `plants`,
-`trees`, `grass-ring`, `SkyDome`, `Precipitation`, `bridges`, `stress`, `race`. Wrap every load or build step in
+`trees`, `grass-ring`, `SkyDome`, `Precipitation`, `bridges`, `railway`, `stress`, `race`. Wrap every load or build step in
 `performance.measure('cm:<step>')`.
 
 ## Hero buildings
@@ -816,7 +831,7 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   `src/heroes/proxies.ts` holds LOD0 merging, the warm stand-ins and proxy extraction; the manager imports it lazily
   (its own chunk).
 - `ColliderSet` (`src/physics/colliders.ts`): one `MeshBVH` per source (`'procedural'`, `'landscape'`,
-  `'bridges'`, `'model:<osm>'`). API: `add(id, meshes, {sync?})`, `remove(id)`, `has(id)`,
+  `'bridges'`, `'railway'`, `'model:<osm>'`). API: `add(id, meshes, {sync?})`, `remove(id)`, `has(id)`,
   `raycastFirst(ray, side, near, far, filter?)`, `shapecast(callbacks)`, `ready`. BVHs are built in
   `src/physics/bvhWorker.ts` when Workers exist. Mesh flags: `userData.collider === false` never collides, and
   `'proxy'` replaces the other meshes of its source. The player only needs the `Collider` shape
@@ -918,7 +933,7 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 2. Hero buildings load through `loadModels` (`src/models.ts`) into the hero manager, with the resolved start
    pose. Each hero root is named `model:<osm id>`.
 3. `buildCollider` (`src/player.ts`) fills a `ColliderSet`: one body per source (`procedural`, `landscape`,
-   `bridges`, `model:<osm>`), assigned to `player.collider`.
+   `bridges`, `railway`, `model:<osm>`), assigned to `player.collider`.
 4. `lightHeroBuilding` (`src/render/archLighting.ts`) runs per hero, uses `building.lighting`, and its anchor
    carries `userData.lightPoints`.
 5. `LampRegistry` and `ShadowPolicy` rescan on `'cmusim:scene-changed'`. Every late add or remove dispatches it.
@@ -935,6 +950,9 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
     `public/data/bridges.json` (and the kerb cut in `streets.json`) reads the terrain, ground, streets and landscape at
     the deck ends: after `build_ground.py`, or a terrain or landscape change near a bridge, rerun
     `uv run python build_bridges.py` and `npm run check:bridges`.
+    `public/data/railway.json` reads the terrain, `streets.json` and `bridges.json`: after a terrain change in Junction
+    Hollow (the `schenley_portal_*` patches included) or a change to `data/railway.json`, rerun
+    `uv run python build_railway.py`.
 11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
     only with a built-in server (`src/app/buildMode.ts`) or, in dev and local builds, `?server=`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
     in the loop, `cmusim.teleport()` calls `social.teleported()`, and `cmusim.avatar` / `cmusim.net` / `cmusim.players`

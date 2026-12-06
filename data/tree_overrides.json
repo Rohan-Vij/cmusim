@@ -1826,6 +1826,36 @@
    "id": "t4162",
    "remove": true,
    "note": "hero clash with sei (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; trunk-in-wall: solid geometry within the 0.15 m trunk radius below the fork; crown-deep: solid geometry 2.2 m into the 2.2 m crown (nearest 0.1 m from the trunk, at 6-25 m)"
+  },
+  {
+   "id": "t8",
+   "remove": true,
+   "note": "not a tree on the line: a 3 m lidar return 1 m from the CSX track centre beside Boundary St (data/railway.json); the bed is clear along Boundary St in the Mar 2025 Street View"
+  },
+  {
+   "id": "t21",
+   "remove": true,
+   "note": "not a tree on the line: as t8, 0.6 m from the CSX track centre beside Boundary St (data/railway.json)"
+  },
+  {
+   "id": "t343",
+   "remove": true,
+   "note": "not a tree: a narrow 7 m return 0.7 m from the CSX track centre just south of the Boundary St level crossing (data/railway.json), most likely the crossing signal mast"
+  },
+  {
+   "id": "t1668",
+   "remove": true,
+   "note": "not a tree: a narrow 7 m return 0.5 m from the CSX track centre at the CP East Schenley switch (data/railway.json), a signal or pole"
+  },
+  {
+   "id": "t1410",
+   "remove": true,
+   "note": "not a tree: a 13 m return 1.2 m from track 2 at the OSM signal of CP East Schenley (-332, -488) (data/railway.json)"
+  },
+  {
+   "id": "t1586",
+   "remove": true,
+   "note": "not a tree: a narrow 25 m return 1.7 m from track 2 under the Schenley Bridge deck (26 m up): a pier or the deck edge (data/railway.json)"
   }
  ]
 }

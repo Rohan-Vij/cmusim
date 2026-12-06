@@ -9,6 +9,7 @@ import build_canopy
 import build_ground
 import build_landscape
 import build_parking
+import build_railway
 import build_terrain
 import build_trees
 import fetch_lidar
@@ -30,6 +31,7 @@ def main():
         print("landscape validation errors (see above)")
     build_canopy.main()  # reads the final trees.json
     build_bridges.main(terrain)  # reads the painted ground (ground + landscape) at the deck ends; trims streets.json kerbs
+    build_railway.main(terrain)  # reads the terrain, the streets.json roads (level crossings) and bridges.json (decks over the line)
     build_parking.main()  # reads the final trees, landscape, ground and streets
     meta = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),

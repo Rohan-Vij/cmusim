@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MeshBVH, type ExtendedTriangle, type ShapecastIntersection } from 'three-mesh-bvh';
 
 /**
- * ColliderSet: one MeshBVH per collision source ('procedural', 'landscape', 'bridges', 'model:<osm>'),
+ * ColliderSet: one MeshBVH per collision source ('procedural', 'landscape', 'bridges', 'railway', 'model:<osm>'),
  * queried in turn with AABB rejection. Adding or removing a hero rebuilds only that hero's body.
  *
  * Bodies are built from indexed geometry with bulk typed-array copies (quantized attributes are
@@ -110,6 +110,7 @@ export function sourceIdOf(mesh: THREE.Object3D): string {
     if (o.name.startsWith('model:')) return o.name;
     if (o.name === 'buildings' && (o as THREE.Mesh).isMesh) return 'procedural';
     if (o.name === 'bridges') return 'bridges';
+    if (o.name === 'railway') return 'railway';
     if (o.name.startsWith('stress')) return o.name;
   }
   return 'landscape';

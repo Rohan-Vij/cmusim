@@ -657,10 +657,31 @@ vec3 gSeasonal(vec3 c, vec2 p, float natural, float canopy, float detail) {
 
 export interface GroundMaterialOptions { map: GroundMap }
 
+/**
+ * Holes in the terrain: boxes (local frame) where the ground is not drawn below a height, for a bore through the
+ * heightfield (src/railway.ts: the Schenley Tunnel's opening, where the terrain steps from the cut floor up to the
+ * hill over the bore inside the portal's headwall). A heightfield can't overhang, so the step is cut away inside the
+ * opening and the railway's lining and floor stand in for it. Two vec4 per hole: (cx, cy, dx, dy) = a point on the
+ * hole's axis and the unit axis; (u0, u1, half, zTop) = the span along the axis from that point, the half width
+ * across it, and the height (local z) under which the ground is cut. Fixed size: no recompile on change.
+ */
+export const GROUND_HOLES = 2;
+const holeUniform = {
+  value: Array.from({ length: GROUND_HOLES * 2 }, (_, k) => (k % 2 ? new THREE.Vector4(0, -1, 0, -1e9) : new THREE.Vector4(0, 0, 1, 0))),
+};
+export interface GroundHole { x: number; y: number; dx: number; dy: number; u0: number; u1: number; half: number; zTop: number }
+export function setGroundHoles(holes: GroundHole[]) {
+  for (let k = 0; k < GROUND_HOLES; k++) {
+    const h = holes[k];
+    holeUniform.value[2 * k].set(h ? h.x : 0, h ? h.y : 0, h ? h.dx : 1, h ? h.dy : 0);
+    holeUniform.value[2 * k + 1].set(h ? h.u0 : 0, h ? h.u1 : -1, h ? h.half : 0, h ? h.zTop : -1e9);
+  }
+}
+
 /** Terrain material: class map + procedural detail. Passed through finalizeMaterial(…, 'ground'). */
 export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
-  const uniforms = { ...map.uniforms(), uLsSeason: seasonUniforms.uLsSeason, uLsTime: envUniforms.uTime };
+  const uniforms = { ...map.uniforms(), uLsSeason: seasonUniforms.uLsSeason, uLsTime: envUniforms.uTime, uGHole: holeUniform };
   mat.userData.groundUniforms = uniforms;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -668,7 +689,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
       .replace('#include <common>', '#include <common>\nvarying vec3 vGW;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vGW;\n${GLSL_NOISE}\n${GLSL_GROUND_DECL}\n${GLSL_PATTERNS}\nfloat gRough; float gH;`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vGW;\nuniform vec4 uGHole[${GROUND_HOLES * 2}];\n${GLSL_NOISE}\n${GLSL_GROUND_DECL}\n${GLSL_PATTERNS}\nfloat gRough; float gH;`)
       .replace('#include <map_fragment>', /* glsl */ `
         {
           vec2 lp = vec2(vGW.x, -vGW.z);
@@ -795,9 +816,16 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
         #endif
           // runs after the render pipeline's ground block: keep glossy classes (water) glossy
           if (gRough < 0.5) roughnessFactor = min(roughnessFactor, gRough);
+        }
+        // terrain holes (setGroundHoles), after every derivative this shader takes
+        for (int k = 0; k < ${GROUND_HOLES}; k++) {
+          vec4 ha = uGHole[2 * k], hb = uGHole[2 * k + 1];
+          vec2 hr = vec2(vGW.x, -vGW.z) - ha.xy;
+          float hu = dot(hr, ha.zw), hv = abs(ha.z * hr.y - ha.w * hr.x);
+          if (hu > hb.x && hu < hb.y && hv < hb.z && vGW.y < hb.w) discard;
         }`);
   };
-  mat.customProgramCacheKey = () => 'cmusim-ground-v2';
+  mat.customProgramCacheKey = () => 'cmusim-ground-v3';
   return finalizeMaterial(mat, 'ground');
 }
 

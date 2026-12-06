@@ -1,0 +1,62 @@
+{
+  "_doc": "Hand-authored railway: the P&W Subdivision (CSX, leased by the Allegheny Valley Railroad) in the Junction Hollow cut west of the Tepper Quad, the south portal of the Schenley Tunnel, and the Boundary Street level crossing. pipeline/build_railway.py turns it into public/data/railway.json (stations with heights from the app's terrain), drawn by src/railway.ts. Local frame: x east, y north (m); z is the terrain's frame (NAVD88 - 272 m). Track paths are OSM centre lines (way ids in `osm`) copied from the 2026 OSM extract (the pipeline's OSM query does not fetch railway ways), except where `edits` says otherwise; the pipeline runs a centripetal Catmull-Rom spline through them. A track with `branch` starts at a switch on that track: where it runs within `shared` m of it, the branch draws rails only and the other track's ties are lengthened under it (a turnout's long ties). The portal and the crossing are measured from the 2024 lidar and checked on Street View (sources below); see ARCHITECTURE.md (src/railway.ts).",
+  "gauge": 1.435,
+  "tracks": [
+    {
+      "id": "main",
+      "name": "P&W Subdivision, main track (CSX)",
+      "osm": ["way/11653664 (tunnel, first 30 m)", "way/55103487", "way/207910562", "way/292849476"],
+      "edits": "The portal node is moved from the OSM tunnel end (-109.16, 38.73) to the middle of the opening the 2024 lidar sees (-107.5, 41.5): rail-level returns reach y 41.3 over x -111..-104 and the cut floor is centred on x -107.2 at y 37-39. The first point is 30 m into the tunnel along the OSM tunnel way.",
+      "path": [
+        [-111.97, 71.16], [-107.5, 41.5], [-107.1, 16.36], [-107.09, -7.91], [-108.69, -42.45], [-109.16, -47.1],
+        [-110.16, -56.93], [-114.49, -71.59], [-118.14, -91.65], [-127.81, -136.19], [-140.06, -177.32], [-155.1, -214.57],
+        [-178.55, -261.77], [-202.45, -304.38], [-228.05, -347.91], [-266.73, -399.47], [-282.88, -428.83], [-310.89, -464.08],
+        [-334.55, -498.53], [-348.21, -524.37], [-357.77, -550.21], [-362.77, -573.78], [-365.05, -616.4], [-364.14, -657.66],
+        [-351.86, -801.38], [-340.94, -944.19]
+      ]
+    },
+    {
+      "id": "track2",
+      "name": "P&W Subdivision, track 2 (Allegheny Valley Railroad)",
+      "osm": ["way/55103485"],
+      "branch": "main",
+      "shared": 3.6,
+      "path": [
+        [-266.73, -399.47], [-293.51, -436.33], [-309.06, -454.09], [-335.01, -490.37], [-350.94, -515.75], [-358.67, -535.25],
+        [-365.05, -561.55], [-368.24, -587.84], [-370.06, -613.23], [-369.61, -636.8], [-363.25, -722.59], [-358.69, -784.14],
+        [-345.95, -940.12]
+      ]
+    }
+  ],
+  "portal": {
+    "id": "schenley_tunnel_south",
+    "name": "Schenley Tunnel, south portal",
+    "osm": "way/11653664",
+    "track": "main",
+    "face": [-107.5, 41.5],
+    "toward": [-112.88, 77.18],
+    "width": 5.6,
+    "jamb": 2.3,
+    "ring": 0.7,
+    "wallHalf": 6.0,
+    "aboveRing": 0.5,
+    "coping": 0.3,
+    "thick": 3.0,
+    "depth": 30,
+    "material": "stone",
+    "source": "Street View from the Boundary St crossing looking north (Mar 2025, fov 15): rock-faced coursed sandstone ashlar headwall, a semicircular arch of radial voussoirs on short vertical jambs, two to three courses and a coping above the ring, earth and brush slopes against both flanks, no wing walls, no lettering or date stone visible (a small plate on a post right of the opening and a conduit along the ring are left out). Opening scaled from the rails at the mouth: about 5.6 m wide, 2.3 m jambs, 5.1 m from the ballast to the crown. Face position: 2024 lidar rail-level returns end at y 41.3 (x -111..-104); the ground above the portal (Filmore St's south sidewalk, chain-link fence, earlier an iron picket fence) is at z -7.3. The DEM smears the face into a slope from y 35 to 41: data/terrain_patches.json (schenley_portal_*) puts the floor back in front of the face and the cover over the bore."
+  },
+  "crossings": [
+    {
+      "id": "boundary_street",
+      "name": "Boundary Street (S Neville St) under the Forbes Avenue bridge",
+      "osm": "node/693545105",
+      "fra": "145690F",
+      "road": 315436625,
+      "at": [-110.16, -56.93],
+      "surface": "timber",
+      "source": "Street View under the Forbes Ave bridge (Mar 2025): the road crosses the single track on a long diagonal on timber crossing panels. Not drawn: the crossing signals (a mast with a crossbuck and a pair of flashers between the track and the road north of the crossing is seen; a second mast south of it and the gate arms of OSM's crossing:barrier=full are not resolved in the imagery)."
+    }
+  ],
+  "notes": "Single track from the portal through the cut, under the Forbes Avenue bridge (deck 16 m up, the bridges.json piers stand clear of the bed) and the Boundary St crossing, then along Boundary St past the Collaborative Innovation Center to the switch at CP East Schenley (-266.7, -399.5), and double track (CSX track 1, AVR track 2) under the Schenley Bridge to the south edge of the map (top-down imagery shows the two tracks through Panther Hollow). The cut's sides are earth and rock slopes under brush and trees (no retaining walls along the open cut). Left out: the abandoned and disused spurs (way/375596575-79: no rails seen under the canopy), signals and the signal bungalow by the crossing, mileposts, crossbuck lettering, the chain-link fence above the portal (west_tcs_field's area)."
+}
