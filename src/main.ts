@@ -41,6 +41,9 @@ const signTextPromise = import('./render/text')
   .catch((e) => { console.warn('sign text failed to load', e); return undefined; });
 // bridge decks (their joins, abutments and paint) are their own chunk, fetched alongside the data too
 const bridgesModule = import('./bridges');
+// the railway in Junction Hollow and the Schenley Tunnel's portal (src/railway.ts): own chunk, its data fetched by it
+const railwayModule = import('./railway');
+const railwayData = railwayModule.then((m) => m.loadRailway()).catch((e) => { console.warn('railway failed to load', e); return null; });
 // the start pose (?place= / ?x= … over places.json's spawn): also decides which heroes load LOD0 eagerly
 const startPromise = placesPromise.then((places) => resolveStart(places, new URLSearchParams(location.search)));
 // the player's character, camera rig and multiplayer (own chunks), and the optional name prompt on the loader
@@ -174,6 +177,9 @@ async function main() {
   const bridges = (await bridgesModule).buildBridges(data.bridges, terrain);
   scene.add(bridges.group);
   load.lap('bridges');
+  const railway = (await railwayModule).buildRailway(await railwayData, terrain);
+  scene.add(railway.group);
+  load.lap('railway');
   if (data.bridges.length) boot.log('bridges', `${data.bridges.length} decks | ${data.bridges.filter((b) => b.name).map((b) => b.name).filter((n, i, a) => a.indexOf(n) === i).join(', ')}`);
   const species = new Set(data.trees.map((tr) => tr.species).filter(Boolean)).size;
   boot.log('trees', `**${fmt(data.trees.length)}** placed | ${species ? `${species} species named | ` : ''}season: ${seasonLabel(env.time)}`);
@@ -224,7 +230,7 @@ async function main() {
   const modelMeshes: THREE.Mesh[] = [];
   for (const m of models) m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelMeshes.push(o as THREE.Mesh); });
   await bridges.ready; // the Pausch Bridge's screen joins its deck (and collider) and its lights the group
-  player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders]);
+  player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders, ...railway.colliders]);
   load.lap('collider');
   boot.log('physics', 'collision mesh built | terrain following on');
   // Start pose: ?place=<name> (public/data/places.json viewpoints) or the default spawn — on the Cut beside
@@ -270,7 +276,7 @@ async function main() {
   await land.ready; // the low / medium tree chunk, so its meshes freeze and compile with the rest
   // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
   const modelRoots = models.map((m) => m.root);
-  const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, land.group, ...modelRoots]);
+  const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, railway.group, land.group, ...modelRoots]);
   load.lap('freeze');
 
   // compile every program now, for the real targets, so the first visible frame doesn't stall
