@@ -408,6 +408,12 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
         for piece in _lines(line.intersection(carriage_b)):
             if piece.length < 0.5:
                 continue
+            # OSM sometimes maps one crossing twice (two ways over the same nodes, e.g. Margaret Morrison St at
+            # Forbes): keep one crosswalk
+            twin = next((c for c in crosswalks if c["line"].hausdorff_distance(piece) < 0.6), None)
+            if twin is not None:
+                twin["width"], twin["signal"] = max(twin["width"], width), twin["signal"] or signal
+                continue
             crosswalks.append({"line": piece, "width": width, "style": style, "signal": signal})
     crosswalks = [c for c in _join_crossings(crosswalks) if c["line"].length >= 3.0]
     for c in crosswalks:
