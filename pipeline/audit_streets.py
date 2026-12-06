@@ -21,6 +21,11 @@ ramps), and classifies the problems it finds, with coordinates:
   walk_on_road        pedestrian paving painted inside the major carriageway (kerb to kerb)
   road_gap            ground inside the kerbs that is not painted as road (base ground or grass showing through)
   road_sliver         a sliver or notch of non-road ground between carriageway pieces (junction slivers)
+  tree_on_walk        a tree trunk (public/data/trees.json x, y) on pedestrian paving (pipeline/tree_trunks.py WALK)
+  tree_on_road        a tree trunk on the carriageway (painted road, the kerbed carriageway, a crosswalk) or parking
+  tree_on_steps       a tree trunk on a stair or ramp
+  tree_at_door        a tree trunk within tree_trunks.DOOR_CLEAR m of an OSM entrance
+                      (tree_trunks.py moves these in build_landscape.py; what is left is listed, with `trunk` / `added`)
 
   uv run python audit_streets.py                 # summary table; JSON list -> data/landscape/_context/audit_streets.json
   uv run python audit_streets.py --json <path>   # write the list elsewhere
@@ -397,12 +402,29 @@ def main():
             continue
         add("road_sliver", rp.x, rp.y, area=round(g.area, 1), on=cls)
 
+    # ---- tree trunks in the way
+    import tree_trunks
+    try:
+        trees = json.loads((data / "trees.json").read_text())["trees"]
+    except FileNotFoundError:
+        trees = []
+    site = tree_trunks.Site(G, L, S, buildings)
+    for t, c in zip(trees, site.top([(t["x"], t["y"]) for t in trees])):
+        why = site.blocked(t["x"], t["y"], c)
+        if why and t.get("trunk") != "grate" and clip.contains(Point(t["x"], t["y"])):
+            meta = {"id": t["id"], "on": c}
+            for k in ("added", "edited", "trunk"):
+                if t.get(k):
+                    meta[k] = t[k]
+            add(f"tree_{'at' if why == 'door' else 'on'}_{why}", t["x"], t["y"], **meta)
+
     if args.near:
         x0, y0, r = args.near
         items = [it for it in items if math.hypot(it["x"] - x0, it["y"] - y0) <= r]
     counts = Counter(it["cat"] for it in items)
     order = ["cw_end_unpaved", "cw_end_no_kerb", "cw_end_no_drop", "cw_end_no_tactile", "cw_overlap", "cw_skew",
-             "curb_across_cw", "walk_end_short", "walk_end_driveway", "walk_end_road", "walk_on_road", "road_gap", "road_sliver"]
+             "curb_across_cw", "walk_end_short", "walk_end_driveway", "walk_end_road", "walk_on_road", "road_gap", "road_sliver",
+             "tree_on_walk", "tree_on_road", "tree_on_steps", "tree_at_door"]
     print(f"{'category':22s} count")
     for k in order:
         print(f"{k:22s} {counts.get(k, 0):5d}")

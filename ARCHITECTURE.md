@@ -44,7 +44,8 @@ data/overrides.json     → public/models/*.glb                                 
   `data/landscape/parking_lots.json` and re-runs `pipeline/build_landscape.py` when that changes). Shared modules:
   `pipeline/config.py` (frame, paths; `CMUSIM_RAW` points a worktree at the main checkout's raw data),
   `pipeline/osm.py`, `pipeline/rasters.py`, `pipeline/sidewalks.py`, `pipeline/campus_paths.py`,
-  `pipeline/lidar_points.py`, `pipeline/roofs.py`. Downloads:
+  `pipeline/lidar_points.py`, `pipeline/roofs.py`, `pipeline/tree_trunks.py` (called by `build_landscape.py`: moves
+  trunks that stand on a walk, the road or a stair, see below). Downloads:
   `pipeline/fetch_osm.py`, `pipeline/fetch_lidar.py`. Tools: `pipeline/export_reference.py` (hero reference),
   `pipeline/landscape_context.py` (landscaping context packs and lat/lon ↔ local conversion).
   Outputs: `public/data/meta.json`, `public/data/terrain.bin`, `public/data/buildings.json`,
@@ -69,6 +70,11 @@ the whole buggy course (Schenley Dr bottoms out at y −705; `data/race/NOTES.md
 17TNE590477 (`fetch_lidar.py` downloads the tiles the AOI touches). AOI-dependent
 caches live in `data/raw/<AOI tag>/` (`config.RAW_AOI`), so checkouts on different AOIs share one `data/raw`.
 Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.json` (landscape specs refer to them).
+A lidar tree's x, y is the crown's highest point, not its trunk. After the spec edits `build_landscape.py` runs
+`pipeline/tree_trunks.py`, which moves a trunk standing on walk or road paving, a stair or ramp, or at a door to a tree
+grate in reach, the nearest unpaved ground (3 m, then 5 m) or a kerb tree pit (a `mulch` surface of area `tree_pits`),
+keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. `pipeline/audit_streets.py` lists
+the trunks still in the way.
 
 | Where | Axes |
 |---|---|

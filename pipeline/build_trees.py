@@ -6,6 +6,8 @@ CHM; crowns come from a marker watershed. The 2024 flight was leaf-off, so crown
 branch structure - good for positions and heights, crown radius is a slight underestimate.
 
 Each tree: {id, x, y, h (top above ground), r (crown radius), z (ground, local), kind}
+x, y is the crown's highest point; pipeline/tree_trunks.py (in build_landscape.py) moves the trunks that land on a walk,
+the road or a stair, so public/data/trees.json differs from <raw>/<AOI>/trees.json there (moved trees keep "top").
 kind: "deciduous" | "conifer" (conifer if the crown is tall and narrow).
 
 data/tree_overrides.json corrects classify_evergreen() by hand for trees outside every landscape spec area (trees

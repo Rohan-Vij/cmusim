@@ -91,6 +91,8 @@ Every field marked ? is optional; old specs stay valid.
 Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover. A generated kerb-ramp tactile
 pad (build_ground.py) that a spec paves over is added back on top as a surface of area "kerb_ramps" (lift_kerb_pads).
 Trees outside every spec area are corrected in data/tree_overrides.json (applied first; see build_trees.py).
+After the edits, trunks standing on paving, the road, a stair or at a door are moved by pipeline/tree_trunks.py (to a
+tree grate, unpaved ground or a kerb tree pit; the pits are added as "mulch" surfaces of area "tree_pits").
 Every output feature (surface, line, step, ramp, marking, crosswalk, object) carries its source `area`.
 Exit code 1 on validation errors (warnings don't fail).
 
@@ -974,6 +976,18 @@ def main(only=None, out_dir=None, raw_dir=None):
     if only is not None:
         print(f"check {only}: {'FAILED' if failed else 'ok'} (nothing written)")
         return not failed
+    # trunks from the crown top to the ground they stand on, now the final paving is known (pipeline/tree_trunks.py)
+    import tree_trunks
+    trees, pits, tc, left = tree_trunks.place(trees, merged, out_dir, buildings)
+    merged["surfaces"] += pits
+    if tc:
+        print(f"[tree_trunks] {tc['out_of_place']} trunks on paving, road, steps or at a door: {tc['soil']} moved to unpaved "
+              f"ground (+{tc['soil_far']} up to {tree_trunks.FAR_REACH:g} m), {tc['grate']} to a tree grate, {tc['pit']} to a "
+              f"kerb tree pit, {tc['left'] + tc['left_added'] + tc['left_edited']} left ({tc['left_added']} spec-added, "
+              f"{tc['left_edited']} spec-edited at the paving's edge)")
+        for it in left:
+            print(f"  left: {it['id']} at ({it['x']}, {it['y']}) on {it['on']}" +
+                  (f" ({it.get('added') or it.get('edited')})" if it.get("added") or it.get("edited") else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "landscape.json").write_text(json.dumps(merged, separators=(",", ":")))
     (out_dir / "trees.json").write_text(json.dumps({"source": "lidar CHM + landscape specs", "trees": trees}, separators=(",", ":")))
