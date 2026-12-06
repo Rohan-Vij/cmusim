@@ -115,6 +115,9 @@ Shell and data
   them (HUD, weather, race HUD and lobby, feedback, debug, perf, buggy prompts, the Fence palette); module CSS only
   places things. `--ui-mm-top` / `--ui-mm-side` give the minimap's footprint (bottom-left) so bottom and left UI stays
   clear of it. The loading / pause screen keeps its own terminal palette.
+- `src/app/staleChunks.ts`: imported second by `src/main.ts`. After a deploy, a tab opened on the previous build still asks
+  for that build's lazy chunks, which are gone; on Vite's `vite:preloadError` the page reloads once (a sessionStorage
+  stamp stops a second reload within a minute, so a chunk that is really missing still shows its error). Built sites only.
 - `src/app/buildMode.ts`: the build environment (`BUILD_ENV`: production | dev | local, `DEV_TOOLS`, `DEFAULT_SERVER`;
   `vite.config.ts` defines them from `VITE_CMUSIM_ENV` / `--mode prod|dev`). Imported first by `src/main.ts`: in production
   it drops the developer URL flags (`?bench`, `?stress`, `?debug`, `?cinematic`, `?server`...) before anything reads them
