@@ -6,6 +6,7 @@
     "27591320": {"path": [[415.0, -287.8], [411.6, -298.5]], "risers": 18, "why": "Long stair from the Mall-level walk down to Donner Ditch: 3-4 m west of OSM and 10.6 m long; 18 risers (OSM step_count, 3.0 m of lidar rise)"},
     "1002518749": {"path": [[421.0, -280.0], [415.0, -287.8]], "why": "connector to the corrected top of the Donner Ditch stair"},
     "27591322": {"path": [[411.6, -298.5], [408.9, -311.7], [405.9, -327.2], [406.0, -331.4]], "why": "walk past the Donner Ditch basketball court: 2.7 m west of OSM at y -312, 1.3 m at y -327"},
+    "265732982": {"path": [[438.8, 286.6], [440.1, 279.5], [453.26, 207.0]], "why": "stair down to Warwick Terrace: OSM runs it on to the road's centreline node; it ends at the north kerb (no sidewalk on that side)"},
     "1581787314": {"remove": true, "why": "traces the fence and planting ring of the Children's School playground behind Margaret Morrison; no paved walk there"},
     "1002088270": {"path": [[469.8, -382.9], [471.0, -386.0]], "why": "Scobell west stair, flight 1: 4-5 m east of OSM, separate from Skibo Dr with a bed between (Street View)"},
     "1002088271": {"path": [[471.0, -386.0], [471.6, -388.4]], "why": "Scobell west stair, landing 1 (moved east with the stair)"},
