@@ -87,6 +87,13 @@
       "mode": "max",
       "z": [-8.1587, 0.00298, -0.01978],
       "polygon": [[-112.38, 41.67], [-102.89, 43.11], [-107.82, 75.84], [-117.32, 74.4]]
+    },
+    {
+      "id": "tennis_courts_floor",
+      "note": "The tennis courts' playing surface (data/landscape/tennis_courts.json): the courts sit in a pit between ~4 m retaining walls at their north and south ends, which the 1 m DEM smears into banks over the courts; this holds the courts at the measured court plane out to the walls' centre lines, so the step falls inside the 2.4 m thick walls.",
+      "mode": "min",
+      "z": [16.896, -0.00988, 0.0032],
+      "polygon": [[256.08, -316.85], [301.80, -330.10], [322.90, -257.28], [277.18, -244.04]]
     }
   ]
 }

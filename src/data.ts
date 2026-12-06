@@ -92,6 +92,8 @@ export interface Surface {
 export interface LandLine {
   id: string; type: string; path: XY[]; height: number; width: number; closed: boolean;
   colour?: string; material?: string; cap?: boolean;
+  /** retaining_wall: absolute local z of its level top (else `height` over the highest ground along it) */
+  top?: number;
 }
 export type Handrails = 'left' | 'right' | 'both' | 'center' | 'all';
 export interface Steps {

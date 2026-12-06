@@ -21,6 +21,7 @@
     "morewood-lot": { "x": 160, "y": 112, "heading": 218, "pitch": -32, "alt": 32, "note": "32 m over the north-east corner of the Morewood Gardens lot, looking down its angled stall rows (parked cars, painted lines)" },
     "garage-roof": { "x": 437.6, "y": -115.3, "heading": 106, "pitch": -6, "alt": 8, "note": "on the East Campus Garage roof deck (27.5 m, about 8 m over the ground under it), in the north aisle looking east along the stall rows" },
     "soccer-field": { "x": 560, "y": -205, "heading": 146, "pitch": -6, "alt": 4, "note": "north end of the CMU soccer field east of Gesling, looking down the pitch" },
+    "tennis-courts": { "x": 289, "y": -262, "heading": 196, "pitch": -6, "alt": 0, "note": "the six tennis courts below the Cut, from the north courts' centre aisle looking south" },
     "sei-flag": { "x": -374, "y": 203, "heading": 112, "pitch": 22, "note": "Fifth Ave sidewalk at the SEI, looking up at the US flag" }
   },
   "bench": {

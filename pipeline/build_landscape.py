@@ -19,7 +19,9 @@ Every field marked ? is optional; old specs stay valid.
                 "seed"?: int}],              # vary the scatter deterministically
   "lines":    [{"id", "type": LINE_TYPES, "path": [[x,y],...], "height": m, "width": m, "closed"?: bool,
                 "colour"?: "#rrggbb", "material"?: "concrete"|"stone"|"brick"|"granite"|"wood"|"metal",
-                "cap"?: bool (coping on walls, default true for wall/seat_wall/retaining_wall/planter_edge)}],
+                "cap"?: bool (coping on walls, default true for wall/seat_wall/retaining_wall/planter_edge),
+                "top"?: local z (retaining_wall: a level top at this height instead of `height` over the highest
+                ground; for walls standing on a terrain step, where the ground under the line is half way up)}],
   "steps":    [{"id", "bottom": [[x,y],[x,y]], "top": [[x,y],[x,y]], "risers": n,
                 "zBottom"?: local z, "zTop"?: local z, "material"?: "concrete"|"stone"|"brick"|"granite",
                 "landings"?: [{"after": riser k, "depth": m}],   # flat landings inside the run
@@ -116,7 +118,8 @@ SURFACE_TYPES = {"lawn", "planting", "mulch", "pavers_light", "pavers_dark", "pa
                  "track", "wood_deck", "tactile", "dirt", "sand", "rubber", "flower_bed", "groundcover", "meadow"}
 PATTERNS = {"none", "slabs", "grid", "running_bond", "herringbone", "basketweave", "flagstone", "planks", "stripes"}
 LINE_TYPES = {"hedge", "wall", "seat_wall", "retaining_wall", "fence", "railing", "handrail", "curb", "planter_edge",
-              "bollard_row", "chainlink_fence", "picket_fence", "guardrail", "jersey_barrier", "lawn_edge", "rope_fence"}
+              "bollard_row", "chainlink_fence", "picket_fence", "guardrail", "jersey_barrier", "lawn_edge", "rope_fence",
+              "tennis_net"}
 OBJECT_TYPES = {
     # seating / tables
     "bench", "bench_backless", "table", "chair", "cafe_set", "picnic_table", "umbrella",
@@ -473,6 +476,11 @@ def validate(spec, buildings, rep, roads=None):
                 item["material"] = l["material"]
         if "cap" in l:
             item["cap"] = bool(l["cap"])
+        if "top" in l:
+            if l["type"] != "retaining_wall":
+                rep.err(f"{ctx}: 'top' is for retaining_wall only")
+            else:
+                item["top"] = _r(float(l["top"]))
         out["lines"].append(item)
 
     # ---------------------------------------------------------------- steps + ramps

@@ -105,7 +105,11 @@ function hedgeGeometry(l: LandLine, ground: Ground): THREE.BufferGeometry {
 
 // ---------------------------------------------------------------------------- chain link
 let chainTex: THREE.Texture | null = null;
-function chainlinkMaterial() {
+/**
+ * `alphaTest` 0.5 for fences (the mesh thins away with distance, as real chain link does); a tennis net uses a low
+ * cut-off so its finer, denser mesh still reads as a dark band from across the courts
+ */
+function chainlinkMaterial(alphaTest = 0.5) {
   if (!chainTex) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 64;
@@ -121,28 +125,37 @@ function chainlinkMaterial() {
     chainTex.wrapS = chainTex.wrapT = THREE.RepeatWrapping;
     chainTex.anisotropy = 4;
   }
-  const mat = new THREE.MeshStandardMaterial({ color: '#a4a8ab', metalness: 0.5, roughness: 0.5, alphaMap: chainTex, alphaTest: 0.5, side: THREE.DoubleSide });
+  // the mesh's colour per fence (vertex colours: galvanised '#a4a8ab' unless the line gives one, e.g. black vinyl)
+  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, metalness: 0.5, roughness: 0.5, alphaMap: chainTex, alphaTest, side: THREE.DoubleSide });
   return finalizeMaterial(mat, 'hard');
 }
 
-/** chain-link panels into per-tile position/uv arrays (tile of each panel's midpoint) */
-function chainlinkPanels(path: XY[], h: number, ground: Ground, out: Map<string, { pos: number[]; uv: number[] }>) {
-  const pts = densify(path, 1.5);
+type Panels = Map<string, { pos: number[]; uv: number[]; col: number[] }>;
+/**
+ * chain-link panels into per-tile position/uv/colour arrays (tile of each panel's midpoint); `h` the top over the
+ * ground at a fraction u of the way along (a tennis net's sag), `cell` the mesh's diamond size (m)
+ */
+function chainlinkPanels(path: XY[], h: number | ((u: number) => number), ground: Ground, out: Panels, colour = '#a4a8ab', cell = 0.06, step = 1.5) {
+  const pts = densify(path, step);
   const cum = cumLen(pts);
-  const cell = 0.06;
+  const L = cum[cum.length - 1] || 1;
+  const top = typeof h === 'number' ? () => h : h;
+  const c = new THREE.Color(colour);
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
     const tk = tile((ax + bx) / 2, (ay + by) / 2).join(',');
     let t = out.get(tk);
-    if (!t) out.set(tk, (t = { pos: [], uv: [] }));
-    const { pos, uv } = t;
+    if (!t) out.set(tk, (t = { pos: [], uv: [], col: [] }));
+    const { pos, uv, col } = t;
     const za = ground(ax, ay), zb = ground(bx, by);
     const ua = cum[i] / cell, ub = cum[i + 1] / cell;
-    const quad = [[ax, za + 0.04, ay, ua, 0.04 / cell], [bx, zb + 0.04, by, ub, 0.04 / cell], [bx, zb + h, by, ub, h / cell], [ax, za + h, ay, ua, h / cell]];
+    const ha = top(cum[i] / L), hb = top(cum[i + 1] / L);
+    const quad = [[ax, za + 0.04, ay, ua, 0.04 / cell], [bx, zb + 0.04, by, ub, 0.04 / cell], [bx, zb + hb, by, ub, hb / cell], [ax, za + ha, ay, ua, ha / cell]];
     for (const k of [0, 1, 2, 0, 2, 3]) {
       const q = quad[k];
       pos.push(q[0], q[1], -q[2]);
       uv.push(q[3], q[4]);
+      col.push(c.r, c.g, c.b);
     }
   }
 }
@@ -172,7 +185,8 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
   const wallGeo: GeoBuilder = new TiledBuilder();
   const kit = new TiledKit();
   const hedges: THREE.BufferGeometry[] = [];
-  const chain = new Map<string, { pos: number[]; uv: number[] }>();
+  const chain: Panels = new Map();
+  const nets: Panels = new Map();
   const bollards: LandObject[] = [];
   for (const l of lines) {
     const path = l.closed ? [...l.path, l.path[0]] : l.path;
@@ -195,13 +209,21 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
       const dpath = densify(path, 2);
       // retaining walls: level top at the highest ground along each run + height
       const zs = dpath.map((p) => ground(p[0], p[1]));
+      // a retaining wall's foot goes down to the lower of the ground at its two faces (it stands on a step: the
+      // ground under its centre line can be half way up, which would leave the step showing under the wall)
+      const foot = t !== 'retaining_wall' ? zs : dpath.map((p, i) => {
+        const q = dpath[Math.min(i + 1, dpath.length - 1)], o = dpath[Math.max(i - 1, 0)];
+        const dx = q[0] - o[0], dy = q[1] - o[1], n = Math.hypot(dx, dy) || 1, w = l.width / 2;
+        const nx = -dy / n * w, ny = dx / n * w;
+        return Math.min(zs[i], ground(p[0] + nx, p[1] + ny), ground(p[0] - nx, p[1] - ny));
+      });
       for (let i = 0; i < dpath.length - 1; i++) {
         const [a, b] = [dpath[i], dpath[i + 1]];
         const za = zs[i], zb = zs[i + 1];
         let ta = za + l.height, tb = zb + l.height;
-        if (t === 'retaining_wall') { const top = Math.max(za, zb) + l.height; ta = tb = top; }
+        if (t === 'retaining_wall') { const top = l.top ?? Math.max(za, zb) + l.height; ta = tb = top; }
         const th = cap ? 0.06 : 0;
-        wallGeo.wallSegment(a, b, l.width, za - st.sink, zb - st.sink, ta - th, tb - th, c, i === 0 || i === dpath.length - 2);
+        wallGeo.wallSegment(a, b, l.width, foot[i] - st.sink, foot[i + 1] - st.sink, ta - th, tb - th, c, i === 0 || i === dpath.length - 2);
         if (cap) wallGeo.wallSegment(a, b, l.width + 0.06, ta - th, tb - th, ta, tb, capC, true);
       }
       continue;
@@ -237,7 +259,20 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
         for (const p of postsAlong(path, 3)) kit.bar(V3(p, ground(...p) - 0.2), V3(p, ground(...p) + h + 0.05), 0.04, c, 6);
         railLine(kit, path, ground, h, 0.021, c, 5);
         railLine(kit, path, ground, 0.05, 0.006, c, 3);
-        chainlinkPanels(path, h, ground, chain);
+        chainlinkPanels(path, h, ground, chain, colour);
+        break;
+      }
+      case 'tennis_net': {
+        // ITF: 1.07 m at the posts, 0.914 m at the centre strap; the path runs post to post. Black square mesh
+        // (the chain-link panels with a finer cell), a white headband over the top and the white centre strap.
+        const hp = h || 1.07, hc = 0.914;
+        const sag = (u: number) => hc + (hp - hc) * (2 * u - 1) ** 2;
+        chainlinkPanels(path, (u) => sag(u) - 0.05, ground, nets, colour ?? '#1b1d1f', 0.045, 0.5);
+        const pts = densify(path, 0.5), cum = cumLen(pts), L = cum[cum.length - 1] || 1;
+        kit.rail(pts.map((p, i) => V3(p, ground(...p) + sag(cum[i] / L) - 0.025)), 0.028, '#f2f2ee', 4);
+        const mid = along(path, cumLen(path), L / 2).p;
+        kit.bar(V3(mid, ground(...mid)), V3(mid, ground(...mid) + hc), 0.025, '#f2f2ee', 4);
+        for (const p of [path[0], path[path.length - 1]]) kit.bar(V3(p, ground(...p) - 0.1), V3(p, ground(...p) + hp + 0.03), 0.04, '#2a2d30', 8);
         break;
       }
       case 'guardrail': {
@@ -311,24 +346,26 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
       colliders.push(hm);
     }
   }
-  if (chain.size) {
-    const mat = chainlinkMaterial();
+  for (const [name, panelsByTile, alphaTest] of [['chainlink', chain, 0.5], ['net', nets, 0.12]] as const) {
+    if (!panelsByTile.size) continue;
+    const mat = chainlinkMaterial(alphaTest);
     const panels: THREE.Mesh[] = [];
-    for (const [k, { pos, uv }] of chain) {
+    for (const [k, { pos, uv, col }] of panelsByTile) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       g.computeVertexNormals();
       g.computeBoundingSphere();
       const cm = new THREE.Mesh(g, mat);
       cm.castShadow = true;
       cm.userData.shadowCascade = 'near';
-      cm.name = `lines:chainlink:${k}`;
+      cm.name = `lines:${name}:${k}`;
       cm.userData.tile = k.split(',').map(Number);
       panels.push(freeze(cm, false));
       colliders.push(cm);
     }
-    meshes.push(...lodByTile('lines:chainlink', panels, 'detail'));
+    meshes.push(...lodByTile(`lines:${name}`, panels, 'detail'));
   }
   measureStep('lines', t0);
   return { meshes, colliders, bollards };

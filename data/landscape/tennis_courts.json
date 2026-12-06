@@ -1,0 +1,2778 @@
+{
+  "area": "tennis_courts",
+  "title": "CMU tennis courts (six lit hard courts in two rows of three between the Cohon Center and Margaret Morrison, sunk ~4 m below the Cut and the Margaret Morrison lot; divider windscreen, east walk with benches)",
+  "boundary": [
+    [
+      254.37,
+      -318.43
+    ],
+    [
+      308.54,
+      -334.13
+    ],
+    [
+      311.02,
+      -325.58
+    ],
+    [
+      307.37,
+      -324.52
+    ],
+    [
+      325.66,
+      -261.42
+    ],
+    [
+      329.31,
+      -262.48
+    ],
+    [
+      330.73,
+      -257.58
+    ],
+    [
+      276.55,
+      -241.88
+    ]
+  ],
+  "references": [
+    "Google Maps satellite top-down (2026 Airbus/Maxar) at 110 m and 45 m: court colours (dark grey-green inside the doubles lines, bright green surround), line layout, nets, player-bench pairs on the west side of each court at the net, light masts at the corners and mid-sides",
+    "Google 3D obliques from the SSW (16), NNE (196), WNW (106) and ESE (286), 45 m up: concrete retaining walls at both ends (~4 m) with chain link on top, west chain-link fence on the lawn, divider windscreen between the rows, east walk and tree row",
+    "Street View Nov 2017 on the east walk (pano at ~(317,-285), headings 15/90/195/220/265/286/330), at its south end (~(304,-318), heading 16) and at the top of the north stair (~(324,-261), headings 196/205): black vinyl chain link ~3.7 m with a mid rail, dark grey divider windscreen with 'Carnegie Mellon University / TARTANS' shield logos, double gate at the divider with trash + recycling inside, slatted metal benches and disc-top lamps on the walk, planting bed with a row of small trees, galvanised light poles with 4-6 floods",
+    "OSM pitch ways 27574560, 982146590-982146594 (6 courts, 10.7-10.9 x 23.6-23.7 m, long axis 73.84 deg CCW from east) and the OSM enclosure (grass-tagged) a = -36.9..37.0, b = -24.0..23.6 in the court frame",
+    "USGS 2024 lidar DEM/DSM: court floor z 12.9-13.3 (falls ~0.4 m to the east), end walls rising to 17.2-17.3 (Cut) and 17.0-18.5 (Margaret Morrison lot); light masts t59/t15/t1867/t1950/t1910/t1833 (13 m, low return density); divider and nets visible as ridges"
+  ],
+  "notes": "Court frame: origin (289.68,-287.12), a along the long axis (bearing 16.16), b across (bearing 106.16). Courts are ITF size (23.77 x 10.97, singles 8.23, service line 6.40 from the net) centred at a = +-18.4, b = 0, +-14.63 (fits the OSM pitches within 0.1 m); 6.4 m runback to the end walls, 3.9 m to the side fences, 3.66 m between courts. Lines 5 cm (baselines 10 cm), drawn inside the court dimensions. Surface colours from the top-down imagery: inner #4e6656, surround #3b7d56. Stand-ins (no renderer types): nets = thin dark wall 0.92 m with a white 0.985 m wall inside it as the headband; net posts = dark green bollards; windscreen = 3 cm dark grey wall beside the divider chain link; court lights = field_light at 10.5 m (the real heads are 4-6 floods on a short cross-arm, not a 12-lamp bank); disc-top walk lamps = lamp. Chain-link mesh is drawn silver by the renderer (the real fabric is black vinyl; colour only reaches posts and rails). The east double gate at the divider is left open (1.25 m leaves either side of a centre post) so a visitor can walk in. End walls are 2.4 m thick retaining walls (faces a = 36.7 / -36.8) so they hide the 1 m DEM's smeared slope; their heights are set per 4 m piece to finish level with the ground behind them. The DEM still ramps up in front of the north wall's middle (b -8..8 from a = 33) and ~0.5 m in front of both walls elsewhere: a terrain patch (mode min, z = 13.3 west .. 12.9 east) over the enclosure a -36.7..36.7 would flatten the court floor. Uncertain: Tartans logo positions (4 on the north face at the gaps between courts and at the ends; the south face was not seen); walk bench/lamp counts south of the middle gate; species of the bed's tree row (small, orange-red in Nov). The NW corner of the enclosure (court surround, north wall, fences, NW mast) lies north of y = -250 for x <= 290, i.e. inside the Cut box; the Cut's lawn9 covers that corner of the court and should be trimmed to the court edge. Not covered: the Margaret Morrison terrace east of the bed (flagstone patio with bistro tables), the north stair to the Cut (campus_paths osm159242088 has 2 risers; the lidar rise is ~4.2 m) and the south stair (campus_paths osm159242087, 28 risers).",
+  "surfaces": [
+    {
+      "id": "court_surround",
+      "type": "sports",
+      "pattern": "none",
+      "stripes": 0,
+      "colour": "#3b7d56",
+      "polygon": [
+        [
+          256.39,
+          -315.79
+        ],
+        [
+          302.1,
+          -329.04
+        ],
+        [
+          322.56,
+          -258.44
+        ],
+        [
+          276.84,
+          -245.19
+        ]
+      ]
+    },
+    {
+      "id": "court_n_west",
+      "type": "sports",
+      "pattern": "none",
+      "stripes": 0,
+      "colour": "#4e6656",
+      "polygon": [
+        [
+          272.17,
+          -275.27
+        ],
+        [
+          282.71,
+          -278.32
+        ],
+        [
+          289.33,
+          -255.49
+        ],
+        [
+          278.79,
+          -252.44
+        ]
+      ]
+    },
+    {
+      "id": "court_n_mid",
+      "type": "sports",
+      "pattern": "none",
+      "stripes": 0,
+      "colour": "#4e6656",
+      "polygon": [
+        [
+          286.23,
+          -279.34
+        ],
+        [
+          296.76,
+          -282.39
+        ],
+        [
+          303.38,
+          -259.56
+        ],
+        [
+          292.84,
+          -256.51
+        ]
+      ]
+    },
+    {
+      "id": "court_n_east",
+      "type": "sports",
+      "pattern": "none",
+      "stripes": 0,
+      "colour": "#4e6656",
+      "polygon": [
+        [
+          300.28,
+          -283.41
+        ],
+        [
+          310.81,
+          -286.46
+        ],
+        [
+          317.43,
+          -263.63
+        ],
+        [
+          306.89,
+          -260.58
+        ]
+      ]
+    },
+    {
+      "id": "court_s_west",
+      "type": "sports",
+      "pattern": "none",
+      "stripes": 0,
+      "colour": "#4e6656",
+      "polygon": [
+        [
+          261.93,
+          -310.61
+        ],
+        [
+          272.47,
+          -313.67
+        ],
+        [
+          279.08,
+          -290.84
+        ],
+        [
+          268.55,
+          -287.78
+        ]
+      ]
+    },
+    {
+      "id": "court_s_mid",
+      "type": "sports",
+      "pattern": "none",
+      "stripes": 0,
+      "colour": "#4e6656",
+      "polygon": [
+        [
+          275.98,
+          -314.68
+        ],
+        [
+          286.52,
+          -317.74
+        ],
+        [
+          293.13,
+          -294.91
+        ],
+        [
+          282.6,
+          -291.85
+        ]
+      ]
+    },
+    {
+      "id": "court_s_east",
+      "type": "sports",
+      "pattern": "none",
+      "stripes": 0,
+      "colour": "#4e6656",
+      "polygon": [
+        [
+          290.03,
+          -318.76
+        ],
+        [
+          300.57,
+          -321.81
+        ],
+        [
+          307.19,
+          -298.98
+        ],
+        [
+          296.65,
+          -295.93
+        ]
+      ]
+    },
+    {
+      "id": "east_walk",
+      "type": "concrete",
+      "unit": [
+        1.5,
+        3.7
+      ],
+      "angle": 73.8,
+      "polygon": [
+        [
+          303.77,
+          -323.48
+        ],
+        [
+          307.27,
+          -324.5
+        ],
+        [
+          325.53,
+          -261.49
+        ],
+        [
+          322.03,
+          -260.47
+        ]
+      ]
+    },
+    {
+      "id": "east_bed",
+      "type": "planting",
+      "density": 2,
+      "seed": 7,
+      "mix": {
+        "grass": 3,
+        "groundcover": 2,
+        "shrub": 1,
+        "fern": 1
+      },
+      "polygon": [
+        [
+          309.22,
+          -317.77
+        ],
+        [
+          312.77,
+          -318.8
+        ],
+        [
+          328.64,
+          -264.06
+        ],
+        [
+          325.09,
+          -263.03
+        ]
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "fence_west",
+      "type": "chainlink_fence",
+      "height": 3.66,
+      "width": 0.06,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          256.39,
+          -315.79
+        ],
+        [
+          276.84,
+          -245.19
+        ]
+      ]
+    },
+    {
+      "id": "fence_east_south",
+      "type": "chainlink_fence",
+      "height": 3.66,
+      "width": 0.06,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          302.1,
+          -329.04
+        ],
+        [
+          311.9,
+          -295.23
+        ]
+      ]
+    },
+    {
+      "id": "fence_east_north",
+      "type": "chainlink_fence",
+      "height": 3.66,
+      "width": 0.06,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          312.79,
+          -292.16
+        ],
+        [
+          322.56,
+          -258.44
+        ]
+      ]
+    },
+    {
+      "id": "fence_east_gate_post",
+      "type": "chainlink_fence",
+      "height": 3.66,
+      "width": 0.06,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          312.25,
+          -294.03
+        ],
+        [
+          312.44,
+          -293.36
+        ]
+      ]
+    },
+    {
+      "id": "divider_fence",
+      "type": "chainlink_fence",
+      "height": 3,
+      "width": 0.06,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          266.63,
+          -280.44
+        ],
+        [
+          312.35,
+          -293.69
+        ]
+      ]
+    },
+    {
+      "id": "divider_windscreen",
+      "type": "wall",
+      "height": 2.75,
+      "width": 0.03,
+      "colour": "#3b3e41",
+      "cap": false,
+      "path": [
+        [
+          266.74,
+          -280.42
+        ],
+        [
+          312.27,
+          -293.62
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_0",
+      "type": "retaining_wall",
+      "height": 0.65,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          276.89,
+          -243.96
+        ],
+        [
+          280.75,
+          -245.08
+        ]
+      ],
+      "top": 17.37
+    },
+    {
+      "id": "north_wall_fence_0",
+      "type": "chainlink_fence",
+      "height": 1.8,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          277.42,
+          -242.13
+        ],
+        [
+          281.28,
+          -243.25
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_1",
+      "type": "retaining_wall",
+      "height": 1.63,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          280.75,
+          -245.08
+        ],
+        [
+          284.61,
+          -246.19
+        ]
+      ],
+      "top": 17.38
+    },
+    {
+      "id": "north_wall_fence_1",
+      "type": "chainlink_fence",
+      "height": 1.79,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          281.28,
+          -243.25
+        ],
+        [
+          285.14,
+          -244.36
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_2",
+      "type": "retaining_wall",
+      "height": 1.53,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          284.61,
+          -246.19
+        ],
+        [
+          288.46,
+          -247.31
+        ]
+      ],
+      "top": 17.38
+    },
+    {
+      "id": "north_wall_fence_2",
+      "type": "chainlink_fence",
+      "height": 1.78,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          285.14,
+          -244.36
+        ],
+        [
+          288.99,
+          -245.48
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_3",
+      "type": "retaining_wall",
+      "height": 1.5,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          288.46,
+          -247.31
+        ],
+        [
+          292.32,
+          -248.43
+        ]
+      ],
+      "top": 17.35
+    },
+    {
+      "id": "north_wall_fence_3",
+      "type": "chainlink_fence",
+      "height": 1.78,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          288.99,
+          -245.48
+        ],
+        [
+          292.85,
+          -246.6
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_4",
+      "type": "retaining_wall",
+      "height": 1.8,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          292.32,
+          -248.43
+        ],
+        [
+          296.18,
+          -249.55
+        ]
+      ],
+      "top": 17.32
+    },
+    {
+      "id": "north_wall_fence_4",
+      "type": "chainlink_fence",
+      "height": 1.78,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          292.85,
+          -246.6
+        ],
+        [
+          296.71,
+          -247.72
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_5",
+      "type": "retaining_wall",
+      "height": 0.46,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          296.18,
+          -249.55
+        ],
+        [
+          300.04,
+          -250.67
+        ]
+      ],
+      "top": 17.29
+    },
+    {
+      "id": "north_wall_fence_5",
+      "type": "chainlink_fence",
+      "height": 1.76,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          296.71,
+          -247.72
+        ],
+        [
+          300.57,
+          -248.84
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_6",
+      "type": "retaining_wall",
+      "height": 1.04,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          300.04,
+          -250.67
+        ],
+        [
+          303.9,
+          -251.78
+        ]
+      ],
+      "top": 17.28
+    },
+    {
+      "id": "north_wall_fence_6",
+      "type": "chainlink_fence",
+      "height": 1.76,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          300.57,
+          -248.84
+        ],
+        [
+          304.43,
+          -249.95
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_7",
+      "type": "retaining_wall",
+      "height": 1.39,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          303.9,
+          -251.78
+        ],
+        [
+          307.75,
+          -252.9
+        ]
+      ],
+      "top": 17.24
+    },
+    {
+      "id": "north_wall_fence_7",
+      "type": "chainlink_fence",
+      "height": 1.75,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          304.43,
+          -249.95
+        ],
+        [
+          308.28,
+          -251.07
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_8",
+      "type": "retaining_wall",
+      "height": 2.43,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          307.75,
+          -252.9
+        ],
+        [
+          311.61,
+          -254.02
+        ]
+      ],
+      "top": 17.21
+    },
+    {
+      "id": "north_wall_fence_8",
+      "type": "chainlink_fence",
+      "height": 2.02,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          308.28,
+          -251.07
+        ],
+        [
+          312.14,
+          -252.19
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_9",
+      "type": "retaining_wall",
+      "height": 2.51,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          311.61,
+          -254.02
+        ],
+        [
+          315.47,
+          -255.14
+        ]
+      ],
+      "top": 17.17
+    },
+    {
+      "id": "north_wall_fence_9",
+      "type": "chainlink_fence",
+      "height": 2.19,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          312.14,
+          -252.19
+        ],
+        [
+          316,
+          -253.31
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_10",
+      "type": "retaining_wall",
+      "height": 2.64,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          315.47,
+          -255.14
+        ],
+        [
+          319.33,
+          -256.26
+        ]
+      ],
+      "top": 17.18
+    },
+    {
+      "id": "north_wall_fence_10",
+      "type": "chainlink_fence",
+      "height": 2.21,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          316,
+          -253.31
+        ],
+        [
+          319.86,
+          -254.43
+        ]
+      ]
+    },
+    {
+      "id": "north_wall_11",
+      "type": "retaining_wall",
+      "height": 2.11,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          319.33,
+          -256.26
+        ],
+        [
+          323.18,
+          -257.37
+        ]
+      ],
+      "top": 17.13
+    },
+    {
+      "id": "north_wall_fence_11",
+      "type": "chainlink_fence",
+      "height": 2.36,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          319.86,
+          -254.43
+        ],
+        [
+          323.71,
+          -255.54
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_0",
+      "type": "retaining_wall",
+      "height": 0.63,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          255.76,
+          -316.86
+        ],
+        [
+          259.62,
+          -317.98
+        ]
+      ],
+      "top": 18.58
+    },
+    {
+      "id": "south_wall_fence_0",
+      "type": "chainlink_fence",
+      "height": 2.37,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          255.23,
+          -318.69
+        ],
+        [
+          259.09,
+          -319.81
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_1",
+      "type": "retaining_wall",
+      "height": 3.18,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          259.62,
+          -317.98
+        ],
+        [
+          263.48,
+          -319.09
+        ]
+      ],
+      "top": 17.88
+    },
+    {
+      "id": "south_wall_fence_1",
+      "type": "chainlink_fence",
+      "height": 2.59,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          259.09,
+          -319.81
+        ],
+        [
+          262.95,
+          -320.92
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_2",
+      "type": "retaining_wall",
+      "height": 2.95,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          263.48,
+          -319.09
+        ],
+        [
+          267.34,
+          -320.21
+        ]
+      ],
+      "top": 17.63
+    },
+    {
+      "id": "south_wall_fence_2",
+      "type": "chainlink_fence",
+      "height": 2.41,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          262.95,
+          -320.92
+        ],
+        [
+          266.81,
+          -322.04
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_3",
+      "type": "retaining_wall",
+      "height": 3.02,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          267.34,
+          -320.21
+        ],
+        [
+          271.19,
+          -321.33
+        ]
+      ],
+      "top": 17.59
+    },
+    {
+      "id": "south_wall_fence_3",
+      "type": "chainlink_fence",
+      "height": 2.32,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          266.81,
+          -322.04
+        ],
+        [
+          270.66,
+          -323.16
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_4",
+      "type": "retaining_wall",
+      "height": 2.58,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          271.19,
+          -321.33
+        ],
+        [
+          275.05,
+          -322.45
+        ]
+      ],
+      "top": 17.56
+    },
+    {
+      "id": "south_wall_fence_4",
+      "type": "chainlink_fence",
+      "height": 2.14,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          270.66,
+          -323.16
+        ],
+        [
+          274.52,
+          -324.28
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_5",
+      "type": "retaining_wall",
+      "height": 1.42,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          275.05,
+          -322.45
+        ],
+        [
+          278.91,
+          -323.57
+        ]
+      ],
+      "top": 17.26
+    },
+    {
+      "id": "south_wall_fence_5",
+      "type": "chainlink_fence",
+      "height": 1.83,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          274.52,
+          -324.28
+        ],
+        [
+          278.38,
+          -325.4
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_6",
+      "type": "retaining_wall",
+      "height": 2.2,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          278.91,
+          -323.57
+        ],
+        [
+          282.77,
+          -324.68
+        ]
+      ],
+      "top": 17.36
+    },
+    {
+      "id": "south_wall_fence_6",
+      "type": "chainlink_fence",
+      "height": 1.98,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          278.38,
+          -325.4
+        ],
+        [
+          282.24,
+          -326.51
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_7",
+      "type": "retaining_wall",
+      "height": 2.36,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          282.77,
+          -324.68
+        ],
+        [
+          286.63,
+          -325.8
+        ]
+      ],
+      "top": 17.36
+    },
+    {
+      "id": "south_wall_fence_7",
+      "type": "chainlink_fence",
+      "height": 2.19,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          282.24,
+          -326.51
+        ],
+        [
+          286.1,
+          -327.63
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_8",
+      "type": "retaining_wall",
+      "height": 2.29,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          286.63,
+          -325.8
+        ],
+        [
+          290.48,
+          -326.92
+        ]
+      ],
+      "top": 17.29
+    },
+    {
+      "id": "south_wall_fence_8",
+      "type": "chainlink_fence",
+      "height": 2.01,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          286.1,
+          -327.63
+        ],
+        [
+          289.95,
+          -328.75
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_9",
+      "type": "retaining_wall",
+      "height": 2.09,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          290.48,
+          -326.92
+        ],
+        [
+          294.34,
+          -328.04
+        ]
+      ],
+      "top": 17.2
+    },
+    {
+      "id": "south_wall_fence_9",
+      "type": "chainlink_fence",
+      "height": 2.02,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          289.95,
+          -328.75
+        ],
+        [
+          293.81,
+          -329.87
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_10",
+      "type": "retaining_wall",
+      "height": 1.88,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          294.34,
+          -328.04
+        ],
+        [
+          298.2,
+          -329.16
+        ]
+      ],
+      "top": 16.99
+    },
+    {
+      "id": "south_wall_fence_10",
+      "type": "chainlink_fence",
+      "height": 2.04,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          293.81,
+          -329.87
+        ],
+        [
+          297.67,
+          -330.99
+        ]
+      ]
+    },
+    {
+      "id": "south_wall_11",
+      "type": "retaining_wall",
+      "height": 1.88,
+      "width": 2.4,
+      "material": "concrete",
+      "colour": "#b4ad9f",
+      "path": [
+        [
+          298.2,
+          -329.16
+        ],
+        [
+          302.06,
+          -330.27
+        ]
+      ],
+      "top": 16.73
+    },
+    {
+      "id": "south_wall_fence_11",
+      "type": "chainlink_fence",
+      "height": 1.93,
+      "width": 0.05,
+      "colour": "#1c1e20",
+      "path": [
+        [
+          297.67,
+          -330.99
+        ],
+        [
+          301.53,
+          -332.1
+        ]
+      ]
+    },
+    {
+      "id": "net_n_west",
+      "type": "tennis_net",
+      "height": 1.07,
+      "path": [
+        [
+          274.6,
+          -263.6
+        ],
+        [
+          286.9,
+          -267.16
+        ]
+      ]
+    },
+    {
+      "id": "net_n_mid",
+      "type": "tennis_net",
+      "height": 1.07,
+      "path": [
+        [
+          288.66,
+          -267.67
+        ],
+        [
+          300.95,
+          -271.23
+        ]
+      ]
+    },
+    {
+      "id": "net_n_east",
+      "type": "tennis_net",
+      "height": 1.07,
+      "path": [
+        [
+          302.71,
+          -271.74
+        ],
+        [
+          315,
+          -275.3
+        ]
+      ]
+    },
+    {
+      "id": "net_s_west",
+      "type": "tennis_net",
+      "height": 1.07,
+      "path": [
+        [
+          264.36,
+          -298.94
+        ],
+        [
+          276.65,
+          -302.51
+        ]
+      ]
+    },
+    {
+      "id": "net_s_mid",
+      "type": "tennis_net",
+      "height": 1.07,
+      "path": [
+        [
+          278.41,
+          -303.02
+        ],
+        [
+          290.7,
+          -306.58
+        ]
+      ]
+    },
+    {
+      "id": "net_s_east",
+      "type": "tennis_net",
+      "height": 1.07,
+      "path": [
+        [
+          292.46,
+          -307.09
+        ],
+        [
+          304.76,
+          -310.65
+        ]
+      ]
+    }
+  ],
+  "markings": [
+    {
+      "id": "n_west_doubles_w",
+      "path": [
+        [
+          272.2,
+          -275.27
+        ],
+        [
+          278.81,
+          -252.44
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_doubles_e",
+      "path": [
+        [
+          282.69,
+          -278.31
+        ],
+        [
+          289.3,
+          -255.48
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_singles_w",
+      "path": [
+        [
+          273.51,
+          -275.66
+        ],
+        [
+          280.13,
+          -252.82
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_singles_e",
+      "path": [
+        [
+          281.37,
+          -277.93
+        ],
+        [
+          287.99,
+          -255.1
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_baseline_s",
+      "path": [
+        [
+          272.19,
+          -275.22
+        ],
+        [
+          282.72,
+          -278.27
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "n_west_baseline_n",
+      "path": [
+        [
+          278.78,
+          -252.48
+        ],
+        [
+          289.31,
+          -255.54
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "n_west_service_s",
+      "path": [
+        [
+          275.02,
+          -270.36
+        ],
+        [
+          282.93,
+          -272.65
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_service_n",
+      "path": [
+        [
+          278.57,
+          -258.11
+        ],
+        [
+          286.48,
+          -260.4
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_centre_service",
+      "path": [
+        [
+          278.97,
+          -271.53
+        ],
+        [
+          282.53,
+          -259.23
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_centre_mark_s",
+      "path": [
+        [
+          277.47,
+          -276.7
+        ],
+        [
+          277.5,
+          -276.6
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_west_centre_mark_n",
+      "path": [
+        [
+          284,
+          -254.16
+        ],
+        [
+          284.03,
+          -254.06
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_doubles_w",
+      "path": [
+        [
+          286.25,
+          -279.35
+        ],
+        [
+          292.87,
+          -256.52
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_doubles_e",
+      "path": [
+        [
+          296.74,
+          -282.39
+        ],
+        [
+          303.35,
+          -259.55
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_singles_w",
+      "path": [
+        [
+          287.57,
+          -279.73
+        ],
+        [
+          294.18,
+          -256.9
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_singles_e",
+      "path": [
+        [
+          295.42,
+          -282
+        ],
+        [
+          302.04,
+          -259.17
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_baseline_s",
+      "path": [
+        [
+          286.24,
+          -279.29
+        ],
+        [
+          296.78,
+          -282.34
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "n_mid_baseline_n",
+      "path": [
+        [
+          292.83,
+          -256.56
+        ],
+        [
+          303.36,
+          -259.61
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "n_mid_service_s",
+      "path": [
+        [
+          289.07,
+          -274.43
+        ],
+        [
+          296.98,
+          -276.72
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_service_n",
+      "path": [
+        [
+          292.62,
+          -262.18
+        ],
+        [
+          300.53,
+          -264.47
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_centre_service",
+      "path": [
+        [
+          293.02,
+          -275.6
+        ],
+        [
+          296.58,
+          -263.3
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_centre_mark_s",
+      "path": [
+        [
+          291.52,
+          -280.77
+        ],
+        [
+          291.55,
+          -280.67
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_mid_centre_mark_n",
+      "path": [
+        [
+          298.05,
+          -258.23
+        ],
+        [
+          298.08,
+          -258.13
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_doubles_w",
+      "path": [
+        [
+          300.3,
+          -283.42
+        ],
+        [
+          306.92,
+          -260.59
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_doubles_e",
+      "path": [
+        [
+          310.79,
+          -286.46
+        ],
+        [
+          317.41,
+          -263.63
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_singles_w",
+      "path": [
+        [
+          301.62,
+          -283.8
+        ],
+        [
+          308.23,
+          -260.97
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_singles_e",
+      "path": [
+        [
+          309.47,
+          -286.08
+        ],
+        [
+          316.09,
+          -263.25
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_baseline_s",
+      "path": [
+        [
+          300.29,
+          -283.36
+        ],
+        [
+          310.83,
+          -286.42
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "n_east_baseline_n",
+      "path": [
+        [
+          306.88,
+          -260.63
+        ],
+        [
+          317.42,
+          -263.68
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "n_east_service_s",
+      "path": [
+        [
+          303.13,
+          -278.5
+        ],
+        [
+          311.03,
+          -280.79
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_service_n",
+      "path": [
+        [
+          306.68,
+          -266.25
+        ],
+        [
+          314.58,
+          -268.54
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_centre_service",
+      "path": [
+        [
+          307.07,
+          -279.67
+        ],
+        [
+          310.63,
+          -267.38
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_centre_mark_s",
+      "path": [
+        [
+          305.57,
+          -284.84
+        ],
+        [
+          305.6,
+          -284.75
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "n_east_centre_mark_n",
+      "path": [
+        [
+          312.11,
+          -262.3
+        ],
+        [
+          312.13,
+          -262.2
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_doubles_w",
+      "path": [
+        [
+          261.95,
+          -310.62
+        ],
+        [
+          268.57,
+          -287.79
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_doubles_e",
+      "path": [
+        [
+          272.44,
+          -313.66
+        ],
+        [
+          279.06,
+          -290.83
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_singles_w",
+      "path": [
+        [
+          263.27,
+          -311
+        ],
+        [
+          269.89,
+          -288.17
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_singles_e",
+      "path": [
+        [
+          271.13,
+          -313.28
+        ],
+        [
+          277.74,
+          -290.45
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_baseline_s",
+      "path": [
+        [
+          261.94,
+          -310.56
+        ],
+        [
+          272.48,
+          -313.62
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "s_west_baseline_n",
+      "path": [
+        [
+          268.53,
+          -287.83
+        ],
+        [
+          279.07,
+          -290.88
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "s_west_service_s",
+      "path": [
+        [
+          264.78,
+          -305.7
+        ],
+        [
+          272.68,
+          -307.99
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_service_n",
+      "path": [
+        [
+          268.33,
+          -293.46
+        ],
+        [
+          276.23,
+          -295.75
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_centre_service",
+      "path": [
+        [
+          268.73,
+          -306.87
+        ],
+        [
+          272.29,
+          -294.58
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_centre_mark_s",
+      "path": [
+        [
+          267.23,
+          -312.04
+        ],
+        [
+          267.25,
+          -311.95
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_west_centre_mark_n",
+      "path": [
+        [
+          273.76,
+          -289.5
+        ],
+        [
+          273.79,
+          -289.4
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_doubles_w",
+      "path": [
+        [
+          276.01,
+          -314.69
+        ],
+        [
+          282.62,
+          -291.86
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_doubles_e",
+      "path": [
+        [
+          286.49,
+          -317.73
+        ],
+        [
+          293.11,
+          -294.9
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_singles_w",
+      "path": [
+        [
+          277.32,
+          -315.07
+        ],
+        [
+          283.94,
+          -292.24
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_singles_e",
+      "path": [
+        [
+          285.18,
+          -317.35
+        ],
+        [
+          291.79,
+          -294.52
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_baseline_s",
+      "path": [
+        [
+          276,
+          -314.64
+        ],
+        [
+          286.53,
+          -317.69
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "s_mid_baseline_n",
+      "path": [
+        [
+          282.58,
+          -291.9
+        ],
+        [
+          293.12,
+          -294.96
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "s_mid_service_s",
+      "path": [
+        [
+          278.83,
+          -309.77
+        ],
+        [
+          286.74,
+          -312.06
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_service_n",
+      "path": [
+        [
+          282.38,
+          -297.53
+        ],
+        [
+          290.29,
+          -299.82
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_centre_service",
+      "path": [
+        [
+          282.78,
+          -310.94
+        ],
+        [
+          286.34,
+          -298.65
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_centre_mark_s",
+      "path": [
+        [
+          281.28,
+          -316.12
+        ],
+        [
+          281.31,
+          -316.02
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_mid_centre_mark_n",
+      "path": [
+        [
+          287.81,
+          -293.57
+        ],
+        [
+          287.84,
+          -293.48
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_doubles_w",
+      "path": [
+        [
+          290.06,
+          -318.76
+        ],
+        [
+          296.67,
+          -295.93
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_doubles_e",
+      "path": [
+        [
+          300.55,
+          -321.8
+        ],
+        [
+          307.16,
+          -298.97
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_singles_w",
+      "path": [
+        [
+          291.37,
+          -319.15
+        ],
+        [
+          297.99,
+          -296.31
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_singles_e",
+      "path": [
+        [
+          299.23,
+          -321.42
+        ],
+        [
+          305.85,
+          -298.59
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_baseline_s",
+      "path": [
+        [
+          290.05,
+          -318.71
+        ],
+        [
+          300.58,
+          -321.76
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "s_east_baseline_n",
+      "path": [
+        [
+          296.64,
+          -295.97
+        ],
+        [
+          307.17,
+          -299.03
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.1
+    },
+    {
+      "id": "s_east_service_s",
+      "path": [
+        [
+          292.88,
+          -313.85
+        ],
+        [
+          300.79,
+          -316.14
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_service_n",
+      "path": [
+        [
+          296.43,
+          -301.6
+        ],
+        [
+          304.34,
+          -303.89
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_centre_service",
+      "path": [
+        [
+          296.83,
+          -315.02
+        ],
+        [
+          300.39,
+          -302.72
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_centre_mark_s",
+      "path": [
+        [
+          295.33,
+          -320.19
+        ],
+        [
+          295.36,
+          -320.09
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    },
+    {
+      "id": "s_east_centre_mark_n",
+      "path": [
+        [
+          301.86,
+          -297.65
+        ],
+        [
+          301.89,
+          -297.55
+        ]
+      ],
+      "style": "solid",
+      "colour": "white",
+      "width": 0.05
+    }
+  ],
+  "objects": [
+    {
+      "id": "light_w0",
+      "type": "field_light",
+      "x": 274.82,
+      "y": -250.02,
+      "heading": 106.16,
+      "height": 10.5,
+      "colour": "#9aa0a4"
+    },
+    {
+      "id": "light_w1",
+      "type": "field_light",
+      "x": 265.91,
+      "y": -280.76,
+      "heading": 106.16,
+      "height": 10.5,
+      "colour": "#9aa0a4"
+    },
+    {
+      "id": "light_w2",
+      "type": "field_light",
+      "x": 257.03,
+      "y": -311.4,
+      "heading": 106.16,
+      "height": 10.5,
+      "colour": "#9aa0a4"
+    },
+    {
+      "id": "light_e0",
+      "type": "field_light",
+      "x": 321.8,
+      "y": -263.22,
+      "heading": 286.16,
+      "height": 10.5,
+      "colour": "#9aa0a4"
+    },
+    {
+      "id": "light_e1",
+      "type": "field_light",
+      "x": 312.7,
+      "y": -294.63,
+      "heading": 286.16,
+      "height": 10.5,
+      "colour": "#9aa0a4"
+    },
+    {
+      "id": "light_e2",
+      "type": "field_light",
+      "x": 303.82,
+      "y": -325.27,
+      "heading": 286.16,
+      "height": 10.5,
+      "colour": "#9aa0a4"
+    },
+    {
+      "id": "bench_n_west_s",
+      "type": "bench",
+      "x": 272.95,
+      "y": -265.93,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_n_west_n",
+      "type": "bench",
+      "x": 274.46,
+      "y": -260.74,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_n_mid_s",
+      "type": "bench",
+      "x": 287,
+      "y": -270,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_n_mid_n",
+      "type": "bench",
+      "x": 288.51,
+      "y": -264.82,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_n_east_s",
+      "type": "bench",
+      "x": 301.06,
+      "y": -274.07,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_n_east_n",
+      "type": "bench",
+      "x": 302.56,
+      "y": -268.89,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_s_west_s",
+      "type": "bench",
+      "x": 262.71,
+      "y": -301.28,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_s_west_n",
+      "type": "bench",
+      "x": 264.21,
+      "y": -296.09,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_s_mid_s",
+      "type": "bench",
+      "x": 276.76,
+      "y": -305.35,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_s_mid_n",
+      "type": "bench",
+      "x": 278.26,
+      "y": -300.16,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_s_east_s",
+      "type": "bench",
+      "x": 290.81,
+      "y": -309.42,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "bench_s_east_n",
+      "type": "bench",
+      "x": 292.32,
+      "y": -304.23,
+      "heading": 106.16,
+      "colour": "#27292b"
+    },
+    {
+      "id": "walk_bench_0",
+      "type": "bench",
+      "x": 316.79,
+      "y": -292.38,
+      "heading": 286.16,
+      "colour": "#8b8f92"
+    },
+    {
+      "id": "walk_bench_1",
+      "type": "bench",
+      "x": 317.93,
+      "y": -288.44,
+      "heading": 286.16,
+      "colour": "#8b8f92"
+    },
+    {
+      "id": "walk_bench_2",
+      "type": "bench",
+      "x": 320.16,
+      "y": -280.75,
+      "heading": 286.16,
+      "colour": "#8b8f92"
+    },
+    {
+      "id": "walk_bench_3",
+      "type": "bench",
+      "x": 321.3,
+      "y": -276.82,
+      "heading": 286.16,
+      "colour": "#8b8f92"
+    },
+    {
+      "id": "walk_lamp_0",
+      "type": "lamp",
+      "x": 324.13,
+      "y": -267.95,
+      "heading": 286.16,
+      "height": 4,
+      "colour": "#7d8286"
+    },
+    {
+      "id": "walk_lamp_1",
+      "type": "lamp",
+      "x": 318,
+      "y": -289.08,
+      "heading": 286.16,
+      "height": 4,
+      "colour": "#7d8286"
+    },
+    {
+      "id": "walk_lamp_2",
+      "type": "lamp",
+      "x": 309.1,
+      "y": -319.82,
+      "heading": 286.16,
+      "height": 4,
+      "colour": "#7d8286"
+    },
+    {
+      "id": "walk_trash",
+      "type": "trash",
+      "x": 314.8,
+      "y": -299.61,
+      "heading": 286.16
+    },
+    {
+      "id": "court_trash",
+      "type": "trash",
+      "x": 313.37,
+      "y": -288.37,
+      "heading": 286.16
+    },
+    {
+      "id": "court_recycling",
+      "type": "recycling",
+      "x": 313.59,
+      "y": -287.6,
+      "heading": 286.16
+    },
+    {
+      "id": "divider_logo_0",
+      "type": "lettering",
+      "x": 268.67,
+      "y": -280.94,
+      "heading": 16.16,
+      "size": [
+        2.3,
+        0,
+        0.8
+      ],
+      "height": 2,
+      "text": {
+        "value": "^^Carnegie Mellon University\nTARTANS",
+        "font": "serif",
+        "colour": "#ffffff"
+      }
+    },
+    {
+      "id": "divider_logo_1",
+      "type": "lettering",
+      "x": 282.69,
+      "y": -285,
+      "heading": 16.16,
+      "size": [
+        2.3,
+        0,
+        0.8
+      ],
+      "height": 2,
+      "text": {
+        "value": "^^Carnegie Mellon University\nTARTANS",
+        "font": "serif",
+        "colour": "#ffffff"
+      }
+    },
+    {
+      "id": "divider_logo_2",
+      "type": "lettering",
+      "x": 296.72,
+      "y": -289.07,
+      "heading": 16.16,
+      "size": [
+        2.3,
+        0,
+        0.8
+      ],
+      "height": 2,
+      "text": {
+        "value": "^^Carnegie Mellon University\nTARTANS",
+        "font": "serif",
+        "colour": "#ffffff"
+      }
+    },
+    {
+      "id": "divider_logo_3",
+      "type": "lettering",
+      "x": 310.74,
+      "y": -293.13,
+      "heading": 16.16,
+      "size": [
+        2.3,
+        0,
+        0.8
+      ],
+      "height": 2,
+      "text": {
+        "value": "^^Carnegie Mellon University\nTARTANS",
+        "font": "serif",
+        "colour": "#ffffff"
+      }
+    }
+  ],
+  "trees": {
+    "remove": [
+      "t15",
+      "t59",
+      "t1867",
+      "t1833",
+      "t1910",
+      "t1950",
+      "t1832"
+    ],
+    "add": [
+      {
+        "x": 323.93,
+        "y": -272.06,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      },
+      {
+        "x": 322.4,
+        "y": -277.34,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      },
+      {
+        "x": 320.86,
+        "y": -282.63,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      },
+      {
+        "x": 319.33,
+        "y": -287.91,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      },
+      {
+        "x": 317.8,
+        "y": -293.19,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      },
+      {
+        "x": 316.27,
+        "y": -298.47,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      },
+      {
+        "x": 312.65,
+        "y": -310.96,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      },
+      {
+        "x": 311.12,
+        "y": -316.24,
+        "h": 7,
+        "r": 2.6,
+        "kind": "deciduous",
+        "form": "oval"
+      }
+    ]
+  }
+}

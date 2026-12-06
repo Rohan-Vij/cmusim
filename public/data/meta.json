@@ -41,7 +41,8 @@
       "schenley_portal_floor (69 nodes)",
       "schenley_portal_west_bank (89 nodes)",
       "schenley_portal_east_bank (89 nodes)",
-      "schenley_portal_cover (317 nodes)"
+      "schenley_portal_cover (317 nodes)",
+      "tennis_courts_floor (3607 nodes)"
     ],
     "encoding": "u16-delta",
     "scale": 0.01,
