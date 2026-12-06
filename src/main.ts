@@ -166,6 +166,8 @@ async function main() {
   const atmosphere = new Atmosphere({ scene, camera, renderer, origin: data.meta.origin, params });
   const pipeline = new RenderPipeline({ renderer, scene, camera });
   const surfaces = data.landscape.surfaces.map((s) => ({ ...s, cls: s.type }));
+  // the railway's bed cut into the heights first, so the terrain mesh, heightAt() and the minimap all agree
+  (await railwayModule).carveTrackBed(data.heights, data.meta.terrain, await railwayData);
   const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces], data.trees);
   scene.add(terrain.mesh);
   load.lap('terrain');

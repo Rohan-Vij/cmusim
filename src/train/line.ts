@@ -9,6 +9,10 @@
  * and in the bore it darkens as the lining does and isn't drawn past the bore's end (the lamps stay lit). Far from
  * the camera it is posed only now and then and not drawn.
  *
+ * Collision: one upright box per car (src/physics/boxes.ts, on the player's CharacterWorld): the cars push the player
+ * aside, can be stood on (and carry whoever stands on top along) and stop rays (the web-swing and zip, the camera).
+ * Only while the train runs and is near; between runs there are none.
+ *
  * Own chunk (with src/train/*): main.ts imports it after load, not under ?cinematic (whose time is virtual) or
  * ?notrain. For scripts: window.cmusim.trainLine = { train, at(t), state(), freeze(t | null), map }, and
  * ?traint=<s> freezes the loop that many seconds into its cycle.
@@ -16,6 +20,7 @@
 import * as THREE from 'three';
 import { createTrain, TrackLine, type Train, type Vec3 } from './index';
 import { TRAIN_CLIP } from './model';
+import { MovingBoxes } from '../physics/boxes';
 
 /** what this needs of src/railway.ts's data (type-only: the railway chunk stays separate) */
 interface LineData {
@@ -26,6 +31,7 @@ interface LineData {
 interface LineApi {
   scene: THREE.Scene;
   camera: THREE.Camera;
+  player?: { ready?: Promise<{ world: { boxes: MovingBoxes | null } } | unknown> };
   [k: string]: unknown;
 }
 
@@ -74,6 +80,22 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
     return { phase: 'gone', head: 0, t, cycle };
   };
 
+  // collision: a box per car over its body (above the trucks' axles, up to its roof), in three.js coordinates
+  const boxes = new MovingBoxes();
+  void api.player?.ready?.then((m) => {
+    const w = (m as { world?: { boxes: MovingBoxes | null } } | undefined)?.world;
+    if (w) w.boxes = boxes;
+  });
+  const BOX_BOTTOM = 0.25, BOX_END = 0.15;
+  const setBoxes = () => {
+    boxes.clear();
+    train.poses.forEach((p, i) => {
+      const spec = train.vehicles[i].spec;
+      const [x, y, z] = p.position;
+      boxes.add(i, x, -y, Math.sin(p.heading), -Math.cos(p.heading), spec.length / 2 - BOX_END, spec.width / 2, z + BOX_BOTTOM, z + spec.height);
+    });
+  };
+
   const cam = new THREE.Vector3();
   let state = at(0), frame = 0, far = false;
   /** the camera's ground distance (m) to the nearer end of the train */
@@ -88,13 +110,14 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
     requestAnimationFrame(tick);
     state = at(frozen ?? Date.now() / 1000);
     const running = state.phase === 'north' || state.phase === 'south';
-    if (!running) { train.root.visible = false; return; }
+    if (!running) { train.root.visible = false; boxes.clear(); return; }
     if (far && frame++ % TRAIN_LINE.farEvery !== 0) return;
     const line = state.phase === 'north' ? toTunnel : fromTunnel;
     if (train.line !== line) train.line = line;
     train.setHead(state.head);
     far = distance() > TRAIN_LINE.near;
     train.root.visible = !far;
+    if (far) boxes.clear(); else setBoxes();
   };
   requestAnimationFrame(tick);
 
@@ -131,6 +154,8 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
     state: () => state,
     /** for the maps: the cars now, x0, y0, x1, y1, under (1 in the bore) each; null between runs */
     map: { cars },
+    /** the cars' collision boxes (src/physics/boxes.ts) */
+    boxes,
     /** hold the loop at t s into its cycle (null: back to the clock) */
     freeze: (t: number | null) => { frozen = t; far = false; },
     run, cycle,

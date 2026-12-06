@@ -54,6 +54,54 @@ export async function loadRailway(): Promise<RailwayData | null> {
   }
 }
 
+/**
+ * The track bed cut into the terrain grid, in place, before the terrain is built (src/main.ts): every grid node within
+ * CREST_HALF + one cell diagonal of an open track's centre line is lowered to at most BED_UNDER under its ballast
+ * crest, so no terrain triangle that reaches under the crest pokes through it (the 1 m DEM's bumps at the bed's
+ * edges, a cut's toe). The track's heights (pipeline/build_railway.py) come from the uncut terrain along the centre
+ * line, which is already under the crest, so they don't move. Not in the bore (the terrain there is the hill; only
+ * nodes in front of the portal's face are cut) nor in or near a level crossing (the road). Only lowers; the coarse
+ * terrain levels (2 m / 4 m, 110 m+ away) are not guaranteed. Returns the number of nodes lowered.
+ */
+export function carveTrackBed(heights: Float32Array, grid: { nx: number; ny: number; cell: number; x0: number; y0: number }, data: RailwayData | null): number {
+  if (!data) return 0;
+  const { nx, ny, cell, x0, y0 } = grid;
+  const reach = CREST_HALF + cell * Math.SQRT2 + 0.05;
+  const po = data.portal;
+  let n = 0;
+  for (const t of data.tracks) {
+    const p = t.pts;
+    // the road across a level crossing stays: nodes whose place along the track is on it (the approaches are cut)
+    const skip = t.zones.filter((z) => z.kind === 'crossing').map((z) => [z.s[0] - 0.5, z.s[1] + 0.5]);
+    const facing = po && po.track === t.id ? po : null;
+    let s = 0;
+    for (let i = 0; i + 1 < p.length; i++) {
+      const [ax, ay, az] = p[i], [bx, by, bz] = p[i + 1];
+      const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, l = Math.sqrt(L2);
+      const s0 = s, sm = s + l / 2;
+      s += l;
+      if (t.tunnel !== undefined && sm < t.tunnel) continue;
+      if (skip.some(([a, b]) => s0 >= a && s <= b)) continue;
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach - x0) / cell)), i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx) + reach - x0) / cell));
+      const j0 = Math.max(0, Math.floor((Math.min(ay, by) - reach - y0) / cell)), j1 = Math.min(ny - 1, Math.ceil((Math.max(ay, by) + reach - y0) / cell));
+      for (let j = j0; j <= j1; j++) {
+        const y = y0 + j * cell;
+        for (let ii = i0; ii <= i1; ii++) {
+          const x = x0 + ii * cell;
+          const u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2));
+          if (Math.hypot(x - ax - u * dx, y - ay - u * dy) > reach) continue;
+          const sn = s0 + ((x - ax) * dx + (y - ay) * dy) / l;
+          if (skip.some(([a, b]) => sn >= a && sn <= b)) continue;
+          if (facing && (x - facing.x) * facing.dir[0] + (y - facing.y) * facing.dir[1] > -0.5) continue;
+          const cap = az + (bz - az) * u - CREST_DROP - BED_UNDER, k = j * nx + ii;
+          if (heights[k] > cap) { heights[k] = cap; n++; }
+        }
+      }
+    }
+  }
+  return n;
+}
+
 const C = (hex: string) => new THREE.Color(hex);
 const COL = {
   crest: C('#948c80'), band: C('#71685d'), shoulder: C('#887f73'),
@@ -65,6 +113,8 @@ const COL = {
 const TIE_EVERY = 0.5;          // m (19.5 in centres)
 const TIE_HALF = 1.295, TIE_W = 0.23, TIE_D = 0.1;
 const CREST_HALF = 1.6, CREST_DROP = 0.05, BAND_HALF = 1.25;
+/** terrain cut to at least this far under the ballast crest across the bed (carveTrackBed) */
+const BED_UNDER = 0.08;
 const HEAD_W = 0.07, WEB_W = 0.018, FOOT_W = 0.14;
 const COURSE = 0.42;            // m, ashlar course height on the headwall
 const VOUSSOIRS = 15;

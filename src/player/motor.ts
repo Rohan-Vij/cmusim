@@ -76,6 +76,9 @@ export class Motor {
   private bobPhase = 0;
   private bobAmp = 0;
   private treesRequested = false;
+  /** standing on a moving box (the train): its id and where on it (u, w in its frame), carried along each frame */
+  private ride: { id: number; u: number; w: number } | null = null;
+  private readonly rideXZ = [0, 0];
 
   /** `heightAt(x, y)`: terrain elevation at local east / north */
   constructor(private readonly heightAt: (x: number, y: number) => number) {
@@ -140,6 +143,15 @@ export class Motor {
 
   walk(dt: number, inp: ModeInput, s: PlayerState, ev: StepInfo) {
     const v = s.velocity, feet = s.position, world = this.world;
+
+    // standing on a moving box (a train car): go where that spot on it has gone since the last step
+    if (this.ride) {
+      if (s.grounded && world.boxes?.toWorld(this.ride.id, this.ride.u, this.ride.w, this.rideXZ)) {
+        feet.x = this.rideXZ[0];
+        feet.z = this.rideXZ[1];
+      } else this.ride = null;
+    }
+    let rideBox = -1;
 
     // crouch (C / Ctrl): stand up again only where there is headroom
     if (inp.up < 0) this.crouching = true;
@@ -220,11 +232,13 @@ export class Motor {
           if (fallSpeed > ev.impact) ev.impact = fallSpeed;
         }
         grounded = true;
+        rideBox = g.box ?? -1;
         if (Math.abs(rise) > 0.03) {
           ev.rise += rise;
           if (rise > 0) ev.stepUp += rise;
         }
       } else if (g && g.steep && feet.y < g.y) {
+        rideBox = -1;
         // too steep to stand on: out along the surface normal, so gravity slides the body down it
         const pen = g.y - feet.y;
         feet.addScaledVector(g.normal, pen * g.normal.y);
@@ -233,6 +247,7 @@ export class Motor {
         grounded = false;
       } else {
         grounded = false;
+        rideBox = -1;
       }
 
       // the terrain is a heightfield: never inside it. A rise taller than a step that the probe could not see
@@ -254,6 +269,9 @@ export class Motor {
     }
     s.grounded = grounded;
     if (grounded) this.clearFlightExit();
+    // on a moving box: remember the spot on it, to be carried with it next step
+    if (grounded && rideBox >= 0 && world.boxes?.toLocal(rideBox, feet.x, feet.z, this.rideXZ)) this.ride = { id: rideBox, u: this.rideXZ[0], w: this.rideXZ[1] };
+    else this.ride = null;
   }
 
   /** Highest support under the body (centre ray + four rays at 0.6 r); walkable surfaces win over steep ones. */
@@ -266,7 +284,7 @@ export class Motor {
       const g = this.world.ground(feet.x + ox, feet.z + oz, top, bottom, this.hit);
       if (!g) continue;
       if (!found || (found.steep && !g.steep) || (found.steep === g.steep && g.y > found.y)) {
-        best.y = g.y; best.normal.copy(g.normal); best.mesh = g.mesh; best.steep = g.steep;
+        best.y = g.y; best.normal.copy(g.normal); best.mesh = g.mesh; best.steep = g.steep; best.box = g.box;
         found = best;
       }
     }

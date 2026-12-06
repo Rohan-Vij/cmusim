@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import type { ExtendedTriangle } from 'three-mesh-bvh';
 import type { Collider, ShapecastCallbacks } from './colliders';
 import type { TrunkSet } from './trunks';
+import type { MovingBoxes } from './boxes';
 
 /**
- * Character collision against the triangle world (a ColliderSet), the terrain heightfield and tree trunks.
+ * Character collision against the triangle world (a ColliderSet), the terrain heightfield, tree trunks and moving
+ * boxes (src/physics/boxes.ts: the train's cars).
  *
  * The body is a vertical capsule standing on its feet. `bottom` lifts its lower end off the feet: walking uses
  * a lifted capsule (bottom = step height), so anything lower than a step never touches it and is climbed by
@@ -46,6 +48,8 @@ export interface GroundHit {
   mesh: boolean;
   /** steeper than the slope limit */
   steep: boolean;
+  /** the moving box (src/physics/boxes.ts) whose top this is, else -1 */
+  box?: number;
 }
 
 /** walkable if the surface normal's Y is at least this (cos 50°) */
@@ -63,10 +67,14 @@ const _ray = new THREE.Ray();
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
 const _xy = [0, 0];
+const _bg = { id: -1, y: 0 };
+const _bn = [0, 0, 0];
 
 export class CharacterWorld {
   collider: Collider | null = null;
   trunks: TrunkSet | null = null;
+  /** moving obstacles (the train), set by their owner; null: none */
+  boxes: MovingBoxes | null = null;
 
   /** per-resolve state for the shapecast callbacks (built once, so the per-frame path allocates nothing) */
   private shape: CapsuleShape = { radius: 0.3, bottom: 0, height: 1.8, vertical: false };
@@ -169,6 +177,11 @@ export class CharacterWorld {
         contacts.wall = true;
       }
     }
+    if (this.boxes?.n && this.boxes.resolve(feet.x, feet.z, feet.y + shape.bottom, feet.y + shape.height, r, _xy)) {
+      feet.x = _xy[0];
+      feet.z = _xy[1];
+      contacts.wall = true;
+    }
     contacts.push.x += feet.x - sx;
     contacts.push.y += feet.y - sy;
     contacts.push.z += feet.z - sz;
@@ -182,6 +195,7 @@ export class CharacterWorld {
   ground(x: number, z: number, top: number, bottom: number, out: GroundHit): GroundHit | null {
     const t = this.heightAt(x, z);
     let found = false;
+    out.box = -1;
     if (t <= top && t >= bottom) {
       out.y = t;
       this.terrainNormal(x, z, out.normal);
@@ -202,6 +216,14 @@ export class CharacterWorld {
         out.steep = out.normal.y < WALKABLE_NY;
         found = true;
       }
+    }
+    if (this.boxes?.n && this.boxes.ground(x, z, top, bottom, _bg) && (!found || _bg.y > out.y)) {
+      out.y = _bg.y;
+      out.normal.set(0, 1, 0);
+      out.mesh = true;
+      out.steep = false;
+      out.box = _bg.id;
+      found = true;
     }
     return found ? out : null;
   }
@@ -261,6 +283,16 @@ export class CharacterWorld {
             found = true;
           }
         }
+      }
+    }
+    if (this.boxes?.n) {
+      const d = this.boxes.raycast(origin.x, origin.y, origin.z, _a.x, _a.y, _a.z, best, _bn);
+      if (d >= 0 && d <= best) {
+        best = d;
+        out.point.copy(origin).addScaledVector(_a, d);
+        out.normal.set(_bn[0], _bn[1], _bn[2]);
+        out.object = undefined;
+        found = true;
       }
     }
     // terrain: march, then bisect
