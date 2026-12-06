@@ -1,4 +1,5 @@
 import { DEV_TOOLS } from './app/buildMode'; // first: production drops the developer URL flags before anything reads them
+import './app/staleChunks'; // a tab opened before a deploy reloads once when the old build's chunks are gone
 import * as THREE from 'three';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
