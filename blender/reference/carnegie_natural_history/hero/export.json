@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_natural_history.raw.glb",
+ "objects": 71,
+ "triangles": 24493,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_CARNEGIE_NATURAL_HISTORY": {
+   "name": "SHADOW_CARNEGIE_NATURAL_HISTORY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 53,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 882,
+   "usedObjects": 53,
+   "boxedObjects": 0,
+   "tris": 882,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_NATURAL_HISTORY": {
+   "name": "COLLIDER_CARNEGIE_NATURAL_HISTORY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 71,
+   "usedObjects": 71,
+   "boxedObjects": 0,
+   "parts": 3151,
+   "reliefParts": 1645,
+   "droppedFaces": 3036,
+   "trisAfterRelief": 18023,
+   "smallObjects": "upper decimated",
+   "planarTris": 18023,
+   "partSteps": [],
+   "walkZoneTris": 3278,
+   "upperTris": 11615,
+   "walkZoneM": 4.5,
+   "tris": 14893,
+   "ok": true
+  }
+ },
+ "kb": 2521.3,
+ "ok": true,
+ "slug": "carnegie_natural_history",
+ "command": "export"
+}

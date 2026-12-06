@@ -1,0 +1,106 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_natural_history.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_natural_history.glb",
+ "inputKb": 2521.3,
+ "kb": 703.7,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 24433,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Joint",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_RoofRust",
+  "MAT_Sandstone",
+  "MAT_SkylightGlassGrey"
+ ],
+ "input_": {
+  "nodes": 66,
+  "meshes": 61,
+  "primitives": 126,
+  "tris": 24433,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_CARNEGIE_NATURAL_HISTORY": {
+   "role": "collider",
+   "tris": 14893,
+   "primitives": 1
+  },
+  "SHADOW_CARNEGIE_NATURAL_HISTORY": {
+   "role": "shadow",
+   "tris": 882,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "FRANKLIN      BRAMANTE      PHIDIAS"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "DARWIN"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "ICTINVS"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "(Range frieze inscription: 'THIS BUILDING DEDICATED TO LITERA...' is legible in the Sep 2026 Street View from the portico steps; the rest is behind trees and lamp posts, so it is not drawn)"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "Portal Entry"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 652,
+  "punched": 1078
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 24433,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 24433,
+   "was": 24433,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CARNEGIE_NATURAL_HISTORY",
+   "value": 882,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CARNEGIE_NATURAL_HISTORY",
+   "value": 14893,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

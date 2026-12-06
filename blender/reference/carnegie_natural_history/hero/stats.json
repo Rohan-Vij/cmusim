@@ -1,0 +1,107 @@
+{
+ "slug": "carnegie_natural_history",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\carnegie_natural_history.blend",
+ "collection": "CARNEGIE_NATURAL_HISTORY",
+ "children": [
+  "CARNEGIE_NATURAL_HISTORY_MASSING",
+  "CARNEGIE_NATURAL_HISTORY_FACADE_N",
+  "CARNEGIE_NATURAL_HISTORY_SIGN_DETAIL",
+  "CARNEGIE_NATURAL_HISTORY_FACADE_E",
+  "CARNEGIE_NATURAL_HISTORY_FACADE_S",
+  "CARNEGIE_NATURAL_HISTORY_FACADE_W",
+  "CARNEGIE_NATURAL_HISTORY_WINDOW_DETAIL",
+  "CARNEGIE_NATURAL_HISTORY_STONE_DETAIL",
+  "CARNEGIE_NATURAL_HISTORY_ROOFS"
+ ],
+ "objects": 71,
+ "meshObjects": 71,
+ "triangles": 24493,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Joint",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_RoofRust",
+  "MAT_Sandstone",
+  "MAT_SkylightGlassGrey"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_SkylightGlassGrey"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5"
+ ],
+ "proxies": {
+  "SHADOW_CARNEGIE_NATURAL_HISTORY": {
+   "name": "SHADOW_CARNEGIE_NATURAL_HISTORY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 53,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 882,
+   "usedObjects": 53,
+   "boxedObjects": 0,
+   "tris": 882,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_NATURAL_HISTORY": {
+   "name": "COLLIDER_CARNEGIE_NATURAL_HISTORY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 71,
+   "usedObjects": 71,
+   "boxedObjects": 0,
+   "parts": 3151,
+   "reliefParts": 1645,
+   "droppedFaces": 3036,
+   "trisAfterRelief": 18023,
+   "smallObjects": "upper decimated",
+   "planarTris": 18023,
+   "partSteps": [],
+   "walkZoneTris": 3278,
+   "upperTris": 11615,
+   "walkZoneM": 4.5,
+   "tris": 14893,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 24493,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CARNEGIE_NATURAL_HISTORY_MASSING",
+   "ok": true
+  },
+  "SHADOW_CARNEGIE_NATURAL_HISTORY": {
+   "value": 882,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_NATURAL_HISTORY": {
+   "value": 14893,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,170 @@
+{
+ "cells_compared": 2253,
+ "roof_residual_median_abs": 0.08,
+ "roof_residual_p95_abs": 0.349,
+ "roof_bias_median": 0.028,
+ "iou_lidar": 0.8558,
+ "iou_osm": 0.9076,
+ "iou_lidar_tolerant": 0.9033,
+ "cells_lidar_only_beyond_1m": 1256,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -462.0,
+   -161.0
+  ],
+  [
+   -455.0,
+   -172.0
+  ],
+  [
+   -449.0,
+   -196.0
+  ],
+  [
+   -444.0,
+   -203.0
+  ],
+  [
+   -434.0,
+   -147.0
+  ],
+  [
+   -418.0,
+   -135.0
+  ],
+  [
+   -406.0,
+   -302.0
+  ],
+  [
+   -403.0,
+   -274.0
+  ],
+  [
+   -400.0,
+   -235.0
+  ],
+  [
+   -396.0,
+   -240.0
+  ],
+  [
+   -388.0,
+   -265.0
+  ],
+  [
+   -350.0,
+   -260.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 44.3,
+ "dsm_max_in_footprint": 44.46,
+ "worst_cells": [
+  [
+   -380.0,
+   -242.0,
+   19.5,
+   23.93
+  ],
+  [
+   -351.0,
+   -240.0,
+   21.59,
+   25.19
+  ],
+  [
+   -352.0,
+   -240.0,
+   21.41,
+   24.86
+  ],
+  [
+   -351.0,
+   -241.0,
+   22.14,
+   25.23
+  ],
+  [
+   -378.0,
+   -275.0,
+   24.4,
+   21.4
+  ],
+  [
+   -378.0,
+   -274.0,
+   24.4,
+   21.41
+  ],
+  [
+   -377.0,
+   -190.0,
+   23.65,
+   21.28
+  ],
+  [
+   -378.0,
+   -187.0,
+   23.65,
+   21.36
+  ],
+  [
+   -382.0,
+   -264.0,
+   23.7,
+   21.84
+  ],
+  [
+   -377.0,
+   -262.0,
+   23.85,
+   22.06
+  ],
+  [
+   -366.0,
+   -207.0,
+   24.39,
+   25.8
+  ],
+  [
+   -359.0,
+   -220.0,
+   26.45,
+   25.04
+  ],
+  [
+   -368.0,
+   -210.0,
+   24.28,
+   25.66
+  ],
+  [
+   -372.0,
+   -215.0,
+   24.08,
+   25.34
+  ],
+  [
+   -368.0,
+   -211.0,
+   24.27,
+   25.52
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\carnegie_natural_history\\ref.json",
+ "iou_waiver": "All 1256 lidar-only cells lie outside the model and are not museum structure (src/iou_cells.py, same masks, attributes 1255): 318 the abutting Carnegie Music Hall, 440 the abutting Carnegie Library, 54 the Carnegie Museum of Art hero, 6 Alcohol House (all separate OSM ways), 165 the 8.6 m clipped hedge of pleached trees in front of the west Forbes range and the portico surroundings outside the outline, 228 trees and shrubs, 44 other (mostly a 25 m tree canopy at the SW corner). 0 model-only cells; roof residual median 0.08 m, p95 0.35 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9033 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "carnegie_natural_history",
+ "command": "verify"
+}

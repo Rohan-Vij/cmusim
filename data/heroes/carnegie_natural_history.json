@@ -1,0 +1,51 @@
+{
+  "slug": "carnegie_natural_history",
+  "osm": "way/154257481",
+  "name": "Carnegie Museum of Natural History",
+  "model": "models/carnegie_natural_history.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-portico",
+      "x": -408.8,
+      "y": -105.1,
+      "heading": 162,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Forbes Ave in front of the portico: the steps between the two pedestals with seated bronzes, three arched bronze doorways, the loggia of four Corinthian columns between the piers, the FRANKLIN BRAMANTE PHIDIAS frieze (DARWIN and ICTINVS on the piers) and the attic groups"
+    },
+    {
+      "name": "east-court",
+      "x": -328.3,
+      "y": -210.0,
+      "heading": 252,
+      "pitch": 12,
+      "alt": 0,
+      "note": "East court by the Art museum's south gallery: wing B2's east face with the at-grade Portal Entry under its dark canopy, blind panels in the rusticated storey, arches alternating glazed and blind, frieze windows under the cornice"
+    },
+    {
+      "name": "apse-south",
+      "x": -357.0,
+      "y": -319.8,
+      "heading": 342,
+      "pitch": 14,
+      "alt": 0,
+      "note": "South side: the half-round apse (three tiers of windows, pilasters, conical metal roof), the two round stair turrets at its shoulders and the hipped south wing"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9033,
+    "roofMedian": 0.08,
+    "tris": 24433,
+    "calls": 8,
+    "kb": 703.7,
+    "iouWaiver": "All 1256 lidar-only cells lie outside the model and are not museum structure (src/iou_cells.py, same masks, attributes 1255): 318 the abutting Carnegie Music Hall, 440 the abutting Carnegie Library, 54 the Carnegie Museum of Art hero, 6 Alcohol House (all separate OSM ways), 165 the 8.6 m clipped hedge of pleached trees in front of the west Forbes range and the portico surroundings outside the outline, 228 trees and shrubs, 44 other (mostly a 25 m tree canopy at the SW corner). 0 model-only cells; roof residual median 0.08 m, p95 0.35 m."
+  },
+  "sources": [
+    "https://carnegiemuseums.org/carnegie-magazine/fall-2020/closer-look-an-ever-expanding-palace-of-culture/",
+    "https://sah-archipedia.org/buildings/PA-01-AL41"
+  ],
+  "note": "Carnegie Institute (Longfellow, Alden & Harlow 1895; Alden & Harlow 1903-07 expansion): the Natural History wing with the Forbes portico, the Hall of Architecture under the glazed pyramid, the dinosaur hall and the apse. Part of one complex with the Carnegie Music Hall, Carnegie Library and Carnegie Museum of Art heroes (main cornice 20.2, MAT_Sandstone / MAT_MetalRoof shared). Not CMU."
+}
