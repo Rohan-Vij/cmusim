@@ -232,14 +232,14 @@ sub-frames a frame). Each building is shot in its best light, in a different wea
 
 | Entry | |
 |---|---|
-| **sc-wtts** | Walking to the Sky at sunset, tilting up the pole; opens the cut (fade in 0.6 s) and dips to black (0.3 s) into Phipps |
-| **sc-phipps** | Phipps Conservatory just after sunset, glass lit, fading up from the dip |
-| **sc-cfa** | the CFA frieze in snow |
-| **sc-mellon** | the Mellon Institute colonnade in low June sun |
+| **sc-wtts** | Walking to the Sky at sunset: a helical climb around the leaning tube from the lawn to the top figure against the clouds; opens the cut (fade in 0.6 s) |
+| **sc-phipps** | Phipps Conservatory just after sunset: a match cut on the sky, then a crane down between the stairs to the lit dome |
+| **sc-cfa** | the CFA frieze in snow, a vertigo dolly zoom (26 m to 11 m, fov 26 to 57) |
+| **sc-mellon** | the Mellon Institute in low June sun, gliding along the outside of the colonnade |
 | **sc-cmp-hamerschlag / hunt / tepper** | side-by-sides against Google Street View (below): Hamerschlag overcast, Hunt in afternoon sun, Tepper at 09:45 for the morning glint off its curtain wall |
-| **sc-wx-clear / rain / fog** | one continuous dolly across the quad while the live weather goes clear, rain, fog |
-| **sc-buggies-schenley**, **sc-buggies-chute** | the buggy race |
-| **sc-end** | the dusk aerial, fading out |
+| **sc-wx-clear / rain / fog** | one continuous orbit around the quad path crossing while the live weather goes clear, rain, fog |
+| **sc-buggies-schenley**, **sc-buggies-chute** | the buggy race: a low chase beside a buggy on Schenley Drive, then a whip pan at the Chute apex |
+| **sc-end** | from low over the Cut, rising and pulling back to the lit campus at dusk, fading out |
 
 The comparison shots are static cameras at the Street View pano's position, heading and pitch (pitch = the URL's
 `t` − 90), with a vertical fov of 80 to match the URL's `80y`. Open a pano with

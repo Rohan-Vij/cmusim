@@ -1326,31 +1326,35 @@
     {
       "id": "sc-phipps",
       "title": "Showcase: Phipps Conservatory",
-      "note": "Dusk push up the front walk of Phipps Conservatory towards the lit glass Palm Court dome (hero phipps_conservatory, front-lawn viewpoint).",
+      "note": "Match cut on the sky from the top of Walking to the Sky: opens looking up at the dusk sky and cranes down the lawn axis between the stairs to the lit glass dome.",
       "duration": 2.2,
       "time": {
         "start": "sunset+22",
         "end": "sunset+23"
       },
       "weather": "clear",
-      "fade": {
-        "in": 0.6
-      },
       "camera": {
-        "ease": "outSine",
+        "ease": "inOutSine",
         "keys": [
           {
             "t": 0,
-            "pos": [-138.51, -624.15, 1.5],
+            "pos": [-136.8, -622.6, 9.5],
             "heading": 227,
-            "pitch": 9,
-            "fov": 50
+            "pitch": 42,
+            "fov": 52
+          },
+          {
+            "t": 1.1,
+            "pos": [-140.2, -625.8, 4.6],
+            "heading": 227,
+            "pitch": 20,
+            "fov": 49
           },
           {
             "t": 2.2,
-            "pos": [-144.36, -629.61, 1.9],
+            "pos": [-144.36, -629.61, 1.7],
             "heading": 227,
-            "pitch": 9,
+            "pitch": 8,
             "fov": 46
           }
         ]
@@ -1360,7 +1364,7 @@
     {
       "id": "sc-cfa",
       "title": "Showcase: College of Fine Arts in the snow",
-      "note": "Push in on the west front of the College of Fine Arts in falling snow: the entrance niches and the inscribed frieze (hero cfa).",
+      "note": "Vertigo: dollies in from 26 m to 11 m while the fov widens (26 to 57 deg), holding the centre arch at the same size so the pavilions flare out; in snow.",
       "duration": 2,
       "time": {
         "start": "10:30",
@@ -1372,15 +1376,15 @@
         "keys": [
           {
             "t": 0,
-            "pos": [174, -371, 1.6],
-            "look": [196, -375.5, 8],
-            "fov": 46
+            "pos": [170.52, -370.3, 1.7],
+            "look": [196, -375.5, 7.5],
+            "fov": 26
           },
           {
             "t": 2,
-            "pos": [180, -372, 1.8],
-            "look": [196, -375.5, 10],
-            "fov": 40
+            "pos": [185.22, -373.3, 1.7],
+            "look": [196, -375.5, 7.5],
+            "fov": 57.24
           }
         ]
       },
@@ -1390,7 +1394,7 @@
     {
       "id": "sc-mellon",
       "title": "Showcase: Mellon Institute colonnade",
-      "note": "Tracking east along Fifth Ave under the Mellon Institute colonnade, tilted up at the Ionic capitals; a June evening so the low north-west sun rakes the north front (hero mellon_institute).",
+      "note": "A glide west along the outside of the 16-column Fifth Ave colonnade (column axis from the model: (-510.02, 155.78) + k (4.006, 0.873)), 3 m out at loggia height, the columns sweeping past on the left.",
       "duration": 2.4,
       "date": "2026-06-20",
       "time": {
@@ -1403,15 +1407,33 @@
         "keys": [
           {
             "t": 0,
-            "pos": [-492, 186, 1.6],
-            "look": [-472, 172, 15],
-            "fov": 42
+            "pos": {
+              "x": -468.82,
+              "y": 168.03,
+              "z": 15.2
+            },
+            "look": {
+              "x": -491.46,
+              "y": 159.21,
+              "z": 18
+            },
+            "fov": 50,
+            "roll": 3
           },
           {
             "t": 2.4,
-            "pos": [-481, 186, 1.6],
-            "look": [-461, 172, 15],
-            "fov": 42
+            "pos": {
+              "x": -480.5,
+              "y": 165.28,
+              "z": 16.4
+            },
+            "look": {
+              "x": -503.18,
+              "y": 156.65,
+              "z": 18.5
+            },
+            "fov": 46,
+            "roll": -2
           }
         ]
       },
@@ -1501,7 +1523,7 @@
     {
       "id": "sc-wtts",
       "title": "Showcase: Walking to the Sky",
-      "note": "Walking to the Sky from the UC side of the Cut: the walkers on the lawn at the base, then a tilt up the pole to the figures at the top against the sky (hero walking_to_the_sky, cut-east viewpoint).",
+      "note": "Opens the cut: a helical climb around the leaning tube from the lawn at its base to the top figure against the sunset clouds (absolute z; lawn about 3.6, the tip 33).",
       "duration": 3,
       "time": {
         "start": "sunset-25",
@@ -1509,23 +1531,68 @@
       },
       "weather": "partly_cloudy",
       "camera": {
+        "interp": "catmull",
         "ease": "inOutSine",
         "keys": [
           {
             "t": 0,
-            "pos": [234, -86, 1.5],
-            "look": [222, -91, 4],
-            "fov": 52
+            "pos": {
+              "x": 222.01,
+              "y": -95.81,
+              "z": 4.8
+            },
+            "look": {
+              "x": 222.07,
+              "y": -92.1,
+              "z": 13.8
+            },
+            "fov": 50,
+            "roll": 0
+          },
+          {
+            "t": 1,
+            "pos": {
+              "x": 226.06,
+              "y": -96.66,
+              "z": 11.6
+            },
+            "look": {
+              "x": 222.1,
+              "y": -93.07,
+              "z": 17.6
+            },
+            "fov": 48,
+            "roll": -5
+          },
+          {
+            "t": 2,
+            "pos": {
+              "x": 228.96,
+              "y": -95.29,
+              "z": 20.6
+            },
+            "look": {
+              "x": 222.15,
+              "y": -95.11,
+              "z": 25.6
+            },
+            "fov": 46,
+            "roll": -7
           },
           {
             "t": 3,
-            "pos": [233, -87, 2.5],
+            "pos": {
+              "x": 229.23,
+              "y": -91.87,
+              "z": 27.6
+            },
             "look": {
               "x": 222.2,
               "y": -97,
-              "z": 33
+              "z": 34.2
             },
-            "fov": 46
+            "fov": 44,
+            "roll": 0
           }
         ]
       },
@@ -1534,14 +1601,13 @@
       },
       "dof": false,
       "fade": {
-        "in": 0.6,
-        "out": 0.3
+        "in": 0.6
       }
     },
     {
       "id": "sc-wx-clear",
       "title": "Showcase: live weather, clear",
-      "note": "Live weather: the same slow dolly west down the Mall towards Hamerschlag Hall, cut into clear, rain and fog (one third of the path each), two students crossing.",
+      "note": "With sc-wx-rain and sc-wx-fog: one continuous orbit (27 m, -6 to -50 deg) around the quad path crossing at (100, -318) while the weather changes.",
       "duration": 1.4,
       "time": "10:30",
       "weather": "clear",
@@ -1551,14 +1617,20 @@
         "keys": [
           {
             "t": 0,
-            "pos": [128, -322, 1.7],
-            "look": [-60, -302, 9],
+            "pos": [126.85, -320.82, 1.7],
+            "look": [100, -318, 3.2],
+            "fov": 44
+          },
+          {
+            "t": 0.7,
+            "pos": [126.27, -324.23, 1.97],
+            "look": [100, -318, 3.2],
             "fov": 44
           },
           {
             "t": 1.4,
-            "pos": [124, -322, 1.7],
-            "look": [-60, -302, 9],
+            "pos": [125.26, -327.53, 2.23],
+            "look": [100, -318, 3.2],
             "fov": 44
           }
         ]
@@ -1596,14 +1668,20 @@
         "keys": [
           {
             "t": 0,
-            "pos": [124, -322, 1.7],
-            "look": [-60, -302, 9],
+            "pos": [125.26, -327.53, 2.23],
+            "look": [100, -318, 3.2],
+            "fov": 44
+          },
+          {
+            "t": 0.7,
+            "pos": [123.84, -330.68, 2.5],
+            "look": [100, -318, 3.2],
             "fov": 44
           },
           {
             "t": 1.4,
-            "pos": [120, -322, 1.7],
-            "look": [-60, -302, 9],
+            "pos": [122.03, -333.61, 2.77],
+            "look": [100, -318, 3.2],
             "fov": 44
           }
         ]
@@ -1641,14 +1719,20 @@
         "keys": [
           {
             "t": 0,
-            "pos": [120, -322, 1.7],
-            "look": [-60, -302, 9],
+            "pos": [122.03, -333.61, 2.77],
+            "look": [100, -318, 3.2],
+            "fov": 44
+          },
+          {
+            "t": 0.7,
+            "pos": [119.85, -336.3, 3.03],
+            "look": [100, -318, 3.2],
             "fov": 44
           },
           {
             "t": 1.4,
-            "pos": [116, -322, 1.7],
-            "look": [-60, -302, 9],
+            "pos": [117.36, -338.68, 3.3],
+            "look": [100, -318, 3.2],
             "fov": 44
           }
         ]
@@ -1676,7 +1760,7 @@
     {
       "id": "sc-buggies-schenley",
       "title": "Showcase: buggies down Schenley Drive",
-      "note": "A copy of buggies-schenley with the showcase caption.",
+      "note": "A low chase on Schenley Drive, 0.35 m off the road 2.3 m to the left of buggy-a, drifting from its rear quarter to its nose.",
       "duration": 6,
       "time": {
         "start": "sunset-40",
@@ -1685,60 +1769,49 @@
       "camera": {
         "timing": "keys",
         "ease": "linear",
+        "clearance": 0.2,
+        "shake": {
+          "amp": 0.02,
+          "freq": 1.6
+        },
         "keys": [
           {
             "t": 0,
-            "pos": [-99.9, -627.2, 4.5],
-            "look": [-107, -604.1, 0.4],
-            "fov": 40
+            "pos": [-102.17, -614.21, 0.35],
+            "look": [-104.02, -616.24, 0.45],
+            "fov": 50
           },
           {
-            "t": 1,
-            "pos": [-104.1, -612.8, 4.5],
-            "look": [-106.4, -589.3, 0.4],
-            "fov": 40
+            "t": 0.7,
+            "pos": [-104.85, -602.72, 0.35],
+            "look": [-106.87, -604.58, 0.45],
+            "fov": 50
           },
           {
-            "t": 2,
-            "pos": [-106.9, -598.2, 4.5],
-            "look": [-108.3, -574.5, 0.4],
-            "fov": 40
+            "t": 1.4,
+            "pos": [-104.49, -591.66, 0.35],
+            "look": [-107.03, -592.71, 0.45],
+            "fov": 50
           },
           {
-            "t": 3,
-            "pos": [-105.6, -583.3, 4.5],
-            "look": [-112.5, -560.1, 0.4],
-            "fov": 40
+            "t": 2.1,
+            "pos": [-104.85, -578.85, 0.35],
+            "look": [-106.73, -580.85, 0.45],
+            "fov": 50
           },
           {
-            "t": 4,
-            "pos": [-109.1, -568.8, 4.5],
-            "look": [-117.9, -546.2, 0.4],
-            "fov": 40
-          },
-          {
-            "t": 5,
-            "pos": [-113.4, -554.4, 4.5],
-            "look": [-125.8, -533.6, 0.4],
-            "fov": 40
-          },
-          {
-            "t": 6,
-            "pos": [-119.9, -540.9, 4.5],
-            "look": [-137.5, -524.1, 0.4],
-            "fov": 40
+            "t": 2.8,
+            "pos": [-107.98, -567.15, 0.35],
+            "look": [-109.76, -569.24, 0.45],
+            "fov": 50
           }
-        ],
-        "shake": {
-          "amp": 0.03,
-          "freq": 0.7
-        }
+        ]
       },
       "track": {
         "actor": "buggy-a",
-        "weight": 0.35,
-        "lead": 0.3,
-        "offset": [0, 0, 0.3]
+        "weight": 0.85,
+        "lead": 0,
+        "offset": [0, 0, 0.25]
       },
       "actors": [
         {
@@ -1763,7 +1836,7 @@
     {
       "id": "sc-buggies-chute",
       "title": "Showcase: buggies through the Chute",
-      "note": "A copy of buggies-chute with the showcase caption held over the cut.",
+      "note": "Waits outside the Chute apex over the hay bales and whip-pans as buggy-a passes (offsets shifted so it reaches the apex at 4.4 s).",
       "duration": 5.5,
       "time": {
         "start": "sunset-38",
@@ -1771,29 +1844,30 @@
       },
       "camera": {
         "ease": "linear",
+        "clearance": 0.3,
         "keys": [
           {
-            "t": 0,
-            "pos": [-233, -474, 9],
-            "look": [-185, -492, 0.5],
-            "fov": 34
+            "t": 2.8,
+            "pos": [-220.2, -463, 1.8],
+            "look": [-200, -478, 0.6],
+            "fov": 52
           },
           {
             "t": 5.5,
-            "pos": [-231.5, -471, 9.3],
-            "look": [-212, -464, 0.5],
-            "fov": 36
+            "pos": [-219.8, -461.6, 1.9],
+            "look": [-200, -444, 0.6],
+            "fov": 50
           }
         ],
         "shake": {
-          "amp": 0.025,
-          "freq": 1.3
+          "amp": 0.02,
+          "freq": 1.4
         }
       },
       "track": {
         "actor": "buggy-a",
-        "weight": 0.95,
-        "lead": 0.25,
+        "weight": 1,
+        "lead": 0.12,
         "offset": [0, 0, 0.3]
       },
       "actors": [
@@ -1802,7 +1876,7 @@
           "kind": "buggy",
           "path": [[-154.7, -512.5], [-156.3, -511.4], [-158, -510.3], [-159.6, -509.1], [-161.2, -508], [-162.9, -506.9], [-164.5, -505.7], [-166.2, -504.6], [-167.8, -503.4], [-169.5, -502.3], [-171.1, -501.2], [-172.8, -500.1], [-174.4, -498.9], [-176.1, -497.8], [-177.8, -496.7], [-179.4, -495.6], [-181.1, -494.5], [-182.7, -493.3], [-184.4, -492.2], [-186, -491.1], [-187.7, -490], [-189.3, -488.9], [-191, -487.7], [-192.7, -486.6], [-194.3, -485.5], [-196, -484.4], [-197.6, -483.3], [-199.3, -482.2], [-201, -481.1], [-202.6, -480], [-204.3, -478.9], [-206, -477.9], [-207.8, -476.8], [-209.4, -475.5], [-211, -474.1], [-212.3, -472.4], [-213.5, -470.7], [-214.4, -468.8], [-215.2, -466.8], [-215.7, -464.8], [-216, -462.7], [-216, -460.6], [-215.9, -458.5], [-215.5, -456.4], [-214.8, -454.4], [-214, -452.5], [-212.9, -450.6], [-211.6, -449], [-210.2, -447.4], [-208.9, -446], [-207.5, -444.5], [-206.1, -443.1], [-204.7, -441.7], [-203.3, -440.2], [-201.9, -438.8], [-200.5, -437.3], [-199.1, -435.9], [-197.8, -434.5], [-196.4, -433], [-195, -431.6], [-193.6, -430.1], [-192.2, -428.7], [-190.8, -427.3], [-189.4, -425.8], [-188, -424.4], [-186.6, -422.9], [-185.3, -421.5], [-183.9, -420.1], [-182.5, -418.6], [-181.1, -417.2], [-179.7, -415.8], [-178.3, -414.3], [-176.9, -412.9], [-175.5, -411.5], [-174.1, -410.1], [-172.6, -408.6], [-171.2, -407.2], [-169.8, -405.8], [-168.4, -404.4], [-166.9, -403], [-165.5, -401.6], [-164, -400.2], [-162.6, -398.9], [-161, -397.6], [-159.5, -396.3], [-157.9, -395], [-156.4, -393.7], [-154.8, -392.4], [-153, -391.3], [-151.1, -390.3], [-149.2, -389.6], [-147.1, -389.1]],
           "speed": 11,
-          "offset": 15,
+          "offset": 32.5,
           "color": "#c41230"
         },
         {
@@ -1810,7 +1884,7 @@
           "kind": "buggy",
           "path": [[-154.7, -512.5], [-156.3, -511.4], [-158, -510.3], [-159.6, -509.1], [-161.2, -508], [-162.9, -506.9], [-164.5, -505.7], [-166.2, -504.6], [-167.8, -503.4], [-169.5, -502.3], [-171.1, -501.2], [-172.8, -500.1], [-174.4, -498.9], [-176.1, -497.8], [-177.8, -496.7], [-179.4, -495.6], [-181.1, -494.5], [-182.7, -493.3], [-184.4, -492.2], [-186, -491.1], [-187.7, -490], [-189.3, -488.9], [-191, -487.7], [-192.7, -486.6], [-194.3, -485.5], [-196, -484.4], [-197.6, -483.3], [-199.3, -482.2], [-201, -481.1], [-202.6, -480], [-204.3, -478.9], [-206, -477.9], [-207.8, -476.8], [-209.4, -475.5], [-211, -474.1], [-212.3, -472.4], [-213.5, -470.7], [-214.4, -468.8], [-215.2, -466.8], [-215.7, -464.8], [-216, -462.7], [-216, -460.6], [-215.9, -458.5], [-215.5, -456.4], [-214.8, -454.4], [-214, -452.5], [-212.9, -450.6], [-211.6, -449], [-210.2, -447.4], [-208.9, -446], [-207.5, -444.5], [-206.1, -443.1], [-204.7, -441.7], [-203.3, -440.2], [-201.9, -438.8], [-200.5, -437.3], [-199.1, -435.9], [-197.8, -434.5], [-196.4, -433], [-195, -431.6], [-193.6, -430.1], [-192.2, -428.7], [-190.8, -427.3], [-189.4, -425.8], [-188, -424.4], [-186.6, -422.9], [-185.3, -421.5], [-183.9, -420.1], [-182.5, -418.6], [-181.1, -417.2], [-179.7, -415.8], [-178.3, -414.3], [-176.9, -412.9], [-175.5, -411.5], [-174.1, -410.1], [-172.6, -408.6], [-171.2, -407.2], [-169.8, -405.8], [-168.4, -404.4], [-166.9, -403], [-165.5, -401.6], [-164, -400.2], [-162.6, -398.9], [-161, -397.6], [-159.5, -396.3], [-157.9, -395], [-156.4, -393.7], [-154.8, -392.4], [-153, -391.3], [-151.1, -390.3], [-149.2, -389.6], [-147.1, -389.1]],
           "speed": 11,
-          "offset": 5.5,
+          "offset": 23,
           "color": "#1d4f91"
         }
       ],
@@ -1823,7 +1897,7 @@
     {
       "id": "sc-end",
       "title": "Showcase: dusk aerial",
-      "note": "The dusk aerial over the lit campus, fading out. No text.",
+      "note": "From low over the Cut lawn, pulls back and rises to 135 m to reveal the lit campus at dusk; fade out.",
       "duration": 3.5,
       "time": {
         "start": "sunset+26",
@@ -1834,23 +1908,25 @@
         "out": 1
       },
       "camera": {
-        "timing": "constant",
         "ease": "inOutSine",
         "keys": [
           {
-            "pos": [470, -330, 190],
-            "look": [100, -160, 0],
-            "fov": 48
+            "t": 0,
+            "pos": [232, -110, 12],
+            "look": [180, -170, 8],
+            "fov": 52
           },
           {
-            "pos": [450, -250, 185],
-            "look": [90, -170, 0],
-            "fov": 48
+            "t": 1.6,
+            "pos": [255, -165, 55],
+            "look": [120, -200, 0],
+            "fov": 50
           },
           {
-            "pos": [420, -170, 180],
-            "look": [80, -185, 0],
-            "fov": 47
+            "t": 3.5,
+            "pos": [340, -195, 135],
+            "look": [90, -205, 0],
+            "fov": 48
           }
         ]
       },
@@ -1944,7 +2020,7 @@
       ]
     },
     "showcase30": {
-      "_doc": "A 30 s showcase with no text: the most impressive hand-built heroes in varied light and weather (Phipps at dusk, CFA in snow, the Mellon Institute colonnade on a June evening), three side-by-sides (Hamerschlag, Hunt, Tepper) against Google Street View (sc-cmp-*: the left half is composited from the Street View frame outside the repo, with Google's attribution kept), Walking to the Sky, live weather (clear, rain, fog), the buggy race and a dusk aerial. No labels, no music. Walking to the Sky opens (fade in from black), dipping to black into Phipps at dusk.",
+      "_doc": "A 30 s showcase with no text: the most impressive hand-built heroes in varied light and weather (Phipps at dusk, CFA in snow, the Mellon Institute colonnade on a June evening), three side-by-sides (Hamerschlag, Hunt, Tepper) against Google Street View (sc-cmp-*: the left half is composited from the Street View frame outside the repo, with Google's attribution kept), Walking to the Sky, live weather (clear, rain, fog), the buggy race and a dusk aerial. No labels, no music. Walking to the Sky opens (fade in from black) and match-cuts on the sky into Phipps at dusk.",
       "size": [1920, 1080],
       "letterbox": 2,
       "labels": false,
