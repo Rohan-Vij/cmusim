@@ -27,6 +27,54 @@ import { TRAIN_STOCK, trainType, type TrainTypeSpec } from './specs';
 // ------------------------------------------------------------------------------------------------ materials
 let mats: { paint: THREE.MeshStandardMaterial; wheel: THREE.MeshStandardMaterial; glass: THREE.MeshStandardMaterial; lamp: THREE.MeshStandardMaterial } | null = null;
 
+/**
+ * Where the train is cut off and darkened (src/train/line.ts sets these; zero = no effect), all in three.js ground
+ * coordinates (x, -y local):
+ * - uTrClip (px, pz, dx, dz): nothing beyond the point along the direction is drawn (the track's end at the map edge);
+ * - uTrBore (px, pz, dx, dz) + uTrBoreLen: inside a tunnel bore (its portal face's centre, the direction into the
+ *   hill), within 6 m of its axis, the train darkens as the bore's lining does (src/railway.ts bore()) and is not
+ *   drawn past its end, uTrBoreLen in.
+ */
+export const TRAIN_CLIP = {
+  uTrClip: { value: new THREE.Vector4() },
+  uTrBore: { value: new THREE.Vector4() },
+  uTrBoreLen: { value: 0 },
+};
+const CLIP_PARS = 'varying vec3 vTrW;\n';
+const CLIP_VERT = `
+  { vec4 trW = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+    trW = instanceMatrix * trW;
+  #endif
+    vTrW = (modelMatrix * trW).xyz; }
+`;
+const CLIP_FRAG = `
+  { vec2 q = vTrW.xz;
+    if (dot(q - uTrClip.xy, uTrClip.zw) > 0.0) discard;
+    vec2 r = q - uTrBore.xy;
+    float d = dot(r, uTrBore.zw), lat = abs(r.x * uTrBore.w - r.y * uTrBore.z);
+    if (d > 0.0 && lat < 6.0) {
+      if (d > uTrBoreLen) discard;
+      #ifndef TR_LIT
+      gl_FragColor.rgb *= d <= 1.0 ? 1.0 : max(0.0, exp(-(d - 1.0) / 3.2) - 0.003);
+      #endif
+    } }
+`;
+/** add the clip / bore darkening (TRAIN_CLIP) to a train material, before finalizeMaterial chains its own */
+function clipped<T extends THREE.Material>(mat: T, lit = false): T {
+  if (lit) mat.defines = { ...(mat.defines ?? {}), TR_LIT: '' };
+  mat.userData.uniforms = { ...(mat.userData.uniforms ?? {}), ...TRAIN_CLIP };
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', CLIP_PARS + 'void main() {')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>' + CLIP_VERT);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', CLIP_PARS + 'uniform vec4 uTrClip;\nuniform vec4 uTrBore;\nuniform float uTrBoreLen;\nvoid main() {')
+      .replace('#include <dithering_fragment>', CLIP_FRAG + '#include <dithering_fragment>');
+  };
+  return mat;
+}
+
 /** The shared train materials (created on first use). Names match the glb's, so the cinema tier reads them. */
 export function trainMaterials() {
   if (mats) return mats;
@@ -40,8 +88,9 @@ export function trainMaterials() {
   lamp.name = 'TrainLamp';
   // 'emissive' kind with no world-space grime (it would swim on a moving body), like the buggies
   mats = {
-    paint: finalizeMaterial(paint, 'emissive'), wheel: finalizeMaterial(wheel, 'emissive'),
-    glass: finalizeMaterial(glass, 'glass'), lamp: finalizeMaterial(lamp, 'emissive'),
+    paint: finalizeMaterial(clipped(paint), 'emissive'), wheel: finalizeMaterial(clipped(wheel), 'emissive'),
+    // the headlamps are clipped but not darkened in the bore: they light the way in
+    glass: finalizeMaterial(clipped(glass), 'glass'), lamp: finalizeMaterial(clipped(lamp, true), 'emissive'),
   };
   return mats;
 }

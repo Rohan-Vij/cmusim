@@ -346,6 +346,8 @@ async function main() {
   // ?cinematic: scripted camera paths and capture (own chunk); it runs its own loop and actors (no local avatar)
   if (params.has('cinematic')) void import('./cinematic').then((m) => m.installCinematic(api)).then(() => social.me.avatar.object.removeFromParent());
   // ?train: a parked freight train on a short debug line (own chunk; src/train/debug.ts, not the real track)
+  // the freight train on the real line through the Schenley Tunnel, on a loop (own chunk; src/train/line.ts)
+  if (!params.has('cinematic') && !params.has('notrain')) void railwayData.then((d) => d && import('./train/line').then((m) => m.runTrainLine(api as never, d as never)));
   if (params.has('train')) void import('./train/debug').then((m) => m.installTrainDebug(api as never, params));
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api));

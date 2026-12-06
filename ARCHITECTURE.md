@@ -541,6 +541,12 @@ train is used: today the `?train` debug view; the track work will drive it)
 - `src/train/index.ts`: `createTrain({consist, line, head})` → `Train` (`root`, `setLine(points)`, `setHead(s)`, `poses`,
   `length`); re-exports the above. `src/train/debug.ts`: `?train[=short|manifest][,curve]&trainat=x,y,heading&trainspeed=m/s`
   lays a debug track (rails, ties, ballast) in Gesling Stadium by default and parks the consist on it (`cmusim.train`).
+- `src/train/line.ts`: `runTrainLine(api, railwayData)` (main.ts, after load; not under `?cinematic` or `?notrain`) runs
+  the manifest consist on the railway's main track on a wall-clock loop: up Junction Hollow from the map edge into the
+  Schenley Tunnel, a pause, back out and south off the map, a pause (`TRAIN_LINE` speed / pause). The train's materials
+  carry `TRAIN_CLIP` (model.ts): not drawn past the track's end at the map edge or past the bore's end, and darkened in
+  the bore as its lining is (the lamps stay lit). Far from the camera (> `near`) it is posed every `farEvery` frames and
+  hidden. `cmusim.trainLine` (`at(t)`, `state()`, `freeze(t)`); `?traint=<s>` freezes it that far into the cycle.
 - Tests: `node --test src/train/tests/consist.test.mjs` (TrackLine chords, straight and curved lines: trucks on the line,
   truck centres and coupled length constant as the train moves, reversed vehicles).
 
