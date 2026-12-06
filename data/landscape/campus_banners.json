@@ -24,7 +24,7 @@
   "Google Street View Nov 2017, Hunt Library north entrance (cardinal-red 'Carnegie Mellon' banners on disc-top lamps)",
   "CMU Facilities / Student Affairs: student-organization banners are hung over the entrance of Doherty Hall"
  ],
- "notes": "Banners only (src/landscape/banners.ts). The data has no lamps here, so each pole banner draws its own post (pole). See docs/BANNERS.md.",
+ "notes": "Banners only (src/landscape/banners.ts). The data has no lamps here, so each pole banner draws its own post (pole). See docs/BANNERS.md. Tree t1896 removed: a lidar artefact on the walk (narrow sparse return, crown r 1.2 m, 0.7 pts/m2, 13.5 m: a light pole).",
  "objects": [
   {
    "id": "banner_doherty_lamp",
@@ -92,6 +92,7 @@
  ],
  "trees": {
   "remove": [
+   "t1896",
    "t1624"
   ],
   "edit": [

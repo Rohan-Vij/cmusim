@@ -1204,8 +1204,8 @@
   },
   {
    "id": "t2348",
-   "r": 4.4,
-   "note": "hero clash with greek_house_27630032 (auto --fix): crown-graze: solid geometry 1.6 m into the 7.1 m crown (nearest 5.5 m from the trunk, at 3-4 m); crown shrunk"
+   "r": 2.0,
+   "note": "hero clash with greek_house_27630032 (auto --fix): crown-graze: solid geometry 1.6 m into the 7.1 m crown (nearest 5.5 m from the trunk, at 3-4 m); crown shrunk; hero clash with greek_house_27630032 (auto --fix): crown-deep: solid geometry 2.1 m into the 4.9 m crown (nearest 2.8 m from the trunk, at 3-4 m); crown shrunk"
   },
   {
    "id": "t2220",
@@ -1856,6 +1856,531 @@
    "id": "t1586",
    "remove": true,
    "note": "not a tree: a narrow 25 m return 1.7 m from track 2 under the Schenley Bridge deck (26 m up): a pier or the deck edge (data/railway.json)"
+  },
+  {
+   "id": "t4",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof of the long shed in the S Neville St lot (building \"535\", not in OSM), no tree"
+  },
+  {
+   "id": "t65",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof deck of the Carnegie Museums Parking Garage (mapped as parking, no building), no tree"
+  },
+  {
+   "id": "t83",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof deck of the Carnegie Museums Parking Garage (mapped as parking, no building), no tree"
+  },
+  {
+   "id": "t95",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof deck of the Carnegie Museums Parking Garage (mapped as parking, no building), no tree"
+  },
+  {
+   "id": "t285",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.8 pts/mÂ², 7.7 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t313",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.1 pts/mÂ², 5.0 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t379",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 0.8 pts/mÂ², 5.9 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t514",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.9 pts/mÂ², 6.1 m tall) on the asphalt; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t697",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.9 pts/mÂ², 14.4 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t805",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 3.6 pts/mÂ², 15.8 m tall) on the road; Street View Nov 2024 at 4611 Henry St heading 336: wooden utility poles at the kerb"
+  },
+  {
+   "id": "t808",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 3.1 pts/mÂ², 6.5 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t810",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.7 pts/mÂ², 11.0 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t821",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 3.7 pts/mÂ², 10.4 m tall) on the sidewalk; Street View Mar 2025 at 203 S Neville St heading 17: a wooden utility pole at the kerb (the young tree beside it is on the lawn)"
+  },
+  {
+   "id": "t844",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.9 pts/mÂ², 10.6 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t851",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 3.9 pts/mÂ², 6.1 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t862",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 3.6 pts/mÂ², 14.0 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t917",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.1 pts/mÂ², 7.2 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t918",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.7 pts/mÂ², 6.2 m tall) on the sidewalk; Street View Sep 2026 at 4615 Fifth Ave heading 213: a street light pole on the sidewalk"
+  },
+  {
+   "id": "t931",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.3 pts/mÂ², 6.0 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t955",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.7 pts/mÂ², 8.8 m tall) on the paved_area; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t961",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.0 pts/mÂ², 9.0 m tall) on the road; Street View Sep 2026 at 4802 Fifth Ave heading 215: a street light pole at the kerb"
+  },
+  {
+   "id": "t975",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 0.6 pts/mÂ², 5.8 m tall) on the road; Street View Sep 2026 at 4798 Fifth Ave heading 286: the Fifth Ave / Clyde St signal mast arm"
+  },
+  {
+   "id": "t1008",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.5 pts/mÂ², 10.8 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t1014",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.1 pts/mÂ², 9.8 m tall) on the road; Street View Sep 2026 at 4905 Fifth Ave heading 190: a traffic signal pole at the south kerb; the trees stand behind the wall"
+  },
+  {
+   "id": "t1016",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.3 pts/mÂ², 6.2 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t1026",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 2.8 pts/mÂ², 9.2 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t1031",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 3.8 pts/mÂ², 6.6 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t1048",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 2.8 pts/mÂ², 11.1 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t1294",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the Edward Bigelow Statue (stepped granite pedestal) in its oval lawn on Schenley Dr, no tree"
+  },
+  {
+   "id": "t1308",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the Christopher Columbus Monument (pedestal) by Schenley Dr, no tree"
+  },
+  {
+   "id": "t1460",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.9 pts/mÂ², 7.1 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t1492",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.8 pts/mÂ², 18.9 m tall) on the path; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t1769",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof of the long shed in the S Neville St lot (building \"535\", not in OSM), no tree"
+  },
+  {
+   "id": "t1797",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof of the long shed in the S Neville St lot (building \"535\", not in OSM), no tree"
+  },
+  {
+   "id": "t1818",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof of the long shed in the S Neville St lot (building \"535\", not in OSM), no tree"
+  },
+  {
+   "id": "t1847",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof of the long shed in the S Neville St lot (building \"535\", not in OSM), no tree"
+  },
+  {
+   "id": "t1879",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof of the long shed in the S Neville St lot (building \"535\", not in OSM), no tree"
+  },
+  {
+   "id": "t1905",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the roof of the long shed in the S Neville St lot (building \"535\", not in OSM), no tree"
+  },
+  {
+   "id": "t2078",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.9 pts/mÂ², 8.6 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2164",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.9 pts/mÂ², 6.2 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2266",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 2.9 pts/mÂ², 7.8 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2327",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.0 pts/mÂ², 8.6 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2425",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.5 m, 3.8 pts/mÂ², 11.5 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2485",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.3 pts/mÂ², 8.0 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2664",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 3.2 pts/mÂ², 11.8 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2697",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.4 pts/mÂ², 11.7 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2701",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.4 pts/mÂ², 14.4 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2818",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 3.5 pts/mÂ², 6.7 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t2945",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.6 pts/mÂ², 8.2 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3060",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.8 pts/mÂ², 7.7 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3063",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.4 pts/mÂ², 6.4 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3081",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.3 pts/mÂ², 6.3 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3341",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.9 pts/mÂ², 8.2 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3389",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.8 pts/mÂ², 7.8 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3393",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.5 pts/mÂ², 6.0 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3398",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.3 m, 2.8 pts/mÂ², 12.6 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3400",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.1 pts/mÂ², 7.2 m tall) on the road; Street View Nov 2024 at 3811 Dawson St heading 180: the utility pole line along the west kerb, no street trees"
+  },
+  {
+   "id": "t3405",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.5 m, 1.0 pts/mÂ², 7.8 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3409",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.7 pts/mÂ², 11.6 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3411",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.9 pts/mÂ², 12.2 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3424",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.3 pts/mÂ², 8.2 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3432",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.3 pts/mÂ², 6.9 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3436",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 0.8 pts/mÂ², 6.7 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3472",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 0.6 pts/mÂ², 5.1 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3518",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.3 m, 1.9 pts/mÂ², 7.4 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3527",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.3 m, 1.3 pts/mÂ², 5.6 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3540",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 2.4 pts/mÂ², 6.2 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3573",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.0 pts/mÂ², 9.9 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3587",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 3.9 pts/mÂ², 11.3 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3588",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.5 m, 1.4 pts/mÂ², 6.4 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3637",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.1 pts/mÂ², 7.7 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3639",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.0 pts/mÂ², 7.8 m tall) on the sidewalk; Street View Mar 2025 at 346 Joncaire St heading 314: a wooden utility pole at the kerb"
+  },
+  {
+   "id": "t3784",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 2.9 pts/mÂ², 6.0 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3904",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 3.8 pts/mÂ², 10.8 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3906",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.3 m, 1.1 pts/mÂ², 6.3 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3913",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.3 m, 1.1 pts/mÂ², 9.0 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3919",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.5 m, 1.6 pts/mÂ², 10.8 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t3949",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.3 pts/mÂ², 6.4 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4000",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the parking lot north of the St Nicholas cathedral, cars and paving only"
+  },
+  {
+   "id": "t4017",
+   "remove": true,
+   "note": "lidar artefact, not a tree: satellite 2026: the parking lot north of the St Nicholas cathedral, cars and paving only"
+  },
+  {
+   "id": "t4020",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 3.6 pts/mÂ², 11.8 m tall) on the parking; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4041",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.0 pts/mÂ², 11.3 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4063",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.1 pts/mÂ², 6.3 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4098",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 3.1 pts/mÂ², 10.3 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4115",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 2.0 pts/mÂ², 9.8 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4116",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.1 pts/mÂ², 7.6 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4128",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.9 pts/mÂ², 6.9 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4130",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 1.4 pts/mÂ², 6.7 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4131",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 2.7 pts/mÂ², 10.2 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4134",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 1.6 pts/mÂ², 6.3 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4139",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.6 m, 2.0 pts/mÂ², 7.9 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4159",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.0 pts/mÂ², 7.9 m tall) on the parking; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4163",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 1.0 pts/mÂ², 9.4 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4165",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.4 m, 2.8 pts/mÂ², 6.4 m tall) on the paved_area; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4169",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.5 m, 1.1 pts/mÂ², 6.4 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4173",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.5 m, 2.7 pts/mÂ², 30.5 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4178",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 2.4 pts/mÂ², 9.1 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4182",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 1.3 pts/mÂ², 7.3 m tall) on the road; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t4240",
+   "remove": true,
+   "note": "lidar artefact, not a tree: a narrow, sparse return (crown r 1.2 m, 0.7 pts/mÂ², 6.5 m tall) on the sidewalk; one of the poles found by the trunk check (pipeline/tree_trunks.py): every one checked in Street View (t396, t918, t961, t975, t1014, t805, t821, t3400, t3639) was a utility, light or signal pole"
+  },
+  {
+   "id": "t601",
+   "remove": true,
+   "note": "lidar artefact, not a tree: crown r 2.3 m, 4.2 pts/m², 13.1 m tall on Filmore St by Craig Center; Street View Nov 2024 at 4598 Filmore St heading 80: the utility poles at the Filmore St kerbs east of S Craig St, no street tree there"
+  },
+  {
+   "id": "t656",
+   "remove": true,
+   "note": "lidar artefact, not a tree: crown r 1.6 m, 7.0 pts/m², 13.6 m tall on the S Craig St sidewalk; Street View at 301 S Craig St heading 40: the utility pole with its transformers at the kerb (the street tree stands just north of it)"
+  },
+  {
+   "id": "t865",
+   "r": 1.6,
+   "note": "hero clash with fairfax_apartments (auto --fix): crown-graze: solid geometry 0.6 m into the 2.9 m crown (nearest 2.3 m from the trunk, at 2-7 m); crown shrunk"
+  },
+  {
+   "id": "t1446",
+   "r": 2.1,
+   "note": "hero clash with hall_of_the_arts (auto --fix): crown-deep: solid geometry 1.6 m into the 4.6 m crown (nearest 3.0 m from the trunk, at 4-13 m); crown shrunk"
+  },
+  {
+   "id": "t4124",
+   "r": 4.5,
+   "note": "hero clash with mellon_institute (auto --fix): crown-graze: solid geometry 0.8 m into the 6.4 m crown (nearest 5.5 m from the trunk, at 2-3 m); crown shrunk"
+  },
+  {
+   "id": "t2885",
+   "r": 3.1,
+   "note": "hero clash with phipps_csl (auto --fix): crown-graze: solid geometry 0.9 m into the 4.9 m crown (nearest 4.0 m from the trunk, at 3-7 m); crown shrunk"
   }
  ]
 }

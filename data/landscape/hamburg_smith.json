@@ -47,7 +47,7 @@
   "Street View Sep 2023 on the asphalt lane south of Smith Hall (lantern poles, backless bench, Newell-Simon fence + bike racks, red post); Nov 2020 in the lane between Smith and the west wing",
   "USGS 2024 lidar DEM samples (east bank, east-west stair, Hillman SW stairs) and OSM path/steps/road geometry from context.json"
  ],
- "notes": "Boundary follows the back of the Forbes south sidewalk (y -56.5 east of the east wing, -58.5/-60 at the Hamburg forecourt); the lay-by island, its black cast-iron artefacts and the Forbes curb strip are left to forbes_corridor. Walk/drive geometry is OSM centrelines checked against imagery (~1 m). Riser counts are estimates from lidar rise (no close imagery): east-west stair at y -111 (12 + landing), Hillman SW long stair (21, two landings) and stair (15, one landing), Hillman NE three 3-riser flights. Hamburg portal = 4 granite risers with planter urns; corner stair 8 risers + parallel railed ramp from the sidewalk. East-walk retaining edge (0.6 m) and stair-bank wall (1.6 m) inferred from DEM breaks. Red posts are standpipes / FDC posts modelled as red bollards. Dumpsters in the service yard modelled as dark-green electrical boxes (no dumpster type). Roof terrace on the low Hamburg/Smith link building not modelled. No blue-light emergency phone was visible in the imagery inside this area, so none was placed. Lamp positions are spaced estimates from Street View (+-3 m).",
+ "notes": "Boundary follows the back of the Forbes south sidewalk (y -56.5 east of the east wing, -58.5/-60 at the Hamburg forecourt); the lay-by island, its black cast-iron artefacts and the Forbes curb strip are left to forbes_corridor. Walk/drive geometry is OSM centrelines checked against imagery (~1 m). Riser counts are estimates from lidar rise (no close imagery): east-west stair at y -111 (12 + landing), Hillman SW long stair (21, two landings) and stair (15, one landing), Hillman NE three 3-riser flights. Hamburg portal = 4 granite risers with planter urns; corner stair 8 risers + parallel railed ramp from the sidewalk. East-walk retaining edge (0.6 m) and stair-bank wall (1.6 m) inferred from DEM breaks. Red posts are standpipes / FDC posts modelled as red bollards. Dumpsters in the service yard modelled as dark-green electrical boxes (no dumpster type). Roof terrace on the low Hamburg/Smith link building not modelled. No blue-light emergency phone was visible in the imagery inside this area, so none was placed. Lamp positions are spaced estimates from Street View (+-3 m). Tree t314 removed: a lidar artefact (satellite 2026: the dark gap between the Smith Hall roof and the Rotunda, no tree crown).",
  "surfaces": [
   {
    "id": "drive_lawn_n",
@@ -2897,6 +2897,7 @@
  ],
  "trees": {
   "remove": [
+   "t314",
    "t257",
    "t264",
    "t307"

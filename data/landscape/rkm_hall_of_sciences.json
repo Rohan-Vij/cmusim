@@ -7,7 +7,7 @@
     "OxBlue construction cameras (PJ Dick, 2026-12-03): the plaza is still a construction yard; finished surfaces not built yet",
     "ZGF / Atchain renderings (CMU news 2023-11, rkm-hos-2000-02 aerial, -03 plaza): light paving across the plaza and terrace, planting beds"
   ],
-  "notes": "Surfaces only, on the finished grade of data/terrain_patches.json (rkm_forbes_terrace, rkm_plaza, rkm_neville_drive); the 2024 lidar and Google imagery show the excavation, so the layout follows the renderings and the minutes. The plaza and the Forbes terrace are one light paving field up to the building faces (under the ground-floor overhang the model's own paving covers it); the strip between the tower's Junction Hollow face and S Neville St is the concrete drive / sidewalk into the loading undercroft. The north edge is the back of forbes_corridor's south Forbes sidewalk (s_walk_rkmellon), which stays as it is. Planting beds, seating blocks and the plaza sculpture are not modelled: their layout is not known until the plaza is built. Trees removed: t280, t287, t292, t303, t319 are 2024 lidar saplings (3.7-5.5 m) on the slope between the excavation's shoring and S Neville St; that strip is now the concrete drive into the loading undercroft (all trucks come in from S Neville and turn on site, Planning Commission 2024-04-02; nothing stands in front of the undercroft in the ZGF rendering from across the hollow), and they stood in front of the dock doors in the app. The Forbes street trees t354 and t359 stay (the minutes keep a continuous tree planter along Forbes).",
+  "notes": "Surfaces only, on the finished grade of data/terrain_patches.json (rkm_forbes_terrace, rkm_plaza, rkm_neville_drive); the 2024 lidar and Google imagery show the excavation, so the layout follows the renderings and the minutes. The plaza and the Forbes terrace are one light paving field up to the building faces (under the ground-floor overhang the model's own paving covers it); the strip between the tower's Junction Hollow face and S Neville St is the concrete drive / sidewalk into the loading undercroft. The north edge is the back of forbes_corridor's south Forbes sidewalk (s_walk_rkmellon), which stays as it is. Planting beds, seating blocks and the plaza sculpture are not modelled: their layout is not known until the plaza is built. Trees removed: t280, t287, t292, t303, t319 are 2024 lidar saplings (3.7-5.5 m) on the slope between the excavation's shoring and S Neville St; that strip is now the concrete drive into the loading undercroft (all trucks come in from S Neville and turn on site, Planning Commission 2024-04-02; nothing stands in front of the undercroft in the ZGF rendering from across the hollow), and they stood in front of the dock doors in the app. The Forbes street trees t354 and t359 stay (the minutes keep a continuous tree planter along Forbes). Tree t354 removed: a lidar artefact on the plaza paving (narrow sparse return, crown r 1.6 m, 3.1 pts/m2, 7.2 m: a pole, like every such return the trunk check found and Street View confirmed).",
   "surfaces": [
     {
       "id": "rkm_plaza_paving",
@@ -23,6 +23,6 @@
     }
   ],
   "trees": {
-    "remove": ["t280", "t287", "t292", "t303", "t319"]
+    "remove": ["t354", "t280", "t287", "t292", "t303", "t319"]
   }
 }

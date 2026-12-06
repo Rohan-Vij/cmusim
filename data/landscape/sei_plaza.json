@@ -6,8 +6,11 @@
     "USGS 3DEP 2024 lidar: pole top / truck returns at z 28.27-28.28 at (-351.72, 193.96) and (-352.03, 193.82); flag returns just NE (blender/reference/sei/NOTES.md, Flagpole)",
     "Google Street View, Fifth Ave, Dec 2024: one tapered aluminium pole with a ball finial on a low concrete plinth, US flag only"
   ],
-  "notes": "Only the SEI flagpole for now (19.2 m over grade 9.1; a 60 ft class pole, so a 6 x 10 ft flag). The plaza paving, pergola and steps east of the SEI are not landscaped yet.",
+  "notes": "Only the SEI flagpole for now (19.2 m over grade 9.1; a 60 ft class pole, so a 6 x 10 ft flag). The plaza paving, pergola and steps east of the SEI are not landscaped yet. Lidar tree t4172 (16.5 m, crown r 1.2 m, 3.3 pts/m2 on the walk) is this flagpole, removed.",
   "objects": [
     {"id": "sei_flagpole", "type": "flagpole", "x": -351.9, "y": 193.85, "heading": 0, "height": 19.2, "flag": "us", "size": [3.05, 0, 1.6]}
-  ]
+  ],
+  "trees": {
+    "remove": ["t4172"]
+  }
 }
