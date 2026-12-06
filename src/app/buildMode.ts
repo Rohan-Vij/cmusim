@@ -8,13 +8,14 @@ declare const __CMUSIM_SERVER__: string | undefined;
 
 export type BuildEnv = 'production' | 'dev' | 'local';
 export const BUILD_ENV = (typeof __CMUSIM_ENV__ === 'string' ? __CMUSIM_ENV__ : 'local') as BuildEnv;
-/** developer tools: the feedback tool (G / L), the backquote debug view, ?bench ?stress ?debug ?cinematic, ?server= */
+/** developer tools: the feedback tool (G / L), the backquote debug view, ?bench ?stress ?debug ?cinematic ?train, ?server= */
 export const DEV_TOOLS = BUILD_ENV !== 'production';
 /** the multiplayer server built in for this environment ('' = none; ?server= picks one when DEV_TOOLS) */
 export const DEFAULT_SERVER = typeof __CMUSIM_SERVER__ === 'string' ? __CMUSIM_SERVER__ : '';
 
 /** URL flags only developers use; production drops them (?perf, the read-only frame overlay, stays) */
-const DEV_FLAGS = ['bench', 'benchlen', 'stress', 'stressshare', 'crowd', 'crowddraw', 'debug', 'cinematic', 'server', 'warm', 'raceline'];
+const DEV_FLAGS = ['bench', 'benchlen', 'stress', 'stressshare', 'crowd', 'crowddraw', 'debug', 'cinematic', 'server', 'warm', 'raceline',
+  'train', 'trainat', 'trainspeed', 'trainview'];
 
 if (!DEV_TOOLS) {
   const p = new URLSearchParams(location.search);

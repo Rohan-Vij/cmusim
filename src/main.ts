@@ -339,6 +339,8 @@ async function main() {
   if (DEV_TOOLS) void import('./feedback').then((m) => m.installFeedback(api));
   // ?cinematic: scripted camera paths and capture (own chunk); it runs its own loop and actors (no local avatar)
   if (params.has('cinematic')) void import('./cinematic').then((m) => m.installCinematic(api)).then(() => social.me.avatar.object.removeFromParent());
+  // ?train: a parked freight train on a short debug line (own chunk; src/train/debug.ts, not the real track)
+  if (params.has('train')) void import('./train/debug').then((m) => m.installTrainDebug(api as never, params));
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api));
   if (bench) {
