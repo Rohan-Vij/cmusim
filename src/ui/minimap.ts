@@ -72,6 +72,16 @@ export interface MinimapOptions {
   parent?: HTMLElement;
   /** full map opened / closed (default: release / retake app.player.controls' pointer lock; not retaken on Esc) */
   onFullMap?: (open: boolean) => void;
+  /** the railway (public/data/railway.json, src/railway.ts loadRailway): its tracks are drawn, the bore's part dashed */
+  railway?: Promise<MapRailway | null> | MapRailway | null;
+}
+
+/** what the maps need of the railway data */
+export interface MapRailway { tracks: { pts: number[][]; tunnel?: number }[] }
+/** the moving train (src/train/line.ts sets app.trainLine.map) */
+export interface MapTrain {
+  /** the cars now: x0, y0, x1, y1, under (1 in a tunnel bore) per car part; null between runs */
+  cars(): ArrayLike<number> | null;
 }
 
 // ---- style
@@ -95,6 +105,8 @@ const BUILDING = { fill: '#6c6760', stroke: '#8f8980' };
 const HERO = { fill: '#74192a', stroke: '#ff6b7e' };
 /** hand-built neighbours that aren't CMU's (hero.cmu false): a muted gold, neither CMU red nor procedural grey */
 const NEIGHBOUR = { fill: '#5a4a1e', stroke: '#e0b84f', label: '#f3e2b0' };
+/** the railway: a grey line with pale ties; the train's cars in amber */
+const RAIL = { base: '#77716a', tie: '#cbc3b6', car: '#f0a33a', carEdge: '#1a0f08' };
 const ACCENT = '#c41230';
 const PHOS = '#ff6b7e';
 const LABEL = '#f3e6e7';
@@ -233,6 +245,10 @@ export class Minimap {
   /** state of the last draw, for probes: player in local metres, arrow and map rotation (radians, compass) */
   readonly drawn = { x: 0, y: 0, arrow: 0, mapRotation: 0, labels: 0, others: 0, course: 0, fullCourse: 0 };
   private course: MapCourse | null = null;
+  /** railway tracks in world metres: in the open, and inside tunnel bores */
+  private rails: { open: Path2D; under: Path2D } | null = null;
+  /** the train was on the map at the last draw (one more draw clears it when it leaves) */
+  private trainShown = false;
 
   // full map state
   private fullOpen = false;
@@ -315,6 +331,7 @@ export class Minimap {
     });
 
     this.setPlayers(opts.players !== undefined ? opts.players : app.players ?? null);
+    if (opts.railway) void Promise.resolve(opts.railway).then((r) => this.setRailway(r)).catch(() => {});
     this.prepare();
     if (!opts.manual) {
       const tick = () => { this.raf = requestAnimationFrame(tick); this.update(); };
@@ -351,6 +368,35 @@ export class Minimap {
   /** A course over the maps (race mode), or null to remove it. Call again when its marks change. */
   setCourse(c: MapCourse | null) {
     this.course = c;
+    this.forceDraw = this.dynDirty = true;
+    this.scheduleFull();
+  }
+
+  /** The railway's tracks (null removes them); the bore's part (before `tunnel` m along a track) is drawn dashed. */
+  setRailway(r: MapRailway | null) {
+    this.rails = null;
+    if (r) {
+      const open = new Path2D(), under = new Path2D();
+      for (const t of r.tracks) {
+        const pts = t.pts, T = t.tunnel ?? 0;
+        if (pts.length < 2) continue;
+        let s = 0, inBore = T > 0;
+        (inBore ? under : open).moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+          const l = Math.hypot(bx - ax, by - ay);
+          if (inBore && s + l >= T) {
+            const f = l ? (T - s) / l : 0, mx = ax + (bx - ax) * f, my = ay + (by - ay) * f;
+            under.lineTo(mx, my);
+            open.moveTo(mx, my);
+            inBore = false;
+          }
+          (inBore ? under : open).lineTo(bx, by);
+          s += l;
+        }
+      }
+      this.rails = { open, under };
+    }
     this.forceDraw = this.dynDirty = true;
     this.scheduleFull();
   }
@@ -417,11 +463,14 @@ export class Minimap {
     const L = this.last;
     const moved = Math.abs(p.x - L.x) * this.zoom > 0.15 || Math.abs(p.y - L.y) * this.zoom > 0.15;
     const turned = Math.abs(wrapAngle(p.arrow - L.arrow)) > 0.004 || (this.rotate && Math.abs(wrapAngle(p.view - L.view)) > 0.004);
-    const live = !!others?.length && t0 - L.t > 50; // remote players move on their own: ≤ 20 Hz
-    if (!this.forceDraw && !moved && !turned && !live && !this.playersDirty) { this.perf.skips++; return; }
+    const cars = this.trainCars();
+    // remote players and the train move on their own: ≤ 20 Hz
+    const live = (!!others?.length || !!cars?.length) && t0 - L.t > 50;
+    const trainGone = this.trainShown && !cars?.length;
+    if (!this.forceDraw && !moved && !turned && !live && !this.playersDirty && !trainGone) { this.perf.skips++; return; }
     this.forceDraw = this.playersDirty = false;
     L.x = p.x; L.y = p.y; L.view = p.view; L.arrow = p.arrow; L.t = t0;
-    this.drawMini(p.x, p.y, p.arrow, p.view, others);
+    this.drawMini(p.x, p.y, p.arrow, p.view, others, cars);
     const ms = performance.now() - t0;
     const pf = this.perf;
     pf.lastMs = ms;
@@ -767,7 +816,62 @@ export class Minimap {
     this.forceDraw = true;
   }
 
-  private drawMini(px: number, py: number, arrow: number, viewH: number, others: RemotePlayer[] | null) {
+  /** the train's cars now (app.trainLine.map, src/train/line.ts), or null */
+  private trainCars(): ArrayLike<number> | null {
+    const t = (this.app.trainLine as { map?: MapTrain } | undefined)?.map;
+    return t ? t.cars() : null;
+  }
+
+  /**
+   * The railway and the train with world → canvas set up by `world()` (y north); `pxM` is canvas pixels per metre
+   * and `s` the pixel scale for line widths. Returns the midpoint of the first car drawn (for a label), or null.
+   */
+  private drawTrain(g: CanvasRenderingContext2D, world: () => void, pxM: number, s: number, cars: ArrayLike<number> | null): [number, number] | null {
+    const w = (px: number) => (px * s) / pxM; // canvas px → metres
+    g.save();
+    world();
+    g.lineJoin = 'round';
+    if (this.rails) {
+      g.lineCap = 'butt';
+      g.strokeStyle = RAIL.base;
+      g.lineWidth = Math.max(1.6, w(2.5));
+      g.globalAlpha = 0.9;
+      g.stroke(this.rails.open);
+      g.strokeStyle = RAIL.tie;
+      g.lineWidth = Math.max(0.6, w(1));
+      g.setLineDash([Math.max(1.2, w(3)), Math.max(1.2, w(3))]);
+      g.stroke(this.rails.open);
+      g.strokeStyle = RAIL.base;
+      g.lineWidth = Math.max(1, w(1.5));
+      g.globalAlpha = 0.6;
+      g.setLineDash([Math.max(2, w(4)), Math.max(2, w(4))]);
+      g.stroke(this.rails.under);
+      g.setLineDash([]);
+      g.globalAlpha = 1;
+    }
+    let mid: [number, number] | null = null;
+    if (cars?.length) {
+      g.lineCap = 'round';
+      const body = Math.max(3.2, w(5)), edge = body + Math.max(1, w(2));
+      for (const pass of [0, 1]) {
+        for (let i = 0; i + 4 < cars.length; i += 5) {
+          const under = cars[i + 4] === 1;
+          g.globalAlpha = under ? 0.4 : 1;
+          g.beginPath(); g.moveTo(cars[i], cars[i + 1]); g.lineTo(cars[i + 2], cars[i + 3]);
+          g.strokeStyle = pass ? RAIL.car : RAIL.carEdge;
+          g.lineWidth = pass ? body : edge;
+          g.stroke();
+        }
+      }
+      g.globalAlpha = 1;
+      mid = [(cars[0] + cars[2]) / 2, (cars[1] + cars[3]) / 2];
+    }
+    g.restore();
+    this.trainShown = !!cars?.length;
+    return mid;
+  }
+
+  private drawMini(px: number, py: number, arrow: number, viewH: number, others: RemotePlayer[] | null, cars: ArrayLike<number> | null = null) {
     const g = this.ctx, cache = this.cache;
     const S = this.canvas.width, half = S / 2, dpr = this.dpr;
     const k = this.zoom * dpr; // device px per metre
@@ -801,7 +905,8 @@ export class Minimap {
       return [half + dx * cs - dy * sn, half - (dx * sn + dy * cs)];
     };
 
-    // the race course (under the labels and markers)
+    // the railway and the train, then the race course (under the labels and markers)
+    this.drawTrain(g, () => { g.translate(half, half); if (rot) g.rotate(-rot); g.scale(k, -k); g.translate(-px, -py); }, k, dpr, cars);
     this.drawn.course = this.course?.mode === 'race' ? this.drawCourse(g, this.course, toScreen, dpr, S, S) : 0;
 
     g.textAlign = 'center';
@@ -1161,6 +1266,14 @@ export class Minimap {
     };
     if (this.selected) outline(this.selected, '#ffffff', 2.5, 'rgba(255, 107, 126, 0.25)');
     if (this.hover && this.hover !== this.selected) outline(this.hover, PHOS, 2, 'rgba(255, 255, 255, 0.08)');
+    const trainAt = this.drawTrain(g, () => g.setTransform(k * dpr, 0, 0, -k * dpr, (this.W / 2 - this.view.cx * k) * dpr, (this.H / 2 + this.view.cy * k) * dpr),
+      k * dpr, dpr, this.trainCars());
+    if (trainAt) {
+      g.font = `15px ${FONT}`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      this.drawLabel(g, 'freight train', this.fx(trainAt[0]), this.fy(trainAt[1]) - 14, 'building', 1);
+    }
     this.drawn.fullCourse = this.course ? this.drawCourse(g, this.course, (x, y) => [this.fx(x), this.fy(y)], 1.25, this.W, this.H) : 0;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -1191,7 +1304,8 @@ export class Minimap {
         this.dynDirty = true;
       }
     }
-    if (this.players && performance.now() - this.last.t > 100) { this.last.t = performance.now(); this.dynDirty = true; }
+    const moving = !!this.players || !!this.trainCars()?.length || this.trainShown;
+    if (moving && performance.now() - this.last.t > 100) { this.last.t = performance.now(); this.dynDirty = true; }
     if (this.dynDirty || this.fullDirty) this.scheduleFull();
   }
 

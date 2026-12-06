@@ -350,7 +350,7 @@ async function main() {
   if (!params.has('cinematic') && !params.has('notrain')) void railwayData.then((d) => d && import('./train/line').then((m) => m.runTrainLine(api as never, d as never)));
   if (params.has('train')) void import('./train/debug').then((m) => m.installTrainDebug(api as never, params));
   // corner minimap + full map (M), own chunk; other players come from api.players
-  if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api));
+  if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
   if (bench) {
     overlay.hidden = true;
     void perf.runBench(api, () => { overlay.hidden = false; });

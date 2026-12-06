@@ -10,7 +10,7 @@
  * the camera it is posed only now and then and not drawn.
  *
  * Own chunk (with src/train/*): main.ts imports it after load, not under ?cinematic (whose time is virtual) or
- * ?notrain. For scripts: window.cmusim.trainLine = { train, at(t), state(), freeze(t | null) }, and
+ * ?notrain. For scripts: window.cmusim.trainLine = { train, at(t), state(), freeze(t | null), map }, and
  * ?traint=<s> freezes the loop that many seconds into its cycle.
  */
 import * as THREE from 'three';
@@ -98,10 +98,39 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
   };
   requestAnimationFrame(tick);
 
+  // the maps' view of the train (src/ui/minimap.ts reads api.trainLine.map.cars()): each car as a segment between its
+  // couplers, cut where the 3D train is cut (past the map edge, past the bore's end), split at the portal face
+  const edge = { x: e[0], y: e[1], dx: (e[0] - e0[0]) / el, dy: (e[1] - e0[1]) / el };
+  const bore = { x: portal.x, y: portal.y, dx: portal.dir[0], dy: portal.dir[1] };
+  const seg: number[] = [];
+  /** keep the part of a -> b with dot(p - P, D) <= lim; false when none of it is left */
+  const keep = (a: number[], b: number[], P: typeof edge, lim: number) => {
+    const fa = (a[0] - P.x) * P.dx + (a[1] - P.y) * P.dy - lim, fb = (b[0] - P.x) * P.dx + (b[1] - P.y) * P.dy - lim;
+    if (fa > 0 && fb > 0) return false;
+    const cut = (p: number[], fp: number, fq: number, q: number[]) => { const t = fp / (fp - fq); p[0] += (q[0] - p[0]) * t; p[1] += (q[1] - p[1]) * t; };
+    if (fa > 0) cut(a, fa, fb, b); else if (fb > 0) cut(b, fb, fa, a);
+    return true;
+  };
+  const cars = (): number[] | null => {
+    if (state.phase !== 'north' && state.phase !== 'south') return null;
+    seg.length = 0;
+    for (const p of train.poses) {
+      const a = [p.couplers[0].pivot[0], p.couplers[0].pivot[1]], b = [p.couplers[1].pivot[0], p.couplers[1].pivot[1]];
+      if (!keep(a, b, edge, 0) || !keep(a, b, bore, portal.depth)) continue;
+      const da = (a[0] - bore.x) * bore.dx + (a[1] - bore.y) * bore.dy, db = (b[0] - bore.x) * bore.dx + (b[1] - bore.y) * bore.dy;
+      if ((da > 0) === (db > 0)) { seg.push(a[0], a[1], b[0], b[1], da > 0 ? 1 : 0); continue; }
+      const t = da / (da - db), m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      seg.push(a[0], a[1], m[0], m[1], da > 0 ? 1 : 0, m[0], m[1], b[0], b[1], db > 0 ? 1 : 0);
+    }
+    return seg;
+  };
+
   const handle = {
     train,
     at,
     state: () => state,
+    /** for the maps: the cars now, x0, y0, x1, y1, under (1 in the bore) each; null between runs */
+    map: { cars },
     /** hold the loop at t s into its cycle (null: back to the clock) */
     freeze: (t: number | null) => { frozen = t; far = false; },
     run, cycle,
