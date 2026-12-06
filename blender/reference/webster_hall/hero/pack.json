@@ -1,0 +1,110 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\webster_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\webster_hall.glb",
+ "inputKb": 3757.2,
+ "kb": 988.2,
+ "meshes": 8,
+ "primitives": 12,
+ "tris": 39528,
+ "materials": 12,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_BuffBrick",
+  "MAT_CanopyRed",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_GlassShopfront",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_SkylightGlass",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 130,
+  "meshes": 130,
+  "primitives": 268,
+  "tris": 39528,
+  "materials": 12
+ },
+ "proxies": {
+  "COLLIDER_WEBSTER_HALL": {
+   "role": "collider",
+   "tris": 15324,
+   "primitives": 1
+  },
+  "SHADOW_WEBSTER_HALL": {
+   "role": "shadow",
+   "tris": 652,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "WEBSTER\n^HALL"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "APARTMENTS"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "WEBSTER\n^HALL"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "OFFICES"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "WEBSTER HALL"
+  }
+ ],
+ "glassId": {
+  "prims": 3,
+  "open": 14,
+  "punched": 2200
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 39528,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 12,
+   "was": 12,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 39528,
+   "was": 39528,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WEBSTER_HALL",
+   "value": 652,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WEBSTER_HALL",
+   "value": 15324,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "webster_hall",
+  "osm": "way/44157445",
+  "name": "Webster Hall",
+  "model": "models/webster_hall.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 2.9
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-entrance",
+      "x": -478.0,
+      "y": 183.0,
+      "heading": 355,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "fifth-dithridge-corner",
+      "x": -432.0,
+      "y": 196.0,
+      "heading": 318,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "dithridge-marquee",
+      "x": -436.0,
+      "y": 240.0,
+      "heading": 222,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9339,
+    "roofMedian": 0.03,
+    "tris": 39528,
+    "calls": 12,
+    "kb": 988.2,
+    "iouWaiver": "Webster Hall Parking Garage (221 cells) and Bellefield Towers (41 cells) lie inside verify's 6 m band; excluding them iou_lidar_tolerant ≈ 0.993; the 25 model-only cells are the glazed Fifth Ave marquee and its wall-hung canopy slab (lidar front edge 7.3 m out, no returns behind it)"
+  },
+  "sources": [
+    "https://fatherpitt.com/2014/01/16/webster-hall-2/",
+    "https://digital.library.pitt.edu/islandora/object/pitt:715.3736474.CP",
+    "https://phlf.org/category/architecture-architects/page/30",
+    "USGS 3DEP lidar (2024)"
+  ],
+  "note": "Webster Hall, 4415 Fifth Ave (Henry Hornbostel, 1926; the user's 'Webster apartments'). Not CMU. The low brown-brick vestibule at the west alley mouth belongs to the neighbour at 4401 Fifth Ave and the covered west passage's owner is unknown; both are modelled so the gap to Bellefield Towers is not left open. The Webster Hall Parking Garage (way/103686985) is not part of this model."
+}
