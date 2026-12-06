@@ -500,6 +500,29 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
 - Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
   `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
 
+Freight train (CSX on the P&W Subdivision through Junction Hollow; `src/train/index.ts` is its own chunk, loaded only when a
+train is used: today the `?train` debug view; the track work will drive it)
+- `src/train/consist.ts`: pure, type-only imports, Node-importable. `TrackLine(points)` (a centre line of [x, y, z] local
+  metres at top of rail; arc length `s`, straight past both ends; `pointAt`, `tangentAt`, exact `chordBack` / `chordAhead`)
+  and `poseConsist(line, vehicles, headS, {couplerReach, couplerHeight})` → per vehicle `{position, heading, pitch,
+  trucks[2], couplers[2], spin}` (compass radians, local frame; trucks and couplers in train order). Truck pivots lie on the
+  line exactly `truckCentres` apart; the body takes their chord; coupled coupler pivots stay exactly 2 × reach apart (so
+  the coupled length is constant on curves); spin = distance / wheel radius. The head (front coupler face) is at `headS`
+  and the train trails toward smaller s. `toThree()`, `headingPitch()`, `consistLength()`.
+- `src/train/specs.ts`: types and consists from `src/train/rollingStock.json`, which `blender/train/build_train.py` also
+  reads (`blender/train/NOTES.md`: the line's traffic, the consist, sources and dimensions). `trainType(id)`,
+  `consistVehicles('short' | 'manifest' | entries)`, `POSE_OPTIONS`.
+- `src/train/model.ts`: `TrainModels` loads `public/models/train/train_<type>.glb` (BODY, GLASS, LAMPS, MARKS_<k>, TRUCK_F/R
+  with AXLE_* wheelsets, COUPLER_F/R) once per type and bakes the parts into vehicle / truck / axle / coupler frames;
+  `TrainVisual(vehicles, assets)` draws one body mesh per vehicle (its road number merged in) plus glass and lamps on the
+  locomotives, and the running gear as InstancedMeshes (one per truck type, one per wheelset type, one for all couplers);
+  `setPoses(poses)`. Shared materials TrainPaint / TrainWheel / TrainGlass / TrainLamp (4 programs).
+- `src/train/index.ts`: `createTrain({consist, line, head})` → `Train` (`root`, `setLine(points)`, `setHead(s)`, `poses`,
+  `length`); re-exports the above. `src/train/debug.ts`: `?train[=short|manifest][,curve]&trainat=x,y,heading&trainspeed=m/s`
+  lays a debug track (rails, ties, ballast) in Gesling Stadium by default and parks the consist on it (`cmusim.train`).
+- Tests: `node --test src/train/tests/consist.test.mjs` (TrackLine chords, straight and curved lines: trucks on the line,
+  truck centres and coupled length constant as the train moves, reversed vehicles).
+
 Parked cars (the surface lots and the East Campus Garage roof deck; `src/parking/index.ts` is its own chunk, installed by
 `src/app/play.ts` before the warm-up; `cmusim.play.parking`)
 - Data: `pipeline/build_parking.py` reads the OSM `amenity=parking` areas in the AOI (multi-storey, underground and rooftop
@@ -834,7 +857,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, flags, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, flags, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic, the freight train (`src/train/index.ts`) and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 

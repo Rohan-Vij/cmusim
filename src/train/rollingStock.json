@@ -1,0 +1,100 @@
+{
+  "_doc": "Freight train equipment for the CSX P&W Subdivision (Junction Hollow / Schenley Tunnel). Metres. Read by blender/train/build_train.py (geometry) and src/train/specs.ts (pose math). Sources and estimates: blender/train/NOTES.md. length = over coupler pulling faces; truckCentres = between truck pivots (bolster centres); axles = axle offsets from the truck pivot, + toward the vehicle's nearer end (the front truck's +, toward the front); couplerReach = coupler pivot (draft-gear pin) to pulling face.",
+  "gauge": 1.435,
+  "couplerHeight": 0.876,
+  "couplerReach": 0.65,
+  "types": [
+    {
+      "id": "sd70mac",
+      "kind": "locomotive",
+      "name": "EMD SD70MAC, CSX (YN3 paint)",
+      "glb": "train_sd70mac.glb",
+      "length": 22.555,
+      "truckCentres": 15.342,
+      "wheelDiameter": 1.067,
+      "axles": [1.67, -0.4, -2.47],
+      "width": 3.124,
+      "height": 4.763,
+      "reporting": "CSX",
+      "numbers": ["4766", "4732"]
+    },
+    {
+      "id": "boxcar",
+      "kind": "car",
+      "name": "50 ft Plate C boxcar, 10 ft sliding door, CSXT",
+      "glb": "train_boxcar.glb",
+      "length": 17.653,
+      "truckCentres": 12.802,
+      "wheelDiameter": 0.914,
+      "axles": [0.889, -0.889],
+      "width": 3.226,
+      "height": 4.6,
+      "reporting": "CSXT",
+      "numbers": ["138412", "151087"]
+    },
+    {
+      "id": "tank",
+      "kind": "car",
+      "name": "TrinityRail 25,498 gal general-service tank car, coiled and insulated, DOT-117J100W, TILX",
+      "glb": "train_tank.glb",
+      "length": 18.065,
+      "truckCentres": 13.938,
+      "wheelDiameter": 0.914,
+      "axles": [0.889, -0.889],
+      "width": 3.2,
+      "height": 4.66,
+      "reporting": "TILX",
+      "numbers": ["290455", "290617"]
+    },
+    {
+      "id": "hopper",
+      "kind": "car",
+      "name": "TrinityRail 5161 cu ft three-bay covered hopper, CSXT",
+      "glb": "train_hopper.glb",
+      "length": 18.301,
+      "truckCentres": 13.945,
+      "wheelDiameter": 0.914,
+      "axles": [0.889, -0.889],
+      "width": 3.251,
+      "height": 4.724,
+      "reporting": "CSXT",
+      "numbers": ["259931", "261204"]
+    },
+    {
+      "id": "gondola",
+      "kind": "car",
+      "name": "TrinityRail 52 ft 6 in mill gondola (GB-52), CSXT",
+      "glb": "train_gondola.glb",
+      "length": 17.577,
+      "truckCentres": 13.106,
+      "wheelDiameter": 0.914,
+      "axles": [0.889, -0.889],
+      "width": 3.2,
+      "height": 2.92,
+      "reporting": "CSXT",
+      "numbers": ["710244", "712658"]
+    }
+  ],
+  "consists": {
+    "short": [
+      { "type": "sd70mac", "number": 0 },
+      { "type": "sd70mac", "number": 1 },
+      { "type": "boxcar", "number": 0 },
+      { "type": "tank", "number": 0 },
+      { "type": "hopper", "number": 0 },
+      { "type": "gondola", "number": 0 }
+    ],
+    "manifest": [
+      { "type": "sd70mac", "number": 0 },
+      { "type": "sd70mac", "number": 1 },
+      { "type": "boxcar", "number": 0 },
+      { "type": "boxcar", "number": 1 },
+      { "type": "tank", "number": 0 },
+      { "type": "tank", "number": 1 },
+      { "type": "hopper", "number": 0 },
+      { "type": "hopper", "number": 1 },
+      { "type": "gondola", "number": 0 },
+      { "type": "gondola", "number": 1, "reversed": true }
+    ]
+  }
+}
