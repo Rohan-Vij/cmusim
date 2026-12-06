@@ -115,7 +115,7 @@ const LABEL = '#f3e6e7';
 const PLACE_LABELS: Record<string, string | null> = {
   quad: 'Tepper Quad', 'the-cut': 'The Cut', fence: 'The Fence', mall: 'The Mall',
   forbes: null, tepper: null, cfa: null, hunt: null, uc: null, aerial: null, gesling: null, 'hill-dorms': null, 'campus-aerial': null,
-  'sei-flag': null,
+  'sei-flag': null, 'walking-to-the-sky': null,
 };
 /** Walking to the Sky is a standalone hero with no footprint: data/heroes/walking_to_the_sky.json standalone {x, y} */
 const STANDALONE: Record<string, XY> = { 'node/1704446281': [221.6, -95.5] };
