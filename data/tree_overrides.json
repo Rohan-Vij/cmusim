@@ -2386,6 +2386,21 @@
    "id": "t4526",
    "r": 5.6,
    "note": "hero clash with beeler_5126 (auto --fix): crown-graze: solid geometry 0.9 m into the 7.7 m crown (nearest 6.8 m from the trunk, at 4-7 m); crown shrunk"
+  },
+  {
+   "id": "t3908",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the Carnegie Music Hall's Forbes pavilion attic and its bronze figure groups (hero carnegie_music_hall). tree_hero_clash: trunk-covered, hero geometry 19.3 m above the trunk base; crown-deep 6.1 m. Lidar within 1 m: z 22.6-27.0 (p10-max), a solid roof and attic surface with no returns below it, as the lidar-verified massing has there"
+  },
+  {
+   "id": "t3909",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the Music Hall's Forbes range cornice and attic east of the pavilion (hero carnegie_music_hall). tree_hero_clash: trunk-covered, hero geometry 19.0 m above the trunk base; trunk-in-wall; crown-deep 1.6 m. Lidar within 1 m: median z 23.8, p90 24.6, the attic top, with only wall-face returns below"
+  },
+  {
+   "id": "t3915",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the Music Hall's Forbes pavilion attic (hero carnegie_music_hall; the OSM outline runs about 2 m inside the real Forbes face here). tree_hero_clash: trunk-inside, 5 collider faces above; crown-deep 2.5 m. Lidar within 1 m: z 22.7-27.0 (p10-max), a solid roof surface, not a crown"
   }
  ]
 }
