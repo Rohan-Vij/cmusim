@@ -88,7 +88,8 @@ Every field marked ? is optional; old specs stay valid.
   "streets":  {"roads": [...], "suppress": [...]}   # corrections to the automatic OSM streetscape;
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
-Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover.
+Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover. A generated kerb-ramp tactile
+pad (build_ground.py) that a spec paves over is added back on top as a surface of area "kerb_ramps" (lift_kerb_pads).
 Trees outside every spec area are corrected in data/tree_overrides.json (applied first; see build_trees.py).
 Every output feature (surface, line, step, ramp, marking, crosswalk, object) carries its source `area`.
 Exit code 1 on validation errors (warnings don't fail).
@@ -876,6 +877,42 @@ def apply_tree_edits(trees, spec, rep):
 KEYS = ("surfaces", "lines", "steps", "ramps", "markings", "crosswalks", "objects", "groundText")
 
 
+KERB_PAVING = {"concrete", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "asphalt", "granite", "stone", "cobble"}
+
+
+def lift_kerb_pads(surfaces, out_dir):
+    """The tactile warning pads build_ground.py puts behind every crosswalk kerb drop are painted in ground.json, under
+    the spec surfaces. Where a spec paves over one (its own walk reaching the kerb, with no pad of its own there: a spec
+    that draws its pads suppresses the generated ones), the pad is added on top as a surface of area "kerb_ramps", so the
+    dropped kerb keeps its warning pad whichever layer owns the paving."""
+    try:
+        ground = json.loads((out_dir / "ground.json").read_text())["features"]
+    except FileNotFoundError:
+        return 0
+    polys = []
+    for s in surfaces:
+        try:
+            polys.append((Polygon(s["rings"][0], s["rings"][1:]).buffer(0), s["type"]))
+        except Exception:
+            pass
+    tree = shapely.STRtree([p for p, _ in polys]) if polys else None
+    n = 0
+    for f in ground:
+        if f["cls"] != "tactile" or tree is None:
+            continue
+        pad = Polygon(f["rings"][0], f["rings"][1:]).buffer(0)
+        hits = [polys[k] for k in tree.query(pad)]
+        if any(t == "tactile" and p.intersects(pad) for p, t in hits):
+            continue
+        covered = sum(p.intersection(pad).area for p, t in hits if t in KERB_PAVING)
+        if covered < 0.3 * pad.area:
+            continue
+        surfaces.append({"id": f"kerb_ramps:pad{n}", "type": "tactile", "rings": f["rings"], "angle": f.get("angle", 0.0),
+                         "area": "kerb_ramps"})
+        n += 1
+    return n
+
+
 def main(only=None, out_dir=None, raw_dir=None):
     """Validate every spec (or just area `only`, writing nothing) and merge them into `out_dir`."""
     out_dir = Path(out_dir or OUT)
@@ -913,6 +950,9 @@ def main(only=None, out_dir=None, raw_dir=None):
         for e in rep.errors:
             print(f"  ERROR: {e}")
         failed |= bool(rep.errors)
+    if only is None:
+        n = lift_kerb_pads(merged["surfaces"], out_dir)
+        print(f"[kerb_ramps] {n} tactile pads lifted over spec paving")
     if only in (None, "campus_paths"):
         # the stairs and ramps of the campus walks outside the hand-landscaped areas: data/campus_paths.json's own,
         # and a flight for every OSM steps way there (pipeline/campus_paths.py flights())

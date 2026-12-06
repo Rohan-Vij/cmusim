@@ -4,8 +4,9 @@ Called by build_ground.py (the ground pieces) and build_landscape.py (the 3D sta
 
 The network
   Every footway, path, cycleway, pedestrian street and stair way (and every `add` entry) is one centreline with a
-  width and a ground class. Ends that stop short of another walk (or overshoot it) by up to SNAP m are snapped onto
-  it. Chains of the same class and width are merged across their shared nodes, straightened (Douglas-Peucker,
+  width and a ground class. connect() joins the network to the street sidewalks and the paving around it: a free end
+  pointing at paving within REACH m is carried on into it, sidewalk spurs that lead nowhere are dropped. Ends that
+  stop short of another walk (or overshoot it) by up to SNAP m are snapped onto it. Chains of the same class and width are merged across their shared nodes, straightened (Douglas-Peucker,
   STRAIGHTEN m: OSM's hand-traced jitter, not its real curves) and buffered with flat ends and mitred bends, so a
   walk has constant width, square ends and sharp corners. Where two or more strip ends meet, a junction hub (the
   convex hull of the strip ends' cross-sections) fills the wedge between them with straight edges instead of
@@ -196,6 +197,125 @@ def _snap_ends(lines):
                     c, L, ln = list(ref.coords), ref.length, ref
         res.append(ln)
     return res
+
+
+def connect(walks, band, barriers, entrances, kerbed=None):
+    """Join the walk network to itself and to the paving around it (`band`: the generated street sidewalks, the OSM
+    plazas, the correction file's areas and the hand-landscaped areas' paving), on each walk's `parts` (after
+    build_ground's sidewalk replacement):
+      stubs   a piece left over from a replaced OSM sidewalk (or a crossing way's tail behind the kerb) that touches the
+              sidewalk at one end and leads nowhere at the other, shorter than STUB m, is dropped: it was the OSM
+              sidewalk's own spur, and would be a stray strip of paving behind the real one. So is a crossing way's tail
+              behind the `kerbed` carriageway that leads nowhere.
+      ends    a free end (touching no other walk or the sidewalk) that points at another walk or the sidewalk within
+              REACH m is carried straight on into it; one that has paving within LINK m to the side is linked to the
+              nearest point. Never through `barriers` (buildings, the kerbed carriageway), and never from an end at a
+              building door (within DOOR m of `entrances`, the building footprints): those ends are real."""
+    parts = [(w, ln) for w in walks for ln in w.parts if ln.length >= 0.3]
+    stats = {"stubs": 0, "carried": 0, "linked": 0}
+    if not parts:
+        return stats
+    lines = [ln for _, ln in parts]
+    tree = shapely.STRtree(lines)
+    strips_ = [ln.buffer(w.width / 2, cap_style="flat") for w, ln in parts]
+    shapely.prepare(band)
+
+    def touching(i, p, tol=0.3):
+        if band.distance(p) <= tol:
+            return True
+        return any(j != i and lines[j].distance(p) <= tol for j in tree.query(p.buffer(tol)))
+
+    def free(i, p):
+        return not touching(i, p) and not any(j != i and strips_[j].distance(p) <= 0.2 for j in tree.query(p.buffer(0.5)))
+
+    if kerbed is not None:
+        # a crossing way's tail behind the kerb that leads nowhere (its OSM sidewalk replaced, or the corner paved by a
+        # spec) is cut off at the kerb
+        cut = False
+        for i, (w, ln) in enumerate(parts):
+            if not w.crossing:
+                continue
+            keep = ln
+            for t in getattr(ln.difference(kerbed), "geoms", [ln.difference(kerbed)]):
+                if t.geom_type != "LineString" or t.length >= STUB or t.length < 0.05:
+                    continue
+                a, b = Point(t.coords[0]), Point(t.coords[-1])
+                near_, far = (a, b) if kerbed.distance(a) < kerbed.distance(b) else (b, a)
+                if kerbed.distance(near_) < 0.3 and kerbed.distance(far) > 0.3 and free(i, far) and entrances.distance(far) > DOOR:
+                    keep = keep.difference(t.buffer(0.02, cap_style="flat"))
+            if keep is not ln:
+                cut = True
+                ls = [g for g in getattr(keep, "geoms", [keep]) if g.geom_type == "LineString" and g.length >= 0.3]
+                parts[i] = (w, max(ls, key=lambda g: g.length) if ls else LineString())
+                stats["stubs"] += 1
+        if cut:
+            parts = [(w, ln) for w, ln in parts if not ln.is_empty and ln.length >= 0.3]
+            lines = [ln for _, ln in parts]
+            tree = shapely.STRtree(lines)
+            strips_ = [ln.buffer(w.width / 2, cap_style="flat") for w, ln in parts]
+    drop = set()
+    for i, (w, ln) in enumerate(parts):
+        if w.kind == "steps" or ln.length >= STUB:
+            continue
+        a, b = Point(ln.coords[0]), Point(ln.coords[-1])
+        for p, q in ((a, b), (b, a)):
+            if band.distance(p) <= 0.35 and free(i, q) and entrances.distance(q) > DOOR:
+                drop.add(i)
+    new = {}
+    for i, (w, ln) in enumerate(parts):
+        if i in drop:
+            continue
+        c = list(ln.coords)
+        if len(c) < 2:
+            continue
+        for end, inner in ((0, 1), (-1, -2)):
+            p = Point(c[end])
+            if not free(i, p) or entrances.distance(p) <= DOOR:
+                continue
+            ux, uy = _unit(c[end][0] - c[inner][0], c[end][1] - c[inner][1])
+            ray = LineString([c[end], (c[end][0] + ux * REACH, c[end][1] + uy * REACH)])
+            best = None
+            for g in [band] + [strips_[j] for j in tree.query(ray.buffer(w.width / 2)) if j != i and j not in drop]:
+                x = ray.intersection(g)
+                if not x.is_empty:
+                    d = p.distance(x)
+                    if best is None or d < best:
+                        best = d
+            kind = "carried"
+            if best is not None:
+                q = (c[end][0] + ux * (best + 0.3), c[end][1] + uy * (best + 0.3))
+            else:
+                kind = "linked"
+                # paving off to the side, close by: a straight link to its nearest point
+                near = [band] + [strips_[j] for j in tree.query(p.buffer(LINK)) if j != i and j not in drop]
+                cand = [(g.distance(p), g) for g in near if not g.is_empty and g.distance(p) <= LINK]
+                if not cand:
+                    continue
+                d, g = min(cand, key=lambda t: t[0])
+                n = nearest_points(g, p)[0]
+                vx, vy = _unit(n.x - p.x, n.y - p.y)
+                if vx * ux + vy * uy < -0.2:
+                    continue   # behind the end: the walk turned away from it
+                q = (n.x + vx * 0.3, n.y + vy * 0.3)
+            seg = LineString([c[end], q])
+            if barriers.intersects(seg.buffer(w.width / 2 - 0.1, cap_style="flat")):
+                continue
+            c = [q] + c if end == 0 else c + [q]
+            stats[kind] += 1
+        new[i] = LineString(c)
+    for w in walks:
+        w.parts = []
+    for i, (w, ln) in enumerate(parts):
+        if i in new:
+            w.parts.append(new[i])
+    stats["stubs"] += len(drop)
+    return stats
+
+
+STUB = 5.0     # a sidewalk spur shorter than this that leads nowhere is dropped (m)
+REACH = 6.0    # a free walk end is carried straight on into paving this close ahead (m)
+LINK = 2.0     # or linked to paving this close to the side (m)
+DOOR = 1.5     # a walk ending this close to a building ends at its door
 
 
 def strips(walks):

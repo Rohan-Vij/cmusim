@@ -10,8 +10,9 @@ rounded corner returns and its drops exactly instead of OSM's hand-traced offset
             footway, found by a ray cast from the kerb up to SEARCH m back, not through a building) or the road
             way's sidewalk / sidewalk:<side> tag says yes; never where the tag says no. Gaps up to GAP_FILL m
             (driveways, breaks in OSM, short corners) are paved through, corner returns between two sidewalks
-            are paved, isolated pieces under MIN_RUN m are dropped, and a crosswalk landing on a side without a
-            sidewalk gets a landing pad.
+            are paved (up to CORNER_FILL m, and always where a crosswalk lands on the corner), a sidewalk that stops
+            within GAP_FILL m of a crosswalk landing runs on to it, isolated pieces under MIN_RUN m are dropped, and a
+            crosswalk landing on a side without a sidewalk gets a landing pad.
   profile   data/sidewalks.json: width and tree lawn per street and side (checked against imagery), `overrides`
             near a point, else the default for the road class. Not OSM's offsets: where it draws a sidewalk a few
             metres off the kerb, imagery mostly shows it against the kerb.
@@ -28,7 +29,8 @@ rounded corner returns and its drops exactly instead of OSM's hand-traced offset
             the OSM footways there are drawn as before.
 
 The OSM footways the band replaces are cut out: every footway loses its stretches inside the corridor (the band +
-ABSORB m, or as deep as OSM drew that side's sidewalk), a piece that stopped there gets a straight link to the band,
+ABSORB m, or as deep as OSM drew that side's sidewalk), a leftover piece lying wholly within MARGIN m of the corridor
+(the old sidewalk drawn a little further back) is dropped, a piece that stopped there gets a straight link to the band,
 and every remaining path is cut back to the band's edge so it joins the sidewalk instead of patching over it.
 """
 import json
@@ -52,7 +54,9 @@ CORNER_EXT = 1.5    # the lawn-free corner pad reaches this far past the corner 
 SEARCH = 9.0        # how far behind the kerb an OSM footway counts as this side's sidewalk
 GENERIC_MAX = 6.0   # untagged footways count only this close to the kerb
 ABSORB = 2.0        # footway stretches inside the band + this margin are replaced by it
+MARGIN = 1.5        # and a leftover piece lying wholly within this of that corridor is dropped
 ANGLE_TOL = 15.0    # a new joint direction where the kerb turns by more than this (deg)
+BLD_GAP = 10.0      # a building footprint within 1.5 m of the kerb for up to this long doesn't break the sidewalk
 SPEC_PROBE = 6.0    # a kerb is left to a landscape spec that authors any surface this close behind it
 LANDING_W = 2.0     # depth of a crosswalk landing pad on a side without a sidewalk
 FOOT = {"footway", "path", "pedestrian", "cycleway"}
@@ -70,8 +74,13 @@ def load_table():
             "overrides": [{**o, "_pt": Point(o["near"])} for o in t.get("overrides", [])]}
 
 
-def spec_zones():
-    """What the hand-landscaped areas author on the ground: their surfaces, steps and ramps."""
+SPEC_PAVING = {"concrete", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "asphalt", "granite", "stone",
+               "cobble", "gravel", "wood_deck", "tactile", "crosswalk"}
+
+
+def spec_zones(paving_only=False):
+    """What the hand-landscaped areas author on the ground: their surfaces, steps and ramps (only the walkable paving
+    with `paving_only`)."""
     zones = []
     for path in sorted(LANDSCAPE_DIR.glob("*.json")):
         try:
@@ -79,6 +88,8 @@ def spec_zones():
         except Exception:
             continue
         for sf in spec.get("surfaces", []):
+            if paving_only and sf.get("type") not in SPEC_PAVING:
+                continue
             try:
                 zones.append(Polygon(sf["polygon"], sf.get("holes") or []).buffer(0))
             except Exception:
@@ -196,6 +207,7 @@ class Sidewalks:
         self.pieces = []            # (polygon, angle)
         self.band = Polygon()
         self.corridor = Polygon()
+        self.margin = Polygon()   # the corridor + MARGIN m
         self.model = []             # streets.json "sidewalks"
         self.stats = {}
 
@@ -218,6 +230,8 @@ class Sidewalks:
         for g in getattr(rest, "geoms", [rest]):
             if g.geom_type != "LineString" or g.length < 1.0:
                 continue
+            if self.margin.contains(g):
+                continue   # the replaced sidewalk drawn a little further back than the corridor reaches: not a walk of its own
             c = list(g.coords)
             for end in (0, -1):
                 p = Point(c[end])
@@ -379,6 +393,7 @@ def build(osm, curbs, major, roads, crosswalks, major_carriage, buildings, clip)
             spec = LineString([(p.x + nx * 0.3, p.y + ny * 0.3), (p.x + nx * SPEC_PROBE, p.y + ny * SPEC_PROBE)])
             if zones.intersects(spec) or not clip.contains(p) or (not bld_union.is_empty and bld_union.contains(probe)):
                 e["state"] = X
+                e["bld"] = not zones.intersects(spec) and clip.contains(p)
                 st.append(e)
                 continue
             m = match_road(p.x, p.y, tx, ty)
@@ -413,13 +428,31 @@ def build(osm, curbs, major, roads, crosswalks, major_carriage, buildings, clip)
         for i0, i1 in runs_of(lambda e: e["state"] in (N, C)):
             b = st[(i0 - 1) % m] if (closed or i0 > 0) else None
             a = st[(i1 + 1) % m] if (closed or i1 + 1 < m) else None
-            if b is None or a is None or b["state"] != Y or a["state"] != Y:
-                continue
-            length = (i1 - i0 + 1) * ds
-            loose = sum(st[k % m]["state"] == N for k in range(i0, i1 + 1)) * ds
-            if length <= GAP_FILL or (length <= CORNER_FILL and loose <= GAP_FILL):
+            landed = [k for k in range(i0, i1 + 1) if any(a_ - 0.8 <= st[k % m]["s"] <= b_ + 0.8 for a_, b_ in drops)]
+            if b is not None and a is not None and b["state"] == Y and a["state"] == Y:
+                length = (i1 - i0 + 1) * ds
+                loose = sum(st[k % m]["state"] == N for k in range(i0, i1 + 1)) * ds
+                # a corner where a crosswalk lands is paved between the two sidewalks however little of it OSM maps
+                if length <= GAP_FILL or (length <= CORNER_FILL and (loose <= GAP_FILL or landed)):
+                    for k in range(i0, i1 + 1):
+                        st[k % m]["state"] = Y
+            elif landed and (b is not None and b["state"] == Y or a is not None and a["state"] == Y):
+                # a sidewalk on one side only: it runs on to the crosswalk landing near its end
+                if b is not None and b["state"] == Y and (landed[0] - i0) * ds <= GAP_FILL:
+                    for k in range(i0, landed[-1] + 1 if (landed[-1] - i0) * ds <= GAP_FILL + 4 else landed[0] + 1):
+                        st[k % m]["state"] = Y
+                if a is not None and a["state"] == Y and (i1 - landed[-1]) * ds <= GAP_FILL:
+                    for k in range(landed[0] if (i1 - landed[0]) * ds <= GAP_FILL + 4 else landed[-1], i1 + 1):
+                        st[k % m]["state"] = Y
+        # a building corner reaching the kerb for a metre or two doesn't break the sidewalk past it (the band is cut
+        # round the footprint)
+        for i0, i1 in runs_of(lambda e: e["state"] == X and e.get("bld")):
+            b = st[(i0 - 1) % m] if (closed or i0 > 0) else None
+            a = st[(i1 + 1) % m] if (closed or i1 + 1 < m) else None
+            if b is not None and a is not None and b["state"] == Y and a["state"] == Y and (i1 - i0 + 1) * ds <= BLD_GAP:
                 for k in range(i0, i1 + 1):
                     st[k % m]["state"] = Y
+                    st[k % m]["key"], st[k % m]["road"], st[k % m]["compass"] = b["key"], b["road"], b.get("compass")
         # isolated short pieces go, unless a crosswalk lands on them
         for i0, i1 in runs_of(lambda e: e["state"] == Y):
             if (i1 - i0 + 1) * ds < MIN_RUN and not any(a - 1 <= st[k % m]["s"] <= b + 1 for k in range(i0, i1 + 1) for a, b in drops):
@@ -538,8 +571,10 @@ def build(osm, curbs, major, roads, crosswalks, major_carriage, buildings, clip)
         corridors.append(unary_union(run_corr).difference(major_carriage).difference(zones))
     out.band = shapely.make_valid(unary_union(bands)) if bands else Polygon()
     out.corridor = unary_union(corridors) if corridors else Polygon()
+    out.margin = out.corridor.buffer(MARGIN)
     shapely.prepare(out.band)
     shapely.prepare(out.corridor)
+    shapely.prepare(out.margin)
     out.stats = {"sidewalk_m": round(n_st[Y] * STEP), "corner_m": round(n_st[C] * STEP), "landing_m": round(n_st[L] * STEP),
                  "segments": len(out.model), "area_m2": round(out.band.area)}
     return out
