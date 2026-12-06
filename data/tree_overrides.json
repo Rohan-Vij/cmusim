@@ -2401,6 +2401,21 @@
    "id": "t3915",
    "remove": true,
    "note": "lidar artefact, not a tree: the Music Hall's Forbes pavilion attic (hero carnegie_music_hall; the OSM outline runs about 2 m inside the real Forbes face here). tree_hero_clash: trunk-inside, 5 collider faces above; crown-deep 2.5 m. Lidar within 1 m: z 22.7-27.0 (p10-max), a solid roof surface, not a crown"
+  },
+  {
+   "id": "t3838",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the Carnegie Library's Schenley Dr (south) front main cornice and the wall face below it, by the turret (hero carnegie_library_oakland). tree_hero_clash: crown-deep, solid geometry 0.5 m into the crown, nearest 0.8 m from the trunk at 6-18 m. Lidar within 1 m: z 20.0-20.4 (std 0.12, the eave line at hag 18.5); 1 m north, returns from hag 1.5 to 19 (the wall face), then the roof slope rising to hag 21.7; no free-standing canopy"
+  },
+  {
+   "id": "t3848",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the Carnegie Library's south front cornice and wall face (hero carnegie_library_oakland). tree_hero_clash: crown-deep, solid geometry 0.7 m into the crown, nearest 0.6 m from the trunk at 3-12 m. Lidar within 1 m: median z 20.2 (the eave at hag 18.5) plus wall-face returns; the only mid-height (3-17 m) returns within 5 m lie on the wall face (y -276.5..-275.5), so there is no canopy in front of it"
+  },
+  {
+   "id": "t3850",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the Carnegie Library's south front cornice over a ~2 m shrub bed (hero carnegie_library_oakland). tree_hero_clash: crown-deep, solid geometry 0.7 m into the crown, nearest 1.0 m from the trunk at 2-9 m. Lidar within 1 m: median hag 2.0 (shrubs), p90 18.7 (the eave); the only mid-height (3-17 m) returns within 5 m lie on the wall face (y -275.3..-274.5); the shrubs are below tree height"
   }
  ]
 }
