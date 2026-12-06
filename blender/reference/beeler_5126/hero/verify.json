@@ -1,0 +1,147 @@
+{
+ "cells_compared": 11,
+ "roof_residual_median_abs": 0.219,
+ "roof_residual_p95_abs": 0.369,
+ "roof_bias_median": -0.219,
+ "iou_lidar": 0.4122,
+ "iou_osm": 0.7248,
+ "iou_lidar_tolerant": 0.5267,
+ "cells_lidar_only_beyond_1m": 124,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   655.0,
+   -90.0
+  ],
+  [
+   657.0,
+   -90.0
+  ],
+  [
+   659.0,
+   -95.0
+  ],
+  [
+   660.0,
+   -92.0
+  ],
+  [
+   662.0,
+   -97.0
+  ],
+  [
+   664.0,
+   -101.0
+  ],
+  [
+   666.0,
+   -101.0
+  ],
+  [
+   668.0,
+   -99.0
+  ],
+  [
+   669.0,
+   -82.0
+  ],
+  [
+   671.0,
+   -85.0
+  ],
+  [
+   673.0,
+   -88.0
+  ],
+  [
+   675.0,
+   -92.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 29.4,
+ "dsm_max_in_footprint": 29.03,
+ "worst_cells": [
+  [
+   665.0,
+   -91.0,
+   27.97,
+   28.34
+  ],
+  [
+   667.0,
+   -90.0,
+   28.18,
+   28.53
+  ],
+  [
+   666.0,
+   -89.0,
+   27.78,
+   28.1
+  ],
+  [
+   668.0,
+   -91.0,
+   28.28,
+   28.6
+  ],
+  [
+   667.0,
+   -92.0,
+   28.13,
+   28.44
+  ],
+  [
+   665.0,
+   -90.0,
+   27.79,
+   28.01
+  ],
+  [
+   666.0,
+   -91.0,
+   28.32,
+   28.52
+  ],
+  [
+   666.0,
+   -90.0,
+   28.1,
+   28.24
+  ],
+  [
+   666.0,
+   -92.0,
+   28.49,
+   28.61
+  ],
+  [
+   667.0,
+   -91.0,
+   28.67,
+   28.64
+  ],
+  [
+   665.0,
+   -89.0,
+   28.12,
+   28.14
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\beeler_5126\\ref.json",
+ "iou_waiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5267 (>= 0.97)",
+  "roof_residual_median_abs 0.219 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "beeler_5126",
+ "command": "verify"
+}

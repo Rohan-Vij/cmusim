@@ -7,6 +7,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 |---|---|---|---:|---:|---:|---:|
 | 1094 Devon | way/27643505 | lidar | 10.1 | 10.1 |  | 1 |
 | 5035 Forbes Ave Garages (Greek Quad) | way/27630242 | lidar (steps) | 15.2 | 15.2 |  | 3 |
+| 5126 Beeler St | way/544174164 | lidar | 9.0 | 9.0 |  | 1 |
 | 99 Gladstone | way/27643470 | lidar | 18.9 | 18.9 |  | 1 |
 | ANSYS Hall | way/1001941217 | lidar (steps) | 20.8 | 20.8 |  | 2 |
 | Academic building with classrooms. Some space in this building is rented out to businesses. | way/34262288 | lidar (steps) | 22.2 | 22.2 |  | 3 |
@@ -362,7 +363,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174146 | lidar | 6.7 | 6.7 |  | 1 |
 | — | way/544174152 | lidar | 14.4 | 14.4 |  | 1 |
 | — | way/544174156 | lidar | 10.3 | 10.3 |  | 1 |
-| — | way/544174164 | lidar | 9.0 | 9.0 |  | 1 |
 | — | way/544174167 | lidar (steps) | 17.0 | 17.0 |  | 2 |
 | — | way/544174168 | lidar | 16.0 | 16.0 |  | 1 |
 | — | way/544174173 | lidar | 8.8 | 8.8 |  | 1 |
@@ -587,6 +587,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Bellefield Boiler Plant: `models/bellefield_boiler_plant.glb` (hero `bellefield_boiler_plant`: {"iou": 0.9798, "roofMedian": 0.093, "tris": 18093, "calls": 11, "kb": 474.1})
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})
 - Craig Center (Berry Fresh II): `models/craig_center.glb` (hero `craig_center`: {"iou": 0.7268, "roofMedian": 0.1, "tris": 7634, "calls": 17, "kb": 273.4, "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"})
+- 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
 - Alumni Hall: `models/alumni_hall.glb` (hero `alumni_hall`: {"iou": 0.9959, "roofMedian": 0.06, "tris": 1640, "calls": 5, "kb": 68.9})
 - Central Catholic High School: `models/central_catholic.glb` (hero `central_catholic`: {"iou": 0.962, "roofMedian": 0.151, "tris": 22270, "calls": 8, "kb": 594.6})
 - WQED: `models/wqed.glb` (hero `wqed`: {"iou": 0.9577, "roofMedian": 0.05, "tris": 15868, "calls": 7, "kb": 475.7})
