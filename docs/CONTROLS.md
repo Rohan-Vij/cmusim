@@ -29,7 +29,7 @@ The buttons in the bottom-right corner change with what you are doing; each show
 | Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
 | On a web | BOOST (Space), SWING (keep holding), ZIP |
 | In a buggy | the stick only steers; PUSH (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped; PUSH while rolling backwards stops it and pulls forward), GET OUT (E); Menu > BUGGY VIEW (C) switches the camera |
-| Racing | the stick steers; STRIDE (W) to tap on each beat, HAND-OFF (F) which lights amber in the zone and pulses green in the middle third, BRAKE (Space), REVERSE (S: brake, then back up once stopped). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
+| Racing | the stick steers (the buggy holds its line while a pusher has it); PUSH (W): tap on each beat while a pusher has the bar, and it pulses green in a hand-off zone's green, where the green beat hands off; with no pusher, hold it to push yourself along under 15 mph. BRAKE (Space), REVERSE (S: brake, then back up once stopped). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
 | Spray can | SPRAY (hold to spray at the ring; drag on it to aim, at half the look speed), COLOUR (shows the paint colour; opens the tray), JUMP, DONE (P: put the can away) |
 
 Painting by touch (the spray can out, at the Fence):
@@ -102,32 +102,34 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 |---|---|
 | R | open / close the race lobby (solo time trial, create, join, start, leave, leaderboard). The lobby frees the mouse |
 | Esc | close the lobby |
-| W | while a pusher has the bar: tap on each beat of their stride (the beat meter at the bottom shows the beats coming) |
-| F | in a hand-off zone (Hill 1 -> 2, 3 -> 4, 4 -> 5), when the marker is in the green: hand the buggy to the next pusher running alongside |
+| W | while a pusher has the bar: tap on each beat of their stride (the beat meter at the bottom shows the beats coming); the green beat in a hand-off zone hands the buggy to the next pusher. With no pusher on: hold to push yourself along, under 15 mph |
 
 On the grid you sit in a buggy, held until GO. A/D steer, Space brakes, S brakes then backs up once stopped; the pushers push on the hills.
 E doesn't get out during a race: R and Leave does (that is a DNF once the race is running).
 
-The pushes are yours to time. W is the stride key: the middle finger taps it while the ring and index fingers stay
-on A and D, and it is the push key outside races. Every third footfall of your pusher is a beat, about
-0.5 a second as Hill 1 pushes off and up to 1 a second as the buggy picks up speed. One tap within 150 ms of a beat
-is on the beat (within 70 ms: PERFECT), at most 30 % of the gap between beats either side, and pushes harder, up to
-110 % of the usual push on a steady run of them. A missed beat, a tap off the beat or two taps on one beat (mashing)
-all ease the push down toward 60 %. The hand-off prompt has no instruction text: the bar's colours and the F badge's
-closing ring show when to press. Your pusher drives harder on a streak and stumbles
-through a run of misses.
+W is one thing at a time. While a pusher has the bar it is the stride key; with no pusher (after a stop, or wherever
+you've come to a halt off the hills) it is your own shove, as strong as backing up and gone at 15 mph. The small W
+by the mph lights while the shove works.
 
-F is the hand-off key: next to D under the index finger, clear of Space (brake) and E (get out, refused in a race).
-Each hand-off zone lies between two white lines across the road, 45 ft apart. The
-prompt over the beat meter is a quick-time prompt: from 45 m out it shows a bar with the zone's red, amber and green
-parts and your marker sliding toward them, plus an F badge whose ring closes onto it at the zone's centre. The first
-hand-off of each run also gets a "HAND-OFF COMING" callout. Pressing F before the zone does nothing except a "TOO SOON"
-nudge. Press F while the marker is in the green (the middle third; the badge pulses green and says NOW) for a
-PERFECT hand-off, which gives a short boost. Elsewhere in the middle two thirds is a good one. In the first or last
-sixth the new pusher fumbles the bar and you lose the push for half a second. Leave the zone without pressing and
-the old pusher carries on, tired at 70 %, to the end of the next hill, while the new one drops away. Your hand-offs
-show under the splits. Add `?race-auto` to the URL to push the way the bots do: the default push and automatic
-hand-offs.
+While a pusher has the bar the buggy holds its line through the bends, so your hands are free for the beat. Steer
+and it goes where you steer (the harder you steer, the less it helps), and it then holds the line you steered to. The
+help eases out when the pusher lets go: the free roll and the Chute are all yours.
+
+The pushes are yours to time. Every third footfall of your pusher is a beat, about 0.5 a second as Hill 1 pushes off
+and up to 1 a second as the buggy picks up speed. One tap within 150 ms of a beat is on the beat (within 70 ms:
+PERFECT), at most 30 % of the gap between beats either side, and pushes harder, up to 110 % of the usual push on a
+steady run of them. A missed beat, a tap off the beat or two taps on one beat (mashing) all ease the push down toward
+60 %. Your pusher drives harder on a streak and stumbles through a run of misses.
+
+The hand-off is a beat too. Each hand-off zone (Hill 1 -> 2, 3 -> 4, 4 -> 5) lies between two white lines across the
+road, 45 ft apart, and its green is the middle two thirds. The first beat that lands with the buggy in the green is
+drawn green and tall on the beat meter: tap it on the beat and the next pusher, running alongside, takes the bar
+(PERFECT, within 70 ms: a short boost; otherwise a good one). An off-beat tap is just a stride, and the next green
+beat can still make it. From 45 m out the prompt over the meter shows the zone (its first sixth, the green, the last
+sixth) with your marker sliding along it and a W badge whose ring closes as the green comes; the first hand-off of
+each run also gets a "HAND-OFF COMING" callout. Leave the green without an on-beat tap and the old pusher carries on,
+tired at 70 %, to the end of the next hill, while the new one drops away. Your hand-offs show under the splits. Add
+`?race-auto` to the URL to push the way the bots do: the default push and automatic hand-offs.
 
 What the race shows you (solo time trials and multiplayer races alike):
 
