@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_music_hall.raw.glb",
+ "objects": 28,
+ "triangles": 15374,
+ "materials": 6,
+ "proxies": {
+  "SHADOW_CARNEGIE_MUSIC_HALL": {
+   "name": "SHADOW_CARNEGIE_MUSIC_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 19,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 238,
+   "usedObjects": 19,
+   "boxedObjects": 0,
+   "tris": 238,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_MUSIC_HALL": {
+   "name": "COLLIDER_CARNEGIE_MUSIC_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 28,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "parts": 1345,
+   "reliefParts": 507,
+   "droppedFaces": 2003,
+   "trisAfterRelief": 11361,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11361,
+   "tris": 11361,
+   "ok": true
+  }
+ },
+ "kb": 1758.9,
+ "ok": true,
+ "slug": "carnegie_music_hall",
+ "command": "export"
+}

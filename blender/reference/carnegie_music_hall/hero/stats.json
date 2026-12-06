@@ -1,0 +1,98 @@
+{
+ "slug": "carnegie_music_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\carnegie_music_hall.blend",
+ "collection": "CARNEGIE_MUSIC_HALL",
+ "children": [
+  "CARNEGIE_MUSIC_HALL_MASSING",
+  "CARNEGIE_MUSIC_HALL_SIGN_DETAIL",
+  "CARNEGIE_MUSIC_HALL_FACADE",
+  "CARNEGIE_MUSIC_HALL_ORNAMENT_DETAIL",
+  "CARNEGIE_MUSIC_HALL_RUSTICATION_DETAIL",
+  "CARNEGIE_MUSIC_HALL_ROOFS",
+  "CARNEGIE_MUSIC_HALL_SCULPTURE_DETAIL"
+ ],
+ "objects": 28,
+ "meshObjects": 28,
+ "triangles": 15374,
+ "materials": 6,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_DoorGreen",
+  "MAT_GlassDark",
+  "MAT_MetalRoof",
+  "MAT_Sandstone",
+  "MAT_SkylightGlassGrey"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_SkylightGlassGrey"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_3",
+  "SIGN_2",
+  "SIGN_4"
+ ],
+ "proxies": {
+  "SHADOW_CARNEGIE_MUSIC_HALL": {
+   "name": "SHADOW_CARNEGIE_MUSIC_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 19,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 238,
+   "usedObjects": 19,
+   "boxedObjects": 0,
+   "tris": 238,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_MUSIC_HALL": {
+   "name": "COLLIDER_CARNEGIE_MUSIC_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 28,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "parts": 1345,
+   "reliefParts": 507,
+   "droppedFaces": 2003,
+   "trisAfterRelief": 11361,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11361,
+   "tris": 11361,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 15374,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CARNEGIE_MUSIC_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_CARNEGIE_MUSIC_HALL": {
+   "value": 238,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_MUSIC_HALL": {
+   "value": 11361,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,171 @@
+{
+ "cells_compared": 248,
+ "roof_residual_median_abs": 0.18,
+ "roof_residual_p95_abs": 0.313,
+ "roof_bias_median": -0.17,
+ "iou_lidar": 0.8051,
+ "iou_osm": 0.8568,
+ "iou_lidar_tolerant": 0.8586,
+ "cells_lidar_only_beyond_1m": 473,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -501.0,
+   -169.0
+  ],
+  [
+   -496.0,
+   -161.0
+  ],
+  [
+   -493.0,
+   -162.0
+  ],
+  [
+   -490.0,
+   -158.0
+  ],
+  [
+   -462.0,
+   -149.0
+  ],
+  [
+   -453.0,
+   -163.0
+  ],
+  [
+   -451.0,
+   -160.0
+  ],
+  [
+   -448.0,
+   -178.0
+  ],
+  [
+   -446.0,
+   -176.0
+  ],
+  [
+   -443.0,
+   -192.0
+  ],
+  [
+   -440.0,
+   -219.0
+  ],
+  [
+   -438.0,
+   -201.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 29.63,
+ "dsm_max_in_footprint": 29.63,
+ "worst_cells": [
+  [
+   -456.0,
+   -171.0,
+   27.37,
+   28.42
+  ],
+  [
+   -463.0,
+   -174.0,
+   28.13,
+   29.08
+  ],
+  [
+   -457.0,
+   -170.0,
+   27.94,
+   28.87
+  ],
+  [
+   -458.0,
+   -182.0,
+   22.29,
+   23.22
+  ],
+  [
+   -455.0,
+   -171.0,
+   27.23,
+   27.98
+  ],
+  [
+   -462.0,
+   -173.0,
+   28.5,
+   29.09
+  ],
+  [
+   -461.0,
+   -179.0,
+   24.96,
+   25.53
+  ],
+  [
+   -456.0,
+   -170.0,
+   27.82,
+   28.37
+  ],
+  [
+   -463.0,
+   -173.0,
+   28.68,
+   29.1
+  ],
+  [
+   -452.0,
+   -194.0,
+   21.41,
+   21.8
+  ],
+  [
+   -478.0,
+   -166.0,
+   24.6,
+   24.92
+  ],
+  [
+   -466.0,
+   -180.0,
+   25.33,
+   25.65
+  ],
+  [
+   -473.0,
+   -164.0,
+   24.75,
+   25.06
+  ],
+  [
+   -458.0,
+   -202.0,
+   26.47,
+   26.78
+  ],
+  [
+   -455.0,
+   -170.0,
+   27.68,
+   27.99
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\carnegie_music_hall\\ref.json",
+ "iou_waiver": "All 493 lidar-only cells (src/iou_cells.py plan count; verify counts 473) lie outside the massing plan and are not Music Hall structure: 237 the abutting Carnegie Museum of Natural History east of the party line u -483.5 (other lane), 92 the abutting Carnegie Library south of the shared face v -64.6 (other lane; the auditorium and its raised south gable now run to that face), 119 Forbes Ave / Schenley Dr Ext street trees and Dippy the Dinosaur at the NW corner (7 cells inside the OSM notch, which is drawn 1.3 deg off the Institute grid and overhangs the real pavilion face by 2 m: points 7-11.6 m, rough), 27 trees along Schenley Dr Ext, 18 the clipped hedge in front of the Forbes range east of the pavilion (about 5 m high) and the edge of NH's end bay. 0 model-only cells. Without the two abutting buildings the tolerant IoU is about 0.945 and the rest is vegetation.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8586 (>= 0.97)",
+  "roof_residual_median_abs 0.18 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "carnegie_music_hall",
+ "command": "verify"
+}

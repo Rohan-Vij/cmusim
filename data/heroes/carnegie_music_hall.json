@@ -1,0 +1,53 @@
+{
+  "slug": "carnegie_music_hall",
+  "osm": "way/154257484",
+  "name": "Carnegie Music Hall",
+  "model": "models/carnegie_music_hall.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -483.7,
+      "y": -132.4,
+      "heading": 160,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Forbes Ave in front of the entrance pavilion: the stair between the two plinths with seated bronzes, three arched doorways, the loggia of four free columns, the HANDEL BEETHOVEN MOZART frieze and the attic figure groups"
+    },
+    {
+      "name": "schenley-lawn-nw",
+      "x": -511.5,
+      "y": -173.2,
+      "heading": 125,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Schenley Dr Ext lawn by Dippy: the foyer block's west face (carved balcony, three blind arches, balustrade over the cornice) and the auditorium wall set back behind it"
+    },
+    {
+      "name": "auditorium-west",
+      "x": -500.3,
+      "y": -222.2,
+      "heading": 54,
+      "pitch": 12,
+      "alt": 0,
+      "note": "West lawn: the auditorium's eight round-arched two-light windows over the rusticated base, the west door with its lanterns, the gable roof with the ridge monitor and the raised south gable"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8586,
+    "roofMedian": 0.18,
+    "tris": 15334,
+    "calls": 6,
+    "kb": 496.4,
+    "iouWaiver": "All 493 lidar-only cells (src/iou_cells.py plan count; verify counts 473) lie outside the massing plan and are not Music Hall structure: 237 the abutting Carnegie Museum of Natural History east of the party line u -483.5 (other lane), 92 the abutting Carnegie Library south of the shared face v -64.6 (other lane; the auditorium and its raised south gable now run to that face), 119 Forbes Ave / Schenley Dr Ext street trees and Dippy the Dinosaur at the NW corner (7 cells inside the OSM notch, which is drawn 1.3 deg off the Institute grid and overhangs the real pavilion face by 2 m: points 7-11.6 m, rough), 27 trees along Schenley Dr Ext, 18 the clipped hedge in front of the Forbes range east of the pavilion (about 5 m high) and the edge of NH's end bay. 0 model-only cells. Without the two abutting buildings the tolerant IoU is about 0.945 and the rest is vegetation."
+  },
+  "sources": [
+    "https://carnegiemuseums.org/carnegie-magazine/spring-2024/restoring-a-palace-of-music",
+    "https://trustarts.org/venues/carnegie-music-hall",
+    "https://triblive.com/local/carnegie-museum-and-library-complex-in-oakland-turns-125-years-old-thursday",
+    "USGS 3DEP lidar (2024)"
+  ],
+  "note": "Hand-built hero: Carnegie Music Hall, the Music Hall end of the Carnegie Institute, 4400 Forbes Ave (1895; foyer and Forbes pavilion of the 1907 expansion by Longfellow, Alden & Harlow); not a CMU building. Only OSM way/154257484 is modelled; it abuts the Carnegie Museum of Natural History (party line u -483.5 on the Institute grid, TH 18.5 deg) and the Carnegie Library (shared face v -64.6), both their own heroes. Grey-buff sandstone ashlar: the Forbes pavilion with a rusticated ground storey, three arched doorways, an open loggia of four Corinthian columns, the composers' frieze and two bronze figure groups on the attic; the foyer block under a big glazed hip whose glazing runs on into NH's Forbes range roof; the auditorium gable with its ridge monitor and a raised south gable parapet. Lidar-verified massing, facades from Street View (Sep 2026) and user panos (Mar/Apr 2024), fixed after an independent review."
+}

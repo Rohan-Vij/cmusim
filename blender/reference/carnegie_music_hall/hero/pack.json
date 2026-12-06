@@ -1,0 +1,99 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_music_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_music_hall.glb",
+ "inputKb": 1758.9,
+ "kb": 496.4,
+ "meshes": 6,
+ "primitives": 6,
+ "tris": 15334,
+ "materials": 6,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_DoorGreen",
+  "MAT_GlassDark",
+  "MAT_MetalRoof",
+  "MAT_Sandstone",
+  "MAT_SkylightGlassGrey"
+ ],
+ "input_": {
+  "nodes": 24,
+  "meshes": 24,
+  "primitives": 47,
+  "tris": 15334,
+  "materials": 6
+ },
+ "proxies": {
+  "COLLIDER_CARNEGIE_MUSIC_HALL": {
+   "role": "collider",
+   "tris": 11361,
+   "primitives": 1
+  },
+  "SHADOW_CARNEGIE_MUSIC_HALL": {
+   "role": "shadow",
+   "tris": 238,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "HANDEL      BEETHOVEN      MOZART"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "BACH"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "WAGNER"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "BRAHMS"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 192,
+  "punched": 196
+ },
+ "budgets": {
+  "meshes": {
+   "value": 6,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 15334,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 6,
+   "was": 6,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 15334,
+   "was": 15334,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CARNEGIE_MUSIC_HALL",
+   "value": 238,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CARNEGIE_MUSIC_HALL",
+   "value": 11361,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
