@@ -30,16 +30,19 @@ let mats: { paint: THREE.MeshStandardMaterial; wheel: THREE.MeshStandardMaterial
 /**
  * Where the train is cut off and darkened (src/train/line.ts sets these; zero = no effect), all in three.js ground
  * coordinates (x, -y local):
- * - uTrClip (px, pz, dx, dz): nothing beyond the point along the direction is drawn (the track's end at the map edge);
- * - uTrBore (px, pz, dx, dz) + uTrBoreLen: inside a tunnel bore (its portal face's centre, the direction into the
- *   hill), within 6 m of its axis, the train darkens as the bore's lining does (src/railway.ts bore()) and is not
- *   drawn past its end, uTrBoreLen in.
+ * - uTrClip, uTrClipN (px, pz, dx, dz): nothing beyond the point along the direction is drawn (the track's two ends
+ *   at the map edge: south down Junction Hollow, north at the end of the tunnel's bore);
+ * - uTrBore (px, pz, dx, dz): past the tunnel's portal face (its centre, the direction into the hill) the train
+ *   darkens with the distance in, as the bore's lining does (src/railway.ts bore(): daylight over the first metres,
+ *   then a faint BORE_FLOOR), so it holds on the bore's curve. No other part of the line is past that plane.
  */
 export const TRAIN_CLIP = {
   uTrClip: { value: new THREE.Vector4() },
+  uTrClipN: { value: new THREE.Vector4() },
   uTrBore: { value: new THREE.Vector4() },
-  uTrBoreLen: { value: 0 },
 };
+/** src/railway.ts BORE_FLOOR (the railway chunk isn't imported here) */
+const BORE_FLOOR = 0.07;
 const CLIP_PARS = 'varying vec3 vTrW;\n';
 const CLIP_VERT = `
   { vec4 trW = vec4(transformed, 1.0);
@@ -50,15 +53,12 @@ const CLIP_VERT = `
 `;
 const CLIP_FRAG = `
   { vec2 q = vTrW.xz;
-    if (dot(q - uTrClip.xy, uTrClip.zw) > 0.0) discard;
-    vec2 r = q - uTrBore.xy;
-    float d = dot(r, uTrBore.zw), lat = abs(r.x * uTrBore.w - r.y * uTrBore.z);
-    if (d > 0.0 && lat < 6.0) {
-      if (d > uTrBoreLen) discard;
-      #ifndef TR_LIT
-      gl_FragColor.rgb *= d <= 1.0 ? 1.0 : max(0.0, exp(-(d - 1.0) / 3.2) - 0.003);
-      #endif
-    } }
+    if (dot(q - uTrClip.xy, uTrClip.zw) > 0.0 || dot(q - uTrClipN.xy, uTrClipN.zw) > 0.0) discard;
+    #ifndef TR_LIT
+    float d = dot(q - uTrBore.xy, uTrBore.zw);
+    if (d > 1.0) gl_FragColor.rgb *= max(${BORE_FLOOR.toFixed(3)}, exp(-(d - 1.0) / 3.2) - 0.003);
+    #endif
+  }
 `;
 /** add the clip / bore darkening (TRAIN_CLIP) to a train material, before finalizeMaterial chains its own */
 function clipped<T extends THREE.Material>(mat: T, lit = false): T {
@@ -69,7 +69,7 @@ function clipped<T extends THREE.Material>(mat: T, lit = false): T {
       .replace('void main() {', CLIP_PARS + 'void main() {')
       .replace('#include <fog_vertex>', '#include <fog_vertex>' + CLIP_VERT);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', CLIP_PARS + 'uniform vec4 uTrClip;\nuniform vec4 uTrBore;\nuniform float uTrBoreLen;\nvoid main() {')
+      .replace('void main() {', CLIP_PARS + 'uniform vec4 uTrClip;\nuniform vec4 uTrClipN;\nuniform vec4 uTrBore;\nvoid main() {')
       .replace('#include <dithering_fragment>', CLIP_FRAG + '#include <dithering_fragment>');
   };
   return mat;

@@ -245,7 +245,19 @@ export class Terrain {
   }
 
   /** Ground elevation at local (east, north), on the mesh's triangles (a-b-e / a-e-c split). */
-  heightAt(x: number, y: number): number {
+  /**
+   * A space dug under the terrain (the railway's tunnel bore, src/railway.ts boreVolume): for a point (x, y) at height
+   * z it returns the floor there when the point is inside it, else null. Only heightAt() calls that pass a height
+   * consult it (the player, the camera, the swing); everything else sees the terrain's surface.
+   */
+  underground: ((x: number, y: number, z: number) => number | null) | null = null;
+
+  /** Terrain height at local (x, y); with `z`, a point inside an `underground` space gets that space's floor. */
+  heightAt(x: number, y: number, z?: number): number {
+    if (z !== undefined && this.underground) {
+      const f = this.underground(x, y, z);
+      if (f !== null) return f;
+    }
     const { nx, ny, cell, x0, y0 } = this.t;
     const fx = Math.min(Math.max((x - x0) / cell, 0), nx - 1.001);
     const fy = Math.min(Math.max((y - y0) / cell, 0), ny - 1.001);

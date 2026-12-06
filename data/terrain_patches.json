@@ -83,7 +83,7 @@
     },
     {
       "id": "schenley_portal_cover",
-      "note": "Ground over the bore behind the face: at least 1.3 m over the crown (the DEM is the street level, z -7.3, from y 43 on; this lifts the smeared nodes just behind the headwall), so the 30 m lined bore drawn by src/railway.ts never meets the terrain.",
+      "note": "Ground over the bore behind the face: at least 1.3 m over the crown (the DEM is the street level, z -7.3, from y 43 on; this lifts the smeared nodes just behind the headwall), so the lined bore drawn by src/railway.ts (the whole tunnel to the map edge) never meets the terrain behind the headwall; further in the natural ground is 4 to 18 m over the crown (pipeline/build_railway.py reports it).",
       "mode": "max",
       "z": [-8.1587, 0.00298, -0.01978],
       "polygon": [[-112.38, 41.67], [-102.89, 43.11], [-107.82, 75.84], [-117.32, 74.4]]

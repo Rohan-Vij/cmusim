@@ -3,14 +3,15 @@ level crossings and the structures over the line. Drawn by src/railway.ts.
 
 Plan: each track's path (OSM nodes, see data/railway.json) is run through a centripetal Catmull-Rom spline (it passes
 through every node, so the track stays on its mapped line and curves smoothly between nodes) and resampled every
-STATION m, then clipped where it leaves the terrain grid.
+STATION m, then clipped to its run on the terrain grid (a path may start off the map: the tunnel's north end).
 
 Height: z is the top of the ties, which the bare-earth DEM is on an open bed (the lidar's ground returns there are
 ties and ballast), lifted LIFT m so the ballast drawn on it clears the terrain mesh. The app's own terrain (terrain.u16d.bin, sampled like src/terrain.ts heightAt(), so the track sits
 on what the player walks on) along the centre line, a running median over MEDIAN m (ballast heaps, a tie stack)
 then a Gaussian of SIGMA m (rails follow a smooth grade). Stations within PORTAL_SKIP m of a tunnel face and inside
 the tunnel are not measured (the terrain there is the hill over the bore): the grade of the last FIT m outside is
-carried on. Through a level crossing the rails lie in the road: z = road - RAIL_H + CROSS_UP over the zone where the
+carried on, through the whole bore to the map edge. The bore's cover (terrain over the vault's crown, across the vault
+and 0.8 m either side) is checked along the curved track and reported (its minimum and where). Through a level crossing the rails lie in the road: z = road - RAIL_H + CROSS_UP over the zone where the
 centre line is within the carriageway (+ CROSS_PAD), eased in and out over CROSS_BLEND m.
 
 Output:
@@ -23,7 +24,8 @@ Output:
                         its lateral offset (m, + = left of the direction of travel), so the ties span both}],
    "portal": {"id", "name", "x", "y", "z" (tie top at the face), "dir": [dx, dy] into the tunnel, "width", "jamb",
               "ring", "crown" (z of the opening's crown), "top" (z of the coping), "wallHalf", "coping", "thick",
-              "depth", "material", "track", "s"},
+              "depth" (m from the face to the track's end at the map edge: the bore's length on the map), "material", "track",
+              "s"},
    "crossings": [{"id", "name", "track", "s": [s0, s1], "surface"}],
    "over": [{"id", "name", "track", "s", "x", "y", "deck", "clearance"}]  bridge decks crossing the line (QA)}
 `--check` prints the report without writing.
@@ -171,8 +173,10 @@ def build(check=False, terrain_meta=None):
         p, s = resample(dense, STATION)
         inside = (p[:, 0] > terrain.x0 + EDGE) & (p[:, 0] < terrain.x1 - EDGE) & (p[:, 1] > terrain.y0 + EDGE) & (p[:, 1] < terrain.y1 - EDGE)
         if not inside.all():
-            cut = int(np.argmin(inside)) if inside[0] else 0
-            p, s = p[:cut], s[:cut]
+            # the first run on the grid (a path may start off the map, as the tunnel does, and leave it again)
+            a = int(np.argmax(inside))
+            b = a + (int(np.argmin(inside[a:])) if not inside[a:].all() else len(p) - a)
+            p, s = p[a:b], s[a:b] - s[a]
         zr = terrain.at(p[:, 0], p[:, 1])
         valid = np.ones(len(p), bool)
         out = {"id": tr["id"], "name": tr["name"]}
@@ -258,7 +262,7 @@ def build(check=False, terrain_meta=None):
             "x": round(float(pf[0]), 2), "y": round(float(pf[1]), 2), "z": round(zf, 3),
             "dir": [round(float(pd[0]), 5), round(float(pd[1]), 5)],
             "width": portal["width"], "jamb": portal["jamb"], "ring": portal["ring"], "crown": round(crown, 3), "top": round(top, 3),
-            "wallHalf": portal["wallHalf"], "coping": portal["coping"], "thick": portal["thick"], "depth": portal["depth"],
+            "wallHalf": portal["wallHalf"], "coping": portal["coping"], "thick": portal["thick"], "depth": round(sf, 2),
             "material": portal.get("material", "stone"),
         }
         # the terrain must be floor in front of the face and over the crown behind the headwall (data/terrain_patches.json)
@@ -270,12 +274,24 @@ def build(check=False, terrain_meta=None):
                 g = float(terrain.at(q[0], q[1]))
                 if g > zf + 0.15:
                     bad.append(f"floor ({q[0]:.1f}, {q[1]:.1f}) {g - zf:+.2f}")
-        for u in np.arange(portal["thick"], portal["depth"], 1.0):
+        # cover: along the bore (curved: the track's stations from behind the headwall to the map edge), across the vault
+        zt = np.array([q[2] for q in t["pts"]])
+        tg = tangents(p)
+        cover = (1e9, None)
+        for i in np.nonzero(s <= sf - portal["thick"])[0]:
+            cz = zt[i] + portal["jamb"] + portal["width"] / 2
+            nv = np.array([-tg[i, 1], tg[i, 0]])
             for v in np.arange(-portal["width"] / 2 - 0.8, portal["width"] / 2 + 0.81, 0.4):
-                q = pf + u * pd + v * nrm
-                g = float(terrain.at(q[0], q[1]))
-                if g < crown + 0.8:
-                    bad.append(f"cover ({q[0]:.1f}, {q[1]:.1f}) {g - crown:+.2f} over the crown")
+                q = p[i] + v * nv
+                c = float(terrain.at(q[0], q[1])) - cz
+                if c < cover[0]:
+                    cover = (c, (float(q[0]), float(q[1]), float(sf - s[i])))
+                if c < 0.8:
+                    bad.append(f"cover ({q[0]:.1f}, {q[1]:.1f}) {c:+.2f} over the crown")
+        if cover[1]:
+            x, y, u = cover[1]
+            report.append(f"bore {portal['id']}: {sf:.0f} m from the face to the map edge, grade {100 * (zt[0] - zf) / sf:+.2f} % "
+                          f"(northward), cover over the crown min {cover[0]:.2f} m at ({x:.0f}, {y:.0f}), {u:.0f} m in")
         report.append(f"portal {portal['id']}: tie top {zf:.2f}, crown {crown:.2f}, coping {top:.2f}, "
                       f"terrain checks {'ok' if not bad else str(len(bad)) + ' bad: ' + '; '.join(bad[:6])}")
 

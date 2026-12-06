@@ -30,8 +30,9 @@ export interface CameraRigOptions {
   camera: THREE.Camera;
   /** the collider, or a getter (player.collider is assigned after the player is built) */
   collider?: RayCollider | null | (() => RayCollider | null | undefined);
-  /** ground height (three Y) at three (x, z), e.g. (x, z) => terrain.heightAt(x, -z) */
-  groundY?: (x: number, z: number) => number;
+  /** ground height (three Y) at three (x, z), e.g. (x, z, y) => terrain.heightAt(x, -z, y) (y: the camera's height,
+   * so in the railway's tunnel it is the tunnel's floor, not the hill above) */
+  groundY?: (x: number, z: number, y?: number) => number;
   /** element whose wheel events zoom (default window) */
   dom?: HTMLElement | Window;
   mode?: ViewMode;
@@ -62,7 +63,7 @@ export class ThirdPersonCamera {
   extraCast: ((origin: THREE.Vector3, dir: THREE.Vector3, max: number) => number | null) | null = null;
   private readonly camera: THREE.Camera;
   private readonly colliderOpt: CameraRigOptions['collider'];
-  private readonly groundY?: (x: number, z: number) => number;
+  private readonly groundY?: (x: number, z: number, y?: number) => number;
   private readonly pivot = new THREE.Vector3();
   /** last frame's body pivot and target pivot (teleport check, and carrying the pivot during fast travel) */
   private readonly prevBody = new THREE.Vector3();
@@ -211,7 +212,7 @@ export class ThirdPersonCamera {
 
     const c = this.target.copy(a).addScaledVector(f, -this.current);
     if (this.groundY) {
-      const g = this.groundY(c.x, c.z) + CLEARANCE_GROUND;
+      const g = this.groundY(c.x, c.z, c.y) + CLEARANCE_GROUND;
       if (c.y < g) c.y = g;
     }
     cam.position.copy(c);

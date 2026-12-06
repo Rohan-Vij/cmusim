@@ -80,9 +80,9 @@ export class Motor {
   private ride: { id: number; u: number; w: number } | null = null;
   private readonly rideXZ = [0, 0];
 
-  /** `heightAt(x, y)`: terrain elevation at local east / north */
-  constructor(private readonly heightAt: (x: number, y: number) => number) {
-    this.world = new CharacterWorld((x, z) => heightAt(x, -z));
+  /** `heightAt(x, y, z?)`: terrain elevation at local east / north (z: the asking point's height, for the tunnel) */
+  constructor(private readonly heightAt: (x: number, y: number, z?: number) => number) {
+    this.world = new CharacterWorld((x, z, y) => heightAt(x, -z, y));
   }
 
   setTrees(trees: TrunkTree[]) { this.world.trunks = new TrunkSet(trees, this.heightAt); }
@@ -252,8 +252,8 @@ export class Motor {
 
       // the terrain is a heightfield: never inside it. A rise taller than a step that the probe could not see
       // (a lidar cliff at a retaining wall) blocks like a wall.
-      const t = world.heightAt(feet.x, feet.z);
-      if (t > Math.max(prev.y, feet.y) + STEP && prev.y >= world.heightAt(prev.x, prev.z) - 0.05) {
+      const t = world.heightAt(feet.x, feet.z, feet.y);
+      if (t > Math.max(prev.y, feet.y) + STEP && prev.y >= world.heightAt(prev.x, prev.z, prev.y) - 0.05) {
         feet.x = prev.x; feet.z = prev.z;
         v.x = 0; v.z = 0;
       } else if (feet.y < t) feet.y = t;
@@ -329,14 +329,15 @@ export class Motor {
         if (v.y < 0) v.y = 0;
         grounded = true;
       }
-      const t = this.world.heightAt(feet.x, feet.z);
-      if (t > Math.max(prev.y, feet.y) + STEP && prev.y >= this.world.heightAt(prev.x, prev.z) - 0.05) {
+      const t = this.world.heightAt(feet.x, feet.z, feet.y);
+      if (t > Math.max(prev.y, feet.y) + STEP && prev.y >= this.world.heightAt(prev.x, prev.z, prev.y) - 0.05) {
         // a terrain rise taller than a step within one substep (a lidar cliff, often under a building's edge)
         // blocks like a wall, as when walking: riding it up carried the body through the slabs built over it
         feet.x = prev.x; feet.z = prev.z;
         v.x = 0; v.z = 0;
         ev.wall = true;
-        if (feet.y < this.world.heightAt(feet.x, feet.z)) feet.y = this.world.heightAt(feet.x, feet.z);
+        const tf = this.world.heightAt(feet.x, feet.z, feet.y);
+        if (feet.y < tf) feet.y = tf;
       } else if (feet.y < t) { feet.y = t; if (v.y < 0) v.y = 0; grounded = true; }
       // wedged between a ceiling and the ground (a slab lower than the body): undo this substep
       if (c.ceiling && feet.y > resolvedY + 0.01) {
@@ -361,7 +362,7 @@ export class Motor {
       const c = this.contacts;
       c.wall = c.ceiling = c.trunk = false; c.push.set(0, 0, 0);
       this.world.resolve(out, p, shape, c);
-      const t = this.world.heightAt(out.x, out.z);
+      const t = this.world.heightAt(out.x, out.z, out.y);
       if (out.y < t) out.y = t;
     }
     return out;
@@ -374,7 +375,7 @@ export class Motor {
       state, input, camera,
       raycast: (origin, dir, max) => this.raycast(origin, dir, max),
       collideCapsule: (from, to, radius) => this.sweep(from, to, radius),
-      heightAt: (x, z) => heightAt(x, -z),
+      heightAt: (x, z, y) => heightAt(x, -z, y),
       get scene() {
         let o: THREE.Object3D = camera;
         while (o.parent) o = o.parent;

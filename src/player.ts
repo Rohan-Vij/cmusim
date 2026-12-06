@@ -76,7 +76,7 @@ export class Player implements PlayerStateSource {
     // drop held keys and buttons on unlock: a key released behind the overlay or the map never sends its keyup here
     this.controls.addEventListener('unlock', () => this.motor?.keyboard.clear());
     this.ready = import('./player/motor').then((m) => {
-      const motor = new m.Motor((x, y) => terrain.heightAt(x, y));
+      const motor = new m.Motor((x, y, z) => terrain.heightAt(x, y, z));
       this.ctx = motor.context(this.state, this.input, camera, () => this.scene);
       motor.setCollider(this.collision);
       if (this.trees) motor.setTrees(this.trees);
@@ -242,7 +242,7 @@ export class Player implements PlayerStateSource {
 
   /** Before the physics chunk arrives (a few ms after boot): stand on the terrain. */
   private fallback() {
-    const f = this.feet, t = this.terrain.heightAt(f.x, -f.z);
+    const f = this.feet, t = this.terrain.heightAt(f.x, -f.z, f.y);
     if (this.state.mode !== 'fly' || f.y < t) f.y = t;
   }
 

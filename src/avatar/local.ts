@@ -22,7 +22,7 @@ export interface LocalAvatarOptions {
   camera: THREE.PerspectiveCamera;
   state: PlayerStateSource;
   collider?: RayCollider | null | (() => RayCollider | null | undefined);
-  groundY?: (x: number, z: number) => number;
+  groundY?: (x: number, z: number, y?: number) => number;
   name?: string;
   costume?: string;
   /** override the URL / stored view choice */

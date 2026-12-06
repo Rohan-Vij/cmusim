@@ -48,8 +48,9 @@ export interface ModeContext {
    * points) from `from` to `to`, sliding along what it hits; returns the resolved end (feet). Never tunnels.
    */
   collideCapsule(from: THREE.Vector3, to: THREE.Vector3, radius: number): THREE.Vector3;
-  /** terrain height (three.js Y) under three.js world (x, z) */
-  heightAt(x: number, z: number): number;
+  /** terrain height (three.js Y) under three.js world (x, z); with y (the asking point's height), a point in the
+   * railway's tunnel gets its floor instead of the hill above (src/terrain.ts underground) */
+  heightAt(x: number, z: number, y?: number): number;
   camera: THREE.Camera;
   scene: THREE.Scene;
 }

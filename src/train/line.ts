@@ -1,13 +1,14 @@
 /**
  * The freight train on the real line: the 'manifest' consist on the P&W Subdivision's main track
  * (public/data/railway.json, src/railway.ts), on a loop. It comes up Junction Hollow from the south edge of the map,
- * under Schenley Drive and Forbes Avenue, over the Boundary Street crossing and into the Schenley Tunnel; after a
- * pause it comes back out of the tunnel and runs south off the map; another pause, and round again.
+ * under Schenley Drive and Forbes Avenue, over the Boundary Street crossing and through the Schenley Tunnel to the
+ * north edge of the map; after a pause it comes back down the tunnel and runs south off the map; another pause, and
+ * round again.
  *
  * The clock is the wall clock (Date.now), so everyone sees the train in the same place. Both ends hide the train
- * in the train's own shader (src/train/model.ts TRAIN_CLIP): past the track's end at the map edge it isn't drawn,
- * and in the bore it darkens as the lining does and isn't drawn past the bore's end (the lamps stay lit). Far from
- * the camera it is posed only now and then and not drawn.
+ * in the train's own shader (src/train/model.ts TRAIN_CLIP): past either end of the track (both at the map edge,
+ * the north one at the end of the tunnel's bore) it isn't drawn, and past the portal face it darkens as the bore's
+ * lining does (the lamps stay lit). Far from the camera it is posed only now and then and not drawn.
  *
  * Collision: one upright box per car (src/physics/boxes.ts, on the player's CharacterWorld): the cars push the player
  * aside, can be stood on (and carry whoever stands on top along) and stop rays (the web-swing and zip, the camera).
@@ -26,7 +27,7 @@ import { MovingBoxes } from '../physics/boxes';
 interface LineData {
   railH: number;
   tracks: { id: string; pts: [number, number, number][]; tunnel?: number }[];
-  portal?: { track: string; x: number; y: number; z: number; dir: [number, number]; depth: number };
+  portal?: { track: string; x: number; y: number; z: number; dir: [number, number] };
 }
 interface LineApi {
   scene: THREE.Scene;
@@ -51,9 +52,10 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
   const main = data?.tracks.find((t) => t.id === 'main');
   const portal = data?.portal;
   if (!data || !main || !portal || main.pts.length < 2) return null;
-  // the track's points run from inside the bore (portal at s = `tunnel`) to the map edge; top of rail = z + railH
+  // the track's points run from the north map edge (the end of the bore; the portal at s = `tunnel`) to the south
+  // map edge; top of rail = z + railH
   const top: Vec3[] = main.pts.map(([x, y, z]) => [x, y, z + data.railH]);
-  const toTunnel = new TrackLine([...top].reverse());   // northbound: map edge -> the bore's end
+  const toTunnel = new TrackLine([...top].reverse());   // northbound: south map edge -> through the bore -> north edge
   const fromTunnel = new TrackLine(top);                // southbound
   const train: Train = await createTrain({ consist: 'manifest', line: toTunnel, head: 0 });
   train.root.name = 'train:line';
@@ -62,12 +64,14 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
   // the cut-offs (three.js ground coords: x, -y)
   const n = top.length, e = top[n - 1], e0 = top[n - 2];
   const el = Math.hypot(e[0] - e0[0], e[1] - e0[1]) || 1;
+  const nE = top[0], nE0 = top[1];
+  const nl = Math.hypot(nE[0] - nE0[0], nE[1] - nE0[1]) || 1;
   TRAIN_CLIP.uTrClip.value.set(e[0], -e[1], (e[0] - e0[0]) / el, -(e[1] - e0[1]) / el);
+  TRAIN_CLIP.uTrClipN.value.set(nE[0], -nE[1], (nE[0] - nE0[0]) / nl, -(nE[1] - nE0[1]) / nl);
   TRAIN_CLIP.uTrBore.value.set(portal.x, -portal.y, portal.dir[0], -portal.dir[1]);
-  TRAIN_CLIP.uTrBoreLen.value = portal.depth;
 
   const L = toTunnel.length;
-  /** a run: from all of it past the map edge to all of it past the bore's end (or back) */
+  /** a run: from all of it past the south map edge to all of it past the north one at the bore's end (or back) */
   const run = (L + train.length + 5) / TRAIN_LINE.speed;
   const cycle = 2 * (run + TRAIN_LINE.pause);
   let frozen: number | null = params.has('traint') ? Number(params.get('traint')) : null;
@@ -122,8 +126,9 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
   requestAnimationFrame(tick);
 
   // the maps' view of the train (src/ui/minimap.ts reads api.trainLine.map.cars()): each car as a segment between its
-  // couplers, cut where the 3D train is cut (past the map edge, past the bore's end), split at the portal face
+  // couplers, cut where the 3D train is cut (past either end of the track), split at the portal face
   const edge = { x: e[0], y: e[1], dx: (e[0] - e0[0]) / el, dy: (e[1] - e0[1]) / el };
+  const edgeN = { x: nE[0], y: nE[1], dx: (nE[0] - nE0[0]) / nl, dy: (nE[1] - nE0[1]) / nl };
   const bore = { x: portal.x, y: portal.y, dx: portal.dir[0], dy: portal.dir[1] };
   const seg: number[] = [];
   /** keep the part of a -> b with dot(p - P, D) <= lim; false when none of it is left */
@@ -139,7 +144,7 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
     seg.length = 0;
     for (const p of train.poses) {
       const a = [p.couplers[0].pivot[0], p.couplers[0].pivot[1]], b = [p.couplers[1].pivot[0], p.couplers[1].pivot[1]];
-      if (!keep(a, b, edge, 0) || !keep(a, b, bore, portal.depth)) continue;
+      if (!keep(a, b, edge, 0) || !keep(a, b, edgeN, 0)) continue;
       const da = (a[0] - bore.x) * bore.dx + (a[1] - bore.y) * bore.dy, db = (b[0] - bore.x) * bore.dx + (b[1] - bore.y) * bore.dy;
       if ((da > 0) === (db > 0)) { seg.push(a[0], a[1], b[0], b[1], da > 0 ? 1 : 0); continue; }
       const t = da / (da - db), m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];

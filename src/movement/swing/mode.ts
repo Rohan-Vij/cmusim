@@ -323,7 +323,7 @@ export class SwingMode implements MovementMode {
     if (lat > 1e-3) this.pivot.addScaledVector(_c, -shift / lat);
     const L0 = Math.max(SWING.minRope, _hand.distanceTo(this.pivot));
     // ground clearance: the arc's low point is under the pivot
-    const g = Math.max(ctx.heightAt(this.pivot.x, this.pivot.z), ctx.heightAt(this.pos.x, this.pos.z));
+    const g = Math.max(ctx.heightAt(this.pivot.x, this.pivot.z, this.pivot.y), ctx.heightAt(this.pos.x, this.pos.z, this.pos.y));
     const clear = this.pivot.y - SWING.hand - g - SWING.clearance;
     this.ropeRest = L0;
     this.ropeLength = L0;
@@ -584,7 +584,7 @@ export class SwingMode implements MovementMode {
 
   /** Feet height of the ground at p: the terrain, or a roof / deck / step just under the feet. */
   private groundAt(ctx: ModeContext, p: THREE.Vector3): number {
-    let g = ctx.heightAt(p.x, p.z);
+    let g = ctx.heightAt(p.x, p.z, p.y);
     _origin.set(p.x, p.y + 0.6, p.z);
     const hit = ctx.raycast(_origin, _dir.set(0, -1, 0), 1.4);
     if (hit && Math.abs(hit.normal.y) > 0.5 && hit.point.y > g) g = hit.point.y;

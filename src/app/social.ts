@@ -50,7 +50,7 @@ export async function startSocial(o: {
   const name = nameEntry.get();
   const costume = costumeFor(name);
   const me = new LocalAvatar({
-    scene, camera, state: player, collider: () => player.collider, groundY: (x, z) => o.terrain.heightAt(x, -z), name, costume,
+    scene, camera, state: player, collider: () => player.collider, groundY: (x, z, y) => o.terrain.heightAt(x, -z, y), name, costume,
   });
   o.log('avatar', `${me.view} person | V switches, wheel zooms | ${name ? `name "${name}"` : 'no name'}`);
 

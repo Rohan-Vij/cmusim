@@ -195,11 +195,20 @@ Terrain, buildings, models
   0.5 m, rails with head, web and foot at the gauge, timber panels flush with the heads in a level crossing, a
   turnout's long ties where a branch runs within reach of its parent) as 64 m tile meshes (`railway:ballast:i,j`, draw
   class `far`; `railway:track:i,j`, `detail`; none casts a shadow), and the Schenley Tunnel's south portal
-  (`railway:portal`, one mesh that casts): a coursed stone headwall with a projecting ring of voussoirs and a coping, a
-  lined bore `depth` m long whose vertex colours (and the track's inside it) fade to black, and a black cap. The
-  terrain over the bore is raised by the `schenley_portal_*` patches in `data/terrain_patches.json`, and the one-cell
-  step up to it inside the opening is cut out of the ground by `setGroundHoles()` (`src/groundcover.ts`). The headwall
-  is a box collider proxy (source `'railway'`) that also closes the opening: the bore is not walkable.
+  (`railway:portal`, one mesh that casts): a coursed stone headwall with a projecting ring of voussoirs and a coping.
+  The bore runs the whole Schenley Tunnel on the map: a lined vault (walls on the jambs, a semicircular crown, a floor
+  under the ballast) swept along the main track from the face to its end at the map's north edge (`portal.depth`,
+  286 m; on the headwall's axis through the wall, onto the track's curve within `BORE_BLEND` m), as 64 m tile meshes
+  (`railway:bore:i,j`, `far`, no shadows) closed by a black cap. Its vertex colours, and the track's inside it, fade
+  from daylight at the face to a faint `BORE_FLOOR`. The terrain over the first metres is raised by the
+  `schenley_portal_*` patches in `data/terrain_patches.json` (further in the cover grows to about 18 m; the pipeline
+  reports the minimum), and the one-cell step up to it inside the opening is cut out of the ground by
+  `setGroundHoles()` (`src/groundcover.ts`). The bore is walkable: the collider proxy (source `'railway'`) is the
+  headwall round the opening and the vault's walls, crown and end (no floor), and `Terrain.underground` is set to the
+  bore's volume, so `terrain.heightAt(x, y, z)` given a height inside the bore answers its bed instead of the hill
+  above. The player's motor and CharacterWorld (ground, terrain normal, the ray march), the modes' `ctx.heightAt`, the
+  swing's ground checks and the third-person camera's `groundY` all pass their height; callers without one still see
+  the surface.
 - `src/bridgeLights.ts`: the Randy Pausch Memorial Bridge's LED lighting. Its spec is `data/bridge_lights.json`, keyed
   by OSM id, which `pipeline/build_bridges.py` copies into the deck as `lights` (`--lights-only` re-attaches it without
   the lidar). `screen` is the south rail's aluminium screen (side, `from` / `to` m along the path, `bottom` / `top` m
@@ -548,10 +557,11 @@ train is used: today the `?train` debug view; the track work will drive it)
   `length`); re-exports the above. `src/train/debug.ts`: `?train[=short|manifest][,curve]&trainat=x,y,heading&trainspeed=m/s`
   lays a debug track (rails, ties, ballast) in Gesling Stadium by default and parks the consist on it (`cmusim.train`).
 - `src/train/line.ts`: `runTrainLine(api, railwayData)` (main.ts, after load; not under `?cinematic` or `?notrain`) runs
-  the manifest consist on the railway's main track on a wall-clock loop: up Junction Hollow from the map edge into the
-  Schenley Tunnel, a pause, back out and south off the map, a pause (`TRAIN_LINE` speed / pause). The train's materials
-  carry `TRAIN_CLIP` (model.ts): not drawn past the track's end at the map edge or past the bore's end, and darkened in
-  the bore as its lining is (the lamps stay lit). Far from the camera (> `near`) it is posed every `farEvery` frames and
+  the manifest consist on the railway's main track on a wall-clock loop: up Junction Hollow from the map edge and
+  through the Schenley Tunnel to the map's north edge, a pause, back down the tunnel and south off the map, a pause
+  (`TRAIN_LINE` speed / pause). The train's materials carry `TRAIN_CLIP` (model.ts): not drawn past either end of the
+  track (both at the map edge), and darkened past the portal face with the distance in, as the bore's lining is (the
+  lamps stay lit). Its cars are moving collision boxes (`src/physics/boxes.ts`). Far from the camera (> `near`) it is posed every `farEvery` frames and
   hidden. `cmusim.trainLine` (`at(t)`, `state()`, `freeze(t)`); `?traint=<s>` freezes it that far into the cycle.
 - Tests: `node --test src/train/tests/consist.test.mjs` (TrackLine chords, straight and curved lines: trucks on the line,
   truck centres and coupled length constant as the train moves, reversed vehicles).

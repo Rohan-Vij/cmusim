@@ -85,8 +85,11 @@ export class CharacterWorld {
   /** counters for the walk audit and the perf overlay */
   readonly stats = { substeps: 0, resolves: 0, rays: 0 };
 
-  /** `heightAt(x, z)`: terrain height (three.js Y) at three.js world x, z */
-  constructor(readonly heightAt: (x: number, z: number) => number) {
+  /**
+   * `heightAt(x, z, y?)`: terrain height (three.js Y) at three.js world x, z; given the height y of the point asking,
+   * a point inside a space dug under the terrain (the railway's tunnel: src/terrain.ts underground) gets its floor.
+   */
+  constructor(readonly heightAt: (x: number, z: number, y?: number) => number) {
     this.cast = {
       intersectsBounds: (b) => b.intersectsBox(_box),
       intersectsTriangle: (tri: ExtendedTriangle) => {
@@ -193,12 +196,12 @@ export class CharacterWorld {
    * first triangle a downward ray from `top` meets. Null when nothing is in range.
    */
   ground(x: number, z: number, top: number, bottom: number, out: GroundHit): GroundHit | null {
-    const t = this.heightAt(x, z);
+    const t = this.heightAt(x, z, top);
     let found = false;
     out.box = -1;
     if (t <= top && t >= bottom) {
       out.y = t;
-      this.terrainNormal(x, z, out.normal);
+      this.terrainNormal(x, z, out.normal, top);
       out.mesh = false;
       out.steep = out.normal.y < TERRAIN_WALKABLE_NY;
       found = true;
@@ -228,11 +231,11 @@ export class CharacterWorld {
     return found ? out : null;
   }
 
-  /** Terrain surface normal at three.js (x, z), from the heightfield's slopes. */
-  terrainNormal(x: number, z: number, out: THREE.Vector3): THREE.Vector3 {
+  /** Terrain surface normal at three.js (x, z), from the heightfield's slopes (y: the asking point's height). */
+  terrainNormal(x: number, z: number, out: THREE.Vector3, y?: number): THREE.Vector3 {
     const e = 0.5;
-    const hx = this.heightAt(x + e, z) - this.heightAt(x - e, z);
-    const hz = this.heightAt(x, z + e) - this.heightAt(x, z - e);
+    const hx = this.heightAt(x + e, z, y) - this.heightAt(x - e, z, y);
+    const hz = this.heightAt(x, z + e, y) - this.heightAt(x, z - e, y);
     return out.set(-hx, 2 * e, -hz).normalize();
   }
 
@@ -297,24 +300,24 @@ export class CharacterWorld {
     }
     // terrain: march, then bisect
     const step = 0.75;
-    let prevT = 0, prevAbove = origin.y - this.heightAt(origin.x, origin.z);
+    let prevT = 0, prevAbove = origin.y - this.heightAt(origin.x, origin.z, origin.y);
     if (prevAbove >= 0) {
       for (let t = step; t <= best + step; t += step) {
         const tt = Math.min(t, best);
         _b.copy(origin).addScaledVector(_a, tt);
-        const above = _b.y - this.heightAt(_b.x, _b.z);
+        const above = _b.y - this.heightAt(_b.x, _b.z, _b.y);
         if (above < 0) {
           let lo = prevT, hi = tt;
           for (let k = 0; k < 12; k++) {
             const mid = (lo + hi) / 2;
             _b.copy(origin).addScaledVector(_a, mid);
-            if (_b.y - this.heightAt(_b.x, _b.z) < 0) hi = mid; else lo = mid;
+            if (_b.y - this.heightAt(_b.x, _b.z, _b.y) < 0) hi = mid; else lo = mid;
           }
           if (hi < best || !found) {
             best = hi;
             out.point.copy(origin).addScaledVector(_a, hi);
-            out.point.y = this.heightAt(out.point.x, out.point.z);
-            this.terrainNormal(out.point.x, out.point.z, out.normal);
+            out.point.y = this.heightAt(out.point.x, out.point.z, out.point.y);
+            this.terrainNormal(out.point.x, out.point.z, out.normal, out.point.y);
             out.object = undefined;
             found = true;
           }

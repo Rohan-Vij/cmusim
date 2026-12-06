@@ -15,11 +15,18 @@ import type { Terrain } from './terrain';
  *   track     ties every TIE_EVERY m, two rails (head, web, foot) at standard gauge, timber panels flush with the
  *             rail heads in a level crossing, a turnout's long ties where a branch runs beside its parent; per tile
  *             ('railway:track:i,j', 'detail'). Nothing here is 0.8 m tall: none of it casts a shadow (C2).
- *   portal    the tunnel's stone headwall (coursed ashlar, a projecting ring of voussoirs, coping) and the bore:
- *             a lined vault running `depth` m in, its colours, and those of the track inside, fading to black,
- *             closed by a black cap. The terrain over the bore is raised by data/terrain_patches.json; the one-cell
- *             step inside the opening is cut out of the ground (setGroundHoles). A box proxy is the collider:
- *             the headwall and its opening stop the player (the bore is not walkable).
+ *   portal    the tunnel's stone headwall (coursed ashlar, a projecting ring of voussoirs, coping). The terrain
+ *             over the first metres of the bore is raised by data/terrain_patches.json; the one-cell step inside
+ *             the opening is cut out of the ground (setGroundHoles).
+ *   bore      the lined vault (walls on the jambs, a semicircular crown, a floor under the ballast) swept along the
+ *             track from the face to its end at the map edge (`depth` m), on the headwall's axis through the wall
+ *             and onto the track's curve within BORE_BLEND m; per 64 m tile ('railway:bore:i,j', 'far', no
+ *             shadows), closed by a black cap at the map edge. Its colours, and the track's inside it, fade from
+ *             daylight at the face to a faint BORE_FLOOR (bore()), so the lining still reads from inside.
+ *   walkable  the collider proxy is the headwall round the opening and the vault's walls and crown (no floor);
+ *             boreVolume() tells the terrain (Terrain.underground) where it is: inside the bore heightAt(x, y, z)
+ *             answers the bed instead of the hill above, so the player walks, flies, swings and the camera moves
+ *             in it (src/player/motor.ts, src/physics/capsule.ts, src/avatar/camera.ts pass their height).
  * Local frame in: x east, y north, z up; three.js out: (x, z, -y). One shared vertex-coloured material.
  */
 export interface RailTrack {
@@ -134,8 +141,12 @@ function quadOut(g: GeoBuilder, a: V3, b: V3, c: V3, d: V3, out: V3, col: THREE.
 
 const shade = (c: THREE.Color, k: number) => c.clone().multiplyScalar(k);
 
+/** the faint light left deep in the bore (src/train/model.ts TRAIN_CLIP darkens the train to the same) */
+export const BORE_FLOOR = 0.07;
+/** m past the headwall over which the vault moves from the headwall's straight axis onto the track's curve */
+const BORE_BLEND = 8;
 /** brightness inside the bore, u m in from the face */
-const bore = (u: number) => (u <= 1 ? 1 : Math.max(0, Math.exp(-(u - 1) / 3.2) - 0.003));
+const bore = (u: number) => (u <= 1 ? 1 : Math.max(BORE_FLOOR, Math.exp(-(u - 1) / 3.2) - 0.003));
 
 interface Frame { x: number; y: number; z: number; nx: number; ny: number; tx: number; ty: number }
 
@@ -304,12 +315,17 @@ export function buildRailway(data: RailwayData | null, terrain: Terrain) {
   for (const o of lodByTile('railway:ballast', ballastMeshes, 'far')) group.add(o);
   for (const o of lodByTile('railway:track', trackMeshes, 'detail')) group.add(o);
 
-  // ---- the portal
-  if (data.portal) {
-    const portal = buildPortal(data.portal);
+  // ---- the portal and the bore
+  const portalLine = data.portal ? lines.get(data.portal.track) : undefined;
+  if (data.portal && portalLine) {
+    const portal = buildPortal(data.portal, portalLine);
     group.add(portal.mesh);
+    const boreMeshes = portal.bore.meshes('railway:bore', mat, false);
+    for (const m of boreMeshes) { m.userData.collider = false; stats.tris += m.geometry.getAttribute('position').count / 3; stats.meshes++; }
+    for (const o of lodByTile('railway:bore', boreMeshes, 'far')) group.add(o);
     colliders.push(portal.proxy);
     group.add(portal.proxy);
+    terrain.underground = portal.volume;
   }
 
   for (const m of [...ballastMeshes, ...trackMeshes]) {
@@ -338,18 +354,22 @@ function box(g: GeoBuilder, x: number, y: number, tx: number, ty: number, a: num
   if (bottom) quadOut(g, c(-1, -1, z0), c(1, -1, z0), c(1, 1, z0), c(-1, 1, z0), [0, -1, 0], col);
 }
 
+/** the vault's frame u m in from the face: centre, left normal and tie top (the headwall's axis, then the track's) */
+interface BoreFrame { x: number; y: number; nx: number; ny: number; z: number }
+
 /**
- * The portal: headwall + ring + coping + lined bore + black cap, in the portal frame: u m into the hill along
- * `dir` from the face, v m to the left of `dir`, z local.
+ * The portal (headwall + ring + coping), the bore (a lined vault swept along the track from the face to the track's
+ * end, `p.depth` m), the collider proxy (headwall round the opening, the vault's walls and crown) and the bore's
+ * volume for the terrain (Terrain.underground). Portal frame: u m into the hill along `dir` from the face, v m to the
+ * left of `dir`, z local.
  */
-function buildPortal(p: RailPortal) {
+function buildPortal(p: RailPortal, line: TrackLine) {
   const g = new GeoBuilder();
   const dx = p.dir[0], dy = p.dir[1], nx = -dy, ny = dx;
   const Q = (u: number, v: number, z: number) => P(p.x + dx * u + nx * v, p.y + dy * u + ny * v, z);
   const outU: V3 = [-dx, 0, dy];   // three.js direction out of the hill (toward -dir)
   const r = p.width / 2, zs = p.z + p.jamb, crown = zs + r;
   const zBase = p.z - 1.6, zCop = p.top - p.coping, W = p.wallHalf;
-  const floorZ = p.z - 0.3;
   const hw = (z: number) => (z <= zs ? r : z >= crown ? 0 : Math.sqrt(Math.max(0, r * r - (z - zs) * (z - zs))));
   const course = (z: number) => shade(COL.stone, 0.9 + 0.2 * hashN(Math.floor((z - zBase) / COURSE), 5));
 
@@ -359,26 +379,26 @@ function buildPortal(p: RailPortal) {
   for (let k = 0; k <= 24; k++) zs_.push(zs + r * Math.sin((k / 24) * (Math.PI / 2)));
   zs_.push(zCop, p.z - 0.35);
   const levels = [...new Set(zs_.filter((z) => z >= zBase && z <= zCop).map((z) => Math.round(z * 1000) / 1000))].sort((a, b) => a - b);
-  const face = (u: number, out: V3, dim: number) => {
+  const face = (b: GeoBuilder, u: number, out: V3, dim: number) => {
     for (let k = 0; k + 1 < levels.length; k++) {
       const za = levels[k], zb = levels[k + 1];
       const col = shade(course((za + zb) / 2), dim);
       const closed = (za + zb) / 2 < p.z - 0.35;      // below the floor the face is closed
       const ha = closed ? 0 : hw(za), hb = closed ? 0 : hw(zb);
       if (ha <= 0 && hb <= 0) {
-        quadOut(g, Q(u, -W, za), Q(u, W, za), Q(u, W, zb), Q(u, -W, zb), out, col);
+        quadOut(b, Q(u, -W, za), Q(u, W, za), Q(u, W, zb), Q(u, -W, zb), out, col);
         continue;
       }
-      quadOut(g, Q(u, -W, za), Q(u, -ha, za), Q(u, -hb, zb), Q(u, -W, zb), out, col);
-      quadOut(g, Q(u, ha, za), Q(u, W, za), Q(u, W, zb), Q(u, hb, zb), out, col);
+      quadOut(b, Q(u, -W, za), Q(u, -ha, za), Q(u, -hb, zb), Q(u, -W, zb), out, col);
+      quadOut(b, Q(u, ha, za), Q(u, W, za), Q(u, W, zb), Q(u, hb, zb), out, col);
     }
   };
-  face(0, outU, 1);
+  face(g, 0, outU, 1);
   // headwall sides and back (mostly in the banks), under the coping
   for (const sv of [-1, 1]) {
     quadOut(g, Q(0, sv * W, zBase), Q(p.thick, sv * W, zBase), Q(p.thick, sv * W, zCop), Q(0, sv * W, zCop), [nx * sv, 0, -ny * sv], shade(COL.stone, 0.85));
   }
-  face(p.thick, [dx, 0, -dy], 0.7);
+  face(g, p.thick, [dx, 0, -dy], 0.7);
   // coping: a slab projecting a little over the face and the sides
   {
     const u0 = -0.14, u1 = p.thick, v0 = -W - 0.14, v1 = W + 0.14, z0 = zCop, z1 = p.top;
@@ -410,48 +430,127 @@ function buildPortal(p: RailPortal) {
     }
     for (const th of [0, Math.PI]) quadOut(g, A(R0, th, uf), A(R1, th, uf), A(R1, th, 0), A(R0, th, 0), [0, -1, 0], shade(COL.voussoir, 0.6));
   }
-  // the bore: walls and vault facing in, fading to black, a floor, and a black cap at the far end
+
+  // ---- the bore's frames, u m in from the face: the headwall's axis through the wall, then onto the track's curve
+  const sFace = line.t.tunnel ?? 0, depth = Math.min(p.depth, sFace);
+  const frame = (u: number): BoreFrame => {
+    const f = line.at(sFace - u);
+    // the track runs toward the face (+s is out of the hill): its left normal is the vault's right; the vault's own
+    // left normal is taken toward the hill's left, as the headwall's (nx, ny)
+    const tx = -f.tx, ty = -f.ty;
+    const w = THREE.MathUtils.clamp((u - p.thick) / BORE_BLEND, 0, 1);
+    const sx = p.x + dx * u, sy = p.y + dy * u;
+    let fx = -ty, fy = tx;
+    fx = nx + (fx - nx) * w; fy = ny + (fy - ny) * w;
+    const l = Math.hypot(fx, fy) || 1;
+    return { x: sx + (f.x - sx) * w, y: sy + (f.y - sy) * w, nx: fx / l, ny: fy / l, z: f.z };
+  };
+  const us: number[] = [0, 0.5, 1, 2, 3, 4, 5.5, 7, 9, 11, 14, 17, 20, 24];
+  for (let u = 28; u < depth - 1; u += 4) us.push(u);
+  us.push(depth);
+  const F = us.map(frame);
+  const at = (f: BoreFrame, v: number, z: number) => P(f.x + f.nx * v, f.y + f.ny * v, z);
+
+  // the vault: walls and crown facing in, a floor under the ballast, per tile; the black cap at the map edge
+  const vault = new TiledBuilder();
   {
-    const prof: [number, number][] = [[r, floorZ - 0.1], [r, zs]];
     const N = 16;
-    for (let k = 1; k < N; k++) { const th = (k / N) * Math.PI; prof.push([r * Math.cos(th), zs + r * Math.sin(th)]); }
-    prof.push([-r, zs], [-r, floorZ - 0.1]);
-    const us = [0, 1, 2, 3, 4, 5.5, 7, 9, 11, 14, 17, 20, 24, p.depth];
+    const prof = (f: BoreFrame): [number, number][] => {
+      const zz = f.z + p.jamb, fl = f.z - 0.3;
+      const out: [number, number][] = [[r, fl - 0.1], [r, zz]];
+      for (let k = 1; k < N; k++) { const th = (k / N) * Math.PI; out.push([r * Math.cos(th), zz + r * Math.sin(th)]); }
+      out.push([-r, zz], [-r, fl - 0.1]);
+      return out;
+    };
     for (let i = 0; i + 1 < us.length; i++) {
-      const ua = us[i], ub = us[i + 1];
-      const ka = bore(ua), kb = bore(ub);
-      for (let k = 0; k + 1 < prof.length; k++) {
-        const [va, za] = prof[k], [vb, zb] = prof[k + 1];
-        const mv = (va + vb) / 2, mz = (za + zb) / 2;
-        const ivx = -mv, ivz = zs - mz;                       // toward the axis
-        const inward: V3 = [nx * ivx, ivz, -ny * ivx];
+      const A = F[i], B = F[i + 1], pa = prof(A), pb = prof(B);
+      const ka = bore(us[i]), kb = bore(us[i + 1]);
+      for (let k = 0; k + 1 < pa.length; k++) {
+        const mv = (pa[k][0] + pa[k + 1][0]) / 2, mz = (pa[k][1] + pa[k + 1][1]) / 2;
+        const ivx = -mv, ivz = A.z + p.jamb - mz;            // toward the axis
+        const inward: V3 = [A.nx * ivx, ivz, -A.ny * ivx];
         const col = shade(COL.lining, 0.92 + 0.16 * hashN(k, i, 13));
-        quadOut(g, Q(ua, va, za), Q(ub, va, za), Q(ub, vb, zb), Q(ua, vb, zb), inward, shade(col, ka), shade(col, kb));
+        quadOut(vault, at(A, pa[k][0], pa[k][1]), at(B, pb[k][0], pb[k][1]), at(B, pb[k + 1][0], pb[k + 1][1]), at(A, pa[k + 1][0], pa[k + 1][1]), inward, shade(col, ka), shade(col, kb));
       }
-      quadOut(g, Q(ua, -r, floorZ), Q(ub, -r, floorZ), Q(ub, r, floorZ), Q(ua, r, floorZ), [0, 1, 0], shade(COL.floor, ka), shade(COL.floor, kb));
+      quadOut(vault, at(A, -r, A.z - 0.3), at(B, -r, B.z - 0.3), at(B, r, B.z - 0.3), at(A, r, A.z - 0.3), [0, 1, 0], shade(COL.floor, ka), shade(COL.floor, kb));
     }
-    // the cap: a fan over the profile, facing out
-    const cx = Q(p.depth, 0, zs);
-    for (let k = 0; k < prof.length; k++) {
-      const k1 = (k + 1) % prof.length;
-      const a = Q(p.depth, prof[k][0], prof[k][1]), b = Q(p.depth, prof[k1][0], prof[k1][1]);
+    // the cap: a fan over the profile, facing back down the bore
+    const E = F[F.length - 1], E0 = F[F.length - 2], pe = prof(E);
+    const back: V3 = [E0.x - E.x, 0, -(E0.y - E.y)];
+    const cx = at(E, 0, E.z + p.jamb);
+    for (let k = 0; k < pe.length; k++) {
+      const k1 = (k + 1) % pe.length;
+      const a = at(E, pe[k][0], pe[k][1]), b = at(E, pe[k1][0], pe[k1][1]);
       _a.set(a[0] - cx[0], a[1] - cx[1], a[2] - cx[2]); _b.set(b[0] - cx[0], b[1] - cx[1], b[2] - cx[2]);
       _n.crossVectors(_a, _b);
-      if (_n.x * outU[0] + _n.z * outU[2] >= 0) g.tri(cx, a, b, COL.black); else g.tri(cx, b, a, COL.black);
+      if (_n.x * back[0] + _n.z * back[2] >= 0) vault.tri(cx, a, b, COL.black); else vault.tri(cx, b, a, COL.black);
     }
   }
+
   const mesh = g.mesh(landscapeMaterial('line'), true)!;
   mesh.name = 'railway:portal';
   mesh.userData.collider = false;
   // the opening's share of the terrain's step (data/terrain_patches.json schenley_portal_*) is cut out of the ground
   setGroundHoles([{ x: p.x, y: p.y, dx, dy, u0: 0, u1: p.thick + 1, half: r + 0.05, zTop: crown + 0.3 }]);
 
-  // collider proxy: the headwall as one box, across the opening too (the bore is not walkable)
+  // collider proxy: the headwall round the opening (both faces, sides, top) and the vault's walls, crown and end
   const pg = new GeoBuilder();
-  box(pg, p.x + dx * (p.thick - 0.15) / 2, p.y + dy * (p.thick - 0.15) / 2, nx, ny, (p.thick + 0.15) / 2, W, p.z - 2, p.top, COL.black, true);
+  face(pg, 0, outU, 1);
+  face(pg, p.thick, [dx, 0, -dy], 1);
+  for (const sv of [-1, 1]) quadOut(pg, Q(0, sv * W, p.z - 2), Q(p.thick, sv * W, p.z - 2), Q(p.thick, sv * W, p.top), Q(0, sv * W, p.top), [nx * sv, 0, -ny * sv], COL.black);
+  quadOut(pg, Q(0, -W, p.top), Q(p.thick, -W, p.top), Q(p.thick, W, p.top), Q(0, W, p.top), [0, 1, 0], COL.black);
+  quadOut(pg, Q(0, -W, zCop), Q(0, W, zCop), Q(0, W, p.top), Q(0, -W, p.top), outU, COL.black);
+  {
+    const ARC = 8;
+    const prof = (f: BoreFrame): [number, number][] => {
+      const zz = f.z + p.jamb, out: [number, number][] = [[r, f.z - 1], [r, zz]];
+      for (let k = 1; k < ARC; k++) { const th = (k / ARC) * Math.PI; out.push([r * Math.cos(th), zz + r * Math.sin(th)]); }
+      out.push([-r, zz], [-r, f.z - 1]);
+      return out;
+    };
+    const cu: number[] = [0, p.thick];
+    for (let u = p.thick + 4; u < depth - 1; u += 4) cu.push(u);
+    cu.push(depth);
+    const CF = cu.map(frame);
+    for (let i = 0; i + 1 < cu.length; i++) {
+      const A = CF[i], B = CF[i + 1], pa = prof(A), pb = prof(B);
+      for (let k = 0; k + 1 < pa.length; k++) pg.quad(at(A, pa[k][0], pa[k][1]), at(B, pb[k][0], pb[k][1]), at(B, pb[k + 1][0], pb[k + 1][1]), at(A, pa[k + 1][0], pa[k + 1][1]), COL.black);
+    }
+    // the end at the map edge
+    const E = CF[CF.length - 1], pe = prof(E);
+    for (let k = 1; k + 1 < pe.length; k++) pg.tri(at(E, pe[0][0], pe[0][1]), at(E, pe[k][0], pe[k][1]), at(E, pe[k + 1][0], pe[k + 1][1]), COL.black);
+  }
   const proxy = pg.mesh(new THREE.MeshBasicMaterial(), false)!;
   proxy.name = 'railway:portal:collider';
   proxy.visible = false;
   proxy.userData.collider = 'proxy';
-  return { mesh: freeze(mesh), proxy: freeze(proxy) };
+  return { mesh: freeze(mesh), proxy: freeze(proxy), bore: vault, volume: boreVolume(p, F) };
+}
+
+/**
+ * The bore as a volume for the terrain (Terrain.underground): (x, y) within the vault's half width of its centre line
+ * (face to map edge) and z under its crown (+ 0.5 m) → the bed's height there (where the player walks, as on the cut
+ * bed outside: CREST_DROP + BED_UNDER under the tie top), else null (the terrain answers). Cheap rejects first: the
+ * bounding box, then each segment's box.
+ */
+function boreVolume(p: RailPortal, F: BoreFrame[]) {
+  const r = p.width / 2, n = F.length;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const f of F) { x0 = Math.min(x0, f.x); y0 = Math.min(y0, f.y); x1 = Math.max(x1, f.x); y1 = Math.max(y1, f.y); }
+  x0 -= r; y0 -= r; x1 += r; y1 += r;
+  return (x: number, y: number, z: number): number | null => {
+    if (x < x0 || x > x1 || y < y0 || y > y1) return null;
+    let best = Infinity, bz = 0;
+    for (let i = 0; i + 1 < n; i++) {
+      const A = F[i], B = F[i + 1];
+      if (x < Math.min(A.x, B.x) - r || x > Math.max(A.x, B.x) + r || y < Math.min(A.y, B.y) - r || y > Math.max(A.y, B.y) + r) continue;
+      const ex = B.x - A.x, ey = B.y - A.y, L2 = ex * ex + ey * ey || 1;
+      const t = ((x - A.x) * ex + (y - A.y) * ey) / L2;
+      if (t < 0 && i === 0) continue;                           // in front of the face: the terrain (the cut floor)
+      const tc = Math.max(0, Math.min(1, t)), d = Math.hypot(x - A.x - tc * ex, y - A.y - tc * ey);
+      if (d < best) { best = d; bz = A.z + (B.z - A.z) * tc; }
+    }
+    if (best > r || z > bz + p.jamb + r + 0.5) return null;
+    return bz - CREST_DROP - BED_UNDER;
+  };
 }
