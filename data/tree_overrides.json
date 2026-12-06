@@ -2416,6 +2416,31 @@
    "id": "t3850",
    "remove": true,
    "note": "lidar artefact, not a tree: the Carnegie Library's south front cornice over a ~2 m shrub bed (hero carnegie_library_oakland). tree_hero_clash: crown-deep, solid geometry 0.7 m into the crown, nearest 1.0 m from the trunk at 2-9 m. Lidar within 1 m: median hag 2.0 (shrubs), p90 18.7 (the eave); the only mid-height (3-17 m) returns within 5 m lie on the wall face (y -275.3..-274.5); the shrubs are below tree height"
+  },
+  {
+   "id": "t4186",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the west annex roof at the Fifth Ave end of the west alley (hero webster_hall, M_WestAnnex roof 15.45). tree_hero_clash: trunk-inside, 1 collider face above; crown-deep 1.4 m. Lidar within 1 m: z 15.37-15.44 (p10-median, hag 5.6, std 0.18), a flat roof, not a crown"
+  },
+  {
+   "id": "t4187",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the long red marquee over the N Dithridge St entrances (hero webster_hall, M_CanopyE, soffit 14.84). tree_hero_clash: trunk-covered, hero geometry 4.5 m above the trunk base; crown-deep 2.3 m. Lidar within 3 m: hag 4.88-5.05 (std 0.04, z 15.2-15.3), the flat marquee top, no mid-height canopy under or beside it"
+  },
+  {
+   "id": "t4193",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the long red marquee over the N Dithridge St entrances (hero webster_hall, M_CanopyE, soffit 14.84). tree_hero_clash: trunk-covered, hero geometry 4.4 m above the trunk base; crown-deep 3.7 m. Lidar within 3 m: hag 4.82-5.03 (std 0.05, z 15.3), the flat marquee top, no mid-height canopy under or beside it"
+  },
+  {
+   "id": "t4204",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the one-storey north low block roof at the Dithridge service end (hero webster_hall, M_NorthLow roof 13.95). tree_hero_clash: trunk-inside, 1 collider face above; crown-deep 1.5 m. Lidar within 1 m: z 13.92-13.97 (hag 3.6, std 0.01), a flat roof, not a crown"
+  },
+  {
+   "id": "t4206",
+   "remove": true,
+   "note": "lidar artefact, not a tree: the one-storey north low block roof at the Dithridge service end (hero webster_hall, M_NorthLow roof 13.95). tree_hero_clash: trunk-inside, 1 collider face above; crown-deep 3.8 m. Lidar within 1 m: z 14.13-14.25 (hag 3.3, std 0.03); within 4 m every return is at hag 1.5-4, a flat roof, not a crown"
   }
  ]
 }
