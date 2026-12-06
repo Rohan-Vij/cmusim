@@ -1532,7 +1532,11 @@
       "bloom": {
         "strength": 0.4
       },
-      "dof": false
+      "dof": false,
+      "fade": {
+        "in": 0.6,
+        "out": 0.3
+      }
     },
     {
       "id": "sc-wx-clear",
@@ -1940,18 +1944,18 @@
       ]
     },
     "showcase30": {
-      "_doc": "A 30 s showcase with no text: the most impressive hand-built heroes in varied light and weather (Phipps at dusk, CFA in snow, the Mellon Institute colonnade on a June evening), three side-by-sides (Hamerschlag, Hunt, Tepper) against Google Street View (sc-cmp-*: the left half is composited from the Street View frame outside the repo, with Google's attribution kept), Walking to the Sky, live weather (clear, rain, fog), the buggy race and a dusk aerial. No labels, no music.",
+      "_doc": "A 30 s showcase with no text: the most impressive hand-built heroes in varied light and weather (Phipps at dusk, CFA in snow, the Mellon Institute colonnade on a June evening), three side-by-sides (Hamerschlag, Hunt, Tepper) against Google Street View (sc-cmp-*: the left half is composited from the Street View frame outside the repo, with Google's attribution kept), Walking to the Sky, live weather (clear, rain, fog), the buggy race and a dusk aerial. No labels, no music. Walking to the Sky opens (fade in from black), dipping to black into Phipps at dusk.",
       "size": [1920, 1080],
       "letterbox": 2,
       "labels": false,
       "shots": [
+        "sc-wtts",
         "sc-phipps",
         "sc-cfa",
         "sc-mellon",
         "sc-cmp-hamerschlag",
         "sc-cmp-hunt",
         "sc-cmp-tepper",
-        "sc-wtts",
         "sc-wx-clear",
         "sc-wx-rain",
         "sc-wx-fog",

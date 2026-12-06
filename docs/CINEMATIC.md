@@ -232,11 +232,11 @@ sub-frames a frame). Each building is shot in its best light, in a different wea
 
 | Entry | |
 |---|---|
-| **sc-phipps** | Phipps Conservatory just after sunset, glass lit, fading in |
+| **sc-wtts** | Walking to the Sky at sunset, tilting up the pole; opens the cut (fade in 0.6 s) and dips to black (0.3 s) into Phipps |
+| **sc-phipps** | Phipps Conservatory just after sunset, glass lit, fading up from the dip |
 | **sc-cfa** | the CFA frieze in snow |
 | **sc-mellon** | the Mellon Institute colonnade in low June sun |
 | **sc-cmp-hamerschlag / hunt / tepper** | side-by-sides against Google Street View (below): Hamerschlag overcast, Hunt in afternoon sun, Tepper at 09:45 for the morning glint off its curtain wall |
-| **sc-wtts** | Walking to the Sky at sunset, tilting up the pole |
 | **sc-wx-clear / rain / fog** | one continuous dolly across the quad while the live weather goes clear, rain, fog |
 | **sc-buggies-schenley**, **sc-buggies-chute** | the buggy race |
 | **sc-end** | the dusk aerial, fading out |
