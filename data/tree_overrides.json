@@ -2381,6 +2381,11 @@
    "id": "t2885",
    "r": 3.1,
    "note": "hero clash with phipps_csl (auto --fix): crown-graze: solid geometry 0.9 m into the 4.9 m crown (nearest 4.0 m from the trunk, at 3-7 m); crown shrunk"
+  },
+  {
+   "id": "t4526",
+   "r": 5.6,
+   "note": "hero clash with beeler_5126 (auto --fix): crown-graze: solid geometry 0.9 m into the 7.7 m crown (nearest 6.8 m from the trunk, at 4-7 m); crown shrunk"
   }
  ]
 }
