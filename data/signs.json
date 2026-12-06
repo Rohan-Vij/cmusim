@@ -123,6 +123,32 @@
       "SIGN_12": { "style": { "font": "serif", "colour": "#ffffff", "background": "#0f7a43", "align": "center" }, "source": "Street View Sep 2026: Irish Design Center fascia, S display window" },
       "SIGN_13": { "style": { "font": "serif", "colour": "#ffffff", "background": "#0f7a43", "align": "center" }, "source": "Street View Sep 2026: Irish Design Center fascia over the door" },
       "SIGN_14": { "style": { "font": "serif", "colour": "#ffffff", "background": "#0f7a43", "align": "center" }, "source": "Street View Sep 2026: Irish Design Center fascia, N display window" }
+    },
+    "carnegie_music_hall": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 }, "source": "Composers' names incised in the buff sandstone frieze, unpainted (Street View Sep 2026); same carved roman as the Carnegie Museum of Art friezes" },
+      "SIGN_2": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } },
+      "SIGN_3": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } },
+      "SIGN_4": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } }
+    },
+    "carnegie_library_oakland": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 }, "source": "Inventors' names and FREE TO THE PEOPLE incised in the sandstone, unpainted; the court-front author tablets about 0.22 m letters (lane NOTES/REVIEW)" },
+      "SIGN_2": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } },
+      "SIGN_3": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } },
+      "SIGN_10": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } },
+      "SIGN_11": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1, "size": 0.22 } },
+      "SIGN_12": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1, "size": 0.22 } },
+      "SIGN_13": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1, "size": 0.22 } },
+      "SIGN_14": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1, "size": 0.22 } },
+      "SIGN_15": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1, "size": 0.22 } },
+      "SIGN_16": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1, "size": 0.22 } }
+    },
+    "carnegie_natural_history": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 }, "source": "Portico frieze and pier names incised in the sandstone, unpainted (lane NOTES)" },
+      "SIGN_2": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } },
+      "SIGN_3": { "style": { "font": "roman", "colour": "#7f7563", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 } }
+    },
+    "webster_hall": {
+      "SIGN_5": { "style": { "font": "roman", "colour": "#8c8475", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 }, "source": "WEBSTER HALL carved in the stone at the rounded Fifth / Dithridge corner (lane NOTES, Street View)" }
     }
   }
 }

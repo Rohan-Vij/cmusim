@@ -2441,6 +2441,101 @@
    "id": "t4206",
    "remove": true,
    "note": "lidar artefact, not a tree: the one-storey north low block roof at the Dithridge service end (hero webster_hall, M_NorthLow roof 13.95). tree_hero_clash: trunk-inside, 1 collider face above; crown-deep 3.8 m. Lidar within 1 m: z 14.13-14.25 (hag 3.3, std 0.03); within 4 m every return is at hag 1.5-4, a flat roof, not a crown"
+  },
+  {
+   "id": "t1942",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 4.2 m into the 4.3 m crown (nearest 0.1 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t1962",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 2.5 m into the 2.6 m crown (nearest 0.1 m from the trunk, at 5-20 m)"
+  },
+  {
+   "id": "t1974",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): crown-deep: solid geometry 1.0 m into the 1.6 m crown (nearest 0.6 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t3824",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): crown-deep: solid geometry 0.7 m into the 1.3 m crown (nearest 0.7 m from the trunk, at 4-17 m)"
+  },
+  {
+   "id": "t3826",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): crown-deep: solid geometry 0.9 m into the 1.3 m crown (nearest 0.4 m from the trunk, at 5-19 m)"
+  },
+  {
+   "id": "t3827",
+   "r": 4.4,
+   "note": "hero clash with carnegie_natural_history (auto --fix): crown-deep: solid geometry 6.0 m into the 11.4 m crown (nearest 5.5 m from the trunk, at 6-21 m); crown shrunk"
+  },
+  {
+   "id": "t3839",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 0.9 m into the 1.3 m crown (nearest 0.4 m from the trunk, at 2-8 m)"
+  },
+  {
+   "id": "t3843",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 1.2 m into the 1.3 m crown (nearest 0.2 m from the trunk, at 2-10 m)"
+  },
+  {
+   "id": "t3859",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.8 m into the 1.8 m crown (nearest 0.0 m from the trunk, at 5-20 m)"
+  },
+  {
+   "id": "t3862",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): crown-deep: solid geometry 2.0 m into the 2.2 m crown (nearest 0.3 m from the trunk, at 5-20 m)"
+  },
+  {
+   "id": "t3868",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.3 m into the 1.3 m crown (nearest 0.1 m from the trunk, at 5-20 m)"
+  },
+  {
+   "id": "t3879",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 1.8 m into the 1.9 m crown (nearest 0.1 m from the trunk, at 6-22 m)"
+  },
+  {
+   "id": "t3895",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 2.9 m into the 2.9 m crown (nearest 0.0 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t3898",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): crown-deep: solid geometry 1.8 m into the 2.1 m crown (nearest 0.3 m from the trunk, at 5-20 m)"
+  },
+  {
+   "id": "t3902",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 2.6 m into the 2.9 m crown (nearest 0.3 m from the trunk, at 4-17 m)"
+  },
+  {
+   "id": "t3914",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): crown-deep: solid geometry 0.8 m into the 1.8 m crown (nearest 1.0 m from the trunk, at 5-21 m)"
+  },
+  {
+   "id": "t3931",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 5 collider faces above; trunk-in-wall: solid geometry within the 0.38 m trunk radius below the fork; crown-deep: solid geometry 5.6 m into the 5.7 m crown (nearest 0.1 m from the trunk, at 6-24 m)"
+  },
+  {
+   "id": "t3932",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.7 m into the 1.8 m crown (nearest 0.1 m from the trunk, at 6-22 m)"
+  },
+  {
+   "id": "t3937",
+   "remove": true,
+   "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 7 collider faces above; crown-deep: solid geometry 2.4 m into the 2.5 m crown (nearest 0.0 m from the trunk, at 6-24 m)"
   }
  ]
 }
