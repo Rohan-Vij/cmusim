@@ -99,6 +99,18 @@ export class BuggySim {
 export const PUSHER = { speed: 8.2, force: 420 };
 
 /**
+ * The racer's own shove (W): as strong as backing up in the real buggy (src/vehicles/physics.ts REV_ACC, RACE_PUSH_*),
+ * gone at 15 mph (fading over the last 1 mph). Used by the stand-in buggy; the real one applies its own copy.
+ */
+export const DRIVER_PUSH = { acc: 2.2, max: 15 * 0.44704, fade: 0.44704 };
+
+/** the racer's shove (N) at v with W held (`on`), for a buggy of `mass` kg */
+export function driverPush(v: number, on: boolean, mass = BUGGY.mass): number {
+  if (!on || v <= -0.3 || v >= DRIVER_PUSH.max) return 0;
+  return DRIVER_PUSH.acc * mass * Math.min(1, (DRIVER_PUSH.max - Math.max(0, v)) / DRIVER_PUSH.fade);
+}
+
+/**
  * The push (N) at s, v. `effort` is how hard the pusher drives (src/race/rhythm.ts: the racer's stride timing; 1 =
  * the default, the bots' and remote racers'): it scales the force and, gently, the speed the pusher can run the
  * buggy up to. `mul` scales the result (a hand-off's boost, fumble or tired pusher: src/race/handoff.ts).

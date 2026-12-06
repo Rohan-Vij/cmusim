@@ -337,7 +337,8 @@ export class BuggySystem {
     }
     if (this.driving) {
       this.driving.body.freePlay = !this.exitLock; // race-owned rides stay gravity + pushers
-      this.driving.body.driverPush = !this.exitLock; // (and W is the race's stride key there, not a push)
+      this.driving.body.driverPush = !this.exitLock; // (W there is the race's own shove, under 15 mph, and its stride key)
+      this.driving.body.racePush = !!this.exitLock;
     }
     const none = { steer: 0, brake: 0, push: 0 };
     const cam = this.opts.camera.position;

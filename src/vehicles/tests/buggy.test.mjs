@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { CurbIndex } from '../curbs.ts';
 import { DriveMode } from '../drive.ts';
-import { BuggyBody, PUSH_MAX } from '../physics.ts';
+import { BuggyBody, PUSH_MAX, RACE_PUSH_ACC, RACE_PUSH_MAX } from '../physics.ts';
 import { findSpawn } from '../placement.ts';
 import { BUGGY_SPECS, buggySpec } from '../specs.ts';
 
@@ -464,4 +464,30 @@ test('reverse: S brakes to a stop, then backs up (to about 3 m/s), in free play 
   c.occupied = true; c.brakeHold = false; c.freePlay = true; c.v = -3;
   run(c, hill, 1.5, { steer: 0, brake: 0, push: 1, reverse: 0 });
   assert.ok(c.v > -0.05, `W on a hill stops the roll back (${c.v.toFixed(2)})`);
+});
+
+test('race ride: W shoves as hard as reverse, and gives out at 15 mph', () => {
+  const w = world(flat);
+  const race = () => {
+    const b = new BuggyBody(buggySpec('comet'));
+    b.place(0, 0, 0, w);
+    b.occupied = true; b.brakeHold = false; b.freePlay = false; b.driverPush = false; b.racePush = true;
+    return b;
+  };
+  const W = { steer: 0, brake: 0, push: 1, reverse: 0 }, S = { steer: 0, brake: 1, push: 0, reverse: 1 };
+  // from rest: the same force as backing up (over the first 0.1 s, before reverse eases off toward its 3 m/s)
+  const f = race(); run(f, w, 0.1, W);
+  const r = race(); run(r, w, 0.1, S);
+  assert.ok(Math.abs(f.v + r.v) < 0.02, `forward ${f.v.toFixed(3)} vs backward ${r.v.toFixed(3)} m/s`);
+  assert.ok(Math.abs(f.v / 0.1 - RACE_PUSH_ACC) < 0.15, `about ${RACE_PUSH_ACC} m/s² from rest (${(f.v / 0.1).toFixed(2)})`);
+  // held: it tops out at 15 mph on the flat and goes no faster
+  run(f, w, 12, W);
+  assert.ok(f.v > RACE_PUSH_MAX - 0.6 && f.v <= RACE_PUSH_MAX + 0.01, `tops out at ${(f.v * 2.23694).toFixed(1)} mph`);
+  // over 15 mph (a hill's speed) W adds nothing: it coasts down exactly as with no input
+  const a = race(), c = race(); a.v = c.v = 9;
+  run(a, w, 1, W); run(c, w, 1, { steer: 0, brake: 0, push: 0, reverse: 0 });
+  assert.ok(Math.abs(a.v - c.v) < 1e-9, `no shove at 20 mph (${a.v.toFixed(3)} vs ${c.v.toFixed(3)})`);
+  // not on a free-play or non-race ride flag
+  const off = race(); off.racePush = false; run(off, w, 1, W);
+  assert.ok(Math.abs(off.v) < 0.01, 'racePush off: W does nothing on a race ride');
 });

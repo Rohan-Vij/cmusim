@@ -119,7 +119,7 @@ export class PushHud {
     this.beat.id = 'race-beat';
     this.beat.className = 'ui-panel';
     this.beat.hidden = true;
-    this.beat.innerHTML = '<div class="rb-k"><span><kbd>W</kbd> stride</span><span class="rb-grade"></span><span class="rb-streak"></span><span class="rb-push"></span></div><canvas></canvas>';
+    this.beat.innerHTML = '<div class="rb-k"><span><kbd>W</kbd> on the beat</span><span class="rb-grade"></span><span class="rb-streak"></span><span class="rb-push"></span></div><canvas></canvas>';
     this.ho = document.createElement('div');
     this.ho.id = 'race-ho';
     this.ho.hidden = true;

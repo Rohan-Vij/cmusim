@@ -8,7 +8,7 @@ import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
 import { PhaseTracker, racePhases, rolloutMark, type RacePhase } from './phases';
 import { HANDOFF_KEY, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
-import { BotDriver, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
+import { BotDriver, DRIVER_PUSH, driverPush, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
 import { PusherCrew, type CrewFrame } from './pushers';
 import { BEAT_STEPS, DEFAULT_EFFORT, isBeat, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock } from './rhythm';
 
@@ -73,7 +73,7 @@ export interface RaceOptions {
 }
 
 const BEST_KEY = 'cmusim:race:best';
-const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | S: brake, then back up | Space: brake | W: tap on each beat of your pusher\'s stride | F: hand off to the next pusher when the marker is in the green';
+const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | W: push yourself along (under 15 mph); with a pusher on, tap it on each beat of their stride | S: brake, then back up | Space: brake | F: hand off to the next pusher when the marker is in the green';
 /** how long a hand-off result stays in the prompt (ms); a phase callout this soon after a hand-off callout doesn't replace it */
 const HANDOFF_SHOW_MS = 1600, HANDOFF_CALLOUT_HOLD = 900;
 /** the first hand-off's callout goes up this far before the zone (m) */
@@ -112,6 +112,8 @@ export class RaceController {
   private doneAt = 0;
   private wasFly = false;
   private readonly keys = new Set<string>();
+  private beatLive = false;
+  private speedNow = 0;
   private steer = 0;
   private readonly camPos = new THREE.Vector3();
   private readonly tmpV = new THREE.Vector3();
@@ -396,6 +398,10 @@ export class RaceController {
   }
 
   /** The racer times the strides and calls the hand-offs (not 'auto', and not a plain bot run). */
+  /** a pusher has the bar and the racer times their strides (the touch PUSH button lights) */
+  get beatOn(): boolean { return this.beatLive; }
+  /** the racer's own W shove works now: racing and under 15 mph (physics.ts DRIVER_PUSH) */
+  get shoveOn(): boolean { return this.phase === 'racing' && this.speedNow < DRIVER_PUSH.max; }
   get manualPush(): boolean { return this.rhythmMode === 'play' && (!this.bot || this.botPlays); }
 
   /** 'play': the racer times the pushes; 'auto': the default effort and automatic hand-offs (tests, ?race-auto). */
@@ -639,6 +645,8 @@ export class RaceController {
     // the racer's part: the stride (always run: the drawn pusher runs to it), its timing and the hand-offs
     const manual = this.phase === 'racing' && this.manualPush;
     const tS = this.clock() / 1000;
+    this.beatLive = pushing && manual;
+    this.speedNow = before?.v ?? 0;
     // the rollout: where the Hill 3 pusher took the buggy after the Chute, in Porter Hall windows
     if (pushing && !this.rolloutCalled && this.phase === 'racing' && prog > this.course.data.chute.apex + 10) {
       this.rolloutCalled = true;
@@ -706,7 +714,7 @@ export class RaceController {
     const me = race.racers.find((x) => x.id === this.me);
     const running = this.phase === 'racing';
     this.hud.setTimer(me?.finishMs != null ? me.finishMs : running ? (this.virtual ?? performance.now()) - this.goLocal : null);
-    this.hud.setSpeed(cur.v);
+    this.hud.setSpeed(cur.v, running && cur.v < DRIVER_PUSH.max);
 
     // phases (callouts), warnings, the guide
     if (running) {
@@ -805,7 +813,9 @@ export class RaceController {
     this.steer += Math.max(-rate * dt, Math.min(rate * dt, want / (1 + v / 14) - this.steer));
     const brake = k.has('KeyS') || k.has('ArrowDown') || k.has('Space') ? 1 : 0;
     // compass heading turns clockwise: steer right (+) = heading increases
-    return { steer: this.steer, brake, push: pusherForce(this.course, s, v, effort, mul, this.picked) };
+    // W: the racer's own shove on top of the pushers, under 15 mph (physics.ts driverPush)
+    const shove = driverPush(v, k.has(STRIDE_KEY) || k.has('ArrowUp'));
+    return { steer: this.steer, brake, push: pusherForce(this.course, s, v, effort, mul, this.picked) + shove };
   }
 
   private chaseCamera(dt: number) {

@@ -73,6 +73,13 @@ const TIP_TIME = 0.5;        // s over the tipping limit before it goes over (a 
 const TIP_MARGIN = 1.08;     // the limit, x the wheel-geometry one (spec tipAccel): a forgiving margin before it rolls
 const REV_MAX = 3;           // m/s backward (S held once stopped)
 const REV_ACC = 2.2;         // m/s² backing up from rest
+/**
+ * races: the driver's own W shove, as strong as backing up (REV_ACC), for getting rolling and through the slow
+ * stretches; it gives out at 15 mph (fading over the last 1 mph so it doesn't chatter on and off at the limit)
+ */
+export const RACE_PUSH_MAX = 15 * 0.44704;
+export const RACE_PUSH_ACC = REV_ACC;
+const RACE_PUSH_FADE = 0.44704;
 const SCRAPE_MU = 0.45;      // shell on asphalt
 const BELLY_S = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95];
 
@@ -133,6 +140,8 @@ export class BuggyBody {
   freePlay = false;
   /** the driver's own W push works (off on a race-owned ride: the race's pushers push, and W times their strides) */
   driverPush = true;
+  /** races: W adds the driver's own shove (RACE_PUSH_ACC, under RACE_PUSH_MAX) on top of the pushers (set by BuggySystem) */
+  racePush = false;
   occupied = false;
   sleeping = false;
   readonly events: BuggyEvents = { impact: 0, bump: 0, scrape: 0, skid: 0, tipped: false };
@@ -248,7 +257,7 @@ export class BuggyBody {
     // S brakes to a stop, then backs up while held (free play and races alike; a held buggy stays put)
     const backing = traction && (ctl.reverse ?? 0) > 0 && ctl.push <= 0 && this.v < 0.4;
     // free play: W while rolling backwards also brakes, so it stops and pulls away instead of waiting to stop first
-    // (races: W is the stride key and the pushers do the pushing)
+    // (races: the pushers push, and W adds the driver's own shove under 15 mph: racePush)
     const pushBrake = this.freePlay && this.driverPush && ctl.push > 0 && this.v < 0 ? clamp(ctl.push, 0, 1) : 0;
     const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), pushBrake, this.brakeHold && !this.occupied ? 1 : 0);
     let drive = -G * sinP;
@@ -262,6 +271,9 @@ export class BuggyBody {
       const pushOk = ctl.push > 0 && this.driverPush && (this.freePlay || this.v > -0.3) && this.v < pmax;
       if (pushOk) drive += clamp(ctl.push, 0, 1) * pacc * (1 - Math.max(0, this.v) / pmax) * clamp(1 - grade / pgrade, 0, 1);
       if (this.pushForce > 0) drive += this.pushForce / sp.mass;
+      if (this.racePush && ctl.push > 0 && this.v > -0.3 && this.v < RACE_PUSH_MAX) {
+        drive += clamp(ctl.push, 0, 1) * RACE_PUSH_ACC * clamp((RACE_PUSH_MAX - Math.max(0, this.v)) / RACE_PUSH_FADE, 0, 1);
+      }
       if (backing) drive -= clamp(ctl.reverse ?? 0, 0, 1) * REV_ACC * (1 - Math.min(1, Math.max(0, -this.v) / REV_MAX));
       resist = sp.crr * G * cosP + (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass + brake * sp.brake;
     } else {
