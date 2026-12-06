@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1045,
+ "roof_residual_median_abs": 0.082,
+ "roof_residual_p95_abs": 0.351,
+ "roof_bias_median": -0.019,
+ "iou_lidar": 0.7941,
+ "iou_osm": 0.9502,
+ "iou_lidar_tolerant": 0.8509,
+ "cells_lidar_only_beyond_1m": 882,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -474.0,
+   -219.0
+  ],
+  [
+   -462.0,
+   -217.0
+  ],
+  [
+   -453.0,
+   -293.0
+  ],
+  [
+   -445.0,
+   -211.0
+  ],
+  [
+   -434.0,
+   -206.0
+  ],
+  [
+   -423.0,
+   -204.0
+  ],
+  [
+   -412.0,
+   -200.0
+  ],
+  [
+   -402.0,
+   -277.0
+  ],
+  [
+   -398.0,
+   -217.0
+  ],
+  [
+   -393.0,
+   -273.0
+  ],
+  [
+   -389.0,
+   -251.0
+  ],
+  [
+   -385.0,
+   -264.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 30.1,
+ "dsm_max_in_footprint": 31.92,
+ "worst_cells": [
+  [
+   -437.0,
+   -231.0,
+   18.42,
+   20.32
+  ],
+  [
+   -437.0,
+   -232.0,
+   18.61,
+   20.29
+  ],
+  [
+   -438.0,
+   -232.0,
+   19.19,
+   20.31
+  ],
+  [
+   -450.0,
+   -228.0,
+   24.35,
+   25.23
+  ],
+  [
+   -450.0,
+   -230.0,
+   24.35,
+   25.15
+  ],
+  [
+   -432.0,
+   -262.0,
+   21.52,
+   22.25
+  ],
+  [
+   -431.0,
+   -264.0,
+   21.33,
+   22.02
+  ],
+  [
+   -429.0,
+   -233.0,
+   3.55,
+   4.15
+  ],
+  [
+   -429.0,
+   -266.0,
+   20.97,
+   21.55
+  ],
+  [
+   -430.0,
+   -266.0,
+   21.14,
+   21.67
+  ],
+  [
+   -426.0,
+   -263.0,
+   21.15,
+   20.64
+  ],
+  [
+   -430.0,
+   -267.0,
+   21.35,
+   21.86
+  ],
+  [
+   -439.0,
+   -232.0,
+   19.77,
+   20.27
+  ],
+  [
+   -444.0,
+   -235.0,
+   23.24,
+   23.72
+  ],
+  [
+   -445.0,
+   -280.0,
+   24.83,
+   25.3
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\carnegie_library_oakland\\ref.json",
+ "iou_waiver": "All 882 lidar-only cells lie outside the model and are not library structure (src/iou_cells.py): about 640 the abutting Carnegie Museum of Natural History and 186 the abutting Carnegie Music Hall (separate hero lanes; 13 of them inside the OSM outline, a strip along v -64 east of u -483.5 where the outline runs into the Natural History hall wall), 58 Schenley Dr trees and shrubs. The north party strip (the raised gable end wall to the Music Hall) is modelled since the export pass. 0 model-only cells; roof residual median 0.08 m, p95 0.35 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8509 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "carnegie_library_oakland",
+ "command": "verify"
+}

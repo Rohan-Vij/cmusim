@@ -1,0 +1,53 @@
+{
+  "slug": "carnegie_library_oakland",
+  "osm": "way/31899524",
+  "name": "Carnegie Library of Pittsburgh - Main (Oakland)",
+  "model": "models/carnegie_library_oakland.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "west-stair",
+      "x": -485.8,
+      "y": -265.7,
+      "heading": 72,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Schenley Drive Extension, at the foot of the west stair: the entrance court between the two balconied pavilions, the loggia with FREE TO THE PEOPLE over its three arched doors and the coupled colonnade above, the eight author tablets on the court front"
+    },
+    {
+      "name": "schenley-turret",
+      "x": -425.8,
+      "y": -300.6,
+      "heading": 342,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Schenley Dr lawn south of the turret: the round turret under the main cornice, the Schenley Dr front with its rusticated main storey, biforate arched windows, roundels and the carved names RVMFORD, FVLTON, WATT on the frieze band"
+    },
+    {
+      "name": "sw-corner",
+      "x": -466.1,
+      "y": -308.8,
+      "heading": 34,
+      "pitch": 12,
+      "alt": 0,
+      "note": "South-west corner: the SW pavilion's hipped roof and stone balcony on brackets, the south front running east to the Natural History south wing"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8509,
+    "roofMedian": 0.082,
+    "tris": 19177,
+    "calls": 7,
+    "kb": 622,
+    "iouWaiver": "All 882 lidar-only cells lie outside the model and are not library structure (src/iou_cells.py): about 640 the abutting Carnegie Museum of Natural History and 186 the abutting Carnegie Music Hall (separate hero lanes; 13 of them inside the OSM outline, a strip along v -64 east of u -483.5 where the outline runs into the Natural History hall wall), 58 Schenley Dr trees and shrubs. The north party strip (the raised gable end wall to the Music Hall) is modelled since the export pass. 0 model-only cells; roof residual median 0.08 m, p95 0.35 m."
+  },
+  "sources": [
+    "https://www.carnegielibrary.org/clp_location/main-oakland/",
+    "https://triblive.com/local/carnegie-museum-and-library-complex-in-oakland-turns-125-years-old-thursday",
+    "https://en.wikipedia.org/wiki/Carnegie_Library_of_Pittsburgh",
+    "USGS 3DEP lidar (2024)"
+  ],
+  "cmu": false,
+  "note": "Hand-built hero: the Carnegie Library of Pittsburgh - Main (Oakland), 4400 Forbes Ave, the library block at the west end of the Carnegie Institute (Longfellow, Alden & Harlow 1895, enlarged by Alden & Harlow 1907); not a CMU building. Only OSM way/31899524 is modelled; the abutting Carnegie Music Hall and Museum of Natural History are their own heroes (the roofs run on into the Natural History cross wings at u -450.3 with the same sections). Buff sandstone, an E-plan around two light wells with a flat-roofed book stack, hipped NW/SW pavilions with balconies, the west entrance court with a colonnaded loggia, FREE TO THE PEOPLE over the doors and eight three-name author tablets (six legible, two hidden by trees: notes), the south-front turret and frieze names (RVMFORD, FVLTON, WATT; the rest not legible: notes). Lidar-verified massing, facades from Street View (Jun 2014, Dec 2019, Apr 2024) and Google 3D, fixed after an independent review. Signs for data/signs.json at integrate: carved roman (font roman, effect carved, background none, align center) for SIGN_1..3, SIGN_10 and the tablets SIGN_11..16 (letters ~0.22 m)."
+}

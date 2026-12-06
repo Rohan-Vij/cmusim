@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_library_oakland.raw.glb",
+ "objects": 73,
+ "triangles": 19393,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_CARNEGIE_LIBRARY_OAKLAND": {
+   "name": "SHADOW_CARNEGIE_LIBRARY_OAKLAND",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 41,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 654,
+   "usedObjects": 41,
+   "boxedObjects": 0,
+   "tris": 654,
+   "ok": true
+  },
+  "COLLIDER_CARNEGIE_LIBRARY_OAKLAND": {
+   "name": "COLLIDER_CARNEGIE_LIBRARY_OAKLAND",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 73,
+   "usedObjects": 73,
+   "boxedObjects": 0,
+   "parts": 1480,
+   "reliefParts": 879,
+   "droppedFaces": 2756,
+   "trisAfterRelief": 13841,
+   "smallObjects": "relief-dropped",
+   "planarTris": 13841,
+   "tris": 13841,
+   "ok": true
+  }
+ },
+ "kb": 2247.9,
+ "ok": true,
+ "slug": "carnegie_library_oakland",
+ "command": "export"
+}

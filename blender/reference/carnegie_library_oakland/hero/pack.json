@@ -1,0 +1,170 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_library_oakland.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\carnegie_library_oakland.glb",
+ "inputKb": 2247.9,
+ "kb": 622,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 19177,
+ "materials": 7,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane",
+  "MAT_Sandstone",
+  "MAT_SandstoneDark",
+  "MAT_SkylightGlass"
+ ],
+ "input_": {
+  "nodes": 55,
+  "meshes": 48,
+  "primitives": 100,
+  "tris": 19177,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_CARNEGIE_LIBRARY_OAKLAND": {
+   "role": "collider",
+   "tris": 13837,
+   "primitives": 1
+  },
+  "SHADOW_CARNEGIE_LIBRARY_OAKLAND": {
+   "role": "shadow",
+   "tris": 650,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "RVMFORD"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "FVLTON"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "WATT"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "(fourth name on the Schenley Dr frieze: only STEP... legible in the Dec 2019 pano, probably STEPHENSON)"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "(carved name on the Schenley Dr frieze, not legible in the Dec 2019 / Apr 2024 imagery)"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 12,
+   "text": "(carved name on the Schenley Dr frieze, not legible in the Dec 2019 / Apr 2024 imagery)"
+  },
+  {
+   "name": "SIGN_7",
+   "tris": 12,
+   "text": "(carved name on the Schenley Dr frieze, not legible in the Dec 2019 / Apr 2024 imagery)"
+  },
+  {
+   "name": "SIGN_8",
+   "tris": 12,
+   "text": "(carved band on the SW pavilion's west frieze; lettering not legible in the Dec 2019 pano)"
+  },
+  {
+   "name": "SIGN_9",
+   "tris": 12,
+   "text": "(carved band on the NW pavilion's west frieze; lettering not legible in the Dec 2019 pano)"
+  },
+  {
+   "name": "SIGN_10",
+   "tris": 12,
+   "text": "FREE TO THE PEOPLE"
+  },
+  {
+   "name": "SIGN_11",
+   "tris": 12,
+   "text": "HOMER\nHERODOTUS\nCICERO"
+  },
+  {
+   "name": "SIGN_12",
+   "tris": 12,
+   "text": "VIRGIL\nCHAUCER\nTASSO"
+  },
+  {
+   "name": "SIGN_13",
+   "tris": 12,
+   "text": "SHAKESPEARE\nJONSON\nMILTON"
+  },
+  {
+   "name": "SIGN_14",
+   "tris": 12,
+   "text": "MOLIERE\nPOPE\nVOLTAIRE"
+  },
+  {
+   "name": "SIGN_15",
+   "tris": 12,
+   "text": "GOLDSMITH\nGOETHE\nSCOTT"
+  },
+  {
+   "name": "SIGN_16",
+   "tris": 12,
+   "text": "IRVING\nMACAULAY\nLONGFELLOW"
+  },
+  {
+   "name": "SIGN_17",
+   "tris": 12,
+   "text": "(court-front tablet, south half, 3rd from the loggia: three carved names, the first starts TH..., the rest hidden by a tree in the Jun 2014 pano)"
+  },
+  {
+   "name": "SIGN_18",
+   "tris": 12,
+   "text": "(court-front tablet, south half, outer bay: three carved names, hidden by a tree in the Jun 2014 pano)"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 192,
+  "punched": 1007
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 19177,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 19177,
+   "was": 19177,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CARNEGIE_LIBRARY_OAKLAND",
+   "value": 650,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CARNEGIE_LIBRARY_OAKLAND",
+   "value": 13837,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
