@@ -109,7 +109,7 @@ try {
     { rhythm: perfect.rhythm, handoffs: perfect.handoffs });
   check('perfect run beats no input up Hill 1', perfect.hill1 > 0 && perfect.hill1 < none.hill1 - 0.5, { perfect: perfect.hill1, none: none.hill1, auto: auto.hill1 });
   check('perfect run: PERFECT HAND-OFF called', perfect.titles.includes('PERFECT HAND-OFF') && !perfect.titles.includes('MISSED HAND-OFF'), { titles: perfect.titles });
-  check('perfect run: the swap happens at the green beat's tap', perfect.swap && perfect.swap.before === 'hill1' && perfect.swap.after === 'hill2' && perfect.swap.u >= 0.1 && perfect.swap.u <= 0.9, { swap: perfect.swap });
+  check('perfect run: the swap happens at the green beat tap', perfect.swap && perfect.swap.before === 'hill1' && perfect.swap.after === 'hill2' && perfect.swap.u >= 0.1 && perfect.swap.u <= 0.9, { swap: perfect.swap });
   check('perfect run: the meter marks the hand-off beat', perfect.hoBeat > 20, { hoBeat: perfect.hoBeat });
   check('perfect run: the beat meter and the hand-off prompt show', perfect.beatShown > 300 && perfect.promptApproach > 60 && perfect.promptIn > 5,
     { beatShown: perfect.beatShown, promptApproach: perfect.promptApproach, promptIn: perfect.promptIn });
