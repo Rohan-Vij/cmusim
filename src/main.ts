@@ -299,7 +299,7 @@ async function main() {
   };
   addEventListener('keydown', (e) => {
     if (DEV_TOOLS && e.code === 'Backquote') void loadDebug().then((d) => d.toggle());
-    // (not during a race run: F is the race's hand-off key there)
+    // (not during a race run: no flying off the course)
     if (e.code === 'KeyF' && play.race.controller.phase === 'idle') player.fly = !player.fly;
   });
   addEventListener('resize', () => {

@@ -21,8 +21,8 @@ import './touch.css';
  *   fly    UP, DOWN, LAND, FAST (run lock)
  *   swing  BOOST (Space), SWING (hold), ZIP
  *   drive  PUSH (W), BRAKE (Space), REVERSE (S), GET OUT (E); the stick only steers (BUGGY VIEW, C, is in the menu)
- *   race   STRIDE (W, tap on the beats), HAND-OFF (F, lights up in the green), BRAKE (Space), REVERSE (S); the stick
- *          only steers
+ *   race   PUSH (W: with a pusher on, tap it on the beats, and a green beat hands off; without one, hold to push yourself
+ *          along under 15 mph; lit green while a hand-off is on), BRAKE (Space), REVERSE (S); the stick only steers
  *   spray  SPRAY (hold; drag on it to aim, at half the look speed), COLOUR (opens the tray: the Fence panel's palette,
  *          custom colour and nozzles), JUMP, DONE (P: put the can away). A finger put down on the Fence (right of the
  *          stick's share) paints where it touches and follows the finger, without turning the camera; a ring on the
@@ -54,7 +54,7 @@ export interface TouchDeps {
   /** the third-person camera rig (pinch zoom) */
   rig?: { mode: string; zoom(f: number): void } | null;
   buggies: { driving: unknown; exitLock: unknown; buggies: readonly unknown[]; nearest(): unknown };
-  race: { controller: { phase: string; manualPush: boolean } };
+  race: { controller: { phase: string; manualPush: boolean; shoveOn: boolean; beatOn: boolean } };
   fence: {
     tool: {
       equipped: boolean; spraying: boolean; color: number; readonly radiusM: number;
@@ -114,7 +114,7 @@ const LAYOUT: Record<Mode, Record<string, [number, number, number, string?]>> = 
   fly: { up: [62, 62, 88], down: [166, 50, 68], fast: [150, 140, 56], fly: [54, 168, 54, 'LAND'] },
   swing: { jump: [62, 62, 88, 'BOOST'], swing: [166, 50, 68], zip: [150, 140, 56] },
   drive: { push: [62, 62, 88], brake: [166, 50, 68], rev: [150, 140, 56], use: [54, 168, 54, 'GET OUT'] },
-  race: { stride: [66, 66, 104], handoff: [150, 150, 80], brake: [186, 48, 70], rev: [54, 168, 54] },
+  race: { stride: [66, 66, 104, 'PUSH'], brake: [186, 48, 70], rev: [150, 150, 62] },
   spray: { swing: [66, 66, 104, 'SPRAY'], paint: [166, 50, 70], jump: [150, 150, 56], can: [54, 180, 60, 'DONE'] },
 };
 
@@ -494,13 +494,13 @@ export function installTouch(d: TouchDeps): TouchControls {
     mode = currentMode();
     if (mode !== laidOut) layout(mode);
     writeStick(dt);
-    // HAND-OFF follows the prompt every frame: the green third lasts a fraction of a second at speed
-    if (mode === 'race') els.get('handoff')!.dataset.st = document.getElementById('race-ho')?.dataset.st ?? '';
+    // PUSH follows the hand-off prompt every frame (lit green in the zone's green): it lasts about a second at speed
+    if (mode === 'race') { const ho = document.getElementById('race-ho'); els.get('stride')!.dataset.st = ho && !ho.hidden ? ho.dataset.st ?? '' : ''; }
     if (mode === 'spray') sprayFrame();
     const now = performance.now();
     if (now < ctxAt) return;
     ctxAt = now + 100;
-    // context: GET IN only beside a buggy; HAND-OFF lights with the prompt; STRIDE / HAND-OFF only when they count
+    // context: GET IN only beside a buggy; PUSH only when it counts
     if (mode === 'walk') {
       const near = d.buggies.buggies.length > 0 && !!d.buggies.nearest();
       const use = els.get('use')!;
@@ -508,8 +508,8 @@ export function installTouch(d: TouchDeps): TouchControls {
       if (!held.has('can')) els.get('can')!.hidden = !d.fence.near();
     } else if (mode === 'race') {
       const rc = d.race.controller, manual = rc.manualPush;
-      els.get('stride')!.classList.toggle('off', !manual || rc.phase !== 'racing');
-      els.get('handoff')!.classList.toggle('off', !manual || rc.phase !== 'racing');
+      // PUSH counts under 15 mph (the racer's own shove) or while a pusher's beat is on
+      els.get('stride')!.classList.toggle('off', rc.phase !== 'racing' || !(rc.shoveOn || (manual && rc.beatOn)));
     }
   }
 

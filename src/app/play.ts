@@ -120,7 +120,7 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
     const state = { position: body.pos, velocity: new THREE.Vector3(), speed: 0 };
     const release = () => {
       if (buggies.exitLock === raceLock && (!buggies.driving || buggies.driving === h)) buggies.exitLock = null;
-      if (!buggies.driving || buggies.driving === h) buggies.mode.pushView = 0;
+      if (!buggies.driving || buggies.driving === h) { buggies.mode.pushView = 0; buggies.mode.assist = 0; }
     };
     // the push bar's handle in the body frame (blender/vehicles/build_buggies.py build_pushbar: a post 0.24 m long
     // leaning back 18° from the shell top at 0.9 of the length, 4 cm aft; the handle across its top)
@@ -141,6 +141,8 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
       push: (n) => { body.pushForce = buggies.driving === h ? n : 0; },
       pushBar: (out) => out.copy(bar).applyQuaternion(body.quaternion).add(body.pos),
       pushView: (k) => { if (buggies.driving === h) buggies.mode.pushView = k; },
+      assist: (k) => { if (buggies.driving === h) buggies.mode.assist = k; },
+      shove: (on) => { body.racePush = on && buggies.driving === h; },
       dispose: () => { release(); h.remove(); },
     };
   };

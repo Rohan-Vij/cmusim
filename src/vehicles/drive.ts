@@ -4,7 +4,8 @@
  * heading = its yaw) and owns the camera: a low chase camera that swings around with the mouse and settles
  * back behind, pulled in by walls, or the driver's eye view through the windscreen (`view`).
  *
- * Controls: W = push (only at low speed), S / Space = brake (S then backs up once stopped, outside races), A / D = steer, Space on a tipped buggy that has
+ * Controls: W = push (only at low speed), S / Space = brake (S then backs up once stopped), A / D = steer (race mode adds
+ * its steering help: `assist`), Space on a tipped buggy that has
  * stopped stands it back up. Leaving (E) is handled by the BuggySystem's key listener, or by
  * ModeInput.interact when `interactExits` is on.
  *
@@ -55,6 +56,8 @@ export class DriveMode implements MovementMode {
   view: CameraView = 'chase';
   /** 0..1: the pushed chase framing (set every frame by race mode, eased; 0 = the normal chase camera) */
   pushView = 0;
+  /** race mode's steering help (1/m, + = right; 0 = none): added to the driver's steering, less as they steer harder */
+  assist = 0;
   /** the world the buggy steps in (the BuggySystem sets one with curbs and the other buggies); else built from the context */
   world: BuggyWorld | null = null;
   /** leave on ModeInput.interact (rising edge); the BuggySystem turns this off when its own E key listener runs */
@@ -96,6 +99,12 @@ export class DriveMode implements MovementMode {
     const inp = ctx.input;
     const world = this.world ?? contextWorld(ctx);
     this.controls.steer = clamp(inp.right, -1, 1);
+    if (this.assist) {
+      // the help as a steering angle over the lock available at this speed (physics.ts substep), the driver's own on top
+      const sp = body.spec, lock = sp.maxSteer / (1 + (body.v / sp.steerFade) ** 2);
+      const help = Math.atan(this.assist * sp.wheelbase) / lock;
+      this.controls.steer = clamp(this.controls.steer + help * (1 - Math.min(1, Math.abs(this.controls.steer))), -1, 1);
+    }
     this.controls.push = Math.max(0, inp.forward);
     this.controls.brake = Math.max(0, -inp.forward, inp.jump ? 1 : 0);
     // S also backs up once stopped (physics.ts); Space only brakes

@@ -1,4 +1,4 @@
-import type { HandoffGrade, HandoffZone } from './handoff';
+import { HANDOFF_GREEN, type HandoffGrade, type HandoffZone } from './handoff';
 import { BEAT_STEPS, isBeat, perfectFor, windowFor, type BeatGrade } from './rhythm';
 
 /**
@@ -66,13 +66,13 @@ const BEAT_PX = 112, HIT_X = 56, MARK_W = 12;
 const BEAT_W = 296, BEAT_H = 26, ZONE_W = 300, ZONE_H = 22, KEY_PX = 56;
 /** the zone bar's lead-in before the zone's first line and its run-out after the last (x the zone's length) */
 const LEAD = 0.75, TAIL = 0.08;
-/** how long the "too soon" nudge for a press before the zone shows (s) */
-const NUDGE = 0.7;
 /** how long a grade / tap flash stays lit (s) */
 const FLASH = 0.35;
 const GRADE_TEXT: Record<BeatGrade, string> = { perfect: 'PERFECT', good: 'GOOD', off: 'OFF BEAT', miss: 'MISS' };
 const GRADE_CODE: Record<BeatGrade, number> = { perfect: 1, good: 2, off: 3, miss: 4 };
 const COLOURS = ['rgba(241, 238, 232, .85)', '#ffe066', '#8be8b0', '#ff7a8a', '#ff7a8a'];
+/** the hand-off beat on the meter, the zone's green and the prompt's "now" */
+const HO_GREEN = '#4fe07f';
 
 export interface BeatView {
   /** the stride clock's steps (a footfall at each whole step) and the time (s) */
@@ -87,6 +87,8 @@ export interface BeatView {
   interval: number;
   /** the tap was on the beat (flash bright) */
   tapOnBeat: boolean;
+  /** the hand-off beat (its stride step: the first beat landing in a zone's green), drawn green and tall; null = none */
+  handoffStep: number | null;
 }
 
 export class PushHud {
@@ -119,7 +121,7 @@ export class PushHud {
     this.beat.id = 'race-beat';
     this.beat.className = 'ui-panel';
     this.beat.hidden = true;
-    this.beat.innerHTML = '<div class="rb-k"><span><kbd>W</kbd> stride</span><span class="rb-grade"></span><span class="rb-streak"></span><span class="rb-push"></span></div><canvas></canvas>';
+    this.beat.innerHTML = '<div class="rb-k"><span><kbd>W</kbd> on the beat</span><span class="rb-grade"></span><span class="rb-streak"></span><span class="rb-push"></span></div><canvas></canvas>';
     this.ho = document.createElement('div');
     this.ho.id = 'race-ho';
     this.ho.hidden = true;
@@ -204,11 +206,14 @@ export class PushHud {
       const past = k <= v.step;
       const code = this.gradeStep[k & 7] === k ? this.grades[k & 7] : 0;
       ctx.globalAlpha = past ? Math.max(0, 1 - ((v.step - k) / BEAT_STEPS) * 1.2) : Math.min(1, 1.15 - (x - HIT_X) / (BEAT_W - HIT_X));
-      ctx.fillStyle = COLOURS[code];
-      const h = 20, x0 = Math.round(x - MARK_W / 2), y0 = mid - h / 2, r = 3;
+      // the hand-off beat: green, full height, wider (tapping it on the beat hands off)
+      const ho = k === v.handoffStep && !code;
+      if (ho) ctx.globalAlpha = Math.max(ctx.globalAlpha, 0.9);
+      ctx.fillStyle = ho ? HO_GREEN : COLOURS[code];
+      const h = ho ? BEAT_H : 20, mw = ho ? MARK_W + 6 : MARK_W, x0 = Math.round(x - mw / 2), y0 = mid - h / 2, r = 3;
       ctx.beginPath();
-      ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + MARK_W, y0, x0 + MARK_W, y0 + h, r); ctx.arcTo(x0 + MARK_W, y0 + h, x0, y0 + h, r);
-      ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + MARK_W, y0, r); ctx.closePath(); ctx.fill();
+      ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + mw, y0, x0 + mw, y0 + h, r); ctx.arcTo(x0 + mw, y0 + h, x0, y0 + h, r);
+      ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + mw, y0, r); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 1;
     // the hit line: flashes on a tap (bright on the beat, red off it) and in the grade's colour
@@ -238,17 +243,17 @@ export class PushHud {
   }
 
   /**
-   * The hand-off as a quick-time prompt, from HANDOFF_PROMPT m out to the press: a key badge whose ring closes onto it
-   * at the zone's centre (the perfect spot), lit by what a press would get now, and a bar of the lead-in and the
-   * zone's sixths (early | good | perfect | perfect | good | late) with the buggy's place sliding along it. No text:
-   * the colours say when. `t` (s) times the "too soon" nudge (nudge(): the ring and badge go red for a moment).
+   * The hand-off prompt, from HANDOFF_PROMPT m out to the hand-off: the stride key's badge (the hand-off is a stride
+   * on a green beat: handoff.ts) whose ring closes onto it as the green comes, lit green while a beat there would hand
+   * off, and a bar of the lead-in and the zone (its first sixth, the green, its last sixth) with the buggy's place
+   * sliding along it. The meter marks the beat to hit (BeatView.handoffStep). No text: the colours say when.
    */
-  handoffPrompt(zone: HandoffZone, s: number, key: string, t = 0) {
+  handoffPrompt(zone: HandoffZone, s: number, key: string, _t = 0) {
     const inside = s >= zone.a;
     const u = (s - zone.a) / zone.length;
-    const st = t - this.nudgeAt < NUDGE ? 'soon' : !inside || u < 1 / 6 ? 'wait' : u <= 1 / 3 || u > 2 / 3 && u <= 5 / 6 ? 'go' : u <= 2 / 3 ? 'now' : 'late';
-    // metres to the green (the perfect third's first line), whole metres while approaching
-    const m = Math.max(0, Math.ceil(zone.a + zone.length / 3 - s));
+    const st = !inside || u < HANDOFF_GREEN[0] ? 'wait' : u <= HANDOFF_GREEN[1] ? 'now' : 'late';
+    // metres to the green, whole metres while approaching
+    const m = Math.max(0, Math.ceil(zone.a + HANDOFF_GREEN[0] * zone.length - s));
     if (this.hoMode !== (inside ? 2 : 1) || st !== this.hoSt || (st === 'wait' && m !== this.hoM)) {
       this.hoMode = inside ? 2 : 1;
       this.hoSt = st;
@@ -265,17 +270,13 @@ export class PushHud {
     this.drawRing(zone, s, st);
   }
 
-  /** the hand-off key pressed before the zone (no effect on the race): say to wait for the green */
-  nudge(t: number) { this.nudgeAt = t; this.hoSt = ''; }
-
   /** what the prompt shows: 0 nothing, 1 approaching, 2 in the zone, 3 a result */
   get handoffShown(): number { return this.ho.hidden ? 0 : this.hoMode; }
   private hoMode = 0;
   private hoM = -1;
   private hoSt = '';
-  private nudgeAt = -1e9;
 
-  /** the bar: a lead-in, then the zone's sixths (early (red) | good (amber) | perfect x2 (green) | good | late), and the buggy's marker */
+  /** the bar: a lead-in, then the zone: its first sixth (dim: strides only), the green, the last sixth (red: too late), and the buggy's marker */
   private drawZone(zone: HandoffZone, s: number) {
     const ctx = this.zoneCtx;
     if (!ctx) return;
@@ -292,8 +293,7 @@ export class PushHud {
       ctx.beginPath(); ctx.moveTo(x, H / 2 - 4); ctx.lineTo(x + 4, H / 2); ctx.lineTo(x, H / 2 + 4); ctx.closePath(); ctx.fill();
     }
     const seg = (i: number, n: number, col: string) => { ctx.fillStyle = col; ctx.fillRect(x0 + (i * zw) / 6 + 1, 6, (n * zw) / 6 - 2, H - 12); };
-    seg(0, 1, 'rgba(255, 122, 138, .6)'); seg(1, 1, 'rgba(255, 194, 77, .6)'); seg(2, 2, '#4fe07f');
-    seg(4, 1, 'rgba(255, 194, 77, .6)'); seg(5, 1, 'rgba(255, 122, 138, .6)');
+    seg(0, 1, 'rgba(241, 238, 232, .25)'); seg(1, 4, HO_GREEN); seg(5, 1, 'rgba(255, 122, 138, .6)');
     // the buggy: clamped to the bar's left end while further out
     const u = Math.max(0, Math.min(1, (s - (zone.a - LEAD * L)) / span));
     const x = pad + u * w;
@@ -313,10 +313,12 @@ export class PushHud {
     ctx.lineWidth = 2;
     ctx.strokeStyle = 'rgba(79, 224, 127, .45)';
     ctx.beginPath(); ctx.arc(c, c, r0, 0, Math.PI * 2); ctx.stroke();
-    const k = Math.max(0, Math.min(1, (zone.at - s) / (zone.length * (0.5 + LEAD))));
-    if (s > zone.at + zone.length / 6) return; // past the green: the ring has closed
+    // closes onto the key at the green's first line
+    const g0 = zone.a + HANDOFF_GREEN[0] * zone.length;
+    const k = Math.max(0, Math.min(1, (g0 - s) / (zone.length * (HANDOFF_GREEN[0] + LEAD))));
+    if (s > zone.a + HANDOFF_GREEN[1] * zone.length) return; // past the green: the ring has closed
     ctx.lineWidth = 3;
-    ctx.strokeStyle = st === 'now' ? '#4fe07f' : st === 'go' ? '#ffc24d' : st === 'late' || st === 'soon' ? '#ff7a8a' : 'rgba(241, 238, 232, .8)';
+    ctx.strokeStyle = st === 'now' ? HO_GREEN : st === 'late' ? '#ff7a8a' : 'rgba(241, 238, 232, .8)';
     ctx.beginPath(); ctx.arc(c, c, r0 + (r1 - r0) * k, 0, Math.PI * 2); ctx.stroke();
   }
 

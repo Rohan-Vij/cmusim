@@ -51,6 +51,18 @@ export const BEAT_STEPS = 3;
 /** is the stride clock's step k a beat (a footfall the racer taps)? */
 export function isBeat(k: number): boolean { return ((k % BEAT_STEPS) + BEAT_STEPS) % BEAT_STEPS === 0; }
 
+/**
+ * A tap now, against the nearest beat of a stride clock at `step` with the buggy at speed v: the signed time to that
+ * beat's footfall (s; + = the tap is after it, - = before). Used to grade a tap at once (the hand-off: handoff.ts);
+ * the rhythm meter grades the same taps a footfall later.
+ */
+export function beatOffset(step: number, v: number): number {
+  const rate = cadence(v);
+  const kb = Math.floor(step / BEAT_STEPS) * BEAT_STEPS;
+  const after = (step - kb) / rate, before = (kb + BEAT_STEPS - step) / rate;
+  return after <= before ? after : -before;
+}
+
 /** the key the racer taps on the footfalls (KeyboardEvent.code) */
 export const STRIDE_KEY = 'KeyW';
 

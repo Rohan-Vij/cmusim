@@ -149,6 +149,8 @@ export class RaceHud {
   private readonly pos: HTMLElement;
   private readonly sect: HTMLElement;
   private readonly speed: HTMLElement;
+  /** the W tag by the speed: lit while the racer's own shove works (under 15 mph) */
+  private readonly shove: HTMLElement;
   private readonly count: HTMLElement;
   private readonly splits: HTMLElement;
   private readonly lobby: HTMLElement;
@@ -160,7 +162,7 @@ export class RaceHud {
   private readonly calloutEl: HTMLElement;
   private readonly warnEl: HTMLElement;
   private toastTimer = 0;
-  private last = { timer: '', pos: '', sect: '', speed: '', count: '', nextK: '', nextV: '', warn: '' };
+  private last = { timer: '', pos: '', sect: '', speed: '', shove: '', count: '', nextK: '', nextV: '', warn: '' };
   /** when the callout on screen ends (the caller's clock, ms; -1 = none) */
   private calloutEnd = -1;
   private calloutOut = false;
@@ -189,11 +191,12 @@ export class RaceHud {
       <div class="ui-panel rh-box rh-timer"><span class="rh-k">time</span><span class="rh-v">0:00.00</span></div>
       <div class="ui-panel rh-box rh-sect"><span class="rh-k">phase<i class="rh-tag"></i></span><span class="rh-v">-</span></div>
       <div class="ui-panel rh-box rh-next"><span class="rh-k">next<b></b></span><span class="rh-v">-</span></div>
-      <div class="ui-panel rh-box rh-speed"><span class="rh-k">mph</span><span class="rh-v">0</span></div>`);
+      <div class="ui-panel rh-box rh-speed"><span class="rh-k">mph<i class="rh-tag rh-shove"></i></span><span class="rh-v">0</span></div>`);
     this.pos = this.root.querySelector('.rh-pos .rh-v')!;
     this.timer = this.root.querySelector('.rh-timer .rh-v')!;
     this.sect = this.root.querySelector('.rh-sect .rh-v')!;
     this.speed = this.root.querySelector('.rh-speed .rh-v')!;
+    this.shove = this.root.querySelector('.rh-shove')!;
     this.next = this.root.querySelector('.rh-next')!;
     this.nextK = this.next.querySelector('.rh-k b')!;
     this.tag = this.root.querySelector('.rh-sect .rh-tag')!;
@@ -309,7 +312,11 @@ export class RaceHud {
 
   /** the warning on screen, or null */
   get warning(): string | null { return this.warnEl.hidden ? null : this.warnEl.textContent; }
-  setSpeed(ms: number) { this.set('speed', this.speed, String(Math.round(Math.max(0, ms) * 2.23694))); }
+  /** speed (m/s); `shove`: the racer's W shove works at this speed (a lit W beside "mph") */
+  setSpeed(ms: number, shove = false) {
+    this.set('speed', this.speed, String(Math.round(Math.max(0, ms) * 2.23694)));
+    this.set('shove', this.shove, shove ? 'W' : '');
+  }
 
   /** big centre text: 5..1, GO, or null to hide */
   setCountdown(v: string | null) {

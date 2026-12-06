@@ -9,15 +9,17 @@ import type { Course } from './core';
  * HANDOFF_ZONE m long is centred on each boundary where one push section ends and the next begins. Either way the
  * pushers push all through the zone (physics.ts pusherOn), also where it opens a gap between the two hills.
  *
- * The next hill's pusher runs up alongside; the racer presses HANDOFF_KEY with the buggy in the zone and the
- * swap happens then (the drawn pushers follow `holder`). Graded by where in the zone (u = 0 at its first line, 1 at
- * the second):
- *  - the middle third: 'perfect', a short boost (HANDOFF.boost x the push for HANDOFF.boostS s)
- *  - the rest of the middle two thirds: 'good', the push as usual
- *  - the first or last sixth: 'early' / 'late': the new pusher isn't level yet (or has run out of room) and
- *    fumbles the bar: no push for HANDOFF.fumbleS s
- *  - leaving the zone without pressing: 'missed': the old pusher keeps the bar, tired (HANDOFF.tired x the push), to
- *    the end of the next hill, and the next hill's pusher drops away. No penalty beyond that.
+ * The next hill's pusher runs up alongside, and the hand-off is a stride: the racer's tap (W, the stride key:
+ * src/race/rhythm.ts) on a beat whose footfall lands with the buggy in the zone's green (HANDOFF_GREEN, the middle
+ * two thirds; u = 0 at the zone's first line, 1 at the second) makes the swap (the drawn pushers follow `holder`).
+ * Graded by the tap's timing on that beat (gradeBeatHandoff):
+ *  - perfect on the beat: 'perfect', a short boost (HANDOFF.boost x the push for HANDOFF.boostS s)
+ *  - on the beat: 'good', the push as usual
+ *  - an off-beat tap is only a stride (the next green beat can still make it)
+ *  - leaving the green without an on-beat tap: 'missed' (reported as the buggy leaves the zone): the old pusher keeps
+ *    the bar, tired (HANDOFF.tired x the push), to the end of the next hill, and the next hill's pusher drops away.
+ * 'early' / 'late' (a fumble: no push for HANDOFF.fumbleS s) are the old position-graded press (gradeHandoff), kept
+ * for press() without a grade.
  * The other changes stay automatic: Hill 2 lets go at the free roll, and the Hill 3 pusher picks the buggy up in the
  * rollout. Bots, the 'auto' setting and remote racers don't call hand-offs: theirs is automatic, in the middle of
  * the zone (src/race/pushers.ts ownerAt).
@@ -27,8 +29,8 @@ import type { Course } from './core';
 
 /** zone length (m): 45 ft (CMU Buggy rules, Definitions), the fallback when course.json has no `transitions` */
 export const HANDOFF_ZONE = 13.72;
-/** the hand-off key (KeyboardEvent.code): F, under the left index finger next to D (steer right) */
-export const HANDOFF_KEY = 'KeyF';
+/** the zone's green (share of its length): a beat whose footfall lands here can hand off */
+export const HANDOFF_GREEN: readonly [number, number] = [1 / 6, 5 / 6];
 /** the HUD prompt shows from this far before a zone (m) */
 export const HANDOFF_PROMPT = 45;
 
@@ -125,6 +127,21 @@ export function gradeHandoff(zone: HandoffZone, s: number): HandoffGrade | null 
   return d < 0 ? 'early' : 'late';
 }
 
+/**
+ * A stride tap as a hand-off: `sBeat` is where the buggy is at the beat's footfall (m), `offset` the tap's time from
+ * that footfall (s, rhythm.ts beatOffset), `perfect` / `window` the on-beat windows at this cadence (s, rhythm.ts
+ * perfectFor / windowFor). 'perfect' / 'good' when the footfall is in the green and the tap on the beat; null
+ * otherwise (only a stride).
+ */
+export function gradeBeatHandoff(zone: HandoffZone, sBeat: number, offset: number, perfect: number, window: number): HandoffGrade | null {
+  const u = (sBeat - zone.a) / zone.length;
+  if (u < HANDOFF_GREEN[0] || u > HANDOFF_GREEN[1]) return null;
+  const d = Math.abs(offset);
+  if (d <= perfect) return 'perfect';
+  if (d <= window) return 'good';
+  return null;
+}
+
 /** what the race does with a result: the push multiplier and how long it lasts (s; Infinity = to the hill's end) */
 export function handoffEffect(g: HandoffGrade): { mul: number; s: number } {
   if (g === 'perfect') return { mul: HANDOFF.boost, s: HANDOFF.boostS };
@@ -209,11 +226,14 @@ export class HandoffTracker {
     return { zone: z, grade: 'missed' };
   }
 
-  /** The racer pressed the hand-off key at s (m), time t (s): the event, or null outside a zone (or pressed already). */
-  press(s: number, t: number): HandoffEvent | null {
+  /**
+   * A hand-off at s (m), time t (s), graded `grade` (a stride on a green beat: gradeBeatHandoff), or by where in the
+   * zone when no grade is given: the event, or null outside a zone (or handed off already).
+   */
+  press(s: number, t: number, grade?: HandoffGrade): HandoffEvent | null {
     const z = this.inZone(s);
     if (!z) return null;
-    const g = gradeHandoff(z, s)!;
+    const g = grade ?? gradeHandoff(z, s)!;
     this.results[this.index] = g;
     this.pressed = true;
     this.carry = null;

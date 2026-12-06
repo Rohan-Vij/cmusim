@@ -5,12 +5,12 @@
 // Needs a Vite dev server on --port (it doesn't start one). Holds one render-lock slot (scripts/render-lock.mjs).
 // Bot time trials on the stand-in buggy, stepped at 1/60 s on the virtual clock, with the pushes the racer's
 // (botTimeTrial({ rhythm: 'play' }): the bot only steers):
-// 1. a scripted perfect run (W on every footfall, F in the middle of the Hill 1 -> 2 zone) beats a run with no
-//    input up Hill 1; PERFECT HAND-OFF is called, the swap happens at the press, the beat meter shows, the drawn
-//    pusher with the bar runs to the stride clock
+// 1. a scripted perfect run (W on every beat; the beat in the Hill 1 -> 2 zone's green is the hand-off) beats a run
+//    with no input up Hill 1; PERFECT HAND-OFF is called, the swap happens at that tap, the meter marks the hand-off
+//    beat, the beat meter shows, the drawn pusher with the bar runs to the stride clock
 // 2. no input: the hand-off is missed: MISSED HAND-OFF, the Hill 1 pusher keeps the bar up Hill 2 (tired) while
 //    the Hill 2 pusher drops away, and the pushers still push the buggy over the crest to the free roll
-// 3. a fumbled (early) hand-off: no push for a moment, then the new pusher's
+// 3. off-beat taps through the zone: only strides, no hand-off: missed
 // 4. 'auto' (?race-auto / setRhythm): the default effort and automatic hand-offs: the run is the same as the bot's
 // Prints a JSON report; exit 1 when a check fails.
 import { chromium } from 'playwright';
@@ -47,10 +47,10 @@ try {
     // runs end just into the free roll; Hill 2 is from the zone's end to the release (course.json sections)
     const sec = (id) => window.cmusim.race.course.data.sections.find((x) => x.id === id);
     const release = sec('hill2').to, until = Math.ceil(sec('freeroll').from) + 8;
-    /** a scripted run: `tap` = W on each footfall, `press(u)` = F at that place in each zone (null: never) */
-    const run = ({ tap, pressAt, until }) => {
-      let lastK = 0, seen = 0;
-      const out = { titles: [], beatShown: 0, promptApproach: 0, promptIn: 0, swap: null, paced: 0, pacedOk: 0, carry: [], pushOnHill2: [], fumble: null };
+    /** a scripted run: `tap` = W on each beat; `offbeat`: in a zone, tap half a beat late instead */
+    const run = ({ tap, offbeat = false, until }) => {
+      let lastK = 0, seen = 0, half = -1, before = null;
+      const out = { titles: [], beatShown: 0, promptApproach: 0, promptIn: 0, swap: null, paced: 0, pacedOk: 0, carry: [], pushOnHill2: [], hoBeat: 0 };
       const res = rc.botTimeTrial({
         rhythm: 'play', until,
         onStep: (c) => {
@@ -60,19 +60,21 @@ try {
           const sh = c.hud.push.handoffShown;
           if (sh === 1) out.promptApproach++;
           if (sh === 2) out.promptIn++;
-          // W on the footfall just landed (a frame late at most: well inside 'perfect')
+          // the meter marks the hand-off beat
+          if (c.beatView.handoffStep != null) out.hoBeat++;
+          // W on the beat just landed (a frame late at most: well inside 'perfect'), or half a beat late in a zone
           const k = Math.floor(c.stride.step);
-          if (tap && k !== lastK && k % 3 === 0) c.strideTap(); // the beats: every third footfall
+          const inZone = !!c.handoffs.inZone(c.s) || (c.s >= z1.a - 2 && c.s <= z1.b);
+          if (!before && c.s >= z1.a - 1) before = c.crew.debug.find((p) => p.mode === 'push')?.hill ?? null;
+          const was = c.handoffs.results[0];
+          if (tap && k !== lastK && k % 3 === 0) { if (offbeat && inZone) half = k + 1.5; else c.strideTap(); } // the beats: every third footfall
+          if (half > 0 && c.stride.step >= half) { half = -1; c.strideTap(); }
           lastK = k;
-          // F at u of the zone the buggy is in
-          const z = c.handoffs.inZone(c.s);
-          if (z && pressAt != null && (c.s - z.a) / z.length >= pressAt) {
-            const before = c.crew.debug.find((p) => p.mode === 'push')?.hill ?? null;
-            c.handoffPress();
+          // the swap: the frame the first zone's result appears
+          if (was == null && c.handoffs.results[0] != null && c.handoffs.results[0] !== 'missed' && !out.swap) {
             c.update(0); // (the crew follows on the next update: no time passes)
             const after = c.crew.debug.find((p) => p.mode === 'push' || p.mode === 'attach');
-            if (z === z1 && !out.swap) out.swap = { s: Math.round(c.s * 10) / 10, before, after: after?.hill ?? null, mode: after?.mode ?? null };
-            if (c.handoffs.fumbling(c.clock() / 1000)) out.fumble = { mul: c.handoffs.mul(c.clock() / 1000) };
+            out.swap = { s: Math.round(c.s * 10) / 10, u: Math.round(((c.s - z1.a) / z1.length) * 100) / 100, before, after: after?.hill ?? null, mode: after?.mode ?? null };
           }
           // the pusher with the bar runs to the stride clock
           const bar = c.crew.debug.find((p) => p.mode === 'push');
@@ -88,26 +90,27 @@ try {
       return {
         hill1: Math.round(split('hill2') - split('start')) / 1000, s: res.s, handoffs: res.handoffs, rhythm: res.rhythm,
         titles: out.titles, beatShown: out.beatShown, promptApproach: out.promptApproach, promptIn: out.promptIn, swap: out.swap,
-        paced: out.paced, pacedOk: out.pacedOk, fumble: out.fumble,
+        paced: out.paced, pacedOk: out.pacedOk, hoBeat: out.hoBeat,
         carry: [...new Set(out.carry)], pushOnHill2: [...new Set(out.pushOnHill2)], freeroll: res.phases.some((p) => p.id === 'freeroll'),
       };
     };
-    const perfect = run({ tap: true, pressAt: 0.5, until });
-    const none = run({ tap: false, pressAt: null, until });
-    const early = run({ tap: true, pressAt: 0.02, until: Math.ceil(z1.b) + 17 });
+    const perfect = run({ tap: true, until });
+    const none = run({ tap: false, until });
+    const offbeat = run({ tap: true, offbeat: true, until: Math.ceil(z1.b) + 17 });
     // 'auto': the bot's run, as before
     rc.setRhythm('auto');
     const auto = rc.botTimeTrial({ until });
     rc.setRhythm('play');
     const split = (r, id) => r.localSplits.find((x) => x.id === id)?.ms;
-    return { perfect, none, early, auto: { hill1: Math.round(split(auto, 'hill2') - split(auto, 'start')) / 1000, handoffs: auto.handoffs, effort: auto.rhythm.effort } };
+    return { perfect, none, offbeat, auto: { hill1: Math.round(split(auto, 'hill2') - split(auto, 'start')) / 1000, handoffs: auto.handoffs, effort: auto.rhythm.effort } };
   });
-  const { perfect, none, early, auto } = runs;
+  const { perfect, none, offbeat, auto } = runs;
   check('perfect run: every footfall perfect, the hand-off perfect', perfect.rhythm.perfects > 20 && perfect.rhythm.misses === 0 && perfect.rhythm.offs === 0 && perfect.handoffs[0].grade === 'perfect',
     { rhythm: perfect.rhythm, handoffs: perfect.handoffs });
   check('perfect run beats no input up Hill 1', perfect.hill1 > 0 && perfect.hill1 < none.hill1 - 0.5, { perfect: perfect.hill1, none: none.hill1, auto: auto.hill1 });
   check('perfect run: PERFECT HAND-OFF called', perfect.titles.includes('PERFECT HAND-OFF') && !perfect.titles.includes('MISSED HAND-OFF'), { titles: perfect.titles });
-  check('perfect run: the swap happens at the press', perfect.swap && perfect.swap.before === 'hill1' && perfect.swap.after === 'hill2', { swap: perfect.swap });
+  check('perfect run: the swap happens at the green beat tap', perfect.swap && perfect.swap.before === 'hill1' && perfect.swap.after === 'hill2' && perfect.swap.u >= 0.1 && perfect.swap.u <= 0.9, { swap: perfect.swap });
+  check('perfect run: the meter marks the hand-off beat', perfect.hoBeat > 20, { hoBeat: perfect.hoBeat });
   check('perfect run: the beat meter and the hand-off prompt show', perfect.beatShown > 300 && perfect.promptApproach > 60 && perfect.promptIn > 5,
     { beatShown: perfect.beatShown, promptApproach: perfect.promptApproach, promptIn: perfect.promptIn });
   check('the pusher with the bar runs to the stride clock', perfect.paced > 300 && perfect.pacedOk === perfect.paced, { paced: perfect.paced, ok: perfect.pacedOk });
@@ -115,7 +118,7 @@ try {
   check('no input: the Hill 1 pusher carries on up Hill 2, tired, to the free roll', JSON.stringify(none.carry) === '["hill1"]' && none.pushOnHill2.every((m) => m > 0 && m < 1) && none.freeroll,
     { carry: none.carry, mul: none.pushOnHill2, freeroll: none.freeroll, s: none.s });
   check('no input: the push falls to the floor', none.rhythm.effort < 0.65 && none.rhythm.misses > 20, { rhythm: none.rhythm });
-  check('early press: a fumble (no push for a moment)', early.handoffs[0].grade === 'early' && early.fumble && early.fumble.mul === 0, { handoffs: early.handoffs, fumble: early.fumble });
+  check('off-beat taps through the zone: only strides, the hand-off missed', offbeat.handoffs[0].grade === 'missed' && offbeat.titles.includes('MISSED HAND-OFF'), { handoffs: offbeat.handoffs, titles: offbeat.titles });
   check('auto: default effort, no hand-off grades, between the two', auto.effort === 1 && auto.handoffs.every((h) => h.grade === null) && auto.hill1 > perfect.hill1 && auto.hill1 < none.hill1, auto);
   check('no page errors', errors.length === 0, { errors: errors.slice(0, 5) });
 } catch (e) {
