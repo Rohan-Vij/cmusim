@@ -6,7 +6,7 @@
     "date": "2026-10-17",
     "season": "autumn",
     "weather": "clear",
-    "quality": "ultra",
+    "quality": "cinema",
     "ssaa": 1.5,
     "fov": 45,
     "clearance": 0.6,
@@ -1099,7 +1099,7 @@
           },
           {
             "t": 0.2,
-            "pos": [-128.0, -350.39, 1.15],
+            "pos": [-128, -350.39, 1.15],
             "heading": 69,
             "pitch": 19,
             "fov": 53
@@ -1322,25 +1322,546 @@
           }
         ]
       }
+    },
+    {
+      "id": "sc-phipps",
+      "title": "Showcase: Phipps Conservatory",
+      "note": "Dusk push up the front walk of Phipps Conservatory towards the lit glass Palm Court dome (hero phipps_conservatory, front-lawn viewpoint).",
+      "duration": 2.2,
+      "time": {
+        "start": "sunset+22",
+        "end": "sunset+23"
+      },
+      "weather": "clear",
+      "fade": {
+        "in": 0.6
+      },
+      "camera": {
+        "ease": "outSine",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-138.51, -624.15, 1.5],
+            "heading": 227,
+            "pitch": 9,
+            "fov": 50
+          },
+          {
+            "t": 2.2,
+            "pos": [-144.36, -629.61, 1.9],
+            "heading": 227,
+            "pitch": 9,
+            "fov": 46
+          }
+        ]
+      },
+      "dof": false
+    },
+    {
+      "id": "sc-cfa",
+      "title": "Showcase: College of Fine Arts in the snow",
+      "note": "Push in on the west front of the College of Fine Arts in falling snow: the entrance niches and the inscribed frieze (hero cfa).",
+      "duration": 2,
+      "time": {
+        "start": "10:30",
+        "end": "10:31"
+      },
+      "weather": "snow",
+      "camera": {
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [174, -371, 1.6],
+            "look": [196, -375.5, 8],
+            "fov": 46
+          },
+          {
+            "t": 2,
+            "pos": [180, -372, 1.8],
+            "look": [196, -375.5, 10],
+            "fov": 40
+          }
+        ]
+      },
+      "dof": false,
+      "season": "winter"
+    },
+    {
+      "id": "sc-mellon",
+      "title": "Showcase: Mellon Institute colonnade",
+      "note": "Tracking east along Fifth Ave under the Mellon Institute colonnade, tilted up at the Ionic capitals; a June evening so the low north-west sun rakes the north front (hero mellon_institute).",
+      "duration": 2.4,
+      "date": "2026-06-20",
+      "time": {
+        "start": "sunset-75",
+        "end": "sunset-74"
+      },
+      "weather": "clear",
+      "camera": {
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-492, 186, 1.6],
+            "look": [-472, 172, 15],
+            "fov": 42
+          },
+          {
+            "t": 2.4,
+            "pos": [-481, 186, 1.6],
+            "look": [-461, 172, 15],
+            "fov": 42
+          }
+        ]
+      },
+      "dof": false
+    },
+    {
+      "id": "sc-cmp-hamerschlag",
+      "title": "Showcase: Hamerschlag Hall vs Street View",
+      "note": "Hamerschlag Hall from the lawn on its north side, the rotunda beyond. Locked off on the Google Street View panorama (position, heading and pitch from the pano URL; Street View \"80y\" matches a vertical fov of 80). The left half is replaced by the Street View frame when the video is composited (scratch, never in the repo); the right half stays the sim.",
+      "duration": 2.4,
+      "time": "12:00",
+      "weather": "overcast",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-72.28, -273.99, 2.2],
+            "heading": 245,
+            "pitch": 12,
+            "fov": 80
+          },
+          {
+            "t": 2.4,
+            "pos": [-72.28, -273.99, 2.2],
+            "heading": 245,
+            "pitch": 12,
+            "fov": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "sc-cmp-hunt",
+      "title": "Showcase: Hunt Library vs Street View",
+      "note": "Hunt Library from Frew St. Locked off on the Google Street View panorama (position, heading and pitch from the pano URL; Street View \"80y\" matches a vertical fov of 80). The left half is replaced by the Street View frame when the video is composited (scratch, never in the repo); the right half stays the sim.",
+      "duration": 2.4,
+      "time": "14:30",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [101.3, -452, 2.6],
+            "heading": 82,
+            "pitch": 10,
+            "fov": 80
+          },
+          {
+            "t": 2.4,
+            "pos": [101.3, -452, 2.6],
+            "heading": 82,
+            "pitch": 10,
+            "fov": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "sc-cmp-tepper",
+      "title": "Showcase: Tepper Quad on Forbes vs Street View",
+      "note": "The Tepper Building on Forbes Ave, the curtain wall catching the morning sun (a glint at 09:45). Locked off on the Google Street View panorama (position, heading and pitch from the pano URL; Street View \"80y\" matches a vertical fov of 80). The left half is replaced by the Street View frame when the video is composited (scratch, never in the repo); the right half stays the sim.",
+      "duration": 2.4,
+      "time": "09:45",
+      "weather": "clear",
+      "dof": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-6.5, -55, 2.6],
+            "heading": 8,
+            "pitch": 8,
+            "fov": 80
+          },
+          {
+            "t": 2.4,
+            "pos": [-6.5, -55, 2.6],
+            "heading": 8,
+            "pitch": 8,
+            "fov": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "sc-wtts",
+      "title": "Showcase: Walking to the Sky",
+      "note": "Walking to the Sky from the UC side of the Cut: the walkers on the lawn at the base, then a tilt up the pole to the figures at the top against the sky (hero walking_to_the_sky, cut-east viewpoint).",
+      "duration": 3,
+      "time": {
+        "start": "sunset-25",
+        "end": "sunset-24"
+      },
+      "weather": "partly_cloudy",
+      "camera": {
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [234, -86, 1.5],
+            "look": [222, -91, 4],
+            "fov": 52
+          },
+          {
+            "t": 3,
+            "pos": [233, -87, 2.5],
+            "look": {
+              "x": 222.2,
+              "y": -97,
+              "z": 33
+            },
+            "fov": 46
+          }
+        ]
+      },
+      "bloom": {
+        "strength": 0.4
+      },
+      "dof": false
+    },
+    {
+      "id": "sc-wx-clear",
+      "title": "Showcase: live weather, clear",
+      "note": "Live weather: the same slow dolly west down the Mall towards Hamerschlag Hall, cut into clear, rain and fog (one third of the path each), two students crossing.",
+      "duration": 1.4,
+      "time": "10:30",
+      "weather": "clear",
+      "camera": {
+        "timing": "keys",
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [128, -322, 1.7],
+            "look": [-60, -302, 9],
+            "fov": 44
+          },
+          {
+            "t": 1.4,
+            "pos": [124, -322, 1.7],
+            "look": [-60, -302, 9],
+            "fov": 44
+          }
+        ]
+      },
+      "dof": false,
+      "actors": [
+        {
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[100, -336], [101, -306]],
+          "speed": 1.3,
+          "offset": 4,
+          "costume": "s1h3"
+        },
+        {
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[92, -306], [91, -336]],
+          "speed": 1.2,
+          "offset": 6,
+          "costume": "s3h1"
+        }
+      ]
+    },
+    {
+      "id": "sc-wx-rain",
+      "title": "Showcase: live weather, rain",
+      "note": "Live weather: the same slow dolly west down the Mall towards Hamerschlag Hall, cut into clear, rain and fog (one third of the path each), two students crossing.",
+      "duration": 1.4,
+      "time": "13:00",
+      "weather": "rain",
+      "camera": {
+        "timing": "keys",
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [124, -322, 1.7],
+            "look": [-60, -302, 9],
+            "fov": 44
+          },
+          {
+            "t": 1.4,
+            "pos": [120, -322, 1.7],
+            "look": [-60, -302, 9],
+            "fov": 44
+          }
+        ]
+      },
+      "dof": false,
+      "actors": [
+        {
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[100, -336], [101, -306]],
+          "speed": 1.3,
+          "offset": 5.82,
+          "costume": "s1h3"
+        },
+        {
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[92, -306], [91, -336]],
+          "speed": 1.2,
+          "offset": 7.68,
+          "costume": "s3h1"
+        }
+      ]
+    },
+    {
+      "id": "sc-wx-fog",
+      "title": "Showcase: live weather, fog",
+      "note": "Live weather: the same slow dolly west down the Mall towards Hamerschlag Hall, cut into clear, rain and fog (one third of the path each), two students crossing.",
+      "duration": 1.4,
+      "time": "08:30",
+      "weather": "fog",
+      "camera": {
+        "timing": "keys",
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [120, -322, 1.7],
+            "look": [-60, -302, 9],
+            "fov": 44
+          },
+          {
+            "t": 1.4,
+            "pos": [116, -322, 1.7],
+            "look": [-60, -302, 9],
+            "fov": 44
+          }
+        ]
+      },
+      "dof": false,
+      "actors": [
+        {
+          "id": "w1",
+          "kind": "avatar",
+          "path": [[100, -336], [101, -306]],
+          "speed": 1.3,
+          "offset": 7.64,
+          "costume": "s1h3"
+        },
+        {
+          "id": "w2",
+          "kind": "avatar",
+          "path": [[92, -306], [91, -336]],
+          "speed": 1.2,
+          "offset": 9.36,
+          "costume": "s3h1"
+        }
+      ]
+    },
+    {
+      "id": "sc-buggies-schenley",
+      "title": "Showcase: buggies down Schenley Drive",
+      "note": "A copy of buggies-schenley with the showcase caption.",
+      "duration": 6,
+      "time": {
+        "start": "sunset-40",
+        "end": "sunset-39"
+      },
+      "camera": {
+        "timing": "keys",
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-99.9, -627.2, 4.5],
+            "look": [-107, -604.1, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 1,
+            "pos": [-104.1, -612.8, 4.5],
+            "look": [-106.4, -589.3, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 2,
+            "pos": [-106.9, -598.2, 4.5],
+            "look": [-108.3, -574.5, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 3,
+            "pos": [-105.6, -583.3, 4.5],
+            "look": [-112.5, -560.1, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 4,
+            "pos": [-109.1, -568.8, 4.5],
+            "look": [-117.9, -546.2, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 5,
+            "pos": [-113.4, -554.4, 4.5],
+            "look": [-125.8, -533.6, 0.4],
+            "fov": 40
+          },
+          {
+            "t": 6,
+            "pos": [-119.9, -540.9, 4.5],
+            "look": [-137.5, -524.1, 0.4],
+            "fov": 40
+          }
+        ],
+        "shake": {
+          "amp": 0.03,
+          "freq": 0.7
+        }
+      },
+      "track": {
+        "actor": "buggy-a",
+        "weight": 0.35,
+        "lead": 0.3,
+        "offset": [0, 0, 0.3]
+      },
+      "actors": [
+        {
+          "id": "buggy-a",
+          "kind": "buggy",
+          "path": [[-94.5, -645.2], [-96.5, -639.5], [-98.5, -633.9], [-100.4, -628.2], [-102.3, -622.5], [-103.9, -616.7], [-105.4, -610.9], [-106.8, -605], [-107.8, -599.1], [-107.1, -593.1], [-106, -587.3], [-106.6, -581.4], [-108, -575.6], [-109.6, -569.8], [-111.3, -564], [-113, -558.3], [-114.8, -552.6], [-117.3, -547.2], [-120.2, -541.9], [-123.1, -536.7], [-127, -532.2], [-131.7, -528.6], [-136.5, -524.9], [-141.2, -521.2], [-146.1, -517.7], [-151, -514.2], [-155.9, -510.7], [-160.8, -507.3], [-165.7, -503.9]],
+          "speed": 15,
+          "offset": 34,
+          "color": "#c41230"
+        },
+        {
+          "id": "buggy-b",
+          "kind": "buggy",
+          "path": [[-92.9, -644.6], [-94.9, -639], [-96.9, -633.3], [-98.8, -627.7], [-100.6, -622], [-102.3, -616.3], [-103.7, -610.5], [-105.1, -604.7], [-106.1, -599], [-105.5, -593.5], [-104.3, -587.4], [-104.9, -581], [-106.3, -575.1], [-107.9, -569.3], [-109.7, -563.5], [-111.4, -557.8], [-113.2, -552], [-115.9, -546.4], [-118.7, -541.1], [-121.7, -535.8], [-125.9, -530.9], [-130.7, -527.2], [-135.5, -523.5], [-140.2, -519.9], [-145.1, -516.3], [-150, -512.8], [-154.9, -509.4], [-159.8, -505.9], [-164.8, -502.5]],
+          "speed": 15,
+          "offset": 41,
+          "color": "#1d4f91"
+        }
+      ],
+      "dof": false
+    },
+    {
+      "id": "sc-buggies-chute",
+      "title": "Showcase: buggies through the Chute",
+      "note": "A copy of buggies-chute with the showcase caption held over the cut.",
+      "duration": 5.5,
+      "time": {
+        "start": "sunset-38",
+        "end": "sunset-37"
+      },
+      "camera": {
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [-233, -474, 9],
+            "look": [-185, -492, 0.5],
+            "fov": 34
+          },
+          {
+            "t": 5.5,
+            "pos": [-231.5, -471, 9.3],
+            "look": [-212, -464, 0.5],
+            "fov": 36
+          }
+        ],
+        "shake": {
+          "amp": 0.025,
+          "freq": 1.3
+        }
+      },
+      "track": {
+        "actor": "buggy-a",
+        "weight": 0.95,
+        "lead": 0.25,
+        "offset": [0, 0, 0.3]
+      },
+      "actors": [
+        {
+          "id": "buggy-a",
+          "kind": "buggy",
+          "path": [[-154.7, -512.5], [-156.3, -511.4], [-158, -510.3], [-159.6, -509.1], [-161.2, -508], [-162.9, -506.9], [-164.5, -505.7], [-166.2, -504.6], [-167.8, -503.4], [-169.5, -502.3], [-171.1, -501.2], [-172.8, -500.1], [-174.4, -498.9], [-176.1, -497.8], [-177.8, -496.7], [-179.4, -495.6], [-181.1, -494.5], [-182.7, -493.3], [-184.4, -492.2], [-186, -491.1], [-187.7, -490], [-189.3, -488.9], [-191, -487.7], [-192.7, -486.6], [-194.3, -485.5], [-196, -484.4], [-197.6, -483.3], [-199.3, -482.2], [-201, -481.1], [-202.6, -480], [-204.3, -478.9], [-206, -477.9], [-207.8, -476.8], [-209.4, -475.5], [-211, -474.1], [-212.3, -472.4], [-213.5, -470.7], [-214.4, -468.8], [-215.2, -466.8], [-215.7, -464.8], [-216, -462.7], [-216, -460.6], [-215.9, -458.5], [-215.5, -456.4], [-214.8, -454.4], [-214, -452.5], [-212.9, -450.6], [-211.6, -449], [-210.2, -447.4], [-208.9, -446], [-207.5, -444.5], [-206.1, -443.1], [-204.7, -441.7], [-203.3, -440.2], [-201.9, -438.8], [-200.5, -437.3], [-199.1, -435.9], [-197.8, -434.5], [-196.4, -433], [-195, -431.6], [-193.6, -430.1], [-192.2, -428.7], [-190.8, -427.3], [-189.4, -425.8], [-188, -424.4], [-186.6, -422.9], [-185.3, -421.5], [-183.9, -420.1], [-182.5, -418.6], [-181.1, -417.2], [-179.7, -415.8], [-178.3, -414.3], [-176.9, -412.9], [-175.5, -411.5], [-174.1, -410.1], [-172.6, -408.6], [-171.2, -407.2], [-169.8, -405.8], [-168.4, -404.4], [-166.9, -403], [-165.5, -401.6], [-164, -400.2], [-162.6, -398.9], [-161, -397.6], [-159.5, -396.3], [-157.9, -395], [-156.4, -393.7], [-154.8, -392.4], [-153, -391.3], [-151.1, -390.3], [-149.2, -389.6], [-147.1, -389.1]],
+          "speed": 11,
+          "offset": 15,
+          "color": "#c41230"
+        },
+        {
+          "id": "buggy-b",
+          "kind": "buggy",
+          "path": [[-154.7, -512.5], [-156.3, -511.4], [-158, -510.3], [-159.6, -509.1], [-161.2, -508], [-162.9, -506.9], [-164.5, -505.7], [-166.2, -504.6], [-167.8, -503.4], [-169.5, -502.3], [-171.1, -501.2], [-172.8, -500.1], [-174.4, -498.9], [-176.1, -497.8], [-177.8, -496.7], [-179.4, -495.6], [-181.1, -494.5], [-182.7, -493.3], [-184.4, -492.2], [-186, -491.1], [-187.7, -490], [-189.3, -488.9], [-191, -487.7], [-192.7, -486.6], [-194.3, -485.5], [-196, -484.4], [-197.6, -483.3], [-199.3, -482.2], [-201, -481.1], [-202.6, -480], [-204.3, -478.9], [-206, -477.9], [-207.8, -476.8], [-209.4, -475.5], [-211, -474.1], [-212.3, -472.4], [-213.5, -470.7], [-214.4, -468.8], [-215.2, -466.8], [-215.7, -464.8], [-216, -462.7], [-216, -460.6], [-215.9, -458.5], [-215.5, -456.4], [-214.8, -454.4], [-214, -452.5], [-212.9, -450.6], [-211.6, -449], [-210.2, -447.4], [-208.9, -446], [-207.5, -444.5], [-206.1, -443.1], [-204.7, -441.7], [-203.3, -440.2], [-201.9, -438.8], [-200.5, -437.3], [-199.1, -435.9], [-197.8, -434.5], [-196.4, -433], [-195, -431.6], [-193.6, -430.1], [-192.2, -428.7], [-190.8, -427.3], [-189.4, -425.8], [-188, -424.4], [-186.6, -422.9], [-185.3, -421.5], [-183.9, -420.1], [-182.5, -418.6], [-181.1, -417.2], [-179.7, -415.8], [-178.3, -414.3], [-176.9, -412.9], [-175.5, -411.5], [-174.1, -410.1], [-172.6, -408.6], [-171.2, -407.2], [-169.8, -405.8], [-168.4, -404.4], [-166.9, -403], [-165.5, -401.6], [-164, -400.2], [-162.6, -398.9], [-161, -397.6], [-159.5, -396.3], [-157.9, -395], [-156.4, -393.7], [-154.8, -392.4], [-153, -391.3], [-151.1, -390.3], [-149.2, -389.6], [-147.1, -389.1]],
+          "speed": 11,
+          "offset": 5.5,
+          "color": "#1d4f91"
+        }
+      ],
+      "dof": {
+        "focus": "actor:buggy-a",
+        "aperture": 0.9,
+        "maxBlur": 8
+      }
+    },
+    {
+      "id": "sc-end",
+      "title": "Showcase: dusk aerial",
+      "note": "The dusk aerial over the lit campus, fading out. No text.",
+      "duration": 3.5,
+      "time": {
+        "start": "sunset+26",
+        "end": "sunset+32"
+      },
+      "dof": false,
+      "fade": {
+        "out": 1
+      },
+      "camera": {
+        "timing": "constant",
+        "ease": "inOutSine",
+        "keys": [
+          {
+            "pos": [470, -330, 190],
+            "look": [100, -160, 0],
+            "fov": 48
+          },
+          {
+            "pos": [450, -250, 185],
+            "look": [90, -170, 0],
+            "fov": 48
+          },
+          {
+            "pos": [420, -170, 180],
+            "look": [80, -185, 0],
+            "fov": 47
+          }
+        ]
+      },
+      "bloom": {
+        "strength": 0.35,
+        "threshold": 0.95
+      },
+      "exposure": 1.25
     }
   ],
   "cuts": {
     "main": {
       "size": [1920, 1080],
       "letterbox": 2,
-      "shots": [
-        "dawn-aerial",
-        "mall-hamerschlag",
-        "hunt-banners",
-        "swing-cut",
-        "buggies-schenley",
-        "buggies-chute",
-        "fence-paint",
-        "cut-golden",
-        "tepper-sunset",
-        "dusk-aerial",
-        "title"
-      ]
+      "shots": ["dawn-aerial", "mall-hamerschlag", "hunt-banners", "swing-cut", "buggies-schenley", "buggies-chute", "fence-paint", "cut-golden", "tepper-sunset", "dusk-aerial", "title"]
     },
     "vertical": {
       "size": [1080, 1920],
@@ -1416,6 +1937,33 @@
           "id": "dusk-title",
           "trim": [0, 8.1]
         }
+      ]
+    },
+    "showcase30": {
+      "_doc": "A 30 s showcase with no text: the most impressive hand-built heroes in varied light and weather (Phipps at dusk, CFA in snow, the Mellon Institute colonnade on a June evening), three side-by-sides (Hamerschlag, Hunt, Tepper) against Google Street View (sc-cmp-*: the left half is composited from the Street View frame outside the repo, with Google's attribution kept), Walking to the Sky, live weather (clear, rain, fog), the buggy race and a dusk aerial. No labels, no music.",
+      "size": [1920, 1080],
+      "letterbox": 2,
+      "labels": false,
+      "shots": [
+        "sc-phipps",
+        "sc-cfa",
+        "sc-mellon",
+        "sc-cmp-hamerschlag",
+        "sc-cmp-hunt",
+        "sc-cmp-tepper",
+        "sc-wtts",
+        "sc-wx-clear",
+        "sc-wx-rain",
+        "sc-wx-fog",
+        {
+          "id": "sc-buggies-schenley",
+          "trim": [0, 2.8]
+        },
+        {
+          "id": "sc-buggies-chute",
+          "trim": [2.8, 5.5]
+        },
+        "sc-end"
       ]
     }
   }

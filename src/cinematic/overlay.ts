@@ -56,7 +56,8 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, w: number, h: number,
 
 function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number, k: number, bar: number, s: OverlayState) {
   const c = s.shot.caption!;
-  const a = smooth(c.at[0], c.at[0] + 0.6, s.local) * (1 - smooth(c.at[1] - 0.6, c.at[1], s.local));
+  const fin = (t0: number, t1: number) => (t1 > t0 ? smooth(t0, t1, s.local) : s.local >= t0 ? 1 : 0);
+  const a = fin(c.at[0], c.at[0] + c.fade[0]) * (1 - fin(c.at[1] - c.fade[1], c.at[1]));
   if (a <= 0.001) return;
   const x = Math.round(w * 0.06), y = h - bar - Math.round(70 * k);
   ctx.save();
@@ -68,8 +69,8 @@ function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number, k: num
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
   ctx.shadowBlur = 10 * k;
   ctx.fillStyle = '#fff';
-  // types on over 0.7 s, like the loader's log lines
-  const n = Math.ceil(c.text.length * smooth(c.at[0], c.at[0] + 0.7, s.local));
+  // types on over c.type s (0.7 by default), like the loader's log lines
+  const n = Math.ceil(c.text.length * fin(c.at[0], c.at[0] + c.type));
   ctx.fillText(c.text.slice(0, n), x + 18 * k, y - 8 * k);
   if (c.sub) {
     ctx.font = `${Math.round(26 * k)}px ${FONT}`;

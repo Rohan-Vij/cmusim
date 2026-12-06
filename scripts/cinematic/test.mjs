@@ -239,7 +239,7 @@ try {
   });
 
   console.log('timeline (determinism)');
-  for (const cutName of ['main', 'vertical', 'launch30']) {
+  for (const cutName of ['main', 'vertical', 'launch30', 'showcase30']) {
     await test(`${cutName}: frame count, entry boundaries`, () => {
       const cut = T.buildCut(list, cutName);
       assert.equal(cut.frames, Math.round(cut.duration * cut.fps));

@@ -224,6 +224,42 @@ with `scripts/cinematic/assemble.mjs` (below). The string lights no longer flare
 brightness for sub-pixel bulbs fades out between 150 and 300 m (`src/landscape/trees.ts`), which fixed the white
 starbursts on the Cut in the dusk aerial.
 
+### The showcase cut (`cuts.showcase30`, 30.0 s, no text)
+
+A tour of the sim's details rather than a launch: no captions, no title card, letterboxed 2:1, rendered on the
+`cinema` tier (now the default `quality` in shots.json; volumetric clouds, the reflection probe, coated glass, 8
+sub-frames a frame). Each building is shot in its best light, in a different weather:
+
+| Entry | |
+|---|---|
+| **sc-phipps** | Phipps Conservatory just after sunset, glass lit, fading in |
+| **sc-cfa** | the CFA frieze in snow |
+| **sc-mellon** | the Mellon Institute colonnade in low June sun |
+| **sc-cmp-hamerschlag / hunt / tepper** | side-by-sides against Google Street View (below): Hamerschlag overcast, Hunt in afternoon sun, Tepper at 09:45 for the morning glint off its curtain wall |
+| **sc-wtts** | Walking to the Sky at sunset, tilting up the pole |
+| **sc-wx-clear / rain / fog** | one continuous dolly across the quad while the live weather goes clear, rain, fog |
+| **sc-buggies-schenley**, **sc-buggies-chute** | the buggy race |
+| **sc-end** | the dusk aerial, fading out |
+
+The comparison shots are static cameras at the Street View pano's position, heading and pitch (pitch = the URL's
+`t` − 90), with a vertical fov of 80 to match the URL's `80y`. Open a pano with
+`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=<lat>,<lon>&heading=<h>&pitch=<p>&fov=80`, read the
+resolved `@lat,lon,…,80y,<h>h,<t>t`, and convert with `cd pipeline && uv run python landscape_context.py geo ll2xy`.
+Pano positions can be a few metres off (Tepper's camera is offset to put the street tree in the same place).
+
+Render, composite, encode:
+
+```
+node scripts/cinematic/capture.mjs --serve preview --port 4173 --gpu --cut showcase30 --jpeg 95 --out scripts/cinematic/out/showcase30-cinema
+node scripts/cinematic/sidebyside.mjs scripts/cinematic/out/showcase30-cinema <out dir> <street view dir>
+node scripts/cinematic/encode.mjs <out dir> --share 25
+```
+
+The capture takes about 65 minutes on the 4750U (run it in chunks with `--from/--to --resume`). `sidebyside.mjs`
+puts the Street View screenshot (1920×1080 PNGs named `hamerschlag.png`, `hunt.png`, `tepper.png`, kept outside the
+repo) on the left and the sim on the right, both the centre half of the frame with the same slow 4% push, and keeps
+Google's "Google Maps" logo from the screenshot on the Street View half.
+
 ## Render
 
 Headless runs (SwiftShader) are for checking logic and framing only.

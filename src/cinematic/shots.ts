@@ -99,8 +99,9 @@ export interface ShotJson {
   grade?: { saturation?: number; contrast?: number; vignette?: number };
   /** fade from / to black (seconds) */
   fade?: { in?: number; out?: number };
-  /** lower-third caption: [start, end] seconds of the shot */
-  caption?: { text: string; sub?: string; at?: number[] };
+  /** lower-third caption: [start, end] seconds of the shot; fade [in, out] seconds (default 0.6, 0.6) and type
+   *  (seconds to type the line on, default 0.7): 0 holds a caption over a cut from the shot before */
+  caption?: { text: string; sub?: string; at?: number[]; fade?: number[]; type?: number };
   /**
    * kind 'title': the card. `at`: seconds into the cut entry before the card starts (the scene plays clean until
    * then); `dim`: how dark the card's background gets over the scene (0..1, default 0.9); `delay`: seconds from the
@@ -212,7 +213,7 @@ export interface Shot {
   exposure: number;
   grade: { saturation: number; contrast: number; vignette: number };
   fade: { in: number; out: number };
-  caption: { text: string; sub: string; at: [number, number] } | null;
+  caption: { text: string; sub: string; at: [number, number]; fade: [number, number]; type: number } | null;
   card: { text: string; sub: string; background: 'scene' | 'black'; type: number; at: number; dim: number; delay: number; credit: string } | null;
   actors: Actor[];
   placeholder: string | null;
@@ -380,7 +381,10 @@ function resolveShot(j: ShotJson, index: number, list: ShotListJson, r: Resolver
     exposure: j.exposure ?? 1,
     grade: { saturation: j.grade?.saturation ?? 0, contrast: j.grade?.contrast ?? 0, vignette: j.grade?.vignette ?? 0 },
     fade,
-    caption: j.caption?.text ? { text: j.caption.text, sub: j.caption.sub ?? '', at: [j.caption.at?.[0] ?? 0.6, j.caption.at?.[1] ?? j.duration - 0.6] } : null,
+    caption: j.caption?.text ? {
+      text: j.caption.text, sub: j.caption.sub ?? '', at: [j.caption.at?.[0] ?? 0.6, j.caption.at?.[1] ?? j.duration - 0.6],
+      fade: [j.caption.fade?.[0] ?? 0.6, j.caption.fade?.[1] ?? 0.6], type: j.caption.type ?? 0.7,
+    } : null,
     card: kind === 'title' && j.card ? { text: j.card.text, sub: j.card.sub ?? '', background: j.card.background ?? 'scene', type: j.card.type ?? 0.11,
       at: j.card.at ?? 0, dim: j.card.dim ?? 0.9, delay: j.card.delay ?? (j.card.background === 'black' ? 0.3 : 0.9),
       credit: typeof j.card.credit === 'string' ? j.card.credit : '' } : null,

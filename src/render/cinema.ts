@@ -148,10 +148,15 @@ const SURFACE_GLSL = /* glsl */ `
 #endif
 #if CM_DETAIL >= 3 && CM_KIND != 5
 {
-  float cmet = max( uCineMetal, smoothstep( 0.1, 0.15, metalnessFactor ) * ( 1.0 - smoothstep( 0.55, 0.75, roughnessFactor ) ) );
+  // named metals (uCineMetal) shade as bare metal; hero parts modelled with some metalness are painted / anodised
+  // panels (Hunt's near-white fins): half metal, satin, so they keep their light colour and gain a sheen and the sun's
+  // streak instead of mirroring dark trees as chrome
+  float chero = smoothstep( 0.1, 0.15, metalnessFactor ) * ( 1.0 - smoothstep( 0.55, 0.75, roughnessFactor ) );
+  float cmet = max( uCineMetal, chero );
   if ( cmet > 0.0 ) {
-    metalnessFactor = mix( metalnessFactor, 1.0, cmet );
-    roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor * 0.45, 0.1, 0.2 ), cmet );
+    float ctgt = uCineMetal >= chero ? 1.0 : 0.45;
+    metalnessFactor = mix( metalnessFactor, ctgt, cmet );
+    roughnessFactor = mix( roughnessFactor, uCineMetal >= chero ? clamp( roughnessFactor * 0.45, 0.1, 0.2 ) : 0.24, cmet );
   }
 }
 #endif
