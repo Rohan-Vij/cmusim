@@ -433,8 +433,14 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   taps graded per footfall: perfect / good inside `RHYTHM.window`, off-beat, mash = off, miss; the grades ease the
   push `effort` between `RHYTHM.floor` and `RHYTHM.top`). `src/race/handoff.ts`: pure: the hand-off zones
   (`handoffZones`: course.json `transitions`, else `HANDOFF_ZONE` m centred on each hill-to-hill boundary; lane
-  stagger), `gradeHandoff` (thirds), `HandoffTracker` (F presses, who has the bar, boost / fumble / tired push).
-  `src/race/pushHud.ts`: the beat meter and the hand-off prompt (bottom centre; canvases, no per-frame allocation).
+  stagger), `gradeBeatHandoff` (the hand-off is a stride: a W tap on a beat whose footfall lands in the zone's green,
+  graded by the tap's timing; `beatOffset` in rhythm.ts grades a tap at once), `HandoffTracker` (who has the bar,
+  boost / tired push). W is one thing at a time: with a pusher on, the stride; without one, the racer's own shove
+  (`driverPush`, under 15 mph; `BuggyHandle.shove`). `src/race/assist.ts`: pure: `SteerAssist`, the steering help
+  while a pusher has the bar (holds the racer's line through the bends, pure pursuit; eases out for the free roll;
+  `BuggyHandle.assist`, `DriveMode.assist`), and `assistSteer` (the help under the racer's own steering).
+  `src/race/pushHud.ts`: the beat meter (the hand-off beat drawn green) and the hand-off prompt (bottom centre;
+  canvases, no per-frame allocation).
   Tests: `node --test src/race/tests/rhythm.test.mjs`, `node src/race/tests/rhythm.browser.mjs --port 5173`.
 - `src/race/pushers.ts`: `PusherCrew`, the drawn pushers behind the local racer's buggy: two `src/avatar` hoodie
   avatars (loaded lazily) that follow the push rule (`pusherOn`, the launch, the grid). Each hill has its own pusher;

@@ -41,6 +41,10 @@ export interface BuggyHandle {
   pushBar?(out: THREE.Vector3): THREE.Vector3;
   /** 0..1, eased by the race: how far the chase camera pulls back and up to frame the pusher behind the buggy */
   pushView?(k: number): void;
+  /** the race's steering help for this frame (src/race/assist.ts): curvature (1/m, + = right, 0 = none), added to the driver's own steering */
+  assist?(curvature: number): void;
+  /** the racer's own W shove works this frame (no pusher on the bar: W is the stride key then) */
+  shove?(on: boolean): void;
   dispose?(): void;
 }
 

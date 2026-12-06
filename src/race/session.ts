@@ -7,10 +7,11 @@ import { RaceHud, type Callout, type SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
 import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
 import { PhaseTracker, racePhases, rolloutMark, type RacePhase } from './phases';
-import { HANDOFF_KEY, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
-import { BotDriver, DRIVER_PUSH, driverPush, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
+import { gradeBeatHandoff, HANDOFF_GREEN, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
+import { SteerAssist, assistSteer } from './assist';
+import { BotDriver, BUGGY, DRIVER_PUSH, driverPush, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
 import { PusherCrew, type CrewFrame } from './pushers';
-import { BEAT_STEPS, DEFAULT_EFFORT, isBeat, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock } from './rhythm';
+import { BEAT_STEPS, beatOffset, cadence, DEFAULT_EFFORT, isBeat, perfectFor, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock, windowFor } from './rhythm';
 
 /**
  * RaceController: joins the shared 'race' state (or the offline store), puts the local player in a buggy on the
@@ -73,7 +74,7 @@ export interface RaceOptions {
 }
 
 const BEST_KEY = 'cmusim:race:best';
-const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer | W: push yourself along (under 15 mph); with a pusher on, tap it on each beat of their stride | S: brake, then back up | Space: brake | F: hand off to the next pusher when the marker is in the green';
+const DRIVE_KEYS = 'R: lobby (leave a race there) | A/D or arrows: steer (the buggy holds its line while a pusher has it) | W: with a pusher on, tap on each beat of their stride (a beat in the green hands off to the next pusher); without one, hold to push yourself along (under 15 mph) | S: brake, then back up | Space: brake';
 /** how long a hand-off result stays in the prompt (ms); a phase callout this soon after a hand-off callout doesn't replace it */
 const HANDOFF_SHOW_MS = 1600, HANDOFF_CALLOUT_HOLD = 900;
 /** the first hand-off's callout goes up this far before the zone (m) */
@@ -113,7 +114,11 @@ export class RaceController {
   private wasFly = false;
   private readonly keys = new Set<string>();
   private beatLive = false;
+  private pushingNow = false;
   private speedNow = 0;
+  /** steering help while a pusher has the bar (assist.ts) */
+  readonly assist = new SteerAssist();
+  private assistK = 0;
   private steer = 0;
   private readonly camPos = new THREE.Vector3();
   private readonly tmpV = new THREE.Vector3();
@@ -200,7 +205,6 @@ export class RaceController {
       this.keys.add(e.code);
       if (e.code === key && !e.repeat) this.toggleLobby();
       if (e.code === STRIDE_KEY && !e.repeat) this.strideTap();
-      if (e.code === HANDOFF_KEY && !e.repeat) this.handoffPress();
       if (e.code === 'Escape' && this.hud.lobbyOpen) this.closeLobby();
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
@@ -387,6 +391,8 @@ export class RaceController {
     this.stride.reset();
     this.rhythm.reset();
     this.handoffs.reset();
+    this.assist.reset();
+    this.assistK = 0;
     this.hud.push.reset();
     this.wasPushing = false;
     this.gradedAt = -1e9;
@@ -397,11 +403,11 @@ export class RaceController {
     this.picked = false;
   }
 
-  /** The racer times the strides and calls the hand-offs (not 'auto', and not a plain bot run). */
   /** a pusher has the bar and the racer times their strides (the touch PUSH button lights) */
   get beatOn(): boolean { return this.beatLive; }
-  /** the racer's own W shove works now: racing and under 15 mph (physics.ts DRIVER_PUSH) */
-  get shoveOn(): boolean { return this.phase === 'racing' && this.speedNow < DRIVER_PUSH.max; }
+  /** the racer's own W shove works now: racing, no pusher on the bar (W is the stride then) and under 15 mph */
+  get shoveOn(): boolean { return this.phase === 'racing' && !this.pushingNow && this.speedNow < DRIVER_PUSH.max; }
+  /** The racer times the strides and calls the hand-offs (not 'auto', and not a plain bot run). */
   get manualPush(): boolean { return this.rhythmMode === 'play' && (!this.bot || this.botPlays); }
 
   /** 'play': the racer times the pushes; 'auto': the default effort and automatic hand-offs (tests, ?race-auto). */
@@ -410,20 +416,24 @@ export class RaceController {
     if (mode === 'auto') { this.hud.push.showBeat(false); this.hud.push.hideHandoff(); }
   }
 
-  /** The stride key: a tap on the pusher's footfall (now, on the race's clock). */
+  /**
+   * The stride key: a tap on the pusher's footfall (now, on the race's clock). In a hand-off zone, a tap on a beat
+   * whose footfall lands in the green is also the hand-off (handoff.ts gradeBeatHandoff).
+   */
   strideTap() {
     if (this.phase !== 'racing' || !this.manualPush) return;
-    this.rhythm.tap(this.clock() / 1000);
-  }
-
-  /** The hand-off key: swap pushers if the buggy is in a hand-off zone (graded by where in it). */
-  handoffPress() {
-    if (this.phase !== 'racing' || !this.manualPush) return;
-    const ev = this.handoffs.press(this.s, this.clock() / 1000);
-    if (ev) { this.onHandoff(ev); return; }
-    // pressed on the approach (no effect): the prompt says to wait for the green
+    const t = this.clock() / 1000;
+    this.rhythm.tap(t);
     const z = this.handoffs.next;
-    if (z && this.s < z.a && this.s >= z.a - HANDOFF_PROMPT) this.hud.push.nudge(this.clock() / 1000);
+    if (!z || !this.pushingNow) return;
+    const v = this.speedNow, off = beatOffset(this.stride.step, v);
+    // where the buggy is at that beat's footfall (it landed `off` s ago, or lands in -off s)
+    const sBeat = this.s - v * off;
+    const iv = StrideClock.beatInterval(v);
+    const g = gradeBeatHandoff(z, sBeat, off, perfectFor(iv), windowFor(iv));
+    if (!g) return;
+    const ev = this.handoffs.press(Math.max(z.a, Math.min(z.b, this.s)), t, g);
+    if (ev) this.onHandoff(ev);
   }
 
   private onHandoff(ev: HandoffEvent) {
@@ -646,6 +656,7 @@ export class RaceController {
     const manual = this.phase === 'racing' && this.manualPush;
     const tS = this.clock() / 1000;
     this.beatLive = pushing && manual;
+    this.pushingNow = pushing;
     this.speedNow = before?.v ?? 0;
     // the rollout: where the Hill 3 pusher took the buggy after the Chute, in Porter Hall windows
     if (pushing && !this.rolloutCalled && this.phase === 'racing' && prog > this.course.data.chute.apex + 10) {
@@ -654,9 +665,16 @@ export class RaceController {
       if (this.rolledTo) this.hud.toast(`Rolled to ${this.rolledTo}`, 2600);
     }
     this.stepPush(dt, tS, prog, before?.v ?? 0, pushing, manual);
+    // steering help while a pusher has the bar (not for bots, which steer themselves)
+    if (before && !this.bot) {
+      const pr0 = this.course.project(before.x, before.y, prog);
+      this.assistK = this.assist.update(dt, this.course, pushing && !backwards, before.x, before.y, before.fx, before.fy, before.v, pr0.s, pr0.lat);
+    } else { this.assist.reset(); this.assistK = 0; }
+    this.buggy?.assist?.(this.assistK);
+    this.buggy?.shove?.(this.phase === 'racing' && !pushing && !backwards);
     const effort = manual ? this.rhythm.effort : DEFAULT_EFFORT, mul = manual ? this.handoffs.mul(tS) : 1;
     if (this.mock && this.phase !== 'grid') {
-      const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog, effort, mul);
+      const inp = this.bot ? this.bot.drive(this.mock.sim) : this.keyboardInput(dt, before?.v ?? 0, prog, effort, mul, pushing);
       if (this.bot && manual) inp.push = pusherForce(this.course, prog, before?.v ?? 0, effort, mul, this.picked);
       // the Hill 1 pushers launch the buggy from the line
       if (prog < this.course.start + 1) inp.push = Math.max(inp.push, PUSHER.force);
@@ -714,7 +732,7 @@ export class RaceController {
     const me = race.racers.find((x) => x.id === this.me);
     const running = this.phase === 'racing';
     this.hud.setTimer(me?.finishMs != null ? me.finishMs : running ? (this.virtual ?? performance.now()) - this.goLocal : null);
-    this.hud.setSpeed(cur.v, running && cur.v < DRIVER_PUSH.max);
+    this.hud.setSpeed(cur.v, this.shoveOn);
 
     // phases (callouts), warnings, the guide
     if (running) {
@@ -777,7 +795,7 @@ export class RaceController {
   }
 
   /** the beat meter and the hand-off prompt */
-  private readonly beatView = { step: 0, t: 0, effort: 1, streak: 0, lastGrade: null as RhythmMeter['lastGrade'], lastAt: 0, lastTap: 0, interval: 0.5, tapOnBeat: false };
+  private readonly beatView = { step: 0, t: 0, effort: 1, streak: 0, lastGrade: null as RhythmMeter['lastGrade'], lastAt: 0, lastTap: 0, interval: 0.5, tapOnBeat: false, handoffStep: null as number | null };
   private pushHud(t: number, pushing: boolean, manual: boolean) {
     const ph = this.hud.push;
     ph.showBeat(pushing);
@@ -787,6 +805,7 @@ export class RaceController {
       bv.lastGrade = r.lastGrade; bv.lastAt = r.lastAt; bv.lastTap = r.lastTap;
       bv.interval = StrideClock.beatInterval(this.crewFrame.v);
       bv.tapOnBeat = r.onBeat(r.lastTap);
+      bv.handoffStep = manual ? this.handoffBeat() : null;
       ph.drawBeat(bv);
     }
     if (!manual) { ph.hideHandoff(); return; }
@@ -798,14 +817,32 @@ export class RaceController {
       // the run's first hand-off: a callout says what the prompt wants, once
       if (!this.hoTold && this.s >= z.a - HANDOFF_TELL) {
         this.hoTold = true;
-        this.announce({ title: 'HAND-OFF COMING', sub: 'press F when the marker is in the green', kind: 'push' }, 2600);
+        this.announce({ title: 'HAND-OFF COMING', sub: 'tap W on the green beat', kind: 'push' }, 2600);
       }
-      ph.handoffPrompt(z, this.s, 'F', t);
+      ph.handoffPrompt(z, this.s, 'W', t);
     }
     else ph.hideHandoff();
   }
 
-  private keyboardInput(dt: number, v: number, s: number, effort = DEFAULT_EFFORT, mul = 1): BuggyInput {
+  /**
+   * The hand-off beat: the first coming beat (stride step, a multiple of BEAT_STEPS) whose footfall lands with the
+   * buggy in the next zone's green at its speed now, or null (none within four beats, or handed off already).
+   */
+  private handoffBeat(): number | null {
+    const z = this.handoffs.next;
+    if (!z || (this.s > z.a && !this.handoffs.inZone(this.s))) return null;
+    const v = Math.max(0.5, this.speedNow), rate = cadence(v), step = this.stride.step;
+    const lo = z.a + HANDOFF_GREEN[0] * z.length, hi = z.a + HANDOFF_GREEN[1] * z.length;
+    // (the beat just gone too, while its window is open)
+    for (let k = Math.ceil(step / BEAT_STEPS) * BEAT_STEPS - BEAT_STEPS, n = 0; n < 5; k += BEAT_STEPS, n++) {
+      const sk = this.s + (v * (k - step)) / rate;
+      if (sk > hi) return null;
+      if (sk >= lo) return k;
+    }
+    return null;
+  }
+
+  private keyboardInput(dt: number, v: number, s: number, effort = DEFAULT_EFFORT, mul = 1, pushing = false): BuggyInput {
     const k = this.keys;
     const want = (k.has('KeyA') || k.has('ArrowLeft') ? -1 : 0) + (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0);
     // steering ramps in and self-centres; less lock at speed
@@ -813,9 +850,11 @@ export class RaceController {
     this.steer += Math.max(-rate * dt, Math.min(rate * dt, want / (1 + v / 14) - this.steer));
     const brake = k.has('KeyS') || k.has('ArrowDown') || k.has('Space') ? 1 : 0;
     // compass heading turns clockwise: steer right (+) = heading increases
-    // W: the racer's own shove on top of the pushers, under 15 mph (physics.ts driverPush)
-    const shove = driverPush(v, k.has(STRIDE_KEY) || k.has('ArrowUp'));
-    return { steer: this.steer, brake, push: pusherForce(this.course, s, v, effort, mul, this.picked) + shove };
+    // W: the racer's own shove, under 15 mph, only while no pusher has the bar (W times their strides then)
+    const shove = pushing ? 0 : driverPush(v, k.has(STRIDE_KEY) || k.has('ArrowUp'));
+    // the steering help (assist.ts), over the racer's own steering
+    const steer = assistSteer(this.steer, this.assistK, BUGGY.wheelbase, BUGGY.maxSteer);
+    return { steer, brake, push: pusherForce(this.course, s, v, effort, mul, this.picked) + shove };
   }
 
   private chaseCamera(dt: number) {
