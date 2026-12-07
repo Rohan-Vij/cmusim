@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import { attrView, copyPositions } from '../physics/colliders';
 import { GLASS_ID_ATTRIBUTE, nodeRole, SHADOW_PROXY_LAYER } from './conventions';
-import { computeFar, FAR_MAX_TRIS, type FarInput, type FarOutput } from './far';
-export { computeFar } from './far';
 import { classFor, resolveMaterial, shellClass, type MergeClass, type Resolved } from './materialLibrary';
 
 /**
@@ -16,8 +14,6 @@ import { classFor, resolveMaterial, shellClass, type MergeClass, type Resolved }
  *    colours and roughness / metalness per vertex, so a far hero keeps its facade colours and dark glass).
  *    Above SHELL_BUDGET triangles its thin parts are dropped (dropThin). Never the SHADOW_ node: that
  *    has no material, so a shell made from it renders as a white box.
- *  - LOD2 far level (farLevel: far.ts computeFar in farWorker.ts): the shadow proxy's massing coloured
- *    from the shell, one draw of a few hundred to a few thousand triangles; built after load by HeroManager.
  *  - collision: the COLLIDER_ node if present; else the full-detail merge (the shell when it is one).
  *  - warm stand-ins (warmGroup): one invisible one-triangle mesh per LOD0 material, so the loader compiles
  *    LOD0's programs before LOD0 ever streams in.
@@ -514,116 +510,3 @@ function compact(geometry: THREE.BufferGeometry, sources: SourceRange[], triKeep
 }
 
 const cell = (v: number) => Math.min(65535, Math.max(0, Math.round(v * 100) + 32768));
-
-/**
- * LOD2 far level: what far.ts needs (copies of the shell's and the shadow proxy's buffers, so they can be
- * transferred to a worker), or null when the hero has no shadow proxy worth it (over FAR_MAX_TRIS or over a
- * quarter of the shell): that hero keeps its shell at every distance.
- */
-export function farInput(shell: THREE.Mesh, shadow: THREE.Mesh): FarInput | null {
-  const hg = shell.geometry, sg = shadow.geometry;
-  const sPos = sg.getAttribute('position') as THREE.BufferAttribute;
-  const tris = sg.index ? sg.index.count / 3 : Math.floor(sPos.count / 3);
-  const shellTris = hg.index ? hg.index.count / 3 : hg.getAttribute('position').count / 3;
-  if (!tris || tris > FAR_MAX_TRIS || tris * 4 > shellTris || !hg.index) return null;
-  const f32 = (a: THREE.BufferAttribute) => Float32Array.from(a.array as ArrayLike<number>);
-  const ix = (a: THREE.BufferAttribute) => (a.array as Uint16Array | Uint32Array).slice();
-  return {
-    position: f32(hg.getAttribute('position') as THREE.BufferAttribute),
-    index: ix(hg.index),
-    attrs: Object.keys(hg.attributes).filter((n) => n !== 'position' && n !== 'normal')
-      .map((name) => { const a = hg.getAttribute(name) as THREE.BufferAttribute; return { name, itemSize: a.itemSize, array: f32(a) }; }),
-    shadowPosition: f32(sPos),
-    shadowIndex: sg.index ? ix(sg.index) : null,
-    budget: Math.min(FAR_MAX_TRIS, Math.floor(shellTris / 4)),
-  };
-}
-
-/** The far level's mesh from far.ts's output, drawn with the shell's material (same program). */
-export function farMesh(out: FarOutput, shell: THREE.Mesh, id: string): THREE.Mesh {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(out.position, 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(out.normal, 3));
-  for (const a of out.attrs) geometry.setAttribute(a.name, new THREE.BufferAttribute(a.array, a.itemSize));
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geometry, shell.material);
-  mesh.name = `far:${id}`;
-  mesh.castShadow = false;
-  mesh.receiveShadow = true;
-  mesh.userData.collider = false;
-  freeze(mesh);
-  return mesh;
-}
-
-let farWorker: Worker | null = null;
-let farSeq = 0;
-/**
- * A hero root's LOD2 far level (hidden; HeroLOD.update shows it), computed in src/heroes/farWorker.ts (on this
- * thread when Workers fail), or null when it has none. One job at a time; farDone() ends the worker.
- */
-export async function farLevel(root: THREE.LOD, id: string): Promise<THREE.Mesh | null> {
-  const lv = root.levels;
-  const shell = lv[1]?.object as THREE.Mesh | undefined;
-  const shadow = root.children.find((o) => o.name.startsWith('shadow:')) as THREE.Mesh | undefined;
-  if (!shell?.isMesh || !shadow || lv.length > 2) return null;
-  const t = performance.now();
-  const input = farInput(shell, shadow);
-  performance.measure?.('cm:hero-far-input', { start: t });
-  if (!input) return null;
-  const out = await farCompute(input);
-  if (!out) return null;
-  const far = farMesh(out, shell, id);
-  far.visible = false;
-  return far;
-}
-
-/**
- * Build the far levels of `queue` (drained; heroes added meanwhile are taken too): one per idle slot after the
- * first frame, each added as level 2 at `far()` m; then one 'cmusim:scene-changed' and the worker ends.
- */
-export async function farLevels(queue: { root: THREE.LOD; building: { id: string }; farTris: number }[], far: () => number) {
-  let added = 0;
-  try {
-    await new Promise<void>((r) => requestAnimationFrame(() => r()));
-    for (let hero = queue.shift(); hero; hero = queue.shift()) {
-      await new Promise<void>((r) => (typeof requestIdleCallback == 'function' ? requestIdleCallback(() => r(), { timeout: 250 }) : setTimeout(r, 0)));
-      const mesh = await farLevel(hero.root, hero.building.id);
-      if (!mesh) continue;
-      hero.root.addLevel(mesh, far());
-      mesh.updateMatrixWorld(true);
-      hero.farTris = mesh.geometry.getAttribute('position').count / 3;
-      added++;
-    }
-  } catch (e) {
-    console.warn('hero far levels failed', e);
-  } finally {
-    farWorker?.terminate();
-    farWorker = null;
-    if (added) dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'heroes', id: 'far' } }));
-  }
-}
-
-function farCompute(input: FarInput): Promise<FarOutput | null> {
-  if (!farWorker && typeof Worker == 'function') {
-    try { farWorker = new Worker(new URL('./farWorker.ts', import.meta.url), { type: 'module' }); } catch { farWorker = null; }
-  }
-  const w = farWorker;
-  if (!w) return Promise.resolve(computeFar(input));
-  const id = ++farSeq;
-  return new Promise((res) => {
-    const done = (out: FarOutput | null) => { w.removeEventListener('message', onMsg); w.removeEventListener('error', onErr); res(out); };
-    const onMsg = (e: MessageEvent<{ id: number; out?: FarOutput; error?: string }>) => {
-      if (e.data.id !== id) return;
-      if (e.data.error) console.warn('hero far level:', e.data.error);
-      done(e.data.out ?? null);
-    };
-    // a worker that fails to start: this job and the rest on this thread (the input was not transferred yet)
-    const onErr = () => { farWorker = null; w.terminate(); done(computeFar(input)); };
-    w.addEventListener('message', onMsg);
-    w.addEventListener('error', onErr);
-    const transfer = [input.position.buffer, input.index.buffer, input.shadowPosition.buffer, ...input.attrs.map((a) => a.array.buffer)];
-    if (input.shadowIndex) transfer.push(input.shadowIndex.buffer);
-    w.postMessage({ id, input }, transfer as ArrayBuffer[]);
-  });
-}

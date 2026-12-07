@@ -17,8 +17,6 @@ const proxies = import('./proxies');
  *            camera and disposed (geometry only; materials are shared) beyond streamOut
  *   level 1  LOD1 shell (the visual geometry in the glb's colours, thin parts dropped when large; one draw)
  *            beyond heroLod1, and always while LOD0 is absent or streaming in, so a hero is never missing
- *   level 2  LOD2 far massing (proxies.ts farLevels, far.ts: the shadow proxy coloured from the shell, ~1k
- *            triangles) beyond `far`; built after load in a worker, one hero at a time (until then the shell carries it)
  *   child    shadow proxy on layer 3 (the sun's shadow camera only), always resident
  *   child    collision proxy (invisible) when the glb has COLLIDER_ / SHADOW_ nodes
  *   child    warm stand-ins (invisible; proxies.ts warmGroup), so the loader compiles LOD0's programs
@@ -35,12 +33,12 @@ const proxies = import('./proxies');
  */
 
 type Q = 'low' | 'medium' | 'high' | 'ultra';
-interface Dist { lod1: number; far: number; streamIn: number; streamOut: number }
+interface Dist { lod1: number; streamIn: number; streamOut: number }
 const DIST: Record<Q, Dist> = {
-  low: { lod1: 120, far: 250, streamIn: 300, streamOut: 520 },
-  medium: { lod1: 180, far: 320, streamIn: 350, streamOut: 600 },
-  high: { lod1: 250, far: 420, streamIn: 400, streamOut: 680 },
-  ultra: { lod1: 300, far: 520, streamIn: 450, streamOut: 760 },
+  low: { lod1: 120, streamIn: 300, streamOut: 520 },
+  medium: { lod1: 180, streamIn: 350, streamOut: 600 },
+  high: { lod1: 250, streamIn: 400, streamOut: 680 },
+  ultra: { lod1: 300, streamIn: 450, streamOut: 760 },
 };
 /** LOD switch hysteresis (fraction of the switch distance) */
 const HYST = 0.08;
@@ -65,7 +63,6 @@ export class HeroLOD extends THREE.LOD {
   /** bounds of the hero in this object's local frame */
   readonly localBox = new THREE.Box3();
   lod1Distance = DIST.high.lod1;
-  farDistance = DIST.high.far;
   /** set by HeroManager on its own roots (not on clones) */
   onLodUpdate: ((camera: THREE.Camera) => void) | null = null;
   private readonly _p = new THREE.Vector3();
@@ -82,17 +79,9 @@ export class HeroLOD extends THREE.LOD {
     const ready = lv[0].object.children.length > 0;
     const was0 = this.getCurrentLevel() === 0 && lv[0].object.visible;
     const near = ready && d < this.lod1Distance * (was0 ? 1 + HYST : 1 - HYST);
-    const farLv = lv[2]?.object as THREE.Mesh | undefined;
-    const far = !near && !!farLv && d > this.farDistance * (this.getCurrentLevel() === 2 ? 1 - HYST : 1 + HYST);
     lv[0].object.visible = near;
-    lv[1].object.visible = !near && !far;
-    if (farLv) {
-      farLv.visible = far;
-      // the shell's material as hooks (night lighting) left it: one program, the same per-hero uniforms
-      const shell = lv[1].object as THREE.Mesh;
-      if (far && shell.isMesh && farLv.material !== shell.material) farLv.material = shell.material;
-    }
-    (this as unknown as { _currentLevel: number })._currentLevel = near ? 0 : far ? 2 : 1;
+    lv[1].object.visible = !near;
+    (this as unknown as { _currentLevel: number })._currentLevel = near ? 0 : 1;
   }
 
   /** clone(): levels AND plain children (shadow / collision proxies), which THREE.LOD.copy drops */
@@ -107,7 +96,6 @@ export class HeroLOD extends THREE.LOD {
     }
     this.localBox.copy(source.localBox);
     this.lod1Distance = source.lod1Distance;
-    this.farDistance = source.farDistance;
     this.autoUpdate = source.autoUpdate;
     return this;
   }
@@ -126,8 +114,6 @@ export interface Hero {
   shellTris: number;
   /** triangles of the shell before thin parts were dropped (the opaque visual merge) */
   shellFullTris: number;
-  /** LOD2 far massing triangles (0 until built, or when the hero has none) */
-  farTris: number;
 }
 
 const _cam = new THREE.Vector3();
@@ -154,9 +140,6 @@ export class HeroManager {
   private readonly samplePos = new THREE.Vector3();
   /** stream-ins (cache hits among them) and stream-outs so far */
   readonly streams = { in: 0, cached: 0, out: 0 };
-  /** heroes waiting for their LOD2 far level */
-  private readonly farQueue: Hero[] = [];
-  private farRunning = false;
 
   constructor() {
     try {
@@ -176,7 +159,7 @@ export class HeroManager {
   setQuality(q: string | undefined) {
     if (!q) return;
     this.quality = (q in DIST ? q : 'high') as Q;
-    for (const h of this.heroes) { h.root.lod1Distance = this.dist.lod1; h.root.farDistance = this.dist.far; }
+    for (const h of this.heroes) h.root.lod1Distance = this.dist.lod1;
   }
 
   get dist(): Dist { return DIST[this.quality] ?? DIST.high; }
@@ -203,7 +186,6 @@ export class HeroManager {
     root.position.copy(origin);
     root.localBox.copy(box).translate(origin.clone().negate());
     root.lod1Distance = this.dist.lod1;
-    root.farDistance = this.dist.far;
     const lod0 = new THREE.Group();
     lod0.name = `lod0:${id}`;
     lod0.matrixAutoUpdate = false;
@@ -217,7 +199,7 @@ export class HeroManager {
     root.userData.cmUpdate = (camera: THREE.Camera) => this.update(camera);
     root.updateMatrixWorld(true);
 
-    const hero: Hero = { building, root, url, box, origin, resident: false, loading: false, hooks: [], shellTris: px.triangles, shellFullTris: px.fullTriangles, farTris: 0 };
+    const hero: Hero = { building, root, url, box, origin, resident: false, loading: false, hooks: [], shellTris: px.triangles, shellFullTris: px.fullTriangles };
     root.onLodUpdate = (camera) => this.update(camera);
     const spawn = opts.spawn;
     const eager = opts.eager ?? (spawn ? this.distanceXZ(box, spawn.x, -spawn.y) < this.dist.streamIn : true);
@@ -225,19 +207,7 @@ export class HeroManager {
     disposeGltf(gltf);
     this.heroes.push(hero);
     performance.measure?.('cm:hero-build', { start: t0, end: performance.now() });
-    this.farQueue.push(hero);
-    void this.buildFars();
     return hero;
-  }
-
-  /** LOD2 far levels: proxies.ts farLevels, one hero at a time after the first frame (a hero without one keeps its shell) */
-  private async buildFars() {
-    if (this.farRunning) return;
-    this.farRunning = true;
-    const P = await proxies;
-    await P.farLevels(this.farQueue, () => this.dist.far);
-    this.farRunning = false;
-    if (this.farQueue.length) void this.buildFars();
   }
 
   /** Run `hook` on the hero's current visual meshes and on every later stream-in. */
@@ -249,11 +219,10 @@ export class HeroManager {
     return true;
   }
 
-  /** LOD0, shell and proxies (the proxies take the shell's material, so they add no program; the far level
-   * follows the shell's material itself, HeroLOD.update) */
+  /** LOD0, shell and proxies (the proxies take the shell's material, so they add no program) */
   private visualMeshes(hero: Hero): THREE.Mesh[] {
     const out: THREE.Mesh[] = [];
-    hero.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.name.startsWith('far:')) out.push(o as THREE.Mesh); });
+    hero.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) out.push(o as THREE.Mesh); });
     return out;
   }
 
@@ -406,16 +375,13 @@ export class HeroManager {
   }
 
   stats() {
-    let residentLod0 = 0, tris = 0, calls = 0, meshesPerHero = 0, shells = 0, shellTris = 0, fars = 0, farShown = 0, farTris = 0;
+    let residentLod0 = 0, tris = 0, calls = 0, meshesPerHero = 0, shells = 0, shellTris = 0;
     for (const h of this.heroes) {
       if (h.resident) residentLod0++;
       shellTris += h.shellTris;
-      farTris += h.farTris;
       const lv = h.root.levels;
-      if (lv[2]) fars++;
-      const showing = lv[0].object.visible && lv[0].object.children.length ? lv[0].object : lv[2]?.object.visible ? lv[2].object : lv[1].object;
+      const showing = lv[0].object.visible && lv[0].object.children.length ? lv[0].object : lv[1].object;
       if (showing === lv[1].object) shells++;
-      else if (showing === lv[2]?.object) farShown++;
       let meshes = 0;
       showing.traverse((o) => {
         const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;
@@ -427,7 +393,7 @@ export class HeroManager {
       calls += meshes + 1; // + the shadow proxy (once per cascade it falls in)
     }
     return {
-      heroes: this.heroes.length, residentLod0, shells, shellTris, fars, farShown, farTris, meshesPerHero, tris: Math.round(tris), calls, inflight: this.inflight,
+      heroes: this.heroes.length, residentLod0, shells, shellTris, meshesPerHero, tris: Math.round(tris), calls, inflight: this.inflight,
       quality: this.quality, ...this.dist, streams: { ...this.streams }, cachedLod0: this.cache.size, cacheMB: +(this.cacheBytes / 2 ** 20).toFixed(1), speed: Math.round(this.speed),
     };
   }

@@ -173,8 +173,6 @@ Terrain, buildings, models
   the hero manager (`heroManager()`).
 - `src/heroes/manager.ts`, `src/heroes/proxies.ts`, `src/heroes/materialLibrary.ts`, `src/heroes/conventions.ts`:
   hero streaming, LODs, shared materials and the glb conventions (see "Hero runtime").
-- `src/heroes/far.ts`, `src/heroes/farWorker.ts`: a hero's LOD2 far level (`computeFar`: the shadow proxy's
-  massing coloured from the LOD1 shell in banded runs), computed in a worker after load (see "Hero runtime").
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`, its own chunk (`src/main.ts`
@@ -844,17 +842,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   `heroFor(root)`, `addMeshHook(root, hook)`, `setRenderer(renderer, scene)`, `setQuality(q)`.
   Each hero is a `HeroLOD` named `model:<osm>` with LOD0 (≤ 8 merged meshes, streamed in and out by
   distance to its bounding box), LOD1 (the far shell: the visual geometry merged in the glb's own vertex colours,
-  glazing tinted dark, thin parts under 0.3 / 0.6 m dropped while over 16k triangles, one draw), LOD2 beyond `far`
-  (low 250 / medium 320 / high 420 / ultra 520 m), the layer-3 shadow proxy, and the collision proxy.
-  LOD2 (`far:<osm>`) is the `SHADOW_<SLUG>` massing (a few hundred triangles) with every shell attribute sampled
-  onto it by rays from outside (`src/heroes/far.ts`): walls in 1 m bands merged into runs that look alike (floor
-  lines and garage decks stay, a plain wall is one face), samples deep behind an opening shaded, `cmGlass` = 5 +
-  lit-glazing share on mixed faces (CM_ARCH_LIGHT scales the punched-window glow by it). It draws with the shell's
-  material (followed in `HeroLOD.update`, so the night-lighting instance too): one draw, no new program. Its budget
-  is min(4k, a quarter of the shell); a hero whose proxy is too big for that keeps the shell at every distance. The
-  manager builds the levels one hero at a time in `src/heroes/farWorker.ts` after the first frame (input copies are
-  the only main-thread work, under 10 ms a hero), then dispatches one `'cmusim:scene-changed'`; until then the
-  shell carries far views. All 80 heroes: ~88k far triangles against ~870k of shells. Each root also holds invisible one-triangle stand-ins, one per LOD0 material (`warm:<osm>`):
+  glazing tinted dark, thin parts under 0.3 / 0.6 m dropped while over 16k triangles, one draw), the layer-3 shadow proxy, and the
+  collision proxy. Each root also holds invisible one-triangle stand-ins, one per LOD0 material (`warm:<osm>`):
   `compileAsync` walks invisible objects too, so the loader compiles every program a later stream-in needs and a
   stream-in compiles nothing (`RenderPipeline.compileLate()` binds the scene pass's HDR target first: a compile
   against the canvas would build tone-mapped variants the scene never draws). A stream-in runs one step per idle slot (fetch, one merged class, one mesh's hooks),
@@ -912,9 +901,9 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | draw calls | ≤ 300 per frame, of which ≤ 120 are shadow passes |
 | triangles | ≤ 3.5M per frame, all passes |
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
-| per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k, LOD2 far level ≤ min(4k, shell / 4) |
+| per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,059,789 B; debug, perf, SMAA/GTAO, sign text, banners, flags, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic, the freight train (`src/train/index.ts`) and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, flags, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic, the freight train (`src/train/index.ts`) and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 

@@ -32,7 +32,7 @@ varying float vCmH;
   varying float vArchOpen;
 #endif
 #if defined( CM_ARCH ) && defined( CM_ARCH_SHELL )
-  attribute float cmGlass; // LOD1 shell: 0 wall, 1 punched window, 2 open glass, 3 atrium, 4 unlit glass; LOD2 far faces also 5 + lit share (heroes/proxies.ts)
+  attribute float cmGlass; // LOD1 shell: 0 wall, 1 punched window, 2 open glass, 3 atrium, 4 unlit glass (heroes/proxies.ts)
   varying float vCmGlass;
 #endif
 uniform float uTime;
@@ -547,7 +547,6 @@ export const CM_GLASS = /* glsl */ `
  * wash from fixtures at the base, and recessed downlights in soffits / canopy undersides.
  * The LOD1 shell (CM_ARCH_SHELL, one facade-program draw) carries the glazing role per vertex (`cmGlass`) and
  * runs the same glass code on its glass pixels, so the windows a far hero shows are the ones LOD0 shows.
- * A hero's LOD2 far faces mix walls and glazing: cmGlass = 5 + lit share, which scales the glow (archCover).
  * The floor detail (ceiling strips, slab edges) fades into its mean once a floor spans only a few pixels:
  * far windows keep their room pattern without shimmering, and LOD0 and the shell agree at the switch.
  */
@@ -575,8 +574,8 @@ const CM_ARCH_GLASS = /* glsl */ `
       col = vec3( 1.0, 0.8, 0.56 );
       level = 0.18 + 0.11 * smoothstep( 0.0, 1.0, ( vCmW.y - uArchGround ) / 30.0 );
     }
-    cmEmit += col * level * archNight * 0.52 * archCover;
-    diffuseColor.rgb *= 1.0 - 0.35 * archNight * on * archCover; // the glow, not the sky reflection, should read at night
+    cmEmit += col * level * archNight * 0.52;
+    diffuseColor.rgb *= 1.0 - 0.35 * archNight * on; // the glow, not the sky reflection, should read at night
 `;
 
 const CM_ARCH_FACADE = /* glsl */ `
@@ -608,7 +607,6 @@ export const CM_ARCH_LIGHT = /* glsl */ `
 #ifdef CM_ARCH
 {
   float archNight = smoothstep( 0.15, 0.6, uNight );
-  float archCover = 1.0;
 #if CM_KIND == 5 || ( CM_KIND == 1 && defined( CM_ARCH_SHELL ) )
   // floors per pixel, taken in uniform control flow
   float archFz = ( vCmW.y - uArchGround ) / uArchFloorH;
@@ -623,7 +621,6 @@ export const CM_ARCH_LIGHT = /* glsl */ `
     #endif
   #else
     float archRole = floor( vCmGlass + 0.5 );
-    if ( vCmGlass > 4.75 ) { archCover = clamp( vCmGlass - 5.0, 0.0, 1.0 ); archRole = 1.0; }
   #endif
 #endif
   if ( archNight > 0.001 ) {
