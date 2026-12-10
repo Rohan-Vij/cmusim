@@ -1,0 +1,104 @@
+{
+ "slug": "woodlawn_apartments",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\woodlawn_apartments.blend",
+ "collection": "WOODLAWN_APARTMENTS",
+ "children": [
+  "WOODLAWN_APARTMENTS_MASSING",
+  "WOODLAWN_APARTMENTS_TRIM_DETAIL",
+  "WOODLAWN_APARTMENTS_SIGNS",
+  "WOODLAWN_APARTMENTS_FACADE_E",
+  "WOODLAWN_APARTMENTS_FACADE_S",
+  "WOODLAWN_APARTMENTS_FACADE_N",
+  "WOODLAWN_APARTMENTS_FACADE_W",
+  "WOODLAWN_APARTMENTS_FIRE_ESCAPE_DETAIL",
+  "WOODLAWN_APARTMENTS_ROOFS"
+ ],
+ "objects": 48,
+ "meshObjects": 48,
+ "triangles": 7665,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_CanopyRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_PaintCharcoal",
+  "MAT_Plaster",
+  "MAT_RoofMembraneLight",
+  "MAT_SignDark",
+  "MAT_StoneCoping"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4"
+ ],
+ "proxies": {
+  "SHADOW_WOODLAWN_APARTMENTS": {
+   "name": "SHADOW_WOODLAWN_APARTMENTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 17,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 220,
+   "usedObjects": 17,
+   "boxedObjects": 0,
+   "tris": 220,
+   "ok": true
+  },
+  "COLLIDER_WOODLAWN_APARTMENTS": {
+   "name": "COLLIDER_WOODLAWN_APARTMENTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 48,
+   "usedObjects": 48,
+   "boxedObjects": 0,
+   "parts": 682,
+   "reliefParts": 499,
+   "droppedFaces": 1552,
+   "trisAfterRelief": 4481,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4481,
+   "tris": 4481,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 7665,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WOODLAWN_APARTMENTS_MASSING",
+   "ok": true
+  },
+  "SHADOW_WOODLAWN_APARTMENTS": {
+   "value": 220,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WOODLAWN_APARTMENTS": {
+   "value": 4481,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

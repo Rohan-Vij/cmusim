@@ -1,0 +1,103 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\woodlawn_apartments.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\woodlawn_apartments.glb",
+ "inputKb": 887.1,
+ "kb": 254.3,
+ "meshes": 8,
+ "primitives": 10,
+ "tris": 7617,
+ "materials": 10,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_CanopyRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_PaintCharcoal",
+  "MAT_Plaster",
+  "MAT_RoofMembraneLight",
+  "MAT_StoneCoping"
+ ],
+ "input_": {
+  "nodes": 44,
+  "meshes": 44,
+  "primitives": 108,
+  "tris": 7617,
+  "materials": 10
+ },
+ "proxies": {
+  "COLLIDER_WOODLAWN_APARTMENTS": {
+   "role": "collider",
+   "tris": 4481,
+   "primitives": 1
+  },
+  "SHADOW_WOODLAWN_APARTMENTS": {
+   "role": "shadow",
+   "tris": 220,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "WOODLAWN APARTMENTS"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "Woodlawn\n^Apartments"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "FDC"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "THE FRAME"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 177
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 7617,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 10,
+   "was": 10,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 7617,
+   "was": 7617,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WOODLAWN_APARTMENTS",
+   "value": 220,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WOODLAWN_APARTMENTS",
+   "value": 4481,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

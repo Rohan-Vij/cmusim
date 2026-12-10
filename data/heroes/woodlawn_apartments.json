@@ -1,0 +1,47 @@
+{
+  "slug": "woodlawn_apartments",
+  "osm": "way/27591503",
+  "name": "Woodlawn Apartments",
+  "model": "models/woodlawn_apartments.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "margaret-morrison-front",
+      "x": 650.3,
+      "y": -266.0,
+      "heading": 151,
+      "pitch": 13,
+      "alt": 0
+    },
+    {
+      "name": "forbes-the-frame",
+      "x": 681.3,
+      "y": -272.8,
+      "heading": 241,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "forbes-margaret-morrison-corner",
+      "x": 672.7,
+      "y": -253.3,
+      "heading": 202,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7568,
+    "roofMedian": 0.051,
+    "tris": 7617,
+    "calls": 10,
+    "kb": 254.3,
+    "iouWaiver": "142 lidar-only cells, none Woodlawn structure (src/lidar_only.py on raw points): tree crowns in the wooded rear yard S of the building, street trees on Margaret Morrison St and Forbes, small rear-yard trees and crown tops 4-8 m up, cars and dumpsters at the Margaret Morrison curb, a 2 m dumpster enclosure off the NW corner, two 12-13 m crowns off the NW and NE corners, cells inside the neighbouring building way/544174407 (4 m S), and DSM-only Forbes signal poles/wires. 0 model-only cells; roof residual median 0.05 m, p95 0.20 m"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/woodlawn.html",
+    "USGS 3DEP 2024 lidar via blender/reference/woodlawn_apartments/ref.json: walls, roof plane, parapets, rear light-well notch, chimney stack and the two red bay roofs measured from the point cloud"
+  ],
+  "note": "CMU housing (5176 Margaret Morrison St at Forbes Ave); The Frame student gallery on the first floor (charcoal storefront on Forbes). Assumed (no Street View of the rear yard): the S bay's cladding and windows, the light-well notch windows, the S-face window columns, the fire-escape stair layout and the S-end ramp. Site items not in this hero: a ~3.5 x 4 m flat dumpster-enclosure roof off the NW corner (lidar z 18.8-19.1), rear-yard crowns against the S face, street trees, the Forbes signal pole and USPS box. SIGN_3 'FDC' should be styled red with white text in data/signs.json at integrate."
+}

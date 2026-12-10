@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\woodlawn_apartments.raw.glb",
+ "objects": 48,
+ "triangles": 7665,
+ "materials": 11,
+ "proxies": {
+  "SHADOW_WOODLAWN_APARTMENTS": {
+   "name": "SHADOW_WOODLAWN_APARTMENTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 17,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 220,
+   "usedObjects": 17,
+   "boxedObjects": 0,
+   "tris": 220,
+   "ok": true
+  },
+  "COLLIDER_WOODLAWN_APARTMENTS": {
+   "name": "COLLIDER_WOODLAWN_APARTMENTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 48,
+   "usedObjects": 48,
+   "boxedObjects": 0,
+   "parts": 682,
+   "reliefParts": 499,
+   "droppedFaces": 1552,
+   "trisAfterRelief": 4481,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4481,
+   "tris": 4481,
+   "ok": true
+  }
+ },
+ "kb": 887.1,
+ "ok": true,
+ "slug": "woodlawn_apartments",
+ "command": "export"
+}

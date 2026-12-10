@@ -1,0 +1,169 @@
+00:02.015  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\woodlawn_apartments.blend"
+NOBJ 48
+MAT MAT_BrickBuff users 32 cull True (0.55, 0.45, 0.32, 1.0)
+MAT MAT_CanopyRed users 3 cull True (0.55, 0.1, 0.09, 1.0)
+MAT MAT_Concrete users 3 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_DarkBronze users 14 cull True (0.07, 0.07, 0.07, 1.0)
+MAT MAT_GlassDark users 10 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_MetalGrey users 7 cull True (0.45, 0.46, 0.47, 1.0)
+MAT MAT_PaintCharcoal users 3 cull True (0.17, 0.18, 0.19, 1.0)
+MAT MAT_Plaster users 2 cull True (0.8, 0.75, 0.64, 1.0)
+MAT MAT_RoofMembraneLight users 1 cull True (0.78, 0.78, 0.76, 1.0)
+MAT MAT_SignDark users 3 cull True (0.1, 0.11, 0.12, 1.0)
+MAT MAT_StoneCoping users 34 cull True (0.72, 0.7, 0.65, 1.0)
+OBJ F_E_storefront WOODLAWN_APARTMENTS_FACADE_E 110 u 450.77 452.07 v -577.6 -562.79 z 15.85 21.45 bot-dem -0.38 -0.29 collide None uv 1 MAT_Concrete,MAT_PaintCharcoal
+OBJ F_W5_E_skin WOODLAWN_APARTMENTS_FACADE_E 180 u 450.37 450.92 v -577.12 -562.98 z 15.61 27.94 bot-dem -0.69 -0.42 collide None uv 1 MAT_BrickBuff,MAT_GlassDark,MAT_PaintCharcoal,MAT_StoneCoping
+OBJ F_W6_N_skin WOODLAWN_APARTMENTS_FACADE_N 427 u 426.38 450.87 v -563.53 -562.98 z 15.61 28.02 bot-dem -0.99 -0.42 collide None uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_GlassDark,MAT_StoneCoping
+OBJ F_W0_S_W_skin WOODLAWN_APARTMENTS_FACADE_S 98 u 426.43 438.17 v -577.17 -576.62 z 16.98 27.79 bot-dem -0.91 -0.21 collide None uv 1 MAT_BrickBuff,MAT_GlassDark,MAT_StoneCoping
+OBJ F_W1_Notch_W_skin WOODLAWN_APARTMENTS_FACADE_S 62 u 437.62 438.17 v -577.12 -574.57 z 16.54 27.79 bot-dem -0.65 -0.46 collide None uv 1 MAT_BrickBuff,MAT_GlassDark,MAT_StoneCoping
+OBJ F_W2_Notch_N_skin WOODLAWN_APARTMENTS_FACADE_S 62 u 437.62 440.68 v -574.62 -574.07 z 16.41 27.79 bot-dem -0.59 -0.34 collide None uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_GlassDark,MAT_StoneCoping
+OBJ F_W3_Notch_E_skin WOODLAWN_APARTMENTS_FACADE_S 62 u 440.63 441.18 v -577.17 -574.07 z 16.37 27.79 bot-dem -0.47 -0.38 collide None uv 1 MAT_BrickBuff,MAT_GlassDark,MAT_StoneCoping
+OBJ F_W4_S_E_skin WOODLAWN_APARTMENTS_FACADE_S 134 u 440.68 450.92 v -577.17 -576.62 z 15.92 27.79 bot-dem -0.92 -0.38 collide None uv 1 MAT_BrickBuff,MAT_GlassDark,MAT_StoneCoping
+OBJ F_Bay_S WOODLAWN_APARTMENTS_FACADE_S 20 u 430.17 436.33 v -578.58 -577.09 z 17.1 26.2 bot-dem -0.94 -0.32 collide None uv 1 MAT_BrickBuff,MAT_Plaster,MAT_StoneCoping
+OBJ F_W7_W_skin WOODLAWN_APARTMENTS_FACADE_W 156 u 426.38 426.93 v -577.17 -563.03 z 16.23 27.79 bot-dem -1.66 -0.37 collide None uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_GlassDark,MAT_StoneCoping
+OBJ F_Bay_W WOODLAWN_APARTMENTS_FACADE_W 20 u 424.67 426.46 v -569.53 -566.17 z 16.93 26.2 bot-dem -0.92 -0.45 collide None uv 1 MAT_BrickBuff,MAT_Plaster,MAT_StoneCoping
+OBJ F_W_fire_escape WOODLAWN_APARTMENTS_FIRE_ESCAPE_DETAIL 320 u 425.33 426.43 v -576.52 -571.9 z 17.81 24.9 bot-dem -0.22 -0.12 collide 0 uv 1 MAT_DarkBronze
+OBJ M_Body WOODLAWN_APARTMENTS_MASSING 28 u 426.55 450.75 v -577.0 -563.15 z 15.44 27.3 bot-dem -2.45 -0.6 collide None uv 1 MAT_BrickBuff,MAT_RoofMembraneLight
+OBJ M_Parapet_N_W WOODLAWN_APARTMENTS_MASSING 12 u 426.55 437.45 v -563.5 -563.15 z 27.1 27.72 bot-dem 10.41 10.71 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_N_Bay WOODLAWN_APARTMENTS_MASSING 12 u 437.45 441.0 v -563.5 -563.15 z 27.06 27.95 bot-dem 10.65 10.74 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_N_E WOODLAWN_APARTMENTS_MASSING 12 u 441.0 450.4 v -563.5 -563.15 z 27.05 27.72 bot-dem 10.7 10.99 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_E_N WOODLAWN_APARTMENTS_MASSING 12 u 450.4 450.75 v -567.5 -563.15 z 26.95 27.66 bot-dem 10.79 10.91 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_E_Panel WOODLAWN_APARTMENTS_MASSING 12 u 450.4 450.75 v -573.8 -567.5 z 26.85 27.87 bot-dem 10.61 10.71 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_E_S WOODLAWN_APARTMENTS_MASSING 12 u 450.4 450.75 v -577.0 -573.8 z 26.8 27.66 bot-dem 10.48 10.59 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_S_E WOODLAWN_APARTMENTS_MASSING 12 u 440.8 450.4 v -577.0 -576.65 z 26.83 27.72 bot-dem 10.0 10.52 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_S_W WOODLAWN_APARTMENTS_MASSING 12 u 426.9 438.0 v -577.0 -576.65 z 26.88 27.72 bot-dem 8.97 9.72 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_Notch_W WOODLAWN_APARTMENTS_MASSING 12 u 437.65 438.0 v -576.65 -574.45 z 26.85 27.72 bot-dem 9.63 9.84 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_Notch_E WOODLAWN_APARTMENTS_MASSING 12 u 440.8 441.15 v -576.65 -574.45 z 26.84 27.72 bot-dem 10.01 10.11 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_Notch_N WOODLAWN_APARTMENTS_MASSING 12 u 437.65 441.15 v -574.45 -574.1 z 26.88 27.72 bot-dem 9.83 10.17 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_Parapet_W WOODLAWN_APARTMENTS_MASSING 12 u 426.55 426.9 v -577.0 -563.5 z 26.88 27.72 bot-dem 8.98 10.2 collide None uv 1 MAT_BrickBuff,MAT_StoneCoping
+OBJ M_RoofHatch WOODLAWN_APARTMENTS_MASSING 12 u 438.95 439.85 v -571.95 -570.65 z 27.02 28.22 bot-dem 10.29 10.39 collide None uv 1 MAT_MetalGrey
+OBJ M_Flue WOODLAWN_APARTMENTS_MASSING 12 u 445.5 446.0 v -576.4 -575.95 z 26.92 29.25 bot-dem 10.27 10.3 collide None uv 1 MAT_MetalGrey
+OBJ M_Canopy_S WOODLAWN_APARTMENTS_MASSING 12 u 430.0 436.5 v -578.75 -576.95 z 26.2 27.05 bot-dem 8.09 8.82 collide 0 uv 1 MAT_CanopyRed
+OBJ M_Canopy_W WOODLAWN_APARTMENTS_MASSING 12 u 424.5 426.6 v -569.7 -566.0 z 26.2 27.05 bot-dem 8.36 8.87 collide 0 uv 1 MAT_CanopyRed
+OBJ F_Roof WOODLAWN_APARTMENTS_ROOFS 32 u 438.9 446.08 v -576.48 -570.6 z 26.97 29.27 bot-dem 10.32 10.35 collide None uv 1 MAT_BrickBuff,MAT_MetalGrey,MAT_StoneCoping
+OBJ SIGN_1 WOODLAWN_APARTMENTS_SIGNS 12 u 438.43 440.03 v -563.07 -563.04 z 19.03 19.45 bot-dem 2.67 2.7 collide 0 uv 1 MAT_SignDark
+OBJ SIGN_2 WOODLAWN_APARTMENTS_SIGNS 12 u 436.43 437.07 v -563.03 -563.0 z 17.95 18.45 bot-dem 1.55 1.57 collide 0 uv 1 MAT_SignDark
+OBJ SIGN_3 WOODLAWN_APARTMENTS_SIGNS 12 u 441.69 442.01 v -563.03 -563.01 z 18.05 18.27 bot-dem 1.75 1.75 collide 0 uv 1 MAT_StoneCoping
+OBJ SIGN_4 WOODLAWN_APARTMENTS_SIGNS 12 u 451.17 451.19 v -573.45 -571.65 z 19.85 20.35 bot-dem 3.66 3.67 collide 0 uv 1 MAT_SignDark
+OBJ F_N_entrance_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 108 u 429.95 440.78 v -563.03 -562.51 z 16.24 27.0 bot-dem -0.13 -0.11 collide 0 uv 1 MAT_Concrete,MAT_DarkBronze,MAT_MetalGrey
+OBJ F_E_storefront_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 326 u 450.77 452.15 v -577.53 -564.46 z 16.15 19.68 bot-dem -0.04 0.02 collide 0 uv 1 MAT_DarkBronze,MAT_PaintCharcoal
+OBJ F_W_door_canopy WOODLAWN_APARTMENTS_TRIM_DETAIL 12 u 425.58 426.43 v -565.35 -563.85 z 19.23 19.38 bot-dem 2.02 2.45 collide 0 uv 1 MAT_CanopyRed
+OBJ F_W0_S_W_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 190 u 426.43 438.17 v -577.18 -577.02 z 18.91 27.22 bot-dem 0.99 1.66 collide 0 uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_StoneCoping
+OBJ F_W1_Notch_W_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 100 u 438.02 438.18 v -577.12 -574.57 z 19.16 27.22 bot-dem 2.04 2.12 collide 0 uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_StoneCoping
+OBJ F_W2_Notch_N_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 70 u 438.12 440.68 v -574.63 -574.47 z 20.56 27.22 bot-dem 3.66 3.77 collide 0 uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_StoneCoping
+OBJ F_W3_Notch_E_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 100 u 440.62 440.78 v -577.17 -574.57 z 19.16 27.22 bot-dem 2.35 2.38 collide 0 uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_StoneCoping
+OBJ F_W4_S_E_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 280 u 440.68 450.92 v -577.18 -577.02 z 18.91 27.22 bot-dem 2.16 2.57 collide 0 uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_StoneCoping
+OBJ F_W5_E_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 666 u 450.77 451.17 v -577.15 -562.98 z 16.85 27.61 bot-dem 0.63 0.65 collide 0 uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_MetalGrey,MAT_StoneCoping
+OBJ F_W6_N_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 2168 u 426.38 450.9 v -563.13 -562.58 z 15.91 27.7 bot-dem -0.14 -0.12 collide 0 uv 1 MAT_BrickBuff,MAT_Concrete,MAT_DarkBronze,MAT_MetalGrey,MAT_StoneCoping
+OBJ F_W7_W_detail WOODLAWN_APARTMENTS_TRIM_DETAIL 280 u 426.37 426.53 v -577.17 -563.03 z 18.91 27.22 bot-dem 0.99 2.06 collide 0 uv 1 MAT_BrickBuff,MAT_DarkBronze,MAT_StoneCoping
+OBJ F_Bay_W_windows WOODLAWN_APARTMENTS_TRIM_DETAIL 510 u 424.65 425.93 v -569.55 -566.15 z 18.9 25.95 bot-dem 1.01 1.5 collide 0 uv 1 MAT_GlassDark,MAT_StoneCoping
+OBJ F_Bay_S_windows WOODLAWN_APARTMENTS_TRIM_DETAIL 684 u 430.15 436.35 v -578.6 -577.42 z 18.9 25.95 bot-dem 0.73 1.45 collide 0 uv 1 MAT_GlassDark,MAT_StoneCoping
+OBJ F_Roof_vents WOODLAWN_APARTMENTS_TRIM_DETAIL 220 u 431.3 447.7 v -575.4 -565.8 z 27.0 27.75 bot-dem 9.6 10.58 collide 0 uv 1 MAT_MetalGrey
+MASS M_Body nonmanifold 0 vol 3841.69 faces 10
+MASS M_Parapet_N_W nonmanifold 0 vol 2.37 faces 6
+MASS M_Parapet_N_Bay nonmanifold 0 vol 1.11 faces 6
+MASS M_Parapet_N_E nonmanifold 0 vol 2.22 faces 6
+MASS M_Parapet_E_N nonmanifold 0 vol 1.09 faces 6
+MASS M_Parapet_E_Panel nonmanifold 0 vol 2.26 faces 6
+MASS M_Parapet_E_S nonmanifold 0 vol 0.97 faces 6
+MASS M_Parapet_S_E nonmanifold 0 vol 2.99 faces 6
+MASS M_Parapet_S_W nonmanifold 0 vol 3.26 faces 6
+MASS M_Parapet_Notch_W nonmanifold 0 vol 0.67 faces 6
+MASS M_Parapet_Notch_E nonmanifold 0 vol 0.68 faces 6
+MASS M_Parapet_Notch_N nonmanifold 0 vol 1.03 faces 6
+MASS M_Parapet_W nonmanifold 0 vol 3.95 faces 6
+MASS M_RoofHatch nonmanifold 0 vol 1.41 faces 6
+MASS M_Flue nonmanifold 0 vol 0.52 faces 6
+MASS M_Canopy_S nonmanifold 0 vol 7.02 faces 6
+MASS M_Canopy_W nonmanifold 0 vol 4.66 faces 6
+HIGHSILL F_Bay_W_windows MAT_GlassDark 424.68 -567.85 z 22.1 23.65 dem 17.65
+HIGHSILL F_Bay_W_windows MAT_GlassDark 424.68 -567.85 z 25.0 25.95 dem 17.65
+HIGHSILL F_Bay_W_windows MAT_GlassDark 425.55 -569.52 z 22.1 23.65 dem 17.9
+HIGHSILL F_Bay_W_windows MAT_GlassDark 425.55 -569.52 z 25.0 25.95 dem 17.9
+HIGHSILL F_Bay_W_windows MAT_GlassDark 425.55 -566.18 z 19.0 20.65 dem 17.28
+HIGHSILL F_Bay_W_windows MAT_GlassDark 425.55 -566.18 z 22.1 23.65 dem 17.28
+HIGHSILL F_Bay_W_windows MAT_GlassDark 425.55 -566.18 z 25.0 25.95 dem 17.28
+HIGHSILL F_Bay_S_windows MAT_GlassDark 431.75 -578.57 z 22.1 23.65 dem 18.38
+HIGHSILL F_Bay_S_windows MAT_GlassDark 431.75 -578.57 z 25.0 25.95 dem 18.38
+HIGHSILL F_Bay_S_windows MAT_GlassDark 434.75 -578.57 z 22.1 23.65 dem 18.26
+HIGHSILL F_Bay_S_windows MAT_GlassDark 434.75 -578.57 z 25.0 25.95 dem 18.26
+HIGHSILL F_Bay_S_windows MAT_GlassDark 430.18 -577.8 z 22.1 23.65 dem 17.9
+HIGHSILL F_Bay_S_windows MAT_GlassDark 430.18 -577.8 z 25.0 25.95 dem 17.9
+HIGHSILL F_Bay_S_windows MAT_GlassDark 436.32 -577.8 z 22.1 23.65 dem 17.45
+HIGHSILL F_Bay_S_windows MAT_GlassDark 436.32 -577.8 z 25.0 25.95 dem 17.45
+HIGHSILL F_W5_E_skin MAT_GlassDark 450.77 -575.95 z 22.1 23.65 dem 16.25
+HIGHSILL F_W5_E_skin MAT_GlassDark 450.77 -575.95 z 25.0 26.4 dem 16.25
+HIGHSILL F_W5_E_skin MAT_GlassDark 450.77 -572.55 z 22.1 23.65 dem 16.16
+HIGHSILL F_W5_E_skin MAT_GlassDark 450.77 -572.55 z 25.0 26.4 dem 16.16
+HIGHSILL F_W5_E_skin MAT_GlassDark 450.77 -566.8 z 22.1 23.65 dem 16.09
+HIGHSILL F_W5_E_skin MAT_GlassDark 450.77 -566.8 z 25.0 26.4 dem 16.09
+HIGHSILL F_W0_S_W_skin MAT_GlassDark 428.2 -577.02 z 22.1 23.65 dem 17.9
+HIGHSILL F_W0_S_W_skin MAT_GlassDark 428.2 -577.02 z 25.0 26.4 dem 17.9
+HIGHSILL F_W0_S_W_skin MAT_GlassDark 437.25 -577.02 z 19.0 20.65 dem 17.35
+HIGHSILL F_W0_S_W_skin MAT_GlassDark 437.25 -577.02 z 22.1 23.65 dem 17.35
+HIGHSILL F_W0_S_W_skin MAT_GlassDark 437.25 -577.02 z 25.0 26.4 dem 17.35
+HIGHSILL F_W1_Notch_W_skin MAT_GlassDark 438.02 -575.72 z 19.25 20.65 dem 17.02
+HIGHSILL F_W1_Notch_W_skin MAT_GlassDark 438.02 -575.72 z 22.35 23.65 dem 17.02
+HIGHSILL F_W1_Notch_W_skin MAT_GlassDark 438.02 -575.72 z 25.25 26.4 dem 17.02
+HIGHSILL F_W2_Notch_N_skin MAT_GlassDark 439.4 -574.47 z 20.65 22.3 dem 16.87
+HIGHSILL F_W2_Notch_N_skin MAT_GlassDark 439.4 -574.47 z 23.5 25.2 dem 16.87
+HIGHSILL F_W3_Notch_E_skin MAT_GlassDark 440.78 -575.73 z 19.25 20.65 dem 16.83
+HIGHSILL F_W3_Notch_E_skin MAT_GlassDark 440.78 -575.73 z 22.35 23.65 dem 16.83
+HIGHSILL F_W3_Notch_E_skin MAT_GlassDark 440.78 -575.73 z 25.25 26.4 dem 16.83
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 442.9 -577.02 z 19.0 20.65 dem 16.76
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 442.9 -577.02 z 22.1 23.65 dem 16.76
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 442.9 -577.02 z 25.0 26.4 dem 16.76
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 447.0 -577.02 z 19.0 20.65 dem 16.52
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 447.0 -577.02 z 22.1 23.65 dem 16.52
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 447.0 -577.02 z 25.0 26.4 dem 16.52
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 449.2 -577.02 z 19.0 20.65 dem 16.38
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 449.2 -577.02 z 22.1 23.65 dem 16.38
+HIGHSILL F_W4_S_E_skin MAT_GlassDark 449.2 -577.02 z 25.0 26.4 dem 16.38
+HIGHSILL F_W6_N_skin MAT_GlassDark 448.98 -563.13 z 22.1 23.65 dem 16.08
+HIGHSILL F_W6_N_skin MAT_GlassDark 448.98 -563.13 z 25.0 26.4 dem 16.08
+HIGHSILL F_W6_N_skin MAT_GlassDark 446.15 -563.13 z 22.1 23.65 dem 16.17
+HIGHSILL F_W6_N_skin MAT_GlassDark 446.15 -563.13 z 25.0 26.4 dem 16.17
+HIGHSILL F_W6_N_skin MAT_GlassDark 442.48 -563.13 z 22.1 23.65 dem 16.26
+HIGHSILL F_W6_N_skin MAT_GlassDark 442.48 -563.13 z 25.0 26.4 dem 16.26
+HIGHSILL F_W6_N_skin MAT_GlassDark 435.88 -563.13 z 19.0 20.65 dem 16.37
+HIGHSILL F_W6_N_skin MAT_GlassDark 435.88 -563.13 z 22.1 23.65 dem 16.37
+HIGHSILL F_W6_N_skin MAT_GlassDark 435.88 -563.13 z 25.0 26.4 dem 16.37
+HIGHSILL F_W6_N_skin MAT_GlassDark 431.65 -563.13 z 19.0 20.65 dem 16.47
+HIGHSILL F_W6_N_skin MAT_GlassDark 431.65 -563.13 z 22.1 23.65 dem 16.47
+HIGHSILL F_W6_N_skin MAT_GlassDark 431.65 -563.13 z 25.0 26.4 dem 16.47
+HIGHSILL F_W6_N_skin MAT_GlassDark 428.4 -563.13 z 19.0 20.65 dem 16.51
+HIGHSILL F_W6_N_skin MAT_GlassDark 428.4 -563.13 z 22.1 23.65 dem 16.51
+HIGHSILL F_W6_N_skin MAT_GlassDark 428.4 -563.13 z 25.0 26.4 dem 16.51
+HIGHSILL F_W6_N_skin MAT_GlassDark 439.23 -563.13 z 20.65 22.3 dem 16.32
+HIGHSILL F_W6_N_skin MAT_GlassDark 439.23 -563.13 z 23.5 25.2 dem 16.32
+HIGHSILL F_W6_N_skin MAT_GlassDark 439.23 -563.13 z 18.95 19.95 dem 16.32
+HIGHSILL F_W7_W_skin MAT_GlassDark 426.53 -564.6 z 19.0 20.65 dem 17.0
+HIGHSILL F_W7_W_skin MAT_GlassDark 426.53 -564.6 z 22.1 23.65 dem 17.0
+HIGHSILL F_W7_W_skin MAT_GlassDark 426.53 -570.7 z 22.1 23.65 dem 17.9
+HIGHSILL F_W7_W_skin MAT_GlassDark 426.53 -574.1 z 22.1 23.65 dem 17.92
+HIGHSILL F_W7_W_skin MAT_GlassDark 426.53 -564.6 z 25.0 26.4 dem 17.0
+HIGHSILL F_W7_W_skin MAT_GlassDark 426.53 -570.7 z 25.0 26.4 dem 17.9
+HIGHSILL F_W7_W_skin MAT_GlassDark 426.53 -574.1 z 25.0 26.4 dem 17.92
+COPLANAR 2 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_S_W', 'MAT_BrickBuff') area 2.049 [(1.992, (432.28, -577.0), 21.25, (0.49, -0.87, 0.0)), (0.057, (438.0, -575.72), 21.25, (0.87, 0.49, 0.0))]
+COPLANAR 2 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_W', 'MAT_BrickBuff') area 4.228 [(0.07, (432.28, -577.0), 21.25, (0.49, -0.87, 0.0)), (4.158, (426.55, -570.08), 21.32, (-0.87, -0.49, 0.0))]
+COPLANAR 2 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_E_S', 'MAT_BrickBuff') area 0.788 [(0.07, (445.78, -577.0), 21.23, (0.49, -0.87, 0.0)), (0.718, (450.75, -570.07), 21.27, (0.87, 0.49, 0.0))]
+COPLANAR 2 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_S_E', 'MAT_BrickBuff') area 1.821 [(1.75, (445.78, -577.0), 21.23, (0.49, -0.87, 0.0)), (0.071, (440.8, -575.73), 21.25, (-0.87, -0.49, 0.0))]
+COPLANAR 2 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_E_N', 'MAT_BrickBuff') area 1.11 [(1.016, (450.75, -570.07), 21.27, (0.87, 0.49, 0.0)), (0.094, (438.65, -563.15), 21.35, (-0.49, 0.87, 0.0))]
+COPLANAR 2 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_N_W', 'MAT_BrickBuff') area 2.092 [(2.021, (438.65, -563.15), 21.35, (-0.49, 0.87, 0.0)), (0.071, (426.55, -570.08), 21.32, (-0.87, -0.49, 0.0))]
+COPLANAR 2 ('M_Parapet_N_Bay', 'MAT_BrickBuff', 'F_W6_N_skin', 'MAT_BrickBuff') area 0.112 [(0.056, (441.0, -563.33), 27.5, (0.87, 0.49, 0.0)), (0.056, (437.45, -563.33), 27.5, (-0.87, -0.49, 0.0))]
+COPLANAR 2 ('F_W1_Notch_W_detail', 'MAT_BrickBuff', 'F_W2_Notch_N_detail', 'MAT_BrickBuff') area 0.004 [(0.002, (438.14, -575.84), 27.05, (0.0, 0.0, -1.0)), (0.002, (438.14, -575.84), 27.22, (0.0, 0.0, 1.0))]
+COPLANAR 2 ('F_W2_Notch_N_detail', 'MAT_BrickBuff', 'F_W3_Notch_E_detail', 'MAT_BrickBuff') area 0.006 [(0.003, (439.4, -574.6), 27.05, (0.0, 0.0, -1.0)), (0.003, (439.4, -574.6), 27.22, (0.0, 0.0, 1.0))]
+COPLANAR 2 ('M_Parapet_E_Panel', 'MAT_BrickBuff', 'F_W5_E_skin', 'MAT_BrickBuff') area 0.098 [(0.049, (450.57, -573.8), 27.36, (0.49, -0.87, 0.0)), (0.049, (450.58, -567.5), 27.36, (-0.49, 0.87, 0.0))]
+COPLANAR 2 ('F_E_storefront_detail', 'MAT_PaintCharcoal', 'F_W5_E_skin', 'MAT_PaintCharcoal') area 0.153 [(0.04, (450.89, -575.6), 17.1, (0.0, 0.0, 1.0)), (0.113, (450.89, -567.83), 17.1, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_Notch_W', 'MAT_BrickBuff') area 0.476 [(0.476, (438.0, -575.72), 21.25, (0.87, 0.49, 0.0))]
+COPLANAR 1 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_Notch_N', 'MAT_BrickBuff') area 0.542 [(0.542, (439.4, -574.45), 21.26, (0.49, -0.87, 0.0))]
+COPLANAR 1 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_Notch_E', 'MAT_BrickBuff') area 0.479 [(0.479, (440.8, -575.73), 21.25, (-0.87, -0.49, 0.0))]
+COPLANAR 1 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_E_Panel', 'MAT_BrickBuff') area 1.569 [(1.569, (450.75, -570.07), 21.27, (0.87, 0.49, 0.0))]
+COPLANAR 1 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_N_Bay', 'MAT_BrickBuff') area 0.707 [(0.707, (438.65, -563.15), 21.35, (-0.49, 0.87, 0.0))]
+COPLANAR 1 ('M_Body', 'MAT_BrickBuff', 'M_Parapet_N_E', 'MAT_BrickBuff') area 1.769 [(1.769, (438.65, -563.15), 21.35, (-0.49, 0.87, 0.0))]
+INWARD_FACES 0
+TOPDOWN_FIRSTHIT {'MAT_CanopyRed': 302, 'MAT_DarkBronze': 140, 'MAT_StoneCoping': 744, 'MAT_RoofMembraneLight': 4716, 'MAT_MetalGrey': 53, 'MAT_Concrete': 66, 'MAT_PaintCharcoal': 60}
+ROOF_HOLES 0 []
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

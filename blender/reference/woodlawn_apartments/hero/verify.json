@@ -1,0 +1,170 @@
+{
+ "cells_compared": 199,
+ "roof_residual_median_abs": 0.051,
+ "roof_residual_p95_abs": 0.197,
+ "roof_bias_median": -0.022,
+ "iou_lidar": 0.6353,
+ "iou_osm": 0.7766,
+ "iou_lidar_tolerant": 0.7568,
+ "cells_lidar_only_beyond_1m": 142,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   641.0,
+   -284.0
+  ],
+  [
+   644.0,
+   -285.0
+  ],
+  [
+   652.0,
+   -301.0
+  ],
+  [
+   655.0,
+   -298.0
+  ],
+  [
+   660.0,
+   -298.0
+  ],
+  [
+   663.0,
+   -296.0
+  ],
+  [
+   666.0,
+   -293.0
+  ],
+  [
+   669.0,
+   -293.0
+  ],
+  [
+   670.0,
+   -270.0
+  ],
+  [
+   672.0,
+   -290.0
+  ],
+  [
+   673.0,
+   -274.0
+  ],
+  [
+   675.0,
+   -287.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 29.27,
+ "dsm_max_in_footprint": 28.73,
+ "worst_cells": [
+  [
+   657.0,
+   -280.0,
+   27.25,
+   27.66
+  ],
+  [
+   662.0,
+   -285.0,
+   28.27,
+   27.86
+  ],
+  [
+   662.0,
+   -286.0,
+   28.27,
+   27.94
+  ],
+  [
+   655.0,
+   -281.0,
+   27.26,
+   27.57
+  ],
+  [
+   661.0,
+   -285.0,
+   27.14,
+   27.42
+  ],
+  [
+   662.0,
+   -279.0,
+   27.2,
+   27.48
+  ],
+  [
+   661.0,
+   -286.0,
+   27.13,
+   27.38
+  ],
+  [
+   656.0,
+   -283.0,
+   27.22,
+   27.45
+  ],
+  [
+   656.0,
+   -282.0,
+   27.23,
+   27.44
+  ],
+  [
+   663.0,
+   -279.0,
+   27.19,
+   27.39
+  ],
+  [
+   671.0,
+   -283.0,
+   27.06,
+   27.25
+  ],
+  [
+   670.0,
+   -281.0,
+   27.09,
+   27.27
+  ],
+  [
+   654.0,
+   -293.0,
+   27.12,
+   27.29
+  ],
+  [
+   657.0,
+   -282.0,
+   27.22,
+   27.39
+  ],
+  [
+   650.0,
+   -284.0,
+   27.27,
+   27.44
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\woodlawn_apartments\\ref.json",
+ "iou_waiver": "142 lidar-only cells, none Woodlawn structure (src/lidar_only.py on raw points): tree crowns in the wooded rear yard S of the building, street trees on Margaret Morrison St and Forbes, small rear-yard trees and crown tops 4-8 m up, cars and dumpsters at the Margaret Morrison curb, a 2 m dumpster enclosure off the NW corner, two 12-13 m crowns off the NW and NE corners, cells inside the neighbouring building way/544174407 (4 m S), and DSM-only Forbes signal poles/wires. 0 model-only cells; roof residual median 0.05 m, p95 0.20 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7568 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "woodlawn_apartments",
+ "command": "verify"
+}
