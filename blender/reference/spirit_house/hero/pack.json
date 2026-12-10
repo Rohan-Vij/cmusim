@@ -1,0 +1,94 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\spirit_house.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\spirit_house.glb",
+ "inputKb": 836.9,
+ "kb": 247.7,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 6678,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalPanelDark",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneRed",
+  "MAT_RoofShingle",
+  "MAT_SidingGrey",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 26,
+  "meshes": 26,
+  "primitives": 47,
+  "tris": 6678,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_SPIRIT_HOUSE": {
+   "role": "collider",
+   "tris": 5128,
+   "primitives": 1
+  },
+  "SHADOW_SPIRIT_HOUSE": {
+   "role": "shadow",
+   "tris": 176,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Spirit House"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "FDC"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 94
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 6678,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 6678,
+   "was": 6678,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_SPIRIT_HOUSE",
+   "value": 176,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_SPIRIT_HOUSE",
+   "value": 5128,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

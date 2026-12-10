@@ -1,0 +1,102 @@
+{
+ "slug": "spirit_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\spirit_house.blend",
+ "collection": "SPIRIT_HOUSE",
+ "children": [
+  "SPIRIT_HOUSE_MASSING",
+  "SPIRIT_HOUSE_FACADE_N",
+  "SPIRIT_HOUSE_FACADE_E",
+  "SPIRIT_HOUSE_FACADE_W",
+  "SPIRIT_HOUSE_FACADE_S",
+  "SPIRIT_HOUSE_FIRESTAIR_DETAIL",
+  "SPIRIT_HOUSE_ROOFS",
+  "SPIRIT_HOUSE_TRIM_DETAIL"
+ ],
+ "objects": 28,
+ "meshObjects": 28,
+ "triangles": 6702,
+ "materials": 12,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalPanelDark",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneRed",
+  "MAT_RoofShingle",
+  "MAT_SidingGrey",
+  "MAT_SignPanel",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_SPIRIT_HOUSE": {
+   "name": "SHADOW_SPIRIT_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 176,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 176,
+   "ok": true
+  },
+  "COLLIDER_SPIRIT_HOUSE": {
+   "name": "COLLIDER_SPIRIT_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 28,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "parts": 326,
+   "reliefParts": 227,
+   "droppedFaces": 770,
+   "trisAfterRelief": 5128,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5128,
+   "tris": 5128,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6702,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "SPIRIT_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_SPIRIT_HOUSE": {
+   "value": 176,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_SPIRIT_HOUSE": {
+   "value": 5128,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

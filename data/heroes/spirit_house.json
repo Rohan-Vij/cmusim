@@ -1,0 +1,48 @@
+{
+  "slug": "spirit_house",
+  "osm": "way/27591497",
+  "name": "Spirit House",
+  "model": "models/spirit_house.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "margaret-morrison-front",
+      "x": 633.9,
+      "y": -278.2,
+      "heading": 160,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "margaret-morrison-ne",
+      "x": 643.2,
+      "y": -273.8,
+      "heading": 180,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "margaret-morrison-wnw",
+      "x": 618.5,
+      "y": -290.0,
+      "heading": 118,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5751,
+    "roofMedian": 0.169,
+    "tris": 6678,
+    "calls": 11,
+    "kb": 247.7,
+    "iouWaiver": "House under W and S tree canopy: 147 lidar-only cells = 93 multi-return crowns, 31 single-return / flat crown tops, 19 low clutter (front-bank shrubs, parked cars, fire stair), 4 in the Woodlawn outline; 0 model-only cells; raw-point roof check n 2022, median |r| 0.046 m, p95 0.209 m"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/spirit.html",
+    "https://www.openstreetmap.org/way/27591497",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/spirit_house/ref.json: walls, gable roof, dormers, chimney, porch roof, fire-escape landing"
+  ],
+  "note": "CMU housing, 5170 Margaret Morrison St (1920): 2 1/2-storey buff-brick house under a grey-shingle gable roof with side dormers, a grey-siding street gable with a triple attic window, and a two-storey porch (brick loggia with two round arches, open railed upper porch) on a raised plinth with the 'Spirit House' plaque. Entry stair and landing E of the porch; steel fire escape on the E wall (door at the front end of the landing, glazed opening at the rear end). ASSUMED (not visible from any public street-level view): the rear (S) gable window layout, the W dormer windows (mirrored from the E dormer) and the W wall's rear windows (only partly seen through trees). Floor levels from Street View, +-0.4 m. IoU waived: tree canopy over the W and S sides."
+}

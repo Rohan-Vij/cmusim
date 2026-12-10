@@ -157,6 +157,9 @@
     },
     "craig_317_319": {
       "SIGN_1": { "style": { "font": "serif", "colour": "#e8dcc0", "background": "none", "align": "center" }, "source": "Street View Sep 2026: cream serif capitals printed on the brown awning valance of Kohli's, 317 S Craig St (blender/reference/craig_317_319/NOTES.md)" }
+    },
+    "spirit_house": {
+      "SIGN_2": { "text": "FDC", "style": { "font": "sans-bold", "colour": "#c8102e", "background": "#f4f4f2", "align": "center" }, "source": "Street View, Margaret Morrison St, Nov 2024: red FDC on a white plate, plinth front (blender/reference/spirit_house/REVIEW.md)" }
     }
   }
 }

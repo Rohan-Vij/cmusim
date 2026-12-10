@@ -1,0 +1,159 @@
+{
+ "cells_compared": 13,
+ "roof_residual_median_abs": 0.169,
+ "roof_residual_p95_abs": 0.425,
+ "roof_bias_median": -0.169,
+ "iou_lidar": 0.4249,
+ "iou_osm": 0.6446,
+ "iou_lidar_tolerant": 0.5751,
+ "cells_lidar_only_beyond_1m": 147,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   630.0,
+   -294.0
+  ],
+  [
+   632.0,
+   -293.0
+  ],
+  [
+   634.0,
+   -299.0
+  ],
+  [
+   635.0,
+   -299.0
+  ],
+  [
+   637.0,
+   -308.0
+  ],
+  [
+   638.0,
+   -304.0
+  ],
+  [
+   642.0,
+   -285.0
+  ],
+  [
+   646.0,
+   -285.0
+  ],
+  [
+   648.0,
+   -289.0
+  ],
+  [
+   650.0,
+   -292.0
+  ],
+  [
+   651.0,
+   -291.0
+  ],
+  [
+   653.0,
+   -303.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 30.06,
+ "dsm_max_in_footprint": 35.17,
+ "worst_cells": [
+  [
+   643.0,
+   -295.0,
+   29.22,
+   29.64
+  ],
+  [
+   642.0,
+   -294.0,
+   29.32,
+   29.72
+  ],
+  [
+   641.0,
+   -298.0,
+   29.54,
+   29.85
+  ],
+  [
+   642.0,
+   -298.0,
+   29.59,
+   29.89
+  ],
+  [
+   641.0,
+   -294.0,
+   29.55,
+   29.73
+  ],
+  [
+   642.0,
+   -297.0,
+   29.71,
+   29.89
+  ],
+  [
+   642.0,
+   -296.0,
+   29.58,
+   29.75
+  ],
+  [
+   642.0,
+   -295.0,
+   29.45,
+   29.6
+  ],
+  [
+   641.0,
+   -295.0,
+   29.68,
+   29.82
+  ],
+  [
+   640.0,
+   -294.0,
+   29.78,
+   29.9
+  ],
+  [
+   641.0,
+   -296.0,
+   29.82,
+   29.89
+  ],
+  [
+   641.0,
+   -297.0,
+   29.95,
+   29.9
+  ],
+  [
+   640.0,
+   -295.0,
+   29.92,
+   29.89
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\spirit_house\\ref.json",
+ "iou_waiver": "House under W and S tree canopy: 147 lidar-only cells = 93 multi-return crowns, 31 single-return / flat crown tops, 19 low clutter (front-bank shrubs, parked cars, fire stair), 4 in the Woodlawn outline; 0 model-only cells; raw-point roof check n 2022, median |r| 0.046 m, p95 0.209 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5751 (>= 0.97)",
+  "roof_residual_median_abs 0.169 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "spirit_house",
+ "command": "verify"
+}
