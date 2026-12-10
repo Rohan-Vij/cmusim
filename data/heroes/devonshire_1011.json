@@ -1,0 +1,51 @@
+{
+  "slug": "devonshire_1011",
+  "osm": "way/544174667",
+  "name": "1011 Devonshire Road",
+  "model": "models/devonshire_1011.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 142.2,
+      "y": 196.4,
+      "heading": 65,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk (the Sep 2023 Street View spot): the W front with the white portico (round columns, pediment, lantern, maroon door with sidelights), the shuttered windows, the two white W dormers and the white sun room past the N end"
+    },
+    {
+      "name": "devonshire-sw",
+      "x": 142.6,
+      "y": 186.4,
+      "heading": 52,
+      "pitch": 10,
+      "alt": 0,
+      "note": "the street end of the 1019 driveway: the front block's S gable with its high shuttered window, both chimneys, the S bay's red lean-to roof and the rear wing with its dormer behind"
+    },
+    {
+      "name": "driveway-s",
+      "x": 165.5,
+      "y": 190.6,
+      "heading": 15,
+      "pitch": 6,
+      "alt": 0,
+      "note": "on the 1019 driveway S of the house: the S bay's three windows under its red lean-to roof, the main body's shuttered 2nd-floor window, and the rear wing's white back door, step and windows"
+    }
+  ],
+  "metrics": {
+    "iou": 0.4642,
+    "roofMedian": 0.192,
+    "tris": 6214,
+    "calls": 8,
+    "kb": 177.4,
+    "iouWaiver": "tree canopy over the whole lot (front-lawn tree, N crown over the sun room, big tree E of the wing) and shrubs: all lidar-only cells are trees, none inside the OSM outline; 0 model-only cells; raw-point roof median 0.042 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174667",
+    "USGS 3DEP 2024 PA lidar (PA_17County_D24) via blender/reference/devonshire_1011/ref.json: the front block's 45 deg gable roof (ridge along v), the main body and rear wing gables, the W and wing dormers, both chimney stacks, the S bay lean-to (18 deg) and the N sun room's low roof",
+    "CMU property list (workflow brief): CMU-owned house, built 1930, brick"
+  ],
+  "note": "CMU-owned house, 1011 Devonshire Rd (1930, red brick, ~136 m2): two-and-a-half-storey Colonial Revival on the E side of the road, front facing W. A front block with a 45 deg gable roof (ridge N-S) and two white W gable dormers, a main body behind it with its gable ridge E-W, and a lower rear wing to the E with one white S dormer. The street front has a white entry portico (two round columns, white pilasters, a small pediment, a hanging lantern) over a maroon door with glazed sidelights, black-shuttered 6/6 windows and a small oval house-number plaque (not legible); a white flat-roofed sun room with French doors and transoms on the N end; a one-storey S bay under a red lean-to roof; a wide N chimney on the front block's N gable and a slender S stack through the main S slope. Roof red clay tile per the Sep 2023 S Street View pano, the Google 3D S oblique and the 2026 aerial (the 2008 pano shows grey: re-roofed since). ASSUMED: the N and E elevations, the rear wing walls (back door, windows), the sun room's N and E sides and the front S gable's lower floors are hidden by trees in all imagery, so their openings are assumed; the chimney caps are plain (no flue tiles: the lidar has no returns above them). OSM traced the roof edges of the front and main blocks but has no S bay, sun room or portico, and its rear part only matches the wing's N wall; the model follows the lidar. The garage at the end of the 1019 driveway is a separate building and not part of this model; nothing else is hidden. IoU waived: tree canopy over the whole lot (front-lawn tree, N crown over the sun room, big tree E of the wing) and shrubs: all lidar-only cells are trees, none inside the OSM outline; 0 model-only cells; raw-point roof median 0.042 m."
+}

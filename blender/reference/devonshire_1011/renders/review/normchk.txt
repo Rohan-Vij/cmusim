@@ -1,0 +1,2 @@
+FLIPPED? F_N_Wing_skin MAT_BrickRed 0.39 175.6 202.9 11.51 into M_Wing_Roof_Rake0N
+NORMCHK faces 153 suspect 1

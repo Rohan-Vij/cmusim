@@ -1,0 +1,131 @@
+{
+ "cells_compared": 8,
+ "roof_residual_median_abs": 0.192,
+ "roof_residual_p95_abs": 3.745,
+ "roof_bias_median": -0.166,
+ "iou_lidar": 0.3366,
+ "iou_osm": 0.7119,
+ "iou_lidar_tolerant": 0.4565,
+ "cells_lidar_only_beyond_1m": 281,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   150.0,
+   198.0
+  ],
+  [
+   151.0,
+   206.0
+  ],
+  [
+   152.0,
+   210.0
+  ],
+  [
+   154.0,
+   197.0
+  ],
+  [
+   155.0,
+   215.0
+  ],
+  [
+   158.0,
+   214.0
+  ],
+  [
+   161.0,
+   213.0
+  ],
+  [
+   165.0,
+   213.0
+  ],
+  [
+   169.0,
+   213.0
+  ],
+  [
+   172.0,
+   212.0
+  ],
+  [
+   176.0,
+   206.0
+  ],
+  [
+   178.0,
+   201.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 20.11,
+ "dsm_max_in_footprint": 24.24,
+ "worst_cells": [
+  [
+   173.0,
+   204.0,
+   13.76,
+   17.51
+  ],
+  [
+   160.0,
+   203.0,
+   18.25,
+   18.51
+  ],
+  [
+   159.0,
+   203.0,
+   18.43,
+   18.63
+  ],
+  [
+   160.0,
+   204.0,
+   18.24,
+   18.43
+  ],
+  [
+   160.0,
+   205.0,
+   18.46,
+   18.63
+  ],
+  [
+   159.0,
+   204.0,
+   18.45,
+   18.61
+  ],
+  [
+   159.0,
+   205.0,
+   18.46,
+   18.62
+  ],
+  [
+   159.0,
+   206.0,
+   18.48,
+   18.6
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\devonshire_1011\\ref.json",
+ "gate_missed": [
+  "iou_lidar_tolerant 0.4565 (>= 0.95)"
+ ],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4565 (>= 0.97)",
+  "roof_residual_median_abs 0.192 (<= 0.15)",
+  "roof_residual_p95_abs 3.745 (<= 1.0)"
+ ],
+ "ok": false,
+ "slug": "devonshire_1011",
+ "command": "verify"
+}
