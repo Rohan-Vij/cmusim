@@ -1,0 +1,50 @@
+{
+  "slug": "devonshire_1021",
+  "osm": "way/544174666",
+  "name": "1021 Devonshire Road",
+  "model": "models/devonshire_1021.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 145.2,
+      "y": 165.3,
+      "heading": 90,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk head-on (the Sep 2023 Street View spot): the brick centre pavilion under its pediment and oculus, the white pedimented door surround with the blue '1021' door and lantern, the brick steps with iron rails, the shuttered outer bays and both end stacks"
+    },
+    {
+      "name": "devonshire-nw",
+      "x": 144.8,
+      "y": 175.5,
+      "heading": 120,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1020: the NW corner, the N end stack with its arched roof vent, the narrow windows in the pavilion's N side wall"
+    },
+    {
+      "name": "devonshire-sw",
+      "x": 149.3,
+      "y": 135.6,
+      "heading": 38,
+      "pitch": 8,
+      "alt": 0,
+      "note": "in front of 1098/1030: the S end wall with its stack from grade, the shuttered windows and basement lights, the arched roof vent, and the rear wing with its garage door and gable dormer"
+    }
+  ],
+  "metrics": {
+    "iou": 0.6198,
+    "roofMedian": 0.088,
+    "tris": 6685,
+    "calls": 7,
+    "kb": 189.2,
+    "iouWaiver": "tree canopy (front-lawn tree, street tree, rear tree line E of the addition, small red-leaved tree S of the addition) and foundation shrubs; all 154 lidar-only cells lie outside the model and the OSM outline (src/_audit.json); 0 model-only cells; raw-point roof check median |r| 0.035 m over 1961 returns"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174666",
+    "USGS 3DEP 2024 PA lidar via blender/reference/devonshire_1021/ref.json: hipped main roof planes (33.8 deg), centre pediment (26 deg), end stacks, N wall face, rear wing gable (39.5 deg), S gable dormer, N shed dormer, rear addition lean-to and side-door hood"
+  ],
+  "note": "CMU-owned house, 1021 Devonshire Rd (1940, brick, ~157 m2): two-storey red-brick Georgian Colonial Revival with a hipped main block, a projecting centre pavilion under a brick pediment with an oculus, a white pedimented door surround with sidelights and a blue six-panel door, black louvred shutters, 6/6 sashes, dark boxed cornices, exterior end stacks on the S and N walls with a small arched roof vent beside each, a 1.5-storey brick rear (E) wing with a double garage door and gable dormer on its S face and a shed dormer on its N slope, a one-storey lean-to rear addition and a white side-door hood in the SE inside corner. ASSUMED: rear wing N face, shed dormer, E gable, rear addition and side door hidden by trees: openings assumed; also the main E wall and the N end wall's E bay and ground floor (mirrored from the S wall). 1019 Devonshire (way/544174655) is its own hero; nothing else is hidden. IoU waived: tree canopy (front-lawn tree, street tree, rear tree line, small tree S of the addition) and foundation shrubs; 0 model-only cells, raw-point roof median 0.035 m."
+}

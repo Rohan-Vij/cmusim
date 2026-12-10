@@ -1,0 +1,97 @@
+# Audit of the massing against the raw lidar (run in Blender after massing.py; read-only, never saves):
+#   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b blender/devonshire_1021.blend \
+#       --python blender/reference/devonshire_1021/src/audit.py
+# 1. classifies every lidar-only cell of verify_against_lidar.py by its raw returns (tree crown / shrub / neighbour);
+# 2. raw-point roof check: every return over the model's plan, compared with the model's top surface at its xy
+#    (no 1 m max-surface smear, so 45 deg slopes compare fairly).
+import json
+import math
+import sys
+from collections import Counter
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+ROOT = r"C:/Users/Rohan/Documents/code/2026/cmusim"
+SLUG, TOP = "devonshire_1021", "DEVONSHIRE_1021"
+sys.path.insert(0, ROOT + "/blender/scripts")
+from kit import common  # noqa: E402
+
+g = {"REF_JSON": ROOT + f"/blender/reference/{SLUG}/ref.json", "MODEL_COLLECTION": TOP, "__name__": "__v__"}
+exec(open(ROOT + "/blender/scripts/verify_against_lidar.py").read(), g)
+res, ref = g["result"], g["ref"]
+only_lidar = g["only_lidar"]
+dsm, dem = ref["dsm"], ref["dem"]
+nx = dsm["nx"]
+P = np.array(ref["points"]).reshape(-1, 3)
+verts, polys = common.world_mesh_data(common.model_objects(common.model_collection(TOP), {"MESH"}))
+bvh = BVHTree.FromPolygons(verts, polys)
+down = Vector((0, 0, -1))
+TH = math.radians(0.9)
+
+
+def G(x, y):
+    x, y = x - 160.0, y - 165.0
+    return x * math.cos(TH) + y * math.sin(TH) + 160.0, -x * math.sin(TH) + y * math.cos(TH) + 165.0
+
+
+# neighbours' outlines (OSM)
+nbrs = [(n["id"], n["outer"]) for n in ref["neighbors"]]
+
+
+def in_ring(x, y, ring):
+    return g["point_in_ring"](x, y, ring)
+
+
+cls = Counter()
+rows = []
+for i, j in only_lidar:
+    x, y = dsm["x0"] + i * dsm["cell"], dsm["y0"] + j * dsm["cell"]
+    zg = dem["z"][j * nx + i]
+    zd = dsm["z"][j * nx + i]
+    m = (np.abs(P[:, 0] - x) <= 0.5) & (np.abs(P[:, 1] - y) <= 0.5)
+    pz = P[m, 2]
+    nb = next((nid for nid, ring in nbrs if in_ring(x, y, ring)), None)
+    u, v = G(x, y)
+    hit = bvh.ray_cast(Vector((x, y, 500.0)), down)
+    osm_in = in_ring(x, y, ref["footprint"][0])
+    if nb:
+        c = "neighbour " + nb
+    elif hit[0] is not None or osm_in:
+        c = "INSIDE model/OSM plan" + (" (model)" if hit[0] is not None else "") + (" (osm)" if osm_in else "")
+    elif len(pz) >= 3 and pz.max() - pz.min() > 1.5:
+        c = "tree crown (multi-return, z range > 1.5 m)"
+    elif zd - zg > 6.0:
+        c = "crown top (> 6 m above ground, off the house)"
+    else:
+        c = "shrub / low canopy (2.5-6 m above ground)"
+    cls[c] += 1
+    rows.append((round(x, 1), round(y, 1), round(u, 1), round(v, 1), round(zd - zg, 1), len(pz),
+                 round(float(pz.max() - pz.min()), 1) if len(pz) else None, c))
+
+# raw-point roof check: returns over the model, within 1.5 m of the model top, not in tree cells
+r = []
+for x, y, z in P:
+    hit = bvh.ray_cast(Vector((x, y, 500.0)), down)
+    if hit[0] is None:
+        continue
+    zm = hit[0].z
+    if zm < 12.0 or abs(z - zm) > 1.5:
+        continue
+    r.append(zm - z)
+r = np.array(r)
+out = {
+    "verify": {k: res[k] for k in ("iou_lidar_tolerant", "roof_residual_median_abs", "roof_residual_p95_abs",
+                                   "cells_lidar_only_beyond_1m", "cells_model_only_beyond_1m", "cells_compared")},
+    "lidar_only_classes": dict(cls),
+    "raw_point_roof_check": {"returns": int(len(r)), "median_abs": round(float(np.median(np.abs(r))), 3),
+                             "p95_abs": round(float(np.percentile(np.abs(r), 95)), 3),
+                             "bias_median_model_minus_lidar": round(float(np.median(r)), 3),
+                             "model_above_points_by_0.3+": int((r > 0.3).sum())},
+}
+print("AUDIT", json.dumps(out, indent=1))
+for row in sorted(rows, key=lambda t: t[-1]):
+    print("CELL", row)
+json.dump({**out, "cells": rows}, open(ROOT + f"/blender/reference/{SLUG}/src/_audit.json", "w"), indent=1)
