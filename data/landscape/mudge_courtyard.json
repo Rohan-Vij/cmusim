@@ -1,0 +1,1645 @@
+{
+ "area": "mudge_courtyard",
+ "title": "Mudge House courtyard: sunken garden with koi pond and loggia, Morewood forecourt, service yard, Fifth Ave lawn",
+ "references": [
+  "Google Maps satellite top-down of the courtyard, the Morewood front and the C-A service yard (2D)",
+  "Google Maps 3D obliques looking E (over the pond), W (over A), N (from Morewood Pl side)",
+  "Street View Nov 2020: A porch on Morewood (pano OenIbVhrBODGitfxZDYV9A, headings 60/180/330), drive mouth between C and A (h250)",
+  "Randi Voss Photography, engagement photos at Mudge House interior courtyard (2010): loggia, pond, rough sandstone walls with urn",
+  "CMU Facebook post (Architectural Digest prettiest campuses): view E from the loggia over the koi pond, lawn panel, beds, end steps, brick arcade",
+  "CMU Housing Mudge page (courtyard + koi pond); 2024 lidar DEM/DSM and raw returns (blender/reference/mudge_house/ref.json)"
+ ],
+ "notes": "Garden laid out in the C/A grid (+2.1 deg). Outer garden walls from DSM bumps (world y 203.8 / 219.6), loggia from the DSM (ridge 15.1, x 184-187.5, y 207-215.5; t904 was its roof). Pond 5.3 x 10.9 m stadium from the top-down. Under the two big trees nothing is visible from above: lawn panel length, bed widths, end-step position (DEM rise x 220-226) and the terrace are inferred from the loggia photo. The two great trees replace t926/t923/t913/t896 (one merged lidar crown): trunks from low returns (214.5, 207.3) and the photo's symmetry; species tulip tree is a guess from the tall straight trunks. Loggia drawn as a terracotta canopy (no pavilion type). Gate at C's E end and the B-side planting with small multi-stem trees not modelled.",
+ "surfaces": [
+  {
+   "id": "court_lawn_north",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     188.3,
+     221.85
+    ],
+    [
+     224.72,
+     223.18
+    ],
+    [
+     224.68,
+     224.43
+    ],
+    [
+     228.52,
+     224.57
+    ],
+    [
+     228.28,
+     231.27
+    ],
+    [
+     188.18,
+     230.5
+    ]
+   ]
+  },
+  {
+   "id": "court_lawn_south",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     189.7,
+     191.83
+    ],
+    [
+     224.97,
+     193.12
+    ],
+    [
+     224.64,
+     202.37
+    ],
+    [
+     188.06,
+     201.03
+    ]
+   ]
+  },
+  {
+   "id": "court_walk_west",
+   "type": "stone",
+   "pattern": "flagstone",
+   "unit": [
+    0.8,
+    0.6
+   ],
+   "colour": "#a7a49c",
+   "polygon": [
+    [
+     184.96,
+     200.91
+    ],
+    [
+     188.06,
+     201.03
+    ],
+    [
+     187.3,
+     221.81
+    ],
+    [
+     184.2,
+     221.7
+    ]
+   ]
+  },
+  {
+   "id": "court_walk_south",
+   "type": "stone",
+   "pattern": "flagstone",
+   "unit": [
+    0.8,
+    0.6
+   ],
+   "colour": "#a7a49c",
+   "polygon": [
+    [
+     188.06,
+     201.03
+    ],
+    [
+     224.64,
+     202.37
+    ],
+    [
+     224.58,
+     203.87
+    ],
+    [
+     188.0,
+     202.53
+    ]
+   ]
+  },
+  {
+   "id": "court_walk_north",
+   "type": "stone",
+   "pattern": "flagstone",
+   "unit": [
+    0.8,
+    0.6
+   ],
+   "colour": "#a7a49c",
+   "polygon": [
+    [
+     187.35,
+     220.31
+    ],
+    [
+     224.78,
+     221.69
+    ],
+    [
+     224.72,
+     223.18
+    ],
+    [
+     187.3,
+     221.81
+    ]
+   ]
+  },
+  {
+   "id": "court_strip_south",
+   "type": "planting",
+   "density": 1.2,
+   "mix": {
+    "boxwood": 3,
+    "groundcover": 2,
+    "perennial": 1
+   },
+   "polygon": [
+    [
+     188.0,
+     202.53
+    ],
+    [
+     220.68,
+     203.72
+    ],
+    [
+     220.65,
+     204.67
+    ],
+    [
+     187.97,
+     203.47
+    ]
+   ]
+  },
+  {
+   "id": "court_strip_north",
+   "type": "planting",
+   "density": 1.2,
+   "mix": {
+    "boxwood": 3,
+    "groundcover": 2,
+    "perennial": 1
+   },
+   "polygon": [
+    [
+     187.38,
+     219.66
+    ],
+    [
+     220.05,
+     220.86
+    ],
+    [
+     220.03,
+     221.51
+    ],
+    [
+     187.35,
+     220.31
+    ]
+   ]
+  },
+  {
+   "id": "garden_pond_terrace",
+   "type": "stone",
+   "pattern": "slabs",
+   "unit": [
+    0.9,
+    0.6
+   ],
+   "angle": 2.1,
+   "colour": "#b3aa98",
+   "polygon": [
+    [
+     187.95,
+     203.97
+    ],
+    [
+     199.14,
+     204.38
+    ],
+    [
+     198.59,
+     219.57
+    ],
+    [
+     187.39,
+     219.16
+    ]
+   ]
+  },
+  {
+   "id": "garden_lawn_panel",
+   "type": "lawn",
+   "stripes": 1.2,
+   "polygon": [
+    [
+     199.03,
+     207.43
+    ],
+    [
+     220.52,
+     208.22
+    ],
+    [
+     220.18,
+     217.31
+    ],
+    [
+     198.7,
+     216.53
+    ]
+   ]
+  },
+  {
+   "id": "garden_bed_south",
+   "type": "planting",
+   "density": 1.0,
+   "seed": 7,
+   "mix": {
+    "hydrangea": 3,
+    "boxwood": 3,
+    "azalea": 1,
+    "perennial": 2,
+    "fern": 1,
+    "flowers_white": 1
+   },
+   "polygon": [
+    [
+     199.14,
+     204.38
+    ],
+    [
+     220.63,
+     205.17
+    ],
+    [
+     220.52,
+     208.22
+    ],
+    [
+     199.03,
+     207.43
+    ]
+   ]
+  },
+  {
+   "id": "garden_bed_north",
+   "type": "planting",
+   "density": 1.0,
+   "seed": 11,
+   "mix": {
+    "hydrangea": 3,
+    "boxwood": 3,
+    "azalea": 1,
+    "perennial": 2,
+    "fern": 1,
+    "flowers_white": 1
+   },
+   "polygon": [
+    [
+     198.7,
+     216.53
+    ],
+    [
+     220.18,
+     217.31
+    ],
+    [
+     220.07,
+     220.36
+    ],
+    [
+     198.59,
+     219.57
+    ]
+   ]
+  },
+  {
+   "id": "koi_pond",
+   "type": "water",
+   "polygon": [
+    [
+     196.86,
+     214.71
+    ],
+    [
+     196.72,
+     215.46
+    ],
+    [
+     196.34,
+     216.13
+    ],
+    [
+     195.78,
+     216.65
+    ],
+    [
+     195.09,
+     216.97
+    ],
+    [
+     194.33,
+     217.07
+    ],
+    [
+     193.57,
+     216.92
+    ],
+    [
+     192.9,
+     216.55
+    ],
+    [
+     192.38,
+     215.98
+    ],
+    [
+     192.06,
+     215.29
+    ],
+    [
+     191.97,
+     214.53
+    ],
+    [
+     192.17,
+     208.93
+    ],
+    [
+     192.32,
+     208.18
+    ],
+    [
+     192.69,
+     207.51
+    ],
+    [
+     193.25,
+     206.99
+    ],
+    [
+     193.95,
+     206.67
+    ],
+    [
+     194.71,
+     206.57
+    ],
+    [
+     195.46,
+     206.72
+    ],
+    [
+     196.13,
+     207.09
+    ],
+    [
+     196.65,
+     207.66
+    ],
+    [
+     196.98,
+     208.35
+    ],
+    [
+     197.07,
+     209.11
+    ]
+   ]
+  },
+  {
+   "id": "arcade_terrace",
+   "type": "stone",
+   "pattern": "slabs",
+   "unit": [
+    0.9,
+    0.6
+   ],
+   "angle": 2.1,
+   "colour": "#b3aa98",
+   "polygon": [
+    [
+     223.08,
+     203.81
+    ],
+    [
+     224.58,
+     203.87
+    ],
+    [
+     224.51,
+     205.67
+    ],
+    [
+     229.46,
+     205.85
+    ],
+    [
+     228.97,
+     219.29
+    ],
+    [
+     224.87,
+     219.14
+    ],
+    [
+     224.78,
+     221.69
+    ],
+    [
+     222.43,
+     221.6
+    ]
+   ]
+  },
+  {
+   "id": "topiary_panel",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     193.15,
+     193.11
+    ],
+    [
+     221.03,
+     194.13
+    ],
+    [
+     220.79,
+     200.73
+    ],
+    [
+     192.91,
+     199.7
+    ]
+   ]
+  },
+  {
+   "id": "court_passage",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "polygon": [
+    [
+     230.6,
+     189.25
+    ],
+    [
+     233.7,
+     189.3
+    ],
+    [
+     232.8,
+     191.85
+    ],
+    [
+     232.6,
+     199.6
+    ],
+    [
+     224.8,
+     199.5
+    ],
+    [
+     224.8,
+     197.0
+    ],
+    [
+     229.35,
+     197.0
+    ],
+    [
+     229.4,
+     193.3
+    ],
+    [
+     230.5,
+     193.25
+    ]
+   ]
+  },
+  {
+   "id": "a_forecourt",
+   "type": "concrete",
+   "pattern": "flagstone",
+   "unit": [
+    0.9,
+    0.6
+   ],
+   "colour": "#8f9396",
+   "polygon": [
+    [
+     246.0,
+     233.6
+    ],
+    [
+     251.9,
+     234.4
+    ],
+    [
+     252.3,
+     235.2
+    ],
+    [
+     256.47,
+     235.2
+    ],
+    [
+     257.1,
+     228.9
+    ],
+    [
+     256.2,
+     228.9
+    ],
+    [
+     255.0,
+     228.5
+    ],
+    [
+     254.3,
+     228.0
+    ],
+    [
+     253.2,
+     226.0
+    ],
+    [
+     251.7,
+     214.1
+    ],
+    [
+     253.8,
+     204.2
+    ],
+    [
+     254.3,
+     203.1
+    ],
+    [
+     256.8,
+     199.8
+    ],
+    [
+     258.1,
+     199.1
+    ],
+    [
+     260.13,
+     199.1
+    ],
+    [
+     260.98,
+     190.7
+    ],
+    [
+     255.6,
+     193.45
+    ],
+    [
+     254.9,
+     193.9
+    ],
+    [
+     249.5,
+     201.2
+    ],
+    [
+     249.2,
+     202.0
+    ],
+    [
+     246.65,
+     213.7
+    ],
+    [
+     248.4,
+     227.7
+    ]
+   ]
+  },
+  {
+   "id": "a_forecourt_island",
+   "type": "mulch",
+   "density": 0.25,
+   "mix": {
+    "shrub": 2,
+    "azalea": 1,
+    "fern": 1
+   },
+   "polygon": [
+    [
+     260.13,
+     199.1
+    ],
+    [
+     258.1,
+     199.1
+    ],
+    [
+     256.8,
+     199.8
+    ],
+    [
+     254.3,
+     203.1
+    ],
+    [
+     253.8,
+     204.2
+    ],
+    [
+     251.7,
+     214.1
+    ],
+    [
+     253.2,
+     226.0
+    ],
+    [
+     254.3,
+     228.0
+    ],
+    [
+     255.0,
+     228.5
+    ],
+    [
+     256.2,
+     228.9
+    ],
+    [
+     257.1,
+     228.9
+    ],
+    [
+     258.62,
+     214.0
+    ]
+   ]
+  },
+  {
+   "id": "a_east_bed_south",
+   "type": "planting",
+   "density": 0.9,
+   "mix": {
+    "shrub": 3,
+    "boxwood": 2,
+    "hydrangea": 1
+   },
+   "polygon": [
+    [
+     247.0,
+     202.0
+    ],
+    [
+     249.2,
+     202.0
+    ],
+    [
+     247.6,
+     209.2
+    ],
+    [
+     246.9,
+     209.2
+    ]
+   ]
+  },
+  {
+   "id": "a_east_bed_north",
+   "type": "planting",
+   "density": 0.9,
+   "mix": {
+    "shrub": 3,
+    "boxwood": 2,
+    "hydrangea": 1
+   },
+   "polygon": [
+    [
+     246.8,
+     216.0
+    ],
+    [
+     247.2,
+     216.0
+    ],
+    [
+     248.4,
+     227.7
+    ],
+    [
+     249.5,
+     229.8
+    ],
+    [
+     246.2,
+     233.2
+    ]
+   ]
+  },
+  {
+   "id": "a_south_bed",
+   "type": "planting",
+   "density": 0.9,
+   "mix": {
+    "shrub": 3,
+    "boxwood": 2,
+    "azalea": 1,
+    "juniper": 1,
+    "perennial": 1
+   },
+   "polygon": [
+    [
+     236.0,
+     189.95
+    ],
+    [
+     247.9,
+     190.35
+    ],
+    [
+     251.8,
+     191.05
+    ],
+    [
+     254.3,
+     194.4
+    ],
+    [
+     249.0,
+     202.0
+    ],
+    [
+     247.3,
+     202.0
+    ],
+    [
+     247.6,
+     192.5
+    ],
+    [
+     236.0,
+     192.1
+    ]
+   ]
+  },
+  {
+   "id": "service_yard",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "angle": 30.6,
+   "polygon": [
+    [
+     234.0,
+     179.9
+    ],
+    [
+     233.7,
+     189.2
+    ],
+    [
+     236.0,
+     189.95
+    ],
+    [
+     247.9,
+     190.35
+    ],
+    [
+     251.8,
+     191.05
+    ],
+    [
+     254.9,
+     193.9
+    ],
+    [
+     255.6,
+     193.45
+    ],
+    [
+     260.98,
+     190.7
+    ],
+    [
+     258.6,
+     189.8
+    ],
+    [
+     256.9,
+     190.9
+    ],
+    [
+     234.5,
+     177.65
+    ]
+   ]
+  },
+  {
+   "id": "north_lawn",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     186.6,
+     244.15
+    ],
+    [
+     232.3,
+     245.05
+    ],
+    [
+     232.5,
+     235.75
+    ],
+    [
+     231.3,
+     233.0
+    ],
+    [
+     246.0,
+     233.6
+    ],
+    [
+     252.3,
+     235.2
+    ],
+    [
+     255.6,
+     238.3
+    ],
+    [
+     255.98,
+     240.0
+    ],
+    [
+     254.41,
+     255.5
+    ],
+    [
+     253.6,
+     258.0
+    ],
+    [
+     250.0,
+     258.3
+    ],
+    [
+     186.6,
+     252.35
+    ]
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "koi_pond_rim",
+   "type": "planter_edge",
+   "path": [
+    [
+     197.06,
+     214.72
+    ],
+    [
+     196.95,
+     215.4
+    ],
+    [
+     196.66,
+     216.03
+    ],
+    [
+     196.22,
+     216.56
+    ],
+    [
+     195.66,
+     216.96
+    ],
+    [
+     195.01,
+     217.2
+    ],
+    [
+     194.32,
+     217.27
+    ],
+    [
+     193.64,
+     217.15
+    ],
+    [
+     193.01,
+     216.86
+    ],
+    [
+     192.47,
+     216.42
+    ],
+    [
+     192.07,
+     215.86
+    ],
+    [
+     191.83,
+     215.21
+    ],
+    [
+     191.77,
+     214.52
+    ],
+    [
+     191.97,
+     208.92
+    ],
+    [
+     192.09,
+     208.24
+    ],
+    [
+     192.38,
+     207.61
+    ],
+    [
+     192.82,
+     207.08
+    ],
+    [
+     193.38,
+     206.68
+    ],
+    [
+     194.03,
+     206.44
+    ],
+    [
+     194.72,
+     206.37
+    ],
+    [
+     195.4,
+     206.49
+    ],
+    [
+     196.03,
+     206.78
+    ],
+    [
+     196.56,
+     207.22
+    ],
+    [
+     196.96,
+     207.78
+    ],
+    [
+     197.2,
+     208.43
+    ],
+    [
+     197.27,
+     209.12
+    ]
+   ],
+   "closed": true,
+   "height": 0.3,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#c2baa6"
+  },
+  {
+   "id": "garden_wall_south",
+   "type": "wall",
+   "height": 0.7,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#9a8b73",
+   "cap": true,
+   "path": [
+    [
+     187.96,
+     203.72
+    ],
+    [
+     220.94,
+     204.93
+    ]
+   ]
+  },
+  {
+   "id": "garden_wall_north",
+   "type": "wall",
+   "height": 0.7,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#9a8b73",
+   "cap": true,
+   "path": [
+    [
+     187.39,
+     219.41
+    ],
+    [
+     220.36,
+     220.62
+    ]
+   ]
+  },
+  {
+   "id": "garden_endwall_south",
+   "type": "retaining_wall",
+   "height": 0.7,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#9a8b73",
+   "top": 10.8,
+   "path": [
+    [
+     223.04,
+     205.01
+    ],
+    [
+     222.82,
+     211.06
+    ]
+   ]
+  },
+  {
+   "id": "garden_endwall_north",
+   "type": "retaining_wall",
+   "height": 0.7,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#9a8b73",
+   "top": 10.8,
+   "path": [
+    [
+     222.68,
+     214.65
+    ],
+    [
+     222.46,
+     220.7
+    ]
+   ]
+  },
+  {
+   "id": "west_boundary_wall",
+   "type": "wall",
+   "height": 1.7,
+   "width": 0.5,
+   "material": "stone",
+   "colour": "#8f8270",
+   "cap": true,
+   "path": [
+    [
+     185.05,
+     191.61
+    ],
+    [
+     183.63,
+     230.28
+    ]
+   ]
+  },
+  {
+   "id": "topiary_panel_hedge",
+   "type": "hedge",
+   "closed": true,
+   "height": 0.6,
+   "width": 0.5,
+   "path": [
+    [
+     193.39,
+     193.37
+    ],
+    [
+     220.78,
+     194.37
+    ],
+    [
+     220.55,
+     200.47
+    ],
+    [
+     193.17,
+     199.46
+    ]
+   ]
+  },
+  {
+   "id": "a_island_wall",
+   "type": "wall",
+   "height": 0.55,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#7d7a74",
+   "cap": true,
+   "path": [
+    [
+     256.2,
+     228.9
+    ],
+    [
+     255.0,
+     228.5
+    ],
+    [
+     254.3,
+     228.0
+    ],
+    [
+     253.2,
+     226.0
+    ],
+    [
+     251.7,
+     214.1
+    ],
+    [
+     253.8,
+     204.2
+    ],
+    [
+     254.3,
+     203.1
+    ],
+    [
+     256.8,
+     199.8
+    ],
+    [
+     258.1,
+     199.1
+    ]
+   ]
+  },
+  {
+   "id": "a_south_bed_edge",
+   "type": "planter_edge",
+   "height": 0.15,
+   "width": 0.2,
+   "material": "stone",
+   "path": [
+    [
+     236.0,
+     189.95
+    ],
+    [
+     247.9,
+     190.35
+    ],
+    [
+     251.8,
+     191.05
+    ],
+    [
+     254.3,
+     194.4
+    ],
+    [
+     249.0,
+     202.0
+    ]
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "garden_end_steps",
+   "bottom": [
+    [
+     220.42,
+     210.97
+    ],
+    [
+     220.29,
+     214.57
+    ]
+   ],
+   "top": [
+    [
+     222.82,
+     211.06
+    ],
+    [
+     222.68,
+     214.65
+    ]
+   ],
+   "risers": 5,
+   "zBottom": 10.1,
+   "zTop": 10.8,
+   "material": "stone",
+   "cheeks": true
+  }
+ ],
+ "ramps": [],
+ "objects": [
+  {
+   "id": "steps_urn_0",
+   "type": "planter_round",
+   "x": 223.43,
+   "y": 210.58,
+   "size": [
+    0.9,
+    0.9,
+    0.8
+   ],
+   "colour": "#b7ab95"
+  },
+  {
+   "id": "steps_urn_1",
+   "type": "planter_round",
+   "x": 223.27,
+   "y": 215.18,
+   "size": [
+    0.9,
+    0.9,
+    0.8
+   ],
+   "colour": "#b7ab95"
+  },
+  {
+   "id": "loggia",
+   "type": "canopy",
+   "x": 185.82,
+   "y": 211.5,
+   "heading": 92.1,
+   "size": [
+    8.4,
+    3.2,
+    3.6
+   ],
+   "colour": "#9c4f38",
+   "note": "stand-in for the stone loggia: 3 round arches on pink Ionic columns facing the pond, single arches at the N/S ends, hipped red tile roof, ridge ~5.6 m over grade (DSM 15.1 at x 185.5-186, y 207-215)"
+  },
+  {
+   "id": "loggia_dwarf_spruce_0",
+   "type": "shrub",
+   "x": 188.33,
+   "y": 208.7,
+   "colour": "#3d5e34"
+  },
+  {
+   "id": "loggia_dwarf_spruce_2",
+   "type": "shrub",
+   "x": 188.12,
+   "y": 214.3,
+   "colour": "#3d5e34"
+  },
+  {
+   "id": "a_island_lamp_0",
+   "type": "lamp",
+   "x": 253.6,
+   "y": 207.0
+  },
+  {
+   "id": "a_island_lamp_1",
+   "type": "lamp",
+   "x": 253.1,
+   "y": 219.5
+  },
+  {
+   "id": "a_island_lamp_2",
+   "type": "lamp",
+   "x": 255.6,
+   "y": 226.3
+  },
+  {
+   "id": "a_porch_trash",
+   "type": "trash",
+   "x": 252.7,
+   "y": 216.0,
+   "heading": 270,
+   "colour": "#1e1e1e"
+  },
+  {
+   "id": "a_porch_urn",
+   "type": "planter_round",
+   "x": 249.4,
+   "y": 210.0,
+   "size": [
+    0.8,
+    0.8,
+    0.7
+   ],
+   "colour": "#a39c90"
+  },
+  {
+   "id": "a_porch_planter_0",
+   "type": "planter",
+   "x": 249.3,
+   "y": 210.9,
+   "size": [
+    0.6,
+    0.6,
+    0.55
+   ],
+   "colour": "#c9c3b6"
+  },
+  {
+   "id": "a_porch_planter_1",
+   "type": "planter",
+   "x": 249.3,
+   "y": 214.5,
+   "size": [
+    0.6,
+    0.6,
+    0.55
+   ],
+   "colour": "#c9c3b6"
+  },
+  {
+   "id": "yard_emergency_phone",
+   "type": "emergency_phone",
+   "x": 257.2,
+   "y": 192.2,
+   "heading": 20
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t926",
+   "t923",
+   "t913",
+   "t896",
+   "t904"
+  ],
+  "edit": [],
+  "add": [
+   {
+    "x": 201.59,
+    "y": 205.93,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 201.14,
+    "y": 218.22,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 206.59,
+    "y": 206.11,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 206.14,
+    "y": 218.4,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 211.58,
+    "y": 206.29,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 211.13,
+    "y": 218.58,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 217.58,
+    "y": 206.51,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 217.13,
+    "y": 218.8,
+    "h": 3.6,
+    "r": 0.4,
+    "kind": "conifer",
+    "species": "arborvitae",
+    "form": "columnar"
+   },
+   {
+    "x": 196.38,
+    "y": 195.23,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 196.28,
+    "y": 197.83,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 200.03,
+    "y": 195.36,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 199.93,
+    "y": 197.96,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 203.67,
+    "y": 195.49,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 203.58,
+    "y": 198.09,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 207.32,
+    "y": 195.63,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 207.23,
+    "y": 198.23,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 210.97,
+    "y": 195.76,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 210.87,
+    "y": 198.36,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 214.62,
+    "y": 195.9,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 214.52,
+    "y": 198.49,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 218.26,
+    "y": 196.03,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 218.17,
+    "y": 198.63,
+    "h": 1.7,
+    "r": 0.5,
+    "kind": "conifer",
+    "species": "yew",
+    "form": "conifer"
+   },
+   {
+    "x": 214.55,
+    "y": 207.3,
+    "h": 23.8,
+    "r": 8.5,
+    "kind": "deciduous",
+    "species": "tulip tree",
+    "form": "oval"
+   },
+   {
+    "x": 214.16,
+    "y": 217.79,
+    "h": 23.8,
+    "r": 8.5,
+    "kind": "deciduous",
+    "species": "tulip tree",
+    "form": "oval"
+   },
+   {
+    "x": 250.6,
+    "y": 193.3,
+    "h": 3.0,
+    "r": 1.6,
+    "kind": "ornamental",
+    "species": "japanese maple",
+    "form": "spreading"
+   }
+  ]
+ },
+ "boundary": [
+  [
+   183.5,
+   176.5
+  ],
+  [
+   234.5,
+   176.5
+  ],
+  [
+   256.5,
+   189.5
+  ],
+  [
+   261.4,
+   189.5
+  ],
+  [
+   254.26,
+   259.0
+  ],
+  [
+   186.0,
+   253.0
+  ],
+  [
+   183.5,
+   244.0
+  ]
+ ]
+}
