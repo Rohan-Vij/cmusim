@@ -1,0 +1,85 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\devonshire_1026.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\devonshire_1026.glb",
+ "inputKb": 354.9,
+ "kb": 100.1,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 2817,
+ "materials": 7,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_MullionDark",
+  "MAT_RoofShingle",
+  "MAT_SidingWhite",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 42,
+  "meshes": 42,
+  "primitives": 89,
+  "tris": 2817,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_DEVONSHIRE_1026": {
+   "role": "collider",
+   "tris": 1719,
+   "primitives": 1
+  },
+  "SHADOW_DEVONSHIRE_1026": {
+   "role": "shadow",
+   "tris": 208,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "1\n0\n2\n6"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 74
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2817,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2817,
+   "was": 2817,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_DEVONSHIRE_1026",
+   "value": 208,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_DEVONSHIRE_1026",
+   "value": 1719,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

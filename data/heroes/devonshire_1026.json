@@ -1,0 +1,50 @@
+{
+  "slug": "devonshire_1026",
+  "osm": "way/544174668",
+  "name": "1026 Devonshire Road",
+  "model": "models/devonshire_1026.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 143.9,
+      "y": 156.6,
+      "heading": 270,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk head-on (the Sep 2023 Street View spot): the brick cross gable with its arched window, the shuttered windows, the white door surround with hood and lantern, the siding upper storey and the front wall gable"
+    },
+    {
+      "name": "devonshire-ne",
+      "x": 143.1,
+      "y": 176.4,
+      "heading": 235,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1020: the NE corner, the one-storey sided N wing, the N end chimney and the octagonal window beside it"
+    },
+    {
+      "name": "devonshire-se",
+      "x": 144.3,
+      "y": 146.9,
+      "heading": 300,
+      "pitch": 10,
+      "alt": 0,
+      "note": "the SE corner and the S gable with its exterior end chimney (behind shrubs and the street tree)"
+    }
+  ],
+  "metrics": {
+    "iou": 0.4451,
+    "roofMedian": 0.13,
+    "tris": 2817,
+    "calls": 7,
+    "kb": 100.1,
+    "iouWaiver": "Street trees and back-yard trees cover most of the 6 m verify window (DSM crowns to z 34 over the front and E slope); src/audit.py: of 297 lidar-only cells 197 are tree crowns, 85 are the neighbours way/544174662 (1020 Devonshire, garage) and way/544174653 (S neighbour), 15 are low vegetation or an unknown low surface W of the rear wing outside the OSM outline; building-only tolerant IoU 0.94, 0 model-only cells; point-level roof check (src/ptcheck.py) median |r| 0.05 m on 1403 returns"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174668",
+    "USGS 3DEP PA lidar via blender/reference/devonshire_1026/ref.json: main roof planes (38 deg), cross-gable ridge, end chimneys, rear wing asymmetric roof and catslide, N wing, back canopy"
+  ],
+  "note": "CMU-owned house, 1026 Devonshire Rd (1935, brick, ~198 m2): two-storey Colonial Revival, side-gabled main block with a front brick cross gable over the south half (arched window), white lap siding on the upper storey N of it with a small front wall gable, a white door surround with gabled hood and coach lantern, black shutters, exterior end chimneys on both gables, a two-storey rear (W) wing with an asymmetric roof and N catslide, a one-storey sided N wing and an L-shaped lean-to canopy in the back inside corner. ASSUMED: rear (W) elevations, rear wing and back canopy never seen (trees, fence): openings assumed; also the S ground-floor windows (under shrubs), the N ground window W of the chimney, the N wing W window and the canopy posts. 1020 and 1030 Devonshire (ways 544174662 / 544174653) are private and are not hidden. IoU waived: tree crowns over almost the whole roof."
+}

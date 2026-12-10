@@ -1,0 +1,170 @@
+{
+ "cells_compared": 18,
+ "roof_residual_median_abs": 0.13,
+ "roof_residual_p95_abs": 0.467,
+ "roof_bias_median": -0.119,
+ "iou_lidar": 0.3277,
+ "iou_osm": 0.7398,
+ "iou_lidar_tolerant": 0.4451,
+ "cells_lidar_only_beyond_1m": 293,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   110.0,
+   160.0
+  ],
+  [
+   112.0,
+   166.0
+  ],
+  [
+   114.0,
+   158.0
+  ],
+  [
+   115.0,
+   171.0
+  ],
+  [
+   118.0,
+   155.0
+  ],
+  [
+   120.0,
+   172.0
+  ],
+  [
+   124.0,
+   150.0
+  ],
+  [
+   127.0,
+   174.0
+  ],
+  [
+   131.0,
+   171.0
+  ],
+  [
+   134.0,
+   156.0
+  ],
+  [
+   135.0,
+   157.0
+  ],
+  [
+   136.0,
+   160.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 18.52,
+ "dsm_max_in_footprint": 29.26,
+ "worst_cells": [
+  [
+   121.0,
+   165.0,
+   14.55,
+   15.02
+  ],
+  [
+   120.0,
+   165.0,
+   14.54,
+   14.99
+  ],
+  [
+   122.0,
+   165.0,
+   14.57,
+   15.02
+  ],
+  [
+   118.0,
+   165.0,
+   14.5,
+   14.94
+  ],
+  [
+   123.0,
+   165.0,
+   14.59,
+   15.01
+  ],
+  [
+   119.0,
+   165.0,
+   14.52,
+   14.92
+  ],
+  [
+   119.0,
+   163.0,
+   14.74,
+   14.88
+  ],
+  [
+   121.0,
+   163.0,
+   14.73,
+   14.86
+  ],
+  [
+   118.0,
+   163.0,
+   14.74,
+   14.87
+  ],
+  [
+   120.0,
+   163.0,
+   14.73,
+   14.85
+  ],
+  [
+   123.0,
+   163.0,
+   14.72,
+   14.62
+  ],
+  [
+   122.0,
+   163.0,
+   14.72,
+   14.81
+  ],
+  [
+   121.0,
+   164.0,
+   14.96,
+   15.05
+  ],
+  [
+   119.0,
+   164.0,
+   14.97,
+   15.05
+  ],
+  [
+   118.0,
+   164.0,
+   14.98,
+   15.05
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\devonshire_1026\\ref.json",
+ "iou_waiver": "Street trees and back-yard trees cover most of the 6 m verify window (DSM crowns to z 34 over the front and E slope); src/audit.py: of 297 lidar-only cells 197 are tree crowns, 85 are the neighbours way/544174662 (1020 Devonshire, garage) and way/544174653 (S neighbour), 15 are low vegetation or an unknown low surface W of the rear wing outside the OSM outline; building-only tolerant IoU 0.94, 0 model-only cells; point-level roof check (src/ptcheck.py) median |r| 0.05 m on 1403 returns",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4451 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "devonshire_1026",
+ "command": "verify"
+}

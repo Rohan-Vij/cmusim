@@ -6,6 +6,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Building | OSM id | Source | Height | Lidar | Δ | Parts |
 |---|---|---|---:|---:|---:|---:|
 | 1019 Devonshire Road | way/544174655 | lidar | 18.3 | 18.3 | -8.7 | 1 |
+| 1026 Devonshire Road | way/544174668 | lidar (steps) | 17.8 | 17.8 | -8.2 | 2 |
 | 1094 Devon | way/27643505 | lidar | 10.1 | 10.1 |  | 1 |
 | 311 S. Craig St. | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
@@ -457,7 +458,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174662 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
 | — | way/544174666 | osm_levels | 9.6 | 8.3 | +1.3 | 1 |
 | — | way/544174667 | osm_levels | 9.6 | 12.2 | -2.6 | 1 |
-| — | way/544174668 | lidar (steps) | 17.8 | 17.8 | -8.2 | 2 |
 | — | way/544174669 | lidar | 9.6 | 9.6 | -3.2 | 1 |
 | — | way/853372508 | lidar (steps) | 14.9 | 14.9 |  | 2 |
 | — | way/878747158 | lidar | 7.4 | 7.4 |  | 1 |
@@ -513,7 +513,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **1019 Devonshire Road**: way/544174655: OSM building:levels gives 9.6 m but lidar shows 18.3 m (Δ -8.7); using lidar (levels likely counted from the uphill entrance)
 - **way/544174660**: way/544174660: osm_levels 9.6 m vs lidar 12.6 m (Δ -3.0)
 - **way/544174667**: way/544174667: osm_levels 9.6 m vs lidar 12.2 m (Δ -2.6)
-- **way/544174668**: way/544174668: OSM building:levels gives 9.6 m but lidar shows 17.8 m (Δ -8.2); using lidar (levels likely counted from the uphill entrance)
+- **1026 Devonshire Road**: way/544174668: OSM building:levels gives 9.6 m but lidar shows 17.8 m (Δ -8.2); using lidar (levels likely counted from the uphill entrance)
 - **way/544174669**: way/544174669: OSM building:levels gives 6.4 m but lidar shows 9.6 m (Δ -3.2); using lidar (levels likely counted from the uphill entrance)
 - **Central Catholic High School**: parts cover only 1% of outline
 - **Central Catholic High School**: rest of the outline kept as mass
@@ -608,6 +608,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - 5120 Holyrood Road: `models/holyrood_5120.glb` (hero `holyrood_5120`: {"iou": 0.7732, "roofMedian": 0.102, "tris": 19342, "calls": 7, "kb": 585.3, "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"})
 - 1019 Devonshire Road: `models/devonshire_1019.glb` (hero `devonshire_1019`: {"iou": 0.5806, "roofMedian": 0.206, "tris": 8249, "calls": 8, "kb": 225.5, "iouWaiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)"})
 - Alumni Hall: `models/alumni_hall.glb` (hero `alumni_hall`: {"iou": 0.9959, "roofMedian": 0.06, "tris": 1640, "calls": 5, "kb": 68.9})
+- 1026 Devonshire Road: `models/devonshire_1026.glb` (hero `devonshire_1026`: {"iou": 0.4451, "roofMedian": 0.13, "tris": 2817, "calls": 7, "kb": 100.1, "iouWaiver": "Street trees and back-yard trees cover most of the 6 m verify window (DSM crowns to z 34 over the front and E slope); src/audit.py: of 297 lidar-only cells 197 are tree crowns, 85 are the neighbours way/544174662 (1020 Devonshire, garage) and way/544174653 (S neighbour), 15 are low vegetation or an unknown low surface W of the rear wing outside the OSM outline; building-only tolerant IoU 0.94, 0 model-only cells; point-level roof check (src/ptcheck.py) median |r| 0.05 m on 1403 returns"})
 - Central Catholic High School: `models/central_catholic.glb` (hero `central_catholic`: {"iou": 0.962, "roofMedian": 0.151, "tris": 22270, "calls": 8, "kb": 594.6})
 - WQED: `models/wqed.glb` (hero `wqed`: {"iou": 0.9577, "roofMedian": 0.05, "tris": 15868, "calls": 7, "kb": 475.7})
 - Morewood Gardens: `models/morewood_gardens.glb` (hero `morewood_gardens`: {"iou": 0.8993, "roofMedian": 0.05, "tris": 33641, "calls": 9, "kb": 907.7, "iouWaiver": "lidar-only cells are Morewood E-Tower (separate hero way/1002531075 abutting the podium, ~85 cells), tree canopy (~177 rough cells plus ~75 single-return courtyard crowns at u 159-172 whose DSM top jumps 16-20 m cell to cell) and the service-yard trash compactor (~11 cells, a landscape prop); neighbour+tree-masked tolerant IoU 0.972 (independent review re-ran classify_cells), 0 model-only cells"})
