@@ -160,6 +160,9 @@
     },
     "spirit_house": {
       "SIGN_2": { "text": "FDC", "style": { "font": "sans-bold", "colour": "#c8102e", "background": "#f4f4f2", "align": "center" }, "source": "Street View, Margaret Morrison St, Nov 2024: red FDC on a white plate, plinth front (blender/reference/spirit_house/REVIEW.md)" }
+    },
+    "devonshire_1019": {
+      "SIGN_1": { "text": "1019", "style": { "font": "serif", "colour": "#1e1e1e", "background": "#f4f2ec", "align": "center" }, "source": "Street View Sep 2023, Devonshire Rd sidewalk head-on: small dark numerals 1019 on the white panel over the red front door (blender/reference/devonshire_1019/NOTES.md, REVIEW.md item 8)" }
     }
   }
 }

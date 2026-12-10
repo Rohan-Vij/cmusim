@@ -2606,6 +2606,16 @@
    "id": "t4436",
    "r": 2.5,
    "note": "Small tree 3.9 m E of the Spirit House E wall, in the 7 m gap to Woodlawn Apartments (top z 26.3, above the fire stair rails and 3.9 m clear of the eave, so not a return off the model); crown trimmed off the E wall. hero clash with spirit_house (auto --fix): crown-graze: solid geometry 0.9 m into the 4.3 m crown (nearest 3.3 m from the trunk, at 2-7 m); crown shrunk"
+  },
+  {
+   "id": "t838",
+   "remove": true,
+   "note": "Second crown peak of the big front-lawn tree of 1019 Devonshire Rd, 1.2 m W and 2.6 m S of the house SW corner: same 20.1 m height as t849 3.6 m NW of it (top z 29.4, 8 m above the 21.35 hero ridge, so not a return off the roof), one tree in Street View Sep 2023 head-on (blender/reference/devonshire_1019/REVIEW.md item 8: real, keep t849). A second trunk here would stand 1.4 m off the S gable. Removed. hero clash with devonshire_1019 (auto --fix): crown-deep: solid geometry 0.9 m into the 2.2 m crown (nearest 1.4 m from the trunk, at 5-8 m)"
+  },
+  {
+   "id": "t849",
+   "r": 2.3,
+   "note": "The big front-lawn tree of 1019 Devonshire Rd, 3 m W of the front wall S of the portico (top z 29.4; Street View Sep 2023 head-on; REVIEW.md item 8: real, keep, shrink r if it clips the cornice). Its drawn crown ran 2.2 m into the front wall and cornice; crown trimmed off the facade. hero clash with devonshire_1019 (auto --fix): crown-deep: solid geometry 2.2 m into the 5.4 m crown (nearest 3.1 m from the trunk, at 5-10 m); crown shrunk"
   }
  ]
 }

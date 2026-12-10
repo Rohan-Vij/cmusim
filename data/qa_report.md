@@ -5,6 +5,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 
 | Building | OSM id | Source | Height | Lidar | Δ | Parts |
 |---|---|---|---:|---:|---:|---:|
+| 1019 Devonshire Road | way/544174655 | lidar | 18.3 | 18.3 | -8.7 | 1 |
 | 1094 Devon | way/27643505 | lidar | 10.1 | 10.1 |  | 1 |
 | 311 S. Craig St. | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
@@ -451,7 +452,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174649 | osm_levels | 6.4 | 8.9 | -2.5 | 1 |
 | — | way/544174651 | osm_levels | 9.6 | 9.1 | +0.5 | 1 |
 | — | way/544174653 | lidar (steps) | 20.2 | 20.2 | -10.6 | 2 |
-| — | way/544174655 | lidar | 18.3 | 18.3 | -8.7 | 1 |
 | — | way/544174658 | osm_levels | 9.6 | 10.6 | -1.0 | 1 |
 | — | way/544174660 | osm_levels | 9.6 | 12.6 | -3.0 | 1 |
 | — | way/544174662 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
@@ -510,7 +510,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **Park Mansions**: way/544174646: osm_levels 32.0 m vs lidar 39.9 m (Δ -7.9)
 - **way/544174649**: way/544174649: osm_levels 6.4 m vs lidar 8.9 m (Δ -2.5)
 - **way/544174653**: way/544174653: OSM building:levels gives 9.6 m but lidar shows 20.2 m (Δ -10.6); using lidar (levels likely counted from the uphill entrance)
-- **way/544174655**: way/544174655: OSM building:levels gives 9.6 m but lidar shows 18.3 m (Δ -8.7); using lidar (levels likely counted from the uphill entrance)
+- **1019 Devonshire Road**: way/544174655: OSM building:levels gives 9.6 m but lidar shows 18.3 m (Δ -8.7); using lidar (levels likely counted from the uphill entrance)
 - **way/544174660**: way/544174660: osm_levels 9.6 m vs lidar 12.6 m (Δ -3.0)
 - **way/544174667**: way/544174667: osm_levels 9.6 m vs lidar 12.2 m (Δ -2.6)
 - **way/544174668**: way/544174668: OSM building:levels gives 9.6 m but lidar shows 17.8 m (Δ -8.2); using lidar (levels likely counted from the uphill entrance)
@@ -605,6 +605,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})
 - Craig Center (Berry Fresh II): `models/craig_center.glb` (hero `craig_center`: {"iou": 0.7268, "roofMedian": 0.1, "tris": 7634, "calls": 17, "kb": 273.4, "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"})
 - 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
+- 1019 Devonshire Road: `models/devonshire_1019.glb` (hero `devonshire_1019`: {"iou": 0.5806, "roofMedian": 0.206, "tris": 8249, "calls": 8, "kb": 225.5, "iouWaiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)"})
 - Alumni Hall: `models/alumni_hall.glb` (hero `alumni_hall`: {"iou": 0.9959, "roofMedian": 0.06, "tris": 1640, "calls": 5, "kb": 68.9})
 - Central Catholic High School: `models/central_catholic.glb` (hero `central_catholic`: {"iou": 0.962, "roofMedian": 0.151, "tris": 22270, "calls": 8, "kb": 594.6})
 - WQED: `models/wqed.glb` (hero `wqed`: {"iou": 0.9577, "roofMedian": 0.05, "tris": 15868, "calls": 7, "kb": 475.7})

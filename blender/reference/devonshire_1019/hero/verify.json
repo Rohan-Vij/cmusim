@@ -1,0 +1,147 @@
+{
+ "cells_compared": 11,
+ "roof_residual_median_abs": 0.206,
+ "roof_residual_p95_abs": 0.353,
+ "roof_bias_median": -0.206,
+ "iou_lidar": 0.4796,
+ "iou_osm": 0.7854,
+ "iou_lidar_tolerant": 0.5806,
+ "cells_lidar_only_beyond_1m": 195,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   151.0,
+   175.0
+  ],
+  [
+   152.0,
+   177.0
+  ],
+  [
+   153.0,
+   176.0
+  ],
+  [
+   154.0,
+   175.0
+  ],
+  [
+   154.0,
+   196.0
+  ],
+  [
+   156.0,
+   175.0
+  ],
+  [
+   158.0,
+   175.0
+  ],
+  [
+   160.0,
+   192.0
+  ],
+  [
+   162.0,
+   193.0
+  ],
+  [
+   178.0,
+   195.0
+  ],
+  [
+   179.0,
+   192.0
+  ],
+  [
+   180.0,
+   191.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 21.35,
+ "dsm_max_in_footprint": 30.49,
+ "worst_cells": [
+  [
+   169.0,
+   186.0,
+   18.4,
+   18.75
+  ],
+  [
+   170.0,
+   186.0,
+   18.41,
+   18.76
+  ],
+  [
+   161.0,
+   187.0,
+   19.2,
+   19.53
+  ],
+  [
+   168.0,
+   185.0,
+   18.51,
+   18.82
+  ],
+  [
+   169.0,
+   185.0,
+   18.5,
+   18.71
+  ],
+  [
+   174.0,
+   185.0,
+   16.05,
+   16.26
+  ],
+  [
+   163.0,
+   185.0,
+   18.59,
+   18.79
+  ],
+  [
+   174.0,
+   186.0,
+   16.16,
+   16.36
+  ],
+  [
+   161.0,
+   186.0,
+   19.22,
+   19.38
+  ],
+  [
+   160.0,
+   187.0,
+   19.72,
+   19.58
+  ],
+  [
+   160.0,
+   186.0,
+   19.71,
+   19.62
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\devonshire_1019\\ref.json",
+ "iou_waiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5806 (>= 0.97)",
+  "roof_residual_median_abs 0.206 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "devonshire_1019",
+ "command": "verify"
+}

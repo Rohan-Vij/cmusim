@@ -1,0 +1,51 @@
+{
+  "slug": "devonshire_1019",
+  "osm": "way/544174655",
+  "name": "1019 Devonshire Road",
+  "model": "models/devonshire_1019.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 142.7,
+      "y": 186.4,
+      "heading": 90,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk head-on (the Sep 2023 Street View spot): the three bays with quoins and shutters, the portico with the red '1019' door, the arched window, the eyebrow cornice and the three arched dormers"
+    },
+    {
+      "name": "devonshire-nw",
+      "x": 142.1,
+      "y": 196.5,
+      "heading": 125,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1011: the NW corner, the N gable with its end chimney and cornice returns, the front dormers"
+    },
+    {
+      "name": "devonshire-sw",
+      "x": 142.9,
+      "y": 176.2,
+      "heading": 55,
+      "pitch": 10,
+      "alt": 0,
+      "note": "the SW corner and the S gable (behind the front-lawn tree)"
+    }
+  ],
+  "metrics": {
+    "iou": 0.5806,
+    "roofMedian": 0.206,
+    "tris": 8249,
+    "calls": 8,
+    "kb": 225.5,
+    "iouWaiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)"
+  },
+  "sources": [
+    "Blockshopper property record, 1019 Devonshire Rd, Pittsburgh PA 15213 (owner Carnegie Mellon University; built 1935)",
+    "https://www.openstreetmap.org/way/544174655",
+    "USGS 3DEP PA lidar via blender/reference/devonshire_1019/ref.json: walls, 45 deg slate roof planes, dormers, chimneys, portico and rear porch roof"
+  ],
+  "note": "CMU-owned house, 1019 Devonshire Rd (1935): red-brick Georgian Colonial Revival, a two-storey side-gabled main block facing Devonshire Rd with raised quoins, a white Tuscan portico over the red '1019' door, an arched window and eyebrow cornice over the centre bay, three arched dormers front and back, end chimneys, a two-storey rear wing and a 1.5-storey dormered rear ell. ASSUMED (not visible from the street): the S gable openings (mirrored from N), every opening on the main E wall, wing and ell (window rhythm checked against Google 3D only; the wing S ground floor may really be French doors or a bay), the back door and the NE-corner porch form (a lidar-measured flat roof 3.6 m over grade, modelled on two white posts over a concrete step), the garden steps at the wing S and ell E doors, and the slate-coloured tops of the portico and rear porch roofs. 1020 and 1030 Devonshire (ways 544174662 / 544174653) are private and are not hidden. IoU waived: tree crowns and shrubs around the house."
+}
