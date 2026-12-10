@@ -2626,6 +2626,16 @@
    "id": "t985",
    "r": 4.4,
    "note": "hero clash with fifth_4914 (auto --fix): crown-graze: solid geometry 1.1 m into the 6.6 m crown (nearest 5.5 m from the trunk, at 2-4 m); crown shrunk"
+  },
+  {
+   "id": "t761",
+   "remove": true,
+   "note": "4.2 m lidar 'tree' at the SE corner of 1033 Devonshire Rd, 1.3 m off the light-roofed SE addition wall: the SE shrubs blender/reference/devonshire_1033/NOTES.md lists are at u 173-177, v 128-131, 3+ m S of this spot, and a trunk here would stand against the addition. Removed. hero clash with devonshire_1033 (auto --fix): crown-deep: solid geometry 2.5 m into the 3.8 m crown (nearest 1.3 m from the trunk, at 1-2 m)"
+  },
+  {
+   "id": "t791",
+   "r": 6.0,
+   "note": "The big front-lawn tree NW of 1033 Devonshire Rd (blender/reference/devonshire_1033/NOTES.md and REVIEW.md: real, over the W front in the 2008/2023 panos and the W/NW obliques; keep). Its drawn crown ran 2.9 m into the NW corner at 6-8 m; crown trimmed off the facade. hero clash with devonshire_1033 (auto --fix): crown-graze: solid geometry 2.9 m into the 10.2 m crown (nearest 7.3 m from the trunk, at 6-8 m); crown shrunk"
   }
  ]
 }

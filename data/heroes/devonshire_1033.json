@@ -1,0 +1,50 @@
+{
+  "slug": "devonshire_1033",
+  "osm": "way/544174651",
+  "name": "1033 Devonshire Road",
+  "model": "models/devonshire_1033.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 142.7,
+      "y": 140.4,
+      "heading": 88,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd head-on (the May 2008 Street View spot): the symmetric brick front, the taupe giant pilasters, the pedimented door surround with the 1033 frieze and the coach lantern, the green shutters and both end chimneys"
+    },
+    {
+      "name": "devonshire-nw",
+      "x": 143.9,
+      "y": 156.7,
+      "heading": 125,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Devonshire Rd NW of the house (the Sep 2023 Street View spot): the front from the NW, the N gable with its exterior chimney and the N ground window"
+    },
+    {
+      "name": "devonshire-sw",
+      "x": 150.7,
+      "y": 111.8,
+      "heading": 60,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd SW of the house (the Nov 2017 Street View spot): the S gable with the chimney and its flanking windows, and the light-roofed SE addition"
+    }
+  ],
+  "metrics": {
+    "iou": 0.6048,
+    "roofMedian": 0.129,
+    "tris": 2971,
+    "calls": 8,
+    "kb": 109.2,
+    "iouWaiver": "163 lidar-only cells after the facade pass (169 at massing; the wall skins cover 6), none inside the OSM outline or the model (src/audit.py): of the massing-pass 169: 113 multi-return tree crowns, 29 crown tops and 27 shrub/low-canopy cells of the big front-lawn tree W/NW, the S-side hedge and trees and the SE shrubs; 1 model-only cell is the real SE lean-to eave (6 returns at 11.73-11.87 on its fitted plane, only 2.19 m above the DEM so under the 2.5 m mask); raw-point roof check over 1,853 returns: median |r| 0.030 m, p95 0.366 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174651",
+    "USGS 3DEP PA_17County_D24 lidar (2024) via blender/reference/devonshire_1033/ref.json: main, cross-gable, wing and lean-to roof planes, gable ends, end chimneys, wing dormer, NE canopy"
+  ],
+  "note": "CMU-owned house, 1033 Devonshire Rd (1939, brick, ~166 m2): two-storey Colonial Revival, side-gabled slate main block with exterior end chimneys on both gables, a symmetric front with two-storey taupe pilasters, a pedimented door surround, coach lantern and green-shuttered 1/1 sashes (Sep 2023 Street View), a low-pitched rear cross gable and a one-and-a-half-storey rear wing whose gables are clad in dark grey above the eaves, a gable dormer on the wing, a light-roofed one-storey SE addition and a NE entry canopy. The model follows the lidar, not the OSM outline (the rear wing sits ~2.5 m S of where OSM draws it). ASSUMED: the rear (E) elevations, the wing and the SE addition were never seen from the street; their openings are assumed from Google 3D obliques, as are the N gable's 2nd-floor and attic windows, the S ground window and the skylight on the main E slope. IoU waived: the front-lawn tree, the S hedge and street trees."
+}

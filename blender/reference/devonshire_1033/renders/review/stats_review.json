@@ -1,0 +1,98 @@
+{
+ "slug": "devonshire_1033",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\devonshire_1033.blend",
+ "collection": "DEVONSHIRE_1033",
+ "children": [
+  "DEVONSHIRE_1033_MASSING",
+  "DEVONSHIRE_1033_SIGN_DETAIL",
+  "DEVONSHIRE_1033_FACADE_W",
+  "DEVONSHIRE_1033_TRIM_DETAIL",
+  "DEVONSHIRE_1033_FACADE_N",
+  "DEVONSHIRE_1033_FACADE_S",
+  "DEVONSHIRE_1033_FACADE_E",
+  "DEVONSHIRE_1033_ENTRY",
+  "DEVONSHIRE_1033_ROOFS"
+ ],
+ "objects": 52,
+ "meshObjects": 52,
+ "triangles": 3881,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Glass",
+  "MAT_RoofMembrane",
+  "MAT_RoofShingleBrown",
+  "MAT_Slate",
+  "MAT_TrimTaupe",
+  "MAT_TrimWhite",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_DEVONSHIRE_1033": {
+   "name": "SHADOW_DEVONSHIRE_1033",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 304,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 304,
+   "ok": true
+  },
+  "COLLIDER_DEVONSHIRE_1033": {
+   "name": "COLLIDER_DEVONSHIRE_1033",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 52,
+   "usedObjects": 52,
+   "boxedObjects": 0,
+   "parts": 360,
+   "reliefParts": 278,
+   "droppedFaces": 921,
+   "trisAfterRelief": 1993,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1993,
+   "tris": 1993,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3881,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "DEVONSHIRE_1033_MASSING",
+   "ok": true
+  },
+  "SHADOW_DEVONSHIRE_1033": {
+   "value": 304,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_DEVONSHIRE_1033": {
+   "value": 1993,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
