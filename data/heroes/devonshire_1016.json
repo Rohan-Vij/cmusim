@@ -1,0 +1,51 @@
+{
+  "slug": "devonshire_1016",
+  "osm": "way/544174660",
+  "name": "1016 Devonshire Road",
+  "model": "models/devonshire_1016.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 142.7,
+      "y": 195.5,
+      "heading": 270,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk head-on (the Sep 2023 Street View spot): the red-brick north block's two shuttered bays and quoins, the white-sided S wing over its recessed two-door garage, and the dormer and chimney above"
+    },
+    {
+      "name": "devonshire-ne",
+      "x": 146.2,
+      "y": 206.2,
+      "heading": 238,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1012: the NE corner quoins and the N wall with the front door under its pointed pediment, the lantern, the stoop and the shuttered windows"
+    },
+    {
+      "name": "devonshire-se",
+      "x": 141.4,
+      "y": 188.3,
+      "heading": 300,
+      "pitch": 10,
+      "alt": 0,
+      "note": "the driveway toward 1020: the S wing's garrison overhang over the garage, the side door with its lantern and small window on the north block's S wall, the S-facing dormer and the W chimney top"
+    }
+  ],
+  "metrics": {
+    "iou": 0.4036,
+    "roofMedian": 0.129,
+    "tris": 5123,
+    "calls": 8,
+    "kb": 154.5,
+    "iouWaiver": "tree canopy over the W and SW yard, front-lawn and street trees, shrubs and fence toward 1020; 0 model-only cells, raw-point roof median 0.03 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174660",
+    "USGS 3DEP 2024 PA lidar (PA_17County_D24) via blender/reference/devonshire_1016/ref.json: north block hip planes (35 deg), S wing hip planes (18 deg), the N wall face under the eave, the W chimney stack, the S-facing gable dormer and the flat back-entry roof",
+    "CMU property list (workflow brief): CMU-owned house, built 1920, brick"
+  ],
+  "note": "CMU-owned house, 1016 Devonshire Rd (1920, brick, ~145 m2): two-storey Colonial Revival in two hipped parts. A red-brick north block (35 deg hip) with raised quoins, two shuttered 6/6 bays on the street front, the front door on the N wall under a pointed pediment on pilasters with a lantern and stoop, and an exterior W chimney. A S wing set back 3 m (18 deg hip) with a white lap-siding upper storey cantilevered as a garrison overhang over a recessed brick garage with two dark sectional doors, a side door with a lantern on the north block's S wall, a small S-facing gable dormer in the valley, and a one-storey flat-roofed back entry on the W. OSM puts the north block 1.9 m too far N; the model follows the lidar. UNCERTAIN: the N-wall window and door positions come from a grazing NE view (+-0.3 m along the wall). ASSUMED: the W side is hidden by trees in all imagery, so the north block W ground window, the wing's W windows, the back entry's W window, door and step, and the NW/SW downspouts are assumed; the wing's S ground-floor window is assumed (hidden by a shrub). Not modelled: the thin flue pipe on the wing roof. 1012 (way/544174649) and 1020 (way/544174662) stand clear; nothing else is hidden. IoU waived: tree canopy over the W and SW yard, front-lawn and street trees, shrubs and fence toward 1020; 0 model-only cells, raw-point roof median 0.03 m."
+}

@@ -2636,6 +2636,11 @@
    "id": "t791",
    "r": 6.0,
    "note": "The big front-lawn tree NW of 1033 Devonshire Rd (blender/reference/devonshire_1033/NOTES.md and REVIEW.md: real, over the W front in the 2008/2023 panos and the W/NW obliques; keep). Its drawn crown ran 2.9 m into the NW corner at 6-8 m; crown trimmed off the facade. hero clash with devonshire_1033 (auto --fix): crown-graze: solid geometry 2.9 m into the 10.2 m crown (nearest 7.3 m from the trunk, at 6-8 m); crown shrunk"
+  },
+  {
+   "id": "t892",
+   "r": 2.9,
+   "note": "The back-yard tree NW of 1016 Devonshire Rd (blender/reference/devonshire_1016/NOTES.md: back-yard trees cover the north block's NW corner, crowns to z 25.8; real, keep). Its drawn crown ran 0.6 m into the NW corner at 4-5 m; crown trimmed off the facade. hero clash with devonshire_1016 (auto --fix): crown-graze: solid geometry 0.6 m into the 4.4 m crown (nearest 3.8 m from the trunk, at 4-5 m); crown shrunk"
   }
  ]
 }

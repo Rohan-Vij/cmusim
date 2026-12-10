@@ -1,0 +1,89 @@
+00:01.969  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\devonshire_1016.blend"
+NOBJ 37
+MAT MAT_Brick users 15 cull True (0.42, 0.17, 0.13, 1.0)
+MAT MAT_Concrete users 6 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_Glass users 13 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_MullionDark users 10 cull True (0.15, 0.16, 0.17, 1.0)
+MAT MAT_RoofShingle users 4 cull True (0.3, 0.29, 0.28, 1.0)
+MAT MAT_SidingWhite users 18 cull True (0.8, 0.8, 0.77, 1.0)
+MAT MAT_TrimWhite users 20 cull True (0.86, 0.86, 0.83, 1.0)
+OBJ F_Entry DEVONSHIRE_1016_ENTRY 24 u 119.5 127.6 v 192.6 204.6 z 8.92 9.49 bot-dem -0.35 -0.28 collide None uv 1 MAT_Concrete
+OBJ F_E_skin DEVONSHIRE_1016_FACADE_E 98 u 131.18 131.31 v 195.7 203.25 z 8.44 14.2 bot-dem -0.77 -0.72 collide None uv 1 MAT_Brick,MAT_Glass
+OBJ F_Wing_E_skin DEVONSHIRE_1016_FACADE_E 54 u 128.15 128.27 v 189.4 195.7 z 11.4 14.24 bot-dem 2.12 2.26 collide None uv 1 MAT_Glass,MAT_SidingWhite,MAT_TrimWhite
+OBJ F_Wing_GE_skin DEVONSHIRE_1016_FACADE_E 34 u 127.38 127.45 v 189.4 195.7 z 8.44 11.4 bot-dem -0.85 -0.7 collide None uv 1 MAT_Brick,MAT_MullionDark
+OBJ F_N_skin DEVONSHIRE_1016_FACADE_N 174 u 121.25 131.25 v 203.15 203.35 z 8.44 14.2 bot-dem -0.82 -0.71 collide None uv 1 MAT_Brick,MAT_Concrete,MAT_Glass,MAT_TrimWhite
+OBJ F_Wing_N_skin DEVONSHIRE_1016_FACADE_N 2 u 120.4 121.35 v 195.95 195.95 z 12.12 14.24 bot-dem 2.82 2.82 collide None uv 1 MAT_SidingWhite
+OBJ F_Back_N_skin DEVONSHIRE_1016_FACADE_N 2 u 119.45 121.35 v 197.7 197.7 z 8.44 11.92 bot-dem -0.87 -0.85 collide None uv 1 MAT_SidingWhite
+OBJ F_S_NB_skin DEVONSHIRE_1016_FACADE_S 78 u 127.45 131.25 v 195.64 195.8 z 8.44 14.2 bot-dem -0.85 -0.74 collide None uv 1 MAT_Brick,MAT_Concrete,MAT_Glass,MAT_TrimWhite
+OBJ F_Wing_S_skin DEVONSHIRE_1016_FACADE_S 56 u 120.4 128.22 v 189.34 189.47 z 8.44 14.24 bot-dem -0.74 -0.65 collide None uv 1 MAT_Brick,MAT_Glass,MAT_SidingWhite,MAT_TrimWhite
+OBJ F_Back_S_skin DEVONSHIRE_1016_FACADE_S 24 u 119.45 120.5 v 193.41 193.55 z 8.44 11.92 bot-dem -0.86 -0.84 collide None uv 1 MAT_Concrete,MAT_SidingWhite,MAT_TrimWhite
+OBJ F_W_NB_skin DEVONSHIRE_1016_FACADE_W 86 u 121.19 121.32 v 195.7 203.25 z 8.44 14.2 bot-dem -0.87 -0.8 collide None uv 1 MAT_Brick,MAT_Glass
+OBJ F_Wing_W_skin DEVONSHIRE_1016_FACADE_W 58 u 120.34 120.47 v 189.4 195.95 z 8.44 14.24 bot-dem -0.86 -0.74 collide None uv 1 MAT_Brick,MAT_Glass,MAT_SidingWhite,MAT_TrimWhite
+OBJ F_Back_W_skin DEVONSHIRE_1016_FACADE_W 28 u 119.4 119.52 v 193.45 197.7 z 8.44 11.92 bot-dem -0.86 -0.84 collide None uv 1 MAT_Glass,MAT_SidingWhite,MAT_TrimWhite
+OBJ M_North_Walls DEVONSHIRE_1016_MASSING 12 u 121.35 131.15 v 195.8 203.15 z 8.44 14.22 bot-dem -0.86 -0.72 collide None uv 1 MAT_Brick
+OBJ M_North_Roof DEVONSHIRE_1016_MASSING 16 u 121.05 131.45 v 195.5 203.45 z 14.2 17.12 bot-dem 4.9 5.05 collide None uv 1 MAT_RoofShingle,MAT_SidingWhite
+OBJ M_Chimney_W DEVONSHIRE_1016_MASSING 12 u 120.75 121.4 v 198.6 200.18 z 8.44 18.05 bot-dem -0.85 -0.82 collide None uv 1 MAT_Brick
+OBJ M_South_Walls DEVONSHIRE_1016_MASSING 12 u 120.5 127.35 v 189.5 195.85 z 8.44 11.4 bot-dem -0.86 -0.7 collide None uv 1 MAT_Brick
+OBJ M_South_Walls_Upper DEVONSHIRE_1016_MASSING 12 u 120.5 128.12 v 189.5 195.85 z 11.4 14.26 bot-dem 2.1 2.24 collide None uv 1 MAT_SidingWhite
+OBJ M_South_Roof DEVONSHIRE_1016_MASSING 16 u 120.2 128.42 v 189.2 197.57 z 14.24 15.77 bot-dem 4.94 5.12 collide None uv 1 MAT_RoofShingle,MAT_SidingWhite
+OBJ M_Dormer DEVONSHIRE_1016_MASSING 16 u 125.35 127.15 v 196.05 198.95 z 14.95 16.68 bot-dem 5.65 5.67 collide None uv 1 MAT_RoofShingle,MAT_SidingWhite
+OBJ M_BackEntry DEVONSHIRE_1016_MASSING 12 u 119.55 121.4 v 193.55 197.6 z 8.44 12.12 bot-dem -0.87 -0.84 collide None uv 1 MAT_RoofShingle,MAT_SidingWhite
+OBJ F_Roofs DEVONSHIRE_1016_ROOFS 48 u 119.42 121.45 v 193.42 200.23 z 11.92 18.11 bot-dem 2.61 2.64 collide None uv 1 MAT_Brick,MAT_Concrete,MAT_TrimWhite
+OBJ SIGN_1 DEVONSHIRE_1016_SIGN_DETAIL 10 u 128.24 128.25 v 194.93 195.43 z 11.45 11.6 bot-dem 2.18 2.18 collide 0 uv 1 MAT_SidingWhite
+OBJ F_E_detail DEVONSHIRE_1016_TRIM_DETAIL 740 u 131.18 131.3 v 195.7 203.25 z 9.12 14.09 bot-dem -0.08 -0.04 collide 0 uv 1 MAT_Brick,MAT_MullionDark,MAT_TrimWhite
+OBJ F_N_detail DEVONSHIRE_1016_TRIM_DETAIL 953 u 121.25 131.25 v 203.18 203.49 z 9.1 14.2 bot-dem -0.15 -0.05 collide 0 uv 1 MAT_Brick,MAT_Glass,MAT_MullionDark,MAT_TrimWhite
+OBJ F_S_NB_detail DEVONSHIRE_1016_TRIM_DETAIL 310 u 127.67 131.25 v 195.46 195.77 z 9.11 14.2 bot-dem -0.08 -0.06 collide 0 uv 1 MAT_Brick,MAT_Glass,MAT_MullionDark,MAT_TrimWhite
+OBJ F_W_NB_detail DEVONSHIRE_1016_TRIM_DETAIL 480 u 121.2 121.32 v 196.31 203.25 z 9.2 14.17 bot-dem -0.04 -0.04 collide 0 uv 1 MAT_Brick,MAT_MullionDark,MAT_TrimWhite
+OBJ F_Wing_E_detail DEVONSHIRE_1016_TRIM_DETAIL 364 u 128.15 128.27 v 189.37 195.7 z 11.16 14.24 bot-dem 1.88 2.02 collide 0 uv 1 MAT_MullionDark,MAT_SidingWhite,MAT_TrimWhite
+OBJ F_Wing_GE_detail DEVONSHIRE_1016_TRIM_DETAIL 412 u 127.39 127.41 v 190.4 195.56 z 9.32 11.05 bot-dem 0.03 0.11 collide 0 uv 1 MAT_Glass,MAT_MullionDark
+OBJ F_Wing_S_detail DEVONSHIRE_1016_TRIM_DETAIL 342 u 120.37 128.25 v 189.3 189.47 z 9.05 14.24 bot-dem -0.12 -0.11 collide 0 uv 1 MAT_MullionDark,MAT_SidingWhite,MAT_TrimWhite
+OBJ F_Wing_W_detail DEVONSHIRE_1016_TRIM_DETAIL 322 u 120.35 120.47 v 189.4 195.95 z 10.12 14.2 bot-dem 0.82 0.87 collide 0 uv 1 MAT_MullionDark,MAT_SidingWhite,MAT_TrimWhite
+OBJ F_Back_W_detail DEVONSHIRE_1016_TRIM_DETAIL 142 u 119.42 119.52 v 193.46 197.7 z 9.42 11.84 bot-dem 0.13 0.16 collide 0 uv 1 MAT_SidingWhite,MAT_TrimWhite
+OBJ F_Back_S_detail DEVONSHIRE_1016_TRIM_DETAIL 22 u 119.73 120.33 v 193.45 193.52 z 9.6 11.36 bot-dem 0.31 0.31 collide 0 uv 1 MAT_Glass,MAT_MullionDark,MAT_TrimWhite
+OBJ F_Back_N_detail DEVONSHIRE_1016_TRIM_DETAIL 52 u 119.45 121.35 v 197.7 197.71 z 9.42 11.84 bot-dem 0.12 0.15 collide 0 uv 1 MAT_SidingWhite
+OBJ F_Dormer_S_detail DEVONSHIRE_1016_TRIM_DETAIL 52 u 125.35 127.15 v 195.98 196.05 z 15.34 16.72 bot-dem 6.05 6.05 collide 0 uv 1 MAT_Glass,MAT_TrimWhite
+OBJ F_Entry_detail DEVONSHIRE_1016_TRIM_DETAIL 2 u 127.45 128.22 v 189.4 195.7 z 11.38 11.38 bot-dem 2.09 2.24 collide 0 uv 1 MAT_TrimWhite
+OBJ F_Roof_detail DEVONSHIRE_1016_TRIM_DETAIL 106 u 120.07 131.58 v 189.07 203.58 z 14.23 18.27 bot-dem 4.93 5.17 collide 0 uv 1 MAT_Concrete,MAT_TrimWhite
+MASS M_North_Walls nonmanifold 0 vol 416.33 faces 6
+MASS M_North_Roof nonmanifold 0 vol 99.65 faces 9
+MASS M_Chimney_W nonmanifold 0 vol 9.87 faces 6
+MASS M_South_Walls nonmanifold 0 vol 128.75 faces 6
+MASS M_South_Walls_Upper nonmanifold 0 vol 138.39 faces 6
+MASS M_South_Roof nonmanifold 0 vol 41.06 faces 9
+MASS M_Dormer nonmanifold 0 vol 7.65 faces 7
+MASS M_BackEntry nonmanifold 0 vol 27.57 faces 6
+HIGHSILL F_E_skin MAT_Glass 131.18 198.07 z 12.59 13.95 dem 9.18
+HIGHSILL F_E_skin MAT_Glass 131.18 200.88 z 12.59 13.95 dem 9.19
+HIGHSILL F_Wing_E_skin MAT_Glass 128.15 191.33 z 12.7 14.0 dem 9.26
+HIGHSILL F_Wing_E_skin MAT_Glass 128.15 194.0 z 12.7 14.0 dem 9.27
+HIGHSILL F_Dormer_S_detail MAT_Glass 126.2 196.03 z 15.4 16.02 dem 9.29
+HIGHSILL F_N_skin MAT_Glass 129.9 203.18 z 12.59 13.95 dem 9.16
+HIGHSILL F_N_skin MAT_Glass 124.2 203.18 z 12.59 13.95 dem 9.23
+HIGHSILL F_N_skin MAT_Glass 126.8 203.18 z 12.59 13.95 dem 9.23
+HIGHSILL F_S_NB_skin MAT_Glass 128.92 195.77 z 12.69 13.95 dem 9.26
+HIGHSILL F_Wing_S_skin MAT_Glass 124.3 189.47 z 12.7 14.0 dem 9.05
+HIGHSILL F_W_NB_skin MAT_Glass 121.32 201.6 z 12.59 13.95 dem 9.24
+HIGHSILL F_W_NB_skin MAT_Glass 121.32 197.2 z 12.59 13.95 dem 9.31
+HIGHSILL F_Wing_W_skin MAT_Glass 120.47 191.5 z 12.7 14.0 dem 9.31
+COPLANAR 1 ('M_North_Walls', 'MAT_Brick', 'M_Chimney_W', 'MAT_Brick') area 0.079 [(0.079, (126.25, 199.47), 8.44, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_North_Walls', 'MAT_Brick', 'M_South_Walls', 'MAT_Brick') area 0.3 [(0.3, (126.25, 199.47), 8.44, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_North_Walls', 'MAT_Brick', 'M_BackEntry', 'MAT_SidingWhite') area 0.09 [(0.09, (126.25, 199.47), 8.44, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_South_Walls', 'MAT_Brick', 'M_BackEntry', 'MAT_SidingWhite') area 2.07 [(2.07, (123.93, 192.68), 8.44, (0.0, 0.0, -1.0))]
+INWARD_FACES 12
+  IN M_North_Walls MAT_Brick 56.64 (126.25, 195.8) 11.33
+  IN M_North_Roof MAT_SidingWhite 1.87 (126.25, 195.5) 14.29
+  IN M_Chimney_W MAT_Brick 15.18 (121.4, 199.39) 13.24
+  IN M_South_Walls MAT_Brick 20.28 (123.92, 195.85) 9.92
+  IN M_South_Walls_Upper MAT_SidingWhite 21.79 (124.31, 195.85) 12.83
+  IN M_Dormer MAT_SidingWhite 2.64 (126.24, 198.95) 15.78
+  IN M_BackEntry MAT_SidingWhite 14.9 (121.4, 195.58) 10.28
+  IN F_Wing_N_skin MAT_SidingWhite 2.01 (120.87, 195.95) 13.18
+  IN F_S_NB_skin MAT_TrimWhite 1.62 (127.97, 195.77) 10.42
+  IN F_S_NB_skin MAT_Brick 1.38 (128.49, 195.7) 11.32
+  IN F_S_NB_skin MAT_Brick 2.63 (128.92, 195.7) 10.56
+  IN F_S_NB_skin MAT_Brick 2.65 (129.46, 195.7) 11.32
+TOPDOWN_FIRSTHIT {'MAT_TrimWhite': 156, 'MAT_Concrete': 44, 'MAT_RoofShingle': 2179}
+ROOF_HOLES 0 []
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
