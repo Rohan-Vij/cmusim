@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4615.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4615.glb",
+ "inputKb": 870.8,
+ "kb": 253.4,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 7564,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_PrecastWhite",
+  "MAT_RoofMembrane",
+  "MAT_RooftopMetal",
+  "MAT_WhiteSteel"
+ ],
+ "input_": {
+  "nodes": 52,
+  "meshes": 52,
+  "primitives": 77,
+  "tris": 7564,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_FORBES_4615": {
+   "role": "collider",
+   "tris": 5202,
+   "primitives": 1
+  },
+  "SHADOW_FORBES_4615": {
+   "role": "shadow",
+   "tris": 548,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "4615 FORBES"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 34,
+  "punched": 32
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 7564,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 7564,
+   "was": 7564,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FORBES_4615",
+   "value": 548,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FORBES_4615",
+   "value": 5202,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

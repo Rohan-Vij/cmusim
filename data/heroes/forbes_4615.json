@@ -1,0 +1,50 @@
+{
+  "slug": "forbes_4615",
+  "osm": "way/44157444",
+  "name": "4615 Forbes Avenue",
+  "model": "models/forbes_4615.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -197.8,
+      "y": -57.4,
+      "heading": 358,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Forbes Ave at the stair, head-on to the entry, the sunken recesses either side"
+    },
+    {
+      "name": "forbes-se",
+      "x": -168,
+      "y": -58,
+      "heading": 310,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Forbes Ave by TCS Hall: the SE corner, the blank end bay of the east face and the east terrace parapet"
+    },
+    {
+      "name": "forbes-sw",
+      "x": -226,
+      "y": -58,
+      "heading": 55,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Forbes Ave at Zebina Way: the SW corner and the west terrace"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8767,
+    "roofMedian": 0.03,
+    "tris": 7564,
+    "calls": 8,
+    "kb": 253.4,
+    "iouWaiver": "lidar-only cells are the tree row between 4615 Forbes and TCS Hall, trees at the rear corners and the neighbouring Chipotle roof across Zebina Way (not CMU); model-only cells 0"
+  },
+  "sources": [
+    "blender/forbes_4615.blend, collection FORBES_4615 (scripts in blender/reference/forbes_4615/src; NOTES.md, REVIEW.md)",
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/forbes_4615/ref.json"
+  ],
+  "note": "CMU building (former GATF building, CMU map code FRB); OSM still names it CTTEC. The neighbouring Chipotle building (way/171843174) is not CMU and stays procedural."
+}
