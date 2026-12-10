@@ -1,0 +1,48 @@
+{
+  "slug": "craig_407",
+  "osm": "way/44157443",
+  "name": "407 S. Craig St.",
+  "model": "models/craig_407.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 4.1
+  },
+  "viewpoints": [
+    {
+      "name": "craig-front",
+      "x": -279.5,
+      "y": -3.3,
+      "heading": 85,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "craig-north-oblique",
+      "x": -278.2,
+      "y": 16.3,
+      "heading": 125,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "rear-service-yard",
+      "x": -206.8,
+      "y": 3.1,
+      "heading": 265,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6255,
+    "roofMedian": 0.059,
+    "tris": 2449,
+    "calls": 8,
+    "kb": 105.4,
+    "iouWaiver": "lidar-only cells are the attached neighbours 411 S Craig (S) and 317-319 S Craig (N), way/173059419 across the N passage, and the S Craig St street trees; masked IoU 0.998, model-only cells 0"
+  },
+  "sources": [
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf"
+  ],
+  "note": "CMU map code 4SC. Party walls with 411 S Craig (way/172662340, private, not hidden) and 317-319 S Craig (way/173058901, its own hero). Rear ground-floor openings and the N passage windows are estimates (no imagery reaches them)."
+}

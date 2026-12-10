@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_407.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_407.glb",
+ "inputKb": 324.1,
+ "kb": 105.4,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 2449,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_GlassDark",
+  "MAT_MullionDark",
+  "MAT_PaintRed",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneLight",
+  "MAT_SolarPanel",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 23,
+  "meshes": 23,
+  "primitives": 37,
+  "tris": 2449,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_407": {
+   "role": "collider",
+   "tris": 1909,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_407": {
+   "role": "shadow",
+   "tris": 168,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Carnegie Mellon"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "407 S. Craig St."
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "407"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 32
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2449,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2449,
+   "was": 2449,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_407",
+   "value": 168,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_407",
+   "value": 1909,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1382,7 +1382,9 @@
    "t670",
    "t677",
    "t714",
-   "t752"
+   "t752",
+   "t500",
+   "t526"
   ],
   "edit": [
    {
@@ -1439,6 +1441,14 @@
    {
     "id": "t596",
     "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-deep (solid geometry 1.9 m into the 2.2 m crown (nearest 0.3 m from the trunk, at 1-3 m)) - lidar top 0.3 m outside the modelled outline, 6.6 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: crown-only, but the trunk is 0.3 m from solid geometry, so the crown can't fit beside it (a lidar top hugging the wall)"
+   },
+   {
+    "id": "t500",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with 407 S. Craig St. (craig_407): trunk-inside + crown-deep (solid geometry 1.9 m into the 2.0 m crown) - lidar top 0.5 m inside the modelled outline (the model follows the lidar east wall, 1.8 m past the OSM outline the lidar building mask used), h 7.8 = the roof edge. Decision: building returns, not a tree"
+   },
+   {
+    "id": "t526",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with 407 S. Craig St. (craig_407): crown-deep (solid geometry 1.6 m into the 1.8 m crown (nearest 0.2 m from the trunk)) - lidar top 0.3 m outside the modelled east wall, 2.2 m outside the OSM outline the lidar building mask used, h 6.8 = just under the parapet. Decision: a lidar top hugging the wall (roof-edge returns), the crown can't fit beside it"
    }
   ],
   "add": [

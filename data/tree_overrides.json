@@ -2536,6 +2536,11 @@
    "id": "t3937",
    "remove": true,
    "note": "hero clash with carnegie_natural_history (auto --fix): trunk-inside: inside a closed volume, 7 collider faces above; crown-deep: solid geometry 2.4 m into the 2.5 m crown (nearest 0.0 m from the trunk, at 6-24 m)"
+  },
+  {
+   "id": "t506",
+   "r": 2.2,
+   "note": "S Craig St street tree in front of 407 S. Craig St. (craig_407 hero): with the hero registered, pipeline/tree_trunks.py's hero gap (crown + 1.3 m off the footprint) refused its kerb pit at (-270.25, -1.84), 3.7 m from the footprint, with r 3.3 and left the trunk in the carriageway at the lidar top (-272, -2). r 3.3 -> 2.2 lets it back into the pit; the crown stays 1.8 m clear of the modelled west face (u 1.00)"
   }
  ]
 }

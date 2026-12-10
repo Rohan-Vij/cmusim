@@ -1,0 +1,170 @@
+{
+ "cells_compared": 144,
+ "roof_residual_median_abs": 0.059,
+ "roof_residual_p95_abs": 0.386,
+ "roof_bias_median": -0.048,
+ "iou_lidar": 0.5369,
+ "iou_osm": 0.8009,
+ "iou_lidar_tolerant": 0.6255,
+ "cells_lidar_only_beyond_1m": 431,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -272.0,
+   -9.0
+  ],
+  [
+   -270.0,
+   1.0
+  ],
+  [
+   -268.0,
+   2.0
+  ],
+  [
+   -263.0,
+   -12.0
+  ],
+  [
+   -260.0,
+   11.0
+  ],
+  [
+   -256.0,
+   8.0
+  ],
+  [
+   -252.0,
+   -13.0
+  ],
+  [
+   -249.0,
+   10.0
+  ],
+  [
+   -245.0,
+   -12.0
+  ],
+  [
+   -240.0,
+   -9.0
+  ],
+  [
+   -235.0,
+   15.0
+  ],
+  [
+   -230.0,
+   -10.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 18.07,
+ "dsm_max_in_footprint": 20.47,
+ "worst_cells": [
+  [
+   -265.0,
+   -1.0,
+   13.47,
+   14.17
+  ],
+  [
+   -232.0,
+   6.0,
+   14.75,
+   14.14
+  ],
+  [
+   -231.0,
+   -3.0,
+   15.25,
+   15.82
+  ],
+  [
+   -265.0,
+   -2.0,
+   13.48,
+   14.03
+  ],
+  [
+   -253.0,
+   3.0,
+   13.47,
+   13.93
+  ],
+  [
+   -265.0,
+   0.0,
+   13.46,
+   13.91
+  ],
+  [
+   -250.0,
+   -1.0,
+   17.48,
+   17.87
+  ],
+  [
+   -265.0,
+   4.0,
+   13.43,
+   13.82
+  ],
+  [
+   -265.0,
+   1.0,
+   13.45,
+   13.84
+  ],
+  [
+   -253.0,
+   -1.0,
+   17.62,
+   18.0
+  ],
+  [
+   -251.0,
+   -1.0,
+   17.53,
+   17.9
+  ],
+  [
+   -254.0,
+   -1.0,
+   17.67,
+   18.04
+  ],
+  [
+   -252.0,
+   -1.0,
+   17.57,
+   17.93
+  ],
+  [
+   -255.0,
+   -1.0,
+   17.72,
+   18.07
+  ],
+  [
+   -242.0,
+   0.0,
+   17.64,
+   17.97
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_407\\ref.json",
+ "iou_waiver": "lidar-only cells are the attached neighbours 411 S Craig (S) and 317-319 S Craig (N), way/173059419 across the N passage, and the S Craig St street trees; masked IoU 0.998, model-only cells 0",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6255 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_407",
+ "command": "verify"
+}
