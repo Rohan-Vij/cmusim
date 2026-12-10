@@ -1,0 +1,219 @@
+NOBJ 57
+MAT MAT_AwningBrown users 3 cull True (0.33, 0.19, 0.15, 1.0)
+MAT MAT_BrickRed users 30 cull True (0.42, 0.18, 0.13, 1.0)
+MAT MAT_BrownStone users 9 cull True (0.36, 0.29, 0.24, 1.0)
+MAT MAT_CastStone users 12 cull True (0.8, 0.77, 0.69, 1.0)
+MAT MAT_GlassDark users 7 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_MullionDark users 15 cull True (0.15, 0.16, 0.17, 1.0)
+MAT MAT_RoofMembrane users 7 cull True (0.82, 0.82, 0.8, 1.0)
+MAT MAT_Slate users 5 cull True (0.33, 0.35, 0.37, 1.0)
+MAT MAT_SlateDark users 4 cull True (0.09, 0.09, 0.1, 1.0)
+MAT MAT_TanTile users 3 cull True (0.7, 0.62, 0.49, 1.0)
+MAT MAT_WhiteMetal users 10 cull True (0.82, 0.83, 0.83, 1.0)
+OBJ F_En_skin CRAIG_317_319_FACADE_E 18 u 18.35 18.45 v 15.0 19.45 z 11.6 13.9 bot-dem 5.59 5.72 collide None text None MAT_BrickRed,MAT_MullionDark
+OBJ F_WingE_skin CRAIG_317_319_FACADE_E 38 u 23.2 24.0 v 10.5 19.47 z 5.29 11.6 bot-dem -0.78 -0.34 collide None text None MAT_BrickRed,MAT_MullionDark,MAT_TanTile,MAT_WhiteMetal
+OBJ F_WingS_skin CRAIG_317_319_FACADE_E 152 u 22.95 23.34 v -0.0 8.88 z 5.29 13.78 bot-dem -0.92 -0.79 collide None text None MAT_BrickRed,MAT_BrownStone,MAT_GlassDark,MAT_MullionDark,MAT_WhiteMetal
+OBJ F_LinkR_skin CRAIG_317_319_FACADE_E 24 u 21.35 21.74 v 8.83 10.52 z 5.29 10.33 bot-dem -0.78 -0.76 collide None text None MAT_BrickRed,MAT_MullionDark,MAT_WhiteMetal
+OBJ F_N_skin CRAIG_317_319_FACADE_N 326 u 4.45 18.45 v 18.95 19.87 z 5.29 17.23 bot-dem -0.73 -0.61 collide None text None MAT_BrickRed,MAT_BrownStone,MAT_CastStone,MAT_GlassDark
+OBJ F_WingN_skin CRAIG_317_319_FACADE_N 34 u 18.35 23.32 v 19.35 19.5 z 5.29 11.66 bot-dem -0.61 -0.34 collide None text None MAT_BrickRed,MAT_GlassDark,MAT_MullionDark,MAT_TanTile,MAT_WhiteMetal
+OBJ F_W_awning CRAIG_317_319_FACADE_W 10 u 3.65 4.5 v 0.85 8.65 z 9.72 10.8 bot-dem 3.84 4.07 collide None text None MAT_AwningBrown
+OBJ F_W_skin CRAIG_317_319_FACADE_W 336 u 4.22 4.6 v -0.0 19.73 z 5.29 14.14 bot-dem -0.73 -0.35 collide None text None MAT_AwningBrown,MAT_BrickRed,MAT_BrownStone,MAT_CastStone,MAT_GlassDark
+OBJ F_Rs_skin CRAIG_317_319_FACADE_W 14 u 4.6 6.0 v 9.05 9.43 z 13.78 14.14 bot-dem 7.87 7.89 collide None text None MAT_CastStone
+OBJ F_Rn_skin CRAIG_317_319_FACADE_W 14 u 4.6 6.0 v 10.17 10.55 z 13.78 14.14 bot-dem 7.88 7.91 collide None text None MAT_CastStone
+OBJ F_Lk_skin CRAIG_317_319_FACADE_W 6 u 5.9 6.0 v 9.03 10.57 z 7.15 13.65 bot-dem 1.24 1.25 collide None text None MAT_BrickRed,MAT_GlassDark
+OBJ M_House_S CRAIG_317_319_MASSING 12 u 4.6 18.55 v -0.0 9.05 z 5.29 13.9 bot-dem -0.78 -0.35 collide None text None MAT_BrickRed
+OBJ M_House_N CRAIG_317_319_MASSING 12 u 4.6 18.35 v 10.55 19.35 z 5.29 13.9 bot-dem -0.73 -0.58 collide None text None MAT_BrickRed
+OBJ M_Gable_S CRAIG_317_319_MASSING 16 u 4.45 18.65 v 1.85 9.17 z 13.8 20.2 bot-dem 7.66 8.07 collide None text None MAT_Slate,MAT_SlateDark
+OBJ M_Gable_N CRAIG_317_319_MASSING 16 u 4.45 18.45 v 12.4 19.7 z 13.8 20.2 bot-dem 7.78 7.94 collide None text None MAT_Slate,MAT_SlateDark
+OBJ M_Cross_S CRAIG_317_319_MASSING 24 u 4.45 18.65 v -0.3 5.45 z 13.65 19.58 bot-dem 7.45 8.02 collide None text None MAT_BrickRed,MAT_Slate
+OBJ M_Cross_N CRAIG_317_319_MASSING 24 u 4.45 18.45 v 10.35 16.05 z 13.65 19.58 bot-dem 7.63 7.78 collide None text None MAT_BrickRed,MAT_Slate
+OBJ M_Dormer_N CRAIG_317_319_MASSING 16 u 9.95 11.95 v 17.0 19.6 z 14.4 16.95 bot-dem 8.5 8.55 collide None text None MAT_BrickRed,MAT_Slate
+OBJ M_Link CRAIG_317_319_MASSING 12 u 6.0 12.0 v 9.03 10.57 z 5.29 13.65 bot-dem -0.67 -0.61 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_Link_e CRAIG_317_319_MASSING 12 u 12.0 18.35 v 9.03 10.57 z 5.29 13.15 bot-dem -0.74 -0.67 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_WingS CRAIG_317_319_MASSING 12 u 18.53 23.2 v -0.0 8.85 z 5.29 13.73 bot-dem -0.92 -0.74 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_LinkRear CRAIG_317_319_MASSING 12 u 18.53 21.6 v 8.83 10.52 z 5.29 10.25 bot-dem -0.77 -0.73 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_WingN CRAIG_317_319_MASSING 12 u 18.33 23.2 v 10.5 19.35 z 5.29 11.6 bot-dem -0.78 -0.34 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_WingN_hi CRAIG_317_319_MASSING 12 u 18.33 20.0 v 10.5 15.0 z 5.29 13.55 bot-dem -0.75 -0.72 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_WingN_hi2 CRAIG_317_319_MASSING 12 u 20.0 20.6 v 12.5 14.6 z 5.29 13.4 bot-dem -0.75 -0.73 collide None text None MAT_BrickRed,MAT_RoofMembrane
+OBJ M_Unit_N1 CRAIG_317_319_MASSING 12 u 19.6 21.0 v 15.9 18.5 z 11.45 13.1 bot-dem 5.42 5.6 collide None text None MAT_WhiteMetal
+OBJ M_Unit_N2 CRAIG_317_319_MASSING 12 u 19.6 22.5 v 17.5 19.1 z 11.45 12.7 bot-dem 5.45 5.76 collide None text None MAT_WhiteMetal
+OBJ M_Flue_N3 CRAIG_317_319_MASSING 12 u 22.75 23.35 v 16.95 18.05 z 11.45 14.0 bot-dem 5.53 5.71 collide None text None MAT_WhiteMetal
+OBJ M_Unit_N4 CRAIG_317_319_MASSING 12 u 21.5 23.18 v 10.9 11.6 z 11.45 13.05 bot-dem 5.38 5.4 collide None text None MAT_WhiteMetal
+OBJ M_Unit_S CRAIG_317_319_MASSING 12 u 20.15 21.3 v 0.2 1.2 z 13.5 14.6 bot-dem 7.31 7.38 collide None text None MAT_WhiteMetal
+OBJ M_Chimney_S_south CRAIG_317_319_MASSING 12 u 14.9 16.4 v -0.1 0.6 z 13.8 20.5 bot-dem 7.78 7.85 collide None text None MAT_BrickRed
+OBJ M_Chimney_S_rear CRAIG_317_319_MASSING 12 u 17.95 18.55 v 4.95 5.7 z 13.8 22.2 bot-dem 7.6 7.61 collide None text None MAT_BrickRed
+OBJ M_Chimney_S_n1 CRAIG_317_319_MASSING 12 u 6.95 7.95 v 8.0 8.8 z 13.8 17.8 bot-dem 7.86 7.88 collide None text None MAT_BrickRed
+OBJ M_Chimney_S_n2 CRAIG_317_319_MASSING 12 u 12.05 13.3 v 7.7 8.75 z 13.8 18.2 bot-dem 7.79 7.84 collide None text None MAT_BrickRed
+OBJ M_Chimney_N_north CRAIG_317_319_MASSING 12 u 12.0 13.35 v 18.15 19.4 z 13.8 19.7 bot-dem 7.88 7.95 collide None text None MAT_BrickRed
+OBJ M_Chimney_N_west CRAIG_317_319_MASSING 12 u 7.0 9.2 v 18.8 19.45 z 13.8 16.4 bot-dem 7.88 7.96 collide None text None MAT_BrickRed
+OBJ M_Chimney_N_south CRAIG_317_319_MASSING 12 u 14.8 16.25 v 10.65 11.5 z 13.8 19.5 bot-dem 7.8 7.82 collide None text None MAT_BrickRed
+OBJ M_Chimney_N_rear CRAIG_317_319_MASSING 12 u 17.6 18.33 v 15.1 15.8 z 13.8 20.4 bot-dem 7.79 7.8 collide None text None MAT_BrickRed
+OBJ F_Gables CRAIG_317_319_ROOFS 68 u 4.29 18.69 v 1.85 19.7 z 13.8 20.24 bot-dem 7.66 8.07 collide None text None MAT_CastStone
+OBJ F_Roofs CRAIG_317_319_ROOFS 96 u 6.89 18.61 v -0.16 19.51 z 16.18 22.12 bot-dem 10.25 10.34 collide None text None MAT_BrickRed
+OBJ SIGN_1 CRAIG_317_319_SIGN_DETAIL 10 u 3.64 3.65 v 1.5 8.0 z 9.76 10.12 bot-dem 3.87 4.07 collide 0 text KOHLI'S INDIAN IMPORTS & FOOD MART MAT_AwningBrown
+OBJ F_Terrace CRAIG_317_319_TERRACE 120 u 0.26 6.0 v -0.0 19.39 z 5.29 7.35 bot-dem -0.82 -0.23 collide None text None MAT_BrickRed,MAT_BrownStone
+OBJ F_W_detail CRAIG_317_319_TRIM_DETAIL 698 u 4.26 4.58 v 0.2 19.54 z 7.15 13.92 bot-dem 1.18 1.26 collide 0 text None MAT_BrownStone,MAT_CastStone,MAT_MullionDark
+OBJ F_Rs_detail CRAIG_317_319_TRIM_DETAIL 16 u 4.89 5.71 v 9.21 9.39 z 13.6 13.92 bot-dem 7.7 7.71 collide 0 text None MAT_CastStone
+OBJ F_Rn_detail CRAIG_317_319_TRIM_DETAIL 16 u 4.89 5.71 v 10.21 10.39 z 13.6 13.92 bot-dem 7.71 7.72 collide 0 text None MAT_CastStone
+OBJ F_Lk_detail CRAIG_317_319_TRIM_DETAIL 36 u 5.92 5.98 v 9.05 10.55 z 7.15 13.23 bot-dem 1.24 1.25 collide 0 text None MAT_MullionDark
+OBJ F_Sx_detail CRAIG_317_319_TRIM_DETAIL 34 u 7.34 7.96 v 10.27 10.35 z 14.47 15.9 bot-dem 8.55 8.56 collide 0 text None MAT_BrownStone,MAT_CastStone,MAT_GlassDark
+OBJ F_gS_w_frames CRAIG_317_319_TRIM_DETAIL 28 u 4.38 4.43 v 4.5 6.4 z 14.8 16.1 bot-dem 8.88 8.94 collide 0 text None MAT_MullionDark
+OBJ F_gN_w_frames CRAIG_317_319_TRIM_DETAIL 28 u 4.38 4.43 v 15.1 17.0 z 14.8 16.1 bot-dem 8.82 8.9 collide 0 text None MAT_MullionDark
+OBJ F_Gables_detail CRAIG_317_319_TRIM_DETAIL 60 u 4.22 4.45 v 1.8 19.75 z 14.14 19.0 bot-dem 8.11 8.42 collide 0 text None MAT_CastStone,MAT_GlassDark,MAT_MullionDark,MAT_SlateDark
+OBJ F_N_detail CRAIG_317_319_TRIM_DETAIL 336 u 4.84 18.14 v 19.37 19.83 z 6.1 14.8 bot-dem 0.17 0.21 collide 0 text None MAT_BrownStone,MAT_CastStone,MAT_MullionDark,MAT_SlateDark,MAT_WhiteMetal
+OBJ F_En_detail CRAIG_317_319_TRIM_DETAIL 16 u 18.38 18.43 v 17.0 17.9 z 11.62 13.65 bot-dem 5.62 5.63 collide 0 text None MAT_CastStone
+OBJ F_WingN_detail CRAIG_317_319_TRIM_DETAIL 26 u 21.82 22.78 v 19.37 19.51 z 7.9 11.1 bot-dem 2.2 2.25 collide 0 text None MAT_MullionDark,MAT_TanTile
+OBJ F_WingS_detail CRAIG_317_319_TRIM_DETAIL 160 u 23.22 23.36 v 1.32 7.88 z 7.6 12.4 bot-dem 1.3 1.35 collide 0 text None MAT_BrownStone,MAT_MullionDark
+OBJ F_Roof_detail CRAIG_317_319_TRIM_DETAIL 176 u 4.45 21.49 v -0.3 19.33 z 11.6 22.21 bot-dem 5.59 5.74 collide 0 text None MAT_MullionDark
+OBJ F_Terrace_iron CRAIG_317_319_TRIM_DETAIL 220 u 0.43 4.62 v 8.68 10.55 z 6.03 9.4 bot-dem 0.13 0.2 collide 0 text None MAT_MullionDark
+OBJ F_S_coping CRAIG_317_319_TRIM_DETAIL 16 u 4.45 18.65 v -0.33 -0.2 z 13.75 19.76 bot-dem 8.12 8.12 collide 0 text None MAT_BrownStone
+MASS M_House_S nonmanifold 0 vol 1087.0 faces 6
+MASS M_House_N nonmanifold 0 vol 1041.8 faces 6
+MASS M_Gable_S nonmanifold 0 vol 348.2 faces 7
+MASS M_Gable_N nonmanifold 0 vol 345.4 faces 7
+MASS M_Cross_S nonmanifold 0 vol 290.6 faces 9
+MASS M_Cross_N nonmanifold 0 vol 286.3 faces 9
+MASS M_Dormer_N nonmanifold 0 vol 10.4 faces 7
+MASS M_Link nonmanifold 0 vol 77.2 faces 6
+MASS M_Link_e nonmanifold 0 vol 76.9 faces 6
+MASS M_WingS nonmanifold 0 vol 345.0 faces 6
+MASS M_LinkRear nonmanifold 0 vol 25.7 faces 6
+MASS M_WingN nonmanifold 0 vol 272.0 faces 6
+MASS M_WingN_hi nonmanifold 0 vol 62.1 faces 6
+MASS M_WingN_hi2 nonmanifold 0 vol 10.2 faces 6
+MASS M_Unit_N1 nonmanifold 0 vol 6.0 faces 6
+MASS M_Unit_N2 nonmanifold 0 vol 5.8 faces 6
+MASS M_Flue_N3 nonmanifold 0 vol 1.7 faces 6
+MASS M_Unit_N4 nonmanifold 0 vol 1.9 faces 6
+MASS M_Unit_S nonmanifold 0 vol 1.3 faces 6
+MASS M_Chimney_S_south nonmanifold 0 vol 7.0 faces 6
+MASS M_Chimney_S_rear nonmanifold 0 vol 3.8 faces 6
+MASS M_Chimney_S_n1 nonmanifold 0 vol 3.2 faces 6
+MASS M_Chimney_S_n2 nonmanifold 0 vol 5.8 faces 6
+MASS M_Chimney_N_north nonmanifold 0 vol 10.0 faces 6
+MASS M_Chimney_N_west nonmanifold 0 vol 3.7 faces 6
+MASS M_Chimney_N_south nonmanifold 0 vol 7.0 faces 6
+MASS M_Chimney_N_rear nonmanifold 0 vol 3.4 faces 6
+COPLANAR 10 ('F_W_skin', 'MAT_BrownStone', 'F_W_skin', 'MAT_BrickRed') (1.05, 0.11, (4.49, 7.73), 13.2, (0.0, 0.0, -1.0))
+COPLANAR 5 ('F_N_skin', 'MAT_BrownStone', 'F_N_skin', 'MAT_BrickRed') (0.11, 1.0, (8.1, 19.46), 9.75, (0.0, 0.0, -1.0))
+COPLANAR 5 ('F_WingS_skin', 'MAT_BrownStone', 'F_WingS_skin', 'MAT_BrickRed') (1.0, 0.11, (23.31, 1.9), 12.4, (0.0, 0.0, -1.0))
+COPLANAR 3 ('M_WingN', 'MAT_BrickRed', 'M_WingN_hi', 'MAT_BrickRed') (4.63, 2.06, (20.76, 14.93), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 3 ('F_W_skin', 'MAT_CastStone', 'F_Rs_skin', 'MAT_CastStone') (0.38, 0.82, (4.41, 4.72), 14.14, (0.0, 0.0, 1.0))
+COPLANAR 3 ('F_W_skin', 'MAT_CastStone', 'F_Rn_skin', 'MAT_CastStone') (0.5, 0.03, (4.41, 14.95), 14.14, (0.0, 0.0, 1.0))
+COPLANAR 3 ('F_W_skin', 'MAT_CastStone', 'F_N_skin', 'MAT_CastStone') (0.38, 0.83, (4.41, 14.95), 14.14, (0.0, 0.0, 1.0))
+COPLANAR 3 ('F_N_detail', 'MAT_SlateDark', 'F_N_skin', 'MAT_BrickRed') (1.4, 0.12, (7.65, 19.58), 12.9, (-0.09, 1.0, 0.0))
+COPLANAR 3 ('F_WingS_detail', 'MAT_BrownStone', 'F_WingS_skin', 'MAT_BrickRed') (1.0, 0.11, (23.32, 1.9), 10.6, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_House_N', 'MAT_BrickRed', 'M_WingN', 'MAT_BrickRed') (8.82, 0.79, (11.48, 14.95), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 2 ('M_WingS', 'MAT_BrickRed', 'M_LinkRear', 'MAT_BrickRed') (0.43, 3.06, (20.86, 4.43), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 2 ('F_N_skin', 'MAT_BrickRed', 'F_En_skin', 'MAT_BrickRed') (2.03, 0.1, (18.45, 19.4), 12.75, (1.0, 0.09, 0.0))
+COPLANAR 2 ('M_Dormer_N', 'MAT_Slate', 'F_N_skin', 'MAT_BrickRed') (1.45, 0.25, (11.95, 18.3), 15.12, (1.0, 0.09, 0.0))
+COPLANAR 2 ('M_Unit_N1', 'MAT_WhiteMetal', 'M_Unit_N2', 'MAT_WhiteMetal') (1.25, 1.0, (19.6, 17.2), 12.28, (-1.0, -0.09, 0.0))
+COPLANAR 1 ('M_House_S', 'MAT_BrickRed', 'M_Chimney_S_rear', 'MAT_BrickRed') (0.1, 0.75, (18.55, 4.53), 9.59, (1.0, 0.09, 0.0))
+COPLANAR 1 ('M_House_S', 'MAT_BrickRed', 'M_Link', 'MAT_BrickRed') (1.11, 6.11, (11.57, 4.53), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_House_S', 'MAT_BrickRed', 'M_Link_e', 'MAT_BrickRed') (0.59, 6.46, (11.57, 4.53), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_House_S', 'MAT_BrickRed', 'M_WingS', 'MAT_BrickRed') (9.02, 0.79, (11.57, 4.53), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_House_S', 'MAT_BrickRed', 'M_LinkRear', 'MAT_BrickRed') (0.22, 0.94, (11.57, 4.53), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_House_N', 'MAT_BrickRed', 'M_Link', 'MAT_BrickRed') (0.66, 6.11, (11.48, 14.95), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_House_N', 'MAT_BrickRed', 'M_Link_e', 'MAT_BrickRed') (1.22, 6.33, (11.48, 14.95), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_House_N', 'MAT_BrickRed', 'M_WingN_hi', 'MAT_BrickRed') (4.63, 0.41, (11.48, 14.95), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Link', 'MAT_BrickRed', 'M_Link_e', 'MAT_BrickRed') (1.53, 0.13, (9.0, 9.8), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Link_e', 'MAT_BrickRed', 'M_WingN', 'MAT_BrickRed') (0.07, 0.92, (15.17, 9.8), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Link_e', 'MAT_BrickRed', 'M_WingN_hi', 'MAT_BrickRed') (0.07, 0.54, (15.17, 9.8), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_LinkRear', 'MAT_BrickRed', 'M_WingN', 'MAT_BrickRed') (0.3, 3.21, (20.07, 9.68), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_LinkRear', 'MAT_BrickRed', 'M_WingN_hi', 'MAT_BrickRed') (0.3, 1.47, (20.07, 9.68), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_WingN', 'MAT_BrickRed', 'M_WingN_hi2', 'MAT_BrickRed') (2.14, 0.78, (20.76, 14.93), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_WingN_hi', 'MAT_BrickRed', 'M_WingN_hi2', 'MAT_BrickRed') (2.14, 0.36, (19.17, 12.75), 5.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_S', 'MAT_Slate', 'M_Chimney_S_rear', 'MAT_BrickRed') (0.8, 0.66, (11.55, 5.51), 13.8, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_S', 'MAT_Slate', 'M_Chimney_S_n1', 'MAT_BrickRed') (0.88, 1.07, (11.55, 5.51), 13.8, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_S', 'MAT_Slate', 'M_Chimney_S_n2', 'MAT_BrickRed') (1.15, 1.34, (11.55, 5.51), 13.8, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_N', 'MAT_Slate', 'M_Chimney_N_north', 'MAT_BrickRed') (1.36, 1.45, (11.45, 16.05), 13.8, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_N', 'MAT_Slate', 'M_Chimney_N_west', 'MAT_BrickRed') (0.84, 2.25, (11.45, 16.05), 13.8, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_N', 'MAT_Slate', 'M_Chimney_N_south', 'MAT_BrickRed') (0.13, 1.52, (11.45, 16.05), 13.8, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_N', 'MAT_Slate', 'M_Chimney_N_rear', 'MAT_BrickRed') (0.76, 0.79, (11.45, 16.05), 13.8, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Gable_N', 'MAT_SlateDark', 'M_Cross_N', 'MAT_Slate') (0.05, 3.65, (18.45, 16.05), 15.22, (1.0, 0.09, -0.0))
+COPLANAR 1 ('M_Gable_N', 'MAT_SlateDark', 'F_N_skin', 'MAT_BrickRed') (0.1, 0.1, (18.45, 16.05), 15.22, (1.0, 0.09, -0.0))
+COPLANAR 1 ('M_Gable_N', 'MAT_SlateDark', 'F_En_skin', 'MAT_BrickRed') (0.1, 4.45, (18.45, 16.05), 15.22, (1.0, 0.09, -0.0))
+COPLANAR 1 ('M_Cross_N', 'MAT_Slate', 'F_En_skin', 'MAT_BrickRed') (0.2, 1.05, (18.45, 13.2), 13.75, (1.0, 0.09, 0.0))
+COPLANAR 1 ('F_N_detail', 'MAT_BrownStone', 'F_N_skin', 'MAT_BrownStone') (0.1, 0.84, (10.95, 19.79), 13.1, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Chimney_N_west', 'MAT_BrickRed', 'F_N_skin', 'MAT_BrickRed') (0.1, 2.2, (8.1, 19.45), 15.1, (-0.09, 1.0, 0.0))
+COPLANAR 1 ('F_W_skin', 'MAT_BrickRed', 'F_W_detail', 'MAT_BrownStone') (1.04, 0.12, (4.55, 12.6), 7.55, (0.0, 0.0, 1.0))
+COPLANAR 1 ('F_gN_w_frames', 'MAT_MullionDark', 'F_Gables', 'MAT_CastStone') (1.16, 0.03, (4.39, 16.05), 15.45, (-1.0, -0.09, 0.0))
+COPLANAR 1 ('F_WingN_skin', 'MAT_BrickRed', 'F_WingE_skin', 'MAT_BrickRed') (0.55, 0.13, (20.84, 19.42), 6.5, (0.0, 0.0, 1.0))
+COV model 379 lidar 655 only_lidar 209
+LIDARONLY 106 neighbour:Carnegie Mellon University ring
+LIDARONLY 59 low<4m ring
+LIDARONLY 30 multi-return(tree) ring
+LIDARONLY 12 solid>4m ring
+LIDARONLY 2 nopoints(dsm only) ring
+LO solid>4m False -2.7 0.5 10.15 5.5 4.65 2 0.1 None
+LO solid>4m False -1.7 0.4 9.96 5.53 4.43 10 0.27 None
+LO solid>4m False -1.6 1.4 9.72 5.55 4.17 1 0.0 None
+LO solid>4m False -0.8 10.4 17.24 5.85 11.39 1 0.0 None
+LO low<4m False -0.8 11.4 9.79 5.9 3.89 1 0.0 None
+LO low<4m False -0.7 12.4 9.05 5.93 3.12 1 0.0 None
+LO low<4m False -0.6 13.4 9.17 5.97 3.2 7 0.25 None
+LO low<4m False -0.5 14.4 9.03 6.0 3.03 4 0.08 None
+LO low<4m False -0.3 16.4 9.02 6.08 2.94 7 1.42 None
+LO low<4m False -0.2 17.4 9.07 6.09 2.98 7 0.23 None
+LO low<4m False -0.1 18.4 9.03 6.09 2.94 11 0.14 None
+LO low<4m False -0.1 19.3 8.92 6.1 2.82 3 0.15 None
+LO low<4m False 0.2 10.3 9.1 5.89 3.21 6 1.47 None
+LO low<4m False 0.3 12.3 9.39 5.96 3.43 19 0.23 7.35
+LO low<4m False 0.4 13.3 9.41 5.98 3.43 17 0.29 7.35
+LO low<4m False 0.5 14.3 9.44 5.99 3.45 19 0.25 7.35
+LO low<4m False 0.6 15.3 9.51 6.01 3.5 14 0.3 7.35
+LO low<4m False 0.7 16.3 9.5 6.05 3.45 19 0.32 7.35
+LO low<4m False 0.8 17.3 9.55 6.08 3.47 22 0.35 7.1
+LO low<4m False 0.9 18.3 9.53 6.11 3.42 19 0.24 7.1
+LO low<4m False 0.9 19.3 9.46 6.12 3.34 12 0.5 7.35
+LO low<4m False 1.2 11.2 9.64 5.92 3.72 16 1.22 7.1
+LO low<4m False 1.3 12.2 9.66 5.95 3.71 17 0.25 7.1
+LO low<4m False 1.4 13.2 9.74 5.97 3.77 22 0.36 7.1
+LO low<4m False 1.5 14.2 9.75 5.98 3.77 19 0.29 7.1
+LO low<4m False 1.6 15.2 9.86 6.0 3.86 27 0.33 7.1
+LO low<4m False 1.7 16.2 9.82 6.01 3.81 25 0.33 7.1
+LO low<4m False 1.8 17.2 9.84 6.04 3.8 24 0.31 7.1
+LO low<4m False 1.9 18.2 9.87 6.07 3.8 23 0.34 7.1
+LO low<4m False 1.5 3.1 8.28 5.71 2.57 16 1.02 7.1
+LO low<4m False 1.6 4.1 8.28 5.76 2.52 18 1.04 7.1
+LO low<4m False 2.2 10.1 9.34 5.86 3.48 4 1.41 7.1
+LO solid>4m False 2.3 12.1 10.02 5.89 4.13 26 0.36 7.1
+LO solid>4m False 2.4 13.1 10.1 5.93 4.17 19 0.28 7.1
+LO solid>4m False 2.5 14.1 10.07 5.96 4.11 23 0.3 7.1
+LO solid>4m False 2.6 15.1 10.12 5.98 4.14 23 0.32 7.1
+LO solid>4m False 2.7 16.1 10.15 6.0 4.15 17 0.25 7.1
+LO solid>4m False 2.8 17.1 10.16 6.02 4.14 19 0.27 7.1
+LO solid>4m False 2.8 18.1 10.18 6.03 4.15 20 0.37 7.1
+LO low<4m False 2.5 3.1 8.24 5.73 2.51 4 0.71 7.1
+LO low<4m False 9.2 21.6 9.41 5.85 3.56 6 1.13 None
+LO low<4m False 9.3 22.5 9.33 5.86 3.47 8 1.18 None
+LO low<4m False 10.2 21.5 9.56 5.85 3.71 9 0.07 None
+LO low<4m False 10.3 22.5 9.51 5.85 3.66 9 0.03 None
+LO low<4m False 11.2 21.4 9.55 5.85 3.7 16 0.08 None
+LO low<4m False 11.3 22.4 9.54 5.85 3.69 11 0.04 None
+LO low<4m False 12.2 21.3 9.58 5.85 3.73 6 0.08 None
+LO low<4m False 12.2 22.3 9.53 5.83 3.7 10 0.08 None
+LO low<4m False 12.3 23.3 9.39 5.81 3.58 11 1.32 None
+LO low<4m False 13.2 21.2 9.58 5.84 3.74 7 0.12 None
+LO low<4m False 13.2 22.2 9.52 5.82 3.7 7 0.03 None
+LO low<4m False 14.2 21.1 9.54 5.85 3.69 11 0.04 None
+LO low<4m False 14.2 22.1 9.51 5.83 3.68 11 0.02 None
+LO low<4m False 14.3 23.1 9.49 5.81 3.68 10 1.12 None
+LO solid>4m False 14.5 25.1 11.42 5.79 5.63 9 0.7 None
+LO low<4m False 15.2 21.0 9.53 5.87 3.66 6 0.05 None
+LO low<4m False 15.2 22.0 9.5 5.83 3.67 14 0.03 None
+LO low<4m False 15.3 23.0 9.48 5.79 3.69 11 0.07 None
+LO low<4m False 16.1 20.9 9.53 5.86 3.67 3 0.07 None
+LO low<4m False 16.2 21.9 9.49 5.8 3.69 5 0.01 None
+LO low<4m False 16.3 22.9 9.48 5.75 3.73 9 0.03 None
+LO low<4m False 16.4 23.9 8.98 5.71 3.27 8 1.33 None
+LO low<4m False 17.1 20.9 9.53 5.8 3.73 4 0.09 None
+LO low<4m False 17.2 21.9 9.5 5.75 3.75 10 0.06 None
+LO low<4m False 17.3 22.8 9.46 5.74 3.72 7 0.01 None
+LO low<4m False 18.1 20.8 9.54 5.77 3.77 4 0.06 None
+LO low<4m False 18.2 21.8 9.47 5.75 3.72 14 0.04 None
+LO low<4m False 18.3 22.8 9.46 5.76 3.7 10 0.07 None
+LO low<4m False 24.7 15.2 8.69 6.03 2.66 8 0.87 None
+LO low<4m False 26.0 7.0 8.9 6.27 2.63 9 0.48 None
+LO low<4m False 26.1 9.0 8.71 6.11 2.6 4 0.03 None
+

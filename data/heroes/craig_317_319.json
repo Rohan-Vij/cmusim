@@ -1,0 +1,46 @@
+{
+  "slug": "craig_317_319",
+  "osm": "way/173058901",
+  "name": "317-319 S. Craig St.",
+  "model": "models/craig_317_319.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-front",
+      "x": -274.8,
+      "y": 12.2,
+      "heading": 80,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "filmore-north-wall",
+      "x": -256.0,
+      "y": 32.2,
+      "heading": 185,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "craig-from-north",
+      "x": -274.9,
+      "y": 35.1,
+      "heading": 140,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7382,
+    "roofMedian": 0.125,
+    "tris": 3963,
+    "calls": 11,
+    "kb": 151.8,
+    "iouWaiver": "lidar-only cells are all outside the walls: 407 S Craig's roof (S party wall), the 2024 Lucca patio tent removed by Sep 2026, a vehicle on Filmore St, way/173059419 across the rear passage, and the S Craig street tree and pole; model-only cells 0"
+  },
+  "sources": [
+    "USGS 3DEP 2024 lidar via blender/reference/craig_317_319/ref.json: walls, gambrel E-W and cross gables, chimneys, rear wings and roof units measured from the point cloud"
+  ],
+  "note": "Pair of brick Victorian houses (317 S = Kohli's Indian Imports & Food Mart, 319 N = former Lucca) joined by a glazed link; S party wall on craig_407's north wall. The 2024 Lucca patio tent is not modelled (gone by Sep 2026)."
+}

@@ -2566,6 +2566,11 @@
    "id": "t1023",
    "remove": true,
    "note": "Not a tree: lidar returns off the Neville Apartments S face, green hipped crown and eave (hero verify: 0 model-only cells, and none of the 31 lidar-only cells listed in blender/reference/neville_apartments is here, so the model accounts for these returns). Removed. pipeline/tree_hero_clash.py: hero clash with neville_apartments (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 2-8 m)"
+  },
+  {
+   "id": "t570",
+   "remove": true,
+   "note": "Not a tree: lidar returns off the 2024 Lucca patio tent in front of 319 S Craig St (blender/reference/craig_317_319/REVIEW.md: the tent at u 2.3-2.8, v 12-18, h 4.1; gone in the Sep 2026 Street View pano, where the 319 patio wall now stands). Removed. pipeline/tree_hero_clash.py: hero clash with craig_317_319: trunk-inside (inside a closed volume, 1 collider face above), trunk-in-wall, crown-deep 4.1 m into the 4.1 m crown"
   }
  ]
 }
