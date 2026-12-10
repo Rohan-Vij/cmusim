@@ -1,0 +1,95 @@
+{
+ "slug": "roselawn_houses_11",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\roselawn_houses_11.blend",
+ "collection": "ROSELAWN_HOUSES_11",
+ "children": [
+  "ROSELAWN_HOUSES_11_MASSING",
+  "ROSELAWN_HOUSES_11_FACADE_W",
+  "ROSELAWN_HOUSES_11_TRIM_DETAIL",
+  "ROSELAWN_HOUSES_11_FACADE_E",
+  "ROSELAWN_HOUSES_11_FACADE_N",
+  "ROSELAWN_HOUSES_11_FACADE_S",
+  "ROSELAWN_HOUSES_11_PORCHES",
+  "ROSELAWN_HOUSES_11_ROOFS"
+ ],
+ "objects": 24,
+ "meshObjects": 24,
+ "triangles": 7125,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_RoofMembrane",
+  "MAT_RoofShingle",
+  "MAT_Soffit",
+  "MAT_Stucco",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_ROSELAWN_HOUSES_11": {
+   "name": "SHADOW_ROSELAWN_HOUSES_11",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 12,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 150,
+   "usedObjects": 12,
+   "boxedObjects": 0,
+   "tris": 150,
+   "ok": true
+  },
+  "COLLIDER_ROSELAWN_HOUSES_11": {
+   "name": "COLLIDER_ROSELAWN_HOUSES_11",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 24,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "parts": 638,
+   "reliefParts": 437,
+   "droppedFaces": 1409,
+   "trisAfterRelief": 4160,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4160,
+   "tris": 4160,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 7125,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ROSELAWN_HOUSES_11_MASSING",
+   "ok": true
+  },
+  "SHADOW_ROSELAWN_HOUSES_11": {
+   "value": 150,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ROSELAWN_HOUSES_11": {
+   "value": 4160,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,50 @@
+{
+  "slug": "roselawn_houses_11",
+  "osm": "way/27591583",
+  "name": "Roselawn Houses (11 Roselawn Terrace)",
+  "model": "models/roselawn_houses_11.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.9
+  },
+  "viewpoints": [
+    {
+      "name": "roselawn-terrace-front",
+      "x": 612.4,
+      "y": -326.3,
+      "heading": 61,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "n-porch-steps",
+      "x": 612.5,
+      "y": -313.9,
+      "heading": 102,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "sw-s-porch-s-end",
+      "x": 626.0,
+      "y": -340.8,
+      "heading": 15,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6265,
+    "roofMedian": 0.1,
+    "tris": 7125,
+    "calls": 8,
+    "kb": 237.9,
+    "iouWaiver": "254 lidar-only cells, none structure of this row (export-pass re-run of the review's audit.py classification, same masks as verify; all in the 6 m ring, none inside the footprint): 219 multi-return tree crowns (the big trees over the N end and NW corner, z 33-38, and along the E back over the skirt, z 31-37), 12 solid crown edges (the big SE tree at u 408.7-411.7, crown 11-13.6 m over grade; N/NE of the N eave over bare ground; two single returns between this row and Spirit House), 10 DSM-only cells interpolated under crowns, 8 crown tops over 14 m, 5 low cells (shrubs in front of the porches and at the N end, 1 cell of the flat 24.5-25 hedge/pergola strip S of the S eave). 0 model-only cells; roof residual median 0.10 / p95 0.30 over 127 cells; every roof edge is fitted on roof returns and every wall on wall-face returns (NOTES.md)"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/roselawn.html",
+    "https://www.cmu.edu/conferences/accommodations/portfolio/roselawn-houses.html",
+    "https://www.quad3.com/carnegie-mellon-university-roselawn-terrace-student-housing.php"
+  ],
+  "note": "Roselawn Houses, the E row at 11 Roselawn Terrace (1912), the mirror twin of 10 Roselawn across the street: four two-storey townhouses, red-brick ground floor under a cream stucco upper floor, hipped shingle roof skirt round a flat white membrane deck, two shared front porches on the W (street) front (square green posts, X-lattice rails, concrete steps, brick piers with shadowed panels), a small front gable over the S pair, brick chimneys and party-wall flues. Walls, roof, porch roofs and stacks are fitted on the 2024 lidar; the W front follows Street View (July 2007) and the flues the top-down view. The first floor / porch decks (22.60) are an estimate (+/- 0.2 m): the lidar sees no ground under the porch roofs, so the level comes from the 2007 riser counts (3 at the S porch, about 4-5 at the N) and the post-to-door proportions. The front gable's position along the row is uncertain by about 1 m. Trim, brick and stucco colours are from the 2007 imagery, before the Quad3 renovation. ASSUMED (no imagery): the E back (doors, concrete pads and steps, windows), the S end and the N-end windows. No sign: no lettering was legible. At integrate: walk up the N porch steps onto the deck in the collision check (clear height 2.36 m), run pipeline/tree_hero_clash.py --hero roselawn_houses_11 (crowns over the N end / NW corner, the SE corner and the E back), then build_landscape.py. The front walks, the walk landing and street flight to the N porch, the front shrubs and the hedge / pergola strip S of the S end belong to a landscape spec."
+}

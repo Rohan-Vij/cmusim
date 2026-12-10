@@ -1,0 +1,59 @@
+"""Approximate hero.py verify's lidar-only cells outside Blender and classify them.
+Model mask = eave rectangle + porch rectangles + N breast (massing.py); lidar mask = DSM - DEM > 2.5 within 6 m of the
+OSM outline; lidar-only = lidar cells more than one cell (8-nbhd) from the model mask.
+Classes: S_STRIP (the flat 24.5-25 m strip just S of the S eave, v < -593, smooth), TREE (raw-point spread p90-p10 > 1 m),
+CANOPY (smooth but above the roof deck, z > 29.6, outside the eave: the flat crown layer E/SE), LOW (< 4 m above grade and
+smooth), OTHER.  Run from the repo root: python blender/reference/roselawn_houses_11/src/iou_cells.py [-v]"""
+import json, math, sys
+from pathlib import Path
+import numpy as np
+H = Path(__file__).parent
+ref = json.load(open(H.parent / "ref.json"))
+P = np.load(H / "_pts.npy")
+TH = 28.55; c, s = math.cos(math.radians(TH)), math.sin(math.radians(TH))
+RECTS = [(395.85, 406.8, -592.5, -566.1), (393.2, 397.0, -590.6, -580.1), (393.2, 397.0, -578.45, -568.1)]
+dsm, dem = ref["dsm"], ref["dem"]; nx, ny, cell = dsm["nx"], dsm["ny"], dsm["cell"]
+def pip(x, y, ring):
+    ins = False
+    for i in range(len(ring)):
+        x1, y1 = ring[i]; x2, y2 = ring[(i + 1) % len(ring)]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1 + 1e-12) + x1: ins = not ins
+    return ins
+def segd(x, y, ring):
+    best = 1e9
+    for i in range(len(ring)):
+        ax, ay = ring[i]; bx, by = ring[(i + 1) % len(ring)]
+        dx, dy = bx - ax, by - ay
+        t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-9)))
+        best = min(best, math.hypot(ax + t * dx - x, ay + t * dy - y))
+    return best
+fp = ref["footprint"][0]
+cov_m, cov_l, zc = set(), set(), {}
+for j in range(ny):
+    for i in range(nx):
+        x, y = dsm["x0"] + i * cell, dsm["y0"] + j * cell
+        if not pip(x, y, fp) and segd(x, y, fp) >= 6: continue
+        u, v = x * c + y * s, -x * s + y * c
+        zd, zg = dsm["z"][j * nx + i], dem["z"][j * nx + i]
+        if any(a <= u <= b and e <= v <= f for a, b, e, f in RECTS): cov_m.add((i, j))
+        if zd - zg > 2.5: cov_l.add((i, j)); zc[(i, j)] = (zd, zg, u, v)
+dil = lambda S: {(i + a, j + b) for i, j in S for a in (-1, 0, 1) for b in (-1, 0, 1)}
+only_l = sorted(cov_l - dil(cov_m)); only_m = sorted(cov_m - dil(cov_l))
+print("approx iou_tol %.4f  lidar-only %d  model-only %d" % (1 - (len(only_l) + len(only_m)) / len(cov_m | cov_l), len(only_l), len(only_m)))
+from collections import Counter
+cnt = Counter(); rows = []
+for i, j in only_l:
+    x, y = dsm["x0"] + i * cell, dsm["y0"] + j * cell
+    zd, zg, u, v = zc[(i, j)]
+    k = (np.abs(P[:, 0] - x) <= 0.5) & (np.abs(P[:, 1] - y) <= 0.5)
+    n = int(k.sum())
+    sp = float(np.percentile(P[k, 2], 90) - np.percentile(P[k, 2], 10)) if n > 3 else 0.0
+    if v < -593.0 and 388 < u < 412 and sp <= 1.0 and zd < 26.0: cl = "S_STRIP"
+    elif sp > 1.0: cl = "TREE"
+    elif zd > 29.6: cl = "CANOPY"
+    elif zd - zg < 4.0: cl = "LOW"
+    else: cl = "OTHER"
+    cnt[cl] += 1; rows.append((cl, round(u, 1), round(v, 1), round(zd, 2), round(zg, 2), n, round(sp, 2)))
+print(dict(cnt))
+if "-v" in sys.argv:
+    for r in sorted(rows): print(*r)

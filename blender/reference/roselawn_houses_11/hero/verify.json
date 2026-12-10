@@ -1,0 +1,170 @@
+{
+ "cells_compared": 127,
+ "roof_residual_median_abs": 0.1,
+ "roof_residual_p95_abs": 0.3,
+ "roof_bias_median": -0.08,
+ "iou_lidar": 0.5176,
+ "iou_osm": 0.7418,
+ "iou_lidar_tolerant": 0.6265,
+ "cells_lidar_only_beyond_1m": 254,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   613.0,
+   -310.0
+  ],
+  [
+   615.0,
+   -308.0
+  ],
+  [
+   617.0,
+   -316.0
+  ],
+  [
+   619.0,
+   -301.0
+  ],
+  [
+   622.0,
+   -302.0
+  ],
+  [
+   628.0,
+   -301.0
+  ],
+  [
+   631.0,
+   -302.0
+  ],
+  [
+   633.0,
+   -304.0
+  ],
+  [
+   635.0,
+   -307.0
+  ],
+  [
+   637.0,
+   -309.0
+  ],
+  [
+   640.0,
+   -319.0
+  ],
+  [
+   642.0,
+   -321.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 31.02,
+ "dsm_max_in_footprint": 37.08,
+ "worst_cells": [
+  [
+   631.0,
+   -316.0,
+   30.79,
+   29.6
+  ],
+  [
+   627.0,
+   -318.0,
+   30.79,
+   30.06
+  ],
+  [
+   628.0,
+   -318.0,
+   29.2,
+   29.76
+  ],
+  [
+   628.0,
+   -311.0,
+   29.2,
+   29.74
+  ],
+  [
+   627.0,
+   -317.0,
+   29.2,
+   29.58
+  ],
+  [
+   633.0,
+   -327.0,
+   29.2,
+   29.51
+  ],
+  [
+   628.0,
+   -317.0,
+   29.2,
+   29.5
+  ],
+  [
+   632.0,
+   -316.0,
+   29.2,
+   29.48
+  ],
+  [
+   630.0,
+   -316.0,
+   29.2,
+   29.42
+  ],
+  [
+   627.0,
+   -311.0,
+   29.2,
+   29.02
+  ],
+  [
+   628.0,
+   -312.0,
+   29.2,
+   29.02
+  ],
+  [
+   637.0,
+   -324.0,
+   29.2,
+   29.38
+  ],
+  [
+   629.0,
+   -317.0,
+   29.2,
+   29.38
+  ],
+  [
+   630.0,
+   -317.0,
+   29.2,
+   29.38
+  ],
+  [
+   632.0,
+   -327.0,
+   29.2,
+   29.37
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\roselawn_houses_11\\ref.json",
+ "iou_waiver": "254 lidar-only cells, none structure of this row (export-pass re-run of the review's audit.py classification, same masks as verify; all in the 6 m ring, none inside the footprint): 219 multi-return tree crowns (the big trees over the N end and NW corner, z 33-38, and along the E back over the skirt, z 31-37), 12 solid crown edges (the big SE tree at u 408.7-411.7, crown 11-13.6 m over grade; N/NE of the N eave over bare ground; two single returns between this row and Spirit House), 10 DSM-only cells interpolated under crowns, 8 crown tops over 14 m, 5 low cells (shrubs in front of the porches and at the N end, 1 cell of the flat 24.5-25 hedge/pergola strip S of the S eave). 0 model-only cells; roof residual median 0.10 / p95 0.30 over 127 cells; every roof edge is fitted on roof returns and every wall on wall-face returns (NOTES.md)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6265 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "roselawn_houses_11",
+ "command": "verify"
+}

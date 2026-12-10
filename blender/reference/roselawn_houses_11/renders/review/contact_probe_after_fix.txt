@@ -1,0 +1,68 @@
+00:02.468  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\roselawn_houses_11.blend"
+PDLOW F_Porch_detail (392.7, -586.4) 22.32 dem 22.18
+PDLOW F_Porch_detail (392.7, -586.5) 22.32 dem 22.18
+PDLOW F_Porch_detail (392.7, -584.3) 22.32 dem 22.1
+PDLOW F_Porch_detail (392.7, -584.2) 22.32 dem 22.1
+PDLOW F_Porch_detail (392.1, -574.4) 21.83 dem 21.65
+PDLOW F_Porch_detail (392.1, -574.3) 21.83 dem 21.65
+PDLOW F_Porch_detail (392.1, -572.2) 21.83 dem 21.54
+PDLOW F_Porch_detail (392.2, -572.2) 21.83 dem 21.54
+BOT MAT_BrickRed c 395.17 -585.35 z 21.67 dem 21.96 22.43 gap -0.29
+BOT MAT_BrickRed c 393.3 -590.42 z 21.67 dem 22.32 22.32 gap -0.65
+BOT MAT_BrickRed c 393.3 -586.65 z 21.67 dem 22.2 22.21 gap -0.53
+BOT MAT_BrickRed c 393.3 -584.05 z 21.67 dem 22.13 22.15 gap -0.46
+BOT MAT_BrickRed c 393.3 -580.28 z 21.67 dem 21.95 21.97 gap -0.29
+BOT MAT_Concrete c 395.11 -585.35 z 22.5 dem 21.95 22.42 gap 0.55
+BOT MAT_WindowFrameGreen c 393.45 -590.46 z 22.6 dem 22.32 22.33 gap 0.28
+BOT MAT_WindowFrameGreen c 393.45 -586.65 z 22.6 dem 22.2 22.22 gap 0.4
+BOT MAT_WindowFrameGreen c 393.45 -584.05 z 22.6 dem 22.14 22.17 gap 0.46
+BOT MAT_WindowFrameGreen c 393.45 -580.24 z 22.6 dem 21.96 21.98 gap 0.64
+BOT MAT_WindowFrameGreen c 393.45 -585.35 z 24.96 dem 21.96 22.33 gap 3.0
+BOT MAT_WindowFrameGreen c 393.45 -588.55 z 23.44 dem 22.21 22.33 gap 1.23
+BOT MAT_WindowFrameGreen c 393.45 -582.14 z 23.44 dem 21.97 22.16 gap 1.47
+BOT MAT_WindowFrameGreen c 395.23 -590.46 z 23.44 dem 22.33 22.42 gap 1.11
+BOT MAT_WindowFrameGreen c 395.23 -580.24 z 23.44 dem 21.98 22.1 gap 1.46
+BOT MAT_BrickRed c 395.18 -573.27 z 20.99 dem 21.28 22.0 gap -0.29
+BOT MAT_BrickRed c 393.3 -578.27 z 20.99 dem 21.87 21.89 gap -0.89
+BOT MAT_BrickRed c 393.3 -574.58 z 20.99 dem 21.71 21.73 gap -0.72
+BOT MAT_BrickRed c 393.3 -571.97 z 20.99 dem 21.62 21.64 gap -0.63
+BOT MAT_BrickRed c 393.3 -568.28 z 20.99 dem 21.3 21.36 gap -0.31
+BOT MAT_Concrete c 395.11 -573.28 z 22.5 dem 21.27 22.0 gap 1.23
+BOT MAT_WindowFrameGreen c 393.45 -578.31 z 22.6 dem 21.88 21.9 gap 0.72
+BOT MAT_WindowFrameGreen c 393.45 -574.58 z 22.6 dem 21.71 21.73 gap 0.89
+BOT MAT_WindowFrameGreen c 393.45 -571.98 z 22.6 dem 21.62 21.64 gap 0.98
+BOT MAT_WindowFrameGreen c 393.45 -568.24 z 22.6 dem 21.31 21.36 gap 1.29
+BOT MAT_WindowFrameGreen c 393.45 -573.28 z 24.96 dem 21.31 21.9 gap 3.64
+BOT MAT_WindowFrameGreen c 393.45 -576.44 z 23.44 dem 21.73 21.89 gap 1.71
+BOT MAT_WindowFrameGreen c 393.45 -570.11 z 23.44 dem 21.35 21.63 gap 2.09
+BOT MAT_WindowFrameGreen c 395.23 -578.31 z 23.44 dem 21.9 21.99 gap 1.54
+BOT MAT_WindowFrameGreen c 395.23 -568.24 z 23.44 dem 21.29 21.35 gap 2.15
+BOT MAT_Concrete c 407.0 -586.2 z 21.87 dem 22.17 22.39 gap -0.3
+BOT MAT_Concrete c 406.8 -584.0 z 21.66 dem 21.95 22.09 gap -0.3
+BOT MAT_Concrete c 406.8 -574.15 z 21.29 dem 21.59 21.66 gap -0.3
+BOT MAT_Concrete c 406.8 -571.95 z 21.21 dem 21.51 21.63 gap -0.3
+TREAD c 395.11 -585.35 z 22.6 dem 22.27 rel 0.33 area 40.1
+TREAD c 393.11 -585.35 z 22.46 dem 22.15 rel 0.31 area 0.64
+TREAD c 392.83 -585.35 z 22.32 dem 22.14 rel 0.18 area 0.64
+TREAD c 395.11 -573.28 z 22.6 dem 21.63 rel 0.97 area 39.53
+TREAD c 393.11 -573.27 z 22.41 dem 21.66 rel 0.75 area 0.64
+TREAD c 392.83 -573.28 z 22.21 dem 21.65 rel 0.56 area 0.64
+TREAD c 392.55 -573.28 z 22.02 dem 21.63 rel 0.39 area 0.64
+TREAD c 392.27 -573.27 z 21.83 dem 21.6 rel 0.23 area 0.64
+TREAD c 407.0 -586.2 z 22.58 dem 22.24 rel 0.34 area 2.08
+TREAD c 406.8 -584.0 z 22.58 dem 22.01 rel 0.57 area 1.56
+TREAD c 407.54 -584.0 z 22.4 dem 21.99 rel 0.41 area 0.31
+TREAD c 407.82 -584.0 z 22.22 dem 21.99 rel 0.23 area 0.31
+TREAD c 406.8 -574.15 z 22.58 dem 21.61 rel 0.97 area 1.56
+TREAD c 407.54 -574.15 z 22.39 dem 21.61 rel 0.78 area 0.31
+TREAD c 407.82 -574.15 z 22.2 dem 21.62 rel 0.58 area 0.31
+TREAD c 408.1 -574.15 z 22.02 dem 21.63 rel 0.39 area 0.31
+TREAD c 408.38 -574.15 z 21.83 dem 21.63 rel 0.19 area 0.31
+TREAD c 406.8 -571.95 z 22.58 dem 21.59 rel 0.99 area 1.56
+TREAD c 407.54 -571.95 z 22.39 dem 21.6 rel 0.79 area 0.31
+TREAD c 407.82 -571.95 z 22.19 dem 21.6 rel 0.59 area 0.31
+TREAD c 408.1 -571.95 z 22.0 dem 21.6 rel 0.4 area 0.31
+TREAD c 408.38 -571.95 z 21.8 dem 21.59 rel 0.21 area 0.31
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
