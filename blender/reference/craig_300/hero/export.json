@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_300.raw.glb",
+ "objects": 43,
+ "triangles": 12051,
+ "materials": 9,
+ "proxies": {
+  "SHADOW_CRAIG_300": {
+   "name": "SHADOW_CRAIG_300",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 12,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 232,
+   "usedObjects": 12,
+   "boxedObjects": 0,
+   "tris": 232,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_300": {
+   "name": "COLLIDER_CRAIG_300",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 43,
+   "usedObjects": 43,
+   "boxedObjects": 0,
+   "parts": 1152,
+   "reliefParts": 567,
+   "droppedFaces": 2039,
+   "trisAfterRelief": 7872,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7872,
+   "tris": 7872,
+   "ok": true
+  }
+ },
+ "kb": 1364.8,
+ "ok": true,
+ "slug": "craig_300",
+ "command": "export"
+}

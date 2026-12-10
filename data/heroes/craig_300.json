@@ -1,0 +1,49 @@
+{
+  "slug": "craig_300",
+  "osm": "way/34262288",
+  "name": "300 S. Craig St.",
+  "model": "models/craig_300.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 4.9
+  },
+  "viewpoints": [
+    {
+      "name": "craig-tower-front",
+      "x": -280,
+      "y": 64,
+      "heading": 283,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "filmore-police-entrance",
+      "x": -318,
+      "y": 20,
+      "heading": 351,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-nw-tower",
+      "x": -318,
+      "y": 97,
+      "heading": 209,
+      "pitch": 16,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9324,
+    "roofMedian": 0.018,
+    "tris": 12001,
+    "calls": 9,
+    "kb": 385,
+    "iouWaiver": "lidar-only cells are street trees on S Craig/Filmore, a parked shuttle van, and the overhead line/poles north of the building; model-only cells 0"
+  },
+  "sources": [
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "https://www.cmu.edu/environment/campus-green-design/green-buildings/index.html"
+  ],
+  "note": "CMU map code 3SC; houses CMU Police (4551 Filmore St entrance on the south block) and MSE offices, with rented ground-floor shops on S Craig St. LEED Silver renovation 2007."
+}

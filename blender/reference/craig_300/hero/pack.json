@@ -1,0 +1,107 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_300.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_300.glb",
+ "inputKb": 1364.8,
+ "kb": 385,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 12001,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_Void"
+ ],
+ "input_": {
+  "nodes": 38,
+  "meshes": 38,
+  "primitives": 88,
+  "tris": 12001,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_300": {
+   "role": "collider",
+   "tris": 7871,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_300": {
+   "role": "shadow",
+   "tris": 231,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "3\n0\n0"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "300 S. Craig St."
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "(Wushiland Boba: the fascia looks plain grey in Sep 2026 Street View; the shop shows a round logo in the window)"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "(CMU Police badge plaque beside the 4551 Filmore St doors; not legible in Street View)"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 10,
+   "text": "(cast-stone datestone under the address plaque; reads like 1977, not certain)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 16,
+  "punched": 476
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 12001,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 12001,
+   "was": 12001,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_300",
+   "value": 231,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_300",
+   "value": 7871,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

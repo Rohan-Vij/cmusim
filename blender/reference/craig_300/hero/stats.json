@@ -1,0 +1,102 @@
+{
+ "slug": "craig_300",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_300.blend",
+ "collection": "CRAIG_300",
+ "children": [
+  "CRAIG_300_MASSING",
+  "CRAIG_300_FACADE_E",
+  "CRAIG_300_TRIM_DETAIL",
+  "CRAIG_300_SIGN_DETAIL",
+  "CRAIG_300_FACADE_S",
+  "CRAIG_300_FACADE_W",
+  "CRAIG_300_FACADE_N",
+  "CRAIG_300_ROOFS"
+ ],
+ "objects": 43,
+ "meshObjects": 43,
+ "triangles": 12051,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_Void"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_6",
+  "SIGN_5",
+  "SIGN_4"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_300": {
+   "name": "SHADOW_CRAIG_300",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 12,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 232,
+   "usedObjects": 12,
+   "boxedObjects": 0,
+   "tris": 232,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_300": {
+   "name": "COLLIDER_CRAIG_300",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 43,
+   "usedObjects": 43,
+   "boxedObjects": 0,
+   "parts": 1152,
+   "reliefParts": 567,
+   "droppedFaces": 2039,
+   "trisAfterRelief": 7872,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7872,
+   "tris": 7872,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 12051,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_300_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_300": {
+   "value": 232,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_300": {
+   "value": 7872,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
