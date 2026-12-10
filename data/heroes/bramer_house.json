@@ -1,0 +1,50 @@
+{
+  "slug": "bramer_house",
+  "osm": "way/27643509",
+  "name": "Bramer House",
+  "model": "models/bramer_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3
+  },
+  "viewpoints": [
+    {
+      "name": "morewood-pl-ssw-gable",
+      "x": 344.4,
+      "y": 103.7,
+      "heading": 80,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "court-e-elevation",
+      "x": 391.7,
+      "y": 98.8,
+      "heading": 314,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "sw-sunroom-and-gable",
+      "x": 363.1,
+      "y": 97.9,
+      "heading": 65,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5119,
+    "roofMedian": 0.139,
+    "tris": 3686,
+    "calls": 8,
+    "kb": 127.1,
+    "iouWaiver": "closed tree canopy over the house: 240 of 287 lidar-only cells are multi-return crowns (up to z 51 over a 33.65 ridge), the rest crown tops, shrubs, parked cars and a small unexplained court patch; raw-point roof check over 294 cells: median |r| 0.084 m, model never above the points"
+  },
+  "sources": [
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "https://www.cmu.edu/assets/pdfs/2020-campus-map.pdf",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "1.5-storey random-rubble fieldstone cottage (CMU code BR, 1045 Morewood Ave) under a closed tree canopy; massing and roof planes from raw lidar points on the roof (the DSM over the roof is canopy). Seen at eye level only from Morewood Pl (SSW gable, S chimney, green bargeboards and their brackets, W slope vent, sunroom): every E, N and wing opening, the W window rhythm, the sunroom S ribbon and E window, the W half of the S gable and the entrance position (main E wall facing the parking court, v 248.95) are ASSUMED; dormer B's face may be shingle or board, not stone. Unexplained planar patch at about world (390-393, 106-107), z 28.3-29.3, off the wing gable: possibly an entry canopy or carport roof, not modelled. OSM way/544174395 (98 m2, E of the wing) is NOT part of Bramer House and is not a building at all (1141 lidar points, 29 cells with returns 1.4-3.5 m above the DEM under 11-21 m crowns, no planar roof), but the procedural pipeline draws it as a 23 m box (24.49-48.24) 2.5 m from the wing gable: the integrate step should hide it in data/overrides.json with that evidence. Real tree crowns overhang the roof: expect tree_hero_clash hits; shrink r or acknowledge with heroClash rather than deleting real trees."
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bramer_house.raw.glb",
+ "objects": 23,
+ "triangles": 3686,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_BRAMER_HOUSE": {
+   "name": "SHADOW_BRAMER_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 132,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 132,
+   "ok": true
+  },
+  "COLLIDER_BRAMER_HOUSE": {
+   "name": "COLLIDER_BRAMER_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 23,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "parts": 185,
+   "reliefParts": 130,
+   "droppedFaces": 787,
+   "trisAfterRelief": 2051,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2051,
+   "tris": 2051,
+   "ok": true
+  }
+ },
+ "kb": 407.8,
+ "ok": true,
+ "slug": "bramer_house",
+ "command": "export"
+}

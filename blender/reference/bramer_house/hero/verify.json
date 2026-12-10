@@ -1,0 +1,86 @@
+{
+ "cells_compared": 1,
+ "roof_residual_median_abs": 0.139,
+ "roof_residual_p95_abs": 0.139,
+ "roof_bias_median": -0.139,
+ "iou_lidar": 0.3759,
+ "iou_osm": 0.8546,
+ "iou_lidar_tolerant": 0.5119,
+ "cells_lidar_only_beyond_1m": 287,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   364.0,
+   99.0
+  ],
+  [
+   366.0,
+   104.0
+  ],
+  [
+   368.0,
+   98.0
+  ],
+  [
+   369.0,
+   111.0
+  ],
+  [
+   371.0,
+   97.0
+  ],
+  [
+   372.0,
+   119.0
+  ],
+  [
+   374.0,
+   121.0
+  ],
+  [
+   378.0,
+   92.0
+  ],
+  [
+   381.0,
+   93.0
+  ],
+  [
+   385.0,
+   121.0
+  ],
+  [
+   390.0,
+   107.0
+  ],
+  [
+   392.0,
+   107.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 35.17,
+ "dsm_max_in_footprint": 48.45,
+ "worst_cells": [
+  [
+   376.0,
+   101.0,
+   27.82,
+   27.96
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\bramer_house\\ref.json",
+ "iou_waiver": "closed tree canopy over the house: 240 of 287 lidar-only cells are multi-return crowns (up to z 51 over a 33.65 ridge), the rest crown tops, shrubs, parked cars and a small unexplained court patch; raw-point roof check over 294 cells: median |r| 0.084 m, model never above the points",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5119 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "bramer_house",
+ "command": "verify"
+}

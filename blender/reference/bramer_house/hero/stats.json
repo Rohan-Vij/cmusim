@@ -1,0 +1,94 @@
+{
+ "slug": "bramer_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\bramer_house.blend",
+ "collection": "BRAMER_HOUSE",
+ "children": [
+  "BRAMER_HOUSE_MASSING",
+  "BRAMER_HOUSE_FACADE_W",
+  "BRAMER_HOUSE_FACADE_S",
+  "BRAMER_HOUSE_FACADE_E",
+  "BRAMER_HOUSE_FACADE_N",
+  "BRAMER_HOUSE_ROOFS",
+  "BRAMER_HOUSE_TRIM_DETAIL"
+ ],
+ "objects": 23,
+ "meshObjects": 23,
+ "triangles": 3686,
+ "materials": 8,
+ "materialNames": [
+  "MAT_CastStone",
+  "MAT_CorniceGreen",
+  "MAT_FieldstoneBrown",
+  "MAT_GlassDark",
+  "MAT_RoofMembraneDark",
+  "MAT_Slate",
+  "MAT_TerraCotta",
+  "MAT_WindowFramePaleBlue"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_BRAMER_HOUSE": {
+   "name": "SHADOW_BRAMER_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 132,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 132,
+   "ok": true
+  },
+  "COLLIDER_BRAMER_HOUSE": {
+   "name": "COLLIDER_BRAMER_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 23,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "parts": 185,
+   "reliefParts": 130,
+   "droppedFaces": 787,
+   "trisAfterRelief": 2051,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2051,
+   "tris": 2051,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3686,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "BRAMER_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_BRAMER_HOUSE": {
+   "value": 132,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_BRAMER_HOUSE": {
+   "value": 2051,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

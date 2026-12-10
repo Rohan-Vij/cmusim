@@ -1,0 +1,66 @@
+NOBJ 23
+MAT MAT_CastStone users 1 cull True (0.8, 0.77, 0.69, 1.0)
+MAT MAT_CorniceGreen users 2 cull True (0.2, 0.34, 0.28, 1.0)
+MAT MAT_FieldstoneBrown users 23 cull True (0.34, 0.29, 0.24, 1.0)
+MAT MAT_GlassDark users 10 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_RoofMembraneDark users 2 cull True (0.35, 0.35, 0.36, 1.0)
+MAT MAT_Slate users 5 cull True (0.33, 0.35, 0.37, 1.0)
+MAT MAT_TerraCotta users 1 cull True (0.62, 0.36, 0.25, 1.0)
+MAT MAT_WindowFramePaleBlue users 1 cull True (0.72, 0.79, 0.82, 1.0)
+OBJ F_E_skin BRAMER_HOUSE_FACADE_E 84 u 309.2 309.32 v 242.08 250.63 z 23.8 31.69 bot-dem -0.94 -0.72 collide None uv 1 MAT_CorniceGreen,MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_Wing_S_skin BRAMER_HOUSE_FACADE_E 18 u 309.32 314.12 v 250.63 250.75 z 23.8 29.65 bot-dem -0.94 -0.92 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_Wing_E_skin BRAMER_HOUSE_FACADE_E 54 u 314.0 314.12 v 250.63 256.42 z 23.8 32.29 bot-dem -1.06 -0.92 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_Sun_E_skin BRAMER_HOUSE_FACADE_E 18 u 308.9 309.02 v 237.08 242.2 z 23.8 27.91 bot-dem -0.81 -0.63 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_DormerB_skin BRAMER_HOUSE_FACADE_E 18 u 307.75 307.87 v 246.93 250.45 z 30.65 32.04 bot-dem 5.89 6.02 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_N_skin BRAMER_HOUSE_FACADE_N 72 u 300.18 314.12 v 256.3 256.42 z 23.8 33.59 bot-dem -1.32 -0.93 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_S_gable_skin BRAMER_HOUSE_FACADE_S 8 u 300.18 309.32 v 242.08 242.08 z 27.95 31.4 bot-dem 3.31 3.34 collide None uv 1 MAT_FieldstoneBrown
+OBJ F_Sun_S_skin BRAMER_HOUSE_FACADE_S 54 u 300.33 309.02 v 237.08 237.2 z 23.8 27.34 bot-dem -0.7 -0.63 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_W_skin BRAMER_HOUSE_FACADE_W 66 u 300.18 300.3 v 242.08 256.42 z 23.8 29.3 bot-dem -1.32 -0.83 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ F_Sun_W_skin BRAMER_HOUSE_FACADE_W 18 u 300.33 300.45 v 237.08 242.08 z 23.8 27.88 bot-dem -0.84 -0.7 collide None uv 1 MAT_FieldstoneBrown,MAT_GlassDark
+OBJ M_Main_Walls BRAMER_HOUSE_MASSING 12 u 300.3 309.2 v 242.2 256.3 z 23.8 29.53 bot-dem -1.27 -0.81 collide None uv 1 MAT_FieldstoneBrown
+OBJ M_Main_Roof BRAMER_HOUSE_MASSING 8 u 300.0 309.5 v 242.2 256.3 z 29.25 33.65 bot-dem 4.14 4.64 collide None uv 1 MAT_FieldstoneBrown,MAT_Slate
+OBJ M_Wing_Walls BRAMER_HOUSE_MASSING 12 u 309.15 314.0 v 250.75 256.2 z 23.8 29.75 bot-dem -1.04 -0.92 collide None uv 1 MAT_FieldstoneBrown
+OBJ M_Wing_Roof BRAMER_HOUSE_MASSING 8 u 306.15 314.0 v 250.45 256.4 z 29.6 32.35 bot-dem 4.74 4.88 collide None uv 1 MAT_FieldstoneBrown,MAT_Slate
+OBJ M_DormerA_Walls BRAMER_HOUSE_MASSING 12 u 307.1 309.2 v 244.45 246.65 z 29.5 30.65 bot-dem 4.89 4.98 collide None uv 1 MAT_FieldstoneBrown
+OBJ M_DormerA_Roof BRAMER_HOUSE_MASSING 8 u 306.8 309.2 v 244.3 246.8 z 30.6 31.75 bot-dem 5.98 6.08 collide None uv 1 MAT_FieldstoneBrown,MAT_Slate
+OBJ M_DormerB BRAMER_HOUSE_MASSING 12 u 305.9 307.75 v 247.05 250.45 z 30.4 32.65 bot-dem 5.64 5.77 collide None uv 1 MAT_FieldstoneBrown,MAT_Slate
+OBJ M_Sunroom_Roof BRAMER_HOUSE_MASSING 20 u 300.05 309.3 v 236.65 242.25 z 26.98 28.27 bot-dem 2.5 2.61 collide None uv 1 MAT_RoofMembraneDark
+OBJ M_Sunroom_Walls BRAMER_HOUSE_MASSING 20 u 300.45 308.9 v 237.2 242.25 z 23.8 28.15 bot-dem -0.84 -0.64 collide None uv 1 MAT_FieldstoneBrown
+OBJ M_Chimney_S BRAMER_HOUSE_MASSING 12 u 303.75 305.45 v 242.2 243.35 z 31.5 34.95 bot-dem 6.86 6.91 collide None uv 1 MAT_FieldstoneBrown
+OBJ M_Chimney_E BRAMER_HOUSE_MASSING 12 u 310.8 312.1 v 252.75 254.45 z 30.5 34.85 bot-dem 5.77 5.78 collide None uv 1 MAT_FieldstoneBrown
+OBJ F_Roofs BRAMER_HOUSE_ROOFS 126 u 300.0 314.15 v 242.05 256.5 z 29.15 34.62 bot-dem 3.98 4.54 collide None uv 1 MAT_FieldstoneBrown,MAT_Slate
+OBJ F_Trim_detail BRAMER_HOUSE_TRIM_DETAIL 2942 u 299.84 314.2 v 236.49 256.66 z 24.29 35.15 bot-dem -0.13 -0.13 collide 0 uv 1 MAT_CastStone,MAT_CorniceGreen,MAT_FieldstoneBrown,MAT_GlassDark,MAT_RoofMembraneDark,MAT_TerraCotta,MAT_WindowFramePaleBlue
+MASS M_Main_Walls nonmanifold 0 vol 718.93 faces 6
+MASS M_Main_Roof nonmanifold 0 vol 294.69 faces 5
+MASS M_Wing_Walls nonmanifold 0 vol 157.27 faces 6
+MASS M_Wing_Roof nonmanifold 0 vol 64.22 faces 5
+MASS M_DormerA_Walls nonmanifold 0 vol 5.31 faces 6
+MASS M_DormerA_Roof nonmanifold 0 vol 3.45 faces 5
+MASS M_DormerB nonmanifold 0 vol 12.45 faces 6
+MASS M_Sunroom_Roof nonmanifold 0 vol 13.12 faces 9
+MASS M_Sunroom_Walls nonmanifold 0 vol 165.1 faces 9
+MASS M_Chimney_S nonmanifold 0 vol 6.74 faces 6
+MASS M_Chimney_E nonmanifold 0 vol 9.61 faces 6
+HIGHSILL F_E_skin MAT_GlassDark 309.22 245.55 z 29.75 30.85 dem 24.54
+HIGHSILL F_Wing_E_skin MAT_GlassDark 314.01 253.45 z 29.85 30.95 dem 24.73
+HIGHSILL F_DormerB_skin MAT_GlassDark 307.76 248.75 z 31.0 31.8 dem 24.71
+HIGHSILL F_N_skin MAT_GlassDark 304.77 256.32 z 29.8 31.0 dem 25.0
+COPLANAR 2 ('M_Main_Walls', 'MAT_FieldstoneBrown', 'M_Main_Roof', 'MAT_FieldstoneBrown') area 4.966 [(2.483, (304.75, 242.2), 26.66, (-0.39, -0.92, 0.0)), (2.483, (304.75, 256.3), 26.66, (0.39, 0.92, 0.0))]
+COPLANAR 2 ('M_Sunroom_Roof', 'MAT_RoofMembraneDark', 'M_Sunroom_Walls', 'MAT_FieldstoneBrown') area 0.851 [(0.436, (306.95, 242.25), 28.06, (0.39, 0.92, 0.0)), (0.415, (302.33, 242.25), 28.05, (0.39, 0.92, 0.0))]
+COPLANAR 1 ('M_Main_Walls', 'MAT_FieldstoneBrown', 'M_Wing_Walls', 'MAT_FieldstoneBrown') area 0.273 [(0.273, (304.75, 249.25), 23.8, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Main_Walls', 'MAT_FieldstoneBrown', 'M_Sunroom_Walls', 'MAT_FieldstoneBrown') area 0.423 [(0.423, (304.75, 249.25), 23.8, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Main_Roof', 'MAT_FieldstoneBrown', 'M_Chimney_S', 'MAT_FieldstoneBrown') area 2.96 [(2.96, (304.76, 242.2), 30.72, (-0.39, -0.92, -0.0))]
+COPLANAR 1 ('M_Main_Walls', 'MAT_FieldstoneBrown', 'M_DormerA_Walls', 'MAT_FieldstoneBrown') area 0.064 [(0.064, (309.2, 249.25), 26.66, (0.92, -0.39, 0.0))]
+COPLANAR 1 ('M_DormerA_Walls', 'MAT_FieldstoneBrown', 'M_DormerA_Roof', 'MAT_FieldstoneBrown') area 0.11 [(0.11, (309.2, 245.55), 30.08, (0.92, -0.39, 0.0))]
+COPLANAR 1 ('M_Wing_Walls', 'MAT_FieldstoneBrown', 'M_Wing_Roof', 'MAT_FieldstoneBrown') area 0.817 [(0.817, (314.0, 253.47), 26.77, (0.92, -0.39, 0.0))]
+COPLANAR 1 ('M_DormerB', 'MAT_FieldstoneBrown', 'F_Roofs', 'MAT_Slate') area 0.004 [(0.004, (306.83, 250.45), 31.39, (0.39, 0.92, 0.0))]
+COPLANAR 1 ('M_Sunroom_Walls', 'MAT_FieldstoneBrown', 'F_Trim_detail', 'MAT_WindowFramePaleBlue') area 0.065 [(0.065, (306.75, 237.2), 25.54, (-0.39, -0.92, 0.0))]
+COPLANAR 1 ('M_Chimney_S', 'MAT_FieldstoneBrown', 'F_Trim_detail', 'MAT_CastStone') area 1.955 [(1.955, (304.6, 242.78), 34.95, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('M_Chimney_E', 'MAT_FieldstoneBrown', 'F_Roofs', 'MAT_FieldstoneBrown') area 2.21 [(2.21, (311.45, 253.6), 30.5, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Chimney_E', 'MAT_FieldstoneBrown', 'F_Trim_detail', 'MAT_CastStone') area 2.21 [(2.21, (311.45, 253.6), 34.85, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Sun_S_skin', 'MAT_GlassDark', 'F_Trim_detail', 'MAT_WindowFramePaleBlue') area 0.065 [(0.065, (304.7, 237.18), 26.15, (-0.39, -0.92, 0.0))]
+COPLANAR 1 ('F_E_skin', 'MAT_FieldstoneBrown', 'F_Trim_detail', 'MAT_CastStone') area 0.12 [(0.12, (309.26, 248.95), 24.95, (0.0, 0.0, 1.0))]
+INWARD_FACES 0
+TOPDOWN_FIRSTHIT {'MAT_CorniceGreen': 122, 'MAT_RoofMembraneDark': 818, 'MAT_Slate': 2555, 'MAT_CastStone': 71, 'MAT_FieldstoneBrown': 17}
+ROOF_HOLES 0 []
+
