@@ -149,6 +149,11 @@
     },
     "webster_hall": {
       "SIGN_5": { "style": { "font": "roman", "colour": "#8c8475", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 }, "source": "WEBSTER HALL carved in the stone at the rounded Fifth / Dithridge corner (lane NOTES, Street View)" }
+    },
+    "utdc": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#1f4f9a", "background": "#eeede7", "align": "center", "effect": "raised" }, "source": "Street View Nov 2024 pano tY6oKs02jD4d7P-8bgMm5A: cobalt-blue applied letters on the white painted wall over the Henry St portal (blender/reference/utdc/NOTES.md)" },
+      "SIGN_2": { "style": { "font": "serif", "colour": "#ffffff", "background": "#c41230", "align": "center" }, "source": "Street View Nov 2024 pano tY6oKs02jD4d7P-8bgMm5A: red Carnegie Mellon banner flush on the wall W of the NE corner pier" },
+      "SIGN_3": { "style": { "font": "sans-bold", "colour": "#1f4f9a", "background": "#eeede7", "align": "center" }, "source": "Street View Nov 2024: blue 4516 numerals beside the portal's E jamb" }
     }
   }
 }

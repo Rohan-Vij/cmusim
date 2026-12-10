@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\utdc.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\utdc.glb",
+ "inputKb": 860.4,
+ "kb": 245.2,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 7166,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_DoorBlue",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_PaintedMasonry",
+  "MAT_PaintedMasonryDark",
+  "MAT_RoofMembrane",
+  "MAT_StonePanelGrey"
+ ],
+ "input_": {
+  "nodes": 21,
+  "meshes": 21,
+  "primitives": 59,
+  "tris": 7166,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_UTDC": {
+   "role": "collider",
+   "tris": 5384,
+   "primitives": 1
+  },
+  "SHADOW_UTDC": {
+   "role": "shadow",
+   "tris": 152,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "UNIVERSITY\nTECHNOLOGY\nDEVELOPMENT\nCENTER"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "Carnegie Mellon\nUTDC\n^^University Technology Development Center\n^^4516"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "4516"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 530
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 7166,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 7166,
+   "was": 7166,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_UTDC",
+   "value": 152,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_UTDC",
+   "value": 5384,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

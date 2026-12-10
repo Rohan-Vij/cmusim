@@ -1,0 +1,170 @@
+{
+ "cells_compared": 451,
+ "roof_residual_median_abs": 0.038,
+ "roof_residual_p95_abs": 0.13,
+ "roof_bias_median": -0.0,
+ "iou_lidar": 0.7798,
+ "iou_osm": 0.9428,
+ "iou_lidar_tolerant": 0.8398,
+ "cells_lidar_only_beyond_1m": 168,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -361.0,
+   142.0
+  ],
+  [
+   -359.0,
+   116.0
+  ],
+  [
+   -358.0,
+   101.0
+  ],
+  [
+   -358.0,
+   115.0
+  ],
+  [
+   -357.0,
+   95.0
+  ],
+  [
+   -357.0,
+   109.0
+  ],
+  [
+   -357.0,
+   123.0
+  ],
+  [
+   -356.0,
+   103.0
+  ],
+  [
+   -356.0,
+   117.0
+  ],
+  [
+   -355.0,
+   100.0
+  ],
+  [
+   -354.0,
+   95.0
+  ],
+  [
+   -352.0,
+   87.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 28.92,
+ "dsm_max_in_footprint": 28.88,
+ "worst_cells": [
+  [
+   -352.0,
+   126.0,
+   26.78,
+   27.8
+  ],
+  [
+   -350.0,
+   127.0,
+   26.66,
+   27.24
+  ],
+  [
+   -343.0,
+   97.0,
+   26.58,
+   26.92
+  ],
+  [
+   -340.0,
+   113.0,
+   26.83,
+   26.5
+  ],
+  [
+   -342.0,
+   97.0,
+   26.58,
+   26.91
+  ],
+  [
+   -342.0,
+   117.0,
+   26.83,
+   26.55
+  ],
+  [
+   -350.0,
+   103.0,
+   26.8,
+   27.05
+  ],
+  [
+   -342.0,
+   116.0,
+   26.83,
+   26.59
+  ],
+  [
+   -342.0,
+   98.0,
+   26.58,
+   26.82
+  ],
+  [
+   -349.0,
+   127.0,
+   26.6,
+   26.83
+  ],
+  [
+   -351.0,
+   129.0,
+   27.45,
+   27.23
+  ],
+  [
+   -340.0,
+   96.0,
+   26.83,
+   26.62
+  ],
+  [
+   -341.0,
+   106.0,
+   26.83,
+   26.65
+  ],
+  [
+   -340.0,
+   95.0,
+   26.83,
+   26.65
+  ],
+  [
+   -343.0,
+   96.0,
+   26.58,
+   26.74
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\utdc\\ref.json",
+ "iou_waiver": "lidar-only cells are all outside the building (168, 0 inside the footprint): 49 inside the OSM outline of 4517 Utica Way (way/543159676), its low E wing and roof S edge just outside that outline, corner trees, the W edge of way/543159675, parked vans on Henry St and low objects in the E walkway",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8398 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "utdc",
+ "command": "verify"
+}

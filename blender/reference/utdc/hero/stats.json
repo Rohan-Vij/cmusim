@@ -1,0 +1,99 @@
+{
+ "slug": "utdc",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\utdc.blend",
+ "collection": "UTDC",
+ "children": [
+  "UTDC_MASSING",
+  "UTDC_FACADE_S",
+  "UTDC_TRIM_DETAIL",
+  "UTDC_FACADE_E",
+  "UTDC_FACADE_N",
+  "UTDC_FACADE_W",
+  "UTDC_ROOFS",
+  "UTDC_SIGNS"
+ ],
+ "objects": 24,
+ "meshObjects": 24,
+ "triangles": 7202,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_DoorBlue",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_PaintedMasonry",
+  "MAT_PaintedMasonryDark",
+  "MAT_RoofMembrane",
+  "MAT_StonePanelGrey"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_UTDC": {
+   "name": "SHADOW_UTDC",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 152,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 152,
+   "ok": true
+  },
+  "COLLIDER_UTDC": {
+   "name": "COLLIDER_UTDC",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 24,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "parts": 391,
+   "reliefParts": 206,
+   "droppedFaces": 810,
+   "trisAfterRelief": 5384,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5384,
+   "tris": 5384,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 7202,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "UTDC_MASSING",
+   "ok": true
+  },
+  "SHADOW_UTDC": {
+   "value": 152,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_UTDC": {
+   "value": 5384,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

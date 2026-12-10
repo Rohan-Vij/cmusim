@@ -1,0 +1,48 @@
+{
+  "slug": "utdc",
+  "osm": "way/29094259",
+  "name": "University Technology Development Center",
+  "model": "models/utdc.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.35
+  },
+  "viewpoints": [
+    {
+      "name": "henry-st-entrance-ne",
+      "x": -331.5,
+      "y": 148.6,
+      "heading": 234,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-st-south-front",
+      "x": -341.9,
+      "y": 75.6,
+      "heading": 354,
+      "pitch": 16,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-st-se",
+      "x": -325.3,
+      "y": 81.3,
+      "heading": 314,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8398,
+    "roofMedian": 0.038,
+    "tris": 7166,
+    "calls": 8,
+    "kb": 245.2,
+    "iouWaiver": "lidar-only cells are all outside the building (168, 0 inside the footprint): 49 inside the OSM outline of 4517 Utica Way (way/543159676), its low E wing and roof S edge just outside that outline, corner trees, the W edge of way/543159675, parked vans on Henry St and low objects in the E walkway"
+  },
+  "sources": [
+    "https://www.cmu.edu/fms/services/custodial-schedules/utdcofficeschedule.pdf"
+  ],
+  "note": "CMU University Technology Development Center, 4516 Henry St (map code UT). Five-storey painted-masonry loft block; Henry St entrance is a recessed portal with the building name over it and a round-window / arched-window 'keyhole' relief by the NE corner."
+}
