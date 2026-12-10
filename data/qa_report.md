@@ -6,6 +6,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Building | OSM id | Source | Height | Lidar | Δ | Parts |
 |---|---|---|---:|---:|---:|---:|
 | 1094 Devon | way/27643505 | lidar | 10.1 | 10.1 |  | 1 |
+| 311 S. Craig St. | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | 5035 Forbes Ave Garages (Greek Quad) | way/27630242 | lidar (steps) | 15.2 | 15.2 |  | 3 |
 | 5126 Beeler St | way/544174164 | lidar | 9.0 | 9.0 |  | 1 |
 | 99 Gladstone | way/27643470 | lidar | 18.9 | 18.9 |  | 1 |
@@ -198,7 +199,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/324870282 | lidar | 4.8 | 4.8 |  | 1 |
 | — | way/324870284 | lidar | 4.8 | 4.8 |  | 1 |
 | — | way/324870286 | lidar (steps) | 10.8 | 10.8 |  | 2 |
-| — | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | — | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
 | — | way/533711279 | lidar | 13.2 | 13.2 |  | 1 |
 | — | way/533711280 | lidar | 3.5 | 3.5 |  | 1 |
@@ -584,6 +584,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Carnegie Museum of Art: `models/carnegie_museum_of_art.glb` (hero `carnegie_museum_of_art`: {"iou": 0.8573, "roofMedian": 0.08, "tris": 9048, "calls": 7, "kb": 243.2, "iouWaiver": "All lidar-only cells (1081 after the facades pass) lie outside the massing plan and are not museum structure (src/iou_cells.py): about 406 the abutting 1895/1907 Carnegie Institute (out of scope; OSM runs ~4 m into it), 286 Sculpture Court trees, 181 Forbes Ave trees and the Fountain Plaza hedge, 110 trees along the east parking lot, 100 shrub crowns along the south face. 0 model-only cells; roof residual median 0.08 m."})
 - Academic building with classrooms. Some space in this building is rented out to businesses.: `models/craig_300.glb` (hero `craig_300`: {"iou": 0.9324, "roofMedian": 0.018, "tris": 12001, "calls": 9, "kb": 385, "iouWaiver": "lidar-only cells are street trees on S Craig/Filmore, a parked shuttle van, and the overhead line/poles north of the building; model-only cells 0"})
 - Software Engineering Institute: `models/sei.glb` (hero `sei`: {"iou": 0.9427, "roofMedian": 0.03, "tris": 14768, "calls": 14, "kb": 448.5, "iouWaiver": "trees S of the garage and on Fifth Ave, neighbour way/543159676 on Utica Way, and the open pergola / flagpole on the NE plaza (all outside the building, within 6 m of the outline)"})
+- 311 S. Craig St.: `models/craig_311.glb` (hero `craig_311`: {"iou": 0.7321, "roofMedian": 0.04, "tris": 3880, "calls": 13, "kb": 136.3, "iouWaiver": "lidar-only cells are neighbours inside the ~6 m buffer: Craig Center way/543159680 (133), way/543159691 (36), way/543159678/9 (51), outline offsets (7); tree crowns and smear (63); Filmore St utility poles and cars (6) (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.992; 0 model-only cells, roof median 0.04 m"})
 - Information Networking Institute: `models/ini.glb` (hero `ini`: {"iou": 0.7961, "roofMedian": 0.023, "tris": 2334, "calls": 6, "kb": 97.8, "iouWaiver": "lidar-only cells are neighbours (row houses east, buildings north of the wall and across Zebina Way) and the tree crown over the NE corner; 0.984 with those cells masked (NOTES.md)"})
 - Carnegie Mellon University: `models/craig_407.glb` (hero `craig_407`: {"iou": 0.6255, "roofMedian": 0.059, "tris": 2449, "calls": 8, "kb": 105.4, "iouWaiver": "lidar-only cells are the attached neighbours 411 S Craig (S) and 317-319 S Craig (N), way/173059419 across the N passage, and the S Craig St street trees; masked IoU 0.998, model-only cells 0"})
 - Center for Technology Transfer and Enterprise Creation: `models/forbes_4615.glb` (hero `forbes_4615`: {"iou": 0.8767, "roofMedian": 0.03, "tris": 7564, "calls": 8, "kb": 253.4, "iouWaiver": "lidar-only cells are the tree row between 4615 Forbes and TCS Hall, trees at the rear corners and the neighbouring Chipotle roof across Zebina Way (not CMU); model-only cells 0"})

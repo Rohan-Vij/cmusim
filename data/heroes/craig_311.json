@@ -1,0 +1,52 @@
+{
+  "slug": "craig_311",
+  "osm": "way/44156182",
+  "name": "311 S. Craig St.",
+  "model": "models/craig_311.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.45
+  },
+  "viewpoints": [
+    {
+      "name": "filmore-st-front",
+      "x": -235.2,
+      "y": 31.4,
+      "heading": 5,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "filmore-se-loggias",
+      "x": -217.7,
+      "y": 32.9,
+      "heading": 313,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "zebina-lot-east",
+      "x": -214.6,
+      "y": 65.4,
+      "heading": 281,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7321,
+    "roofMedian": 0.04,
+    "tris": 3880,
+    "calls": 13,
+    "kb": 136.3,
+    "iouWaiver": "lidar-only cells are neighbours inside the ~6 m buffer: Craig Center way/543159680 (133), way/543159691 (36), way/543159678/9 (51), outline offsets (7); tree crowns and smear (63); Filmore St utility poles and cars (6) (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.992; 0 model-only cells, roof median 0.04 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/44156182",
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "https://www.cmu.edu/es/docs/classrooms.pdf",
+    "https://www.cmu.edu/idplus/services/building-access.html",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "CMU map code CA (leased): a plain three-storey cream-painted block over a split-face plinth, behind the Craig Center row; S face on Filmore St, E face on the Zebina Way lot (two roll-up garage doors in the exposed lower storey). Stacked corner loggias at SW, SE, NE (open both faces) and NW (N only). Shares its W wall with the craig_center hero (way/543159680), which is a separate model. N and W faces are estimates from soft Google 3D views; no exterior entrance seen (probably entered via Craig Center)."
+}

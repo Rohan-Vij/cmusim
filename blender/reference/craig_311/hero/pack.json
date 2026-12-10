@@ -1,0 +1,85 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_311.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_311.glb",
+ "inputKb": 433.1,
+ "kb": 136.3,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 3880,
+ "materials": 13,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_GarageDoorGrey",
+  "MAT_Glass",
+  "MAT_Joint",
+  "MAT_MetalCoping",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembrane",
+  "MAT_SafetyYellow",
+  "MAT_SplitFaceBlock",
+  "MAT_Void",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 12,
+  "meshes": 12,
+  "primitives": 32,
+  "tris": 3880,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_311": {
+   "role": "collider",
+   "tris": 2608,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_311": {
+   "role": "shadow",
+   "tris": 396,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 126
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3880,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3880,
+   "was": 3880,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_311",
+   "value": 396,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_311",
+   "value": 2608,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
