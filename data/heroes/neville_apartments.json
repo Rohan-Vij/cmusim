@@ -1,0 +1,48 @@
+{
+  "slug": "neville_apartments",
+  "osm": "way/545283419",
+  "name": "Neville Apartments",
+  "model": "models/neville_apartments.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.3
+  },
+  "viewpoints": [
+    {
+      "name": "neville-st-west-front",
+      "x": -169.9,
+      "y": 271.9,
+      "heading": 84,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "sw-corner-south-face",
+      "x": -158.6,
+      "y": 261.1,
+      "heading": 49,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "nw-north-face-driveway",
+      "x": -168.7,
+      "y": 289.2,
+      "heading": 114,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9381,
+    "roofMedian": 0.043,
+    "tris": 4903,
+    "calls": 12,
+    "kb": 183.3,
+    "iouWaiver": "31 lidar-only cells, none part of the building (renders/review/audit.py): street-tree crowns over the N Neville St sidewalk (u -134..-133, z 13-16.3), the curb utility pole, wires and planting-bed tree W of the front (u -132.5..-129.6, z 8-10.1), a van parked in the S lot (u -111..-107, v 276-277, z 9.0) and the townhouse terrace N of the drive (v 303.5, z 8.5-10.0). 0 model-only cells."
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/neville.html"
+  ],
+  "note": "Hand-built hero: Neville Apartments, 617 N Neville St, a CMU apartment residence (8 three-person apartments, OSM operator=Carnegie Mellon University). Two-storey red-brick Prairie-style block on a rough stone base with a green standing-seam hipped crown wrapping the W front and short N/S returns, a flat membrane roof with a skylight and three stacks, leaded art-glass windows in the NW bay, a hipped green porch canopy on brick piers with a stair and rails, and a free-standing ~2 m brick wall enclosing the backyard. Separate from the Fifth Neville Apartments hero (4705 Fifth Ave). The E face windows, rear steel stair and rear door are assumed (not visible from any street or in Google 3D; the stair is placed from the lidar rail). Site items (curb pole, planting bed, N walk wall and railing, S lot fence, street trees) are left to a landscape spec. IoU waiver: trees, pole, a parked van and a neighbour terrace, see metrics.iouWaiver."
+}

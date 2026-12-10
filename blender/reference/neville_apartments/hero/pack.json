@@ -1,0 +1,100 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\neville_apartments.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\neville_apartments.glb",
+ "inputKb": 611,
+ "kb": 183.3,
+ "meshes": 8,
+ "primitives": 12,
+ "tris": 4903,
+ "materials": 12,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_GlassLeaded",
+  "MAT_GlassSkylight",
+  "MAT_MetalRoofGreen",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_Soffit",
+  "MAT_StoneBase",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 36,
+  "meshes": 36,
+  "primitives": 91,
+  "tris": 4903,
+  "materials": 12
+ },
+ "proxies": {
+  "COLLIDER_NEVILLE_APARTMENTS": {
+   "role": "collider",
+   "tris": 3390,
+   "primitives": 1
+  },
+  "SHADOW_NEVILLE_APARTMENTS": {
+   "role": "shadow",
+   "tris": 188,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "FDC"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "(small white notice below the FDC sign; wording not legible)"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "(dark plaque with a red label beside the entrance stair; wording not legible in Street View)"
+  }
+ ],
+ "glassId": {
+  "prims": 3,
+  "open": 0,
+  "punched": 118
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4903,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 12,
+   "was": 12,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4903,
+   "was": 4903,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_NEVILLE_APARTMENTS",
+   "value": 188,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_NEVILLE_APARTMENTS",
+   "value": 3390,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

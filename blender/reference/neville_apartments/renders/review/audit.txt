@@ -1,0 +1,130 @@
+NOBJ 38
+MAT MAT_BrickRed users 29 cull True (0.42, 0.19, 0.13, 1.0)
+MAT MAT_Concrete users 3 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_DarkBronze users 10 cull True (0.12, 0.1, 0.08, 1.0)
+MAT MAT_Glass users 9 cull False (0.1, 0.14, 0.18, 1.0)
+MAT MAT_GlassLeaded users 1 cull False (0.5, 0.52, 0.5, 1.0)
+MAT MAT_GlassSkylight users 1 cull True (0.35, 0.42, 0.45, 1.0)
+MAT MAT_MetalRoofGreen users 3 cull True (0.2, 0.36, 0.28, 1.0)
+MAT MAT_RailSteel users 6 cull True (0.16, 0.17, 0.18, 1.0)
+MAT MAT_RoofMembraneDark users 1 cull True (0.16, 0.16, 0.17, 1.0)
+MAT MAT_SignPanel users 1 cull True (0.1, 0.1, 0.11, 1.0)
+MAT MAT_Soffit users 12 cull True (0.3, 0.22, 0.17, 1.0)
+MAT MAT_StoneBase users 11 cull True (0.5, 0.45, 0.38, 1.0)
+MAT MAT_WhiteMetal users 2 cull True (0.88, 0.88, 0.86, 1.0)
+MAT MAT_WhitePanel users 2 cull True (0.86, 0.85, 0.81, 1.0)
+OBJ F_W1_E_skin NEVILLE_APARTMENTS_FACADE_E 56 u -102.2 -101.91 v 279.75 283.68 z 5.44 13.45 bot-dem -0.44 -0.37 collide None text None MAT_BrickRed,MAT_Glass,MAT_Soffit,MAT_StoneBase
+OBJ F_W2_E_skin NEVILLE_APARTMENTS_FACADE_E 22 u -101.98 -100.45 v 283.61 283.9 z 5.48 12.72 bot-dem -0.4 -0.39 collide None text None MAT_BrickRed,MAT_Soffit,MAT_StoneBase
+OBJ F_W3_E_skin NEVILLE_APARTMENTS_FACADE_E 78 u -100.7 -100.41 v 283.65 291.55 z 5.43 12.66 bot-dem -0.44 -0.44 collide None text None MAT_BrickRed,MAT_Glass,MAT_Soffit,MAT_StoneBase
+OBJ F_W4_E_skin NEVILLE_APARTMENTS_FACADE_E 38 u -101.98 -100.45 v 291.3 291.59 z 5.44 12.72 bot-dem -0.43 -0.41 collide None text None MAT_BrickRed,MAT_DarkBronze,MAT_Soffit,MAT_StoneBase
+OBJ F_W5_E_skin NEVILLE_APARTMENTS_FACADE_E 40 u -102.2 -101.91 v 291.52 295.45 z 5.42 13.45 bot-dem -0.43 -0.36 collide None text None MAT_BrickRed,MAT_Glass,MAT_Soffit,MAT_StoneBase
+OBJ F_RearStair NEVILLE_APARTMENTS_FACADE_E 124 u -101.99 -100.93 v 291.52 294.35 z 5.8 7.95 bot-dem -0.03 0.03 collide None text None MAT_RailSteel
+OBJ F_W6_N_skin NEVILLE_APARTMENTS_FACADE_N 312 u -127.55 -101.94 v 294.92 295.49 z 4.87 13.94 bot-dem -0.91 -0.41 collide None text None MAT_BrickRed,MAT_Glass,MAT_Soffit,MAT_StoneBase
+OBJ F_W0_S_skin NEVILLE_APARTMENTS_FACADE_S 312 u -125.6 -101.94 v 279.71 280.28 z 5.1 13.94 bot-dem -0.71 -0.41 collide None text None MAT_BrickRed,MAT_Glass,MAT_Soffit,MAT_StoneBase
+OBJ F_W7_W_skin NEVILLE_APARTMENTS_FACADE_W 52 u -127.59 -127.42 v 289.15 295.45 z 4.91 13.4 bot-dem -0.49 -0.38 collide None text None MAT_BrickRed,MAT_Glass,MAT_Soffit,MAT_StoneBase
+OBJ F_W8_W_skin NEVILLE_APARTMENTS_FACADE_W 20 u -127.55 -125.57 v 289.11 289.2 z 5.13 13.4 bot-dem -0.4 -0.27 collide None text None MAT_BrickRed,MAT_Soffit,MAT_StoneBase
+OBJ F_W9_W_skin NEVILLE_APARTMENTS_FACADE_W 106 u -125.64 -125.47 v 279.75 289.18 z 5.04 13.4 bot-dem -0.49 -0.47 collide None text None MAT_BrickRed,MAT_DarkBronze,MAT_Glass,MAT_Soffit,MAT_StoneBase
+OBJ F_Porch NEVILLE_APARTMENTS_FACADE_W 76 u -128.07 -125.52 v 284.97 288.28 z 5.12 9.47 bot-dem -0.54 -0.28 collide None text None MAT_BrickRed,MAT_Concrete,MAT_StoneBase
+OBJ M_Body NEVILLE_APARTMENTS_MASSING 36 u -127.4 -100.6 v 279.9 295.3 z 4.77 13.73 bot-dem -1.11 -0.51 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Parapet_S_W NEVILLE_APARTMENTS_MASSING 12 u -119.7 -110.5 v 279.9 280.25 z 13.1 13.88 bot-dem 7.32 7.43 collide None text None MAT_BrickRed
+OBJ M_Parapet_S_E NEVILLE_APARTMENTS_MASSING 12 u -110.5 -102.1 v 279.9 280.25 z 12.72 13.45 bot-dem 6.89 6.95 collide None text None MAT_BrickRed
+OBJ M_Parapet_N_W NEVILLE_APARTMENTS_MASSING 12 u -119.7 -110.5 v 294.95 295.3 z 13.1 13.88 bot-dem 7.3 7.56 collide None text None MAT_BrickRed
+OBJ M_Parapet_N_E NEVILLE_APARTMENTS_MASSING 12 u -110.5 -102.1 v 294.95 295.3 z 12.72 13.45 bot-dem 6.92 6.94 collide None text None MAT_BrickRed
+OBJ M_Skylight NEVILLE_APARTMENTS_MASSING 12 u -111.2 -108.4 v 285.8 289.8 z 12.83 13.65 bot-dem 7.02 7.05 collide None text None MAT_BrickRed,MAT_GlassSkylight
+OBJ M_Stack_SE NEVILLE_APARTMENTS_MASSING 12 u -103.6 -102.1 v 281.9 283.3 z 12.57 13.9 bot-dem 6.7 6.73 collide None text None MAT_BrickRed
+OBJ M_Stack_NE NEVILLE_APARTMENTS_MASSING 12 u -103.1 -102.1 v 291.9 293.2 z 12.57 13.85 bot-dem 6.73 6.75 collide None text None MAT_BrickRed
+OBJ M_Stack_Mid NEVILLE_APARTMENTS_MASSING 12 u -105.6 -104.5 v 286.9 288.4 z 12.67 13.9 bot-dem 6.81 6.83 collide None text None MAT_BrickRed
+OBJ M_Crown NEVILLE_APARTMENTS_MASSING 56 u -128.4 -119.4 v 278.9 296.3 z 13.4 15.03 bot-dem 7.72 8.12 collide None text None MAT_MetalRoofGreen,MAT_Soffit
+OBJ F_Roof NEVILLE_APARTMENTS_ROOFS 93 u -126.87 -102.06 v 281.86 293.24 z 9.47 14.2 bot-dem 3.79 4.02 collide None text None MAT_BrickRed,MAT_Concrete,MAT_MetalRoofGreen,MAT_Soffit
+OBJ SIGN_1 NEVILLE_APARTMENTS_SIGNS 12 u -125.59 -125.57 v 281.5 282.0 z 6.92 7.17 bot-dem 1.3 1.32 collide 0 text FDC MAT_WhitePanel
+OBJ SIGN_2 NEVILLE_APARTMENTS_SIGNS 12 u -125.6 -125.57 v 281.55 281.95 z 6.58 6.76 bot-dem 0.96 0.98 collide 0 text (small white notice below the FDC sign; wording not legible) MAT_WhitePanel
+OBJ SIGN_3 NEVILLE_APARTMENTS_SIGNS 12 u -125.6 -125.57 v 282.8 283.4 z 6.82 7.06 bot-dem 1.15 1.17 collide 0 text (dark plaque with a red label beside the entrance stair; wording not legible in Street View) MAT_SignPanel
+OBJ F_W0_S_detail NEVILLE_APARTMENTS_TRIM_DETAIL 674 u -124.93 -102.52 v 279.46 279.88 z 7.44 11.99 bot-dem 1.62 1.9 collide 0 text None MAT_BrickRed,MAT_DarkBronze,MAT_WhiteMetal
+OBJ F_W1_E_detail NEVILLE_APARTMENTS_TRIM_DETAIL 60 u -102.08 -101.93 v 281.36 282.34 z 7.44 11.99 bot-dem 1.57 1.57 collide 0 text None MAT_BrickRed,MAT_DarkBronze
+OBJ F_W3_E_detail NEVILLE_APARTMENTS_TRIM_DETAIL 120 u -100.58 -100.43 v 285.11 290.09 z 7.44 11.99 bot-dem 1.55 1.57 collide 0 text None MAT_BrickRed,MAT_DarkBronze
+OBJ F_W4_E_detail NEVILLE_APARTMENTS_TRIM_DETAIL 12 u -101.76 -101.1 v 291.42 291.48 z 8.45 9.8 bot-dem 2.6 2.6 collide 0 text None MAT_Glass,MAT_RailSteel
+OBJ F_W5_E_detail NEVILLE_APARTMENTS_TRIM_DETAIL 30 u -102.08 -101.93 v 293.11 294.08 z 10.3 11.99 bot-dem 4.46 4.47 collide 0 text None MAT_BrickRed,MAT_DarkBronze
+OBJ F_W6_N_detail NEVILLE_APARTMENTS_TRIM_DETAIL 654 u -126.63 -102.51 v 295.32 295.74 z 7.44 11.99 bot-dem 1.65 2.14 collide 0 text None MAT_BrickRed,MAT_DarkBronze,MAT_WhiteMetal
+OBJ F_W7_W_detail NEVILLE_APARTMENTS_TRIM_DETAIL 292 u -127.57 -127.42 v 290.26 293.73 z 7.44 11.99 bot-dem 2.08 2.13 collide 0 text None MAT_BrickRed,MAT_DarkBronze,MAT_GlassLeaded
+OBJ F_W9_W_detail NEVILLE_APARTMENTS_TRIM_DETAIL 222 u -125.62 -125.47 v 280.76 288.27 z 6.85 11.99 bot-dem 1.23 1.23 collide 0 text None MAT_BrickRed,MAT_DarkBronze,MAT_Glass,MAT_RailSteel
+OBJ F_Porch_rails NEVILLE_APARTMENTS_TRIM_DETAIL 216 u -128.15 -126.79 v 285.58 287.67 z 5.42 7.32 bot-dem -0.05 0.03 collide 0 text None MAT_RailSteel
+OBJ F_RearStair_rails NEVILLE_APARTMENTS_TRIM_DETAIL 64 u -101.99 -100.93 v 291.57 294.35 z 5.82 8.97 bot-dem -0.01 0.01 collide 0 text None MAT_RailSteel
+OBJ F_Roof_detail NEVILLE_APARTMENTS_TRIM_DETAIL 716 u -128.39 -101.86 v 278.91 296.29 z 5.23 15.07 bot-dem -0.05 -0.05 collide 0 text None MAT_DarkBronze,MAT_MetalRoofGreen,MAT_RailSteel
+OBJ F_YardWall NEVILLE_APARTMENTS_YARD 218 u -102.01 -97.42 v 279.37 296.98 z 5.05 7.76 bot-dem -0.68 0.04 collide None text None MAT_BrickRed,MAT_Concrete
+MASS M_Body nonmanifold 0 vol 3211.1 faces 12
+MASS M_Parapet_S_W nonmanifold 0 vol 2.5 faces 6
+MASS M_Parapet_S_E nonmanifold 0 vol 2.1 faces 6
+MASS M_Parapet_N_W nonmanifold 0 vol 2.5 faces 6
+MASS M_Parapet_N_E nonmanifold 0 vol 2.1 faces 6
+MASS M_Skylight nonmanifold 0 vol 9.1 faces 6
+MASS M_Stack_SE nonmanifold 0 vol 2.8 faces 6
+MASS M_Stack_NE nonmanifold 0 vol 1.7 faces 6
+MASS M_Stack_Mid nonmanifold 0 vol 2.0 faces 6
+MASS M_Crown nonmanifold 0 vol 69.8 faces 27
+COPLANAR 20 ('F_W0_S_skin', 'MAT_BrickRed', 'F_W0_S_detail', 'MAT_DarkBronze') (1.44, 0.06, (-123.53, 279.83), 11.2, (-1.0, -0.1, 0.0))
+COPLANAR 20 ('F_W0_S_skin', 'MAT_BrickRed', 'F_W0_S_detail', 'MAT_BrickRed') (0.16, 1.35, (-124.2, 279.83), 10.41, (0.0, 0.0, 1.0))
+COPLANAR 20 ('F_W6_N_detail', 'MAT_BrickRed', 'F_W6_N_skin', 'MAT_BrickRed') (0.16, 1.35, (-125.9, 295.44), 10.41, (0.0, 0.0, 1.0))
+COPLANAR 20 ('F_W6_N_detail', 'MAT_DarkBronze', 'F_W6_N_skin', 'MAT_BrickRed') (1.44, 0.06, (-118.44, 295.35), 11.2, (-1.0, -0.1, 0.0))
+COPLANAR 8 ('F_W7_W_detail', 'MAT_GlassLeaded', 'F_W7_W_skin', 'MAT_Glass') (0.69, 0.73, (-127.42, 293.24), 11.58, (-1.0, -0.1, 0.0))
+COPLANAR 4 ('F_W3_E_detail', 'MAT_BrickRed', 'F_W3_E_skin', 'MAT_BrickRed') (0.86, 0.11, (-100.47, 285.6), 10.41, (0.0, 0.0, 1.0))
+COPLANAR 4 ('F_W9_W_detail', 'MAT_BrickRed', 'F_W9_W_skin', 'MAT_BrickRed') (3.59, 0.38, (-125.59, 282.62), 10.41, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W0_S_skin', 'MAT_StoneBase', 'F_W1_E_skin', 'MAT_StoneBase') (0.05, 0.44, (-113.77, 279.75), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W0_S_skin', 'MAT_StoneBase', 'F_W9_W_skin', 'MAT_StoneBase') (2.41, 0.05, (-113.77, 279.75), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W1_E_skin', 'MAT_StoneBase', 'F_W2_E_skin', 'MAT_StoneBase') (0.04, 0.43, (-101.95, 281.7), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W2_E_skin', 'MAT_StoneBase', 'F_W3_E_skin', 'MAT_StoneBase') (0.05, 0.84, (-101.2, 283.65), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W3_E_skin', 'MAT_StoneBase', 'F_W4_E_skin', 'MAT_StoneBase') (0.2, 0.05, (-100.46, 287.6), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W4_E_skin', 'MAT_StoneBase', 'F_W5_E_skin', 'MAT_StoneBase') (0.19, 0.04, (-101.2, 291.55), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W5_E_skin', 'MAT_StoneBase', 'F_W6_N_skin', 'MAT_StoneBase') (2.6, 0.05, (-101.96, 293.5), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W6_N_skin', 'MAT_StoneBase', 'F_W7_W_skin', 'MAT_StoneBase') (0.05, 0.68, (-114.75, 295.44), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W7_W_skin', 'MAT_StoneBase', 'F_W8_W_skin', 'MAT_StoneBase') (0.25, 0.05, (-127.55, 292.3), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W8_W_skin', 'MAT_StoneBase', 'F_W9_W_skin', 'MAT_StoneBase') (0.24, 0.04, (-126.58, 289.15), 6.2, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W1_E_detail', 'MAT_BrickRed', 'F_W1_E_skin', 'MAT_BrickRed') (0.86, 0.11, (-101.96, 281.85), 10.41, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W7_W_detail', 'MAT_BrickRed', 'F_W7_W_skin', 'MAT_BrickRed') (3.34, 0.36, (-127.54, 292.0), 10.41, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W1_E_skin', 'MAT_Soffit', 'F_W2_E_skin', 'MAT_Soffit') (0.04, 0.4, (-102.07, 281.96), 12.72, (0.0, 0.0, 1.0))
+COPLANAR 2 ('F_W4_E_skin', 'MAT_Soffit', 'F_W5_E_skin', 'MAT_Soffit') (0.21, 0.04, (-101.23, 291.43), 12.72, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Body', 'MAT_BrickRed', 'M_Parapet_S_W', 'MAT_BrickRed') (0.55, 9.2, (-113.78, 279.9), 8.97, (0.1, -1.0, 0.0))
+COPLANAR 1 ('M_Body', 'MAT_BrickRed', 'M_Parapet_S_E', 'MAT_BrickRed') (0.73, 8.4, (-113.78, 279.9), 8.97, (0.1, -1.0, 0.0))
+COPLANAR 1 ('M_Body', 'MAT_BrickRed', 'M_Stack_SE', 'MAT_BrickRed') (0.1, 1.4, (-102.1, 281.85), 8.72, (1.0, 0.1, 0.0))
+COPLANAR 1 ('M_Body', 'MAT_BrickRed', 'M_Stack_NE', 'MAT_BrickRed') (0.1, 1.3, (-102.1, 293.35), 8.72, (1.0, 0.1, 0.0))
+COPLANAR 1 ('M_Body', 'MAT_BrickRed', 'M_Parapet_N_W', 'MAT_BrickRed') (0.64, 9.2, (-114.75, 295.3), 8.99, (-0.1, 1.0, 0.0))
+COPLANAR 1 ('M_Body', 'MAT_BrickRed', 'M_Parapet_N_E', 'MAT_BrickRed') (0.73, 8.4, (-114.75, 295.3), 8.99, (-0.1, 1.0, 0.0))
+COPLANAR 1 ('M_Parapet_N_W', 'MAT_BrickRed', 'F_W6_N_skin', 'MAT_Soffit') (0.54, 0.29, (-115.1, 295.12), 13.1, (0.0, 0.0, -1.0))
+COPLANAR 1 ('F_W0_S_skin', 'MAT_Soffit', 'F_W9_W_skin', 'MAT_Soffit') (0.64, 0.02, (-122.48, 279.77), 13.1, (0.0, 0.0, -1.0))
+COPLANAR 1 ('F_W6_N_skin', 'MAT_Soffit', 'F_W7_W_skin', 'MAT_Soffit') (0.02, 0.64, (-123.46, 295.43), 13.1, (0.0, 0.0, -1.0))
+COPLANAR 1 ('F_W7_W_skin', 'MAT_Soffit', 'F_W8_W_skin', 'MAT_Soffit') (0.22, 0.02, (-127.53, 292.3), 13.1, (0.0, 0.0, -1.0))
+COPLANAR 1 ('F_W8_W_skin', 'MAT_Soffit', 'F_W9_W_skin', 'MAT_Soffit') (0.24, 0.04, (-126.54, 289.17), 13.1, (0.0, 0.0, -1.0))
+COPLANAR 1 ('F_W5_E_detail', 'MAT_BrickRed', 'F_W5_E_skin', 'MAT_BrickRed') (0.86, 0.11, (-101.97, 293.6), 10.41, (0.0, 0.0, 1.0))
+COPLANAR 1 ('F_W2_E_skin', 'MAT_BrickRed', 'F_W3_E_skin', 'MAT_Soffit') (0.19, 0.22, (-101.23, 283.68), 9.44, (0.1, -1.0, 0.0))
+COPLANAR 1 ('F_W3_E_skin', 'MAT_Soffit', 'F_W4_E_skin', 'MAT_BrickRed') (0.19, 0.22, (-100.57, 291.52), 12.56, (-0.1, 1.0, 0.0))
+COPLANAR 1 ('F_W4_E_skin', 'MAT_BrickRed', 'F_RearStair', 'MAT_RailSteel') (0.09, 0.91, (-101.46, 291.47), 7.95, (0.0, 0.0, 1.0))
+COPLANAR 1 ('F_W9_W_skin', 'MAT_BrickRed', 'F_Porch', 'MAT_Concrete') (1.0, 0.2, (-125.52, 286.4), 6.35, (0.0, 0.0, 1.0))
+COV model 425 lidar 486 only_lidar 31
+LIDARONLY 16 low<4m ring
+LIDARONLY 9 solid>4m ring
+LIDARONLY 3 nopoints(dsm only) ring
+LIDARONLY 3 multi-return(tree) ring
+LO solid>4m False -134.3 294.8 16.19 5.11 11.08 2 0.85 None
+LO solid>4m False -134.2 295.8 15.51 5.09 10.42 3 0.07 None
+LO solid>4m False -133.3 294.7 16.05 5.17 10.88 3 0.04 None
+LO solid>4m False -133.2 295.7 16.26 5.15 11.11 8 0.78 None
+LO solid>4m False -133.1 296.7 13.04 5.1 7.94 2 0.0 None
+LO solid>4m False -132.5 292.6 10.08 5.21 4.87 2 0.02 None
+LO solid>4m False -131.8 289.6 10.02 5.24 4.78 1 0.0 None
+LO low<4m False -131.5 292.5 8.09 5.23 2.86 1 0.0 None
+LO low<4m False -131.2 285.5 9.15 5.26 3.89 1 0.0 None
+LO low<4m False -130.6 292.4 8.01 5.27 2.74 8 1.02 None
+LO solid>4m False -130.6 282.4 10.01 5.28 4.73 2 0.09 None
+LO low<4m False -130.4 284.4 9.24 5.29 3.95 1 0.0 None
+LO low<4m False -129.8 290.4 8.2 5.26 2.94 7 0.43 None
+LO low<4m False -129.7 291.3 8.53 5.29 3.24 9 0.69 None
+LO low<4m False -129.6 292.3 8.34 5.32 3.02 15 0.68 None
+LO low<4m False -121.4 303.6 9.3 5.6 3.7 3 0.01 None
+LO solid>4m False -120.4 303.5 10.04 5.59 4.45 3 0.07 None
+LO low<4m False -119.4 303.4 8.51 5.58 2.93 4 0.03 None
+LO low<4m False -111.0 276.4 9.06 5.87 3.19 5 0.02 None
+LO low<4m False -110.1 276.3 9.07 5.88 3.19 10 0.05 None
+LO low<4m False -109.1 276.2 9.05 5.9 3.15 9 0.03 None
+LO low<4m False -108.1 276.1 9.03 5.94 3.09 8 0.02 None
+LO low<4m False -108.0 277.1 9.0 5.95 3.05 7 0.41 None
+LO low<4m False -107.1 276.0 9.03 5.92 3.11 8 0.04 None
+LO low<4m False -107.0 277.0 9.01 5.93 3.08 7 0.07 None

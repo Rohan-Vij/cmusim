@@ -2551,6 +2551,21 @@
    "id": "t4122",
    "remove": true,
    "note": "Not a tree: lidar returns off the flat roof of 4517 Utica Way's low E wing (h 6.5, top z 14.7 at utdc grid u -342.8, v 144.5), which blender/reference/utdc/REVIEW.md classifies as roof cells u -342.4..-345, v 133-151, z 14.5-14.9 in the 1.2 m slot W of the utdc hero; pipeline/tree_hero_clash.py: crown 0.9 m into the hero W wall. Removed"
+  },
+  {
+   "id": "t1020",
+   "remove": true,
+   "note": "Not a tree: lidar returns off the Neville Apartments S face, green hipped crown and eave (hero verify: 0 model-only cells, and none of the 31 lidar-only cells listed in blender/reference/neville_apartments is here, so the model accounts for these returns). Removed. pipeline/tree_hero_clash.py: hero clash with neville_apartments (auto --fix): trunk-covered: hero geometry 7.9 m above the trunk base, tree 9.0 m tall; trunk-in-wall: solid geometry within the 0.15 m trunk radius below the fork; crown-deep: solid geometry 2.2 m into the 2.2 m crown (nearest 0.0 m from the trunk, at 2-9 m)"
+  },
+  {
+   "id": "t1021",
+   "remove": true,
+   "note": "Not a tree: lidar returns off the Neville Apartments S face, green hipped crown and eave (hero verify: 0 model-only cells, and none of the 31 lidar-only cells listed in blender/reference/neville_apartments is here, so the model accounts for these returns). Removed. pipeline/tree_hero_clash.py: hero clash with neville_apartments (auto --fix): trunk-covered: hero geometry 7.8 m above the trunk base, tree 9.6 m tall; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 2-9 m)"
+  },
+  {
+   "id": "t1023",
+   "remove": true,
+   "note": "Not a tree: lidar returns off the Neville Apartments S face, green hipped crown and eave (hero verify: 0 model-only cells, and none of the 31 lidar-only cells listed in blender/reference/neville_apartments is here, so the model accounts for these returns). Removed. pipeline/tree_hero_clash.py: hero clash with neville_apartments (auto --fix): trunk-inside: inside a closed volume, 1 collider faces above; crown-deep: solid geometry 1.5 m into the 1.6 m crown (nearest 0.0 m from the trunk, at 2-8 m)"
   }
  ]
 }

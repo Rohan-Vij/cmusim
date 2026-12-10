@@ -1,0 +1,108 @@
+{
+ "slug": "neville_apartments",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\neville_apartments.blend",
+ "collection": "NEVILLE_APARTMENTS",
+ "children": [
+  "NEVILLE_APARTMENTS_MASSING",
+  "NEVILLE_APARTMENTS_FACADE_S",
+  "NEVILLE_APARTMENTS_TRIM_DETAIL",
+  "NEVILLE_APARTMENTS_FACADE_E",
+  "NEVILLE_APARTMENTS_FACADE_N",
+  "NEVILLE_APARTMENTS_FACADE_W",
+  "NEVILLE_APARTMENTS_SIGNS",
+  "NEVILLE_APARTMENTS_YARD",
+  "NEVILLE_APARTMENTS_ROOFS"
+ ],
+ "objects": 39,
+ "meshObjects": 39,
+ "triangles": 4939,
+ "materials": 14,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_GlassLeaded",
+  "MAT_GlassSkylight",
+  "MAT_MetalRoofGreen",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_SignPanel",
+  "MAT_Soffit",
+  "MAT_StoneBase",
+  "MAT_WhiteMetal",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassLeaded",
+  "MAT_GlassSkylight"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_NEVILLE_APARTMENTS": {
+   "name": "SHADOW_NEVILLE_APARTMENTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 10,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 188,
+   "usedObjects": 10,
+   "boxedObjects": 0,
+   "tris": 188,
+   "ok": true
+  },
+  "COLLIDER_NEVILLE_APARTMENTS": {
+   "name": "COLLIDER_NEVILLE_APARTMENTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 39,
+   "usedObjects": 39,
+   "boxedObjects": 0,
+   "parts": 489,
+   "reliefParts": 295,
+   "droppedFaces": 767,
+   "trisAfterRelief": 3390,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3390,
+   "tris": 3390,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 4939,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "NEVILLE_APARTMENTS_MASSING",
+   "ok": true
+  },
+  "SHADOW_NEVILLE_APARTMENTS": {
+   "value": 188,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_NEVILLE_APARTMENTS": {
+   "value": 3390,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

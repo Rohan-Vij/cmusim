@@ -1,0 +1,170 @@
+{
+ "cells_compared": 181,
+ "roof_residual_median_abs": 0.043,
+ "roof_residual_p95_abs": 0.224,
+ "roof_bias_median": -0.043,
+ "iou_lidar": 0.8184,
+ "iou_osm": 0.733,
+ "iou_lidar_tolerant": 0.9381,
+ "cells_lidar_only_beyond_1m": 31,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -163.0,
+   280.0
+  ],
+  [
+   -162.0,
+   278.0
+  ],
+  [
+   -162.0,
+   280.0
+  ],
+  [
+   -162.0,
+   282.0
+  ],
+  [
+   -160.0,
+   274.0
+  ],
+  [
+   -160.0,
+   278.0
+  ],
+  [
+   -159.0,
+   278.0
+  ],
+  [
+   -158.0,
+   270.0
+  ],
+  [
+   -158.0,
+   277.0
+  ],
+  [
+   -151.0,
+   290.0
+  ],
+  [
+   -149.0,
+   290.0
+  ],
+  [
+   -137.0,
+   264.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 15.07,
+ "dsm_max_in_footprint": 15.13,
+ "worst_cells": [
+  [
+   -133.0,
+   275.0,
+   13.97,
+   13.27
+  ],
+  [
+   -133.0,
+   277.0,
+   12.78,
+   13.3
+  ],
+  [
+   -133.0,
+   282.0,
+   12.76,
+   13.05
+  ],
+  [
+   -136.0,
+   274.0,
+   12.92,
+   13.19
+  ],
+  [
+   -132.0,
+   276.0,
+   12.75,
+   13.01
+  ],
+  [
+   -141.0,
+   281.0,
+   13.1,
+   13.35
+  ],
+  [
+   -134.0,
+   282.0,
+   12.8,
+   13.05
+  ],
+  [
+   -133.0,
+   276.0,
+   13.97,
+   13.73
+  ],
+  [
+   -143.0,
+   281.0,
+   13.18,
+   13.42
+  ],
+  [
+   -136.0,
+   275.0,
+   12.92,
+   13.14
+  ],
+  [
+   -136.0,
+   277.0,
+   12.91,
+   13.13
+  ],
+  [
+   -155.0,
+   281.0,
+   14.75,
+   14.96
+  ],
+  [
+   -132.0,
+   275.0,
+   12.75,
+   12.92
+  ],
+  [
+   -136.0,
+   273.0,
+   12.92,
+   13.09
+  ],
+  [
+   -140.0,
+   277.0,
+   13.08,
+   13.24
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\neville_apartments\\ref.json",
+ "iou_waiver": "31 lidar-only cells, none part of the building (renders/review/audit.py): street-tree crowns over the N Neville St sidewalk (u -134..-133, z 13-16.3), the curb utility pole, wires and planting-bed tree W of the front (u -132.5..-129.6, z 8-10.1), a van parked in the S lot (u -111..-107, v 276-277, z 9.0) and the townhouse terrace N of the drive (v 303.5, z 8.5-10.0). 0 model-only cells.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9381 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "neville_apartments",
+ "command": "verify"
+}

@@ -90,6 +90,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Morewood Gardens | way/544174675 | lidar (steps) | 27.5 | 27.5 |  | 4 |
 | Mudge House A Building | way/27591703 | lidar | 13.8 | 13.8 | -4.2 | 1 |
 | Music Building | way/154464647 | lidar (steps) | 15.6 | 15.6 | -6.0 | 2 |
+| Neville Apartments | way/545283419 | osm_levels | 6.4 | 9.0 | -2.6 | 1 |
 | Newell-Simon Hall | way/27551590 | lidar | 31.3 | 31.3 | -12.1 | 1 |
 | Oakland Post Office | way/535897424 | lidar (steps) | 19.2 | 19.2 | -12.8 | 2 |
 | PNC Bank | way/34264357 | lidar | 7.1 | 7.1 |  | 1 |
@@ -458,7 +459,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174667 | osm_levels | 9.6 | 12.2 | -2.6 | 1 |
 | — | way/544174668 | lidar (steps) | 17.8 | 17.8 | -8.2 | 2 |
 | — | way/544174669 | lidar | 9.6 | 9.6 | -3.2 | 1 |
-| — | way/545283419 | osm_levels | 6.4 | 9.0 | -2.6 | 1 |
 | — | way/853372508 | lidar (steps) | 14.9 | 14.9 |  | 2 |
 | — | way/878747158 | lidar | 7.4 | 7.4 |  | 1 |
 | — | way/878747159 | lidar | 7.6 | 7.6 |  | 1 |
@@ -517,7 +517,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **way/544174669**: way/544174669: OSM building:levels gives 6.4 m but lidar shows 9.6 m (Δ -3.2); using lidar (levels likely counted from the uphill entrance)
 - **Central Catholic High School**: parts cover only 1% of outline
 - **Central Catholic High School**: rest of the outline kept as mass
-- **way/545283419**: way/545283419: osm_levels 6.4 m vs lidar 9.0 m (Δ -2.6)
+- **Neville Apartments**: way/545283419: osm_levels 6.4 m vs lidar 9.0 m (Δ -2.6)
 - **Residence on Fifth**: way/739910512: osm_levels 19.2 m vs lidar 24.1 m (Δ -4.9)
 - **Frick Fine Arts Building**: way/810149910: OSM building:levels gives 6.4 m but lidar shows 18.6 m (Δ -12.2); using lidar (levels likely counted from the uphill entrance)
 - **The Atrium**: way/855155659: osm_levels 25.6 m vs lidar 30.6 m (Δ -5.0)
@@ -601,6 +601,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Central Catholic High School: `models/central_catholic.glb` (hero `central_catholic`: {"iou": 0.962, "roofMedian": 0.151, "tris": 22270, "calls": 8, "kb": 594.6})
 - WQED: `models/wqed.glb` (hero `wqed`: {"iou": 0.9577, "roofMedian": 0.05, "tris": 15868, "calls": 7, "kb": 475.7})
 - Morewood Gardens: `models/morewood_gardens.glb` (hero `morewood_gardens`: {"iou": 0.8993, "roofMedian": 0.05, "tris": 33641, "calls": 9, "kb": 907.7, "iouWaiver": "lidar-only cells are Morewood E-Tower (separate hero way/1002531075 abutting the podium, ~85 cells), tree canopy (~177 rough cells plus ~75 single-return courtyard crowns at u 159-172 whose DSM top jumps 16-20 m cell to cell) and the service-yard trash compactor (~11 cells, a landscape prop); neighbour+tree-masked tolerant IoU 0.972 (independent review re-ran classify_cells), 0 model-only cells"})
+- Neville Apartments: `models/neville_apartments.glb` (hero `neville_apartments`: {"iou": 0.9381, "roofMedian": 0.043, "tris": 4903, "calls": 12, "kb": 183.3, "iouWaiver": "31 lidar-only cells, none part of the building (renders/review/audit.py): street-tree crowns over the N Neville St sidewalk (u -134..-133, z 13-16.3), the curb utility pole, wires and planting-bed tree W of the front (u -132.5..-129.6, z 8-10.1), a van parked in the S lot (u -111..-107, v 276-277, z 9.0) and the townhouse terrace N of the drive (v 303.5, z 8.5-10.0). 0 model-only cells."})
 - Fifth Neville Apartments: `models/fifth_neville.glb` (hero `fifth_neville`: {"iou": 0.9463, "roofMedian": 0.02, "tris": 13020, "calls": 6, "kb": 384.5, "iouWaiver": "64 lidar-only cells, none part of this building (grid G = world rotated 5.7 deg). The facade pass's 0.15 m brick skin and the entrance ramp took 8 of the massing pass's 72 (DSM edge smear off the S bar and the S face). The rest are the same things the massing pass found: a separate flat neighbour roof N of the E wing (v 305-306, flat returns at z 7.5 and 10.3, 5.7 m off the N face) and tree edges NE of it, the tree crown over the walk N of the E wing (z 7-12.4), street trees at the SE corner and E of the E wing (scatter z 7.9-15.9), and a small tree in the rear driveway (z 7.7-11.1). 0 model-only cells (src/iou_cells.py, src/_lidar_only.json)"})
 - Campus Design and Facility Development: `models/fifth_4721.glb` (hero `fifth_4721`: {"iou": 0.7995, "roofMedian": 0.08, "tris": 10730, "calls": 7, "kb": 307.4, "iouWaiver": "All 234 lidar-only cells are outside the walls (src/_lidar_only.json, src/iou_cells.py; review classification against the raw returns, renders/review/lidar_only.json): tree crowns (front lawn S of the portico, NW between the building and Fifth Neville, N of the rear), the clipped 2.5 m shrub strip along the W wall, an E-gap hedge, a ~2.7 m enclosure 4-7 m W of the W wall and 3 cells of the neighbour roof edge N of Fifth Neville (not this building), plus DSM smear; none lies inside the footprint; 0 model-only cells, roof median 0.08 m"})
 - Tepper School of Business: `models/tepper.glb` (hero `tepper`: {"iou": 0.9912, "roofMedian": 0.08, "tris": 31993, "calls": 17, "kb": 864.8})
