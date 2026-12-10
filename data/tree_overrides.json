@@ -2581,6 +2581,16 @@
    "id": "t4419",
    "heroClash": "crown-deep",
    "note": "hero clash with tech_house, kept: crown-deep (solid geometry 1.7 m into the 3.2 m crown, nearest 1.5 m from the trunk, at 3 m height). A real 10.5 m deciduous tree just E of the flat-roofed garage (the tech_house manifest notes the tree belt and canopy SE of the garage); its crown overhangs the garage roof at the 3 m roof line. Shrinking to clear would leave r 0.9 (< 1.5 minimum) and the manifest says not to delete real trees, so it is kept as is."
+  },
+  {
+   "id": "t1744",
+   "r": 6.4,
+   "note": "hero clash with roselawn_houses_28 (auto --fix): crown-graze: solid geometry 2.7 m into the 10.4 m crown (nearest 7.7 m from the trunk, at 5-7 m); crown shrunk"
+  },
+  {
+   "id": "t1796",
+   "r": 1.7,
+   "note": "hero clash with roselawn_houses_28 (auto --fix): crown-deep: solid geometry 2.3 m into the 4.7 m crown (nearest 2.4 m from the trunk, at 3-7 m); crown shrunk"
   }
  ]
 }

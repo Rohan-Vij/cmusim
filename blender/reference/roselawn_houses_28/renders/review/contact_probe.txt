@@ -1,0 +1,225 @@
+UP23 F_E_skin MAT_Concrete u 375.8 375.94 v -613.72 -612.72 z 24.87
+UP23 F_E_skin MAT_Concrete u 375.8 375.94 v -611.73 -610.72 z 24.87
+UP23 F_E_skin MAT_Concrete u 375.8 375.94 v -601.95 -600.95 z 24.87
+UP23 F_E_skin MAT_Concrete u 375.8 375.94 v -599.95 -598.95 z 24.87
+UP23 F_Porches MAT_Concrete u 375.8 379.04 v -617.34 -607.11 z 24.85
+UP23 F_Porches MAT_Concrete u 375.8 379.04 v -605.59 -595.31 z 24.85
+UP23 F_Porches MAT_Concrete u 365.25 366.45 v -613.98 -612.67 z 24.83
+UP23 F_Porches MAT_Concrete u 365.25 366.45 v -611.78 -610.47 z 24.83
+UP23 F_Porches MAT_Concrete u 365.25 366.45 v -602.2 -600.9 z 24.83
+UP23 F_Porches MAT_Concrete u 365.25 366.45 v -600.0 -598.7 z 24.83
+UP23 F_W_skin MAT_Concrete u 366.31 366.45 v -613.8 -612.85 z 24.87
+UP23 F_W_skin MAT_Concrete u 366.31 366.45 v -611.6 -610.65 z 24.87
+UP23 F_W_skin MAT_Concrete u 366.31 366.45 v -602.03 -601.07 z 24.87
+UP23 F_W_skin MAT_Concrete u 366.31 366.45 v -599.82 -598.87 z 24.87
+PDLOW F_Porch_detail (378.9, -616.9) 24.29 dem 24.5
+PDLOW F_Porch_detail (378.9, -616.6) 23.99 dem 24.51
+PDLOW F_Porch_detail (378.9, -616.3) 23.99 dem 24.52
+PDLOW F_Porch_detail (378.9, -616.8) 23.99 dem 24.5
+PDLOW F_Porch_detail (378.9, -616.0) 23.99 dem 24.52
+PDLOW F_Porch_detail (378.9, -616.5) 23.99 dem 24.51
+PDLOW F_Porch_detail (378.9, -615.7) 23.99 dem 24.53
+PDLOW F_Porch_detail (378.9, -616.2) 23.99 dem 24.52
+PDLOW F_Porch_detail (378.9, -615.4) 23.99 dem 24.53
+PDLOW F_Porch_detail (378.9, -615.9) 23.99 dem 24.53
+PDLOW F_Porch_detail (378.9, -615.1) 23.99 dem 24.52
+PDLOW F_Porch_detail (378.9, -615.6) 23.99 dem 24.53
+PDLOW F_Porch_detail (378.9, -614.8) 23.99 dem 24.52
+PDLOW F_Porch_detail (378.9, -615.3) 23.99 dem 24.52
+PDLOW F_Porch_detail (378.9, -614.5) 23.99 dem 24.51
+PDLOW F_Porch_detail (378.9, -615.0) 23.99 dem 24.52
+PDLOW F_Porch_detail (378.9, -614.4) 24.15 dem 24.51
+PDLOW F_Porch_detail (378.9, -614.7) 23.99 dem 24.51
+PDLOW F_Porch_detail (378.9, -614.0) 24.29 dem 24.49
+PDLOW F_Porch_detail (378.9, -613.7) 23.99 dem 24.48
+PDLOW F_Porch_detail (378.9, -613.6) 24.01 dem 24.48
+PDLOW F_Porch_detail (378.9, -613.9) 24.12 dem 24.49
+PDLOW F_Porch_detail (378.9, -613.4) 23.99 dem 24.47
+PDLOW F_Porch_detail (378.9, -613.3) 24.01 dem 24.47
+PDLOW F_Porch_detail (378.9, -613.8) 23.99 dem 24.49
+PDLOW F_Porch_detail (378.9, -613.1) 23.99 dem 24.47
+PDLOW F_Porch_detail (378.9, -613.0) 24.01 dem 24.47
+PDLOW F_Porch_detail (378.9, -613.5) 23.99 dem 24.48
+PDLOW F_Porch_detail (378.9, -612.8) 23.99 dem 24.46
+PDLOW F_Porch_detail (378.9, -612.7) 24.01 dem 24.46
+PDLOW F_Porch_detail (378.9, -613.2) 23.99 dem 24.47
+PDLOW F_Porch_detail (378.9, -612.5) 23.99 dem 24.45
+PDLOW F_Porch_detail (378.9, -612.4) 24.01 dem 24.45
+PDLOW F_Porch_detail (378.9, -612.9) 23.99 dem 24.46
+PDLOW F_Porch_detail (378.9, -612.6) 23.99 dem 24.46
+PDLOW F_Porch_detail (378.9, -612.0) 24.29 dem 24.44
+PDLOW F_Porch_detail (378.9, -611.7) 23.99 dem 24.43
+PDLOW F_Porch_detail (378.9, -611.4) 23.99 dem 24.41
+PDLOW F_Porch_detail (378.9, -611.8) 23.99 dem 24.43
+PDLOW F_Porch_detail (378.9, -611.1) 23.99 dem 24.41
+PDLOW F_Porch_detail (378.9, -611.5) 23.99 dem 24.42
+PDLOW F_Porch_detail (378.9, -610.8) 23.99 dem 24.41
+PDLOW F_Porch_detail (378.9, -611.2) 23.99 dem 24.41
+PDLOW F_Porch_detail (378.9, -610.5) 23.99 dem 24.4
+PDLOW F_Porch_detail (378.9, -610.9) 23.99 dem 24.41
+PDLOW F_Porch_detail (378.9, -610.6) 23.99 dem 24.41
+PDLOW F_Porch_detail (378.9, -610.1) 24.29 dem 24.39
+PDLOW F_Porch_detail (378.9, -609.8) 23.99 dem 24.38
+PDLOW F_Porch_detail (378.9, -609.7) 24.01 dem 24.38
+PDLOW F_Porch_detail (378.9, -610.0) 24.12 dem 24.39
+PDLOW F_Porch_detail (378.9, -609.5) 23.99 dem 24.37
+PDLOW F_Porch_detail (378.9, -609.4) 24.01 dem 24.36
+PDLOW F_Porch_detail (378.9, -609.9) 23.99 dem 24.39
+PDLOW F_Porch_detail (378.9, -609.2) 23.99 dem 24.35
+PDLOW F_Porch_detail (378.9, -609.1) 24.01 dem 24.35
+PDLOW F_Porch_detail (378.9, -609.6) 23.99 dem 24.37
+PDLOW F_Porch_detail (378.9, -608.9) 23.99 dem 24.34
+PDLOW F_Porch_detail (378.9, -608.8) 24.01 dem 24.34
+PDLOW F_Porch_detail (378.9, -609.3) 23.99 dem 24.36
+PDLOW F_Porch_detail (378.9, -608.6) 23.99 dem 24.34
+PDLOW F_Porch_detail (378.9, -608.5) 24.01 dem 24.33
+PDLOW F_Porch_detail (378.9, -609.0) 23.99 dem 24.35
+PDLOW F_Porch_detail (378.9, -608.3) 23.99 dem 24.32
+PDLOW F_Porch_detail (378.9, -608.2) 24.01 dem 24.32
+PDLOW F_Porch_detail (378.9, -608.7) 23.99 dem 24.34
+PDLOW F_Porch_detail (378.9, -608.0) 23.99 dem 24.31
+PDLOW F_Porch_detail (378.9, -607.9) 24.01 dem 24.31
+PDLOW F_Porch_detail (378.9, -608.4) 23.99 dem 24.33
+PDLOW F_Porch_detail (378.9, -607.7) 23.99 dem 24.3
+PDLOW F_Porch_detail (378.9, -607.6) 24.01 dem 24.3
+PDLOW F_Porch_detail (378.9, -608.1) 23.99 dem 24.31
+PDLOW F_Porch_detail (378.9, -607.5) 24.15 dem 24.3
+PDLOW F_Porch_detail (378.9, -607.8) 23.99 dem 24.31
+PDLOW F_Porch_detail (378.9, -605.2) 24.29 dem 24.35
+PDLOW F_Porch_detail (378.9, -604.9) 23.99 dem 24.33
+PDLOW F_Porch_detail (378.9, -604.6) 23.99 dem 24.31
+PDLOW F_Porch_detail (378.9, -605.0) 23.99 dem 24.35
+PDLOW F_Porch_detail (378.9, -604.3) 23.99 dem 24.26
+PDLOW F_Porch_detail (378.9, -604.7) 23.99 dem 24.32
+PDLOW F_Porch_detail (378.9, -604.0) 23.99 dem 24.22
+PDLOW F_Porch_detail (378.9, -604.4) 23.99 dem 24.28
+PDLOW F_Porch_detail (378.9, -603.7) 23.99 dem 24.19
+PDLOW F_Porch_detail (378.9, -604.1) 23.99 dem 24.24
+PDLOW F_Porch_detail (378.9, -603.4) 23.99 dem 24.15
+PDLOW F_Porch_detail (378.9, -603.8) 23.99 dem 24.2
+PDLOW F_Porch_detail (378.9, -603.1) 23.99 dem 24.12
+PDLOW F_Porch_detail (378.9, -603.5) 23.99 dem 24.17
+PDLOW F_Porch_detail (378.9, -602.8) 23.99 dem 24.09
+PDLOW F_Porch_detail (378.9, -603.2) 23.99 dem 24.13
+PDLOW F_Porch_detail (378.9, -602.6) 24.13 dem 24.08
+PDLOW F_Porch_detail (378.9, -602.9) 23.99 dem 24.1
+PDLOW F_Porch_detail (378.9, -602.2) 24.29 dem 24.06
+PDLOW F_Porch_detail (378.9, -601.9) 23.99 dem 24.06
+PDLOW F_Porch_detail (378.9, -601.6) 23.99 dem 24.05
+PDLOW F_Porch_detail (378.9, -602.0) 23.99 dem 24.06
+PDLOW F_Porch_detail (378.9, -601.3) 23.99 dem 24.04
+PDLOW F_Porch_detail (378.9, -601.7) 23.99 dem 24.05
+PDLOW F_Porch_detail (378.9, -601.0) 23.99 dem 24.04
+PDLOW F_Porch_detail (378.9, -601.4) 23.99 dem 24.05
+PDLOW F_Porch_detail (378.9, -600.7) 23.99 dem 24.04
+PDLOW F_Porch_detail (378.9, -601.1) 23.99 dem 24.04
+PDLOW F_Porch_detail (378.9, -600.8) 23.99 dem 24.04
+PDLOW F_Porch_detail (378.9, -600.2) 24.29 dem 24.05
+PDLOW F_Porch_detail (378.9, -599.9) 23.99 dem 24.05
+PDLOW F_Porch_detail (378.9, -599.6) 23.99 dem 24.04
+PDLOW F_Porch_detail (378.9, -600.0) 23.99 dem 24.05
+PDLOW F_Porch_detail (378.9, -600.1) 24.01 dem 24.05
+PDLOW F_Porch_detail (378.9, -599.3) 23.99 dem 24.03
+PDLOW F_Porch_detail (378.9, -599.7) 23.99 dem 24.05
+PDLOW F_Porch_detail (378.9, -599.8) 24.01 dem 24.04
+PDLOW F_Porch_detail (378.9, -599.0) 23.99 dem 24.01
+PDLOW F_Porch_detail (378.9, -599.4) 23.99 dem 24.04
+PDLOW F_Porch_detail (378.9, -599.5) 24.01 dem 24.04
+PDLOW F_Porch_detail (378.9, -598.7) 23.99 dem 23.99
+PDLOW F_Porch_detail (378.9, -599.1) 23.99 dem 24.02
+PDLOW F_Porch_detail (378.9, -599.2) 24.01 dem 24.02
+PDLOW F_Porch_detail (378.9, -598.8) 23.99 dem 24.0
+PDLOW F_Porch_detail (378.9, -598.9) 24.01 dem 24.0
+PDLOW F_Porch_detail (378.9, -598.3) 24.29 dem 23.94
+PDLOW F_Porch_detail (378.9, -598.0) 23.99 dem 23.88
+PDLOW F_Porch_detail (378.9, -597.7) 23.99 dem 23.82
+PDLOW F_Porch_detail (378.9, -598.1) 23.99 dem 23.9
+PDLOW F_Porch_detail (378.9, -597.4) 23.99 dem 23.78
+PDLOW F_Porch_detail (378.9, -597.8) 23.99 dem 23.84
+PDLOW F_Porch_detail (378.9, -597.1) 23.99 dem 23.74
+PDLOW F_Porch_detail (378.9, -597.5) 23.99 dem 23.8
+PDLOW F_Porch_detail (378.9, -596.8) 23.99 dem 23.7
+PDLOW F_Porch_detail (378.9, -597.2) 23.99 dem 23.77
+PDLOW F_Porch_detail (378.9, -596.5) 23.99 dem 23.64
+PDLOW F_Porch_detail (378.9, -596.9) 23.99 dem 23.72
+PDLOW F_Porch_detail (378.9, -596.2) 23.99 dem 23.58
+PDLOW F_Porch_detail (378.9, -596.6) 23.99 dem 23.68
+PDLOW F_Porch_detail (378.9, -595.9) 23.99 dem 23.52
+PDLOW F_Porch_detail (378.9, -596.3) 23.99 dem 23.61
+PDLOW F_Porch_detail (378.9, -595.7) 24.13 dem 23.48
+PDLOW F_Porch_detail (378.9, -596.0) 23.99 dem 23.55
+PDLOW F_Porch_detail (385.2, -599.8) 24.22 dem 23.0
+PDLOW F_Porch_detail (385.2, -599.7) 24.18 dem 22.99
+PDLOW F_Porch_detail (381.4, -599.8) 24.12 dem 23.94
+PDLOW F_Porch_detail (381.5, -599.8) 24.12 dem 23.93
+PDLOW F_Porch_detail (381.5, -599.7) 24.12 dem 23.93
+PDLOW F_Porch_detail (383.3, -599.8) 23.63 dem 23.4
+PDLOW F_Porch_detail (383.3, -599.7) 23.63 dem 23.38
+PDLOW F_Porch_detail (385.1, -599.8) 23.3 dem 23.0
+PDLOW F_Porch_detail (385.1, -599.7) 23.3 dem 23.0
+BOT MAT_BrickRed c 377.35 -612.22 z 23.97 dem 24.29 24.7 gap -0.32
+BOT MAT_BrickRed c 378.95 -617.12 z 23.97 dem 24.49 24.5 gap -0.52
+BOT MAT_BrickRed c 378.95 -614.18 z 23.97 dem 24.49 24.51 gap -0.52
+BOT MAT_BrickRed c 378.95 -612.23 z 23.97 dem 24.44 24.45 gap -0.47
+BOT MAT_BrickRed c 378.95 -610.27 z 23.97 dem 24.39 24.4 gap -0.42
+BOT MAT_BrickRed c 378.95 -607.33 z 23.97 dem 24.29 24.31 gap -0.32
+BOT MAT_Concrete c 377.42 -612.22 z 24.75 dem 24.3 24.71 gap 0.45
+BOT MAT_Stucco c 378.8 -617.16 z 24.85 dem 24.49 24.51 gap 0.36
+BOT MAT_Stucco c 378.8 -612.22 z 24.85 dem 24.44 24.45 gap 0.41
+BOT MAT_Stucco c 378.8 -607.29 z 24.85 dem 24.28 24.3 gap 0.57
+BOT MAT_Stucco c 378.8 -614.17 z 24.85 dem 24.5 24.5 gap 0.35
+BOT MAT_Stucco c 378.8 -610.27 z 24.85 dem 24.38 24.4 gap 0.47
+BOT MAT_Stucco c 378.8 -612.22 z 27.55 dem 24.29 24.51 gap 3.27
+BOT MAT_Stucco c 378.8 -615.65 z 25.69 dem 24.49 24.5 gap 1.2
+BOT MAT_Stucco c 378.8 -608.8 z 25.69 dem 24.28 24.39 gap 1.41
+BOT MAT_Stucco c 377.3 -617.16 z 25.69 dem 24.5 24.67 gap 1.19
+BOT MAT_Stucco c 377.3 -607.29 z 25.69 dem 24.28 24.3 gap 1.41
+BOT MAT_Concrete c 380.41 -612.22 z 24.13 dem 24.43 24.5 gap -0.3
+BOT MAT_BrickRed c 377.35 -600.45 z 22.65 dem 22.96 24.36 gap -0.31
+BOT MAT_BrickRed c 378.95 -605.37 z 22.65 dem 24.35 24.37 gap -1.7
+BOT MAT_BrickRed c 378.95 -602.4 z 22.65 dem 24.06 24.08 gap -1.41
+BOT MAT_BrickRed c 378.95 -600.45 z 22.65 dem 24.04 24.05 gap -1.39
+BOT MAT_BrickRed c 378.95 -598.5 z 22.65 dem 23.93 24.0 gap -1.27
+BOT MAT_BrickRed c 378.95 -595.53 z 22.65 dem 23.33 23.51 gap -0.68
+BOT MAT_Concrete c 377.42 -600.45 z 24.75 dem 22.95 24.37 gap 1.8
+BOT MAT_Stucco c 378.8 -605.41 z 24.85 dem 24.34 24.37 gap 0.51
+BOT MAT_Stucco c 378.8 -600.45 z 24.85 dem 24.04 24.04 gap 0.81
+BOT MAT_Stucco c 378.8 -595.49 z 24.85 dem 23.32 23.46 gap 1.53
+BOT MAT_Stucco c 378.8 -602.4 z 24.85 dem 24.06 24.08 gap 0.79
+BOT MAT_Stucco c 378.8 -598.5 z 24.85 dem 23.92 23.98 gap 0.93
+BOT MAT_Stucco c 378.8 -600.45 z 27.55 dem 23.32 24.37 gap 4.23
+BOT MAT_Stucco c 378.8 -603.89 z 25.69 dem 24.08 24.35 gap 1.61
+BOT MAT_Stucco c 378.8 -597.01 z 25.69 dem 23.41 23.94 gap 2.28
+BOT MAT_Stucco c 377.3 -605.41 z 25.69 dem 24.23 24.36 gap 1.46
+BOT MAT_Stucco c 377.3 -595.49 z 25.69 dem 22.98 23.37 gap 2.71
+BOT MAT_Concrete c 380.7 -600.45 z 23.6 dem 23.9 24.09 gap -0.3
+BOT MAT_Concrete c 365.85 -613.33 z 24.14 dem 24.44 24.68 gap -0.3
+BOT MAT_Concrete c 365.85 -611.12 z 24.15 dem 24.45 24.54 gap -0.3
+BOT MAT_Concrete c 365.85 -601.55 z 23.82 dem 24.12 24.28 gap -0.3
+BOT MAT_Concrete c 365.85 -599.35 z 23.73 dem 24.03 24.14 gap -0.3
+TREAD c 377.42 -612.23 z 24.85 dem 24.46 rel 0.39 area 33.15
+TREAD c 379.14 -612.23 z 24.68 dem 24.45 rel 0.24 area 1.04
+TREAD c 380.42 -612.22 z 24.52 dem 24.46 rel 0.05 area 4.09
+TREAD c 383.38 -612.22 z 24.41 dem 24.35 rel 0.05 area 5.49
+TREAD c 377.42 -600.45 z 24.85 dem 24.05 rel 0.8 area 33.31
+TREAD c 379.14 -600.45 z 24.67 dem 24.05 rel 0.62 area 1.04
+TREAD c 379.42 -600.45 z 24.49 dem 24.06 rel 0.42 area 1.04
+TREAD c 379.7 -600.45 z 24.3 dem 24.08 rel 0.22 area 1.04
+TREAD c 380.69 -600.45 z 24.12 dem 24.07 rel 0.05 area 3.08
+TREAD c 381.92 -600.45 z 23.96 dem 23.86 rel 0.1 area 1.1
+TREAD c 382.65 -600.45 z 23.79 dem 23.65 rel 0.14 area 1.09
+TREAD c 383.38 -600.45 z 23.63 dem 23.43 rel 0.2 area 1.1
+TREAD c 384.11 -600.45 z 23.46 dem 23.24 rel 0.22 area 1.1
+TREAD c 384.84 -600.45 z 23.3 dem 23.1 rel 0.2 area 1.1
+TREAD c 365.85 -613.33 z 24.83 dem 24.51 rel 0.32 area 1.56
+TREAD c 365.11 -613.32 z 24.69 dem 24.47 rel 0.22 area 0.31
+TREAD c 365.85 -611.13 z 24.83 dem 24.5 rel 0.33 area 1.56
+TREAD c 365.11 -611.13 z 24.64 dem 24.46 rel 0.18 area 0.31
+TREAD c 365.85 -601.55 z 24.83 dem 24.19 rel 0.64 area 1.56
+TREAD c 365.11 -601.55 z 24.66 dem 24.15 rel 0.51 area 0.31
+TREAD c 364.83 -601.55 z 24.49 dem 24.13 rel 0.36 area 0.31
+TREAD c 364.55 -601.55 z 24.32 dem 24.13 rel 0.19 area 0.31
+TREAD c 365.85 -599.35 z 24.83 dem 24.1 rel 0.73 area 1.56
+TREAD c 365.11 -599.35 z 24.64 dem 24.07 rel 0.57 area 0.31
+TREAD c 364.83 -599.35 z 24.45 dem 24.06 rel 0.39 area 0.31
+TREAD c 364.55 -599.35 z 24.26 dem 24.05 rel 0.21 area 0.31

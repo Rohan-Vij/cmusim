@@ -1,0 +1,170 @@
+{
+ "cells_compared": 159,
+ "roof_residual_median_abs": 0.041,
+ "roof_residual_p95_abs": 0.145,
+ "roof_bias_median": -0.041,
+ "iou_lidar": 0.5527,
+ "iou_osm": 0.7379,
+ "iou_lidar_tolerant": 0.6677,
+ "cells_lidar_only_beyond_1m": 205,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   601.0,
+   -341.0
+  ],
+  [
+   604.0,
+   -340.0
+  ],
+  [
+   607.0,
+   -340.0
+  ],
+  [
+   610.0,
+   -341.0
+  ],
+  [
+   612.0,
+   -369.0
+  ],
+  [
+   613.0,
+   -336.0
+  ],
+  [
+   615.0,
+   -369.0
+  ],
+  [
+   618.0,
+   -339.0
+  ],
+  [
+   621.0,
+   -371.0
+  ],
+  [
+   624.0,
+   -369.0
+  ],
+  [
+   627.0,
+   -353.0
+  ],
+  [
+   629.0,
+   -358.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 33.27,
+ "dsm_max_in_footprint": 36.96,
+ "worst_cells": [
+  [
+   614.0,
+   -357.0,
+   32.04,
+   32.62
+  ],
+  [
+   614.0,
+   -356.0,
+   32.08,
+   32.46
+  ],
+  [
+   618.0,
+   -355.0,
+   32.06,
+   32.42
+  ],
+  [
+   618.0,
+   -354.0,
+   32.03,
+   32.34
+  ],
+  [
+   612.0,
+   -345.0,
+   32.1,
+   32.32
+  ],
+  [
+   610.0,
+   -346.0,
+   32.16,
+   32.32
+  ],
+  [
+   616.0,
+   -362.0,
+   32.0,
+   32.15
+  ],
+  [
+   609.0,
+   -350.0,
+   31.97,
+   32.12
+  ],
+  [
+   613.0,
+   -357.0,
+   31.99,
+   32.13
+  ],
+  [
+   617.0,
+   -365.0,
+   31.97,
+   32.09
+  ],
+  [
+   611.0,
+   -352.0,
+   32.03,
+   32.15
+  ],
+  [
+   618.0,
+   -353.0,
+   32.0,
+   32.11
+  ],
+  [
+   613.0,
+   -356.0,
+   32.02,
+   32.12
+  ],
+  [
+   611.0,
+   -351.0,
+   32.06,
+   32.16
+  ],
+  [
+   616.0,
+   -361.0,
+   32.03,
+   32.13
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\roselawn_houses_28\\ref.json",
+ "iou_waiver": "All 214 lidar-only cells are outside this row (src/iou_cells.py reproduces 0.6532 exactly): 85 are 10 Roselawn's roof and porch across the 1.6 m gap N of this row, inside the 6 m AOI; 108 multi-return tree crowns (the big trees over the S end and SW corner, front-lawn trees); 9 smooth high canopy (z 36-47) beyond the S eave; 6 crown edges at z 30-31 behind the SW corner and 2 m in front of the S porch; 5 low shrub / landing cells; 1 Margaret Morrison Apartments E-edge cell. Model-only beyond 1 m = 0; roof residual median 0.04 m. Facade pass: 205 lidar-only cells remain; the porch steps, front walks, bank flight and back stoops now cover 9 of the 214 (all of them low / landing / front-lawn cells), the rest are unchanged.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6677 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "roselawn_houses_28",
+ "command": "verify"
+}

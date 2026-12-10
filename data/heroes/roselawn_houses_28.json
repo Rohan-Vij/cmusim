@@ -1,0 +1,50 @@
+{
+  "slug": "roselawn_houses_28",
+  "osm": "way/27591593",
+  "name": "Roselawn Houses (28 Roselawn Terrace)",
+  "model": "models/roselawn_houses_28.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.9
+  },
+  "viewpoints": [
+    {
+      "name": "roselawn-terrace-front",
+      "x": 633.3,
+      "y": -345.8,
+      "heading": 241,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "n-porch-pano-spot",
+      "x": 627.0,
+      "y": -343.3,
+      "heading": 245,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "se-s-end-s-porch",
+      "x": 641.0,
+      "y": -366.2,
+      "heading": 286,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6677,
+    "roofMedian": 0.041,
+    "tris": 8186,
+    "calls": 8,
+    "kb": 278.6,
+    "iouWaiver": "All 214 lidar-only cells are outside this row (src/iou_cells.py reproduces 0.6532 exactly): 85 are 10 Roselawn's roof and porch across the 1.6 m gap N of this row, inside the 6 m AOI; 108 multi-return tree crowns (the big trees over the S end and SW corner, front-lawn trees); 9 smooth high canopy (z 36-47) beyond the S eave; 6 crown edges at z 30-31 behind the SW corner and 2 m in front of the S porch; 5 low shrub / landing cells; 1 Margaret Morrison Apartments E-edge cell. Model-only beyond 1 m = 0; roof residual median 0.04 m. Facade pass: 205 lidar-only cells remain; the porch steps, front walks, bank flight and back stoops now cover 9 of the 214 (all of them low / landing / front-lawn cells), the rest are unchanged."
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/roselawn.html",
+    "https://www.cmu.edu/conferences/accommodations/portfolio/roselawn-houses.html",
+    "https://www.quad3.com/carnegie-mellon-university-roselawn-terrace-student-housing.php"
+  ],
+  "note": "Roselawn Houses, the W row at 28 Roselawn Terrace (CMU housing, 1915), the same design as 10 / 11 Roselawn: four two-storey townhouses, red-brick base and outer porch ends, cream stucco upper floor and cream ground floor round the entrances, hipped shingle roof skirt round a flat white membrane deck with four vents, a small front gable over the S pair and a back gable, a raised eave over the N pair's framed upper windows, brick chimneys and party-wall flues. Two shared front porches on the E (street) front: cream square posts and X-lattice rails, cream glazed doors and white panels, a 4-riser flight split by pipe rails, diagonal lattice skirts between brick piers, and a second flight down the bank to the street. Walls, roof skirt, deck, gables and porch roofs are fitted on the 2024 lidar (roof median 0.04 m); the E front colours and layout follow the 2019 Street View pano '12 Roselawn Terrace' (backlit; the dark-green trim is carried over from 10 / 11 Roselawn), the deck and vents the top-down view. First floor / porch deck 24.85 (+/- 0.1) from the pano's riser count and door proportions. The street flight is spread over the bank because the 1 m DEM can't place the pano's short steep flight. ASSUMED (no imagery): the W back (doors, stoops, windows), the N-end windows, the S end, and the S porch's upper floor (behind a tree in the only pano). No sign: no lettering seen. IoU waived: every lidar-only cell is 10 Roselawn across the 1.6 m N gap, tree crowns or shrubs. At integrate: run pipeline/tree_hero_clash.py --hero roselawn_houses_28 (the big trees over the S end and SW corner, front-lawn trees), then build_landscape.py."
+}

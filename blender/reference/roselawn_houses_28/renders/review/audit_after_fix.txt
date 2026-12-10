@@ -1,0 +1,83 @@
+00:02.750  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\roselawn_houses_28.blend"
+NOBJ 22
+MAT MAT_BrickRed users 11 cull True (0.42, 0.18, 0.13, 1.0)
+MAT MAT_Concrete users 6 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_Glass users 5 cull False (0.11, 0.14, 0.15, 1.0)
+MAT MAT_RoofMembrane users 1 cull True (0.82, 0.82, 0.8, 1.0)
+MAT MAT_RoofShingle users 4 cull True (0.22, 0.23, 0.24, 1.0)
+MAT MAT_Soffit users 9 cull True (0.3, 0.33, 0.3, 1.0)
+MAT MAT_Stucco users 8 cull True (0.8, 0.77, 0.68, 1.0)
+MAT MAT_WindowFrameGreen users 10 cull True (0.1, 0.22, 0.17, 1.0)
+OBJ F_E_skin ROSELAWN_HOUSES_28_FACADE_E 518 u 375.8 376.18 v -618.8 -594.02 z 22.37 30.33 bot-dem -2.87 -0.25 collide None text None MAT_BrickRed,MAT_Concrete,MAT_Glass,MAT_Stucco,MAT_WindowFrameGreen
+OBJ F_N_skin ROSELAWN_HOUSES_28_FACADE_N 106 u 366.35 375.9 v -594.11 -593.78 z 21.97 30.5 bot-dem -0.76 -0.65 collide None text None MAT_BrickRed,MAT_Glass,MAT_Stucco,MAT_WindowFrameGreen
+OBJ F_S_skin ROSELAWN_HOUSES_28_FACADE_S 38 u 366.35 375.9 v -618.86 -618.71 z 24.85 30.5 bot-dem -1.15 -0.39 collide None text None MAT_BrickRed,MAT_Glass,MAT_Stucco,MAT_WindowFrameGreen
+OBJ F_W_skin ROSELAWN_HOUSES_28_FACADE_W 568 u 366.29 366.45 v -618.8 -594.02 z 22.37 30.5 bot-dem -3.63 -0.36 collide None text None MAT_BrickRed,MAT_Concrete,MAT_Glass,MAT_Stucco,MAT_WindowFrameGreen
+OBJ M_Body_Ground ROSELAWN_HOUSES_28_MASSING 12 u 366.45 375.8 v -618.7 -594.12 z 21.93 28.15 bot-dem -4.03 -0.72 collide None text None MAT_BrickRed
+OBJ M_Body_Upper ROSELAWN_HOUSES_28_MASSING 12 u 366.45 375.8 v -618.7 -594.12 z 28.15 30.49 bot-dem 2.19 5.5 collide None text None MAT_Stucco
+OBJ M_Breast_N ROSELAWN_HOUSES_28_MASSING 12 u 367.35 369.85 v -594.12 -593.84 z 21.93 30.47 bot-dem -1.11 -0.89 collide None text None MAT_BrickRed
+OBJ M_Roof ROSELAWN_HOUSES_28_MASSING 24 u 365.65 376.95 v -619.35 -593.55 z 30.3 32.2 bot-dem 4.74 7.89 collide None text None MAT_RoofMembrane,MAT_RoofShingle,MAT_Soffit
+OBJ M_Porch_S ROSELAWN_HOUSES_28_MASSING 12 u 375.8 379.05 v -617.3 -607.15 z 27.68 28.48 bot-dem 3.19 3.37 collide None text None MAT_RoofShingle,MAT_Soffit
+OBJ M_Porch_N ROSELAWN_HOUSES_28_MASSING 12 u 375.8 379.05 v -605.55 -595.35 z 27.68 28.48 bot-dem 3.31 4.34 collide None text None MAT_RoofShingle,MAT_Soffit
+OBJ M_Chimney_N ROSELAWN_HOUSES_28_MASSING 12 u 372.85 373.9 v -594.8 -594.12 z 30.3 33.0 bot-dem 7.22 7.49 collide None text None MAT_BrickRed
+OBJ M_Chimney_S ROSELAWN_HOUSES_28_MASSING 12 u 372.95 373.9 v -618.7 -618.05 z 30.3 32.5 bot-dem 4.73 5.1 collide None text None MAT_BrickRed
+OBJ M_Flue_1 ROSELAWN_HOUSES_28_MASSING 12 u 368.45 369.1 v -606.7 -606.05 z 30.3 33.05 bot-dem 5.92 5.98 collide None text None MAT_BrickRed
+OBJ M_Flue_2 ROSELAWN_HOUSES_28_MASSING 12 u 372.95 373.6 v -606.75 -606.1 z 30.3 32.65 bot-dem 5.98 6.02 collide None text None MAT_BrickRed
+OBJ F_Porches ROSELAWN_HOUSES_28_PORCHES 600 u 364.41 385.2 v -617.34 -595.31 z 22.65 27.77 bot-dem -1.71 -0.31 collide None text None MAT_BrickRed,MAT_Concrete,MAT_Soffit,MAT_Stucco
+OBJ F_Roof_gable_caps ROSELAWN_HOUSES_28_ROOFS 74 u 365.57 377.03 v -618.75 -594.07 z 30.48 33.09 bot-dem 5.94 6.58 collide None text None MAT_Concrete,MAT_RoofShingle,MAT_Soffit
+OBJ F_E_detail ROSELAWN_HOUSES_28_TRIM_DETAIL 1618 u 375.81 376.12 v -616.95 -595.73 z 22.62 30.32 bot-dem -1.67 -1.66 collide 0 text None MAT_Concrete,MAT_Soffit,MAT_Stucco,MAT_WindowFrameGreen
+OBJ F_W_detail ROSELAWN_HOUSES_28_TRIM_DETAIL 1812 u 366.21 366.44 v -617.4 -595.28 z 22.62 30.49 bot-dem -1.87 -1.72 collide 0 text None MAT_Concrete,MAT_Glass,MAT_Soffit,MAT_WindowFrameGreen
+OBJ F_N_detail ROSELAWN_HOUSES_28_TRIM_DETAIL 210 u 371.01 375.1 v -594.11 -593.97 z 25.7 30.16 bot-dem 2.82 2.9 collide 0 text None MAT_WindowFrameGreen
+OBJ F_S_detail ROSELAWN_HOUSES_28_TRIM_DETAIL 70 u 370.66 371.6 v -618.85 -618.71 z 28.95 30.16 bot-dem 3.01 3.15 collide 0 text None MAT_WindowFrameGreen
+OBJ F_Porch_detail ROSELAWN_HOUSES_28_TRIM_DETAIL 2166 u 375.9 385.2 v -617.33 -595.32 z 23.3 27.89 bot-dem 0.3 0.3 collide 0 text None MAT_Soffit,MAT_Stucco,MAT_WindowFrameGreen
+OBJ F_Roof_detail ROSELAWN_HOUSES_28_TRIM_DETAIL 274 u 365.48 377.12 v -619.52 -593.38 z 30.28 33.27 bot-dem 4.7 7.89 collide 0 text None MAT_Soffit,MAT_WindowFrameGreen
+MASS M_Body_Ground nonmanifold 0 vol 1429.5 faces 6
+MASS M_Body_Upper nonmanifold 0 vol 517.8 faces 6
+MASS M_Breast_N nonmanifold 0 vol 6.0 faces 6
+MASS M_Roof nonmanifold 0 vol 394.1 faces 15
+MASS M_Porch_S nonmanifold 0 vol 6.6 faces 6
+MASS M_Porch_N nonmanifold 0 vol 6.6 faces 6
+MASS M_Chimney_N nonmanifold 0 vol 1.9 faces 6
+MASS M_Chimney_S nonmanifold 0 vol 1.4 faces 6
+MASS M_Flue_1 nonmanifold 0 vol 1.2 faces 6
+MASS M_Flue_2 nonmanifold 0 vol 1.0 faces 6
+COPLANAR 2 ('F_E_skin', 'MAT_WindowFrameGreen', 'F_E_skin', 'MAT_Stucco') (0.06, 0.03, (375.96, -601.35), 28.63, (0.88, 0.48, 0.0))
+COPLANAR 2 ('F_E_skin', 'MAT_WindowFrameGreen', 'F_W_skin', 'MAT_WindowFrameGreen') (17.21, 3.47, (375.92, -606.41), 28.21, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Body_Ground', 'MAT_BrickRed', 'M_Breast_N', 'MAT_BrickRed') (1.44, 2.33, (371.12, -606.41), 21.93, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Body_Upper', 'MAT_Stucco', 'M_Breast_N', 'MAT_BrickRed') (1.44, 2.33, (371.12, -606.41), 30.4, (0.02, 0.01, 1.0))
+COPLANAR 1 ('M_Porch_S', 'MAT_RoofShingle', 'M_Porch_N', 'MAT_RoofShingle') (0.2, 2.12, (377.43, -612.23), 28.18, (0.16, 0.09, 0.98))
+COPLANAR 1 ('M_Porch_S', 'MAT_Soffit', 'M_Porch_N', 'MAT_Soffit') (0.2, 2.12, (377.43, -612.23), 27.98, (-0.16, -0.09, -0.98))
+COPLANAR 1 ('F_N_skin', 'MAT_WindowFrameGreen', 'F_N_skin', 'MAT_BrickRed') (1.31, 2.32, (371.13, -594.0), 28.05, (0.0, 0.0, -1.0))
+COV model 342 lidar 616 only_lidar 205
+LIDARONLY 126 multi-return(tree) ring
+LIDARONLY 50 neighbour:Roselawn Houses (10 Roselawn Terrace) ring
+LIDARONLY 15 solid>4m ring
+LIDARONLY 9 low<4m ring
+LIDARONLY 3 high>14m(crown) ring
+LIDARONLY 2 nopoints(dsm only) ring
+LO low<4m False 364.9 -586.8 25.97 22.13 3.84 4 0.37 None
+LO low<4m False 364.9 -589.0 26.12 22.19 3.93 1 0.0 None
+LO solid>4m False 365.3 -588.1 28.12 22.16 5.96 5 0.22 None
+LO low<4m False 364.8 -591.2 26.21 22.32 3.89 2 0.09 None
+LO solid>4m False 365.3 -590.4 28.2 22.28 5.92 3 0.17 None
+LO solid>4m False 365.7 -591.7 28.46 22.31 6.15 12 0.14 None
+LO solid>4m False 360.3 -616.1 35.66 25.12 10.54 2 0.98 None
+LO low<4m False 363.7 -610.0 27.34 24.46 2.88 4 0.09 None
+LO solid>4m False 361.7 -615.7 30.67 24.89 5.78 1 0.0 None
+LO solid>4m False 377.5 -586.8 26.26 22.08 4.18 18 0.18 None
+LO solid>4m False 362.6 -616.2 30.61 25.09 5.52 4 0.26 None
+LO solid>4m False 376.9 -589.9 29.05 22.08 6.97 23 0.25 None
+LO solid>4m False 377.9 -588.1 27.34 22.1 5.24 19 0.22 None
+LO low<4m False 378.4 -587.2 25.64 22.04 3.6 18 0.28 None
+LO solid>4m False 363.5 -616.7 30.4 25.28 5.12 1 0.0 None
+LO solid>4m False 376.8 -592.1 26.26 22.12 4.14 1 0.0 None
+LO solid>4m False 378.3 -589.5 27.52 22.12 5.4 21 0.21 None
+LO low<4m False 378.8 -588.6 25.78 22.09 3.69 15 0.23 None
+LO solid>4m False 380.0 -592.7 26.82 22.15 4.67 2 0.21 None
+LO low<4m False 382.0 -599.4 27.67 23.79 3.88 3 0.86 None
+LO low<4m False 382.3 -603.0 26.72 23.93 2.79 10 0.96 None
+LO solid>4m False 381.6 -610.6 30.03 24.43 5.6 15 1.13 None
+LO low<4m False 380.9 -616.0 27.8 24.55 3.25 2 0.41 None
+LO solid>4m False 381.4 -615.1 30.88 24.58 6.3 6 1.03 None
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

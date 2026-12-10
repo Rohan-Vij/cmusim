@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\roselawn_houses_28.raw.glb",
+ "objects": 22,
+ "triangles": 8186,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_ROSELAWN_HOUSES_28": {
+   "name": "SHADOW_ROSELAWN_HOUSES_28",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 10,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 130,
+   "usedObjects": 10,
+   "boxedObjects": 0,
+   "tris": 130,
+   "ok": true
+  },
+  "COLLIDER_ROSELAWN_HOUSES_28": {
+   "name": "COLLIDER_ROSELAWN_HOUSES_28",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 22,
+   "usedObjects": 22,
+   "boxedObjects": 0,
+   "parts": 770,
+   "reliefParts": 462,
+   "droppedFaces": 1508,
+   "trisAfterRelief": 5023,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5023,
+   "tris": 5023,
+   "ok": true
+  }
+ },
+ "kb": 930.7,
+ "ok": true,
+ "slug": "roselawn_houses_28",
+ "command": "export"
+}

@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\roselawn_houses_28.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\roselawn_houses_28.glb",
+ "inputKb": 930.7,
+ "kb": 278.6,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 8186,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_RoofMembrane",
+  "MAT_RoofShingle",
+  "MAT_Soffit",
+  "MAT_Stucco",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 22,
+  "meshes": 22,
+  "primitives": 54,
+  "tris": 8186,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_ROSELAWN_HOUSES_28": {
+   "role": "collider",
+   "tris": 5023,
+   "primitives": 1
+  },
+  "SHADOW_ROSELAWN_HOUSES_28": {
+   "role": "shadow",
+   "tris": 130,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 496,
+  "punched": 3636
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 8186,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 8186,
+   "was": 8186,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ROSELAWN_HOUSES_28",
+   "value": 130,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ROSELAWN_HOUSES_28",
+   "value": 5023,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
