@@ -1,0 +1,50 @@
+{
+  "slug": "devonshire_1008",
+  "osm": "way/544174649",
+  "name": "1008 Devonshire Road",
+  "model": "models/devonshire_1008.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 138.5,
+      "y": 216.2,
+      "heading": 268,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk head-on (the Sep 2023 Street View spot): the brick S gable bay with the 3-light picture window and board-clad gable, the hipped brick entry vestibule with the coral-red door, '1008' plaque, sconces, stone landing and black rails, and the wood-clad N block with its ribbon window, trapezoid clerestory and rust-red garage door"
+    },
+    {
+      "name": "devonshire-ne",
+      "x": 137.0,
+      "y": 225.5,
+      "heading": 235,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1004: the NE corner, the shed roof rising to the flush high N wall with the wide two-light stair window and the small window under it, the vestibule's N hip and the driveway down to the garage"
+    },
+    {
+      "name": "devonshire-se",
+      "x": 138.0,
+      "y": 206.6,
+      "heading": 305,
+      "pitch": 12,
+      "alt": 0,
+      "note": "in front of 1016: the front gable with its apex vent and the exterior S chimney stack (the S wall itself is behind the big conifer)"
+    }
+  ],
+  "metrics": {
+    "iou": 0.474,
+    "roofMedian": 0.209,
+    "tris": 3246,
+    "calls": 7,
+    "kb": 95.1,
+    "iouWaiver": "tree canopy (conifer SE, trees S and over the NW corner, WQED lot row), hedge and shrubs, 9 cells of 1016; 0 model-only cells, raw-point roof median 0.019 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174649",
+    "USGS 3DEP 2024 PA lidar via blender/reference/devonshire_1008/ref.json: S gable planes (28 deg), N shed roof (19.5 deg) to a flush N wall, valley, exterior S chimney, hipped entry vestibule roof (raw-point roof median |r| 0.019 m over 955 returns)"
+  ],
+  "note": "CMU-owned house, 1008 Devonshire Rd (1960, brick, ~95 m2): mid-century modern two-storey house in orange-red brick and rust-brown vertical boards. A street-facing S gable (brick to the 2nd-floor heads, boards above, louvred apex vent) with a 3-light picture window, an exterior brick chimney on the S wall, a wood-clad N block under a shed roof rising to a high flush N wall with a trapezoid clerestory, a 3-light ribbon window and a rust-red sectional garage door in a brick base below lawn level, and a projecting brick entry vestibule under a hipped shingle roof with a dark fascia, a coral-red door and a stone landing with black iron rails. ASSUMED: the S wall (behind the conifer), the whole W rear (back door, windows, stoop) and the W half of the N wall (behind the hedge). The N wall's two E windows were widened to ~1.3 m from a grazing-angle Street View measurement. KNOWN TERRAIN ISSUE: the garage door (z 7.70-9.40) is partly under the 1 m DEM (8.1-8.9 in front of it); the real driveway is cut down to ~7.7 over about x 127.4-133, y 217.2-220.6 falling to ~7.5 at the street, and that cut is not in the terrain (needs a landscape/terrain change, not a model change). IoU waived: tree canopy (conifer SE, trees S and over the NW corner, WQED lot row), hedge and shrubs, 9 cells of 1016; 0 model-only cells, raw-point roof median 0.019 m. The 1 m DSM roof median (0.209 m) is the max-surface smear on the 28 deg planes. Nothing else is hidden."
+}

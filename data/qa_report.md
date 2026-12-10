@@ -5,6 +5,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 
 | Building | OSM id | Source | Height | Lidar | Δ | Parts |
 |---|---|---|---:|---:|---:|---:|
+| 1008 Devonshire Road | way/544174649 | osm_levels | 6.4 | 8.9 | -2.5 | 1 |
 | 1016 Devonshire Road | way/544174660 | osm_levels | 9.6 | 12.6 | -3.0 | 1 |
 | 1019 Devonshire Road | way/544174655 | lidar | 18.3 | 18.3 | -8.7 | 1 |
 | 1021 Devonshire Road | way/544174666 | osm_levels | 9.6 | 8.3 | +1.3 | 1 |
@@ -454,7 +455,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174638 | lidar | 12.1 | 12.1 |  | 1 |
 | — | way/544174642 | lidar | 13.9 | 13.9 |  | 1 |
 | — | way/544174643 | lidar | 10.4 | 10.4 |  | 1 |
-| — | way/544174649 | osm_levels | 6.4 | 8.9 | -2.5 | 1 |
 | — | way/544174653 | lidar (steps) | 20.2 | 20.2 | -10.6 | 2 |
 | — | way/544174662 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
 | — | way/544174667 | osm_levels | 9.6 | 12.2 | -2.6 | 1 |
@@ -508,7 +508,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **way/535897421**: way/535897421: OSM building:levels gives 9.6 m but lidar shows 16.1 m (Δ -6.5); using lidar (levels likely counted from the uphill entrance)
 - **Oakland Post Office**: way/535897424: OSM building:levels gives 6.4 m but lidar shows 19.2 m (Δ -12.8); using lidar (levels likely counted from the uphill entrance)
 - **Park Mansions**: way/544174646: osm_levels 32.0 m vs lidar 39.9 m (Δ -7.9)
-- **way/544174649**: way/544174649: osm_levels 6.4 m vs lidar 8.9 m (Δ -2.5)
+- **1008 Devonshire Road**: way/544174649: osm_levels 6.4 m vs lidar 8.9 m (Δ -2.5)
 - **way/544174653**: way/544174653: OSM building:levels gives 9.6 m but lidar shows 20.2 m (Δ -10.6); using lidar (levels likely counted from the uphill entrance)
 - **1019 Devonshire Road**: way/544174655: OSM building:levels gives 9.6 m but lidar shows 18.3 m (Δ -8.7); using lidar (levels likely counted from the uphill entrance)
 - **1016 Devonshire Road**: way/544174660: osm_levels 9.6 m vs lidar 12.6 m (Δ -3.0)
@@ -606,6 +606,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Craig Center (Berry Fresh II): `models/craig_center.glb` (hero `craig_center`: {"iou": 0.7268, "roofMedian": 0.1, "tris": 7634, "calls": 17, "kb": 273.4, "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"})
 - 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
 - 5120 Holyrood Road: `models/holyrood_5120.glb` (hero `holyrood_5120`: {"iou": 0.7732, "roofMedian": 0.102, "tris": 19342, "calls": 7, "kb": 585.3, "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"})
+- 1008 Devonshire Road: `models/devonshire_1008.glb` (hero `devonshire_1008`: {"iou": 0.474, "roofMedian": 0.209, "tris": 3246, "calls": 7, "kb": 95.1, "iouWaiver": "tree canopy (conifer SE, trees S and over the NW corner, WQED lot row), hedge and shrubs, 9 cells of 1016; 0 model-only cells, raw-point roof median 0.019 m"})
 - 1033 Devonshire Road: `models/devonshire_1033.glb` (hero `devonshire_1033`: {"iou": 0.6048, "roofMedian": 0.129, "tris": 2971, "calls": 8, "kb": 109.2, "iouWaiver": "163 lidar-only cells after the facade pass (169 at massing; the wall skins cover 6), none inside the OSM outline or the model (src/audit.py): of the massing-pass 169: 113 multi-return tree crowns, 29 crown tops and 27 shrub/low-canopy cells of the big front-lawn tree W/NW, the S-side hedge and trees and the SE shrubs; 1 model-only cell is the real SE lean-to eave (6 returns at 11.73-11.87 on its fitted plane, only 2.19 m above the DEM so under the 2.5 m mask); raw-point roof check over 1,853 returns: median |r| 0.030 m, p95 0.366 m"})
 - 1019 Devonshire Road: `models/devonshire_1019.glb` (hero `devonshire_1019`: {"iou": 0.5806, "roofMedian": 0.206, "tris": 8249, "calls": 8, "kb": 225.5, "iouWaiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)"})
 - 4914 Fifth Avenue: `models/fifth_4914.glb` (hero `fifth_4914`: {"iou": 0.5714, "roofMedian": 0.185, "tris": 2393, "calls": 7, "kb": 91, "iouWaiver": "182 lidar-only cells, none a roof (src/audit.py): 104 multi-return tree crowns, 68 shrub/low-canopy and 10 crown-top cells: the S-lawn trees (59), the E property-line tree row (59), the Fifth Ave arborvitae hedge and the shrub mass N of the E wing (51), the W lawn shrubs (13); raw-point roof check over 2,020 returns: median |r| 0.045 m"})

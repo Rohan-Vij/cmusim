@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\devonshire_1008.raw.glb",
+ "objects": 32,
+ "triangles": 3256,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_DEVONSHIRE_1008": {
+   "name": "SHADOW_DEVONSHIRE_1008",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 7,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 88,
+   "usedObjects": 7,
+   "boxedObjects": 0,
+   "tris": 88,
+   "ok": true
+  },
+  "COLLIDER_DEVONSHIRE_1008": {
+   "name": "COLLIDER_DEVONSHIRE_1008",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 32,
+   "usedObjects": 32,
+   "boxedObjects": 0,
+   "parts": 376,
+   "reliefParts": 330,
+   "droppedFaces": 1082,
+   "trisAfterRelief": 1051,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1051,
+   "tris": 1051,
+   "ok": true
+  }
+ },
+ "kb": 335.9,
+ "ok": true,
+ "slug": "devonshire_1008",
+ "command": "export"
+}
