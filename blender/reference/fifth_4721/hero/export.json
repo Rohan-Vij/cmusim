@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_4721.raw.glb",
+ "objects": 47,
+ "triangles": 10742,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_FIFTH_4721": {
+   "name": "SHADOW_FIFTH_4721",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 14,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 280,
+   "usedObjects": 14,
+   "boxedObjects": 0,
+   "tris": 280,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_4721": {
+   "name": "COLLIDER_FIFTH_4721",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 47,
+   "usedObjects": 47,
+   "boxedObjects": 0,
+   "parts": 943,
+   "reliefParts": 721,
+   "droppedFaces": 2643,
+   "trisAfterRelief": 5377,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5377,
+   "tris": 5377,
+   "ok": true
+  }
+ },
+ "kb": 1098.2,
+ "ok": true,
+ "slug": "fifth_4721",
+ "command": "export"
+}

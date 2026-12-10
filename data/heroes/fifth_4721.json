@@ -1,0 +1,50 @@
+{
+  "slug": "fifth_4721",
+  "osm": "way/545283494",
+  "name": "4721 Fifth Avenue",
+  "model": "models/fifth_4721.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 4.3
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-ave-south-front",
+      "x": -61.1,
+      "y": 238.1,
+      "heading": 354,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "front-walk-portico",
+      "x": -65.9,
+      "y": 262.9,
+      "heading": 354,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "east-gap-bay-window",
+      "x": -47.8,
+      "y": 277.7,
+      "heading": 344,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7995,
+    "roofMedian": 0.08,
+    "tris": 10730,
+    "calls": 7,
+    "kb": 307.4,
+    "iouWaiver": "All 234 lidar-only cells are outside the walls (src/_lidar_only.json, src/iou_cells.py; review classification against the raw returns, renders/review/lidar_only.json): tree crowns (front lawn S of the portico, NW between the building and Fifth Neville, N of the rear), the clipped 2.5 m shrub strip along the W wall, an E-gap hedge, a ~2.7 m enclosure 4-7 m W of the W wall and 3 cells of the neighbour roof edge N of Fifth Neville (not this building), plus DSM smear; none lies inside the footprint; 0 model-only cells, roof median 0.08 m"
+  },
+  "sources": [
+    "https://www.cmu.edu/cdfd/buildings/4721-fifth/index.html",
+    "https://www.cmu.edu/piper/briefs/2016/june-july/reclamation-project.html",
+    "https://www.cmu.edu/cdfd/buildings/building-list.html"
+  ],
+  "note": "Built 1918 for the Winchester Thurston School, later the Cardinal Dearden Center, bought by CMU in 2012 and renovated 2016-17 (GBBN Architects, Turner; LEED Gold) for University Communications & Marketing; OSM's name 'Campus Design and Facility Development' is outdated. Neo-classical: buff brick on a limestone base, a tetrastyle Tuscan portico with a pediment on Fifth Ave, two floor-2 oriels, a dentil main cornice with an attic storey over the front and E block, a low W-rear block with a roof terrace, a one-storey NE wing (dark ribbed metal roof) and a rear shed. Massing and roofs from the 2024 lidar (roof median 0.08 m, 0 model-only cells); the S face from a pinhole-fitted Apr 2023 Street View pano; the E face (7 columns, canted floor-1 bay window) from Google 3D; the W-rear fire escape (landing 11.20, 42-degree flight to 7.75) from the raw lidar, its last flight to grade assumed. W and N window positions are assumed. At integrate: run tree_hero_clash.py --hero fifth_4721 and expect the front-lawn crowns over the steps / porch front, the NW crown over the W-rear block and the fire-escape foot, and the crown N of the shed. Unmodelled: a possible ground-level canopy in the E gap (v 298-302), the front lawn and planting (landscape)."
+}
