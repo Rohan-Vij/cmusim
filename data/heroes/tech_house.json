@@ -1,0 +1,49 @@
+{
+  "slug": "tech_house",
+  "osm": "way/27591602",
+  "name": "Tech House",
+  "model": "models/tech_house.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3
+  },
+  "viewpoints": [
+    {
+      "name": "roselawn-w-front",
+      "x": 632.2,
+      "y": -351.1,
+      "heading": 61,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "nw-parking-court",
+      "x": 629.2,
+      "y": -337.3,
+      "heading": 114,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "n-drive-garage",
+      "x": 646.9,
+      "y": -324.8,
+      "heading": 165,
+      "pitch": 6,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5904,
+    "roofMedian": 0.19,
+    "tris": 3920,
+    "calls": 8,
+    "kb": 131.8,
+    "iouWaiver": "170 lidar-only cells after facades (171 at massing; the entry steps now sit within 1 m of one sparse low cell W of the hood), none Tech House structure and none inside OSM (src/iou_cells.py reproduces verify's 171): 135 multi-return tree crowns (the closed tree belt S and SE of the house, crowns to z 49, and the spruce W of the entry), 12 solid crown tops over 35.8 m (above the 34.15 chimney cap), 17 sparse low-branch / shrub cells (W of the entry hood u 392-395, SE of the garage under the canopy, the shrub mass N of the garage), 6 low cells < 4 m over grade (shrubs, the drive's basketball hoop), 1 cell of a neighbouring OSM outline; 0 model-only cells. Every roof edge is fitted on raw roof returns (NOTES.md)"
+  },
+  "sources": [
+    "https://www.cmu.edu/housing/our-communities/residences/roselawn.html",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Detached 1940 two-storey CMU house at the E end of Roselawn Terrace (31 Roselawn Terrace, part of the Roselawn Houses): near-pyramidal 26 deg grey shingle hip with a central brick chimney and a W shed dormer, a one-storey E wing under a 10-11 deg hip, and a flat-roofed white two-door garage opening N onto the drive. Massing, roof planes, eaves, dormer, chimney, wing and garage are fitted on raw lidar returns. The W front (narrow/wide/narrow ground-floor triple, three upper windows, the front door near the S corner under a small gabled hood on two columns with a segmental arch) follows the Jul 2007 Street View; the hood ridge is held at 28.45 under the upper window sill. Cladding: cream lap siding with white trim; the N and wing-N ground floors are red-brown brick from the recent Google 3D although the 2007 pano shows them cream, and the W ground floor is kept cream (no newer view, may now be brick too). ASSUMED (under the tree canopy, never seen): the whole S face, the wing E and S faces, the garage E and S faces and door count, and the main E upper window positions; no basement openings are modelled where grade falls on the N and E. Garage coping dark per one low-res 2007 frame. Roof median 0.19 m misses the 0.15 target only because the 1 m DSM reads each cell's top on a 26 deg hip (raw-point residual 0.046 m main / 0.029 m wing); IoU waived for the tree belt S and SE (see iouWaiver). Expect tree_hero_clash hits from crowns overhanging the S eave: shrink r or acknowledge, do not delete real trees."
+}

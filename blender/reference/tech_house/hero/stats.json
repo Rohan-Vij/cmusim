@@ -1,0 +1,95 @@
+{
+ "slug": "tech_house",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\tech_house.blend",
+ "collection": "TECH_HOUSE",
+ "children": [
+  "TECH_HOUSE_MASSING",
+  "TECH_HOUSE_FACADE_W",
+  "TECH_HOUSE_TRIM_DETAIL",
+  "TECH_HOUSE_FACADE_N",
+  "TECH_HOUSE_FACADE_S",
+  "TECH_HOUSE_FACADE_E",
+  "TECH_HOUSE_ENTRY",
+  "TECH_HOUSE_ROOFS"
+ ],
+ "objects": 34,
+ "meshObjects": 34,
+ "triangles": 3920,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofShingle",
+  "MAT_SidingCream",
+  "MAT_WhitePanel",
+  "MAT_WoodRedBrown"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_TECH_HOUSE": {
+   "name": "SHADOW_TECH_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 8,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 108,
+   "usedObjects": 8,
+   "boxedObjects": 0,
+   "tris": 108,
+   "ok": true
+  },
+  "COLLIDER_TECH_HOUSE": {
+   "name": "COLLIDER_TECH_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 459,
+   "reliefParts": 379,
+   "droppedFaces": 968,
+   "trisAfterRelief": 1953,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1953,
+   "tris": 1953,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3920,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "TECH_HOUSE_MASSING",
+   "ok": true
+  },
+  "SHADOW_TECH_HOUSE": {
+   "value": 108,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_TECH_HOUSE": {
+   "value": 1953,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

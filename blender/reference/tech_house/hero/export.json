@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\tech_house.raw.glb",
+ "objects": 34,
+ "triangles": 3920,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_TECH_HOUSE": {
+   "name": "SHADOW_TECH_HOUSE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 8,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 108,
+   "usedObjects": 8,
+   "boxedObjects": 0,
+   "tris": 108,
+   "ok": true
+  },
+  "COLLIDER_TECH_HOUSE": {
+   "name": "COLLIDER_TECH_HOUSE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 459,
+   "reliefParts": 379,
+   "droppedFaces": 968,
+   "trisAfterRelief": 1953,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1953,
+   "tris": 1953,
+   "ok": true
+  }
+ },
+ "kb": 448.5,
+ "ok": true,
+ "slug": "tech_house",
+ "command": "export"
+}

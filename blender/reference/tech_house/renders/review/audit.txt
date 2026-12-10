@@ -1,0 +1,111 @@
+00:02.031  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\tech_house.blend"
+NOBJ 34
+MAT MAT_BrickRed users 7 cull True (0.45, 0.2, 0.15, 1.0)
+MAT MAT_Concrete users 9 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_Glass users 10 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_RoofMembraneDark users 1 cull True (0.35, 0.35, 0.36, 1.0)
+MAT MAT_RoofShingle users 3 cull True (0.3, 0.31, 0.32, 1.0)
+MAT MAT_SidingCream users 19 cull True (0.8, 0.76, 0.64, 1.0)
+MAT MAT_WhitePanel users 27 cull True (0.86, 0.85, 0.81, 1.0)
+MAT MAT_WoodRedBrown users 2 cull True (0.3, 0.13, 0.08, 1.0)
+OBJ F_Entry TECH_HOUSE_ENTRY 130 u 395.72 397.1 v -614.3 -611.5 z 24.26 27.95 bot-dem -0.5 -0.3 collide None uv 1 MAT_Concrete,MAT_WhitePanel
+OBJ F_E_skin TECH_HOUSE_FACADE_E 78 u 405.6 405.76 v -614.9 -605.05 z 28.66 30.61 bot-dem 4.01 4.69 collide None uv 1 MAT_Glass,MAT_SidingCream,MAT_WhitePanel
+OBJ F_Wing_E_skin TECH_HOUSE_FACADE_E 58 u 409.26 409.41 v -614.85 -610.9 z 23.69 27.66 bot-dem -0.83 -0.35 collide None uv 1 MAT_Concrete,MAT_Glass,MAT_SidingCream,MAT_WhitePanel
+OBJ F_Garage_E_skin TECH_HOUSE_FACADE_E 2 u 417.15 417.15 v -611.1 -603.95 z 22.98 26.3 bot-dem -0.67 -0.46 collide None uv 1 MAT_WhitePanel
+OBJ F_N_skin TECH_HOUSE_FACADE_N 146 u 397.0 405.7 v -605.14 -604.99 z 23.58 30.61 bot-dem -0.85 -0.39 collide None uv 1 MAT_BrickRed,MAT_Concrete,MAT_Glass,MAT_SidingCream,MAT_WhitePanel
+OBJ F_Wing_N_skin TECH_HOUSE_FACADE_N 40 u 405.45 409.35 v -604.69 -604.55 z 23.43 27.66 bot-dem -0.51 -0.3 collide None uv 1 MAT_BrickRed,MAT_Concrete,MAT_Glass,MAT_WhitePanel
+OBJ F_Wing_Wstub_skin TECH_HOUSE_FACADE_N 2 u 405.45 405.45 v -605.15 -604.6 z 23.64 27.66 bot-dem -0.34 -0.3 collide None uv 1 MAT_BrickRed
+OBJ F_Garage_N_skin TECH_HOUSE_FACADE_N 26 u 409.1 417.15 v -604.04 -603.95 z 23.18 26.3 bot-dem -0.55 -0.26 collide None uv 1 MAT_WhitePanel
+OBJ F_Garage_Wstub_skin TECH_HOUSE_FACADE_N 2 u 409.1 409.1 v -604.7 -603.95 z 23.47 26.3 bot-dem -0.28 -0.26 collide None uv 1 MAT_WhitePanel
+OBJ F_S_skin TECH_HOUSE_FACADE_S 144 u 397.0 405.7 v -614.96 -614.81 z 24.2 30.61 bot-dem -0.45 -0.32 collide None uv 1 MAT_Concrete,MAT_Glass,MAT_SidingCream,MAT_WhitePanel
+OBJ F_Wing_S_skin TECH_HOUSE_FACADE_S 42 u 405.45 409.35 v -614.91 -614.77 z 24.3 27.66 bot-dem -0.36 -0.22 collide None uv 1 MAT_Concrete,MAT_Glass,MAT_SidingCream,MAT_WhitePanel
+OBJ F_Garage_S_skin TECH_HOUSE_FACADE_S 2 u 409.2 417.15 v -611.1 -611.1 z 23.41 26.3 bot-dem -0.68 -0.24 collide None uv 1 MAT_WhitePanel
+OBJ F_W_skin TECH_HOUSE_FACADE_W 150 u 396.94 397.1 v -614.9 -605.05 z 24.03 30.61 bot-dem -0.49 -0.4 collide None uv 1 MAT_Concrete,MAT_Glass,MAT_SidingCream,MAT_WhitePanel,MAT_WoodRedBrown
+OBJ F_Dormer_skin TECH_HOUSE_FACADE_W 48 u 396.72 396.93 v -611.2 -609.0 z 31.06 32.47 bot-dem 6.29 6.37 collide None uv 1 MAT_Glass,MAT_SidingCream,MAT_WhitePanel
+OBJ M_Main_Walls TECH_HOUSE_MASSING 12 u 397.1 405.6 v -614.8 -605.15 z 22.98 30.62 bot-dem -1.67 -1.0 collide None uv 1 MAT_SidingCream
+OBJ M_Main_Roof TECH_HOUSE_MASSING 16 u 396.35 406.85 v -615.3 -604.5 z 30.6 33.36 bot-dem 5.95 6.73 collide None uv 1 MAT_RoofShingle,MAT_SidingCream
+OBJ M_Dormer_W TECH_HOUSE_MASSING 12 u 396.88 400.7 v -611.15 -609.05 z 30.7 32.92 bot-dem 5.93 6.24 collide None uv 1 MAT_RoofShingle,MAT_SidingCream
+OBJ M_Chimney TECH_HOUSE_MASSING 12 u 402.2 402.9 v -611.25 -610.05 z 32.6 34.15 bot-dem 8.05 8.2 collide None uv 1 MAT_BrickRed
+OBJ M_Wing_Walls TECH_HOUSE_MASSING 12 u 405.55 409.25 v -614.75 -604.7 z 22.98 27.67 bot-dem -1.67 -0.76 collide None uv 1 MAT_SidingCream
+OBJ M_Wing_Roof TECH_HOUSE_MASSING 16 u 405.6 409.6 v -615.1 -604.35 z 27.65 28.64 bot-dem 2.99 3.93 collide None uv 1 MAT_RoofShingle,MAT_SidingCream
+OBJ M_Garage TECH_HOUSE_MASSING 12 u 409.2 417.05 v -611.0 -604.05 z 22.98 26.36 bot-dem -1.1 -0.46 collide None uv 1 MAT_RoofMembraneDark,MAT_WhitePanel
+OBJ M_Entry_Hood TECH_HOUSE_MASSING 12 u 396.1 397.1 v -614.3 -611.5 z 27.95 28.6 bot-dem 3.19 3.39 collide None uv 1 MAT_WhitePanel
+OBJ F_Roof_caps TECH_HOUSE_ROOFS 60 u 402.14 417.2 v -611.31 -603.9 z 26.28 34.19 bot-dem 2.18 2.85 collide None uv 1 MAT_BrickRed,MAT_Concrete,MAT_WhitePanel
+OBJ F_W_detail TECH_HOUSE_TRIM_DETAIL 670 u 396.94 397.09 v -614.9 -605.05 z 24.95 30.38 bot-dem 0.42 0.52 collide 0 uv 1 MAT_Glass,MAT_SidingCream,MAT_WhitePanel,MAT_WoodRedBrown
+OBJ F_N_detail TECH_HOUSE_TRIM_DETAIL 300 u 397.0 405.7 v -605.14 -604.99 z 25.85 30.38 bot-dem 1.47 1.87 collide 0 uv 1 MAT_BrickRed,MAT_SidingCream,MAT_WhitePanel
+OBJ F_S_detail TECH_HOUSE_TRIM_DETAIL 582 u 397.0 405.7 v -614.96 -614.81 z 24.95 30.38 bot-dem 0.29 0.43 collide 0 uv 1 MAT_SidingCream,MAT_WhitePanel
+OBJ F_E_detail TECH_HOUSE_TRIM_DETAIL 288 u 405.61 405.76 v -614.9 -605.05 z 28.66 30.38 bot-dem 4.01 4.69 collide 0 uv 1 MAT_SidingCream,MAT_WhitePanel
+OBJ F_Dormer_detail TECH_HOUSE_TRIM_DETAIL 98 u 396.72 396.87 v -611.07 -609.13 z 31.23 32.28 bot-dem 6.46 6.57 collide 0 uv 1 MAT_SidingCream,MAT_WhitePanel
+OBJ F_Wing_N_detail TECH_HOUSE_TRIM_DETAIL 32 u 406.7 408.1 v -604.69 -604.58 z 25.95 27.52 bot-dem 2.06 2.15 collide 0 uv 1 MAT_BrickRed,MAT_WhitePanel
+OBJ F_Wing_S_detail TECH_HOUSE_TRIM_DETAIL 174 u 405.45 409.35 v -614.91 -614.76 z 24.95 27.66 bot-dem 0.29 0.43 collide 0 uv 1 MAT_SidingCream,MAT_WhitePanel
+OBJ F_Wing_E_detail TECH_HOUSE_TRIM_DETAIL 240 u 409.26 409.41 v -614.85 -611.0 z 24.95 27.66 bot-dem 0.43 0.9 collide 0 uv 1 MAT_SidingCream,MAT_WhitePanel
+OBJ F_Garage_N_detail TECH_HOUSE_TRIM_DETAIL 96 u 410.14 416.1 v -604.04 -603.92 z 23.67 25.89 bot-dem -0.04 0.13 collide 0 uv 1 MAT_Glass,MAT_WhitePanel
+OBJ F_Entry_detail TECH_HOUSE_TRIM_DETAIL 60 u 396.05 397.0 v -614.35 -611.45 z 25.12 28.62 bot-dem 0.37 0.58 collide 0 uv 1 MAT_WhitePanel
+OBJ F_Roof_detail TECH_HOUSE_TRIM_DETAIL 192 u 396.2 417.27 v -615.45 -604.2 z 23.4 34.25 bot-dem -0.02 -0.01 collide 0 uv 1 MAT_Concrete,MAT_WhitePanel
+MASS M_Main_Walls nonmanifold 0 vol 626.67 faces 6
+MASS M_Main_Roof nonmanifold 0 vol 123.4 faces 9
+MASS M_Dormer_W nonmanifold 0 vol 15.92 faces 6
+MASS M_Chimney nonmanifold 0 vol 1.3 faces 6
+MASS M_Wing_Walls nonmanifold 0 vol 174.4 faces 6
+MASS M_Wing_Roof nonmanifold 0 vol 20.88 faces 9
+MASS M_Garage nonmanifold 0 vol 184.4 faces 6
+MASS M_Entry_Hood nonmanifold 0 vol 1.82 faces 6
+HIGHSILL F_W_skin MAT_Glass 397.08 -612.9 z 27.31 27.63 dem 24.67
+HIGHSILL F_W_skin MAT_Glass 397.09 -607.45 z 28.55 30.05 dem 24.67
+HIGHSILL F_W_skin MAT_Glass 397.09 -609.9 z 28.55 30.05 dem 24.73
+HIGHSILL F_W_skin MAT_Glass 397.09 -612.9 z 28.55 30.05 dem 24.67
+HIGHSILL F_Dormer_skin MAT_Glass 396.87 -610.1 z 31.4 32.12 dem 24.73
+HIGHSILL F_W_detail MAT_Glass 397.08 -612.68 z 26.7 27.0 dem 24.69
+HIGHSILL F_W_detail MAT_Glass 397.08 -612.9 z 26.7 27.0 dem 24.67
+HIGHSILL F_W_detail MAT_Glass 397.08 -613.12 z 26.7 27.0 dem 24.65
+HIGHSILL F_N_skin MAT_Glass 403.5 -605.14 z 25.85 27.3 dem 23.93
+HIGHSILL F_N_skin MAT_Glass 399.4 -605.14 z 25.85 27.3 dem 24.17
+HIGHSILL F_N_skin MAT_Glass 403.6 -605.13 z 28.55 30.05 dem 23.93
+HIGHSILL F_N_skin MAT_Glass 399.6 -605.14 z 28.55 30.05 dem 24.16
+HIGHSILL F_Wing_N_skin MAT_Glass 407.4 -604.68 z 25.95 27.3 dem 23.82
+HIGHSILL F_S_skin MAT_Glass 399.3 -614.82 z 28.55 30.05 dem 24.6
+HIGHSILL F_S_skin MAT_Glass 401.55 -614.81 z 29.0 30.05 dem 24.66
+HIGHSILL F_S_skin MAT_Glass 403.5 -614.81 z 28.55 30.05 dem 24.69
+HIGHSILL F_E_skin MAT_Glass 405.62 -612.75 z 28.95 30.05 dem 24.5
+HIGHSILL F_E_skin MAT_Glass 405.62 -609.45 z 28.95 30.05 dem 24.28
+HIGHSILL F_E_skin MAT_Glass 405.62 -606.95 z 28.95 30.05 dem 24.11
+HIGHSILL F_Wing_E_skin MAT_Glass 409.27 -613.75 z 25.95 27.3 dem 24.28
+HIGHSILL F_Wing_E_skin MAT_Glass 409.26 -612.05 z 25.95 27.3 dem 24.08
+COPLANAR 10 ('F_W_skin', 'MAT_SidingCream', 'F_W_detail', 'MAT_WhitePanel') area 0.082 [(0.007, (397.04, -607.3), 26.65, (0.48, -0.88, 0.0)), (0.007, (397.04, -610.1), 26.65, (-0.48, 0.88, 0.0)), (0.013, (397.04, -612.43), 26.39, (0.48, -0.88, 0.0))]
+COPLANAR 10 ('F_S_detail', 'MAT_WhitePanel', 'F_S_skin', 'MAT_SidingCream') area 0.068 [(0.007, (398.52, -614.91), 26.65, (0.88, 0.48, 0.0)), (0.007, (400.07, -614.91), 26.65, (-0.88, -0.48, 0.0)), (0.007, (403.07, -614.91), 26.65, (0.88, 0.48, 0.0))]
+COPLANAR 6 ('F_E_detail', 'MAT_WhitePanel', 'F_E_skin', 'MAT_SidingCream') area 0.032 [(0.006, (405.71, -613.15), 29.5, (-0.48, 0.88, 0.0)), (0.005, (405.71, -612.35), 29.5, (0.48, -0.88, 0.0)), (0.006, (405.71, -609.85), 29.5, (-0.48, 0.88, 0.0))]
+COPLANAR 5 ('F_W_detail', 'MAT_WhitePanel', 'F_S_skin', 'MAT_SidingCream') area 0.025 [(0.005, (396.99, -614.9), 27.67, (0.48, -0.88, 0.0)), (0.007, (396.99, -614.9), 27.67, (0.48, -0.88, 0.0)), (0.006, (396.99, -614.9), 27.67, (0.48, -0.88, 0.0))]
+COPLANAR 4 ('F_W_skin', 'MAT_SidingCream', 'F_S_detail', 'MAT_WhitePanel') area 0.023 [(0.004, (397.0, -614.14), 25.55, (-0.88, -0.48, 0.0)), (0.007, (397.0, -614.14), 26.65, (-0.88, -0.48, 0.0)), (0.005, (397.0, -609.98), 28.09, (-0.88, -0.48, 0.0))]
+COPLANAR 4 ('F_N_detail', 'MAT_WhitePanel', 'F_N_skin', 'MAT_SidingCream') area 0.031 [(0.008, (404.02, -605.04), 29.3, (-0.88, -0.48, 0.0)), (0.007, (403.17, -605.04), 29.3, (0.88, 0.48, 0.0)), (0.008, (400.02, -605.04), 29.3, (-0.88, -0.48, 0.0))]
+COPLANAR 4 ('F_Wing_E_detail', 'MAT_WhitePanel', 'F_Wing_E_skin', 'MAT_SidingCream') area 0.028 [(0.007, (409.36, -614.18), 26.62, (-0.48, 0.88, 0.0)), (0.007, (409.36, -613.33), 26.62, (0.48, -0.88, 0.0)), (0.007, (409.36, -612.47), 26.62, (-0.48, 0.88, 0.0))]
+COPLANAR 2 ('F_Dormer_skin', 'MAT_SidingCream', 'F_Dormer_detail', 'MAT_WhitePanel') area 0.008 [(0.004, (396.82, -609.45), 31.76, (0.48, -0.88, 0.0)), (0.004, (396.82, -610.75), 31.76, (-0.48, 0.88, 0.0))]
+COPLANAR 2 ('F_Wing_S_detail', 'MAT_WhitePanel', 'F_Wing_S_skin', 'MAT_SidingCream') area 0.014 [(0.007, (406.63, -614.86), 26.62, (0.88, 0.48, 0.0)), (0.007, (408.17, -614.86), 26.62, (-0.88, -0.48, 0.0))]
+COPLANAR 2 ('F_Garage_N_detail', 'MAT_WhitePanel', 'F_Garage_N_skin', 'MAT_WhitePanel') area 0.026 [(0.013, (411.52, -603.94), 25.77, (0.0, 0.0, -1.0)), (0.013, (414.72, -603.94), 25.77, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Main_Walls', 'MAT_SidingCream', 'M_Wing_Walls', 'MAT_SidingCream') area 0.48 [(0.48, (401.35, -609.98), 22.98, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Wing_Walls', 'MAT_SidingCream', 'M_Garage', 'MAT_WhitePanel') area 0.315 [(0.315, (407.4, -609.73), 22.98, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('F_E_detail', 'MAT_WhitePanel', 'F_S_skin', 'MAT_SidingCream') area 0.005 [(0.005, (405.71, -614.9), 29.52, (0.48, -0.88, 0.0))]
+COPLANAR 1 ('F_E_detail', 'MAT_WhitePanel', 'F_N_skin', 'MAT_SidingCream') area 0.007 [(0.007, (405.71, -605.05), 29.52, (-0.48, 0.88, 0.0))]
+COPLANAR 1 ('F_N_detail', 'MAT_WhitePanel', 'F_E_skin', 'MAT_SidingCream') area 0.006 [(0.006, (405.7, -605.04), 29.18, (0.88, 0.48, 0.0))]
+COPLANAR 1 ('F_S_detail', 'MAT_WhitePanel', 'F_E_skin', 'MAT_SidingCream') area 0.005 [(0.005, (405.7, -614.91), 27.67, (0.88, 0.48, 0.0))]
+INWARD_FACES 19
+  IN M_Main_Roof MAT_SidingCream 2.38 (406.85, -609.9) 30.71
+  IN M_Dormer_W MAT_SidingCream 4.66 (400.7, -610.1) 31.81
+  IN M_Chimney MAT_BrickRed 1.86 (402.2, -610.65) 33.38
+  IN M_Wing_Walls MAT_SidingCream 47.13 (405.55, -609.73) 25.32
+  IN M_Wing_Roof MAT_SidingCream 2.15 (409.6, -609.73) 27.75
+  IN M_Garage MAT_WhitePanel 23.49 (409.2, -607.52) 24.67
+  IN M_Entry_Hood MAT_WhitePanel 1.82 (397.1, -612.9) 28.27
+  IN F_Wing_Wstub_skin MAT_BrickRed 2.21 (405.45, -604.88) 25.65
+  IN F_E_skin MAT_SidingCream 2.86 (405.7, -609.98) 28.81
+  IN F_E_skin MAT_SidingCream 2.75 (405.7, -611.1) 29.5
+  IN F_E_skin MAT_SidingCream 1.87 (405.7, -608.2) 29.5
+  IN F_E_skin MAT_SidingCream 5.52 (405.7, -609.98) 30.33
+  IN F_E_skin MAT_WhitePanel 2.17 (405.72, -609.97) 30.49
+  IN F_Wing_E_skin MAT_Glass 1.15 (409.27, -613.75) 26.62
+  IN F_Wing_E_skin MAT_Glass 1.15 (409.26, -612.05) 26.62
+  IN F_Wing_E_skin MAT_Concrete 4.98 (409.35, -612.87) 24.32
+  IN F_Wing_E_skin MAT_SidingCream 3.95 (409.35, -612.87) 25.45
+  IN F_Wing_E_skin MAT_SidingCream 1.15 (409.35, -612.9) 26.62
+  IN F_Wing_E_skin MAT_SidingCream 1.42 (409.35, -612.87) 27.48
+TOPDOWN_FIRSTHIT {'MAT_Concrete': 33, 'MAT_WhitePanel': 207, 'MAT_RoofShingle': 2254, 'MAT_RoofMembraneDark': 772}
+ROOF_HOLES 0 []
