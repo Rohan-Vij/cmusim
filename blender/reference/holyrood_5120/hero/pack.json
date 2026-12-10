@@ -1,0 +1,79 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\holyrood_5120.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\holyrood_5120.glb",
+ "inputKb": 2140.8,
+ "kb": 585.3,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 19342,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_RoofMembrane",
+  "MAT_Slate",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 63,
+  "meshes": 63,
+  "primitives": 108,
+  "tris": 19342,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_HOLYROOD_5120": {
+   "role": "collider",
+   "tris": 11090,
+   "primitives": 1
+  },
+  "SHADOW_HOLYROOD_5120": {
+   "role": "shadow",
+   "tris": 872,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 14,
+  "punched": 300
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 19342,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 19342,
+   "was": 19342,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HOLYROOD_5120",
+   "value": 872,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HOLYROOD_5120",
+   "value": 11090,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

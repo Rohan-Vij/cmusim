@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\holyrood_5120.raw.glb",
+ "objects": 63,
+ "triangles": 19342,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_HOLYROOD_5120": {
+   "name": "SHADOW_HOLYROOD_5120",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 31,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 872,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "tris": 872,
+   "ok": true
+  },
+  "COLLIDER_HOLYROOD_5120": {
+   "name": "COLLIDER_HOLYROOD_5120",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 63,
+   "usedObjects": 63,
+   "boxedObjects": 0,
+   "parts": 999,
+   "reliefParts": 681,
+   "droppedFaces": 4062,
+   "trisAfterRelief": 11090,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11090,
+   "tris": 11090,
+   "ok": true
+  }
+ },
+ "kb": 2140.8,
+ "ok": true,
+ "slug": "holyrood_5120",
+ "command": "export"
+}

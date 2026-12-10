@@ -11,6 +11,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
 | 4609 Winthrop St. | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
 | 5035 Forbes Ave Garages (Greek Quad) | way/27630242 | lidar (steps) | 15.2 | 15.2 |  | 3 |
+| 5120 Holyrood Road | way/544174207 | lidar (steps) | 12.9 | 12.9 |  | 2 |
 | 5126 Beeler St | way/544174164 | lidar | 9.0 | 9.0 |  | 1 |
 | 99 Gladstone | way/27643470 | lidar | 18.9 | 18.9 |  | 1 |
 | ANSYS Hall | way/1001941217 | lidar (steps) | 20.8 | 20.8 |  | 2 |
@@ -372,7 +373,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174187 | lidar (steps) | 17.5 | 17.5 |  | 2 |
 | — | way/544174188 | lidar | 7.0 | 7.0 |  | 1 |
 | — | way/544174196 | lidar | 8.8 | 8.8 |  | 1 |
-| — | way/544174207 | lidar (steps) | 12.9 | 12.9 |  | 2 |
 | — | way/544174208 | lidar | 11.0 | 11.0 |  | 1 |
 | — | way/544174210 | lidar | 9.0 | 9.0 |  | 1 |
 | — | way/544174211 | lidar | 8.3 | 8.3 |  | 1 |
@@ -605,6 +605,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})
 - Craig Center (Berry Fresh II): `models/craig_center.glb` (hero `craig_center`: {"iou": 0.7268, "roofMedian": 0.1, "tris": 7634, "calls": 17, "kb": 273.4, "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"})
 - 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
+- 5120 Holyrood Road: `models/holyrood_5120.glb` (hero `holyrood_5120`: {"iou": 0.7732, "roofMedian": 0.102, "tris": 19342, "calls": 7, "kb": 585.3, "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"})
 - 1019 Devonshire Road: `models/devonshire_1019.glb` (hero `devonshire_1019`: {"iou": 0.5806, "roofMedian": 0.206, "tris": 8249, "calls": 8, "kb": 225.5, "iouWaiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)"})
 - Alumni Hall: `models/alumni_hall.glb` (hero `alumni_hall`: {"iou": 0.9959, "roofMedian": 0.06, "tris": 1640, "calls": 5, "kb": 68.9})
 - Central Catholic High School: `models/central_catholic.glb` (hero `central_catholic`: {"iou": 0.962, "roofMedian": 0.151, "tris": 22270, "calls": 8, "kb": 594.6})

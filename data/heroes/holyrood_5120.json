@@ -1,0 +1,44 @@
+{
+  "slug": "holyrood_5120",
+  "osm": "way/544174207",
+  "name": "5120 Holyrood Road",
+  "model": "models/holyrood_5120.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "holyrood-rd-front",
+      "x": 560.2,
+      "y": 67.1,
+      "heading": 193.2,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "holyrood-parish-nw",
+      "x": 536.4,
+      "y": 62.4,
+      "heading": 138.2,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "garden-front-s",
+      "x": 548.4,
+      "y": 8.3,
+      "heading": 13.2,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7732,
+    "roofMedian": 0.102,
+    "tris": 19342,
+    "calls": 7,
+    "kb": 585.3,
+    "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"
+  },
+  "sources": [],
+  "note": "Hand-built from USGS 3DEP 2024 lidar and Google 3D / Street View reference (no published drawings or photos found). Assumed, not seen at eye level: the S and E window positions (from obliques), the W end pavilion S face (mirrors the E one; trees), every opening on the service wing, link and SE pavilion, the plain garage E face, and the small glazed bay on the wing S face. The flat-roofed structure S of the SE pavilion is modelled as a closed brick block (lidar top only, sides unseen; it may be an open porch or a deck on posts). Terrace parapets, the garden-room terrace and steps are left to landscaping."
+}

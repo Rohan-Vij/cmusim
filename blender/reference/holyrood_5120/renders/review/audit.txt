@@ -1,0 +1,227 @@
+00:02.297  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\holyrood_5120.blend"
+NOBJ 62
+MAT MAT_BrickRed users 38 cull True (0.36, 0.14, 0.1, 1.0)
+MAT MAT_Concrete users 3 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_DarkBronze users 5 cull True (0.12, 0.1, 0.08, 1.0)
+MAT MAT_GlassDark users 21 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_RoofMembrane users 7 cull True (0.3, 0.3, 0.31, 1.0)
+MAT MAT_Slate users 13 cull True (0.2, 0.21, 0.23, 1.0)
+MAT MAT_TrimWhite users 24 cull True (0.86, 0.86, 0.83, 1.0)
+OBJ F_Main_E_skin HOLYROOD_5120_FACADE_E 112 u 4.65 4.77 v -11.07 0.87 z 46.59 53.85 bot-dem -0.66 -0.57 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Wing_S_skin HOLYROOD_5120_FACADE_E 76 u 4.77 9.98 v 0.87 0.99 z 45.82 52.75 bot-dem -1.39 -1.33 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Wing_E_skin HOLYROOD_5120_FACADE_E 56 u 14.63 14.75 v 2.58 9.36 z 45.82 52.75 bot-dem -0.55 -0.46 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Wing_E1_skin HOLYROOD_5120_FACADE_E 4 u 10.1 10.22 v 0.87 2.58 z 49.73 52.75 bot-dem 2.58 2.82 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_Wing_S2_skin HOLYROOD_5120_FACADE_E 20 u 10.22 14.75 v 2.58 2.7 z 49.73 52.75 bot-dem 2.82 3.44 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Link_S_skin HOLYROOD_5120_FACADE_E 36 u 9.98 22.72 v -0.02 0.1 z 45.75 49.6 bot-dem -1.47 -0.37 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Link_W_skin HOLYROOD_5120_FACADE_E 4 u 9.98 10.1 v -0.02 0.87 z 45.75 49.6 bot-dem -1.47 -1.4 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_Link_E_skin HOLYROOD_5120_FACADE_E 4 u 22.6 22.72 v -0.02 1.9 z 45.75 49.6 bot-dem -0.37 -0.35 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_Garage_N_skin HOLYROOD_5120_FACADE_E 36 u 14.75 22.52 v 6.3 6.42 z 45.75 48.8 bot-dem -0.59 -0.31 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_TrimWhite
+OBJ F_Garage_E_skin HOLYROOD_5120_FACADE_E 4 u 22.4 22.52 v 1.9 6.42 z 45.75 48.8 bot-dem -0.35 -0.31 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_Pav_E_skin HOLYROOD_5120_FACADE_E 56 u 22.9 23.02 v -6.12 -0.28 z 44.89 51.5 bot-dem -1.19 -0.55 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Pav_N_skin HOLYROOD_5120_FACADE_E 4 u 16.18 23.02 v -0.4 -0.28 z 44.89 51.5 bot-dem -1.91 -1.19 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_Pav_W_skin HOLYROOD_5120_FACADE_E 38 u 16.18 16.3 v -6.12 -0.28 z 44.89 51.5 bot-dem -2.24 -1.73 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_DarkBronze,MAT_GlassDark
+OBJ F_Main_N_skin HOLYROOD_5120_FACADE_N 300 u -20.57 3.78 v 5.72 5.84 z 46.59 53.85 bot-dem -0.69 -0.35 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_DarkBronze,MAT_GlassDark
+OBJ F_Wing_N2_skin HOLYROOD_5120_FACADE_N 44 u 10.22 14.75 v 9.24 9.81 z 45.81 52.75 bot-dem -0.46 -0.19 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_Concrete,MAT_DarkBronze,MAT_GlassDark
+OBJ F_Wing_E2_skin HOLYROOD_5120_FACADE_N 4 u 10.1 10.22 v 9.36 11.12 z 45.82 52.75 bot-dem -0.31 -0.25 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_Wing_N_skin HOLYROOD_5120_FACADE_N 76 u 3.78 10.22 v 11.0 11.12 z 45.82 52.75 bot-dem -1.02 -0.31 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Wing_W_skin HOLYROOD_5120_FACADE_N 40 u 3.78 3.9 v 5.84 11.12 z 45.82 52.75 bot-dem -1.19 -1.02 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Portico HOLYROOD_5120_FACADE_N 244 u -10.65 -6.05 v 5.84 8.02 z 46.84 50.45 bot-dem -0.4 -0.31 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Concrete,MAT_TrimWhite
+OBJ F_PavW_S_skin HOLYROOD_5120_FACADE_S 76 u -20.57 -13.93 v -11.07 -10.95 z 46.59 53.85 bot-dem -0.64 -0.57 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_PavE_S_skin HOLYROOD_5120_FACADE_S 76 u -2.27 4.77 v -11.07 -10.95 z 46.59 53.85 bot-dem -0.64 -0.57 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Recess_S_skin HOLYROOD_5120_FACADE_S 52 u -13.93 -2.27 v -7.92 -7.8 z 50.9 53.85 bot-dem 3.65 3.69 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_PavW_E_skin HOLYROOD_5120_FACADE_S 4 u -14.05 -13.93 v -11.07 -7.92 z 50.9 53.85 bot-dem 3.67 3.68 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_PavE_W_skin HOLYROOD_5120_FACADE_S 4 u -2.27 -2.15 v -11.07 -7.92 z 50.9 53.85 bot-dem 3.67 3.69 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ F_Cons_S_skin HOLYROOD_5120_FACADE_S 116 u -14.12 -1.38 v -15.82 -15.7 z 46.67 50.62 bot-dem -0.55 -0.47 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_GlassDark,MAT_TrimWhite
+OBJ F_Cons_E_skin HOLYROOD_5120_FACADE_S 52 u -1.5 -1.38 v -15.82 -11.07 z 46.67 50.62 bot-dem -0.55 -0.52 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_GlassDark,MAT_TrimWhite
+OBJ F_Cons_W_skin HOLYROOD_5120_FACADE_S 52 u -14.12 -14.0 v -15.82 -11.07 z 46.67 50.62 bot-dem -0.56 -0.54 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_GlassDark,MAT_TrimWhite
+OBJ F_Pav_S_skin HOLYROOD_5120_FACADE_S 40 u 16.18 23.02 v -6.12 -6.0 z 44.89 51.5 bot-dem -1.73 -0.55 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ F_Main_W_skin HOLYROOD_5120_FACADE_W 184 u -20.57 -20.45 v -11.07 5.84 z 46.59 53.85 bot-dem -0.57 -0.35 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_GlassDark
+OBJ M_Main_Body HOLYROOD_5120_MASSING 28 u -20.45 4.65 v -10.95 5.72 z 46.59 54.2 bot-dem -0.64 -0.36 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Main_Cornice HOLYROOD_5120_MASSING 28 u -21.05 5.25 v -11.55 6.32 z 53.85 54.2 bot-dem 6.61 6.99 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_TrimWhite
+OBJ M_Main_Roof HOLYROOD_5120_MASSING 20 u -20.45 4.65 v -7.8 5.72 z 54.2 57.9 bot-dem 7.0 7.25 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_RoofMembrane,MAT_Slate,MAT_TrimWhite
+OBJ M_Main_Roof_BayW HOLYROOD_5120_MASSING 16 u -20.45 -14.05 v -10.95 5.72 z 54.2 57.53 bot-dem 6.97 7.25 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Main_Roof_BayE HOLYROOD_5120_MASSING 16 u -2.15 4.65 v -10.95 5.72 z 54.2 57.72 bot-dem 6.97 7.23 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Dormer_N1 HOLYROOD_5120_MASSING 28 u -13.55 -11.65 v 3.62 5.55 z 54.42 56.38 bot-dem 7.25 7.42 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Dormer_N2 HOLYROOD_5120_MASSING 28 u -8.86 -6.96 v 3.62 5.55 z 54.42 56.38 bot-dem 7.12 7.18 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Dormer_N3 HOLYROOD_5120_MASSING 28 u -4.22 -2.32 v 3.62 5.55 z 54.42 56.38 bot-dem 7.26 7.32 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Dormer_S1 HOLYROOD_5120_MASSING 28 u -12.22 -10.32 v -7.72 -5.7 z 54.33 56.38 bot-dem 7.07 7.08 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Dormer_S2 HOLYROOD_5120_MASSING 28 u -8.76 -6.86 v -7.72 -5.7 z 54.33 56.38 bot-dem 7.06 7.08 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Dormer_S3 HOLYROOD_5120_MASSING 28 u -5.35 -3.45 v -7.72 -5.7 z 54.33 56.38 bot-dem 7.07 7.11 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Chimney_W HOLYROOD_5120_MASSING 12 u -20.75 -19.42 v 0.98 3.28 z 53.95 59.62 bot-dem 6.82 6.89 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Chimney_E HOLYROOD_5120_MASSING 12 u 3.59 4.92 v 1.14 3.42 z 53.95 59.65 bot-dem 6.75 6.86 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Chimney_SW HOLYROOD_5120_MASSING 12 u -14.77 -13.22 v -6.77 -4.4 z 53.95 59.64 bot-dem 6.71 6.82 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Chimney_SE HOLYROOD_5120_MASSING 12 u -2.41 -1.0 v -6.69 -4.37 z 53.95 59.6 bot-dem 6.75 6.77 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Vent_SW HOLYROOD_5120_MASSING 12 u -14.23 -13.57 v -3.98 -2.98 z 53.95 59.2 bot-dem 6.77 6.82 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Chimney_EW HOLYROOD_5120_MASSING 12 u 9.23 10.66 v 2.83 4.41 z 52.9 58.45 bot-dem 5.99 6.25 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Deck_HVAC HOLYROOD_5120_MASSING 12 u -9.05 -3.05 v -2.6 -1.15 z 57.8 58.6 bot-dem 10.51 10.63 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_RoofMembrane
+OBJ M_Portico_Roof HOLYROOD_5120_MASSING 12 u -10.6 -6.1 v 5.62 7.42 z 50.45 51.03 bot-dem 3.23 3.29 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_RoofMembrane,MAT_TrimWhite
+OBJ M_Conservatory HOLYROOD_5120_MASSING 24 u -14.25 -1.25 v -15.95 -7.7 z 46.67 50.92 bot-dem -0.55 -0.52 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_RoofMembrane,MAT_TrimWhite
+OBJ M_Canopy_E HOLYROOD_5120_MASSING 12 u 4.55 5.8 v -6.45 -0.1 z 50.62 50.88 bot-dem 3.39 3.44 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_RoofMembrane,MAT_TrimWhite
+OBJ M_EastWing_Body HOLYROOD_5120_MASSING 28 u 3.9 14.63 v 0.99 11.0 z 45.82 52.77 bot-dem -1.39 -0.27 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_EastWing_Roof_W HOLYROOD_5120_MASSING 16 u 3.5 10.5 v 0.6 11.4 z 52.75 55.73 bot-dem 5.54 6.62 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_EastWing_Roof_E HOLYROOD_5120_MASSING 16 u 3.5 15.0 v 2.3 9.65 z 52.75 55.87 bot-dem 5.58 6.5 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Link HOLYROOD_5120_MASSING 32 u 10.1 22.6 v 0.1 2.7 z 45.75 50.6 bot-dem -1.47 -0.36 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_RoofMembrane
+OBJ M_Garage_Body HOLYROOD_5120_MASSING 12 u 14.63 22.4 v 1.9 6.3 z 45.75 48.82 bot-dem -0.7 -0.32 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Garage_Roof HOLYROOD_5120_MASSING 16 u 15.0 22.7 v 1.9 6.6 z 48.8 50.5 bot-dem 2.45 2.74 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Pavilion_Body HOLYROOD_5120_MASSING 12 u 16.3 22.9 v -6.0 -0.4 z 44.89 51.52 bot-dem -1.92 -0.6 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed
+OBJ M_Pavilion_Roof HOLYROOD_5120_MASSING 16 u 16.0 23.2 v -6.3 -0.1 z 51.5 52.9 bot-dem 4.7 6.14 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_Slate,MAT_TrimWhite
+OBJ M_Pavilion_Porch HOLYROOD_5120_MASSING 12 u 16.3 20.0 v -8.0 -5.9 z 44.78 49.72 bot-dem -1.85 -0.54 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_RoofMembrane
+OBJ M_Gazebo HOLYROOD_5120_MASSING 64 u 11.5 14.5 v 12.0 15.2 z 45.77 50.0 bot-dem -0.45 -0.38 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_DarkBronze
+OBJ F_Roofs HOLYROOD_5120_ROOFS 96 u -11.95 -3.8 v -14.45 -9.55 z 50.9 51.14 bot-dem 3.65 3.7 collide None uv 1 loc (0.0, 0.0, 0.0) MAT_GlassDark,MAT_TrimWhite
+OBJ F_Trim_detail HOLYROOD_5120_TRIM_DETAIL 14140 u -21.02 23.08 v -15.95 11.18 z 46.03 59.66 bot-dem 0.22 0.45 collide 0 uv 1 loc (0.0, 0.0, 0.0) MAT_BrickRed,MAT_Concrete,MAT_DarkBronze,MAT_GlassDark,MAT_TrimWhite
+MASS M_Main_Body nonmanifold 0 vol 2898.89 faces 10
+MASS M_Main_Cornice nonmanifold 0 vol 152.7 faces 10
+MASS M_Main_Roof nonmanifold 0 vol 838.44 faces 10
+MASS M_Main_Roof_BayW nonmanifold 0 vol 170.64 faces 9
+MASS M_Main_Roof_BayE nonmanifold 0 vol 189.31 faces 9
+MASS M_Dormer_N1 nonmanifold 0 vol 5.55 faces 15
+MASS M_Dormer_N2 nonmanifold 0 vol 5.55 faces 15
+MASS M_Dormer_N3 nonmanifold 0 vol 5.55 faces 15
+MASS M_Dormer_S1 nonmanifold 0 vol 6.11 faces 15
+MASS M_Dormer_S2 nonmanifold 0 vol 6.11 faces 15
+MASS M_Dormer_S3 nonmanifold 0 vol 6.11 faces 15
+MASS M_Chimney_W nonmanifold 0 vol 17.34 faces 6
+MASS M_Chimney_E nonmanifold 0 vol 17.28 faces 6
+MASS M_Chimney_SW nonmanifold 0 vol 20.9 faces 6
+MASS M_Chimney_SE nonmanifold 0 vol 18.48 faces 6
+MASS M_Vent_SW nonmanifold 0 vol 3.46 faces 6
+MASS M_Chimney_EW nonmanifold 0 vol 12.54 faces 6
+MASS M_Deck_HVAC nonmanifold 0 vol 6.96 faces 6
+MASS M_Portico_Roof nonmanifold 0 vol 4.7 faces 6
+MASS M_Conservatory nonmanifold 0 vol 427.17 faces 12
+MASS M_Canopy_E nonmanifold 0 vol 2.06 faces 6
+MASS M_EastWing_Body nonmanifold 0 vol 637.23 faces 10
+MASS M_EastWing_Roof_W nonmanifold 0 vol 99.8 faces 9
+MASS M_EastWing_Roof_E nonmanifold 0 vol 116.47 faces 9
+MASS M_Link nonmanifold 0 vol 96.02 faces 14
+MASS M_Garage_Body nonmanifold 0 vol 104.96 faces 6
+MASS M_Garage_Roof nonmanifold 0 vol 26.98 faces 9
+MASS M_Pavilion_Body nonmanifold 0 vol 245.05 faces 6
+MASS M_Pavilion_Roof nonmanifold 0 vol 29.46 faces 9
+MASS M_Pavilion_Porch nonmanifold 0 vol 38.38 faces 6
+MASS M_Gazebo nonmanifold 0 vol 4.7 faces 33
+BURIED M_Gazebo MAT_DarkBronze 11.8 12.25 z 45.77 48.92 dem 46.16
+BURIED M_Gazebo MAT_DarkBronze 11.85 12.3 z 45.77 48.92 dem 46.22
+BURIED M_Gazebo MAT_DarkBronze 11.8 12.35 z 45.77 48.92 dem 46.23
+BURIED M_Gazebo MAT_DarkBronze 11.75 12.3 z 45.77 48.92 dem 46.21
+BURIED M_Gazebo MAT_DarkBronze 14.2 12.25 z 45.77 48.92 dem 46.18
+BURIED M_Gazebo MAT_DarkBronze 14.25 12.3 z 45.77 48.92 dem 46.14
+BURIED M_Gazebo MAT_DarkBronze 14.2 12.35 z 45.77 48.92 dem 46.17
+BURIED M_Gazebo MAT_DarkBronze 14.15 12.3 z 45.77 48.92 dem 46.2
+BURIED M_Gazebo MAT_DarkBronze 14.2 14.85 z 45.77 48.92 dem 46.16
+BURIED M_Gazebo MAT_DarkBronze 14.25 14.9 z 45.77 48.92 dem 46.12
+BURIED M_Gazebo MAT_DarkBronze 14.2 14.95 z 45.77 48.92 dem 46.14
+BURIED M_Gazebo MAT_DarkBronze 14.15 14.9 z 45.77 48.92 dem 46.17
+BURIED M_Gazebo MAT_DarkBronze 11.8 14.85 z 45.77 48.92 dem 46.23
+BURIED M_Gazebo MAT_DarkBronze 11.85 14.9 z 45.77 48.92 dem 46.2
+BURIED M_Gazebo MAT_DarkBronze 11.8 14.95 z 45.77 48.92 dem 46.22
+BURIED M_Gazebo MAT_DarkBronze 11.75 14.9 z 45.77 48.92 dem 46.23
+COPLANAR 6 ('F_Main_W_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.609 [(0.08, (-20.51, -0.1), 52.58, (0.23, 0.97, 0.0)), (0.106, (-20.51, 3.63), 49.17, (0.23, 0.97, 0.0)), (0.106, (-20.51, -0.12), 49.17, (0.23, 0.97, 0.0))]
+COPLANAR 4 ('F_PavW_S_skin', 'MAT_GlassDark', 'F_Trim_detail', 'MAT_TrimWhite') area 0.452 [(0.113, (-18.85, -10.97), 52.58, (-0.23, -0.97, 0.0)), (0.113, (-18.85, -10.97), 52.58, (-0.23, -0.97, 0.0)), (0.113, (-15.65, -10.96), 52.58, (-0.23, -0.97, 0.0))]
+COPLANAR 4 ('F_Main_N_skin', 'MAT_GlassDark', 'F_Trim_detail', 'MAT_TrimWhite') area 0.557 [(0.113, (-8.35, 5.73), 52.58, (0.23, 0.97, 0.0)), (0.148, (-16.85, 5.73), 49.17, (0.23, 0.97, 0.0)), (0.148, (-12.6, 5.73), 49.17, (0.23, 0.97, 0.0))]
+COPLANAR 4 ('M_Conservatory', 'MAT_TrimWhite', 'F_Trim_detail', 'MAT_TrimWhite') area 0.545 [(0.085, (-14.0, -11.7), 48.64, (-0.97, 0.23, 0.0)), (0.26, (-7.75, -15.95), 50.77, (-0.23, -0.97, 0.0)), (0.1, (-1.25, -11.83), 50.77, (0.97, -0.23, 0.0))]
+COPLANAR 4 ('F_Wing_S_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.02 [(0.005, (8.09, 0.87), 46.56, (-0.23, -0.97, 0.0)), (0.005, (8.09, 0.87), 51.35, (-0.23, -0.97, 0.0)), (0.005, (9.11, 0.87), 46.56, (-0.23, -0.97, 0.0))]
+COPLANAR 4 ('F_Trim_detail', 'MAT_GlassDark', 'F_Trim_detail', 'MAT_TrimWhite') area 0.254 [(0.059, (-12.6, 5.46), 55.34, (0.23, 0.97, 0.0)), (0.065, (-11.27, -7.63), 55.3, (-0.23, -0.97, 0.0)), (0.065, (-7.81, -7.63), 55.3, (-0.23, -0.97, 0.0))]
+COPLANAR 3 ('M_Main_Roof', 'MAT_TrimWhite', 'M_Main_Roof_BayE', 'MAT_TrimWhite') area 97.219 [(3.515, (4.65, -1.04), 54.33, (0.97, -0.23, 0.0)), (1.768, (-7.9, 5.72), 54.33, (0.23, 0.97, 0.0)), (91.936, (-7.9, -1.04), 54.2, (0.0, 0.0, -1.0))]
+COPLANAR 3 ('M_Main_Roof', 'MAT_TrimWhite', 'M_Main_Roof_BayW', 'MAT_TrimWhite') area 91.707 [(1.664, (-7.9, 5.72), 54.33, (0.23, 0.97, 0.0)), (3.515, (-20.45, -1.04), 54.33, (-0.97, 0.23, 0.0)), (86.528, (-7.9, -1.04), 54.2, (0.0, 0.0, -1.0))]
+COPLANAR 3 ('F_Main_N_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.144 [(0.006, (-7.79, 5.84), 52.08, (0.23, 0.97, 0.0)), (0.012, (-12.05, 5.84), 52.07, (0.23, 0.97, 0.0)), (0.126, (-8.35, 5.78), 50.32, (0.0, 0.0, -1.0))]
+COPLANAR 3 ('F_Wing_E_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.249 [(0.078, (14.69, 3.63), 51.55, (0.23, 0.97, 0.0)), (0.078, (14.69, 7.12), 51.55, (0.23, 0.97, 0.0)), (0.093, (14.69, 7.32), 48.95, (0.23, 0.97, 0.0))]
+COPLANAR 3 ('F_PavW_S_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.009 [(0.003, (-19.4, -11.07), 47.08, (-0.23, -0.97, 0.0)), (0.003, (-18.3, -11.07), 47.08, (-0.23, -0.97, 0.0)), (0.003, (-16.2, -11.07), 47.08, (-0.23, -0.97, 0.0))]
+COPLANAR 3 ('F_Pav_W_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.457 [(0.105, (16.24, -3.2), 49.45, (0.0, 0.0, -1.0)), (0.176, (16.18, -2.25), 48.19, (-0.97, 0.23, 0.0)), (0.176, (16.18, -4.91), 48.19, (-0.97, 0.23, 0.0))]
+COPLANAR 2 ('M_Main_Roof', 'MAT_Slate', 'M_Main_Roof_BayE', 'MAT_Slate') area 63.722 [(47.697, (2.86, -1.04), 56.18, (0.67, -0.16, 0.72)), (16.025, (-7.9, 3.93), 56.18, (0.16, 0.67, 0.72))]
+COPLANAR 2 ('M_Main_Roof', 'MAT_Slate', 'M_Main_Roof_BayW', 'MAT_Slate') area 59.973 [(14.195, (-7.9, 3.93), 56.18, (0.16, 0.67, 0.72)), (45.778, (-18.66, -1.04), 56.18, (-0.67, 0.16, 0.72))]
+COPLANAR 2 ('F_Wing_S_skin', 'MAT_GlassDark', 'F_Trim_detail', 'MAT_TrimWhite') area 0.218 [(0.109, (8.6, 0.98), 51.55, (-0.23, -0.97, 0.0)), (0.109, (8.6, 0.98), 51.55, (-0.23, -0.97, 0.0))]
+COPLANAR 2 ('M_EastWing_Roof_W', 'MAT_TrimWhite', 'M_EastWing_Roof_E', 'MAT_TrimWhite') area 53.287 [(51.45, (7.0, 6.0), 52.75, (0.0, 0.0, -1.0)), (1.837, (3.5, 6.0), 52.88, (-0.97, 0.23, 0.0))]
+COPLANAR 2 ('F_Trim_detail', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.022 [(0.011, (-3.5, 5.86), 53.47, (0.23, 0.97, -0.0)), (0.011, (-3.7, 5.86), 53.47, (0.23, 0.97, 0.0))]
+COPLANAR 2 ('F_Garage_N_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.392 [(0.196, (16.7, 6.36), 48.37, (0.0, 0.0, -1.0)), (0.196, (20.35, 6.36), 48.37, (0.0, 0.0, -1.0))]
+COPLANAR 2 ('F_Wing_W_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.171 [(0.093, (3.84, 7.9), 48.95, (0.23, 0.97, 0.0)), (0.078, (3.84, 7.93), 51.55, (0.23, 0.97, 0.0))]
+COPLANAR 2 ('F_Recess_S_skin', 'MAT_GlassDark', 'F_Trim_detail', 'MAT_TrimWhite') area 0.226 [(0.113, (-11.27, -7.81), 52.58, (-0.23, -0.97, 0.0)), (0.113, (-4.4, -7.81), 52.58, (-0.23, -0.97, 0.0))]
+COPLANAR 2 ('F_Main_E_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.161 [(0.08, (4.71, -6.13), 52.58, (0.23, 0.97, 0.0)), (0.081, (4.71, -2.72), 52.58, (0.23, 0.97, 0.0))]
+COPLANAR 1 ('F_PavE_S_skin', 'MAT_GlassDark', 'F_Trim_detail', 'MAT_TrimWhite') area 0.113 [(0.113, (2.95, -10.96), 52.58, (-0.23, -0.97, 0.0))]
+COPLANAR 1 ('F_Cons_S_skin', 'MAT_TrimWhite', 'F_Cons_E_skin', 'MAT_TrimWhite') area 0.014 [(0.014, (-7.75, -15.76), 50.62, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Cons_S_skin', 'MAT_TrimWhite', 'F_Cons_W_skin', 'MAT_TrimWhite') area 0.014 [(0.014, (-7.75, -15.76), 50.62, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('M_EastWing_Roof_W', 'MAT_Slate', 'M_EastWing_Roof_E', 'MAT_Slate') area 17.089 [(17.089, (5.25, 6.0), 54.36, (-0.6, 0.14, 0.79))]
+COPLANAR 1 ('M_Garage_Body', 'MAT_BrickRed', 'M_Garage_Roof', 'MAT_TrimWhite') area 0.148 [(0.148, (18.51, 1.9), 47.29, (-0.23, -0.97, 0.0))]
+COPLANAR 1 ('M_Pavilion_Body', 'MAT_BrickRed', 'M_Pavilion_Porch', 'MAT_BrickRed') area 0.483 [(0.483, (16.3, -3.2), 48.21, (-0.97, 0.23, 0.0))]
+COPLANAR 1 ('F_Main_N_skin', 'MAT_BrickRed', 'F_Main_W_skin', 'MAT_BrickRed') area 0.014 [(0.014, (-8.4, 5.78), 53.85, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Main_W_skin', 'MAT_BrickRed', 'F_PavW_S_skin', 'MAT_BrickRed') area 0.014 [(0.014, (-20.51, -2.62), 53.85, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_PavW_S_skin', 'MAT_BrickRed', 'F_PavW_E_skin', 'MAT_BrickRed') area 0.014 [(0.014, (-17.25, -11.01), 53.85, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_PavE_S_skin', 'MAT_BrickRed', 'F_PavE_W_skin', 'MAT_BrickRed') area 0.014 [(0.014, (1.25, -11.01), 53.85, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_PavE_S_skin', 'MAT_BrickRed', 'F_Main_E_skin', 'MAT_BrickRed') area 0.014 [(0.014, (1.25, -11.01), 53.85, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Wing_N2_skin', 'MAT_BrickRed', 'F_Wing_N2_skin', 'MAT_Concrete') area 0.01 [(0.01, (12.4, 9.3), 46.23, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Wing_N2_skin', 'MAT_BrickRed', 'F_Trim_detail', 'MAT_TrimWhite') area 0.1 [(0.1, (12.4, 9.3), 48.36, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('F_Wing_N2_skin', 'MAT_BrickRed', 'F_Wing_E_skin', 'MAT_BrickRed') area 0.014 [(0.014, (12.49, 9.3), 52.75, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Wing_E2_skin', 'MAT_BrickRed', 'F_Wing_N_skin', 'MAT_BrickRed') area 0.014 [(0.014, (10.16, 10.24), 52.75, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Wing_N_skin', 'MAT_BrickRed', 'F_Wing_W_skin', 'MAT_BrickRed') area 0.014 [(0.014, (7.0, 11.06), 52.75, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Wing_E_skin', 'MAT_BrickRed', 'F_Wing_S2_skin', 'MAT_BrickRed') area 0.014 [(0.014, (14.69, 5.97), 52.75, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Pav_S_skin', 'MAT_BrickRed', 'F_Pav_E_skin', 'MAT_BrickRed') area 0.014 [(0.014, (19.6, -6.06), 51.5, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Pav_S_skin', 'MAT_BrickRed', 'F_Pav_W_skin', 'MAT_BrickRed') area 0.014 [(0.014, (19.6, -6.06), 51.5, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Pav_E_skin', 'MAT_BrickRed', 'F_Pav_N_skin', 'MAT_BrickRed') area 0.014 [(0.014, (22.96, -3.2), 51.5, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Pav_N_skin', 'MAT_BrickRed', 'F_Pav_W_skin', 'MAT_BrickRed') area 0.014 [(0.014, (19.6, -0.34), 51.5, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Link_S_skin', 'MAT_BrickRed', 'F_Link_W_skin', 'MAT_BrickRed') area 0.014 [(0.014, (16.35, 0.04), 49.6, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Link_S_skin', 'MAT_BrickRed', 'F_Link_E_skin', 'MAT_BrickRed') area 0.014 [(0.014, (16.35, 0.04), 49.6, (0.0, 0.0, 1.0))]
+COPLANAR 1 ('F_Garage_N_skin', 'MAT_BrickRed', 'F_Garage_E_skin', 'MAT_BrickRed') area 0.014 [(0.014, (18.63, 6.36), 48.8, (0.0, 0.0, 1.0))]
+FACING_INTO_SOLID 95
+  IN F_Main_N_skin MAT_GlassDark 2.59 (-16.85, 5.73) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 1.84 (-16.85, 5.74) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 2.59 (-12.6, 5.73) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 1.84 (-12.6, 5.73) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 2.59 (0.55, 5.73) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 1.84 (0.55, 5.73) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 1.84 (-8.35, 5.73) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 1.24 (-9.85, 5.74) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_GlassDark 1.24 (-6.85, 5.73) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_N_skin MAT_BrickRed 21.78 (-1.52, 5.84) 50.22 hit F_Trim_detail MAT_TrimWhite 0.11 1.0
+  IN F_Main_N_skin MAT_BrickRed 22.51 (-14.72, 5.84) 50.22 hit F_Trim_detail MAT_TrimWhite 0.11 1.0
+  IN F_Wing_N2_skin MAT_GlassDark 1.61 (12.4, 9.26) 51.55 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Wing_N_skin MAT_GlassDark 2.0 (5.45, 11.01) 48.95 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Wing_N_skin MAT_GlassDark 1.61 (5.45, 11.01) 51.55 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Wing_N_skin MAT_GlassDark 2.0 (8.55, 11.01) 48.95 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Wing_N_skin MAT_GlassDark 1.61 (8.55, 11.01) 51.55 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Wing_W_skin MAT_GlassDark 2.0 (3.89, 8.4) 48.95 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Wing_W_skin MAT_GlassDark 1.61 (3.89, 8.4) 51.55 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Portico MAT_Concrete 3.21 (-8.35, 5.84) 47.19 hit M_Main_Body MAT_BrickRed 0.13 -1.0
+  IN F_Portico MAT_Concrete 3.21 (-8.35, 7.42) 47.19 hit F_Portico MAT_Concrete 0.3 1.0
+  IN F_Portico MAT_Concrete 1.86 (-8.35, 7.72) 47.12 hit F_Portico MAT_Concrete 0.3 1.0
+  IN F_Main_W_skin MAT_GlassDark 2.36 (-20.46, 4.15) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 1.75 (-20.46, 4.15) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 2.36 (-20.46, 0.4) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 1.75 (-20.46, 0.4) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 2.36 (-20.46, -2.15) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 1.75 (-20.47, -2.15) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 2.36 (-20.46, -5.75) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 1.75 (-20.46, -5.75) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 2.36 (-20.47, -8.75) 49.17 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_GlassDark 1.75 (-20.47, -8.75) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Main_W_skin MAT_BrickRed 10.89 (-20.57, -0.87) 50.22 hit F_Trim_detail MAT_TrimWhite 0.11 1.0
+  IN F_PavW_S_skin MAT_GlassDark 3.14 (-18.85, -10.97) 48.94 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_PavW_S_skin MAT_GlassDark 1.84 (-18.85, -10.97) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_PavW_S_skin MAT_GlassDark 3.14 (-15.65, -10.96) 48.94 hit F_Trim_detail MAT_TrimWhite 0.04 1.0
+  IN F_PavW_S_skin MAT_GlassDark 1.84 (-15.65, -10.96) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_PavE_S_skin MAT_GlassDark 3.14 (-0.4, -10.96) 48.94 hit F_Trim_detail MAT_TrimWhite 0.04 1.0
+  IN F_PavE_S_skin MAT_GlassDark 1.84 (-0.4, -10.97) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_PavE_S_skin MAT_GlassDark 3.14 (2.95, -10.96) 48.94 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_PavE_S_skin MAT_GlassDark 1.84 (2.95, -10.96) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Recess_S_skin MAT_GlassDark 1.84 (-11.27, -7.81) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Recess_S_skin MAT_GlassDark 1.84 (-7.81, -7.81) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Recess_S_skin MAT_GlassDark 1.84 (-4.4, -7.81) 52.58 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_GlassDark 3.46 (-13.11, -15.72) 48.73 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_Cons_S_skin MAT_GlassDark 3.46 (-11.32, -15.72) 48.73 hit F_Trim_detail MAT_TrimWhite 0.04 1.0
+  IN F_Cons_S_skin MAT_GlassDark 3.46 (-9.54, -15.72) 48.73 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_Cons_S_skin MAT_GlassDark 3.46 (-7.75, -15.72) 48.73 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_Cons_S_skin MAT_GlassDark 3.46 (-5.96, -15.72) 48.73 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_Cons_S_skin MAT_GlassDark 3.46 (-4.18, -15.72) 48.73 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_Cons_S_skin MAT_GlassDark 3.46 (-2.39, -15.71) 48.73 hit F_Trim_detail MAT_TrimWhite 0.04 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.42 (-13.94, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.9 (-12.21, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.9 (-10.43, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.9 (-8.64, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.9 (-6.86, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.9 (-5.07, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.9 (-3.29, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_S_skin MAT_TrimWhite 1.42 (-1.56, -15.82) 48.64 hit F_Trim_detail MAT_TrimWhite 0.05 1.0
+  IN F_Cons_E_skin MAT_GlassDark 2.55 (-1.49, -14.98) 48.73 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+  IN F_Cons_E_skin MAT_GlassDark 2.55 (-1.49, -13.54) 48.73 hit F_Trim_detail MAT_TrimWhite 0.03 1.0
+TOPDOWN_FIRSTHIT {'MAT_TrimWhite': 1075, 'MAT_Concrete': 325, 'MAT_Slate': 6857, 'MAT_RoofMembrane': 3531, 'MAT_GlassDark': 100, 'MAT_DarkBronze': 211, 'MAT_BrickRed': 87}
+ROOF_HOLES 0 []
+SEETHRU_W 27 [('u-ray', np.float64(-10.5), 56.0, None, None), ('u-ray', np.float64(-10.0), 56.0, None, None), ('u-ray', np.float64(-9.5), 56.0, None, None), ('u-ray', np.float64(-9.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-8.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-8.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-7.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-7.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-6.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-6.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-5.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-5.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-4.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-4.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-3.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-3.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-2.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-2.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-1.5), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate')), ('u-ray', np.float64(-1.0), 56.0, -18.85, ('M_Main_Roof_BayW', 'MAT_Slate'))]
