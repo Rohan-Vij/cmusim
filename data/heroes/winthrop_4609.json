@@ -1,0 +1,46 @@
+{
+  "slug": "winthrop_4609",
+  "osm": "way/44156183",
+  "name": "4609 Winthrop St.",
+  "model": "models/winthrop_4609.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "winthrop-front",
+      "x": -238.3,
+      "y": 96.8,
+      "heading": 355,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-zebina-corner",
+      "x": -227.8,
+      "y": 97.8,
+      "heading": 330,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "zebina-north-yard",
+      "x": -233.2,
+      "y": 119.3,
+      "heading": 205,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6596,
+    "roofMedian": 0.033,
+    "tris": 2479,
+    "calls": 12,
+    "kb": 91.4,
+    "iouWaiver": "lidar-only cells are neighbours (INI across Zebina Way 54, S Craig St shop rear way/173057615 12, Henry St lot sheds/cable 10) and tree crowns (big tree W/NW 61 + W/SW canopy 19, Winthrop St street tree 4); tolerant IoU 1.0 with those masked, 0 model-only cells (NOTES.md, src/iou_probe.py)"
+  },
+  "sources": [
+    "USGS 3DEP lidar via blender/reference/winthrop_4609/ref.json: walls, the two roof levels (south block 10.55, north block 11.26), the NE annex's sloped roof, the RTU and the exhaust stack measured from the point cloud"
+  ],
+  "note": "CMU building GL: a two-storey block of white-painted Roman brick with a light metal panel band upstairs, an entrance recess and a stucco pier carrying the CMU wall sign on Winthrop St, and a mid-grey metal-clad annex with a glass-block vestibule on Zebina Way. The Winthrop St and Zebina Way faces follow Street View (2024 / 2020). The N (Henry St lot) and W (alley) faces are hidden by trees, so their openings are assumed from Google 3D obliques."
+}

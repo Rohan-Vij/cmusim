@@ -1,0 +1,170 @@
+{
+ "cells_compared": 120,
+ "roof_residual_median_abs": 0.033,
+ "roof_residual_p95_abs": 0.328,
+ "roof_bias_median": -0.031,
+ "iou_lidar": 0.5723,
+ "iou_osm": 0.7903,
+ "iou_lidar_tolerant": 0.6596,
+ "cells_lidar_only_beyond_1m": 160,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -257.0,
+   112.0
+  ],
+  [
+   -256.0,
+   117.0
+  ],
+  [
+   -255.0,
+   118.0
+  ],
+  [
+   -254.0,
+   116.0
+  ],
+  [
+   -253.0,
+   106.0
+  ],
+  [
+   -252.0,
+   122.0
+  ],
+  [
+   -249.0,
+   119.0
+  ],
+  [
+   -247.0,
+   123.0
+  ],
+  [
+   -232.0,
+   120.0
+  ],
+  [
+   -231.0,
+   119.0
+  ],
+  [
+   -230.0,
+   113.0
+  ],
+  [
+   -229.0,
+   109.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 13.72,
+ "dsm_max_in_footprint": 13.17,
+ "worst_cells": [
+  [
+   -249.0,
+   107.0,
+   10.55,
+   11.24
+  ],
+  [
+   -248.0,
+   107.0,
+   10.55,
+   11.17
+  ],
+  [
+   -248.0,
+   106.0,
+   10.55,
+   11.05
+  ],
+  [
+   -245.0,
+   108.0,
+   11.25,
+   11.7
+  ],
+  [
+   -242.0,
+   105.0,
+   10.55,
+   10.97
+  ],
+  [
+   -249.0,
+   110.0,
+   11.22,
+   11.55
+  ],
+  [
+   -247.0,
+   106.0,
+   10.55,
+   10.87
+  ],
+  [
+   -249.0,
+   106.0,
+   10.55,
+   10.84
+  ],
+  [
+   -245.0,
+   109.0,
+   11.24,
+   11.52
+  ],
+  [
+   -246.0,
+   113.0,
+   11.19,
+   11.46
+  ],
+  [
+   -246.0,
+   108.0,
+   11.25,
+   11.51
+  ],
+  [
+   -247.0,
+   107.0,
+   10.55,
+   10.77
+  ],
+  [
+   -245.0,
+   113.0,
+   11.19,
+   11.41
+  ],
+  [
+   -240.0,
+   108.0,
+   11.25,
+   11.46
+  ],
+  [
+   -245.0,
+   105.0,
+   10.55,
+   10.74
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\winthrop_4609\\ref.json",
+ "iou_waiver": "lidar-only cells are neighbours (INI across Zebina Way 54, S Craig St shop rear way/173057615 12, Henry St lot sheds/cable 10) and tree crowns (big tree W/NW 61 + W/SW canopy 19, Winthrop St street tree 4); tolerant IoU 1.0 with those masked, 0 model-only cells (NOTES.md, src/iou_probe.py)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6596 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "winthrop_4609",
+ "command": "verify"
+}

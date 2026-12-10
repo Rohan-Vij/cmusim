@@ -1,0 +1,95 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\winthrop_4609.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\winthrop_4609.glb",
+ "inputKb": 290.7,
+ "kb": 91.4,
+ "meshes": 8,
+ "primitives": 12,
+ "tris": 2479,
+ "materials": 12,
+ "materialNames": [
+  "MAT_AluminiumPanel",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_MetalGrey",
+  "MAT_MetalPanelDark",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_SignDark",
+  "MAT_SignRed",
+  "MAT_StuccoWhite",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 37,
+  "meshes": 37,
+  "primitives": 87,
+  "tris": 2479,
+  "materials": 12
+ },
+ "proxies": {
+  "COLLIDER_WINTHROP_4609": {
+   "role": "collider",
+   "tris": 1105,
+   "primitives": 1
+  },
+  "SHADOW_WINTHROP_4609": {
+   "role": "shadow",
+   "tris": 164,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "4609"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "4609 Winthrop St."
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 0,
+  "punched": 50
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2479,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 12,
+   "was": 12,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2479,
+   "was": 2479,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WINTHROP_4609",
+   "value": 164,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WINTHROP_4609",
+   "value": 1105,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

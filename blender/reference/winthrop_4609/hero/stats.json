@@ -1,0 +1,103 @@
+{
+ "slug": "winthrop_4609",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\winthrop_4609.blend",
+ "collection": "WINTHROP_4609",
+ "children": [
+  "WINTHROP_4609_MASSING",
+  "WINTHROP_4609_SIGN_DETAIL",
+  "WINTHROP_4609_FACADE_S",
+  "WINTHROP_4609_TRIM_DETAIL",
+  "WINTHROP_4609_FACADE_E",
+  "WINTHROP_4609_FACADE_N",
+  "WINTHROP_4609_FACADE_W",
+  "WINTHROP_4609_ROOFS"
+ ],
+ "objects": 39,
+ "meshObjects": 39,
+ "triangles": 2499,
+ "materials": 12,
+ "materialNames": [
+  "MAT_AluminiumPanel",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_GlassLight",
+  "MAT_MetalGrey",
+  "MAT_MetalPanelDark",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_SignDark",
+  "MAT_SignRed",
+  "MAT_StuccoWhite",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassLight"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_WINTHROP_4609": {
+   "name": "SHADOW_WINTHROP_4609",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 164,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 164,
+   "ok": true
+  },
+  "COLLIDER_WINTHROP_4609": {
+   "name": "COLLIDER_WINTHROP_4609",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 39,
+   "usedObjects": 39,
+   "boxedObjects": 0,
+   "parts": 198,
+   "reliefParts": 121,
+   "droppedFaces": 352,
+   "trisAfterRelief": 1105,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1105,
+   "tris": 1105,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2499,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WINTHROP_4609_MASSING",
+   "ok": true
+  },
+  "SHADOW_WINTHROP_4609": {
+   "value": 164,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WINTHROP_4609": {
+   "value": 1105,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

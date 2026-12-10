@@ -1,0 +1,101 @@
+00:02.032  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\winthrop_4609.blend"
+NOBJ 39
+MAT MAT_AluminiumPanel users 4 cull True (0.7, 0.71, 0.71, 1.0)
+MAT MAT_Concrete users 2 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_Glass users 7 cull False (0.11, 0.14, 0.15, 1.0)
+MAT MAT_GlassLight users 4 cull False (0.62, 0.7, 0.7, 1.0)
+MAT MAT_MetalGrey users 18 cull True (0.55, 0.56, 0.57, 1.0)
+MAT MAT_MetalPanelDark users 11 cull True (0.3, 0.31, 0.32, 1.0)
+MAT MAT_PaintedMasonry users 9 cull True (0.84, 0.8, 0.7, 1.0)
+MAT MAT_RoofMembraneDark users 8 cull True (0.2, 0.2, 0.21, 1.0)
+MAT MAT_SignDark users 3 cull True (0.25, 0.26, 0.27, 1.0)
+MAT MAT_SignRed users 1 cull True (0.72, 0.07, 0.12, 1.0)
+MAT MAT_StuccoWhite users 6 cull True (0.8, 0.79, 0.75, 1.0)
+MAT MAT_WhiteMetal users 16 cull True (0.85, 0.85, 0.83, 1.0)
+OBJ F_E_skin WINTHROP_4609_FACADE_E 78 u -222.6 -222.32 v 121.42 128.46 z 3.02 10.55 bot-dem -1.28 -0.53 collide None uv 1 MAT_AluminiumPanel,MAT_Glass,MAT_GlassLight,MAT_MetalPanelDark,MAT_PaintedMasonry,MAT_StuccoWhite,MAT_WhiteMetal
+OBJ F_Ret_skin WINTHROP_4609_FACADE_E 12 u -223.7 -222.42 v 128.25 128.46 z 3.02 10.55 bot-dem -1.37 -1.28 collide None uv 1 MAT_AluminiumPanel,MAT_PaintedMasonry,MAT_WhiteMetal
+OBJ F_AnnexE_skin WINTHROP_4609_FACADE_E 26 u -223.7 -223.56 v 128.35 132.49 z 3.02 10.45 bot-dem -1.62 -1.37 collide None uv 1 MAT_MetalGrey,MAT_MetalPanelDark
+OBJ F_NBlockE_skin WINTHROP_4609_FACADE_E 80 u -229.05 -228.9 v 128.25 137.6 z 3.02 11.15 bot-dem -2.02 -1.72 collide None uv 1 MAT_Glass,MAT_GlassLight,MAT_MetalGrey,MAT_MetalPanelDark,MAT_PaintedMasonry
+OBJ F_AnnexN_skin WINTHROP_4609_FACADE_N 21 u -226.6 -223.56 v 132.35 132.49 z 3.02 10.45 bot-dem -1.69 -1.62 collide None uv 1 MAT_MetalGrey,MAT_MetalPanelDark
+OBJ F_VestN_skin WINTHROP_4609_FACADE_N 28 u -229.05 -226.58 v 132.35 132.8 z 3.02 7.75 bot-dem -1.72 -1.69 collide None uv 1 MAT_GlassLight,MAT_MetalPanelDark
+OBJ F_NBlockN_skin WINTHROP_4609_FACADE_N 26 u -241.15 -228.9 v 137.5 137.65 z 3.02 11.15 bot-dem -2.92 -2.02 collide None uv 1 MAT_Glass,MAT_MetalPanelDark,MAT_PaintedMasonry
+OBJ F_S_skin WINTHROP_4609_FACADE_S 134 u -241.36 -222.39 v 121.28 121.6 z 3.02 10.55 bot-dem -1.36 -0.53 collide None uv 1 MAT_AluminiumPanel,MAT_Concrete,MAT_Glass,MAT_GlassLight,MAT_PaintedMasonry,MAT_StuccoWhite,MAT_WhiteMetal
+OBJ F_RecBack_skin WINTHROP_4609_FACADE_S 34 u -231.52 -227.9 v 122.4 123.0 z 4.21 7.27 bot-dem 0.08 0.25 collide None uv 1 MAT_Glass,MAT_StuccoWhite
+OBJ F_RecW_skin WINTHROP_4609_FACADE_S 2 u -231.52 -231.52 v 121.5 122.97 z 4.21 7.27 bot-dem 0.08 0.21 collide None uv 1 MAT_StuccoWhite
+OBJ F_RecE_skin WINTHROP_4609_FACADE_S 16 u -227.9 -227.87 v 121.5 122.97 z 4.21 7.27 bot-dem 0.18 0.4 collide None uv 1 MAT_Glass,MAT_StuccoWhite
+OBJ F_Entrance WINTHROP_4609_FACADE_S 34 u -231.9 -227.55 v 120.95 122.97 z 3.02 7.27 bot-dem -1.12 -0.76 collide None uv 1 MAT_Concrete,MAT_MetalPanelDark,MAT_StuccoWhite,MAT_WhiteMetal
+OBJ F_W_skin WINTHROP_4609_FACADE_W 66 u -241.37 -241.15 v 121.42 137.65 z 3.02 11.15 bot-dem -2.93 -1.36 collide None uv 1 MAT_AluminiumPanel,MAT_Glass,MAT_MetalPanelDark,MAT_PaintedMasonry,MAT_WhiteMetal
+OBJ M_SouthBlock_Low WINTHROP_4609_MASSING 28 u -241.15 -222.6 v 121.6 128.25 z 3.02 7.28 bot-dem -1.98 -0.55 collide None uv 1 MAT_PaintedMasonry,MAT_RoofMembraneDark
+OBJ M_SouthBlock WINTHROP_4609_MASSING 12 u -241.15 -222.6 v 121.6 128.25 z 7.28 10.55 bot-dem 2.28 3.71 collide None uv 1 MAT_PaintedMasonry,MAT_RoofMembraneDark
+OBJ M_NorthBlock WINTHROP_4609_MASSING 12 u -241.15 -229.05 v 128.15 137.5 z 3.02 11.26 bot-dem -2.92 -1.47 collide None uv 1 MAT_PaintedMasonry,MAT_RoofMembraneDark
+OBJ M_Annex_Strip WINTHROP_4609_MASSING 12 u -229.1 -223.7 v 128.15 129.55 z 3.02 10.45 bot-dem -1.56 -1.35 collide None uv 1 MAT_MetalGrey,MAT_RoofMembraneDark
+OBJ M_Annex_W WINTHROP_4609_MASSING 12 u -229.1 -226.6 v 129.5 131.3 z 3.02 10.45 bot-dem -1.72 -1.56 collide None uv 1 MAT_MetalGrey,MAT_RoofMembraneDark
+OBJ M_Annex_Slope WINTHROP_4609_MASSING 12 u -226.62 -224.6 v 129.5 132.35 z 3.02 10.45 bot-dem -1.7 -1.54 collide None uv 1 MAT_MetalGrey,MAT_RoofMembraneDark
+OBJ M_Annex_E WINTHROP_4609_MASSING 12 u -224.62 -223.7 v 129.5 132.35 z 3.02 8.7 bot-dem -1.65 -1.47 collide None uv 1 MAT_MetalGrey,MAT_RoofMembraneDark
+OBJ M_Annex_LowNW WINTHROP_4609_MASSING 12 u -229.1 -226.55 v 131.25 132.35 z 3.02 7.75 bot-dem -1.72 -1.66 collide None uv 1 MAT_MetalPanelDark,MAT_RoofMembraneDark
+OBJ M_RTU WINTHROP_4609_MASSING 12 u -232.35 -228.7 v 125.6 128.25 z 10.45 11.5 bot-dem 5.92 6.17 collide None uv 1 MAT_MetalGrey
+OBJ M_RoofFan WINTHROP_4609_MASSING 12 u -232.95 -232.15 v 129.2 130.65 z 11.14 11.85 bot-dem 6.42 6.55 collide None uv 1 MAT_MetalGrey
+OBJ M_ExhaustStack WINTHROP_4609_MASSING 28 u -231.1 -230.7 v 130.27 130.67 z 11.13 13.7 bot-dem 6.47 6.5 collide None uv 1 MAT_MetalGrey
+OBJ F_Roof_equipment WINTHROP_4609_ROOFS 72 u -241.15 -229.05 v 126.4 137.3 z 10.5 13.72 bot-dem 5.94 5.99 collide None uv 1 MAT_MetalGrey,MAT_WhiteMetal
+OBJ SIGN_1 WINTHROP_4609_SIGN_DETAIL 10 u -232.64 -232.28 v 121.48 121.5 z 5.49 5.76 bot-dem 1.43 1.45 collide 0 uv 1 MAT_SignDark
+OBJ SIGN_2 WINTHROP_4609_SIGN_DETAIL 10 u -227.5 -226.88 v 121.47 121.48 z 5.47 5.81 bot-dem 1.63 1.66 collide 0 uv 1 MAT_SignDark
+OBJ F_S_detail WINTHROP_4609_TRIM_DETAIL 598 u -241.33 -222.42 v 121.24 121.58 z 5.25 10.42 bot-dem 0.97 1.19 collide 0 uv 1 MAT_MetalGrey,MAT_SignDark,MAT_SignRed,MAT_WhiteMetal
+OBJ F_RecBack_detail WINTHROP_4609_TRIM_DETAIL 60 u -231.1 -228.05 v 122.88 122.98 z 4.26 6.85 bot-dem 0.14 0.23 collide 0 uv 1 MAT_MetalGrey,MAT_WhiteMetal
+OBJ F_RecE_detail WINTHROP_4609_TRIM_DETAIL 16 u -227.94 -227.89 v 122.3 122.9 z 4.26 6.85 bot-dem 0.24 0.31 collide 0 uv 1 MAT_WhiteMetal
+OBJ F_Entrance_detail WINTHROP_4609_TRIM_DETAIL 20 u -230.68 -228.72 v 122.2 122.36 z 7.26 7.27 bot-dem 3.22 3.3 collide 0 uv 1 MAT_WhiteMetal
+OBJ F_E_detail WINTHROP_4609_TRIM_DETAIL 246 u -222.58 -222.3 v 121.42 128.43 z 5.28 10.42 bot-dem 1.05 1.15 collide 0 uv 1 MAT_MetalGrey,MAT_WhiteMetal
+OBJ F_AnnexE_detail WINTHROP_4609_TRIM_DETAIL 36 u -223.6 -223.5 v 128.35 132.45 z 3.02 10.39 bot-dem -1.62 -1.47 collide 0 uv 1 MAT_MetalGrey,MAT_MetalPanelDark
+OBJ F_AnnexN_detail WINTHROP_4609_TRIM_DETAIL 42 u -226.6 -223.6 v 132.38 132.59 z 5.63 7.41 bot-dem 0.92 0.93 collide 0 uv 1 MAT_MetalGrey,MAT_WhiteMetal
+OBJ F_VestN_detail WINTHROP_4609_TRIM_DETAIL 34 u -227.65 -226.65 v 132.37 132.4 z 4.78 7.25 bot-dem 0.05 0.1 collide 0 uv 1 MAT_WhiteMetal
+OBJ F_NBlockE_detail WINTHROP_4609_TRIM_DETAIL 106 u -229.03 -228.83 v 131.45 137.32 z 3.02 11.0 bot-dem -1.99 -1.97 collide 0 uv 1 MAT_MetalGrey,MAT_WhiteMetal
+OBJ F_NBlockN_detail WINTHROP_4609_TRIM_DETAIL 22 u -232.3 -230.3 v 137.52 137.57 z 8.6 9.9 bot-dem 3.18 3.48 collide 0 uv 1 MAT_WhiteMetal
+OBJ F_W_detail WINTHROP_4609_TRIM_DETAIL 490 u -241.39 -241.17 v 121.42 137.6 z 7.28 11.05 bot-dem 1.35 2.8 collide 0 uv 1 MAT_MetalGrey,MAT_WhiteMetal
+OBJ F_Roof_detail WINTHROP_4609_TRIM_DETAIL 16 u -231.95 -229.5 v 125.59 127.0 z 10.75 11.56 bot-dem 6.42 6.46 collide 0 uv 1 MAT_MetalPanelDark
+MASS M_SouthBlock_Low nonmanifold 0 vol 503.56 faces 10
+MASS M_SouthBlock nonmanifold 0 vol 403.38 faces 6
+MASS M_NorthBlock nonmanifold 0 vol 925.75 faces 6
+MASS M_Annex_Strip nonmanifold 0 vol 56.17 faces 6
+MASS M_Annex_W nonmanifold 0 vol 33.43 faces 6
+MASS M_Annex_Slope nonmanifold 0 vol 37.74 faces 6
+MASS M_Annex_E nonmanifold 0 vol 14.89 faces 6
+MASS M_Annex_LowNW nonmanifold 0 vol 13.27 faces 6
+MASS M_RTU nonmanifold 0 vol 10.16 faces 6
+MASS M_RoofFan nonmanifold 0 vol 0.82 faces 6
+MASS M_ExhaustStack nonmanifold 0 vol 0.29 faces 10
+HIGHSILL F_S_skin MAT_GlassLight -236.0 121.58 z 5.91 6.5 dem 4.14
+HIGHSILL F_S_skin MAT_GlassLight -233.92 121.58 z 5.7 6.5 dem 4.07
+HIGHSILL F_S_skin MAT_Glass -238.38 121.58 z 8.26 8.81 dem 4.19
+HIGHSILL F_S_skin MAT_GlassLight -238.38 121.58 z 8.81 9.8 dem 4.19
+HIGHSILL F_S_skin MAT_Glass -235.95 121.58 z 8.26 8.81 dem 4.13
+HIGHSILL F_S_skin MAT_GlassLight -235.95 121.58 z 8.81 9.8 dem 4.13
+HIGHSILL F_S_skin MAT_Glass -234.0 121.58 z 8.26 8.81 dem 4.07
+HIGHSILL F_S_skin MAT_GlassLight -234.0 121.58 z 8.81 9.8 dem 4.07
+HIGHSILL F_E_skin MAT_GlassLight -222.58 123.3 z 5.85 6.65 dem 3.72
+HIGHSILL F_E_skin MAT_Glass -222.58 126.2 z 8.55 9.75 dem 4.01
+HIGHSILL F_NBlockE_skin MAT_Glass -229.03 131.85 z 8.6 9.6 dem 4.71
+HIGHSILL F_NBlockE_skin MAT_Glass -229.03 135.35 z 8.45 9.23 dem 4.73
+HIGHSILL F_NBlockE_skin MAT_GlassLight -229.03 135.35 z 9.23 9.95 dem 4.73
+HIGHSILL F_NBlockN_skin MAT_Glass -231.3 137.52 z 8.6 9.9 dem 5.34
+HIGHSILL F_W_skin MAT_Glass -241.17 130.45 z 8.6 9.6 dem 5.39
+COPLANAR 3 ('M_Annex_Slope', 'MAT_MetalGrey', 'M_Annex_E', 'MAT_MetalGrey') area 0.285 [(0.057, (-225.61, 130.92), 3.02, (0.0, 0.0, -1.0)), (0.114, (-225.61, 129.5), 6.3, (0.09, -1.0, 0.0)), (0.114, (-225.61, 132.35), 6.3, (-0.09, 1.0, 0.0))]
+COPLANAR 2 ('M_SouthBlock_Low', 'MAT_PaintedMasonry', 'M_NorthBlock', 'MAT_PaintedMasonry') area 1.636 [(1.21, (-230.79, 123.61), 3.02, (0.0, 0.0, -1.0)), (0.426, (-241.15, 124.92), 5.15, (-1.0, -0.09, 0.0))]
+COPLANAR 2 ('M_NorthBlock', 'MAT_PaintedMasonry', 'M_Annex_Strip', 'MAT_MetalGrey') area 0.442 [(0.07, (-235.1, 132.82), 3.02, (0.0, 0.0, -1.0)), (0.372, (-235.1, 128.15), 7.14, (0.09, -1.0, 0.0))]
+COPLANAR 2 ('M_Annex_Strip', 'MAT_MetalGrey', 'M_Annex_W', 'MAT_MetalGrey') area 0.497 [(0.125, (-226.4, 128.85), 3.02, (0.0, 0.0, -1.0)), (0.372, (-229.1, 128.85), 6.73, (-1.0, -0.09, 0.0))]
+COPLANAR 2 ('M_Annex_Strip', 'MAT_MetalGrey', 'M_Annex_E', 'MAT_MetalGrey') area 0.33 [(0.046, (-226.4, 128.85), 3.02, (0.0, 0.0, -1.0)), (0.284, (-223.7, 128.85), 6.73, (1.0, 0.09, 0.0))]
+COPLANAR 2 ('M_Annex_W', 'MAT_MetalGrey', 'M_Annex_Slope', 'MAT_MetalGrey') area 0.184 [(0.036, (-227.85, 130.4), 3.02, (0.0, 0.0, -1.0)), (0.148, (-227.85, 129.5), 6.73, (0.09, -1.0, 0.0))]
+COPLANAR 2 ('M_Annex_W', 'MAT_MetalGrey', 'M_Annex_LowNW', 'MAT_MetalPanelDark') area 0.362 [(0.125, (-227.85, 130.4), 3.02, (0.0, 0.0, -1.0)), (0.237, (-229.1, 130.4), 6.73, (-1.0, -0.09, 0.0))]
+COPLANAR 2 ('M_Annex_Slope', 'MAT_MetalGrey', 'M_Annex_LowNW', 'MAT_MetalPanelDark') area 0.408 [(0.077, (-225.61, 130.92), 3.02, (0.0, 0.0, -1.0)), (0.331, (-225.61, 132.35), 6.3, (-0.09, 1.0, 0.0))]
+COPLANAR 1 ('M_SouthBlock_Low', 'MAT_PaintedMasonry', 'M_Annex_Strip', 'MAT_MetalGrey') area 0.54 [(0.54, (-230.79, 123.61), 3.02, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_NorthBlock', 'MAT_PaintedMasonry', 'M_Annex_W', 'MAT_MetalGrey') area 0.09 [(0.09, (-235.1, 132.82), 3.02, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_NorthBlock', 'MAT_PaintedMasonry', 'M_Annex_LowNW', 'MAT_MetalPanelDark') area 0.055 [(0.055, (-235.1, 132.82), 3.02, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Annex_Strip', 'MAT_MetalGrey', 'M_Annex_Slope', 'MAT_MetalGrey') area 0.101 [(0.101, (-226.4, 128.85), 3.02, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_SouthBlock', 'MAT_PaintedMasonry', 'M_NorthBlock', 'MAT_PaintedMasonry') area 0.327 [(0.327, (-241.15, 124.92), 8.91, (-1.0, -0.09, 0.0))]
+COPLANAR 1 ('M_Annex_Strip', 'MAT_RoofMembraneDark', 'M_Annex_W', 'MAT_RoofMembraneDark') area 0.125 [(0.125, (-226.4, 128.85), 10.45, (0.0, 0.0, 1.0))]
+INWARD_FACES 2
+  IN M_Annex_Slope MAT_MetalGrey 21.18 (-226.62, 130.92) 6.73
+  IN M_Annex_E MAT_MetalGrey 16.19 (-224.62, 130.92) 5.86
+TOPDOWN_FIRSTHIT {'MAT_WhiteMetal': 156, 'MAT_RoofMembraneDark': 3967, 'MAT_MetalGrey': 216, 'MAT_Concrete': 18, 'MAT_MetalPanelDark': 52}
+ROOF_HOLES 0 []
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
