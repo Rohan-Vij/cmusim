@@ -2621,6 +2621,11 @@
    "id": "t2230",
    "remove": true,
    "note": "Not a tree: a lidar return off the flat garden-room roof of 5120 Holyrood Rd (top h 3.9 m at (551, 28), inside the S recess; NOTES.md measures the garden-room roof at 3.91 m, and OSM omits the garden room). hero clash with holyrood_5120 (auto --fix): trunk-inside: inside a closed volume, 7 collider faces above; crown-deep: solid geometry 4.2 m into the 4.3 m crown (nearest 0.0 m from the trunk, at 1-4 m)"
+  },
+  {
+   "id": "t985",
+   "r": 4.4,
+   "note": "hero clash with fifth_4914 (auto --fix): crown-graze: solid geometry 1.1 m into the 6.6 m crown (nearest 5.5 m from the trunk, at 2-4 m); crown shrunk"
   }
  ]
 }

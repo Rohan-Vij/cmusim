@@ -1,0 +1,51 @@
+{
+  "slug": "fifth_4914",
+  "osm": "way/544174658",
+  "name": "4914 Fifth Avenue",
+  "model": "models/fifth_4914.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-devonshire-corner",
+      "x": 141.1,
+      "y": 248.7,
+      "heading": 118,
+      "pitch": 10,
+      "alt": 0,
+      "note": "the Fifth Ave / Devonshire Rd corner (the Sep 2023 Street View spot): the W gable almost head-on with the big exterior end chimney and its shoulders, the two 2nd-floor casements, the lower NW wing gable and the 4914 lawn plaque"
+    },
+    {
+      "name": "devonshire-sw",
+      "x": 141.6,
+      "y": 227.0,
+      "heading": 55,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd SW of the house (the second Sep 2023 pano): the S half of the W gable and the S garden face at a grazing angle with the big ground window, the arched stone door surround and lantern, and the tall S stack"
+    },
+    {
+      "name": "south-garden",
+      "x": 163.9,
+      "y": 221.7,
+      "heading": 359,
+      "pitch": 12,
+      "alt": 0,
+      "note": "the S lawn on the walk from Devonshire: the arched entry door, the S cross gable and the S chimney (the real view has the large S-lawn tree in front)"
+    }
+  ],
+  "metrics": {
+    "iou": 0.5714,
+    "roofMedian": 0.185,
+    "tris": 2393,
+    "calls": 7,
+    "kb": 91,
+    "iouWaiver": "182 lidar-only cells, none a roof (src/audit.py): 104 multi-return tree crowns, 68 shrub/low-canopy and 10 crown-top cells: the S-lawn trees (59), the E property-line tree row (59), the Fifth Ave arborvitae hedge and the shrub mass N of the E wing (51), the W lawn shrubs (13); raw-point roof check over 2,020 returns: median |r| 0.045 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174658",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024) via blender/reference/fifth_4914/ref.json: main, E-section, cross-gable, N wall gable and NW wing roof planes (47-49 deg, median |res| 0.02-0.04 m), N wall lines, both chimneys, the E hip dormer",
+    "CMU property data (lane brief): built 1920, 2 storeys, brick, ~181 m2"
+  ],
+  "note": "CMU-owned detached house, 4914 Fifth Ave at the SE corner of Fifth Ave and Devonshire Rd (1920, brick, ~181 m2): two-storey dark red-brown brick Tudor Revival with steep (47-49 deg) dark slate roofs: a side-gabled main block with a big exterior end chimney (stepped shoulders) on the W gable, a lower E section with a hipped E end and a small shed dormer, a through cross gable projecting 0.85 m to the N, a smaller N wall gable W of it, a tall S stack beside the S cross gable, a one-storey W-gabled NW wing and a flat N porch roof; an arched entry door in a light stone surround with a coach lantern on the S garden face, green-grey casements, and a red-brown 4914 plaque in the W lawn (SIGN_1). Seen (Street View Sep 2023): the W gable and the S face. ASSUMED (never seen: the Fifth Ave hedge, the S-lawn tree and the E tree row hide them), so their openings are assumed: the whole N face, the NW wing and the N porch (posts, steps); the E end and the E section's S wall; the cross gable's S ground floor; the W ground-floor window N of the chimney; the dormer casement (Google top-down shows only a light face). No half-timbering is modelled: it is absent on the W and S faces and unverified on the N gables. IoU waived: tree crowns, shrubs and the hedge around the house; 0 model-only cells."
+}

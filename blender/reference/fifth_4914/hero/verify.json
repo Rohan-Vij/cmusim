@@ -1,0 +1,135 @@
+{
+ "cells_compared": 9,
+ "roof_residual_median_abs": 0.185,
+ "roof_residual_p95_abs": 0.301,
+ "roof_bias_median": -0.185,
+ "iou_lidar": 0.4667,
+ "iou_osm": 0.7512,
+ "iou_lidar_tolerant": 0.5714,
+ "cells_lidar_only_beyond_1m": 180,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   149.0,
+   231.0
+  ],
+  [
+   151.0,
+   235.0
+  ],
+  [
+   156.0,
+   246.0
+  ],
+  [
+   160.0,
+   247.0
+  ],
+  [
+   163.0,
+   247.0
+  ],
+  [
+   166.0,
+   247.0
+  ],
+  [
+   169.0,
+   243.0
+  ],
+  [
+   172.0,
+   229.0
+  ],
+  [
+   174.0,
+   244.0
+  ],
+  [
+   179.0,
+   239.0
+  ],
+  [
+   180.0,
+   245.0
+  ],
+  [
+   181.0,
+   243.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 19.55,
+ "dsm_max_in_footprint": 19.12,
+ "worst_cells": [
+  [
+   158.0,
+   237.0,
+   18.02,
+   18.32
+  ],
+  [
+   159.0,
+   237.0,
+   18.04,
+   18.31
+  ],
+  [
+   160.0,
+   237.0,
+   18.06,
+   18.27
+  ],
+  [
+   161.0,
+   237.0,
+   18.08,
+   18.27
+  ],
+  [
+   162.0,
+   237.0,
+   18.1,
+   18.28
+  ],
+  [
+   165.0,
+   237.0,
+   18.15,
+   18.28
+  ],
+  [
+   164.0,
+   237.0,
+   18.13,
+   18.24
+  ],
+  [
+   163.0,
+   237.0,
+   18.11,
+   18.21
+  ],
+  [
+   166.0,
+   237.0,
+   18.17,
+   18.22
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\fifth_4914\\ref.json",
+ "iou_waiver": "182 lidar-only cells, none a roof (src/audit.py): 104 multi-return tree crowns, 68 shrub/low-canopy and 10 crown-top cells: the S-lawn trees (59), the E property-line tree row (59), the Fifth Ave arborvitae hedge and the shrub mass N of the E wing (51), the W lawn shrubs (13); raw-point roof check over 2,020 returns: median |r| 0.045 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5714 (>= 0.97)",
+  "roof_residual_median_abs 0.185 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "fifth_4914",
+ "command": "verify"
+}

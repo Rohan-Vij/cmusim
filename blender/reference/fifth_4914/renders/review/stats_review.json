@@ -1,0 +1,97 @@
+{
+ "slug": "fifth_4914",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\fifth_4914.blend",
+ "collection": "FIFTH_4914",
+ "children": [
+  "FIFTH_4914_MASSING",
+  "FIFTH_4914_FACADE_W",
+  "FIFTH_4914_TRIM_DETAIL",
+  "FIFTH_4914_FACADE_S",
+  "FIFTH_4914_FACADE_E",
+  "FIFTH_4914_FACADE_N",
+  "FIFTH_4914_ENTRY",
+  "FIFTH_4914_ROOFS",
+  "FIFTH_4914_SIGN_DETAIL"
+ ],
+ "objects": 58,
+ "meshObjects": 58,
+ "triangles": 2349,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_Slate",
+  "MAT_TrimDark",
+  "MAT_WindowFrameGreen"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_FIFTH_4914": {
+   "name": "SHADOW_FIFTH_4914",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 286,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 286,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_4914": {
+   "name": "COLLIDER_FIFTH_4914",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 58,
+   "usedObjects": 58,
+   "boxedObjects": 0,
+   "parts": 148,
+   "reliefParts": 78,
+   "droppedFaces": 310,
+   "trisAfterRelief": 1614,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1614,
+   "tris": 1614,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2349,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FIFTH_4914_MASSING",
+   "ok": true
+  },
+  "SHADOW_FIFTH_4914": {
+   "value": 286,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_4914": {
+   "value": 1614,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

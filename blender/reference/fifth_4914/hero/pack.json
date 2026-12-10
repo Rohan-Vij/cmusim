@@ -1,0 +1,85 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_4914.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_4914.glb",
+ "inputKb": 350.6,
+ "kb": 91,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 2393,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_Slate",
+  "MAT_TrimDark",
+  "MAT_WindowFrameGreen"
+ ],
+ "input_": {
+  "nodes": 63,
+  "meshes": 63,
+  "primitives": 120,
+  "tris": 2393,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_FIFTH_4914": {
+   "role": "collider",
+   "tris": 1669,
+   "primitives": 1
+  },
+  "SHADOW_FIFTH_4914": {
+   "role": "shadow",
+   "tris": 340,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 8,
+   "text": "4914"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 0,
+  "punched": 722
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2393,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2393,
+   "was": 2393,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FIFTH_4914",
+   "value": 340,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FIFTH_4914",
+   "value": 1669,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
