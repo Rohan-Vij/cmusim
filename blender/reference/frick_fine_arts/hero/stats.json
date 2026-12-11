@@ -1,0 +1,102 @@
+{
+ "slug": "frick_fine_arts",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\frick_fine_arts.blend",
+ "collection": "FRICK_FINE_ARTS",
+ "children": [
+  "FRICK_FINE_ARTS_MASSING",
+  "FRICK_FINE_ARTS_FACADE_SE",
+  "FRICK_FINE_ARTS_TRIM_DETAIL",
+  "FRICK_FINE_ARTS_DENTIL_DETAIL",
+  "FRICK_FINE_ARTS_WINDOW_DETAIL",
+  "FRICK_FINE_ARTS_FACADE_NE",
+  "FRICK_FINE_ARTS_FACADE_SW",
+  "FRICK_FINE_ARTS_FACADE_NW",
+  "FRICK_FINE_ARTS_FACADE_COURT",
+  "FRICK_FINE_ARTS_ROOF_DETAIL",
+  "FRICK_FINE_ARTS_ROOFS",
+  "FRICK_FINE_ARTS_ENTRANCE",
+  "FRICK_FINE_ARTS_RAIL_DETAIL",
+  "FRICK_FINE_ARTS_LIGHT_DETAIL"
+ ],
+ "objects": 196,
+ "meshObjects": 196,
+ "triangles": 27346,
+ "materials": 7,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_DoorWood",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_RoofMembraneLight",
+  "MAT_RoofTileRed"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_FRICK_FINE_ARTS": {
+   "name": "SHADOW_FRICK_FINE_ARTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 29,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 424,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "tris": 424,
+   "ok": true
+  },
+  "COLLIDER_FRICK_FINE_ARTS": {
+   "name": "COLLIDER_FRICK_FINE_ARTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 196,
+   "usedObjects": 196,
+   "boxedObjects": 0,
+   "parts": 2011,
+   "reliefParts": 1703,
+   "droppedFaces": 7030,
+   "trisAfterRelief": 13110,
+   "smallObjects": "relief-dropped",
+   "planarTris": 13110,
+   "tris": 13110,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 27346,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FRICK_FINE_ARTS_MASSING",
+   "ok": true
+  },
+  "SHADOW_FRICK_FINE_ARTS": {
+   "value": 424,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FRICK_FINE_ARTS": {
+   "value": 13110,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

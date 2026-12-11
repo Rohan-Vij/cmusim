@@ -1,0 +1,85 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\frick_fine_arts.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\frick_fine_arts.glb",
+ "inputKb": 2557.6,
+ "kb": 748.2,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 27334,
+ "materials": 7,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_DoorWood",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_RoofMembraneLight",
+  "MAT_RoofTileRed"
+ ],
+ "input_": {
+  "nodes": 195,
+  "meshes": 121,
+  "primitives": 320,
+  "tris": 27334,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_FRICK_FINE_ARTS": {
+   "role": "collider",
+   "tris": 13108,
+   "primitives": 1
+  },
+  "SHADOW_FRICK_FINE_ARTS": {
+   "role": "shadow",
+   "tris": 422,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "HENRY CLAY FRICK\nFINE ARTS BUILDING"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 194,
+  "punched": 346
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 27334,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 27334,
+   "was": 27334,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FRICK_FINE_ARTS",
+   "value": 422,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FRICK_FINE_ARTS",
+   "value": 13108,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

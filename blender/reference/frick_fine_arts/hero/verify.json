@@ -1,0 +1,220 @@
+{
+ "cells_compared": 795,
+ "roof_residual_median_abs": 0.134,
+ "roof_residual_p95_abs": 0.268,
+ "roof_bias_median": -0.129,
+ "iou_lidar": 0.7888,
+ "iou_osm": 0.8652,
+ "iou_lidar_tolerant": 0.8743,
+ "cells_lidar_only_beyond_1m": 390,
+ "cells_model_only_beyond_1m": 39,
+ "lidar_only_sample_xy": [
+  [
+   -515.0,
+   -381.0
+  ],
+  [
+   -512.0,
+   -378.0
+  ],
+  [
+   -510.0,
+   -372.0
+  ],
+  [
+   -504.0,
+   -389.0
+  ],
+  [
+   -492.0,
+   -343.0
+  ],
+  [
+   -488.0,
+   -337.0
+  ],
+  [
+   -483.0,
+   -336.0
+  ],
+  [
+   -478.0,
+   -370.0
+  ],
+  [
+   -474.0,
+   -342.0
+  ],
+  [
+   -463.0,
+   -353.0
+  ],
+  [
+   -459.0,
+   -412.0
+  ],
+  [
+   -455.0,
+   -352.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   -506.0,
+   -369.0
+  ],
+  [
+   -504.0,
+   -365.0
+  ],
+  [
+   -498.0,
+   -354.0
+  ],
+  [
+   -478.0,
+   -411.0
+  ],
+  [
+   -477.0,
+   -411.0
+  ],
+  [
+   -477.0,
+   -408.0
+  ],
+  [
+   -476.0,
+   -411.0
+  ],
+  [
+   -476.0,
+   -408.0
+  ],
+  [
+   -475.0,
+   -411.0
+  ],
+  [
+   -474.0,
+   -414.0
+  ],
+  [
+   -474.0,
+   -411.0
+  ],
+  [
+   -473.0,
+   -414.0
+  ]
+ ],
+ "model_max_z": 22.24,
+ "dsm_max_in_footprint": 22.12,
+ "worst_cells": [
+  [
+   -481.0,
+   -355.0,
+   12.57,
+   12.98
+  ],
+  [
+   -495.0,
+   -379.0,
+   12.45,
+   12.83
+  ],
+  [
+   -474.0,
+   -400.0,
+   11.25,
+   11.63
+  ],
+  [
+   -471.0,
+   -399.0,
+   12.21,
+   12.57
+  ],
+  [
+   -465.0,
+   -360.0,
+   12.56,
+   12.92
+  ],
+  [
+   -472.0,
+   -388.0,
+   10.88,
+   11.24
+  ],
+  [
+   -466.0,
+   -403.0,
+   12.39,
+   12.74
+  ],
+  [
+   -473.0,
+   -400.0,
+   11.54,
+   11.89
+  ],
+  [
+   -469.0,
+   -399.0,
+   12.73,
+   13.07
+  ],
+  [
+   -472.0,
+   -400.0,
+   11.89,
+   12.23
+  ],
+  [
+   -467.0,
+   -401.0,
+   12.87,
+   13.19
+  ],
+  [
+   -452.0,
+   -365.0,
+   11.65,
+   11.97
+  ],
+  [
+   -470.0,
+   -399.0,
+   12.41,
+   12.73
+  ],
+  [
+   -466.0,
+   -404.0,
+   12.05,
+   12.37
+  ],
+  [
+   -471.0,
+   -400.0,
+   12.24,
+   12.56
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\frick_fine_arts\\ref.json",
+ "iou_waiver": "trees crowd the NE side and the W/NW corners, plus the cloister fountain/statues and the entrance-terrace evergreens, are lidar-only; the model-only cells are the 2.0-2.45 m SW annex (model top 1.95 = DSM) and the entrance-terrace balustrade (lidar 3.0-3.4 = 2.1-2.5 m over the plaza), both between the 2.0 m model and 2.5 m lidar coverage thresholds",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8743 (>= 0.97)",
+  "cells_model_only_beyond_1m 39 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "frick_fine_arts",
+ "command": "verify"
+}

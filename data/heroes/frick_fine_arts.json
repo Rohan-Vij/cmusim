@@ -1,0 +1,54 @@
+{
+  "slug": "frick_fine_arts",
+  "osm": "way/810149910",
+  "name": "Frick Fine Arts Building",
+  "model": "models/frick_fine_arts.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "schenley-plaza-axis",
+      "x": -531.9,
+      "y": -341.5,
+      "heading": 121,
+      "pitch": 7,
+      "alt": 0,
+      "note": "Schenley Plaza on the entrance axis beyond the Mary Schenley fountain: the two 2-bay pavilions, the horseshoe stair arms up to the 2.45 terrace, the three hooded oak doors, the Frick roundel and the HENRY CLAY FRICK / FINE ARTS BUILDING inscription, the cupola behind"
+    },
+    {
+      "name": "west-corner",
+      "x": -538.6,
+      "y": -384.3,
+      "heading": 76,
+      "pitch": 8,
+      "alt": 0,
+      "note": "West corner: the SW pavilion front and the 7-bay SW wing side under the tile hip, the SW stair arm"
+    },
+    {
+      "name": "sw-service",
+      "x": -500.9,
+      "y": -414.8,
+      "heading": 48,
+      "pitch": 10,
+      "alt": 0,
+      "note": "SW side toward the rear: the SW annex on the falling ground, the service door at grade, the rear wing end with 3 upper windows, the rotunda and octagonal drum above"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8743,
+    "roofMedian": 0.134,
+    "tris": 27334,
+    "calls": 7,
+    "kb": 748.2,
+    "iouWaiver": "trees crowd the NE side and the W/NW corners, plus the cloister fountain/statues and the entrance-terrace evergreens, are lidar-only; the model-only cells are the 2.0-2.45 m SW annex (model top 1.95 = DSM) and the entrance-terrace balustrade (lidar 3.0-3.4 = 2.1-2.5 m over the plaza), both between the 2.0 m model and 2.5 m lidar coverage thresholds"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Frick_Fine_Arts_Building",
+    "https://sah-archipedia.org/buildings/PA-01-AL40",
+    "https://www.haa.pitt.edu/sites/default/files/Nicholas%20LochoffIntro.pdf",
+    "USGS 3DEP lidar PA_17County_D24 (QL1, Apr-May 2024)",
+    "https://www.openstreetmap.org/way/810149910"
+  ],
+  "cmu": false,
+  "note": "University of Pittsburgh (not CMU), 650 Schenley Drive on Schenley Plaza. Burton Kenneth Johnstone & Associates 1962-65 after Villa Giulia: limestone two-storey wings with terracotta hip roofs round the open Lochoff cloister, a rear rotunda block under an octagonal drum and tile pyramid. Hand-built, lidar-verified massing (roof median 0.13 m over 795 cells); the IoU waiver is trees and threshold cells. Fixed after an independent review. ENTRANCES: main entrance = three oak double doors on the front recess, sill 2.45 on the terrace, door centres (-492.46,-360.35), (-494.45,-363.71), (-496.43,-367.06); reached by the two horseshoe stair arms (9 risers of 0.172) whose feet are at (-515.38,-364.63) SW and (-503.72,-344.92) NE on the plaza at 0.90. Service door (steel) at grade 0.70, (-465.46,-407.97), SW end of the rear wing. EST (not seen): the NE wing side (7 bays, mirrored from the SW, under trees) and the NE-extension end windows; the cloister arcade glazing; the rotunda slits. SIGN_1 style for data/signs.json at integrate: {\"font\":\"roman\",\"colour\":\"#cfc6b4\",\"background\":\"none\",\"align\":\"center\",\"effect\":\"carved\",\"tracking\":0.12}. LANDSCAPE HAND-OFF: the sunken lawn inside the horseshoe, the two clipped evergreens on the terrace by the pavilion corners, the Mary Schenley fountain, the cloister fountain and Annunciation figures on the 2.75 court floor, the sunken service drive along the SW annex."
+}

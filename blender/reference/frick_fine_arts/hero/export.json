@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\frick_fine_arts.raw.glb",
+ "objects": 196,
+ "triangles": 27346,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_FRICK_FINE_ARTS": {
+   "name": "SHADOW_FRICK_FINE_ARTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 29,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 424,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "tris": 424,
+   "ok": true
+  },
+  "COLLIDER_FRICK_FINE_ARTS": {
+   "name": "COLLIDER_FRICK_FINE_ARTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 196,
+   "usedObjects": 196,
+   "boxedObjects": 0,
+   "parts": 2011,
+   "reliefParts": 1703,
+   "droppedFaces": 7030,
+   "trisAfterRelief": 13110,
+   "smallObjects": "relief-dropped",
+   "planarTris": 13110,
+   "tris": 13110,
+   "ok": true
+  }
+ },
+ "kb": 2557.6,
+ "ok": true,
+ "slug": "frick_fine_arts",
+ "command": "export"
+}
