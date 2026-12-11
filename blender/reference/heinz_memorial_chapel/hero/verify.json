@@ -1,0 +1,87 @@
+{
+ "cells_compared": 1,
+ "roof_residual_median_abs": 0.191,
+ "roof_residual_p95_abs": 0.191,
+ "roof_bias_median": 0.191,
+ "iou_lidar": 0.736,
+ "iou_osm": 0.8972,
+ "iou_lidar_tolerant": 0.8471,
+ "cells_lidar_only_beyond_1m": 161,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -562.0,
+   20.0
+  ],
+  [
+   -559.0,
+   26.0
+  ],
+  [
+   -553.0,
+   44.0
+  ],
+  [
+   -550.0,
+   44.0
+  ],
+  [
+   -549.0,
+   48.0
+  ],
+  [
+   -547.0,
+   38.0
+  ],
+  [
+   -546.0,
+   51.0
+  ],
+  [
+   -543.0,
+   49.0
+  ],
+  [
+   -541.0,
+   52.0
+  ],
+  [
+   -523.0,
+   47.0
+  ],
+  [
+   -521.0,
+   46.0
+  ],
+  [
+   -519.0,
+   44.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 85.3,
+ "dsm_max_in_footprint": 79.8,
+ "worst_cells": [
+  [
+   -542.0,
+   42.0,
+   14.98,
+   14.79
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\heinz_memorial_chapel\\ref.json",
+ "iou_waiver": "trees N of the sacristy and E of the chancel, a hedge NW of the west end, and the 2023-25 spire-restoration scaffold (access tower) are lidar-only; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8471 (>= 0.97)",
+  "roof_residual_median_abs 0.191 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "heinz_memorial_chapel",
+ "command": "verify"
+}

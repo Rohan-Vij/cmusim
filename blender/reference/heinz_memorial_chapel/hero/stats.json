@@ -1,0 +1,101 @@
+{
+ "slug": "heinz_memorial_chapel",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\heinz_memorial_chapel.blend",
+ "collection": "HEINZ_MEMORIAL_CHAPEL",
+ "children": [
+  "HEINZ_MEMORIAL_CHAPEL_MASSING",
+  "HEINZ_MEMORIAL_CHAPEL_FACADE_W",
+  "HEINZ_MEMORIAL_CHAPEL_FACADE_S",
+  "HEINZ_MEMORIAL_CHAPEL_FACADE_N",
+  "HEINZ_MEMORIAL_CHAPEL_FACADE_E",
+  "HEINZ_MEMORIAL_CHAPEL_ROOFS",
+  "HEINZ_MEMORIAL_CHAPEL_WINDOW_DETAIL",
+  "HEINZ_MEMORIAL_CHAPEL_TRIM_DETAIL",
+  "HEINZ_MEMORIAL_CHAPEL_FLECHE_DETAIL"
+ ],
+ "objects": 82,
+ "meshObjects": 82,
+ "triangles": 35926,
+ "materials": 7,
+ "materialNames": [
+  "MAT_DoorOak",
+  "MAT_DoorRed",
+  "MAT_IronBlack",
+  "MAT_LeadCopper",
+  "MAT_Limestone",
+  "MAT_Slate",
+  "MAT_StainedGlass"
+ ],
+ "glassMaterials": [
+  "MAT_StainedGlass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_HEINZ_MEMORIAL_CHAPEL": {
+   "name": "SHADOW_HEINZ_MEMORIAL_CHAPEL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 72,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 842,
+   "usedObjects": 72,
+   "boxedObjects": 0,
+   "tris": 842,
+   "ok": true
+  },
+  "COLLIDER_HEINZ_MEMORIAL_CHAPEL": {
+   "name": "COLLIDER_HEINZ_MEMORIAL_CHAPEL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 82,
+   "usedObjects": 82,
+   "boxedObjects": 0,
+   "parts": 669,
+   "reliefParts": 272,
+   "droppedFaces": 1398,
+   "trisAfterRelief": 33128,
+   "smallObjects": "upper decimated",
+   "planarTris": 33128,
+   "partSteps": [],
+   "walkZoneTris": 3136,
+   "upperTris": 12580,
+   "walkZoneM": 4.5,
+   "tris": 15716,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 35926,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "HEINZ_MEMORIAL_CHAPEL_MASSING",
+   "ok": true
+  },
+  "SHADOW_HEINZ_MEMORIAL_CHAPEL": {
+   "value": 842,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_HEINZ_MEMORIAL_CHAPEL": {
+   "value": 15716,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

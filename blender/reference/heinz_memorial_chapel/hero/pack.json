@@ -1,0 +1,85 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\heinz_memorial_chapel.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\heinz_memorial_chapel.glb",
+ "inputKb": 3539,
+ "kb": 1007.8,
+ "meshes": 7,
+ "primitives": 9,
+ "tris": 35914,
+ "materials": 7,
+ "materialNames": [
+  "MAT_DoorOak",
+  "MAT_DoorRed",
+  "MAT_IronBlack",
+  "MAT_LeadCopper",
+  "MAT_Limestone",
+  "MAT_Slate",
+  "MAT_StainedGlass"
+ ],
+ "input_": {
+  "nodes": 81,
+  "meshes": 81,
+  "primitives": 137,
+  "tris": 35914,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_HEINZ_MEMORIAL_CHAPEL": {
+   "role": "collider",
+   "tris": 15639,
+   "primitives": 1
+  },
+  "SHADOW_HEINZ_MEMORIAL_CHAPEL": {
+   "role": "shadow",
+   "tris": 842,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "THE HEINZ\nMEMORIAL CHAPEL"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 619,
+  "punched": 2085
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 35914,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 35914,
+   "was": 35914,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HEINZ_MEMORIAL_CHAPEL",
+   "value": 842,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HEINZ_MEMORIAL_CHAPEL",
+   "value": 15639,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

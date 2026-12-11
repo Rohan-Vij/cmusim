@@ -1,0 +1,55 @@
+{
+  "slug": "heinz_memorial_chapel",
+  "osm": "way/30678681",
+  "name": "Heinz Memorial Chapel",
+  "model": "models/heinz_memorial_chapel.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "cathedral-lawn-west-front",
+      "x": -577.4,
+      "y": -6.5,
+      "heading": 47,
+      "pitch": 12,
+      "alt": 0,
+      "note": "From the Cathedral of Learning lawn walk on the nave axis: the west porch with its red doors, apron and steps, the west window and the flèche above"
+    },
+    {
+      "name": "north-accessible-door",
+      "x": -553.1,
+      "y": 53.4,
+      "heading": 137,
+      "pitch": 6,
+      "alt": 0,
+      "note": "From the Fifth Ave side: the accessible entrance in the sacristy annex (oak double door, landing, push-plate post) with the north transept window behind"
+    },
+    {
+      "name": "parterre-south-transept",
+      "x": -513.4,
+      "y": 0.2,
+      "heading": 317,
+      "pitch": 18,
+      "alt": 0,
+      "note": "From the parterre garden: the south transept's two 73-ft lancets, rosette and gable, with the flèche over the crossing"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8471,
+    "roofMedian": 0.191,
+    "tris": 35914,
+    "calls": 9,
+    "kb": 1007.8,
+    "iouWaiver": "trees N of the sacristy and E of the chancel, a hedge NW of the west end, and the 2023-25 spire-restoration scaffold (access tower) are lidar-only; 0 model-only cells"
+  },
+  "sources": [
+    "https://www.heinzchapel.pitt.edu/visit-2/architecture",
+    "https://pitt.edu/pittwire/features-articles/heinz-memorial-chapel-facts",
+    "https://en.wikipedia.org/wiki/Heinz_Memorial_Chapel",
+    "https://pittnews.com/article/194385/top-stories/restoration-of-heinz-chapel-spire-enters-final-stretch",
+    "https://commons.wikimedia.org/wiki/File:Heinz_Memorial_Chapel,_exterior.jpg",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "Hand-built hero: Heinz Memorial Chapel (Charles Klauder, dedicated 1938), University of Pittsburgh, Fifth Ave and S Bellefield Ave; not a CMU building. French Gothic Revival in Indiana limestone: cruciform plan 44 m long, nave ridge 37.5 m (30 m walls), transept ridge 46.9, very tall Connick stained-glass windows (dark from outside), slate roofs and a lead-coated copper fleche to 85.3 (Pitt's 256 ft; the 2024 lidar only shows the restoration scaffold, which tops out at 80.99). Main entrance: the west porch, red double doors at 7.85 behind a 1.9 m apron and 5 risers to the lawn walk. Accessible entrance: modelled on the sacristy annex's north face (oak doors, level landing, push-plate post); Pitt puts it on the north side, but which face is an inference, so confirm in leaf-off Street View. Window count (about 32 glazed openings vs Pitt's 23) is unresolved. The SIGN_1 plaque should get a bronze style in data/signs.json at integrate. IoU waived: trees, a hedge and the scaffold are lidar-only."
+}
