@@ -1,0 +1,59 @@
+{
+  "slug": "university_square",
+  "osm": "way/167499007",
+  "name": "University Square",
+  "model": "models/university_square.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 2.65
+  },
+  "viewpoints": [
+    {
+      "name": "main-entrance-w-courtyard",
+      "x": -272.4,
+      "y": 241.0,
+      "heading": 354,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "fifth-ave-courtyards",
+      "x": -236.4,
+      "y": 222.3,
+      "heading": 354,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "middle-courtyard-4615-door",
+      "x": -231.0,
+      "y": 249.0,
+      "heading": 70,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "neville-delivery",
+      "x": -173.2,
+      "y": 264.1,
+      "heading": 264,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8932,
+    "roofMedian": 0.05,
+    "tris": 40224,
+    "calls": 7,
+    "kb": 957.3,
+    "iouWaiver": "All 491 lidar-only cells are vegetation outside the OSM outline (SW courtyard tree group to z 25, street and courtyard trees along Fifth Ave and N Neville St, the hedge and evergreen on the N Craig St side), checked against raw points (src/lidar_only.py, renders/review/audit.py); the one cell inside is DSM smear at the podium/arm gap edge. 0 model-only cells, roof median 0.05 m, p95 0.23 m."
+  },
+  "sources": [
+    "https://www.apartments.com/university-square-1-pittsburgh-pa/7d3gxlw/",
+    "https://www.zillow.com/b/4625-5th-ave-pittsburgh-pa-5Yy8WQ",
+    "USGS 3DEP 2024 lidar (ref.json)"
+  ],
+  "note": "University Square (4625 Fifth Ave; OSM addr 4615), 9-storey brick condominium, 1957, 125 units; not CMU. Double-H plan with three courtyards on Fifth Ave and a skewed NE arm over a podium. Main entrance: glazed storefront in a cast-stone surround lettered UNIVERSITY SQUARE in the W courtyard; a secondary door on the E leg's W face (middle courtyard, the '4615' walk); delivery door and garage on N Neville St."
+}

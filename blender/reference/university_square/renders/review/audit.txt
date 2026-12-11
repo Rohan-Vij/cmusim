@@ -1,0 +1,383 @@
+00:02.797  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\university_square.blend"
+NOBJ 125
+MAT MAT_BrickRed users 89 cull True (0.45, 0.2, 0.15, 1.0)
+MAT MAT_CastStone users 11 cull True (0.8, 0.77, 0.69, 1.0)
+MAT MAT_Concrete users 48 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_GlassDark users 29 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_MetalPanel users 41 cull True (0.7, 0.71, 0.71, 1.0)
+MAT MAT_RoofMembraneDark users 17 cull True (0.16, 0.16, 0.17, 1.0)
+MAT MAT_WhitePanel users 29 cull True (0.86, 0.85, 0.81, 1.0)
+OBJ F_Body_E5_skin UNIVERSITY_SQUARE_FACADE_E 916 u -232.12 -231.97 v 260.93 280.71 z 7.07 32.99 bot-dem -0.59 -0.36 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_E9_skin UNIVERSITY_SQUARE_FACADE_E 916 u -182.89 -182.74 v 261.06 280.71 z 6.55 32.99 bot-dem -0.77 -0.28 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_E13_skin UNIVERSITY_SQUARE_FACADE_E 1000 u -154.91 -153.81 v 277.17 297.62 z 4.98 32.99 bot-dem -1.09 -0.43 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark,MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_E17_skin UNIVERSITY_SQUARE_FACADE_E 812 u -182.91 -182.76 v 294.1 314.08 z 5.99 32.99 bot-dem -0.56 -0.34 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_E19_skin UNIVERSITY_SQUARE_FACADE_E 658 u -163.93 -160.22 v 320.3 333.41 z 4.78 32.99 bot-dem -0.47 -0.42 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_E23_skin UNIVERSITY_SQUARE_FACADE_E 594 u -232.11 -231.96 v 294.1 308.46 z 7.14 32.99 bot-dem -0.39 -0.3 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Firewall_W_E1_skin UNIVERSITY_SQUARE_FACADE_E 6 u -262.9 -262.9 v 276.65 298.32 z 6.38 33.72 bot-dem -1.45 -0.3 collide None text None MAT_BrickRed
+OBJ F_Firewall_E_E1_skin UNIVERSITY_SQUARE_FACADE_E 6 u -164.75 -164.75 v 276.58 298.45 z 5.66 33.73 bot-dem -1.18 -1.15 collide None text None MAT_BrickRed
+OBJ F_Podium_E3_skin UNIVERSITY_SQUARE_FACADE_E 254 u -159.98 -154.3 v 297.4 317.51 z 4.89 10.58 bot-dem -0.55 -0.31 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_PH_W_E1_skin UNIVERSITY_SQUARE_FACADE_E 2 u -239.05 -239.05 v 285.9 292.55 z 32.56 38.28 bot-dem 25.17 25.25 collide None text None MAT_BrickRed
+OBJ F_PH_W_Lift_E1_skin UNIVERSITY_SQUARE_FACADE_E 4 u -239.35 -239.35 v 291.1 293.7 z 32.56 40.59 bot-dem 25.26 25.28 collide None text None MAT_BrickRed
+OBJ F_PH_W_North_E1_skin UNIVERSITY_SQUARE_FACADE_E 2 u -240.05 -240.05 v 293.6 294.0 z 32.56 34.43 bot-dem 25.3 25.3 collide None text None MAT_BrickRed
+OBJ F_PH_W_South_E1_skin UNIVERSITY_SQUARE_FACADE_E 2 u -240.65 -240.65 v 282.1 285.9 z 32.56 35.55 bot-dem 25.14 25.2 collide None text None MAT_BrickRed
+OBJ F_PH_E_E1_skin UNIVERSITY_SQUARE_FACADE_E 2 u -183.1 -183.1 v 285.95 293.65 z 32.56 37.91 bot-dem 25.52 25.79 collide None text None MAT_BrickRed
+OBJ F_PH_E_Lift_E1_skin UNIVERSITY_SQUARE_FACADE_E 2 u -187.35 -187.35 v 291.1 293.75 z 37.91 41.57 bot-dem 30.91 31.01 collide None text None MAT_BrickRed
+OBJ F_PH_E_EastWall_E1_skin UNIVERSITY_SQUARE_FACADE_E 2 u -183.1 -183.1 v 286.0 292.55 z 32.56 39.45 bot-dem 25.52 25.75 collide None text None MAT_BrickRed
+OBJ F_PH_E_West_E1_skin UNIVERSITY_SQUARE_FACADE_E 2 u -191.3 -191.3 v 287.75 290.85 z 32.56 35.55 bot-dem 25.34 25.42 collide None text None MAT_BrickRed
+OBJ F_Body_N14_skin UNIVERSITY_SQUARE_FACADE_N 398 u -164.85 -154.81 v 297.52 297.67 z 10.58 32.99 bot-dem 4.58 5.14 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_N16_skin UNIVERSITY_SQUARE_FACADE_N 662 u -183.01 -165.6 v 294.2 294.35 z 10.58 32.99 bot-dem 3.84 4.43 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_N20_skin UNIVERSITY_SQUARE_FACADE_N 1578 u -196.48 -163.93 v 324.2 333.41 z 4.87 32.99 bot-dem -1.22 -0.33 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_N22_skin UNIVERSITY_SQUARE_FACADE_N 1630 u -232.21 -196.26 v 294.2 294.35 z 6.88 32.99 bot-dem -0.65 -0.32 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_N24_skin UNIVERSITY_SQUARE_FACADE_N 594 u -245.74 -232.01 v 308.36 308.51 z 6.82 32.99 bot-dem -0.66 -0.27 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_N26_skin UNIVERSITY_SQUARE_FACADE_N 742 u -263.1 -245.54 v 294.2 294.35 z 6.43 32.99 bot-dem -0.66 -0.34 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_N28_skin UNIVERSITY_SQUARE_FACADE_N 300 u -273.76 -263.7 v 297.65 297.8 z 6.36 32.99 bot-dem -1.3 -0.98 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Firewall_W_N2_skin UNIVERSITY_SQUARE_FACADE_N 2 u -263.8 -262.9 v 298.32 298.32 z 6.35 33.72 bot-dem -0.4 -0.33 collide None text None MAT_BrickRed
+OBJ F_Firewall_E_N2_skin UNIVERSITY_SQUARE_FACADE_N 2 u -165.8 -164.75 v 298.45 298.45 z 10.58 33.73 bot-dem 4.58 4.61 collide None text None MAT_BrickRed
+OBJ F_Chase_N2_skin UNIVERSITY_SQUARE_FACADE_N 2 u -267.7 -263.6 v 298.32 298.32 z 6.35 31.45 bot-dem -0.92 -0.37 collide None text None MAT_BrickRed
+OBJ F_Podium_N4_skin UNIVERSITY_SQUARE_FACADE_N 226 u -183.08 -159.98 v 310.97 317.51 z 4.92 10.58 bot-dem -1.64 -0.29 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_PH_W_N2_skin UNIVERSITY_SQUARE_FACADE_N 4 u -245.5 -239.05 v 292.55 292.55 z 32.56 38.28 bot-dem 25.25 25.27 collide None text None MAT_BrickRed
+OBJ F_PH_W_Lift_N2_skin UNIVERSITY_SQUARE_FACADE_N 22 u -241.2 -239.35 v 293.62 293.7 z 32.56 40.59 bot-dem 25.28 25.3 collide None text None MAT_BrickRed,MAT_MetalPanel
+OBJ F_PH_W_North_N2_skin UNIVERSITY_SQUARE_FACADE_N 2 u -245.5 -240.05 v 294.0 294.0 z 32.56 34.43 bot-dem 25.3 25.46 collide None text None MAT_BrickRed
+OBJ F_PH_W_South_N2_skin UNIVERSITY_SQUARE_FACADE_N 2 u -243.9 -240.65 v 285.9 285.9 z 32.56 35.55 bot-dem 25.2 25.3 collide None text None MAT_BrickRed
+OBJ F_PH_E_N2_skin UNIVERSITY_SQUARE_FACADE_N 4 u -189.3 -183.1 v 293.65 293.65 z 32.56 37.91 bot-dem 25.59 25.79 collide None text None MAT_BrickRed
+OBJ F_PH_E_Lift_N2_skin UNIVERSITY_SQUARE_FACADE_N 18 u -189.05 -187.35 v 293.67 293.75 z 32.56 41.57 bot-dem 25.6 25.66 collide None text None MAT_BrickRed,MAT_MetalPanel
+OBJ F_PH_E_EastWall_N2_skin UNIVERSITY_SQUARE_FACADE_N 2 u -184.5 -183.1 v 292.55 292.55 z 37.91 39.45 bot-dem 31.06 31.1 collide None text None MAT_BrickRed
+OBJ F_PH_E_West_N2_skin UNIVERSITY_SQUARE_FACADE_N 2 u -194.85 -191.3 v 290.85 290.85 z 32.56 35.55 bot-dem 25.28 25.42 collide None text None MAT_BrickRed
+OBJ F_Body_S0_skin UNIVERSITY_SQUARE_FACADE_S 460 u -273.76 -263.7 v 277.01 277.16 z 7.52 32.99 bot-dem -0.63 -0.34 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_S2_skin UNIVERSITY_SQUARE_FACADE_S 824 u -263.1 -245.59 v 280.21 280.61 z 6.84 32.99 bot-dem -0.84 -0.27 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_S4_skin UNIVERSITY_SQUARE_FACADE_S 548 u -245.79 -232.02 v 260.88 261.03 z 7.14 32.99 bot-dem -0.35 -0.29 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_S6_skin UNIVERSITY_SQUARE_FACADE_S 1660 u -232.22 -196.28 v 279.01 280.61 z 6.89 32.99 bot-dem -0.44 -0.38 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_S8_skin UNIVERSITY_SQUARE_FACADE_S 594 u -196.48 -182.79 v 260.06 261.16 z 6.38 32.99 bot-dem -0.64 -0.38 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark,MAT_MetalPanel
+OBJ F_Body_S10_skin UNIVERSITY_SQUARE_FACADE_S 824 u -182.99 -165.6 v 280.21 280.61 z 6.48 32.99 bot-dem -0.69 -0.22 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_S12_skin UNIVERSITY_SQUARE_FACADE_S 460 u -164.85 -154.81 v 277.12 277.27 z 5.89 32.99 bot-dem -0.93 -0.18 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_S18_skin UNIVERSITY_SQUARE_FACADE_S 1102 u -182.98 -160.22 v 313.86 320.3 z 4.9 32.99 bot-dem -1.46 -0.31 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Firewall_W_S0_skin UNIVERSITY_SQUARE_FACADE_S 2 u -263.8 -262.9 v 276.65 276.65 z 7.5 33.72 bot-dem -0.36 -0.33 collide None text None MAT_BrickRed
+OBJ F_Firewall_E_S0_skin UNIVERSITY_SQUARE_FACADE_S 2 u -165.8 -164.75 v 276.58 276.58 z 6.6 33.73 bot-dem -0.31 -0.24 collide None text None MAT_BrickRed
+OBJ F_Podium_S2_skin UNIVERSITY_SQUARE_FACADE_S 2 u -154.91 -154.32 v 297.37 297.37 z 5.04 10.58 bot-dem -0.4 -0.36 collide None text None MAT_BrickRed
+OBJ F_PH_W_S0_skin UNIVERSITY_SQUARE_FACADE_S 18 u -245.5 -239.05 v 285.9 285.98 z 32.56 38.28 bot-dem 25.17 25.34 collide None text None MAT_BrickRed,MAT_Concrete,MAT_MetalPanel
+OBJ F_PH_W_Lift_S0_skin UNIVERSITY_SQUARE_FACADE_S 18 u -241.2 -239.35 v 291.1 291.18 z 38.28 40.59 bot-dem 30.96 31.02 collide None text None MAT_BrickRed,MAT_MetalPanel
+OBJ F_PH_W_South_S0_skin UNIVERSITY_SQUARE_FACADE_S 2 u -243.9 -240.65 v 282.1 282.1 z 32.56 35.55 bot-dem 25.14 25.24 collide None text None MAT_BrickRed
+OBJ F_PH_E_S0_skin UNIVERSITY_SQUARE_FACADE_S 18 u -189.3 -183.1 v 285.95 286.03 z 32.56 37.91 bot-dem 25.36 25.52 collide None text None MAT_BrickRed,MAT_Concrete,MAT_MetalPanel
+OBJ F_PH_E_Lift_S0_skin UNIVERSITY_SQUARE_FACADE_S 18 u -189.05 -187.35 v 291.1 291.18 z 37.91 41.57 bot-dem 30.85 30.91 collide None text None MAT_BrickRed,MAT_MetalPanel
+OBJ F_PH_E_EastWall_S0_skin UNIVERSITY_SQUARE_FACADE_S 2 u -184.5 -183.1 v 286.0 286.0 z 37.91 39.45 bot-dem 30.83 30.87 collide None text None MAT_BrickRed
+OBJ F_PH_E_West_S0_skin UNIVERSITY_SQUARE_FACADE_S 2 u -194.85 -191.3 v 287.75 287.75 z 32.56 35.55 bot-dem 25.2 25.34 collide None text None MAT_BrickRed
+OBJ F_Body_W3_skin UNIVERSITY_SQUARE_FACADE_W 916 u -245.84 -245.69 v 260.93 280.71 z 6.97 32.99 bot-dem -0.46 -0.31 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_W7_skin UNIVERSITY_SQUARE_FACADE_W 916 u -196.53 -196.38 v 261.06 280.71 z 6.77 32.99 bot-dem -0.58 -0.3 collide None text None MAT_BrickRed,MAT_CastStone,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_W21_skin UNIVERSITY_SQUARE_FACADE_W 1334 u -196.51 -196.36 v 294.1 324.23 z 5.78 32.99 bot-dem -1.61 -0.3 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_W25_skin UNIVERSITY_SQUARE_FACADE_W 594 u -245.79 -245.64 v 294.1 308.46 z 6.61 32.99 bot-dem -0.48 -0.34 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Body_W29_skin UNIVERSITY_SQUARE_FACADE_W 794 u -273.81 -273.66 v 277.06 297.75 z 7.45 32.99 bot-dem -0.95 -0.21 collide None text None MAT_BrickRed,MAT_Concrete,MAT_GlassDark
+OBJ F_Firewall_W_W3_skin UNIVERSITY_SQUARE_FACADE_W 6 u -263.8 -263.8 v 276.65 298.32 z 6.66 33.72 bot-dem -1.21 -1.2 collide None text None MAT_BrickRed
+OBJ F_Firewall_E_W3_skin UNIVERSITY_SQUARE_FACADE_W 6 u -165.8 -165.8 v 276.58 298.45 z 5.75 33.73 bot-dem -1.16 -0.95 collide None text None MAT_BrickRed
+OBJ F_Chase_W3_skin UNIVERSITY_SQUARE_FACADE_W 2 u -267.7 -267.7 v 297.53 298.32 z 7.03 31.45 bot-dem -0.34 -0.24 collide None text None MAT_BrickRed
+OBJ F_PH_W_W3_skin UNIVERSITY_SQUARE_FACADE_W 2 u -245.5 -245.5 v 285.9 292.55 z 32.56 38.28 bot-dem 25.34 25.44 collide None text None MAT_BrickRed
+OBJ F_PH_W_Lift_W3_skin UNIVERSITY_SQUARE_FACADE_W 4 u -241.2 -241.2 v 291.1 293.7 z 34.43 40.59 bot-dem 27.18 27.2 collide None text None MAT_BrickRed
+OBJ F_PH_W_North_W3_skin UNIVERSITY_SQUARE_FACADE_W 2 u -245.5 -245.5 v 292.35 294.0 z 32.56 34.43 bot-dem 25.44 25.46 collide None text None MAT_BrickRed
+OBJ F_PH_W_South_W3_skin UNIVERSITY_SQUARE_FACADE_W 2 u -243.9 -243.9 v 282.1 285.9 z 32.56 35.55 bot-dem 25.24 25.3 collide None text None MAT_BrickRed
+OBJ F_PH_E_W3_skin UNIVERSITY_SQUARE_FACADE_W 2 u -189.3 -189.3 v 285.95 293.65 z 32.56 37.91 bot-dem 25.36 25.59 collide None text None MAT_BrickRed
+OBJ F_PH_E_Lift_W3_skin UNIVERSITY_SQUARE_FACADE_W 4 u -189.05 -189.05 v 291.1 293.75 z 32.56 41.57 bot-dem 25.59 25.6 collide None text None MAT_BrickRed
+OBJ F_PH_E_EastWall_W3_skin UNIVERSITY_SQUARE_FACADE_W 2 u -184.5 -184.5 v 286.0 292.55 z 37.91 39.45 bot-dem 30.83 31.06 collide None text None MAT_BrickRed
+OBJ F_PH_E_West_W3_skin UNIVERSITY_SQUARE_FACADE_W 2 u -194.85 -194.85 v 287.75 290.85 z 32.56 35.55 bot-dem 25.2 25.28 collide None text None MAT_BrickRed
+OBJ M_Body UNIVERSITY_SQUARE_MASSING 116 u -273.66 -154.91 v 261.03 333.29 z 4.15 32.56 bot-dem -4.0 -1.05 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Parapet UNIVERSITY_SQUARE_MASSING 240 u -273.66 -154.91 v 261.03 333.29 z 32.22 32.99 bot-dem 24.07 27.02 collide None text None MAT_BrickRed,MAT_Concrete
+OBJ M_Firewall_W UNIVERSITY_SQUARE_MASSING 12 u -263.7 -263.0 v 276.75 298.22 z 4.15 33.72 bot-dem -3.71 -2.54 collide None text None MAT_BrickRed,MAT_Concrete
+OBJ M_Firewall_E UNIVERSITY_SQUARE_MASSING 12 u -165.7 -164.85 v 276.68 298.35 z 4.15 33.73 bot-dem -2.75 -1.83 collide None text None MAT_BrickRed,MAT_Concrete
+OBJ M_Podium UNIVERSITY_SQUARE_MASSING 20 u -182.96 -154.42 v 294.15 317.38 z 4.15 10.58 bot-dem -2.59 -1.07 collide None text None MAT_BrickRed,MAT_Concrete
+OBJ M_Chase_WN UNIVERSITY_SQUARE_MASSING 12 u -267.6 -263.7 v 297.63 298.22 z 4.15 31.45 bot-dem -3.2 -2.59 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_W UNIVERSITY_SQUARE_MASSING 12 u -245.4 -239.15 v 286.0 292.45 z 32.22 38.28 bot-dem 24.84 25.1 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_W_Lift UNIVERSITY_SQUARE_MASSING 12 u -241.1 -239.45 v 291.2 293.6 z 32.22 40.59 bot-dem 24.91 24.99 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_W_North UNIVERSITY_SQUARE_MASSING 12 u -245.4 -240.15 v 292.45 293.9 z 32.22 34.43 bot-dem 24.94 25.11 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_W_South UNIVERSITY_SQUARE_MASSING 12 u -243.8 -240.75 v 282.2 285.8 z 32.22 35.55 bot-dem 24.81 24.95 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_E UNIVERSITY_SQUARE_MASSING 12 u -189.2 -183.2 v 286.05 293.55 z 32.22 37.91 bot-dem 25.03 25.45 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_E_Lift UNIVERSITY_SQUARE_MASSING 12 u -188.95 -187.45 v 291.2 293.65 z 32.22 41.57 bot-dem 25.17 25.31 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_E_EastWall UNIVERSITY_SQUARE_MASSING 12 u -184.4 -183.2 v 286.1 292.45 z 32.22 39.45 bot-dem 25.14 25.41 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_PH_E_West UNIVERSITY_SQUARE_MASSING 12 u -194.75 -191.4 v 287.85 290.75 z 32.22 35.55 bot-dem 24.86 25.07 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Vent_Arm UNIVERSITY_SQUARE_MASSING 12 u -184.15 -183.1 v 318.15 319.4 z 32.22 33.59 bot-dem 26.11 26.25 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Vent_SLegW UNIVERSITY_SQUARE_MASSING 12 u -240.85 -239.55 v 267.95 268.9 z 32.22 33.49 bot-dem 24.69 24.73 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Vent_Mid UNIVERSITY_SQUARE_MASSING 12 u -222.4 -220.35 v 286.2 288.3 z 32.22 33.53 bot-dem 24.73 24.77 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ F_Coping UNIVERSITY_SQUARE_ROOFS 664 u -273.81 -154.23 v 260.88 333.47 z 10.5 41.63 bot-dem 3.94 5.29 collide None text None MAT_Concrete
+OBJ F_Roof_detail UNIVERSITY_SQUARE_ROOF_DETAIL 140 u -268.6 -160.0 v 267.9 322.3 z 32.56 33.65 bot-dem 24.55 27.09 collide 0 text None MAT_MetalPanel
+OBJ SIGN_1 UNIVERSITY_SQUARE_SIGN_DETAIL 10 u -154.81 -154.79 v 278.6 282.4 z 8.5 8.92 bot-dem 2.54 2.79 collide 0 text UNIVERSITY SQUARE NO. 1
+^^DELIVERY ENTRANCE MAT_BrickRed
+OBJ SIGN_2 UNIVERSITY_SQUARE_SIGN_DETAIL 10 u -154.81 -154.79 v 279.94 280.36 z 7.33 7.53 bot-dem 1.46 1.48 collide 0 text 4625 MAT_BrickRed
+OBJ F_Body_S0_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 320 u -272.12 -265.14 v 277.05 277.1 z 8.17 31.25 bot-dem 0.22 0.24 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_S2_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 1664 u -262.75 -245.94 v 280.24 280.55 z 8.17 31.25 bot-dem 1.03 1.04 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_W3_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 620 u -245.8 -245.75 v 263.15 278.94 z 8.17 31.25 bot-dem 0.76 0.78 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_S4_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 368 u -244.42 -232.94 v 260.92 260.97 z 10.82 31.25 bot-dem 3.36 3.37 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_E5_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 620 u -232.06 -232.01 v 262.7 278.49 z 8.17 31.25 bot-dem 0.56 0.6 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_S6_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 2194 u -231.87 -196.63 v 280.24 280.56 z 7.37 31.25 bot-dem 0.05 0.11 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_W7_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 620 u -196.49 -196.44 v 263.27 278.95 z 8.17 31.25 bot-dem 0.94 0.96 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_S8_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 376 u -195.57 -183.69 v 261.05 261.11 z 6.89 31.25 bot-dem 0.02 0.05 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_E9_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 620 u -182.83 -182.78 v 262.82 278.5 z 8.17 31.25 bot-dem 0.9 0.92 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_S10_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 1664 u -182.64 -165.95 v 280.24 280.55 z 8.17 31.25 bot-dem 1.29 1.32 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_S12_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 320 u -163.36 -156.43 v 277.16 277.21 z 8.17 31.25 bot-dem 1.87 1.91 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_E13_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 712 u -154.88 -154.51 v 278.53 296.35 z 5.88 31.25 bot-dem -0.07 0.49 collide 0 text None MAT_GlassDark,MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_N14_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 284 u -163.36 -156.43 v 297.58 297.63 z 11.3 31.25 bot-dem 5.35 5.72 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_N16_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 468 u -181.18 -167.43 v 294.26 294.31 z 10.82 31.25 bot-dem 4.26 4.29 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_E17_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 562 u -182.85 -182.8 v 295.89 311.84 z 8.65 31.25 bot-dem 2.11 2.16 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_S18_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 780 u -181.22 -162.01 v 314.37 319.83 z 5.52 31.25 bot-dem 0.2 0.21 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_E19_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 460 u -163.38 -160.71 v 321.95 331.3 z 5.52 31.25 bot-dem 0.3 0.3 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_N20_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 1104 u -194.21 -165.75 v 324.8 332.88 z 5.52 31.25 bot-dem -0.12 0.21 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_W21_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 940 u -196.47 -196.42 v 295.97 322.36 z 8.17 31.25 bot-dem 0.82 1.34 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_N22_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 1148 u -230.36 -198.11 v 294.26 294.31 z 8.17 31.25 bot-dem 0.68 0.77 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_E23_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 414 u -232.05 -232.0 v 295.92 306.19 z 8.17 31.25 bot-dem 0.65 0.65 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_N24_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 414 u -243.55 -233.75 v 308.42 308.47 z 8.17 31.25 bot-dem 0.77 0.8 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_W25_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 414 u -245.75 -245.7 v 296.37 306.64 z 8.17 31.25 bot-dem 1.16 1.18 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_N26_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 526 u -261.26 -247.38 v 294.26 294.31 z 8.17 31.25 bot-dem 1.29 1.3 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_N28_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 206 u -271.98 -268.66 v 297.71 297.76 z 8.65 31.25 bot-dem 1.19 1.29 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Body_W29_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 580 u -273.77 -273.72 v 278.44 296.37 z 10.55 31.25 bot-dem 2.15 2.49 collide 0 text None MAT_MetalPanel,MAT_WhitePanel
+OBJ F_Podium_E3_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 156 u -159.58 -154.78 v 298.97 315.91 z 6.05 9.75 bot-dem 0.6 0.86 collide 0 text None MAT_WhitePanel
+OBJ F_Podium_N4_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 132 u -181.03 -161.59 v 311.51 317.01 z 6.05 9.75 bot-dem 0.37 0.81 collide 0 text None MAT_WhitePanel
+OBJ F_PH_W_S0_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 8 u -242.75 -241.8 v 285.92 285.95 z 32.58 34.68 bot-dem 25.26 25.29 collide 0 text None MAT_MetalPanel
+OBJ F_PH_W_Lift_S0_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 28 u -240.8 -239.75 v 291.12 291.18 z 39.1 39.87 bot-dem 31.79 31.84 collide 0 text None MAT_MetalPanel
+OBJ F_PH_W_Lift_N2_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 28 u -240.8 -239.75 v 293.62 293.68 z 39.1 39.87 bot-dem 31.82 31.87 collide 0 text None MAT_MetalPanel
+OBJ F_PH_E_S0_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 8 u -186.68 -185.72 v 285.97 286.0 z 32.58 34.68 bot-dem 25.43 25.46 collide 0 text None MAT_MetalPanel
+OBJ F_PH_E_Lift_S0_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 28 u -188.65 -187.75 v 291.12 291.18 z 40.08 40.85 bot-dem 33.03 33.08 collide 0 text None MAT_MetalPanel
+OBJ F_PH_E_Lift_N2_detail UNIVERSITY_SQUARE_WINDOW_DETAIL 28 u -188.65 -187.75 v 293.67 293.73 z 40.08 40.85 bot-dem 33.13 33.18 collide 0 text None MAT_MetalPanel
+MASS M_Body nonmanifold 0 vol 90811.6 faces 86
+MASS M_Parapet nonmanifold 0 vol 135.7 faces 120
+MASS M_Firewall_W nonmanifold 0 vol 444.4 faces 6
+MASS M_Firewall_E nonmanifold 0 vol 544.8 faces 6
+MASS M_Podium nonmanifold 0 vol 3184.6 faces 14
+MASS M_Chase_WN nonmanifold 0 vol 62.8 faces 6
+MASS M_PH_W nonmanifold 0 vol 244.3 faces 6
+MASS M_PH_W_Lift nonmanifold 0 vol 33.1 faces 6
+MASS M_PH_W_North nonmanifold 0 vol 16.8 faces 6
+MASS M_PH_W_South nonmanifold 0 vol 36.6 faces 6
+MASS M_PH_E nonmanifold 0 vol 256.0 faces 6
+MASS M_PH_E_Lift nonmanifold 0 vol 34.4 faces 6
+MASS M_PH_E_EastWall nonmanifold 0 vol 55.1 faces 6
+MASS M_PH_E_West nonmanifold 0 vol 32.4 faces 6
+MASS M_Vent_Arm nonmanifold 0 vol 1.8 faces 6
+MASS M_Vent_SLegW nonmanifold 0 vol 1.6 faces 6
+MASS M_Vent_Mid nonmanifold 0 vol 5.6 faces 6
+COPLANAR 99 ('F_Body_N22_skin', 'MAT_Concrete', 'F_Body_N22_skin', 'MAT_BrickRed') (0.25, 1.75, (-198.99, 294.27), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 96 ('F_Body_N20_skin', 'MAT_Concrete', 'F_Body_N20_skin', 'MAT_BrickRed') (0.71, 1.66, (-166.59, 332.63), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 81 ('F_Body_W21_skin', 'MAT_Concrete', 'F_Body_W21_skin', 'MAT_BrickRed') (1.75, 0.25, (-196.43, 321.49), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 67 ('F_Body_S18_skin', 'MAT_Concrete', 'F_Body_S18_skin', 'MAT_BrickRed') (0.71, 1.66, (-180.37, 314.62), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 64 ('F_Body_S6_skin', 'MAT_Concrete', 'F_Body_S6_skin', 'MAT_BrickRed') (0.25, 1.75, (-225.76, 280.53), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 57 ('F_Body_E13_skin', 'MAT_Concrete', 'F_Body_E13_skin', 'MAT_BrickRed') (0.85, 0.16, (-154.84, 278.96), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 49 ('F_Body_E17_skin', 'MAT_Concrete', 'F_Body_E17_skin', 'MAT_BrickRed') (0.85, 0.16, (-182.84, 311.41), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 48 ('F_Body_W3_skin', 'MAT_Concrete', 'F_Body_W3_skin', 'MAT_BrickRed') (1.75, 0.25, (-245.76, 278.06), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 48 ('F_Body_W7_skin', 'MAT_Concrete', 'F_Body_W7_skin', 'MAT_BrickRed') (1.75, 0.25, (-196.45, 278.07), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 48 ('F_Body_W29_skin', 'MAT_Concrete', 'F_Body_W29_skin', 'MAT_BrickRed') (0.85, 0.16, (-273.74, 295.94), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 48 ('F_Body_E5_skin', 'MAT_Concrete', 'F_Body_E5_skin', 'MAT_BrickRed') (1.75, 0.25, (-232.04, 263.58), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 48 ('F_Body_E9_skin', 'MAT_Concrete', 'F_Body_E9_skin', 'MAT_BrickRed') (1.75, 0.25, (-182.82, 263.7), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 45 ('F_Body_N26_skin', 'MAT_Concrete', 'F_Body_N26_skin', 'MAT_BrickRed') (0.25, 1.75, (-248.26, 294.28), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 40 ('F_Body_E19_skin', 'MAT_Concrete', 'F_Body_E19_skin', 'MAT_BrickRed') (1.66, 0.71, (-160.96, 322.79), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 40 ('F_Body_N16_skin', 'MAT_Concrete', 'F_Body_N16_skin', 'MAT_BrickRed') (0.25, 1.75, (-168.3, 294.28), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 36 ('F_Body_W25_skin', 'MAT_Concrete', 'F_Body_W25_skin', 'MAT_BrickRed') (1.75, 0.25, (-245.72, 305.76), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 36 ('F_Body_E23_skin', 'MAT_Concrete', 'F_Body_E23_skin', 'MAT_BrickRed') (1.75, 0.25, (-232.04, 296.8), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 36 ('F_Body_N24_skin', 'MAT_Concrete', 'F_Body_N24_skin', 'MAT_BrickRed') (0.25, 1.75, (-234.63, 308.44), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 32 ('F_Body_S4_skin', 'MAT_Concrete', 'F_Body_S4_skin', 'MAT_BrickRed') (0.16, 0.85, (-243.99, 260.96), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 32 ('F_Body_S8_skin', 'MAT_Concrete', 'F_Body_S8_skin', 'MAT_BrickRed') (0.25, 1.75, (-194.69, 261.09), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 29 ('M_Body', 'MAT_BrickRed', 'M_Parapet', 'MAT_BrickRed') (0.34, 10.66, (-268.33, 277.16), 18.35, (0.1, -1.0, 0.0))
+COPLANAR 24 ('F_Body_S0_skin', 'MAT_Concrete', 'F_Body_S0_skin', 'MAT_BrickRed') (0.25, 1.75, (-271.25, 277.09), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 24 ('F_Body_S2_skin', 'MAT_Concrete', 'F_Body_S2_skin', 'MAT_BrickRed') (0.25, 1.75, (-256.97, 280.53), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 24 ('F_Body_S10_skin', 'MAT_Concrete', 'F_Body_S10_skin', 'MAT_BrickRed') (0.25, 1.75, (-176.86, 280.53), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 24 ('F_Body_S12_skin', 'MAT_Concrete', 'F_Body_S12_skin', 'MAT_BrickRed') (0.25, 1.75, (-162.49, 277.19), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 24 ('F_Body_N14_skin', 'MAT_Concrete', 'F_Body_N14_skin', 'MAT_BrickRed') (0.25, 1.75, (-157.31, 297.6), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 19 ('M_Body', 'MAT_BrickRed', 'M_Podium', 'MAT_BrickRed') (4.96, 0.04, (-187.39, 300.79), 4.15, (0.0, 0.0, -1.0))
+COPLANAR 18 ('F_Body_N28_skin', 'MAT_Concrete', 'F_Body_N28_skin', 'MAT_BrickRed') (0.25, 1.75, (-269.53, 297.73), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 14 ('F_Podium_E3_skin', 'MAT_Concrete', 'F_Podium_E3_skin', 'MAT_BrickRed') (1.66, 0.71, (-155.01, 299.82), 6.05, (0.0, 0.0, 1.0))
+COPLANAR 12 ('F_Podium_N4_skin', 'MAT_Concrete', 'F_Podium_N4_skin', 'MAT_BrickRed') (0.71, 1.66, (-162.43, 316.79), 6.05, (0.0, 0.0, 1.0))
+COPLANAR 8 ('M_Body', 'MAT_BrickRed', 'M_Firewall_W', 'MAT_BrickRed') (19.85, 1.08, (-270.11, 289.67), 4.15, (0.0, 0.0, -1.0))
+COPLANAR 8 ('M_Body', 'MAT_BrickRed', 'M_Firewall_E', 'MAT_BrickRed') (15.18, 1.7, (-171.43, 285.14), 4.15, (0.0, 0.0, -1.0))
+COPLANAR 4 ('M_Firewall_E', 'MAT_BrickRed', 'M_Podium', 'MAT_BrickRed') (4.96, 0.4, (-165.27, 287.51), 4.15, (0.0, 0.0, -1.0))
+COPLANAR 2 ('M_Parapet', 'MAT_BrickRed', 'M_Firewall_W', 'MAT_BrickRed') (0.77, 3.45, (-263.0, 278.88), 32.61, (1.0, 0.1, 0.0))
+COPLANAR 2 ('M_Parapet', 'MAT_BrickRed', 'M_Firewall_E', 'MAT_BrickRed') (0.77, 3.34, (-165.7, 278.94), 32.61, (-1.0, -0.1, 0.0))
+COPLANAR 2 ('M_Parapet', 'MAT_BrickRed', 'M_PH_W_North', 'MAT_BrickRed') (0.54, 0.11, (-245.46, 301.11), 32.22, (0.0, 0.0, -1.0))
+COPLANAR 2 ('M_PH_E', 'MAT_BrickRed', 'M_PH_E_EastWall', 'MAT_BrickRed') (6.44, 1.8, (-186.2, 289.8), 32.22, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Body', 'MAT_BrickRed', 'M_Chase_WN', 'MAT_BrickRed') (0.46, 3.94, (-266.55, 296.5), 4.15, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Firewall_W', 'MAT_BrickRed', 'M_Chase_WN', 'MAT_BrickRed') (0.96, 0.06, (-263.35, 287.49), 4.15, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_PH_W', 'MAT_BrickRed', 'M_PH_W_Lift', 'MAT_BrickRed') (1.43, 1.87, (-242.27, 289.23), 32.22, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_PH_W', 'MAT_BrickRed', 'M_PH_W_North', 'MAT_BrickRed') (0.6, 5.23, (-242.27, 289.23), 32.22, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_PH_W', 'MAT_BrickRed', 'M_PH_W_South', 'MAT_BrickRed') (0.25, 3.38, (-242.27, 289.23), 32.22, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_PH_W_Lift', 'MAT_BrickRed', 'M_PH_W_North', 'MAT_BrickRed') (1.72, 1.06, (-240.28, 292.4), 32.22, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_PH_E', 'MAT_BrickRed', 'M_PH_E_Lift', 'MAT_BrickRed') (2.58, 1.73, (-186.2, 289.8), 32.22, (0.0, 0.0, -1.0))
+COPLANAR 1 ('F_PH_E_E1_skin', 'MAT_BrickRed', 'F_PH_E_EastWall_E1_skin', 'MAT_BrickRed') (5.35, 6.55, (-183.1, 289.8), 35.24, (1.0, 0.1, 0.0))
+COPLANAR 1 ('F_Body_E13_detail', 'MAT_MetalPanel', 'F_Body_E13_detail', 'MAT_WhitePanel') (0.16, 0.24, (-154.51, 279.3), 8.25, (1.0, 0.1, 0.0))
+COPLANAR 1 ('F_PH_W_W3_skin', 'MAT_BrickRed', 'F_PH_W_North_W3_skin', 'MAT_BrickRed') (1.87, 0.2, (-245.5, 289.23), 35.42, (-1.0, -0.1, 0.0))
+COPLANAR 1 ('F_Firewall_W_N2_skin', 'MAT_BrickRed', 'F_Chase_N2_skin', 'MAT_BrickRed') (25.1, 0.2, (-263.35, 298.32), 20.03, (-0.1, 1.0, 0.0))
+COV model 3772 lidar 4585 only_lidar 493
+LIDARONLY 275 multi-return(tree) ring
+LIDARONLY 88 solid>4m ring
+LIDARONLY 76 low<4m ring
+LIDARONLY 40 nopoints(dsm only) ring
+LIDARONLY 13 high>14m(crown) ring
+LIDARONLY 1 solid>4m inside
+LO solid>4m False -279.3 281.1 12.87 8.28 4.59 2 0.03 None
+LO solid>4m False -279.2 282.1 12.93 8.32 4.61 1 0.0 None
+LO low<4m False -278.0 294.1 11.65 8.43 3.22 1 0.0 None
+LO low<4m False -278.0 295.1 11.43 8.32 3.11 4 1.14 None
+LO solid>4m False -278.6 278.0 22.02 8.23 13.79 2 0.12 None
+LO solid>4m False -277.8 275.9 15.06 8.23 6.83 2 0.03 None
+LO low<4m False -276.3 291.9 11.46 8.45 3.01 5 0.93 None
+LO low<4m False -277.1 272.9 11.75 8.15 3.6 3 0.05 None
+LO solid>4m False -277.0 273.9 13.44 8.19 5.25 2 0.09 None
+LO solid>4m False -276.9 274.9 14.39 8.23 6.16 1 0.0 None
+LO low<4m False -275.9 284.8 10.89 8.37 2.52 5 0.13 None
+LO low<4m False -275.8 285.8 11.01 8.41 2.6 10 0.3 None
+LO low<4m False -275.3 291.8 11.34 8.43 2.91 2 0.2 None
+LO solid>4m False -275.8 275.8 14.48 8.25 6.23 1 0.0 None
+LO low<4m False -275.5 278.7 10.79 8.22 2.57 7 0.35 None
+LO low<4m False -275.4 279.7 10.91 8.23 2.68 8 0.58 None
+LO low<4m False -275.3 280.7 10.9 8.27 2.63 9 0.54 None
+LO low<4m False -275.2 281.7 10.91 8.32 2.59 12 0.9 None
+LO low<4m False -275.1 282.7 10.88 8.34 2.54 8 0.74 None
+LO low<4m False -275.0 283.7 10.97 8.36 2.61 10 0.27 None
+LO solid>4m False -274.9 284.7 12.41 8.38 4.03 9 0.32 None
+LO low<4m False -272.8 275.5 10.69 8.14 2.55 2 0.17 None
+LO solid>4m False -269.1 272.1 15.86 8.04 7.82 3 0.38 None
+LO solid>4m False -262.9 274.5 21.49 7.74 13.75 9 1.4 None
+LO low<4m False -251.0 272.4 10.58 7.32 3.26 2 0.05 None
+LO low<4m False -247.1 313.2 9.88 7.33 2.55 12 0.16 None
+LO solid>4m False -251.0 262.3 17.78 7.51 10.27 12 0.68 None
+LO solid>4m False -250.9 263.3 17.66 7.48 10.18 9 0.99 None
+LO solid>4m False -250.8 264.3 17.95 7.46 10.49 10 0.74 None
+LO solid>4m False -250.7 265.3 18.51 7.48 11.03 10 1.45 None
+LO solid>4m False -250.0 272.3 13.37 7.33 6.04 9 0.54 None
+LO solid>4m False -250.0 262.2 17.85 7.46 10.39 12 0.98 None
+LO solid>4m False -249.9 263.2 17.81 7.43 10.38 9 0.34 None
+LO solid>4m False -249.8 264.2 18.03 7.43 10.6 13 0.65 None
+LO solid>4m False -249.3 269.2 16.29 7.4 8.89 9 0.52 None
+LO solid>4m False -249.1 271.2 12.6 7.34 5.26 1 0.0 None
+LO low<4m False -248.9 273.2 10.48 7.31 3.17 9 0.35 None
+LO low<4m False -248.8 274.2 10.0 7.33 2.67 4 0.94 None
+LO solid>4m False -248.9 263.1 17.66 7.39 10.27 12 0.99 None
+LO solid>4m False -248.4 268.1 17.47 7.36 10.11 12 0.69 None
+LO low<4m False -248.0 272.1 10.31 7.31 3.0 6 0.7 None
+LO low<4m False -247.9 273.1 10.89 7.37 3.52 8 0.98 None
+LO low<4m False -247.1 271.0 10.29 7.32 2.97 8 0.74 None
+LO low<4m False -247.0 272.0 10.33 7.33 3.0 5 0.52 None
+LO low<4m False -243.0 313.8 10.25 7.38 2.87 6 0.59 None
+LO solid>4m False -247.1 260.9 13.38 7.43 5.95 6 0.18 None
+LO low<4m False -230.6 265.4 10.35 7.44 2.91 8 0.3 None
+LO low<4m False -230.5 266.4 10.4 7.46 2.94 10 0.09 None
+LO low<4m False -230.4 267.4 10.48 7.46 3.02 8 1.4 None
+LO low<4m False -230.3 268.4 10.59 7.49 3.1 10 0.13 None
+LO low<4m False -230.2 269.3 10.67 7.53 3.14 8 0.11 None
+LO low<4m False -230.1 270.3 10.64 7.58 3.06 12 0.18 None
+LO low<4m False -230.0 271.3 10.45 7.58 2.87 5 1.04 None
+LO low<4m False -229.6 265.3 10.28 7.42 2.86 11 0.61 None
+LO low<4m False -229.5 266.3 10.34 7.43 2.91 11 0.16 None
+LO low<4m False -229.4 267.3 10.36 7.43 2.93 8 1.11 None
+LO low<4m False -229.3 268.3 10.49 7.47 3.02 13 0.36 None
+LO low<4m False -229.2 269.3 10.55 7.49 3.06 13 0.29 None
+LO low<4m False -229.1 270.2 10.49 7.51 2.98 8 0.16 None
+LO low<4m False -229.0 271.2 10.22 7.53 2.69 10 0.65 None
+LO low<4m False -228.6 265.2 10.05 7.37 2.68 7 0.5 None
+LO low<4m False -228.5 266.2 10.16 7.41 2.75 13 0.66 None
+LO low<4m False -228.4 267.2 9.97 7.42 2.55 5 0.9 None
+LO low<4m False -228.3 268.2 10.12 7.42 2.7 8 1.17 None
+LO low<4m False -228.2 269.2 10.17 7.42 2.75 9 0.71 None
+LO low<4m False -228.1 270.2 10.1 7.43 2.67 13 0.86 None
+LO solid>4m False -214.4 276.9 11.56 7.44 4.12 4 0.18 None
+LO low<4m False -213.5 275.8 11.27 7.43 3.84 4 0.17 None
+LO solid>4m False -213.4 276.8 11.51 7.45 4.06 8 0.19 None
+LO low<4m False -212.5 275.7 11.16 7.4 3.76 5 0.11 None
+LO low<4m False -212.4 276.7 11.41 7.45 3.96 9 0.48 None
+LO low<4m False -211.5 275.6 10.5 7.41 3.09 1 0.0 None
+LO low<4m False -211.4 276.6 10.66 7.46 3.2 4 0.31 None
+LO low<4m False -197.8 261.2 9.95 7.07 2.88 6 0.55 None
+LO low<4m False -197.0 259.1 9.8 6.98 2.82 4 0.27 None
+LO low<4m False -196.0 259.0 9.79 6.96 2.83 5 0.15 None
+LO low<4m False -193.3 255.7 10.03 6.7 3.33 3 0.91 None
+LO solid>4m False -192.3 255.6 12.27 6.65 5.62 12 0.31 None
+LO solid>4m False -192.2 256.6 12.6 6.69 5.91 13 1.44 None
+LO solid>4m False -192.1 257.6 12.86 6.75 6.11 1 0.0 None
+LO solid>4m False -191.3 255.6 12.33 6.62 5.71 11 0.83 None
+LO solid>4m False -191.2 257.5 13.3 6.73 6.57 4 0.53 None
+LO solid>4m False -190.4 255.5 11.35 6.62 4.73 4 0.95 None
+LO solid>4m False -190.2 257.4 13.31 6.71 6.6 2 0.79 None
+LO low<4m False -189.4 255.4 9.96 6.61 3.35 1 0.0 None
+LO solid>4m False -189.2 257.4 13.54 6.68 6.86 5 0.35 None
+LO low<4m False -188.4 255.3 10.15 6.59 3.56 5 0.5 None
+LO solid>4m False -188.2 257.3 13.11 6.65 6.46 5 0.62 None
+LO low<4m False -187.4 255.2 9.61 6.58 3.03 1 0.0 None
+LO solid>4m False -187.3 256.2 11.85 6.62 5.23 11 0.44 None
+LO solid>4m False -185.2 257.0 10.87 6.62 4.25 6 0.38 None
+LO low<4m False -184.3 255.9 10.17 6.54 3.63 6 0.26 None
+LO solid>4m False -184.2 256.9 10.99 6.59 4.4 8 0.73 None
+LO solid>4m False -184.1 257.9 11.29 6.65 4.64 3 0.54 None
+LO solid>4m False -183.2 256.8 10.79 6.59 4.2 9 0.71 None
+LO solid>4m False -183.1 257.8 11.45 6.66 4.79 3 0.89 None
+LO solid>4m False -183.0 258.8 11.82 6.75 5.07 7 0.52 None
+LO low<4m False -182.2 256.7 10.29 6.58 3.71 5 0.21 None
+LO solid>4m False -182.1 257.7 11.32 6.66 4.66 9 1.08 None
+LO solid>4m False -181.8 260.7 11.18 6.85 4.33 13 1.48 None
+LO low<4m False -181.7 261.7 9.44 6.91 2.53 2 0.12 None
+LO low<4m False -181.1 267.6 10.89 7.12 3.77 5 0.27 None
+LO solid>4m False -180.9 269.6 12.33 7.12 5.21 10 0.47 None
+LO solid>4m False -180.7 272.6 18.05 7.2 10.85 11 1.26 None
+LO low<4m False -181.1 257.6 10.59 6.63 3.96 8 1.16 None
+LO solid>4m False -181.0 258.6 11.28 6.72 4.56 8 0.88 None
+LO low<4m False -180.5 263.6 9.66 6.96 2.7 9 1.44 None
+LO solid>4m False -179.7 272.5 16.75 7.13 9.62 13 1.39 None
+LO low<4m False -180.0 258.5 9.73 6.67 3.06 3 0.32 None
+LO low<4m False -179.9 259.5 9.82 6.75 3.07 3 0.39 None
+LO low<4m False -179.5 263.5 9.9 6.93 2.97 11 1.16 None
+LO low<4m False -179.4 264.5 9.65 6.92 2.73 11 1.17 None
+LO solid>4m False -178.9 270.4 12.8 7.09 5.71 1 0.0 None
+LO solid>4m False -178.8 271.4 14.22 7.1 7.12 3 0.27 None
+LO low<4m False -178.1 268.3 10.8 6.93 3.87 3 0.67 None
+LO low<4m False -178.0 269.3 10.81 6.96 3.85 1 0.0 None
+LO solid>4m False -177.7 272.3 13.47 7.05 6.42 6 0.55 None
+LO solid>4m False -177.3 276.3 12.17 7.14 5.03 2 0.11 None
+LO low<4m False -177.2 267.2 10.07 6.88 3.19 3 0.65 None
+LO solid>4m False -176.2 277.2 13.71 7.12 6.59 6 0.37 None
+LO low<4m False -175.3 276.1 11.05 7.12 3.93 1 0.0 None
+LO solid>4m False -173.4 274.9 11.12 7.09 4.03 11 0.52 None
+LO low<4m False -173.3 275.9 10.99 7.09 3.9 14 0.63 None
+LO solid>4m False -172.4 274.8 12.23 7.08 5.15 11 1.27 None
+LO solid>4m False -172.3 275.8 12.2 7.08 5.12 9 1.4 None
+LO solid>4m False -172.2 276.8 11.35 7.03 4.32 4 0.14 None
+LO solid>4m False -171.2 276.7 11.86 7.02 4.84 5 1.18 None
+LO low<4m False -165.6 335.4 7.72 5.18 2.54 7 0.41 None
+LO solid>4m False -170.4 274.6 12.38 7.06 5.32 14 0.44 None
+LO solid>4m False -170.3 275.6 12.1 7.06 5.04 12 0.71 None
+LO solid>4m False -170.2 276.6 12.33 7.01 5.32 12 0.89 None
+LO solid>4m False -169.5 273.5 12.74 7.02 5.72 13 1.36 None
+LO solid>4m False -169.4 274.5 12.7 7.05 5.65 12 1.46 None
+LO solid>4m False -169.3 275.5 12.26 7.05 5.21 10 0.63 None
+LO solid>4m False -169.2 276.5 12.34 7.01 5.33 8 1.1 None
+LO solid>4m False -168.5 273.4 12.44 7.0 5.44 6 1.06 None
+LO solid>4m False -168.4 274.4 11.95 7.03 4.92 10 1.21 None
+LO solid>4m False -168.2 276.4 11.53 7.0 4.53 7 1.1 None
+LO low<4m False -167.6 272.4 10.54 6.94 3.6 4 0.09 None
+LO solid>4m False -167.5 273.3 11.07 6.98 4.09 7 1.02 None
+LO low<4m False -167.4 274.3 10.93 7.0 3.93 3 0.06 None
+LO solid>4m False -161.9 332.1 10.26 5.19 5.07 2 0.01 None
+LO solid>4m False -160.9 332.0 16.95 5.16 11.79 8 1.45 None
+LO solid>4m True -160.1 318.8 11.55 5.21 6.34 3 0.27 None
+LO solid>4m False -158.0 330.7 15.64 5.01 10.63 6 1.01 None
+LO solid>4m False -157.1 329.6 11.76 4.9 6.86 2 0.88 None
+LO solid>4m False -156.7 312.5 16.93 5.18 11.75 5 0.35 None
+LO solid>4m False -156.1 318.5 16.78 5.22 11.56 8 0.47 None
+LO solid>4m False -156.0 319.5 11.68 5.17 6.51 3 0.34 None
+LO solid>4m False -155.8 311.4 13.66 5.18 8.48 5 0.85 None
+LO solid>4m False -155.3 306.3 12.21 5.28 6.93 7 0.33 None
+LO solid>4m False -155.2 307.3 13.65 5.24 8.41 12 0.73 None
+LO solid>4m False -155.1 308.3 14.05 5.22 8.83 9 0.45 None
+LO low<4m False -155.0 309.3 8.98 5.21 3.77 4 0.55 None
+LO solid>4m False -154.9 310.3 12.66 5.18 7.48 1 0.0 None
+LO solid>4m False -154.5 304.2 15.44 5.32 10.12 8 0.58 None
+LO solid>4m False -154.4 305.2 13.26 5.31 7.95 2 0.2 None
+LO solid>4m False -154.2 307.2 13.99 5.24 8.75 9 0.8 None
+LO solid>4m False -154.0 309.2 10.11 5.2 4.91 1 0.0 None
+LO solid>4m False -153.9 310.2 12.94 5.16 7.78 5 0.34 None
+LO low<4m False -153.0 309.1 8.24 5.18 3.06 4 0.39 None
+LO solid>4m False -152.8 311.1 12.92 5.12 7.8 4 0.07 None
+LO low<4m False -153.0 299.1 8.3 5.35 2.95 2 0.12 None
+LO solid>4m False -152.1 298.0 13.86 5.36 8.5 3 0.16 None
+LO solid>4m False -149.1 297.7 13.43 5.15 8.28 4 0.29 None
+SIGN SIGN_1 'UNIVERSITY SQUARE NO. 1\n^^DELIVERY ENTRANCE' area 1.6 n (1.0, 0.1, 0.0) uv (-154.79, 280.5) z 8.5 8.92
+  SIGN_OVER_GLASS SIGN_1 F_Body_E13_skin overlap 0.27 0.78 glass z 8.65 10.05 uv (-154.89, 278.96)
+  SIGN_OVER_GLASS SIGN_1 F_Body_E13_skin overlap 0.27 0.94 glass z 8.65 10.05 uv (-154.89, 282.33)
+SIGN SIGN_2 '4625' area 0.08 n (1.0, 0.1, 0.0) uv (-154.79, 280.15) z 7.33 7.53
+ENTR main [(-0.3, 7.28, 33.05), (-0.05, 7.28, 33.05), (0.2, 7.28, 29.0), (0.45, 7.28, 7.37), (0.7, 7.27, 7.37), (0.95, 7.27, 7.37), (1.2, 7.27, 7.37), (1.45, 7.27, 7.37), (1.7, 7.27, None), (1.95, 7.27, None), (2.2, 7.26, None), (2.45, 7.26, None), (2.7, 7.26, None)]
+ENTR service [(-0.3, 6.89, 33.05), (-0.05, 6.86, 33.05), (0.2, 6.84, 6.89), (0.45, 6.81, 6.89), (0.7, 6.79, 6.89), (0.95, 6.77, 6.89), (1.2, 6.75, None), (1.45, 6.73, None), (1.7, 6.72, None), (1.95, 6.71, None), (2.2, 6.7, None), (2.45, 6.69, None), (2.7, 6.68, None)]
+ENTR delivery [(-0.3, 5.94, 33.05), (-0.05, 5.93, 33.05), (0.2, 5.9, 8.46), (0.45, 5.88, 5.88), (0.7, 5.86, 5.88), (0.95, 5.84, 5.88), (1.2, 5.81, None), (1.45, 5.78, None), (1.7, 5.75, None), (1.95, 5.72, None), (2.2, 5.68, None), (2.45, 5.63, None), (2.7, 5.58, None)]
+ENTR garage [(-0.3, 5.49, 33.05), (-0.05, 5.46, 33.05), (0.2, 5.43, 5.44), (0.45, 5.4, 5.44), (0.7, 5.37, 5.44), (0.95, 5.34, 5.44), (1.2, 5.31, None), (1.45, 5.28, None), (1.7, 5.24, None), (1.95, 5.21, None), (2.2, 5.17, None), (2.45, 5.14, None), (2.7, 5.11, None)]
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

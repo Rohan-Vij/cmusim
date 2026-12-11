@@ -1,0 +1,95 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\university_square.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\university_square.glb",
+ "inputKb": 3730.4,
+ "kb": 957.3,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 40224,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 123,
+  "meshes": 123,
+  "primitives": 256,
+  "tris": 40224,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_UNIVERSITY_SQUARE": {
+   "role": "collider",
+   "tris": 15379,
+   "primitives": 1
+  },
+  "SHADOW_UNIVERSITY_SQUARE": {
+   "role": "shadow",
+   "tris": 544,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "UNIVERSITY SQUARE NO. 1\n^^DELIVERY ENTRANCE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "4625"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "UNIVERSITY SQUARE"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 102,
+  "punched": 2526
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 40224,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 40224,
+   "was": 40224,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_UNIVERSITY_SQUARE",
+   "value": 544,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_UNIVERSITY_SQUARE",
+   "value": 15379,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\university_square.raw.glb",
+ "objects": 126,
+ "triangles": 40254,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_UNIVERSITY_SQUARE": {
+   "name": "SHADOW_UNIVERSITY_SQUARE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 17,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 544,
+   "usedObjects": 17,
+   "boxedObjects": 0,
+   "tris": 544,
+   "ok": true
+  },
+  "COLLIDER_UNIVERSITY_SQUARE": {
+   "name": "COLLIDER_UNIVERSITY_SQUARE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 126,
+   "usedObjects": 126,
+   "boxedObjects": 0,
+   "parts": 6442,
+   "reliefParts": 5052,
+   "droppedFaces": 5671,
+   "trisAfterRelief": 28581,
+   "smallObjects": "upper decimated",
+   "planarTris": 28581,
+   "partSteps": [],
+   "walkZoneTris": 5522,
+   "upperTris": 9857,
+   "walkZoneM": 4.5,
+   "tris": 15379,
+   "ok": true
+  }
+ },
+ "kb": 3730.4,
+ "ok": true,
+ "slug": "university_square",
+ "command": "export"
+}

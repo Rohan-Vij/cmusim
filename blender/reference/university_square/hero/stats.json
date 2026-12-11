@@ -1,0 +1,103 @@
+{
+ "slug": "university_square",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\university_square.blend",
+ "collection": "UNIVERSITY_SQUARE",
+ "children": [
+  "UNIVERSITY_SQUARE_MASSING",
+  "UNIVERSITY_SQUARE_SIGN_DETAIL",
+  "UNIVERSITY_SQUARE_FACADE_S",
+  "UNIVERSITY_SQUARE_WINDOW_DETAIL",
+  "UNIVERSITY_SQUARE_FACADE_W",
+  "UNIVERSITY_SQUARE_FACADE_E",
+  "UNIVERSITY_SQUARE_FACADE_N",
+  "UNIVERSITY_SQUARE_ROOFS",
+  "UNIVERSITY_SQUARE_ROOF_DETAIL"
+ ],
+ "objects": 126,
+ "meshObjects": 126,
+ "triangles": 40254,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_UNIVERSITY_SQUARE": {
+   "name": "SHADOW_UNIVERSITY_SQUARE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 17,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 544,
+   "usedObjects": 17,
+   "boxedObjects": 0,
+   "tris": 544,
+   "ok": true
+  },
+  "COLLIDER_UNIVERSITY_SQUARE": {
+   "name": "COLLIDER_UNIVERSITY_SQUARE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 126,
+   "usedObjects": 126,
+   "boxedObjects": 0,
+   "parts": 6442,
+   "reliefParts": 5052,
+   "droppedFaces": 5671,
+   "trisAfterRelief": 28581,
+   "smallObjects": "upper decimated",
+   "planarTris": 28581,
+   "partSteps": [],
+   "walkZoneTris": 5522,
+   "upperTris": 9857,
+   "walkZoneM": 4.5,
+   "tris": 15379,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 40254,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "UNIVERSITY_SQUARE_MASSING",
+   "ok": true
+  },
+  "SHADOW_UNIVERSITY_SQUARE": {
+   "value": 544,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_UNIVERSITY_SQUARE": {
+   "value": 15379,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
