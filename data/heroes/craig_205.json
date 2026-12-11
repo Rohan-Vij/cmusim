@@ -1,0 +1,50 @@
+{
+  "slug": "craig_205",
+  "osm": "way/172944549",
+  "name": "205 S. Craig St.",
+  "model": "models/craig_205.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.5
+  },
+  "viewpoints": [
+    {
+      "name": "craig-st-head-on",
+      "x": -294.9,
+      "y": 124.5,
+      "heading": 85,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-nw-gap",
+      "x": -282.8,
+      "y": 136.1,
+      "heading": 136,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-sw",
+      "x": -280.1,
+      "y": 116.2,
+      "heading": 24,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4244,
+    "roofMedian": 0.043,
+    "tris": 3794,
+    "calls": 15,
+    "kb": 146.9,
+    "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 205's outline (src/audit.py, src/_audit.json): 207 S. Craig / Crepes Parisiennes way/173057615 (115), 203 S. Craig way/172658859 (89), the big rear tree crown, S. Craig utility poles, wires and street lamp (70); 0 model-only cells, roof median 0.043 m, p95 0.121 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/172944549",
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "CMU map code 2SC: an old 2.5-storey red-brick house with a slate hip roof, a white-sided front gable and two cross gables, fronted by a two-storey flat-roofed storefront addition on S. Craig St (buff brick, a 3 x 4 storefront, red vertical-board upper storey with a ribbon window, dark cornice and a roof railing with coloured diamond panels). Recessed entrance under a dark canopy with the 'Carnegie Mellon University' sign (white serif: add a data/signs.json entry at integrate). 207 S. Craig (Crepes Parisiennes, private) is attached on the S and stays procedural. The N cross gable runs on into 203 S. Craig's roof: this model stops at the gap's middle (grid v 152.85) with a plain slate seam. House N/E windows, rear door and stoop are assumed (hidden by the gap and the rear tree)."
+}

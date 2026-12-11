@@ -1,0 +1,107 @@
+{
+ "slug": "craig_205",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_205.blend",
+ "collection": "CRAIG_205",
+ "children": [
+  "CRAIG_205_MASSING",
+  "CRAIG_205_FACADE_W",
+  "CRAIG_205_TRIM_DETAIL",
+  "CRAIG_205_SIGN_DETAIL",
+  "CRAIG_205_FACADE_N",
+  "CRAIG_205_FACADE_E",
+  "CRAIG_205_FACADE_S",
+  "CRAIG_205_RAIL_DETAIL",
+  "CRAIG_205_ENTRY",
+  "CRAIG_205_ROOFS"
+ ],
+ "objects": 39,
+ "meshObjects": 39,
+ "triangles": 3814,
+ "materials": 15,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_BuffBrick",
+  "MAT_CladdingRed",
+  "MAT_Concrete",
+  "MAT_DiamondBlue",
+  "MAT_DiamondGreen",
+  "MAT_DiamondOrange",
+  "MAT_DiamondRed",
+  "MAT_Glass",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SidingWhite",
+  "MAT_Slate",
+  "MAT_TrimDark",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_2",
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_205": {
+   "name": "SHADOW_CRAIG_205",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 196,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 196,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_205": {
+   "name": "COLLIDER_CRAIG_205",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 39,
+   "usedObjects": 39,
+   "boxedObjects": 0,
+   "parts": 407,
+   "reliefParts": 368,
+   "droppedFaces": 462,
+   "trisAfterRelief": 2854,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2854,
+   "tris": 2854,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3814,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_205_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_205": {
+   "value": 196,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_205": {
+   "value": 2854,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -166,6 +166,9 @@
     },
     "devon_1094": {
       "SIGN_1": { "text": "1094", "style": { "font": "serif", "colour": "#1e1e1e", "background": "none", "align": "center" }, "source": "Street View Jun 2019, Devon Rd head-on: small dark numerals 1094 centred on the white portico entablature (blender/reference/devon_1094/REVIEW.md defect 1)" }
+    },
+    "craig_205": {
+      "SIGN_1": { "style": { "font": "serif", "colour": "#f2f2f2", "background": "none", "align": "center" }, "source": "Street View, 205 S Craig St head-on: white serif 'Carnegie Mellon University' on the dark entrance canopy fascia (blender/reference/craig_205/REVIEW.md item 11)" }
     }
   }
 }

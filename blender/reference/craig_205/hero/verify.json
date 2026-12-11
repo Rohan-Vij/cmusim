@@ -1,0 +1,140 @@
+{
+ "cells_compared": 10,
+ "roof_residual_median_abs": 0.043,
+ "roof_residual_p95_abs": 0.121,
+ "roof_bias_median": -0.002,
+ "iou_lidar": 0.313,
+ "iou_osm": 0.8679,
+ "iou_lidar_tolerant": 0.4244,
+ "cells_lidar_only_beyond_1m": 274,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -282.0,
+   124.0
+  ],
+  [
+   -278.0,
+   120.0
+  ],
+  [
+   -274.0,
+   133.0
+  ],
+  [
+   -272.0,
+   135.0
+  ],
+  [
+   -270.0,
+   136.0
+  ],
+  [
+   -267.0,
+   120.0
+  ],
+  [
+   -265.0,
+   122.0
+  ],
+  [
+   -263.0,
+   133.0
+  ],
+  [
+   -261.0,
+   134.0
+  ],
+  [
+   -259.0,
+   134.0
+  ],
+  [
+   -256.0,
+   124.0
+  ],
+  [
+   -254.0,
+   123.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 18.6,
+ "dsm_max_in_footprint": 21.13,
+ "worst_cells": [
+  [
+   -268.0,
+   127.0,
+   18.39,
+   18.51
+  ],
+  [
+   -266.0,
+   127.0,
+   18.59,
+   18.47
+  ],
+  [
+   -276.0,
+   127.0,
+   14.13,
+   14.2
+  ],
+  [
+   -276.0,
+   128.0,
+   14.13,
+   14.18
+  ],
+  [
+   -265.0,
+   127.0,
+   18.51,
+   18.47
+  ],
+  [
+   -267.0,
+   127.0,
+   18.49,
+   18.52
+  ],
+  [
+   -275.0,
+   128.0,
+   14.12,
+   14.12
+  ],
+  [
+   -275.0,
+   127.0,
+   14.12,
+   14.12
+  ],
+  [
+   -275.0,
+   126.0,
+   14.12,
+   14.12
+  ],
+  [
+   -275.0,
+   125.0,
+   14.12,
+   14.12
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_205\\ref.json",
+ "iou_waiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 205's outline (src/audit.py, src/_audit.json): 207 S. Craig / Crepes Parisiennes way/173057615 (115), 203 S. Craig way/172658859 (89), the big rear tree crown, S. Craig utility poles, wires and street lamp (70); 0 model-only cells, roof median 0.043 m, p95 0.121 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4244 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_205",
+ "command": "verify"
+}
