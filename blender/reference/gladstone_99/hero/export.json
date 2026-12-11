@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gladstone_99.raw.glb",
+ "objects": 31,
+ "triangles": 2384,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_GLADSTONE_99": {
+   "name": "SHADOW_GLADSTONE_99",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 116,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 116,
+   "ok": true
+  },
+  "COLLIDER_GLADSTONE_99": {
+   "name": "COLLIDER_GLADSTONE_99",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 31,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "parts": 144,
+   "reliefParts": 99,
+   "droppedFaces": 333,
+   "trisAfterRelief": 1688,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1688,
+   "tris": 1688,
+   "ok": true
+  }
+ },
+ "kb": 321.7,
+ "ok": true,
+ "slug": "gladstone_99",
+ "command": "export"
+}

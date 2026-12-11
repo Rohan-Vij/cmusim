@@ -1,0 +1,99 @@
+{
+ "slug": "gladstone_99",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\gladstone_99.blend",
+ "collection": "GLADSTONE_99",
+ "children": [
+  "GLADSTONE_99_MASSING",
+  "GLADSTONE_99_FACADE_SE",
+  "GLADSTONE_99_TRIM_DETAIL",
+  "GLADSTONE_99_FACADE_NE",
+  "GLADSTONE_99_FACADE_NW",
+  "GLADSTONE_99_FACADE_SW",
+  "GLADSTONE_99_SIGN_DETAIL",
+  "GLADSTONE_99_ENTRY",
+  "GLADSTONE_99_ROOFS",
+  "GLADSTONE_99_FACADE_ANNEX"
+ ],
+ "objects": 31,
+ "meshObjects": 31,
+ "triangles": 2384,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Fieldstone",
+  "MAT_Glass",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofShingle",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_GLADSTONE_99": {
+   "name": "SHADOW_GLADSTONE_99",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 116,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 116,
+   "ok": true
+  },
+  "COLLIDER_GLADSTONE_99": {
+   "name": "COLLIDER_GLADSTONE_99",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 31,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "parts": 144,
+   "reliefParts": 99,
+   "droppedFaces": 333,
+   "trisAfterRelief": 1688,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1688,
+   "tris": 1688,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2384,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "GLADSTONE_99_MASSING",
+   "ok": true
+  },
+  "SHADOW_GLADSTONE_99": {
+   "value": 116,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_GLADSTONE_99": {
+   "value": 1688,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

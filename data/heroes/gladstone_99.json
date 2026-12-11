@@ -1,0 +1,49 @@
+{
+  "slug": "gladstone_99",
+  "osm": "way/27643470",
+  "name": "99 Gladstone Road",
+  "model": "models/gladstone_99.glb",
+  "hideProcedural": [
+    "way/544174033"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "gladstone-front",
+      "x": 664.8,
+      "y": -380.4,
+      "heading": 331,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "gladstone-road-bend",
+      "x": 655.6,
+      "y": -385.5,
+      "heading": 20,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "gladstone-ne",
+      "x": 676.9,
+      "y": -380.0,
+      "heading": 300,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4208,
+    "roofMedian": 0.168,
+    "tris": 2374,
+    "calls": 8,
+    "kb": 93.8,
+    "iouWaiver": "278 lidar-only cells, none house structure (renders/review/audit.py): 250 multi-return canopy over the house, rear slope and annex; 12 crown tops; 9 front-yard crowns at Z 43-50 above the eave; 6 DSM-only under crowns; 1 foliage beside the SW corner; 0 model-only cells; raw-return roof fit median |res| 0.02-0.05 m"
+  },
+  "sources": [
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/gladstone_99/ref.json: wall lines, the hipped main and wing roofs, the rear porch roof, both chimneys and the annex top measured from the point cloud (raw-return roof fit median |res| 0.002-0.041 m)",
+    "CMU building notes: built 1938, two storeys, brick, ~124 m2"
+  ],
+  "note": "CMU-owned 1938 two-storey red-brick house on the NW side of Gladstone Rd: hipped shingle roof with boxed white eaves, a rear hipped wing, rock-faced stone foundation exposed toward the NE, white 1-over-1 sashes (broad white surrounds on the front SW pairs and the NE corner window), a gabled door hood marked '99' over a concrete stoop with iron rails, an exterior SW chimney with a stepped breast, a centre ridge chimney, the electric meter and a pale service mast. The street front and the NE end follow Street View (2011 / 2019, reference only). ASSUMED: the rear (NW) walls and openings, the SW-end windows, the rear porch (lidar roof is noisy; modelled as a glazed sun porch over a walk-out basement under a single NE-rising roof, it may instead be a flat deck or sleeping porch), and the annex way/544174033 (a plain flat-roofed brick shed with one white door, its height known only from the lidar; hidden as a procedural building). The tolerant IoU misses the target only on tree canopy over and around the house (metrics.iouWaiver)."
+}

@@ -1,0 +1,171 @@
+{
+ "cells_compared": 23,
+ "roof_residual_median_abs": 0.168,
+ "roof_residual_p95_abs": 0.232,
+ "roof_bias_median": -0.168,
+ "iou_lidar": 0.3063,
+ "iou_osm": 0.7197,
+ "iou_lidar_tolerant": 0.4208,
+ "cells_lidar_only_beyond_1m": 278,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   644.0,
+   -371.0
+  ],
+  [
+   647.0,
+   -374.0
+  ],
+  [
+   648.0,
+   -366.0
+  ],
+  [
+   650.0,
+   -378.0
+  ],
+  [
+   652.0,
+   -364.0
+  ],
+  [
+   656.0,
+   -364.0
+  ],
+  [
+   660.0,
+   -383.0
+  ],
+  [
+   662.0,
+   -363.0
+  ],
+  [
+   665.0,
+   -378.0
+  ],
+  [
+   667.0,
+   -365.0
+  ],
+  [
+   669.0,
+   -372.0
+  ],
+  [
+   670.0,
+   -364.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 42.92,
+ "dsm_max_in_footprint": 52.67,
+ "worst_cells": [
+  [
+   655.0,
+   -373.0,
+   41.11,
+   41.36
+  ],
+  [
+   658.0,
+   -373.0,
+   41.38,
+   41.61
+  ],
+  [
+   655.0,
+   -376.0,
+   41.42,
+   41.65
+  ],
+  [
+   655.0,
+   -374.0,
+   41.3,
+   41.52
+  ],
+  [
+   657.0,
+   -376.0,
+   41.44,
+   41.66
+  ],
+  [
+   657.0,
+   -373.0,
+   41.18,
+   41.39
+  ],
+  [
+   656.0,
+   -373.0,
+   40.99,
+   41.19
+  ],
+  [
+   657.0,
+   -372.0,
+   40.83,
+   41.02
+  ],
+  [
+   659.0,
+   -375.0,
+   41.4,
+   41.59
+  ],
+  [
+   657.0,
+   -374.0,
+   41.54,
+   41.71
+  ],
+  [
+   659.0,
+   -372.0,
+   41.22,
+   41.39
+  ],
+  [
+   656.0,
+   -374.0,
+   41.34,
+   41.51
+  ],
+  [
+   655.0,
+   -375.0,
+   41.5,
+   41.66
+  ],
+  [
+   659.0,
+   -373.0,
+   41.57,
+   41.72
+  ],
+  [
+   658.0,
+   -372.0,
+   41.02,
+   41.17
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\gladstone_99\\ref.json",
+ "iou_waiver": "278 lidar-only cells, none house structure (renders/review/audit.py): 250 multi-return canopy over the house, rear slope and annex; 12 crown tops; 9 front-yard crowns at Z 43-50 above the eave; 6 DSM-only under crowns; 1 foliage beside the SW corner; 0 model-only cells; raw-return roof fit median |res| 0.02-0.05 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4208 (>= 0.97)",
+  "roof_residual_median_abs 0.168 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "gladstone_99",
+ "command": "verify"
+}

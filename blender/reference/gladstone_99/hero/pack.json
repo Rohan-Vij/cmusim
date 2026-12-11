@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gladstone_99.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\gladstone_99.glb",
+ "inputKb": 321.7,
+ "kb": 93.8,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 2374,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Fieldstone",
+  "MAT_Glass",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofShingle",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 30,
+  "meshes": 30,
+  "primitives": 69,
+  "tris": 2374,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_GLADSTONE_99": {
+   "role": "collider",
+   "tris": 1688,
+   "primitives": 1
+  },
+  "SHADOW_GLADSTONE_99": {
+   "role": "shadow",
+   "tris": 116,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "99"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 56
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2374,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2374,
+   "was": 2374,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_GLADSTONE_99",
+   "value": 116,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_GLADSTONE_99",
+   "value": 1688,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
