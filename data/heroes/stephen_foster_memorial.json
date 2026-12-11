@@ -1,0 +1,51 @@
+{
+  "slug": "stephen_foster_memorial",
+  "osm": "way/121051329",
+  "name": "Stephen Foster Memorial",
+  "model": "models/stephen_foster_memorial.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-steps",
+      "x": -603.0,
+      "y": -162.7,
+      "heading": 346,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Forbes Ave sidewalk on the entrance axis: the two flights of steps, the twin pointed doorways with red doors and lanterns under crocketed gablets, the octagonal theatre with its blind arch behind"
+    },
+    {
+      "name": "forbes-se",
+      "x": -576.8,
+      "y": -158.3,
+      "heading": 301,
+      "pitch": 10,
+      "alt": 0,
+      "note": "from the SE along Forbes: the plain ashlar SE lobby piece, the east annex with its three-light band, the theatre's SE buttress with its canopied niche and pinnacle"
+    },
+    {
+      "name": "west-shrine",
+      "x": -652.0,
+      "y": -146.1,
+      "heading": 76,
+      "pitch": 10,
+      "alt": 0,
+      "note": "west lawn: the 12-sided Foster Shrine with its lancets and copper pyramid, the link corridor casements, the theatre's west face"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8757,
+    "roofMedian": 0.115,
+    "tris": 16757,
+    "calls": 6,
+    "kb": 568.1,
+    "iouWaiver": "All 158 lidar-only cells are vegetation or site walls inside the 6 m band, none is building: the big tree crowns west/north-west of the Foster Shrine (HAG 11-19 m, over the 12 m shrine eaves), the Forbes street trees in front of the lobby (v<0, HAG 5-9), and a few low cells (HAG 2.5-4) from shrubs south of the link and the loading-ramp wall on the east. Model-only cells 0; src/iou_cells.py lists every cell."
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Stephen_Foster_Memorial",
+    "https://tour.pitt.edu/"
+  ],
+  "note": "University of Pittsburgh (not CMU). Charles Z. Klauder, 1935-37, Indiana limestone Gothic Revival: Charity Randall Theatre (octagon), Foster Shrine (12-sided), Fred Kelly lobby on Forbes. Hand-built, lidar-verified; OSM building:levels undercounts."
+}

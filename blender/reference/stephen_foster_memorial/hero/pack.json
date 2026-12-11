@@ -1,0 +1,84 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\stephen_foster_memorial.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\stephen_foster_memorial.glb",
+ "inputKb": 2061.7,
+ "kb": 568.1,
+ "meshes": 6,
+ "primitives": 6,
+ "tris": 16757,
+ "materials": 6,
+ "materialNames": [
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_DoorRed",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 179,
+  "meshes": 139,
+  "primitives": 270,
+  "tris": 16757,
+  "materials": 6
+ },
+ "proxies": {
+  "COLLIDER_STEPHEN_FOSTER_MEMORIAL": {
+   "role": "collider",
+   "tris": 13975,
+   "primitives": 1
+  },
+  "SHADOW_STEPHEN_FOSTER_MEMORIAL": {
+   "role": "shadow",
+   "tris": 244,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "(blue University of Pittsburgh plaque on the pier between the doors; wording not legible in Street View)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 114,
+  "punched": 454
+ },
+ "budgets": {
+  "meshes": {
+   "value": 6,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 16757,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 6,
+   "was": 6,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 16757,
+   "was": 16757,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_STEPHEN_FOSTER_MEMORIAL",
+   "value": 244,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_STEPHEN_FOSTER_MEMORIAL",
+   "value": 13975,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
