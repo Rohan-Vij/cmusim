@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\winthrop_aux.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\winthrop_aux.glb",
+ "inputKb": 197.7,
+ "kb": 66,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 1753,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_HatchOrange",
+  "MAT_Ivy",
+  "MAT_MetalCoping",
+  "MAT_RoofMembraneDark",
+  "MAT_TrimDark"
+ ],
+ "input_": {
+  "nodes": 13,
+  "meshes": 13,
+  "primitives": 32,
+  "tris": 1753,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_WINTHROP_AUX": {
+   "role": "collider",
+   "tris": 1117,
+   "primitives": 1
+  },
+  "SHADOW_WINTHROP_AUX": {
+   "role": "shadow",
+   "tris": 44,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 58
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1753,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1753,
+   "was": 1753,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WINTHROP_AUX",
+   "value": 44,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WINTHROP_AUX",
+   "value": 1117,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

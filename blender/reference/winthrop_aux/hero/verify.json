@@ -1,0 +1,170 @@
+{
+ "cells_compared": 39,
+ "roof_residual_median_abs": 0.09,
+ "roof_residual_p95_abs": 0.21,
+ "roof_bias_median": 0.01,
+ "iou_lidar": 0.4857,
+ "iou_osm": 0.7662,
+ "iou_lidar_tolerant": 0.6413,
+ "cells_lidar_only_beyond_1m": 113,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -176.0,
+   80.0
+  ],
+  [
+   -173.0,
+   60.0
+  ],
+  [
+   -171.0,
+   59.0
+  ],
+  [
+   -169.0,
+   60.0
+  ],
+  [
+   -167.0,
+   61.0
+  ],
+  [
+   -165.0,
+   62.0
+  ],
+  [
+   -163.0,
+   64.0
+  ],
+  [
+   -160.0,
+   62.0
+  ],
+  [
+   -159.0,
+   67.0
+  ],
+  [
+   -158.0,
+   72.0
+  ],
+  [
+   -157.0,
+   71.0
+  ],
+  [
+   -156.0,
+   70.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 10.3,
+ "dsm_max_in_footprint": 11.3,
+ "worst_cells": [
+  [
+   -168.0,
+   71.0,
+   7.32,
+   7.09
+  ],
+  [
+   -169.0,
+   71.0,
+   7.32,
+   7.11
+  ],
+  [
+   -169.0,
+   74.0,
+   7.32,
+   7.12
+  ],
+  [
+   -165.0,
+   68.0,
+   7.06,
+   6.88
+  ],
+  [
+   -169.0,
+   72.0,
+   7.06,
+   7.23
+  ],
+  [
+   -166.0,
+   68.0,
+   7.06,
+   6.9
+  ],
+  [
+   -169.0,
+   75.0,
+   7.06,
+   7.22
+  ],
+  [
+   -169.0,
+   73.0,
+   7.06,
+   7.22
+  ],
+  [
+   -168.0,
+   73.0,
+   7.06,
+   7.21
+  ],
+  [
+   -168.0,
+   72.0,
+   7.06,
+   7.2
+  ],
+  [
+   -164.0,
+   69.0,
+   7.06,
+   6.94
+  ],
+  [
+   -168.0,
+   70.0,
+   7.06,
+   7.18
+  ],
+  [
+   -169.0,
+   70.0,
+   7.06,
+   7.18
+  ],
+  [
+   -169.0,
+   69.0,
+   7.06,
+   7.17
+  ],
+  [
+   -165.0,
+   69.0,
+   7.06,
+   6.96
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\winthrop_aux\\ref.json",
+ "iou_waiver": "113 lidar-only cells, none part of this building (src/iou_probe.py, review audit): tree crowns (10-13.4 m canopy over the S diagonal wall and Spring Way, bushes 4-8 m in the E side yard, 2.6 m decks/sheds across Spring Way) and the neighbouring pitched-roof house way/543159689 to the SSE. Model-only cells beyond 1 m: 0; roof residual median 0.09 m.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6413 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "winthrop_aux",
+ "command": "verify"
+}

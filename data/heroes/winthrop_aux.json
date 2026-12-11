@@ -1,0 +1,52 @@
+{
+  "slug": "winthrop_aux",
+  "osm": "way/543159701",
+  "name": "Winthrop St. outbuilding",
+  "model": "models/winthrop_aux.glb",
+  "hideProcedural": [
+    "way/543159683"
+  ],
+  "lighting": {
+    "floorHeight": 3.6
+  },
+  "viewpoints": [
+    {
+      "name": "spring-way-w-head-on",
+      "x": -181.9,
+      "y": 67.9,
+      "heading": 86,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "spring-way-nw-n-wall",
+      "x": -178.1,
+      "y": 83.3,
+      "heading": 118,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "spring-way-sw",
+      "x": -178,
+      "y": 56.2,
+      "heading": 38,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6413,
+    "roofMedian": 0.09,
+    "tris": 1753,
+    "calls": 8,
+    "kb": 66,
+    "iouWaiver": "113 lidar-only cells, none part of this building (src/iou_probe.py, review audit): tree crowns (10-13.4 m canopy over the S diagonal wall and Spring Way, bushes 4-8 m in the E side yard, 2.6 m decks/sheds across Spring Way) and the neighbouring pitched-roof house way/543159689 to the SSE. Model-only cells beyond 1 m: 0; roof residual median 0.09 m."
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/543159701",
+    "https://www.openstreetmap.org/way/543159683",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "note": "Two-storey flat-roofed red-brick outbuilding on Spring Way behind 4626-4630 Winthrop St (roof labelled 4626-4628). Massing from USGS 3DEP 2024 lidar; W and N walls from Spring Way Street View (2020, reference only); E wall and S diagonal never photographed, assumed. hideProcedural way/543159683 is a demolished outbuilding 1.4 m W of this building (no lidar returns over 3.3 m in its outline in USGS 2024, parking bays in Google 2026 top-down and Street View 2020); move it to data/overrides.json hide at integrate if preferred."
+}

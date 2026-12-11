@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\winthrop_aux.raw.glb",
+ "objects": 13,
+ "triangles": 1753,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_WINTHROP_AUX": {
+   "name": "SHADOW_WINTHROP_AUX",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 2,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 44,
+   "usedObjects": 2,
+   "boxedObjects": 0,
+   "tris": 44,
+   "ok": true
+  },
+  "COLLIDER_WINTHROP_AUX": {
+   "name": "COLLIDER_WINTHROP_AUX",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 13,
+   "usedObjects": 13,
+   "boxedObjects": 0,
+   "parts": 108,
+   "reliefParts": 80,
+   "droppedFaces": 280,
+   "trisAfterRelief": 1119,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1119,
+   "tris": 1119,
+   "ok": true
+  }
+ },
+ "kb": 197.7,
+ "ok": true,
+ "slug": "winthrop_aux",
+ "command": "export"
+}
