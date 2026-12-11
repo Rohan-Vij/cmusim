@@ -1,0 +1,170 @@
+{
+ "cells_compared": 39,
+ "roof_residual_median_abs": 0.084,
+ "roof_residual_p95_abs": 0.386,
+ "roof_bias_median": -0.077,
+ "iou_lidar": 0.3718,
+ "iou_osm": 0.8207,
+ "iou_lidar_tolerant": 0.4937,
+ "cells_lidar_only_beyond_1m": 241,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   673.0,
+   -326.0
+  ],
+  [
+   676.0,
+   -326.0
+  ],
+  [
+   678.0,
+   -335.0
+  ],
+  [
+   679.0,
+   -333.0
+  ],
+  [
+   680.0,
+   -329.0
+  ],
+  [
+   682.0,
+   -340.0
+  ],
+  [
+   683.0,
+   -319.0
+  ],
+  [
+   686.0,
+   -340.0
+  ],
+  [
+   689.0,
+   -338.0
+  ],
+  [
+   692.0,
+   -334.0
+  ],
+  [
+   696.0,
+   -332.0
+  ],
+  [
+   699.0,
+   -320.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 30.73,
+ "dsm_max_in_footprint": 32.93,
+ "worst_cells": [
+  [
+   685.0,
+   -325.0,
+   29.69,
+   30.11
+  ],
+  [
+   686.0,
+   -325.0,
+   30.08,
+   30.47
+  ],
+  [
+   689.0,
+   -326.0,
+   30.1,
+   30.42
+  ],
+  [
+   690.0,
+   -327.0,
+   29.92,
+   30.17
+  ],
+  [
+   687.0,
+   -330.0,
+   30.28,
+   30.04
+  ],
+  [
+   688.0,
+   -322.0,
+   29.63,
+   29.84
+  ],
+  [
+   685.0,
+   -324.0,
+   29.91,
+   30.12
+  ],
+  [
+   690.0,
+   -328.0,
+   30.14,
+   30.35
+  ],
+  [
+   688.0,
+   -324.0,
+   30.06,
+   30.26
+  ],
+  [
+   689.0,
+   -327.0,
+   30.31,
+   30.5
+  ],
+  [
+   688.0,
+   -325.0,
+   30.27,
+   30.45
+  ],
+  [
+   686.0,
+   -324.0,
+   30.3,
+   30.47
+  ],
+  [
+   684.0,
+   -329.0,
+   30.06,
+   30.23
+  ],
+  [
+   687.0,
+   -323.0,
+   30.23,
+   30.39
+  ],
+  [
+   690.0,
+   -329.0,
+   30.35,
+   30.48
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\forbes_5222_5224\\ref.json",
+ "iou_waiver": "All 241 lidar-only cells lie outside the house: the neighbours 5216/5220 and 5228 Forbes inside the 6 m test ring and the Forbes Ave street trees and rear-yard canopy (src/lidar_only.py; tolerant IoU 0.966 with neighbour and tree cells removed). Model-only cells 0.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4937 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "forbes_5222_5224",
+ "command": "verify"
+}

@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_5222_5224.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_5222_5224.glb",
+ "inputKb": 455.8,
+ "kb": 129.5,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 3728,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalDark",
+  "MAT_RoofShingle",
+  "MAT_SidingWhite",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 33,
+  "meshes": 33,
+  "primitives": 72,
+  "tris": 3728,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_FORBES_5222_5224": {
+   "role": "collider",
+   "tris": 2404,
+   "primitives": 1
+  },
+  "SHADOW_FORBES_5222_5224": {
+   "role": "shadow",
+   "tris": 148,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "5224"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 64
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3728,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3728,
+   "was": 3728,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FORBES_5222_5224",
+   "value": 148,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FORBES_5222_5224",
+   "value": 2404,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

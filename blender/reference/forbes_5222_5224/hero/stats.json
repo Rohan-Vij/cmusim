@@ -1,0 +1,99 @@
+{
+ "slug": "forbes_5222_5224",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\forbes_5222_5224.blend",
+ "collection": "FORBES_5222_5224",
+ "children": [
+  "FORBES_5222_5224_MASSING",
+  "FORBES_5222_5224_FACADE_S",
+  "FORBES_5222_5224_TRIM_DETAIL",
+  "FORBES_5222_5224_FACADE_N",
+  "FORBES_5222_5224_FACADE_E",
+  "FORBES_5222_5224_FACADE_W",
+  "FORBES_5222_5224_FACADE_DORMER",
+  "FORBES_5222_5224_PORCH",
+  "FORBES_5222_5224_ROOFS",
+  "FORBES_5222_5224_SIGN_DETAIL"
+ ],
+ "objects": 34,
+ "meshObjects": 34,
+ "triangles": 3740,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalDark",
+  "MAT_RoofShingle",
+  "MAT_SidingWhite",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_FORBES_5222_5224": {
+   "name": "SHADOW_FORBES_5222_5224",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 10,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 148,
+   "usedObjects": 10,
+   "boxedObjects": 0,
+   "tris": 148,
+   "ok": true
+  },
+  "COLLIDER_FORBES_5222_5224": {
+   "name": "COLLIDER_FORBES_5222_5224",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 257,
+   "reliefParts": 205,
+   "droppedFaces": 651,
+   "trisAfterRelief": 2404,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2404,
+   "tris": 2404,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3740,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FORBES_5222_5224_MASSING",
+   "ok": true
+  },
+  "SHADOW_FORBES_5222_5224": {
+   "value": 148,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FORBES_5222_5224": {
+   "value": 2404,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
