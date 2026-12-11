@@ -1,0 +1,8 @@
+# render_view.py cameras for the facade pass (eye = DEM at the pano + 1.6 m; WORKBENCH, --hide-ref, 1280x720)
+fac_A_front_wb   --eye 141.38,237.53,7.79 --target 127.5,233.0,11.2 --lens 26   # Street View A, pano 40.4471391,-79.9438335
+fac_B_entry_wb   --eye 141.64,226.97,8.42 --target 128.9,231.6,10.4 --lens 60   # Street View B, pano 40.447044,-79.9438304
+fac_C_ne_wb      --eye 141.14,248.67,7.10 --target 126.5,235.0,10.8 --lens 30   # Street View C, pano 40.4472394,-79.9438363
+fac_D_north_wb   --eye 120.15,255.2,6.55  --target 121.5,237.5,11.8 --lens 30   # Street View D, pano 40.4472982,-79.9440837
+fac_E_south_wb   --eye 141.83,216.52,9.03 --target 122.0,228.0,12.0 --lens 30   # Street View E, pano 40.4469499,-79.9438281
+fac_drive_wb     --eye 134.0,236.0,8.2    --target 127.3,235.8,9.0  --lens 30   # driveway, garage door check
+fac_W_wb         --eye 108.0,231.0,9.9    --target 118.0,231.5,11.5 --lens 26   # W yard (never photographed; ASSUMED side)

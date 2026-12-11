@@ -2646,6 +2646,11 @@
    "id": "t884",
    "r": 1.5,
    "note": "A driveway tree S of 1011 Devonshire Rd (blender/reference/devonshire_1011/NOTES.md: the S walls below the gable are behind the driveway trees on the 1019 drive; crown top ~z 16.7, 1.8 m S of the front block's S rake, not a roof return; real, keep). Its drawn crown ran 0.8 m into the S gable and S bay at 2-8 m; the --fix default (r 1.1 < MIN_R) would remove it, so it is shrunk to r 1.5 (drawn 1.68 m, clear of the nearest geometry at 1.78 m). hero clash with devonshire_1011: crown-graze: solid geometry 0.8 m into the 2.6 m crown (nearest 1.8 m from the trunk, at 2-8 m); crown shrunk"
+  },
+  {
+   "id": "t935",
+   "r": 2.5,
+   "note": "A W-yard tree SW of 1004 Devonshire Rd (blender/reference/devonshire_1004/NOTES.md: W-yard trees, crowns z 18-24, beside the S block's W gable; real, keep). Its drawn crown ran 0.7 m into the S block's W end at 4-6 m; the --fix default would shrink it to r 2.2, so it is shrunk only to r 2.5 (drawn ~2.8 m, clear of the nearest geometry at 3.0 m). hero clash with devonshire_1004: crown-graze: solid geometry 0.7 m into the 3.7 m crown (nearest 3.0 m from the trunk, at 4-6 m); crown shrunk"
   }
  ]
 }

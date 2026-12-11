@@ -1,0 +1,170 @@
+{
+ "cells_compared": 29,
+ "roof_residual_median_abs": 0.147,
+ "roof_residual_p95_abs": 0.333,
+ "roof_bias_median": -0.147,
+ "iou_lidar": 0.2933,
+ "iou_osm": 0.7742,
+ "iou_lidar_tolerant": 0.4014,
+ "cells_lidar_only_beyond_1m": 249,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   112.0,
+   230.0
+  ],
+  [
+   113.0,
+   235.0
+  ],
+  [
+   114.0,
+   237.0
+  ],
+  [
+   115.0,
+   237.0
+  ],
+  [
+   116.0,
+   236.0
+  ],
+  [
+   117.0,
+   242.0
+  ],
+  [
+   120.0,
+   224.0
+  ],
+  [
+   123.0,
+   239.0
+  ],
+  [
+   127.0,
+   239.0
+  ],
+  [
+   129.0,
+   237.0
+  ],
+  [
+   130.0,
+   241.0
+  ],
+  [
+   131.0,
+   242.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 16.93,
+ "dsm_max_in_footprint": 22.13,
+ "worst_cells": [
+  [
+   123.0,
+   232.0,
+   15.48,
+   15.85
+  ],
+  [
+   125.0,
+   234.0,
+   14.43,
+   14.76
+  ],
+  [
+   123.0,
+   233.0,
+   15.34,
+   15.64
+  ],
+  [
+   120.0,
+   232.0,
+   15.46,
+   15.74
+  ],
+  [
+   123.0,
+   234.0,
+   15.34,
+   15.55
+  ],
+  [
+   123.0,
+   235.0,
+   15.33,
+   15.53
+  ],
+  [
+   121.0,
+   232.0,
+   15.75,
+   15.95
+  ],
+  [
+   123.0,
+   236.0,
+   15.32,
+   15.52
+  ],
+  [
+   122.0,
+   231.0,
+   16.01,
+   16.21
+  ],
+  [
+   121.0,
+   231.0,
+   16.0,
+   16.2
+  ],
+  [
+   124.0,
+   231.0,
+   16.03,
+   16.21
+  ],
+  [
+   123.0,
+   231.0,
+   16.02,
+   16.2
+  ],
+  [
+   120.0,
+   231.0,
+   16.0,
+   16.17
+  ],
+  [
+   125.0,
+   231.0,
+   16.04,
+   16.21
+  ],
+  [
+   122.0,
+   232.0,
+   15.86,
+   16.01
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\devonshire_1004\\ref.json",
+ "iou_waiver": "tree canopy (front-lawn/street trees E, W-yard trees), arborvitae and hedge on the N bank, shrubs, 15 cells of the S neighbour 1008 Devonshire (way/544174649); 0 model-only cells, raw-point roof median 0.030 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4014 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "devonshire_1004",
+ "command": "verify"
+}

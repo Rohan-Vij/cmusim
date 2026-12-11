@@ -1,0 +1,50 @@
+{
+  "slug": "devonshire_1004",
+  "osm": "way/544174669",
+  "name": "1004 Devonshire Road",
+  "model": "models/devonshire_1004.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 139.5,
+      "y": 231.5,
+      "heading": 270,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk head-on (near the Sep 2023 Street View spot): the white-painted S block gable with its shuttered upstairs window, the steep entry gable with the quoined arched sea-green door under the black dome awning, the cream 1004 plaque, the stoop and black rail, and the garage projection with the white sectional door"
+    },
+    {
+      "name": "devonshire-ne",
+      "x": 140,
+      "y": 246,
+      "heading": 232,
+      "pitch": 10,
+      "alt": 0,
+      "note": "up Devonshire from the Fifth Ave corner: the NE corner, the stoop and rail, the garage door and its shed roof, the shuttered 3-light window on the N wing E wall, and the N face windows"
+    },
+    {
+      "name": "devonshire-se",
+      "x": 139.5,
+      "y": 219,
+      "heading": 300,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1008: the SE oblique, the S eave side in painted brick with two shuttered upstairs windows and the dark diamond trellis, the front gable and the entry"
+    }
+  ],
+  "metrics": {
+    "iou": 0.4014,
+    "roofMedian": 0.147,
+    "tris": 4201,
+    "calls": 7,
+    "kb": 132,
+    "iouWaiver": "tree canopy (front-lawn/street trees E, W-yard trees), arborvitae and hedge on the N bank, shrubs, 15 cells of the S neighbour 1008 Devonshire (way/544174649); 0 model-only cells, raw-point roof median 0.030 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174669",
+    "USGS 3DEP 2024 PA lidar via blender/reference/devonshire_1004/ref.json: S block gable (28 deg, eave 1.7 m S of the OSM edge), N cross wing (27 deg), steep entry gable (54 deg), garage shed roof (22 deg), W exterior chimney (raw-point roof median |r| 0.030 m, bias +0.012 m over 1124 returns)"
+  ],
+  "note": "CMU-owned house, 1004 Devonshire Rd (1940, brick, ~92 m2) at the corner of Fifth Ave, beside WQED: a small Tudor-revival cottage over a raised basement, white-painted brick and white lap siding under dark grey shingle roofs. A street-facing S block gable with a shuttered upstairs window, a N cross wing whose N gable (lap siding, shuttered attic window, louvred apex vent) faces Fifth Ave, a steep narrow entry gable sweeping low over a quoined arched sea-green door under a black dome awning with a cream oval 1004 plaque, a stoop with a black rail, and a NE garage projection (white sectional garage door at the basement-level drive, shuttered 3-light window, shed roof). Exterior chimney on the W side; a skylight and a box vent on the roofs. ASSUMED (never seen from the street): the whole W side (windows, a half-glazed back door and its stoop, the chimney corbel), the W ground window on the N face, and the S ground floor (behind shrubs). The N wing E upper window is 3-light from a partly tree-hidden Street View. The lidar puts the S eave 1.7 m S of the OSM edge; the lidar wins. IoU waived: tree canopy (front-lawn/street trees E, W-yard trees), arborvitae and hedge on the N bank, shrubs, 15 cells of the S neighbour 1008 Devonshire; 0 model-only cells. The 1 m DSM roof median (0.147 m, bias -0.147 m) is the max-surface smear on the steep planes; against the raw returns the roof median is 0.030 m (bias +0.012 m). SIGN_1 (1004) is a cream field: it needs a dark-lettering style in data/signs.json at integrate. Nothing else is hidden; the private neighbours 1020 and 1030 Devonshire are untouched."
+}
