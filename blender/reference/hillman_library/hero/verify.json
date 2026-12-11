@@ -1,0 +1,220 @@
+{
+ "cells_compared": 2160,
+ "roof_residual_median_abs": 0.05,
+ "roof_residual_p95_abs": 0.64,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.7442,
+ "iou_osm": 0.8635,
+ "iou_lidar_tolerant": 0.8037,
+ "cells_lidar_only_beyond_1m": 638,
+ "cells_model_only_beyond_1m": 823,
+ "lidar_only_sample_xy": [
+  [
+   -791.0,
+   -252.0
+  ],
+  [
+   -770.0,
+   -307.0
+  ],
+  [
+   -755.0,
+   -327.0
+  ],
+  [
+   -747.0,
+   -323.0
+  ],
+  [
+   -739.0,
+   -321.0
+  ],
+  [
+   -731.0,
+   -226.0
+  ],
+  [
+   -723.0,
+   -312.0
+  ],
+  [
+   -712.0,
+   -311.0
+  ],
+  [
+   -701.0,
+   -307.0
+  ],
+  [
+   -691.0,
+   -302.0
+  ],
+  [
+   -679.0,
+   -297.0
+  ],
+  [
+   -675.0,
+   -294.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   -778.0,
+   -252.0
+  ],
+  [
+   -720.0,
+   -229.0
+  ],
+  [
+   -712.0,
+   -227.0
+  ],
+  [
+   -708.0,
+   -231.0
+  ],
+  [
+   -705.0,
+   -241.0
+  ],
+  [
+   -703.0,
+   -240.0
+  ],
+  [
+   -701.0,
+   -249.0
+  ],
+  [
+   -700.0,
+   -222.0
+  ],
+  [
+   -698.0,
+   -235.0
+  ],
+  [
+   -696.0,
+   -245.0
+  ],
+  [
+   -694.0,
+   -250.0
+  ],
+  [
+   -692.0,
+   -242.0
+  ]
+ ],
+ "model_max_z": 31.3,
+ "dsm_max_in_footprint": 47.41,
+ "worst_cells": [
+  [
+   -753.0,
+   -313.0,
+   25.62,
+   5.5
+  ],
+  [
+   -733.0,
+   -236.0,
+   16.0,
+   9.43
+  ],
+  [
+   -729.0,
+   -234.0,
+   15.9,
+   9.34
+  ],
+  [
+   -730.0,
+   -235.0,
+   15.9,
+   9.35
+  ],
+  [
+   -730.0,
+   -234.0,
+   15.9,
+   9.36
+  ],
+  [
+   -731.0,
+   -235.0,
+   15.9,
+   9.37
+  ],
+  [
+   -731.0,
+   -234.0,
+   15.9,
+   9.37
+  ],
+  [
+   -732.0,
+   -234.0,
+   15.9,
+   9.38
+  ],
+  [
+   -732.0,
+   -236.0,
+   15.9,
+   9.38
+  ],
+  [
+   -732.0,
+   -235.0,
+   15.9,
+   9.39
+  ],
+  [
+   -733.0,
+   -235.0,
+   15.9,
+   9.39
+  ],
+  [
+   -731.0,
+   -236.0,
+   15.9,
+   9.44
+  ],
+  [
+   -736.0,
+   -235.0,
+   5.55,
+   9.71
+  ],
+  [
+   -738.0,
+   -236.0,
+   5.55,
+   9.4
+  ],
+  [
+   -736.0,
+   -237.0,
+   5.55,
+   9.4
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\hillman_library\\ref.json",
+ "iou_waiver": "The 2025 glass entry addition (GBBN, opened May 2025) was built after the 2024 lidar flight, so its cells score model-only; without it (HILLMAN_EPOCH=2024) iou_lidar_tolerant is 0.88, the rest being a raised deck south of the library, Forbes street trees and site walls outside the OSM outline.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8037 (>= 0.97)",
+  "cells_model_only_beyond_1m 823 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "hillman_library",
+ "command": "verify"
+}

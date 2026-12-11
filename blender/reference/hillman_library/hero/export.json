@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\hillman_library.raw.glb",
+ "objects": 102,
+ "triangles": 8120,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_HILLMAN_LIBRARY": {
+   "name": "SHADOW_HILLMAN_LIBRARY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 428,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 428,
+   "ok": true
+  },
+  "COLLIDER_HILLMAN_LIBRARY": {
+   "name": "COLLIDER_HILLMAN_LIBRARY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 102,
+   "usedObjects": 102,
+   "boxedObjects": 0,
+   "parts": 1238,
+   "reliefParts": 560,
+   "droppedFaces": 1538,
+   "trisAfterRelief": 4157,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4157,
+   "tris": 4157,
+   "ok": true
+  }
+ },
+ "kb": 942.6,
+ "ok": true,
+ "slug": "hillman_library",
+ "command": "export"
+}

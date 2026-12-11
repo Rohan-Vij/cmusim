@@ -1,0 +1,106 @@
+{
+ "slug": "hillman_library",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\hillman_library.blend",
+ "collection": "HILLMAN_LIBRARY",
+ "children": [
+  "HILLMAN_LIBRARY_MASSING",
+  "HILLMAN_LIBRARY_FACADE_N",
+  "HILLMAN_LIBRARY_WINDOW_DETAIL",
+  "HILLMAN_LIBRARY_FACADE_S",
+  "HILLMAN_LIBRARY_FACADE_E",
+  "HILLMAN_LIBRARY_FACADE_W",
+  "HILLMAN_LIBRARY_PODIUM",
+  "HILLMAN_LIBRARY_DOOR_DETAIL",
+  "HILLMAN_LIBRARY_RAIL_DETAIL",
+  "HILLMAN_LIBRARY_RAMP_DETAIL",
+  "HILLMAN_LIBRARY_SIGN_DETAIL",
+  "HILLMAN_LIBRARY_ADDITION_DETAIL",
+  "HILLMAN_LIBRARY_FACADE_ADDITION",
+  "HILLMAN_LIBRARY_ENTRANCE",
+  "HILLMAN_LIBRARY_ROOF_DETAIL"
+ ],
+ "objects": 102,
+ "meshObjects": 102,
+ "triangles": 8120,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_GlassBlue",
+  "MAT_GreenRoof",
+  "MAT_Limestone",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassBlue"
+ ],
+ "signs": [
+  "SIGN_2",
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_HILLMAN_LIBRARY": {
+   "name": "SHADOW_HILLMAN_LIBRARY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 428,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 428,
+   "ok": true
+  },
+  "COLLIDER_HILLMAN_LIBRARY": {
+   "name": "COLLIDER_HILLMAN_LIBRARY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 102,
+   "usedObjects": 102,
+   "boxedObjects": 0,
+   "parts": 1238,
+   "reliefParts": 560,
+   "droppedFaces": 1538,
+   "trisAfterRelief": 4157,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4157,
+   "tris": 4157,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 8120,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "HILLMAN_LIBRARY_MASSING",
+   "ok": true
+  },
+  "SHADOW_HILLMAN_LIBRARY": {
+   "value": 428,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_HILLMAN_LIBRARY": {
+   "value": 4157,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

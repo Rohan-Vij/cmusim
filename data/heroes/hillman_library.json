@@ -1,0 +1,63 @@
+{
+  "slug": "hillman_library",
+  "osm": "way/121060908",
+  "name": "Hillman Library",
+  "model": "models/hillman_library.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -752.8,
+      "y": -224.7,
+      "heading": 161,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Forbes Ave, north kerb, head-on: the pleated limestone block (21 modules, paired slot windows) over the recessed first floor, the Forbes podium wall with its ribbon windows and terrace rail, the accessible ramp rising west to east, and the 2025 glass addition on the left"
+    },
+    {
+      "name": "forbes-schenley-corner",
+      "x": -688.5,
+      "y": -205.7,
+      "heading": 209,
+      "pitch": 9,
+      "alt": 0,
+      "note": "Forbes / Schenley Dr / Bigelow corner: the addition's canted L2 prow cantilevered over the corner plaza with its raked white soffit, the NE corner doors on Forbes and the main entrance front on Schenley Plaza"
+    },
+    {
+      "name": "schenley-plaza-main-doors",
+      "x": -677.5,
+      "y": -231.6,
+      "heading": 251,
+      "pitch": 6,
+      "alt": 0,
+      "note": "Schenley Dr kerb on the main-entrance axis: level entry across the plaza to the two pairs of glass doors under the L1 overhang, HILLMAN LIBRARY on the band above; the deep east-terrace arcade to the left"
+    },
+    {
+      "name": "ramp-foot",
+      "x": -796.3,
+      "y": -249.1,
+      "heading": 86,
+      "pitch": 5,
+      "alt": 0,
+      "note": "Forbes sidewalk at the west end: the HILLMAN LIBRARY lettering wall, the ramp mouth (the only way onto the 1:15 ramp) and the glazed west stair tower behind"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8037,
+    "roofMedian": 0.05,
+    "tris": 8096,
+    "calls": 8,
+    "kb": 249.3,
+    "iouWaiver": "The 2025 glass entry addition (GBBN, opened May 2025) was built after the 2024 lidar flight, so its cells score model-only; without it (HILLMAN_EPOCH=2024) iou_lidar_tolerant is 0.88, the rest being a raised deck south of the library, Forbes street trees and site walls outside the OSM outline."
+  },
+  "sources": [
+    "USGS 3DEP lidar 2024 (QL1, Apr-May 2024 flight, before the addition)",
+    "https://www.openstreetmap.org/way/121060908",
+    "https://pittnews.com/ (Pitt News, 'Hillman Library renovations complete', 11 Aug 2025)",
+    "https://www.dezeen.com/ (Dezeen, 'GBBN revamps and extends brutalist Hillman Library in Pittsburgh', 17 Apr 2026)",
+    "https://gbbn.com/?p=23322"
+  ],
+  "note": "University of Pittsburgh (not CMU), 3960 Forbes Ave. Celli-Flynn & Associates 1968: a pleated limestone box (21 V-fold modules a face, paired slot windows) on a recessed glazed first floor, ringed by terraces over a ground-floor podium. GBBN reinvention 2017-2025 with the cantilevered glass entry addition on the Forbes / Schenley Dr corner (opened May 2025). Hand-built, lidar-verified massing (roof median 0.05 m); the IoU waiver is the addition, which postdates the 2024 lidar. Fixed after an independent review. ENTRANCES: main entrance on Schenley Plaza (u -733.5, v 1 -> x -694.1, y -237.3), level from the Schenley Dr kerb, sill 2.14; NE corner doors on Forbes (sill 2.79); Forbes terrace doors on the north terrace (sill 5.55), reached from the Forbes sidewalk only via the accessible ramp, whose ONLY way on is its west end (u -823.2, x -784, y -251.6, z 4.03): the guard closes its sidewalk side. The west stair-tower door (terrace level) is the 4th. Door landings slope into the grade over their outer 0.5 m. EST (not legible / not seen): the addition's cantilever and levels (L2 canted prow to v 24 over the Forbes sidewalk, underside >= 10.3), the main-door position, the Forbes terrace doors, the west stair-tower door, the east arcade set-back (3.5 m). LANDSCAPE HAND-OFF: keep u -830..-823.2 x v 14.6..19.7 (the ramp mouth west of the ramp foot) level paving flush with the sidewalk (DEM 4.0-4.1), with shrubs only south of the lettering wall (v < 14.3) or on the terrace; keep a >= 2 m path on the north terrace from the ramp landing (u -800) to the terrace doors (u -777..-773); pave the Schenley Plaza forecourt from the main landing to the Schenley Dr kerb (u ~-716) and the corner plaza; the east arcade floor is the plaza grade. There is NO stair from Schenley Plaza up to the east terrace (the old monumental stair at the north end of the east face was replaced by the addition); don't add one. SIGNS (data/signs.json at integrate): SIGN_1 (white L1 band over the main doors) {\"colour\":\"#5a5f63\",\"effect\":\"raised\"} so it reads on white; SIGN_2 (ramp lettering wall, metal letters on precast) {\"colour\":\"#3a3a38\",\"effect\":\"raised\"}. TREES: Forbes street trees at v 20-25 stand under the L2 prow: shrink r rather than remove. NOT MODELLED: the 250 kW PV array (location not seen), the glass infill of the ramp guard (posts and rails collide), terrace planters, street trees, the Pitt totem and bench (landscape), and the raised Posvar plaza deck south of the south terrace (Posvar Hall's)."
+}
