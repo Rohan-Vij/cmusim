@@ -1,0 +1,165 @@
+{
+ "cells_compared": 14,
+ "roof_residual_median_abs": 0.174,
+ "roof_residual_p95_abs": 0.405,
+ "roof_bias_median": -0.153,
+ "iou_lidar": 0.5023,
+ "iou_osm": 0.7949,
+ "iou_lidar_tolerant": 0.629,
+ "cells_lidar_only_beyond_1m": 82,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   661.0,
+   -307.0
+  ],
+  [
+   663.0,
+   -305.0
+  ],
+  [
+   668.0,
+   -318.0
+  ],
+  [
+   673.0,
+   -317.0
+  ],
+  [
+   675.0,
+   -317.0
+  ],
+  [
+   676.0,
+   -314.0
+  ],
+  [
+   678.0,
+   -314.0
+  ],
+  [
+   680.0,
+   -314.0
+  ],
+  [
+   681.0,
+   -311.0
+  ],
+  [
+   683.0,
+   -312.0
+  ],
+  [
+   684.0,
+   -309.0
+  ],
+  [
+   685.0,
+   -307.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 28.29,
+ "dsm_max_in_footprint": 28.24,
+ "worst_cells": [
+  [
+   675.0,
+   -307.0,
+   26.83,
+   27.23
+  ],
+  [
+   674.0,
+   -307.0,
+   27.28,
+   27.55
+  ],
+  [
+   671.0,
+   -308.0,
+   27.68,
+   27.93
+  ],
+  [
+   673.0,
+   -307.0,
+   27.73,
+   27.97
+  ],
+  [
+   674.0,
+   -309.0,
+   27.78,
+   28.02
+  ],
+  [
+   674.0,
+   -308.0,
+   27.53,
+   27.75
+  ],
+  [
+   672.0,
+   -309.0,
+   27.89,
+   28.06
+  ],
+  [
+   679.0,
+   -305.0,
+   25.89,
+   26.04
+  ],
+  [
+   673.0,
+   -308.0,
+   27.98,
+   28.09
+  ],
+  [
+   673.0,
+   -310.0,
+   28.09,
+   28.16
+  ],
+  [
+   678.0,
+   -305.0,
+   26.12,
+   26.06
+  ],
+  [
+   672.0,
+   -308.0,
+   28.13,
+   28.18
+  ],
+  [
+   672.0,
+   -307.0,
+   28.18,
+   28.22
+  ],
+  [
+   673.0,
+   -309.0,
+   28.23,
+   28.19
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\forbes_5216\\ref.json",
+ "iou_waiver": "All 82 lidar-only cells are other things (src/iou_cells.py): 42 tree canopy (the trees between this house and 5220 Forbes, the rear-yard tree, the front-yard tree), 21 the S neighbour 5220 Forbes way/544173747 (2.8 m off the S wall), 15 shrubs and hedges, 4 DSM-only or front-yard tree. Tolerant IoU with those masked is 0.972; model-only cells 0.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.629 (>= 0.97)",
+  "roof_residual_median_abs 0.174 (<= 0.15)"
+ ],
+ "ok": true,
+ "slug": "forbes_5216",
+ "command": "verify"
+}

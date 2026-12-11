@@ -29,6 +29,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 5035 Forbes Ave Garages (Greek Quad) | way/27630242 | lidar (steps) | 15.2 | 15.2 |  | 3 |
 | 5120 Holyrood Road | way/544174207 | lidar (steps) | 12.9 | 12.9 |  | 2 |
 | 5126 Beeler St | way/544174164 | lidar | 9.0 | 9.0 |  | 1 |
+| 5216 Forbes Avenue | way/544174416 | lidar | 10.2 | 10.2 |  | 1 |
 | 5222-5224 Forbes Avenue | way/544174046 | lidar | 11.7 | 11.7 |  | 1 |
 | 99 Gladstone | way/27643470 | lidar | 18.9 | 18.9 |  | 1 |
 | ANSYS Hall | way/1001941217 | lidar (steps) | 20.8 | 20.8 |  | 2 |
@@ -364,7 +365,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174100 | lidar | 6.5 | 6.5 |  | 1 |
 | — | way/544174106 | lidar (steps) | 16.4 | 16.4 |  | 2 |
 | — | way/544174107 | lidar | 13.3 | 13.3 |  | 1 |
-| — | way/544174118 | lidar | 2.0 | 2.0 |  | 1 |
 | — | way/544174124 | lidar | 16.6 | 16.6 |  | 1 |
 | — | way/544174128 | lidar | 3.2 | 3.2 |  | 1 |
 | — | way/544174133 | lidar | 22.3 | 22.3 |  | 1 |
@@ -416,7 +416,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174395 | lidar | 23.5 | 23.5 |  | 1 |
 | — | way/544174396 | lidar (steps) | 10.5 | 10.5 |  | 2 |
 | — | way/544174407 | lidar | 9.4 | 9.4 |  | 1 |
-| — | way/544174416 | lidar | 10.2 | 10.2 |  | 1 |
 | — | way/544174430 | lidar | 24.9 | 24.9 |  | 1 |
 | — | way/544174433 | lidar | 10.9 | 10.9 |  | 1 |
 | — | way/544174442 | lidar | 9.5 | 9.5 |  | 1 |
@@ -616,6 +615,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - 5222-5224 Forbes Avenue: `models/forbes_5222_5224.glb` (hero `forbes_5222_5224`: {"iou": 0.4937, "roofMedian": 0.084, "tris": 3728, "calls": 8, "kb": 129.5, "iouWaiver": "All 241 lidar-only cells lie outside the house: the neighbours 5216/5220 and 5228 Forbes inside the 6 m test ring and the Forbes Ave street trees and rear-yard canopy (src/lidar_only.py; tolerant IoU 0.966 with neighbour and tree cells removed). Model-only cells 0."})
 - 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
 - 5120 Holyrood Road: `models/holyrood_5120.glb` (hero `holyrood_5120`: {"iou": 0.7732, "roofMedian": 0.102, "tris": 19342, "calls": 7, "kb": 585.3, "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"})
+- 5216 Forbes Avenue: `models/forbes_5216.glb` (hero `forbes_5216`: {"iou": 0.629, "roofMedian": 0.174, "tris": 1682, "calls": 7, "kb": 71.6, "iouWaiver": "All 82 lidar-only cells are other things (src/iou_cells.py): 42 tree canopy (the trees between this house and 5220 Forbes, the rear-yard tree, the front-yard tree), 21 the S neighbour 5220 Forbes way/544173747 (2.8 m off the S wall), 15 shrubs and hedges, 4 DSM-only or front-yard tree. Tolerant IoU with those masked is 0.972; model-only cells 0."})
 - 1008 Devonshire Road: `models/devonshire_1008.glb` (hero `devonshire_1008`: {"iou": 0.474, "roofMedian": 0.209, "tris": 3246, "calls": 7, "kb": 95.1, "iouWaiver": "tree canopy (conifer SE, trees S and over the NW corner, WQED lot row), hedge and shrubs, 9 cells of 1016; 0 model-only cells, raw-point roof median 0.019 m"})
 - 1033 Devonshire Road: `models/devonshire_1033.glb` (hero `devonshire_1033`: {"iou": 0.6048, "roofMedian": 0.129, "tris": 2971, "calls": 8, "kb": 109.2, "iouWaiver": "163 lidar-only cells after the facade pass (169 at massing; the wall skins cover 6), none inside the OSM outline or the model (src/audit.py): of the massing-pass 169: 113 multi-return tree crowns, 29 crown tops and 27 shrub/low-canopy cells of the big front-lawn tree W/NW, the S-side hedge and trees and the SE shrubs; 1 model-only cell is the real SE lean-to eave (6 returns at 11.73-11.87 on its fitted plane, only 2.19 m above the DEM so under the 2.5 m mask); raw-point roof check over 1,853 returns: median |r| 0.030 m, p95 0.366 m"})
 - 1019 Devonshire Road: `models/devonshire_1019.glb` (hero `devonshire_1019`: {"iou": 0.5806, "roofMedian": 0.206, "tris": 8249, "calls": 8, "kb": 225.5, "iouWaiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)"})

@@ -1,0 +1,48 @@
+{
+  "slug": "forbes_5216",
+  "osm": "way/544174416",
+  "name": "5216 Forbes Avenue",
+  "model": "models/forbes_5216.glb",
+  "hideProcedural": [
+    "way/544174118"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": 694.8,
+      "y": -296.6,
+      "heading": 239,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "forbes-se",
+      "x": 693.8,
+      "y": -310.1,
+      "heading": 269,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "forbes-ne",
+      "x": 684.6,
+      "y": -288.8,
+      "heading": 197,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.629,
+    "roofMedian": 0.174,
+    "tris": 1682,
+    "calls": 7,
+    "kb": 71.6,
+    "iouWaiver": "All 82 lidar-only cells are other things (src/iou_cells.py): 42 tree canopy (the trees between this house and 5220 Forbes, the rear-yard tree, the front-yard tree), 21 the S neighbour 5220 Forbes way/544173747 (2.8 m off the S wall), 15 shrubs and hedges, 4 DSM-only or front-yard tree. Tolerant IoU with those masked is 0.972; model-only cells 0."
+  },
+  "sources": [
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/forbes_5216/ref.json: wall lines, the main side-gable roof planes, the front-gabled wing, the W pent, the entrance hood and the chimney top measured from the point cloud",
+    "CMU building notes: CMU-owned house, built 1930, brick, about 96 m2 on plan"
+  ]
+}
