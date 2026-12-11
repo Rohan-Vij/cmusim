@@ -1464,6 +1464,11 @@
    {
     "id": "t646",
     "note": "Not a tree: a 7.3 m lidar top inside the 4633 Filmore St street-level garage / porch block (blender/reference/filmore_4631_4633/NOTES.md: M_E_Garage under the porch deck and shed porch roof; Street View shows no tree there, only the stair and planter walls). Its trunk is inside a closed volume of the model with 3 collider faces above, so it is removed. hero clash with filmore_4631_4633 (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 2.2 m into the 2.2 m crown (nearest 0.1 m from the trunk, at 2-7 m)"
+   },
+   {
+    "id": "t759",
+    "r": 8.3,
+    "note": "A real large tree SE of 4626 Henry St over the side drive (trunk 9.8 m from the model; its canopy over the E drive and rear is part of the henry_4626 IoU waiver). Its drawn crown grazed the E wall / rear ell 1.6 m deep at 5-8 m, so r 10.2 -> 8.3 keeps the drawn crown clear. hero clash with henry_4626: crown-graze: solid geometry 1.6 m into the 11.4 m crown (nearest 9.8 m from the trunk, at 5-8 m); crown shrunk"
    }
   ],
   "add": [

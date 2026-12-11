@@ -1,0 +1,49 @@
+{
+  "slug": "henry_4626",
+  "osm": "way/543159707",
+  "name": "4626 Henry St.",
+  "model": "models/henry_4626.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "henry-st-front",
+      "x": -185.6,
+      "y": 162.2,
+      "heading": 175,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Across Henry St, head-on: full-width porch on brick pedestals, the W-bay double door, three hooded upper sashes, bracketed cream cornice and the gabled dormer"
+    },
+    {
+      "name": "henry-st-ne",
+      "x": -178.7,
+      "y": 162.2,
+      "heading": 194,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Henry St E of the side drive: NE corner, porch end, the stepped E parapet with both chimneys and the fire escape toward the rear"
+    },
+    {
+      "name": "side-drive-se",
+      "x": -177.7,
+      "y": 140.4,
+      "heading": 320,
+      "pitch": 20,
+      "alt": 0,
+      "note": "In the side drive by the SE corner: the E wall, black fire escape, meters and boarded opening, the lower SE-corner roof and the rear ell"
+    }
+  ],
+  "metrics": {
+    "iou": 0.4804,
+    "roofMedian": 0.105,
+    "tris": 3402,
+    "calls": 8,
+    "kb": 117.6,
+    "iouWaiver": "Tolerant IoU 0.48: none of the 212 lidar-only cells is this house (src/iou_cells.py, which counts 217 with its own masks; review audit): 44 the abutting W neighbour way/543159704 (its flat roofs h 11.5 / 7.8 W of M_WestFill and S of its OSM ring), 161 tree canopy (the street tree over the front yard, trees S of the rear ell and over the E drive; point std 0.5-6 m or above the 10.65 m chimney tops), 11 front-yard shrubs E of the porch and the 4628 Henry porch across the drive (h 2.6-5.3; 4628 has no OSM building), 1 DSM-only. Masked tolerant IoU 1.000; 0 model-only cells. Raw lidar points against the model roofs fit within 0.01-0.07 m median per region (review RAWFIT, probe_se_after_fix.txt)."
+  },
+  "sources": [
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: 4626 Henry St., a CMU-owned four-family red-brick house (1915), two full storeys under a bracketed cream cornice, a dark front roof slope with one gabled dormer, a flat rear roof, two chimneys on the E side wall, a full-width front porch (columns on brick pedestals), a black fire escape on the E wall, a two-storey rear ell with a shed roof and a flat deck block. Lidar-verified massing (USGS 3DEP 2024; raw-point fits within 0.01-0.07 m per roof region); facades from Street View (Nov 2024), used as reference only. M_WestFill / M_WestFillRear close the 2 m slot between the party wall (u -0.05) and the procedural W neighbour way/543159704, whose OSM E wall is 2 m short of the real one (flat h 11.45 over v 3.7-14.0, h 7.8 over v 1.54-3.7); way/543159704 is a separate house and stays procedural. Assumed / unverified: the rear ell, deck block and their openings (trees hide the rear in every view), whether the floors under the deck are enclosed, E-wall opening positions along the wall (+-0.5 m), the fire-escape top landing height (review estimates 0.5-1 m higher than modelled; not changed), the house-number plaque text (not legible, SIGN_1 is a note); the door surround is dark teal-grey in reality but modelled in MAT_TrimDark (8-material cap). Integrate: run tree_hero_clash.py --hero henry_4626 (the street tree in front of the W porch bay needs a crown edit); 4628 Henry (E, across the drive) has no OSM building."
+}

@@ -1,0 +1,170 @@
+{
+ "cells_compared": 18,
+ "roof_residual_median_abs": 0.105,
+ "roof_residual_p95_abs": 0.173,
+ "roof_bias_median": -0.098,
+ "iou_lidar": 0.3407,
+ "iou_osm": 0.5755,
+ "iou_lidar_tolerant": 0.4804,
+ "cells_lidar_only_beyond_1m": 212,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -194.0,
+   151.0
+  ],
+  [
+   -193.0,
+   154.0
+  ],
+  [
+   -192.0,
+   151.0
+  ],
+  [
+   -191.0,
+   146.0
+  ],
+  [
+   -189.0,
+   133.0
+  ],
+  [
+   -188.0,
+   157.0
+  ],
+  [
+   -185.0,
+   134.0
+  ],
+  [
+   -183.0,
+   156.0
+  ],
+  [
+   -180.0,
+   134.0
+  ],
+  [
+   -179.0,
+   140.0
+  ],
+  [
+   -178.0,
+   143.0
+  ],
+  [
+   -177.0,
+   142.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 16.37,
+ "dsm_max_in_footprint": 18.68,
+ "worst_cells": [
+  [
+   -184.0,
+   144.0,
+   14.44,
+   14.61
+  ],
+  [
+   -184.0,
+   150.0,
+   14.62,
+   14.78
+  ],
+  [
+   -185.0,
+   147.0,
+   14.65,
+   14.79
+  ],
+  [
+   -185.0,
+   145.0,
+   14.47,
+   14.6
+  ],
+  [
+   -185.0,
+   149.0,
+   14.66,
+   14.78
+  ],
+  [
+   -184.0,
+   147.0,
+   14.72,
+   14.84
+  ],
+  [
+   -185.0,
+   148.0,
+   14.63,
+   14.74
+  ],
+  [
+   -184.0,
+   145.0,
+   14.46,
+   14.57
+  ],
+  [
+   -185.0,
+   144.0,
+   14.42,
+   14.53
+  ],
+  [
+   -184.0,
+   146.0,
+   14.75,
+   14.85
+  ],
+  [
+   -184.0,
+   149.0,
+   14.65,
+   14.74
+  ],
+  [
+   -185.0,
+   146.0,
+   14.78,
+   14.87
+  ],
+  [
+   -184.0,
+   148.0,
+   14.69,
+   14.77
+  ],
+  [
+   -185.0,
+   142.0,
+   14.38,
+   14.43
+  ],
+  [
+   -185.0,
+   143.0,
+   14.4,
+   14.45
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\henry_4626\\ref.json",
+ "iou_waiver": "Tolerant IoU 0.48: none of the 212 lidar-only cells is this house (src/iou_cells.py, which counts 217 with its own masks; review audit): 44 the abutting W neighbour way/543159704 (its flat roofs h 11.5 / 7.8 W of M_WestFill and S of its OSM ring), 161 tree canopy (the street tree over the front yard, trees S of the rear ell and over the E drive; point std 0.5-6 m or above the 10.65 m chimney tops), 11 front-yard shrubs E of the porch and the 4628 Henry porch across the drive (h 2.6-5.3; 4628 has no OSM building), 1 DSM-only. Masked tolerant IoU 1.000; 0 model-only cells. Raw lidar points against the model roofs fit within 0.01-0.07 m median per region (review RAWFIT, probe_se_after_fix.txt).",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4804 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "henry_4626",
+ "command": "verify"
+}

@@ -2666,6 +2666,11 @@
    "id": "t801",
    "r": 4.0,
    "note": "The street tree over the forecourt of 4618 Henry St (blender/reference/henry_4618/NOTES.md: a street-tree crown overhangs the front, trunk in front of 4620; real, keep). Its drawn crown ran 0.9 m into the front wall and cornice at 3-8 m, so it is shrunk to r 4.0 (drawn ~4.5 m, clear of the nearest geometry at 4.7 m). hero clash with henry_4618: crown-graze: solid geometry 0.9 m into the 5.6 m crown (nearest 4.7 m from the trunk, at 3-8 m); crown shrunk"
+  },
+  {
+   "id": "t802",
+   "r": 2.3,
+   "note": "The street tree in front of the W porch bay of 4626 Henry St (blender/reference/henry_4626/NOTES.md and the manifest note: real, keep; its canopy over the front yard is part of the IoU waiver; the eye-level henry-st-front view shows the trunk in the front lawn). Its drawn crown ran 3.7 m into the porch roof and the front wall / cornice at 4-12 m, so it is shrunk to r 2.3 (drawn ~2.6 m) to stay clear of the nearest geometry 2.1 m from the trunk. hero clash with henry_4626: crown-deep: solid geometry 3.7 m into the 5.8 m crown (nearest 2.1 m from the trunk, at 4-12 m); crown shrunk"
   }
  ]
 }

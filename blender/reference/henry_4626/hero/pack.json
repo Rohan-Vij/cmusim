@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henry_4626.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henry_4626.glb",
+ "inputKb": 408.3,
+ "kb": 117.6,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 3402,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalDark",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofShingle",
+  "MAT_TrimDark",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 28,
+  "meshes": 28,
+  "primitives": 71,
+  "tris": 3402,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_HENRY_4626": {
+   "role": "collider",
+   "tris": 2069,
+   "primitives": 1
+  },
+  "SHADOW_HENRY_4626": {
+   "role": "shadow",
+   "tris": 168,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "(house-number plaque E of the door; Street View Nov 2024 shows a small dark plaque, digits not legible)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 40
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3402,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3402,
+   "was": 3402,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HENRY_4626",
+   "value": 168,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HENRY_4626",
+   "value": 2069,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

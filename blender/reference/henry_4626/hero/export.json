@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henry_4626.raw.glb",
+ "objects": 29,
+ "triangles": 3412,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_HENRY_4626": {
+   "name": "SHADOW_HENRY_4626",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 13,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 168,
+   "usedObjects": 13,
+   "boxedObjects": 0,
+   "tris": 168,
+   "ok": true
+  },
+  "COLLIDER_HENRY_4626": {
+   "name": "COLLIDER_HENRY_4626",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 29,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "parts": 282,
+   "reliefParts": 213,
+   "droppedFaces": 659,
+   "trisAfterRelief": 2069,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2069,
+   "tris": 2069,
+   "ok": true
+  }
+ },
+ "kb": 408.3,
+ "ok": true,
+ "slug": "henry_4626",
+ "command": "export"
+}

@@ -22,6 +22,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 4612 Henry St. | way/173059417 | lidar | 10.3 | 10.3 |  | 1 |
 | 4615 Filmore St. | way/543159691 | lidar | 11.6 | 11.6 |  | 1 |
 | 4618 Henry St. | way/543159705 | lidar | 9.7 | 9.7 |  | 1 |
+| 4626 Henry St. | way/543159707 | lidar | 10.1 | 10.1 |  | 1 |
 | 4631-4633 Filmore St. | way/543159689 | lidar | 13.8 | 13.8 |  | 1 |
 | 4638 Winthrop St. | way/543159706 | lidar | 10.2 | 10.2 |  | 1 |
 | 4914 Fifth Avenue | way/544174658 | osm_levels | 9.6 | 10.6 | -1.0 | 1 |
@@ -300,7 +301,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/543159702 | lidar | 8.2 | 8.2 |  | 1 |
 | — | way/543159703 | lidar | 8.0 | 8.0 |  | 1 |
 | — | way/543159704 | lidar | 12.2 | 12.2 |  | 1 |
-| — | way/543159707 | lidar | 10.1 | 10.1 |  | 1 |
 | — | way/544173491 | lidar | 7.1 | 7.1 |  | 1 |
 | — | way/544173496 | lidar | 14.1 | 14.1 |  | 1 |
 | — | way/544173533 | lidar | 8.6 | 8.6 |  | 1 |
@@ -612,6 +612,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Winthrop St. outbuilding: `models/winthrop_aux.glb` (hero `winthrop_aux`: {"iou": 0.6413, "roofMedian": 0.09, "tris": 1753, "calls": 8, "kb": 66, "iouWaiver": "113 lidar-only cells, none part of this building (src/iou_probe.py, review audit): tree crowns (10-13.4 m canopy over the S diagonal wall and Spring Way, bushes 4-8 m in the E side yard, 2.6 m decks/sheds across Spring Way) and the neighbouring pitched-roof house way/543159689 to the SSE. Model-only cells beyond 1 m: 0; roof residual median 0.09 m."})
 - 4618 Henry St.: `models/henry_4618.glb` (hero `henry_4618`: {"iou": 0.4585, "roofMedian": 0.055, "tris": 1370, "calls": 8, "kb": 62.9, "iouWaiver": "All 222 lidar-only cells are neighbours or trees inside the 6 m verify ring of this 7.4 m wide rowhouse (src/iou_cells.py, review audit): the flat-roofed 4620 Henry St block against the E party wall (way/543159694, parapet h 10.4-10.9), the INI building S of the 1.5 m gap and its round stair tower, and the street-tree crown over the front yard and sidewalk (multi-level returns 4-12 m); 0 model-only cells, roof median 0.06 m"})
 - 4638 Winthrop St.: `models/winthrop_4638.glb` (hero `winthrop_4638`: {"iou": 0.9521, "roofMedian": 0.077, "tris": 2803, "calls": 10, "kb": 113.2})
+- 4626 Henry St.: `models/henry_4626.glb` (hero `henry_4626`: {"iou": 0.4804, "roofMedian": 0.105, "tris": 3402, "calls": 8, "kb": 117.6, "iouWaiver": "Tolerant IoU 0.48: none of the 212 lidar-only cells is this house (src/iou_cells.py, which counts 217 with its own masks; review audit): 44 the abutting W neighbour way/543159704 (its flat roofs h 11.5 / 7.8 W of M_WestFill and S of its OSM ring), 161 tree canopy (the street tree over the front yard, trees S of the rear ell and over the E drive; point std 0.5-6 m or above the 10.65 m chimney tops), 11 front-yard shrubs E of the porch and the 4628 Henry porch across the drive (h 2.6-5.3; 4628 has no OSM building), 1 DSM-only. Masked tolerant IoU 1.000; 0 model-only cells. Raw lidar points against the model roofs fit within 0.01-0.07 m median per region (review RAWFIT, probe_se_after_fix.txt)."})
 - 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
 - 5120 Holyrood Road: `models/holyrood_5120.glb` (hero `holyrood_5120`: {"iou": 0.7732, "roofMedian": 0.102, "tris": 19342, "calls": 7, "kb": 585.3, "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"})
 - 1008 Devonshire Road: `models/devonshire_1008.glb` (hero `devonshire_1008`: {"iou": 0.474, "roofMedian": 0.209, "tris": 3246, "calls": 7, "kb": 95.1, "iouWaiver": "tree canopy (conifer SE, trees S and over the NW corner, WQED lot row), hedge and shrubs, 9 cells of 1016; 0 model-only cells, raw-point roof median 0.019 m"})
