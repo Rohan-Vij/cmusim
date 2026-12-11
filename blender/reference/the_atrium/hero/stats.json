@@ -1,0 +1,102 @@
+{
+ "slug": "the_atrium",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\the_atrium.blend",
+ "collection": "THE_ATRIUM",
+ "children": [
+  "THE_ATRIUM_MASSING",
+  "THE_ATRIUM_FACADE_S",
+  "THE_ATRIUM_WINDOW_DETAIL",
+  "THE_ATRIUM_FACADE_E",
+  "THE_ATRIUM_FACADE_N",
+  "THE_ATRIUM_FACADE_W",
+  "THE_ATRIUM_ENTRANCE_DETAIL",
+  "THE_ATRIUM_SIGN_DETAIL",
+  "THE_ATRIUM_ROOFS",
+  "THE_ATRIUM_ROOF_DETAIL"
+ ],
+ "objects": 57,
+ "meshObjects": 57,
+ "triangles": 29396,
+ "materials": 8,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneDark"
+ ],
+ "glassMaterials": [
+  "MAT_AtriumGlass",
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_THE_ATRIUM": {
+   "name": "SHADOW_THE_ATRIUM",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 272,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 272,
+   "ok": true
+  },
+  "COLLIDER_THE_ATRIUM": {
+   "name": "COLLIDER_THE_ATRIUM",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 57,
+   "usedObjects": 57,
+   "boxedObjects": 0,
+   "parts": 2735,
+   "reliefParts": 1915,
+   "droppedFaces": 6358,
+   "trisAfterRelief": 15607,
+   "smallObjects": "relief-dropped",
+   "planarTris": 15607,
+   "tris": 15607,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 29396,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "THE_ATRIUM_MASSING",
+   "ok": true
+  },
+  "SHADOW_THE_ATRIUM": {
+   "value": 272,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_THE_ATRIUM": {
+   "value": 15607,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\the_atrium.raw.glb",
+ "objects": 57,
+ "triangles": 29396,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_THE_ATRIUM": {
+   "name": "SHADOW_THE_ATRIUM",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 272,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 272,
+   "ok": true
+  },
+  "COLLIDER_THE_ATRIUM": {
+   "name": "COLLIDER_THE_ATRIUM",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 57,
+   "usedObjects": 57,
+   "boxedObjects": 0,
+   "parts": 2735,
+   "reliefParts": 1915,
+   "droppedFaces": 6358,
+   "trisAfterRelief": 15607,
+   "smallObjects": "relief-dropped",
+   "planarTris": 15607,
+   "tris": 15607,
+   "ok": true
+  }
+ },
+ "kb": 2899.1,
+ "ok": true,
+ "slug": "the_atrium",
+ "command": "export"
+}

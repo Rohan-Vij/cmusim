@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\the_atrium.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\the_atrium.glb",
+ "inputKb": 2899.1,
+ "kb": 770.8,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 29366,
+ "materials": 8,
+ "materialNames": [
+  "MAT_AtriumGlass",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneDark"
+ ],
+ "input_": {
+  "nodes": 54,
+  "meshes": 54,
+  "primitives": 122,
+  "tris": 29366,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_THE_ATRIUM": {
+   "role": "collider",
+   "tris": 15607,
+   "primitives": 1
+  },
+  "SHADOW_THE_ATRIUM": {
+   "role": "shadow",
+   "tris": 272,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "The ATRIUM"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "307"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "307"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 18,
+  "punched": 1046
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 29366,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 29366,
+   "was": 29366,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_THE_ATRIUM",
+   "value": 272,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_THE_ATRIUM",
+   "value": 15607,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

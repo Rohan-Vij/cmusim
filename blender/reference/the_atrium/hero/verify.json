@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1775,
+ "roof_residual_median_abs": 0.08,
+ "roof_residual_p95_abs": 0.431,
+ "roof_bias_median": -0.06,
+ "iou_lidar": 0.8279,
+ "iou_osm": 0.9137,
+ "iou_lidar_tolerant": 0.8923,
+ "cells_lidar_only_beyond_1m": 363,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -414.0,
+   61.0
+  ],
+  [
+   -412.0,
+   72.0
+  ],
+  [
+   -409.0,
+   26.0
+  ],
+  [
+   -408.0,
+   32.0
+  ],
+  [
+   -405.0,
+   76.0
+  ],
+  [
+   -397.0,
+   76.0
+  ],
+  [
+   -387.0,
+   76.0
+  ],
+  [
+   -380.0,
+   78.0
+  ],
+  [
+   -373.0,
+   26.0
+  ],
+  [
+   -367.0,
+   80.0
+  ],
+  [
+   -362.0,
+   82.0
+  ],
+  [
+   -358.0,
+   82.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 40.57,
+ "dsm_max_in_footprint": 40.8,
+ "worst_cells": [
+  [
+   -355.0,
+   44.0,
+   33.65,
+   34.55
+  ],
+  [
+   -380.0,
+   36.0,
+   37.23,
+   38.05
+  ],
+  [
+   -361.0,
+   75.0,
+   33.65,
+   34.36
+  ],
+  [
+   -381.0,
+   36.0,
+   37.23,
+   37.94
+  ],
+  [
+   -350.0,
+   40.0,
+   33.65,
+   34.35
+  ],
+  [
+   -398.0,
+   29.0,
+   33.65,
+   34.33
+  ],
+  [
+   -358.0,
+   40.0,
+   33.66,
+   34.32
+  ],
+  [
+   -402.0,
+   51.0,
+   33.65,
+   34.3
+  ],
+  [
+   -358.0,
+   41.0,
+   33.65,
+   34.29
+  ],
+  [
+   -401.0,
+   49.0,
+   33.65,
+   34.27
+  ],
+  [
+   -397.0,
+   29.0,
+   33.65,
+   34.26
+  ],
+  [
+   -401.0,
+   51.0,
+   33.65,
+   34.24
+  ],
+  [
+   -351.0,
+   49.0,
+   33.65,
+   34.23
+  ],
+  [
+   -371.0,
+   74.0,
+   33.65,
+   34.22
+  ],
+  [
+   -373.0,
+   64.0,
+   34.67,
+   35.21
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\the_atrium\\ref.json",
+ "iou_waiver": "Lidar-only cells are street-tree canopy over Winthrop/S Dithridge/Filmore and kerbside vans in the 6 m buffer (OSM outline offset ~2 m N / 2.6 m E); with cells outside the building masked the tolerant IoU is 0.991 (src/iou_cells.py)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8923 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "the_atrium",
+ "command": "verify"
+}

@@ -1,0 +1,47 @@
+{
+  "slug": "the_atrium",
+  "osm": "way/855155659",
+  "name": "The Atrium",
+  "model": "models/the_atrium.glb",
+  "cmu": false,
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "s-dithridge-entrance",
+      "x": -424.4,
+      "y": 46.5,
+      "heading": 84.5,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "dithridge-filmore-corner",
+      "x": -417.1,
+      "y": 12.1,
+      "heading": 39.5,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "filmore-st-south-front",
+      "x": -373.1,
+      "y": 14.3,
+      "heading": 354.5,
+      "pitch": 16,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8923,
+    "roofMedian": 0.08,
+    "tris": 29366,
+    "calls": 8,
+    "kb": 770.8,
+    "iouWaiver": "Lidar-only cells are street-tree canopy over Winthrop/S Dithridge/Filmore and kerbside vans in the 6 m buffer (OSM outline offset ~2 m N / 2.6 m E); with cells outside the building masked the tolerant IoU is 0.991 (src/iou_cells.py)"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/855155659"
+  ],
+  "note": "Atrium Condominium, 307 S Dithridge St (private condominium, not CMU). Name and number confirmed from the street-front lettering and pier plaques."
+}
