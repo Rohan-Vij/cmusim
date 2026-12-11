@@ -1,0 +1,50 @@
+{
+  "slug": "henry_4612",
+  "osm": "way/173059417",
+  "name": "4612 Henry St.",
+  "model": "models/henry_4612.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.2
+  },
+  "viewpoints": [
+    {
+      "name": "henry-st-front",
+      "x": -241.8,
+      "y": 155.7,
+      "heading": 175,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "henry-zebina-ne",
+      "x": -233.0,
+      "y": 154.5,
+      "heading": 209,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "zebina-way-rear-se",
+      "x": -231.6,
+      "y": 126.5,
+      "heading": 310,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7356,
+    "roofMedian": 0.143,
+    "tris": 6600,
+    "calls": 11,
+    "kb": 214.6,
+    "iouWaiver": "69 lidar-only cells, none 4612 Henry structure (renders/review/audit.py, re-run after the export fixes): 39 multi-return tree crowns W/SW of the porch and rear wing; 17 solid crown cells (a domed crown peaking at h 10.1 in the W side yard, crowns SW of the rear wing); 8 low cells across Zebina Way (cars, enclosure) and on Henry St; 5 DSM-only; 0 model-only cells. Roof edges sit on the lidar edge, walls on the measured wall returns."
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/173059417",
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "CMU-owned (map code UT, listed as retail with apartments over) two-storey Italianate wood-frame house at Henry St and Zebina Way: slate blue-grey clapboard with cream trim, a side-gabled asphalt-shingle roof with a 0.4 m box cornice on the Henry St front (returns on both gables), boxed rakes, Italianate brackets and two brick chimneys. Henry St front: three bays, the coral-red full-light door with sidelights, transom and the '4612' board (SIGN_2) in a cream pilastered surround, a concrete stoop with black rails and an empty awning frame. A lower two-storey rear wing (cross gable + shed) with the teal door and the white vertical BOOKS panel (SIGN_1, from Nov 2020 imagery only) packed against its SE corner; an open two-level white porch with an exterior stair on the W. Walls sit on the lidar wall returns (Henry St siding at grid v 14.95), roof edges on the lidar edge. Assumed, not seen: the W gable ground floor, the rear wing S face W of the door, the porch deck extent and its two doors, the rear-wing window sizes, and the slope of the two roof vents. For the integrate step: data/signs.json styles for SIGN_1 (black sans-bold on white) and SIGN_2 (dark numerals on cream), and the tree clash check for the side-yard and SW crowns next to the porch."
+}

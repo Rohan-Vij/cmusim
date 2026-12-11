@@ -1,0 +1,170 @@
+{
+ "cells_compared": 22,
+ "roof_residual_median_abs": 0.143,
+ "roof_residual_p95_abs": 0.279,
+ "roof_bias_median": -0.129,
+ "iou_lidar": 0.5862,
+ "iou_osm": 0.8693,
+ "iou_lidar_tolerant": 0.7356,
+ "cells_lidar_only_beyond_1m": 69,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -251.0,
+   131.0
+  ],
+  [
+   -250.0,
+   128.0
+  ],
+  [
+   -250.0,
+   133.0
+  ],
+  [
+   -250.0,
+   143.0
+  ],
+  [
+   -249.0,
+   127.0
+  ],
+  [
+   -249.0,
+   132.0
+  ],
+  [
+   -248.0,
+   127.0
+  ],
+  [
+   -248.0,
+   132.0
+  ],
+  [
+   -247.0,
+   126.0
+  ],
+  [
+   -247.0,
+   131.0
+  ],
+  [
+   -246.0,
+   129.0
+  ],
+  [
+   -245.0,
+   129.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 17.65,
+ "dsm_max_in_footprint": 17.41,
+ "worst_cells": [
+  [
+   -238.0,
+   143.0,
+   16.32,
+   16.62
+  ],
+  [
+   -239.0,
+   141.0,
+   16.27,
+   16.55
+  ],
+  [
+   -239.0,
+   143.0,
+   16.25,
+   16.53
+  ],
+  [
+   -240.0,
+   134.0,
+   13.38,
+   13.65
+  ],
+  [
+   -240.0,
+   141.0,
+   16.32,
+   16.51
+  ],
+  [
+   -242.0,
+   134.0,
+   13.52,
+   13.69
+  ],
+  [
+   -243.0,
+   134.0,
+   13.04,
+   13.2
+  ],
+  [
+   -237.0,
+   135.0,
+   12.76,
+   12.91
+  ],
+  [
+   -242.0,
+   141.0,
+   16.42,
+   16.57
+  ],
+  [
+   -237.0,
+   134.0,
+   12.78,
+   12.92
+  ],
+  [
+   -239.0,
+   134.0,
+   13.15,
+   13.29
+  ],
+  [
+   -239.0,
+   135.0,
+   13.13,
+   13.26
+  ],
+  [
+   -238.0,
+   135.0,
+   12.95,
+   13.07
+  ],
+  [
+   -239.0,
+   142.0,
+   16.88,
+   16.76
+  ],
+  [
+   -238.0,
+   134.0,
+   12.96,
+   13.07
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\henry_4612\\ref.json",
+ "iou_waiver": "69 lidar-only cells, none 4612 Henry structure (renders/review/audit.py, re-run after the export fixes): 39 multi-return tree crowns W/SW of the porch and rear wing; 17 solid crown cells (a domed crown peaking at h 10.1 in the W side yard, crowns SW of the rear wing); 8 low cells across Zebina Way (cars, enclosure) and on Henry St; 5 DSM-only; 0 model-only cells. Roof edges sit on the lidar edge, walls on the measured wall returns.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7356 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "henry_4612",
+ "command": "verify"
+}

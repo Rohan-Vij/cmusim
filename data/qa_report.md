@@ -19,6 +19,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 311 S. Craig St. | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
 | 4609 Winthrop St. | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
+| 4612 Henry St. | way/173059417 | lidar | 10.3 | 10.3 |  | 1 |
 | 4618 Henry St. | way/543159705 | lidar | 9.7 | 9.7 |  | 1 |
 | 4914 Fifth Avenue | way/544174658 | osm_levels | 9.6 | 10.6 | -1.0 | 1 |
 | 5035 Forbes Ave Garages (Greek Quad) | way/27630242 | lidar (steps) | 15.2 | 15.2 |  | 3 |
@@ -206,7 +207,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/173057616 | lidar | 10.7 | 10.7 |  | 1 |
 | — | way/173057617 | lidar | 11.5 | 11.5 |  | 1 |
 | — | way/173057992 | osm_levels | 9.6 | 12.4 | -2.8 | 1 |
-| — | way/173059417 | lidar | 10.3 | 10.3 |  | 1 |
 | — | way/173059419 | lidar | 11.0 | 11.0 |  | 1 |
 | — | way/27610994 | lidar | 21.4 | 21.4 |  | 1 |
 | — | way/324870282 | lidar | 4.8 | 4.8 |  | 1 |
@@ -603,6 +603,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - 203 S. Craig St.: `models/craig_203.glb` (hero `craig_203`: {"iou": 0.4701, "roofMedian": 0.136, "tris": 2434, "calls": 8, "kb": 92.5, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 203's outline (src/audit.py, src/_audit.json): 201 S. Craig way/173057992 (111 inside its outline + 3 just outside), 205 S. Craig way/172944549 (69 + 9), the big tree behind 205 (13); 0 model-only cells, roof median 0.136 m, p95 0.291 m"})
 - 205 S. Craig St.: `models/craig_205.glb` (hero `craig_205`: {"iou": 0.4244, "roofMedian": 0.043, "tris": 3794, "calls": 15, "kb": 146.9, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 205's outline (src/audit.py, src/_audit.json): 207 S. Craig / Crepes Parisiennes way/173057615 (115), 203 S. Craig way/172658859 (89), the big rear tree crown, S. Craig utility poles, wires and street lamp (70); 0 model-only cells, roof median 0.043 m, p95 0.121 m"})
 - 317-319 S. Craig St.: `models/craig_317_319.glb` (hero `craig_317_319`: {"iou": 0.7382, "roofMedian": 0.125, "tris": 3963, "calls": 11, "kb": 151.8, "iouWaiver": "lidar-only cells are all outside the walls: 407 S Craig's roof (S party wall), the 2024 Lucca patio tent removed by Sep 2026, a vehicle on Filmore St, way/173059419 across the rear passage, and the S Craig street tree and pole; model-only cells 0"})
+- 4612 Henry St.: `models/henry_4612.glb` (hero `henry_4612`: {"iou": 0.7356, "roofMedian": 0.143, "tris": 6600, "calls": 11, "kb": 214.6, "iouWaiver": "69 lidar-only cells, none 4612 Henry structure (renders/review/audit.py, re-run after the export fixes): 39 multi-return tree crowns W/SW of the porch and rear wing; 17 solid crown cells (a domed crown peaking at h 10.1 in the W side yard, crowns SW of the rear wing); 8 low cells across Zebina Way (cars, enclosure) and on Henry St; 5 DSM-only; 0 model-only cells. Roof edges sit on the lidar edge, walls on the measured wall returns."})
 - Gesling Stadium: `models/gesling_stadium.glb` (hero `gesling_stadium`: {"iou": 0.9732, "roofMedian": 0.17, "tris": 16488, "calls": 15, "kb": 552.3})
 - Bellefield Boiler Plant: `models/bellefield_boiler_plant.glb` (hero `bellefield_boiler_plant`: {"iou": 0.9798, "roofMedian": 0.093, "tris": 18093, "calls": 11, "kb": 474.1})
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})

@@ -1,0 +1,103 @@
+{
+ "slug": "henry_4612",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\henry_4612.blend",
+ "collection": "HENRY_4612",
+ "children": [
+  "HENRY_4612_MASSING",
+  "HENRY_4612_SIGN_DETAIL",
+  "HENRY_4612_FACADE_N",
+  "HENRY_4612_TRIM_DETAIL",
+  "HENRY_4612_FACADE_E",
+  "HENRY_4612_FACADE_S",
+  "HENRY_4612_FACADE_W",
+  "HENRY_4612_ENTRY",
+  "HENRY_4612_PORCH",
+  "HENRY_4612_ROOFS"
+ ],
+ "objects": 24,
+ "meshObjects": 24,
+ "triangles": 6620,
+ "materials": 11,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_DoorGreen",
+  "MAT_DoorRed",
+  "MAT_Glass",
+  "MAT_RoofMembraneGrey",
+  "MAT_RoofShingle",
+  "MAT_SidingBlueGrey",
+  "MAT_TrimCream",
+  "MAT_TrimDark",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_2",
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_HENRY_4612": {
+   "name": "SHADOW_HENRY_4612",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 5,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 76,
+   "usedObjects": 5,
+   "boxedObjects": 0,
+   "tris": 76,
+   "ok": true
+  },
+  "COLLIDER_HENRY_4612": {
+   "name": "COLLIDER_HENRY_4612",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 24,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "parts": 835,
+   "reliefParts": 696,
+   "droppedFaces": 1419,
+   "trisAfterRelief": 3567,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3567,
+   "tris": 3567,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6620,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "HENRY_4612_MASSING",
+   "ok": true
+  },
+  "SHADOW_HENRY_4612": {
+   "value": 76,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_HENRY_4612": {
+   "value": 3567,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
