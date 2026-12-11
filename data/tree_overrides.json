@@ -2671,6 +2671,146 @@
    "id": "t802",
    "r": 2.3,
    "note": "The street tree in front of the W porch bay of 4626 Henry St (blender/reference/henry_4626/NOTES.md and the manifest note: real, keep; its canopy over the front yard is part of the IoU waiver; the eye-level henry-st-front view shows the trunk in the front lawn). Its drawn crown ran 3.7 m into the porch roof and the front wall / cornice at 4-12 m, so it is shrunk to r 2.3 (drawn ~2.6 m) to stay clear of the nearest geometry 2.1 m from the trunk. hero clash with henry_4626: crown-deep: solid geometry 3.7 m into the 5.8 m crown (nearest 2.1 m from the trunk, at 4-12 m); crown shrunk"
+  },
+  {
+   "id": "t2241",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_300: crown-deep (0.9 m into the 1.3 m crown). Not a tree: lidar returns off the W roof edge / wall of 300 S Craig (returns within 1.5 m are the 15.6 m roof, a few wall-edge returns outside, no crown). The real 13 m SW-corner tree in the craig_300 NOTES is t2231, 5 m S. Removed"
+  },
+  {
+   "id": "t2254",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_300: trunk-inside, crown-deep. Not a tree: the 'crown' is the sloped mansard roof plane at the SW of 300 S Craig (section: lidar returns lie on the modelled roof slope, 4% multi-return). Removed"
+  },
+  {
+   "id": "t2282",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_300: trunk-inside, trunk-in-wall, crown-deep. Not a tree: returns off the brick entrance tower (M_Tower_E, top 20.4) projecting into the S Craig sidewalk; the 19.4 m 'top' is the tower cap, the section is a vertical wall column. Removed"
+  },
+  {
+   "id": "t2312",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_300: crown-deep (1.0 m into the 2.1 m crown). A utility pole, not a tree: thin vertical column of returns to ~13 m at u -21 on the N side (craig_300 NOTES: 'an overhead line... a utility pole or tree at u -21'); Street View Apr 2024 on Winthrop St looking W shows a wooden pole with a transformer on that sidewalk and no street trees along the N wall. Removed"
+  },
+  {
+   "id": "t2313",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_300: trunk-in-wall, crown-deep. Not a tree: returns off the N brick wall face of 300 S Craig (vertical wall column, 6% multi-return, top = cornice); Street View Apr 2024 Winthrop St: no trees along that wall. Removed"
+  },
+  {
+   "id": "t2315",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_300: trunk-inside, trunk-in-wall, crown-deep. Not a tree: returns off the N brick wall / cornice of 300 S Craig (vertical wall column, 5% multi-return); Street View Apr 2024 Winthrop St: no trees along that wall. Removed"
+  },
+  {
+   "id": "t679",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_311: crown-deep (0.8 m into the 1.3 m crown). Not a tree: returns off the N wall of 311 S Craig (vertical wall column, 2% multi-return, top = roof edge 14 m). Removed"
+  },
+  {
+   "id": "t1035",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with fifth_4721: crown-deep (1.3 m into the 1.7 m crown, nearest 0.4 m). Trunk 0.9 m in front of the portico's W column; its 11.6 m top is portico-roof returns over the edge of t1038's crown. Street View Apr 2023 (leaves off) from Fifth Ave: one young tree W of the portico (t1038) and one E (t1036), none at the W column. Removed"
+  },
+  {
+   "id": "t1067",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with fifth_4721: trunk-covered, trunk-in-wall, crown-deep. Not a tree: returns off the E main cornice / wall of 4721 Fifth (trunk under the cornice, no crown outside the wall). Removed"
+  },
+  {
+   "id": "t2644",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with fifth_4721: trunk-covered, crown-deep. Not a tree: returns off the E main cornice / wall of 4721 Fifth (trunk on the wall line, no crown outside it). Removed"
+  },
+  {
+   "id": "t4442",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with woodlawn_apartments: trunk-covered, trunk-in-wall, crown-deep. Not a tree: returns off the SW wall and eave of Woodlawn (vertical wall column, top 9.4 = eave). Removed"
+  },
+  {
+   "id": "t4440",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with woodlawn_apartments: crown-deep (1.4 m into the 1.6 m crown, trunk 0.1 m from the S wall). Its 9.9 m top is the S eave/roof edge; the yard shrub it stands for is 2-3 m SE and lower (4-7 m returns). A trunk can't be shifted in tree_overrides.json and r is already at the drawn minimum, so removed"
+  },
+  {
+   "id": "t4438",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with woodlawn_apartments: crown-deep (2.0 m into the 2.5 m crown, trunk 0.5 m from the S wall). Its 9.1 m top is eave returns; the real yard tree (multi-return crown 2-7 m) is centred ~1.5 m further S. Can't be shifted here and shrinking can't clear a 0.5 m gap, so removed"
+  },
+  {
+   "id": "t633",
+   "r": 1.9,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with craig_311: crown-graze (0.7 m into the 2.4 m crown, nearest 1.7 m, at 3-12 m). A real yard tree (craig_311 NOTES: yard tree SW, u -243..-241; 72% multi-return crown) whose lidar crown stops at the W wall; r 2.1 -> 1.9 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t713",
+   "r": 1.9,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with winthrop_4609: crown-graze (0.5 m into the 2.2 m crown, nearest 1.7 m). A real tree at the SW corner over the alley (winthrop_4609 NOTES, Street View); r 2.0 -> 1.9 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t1036",
+   "r": 1.9,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with fifth_4721: crown-deep (1.1 m into the 2.8 m crown, nearest 1.7 m). A real young lawn tree just E of the portico (Street View Apr 2023 from Fifth Ave; 74% multi-return crown); r 2.5 -> 1.9 keeps the drawn crown off the portico and front wall"
+  },
+  {
+   "id": "t1038",
+   "r": 2.6,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with fifth_4721: crown-deep (2.0 m into the 4.5 m crown, nearest 2.5 m). A real young lawn tree W of the portico (Street View Apr 2023 from Fifth Ave; 52% multi-return crown); r 4.0 -> 2.6 keeps the drawn crown off the portico and front wall"
+  },
+  {
+   "id": "t2074",
+   "r": 2.2,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with beeler_5111: crown-deep (1.5 m into the 3.6 m crown, nearest 2.1 m, at 1-5 m). The real evergreen at the SW front corner (beeler_5111 NOTES: lidar crown 4-6 m, hides the SW end of the front in Street View); r 3.2 -> 2.2 keeps the drawn crown out of the front wall"
+  },
+  {
+   "id": "t4422",
+   "r": 4.7,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with forbes_5222_5224: crown-deep (2.8 m into the 7.7 m crown, nearest 4.9 m, at 4-7 m) and forbes_5218: crown-graze (2.5 m, nearest 5.2 m). A real rear-yard tree (both NOTES: rear-yard canopy), but its leaf-off lidar crown reaches only ~5 m toward the houses; r 6.9 -> 4.7 matches it and keeps the drawn crown out of both rear walls"
+  },
+  {
+   "id": "t4428",
+   "r": 2.4,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with forbes_5222_5224: crown-deep (1.3 m into the 3.6 m crown, nearest 2.3 m, at 2 m: the front stoop). A real Forbes Ave street tree (forbes_5222_5224 NOTES names t4428; 62% multi-return crown ~2.5 m); r 3.2 -> 2.4 keeps the drawn crown off the stoop"
+  },
+  {
+   "id": "t4431",
+   "r": 2.8,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with forbes_5218: crown-graze (0.9 m into the 3.7 m crown, nearest 2.8 m, at 2-3 m: the front stair cheek walls). The real yard tree before the porch (forbes_5218 NOTES); r 3.3 -> 2.8 keeps the drawn crown off the stair walls"
+  },
+  {
+   "id": "t1839",
+   "r": 2.2,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with roselawn_houses_11: crown-deep (1.3 m into the 3.4 m crown, nearest 2.1 m, at 2-4 m: the porch roof). A real front-yard tree (74% multi-return crown ~2 m radius, centred ~1 m W of the moved trunk); r 3.0 -> 2.2 keeps the drawn crown off the porch roof"
+  },
+  {
+   "id": "t727",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with winthrop_4609, kept: crown-deep (1.8 m into the 3.6 m crown, nearest 1.7 m, at 2-5 m). The real large tree W/NW of the building that winthrop_4609 NOTES records overhanging the NW corner (crown z 10-12, 50% multi-return); its lidar crown reaches ~1 m over the eave, so shrinking it to clear (r 1.9) would cut its spread on the alley side"
+  },
+  {
+   "id": "t2367",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with bramer_house, kept: crown-deep (4.7 m into the 10.2 m crown, nearest 5.4 m, at 6-9 m). A real 24 m tree of the closed canopy over Bramer House (bramer_house NOTES: crowns to z 51 over the 33.65 ridge, the DSM over the roof is canopy; 3492 multi-return points above the roof); the roof ridge rises into its lower crown"
+  },
+  {
+   "id": "t2379",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with bramer_house, kept: crown-deep (6.0 m into the 14.4 m crown, nearest 8.4 m, at 6-8 m). A real 25 m tree of the closed canopy over Bramer House (bramer_house NOTES; 9218 multi-return points above the roof); the roof rises into its lower crown"
+  },
+  {
+   "id": "t817",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with devonshire_1026, kept: crown-graze (1.8 m into the 7.6 m crown, nearest 5.8 m, at 7-8 m). The big street tree that covers the front slope of 1026 Devonshire (devonshire_1026 NOTES: crowns to z 34; 2382 multi-return points above the roof): its crown really overhangs the eave"
+  },
+  {
+   "id": "t4407",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with gladstone_99, kept: crown-graze (2.4 m into the 12.9 m crown, nearest 10.5 m). A real 21 m tree in the wooded side yard; gladstone_99 NOTES: the roof is almost entirely hidden by trees (8963 lidar points above the roof in its crown)"
+  },
+  {
+   "id": "t1873",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with roselawn_houses_11, kept: crown-graze (1.9 m into the 8.3 m crown, nearest 6.4 m, at 5-10 m). A real 19 m tree NW of 11 Roselawn whose crown overhangs the roof (3257 lidar points above the roof, 58% multi-return)"
   }
  ]
 }

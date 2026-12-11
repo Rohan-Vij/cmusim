@@ -1385,7 +1385,9 @@
    "t752",
    "t500",
    "t526",
-   "t646"
+   "t646",
+   "t417",
+   "t460"
   ],
   "edit": [
    {
@@ -1469,6 +1471,14 @@
     "id": "t759",
     "r": 8.3,
     "note": "A real large tree SE of 4626 Henry St over the side drive (trunk 9.8 m from the model; its canopy over the E drive and rear is part of the henry_4626 IoU waiver). Its drawn crown grazed the E wall / rear ell 1.6 m deep at 5-8 m, so r 10.2 -> 8.3 keeps the drawn crown clear. hero clash with henry_4626: crown-graze: solid geometry 1.6 m into the 11.4 m crown (nearest 9.8 m from the trunk, at 5-8 m); crown shrunk"
+   },
+   {
+    "id": "t417",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with forbes_4615: trunk-inside, trunk-in-wall, crown-deep. Not a tree: returns off the flat roof of 4615 Forbes (top 9.3 m = the modelled roof 9.3 m, the section is the flat roof plane, 1.7 m inside the lidar-verified W wall). Removed"
+   },
+   {
+    "id": "t460",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with forbes_4615: trunk-inside, trunk-in-wall, crown-deep. Not a tree: returns off the flat roof of 4615 Forbes (top 8.4 m = the modelled roof 8.6 m, 1.2 m inside the lidar-verified W wall). Removed"
    }
   ],
   "add": [
