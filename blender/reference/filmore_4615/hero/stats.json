@@ -1,0 +1,96 @@
+{
+ "slug": "filmore_4615",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\filmore_4615.blend",
+ "collection": "FILMORE_4615",
+ "children": [
+  "FILMORE_4615_MASSING",
+  "FILMORE_4615_FACADE_S",
+  "FILMORE_4615_TRIM_DETAIL",
+  "FILMORE_4615_FACADE_N",
+  "FILMORE_4615_FACADE_E",
+  "FILMORE_4615_FACADE_W",
+  "FILMORE_4615_ENTRY",
+  "FILMORE_4615_ROOFS"
+ ],
+ "objects": 28,
+ "meshObjects": 28,
+ "triangles": 4605,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Glass",
+  "MAT_PaintRed",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneGrey",
+  "MAT_Slate",
+  "MAT_TrimOlive",
+  "MAT_WoodDeck"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_FILMORE_4615": {
+   "name": "SHADOW_FILMORE_4615",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 160,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 160,
+   "ok": true
+  },
+  "COLLIDER_FILMORE_4615": {
+   "name": "COLLIDER_FILMORE_4615",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 28,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "parts": 386,
+   "reliefParts": 319,
+   "droppedFaces": 1076,
+   "trisAfterRelief": 2403,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2403,
+   "tris": 2403,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 4605,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FILMORE_4615_MASSING",
+   "ok": true
+  },
+  "SHADOW_FILMORE_4615": {
+   "value": 160,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FILMORE_4615": {
+   "value": 2403,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

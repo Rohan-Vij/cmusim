@@ -1,0 +1,47 @@
+{
+  "slug": "filmore_4615",
+  "osm": "way/543159691",
+  "name": "4615 Filmore St.",
+  "model": "models/filmore_4615.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "filmore-front",
+      "x": -218.7,
+      "y": 32.4,
+      "heading": 354,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "filmore-se-lawn",
+      "x": -210.5,
+      "y": 36.5,
+      "heading": 314,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "filmore-sw-gap",
+      "x": -226.4,
+      "y": 34.7,
+      "heading": 29,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5556,
+    "roofMedian": 0.042,
+    "tris": 4605,
+    "calls": 9,
+    "kb": 149.4,
+    "iouWaiver": "All 104 lidar-only cells lie outside the footprint (REVIEW.md, src/lidar_only.py): 63 are 311 S. Craig St (way/44156182), whose 13.7 m roof edge smears across the empty 2.9 m gap W of the house; 35 are the street tree in front (G u 0..4, v -4..-7) and the evergreen E of the house (u 8..14); 3 are the curb utility pole and the street-tree edge; 3 are a low fence / hedge. Without them the tolerant IoU is 0.99"
+  },
+  "sources": [
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/filmore_4615/ref.json: brick wall lines (S -1.62, N 8.20, E 7.25, W -0.38 in the building grid), the front and rear mansard faces, the low gable top roof (ridge h 11.21), the projecting cornices, the four side-wall chimneys and the second-floor rear deck measured from the point cloud",
+    "CMU building notes: built 1886, three storeys, brick"
+  ],
+  "note": "CMU-owned Second Empire brick row house (1886) on the N side of Filmore St: two red-brick storeys on a raised rough-stone basement, four bays with cream hooded cast-stone lintels and olive 1-over-1 sashes, black iron grilles on the first-floor windows, a red-painted panelled front door on a stoop with steps down to the W, an olive bracketed dentil cornice, and a third storey in a pale grey slate mansard with two front and two rear dormers under a low membrane roof with four brick chimneys. The front and E faces follow Street View (Nov 2024), the rear dormers a Google 3D view (reference only). ASSUMED: the W wall (blind, faces a 2.9 m gap to 311 S. Craig St), the rear ground floor and back door, the rear window and door layout, the E-wall rear windows behind the evergreen. NOT modelled: the rear deck stair (lidar too sparse to fix its run), the curb utility pole with the Filmore St sign and wires, the E lawn iron fence (landscape / integration). The tolerant IoU misses the 0.97 target only on the neighbour's roof-edge smear, two trees, the pole and a hedge, all outside the footprint (metrics.iouWaiver)."
+}

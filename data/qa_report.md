@@ -20,6 +20,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
 | 4609 Winthrop St. | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
 | 4612 Henry St. | way/173059417 | lidar | 10.3 | 10.3 |  | 1 |
+| 4615 Filmore St. | way/543159691 | lidar | 11.6 | 11.6 |  | 1 |
 | 4618 Henry St. | way/543159705 | lidar | 9.7 | 9.7 |  | 1 |
 | 4631-4633 Filmore St. | way/543159689 | lidar | 13.8 | 13.8 |  | 1 |
 | 4638 Winthrop St. | way/543159706 | lidar | 10.2 | 10.2 |  | 1 |
@@ -287,7 +288,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/543159687 | lidar | 8.1 | 8.1 |  | 1 |
 | — | way/543159688 | lidar | 9.1 | 9.1 |  | 1 |
 | — | way/543159690 | lidar | 11.3 | 11.3 |  | 1 |
-| — | way/543159691 | lidar | 11.6 | 11.6 |  | 1 |
 | — | way/543159692 | lidar | 10.9 | 10.9 |  | 1 |
 | — | way/543159693 | lidar | 7.5 | 7.5 |  | 1 |
 | — | way/543159694 | lidar | 12.2 | 12.2 |  | 1 |
@@ -608,6 +608,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})
 - Craig Center (Berry Fresh II): `models/craig_center.glb` (hero `craig_center`: {"iou": 0.7268, "roofMedian": 0.1, "tris": 7634, "calls": 17, "kb": 273.4, "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"})
 - 4631-4633 Filmore St.: `models/filmore_4631_4633.glb` (hero `filmore_4631_4633`: {"iou": 0.5642, "roofMedian": 0.148, "tris": 4904, "calls": 8, "kb": 176.4, "iouWaiver": "180 lidar-only cells, none inside the OSM outline (renders/review/audit.py): 122 multi-return tree crowns (the big crown W of 4631 over the lean-to, the front-yard trees, and the rear-yard crowns behind both units); 30 cells of the flat neighbour roof way/543159701 (z 6.8-7.5); 18 solid >4 m: 10 rear-yard crown cells at v 81.9-86.8 (a non-planar z 4-5.5 layer, med |res| 0.44, with a 2 m low gap at u -154..-153, that also runs W of the building line and behind 4633, so not a deck: src/facades.py note), 7 front-yard tree / shrub cells at v 63.2-65.7 and 1 crown at (-161.8, 76.6); 7 DSM-only interpolation; 3 low shrub cells. 0 model-only cells; roof median 0.148 is the 1 m DSM max-of-cell bias on 18 deg slopes (raw-point plane fits 0.013-0.022)."})
+- 4615 Filmore St.: `models/filmore_4615.glb` (hero `filmore_4615`: {"iou": 0.5556, "roofMedian": 0.042, "tris": 4605, "calls": 9, "kb": 149.4, "iouWaiver": "All 104 lidar-only cells lie outside the footprint (REVIEW.md, src/lidar_only.py): 63 are 311 S. Craig St (way/44156182), whose 13.7 m roof edge smears across the empty 2.9 m gap W of the house; 35 are the street tree in front (G u 0..4, v -4..-7) and the evergreen E of the house (u 8..14); 3 are the curb utility pole and the street-tree edge; 3 are a low fence / hedge. Without them the tolerant IoU is 0.99"})
 - Winthrop St. outbuilding: `models/winthrop_aux.glb` (hero `winthrop_aux`: {"iou": 0.6413, "roofMedian": 0.09, "tris": 1753, "calls": 8, "kb": 66, "iouWaiver": "113 lidar-only cells, none part of this building (src/iou_probe.py, review audit): tree crowns (10-13.4 m canopy over the S diagonal wall and Spring Way, bushes 4-8 m in the E side yard, 2.6 m decks/sheds across Spring Way) and the neighbouring pitched-roof house way/543159689 to the SSE. Model-only cells beyond 1 m: 0; roof residual median 0.09 m."})
 - 4618 Henry St.: `models/henry_4618.glb` (hero `henry_4618`: {"iou": 0.4585, "roofMedian": 0.055, "tris": 1370, "calls": 8, "kb": 62.9, "iouWaiver": "All 222 lidar-only cells are neighbours or trees inside the 6 m verify ring of this 7.4 m wide rowhouse (src/iou_cells.py, review audit): the flat-roofed 4620 Henry St block against the E party wall (way/543159694, parapet h 10.4-10.9), the INI building S of the 1.5 m gap and its round stair tower, and the street-tree crown over the front yard and sidewalk (multi-level returns 4-12 m); 0 model-only cells, roof median 0.06 m"})
 - 4638 Winthrop St.: `models/winthrop_4638.glb` (hero `winthrop_4638`: {"iou": 0.9521, "roofMedian": 0.077, "tris": 2803, "calls": 10, "kb": 113.2})

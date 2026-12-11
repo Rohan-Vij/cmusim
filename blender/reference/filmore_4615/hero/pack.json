@@ -1,0 +1,81 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\filmore_4615.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\filmore_4615.glb",
+ "inputKb": 496,
+ "kb": 149.4,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 4605,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Glass",
+  "MAT_PaintRed",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneGrey",
+  "MAT_Slate",
+  "MAT_TrimOlive",
+  "MAT_WoodDeck"
+ ],
+ "input_": {
+  "nodes": 28,
+  "meshes": 28,
+  "primitives": 57,
+  "tris": 4605,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_FILMORE_4615": {
+   "role": "collider",
+   "tris": 2403,
+   "primitives": 1
+  },
+  "SHADOW_FILMORE_4615": {
+   "role": "shadow",
+   "tris": 160,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 46
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4605,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4605,
+   "was": 4605,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FILMORE_4615",
+   "value": 160,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FILMORE_4615",
+   "value": 2403,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

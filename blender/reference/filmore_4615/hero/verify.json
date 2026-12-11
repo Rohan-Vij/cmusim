@@ -1,0 +1,170 @@
+{
+ "cells_compared": 23,
+ "roof_residual_median_abs": 0.042,
+ "roof_residual_p95_abs": 0.073,
+ "roof_bias_median": -0.042,
+ "iou_lidar": 0.3846,
+ "iou_osm": 0.6129,
+ "iou_lidar_tolerant": 0.5556,
+ "cells_lidar_only_beyond_1m": 104,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -230.0,
+   51.0
+  ],
+  [
+   -229.0,
+   46.0
+  ],
+  [
+   -229.0,
+   54.0
+  ],
+  [
+   -228.0,
+   45.0
+  ],
+  [
+   -228.0,
+   53.0
+  ],
+  [
+   -227.0,
+   43.0
+  ],
+  [
+   -227.0,
+   51.0
+  ],
+  [
+   -226.0,
+   42.0
+  ],
+  [
+   -223.0,
+   39.0
+  ],
+  [
+   -219.0,
+   39.0
+  ],
+  [
+   -214.0,
+   43.0
+  ],
+  [
+   -213.0,
+   44.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 16.85,
+ "dsm_max_in_footprint": 16.46,
+ "worst_cells": [
+  [
+   -221.0,
+   47.0,
+   15.63,
+   15.73
+  ],
+  [
+   -222.0,
+   47.0,
+   15.64,
+   15.71
+  ],
+  [
+   -219.0,
+   49.0,
+   15.58,
+   15.65
+  ],
+  [
+   -221.0,
+   46.0,
+   15.58,
+   15.65
+  ],
+  [
+   -222.0,
+   48.0,
+   15.62,
+   15.69
+  ],
+  [
+   -220.0,
+   47.0,
+   15.63,
+   15.69
+  ],
+  [
+   -219.0,
+   48.0,
+   15.64,
+   15.7
+  ],
+  [
+   -219.0,
+   51.0,
+   15.45,
+   15.51
+  ],
+  [
+   -221.0,
+   48.0,
+   15.63,
+   15.68
+  ],
+  [
+   -222.0,
+   49.0,
+   15.56,
+   15.61
+  ],
+  [
+   -220.0,
+   48.0,
+   15.64,
+   15.68
+  ],
+  [
+   -219.0,
+   50.0,
+   15.52,
+   15.56
+  ],
+  [
+   -220.0,
+   50.0,
+   15.51,
+   15.55
+  ],
+  [
+   -219.0,
+   47.0,
+   15.62,
+   15.66
+  ],
+  [
+   -220.0,
+   49.0,
+   15.57,
+   15.61
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\filmore_4615\\ref.json",
+ "iou_waiver": "All 104 lidar-only cells lie outside the footprint (REVIEW.md, src/lidar_only.py): 63 are 311 S. Craig St (way/44156182), whose 13.7 m roof edge smears across the empty 2.9 m gap W of the house; 35 are the street tree in front (G u 0..4, v -4..-7) and the evergreen E of the house (u 8..14); 3 are the curb utility pole and the street-tree edge; 3 are a low fence / hedge. Without them the tolerant IoU is 0.99",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5556 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "filmore_4615",
+ "command": "verify"
+}
