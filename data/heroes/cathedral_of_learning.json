@@ -1,0 +1,54 @@
+{
+  "slug": "cathedral_of_learning",
+  "osm": "way/30678664",
+  "name": "Cathedral of Learning",
+  "model": "models/cathedral_of_learning.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.62
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-ave",
+      "x": -686.6,
+      "y": -26.7,
+      "heading": 136,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Fifth Ave sidewalk on the tower axis: the Fifth Ave portal (bronze doors under a glazed tympanum, lanterns), the three-light window over it, the Commons Room base with its buttresses and framed pointed lights, and the Fifth Ave arm rising behind"
+    },
+    {
+      "name": "forbes-ave",
+      "x": -599.8,
+      "y": -118.3,
+      "heading": 316,
+      "pitch": 16,
+      "alt": 0,
+      "note": "Forbes Ave / Schenley Plaza side on the tower axis: the Forbes portal and pavilion, the arm's great window under its gable, the shaft's piers and dark window strips to the crown"
+    },
+    {
+      "name": "bigelow-stair",
+      "x": -702.0,
+      "y": -110.0,
+      "heading": 71,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Bigelow Blvd sidewalk at the foot of the terrace stair: the double stair up to the raised west terrace and the Bigelow doorway, the west wings either side"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8792,
+    "roofMedian": 0.04,
+    "tris": 46834,
+    "calls": 6,
+    "kb": 1138.9,
+    "iouWaiver": "lidar-only cells (833 after the export fixes) are the Fifth Ave street trees and the east-lawn, Bigelow and Forbes trees inside the 6 m buffer (multi-return canopy and smooth crown tops at 10-24 m outside the walls, src/gaps.py); tree-masked tolerant IoU 0.975, 0 model-only cells, roof median 0.04 m"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Cathedral_of_Learning",
+    "https://www.nationalityrooms.pitt.edu/",
+    "USGS 3DEP PA_17County_D24 lidar (2024)"
+  ],
+  "note": "Hand-built hero: the University of Pittsburgh's Cathedral of Learning, 4200 Fifth Ave (Charles Z. Klauder, 1926-37), a 42-storey Late Gothic Revival tower of 163 m over the four-storey Commons Room block; not a CMU building. Massing from the 2024 lidar (setbacks 67 / 101 / 120.9 / 128.8 / 151.1 m, crown ring 163.5 m with turret pinnacles to 165 m). OSM building:part ways 841117936-946 are emitted as parts of way/30678664 itself, so hideProcedural is empty. Inferred: the east (Heinz Chapel lawn) doorway, the westward last flights of the Bigelow stair, the low annex strips at the east corners."
+}

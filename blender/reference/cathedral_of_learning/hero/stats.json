@@ -1,0 +1,95 @@
+{
+ "slug": "cathedral_of_learning",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\cathedral_of_learning.blend",
+ "collection": "CATHEDRAL_OF_LEARNING",
+ "children": [
+  "CATHEDRAL_OF_LEARNING_MASSING",
+  "CATHEDRAL_OF_LEARNING_ROOFS",
+  "CATHEDRAL_OF_LEARNING_FACADE_S",
+  "CATHEDRAL_OF_LEARNING_FACADE_E",
+  "CATHEDRAL_OF_LEARNING_FACADE_W",
+  "CATHEDRAL_OF_LEARNING_FACADE_N",
+  "CATHEDRAL_OF_LEARNING_TRACERY_DETAIL",
+  "CATHEDRAL_OF_LEARNING_WINDOW_DETAIL",
+  "CATHEDRAL_OF_LEARNING_DOOR_DETAIL"
+ ],
+ "objects": 186,
+ "meshObjects": 186,
+ "triangles": 46834,
+ "materials": 6,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_LimestoneDark",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_CATHEDRAL_OF_LEARNING": {
+   "name": "SHADOW_CATHEDRAL_OF_LEARNING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 39,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2544,
+   "usedObjects": 39,
+   "boxedObjects": 0,
+   "tris": 2544,
+   "ok": true
+  },
+  "COLLIDER_CATHEDRAL_OF_LEARNING": {
+   "name": "COLLIDER_CATHEDRAL_OF_LEARNING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 186,
+   "usedObjects": 186,
+   "boxedObjects": 0,
+   "parts": 2647,
+   "reliefParts": 2262,
+   "droppedFaces": 7458,
+   "trisAfterRelief": 14055,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14055,
+   "tris": 14055,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 46834,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CATHEDRAL_OF_LEARNING_MASSING",
+   "ok": true
+  },
+  "SHADOW_CATHEDRAL_OF_LEARNING": {
+   "value": 2544,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CATHEDRAL_OF_LEARNING": {
+   "value": 14055,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

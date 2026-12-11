@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cathedral_of_learning.raw.glb",
+ "objects": 186,
+ "triangles": 46834,
+ "materials": 6,
+ "proxies": {
+  "SHADOW_CATHEDRAL_OF_LEARNING": {
+   "name": "SHADOW_CATHEDRAL_OF_LEARNING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 39,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2544,
+   "usedObjects": 39,
+   "boxedObjects": 0,
+   "tris": 2544,
+   "ok": true
+  },
+  "COLLIDER_CATHEDRAL_OF_LEARNING": {
+   "name": "COLLIDER_CATHEDRAL_OF_LEARNING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 186,
+   "usedObjects": 186,
+   "boxedObjects": 0,
+   "parts": 2647,
+   "reliefParts": 2262,
+   "droppedFaces": 7458,
+   "trisAfterRelief": 14055,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14055,
+   "tris": 14055,
+   "ok": true
+  }
+ },
+ "kb": 4297.9,
+ "ok": true,
+ "slug": "cathedral_of_learning",
+ "command": "export"
+}

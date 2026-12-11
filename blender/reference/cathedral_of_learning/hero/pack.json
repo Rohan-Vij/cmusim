@@ -1,0 +1,78 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cathedral_of_learning.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\cathedral_of_learning.glb",
+ "inputKb": 4297.9,
+ "kb": 1138.9,
+ "meshes": 6,
+ "primitives": 6,
+ "tris": 46834,
+ "materials": 6,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_LimestoneDark",
+  "MAT_RoofMembrane",
+  "MAT_SkylightGlass"
+ ],
+ "input_": {
+  "nodes": 186,
+  "meshes": 186,
+  "primitives": 254,
+  "tris": 46834,
+  "materials": 6
+ },
+ "proxies": {
+  "COLLIDER_CATHEDRAL_OF_LEARNING": {
+   "role": "collider",
+   "tris": 14055,
+   "primitives": 1
+  },
+  "SHADOW_CATHEDRAL_OF_LEARNING": {
+   "role": "shadow",
+   "tris": 2544,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 630,
+  "punched": 8398
+ },
+ "budgets": {
+  "meshes": {
+   "value": 6,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 46834,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 6,
+   "was": 6,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 46834,
+   "was": 46834,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CATHEDRAL_OF_LEARNING",
+   "value": 2544,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CATHEDRAL_OF_LEARNING",
+   "value": 14055,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

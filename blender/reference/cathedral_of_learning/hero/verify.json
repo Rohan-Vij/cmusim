@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1399,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.4,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.8228,
+ "iou_osm": 0.9049,
+ "iou_lidar_tolerant": 0.8792,
+ "cells_lidar_only_beyond_1m": 833,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -712.0,
+   -84.0
+  ],
+  [
+   -700.0,
+   -68.0
+  ],
+  [
+   -691.0,
+   -63.0
+  ],
+  [
+   -680.0,
+   -50.0
+  ],
+  [
+   -672.0,
+   -28.0
+  ],
+  [
+   -668.0,
+   -33.0
+  ],
+  [
+   -662.0,
+   -134.0
+  ],
+  [
+   -650.0,
+   -25.0
+  ],
+  [
+   -642.0,
+   -122.0
+  ],
+  [
+   -635.0,
+   -38.0
+  ],
+  [
+   -612.0,
+   -61.0
+  ],
+  [
+   -601.0,
+   -79.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 165.0,
+ "dsm_max_in_footprint": 170.23,
+ "worst_cells": [
+  [
+   -641.0,
+   -73.0,
+   159.4,
+   163.39
+  ],
+  [
+   -637.0,
+   -71.0,
+   163.95,
+   161.73
+  ],
+  [
+   -664.0,
+   -80.0,
+   101.0,
+   103.03
+  ],
+  [
+   -656.0,
+   -91.0,
+   101.0,
+   102.77
+  ],
+  [
+   -670.0,
+   -62.0,
+   25.4,
+   27.16
+  ],
+  [
+   -670.0,
+   -63.0,
+   25.4,
+   27.16
+  ],
+  [
+   -685.0,
+   -74.0,
+   25.4,
+   26.96
+  ],
+  [
+   -668.0,
+   -52.0,
+   27.4,
+   25.87
+  ],
+  [
+   -672.0,
+   -65.0,
+   25.4,
+   26.85
+  ],
+  [
+   -675.0,
+   -68.0,
+   25.4,
+   26.84
+  ],
+  [
+   -671.0,
+   -63.0,
+   25.4,
+   26.83
+  ],
+  [
+   -679.0,
+   -86.0,
+   24.75,
+   26.13
+  ],
+  [
+   -642.0,
+   -57.0,
+   128.8,
+   130.1
+  ],
+  [
+   -676.0,
+   -68.0,
+   25.4,
+   26.7
+  ],
+  [
+   -667.0,
+   -92.0,
+   43.8,
+   45.04
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\cathedral_of_learning\\ref.json",
+ "iou_waiver": "lidar-only cells (833 after the export fixes) are the Fifth Ave street trees and the east-lawn, Bigelow and Forbes trees inside the 6 m buffer (multi-return canopy and smooth crown tops at 10-24 m outside the walls, src/gaps.py); tree-masked tolerant IoU 0.975, 0 model-only cells, roof median 0.04 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8792 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "cathedral_of_learning",
+ "command": "verify"
+}
