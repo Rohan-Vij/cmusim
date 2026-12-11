@@ -22,6 +22,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 4612 Henry St. | way/173059417 | lidar | 10.3 | 10.3 |  | 1 |
 | 4618 Henry St. | way/543159705 | lidar | 9.7 | 9.7 |  | 1 |
 | 4631-4633 Filmore St. | way/543159689 | lidar | 13.8 | 13.8 |  | 1 |
+| 4638 Winthrop St. | way/543159706 | lidar | 10.2 | 10.2 |  | 1 |
 | 4914 Fifth Avenue | way/544174658 | osm_levels | 9.6 | 10.6 | -1.0 | 1 |
 | 5035 Forbes Ave Garages (Greek Quad) | way/27630242 | lidar (steps) | 15.2 | 15.2 |  | 3 |
 | 5120 Holyrood Road | way/544174207 | lidar (steps) | 12.9 | 12.9 |  | 2 |
@@ -299,7 +300,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/543159702 | lidar | 8.2 | 8.2 |  | 1 |
 | — | way/543159703 | lidar | 8.0 | 8.0 |  | 1 |
 | — | way/543159704 | lidar | 12.2 | 12.2 |  | 1 |
-| — | way/543159706 | lidar | 10.2 | 10.2 |  | 1 |
 | — | way/543159707 | lidar | 10.1 | 10.1 |  | 1 |
 | — | way/544173491 | lidar | 7.1 | 7.1 |  | 1 |
 | — | way/544173496 | lidar | 14.1 | 14.1 |  | 1 |
@@ -610,6 +610,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - 4631-4633 Filmore St.: `models/filmore_4631_4633.glb` (hero `filmore_4631_4633`: {"iou": 0.5642, "roofMedian": 0.148, "tris": 4904, "calls": 8, "kb": 176.4, "iouWaiver": "180 lidar-only cells, none inside the OSM outline (renders/review/audit.py): 122 multi-return tree crowns (the big crown W of 4631 over the lean-to, the front-yard trees, and the rear-yard crowns behind both units); 30 cells of the flat neighbour roof way/543159701 (z 6.8-7.5); 18 solid >4 m: 10 rear-yard crown cells at v 81.9-86.8 (a non-planar z 4-5.5 layer, med |res| 0.44, with a 2 m low gap at u -154..-153, that also runs W of the building line and behind 4633, so not a deck: src/facades.py note), 7 front-yard tree / shrub cells at v 63.2-65.7 and 1 crown at (-161.8, 76.6); 7 DSM-only interpolation; 3 low shrub cells. 0 model-only cells; roof median 0.148 is the 1 m DSM max-of-cell bias on 18 deg slopes (raw-point plane fits 0.013-0.022)."})
 - Winthrop St. outbuilding: `models/winthrop_aux.glb` (hero `winthrop_aux`: {"iou": 0.6413, "roofMedian": 0.09, "tris": 1753, "calls": 8, "kb": 66, "iouWaiver": "113 lidar-only cells, none part of this building (src/iou_probe.py, review audit): tree crowns (10-13.4 m canopy over the S diagonal wall and Spring Way, bushes 4-8 m in the E side yard, 2.6 m decks/sheds across Spring Way) and the neighbouring pitched-roof house way/543159689 to the SSE. Model-only cells beyond 1 m: 0; roof residual median 0.09 m."})
 - 4618 Henry St.: `models/henry_4618.glb` (hero `henry_4618`: {"iou": 0.4585, "roofMedian": 0.055, "tris": 1370, "calls": 8, "kb": 62.9, "iouWaiver": "All 222 lidar-only cells are neighbours or trees inside the 6 m verify ring of this 7.4 m wide rowhouse (src/iou_cells.py, review audit): the flat-roofed 4620 Henry St block against the E party wall (way/543159694, parapet h 10.4-10.9), the INI building S of the 1.5 m gap and its round stair tower, and the street-tree crown over the front yard and sidewalk (multi-level returns 4-12 m); 0 model-only cells, roof median 0.06 m"})
+- 4638 Winthrop St.: `models/winthrop_4638.glb` (hero `winthrop_4638`: {"iou": 0.9521, "roofMedian": 0.077, "tris": 2803, "calls": 10, "kb": 113.2})
 - 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
 - 5120 Holyrood Road: `models/holyrood_5120.glb` (hero `holyrood_5120`: {"iou": 0.7732, "roofMedian": 0.102, "tris": 19342, "calls": 7, "kb": 585.3, "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"})
 - 1008 Devonshire Road: `models/devonshire_1008.glb` (hero `devonshire_1008`: {"iou": 0.474, "roofMedian": 0.209, "tris": 3246, "calls": 7, "kb": 95.1, "iouWaiver": "tree canopy (conifer SE, trees S and over the NW corner, WQED lot row), hedge and shrubs, 9 cells of 1016; 0 model-only cells, raw-point roof median 0.019 m"})

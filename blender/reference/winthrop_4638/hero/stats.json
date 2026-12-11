@@ -1,0 +1,102 @@
+{
+ "slug": "winthrop_4638",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\winthrop_4638.blend",
+ "collection": "WINTHROP_4638",
+ "children": [
+  "WINTHROP_4638_MASSING",
+  "WINTHROP_4638_SIGN_DETAIL",
+  "WINTHROP_4638_FACADE_N",
+  "WINTHROP_4638_TRIM_DETAIL",
+  "WINTHROP_4638_FACADE_E",
+  "WINTHROP_4638_FACADE_S",
+  "WINTHROP_4638_FACADE_W",
+  "WINTHROP_4638_ENTRY",
+  "WINTHROP_4638_ROOFS",
+  "WINTHROP_4638_ESCAPE_DETAIL"
+ ],
+ "objects": 41,
+ "meshObjects": 41,
+ "triangles": 2813,
+ "materials": 10,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_GlassBlock",
+  "MAT_PaintedMasonry",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMembraneLight",
+  "MAT_RoofShingleBrown",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassBlock"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_WINTHROP_4638": {
+   "name": "SHADOW_WINTHROP_4638",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 196,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 196,
+   "ok": true
+  },
+  "COLLIDER_WINTHROP_4638": {
+   "name": "COLLIDER_WINTHROP_4638",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 41,
+   "usedObjects": 41,
+   "boxedObjects": 0,
+   "parts": 251,
+   "reliefParts": 189,
+   "droppedFaces": 321,
+   "trisAfterRelief": 2128,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2128,
+   "tris": 2128,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2813,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WINTHROP_4638_MASSING",
+   "ok": true
+  },
+  "SHADOW_WINTHROP_4638": {
+   "value": 196,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WINTHROP_4638": {
+   "value": 2128,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

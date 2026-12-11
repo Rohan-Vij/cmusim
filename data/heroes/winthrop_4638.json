@@ -1,0 +1,45 @@
+{
+  "slug": "winthrop_4638",
+  "osm": "way/543159706",
+  "name": "4638 Winthrop St.",
+  "model": "models/winthrop_4638.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "winthrop-front",
+      "x": -144.7,
+      "y": 108.0,
+      "heading": 174,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-ene-entry",
+      "x": -127.7,
+      "y": 108.7,
+      "heading": 219,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-wnw-garden",
+      "x": -157.6,
+      "y": 106.1,
+      "heading": 144,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9521,
+    "roofMedian": 0.077,
+    "tris": 2803,
+    "calls": 10,
+    "kb": 113.2
+  },
+  "sources": [
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024) via blender/reference/winthrop_4638/ref.json: wall lines, the front section's street-falling flat roof, the main block's low gable and chimneys, the rear flat roof, the E vestibule, the W bay's raised false front and the rear roof vents measured from the point cloud"
+  ],
+  "note": "CMU-owned three-family house (1915): grey-painted brick in three parts, a two-storey front section on Winthrop St (dark flat roof behind a white cornice, a raised false front over the W bay, a lower side-entry vestibule on the E with the door in a deep niche), the three-storey main block under a low red-brown gable, and a three-storey rear section with a white flat roof and a black steel fire escape. The front, E and W faces follow Street View (Nov 2024 / Mar 2025). Rear and side ground floors are typical (assumed) and the fire escape's form is assumed. Tolerant IoU 0.952 misses the 0.97 target only on the utility pole, its sign and the overhead wires in front of the house."
+}

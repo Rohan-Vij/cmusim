@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\winthrop_4638.raw.glb",
+ "objects": 41,
+ "triangles": 2813,
+ "materials": 10,
+ "proxies": {
+  "SHADOW_WINTHROP_4638": {
+   "name": "SHADOW_WINTHROP_4638",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 196,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 196,
+   "ok": true
+  },
+  "COLLIDER_WINTHROP_4638": {
+   "name": "COLLIDER_WINTHROP_4638",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 41,
+   "usedObjects": 41,
+   "boxedObjects": 0,
+   "parts": 251,
+   "reliefParts": 189,
+   "droppedFaces": 321,
+   "trisAfterRelief": 2128,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2128,
+   "tris": 2128,
+   "ok": true
+  }
+ },
+ "kb": 369.4,
+ "ok": true,
+ "slug": "winthrop_4638",
+ "command": "export"
+}
