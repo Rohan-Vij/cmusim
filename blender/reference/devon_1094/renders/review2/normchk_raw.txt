@@ -1,0 +1,6 @@
+00:04.828  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\devon_1094.blend"
+FLIPPED? F_Entry MAT_Concrete 1.04 373.91 27.1 30.75 into M_Rear_Wing
+NORMCHK faces 143 suspect 1
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

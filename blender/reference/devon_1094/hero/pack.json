@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\devon_1094.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\devon_1094.glb",
+ "inputKb": 502.9,
+ "kb": 144.6,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 3822,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_RoofMembrane",
+  "MAT_RoofShingle",
+  "MAT_RoofTileRed",
+  "MAT_TrimDark",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 39,
+  "meshes": 39,
+  "primitives": 73,
+  "tris": 3822,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_DEVON_1094": {
+   "role": "collider",
+   "tris": 2897,
+   "primitives": 1
+  },
+  "SHADOW_DEVON_1094": {
+   "role": "shadow",
+   "tris": 418,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "1094"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 116
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3822,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3822,
+   "was": 3822,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_DEVON_1094",
+   "value": 418,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_DEVON_1094",
+   "value": 2897,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

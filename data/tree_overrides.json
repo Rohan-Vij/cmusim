@@ -2651,6 +2651,16 @@
    "id": "t935",
    "r": 2.5,
    "note": "A W-yard tree SW of 1004 Devonshire Rd (blender/reference/devonshire_1004/NOTES.md: W-yard trees, crowns z 18-24, beside the S block's W gable; real, keep). Its drawn crown ran 0.7 m into the S block's W end at 4-6 m; the --fix default would shrink it to r 2.2, so it is shrunk only to r 2.5 (drawn ~2.8 m, clear of the nearest geometry at 3.0 m). hero clash with devonshire_1004: crown-graze: solid geometry 0.7 m into the 3.7 m crown (nearest 3.0 m from the trunk, at 4-6 m); crown shrunk"
+  },
+  {
+   "id": "t2201",
+   "r": 5.5,
+   "note": "A big tree S of 1094 Devon Rd (blender/reference/devon_1094/NOTES.md: the large crowns S and SW of the house, z 40-42, hide the S wall in Street View; real, keep). Its drawn crown ran 2.0 m into the S wall and the S chimney breasts at 4-13 m, so it is shrunk to r 5.5 (drawn ~6.2 m, clear of the nearest geometry at 6.7 m). hero clash with devon_1094 (auto --fix): crown-graze: solid geometry 2.0 m into the 8.6 m crown (nearest 6.7 m from the trunk, at 4-13 m); crown shrunk"
+  },
+  {
+   "id": "t2237",
+   "remove": true,
+   "note": "Not a tree: a 5.3 m lidar return off the detached garage behind 1094 Devon Rd (blender/reference/devon_1094/NOTES.md: M_Garage_Roof, eave 33.50, ridge 36.12, about 6 m over the ~30.2 garage floor; the garage is not in OSM, so the tree pass read its roof as a crown). Removed. hero clash with devon_1094 (auto --fix): trunk-covered: hero geometry 2.6 m above the trunk base, tree 5.3 m tall; crown-deep: solid geometry 4.0 m into the 4.0 m crown (nearest 0.1 m from the trunk, at 1-5 m)"
   }
  ]
 }

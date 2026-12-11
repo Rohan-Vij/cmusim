@@ -1,0 +1,2 @@
+FLIPPED? F_Entry MAT_Concrete 1.04 373.91 27.1 30.75 into M_Rear_Wing
+NORMCHK faces 143 suspect 1

@@ -163,6 +163,9 @@
     },
     "devonshire_1019": {
       "SIGN_1": { "text": "1019", "style": { "font": "serif", "colour": "#1e1e1e", "background": "#f4f2ec", "align": "center" }, "source": "Street View Sep 2023, Devonshire Rd sidewalk head-on: small dark numerals 1019 on the white panel over the red front door (blender/reference/devonshire_1019/NOTES.md, REVIEW.md item 8)" }
+    },
+    "devon_1094": {
+      "SIGN_1": { "text": "1094", "style": { "font": "serif", "colour": "#1e1e1e", "background": "none", "align": "center" }, "source": "Street View Jun 2019, Devon Rd head-on: small dark numerals 1094 centred on the white portico entablature (blender/reference/devon_1094/REVIEW.md defect 1)" }
     }
   }
 }

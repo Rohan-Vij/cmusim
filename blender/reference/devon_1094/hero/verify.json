@@ -1,0 +1,170 @@
+{
+ "cells_compared": 66,
+ "roof_residual_median_abs": 0.039,
+ "roof_residual_p95_abs": 0.236,
+ "roof_bias_median": -0.037,
+ "iou_lidar": 0.4978,
+ "iou_osm": 0.7018,
+ "iou_lidar_tolerant": 0.6397,
+ "cells_lidar_only_beyond_1m": 165,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   366.0,
+   18.0
+  ],
+  [
+   368.0,
+   17.0
+  ],
+  [
+   369.0,
+   18.0
+  ],
+  [
+   370.0,
+   18.0
+  ],
+  [
+   371.0,
+   15.0
+  ],
+  [
+   372.0,
+   13.0
+  ],
+  [
+   373.0,
+   12.0
+  ],
+  [
+   374.0,
+   13.0
+  ],
+  [
+   376.0,
+   11.0
+  ],
+  [
+   379.0,
+   11.0
+  ],
+  [
+   382.0,
+   11.0
+  ],
+  [
+   386.0,
+   16.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 40.02,
+ "dsm_max_in_footprint": 39.94,
+ "worst_cells": [
+  [
+   378.0,
+   18.0,
+   37.9,
+   38.21
+  ],
+  [
+   376.0,
+   23.0,
+   37.85,
+   38.14
+  ],
+  [
+   380.0,
+   27.0,
+   37.81,
+   38.09
+  ],
+  [
+   385.0,
+   24.0,
+   37.85,
+   38.09
+  ],
+  [
+   382.0,
+   18.0,
+   38.06,
+   38.29
+  ],
+  [
+   377.0,
+   25.0,
+   37.92,
+   38.13
+  ],
+  [
+   376.0,
+   22.0,
+   38.08,
+   38.28
+  ],
+  [
+   379.0,
+   27.0,
+   38.04,
+   38.24
+  ],
+  [
+   381.0,
+   26.0,
+   38.11,
+   38.3
+  ],
+  [
+   379.0,
+   18.0,
+   38.13,
+   38.32
+  ],
+  [
+   381.0,
+   17.0,
+   38.06,
+   38.23
+  ],
+  [
+   383.0,
+   21.0,
+   38.22,
+   38.38
+  ],
+  [
+   384.0,
+   23.0,
+   38.16,
+   38.31
+  ],
+  [
+   377.0,
+   24.0,
+   38.15,
+   38.29
+  ],
+  [
+   378.0,
+   26.0,
+   38.22,
+   38.35
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\devon_1094\\ref.json",
+ "iou_waiver": "tree canopy round the house (street trees on the front lawn, large crowns S, SW and W toward the Greek Quad) and shrubs W of the rear wing: all lidar-only cells are trees, none inside the OSM outline; 0 model-only cells; roof median 0.039 m, p95 0.236 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6397 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "devon_1094",
+ "command": "verify"
+}

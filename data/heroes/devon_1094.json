@@ -1,0 +1,51 @@
+{
+  "slug": "devon_1094",
+  "osm": "way/27643505",
+  "name": "1094 Devon Road",
+  "model": "models/devon_1094.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devon-front",
+      "x": 400.7,
+      "y": 15.9,
+      "heading": 291,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Devon Rd head-on (the solved Jun 2019 Street View spot): the E front with the white semicircular portico, the arched window trio, the lantern and fanlight, the S chimney stacks and the garage gable past the N end"
+    },
+    {
+      "name": "devon-se",
+      "x": 390.3,
+      "y": 0.3,
+      "heading": 320,
+      "pitch": 8,
+      "alt": 0,
+      "note": "in front of 1091 Devon Rd: the front obliquely with the SE corner, the S chimney breasts and the S dormer between them"
+    },
+    {
+      "name": "devon-ne",
+      "x": 401.2,
+      "y": 27.6,
+      "heading": 240,
+      "pitch": 6,
+      "alt": 0,
+      "note": "in front of 1085 Devon Rd: the N wall between its two chimney breasts, the N dormer and the detached garage's front gable with its white door"
+    }
+  ],
+  "metrics": {
+    "iou": 0.6397,
+    "roofMedian": 0.039,
+    "tris": 3822,
+    "calls": 8,
+    "kb": 144.6,
+    "iouWaiver": "tree canopy round the house (street trees on the front lawn, large crowns S, SW and W toward the Greek Quad) and shrubs W of the rear wing: all lidar-only cells are trees, none inside the OSM outline; 0 model-only cells; roof median 0.039 m, p95 0.236 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/27643505",
+    "USGS 3DEP 2024 PA lidar (PA_17County_D24) via blender/reference/devon_1094/ref.json: the ~30 deg hip roof and its low-hip deck, the three hipped dormers, the five chimney stacks, the semicircular portico, the 1-storey rear wing and the detached gabled garage",
+    "CMU property list (workflow brief): CMU-owned house, built 1912, two storeys, brick"
+  ],
+  "note": "CMU-owned house, 1094 Devon Rd (1912, red brick, ~161 m2, ~10 m): two-storey brick house E of the Greek Quad, front facing ESE onto Devon Rd. A ~30 deg hip roof with a white low-hip deck, three hipped dormers (S, W, N), five chimney stacks (two full-height breasts on the N wall, two exterior S stacks with the S dormer tight between them), a white semicircular entry portico with an arched window trio above, a lantern clear of the fanlight and small dark numerals 1094 on the portico entablature (SIGN_1), a one-storey flat-roofed rear wing to the W, and a detached red-brick garage with a front gable and a white panel door (3.05 m) just N of the NW corner. ASSUMED: the S wall openings (behind trees), the whole W elevation and the rear wing (under canopy), the garage S and W sides and the dormer fronts (window or louvre) are hidden in all imagery; the main roof is red tile or shingle, judged from the satellite top-down. The garage is not in OSM; it is modelled from the lidar and the Street View panos as part of this hero. Nothing else is hidden. INTEGRATE: data/signs.json needs \"devon_1094\": { \"SIGN_1\": { \"text\": \"1094\", \"style\": { \"font\": \"serif\", \"colour\": \"#1e1e1e\", \"background\": \"none\", \"align\": \"center\" } } } or the numerals draw white on white. IoU waived: tree canopy round the house (street trees on the front lawn, large crowns S, SW and W toward the Greek Quad) and shrubs W of the rear wing: all lidar-only cells are trees, none inside the OSM outline; 0 model-only cells; roof median 0.039 m, p95 0.236 m."
+}

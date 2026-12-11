@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\devon_1094.raw.glb",
+ "objects": 40,
+ "triangles": 3834,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_DEVON_1094": {
+   "name": "SHADOW_DEVON_1094",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 16,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 418,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "tris": 418,
+   "ok": true
+  },
+  "COLLIDER_DEVON_1094": {
+   "name": "COLLIDER_DEVON_1094",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 40,
+   "usedObjects": 40,
+   "boxedObjects": 0,
+   "parts": 234,
+   "reliefParts": 109,
+   "droppedFaces": 443,
+   "trisAfterRelief": 2897,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2897,
+   "tris": 2897,
+   "ok": true
+  }
+ },
+ "kb": 502.9,
+ "ok": true,
+ "slug": "devon_1094",
+ "command": "export"
+}

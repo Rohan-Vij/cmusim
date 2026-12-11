@@ -1,0 +1,9 @@
+render_view.py cameras for the facade-pass comparison (WORKBENCH, --hide-ref). Street View Jun 2019 is reference only.
+fac_front.png       --eye 400.72,15.85,30.73 --target 391.39,19.44,31.08 --lens 14.93 --size 1536x695   (solved Street View camera, pano jXiAEaDBbpphP9Rr1_IFgw, heading 291.1, pitch 2; ground 28.51)
+fac_front_zoom.png  --eye 400.72,15.85,30.73 --target 385.7,22.0,33.6 --lens 40 --size 1536x900
+fac_se.png          --eye 390.26,0.28,28.23 --target 383.86,7.91,29.10 --lens 15 --size 1536x695      (pano GVJBzfJLH3aQYmNfn0Y3AA in front of 1091, heading 320; eye DEM + 1.6)
+fac_ne.png          --eye 401.22,27.57,31.27 --target 392.57,22.58,31.79 --lens 15 --size 1536x695     (pano -tY8Xc0eMGc_-jVG1U425A in front of 1085, heading 240; eye DEM + 1.6)
+fix2_*.png (facade re-run 2026-12-11, after the review fixes): fix2_front / fix2_front_zoom / fix2_ne / fix2_se use the four cameras above;
+fix2_walk.png       --eye 389.81,17.66,32.00 --target 384.95,19.78,33.00 --lens 30 --size 1200x800   (portico from the walk: lantern vs fanlight)
+fix2_chim.png       --eye 382.37,5.62,43.00 --target 378.24,16.16,39.50 --lens 35 --size 1200x800    (raised, S stacks: caps)
+fix2_wing.png       --eye 366.26,22.47,31.50 --target 374.03,24.54,33.00 --lens 24 --size 1200x800   (rear wing SW corner: fascia band)

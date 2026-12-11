@@ -1,0 +1,138 @@
+00:03.406  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\devon_1094.blend"
+NOBJ 40
+MAT MAT_BrickRed users 20 cull True (0.45, 0.2, 0.15, 1.0)
+MAT MAT_Concrete users 4 cull True (0.62, 0.61, 0.58, 1.0)
+MAT MAT_Glass users 12 cull False (0.09, 0.11, 0.13, 1.0)
+MAT MAT_RoofMembrane users 3 cull True (0.82, 0.82, 0.8, 1.0)
+MAT MAT_RoofShingle users 1 cull True (0.3, 0.29, 0.28, 1.0)
+MAT MAT_RoofTileRed users 5 cull True (0.5, 0.24, 0.17, 1.0)
+MAT MAT_TrimDark users 2 cull True (0.12, 0.1, 0.09, 1.0)
+MAT MAT_TrimWhite users 27 cull True (0.86, 0.86, 0.83, 1.0)
+OBJ F_Entry DEVON_1094_ENTRY 334 u 373.26 389.44 v 20.26 28.66 z 30.1 33.77 bot-dem -0.59 -0.32 collide None uv 1 MAT_Concrete,MAT_TrimWhite
+OBJ F_E_skin DEVON_1094_FACADE_E 426 u 385.68 385.82 v 15.9 28.22 z 27.87 36.17 bot-dem -2.85 -1.68 collide None uv 1 MAT_BrickRed,MAT_Glass,MAT_TrimWhite
+OBJ F_GAR_E_skin DEVON_1094_FACADE_GARAGE 2 u 377.94 378.14 v 30.44 33.48 z 30.69 32.94 bot-dem -0.06 -0.01 collide None uv 1 MAT_TrimWhite
+OBJ F_N_skin DEVON_1094_FACADE_N 162 u 374.62 385.75 v 28.15 28.28 z 27.87 36.17 bot-dem -2.84 -2.77 collide None uv 1 MAT_BrickRed,MAT_Glass,MAT_TrimWhite
+OBJ F_RW_N_skin DEVON_1094_FACADE_N 26 u 373.05 374.77 v 27.0 27.15 z 29.26 33.9 bot-dem -1.38 -1.25 collide None uv 1 MAT_BrickRed,MAT_TrimWhite
+OBJ F_S_skin DEVON_1094_FACADE_S 196 u 374.62 385.75 v 15.84 15.97 z 27.87 36.17 bot-dem -1.68 -0.75 collide None uv 1 MAT_BrickRed,MAT_Glass,MAT_TrimWhite
+OBJ F_RW_S_skin DEVON_1094_FACADE_S 38 u 373.05 374.77 v 20.44 20.6 z 29.26 33.9 bot-dem -0.57 -0.52 collide None uv 1 MAT_BrickRed,MAT_Glass,MAT_TrimWhite
+OBJ F_W_skin DEVON_1094_FACADE_W 156 u 374.56 374.69 v 15.9 28.22 z 27.87 36.17 bot-dem -2.77 -0.75 collide None uv 1 MAT_BrickRed,MAT_Glass,MAT_TrimWhite
+OBJ F_RW_W_skin DEVON_1094_FACADE_W 90 u 372.99 373.15 v 20.45 27.15 z 29.26 33.9 bot-dem -1.25 -0.57 collide None uv 1 MAT_BrickRed,MAT_Glass,MAT_TrimWhite
+OBJ M_Main_Walls DEVON_1094_MASSING 12 u 374.72 385.65 v 16.0 28.12 z 27.87 36.16 bot-dem -2.79 -0.8 collide None uv 1 MAT_BrickRed
+OBJ M_Main_Roof DEVON_1094_MASSING 24 u 373.72 386.52 v 15.1 29.05 z 36.17 38.8 bot-dem 5.59 7.74 collide None uv 1 MAT_RoofMembrane,MAT_RoofTileRed,MAT_TrimWhite
+OBJ M_Dormer_S DEVON_1094_MASSING 28 u 378.47 380.6 v 15.85 17.93 z 36.65 38.05 bot-dem 6.9 7.41 collide None uv 1 MAT_BrickRed,MAT_RoofTileRed
+OBJ M_Dormer_N DEVON_1094_MASSING 28 u 378.3 380.75 v 26.11 28.27 z 36.69 38.08 bot-dem 6.02 6.25 collide None uv 1 MAT_BrickRed,MAT_RoofTileRed
+OBJ M_Dormer_W DEVON_1094_MASSING 28 u 374.57 376.65 v 20.97 23.45 z 36.66 38.05 bot-dem 6.49 6.79 collide None uv 1 MAT_BrickRed,MAT_RoofTileRed
+OBJ M_Chimney_NW DEVON_1094_MASSING 24 u 374.75 377.12 v 27.5 28.45 z 27.87 39.7 bot-dem -2.84 -2.77 collide None uv 1 MAT_BrickRed
+OBJ M_Chimney_NE DEVON_1094_MASSING 24 u 381.31 383.55 v 27.45 28.45 z 27.87 39.92 bot-dem -2.85 -2.78 collide None uv 1 MAT_BrickRed
+OBJ M_Chimney_SA DEVON_1094_MASSING 12 u 377.72 378.58 v 16.05 16.85 z 35.57 39.62 bot-dem 6.11 6.39 collide None uv 1 MAT_BrickRed
+OBJ M_Chimney_SB DEVON_1094_MASSING 24 u 380.45 382.6 v 15.58 16.5 z 27.87 39.8 bot-dem -1.65 -1.33 collide None uv 1 MAT_BrickRed
+OBJ M_Chimney_SC DEVON_1094_MASSING 12 u 382.78 383.84 v 15.95 16.65 z 35.57 39.55 bot-dem 5.78 6.1 collide None uv 1 MAT_BrickRed
+OBJ M_Portico_Roof DEVON_1094_MASSING 72 u 385.6 388.26 v 20.2 23.8 z 33.77 34.32 bot-dem 3.04 3.36 collide None uv 1 MAT_RoofMembrane,MAT_TrimWhite
+OBJ M_Portico_Floor DEVON_1094_MASSING 72 u 385.6 388.26 v 20.2 23.8 z 30.11 31.05 bot-dem -0.62 -0.3 collide None uv 1 MAT_TrimWhite
+OBJ M_Rear_Wing DEVON_1094_MASSING 12 u 373.15 374.77 v 20.6 27.0 z 29.26 33.88 bot-dem -1.37 -0.54 collide None uv 1 MAT_BrickRed,MAT_RoofMembrane
+OBJ M_Garage_Walls DEVON_1094_MASSING 12 u 372.27 378.18 v 29.44 34.57 z 30.17 33.34 bot-dem -0.61 -0.28 collide None uv 1 MAT_BrickRed
+OBJ M_Garage_Gables DEVON_1094_MASSING 16 u 372.27 378.18 v 29.44 34.57 z 33.34 35.97 bot-dem 2.56 2.89 collide None uv 1 MAT_BrickRed
+OBJ M_Garage_Roof DEVON_1094_MASSING 20 u 372.0 378.45 v 29.13 34.89 z 33.35 36.12 bot-dem 2.57 2.95 collide None uv 1 MAT_RoofShingle,MAT_TrimWhite
+OBJ F_Roofs DEVON_1094_ROOFS 120 u 374.7 383.89 v 15.53 28.5 z 39.1 39.93 bot-dem 9.29 9.65 collide None uv 1 MAT_BrickRed,MAT_Concrete
+OBJ SIGN_1 DEVON_1094_SIGN_DETAIL 12 u 388.27 388.28 v 21.83 22.17 z 33.98 34.12 bot-dem 3.33 3.34 collide 0 uv 1 MAT_TrimWhite
+OBJ F_E_detail DEVON_1094_TRIM_DETAIL 510 u 385.68 386.62 v 16.08 28.04 z 28.17 36.17 bot-dem -2.5 -1.47 collide 0 uv 1 MAT_Glass,MAT_TrimDark,MAT_TrimWhite
+OBJ F_S_detail DEVON_1094_TRIM_DETAIL 252 u 374.8 385.57 v 15.03 15.97 z 28.17 36.17 bot-dem -1.37 -0.44 collide 0 uv 1 MAT_TrimWhite
+OBJ F_N_detail DEVON_1094_TRIM_DETAIL 196 u 374.8 385.57 v 28.15 29.09 z 28.17 36.17 bot-dem -2.49 -2.48 collide 0 uv 1 MAT_TrimWhite
+OBJ F_W_detail DEVON_1094_TRIM_DETAIL 208 u 373.7 374.69 v 16.08 28.06 z 28.17 36.17 bot-dem -2.47 -0.5 collide 0 uv 1 MAT_TrimWhite
+OBJ F_RW_W_detail DEVON_1094_TRIM_DETAIL 66 u 373.07 373.12 v 20.88 26.73 z 31.7 33.1 bot-dem 1.19 1.82 collide 0 uv 1 MAT_TrimWhite
+OBJ F_RW_N_detail DEVON_1094_TRIM_DETAIL 18 u 373.46 374.36 v 27.03 27.07 z 31.2 33.25 bot-dem 0.58 0.64 collide 0 uv 1 MAT_Glass,MAT_TrimWhite
+OBJ F_RW_S_detail DEVON_1094_TRIM_DETAIL 22 u 373.61 374.31 v 20.52 20.57 z 31.7 33.1 bot-dem 1.89 1.91 collide 0 uv 1 MAT_TrimWhite
+OBJ F_D_Dormer_S_detail DEVON_1094_TRIM_DETAIL 30 u 378.62 380.45 v 15.94 16.0 z 36.9 37.56 bot-dem 7.55 7.67 collide 0 uv 1 MAT_Glass,MAT_TrimWhite
+OBJ F_D_Dormer_N_detail DEVON_1094_TRIM_DETAIL 30 u 378.45 380.6 v 28.12 28.18 z 36.94 37.59 bot-dem 6.27 6.3 collide 0 uv 1 MAT_Glass,MAT_TrimWhite
+OBJ F_D_Dormer_W_detail DEVON_1094_TRIM_DETAIL 30 u 374.66 374.72 v 21.12 23.3 z 36.91 37.56 bot-dem 6.74 7.04 collide 0 uv 1 MAT_Glass,MAT_TrimWhite
+OBJ F_GAR_E_detail DEVON_1094_TRIM_DETAIL 84 u 377.91 378.19 v 30.3 33.62 z 30.69 35.41 bot-dem -0.06 -0.01 collide 0 uv 1 MAT_Concrete,MAT_TrimWhite
+OBJ F_Entry_detail DEVON_1094_TRIM_DETAIL 250 u 385.75 388.33 v 20.13 23.87 z 33.37 34.3 bot-dem 2.74 2.78 collide 0 uv 1 MAT_Glass,MAT_TrimDark,MAT_TrimWhite
+OBJ F_Roof_detail DEVON_1094_TRIM_DETAIL 156 u 373.6 386.64 v 14.98 29.17 z 36.26 40.02 bot-dem 5.68 7.85 collide 0 uv 1 MAT_Concrete,MAT_RoofTileRed,MAT_TrimWhite
+MASS M_Main_Walls nonmanifold 0 vol 1098.19 faces 6
+MASS M_Main_Roof nonmanifold 0 vol 255.48 faces 13
+MASS M_Dormer_S nonmanifold 0 vol 4.85 faces 15
+MASS M_Dormer_N nonmanifold 0 vol 5.85 faces 15
+MASS M_Dormer_W nonmanifold 0 vol 5.69 faces 15
+MASS M_Chimney_NW nonmanifold 0 vol 14.41 faces 12
+MASS M_Chimney_NE nonmanifold 0 vol 14.93 faces 12
+MASS M_Chimney_SA nonmanifold 0 vol 2.79 faces 6
+MASS M_Chimney_SB nonmanifold 0 vol 13.37 faces 12
+MASS M_Chimney_SC nonmanifold 0 vol 2.95 faces 6
+MASS M_Portico_Roof nonmanifold 0 vol 4.48 faces 21
+MASS M_Portico_Floor nonmanifold 0 vol 7.66 faces 21
+MASS M_Rear_Wing nonmanifold 0 vol 47.9 faces 6
+MASS M_Garage_Walls nonmanifold 0 vol 84.5 faces 6
+MASS M_Garage_Gables nonmanifold 0 vol 39.09 faces 7
+MASS M_Garage_Roof nonmanifold 0 vol 4.9 faces 8
+HIGHSILL F_E_skin MAT_Glass 385.68 19.17 z 34.45 36.0 dem 30.41
+HIGHSILL F_E_skin MAT_Glass 385.68 24.87 z 34.45 36.0 dem 30.7
+HIGHSILL F_E_skin MAT_Glass 385.68 20.73 z 35.2 35.7 dem 30.51
+HIGHSILL F_E_skin MAT_Glass 385.68 20.73 z 35.7 36.04 dem 30.51
+HIGHSILL F_E_skin MAT_Glass 385.68 22.0 z 35.2 35.7 dem 30.6
+HIGHSILL F_E_skin MAT_Glass 385.68 22.0 z 35.7 36.04 dem 30.6
+HIGHSILL F_E_skin MAT_Glass 385.68 23.27 z 35.2 35.7 dem 30.7
+HIGHSILL F_E_skin MAT_Glass 385.68 23.27 z 35.7 36.04 dem 30.7
+HIGHSILL F_E_skin MAT_Glass 385.68 22.0 z 32.63 33.38 dem 30.6
+HIGHSILL F_RW_N_detail MAT_Glass 373.91 27.04 z 32.25 33.1 dem 30.6
+HIGHSILL F_D_Dormer_S_detail MAT_Glass 379.53 15.97 z 37.07 37.44 dem 29.06
+HIGHSILL F_D_Dormer_N_detail MAT_Glass 379.53 28.15 z 37.11 37.47 dem 30.68
+HIGHSILL F_D_Dormer_W_detail MAT_Glass 374.69 22.21 z 37.08 37.44 dem 30.05
+HIGHSILL F_Entry_detail MAT_Glass 386.36 21.89 z 33.37 33.69 dem 30.56
+HIGHSILL F_Entry_detail MAT_Glass 386.36 22.11 z 33.37 33.69 dem 30.66
+HIGHSILL F_Entry_detail MAT_Glass 386.47 22.0 z 33.37 33.69 dem 30.67
+HIGHSILL F_Entry_detail MAT_Glass 386.25 22.0 z 33.37 33.69 dem 30.54
+HIGHSILL F_S_skin MAT_Glass 376.2 15.97 z 31.65 33.0 dem 28.72
+HIGHSILL F_S_skin MAT_Glass 376.2 15.97 z 34.45 35.95 dem 28.72
+HIGHSILL F_S_skin MAT_Glass 379.55 15.97 z 31.65 33.0 dem 29.06
+HIGHSILL F_S_skin MAT_Glass 379.55 15.97 z 34.45 35.95 dem 29.06
+HIGHSILL F_S_skin MAT_Glass 384.7 15.97 z 31.65 33.0 dem 29.31
+HIGHSILL F_S_skin MAT_Glass 384.7 15.97 z 34.45 35.95 dem 29.31
+HIGHSILL F_RW_S_skin MAT_Glass 373.96 20.57 z 31.7 33.1 dem 29.74
+HIGHSILL F_N_skin MAT_Glass 384.6 28.15 z 34.6 35.95 dem 30.62
+HIGHSILL F_N_skin MAT_Glass 380.65 28.15 z 34.6 35.95 dem 30.68
+HIGHSILL F_N_skin MAT_Glass 379.05 28.15 z 34.6 35.95 dem 30.68
+HIGHSILL F_N_skin MAT_Glass 380.7 28.15 z 32.3 33.0 dem 30.68
+HIGHSILL F_W_skin MAT_Glass 374.69 18.3 z 31.65 33.0 dem 29.55
+HIGHSILL F_W_skin MAT_Glass 374.69 18.3 z 34.45 35.95 dem 29.55
+HIGHSILL F_W_skin MAT_Glass 374.69 22.1 z 34.45 35.95 dem 30.03
+HIGHSILL F_W_skin MAT_Glass 374.69 25.6 z 34.45 35.95 dem 30.52
+HIGHSILL F_RW_W_skin MAT_Glass 373.12 21.55 z 31.7 33.1 dem 29.99
+COPLANAR 1 ('M_Main_Walls', 'MAT_BrickRed', 'M_Chimney_NW', 'MAT_BrickRed') area 0.284 [(0.284, (380.18, 22.06), 27.87, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Main_Walls', 'MAT_BrickRed', 'M_Chimney_NE', 'MAT_BrickRed') area 0.258 [(0.258, (380.18, 22.06), 27.87, (0.0, 0.0, -1.0))]
+COPLANAR 1 ('M_Main_Walls', 'MAT_BrickRed', 'M_Chimney_SB', 'MAT_BrickRed') area 0.21 [(0.21, (380.18, 22.06), 27.87, (0.0, 0.0, -1.0))]
+INWARD_FACES 30
+  IN M_Main_Roof MAT_TrimWhite 3.49 (386.52, 22.07) 36.29
+  IN M_Dormer_S MAT_BrickRed 1.9 (379.54, 17.93) 37.17
+  IN M_Dormer_N MAT_BrickRed 2.22 (379.52, 26.11) 37.2
+  IN M_Dormer_W MAT_BrickRed 2.25 (376.65, 22.21) 37.17
+  IN M_Chimney_NW MAT_BrickRed 6.53 (375.54, 27.5) 37.63
+  IN M_Chimney_NW MAT_BrickRed 3.92 (376.33, 27.97) 37.63
+  IN M_Chimney_NW MAT_BrickRed 19.55 (375.93, 28.0) 31.99
+  IN M_Chimney_NE MAT_BrickRed 7.48 (382.17, 27.45) 37.74
+  IN M_Chimney_NE MAT_BrickRed 17.74 (382.48, 28.0) 31.99
+  IN M_Chimney_SA MAT_BrickRed 3.48 (378.15, 16.85) 37.59
+  IN M_Chimney_SB MAT_BrickRed 4.74 (381.01, 16.5) 37.69
+  IN M_Chimney_SB MAT_BrickRed 17.33 (381.55, 16.1) 31.99
+  IN M_Chimney_SC MAT_BrickRed 4.22 (383.31, 16.65) 37.56
+  IN M_Portico_Roof MAT_TrimWhite 1.98 (385.6, 22.0) 34.04
+  IN M_Portico_Floor MAT_TrimWhite 3.38 (385.6, 22.0) 30.58
+  IN M_Rear_Wing MAT_BrickRed 29.57 (374.77, 23.8) 31.57
+  IN F_E_skin MAT_TrimWhite 2.15 (385.68, 22.0) 31.92
+  IN F_E_skin MAT_BrickRed 4.9 (385.75, 20.09) 32.02
+  IN F_E_skin MAT_BrickRed 4.98 (385.75, 20.73) 31.53
+  IN F_E_skin MAT_BrickRed 1.49 (385.75, 21.16) 32.02
+  IN F_E_skin MAT_BrickRed 1.37 (385.75, 21.45) 29.53
+  IN F_E_skin MAT_BrickRed 1.14 (385.75, 21.45) 34.78
+  IN F_E_skin MAT_BrickRed 2.26 (385.75, 22.0) 29.53
+  IN F_E_skin MAT_BrickRed 1.24 (385.75, 22.0) 34.29
+  IN F_E_skin MAT_BrickRed 1.37 (385.75, 22.55) 29.53
+  IN F_E_skin MAT_BrickRed 1.14 (385.75, 22.55) 34.78
+  IN F_E_skin MAT_BrickRed 1.49 (385.75, 22.84) 32.02
+  IN F_E_skin MAT_BrickRed 4.98 (385.75, 23.27) 31.53
+  IN F_E_skin MAT_BrickRed 4.98 (385.75, 23.91) 32.02
+  IN F_W_skin MAT_BrickRed 5.5 (374.62, 23.85) 35.03
+TOPDOWN_FIRSTHIT {'MAT_RoofShingle': 523, 'MAT_TrimWhite': 140, 'MAT_RoofMembrane': 767, 'MAT_Concrete': 138, 'MAT_RoofTileRed': 2103, 'MAT_BrickRed': 11}
+ROOF_HOLES 0 []
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
