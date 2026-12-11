@@ -1,0 +1,99 @@
+{
+ "slug": "beeler_5111",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\beeler_5111.blend",
+ "collection": "BEELER_5111",
+ "children": [
+  "BEELER_5111_MASSING",
+  "BEELER_5111_FACADE_SE",
+  "BEELER_5111_TRIM_DETAIL",
+  "BEELER_5111_FACADE_NE",
+  "BEELER_5111_FACADE_NW",
+  "BEELER_5111_FACADE_SW",
+  "BEELER_5111_ROOFS",
+  "BEELER_5111_ENTRANCE",
+  "BEELER_5111_RAIL_DETAIL",
+  "BEELER_5111_SIGN_DETAIL"
+ ],
+ "objects": 28,
+ "meshObjects": 28,
+ "triangles": 1763,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_RailSteel",
+  "MAT_RoofShingle",
+  "MAT_SidingSalmon",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_BEELER_5111": {
+   "name": "SHADOW_BEELER_5111",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 6,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 124,
+   "usedObjects": 6,
+   "boxedObjects": 0,
+   "tris": 124,
+   "ok": true
+  },
+  "COLLIDER_BEELER_5111": {
+   "name": "COLLIDER_BEELER_5111",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 28,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "parts": 133,
+   "reliefParts": 94,
+   "droppedFaces": 351,
+   "trisAfterRelief": 1038,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1038,
+   "tris": 1038,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 1763,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "BEELER_5111_MASSING",
+   "ok": true
+  },
+  "SHADOW_BEELER_5111": {
+   "value": 124,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_BEELER_5111": {
+   "value": 1038,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

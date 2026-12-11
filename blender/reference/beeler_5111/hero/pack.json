@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\beeler_5111.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\beeler_5111.glb",
+ "inputKb": 237.3,
+ "kb": 75,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 1753,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_RailSteel",
+  "MAT_RoofShingle",
+  "MAT_SidingSalmon",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 27,
+  "meshes": 27,
+  "primitives": 65,
+  "tris": 1753,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_BEELER_5111": {
+   "role": "collider",
+   "tris": 1038,
+   "primitives": 1
+  },
+  "SHADOW_BEELER_5111": {
+   "role": "shadow",
+   "tris": 124,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "5111"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 38
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1753,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1753,
+   "was": 1753,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_BEELER_5111",
+   "value": 124,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_BEELER_5111",
+   "value": 1038,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

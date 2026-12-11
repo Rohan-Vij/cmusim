@@ -1,0 +1,110 @@
+{
+ "cells_compared": 5,
+ "roof_residual_median_abs": 0.13,
+ "roof_residual_p95_abs": 0.231,
+ "roof_bias_median": -0.13,
+ "iou_lidar": 0.3886,
+ "iou_osm": 0.8293,
+ "iou_lidar_tolerant": 0.545,
+ "cells_lidar_only_beyond_1m": 96,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   592.0,
+   -89.0
+  ],
+  [
+   594.0,
+   -88.0
+  ],
+  [
+   596.0,
+   -88.0
+  ],
+  [
+   598.0,
+   -88.0
+  ],
+  [
+   601.0,
+   -85.0
+  ],
+  [
+   603.0,
+   -78.0
+  ],
+  [
+   604.0,
+   -81.0
+  ],
+  [
+   605.0,
+   -85.0
+  ],
+  [
+   605.0,
+   -77.0
+  ],
+  [
+   606.0,
+   -83.0
+  ],
+  [
+   606.0,
+   -75.0
+  ],
+  [
+   607.0,
+   -77.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 31.35,
+ "dsm_max_in_footprint": 30.61,
+ "worst_cells": [
+  [
+   599.0,
+   -79.0,
+   30.09,
+   30.32
+  ],
+  [
+   597.0,
+   -79.0,
+   30.11,
+   30.26
+  ],
+  [
+   599.0,
+   -78.0,
+   30.22,
+   30.35
+  ],
+  [
+   597.0,
+   -80.0,
+   30.05,
+   30.17
+  ],
+  [
+   598.0,
+   -79.0,
+   30.5,
+   30.39
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\beeler_5111\\ref.json",
+ "iou_waiver": "96-97 lidar-only cells, none of them 5111 structure (src/iou_cells.py): 43 multi-return tree crowns (the evergreen at the SW front corner, the maple and the tree over the NE drive between 5111 and 5117); 39 smooth 3-5 m returns in the front yard and along the NE drive (dense evergreen / shrub tops, the low roof on 5117's SW side outside its OSM ring at G u 5-7); 14 in or within 1 m of 5117 (way/544174140); 1 DSM-only. NE wall pinned by 45 wall returns at u 4.01 and the roof returns end at u 4.16. 0 model-only cells; raw-return roof fit median |res| 0.042 m, p95 0.15 m (src/pointcheck.py)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.545 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "beeler_5111",
+ "command": "verify"
+}

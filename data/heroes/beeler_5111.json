@@ -1,0 +1,49 @@
+{
+  "slug": "beeler_5111",
+  "osm": "way/544174442",
+  "name": "5111 Beeler Street",
+  "model": "models/beeler_5111.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.0
+  },
+  "viewpoints": [
+    {
+      "name": "beeler-front",
+      "x": 603.6,
+      "y": -103.0,
+      "heading": 344,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "beeler-garage",
+      "x": 611.0,
+      "y": -95.4,
+      "heading": 325,
+      "pitch": 9,
+      "alt": 0
+    },
+    {
+      "name": "beeler-sw",
+      "x": 595.8,
+      "y": -105.0,
+      "heading": 5,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.545,
+    "roofMedian": 0.13,
+    "tris": 1753,
+    "calls": 8,
+    "kb": 75,
+    "iouWaiver": "96-97 lidar-only cells, none of them 5111 structure (src/iou_cells.py): 43 multi-return tree crowns (the evergreen at the SW front corner, the maple and the tree over the NE drive between 5111 and 5117); 39 smooth 3-5 m returns in the front yard and along the NE drive (dense evergreen / shrub tops, the low roof on 5117's SW side outside its OSM ring at G u 5-7); 14 in or within 1 m of 5117 (way/544174140); 1 DSM-only. NE wall pinned by 45 wall returns at u 4.01 and the roof returns end at u 4.16. 0 model-only cells; raw-return roof fit median |res| 0.042 m, p95 0.15 m (src/pointcheck.py)"
+  },
+  "sources": [
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via ref.json: walls, hip-and-gable roof, front-gable bay, wider front half with its own hip, and the exterior chimney measured from the point cloud",
+    "Allegheny County property record summary: built 1951, two storeys, brick"
+  ],
+  "note": "CMU-owned single house (1951), NW side of Beeler St behind the Forbes-Beeler Apartments. Two storeys over a tuck-under garage, red-orange brick, hipped dark grey shingle roof with a brick NE gable end; front-gable bay on the NE half of the front (white sectional garage door in a block base, twin window, salmon lap-siding gable with red rakes); the front half is 2.1 m wider to the SW with its own hip; exterior brick chimney on the rear half's SW wall; front door with storm door, cream quoins and a concrete stoop with a black iron rail; house number 5111 left of the door. The NE, rear and rear-half SW window layouts are typical for the type: trees and the rear fence hide them in all imagery. iou is low because the verify ring is mostly tree crowns, shrubs and 5117 (see iouWaiver). At integrate: data/signs.json beeler_5111 SIGN_1 {font sans, colour #1e1e1e, background none, effect raised} (dark numerals on brick); tree_hero_clash.py --hero beeler_5111 (the front-yard evergreen ~2 m off the front wall is real: shrink r, don't remove it); the drive between dry-stone walls, the brick steps beside the garage, shrubs and the vinyl fence belong to a landscape spec. B1/B2/B3 on Beeler St are private and stay procedural."
+}
