@@ -1,0 +1,79 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ruskin_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ruskin_hall.glb",
+ "inputKb": 3066.9,
+ "kb": 792,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 31330,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 111,
+  "meshes": 111,
+  "primitives": 190,
+  "tris": 31330,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_RUSKIN_HALL": {
+   "role": "collider",
+   "tris": 14331,
+   "primitives": 1
+  },
+  "SHADOW_RUSKIN_HALL": {
+   "role": "shadow",
+   "tris": 372,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 4,
+  "punched": 1562
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 31330,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 31330,
+   "was": 31330,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_RUSKIN_HALL",
+   "value": 372,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_RUSKIN_HALL",
+   "value": 14331,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

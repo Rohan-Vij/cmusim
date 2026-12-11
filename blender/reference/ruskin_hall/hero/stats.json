@@ -1,0 +1,93 @@
+{
+ "slug": "ruskin_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\ruskin_hall.blend",
+ "collection": "RUSKIN_HALL",
+ "children": [
+  "RUSKIN_HALL_MASSING",
+  "RUSKIN_HALL_FACADE_S",
+  "RUSKIN_HALL_WINDOW_DETAIL",
+  "RUSKIN_HALL_FACADE_E",
+  "RUSKIN_HALL_FACADE_N",
+  "RUSKIN_HALL_FACADE_W",
+  "RUSKIN_HALL_ROOFS"
+ ],
+ "objects": 111,
+ "meshObjects": 111,
+ "triangles": 31330,
+ "materials": 7,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_RUSKIN_HALL": {
+   "name": "SHADOW_RUSKIN_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 17,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 372,
+   "usedObjects": 17,
+   "boxedObjects": 0,
+   "tris": 372,
+   "ok": true
+  },
+  "COLLIDER_RUSKIN_HALL": {
+   "name": "COLLIDER_RUSKIN_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 111,
+   "usedObjects": 111,
+   "boxedObjects": 0,
+   "parts": 5587,
+   "reliefParts": 5330,
+   "droppedFaces": 8001,
+   "trisAfterRelief": 14331,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14331,
+   "tris": 14331,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 31330,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "RUSKIN_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_RUSKIN_HALL": {
+   "value": 372,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_RUSKIN_HALL": {
+   "value": 14331,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

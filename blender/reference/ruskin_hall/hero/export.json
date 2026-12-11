@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\ruskin_hall.raw.glb",
+ "objects": 111,
+ "triangles": 31330,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_RUSKIN_HALL": {
+   "name": "SHADOW_RUSKIN_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 17,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 372,
+   "usedObjects": 17,
+   "boxedObjects": 0,
+   "tris": 372,
+   "ok": true
+  },
+  "COLLIDER_RUSKIN_HALL": {
+   "name": "COLLIDER_RUSKIN_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 111,
+   "usedObjects": 111,
+   "boxedObjects": 0,
+   "parts": 5587,
+   "reliefParts": 5330,
+   "droppedFaces": 8001,
+   "trisAfterRelief": 14331,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14331,
+   "tris": 14331,
+   "ok": true
+  }
+ },
+ "kb": 3066.9,
+ "ok": true,
+ "slug": "ruskin_hall",
+ "command": "export"
+}

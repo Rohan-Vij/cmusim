@@ -1,0 +1,52 @@
+{
+  "slug": "ruskin_hall",
+  "osm": "way/154400675",
+  "name": "Ruskin Hall",
+  "model": "models/ruskin_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "ruskin-ave-court",
+      "x": -657.5,
+      "y": 197.4,
+      "heading": 46,
+      "pitch": 16,
+      "alt": 0,
+      "note": "Ruskin Ave sidewalk on the court axis: both wing W ends with the limestone base and arched windows, the W court and the spine with the main entrance porch, the balustraded balcony, the cornice and attic storey"
+    },
+    {
+      "name": "main-entrance",
+      "x": -647.4,
+      "y": 207.1,
+      "heading": 46,
+      "pitch": 14,
+      "alt": 0,
+      "note": "court walk in front of the main entrance: porch with the glazed double doors and side lights, the steps, lanterns, arched windows and louvres, basement railings, the segmental hoods over the 2nd-floor windows"
+    },
+    {
+      "name": "bellefield-annex",
+      "x": -558,
+      "y": 251.4,
+      "heading": 251,
+      "pitch": 20,
+      "alt": 0,
+      "note": "N Bellefield Ave, across from the 1925 annex: the two-storey limestone base with the ground row, iron balconettes, recessed single door with its stone surround, balustrade panels and the brick shaft above"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8788,
+    "roofMedian": 0.04,
+    "tris": 31330,
+    "calls": 7,
+    "kb": 792,
+    "iouWaiver": "All lidar-only cells (294 after the review fixes, 329 at massing) are tree crowns within 6 m of the walls (west court trees 15-20 m tall, east court trees by the spine, N Bellefield street tree); none reaches roof level and their points spread vertically; 0 model-only cells"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ruskin_Hall",
+    "https://www.gravesdesigngroup.com/ruskin-hall",
+    "https://www.openstreetmap.org/way/154400675"
+  ],
+  "cmu": false,
+  "note": "University of Pittsburgh residence hall (H.L. Stevens & Company), Schenley Farms Historic District; not CMU. The 2024 rooftop solar array is not modelled (layout unknown)."
+}
