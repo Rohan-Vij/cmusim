@@ -1,0 +1,240 @@
+NOBJ 25
+MAT MAT_BrickRed users 22 cull True (0.36, 0.14, 0.1, 1.0)
+MAT MAT_DarkBronze users 4 cull True (0.12, 0.1, 0.08, 1.0)
+MAT MAT_Glass users 4 cull False (0.11, 0.14, 0.15, 1.0)
+MAT MAT_Limestone users 6 cull True (0.76, 0.72, 0.63, 1.0)
+MAT MAT_RoofMembraneDark users 18 cull True (0.35, 0.35, 0.36, 1.0)
+MAT MAT_RoofTileRed users 19 cull True (0.5, 0.24, 0.17, 1.0)
+MAT MAT_TrimWhite users 1 cull True (0.86, 0.85, 0.81, 1.0)
+OBJ BELLEFIELD_HALL_FACADE_E BELLEFIELD_HALL_FACADE_E 4210 u -418.4 -417.2 v 65.15 111.15 z 6.48 21.4 bot-dem -1.24 -0.39 collide None text None MAT_BrickRed,MAT_Glass,MAT_Limestone
+OBJ BELLEFIELD_HALL_FACADE_N BELLEFIELD_HALL_FACADE_N 3244 u -485.18 -417.2 v 109.95 111.15 z 5.82 21.4 bot-dem -1.9 -0.38 collide None text None MAT_BrickRed,MAT_Glass,MAT_Limestone
+OBJ BELLEFIELD_HALL_FACADE_S BELLEFIELD_HALL_FACADE_S 3140 u -474.51 -417.2 v 65.15 66.35 z 4.66 21.4 bot-dem -2.22 -0.41 collide None text None MAT_BrickRed,MAT_DarkBronze,MAT_Glass,MAT_Limestone
+OBJ BELLEFIELD_HALL_FACADE_W BELLEFIELD_HALL_FACADE_W 2946 u -485.18 -473.56 v 65.15 111.15 z 4.68 21.4 bot-dem -1.53 -0.39 collide None text None MAT_BrickRed,MAT_DarkBronze,MAT_Glass,MAT_Limestone
+OBJ M_Base BELLEFIELD_HALL_MASSING 28 u -483.67 -418.4 v 66.35 109.95 z 4.23 21.4 bot-dem -3.44 -0.86 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Roof BELLEFIELD_HALL_MASSING 118 u -485.18 -417.2 v 65.15 111.15 z 21.4 25.32 bot-dem 13.6 16.38 collide None text None MAT_BrickRed,MAT_RoofMembraneDark,MAT_RoofTileRed
+OBJ M_Penthouse BELLEFIELD_HALL_MASSING 12 u -442.2 -438.8 v 69.6 73.9 z 22.0 28.46 bot-dem 15.79 16.03 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Chimney_SE BELLEFIELD_HALL_MASSING 12 u -447.4 -446.2 v 73.0 75.0 z 22.0 28.54 bot-dem 16.08 16.17 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Chimney_SE2 BELLEFIELD_HALL_MASSING 12 u -445.4 -443.3 v 74.6 75.6 z 22.0 27.74 bot-dem 15.95 16.05 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Chimney_E1 BELLEFIELD_HALL_MASSING 12 u -429.0 -426.5 v 72.0 74.0 z 22.0 26.84 bot-dem 15.24 15.4 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Chimney_E2 BELLEFIELD_HALL_MASSING 12 u -425.5 -424.0 v 72.0 73.5 z 22.0 26.44 bot-dem 15.15 15.24 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Chimney_NE BELLEFIELD_HALL_MASSING 12 u -427.5 -425.5 v 98.5 100.5 z 22.0 26.54 bot-dem 14.83 14.99 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Chimney_NW BELLEFIELD_HALL_MASSING 12 u -474.3 -470.0 v 101.2 104.8 z 22.0 26.24 bot-dem 15.67 15.87 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Stack_W1 BELLEFIELD_HALL_MASSING 12 u -466.3 -464.6 v 82.0 84.0 z 22.0 24.24 bot-dem 16.21 16.29 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Stack_W2 BELLEFIELD_HALL_MASSING 12 u -466.3 -464.6 v 92.0 94.0 z 22.0 24.29 bot-dem 15.93 16.02 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Vent_E BELLEFIELD_HALL_MASSING 12 u -428.0 -426.5 v 92.5 93.5 z 22.0 26.46 bot-dem 14.91 14.94 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Unit_EFlat_S BELLEFIELD_HALL_MASSING 12 u -436.1 -435.0 v 77.2 79.1 z 22.0 24.64 bot-dem 15.52 15.61 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_Unit_EFlat_N BELLEFIELD_HALL_MASSING 12 u -436.1 -434.7 v 95.3 97.1 z 22.0 24.66 bot-dem 15.12 15.22 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_CourtUnit_SW BELLEFIELD_HALL_MASSING 12 u -465.7 -461.3 v 77.9 80.6 z 19.69 21.44 bot-dem 13.93 14.08 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_CourtUnit_E1 BELLEFIELD_HALL_MASSING 12 u -446.2 -443.6 v 78.9 81.8 z 19.69 21.19 bot-dem 13.52 13.69 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_CourtUnit_E2 BELLEFIELD_HALL_MASSING 12 u -446.4 -443.6 v 83.0 86.0 z 19.69 21.24 bot-dem 13.43 13.61 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ M_CourtUnit_E3 BELLEFIELD_HALL_MASSING 12 u -447.0 -443.6 v 93.6 95.9 z 19.69 21.29 bot-dem 13.22 13.38 collide None text None MAT_BrickRed,MAT_RoofMembraneDark
+OBJ BELLEFIELD_HALL_ROOFS BELLEFIELD_HALL_ROOFS 764 u -485.26 -417.13 v 65.08 111.22 z 21.38 28.54 bot-dem 13.58 16.36 collide None text None MAT_Limestone,MAT_RoofTileRed
+OBJ BELLEFIELD_HALL_TRIM_DETAIL BELLEFIELD_HALL_TRIM_DETAIL 8406 u -484.15 -417.98 v 65.93 110.37 z 5.64 20.85 bot-dem -0.02 -0.01 collide None text None MAT_DarkBronze,MAT_Limestone
+OBJ BELLEFIELD_HALL_WINDOW_DETAIL BELLEFIELD_HALL_WINDOW_DETAIL 11062 u -483.01 -418.28 v 65.92 110.07 z 7.0 19.95 bot-dem 1.03 1.18 collide None text None MAT_DarkBronze,MAT_TrimWhite
+MASS M_Base nonmanifold 0 vol 44453.1 faces 17
+MASS M_Roof nonmanifold 0 vol 5841.7 faces 105
+MASS M_Penthouse nonmanifold 0 vol 94.4 faces 6
+MASS M_Chimney_SE nonmanifold 0 vol 15.7 faces 6
+MASS M_Chimney_SE2 nonmanifold 0 vol 12.1 faces 6
+MASS M_Chimney_E1 nonmanifold 0 vol 24.2 faces 6
+MASS M_Chimney_E2 nonmanifold 0 vol 10.0 faces 6
+MASS M_Chimney_NE nonmanifold 0 vol 18.2 faces 6
+MASS M_Chimney_NW nonmanifold 0 vol 65.6 faces 6
+MASS M_Stack_W1 nonmanifold 0 vol 7.6 faces 6
+MASS M_Stack_W2 nonmanifold 0 vol 7.8 faces 6
+MASS M_Vent_E nonmanifold 0 vol 6.7 faces 6
+MASS M_Unit_EFlat_S nonmanifold 0 vol 5.5 faces 6
+MASS M_Unit_EFlat_N nonmanifold 0 vol 6.7 faces 6
+MASS M_CourtUnit_SW nonmanifold 0 vol 20.8 faces 6
+MASS M_CourtUnit_E1 nonmanifold 0 vol 11.3 faces 6
+MASS M_CourtUnit_E2 nonmanifold 0 vol 13.0 faces 6
+MASS M_CourtUnit_E3 nonmanifold 0 vol 12.5 faces 6
+DEGEN M_Roof 8
+COPLANAR 104 ('BELLEFIELD_HALL_FACADE_N', 'MAT_Glass', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (0.16, 1.59, (-421.33, 109.96), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 87 ('BELLEFIELD_HALL_FACADE_E', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_E', 'MAT_Limestone') (2.09, 0.25, (-418.3, 71.71), 18.65, (0.0, 0.0, -1.0))
+COPLANAR 81 ('BELLEFIELD_HALL_FACADE_S', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone') (0.52, 2.02, (-453.56, 66.25), 15.3, (0.0, 0.0, 1.0))
+COPLANAR 80 ('BELLEFIELD_HALL_FACADE_W', 'MAT_BrickRed', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (0.05, 0.09, (-483.4, 108.37), 10.1, (0.0, 0.0, -1.0))
+COPLANAR 75 ('BELLEFIELD_HALL_FACADE_W', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_W', 'MAT_Limestone') (0.04, 18.18, (-481.61, 101.1), 9.95, (0.95, 0.32, 0.0))
+COPLANAR 73 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Glass', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (0.16, 1.59, (-470.28, 66.34), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 67 ('BELLEFIELD_HALL_FACADE_N', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_N', 'MAT_Limestone') (0.52, 2.02, (-451.05, 110.05), 15.3, (0.0, 0.0, 1.0))
+COPLANAR 60 ('BELLEFIELD_HALL_FACADE_W', 'MAT_Glass', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (3.45, 0.08, (-482.72, 105.88), 11.83, (0.95, 0.32, 0.0))
+COPLANAR 40 ('BELLEFIELD_HALL_FACADE_W', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_W', 'MAT_Glass') (0.06, 0.03, (-483.4, 108.37), 10.1, (0.0, 0.0, -1.0))
+COPLANAR 33 ('BELLEFIELD_HALL_FACADE_W', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_W', 'MAT_Glass') (1.09, 0.08, (-477.88, 84.99), 14.07, (0.95, 0.32, 0.0))
+COPLANAR 24 ('BELLEFIELD_HALL_FACADE_W', 'MAT_Limestone', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (0.07, 0.09, (-483.42, 108.33), 7.2, (0.0, 0.0, -1.0))
+COPLANAR 24 ('BELLEFIELD_HALL_FACADE_E', 'MAT_Glass', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (1.19, 0.12, (-418.39, 71.65), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 24 ('BELLEFIELD_HALL_FACADE_N', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_N', 'MAT_Glass') (0.03, 0.02, (-419.4, 110.08), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 24 ('BELLEFIELD_HALL_FACADE_N', 'MAT_Limestone', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (0.1, 0.02, (-419.4, 110.08), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 18 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_S', 'MAT_Glass') (0.03, 0.02, (-472.37, 66.23), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 14 ('BELLEFIELD_HALL_FACADE_W', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone') (6.77, 0.83, (-479.23, 88.15), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 14 ('BELLEFIELD_HALL_FACADE_W', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_N', 'MAT_Limestone') (1.04, 16.01, (-479.23, 88.15), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 14 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_E', 'MAT_Limestone') (1.07, 5.64, (-445.92, 65.75), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 14 ('BELLEFIELD_HALL_FACADE_E', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_N', 'MAT_Limestone') (7.8, 1.07, (-417.8, 88.15), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 14 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (0.1, 0.02, (-472.37, 66.23), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 14 ('BELLEFIELD_HALL_FACADE_E', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_E', 'MAT_Glass') (0.02, 0.03, (-418.27, 68.64), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 10 ('BELLEFIELD_HALL_FACADE_E', 'MAT_Limestone', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.02, 0.06, (-418.28, 74.69), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 10 ('BELLEFIELD_HALL_FACADE_E', 'MAT_Glass', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (1.49, 0.15, (-418.39, 77.87), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 10 ('BELLEFIELD_HALL_FACADE_W', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_N', 'MAT_BrickRed') (0.17, 6.11, (-481.73, 101.13), 9.8, (0.0, 0.0, -1.0))
+COPLANAR 10 ('BELLEFIELD_HALL_FACADE_W', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_S', 'MAT_BrickRed') (5.69, 0.14, (-475.7, 75.14), 9.8, (0.0, 0.0, -1.0))
+COPLANAR 10 ('BELLEFIELD_HALL_FACADE_E', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_E', 'MAT_Glass') (0.19, 0.19, (-418.4, 76.61), 16.03, (-1.0, -0.1, 0.0))
+COPLANAR 9 ('BELLEFIELD_HALL_FACADE_W', 'MAT_Glass', 'BELLEFIELD_HALL_FACADE_W', 'MAT_DarkBronze') (0.05, 4.8, (-478.61, 88.15), 14.35, (0.95, 0.32, -0.0))
+COPLANAR 9 ('BELLEFIELD_HALL_FACADE_E', 'MAT_Glass', 'BELLEFIELD_HALL_FACADE_E', 'MAT_BrickRed') (0.19, 0.19, (-418.4, 77.87), 14.73, (-1.0, -0.1, -0.0))
+COPLANAR 8 ('BELLEFIELD_HALL_FACADE_S', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_E', 'MAT_BrickRed') (0.18, 0.63, (-445.97, 66.25), 9.8, (0.0, 0.0, -1.0))
+COPLANAR 6 ('BELLEFIELD_HALL_FACADE_W', 'MAT_Limestone', 'BELLEFIELD_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.34, 0.17, (-478.33, 86.93), 16.66, (0.95, 0.32, 0.0))
+COPLANAR 6 ('BELLEFIELD_HALL_FACADE_E', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_N', 'MAT_BrickRed') (4.35, 0.18, (-418.3, 107.93), 9.8, (0.0, 0.0, -1.0))
+COPLANAR 4 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.06, 0.02, (-456.78, 66.23), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 4 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Glass', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.16, 1.59, (-454.08, 66.34), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 4 ('BELLEFIELD_HALL_FACADE_E', 'MAT_Limestone', 'BELLEFIELD_HALL_WINDOW_DETAIL', 'MAT_TrimWhite') (0.02, 0.1, (-418.27, 68.64), 8.65, (0.0, 0.0, 1.0))
+COPLANAR 3 ('M_Base', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_FACADE_W', 'MAT_Limestone') (42.38, 14.39, (-472.16, 88.03), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 3 ('M_Base', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone') (5.48, 7.5, (-472.16, 88.03), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 3 ('M_Base', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_FACADE_E', 'MAT_Limestone') (28.89, 4.33, (-435.2, 80.72), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Base', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_FACADE_N', 'MAT_Limestone') (6.48, 64.94, (-448.56, 105.93), 21.4, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Penthouse', 'MAT_BrickRed', 'BELLEFIELD_HALL_ROOFS', 'MAT_RoofTileRed') (0.05, 3.4, (-440.5, 69.6), 25.23, (0.1, -1.0, 0.0))
+COPLANAR 1 ('M_Chimney_SE', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (2.11, 1.39, (-446.8, 74.0), 28.54, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Chimney_SE2', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (1.2, 2.19, (-444.35, 75.1), 27.74, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Chimney_E1', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (2.24, 2.69, (-427.75, 73.0), 26.84, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Chimney_E2', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (1.64, 1.64, (-424.75, 72.75), 26.44, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Chimney_NE', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (2.19, 2.19, (-426.5, 99.5), 26.54, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Chimney_NW', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (4.01, 4.64, (-472.15, 103.0), 26.24, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Stack_W1', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (2.16, 1.89, (-465.45, 83.0), 24.24, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_Stack_W2', 'MAT_RoofMembraneDark', 'BELLEFIELD_HALL_ROOFS', 'MAT_Limestone') (2.16, 1.89, (-465.45, 93.0), 24.29, (0.0, 0.0, 1.0))
+COPLANAR 1 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Limestone', 'BELLEFIELD_HALL_FACADE_S', 'MAT_DarkBronze') (0.05, 0.04, (-435.29, 66.35), 7.94, (-0.1, 1.0, 0.0))
+COPLANAR 1 ('BELLEFIELD_HALL_FACADE_S', 'MAT_BrickRed', 'BELLEFIELD_HALL_FACADE_S', 'MAT_Glass') (0.06, 0.11, (-431.78, 66.35), 17.45, (-0.1, 1.0, 0.0))
+COPLANAR 1 ('BELLEFIELD_HALL_FACADE_S', 'MAT_Glass', 'BELLEFIELD_HALL_FACADE_S', 'MAT_BrickRed') (0.06, 0.11, (-432.48, 66.35), 16.62, (-0.1, 1.0, 0.0))
+COV model 2900 lidar 3285 only_lidar 219
+LIDARONLY 105 solid>4m ring
+LIDARONLY 82 multi-return(tree) ring
+LIDARONLY 28 low<4m ring
+LIDARONLY 4 nopoints(dsm only) ring
+LO solid>4m False -488.1 104.0 10.68 5.99 4.69 7 0.26 None
+LO solid>4m False -488.0 105.0 10.84 6.03 4.81 1 0.0 None
+LO solid>4m False -487.7 108.0 10.19 6.13 4.06 7 0.29 None
+LO solid>4m False -487.8 96.9 10.65 5.82 4.83 13 1.33 None
+LO solid>4m False -487.7 97.9 10.34 5.84 4.5 8 0.31 None
+LO solid>4m False -487.6 98.9 11.11 5.86 5.25 3 0.26 None
+LO solid>4m False -487.4 100.9 13.92 5.94 7.98 8 1.32 None
+LO solid>4m False -487.0 104.9 11.79 6.11 5.68 9 1.25 None
+LO low<4m False -486.0 114.8 9.26 6.33 2.93 1 0.0 None
+LO solid>4m False -485.9 115.8 11.18 6.35 4.83 5 0.05 None
+LO solid>4m False -485.8 116.8 11.22 6.38 4.84 10 0.14 None
+LO solid>4m False -485.7 117.8 11.16 6.41 4.75 8 0.03 None
+LO solid>4m False -487.1 93.8 10.01 5.73 4.28 4 0.92 None
+LO solid>4m False -486.9 95.8 11.44 5.77 5.67 12 1.28 None
+LO solid>4m False -486.8 96.8 11.0 5.81 5.19 14 1.25 None
+LO solid>4m False -486.0 104.8 12.28 6.21 6.07 9 0.34 None
+LO solid>4m False -485.0 114.7 11.22 6.29 4.93 11 0.05 None
+LO solid>4m False -484.9 115.7 11.16 6.32 4.84 14 0.27 None
+LO solid>4m False -484.8 116.7 11.08 6.38 4.7 9 0.25 None
+LO solid>4m False -484.7 117.7 11.03 6.43 4.6 12 0.09 None
+LO low<4m False -486.2 92.7 9.22 5.71 3.51 4 0.23 None
+LO low<4m False -486.1 93.7 9.58 5.74 3.84 9 1.09 None
+LO solid>4m False -485.5 99.7 13.71 5.99 7.72 16 0.97 None
+LO solid>4m False -485.1 103.7 13.14 6.19 6.95 10 0.64 None
+LO solid>4m False -484.0 114.6 11.24 6.27 4.97 10 0.11 None
+LO solid>4m False -483.9 115.6 11.11 6.33 4.78 11 0.23 None
+LO solid>4m False -483.8 116.6 10.95 6.41 4.54 10 0.04 None
+LO solid>4m False -483.7 117.6 10.93 6.47 4.46 12 0.03 None
+LO low<4m False -485.2 92.6 8.94 5.7 3.24 4 0.48 None
+LO low<4m False -485.1 93.6 9.44 5.74 3.7 8 0.56 None
+LO solid>4m False -483.0 114.5 11.22 6.27 4.95 5 0.1 None
+LO solid>4m False -482.9 115.5 11.12 6.38 4.74 10 0.23 None
+LO solid>4m False -482.8 116.5 10.95 6.45 4.5 7 0.02 None
+LO solid>4m False -482.7 117.5 10.93 6.5 4.43 11 0.05 None
+LO low<4m False -484.1 93.5 9.03 5.75 3.28 2 0.02 None
+LO solid>4m False -483.7 97.5 11.0 5.98 5.02 11 0.83 None
+LO solid>4m False -482.0 114.4 11.22 6.33 4.89 2 0.02 None
+LO solid>4m False -481.9 115.4 11.14 6.42 4.72 12 0.23 None
+LO solid>4m False -481.8 116.4 10.99 6.48 4.51 8 0.06 None
+LO solid>4m False -481.7 117.4 10.93 6.52 4.41 9 0.04 None
+LO low<4m False -483.0 94.4 8.59 5.84 2.75 3 0.37 None
+LO low<4m False -481.0 114.3 9.55 6.38 3.17 2 0.03 None
+LO solid>4m False -480.9 115.3 11.18 6.46 4.72 12 0.18 None
+LO solid>4m False -480.8 116.3 11.18 6.51 4.67 7 0.06 None
+LO solid>4m False -480.7 117.3 11.42 6.55 4.87 8 0.96 None
+LO solid>4m False -483.6 78.4 10.28 5.3 4.98 22 1.03 None
+LO solid>4m False -483.5 79.4 10.12 5.33 4.79 23 0.81 None
+LO low<4m False -483.4 80.4 8.78 5.38 3.4 6 0.12 None
+LO solid>4m False -479.9 115.2 11.2 6.49 4.71 7 0.05 None
+LO solid>4m False -479.8 116.2 11.4 6.53 4.87 14 1.19 None
+LO solid>4m False -479.7 117.2 12.03 6.59 5.44 11 0.08 None
+LO solid>4m False -482.9 75.3 9.4 5.19 4.21 10 1.11 None
+LO solid>4m False -482.8 76.3 9.52 5.24 4.28 20 1.38 None
+LO solid>4m False -482.6 78.3 10.57 5.31 5.26 18 1.16 None
+LO solid>4m False -482.3 81.3 9.88 5.43 4.45 12 1.16 None
+LO solid>4m False -478.9 115.1 11.21 6.51 4.7 7 0.09 None
+LO solid>4m False -478.8 116.1 11.43 6.56 4.87 6 0.21 None
+LO solid>4m False -478.7 117.1 12.01 6.63 5.38 8 0.06 None
+LO solid>4m False -481.9 75.2 11.11 5.21 5.9 3 1.46 None
+LO solid>4m False -481.4 80.2 11.13 5.41 5.72 12 1.15 None
+LO solid>4m False -477.9 115.0 11.22 6.53 4.69 6 0.1 None
+LO solid>4m False -477.8 116.0 11.29 6.59 4.7 10 0.24 None
+LO solid>4m False -477.7 117.0 11.54 6.67 4.87 9 1.09 None
+LO solid>4m False -480.9 75.1 11.38 5.24 6.14 9 0.59 None
+LO solid>4m False -480.8 76.1 11.64 5.28 6.36 17 1.09 None
+LO solid>4m False -480.4 80.1 11.36 5.42 5.94 17 0.29 None
+LO low<4m False -476.9 114.9 9.7 6.56 3.14 4 0.07 None
+LO solid>4m False -476.8 115.9 11.16 6.63 4.53 9 0.19 None
+LO solid>4m False -476.7 116.9 11.18 6.71 4.47 10 0.06 None
+LO solid>4m False -476.6 117.9 11.37 6.78 4.59 9 0.94 None
+LO low<4m False -480.7 67.1 8.89 5.0 3.89 1 0.0 None
+LO solid>4m False -480.6 68.1 9.47 5.04 4.43 12 0.94 None
+LO solid>4m False -480.5 69.1 10.04 5.09 4.95 10 1.15 None
+LO solid>4m False -480.3 71.1 10.44 5.15 5.29 15 1.05 None
+LO solid>4m False -480.2 72.1 9.83 5.18 4.65 13 1.1 None
+LO low<4m False -480.1 73.0 8.2 5.2 3.0 1 0.0 None
+LO solid>4m False -479.9 75.0 11.33 5.28 6.05 4 0.53 None
+LO solid>4m False -475.8 115.8 11.19 6.67 4.52 11 0.16 None
+LO solid>4m False -475.7 116.8 11.42 6.75 4.67 8 1.14 None
+LO solid>4m False -475.6 117.8 11.99 6.82 5.17 9 0.08 None
+LO solid>4m False -479.8 66.0 9.51 4.97 4.54 4 0.5 None
+LO solid>4m False -479.7 67.0 9.7 5.0 4.7 12 1.04 None
+LO solid>4m False -479.4 70.0 10.92 5.15 5.77 18 1.4 None
+LO solid>4m False -479.3 71.0 11.04 5.18 5.86 23 1.44 None
+LO low<4m False -479.1 72.9 8.84 5.26 3.58 8 0.54 None
+LO low<4m False -478.9 74.9 7.95 5.32 2.63 3 0.3 None
+LO solid>4m False -474.9 115.7 11.2 6.72 4.48 7 0.13 None
+LO solid>4m False -474.8 116.7 11.45 6.79 4.66 6 0.21 None
+LO solid>4m False -474.7 117.7 12.02 6.86 5.16 12 0.11 None
+LO solid>4m False -478.6 67.9 11.08 5.09 5.99 24 1.43 None
+LO solid>4m False -478.5 68.9 11.41 5.19 6.22 23 1.36 None
+LO solid>4m False -478.4 69.9 11.29 5.21 6.08 23 1.15 None
+LO solid>4m False -478.3 70.9 11.14 5.23 5.91 18 1.03 None
+LO solid>4m False -478.1 72.8 10.2 5.3 4.9 13 1.38 None
+LO solid>4m False -473.9 115.6 11.21 6.75 4.46 3 0.04 None
+LO solid>4m False -473.8 116.6 11.31 6.83 4.48 9 0.27 None
+LO solid>4m False -473.7 117.6 11.55 6.9 4.65 7 1.09 None
+LO solid>4m False -477.6 67.8 10.62 5.12 5.5 18 0.71 None
+LO solid>4m False -477.3 70.8 10.74 5.28 5.46 15 0.53 None
+LO low<4m False -472.9 115.5 9.85 6.73 3.12 4 0.06 None
+LO solid>4m False -472.8 116.5 11.14 6.86 4.28 14 0.27 None
+LO solid>4m False -472.7 117.5 10.98 6.94 4.04 8 0.02 None
+LO solid>4m False -476.8 65.7 9.39 5.03 4.36 8 1.03 None
+LO solid>4m False -476.6 67.7 10.06 5.15 4.91 12 1.05 None
+LO solid>4m False -471.8 116.4 11.18 6.85 4.33 10 0.22 None
+LO solid>4m False -471.7 117.4 11.01 6.97 4.04 9 0.07 None
+LO solid>4m False -470.8 116.3 11.23 6.91 4.32 10 0.17 None
+LO solid>4m False -470.7 117.3 11.11 7.01 4.1 13 0.19 None
+LO solid>4m False -469.8 116.2 11.21 6.97 4.24 8 0.06 None
+LO solid>4m False -469.7 117.2 11.14 7.08 4.06 7 0.4 None
+LO low<4m False -465.8 115.8 9.5 6.99 2.51 7 0.03 None
+LO low<4m False -464.8 115.7 9.46 6.88 2.58 9 0.16 None
+LO low<4m False -463.8 115.6 9.37 6.83 2.54 10 0.03 None
+LO solid>4m False -468.3 60.8 11.92 4.93 6.99 9 0.2 None
+LO low<4m False -462.8 115.5 9.36 6.82 2.54 9 0.07 None
+LO low<4m False -444.1 61.4 8.49 5.72 2.77 3 0.19 None
+LO low<4m False -443.1 61.3 8.54 5.74 2.8 7 0.16 None
+LO low<4m False -442.1 61.2 8.54 5.78 2.76 8 0.12 None
+LO low<4m False -441.1 61.1 8.84 5.8 3.04 11 0.07 None
+LO low<4m False -441.0 62.1 8.93 5.83 3.1 3 0.09 None
+LO solid>4m False -439.1 60.9 13.57 5.87 7.7 1 0.0 None
+LO solid>4m False -438.0 61.8 11.62 5.92 5.7 1 0.0 None
+LO solid>4m False -435.9 62.6 11.23 6.03 5.2 1 0.0 None
+LO solid>4m False -433.9 62.4 11.3 6.05 5.25 2 0.05 None
+LO solid>4m False -419.0 60.9 17.73 6.59 11.14 1 0.0 None
+LO solid>4m False -418.0 60.8 18.36 6.6 11.76 8 0.29 None
+LO solid>4m False -417.7 63.8 17.22 6.8 10.42 1 0.0 None
+LO solid>4m False -416.9 61.7 18.29 6.67 11.62 4 0.22 None
+LO solid>4m False -416.8 62.7 17.32 6.76 10.56 3 0.16 None
+LO low<4m False -413.6 75.4 9.68 7.09 2.59 2 0.17 None
+LO low<4m False -413.2 79.4 9.91 7.15 2.76 9 1.34 None
+LO low<4m False -413.6 64.4 9.69 6.86 2.83 1 0.0 None
+LO low<4m False -412.3 78.3 10.12 7.12 3.0 5 0.22 None

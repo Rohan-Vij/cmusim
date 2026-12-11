@@ -1,0 +1,47 @@
+{
+  "slug": "bellefield_hall",
+  "osm": "way/154108395",
+  "name": "Bellefield Hall",
+  "model": "models/bellefield_hall.glb",
+  "cmu": false,
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "bellefield-ave-portal",
+      "x": -503.1,
+      "y": 36.2,
+      "heading": 78,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "bellefield-filmore-corner",
+      "x": -502.5,
+      "y": 0.1,
+      "heading": 39,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "dithridge-st-east-front",
+      "x": -406.8,
+      "y": 47.8,
+      "heading": 264,
+      "pitch": 16,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9333,
+    "roofMedian": 0.065,
+    "tris": 32982,
+    "calls": 7,
+    "kb": 865.3,
+    "iouWaiver": "All 219 lidar-only cells lie outside the walls and are not building, checked against raw points (src/lidar_only.py; review audit.txt): street-tree crowns over the S Bellefield Ave sidewalk 3-4 m off the eave (4-8 m above grade, point spread ~1 m, a gap at the entrance bay v 85-92); trucks/trailers parked on Winthrop St (flat 4.7 m above grade, v 113-118, seen in the Google 3D obliques); Filmore St / S Dithridge St trees and kerbside vehicles. 0 model-only cells; tree/vehicle-masked tolerant IoU 1.0."
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Bellefield_Hall"
+  ],
+  "note": "University of Pittsburgh (not CMU). Benno Janssen, 1924-26, built as the YM&WHA: Flemish-bond brick palazzo on a limestone high basement, red tile hipped roof ring round a flat inner roof. Main entrance: the round-arched portal on S Bellefield Ave (Yellin lanterns), landing 5.95 with steps to the sidewalk."
+}

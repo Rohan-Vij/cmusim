@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1068,
+ "roof_residual_median_abs": 0.065,
+ "roof_residual_p95_abs": 0.328,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.8828,
+ "iou_osm": 0.9464,
+ "iou_lidar_tolerant": 0.9333,
+ "cells_lidar_only_beyond_1m": 219,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -497.0,
+   54.0
+  ],
+  [
+   -495.0,
+   56.0
+  ],
+  [
+   -494.0,
+   54.0
+  ],
+  [
+   -493.0,
+   53.0
+  ],
+  [
+   -492.0,
+   68.0
+  ],
+  [
+   -489.0,
+   32.0
+  ],
+  [
+   -487.0,
+   31.0
+  ],
+  [
+   -486.0,
+   69.0
+  ],
+  [
+   -484.0,
+   18.0
+  ],
+  [
+   -483.0,
+   23.0
+  ],
+  [
+   -481.0,
+   20.0
+  ],
+  [
+   -445.0,
+   18.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 28.54,
+ "dsm_max_in_footprint": 28.57,
+ "worst_cells": [
+  [
+   -479.0,
+   56.0,
+   24.72,
+   25.84
+  ],
+  [
+   -441.0,
+   45.0,
+   22.99,
+   24.08
+  ],
+  [
+   -441.0,
+   43.0,
+   22.99,
+   24.08
+  ],
+  [
+   -449.0,
+   55.0,
+   22.66,
+   23.68
+  ],
+  [
+   -441.0,
+   44.0,
+   22.99,
+   23.98
+  ],
+  [
+   -442.0,
+   55.0,
+   22.69,
+   23.67
+  ],
+  [
+   -450.0,
+   55.0,
+   22.71,
+   23.64
+  ],
+  [
+   -440.0,
+   38.0,
+   22.99,
+   23.84
+  ],
+  [
+   -476.0,
+   52.0,
+   22.66,
+   23.43
+  ],
+  [
+   -452.0,
+   38.0,
+   19.99,
+   20.72
+  ],
+  [
+   -476.0,
+   51.0,
+   23.92,
+   23.24
+  ],
+  [
+   -432.0,
+   46.0,
+   25.32,
+   25.96
+  ],
+  [
+   -442.0,
+   35.0,
+   23.89,
+   24.51
+  ],
+  [
+   -447.0,
+   32.0,
+   23.06,
+   23.64
+  ],
+  [
+   -441.0,
+   51.0,
+   23.0,
+   23.58
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\bellefield_hall\\ref.json",
+ "iou_waiver": "All 219 lidar-only cells lie outside the walls and are not building, checked against raw points (src/lidar_only.py; review audit.txt): street-tree crowns over the S Bellefield Ave sidewalk 3-4 m off the eave (4-8 m above grade, point spread ~1 m, a gap at the entrance bay v 85-92); trucks/trailers parked on Winthrop St (flat 4.7 m above grade, v 113-118, seen in the Google 3D obliques); Filmore St / S Dithridge St trees and kerbside vehicles. 0 model-only cells; tree/vehicle-masked tolerant IoU 1.0.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9333 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "bellefield_hall",
+ "command": "verify"
+}
