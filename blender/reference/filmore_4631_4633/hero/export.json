@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\filmore_4631_4633.raw.glb",
+ "objects": 46,
+ "triangles": 4928,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_FILMORE_4631_4633": {
+   "name": "SHADOW_FILMORE_4631_4633",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 308,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 308,
+   "ok": true
+  },
+  "COLLIDER_FILMORE_4631_4633": {
+   "name": "COLLIDER_FILMORE_4631_4633",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 46,
+   "usedObjects": 46,
+   "boxedObjects": 0,
+   "parts": 284,
+   "reliefParts": 170,
+   "droppedFaces": 564,
+   "trisAfterRelief": 3595,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3595,
+   "tris": 3595,
+   "ok": true
+  }
+ },
+ "kb": 609.5,
+ "ok": true,
+ "slug": "filmore_4631_4633",
+ "command": "export"
+}

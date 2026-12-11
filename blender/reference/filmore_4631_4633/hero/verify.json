@@ -1,0 +1,170 @@
+{
+ "cells_compared": 50,
+ "roof_residual_median_abs": 0.148,
+ "roof_residual_p95_abs": 0.186,
+ "roof_bias_median": -0.147,
+ "iou_lidar": 0.4116,
+ "iou_osm": 0.7079,
+ "iou_lidar_tolerant": 0.5642,
+ "cells_lidar_only_beyond_1m": 180,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -169.0,
+   59.0
+  ],
+  [
+   -168.0,
+   59.0
+  ],
+  [
+   -167.0,
+   55.0
+  ],
+  [
+   -166.0,
+   55.0
+  ],
+  [
+   -165.0,
+   53.0
+  ],
+  [
+   -164.0,
+   50.0
+  ],
+  [
+   -163.0,
+   65.0
+  ],
+  [
+   -161.0,
+   48.0
+  ],
+  [
+   -160.0,
+   70.0
+  ],
+  [
+   -158.0,
+   69.0
+  ],
+  [
+   -156.0,
+   68.0
+  ],
+  [
+   -154.0,
+   67.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 11.18,
+ "dsm_max_in_footprint": 10.97,
+ "worst_cells": [
+  [
+   -158.0,
+   62.0,
+   9.77,
+   9.98
+  ],
+  [
+   -156.0,
+   64.0,
+   8.75,
+   8.94
+  ],
+  [
+   -158.0,
+   60.0,
+   10.43,
+   10.62
+  ],
+  [
+   -161.0,
+   59.0,
+   10.66,
+   10.84
+  ],
+  [
+   -155.0,
+   63.0,
+   9.11,
+   9.29
+  ],
+  [
+   -155.0,
+   64.0,
+   8.79,
+   8.96
+  ],
+  [
+   -159.0,
+   60.0,
+   10.4,
+   10.57
+  ],
+  [
+   -154.0,
+   63.0,
+   9.15,
+   9.32
+  ],
+  [
+   -159.0,
+   62.0,
+   9.74,
+   9.91
+  ],
+  [
+   -160.0,
+   62.0,
+   9.7,
+   9.87
+  ],
+  [
+   -154.0,
+   62.0,
+   9.47,
+   9.64
+  ],
+  [
+   -161.0,
+   60.0,
+   10.33,
+   10.49
+  ],
+  [
+   -156.0,
+   63.0,
+   9.08,
+   9.24
+  ],
+  [
+   -155.0,
+   62.0,
+   9.44,
+   9.6
+  ],
+  [
+   -160.0,
+   59.0,
+   10.69,
+   10.85
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\filmore_4631_4633\\ref.json",
+ "iou_waiver": "180 lidar-only cells, none inside the OSM outline (renders/review/audit.py): 122 multi-return tree crowns (the big crown W of 4631 over the lean-to, the front-yard trees, and the rear-yard crowns behind both units); 30 cells of the flat neighbour roof way/543159701 (z 6.8-7.5); 18 solid >4 m: 10 rear-yard crown cells at v 81.9-86.8 (a non-planar z 4-5.5 layer, med |res| 0.44, with a 2 m low gap at u -154..-153, that also runs W of the building line and behind 4633, so not a deck: src/facades.py note), 7 front-yard tree / shrub cells at v 63.2-65.7 and 1 crown at (-161.8, 76.6); 7 DSM-only interpolation; 3 low shrub cells. 0 model-only cells; roof median 0.148 is the 1 m DSM max-of-cell bias on 18 deg slopes (raw-point plane fits 0.013-0.022).",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5642 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "filmore_4631_4633",
+ "command": "verify"
+}

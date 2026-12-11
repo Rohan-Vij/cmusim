@@ -1384,7 +1384,8 @@
    "t714",
    "t752",
    "t500",
-   "t526"
+   "t526",
+   "t646"
   ],
   "edit": [
    {
@@ -1449,6 +1450,20 @@
    {
     "id": "t526",
     "note": "hero clash (pipeline/tree_hero_clash.py) with 407 S. Craig St. (craig_407): crown-deep (solid geometry 1.6 m into the 1.8 m crown (nearest 0.2 m from the trunk)) - lidar top 0.3 m outside the modelled east wall, 2.2 m outside the OSM outline the lidar building mask used, h 6.8 = just under the parapet. Decision: a lidar top hugging the wall (roof-edge returns), the crown can't fit beside it"
+   },
+   {
+    "id": "t634",
+    "r": 2.5,
+    "note": "The big tree W of 4631-4633 Filmore St (blender/reference/filmore_4631_4633/NOTES.md: a large canopy at z 12-14.4 W of 4631 hides its W wall from every Street View position; real, keep). Its drawn crown ran 3.2 m into the 4631 W wall, lean-to and front bay at 3-11 m, so it is shrunk to r 2.5 (clear of the nearest geometry at 3.4 m). hero clash with filmore_4631_4633 (auto --fix): crown-deep: solid geometry 3.2 m into the 6.6 m crown (nearest 3.4 m from the trunk, at 3-11 m); crown shrunk"
+   },
+   {
+    "id": "t649",
+    "r": 3.3,
+    "note": "The tall tree over the W lean-to of 4631 Filmore St (blender/reference/filmore_4631_4633/NOTES.md: multi-return crown above 11 m W of 4631; the lean-to is modelled as a roof slab under it; real, keep). Its drawn crown grazed the lean-to and the 4631 W wall by 1.2 m at 4-12 m, so it is shrunk to r 3.3 (clear of the nearest geometry at 4.3 m). hero clash with filmore_4631_4633 (auto --fix): crown-graze: solid geometry 1.2 m into the 5.5 m crown (nearest 4.3 m from the trunk, at 4-12 m); crown shrunk"
+   },
+   {
+    "id": "t646",
+    "note": "Not a tree: a 7.3 m lidar top inside the 4633 Filmore St street-level garage / porch block (blender/reference/filmore_4631_4633/NOTES.md: M_E_Garage under the porch deck and shed porch roof; Street View shows no tree there, only the stair and planter walls). Its trunk is inside a closed volume of the model with 3 collider faces above, so it is removed. hero clash with filmore_4631_4633 (auto --fix): trunk-inside: inside a closed volume, 3 collider faces above; crown-deep: solid geometry 2.2 m into the 2.2 m crown (nearest 0.1 m from the trunk, at 2-7 m)"
    }
   ],
   "add": [

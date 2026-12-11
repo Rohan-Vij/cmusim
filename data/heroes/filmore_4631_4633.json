@@ -1,0 +1,50 @@
+{
+  "slug": "filmore_4631_4633",
+  "osm": "way/543159689",
+  "name": "4631-4633 Filmore St.",
+  "model": "models/filmore_4631_4633.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 2.8
+  },
+  "viewpoints": [
+    {
+      "name": "filmore-st-4631-head-on",
+      "x": -160.1,
+      "y": 41.7,
+      "heading": 355,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "filmore-st-4633-sw",
+      "x": -149.5,
+      "y": 42.8,
+      "heading": 345,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "filmore-st-se-e-wall",
+      "x": -139.3,
+      "y": 43.8,
+      "heading": 315,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5642,
+    "roofMedian": 0.148,
+    "tris": 4904,
+    "calls": 8,
+    "kb": 176.4,
+    "iouWaiver": "180 lidar-only cells, none inside the OSM outline (renders/review/audit.py): 122 multi-return tree crowns (the big crown W of 4631 over the lean-to, the front-yard trees, and the rear-yard crowns behind both units); 30 cells of the flat neighbour roof way/543159701 (z 6.8-7.5); 18 solid >4 m: 10 rear-yard crown cells at v 81.9-86.8 (a non-planar z 4-5.5 layer, med |res| 0.44, with a 2 m low gap at u -154..-153, that also runs W of the building line and behind 4633, so not a deck: src/facades.py note), 7 front-yard tree / shrub cells at v 63.2-65.7 and 1 crown at (-161.8, 76.6); 7 DSM-only interpolation; 3 low shrub cells. 0 model-only cells; roof median 0.148 is the 1 m DSM max-of-cell bias on 18 deg slopes (raw-point plane fits 0.013-0.022)."
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/543159689",
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "CMU-owned pair of 1999 three-storey frame townhouses on the N side of Filmore St: 4631 (W, cream lap siding) and 4633 (E, pale grey-white siding, set 1.77 m back and 1.03 m lower on the falling street). Each has an 18 deg side-gabled asphalt-shingle roof with an off-centre ridge, a projecting three-storey bay under a full-width front gable, a recessed entry strip with the door and a lettered transom, a shed-roofed porch deck with a rust-brown cable rail over a street-level garage, and concrete stairs between planter walls. Roof planes, eaves, ridges, porch roofs, the 4631 rear canopy, W lean-to and chimney chase are fitted to the 2024 lidar. ASSUMED (not seen): the 4631 W wall openings and the lean-to's enclosure (behind a big tree); the 4631 rear deck at L2 under a pent roof and the L3 openings under the canopy (from the under-canopy lidar returns); the 4633 rear and its yard; the lower part of the 4633 E wall and its concrete base; the 4633 stair rail layout."
+}

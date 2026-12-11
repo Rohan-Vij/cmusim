@@ -1,0 +1,99 @@
+{
+ "slug": "filmore_4631_4633",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\filmore_4631_4633.blend",
+ "collection": "FILMORE_4631_4633",
+ "children": [
+  "FILMORE_4631_4633_MASSING",
+  "FILMORE_4631_4633_FACADE_S",
+  "FILMORE_4631_4633_TRIM_DETAIL",
+  "FILMORE_4631_4633_FACADE_N",
+  "FILMORE_4631_4633_FACADE_E",
+  "FILMORE_4631_4633_FACADE_W",
+  "FILMORE_4631_4633_ENTRY",
+  "FILMORE_4631_4633_ROOFS",
+  "FILMORE_4631_4633_SIGN_DETAIL"
+ ],
+ "objects": 46,
+ "meshObjects": 46,
+ "triangles": 4928,
+ "materials": 8,
+ "materialNames": [
+  "MAT_AwningTan",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_RoofShingle",
+  "MAT_SashBrown",
+  "MAT_SidingCream",
+  "MAT_SidingWhite",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_FILMORE_4631_4633": {
+   "name": "SHADOW_FILMORE_4631_4633",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 308,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 308,
+   "ok": true
+  },
+  "COLLIDER_FILMORE_4631_4633": {
+   "name": "COLLIDER_FILMORE_4631_4633",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 46,
+   "usedObjects": 46,
+   "boxedObjects": 0,
+   "parts": 284,
+   "reliefParts": 170,
+   "droppedFaces": 564,
+   "trisAfterRelief": 3595,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3595,
+   "tris": 3595,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 4928,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FILMORE_4631_4633_MASSING",
+   "ok": true
+  },
+  "SHADOW_FILMORE_4631_4633": {
+   "value": 308,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FILMORE_4631_4633": {
+   "value": 3595,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
