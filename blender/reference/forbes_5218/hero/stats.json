@@ -1,0 +1,101 @@
+{
+ "slug": "forbes_5218",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\forbes_5218.blend",
+ "collection": "FORBES_5218",
+ "children": [
+  "FORBES_5218_MASSING",
+  "FORBES_5218_FACADE_SE",
+  "FORBES_5218_TRIM_DETAIL",
+  "FORBES_5218_FACADE_NW",
+  "FORBES_5218_FACADE_NE",
+  "FORBES_5218_FACADE_SW",
+  "FORBES_5218_FACADE_DORMER",
+  "FORBES_5218_PORCH",
+  "FORBES_5218_REARPORCH",
+  "FORBES_5218_ROOFS",
+  "FORBES_5218_SIGN_DETAIL"
+ ],
+ "objects": 30,
+ "meshObjects": 30,
+ "triangles": 5603,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofShingleBrown",
+  "MAT_SidingWhite",
+  "MAT_TrimDark",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_FORBES_5218": {
+   "name": "SHADOW_FORBES_5218",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 10,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 140,
+   "usedObjects": 10,
+   "boxedObjects": 0,
+   "tris": 140,
+   "ok": true
+  },
+  "COLLIDER_FORBES_5218": {
+   "name": "COLLIDER_FORBES_5218",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 30,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "parts": 473,
+   "reliefParts": 393,
+   "droppedFaces": 1022,
+   "trisAfterRelief": 3535,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3535,
+   "tris": 3535,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 5603,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FORBES_5218_MASSING",
+   "ok": true
+  },
+  "SHADOW_FORBES_5218": {
+   "value": 140,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FORBES_5218": {
+   "value": 3535,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

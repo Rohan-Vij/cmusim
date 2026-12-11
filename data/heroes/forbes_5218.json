@@ -1,0 +1,49 @@
+{
+  "slug": "forbes_5218",
+  "osm": "way/544173747",
+  "name": "5218 Forbes Avenue",
+  "model": "models/forbes_5218.glb",
+  "hideProcedural": [
+    "way/544173882"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": 700.7,
+      "y": -304.9,
+      "heading": 241,
+      "pitch": 9,
+      "alt": 0
+    },
+    {
+      "name": "forbes-nw",
+      "x": 689.3,
+      "y": -294.0,
+      "heading": 211,
+      "pitch": 9,
+      "alt": 0
+    },
+    {
+      "name": "forbes-se",
+      "x": 704.8,
+      "y": -319.8,
+      "heading": 276,
+      "pitch": 9,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5364,
+    "roofMedian": 0.135,
+    "tris": 5579,
+    "calls": 8,
+    "kb": 187.2,
+    "iouWaiver": "Tolerant IoU 0.54: none of the 159 lidar-only cells is this house (review audit): 59 tree crowns, 53 inside the neighbours 5216 (way/544174416) and way/544174046, 24 their roof edges past OSM or crowns, 11 front/back-yard hedges and shrubs, 12 DSM-only; 0 model-only cells; roof residual median 0.135 m"
+  },
+  "sources": [
+    "USGS 3DEP PA_17County_D24 lidar (2024, QL1) via blender/reference/forbes_5218/ref.json: wall lines, the side-gable roof planes, both shed dormers, the two-storey front porch (shed roof and upper floor), the rear porch with its roof deck and stair landing, and both chimney tops measured from the point cloud",
+    "CMU building notes: CMU-owned house, built 1931, brick, 2.5 storeys, about 96 m2 on plan"
+  ],
+  "note": "The 5218-5220 Forbes Ave brick duplex (doors 5220 with an iron gate, and 5218, side by side under the two-storey front porch; the numbers are painted on the porch posts). Includes the front-yard concrete steps with a pipe handrail down to the sidewalk. ASSUMED (hidden by trees or a conifer in every view): the rear openings, the rear stair direction and the rear-door stoop, and the NW ground-floor windows. The OSM garage way/544173882 is hidden: it no longer exists (no roof in the 2024 lidar; a parking pad)."
+}

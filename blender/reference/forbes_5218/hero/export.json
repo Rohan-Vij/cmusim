@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_5218.raw.glb",
+ "objects": 30,
+ "triangles": 5603,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_FORBES_5218": {
+   "name": "SHADOW_FORBES_5218",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 10,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 140,
+   "usedObjects": 10,
+   "boxedObjects": 0,
+   "tris": 140,
+   "ok": true
+  },
+  "COLLIDER_FORBES_5218": {
+   "name": "COLLIDER_FORBES_5218",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 30,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "parts": 473,
+   "reliefParts": 393,
+   "droppedFaces": 1022,
+   "trisAfterRelief": 3535,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3535,
+   "tris": 3535,
+   "ok": true
+  }
+ },
+ "kb": 669.2,
+ "ok": true,
+ "slug": "forbes_5218",
+ "command": "export"
+}

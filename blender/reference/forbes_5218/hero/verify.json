@@ -1,0 +1,170 @@
+{
+ "cells_compared": 30,
+ "roof_residual_median_abs": 0.135,
+ "roof_residual_p95_abs": 0.27,
+ "roof_bias_median": -0.131,
+ "iou_lidar": 0.3994,
+ "iou_osm": 0.6643,
+ "iou_lidar_tolerant": 0.5364,
+ "cells_lidar_only_beyond_1m": 159,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   667.0,
+   -319.0
+  ],
+  [
+   671.0,
+   -314.0
+  ],
+  [
+   673.0,
+   -314.0
+  ],
+  [
+   675.0,
+   -328.0
+  ],
+  [
+   676.0,
+   -312.0
+  ],
+  [
+   678.0,
+   -328.0
+  ],
+  [
+   679.0,
+   -309.0
+  ],
+  [
+   681.0,
+   -308.0
+  ],
+  [
+   684.0,
+   -322.0
+  ],
+  [
+   687.0,
+   -322.0
+  ],
+  [
+   689.0,
+   -305.0
+  ],
+  [
+   691.0,
+   -309.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 31.81,
+ "dsm_max_in_footprint": 31.62,
+ "worst_cells": [
+  [
+   679.0,
+   -316.0,
+   30.8,
+   31.13
+  ],
+  [
+   680.0,
+   -318.0,
+   30.77,
+   31.04
+  ],
+  [
+   680.0,
+   -317.0,
+   31.05,
+   31.31
+  ],
+  [
+   682.0,
+   -316.0,
+   30.98,
+   31.19
+  ],
+  [
+   682.0,
+   -315.0,
+   30.8,
+   31.0
+  ],
+  [
+   681.0,
+   -315.0,
+   31.22,
+   31.41
+  ],
+  [
+   678.0,
+   -316.0,
+   30.62,
+   30.79
+  ],
+  [
+   683.0,
+   -316.0,
+   30.7,
+   30.86
+  ],
+  [
+   684.0,
+   -313.0,
+   30.09,
+   30.25
+  ],
+  [
+   683.0,
+   -314.0,
+   30.44,
+   30.59
+  ],
+  [
+   680.0,
+   -316.0,
+   31.36,
+   31.51
+  ],
+  [
+   684.0,
+   -316.0,
+   30.47,
+   30.61
+  ],
+  [
+   684.0,
+   -315.0,
+   30.34,
+   30.48
+  ],
+  [
+   685.0,
+   -315.0,
+   30.11,
+   30.25
+  ],
+  [
+   684.0,
+   -314.0,
+   30.21,
+   30.35
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\forbes_5218\\ref.json",
+ "iou_waiver": "Tolerant IoU 0.54: none of the 159 lidar-only cells is this house (review audit): 59 tree crowns, 53 inside the neighbours 5216 (way/544174416) and way/544174046, 24 their roof edges past OSM or crowns, 11 front/back-yard hedges and shrubs, 12 DSM-only; 0 model-only cells; roof residual median 0.135 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5364 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "forbes_5218",
+ "command": "verify"
+}
