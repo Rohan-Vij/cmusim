@@ -169,6 +169,9 @@
     },
     "craig_205": {
       "SIGN_1": { "style": { "font": "serif", "colour": "#f2f2f2", "background": "none", "align": "center" }, "source": "Street View, 205 S Craig St head-on: white serif 'Carnegie Mellon University' on the dark entrance canopy fascia (blender/reference/craig_205/REVIEW.md item 11)" }
+    },
+    "henry_4618": {
+      "SIGN_1": { "text": "4618", "style": { "font": "sans", "colour": "#2a2622", "background": "none", "align": "center" }, "source": "Street View Nov 2024, Henry St head-on: small dark sans numerals 4618 on the painted brick just W of the entrance (blender/reference/henry_4618/REVIEW.md, Front row)" }
     }
   }
 }

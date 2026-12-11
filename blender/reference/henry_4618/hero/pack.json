@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henry_4618.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\henry_4618.glb",
+ "inputKb": 197.2,
+ "kb": 62.9,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 1370,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickPaintedTan",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofShingle",
+  "MAT_TrimDark"
+ ],
+ "input_": {
+  "nodes": 27,
+  "meshes": 27,
+  "primitives": 60,
+  "tris": 1370,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_HENRY_4618": {
+   "role": "collider",
+   "tris": 937,
+   "primitives": 1
+  },
+  "SHADOW_HENRY_4618": {
+   "role": "shadow",
+   "tris": 172,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "4618"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 38
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1370,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1370,
+   "was": 1370,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HENRY_4618",
+   "value": 172,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HENRY_4618",
+   "value": 937,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

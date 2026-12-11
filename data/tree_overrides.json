@@ -2661,6 +2661,11 @@
    "id": "t2237",
    "remove": true,
    "note": "Not a tree: a 5.3 m lidar return off the detached garage behind 1094 Devon Rd (blender/reference/devon_1094/NOTES.md: M_Garage_Roof, eave 33.50, ridge 36.12, about 6 m over the ~30.2 garage floor; the garage is not in OSM, so the tree pass read its roof as a crown). Removed. hero clash with devon_1094 (auto --fix): trunk-covered: hero geometry 2.6 m above the trunk base, tree 5.3 m tall; crown-deep: solid geometry 4.0 m into the 4.0 m crown (nearest 0.1 m from the trunk, at 1-5 m)"
+  },
+  {
+   "id": "t801",
+   "r": 4.0,
+   "note": "The street tree over the forecourt of 4618 Henry St (blender/reference/henry_4618/NOTES.md: a street-tree crown overhangs the front, trunk in front of 4620; real, keep). Its drawn crown ran 0.9 m into the front wall and cornice at 3-8 m, so it is shrunk to r 4.0 (drawn ~4.5 m, clear of the nearest geometry at 4.7 m). hero clash with henry_4618: crown-graze: solid geometry 0.9 m into the 5.6 m crown (nearest 4.7 m from the trunk, at 3-8 m); crown shrunk"
   }
  ]
 }

@@ -19,6 +19,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 311 S. Craig St. | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
 | 4609 Winthrop St. | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
+| 4618 Henry St. | way/543159705 | lidar | 9.7 | 9.7 |  | 1 |
 | 4914 Fifth Avenue | way/544174658 | osm_levels | 9.6 | 10.6 | -1.0 | 1 |
 | 5035 Forbes Ave Garages (Greek Quad) | way/27630242 | lidar (steps) | 15.2 | 15.2 |  | 3 |
 | 5120 Holyrood Road | way/544174207 | lidar (steps) | 12.9 | 12.9 |  | 2 |
@@ -299,7 +300,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/543159702 | lidar | 8.2 | 8.2 |  | 1 |
 | — | way/543159703 | lidar | 8.0 | 8.0 |  | 1 |
 | — | way/543159704 | lidar | 12.2 | 12.2 |  | 1 |
-| — | way/543159705 | lidar | 9.7 | 9.7 |  | 1 |
 | — | way/543159706 | lidar | 10.2 | 10.2 |  | 1 |
 | — | way/543159707 | lidar | 10.1 | 10.1 |  | 1 |
 | — | way/544173491 | lidar | 7.1 | 7.1 |  | 1 |
@@ -607,6 +607,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Bellefield Boiler Plant: `models/bellefield_boiler_plant.glb` (hero `bellefield_boiler_plant`: {"iou": 0.9798, "roofMedian": 0.093, "tris": 18093, "calls": 11, "kb": 474.1})
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})
 - Craig Center (Berry Fresh II): `models/craig_center.glb` (hero `craig_center`: {"iou": 0.7268, "roofMedian": 0.1, "tris": 7634, "calls": 17, "kb": 273.4, "iouWaiver": "lidar-only cells are CMU's 311 S Craig (165) and way/543159678 (68) inside the 6 m buffer, tree crowns (~180: Craig St street trees, the rear-yard tree), Craig St cafe umbrellas (14) and the courtyard pergola (src/iou_cells.py); neighbour+tree-masked tolerant IoU 0.973 (independent review: 0.9716); 0 model-only cells, roof median 0.10 m"})
+- 4618 Henry St.: `models/henry_4618.glb` (hero `henry_4618`: {"iou": 0.4585, "roofMedian": 0.055, "tris": 1370, "calls": 8, "kb": 62.9, "iouWaiver": "All 222 lidar-only cells are neighbours or trees inside the 6 m verify ring of this 7.4 m wide rowhouse (src/iou_cells.py, review audit): the flat-roofed 4620 Henry St block against the E party wall (way/543159694, parapet h 10.4-10.9), the INI building S of the 1.5 m gap and its round stair tower, and the street-tree crown over the front yard and sidewalk (multi-level returns 4-12 m); 0 model-only cells, roof median 0.06 m"})
 - 5126 Beeler St: `models/beeler_5126.glb` (hero `beeler_5126`: {"iou": 0.5267, "roofMedian": 0.219, "tris": 2645, "calls": 7, "kb": 103.5, "iouWaiver": "124 lidar-only cells, none 5126 structure: 64 tree crowns (the tree over the SW rear corner, rear yards), 46 inside the neighbouring houses 5124 / 5130 (1.1-1.6 m away) plus 6 of their roof edges outside OSM and 5 of their porch roofs, 3 crown/shrub/DSM-only cells; 0 model-only cells"})
 - 5120 Holyrood Road: `models/holyrood_5120.glb` (hero `holyrood_5120`: {"iou": 0.7732, "roofMedian": 0.102, "tris": 19342, "calls": 7, "kb": 585.3, "iouWaiver": "trees and clipped hedges round the house: all 254 lidar-only cells are vegetation (in-cell range 1-11.6 m; NE-corner tree, Parish Ln hedges, S/SE lawn trees, confirmed in Google 3D by the review); cells_model_only_beyond_1m 0"})
 - 1008 Devonshire Road: `models/devonshire_1008.glb` (hero `devonshire_1008`: {"iou": 0.474, "roofMedian": 0.209, "tris": 3246, "calls": 7, "kb": 95.1, "iouWaiver": "tree canopy (conifer SE, trees S and over the NW corner, WQED lot row), hedge and shrubs, 9 cells of 1016; 0 model-only cells, raw-point roof median 0.019 m"})
