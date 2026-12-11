@@ -1,0 +1,26 @@
+"""Plane fits for 203 S Craig St in grid G. Read-only probe; prints the numbers used in massing.py."""
+import sys
+sys.path.insert(0, 'blender/reference/craig_203/src')
+from fit import box, fit, fit3, inter
+import numpy as np
+S1 = fit(box(-257.3, -254.6, 154.6, 157.4, 14.5, 19), 'v', 'main S slope W')
+S2 = fit(box(-250.4, -248.0, 154.6, 157.4, 14.5, 19), 'v', 'main S slope E')
+S3 = fit3(box(-257.3, -248.0, 154.6, 157.4, 14.5, 19) & ~box(-254.6, -250.4, 140, 170), 'main S 3d')
+N1 = fit(box(-257.3, -254.6, 158.2, 160.7, 14.5, 19), 'v', 'main N slope W')
+N2 = fit(box(-251.5, -249.4, 158.2, 160.7, 14.5, 19), 'v', 'main N slope E')
+N3 = fit3(box(-257.3, -249.4, 158.2, 160.7, 14.5, 19) & ~box(-254.3, -251.5, 140, 170), 'main N 3d')
+print('main ridge W v=%.2f z=%.2f' % inter(S1, N1)); print('main ridge E v=%.2f z=%.2f' % inter(S2, N2))
+FS = fit(box(-261.0, -259.9, 155.3, 158.3, 14.5, 19), 'v', 'front gable S')
+FN = fit(box(-261.0, -259.9, 158.9, 161.0, 14.5, 19), 'v', 'front gable N')
+print('front gable ridge v=%.2f z=%.2f' % inter(FS, FN))
+RS = fit(box(-247.3, -246.2, 154.6, 156.8, 14.5, 19), 'v', 'rear gable S')
+RN = fit(box(-247.3, -246.2, 157.3, 159.2, 14.5, 19), 'v', 'rear gable N')
+print('rear gable ridge v=%.2f z=%.2f' % inter(RS, RN))
+WH = fit(box(-259.6, -257.6, 156.9, 158.4, 15.5, 19), 'u', 'W hip (ridge strip)')
+EH = fit(box(-249.6, -247.6, 157.4, 158.4, 15.5, 19), 'u', 'E hip (ridge strip)')
+XW = fit(box(-254.6, -252.7, 153.2, 156.2, 15.3, 18), 'u', 'cross S W side')
+XE = fit(box(-252.3, -250.4, 153.2, 156.2, 15.3, 18), 'u', 'cross S E side')
+print('cross S ridge u=%.2f z=%.2f' % inter(XW, XE))
+XW2 = fit(box(-254.6, -253.6, 158.8, 160.4, 15.3, 18.2), 'u', 'cross N W side')
+XE2 = fit(box(-252.4, -250.4, 158.8, 160.4, 15.3, 18.2), 'u', 'cross N E side')
+print('cross N ridge u=%.2f z=%.2f' % inter(XW2, XE2))

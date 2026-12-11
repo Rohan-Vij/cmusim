@@ -1,0 +1,50 @@
+{
+  "slug": "craig_203",
+  "osm": "way/172658859",
+  "name": "203 S. Craig St.",
+  "model": "models/craig_203.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.3
+  },
+  "viewpoints": [
+    {
+      "name": "craig-st-head-on",
+      "x": -294.8,
+      "y": 132.4,
+      "heading": 85,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-sw-stoop",
+      "x": -283.0,
+      "y": 124.0,
+      "heading": 51,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-nw",
+      "x": -284.0,
+      "y": 141.0,
+      "heading": 123,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4701,
+    "roofMedian": 0.136,
+    "tris": 2434,
+    "calls": 8,
+    "kb": 92.5,
+    "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 203's outline (src/audit.py, src/_audit.json): 201 S. Craig way/173057992 (111 inside its outline + 3 just outside), 205 S. Craig way/172944549 (69 + 9), the big tree behind 205 (13); 0 model-only cells, roof median 0.136 m, p95 0.291 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/172658859",
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "CMU-owned old 2.5-storey brick house: a mustard-painted brick street wall on S. Craig St with a charcoal base course, bracketed charcoal cornice and hood caps, a wide ground-floor window, three 1-over-1 sashes upstairs, and the entrance '203' (light-framed glass door, sidelight and transom; SIGN_1 on the door glass) up a 5-step concrete stoop with black rails. A yellow clapboard front gable over the N part of the front; dark red brick side and rear walls; brown asphalt hip roof with a rear gable, cross gables and three brick chimneys. The S cross gable S1 continues craig_205's N cross gable: it starts at grid v 152.84, 1 cm inside 205's model (which ends at 152.85), so the shared ridge has no gap. 201 S. Craig (way/173057992, private) stays procedural. N/S/rear windows, the rear door and stoop and the C2 chimney breast are assumed."
+}
