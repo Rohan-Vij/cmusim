@@ -2811,6 +2811,16 @@
    "id": "t1873",
    "heroClash": "crown-graze",
    "note": "hero clash (pipeline/tree_hero_clash.py) with roselawn_houses_11, kept: crown-graze (1.9 m into the 8.3 m crown, nearest 6.4 m, at 5-10 m). A real 19 m tree NW of 11 Roselawn whose crown overhangs the roof (3257 lidar points above the roof, 58% multi-return)"
+  },
+  {
+   "id": "t2131",
+   "r": 9.6,
+   "note": "hero clash with forbes_beeler_apartments (auto --fix): crown-graze: solid geometry 0.8 m into the 12.1 m crown (nearest 11.3 m from the trunk, at 5-6 m); crown shrunk"
+  },
+  {
+   "id": "t2221",
+   "r": 4.5,
+   "note": "hero clash with holyrood_5120 (auto --fix): crown-graze: solid geometry 2.3 m into the 7.8 m crown (nearest 5.6 m from the trunk, at 4-9 m); crown shrunk"
   }
  ]
 }
