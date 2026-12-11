@@ -1,0 +1,570 @@
+00:02.625  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\pitt_music_building.blend"
+COLLIDER tris 12500
+LINE stair_up
+  u  -272.00 v  515.50 grade   9.40 coll   -   floor   9.40 rise 
+  u  -272.10 v  515.50 grade   9.40 coll   -   floor   9.40 rise +0.00
+  u  -272.20 v  515.50 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -272.30 v  515.50 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -272.40 v  515.50 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -272.50 v  515.50 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -272.60 v  515.50 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -272.70 v  515.50 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -272.80 v  515.50 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -272.90 v  515.50 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -273.00 v  515.50 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -273.10 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -273.20 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -273.30 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -273.40 v  515.50 grade   9.43 coll   -   floor   9.43 rise -0.00
+  u  -273.50 v  515.50 grade   9.43 coll   -   floor   9.43 rise -0.00
+  u  -273.60 v  515.50 grade   9.43 coll   -   floor   9.43 rise -0.00
+  u  -273.70 v  515.50 grade   9.43 coll   -   floor   9.43 rise -0.00
+  u  -273.80 v  515.50 grade   9.43 coll   -   floor   9.43 rise -0.00
+  u  -273.90 v  515.50 grade   9.43 coll   -   floor   9.43 rise -0.00
+  u  -274.00 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.10 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.20 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.30 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.40 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.50 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.60 v  515.50 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.70 v  515.50 grade   9.44 coll   -   floor   9.44 rise +0.01
+  u  -274.80 v  515.50 grade   9.46 coll   -   floor   9.46 rise +0.01
+  u  -274.90 v  515.50 grade   9.47 coll   -   floor   9.47 rise +0.01
+  u  -275.00 v  515.50 grade   9.48 coll   -   floor   9.48 rise +0.01
+  u  -275.10 v  515.50 grade   9.50 coll   -   floor   9.50 rise +0.01
+  u  -275.20 v  515.50 grade   9.51 coll 9.60 floor   9.60 rise +0.10
+  u  -275.30 v  515.50 grade   9.53 coll 9.60 floor   9.60 rise +0.00
+  u  -275.40 v  515.50 grade   9.55 coll 9.60 floor   9.60 rise +0.00
+  u  -275.50 v  515.50 grade   9.56 coll 9.77 floor   9.77 rise +0.17
+  u  -275.60 v  515.50 grade   9.58 coll 9.77 floor   9.77 rise +0.00
+  u  -275.70 v  515.50 grade   9.60 coll 9.77 floor   9.77 rise +0.00
+  u  -275.80 v  515.50 grade   9.61 coll 9.77 floor   9.77 rise +0.00
+  u  -275.90 v  515.50 grade   9.63 coll 9.94 floor   9.94 rise +0.17
+  u  -276.00 v  515.50 grade   9.65 coll 9.94 floor   9.94 rise +0.00
+  u  -276.10 v  515.50 grade   9.66 coll 9.94 floor   9.94 rise +0.00
+  u  -276.20 v  515.50 grade   9.67 coll 10.11 floor  10.11 rise +0.17
+  u  -276.30 v  515.50 grade   9.68 coll 10.11 floor  10.11 rise +0.00
+  u  -276.40 v  515.50 grade   9.69 coll 10.28 floor  10.28 rise +0.17
+  u  -276.50 v  515.50 grade   9.70 coll 10.28 floor  10.28 rise +0.00
+  u  -276.60 v  515.50 grade   9.71 coll 10.28 floor  10.28 rise +0.00
+  u  -276.70 v  515.50 grade   9.72 coll 10.45 floor  10.45 rise +0.17
+  u  -276.80 v  515.50 grade   9.73 coll 10.45 floor  10.45 rise +0.00
+  u  -276.90 v  515.50 grade   9.74 coll 10.45 floor  10.45 rise +0.00
+  u  -277.00 v  515.50 grade   9.75 coll 10.62 floor  10.62 rise +0.17
+  u  -277.10 v  515.50 grade   9.76 coll 10.62 floor  10.62 rise +0.00
+  u  -277.20 v  515.50 grade   9.76 coll 10.62 floor  10.62 rise +0.00
+  u  -277.30 v  515.50 grade   9.77 coll 10.79 floor  10.79 rise +0.17
+  u  -277.40 v  515.50 grade   9.78 coll 10.79 floor  10.79 rise +0.00
+  u  -277.50 v  515.50 grade   9.78 coll 10.79 floor  10.79 rise +0.00
+  u  -277.60 v  515.50 grade   9.78 coll 10.96 floor  10.96 rise +0.17
+  u  -277.70 v  515.50 grade   9.79 coll 10.96 floor  10.96 rise +0.00
+  u  -277.80 v  515.50 grade   9.79 coll 10.96 floor  10.96 rise +0.00
+  u  -277.90 v  515.50 grade   9.79 coll 11.13 floor  11.13 rise +0.17
+  u  -278.00 v  515.50 grade   9.80 coll 11.13 floor  11.13 rise +0.00
+  u  -278.10 v  515.50 grade   9.80 coll 11.13 floor  11.13 rise +0.00
+  u  -278.20 v  515.50 grade   9.80 coll 11.30 floor  11.30 rise +0.17
+  u  -278.30 v  515.50 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -278.40 v  515.50 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -278.50 v  515.50 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -278.60 v  515.50 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -278.70 v  515.50 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -278.80 v  515.50 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -278.90 v  515.50 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -279.00 v  515.50 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -279.10 v  515.50 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -279.20 v  515.50 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  RAY h 0.2 hit (-555.64, 181.38, 9.6) dist 3.5
+  RAY h 0.5 hit (-555.86, 181.17, 9.9) dist 3.8
+  RAY h 1.0 hit (-556.51, 180.55, 10.4) dist 4.7
+LINE landing_to_left_arch
+  u  -279.20 v  515.50 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.29 v  515.59 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.39 v  515.67 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.48 v  515.75 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.57 v  515.84 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.67 v  515.92 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -279.76 v  516.01 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.85 v  516.10 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.95 v  516.18 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -280.04 v  516.26 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -280.13 v  516.35 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -280.23 v  516.44 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -280.32 v  516.52 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -280.42 v  516.61 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -280.51 v  516.69 grade   9.84 coll 11.30 floor  11.30 rise +0.00
+  u  -280.60 v  516.78 grade   9.85 coll 11.30 floor  11.30 rise +0.00
+  u  -280.70 v  516.86 grade   9.85 coll 11.30 floor  11.30 rise +0.00
+  u  -280.79 v  516.95 grade   9.86 coll 11.30 floor  11.30 rise +0.00
+  u  -280.88 v  517.03 grade   9.87 coll 11.30 floor  11.30 rise +0.00
+  u  -280.98 v  517.12 grade   9.88 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.20 grade   9.89 coll 11.30 floor  11.30 rise +0.00
+  RAY h 0.2 hit (-559.53, 178.79, 10.02) dist 1.22
+  RAY h 0.5 hit (-559.53, 178.79, 10.32) dist 1.22
+  RAY h 1.0 hit (-559.53, 178.79, 10.82) dist 1.22
+LINE left_arch_to_door
+  u  -281.07 v  517.20 grade   9.89 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.30 grade   9.89 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.40 grade   9.90 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.50 grade   9.90 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.60 grade   9.91 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.70 grade   9.91 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.80 grade   9.92 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  517.90 grade   9.93 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.00 grade   9.93 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.10 grade   9.94 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.20 grade   9.94 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.30 grade   9.95 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.40 grade   9.95 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.50 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.60 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.70 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.80 grade   9.98 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  518.90 grade   9.98 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.00 grade   9.98 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.10 grade   9.99 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.20 grade   9.99 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.30 grade   9.99 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.40 grade  10.00 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.50 grade  10.00 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.60 grade  10.00 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.70 grade  10.01 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.80 grade  10.01 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  519.90 grade  10.01 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.00 grade  10.02 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.10 grade  10.02 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.20 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.30 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.40 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.50 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.60 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.70 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.80 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  520.90 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  521.00 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  521.10 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  521.20 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  521.30 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  521.40 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  u  -281.07 v  521.50 grade  10.05 coll 8.93 floor  10.05 rise -1.25
+  u  -281.07 v  521.60 grade  10.05 coll 8.93 floor  10.05 rise +0.00
+  u  -281.07 v  521.70 grade  10.05 coll 8.93 floor  10.05 rise +0.00
+  u  -281.07 v  521.80 grade  10.05 coll 8.93 floor  10.05 rise +0.00
+  RAY h 0.2 hit (-561.33, 179.26, 10.09) dist 0.7
+  RAY h 0.5 hit (-561.33, 179.26, 10.39) dist 0.7
+  RAY h 1.0 hit (-561.33, 179.26, 10.89) dist 0.7
+LINE right_arch_to_door
+  u  -277.90 v  516.80 grade   9.79 coll 11.30 floor  11.30 rise +0.00
+  u  -277.97 v  516.90 grade   9.79 coll 11.30 floor  11.30 rise +0.00
+  u  -278.03 v  517.01 grade   9.79 coll 11.30 floor  11.30 rise +0.00
+  u  -278.10 v  517.12 grade   9.79 coll 11.30 floor  11.30 rise +0.00
+  u  -278.17 v  517.22 grade   9.79 coll 11.30 floor  11.30 rise +0.00
+  u  -278.24 v  517.32 grade   9.79 coll 11.30 floor  11.30 rise +0.00
+  u  -278.31 v  517.43 grade   9.79 coll 11.30 floor  11.30 rise +0.00
+  u  -278.37 v  517.53 grade   9.80 coll 11.30 floor  11.30 rise +0.00
+  u  -278.44 v  517.64 grade   9.80 coll 11.30 floor  11.30 rise +0.00
+  u  -278.51 v  517.75 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -278.57 v  517.85 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -278.64 v  517.95 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -278.71 v  518.06 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -278.78 v  518.16 grade   9.84 coll 11.30 floor  11.30 rise +0.00
+  u  -278.84 v  518.27 grade   9.85 coll 11.30 floor  11.30 rise +0.00
+  u  -278.91 v  518.38 grade   9.86 coll 11.30 floor  11.30 rise +0.00
+  u  -278.98 v  518.48 grade   9.87 coll 11.30 floor  11.30 rise +0.00
+  u  -279.05 v  518.58 grade   9.88 coll 11.30 floor  11.30 rise +0.00
+  u  -279.12 v  518.69 grade   9.88 coll 11.60 floor  11.60 rise +0.30
+  u  -279.18 v  518.79 grade   9.89 coll 11.60 floor  11.60 rise +0.00
+  u  -279.25 v  518.90 grade   9.90 coll 11.30 floor  11.30 rise -0.30
+  u  -279.32 v  519.00 grade   9.91 coll 11.30 floor  11.30 rise +0.00
+  u  -279.38 v  519.11 grade   9.92 coll 11.30 floor  11.30 rise +0.00
+  u  -279.45 v  519.22 grade   9.93 coll 11.30 floor  11.30 rise +0.00
+  u  -279.52 v  519.32 grade   9.94 coll 11.30 floor  11.30 rise +0.00
+  u  -279.59 v  519.42 grade   9.95 coll 11.30 floor  11.30 rise +0.00
+  u  -279.66 v  519.53 grade   9.95 coll 11.30 floor  11.30 rise +0.00
+  u  -279.72 v  519.63 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -279.79 v  519.74 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -279.86 v  519.85 grade   9.98 coll 11.30 floor  11.30 rise +0.00
+  u  -279.93 v  519.95 grade   9.99 coll 11.30 floor  11.30 rise +0.00
+  u  -279.99 v  520.05 grade  10.00 coll 11.30 floor  11.30 rise +0.00
+  u  -280.06 v  520.16 grade  10.00 coll 11.30 floor  11.30 rise +0.00
+  u  -280.13 v  520.26 grade  10.01 coll 11.30 floor  11.30 rise +0.00
+  u  -280.19 v  520.37 grade  10.01 coll 11.30 floor  11.30 rise +0.00
+  u  -280.26 v  520.48 grade  10.02 coll 11.30 floor  11.30 rise +0.00
+  u  -280.33 v  520.58 grade  10.02 coll 11.30 floor  11.30 rise +0.00
+  u  -280.40 v  520.68 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -280.47 v  520.79 grade  10.03 coll 11.30 floor  11.30 rise +0.00
+  u  -280.53 v  520.89 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  u  -280.60 v  521.00 grade  10.04 coll 11.30 floor  11.30 rise +0.00
+  RAY h 0.2 hit (-559.55, 180.96, 9.99) dist 1.31
+  RAY h 0.5 hit (-559.55, 180.96, 10.29) dist 1.31
+  RAY h 1.0 hit (-559.55, 180.96, 10.79) dist 1.31
+LINE stair_offaxis_v514.9
+  u  -272.00 v  514.90 grade   9.35 coll   -   floor   9.35 rise 
+  u  -272.10 v  514.90 grade   9.36 coll   -   floor   9.36 rise +0.00
+  u  -272.20 v  514.90 grade   9.36 coll   -   floor   9.36 rise +0.00
+  u  -272.30 v  514.90 grade   9.37 coll   -   floor   9.37 rise +0.00
+  u  -272.40 v  514.90 grade   9.37 coll   -   floor   9.37 rise +0.00
+  u  -272.50 v  514.90 grade   9.37 coll   -   floor   9.37 rise +0.00
+  u  -272.60 v  514.90 grade   9.38 coll   -   floor   9.38 rise +0.00
+  u  -272.70 v  514.90 grade   9.38 coll   -   floor   9.38 rise +0.00
+  u  -272.80 v  514.90 grade   9.39 coll   -   floor   9.39 rise +0.00
+  u  -272.90 v  514.90 grade   9.39 coll   -   floor   9.39 rise +0.00
+  u  -273.00 v  514.90 grade   9.39 coll   -   floor   9.39 rise +0.00
+  u  -273.10 v  514.90 grade   9.40 coll   -   floor   9.40 rise +0.00
+  u  -273.20 v  514.90 grade   9.40 coll   -   floor   9.40 rise +0.00
+  u  -273.30 v  514.90 grade   9.40 coll   -   floor   9.40 rise +0.00
+  u  -273.40 v  514.90 grade   9.40 coll   -   floor   9.40 rise +0.00
+  u  -273.50 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -273.60 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -273.70 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -273.80 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -273.90 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -274.00 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -274.10 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -274.20 v  514.90 grade   9.41 coll   -   floor   9.41 rise +0.00
+  u  -274.30 v  514.90 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -274.40 v  514.90 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -274.50 v  514.90 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -274.60 v  514.90 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -274.70 v  514.90 grade   9.42 coll   -   floor   9.42 rise +0.00
+  u  -274.80 v  514.90 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -274.90 v  514.90 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -275.00 v  514.90 grade   9.43 coll   -   floor   9.43 rise +0.00
+  u  -275.10 v  514.90 grade   9.44 coll   -   floor   9.44 rise +0.00
+  u  -275.20 v  514.90 grade   9.44 coll 9.60 floor   9.60 rise +0.16
+  u  -275.30 v  514.90 grade   9.46 coll 9.60 floor   9.60 rise +0.00
+  u  -275.40 v  514.90 grade   9.47 coll 9.60 floor   9.60 rise +0.00
+  u  -275.50 v  514.90 grade   9.49 coll 9.77 floor   9.77 rise +0.17
+  u  -275.60 v  514.90 grade   9.51 coll 9.77 floor   9.77 rise +0.00
+  u  -275.70 v  514.90 grade   9.52 coll 9.77 floor   9.77 rise +0.00
+  u  -275.80 v  514.90 grade   9.54 coll 9.77 floor   9.77 rise +0.00
+  u  -275.90 v  514.90 grade   9.56 coll 9.94 floor   9.94 rise +0.17
+  u  -276.00 v  514.90 grade   9.57 coll 9.94 floor   9.94 rise +0.00
+  u  -276.10 v  514.90 grade   9.59 coll 9.94 floor   9.94 rise +0.00
+  u  -276.20 v  514.90 grade   9.61 coll 10.11 floor  10.11 rise +0.17
+  u  -276.30 v  514.90 grade   9.63 coll 10.11 floor  10.11 rise +0.00
+  u  -276.40 v  514.90 grade   9.64 coll 10.11 floor  10.11 rise +0.00
+  u  -276.50 v  514.90 grade   9.66 coll 10.28 floor  10.28 rise +0.17
+  u  -276.60 v  514.90 grade   9.68 coll 10.28 floor  10.28 rise +0.00
+  u  -276.70 v  514.90 grade   9.69 coll 10.28 floor  10.28 rise +0.00
+  u  -276.80 v  514.90 grade   9.70 coll 10.45 floor  10.45 rise +0.17
+  u  -276.90 v  514.90 grade   9.70 coll 10.45 floor  10.45 rise +0.00
+  u  -277.00 v  514.90 grade   9.71 coll 10.62 floor  10.62 rise +0.17
+  u  -277.10 v  514.90 grade   9.72 coll 10.62 floor  10.62 rise +0.00
+  u  -277.20 v  514.90 grade   9.73 coll 10.62 floor  10.62 rise +0.00
+  u  -277.30 v  514.90 grade   9.74 coll 10.79 floor  10.79 rise +0.17
+  u  -277.40 v  514.90 grade   9.75 coll 10.79 floor  10.79 rise +0.00
+  u  -277.50 v  514.90 grade   9.76 coll 10.79 floor  10.79 rise +0.00
+  u  -277.60 v  514.90 grade   9.77 coll 10.96 floor  10.96 rise +0.17
+  u  -277.70 v  514.90 grade   9.78 coll 10.96 floor  10.96 rise +0.00
+  u  -277.80 v  514.90 grade   9.78 coll 10.96 floor  10.96 rise +0.00
+  u  -277.90 v  514.90 grade   9.79 coll 11.13 floor  11.13 rise +0.17
+  u  -278.00 v  514.90 grade   9.80 coll 11.13 floor  11.13 rise +0.00
+  u  -278.10 v  514.90 grade   9.80 coll 11.13 floor  11.13 rise +0.00
+  u  -278.20 v  514.90 grade   9.80 coll 11.30 floor  11.30 rise +0.17
+  u  -278.30 v  514.90 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -278.40 v  514.90 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -278.50 v  514.90 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -278.60 v  514.90 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -278.70 v  514.90 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -278.80 v  514.90 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -278.90 v  514.90 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.00 v  514.90 grade   9.82 coll 11.30 floor  11.30 rise +0.00
+  u  -279.10 v  514.90 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  u  -279.20 v  514.90 grade   9.83 coll 11.30 floor  11.30 rise +0.00
+  RAY h 0.2 hit (-555.01, 181.16, 9.55) dist 3.2
+  RAY h 0.5 hit (-555.45, 180.74, 9.85) dist 3.8
+  RAY h 1.0 hit (-556.1, 180.12, 10.35) dist 4.7
+LINE stair_offaxis_v516.2
+  u  -272.00 v  516.20 grade   9.45 coll   -   floor   9.45 rise 
+  u  -272.10 v  516.20 grade   9.45 coll   -   floor   9.45 rise +0.00
+  u  -272.20 v  516.20 grade   9.46 coll   -   floor   9.46 rise +0.00
+  u  -272.30 v  516.20 grade   9.46 coll   -   floor   9.46 rise +0.00
+  u  -272.40 v  516.20 grade   9.46 coll   -   floor   9.46 rise +0.00
+  u  -272.50 v  516.20 grade   9.47 coll   -   floor   9.47 rise +0.00
+  u  -272.60 v  516.20 grade   9.47 coll   -   floor   9.47 rise +0.00
+  u  -272.70 v  516.20 grade   9.46 coll   -   floor   9.46 rise -0.00
+  u  -272.80 v  516.20 grade   9.46 coll   -   floor   9.46 rise -0.00
+  u  -272.90 v  516.20 grade   9.46 coll   -   floor   9.46 rise -0.00
+  u  -273.00 v  516.20 grade   9.46 coll   -   floor   9.46 rise -0.00
+  u  -273.10 v  516.20 grade   9.46 coll   -   floor   9.46 rise -0.00
+  u  -273.20 v  516.20 grade   9.45 coll   -   floor   9.45 rise -0.00
+  u  -273.30 v  516.20 grade   9.45 coll   -   floor   9.45 rise -0.00
+  u  -273.40 v  516.20 grade   9.45 coll   -   floor   9.45 rise -0.00
+  u  -273.50 v  516.20 grade   9.45 coll   -   floor   9.45 rise -0.00
+  u  -273.60 v  516.20 grade   9.45 coll   -   floor   9.45 rise -0.00
+  u  -273.70 v  516.20 grade   9.44 coll   -   floor   9.44 rise -0.00
+  u  -273.80 v  516.20 grade   9.44 coll   -   floor   9.44 rise -0.00
+  u  -273.90 v  516.20 grade   9.44 coll   -   floor   9.44 rise -0.00
+  u  -274.00 v  516.20 grade   9.44 coll   -   floor   9.44 rise +0.00
+  u  -274.10 v  516.20 grade   9.45 coll   -   floor   9.45 rise +0.01
+  u  -274.20 v  516.20 grade   9.46 coll   -   floor   9.46 rise +0.01
+  u  -274.30 v  516.20 grade   9.47 coll   -   floor   9.47 rise +0.01
+  u  -274.40 v  516.20 grade   9.48 coll   -   floor   9.48 rise +0.01
+  u  -274.50 v  516.20 grade   9.49 coll   -   floor   9.49 rise +0.01
+  u  -274.60 v  516.20 grade   9.50 coll   -   floor   9.50 rise +0.01
+  u  -274.70 v  516.20 grade   9.51 coll   -   floor   9.51 rise +0.01
+  u  -274.80 v  516.20 grade   9.52 coll   -   floor   9.52 rise +0.01
+  u  -274.90 v  516.20 grade   9.53 coll   -   floor   9.53 rise +0.01
+  u  -275.00 v  516.20 grade   9.55 coll   -   floor   9.55 rise +0.01
+  u  -275.10 v  516.20 grade   9.56 coll   -   floor   9.56 rise +0.01
+  u  -275.20 v  516.20 grade   9.58 coll   -   floor   9.58 rise +0.02
+  u  -275.30 v  516.20 grade   9.60 coll 9.60 floor   9.60 rise +0.02
+  u  -275.40 v  516.20 grade   9.61 coll 9.60 floor   9.61 rise +0.02
+  u  -275.50 v  516.20 grade   9.63 coll 9.60 floor   9.63 rise +0.01
+  u  -275.60 v  516.20 grade   9.64 coll 9.77 floor   9.77 rise +0.14
+  u  -275.70 v  516.20 grade   9.65 coll 9.77 floor   9.77 rise +0.00
+  u  -275.80 v  516.20 grade   9.67 coll 9.94 floor   9.94 rise +0.17
+  u  -275.90 v  516.20 grade   9.68 coll 9.94 floor   9.94 rise +0.00
+  u  -276.00 v  516.20 grade   9.69 coll 9.94 floor   9.94 rise +0.00
+  u  -276.10 v  516.20 grade   9.70 coll 10.11 floor  10.11 rise +0.17
+  u  -276.20 v  516.20 grade   9.72 coll 10.11 floor  10.11 rise +0.00
+  u  -276.30 v  516.20 grade   9.73 coll 10.11 floor  10.11 rise +0.00
+  u  -276.40 v  516.20 grade   9.74 coll 10.28 floor  10.28 rise +0.17
+  u  -276.50 v  516.20 grade   9.75 coll 10.28 floor  10.28 rise +0.00
+  u  -276.60 v  516.20 grade   9.76 coll 10.28 floor  10.28 rise +0.00
+  u  -276.70 v  516.20 grade   9.77 coll 10.28 floor  10.28 rise +0.00
+  u  -276.80 v  516.20 grade   9.77 coll 10.45 floor  10.45 rise +0.17
+  u  -276.90 v  516.20 grade   9.77 coll 10.45 floor  10.45 rise +0.00
+  u  -277.00 v  516.20 grade   9.78 coll 10.62 floor  10.62 rise +0.17
+  u  -277.10 v  516.20 grade   9.78 coll 10.62 floor  10.62 rise +0.00
+  u  -277.20 v  516.20 grade   9.78 coll 10.62 floor  10.62 rise +0.00
+  u  -277.30 v  516.20 grade   9.78 coll 10.62 floor  10.62 rise +0.00
+  u  -277.40 v  516.20 grade   9.78 coll 10.79 floor  10.79 rise +0.17
+  u  -277.50 v  516.20 grade   9.79 coll 10.79 floor  10.79 rise +0.00
+  u  -277.60 v  516.20 grade   9.79 coll 10.79 floor  10.79 rise +0.00
+  u  -277.70 v  516.20 grade   9.79 coll 10.96 floor  10.96 rise +0.17
+  u  -277.80 v  516.20 grade   9.79 coll 10.96 floor  10.96 rise +0.00
+  u  -277.90 v  516.20 grade   9.79 coll 10.96 floor  10.96 rise +0.00
+  u  -278.00 v  516.20 grade   9.80 coll 11.13 floor  11.13 rise +0.17
+  u  -278.10 v  516.20 grade   9.80 coll 11.13 floor  11.13 rise +0.00
+  u  -278.20 v  516.20 grade   9.80 coll 11.13 floor  11.13 rise +0.00
+  u  -278.30 v  516.20 grade   9.80 coll 11.30 floor  11.30 rise +0.17
+  u  -278.40 v  516.20 grade   9.80 coll 11.30 floor  11.30 rise +0.00
+  u  -278.50 v  516.20 grade   9.80 coll 11.30 floor  11.30 rise +0.00
+  u  -278.60 v  516.20 grade   9.80 coll 11.30 floor  11.30 rise +0.00
+  u  -278.70 v  516.20 grade   9.80 coll 11.30 floor  11.30 rise +0.00
+  u  -278.80 v  516.20 grade   9.80 coll 11.30 floor  11.30 rise +0.00
+  u  -278.90 v  516.20 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -279.00 v  516.20 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -279.10 v  516.20 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  u  -279.20 v  516.20 grade   9.81 coll 11.30 floor  11.30 rise +0.00
+  RAY h 0.2 hit (-556.13, 181.89, 9.65) dist 3.5
+  RAY h 0.5 hit (-556.56, 181.47, 9.95) dist 4.1
+  RAY h 1.0 hit (-557.21, 180.85, 10.45) dist 5.0
+LINE terrace_door
+  u  -283.00 v  517.00 grade   9.95 coll 11.30 floor  11.30 rise +0.00
+  u  -283.08 v  517.05 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -283.16 v  517.11 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -283.25 v  517.16 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -283.33 v  517.21 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -283.41 v  517.27 grade   9.96 coll 11.30 floor  11.30 rise +0.00
+  u  -283.49 v  517.32 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -283.57 v  517.37 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -283.65 v  517.43 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -283.74 v  517.48 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -283.82 v  517.53 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -283.90 v  517.59 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -283.98 v  517.64 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.06 v  517.69 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.14 v  517.75 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.23 v  517.80 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.31 v  517.85 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.39 v  517.91 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.47 v  517.96 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.55 v  518.01 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.63 v  518.07 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.71 v  518.12 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.80 v  518.17 grade   9.97 coll 11.30 floor  11.30 rise +0.00
+  u  -284.88 v  518.23 grade   9.97 coll 8.93 floor   9.97 rise -1.33
+  u  -284.96 v  518.28 grade   9.97 coll 8.93 floor   9.97 rise -0.00
+  u  -285.04 v  518.33 grade   9.97 coll 8.93 floor   9.97 rise -0.00
+  u  -285.12 v  518.39 grade   9.97 coll 8.93 floor   9.97 rise -0.00
+  u  -285.20 v  518.44 grade   9.97 coll 8.93 floor   9.97 rise -0.00
+  u  -285.29 v  518.49 grade   9.97 coll 8.93 floor   9.97 rise -0.00
+  u  -285.37 v  518.55 grade   9.97 coll 8.93 floor   9.97 rise -0.00
+  u  -285.45 v  518.60 grade   9.97 coll 8.93 floor   9.97 rise -0.00
+  RAY h 0.2 hit (-563.71, 176.97, 10.15) dist 1.65
+  RAY h 0.5 hit (-563.71, 176.97, 10.45) dist 1.65
+  RAY h 1.0 hit (-563.71, 176.97, 10.95) dist 1.65
+LINE back_vestibule
+  u  -289.70 v  551.00 grade  10.78 coll   -   floor  10.78 rise 
+  u  -289.70 v  550.90 grade  10.77 coll   -   floor  10.77 rise -0.01
+  u  -289.70 v  550.80 grade  10.76 coll   -   floor  10.76 rise -0.01
+  u  -289.70 v  550.70 grade  10.75 coll   -   floor  10.75 rise -0.01
+  u  -289.70 v  550.60 grade  10.75 coll   -   floor  10.75 rise -0.01
+  u  -289.70 v  550.50 grade  10.74 coll   -   floor  10.74 rise -0.01
+  u  -289.70 v  550.40 grade  10.74 coll   -   floor  10.74 rise -0.01
+  u  -289.70 v  550.30 grade  10.73 coll   -   floor  10.73 rise -0.01
+  u  -289.70 v  550.20 grade  10.73 coll   -   floor  10.73 rise -0.00
+  u  -289.70 v  550.10 grade  10.72 coll   -   floor  10.72 rise -0.00
+  u  -289.70 v  550.00 grade  10.72 coll   -   floor  10.72 rise -0.00
+  u  -289.70 v  549.90 grade  10.72 coll   -   floor  10.72 rise -0.00
+  u  -289.70 v  549.80 grade  10.71 coll   -   floor  10.71 rise -0.00
+  u  -289.70 v  549.70 grade  10.71 coll   -   floor  10.71 rise -0.01
+  u  -289.70 v  549.60 grade  10.70 coll   -   floor  10.70 rise -0.01
+  u  -289.70 v  549.50 grade  10.69 coll   -   floor  10.69 rise -0.01
+  u  -289.70 v  549.40 grade  10.69 coll   -   floor  10.69 rise -0.01
+  u  -289.70 v  549.30 grade  10.68 coll   -   floor  10.68 rise -0.00
+  u  -289.70 v  549.20 grade  10.68 coll   -   floor  10.68 rise -0.00
+  u  -289.70 v  549.10 grade  10.68 coll   -   floor  10.68 rise -0.00
+  u  -289.70 v  549.00 grade  10.68 coll   -   floor  10.68 rise -0.00
+  u  -289.70 v  548.90 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  548.80 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  548.70 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  548.60 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  548.50 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  548.40 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  548.30 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  548.20 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  548.10 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  548.00 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  547.90 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  547.80 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  547.70 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  547.60 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  547.50 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  547.40 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  547.30 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  547.20 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  547.10 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  547.00 grade  10.67 coll   -   floor  10.67 rise -0.00
+  u  -289.70 v  546.90 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  546.80 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  546.70 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  546.60 grade  10.67 coll   -   floor  10.67 rise +0.00
+  u  -289.70 v  546.50 grade  10.67 coll   -   floor  10.67 rise -0.00
+  RAY h 0.2 hit None dist None
+  RAY h 0.5 hit None dist None
+  RAY h 1.0 hit None dist None
+LINE real_rear_door
+  u  -302.40 v  550.00 grade  10.63 coll   -   floor  10.63 rise 
+  u  -302.40 v  549.90 grade  10.63 coll   -   floor  10.63 rise -0.00
+  u  -302.40 v  549.80 grade  10.62 coll   -   floor  10.62 rise -0.00
+  u  -302.40 v  549.70 grade  10.62 coll   -   floor  10.62 rise -0.00
+  u  -302.40 v  549.60 grade  10.62 coll   -   floor  10.62 rise -0.00
+  u  -302.40 v  549.50 grade  10.61 coll   -   floor  10.61 rise -0.00
+  u  -302.40 v  549.40 grade  10.61 coll   -   floor  10.61 rise -0.00
+  u  -302.40 v  549.30 grade  10.61 coll   -   floor  10.61 rise -0.00
+  u  -302.40 v  549.20 grade  10.60 coll   -   floor  10.60 rise -0.00
+  u  -302.40 v  549.10 grade  10.60 coll   -   floor  10.60 rise -0.00
+  u  -302.40 v  549.00 grade  10.60 coll   -   floor  10.60 rise -0.00
+  u  -302.40 v  548.90 grade  10.59 coll   -   floor  10.59 rise -0.00
+  u  -302.40 v  548.80 grade  10.59 coll   -   floor  10.59 rise -0.00
+  u  -302.40 v  548.70 grade  10.59 coll   -   floor  10.59 rise -0.00
+  u  -302.40 v  548.60 grade  10.59 coll   -   floor  10.59 rise -0.00
+  u  -302.40 v  548.50 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -302.40 v  548.40 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -302.40 v  548.30 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -302.40 v  548.20 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -302.40 v  548.10 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -302.40 v  548.00 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -302.40 v  547.90 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -302.40 v  547.80 grade  10.57 coll   -   floor  10.57 rise -0.00
+  u  -302.40 v  547.70 grade  10.57 coll   -   floor  10.57 rise -0.00
+  u  -302.40 v  547.60 grade  10.57 coll   -   floor  10.57 rise -0.00
+  u  -302.40 v  547.50 grade  10.57 coll   -   floor  10.57 rise -0.00
+  u  -302.40 v  547.40 grade  10.57 coll   -   floor  10.57 rise -0.00
+  u  -302.40 v  547.30 grade  10.56 coll   -   floor  10.56 rise -0.00
+  u  -302.40 v  547.20 grade  10.56 coll 10.88 floor  10.88 rise +0.32
+  u  -302.40 v  547.10 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  547.00 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.90 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.80 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.70 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.60 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.50 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.40 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.30 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.20 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.10 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.00 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.90 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.80 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.70 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.60 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.50 grade  10.52 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.40 grade  10.52 coll 8.70 floor  10.52 rise -0.36
+  u  -302.40 v  545.30 grade  10.52 coll 8.70 floor  10.52 rise -0.00
+  u  -302.40 v  545.20 grade  10.52 coll 8.70 floor  10.52 rise -0.00
+  RAY h 0.2 hit (-597.04, 185.68, 10.83) dist 2.75
+  RAY h 0.5 hit (-595.79, 184.38, 11.13) dist 4.55
+  RAY h 1.0 hit (-595.79, 184.38, 11.63) dist 4.55
+LINE rear_door_via_ne_steps
+  u  -300.45 v  546.60 grade  10.59 coll   -   floor  10.59 rise 
+  u  -300.53 v  546.60 grade  10.59 coll   -   floor  10.59 rise -0.00
+  u  -300.61 v  546.60 grade  10.59 coll   -   floor  10.59 rise -0.00
+  u  -300.69 v  546.60 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -300.77 v  546.60 grade  10.58 coll   -   floor  10.58 rise -0.00
+  u  -300.86 v  546.60 grade  10.58 coll 10.73 floor  10.73 rise +0.15
+  u  -300.94 v  546.60 grade  10.58 coll 10.73 floor  10.73 rise +0.00
+  u  -301.02 v  546.60 grade  10.58 coll 10.73 floor  10.73 rise +0.00
+  u  -301.10 v  546.60 grade  10.58 coll 10.88 floor  10.88 rise +0.15
+  u  -301.18 v  546.60 grade  10.57 coll 10.88 floor  10.88 rise +0.00
+  u  -301.26 v  546.60 grade  10.57 coll 10.88 floor  10.88 rise +0.00
+  u  -301.34 v  546.60 grade  10.57 coll 10.88 floor  10.88 rise +0.00
+  u  -301.42 v  546.60 grade  10.57 coll 10.88 floor  10.88 rise +0.00
+  u  -301.51 v  546.60 grade  10.57 coll 10.88 floor  10.88 rise +0.00
+  u  -301.59 v  546.60 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -301.67 v  546.60 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -301.75 v  546.60 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -301.83 v  546.60 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -301.91 v  546.60 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -301.99 v  546.60 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -302.07 v  546.60 grade  10.56 coll 10.88 floor  10.88 rise +0.00
+  u  -302.16 v  546.60 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.24 v  546.60 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.32 v  546.60 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.60 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  RAY h 0.2 hit (-595.65, 186.11, 10.79) dist 0.65
+  RAY h 0.5 hit None dist None
+  RAY h 1.0 hit None dist None
+LINE rear_door_from_steps_in
+  u  -302.40 v  546.60 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.53 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.46 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.39 grade  10.55 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.32 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.25 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.18 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.11 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  546.04 grade  10.54 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.97 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.90 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.83 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.76 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.69 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.62 grade  10.53 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.55 grade  10.52 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.48 grade  10.52 coll 10.88 floor  10.88 rise +0.00
+  u  -302.40 v  545.41 grade  10.52 coll 8.70 floor  10.52 rise -0.36
+  u  -302.40 v  545.34 grade  10.52 coll 8.70 floor  10.52 rise -0.00
+  u  -302.40 v  545.27 grade  10.52 coll 8.70 floor  10.52 rise -0.00
+  u  -302.40 v  545.20 grade  10.52 coll 8.70 floor  10.52 rise -0.00
+  RAY h 0.2 hit (-596.0, 184.6, 10.75) dist 0.85
+  RAY h 0.5 hit (-595.79, 184.38, 11.05) dist 1.15
+  RAY h 1.0 hit (-595.79, 184.38, 11.55) dist 1.15
+REPORT {"SHADOW_PITT_MUSIC_BUILDING": {"name": "SHADOW_PITT_MUSIC_BUILDING", "budget": 3000, "source": "massing", "sourceObjects": 14, "smallObjects": "drop", "smallBelowM": 0.0, "planarTris": 466, "usedObjects": 14, "boxedObjects": 0, "tris": 466, "ok": true}, "COLLIDER_PITT_MUSIC_BUILDING": {"name": "COLLIDER_PITT_MUSIC_BUILDING", "budget": 16000, "source": "render-minus-relief", "sourceObjects": 22, "usedObjects": 22, "boxedObjects": 0, "parts": 479, "reliefParts": 199, "droppedFaces": 828, "trisAfterRelief": 12500, "smallObjects": "relief-dropped", "planarTris": 12500, "tris": 12500, "ok": true}}
+KRAY left_arch 11.5 hit at u,v (-281.07, 521.28) dist 4.68
+KRAY right_arch 11.5 hit at u,v (-277.9, 521.4) dist 4.8
+KRAY landing_to_door 11.5 hit at u,v (-280.71, 521.22) dist 6.04
+KRAY terrace_door 11.5 hit at u,v (-285.45, 517.9) dist 1.9
+KRAY stair_top_west_along_v515.5 11.5 clear 8.6
+KRAY left_arch 11.8 hit at u,v (-281.07, 521.28) dist 4.68
+KRAY right_arch 11.8 hit at u,v (-277.9, 521.4) dist 4.8
+KRAY landing_to_door 11.8 hit at u,v (-280.7, 521.19) dist 6.01
+KRAY terrace_door 11.8 hit at u,v (-285.45, 517.9) dist 1.9
+KRAY stair_top_west_along_v515.5 11.8 clear 8.6
+KRAY left_arch 12.3 hit at u,v (-281.07, 521.28) dist 4.68
+KRAY right_arch 12.3 hit at u,v (-277.9, 521.4) dist 4.8
+KRAY landing_to_door 12.3 hit at u,v (-280.7, 521.19) dist 6.01
+KRAY terrace_door 12.3 hit at u,v (-285.45, 518.17) dist 2.17
+KRAY stair_top_west_along_v515.5 12.3 clear 8.6
+KRAY left_arch 13.0 hit at u,v (-281.07, 521.28) dist 4.68
+KRAY right_arch 13.0 hit at u,v (-277.9, 521.4) dist 4.8
+KRAY landing_to_door 13.0 hit at u,v (-280.7, 521.19) dist 6.01
+KRAY terrace_door 13.0 hit at u,v (-285.45, 518.17) dist 2.17
+KRAY stair_top_west_along_v515.5 13.0 clear 8.6
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -1,0 +1,128 @@
+NOBJ 23
+MAT MAT_DarkBronze users 5 cull True (0.12, 0.1, 0.08, 1.0)
+MAT MAT_Glass users 4 cull False (0.11, 0.14, 0.15, 1.0)
+MAT MAT_RoofMembraneDark users 6 cull True (0.17, 0.17, 0.18, 1.0)
+MAT MAT_Sandstone users 29 cull True (0.62, 0.58, 0.5, 1.0)
+MAT MAT_Slate users 1 cull True (0.33, 0.35, 0.37, 1.0)
+MAT MAT_TrimWhite users 2 cull True (0.86, 0.85, 0.81, 1.0)
+OBJ PITT_MUSIC_BUILDING_FACADE_NE PITT_MUSIC_BUILDING_FACADE_NE 1660 u -280.2 -275.12 v 517.68 543.95 z 9.46 25.0 bot-dem -0.97 -0.31 collide None text None MAT_Glass,MAT_Sandstone
+OBJ PITT_MUSIC_BUILDING_FACADE_NW PITT_MUSIC_BUILDING_FACADE_NW 740 u -305.05 -275.28 v 538.1 548.94 z 10.15 19.62 bot-dem -0.38 -0.3 collide None text None MAT_DarkBronze,MAT_Glass,MAT_Sandstone
+OBJ PITT_MUSIC_BUILDING_FACADE_SE PITT_MUSIC_BUILDING_FACADE_SE 2290 u -304.75 -275.1 v 513.82 521.4 z 9.0 24.22 bot-dem -0.94 -0.42 collide None text None MAT_DarkBronze,MAT_Glass,MAT_Sandstone
+OBJ PITT_MUSIC_BUILDING_FACADE_SW PITT_MUSIC_BUILDING_FACADE_SW 656 u -305.33 -289.5 v 514.1 545.45 z 9.06 24.16 bot-dem -1.44 -0.3 collide None text None MAT_Glass,MAT_Sandstone
+OBJ M_Addition PITT_MUSIC_BUILDING_MASSING 44 u -304.75 -287.3 v 514.4 548.5 z 8.7 17.38 bot-dem -2.02 -0.67 collide None text None MAT_RoofMembraneDark,MAT_Sandstone
+OBJ M_House PITT_MUSIC_BUILDING_MASSING 446 u -289.52 -275.68 v 518.18 538.12 z 8.93 26.99 bot-dem -1.5 -0.85 collide None text None MAT_Sandstone,MAT_Slate
+OBJ M_Wing_W PITT_MUSIC_BUILDING_MASSING 12 u -287.95 -283.2 v 538.1 545.6 z 9.73 15.66 bot-dem -0.9 -0.67 collide None text None MAT_RoofMembraneDark,MAT_Sandstone
+OBJ M_Wing_Bump PITT_MUSIC_BUILDING_MASSING 12 u -283.2 -282.0 v 538.1 541.7 z 9.76 16.55 bot-dem -0.76 -0.66 collide None text None MAT_RoofMembraneDark,MAT_Sandstone
+OBJ M_Wing_E PITT_MUSIC_BUILDING_MASSING 12 u -282.0 -275.7 v 538.1 541.7 z 9.76 15.6 bot-dem -0.76 -0.66 collide None text None MAT_RoofMembraneDark,MAT_Sandstone
+OBJ M_Wing_Low PITT_MUSIC_BUILDING_MASSING 12 u -283.2 -280.2 v 541.7 545.6 z 9.87 16.14 bot-dem -0.68 -0.65 collide None text None MAT_RoofMembraneDark,MAT_Sandstone
+OBJ M_Chimney_SW PITT_MUSIC_BUILDING_MASSING 12 u -286.9 -285.1 v 527.9 528.9 z 18.0 27.27 bot-dem 7.91 7.95 collide None text None MAT_Sandstone
+OBJ M_Chimney_SE PITT_MUSIC_BUILDING_MASSING 12 u -288.9 -287.85 v 520.4 522.1 z 18.0 25.08 bot-dem 8.02 8.05 collide None text None MAT_Sandstone
+OBJ M_Chimney_NE_S PITT_MUSIC_BUILDING_MASSING 12 u -276.8 -275.7 v 522.9 524.6 z 18.0 25.06 bot-dem 7.9 8.01 collide None text None MAT_Sandstone
+OBJ M_Chimney_NE_N PITT_MUSIC_BUILDING_MASSING 12 u -276.9 -275.7 v 530.2 531.9 z 18.0 24.99 bot-dem 7.77 7.79 collide None text None MAT_Sandstone
+OBJ M_Chimney_NW_W PITT_MUSIC_BUILDING_MASSING 12 u -286.1 -284.9 v 537.7 538.7 z 18.0 26.58 bot-dem 7.55 7.6 collide None text None MAT_Sandstone
+OBJ M_Chimney_NW_Mid PITT_MUSIC_BUILDING_MASSING 12 u -282.5 -281.6 v 536.9 537.9 z 18.0 24.98 bot-dem 7.58 7.62 collide None text None MAT_Sandstone
+OBJ M_Chimney_Wing PITT_MUSIC_BUILDING_MASSING 12 u -279.5 -278.4 v 540.0 541.5 z 18.0 23.31 bot-dem 7.49 7.53 collide None text None MAT_Sandstone
+OBJ M_FrontWall PITT_MUSIC_BUILDING_MASSING 12 u -287.6 -280.1 v 514.4 515.5 z 9.14 11.78 bot-dem -0.77 -0.69 collide None text None MAT_Sandstone
+OBJ M_BackPorch PITT_MUSIC_BUILDING_MASSING 12 u -291.2 -288.2 v 545.45 546.9 z 10.0 14.0 bot-dem -0.7 -0.63 collide None text None MAT_RoofMembraneDark,MAT_Sandstone
+OBJ PITT_MUSIC_BUILDING_ROOFS PITT_MUSIC_BUILDING_ROOFS 168 u -289.02 -275.28 v 520.28 541.62 z 22.81 27.13 bot-dem 12.29 12.35 collide None text None MAT_Sandstone
+OBJ PITT_MUSIC_BUILDING_ROOF_DETAIL PITT_MUSIC_BUILDING_ROOF_DETAIL 312 u -289.65 -275.64 v 518.09 540.86 z 18.5 27.27 bot-dem 8.58 8.58 collide None text None MAT_DarkBronze
+OBJ PITT_MUSIC_BUILDING_TRIM_DETAIL PITT_MUSIC_BUILDING_TRIM_DETAIL 2410 u -305.13 -275.18 v 513.88 548.88 z 9.6 25.2 bot-dem 0.0 0.16 collide None text None MAT_DarkBronze,MAT_Sandstone,MAT_TrimWhite
+OBJ PITT_MUSIC_BUILDING_WINDOW_DETAIL PITT_MUSIC_BUILDING_WINDOW_DETAIL 4292 u -304.85 -275.6 v 514.3 547.0 z 10.0 23.25 bot-dem 0.24 0.59 collide None text None MAT_DarkBronze,MAT_TrimWhite
+MASS M_Addition nonmanifold 0 vol 4428.5 faces 32
+MASS M_House nonmanifold 0 vol 3764.1 faces 446
+MASS M_Wing_W nonmanifold 0 vol 184.9 faces 6
+MASS M_Wing_Bump nonmanifold 0 vol 29.3 faces 6
+MASS M_Wing_E nonmanifold 0 vol 132.5 faces 6
+MASS M_Wing_Low nonmanifold 0 vol 55.1 faces 6
+MASS M_Chimney_SW nonmanifold 0 vol 16.7 faces 6
+MASS M_Chimney_SE nonmanifold 0 vol 12.6 faces 6
+MASS M_Chimney_NE_S nonmanifold 0 vol 13.2 faces 6
+MASS M_Chimney_NE_N nonmanifold 0 vol 14.3 faces 6
+MASS M_Chimney_NW_W nonmanifold 0 vol 10.3 faces 6
+MASS M_Chimney_NW_Mid nonmanifold 0 vol 6.3 faces 6
+MASS M_Chimney_Wing nonmanifold 0 vol 8.8 faces 6
+MASS M_FrontWall nonmanifold 0 vol 21.8 faces 6
+MASS M_BackPorch nonmanifold 0 vol 17.4 faces 6
+COPLANAR 90 ('PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.19, 0.07, (-275.55, 520.15), 11.0, (0.0, 0.0, 1.0))
+COPLANAR 88 ('PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Glass', 'PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Sandstone') (0.21, 0.02, (-275.69, 522.6), 11.0, (0.0, 0.0, 1.0))
+COPLANAR 68 ('M_House', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Sandstone') (0.8, 0.02, (-276.61, 518.18), 10.61, (0.69, -0.72, 0.0))
+COPLANAR 68 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Glass', 'PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone') (0.02, 0.21, (-300.75, 514.39), 10.0, (0.0, 0.0, -1.0))
+COPLANAR 60 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.07, 0.19, (-303.1, 514.25), 10.0, (0.0, 0.0, -1.0))
+COPLANAR 54 ('PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.19, 0.07, (-304.9, 544.7), 14.45, (0.0, 0.0, -1.0))
+COPLANAR 52 ('PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Glass', 'PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Sandstone') (0.21, 0.02, (-304.76, 543.45), 14.45, (0.0, 0.0, -1.0))
+COPLANAR 49 ('PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Glass', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.72, 0.69, (-275.69, 522.6), 11.0, (0.0, 0.0, 1.0))
+COPLANAR 47 ('M_House', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone') (0.53, 4.15, (-280.46, 519.7), 11.3, (0.0, 0.0, 1.0))
+COPLANAR 35 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Glass', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.97, 1.01, (-300.75, 514.39), 10.0, (0.0, 0.0, -1.0))
+COPLANAR 26 ('PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Glass', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.72, 0.69, (-304.76, 543.45), 14.45, (0.0, 0.0, -1.0))
+COPLANAR 16 ('PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Glass', 'PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Sandstone') (0.02, 0.17, (-278.0, 541.71), 14.0, (0.0, 0.0, 1.0))
+COPLANAR 15 ('M_House', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Glass') (2.1, 1.0, (-275.68, 527.42), 18.6, (0.72, 0.69, 0.0))
+COPLANAR 13 ('PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Glass', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (1.45, 0.08, (-278.6, 538.1), 16.77, (0.69, -0.72, 0.0))
+COPLANAR 12 ('PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.07, 0.15, (-276.62, 541.82), 14.0, (0.0, 0.0, 1.0))
+COPLANAR 8 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_TRIM_DETAIL', 'MAT_Sandstone') (0.35, 0.36, (-299.37, 514.25), 12.3, (0.0, 0.0, -1.0))
+COPLANAR 7 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Sandstone') (12.5, 0.21, (-295.87, 514.25), 17.62, (0.0, 0.0, 1.0))
+COPLANAR 6 ('M_House', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Glass') (0.82, 0.4, (-284.87, 518.18), 20.84, (0.69, -0.72, 0.0))
+COPLANAR 6 ('M_House', 'MAT_Slate', 'PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Sandstone') (0.32, 1.0, (-277.74, 528.47), 23.66, (-0.53, 0.55, 0.64))
+COPLANAR 6 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Sandstone') (0.21, 1.1, (-276.16, 518.05), 15.42, (0.0, 0.0, -1.0))
+COPLANAR 5 ('M_House', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Sandstone') (1.26, 0.5, (-289.17, 537.81), 20.72, (-0.68, 0.71, 0.2))
+COPLANAR 4 ('PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_DarkBronze') (0.21, 0.03, (-275.55, 526.35), 23.25, (0.0, 0.0, 1.0))
+COPLANAR 4 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_DarkBronze') (0.03, 0.21, (-292.43, 514.25), 11.0, (0.0, 0.0, 1.0))
+COPLANAR 4 ('PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Glass', 'PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_DarkBronze') (0.47, 0.48, (-289.28, 546.92), 10.7, (0.0, 0.0, -1.0))
+COPLANAR 3 ('M_Wing_W', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Sandstone') (0.06, 1.8, (-285.58, 538.1), 12.69, (0.69, -0.72, 0.0))
+COPLANAR 3 ('M_Chimney_SW', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.31, 0.31, (-286.0, 528.4), 27.27, (0.0, 0.0, 1.0))
+COPLANAR 3 ('PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Sandstone') (0.21, 3.72, (-302.48, 545.6), 17.62, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Wing_Bump', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Sandstone') (0.16, 0.5, (-282.6, 538.1), 13.15, (0.69, -0.72, 0.0))
+COPLANAR 2 ('M_House', 'MAT_Sandstone', 'M_Chimney_NE_N', 'MAT_Sandstone') (1.55, 1.6, (-275.7, 530.83), 17.46, (0.72, 0.69, 0.0))
+COPLANAR 2 ('M_Wing_W', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_TRIM_DETAIL', 'MAT_Sandstone') (0.15, 4.75, (-285.58, 545.6), 11.96, (-0.69, 0.72, 0.0))
+COPLANAR 2 ('M_Chimney_SE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.31, 0.31, (-288.38, 521.25), 25.08, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Chimney_NE_S', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.31, 0.31, (-276.25, 523.75), 25.06, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Chimney_NE_N', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.31, 0.31, (-276.3, 531.05), 24.99, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Chimney_NW_W', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.31, 0.31, (-285.5, 538.2), 26.58, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Chimney_Wing', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.31, 0.31, (-278.95, 540.75), 23.31, (0.0, 0.0, 1.0))
+COPLANAR 2 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Glass', 'PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_DarkBronze') (0.57, 0.59, (-285.45, 518.18), 11.3, (0.0, 0.0, -1.0))
+COPLANAR 2 ('PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_DarkBronze') (0.55, 0.57, (-281.07, 521.34), 11.3, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Addition', 'MAT_Sandstone', 'M_FrontWall', 'MAT_Sandstone') (2.64, 0.3, (-296.02, 514.4), 13.04, (0.69, -0.72, 0.0))
+COPLANAR 1 ('M_Wing_Bump', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_WINDOW_DETAIL', 'MAT_TrimWhite') (0.5, 0.08, (-282.6, 538.1), 13.15, (0.69, -0.72, 0.0))
+COPLANAR 1 ('M_House', 'MAT_Slate', 'PITT_MUSIC_BUILDING_FACADE_SE', 'MAT_Sandstone') (0.31, 0.46, (-282.93, 518.45), 21.06, (-0.53, -0.51, 0.68))
+COPLANAR 1 ('M_House', 'MAT_Slate', 'PITT_MUSIC_BUILDING_FACADE_SW', 'MAT_Sandstone') (2.32, 2.23, (-288.18, 535.41), 23.25, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_House', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.07, 0.14, (-289.47, 534.1), 20.16, (0.69, -0.72, -0.0))
+COPLANAR 1 ('M_Wing_Low', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_TRIM_DETAIL', 'MAT_Sandstone') (0.15, 2.75, (-281.7, 545.6), 11.45, (-0.69, 0.72, 0.0))
+COPLANAR 1 ('M_Wing_Bump', 'MAT_Sandstone', 'M_Wing_E', 'MAT_Sandstone') (2.6, 2.49, (-282.6, 539.9), 9.76, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Chimney_NW_Mid', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_ROOF_DETAIL', 'MAT_DarkBronze') (0.31, 0.31, (-282.05, 537.4), 24.98, (0.0, 0.0, 1.0))
+COPLANAR 1 ('M_BackPorch', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Sandstone') (3.67, 3.0, (-289.7, 545.45), 12.0, (0.69, -0.72, 0.0))
+COPLANAR 1 ('PITT_MUSIC_BUILDING_FACADE_NE', 'MAT_Sandstone', 'PITT_MUSIC_BUILDING_FACADE_NW', 'MAT_Sandstone') (2.78, 0.17, (-275.55, 540.02), 15.45, (0.0, 0.0, 1.0))
+COV model 916 lidar 1095 only_lidar 142
+LIDARONLY 108 multi-return(tree) ring
+LIDARONLY 16 solid>4m ring
+LIDARONLY 13 low<4m ring
+LIDARONLY 3 high>14m(crown) ring
+LIDARONLY 2 nopoints(dsm only) ring
+LO low<4m False -279.6 550.8 14.75 10.87 3.88 2 0.01 None
+LO solid>4m False -278.9 550.1 15.25 10.79 4.46 7 0.07 None
+LO solid>4m False -278.1 549.4 15.33 10.73 4.6 1 0.0 None
+LO solid>4m False -277.5 550.1 15.26 10.78 4.48 10 0.04 None
+LO low<4m False -277.4 548.7 13.38 10.71 2.67 1 0.0 None
+LO solid>4m False -275.2 543.8 16.92 10.45 6.47 1 0.0 None
+LO solid>4m False -274.5 544.5 15.46 10.46 5.0 1 0.0 None
+LO solid>4m False -271.7 546.0 15.02 10.57 4.45 2 0.3 None
+LO low<4m False -303.5 509.9 11.85 9.29 2.56 2 1.42 None
+LO low<4m False -301.4 510.7 13.07 9.39 3.68 8 0.81 None
+LO solid>4m False -297.2 512.2 13.75 9.55 4.2 3 0.46 None
+LO solid>4m False -296.4 511.5 14.01 9.6 4.41 3 0.64 None
+LO solid>4m False -273.5 531.1 18.35 10.34 8.01 1 0.0 None
+LO low<4m False -273.5 528.3 13.99 10.29 3.7 10 0.98 None
+LO low<4m False -272.8 529.0 13.84 10.37 3.47 12 1.03 None
+LO low<4m False -272.1 529.7 14.23 10.42 3.81 3 0.34 None
+LO solid>4m False -271.4 530.4 15.68 10.42 5.26 4 0.6 None
+LO solid>4m False -286.6 513.1 22.53 9.86 12.67 9 0.9 None
+LO solid>4m False -285.9 513.8 22.5 9.88 12.62 8 0.52 None
+LO low<4m False -273.4 526.8 13.73 10.2 3.53 9 0.47 None
+LO low<4m False -272.7 527.6 13.94 10.29 3.65 15 0.72 None
+LO low<4m False -272.0 528.3 13.51 10.35 3.16 12 0.58 None
+LO solid>4m False -285.9 512.4 21.32 9.87 11.45 7 0.26 None
+LO solid>4m False -285.2 513.2 19.38 9.87 9.51 3 0.6 None
+LO solid>4m False -284.5 513.9 16.7 9.88 6.82 1 0.0 None
+LO low<4m False -272.7 526.1 13.13 10.23 2.9 5 0.65 None
+LO low<4m False -272.0 526.9 13.31 10.28 3.03 7 0.74 None
+LO solid>4m False -285.8 509.6 18.39 9.6 8.79 5 1.33 None
+LO low<4m False -282.3 510.4 12.65 9.74 2.91 2 1.02 None
+

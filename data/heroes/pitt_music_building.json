@@ -1,0 +1,48 @@
+{
+  "slug": "pitt_music_building",
+  "osm": "way/154464647",
+  "name": "Music Building",
+  "model": "models/pitt_music_building.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-ave-front",
+      "x": -553.3,
+      "y": 158,
+      "heading": 316,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "fifth-bellefield-corner",
+      "x": -542.2,
+      "y": 181.1,
+      "heading": 271,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "bellefield-side",
+      "x": -553.1,
+      "y": 202.5,
+      "heading": 226,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8718,
+    "roofMedian": 0.04,
+    "tris": 14268,
+    "calls": 8,
+    "kb": 497.6,
+    "iouWaiver": "street trees on Fifth Ave and N. Bellefield Ave and the separate low building behind fall inside the 6 m verify ring"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Music_Building_(University_of_Pittsburgh)",
+    "https://www.music.pitt.edu/"
+  ],
+  "cmu": false,
+  "note": "University of Pittsburgh (not CMU). 1884 Richardsonian Romanesque house (Longfellow, Alden & Harlow) in rock-faced sandstone with steep slate roofs, plus a flat-roofed one-storey addition: arcaded sandstone front on Fifth Ave, buff brick on the parking-lot sides. Main entrance: the two-arch loggia at the Fifth x Bellefield corner, reached by an 11-riser stair up from the Bellefield sidewalk (floor 11.30); back door on the lot SW of the stair box."
+}

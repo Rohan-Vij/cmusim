@@ -1,0 +1,170 @@
+{
+ "cells_compared": 336,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.15,
+ "roof_bias_median": 0.03,
+ "iou_lidar": 0.8023,
+ "iou_osm": 0.9145,
+ "iou_lidar_tolerant": 0.8718,
+ "cells_lidar_only_beyond_1m": 142,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -583.0,
+   204.0
+  ],
+  [
+   -574.0,
+   206.0
+  ],
+  [
+   -572.0,
+   203.0
+  ],
+  [
+   -571.0,
+   205.0
+  ],
+  [
+   -569.0,
+   200.0
+  ],
+  [
+   -568.0,
+   201.0
+  ],
+  [
+   -567.0,
+   201.0
+  ],
+  [
+   -566.0,
+   200.0
+  ],
+  [
+   -565.0,
+   199.0
+  ],
+  [
+   -563.0,
+   167.0
+  ],
+  [
+   -562.0,
+   168.0
+  ],
+  [
+   -561.0,
+   169.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 27.27,
+ "dsm_max_in_footprint": 26.97,
+ "worst_cells": [
+  [
+   -572.0,
+   181.0,
+   23.62,
+   23.98
+  ],
+  [
+   -593.0,
+   186.0,
+   17.38,
+   17.64
+  ],
+  [
+   -581.0,
+   177.0,
+   17.38,
+   17.62
+  ],
+  [
+   -568.0,
+   184.0,
+   26.68,
+   26.91
+  ],
+  [
+   -592.0,
+   188.0,
+   17.38,
+   17.61
+  ],
+  [
+   -593.0,
+   187.0,
+   17.38,
+   17.61
+  ],
+  [
+   -591.0,
+   188.0,
+   17.38,
+   17.56
+  ],
+  [
+   -574.0,
+   172.0,
+   17.38,
+   17.21
+  ],
+  [
+   -573.0,
+   173.0,
+   17.38,
+   17.22
+  ],
+  [
+   -572.0,
+   173.0,
+   17.38,
+   17.22
+  ],
+  [
+   -573.0,
+   172.0,
+   17.38,
+   17.22
+  ],
+  [
+   -592.0,
+   187.0,
+   17.38,
+   17.54
+  ],
+  [
+   -581.0,
+   178.0,
+   17.38,
+   17.53
+  ],
+  [
+   -573.0,
+   174.0,
+   17.38,
+   17.23
+  ],
+  [
+   -573.0,
+   171.0,
+   17.38,
+   17.23
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\pitt_music_building\\ref.json",
+ "iou_waiver": "street trees on Fifth Ave and N. Bellefield Ave and the separate low building behind fall inside the 6 m verify ring",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8718 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "pitt_music_building",
+ "command": "verify"
+}
