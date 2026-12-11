@@ -1,0 +1,88 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\information_sciences_building.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\information_sciences_building.glb",
+ "inputKb": 1429.5,
+ "kb": 392.9,
+ "meshes": 5,
+ "primitives": 5,
+ "tris": 11596,
+ "materials": 5,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Paving",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 55,
+  "meshes": 55,
+  "primitives": 73,
+  "tris": 11596,
+  "materials": 5
+ },
+ "proxies": {
+  "COLLIDER_INFORMATION_SCIENCES_BUILDING": {
+   "role": "collider",
+   "tris": 10198,
+   "primitives": 1
+  },
+  "SHADOW_INFORMATION_SCIENCES_BUILDING": {
+   "role": "shadow",
+   "tris": 180,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "EXIT"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "ENTER"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 4,
+  "punched": 484
+ },
+ "budgets": {
+  "meshes": {
+   "value": 5,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 11596,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 5,
+   "was": 5,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 11596,
+   "was": 11596,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_INFORMATION_SCIENCES_BUILDING",
+   "value": 180,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_INFORMATION_SCIENCES_BUILDING",
+   "value": 10198,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,99 @@
+{
+ "slug": "information_sciences_building",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\information_sciences_building.blend",
+ "collection": "INFORMATION_SCIENCES_BUILDING",
+ "children": [
+  "INFORMATION_SCIENCES_BUILDING_MASSING",
+  "INFORMATION_SCIENCES_BUILDING_FACADE_E",
+  "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+  "INFORMATION_SCIENCES_BUILDING_FACADE_N",
+  "INFORMATION_SCIENCES_BUILDING_FACADE_W",
+  "INFORMATION_SCIENCES_BUILDING_FACADE_S",
+  "INFORMATION_SCIENCES_BUILDING_ENTRANCE",
+  "INFORMATION_SCIENCES_BUILDING_DOOR_DETAIL",
+  "INFORMATION_SCIENCES_BUILDING_RAIL_DETAIL",
+  "INFORMATION_SCIENCES_BUILDING_SIGN_DETAIL",
+  "INFORMATION_SCIENCES_BUILDING_ROOF_DETAIL"
+ ],
+ "objects": 54,
+ "meshObjects": 54,
+ "triangles": 13708,
+ "materials": 6,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Paving",
+  "MAT_RoofMembrane",
+  "MAT_SignPanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_INFORMATION_SCIENCES_BUILDING": {
+   "name": "SHADOW_INFORMATION_SCIENCES_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 180,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 180,
+   "ok": true
+  },
+  "COLLIDER_INFORMATION_SCIENCES_BUILDING": {
+   "name": "COLLIDER_INFORMATION_SCIENCES_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 651,
+   "reliefParts": 314,
+   "droppedFaces": 951,
+   "trisAfterRelief": 11786,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11786,
+   "tris": 11786,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 13708,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "ok": true
+  },
+  "SHADOW_INFORMATION_SCIENCES_BUILDING": {
+   "value": 180,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_INFORMATION_SCIENCES_BUILDING": {
+   "value": 11786,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

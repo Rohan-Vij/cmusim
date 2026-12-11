@@ -1,0 +1,51 @@
+{
+  "slug": "information_sciences_building",
+  "osm": "way/154905396",
+  "name": "Information Sciences Building",
+  "model": "models/information_sciences_building.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "bellefield-stair",
+      "x": -582.7,
+      "y": 273.8,
+      "heading": 251,
+      "pitch": 12,
+      "alt": 0,
+      "note": "N Bellefield Ave sidewalk on the entrance axis: the central stair between its cheek walls up to the glazed door pair, the two vertical piers, the band with its clerestory ribbon under the heavy slab and the stacked precast window boxes and fins above; EXIT roll-up door to the left, the ramp walls to the right"
+    },
+    {
+      "name": "bellefield-ruskin-corner",
+      "x": -574.5,
+      "y": 259.4,
+      "heading": 273,
+      "pitch": 18,
+      "alt": 0,
+      "note": "N Bellefield Ave toward Ruskin Hall, looking up at the SE corner: the raked corner pier, the window-box columns wrapping the corner, the wedge fins standing as teeth along the roof edge"
+    },
+    {
+      "name": "church-corner",
+      "x": -586.7,
+      "y": 297.5,
+      "heading": 206,
+      "pitch": 15,
+      "alt": 0,
+      "note": "N Bellefield Ave at First Baptist Church: the east and north fronts, the raked north piers under the band, the ENTER garage door and the ramp rising north along the street"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8605,
+    "roofMedian": 0.03,
+    "tris": 11596,
+    "calls": 5,
+    "kb": 392.9,
+    "iouWaiver": "trees: NE sycamore toward First Baptist Church, SW trees toward Ruskin Hall, the two east planter trees over the ramp and the SE tree are within 6 m of the footprint; the rest is the SE site steps (landscape) and the unsurveyed west strip. Roof median 0.03, p95 0.15, 0 model-only cells"
+  },
+  "sources": [
+    "https://www.tour.pitt.edu/tour/information-sciences-building",
+    "https://en.wikipedia.org/wiki/List_of_University_of_Pittsburgh_buildings"
+  ],
+  "note": "University of Pittsburgh (not CMU), 135 N Bellefield Ave; Tasso Katselas, brutalist precast concrete, 1965 (American Institute for Research, bought by Pitt 1968). Floors 1-8 + G1/G2; OSM building:levels=6 undercounts."
+}

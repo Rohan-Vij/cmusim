@@ -1,0 +1,1756 @@
+{
+ "objects": [
+  {
+   "name": "M_Top",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -17.8,
+    17.2
+   ],
+   "v": [
+    -10.45,
+    10.87
+   ],
+   "z": [
+    36.25,
+    39.5
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Slab",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.9,
+    18.4
+   ],
+   "v": [
+    -11.5,
+    12.05
+   ],
+   "z": [
+    23.3,
+    24.0
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Base",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -16.8,
+    16.2
+   ],
+   "v": [
+    -9.45,
+    9.87
+   ],
+   "z": [
+    11.45,
+    20.55
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Plinth_E",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_Paving"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    16.15,
+    19.4
+   ],
+   "v": [
+    -9.0,
+    9.9
+   ],
+   "z": [
+    11.39,
+    14.05
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Landing_E",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_Paving"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    19.35,
+    21.0
+   ],
+   "v": [
+    -2.6,
+    3.0
+   ],
+   "z": [
+    11.39,
+    14.05
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Exit_E",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_Paving"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    18.6,
+    22.2
+   ],
+   "v": [
+    -6.2,
+    -2.6
+   ],
+   "z": [
+    11.23,
+    15.6
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Pent_Lo",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -8.8,
+    7.95
+   ],
+   "v": [
+    -2.75,
+    2.75
+   ],
+   "z": [
+    39.4,
+    41.8
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Pent_Hi",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -5.75,
+    3.75
+   ],
+   "v": [
+    -2.65,
+    2.6
+   ],
+   "z": [
+    41.7,
+    44.65
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Pent_Hi_W",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -5.75,
+    -4.75
+   ],
+   "v": [
+    -2.65,
+    2.6
+   ],
+   "z": [
+    44.55,
+    45.15
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Unit_SW",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -12.3,
+    -10.0
+   ],
+   "v": [
+    -5.9,
+    -1.8
+   ],
+   "z": [
+    39.4,
+    42.2
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Unit_E",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    10.2,
+    11.5
+   ],
+   "v": [
+    4.0,
+    5.45
+   ],
+   "z": [
+    39.4,
+    42.1
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Unit_N",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -0.3,
+    1.6
+   ],
+   "v": [
+    6.7,
+    7.4
+   ],
+   "z": [
+    39.4,
+    40.5
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Boxes",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -17.8,
+    17.2
+   ],
+   "v": [
+    -10.45,
+    10.87
+   ],
+   "z": [
+    23.95,
+    36.3
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_Band",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.4,
+    17.9
+   ],
+   "v": [
+    -11.0,
+    11.55
+   ],
+   "z": [
+    20.5,
+    22.47
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "M_BandRibbon",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MASSING",
+   "tris": 12,
+   "mats": [
+    "MAT_Concrete",
+    "MAT_RoofMembrane"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.1,
+    17.6
+   ],
+   "v": [
+    -10.7,
+    11.25
+   ],
+   "z": [
+    22.45,
+    23.35
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_Boxes",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_E",
+   "tris": 584,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    16.95,
+    18.4
+   ],
+   "v": [
+    -10.75,
+    12.05
+   ],
+   "z": [
+    24.0,
+    39.72
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_Fins",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_E",
+   "tris": 72,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    17.18,
+    18.8
+   ],
+   "v": [
+    -7.7,
+    8.15
+   ],
+   "z": [
+    23.3,
+    38.6
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_Glass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_E",
+   "tris": 74,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    17.2,
+    18.1
+   ],
+   "v": [
+    -10.45,
+    11.75
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_Base",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_E",
+   "tris": 42,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    16.2,
+    18.15
+   ],
+   "v": [
+    -11.0,
+    11.55
+   ],
+   "z": [
+    14.05,
+    23.32
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_BaseGlass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_E",
+   "tris": 10,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    16.23,
+    17.64
+   ],
+   "v": [
+    -10.4,
+    10.95
+   ],
+   "z": [
+    14.35,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_Frames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 1362,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    17.2,
+    18.16
+   ],
+   "v": [
+    -10.45,
+    11.78
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_N_Frames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 2134,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    -18.63,
+    17.2
+   ],
+   "v": [
+    10.87,
+    11.81
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_W_Frames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 1362,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    -18.66,
+    -17.8
+   ],
+   "v": [
+    -11.23,
+    10.87
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_S_Frames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 2146,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    -17.8,
+    18.13
+   ],
+   "v": [
+    -11.26,
+    -10.45
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_BaseFrames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 280,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    16.23,
+    17.7
+   ],
+   "v": [
+    -10.4,
+    10.95
+   ],
+   "z": [
+    14.35,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_N_BaseFrames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 562,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    -17.8,
+    17.3
+   ],
+   "v": [
+    9.9,
+    11.35
+   ],
+   "z": [
+    15.6,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_W_BaseFrames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 356,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    -18.2,
+    -16.83
+   ],
+   "v": [
+    -10.4,
+    10.95
+   ],
+   "z": [
+    15.6,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_S_BaseFrames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_MULLION_DETAIL",
+   "tris": 562,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    -17.8,
+    17.3
+   ],
+   "v": [
+    -10.8,
+    -9.48
+   ],
+   "z": [
+    14.7,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_N_Boxes",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_N",
+   "tris": 904,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.9,
+    17.5
+   ],
+   "v": [
+    10.62,
+    12.05
+   ],
+   "z": [
+    24.0,
+    39.72
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_N_Fins",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_N",
+   "tris": 120,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -14.75,
+    14.25
+   ],
+   "v": [
+    10.85,
+    12.45
+   ],
+   "z": [
+    23.3,
+    38.6
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_N_Glass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_N",
+   "tris": 114,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.6,
+    17.2
+   ],
+   "v": [
+    10.87,
+    11.75
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_N_Base",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_N",
+   "tris": 74,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.4,
+    17.9
+   ],
+   "v": [
+    9.87,
+    11.8
+   ],
+   "z": [
+    14.3,
+    23.32
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_N_BaseGlass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_N",
+   "tris": 22,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -17.8,
+    17.3
+   ],
+   "v": [
+    9.9,
+    11.29
+   ],
+   "z": [
+    15.6,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_W_Boxes",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_W",
+   "tris": 584,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.9,
+    -17.55
+   ],
+   "v": [
+    -11.5,
+    11.17
+   ],
+   "z": [
+    24.0,
+    39.72
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_W_Fins",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_W",
+   "tris": 72,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -19.3,
+    -17.78
+   ],
+   "v": [
+    -7.7,
+    8.15
+   ],
+   "z": [
+    23.3,
+    38.6
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_W_Glass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_W",
+   "tris": 74,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.6,
+    -17.8
+   ],
+   "v": [
+    -11.2,
+    10.87
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_W_Base",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_W",
+   "tris": 42,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.65,
+    -16.8
+   ],
+   "v": [
+    -11.0,
+    11.55
+   ],
+   "z": [
+    14.22,
+    23.32
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_W_BaseGlass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_W",
+   "tris": 14,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.14,
+    -16.83
+   ],
+   "v": [
+    -10.4,
+    10.95
+   ],
+   "z": [
+    15.6,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_S_Boxes",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_S",
+   "tris": 904,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.1,
+    18.4
+   ],
+   "v": [
+    -11.5,
+    -10.2
+   ],
+   "z": [
+    24.0,
+    39.72
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_S_Fins",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_S",
+   "tris": 120,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -14.75,
+    14.25
+   ],
+   "v": [
+    -11.9,
+    -10.43
+   ],
+   "z": [
+    23.3,
+    38.6
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_S_Glass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_S",
+   "tris": 114,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -17.8,
+    18.1
+   ],
+   "v": [
+    -11.2,
+    -10.45
+   ],
+   "z": [
+    24.9,
+    38.9
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_S_Base",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_S",
+   "tris": 74,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -18.4,
+    17.9
+   ],
+   "v": [
+    -11.25,
+    -9.45
+   ],
+   "z": [
+    12.46,
+    23.32
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_S_BaseGlass",
+   "coll": "INFORMATION_SCIENCES_BUILDING_FACADE_S",
+   "tris": 22,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    -17.8,
+    17.3
+   ],
+   "v": [
+    -10.74,
+    -9.48
+   ],
+   "z": [
+    14.7,
+    23.27
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_MainDoors",
+   "coll": "INFORMATION_SCIENCES_BUILDING_ENTRANCE",
+   "tris": 2,
+   "mats": [
+    "MAT_GlassDark"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    16.25,
+    16.25
+   ],
+   "v": [
+    -0.1,
+    2.7
+   ],
+   "z": [
+    14.05,
+    17.0
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_Ramp",
+   "coll": "INFORMATION_SCIENCES_BUILDING_ENTRANCE",
+   "tris": 116,
+   "mats": [
+    "MAT_Paving",
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    19.35,
+    24.95
+   ],
+   "v": [
+    -2.85,
+    10.15
+   ],
+   "z": [
+    11.33,
+    15.1
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_ExitDoor",
+   "coll": "INFORMATION_SCIENCES_BUILDING_ENTRANCE",
+   "tris": 34,
+   "mats": [
+    "MAT_DarkBronze",
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    22.2,
+    22.28
+   ],
+   "v": [
+    -5.1,
+    -3.9
+   ],
+   "z": [
+    11.96,
+    14.23
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_ServiceBlock",
+   "coll": "INFORMATION_SCIENCES_BUILDING_ENTRANCE",
+   "tris": 32,
+   "mats": [
+    "MAT_Concrete"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    16.15,
+    19.4
+   ],
+   "v": [
+    9.87,
+    13.3
+   ],
+   "z": [
+    11.33,
+    15.74
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_GarageDoorPanel",
+   "coll": "INFORMATION_SCIENCES_BUILDING_ENTRANCE",
+   "tris": 2,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 1,
+   "text": null,
+   "u": [
+    19.22,
+    19.22
+   ],
+   "v": [
+    10.4,
+    12.9
+   ],
+   "z": [
+    12.79,
+    15.19
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_MainDoorFrames",
+   "coll": "INFORMATION_SCIENCES_BUILDING_DOOR_DETAIL",
+   "tris": 90,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    16.2,
+    16.8
+   ],
+   "v": [
+    -0.22,
+    2.82
+   ],
+   "z": [
+    14.05,
+    20.47
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_GarageDoor",
+   "coll": "INFORMATION_SCIENCES_BUILDING_DOOR_DETAIL",
+   "tris": 68,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    19.25,
+    19.28
+   ],
+   "v": [
+    10.4,
+    12.9
+   ],
+   "z": [
+    12.79,
+    15.24
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_E_RampRails",
+   "coll": "INFORMATION_SCIENCES_BUILDING_RAIL_DETAIL",
+   "tris": 48,
+   "mats": [
+    "MAT_DarkBronze"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    21.33,
+    24.62
+   ],
+   "v": [
+    -2.3,
+    8.3
+   ],
+   "z": [
+    12.87,
+    14.95
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "SIGN_1",
+   "coll": "INFORMATION_SCIENCES_BUILDING_SIGN_DETAIL",
+   "tris": 12,
+   "mats": [
+    "MAT_SignPanel"
+   ],
+   "collide": 0,
+   "text": "EXIT",
+   "u": [
+    22.2,
+    22.24
+   ],
+   "v": [
+    -4.95,
+    -4.05
+   ],
+   "z": [
+    14.38,
+    14.7
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "SIGN_2",
+   "coll": "INFORMATION_SCIENCES_BUILDING_SIGN_DETAIL",
+   "tris": 12,
+   "mats": [
+    "MAT_SignPanel"
+   ],
+   "collide": 0,
+   "text": "ENTER",
+   "u": [
+    19.4,
+    19.44
+   ],
+   "v": [
+    10.6,
+    11.7
+   ],
+   "z": [
+    15.34,
+    15.67
+   ],
+   "zero_area": 0
+  },
+  {
+   "name": "F_Roof_Details",
+   "coll": "INFORMATION_SCIENCES_BUILDING_ROOF_DETAIL",
+   "tris": 312,
+   "mats": [
+    "MAT_DarkBronze",
+    "MAT_Concrete"
+   ],
+   "collide": 0,
+   "text": null,
+   "u": [
+    -8.85,
+    11.45
+   ],
+   "v": [
+    -7.95,
+    3.95
+   ],
+   "z": [
+    39.45,
+    44.05
+   ],
+   "zero_area": 0
+  }
+ ],
+ "glass_behind": {
+  "hist_m": {
+   "0.03": 60,
+   "0.04": 224,
+   "0.05": 2
+  },
+  "per_obj_hit_of_total": {
+   "F_E_Glass": [
+    42,
+    74
+   ],
+   "F_E_BaseGlass": [
+    10,
+    10
+   ],
+   "F_N_Glass": [
+    66,
+    114
+   ],
+   "F_N_BaseGlass": [
+    22,
+    22
+   ],
+   "F_W_Glass": [
+    42,
+    74
+   ],
+   "F_W_BaseGlass": [
+    14,
+    14
+   ],
+   "F_S_Glass": [
+    66,
+    114
+   ],
+   "F_S_BaseGlass": [
+    22,
+    22
+   ],
+   "F_E_MainDoors": [
+    2,
+    2
+   ]
+  },
+  "area_m2": {
+   "F_E_Glass": 111.5,
+   "F_E_BaseGlass": 37.2,
+   "F_N_Glass": 182.9,
+   "F_N_BaseGlass": 58.3,
+   "F_W_Glass": 111.5,
+   "F_W_BaseGlass": 35.5,
+   "F_S_Glass": 182.9,
+   "F_S_BaseGlass": 58.3,
+   "F_E_MainDoors": 8.3
+  },
+  "examples": {
+   "F_E_Glass": [
+    0.042,
+    [
+     17.24,
+     -8.62
+    ],
+    25.5
+   ],
+   "F_E_BaseGlass": [
+    0.042,
+    [
+     17.64,
+     3.83
+    ],
+    22.74
+   ],
+   "F_N_Glass": [
+    0.042,
+    [
+     15.23,
+     10.91
+    ],
+    25.5
+   ],
+   "F_N_BaseGlass": [
+    0.042,
+    [
+     -6.1,
+     11.29
+    ],
+    22.74
+   ],
+   "F_W_Glass": [
+    0.042,
+    [
+     -17.84,
+     9.06
+    ],
+    25.5
+   ],
+   "F_W_BaseGlass": [
+    0.042,
+    [
+     -18.14,
+     -3.28
+    ],
+    22.74
+   ],
+   "F_S_Glass": [
+    0.042,
+    [
+     -15.77,
+     -10.49
+    ],
+    25.5
+   ],
+   "F_S_BaseGlass": [
+    0.042,
+    [
+     5.6,
+     -10.74
+    ],
+    22.74
+   ],
+   "F_E_MainDoors": [
+    0.052,
+    [
+     16.25,
+     1.77
+    ],
+    15.03
+   ]
+  }
+ },
+ "coplanar_same_facing_m2": {
+  "F_N_Fins | M_Slab": 4.8,
+  "F_S_Fins | M_Slab": 4.41,
+  "F_E_Fins | M_Slab": 2.92,
+  "F_W_Fins | M_Slab": 2.74,
+  "F_E_Frames | F_E_Glass": 0.22,
+  "F_W_Frames | F_W_Glass": 0.22,
+  "F_E_Boxes | M_Top": 0.16,
+  "F_N_Boxes | M_Top": 0.16,
+  "F_S_Boxes | M_Top": 0.16,
+  "F_W_Boxes | M_Top": 0.16
+ },
+ "proxies": {
+  "SHADOW_INFORMATION_SCIENCES_BUILDING": {
+   "name": "SHADOW_INFORMATION_SCIENCES_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 180,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 180,
+   "ok": true
+  },
+  "COLLIDER_INFORMATION_SCIENCES_BUILDING": {
+   "name": "COLLIDER_INFORMATION_SCIENCES_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 54,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "parts": 651,
+   "reliefParts": 314,
+   "droppedFaces": 951,
+   "trisAfterRelief": 11786,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11786,
+   "tris": 11786,
+   "ok": true
+  }
+ },
+ "walks": {
+  "sidewalk_to_main_door": {
+   "reached": true,
+   "len_m": 29.0,
+   "z_start": 11.8,
+   "z_end": 14.05,
+   "max_up_step": 0.358,
+   "max_down": -0.003,
+   "waypoints": [
+    [
+     29.0,
+     -4.0,
+     11.8
+    ],
+    [
+     27.5,
+     -4.0,
+     11.86
+    ],
+    [
+     26.0,
+     -4.0,
+     11.9
+    ],
+    [
+     24.5,
+     -4.0,
+     11.95
+    ],
+    [
+     23.0,
+     -4.0,
+     12.01
+    ],
+    [
+     21.5,
+     -4.0,
+     12.01
+    ],
+    [
+     20.0,
+     -4.0,
+     11.99
+    ],
+    [
+     18.5,
+     -4.0,
+     12.04
+    ],
+    [
+     17.0,
+     -4.0,
+     12.12
+    ],
+    [
+     16.1,
+     -3.4,
+     12.25
+    ],
+    [
+     16.1,
+     -1.9,
+     12.37
+    ],
+    [
+     16.1,
+     -0.4,
+     12.52
+    ],
+    [
+     16.1,
+     1.1,
+     12.77
+    ],
+    [
+     16.1,
+     2.6,
+     13.04
+    ],
+    [
+     16.1,
+     4.1,
+     13.31
+    ],
+    [
+     16.1,
+     5.6,
+     13.59
+    ],
+    [
+     16.2,
+     6.0,
+     14.05
+    ],
+    [
+     16.2,
+     4.5,
+     14.05
+    ],
+    [
+     16.3,
+     3.1,
+     14.05
+    ],
+    [
+     16.3,
+     1.6,
+     14.05
+    ]
+   ]
+  },
+  "sidewalk_to_exit_door": {
+   "reached": true,
+   "len_m": 7.2,
+   "z_start": 11.8,
+   "z_end": 11.99,
+   "max_up_step": 0.007,
+   "max_down": -0.007,
+   "waypoints": [
+    [
+     29.0,
+     -4.0,
+     11.8
+    ],
+    [
+     27.5,
+     -4.0,
+     11.86
+    ],
+    [
+     26.0,
+     -4.0,
+     11.9
+    ],
+    [
+     24.5,
+     -4.0,
+     11.95
+    ],
+    [
+     23.0,
+     -4.0,
+     12.01
+    ]
+   ]
+  },
+  "sidewalk_to_garage": {
+   "reached": true,
+   "len_m": 9.7,
+   "z_start": 12.2,
+   "z_end": 13.07,
+   "max_up_step": 0.054,
+   "max_down": -0.008,
+   "waypoints": [
+    [
+     29.0,
+     11.5,
+     12.2
+    ],
+    [
+     27.5,
+     11.5,
+     12.24
+    ],
+    [
+     26.0,
+     11.5,
+     12.32
+    ],
+    [
+     24.5,
+     11.5,
+     12.3
+    ],
+    [
+     23.0,
+     11.5,
+     12.22
+    ],
+    [
+     21.5,
+     11.5,
+     12.22
+    ],
+    [
+     20.0,
+     11.5,
+     12.81
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  "door": [
+   [
+    39.5,
+    "c"
+   ],
+   [
+    36.3,
+    "c"
+   ],
+   [
+    24.0,
+    "c"
+   ],
+   [
+    23.35,
+    "c"
+   ],
+   [
+    22.47,
+    "c"
+   ]
+  ],
+  "landing": [
+   [
+    14.05,
+    "c"
+   ],
+   [
+    12.44,
+    "t"
+   ]
+  ],
+  "top_platform": [
+   [
+    14.05,
+    "c"
+   ],
+   [
+    12.16,
+    "t"
+   ]
+  ],
+  "run2_mid": [
+   [
+    13.54,
+    "c"
+   ],
+   [
+    12.48,
+    "t"
+   ]
+  ],
+  "turn": [
+   [
+    13.0,
+    "c"
+   ],
+   [
+    12.16,
+    "t"
+   ]
+  ],
+  "run1_mid": [
+   [
+    12.51,
+    "c"
+   ],
+   [
+    12.29,
+    "t"
+   ]
+  ],
+  "run1_foot": [
+   [
+    12.02,
+    "t"
+   ],
+   [
+    12.01,
+    "c"
+   ]
+  ],
+  "foot_south": [
+   [
+    12.0,
+    "t"
+   ]
+  ],
+  "sidewalk": [
+   [
+    11.8,
+    "t"
+   ]
+  ],
+  "exit_front": [
+   [
+    11.99,
+    "t"
+   ]
+  ],
+  "garage_front": [
+   [
+    12.81,
+    "t"
+   ]
+  ],
+  "N_grade": [
+   [
+    14.52,
+    "t"
+   ]
+  ],
+  "S_grade": [
+   [
+    13.34,
+    "t"
+   ]
+  ],
+  "W_grade": [
+   [
+    14.57,
+    "t"
+   ]
+  ]
+ },
+ "collider_holes": []
+}

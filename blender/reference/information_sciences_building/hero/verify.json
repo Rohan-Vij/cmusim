@@ -1,0 +1,170 @@
+{
+ "cells_compared": 455,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.15,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.7467,
+ "iou_osm": 0.938,
+ "iou_lidar_tolerant": 0.8605,
+ "cells_lidar_only_beyond_1m": 168,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -631.0,
+   262.0
+  ],
+  [
+   -628.0,
+   247.0
+  ],
+  [
+   -626.0,
+   247.0
+  ],
+  [
+   -623.0,
+   242.0
+  ],
+  [
+   -620.0,
+   242.0
+  ],
+  [
+   -617.0,
+   243.0
+  ],
+  [
+   -605.0,
+   283.0
+  ],
+  [
+   -601.0,
+   282.0
+  ],
+  [
+   -598.0,
+   284.0
+  ],
+  [
+   -591.0,
+   277.0
+  ],
+  [
+   -589.0,
+   276.0
+  ],
+  [
+   -585.0,
+   258.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 45.15,
+ "dsm_max_in_footprint": 45.92,
+ "worst_cells": [
+  [
+   -597.0,
+   261.0,
+   40.45,
+   39.6
+  ],
+  [
+   -612.0,
+   270.0,
+   39.5,
+   40.18
+  ],
+  [
+   -599.0,
+   259.0,
+   39.5,
+   39.85
+  ],
+  [
+   -595.0,
+   262.0,
+   39.5,
+   39.84
+  ],
+  [
+   -599.0,
+   260.0,
+   39.5,
+   39.84
+  ],
+  [
+   -594.0,
+   259.0,
+   39.5,
+   39.8
+  ],
+  [
+   -595.0,
+   261.0,
+   39.5,
+   39.78
+  ],
+  [
+   -598.0,
+   273.0,
+   39.5,
+   39.78
+  ],
+  [
+   -596.0,
+   261.0,
+   39.5,
+   39.76
+  ],
+  [
+   -600.0,
+   257.0,
+   39.5,
+   39.76
+  ],
+  [
+   -611.0,
+   271.0,
+   40.5,
+   40.24
+  ],
+  [
+   -611.0,
+   272.0,
+   39.5,
+   39.75
+  ],
+  [
+   -598.0,
+   260.0,
+   39.5,
+   39.73
+  ],
+  [
+   -612.0,
+   272.0,
+   39.5,
+   39.69
+  ],
+  [
+   -612.0,
+   271.0,
+   40.5,
+   40.32
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\information_sciences_building\\ref.json",
+ "iou_waiver": "trees: NE sycamore toward First Baptist Church, SW trees toward Ruskin Hall, the two east planter trees over the ramp and the SE tree are within 6 m of the footprint; the rest is the SE site steps (landscape) and the unsurveyed west strip. Roof median 0.03, p95 0.15, 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8605 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "information_sciences_building",
+ "command": "verify"
+}
