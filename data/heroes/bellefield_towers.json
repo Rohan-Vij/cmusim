@@ -1,0 +1,51 @@
+{
+  "slug": "bellefield_towers",
+  "osm": "way/104205387",
+  "name": "Bellefield Towers",
+  "model": "models/bellefield_towers.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.85
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-bellefield-corner",
+      "x": -552.0,
+      "y": 190.0,
+      "heading": 30,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "fifth-4401-entrance",
+      "x": -518.0,
+      "y": 197.0,
+      "heading": 8,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "bellefield-lobby",
+      "x": -562.0,
+      "y": 222.0,
+      "heading": 71,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7798,
+    "roofMedian": 0.03,
+    "tris": 11414,
+    "calls": 8,
+    "kb": 344.5,
+    "iouWaiver": "Webster Hall Parking Garage (188 cells), Webster Hall (156), its alley annex/passage (27), the separate Bellefield church bell tower (27) and street trees (~105) lie inside verify's 6 m band; excluding them iou_lidar_tolerant ~0.99, 0 model-only cells"
+  },
+  "sources": [
+    "https://www.wesa.fm/post/historic-bellefield-tower-demonstrates-balance-preservation-and-progress",
+    "https://fatherpitt.com/?p=6398",
+    "USGS 3DEP lidar (2024)"
+  ],
+  "note": "Bellefield Towers, 100 N Bellefield Ave / 4401 Fifth Ave (mid-1980s office tower by National Development Corp. on the site of the 1889 Bellefield Presbyterian Church). Not CMU. The three OSM parts are pieces of way/104205387 itself, so nothing else is hidden. The church's Gothic bell tower (way/104206036) stands free 2 m in front of the curved corner and is not part of this model: it stays procedural until it gets its own hero, so it must not be hidden here. Known conflict: webster_hall's alley annex also has a door with 3 steps on Fifth Ave (F_WestAnnex_S2, about 4.3 m east of this model's 4401 Fifth Ave entrance); reality and the lidar have one entrance, this one, so Webster's annex door should be removed and webster_hall re-exported at integrate."
+}

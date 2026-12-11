@@ -1,0 +1,99 @@
+{
+ "slug": "bellefield_towers",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\bellefield_towers.blend",
+ "collection": "BELLEFIELD_TOWERS",
+ "children": [
+  "BELLEFIELD_TOWERS_MASSING",
+  "BELLEFIELD_TOWERS_FACADE_W",
+  "BELLEFIELD_TOWERS_MULLION_DETAIL",
+  "BELLEFIELD_TOWERS_FACADE_S",
+  "BELLEFIELD_TOWERS_RAIL_DETAIL",
+  "BELLEFIELD_TOWERS_FACADE_NE",
+  "BELLEFIELD_TOWERS_FACADE_E",
+  "BELLEFIELD_TOWERS_ROOFS"
+ ],
+ "objects": 34,
+ "meshObjects": 34,
+ "triangles": 11438,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_GlassBlock",
+  "MAT_GlassBlue",
+  "MAT_MullionSilver",
+  "MAT_PrecastTan",
+  "MAT_RoofMembraneDark",
+  "MAT_TileRose"
+ ],
+ "glassMaterials": [
+  "MAT_GlassBlock",
+  "MAT_GlassBlue"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_BELLEFIELD_TOWERS": {
+   "name": "SHADOW_BELLEFIELD_TOWERS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 543,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 543,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_TOWERS": {
+   "name": "COLLIDER_BELLEFIELD_TOWERS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 695,
+   "reliefParts": 458,
+   "droppedFaces": 2217,
+   "trisAfterRelief": 6529,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6529,
+   "tris": 6529,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 11438,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "BELLEFIELD_TOWERS_MASSING",
+   "ok": true
+  },
+  "SHADOW_BELLEFIELD_TOWERS": {
+   "value": 543,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_TOWERS": {
+   "value": 6529,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

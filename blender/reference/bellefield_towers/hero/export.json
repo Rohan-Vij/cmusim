@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bellefield_towers.raw.glb",
+ "objects": 34,
+ "triangles": 11438,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_BELLEFIELD_TOWERS": {
+   "name": "SHADOW_BELLEFIELD_TOWERS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 543,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 543,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_TOWERS": {
+   "name": "COLLIDER_BELLEFIELD_TOWERS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 695,
+   "reliefParts": 458,
+   "droppedFaces": 2217,
+   "trisAfterRelief": 6529,
+   "smallObjects": "relief-dropped",
+   "planarTris": 6529,
+   "tris": 6529,
+   "ok": true
+  }
+ },
+ "kb": 1227.5,
+ "ok": true,
+ "slug": "bellefield_towers",
+ "command": "export"
+}
