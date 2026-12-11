@@ -39,8 +39,10 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Alcohol House | way/329218882 | lidar | 11.1 | 11.1 |  | 1 |
 | Alpha Phi House | way/27630033 | lidar | 11.7 | 11.7 |  | 1 |
 | Alpha Sigma Phi House (Greek Quad) | way/27630262 | lidar | 10.8 | 10.8 |  | 1 |
+| Alumni Hall | way/154203128 | lidar (steps) | 41.3 | 41.3 | -28.5 | 2 |
 | Alumni Hall | way/544174664 | lidar (steps) | 10.5 | 10.5 |  | 2 |
 | Alumni House | way/27630034 | lidar (steps) | 14.3 | 14.3 |  | 2 |
+| Asia Tea House | way/321975712 | lidar | 12.8 | 12.8 | -9.6 | 1 |
 | B1 | way/544174491 | lidar | 8.3 | 8.3 |  | 1 |
 | B2 | way/544174062 | lidar | 9.1 | 9.1 |  | 1 |
 | B3 | way/544174129 | lidar | 9.2 | 9.2 |  | 1 |
@@ -53,6 +55,10 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Bellefield Towers | way/104205387 | lidar (steps) | 35.9 | 35.9 | -10.3 | 3 |
 | Boss House | way/27591450 | osm_levels | 12.8 | 15.7 | -2.9 | 1 |
 | Botany Hall | way/1581787346 | lidar | 12.2 | 12.2 |  | 1 |
+| Bouquet Gardens Building A | way/154474787 | osm_height | 9.0 | 16.4 | -7.4 | 1 |
+| Bouquet Gardens Building B | way/154474781 | osm_height | 9.0 | 16.9 | -7.9 | 1 |
+| Bouquet Gardens Building D | way/154474791 | osm_height | 9.0 | 15.9 | -6.9 | 1 |
+| Bouquet Gardens Building J | way/154476890 | osm_height | 11.0 | 17.5 | -6.5 | 1 |
 | Bramer House | way/27643509 | lidar (steps) | 17.0 | 17.0 |  | 4 |
 | Campus Design and Facility Development | way/545283494 | lidar (steps) | 15.7 | 15.7 |  | 3 |
 | Carnegie Library of Pittsburgh - Main (Oakland) | way/31899524 | lidar (steps) | 27.7 | 27.7 |  | 2 |
@@ -60,17 +66,30 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Carnegie Museum of Art | way/31899525 | lidar | 19.9 | 19.9 |  | 1 |
 | Carnegie Museum of Natural History | way/154257481 | lidar | 36.2 | 36.2 |  | 1 |
 | Carnegie Music Hall | way/154257484 | lidar (steps) | 28.0 | 28.0 |  | 2 |
-| Cathedral of Learning | way/841117946 | osm_height | 15.5 | 65.9 | -50.4 | 1 |
+| Cathedral of Learning | way/841117936 | osm_height | 163.0 | 159.3 | +3.7 | 1 |
+| Cathedral of Learning | way/841117937 | osm_height | 116.4 | 152.0 | -35.6 | 1 |
+| Cathedral of Learning | way/841117938 | osm_height | 116.4 | 125.5 | -9.1 | 1 |
+| Cathedral of Learning | way/841117939 | osm_height | 139.7 | 146.7 | -7.0 | 1 |
+| Cathedral of Learning | way/841117940 | osm_height | 139.7 | 149.8 | -10.1 | 1 |
+| Cathedral of Learning | way/841117941 | osm_height | 89.3 | 98.6 | -9.3 | 1 |
+| Cathedral of Learning | way/841117942 | osm_height | 31.0 | 86.5 | -55.5 | 1 |
+| Cathedral of Learning | way/841117943 | osm_height | 34.9 | 47.9 | -13.0 | 1 |
+| Cathedral of Learning | way/841117944 | osm_height | 54.3 | 63.5 | -9.2 | 1 |
+| Cathedral of Learning | way/841117945 | osm_height | 54.3 | 122.6 | -68.3 | 1 |
+| Cathedral of Learning | way/841117946 | osm_height | 15.5 | 70.4 | -54.9 | 1 |
 | Center for Sustainable Landscapes | way/392348779 | lidar (steps) | 12.7 | 12.7 |  | 3 |
 | Center for Technology Transfer and Enterprise Creation | way/44157444 | lidar | 10.9 | 10.9 |  | 1 |
 | Central Catholic High School | way/1010489886 | lidar | 9.4 | 9.4 |  | 1 |
 | Central Catholic High School | way/544174671 | lidar (steps) | 33.6 | 33.6 |  | 2 |
 | Chipotle | way/171843174 | lidar | 9.9 | 9.9 |  | 1 |
+| Clapp Hall | way/154400669 | lidar (steps) | 24.3 | 24.3 | -14.7 | 6 |
 | Cohon University Center | way/27574394 | lidar (steps) | 17.1 | 17.1 |  | 3 |
 | Collaborative Innovation Center | way/27591069 | lidar (steps) | 39.9 | 39.9 |  | 2 |
 | College of Fine Arts | way/27591225 | lidar (steps) | 30.4 | 30.4 |  | 2 |
+| Courtyard Pittsburgh University Center | way/543156474 | lidar (steps) | 33.6 | 33.6 | -20.8 | 4 |
 | Craig Center (Berry Fresh II) | way/543159680 | lidar (steps) | 12.8 | 12.8 |  | 4 |
 | Craig Hall | way/154387896 | lidar | 23.3 | 23.3 | -7.3 | 1 |
+| Crawford Hall | way/154400671 | lidar (steps) | 21.8 | 21.8 | -9.0 | 2 |
 | Crêpes Parisiennes | way/173057615 | lidar | 10.3 | 10.3 |  | 1 |
 | Cyert Hall | way/27574718 | lidar (steps) | 18.6 | 18.6 | -12.2 | 2 |
 | Delta Delta Delta & Alpha Chi Omega (Greek Quad) | way/27630031 | lidar | 11.2 | 11.2 |  | 1 |
@@ -83,11 +102,13 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Fairfax Apartments | way/152567349 | osm_levels | 28.8 | 35.3 | -6.5 | 1 |
 | Fifth Neville Apartments | way/545283450 | lidar | 21.2 | 21.2 |  | 1 |
 | Fifth and Clyde Residence Hall | way/1007453778 | lidar (steps) | 26.0 | 26.0 | -6.8 | 2 |
+| First Baptist Church | way/121051838 | lidar (steps) | 26.3 | 26.3 |  | 2 |
 | Forbes Beeler Apartments | way/1203786280 | lidar (steps) | 20.0 | 20.0 | -7.2 | 3 |
 | Forbes-Craig Apartments | way/810153981 | osm_levels | 19.2 | 20.4 | -1.2 | 1 |
 | Frick Fine Arts Building | way/810149910 | lidar (steps) | 18.6 | 18.6 | -12.2 | 2 |
 | Gates Center for Computer Science | relation/21724637 | lidar (steps) | 45.0 | 45.0 |  | 2 |
 | Gesling Stadium | way/220799870 | lidar | 14.6 | 14.6 |  | 1 |
+| Gyros | way/839133861 | lidar | 4.4 | 4.4 |  | 1 |
 | Hall of the Arts | way/1002857138 | lidar (steps) | 19.9 | 19.9 |  | 2 |
 | Hamburg Hall | way/27591096 | lidar (steps) | 20.6 | 20.6 |  | 2 |
 | Hamerschlag Hall | way/27551077 | lidar (steps) | 36.2 | 36.2 |  | 3 |
@@ -95,11 +116,16 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Heinz Memorial Chapel | way/30678681 | lidar (steps) | 49.6 | 49.6 |  | 2 |
 | Henderson House | way/27591488 | lidar | 13.9 | 13.9 |  | 1 |
 | Highmark Center | relation/22228892 | lidar (steps) | 21.5 | 21.5 |  | 2 |
+| Hillman Library | way/837487505 | lidar | 29.0 | 29.0 | -16.2 | 1 |
+| Hillman Library | way/868912383 | lidar | 29.3 | 29.3 | -13.3 | 1 |
 | Holy Spirit Byzantine Church | way/118675284 | lidar | 15.0 | 15.0 |  | 1 |
 | Hunt Library | way/27574204 | lidar (steps) | 22.3 | 22.3 |  | 2 |
 | Information Networking Institute | way/44156184 | lidar | 15.6 | 15.6 |  | 1 |
 | Information Sciences Building | way/154905396 | lidar | 32.6 | 32.6 | -13.4 | 1 |
 | Joseph Stern Building | way/172661098 | lidar | 15.4 | 15.4 | -5.8 | 1 |
+| K-Station BBQ | way/612697570 | lidar | 12.6 | 12.6 |  | 1 |
+| Langley Hall | way/154400674 | lidar (steps) | 25.8 | 25.8 | -13.0 | 2 |
+| Life Science Annex | way/154400668 | lidar (steps) | 28.3 | 28.3 | -15.5 | 2 |
 | Log Cabin | way/154258438 | lidar | 14.9 | 14.9 | -11.7 | 1 |
 | Lutheran University Center | way/121054525 | lidar | 10.0 | 10.0 |  | 1 |
 | Margaret Morrison Apartments | way/27591681 | lidar | 19.4 | 19.4 |  | 1 |
@@ -109,6 +135,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Mellon Institute | way/1472093013 | lidar | 21.2 | 21.2 |  | 1 |
 | Mellon Institute | way/1472093014 | lidar | 21.3 | 21.3 |  | 1 |
 | Mellon Institute | way/25795368 | lidar (steps) | 37.0 | 37.0 | -24.2 | 2 |
+| Mervis Hall | way/154377423 | osm_height | 9.0 | 18.6 | -9.6 | 1 |
 | Michael J. Feigel, DMD LLC | way/173057618 | lidar | 11.6 | 11.6 |  | 1 |
 | Morewood E-Tower | way/1002531075 | lidar (steps) | 25.2 | 25.2 |  | 2 |
 | Morewood Gardens | way/544174675 | lidar (steps) | 27.5 | 27.5 |  | 4 |
@@ -118,11 +145,13 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Newell-Simon Hall | way/27551590 | lidar | 31.3 | 31.3 | -12.1 | 1 |
 | Oakland Post Office | way/535897424 | lidar (steps) | 19.2 | 19.2 | -12.8 | 2 |
 | PNC Bank | way/34264357 | lidar | 7.1 | 7.1 |  | 1 |
+| PNC Carousel | way/954993575 | lidar | 4.9 | 4.9 |  | 1 |
 | Park Mansions | way/544174646 | osm_levels | 32.0 | 39.9 | -7.9 | 1 |
 | Pepper Space | way/172658860 | lidar (steps) | 7.4 | 7.4 | -4.2 | 2 |
 | Phi Delta Theta House | way/27630032 | lidar | 12.5 | 12.5 |  | 1 |
 | Phipps Conservatory | relation/2785563 | lidar | 15.3 | 15.3 |  | 1 |
 | Pi Kappa Alpha & Kappa Kappa Gamma (Greek Quad) | way/27630030 | lidar | 12.6 | 12.6 |  | 1 |
+| Pittsburgh Athletic Association | way/220387395 | lidar (steps) | 35.1 | 35.1 | -19.1 | 2 |
 | Pittsburgh Golf Club | way/544173624 | lidar (steps) | 13.9 | 13.9 |  | 3 |
 | Pittsburgh Golf Club | way/544173665 | lidar (steps) | 18.4 | 18.4 |  | 3 |
 | Pittsburgh Public Schools Administrative Building | relation/2311531 | lidar | 23.5 | 23.5 | -7.5 | 1 |
@@ -142,7 +171,9 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Saint Paul Cathedral Parish | way/104431158 | lidar (steps) | 41.5 | 41.5 |  | 9 |
 | Scaife Hall | way/27550292 | lidar (steps) | 33.7 | 33.7 |  | 2 |
 | Schenley Park Café and Visitor Center | way/305687963 | lidar | 9.6 | 9.6 |  | 1 |
+| Schenley Place | way/313512143 | lidar (steps) | 35.7 | 35.7 | -13.3 | 3 |
 | Schenley Plaza Pavillion | way/839133827 | lidar | 10.1 | 10.1 |  | 1 |
+| Schenley Scoops | way/839133862 | lidar | 4.3 | 4.3 |  | 1 |
 | Scobell House | way/27591482 | lidar | 13.4 | 13.4 | -3.8 | 1 |
 | Scott Hall | relation/13441031 | lidar | 33.5 | 33.5 |  | 1 |
 | Scott Hall | relation/13441031 | lidar (steps) | 42.8 | 42.8 |  | 4 |
@@ -174,11 +205,35 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Webster Hall | way/44157445 | lidar (steps) | 40.0 | 40.0 | -11.2 | 5 |
 | Webster Hall Parking Garage | way/103686985 | osm_levels | 19.2 | 25.4 | -6.2 | 1 |
 | Welch House | way/27591484 | lidar | 14.0 | 14.0 |  | 1 |
+| Wesley W. Posvar Hall | way/154268802 | osm_height | 24.0 | 30.4 | -6.4 | 1 |
 | West Wing | way/27591351 | lidar | 18.1 | 18.1 |  | 1 |
+| William Pitt Union | way/1039983177 | osm_levels | 35.2 | 46.7 | -11.5 | 1 |
+| William Pitt Union | way/154245869 | lidar | 13.7 | 13.7 | -7.3 | 1 |
+| William Pitt Union | way/154245869 | osm_levels | 6.4 |  |  | 1 |
+| William Pitt Union | way/154245869 | lidar | 10.6 | 10.6 | -4.2 | 1 |
+| William Pitt Union | way/154245869 | lidar | 10.3 | 10.3 | -3.9 | 1 |
 | Winthrop St. outbuilding | way/543159701 | lidar | 7.6 | 7.6 |  | 1 |
 | Woodlawn Apartments | way/27591503 | lidar | 11.4 | 11.4 |  | 1 |
 | Zupanic Family STEM Center | way/879491687 | lidar (steps) | 22.3 | 22.3 |  | 4 |
 | — | way/1001793197 | lidar | 3.8 | 3.8 |  | 1 |
+| — | way/1363610067 | lidar | 8.0 | 8.0 |  | 1 |
+| — | way/1363610068 | lidar | 8.4 | 8.4 |  | 1 |
+| — | way/1363610069 | lidar | 8.0 | 8.0 |  | 1 |
+| — | way/1363610070 | lidar | 7.8 | 7.8 |  | 1 |
+| — | way/1363610071 | lidar | 7.9 | 7.9 |  | 1 |
+| — | way/1363610072 | lidar | 7.9 | 7.9 |  | 1 |
+| — | way/1363610073 | lidar | 7.8 | 7.8 |  | 1 |
+| — | way/1363610074 | lidar | 10.1 | 10.1 |  | 1 |
+| — | way/1363610075 | lidar | 9.9 | 9.9 |  | 1 |
+| — | way/1363610076 | lidar | 9.8 | 9.8 |  | 1 |
+| — | way/1363610077 | lidar | 10.1 | 10.1 |  | 1 |
+| — | way/1363610078 | lidar | 9.7 | 9.7 |  | 1 |
+| — | way/1363610079 | lidar | 10.4 | 10.4 |  | 1 |
+| — | way/1363610086 | lidar | 8.2 | 8.2 |  | 1 |
+| — | way/1363610087 | lidar | 8.1 | 8.1 |  | 1 |
+| — | way/1363610088 | lidar | 8.1 | 8.1 |  | 1 |
+| — | way/1363610089 | lidar | 8.1 | 8.1 |  | 1 |
+| — | way/1363617686 | lidar | 14.5 | 14.5 | -4.9 | 1 |
 | — | way/1363617687 | lidar | 14.7 | 14.7 | -5.1 | 1 |
 | — | way/1363617688 | lidar | 15.2 | 15.2 | -5.6 | 1 |
 | — | way/1363617689 | lidar | 8.4 | 8.4 |  | 1 |
@@ -196,9 +251,23 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/1363617701 | lidar | 11.9 | 11.9 |  | 1 |
 | — | way/1363617702 | lidar | 11.9 | 11.9 |  | 1 |
 | — | way/1363617703 | lidar | 11.6 | 11.6 |  | 1 |
+| — | way/1364777199 | lidar | 12.2 | 12.2 |  | 1 |
+| — | way/1364777200 | lidar | 12.2 | 12.2 |  | 1 |
+| — | way/1364777201 | lidar | 12.0 | 12.0 |  | 1 |
+| — | way/1364777202 | lidar | 12.0 | 12.0 |  | 1 |
+| — | way/1364777203 | lidar | 11.9 | 11.9 |  | 1 |
+| — | way/1364777204 | lidar | 10.5 | 10.5 |  | 1 |
+| — | way/1364777205 | lidar | 10.5 | 10.5 |  | 1 |
+| — | way/1364780168 | osm_levels | 9.6 | 11.8 | -2.2 | 1 |
+| — | way/1364780169 | lidar | 11.3 | 11.3 |  | 1 |
+| — | way/1364780170 | lidar | 11.2 | 11.2 |  | 1 |
+| — | way/1364780171 | osm_levels | 9.6 | 10.2 | -0.6 | 1 |
+| — | way/1364780172 | osm_levels | 9.6 | 11.1 | -1.5 | 1 |
 | — | way/1365326248 | lidar (steps) | 15.0 | 15.0 |  | 4 |
 | — | way/1365326249 | lidar | 13.5 | 13.5 |  | 1 |
 | — | way/1365326250 | lidar (steps) | 13.6 | 13.6 |  | 2 |
+| — | way/1384782057 | lidar | 11.5 | 11.5 |  | 1 |
+| — | way/1384782058 | lidar | 12.6 | 12.6 |  | 1 |
 | — | way/1391071888 | lidar | 16.4 | 16.4 |  | 1 |
 | — | way/1472093024 | lidar (steps) | 18.9 | 18.9 |  | 2 |
 | — | way/1544182720 | lidar | 16.3 | 16.3 |  | 1 |
@@ -217,14 +286,21 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/173057617 | lidar | 11.5 | 11.5 |  | 1 |
 | — | way/173057992 | osm_levels | 9.6 | 12.4 | -2.8 | 1 |
 | — | way/173059419 | lidar | 11.0 | 11.0 |  | 1 |
+| — | way/240900036 | lidar | 11.0 | 11.0 | -7.8 | 1 |
 | — | way/27610994 | lidar | 21.4 | 21.4 |  | 1 |
 | — | way/324870282 | lidar | 4.8 | 4.8 |  | 1 |
 | — | way/324870284 | lidar | 4.8 | 4.8 |  | 1 |
 | — | way/324870286 | lidar (steps) | 10.8 | 10.8 |  | 2 |
+| — | way/525760562 | lidar (steps) | 12.3 | 12.3 |  | 3 |
+| — | way/533711275 | lidar | 8.2 | 8.2 |  | 1 |
+| — | way/533711276 | lidar | 10.3 | 10.3 |  | 1 |
+| — | way/533711278 | lidar | 9.7 | 9.7 |  | 1 |
 | — | way/533711279 | lidar | 13.2 | 13.2 |  | 1 |
 | — | way/533711280 | lidar | 3.5 | 3.5 |  | 1 |
 | — | way/533711281 | lidar | 12.9 | 12.9 |  | 1 |
 | — | way/533711300 | lidar | 12.3 | 12.3 |  | 1 |
+| — | way/533711357 | lidar | 13.9 | 13.9 | -4.3 | 1 |
+| — | way/533711391 | osm_levels | 9.6 | 12.3 | -2.7 | 1 |
 | — | way/533711411 | lidar | 16.5 | 16.5 |  | 1 |
 | — | way/533711416 | lidar | 13.4 | 13.4 |  | 1 |
 | — | way/533711418 | lidar | 10.9 | 10.9 |  | 1 |
@@ -236,52 +312,130 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/533711425 | lidar | 13.4 | 13.4 |  | 1 |
 | — | way/533711426 | lidar | 8.4 | 8.4 |  | 1 |
 | — | way/533711427 | lidar | 10.6 | 10.6 |  | 1 |
+| — | way/533711428 | lidar | 9.0 | 9.0 |  | 1 |
 | — | way/533711429 | lidar | 12.6 | 12.6 |  | 1 |
 | — | way/533711430 | lidar | 12.3 | 12.3 |  | 1 |
 | — | way/533711432 | lidar | 17.8 | 17.8 |  | 1 |
 | — | way/533711433 | osm_levels | 9.6 | 9.4 | +0.2 | 1 |
 | — | way/533711434 | lidar | 9.5 | 9.5 |  | 1 |
+| — | way/533711435 | osm_levels | 9.6 | 12.4 | -2.8 | 1 |
+| — | way/533711436 | lidar | 7.3 | 7.3 |  | 1 |
 | — | way/533711452 | lidar | 9.4 | 9.4 |  | 1 |
 | — | way/533711457 | lidar | 12.8 | 12.8 |  | 1 |
 | — | way/533711458 | lidar | 12.6 | 12.6 |  | 1 |
 | — | way/533711463 | lidar | 7.3 | 7.3 |  | 1 |
 | — | way/533711464 | lidar | 8.8 | 8.8 |  | 1 |
+| — | way/533711472 | lidar | 10.8 | 10.8 |  | 1 |
 | — | way/533711473 | osm_levels | 6.4 | 9.0 | -2.6 | 1 |
 | — | way/534164154 | lidar | 5.8 | 5.8 |  | 1 |
+| — | way/535897033 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
+| — | way/535897061 | osm_levels | 9.6 | 11.4 | -1.8 | 1 |
+| — | way/535897100 | osm_levels | 9.6 | 12.0 | -2.4 | 1 |
+| — | way/535897159 | osm_levels | 9.6 | 11.4 | -1.8 | 1 |
+| — | way/535897221 | osm_levels | 9.6 | 11.8 | -2.2 | 1 |
+| — | way/535897303 | osm_levels | 12.8 | 12.5 | +0.3 | 1 |
+| — | way/535897306 | lidar (steps) | 14.5 | 14.5 | -11.3 | 3 |
 | — | way/535897307 | lidar | 16.9 | 16.9 |  | 1 |
 | — | way/535897311 | lidar | 11.2 | 11.2 |  | 1 |
 | — | way/535897312 | lidar | 10.2 | 10.2 |  | 1 |
+| — | way/535897314 | osm_height | 6.0 | 8.0 | -2.0 | 1 |
 | — | way/535897316 | lidar | 8.1 | 8.1 |  | 1 |
 | — | way/535897319 | lidar | 5.8 | 5.8 |  | 1 |
+| — | way/535897320 | osm_levels | 9.6 | 12.7 | -3.1 | 1 |
+| — | way/535897325 | lidar | 10.5 | 10.5 |  | 1 |
 | — | way/535897327 | lidar | 13.9 | 13.9 |  | 1 |
+| — | way/535897328 | lidar (steps) | 15.3 | 15.3 | -8.9 | 2 |
+| — | way/535897329 | osm_height | 6.0 | 11.1 | -5.1 | 1 |
 | — | way/535897333 | lidar | 8.8 | 8.8 |  | 1 |
 | — | way/535897338 | lidar | 9.9 | 9.9 |  | 1 |
 | — | way/535897339 | lidar | 10.6 | 10.6 |  | 1 |
+| — | way/535897343 | lidar | 11.0 | 11.0 |  | 1 |
 | — | way/535897346 | default | 6.0 |  |  | 1 |
 | — | way/535897350 | lidar | 7.4 | 7.4 |  | 1 |
+| — | way/535897351 | lidar (steps) | 12.2 | 12.2 | -5.8 | 2 |
+| — | way/535897354 | osm_height | 6.0 | 10.5 | -4.5 | 1 |
 | — | way/535897355 | lidar | 11.5 | 11.5 |  | 1 |
+| — | way/535897357 | lidar | 11.5 | 11.5 |  | 1 |
+| — | way/535897358 | lidar | 2.9 | 2.9 |  | 1 |
 | — | way/535897360 | lidar | 10.0 | 10.0 |  | 1 |
+| — | way/535897361 | osm_height | 6.0 | 8.4 | -2.4 | 1 |
 | — | way/535897367 | lidar | 11.1 | 11.1 |  | 1 |
+| — | way/535897368 | lidar | 10.8 | 10.8 |  | 1 |
+| — | way/535897369 | lidar | 12.1 | 12.1 |  | 1 |
 | — | way/535897370 | lidar | 13.2 | 13.2 |  | 1 |
+| — | way/535897373 | lidar | 12.4 | 12.4 |  | 1 |
+| — | way/535897376 | osm_levels | 12.8 | 12.2 | +0.6 | 1 |
 | — | way/535897379 | lidar | 7.4 | 7.4 |  | 1 |
+| — | way/535897380 | lidar | 5.3 | 5.3 |  | 1 |
+| — | way/535897383 | lidar | 9.0 | 9.0 |  | 1 |
+| — | way/535897384 | osm_height | 6.0 | 10.3 | -4.3 | 1 |
+| — | way/535897385 | lidar | 11.9 | 11.9 |  | 1 |
 | — | way/535897390 | lidar | 18.6 | 18.6 |  | 1 |
+| — | way/535897392 | default | 6.0 |  |  | 1 |
+| — | way/535897400 | lidar | 12.3 | 12.3 | -5.9 | 1 |
+| — | way/535897404 | lidar | 12.1 | 12.1 |  | 1 |
 | — | way/535897406 | lidar | 10.3 | 10.3 |  | 1 |
+| — | way/535897408 | osm_levels | 9.6 | 10.2 | -0.6 | 1 |
+| — | way/535897411 | lidar | 9.4 | 9.4 |  | 1 |
 | — | way/535897413 | lidar | 13.2 | 13.2 | -3.6 | 1 |
+| — | way/535897416 | lidar (steps) | 13.1 | 13.1 | -3.5 | 2 |
 | — | way/535897419 | lidar | 5.7 | 5.7 |  | 1 |
+| — | way/535897420 | osm_height | 6.0 | 11.8 | -5.8 | 1 |
 | — | way/535897421 | lidar | 16.1 | 16.1 | -6.5 | 1 |
+| — | way/535897422 | osm_levels | 9.6 | 12.5 | -2.9 | 1 |
 | — | way/535897423 | lidar | 8.1 | 8.1 |  | 1 |
+| — | way/535897425 | osm_levels | 9.6 | 10.2 | -0.6 | 1 |
+| — | way/535897427 | osm_height | 8.0 | 14.3 | -6.3 | 1 |
+| — | way/535897429 | osm_height | 5.0 | 10.3 | -5.3 | 1 |
+| — | way/535897430 | osm_height | 6.0 | 11.6 | -5.6 | 1 |
+| — | way/535897434 | lidar | 10.7 | 10.7 |  | 1 |
+| — | way/535897435 | osm_height | 4.0 | 10.3 | -6.3 | 1 |
 | — | way/535897440 | lidar | 16.8 | 16.8 |  | 1 |
+| — | way/535897444 | osm_height | 8.0 | 12.5 | -4.5 | 1 |
 | — | way/535897450 | lidar | 5.7 | 5.7 |  | 1 |
 | — | way/535897451 | lidar | 11.4 | 11.4 |  | 1 |
 | — | way/535897453 | lidar | 17.2 | 17.2 |  | 1 |
 | — | way/535897455 | lidar | 6.0 | 6.0 |  | 1 |
+| — | way/535897460 | lidar | 8.8 | 8.8 |  | 1 |
 | — | way/535897466 | lidar | 10.3 | 10.3 |  | 1 |
+| — | way/535897470 | default | 6.0 |  |  | 1 |
 | — | way/535897473 | lidar | 14.6 | 14.6 |  | 1 |
+| — | way/535897482 | lidar | 3.7 | 3.7 |  | 1 |
+| — | way/535897484 | lidar | 6.9 | 6.9 |  | 1 |
+| — | way/535897487 | lidar | 6.4 | 6.4 |  | 1 |
 | — | way/535897489 | lidar | 12.7 | 12.7 |  | 1 |
 | — | way/535897490 | lidar | 6.6 | 6.6 |  | 1 |
+| — | way/535897493 | osm_levels | 6.4 | 8.1 | -1.7 | 1 |
+| — | way/535897494 | lidar | 8.8 | 8.8 |  | 1 |
+| — | way/535897500 | lidar | 10.0 | 10.0 |  | 1 |
+| — | way/535897502 | lidar | 9.8 | 9.8 |  | 1 |
+| — | way/535897503 | lidar | 11.1 | 11.1 |  | 1 |
+| — | way/535897509 | lidar | 12.2 | 12.2 |  | 1 |
+| — | way/535897511 | osm_levels | 6.4 | 7.6 | -1.2 | 1 |
+| — | way/535897512 | lidar | 3.1 | 3.1 |  | 1 |
+| — | way/535897517 | osm_levels | 9.6 | 12.3 | -2.7 | 1 |
+| — | way/535897518 | lidar | 10.2 | 10.2 |  | 1 |
+| — | way/535897519 | osm_height | 8.0 | 12.9 | -4.9 | 1 |
+| — | way/535897524 | lidar | 4.5 | 4.5 |  | 1 |
 | — | way/535897528 | lidar | 9.4 | 9.4 |  | 1 |
+| — | way/535897534 | lidar | 11.9 | 11.9 |  | 1 |
+| — | way/535897536 | lidar | 4.6 | 4.6 |  | 1 |
 | — | way/535897537 | lidar | 9.5 | 9.5 |  | 1 |
+| — | way/535897556 | lidar | 11.8 | 11.8 |  | 1 |
+| — | way/535897568 | lidar (steps) | 13.2 | 13.2 | -3.6 | 2 |
+| — | way/535897569 | osm_levels | 9.6 | 11.8 | -2.2 | 1 |
+| — | way/535897574 | osm_levels | 9.6 | 12.1 | -2.5 | 1 |
+| — | way/535897585 | osm_levels | 9.6 | 12.2 | -2.6 | 1 |
+| — | way/535897594 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
+| — | way/535897595 | lidar | 2.2 | 2.2 |  | 1 |
+| — | way/535897599 | osm_height | 6.0 | 9.0 | -3.0 | 1 |
+| — | way/535897600 | lidar | 10.3 | 10.3 |  | 1 |
+| — | way/535897608 | osm_height | 8.0 | 12.8 | -4.8 | 1 |
+| — | way/535897609 | lidar | 3.0 | 3.0 |  | 1 |
+| — | way/535897611 | osm_height | 6.0 | 9.1 | -3.1 | 1 |
 | — | way/535897614 | lidar | 13.2 | 13.2 |  | 1 |
+| — | way/535897620 | osm_height | 8.0 | 12.6 | -4.6 | 1 |
+| — | way/543158250 | osm_levels | 9.6 | 12.3 | -2.7 | 1 |
 | — | way/543159675 | lidar | 11.9 | 11.9 |  | 1 |
 | — | way/543159676 | lidar | 14.8 | 14.8 |  | 1 |
 | — | way/543159677 | lidar | 20.1 | 20.1 |  | 1 |
@@ -459,6 +613,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/878747158 | lidar | 7.4 | 7.4 |  | 1 |
 | — | way/878747159 | lidar | 7.6 | 7.6 |  | 1 |
 | — | way/878747160 | lidar | 11.8 | 11.8 |  | 1 |
+| — | way/878747161 | lidar | 4.5 | 4.5 |  | 1 |
 
 ## Flags
 
@@ -477,20 +632,49 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **Scobell House**: way/27591482: OSM building:levels gives 9.6 m but lidar shows 13.4 m (Δ -3.8); using lidar (levels likely counted from the uphill entrance)
 - **Stever House**: way/27591700: OSM building:levels gives 16.0 m but lidar shows 22.9 m (Δ -6.9); using lidar (levels likely counted from the uphill entrance)
 - **Mudge House A Building**: way/27591703: OSM building:levels gives 9.6 m but lidar shows 13.8 m (Δ -4.2); using lidar (levels likely counted from the uphill entrance)
-- **Cathedral of Learning**: parts cover only 69% of outline
-- **Cathedral of Learning**: way/841117946: osm_height 15.5 m vs lidar 65.9 m (Δ -50.4)
+- **Cathedral of Learning**: way/841117936: osm_height 163.0 m vs lidar 159.3 m (Δ +3.7)
+- **Cathedral of Learning**: way/841117937: osm_height 116.4 m vs lidar 152.0 m (Δ -35.6)
+- **Cathedral of Learning**: way/841117938: osm_height 116.4 m vs lidar 125.5 m (Δ -9.1)
+- **Cathedral of Learning**: way/841117939: osm_height 139.7 m vs lidar 146.7 m (Δ -7.0)
+- **Cathedral of Learning**: way/841117940: osm_height 139.7 m vs lidar 149.8 m (Δ -10.1)
+- **Cathedral of Learning**: way/841117941: osm_height 89.3 m vs lidar 98.6 m (Δ -9.3)
+- **Cathedral of Learning**: way/841117942: osm_height 31.0 m vs lidar 86.5 m (Δ -55.5)
+- **Cathedral of Learning**: way/841117943: osm_height 34.9 m vs lidar 47.9 m (Δ -13.0)
+- **Cathedral of Learning**: way/841117944: osm_height 54.3 m vs lidar 63.5 m (Δ -9.2)
+- **Cathedral of Learning**: way/841117945: osm_height 54.3 m vs lidar 122.6 m (Δ -68.3)
+- **Cathedral of Learning**: way/841117946: osm_height 15.5 m vs lidar 70.4 m (Δ -54.9)
 - **Rand Building**: way/44150736: OSM building:levels gives 19.2 m but lidar shows 30.3 m (Δ -11.1); using lidar (levels likely counted from the uphill entrance)
 - **Webster Hall**: way/44157445: OSM building:levels gives 28.8 m but lidar shows 40.0 m (Δ -11.2); using lidar (levels likely counted from the uphill entrance)
 - **Webster Hall Parking Garage**: way/103686985: osm_levels 19.2 m vs lidar 25.4 m (Δ -6.2)
 - **Bellefield Towers**: way/104205387: OSM building:levels gives 25.6 m but lidar shows 35.9 m (Δ -10.3); using lidar (levels likely counted from the uphill entrance)
 - **Bellefield Presbyterian Church bell tower**: way/104206036: OSM building:levels gives 12.8 m but lidar shows 33.6 m (Δ -20.8); using lidar (levels likely counted from the uphill entrance)
 - **Stephen Foster Memorial**: way/121051329: OSM building:levels gives 12.8 m but lidar shows 22.5 m (Δ -9.7); using lidar (levels likely counted from the uphill entrance)
+- **Hillman Library**: parts cover only 53% of outline
+- **Hillman Library**: way/837487505: OSM building:levels gives 12.8 m but lidar shows 29.0 m (Δ -16.2); using lidar (levels likely counted from the uphill entrance)
+- **Hillman Library**: way/868912383: OSM building:levels gives 16.0 m but lidar shows 29.3 m (Δ -13.3); using lidar (levels likely counted from the uphill entrance)
 - **Fairfax Apartments**: way/152567349: osm_levels 28.8 m vs lidar 35.3 m (Δ -6.5)
 - **Bellefield Hall**: way/154108395: OSM building:levels gives 12.8 m but lidar shows 20.2 m (Δ -7.4); using lidar (levels likely counted from the uphill entrance)
+- **Alumni Hall**: way/154203128: OSM building:levels gives 12.8 m but lidar shows 41.3 m (Δ -28.5); using lidar (levels likely counted from the uphill entrance)
+- **William Pitt Union**: parts cover only 34% of outline
+- **William Pitt Union**: rest of the outline kept as mass
+- **William Pitt Union**: way/1039983177: osm_levels 35.2 m vs lidar 46.7 m (Δ -11.5)
+- **William Pitt Union**: way/154245869: OSM building:levels gives 6.4 m but lidar shows 13.7 m (Δ -7.3); using lidar (levels likely counted from the uphill entrance)
+- **William Pitt Union**: way/154245869: OSM building:levels gives 6.4 m but lidar shows 10.6 m (Δ -4.2); using lidar (levels likely counted from the uphill entrance)
+- **William Pitt Union**: way/154245869: OSM building:levels gives 6.4 m but lidar shows 10.3 m (Δ -3.9); using lidar (levels likely counted from the uphill entrance)
 - **Log Cabin**: way/154258438: OSM building:levels gives 3.2 m but lidar shows 14.9 m (Δ -11.7); using lidar (levels likely counted from the uphill entrance)
+- **Wesley W. Posvar Hall**: way/154268802: osm_height 24.0 m vs lidar 30.4 m (Δ -6.4)
+- **Mervis Hall**: way/154377423: osm_height 9.0 m vs lidar 18.6 m (Δ -9.6)
 - **Craig Hall**: way/154387896: OSM building:levels gives 16.0 m but lidar shows 23.3 m (Δ -7.3); using lidar (levels likely counted from the uphill entrance)
+- **Life Science Annex**: way/154400668: OSM building:levels gives 12.8 m but lidar shows 28.3 m (Δ -15.5); using lidar (levels likely counted from the uphill entrance)
+- **Clapp Hall**: way/154400669: OSM building:levels gives 9.6 m but lidar shows 24.3 m (Δ -14.7); using lidar (levels likely counted from the uphill entrance)
+- **Crawford Hall**: way/154400671: OSM building:levels gives 12.8 m but lidar shows 21.8 m (Δ -9.0); using lidar (levels likely counted from the uphill entrance)
+- **Langley Hall**: way/154400674: OSM building:levels gives 12.8 m but lidar shows 25.8 m (Δ -13.0); using lidar (levels likely counted from the uphill entrance)
 - **Ruskin Hall**: way/154400675: osm_levels 28.8 m vs lidar 34.2 m (Δ -5.4)
 - **Music Building**: way/154464647: OSM building:levels gives 9.6 m but lidar shows 15.6 m (Δ -6.0); using lidar (levels likely counted from the uphill entrance)
+- **Bouquet Gardens Building B**: way/154474781: osm_height 9.0 m vs lidar 16.9 m (Δ -7.9)
+- **Bouquet Gardens Building A**: way/154474787: osm_height 9.0 m vs lidar 16.4 m (Δ -7.4)
+- **Bouquet Gardens Building D**: way/154474791: osm_height 9.0 m vs lidar 15.9 m (Δ -6.9)
+- **Bouquet Gardens Building J**: way/154476890: osm_height 11.0 m vs lidar 17.5 m (Δ -6.5)
 - **Information Sciences Building**: way/154905396: OSM building:levels gives 19.2 m but lidar shows 32.6 m (Δ -13.4); using lidar (levels likely counted from the uphill entrance)
 - **University Square**: way/167499007: osm_levels 32.0 m vs lidar 27.7 m (Δ +4.3)
 - **Pepper Space**: way/172658860: OSM building:levels gives 3.2 m but lidar shows 7.4 m (Δ -4.2); using lidar (levels likely counted from the uphill entrance)
@@ -498,11 +682,50 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **way/172661493**: way/172661493: OSM building:levels gives 9.6 m but lidar shows 14.7 m (Δ -5.1); using lidar (levels likely counted from the uphill entrance)
 - **way/172662340**: way/172662340: OSM building:levels gives 6.4 m but lidar shows 9.7 m (Δ -3.3); using lidar (levels likely counted from the uphill entrance)
 - **way/173057992**: way/173057992: osm_levels 9.6 m vs lidar 12.4 m (Δ -2.8)
+- **Pittsburgh Athletic Association**: way/220387395: OSM building:levels gives 16.0 m but lidar shows 35.1 m (Δ -19.1); using lidar (levels likely counted from the uphill entrance)
+- **way/240900036**: way/240900036: OSM building:levels gives 3.2 m but lidar shows 11.0 m (Δ -7.8); using lidar (levels likely counted from the uphill entrance)
+- **Schenley Place**: way/313512143: OSM building:levels gives 22.4 m but lidar shows 35.7 m (Δ -13.3); using lidar (levels likely counted from the uphill entrance)
+- **Asia Tea House**: way/321975712: OSM building:levels gives 3.2 m but lidar shows 12.8 m (Δ -9.6); using lidar (levels likely counted from the uphill entrance)
+- **way/533711357**: way/533711357: OSM building:levels gives 9.6 m but lidar shows 13.9 m (Δ -4.3); using lidar (levels likely counted from the uphill entrance)
+- **way/533711391**: way/533711391: osm_levels 9.6 m vs lidar 12.3 m (Δ -2.7)
 - **Bates Hill Apaertments**: way/533711431: osm_levels 9.6 m vs lidar 12.2 m (Δ -2.6)
+- **way/533711435**: way/533711435: osm_levels 9.6 m vs lidar 12.4 m (Δ -2.8)
 - **way/533711473**: way/533711473: osm_levels 6.4 m vs lidar 9.0 m (Δ -2.6)
+- **way/535897100**: way/535897100: osm_levels 9.6 m vs lidar 12.0 m (Δ -2.4)
+- **way/535897221**: way/535897221: osm_levels 9.6 m vs lidar 11.8 m (Δ -2.2)
+- **way/535897306**: way/535897306: OSM building:levels gives 3.2 m but lidar shows 14.5 m (Δ -11.3); using lidar (levels likely counted from the uphill entrance)
+- **way/535897314**: way/535897314: osm_height 6.0 m vs lidar 8.0 m (Δ -2.0)
+- **way/535897320**: way/535897320: osm_levels 9.6 m vs lidar 12.7 m (Δ -3.1)
+- **way/535897328**: way/535897328: OSM building:levels gives 6.4 m but lidar shows 15.3 m (Δ -8.9); using lidar (levels likely counted from the uphill entrance)
+- **way/535897329**: way/535897329: osm_height 6.0 m vs lidar 11.1 m (Δ -5.1)
+- **way/535897351**: way/535897351: OSM building:levels gives 6.4 m but lidar shows 12.2 m (Δ -5.8); using lidar (levels likely counted from the uphill entrance)
+- **way/535897354**: way/535897354: osm_height 6.0 m vs lidar 10.5 m (Δ -4.5)
+- **way/535897361**: way/535897361: osm_height 6.0 m vs lidar 8.4 m (Δ -2.4)
+- **way/535897384**: way/535897384: osm_height 6.0 m vs lidar 10.3 m (Δ -4.3)
+- **way/535897400**: way/535897400: OSM building:levels gives 6.4 m but lidar shows 12.3 m (Δ -5.9); using lidar (levels likely counted from the uphill entrance)
 - **way/535897413**: way/535897413: OSM building:levels gives 9.6 m but lidar shows 13.2 m (Δ -3.6); using lidar (levels likely counted from the uphill entrance)
+- **way/535897416**: way/535897416: OSM building:levels gives 9.6 m but lidar shows 13.1 m (Δ -3.5); using lidar (levels likely counted from the uphill entrance)
+- **way/535897420**: way/535897420: osm_height 6.0 m vs lidar 11.8 m (Δ -5.8)
 - **way/535897421**: way/535897421: OSM building:levels gives 9.6 m but lidar shows 16.1 m (Δ -6.5); using lidar (levels likely counted from the uphill entrance)
+- **way/535897422**: way/535897422: osm_levels 9.6 m vs lidar 12.5 m (Δ -2.9)
 - **Oakland Post Office**: way/535897424: OSM building:levels gives 6.4 m but lidar shows 19.2 m (Δ -12.8); using lidar (levels likely counted from the uphill entrance)
+- **way/535897427**: way/535897427: osm_height 8.0 m vs lidar 14.3 m (Δ -6.3)
+- **way/535897429**: way/535897429: osm_height 5.0 m vs lidar 10.3 m (Δ -5.3)
+- **way/535897430**: way/535897430: osm_height 6.0 m vs lidar 11.6 m (Δ -5.6)
+- **way/535897435**: way/535897435: osm_height 4.0 m vs lidar 10.3 m (Δ -6.3)
+- **way/535897444**: way/535897444: osm_height 8.0 m vs lidar 12.5 m (Δ -4.5)
+- **way/535897517**: way/535897517: osm_levels 9.6 m vs lidar 12.3 m (Δ -2.7)
+- **way/535897519**: way/535897519: osm_height 8.0 m vs lidar 12.9 m (Δ -4.9)
+- **way/535897568**: way/535897568: OSM building:levels gives 9.6 m but lidar shows 13.2 m (Δ -3.6); using lidar (levels likely counted from the uphill entrance)
+- **way/535897569**: way/535897569: osm_levels 9.6 m vs lidar 11.8 m (Δ -2.2)
+- **way/535897574**: way/535897574: osm_levels 9.6 m vs lidar 12.1 m (Δ -2.5)
+- **way/535897585**: way/535897585: osm_levels 9.6 m vs lidar 12.2 m (Δ -2.6)
+- **way/535897599**: way/535897599: osm_height 6.0 m vs lidar 9.0 m (Δ -3.0)
+- **way/535897608**: way/535897608: osm_height 8.0 m vs lidar 12.8 m (Δ -4.8)
+- **way/535897611**: way/535897611: osm_height 6.0 m vs lidar 9.1 m (Δ -3.1)
+- **way/535897620**: way/535897620: osm_height 8.0 m vs lidar 12.6 m (Δ -4.6)
+- **Courtyard Pittsburgh University Center**: way/543156474: OSM building:levels gives 12.8 m but lidar shows 33.6 m (Δ -20.8); using lidar (levels likely counted from the uphill entrance)
+- **way/543158250**: way/543158250: osm_levels 9.6 m vs lidar 12.3 m (Δ -2.7)
 - **Park Mansions**: way/544174646: osm_levels 32.0 m vs lidar 39.9 m (Δ -7.9)
 - **1008 Devonshire Road**: way/544174649: osm_levels 6.4 m vs lidar 8.9 m (Δ -2.5)
 - **way/544174653**: way/544174653: OSM building:levels gives 9.6 m but lidar shows 20.2 m (Δ -10.6); using lidar (levels likely counted from the uphill entrance)
@@ -519,11 +742,11 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **The Atrium**: way/855155659: osm_levels 25.6 m vs lidar 30.6 m (Δ -5.0)
 - **Fifth and Clyde Residence Hall**: way/1007453778: OSM building:levels gives 19.2 m but lidar shows 26.0 m (Δ -6.8); using lidar (levels likely counted from the uphill entrance)
 - **Forbes Beeler Apartments**: way/1203786280: OSM building:levels gives 12.8 m but lidar shows 20.0 m (Δ -7.2); using lidar (levels likely counted from the uphill entrance)
+- **way/1363617686**: way/1363617686: OSM building:levels gives 9.6 m but lidar shows 14.5 m (Δ -4.9); using lidar (levels likely counted from the uphill entrance)
 - **way/1363617687**: way/1363617687: OSM building:levels gives 9.6 m but lidar shows 14.7 m (Δ -5.1); using lidar (levels likely counted from the uphill entrance)
 - **way/1363617688**: way/1363617688: OSM building:levels gives 9.6 m but lidar shows 15.2 m (Δ -5.6); using lidar (levels likely counted from the uphill entrance)
+- **way/1364780168**: way/1364780168: osm_levels 9.6 m vs lidar 11.8 m (Δ -2.2)
 - **Pittsburgh Public Schools Administrative Building**: relation/2311531: OSM building:levels gives 16.0 m but lidar shows 23.5 m (Δ -7.5); using lidar (levels likely counted from the uphill entrance)
-- **Gates Center for Computer Science**: parts cover only 4% of outline
-- **Gates Center for Computer Science**: rest of the outline kept as mass
 - **Wean Hall**: parts cover only 6% of outline
 - **Wean Hall**: rest of the outline kept as mass
 - **Walking to the Sky**: standalone hero
