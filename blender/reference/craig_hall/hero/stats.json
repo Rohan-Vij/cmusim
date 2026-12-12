@@ -1,0 +1,115 @@
+{
+ "slug": "craig_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_hall.blend",
+ "collection": "CRAIG_HALL",
+ "children": [
+  "CRAIG_HALL_MASSING",
+  "CRAIG_HALL_FACADE_EAST",
+  "CRAIG_HALL_RIBBON_DETAIL",
+  "CRAIG_HALL_FACADE_NORTH",
+  "CRAIG_HALL_FACADE_WEST",
+  "CRAIG_HALL_WALL_DETAIL",
+  "CRAIG_HALL_FACADE_SOUTH",
+  "CRAIG_HALL_SIGN_DETAIL",
+  "CRAIG_HALL_FACADE_GROUND",
+  "CRAIG_HALL_GROUND_DETAIL",
+  "CRAIG_HALL_RAIL_DETAIL",
+  "CRAIG_HALL_ROOFS",
+  "CRAIG_HALL_ROOFS_DETAIL"
+ ],
+ "objects": 29,
+ "meshObjects": 29,
+ "triangles": 6330,
+ "materials": 19,
+ "materialNames": [
+  "MAT_BrickGrey",
+  "MAT_BrickOrange",
+  "MAT_Concrete",
+  "MAT_DoorMetal",
+  "MAT_GeneratorBlue",
+  "MAT_Glass",
+  "MAT_GlassDark",
+  "MAT_Louvre",
+  "MAT_MetalGrey",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MullionDark",
+  "MAT_PrecastGrey",
+  "MAT_PrecastLight",
+  "MAT_RoofMembrane",
+  "MAT_SafetyYellow",
+  "MAT_SignPanel",
+  "MAT_TrimRed",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_HALL": {
+   "name": "SHADOW_CRAIG_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 10,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 120,
+   "usedObjects": 10,
+   "boxedObjects": 0,
+   "tris": 120,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_HALL": {
+   "name": "COLLIDER_CRAIG_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 29,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "parts": 690,
+   "reliefParts": 573,
+   "droppedFaces": 834,
+   "trisAfterRelief": 4596,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4596,
+   "tris": 4596,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 6330,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_HALL": {
+   "value": 120,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_HALL": {
+   "value": 4596,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

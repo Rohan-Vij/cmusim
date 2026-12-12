@@ -1,0 +1,170 @@
+{
+ "cells_compared": 616,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.09,
+ "roof_bias_median": 0.01,
+ "iou_lidar": 0.7963,
+ "iou_osm": 0.9216,
+ "iou_lidar_tolerant": 0.8472,
+ "cells_lidar_only_beyond_1m": 207,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -330.0,
+   103.0
+  ],
+  [
+   -326.0,
+   145.0
+  ],
+  [
+   -321.0,
+   106.0
+  ],
+  [
+   -317.0,
+   107.0
+  ],
+  [
+   -313.0,
+   106.0
+  ],
+  [
+   -309.0,
+   105.0
+  ],
+  [
+   -306.0,
+   109.0
+  ],
+  [
+   -302.0,
+   108.0
+  ],
+  [
+   -295.0,
+   120.0
+  ],
+  [
+   -294.0,
+   123.0
+  ],
+  [
+   -293.0,
+   128.0
+  ],
+  [
+   -292.0,
+   128.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 34.0,
+ "dsm_max_in_footprint": 34.08,
+ "worst_cells": [
+  [
+   -307.0,
+   125.0,
+   26.0,
+   26.75
+  ],
+  [
+   -327.0,
+   122.0,
+   29.45,
+   30.01
+  ],
+  [
+   -326.0,
+   121.0,
+   30.35,
+   29.83
+  ],
+  [
+   -325.0,
+   124.0,
+   29.45,
+   29.96
+  ],
+  [
+   -324.0,
+   119.0,
+   29.45,
+   29.94
+  ],
+  [
+   -308.0,
+   126.0,
+   26.0,
+   26.42
+  ],
+  [
+   -307.0,
+   127.0,
+   26.0,
+   26.3
+  ],
+  [
+   -308.0,
+   125.0,
+   26.0,
+   26.3
+  ],
+  [
+   -306.0,
+   126.0,
+   26.0,
+   26.29
+  ],
+  [
+   -306.0,
+   125.0,
+   26.0,
+   26.25
+  ],
+  [
+   -307.0,
+   124.0,
+   26.0,
+   26.23
+  ],
+  [
+   -327.0,
+   121.0,
+   30.35,
+   30.12
+  ],
+  [
+   -327.0,
+   120.0,
+   29.45,
+   29.67
+  ],
+  [
+   -327.0,
+   125.0,
+   29.45,
+   29.25
+  ],
+  [
+   -326.0,
+   122.0,
+   30.35,
+   30.15
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_hall\\ref.json",
+ "iou_waiver": "trees over the south gap and S Craig St plus the south neighbours (way/543159675, way/543159677) lie within verify's 6 m band; 0 model-only cells, roof edges within 0.1 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8472 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_hall",
+ "command": "verify"
+}

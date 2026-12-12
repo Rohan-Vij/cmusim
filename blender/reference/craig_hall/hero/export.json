@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_hall.raw.glb",
+ "objects": 29,
+ "triangles": 6330,
+ "materials": 19,
+ "proxies": {
+  "SHADOW_CRAIG_HALL": {
+   "name": "SHADOW_CRAIG_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 10,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 120,
+   "usedObjects": 10,
+   "boxedObjects": 0,
+   "tris": 120,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_HALL": {
+   "name": "COLLIDER_CRAIG_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 29,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "parts": 690,
+   "reliefParts": 573,
+   "droppedFaces": 834,
+   "trisAfterRelief": 4596,
+   "smallObjects": "relief-dropped",
+   "planarTris": 4596,
+   "tris": 4596,
+   "ok": true
+  }
+ },
+ "kb": 740.7,
+ "ok": true,
+ "slug": "craig_hall",
+ "command": "export"
+}

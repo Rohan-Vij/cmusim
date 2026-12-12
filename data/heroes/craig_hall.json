@@ -1,0 +1,52 @@
+{
+  "slug": "craig_hall",
+  "osm": "way/154387896",
+  "name": "Craig Hall",
+  "model": "models/craig_hall.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.2
+  },
+  "viewpoints": [
+    {
+      "name": "s-craig-st-face",
+      "x": -283.6,
+      "y": 128,
+      "heading": 272,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "main-entrance-steps",
+      "x": -293.1,
+      "y": 137.1,
+      "heading": 264,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "henry-st-corner-stair",
+      "x": -307.2,
+      "y": 151.6,
+      "heading": 150,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8472,
+    "roofMedian": 0.02,
+    "tris": 6306,
+    "calls": 19,
+    "kb": 218.7,
+    "iouWaiver": "trees over the south gap and S Craig St plus the south neighbours (way/543159675, way/543159677) lie within verify's 6 m band; 0 model-only cells, roof edges within 0.1 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/154387896",
+    "https://en.wikipedia.org/wiki/List_of_University_of_Pittsburgh_buildings",
+    "https://www.ehs.pitt.edu/sites/default/files/docs/OccHandBooks/CraigHall.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Craig Hall, 200 S Craig St: a University of Pittsburgh office building (HR, payroll, benefits, University Communications), acquired by Pitt in 1988. Not CMU's. Four cantilevered office floors of light precast bands with red-lined ribbon windows over a recessed ground floor; main entrance up 6 steps from S Craig St, a 5-riser stair from Henry St at the NE corner, and the W end of the N landing is only about 0.15 m above the Henry St sidewalk; basement garage portal on Henry St. Soffit height (11.45) and the 3 m ground-floor setback are estimated from Street View. floorHeight 3.2 m = the office floors."
+}
