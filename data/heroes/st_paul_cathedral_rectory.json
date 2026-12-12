@@ -1,0 +1,57 @@
+{
+  "slug": "st_paul_cathedral_rectory",
+  "osm": "way/104431161",
+  "name": "St. Paul Cathedral Rectory",
+  "model": "models/st_paul_cathedral_rectory.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "dithridge-front",
+      "x": -449.5,
+      "y": 237.7,
+      "heading": 66,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "porch-steps",
+      "x": -442.3,
+      "y": 244.9,
+      "heading": 66,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "fifth-dithridge-corner",
+      "x": -432.3,
+      "y": 203.8,
+      "heading": 21,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "north-end",
+      "x": -442.3,
+      "y": 280.4,
+      "heading": 156,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.7579,
+    "roofMedian": 0.02,
+    "tris": 11250,
+    "calls": 8,
+    "kb": 395.9,
+    "iouWaiver": "trees: garden trees NE/SE of the rectory and Fifth Ave trees (crowns 17-30 m) plus 2.5-3.5 m hedges; no building cell is missed"
+  },
+  "sources": [
+    "https://sah-archipedia.org/node/17010",
+    "https://en.wikipedia.org/wiki/St._Paul_Cathedral_(Pittsburgh)",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "Rectory (parish house) of Saint Paul Cathedral, N Dithridge St at Fifth Ave; Tudor-Gothic rough-faced limestone with coped gables and slate roofs. Main entrance through the open stone porch on Dithridge (5 steps, sill 11.35); side door facing Dithridge by the Fifth Ave corner and a north door to the parking lot. Not CMU. Architect and date not published."
+}

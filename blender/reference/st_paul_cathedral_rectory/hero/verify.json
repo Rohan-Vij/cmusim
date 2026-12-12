@@ -1,0 +1,170 @@
+{
+ "cells_compared": 98,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.385,
+ "roof_bias_median": -0.01,
+ "iou_lidar": 0.6698,
+ "iou_osm": 0.7985,
+ "iou_lidar_tolerant": 0.7579,
+ "cells_lidar_only_beyond_1m": 206,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -445.0,
+   262.0
+  ],
+  [
+   -428.0,
+   266.0
+  ],
+  [
+   -425.0,
+   262.0
+  ],
+  [
+   -424.0,
+   268.0
+  ],
+  [
+   -422.0,
+   262.0
+  ],
+  [
+   -420.0,
+   256.0
+  ],
+  [
+   -419.0,
+   261.0
+  ],
+  [
+   -417.0,
+   259.0
+  ],
+  [
+   -415.0,
+   258.0
+  ],
+  [
+   -413.0,
+   249.0
+  ],
+  [
+   -410.0,
+   234.0
+  ],
+  [
+   -408.0,
+   239.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 26.2,
+ "dsm_max_in_footprint": 26.21,
+ "worst_cells": [
+  [
+   -425.0,
+   241.0,
+   17.9,
+   18.63
+  ],
+  [
+   -424.0,
+   241.0,
+   17.9,
+   18.52
+  ],
+  [
+   -424.0,
+   240.0,
+   17.9,
+   18.43
+  ],
+  [
+   -425.0,
+   235.0,
+   21.25,
+   21.64
+  ],
+  [
+   -423.0,
+   242.0,
+   18.4,
+   18.01
+  ],
+  [
+   -418.0,
+   238.0,
+   21.37,
+   21.63
+  ],
+  [
+   -423.0,
+   243.0,
+   18.21,
+   17.99
+  ],
+  [
+   -424.0,
+   242.0,
+   18.27,
+   18.42
+  ],
+  [
+   -426.0,
+   252.0,
+   23.3,
+   23.41
+  ],
+  [
+   -423.0,
+   241.0,
+   18.1,
+   18.2
+  ],
+  [
+   -422.0,
+   241.0,
+   17.9,
+   17.98
+  ],
+  [
+   -428.0,
+   249.0,
+   23.5,
+   23.57
+  ],
+  [
+   -426.0,
+   250.0,
+   23.5,
+   23.56
+  ],
+  [
+   -430.0,
+   255.0,
+   23.5,
+   23.44
+  ],
+  [
+   -428.0,
+   248.0,
+   23.5,
+   23.55
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\st_paul_cathedral_rectory\\ref.json",
+ "iou_waiver": "trees: garden trees NE/SE of the rectory and Fifth Ave trees (crowns 17-30 m) plus 2.5-3.5 m hedges; no building cell is missed",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7579 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "st_paul_cathedral_rectory",
+ "command": "verify"
+}

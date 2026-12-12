@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\st_paul_cathedral_rectory.raw.glb",
+ "objects": 25,
+ "triangles": 11286,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_ST_PAUL_CATHEDRAL_RECTORY": {
+   "name": "SHADOW_ST_PAUL_CATHEDRAL_RECTORY",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 228,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 228,
+   "ok": true
+  },
+  "COLLIDER_ST_PAUL_CATHEDRAL_RECTORY": {
+   "name": "COLLIDER_ST_PAUL_CATHEDRAL_RECTORY",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 25,
+   "usedObjects": 25,
+   "boxedObjects": 0,
+   "parts": 331,
+   "reliefParts": 163,
+   "droppedFaces": 936,
+   "trisAfterRelief": 8693,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8693,
+   "tris": 8693,
+   "ok": true
+  }
+ },
+ "kb": 1370.1,
+ "ok": true,
+ "slug": "st_paul_cathedral_rectory",
+ "command": "export"
+}
