@@ -33,8 +33,10 @@ ORIGIN_LON = -79.9455
 # Terrace behind them (aoi_-600_-780_+600_+280); the 40 m terrain pad (x +760) stays inside lidar tile 17TNE590477.
 # West edge x -600 until 2026-12-11, widened to x -760 for the Pitt landmarks (the Cathedral of Learning reaches
 # x -706) (aoi_-600_-780_+720_+280); the 40 m pad (x -800) stays inside lidar tiles 17TNE588476/588477.
-AOI_CENTER = (-20.0, -250.0)
-AOI_HALF = (740.0, 530.0)
+# Widened again the same day to x -880 for Posvar Hall, the William Pitt Union, the Pittsburgh Athletic
+# Association and the Courtyard Marriott (aoi_-760_-780_+720_+280); the pad (x -920) is still in tile 588.
+AOI_CENTER = (-80.0, -250.0)
+AOI_HALF = (800.0, 530.0)
 AOI_MIN_X, AOI_MAX_X = AOI_CENTER[0] - AOI_HALF[0], AOI_CENTER[0] + AOI_HALF[0]
 AOI_MIN_Y, AOI_MAX_Y = AOI_CENTER[1] - AOI_HALF[1], AOI_CENTER[1] + AOI_HALF[1]
 # Largest distance from the origin to an AOI edge. Legacy name: the first AOI was +-250 m around the origin.
