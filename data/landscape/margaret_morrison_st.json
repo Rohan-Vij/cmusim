@@ -1,0 +1,2135 @@
+{
+ "area": "margaret_morrison_st",
+ "title": "Margaret Morrison St from Skibo Dr to Forbes Ave: Donner / Boss / McGill / DTD fronts, Skibo Dr, Roselawn Terrace, the Forbes Ave east end",
+ "boundary": [
+  [
+   390.0,
+   -250.0
+  ],
+  [
+   451.07,
+   -250.0
+  ],
+  [
+   481.25,
+   -258.83
+  ],
+  [
+   510.74,
+   -263.59
+  ],
+  [
+   512.0,
+   -285.0
+  ],
+  [
+   520.0,
+   -318.0
+  ],
+  [
+   533.0,
+   -330.9
+  ],
+  [
+   639.5,
+   -270.0
+  ],
+  [
+   640.0,
+   -135.0
+  ],
+  [
+   720.0,
+   -135.0
+  ],
+  [
+   720.0,
+   -440.0
+  ],
+  [
+   390.0,
+   -440.0
+  ]
+ ],
+ "references": [
+  "USGS 3DEP 2024 lidar (PA_17County_D24, class 2 ground + class 1): Margaret Morrison St gutter profiles every 10-20 m (x 410..655), Skibo Dr / Roselawn Terrace sections, Donner House front sections (sunken strips, hedge tops 21.2-21.7), Boss / McGill front, pole-like columns (utility poles, signal poles, CMU lanterns)",
+  "Google Street View Nov 2024 along Margaret Morrison St (5115, 5123, 5180, 5186, 5198 MM St) and Forbes Ave (5220 Forbes); Jul 2007 Roselawn Terrace; Jul 2011 Gladstone Rd; Sep 2022 Techview Terrace",
+  "Google Maps satellite top-down (2026) over Donner House front, Boss / McGill, the Margaret Morrison plaza and the Forbes / Margaret Morrison junction",
+  "hero NOTES: donner_house, boss_house, mcgill_house, delta_tau_delta_house, welch_house, scobell_house, roselawn_houses_11, mm_house_27591588, tech_house, gladstone_99, spirit_house, woodlawn_apartments"
+ ],
+ "notes": "Margaret Morrison St carriageway re-fitted to the 2024 lidar: 10.6 m kerb to kerb (OSM 6.6), 0.75 m S of the OSM line, solid double yellow (Street View Nov 2024), unmarked parking both sides; the override is split at the OSM node (402.07, -379.5) so the stretch W of x 402 (the_mall) keeps its own width. Skibo Dr and Roselawn Terrace narrowed to 6 m (lidar). South sidewalk of MM St drawn from Skibo Dr to Roselawn Terrace (the automatic one starts only at Roselawn Terrace); in front of DTD / Disability Resources it runs to the arcade. Donner front: the sunken strip along the W bar (floor ~18.0, 1.5 m below the forecourt) is a planted bed behind a retaining wall with a clipped hedge on top; along the E bar a sunken lawn bank and a clipped hedge 9 m out (lidar tops 21.5-21.7); the 'retaining wall + rail along the east bar' from the hero notes was not seen in the lidar as a wall (the bank is a smooth slope) and is not drawn. Forecourt paving extent W of the pavilion is from the top-down and approximate (+-2 m). Utility / signal poles are lidar columns that build_trees had taken for trees (10 removed). The Forbes / MM signal layout (two mast arms across Forbes, 4 ped heads, cabinet) is from one Street View corner and the lidar; arm directions are assumed. Roselawn Terrace porch walks / steps are placed at the porch centres the hero notes give (1/4 and 3/4 of each row) and are approximate. Not done: the Margaret Morrison plaza with its round pavilion between McGill, DTD and the MM Apartments (no gazebo type; paving / steps not resolved in the imagery), Forbes Ave west-side front steps and terrace hedges of 5216-5224 (lidar banks only), the N sidewalk of MM St E of x 533 (soccer_field's boundary: its CMU lanterns and street trees t1907 / t1938 / t1947 are not specified there), Forbes Ave lane paint (left to the automatic layer).",
+ "surfaces": [
+  {
+   "id": "mm_s_sidewalk",
+   "type": "concrete",
+   "polygon": [
+    [
+     511.38,
+     -355.9
+    ],
+    [
+     536.55,
+     -342.17
+    ],
+    [
+     537.51,
+     -343.93
+    ],
+    [
+     512.35,
+     -357.64
+    ],
+    [
+     461.95,
+     -386.06
+    ],
+    [
+     457.68,
+     -388.28
+    ],
+    [
+     456.76,
+     -386.5
+    ],
+    [
+     460.99,
+     -384.3
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.8
+   ]
+  },
+  {
+   "id": "mm_s_sidewalk_dtd_dr",
+   "type": "concrete",
+   "polygon": [
+    [
+     598.65,
+     -306.61
+    ],
+    [
+     601.73,
+     -311.99
+    ],
+    [
+     584.85,
+     -321.66
+    ],
+    [
+     584.44,
+     -321.04
+    ],
+    [
+     565.38,
+     -331.7
+    ],
+    [
+     565.81,
+     -332.58
+    ],
+    [
+     561.46,
+     -335.07
+    ],
+    [
+     561.04,
+     -334.38
+    ],
+    [
+     548.02,
+     -341.33
+    ],
+    [
+     548.57,
+     -342.46
+    ],
+    [
+     539.52,
+     -347.61
+    ],
+    [
+     536.55,
+     -342.17
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.8
+   ]
+  },
+  {
+   "id": "donner_w_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     444.96,
+     -350.07
+    ],
+    [
+     414.62,
+     -366.83
+    ],
+    [
+     412.55,
+     -363.06
+    ],
+    [
+     442.88,
+     -346.31
+    ]
+   ],
+   "mix": {
+    "boxwood": 3,
+    "hydrangea": 2,
+    "grass": 1,
+    "shrub": 2
+   },
+   "density": 1.0
+  },
+  {
+   "id": "donner_e_sunken_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     494.22,
+     -334.62
+    ],
+    [
+     462.75,
+     -351.98
+    ],
+    [
+     459.08,
+     -345.32
+    ],
+    [
+     490.54,
+     -327.96
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_forecourt",
+   "type": "concrete",
+   "polygon": [
+    [
+     447.0,
+     -366.0
+    ],
+    [
+     432.0,
+     -368.0
+    ],
+    [
+     425.86,
+     -364.05
+    ],
+    [
+     446.67,
+     -352.55
+    ],
+    [
+     443.43,
+     -346.68
+    ],
+    [
+     443.53,
+     -345.68
+    ],
+    [
+     451.79,
+     -360.51
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "colour": "#cdbfa6"
+  },
+  {
+   "id": "scobell_lawn_1",
+   "type": "lawn",
+   "polygon": [
+    [
+     475.51,
+     -411.43
+    ],
+    [
+     476.15,
+     -411.05
+    ],
+    [
+     474.28,
+     -409.1
+    ],
+    [
+     475.1,
+     -408.32
+    ],
+    [
+     476.01,
+     -409.19
+    ],
+    [
+     476.34,
+     -408.84
+    ],
+    [
+     475.89,
+     -408.35
+    ],
+    [
+     512.48,
+     -388.42
+    ],
+    [
+     513.02,
+     -386.8
+    ],
+    [
+     510.89,
+     -382.05
+    ],
+    [
+     510.07,
+     -382.4
+    ],
+    [
+     510.83,
+     -381.94
+    ],
+    [
+     504.22,
+     -370.18
+    ],
+    [
+     502.25,
+     -366.05
+    ],
+    [
+     502.11,
+     -366.09
+    ],
+    [
+     502.23,
+     -366.01
+    ],
+    [
+     501.24,
+     -364.01
+    ],
+    [
+     513.75,
+     -357.07
+    ],
+    [
+     516.19,
+     -361.23
+    ],
+    [
+     510.12,
+     -364.7
+    ],
+    [
+     527.5,
+     -395.83
+    ],
+    [
+     519.93,
+     -400.3
+    ],
+    [
+     517.06,
+     -401.47
+    ],
+    [
+     511.37,
+     -391.6
+    ],
+    [
+     479.21,
+     -409.49
+    ],
+    [
+     476.0,
+     -412.0
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "scobell_lawn_2",
+   "type": "lawn",
+   "polygon": [
+    [
+     470.0,
+     -405.0
+    ],
+    [
+     460.97,
+     -396.97
+    ],
+    [
+     455.54,
+     -391.25
+    ],
+    [
+     458.12,
+     -389.81
+    ],
+    [
+     457.07,
+     -388.67
+    ],
+    [
+     461.99,
+     -386.14
+    ],
+    [
+     468.26,
+     -382.6
+    ],
+    [
+     468.59,
+     -383.47
+    ],
+    [
+     468.85,
+     -383.35
+    ],
+    [
+     470.37,
+     -388.71
+    ],
+    [
+     472.0,
+     -392.12
+    ],
+    [
+     473.81,
+     -397.69
+    ],
+    [
+     476.21,
+     -396.93
+    ],
+    [
+     474.41,
+     -391.29
+    ],
+    [
+     473.48,
+     -391.58
+    ],
+    [
+     474.34,
+     -391.14
+    ],
+    [
+     472.8,
+     -387.96
+    ],
+    [
+     472.23,
+     -385.69
+    ],
+    [
+     471.11,
+     -385.95
+    ],
+    [
+     472.2,
+     -385.57
+    ],
+    [
+     471.11,
+     -382.6
+    ],
+    [
+     471.26,
+     -382.54
+    ],
+    [
+     479.15,
+     -382.46
+    ],
+    [
+     487.91,
+     -383.17
+    ],
+    [
+     502.36,
+     -386.14
+    ],
+    [
+     508.44,
+     -387.73
+    ],
+    [
+     477.69,
+     -404.47
+    ],
+    [
+     477.4,
+     -405.07
+    ],
+    [
+     477.69,
+     -404.4
+    ],
+    [
+     476.51,
+     -405.03
+    ],
+    [
+     474.46,
+     -406.97
+    ],
+    [
+     472.24,
+     -404.63
+    ],
+    [
+     470.51,
+     -405.59
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "scobell_lawn_3",
+   "type": "lawn",
+   "polygon": [
+    [
+     479.24,
+     -379.91
+    ],
+    [
+     473.02,
+     -379.92
+    ],
+    [
+     498.9,
+     -365.32
+    ],
+    [
+     499.99,
+     -367.21
+    ],
+    [
+     501.97,
+     -371.35
+    ],
+    [
+     502.47,
+     -371.13
+    ],
+    [
+     502.0,
+     -371.41
+    ],
+    [
+     508.62,
+     -383.2
+    ],
+    [
+     509.62,
+     -385.41
+    ],
+    [
+     502.93,
+     -383.67
+    ],
+    [
+     488.26,
+     -380.65
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_1",
+   "type": "lawn",
+   "polygon": [
+    [
+     412.55,
+     -363.04
+    ],
+    [
+     412.44,
+     -362.85
+    ],
+    [
+     441.91,
+     -346.58
+    ],
+    [
+     442.02,
+     -346.76
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_2",
+   "type": "lawn",
+   "polygon": [
+    [
+     443.14,
+     -351.1
+    ],
+    [
+     443.0,
+     -353.3
+    ],
+    [
+     425.0,
+     -363.5
+    ],
+    [
+     426.7,
+     -364.62
+    ],
+    [
+     416.65,
+     -370.1
+    ],
+    [
+     414.73,
+     -366.79
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_3",
+   "type": "lawn",
+   "polygon": [
+    [
+     429.14,
+     -366.18
+    ],
+    [
+     432.0,
+     -368.02
+    ],
+    [
+     441.47,
+     -366.76
+    ],
+    [
+     431.49,
+     -372.22
+    ],
+    [
+     428.4,
+     -366.59
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_4",
+   "type": "lawn",
+   "polygon": [
+    [
+     451.8,
+     -360.53
+    ],
+    [
+     463.41,
+     -354.15
+    ],
+    [
+     463.31,
+     -353.87
+    ],
+    [
+     463.64,
+     -353.7
+    ],
+    [
+     464.03,
+     -354.43
+    ],
+    [
+     450.83,
+     -361.64
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_5",
+   "type": "lawn",
+   "polygon": [
+    [
+     458.56,
+     -345.33
+    ],
+    [
+     489.28,
+     -328.37
+    ],
+    [
+     489.39,
+     -328.57
+    ],
+    [
+     459.07,
+     -345.3
+    ],
+    [
+     462.44,
+     -351.45
+    ],
+    [
+     462.07,
+     -351.65
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_6",
+   "type": "lawn",
+   "polygon": [
+    [
+     497.0,
+     -336.0
+    ],
+    [
+     497.36,
+     -337.82
+    ],
+    [
+     494.97,
+     -333.45
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_7",
+   "type": "lawn",
+   "polygon": [
+    [
+     454.99,
+     -373.22
+    ],
+    [
+     447.2,
+     -377.27
+    ],
+    [
+     447.6,
+     -377.03
+    ],
+    [
+     437.47,
+     -381.77
+    ],
+    [
+     428.37,
+     -379.41
+    ],
+    [
+     428.77,
+     -377.88
+    ],
+    [
+     427.02,
+     -377.55
+    ],
+    [
+     449.43,
+     -365.3
+    ],
+    [
+     453.85,
+     -373.55
+    ],
+    [
+     456.1,
+     -372.27
+    ],
+    [
+     451.65,
+     -364.09
+    ],
+    [
+     495.68,
+     -340.03
+    ],
+    [
+     498.67,
+     -345.5
+    ],
+    [
+     499.08,
+     -346.72
+    ],
+    [
+     499.37,
+     -348.14
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_8",
+   "type": "lawn",
+   "polygon": [
+    [
+     404.42,
+     -373.35
+    ],
+    [
+     405.0,
+     -369.0
+    ],
+    [
+     410.44,
+     -364.45
+    ],
+    [
+     414.42,
+     -371.32
+    ],
+    [
+     414.17,
+     -371.47
+    ],
+    [
+     413.14,
+     -375.52
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_9",
+   "type": "lawn",
+   "polygon": [
+    [
+     493.07,
+     -335.28
+    ],
+    [
+     494.45,
+     -337.79
+    ],
+    [
+     466.25,
+     -353.21
+    ],
+    [
+     464.98,
+     -350.78
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "donner_front_lawn_10",
+   "type": "lawn",
+   "polygon": [
+    [
+     416.05,
+     -374.85
+    ],
+    [
+     414.22,
+     -374.31
+    ],
+    [
+     426.17,
+     -367.8
+    ],
+    [
+     429.26,
+     -373.44
+    ],
+    [
+     426.81,
+     -374.78
+    ],
+    [
+     425.82,
+     -378.75
+    ],
+    [
+     415.69,
+     -376.17
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "boss_mcgill_lawn_1",
+   "type": "lawn",
+   "polygon": [
+    [
+     524.75,
+     -350.91
+    ],
+    [
+     528.24,
+     -357.48
+    ],
+    [
+     526.84,
+     -358.9
+    ],
+    [
+     523.12,
+     -360.96
+    ],
+    [
+     521.46,
+     -358.27
+    ],
+    [
+     516.21,
+     -361.22
+    ],
+    [
+     513.81,
+     -357.04
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "boss_mcgill_lawn_2",
+   "type": "lawn",
+   "polygon": [
+    [
+     537.5,
+     -343.96
+    ],
+    [
+     539.52,
+     -347.63
+    ],
+    [
+     546.9,
+     -343.44
+    ],
+    [
+     546.04,
+     -344.84
+    ],
+    [
+     534.49,
+     -351.07
+    ],
+    [
+     530.1,
+     -355.58
+    ],
+    [
+     526.98,
+     -349.69
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "boss_mcgill_bed_w",
+   "type": "planting",
+   "polygon": [
+    [
+     530.5,
+     -351.79
+    ],
+    [
+     528.6,
+     -352.79
+    ],
+    [
+     525.79,
+     -347.49
+    ],
+    [
+     527.69,
+     -346.48
+    ]
+   ],
+   "mix": {
+    "boxwood": 4,
+    "shrub": 1,
+    "groundcover": 2
+   },
+   "density": 1.2
+  },
+  {
+   "id": "boss_mcgill_bed_e",
+   "type": "planting",
+   "polygon": [
+    [
+     524.49,
+     -354.97
+    ],
+    [
+     521.68,
+     -349.66
+    ],
+    [
+     523.58,
+     -348.66
+    ],
+    [
+     526.39,
+     -353.96
+    ]
+   ],
+   "mix": {
+    "boxwood": 4,
+    "shrub": 1,
+    "groundcover": 2
+   },
+   "density": 1.2
+  },
+  {
+   "id": "spirit_front_bank",
+   "type": "groundcover",
+   "polygon": [
+    [
+     644.42,
+     -290.97
+    ],
+    [
+     643.01,
+     -287.99
+    ],
+    [
+     639.76,
+     -289.49
+    ],
+    [
+     638.02,
+     -285.99
+    ],
+    [
+     653.9,
+     -276.89
+    ],
+    [
+     655.18,
+     -279.12
+    ],
+    [
+     646.85,
+     -283.77
+    ],
+    [
+     649.3,
+     -288.17
+    ]
+   ],
+   "mix": {
+    "groundcover": 4,
+    "shrub": 1,
+    "azalea": 1
+   },
+   "density": 2.0
+  },
+  {
+   "id": "spirit_porch_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     640.02,
+     -287.41
+    ],
+    [
+     640.86,
+     -288.27
+    ],
+    [
+     639.45,
+     -289.64
+    ],
+    [
+     637.53,
+     -290.53
+    ],
+    [
+     637.18,
+     -290.17
+    ]
+   ]
+  },
+  {
+   "id": "r10_walk_1",
+   "type": "concrete",
+   "polygon": [
+    [
+     609.17,
+     -318.92
+    ],
+    [
+     609.75,
+     -319.97
+    ],
+    [
+     606.69,
+     -321.67
+    ],
+    [
+     606.11,
+     -320.62
+    ]
+   ]
+  },
+  {
+   "id": "r10_walk_2",
+   "type": "concrete",
+   "polygon": [
+    [
+     615.47,
+     -330.26
+    ],
+    [
+     616.05,
+     -331.31
+    ],
+    [
+     612.89,
+     -333.07
+    ],
+    [
+     612.31,
+     -332.02
+    ]
+   ]
+  },
+  {
+   "id": "r10_front_yard",
+   "type": "groundcover",
+   "polygon": [
+    [
+     606.08,
+     -320.58
+    ],
+    [
+     606.7,
+     -321.72
+    ],
+    [
+     609.51,
+     -320.16
+    ],
+    [
+     615.18,
+     -330.36
+    ],
+    [
+     612.27,
+     -331.99
+    ],
+    [
+     612.85,
+     -333.09
+    ],
+    [
+     615.82,
+     -331.5
+    ],
+    [
+     618.65,
+     -336.6
+    ],
+    [
+     612.94,
+     -339.78
+    ],
+    [
+     600.56,
+     -316.97
+    ],
+    [
+     606.05,
+     -313.92
+    ],
+    [
+     608.88,
+     -319.02
+    ]
+   ],
+   "mix": {
+    "groundcover": 4,
+    "shrub": 2,
+    "azalea": 1,
+    "fern": 1
+   },
+   "density": 2.0
+  },
+  {
+   "id": "r28_walk_1",
+   "type": "concrete",
+   "polygon": [
+    [
+     622.32,
+     -342.58
+    ],
+    [
+     622.9,
+     -343.63
+    ],
+    [
+     619.94,
+     -345.27
+    ],
+    [
+     619.36,
+     -344.22
+    ]
+   ]
+  },
+  {
+   "id": "r28_walk_2",
+   "type": "concrete",
+   "polygon": [
+    [
+     628.51,
+     -353.72
+    ],
+    [
+     629.09,
+     -354.77
+    ],
+    [
+     626.04,
+     -356.47
+    ],
+    [
+     625.46,
+     -355.42
+    ]
+   ]
+  },
+  {
+   "id": "r28_front_yard",
+   "type": "groundcover",
+   "polygon": [
+    [
+     619.33,
+     -344.18
+    ],
+    [
+     619.95,
+     -345.32
+    ],
+    [
+     622.66,
+     -343.82
+    ],
+    [
+     628.22,
+     -353.82
+    ],
+    [
+     625.42,
+     -355.39
+    ],
+    [
+     626.01,
+     -356.51
+    ],
+    [
+     628.85,
+     -354.96
+    ],
+    [
+     630.46,
+     -357.84
+    ],
+    [
+     633.32,
+     -356.25
+    ],
+    [
+     626.01,
+     -363.09
+    ],
+    [
+     613.85,
+     -340.67
+    ],
+    [
+     619.25,
+     -337.67
+    ],
+    [
+     622.03,
+     -342.68
+    ]
+   ],
+   "mix": {
+    "groundcover": 4,
+    "shrub": 2,
+    "azalea": 1,
+    "fern": 1
+   },
+   "density": 2.0
+  },
+  {
+   "id": "r11_walk_1",
+   "type": "concrete",
+   "polygon": [
+    [
+     615.03,
+     -317.11
+    ],
+    [
+     614.44,
+     -316.06
+    ],
+    [
+     618.24,
+     -313.95
+    ],
+    [
+     618.82,
+     -315.0
+    ]
+   ]
+  },
+  {
+   "id": "r11_walk_2",
+   "type": "concrete",
+   "polygon": [
+    [
+     621.36,
+     -328.51
+    ],
+    [
+     620.78,
+     -327.46
+    ],
+    [
+     624.49,
+     -325.4
+    ],
+    [
+     625.07,
+     -326.45
+    ]
+   ]
+  },
+  {
+   "id": "r11_front_yard",
+   "type": "groundcover",
+   "polygon": [
+    [
+     625.09,
+     -326.49
+    ],
+    [
+     624.48,
+     -325.35
+    ],
+    [
+     621.02,
+     -327.27
+    ],
+    [
+     615.31,
+     -317.01
+    ],
+    [
+     618.86,
+     -315.03
+    ],
+    [
+     618.28,
+     -313.93
+    ],
+    [
+     614.68,
+     -315.87
+    ],
+    [
+     611.83,
+     -310.74
+    ],
+    [
+     618.16,
+     -307.22
+    ],
+    [
+     630.68,
+     -330.11
+    ],
+    [
+     624.5,
+     -333.55
+    ],
+    [
+     621.65,
+     -328.41
+    ]
+   ],
+   "mix": {
+    "groundcover": 4,
+    "shrub": 2,
+    "azalea": 1,
+    "fern": 1
+   },
+   "density": 2.0
+  },
+  {
+   "id": "tech_house_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     634.86,
+     -352.54
+    ],
+    [
+     634.34,
+     -351.46
+    ],
+    [
+     640.04,
+     -348.66
+    ],
+    [
+     640.56,
+     -349.74
+    ]
+   ]
+  },
+  {
+   "id": "gladstone99_patio",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     668.46,
+     -375.64
+    ],
+    [
+     658.19,
+     -381.29
+    ],
+    [
+     656.48,
+     -378.19
+    ],
+    [
+     666.75,
+     -372.53
+    ]
+   ],
+   "pattern": "herringbone",
+   "unit": [
+    0.2,
+    0.1
+   ]
+  },
+  {
+   "id": "gladstone99_ivy",
+   "type": "groundcover",
+   "polygon": [
+    [
+     672.33,
+     -378.53
+    ],
+    [
+     656.81,
+     -387.07
+    ],
+    [
+     654.68,
+     -383.22
+    ],
+    [
+     670.21,
+     -374.67
+    ]
+   ],
+   "mix": {
+    "groundcover": 6,
+    "shrub": 1
+   },
+   "density": 3.0
+  },
+  {
+   "id": "mm_plaza_court",
+   "type": "concrete",
+   "polygon": [
+    [
+     578.57,
+     -347.8
+    ],
+    [
+     590.0,
+     -369.0
+    ],
+    [
+     582.27,
+     -368.03
+    ],
+    [
+     568.88,
+     -375.5
+    ],
+    [
+     563.7,
+     -376.3
+    ],
+    [
+     551.0,
+     -353.0
+    ],
+    [
+     555.3,
+     -354.9
+    ],
+    [
+     568.36,
+     -347.9
+    ]
+   ],
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "colour": "#b9b6ae"
+  }
+ ],
+ "lines": [
+  {
+   "id": "donner_w_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     414.7,
+     -366.96
+    ],
+    [
+     445.3,
+     -350.06
+    ]
+   ],
+   "height": 1.4,
+   "width": 0.35,
+   "material": "concrete"
+  },
+  {
+   "id": "donner_w_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     415.49,
+     -368.4
+    ],
+    [
+     446.09,
+     -351.5
+    ]
+   ],
+   "height": 1.5,
+   "width": 1.8
+  },
+  {
+   "id": "donner_e_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     462.85,
+     -353.18
+    ],
+    [
+     494.75,
+     -335.58
+    ]
+   ],
+   "height": 1.6,
+   "width": 1.8
+  },
+  {
+   "id": "boss_mcgill_wall_w",
+   "type": "retaining_wall",
+   "path": [
+    [
+     521.6,
+     -358.2
+    ],
+    [
+     527.0,
+     -355.2
+    ]
+   ],
+   "height": 1.2,
+   "width": 0.45,
+   "material": "stone"
+  },
+  {
+   "id": "boss_mcgill_wall_e",
+   "type": "retaining_wall",
+   "path": [
+    [
+     531.2,
+     -352.9
+    ],
+    [
+     534.4,
+     -351.2
+    ]
+   ],
+   "height": 1.2,
+   "width": 0.45,
+   "material": "stone"
+  },
+  {
+   "id": "boss_mcgill_shrubs_w",
+   "type": "hedge",
+   "path": [
+    [
+     521.9,
+     -358.9
+    ],
+    [
+     526.9,
+     -356.1
+    ]
+   ],
+   "height": 0.7,
+   "width": 0.7
+  },
+  {
+   "id": "boss_mcgill_shrubs_e",
+   "type": "hedge",
+   "path": [
+    [
+     531.5,
+     -353.6
+    ],
+    [
+     534.6,
+     -351.9
+    ]
+   ],
+   "height": 0.7,
+   "width": 0.7
+  }
+ ],
+ "steps": [
+  {
+   "id": "spirit_stair",
+   "bottom": [
+    [
+     638.66,
+     -285.63
+    ],
+    [
+     637.54,
+     -286.27
+    ]
+   ],
+   "top": [
+    [
+     640.15,
+     -288.23
+    ],
+    [
+     639.03,
+     -288.88
+    ]
+   ],
+   "risers": 10,
+   "handrails": "right",
+   "material": "concrete",
+   "note": "Street View Nov 2024: concrete stair with a pipe rail up the planted bank W of the porch"
+  },
+  {
+   "id": "r10_porch_steps_1",
+   "bottom": [
+    [
+     606.79,
+     -321.84
+    ],
+    [
+     606.01,
+     -320.45
+    ]
+   ],
+   "top": [
+    [
+     605.91,
+     -322.33
+    ],
+    [
+     605.13,
+     -320.93
+    ]
+   ],
+   "risers": 4,
+   "material": "concrete"
+  },
+  {
+   "id": "r10_porch_steps_2",
+   "bottom": [
+    [
+     612.99,
+     -333.24
+    ],
+    [
+     612.21,
+     -331.85
+    ]
+   ],
+   "top": [
+    [
+     612.11,
+     -333.73
+    ],
+    [
+     611.33,
+     -332.33
+    ]
+   ],
+   "risers": 4,
+   "material": "concrete"
+  },
+  {
+   "id": "r28_porch_steps_1",
+   "bottom": [
+    [
+     620.04,
+     -345.44
+    ],
+    [
+     619.26,
+     -344.05
+    ]
+   ],
+   "top": [
+    [
+     619.16,
+     -345.93
+    ],
+    [
+     618.38,
+     -344.53
+    ]
+   ],
+   "risers": 4,
+   "material": "concrete"
+  },
+  {
+   "id": "r28_porch_steps_2",
+   "bottom": [
+    [
+     626.14,
+     -356.64
+    ],
+    [
+     625.36,
+     -355.25
+    ]
+   ],
+   "top": [
+    [
+     625.26,
+     -357.13
+    ],
+    [
+     624.48,
+     -355.73
+    ]
+   ],
+   "risers": 4,
+   "material": "concrete"
+  },
+  {
+   "id": "r11_porch_steps_1",
+   "bottom": [
+    [
+     618.14,
+     -313.78
+    ],
+    [
+     618.92,
+     -315.18
+    ]
+   ],
+   "top": [
+    [
+     619.01,
+     -313.29
+    ],
+    [
+     619.79,
+     -314.69
+    ]
+   ],
+   "risers": 4,
+   "material": "concrete"
+  },
+  {
+   "id": "r11_porch_steps_2",
+   "bottom": [
+    [
+     624.39,
+     -325.23
+    ],
+    [
+     625.17,
+     -326.63
+    ]
+   ],
+   "top": [
+    [
+     625.26,
+     -324.74
+    ],
+    [
+     626.04,
+     -326.14
+    ]
+   ],
+   "risers": 4,
+   "material": "concrete"
+  }
+ ],
+ "ramps": [],
+ "markings": [],
+ "crosswalks": [],
+ "parking": [],
+ "objects": [
+  {
+   "id": "mm_pole_1",
+   "type": "utility_pole",
+   "x": 472.0,
+   "y": -377.8,
+   "heading": 150,
+   "height": 11.0,
+   "note": "lidar 11.7 m column at the kerb (was tree t1698); Street View: wooden pole with a no-parking sign"
+  },
+  {
+   "id": "mm_pole_2",
+   "type": "utility_pole",
+   "x": 501.0,
+   "y": -361.0,
+   "heading": 150,
+   "height": 11.0,
+   "note": "lidar 14 m column at the kerb (was tree t1741)"
+  },
+  {
+   "id": "mm_pole_3",
+   "type": "utility_pole",
+   "x": 569.6,
+   "y": -324.0,
+   "heading": 150,
+   "height": 11.0,
+   "note": "Street View: a pair of wooden poles at the kerb in front of Disability Resources (was tree t1837)"
+  },
+  {
+   "id": "mm_pole_4",
+   "type": "utility_pole",
+   "x": 571.0,
+   "y": -323.3,
+   "heading": 150,
+   "height": 11.0,
+   "note": "the second pole of the pair"
+  },
+  {
+   "id": "mm_pole_5",
+   "type": "utility_pole",
+   "x": 599.3,
+   "y": -307.4,
+   "heading": 150,
+   "height": 11.0,
+   "note": "lidar 11.8 m column at the Roselawn Terrace corner (was tree t1881)"
+  },
+  {
+   "id": "mm_pole_6",
+   "type": "utility_pole",
+   "x": 642.0,
+   "y": -283.0,
+   "heading": 150,
+   "height": 11.0,
+   "note": "lidar 13 m column in front of Spirit House (was tree t4446)"
+  },
+  {
+   "id": "mm_pole_7",
+   "type": "utility_pole",
+   "x": 660.0,
+   "y": -273.0,
+   "heading": 150,
+   "height": 11.0,
+   "note": "lidar column at the Woodlawn corner (was tree t4450); Street View: wooden pole with the ped signal"
+  },
+  {
+   "id": "mm_pole_8",
+   "type": "utility_pole",
+   "x": 448.0,
+   "y": -392.0,
+   "heading": 150,
+   "height": 11.0,
+   "note": "lidar 11.7 m column on the W corner of Skibo Dr (was tree t1657)"
+  },
+  {
+   "id": "dr_bike_rack",
+   "type": "bike_rack",
+   "x": 578.32,
+   "y": -322.06,
+   "heading": 150.2,
+   "count": 5
+  },
+  {
+   "id": "dr_planter_1",
+   "type": "planter_round",
+   "x": 584.47,
+   "y": -319.23,
+   "size": [
+    0.8,
+    0.8,
+    0.7
+   ]
+  },
+  {
+   "id": "dr_planter_2",
+   "type": "planter_round",
+   "x": 593.1,
+   "y": -314.28,
+   "size": [
+    0.8,
+    0.8,
+    0.7
+   ]
+  },
+  {
+   "id": "donner_n_lamp_1",
+   "type": "lamp",
+   "x": 415.2,
+   "y": -294.1
+  },
+  {
+   "id": "donner_n_lamp_2",
+   "type": "lamp",
+   "x": 453.9,
+   "y": -311.4
+  },
+  {
+   "id": "donner_n_lamp_3",
+   "type": "lamp",
+   "x": 499.6,
+   "y": -303.1
+  },
+  {
+   "id": "skibo_stop",
+   "type": "stop_sign",
+   "x": 455.6,
+   "y": -391.9,
+   "heading": 136
+  },
+  {
+   "id": "forbes_mm_signal_sw",
+   "type": "traffic_signal",
+   "x": 671.0,
+   "y": -271.0,
+   "heading": 54,
+   "length": 9.0,
+   "note": "mast arm across Forbes with the \"Margaret Morrison\" blade (Street View); pole = lidar 13 m column (was tree t4451)"
+  },
+  {
+   "id": "forbes_mm_signal_e",
+   "type": "traffic_signal",
+   "x": 684.0,
+   "y": -264.0,
+   "heading": 234,
+   "length": 9.0,
+   "note": "E side of Forbes, lidar 6 m column (was tree t4453); arm direction assumed"
+  },
+  {
+   "id": "forbes_mm_ped_1",
+   "type": "ped_signal",
+   "x": 662.4,
+   "y": -268.3,
+   "heading": 330
+  },
+  {
+   "id": "forbes_mm_ped_2",
+   "type": "ped_signal",
+   "x": 668.4,
+   "y": -270.0,
+   "heading": 50
+  },
+  {
+   "id": "forbes_mm_ped_3",
+   "type": "ped_signal",
+   "x": 659.6,
+   "y": -257.4,
+   "heading": 150
+  },
+  {
+   "id": "forbes_mm_ped_4",
+   "type": "ped_signal",
+   "x": 679.0,
+   "y": -263.0,
+   "heading": 230
+  },
+  {
+   "id": "forbes_mm_cabinet",
+   "type": "electrical_box",
+   "x": 657.6,
+   "y": -258.6,
+   "heading": 150,
+   "size": [
+    1.0,
+    0.6,
+    1.5
+   ],
+   "note": "grey signal cabinet on the N corner by the soccer field (Street View)"
+  },
+  {
+   "id": "forbes_bike_lane_sign",
+   "type": "sign",
+   "x": 663.0,
+   "y": -271.6,
+   "heading": 144,
+   "text": "^^BIKE\n^^LANE",
+   "colour": "#f2f2f2",
+   "note": "BIKE LANE sign on the SW corner pole (Street View)"
+  },
+  {
+   "id": "forbes_w_pole_1",
+   "type": "utility_pole",
+   "x": 683.0,
+   "y": -288.0,
+   "heading": 54,
+   "height": 11.5,
+   "note": "lidar 11.6-11.9 m poles; Street View: wooden poles carrying cobra-head street lights"
+  },
+  {
+   "id": "forbes_w_pole_2",
+   "type": "utility_pole",
+   "x": 707.1,
+   "y": -321.2,
+   "heading": 54,
+   "height": 11.5,
+   "note": "lidar 11.6-11.9 m poles; Street View: wooden poles carrying cobra-head street lights"
+  },
+  {
+   "id": "forbes_e_pole_n",
+   "type": "utility_pole",
+   "x": 640.7,
+   "y": -227.5,
+   "heading": 234,
+   "height": 10.4,
+   "note": "lidar pole"
+  },
+  {
+   "id": "techview_pole_1",
+   "type": "utility_pole",
+   "x": 668.4,
+   "y": -176.7,
+   "height": 10.0,
+   "note": "lidar pole; Street View Sep 2022 (no-parking sign)"
+  },
+  {
+   "id": "techview_pole_2",
+   "type": "utility_pole",
+   "x": 658.0,
+   "y": -158.1,
+   "height": 10.0,
+   "note": "lidar pole; Street View Sep 2022 (no-parking sign)"
+  },
+  {
+   "id": "boss_mcgill_id_sign",
+   "type": "sign",
+   "x": 522.4,
+   "y": -350.4,
+   "heading": 330,
+   "colour": "#a6192e",
+   "height": 1.8,
+   "note": "red CMU panel W of the stair foot (Street View Nov 2024); wording not legible"
+  }
+ ],
+ "ground_text": [],
+ "trees": {
+  "remove": [
+   "t1698",
+   "t1741",
+   "t1837",
+   "t1881",
+   "t4446",
+   "t4450",
+   "t4443",
+   "t4451",
+   "t4453",
+   "t1657"
+  ],
+  "edit": [
+   {
+    "id": "t1738",
+    "kind": "ornamental",
+    "species": "japanese maple",
+    "form": "spreading"
+   }
+  ],
+  "add": []
+ },
+ "streets": {
+  "split": [
+   {
+    "name": "Margaret Morrison Street",
+    "at": [
+     402.07,
+     -379.5
+    ]
+   }
+  ],
+  "roads": [
+   {
+    "name": "Margaret Morrison Street",
+    "near": [
+     560.0,
+     -322.0
+    ],
+    "radius": 5,
+    "width": 10.6,
+    "shift": [
+     0.1,
+     -0.8
+    ],
+    "centre": "double",
+    "markings": true,
+    "note": "x 402..670: 2024 lidar gutter-to-gutter 10.4-10.8 m (gutter dips at -6.0 / +4.6 m about the OSM line from Skibo Dr to Forbes Ave), crown 0.5-1 m S of it; Street View Nov 2024: two travel lanes with a solid double yellow line, unmarked parallel parking along both kerbs"
+   },
+   {
+    "name": "Skibo Drive",
+    "near": [
+     508.0,
+     -410.6
+    ],
+    "radius": 5,
+    "width": 6.0,
+    "note": "2024 lidar: flat 25.5 carriageway about 6 m wide between the Scobell / Welch banks (OSM default 8.5)"
+   },
+   {
+    "name": "Roselawn Terrace",
+    "near": [
+     618.0,
+     -327.0
+    ],
+    "radius": 5,
+    "width": 6.0,
+    "shift": [
+     -0.44,
+     -0.24
+    ],
+    "note": "2024 lidar sections at 25 / 75 % of the street: dished 5.5-6 m carriageway, low line 1 m W of the OSM line"
+   }
+  ]
+ }
+}
