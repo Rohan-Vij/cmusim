@@ -2831,6 +2831,21 @@
    "id": "t4074",
    "r": 5.5,
    "note": "hero clash with heinz_memorial_chapel (auto --fix): crown-deep: solid geometry 4.7 m into the 11.4 m crown (nearest 6.7 m from the trunk, at 5-9 m); crown shrunk"
+  },
+  {
+   "id": "t4209",
+   "remove": true,
+   "note": "hero clash with webster_hall_garage (auto --fix): trunk-covered: hero geometry 2.9 m above the trunk base, tree 12.5 m tall; trunk-in-wall: solid geometry within the 0.50 m trunk radius below the fork; crown-deep: solid geometry 3.2 m into the 7.5 m crown (nearest 4.3 m from the trunk, at 3-12 m)"
+  },
+  {
+   "id": "t4212",
+   "r": 4.2,
+   "note": "hero clash with webster_hall_garage (auto --fix): crown-graze: solid geometry 1.0 m into the 6.3 m crown (nearest 5.2 m from the trunk, at 4-14 m); crown shrunk"
+  },
+  {
+   "id": "t4216",
+   "r": 2.7,
+   "note": "hero clash with webster_hall_garage (auto --fix): crown-graze: solid geometry 1.3 m into the 4.8 m crown (nearest 3.6 m from the trunk, at 4-11 m); crown shrunk"
   }
  ]
 }

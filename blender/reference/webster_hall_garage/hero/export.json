@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\webster_hall_garage.raw.glb",
+ "objects": 45,
+ "triangles": 13196,
+ "materials": 21,
+ "proxies": {
+  "SHADOW_WEBSTER_HALL_GARAGE": {
+   "name": "SHADOW_WEBSTER_HALL_GARAGE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 30,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 490,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 490,
+   "ok": true
+  },
+  "COLLIDER_WEBSTER_HALL_GARAGE": {
+   "name": "COLLIDER_WEBSTER_HALL_GARAGE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 45,
+   "usedObjects": 45,
+   "boxedObjects": 0,
+   "parts": 584,
+   "reliefParts": 375,
+   "droppedFaces": 1763,
+   "trisAfterRelief": 9277,
+   "smallObjects": "relief-dropped",
+   "planarTris": 9277,
+   "tris": 9277,
+   "ok": true
+  }
+ },
+ "kb": 1572.5,
+ "ok": true,
+ "slug": "webster_hall_garage",
+ "command": "export"
+}

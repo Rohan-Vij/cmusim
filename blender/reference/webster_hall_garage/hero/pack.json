@@ -1,0 +1,117 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\webster_hall_garage.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\webster_hall_garage.glb",
+ "inputKb": 1572.5,
+ "kb": 437.6,
+ "meshes": 8,
+ "primitives": 19,
+ "tris": 13136,
+ "materials": 19,
+ "materialNames": [
+  "MAT_BrickTan",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_CreamBrick",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Louvre",
+  "MAT_MetalPanelDark",
+  "MAT_MetalRoof",
+  "MAT_ParkingDeckGrey",
+  "MAT_RailSteel",
+  "MAT_RoofBrownCoat",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneDark",
+  "MAT_SafetyYellow",
+  "MAT_SteelDark",
+  "MAT_Stucco",
+  "MAT_Void",
+  "MAT_WhiteMetal"
+ ],
+ "input_": {
+  "nodes": 40,
+  "meshes": 40,
+  "primitives": 88,
+  "tris": 13136,
+  "materials": 19
+ },
+ "proxies": {
+  "COLLIDER_WEBSTER_HALL_GARAGE": {
+   "role": "collider",
+   "tris": 9277,
+   "primitives": 1
+  },
+  "SHADOW_WEBSTER_HALL_GARAGE": {
+   "role": "shadow",
+   "tris": 490,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "WEBSTER HALL • PARKING GARAGE •"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "PERMIT PARKING ONLY"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "LEASES\nONLY"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "(clearance bar: illegible in Street View)"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "(blue monthly-parking / leases plate, too small to read)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 230
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 13136,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 19,
+   "was": 19,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 13136,
+   "was": 13136,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WEBSTER_HALL_GARAGE",
+   "value": 490,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WEBSTER_HALL_GARAGE",
+   "value": 9277,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,50 @@
+{
+  "slug": "webster_hall_garage",
+  "osm": "way/103686985",
+  "name": "Webster Hall Parking Garage",
+  "model": "models/webster_hall_garage.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.45
+  },
+  "viewpoints": [
+    {
+      "name": "bellefield-front",
+      "x": -573.9,
+      "y": 267.0,
+      "heading": 68,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "bellefield-lobby",
+      "x": -574.3,
+      "y": 278.7,
+      "heading": 85,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "dithridge-door",
+      "x": -467.0,
+      "y": 285.8,
+      "heading": 271,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8968,
+    "roofMedian": 0.04,
+    "tris": 13136,
+    "calls": 19,
+    "kb": 437.6,
+    "iouWaiver": "street trees on N Bellefield Ave / N Dithridge St and the sheds and tree in the yard north of the block fill verify's 6 m ring (243 of 256 lidar-only cells are more than 2 m outside the outline; the 13 near cells are Dithridge street-tree crowns and the north yard; 0 model-only cells); excluding them iou_lidar_tolerant ≈ 0.994"
+  },
+  "sources": [
+    "OpenStreetMap way/103686985 (building=parking, parking=multi-storey, building:levels=6)",
+    "USGS 3DEP lidar (2024)"
+  ],
+  "note": "Webster Hall Parking Garage, between N Bellefield Ave (135 N Bellefield Ave, the 'Bellefield Professional Building' block over open parking levels) and N Dithridge St (open deck with the roll-up vehicle door), behind Webster Hall. Not CMU. The deck's south face sits 0.05 m inside Webster Hall's rear-block north face and its alley roof continues webster_hall's at 12.75. The unmapped red-brick apartment north of the deck and the tower north of the block are outside the map's north edge (y 280) and not modelled. Signs SIGN_1/SIGN_2 are dark brown letters on cream (data/signs.json hand-off in NOTES.md)."
+}
