@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\park_mansions.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\park_mansions.glb",
+ "inputKb": 2615.3,
+ "kb": 742,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 24221,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickBrown",
+  "MAT_CopperRoof",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 36,
+  "meshes": 36,
+  "primitives": 98,
+  "tris": 24221,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_PARK_MANSIONS": {
+   "role": "collider",
+   "tris": 14908,
+   "primitives": 1
+  },
+  "SHADOW_PARK_MANSIONS": {
+   "role": "shadow",
+   "tris": 604,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 8,
+  "punched": 826
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 24221,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 24221,
+   "was": 24221,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_PARK_MANSIONS",
+   "value": 604,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_PARK_MANSIONS",
+   "value": 14908,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

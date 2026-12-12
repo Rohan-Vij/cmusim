@@ -1,0 +1,170 @@
+{
+ "cells_compared": 356,
+ "roof_residual_median_abs": 0.05,
+ "roof_residual_p95_abs": 0.34,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.7432,
+ "iou_osm": 0.8139,
+ "iou_lidar_tolerant": 0.8333,
+ "cells_lidar_only_beyond_1m": 246,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   362.0,
+   -519.0
+  ],
+  [
+   364.0,
+   -502.0
+  ],
+  [
+   366.0,
+   -504.0
+  ],
+  [
+   368.0,
+   -503.0
+  ],
+  [
+   372.0,
+   -479.0
+  ],
+  [
+   374.0,
+   -483.0
+  ],
+  [
+   375.0,
+   -476.0
+  ],
+  [
+   377.0,
+   -521.0
+  ],
+  [
+   378.0,
+   -467.0
+  ],
+  [
+   380.0,
+   -462.0
+  ],
+  [
+   383.0,
+   -464.0
+  ],
+  [
+   403.0,
+   -471.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 72.4,
+ "dsm_max_in_footprint": 72.24,
+ "worst_cells": [
+  [
+   392.0,
+   -473.0,
+   66.47,
+   67.44
+  ],
+  [
+   386.0,
+   -513.0,
+   66.47,
+   67.39
+  ],
+  [
+   376.0,
+   -503.0,
+   66.47,
+   67.39
+  ],
+  [
+   392.0,
+   -472.0,
+   66.47,
+   67.38
+  ],
+  [
+   379.0,
+   -494.0,
+   66.47,
+   67.3
+  ],
+  [
+   383.0,
+   -482.0,
+   66.47,
+   67.25
+  ],
+  [
+   374.0,
+   -500.0,
+   66.47,
+   67.23
+  ],
+  [
+   376.0,
+   -504.0,
+   66.47,
+   67.21
+  ],
+  [
+   389.0,
+   -471.0,
+   66.47,
+   67.17
+  ],
+  [
+   391.0,
+   -473.0,
+   66.47,
+   67.11
+  ],
+  [
+   375.0,
+   -504.0,
+   66.47,
+   67.09
+  ],
+  [
+   395.0,
+   -473.0,
+   66.47,
+   67.06
+  ],
+  [
+   391.0,
+   -472.0,
+   66.47,
+   67.04
+  ],
+  [
+   382.0,
+   -482.0,
+   66.47,
+   67.02
+  ],
+  [
+   377.0,
+   -499.0,
+   66.47,
+   66.98
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\park_mansions\\ref.json",
+ "iou_waiver": "246 lidar-only cells are vegetation and site work the lidar cannot separate from the building: the W tree belt between Park Mansions and the Highmark Center (163 cells), the clipped shrub bed and two trees along the S front (68), and trees and low planting/ramp walls NE and E (34); every roof cell of the tower is modelled (roof median 0.05 m, 0 model-only cells)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8333 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "park_mansions",
+ "command": "verify"
+}

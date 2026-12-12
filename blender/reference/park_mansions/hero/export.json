@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\park_mansions.raw.glb",
+ "objects": 36,
+ "triangles": 24221,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_PARK_MANSIONS": {
+   "name": "SHADOW_PARK_MANSIONS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 604,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 604,
+   "ok": true
+  },
+  "COLLIDER_PARK_MANSIONS": {
+   "name": "COLLIDER_PARK_MANSIONS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 36,
+   "usedObjects": 36,
+   "boxedObjects": 0,
+   "parts": 2525,
+   "reliefParts": 1292,
+   "droppedFaces": 4443,
+   "trisAfterRelief": 14908,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14908,
+   "tris": 14908,
+   "ok": true
+  }
+ },
+ "kb": 2615.3,
+ "ok": true,
+ "slug": "park_mansions",
+ "command": "export"
+}

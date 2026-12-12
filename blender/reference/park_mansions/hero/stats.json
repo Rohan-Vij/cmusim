@@ -1,0 +1,97 @@
+{
+ "slug": "park_mansions",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\park_mansions.blend",
+ "collection": "PARK_MANSIONS",
+ "children": [
+  "PARK_MANSIONS_MASSING",
+  "PARK_MANSIONS_FACADE_W",
+  "PARK_MANSIONS_WINDOW_DETAIL",
+  "PARK_MANSIONS_RAIL_DETAIL",
+  "PARK_MANSIONS_FACADE_ENTRANCE",
+  "PARK_MANSIONS_ENTRANCE_DETAIL",
+  "PARK_MANSIONS_FACADE_N",
+  "PARK_MANSIONS_ROOFS_DETAIL",
+  "PARK_MANSIONS_ROOFS",
+  "PARK_MANSIONS_FACADE_TOWER"
+ ],
+ "objects": 36,
+ "meshObjects": 36,
+ "triangles": 24221,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickBrown",
+  "MAT_CopperRoof",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_PARK_MANSIONS": {
+   "name": "SHADOW_PARK_MANSIONS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 604,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 604,
+   "ok": true
+  },
+  "COLLIDER_PARK_MANSIONS": {
+   "name": "COLLIDER_PARK_MANSIONS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 36,
+   "usedObjects": 36,
+   "boxedObjects": 0,
+   "parts": 2525,
+   "reliefParts": 1292,
+   "droppedFaces": 4443,
+   "trisAfterRelief": 14908,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14908,
+   "tris": 14908,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 24221,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PARK_MANSIONS_MASSING",
+   "ok": true
+  },
+  "SHADOW_PARK_MANSIONS": {
+   "value": 604,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PARK_MANSIONS": {
+   "value": 14908,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
