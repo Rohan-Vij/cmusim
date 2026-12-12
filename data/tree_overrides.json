@@ -3081,6 +3081,266 @@
    "id": "t5408",
    "remove": true,
    "note": "hero clash with fms_building (auto --fix): crown-deep: solid geometry 1.1 m into the 1.3 m crown (nearest 0.2 m from the trunk, at 4-15 m)"
+  },
+  {
+   "id": "t1323",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with park_mansions: trunk-in-wall, crown-deep (1.1 m into the 1.3 m crown, nearest 0.2 m, at 7-29 m). Not a tree: 92% of its 424 crown returns lie on the model (17% multi-return); its 29.5 m top is the roof (31.4 m over the trunk) and the 35 off-model returns are a low shrub layer (HAG ~6). Removed"
+  },
+  {
+   "id": "t1337",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with park_mansions: crown-deep (1.3 m into the 1.8 m crown, nearest 0.5 m, at 8-32 m). Not a tree: 82% of its 442 crown returns lie on the model (24% multi-return); its 32 m top is the roof, and the 80 off-model returns are low (HAG 3-6), shrubs at the wall foot. Removed"
+  },
+  {
+   "id": "t1389",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with park_mansions: trunk-covered, trunk-in-wall, crown-deep (2.8 m into the 2.8 m crown, nearest 0.0 m, at 3-13 m). Not a tree: the trunk stands under the model (10 m of building over it) and all 274 crown returns but one lie on the model (18% multi-return). Removed"
+  },
+  {
+   "id": "t1400",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with park_mansions: trunk-covered, crown-deep (3.9 m into the 3.9 m crown, nearest 0.0 m, at 1-4 m). Not a tree: the trunk is under the model (a roof 5 m over it) and all 36 returns lie on that roof (HAG 2.2-4.4). Removed"
+  },
+  {
+   "id": "t5064",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with pittsburgh_athletic_association: crown-deep (2.5 m into the 2.8 m crown, nearest 0.3 m, at 7-29 m). Not a tree: its 29 m top is the cornice (28.2 m over the trunk); 62% of the 535 returns lie on the model and the rest are low multi-return (24%) wall returns at HAG 19-29 along the facade relief, no crown. Removed"
+  },
+  {
+   "id": "t1292",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with pittsburgh_golf_club: trunk-inside, crown-deep (3.2 m into the 3.2 m crown, nearest 0.1 m, at 1-4 m). Not a tree: 96% of its 392 crown returns lie on the model (3% multi-return), the trunk under / inside it (model top 3.5 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4899",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-inside, trunk-in-wall, crown-deep (1.3 m into the 1.3 m crown, nearest 0.1 m, at 7-28 m). Not a tree: 100% of its 326 crown returns lie on the model (25% multi-return), the trunk under / inside it (model top 28.2 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4900",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-inside, crown-deep (1.3 m into the 1.3 m crown, nearest 0.0 m, at 7-29 m). Not a tree: 100% of its 60 crown returns lie on the model (55% multi-return), the trunk under / inside it (model top 28.5 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4901",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: crown-deep (1.6 m into the 2.6 m crown, nearest 1.0 m, at 8-28 m). Not a tree: 100% of its 400 crown returns lie on the model (12% multi-return), no crown off it. Removed"
+  },
+  {
+   "id": "t4903",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-covered, trunk-in-wall, crown-deep (3.1 m into the 3.1 m crown, nearest 0.0 m, at 7-28 m). Not a tree: 96% of its 707 crown returns lie on the model (18% multi-return), the trunk under / inside it (model top 28.2 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4905",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-inside, crown-deep (2.2 m into the 2.2 m crown, nearest 0.0 m, at 8-28 m). Not a tree: 99% of its 380 crown returns lie on the model (9% multi-return), the trunk under / inside it (model top 28.2 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4909",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-in-wall, crown-deep (3.1 m into the 3.1 m crown, nearest 0.0 m, at 7-28 m). Not a tree: 96% of its 677 crown returns lie on the model (15% multi-return), the trunk under / inside it (model top 28.2 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4912",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-in-wall, crown-deep (1.2 m into the 1.3 m crown, nearest 0.1 m, at 7-27 m). Not a tree: 100% of its 109 crown returns lie on the model (39% multi-return), the trunk under / inside it (model top 26.9 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4914",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-covered, crown-deep (3.3 m into the 3.4 m crown, nearest 0.1 m, at 7-28 m). Not a tree: 99% of its 830 crown returns lie on the model (9% multi-return), the trunk under / inside it (model top 28.2 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4918",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-in-wall, crown-deep (1.2 m into the 1.3 m crown, nearest 0.2 m, at 7-27 m). Not a tree: 100% of its 134 crown returns lie on the model (30% multi-return), the trunk under / inside it (model top 26.9 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4932",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-inside, trunk-in-wall, crown-deep (1.2 m into the 1.3 m crown, nearest 0.1 m, at 5-21 m). Not a tree: 100% of its 79 crown returns lie on the model (59% multi-return), the trunk under / inside it (model top 21.9 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4933",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: trunk-inside, crown-deep (3.3 m into the 3.4 m crown, nearest 0.1 m, at 9-9 m). Not a tree: trunk inside the modelled volume (roof 9.1 m over it); 84% of the 443 returns lie on the model and the 69 off-model ones are a flat layer at HAG ~10 just over the roof (42% multi, roof-edge equipment), no crown. Removed"
+  },
+  {
+   "id": "t3983",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with st_nicholas_cathedral: trunk-inside, trunk-in-wall, crown-deep (1.6 m into the 1.6 m crown, nearest 0.0 m, at 3-12 m). Not a tree: trunk inside the modelled volume (13 collider faces over it); 48% of the 322 returns lie on the model and the rest are low multi-return (19%) returns along the Forbes wall (fire-escape / wall relief), no crown. Removed"
+  },
+  {
+   "id": "t3989",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with st_nicholas_cathedral: trunk-inside, trunk-in-wall, crown-deep (3.1 m into the 3.1 m crown, nearest 0.1 m, at 3-10 m). Not a tree: 99% of its 369 crown returns lie on the model (13% multi-return), the trunk under / inside it (model top 10.4 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4990",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-inside, crown-deep (1.2 m into the 1.3 m crown, nearest 0.1 m, at 2-10 m). Not a tree: 95% of its 168 crown returns lie on the model (13% multi-return), the trunk under / inside it (model top 3.1 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t4994",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-covered, crown-deep (1.4 m into the 1.5 m crown, nearest 0.1 m, at 4-4 m). Not a tree: the trunk stands under the Forbes entrance stone canopy (3.6 m over it); the 34 off-model returns are a flat layer at HAG ~5 (29% multi-return), the canopy edge. Removed"
+  },
+  {
+   "id": "t4999",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-inside, crown-deep (2.6 m into the 2.7 m crown, nearest 0.1 m, at 1-5 m). Not a tree: 94% of its 108 crown returns lie on the model (14% multi-return), the trunk under / inside it (model top 5.0 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t5005",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-inside, trunk-in-wall, crown-deep (4.5 m into the 4.5 m crown, nearest 0.0 m, at 1-4 m). Not a tree: 99% of its 650 crown returns lie on the model (6% multi-return), the trunk under / inside it (model top 4.1 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t5009",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-inside, trunk-in-wall, crown-deep (3.1 m into the 3.1 m crown, nearest 0.1 m, at 10-39 m). Not a tree: 88% of its 930 crown returns lie on the model (23% multi-return), the trunk under / inside it (model top 39.0 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t5011",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-inside, trunk-in-wall, crown-deep (2.0 m into the 2.0 m crown, nearest 0.0 m, at 1-4 m). Not a tree: 100% of its 152 crown returns lie on the model (3% multi-return), the trunk under / inside it (model top 4.1 m over the trunk), no crown off it. Removed"
+  },
+  {
+   "id": "t5389",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-inside, crown-deep (3.9 m into the 3.9 m crown, nearest 0.0 m, at 1-3 m). Not a tree: trunk inside the lidar-derived service-court roof against Bruce Hall (HAG 3.2); all 322 returns lie on that roof plane (HAG 2.6-3.5, 99% multi-return: the 'roof' may be planting, see the william_pitt_union NOTES 'lidar-only structures'), nothing above it. Removed"
+  },
+  {
+   "id": "t4985",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: crown-deep (2.1 m into the 2.8 m crown, nearest 0.7 m, at 1-5 m). Not a tree: 98 of its 100 returns are off the model but form a flat layer at HAG 4.8-4.9 (36% multi-return) at the SE raised terrace (a flat structure the model does not carry), no crown. Removed"
+  },
+  {
+   "id": "t4991",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: crown-deep (1.4 m into the 2.2 m crown, nearest 0.8 m, at 2-7 m). Not a tree: 56% of its 163 returns lie on the model; the rest are a flat layer at HAG 5-6 (21% multi-return) by the Forbes entrance canopy and SE terrace, no crown. Removed"
+  },
+  {
+   "id": "t1041",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with holy_spirit_byzantine: trunk-inside, trunk-in-wall, crown-deep (2.2 m into the 2.2 m crown, nearest 0.1 m, at 1-4 m). Not a tree: trunk inside the modelled volume; its 129 returns are a flat 3-4 m layer (19% multi-return), a low roof, no crown. Removed"
+  },
+  {
+   "id": "t1047",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with rodef_shalom: crown-deep (0.6 m into the 1.3 m crown, nearest 0.7 m, at 4-17 m). Not a tree: 81% of its 83 crown returns lie on the model (the wall); only 16 vegetation returns off it. Removed"
+  },
+  {
+   "id": "t2641",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with rodef_shalom: crown-deep (0.6 m into the 1.3 m crown, nearest 0.8 m, at 2-10 m). Not a tree: 97% of its 60 crown returns lie on the model (57% multi-return), no crown off it. Removed"
+  },
+  {
+   "id": "t2667",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with rodef_shalom: crown-deep (0.8 m into the 1.3 m crown, nearest 0.6 m, at 5-19 m). Not a tree: its 19 m top is the model (21.5 m over the trunk); 61% of the 150 returns lie on it and the off-model rest are low multi-return (10%) returns at HAG ~5, no crown. Removed"
+  },
+  {
+   "id": "t5108",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with courtyard_marriott_oakland: trunk-inside, crown-deep (3.5 m into the 3.6 m crown, nearest 0.0 m, at 3-6 m). Trunk inside the SW podium deck (deck top HAG 5.5 over it). Its returns lie 3-6 m over the deck (37% multi-return), the edge of the street-tree row along the wing's W side, whose other trees (t5126, t5127) stay. A trunk can't be shifted in tree_overrides.json, so removed"
+  },
+  {
+   "id": "t5109",
+   "remove": true,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with courtyard_marriott_oakland: trunk-inside, crown-deep (1.8 m into the 1.9 m crown, nearest 0.1 m, at 3-5 m). Trunk inside the SW podium deck (deck top HAG 5.3 over it). Its returns lie 3-6 m over the deck (30% multi-return), the edge of the street-tree row along the wing's W side, whose other trees stay. A trunk can't be shifted in tree_overrides.json, so removed"
+  },
+  {
+   "id": "t5093",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with courtyard_marriott_oakland, kept: crown-deep (6.4 m into the 8.8 m crown, nearest 2.4 m, at 5-6 m). A real 18 m tree (75% multi-return crown off the model) whose crown overhangs the roof: 547 returns lie over the model, 7.9-10.6 m above it (80% multi-return)"
+  },
+  {
+   "id": "t1147",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with pittsburgh_golf_club, kept: crown-deep (4.5 m into the 11.0 m crown, nearest 6.4 m, at 5-8 m). A real 21 m tree (74% multi-return crown off the model) whose crown overhangs the roof: 700 returns lie over the model, 8.8-10.4 m above it (60% multi-return)"
+  },
+  {
+   "id": "t1375",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with pittsburgh_golf_club, kept: crown-deep (4.0 m into the 10.5 m crown, nearest 6.6 m, at 5-14 m). A real 20 m tree (68% multi-return crown off the model) whose crown overhangs the roof: 795 returns lie over the model, 4.7-6.1 m above it (71% multi-return)"
+  },
+  {
+   "id": "t1237",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with pittsburgh_golf_club, kept: crown-deep (4.0 m into the 5.7 m crown, nearest 1.8 m, at 4-8 m). A real 17 m tree (81% multi-return crown off the model) whose crown overhangs the roof: 77 returns lie over the model, 6.2-11.3 m above it (78% multi-return)"
+  },
+  {
+   "id": "t3981",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with st_nicholas_cathedral, kept: crown-deep (6.0 m into the 9.9 m crown, nearest 3.8 m, at 5-18 m). A real 20 m tree (63% multi-return crown off the model) whose crown overhangs the roof: 206 returns lie over the model, 2.4-9.5 m above it (76% multi-return) (st_nicholas_cathedral manifest: the Forbes Ave tree crowns over the south side)"
+  },
+  {
+   "id": "t2549",
+   "heroClash": "crown-graze",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with warwick_plaza, kept: crown-graze (2.7 m into the 12.2 m crown, nearest 9.5 m, at 7-8 m). A real 27 m tree (80% multi-return crown off the model) whose crown overhangs the roof: 309 returns lie over the model, 14.5-16.2 m above it (60% multi-return)"
+  },
+  {
+   "id": "t5126",
+   "r": 5.2,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with courtyard_marriott_oakland: crown-graze (2.6 m into the 8.1 m crown, nearest 5.4 m, at 4-13 m). A real tree (63% multi-return crown off the model, HAG to 15 m) whose lidar crown stops at the wall: 0 returns over the roof. r 7.2 -> 5.2 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t5127",
+   "r": 4.3,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with courtyard_marriott_oakland: crown-graze (0.8 m into the 5.2 m crown, nearest 4.4 m, at 4-14 m). A real tree (67% multi-return crown off the model, HAG to 14 m) whose lidar crown stops at the wall: 0 returns over the roof. r 4.6 -> 4.3 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t3624",
+   "r": 3.4,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with oakland_post_office: crown-graze (1.6 m into the 5.0 m crown, nearest 3.4 m, at 4-16 m). A real tree (90% multi-return crown off the model, HAG to 16 m) whose lidar crown stops at the wall: 5 returns over the roof. r 4.5 -> 3.4 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t3627",
+   "r": 3.4,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with oakland_post_office: crown-deep (7.1 m into the 10.5 m crown, nearest 3.4 m, at 4-16 m). A real tree (54% multi-return crown off the model, HAG to 19 m) whose lidar crown stops at the wall: 61 returns over the roof. r 9.4 -> 3.4 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t1200",
+   "r": 7.4,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with pittsburgh_golf_club: crown-graze (1.6 m into the 9.5 m crown, nearest 7.9 m, at 4-8 m). A real tree (74% multi-return crown off the model, HAG to 15 m) whose lidar crown stops at the wall: 0 returns over the roof. r 8.5 -> 7.4 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t4937",
+   "r": 5.1,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: crown-graze (0.6 m into the 5.9 m crown, nearest 5.3 m, at 4-10 m). A real tree (62% multi-return crown off the model, HAG to 9 m) whose lidar crown stops at the wall: 0 returns over the roof. r 5.3 -> 5.1 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t5359",
+   "r": 3.8,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with posvar_hall: crown-deep (3.5 m into the 7.4 m crown, nearest 3.9 m, at 3-13 m). A real tree (53% multi-return crown off the model, HAG to 13 m) whose lidar crown stops at the wall: 0 returns over the roof. r 6.6 -> 3.8 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t1037",
+   "r": 3.4,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with rodef_shalom: crown-graze (0.8 m into the 4.1 m crown, nearest 3.4 m, at 3-11 m). A real tree (62% multi-return crown off the model, HAG to 10 m) whose lidar crown stops at the wall: 0 returns over the roof. r 3.7 -> 3.4 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t2562",
+   "r": 3.9,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with warwick_plaza: crown-graze (2.1 m into the 6.0 m crown, nearest 4.0 m, at 5-10 m). A real tree (85% multi-return crown off the model, HAG to 17 m) whose lidar crown stops at the wall: 3 returns over the roof. r 5.4 -> 3.9 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t2565",
+   "r": 3.8,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with warwick_plaza: crown-deep (2.7 m into the 6.6 m crown, nearest 3.9 m, at 4-10 m). A real tree (91% multi-return crown off the model, HAG to 16 m) whose lidar crown stops at the wall: 8 returns over the roof. r 5.9 -> 3.8 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t2587",
+   "r": 4.3,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with warwick_plaza: crown-deep (3.5 m into the 8.0 m crown, nearest 4.4 m, at 5-12 m). A real tree (89% multi-return crown off the model, HAG to 20 m) whose lidar crown stops at the wall: 0 returns over the roof. r 7.1 -> 4.3 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t2636",
+   "r": 1.6,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with holy_spirit_byzantine: crown-deep (1.4 m into the 2.8 m crown, nearest 1.4 m, at 2-8 m). A real tree (83% multi-return crown off the model, HAG to 9 m) whose lidar crown stops at the wall: 13 returns over the roof. r 2.5 -> 1.6 keeps the drawn crown out of the wall"
   }
  ]
 }

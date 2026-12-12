@@ -6095,7 +6095,11 @@
   "remove": [
    "t4004",
    "t4534",
-   "t5092"
+   "t5092",
+   "t5078",
+   "t5089",
+   "t5074",
+   "t4996"
   ],
   "edit": [
    {
@@ -6118,6 +6122,67 @@
     "r": 5.1,
     "form": "vase",
     "note": "young tree (OSM natural=tree); leaf-off lidar under-reads it, the 2018 photospheres show ~7-8 m"
+   },
+   {
+    "id": "t5078",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pitt_alumni_hall: trunk-inside, trunk-in-wall. Not a tree: 97% of its 153 crown returns lie on the model (16% multi-return), the trunk under / inside it (model top 2.9 m over the trunk), no crown off it. Removed"
+   },
+   {
+    "id": "t5089",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pitt_alumni_hall: trunk-inside, crown-deep (5.9 m into the 6.8 m crown, nearest 0.9 m, at 3-12 m). Not a tree: 98% of its 1498 crown returns lie on the model (10% multi-return), the trunk under / inside it (model top 12.3 m over the trunk), no crown off it. Removed"
+   },
+   {
+    "id": "t5074",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pittsburgh_athletic_association: crown-deep (1.5 m into the 2.2 m crown, nearest 0.8 m, at 5-18 m). Not a tree: its 18 m top is the facade (80% of 216 returns on the model, 35% multi-return); the 43 off-model returns are a low 2-3 m layer, the planter shrubs. Removed"
+   },
+   {
+    "id": "t4996",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: trunk-inside, crown-deep (1.5 m into the 1.9 m crown, nearest 0.4 m, at 2-9 m). Trunk inside the SE entrance projection (0.4 m in, roof 9.7 m over it). The vegetation is beside it: 382 multi-return returns outside the model centre about 1.5 m NE (HAG 4-7). Removed; a small tree is added at (-755.0, -180.4), 2 m off the wall (trees.add)"
+   },
+   {
+    "id": "t5079",
+    "r": 5.3,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pitt_alumni_hall: crown-graze (1.7 m into the 7.3 m crown, nearest 5.5 m, at 3-11 m). A real tree (54% multi-return crown off the model, HAG to 10 m) whose lidar crown stops at the wall: 3 returns over the roof. r 6.5 -> 5.3 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t5086",
+    "r": 5.3,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pitt_alumni_hall: crown-graze (2.9 m into the 8.4 m crown, nearest 5.5 m, at 3-12 m). A real tree (63% multi-return crown off the model, HAG to 11 m) whose lidar crown stops at the wall: 0 returns over the roof. r 7.5 -> 5.3 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t3963",
+    "r": 8.0,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pps_admin_building: crown-graze (2.9 m into the 11.4 m crown, nearest 8.6 m, at 5-18 m). A real tree (81% multi-return crown off the model, HAG to 20 m) whose lidar crown stops at the wall: 0 returns over the roof. r 10.2 -> 8.0 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t3980",
+    "r": 3.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pps_admin_building: crown-deep (3.9 m into the 7.5 m crown, nearest 3.6 m, at 3-11 m). A real tree (78% multi-return crown off the model, HAG to 11 m) whose lidar crown stops at the wall: 0 returns over the roof. r 6.7 -> 3.6 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t3995",
+    "r": 3.4,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pps_admin_building: crown-deep (3.9 m into the 7.3 m crown, nearest 3.4 m, at 3-10 m). A real tree (77% multi-return crown off the model, HAG to 12 m) whose lidar crown stops at the wall: 0 returns over the roof. r 6.5 -> 3.4 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t4001",
+    "r": 4.4,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pps_admin_building: crown-deep (3.0 m into the 7.5 m crown, nearest 4.5 m, at 3-12 m). A real tree (73% multi-return crown off the model, HAG to 10 m) whose lidar crown stops at the wall: 4 returns over the roof. r 6.7 -> 4.4 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t4019",
+    "r": 7.5,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pps_admin_building: crown-graze (0.9 m into the 8.8 m crown, nearest 8.0 m, at 3-13 m). A real tree (73% multi-return crown off the model, HAG to 12 m) whose lidar crown stops at the wall: 0 returns over the roof. r 7.9 -> 7.5 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t4023",
+    "r": 5.0,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pps_admin_building: crown-graze (2.4 m into the 7.6 m crown, nearest 5.2 m, at 3-12 m). A real tree (50% multi-return crown off the model, HAG to 12 m) whose lidar crown stops at the wall: 0 returns over the roof. r 6.8 -> 5.0 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t5001",
+    "r": 5.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with william_pitt_union: crown-graze (0.6 m into the 6.5 m crown, nearest 5.9 m, at 2-6 m). A real tree (51% multi-return crown off the model, HAG to 9 m) whose lidar crown stops at the wall: 0 returns over the roof. r 5.8 -> 5.6 keeps the drawn crown out of the wall"
    }
   ],
   "add": [
@@ -6670,6 +6735,14 @@
     "kind": "deciduous",
     "form": "vase",
     "note": "OSM tree node 14143138718 missing from the leaf-off lidar"
+   },
+   {
+    "x": -755.0,
+    "y": -180.4,
+    "h": 7.3,
+    "r": 1.2,
+    "kind": "deciduous",
+    "note": "replaces t4996, whose lidar trunk fell 0.4 m inside the William Pitt Union SE entrance projection: the 382 multi-return returns outside the model there centre at (-755.6, -180.9), HAG 4-7 (p95 7.3)"
    }
   ]
  }

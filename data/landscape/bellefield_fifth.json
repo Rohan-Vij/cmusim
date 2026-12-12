@@ -2626,7 +2626,9 @@
    "t5159",
    "t5164",
    "t5168",
-   "t5112"
+   "t5112",
+   "t5097",
+   "t5119"
   ],
   "edit": [
    {
@@ -2656,6 +2658,44 @@
     "kind": "ornamental",
     "form": "round",
     "note": "small bright-red tree on the Music Building corner lawn (Street View Nov 2024)"
+   },
+   {
+    "id": "t5097",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pitt_alumni_hall: trunk-inside, crown-deep (3.9 m into the 4.0 m crown, nearest 0.1 m, at 3-12 m). Not a tree: 99% of its 522 crown returns lie on the model (16% multi-return), the trunk under / inside it (model top 11.8 m over the trunk), no crown off it. Removed"
+   },
+   {
+    "id": "t5119",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with langley_hall: crown-deep (0.7 m into the 1.3 m crown, nearest 0.7 m, at 4-10 m). Not a tree: 65% of its 139 crown returns lie on the model; the 49 off-model ones sit at HAG ~2.5 (shrubs), no crown at its 9.8 m top. Removed"
+   },
+   {
+    "id": "t4127",
+    "heroClash": "crown-graze",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with clapp_hall, kept: crown-graze (2.1 m into the 8.2 m crown, nearest 6.0 m, at 3-4 m). A real 12 m tree (84% multi-return crown off the model) whose crown overhangs the roof: 96 returns lie over the model, 1.5-3.6 m above it (70% multi-return)"
+   },
+   {
+    "id": "t4145",
+    "r": 3.3,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with clapp_hall: crown-deep (5.5 m into the 8.8 m crown, nearest 3.3 m, at 5-18 m). A real tree (76% multi-return crown off the model, HAG to 17 m) whose lidar crown stops at the wall: 3 returns over the roof. r 7.9 -> 3.3 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t5140",
+    "r": 4.2,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with crawford_hall and langley_hall: crawford_hall: crown-graze (0.7 m into the 8.4 m crown, nearest 7.7 m, at 5-20 m); langley_hall: crown-deep (4.1 m into the 8.4 m crown, nearest 4.3 m, at 5-20 m). A real tree (79% multi-return crown off the model, HAG to 19 m) whose lidar crown stops at the wall: 2 returns over the roof. r 7.5 -> 4.2 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t5124",
+    "r": 6.8,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with langley_hall: crown-graze (1.8 m into the 9.0 m crown, nearest 7.2 m, at 6-21 m). A real tree (77% multi-return crown off the model, HAG to 23 m) whose lidar crown stops at the wall: 1 returns over the roof. r 8.0 -> 6.8 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t5131",
+    "r": 3.6,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with langley_hall: crown-deep (4.3 m into the 8.0 m crown, nearest 3.6 m, at 5-21 m). A real tree (80% multi-return crown off the model, HAG to 21 m) whose lidar crown stops at the wall: 0 returns over the roof. r 7.1 -> 3.6 keeps the drawn crown out of the wall"
+   },
+   {
+    "id": "t5095",
+    "r": 3.5,
+    "note": "hero clash (pipeline/tree_hero_clash.py) with pitt_alumni_hall: crown-graze (1.6 m into the 5.0 m crown, nearest 3.5 m, at 2-4 m). A real tree (62% multi-return crown off the model, HAG to 6 m) whose lidar crown stops at the wall: 12 returns over the roof. r 4.5 -> 3.5 keeps the drawn crown out of the wall"
    }
   ],
   "add": [

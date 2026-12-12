@@ -80,7 +80,8 @@ Every field marked ? is optional; old specs stay valid.
                painted lettering and numbers flat on the ground / turf, drawn from real font glyphs
                (src/render/groundText.ts: SDF glyph atlas, draped on the terrain). Never fake letters with markings.
   "trees":    {"remove": ["t12" | {"x","y","radius"}], "edit": [{"id","h"?,"r"?,"kind"?,"species"?,"form"?,"lights"?}],
-               "add": [{"x","y","h","r","kind": TREE_KINDS, "species"?, "form"?: TREE_FORMS, "lights"?}]},
+               "add": [{"x","y","h","r","kind": TREE_KINDS, "species"?, "form"?: TREE_FORMS, "lights"?,
+                        "heroClash"?, "note"?}]},  (heroClash / note: see pipeline/tree_hero_clash.py)
                "lights": string lights on the tree (src/landscape/trees.ts), glowing at night:
                  {"style"?: "wrap" (trunk spiral + limbs + branch tips, default) | "canopy" (draped over the crown),
                   "colour"?: "#rrggbb" (default warm white "#ffd9a0"), "density"?: 0.3..3 (bulb spacing multiplier)}

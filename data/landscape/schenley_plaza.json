@@ -6727,6 +6727,16 @@
    {
     "id": "t3881",
     "species": "london plane"
+   },
+   {
+    "id": "t3834",
+    "heroClash": "crown-deep",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with schenley_plaza_pavilion, kept: crown-deep (5.4 m into the 8.8 m crown, nearest 3.5 m, at 4-7 m). A real 14 m tree (75% multi-return crown off the model) whose crown overhangs the roof: 617 returns lie over the model, 4.4-7.8 m above it (80% multi-return)"
+   },
+   {
+    "id": "t3852",
+    "heroClash": "crown-deep",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with schenley_plaza_pavilion, kept: crown-deep (2.7 m into the 7.2 m crown, nearest 4.5 m, at 3-5 m). A real 13 m tree (65% multi-return crown off the model) whose crown overhangs the roof: 136 returns lie over the model, 3.3-4.1 m above it (75% multi-return)"
    }
   ],
   "add": [
@@ -6765,7 +6775,9 @@
     "r": 1.2,
     "kind": "conifer",
     "species": "arborvitae",
-    "form": "columnar"
+    "form": "columnar",
+    "heroClash": "trunk-inside,trunk-in-wall,crown-deep",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with frick_fine_arts, kept: trunk-inside, trunk-in-wall, crown-deep. One of the two clipped evergreens standing on the terrace at the pavilion corners, which the frick_fine_arts NOTES hand to the landscape (lidar 7-9 m; here 64-86 multi-return returns 5-6 m over the terrace top, ~50% multi). A tree is drawn from grade, so its foot is hidden in the terrace block and the crown rises from the terrace top, as it does in reality"
    },
    {
     "x": -491.84,
@@ -6774,7 +6786,9 @@
     "r": 1.2,
     "kind": "conifer",
     "species": "arborvitae",
-    "form": "columnar"
+    "form": "columnar",
+    "heroClash": "trunk-inside,trunk-in-wall,crown-deep",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with frick_fine_arts, kept: trunk-inside, trunk-in-wall, crown-deep. One of the two clipped evergreens standing on the terrace at the pavilion corners, which the frick_fine_arts NOTES hand to the landscape (lidar 7-9 m; here 64-86 multi-return returns 5-6 m over the terrace top, ~50% multi). A tree is drawn from grade, so its foot is hidden in the terrace block and the crown rises from the terrace top, as it does in reality"
    }
   ]
  }

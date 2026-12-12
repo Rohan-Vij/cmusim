@@ -22,8 +22,9 @@ and the ground is public/data/terrain.bin, as in the runtime.
 Fixes go in data/tree_overrides.json (remove / kind, outside every landscape area) or in the landscape spec whose
 boundary holds the tree (data/landscape/<area>.json trees.remove / trees.edit h, r), each with a note giving the
 clash and the evidence. A clash checked and kept on purpose is acknowledged with "heroClash": "<kind>" on the tree's
-data/tree_overrides.json entry or the area's trees.edit entry (plus the note); acknowledged clashes are listed but
-don't count. Then rebuild (uv run python build_landscape.py) and run this again until it reports 0 unresolved.
+data/tree_overrides.json entry or the area's trees.edit entry (plus the note), or on the trees.add entry for a tree
+the spec adds itself (e.g. a shrub-tree on a modelled terrace, which is drawn from grade); acknowledged clashes are
+listed but don't count. Then rebuild (uv run python build_landscape.py) and run this again until it reports 0 unresolved.
 
   uv run python tree_hero_clash.py                    # all heroes, exit 1 on any unresolved clash
   uv run python tree_hero_clash.py --hero scott_hall  # some heroes only (repeatable)
@@ -255,6 +256,10 @@ def acknowledged(areas):
         for e in s.get("trees", {}).get("edit", []):
             if e.get("heroClash"):
                 ack[e["id"]] = (e["heroClash"], fname)
+        # a tree the spec adds (id <area>:t<k>, build_landscape.apply_tree_edits) carries its own acknowledgement
+        for k, a in enumerate(s.get("trees", {}).get("add", [])):
+            if a.get("heroClash"):
+                ack[f"{area}:t{k}"] = (a["heroClash"], fname)
     return ack
 
 
