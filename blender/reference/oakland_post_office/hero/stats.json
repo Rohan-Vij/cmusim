@@ -1,0 +1,105 @@
+{
+ "slug": "oakland_post_office",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\oakland_post_office.blend",
+ "collection": "OAKLAND_POST_OFFICE",
+ "children": [
+  "OAKLAND_POST_OFFICE_MASSING",
+  "OAKLAND_POST_OFFICE_FACADE_SW",
+  "OAKLAND_POST_OFFICE_ENTRANCE",
+  "OAKLAND_POST_OFFICE_DOOR_DETAIL",
+  "OAKLAND_POST_OFFICE_MULLION_DETAIL",
+  "OAKLAND_POST_OFFICE_SILL_DETAIL",
+  "OAKLAND_POST_OFFICE_SIGN_DETAIL",
+  "OAKLAND_POST_OFFICE_FACADE_SE",
+  "OAKLAND_POST_OFFICE_FACADE_NE",
+  "OAKLAND_POST_OFFICE_FACADE_TIP",
+  "OAKLAND_POST_OFFICE_FACADE_NW",
+  "OAKLAND_POST_OFFICE_FACADE_BANDS",
+  "OAKLAND_POST_OFFICE_CANOPY_DETAIL",
+  "OAKLAND_POST_OFFICE_ROOF_DETAIL"
+ ],
+ "objects": 51,
+ "meshObjects": 51,
+ "triangles": 2852,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DoorBlue",
+  "MAT_Glass",
+  "MAT_GlassBlock",
+  "MAT_MetalPanel",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_Stucco",
+  "MAT_TrimDark"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_GlassBlock"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_OAKLAND_POST_OFFICE": {
+   "name": "SHADOW_OAKLAND_POST_OFFICE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 268,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 268,
+   "ok": true
+  },
+  "COLLIDER_OAKLAND_POST_OFFICE": {
+   "name": "COLLIDER_OAKLAND_POST_OFFICE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 268,
+   "reliefParts": 192,
+   "droppedFaces": 512,
+   "trisAfterRelief": 1734,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1734,
+   "tris": 1734,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2852,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "OAKLAND_POST_OFFICE_MASSING",
+   "ok": true
+  },
+  "SHADOW_OAKLAND_POST_OFFICE": {
+   "value": 268,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_OAKLAND_POST_OFFICE": {
+   "value": 1734,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

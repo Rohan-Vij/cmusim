@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\oakland_post_office.raw.glb",
+ "objects": 51,
+ "triangles": 2852,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_OAKLAND_POST_OFFICE": {
+   "name": "SHADOW_OAKLAND_POST_OFFICE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 268,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 268,
+   "ok": true
+  },
+  "COLLIDER_OAKLAND_POST_OFFICE": {
+   "name": "COLLIDER_OAKLAND_POST_OFFICE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 268,
+   "reliefParts": 192,
+   "droppedFaces": 512,
+   "trisAfterRelief": 1734,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1734,
+   "tris": 1734,
+   "ok": true
+  }
+ },
+ "kb": 359.4,
+ "ok": true,
+ "slug": "oakland_post_office",
+ "command": "export"
+}

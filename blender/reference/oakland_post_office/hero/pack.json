@@ -1,0 +1,91 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\oakland_post_office.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\oakland_post_office.glb",
+ "inputKb": 359.4,
+ "kb": 105.5,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 2828,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DoorBlue",
+  "MAT_Glass",
+  "MAT_GlassBlock",
+  "MAT_MetalPanel",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_Stucco",
+  "MAT_TrimDark"
+ ],
+ "input_": {
+  "nodes": 49,
+  "meshes": 49,
+  "primitives": 63,
+  "tris": 2828,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_OAKLAND_POST_OFFICE": {
+   "role": "collider",
+   "tris": 1734,
+   "primitives": 1
+  },
+  "SHADOW_OAKLAND_POST_OFFICE": {
+   "role": "shadow",
+   "tris": 268,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "UNITED STATES POST OFFICE\nOAKLAND STATION\nPITTSBURGH PENNSYLVANIA"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "(round USPS / federal emblem plaque, not legible)"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 0,
+  "punched": 70
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2828,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2828,
+   "was": 2828,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_OAKLAND_POST_OFFICE",
+   "value": 268,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_OAKLAND_POST_OFFICE",
+   "value": 1734,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
