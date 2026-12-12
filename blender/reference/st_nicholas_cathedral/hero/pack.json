@@ -1,0 +1,101 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\st_nicholas_cathedral.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\st_nicholas_cathedral.glb",
+ "inputKb": 2054.1,
+ "kb": 561.2,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 19526,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 46,
+  "meshes": 46,
+  "primitives": 95,
+  "tris": 19526,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_ST_NICHOLAS_CATHEDRAL": {
+   "role": "collider",
+   "tris": 11154,
+   "primitives": 1
+  },
+  "SHADOW_ST_NICHOLAS_CATHEDRAL": {
+   "role": "shadow",
+   "tris": 776,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "ST. NICHOLAS GREEK ORTHODOX CHURCH"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "ST. NICHOLAS GREEK\nORTHODOX CATHEDRAL\n^COMMUNITY CENTER"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "419"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "ΑΓΙΟΣ ΝΙΚΟΛΑΟΣ\n^ΕΛΛΗΝΙΚΟΣ ΟΡΘΟΔΟΞΟΣ\n^ΚΑΘΕΔΡΙΚΟΣ ΝΑΟΣ"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 39,
+  "punched": 181
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 19526,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 19526,
+   "was": 19526,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ST_NICHOLAS_CATHEDRAL",
+   "value": 776,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ST_NICHOLAS_CATHEDRAL",
+   "value": 11154,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

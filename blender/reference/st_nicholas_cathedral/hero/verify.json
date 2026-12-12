@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1021,
+ "roof_residual_median_abs": 0.028,
+ "roof_residual_p95_abs": 0.327,
+ "roof_bias_median": 0.007,
+ "iou_lidar": 0.8877,
+ "iou_osm": 0.9038,
+ "iou_lidar_tolerant": 0.9427,
+ "cells_lidar_only_beyond_1m": 144,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -400.0,
+   -31.0
+  ],
+  [
+   -398.0,
+   -70.0
+  ],
+  [
+   -397.0,
+   -64.0
+  ],
+  [
+   -396.0,
+   -64.0
+  ],
+  [
+   -395.0,
+   -32.0
+  ],
+  [
+   -392.0,
+   -71.0
+  ],
+  [
+   -388.0,
+   -72.0
+  ],
+  [
+   -377.0,
+   4.0
+  ],
+  [
+   -373.0,
+   4.0
+  ],
+  [
+   -360.0,
+   -70.0
+  ],
+  [
+   -357.0,
+   -68.0
+  ],
+  [
+   -355.0,
+   -20.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 24.5,
+ "dsm_max_in_footprint": 24.13,
+ "worst_cells": [
+  [
+   -375.0,
+   -33.0,
+   13.45,
+   14.84
+  ],
+  [
+   -376.0,
+   -33.0,
+   13.45,
+   14.84
+  ],
+  [
+   -377.0,
+   -33.0,
+   13.45,
+   14.83
+  ],
+  [
+   -378.0,
+   -33.0,
+   13.45,
+   14.83
+  ],
+  [
+   -366.0,
+   -32.0,
+   13.45,
+   14.74
+  ],
+  [
+   -373.0,
+   -39.0,
+   13.45,
+   14.65
+  ],
+  [
+   -372.0,
+   -39.0,
+   13.45,
+   14.61
+  ],
+  [
+   -372.0,
+   -40.0,
+   13.45,
+   14.55
+  ],
+  [
+   -365.0,
+   -32.0,
+   13.45,
+   14.52
+  ],
+  [
+   -371.0,
+   -40.0,
+   13.45,
+   14.47
+  ],
+  [
+   -372.0,
+   -41.0,
+   13.45,
+   14.37
+  ],
+  [
+   -365.0,
+   -35.0,
+   13.45,
+   14.18
+  ],
+  [
+   -374.0,
+   -33.0,
+   14.95,
+   14.22
+  ],
+  [
+   -367.0,
+   -35.0,
+   13.45,
+   14.17
+  ],
+  [
+   -366.0,
+   -35.0,
+   13.45,
+   14.13
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\st_nicholas_cathedral\\ref.json",
+ "iou_waiver": "Every lidar-only cell (all beyond 1 m of the model) is vegetation, its DSM smear, or a vehicle: the Forbes Ave tree crowns over the south side (u -404..-359, v -35..-39, 16-24 m in the Apr-May 2024 lidar; Street View Sep 2026 shows no building element there), the yellow tree in front of the Dithridge connector (u -401..-396, v -0.5..5), the shrubs at the portico and entrance steps, the parking-lot tree east of the hall, the utility pole in the east lot, and a parked vehicle against the hall's north wall (u -376..-371, v 34-37, 2.6-3.0 m above the lot; Street View Nov 2020 and Nov 2024 show a plain wall with no canopy there); cells_model_only_beyond_1m = 0, roof residual median 0.03 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9427 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "st_nicholas_cathedral",
+ "command": "verify"
+}

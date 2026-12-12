@@ -1,0 +1,102 @@
+{
+ "slug": "st_nicholas_cathedral",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\st_nicholas_cathedral.blend",
+ "collection": "ST_NICHOLAS_CATHEDRAL",
+ "children": [
+  "ST_NICHOLAS_CATHEDRAL_MASSING",
+  "ST_NICHOLAS_CATHEDRAL_FACADE_W",
+  "ST_NICHOLAS_CATHEDRAL_FACADE_S",
+  "ST_NICHOLAS_CATHEDRAL_FACADE_E",
+  "ST_NICHOLAS_CATHEDRAL_FACADE_N",
+  "ST_NICHOLAS_CATHEDRAL_ROOFS",
+  "ST_NICHOLAS_CATHEDRAL_WINDOW_DETAIL",
+  "ST_NICHOLAS_CATHEDRAL_TRIM_DETAIL",
+  "ST_NICHOLAS_CATHEDRAL_PORTICO_DETAIL",
+  "ST_NICHOLAS_CATHEDRAL_RAIL_DETAIL"
+ ],
+ "objects": 50,
+ "meshObjects": 50,
+ "triangles": 19574,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CopperRoof",
+  "MAT_DarkBronze",
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_MetalRoof",
+  "MAT_RoofMembrane"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_4",
+  "SIGN_3",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_ST_NICHOLAS_CATHEDRAL": {
+   "name": "SHADOW_ST_NICHOLAS_CATHEDRAL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 37,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 776,
+   "usedObjects": 37,
+   "boxedObjects": 0,
+   "tris": 776,
+   "ok": true
+  },
+  "COLLIDER_ST_NICHOLAS_CATHEDRAL": {
+   "name": "COLLIDER_ST_NICHOLAS_CATHEDRAL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 50,
+   "usedObjects": 50,
+   "boxedObjects": 0,
+   "parts": 979,
+   "reliefParts": 662,
+   "droppedFaces": 3698,
+   "trisAfterRelief": 11154,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11154,
+   "tris": 11154,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 19574,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ST_NICHOLAS_CATHEDRAL_MASSING",
+   "ok": true
+  },
+  "SHADOW_ST_NICHOLAS_CATHEDRAL": {
+   "value": 776,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ST_NICHOLAS_CATHEDRAL": {
+   "value": 11154,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

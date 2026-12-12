@@ -1,0 +1,58 @@
+{
+  "slug": "st_nicholas_cathedral",
+  "osm": "way/121054622",
+  "name": "St. Nicholas Greek Orthodox Cathedral",
+  "model": "models/st_nicholas_cathedral.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "dithridge-portico",
+      "x": -412.4,
+      "y": -58.8,
+      "heading": 85,
+      "pitch": 16,
+      "alt": 0
+    },
+    {
+      "name": "forbes-dithridge-corner",
+      "x": -406.2,
+      "y": -83.7,
+      "heading": 40,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "glass-entrance-419",
+      "x": -401.8,
+      "y": -42.6,
+      "heading": 85,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "forbes-great-window",
+      "x": -376,
+      "y": -85.1,
+      "heading": 355,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9427,
+    "roofMedian": 0.028,
+    "tris": 19526,
+    "calls": 8,
+    "kb": 561.2,
+    "iouWaiver": "Every lidar-only cell (all beyond 1 m of the model) is vegetation, its DSM smear, or a vehicle: the Forbes Ave tree crowns over the south side (u -404..-359, v -35..-39, 16-24 m in the Apr-May 2024 lidar; Street View Sep 2026 shows no building element there), the yellow tree in front of the Dithridge connector (u -401..-396, v -0.5..5), the shrubs at the portico and entrance steps, the parking-lot tree east of the hall, the utility pole in the east lot, and a parked vehicle against the hall's north wall (u -376..-371, v 34-37, 2.6-3.0 m above the lot; Street View Nov 2020 and Nov 2024 show a plain wall with no canopy there); cells_model_only_beyond_1m = 0, roof residual median 0.03 m"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Saint_Nicholas_Greek_Orthodox_Cathedral_(Pittsburgh)",
+    "https://fatherpitt.com/2023/08/31/st-nicholas-greek-orthodox-cathedral-2/",
+    "Pittsburgh History & Landmarks Foundation historic landmark (1982)",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "Hand-built hero: St. Nicholas Greek Orthodox Cathedral, 419 S Dithridge St at Forbes Ave (built 1904 as the First Congregational Church, Thomas Hannah, Classical Revival; Greek Orthodox since 1923, cathedral of the Metropolis of Pittsburgh; not CMU). Still the active cathedral (Street View Forbes Sep 2026, Dithridge Nov 2024). Hexastyle Ionic limestone temple front on Dithridge with the frieze inscription and an 11-riser flight, buff-brick sanctuary over a rusticated basement with the great round-arched window on Forbes, truncated-hip roof with a gabled monitor, the east wing with its pedimented Forbes bay, glass entrance No. 419 and the ashlar community-centre block on Dithridge, the rear block and the one-storey hall on the Filmore lot. Lidar-verified massing (IoU 0.943 waived: Forbes street trees, the yellow tree, shrubs and a van parked against the hall; roof median 0.028 m), facades from Street View and Google 3D, fixed after an independent review (no hall canopy: the lidar's was a parked van; single steel hall door near the NW corner; Greek bronze plaque; fire escape re-laid; sills and the No. 419 steps set above the runtime terrain). Known approximations: porch floor 6.9 and the column size from Street View; north sanctuary wall and wing north face unseen; the hall's possible second north door (u -361.5) is not modelled. The 4 OSM parts are auto-split parts of the one way, so hideProcedural is empty."
+}

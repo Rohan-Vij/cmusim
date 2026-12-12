@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\st_nicholas_cathedral.raw.glb",
+ "objects": 50,
+ "triangles": 19574,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_ST_NICHOLAS_CATHEDRAL": {
+   "name": "SHADOW_ST_NICHOLAS_CATHEDRAL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 37,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 776,
+   "usedObjects": 37,
+   "boxedObjects": 0,
+   "tris": 776,
+   "ok": true
+  },
+  "COLLIDER_ST_NICHOLAS_CATHEDRAL": {
+   "name": "COLLIDER_ST_NICHOLAS_CATHEDRAL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 50,
+   "usedObjects": 50,
+   "boxedObjects": 0,
+   "parts": 979,
+   "reliefParts": 662,
+   "droppedFaces": 3698,
+   "trisAfterRelief": 11154,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11154,
+   "tris": 11154,
+   "ok": true
+  }
+ },
+ "kb": 2054.1,
+ "ok": true,
+ "slug": "st_nicholas_cathedral",
+ "command": "export"
+}
