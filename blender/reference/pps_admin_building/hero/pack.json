@@ -1,0 +1,101 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pps_admin_building.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pps_admin_building.glb",
+ "inputKb": 4308.2,
+ "kb": 1243.4,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 52726,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofTileRed",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 33,
+  "meshes": 33,
+  "primitives": 59,
+  "tris": 52726,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_PPS_ADMIN_BUILDING": {
+   "role": "collider",
+   "tris": 9397,
+   "primitives": 1
+  },
+  "SHADOW_PPS_ADMIN_BUILDING": {
+   "role": "shadow",
+   "tris": 292,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "Welcome to\nAdministration Building"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "341"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "(bronze plaque beside the main door, wording not legible)"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "THE BOARD OF\nPUBLIC EDUCATION\nOF PITTSBURGH"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 39,
+  "punched": 1571
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 52726,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 52726,
+   "was": 52726,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_PPS_ADMIN_BUILDING",
+   "value": 292,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_PPS_ADMIN_BUILDING",
+   "value": 9397,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

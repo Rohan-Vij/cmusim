@@ -1,0 +1,53 @@
+{
+  "slug": "pps_admin_building",
+  "osm": "relation/2311531",
+  "name": "Pittsburgh Public Schools Administration Building",
+  "model": "models/pps_admin_building.glb",
+  "hideProcedural": [
+    "way/1472093024"
+  ],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "bellefield-front",
+      "x": -480.6,
+      "y": -45.9,
+      "heading": 70.8,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Across S Bellefield Ave, head-on at the main door: the rusticated base, the round-arched doorway with its fanlight and benches, the balcony window and cartouche over it, the pedimented end bays with their oval oculi and the tile hip roof"
+    },
+    {
+      "name": "dithridge-entrance",
+      "x": -407.7,
+      "y": -28.6,
+      "heading": 264.5,
+      "pitch": 10,
+      "alt": 0,
+      "note": "On the S Dithridge St sidewalk in front of the side stair: five steps with handrails, the block-jamb doorway with its transom, the BOARD OF PUBLIC EDUCATION inscription, the frieze and pediment"
+    },
+    {
+      "name": "filmore-dithridge-corner",
+      "x": -410.0,
+      "y": 18.0,
+      "heading": 234.9,
+      "pitch": 12,
+      "alt": 0,
+      "note": "From the Filmore St / S Dithridge St corner: the NE corner quoins, both end bays with balconies, pediments and oculi, and the long Filmore and Dithridge fronts"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7819,
+    "roofMedian": 0.116,
+    "tris": 52726,
+    "calls": 8,
+    "kb": 1243.4,
+    "iouWaiver": "All 678 lidar-only cells are street and lawn trees 1-6 m outside the eaves (src/iou_cells.py): multi-height canopy along S Bellefield Ave, S Dithridge St and the Forbes Ave lawn; no lidar-only cell holds a roof or wall return at eave height."
+  },
+  "sources": [
+    "https://historicpittsburgh.org/islandora/object/pitt:MSP285.B004.F10.I08",
+    "USGS 3DEP lidar PA_17County_D24 (2024, QL1)"
+  ],
+  "note": "341 S Bellefield Ave, 1927 Italian Renaissance palazzo (Pittsburgh Public Schools). Not CMU. hideProcedural way/1472093024 is the courtyard service annex, modelled here as M_Annex + M_PlantRoom."
+}

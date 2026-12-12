@@ -1,0 +1,132 @@
+{
+ "slug": "pps_admin_building",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\pps_admin_building.blend",
+ "collection": "PPS_ADMIN_BUILDING",
+ "children": [
+  "PPS_ADMIN_BUILDING_MASSING",
+  "PPS_ADMIN_BUILDING_FACADE_S",
+  "PPS_ADMIN_BUILDING_FACADE_E",
+  "PPS_ADMIN_BUILDING_FACADE_N",
+  "PPS_ADMIN_BUILDING_FACADE_W",
+  "PPS_ADMIN_BUILDING_FACADE_COURT",
+  "PPS_ADMIN_BUILDING_ROOFS",
+  "PPS_ADMIN_BUILDING_WINDOW_DETAIL",
+  "PPS_ADMIN_BUILDING_TRIM_DETAIL",
+  "PPS_ADMIN_BUILDING_ROOF_DETAIL"
+ ],
+ "objects": 37,
+ "meshObjects": 37,
+ "triangles": 52774,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofTileRed",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_4",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_PPS_ADMIN_BUILDING": {
+   "name": "SHADOW_PPS_ADMIN_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 292,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 292,
+   "ok": true
+  },
+  "COLLIDER_PPS_ADMIN_BUILDING": {
+   "name": "COLLIDER_PPS_ADMIN_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-detail",
+   "sourceObjects": 30,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 9397,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 9397,
+   "ok": true,
+   "relief": {
+    "parts": 4511,
+    "reliefParts": 897,
+    "droppedFaces": 4045,
+    "trisAfterRelief": 44561,
+    "partSteps": [
+     [
+      0.6,
+      0,
+      44561
+     ],
+     [
+      1.2,
+      0,
+      44561
+     ],
+     [
+      2.5,
+      8,
+      44369
+     ],
+     [
+      5.0,
+      10,
+      44322
+     ],
+     [
+      10.0,
+      10,
+      44322
+     ]
+    ]
+   }
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 52774,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PPS_ADMIN_BUILDING_MASSING",
+   "ok": true
+  },
+  "SHADOW_PPS_ADMIN_BUILDING": {
+   "value": 292,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PPS_ADMIN_BUILDING": {
+   "value": 9397,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

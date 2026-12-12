@@ -1,0 +1,71 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pps_admin_building.raw.glb",
+ "objects": 37,
+ "triangles": 52774,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_PPS_ADMIN_BUILDING": {
+   "name": "SHADOW_PPS_ADMIN_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 292,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 292,
+   "ok": true
+  },
+  "COLLIDER_PPS_ADMIN_BUILDING": {
+   "name": "COLLIDER_PPS_ADMIN_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-detail",
+   "sourceObjects": 30,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 9397,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "tris": 9397,
+   "ok": true,
+   "relief": {
+    "parts": 4511,
+    "reliefParts": 897,
+    "droppedFaces": 4045,
+    "trisAfterRelief": 44561,
+    "partSteps": [
+     [
+      0.6,
+      0,
+      44561
+     ],
+     [
+      1.2,
+      0,
+      44561
+     ],
+     [
+      2.5,
+      8,
+      44369
+     ],
+     [
+      5.0,
+      10,
+      44322
+     ],
+     [
+      10.0,
+      10,
+      44322
+     ]
+    ]
+   }
+  }
+ },
+ "kb": 4308.2,
+ "ok": true,
+ "slug": "pps_admin_building",
+ "command": "export"
+}

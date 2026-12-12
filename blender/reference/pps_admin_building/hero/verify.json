@@ -1,0 +1,170 @@
+{
+ "cells_compared": 600,
+ "roof_residual_median_abs": 0.116,
+ "roof_residual_p95_abs": 0.219,
+ "roof_bias_median": -0.112,
+ "iou_lidar": 0.6892,
+ "iou_osm": 0.9531,
+ "iou_lidar_tolerant": 0.7819,
+ "cells_lidar_only_beyond_1m": 678,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -477.0,
+   -1.0
+  ],
+  [
+   -472.0,
+   -11.0
+  ],
+  [
+   -468.0,
+   -20.0
+  ],
+  [
+   -461.0,
+   8.0
+  ],
+  [
+   -455.0,
+   -59.0
+  ],
+  [
+   -449.0,
+   -82.0
+  ],
+  [
+   -443.0,
+   -84.0
+  ],
+  [
+   -430.0,
+   -81.0
+  ],
+  [
+   -417.0,
+   -81.0
+  ],
+  [
+   -415.0,
+   11.0
+  ],
+  [
+   -413.0,
+   -17.0
+  ],
+  [
+   -411.0,
+   -58.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 29.27,
+ "dsm_max_in_footprint": 29.28,
+ "worst_cells": [
+  [
+   -430.0,
+   -73.0,
+   24.38,
+   25.37
+  ],
+  [
+   -443.0,
+   -64.0,
+   23.97,
+   24.6
+  ],
+  [
+   -462.0,
+   -9.0,
+   23.93,
+   24.48
+  ],
+  [
+   -424.0,
+   -72.0,
+   24.48,
+   24.97
+  ],
+  [
+   -425.0,
+   -5.0,
+   24.24,
+   24.72
+  ],
+  [
+   -422.0,
+   -44.0,
+   23.89,
+   24.27
+  ],
+  [
+   -425.0,
+   -25.0,
+   26.26,
+   26.63
+  ],
+  [
+   -448.0,
+   -50.0,
+   24.03,
+   24.39
+  ],
+  [
+   -429.0,
+   -73.0,
+   24.46,
+   24.82
+  ],
+  [
+   -451.0,
+   2.0,
+   24.11,
+   24.45
+  ],
+  [
+   -422.0,
+   -43.0,
+   23.94,
+   24.27
+  ],
+  [
+   -424.0,
+   -25.0,
+   26.3,
+   26.6
+  ],
+  [
+   -421.0,
+   -71.0,
+   24.34,
+   24.62
+  ],
+  [
+   -465.0,
+   0.0,
+   23.87,
+   24.13
+  ],
+  [
+   -450.0,
+   -37.0,
+   26.32,
+   26.57
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\pps_admin_building\\ref.json",
+ "iou_waiver": "All 678 lidar-only cells are street and lawn trees 1-6 m outside the eaves (src/iou_cells.py): multi-height canopy along S Bellefield Ave, S Dithridge St and the Forbes Ave lawn; no lidar-only cell holds a roof or wall return at eave height.",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7819 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "pps_admin_building",
+ "command": "verify"
+}
