@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\william_pitt_union.raw.glb",
+ "objects": 142,
+ "triangles": 36624,
+ "materials": 9,
+ "proxies": {
+  "SHADOW_WILLIAM_PITT_UNION": {
+   "name": "SHADOW_WILLIAM_PITT_UNION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 612,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 612,
+   "ok": true
+  },
+  "COLLIDER_WILLIAM_PITT_UNION": {
+   "name": "COLLIDER_WILLIAM_PITT_UNION",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 142,
+   "usedObjects": 142,
+   "boxedObjects": 0,
+   "parts": 2843,
+   "reliefParts": 1781,
+   "droppedFaces": 4182,
+   "trisAfterRelief": 27354,
+   "smallObjects": "upper decimated",
+   "planarTris": 27354,
+   "partSteps": [],
+   "walkZoneTris": 4157,
+   "upperTris": 11142,
+   "walkZoneM": 4.5,
+   "tris": 15299,
+   "ok": true
+  }
+ },
+ "kb": 3420.4,
+ "ok": true,
+ "slug": "william_pitt_union",
+ "command": "export"
+}

@@ -1,0 +1,81 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\william_pitt_union.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\william_pitt_union.glb",
+ "inputKb": 3420.4,
+ "kb": 942.3,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 36624,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneDark",
+  "MAT_SkylightGlass",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 142,
+  "meshes": 142,
+  "primitives": 218,
+  "tris": 36624,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_WILLIAM_PITT_UNION": {
+   "role": "collider",
+   "tris": 15299,
+   "primitives": 1
+  },
+  "SHADOW_WILLIAM_PITT_UNION": {
+   "role": "shadow",
+   "tris": 612,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 35,
+  "punched": 1106
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 36624,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 36624,
+   "was": 36624,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WILLIAM_PITT_UNION",
+   "value": 612,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WILLIAM_PITT_UNION",
+   "value": 15299,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

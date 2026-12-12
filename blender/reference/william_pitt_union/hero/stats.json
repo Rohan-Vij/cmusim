@@ -1,0 +1,105 @@
+{
+ "slug": "william_pitt_union",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\william_pitt_union.blend",
+ "collection": "WILLIAM_PITT_UNION",
+ "children": [
+  "WILLIAM_PITT_UNION_MASSING",
+  "WILLIAM_PITT_UNION_FACADE_SE",
+  "WILLIAM_PITT_UNION_FACADE_DETAIL",
+  "WILLIAM_PITT_UNION_FACADE_NE",
+  "WILLIAM_PITT_UNION_FACADE_NW",
+  "WILLIAM_PITT_UNION_FACADE_SW",
+  "WILLIAM_PITT_UNION_FACADE_COURT",
+  "WILLIAM_PITT_UNION_PORCH_NW",
+  "WILLIAM_PITT_UNION_PORCH_DETAIL",
+  "WILLIAM_PITT_UNION_PORCH_NE",
+  "WILLIAM_PITT_UNION_ROOFS",
+  "WILLIAM_PITT_UNION_ROOF_DETAIL"
+ ],
+ "objects": 142,
+ "meshObjects": 142,
+ "triangles": 36624,
+ "materials": 9,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_RoofMembrane",
+  "MAT_RoofMembraneDark",
+  "MAT_SkylightGlass",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_WILLIAM_PITT_UNION": {
+   "name": "SHADOW_WILLIAM_PITT_UNION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 612,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 612,
+   "ok": true
+  },
+  "COLLIDER_WILLIAM_PITT_UNION": {
+   "name": "COLLIDER_WILLIAM_PITT_UNION",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 142,
+   "usedObjects": 142,
+   "boxedObjects": 0,
+   "parts": 2843,
+   "reliefParts": 1781,
+   "droppedFaces": 4182,
+   "trisAfterRelief": 27354,
+   "smallObjects": "upper decimated",
+   "planarTris": 27354,
+   "partSteps": [],
+   "walkZoneTris": 4157,
+   "upperTris": 11142,
+   "walkZoneM": 4.5,
+   "tris": 15299,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 36624,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WILLIAM_PITT_UNION_MASSING",
+   "ok": true
+  },
+  "SHADOW_WILLIAM_PITT_UNION": {
+   "value": 612,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WILLIAM_PITT_UNION": {
+   "value": 15299,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

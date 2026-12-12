@@ -1,0 +1,321 @@
+== inventory
+WILLIAM_PITT_UNION_FACADE_COURT    F_Slab_COURT10             tris   742 z   4.84.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_COURT    F_Slab_COURT8              tris   690 z  13.70.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_COURT    F_Slab_COURT9              tris  1582 z   4.88.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_AssemblyRoom_NE1_d       tris     4 z   8.10.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_LowSW_NW2_d              tris    12 z   8.10.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_LowSW_SE0_d              tris    28 z   8.10.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_LowSW_SE5_d              tris    12 z   8.10.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_LowSW_SW3_d              tris    24 z   8.97.. 11.97 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_NEWing_NE1_d             tris   182 z   6.50.. 12.34 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_NEWing_NW2_d             tris     8 z   7.00.. 12.20 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_NEWing_SE0_d             tris     8 z   7.00.. 12.20 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_NorthStrip_NW2_d         tris    16 z   8.10.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_PorchSE_NE1_d            tris     4 z   8.10.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_PorchSE_SE0_d            tris    40 z   3.19.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_PorchSE_SW3_d            tris     4 z   8.10.. 11.90 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_COURT10_d           tris   340 z  13.95.. 43.45 collide=0 uv=1 mats=['MAT_WhitePanel']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_COURT8_d            tris   320 z  17.41.. 43.45 collide=0 uv=1 mats=['MAT_WhitePanel']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_COURT9_d            tris   740 z  13.95.. 43.45 collide=0 uv=1 mats=['MAT_WhitePanel']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_NE1_d               tris   570 z  13.95.. 43.75 collide=0 uv=1 mats=['MAT_WhitePanel', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_NE3_d               tris  1580 z  13.95.. 43.75 collide=0 uv=1 mats=['MAT_WhitePanel', 'MAT_GlassDark', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_NE5_d               tris   578 z  13.95.. 43.75 collide=0 uv=1 mats=['MAT_WhitePanel', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_NW6_d               tris  1212 z   7.15.. 43.75 collide=0 uv=1 mats=['MAT_DarkBronze', 'MAT_WhitePanel', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_SE0_d               tris  1136 z   8.10.. 43.75 collide=0 uv=1 mats=['MAT_DarkBronze', 'MAT_WhitePanel', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_SW11_d              tris   570 z  13.95.. 43.75 collide=0 uv=1 mats=['MAT_WhitePanel', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_Slab_SW7_d               tris   578 z  13.95.. 43.75 collide=0 uv=1 mats=['MAT_WhitePanel', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_TerraceN_NE1_d           tris    12 z   6.70..  9.30 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_TerraceN_NW2_d           tris     4 z   6.70..  9.30 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_TerraceS_NE1_d           tris    16 z   6.70..  9.30 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_DETAIL   F_TerraceS_SE0_d           tris     4 z   6.70..  9.30 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_FACADE_NE       F_AssemblyRoom_NE1         tris    62 z   6.51.. 15.10 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NE       F_AssemblyWallE_NE1        tris     8 z  13.70.. 16.95 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NE       F_CourtRoof_NE1            tris     8 z   5.23.. 13.70 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NE       F_NEWing_NE1               tris   316 z   5.18.. 13.60 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NE       F_ParapetSW_NE1            tris     8 z  12.95.. 13.80 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NE       F_PorchNW_NE1              tris    30 z  11.45.. 13.30 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NE       F_PorchSE_NE1              tris    70 z   4.38.. 13.35 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NE       F_ServiceCourtSW_NE0       tris     8 z   8.57.. 12.20 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NE       F_Slab_NE1                 tris  1374 z  10.30.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NE       F_Slab_NE3                 tris  3338 z  13.60.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NE       F_Slab_NE5                 tris  1386 z   5.69.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NE       F_TerraceN_NE1             tris   160 z   5.45.. 10.30 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NE       F_TerraceS_NE1             tris   204 z   5.28.. 10.30 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NW       F_AssemblyRoom_NW2         tris    28 z   7.27.. 15.10 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_AssemblyRoom_NW4         tris    16 z   8.70.. 15.10 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_AssemblyWallE_NW2        tris    16 z   7.11.. 16.95 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_CourtRoof_NW5            tris     8 z   6.06.. 13.70 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_LowSW_NW2                tris   150 z   6.31.. 12.95 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NW       F_NEWing_NW2               tris   126 z   5.31.. 13.60 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NW       F_NorthStrip_NW2           tris   194 z   6.87.. 13.30 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NW       F_NorthStrip_NW4           tris    16 z   7.92.. 13.30 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_NorthStrip_NW6           tris    16 z   8.59.. 13.30 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_ParapetSE_NW2            tris     8 z  12.95.. 13.85 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NW       F_ParapetSW_NW2            tris     8 z  12.90.. 13.80 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NW       F_PorchNW_NW2              tris    30 z  11.45.. 13.30 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_NW       F_ServiceCourtSW_NW1       tris     8 z   8.62.. 12.20 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_Slab_NW6                 tris  3106 z   5.90.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_Slab_RET2                tris    38 z  13.60.. 45.20 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_NW       F_TerraceN_NW2             tris    72 z   5.71.. 10.30 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_AssemblyRoom_SE0         tris    48 z  12.95.. 15.10 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_AssemblyWallE_SE0        tris     8 z  15.00.. 16.95 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_CourtRoof_SE0            tris     8 z  12.95.. 13.70 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_CourtRoof_SE2            tris     8 z   5.00.. 13.70 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_CourtRoof_SE3            tris     8 z   4.90.. 13.70 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_LowSW_SE0                tris   338 z   3.70.. 12.95 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_LowSW_SE4                tris    16 z   7.89.. 12.95 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_LowSW_SE5                tris   150 z   6.47.. 12.95 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_NEWing_SE0               tris   126 z   4.70.. 13.60 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_NorthStrip_SE0           tris    18 z   6.86.. 13.30 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_ParapetSE_SE0            tris     8 z  12.90.. 13.85 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_ParapetSW_SE0            tris    16 z  12.90.. 13.80 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_PorchSE_SE0              tris   398 z   2.86.. 13.35 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_Limestone', 'MAT_GlassDark', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_ServiceCourtSW_SE3       tris     8 z   8.48.. 12.20 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_Slab_RET4                tris    38 z  13.60.. 45.20 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SE       F_Slab_SE0                 tris  2802 z   2.83.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_TerraceSE_SE0            tris    18 z   2.91..  6.70 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SE       F_TerraceS_SE0             tris    72 z   5.27.. 10.30 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SW       F_AssemblyRoom_SW3         tris    16 z   8.74.. 15.10 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_AssemblyRoom_SW5         tris    16 z   8.69.. 15.10 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_AssemblyWallE_SW3        tris    16 z  15.00.. 16.95 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_LowSW_SW3                tris    46 z   8.38.. 12.95 collide=1 uv=1 mats=['MAT_GlassShopfront', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_NorthStrip_SW3           tris    16 z   7.92.. 13.30 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_NorthStrip_SW5           tris    16 z   8.62.. 13.30 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_ParapetSE_SW3            tris     8 z  12.95.. 13.85 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SW       F_ParapetSW_SW3            tris     8 z  12.90.. 13.80 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SW       F_PorchNW_SW3              tris    30 z  11.45.. 13.30 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SW       F_PorchSE_SW3              tris    78 z   2.99.. 13.35 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_BrickRed', 'MAT_Limestone']
+WILLIAM_PITT_UNION_FACADE_SW       F_ServiceCourtSW_SW2       tris     8 z   8.57.. 12.20 collide=1 uv=1 mats=['MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_Slab_SW11                tris  1368 z  12.95.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_Slab_SW7                 tris  1396 z   6.85.. 45.20 collide=1 uv=1 mats=['MAT_GlassDark', 'MAT_Limestone', 'MAT_BrickRed']
+WILLIAM_PITT_UNION_FACADE_SW       F_TerraceSE_SW3            tris    18 z   4.18..  6.70 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_AssemblyRoom             tris    20 z   5.81.. 15.10 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_AssemblySkylight         tris    12 z  15.10.. 18.70 collide=1 uv=1 mats=['MAT_SkylightGlass']
+WILLIAM_PITT_UNION_MASSING         M_AssemblyWallE            tris    12 z   5.70.. 16.95 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_CourtRoof                tris    24 z   4.15.. 13.70 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembrane']
+WILLIAM_PITT_UNION_MASSING         M_CourtSkylight            tris    20 z  13.70.. 16.95 collide=1 uv=1 mats=['MAT_SkylightGlass']
+WILLIAM_PITT_UNION_MASSING         M_CourtSouth               tris    16 z   4.39.. 16.60 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembrane']
+WILLIAM_PITT_UNION_MASSING         M_LeanTo                   tris    12 z   5.33.. 15.00 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_LowSW                    tris    20 z   3.02.. 12.95 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_NEWing                   tris    12 z   3.99.. 13.60 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_NorthStrip               tris    24 z   6.11.. 13.30 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_PH_Machine               tris    12 z  44.30.. 49.90 collide=1 uv=1 mats=['MAT_PaintedMasonry', 'MAT_RoofMembrane']
+WILLIAM_PITT_UNION_MASSING         M_PH_Overrun               tris    12 z  44.30.. 52.55 collide=1 uv=1 mats=['MAT_PaintedMasonry', 'MAT_RoofMembrane']
+WILLIAM_PITT_UNION_MASSING         M_PH_South                 tris    20 z  44.30.. 47.40 collide=1 uv=1 mats=['MAT_PaintedMasonry', 'MAT_RoofMembrane']
+WILLIAM_PITT_UNION_MASSING         M_PH_SouthTop              tris    12 z  47.35.. 48.30 collide=1 uv=1 mats=['MAT_PaintedMasonry', 'MAT_RoofMembrane']
+WILLIAM_PITT_UNION_MASSING         M_PH_West                  tris    12 z  44.30.. 47.50 collide=1 uv=1 mats=['MAT_PaintedMasonry', 'MAT_RoofMembrane']
+WILLIAM_PITT_UNION_MASSING         M_ParapetSE                tris    12 z  12.90.. 13.85 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_ParapetSW                tris    12 z  12.90.. 13.80 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_PorchNE                  tris    12 z   8.95.. 10.25 collide=1 uv=1 mats=['MAT_DarkBronze', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_PorchNEDeck              tris    12 z   4.30..  6.50 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_PorchNW                  tris    12 z  11.45.. 13.35 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_PorchNWDeck              tris    12 z   5.25..  7.15 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_PorchSE                  tris    12 z   2.12.. 13.35 collide=1 uv=1 mats=['MAT_Limestone', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_RoofRaisedS              tris    12 z  12.90.. 14.85 collide=1 uv=1 mats=['MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_RoofUnitC                tris    12 z  12.90.. 15.30 collide=1 uv=1 mats=['MAT_MetalPanel']
+WILLIAM_PITT_UNION_MASSING         M_RoofUnitW                tris    12 z  12.90.. 15.65 collide=1 uv=1 mats=['MAT_MetalPanel']
+WILLIAM_PITT_UNION_MASSING         M_ServiceCourtSW           tris    12 z   7.85.. 12.20 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_SkylightsSW              tris    12 z  12.90.. 14.55 collide=1 uv=1 mats=['MAT_MetalPanel', 'MAT_SkylightGlass']
+WILLIAM_PITT_UNION_MASSING         M_SkylightsW               tris    12 z  12.90.. 14.60 collide=1 uv=1 mats=['MAT_MetalPanel', 'MAT_SkylightGlass']
+WILLIAM_PITT_UNION_MASSING         M_Slab                     tris    44 z   2.13.. 44.30 collide=1 uv=1 mats=['MAT_BrickRed', 'MAT_RoofMembraneDark']
+WILLIAM_PITT_UNION_MASSING         M_SlabParapet              tris    96 z  44.25.. 45.20 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_TerraceN                 tris    12 z   4.77.. 10.30 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_TerraceS                 tris    12 z   2.96.. 10.30 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_MASSING         M_TerraceSE                tris    12 z   2.21..  6.70 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_PORCH_DETAIL    P_PorchNERails             tris   200 z   5.60..  7.48 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_PORCH_DETAIL    P_PorticoRails             tris    48 z   6.55..  8.07 collide=0 uv=1 mats=['MAT_DarkBronze']
+WILLIAM_PITT_UNION_PORCH_DETAIL    P_TerraceNRail             tris   304 z  10.30.. 11.37 collide=0 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_PORCH_DETAIL    P_TerraceSERail            tris   600 z   6.70..  7.82 collide=0 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_PORCH_DETAIL    P_TerraceSRail             tris   328 z  10.30.. 11.37 collide=0 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_PORCH_NE        P_PorchNE                  tris   104 z   4.90..  9.00 collide=1 uv=1 mats=['MAT_DarkBronze', 'MAT_Limestone']
+WILLIAM_PITT_UNION_PORCH_NW        P_PorticoCheeks            tris    24 z   6.30..  7.60 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_PORCH_NW        P_PorticoNW                tris   406 z   6.00.. 11.45 collide=1 uv=1 mats=['MAT_Limestone']
+WILLIAM_PITT_UNION_ROOFS           R_Units                    tris    70 z  12.93.. 44.85 collide=1 uv=1 mats=['MAT_MetalPanel']
+WILLIAM_PITT_UNION_ROOF_DETAIL     R_AssemblySkylightRibs     tris    96 z  15.15.. 18.50 collide=0 uv=1 mats=['MAT_MetalPanel']
+WILLIAM_PITT_UNION_ROOF_DETAIL     R_CourtSkylightRibs        tris    64 z  14.06.. 17.01 collide=0 uv=1 mats=['MAT_MetalPanel']
+== massing volumes (open edges / nonmanifold / signed volume)
+  M_Slab               open 0 nonmanifold 0 vol   46772.6 z_base 2.13 z_top 44.3
+  M_SlabParapet        open 0 nonmanifold 0 vol     102.9 z_base 44.25 z_top 45.2
+  M_PH_West            open 0 nonmanifold 0 vol     141.6 z_base 44.3 z_top 47.5
+  M_PH_Machine         open 0 nonmanifold 0 vol     276.0 z_base 44.3 z_top 49.9
+  M_PH_Overrun         open 0 nonmanifold 0 vol     138.6 z_base 44.3 z_top 52.55
+  M_PH_South           open 0 nonmanifold 0 vol      78.7 z_base 44.3 z_top 47.4
+  M_LowSW              open 0 nonmanifold 0 vol    8906.6 z_base 3.02 z_top 12.95
+  M_AssemblyRoom       open 0 nonmanifold 0 vol    3895.2 z_base 5.81 z_top 15.1
+  M_AssemblySkylight   open 0 nonmanifold 0 vol     252.3 z_base 15.1 z_top 18.7
+  M_AssemblyWallE      open 0 nonmanifold 0 vol     156.9 z_base 5.7 z_top 16.95
+  M_NorthStrip         open 0 nonmanifold 0 vol    1601.7 z_base 6.11 z_top 13.3
+  M_CourtRoof          open 0 nonmanifold 0 vol    2887.3 z_base 4.15 z_top 13.7
+  M_CourtSkylight      open 0 nonmanifold 0 vol     430.1 z_base 13.7 z_top 16.95
+  M_CourtSouth         open 0 nonmanifold 0 vol     588.3 z_base 4.39 z_top 16.6
+  M_LeanTo             open 0 nonmanifold 0 vol     364.7 z_base 5.33 z_top 15.0
+  M_RoofRaisedS        open 0 nonmanifold 0 vol      89.8 z_base 12.9 z_top 14.85
+  M_RoofUnitC          open 0 nonmanifold 0 vol      21.3 z_base 12.9 z_top 15.3
+  M_SkylightsW         open 0 nonmanifold 0 vol      26.5 z_base 12.9 z_top 14.6
+  M_RoofUnitW          open 0 nonmanifold 0 vol      66.0 z_base 12.9 z_top 15.65
+  M_SkylightsSW        open 0 nonmanifold 0 vol      92.4 z_base 12.9 z_top 14.55
+  M_ParapetSE          open 0 nonmanifold 0 vol      16.1 z_base 12.9 z_top 13.85
+  M_ParapetSW          open 0 nonmanifold 0 vol      12.2 z_base 12.9 z_top 13.8
+  M_PH_SouthTop        open 0 nonmanifold 0 vol       3.2 z_base 47.35 z_top 48.3
+  M_NEWing             open 0 nonmanifold 0 vol    3955.4 z_base 3.99 z_top 13.6
+  M_PorchNE            open 0 nonmanifold 0 vol      37.5 z_base 8.95 z_top 10.25
+  M_PorchNEDeck        open 0 nonmanifold 0 vol     235.6 z_base 4.3 z_top 6.5
+  M_TerraceS           open 0 nonmanifold 0 vol     509.4 z_base 2.96 z_top 10.3
+  M_TerraceN           open 0 nonmanifold 0 vol     360.1 z_base 4.77 z_top 10.3
+  M_PorchNW            open 0 nonmanifold 0 vol     158.5 z_base 11.45 z_top 13.35
+  M_PorchNWDeck        open 0 nonmanifold 0 vol     152.4 z_base 5.25 z_top 7.15
+  M_PorchSE            open 0 nonmanifold 0 vol    1153.1 z_base 2.12 z_top 13.35
+  M_TerraceSE          open 0 nonmanifold 0 vol     354.1 z_base 2.21 z_top 6.7
+  M_ServiceCourtSW     open 0 nonmanifold 0 vol     349.6 z_base 7.85 z_top 12.2
+== degenerate faces
+== coplanar same-facing overlaps > 0.05 m2 (z-fight candidates)
+  M_CourtRoof[MAT_BrickRed] x M_CourtSouth[MAT_BrickRed]: 4 pairs, 195.73 m2; largest 72.62 at z 8.93 (u -0.5, v -6.6) n (0.69, -0.72, 0.0)
+  M_PH_Machine[MAT_PaintedMasonry] x M_PH_Overrun[MAT_PaintedMasonry]: 1 pairs, 8.83 m2; largest 8.83 at z 44.3 (u 12.2, v 20.2) n (0.0, 0.0, -1.0)
+  M_AssemblyWallE[MAT_BrickRed] x M_LeanTo[MAT_BrickRed]: 1 pairs, 7.91 m2; largest 7.91 at z 11.33 (u -4.4, v 9.8) n (0.72, 0.69, 0.0)
+  F_Slab_COURT9[MAT_Limestone] x F_Slab_COURT9[MAT_BrickRed]: 74 pairs, 7.45 m2; largest 0.10 at z 13.95 (u 9.1, v -5.3) n (0.0, 0.0, 1.0)
+  M_PH_Overrun[MAT_PaintedMasonry] x M_PH_West[MAT_PaintedMasonry]: 1 pairs, 4.96 m2; largest 4.96 at z 44.3 (u 5.8, v 22.2) n (0.0, 0.0, -1.0)
+  F_Slab_COURT10[MAT_Limestone] x F_Slab_COURT10[MAT_BrickRed]: 34 pairs, 3.42 m2; largest 0.10 at z 13.95 (u 4.9, v -6.5) n (0.0, 0.0, 1.0)
+  M_CourtSkylight[MAT_SkylightGlass] x R_CourtSkylightRibs[MAT_MetalPanel]: 3 pairs, 3.33 m2; largest 2.14 at z 16.28 (u -2.0, v 7.0) n (-0.2, -0.19, 0.96)
+  F_Slab_COURT8[MAT_Limestone] x F_Slab_COURT8[MAT_BrickRed]: 32 pairs, 3.22 m2; largest 0.10 at z 17.41 (u -0.5, v 17.5) n (0.0, 0.0, 1.0)
+  M_Slab[MAT_BrickRed] x M_TerraceS[MAT_Limestone]: 1 pairs, 1.47 m2; largest 1.47 at z 23.22 (u 11.2, v -20.7) n (0.69, -0.72, 0.0)
+  F_NEWing_NE1[MAT_BrickRed] x M_PorchNEDeck[MAT_Limestone]: 1 pairs, 1.47 m2; largest 1.47 at z 6.5 (u 41.4, v 5.7) n (0.0, 0.0, 1.0)
+  M_LowSW[MAT_BrickRed] x M_ParapetSE[MAT_Limestone]: 1 pairs, 1.37 m2; largest 1.37 at z 7.98 (u -15.9, v -20.7) n (0.69, -0.72, 0.0)
+  F_LowSW_SE0[MAT_Limestone] x F_ParapetSE_SE0[MAT_Limestone]: 15 pairs, 1.36 m2; largest 0.12 at z 12.73 (u -3.1, v -20.8) n (0.69, -0.72, 0.0)
+  F_Slab_NW6[MAT_BrickRed] x M_PorchNWDeck[MAT_Limestone]: 3 pairs, 1.10 m2; largest 0.37 at z 7.15 (u 11.2, v 34.4) n (0.0, 0.0, 1.0)
+  F_NorthStrip_NW2[MAT_BrickRed] x F_Slab_NW6[MAT_BrickRed]: 1 pairs, 1.09 m2; largest 1.09 at z 25.88 (u -1.1, v 32.3) n (-0.69, 0.72, 0.0)
+  F_LowSW_SE0[MAT_BrickRed] x F_Slab_SE0[MAT_BrickRed]: 1 pairs, 1.02 m2; largest 1.02 at z 25.88 (u -1.1, v -20.8) n (0.69, -0.72, 0.0)
+  F_Slab_SE0[MAT_BrickRed] x F_TerraceS_SE0[MAT_BrickRed]: 1 pairs, 0.86 m2; largest 0.86 at z 25.88 (u 23.7, v -20.8) n (0.69, -0.72, 0.0)
+  F_LowSW_SW3[MAT_Limestone] x F_ParapetSW_SW3[MAT_Limestone]: 3 pairs, 0.85 m2; largest 0.64 at z 12.73 (u -42.1, v -7.9) n (-0.72, -0.69, 0.0)
+  M_LowSW[MAT_BrickRed] x M_ParapetSW[MAT_Limestone]: 1 pairs, 0.85 m2; largest 0.85 at z 7.98 (u -42.0, v -5.9) n (-0.72, -0.69, 0.0)
+  F_PorchNW_NE1[MAT_Limestone] x F_PorchNW_NW2[MAT_Limestone]: 2 pairs, 0.70 m2; largest 0.35 at z 13.3 (u 19.5, v 34.5) n (-0.0, 0.0, 1.0)
+  F_Slab_NE5[MAT_Limestone] x F_Slab_RET4[MAT_Limestone]: 4 pairs, 0.54 m2; largest 0.22 at z 44.3 (u 24.6, v 16.8) n (-0.0, 0.0, 1.0)
+  F_Slab_SE0[MAT_Limestone] x F_TerraceS_SE0[MAT_Limestone]: 1 pairs, 0.53 m2; largest 0.53 at z 5.14 (u 23.7, v -20.8) n (0.69, -0.72, 0.0)
+  F_PorchNW_NW2[MAT_Limestone] x F_PorchNW_SW3[MAT_Limestone]: 2 pairs, 0.44 m2; largest 0.22 at z 13.3 (u 11.2, v 37.3) n (-0.0, 0.0, 1.0)
+  F_Slab_NE1[MAT_Limestone] x F_Slab_RET2[MAT_Limestone]: 2 pairs, 0.43 m2; largest 0.21 at z 44.3 (u 24.8, v -13.7) n (-0.0, 0.0, 1.0)
+  F_Slab_SE0[MAT_Limestone] x F_TerraceS_SE0[MAT_BrickRed]: 1 pairs, 0.34 m2; largest 0.34 at z 5.14 (u 23.7, v -20.8) n (0.69, -0.72, 0.0)
+  F_Slab_SE0[MAT_BrickRed] x F_TerraceS_SE0[MAT_Limestone]: 1 pairs, 0.28 m2; largest 0.28 at z 25.88 (u 23.7, v -20.8) n (0.69, -0.72, 0.0)
+  F_NorthStrip_NW2[MAT_Limestone] x F_Slab_NW6[MAT_Limestone]: 2 pairs, 0.23 m2; largest 0.12 at z 6.68 (u -1.1, v 32.3) n (-0.69, 0.72, 0.0)
+  F_ParapetSE_SE0[MAT_Limestone] x F_Slab_SE0[MAT_BrickRed]: 1 pairs, 0.19 m2; largest 0.19 at z 25.88 (u -1.1, v -20.8) n (0.69, -0.72, 0.0)
+  F_PorchSE_SW3[MAT_Limestone] x F_Slab_SE0[MAT_Limestone]: 1 pairs, 0.16 m2; largest 0.16 at z 13.25 (u 0.3, v -21.0) n (0.0, 0.0, 1.0)
+  F_PorchSE_SE0[MAT_Limestone] x F_PorchSE_SW3[MAT_Limestone]: 2 pairs, 0.15 m2; largest 0.08 at z 12.9 (u 13.0, v -25.9) n (0.0, 0.0, -1.0)
+  F_LowSW_SE0[MAT_Limestone] x F_Slab_SE0[MAT_Limestone]: 1 pairs, 0.15 m2; largest 0.15 at z 7.07 (u -1.1, v -20.8) n (0.69, -0.72, 0.0)
+  F_PorchSE_NE1[MAT_Limestone] x F_PorchSE_SE0[MAT_Limestone]: 2 pairs, 0.15 m2; largest 0.07 at z 12.9 (u 13.0, v -25.9) n (0.0, 0.0, -1.0)
+  F_LowSW_SE0[MAT_Limestone] x F_Slab_SE0[MAT_BrickRed]: 1 pairs, 0.09 m2; largest 0.09 at z 25.88 (u -1.1, v -20.8) n (0.69, -0.72, 0.0)
+  F_NorthStrip_NW2[MAT_Limestone] x F_Slab_NW6[MAT_BrickRed]: 1 pairs, 0.09 m2; largest 0.09 at z 25.88 (u -1.1, v 32.3) n (-0.69, 0.72, 0.0)
+  F_PorchSE_NE1[MAT_Limestone] x F_Slab_SE0[MAT_Limestone]: 1 pairs, 0.06 m2; largest 0.06 at z 13.25 (u 23.8, v -21.0) n (0.0, 0.0, 1.0)
+== glass faces with an opaque face 0.005..0.10 m behind (z-fight at distance)
+  521 glass faces, 1626 m2; gaps [(0.005, 11), (0.02, 510)]
+  BEHIND ('MAT_GlassDark', 'M_Slab', 'MAT_BrickRed') 1228.4
+  BEHIND ('MAT_GlassShopfront', 'M_NEWing', 'MAT_BrickRed') 98.6
+  BEHIND ('MAT_GlassDark', 'M_LowSW', 'MAT_BrickRed') 79.0
+  BEHIND ('MAT_GlassDark', 'M_PorchSE', 'MAT_Limestone') 62.0
+  BEHIND ('MAT_GlassDark', 'M_NEWing', 'MAT_BrickRed') 36.1
+  BEHIND ('MAT_GlassShopfront', 'M_PorchSE', 'MAT_Limestone') 33.1
+  BEHIND ('MAT_GlassShopfront', 'M_TerraceS', 'MAT_Limestone') 28.6
+  BEHIND ('MAT_GlassDark', 'M_NorthStrip', 'MAT_BrickRed') 24.3
+  BEHIND ('MAT_GlassShopfront', 'M_TerraceN', 'MAT_Limestone') 22.9
+  BEHIND ('MAT_GlassDark', 'M_AssemblyRoom', 'MAT_BrickRed') 6.1
+  BEHIND ('MAT_GlassShopfront', 'M_LowSW', 'MAT_BrickRed') 6.0
+  BEHIND ('MAT_GlassDark', 'F_Slab', 'MAT_BrickRed') 0.7
+  BIG 33.1 F_PorchSE_SE0 MAT_GlassShopfront 12.9 -25.7 5.0 0.02 M_PorchSE
+  BIG 13.1 F_NEWing_NE1 MAT_GlassShopfront 39.2 5.7 8.1 0.02 M_NEWing
+  BIG 13.0 F_NEWing_NE1 MAT_GlassShopfront 39.2 16.2 8.1 0.02 M_NEWing
+  BIG 13.0 F_NEWing_NE1 MAT_GlassShopfront 39.2 11.0 8.1 0.02 M_NEWing
+  BIG 13.0 F_NEWing_NE1 MAT_GlassShopfront 39.2 0.4 8.1 0.02 M_NEWing
+  BIG 13.0 F_NEWing_NE1 MAT_GlassShopfront 39.2 -4.8 8.1 0.02 M_NEWing
+  BIG 8.4 F_Slab_SE0 MAT_GlassDark 1.2 -20.7 10.0 0.02 M_Slab
+  BIG 8.4 F_Slab_NW6 MAT_GlassDark 21.2 32.2 10.0 0.02 M_Slab
+  BIG 8.4 F_Slab_NW6 MAT_GlassDark 1.2 32.2 10.0 0.02 M_Slab
+  BIG 8.3 F_NEWing_SE0 MAT_GlassShopfront 36.5 -7.5 9.6 0.02 M_NEWing
+  BIG 8.3 F_NEWing_SE0 MAT_GlassShopfront 33.1 -7.5 9.6 0.02 M_NEWing
+  BIG 8.3 F_NEWing_NW2 MAT_GlassShopfront 36.5 18.9 9.6 0.02 M_NEWing
+  total glass faces 560, area 2650 m2
+  depth step at 100 m (near 0.1, 24-bit): 0.006 m
+  depth step at 150 m (near 0.1, 24-bit): 0.013 m
+  depth step at 200 m (near 0.1, 24-bit): 0.024 m
+  depth step at 300 m (near 0.1, 24-bit): 0.054 m
+== collider {"SHADOW_WILLIAM_PITT_UNION": {"name": "SHADOW_WILLIAM_PITT_UNION", "budget": 3000, "source": "massing", "sourceObjects": 33, "smallObjects": "drop", "smallBelowM": 0.0, "planarTris": 572, "usedObjects": 33, "boxedObjects": 0, "tris": 572, "ok": true}, "COLLIDER_WILLIAM_PITT_UNION": {"name": "COLLIDER_WILLIAM_PITT_UNION", "budget": 16000, "source": "render-minus-relief", "sourceObjects": 134, "usedObjects": 134, "boxedObjects": 0, "parts": 2820, "reliefParts": 1729, "droppedFaces": 3800, "trisAfterRelief": 23622, "smallObjects": "upper decimated", "planarTris": 23622, "walkZoneTris": 3394, "upperTris": 11860, "walkZoneM": 4.5, "tris": 15254, "ok": true}}
+== entrance walks (u, v)
+  portico door u 6.13: max riser 0.02, risers [], stop (6.13, 37.94, 6.65, 'blocked at +0.36'), final z 6.65; profile [(6.1, 44.7, 6.58, 'dem'), (6.1, 43.4, 6.57, 'dem'), (6.1, 42.1, 6.54, 'dem'), (6.1, 40.8, 6.54, 'dem'), (6.1, 39.5, 6.56, 'dem'), (6.1, 38.1, 6.63, 'dem')]
+  portico door u 11.2: max riser 0.15, risers [0.06, 0.15, 0.15, 0.15], stop None, final z 7.15; profile [(11.2, 44.7, 6.48, 'dem'), (11.2, 43.4, 6.53, 'dem'), (11.2, 42.1, 6.53, 'dem'), (11.2, 40.8, 6.51, 'dem'), (11.2, 39.5, 6.54, 'dem'), (11.2, 38.1, 6.63, 'dem'), (11.2, 36.8, 7.15, 'col'), (11.2, 35.5, 7.15, 'col'), (11.2, 34.2, 7.15, 'col'), (11.2, 32.9, 7.15, 'col')]
+  portico door u 16.27: max riser 0.02, risers [], stop (16.27, 37.94, 6.65, 'blocked at +0.36'), final z 6.65; profile [(16.3, 44.7, 6.55, 'dem'), (16.3, 43.4, 6.54, 'dem'), (16.3, 42.1, 6.54, 'dem'), (16.3, 40.8, 6.56, 'dem'), (16.3, 39.5, 6.56, 'dem'), (16.3, 38.1, 6.64, 'dem')]
+  portico outer bay u 4.8: max riser 0.15, risers [0.06, 0.09, 0.15, 0.15], stop (4.8, 32.2, 7.15, 'blocked at +0.36'), final z 7.15; profile [(4.8, 44.7, 6.6, 'dem'), (4.8, 43.4, 6.59, 'dem'), (4.8, 42.1, 6.57, 'dem'), (4.8, 40.8, 6.55, 'dem'), (4.8, 39.5, 6.57, 'dem'), (4.8, 38.1, 6.66, 'dem'), (4.8, 36.8, 7.15, 'col'), (4.8, 35.5, 7.15, 'col'), (4.8, 34.2, 7.15, 'col'), (4.8, 32.9, 7.15, 'col')]
+  portico from the side (v 34.5, from u -2): max riser 0.00, risers [], stop (2.6, 34.5, 7.13, 'blocked at +0.36'), final z 7.13; profile [(-0.8, 34.5, 7.26, 'dem'), (0.4, 34.5, 7.2, 'dem'), (1.6, 34.5, 7.15, 'dem')]
+  portico from the side (v 34.5, from u 26): max riser 0.02, risers [], stop (19.7, 34.5, 6.96, 'blocked at +0.36'), final z 6.96; profile [(24.6, 34.5, 6.72, 'dem'), (23.2, 34.5, 6.82, 'dem'), (21.8, 34.5, 6.85, 'dem'), (20.4, 34.5, 6.94, 'dem')]
+  Bigelow porch centre v 5.7: max riser 0.00, risers [], stop (45.67, 5.7, 5.52, 'blocked at +0.36'), final z 5.52; profile [(52.6, 5.7, 5.31, 'dem'), (51.2, 5.7, 5.37, 'dem'), (49.8, 5.7, 5.4, 'dem'), (48.4, 5.7, 5.44, 'dem'), (47.0, 5.7, 5.48, 'dem')]
+  Bigelow porch v 3.0: max riser 0.15, risers [0.07, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15], stop (39.35, 3.0, 6.5, 'blocked at +0.36'), final z 6.50; profile [(52.6, 3.0, 5.3, 'dem'), (51.2, 3.0, 5.36, 'dem'), (49.8, 3.0, 5.39, 'dem'), (48.4, 3.0, 5.44, 'dem'), (47.0, 3.0, 5.48, 'dem'), (45.6, 3.0, 5.6, 'col'), (44.2, 3.0, 6.2, 'col'), (42.8, 3.0, 6.5, 'col'), (41.4, 3.0, 6.5, 'col'), (40.0, 3.0, 6.5, 'col')]
+  Bigelow porch off steps v 12: max riser 0.01, risers [], stop (43.66, 12.0, 5.6, 'blocked at +0.36'), final z 5.60; profile [(52.6, 12.0, 5.4, 'dem'), (51.2, 12.0, 5.42, 'dem'), (49.8, 12.0, 5.4, 'dem'), (48.4, 12.0, 5.43, 'dem'), (47.0, 12.0, 5.46, 'dem'), (45.6, 12.0, 5.51, 'dem'), (44.2, 12.0, 5.59, 'dem')]
+  Forbes entrance u 12.95: max riser 0.00, risers [], stop (12.95, -25.6, 3.19, 'blocked at +0.36'), final z 3.19; profile [(12.9, -35.0, 4.19, 'dem'), (12.9, -34.0, 3.93, 'dem'), (12.9, -33.0, 3.57, 'dem'), (12.9, -32.0, 3.28, 'dem'), (12.9, -31.0, 3.14, 'dem'), (12.9, -29.9, 3.13, 'dem'), (12.9, -28.9, 3.14, 'dem'), (12.9, -27.9, 3.15, 'dem'), (12.9, -26.9, 3.16, 'dem'), (12.9, -25.9, 3.19, 'dem')]
+  Forbes entrance u 9.0: max riser 0.00, risers [], stop (9.0, -25.6, 3.19, 'blocked at +0.36'), final z 3.19; profile [(9.0, -35.0, 4.21, 'dem'), (9.0, -34.0, 3.98, 'dem'), (9.0, -33.0, 3.63, 'dem'), (9.0, -32.0, 3.31, 'dem'), (9.0, -31.0, 3.13, 'dem'), (9.0, -29.9, 3.11, 'dem'), (9.0, -28.9, 3.13, 'dem'), (9.0, -27.9, 3.15, 'dem'), (9.0, -26.9, 3.18, 'dem'), (9.0, -25.9, 3.21, 'dem')]
+  west door v -0.5: max riser 0.00, risers [], stop (-51.7, -0.5, 8.93, 'blocked at +0.36'), final z 8.93; profile [(-56.4, -0.5, 8.99, 'dem'), (-54.8, -0.5, 8.98, 'dem'), (-53.2, -0.5, 8.96, 'dem')]
+  west door v 0.3: max riser 0.04, risers [0.04], stop (-42.0, 0.3, 8.97, 'blocked at +0.36'), final z 8.97; profile [(-56.4, 0.3, 8.97, 'dem'), (-54.8, 0.3, 8.96, 'dem'), (-53.2, 0.3, 8.96, 'dem'), (-51.6, 0.3, 8.92, 'dem'), (-50.0, 0.3, 8.93, 'dem'), (-48.4, 0.3, 8.95, 'dem'), (-46.8, 0.3, 8.96, 'dem'), (-45.2, 0.3, 8.97, 'dem'), (-43.6, 0.3, 8.96, 'dem')]
+  SE terrace approach u -5: max riser 0.01, risers [], stop (-5.0, -25.4, 3.33, 'blocked at +0.36'), final z 3.33; profile [(-5.0, -34.5, 4.41, 'dem'), (-5.0, -33.0, 3.96, 'dem'), (-5.0, -31.5, 3.7, 'dem'), (-5.0, -30.0, 3.57, 'dem'), (-5.0, -28.5, 3.46, 'dem'), (-5.0, -27.0, 3.34, 'dem'), (-5.0, -25.5, 3.33, 'dem')]
+  SE terrace approach v -23 from u -20: max riser 0.00, risers [], stop (-13.6, -23.0, 4.59, 'blocked at +0.36'), final z 4.59; profile [(-17.8, -23.0, 5.3, 'dem'), (-15.6, -23.0, 4.93, 'dem')]
+  NE slab wall above wing (v 25, from u 40): max riser 0.01, risers [], stop (29.5, 25.0, 5.85, 'blocked at +0.36'), final z 5.85; profile [(38.4, 25.0, 5.72, 'dem'), (36.8, 25.0, 5.7, 'dem'), (35.2, 25.0, 5.72, 'dem'), (33.6, 25.0, 5.74, 'dem'), (32.0, 25.0, 5.75, 'dem'), (30.4, 25.0, 5.8, 'dem')]
+  NE terrace S (v -15 from u 40): max riser 0.01, risers [], stop (29.5, -15.0, 5.68, 'blocked at +0.36'), final z 5.68; profile [(38.4, -15.0, 5.51, 'dem'), (36.8, -15.0, 5.38, 'dem'), (35.2, -15.0, 5.44, 'dem'), (33.6, -15.0, 5.59, 'dem'), (32.0, -15.0, 5.63, 'dem'), (30.4, -15.0, 5.69, 'dem')]
+  light well from SE (u 6, v -40): max riser 0.01, risers [], stop (6.0, -25.7, 3.21, 'blocked at +0.36'), final z 3.21; profile [(6.0, -36.3, 4.29, 'dem'), (6.0, -32.6, 3.5, 'dem'), (6.0, -28.9, 3.13, 'dem')]
+== door glass bottoms vs the collider surface in front
+  F_Slab_SE0 MAT_GlassDark glass 8.10..11.90 at (u 1.2, v -20.7); 0.6 m out: 6.70 (col) DEM 3.86
+  F_LowSW_SE0 MAT_GlassDark glass 8.10..11.90 at (u -26.7, v -20.7); 0.6 m out: 6.42 (dem) DEM 6.42
+  F_LowSW_SE0 MAT_GlassDark glass 8.10..11.90 at (u -23.1, v -20.7); 0.6 m out: 6.03 (dem) DEM 6.03
+  F_LowSW_SE0 MAT_GlassDark glass 8.10..11.90 at (u -19.5, v -20.7); 0.6 m out: 5.65 (dem) DEM 5.65
+  F_LowSW_SE0 MAT_GlassDark glass 8.10..11.90 at (u -15.9, v -20.7); 0.6 m out: 5.14 (dem) DEM 5.14
+  F_LowSW_SE0 MAT_GlassDark glass 8.10..11.90 at (u -12.3, v -20.7); 0.6 m out: 6.70 (col) DEM 4.48
+  F_LowSW_SE0 MAT_GlassDark glass 8.10..11.90 at (u -8.7, v -20.7); 0.6 m out: 6.70 (col) DEM 4.07
+  F_LowSW_SE0 MAT_GlassDark glass 8.10..11.90 at (u -5.1, v -20.7); 0.6 m out: 6.70 (col) DEM 4.13
+  F_LowSW_SE5 MAT_GlassDark glass 8.10..11.90 at (u -34.8, v -18.1); 0.6 m out: 7.57 (dem) DEM 7.57
+  F_LowSW_SE5 MAT_GlassDark glass 8.10..11.90 at (u -31.6, v -19.8); 0.6 m out: 7.08 (dem) DEM 7.08
+  F_NEWing_SE0 MAT_GlassShopfront glass 7.00..12.20 at (u 33.1, v -7.5); 0.6 m out: 5.74 (dem) DEM 5.74
+  F_NEWing_SE0 MAT_GlassShopfront glass 7.00..12.20 at (u 36.5, v -7.5); 0.6 m out: 5.69 (dem) DEM 5.69
+  F_TerraceS_SE0 MAT_GlassShopfront glass 6.70..9.30 at (u 26.8, v -20.7); 0.6 m out: 5.62 (dem) DEM 5.62
+  F_PorchSE_SE0 MAT_GlassDark glass 4.08..6.65 at (u 4.7, v -25.7); 0.6 m out: 3.20 (dem) DEM 3.20
+  F_PorchSE_SE0 MAT_GlassDark glass 8.10..11.90 at (u 4.7, v -25.7); 0.6 m out: 3.20 (dem) DEM 3.20
+  F_PorchSE_SE0 MAT_GlassDark glass 8.10..11.90 at (u 8.0, v -25.7); 0.6 m out: 3.20 (dem) DEM 3.20
+  F_PorchSE_SE0 MAT_GlassDark glass 8.10..11.90 at (u 11.3, v -25.7); 0.6 m out: 7.04 (col) DEM 3.19
+  F_PorchSE_SE0 MAT_GlassDark glass 8.10..11.90 at (u 14.6, v -25.7); 0.6 m out: 7.04 (col) DEM 3.16
+  F_PorchSE_SE0 MAT_GlassDark glass 8.10..11.90 at (u 17.9, v -25.7); 0.6 m out: 3.19 (dem) DEM 3.19
+  F_PorchSE_SE0 MAT_GlassDark glass 4.05..6.65 at (u 21.2, v -25.7); 0.6 m out: 3.18 (dem) DEM 3.18
+  F_PorchSE_SE0 MAT_GlassDark glass 8.10..11.90 at (u 21.2, v -25.7); 0.6 m out: 3.18 (dem) DEM 3.18
+  F_AssemblyRoom_NE1 MAT_GlassDark glass 8.10..11.90 at (u -5.0, v 19.3); 0.6 m out: 7.41 (dem) DEM 7.41
+  F_TerraceS_NE1 MAT_GlassShopfront glass 6.70..9.30 at (u 29.5, v -19.0); 0.6 m out: 5.58 (dem) DEM 5.58
+  F_TerraceS_NE1 MAT_GlassShopfront glass 6.70..9.30 at (u 29.5, v -15.7); 0.6 m out: 5.68 (dem) DEM 5.68
+  F_TerraceS_NE1 MAT_GlassShopfront glass 6.70..9.30 at (u 29.5, v -12.4); 0.6 m out: 5.78 (dem) DEM 5.78
+  F_TerraceS_NE1 MAT_GlassShopfront glass 6.70..9.30 at (u 29.5, v -9.1); 0.6 m out: 5.71 (dem) DEM 5.71
+  F_TerraceN_NE1 MAT_GlassShopfront glass 6.70..9.30 at (u 29.5, v 21.8); 0.6 m out: 5.77 (dem) DEM 5.77
+  F_TerraceN_NE1 MAT_GlassShopfront glass 6.70..9.30 at (u 29.5, v 25.1); 0.6 m out: 5.82 (dem) DEM 5.82
+  F_TerraceN_NE1 MAT_GlassShopfront glass 6.70..9.30 at (u 29.5, v 28.4); 0.6 m out: 5.85 (dem) DEM 5.85
+  F_PorchSE_NE1 MAT_GlassDark glass 8.10..11.90 at (u 22.9, v -23.1); 0.6 m out: 5.01 (dem) DEM 5.01
+  F_Slab_NW6 MAT_GlassDark glass 8.10..11.90 at (u 1.2, v 32.2); 0.6 m out: 7.17 (dem) DEM 7.17
+  F_Slab_NW6 MAT_GlassDark glass 8.10..11.90 at (u 21.2, v 32.2); 0.6 m out: 6.31 (dem) DEM 6.31
+  F_LowSW_NW2 MAT_GlassDark glass 8.10..11.90 at (u -32.8, v 2.7); 0.6 m out: 9.01 (dem) DEM 9.01
+  F_LowSW_NW2 MAT_GlassDark glass 8.10..11.90 at (u -36.4, v 2.7); 0.6 m out: 8.94 (dem) DEM 8.94
+  F_LowSW_NW2 MAT_GlassDark glass 8.10..11.90 at (u -40.0, v 2.6); 0.6 m out: 8.95 (dem) DEM 8.95
+  F_NorthStrip_NW2 MAT_GlassDark glass 8.10..11.90 at (u -4.9, v 32.2); 0.6 m out: 7.24 (dem) DEM 7.24
+  F_NorthStrip_NW2 MAT_GlassDark glass 8.10..11.90 at (u -8.5, v 32.2); 0.6 m out: 7.53 (dem) DEM 7.53
+  F_NorthStrip_NW2 MAT_GlassDark glass 8.10..11.90 at (u -12.1, v 32.2); 0.6 m out: 7.67 (dem) DEM 7.67
+  F_NorthStrip_NW2 MAT_GlassDark glass 8.10..11.90 at (u -15.7, v 32.2); 0.6 m out: 7.71 (dem) DEM 7.71
+  F_NEWing_NW2 MAT_GlassShopfront glass 7.00..12.20 at (u 36.5, v 18.9); 0.6 m out: 5.64 (dem) DEM 5.64
+  F_NEWing_NW2 MAT_GlassShopfront glass 7.00..12.20 at (u 33.1, v 18.9); 0.6 m out: 5.67 (dem) DEM 5.67
+  F_TerraceN_NW2 MAT_GlassShopfront glass 6.70..9.30 at (u 26.8, v 31.3); 0.6 m out: 6.12 (dem) DEM 6.12
+  F_PorchSE_SW3 MAT_GlassDark glass 8.10..11.90 at (u 3.0, v -23.1); 0.6 m out: 6.70 (col) DEM 3.52
+== ground contact (bottom > 0.1 m above the DEM; objects reaching below 10 m)
+  M_PorchNE: bottom 8.95 is 3.60 m above the DEM at (u 43.7, v -6.2)
+  F_Slab_SE0_d: bottom 8.10 is 4.15 m above the DEM at (u 1.2, v -20.8)
+  F_Slab_NW6_d: bottom 7.15 is 0.72 m above the DEM at (u 17.2, v 32.2)
+  F_LowSW_SE0_d: bottom 8.10 is 3.91 m above the DEM at (u -8.8, v -20.8)
+  F_LowSW_SE5_d: bottom 8.10 is 1.00 m above the DEM at (u -31.6, v -19.8)
+  F_AssemblyRoom_NE1_d: bottom 8.10 is 0.63 m above the DEM at (u -5.0, v 19.2)
+  F_NorthStrip_NW2_d: bottom 8.10 is 0.87 m above the DEM at (u -4.9, v 32.2)
+  F_NEWing_SE0_d: bottom 7.00 is 1.30 m above the DEM at (u 36.5, v -7.5)
+  F_NEWing_NE1_d: bottom 6.50 is 0.95 m above the DEM at (u 39.3, v -6.9)
+  F_NEWing_NW2_d: bottom 7.00 is 1.35 m above the DEM at (u 36.4, v 18.9)
+  F_TerraceS_SE0_d: bottom 6.70 is 1.08 m above the DEM at (u 26.9, v -20.8)
+  F_TerraceS_NE1_d: bottom 6.70 is 1.10 m above the DEM at (u 29.5, v -19.1)
+  F_TerraceN_NE1_d: bottom 6.70 is 0.90 m above the DEM at (u 29.5, v 21.7)
+  F_TerraceN_NW2_d: bottom 6.70 is 0.58 m above the DEM at (u 26.9, v 31.3)
+  F_PorchSE_NE1_d: bottom 8.10 is 3.80 m above the DEM at (u 23.0, v -23.2)
+  F_PorchSE_SW3_d: bottom 8.10 is 4.61 m above the DEM at (u 3.0, v -23.1)
+  F_PorchSE_NE1: bottom 4.38 is 0.34 m above the DEM at (u 22.9, v -25.8)
+  P_TerraceSERail: bottom 6.70 is 3.42 m above the DEM at (u 3.0, v -25.3)
+== see-through probe: horizontal rays at the building that cross the footprint without a front-facing hit
+  back-face first hits: 0

@@ -1,0 +1,50 @@
+{
+  "slug": "william_pitt_union",
+  "osm": "way/154245869",
+  "name": "William Pitt Union",
+  "model": "models/william_pitt_union.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "gallagher-plaza-portico",
+      "x": -816.3,
+      "y": -136,
+      "heading": 136,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "bigelow-lawn-porch",
+      "x": -750.4,
+      "y": -134.5,
+      "heading": 226,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "forbes-entrance",
+      "x": -753.1,
+      "y": -200.1,
+      "heading": 316,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9374,
+    "roofMedian": 0.07,
+    "tris": 36624,
+    "calls": 9,
+    "kb": 942.3,
+    "iouWaiver": "WPU abuts three other buildings whose roofs fall inside the 6 m check band: Bruce Hall (84 cells), the low link way/535897008 (45) and McCormick Hall (25 + 19 wall smear), plus the Bigelow-lawn and Forbes-side street trees (~110 cells); without the neighbour cells the tolerant IoU is ~0.96, 0 model-only cells"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/William_Pitt_Union",
+    "https://www.wikidata.org/wiki/Q8016943",
+    "https://www.openstreetmap.org/way/154245869",
+    "https://www.openstreetmap.org/way/1039983177"
+  ],
+  "note": "Former Hotel Schenley (Rutan & Russell, 1898, Beaux-Arts), University of Pittsburgh student union since 1956; not CMU. The west (quad) door, the quad-side windows, the Forbes entrance details and the service-court block door are assumed (blender/reference/william_pitt_union/NOTES.md)."
+}
