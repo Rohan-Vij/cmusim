@@ -1,0 +1,52 @@
+{
+  "slug": "warwick_plaza",
+  "osm": "way/166507535",
+  "name": "Warwick Plaza",
+  "model": "models/warwick_plaza.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-ave-kink",
+      "x": 475,
+      "y": 289,
+      "heading": 175,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Fifth Ave sidewalk, frontal on the kink: both bars with their green-spandrel window stacks, the long canopy and the lowered porte-cochere hood over the drive-under"
+    },
+    {
+      "name": "lobby-from-drive",
+      "x": 459,
+      "y": 274.5,
+      "heading": 186,
+      "pitch": 8,
+      "alt": 0,
+      "note": "W drive under the canopy, head-on at the narrow dark lobby door beside the W end bay; WARWICK PLAZA letters and the header-brick cross on the screen wall, dark band above it"
+    },
+    {
+      "name": "exit-drive-e-end",
+      "x": 510,
+      "y": 280,
+      "heading": 230,
+      "pitch": 12,
+      "alt": 0,
+      "note": "EXIT drive at the E end: three stacked balconies with white slabs and green glass rails, the charcoal roll-up garage door below"
+    }
+  ],
+  "metrics": {
+    "iou": 0.6912,
+    "roofMedian": 0.04,
+    "tris": 4614,
+    "calls": 8,
+    "kb": 141,
+    "iouWaiver": "lidar-only cells (621) are vegetation: Fifth Ave street trees N of the front and the hillside woods over the S wing and both ends; low-returns scan found no structure outside the ring"
+  },
+  "sources": [
+    "apartments.com listing 'Warwick Plaza', 5048 Fifth Ave, Pittsburgh PA 15232 (1959 co-op)",
+    "Estately / Weichert / BHHS real-estate listings for 5048 Fifth Ave units #101 and #306",
+    "USGS 3DEP lidar, via blender/reference/warwick_plaza/ref.json"
+  ],
+  "cmu": false,
+  "note": "Warwick Plaza, 5048 Fifth Ave: 1959 mid-century brick co-operative apartment block on the hillside S of Fifth Ave, two bars meeting at a kink plus a rear wing; three residential floors over a ground storey recessed under a long canopy. Lobby door beside the W end bay off the covered drive; side door at the E bar; roll-up garage door on the E end. Not CMU. Integrate: SIGN_1 has no data/signs.json style yet (light raised metal letters on brick)."
+}

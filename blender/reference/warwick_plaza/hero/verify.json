@@ -1,0 +1,170 @@
+{
+ "cells_compared": 664,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.19,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.6201,
+ "iou_osm": 0.9273,
+ "iou_lidar_tolerant": 0.6912,
+ "cells_lidar_only_beyond_1m": 621,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   445.0,
+   250.0
+  ],
+  [
+   448.0,
+   252.0
+  ],
+  [
+   451.0,
+   245.0
+  ],
+  [
+   456.0,
+   271.0
+  ],
+  [
+   461.0,
+   234.0
+  ],
+  [
+   463.0,
+   246.0
+  ],
+  [
+   471.0,
+   229.0
+  ],
+  [
+   482.0,
+   230.0
+  ],
+  [
+   489.0,
+   237.0
+  ],
+  [
+   493.0,
+   238.0
+  ],
+  [
+   498.0,
+   275.0
+  ],
+  [
+   501.0,
+   268.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 34.4,
+ "dsm_max_in_footprint": 44.88,
+ "worst_cells": [
+  [
+   483.0,
+   238.0,
+   27.74,
+   44.34
+  ],
+  [
+   476.0,
+   237.0,
+   27.74,
+   44.03
+  ],
+  [
+   484.0,
+   238.0,
+   27.74,
+   43.95
+  ],
+  [
+   485.0,
+   259.0,
+   27.74,
+   28.53
+  ],
+  [
+   485.0,
+   258.0,
+   27.74,
+   28.46
+  ],
+  [
+   477.0,
+   246.0,
+   28.5,
+   27.81
+  ],
+  [
+   466.0,
+   256.0,
+   28.85,
+   28.17
+  ],
+  [
+   470.0,
+   261.0,
+   27.74,
+   28.24
+  ],
+  [
+   488.0,
+   261.0,
+   27.74,
+   28.24
+  ],
+  [
+   466.0,
+   257.0,
+   28.85,
+   28.43
+  ],
+  [
+   487.0,
+   262.0,
+   27.74,
+   28.14
+  ],
+  [
+   495.0,
+   264.0,
+   27.74,
+   28.13
+  ],
+  [
+   472.0,
+   252.0,
+   27.74,
+   28.1
+  ],
+  [
+   470.0,
+   260.0,
+   27.74,
+   28.07
+  ],
+  [
+   471.0,
+   252.0,
+   27.74,
+   28.07
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\warwick_plaza\\ref.json",
+ "iou_waiver": "lidar-only cells (621) are vegetation: Fifth Ave street trees N of the front and the hillside woods over the S wing and both ends; low-returns scan found no structure outside the ring",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6912 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "warwick_plaza",
+ "command": "verify"
+}

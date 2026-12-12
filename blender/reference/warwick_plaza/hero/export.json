@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\warwick_plaza.raw.glb",
+ "objects": 22,
+ "triangles": 4624,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_WARWICK_PLAZA": {
+   "name": "SHADOW_WARWICK_PLAZA",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 334,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 334,
+   "ok": true
+  },
+  "COLLIDER_WARWICK_PLAZA": {
+   "name": "COLLIDER_WARWICK_PLAZA",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 22,
+   "usedObjects": 22,
+   "boxedObjects": 0,
+   "parts": 652,
+   "reliefParts": 452,
+   "droppedFaces": 1268,
+   "trisAfterRelief": 2082,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2082,
+   "tris": 2082,
+   "ok": true
+  }
+ },
+ "kb": 483.9,
+ "ok": true,
+ "slug": "warwick_plaza",
+ "command": "export"
+}

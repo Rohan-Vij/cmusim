@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\warwick_plaza.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\warwick_plaza.glb",
+ "inputKb": 483.9,
+ "kb": 141,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 4614,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_GlassRailTeal",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlassSeaGreen",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 21,
+  "meshes": 21,
+  "primitives": 57,
+  "tris": 4614,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_WARWICK_PLAZA": {
+   "role": "collider",
+   "tris": 2082,
+   "primitives": 1
+  },
+  "SHADOW_WARWICK_PLAZA": {
+   "role": "shadow",
+   "tris": 334,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "WARWICK PLAZA\n^5048"
+  }
+ ],
+ "glassId": {
+  "prims": 3,
+  "open": 42,
+  "punched": 296
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4614,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4614,
+   "was": 4614,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_WARWICK_PLAZA",
+   "value": 334,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_WARWICK_PLAZA",
+   "value": 2082,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

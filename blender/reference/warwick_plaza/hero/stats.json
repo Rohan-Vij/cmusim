@@ -1,0 +1,100 @@
+{
+ "slug": "warwick_plaza",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\warwick_plaza.blend",
+ "collection": "WARWICK_PLAZA",
+ "children": [
+  "WARWICK_PLAZA_MASSING",
+  "WARWICK_PLAZA_FACADE_N",
+  "WARWICK_PLAZA_MULLION_DETAIL",
+  "WARWICK_PLAZA_FACADE_W",
+  "WARWICK_PLAZA_RAIL_DETAIL",
+  "WARWICK_PLAZA_FACADE_E",
+  "WARWICK_PLAZA_FACADE_S",
+  "WARWICK_PLAZA_ROOFS",
+  "WARWICK_PLAZA_ROOF_DETAIL"
+ ],
+ "objects": 22,
+ "meshObjects": 22,
+ "triangles": 4624,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_GlassRailTeal",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlassSeaGreen",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_GlassRailTeal",
+  "MAT_SpandrelGlassSeaGreen"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_WARWICK_PLAZA": {
+   "name": "SHADOW_WARWICK_PLAZA",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 334,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 334,
+   "ok": true
+  },
+  "COLLIDER_WARWICK_PLAZA": {
+   "name": "COLLIDER_WARWICK_PLAZA",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 22,
+   "usedObjects": 22,
+   "boxedObjects": 0,
+   "parts": 652,
+   "reliefParts": 452,
+   "droppedFaces": 1268,
+   "trisAfterRelief": 2082,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2082,
+   "tris": 2082,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 4624,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "WARWICK_PLAZA_MASSING",
+   "ok": true
+  },
+  "SHADOW_WARWICK_PLAZA": {
+   "value": 334,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_WARWICK_PLAZA": {
+   "value": 2082,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
