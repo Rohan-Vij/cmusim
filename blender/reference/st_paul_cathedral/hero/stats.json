@@ -1,0 +1,105 @@
+{
+ "slug": "st_paul_cathedral",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\st_paul_cathedral.blend",
+ "collection": "ST_PAUL_CATHEDRAL",
+ "children": [
+  "ST_PAUL_CATHEDRAL_MASSING",
+  "ST_PAUL_CATHEDRAL_FACADE_S",
+  "ST_PAUL_CATHEDRAL_FACADE_E",
+  "ST_PAUL_CATHEDRAL_FACADE_W",
+  "ST_PAUL_CATHEDRAL_FACADE_N",
+  "ST_PAUL_CATHEDRAL_ROOFS",
+  "ST_PAUL_CATHEDRAL_WINDOW_DETAIL",
+  "ST_PAUL_CATHEDRAL_TRIM_DETAIL",
+  "ST_PAUL_CATHEDRAL_SPIRE_DETAIL",
+  "ST_PAUL_CATHEDRAL_RAIL_DETAIL"
+ ],
+ "objects": 64,
+ "meshObjects": 64,
+ "triangles": 58062,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_IronBlack",
+  "MAT_LeadCopper",
+  "MAT_Limestone",
+  "MAT_SignWhite",
+  "MAT_SlateBrown",
+  "MAT_StainedGlass"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_StainedGlass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_ST_PAUL_CATHEDRAL": {
+   "name": "SHADOW_ST_PAUL_CATHEDRAL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 53,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 918,
+   "usedObjects": 53,
+   "boxedObjects": 0,
+   "tris": 918,
+   "ok": true
+  },
+  "COLLIDER_ST_PAUL_CATHEDRAL": {
+   "name": "COLLIDER_ST_PAUL_CATHEDRAL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 64,
+   "usedObjects": 64,
+   "boxedObjects": 0,
+   "parts": 1454,
+   "reliefParts": 644,
+   "droppedFaces": 996,
+   "trisAfterRelief": 50294,
+   "smallObjects": "upper decimated",
+   "planarTris": 50294,
+   "partSteps": [],
+   "walkZoneTris": 7410,
+   "upperTris": 8082,
+   "walkZoneM": 4.5,
+   "tris": 15492,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 58062,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "ST_PAUL_CATHEDRAL_MASSING",
+   "ok": true
+  },
+  "SHADOW_ST_PAUL_CATHEDRAL": {
+   "value": 918,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_ST_PAUL_CATHEDRAL": {
+   "value": 15492,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

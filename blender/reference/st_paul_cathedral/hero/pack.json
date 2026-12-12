@@ -1,0 +1,90 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\st_paul_cathedral.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\st_paul_cathedral.glb",
+ "inputKb": 4983.6,
+ "kb": 1441.8,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 58038,
+ "materials": 7,
+ "materialNames": [
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_IronBlack",
+  "MAT_LeadCopper",
+  "MAT_Limestone",
+  "MAT_SlateBrown",
+  "MAT_StainedGlass"
+ ],
+ "input_": {
+  "nodes": 62,
+  "meshes": 62,
+  "primitives": 149,
+  "tris": 58038,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_ST_PAUL_CATHEDRAL": {
+   "role": "collider",
+   "tris": 15368,
+   "primitives": 1
+  },
+  "SHADOW_ST_PAUL_CATHEDRAL": {
+   "role": "shadow",
+   "tris": 918,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "(parish notice board, west of the portals: Mass and confession times; wording not legible in Street View)"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "(parish notice board, east of the portals: parish information; wording not legible in Street View)"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 545,
+  "punched": 932
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 58038,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 58038,
+   "was": 58038,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_ST_PAUL_CATHEDRAL",
+   "value": 918,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_ST_PAUL_CATHEDRAL",
+   "value": 15368,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

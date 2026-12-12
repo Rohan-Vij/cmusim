@@ -1,0 +1,50 @@
+{
+  "slug": "st_paul_cathedral",
+  "osm": "way/104431158",
+  "name": "Saint Paul Cathedral",
+  "model": "models/st_paul_cathedral.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-front",
+      "x": -359.9,
+      "y": 195.0,
+      "heading": 355,
+      "pitch": 20,
+      "alt": 0
+    },
+    {
+      "name": "fifth-craig-corner",
+      "x": -326.2,
+      "y": 210.2,
+      "heading": 315,
+      "pitch": 18,
+      "alt": 0
+    },
+    {
+      "name": "west-side-door",
+      "x": -383.2,
+      "y": 222.9,
+      "heading": 0,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9075,
+    "roofMedian": 0.09,
+    "tris": 58038,
+    "calls": 7,
+    "kb": 1441.8,
+    "iouWaiver": "lidar-only cells all lie in the ring outside the walls: trees W/E/S of the building (Fifth Ave, Dithridge side and N Craig St crowns), plus the parish block and link N of the apse, which lie beyond the map's north edge (AOI y 280); 0 model-only cells"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/St._Paul_Cathedral_(Pittsburgh)",
+    "https://sah-archipedia.org/node/17010",
+    "https://www.visitpittsburgh.com/things-to-do/arts-culture/architecture/churches/",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: Saint Paul Cathedral, 108 N Dithridge St on Fifth Ave (Egan & Prindeville, 1903-06, after Cologne Cathedral; Roman Catholic, not CMU). Limestone twin towers and crocketed spires to 85.2 (247 ft over grade), three gabled portals and the great west window on Fifth Ave, cross plan with 52-degree brown-grey slate roofs, transept great windows and corner turrets, aisles, polygonal apse, round chimney. Lidar-verified massing (roof median 0.09 m; IoU waived: the lidar-only ring is trees plus a parish block beyond the map's north edge), facades from Street View and Google 3D, fixed after an independent review (stained glass knifed into the walls, turrets engaged, the step-free west-side glazed door under a round window). The 9 OSM parts way/104431158#auto0-8 are inside the outline, so hideProcedural is empty; the rectory way/104431161 is its own hero. SIGN_1/2 are notice boards with (...) notes."
+}

@@ -1,0 +1,170 @@
+{
+ "cells_compared": 229,
+ "roof_residual_median_abs": 0.09,
+ "roof_residual_p95_abs": 0.21,
+ "roof_bias_median": 0.06,
+ "iou_lidar": 0.8481,
+ "iou_osm": 0.9358,
+ "iou_lidar_tolerant": 0.9075,
+ "cells_lidar_only_beyond_1m": 305,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -394.0,
+   266.0
+  ],
+  [
+   -393.0,
+   269.0
+  ],
+  [
+   -392.0,
+   296.0
+  ],
+  [
+   -390.0,
+   239.0
+  ],
+  [
+   -389.0,
+   260.0
+  ],
+  [
+   -386.0,
+   298.0
+  ],
+  [
+   -384.0,
+   234.0
+  ],
+  [
+   -379.0,
+   296.0
+  ],
+  [
+   -349.0,
+   301.0
+  ],
+  [
+   -342.0,
+   226.0
+  ],
+  [
+   -340.0,
+   264.0
+  ],
+  [
+   -338.0,
+   260.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 85.2,
+ "dsm_max_in_footprint": 84.99,
+ "worst_cells": [
+  [
+   -372.0,
+   268.0,
+   36.08,
+   36.94
+  ],
+  [
+   -361.0,
+   282.0,
+   36.08,
+   36.67
+  ],
+  [
+   -364.0,
+   275.0,
+   42.77,
+   42.43
+  ],
+  [
+   -366.0,
+   274.0,
+   42.46,
+   42.78
+  ],
+  [
+   -349.0,
+   277.0,
+   42.45,
+   42.76
+  ],
+  [
+   -366.0,
+   273.0,
+   42.61,
+   42.84
+  ],
+  [
+   -380.0,
+   292.0,
+   17.7,
+   17.48
+  ],
+  [
+   -385.0,
+   291.0,
+   17.7,
+   17.48
+  ],
+  [
+   -386.0,
+   291.0,
+   17.7,
+   17.48
+  ],
+  [
+   -370.0,
+   275.0,
+   42.47,
+   42.69
+  ],
+  [
+   -381.0,
+   292.0,
+   17.7,
+   17.49
+  ],
+  [
+   -382.0,
+   292.0,
+   17.7,
+   17.49
+  ],
+  [
+   -383.0,
+   292.0,
+   17.7,
+   17.49
+  ],
+  [
+   -380.0,
+   249.0,
+   21.2,
+   21.4
+  ],
+  [
+   -379.0,
+   292.0,
+   17.7,
+   17.5
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\st_paul_cathedral\\ref.json",
+ "iou_waiver": "lidar-only cells all lie in the ring outside the walls: trees W/E/S of the building (Fifth Ave, Dithridge side and N Craig St crowns), plus the parish block and link N of the apse, which lie beyond the map's north edge (AOI y 280); 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9075 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "st_paul_cathedral",
+ "command": "verify"
+}
