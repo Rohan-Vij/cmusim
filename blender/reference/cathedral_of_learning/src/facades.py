@@ -1045,8 +1045,11 @@ for sgn, v_top in ((-1, 389.5), (1, 396.5)):
 emit("F_Bigelow_Stair", st, "FACADE_W")
 # balustrade along the terrace edge (lidar 9.0), open onto the top landing; sloped cheek walls on the flights
 bl = MB(plan_map)
+# follow-up: the balustrade sits on the terrace wall (M_Terr_W's face u -570.0), flush with it. It was at
+# u -570.3..-569.95, 0.3 m out over the upper flights, and its underside (8.05) caught the head of a player hugging
+# the wall two risers up from the lower landings (z 6.35).
 for (va, vb) in ((375.0, 389.5), (396.5, 411.8)):
-    bl.box(-570.3, -569.95, va, vb, 8.05, 9.0, LIME, "FBTLR")
+    bl.box(-570.0, -569.65, va, vb, 8.05, 9.0, LIME, "FBTLR")
 for sgn, v_top in ((-1, 389.5), (1, 396.5)):
     va, vb = v_top, v_top + sgn * 0.5 * (n1 - 1)
     zv = (ZT, ZL + r1)

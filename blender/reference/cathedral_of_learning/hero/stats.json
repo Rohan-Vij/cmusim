@@ -54,10 +54,10 @@
    "parts": 2647,
    "reliefParts": 2262,
    "droppedFaces": 7458,
-   "trisAfterRelief": 14055,
+   "trisAfterRelief": 14113,
    "smallObjects": "relief-dropped",
-   "planarTris": 14055,
-   "tris": 14055,
+   "planarTris": 14113,
+   "tris": 14113,
    "ok": true
   }
  },
@@ -85,7 +85,7 @@
    "ok": true
   },
   "COLLIDER_CATHEDRAL_OF_LEARNING": {
-   "value": 14055,
+   "value": 14113,
    "max": 16000,
    "ok": true
   }

@@ -38,11 +38,11 @@
     }
   ],
   "metrics": {
-    "iou": 0.8792,
+    "iou": 0.8786,
     "roofMedian": 0.04,
     "tris": 46834,
     "calls": 6,
-    "kb": 1138.9,
+    "kb": 1140.2,
     "iouWaiver": "lidar-only cells (833 after the export fixes) are the Fifth Ave street trees and the east-lawn, Bigelow and Forbes trees inside the 6 m buffer (multi-return canopy and smooth crown tops at 10-24 m outside the walls, src/gaps.py); tree-masked tolerant IoU 0.975, 0 model-only cells, roof median 0.04 m"
   },
   "sources": [

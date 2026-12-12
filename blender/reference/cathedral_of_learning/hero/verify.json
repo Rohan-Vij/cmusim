@@ -3,10 +3,10 @@
  "roof_residual_median_abs": 0.04,
  "roof_residual_p95_abs": 0.4,
  "roof_bias_median": -0.02,
- "iou_lidar": 0.8228,
- "iou_osm": 0.9049,
- "iou_lidar_tolerant": 0.8792,
- "cells_lidar_only_beyond_1m": 833,
+ "iou_lidar": 0.8216,
+ "iou_osm": 0.9061,
+ "iou_lidar_tolerant": 0.8786,
+ "cells_lidar_only_beyond_1m": 837,
  "cells_model_only_beyond_1m": 0,
  "lidar_only_sample_xy": [
   [
@@ -18,44 +18,44 @@
    -68.0
   ],
   [
-   -691.0,
-   -63.0
+   -692.0,
+   -62.0
   ],
   [
-   -680.0,
-   -50.0
+   -681.0,
+   -51.0
   ],
   [
    -672.0,
-   -28.0
+   -39.0
   ],
   [
    -668.0,
-   -33.0
-  ],
-  [
-   -662.0,
-   -134.0
-  ],
-  [
-   -650.0,
-   -25.0
-  ],
-  [
-   -642.0,
-   -122.0
-  ],
-  [
-   -635.0,
    -38.0
   ],
   [
-   -612.0,
-   -61.0
+   -663.0,
+   -35.0
   ],
   [
-   -601.0,
-   -79.0
+   -651.0,
+   -21.0
+  ],
+  [
+   -643.0,
+   -32.0
+  ],
+  [
+   -635.0,
+   -42.0
+  ],
+  [
+   -612.0,
+   -65.0
+  ],
+  [
+   -602.0,
+   -76.0
   ]
  ],
  "model_only_sample_xy": [],
@@ -162,7 +162,7 @@
  "iou_waiver": "lidar-only cells (833 after the export fixes) are the Fifth Ave street trees and the east-lawn, Bigelow and Forbes trees inside the 6 m buffer (multi-return canopy and smooth crown tops at 10-24 m outside the walls, src/gaps.py); tree-masked tolerant IoU 0.975, 0 model-only cells, roof median 0.04 m",
  "gate_missed": [],
  "targets_missed": [
-  "iou_lidar_tolerant 0.8792 (>= 0.97)"
+  "iou_lidar_tolerant 0.8786 (>= 0.97)"
  ],
  "ok": true,
  "slug": "cathedral_of_learning",
