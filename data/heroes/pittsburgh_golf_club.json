@@ -1,0 +1,54 @@
+{
+  "slug": "pittsburgh_golf_club",
+  "osm": "way/544173624",
+  "name": "Pittsburgh Golf Club",
+  "model": "models/pittsburgh_golf_club.glb",
+  "cmu": false,
+  "hideProcedural": [
+    "way/544173665"
+  ],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "drive-court-portico",
+      "x": 561.0,
+      "y": -596.3,
+      "heading": 15,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Drive court head-on to the clubhouse: the four-column pedimented portico with the fanlight, the main French doors, the level balustraded porch roofs either side and the white glazed SE vestibule"
+    },
+    {
+      "name": "drive-court-west",
+      "x": 539.4,
+      "y": -586.4,
+      "heading": 65,
+      "pitch": 8,
+      "alt": 0,
+      "note": "West end of the drive court: the west sun porch and its side stair, the clubhouse main gable with end chimneys, and the red-brick wing of the west building"
+    },
+    {
+      "name": "service-drive-bridge",
+      "x": 570.5,
+      "y": -525.3,
+      "heading": 215,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Service drive under the enclosed green bridge: the clubhouse north block (screened sleeping porch, white top storey, roof railing) and the wing's three garage doors"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9143,
+    "roofMedian": 0.126,
+    "tris": 28632,
+    "calls": 11,
+    "kb": 727.4,
+    "iouWaiver": "363 of 445 lidar-only cells are rough tree canopy over/around the hall and clubhouse; the rest are site elements (pool terrace, drive deck, steps, neighbour shed). Tolerant IoU ~0.98 with tree cells excluded (src/lidar_only.py)."
+  },
+  "sources": [
+    "https://www.wpga.org/wpga-founding-club-series-pittsburgh-golf-club",
+    "https://digital.library.pitt.edu/islandora/object/pitt:00a376990m",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: Pittsburgh Golf Club, 5280 Northumberland St (club organised 1896; today a social, racquet and swimming club); not a CMU building. One model for both OSM ways of the complex: way/544173624, the west building (red-brick racquet hall with a light-grey standing-seam double gable, the grey-shingled 'Cortile' wing, flat north blocks), and way/544173665, the clubhouse (green-sided, white-trimmed, a four-column pedimented portico on the drive court, glazed porches, a 3-storey north block on Northumberland St), joined by an enclosed bridge over the service drive. Lidar-verified massing; facades from Street View (Jul 2017) and Google 3D obliques (reference only)."
+}

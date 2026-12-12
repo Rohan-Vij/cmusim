@@ -1,0 +1,176 @@
+{
+ "hall_W_pool_deck": {
+  "face": "M_HallWest/W",
+  "world": [
+   484.35,
+   -524.49
+  ],
+  "sill": 45.93,
+  "grade_out": 45.91,
+  "width": 1.8,
+  "kind": "panel"
+ },
+ "west_bldg_main_awning": {
+  "face": "M_HallEast/E",
+  "world": [
+   520.51,
+   -537.41
+  ],
+  "sill": 47.2,
+  "grade_out": 46.82,
+  "width": 1.7,
+  "kind": "french"
+ },
+ "annex_pool_1": {
+  "face": "M_SWAnnex/W",
+  "world": [
+   472.9,
+   -542.95
+  ],
+  "sill": 45.9,
+  "grade_out": 45.87,
+  "width": 1.8,
+  "kind": "french"
+ },
+ "annex_pool_2": {
+  "face": "M_SWAnnex/W",
+  "world": [
+   473.96,
+   -538.48
+  ],
+  "sill": 45.89,
+  "grade_out": 45.86,
+  "width": 1.8,
+  "kind": "french"
+ },
+ "annex_pool_3": {
+  "face": "M_SWAnnex/W",
+  "world": [
+   475.01,
+   -534.0
+  ],
+  "sill": 45.93,
+  "grade_out": 45.89,
+  "width": 1.8,
+  "kind": "french"
+ },
+ "annex_N": {
+  "face": "M_SWAnnex/N",
+  "world": [
+   479.26,
+   -532.04
+  ],
+  "sill": 45.92,
+  "grade_out": 45.89,
+  "width": 1.0,
+  "kind": "panel"
+ },
+ "north_block_B_service": {
+  "face": "M_NorthBlockB/NE",
+  "world": [
+   535.59,
+   -512.07
+  ],
+  "sill": 43.63,
+  "grade_out": 43.5,
+  "width": 1.0,
+  "kind": "panel"
+ },
+ "garage_1": {
+  "face": "M_WingEast/E",
+  "world": [
+   559.67,
+   -540.4
+  ],
+  "sill": 43.78,
+  "grade_out": 43.77,
+  "width": 2.7,
+  "kind": "garage"
+ },
+ "garage_2": {
+  "face": "M_WingEast/E",
+  "world": [
+   560.43,
+   -537.19
+  ],
+  "sill": 43.77,
+  "grade_out": 43.71,
+  "width": 2.7,
+  "kind": "garage"
+ },
+ "garage_3": {
+  "face": "M_WingEast/E",
+  "world": [
+   561.19,
+   -533.98
+  ],
+  "sill": 43.75,
+  "grade_out": 43.71,
+  "width": 2.7,
+  "kind": "garage"
+ },
+ "clubhouse_main_portico": {
+  "face": "M_CH_PorticoPorch/S",
+  "world": [
+   565.75,
+   -576.64
+  ],
+  "sill": 53.07,
+  "grade_out": 53.03,
+  "width": 1.9,
+  "kind": "french"
+ },
+ "clubhouse_west_porch": {
+  "face": "M_CH_PorchW/S",
+  "world": [
+   550.07,
+   -572.37
+  ],
+  "sill": 53.05,
+  "grade_out": 51.03,
+  "width": 1.0,
+  "kind": "french",
+  "stair": {
+   "risers": 12,
+   "rise": 0.166,
+   "foot_world": [
+    544.81,
+    -571.81
+   ],
+   "foot_grade": 51.06
+  }
+ },
+ "clubhouse_SE_vestibule": {
+  "face": "M_CH_SouthPorch/S",
+  "world": [
+   576.28,
+   -587.62
+  ],
+  "sill": 52.95,
+  "grade_out": 52.87,
+  "width": 1.7,
+  "kind": "french"
+ },
+ "clubhouse_north_lower_level": {
+  "face": "M_CH_NorthB/N",
+  "world": [
+   555.17,
+   -547.17
+  ],
+  "sill": 45.2,
+  "grade_out": 44.39,
+  "width": 1.0,
+  "kind": "panel"
+ },
+ "clubhouse_west_service": {
+  "face": "M_CH_WStep/W",
+  "world": [
+   545.24,
+   -560.86
+  ],
+  "sill": 49.1,
+  "grade_out": 48.73,
+  "width": 1.0,
+  "kind": "panel"
+ }
+}

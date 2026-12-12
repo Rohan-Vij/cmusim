@@ -1,0 +1,113 @@
+{
+ "slug": "pittsburgh_golf_club",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\pittsburgh_golf_club.blend",
+ "collection": "PITTSBURGH_GOLF_CLUB",
+ "children": [
+  "PITTSBURGH_GOLF_CLUB_MASSING",
+  "PITTSBURGH_GOLF_CLUB_FACADE_S",
+  "PITTSBURGH_GOLF_CLUB_WINDOW_DETAIL",
+  "PITTSBURGH_GOLF_CLUB_FACADE_W",
+  "PITTSBURGH_GOLF_CLUB_ENTRANCES",
+  "PITTSBURGH_GOLF_CLUB_DOOR_DETAIL",
+  "PITTSBURGH_GOLF_CLUB_APPROACH",
+  "PITTSBURGH_GOLF_CLUB_FACADE_N",
+  "PITTSBURGH_GOLF_CLUB_FACADE_E",
+  "PITTSBURGH_GOLF_CLUB_FACADE_NE",
+  "PITTSBURGH_GOLF_CLUB_FACADE_SW",
+  "PITTSBURGH_GOLF_CLUB_PORCH_DETAIL",
+  "PITTSBURGH_GOLF_CLUB_CORNICE_DETAIL",
+  "PITTSBURGH_GOLF_CLUB_PORTICO",
+  "PITTSBURGH_GOLF_CLUB_RAIL_DETAIL",
+  "PITTSBURGH_GOLF_CLUB_AWNING_DETAIL",
+  "PITTSBURGH_GOLF_CLUB_ROOF_DETAIL",
+  "PITTSBURGH_GOLF_CLUB_VESTIBULE_DETAIL"
+ ],
+ "objects": 69,
+ "meshObjects": 69,
+ "triangles": 28632,
+ "materials": 11,
+ "materialNames": [
+  "MAT_AwningRed",
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMetal",
+  "MAT_RoofShingleGrey",
+  "MAT_SidingGreen",
+  "MAT_SkylightGlassTeal",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SkylightGlassTeal"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_PITTSBURGH_GOLF_CLUB": {
+   "name": "SHADOW_PITTSBURGH_GOLF_CLUB",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 33,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 432,
+   "usedObjects": 33,
+   "boxedObjects": 0,
+   "tris": 432,
+   "ok": true
+  },
+  "COLLIDER_PITTSBURGH_GOLF_CLUB": {
+   "name": "COLLIDER_PITTSBURGH_GOLF_CLUB",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 69,
+   "usedObjects": 69,
+   "boxedObjects": 0,
+   "parts": 2076,
+   "reliefParts": 1384,
+   "droppedFaces": 4525,
+   "trisAfterRelief": 17425,
+   "smallObjects": "upper decimated",
+   "planarTris": 17425,
+   "partSteps": [],
+   "walkZoneTris": 7646,
+   "upperTris": 5011,
+   "walkZoneM": 4.5,
+   "tris": 12657,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 28632,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PITTSBURGH_GOLF_CLUB_MASSING",
+   "ok": true
+  },
+  "SHADOW_PITTSBURGH_GOLF_CLUB": {
+   "value": 432,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PITTSBURGH_GOLF_CLUB": {
+   "value": 12657,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

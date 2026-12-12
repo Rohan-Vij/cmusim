@@ -1,0 +1,83 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pittsburgh_golf_club.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pittsburgh_golf_club.glb",
+ "inputKb": 2729.3,
+ "kb": 727.4,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 28632,
+ "materials": 11,
+ "materialNames": [
+  "MAT_AwningRed",
+  "MAT_Brick",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMetal",
+  "MAT_RoofShingleGrey",
+  "MAT_SidingGreen",
+  "MAT_SkylightGlassTeal",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 69,
+  "meshes": 69,
+  "primitives": 137,
+  "tris": 28632,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_PITTSBURGH_GOLF_CLUB": {
+   "role": "collider",
+   "tris": 12657,
+   "primitives": 1
+  },
+  "SHADOW_PITTSBURGH_GOLF_CLUB": {
+   "role": "shadow",
+   "tris": 432,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 26,
+  "punched": 447
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 28632,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 28632,
+   "was": 28632,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_PITTSBURGH_GOLF_CLUB",
+   "value": 432,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_PITTSBURGH_GOLF_CLUB",
+   "value": 12657,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
