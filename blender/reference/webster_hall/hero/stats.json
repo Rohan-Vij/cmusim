@@ -15,9 +15,9 @@
   "WEBSTER_HALL_ROOFS",
   "WEBSTER_HALL_ROOF_DETAIL"
  ],
- "objects": 135,
- "meshObjects": 135,
- "triangles": 39588,
+ "objects": 134,
+ "meshObjects": 134,
+ "triangles": 39560,
  "materials": 12,
  "materialNames": [
   "MAT_BrickRed",
@@ -63,26 +63,26 @@
    "name": "COLLIDER_WEBSTER_HALL",
    "budget": 16000,
    "source": "render-minus-relief",
-   "sourceObjects": 135,
-   "usedObjects": 135,
+   "sourceObjects": 134,
+   "usedObjects": 134,
    "boxedObjects": 0,
-   "parts": 3391,
-   "reliefParts": 1801,
-   "droppedFaces": 4608,
-   "trisAfterRelief": 29978,
+   "parts": 3394,
+   "reliefParts": 1800,
+   "droppedFaces": 4609,
+   "trisAfterRelief": 29931,
    "smallObjects": "upper decimated",
-   "planarTris": 29978,
+   "planarTris": 29931,
    "partSteps": [],
-   "walkZoneTris": 4573,
-   "upperTris": 10751,
+   "walkZoneTris": 4533,
+   "upperTris": 10787,
    "walkZoneM": 4.5,
-   "tris": 15324,
+   "tris": 15320,
    "ok": true
   }
  },
  "checks": {
   "triangles": {
-   "value": 39588,
+   "value": 39560,
    "max": 60000,
    "ok": true
   },
@@ -104,7 +104,7 @@
    "ok": true
   },
   "COLLIDER_WEBSTER_HALL": {
-   "value": 15324,
+   "value": 15320,
    "max": 16000,
    "ok": true
   }

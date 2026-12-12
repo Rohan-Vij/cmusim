@@ -451,13 +451,17 @@ prism("M_WestPassage", pas, ground_min(pas) - 1.0, Z_PASSAGE, "MAT_BuffBrick", "
 # south of the west wing's NW cornice corner, between the west wall and 4.5 m west of the cornice line (the mirror
 # of the corner annex on Dithridge; facade pass: check Street View from Fifth Ave).
 Z_WANNEX = 15.45
-WA_S = line(along(W_COR, -36.8), A_WW - 90)       # facade pass: 0.2 m in so the S face skin stays inside the lidar edge
+# Follow-up (Dec 2024 Street View from Fifth Ave west + the lidar): the brown-brick vestibule with the glazed doors and
+# the step flight is Bellefield Towers' (its hero models that single 4401 Fifth Ave entrance, up to PASS_W). This
+# block is a plain buff-brick wall recessed behind it, with no door; its roof returns (15.4-15.5) end 34.2-34.3 m south
+# of the NW cornice corner (w 0.5-3.5 m) and the strip in front has no returns, so the S face sits there (y ~214.5),
+# not level with the vestibule front (was -36.8).
+WA_S = line(along(W_COR, -34.4), A_WW - 90)
 WA_N = line(along(W_COR, -27.5), A_WW - 90)
 wa = [X(W_WALL, WA_S), X(PASS_W, WA_S), X(PASS_W, WA_N), X(W_WALL, WA_N)]
-# Review (Dec 2024 Street View from Fifth Ave west): this is the maroon/brown brick entrance vestibule of the neighbour
-# at 4401 Fifth Ave (glazed double doors up a short step flight), not Webster Hall's; kept so the alley mouth is not
-# left open, in brown brick.
-prism("M_WestAnnex", wa, ground_min(wa) - 1.0, Z_WANNEX, "MAT_BrickRed", "MAT_RoofMembraneDark")
+# Owner unknown (not Webster Hall's); kept so the alley mouth is not left open. Buff brick with a light coping in the
+# Dec 2024 Street View (the maroon brick is the Bellefield Towers vestibule west of it).
+prism("M_WestAnnex", wa, ground_min(wa) - 1.0, Z_WANNEX, "MAT_BuffBrick", "MAT_RoofMembraneDark")
 
 # ---------------- rooftop ----------------
 # Brick stack at the west wing's NE corner (lidar x -512..-509, y 248-251, top 50.18; red-brown brick in Google 3D).

@@ -47,7 +47,7 @@ OFF, G_W = 0.12, 0.02           # skin plane / glass plane, w outward of the mas
 BRICK, STONE, COPPER = "MAT_BuffBrick", "MAT_Limestone", "MAT_CopperRoof"
 GLASS, BRONZE, WHITE, METAL = "MAT_GlassDark", "MAT_DarkBronze", "MAT_WhitePanel", "MAT_MetalPanel"
 GLASS_SHOP, RED, MEMB = "MAT_GlassShopfront", "MAT_CanopyRed", "MAT_RoofMembraneDark"
-RBRICK = "MAT_BrickRed"          # export pass: the west annex (neighbour's brown-brick vestibule)
+RBRICK = "MAT_BrickRed"          # rooftop stack (massing); the west annex is buff brick since the follow-up
 
 # ---- storeys (Street View + lidar). Fifth Ave sidewalk 9.65-10.0, Dithridge rising to 10.7.
 ROW_G = (10.85, 13.95)          # tall ground-floor windows (eared stone surrounds)
@@ -399,7 +399,7 @@ for vol in VOLS:
 # ------------------------------------------------------------------ skin with holes, material per (s, z) cell
 def m_of(W, sv, z):
     if W.vol["kind"] == "annex":
-        return RBRICK
+        return BRICK                 # follow-up: buff brick (Street View Dec 2024), not the neighbour's maroon
     if W.street and z < Z_STONE:
         return STONE
     return BRICK
@@ -821,18 +821,9 @@ for W in WALLS:
     elif kind == "low":
         grid_face(W, [(11.70, 13.30)], width=1.4, frame=True, sill=True)
     elif kind == "annex":
-        if W.side == "S":
-            # export pass (review defect 2, Dec 2024 Street View): the neighbour's (4401 Fifth Ave) brown-brick
-            # vestibule, glazed double doors with bronze frames up a 3-step flight
-            c = W.L / 2
-            zgl = W.ground(c)
-            zd = zgl + 0.54
-            if W.fits(c - 0.9, c + 0.9, zd, zd + 2.7, below=0.6):
-                door(W, c, 1.8, zd, 2.7, transom=0.55)
-                surround(W, c - 0.9, c + 0.9, zd, zd + 2.75)
-                for k in range(3):
-                    W.mb.box(c - 1.3, c + 1.3, OFF - 0.01, OFF + 0.32 * (3 - k), zgl - 0.30, zgl + 0.18 * (k + 1),
-                             STONE, "FTLR")
+        # follow-up: no door here. The glazed doors up a step flight that the export pass put on the S face duplicated
+        # Bellefield Towers' single 4401 Fifth Ave entrance (its hero, 4.3 m west); Street View Dec 2024 shows a plain
+        # buff-brick wall with a light coping, recessed behind the vestibule (massing.py WA_S)
         belt(W, W.vol["z1"] - 0.45, W.vol["z1"] - 0.10, 0.04, STONE)
     build_skin(W)
 

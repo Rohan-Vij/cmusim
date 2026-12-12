@@ -274,3 +274,17 @@ With the two neighbours left out, the tolerant IoU is about 0.996. Suggested wai
   - The `M_CanopyE` soffit is at 14.84.
   - `MAT_SoffitDark` has become `MAT_DarkBronze`.
 - **Facade changes:** see "Fixes after review" in REVIEW.md.
+
+## Follow-up: the west annex is not an entrance
+
+- Bellefield Towers' hero (integrated later) models the brown-brick vestibule with the glazed double doors and step
+  flight at the alley mouth: it is the single 4401 Fifth Ave entrance (lettered "Bellefield Towers" over the doors,
+  Street View Dec 2024 from Fifth Ave west, pano at 40.446632, -79.951592, heading 22). The export pass had put a
+  second glazed door with 3 steps on `M_WestAnnex`'s S face, 4.3 m east of it, which does not exist.
+- East of the vestibule, Street View shows a plain buff-brick wall with a light coping, recessed behind the vestibule,
+  with a low stone / brick pier in front of it (not modelled). The lidar agrees: the annex's roof returns (15.4-15.5)
+  end 34.2-34.3 m south of the NW cornice corner (w 0.5-3.5 m) and the strip in front has no returns.
+- Fix: `WA_S` along −36.8 → −34.4 (S face at y ≈ 214.5, 2.4 m back), the door / surround / steps on the S face are
+  gone (`F_WestAnnex_S2` is now a plain skin, `F_WestAnnex_S2_d` only carries the coping belt), and the annex is buff
+  brick (`MAT_BuffBrick`) instead of `MAT_BrickRed`. Verify: `iou_lidar_tolerant` 0.9329 (0.9339 before; same waiver),
+  roof median 0.03. Pack: 987.5 kB, 12 primitives, 39,500 triangles.

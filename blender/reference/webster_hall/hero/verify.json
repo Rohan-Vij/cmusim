@@ -3,10 +3,10 @@
  "roof_residual_median_abs": 0.03,
  "roof_residual_p95_abs": 0.35,
  "roof_bias_median": -0.02,
- "iou_lidar": 0.8541,
- "iou_osm": 0.8781,
- "iou_lidar_tolerant": 0.9339,
- "cells_lidar_only_beyond_1m": 264,
+ "iou_lidar": 0.8552,
+ "iou_osm": 0.8803,
+ "iou_lidar_tolerant": 0.9329,
+ "cells_lidar_only_beyond_1m": 268,
  "cells_model_only_beyond_1m": 25,
  "lidar_only_sample_xy": [
   [
@@ -27,35 +27,35 @@
   ],
   [
    -516.0,
-   266.0
+   265.0
   ],
   [
-   -512.0,
-   264.0
+   -513.0,
+   265.0
   ],
   [
-   -507.0,
-   267.0
+   -508.0,
+   268.0
   ],
   [
-   -502.0,
-   269.0
-  ],
-  [
-   -497.0,
+   -503.0,
    270.0
   ],
   [
-   -493.0,
-   276.0
+   -498.0,
+   271.0
   ],
   [
-   -488.0,
+   -493.0,
+   272.0
+  ],
+  [
+   -489.0,
    277.0
   ],
   [
-   -483.0,
-   275.0
+   -484.0,
+   276.0
   ]
  ],
  "model_only_sample_xy": [
@@ -211,7 +211,7 @@
  "iou_waiver": "Webster Hall Parking Garage (221 cells) and Bellefield Towers (41 cells) lie inside verify's 6 m band; excluding them iou_lidar_tolerant \u2248 0.993; the 25 model-only cells are the glazed Fifth Ave marquee and its wall-hung canopy slab (lidar front edge 7.3 m out, no returns behind it)",
  "gate_missed": [],
  "targets_missed": [
-  "iou_lidar_tolerant 0.9339 (>= 0.97)",
+  "iou_lidar_tolerant 0.9329 (>= 0.97)",
   "cells_model_only_beyond_1m 25 (<= 0)"
  ],
  "ok": true,
