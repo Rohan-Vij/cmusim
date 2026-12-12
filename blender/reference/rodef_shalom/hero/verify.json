@@ -1,0 +1,170 @@
+{
+ "cells_compared": 2635,
+ "roof_residual_median_abs": 0.07,
+ "roof_residual_p95_abs": 0.4,
+ "roof_bias_median": -0.01,
+ "iou_lidar": 0.8727,
+ "iou_osm": 0.9558,
+ "iou_lidar_tolerant": 0.9316,
+ "cells_lidar_only_beyond_1m": 420,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   123.0,
+   335.0
+  ],
+  [
+   125.0,
+   349.0
+  ],
+  [
+   127.0,
+   345.0
+  ],
+  [
+   129.0,
+   352.0
+  ],
+  [
+   165.0,
+   373.0
+  ],
+  [
+   186.0,
+   280.0
+  ],
+  [
+   189.0,
+   275.0
+  ],
+  [
+   224.0,
+   313.0
+  ],
+  [
+   230.0,
+   317.0
+  ],
+  [
+   233.0,
+   350.0
+  ],
+  [
+   235.0,
+   323.0
+  ],
+  [
+   236.0,
+   347.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 38.0,
+ "dsm_max_in_footprint": 37.9,
+ "worst_cells": [
+  [
+   172.0,
+   334.0,
+   15.3,
+   11.05
+  ],
+  [
+   171.0,
+   334.0,
+   15.3,
+   11.92
+  ],
+  [
+   222.0,
+   329.0,
+   12.85,
+   15.07
+  ],
+  [
+   163.0,
+   326.0,
+   15.3,
+   16.43
+  ],
+  [
+   174.0,
+   330.0,
+   15.3,
+   16.41
+  ],
+  [
+   229.0,
+   343.0,
+   11.95,
+   13.03
+  ],
+  [
+   228.0,
+   343.0,
+   11.95,
+   13.0
+  ],
+  [
+   227.0,
+   343.0,
+   11.95,
+   12.99
+  ],
+  [
+   173.0,
+   331.0,
+   15.3,
+   16.31
+  ],
+  [
+   163.0,
+   325.0,
+   15.3,
+   16.3
+  ],
+  [
+   175.0,
+   330.0,
+   15.3,
+   16.28
+  ],
+  [
+   226.0,
+   343.0,
+   11.95,
+   12.9
+  ],
+  [
+   197.0,
+   350.0,
+   16.0,
+   15.09
+  ],
+  [
+   196.0,
+   350.0,
+   16.0,
+   15.09
+  ],
+  [
+   192.0,
+   323.0,
+   17.39,
+   18.22
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\rodef_shalom\\ref.json",
+ "iou_waiver": "tree crowns on the east lawn, the Devonshire side and the Fifth Ave lawn hug the walls (lidar-only cells are outside the footprint, none inside); IoU without cells > 7 m above grade is 0.972",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9316 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "rodef_shalom",
+ "command": "verify"
+}

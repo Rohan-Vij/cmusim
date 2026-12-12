@@ -1,0 +1,100 @@
+{
+ "slug": "rodef_shalom",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\rodef_shalom.blend",
+ "collection": "RODEF_SHALOM",
+ "children": [
+  "RODEF_SHALOM_MASSING",
+  "RODEF_SHALOM_FACADE_S",
+  "RODEF_SHALOM_FACADE_E",
+  "RODEF_SHALOM_FACADE_W",
+  "RODEF_SHALOM_FACADE_N",
+  "RODEF_SHALOM_ROOFS",
+  "RODEF_SHALOM_WINDOW_DETAIL",
+  "RODEF_SHALOM_TRIM_DETAIL",
+  "RODEF_SHALOM_RAIL_DETAIL",
+  "RODEF_SHALOM_SIGN_DETAIL"
+ ],
+ "objects": 63,
+ "meshObjects": 63,
+ "triangles": 18500,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_GlazedTileGreen",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_SkylightGlass",
+  "MAT_TerraCotta"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_RODEF_SHALOM": {
+   "name": "SHADOW_RODEF_SHALOM",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 54,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1390,
+   "usedObjects": 54,
+   "boxedObjects": 0,
+   "tris": 1390,
+   "ok": true
+  },
+  "COLLIDER_RODEF_SHALOM": {
+   "name": "COLLIDER_RODEF_SHALOM",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 63,
+   "usedObjects": 63,
+   "boxedObjects": 0,
+   "parts": 610,
+   "reliefParts": 195,
+   "droppedFaces": 738,
+   "trisAfterRelief": 15886,
+   "smallObjects": "relief-dropped",
+   "planarTris": 15886,
+   "tris": 15886,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 18500,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "RODEF_SHALOM_MASSING",
+   "ok": true
+  },
+  "SHADOW_RODEF_SHALOM": {
+   "value": 1390,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_RODEF_SHALOM": {
+   "value": 15886,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

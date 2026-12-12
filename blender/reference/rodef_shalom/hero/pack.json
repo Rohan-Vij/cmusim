@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\rodef_shalom.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\rodef_shalom.glb",
+ "inputKb": 2252.8,
+ "kb": 594.3,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 18488,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_GlazedTileGreen",
+  "MAT_MetalPanel",
+  "MAT_RoofMembraneDark",
+  "MAT_SkylightGlass",
+  "MAT_TerraCotta"
+ ],
+ "input_": {
+  "nodes": 62,
+  "meshes": 62,
+  "primitives": 120,
+  "tris": 18488,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_RODEF_SHALOM": {
+   "role": "collider",
+   "tris": 15886,
+   "primitives": 1
+  },
+  "SHADOW_RODEF_SHALOM": {
+   "role": "shadow",
+   "tris": 1390,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "(Isaiah 56:7 carved round the great arch of the Fifth Ave front: MY HOUSE SHALL BE CALLED A HOUSE OF PRAYER FOR ALL PEOPLES)"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 87,
+  "punched": 263
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 18488,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 18488,
+   "was": 18488,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_RODEF_SHALOM",
+   "value": 1390,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_RODEF_SHALOM",
+   "value": 15886,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
