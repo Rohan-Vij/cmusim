@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\life_science_annex.raw.glb",
+ "objects": 36,
+ "triangles": 4594,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_LIFE_SCIENCE_ANNEX": {
+   "name": "SHADOW_LIFE_SCIENCE_ANNEX",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 28,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 344,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "tris": 344,
+   "ok": true
+  },
+  "COLLIDER_LIFE_SCIENCE_ANNEX": {
+   "name": "COLLIDER_LIFE_SCIENCE_ANNEX",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 36,
+   "usedObjects": 36,
+   "boxedObjects": 0,
+   "parts": 474,
+   "reliefParts": 307,
+   "droppedFaces": 885,
+   "trisAfterRelief": 2796,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2796,
+   "tris": 2796,
+   "ok": true
+  }
+ },
+ "kb": 546.8,
+ "ok": true,
+ "slug": "life_science_annex",
+ "command": "export"
+}

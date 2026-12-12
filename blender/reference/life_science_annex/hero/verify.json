@@ -1,0 +1,170 @@
+{
+ "cells_compared": 343,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.45,
+ "roof_bias_median": -0.01,
+ "iou_lidar": 0.6918,
+ "iou_osm": 0.9469,
+ "iou_lidar_tolerant": 0.775,
+ "cells_lidar_only_beyond_1m": 349,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -720.0,
+   153.0
+  ],
+  [
+   -715.0,
+   145.0
+  ],
+  [
+   -712.0,
+   141.0
+  ],
+  [
+   -705.0,
+   163.0
+  ],
+  [
+   -701.0,
+   168.0
+  ],
+  [
+   -697.0,
+   172.0
+  ],
+  [
+   -693.0,
+   179.0
+  ],
+  [
+   -686.0,
+   180.0
+  ],
+  [
+   -681.0,
+   179.0
+  ],
+  [
+   -677.0,
+   178.0
+  ],
+  [
+   -673.0,
+   175.0
+  ],
+  [
+   -668.0,
+   166.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 40.55,
+ "dsm_max_in_footprint": 40.28,
+ "worst_cells": [
+  [
+   -695.0,
+   139.0,
+   34.8,
+   36.45
+  ],
+  [
+   -699.0,
+   141.0,
+   36.45,
+   37.27
+  ],
+  [
+   -675.0,
+   163.0,
+   35.3,
+   36.06
+  ],
+  [
+   -685.0,
+   176.0,
+   31.9,
+   32.62
+  ],
+  [
+   -686.0,
+   175.0,
+   31.9,
+   32.58
+  ],
+  [
+   -684.0,
+   158.0,
+   36.37,
+   36.99
+  ],
+  [
+   -697.0,
+   146.0,
+   36.85,
+   37.4
+  ],
+  [
+   -685.0,
+   164.0,
+   36.25,
+   36.79
+  ],
+  [
+   -686.0,
+   160.0,
+   36.37,
+   36.89
+  ],
+  [
+   -685.0,
+   159.0,
+   36.37,
+   36.89
+  ],
+  [
+   -703.0,
+   139.0,
+   36.85,
+   37.35
+  ],
+  [
+   -687.0,
+   161.0,
+   36.37,
+   36.87
+  ],
+  [
+   -684.0,
+   164.0,
+   36.25,
+   36.73
+  ],
+  [
+   -697.0,
+   144.0,
+   36.85,
+   37.33
+  ],
+  [
+   -696.0,
+   145.0,
+   36.85,
+   37.32
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\life_science_annex\\ref.json",
+ "iou_waiver": "Langley Hall wraps the NW and NE faces (270 lidar-only cells inside Langley), plus multi-return trees in the NW passage and along Tennyson Ave and DSM-only edge cells; all 349 lidar-only cells lie in the ring outside the walls, 0 inside the footprint; masked annex-only IoU 0.988",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.775 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "life_science_annex",
+ "command": "verify"
+}

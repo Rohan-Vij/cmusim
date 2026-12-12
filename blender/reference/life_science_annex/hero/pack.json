@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\life_science_annex.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\life_science_annex.glb",
+ "inputKb": 546.8,
+ "kb": 157.9,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 4594,
+ "materials": 8,
+ "materialNames": [
+  "MAT_CastStone",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_GraniteRed",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlass"
+ ],
+ "input_": {
+  "nodes": 36,
+  "meshes": 36,
+  "primitives": 66,
+  "tris": 4594,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_LIFE_SCIENCE_ANNEX": {
+   "role": "collider",
+   "tris": 2796,
+   "primitives": 1
+  },
+  "SHADOW_LIFE_SCIENCE_ANNEX": {
+   "role": "shadow",
+   "tris": 344,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 28,
+  "punched": 100
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4594,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4594,
+   "was": 4594,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_LIFE_SCIENCE_ANNEX",
+   "value": 344,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_LIFE_SCIENCE_ANNEX",
+   "value": 2796,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

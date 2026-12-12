@@ -1,0 +1,53 @@
+{
+  "slug": "life_science_annex",
+  "osm": "way/154400668",
+  "name": "Life Science Annex",
+  "model": "models/life_science_annex.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "service-court",
+      "x": -678.7,
+      "y": 136.3,
+      "heading": 317,
+      "pitch": 24,
+      "alt": 0,
+      "note": "service court off Tennyson Ave, facing the SE face: 12 window strips in 6 pairs with the slot windows under the coping, the granite base, the stone intake kiosk to the right"
+    },
+    {
+      "name": "tennyson-sw-end",
+      "x": -717.3,
+      "y": 124.6,
+      "heading": 47,
+      "pitch": 16,
+      "alt": 0,
+      "note": "Tennyson Ave sidewalk, head-on to the SW end: two strips, the small top window, the downspouts and the blank full-height wall NW of the notch"
+    },
+    {
+      "name": "nw-stair",
+      "x": -722.3,
+      "y": 146.0,
+      "heading": 47,
+      "pitch": 6,
+      "alt": 0,
+      "note": "foot of the NW stair (the only entrance): two flights and the landing up to the egress door at the Langley junction"
+    }
+  ],
+  "metrics": {
+    "iou": 0.775,
+    "roofMedian": 0.03,
+    "tris": 4594,
+    "calls": 8,
+    "kb": 157.9,
+    "iouWaiver": "Langley Hall wraps the NW and NE faces (270 lidar-only cells inside Langley), plus multi-return trees in the NW passage and along Tennyson Ave and DSM-only edge cells; all 349 lidar-only cells lie in the ring outside the walls, 0 inside the footprint; masked annex-only IoU 0.988"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Clapp/Langley/Crawford_Complex",
+    "https://www.utimes.pitt.edu/archives/?p=2165",
+    "https://www.safety.pitt.edu/sites/default/files/OccHandBooks/LifeSciencesAnnex.pdf",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "University of Pittsburgh (Burt Hill, 2005), part of the Clapp/Langley/Crawford complex; hand-built, lidar-verified. IoU waived: Langley Hall wraps the NW and NE faces."
+}

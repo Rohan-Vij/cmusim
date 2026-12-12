@@ -2625,9 +2625,14 @@
    "t4190",
    "t5159",
    "t5164",
-   "t5168"
+   "t5168",
+   "t5112"
   ],
   "edit": [
+   {
+    "id": "t5112",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with Life Science Annex: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 2.4 m into the 2.5 m crown) - trunk at world (-674.0, 146.0), inside the modelled service-court intake kiosk (free-standing stone box 5 m off the SE face, centre about (-674.5, 146.3), u -392.3..-387.8, v 567.6..571.2, flat metal cap at 17.30, lidar 17.2-17.4; tree h 7.4), outside the OSM outline the lidar building mask used, so its cap returns were read as a tree. Decision: trunk inside or under the modelled building"
+   },
    {
     "id": "t5164",
     "note": "hero clash (pipeline/tree_hero_clash.py) with First Baptist Church: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.9 m into the 2.0 m crown) - lidar top at plan u -281.3, v 640.6, inside the lidar-only low SW block M_LowSW (u -283.6..-279.3, v 639.2..645.4, flat about 3 m over grade; tree h 3.3), outside the OSM outline the lidar building mask used, so its roof returns were read as a tree. Decision: trunk inside or under the modelled building"

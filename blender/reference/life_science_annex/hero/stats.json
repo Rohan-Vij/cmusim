@@ -1,0 +1,97 @@
+{
+ "slug": "life_science_annex",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\life_science_annex.blend",
+ "collection": "LIFE_SCIENCE_ANNEX",
+ "children": [
+  "LIFE_SCIENCE_ANNEX_MASSING",
+  "LIFE_SCIENCE_ANNEX_FACADE_SE",
+  "LIFE_SCIENCE_ANNEX_WINDOW_DETAIL",
+  "LIFE_SCIENCE_ANNEX_FACADE_NE",
+  "LIFE_SCIENCE_ANNEX_FACADE_NW",
+  "LIFE_SCIENCE_ANNEX_FACADE_SW",
+  "LIFE_SCIENCE_ANNEX_ENTRANCE",
+  "LIFE_SCIENCE_ANNEX_ROOFS",
+  "LIFE_SCIENCE_ANNEX_RAIL_DETAIL"
+ ],
+ "objects": 36,
+ "meshObjects": 36,
+ "triangles": 4594,
+ "materials": 8,
+ "materialNames": [
+  "MAT_CastStone",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_GraniteRed",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlass"
+ ],
+ "glassMaterials": [
+  "MAT_Glass",
+  "MAT_SpandrelGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_LIFE_SCIENCE_ANNEX": {
+   "name": "SHADOW_LIFE_SCIENCE_ANNEX",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 28,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 344,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "tris": 344,
+   "ok": true
+  },
+  "COLLIDER_LIFE_SCIENCE_ANNEX": {
+   "name": "COLLIDER_LIFE_SCIENCE_ANNEX",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 36,
+   "usedObjects": 36,
+   "boxedObjects": 0,
+   "parts": 474,
+   "reliefParts": 307,
+   "droppedFaces": 885,
+   "trisAfterRelief": 2796,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2796,
+   "tris": 2796,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 4594,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "LIFE_SCIENCE_ANNEX_MASSING",
+   "ok": true
+  },
+  "SHADOW_LIFE_SCIENCE_ANNEX": {
+   "value": 344,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_LIFE_SCIENCE_ANNEX": {
+   "value": 2796,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
