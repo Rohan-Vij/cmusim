@@ -1,0 +1,45 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pitt_alumni_hall.raw.glb",
+ "objects": 29,
+ "triangles": 49196,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_PITT_ALUMNI_HALL": {
+   "name": "SHADOW_PITT_ALUMNI_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 268,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 268,
+   "ok": true
+  },
+  "COLLIDER_PITT_ALUMNI_HALL": {
+   "name": "COLLIDER_PITT_ALUMNI_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 29,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "parts": 2165,
+   "reliefParts": 816,
+   "droppedFaces": 4458,
+   "trisAfterRelief": 39850,
+   "smallObjects": "upper decimated",
+   "planarTris": 39850,
+   "partSteps": [],
+   "walkZoneTris": 4938,
+   "upperTris": 10408,
+   "walkZoneM": 4.5,
+   "tris": 15346,
+   "ok": true
+  }
+ },
+ "kb": 4227.6,
+ "ok": true,
+ "slug": "pitt_alumni_hall",
+ "command": "export"
+}

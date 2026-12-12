@@ -1,0 +1,170 @@
+{
+ "cells_compared": 230,
+ "roof_residual_median_abs": 0.15,
+ "roof_residual_p95_abs": 0.408,
+ "roof_bias_median": -0.13,
+ "iou_lidar": 0.8112,
+ "iou_osm": 0.8913,
+ "iou_lidar_tolerant": 0.8838,
+ "cells_lidar_only_beyond_1m": 365,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -751.0,
+   53.0
+  ],
+  [
+   -744.0,
+   47.0
+  ],
+  [
+   -713.0,
+   31.0
+  ],
+  [
+   -707.0,
+   39.0
+  ],
+  [
+   -702.0,
+   45.0
+  ],
+  [
+   -696.0,
+   100.0
+  ],
+  [
+   -693.0,
+   95.0
+  ],
+  [
+   -690.0,
+   56.0
+  ],
+  [
+   -687.0,
+   60.0
+  ],
+  [
+   -685.0,
+   89.0
+  ],
+  [
+   -680.0,
+   64.0
+  ],
+  [
+   -675.0,
+   66.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 52.05,
+ "dsm_max_in_footprint": 51.92,
+ "worst_cells": [
+  [
+   -714.0,
+   65.0,
+   49.14,
+   50.0
+  ],
+  [
+   -717.0,
+   63.0,
+   48.9,
+   49.64
+  ],
+  [
+   -715.0,
+   64.0,
+   49.16,
+   49.87
+  ],
+  [
+   -737.0,
+   53.0,
+   47.8,
+   47.11
+  ],
+  [
+   -720.0,
+   59.0,
+   49.23,
+   49.92
+  ],
+  [
+   -719.0,
+   61.0,
+   48.93,
+   49.51
+  ],
+  [
+   -738.0,
+   52.0,
+   46.36,
+   46.93
+  ],
+  [
+   -718.0,
+   62.0,
+   48.92,
+   49.48
+  ],
+  [
+   -719.0,
+   60.0,
+   49.22,
+   49.72
+  ],
+  [
+   -725.0,
+   55.0,
+   49.02,
+   49.45
+  ],
+  [
+   -698.0,
+   89.0,
+   46.63,
+   47.04
+  ],
+  [
+   -707.0,
+   72.0,
+   49.04,
+   49.45
+  ],
+  [
+   -706.0,
+   73.0,
+   49.03,
+   49.39
+  ],
+  [
+   -735.0,
+   55.0,
+   46.31,
+   46.66
+  ],
+  [
+   -724.0,
+   56.0,
+   49.0,
+   49.35
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\pitt_alumni_hall\\ref.json",
+ "iou_waiver": "365 lidar-only cells, none Alumni Hall structure (review renders/review/audit.py, 367 before the export pass): 207 multi-return street-tree and shrub crowns (152 Fifth Ave terrace, 48 Tennyson strip, 7 Lytton); 108 solid 4-12 m tree crowns (68 Fifth Ave street trees 4-11.7 m over the terrace at v 512.5-516.5, 29 Tennyson planting-strip shrubs 4-6.8 m at u -439..-435, 11 Lytton rear-corner tree at u -508..-506 v 548-554); 36 low (<4 m) shrubs and planting (the 2 Lytton lamp-post cells are now modelled); 14 DSM-only; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8838 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "pitt_alumni_hall",
+ "command": "verify"
+}

@@ -1,0 +1,1397 @@
+00:03.906  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\pitt_alumni_hall.blend"
+NOBJ 29
+MAT MAT_BuffBrick users 3 cull True (0.74, 0.66, 0.53, 1.0)
+MAT MAT_CopperRoof users 4 cull True (0.36, 0.55, 0.47, 1.0)
+MAT MAT_DarkBronze users 7 cull True (0.12, 0.1, 0.08, 1.0)
+MAT MAT_Glass users 4 cull False (0.11, 0.14, 0.15, 1.0)
+MAT MAT_Limestone users 16 cull True (0.8, 0.77, 0.7, 1.0)
+MAT MAT_RoofMembraneDark users 3 cull True (0.18, 0.18, 0.19, 1.0)
+MAT MAT_RoofTileRed users 2 cull True (0.43, 0.22, 0.17, 1.0)
+MAT MAT_WhiteMetal users 7 cull True (0.88, 0.88, 0.86, 1.0)
+OBJ PITT_ALUMNI_HALL_FACADE_NE PITT_ALUMNI_HALL_FACADE_NE 1184 u -443.2 -437.8 v 518.85 554.85 z 8.09 40.6 bot-dem -1.59 -1.0 collide None text None MAT_DarkBronze,MAT_Glass,MAT_Limestone
+OBJ PITT_ALUMNI_HALL_FACADE_NW PITT_ALUMNI_HALL_FACADE_NW 1440 u -503.0 -441.1 v 553.45 566.0 z 7.65 40.6 bot-dem -2.06 -1.11 collide None text None MAT_DarkBronze,MAT_Glass,MAT_Limestone,MAT_WhiteMetal
+OBJ PITT_ALUMNI_HALL_FACADE_SE PITT_ALUMNI_HALL_FACADE_SE 1728 u -503.0 -441.1 v 516.4 520.47 z 7.33 40.6 bot-dem -1.78 -0.97 collide None text None MAT_DarkBronze,MAT_Glass,MAT_Limestone
+OBJ PITT_ALUMNI_HALL_FACADE_SW PITT_ALUMNI_HALL_FACADE_SW 1256 u -507.85 -500.75 v 518.85 554.85 z 7.08 40.6 bot-dem -1.88 -1.04 collide None text None MAT_DarkBronze,MAT_Glass,MAT_Limestone
+OBJ M_Base PITT_ALUMNI_HALL_MASSING 28 u -501.95 -442.15 v 519.15 554.55 z 7.08 20.6 bot-dem -2.53 -1.24 collide None text None MAT_Limestone
+OBJ M_Order PITT_ALUMNI_HALL_MASSING 12 u -500.75 -443.2 v 520.25 553.45 z 20.3 40.6 bot-dem 10.63 11.97 collide None text None MAT_Limestone
+OBJ M_CorniceRoof PITT_ALUMNI_HALL_MASSING 24 u -501.54 -442.63 v 518.1 555.7 z 40.6 49.81 bot-dem 30.98 32.22 collide None text None MAT_Limestone,MAT_RoofTileRed
+OBJ M_Acro_S PITT_ALUMNI_HALL_MASSING 12 u -502.6 -501.1 v 518.55 519.65 z 42.45 44.9 bot-dem 34.06 34.19 collide None text None MAT_Limestone
+OBJ M_Acro_W PITT_ALUMNI_HALL_MASSING 12 u -502.55 -501.05 v 554.0 555.4 z 42.45 44.95 bot-dem 33.47 33.53 collide None text None MAT_Limestone
+OBJ M_Acro_E PITT_ALUMNI_HALL_MASSING 12 u -443.3 -441.65 v 518.4 519.75 z 42.45 45.0 bot-dem 33.3 33.4 collide None text None MAT_Limestone
+OBJ M_Acro_N PITT_ALUMNI_HALL_MASSING 12 u -442.85 -441.6 v 554.05 555.35 z 42.45 44.9 bot-dem 32.83 32.85 collide None text None MAT_Limestone
+OBJ M_Acro_ApexSW PITT_ALUMNI_HALL_MASSING 12 u -502.65 -501.1 v 535.35 538.45 z 47.31 52.05 bot-dem 38.63 38.91 collide None text None MAT_Limestone
+OBJ M_Acro_ApexNE PITT_ALUMNI_HALL_MASSING 12 u -443.0 -441.4 v 535.3 538.4 z 47.31 52.0 bot-dem 37.65 37.69 collide None text None MAT_Limestone
+OBJ M_Vent_NE PITT_ALUMNI_HALL_MASSING 12 u -445.85 -443.55 v 535.7 538.4 z 47.81 51.5 bot-dem 38.16 38.23 collide None text None MAT_CopperRoof
+OBJ M_RoofBox_W PITT_ALUMNI_HALL_MASSING 12 u -499.2 -496.25 v 545.65 548.95 z 44.0 47.8 bot-dem 35.15 35.18 collide None text None MAT_CopperRoof
+OBJ M_RoofBox_E PITT_ALUMNI_HALL_MASSING 12 u -447.9 -445.05 v 545.7 548.85 z 44.0 47.85 bot-dem 34.29 34.33 collide None text None MAT_CopperRoof
+OBJ M_RidgeVent_1 PITT_ALUMNI_HALL_MASSING 12 u -488.35 -486.9 v 539.45 540.3 z 47.5 49.7 bot-dem 38.67 38.68 collide None text None MAT_WhiteMetal
+OBJ M_RidgeVent_2 PITT_ALUMNI_HALL_MASSING 12 u -482.0 -480.1 v 538.9 540.8 z 47.5 50.2 bot-dem 38.69 38.7 collide None text None MAT_WhiteMetal
+OBJ M_RidgeVent_3 PITT_ALUMNI_HALL_MASSING 12 u -477.85 -476.5 v 539.3 540.6 z 47.5 49.8 bot-dem 38.69 38.71 collide None text None MAT_WhiteMetal
+OBJ M_RidgeVent_4 PITT_ALUMNI_HALL_MASSING 12 u -474.35 -472.4 v 538.85 540.8 z 47.5 50.15 bot-dem 38.71 38.74 collide None text None MAT_WhiteMetal
+OBJ M_RidgeVent_5 PITT_ALUMNI_HALL_MASSING 12 u -464.05 -462.2 v 539.3 540.3 z 47.5 49.7 bot-dem 38.4 38.6 collide None text None MAT_WhiteMetal
+OBJ M_Annex_W PITT_ALUMNI_HALL_MASSING 12 u -495.8 -485.2 v 554.25 560.4 z 7.58 21.0 bot-dem -1.2 -1.04 collide None text None MAT_BuffBrick,MAT_RoofMembraneDark
+OBJ M_Annex_Mid PITT_ALUMNI_HALL_MASSING 12 u -485.2 -460.3 v 554.25 559.8 z 7.6 18.45 bot-dem -1.37 -1.07 collide None text None MAT_BuffBrick,MAT_RoofMembraneDark
+OBJ M_Annex_E PITT_ALUMNI_HALL_MASSING 12 u -460.3 -448.6 v 554.25 560.3 z 7.77 21.0 bot-dem -1.95 -1.07 collide None text None MAT_BuffBrick,MAT_RoofMembraneDark
+OBJ PITT_ALUMNI_HALL_ROOFS PITT_ALUMNI_HALL_ROOFS 116 u -503.04 -441.13 v 518.1 555.7 z 40.6 49.87 bot-dem 30.98 32.27 collide None text None MAT_Limestone
+OBJ PITT_ALUMNI_HALL_ROOF_DETAIL PITT_ALUMNI_HALL_ROOF_DETAIL 1728 u -502.94 -441.23 v 518.11 560.61 z 18.45 50.85 bot-dem 9.59 9.8 collide 0 text None MAT_CopperRoof,MAT_Limestone,MAT_RoofTileRed
+OBJ SIGN_1 PITT_ALUMNI_HALL_TRIM_DETAIL 12 u -469.47 -468.37 v 518.81 518.85 z 12.35 12.85 bot-dem 3.41 3.44 collide 0 text 4227
+FIFTH AVE MAT_DarkBronze
+OBJ PITT_ALUMNI_HALL_TRIM_DETAIL PITT_ALUMNI_HALL_TRIM_DETAIL 30352 u -507.73 -437.92 v 516.35 565.93 z 7.97 48.66 bot-dem 0.05 0.19 collide 0 text None MAT_DarkBronze,MAT_Limestone,MAT_WhiteMetal
+OBJ PITT_ALUMNI_HALL_WINDOW_DETAIL PITT_ALUMNI_HALL_WINDOW_DETAIL 10040 u -502.05 -442.05 v 519.05 559.9 z 9.7 31.8 bot-dem 0.85 0.85 collide 0 text None MAT_DarkBronze
+MASS M_Base nonmanifold 0 vol 28571.5 faces 10
+MASS M_Order nonmanifold 0 vol 38786.4 faces 6
+MASS M_CorniceRoof nonmanifold 0 vol 12271.9 faces 9
+MASS M_Acro_S nonmanifold 0 vol 4.0 faces 6
+MASS M_Acro_W nonmanifold 0 vol 5.3 faces 6
+MASS M_Acro_E nonmanifold 0 vol 5.7 faces 6
+MASS M_Acro_N nonmanifold 0 vol 4.0 faces 6
+MASS M_Acro_ApexSW nonmanifold 0 vol 22.8 faces 6
+MASS M_Acro_ApexNE nonmanifold 0 vol 23.3 faces 6
+MASS M_Vent_NE nonmanifold 0 vol 22.9 faces 6
+MASS M_RoofBox_W nonmanifold 0 vol 37.0 faces 6
+MASS M_RoofBox_E nonmanifold 0 vol 34.6 faces 6
+MASS M_RidgeVent_1 nonmanifold 0 vol 2.7 faces 6
+MASS M_RidgeVent_2 nonmanifold 0 vol 9.7 faces 6
+MASS M_RidgeVent_3 nonmanifold 0 vol 4.0 faces 6
+MASS M_RidgeVent_4 nonmanifold 0 vol 10.1 faces 6
+MASS M_RidgeVent_5 nonmanifold 0 vol 4.1 faces 6
+MASS M_Annex_W nonmanifold 0 vol 874.9 faces 6
+MASS M_Annex_Mid nonmanifold 0 vol 1499.4 faces 6
+MASS M_Annex_E nonmanifold 0 vol 936.5 faces 6
+COPLANAR 215 ('PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.43, 0.55, (-471.97, 520.1), 40.6, (0.0, 0.0, 1.0))
+COPLANAR 188 ('M_Order', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.56, 0.55, (-471.98, 536.85), 40.6, (0.0, 0.0, 1.0))
+COPLANAR 181 ('PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.56, 0.54, (-471.97, 553.6), 40.6, (0.0, 0.0, 1.0))
+COPLANAR 173 ('PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Glass', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.96, 1.02, (-497.54, 519.14), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 148 ('PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.07, 0.19, (-500.25, 519.0), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 130 ('PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.07, 0.56, (-500.9, 536.85), 40.6, (0.0, 0.0, 1.0))
+COPLANAR 130 ('PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.55, 0.56, (-443.05, 536.85), 40.6, (0.0, 0.0, 1.0))
+COPLANAR 113 ('PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Glass', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (1.02, 0.96, (-442.14, 523.18), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 112 ('PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Glass', 'PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone') (0.02, 0.21, (-497.54, 519.14), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 99 ('PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Glass', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.96, 1.02, (-497.54, 554.57), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 97 ('PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Glass', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (1.02, 0.96, (-501.96, 523.18), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 85 ('PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Limestone', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.07, 0.2, (-502.1, 520.81), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 85 ('PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.19, 0.07, (-442.0, 520.81), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 72 ('PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.2, 0.07, (-500.25, 554.7), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 64 ('PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Glass', 'PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Limestone') (0.02, 0.22, (-501.96, 523.18), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 64 ('PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Glass', 'PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone') (0.21, 0.02, (-442.14, 523.18), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 47 ('PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Limestone') (25.88, 0.22, (-472.05, 519.0), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 47 ('PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone') (0.21, 24.59, (-472.05, 519.0), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 45 ('PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone') (0.21, 24.59, (-502.1, 536.85), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 45 ('PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone') (25.88, 0.22, (-442.0, 536.85), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 44 ('PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Glass', 'PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone') (0.22, 0.02, (-497.54, 554.57), 11.1, (0.0, 0.0, -1.0))
+COPLANAR 25 ('PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone') (15.9, 19.44, (-472.05, 519.0), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 20 ('M_CorniceRoof', 'MAT_RoofTileRed', 'PITT_ALUMNI_HALL_ROOF_DETAIL', 'MAT_RoofTileRed') (14.48, 12.81, (-472.08, 545.99), 46.25, (-0.25, 0.27, 0.93))
+COPLANAR 5 ('M_Base', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Limestone') (25.68, 24.37, (-472.01, 528.33), 7.08, (0.0, 0.0, -1.0))
+COPLANAR 4 ('PITT_ALUMNI_HALL_ROOFS', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.35, 0.61, (-501.52, 545.99), 45.7, (0.73, 0.69, 0.0))
+COPLANAR 3 ('M_Base', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone') (3.1, 3.15, (-472.01, 528.32), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 3 ('M_Order', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_SE', 'MAT_Limestone') (39.82, 41.96, (-471.98, 536.85), 20.3, (0.0, 0.0, -1.0))
+COPLANAR 3 ('M_Order', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Limestone') (24.08, 22.85, (-471.98, 536.85), 20.3, (0.0, 0.0, -1.0))
+COPLANAR 3 ('M_Order', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone') (24.08, 22.85, (-471.98, 536.85), 20.3, (0.0, 0.0, -1.0))
+COPLANAR 3 ('M_Order', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone') (39.82, 41.96, (-471.98, 536.85), 20.3, (0.0, 0.0, -1.0))
+COPLANAR 3 ('M_Order', 'MAT_Limestone', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (2.25, 0.08, (-443.2, 536.85), 30.45, (0.73, 0.69, 0.0))
+COPLANAR 2 ('M_Base', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone') (25.68, 24.37, (-472.01, 528.32), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Base', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone') (41.37, 43.59, (-472.01, 528.32), 20.6, (0.0, 0.0, 1.0))
+COPLANAR 2 ('M_Base', 'MAT_Limestone', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (2.35, 0.08, (-442.15, 536.85), 13.84, (0.73, 0.69, 0.0))
+COPLANAR 2 ('M_CorniceRoof', 'MAT_Limestone', 'PITT_ALUMNI_HALL_ROOFS', 'MAT_Limestone') (27.29, 25.9, (-472.08, 536.9), 40.6, (0.0, 0.0, -1.0))
+COPLANAR 2 ('PITT_ALUMNI_HALL_ROOFS', 'MAT_Limestone', 'PITT_ALUMNI_HALL_ROOF_DETAIL', 'MAT_Limestone') (0.06, 1.42, (-502.28, 518.1), 42.67, (0.69, -0.73, 0.0))
+COPLANAR 2 ('PITT_ALUMNI_HALL_FACADE_SW', 'MAT_DarkBronze', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.75, 0.63, (-501.99, 528.24), 11.32, (-0.73, -0.69, 0.0))
+COPLANAR 1 ('M_Base', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Glass') (2.35, 2.0, (-442.15, 536.85), 13.84, (0.73, 0.69, 0.0))
+COPLANAR 1 ('M_Base', 'MAT_Limestone', 'PITT_ALUMNI_HALL_FACADE_SW', 'MAT_Glass') (2.35, 2.0, (-501.95, 536.85), 13.84, (-0.73, -0.69, 0.0))
+COPLANAR 1 ('PITT_ALUMNI_HALL_FACADE_NE', 'MAT_DarkBronze', 'PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze') (0.03, 2.0, (-442.09, 527.74), 12.97, (0.73, 0.69, 0.0))
+COPLANAR 1 ('PITT_ALUMNI_HALL_FACADE_NE', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_DarkBronze') (0.62, 0.05, (-438.62, 530.14), 9.23, (-0.69, 0.73, 0.0))
+COPLANAR 1 ('PITT_ALUMNI_HALL_FACADE_NW', 'MAT_Limestone', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_DarkBronze') (0.43, 0.31, (-474.55, 563.54), 8.97, (-0.73, -0.69, 0.0))
+COPLANAR 1 ('PITT_ALUMNI_HALL_WINDOW_DETAIL', 'MAT_DarkBronze', 'PITT_ALUMNI_HALL_TRIM_DETAIL', 'MAT_Limestone') (0.02, 1.7, (-471.98, 520.35), 13.75, (0.69, -0.73, 0.0))
+COV model 2548 lidar 3140 only_lidar 367
+LIDARONLY 207 multi-return(tree) ring
+LIDARONLY 108 solid>4m ring
+LIDARONLY 38 low<4m ring
+LIDARONLY 14 nopoints(dsm only) ring
+LO low<4m False -508.3 555.4 12.58 8.84 3.74 14 0.78 None
+LO low<4m False -507.6 556.1 12.18 8.94 3.24 4 0.3 None
+LO low<4m False -506.9 556.8 11.82 8.99 2.83 2 0.02 None
+LO solid>4m False -508.2 554.0 13.19 8.93 4.26 12 1.17 None
+LO low<4m False -507.5 554.7 12.91 9.03 3.88 7 1.12 None
+LO low<4m False -506.9 555.4 12.6 9.04 3.56 10 0.84 None
+LO low<4m False -506.2 556.2 12.21 9.04 3.17 1 0.0 None
+LO solid>4m False -508.2 552.6 13.37 8.95 4.42 11 0.44 None
+LO low<4m False -506.8 554.0 13.1 9.13 3.97 9 0.12 None
+LO solid>4m False -508.2 551.2 13.09 8.88 4.21 10 1.17 None
+LO solid>4m False -506.8 552.6 13.22 9.11 4.11 15 0.64 None
+LO solid>4m False -506.1 553.3 13.26 9.07 4.19 10 1.5 None
+LO low<4m False -505.4 554.1 12.21 9.01 3.2 5 1.49 None
+LO solid>4m False -508.1 549.7 13.87 8.89 4.98 8 0.41 None
+LO low<4m False -506.7 551.2 12.86 9.01 3.85 9 1.18 None
+LO solid>4m False -506.1 551.9 13.03 9.02 4.01 11 0.17 None
+LO low<4m False -505.4 552.6 12.75 8.98 3.77 10 1.07 None
+LO solid>4m False -508.1 548.3 13.68 8.85 4.83 11 0.81 None
+LO solid>4m False -507.4 549.1 13.58 8.98 4.6 10 0.87 None
+LO solid>4m False -506.7 549.8 13.18 9.01 4.17 8 1.4 None
+LO low<4m False -506.0 550.5 12.34 8.99 3.35 1 0.0 None
+LO solid>4m False -506.0 549.1 13.13 8.94 4.19 9 0.91 None
+LO low<4m False -505.3 549.8 11.71 8.91 2.8 1 0.0 None
+LO low<4m False -507.3 546.2 11.79 8.75 3.04 4 0.18 None
+LO low<4m False -505.9 547.7 12.05 8.82 3.23 6 0.84 None
+LO low<4m False -505.3 548.4 12.55 8.86 3.69 10 0.74 None
+LO low<4m False -504.6 549.1 11.46 8.85 2.61 2 0.16 None
+LO low<4m False -507.6 531.4 10.72 7.92 2.8 2 0.02 None
+LO low<4m False -507.5 524.3 10.66 7.81 2.85 1 0.0 8.23
+LO low<4m False -503.7 515.2 11.25 8.33 2.92 1 0.0 None
+LO solid>4m False -503.0 515.9 13.04 8.43 4.61 2 0.03 None
+LO solid>4m False -502.3 515.2 15.83 8.53 7.3 4 0.68 None
+LO solid>4m False -502.2 513.8 16.48 8.56 7.92 16 1.0 None
+LO solid>4m False -500.9 515.3 16.54 8.58 7.96 10 1.45 None
+LO solid>4m False -500.2 516.0 16.18 8.52 7.66 4 0.92 None
+LO solid>4m False -499.4 515.3 16.01 8.57 7.44 6 0.36 None
+LO solid>4m False -498.0 515.3 14.43 8.63 5.8 2 0.33 None
+LO solid>4m False -498.0 513.9 14.53 8.69 5.84 5 0.66 None
+LO solid>4m False -497.3 514.7 13.86 8.68 5.18 4 0.31 None
+LO low<4m False -497.3 513.2 11.31 8.75 2.56 2 0.17 None
+LO solid>4m False -495.9 513.3 12.94 8.79 4.15 1 0.0 None
+LO solid>4m False -492.4 515.5 16.59 8.76 7.83 8 1.4 None
+LO solid>4m False -490.3 516.3 17.16 8.77 8.39 5 0.43 None
+LO solid>4m False -490.2 514.8 19.07 8.84 10.23 16 1.47 None
+LO solid>4m False -488.9 516.3 17.73 8.81 8.92 6 1.34 None
+LO solid>4m False -488.8 514.9 18.58 8.87 9.71 5 0.41 None
+LO solid>4m False -488.1 515.6 17.64 8.85 8.79 5 0.35 None
+LO solid>4m False -487.4 514.9 15.42 8.88 6.54 2 1.44 None
+LO solid>4m False -486.7 515.6 13.89 8.87 5.02 3 0.16 None
+LO solid>4m False -486.0 515.0 12.9 8.88 4.02 5 0.14 None
+LO solid>4m False -484.6 515.0 14.39 8.87 5.52 1 0.0 None
+LO solid>4m False -483.2 516.4 16.95 8.86 8.09 3 0.14 None
+LO solid>4m False -481.8 516.5 17.73 8.86 8.87 5 0.57 None
+LO solid>4m False -481.1 515.8 18.97 8.85 10.12 3 0.89 None
+LO solid>4m False -480.4 516.5 18.66 8.87 9.79 2 0.57 None
+LO solid>4m False -480.3 515.1 19.0 8.83 10.17 4 0.51 None
+LO solid>4m False -479.6 514.4 18.86 8.77 10.09 3 1.4 None
+LO solid>4m False -478.2 515.9 18.8 8.88 9.92 6 0.88 None
+LO solid>4m False -479.6 513.0 19.07 8.65 10.42 5 1.12 None
+LO solid>4m False -478.2 514.5 18.25 8.81 9.44 7 0.73 None
+LO solid>4m False -476.8 515.9 18.49 8.89 9.6 5 1.4 None
+LO solid>4m False -477.5 513.8 18.5 8.75 9.75 8 0.98 None
+LO solid>4m False -476.8 514.5 18.15 8.84 9.31 4 1.14 None
+LO solid>4m False -476.1 515.2 17.91 8.88 9.03 3 0.67 None
+LO solid>4m False -475.4 515.9 17.55 8.89 8.66 3 0.71 None
+LO low<4m False -438.9 551.6 12.85 9.47 3.38 5 0.1 None
+LO low<4m False -439.5 549.4 12.98 9.52 3.46 11 1.34 None
+LO low<4m False -438.8 550.1 13.37 9.51 3.86 8 1.34 None
+LO solid>4m False -438.1 550.9 13.82 9.48 4.34 9 0.87 None
+LO solid>4m False -437.4 551.6 13.93 9.43 4.5 13 1.47 None
+LO low<4m False -436.8 552.3 13.1 9.42 3.68 3 0.17 None
+LO low<4m False -438.8 548.7 13.32 9.53 3.79 14 0.97 None
+LO solid>4m False -437.4 550.2 14.48 9.47 5.01 13 1.36 None
+LO solid>4m False -470.4 513.9 13.27 8.88 4.39 1 0.0 None
+LO solid>4m False -469.7 514.7 13.46 8.91 4.55 1 0.0 None
+LO solid>4m False -469.0 515.4 13.51 8.92 4.59 2 0.21 None
+LO solid>4m False -438.1 548.0 13.7 9.51 4.19 7 0.65 None
+LO solid>4m False -436.7 549.5 14.37 9.45 4.92 7 0.32 None
+LO solid>4m False -468.3 514.7 15.01 8.91 6.1 5 0.52 None
+LO solid>4m False -467.6 515.4 15.01 8.94 6.07 1 0.0 None
+LO solid>4m False -436.6 548.1 13.83 9.48 4.35 7 1.32 None
+LO solid>4m False -435.3 549.5 14.43 9.34 5.09 8 0.62 None
+LO solid>4m False -466.9 514.7 16.45 8.94 7.51 3 0.63 None
+LO solid>4m False -438.0 545.2 13.78 9.47 4.31 11 0.37 None
+LO low<4m False -437.3 545.9 12.87 9.43 3.44 11 1.18 None
+LO solid>4m False -464.1 516.2 17.25 9.02 8.23 3 0.31 None
+LO low<4m False -437.9 543.8 12.07 9.48 2.59 4 0.18 None
+LO low<4m False -436.6 545.3 12.75 9.37 3.38 12 1.26 None
+LO solid>4m False -462.7 516.3 17.78 9.05 8.73 4 0.72 None
+LO solid>4m False -436.5 543.8 13.64 9.32 4.32 7 0.5 None
+LO solid>4m False -462.6 514.9 18.05 9.02 9.03 7 1.28 None
+LO solid>4m False -461.3 516.3 15.04 9.07 5.97 5 0.4 None
+LO solid>4m False -439.2 539.5 14.25 9.52 4.73 12 0.65 None
+LO low<4m False -436.5 542.4 13.05 9.31 3.74 4 0.23 None
+LO solid>4m False -435.8 543.1 13.52 9.23 4.29 11 0.75 None
+LO solid>4m False -461.2 514.9 16.12 9.05 7.07 2 0.71 None
+LO solid>4m False -460.5 515.6 14.44 9.08 5.36 3 0.27 None
+LO solid>4m False -439.2 538.1 13.75 9.49 4.26 8 0.41 None
+LO solid>4m False -438.5 538.8 15.17 9.43 5.74 6 1.26 None
+LO low<4m False -436.5 541.0 13.16 9.29 3.87 8 0.64 None
+LO low<4m False -435.8 541.7 11.85 9.21 2.64 1 0.0 None
+LO low<4m False -439.2 536.7 13.15 9.53 3.62 1 0.0 None
+LO solid>4m False -436.4 539.6 13.8 9.23 4.57 9 0.51 None
+LO solid>4m False -459.1 514.2 16.26 9.07 7.19 1 0.0 None
+LO low<4m False -458.4 515.0 11.89 9.08 2.81 3 0.1 None
+LO solid>4m False -457.7 515.7 16.6 9.1 7.5 5 0.24 None
+LO solid>4m False -457.0 516.4 14.39 9.13 5.26 8 0.97 None
+LO low<4m False -439.1 535.3 12.65 9.51 3.14 8 0.55 None
+LO solid>4m False -437.8 536.7 14.43 9.34 5.09 10 0.89 None
+LO solid>4m False -437.1 537.5 14.42 9.25 5.17 12 0.64 None
+LO solid>4m False -436.4 538.2 14.41 9.19 5.22 16 1.44 None
+LO solid>4m False -459.1 512.8 15.22 9.0 6.22 2 0.84 None
+LO solid>4m False -458.4 513.6 17.36 9.03 8.33 10 1.11 None
+LO solid>4m False -456.3 515.7 17.88 9.11 8.77 4 0.55 None
+LO solid>4m False -439.1 533.9 13.91 9.46 4.45 11 1.03 None
+LO solid>4m False -437.7 535.3 14.29 9.3 4.99 8 0.45 None
+LO solid>4m False -456.3 514.3 19.66 9.06 10.6 8 1.09 None
+LO solid>4m False -455.6 515.0 19.9 9.09 10.81 2 0.07 None
+LO solid>4m False -454.9 515.8 18.76 9.11 9.65 2 0.49 None
+LO low<4m False -439.1 532.5 12.53 9.46 3.07 5 0.66 None
+LO solid>4m False -438.4 533.2 13.97 9.31 4.66 9 0.61 None
+LO solid>4m False -437.7 533.9 14.24 9.25 4.99 14 0.62 None
+LO solid>4m False -435.6 536.1 14.74 9.0 5.74 9 0.82 None
+LO solid>4m False -437.0 533.2 14.55 9.06 5.49 5 0.75 None
+LO solid>4m False -436.3 533.9 15.82 9.0 6.82 11 1.35 None
+LO solid>4m False -436.9 531.8 13.54 8.96 4.58 2 0.08 None
+LO solid>4m False -450.7 515.9 14.77 9.05 5.72 2 0.04 None
+LO solid>4m False -436.2 531.1 12.89 8.77 4.12 9 0.6 None
+LO solid>4m False -450.6 514.5 18.42 9.02 9.4 1 0.0 None
+LO low<4m False -435.5 530.4 11.5 8.6 2.9 2 0.05 None
+LO solid>4m False -449.9 513.8 16.52 8.97 7.55 2 0.03 None
+LO solid>4m False -449.2 514.5 14.53 8.98 5.55 3 0.24 None
+LO solid>4m False -448.5 515.2 14.82 8.98 5.84 4 0.43 None
+LO solid>4m False -447.8 516.0 16.21 8.99 7.22 2 1.49 None
+LO solid>4m False -447.8 514.5 15.93 8.95 6.98 6 1.12 None
+LO solid>4m False -446.3 513.2 20.16 8.85 11.31 4 0.75 None
+LO solid>4m False -445.6 513.9 20.57 8.92 11.65 6 0.34 None
+LO solid>4m False -439.5 520.4 14.2 9.05 5.15 1 0.0 None
+LO low<4m False -436.0 524.0 11.83 8.61 3.22 3 0.11 None
+LO solid>4m False -445.6 512.5 20.01 8.79 11.22 5 0.58 None
+LO solid>4m False -439.4 519.0 14.6 9.02 5.58 10 1.46 None
+LO low<4m False -438.7 519.7 12.24 9.01 3.23 2 0.4 None
+LO solid>4m False -440.8 516.1 18.34 8.98 9.36 8 0.77 None
+LO solid>4m False -436.6 519.1 12.97 8.84 4.13 2 0.02 None
+LO solid>4m False -438.6 515.5 17.73 8.95 8.78 7 1.03 None
+LO solid>4m False -438.6 514.1 17.35 8.88 8.47 7 0.72 None
+SIGN SIGN_1 '4227\nFIFTH AVE' tris 12 coll PITT_ALUMNI_HALL_TRIM_DETAIL
+COLLIDER_SOURCES 25 ['M_Acro_ApexNE', 'M_Acro_ApexSW', 'M_Acro_E', 'M_Acro_N', 'M_Acro_S', 'M_Acro_W', 'M_Annex_E', 'M_Annex_Mid', 'M_Annex_W', 'M_Base', 'M_CorniceRoof', 'M_Order', 'M_RidgeVent_1', 'M_RidgeVent_2', 'M_RidgeVent_3', 'M_RidgeVent_4', 'M_RidgeVent_5', 'M_RoofBox_E', 'M_RoofBox_W', 'M_Vent_NE', 'PITT_ALUMNI_HALL_FACADE_NE', 'PITT_ALUMNI_HALL_FACADE_NW', 'PITT_ALUMNI_HALL_FACADE_SE', 'PITT_ALUMNI_HALL_FACADE_SW', 'PITT_ALUMNI_HALL_ROOFS']
+DOORG fifth (-471.98, 518.85)
+DOORG lytton (-502.25, 527.74)
+DOORG tennyson (-441.85, 527.74)
+DOORG rear (-472.75, 559.8)
+WALK fifth_door_centre
+  P -471.97 504.0 dem 7.043 coll None vis None dz None
+  P -471.97 504.2 dem 7.058 coll None vis None dz None
+  P -471.97 504.4 dem 7.072 coll None vis None dz None
+  P -471.97 504.6 dem 7.083 coll None vis None dz None
+  P -471.97 504.8 dem 7.093 coll None vis None dz None
+  P -471.97 505.0 dem 7.102 coll None vis None dz None
+  P -471.97 505.2 dem 7.111 coll None vis None dz None
+  P -471.97 505.4 dem 7.12 coll None vis None dz None
+  P -471.97 505.6 dem 7.13 coll None vis None dz None
+  P -471.97 505.8 dem 7.142 coll None vis None dz None
+  P -471.97 506.0 dem 7.166 coll None vis None dz None
+  P -471.97 506.2 dem 7.194 coll None vis None dz None
+  P -471.97 506.4 dem 7.226 coll None vis None dz None
+  P -471.97 506.6 dem 7.271 coll None vis None dz None
+  P -471.97 506.8 dem 7.329 coll None vis None dz None
+  P -471.97 507.0 dem 7.391 coll None vis None dz None
+  P -471.97 507.2 dem 7.459 coll None vis None dz None
+  P -471.97 507.4 dem 7.536 coll None vis None dz None
+  P -471.97 507.6 dem 7.611 coll None vis None dz None
+  P -471.97 507.8 dem 7.685 coll None vis None dz None
+  P -471.97 508.0 dem 7.757 coll None vis None dz None
+  P -471.97 508.2 dem 7.826 coll None vis None dz None
+  P -471.97 508.4 dem 7.892 coll None vis None dz None
+  P -471.97 508.6 dem 7.95 coll None vis None dz None
+  P -471.97 508.8 dem 7.994 coll None vis None dz None
+  P -471.97 509.0 dem 8.034 coll None vis None dz None
+  P -471.97 509.2 dem 8.068 coll None vis None dz None
+  P -471.97 509.4 dem 8.097 coll None vis None dz None
+  P -471.97 509.6 dem 8.11 coll None vis None dz None
+  P -471.97 509.8 dem 8.121 coll None vis None dz None
+  P -471.97 510.0 dem 8.131 coll None vis None dz None
+  P -471.97 510.2 dem 8.142 coll None vis None dz None
+  P -471.97 510.4 dem 8.155 coll None vis None dz None
+  P -471.97 510.6 dem 8.171 coll None vis None dz None
+  P -471.97 510.8 dem 8.189 coll None vis None dz None
+  P -471.97 511.0 dem 8.225 coll None vis None dz None
+  P -471.97 511.2 dem 8.272 coll None vis None dz None
+  P -471.97 511.4 dem 8.331 coll None vis None dz None
+  P -471.97 511.6 dem 8.397 coll None vis None dz None
+  P -471.97 511.8 dem 8.464 coll None vis None dz None
+  P -471.97 512.0 dem 8.53 coll None vis None dz None
+  P -471.97 512.2 dem 8.596 coll None vis None dz None
+  P -471.97 512.4 dem 8.658 coll None vis None dz None
+  P -471.97 512.6 dem 8.71 coll None vis None dz None
+  P -471.97 512.8 dem 8.75 coll None vis None dz None
+  P -471.97 513.0 dem 8.781 coll None vis None dz None
+  P -471.97 513.2 dem 8.809 coll None vis None dz None
+  P -471.97 513.4 dem 8.832 coll None vis None dz None
+  P -471.97 513.6 dem 8.851 coll None vis None dz None
+  P -471.97 513.8 dem 8.865 coll None vis None dz None
+  P -471.97 514.0 dem 8.872 coll None vis None dz None
+  P -471.97 514.2 dem 8.878 coll None vis None dz None
+  P -471.97 514.4 dem 8.883 coll None vis None dz None
+  P -471.97 514.6 dem 8.887 coll None vis None dz None
+  P -471.97 514.8 dem 8.891 coll None vis None dz None
+  P -471.97 515.0 dem 8.895 coll None vis None dz None
+  P -471.97 515.2 dem 8.898 coll None vis None dz None
+  P -471.97 515.4 dem 8.897 coll None vis None dz None
+  P -471.97 515.6 dem 8.891 coll None vis None dz None
+  P -471.97 515.8 dem 8.885 coll None vis None dz None
+  P -471.97 516.0 dem 8.879 coll None vis None dz None
+  P -471.97 516.2 dem 8.873 coll None vis None dz None
+  P -471.97 516.4 dem 8.868 coll None vis None dz None
+  P -471.97 516.6 dem 8.864 coll 9.042 vis 9.042 dz None
+  P -471.97 516.8 dem 8.86 coll 9.211 vis 9.211 dz 0.169
+  P -471.97 517.0 dem 8.86 coll 9.211 vis 9.211 dz 0.0
+  P -471.97 517.2 dem 8.86 coll 9.381 vis 9.381 dz 0.17
+  P -471.97 517.4 dem 8.86 coll 9.381 vis 9.381 dz 0.0
+  P -471.97 517.6 dem 8.86 coll 9.55 vis 9.55 dz 0.169
+  P -471.97 517.8 dem 8.86 coll 9.55 vis 9.55 dz 0.0
+  P -471.97 518.0 dem 8.86 coll 9.55 vis 9.55 dz 0.0
+  P -471.97 518.2 dem 8.859 coll 42.665 vis 42.79 dz 33.115
+  P -471.97 518.4 dem 8.858 coll 42.695 vis 42.79 dz 0.03
+  P -471.97 518.6 dem 8.857 coll 42.726 vis 42.726 dz 0.031
+  P -471.97 518.8 dem 8.855 coll 42.768 vis 42.768 dz 0.042
+  P -471.97 519.0 dem 8.854 coll 42.845 vis 42.845 dz 0.077
+  P -471.97 519.2 dem 8.853 coll 42.923 vis 42.923 dz 0.078
+  P -471.97 519.4 dem 8.851 coll 43.001 vis 43.001 dz 0.078
+  P -471.97 519.6 dem 8.85 coll 43.078 vis 43.078 dz 0.077
+  P -471.97 519.8 dem 8.851 coll 43.156 vis 43.156 dz 0.078
+  P -471.97 520.0 dem 8.852 coll 43.234 vis 43.234 dz 0.078
+  P -471.97 520.2 dem 8.853 coll 43.311 vis 43.311 dz 0.077
+  P -471.97 520.4 dem 8.853 coll 43.389 vis 43.389 dz 0.078
+  P -471.97 520.6 dem 8.852 coll 43.467 vis 43.467 dz 0.078
+WALK fifth_door_off1.5
+  P -470.47 504.0 dem 7.053 coll None vis None dz None
+  P -470.47 504.27 dem 7.071 coll None vis None dz None
+  P -470.47 504.53 dem 7.087 coll None vis None dz None
+  P -470.47 504.8 dem 7.101 coll None vis None dz None
+  P -470.47 505.07 dem 7.113 coll None vis None dz None
+  P -470.47 505.33 dem 7.125 coll None vis None dz None
+  P -470.47 505.6 dem 7.138 coll None vis None dz None
+  P -470.47 505.87 dem 7.159 coll None vis None dz None
+  P -470.47 506.13 dem 7.193 coll None vis None dz None
+  P -470.47 506.4 dem 7.233 coll None vis None dz None
+  P -470.47 506.67 dem 7.286 coll None vis None dz None
+  P -470.47 506.93 dem 7.366 coll None vis None dz None
+  P -470.47 507.2 dem 7.457 coll None vis None dz None
+  P -470.47 507.47 dem 7.557 coll None vis None dz None
+  P -470.47 507.73 dem 7.659 coll None vis None dz None
+  P -470.47 508.0 dem 7.762 coll None vis None dz None
+  P -470.47 508.27 dem 7.85 coll None vis None dz None
+  P -470.47 508.53 dem 7.923 coll None vis None dz None
+  P -470.47 508.8 dem 7.968 coll None vis None dz None
+  P -470.47 509.07 dem 8.01 coll None vis None dz None
+  P -470.47 509.33 dem 8.049 coll None vis None dz None
+  P -470.47 509.6 dem 8.081 coll None vis None dz None
+  P -470.47 509.87 dem 8.101 coll None vis None dz None
+  P -470.47 510.13 dem 8.127 coll None vis None dz None
+  P -470.47 510.4 dem 8.158 coll None vis None dz None
+  P -470.47 510.67 dem 8.194 coll None vis None dz None
+  P -470.47 510.93 dem 8.236 coll None vis None dz None
+  P -470.47 511.2 dem 8.291 coll None vis None dz None
+  P -470.47 511.47 dem 8.363 coll None vis None dz None
+  P -470.47 511.73 dem 8.439 coll None vis None dz None
+  P -470.47 512.0 dem 8.514 coll None vis None dz None
+  P -470.47 512.27 dem 8.59 coll None vis None dz None
+  P -470.47 512.53 dem 8.665 coll None vis None dz None
+  P -470.47 512.8 dem 8.726 coll None vis None dz None
+  P -470.47 513.07 dem 8.774 coll None vis None dz None
+  P -470.47 513.33 dem 8.815 coll None vis None dz None
+  P -470.47 513.6 dem 8.848 coll None vis None dz None
+  P -470.47 513.87 dem 8.873 coll None vis None dz None
+  P -470.47 514.13 dem 8.884 coll None vis None dz None
+  P -470.47 514.4 dem 8.889 coll None vis None dz None
+  P -470.47 514.67 dem 8.892 coll None vis None dz None
+  P -470.47 514.93 dem 8.893 coll None vis None dz None
+  P -470.47 515.2 dem 8.891 coll None vis None dz None
+  P -470.47 515.47 dem 8.888 coll None vis None dz None
+  P -470.47 515.73 dem 8.884 coll None vis None dz None
+  P -470.47 516.0 dem 8.879 coll None vis None dz None
+  P -470.47 516.27 dem 8.873 coll None vis None dz None
+  P -470.47 516.53 dem 8.867 coll 9.042 vis 9.042 dz None
+  P -470.47 516.8 dem 8.861 coll 9.211 vis 9.211 dz 0.169
+  P -470.47 517.07 dem 8.868 coll 9.211 vis 9.211 dz 0.0
+  P -470.47 517.33 dem 8.873 coll 9.381 vis 9.381 dz 0.17
+  P -470.47 517.6 dem 8.877 coll 9.55 vis 9.55 dz 0.169
+  P -470.47 517.87 dem 8.88 coll 9.55 vis 9.55 dz 0.0
+  P -470.47 518.13 dem 8.881 coll 42.655 vis 42.79 dz 33.105
+  P -470.47 518.4 dem 8.882 coll 42.695 vis 42.79 dz 0.04
+  P -470.47 518.67 dem 8.883 coll 42.736 vis 42.736 dz 0.041
+  P -470.47 518.93 dem 8.885 coll 42.82 vis 42.82 dz 0.084
+  P -470.47 519.2 dem 8.887 coll 42.923 vis 42.923 dz 0.103
+  P -470.47 519.47 dem 8.89 coll 43.027 vis 43.027 dz 0.104
+  P -470.47 519.73 dem 8.891 coll 43.13 vis 43.13 dz 0.103
+  P -470.47 520.0 dem 8.889 coll 43.234 vis 43.234 dz 0.104
+WALK fifth_stair_edge2.9
+  P -474.87 512.0 dem 8.549 coll None vis None dz None
+  P -474.87 512.12 dem 8.583 coll None vis None dz None
+  P -474.87 512.23 dem 8.612 coll None vis None dz None
+  P -474.87 512.35 dem 8.639 coll None vis None dz None
+  P -474.87 512.47 dem 8.664 coll None vis None dz None
+  P -474.87 512.58 dem 8.69 coll None vis None dz None
+  P -474.87 512.7 dem 8.712 coll None vis None dz None
+  P -474.87 512.82 dem 8.726 coll None vis None dz None
+  P -474.87 512.93 dem 8.74 coll None vis None dz None
+  P -474.87 513.05 dem 8.753 coll None vis None dz None
+  P -474.87 513.17 dem 8.765 coll None vis None dz None
+  P -474.87 513.28 dem 8.777 coll None vis None dz None
+  P -474.87 513.4 dem 8.789 coll None vis None dz None
+  P -474.87 513.52 dem 8.8 coll None vis None dz None
+  P -474.87 513.63 dem 8.809 coll None vis None dz None
+  P -474.87 513.75 dem 8.817 coll None vis None dz None
+  P -474.87 513.87 dem 8.825 coll None vis None dz None
+  P -474.87 513.98 dem 8.832 coll None vis None dz None
+  P -474.87 514.1 dem 8.838 coll None vis None dz None
+  P -474.87 514.22 dem 8.843 coll None vis None dz None
+  P -474.87 514.33 dem 8.848 coll None vis None dz None
+  P -474.87 514.45 dem 8.853 coll None vis None dz None
+  P -474.87 514.57 dem 8.858 coll None vis None dz None
+  P -474.87 514.68 dem 8.863 coll None vis None dz None
+  P -474.87 514.8 dem 8.868 coll None vis None dz None
+  P -474.87 514.92 dem 8.873 coll None vis None dz None
+  P -474.87 515.03 dem 8.878 coll None vis None dz None
+  P -474.87 515.15 dem 8.882 coll None vis None dz None
+  P -474.87 515.27 dem 8.886 coll None vis None dz None
+  P -474.87 515.38 dem 8.889 coll None vis None dz None
+  P -474.87 515.5 dem 8.89 coll None vis None dz None
+  P -474.87 515.62 dem 8.889 coll None vis None dz None
+  P -474.87 515.73 dem 8.888 coll None vis None dz None
+  P -474.87 515.85 dem 8.887 coll None vis None dz None
+  P -474.87 515.97 dem 8.885 coll None vis None dz None
+  P -474.87 516.08 dem 8.883 coll None vis None dz None
+  P -474.87 516.2 dem 8.881 coll None vis None dz None
+  P -474.87 516.32 dem 8.879 coll None vis None dz None
+  P -474.87 516.43 dem 8.876 coll 9.042 vis 9.042 dz None
+  P -474.87 516.55 dem 8.873 coll 9.042 vis 9.042 dz 0.0
+  P -474.87 516.67 dem 8.871 coll 9.042 vis 9.042 dz 0.0
+  P -474.87 516.78 dem 8.868 coll 9.211 vis 9.211 dz 0.169
+  P -474.87 516.9 dem 8.867 coll 9.211 vis 9.211 dz 0.0
+  P -474.87 517.02 dem 8.866 coll 9.211 vis 9.211 dz 0.0
+  P -474.87 517.13 dem 8.864 coll 9.381 vis 9.381 dz 0.17
+  P -474.87 517.25 dem 8.863 coll 9.381 vis 9.381 dz 0.0
+  P -474.87 517.37 dem 8.862 coll 9.381 vis 9.381 dz 0.0
+  P -474.87 517.48 dem 8.862 coll 9.55 vis 9.55 dz 0.169
+  P -474.87 517.6 dem 8.861 coll 9.55 vis 9.55 dz 0.0
+  P -474.87 517.72 dem 8.861 coll 9.55 vis 9.55 dz 0.0
+  P -474.87 517.83 dem 8.86 coll 9.55 vis 9.55 dz 0.0
+  P -474.87 517.95 dem 8.86 coll 9.55 vis 9.55 dz 0.0
+  P -474.87 518.07 dem 8.86 coll 9.55 vis 9.55 dz 0.0
+  P -474.87 518.18 dem 8.86 coll 42.663 vis 42.79 dz 33.113
+  P -474.87 518.3 dem 8.859 coll 42.68 vis 42.79 dz 0.017
+  P -474.87 518.42 dem 8.858 coll 42.698 vis 42.698 dz 0.018
+  P -474.87 518.53 dem 8.857 coll 42.716 vis 42.716 dz 0.018
+  P -474.87 518.65 dem 8.857 coll 42.733 vis 42.733 dz 0.017
+  P -474.87 518.77 dem 8.856 coll 42.755 vis 42.755 dz 0.022
+  P -474.87 518.88 dem 8.855 coll 42.8 vis 42.8 dz 0.045
+  P -474.87 519.0 dem 8.854 coll 42.845 vis 42.845 dz 0.045
+WALK lytton_door_centre
+  P -511.0 527.77 dem 7.658 coll None vis None dz None
+  P -510.9 527.77 dem 7.666 coll None vis None dz None
+  P -510.8 527.77 dem 7.673 coll None vis None dz None
+  P -510.7 527.77 dem 7.68 coll None vis None dz None
+  P -510.6 527.77 dem 7.686 coll None vis None dz None
+  P -510.5 527.77 dem 7.692 coll None vis None dz None
+  P -510.4 527.77 dem 7.697 coll None vis None dz None
+  P -510.3 527.77 dem 7.702 coll None vis None dz None
+  P -510.2 527.77 dem 7.706 coll None vis None dz None
+  P -510.1 527.77 dem 7.71 coll None vis None dz None
+  P -510.0 527.77 dem 7.713 coll None vis None dz None
+  P -509.9 527.77 dem 7.715 coll None vis None dz None
+  P -509.8 527.77 dem 7.718 coll None vis None dz None
+  P -509.7 527.77 dem 7.719 coll None vis None dz None
+  P -509.6 527.77 dem 7.723 coll None vis None dz None
+  P -509.5 527.77 dem 7.729 coll None vis None dz None
+  P -509.4 527.77 dem 7.734 coll None vis None dz None
+  P -509.3 527.77 dem 7.74 coll None vis None dz None
+  P -509.2 527.77 dem 7.746 coll None vis None dz None
+  P -509.1 527.77 dem 7.752 coll None vis None dz None
+  P -509.0 527.77 dem 7.759 coll None vis None dz None
+  P -508.9 527.77 dem 7.766 coll None vis None dz None
+  P -508.8 527.77 dem 7.774 coll None vis None dz None
+  P -508.7 527.77 dem 7.781 coll None vis None dz None
+  P -508.6 527.77 dem 7.789 coll None vis None dz None
+  P -508.5 527.77 dem 7.797 coll None vis None dz None
+  P -508.4 527.77 dem 7.806 coll None vis None dz None
+  P -508.3 527.77 dem 7.815 coll None vis None dz None
+  P -508.2 527.77 dem 7.824 coll None vis None dz None
+  P -508.1 527.77 dem 7.834 coll None vis None dz None
+  P -508.0 527.77 dem 7.843 coll None vis None dz None
+  P -507.9 527.77 dem 7.853 coll None vis None dz None
+  P -507.8 527.77 dem 7.862 coll None vis None dz None
+  P -507.7 527.77 dem 7.87 coll None vis None dz None
+  P -507.6 527.77 dem 7.879 coll None vis None dz None
+  P -507.5 527.77 dem 7.887 coll 7.964 vis 7.964 dz None
+  P -507.4 527.77 dem 7.896 coll 7.964 vis 7.964 dz 0.0
+  P -507.3 527.77 dem 7.904 coll 7.964 vis 7.964 dz 0.0
+  P -507.2 527.77 dem 7.912 coll 8.153 vis 8.153 dz 0.189
+  P -507.1 527.77 dem 7.919 coll 8.153 vis 8.153 dz 0.0
+  P -507.0 527.77 dem 7.927 coll 8.153 vis 8.153 dz 0.0
+  P -506.9 527.77 dem 7.933 coll 8.343 vis 8.343 dz 0.19
+  P -506.8 527.77 dem 7.939 coll 8.343 vis 8.343 dz 0.0
+  P -506.7 527.77 dem 7.944 coll 8.343 vis 8.343 dz 0.0
+  P -506.6 527.77 dem 7.949 coll 8.532 vis 8.532 dz 0.189
+  P -506.5 527.77 dem 7.954 coll 8.532 vis 8.532 dz 0.0
+  P -506.4 527.77 dem 7.96 coll 8.532 vis 8.532 dz 0.0
+  P -506.3 527.77 dem 7.965 coll 8.722 vis 8.722 dz 0.19
+  P -506.2 527.77 dem 7.97 coll 8.722 vis 8.722 dz 0.0
+  P -506.1 527.77 dem 7.976 coll 8.722 vis 8.722 dz 0.0
+  P -506.0 527.77 dem 7.982 coll 8.912 vis 8.912 dz 0.19
+  P -505.9 527.77 dem 7.987 coll 8.912 vis 8.912 dz 0.0
+  P -505.8 527.77 dem 7.993 coll 8.912 vis 8.912 dz 0.0
+  P -505.7 527.77 dem 7.999 coll 9.101 vis 9.101 dz 0.189
+  P -505.6 527.77 dem 8.005 coll 9.101 vis 9.101 dz 0.0
+  P -505.5 527.77 dem 8.011 coll 9.101 vis 9.101 dz 0.0
+  P -505.4 527.77 dem 8.017 coll 9.291 vis 9.291 dz 0.19
+  P -505.3 527.77 dem 8.022 coll 9.291 vis 9.291 dz 0.0
+  P -505.2 527.77 dem 8.026 coll 9.291 vis 9.291 dz 0.0
+  P -505.1 527.77 dem 8.029 coll 9.48 vis 9.48 dz 0.189
+  P -505.0 527.77 dem 8.033 coll 9.48 vis 9.48 dz 0.0
+  P -504.9 527.77 dem 8.037 coll 9.48 vis 9.48 dz 0.0
+  P -504.8 527.77 dem 8.041 coll 9.67 vis 9.67 dz 0.19
+  P -504.7 527.77 dem 8.045 coll 9.67 vis 9.67 dz 0.0
+  P -504.6 527.77 dem 8.05 coll 9.67 vis 9.67 dz 0.0
+  P -504.5 527.77 dem 8.054 coll 9.67 vis 9.67 dz 0.0
+  P -504.4 527.77 dem 8.058 coll 9.67 vis 9.67 dz 0.0
+  P -504.3 527.77 dem 8.063 coll 9.67 vis 9.67 dz 0.0
+  P -504.2 527.77 dem 8.068 coll 9.67 vis 9.67 dz 0.0
+  P -504.1 527.77 dem 8.072 coll 9.67 vis 9.67 dz 0.0
+  P -504.0 527.77 dem 8.077 coll 9.67 vis 9.67 dz 0.0
+  P -503.9 527.77 dem 8.082 coll 9.67 vis 9.67 dz 0.0
+  P -503.8 527.77 dem 8.087 coll 9.67 vis 9.67 dz 0.0
+  P -503.7 527.77 dem 8.09 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 527.77 dem 8.094 coll 9.67 vis 9.67 dz 0.0
+  P -503.5 527.77 dem 8.098 coll 9.67 vis 9.67 dz 0.0
+  P -503.4 527.77 dem 8.102 coll 9.67 vis 9.67 dz 0.0
+  P -503.3 527.77 dem 8.106 coll 9.67 vis 9.67 dz 0.0
+  P -503.2 527.77 dem 8.111 coll 9.67 vis 9.67 dz 0.0
+  P -503.1 527.77 dem 8.115 coll 9.67 vis 9.67 dz 0.0
+  P -503.0 527.77 dem 8.119 coll 46.31 vis 46.31 dz 36.64
+  P -502.9 527.77 dem 8.124 coll 46.31 vis 46.31 dz 0.0
+  P -502.8 527.77 dem 8.129 coll 46.31 vis 46.31 dz 0.0
+  P -502.7 527.77 dem 8.133 coll 46.31 vis 46.31 dz 0.0
+  P -502.6 527.77 dem 8.137 coll 46.31 vis 46.31 dz 0.0
+  P -502.5 527.77 dem 8.141 coll 46.31 vis 46.31 dz 0.0
+  P -502.4 527.77 dem 8.146 coll 46.31 vis 46.31 dz 0.0
+  P -502.3 527.77 dem 8.149 coll 46.31 vis 46.31 dz 0.0
+  P -502.2 527.77 dem 8.153 coll 46.31 vis 46.31 dz 0.0
+  P -502.1 527.77 dem 8.157 coll 46.31 vis 46.31 dz 0.0
+  P -502.0 527.77 dem 8.161 coll 46.31 vis 46.31 dz 0.0
+  P -501.9 527.77 dem 8.165 coll 46.31 vis 46.31 dz 0.0
+  P -501.8 527.77 dem 8.17 coll 46.31 vis 46.31 dz 0.0
+WALK lytton_landing_along
+  P -503.6 522.0 dem 8.162 coll None vis None dz None
+  P -503.6 522.19 dem 8.155 coll None vis None dz None
+  P -503.6 522.38 dem 8.147 coll None vis None dz None
+  P -503.6 522.58 dem 8.139 coll None vis None dz None
+  P -503.6 522.77 dem 8.133 coll None vis None dz None
+  P -503.6 522.96 dem 8.126 coll None vis None dz None
+  P -503.6 523.15 dem 8.119 coll None vis None dz None
+  P -503.6 523.34 dem 8.113 coll None vis None dz None
+  P -503.6 523.53 dem 8.104 coll None vis None dz None
+  P -503.6 523.73 dem 8.095 coll None vis None dz None
+  P -503.6 523.92 dem 8.085 coll None vis None dz None
+  P -503.6 524.11 dem 8.076 coll None vis None dz None
+  P -503.6 524.3 dem 8.068 coll 9.97 vis 9.97 dz None
+  P -503.6 524.49 dem 8.06 coll 9.97 vis 9.97 dz 0.0
+  P -503.6 524.68 dem 8.052 coll 9.67 vis 9.67 dz -0.3
+  P -503.6 524.88 dem 8.048 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 525.07 dem 8.046 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 525.26 dem 8.045 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 525.45 dem 8.045 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 525.64 dem 8.046 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 525.83 dem 8.049 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 526.02 dem 8.052 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 526.22 dem 8.057 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 526.41 dem 8.063 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 526.6 dem 8.069 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 526.79 dem 8.074 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 526.98 dem 8.079 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 527.17 dem 8.084 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 527.37 dem 8.088 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 527.56 dem 8.092 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 527.75 dem 8.094 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 527.94 dem 8.096 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 528.13 dem 8.097 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 528.33 dem 8.098 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 528.52 dem 8.099 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 528.71 dem 8.101 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 528.9 dem 8.102 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 529.09 dem 8.105 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 529.28 dem 8.107 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 529.48 dem 8.108 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 529.67 dem 8.109 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 529.86 dem 8.11 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 530.05 dem 8.111 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 530.24 dem 8.113 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 530.43 dem 8.117 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 530.62 dem 8.121 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 530.82 dem 8.125 coll 9.67 vis 9.67 dz 0.0
+  P -503.6 531.01 dem 8.13 coll 9.97 vis 9.97 dz 0.3
+  P -503.6 531.2 dem 8.134 coll 9.97 vis 9.97 dz 0.0
+  P -503.6 531.39 dem 8.138 coll None vis None dz None
+  P -503.6 531.58 dem 8.143 coll None vis None dz None
+  P -503.6 531.77 dem 8.15 coll None vis None dz None
+  P -503.6 531.97 dem 8.159 coll None vis None dz None
+  P -503.6 532.16 dem 8.169 coll None vis None dz None
+  P -503.6 532.35 dem 8.179 coll None vis None dz None
+  P -503.6 532.54 dem 8.189 coll None vis None dz None
+  P -503.6 532.73 dem 8.2 coll None vis None dz None
+  P -503.6 532.92 dem 8.21 coll None vis None dz None
+  P -503.6 533.12 dem 8.219 coll None vis None dz None
+  P -503.6 533.31 dem 8.228 coll None vis None dz None
+  P -503.6 533.5 dem 8.238 coll None vis None dz None
+WALK lytton_off2.5
+  P -510.0 525.27 dem 7.644 coll None vis None dz None
+  P -509.87 525.27 dem 7.647 coll None vis None dz None
+  P -509.74 525.27 dem 7.65 coll None vis None dz None
+  P -509.62 525.27 dem 7.655 coll None vis None dz None
+  P -509.49 525.27 dem 7.659 coll None vis None dz None
+  P -509.36 525.27 dem 7.664 coll None vis None dz None
+  P -509.23 525.27 dem 7.671 coll None vis None dz None
+  P -509.1 525.27 dem 7.679 coll None vis None dz None
+  P -508.97 525.27 dem 7.688 coll None vis None dz None
+  P -508.85 525.27 dem 7.697 coll None vis None dz None
+  P -508.72 525.27 dem 7.706 coll None vis None dz None
+  P -508.59 525.27 dem 7.716 coll None vis None dz None
+  P -508.46 525.27 dem 7.726 coll None vis None dz None
+  P -508.33 525.27 dem 7.738 coll None vis None dz None
+  P -508.2 525.27 dem 7.75 coll None vis None dz None
+  P -508.07 525.27 dem 7.763 coll None vis None dz None
+  P -507.95 525.27 dem 7.776 coll None vis None dz None
+  P -507.82 525.27 dem 7.791 coll None vis None dz None
+  P -507.69 525.27 dem 7.806 coll None vis None dz None
+  P -507.56 525.27 dem 7.821 coll None vis None dz None
+  P -507.43 525.27 dem 7.837 coll 7.964 vis 7.964 dz None
+  P -507.31 525.27 dem 7.852 coll 7.964 vis 7.964 dz 0.0
+  P -507.18 525.27 dem 7.867 coll 8.153 vis 8.153 dz 0.189
+  P -507.05 525.27 dem 7.883 coll 8.153 vis 8.153 dz 0.0
+  P -506.92 525.27 dem 7.893 coll 8.343 vis 8.343 dz 0.19
+  P -506.79 525.27 dem 7.903 coll 8.343 vis 8.343 dz 0.0
+  P -506.66 525.27 dem 7.912 coll 8.343 vis 8.343 dz 0.0
+  P -506.54 525.27 dem 7.92 coll 8.532 vis 8.532 dz 0.189
+  P -506.41 525.27 dem 7.929 coll 8.532 vis 8.532 dz 0.0
+  P -506.28 525.27 dem 7.937 coll 8.722 vis 8.722 dz 0.19
+  P -506.15 525.27 dem 7.944 coll 8.722 vis 8.722 dz 0.0
+  P -506.02 525.27 dem 7.952 coll 8.912 vis 8.912 dz 0.19
+  P -505.89 525.27 dem 7.959 coll 8.912 vis 8.912 dz 0.0
+  P -505.76 525.27 dem 7.966 coll 8.912 vis 8.912 dz 0.0
+  P -505.64 525.27 dem 7.972 coll 9.101 vis 9.101 dz 0.189
+  P -505.51 525.27 dem 7.978 coll 9.101 vis 9.101 dz 0.0
+  P -505.38 525.27 dem 7.983 coll 9.291 vis 9.291 dz 0.19
+  P -505.25 525.27 dem 7.987 coll 9.291 vis 9.291 dz 0.0
+  P -505.12 525.27 dem 7.991 coll 9.48 vis 9.48 dz 0.189
+  P -505.0 525.27 dem 7.995 coll 9.48 vis 9.48 dz 0.0
+  P -504.87 525.27 dem 8.0 coll 9.48 vis 9.48 dz 0.0
+  P -504.74 525.27 dem 8.003 coll 9.67 vis 9.67 dz 0.19
+  P -504.61 525.27 dem 8.007 coll 9.67 vis 9.67 dz 0.0
+  P -504.48 525.27 dem 8.011 coll 9.67 vis 9.67 dz 0.0
+  P -504.35 525.27 dem 8.014 coll 9.67 vis 9.67 dz 0.0
+  P -504.23 525.27 dem 8.018 coll 9.67 vis 9.67 dz 0.0
+  P -504.1 525.27 dem 8.022 coll 9.67 vis 9.67 dz 0.0
+  P -503.97 525.27 dem 8.028 coll 9.67 vis 9.67 dz 0.0
+  P -503.84 525.27 dem 8.034 coll 9.67 vis 9.67 dz 0.0
+  P -503.71 525.27 dem 8.04 coll 9.67 vis 9.67 dz 0.0
+  P -503.58 525.27 dem 8.046 coll 9.67 vis 9.67 dz 0.0
+  P -503.45 525.27 dem 8.051 coll 9.67 vis 9.67 dz 0.0
+  P -503.33 525.27 dem 8.056 coll 9.67 vis 9.67 dz 0.0
+  P -503.2 525.27 dem 8.061 coll 9.67 vis 9.67 dz 0.0
+  P -503.07 525.27 dem 8.065 coll 9.67 vis 9.67 dz 0.0
+  P -502.94 525.27 dem 8.069 coll 45.34 vis 45.34 dz 35.67
+  P -502.81 525.27 dem 8.072 coll 45.34 vis 45.34 dz 0.0
+  P -502.69 525.27 dem 8.076 coll 45.34 vis 45.34 dz 0.0
+  P -502.56 525.27 dem 8.083 coll 45.34 vis 45.34 dz 0.0
+  P -502.43 525.27 dem 8.09 coll 45.34 vis 45.34 dz 0.0
+  P -502.3 525.27 dem 8.097 coll 45.34 vis 45.34 dz 0.0
+WALK tennyson_door_centre
+  P -434.0 527.77 dem 8.454 coll None vis None dz None
+  P -434.1 527.77 dem 8.457 coll None vis None dz None
+  P -434.2 527.77 dem 8.46 coll None vis None dz None
+  P -434.3 527.77 dem 8.464 coll None vis None dz None
+  P -434.4 527.77 dem 8.468 coll None vis None dz None
+  P -434.5 527.77 dem 8.473 coll None vis None dz None
+  P -434.6 527.77 dem 8.479 coll None vis None dz None
+  P -434.7 527.77 dem 8.485 coll None vis None dz None
+  P -434.8 527.77 dem 8.492 coll None vis None dz None
+  P -434.9 527.77 dem 8.499 coll None vis None dz None
+  P -435.0 527.77 dem 8.507 coll None vis None dz None
+  P -435.1 527.77 dem 8.516 coll None vis None dz None
+  P -435.2 527.77 dem 8.525 coll None vis None dz None
+  P -435.3 527.77 dem 8.537 coll None vis None dz None
+  P -435.4 527.77 dem 8.552 coll None vis None dz None
+  P -435.5 527.77 dem 8.568 coll None vis None dz None
+  P -435.6 527.77 dem 8.585 coll None vis None dz None
+  P -435.7 527.77 dem 8.607 coll None vis None dz None
+  P -435.8 527.77 dem 8.628 coll None vis None dz None
+  P -435.9 527.77 dem 8.65 coll None vis None dz None
+  P -436.0 527.77 dem 8.671 coll None vis None dz None
+  P -436.1 527.77 dem 8.692 coll None vis None dz None
+  P -436.2 527.77 dem 8.714 coll None vis None dz None
+  P -436.3 527.77 dem 8.735 coll None vis None dz None
+  P -436.4 527.77 dem 8.756 coll None vis None dz None
+  P -436.5 527.77 dem 8.777 coll None vis None dz None
+  P -436.6 527.77 dem 8.797 coll None vis None dz None
+  P -436.7 527.77 dem 8.817 coll None vis None dz None
+  P -436.8 527.77 dem 8.838 coll None vis None dz None
+  P -436.9 527.77 dem 8.858 coll None vis None dz None
+  P -437.0 527.77 dem 8.879 coll None vis None dz None
+  P -437.1 527.77 dem 8.903 coll None vis None dz None
+  P -437.2 527.77 dem 8.928 coll None vis None dz None
+  P -437.3 527.77 dem 8.954 coll None vis None dz None
+  P -437.4 527.77 dem 8.982 coll None vis None dz None
+  P -437.5 527.77 dem 9.01 coll None vis None dz None
+  P -437.6 527.77 dem 9.04 coll None vis None dz None
+  P -437.7 527.77 dem 9.071 coll None vis None dz None
+  P -437.8 527.77 dem 9.104 coll None vis None dz None
+  P -437.9 527.77 dem 9.137 coll None vis None dz None
+  P -438.0 527.77 dem 9.172 coll None vis None dz None
+  P -438.1 527.77 dem 9.211 coll None vis None dz None
+  P -438.2 527.77 dem 9.249 coll 9.212 vis 9.212 dz None
+  P -438.3 527.77 dem 9.287 coll 9.212 vis 9.212 dz 0.0
+  P -438.4 527.77 dem 9.325 coll 9.212 vis 9.212 dz 0.0
+  P -438.5 527.77 dem 9.362 coll 9.212 vis 9.212 dz 0.0
+  P -438.6 527.77 dem 9.395 coll 9.342 vis 9.342 dz 0.13
+  P -438.7 527.77 dem 9.426 coll 9.342 vis 9.342 dz 0.0
+  P -438.8 527.77 dem 9.455 coll 9.342 vis 9.342 dz 0.0
+  P -438.9 527.77 dem 9.483 coll 9.342 vis 9.342 dz 0.0
+  P -439.0 527.77 dem 9.509 coll 9.342 vis 9.342 dz 0.0
+  P -439.1 527.77 dem 9.533 coll 9.471 vis 9.471 dz 0.129
+  P -439.2 527.77 dem 9.556 coll 9.471 vis 9.471 dz 0.0
+  P -439.3 527.77 dem 9.577 coll 9.471 vis 9.471 dz 0.0
+  P -439.4 527.77 dem 9.595 coll 9.471 vis 9.471 dz 0.0
+  P -439.5 527.77 dem 9.606 coll 9.6 vis 9.6 dz 0.129
+  P -439.6 527.77 dem 9.616 coll 9.6 vis 9.6 dz 0.0
+  P -439.7 527.77 dem 9.626 coll 9.6 vis 9.6 dz 0.0
+  P -439.8 527.77 dem 9.635 coll 9.6 vis 9.6 dz 0.0
+  P -439.9 527.77 dem 9.644 coll 9.6 vis 9.6 dz 0.0
+  P -440.0 527.77 dem 9.649 coll 9.6 vis 9.6 dz 0.0
+  P -440.1 527.77 dem 9.653 coll 9.6 vis 9.6 dz 0.0
+  P -440.2 527.77 dem 9.657 coll 9.6 vis 9.6 dz 0.0
+  P -440.3 527.77 dem 9.661 coll 9.6 vis 9.6 dz 0.0
+  P -440.4 527.77 dem 9.665 coll 9.6 vis 9.6 dz 0.0
+  P -440.5 527.77 dem 9.668 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.77 dem 9.671 coll 9.6 vis 9.6 dz 0.0
+  P -440.7 527.77 dem 9.674 coll 9.6 vis 9.6 dz 0.0
+  P -440.8 527.77 dem 9.677 coll 9.6 vis 9.6 dz 0.0
+  P -440.9 527.77 dem 9.679 coll 9.6 vis 9.6 dz 0.0
+  P -441.0 527.77 dem 9.681 coll 9.6 vis 9.6 dz 0.0
+  P -441.1 527.77 dem 9.683 coll 20.6 vis 20.6 dz 11.0
+  P -441.2 527.77 dem 9.685 coll 46.31 vis 46.31 dz 25.71
+  P -441.3 527.77 dem 9.687 coll 46.31 vis 46.31 dz 0.0
+  P -441.4 527.77 dem 9.69 coll 46.31 vis 46.31 dz 0.0
+  P -441.5 527.77 dem 9.692 coll 46.31 vis 46.31 dz 0.0
+  P -441.6 527.77 dem 9.693 coll 46.31 vis 46.31 dz 0.0
+  P -441.7 527.77 dem 9.695 coll 46.31 vis 46.31 dz 0.0
+  P -441.8 527.77 dem 9.697 coll 46.31 vis 46.31 dz 0.0
+  P -441.9 527.77 dem 9.698 coll 46.31 vis 46.31 dz 0.0
+  P -442.0 527.77 dem 9.699 coll 46.31 vis 46.31 dz 0.0
+  P -442.1 527.77 dem 9.7 coll 46.31 vis 46.31 dz 0.0
+  P -442.2 527.77 dem 9.698 coll 46.31 vis 46.31 dz 0.0
+  P -442.3 527.77 dem 9.695 coll 46.31 vis 46.31 dz 0.0
+WALK tennyson_landing_along
+  P -440.6 524.0 dem 9.358 coll None vis None dz None
+  P -440.6 524.12 dem 9.379 coll None vis None dz None
+  P -440.6 524.25 dem 9.403 coll None vis None dz None
+  P -440.6 524.38 dem 9.434 coll None vis None dz None
+  P -440.6 524.5 dem 9.465 coll None vis None dz None
+  P -440.6 524.62 dem 9.495 coll None vis None dz None
+  P -440.6 524.75 dem 9.524 coll None vis None dz None
+  P -440.6 524.88 dem 9.553 coll None vis None dz None
+  P -440.6 525.0 dem 9.581 coll None vis None dz None
+  P -440.6 525.12 dem 9.599 coll None vis None dz None
+  P -440.6 525.25 dem 9.614 coll None vis None dz None
+  P -440.6 525.38 dem 9.63 coll 9.9 vis 9.9 dz None
+  P -440.6 525.5 dem 9.645 coll 9.9 vis 10.675 dz 0.0
+  P -440.6 525.62 dem 9.659 coll 9.9 vis 9.9 dz 0.0
+  P -440.6 525.75 dem 9.664 coll 9.6 vis 9.6 dz -0.3
+  P -440.6 525.88 dem 9.666 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.0 dem 9.669 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.12 dem 9.67 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.25 dem 9.671 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.38 dem 9.672 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.5 dem 9.672 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.62 dem 9.67 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.75 dem 9.669 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 526.88 dem 9.668 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.0 dem 9.668 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.12 dem 9.667 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.25 dem 9.668 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.38 dem 9.668 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.5 dem 9.669 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.62 dem 9.67 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.75 dem 9.671 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 527.88 dem 9.673 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.0 dem 9.674 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.12 dem 9.675 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.25 dem 9.676 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.38 dem 9.676 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.5 dem 9.676 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.62 dem 9.676 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.75 dem 9.675 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 528.88 dem 9.675 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.0 dem 9.675 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.12 dem 9.675 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.25 dem 9.675 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.38 dem 9.676 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.5 dem 9.675 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.62 dem 9.674 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.75 dem 9.673 coll 9.6 vis 9.6 dz 0.0
+  P -440.6 529.88 dem 9.672 coll 9.9 vis 9.9 dz 0.3
+  P -440.6 530.0 dem 9.67 coll 9.9 vis 10.675 dz 0.0
+  P -440.6 530.12 dem 9.669 coll 9.9 vis 9.9 dz 0.0
+  P -440.6 530.25 dem 9.667 coll None vis None dz None
+  P -440.6 530.38 dem 9.665 coll None vis None dz None
+  P -440.6 530.5 dem 9.663 coll None vis None dz None
+  P -440.6 530.62 dem 9.661 coll None vis None dz None
+  P -440.6 530.75 dem 9.659 coll None vis None dz None
+  P -440.6 530.88 dem 9.656 coll None vis None dz None
+  P -440.6 531.0 dem 9.653 coll None vis None dz None
+  P -440.6 531.12 dem 9.651 coll None vis None dz None
+  P -440.6 531.25 dem 9.648 coll None vis None dz None
+  P -440.6 531.38 dem 9.645 coll None vis None dz None
+  P -440.6 531.5 dem 9.642 coll None vis None dz None
+WALK rear_dock_centre
+  P -472.77 570.0 dem 8.427 coll None vis None dz None
+  P -472.77 569.9 dem 8.429 coll None vis None dz None
+  P -472.77 569.8 dem 8.432 coll None vis None dz None
+  P -472.77 569.7 dem 8.435 coll None vis None dz None
+  P -472.77 569.6 dem 8.438 coll None vis None dz None
+  P -472.77 569.5 dem 8.44 coll None vis None dz None
+  P -472.77 569.4 dem 8.442 coll None vis None dz None
+  P -472.77 569.3 dem 8.443 coll None vis None dz None
+  P -472.77 569.2 dem 8.445 coll None vis None dz None
+  P -472.77 569.1 dem 8.447 coll None vis None dz None
+  P -472.77 569.0 dem 8.448 coll None vis None dz None
+  P -472.77 568.9 dem 8.45 coll None vis None dz None
+  P -472.77 568.8 dem 8.451 coll None vis None dz None
+  P -472.77 568.7 dem 8.452 coll None vis None dz None
+  P -472.77 568.6 dem 8.453 coll None vis None dz None
+  P -472.77 568.5 dem 8.452 coll None vis None dz None
+  P -472.77 568.4 dem 8.452 coll None vis None dz None
+  P -472.77 568.3 dem 8.451 coll None vis None dz None
+  P -472.77 568.2 dem 8.45 coll None vis None dz None
+  P -472.77 568.1 dem 8.45 coll None vis None dz None
+  P -472.77 568.0 dem 8.45 coll None vis None dz None
+  P -472.77 567.9 dem 8.449 coll None vis None dz None
+  P -472.77 567.8 dem 8.449 coll None vis None dz None
+  P -472.77 567.7 dem 8.449 coll None vis None dz None
+  P -472.77 567.6 dem 8.449 coll None vis None dz None
+  P -472.77 567.5 dem 8.449 coll None vis None dz None
+  P -472.77 567.4 dem 8.449 coll None vis None dz None
+  P -472.77 567.3 dem 8.45 coll None vis None dz None
+  P -472.77 567.2 dem 8.45 coll None vis None dz None
+  P -472.77 567.1 dem 8.452 coll None vis None dz None
+  P -472.77 567.0 dem 8.453 coll None vis None dz None
+  P -472.77 566.9 dem 8.455 coll None vis None dz None
+  P -472.77 566.8 dem 8.456 coll None vis None dz None
+  P -472.77 566.7 dem 8.457 coll None vis None dz None
+  P -472.77 566.6 dem 8.46 coll None vis None dz None
+  P -472.77 566.5 dem 8.463 coll None vis None dz None
+  P -472.77 566.4 dem 8.466 coll None vis None dz None
+  P -472.77 566.3 dem 8.469 coll None vis None dz None
+  P -472.77 566.2 dem 8.472 coll None vis None dz None
+  P -472.77 566.1 dem 8.475 coll None vis None dz None
+  P -472.77 566.0 dem 8.477 coll None vis None dz None
+  P -472.77 565.9 dem 8.48 coll None vis None dz None
+  P -472.77 565.8 dem 8.482 coll 8.608 vis 9.537 dz None
+  P -472.77 565.7 dem 8.485 coll 8.608 vis 9.6 dz 0.0
+  P -472.77 565.6 dem 8.488 coll 8.608 vis 9.662 dz 0.0
+  P -472.77 565.5 dem 8.491 coll 8.608 vis 9.724 dz 0.0
+  P -472.77 565.4 dem 8.494 coll 8.794 vis 9.786 dz 0.186
+  P -472.77 565.3 dem 8.497 coll 8.794 vis 9.848 dz 0.0
+  P -472.77 565.2 dem 8.499 coll 8.981 vis 9.91 dz 0.187
+  P -472.77 565.1 dem 8.502 coll 8.981 vis 9.973 dz 0.0
+  P -472.77 565.0 dem 8.504 coll 8.981 vis 10.035 dz 0.0
+  P -472.77 564.9 dem 8.506 coll 8.981 vis 10.097 dz 0.0
+  P -472.77 564.8 dem 8.508 coll 9.167 vis 10.159 dz 0.186
+  P -472.77 564.7 dem 8.51 coll 9.167 vis 10.221 dz 0.0
+  P -472.77 564.6 dem 8.512 coll 9.167 vis 10.283 dz 0.0
+  P -472.77 564.5 dem 8.514 coll 9.354 vis 10.346 dz 0.187
+  P -472.77 564.4 dem 8.517 coll 9.354 vis 10.408 dz 0.0
+  P -472.77 564.3 dem 8.521 coll 9.54 vis 10.47 dz 0.186
+  P -472.77 564.2 dem 8.526 coll 9.54 vis 10.532 dz 0.0
+  P -472.77 564.1 dem 8.531 coll 9.54 vis 10.594 dz 0.0
+  P -472.77 564.0 dem 8.536 coll 9.54 vis 10.656 dz 0.0
+  P -472.77 563.9 dem 8.542 coll 9.727 vis 10.719 dz 0.187
+  P -472.77 563.8 dem 8.547 coll 9.727 vis 10.781 dz 0.0
+  P -472.77 563.7 dem 8.555 coll 9.913 vis 10.843 dz 0.186
+  P -472.77 563.6 dem 8.565 coll 9.913 vis 10.905 dz 0.0
+  P -472.77 563.5 dem 8.575 coll 9.913 vis 10.967 dz 0.0
+  P -472.77 563.4 dem 8.585 coll 9.913 vis 11.0 dz 0.0
+  P -472.77 563.3 dem 8.594 coll 10.1 vis 10.1 dz 0.187
+  P -472.77 563.2 dem 8.604 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 563.1 dem 8.615 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 563.0 dem 8.623 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.9 dem 8.631 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.8 dem 8.639 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.7 dem 8.646 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.6 dem 8.653 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.5 dem 8.659 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.4 dem 8.665 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.3 dem 8.671 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.2 dem 8.675 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.1 dem 8.678 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 562.0 dem 8.681 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.9 dem 8.683 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.8 dem 8.686 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.7 dem 8.688 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.6 dem 8.689 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.5 dem 8.69 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.4 dem 8.691 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.3 dem 8.692 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.2 dem 8.693 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.1 dem 8.693 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 561.0 dem 8.693 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.9 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.8 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.7 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.6 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.5 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.4 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.3 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.2 dem 8.694 coll 10.1 vis 10.1 dz 0.0
+  P -472.77 560.1 dem 8.695 coll 10.1 vis 14.15 dz 0.0
+  P -472.77 560.0 dem 8.696 coll 10.1 vis 18.61 dz 0.0
+  P -472.77 559.9 dem 8.697 coll 10.1 vis 18.61 dz 0.0
+  P -472.77 559.8 dem 8.697 coll 18.45 vis 18.61 dz 8.35
+  P -472.77 559.7 dem 8.698 coll 18.45 vis 18.61 dz 0.0
+  P -472.77 559.6 dem 8.699 coll 18.45 vis 18.61 dz 0.0
+  P -472.77 559.5 dem 8.699 coll 18.45 vis 18.45 dz 0.0
+  P -472.77 559.4 dem 8.7 coll 18.45 vis 18.45 dz 0.0
+WALK rear_dock_wdoor
+  P -477.37 566.5 dem 8.479 coll None vis None dz None
+  P -477.37 566.38 dem 8.486 coll None vis None dz None
+  P -477.37 566.26 dem 8.492 coll None vis None dz None
+  P -477.37 566.14 dem 8.499 coll None vis None dz None
+  P -477.37 566.03 dem 8.505 coll None vis None dz None
+  P -477.37 565.91 dem 8.511 coll 10.1 vis 11.125 dz None
+  P -477.37 565.79 dem 8.518 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 565.67 dem 8.524 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 565.55 dem 8.53 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 565.43 dem 8.536 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 565.32 dem 8.542 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 565.2 dem 8.547 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 565.08 dem 8.553 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.96 dem 8.558 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.84 dem 8.564 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.73 dem 8.569 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.61 dem 8.573 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.49 dem 8.577 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.37 dem 8.58 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.25 dem 8.584 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.13 dem 8.587 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 564.01 dem 8.589 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.9 dem 8.592 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.78 dem 8.594 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.66 dem 8.596 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.54 dem 8.598 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.42 dem 8.599 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.3 dem 8.6 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.19 dem 8.601 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 563.07 dem 8.601 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.95 dem 8.602 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.83 dem 8.602 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.71 dem 8.603 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.6 dem 8.603 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.48 dem 8.603 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.36 dem 8.603 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.24 dem 8.602 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.12 dem 8.602 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 562.0 dem 8.601 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.88 dem 8.601 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.77 dem 8.603 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.65 dem 8.608 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.53 dem 8.613 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.41 dem 8.617 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.29 dem 8.622 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.17 dem 8.626 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 561.06 dem 8.63 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.94 dem 8.634 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.82 dem 8.638 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.7 dem 8.642 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.58 dem 8.645 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.47 dem 8.647 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.35 dem 8.649 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.23 dem 8.649 coll 10.1 vis 10.1 dz 0.0
+  P -477.37 560.11 dem 8.649 coll 10.1 vis 14.15 dz 0.0
+  P -477.37 559.99 dem 8.649 coll 10.1 vis 18.61 dz 0.0
+  P -477.37 559.87 dem 8.649 coll 10.1 vis 18.61 dz 0.0
+  P -477.37 559.75 dem 8.649 coll 18.45 vis 18.61 dz 8.35
+  P -477.37 559.64 dem 8.648 coll 18.45 vis 18.61 dz 0.0
+  P -477.37 559.52 dem 8.648 coll 18.45 vis 18.45 dz 0.0
+  P -477.37 559.4 dem 8.648 coll 18.45 vis 18.45 dz 0.0
+WALK fifth_wall_foot
+  P -502.0 518.6 dem 8.339 coll 44.9 vis 44.9 dz None
+  P -501.5 518.6 dem 8.364 coll 44.9 vis 44.9 dz 0.0
+  P -501.0 518.6 dem 8.388 coll 42.726 vis 42.726 dz -2.174
+  P -500.5 518.6 dem 8.408 coll 42.726 vis 42.726 dz 0.0
+  P -500.0 518.6 dem 8.427 coll 42.726 vis 42.726 dz 0.0
+  P -499.5 518.6 dem 8.438 coll 42.726 vis 42.726 dz 0.0
+  P -499.0 518.6 dem 8.449 coll 42.726 vis 42.726 dz 0.0
+  P -498.5 518.6 dem 8.465 coll 42.726 vis 42.726 dz 0.0
+  P -498.0 518.6 dem 8.48 coll 42.726 vis 42.726 dz 0.0
+  P -497.5 518.6 dem 8.493 coll 42.726 vis 42.726 dz 0.0
+  P -497.0 518.6 dem 8.504 coll 42.726 vis 42.726 dz 0.0
+  P -496.5 518.6 dem 8.515 coll 42.726 vis 42.726 dz 0.0
+  P -496.0 518.6 dem 8.527 coll 42.726 vis 42.726 dz 0.0
+  P -495.5 518.6 dem 8.538 coll 42.726 vis 42.726 dz 0.0
+  P -495.0 518.6 dem 8.549 coll 42.726 vis 42.726 dz 0.0
+  P -494.5 518.6 dem 8.56 coll 42.726 vis 42.726 dz 0.0
+  P -494.0 518.6 dem 8.572 coll 42.726 vis 42.726 dz 0.0
+  P -493.5 518.6 dem 8.583 coll 42.726 vis 42.726 dz 0.0
+  P -493.0 518.6 dem 8.594 coll 42.726 vis 42.726 dz 0.0
+  P -492.5 518.6 dem 8.605 coll 42.726 vis 42.726 dz 0.0
+  P -492.0 518.6 dem 8.617 coll 42.726 vis 42.726 dz 0.0
+  P -491.5 518.6 dem 8.628 coll 42.726 vis 42.726 dz 0.0
+  P -491.0 518.6 dem 8.639 coll 42.726 vis 42.726 dz 0.0
+  P -490.5 518.6 dem 8.65 coll 42.726 vis 42.726 dz 0.0
+  P -490.0 518.6 dem 8.662 coll 42.726 vis 42.726 dz 0.0
+  P -489.5 518.6 dem 8.675 coll 42.726 vis 42.726 dz 0.0
+  P -489.0 518.6 dem 8.691 coll 42.726 vis 42.726 dz 0.0
+  P -488.5 518.6 dem 8.705 coll 42.726 vis 42.726 dz 0.0
+  P -488.0 518.6 dem 8.717 coll 42.726 vis 42.726 dz 0.0
+  P -487.5 518.6 dem 8.728 coll 42.726 vis 42.726 dz 0.0
+  P -487.0 518.6 dem 8.739 coll 42.726 vis 42.726 dz 0.0
+  P -486.5 518.6 dem 8.755 coll 42.726 vis 42.726 dz 0.0
+  P -486.0 518.6 dem 8.768 coll 42.726 vis 42.726 dz 0.0
+  P -485.5 518.6 dem 8.776 coll 42.726 vis 42.726 dz 0.0
+  P -485.0 518.6 dem 8.801 coll 42.726 vis 42.726 dz 0.0
+  P -484.5 518.6 dem 8.82 coll 42.726 vis 42.726 dz 0.0
+  P -484.0 518.6 dem 8.83 coll 42.726 vis 42.726 dz 0.0
+  P -483.5 518.6 dem 8.847 coll 42.726 vis 42.726 dz 0.0
+  P -483.0 518.6 dem 8.857 coll 42.726 vis 42.726 dz 0.0
+  P -482.5 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -482.0 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -481.5 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -481.0 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -480.5 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -480.0 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -479.5 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -479.0 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -478.5 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -478.0 518.6 dem 8.859 coll 42.726 vis 42.726 dz 0.0
+  P -477.5 518.6 dem 8.858 coll 42.726 vis 42.726 dz 0.0
+  P -477.0 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -476.5 518.6 dem 8.859 coll 42.726 vis 42.726 dz 0.0
+  P -476.0 518.6 dem 8.859 coll 42.726 vis 42.726 dz 0.0
+  P -475.5 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -475.0 518.6 dem 8.858 coll 42.726 vis 42.726 dz 0.0
+  P -474.5 518.6 dem 8.854 coll 42.726 vis 42.726 dz 0.0
+  P -474.0 518.6 dem 8.853 coll 42.726 vis 42.726 dz 0.0
+  P -473.5 518.6 dem 8.854 coll 42.726 vis 42.726 dz 0.0
+  P -473.0 518.6 dem 8.854 coll 42.726 vis 42.726 dz 0.0
+  P -472.5 518.6 dem 8.853 coll 42.726 vis 42.726 dz 0.0
+  P -472.0 518.6 dem 8.856 coll 42.726 vis 42.726 dz 0.0
+  P -471.5 518.6 dem 8.86 coll 42.726 vis 42.726 dz 0.0
+  P -471.0 518.6 dem 8.867 coll 42.726 vis 42.726 dz 0.0
+  P -470.5 518.6 dem 8.882 coll 42.726 vis 42.726 dz 0.0
+  P -470.0 518.6 dem 8.895 coll 42.726 vis 42.726 dz 0.0
+  P -469.5 518.6 dem 8.909 coll 42.726 vis 42.726 dz 0.0
+  P -469.0 518.6 dem 8.922 coll 42.726 vis 42.726 dz 0.0
+  P -468.5 518.6 dem 8.937 coll 42.726 vis 42.726 dz 0.0
+  P -468.0 518.6 dem 8.951 coll 42.726 vis 42.726 dz 0.0
+  P -467.5 518.6 dem 8.966 coll 42.726 vis 42.726 dz 0.0
+  P -467.0 518.6 dem 8.98 coll 42.726 vis 42.726 dz 0.0
+  P -466.5 518.6 dem 8.994 coll 42.726 vis 42.726 dz 0.0
+  P -466.0 518.6 dem 9.008 coll 42.726 vis 42.726 dz 0.0
+  P -465.5 518.6 dem 9.019 coll 42.726 vis 42.726 dz 0.0
+  P -465.0 518.6 dem 9.029 coll 42.726 vis 42.726 dz 0.0
+  P -464.5 518.6 dem 9.04 coll 42.726 vis 42.726 dz 0.0
+  P -464.0 518.6 dem 9.051 coll 42.726 vis 42.726 dz 0.0
+  P -463.5 518.6 dem 9.061 coll 42.726 vis 42.726 dz 0.0
+  P -463.0 518.6 dem 9.073 coll 42.726 vis 42.726 dz 0.0
+  P -462.5 518.6 dem 9.087 coll 42.726 vis 42.726 dz 0.0
+  P -462.0 518.6 dem 9.101 coll 42.726 vis 42.726 dz 0.0
+  P -461.5 518.6 dem 9.113 coll 42.726 vis 42.726 dz 0.0
+  P -461.0 518.6 dem 9.123 coll 42.726 vis 42.726 dz 0.0
+  P -460.5 518.6 dem 9.134 coll 42.726 vis 42.726 dz 0.0
+  P -460.0 518.6 dem 9.144 coll 42.726 vis 42.726 dz 0.0
+  P -459.5 518.6 dem 9.155 coll 42.726 vis 42.726 dz 0.0
+  P -459.0 518.6 dem 9.165 coll 42.726 vis 42.726 dz 0.0
+  P -458.5 518.6 dem 9.178 coll 42.726 vis 42.726 dz 0.0
+  P -458.0 518.6 dem 9.194 coll 42.726 vis 42.726 dz 0.0
+  P -457.5 518.6 dem 9.204 coll 42.726 vis 42.726 dz 0.0
+  P -457.0 518.6 dem 9.21 coll 42.726 vis 42.726 dz 0.0
+  P -456.5 518.6 dem 9.218 coll 42.726 vis 42.726 dz 0.0
+  P -456.0 518.6 dem 9.221 coll 42.726 vis 42.726 dz 0.0
+  P -455.5 518.6 dem 9.221 coll 42.726 vis 42.726 dz 0.0
+  P -455.0 518.6 dem 9.22 coll 42.726 vis 42.726 dz 0.0
+  P -454.5 518.6 dem 9.216 coll 42.726 vis 42.726 dz 0.0
+  P -454.0 518.6 dem 9.212 coll 42.726 vis 42.726 dz 0.0
+  P -453.5 518.6 dem 9.207 coll 42.726 vis 42.726 dz 0.0
+  P -453.0 518.6 dem 9.205 coll 42.726 vis 42.726 dz 0.0
+  P -452.5 518.6 dem 9.2 coll 42.726 vis 42.726 dz 0.0
+  P -452.0 518.6 dem 9.195 coll 42.726 vis 42.726 dz 0.0
+  P -451.5 518.6 dem 9.192 coll 42.726 vis 42.726 dz 0.0
+  P -451.0 518.6 dem 9.186 coll 42.726 vis 42.726 dz 0.0
+  P -450.5 518.6 dem 9.182 coll 42.726 vis 42.726 dz 0.0
+  P -450.0 518.6 dem 9.178 coll 42.726 vis 42.726 dz 0.0
+  P -449.5 518.6 dem 9.173 coll 42.726 vis 42.726 dz 0.0
+  P -449.0 518.6 dem 9.169 coll 42.726 vis 42.726 dz 0.0
+  P -448.5 518.6 dem 9.165 coll 42.726 vis 42.726 dz 0.0
+  P -448.0 518.6 dem 9.159 coll 42.726 vis 42.726 dz 0.0
+  P -447.5 518.6 dem 9.152 coll 42.726 vis 42.726 dz 0.0
+  P -447.0 518.6 dem 9.144 coll 42.726 vis 42.726 dz 0.0
+  P -446.5 518.6 dem 9.132 coll 42.726 vis 42.726 dz 0.0
+  P -446.0 518.6 dem 9.117 coll 42.726 vis 42.726 dz 0.0
+  P -445.5 518.6 dem 9.101 coll 42.726 vis 42.726 dz 0.0
+  P -445.0 518.6 dem 9.089 coll 42.726 vis 42.726 dz 0.0
+  P -444.5 518.6 dem 9.077 coll 42.726 vis 42.726 dz 0.0
+  P -444.0 518.6 dem 9.065 coll 42.726 vis 42.726 dz 0.0
+  P -443.5 518.6 dem 9.06 coll 42.726 vis 42.726 dz 0.0
+  P -443.0 518.6 dem 9.06 coll 45.0 vis 45.0 dz 2.274
+  P -442.5 518.6 dem 9.064 coll 45.0 vis 45.0 dz 0.0
+  P -442.0 518.6 dem 9.07 coll 45.0 vis 45.0 dz 0.0
+WALK lytton_wall_foot
+  P -502.5 519.0 dem 8.299 coll 44.9 vis 44.9 dz None
+  P -502.5 519.5 dem 8.275 coll 44.9 vis 44.9 dz 0.0
+  P -502.5 520.0 dem 8.262 coll 43.294 vis 43.294 dz -1.606
+  P -502.5 520.5 dem 8.252 coll 43.488 vis 43.488 dz 0.194
+  P -502.5 521.0 dem 8.243 coll 43.682 vis 43.682 dz 0.194
+  P -502.5 521.5 dem 8.222 coll 43.876 vis 43.876 dz 0.194
+  P -502.5 522.0 dem 8.201 coll 44.07 vis 44.07 dz 0.194
+  P -502.5 522.5 dem 8.18 coll 44.264 vis 44.264 dz 0.194
+  P -502.5 523.0 dem 8.155 coll 44.458 vis 44.458 dz 0.194
+  P -502.5 523.5 dem 8.131 coll 44.652 vis 44.652 dz 0.194
+  P -502.5 524.0 dem 8.109 coll 44.847 vis 44.847 dz 0.195
+  P -502.5 524.5 dem 8.093 coll 45.041 vis 45.041 dz 0.194
+  P -502.5 525.0 dem 8.083 coll 45.235 vis 45.235 dz 0.194
+  P -502.5 525.5 dem 8.093 coll 45.429 vis 45.429 dz 0.194
+  P -502.5 526.0 dem 8.107 coll 45.623 vis 45.623 dz 0.194
+  P -502.5 526.5 dem 8.122 coll 45.817 vis 45.817 dz 0.194
+  P -502.5 527.0 dem 8.13 coll 46.011 vis 46.011 dz 0.194
+  P -502.5 527.5 dem 8.137 coll 46.205 vis 46.205 dz 0.194
+  P -502.5 528.0 dem 8.144 coll 46.399 vis 46.399 dz 0.194
+  P -502.5 528.5 dem 8.146 coll 46.593 vis 46.593 dz 0.194
+  P -502.5 529.0 dem 8.151 coll 46.788 vis 46.788 dz 0.195
+  P -502.5 529.5 dem 8.158 coll 46.982 vis 46.982 dz 0.194
+  P -502.5 530.0 dem 8.164 coll 47.176 vis 47.176 dz 0.194
+  P -502.5 530.5 dem 8.172 coll 47.37 vis 47.37 dz 0.194
+  P -502.5 531.0 dem 8.189 coll 47.564 vis 47.564 dz 0.194
+  P -502.5 531.5 dem 8.21 coll 47.758 vis 47.758 dz 0.194
+  P -502.5 532.0 dem 8.233 coll 47.952 vis 47.952 dz 0.194
+  P -502.5 532.5 dem 8.262 coll 48.146 vis 48.146 dz 0.194
+  P -502.5 533.0 dem 8.289 coll 48.34 vis 48.34 dz 0.194
+  P -502.5 533.5 dem 8.313 coll 48.535 vis 48.535 dz 0.195
+  P -502.5 534.0 dem 8.34 coll 48.729 vis 48.729 dz 0.194
+  P -502.5 534.5 dem 8.369 coll 48.923 vis 48.923 dz 0.194
+  P -502.5 535.0 dem 8.397 coll 49.117 vis 49.117 dz 0.194
+  P -502.5 535.5 dem 8.422 coll 52.05 vis 52.05 dz 2.933
+  P -502.5 536.0 dem 8.447 coll 52.05 vis 52.05 dz 0.0
+  P -502.5 536.5 dem 8.476 coll 52.05 vis 52.05 dz 0.0
+  P -502.5 537.0 dem 8.504 coll 52.05 vis 52.05 dz 0.0
+  P -502.5 537.5 dem 8.529 coll 52.05 vis 52.05 dz 0.0
+  P -502.5 538.0 dem 8.555 coll 52.05 vis 52.05 dz 0.0
+  P -502.5 538.5 dem 8.581 coll 49.256 vis 49.256 dz -2.794
+  P -502.5 539.0 dem 8.607 coll 49.06 vis 49.06 dz -0.196
+  P -502.5 539.5 dem 8.632 coll 48.863 vis 48.863 dz -0.197
+  P -502.5 540.0 dem 8.66 coll 48.667 vis 48.667 dz -0.196
+  P -502.5 540.5 dem 8.689 coll 48.47 vis 48.47 dz -0.197
+  P -502.5 541.0 dem 8.714 coll 48.273 vis 48.273 dz -0.197
+  P -502.5 541.5 dem 8.739 coll 48.077 vis 48.077 dz -0.196
+  P -502.5 542.0 dem 8.767 coll 47.88 vis 47.88 dz -0.197
+  P -502.5 542.5 dem 8.796 coll 47.683 vis 47.683 dz -0.197
+  P -502.5 543.0 dem 8.823 coll 47.487 vis 47.487 dz -0.196
+  P -502.5 543.5 dem 8.833 coll 47.29 vis 47.29 dz -0.197
+  P -502.5 544.0 dem 8.846 coll 47.093 vis 47.093 dz -0.197
+  P -502.5 544.5 dem 8.857 coll 46.897 vis 46.897 dz -0.196
+  P -502.5 545.0 dem 8.853 coll 46.7 vis 46.7 dz -0.197
+  P -502.5 545.5 dem 8.85 coll 46.504 vis 46.504 dz -0.196
+  P -502.5 546.0 dem 8.85 coll 46.307 vis 46.307 dz -0.197
+  P -502.5 546.5 dem 8.85 coll 46.11 vis 46.11 dz -0.197
+  P -502.5 547.0 dem 8.85 coll 45.914 vis 45.914 dz -0.196
+  P -502.5 547.5 dem 8.851 coll 45.717 vis 45.717 dz -0.197
+  P -502.5 548.0 dem 8.854 coll 45.52 vis 45.52 dz -0.197
+  P -502.5 548.5 dem 8.86 coll 45.324 vis 45.324 dz -0.196
+  P -502.5 549.0 dem 8.858 coll 45.127 vis 45.127 dz -0.197
+  P -502.5 549.5 dem 8.858 coll 44.93 vis 44.93 dz -0.197
+  P -502.5 550.0 dem 8.861 coll 44.734 vis 44.734 dz -0.196
+  P -502.5 550.5 dem 8.864 coll 44.537 vis 44.537 dz -0.197
+  P -502.5 551.0 dem 8.868 coll 44.341 vis 44.341 dz -0.196
+  P -502.5 551.5 dem 8.875 coll 44.144 vis 44.144 dz -0.197
+  P -502.5 552.0 dem 8.891 coll 43.947 vis 43.947 dz -0.197
+  P -502.5 552.5 dem 8.91 coll 43.751 vis 43.751 dz -0.196
+  P -502.5 553.0 dem 8.925 coll 43.554 vis 43.554 dz -0.197
+  P -502.5 553.5 dem 8.938 coll 43.357 vis 43.357 dz -0.197
+  P -502.5 554.0 dem 8.954 coll 44.95 vis 44.95 dz 1.593
+  P -502.5 554.5 dem 8.963 coll 44.95 vis 44.95 dz 0.0
+WALK tennyson_wall_foot
+  P -441.6 519.0 dem 9.101 coll 42.905 vis 42.905 dz None
+  P -441.6 519.5 dem 9.138 coll 43.1 vis 43.1 dz 0.195
+  P -441.6 520.0 dem 9.16 coll 43.294 vis 43.294 dz 0.194
+  P -441.6 520.5 dem 9.183 coll 43.488 vis 43.488 dz 0.194
+  P -441.6 521.0 dem 9.215 coll 43.682 vis 43.682 dz 0.194
+  P -441.6 521.5 dem 9.241 coll 43.876 vis 43.876 dz 0.194
+  P -441.6 522.0 dem 9.272 coll 44.07 vis 44.07 dz 0.194
+  P -441.6 522.5 dem 9.308 coll 44.264 vis 44.264 dz 0.194
+  P -441.6 523.0 dem 9.336 coll 44.458 vis 44.458 dz 0.194
+  P -441.6 523.5 dem 9.371 coll 44.652 vis 44.652 dz 0.194
+  P -441.6 524.0 dem 9.425 coll 44.847 vis 44.847 dz 0.195
+  P -441.6 524.5 dem 9.492 coll 45.041 vis 45.041 dz 0.194
+  P -441.6 525.0 dem 9.555 coll 45.235 vis 45.235 dz 0.194
+  P -441.6 525.5 dem 9.613 coll 45.429 vis 45.429 dz 0.194
+  P -441.6 526.0 dem 9.658 coll 45.623 vis 45.623 dz 0.194
+  P -441.6 526.5 dem 9.693 coll 45.817 vis 45.817 dz 0.194
+  P -441.6 527.0 dem 9.695 coll 46.011 vis 46.011 dz 0.194
+  P -441.6 527.5 dem 9.693 coll 46.205 vis 46.205 dz 0.194
+  P -441.6 528.0 dem 9.695 coll 46.399 vis 46.399 dz 0.194
+  P -441.6 528.5 dem 9.693 coll 46.593 vis 46.593 dz 0.194
+  P -441.6 529.0 dem 9.686 coll 46.788 vis 46.788 dz 0.195
+  P -441.6 529.5 dem 9.681 coll 46.982 vis 46.982 dz 0.194
+  P -441.6 530.0 dem 9.676 coll 47.176 vis 47.176 dz 0.194
+  P -441.6 530.5 dem 9.669 coll 47.37 vis 47.37 dz 0.194
+  P -441.6 531.0 dem 9.661 coll 47.564 vis 47.564 dz 0.194
+  P -441.6 531.5 dem 9.653 coll 47.758 vis 47.758 dz 0.194
+  P -441.6 532.0 dem 9.65 coll 47.952 vis 47.952 dz 0.194
+  P -441.6 532.5 dem 9.647 coll 48.146 vis 48.146 dz 0.194
+  P -441.6 533.0 dem 9.643 coll 48.34 vis 48.34 dz 0.194
+  P -441.6 533.5 dem 9.645 coll 48.535 vis 48.535 dz 0.195
+  P -441.6 534.0 dem 9.645 coll 48.729 vis 48.729 dz 0.194
+  P -441.6 534.5 dem 9.638 coll 48.923 vis 48.923 dz 0.194
+  P -441.6 535.0 dem 9.633 coll 49.117 vis 49.117 dz 0.194
+  P -441.6 535.5 dem 9.63 coll 52.0 vis 52.0 dz 2.883
+  P -441.6 536.0 dem 9.632 coll 52.0 vis 52.0 dz 0.0
+  P -441.6 536.5 dem 9.637 coll 52.0 vis 52.0 dz 0.0
+  P -441.6 537.0 dem 9.645 coll 52.0 vis 52.0 dz 0.0
+  P -441.6 537.5 dem 9.652 coll 52.0 vis 52.0 dz 0.0
+  P -441.6 538.0 dem 9.652 coll 52.0 vis 52.0 dz 0.0
+  P -441.6 538.5 dem 9.66 coll 49.256 vis 49.256 dz -2.744
+  P -441.6 539.0 dem 9.667 coll 49.06 vis 49.06 dz -0.196
+  P -441.6 539.5 dem 9.666 coll 48.863 vis 48.863 dz -0.197
+  P -441.6 540.0 dem 9.673 coll 48.667 vis 48.667 dz -0.196
+  P -441.6 540.5 dem 9.675 coll 48.47 vis 48.47 dz -0.197
+  P -441.6 541.0 dem 9.673 coll 48.273 vis 48.273 dz -0.197
+  P -441.6 541.5 dem 9.675 coll 48.077 vis 48.077 dz -0.196
+  P -441.6 542.0 dem 9.674 coll 47.88 vis 47.88 dz -0.197
+  P -441.6 542.5 dem 9.673 coll 47.683 vis 47.683 dz -0.197
+  P -441.6 543.0 dem 9.674 coll 47.487 vis 47.487 dz -0.196
+  P -441.6 543.5 dem 9.667 coll 47.29 vis 47.29 dz -0.197
+  P -441.6 544.0 dem 9.659 coll 47.093 vis 47.093 dz -0.197
+  P -441.6 544.5 dem 9.652 coll 46.897 vis 46.897 dz -0.196
+  P -441.6 545.0 dem 9.646 coll 46.7 vis 46.7 dz -0.197
+  P -441.6 545.5 dem 9.643 coll 46.504 vis 46.504 dz -0.196
+  P -441.6 546.0 dem 9.641 coll 46.307 vis 46.307 dz -0.197
+  P -441.6 546.5 dem 9.643 coll 46.11 vis 46.11 dz -0.197
+  P -441.6 547.0 dem 9.653 coll 45.914 vis 45.914 dz -0.196
+  P -441.6 547.5 dem 9.655 coll 45.717 vis 45.717 dz -0.197
+  P -441.6 548.0 dem 9.653 coll 45.52 vis 45.52 dz -0.197
+  P -441.6 548.5 dem 9.664 coll 45.324 vis 45.324 dz -0.196
+  P -441.6 549.0 dem 9.659 coll 45.127 vis 45.127 dz -0.197
+  P -441.6 549.5 dem 9.653 coll 44.93 vis 44.93 dz -0.197
+  P -441.6 550.0 dem 9.656 coll 44.734 vis 44.734 dz -0.196
+  P -441.6 550.5 dem 9.647 coll 44.537 vis 44.537 dz -0.197
+  P -441.6 551.0 dem 9.642 coll 44.341 vis 44.341 dz -0.196
+  P -441.6 551.5 dem 9.643 coll 44.144 vis 44.144 dz -0.197
+  P -441.6 552.0 dem 9.631 coll 43.947 vis 43.947 dz -0.197
+  P -441.6 552.5 dem 9.62 coll 43.751 vis 43.751 dz -0.196
+  P -441.6 553.0 dem 9.613 coll 43.554 vis 43.554 dz -0.197
+  P -441.6 553.5 dem 9.603 coll 43.357 vis 43.357 dz -0.197
+  P -441.6 554.0 dem 9.597 coll 43.161 vis 43.161 dz -0.196
+  P -441.6 554.5 dem 9.593 coll 44.9 vis 44.9 dz 1.739
+WALK rear_wall_foot
+  P -502.0 555.1 dem 8.962 coll 44.95 vis 44.95 dz None
+  P -501.5 555.1 dem 8.948 coll 44.95 vis 44.95 dz 0.0
+  P -501.0 555.1 dem 8.934 coll 42.685 vis 42.685 dz -2.265
+  P -500.5 555.1 dem 8.92 coll 42.685 vis 42.685 dz 0.0
+  P -500.0 555.1 dem 8.905 coll 42.685 vis 42.685 dz 0.0
+  P -499.5 555.1 dem 8.891 coll 42.685 vis 42.685 dz 0.0
+  P -499.0 555.1 dem 8.878 coll 42.685 vis 42.685 dz 0.0
+  P -498.5 555.1 dem 8.849 coll 42.685 vis 42.685 dz 0.0
+  P -498.0 555.1 dem 8.817 coll 42.685 vis 42.685 dz 0.0
+  P -497.5 555.1 dem 8.784 coll 42.685 vis 42.685 dz 0.0
+  P -497.0 555.1 dem 8.77 coll 42.685 vis 42.685 dz 0.0
+  P -496.5 555.1 dem 8.762 coll 42.685 vis 42.685 dz 0.0
+  P -496.0 555.1 dem 8.759 coll 42.685 vis 42.685 dz 0.0
+  P -495.5 555.1 dem 8.759 coll 42.685 vis 42.685 dz 0.0
+  P -495.0 555.1 dem 8.759 coll 42.685 vis 42.685 dz 0.0
+  P -494.5 555.1 dem 8.76 coll 42.685 vis 42.685 dz 0.0
+  P -494.0 555.1 dem 8.763 coll 42.685 vis 42.685 dz 0.0
+  P -493.5 555.1 dem 8.768 coll 42.685 vis 42.685 dz 0.0
+  P -493.0 555.1 dem 8.77 coll 42.685 vis 42.685 dz 0.0
+  P -492.5 555.1 dem 8.77 coll 42.685 vis 42.685 dz 0.0
+  P -492.0 555.1 dem 8.77 coll 42.685 vis 42.685 dz 0.0
+  P -491.5 555.1 dem 8.77 coll 42.685 vis 42.685 dz 0.0
+  P -491.0 555.1 dem 8.771 coll 42.685 vis 42.685 dz 0.0
+  P -490.5 555.1 dem 8.772 coll 42.685 vis 42.685 dz 0.0
+  P -490.0 555.1 dem 8.778 coll 42.685 vis 42.685 dz 0.0
+  P -489.5 555.1 dem 8.781 coll 42.685 vis 42.685 dz 0.0
+  P -489.0 555.1 dem 8.781 coll 42.685 vis 42.685 dz 0.0
+  P -488.5 555.1 dem 8.782 coll 42.685 vis 42.685 dz 0.0
+  P -488.0 555.1 dem 8.782 coll 42.685 vis 42.685 dz 0.0
+  P -487.5 555.1 dem 8.783 coll 42.685 vis 42.685 dz 0.0
+  P -487.0 555.1 dem 8.784 coll 42.685 vis 42.685 dz 0.0
+  P -486.5 555.1 dem 8.782 coll 42.685 vis 42.685 dz 0.0
+  P -486.0 555.1 dem 8.78 coll 42.685 vis 42.685 dz 0.0
+  P -485.5 555.1 dem 8.78 coll 42.685 vis 42.685 dz 0.0
+  P -485.0 555.1 dem 8.779 coll 42.685 vis 42.685 dz 0.0
+  P -484.5 555.1 dem 8.775 coll 42.685 vis 42.685 dz 0.0
+  P -484.0 555.1 dem 8.771 coll 42.685 vis 42.685 dz 0.0
+  P -483.5 555.1 dem 8.77 coll 42.685 vis 42.685 dz 0.0
+  P -483.0 555.1 dem 8.769 coll 42.685 vis 42.685 dz 0.0
+  P -482.5 555.1 dem 8.765 coll 42.685 vis 42.685 dz 0.0
+  P -482.0 555.1 dem 8.759 coll 42.685 vis 42.685 dz 0.0
+  P -481.5 555.1 dem 8.745 coll 42.685 vis 42.685 dz 0.0
+  P -481.0 555.1 dem 8.722 coll 42.685 vis 42.685 dz 0.0
+  P -480.5 555.1 dem 8.698 coll 42.685 vis 42.685 dz 0.0
+  P -480.0 555.1 dem 8.677 coll 42.685 vis 42.685 dz 0.0
+  P -479.5 555.1 dem 8.662 coll 42.685 vis 42.685 dz 0.0
+  P -479.0 555.1 dem 8.656 coll 42.685 vis 42.685 dz 0.0
+  P -478.5 555.1 dem 8.658 coll 42.685 vis 42.685 dz 0.0
+  P -478.0 555.1 dem 8.662 coll 42.685 vis 42.685 dz 0.0
+  P -477.5 555.1 dem 8.665 coll 42.685 vis 42.685 dz 0.0
+  P -477.0 555.1 dem 8.672 coll 42.685 vis 42.685 dz 0.0
+  P -476.5 555.1 dem 8.679 coll 42.685 vis 42.685 dz 0.0
+  P -476.0 555.1 dem 8.686 coll 42.685 vis 42.685 dz 0.0
+  P -475.5 555.1 dem 8.69 coll 42.685 vis 42.685 dz 0.0
+  P -475.0 555.1 dem 8.693 coll 42.685 vis 42.685 dz 0.0
+  P -474.5 555.1 dem 8.697 coll 42.685 vis 42.685 dz 0.0
+  P -474.0 555.1 dem 8.704 coll 42.685 vis 42.685 dz 0.0
+  P -473.5 555.1 dem 8.711 coll 42.685 vis 42.685 dz 0.0
+  P -473.0 555.1 dem 8.718 coll 42.685 vis 42.685 dz 0.0
+  P -472.5 555.1 dem 8.722 coll 42.685 vis 42.685 dz 0.0
+  P -472.0 555.1 dem 8.725 coll 42.685 vis 42.685 dz 0.0
+  P -471.5 555.1 dem 8.73 coll 42.685 vis 42.685 dz 0.0
+  P -471.0 555.1 dem 8.737 coll 42.685 vis 42.685 dz 0.0
+  P -470.5 555.1 dem 8.744 coll 42.685 vis 42.685 dz 0.0
+  P -470.0 555.1 dem 8.75 coll 42.685 vis 42.685 dz 0.0
+  P -469.5 555.1 dem 8.75 coll 42.685 vis 42.685 dz 0.0
+  P -469.0 555.1 dem 8.75 coll 42.685 vis 42.685 dz 0.0
+  P -468.5 555.1 dem 8.748 coll 42.685 vis 42.685 dz 0.0
+  P -468.0 555.1 dem 8.741 coll 42.685 vis 42.685 dz 0.0
+  P -467.5 555.1 dem 8.734 coll 42.685 vis 42.685 dz 0.0
+  P -467.0 555.1 dem 8.73 coll 42.685 vis 42.685 dz 0.0
+  P -466.5 555.1 dem 8.727 coll 42.685 vis 42.685 dz 0.0
+  P -466.0 555.1 dem 8.722 coll 42.685 vis 42.685 dz 0.0
+  P -465.5 555.1 dem 8.718 coll 42.685 vis 42.685 dz 0.0
+  P -465.0 555.1 dem 8.714 coll 42.685 vis 42.685 dz 0.0
+  P -464.5 555.1 dem 8.711 coll 42.685 vis 42.685 dz 0.0
+  P -464.0 555.1 dem 8.708 coll 42.685 vis 42.685 dz 0.0
+  P -463.5 555.1 dem 8.708 coll 42.685 vis 42.685 dz 0.0
+  P -463.0 555.1 dem 8.713 coll 42.685 vis 42.685 dz 0.0
+  P -462.5 555.1 dem 8.746 coll 42.685 vis 42.685 dz 0.0
+  P -462.0 555.1 dem 8.785 coll 42.685 vis 42.685 dz 0.0
+  P -461.5 555.1 dem 8.831 coll 42.685 vis 42.685 dz 0.0
+  P -461.0 555.1 dem 8.881 coll 42.685 vis 42.685 dz 0.0
+  P -460.5 555.1 dem 8.931 coll 42.685 vis 42.685 dz 0.0
+  P -460.0 555.1 dem 8.978 coll 42.685 vis 42.685 dz 0.0
+  P -459.5 555.1 dem 9.025 coll 42.685 vis 42.685 dz 0.0
+  P -459.0 555.1 dem 9.071 coll 42.685 vis 42.685 dz 0.0
+  P -458.5 555.1 dem 9.12 coll 42.685 vis 42.685 dz 0.0
+  P -458.0 555.1 dem 9.17 coll 42.685 vis 42.685 dz 0.0
+  P -457.5 555.1 dem 9.219 coll 42.685 vis 42.685 dz 0.0
+  P -457.0 555.1 dem 9.261 coll 42.685 vis 42.685 dz 0.0
+  P -456.5 555.1 dem 9.301 coll 42.685 vis 42.685 dz 0.0
+  P -456.0 555.1 dem 9.334 coll 42.685 vis 42.685 dz 0.0
+  P -455.5 555.1 dem 9.354 coll 42.685 vis 42.685 dz 0.0
+  P -455.0 555.1 dem 9.378 coll 42.685 vis 42.685 dz 0.0
+  P -454.5 555.1 dem 9.41 coll 42.685 vis 42.685 dz 0.0
+  P -454.0 555.1 dem 9.445 coll 42.685 vis 42.685 dz 0.0
+  P -453.5 555.1 dem 9.481 coll 42.685 vis 42.685 dz 0.0
+  P -453.0 555.1 dem 9.517 coll 42.685 vis 42.685 dz 0.0
+  P -452.5 555.1 dem 9.552 coll 42.685 vis 42.685 dz 0.0
+  P -452.0 555.1 dem 9.587 coll 42.685 vis 42.685 dz 0.0
+  P -451.5 555.1 dem 9.623 coll 42.685 vis 42.685 dz 0.0
+  P -451.0 555.1 dem 9.655 coll 42.685 vis 42.685 dz 0.0
+  P -450.5 555.1 dem 9.687 coll 42.685 vis 42.685 dz 0.0
+  P -450.0 555.1 dem 9.715 coll 42.685 vis 42.685 dz 0.0
+  P -449.5 555.1 dem 9.73 coll 42.685 vis 42.685 dz 0.0
+  P -449.0 555.1 dem 9.725 coll 42.685 vis 42.685 dz 0.0
+  P -448.5 555.1 dem 9.711 coll 42.685 vis 42.685 dz 0.0
+  P -448.0 555.1 dem 9.698 coll 42.685 vis 42.685 dz 0.0
+  P -447.5 555.1 dem 9.697 coll 42.685 vis 42.685 dz 0.0
+  P -447.0 555.1 dem 9.703 coll 42.685 vis 42.685 dz 0.0
+  P -446.5 555.1 dem 9.701 coll 42.685 vis 42.685 dz 0.0
+  P -446.0 555.1 dem 9.697 coll 42.685 vis 42.685 dz 0.0
+  P -445.5 555.1 dem 9.695 coll 42.685 vis 42.685 dz 0.0
+  P -445.0 555.1 dem 9.68 coll 42.685 vis 42.685 dz 0.0
+  P -444.5 555.1 dem 9.654 coll 42.685 vis 42.685 dz 0.0
+  P -444.0 555.1 dem 9.623 coll 42.685 vis 42.685 dz 0.0
+  P -443.5 555.1 dem 9.619 coll 42.685 vis 42.685 dz 0.0
+  P -443.0 555.1 dem 9.616 coll 42.685 vis 42.685 dz 0.0
+  P -442.5 555.1 dem 9.611 coll 44.9 vis 44.9 dz 2.215
+  P -442.0 555.1 dem 9.604 coll 44.9 vis 44.9 dz 0.0
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -1,0 +1,102 @@
+{
+ "slug": "pitt_alumni_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\pitt_alumni_hall.blend",
+ "collection": "PITT_ALUMNI_HALL",
+ "children": [
+  "PITT_ALUMNI_HALL_MASSING",
+  "PITT_ALUMNI_HALL_FACADE_SE",
+  "PITT_ALUMNI_HALL_FACADE_SW",
+  "PITT_ALUMNI_HALL_FACADE_NE",
+  "PITT_ALUMNI_HALL_FACADE_NW",
+  "PITT_ALUMNI_HALL_ROOFS",
+  "PITT_ALUMNI_HALL_WINDOW_DETAIL",
+  "PITT_ALUMNI_HALL_TRIM_DETAIL",
+  "PITT_ALUMNI_HALL_ROOF_DETAIL"
+ ],
+ "objects": 29,
+ "meshObjects": 29,
+ "triangles": 49196,
+ "materials": 8,
+ "materialNames": [
+  "MAT_CopperRoof",
+  "MAT_CreamBrick",
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofTileRed",
+  "MAT_WhiteMetal"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_PITT_ALUMNI_HALL": {
+   "name": "SHADOW_PITT_ALUMNI_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 268,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 268,
+   "ok": true
+  },
+  "COLLIDER_PITT_ALUMNI_HALL": {
+   "name": "COLLIDER_PITT_ALUMNI_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 29,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "parts": 2165,
+   "reliefParts": 816,
+   "droppedFaces": 4458,
+   "trisAfterRelief": 39850,
+   "smallObjects": "upper decimated",
+   "planarTris": 39850,
+   "partSteps": [],
+   "walkZoneTris": 4938,
+   "upperTris": 10408,
+   "walkZoneM": 4.5,
+   "tris": 15346,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 49196,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PITT_ALUMNI_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_PITT_ALUMNI_HALL": {
+   "value": 268,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PITT_ALUMNI_HALL": {
+   "value": 15346,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

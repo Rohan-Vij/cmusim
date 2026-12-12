@@ -1,0 +1,55 @@
+{
+  "slug": "pitt_alumni_hall",
+  "osm": "way/154203128",
+  "name": "Alumni Hall (University of Pittsburgh)",
+  "model": "models/pitt_alumni_hall.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-front",
+      "x": -688.6,
+      "y": 40.0,
+      "heading": 316,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "fifth-lytton-corner",
+      "x": -722.0,
+      "y": 8.3,
+      "heading": 1,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "tennyson-door",
+      "x": -675.6,
+      "y": 86.5,
+      "heading": 226,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "rear-dock",
+      "x": -738.2,
+      "y": 92.2,
+      "heading": 136,
+      "pitch": 6,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8838,
+    "roofMedian": 0.15,
+    "tris": 49184,
+    "calls": 8,
+    "kb": 1246.1,
+    "iouWaiver": "365 lidar-only cells, none Alumni Hall structure (review renders/review/audit.py, 367 before the export pass): 207 multi-return street-tree and shrub crowns (152 Fifth Ave terrace, 48 Tennyson strip, 7 Lytton); 108 solid 4-12 m tree crowns (68 Fifth Ave street trees 4-11.7 m over the terrace at v 512.5-516.5, 29 Tennyson planting-strip shrubs 4-6.8 m at u -439..-435, 11 Lytton rear-corner tree at u -508..-506 v 548-554); 36 low (<4 m) shrubs and planting (the 2 Lytton lamp-post cells are now modelled); 14 DSM-only; 0 model-only cells"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Alumni_Hall_(University_of_Pittsburgh)"
+  ],
+  "note": "Former Pittsburgh Masonic Temple, 4227 Fifth Ave (Benno Janssen / Janssen & Abbott, 1914-1915), University of Pittsburgh; not CMU, and not the CMU hero alumni_hall. Limestone temple block with a giant Ionic pilaster order, pediments and clay tile roof; cream brick rear annex with a loading dock, stair and ramp. The Fifth Ave lower flight and terrace walk belong to the landscape layer (alumni_hall_walk); the model carries the upper 4 risers and the Lytton, Tennyson and rear approaches."
+}
