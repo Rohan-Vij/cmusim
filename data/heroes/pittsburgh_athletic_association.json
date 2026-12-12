@@ -1,0 +1,48 @@
+{
+  "slug": "pittsburgh_athletic_association",
+  "osm": "way/220387395",
+  "name": "Pittsburgh Athletic Association",
+  "model": "models/pittsburgh_athletic_association.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-front",
+      "x": -743.5,
+      "y": -34.9,
+      "heading": 317,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "fifth-bigelow-corner",
+      "x": -782.7,
+      "y": -63.7,
+      "heading": 11,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "lytton-side",
+      "x": -723.8,
+      "y": 19.6,
+      "heading": 243,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9313,
+    "roofMedian": 0.125,
+    "tris": 54736,
+    "calls": 8,
+    "kb": 1304,
+    "iouWaiver": "161 lidar-only cells, none PAA structure (renders/review/audit.py, re-run in renders/export/audit.py): 89 Oaklander Hotel podium (70 inside its outline, 19 solid 15-22 m at v 542.6-545.4 behind the back wall); 43 multi-return street-tree crowns on Fifth, Lytton and Bigelow (one at the Fifth Ave stair foot, u -557 v 507, uncovered when the cheek-block lamp moved to its Street View spot); 20 low (2.6-3.8 m) cells: the Bigelow terrace railing/ramp at its NW end and Fifth Ave lamp standards/hedges; 9 DSM-only; 0 model-only cells"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Pittsburgh_Athletic_Association",
+    "https://www.wikidata.org/wiki/Q7199227"
+  ],
+  "note": "Venetian Renaissance palazzo clubhouse, 4215 Fifth Ave (Benno Janssen, 1909-1911); not CMU. Inscription SIGN_1 uses V for U as modelled (Street View can't settle it); suggested data/signs.json style: font roman, effect carved, wide tracking. Bigelow terrace, retaining wall, ramp and corner steps belong to the landscape layer."
+}

@@ -1,0 +1,71 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pittsburgh_athletic_association.raw.glb",
+ "objects": 31,
+ "triangles": 54748,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "name": "SHADOW_PITTSBURGH_ATHLETIC_ASSOCIATION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 368,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 368,
+   "ok": true
+  },
+  "COLLIDER_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "name": "COLLIDER_PITTSBURGH_ATHLETIC_ASSOCIATION",
+   "budget": 16000,
+   "source": "render-minus-detail",
+   "sourceObjects": 27,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 12124,
+   "usedObjects": 27,
+   "boxedObjects": 0,
+   "tris": 12124,
+   "ok": true,
+   "relief": {
+    "parts": 2462,
+    "reliefParts": 1419,
+    "droppedFaces": 7770,
+    "trisAfterRelief": 39190,
+    "partSteps": [
+     [
+      0.6,
+      0,
+      39190
+     ],
+     [
+      1.2,
+      24,
+      37990
+     ],
+     [
+      2.5,
+      24,
+      37990
+     ],
+     [
+      5.0,
+      24,
+      37990
+     ],
+     [
+      10.0,
+      24,
+      37990
+     ]
+    ]
+   }
+  }
+ },
+ "kb": 4352.3,
+ "ok": true,
+ "slug": "pittsburgh_athletic_association",
+ "command": "export"
+}

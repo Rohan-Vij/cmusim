@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pittsburgh_athletic_association.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pittsburgh_athletic_association.glb",
+ "inputKb": 4352.3,
+ "kb": 1304,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 54736,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_Mulch",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembrane",
+  "MAT_RoofTileRed"
+ ],
+ "input_": {
+  "nodes": 30,
+  "meshes": 30,
+  "primitives": 58,
+  "tris": 54736,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "role": "collider",
+   "tris": 12124,
+   "primitives": 1
+  },
+  "SHADOW_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "role": "shadow",
+   "tris": 368,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "PITTSBVRGH ATHLETIC ASSOCIATION FOVNDED ANNO DOMINI MCMVIII"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 4,
+  "punched": 2612
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 54736,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 54736,
+   "was": 54736,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_PITTSBURGH_ATHLETIC_ASSOCIATION",
+   "value": 368,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_PITTSBURGH_ATHLETIC_ASSOCIATION",
+   "value": 12124,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

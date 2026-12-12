@@ -1,0 +1,127 @@
+{
+ "slug": "pittsburgh_athletic_association",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\pittsburgh_athletic_association.blend",
+ "collection": "PITTSBURGH_ATHLETIC_ASSOCIATION",
+ "children": [
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_MASSING",
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_FACADE_SE",
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_FACADE_SW",
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_FACADE_NE",
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_ROOFS",
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_WINDOW_DETAIL",
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_TRIM_DETAIL",
+  "PITTSBURGH_ATHLETIC_ASSOCIATION_ROOF_DETAIL"
+ ],
+ "objects": 31,
+ "meshObjects": 31,
+ "triangles": 54748,
+ "materials": 8,
+ "materialNames": [
+  "MAT_DarkBronze",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_Mulch",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembrane",
+  "MAT_RoofTileRed"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "name": "SHADOW_PITTSBURGH_ATHLETIC_ASSOCIATION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 23,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 368,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "tris": 368,
+   "ok": true
+  },
+  "COLLIDER_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "name": "COLLIDER_PITTSBURGH_ATHLETIC_ASSOCIATION",
+   "budget": 16000,
+   "source": "render-minus-detail",
+   "sourceObjects": 27,
+   "smallObjects": "box",
+   "smallBelowM": 0.0,
+   "planarTris": 12124,
+   "usedObjects": 27,
+   "boxedObjects": 0,
+   "tris": 12124,
+   "ok": true,
+   "relief": {
+    "parts": 2462,
+    "reliefParts": 1419,
+    "droppedFaces": 7770,
+    "trisAfterRelief": 39190,
+    "partSteps": [
+     [
+      0.6,
+      0,
+      39190
+     ],
+     [
+      1.2,
+      24,
+      37990
+     ],
+     [
+      2.5,
+      24,
+      37990
+     ],
+     [
+      5.0,
+      24,
+      37990
+     ],
+     [
+      10.0,
+      24,
+      37990
+     ]
+    ]
+   }
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 54748,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "PITTSBURGH_ATHLETIC_ASSOCIATION_MASSING",
+   "ok": true
+  },
+  "SHADOW_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "value": 368,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_PITTSBURGH_ATHLETIC_ASSOCIATION": {
+   "value": 12124,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

@@ -1,0 +1,170 @@
+{
+ "cells_compared": 480,
+ "roof_residual_median_abs": 0.125,
+ "roof_residual_p95_abs": 0.47,
+ "roof_bias_median": -0.113,
+ "iou_lidar": 0.84,
+ "iou_osm": 0.9207,
+ "iou_lidar_tolerant": 0.9313,
+ "cells_lidar_only_beyond_1m": 161,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -809.0,
+   -19.0
+  ],
+  [
+   -807.0,
+   -21.0
+  ],
+  [
+   -806.0,
+   -17.0
+  ],
+  [
+   -805.0,
+   -13.0
+  ],
+  [
+   -803.0,
+   -26.0
+  ],
+  [
+   -802.0,
+   -20.0
+  ],
+  [
+   -801.0,
+   -6.0
+  ],
+  [
+   -799.0,
+   -6.0
+  ],
+  [
+   -797.0,
+   -3.0
+  ],
+  [
+   -794.0,
+   0.0
+  ],
+  [
+   -783.0,
+   -44.0
+  ],
+  [
+   -775.0,
+   17.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 41.9,
+ "dsm_max_in_footprint": 41.91,
+ "worst_cells": [
+  [
+   -770.0,
+   -5.0,
+   37.0,
+   41.25
+  ],
+  [
+   -757.0,
+   2.0,
+   33.9,
+   36.56
+  ],
+  [
+   -757.0,
+   3.0,
+   33.9,
+   36.55
+  ],
+  [
+   -760.0,
+   0.0,
+   33.9,
+   36.53
+  ],
+  [
+   -758.0,
+   1.0,
+   33.9,
+   36.53
+  ],
+  [
+   -759.0,
+   1.0,
+   33.9,
+   36.53
+  ],
+  [
+   -758.0,
+   2.0,
+   33.9,
+   36.51
+  ],
+  [
+   -772.0,
+   -14.0,
+   33.9,
+   35.58
+  ],
+  [
+   -773.0,
+   -13.0,
+   33.9,
+   35.47
+  ],
+  [
+   -769.0,
+   -14.0,
+   33.9,
+   35.26
+  ],
+  [
+   -771.0,
+   -14.0,
+   33.9,
+   35.22
+  ],
+  [
+   -770.0,
+   -15.0,
+   33.9,
+   35.04
+  ],
+  [
+   -769.0,
+   14.0,
+   36.1,
+   37.14
+  ],
+  [
+   -770.0,
+   -14.0,
+   33.9,
+   34.94
+  ],
+  [
+   -771.0,
+   -15.0,
+   33.9,
+   34.94
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\pittsburgh_athletic_association\\ref.json",
+ "iou_waiver": "161 lidar-only cells, none PAA structure (renders/review/audit.py, re-run in renders/export/audit.py): 89 Oaklander Hotel podium (70 inside its outline, 19 solid 15-22 m at v 542.6-545.4 behind the back wall); 43 multi-return street-tree crowns on Fifth, Lytton and Bigelow (one at the Fifth Ave stair foot, u -557 v 507, uncovered when the cheek-block lamp moved to its Street View spot); 20 low (2.6-3.8 m) cells: the Bigelow terrace railing/ramp at its NW end and Fifth Ave lamp standards/hedges; 9 DSM-only; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9313 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "pittsburgh_athletic_association",
+ "command": "verify"
+}
