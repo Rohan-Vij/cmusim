@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\clapp_hall.raw.glb",
+ "objects": 44,
+ "triangles": 13758,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_CLAPP_HALL": {
+   "name": "SHADOW_CLAPP_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 32,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 530,
+   "usedObjects": 32,
+   "boxedObjects": 0,
+   "tris": 530,
+   "ok": true
+  },
+  "COLLIDER_CLAPP_HALL": {
+   "name": "COLLIDER_CLAPP_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 44,
+   "usedObjects": 44,
+   "boxedObjects": 0,
+   "parts": 1190,
+   "reliefParts": 809,
+   "droppedFaces": 2633,
+   "trisAfterRelief": 8471,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8471,
+   "tris": 8471,
+   "ok": true
+  }
+ },
+ "kb": 1521.8,
+ "ok": true,
+ "slug": "clapp_hall",
+ "command": "export"
+}

@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\clapp_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\clapp_hall.glb",
+ "inputKb": 1521.8,
+ "kb": 423.8,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 13748,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalDark",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SkylightVaultGlass",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 43,
+  "meshes": 43,
+  "primitives": 87,
+  "tris": 13748,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_CLAPP_HALL": {
+   "role": "collider",
+   "tris": 8471,
+   "primitives": 1
+  },
+  "SHADOW_CLAPP_HALL": {
+   "role": "shadow",
+   "tris": 530,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "GEORGE HUBBARD CLAPP HALL"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 72,
+  "punched": 192
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 13748,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 13748,
+   "was": 13748,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CLAPP_HALL",
+   "value": 530,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CLAPP_HALL",
+   "value": 8471,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

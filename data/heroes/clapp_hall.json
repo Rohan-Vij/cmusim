@@ -1,0 +1,51 @@
+{
+  "slug": "clapp_hall",
+  "osm": "way/154400669",
+  "name": "Clapp Hall",
+  "model": "models/clapp_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-ave-forecourt",
+      "x": -647.5,
+      "y": 88,
+      "heading": 0,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Fifth Ave forecourt on the portal axis: the stone portal with its 3 doorways, 4 piers with shield blocks and the GEORGE HUBBARD CLAPP HALL attic band, the 5 front steps, and the stepped wings and tower penthouse behind"
+    },
+    {
+      "name": "ruskin-ave",
+      "x": -600,
+      "y": 140,
+      "heading": 270,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Ruskin Ave: the NE face of the E wing (7 bays of window / light spandrel / window), the tower with 3 narrow windows per upper storey, the pale ribbed penthouse and the 4 exhaust stacks"
+    },
+    {
+      "name": "tennyson-ave",
+      "x": -697,
+      "y": 120,
+      "heading": 66,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Tennyson Ave: the SW plinth and the W wing's setback tiers"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8851,
+    "roofMedian": 0.03,
+    "tris": 13748,
+    "calls": 8,
+    "kb": 423.8,
+    "iouWaiver": "street and forecourt trees on Fifth, Ruskin and Tennyson Aves, Langley Hall and the unowned Langley/Annex links inside the 6 m verify buffer; 0 lidar-only cells inside the outline, 0 model-only cells"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Clapp_Hall",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "University of Pittsburgh (biological sciences), 1956, Trautwein & Howard; not CMU. Langley Hall and the Life Science Annex are separate heroes: Langley's bridge lands on the tower's NW face (u -373.0..-363.1, above 15.0), where this model leaves the wall unskinned. Sign style for SIGN_1 (roman, carved) belongs in data/signs.json at integrate."
+}
