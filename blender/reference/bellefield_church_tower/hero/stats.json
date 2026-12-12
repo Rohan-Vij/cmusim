@@ -1,0 +1,95 @@
+{
+ "slug": "bellefield_church_tower",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\bellefield_church_tower.blend",
+ "collection": "BELLEFIELD_CHURCH_TOWER",
+ "children": [
+  "BELLEFIELD_CHURCH_TOWER_MASSING",
+  "BELLEFIELD_CHURCH_TOWER_FACADE_S",
+  "BELLEFIELD_CHURCH_TOWER_FACADE_N",
+  "BELLEFIELD_CHURCH_TOWER_FACADE_E",
+  "BELLEFIELD_CHURCH_TOWER_FACADE_W",
+  "BELLEFIELD_CHURCH_TOWER_ROOFS",
+  "BELLEFIELD_CHURCH_TOWER_TRIM_DETAIL",
+  "BELLEFIELD_CHURCH_TOWER_TURRET_DETAIL",
+  "BELLEFIELD_CHURCH_TOWER_RAIL_DETAIL"
+ ],
+ "objects": 51,
+ "meshObjects": 51,
+ "triangles": 17594,
+ "materials": 7,
+ "materialNames": [
+  "MAT_DoorRed",
+  "MAT_IronBlack",
+  "MAT_Louvre",
+  "MAT_RoofMembraneDark",
+  "MAT_SandstoneDressed",
+  "MAT_SandstoneRough",
+  "MAT_StainedGlass"
+ ],
+ "glassMaterials": [
+  "MAT_StainedGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_BELLEFIELD_CHURCH_TOWER": {
+   "name": "SHADOW_BELLEFIELD_CHURCH_TOWER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 35,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2896,
+   "usedObjects": 35,
+   "boxedObjects": 0,
+   "tris": 2896,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_CHURCH_TOWER": {
+   "name": "COLLIDER_BELLEFIELD_CHURCH_TOWER",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 690,
+   "reliefParts": 580,
+   "droppedFaces": 3758,
+   "trisAfterRelief": 10162,
+   "smallObjects": "relief-dropped",
+   "planarTris": 10162,
+   "tris": 10162,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 17594,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "BELLEFIELD_CHURCH_TOWER_MASSING",
+   "ok": true
+  },
+  "SHADOW_BELLEFIELD_CHURCH_TOWER": {
+   "value": 2896,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_CHURCH_TOWER": {
+   "value": 10162,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

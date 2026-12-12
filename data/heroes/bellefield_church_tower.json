@@ -1,0 +1,50 @@
+{
+  "slug": "bellefield_church_tower",
+  "osm": "way/104206036",
+  "name": "Bellefield Presbyterian Church bell tower",
+  "model": "models/bellefield_church_tower.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-ave-portal",
+      "x": -536.6,
+      "y": 191.0,
+      "heading": 345,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "fifth-bellefield-corner",
+      "x": -549.1,
+      "y": 187.6,
+      "heading": 34,
+      "pitch": 30,
+      "alt": 0
+    },
+    {
+      "name": "fifth-ave-east",
+      "x": -516.1,
+      "y": 181.4,
+      "heading": 313,
+      "pitch": 25,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4812,
+    "roofMedian": 0.04,
+    "tris": 17594,
+    "calls": 7,
+    "kb": 598.4,
+    "iouWaiver": "Bellefield Towers' slab and curve (40 cells) and the plaza maple, Fifth Ave street tree and hedge (29) lie inside verify's 6 m band around this 25 m2 footprint; excluding them iou_lidar_tolerant = 1.0, 0 model-only cells"
+  },
+  "sources": [
+    "https://fatherpitt.com/?p=6398",
+    "https://www.wesa.fm/post/historic-bellefield-tower-demonstrates-balance-preservation-and-progress",
+    "https://www.waymarking.com/waymarks/WM771W_Bellefield_Presbyterian_Church_Pittsburgh_PA",
+    "USGS 3DEP lidar (2024)"
+  ],
+  "note": "Free-standing Gothic bell tower of the 1889 Bellefield Presbyterian Church (Frederick J. Osterling), kept when the church was demolished in 1985; it stands at Fifth Ave and N Bellefield Ave, 1.3 m clear of the bellefield_towers hero's curved corner. Not CMU. Replaces its own procedural box way/104206036, so nothing else is hidden. Main entrance: the S portal on Fifth Ave, 6 risers of 0.19 m up to a 10.78 landing between stone cheek walls. Landscape hand-off (data/landscape/bellefield_fifth.json): start bell_tower_bed_wall at u 3.60 and clip bell_tower_bed_e / bell_tower_hedge_bed 0.1 m off the E face, the NE buttress and the NW_W buttress (see REVIEW.md defect 7)."
+}

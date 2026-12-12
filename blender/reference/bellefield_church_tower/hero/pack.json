@@ -1,0 +1,79 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bellefield_church_tower.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bellefield_church_tower.glb",
+ "inputKb": 2143,
+ "kb": 598.4,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 17594,
+ "materials": 7,
+ "materialNames": [
+  "MAT_DoorRed",
+  "MAT_IronBlack",
+  "MAT_Louvre",
+  "MAT_RoofMembraneDark",
+  "MAT_SandstoneDressed",
+  "MAT_SandstoneRough",
+  "MAT_StainedGlass"
+ ],
+ "input_": {
+  "nodes": 51,
+  "meshes": 51,
+  "primitives": 66,
+  "tris": 17594,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_BELLEFIELD_CHURCH_TOWER": {
+   "role": "collider",
+   "tris": 10162,
+   "primitives": 1
+  },
+  "SHADOW_BELLEFIELD_CHURCH_TOWER": {
+   "role": "shadow",
+   "tris": 2896,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 70
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 17594,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 17594,
+   "was": 17594,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_BELLEFIELD_CHURCH_TOWER",
+   "value": 2896,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_BELLEFIELD_CHURCH_TOWER",
+   "value": 10162,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

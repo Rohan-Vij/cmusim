@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\bellefield_church_tower.raw.glb",
+ "objects": 51,
+ "triangles": 17594,
+ "materials": 7,
+ "proxies": {
+  "SHADOW_BELLEFIELD_CHURCH_TOWER": {
+   "name": "SHADOW_BELLEFIELD_CHURCH_TOWER",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 35,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2896,
+   "usedObjects": 35,
+   "boxedObjects": 0,
+   "tris": 2896,
+   "ok": true
+  },
+  "COLLIDER_BELLEFIELD_CHURCH_TOWER": {
+   "name": "COLLIDER_BELLEFIELD_CHURCH_TOWER",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 51,
+   "usedObjects": 51,
+   "boxedObjects": 0,
+   "parts": 690,
+   "reliefParts": 580,
+   "droppedFaces": 3758,
+   "trisAfterRelief": 10162,
+   "smallObjects": "relief-dropped",
+   "planarTris": 10162,
+   "tris": 10162,
+   "ok": true
+  }
+ },
+ "kb": 2143.0,
+ "ok": true,
+ "slug": "bellefield_church_tower",
+ "command": "export"
+}
