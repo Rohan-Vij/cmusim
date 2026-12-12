@@ -1,0 +1,52 @@
+{
+  "slug": "crawford_hall",
+  "osm": "way/154400671",
+  "name": "Crawford Hall",
+  "model": "models/crawford_hall.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "courtyard-stair",
+      "x": -737.5,
+      "y": 183.4,
+      "heading": 316.5,
+      "pitch": 10,
+      "alt": 0,
+      "note": "SE courtyard walk off Tennyson Ave: the 14-riser stair with three rails up to the raised terrace, the two glass entrances at the foot of the 2nd/3rd slots, the 1:20 ramp and planter wall, the ribbed SE face and the NE link's curtain wall beyond"
+    },
+    {
+      "name": "bigelow-blvd",
+      "x": -760.4,
+      "y": 225.1,
+      "heading": 136.5,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Bigelow Blvd: the NW face, 17 deep slot windows between V-faced limestone piers, plain top band and the set-back top storey"
+    },
+    {
+      "name": "ruskin-ave",
+      "x": -706.9,
+      "y": 242.7,
+      "heading": 226.5,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Ruskin Ave: the NE end with its 3 slots, the service door on its 6-riser stoop with planters either side, and the grey curtain-wall link to Langley Hall"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7936,
+    "roofMedian": 0.02,
+    "tris": 5622,
+    "calls": 8,
+    "kb": 188.9,
+    "iouWaiver": "Lidar-only cells are none of them Crawford structure (src/iou_cells.py, raw returns per cell): 232 tree crowns (Tennyson Ave and SE courtyard trees), 91 Langley Hall (way/154400674) inside or within 1 m of its outline (its roof plant, and the 35.4 connector strip the Langley hero models up to Crawford's outline line), 31 Bigelow Blvd street-tree crowns, 21 DSM-only crown edges, 10 SE plaza planter wall/shrubs; masked tolerant IoU 1.000, roof median 0.02 m. The 10 model-only cells are the SE planter wall (raw lidar tops 16.55-16.66, 2.0-2.5 m over the DEM, between verify's model and structure thresholds)."
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Clapp/Langley/Crawford_Complex",
+    "https://www.r3a.com/work/pitt-crawford-hall/",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "University of Pittsburgh (Department of Neuroscience), 1966-69, Kuhn, Newcomer & Valentour; not CMU. Modelled as built before R3A's renovation (2024 lidar, 2021-24 imagery). The NE link and penthouse stop on Crawford's OSM outline line, where the Langley Hall hero's 35.40 connector (M_NorthLink) begins; the 36.10 plant housing and its stacks keep the lidar outline over Langley's roof. Sign style for SIGN_1 (the 1968 datestone: font roman, effect carved) belongs in data/signs.json at integrate."
+}

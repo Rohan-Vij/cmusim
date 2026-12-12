@@ -1,0 +1,86 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\crawford_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\crawford_hall.glb",
+ "inputKb": 642.6,
+ "kb": 188.9,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 5622,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_Limestone",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMembraneRed",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 28,
+  "meshes": 28,
+  "primitives": 48,
+  "tris": 5622,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_CRAWFORD_HALL": {
+   "role": "collider",
+   "tris": 3644,
+   "primitives": 1
+  },
+  "SHADOW_CRAWFORD_HALL": {
+   "role": "shadow",
+   "tris": 316,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "1968"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 74,
+  "punched": 0
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 5622,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 5622,
+   "was": 5622,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAWFORD_HALL",
+   "value": 316,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAWFORD_HALL",
+   "value": 3644,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\crawford_hall.raw.glb",
+ "objects": 29,
+ "triangles": 5632,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_CRAWFORD_HALL": {
+   "name": "SHADOW_CRAWFORD_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 21,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 316,
+   "usedObjects": 21,
+   "boxedObjects": 0,
+   "tris": 316,
+   "ok": true
+  },
+  "COLLIDER_CRAWFORD_HALL": {
+   "name": "COLLIDER_CRAWFORD_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 29,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "parts": 627,
+   "reliefParts": 340,
+   "droppedFaces": 991,
+   "trisAfterRelief": 3648,
+   "smallObjects": "relief-dropped",
+   "planarTris": 3648,
+   "tris": 3648,
+   "ok": true
+  }
+ },
+ "kb": 642.6,
+ "ok": true,
+ "slug": "crawford_hall",
+ "command": "export"
+}

@@ -1,0 +1,212 @@
+{
+ "cells_compared": 557,
+ "roof_residual_median_abs": 0.02,
+ "roof_residual_p95_abs": 0.16,
+ "roof_bias_median": -0.02,
+ "iou_lidar": 0.6961,
+ "iou_osm": 0.9076,
+ "iou_lidar_tolerant": 0.7936,
+ "cells_lidar_only_beyond_1m": 369,
+ "cells_model_only_beyond_1m": 10,
+ "lidar_only_sample_xy": [
+  [
+   -772.0,
+   205.0
+  ],
+  [
+   -767.0,
+   210.0
+  ],
+  [
+   -762.0,
+   212.0
+  ],
+  [
+   -757.0,
+   214.0
+  ],
+  [
+   -754.0,
+   186.0
+  ],
+  [
+   -751.0,
+   188.0
+  ],
+  [
+   -747.0,
+   224.0
+  ],
+  [
+   -743.0,
+   233.0
+  ],
+  [
+   -728.0,
+   246.0
+  ],
+  [
+   -717.0,
+   212.0
+  ],
+  [
+   -711.0,
+   219.0
+  ],
+  [
+   -706.0,
+   224.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   -742.0,
+   196.0
+  ],
+  [
+   -741.0,
+   196.0
+  ],
+  [
+   -741.0,
+   197.0
+  ],
+  [
+   -740.0,
+   197.0
+  ],
+  [
+   -740.0,
+   198.0
+  ],
+  [
+   -739.0,
+   198.0
+  ],
+  [
+   -739.0,
+   199.0
+  ],
+  [
+   -738.0,
+   199.0
+  ],
+  [
+   -733.0,
+   205.0
+  ],
+  [
+   -732.0,
+   206.0
+  ]
+ ],
+ "model_max_z": 39.3,
+ "dsm_max_in_footprint": 38.96,
+ "worst_cells": [
+  [
+   -749.0,
+   208.0,
+   34.4,
+   35.22
+  ],
+  [
+   -750.0,
+   208.0,
+   34.4,
+   35.12
+  ],
+  [
+   -741.0,
+   215.0,
+   34.4,
+   34.9
+  ],
+  [
+   -755.0,
+   203.0,
+   34.4,
+   34.9
+  ],
+  [
+   -750.0,
+   207.0,
+   34.4,
+   34.86
+  ],
+  [
+   -741.0,
+   214.0,
+   34.4,
+   34.84
+  ],
+  [
+   -732.0,
+   219.0,
+   34.4,
+   34.81
+  ],
+  [
+   -754.0,
+   204.0,
+   34.4,
+   34.8
+  ],
+  [
+   -734.0,
+   218.0,
+   34.4,
+   34.75
+  ],
+  [
+   -740.0,
+   215.0,
+   34.4,
+   34.73
+  ],
+  [
+   -735.0,
+   219.0,
+   34.4,
+   34.71
+  ],
+  [
+   -755.0,
+   191.0,
+   31.74,
+   31.43
+  ],
+  [
+   -755.0,
+   192.0,
+   31.74,
+   31.44
+  ],
+  [
+   -729.0,
+   221.0,
+   34.88,
+   34.6
+  ],
+  [
+   -735.0,
+   224.0,
+   34.4,
+   34.67
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\crawford_hall\\ref.json",
+ "iou_waiver": "Lidar-only cells are none of them Crawford structure (src/iou_cells.py, raw returns per cell): 232 tree crowns (Tennyson Ave and SE courtyard trees), 91 Langley Hall (way/154400674) inside or within 1 m of its outline (its roof plant, and the 35.4 connector strip the Langley hero models up to Crawford's outline line), 31 Bigelow Blvd street-tree crowns, 21 DSM-only crown edges, 10 SE plaza planter wall/shrubs; masked tolerant IoU 1.000, roof median 0.02 m. The 10 model-only cells are the SE planter wall (raw lidar tops 16.55-16.66, 2.0-2.5 m over the DEM, between verify's model and structure thresholds).",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7936 (>= 0.97)",
+  "cells_model_only_beyond_1m 10 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "crawford_hall",
+ "command": "verify"
+}
