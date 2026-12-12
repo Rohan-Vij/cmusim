@@ -1,0 +1,2267 @@
+{
+ "area": "bigelow_tennyson",
+ "title": "Bigelow Blvd, Lytton and Tennyson Avenues west of the Cathedral: PAA terrace, Oaklander forecourt, Courtyard by Marriott drive and lot, Crawford / Langley Tennyson lawn, Soldiers & Sailors Bigelow frontage",
+ "boundary": [
+  [
+   -880,
+   -100
+  ],
+  [
+   -760,
+   -100
+  ],
+  [
+   -760,
+   85
+  ],
+  [
+   -720,
+   85
+  ],
+  [
+   -720,
+   320
+  ],
+  [
+   -880,
+   320
+  ]
+ ],
+ "surfaces": [
+  {
+   "id": "fifth_nw_walk_paa",
+   "type": "concrete",
+   "polygon": [
+    [
+     -790.28,
+     -50.21
+    ],
+    [
+     -763.23,
+     -24.59
+    ],
+    [
+     -760.0,
+     -28.0
+    ],
+    [
+     -760.0,
+     -28.06
+    ],
+    [
+     -787.02,
+     -53.65
+    ]
+   ],
+   "angle": 43.45,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "paa_corner_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -794.03,
+     -46.24
+    ],
+    [
+     -788.77,
+     -41.26
+    ],
+    [
+     -781.75,
+     -48.66
+    ],
+    [
+     -787.02,
+     -53.65
+    ]
+   ],
+   "angle": 43.45,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "paa_bigelow_tree_strip",
+   "type": "mulch",
+   "polygon": [
+    [
+     -813.5,
+     -25.57
+    ],
+    [
+     -812.58,
+     -24.72
+    ],
+    [
+     -793.32,
+     -45.73
+    ],
+    [
+     -794.24,
+     -46.57
+    ]
+   ],
+   "density": 0.05,
+   "mix": {
+    "groundcover": 1
+   }
+  },
+  {
+   "id": "paa_bigelow_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -815.08,
+     -21.99
+    ],
+    [
+     -813.09,
+     -20.17
+    ],
+    [
+     -787.41,
+     -48.18
+    ],
+    [
+     -789.4,
+     -50.01
+    ]
+   ],
+   "angle": 132.5,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "paa_bigelow_kerb_walk_s",
+   "type": "concrete",
+   "polygon": [
+    [
+     -794.24,
+     -46.57
+    ],
+    [
+     -793.32,
+     -45.73
+    ],
+    [
+     -789.4,
+     -50.01
+    ],
+    [
+     -790.32,
+     -50.85
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "paa_boxwood_bed",
+   "type": "mulch",
+   "polygon": [
+    [
+     -810.25,
+     -23.26
+    ],
+    [
+     -809.14,
+     -22.25
+    ],
+    [
+     -790.49,
+     -42.6
+    ],
+    [
+     -791.6,
+     -43.61
+    ]
+   ],
+   "mix": {
+    "boxwood": 1
+   },
+   "density": 0.7,
+   "seed": 3
+  },
+  {
+   "id": "paa_terrace",
+   "type": "stone",
+   "polygon": [
+    [
+     -809.67,
+     -21.81
+    ],
+    [
+     -802.56,
+     -15.07
+    ],
+    [
+     -782.96,
+     -35.76
+    ],
+    [
+     -790.07,
+     -42.5
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    0.9,
+    0.9
+   ],
+   "angle": 43.45,
+   "colour": "#cfc8b8"
+  },
+  {
+   "id": "oaklander_forecourt",
+   "type": "concrete",
+   "polygon": [
+    [
+     -836.61,
+     -0.35
+    ],
+    [
+     -828.91,
+     6.71
+    ],
+    [
+     -805.8,
+     -18.5
+    ],
+    [
+     -813.5,
+     -25.57
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "colour": "#cfccc4"
+  },
+  {
+   "id": "oaklander_patio",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -816.05,
+     -11.76
+    ],
+    [
+     -813.84,
+     -9.73
+    ],
+    [
+     -808.3,
+     -15.78
+    ],
+    [
+     -810.51,
+     -17.8
+    ]
+   ],
+   "pattern": "grid",
+   "unit": [
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "id": "bigelow_lot_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -874.79,
+     41.29
+    ],
+    [
+     -872.1,
+     43.76
+    ],
+    [
+     -833.92,
+     2.11
+    ],
+    [
+     -836.61,
+     -0.35
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "bigelow_sw_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -799.19,
+     -68.48
+    ],
+    [
+     -880.0,
+     19.68
+    ],
+    [
+     -880.0,
+     25.96
+    ],
+    [
+     -796.06,
+     -65.61
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "ss_garage_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -839.54,
+     -29.49
+    ],
+    [
+     -850.35,
+     -17.7
+    ],
+    [
+     -844.71,
+     -12.53
+    ],
+    [
+     -833.9,
+     -24.32
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ]
+  },
+  {
+   "id": "lytton_sw_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -764.26,
+     46.33
+    ],
+    [
+     -852.44,
+     141.04
+    ],
+    [
+     -850.98,
+     142.4
+    ],
+    [
+     -762.8,
+     47.69
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "lytton_sw_grass",
+   "type": "lawn",
+   "polygon": [
+    [
+     -767.46,
+     48.0
+    ],
+    [
+     -851.96,
+     138.75
+    ],
+    [
+     -851.08,
+     139.57
+    ],
+    [
+     -766.58,
+     48.82
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "lytton_ne_walk_s",
+   "type": "concrete",
+   "polygon": [
+    [
+     -777.95,
+     75.12
+    ],
+    [
+     -776.49,
+     76.48
+    ],
+    [
+     -760.0,
+     58.77
+    ],
+    [
+     -760.0,
+     55.84
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cy_lytton_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -843.69,
+     145.03
+    ],
+    [
+     -842.09,
+     146.54
+    ],
+    [
+     -760.97,
+     60.85
+    ],
+    [
+     -762.57,
+     59.34
+    ]
+   ],
+   "angle": 133.43,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cy_service_alley_0",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -763.72,
+     63.76
+    ],
+    [
+     -760.0,
+     67.28
+    ],
+    [
+     -760.0,
+     61.77
+    ],
+    [
+     -760.97,
+     60.85
+    ]
+   ]
+  },
+  {
+   "id": "cy_service_alley_1",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -724.04,
+     101.33
+    ],
+    [
+     -721.29,
+     98.42
+    ],
+    [
+     -735.46,
+     85.0
+    ],
+    [
+     -741.29,
+     85.0
+    ]
+   ]
+  },
+  {
+   "id": "cy_service_yard",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -769.67,
+     70.04
+    ],
+    [
+     -760.0,
+     79.19
+    ],
+    [
+     -760.0,
+     67.28
+    ],
+    [
+     -763.72,
+     63.76
+    ]
+   ]
+  },
+  {
+   "id": "cy_lytton_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -804.28,
+     106.6
+    ],
+    [
+     -802.4,
+     108.39
+    ],
+    [
+     -767.78,
+     71.82
+    ],
+    [
+     -769.67,
+     70.04
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "cy_patio_flower_bed",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -794.42,
+     99.97
+    ],
+    [
+     -793.55,
+     100.79
+    ],
+    [
+     -767.15,
+     72.9
+    ],
+    [
+     -768.02,
+     72.08
+    ]
+   ],
+   "mix": {
+    "flowers_red": 3,
+    "flowers_yellow": 2,
+    "flowers_pink": 2,
+    "perennial": 1
+   },
+   "density": 4.0,
+   "seed": 7
+  },
+  {
+   "id": "cy_drive_corner_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     -802.4,
+     108.39
+    ],
+    [
+     -797.89,
+     112.65
+    ],
+    [
+     -789.92,
+     104.23
+    ],
+    [
+     -794.42,
+     99.97
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "boxwood": 3,
+    "flowers_red": 1,
+    "hydrangea": 1
+   },
+   "density": 0.9,
+   "seed": 11
+  },
+  {
+   "id": "cy_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -812.76,
+     112.35
+    ],
+    [
+     -795.8,
+     128.4
+    ],
+    [
+     -789.96,
+     122.23
+    ],
+    [
+     -806.91,
+     106.18
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "angle": 43.43
+  },
+  {
+   "id": "cy_drive_lower",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -797.45,
+     130.15
+    ],
+    [
+     -757.76,
+     167.72
+    ],
+    [
+     -744.77,
+     153.99
+    ],
+    [
+     -784.46,
+     116.42
+    ]
+   ]
+  },
+  {
+   "id": "cy_wing_flower_bed",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -814.11,
+     116.99
+    ],
+    [
+     -810.63,
+     120.29
+    ],
+    [
+     -807.67,
+     117.16
+    ],
+    [
+     -811.16,
+     113.86
+    ]
+   ],
+   "mix": {
+    "flowers_yellow": 3,
+    "flowers_white": 2,
+    "perennial": 1
+   },
+   "density": 4.0,
+   "seed": 5
+  },
+  {
+   "id": "cy_upper_parking",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -810.48,
+     124.49
+    ],
+    [
+     -767.23,
+     165.43
+    ],
+    [
+     -764.86,
+     162.93
+    ],
+    [
+     -808.11,
+     121.99
+    ]
+   ]
+  },
+  {
+   "id": "cy_wing_lytton_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -835.15,
+     139.21
+    ],
+    [
+     -828.72,
+     145.29
+    ],
+    [
+     -809.96,
+     125.47
+    ],
+    [
+     -816.38,
+     119.38
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "cy_wing_side_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -825.42,
+     128.93
+    ],
+    [
+     -819.0,
+     135.02
+    ],
+    [
+     -817.97,
+     133.93
+    ],
+    [
+     -824.39,
+     127.84
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cy_wing_bigelow_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -841.34,
+     145.75
+    ],
+    [
+     -786.29,
+     197.86
+    ],
+    [
+     -780.1,
+     191.32
+    ],
+    [
+     -835.15,
+     139.21
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "cy_wing_garage_apron",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -771.18,
+     169.61
+    ],
+    [
+     -765.05,
+     175.42
+    ],
+    [
+     -757.76,
+     167.72
+    ],
+    [
+     -763.9,
+     161.91
+    ]
+   ]
+  },
+  {
+   "id": "cy_wing_tennyson_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -786.24,
+     185.51
+    ],
+    [
+     -780.1,
+     191.32
+    ],
+    [
+     -765.05,
+     175.42
+    ],
+    [
+     -771.18,
+     169.61
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "cy_midblock_tactile",
+   "type": "tactile",
+   "polygon": [
+    [
+     -804.78,
+     103.93
+    ],
+    [
+     -804.35,
+     104.34
+    ],
+    [
+     -803.11,
+     103.03
+    ],
+    [
+     -803.54,
+     102.62
+    ]
+   ]
+  },
+  {
+   "id": "cy_tennyson_lot",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -760.13,
+     139.45
+    ],
+    [
+     -746.22,
+     152.62
+    ],
+    [
+     -720.0,
+     124.92
+    ],
+    [
+     -720.0,
+     105.15
+    ],
+    [
+     -724.04,
+     101.33
+    ]
+   ]
+  },
+  {
+   "id": "cy_lot_se_pad",
+   "type": "concrete",
+   "polygon": [
+    [
+     -724.2,
+     112.19
+    ],
+    [
+     -720.0,
+     116.16
+    ],
+    [
+     -720.0,
+     107.75
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 43.43
+  },
+  {
+   "id": "cy_tennyson_strip",
+   "type": "lawn",
+   "polygon": [
+    [
+     -746.22,
+     152.62
+    ],
+    [
+     -744.77,
+     153.99
+    ],
+    [
+     -720.0,
+     127.83
+    ],
+    [
+     -720.0,
+     124.92
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "tennyson_sw_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -724.46,
+     133.23
+    ],
+    [
+     -789.18,
+     200.29
+    ],
+    [
+     -787.74,
+     201.68
+    ],
+    [
+     -723.02,
+     134.62
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "tennyson_ne_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -781.69,
+     207.51
+    ],
+    [
+     -780.26,
+     208.9
+    ],
+    [
+     -720.0,
+     146.46
+    ],
+    [
+     -720.0,
+     143.59
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "tennyson_ne_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -780.26,
+     208.9
+    ],
+    [
+     -752.34,
+     235.85
+    ],
+    [
+     -720.0,
+     202.34
+    ],
+    [
+     -720.0,
+     146.46
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "crawford_court_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -752.65,
+     180.5
+    ],
+    [
+     -720.61,
+     199.0
+    ],
+    [
+     -720.0,
+     197.94
+    ],
+    [
+     -720.0,
+     195.89
+    ],
+    [
+     -751.15,
+     177.9
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 30.0
+  },
+  {
+   "id": "crawford_stair_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     -747.37,
+     187.36
+    ],
+    [
+     -740.88,
+     191.11
+    ],
+    [
+     -739.23,
+     188.25
+    ],
+    [
+     -745.72,
+     184.5
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 30.0
+  },
+  {
+   "id": "langley_court",
+   "type": "concrete",
+   "polygon": [
+    [
+     -737.89,
+     196.17
+    ],
+    [
+     -720.0,
+     212.79
+    ],
+    [
+     -720.0,
+     196.42
+    ],
+    [
+     -729.72,
+     187.38
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "angle": 42.9
+  },
+  {
+   "id": "crawford_walk_bed_s",
+   "type": "mulch",
+   "polygon": [
+    [
+     -752.3,
+     182.89
+    ],
+    [
+     -745.81,
+     186.64
+    ],
+    [
+     -744.86,
+     185.0
+    ],
+    [
+     -751.35,
+     181.25
+    ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "shrub": 1
+   },
+   "density": 0.8
+  },
+  {
+   "id": "langley_lawn_walk_low",
+   "type": "concrete",
+   "polygon": [
+    [
+     -727.23,
+     157.12
+    ],
+    [
+     -728.96,
+     155.45
+    ],
+    [
+     -730.34,
+     156.89
+    ],
+    [
+     -728.62,
+     158.56
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "langley_lawn_walk_top",
+   "type": "concrete",
+   "polygon": [
+    [
+     -720.0,
+     166.33
+    ],
+    [
+     -720.0,
+     164.09
+    ],
+    [
+     -720.18,
+     163.92
+    ],
+    [
+     -721.57,
+     165.36
+    ],
+    [
+     -720.27,
+     166.61
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "bigelow_se_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -720.0,
+     263.92
+    ],
+    [
+     -720.0,
+     260.89
+    ],
+    [
+     -845.07,
+     141.77
+    ],
+    [
+     -846.59,
+     143.37
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "bigelow_crawford_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -720.0,
+     260.89
+    ],
+    [
+     -720.0,
+     247.63
+    ],
+    [
+     -771.83,
+     198.27
+    ],
+    [
+     -778.45,
+     205.22
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "bigelow_nw_tree_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -851.21,
+     156.92
+    ],
+    [
+     -723.76,
+     278.3
+    ],
+    [
+     -722.66,
+     277.14
+    ],
+    [
+     -850.1,
+     155.76
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "bigelow_nw_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -852.24,
+     158.0
+    ],
+    [
+     -724.79,
+     279.38
+    ],
+    [
+     -723.76,
+     278.3
+    ],
+    [
+     -851.21,
+     156.92
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "paa_terrace_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -809.67,
+     -21.81
+    ],
+    [
+     -790.07,
+     -42.5
+    ],
+    [
+     -785.86,
+     -38.51
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#e3ddd0",
+   "top": 7.95
+  },
+  {
+   "id": "paa_terrace_railing",
+   "type": "railing",
+   "path": [
+    [
+     -808.73,
+     -22.29
+    ],
+    [
+     -790.06,
+     -42.0
+    ],
+    [
+     -786.25,
+     -38.39
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.05,
+   "material": "metal",
+   "colour": "#8d8f8c"
+  },
+  {
+   "id": "paa_terrace_arborvitae",
+   "type": "hedge",
+   "path": [
+    [
+     -810.2,
+     -22.13
+    ],
+    [
+     -812.5,
+     -19.63
+    ]
+   ],
+   "height": 3.6,
+   "width": 1.1
+  },
+  {
+   "id": "oaklander_patio_glass",
+   "type": "railing",
+   "path": [
+    [
+     -810.51,
+     -17.8
+    ],
+    [
+     -816.05,
+     -11.76
+    ]
+   ],
+   "height": 1.1,
+   "width": 0.04,
+   "colour": "#b8cfd2",
+   "material": "metal"
+  },
+  {
+   "id": "oaklander_patio_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     -811.04,
+     -17.89
+    ],
+    [
+     -816.18,
+     -12.28
+    ]
+   ],
+   "height": 0.8,
+   "width": 0.6
+  },
+  {
+   "id": "bigelow_lot_fence",
+   "type": "fence",
+   "path": [
+    [
+     -834.18,
+     2.55
+    ],
+    [
+     -871.69,
+     43.46
+    ]
+   ],
+   "height": 1.8,
+   "width": 0.05,
+   "colour": "#1e1e1e",
+   "material": "metal"
+  },
+  {
+   "id": "ss_bigelow_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -801.33,
+     -66.37
+    ],
+    [
+     -836.81,
+     -27.67
+    ]
+   ],
+   "height": 0.8,
+   "width": 0.35,
+   "material": "concrete"
+  },
+  {
+   "id": "ss_bigelow_wall_n",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -848.29,
+     -15.13
+    ],
+    [
+     -888.16,
+     28.36
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.35,
+   "material": "concrete"
+  },
+  {
+   "id": "ss_bigelow_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     -816.75,
+     -50.66
+    ],
+    [
+     -837.02,
+     -28.54
+    ]
+   ],
+   "height": 1.0,
+   "width": 1.0
+  },
+  {
+   "id": "ss_bigelow_hedge_n",
+   "type": "hedge",
+   "path": [
+    [
+     -849.18,
+     -15.27
+    ],
+    [
+     -870.81,
+     8.32
+    ]
+   ],
+   "height": 1.0,
+   "width": 1.0
+  },
+  {
+   "id": "ss_garage_wall_s",
+   "type": "wall",
+   "path": [
+    [
+     -837.14,
+     -27.3
+    ],
+    [
+     -841.01,
+     -30.85
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.3,
+   "material": "concrete"
+  },
+  {
+   "id": "ss_garage_wall_n",
+   "type": "wall",
+   "path": [
+    [
+     -847.96,
+     -15.5
+    ],
+    [
+     -851.83,
+     -19.05
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.3,
+   "material": "concrete"
+  },
+  {
+   "id": "lytton_lot_fence",
+   "type": "fence",
+   "path": [
+    [
+     -768.9,
+     49.39
+    ],
+    [
+     -851.35,
+     137.95
+    ]
+   ],
+   "height": 1.8,
+   "width": 0.05,
+   "colour": "#1e1e1e",
+   "material": "metal"
+  },
+  {
+   "id": "cy_lot_posts",
+   "type": "bollard_row",
+   "path": [
+    [
+     -715.48,
+     120.44
+    ],
+    [
+     -745.73,
+     152.39
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.2,
+   "colour": "#e8e6e0"
+  },
+  {
+   "id": "cy_lot_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     -715.25,
+     121.35
+    ],
+    [
+     -744.81,
+     152.58
+    ]
+   ],
+   "height": 0.8,
+   "width": 0.8
+  }
+ ],
+ "steps": [
+  {
+   "id": "paa_terrace_nw_steps",
+   "bottom": [
+    [
+     -810.42,
+     -20.72
+    ],
+    [
+     -807.37,
+     -17.84
+    ]
+   ],
+   "top": [
+    [
+     -809.67,
+     -21.52
+    ],
+    [
+     -806.62,
+     -18.63
+    ]
+   ],
+   "risers": 2,
+   "zBottom": 7.38,
+   "zTop": 7.65,
+   "material": "stone"
+  },
+  {
+   "id": "cy_upper_grade_stair",
+   "bottom": [
+    [
+     -812.58,
+     118.86
+    ],
+    [
+     -814.5,
+     120.89
+    ]
+   ],
+   "top": [
+    [
+     -808.66,
+     122.57
+    ],
+    [
+     -810.58,
+     124.6
+    ]
+   ],
+   "risers": 12,
+   "zBottom": 12.1,
+   "zTop": 14.06,
+   "landings": [
+    {
+     "after": 6,
+     "depth": 1.2
+    }
+   ],
+   "material": "concrete",
+   "handrails": "both"
+  },
+  {
+   "id": "langley_court_steps",
+   "bottom": [
+    [
+     -726.9,
+     191.9
+    ],
+    [
+     -728.4,
+     194.5
+    ]
+   ],
+   "top": [
+    [
+     -724.3,
+     193.4
+    ],
+    [
+     -725.8,
+     196.0
+    ]
+   ],
+   "risers": 5,
+   "zBottom": 14.2,
+   "zTop": 14.82,
+   "material": "concrete",
+   "handrails": "both"
+  },
+  {
+   "id": "langley_lawn_stair",
+   "bottom": [
+    [
+     -727.23,
+     157.12
+    ],
+    [
+     -728.62,
+     158.56
+    ]
+   ],
+   "top": [
+    [
+     -720.18,
+     163.92
+    ],
+    [
+     -721.57,
+     165.36
+    ]
+   ],
+   "risers": 9,
+   "zBottom": 12.36,
+   "zTop": 13.75,
+   "landings": [
+    {
+     "after": 3,
+     "depth": 3.0
+    },
+    {
+     "after": 6,
+     "depth": 3.0
+    }
+   ],
+   "material": "concrete",
+   "handrails": "both"
+  }
+ ],
+ "ramps": [],
+ "objects": [
+  {
+   "id": "paa_terrace_lamp_0",
+   "type": "lamp",
+   "x": -792.81,
+   "y": -38.89,
+   "heading": 227.5,
+   "note": "globe lamp post on the PAA Bigelow terrace (Street View 3401 Bigelow, Nov 2024)"
+  },
+  {
+   "id": "paa_terrace_lamp_1",
+   "type": "lamp",
+   "x": -798.55,
+   "y": -32.62,
+   "heading": 227.5,
+   "note": "globe lamp post on the PAA Bigelow terrace (Street View 3401 Bigelow, Nov 2024)"
+  },
+  {
+   "id": "paa_terrace_lamp_2",
+   "type": "lamp",
+   "x": -804.3,
+   "y": -26.35,
+   "heading": 227.5,
+   "note": "globe lamp post on the PAA Bigelow terrace (Street View 3401 Bigelow, Nov 2024)"
+  },
+  {
+   "id": "paa_corner_lamp",
+   "type": "lamp",
+   "x": -783.21,
+   "y": -44.95,
+   "heading": 136.5,
+   "note": "lamp standard on a pedestal at the Fifth x Bigelow corner (PAA NOTES hand-off, lidar u -600, v 506)"
+  },
+  {
+   "id": "oaklander_planter_0",
+   "type": "planter",
+   "x": -818.51,
+   "y": -11.3,
+   "heading": 227.5,
+   "size": [
+    1.4,
+    1.4,
+    0.75
+   ],
+   "colour": "#d9d3c6"
+  },
+  {
+   "id": "oaklander_planter_1",
+   "type": "planter",
+   "x": -822.97,
+   "y": -6.43,
+   "heading": 227.5,
+   "size": [
+    1.4,
+    1.4,
+    0.75
+   ],
+   "colour": "#d9d3c6"
+  },
+  {
+   "id": "oaklander_canopy",
+   "type": "canopy",
+   "x": -818.67,
+   "y": -6.97,
+   "heading": 227.5,
+   "size": [
+    7.5,
+    3.4,
+    4.6
+   ],
+   "colour": "#7c9893",
+   "note": "green glass entrance canopy on tie rods over the Oaklander Hotel door (Street View Nov 2024)"
+  },
+  {
+   "id": "oaklander_bus_stop",
+   "type": "bus_stop_pole",
+   "x": -816.95,
+   "y": -20.99,
+   "heading": 227.5,
+   "note": "bus stop on the Bigelow NE sidewalk in front of the Oaklander (Google Maps transit icon)"
+  },
+  {
+   "id": "sig_fifth_bigelow_e",
+   "type": "traffic_signal",
+   "x": -769.5,
+   "y": -67.5,
+   "heading": 315,
+   "length": 11.0,
+   "note": "E (Cathedral) corner mast arm over the four one-way Fifth Ave lanes (pole = lidar t5039)"
+  },
+  {
+   "id": "sig_fifth_bigelow_s",
+   "type": "traffic_signal",
+   "x": -791.5,
+   "y": -80.5,
+   "heading": 45,
+   "length": 8.0,
+   "text": "Bigelow Blvd",
+   "note": "S corner mast arm over Bigelow, blue 'Bigelow Blvd' blade (Street View 4424 Bigelow, Nov 2024)"
+  },
+  {
+   "id": "sig_fifth_bigelow_w",
+   "type": "traffic_signal",
+   "x": -802.5,
+   "y": -62.0,
+   "heading": 45,
+   "length": 8.0,
+   "note": "W (Soldiers & Sailors) corner arm over the SE-bound Bigelow lanes"
+  },
+  {
+   "id": "light_fifth_bigelow_n",
+   "type": "light_post_tall",
+   "x": -792.0,
+   "y": -48.0,
+   "heading": 225,
+   "note": "N (PAA) corner pole, lidar t5046 (10.8 m)"
+  },
+  {
+   "id": "light_fifth_paa",
+   "type": "light_post_tall",
+   "x": -770.28,
+   "y": -37.66,
+   "heading": 136.5,
+   "note": "Fifth Ave cobra head, lidar t5052"
+  },
+  {
+   "id": "ped_fifth_bigelow_0",
+   "type": "ped_signal",
+   "x": -786.6,
+   "y": -47.8,
+   "heading": 225
+  },
+  {
+   "id": "ped_fifth_bigelow_1",
+   "type": "ped_signal",
+   "x": -790.2,
+   "y": -51.6,
+   "heading": 135
+  },
+  {
+   "id": "ped_fifth_bigelow_2",
+   "type": "ped_signal",
+   "x": -800.4,
+   "y": -59.2,
+   "heading": 45
+  },
+  {
+   "id": "ped_fifth_bigelow_3",
+   "type": "ped_signal",
+   "x": -791.2,
+   "y": -76.6,
+   "heading": 315
+  },
+  {
+   "id": "ped_fifth_bigelow_4",
+   "type": "ped_signal",
+   "x": -773.6,
+   "y": -71.0,
+   "heading": 225
+  },
+  {
+   "id": "fifth_paa_bus_stop",
+   "type": "bus_stop_pole",
+   "x": -775.77,
+   "y": -41.89,
+   "heading": 136.5,
+   "note": "Fifth Ave inbound stop at the PAA corner (Google Maps transit icon; Port Authority artics in Street View)"
+  },
+  {
+   "id": "lytton_drive_light",
+   "type": "light_post_tall",
+   "x": -805.65,
+   "y": 105.86,
+   "heading": 223.4,
+   "note": "tall street light at the hotel drive mouth (Street View 100 Lytton Ave, Sep 2022; lidar t5474)"
+  },
+  {
+   "id": "lytton_pole_alumni",
+   "type": "light_post_tall",
+   "x": -761.0,
+   "y": 47.0,
+   "heading": 223.4,
+   "note": "pole on Lytton by the Oaklander, lidar t5082"
+  },
+  {
+   "id": "cy_lot_planter_0",
+   "type": "planter_round",
+   "x": -711.69,
+   "y": 114.39,
+   "size": [
+    0.9,
+    0.9,
+    0.7
+   ]
+  },
+  {
+   "id": "cy_lot_planter_1",
+   "type": "planter_round",
+   "x": -712.79,
+   "y": 115.55,
+   "size": [
+    0.9,
+    0.9,
+    0.7
+   ]
+  },
+  {
+   "id": "cy_lot_planter_2",
+   "type": "planter_round",
+   "x": -713.89,
+   "y": 116.72,
+   "size": [
+    0.9,
+    0.9,
+    0.7
+   ]
+  },
+  {
+   "id": "cy_lot_planter_3",
+   "type": "planter_round",
+   "x": -714.99,
+   "y": 117.88,
+   "size": [
+    0.9,
+    0.9,
+    0.7
+   ]
+  },
+  {
+   "id": "cy_lot_planter_4",
+   "type": "planter_round",
+   "x": -716.09,
+   "y": 119.04,
+   "size": [
+    0.9,
+    0.9,
+    0.7
+   ]
+  },
+  {
+   "id": "crawford_walk_lamp_0",
+   "type": "lamp",
+   "x": -749.39,
+   "y": 182.85,
+   "heading": 240.0,
+   "note": "post lamp along the Tennyson-Crawford court walk (Crawford NOTES hand-off, Street View 179 Tennyson)"
+  },
+  {
+   "id": "crawford_walk_lamp_1",
+   "type": "lamp",
+   "x": -738.99,
+   "y": 188.85,
+   "heading": 240.0,
+   "note": "post lamp along the Tennyson-Crawford court walk (Crawford NOTES hand-off, Street View 179 Tennyson)"
+  },
+  {
+   "id": "crawford_walk_lamp_2",
+   "type": "lamp",
+   "x": -729.9,
+   "y": 194.1,
+   "heading": 240.0,
+   "note": "post lamp along the Tennyson-Crawford court walk (Crawford NOTES hand-off, Street View 179 Tennyson)"
+  },
+  {
+   "id": "crawford_post_sign",
+   "type": "sign",
+   "x": -745.21,
+   "y": 185.61,
+   "heading": 240.0,
+   "colour": "#1c3f94",
+   "note": "Pitt post sign near Crawford's stair foot (Crawford NOTES); wording not legible"
+  },
+  {
+   "id": "tennyson_pay_station",
+   "type": "parking_meter",
+   "x": -750.74,
+   "y": 176.23,
+   "heading": 46.0,
+   "note": "pay station at the kerb by the court walk (Street View 148 Tennyson Ave, Sep 2022)"
+  },
+  {
+   "id": "tennyson_walk_light",
+   "type": "light_post_tall",
+   "x": -748.7,
+   "y": 174.04,
+   "heading": 226.0,
+   "note": "grey street light at the walk mouth (Street View 179 Tennyson Ave)"
+  },
+  {
+   "id": "utility_pole_bigelow_nw",
+   "type": "utility_pole",
+   "x": -775.0,
+   "y": 250.0,
+   "heading": 136.4,
+   "note": "wood pole, lidar t5152 (13.4 m)"
+  },
+  {
+   "id": "stop_tennyson_s",
+   "type": "stop_sign",
+   "x": -779.38,
+   "y": 206.27,
+   "heading": 136.0
+  },
+  {
+   "id": "stop_tennyson_n",
+   "type": "stop_sign",
+   "x": -796.14,
+   "y": 209.99,
+   "heading": 137.0
+  },
+  {
+   "id": "stop_lytton_s",
+   "type": "stop_sign",
+   "x": -842.1,
+   "y": 145.19,
+   "heading": 137.0
+  },
+  {
+   "id": "street_sign_bigelow_tennyson",
+   "type": "street_sign",
+   "x": -787.62,
+   "y": 200.41,
+   "heading": 135
+  },
+  {
+   "id": "street_sign_bigelow_lytton",
+   "type": "street_sign",
+   "x": -843.39,
+   "y": 146.73,
+   "heading": 135
+  },
+  {
+   "id": "oaklander_tree_grate",
+   "type": "tree_grate",
+   "x": -821.0,
+   "y": -17.0,
+   "heading": 227.5
+  },
+  {
+   "id": "lot_light_t5454",
+   "type": "light_post_tall",
+   "x": -852.0,
+   "y": 24.0,
+   "heading": 45,
+   "height": 8.3,
+   "note": "lot light pole inside the Bigelow-Lytton lot (lidar t5454, density 1.3)"
+  },
+  {
+   "id": "lot_light_t5455",
+   "type": "light_post_tall",
+   "x": -867.0,
+   "y": 30.0,
+   "heading": 45,
+   "height": 7.8,
+   "note": "lot light pole inside the Bigelow-Lytton lot (lidar t5455, density 1.8)"
+  },
+  {
+   "id": "lot_light_t5456",
+   "type": "light_post_tall",
+   "x": -807.0,
+   "y": 30.0,
+   "heading": 45,
+   "height": 5.5,
+   "note": "lot light pole inside the Bigelow-Lytton lot (lidar t5456, density 0.7)"
+  },
+  {
+   "id": "lot_light_t5473",
+   "type": "light_post_tall",
+   "x": -831.0,
+   "y": 112.0,
+   "heading": 45,
+   "height": 9.4,
+   "note": "lot light pole inside the Bigelow-Lytton lot (lidar t5473, density 0.8)"
+  }
+ ],
+ "parking": [
+  {
+   "id": "cy_lot_row_podium",
+   "along": [
+    [
+     -729.88,
+     107.5
+    ],
+    [
+     -759.1,
+     138.36
+    ]
+   ],
+   "side": "right",
+   "stall": 2.7,
+   "depth": 5.2,
+   "angle": 90,
+   "colour": "white"
+  },
+  {
+   "id": "cy_lot_row_tennyson",
+   "along": [
+    [
+     -717.0,
+     121.75
+    ],
+    [
+     -745.19,
+     151.53
+    ]
+   ],
+   "side": "left",
+   "stall": 2.7,
+   "depth": 5.2,
+   "angle": 90,
+   "colour": "white"
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t5446",
+   "t5448",
+   "t5449",
+   "t5452",
+   "t5046",
+   "t5052",
+   "t5039",
+   "t5043",
+   "t5474",
+   "t5082",
+   "t5094",
+   "t5105",
+   "t5152",
+   "t5454",
+   "t5455",
+   "t5456",
+   "t5473"
+  ],
+  "edit": [
+   {
+    "id": "t5434",
+    "species": "honey locust",
+    "form": "vase"
+   },
+   {
+    "id": "t5438",
+    "species": "honey locust",
+    "form": "vase"
+   },
+   {
+    "id": "t5439",
+    "species": "honey locust",
+    "form": "vase"
+   },
+   {
+    "id": "t5441",
+    "species": "honey locust",
+    "form": "vase"
+   },
+   {
+    "id": "t5444",
+    "species": "honey locust",
+    "form": "vase"
+   },
+   {
+    "id": "t5447",
+    "kind": "ornamental"
+   }
+  ],
+  "add": [
+   {
+    "x": -795.92,
+    "y": -43.78,
+    "h": 4.6,
+    "r": 1.4,
+    "kind": "ornamental",
+    "form": "oval",
+    "note": "young street tree in the PAA Bigelow mulch strip (Street View Nov 2024; planted after the 2024 lidar)"
+   },
+   {
+    "x": -800.65,
+    "y": -38.62,
+    "h": 4.6,
+    "r": 1.4,
+    "kind": "ornamental",
+    "form": "oval",
+    "note": "young street tree in the PAA Bigelow mulch strip (Street View Nov 2024; planted after the 2024 lidar)"
+   },
+   {
+    "x": -805.38,
+    "y": -33.46,
+    "h": 4.6,
+    "r": 1.4,
+    "kind": "ornamental",
+    "form": "oval",
+    "note": "young street tree in the PAA Bigelow mulch strip (Street View Nov 2024; planted after the 2024 lidar)"
+   },
+   {
+    "x": -810.11,
+    "y": -28.3,
+    "h": 4.6,
+    "r": 1.4,
+    "kind": "ornamental",
+    "form": "oval",
+    "note": "young street tree in the PAA Bigelow mulch strip (Street View Nov 2024; planted after the 2024 lidar)"
+   }
+  ]
+ },
+ "streets": {
+  "roads": [
+   {
+    "name": "Bigelow Boulevard",
+    "near": [
+     -815.5,
+     -35.0
+    ],
+    "radius": 6,
+    "width": 14.2,
+    "shift": [
+     0.55,
+     0.51
+    ],
+    "bike_lanes": "west",
+    "parking": "east",
+    "note": "Fifth to the Oaklander: 2024 DEM gutters at -8 / +6.5 m from OSM; parking along the PAA / Oaklander kerb, SW bike lane with green conflict dashes (Google top-down, Street View Nov 2024)"
+   },
+   {
+    "name": "Lytton Avenue",
+    "near": [
+     -790.0,
+     82.5
+    ],
+    "radius": 6,
+    "width": 7.6,
+    "centre": "none",
+    "parking": "west",
+    "note": "DEM gutters +-3.8 m; no centre line, parking on the lot side (Street View 100 Lytton, Sep 2022)"
+   },
+   {
+    "name": "Tennyson Avenue",
+    "near": [
+     -745.0,
+     163.4
+    ],
+    "radius": 6,
+    "width": 8.4,
+    "centre": "none",
+    "parking": "east",
+    "note": "DEM gutters +-4.2 m; no centre line, parking on the Langley side (Street View 142/148 Tennyson, Sep 2022)"
+   },
+   {
+    "name": "Tennyson Avenue",
+    "near": [
+     -830.0,
+     253.2
+    ],
+    "radius": 6,
+    "width": 7.5,
+    "shift": [
+     0.18,
+     0.17
+    ],
+    "centre": "none",
+    "parking": "east",
+    "note": "DEM gutters -4.0 / +3.5 m; residential, parking NE side"
+   },
+   {
+    "name": "Bigelow Boulevard",
+    "near": [
+     -760.0,
+     234.8
+    ],
+    "radius": 6,
+    "width": 11.4,
+    "shift": [
+     0.48,
+     -0.51
+    ],
+    "parking": "south",
+    "note": "DEM gutters -6.5 / +5 m from OSM; parking on the hotel / Crawford (SE) kerb"
+   }
+  ],
+  "suppress": [],
+  "split": []
+ },
+ "references": [
+  "Google Maps satellite top-down 2026-12-12 at 107 m over (-800,-20), (-800,100), (-790,220); one 3D oblique of the lot / hotel",
+  "Street View Nov 2024: 3401 / 3379 / 4424 Bigelow Blvd (PAA terrace, Oaklander front, S&S garage, lot fence, Fifth x Bigelow signals), 4303 Bigelow (Crawford); Oct 2024: 4201 Fifth Ave",
+  "Street View Sep 2022: 100 Lytton Ave (hotel drive, patio beds, lot fence), 142 / 148 / 179 Tennyson Ave (lot, Crawford court walk, pay station, Langley lawn stair), 201 Tennyson Ave",
+  "Hero NOTES hand-offs: pittsburgh_athletic_association, courtyard_marriott_oakland, crawford_hall, langley_hall, pitt_alumni_hall",
+  "2024 lidar DEM cross-profiles (kerb gutters) on Bigelow, Lytton, Tennyson; DEM profiles along the court walk and the Langley lawn"
+ ],
+ "notes": "Entrances first. PAA: Bigelow terrace (stone, 7.65) behind a stone retaining wall with an iron rail on the wall line and across the S end, 2 stone steps up from the Oaklander forecourt at the NW end (DEM 7.4 -> 7.65), boxwood bed at the wall foot, 2.7 m concrete walk and a 1.2 m mulch strip with young street trees at the kerb (Street View 3401 Bigelow, Nov 2024), 3 globe lamps on the terrace, corner lamp standard and Fifth Ave cobra head from the hand-off lidar points; the Fifth Ave planters, hedges and main stair are in the hero, the NE half of the Fifth front is cathedral_heinz's (x >= -760). Oaklander Hotel (not a hero): concrete forecourt to the facade with the restaurant patio (dark pavers, glass rail, boxwood), 2 stone planters, glass canopy, bus stop. Courtyard by Marriott: Lytton kerb walk, lawn and the patio flower bed (u -37..-34.2), concrete drive into the porte-cochere, flower beds either side, the 12-riser stair to the upper grade at the retaining wall's W end (wall itself is in the hero), upper parking strip, Lytton lawn with the wing's side-door walk, Bigelow lawn strip, garage apron, Tennyson lot (2 stall rows, white posts, low hedge, SE concrete pad with 5 round planters) and the service alley. Crawford/Langley: 3 m concrete court walk from Tennyson straight to Langley's court (bearing 60, Street View 179 Tennyson), apron to Crawford's stair foot, 5 steps where the walk climbs to the court (DEM 14.2 -> 14.8, steps assumed), 3 post lamps, the Pitt post sign (no legible text), shrub bed, pay station and street light at the walk mouth; Langley W door lawn stair (9 risers, 2 landings, DEM 12.36 -> 13.75) between short walks. Streets from 2024 DEM gutter profiles: Bigelow Fifth to Oaklander 14.2 m (OSM 13.7) shifted 0.75 m NE, SW bike lane, NE parking; Bigelow Lytton-Ruskin 11.4 m shifted 0.7 m SE with SE parking; Lytton 7.6 m, Tennyson 8.4 m (S) and 7.5 m (N), no centre lines, one parking side each. Uncertain: Fifth x Bigelow signal layout (3 mast arms placed from one Street View + lidar poles; arms/blades partly guessed), the S&S garage ramp (DEM shows no dip, drawn flat with 2 side walls), the arborvitae screen at the PAA/Oaklander joint, the young PAA street-tree species, the Langley 'pergola' lidar strips (not seen in Street View, not drawn), stop signs on Lytton/Tennyson at Bigelow (assumed). The big Bigelow-Lytton lot's stall lines are yellow in imagery (parking_lots draws white). Not drawn (outside the box): Crawford's Ruskin Ave NE-stoop walk (x -713, bellefield_fifth), the E half of Langley's court and the Tennyson lot NE of x -720."
+}
