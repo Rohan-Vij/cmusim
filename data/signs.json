@@ -212,6 +212,49 @@
       "SIGN_1": { "style": { "font": "sans-bold", "colour": "#4a2a1c", "background": "none", "align": "center" }, "source": "WEBSTER HALL - PARKING GARAGE: dark brown letters on the cream board over the Dithridge door (Street View; blender/reference/webster_hall_garage/NOTES.md hand-off)" },
       "SIGN_2": { "style": { "font": "sans-bold", "colour": "#4a2a1c", "background": "none", "align": "center" }, "source": "PERMIT PARKING ONLY: dark brown letters on the small cream plate between the board and the door (blender/reference/webster_hall_garage/NOTES.md hand-off)" },
       "SIGN_3": { "style": { "font": "sans-bold", "colour": "#f2f2f2", "background": "#1f4e8c", "align": "center" }, "source": "LEASES / ONLY: white letters on the blue plate on the cream stair tower (blender/reference/webster_hall_garage/NOTES.md)" }
+    },
+    "pittsburgh_athletic_association": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#cfcabd", "background": "#cdc8bb", "align": "center", "size": 0.5, "effect": "carved", "tracking": 1.3 }, "source": "PITTSBVRGH ATHLETIC ASSOCIATION FOVNDED ANNO DOMINI MCMVIII: incised roman capitals spread across the whole Fifth Ave belt frieze (Street View Oct 2024; blender/reference/pittsburgh_athletic_association/NOTES.md, Inscription)" }
+    },
+    "pitt_alumni_hall": {
+      "SIGN_1": { "style": { "font": "serif", "colour": "#e3cf98", "background": "#4f3a22", "border": "#a8854a", "align": "center", "effect": "raised" }, "source": "4227 / FIFTH AVE: bronze plaque right of the Fifth Ave portal (Dec 2018 photosphere on the entrance steps; blender/reference/pitt_alumni_hall/NOTES.md Entrances)" }
+    },
+    "st_nicholas_cathedral": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#8f897d", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 }, "source": "ST. NICHOLAS GREEK ORTHODOX CHURCH carved in the portico frieze (Street View Nov 2024, Dithridge; blender/reference/st_nicholas_cathedral/NOTES.md, Signs)" },
+      "SIGN_2": { "style": { "font": "serif", "colour": "#4a4540", "background": "none", "align": "left", "effect": "raised" }, "source": "dark applied letters on the ashlar community-centre block (blender/reference/st_nicholas_cathedral/NOTES.md, Signs)" },
+      "SIGN_3": { "style": { "font": "sans", "colour": "#d9d6cf", "background": "none", "align": "center", "effect": "raised" }, "source": "419 in light letters on the glass-entrance canopy fascia (blender/reference/st_nicholas_cathedral/NOTES.md, Signs)" },
+      "SIGN_4": { "style": { "font": "serif", "colour": "#d6b65f", "background": "#1b1815", "align": "center", "effect": "raised" }, "source": "Greek dedication plaque right of the main doors: gold letters on dark bronze (Street View Nov 2024, Dithridge, heading 40; blender/reference/st_nicholas_cathedral/REVIEW.md defect 3)" }
+    },
+    "clapp_hall": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#9a8f7c", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 }, "source": "GEORGE HUBBARD CLAPP HALL carved in the limestone attic band of the Fifth Ave portal (Street View Fifth Ave; blender/reference/clapp_hall/REVIEW.md defect 9; HALL assumed, a tree hides it)" }
+    },
+    "crawford_hall": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#8e8c87", "background": "none", "align": "center", "effect": "carved" }, "source": "1968 datestone at the S corner on Tennyson Ave (blender/reference/crawford_hall/NOTES.md and REVIEW.md)" }
+    },
+    "schenley_place": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#3a3a38", "background": "none", "align": "center", "effect": "raised", "tracking": 0.08 }, "source": "SCHENLEY PLACE raised letters on the cast-stone band over the Bayard St entrance (blender/reference/schenley_place/NOTES.md Entrances); dark letters assumed so they read on the light stone" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#3a3a38", "background": "none", "align": "center", "effect": "raised" }, "source": "4420 stacked digits on the street face of the NE entrance pylon (both Bayard St panos; blender/reference/schenley_place/REVIEW.md Signage); dark assumed on the light cast stone" },
+      "SIGN_3": { "style": { "font": "sans-bold", "colour": "#3a3a38", "background": "none", "align": "center", "effect": "raised" }, "source": "4420 stacked digits on the street face of the SW entrance pylon (as SIGN_2)" }
+    },
+    "courtyard_marriott_oakland": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "#2f62a8", "align": "center" }, "source": "11' Clearance: white on the blue panel on the Lytton Ave porte-cochere beam (blender/reference/courtyard_marriott_oakland/NOTES.md, Signs; MAT_SignBlue)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "#2f62a8", "align": "center" }, "source": "11' Clearance: the second blue beam panel (as SIGN_1)" },
+      "SIGN_3": { "style": { "font": "sans", "colour": "#ffffff", "background": "#6e3f7c", "align": "center" }, "source": "UPMC University Center / Medical Building: white letters on the purple fascia of the medical canopy (blender/reference/courtyard_marriott_oakland/NOTES.md, Signs; MAT_SignPurpleUPMC)" },
+      "SIGN_4": { "style": { "font": "sans", "colour": "#ffffff", "background": "#6e3f7c", "align": "center" }, "source": "UPMC University Center / Medical Building: purple panel on the retaining wall facing the drive (as SIGN_3)" }
+    },
+    "oakland_post_office": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#eceeef", "background": "#6b6d70", "align": "center", "effect": "raised" }, "source": "UNITED STATES POST OFFICE / OAKLAND STATION / PITTSBURGH PENNSYLVANIA: raised silver-white metal letters on the dark grey lower band (Street View Nov 2022, S Bouquet St; blender/reference/oakland_post_office/NOTES.md integrate hand-off)" }
+    },
+    "pps_admin_building": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#ffffff", "background": "#24508f", "align": "center" }, "source": "Welcome to / Administration Building: white sans letters on the blue band over the Bellefield doors (Street View Dec 2024; blender/reference/pps_admin_building/REVIEW.md defect 9)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#d9bf86", "background": "#3f3426", "align": "center" }, "source": "341: address plate left of the Bellefield door (blender/reference/pps_admin_building/NOTES.md Entrances); light numerals on the dark bronze plate assumed" },
+      "SIGN_4": { "style": { "font": "roman", "colour": "#8f897d", "background": "none", "align": "center", "effect": "carved", "tracking": 0.1 }, "source": "THE BOARD OF / PUBLIC EDUCATION / OF PITTSBURGH: inscription panel over the Dithridge door (Street View Nov 2024, 434 S Dithridge; blender/reference/pps_admin_building/REVIEW.md defect 2)" }
+    },
+    "warwick_plaza": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#d8d8d4", "background": "none", "align": "center", "effect": "raised" }, "source": "WARWICK PLAZA / 5048: individual light metal letters on the brick wall W of the Fifth Ave entrance (Street View; blender/reference/warwick_plaza/NOTES.md and REVIEW.md defect 9)" }
+    },
+    "st_paul_cathedral_rectory": {
+      "SIGN_2": { "style": { "font": "serif", "colour": "#f1e8d2", "background": "#5e4129", "align": "center" }, "source": "St. Paul Cathedral / Rectory / Entrance: free-standing brown arched board on two posts by the porch (blender/reference/st_paul_cathedral_rectory/NOTES.md); cream letters assumed" }
     }
   }
 }
