@@ -1,0 +1,2533 @@
+{
+ "area": "st_nicholas_dithridge",
+ "title": "St. Nicholas Cathedral, S Dithridge St and Forbes Ave between Dithridge and S Craig (both sides), the S Craig St block to Filmore, the Carnegie Museum of Art Forbes frontage",
+ "boundary": [
+  [
+   -420,
+   -190
+  ],
+  [
+   -260,
+   -190
+  ],
+  [
+   -260,
+   -69
+  ],
+  [
+   -260,
+   20
+  ],
+  [
+   -420,
+   20
+  ]
+ ],
+ "references": [
+  "USGS 3DEP 2024 lidar (PA_17County_D24 LAZ): ground-class z profiles for kerbs and the cathedral lawn wall, return intensity for Forbes lane paint, above-ground returns for poles and parked cars",
+  "Google Street View Sep 2026: Forbes Ave at the cathedral lawn (4501 Forbes, looking N / W / E / S), Forbes & S Craig NW corner (4551 Forbes, Chase), 4527 Forbes (Forbes-Craig Apartments), 4400 Forbes (Fountain Plaza / Serra), S Craig at 416 / 411 S Craig",
+  "Google Street View Nov 2024: 419 S Dithridge (portico, connector entrance No. 419), 432 S Dithridge (north lot), 4536 Filmore St; Sep 2022: Forbes & S Dithridge corner",
+  "Google Maps satellite top-down 2026 (cathedral block, Forbes & S Craig hatched bike buffer)",
+  "Hero hand-offs: blender/reference/{st_nicholas_cathedral, pps_admin_building, carnegie_museum_of_art, craig_407}/NOTES.md"
+ ],
+ "notes": "Kerbs re-fitted to lidar: Forbes Dithridge-Craig 16 m (OSM 10.8) centred 1 m S of OSM (way split at the Dithridge node so cathedral_heinz keeps the OSM width west of it); S Craig 11.2 m, parking both sides (OSM 7.4); S Dithridge 9 m shifted 0.6 m W, parking both sides. Auto lane paint off on all three; Forbes paint drawn here from lidar intensity + Sep 2026 Street View: double yellow, 2 EB lanes, EB bike lane, WB bike lane with a hatched buffer (hatch drawn as 45-degree strokes, the real chevron spacing not measured), EB stop bar at Craig 3 m W of the auto one (auto bars that faced traffic leaving the junction suppressed). Cathedral: Forbes lawn behind a 0.5 m concrete retaining wall (lidar step at v +11.7); all lawn trees but the big SW-corner tree are gone in Sep 2026 Street View (8 lidar trees removed); the hero owns the portico and connector stairs, the Dithridge walk is paved up to them. Uncertain: the S-face basement walk, the cathedral corner sign (no legible text), Dithridge one-way or not (kept 2-way, no centre line visible), stall layout of the cathedral lots (one stall row along Filmore only; the rest is OSM parking), the bus shelter length / position at Forbes & Craig SW (+-3 m), mailbox / newspaper box on S Craig (+-3 m), Serra's Carnegie drawn as a weathering-steel electrical_box stand-in, the CMNH seated statue as the generic sculpture. The Carnegie Museum of Art Sculpture Court (enclosed, x -365..-330, y -175..-145) is not landscaped: no street-level view.",
+ "surfaces": [
+  {
+   "id": "forbes_n_strip_cathedral",
+   "type": "lawn",
+   "polygon": [
+    [
+     -392.99,
+     -94.94
+    ],
+    [
+     -383.96,
+     -91.97
+    ],
+    [
+     -374.93,
+     -89.0
+    ],
+    [
+     -365.91,
+     -86.04
+    ],
+    [
+     -356.88,
+     -83.07
+    ],
+    [
+     -357.17,
+     -82.17
+    ],
+    [
+     -366.2,
+     -85.13
+    ],
+    [
+     -375.23,
+     -88.1
+    ],
+    [
+     -384.26,
+     -91.07
+    ],
+    [
+     -393.29,
+     -94.04
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "forbes_n_walk_w",
+   "type": "concrete",
+   "polygon": [
+    [
+     -394.1,
+     -94.3
+    ],
+    [
+     -385.5,
+     -91.48
+    ],
+    [
+     -376.9,
+     -88.65
+    ],
+    [
+     -368.3,
+     -85.82
+    ],
+    [
+     -359.7,
+     -83.0
+    ],
+    [
+     -351.1,
+     -80.17
+    ],
+    [
+     -342.5,
+     -77.34
+    ],
+    [
+     -333.9,
+     -74.51
+    ],
+    [
+     -335.02,
+     -71.09
+    ],
+    [
+     -343.62,
+     -73.92
+    ],
+    [
+     -352.22,
+     -76.75
+    ],
+    [
+     -360.82,
+     -79.58
+    ],
+    [
+     -369.42,
+     -82.4
+    ],
+    [
+     -378.02,
+     -85.23
+    ],
+    [
+     -386.62,
+     -88.06
+    ],
+    [
+     -395.22,
+     -90.88
+    ]
+   ],
+   "angle": 18.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "dith_forbes_ne_corner",
+   "type": "concrete",
+   "polygon": [
+    [
+     -397.22,
+     -92.18
+    ],
+    [
+     -397.11,
+     -93.19
+    ],
+    [
+     -395.95,
+     -94.91
+    ],
+    [
+     -392.99,
+     -94.94
+    ],
+    [
+     -393.29,
+     -94.04
+    ],
+    [
+     -394.1,
+     -94.3
+    ],
+    [
+     -395.22,
+     -90.88
+    ],
+    [
+     -395.27,
+     -90.74
+    ],
+    [
+     -395.35,
+     -89.98
+    ]
+   ],
+   "angle": 18.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cathedral_forbes_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -358.39,
+     -78.46
+    ],
+    [
+     -384.52,
+     -87.05
+    ],
+    [
+     -394.27,
+     -90.26
+    ],
+    [
+     -395.16,
+     -89.39
+    ],
+    [
+     -396.26,
+     -79.26
+    ],
+    [
+     -397.24,
+     -70.26
+    ],
+    [
+     -398.3,
+     -69.7
+    ],
+    [
+     -357.3,
+     -66.2
+    ],
+    [
+     -355.6,
+     -70.0
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "cathedral_south_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -392.6,
+     -69.3
+    ],
+    [
+     -356.9,
+     -66.2
+    ],
+    [
+     -356.7,
+     -67.7
+    ],
+    [
+     -392.6,
+     -70.8
+    ]
+   ],
+   "angle": 5.0,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cathedral_service_drive",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -358.2,
+     -78.71
+    ],
+    [
+     -350.98,
+     -76.34
+    ],
+    [
+     -347.2,
+     -63.0
+    ],
+    [
+     -345.3,
+     -60.3
+    ],
+    [
+     -355.0,
+     -60.0
+    ],
+    [
+     -355.6,
+     -66.0
+    ]
+   ]
+  },
+  {
+   "id": "lutheran_front_bed_w",
+   "type": "planting",
+   "polygon": [
+    [
+     -350.6,
+     -76.22
+    ],
+    [
+     -345.43,
+     -74.51
+    ],
+    [
+     -340.25,
+     -72.81
+    ],
+    [
+     -340.81,
+     -71.1
+    ],
+    [
+     -345.99,
+     -72.8
+    ],
+    [
+     -351.17,
+     -74.51
+    ]
+   ],
+   "density": 0.8,
+   "mix": {
+    "shrub": 3,
+    "boxwood": 2,
+    "perennial": 1
+   }
+  },
+  {
+   "id": "lutheran_front_bed_e",
+   "type": "planting",
+   "polygon": [
+    [
+     -332.84,
+     -70.69
+    ],
+    [
+     -327.33,
+     -68.88
+    ],
+    [
+     -328.3,
+     -65.94
+    ],
+    [
+     -333.06,
+     -70.03
+    ]
+   ],
+   "density": 0.8,
+   "mix": {
+    "shrub": 3,
+    "boxwood": 2,
+    "perennial": 1
+   }
+  },
+  {
+   "id": "lutheran_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -340.25,
+     -72.81
+    ],
+    [
+     -336.92,
+     -71.72
+    ],
+    [
+     -337.83,
+     -68.96
+    ],
+    [
+     -341.15,
+     -70.06
+    ]
+   ],
+   "angle": 108.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "forbes_n_walk_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     -333.9,
+     -74.51
+    ],
+    [
+     -324.82,
+     -71.53
+    ],
+    [
+     -315.74,
+     -68.54
+    ],
+    [
+     -306.65,
+     -65.56
+    ],
+    [
+     -297.57,
+     -62.57
+    ],
+    [
+     -288.49,
+     -59.59
+    ],
+    [
+     -289.52,
+     -56.45
+    ],
+    [
+     -298.6,
+     -59.44
+    ],
+    [
+     -307.68,
+     -62.42
+    ],
+    [
+     -316.77,
+     -65.41
+    ],
+    [
+     -325.85,
+     -68.39
+    ],
+    [
+     -334.93,
+     -71.38
+    ]
+   ],
+   "angle": 18.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fca_bed_w",
+   "type": "planting",
+   "polygon": [
+    [
+     -324.01,
+     -67.79
+    ],
+    [
+     -316.88,
+     -65.45
+    ],
+    [
+     -309.76,
+     -63.1
+    ],
+    [
+     -310.6,
+     -60.54
+    ],
+    [
+     -317.72,
+     -62.88
+    ],
+    [
+     -324.85,
+     -65.22
+    ]
+   ],
+   "density": 2.0,
+   "mix": {
+    "perennial": 3,
+    "flowers_yellow": 1,
+    "flowers_purple": 1,
+    "grass": 1
+   }
+  },
+  {
+   "id": "fca_entry",
+   "type": "concrete",
+   "polygon": [
+    [
+     -309.76,
+     -63.1
+    ],
+    [
+     -305.01,
+     -61.54
+    ],
+    [
+     -305.85,
+     -58.98
+    ],
+    [
+     -310.6,
+     -60.54
+    ]
+   ],
+   "angle": 18.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fca_gap_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -327.33,
+     -68.88
+    ],
+    [
+     -324.01,
+     -67.79
+    ],
+    [
+     -324.97,
+     -64.84
+    ],
+    [
+     -328.3,
+     -65.94
+    ]
+   ],
+   "angle": 18.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fca_bed_e",
+   "type": "planting",
+   "polygon": [
+    [
+     -305.01,
+     -61.54
+    ],
+    [
+     -297.88,
+     -59.2
+    ],
+    [
+     -290.76,
+     -56.86
+    ],
+    [
+     -291.6,
+     -54.29
+    ],
+    [
+     -298.72,
+     -56.64
+    ],
+    [
+     -305.85,
+     -58.98
+    ]
+   ],
+   "density": 2.0,
+   "mix": {
+    "perennial": 3,
+    "flowers_yellow": 1,
+    "flowers_purple": 1,
+    "grass": 1
+   }
+  },
+  {
+   "id": "forbes_craig_nw_corner",
+   "type": "concrete",
+   "polygon": [
+    [
+     -288.18,
+     -60.54
+    ],
+    [
+     -281.81,
+     -58.44
+    ],
+    [
+     -277.0,
+     -55.4
+    ],
+    [
+     -276.4,
+     -50.0
+    ],
+    [
+     -275.6,
+     -36.0
+    ],
+    [
+     -282.0,
+     -35.8
+    ],
+    [
+     -280.6,
+     -54.0
+    ],
+    [
+     -289.4,
+     -56.83
+    ]
+   ],
+   "angle": 18.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "forbes_s_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -410.29,
+     -117.52
+    ],
+    [
+     -400.93,
+     -114.44
+    ],
+    [
+     -391.56,
+     -111.37
+    ],
+    [
+     -382.2,
+     -108.29
+    ],
+    [
+     -372.83,
+     -105.21
+    ],
+    [
+     -363.47,
+     -102.13
+    ],
+    [
+     -354.1,
+     -99.05
+    ],
+    [
+     -344.74,
+     -95.97
+    ],
+    [
+     -335.38,
+     -92.9
+    ],
+    [
+     -326.01,
+     -89.82
+    ],
+    [
+     -316.65,
+     -86.74
+    ],
+    [
+     -307.28,
+     -83.66
+    ],
+    [
+     -297.92,
+     -80.58
+    ],
+    [
+     -288.56,
+     -77.5
+    ],
+    [
+     -279.19,
+     -74.43
+    ],
+    [
+     -277.82,
+     -78.61
+    ],
+    [
+     -287.18,
+     -81.68
+    ],
+    [
+     -296.55,
+     -84.76
+    ],
+    [
+     -305.91,
+     -87.84
+    ],
+    [
+     -315.27,
+     -90.92
+    ],
+    [
+     -324.64,
+     -94.0
+    ],
+    [
+     -334.0,
+     -97.08
+    ],
+    [
+     -343.37,
+     -100.15
+    ],
+    [
+     -352.73,
+     -103.23
+    ],
+    [
+     -362.09,
+     -106.31
+    ],
+    [
+     -371.46,
+     -109.39
+    ],
+    [
+     -380.82,
+     -112.47
+    ],
+    [
+     -390.19,
+     -115.55
+    ],
+    [
+     -399.55,
+     -118.62
+    ],
+    [
+     -408.92,
+     -121.7
+    ]
+   ],
+   "angle": 18.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cmnh_forbes_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -408.92,
+     -121.7
+    ],
+    [
+     -401.55,
+     -119.28
+    ],
+    [
+     -394.19,
+     -116.86
+    ],
+    [
+     -386.83,
+     -114.44
+    ],
+    [
+     -379.47,
+     -112.02
+    ],
+    [
+     -375.53,
+     -123.99
+    ],
+    [
+     -383.24,
+     -125.34
+    ],
+    [
+     -390.96,
+     -126.69
+    ],
+    [
+     -398.67,
+     -128.05
+    ],
+    [
+     -406.39,
+     -129.4
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "cmoa_garden_beds",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -379.34,
+     -112.4
+    ],
+    [
+     -372.69,
+     -110.21
+    ],
+    [
+     -366.04,
+     -108.03
+    ],
+    [
+     -361.45,
+     -121.99
+    ],
+    [
+     -368.49,
+     -122.99
+    ],
+    [
+     -375.53,
+     -123.99
+    ]
+   ],
+   "density": 2.5,
+   "mix": {
+    "perennial": 3,
+    "tall_grass": 2,
+    "flowers_yellow": 1,
+    "flowers_red": 1
+   }
+  },
+  {
+   "id": "cmoa_grove_mulch",
+   "type": "mulch",
+   "polygon": [
+    [
+     -366.04,
+     -108.03
+    ],
+    [
+     -358.44,
+     -105.53
+    ],
+    [
+     -350.84,
+     -103.03
+    ],
+    [
+     -343.24,
+     -100.53
+    ],
+    [
+     -338.18,
+     -115.92
+    ],
+    [
+     -345.94,
+     -117.95
+    ],
+    [
+     -353.69,
+     -119.97
+    ],
+    [
+     -361.45,
+     -121.99
+    ]
+   ],
+   "density": 0.25,
+   "mix": {
+    "shrub": 2,
+    "fern": 1
+   }
+  },
+  {
+   "id": "cmoa_fountain_plaza",
+   "type": "concrete",
+   "polygon": [
+    [
+     -343.37,
+     -100.15
+    ],
+    [
+     -334.34,
+     -97.19
+    ],
+    [
+     -325.32,
+     -94.22
+    ],
+    [
+     -316.29,
+     -91.25
+    ],
+    [
+     -307.27,
+     -88.29
+    ],
+    [
+     -298.24,
+     -85.32
+    ],
+    [
+     -289.22,
+     -82.35
+    ],
+    [
+     -283.72,
+     -99.07
+    ],
+    [
+     -292.75,
+     -102.04
+    ],
+    [
+     -301.77,
+     -105.01
+    ],
+    [
+     -310.8,
+     -107.97
+    ],
+    [
+     -319.82,
+     -110.94
+    ],
+    [
+     -328.84,
+     -113.91
+    ],
+    [
+     -337.87,
+     -116.87
+    ]
+   ],
+   "angle": 18.5,
+   "pattern": "grid",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "cmoa_ne_bed",
+   "type": "mulch",
+   "polygon": [
+    [
+     -289.22,
+     -82.35
+    ],
+    [
+     -283.99,
+     -80.64
+    ],
+    [
+     -278.77,
+     -78.92
+    ],
+    [
+     -275.14,
+     -89.94
+    ],
+    [
+     -280.37,
+     -91.66
+    ],
+    [
+     -285.59,
+     -93.37
+    ]
+   ],
+   "density": 0.35,
+   "mix": {
+    "shrub": 2,
+    "boxwood": 1
+   }
+  },
+  {
+   "id": "dith_w_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -417.6,
+     12.01
+    ],
+    [
+     -406.24,
+     -92.49
+    ],
+    [
+     -411.51,
+     -93.06
+    ],
+    [
+     -422.87,
+     11.44
+    ]
+   ],
+   "angle": 96.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "pps_dith_bed_s",
+   "type": "planting",
+   "polygon": [
+    [
+     -417.5,
+     -37.05
+    ],
+    [
+     -416.2,
+     -36.91
+    ],
+    [
+     -416.69,
+     -32.41
+    ],
+    [
+     -417.99,
+     -32.55
+    ]
+   ],
+   "density": 1.2,
+   "mix": {
+    "boxwood": 3,
+    "yew": 1,
+    "groundcover": 2
+   }
+  },
+  {
+   "id": "pps_dith_bed_n",
+   "type": "planting",
+   "polygon": [
+    [
+     -418.41,
+     -28.65
+    ],
+    [
+     -417.12,
+     -28.51
+    ],
+    [
+     -417.62,
+     -23.91
+    ],
+    [
+     -418.91,
+     -24.05
+    ]
+   ],
+   "density": 1.2,
+   "mix": {
+    "boxwood": 3,
+    "yew": 1,
+    "groundcover": 2
+   }
+  },
+  {
+   "id": "dith_e_walk_cathedral",
+   "type": "concrete",
+   "polygon": [
+    [
+     -397.22,
+     -92.18
+    ],
+    [
+     -404.03,
+     -29.51
+    ],
+    [
+     -400.55,
+     -29.14
+    ],
+    [
+     -396.6,
+     -30.5
+    ],
+    [
+     -396.4,
+     -45.0
+    ],
+    [
+     -397.0,
+     -69.5
+    ],
+    [
+     -397.49,
+     -70.29
+    ],
+    [
+     -395.35,
+     -89.98
+    ]
+   ],
+   "angle": 96.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "dith_e_walk_north",
+   "type": "concrete",
+   "polygon": [
+    [
+     -404.03,
+     -29.51
+    ],
+    [
+     -408.65,
+     12.99
+    ],
+    [
+     -406.66,
+     13.2
+    ],
+    [
+     -402.04,
+     -29.3
+    ]
+   ],
+   "angle": 96.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "dith_e_lot_strip",
+   "type": "lawn",
+   "polygon": [
+    [
+     -402.86,
+     -21.8
+    ],
+    [
+     -406.44,
+     11.2
+    ],
+    [
+     -404.95,
+     11.36
+    ],
+    [
+     -401.37,
+     -21.64
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "filmore_s_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -404.5,
+     15.4
+    ],
+    [
+     -364.2,
+     19.4
+    ],
+    [
+     -360.3,
+     19.8
+    ],
+    [
+     -360.2,
+     17.7
+    ],
+    [
+     -364.3,
+     17.3
+    ],
+    [
+     -404.3,
+     13.4
+    ]
+   ],
+   "angle": 5.6,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "filmore_s_strip",
+   "type": "lawn",
+   "polygon": [
+    [
+     -399.0,
+     13.9
+    ],
+    [
+     -360.3,
+     17.7
+    ],
+    [
+     -360.4,
+     16.5
+    ],
+    [
+     -399.0,
+     12.7
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "craig_w_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -281.97,
+     20.5
+    ],
+    [
+     -276.87,
+     -35.5
+    ],
+    [
+     -281.87,
+     -35.05
+    ],
+    [
+     -285.37,
+     20.81
+    ]
+   ],
+   "angle": 95.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "craig_e_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -270.77,
+     19.5
+    ],
+    [
+     -264.76,
+     -46.5
+    ],
+    [
+     -260.0,
+     -49.5
+    ],
+    [
+     -260.0,
+     20.0
+    ]
+   ],
+   "angle": 95.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "cathedral_lawn_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -358.35,
+     -78.6
+    ],
+    [
+     -384.47,
+     -87.19
+    ],
+    [
+     -394.32,
+     -90.43
+    ],
+    [
+     -395.3,
+     -89.54
+    ],
+    [
+     -396.41,
+     -79.28
+    ],
+    [
+     -397.39,
+     -70.28
+    ]
+   ],
+   "height": 0.5,
+   "width": 0.3,
+   "material": "concrete",
+   "colour": "#c4bfb4"
+  },
+  {
+   "id": "fca_ramp_rail",
+   "type": "railing",
+   "path": [
+    [
+     -295.93,
+     -58.72
+    ],
+    [
+     -290.9,
+     -57.06
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.05,
+   "colour": "#9c2a27"
+  },
+  {
+   "id": "cmoa_garden_curb",
+   "type": "planter_edge",
+   "path": [
+    [
+     -379.4,
+     -112.21
+    ],
+    [
+     -343.3,
+     -100.34
+    ]
+   ],
+   "height": 0.25,
+   "width": 0.25,
+   "material": "concrete"
+  },
+  {
+   "id": "cmoa_garden_fence",
+   "type": "fence",
+   "path": [
+    [
+     -379.37,
+     -112.31
+    ],
+    [
+     -343.27,
+     -100.44
+    ]
+   ],
+   "height": 1.05,
+   "width": 0.05,
+   "colour": "#1b1b1b"
+  }
+ ],
+ "steps": [],
+ "ramps": [],
+ "markings": [
+  {
+   "id": "forbes_centre",
+   "path": [
+    [
+     -397.49,
+     -105.21
+    ],
+    [
+     -380.45,
+     -99.41
+    ],
+    [
+     -361.52,
+     -92.97
+    ],
+    [
+     -347.32,
+     -88.14
+    ],
+    [
+     -328.41,
+     -81.59
+    ],
+    [
+     -309.51,
+     -75.05
+    ],
+    [
+     -286.83,
+     -67.2
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "forbes_eb_lane",
+   "path": [
+    [
+     -394.51,
+     -107.87
+    ],
+    [
+     -379.42,
+     -102.56
+    ],
+    [
+     -360.55,
+     -95.92
+    ],
+    [
+     -346.4,
+     -90.94
+    ],
+    [
+     -327.46,
+     -84.49
+    ],
+    [
+     -308.53,
+     -78.03
+    ],
+    [
+     -287.71,
+     -70.93
+    ]
+   ],
+   "style": "dashed",
+   "colour": "white",
+   "width": 0.12,
+   "dash": [
+    3.0,
+    9.0
+   ]
+  },
+  {
+   "id": "forbes_eb_bike",
+   "path": [
+    [
+     -393.54,
+     -110.84
+    ],
+    [
+     -378.36,
+     -105.76
+    ],
+    [
+     -359.4,
+     -99.41
+    ],
+    [
+     -345.18,
+     -94.64
+    ],
+    [
+     -326.27,
+     -88.13
+    ],
+    [
+     -307.35,
+     -81.62
+    ],
+    [
+     -284.66,
+     -73.8
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_bike",
+   "path": [
+    [
+     -396.73,
+     -97.94
+    ],
+    [
+     -382.43,
+     -93.39
+    ],
+    [
+     -363.38,
+     -87.32
+    ],
+    [
+     -349.08,
+     -82.77
+    ],
+    [
+     -330.07,
+     -76.55
+    ],
+    [
+     -311.06,
+     -70.34
+    ],
+    [
+     -288.25,
+     -62.88
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_buffer",
+   "path": [
+    [
+     -396.42,
+     -98.89
+    ],
+    [
+     -382.12,
+     -94.34
+    ],
+    [
+     -363.06,
+     -88.27
+    ],
+    [
+     -348.77,
+     -83.72
+    ],
+    [
+     -329.76,
+     -77.5
+    ],
+    [
+     -310.75,
+     -71.29
+    ],
+    [
+     -287.94,
+     -63.83
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_0",
+   "path": [
+    [
+     -394.51,
+     -98.28
+    ],
+    [
+     -393.87,
+     -97.03
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_1",
+   "path": [
+    [
+     -390.7,
+     -97.07
+    ],
+    [
+     -390.06,
+     -95.81
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_2",
+   "path": [
+    [
+     -386.89,
+     -95.85
+    ],
+    [
+     -386.25,
+     -94.6
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_3",
+   "path": [
+    [
+     -383.07,
+     -94.64
+    ],
+    [
+     -382.43,
+     -93.39
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_4",
+   "path": [
+    [
+     -379.26,
+     -93.43
+    ],
+    [
+     -378.62,
+     -92.17
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_5",
+   "path": [
+    [
+     -375.45,
+     -92.21
+    ],
+    [
+     -374.81,
+     -90.96
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_6",
+   "path": [
+    [
+     -371.64,
+     -91.0
+    ],
+    [
+     -371.0,
+     -89.75
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_7",
+   "path": [
+    [
+     -367.83,
+     -89.79
+    ],
+    [
+     -367.19,
+     -88.53
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_8",
+   "path": [
+    [
+     -364.02,
+     -88.57
+    ],
+    [
+     -363.38,
+     -87.32
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_9",
+   "path": [
+    [
+     -360.2,
+     -87.36
+    ],
+    [
+     -359.56,
+     -86.11
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_10",
+   "path": [
+    [
+     -356.39,
+     -86.15
+    ],
+    [
+     -355.75,
+     -84.89
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_11",
+   "path": [
+    [
+     -352.58,
+     -84.93
+    ],
+    [
+     -351.94,
+     -83.68
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_12",
+   "path": [
+    [
+     -348.77,
+     -83.72
+    ],
+    [
+     -348.13,
+     -82.46
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_13",
+   "path": [
+    [
+     -344.97,
+     -82.48
+    ],
+    [
+     -344.33,
+     -81.21
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_14",
+   "path": [
+    [
+     -341.16,
+     -81.23
+    ],
+    [
+     -340.53,
+     -79.97
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_15",
+   "path": [
+    [
+     -337.36,
+     -79.99
+    ],
+    [
+     -336.72,
+     -78.73
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_16",
+   "path": [
+    [
+     -333.56,
+     -78.75
+    ],
+    [
+     -332.92,
+     -77.49
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_17",
+   "path": [
+    [
+     -329.76,
+     -77.5
+    ],
+    [
+     -329.12,
+     -76.24
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_18",
+   "path": [
+    [
+     -325.96,
+     -76.26
+    ],
+    [
+     -325.32,
+     -75.0
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_19",
+   "path": [
+    [
+     -322.16,
+     -75.02
+    ],
+    [
+     -321.52,
+     -73.76
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_20",
+   "path": [
+    [
+     -318.35,
+     -73.77
+    ],
+    [
+     -317.72,
+     -72.51
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_21",
+   "path": [
+    [
+     -314.55,
+     -72.53
+    ],
+    [
+     -313.91,
+     -71.27
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_22",
+   "path": [
+    [
+     -310.75,
+     -71.29
+    ],
+    [
+     -310.11,
+     -70.03
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_23",
+   "path": [
+    [
+     -306.95,
+     -70.04
+    ],
+    [
+     -306.31,
+     -68.78
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_24",
+   "path": [
+    [
+     -303.15,
+     -68.8
+    ],
+    [
+     -302.51,
+     -67.54
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_25",
+   "path": [
+    [
+     -299.34,
+     -67.56
+    ],
+    [
+     -298.71,
+     -66.3
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_26",
+   "path": [
+    [
+     -295.54,
+     -66.31
+    ],
+    [
+     -294.9,
+     -65.05
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_wb_hatch_27",
+   "path": [
+    [
+     -291.74,
+     -65.07
+    ],
+    [
+     -291.1,
+     -63.81
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "forbes_eb_stop_craig",
+   "path": [
+    [
+     -284.58,
+     -66.67
+    ],
+    [
+     -281.88,
+     -74.89
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.45
+  },
+  {
+   "id": "craig_centre",
+   "path": [
+    [
+     -276.33,
+     19.5
+    ],
+    [
+     -274.55,
+     0.0
+    ],
+    [
+     -271.82,
+     -30.0
+    ],
+    [
+     -270.32,
+     -46.5
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  }
+ ],
+ "crosswalks": [],
+ "parking": [
+  {
+   "id": "lot_filmore_row",
+   "along": [
+    [
+     -398.0,
+     12.7
+    ],
+    [
+     -361.0,
+     16.3
+    ]
+   ],
+   "side": "right",
+   "stall": 2.7,
+   "depth": 5.4,
+   "angle": 90
+  }
+ ],
+ "objects": [
+  {
+   "id": "hydrant_dith_forbes",
+   "type": "fire_hydrant",
+   "x": -394.8,
+   "y": -93.9,
+   "heading": 225,
+   "colour": "#c8272d"
+  },
+  {
+   "id": "trash_dith_forbes",
+   "type": "trash",
+   "x": -393.03,
+   "y": -92.9,
+   "heading": 161.8,
+   "colour": "#232323"
+  },
+  {
+   "id": "sign_dith_forbes",
+   "type": "street_sign",
+   "x": -396.6,
+   "y": -92.39,
+   "heading": 225
+  },
+  {
+   "id": "bus_stop_cathedral",
+   "type": "bus_stop_pole",
+   "x": -387.29,
+   "y": -91.43,
+   "heading": 161.8
+  },
+  {
+   "id": "cathedral_corner_sign",
+   "type": "sign",
+   "x": -393.64,
+   "y": -87.21,
+   "heading": 225,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "light_forbes_s_dith",
+   "type": "light_post_tall",
+   "x": -393.8,
+   "y": -113.8,
+   "heading": 341.8,
+   "height": 7.5
+  },
+  {
+   "id": "light_forbes_s_cmoa",
+   "type": "light_post_tall",
+   "x": -339.2,
+   "y": -94.89,
+   "heading": 341.8,
+   "height": 9.5
+  },
+  {
+   "id": "light_forbes_s_craig",
+   "type": "light_post_tall",
+   "x": -288.57,
+   "y": -78.24,
+   "heading": 341.8,
+   "height": 9.0
+  },
+  {
+   "id": "cmoa_plaza_light_0",
+   "type": "light_post_tall",
+   "x": -336.8,
+   "y": -101.8,
+   "heading": 341.8,
+   "height": 6.5,
+   "colour": "#3d3f42"
+  },
+  {
+   "id": "cmoa_plaza_light_1",
+   "type": "light_post_tall",
+   "x": -317.8,
+   "y": -95.8,
+   "heading": 341.8,
+   "height": 6.5,
+   "colour": "#3d3f42"
+  },
+  {
+   "id": "cmoa_plaza_light_2",
+   "type": "light_post_tall",
+   "x": -308.2,
+   "y": -92.2,
+   "heading": 341.8,
+   "height": 6.5,
+   "colour": "#3d3f42"
+  },
+  {
+   "id": "cmoa_plaza_light_3",
+   "type": "light_post_tall",
+   "x": -299.2,
+   "y": -88.2,
+   "heading": 341.8,
+   "height": 6.5,
+   "colour": "#3d3f42"
+  },
+  {
+   "id": "cmnh_forbes_statue",
+   "type": "sculpture",
+   "x": -385.68,
+   "y": -115.54,
+   "heading": 341.8
+  },
+  {
+   "id": "serra_carnegie",
+   "type": "electrical_box",
+   "x": -325.0,
+   "y": -105.3,
+   "heading": 341.8,
+   "size": [
+    1.6,
+    1.6,
+    11.5
+   ],
+   "colour": "#4b3a2c",
+   "note": "Richard Serra, Carnegie (1985): weathering-steel column in Fountain Plaza; electrical_box as a stand-in (no column type)"
+  },
+  {
+   "id": "light_dith_forbes_nw",
+   "type": "light_post_tall",
+   "x": -421.8,
+   "y": -103.8,
+   "heading": 160,
+   "height": 7.0
+  },
+  {
+   "id": "sig_craig_nw",
+   "type": "traffic_signal",
+   "x": -276.4,
+   "y": -58.6,
+   "heading": 71.8,
+   "length": 8
+  },
+  {
+   "id": "sig_craig_sw",
+   "type": "traffic_signal",
+   "x": -280.08,
+   "y": -76.19,
+   "heading": 71.8,
+   "length": 6
+  },
+  {
+   "id": "ped_craig_nw_e",
+   "type": "ped_signal",
+   "x": -276.3,
+   "y": -56.9,
+   "heading": 90
+  },
+  {
+   "id": "ped_craig_nw_s",
+   "type": "ped_signal",
+   "x": -277.4,
+   "y": -58.9,
+   "heading": 161.8
+  },
+  {
+   "id": "ped_craig_sw_n",
+   "type": "ped_signal",
+   "x": -279.13,
+   "y": -75.25,
+   "heading": 341.8
+  },
+  {
+   "id": "bus_shelter_craig",
+   "type": "bus_shelter",
+   "x": -296.78,
+   "y": -83.37,
+   "heading": 341.8,
+   "size": [
+    6.0,
+    1.7,
+    2.6
+   ]
+  },
+  {
+   "id": "bus_stop_craig_sw",
+   "type": "bus_stop_pole",
+   "x": -292.27,
+   "y": -79.46,
+   "heading": 341.8
+  },
+  {
+   "id": "trash_craig_sw",
+   "type": "trash",
+   "x": -293.51,
+   "y": -80.18,
+   "heading": 341.8,
+   "colour": "#232323"
+  },
+  {
+   "id": "bike_lane_sign",
+   "type": "sign",
+   "x": -299.61,
+   "y": -63.56,
+   "heading": 71.8,
+   "colour": "#ffffff",
+   "text": {
+    "value": "BIKE\nLANE",
+    "colour": "#111111",
+    "font": "sans-bold",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "chase_bike_rack",
+   "type": "bike_rack",
+   "x": -294.97,
+   "y": -60.03,
+   "heading": 161.8,
+   "count": 2
+  },
+  {
+   "id": "chase_trash",
+   "type": "trash",
+   "x": -281.3,
+   "y": -54.6,
+   "heading": 90,
+   "colour": "#232323"
+  },
+  {
+   "id": "craig_e_pole_s",
+   "type": "utility_pole",
+   "x": -265.0,
+   "y": -42.0,
+   "heading": 270
+  },
+  {
+   "id": "craig_e_pole_m",
+   "type": "utility_pole",
+   "x": -268.2,
+   "y": -17.0,
+   "heading": 270
+  },
+  {
+   "id": "craig_e_pole_n",
+   "type": "utility_pole",
+   "x": -269.4,
+   "y": 16.0,
+   "heading": 270
+  },
+  {
+   "id": "craig_w_mailbox",
+   "type": "mailbox",
+   "x": -283.6,
+   "y": 4.6,
+   "heading": 90
+  },
+  {
+   "id": "craig_w_newsbox",
+   "type": "newspaper_box",
+   "x": -283.6,
+   "y": 6.2,
+   "heading": 90
+  },
+  {
+   "id": "craig_w_trash",
+   "type": "trash",
+   "x": -282.0,
+   "y": -33.0,
+   "heading": 90,
+   "colour": "#232323"
+  },
+  {
+   "id": "dith_lot_sign_s",
+   "type": "sign",
+   "x": -401.2,
+   "y": -16.2,
+   "heading": 270,
+   "colour": "#1f4e9c",
+   "text": {
+    "value": "P",
+    "colour": "#ffffff",
+    "font": "sans-bold"
+   }
+  },
+  {
+   "id": "dith_lot_sign_n",
+   "type": "sign",
+   "x": -402.8,
+   "y": 3.8,
+   "heading": 270,
+   "colour": "#f2f2f2"
+  },
+  {
+   "id": "east_lot_pole",
+   "type": "utility_pole",
+   "x": -342.2,
+   "y": -18.2,
+   "heading": 90
+  },
+  {
+   "id": "filmore_dith_sign",
+   "type": "street_sign",
+   "x": -407.88,
+   "y": 14.18,
+   "heading": 315
+  },
+  {
+   "id": "stop_dith_filmore_nb",
+   "type": "stop_sign",
+   "x": -407.72,
+   "y": 9.95,
+   "heading": 180
+  }
+ ],
+ "ground_text": [],
+ "trees": {
+  "remove": [
+   "t3964",
+   "t3965",
+   "t3966",
+   "t3967",
+   "t3970",
+   "t3971",
+   "t3972",
+   "t3983",
+   "t2049",
+   "t2055",
+   "t3957",
+   "t348",
+   "t394",
+   "t474",
+   "t555"
+  ],
+  "edit": [
+   {
+    "id": "t2105",
+    "h": 9.0,
+    "r": 2.6,
+    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
+   },
+   {
+    "id": "t2107",
+    "h": 9.0,
+    "r": 2.6,
+    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
+   },
+   {
+    "id": "t2108",
+    "h": 9.0,
+    "r": 2.6,
+    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
+   },
+   {
+    "id": "t2109",
+    "h": 9.0,
+    "r": 2.6,
+    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
+   }
+  ],
+  "add": []
+ },
+ "streets": {
+  "split": [
+   {
+    "name": "Forbes Avenue",
+    "at": [
+     -399.8,
+     -104.6
+    ]
+   }
+  ],
+  "roads": [
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     -335.0,
+     -83.4
+    ],
+    "radius": 5,
+    "width": 16.0,
+    "shift": [
+     0.31,
+     -0.95
+    ],
+    "markings": false
+   },
+   {
+    "name": "South Craig Street",
+    "near": [
+     -274.0,
+     -10.0
+    ],
+    "radius": 5,
+    "width": 11.2,
+    "shift": [
+     0.5,
+     0
+    ],
+    "parking": "both",
+    "markings": false
+   },
+   {
+    "name": "South Dithridge Street",
+    "near": [
+     -409.0,
+     -20.0
+    ],
+    "radius": 5,
+    "width": 9.0,
+    "shift": [
+     -0.6,
+     0
+    ],
+    "parking": "both",
+    "markings": false
+   }
+  ],
+  "suppress": [
+   {
+    "polygon": [
+     [
+      -279.79,
+      -75.15
+     ],
+     [
+      -269.54,
+      -71.78
+     ],
+     [
+      -275.0,
+      -55.15
+     ],
+     [
+      -285.26,
+      -58.53
+     ]
+    ],
+    "what": [
+     "markings"
+    ]
+   },
+   {
+    "polygon": [
+     [
+      -270.0,
+      -56.2
+     ],
+     [
+      -263.5,
+      -55.6
+     ],
+     [
+      -263.5,
+      -53.6
+     ],
+     [
+      -270.0,
+      -54.0
+     ]
+    ],
+    "what": [
+     "markings"
+    ]
+   }
+  ]
+ }
+}
