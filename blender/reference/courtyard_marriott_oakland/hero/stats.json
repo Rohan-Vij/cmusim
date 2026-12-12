@@ -1,0 +1,106 @@
+{
+ "slug": "courtyard_marriott_oakland",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\courtyard_marriott_oakland.blend",
+ "collection": "COURTYARD_MARRIOTT_OAKLAND",
+ "children": [
+  "COURTYARD_MARRIOTT_OAKLAND_MASSING",
+  "COURTYARD_MARRIOTT_OAKLAND_FACADE_ENTRANCE",
+  "COURTYARD_MARRIOTT_OAKLAND_MULLION_DETAIL",
+  "COURTYARD_MARRIOTT_OAKLAND_FACADE_SW",
+  "COURTYARD_MARRIOTT_OAKLAND_FACADE_NE",
+  "COURTYARD_MARRIOTT_OAKLAND_FACADE_LINK",
+  "COURTYARD_MARRIOTT_OAKLAND_FACADE_SITE",
+  "COURTYARD_MARRIOTT_OAKLAND_FACADE_WING",
+  "COURTYARD_MARRIOTT_OAKLAND_ROOFS",
+  "COURTYARD_MARRIOTT_OAKLAND_FACADE_SLAB"
+ ],
+ "objects": 66,
+ "meshObjects": 66,
+ "triangles": 20017,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalPanel",
+  "MAT_MetalRoof",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_SignBlue",
+  "MAT_SignPurpleUPMC",
+  "MAT_SkylightGlass",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_SkylightGlass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4"
+ ],
+ "proxies": {
+  "SHADOW_COURTYARD_MARRIOTT_OAKLAND": {
+   "name": "SHADOW_COURTYARD_MARRIOTT_OAKLAND",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 42,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 564,
+   "usedObjects": 42,
+   "boxedObjects": 0,
+   "tris": 564,
+   "ok": true
+  },
+  "COLLIDER_COURTYARD_MARRIOTT_OAKLAND": {
+   "name": "COLLIDER_COURTYARD_MARRIOTT_OAKLAND",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 66,
+   "usedObjects": 66,
+   "boxedObjects": 0,
+   "parts": 1669,
+   "reliefParts": 856,
+   "droppedFaces": 2983,
+   "trisAfterRelief": 14053,
+   "smallObjects": "relief-dropped",
+   "planarTris": 14053,
+   "tris": 14053,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 20017,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "COURTYARD_MARRIOTT_OAKLAND_MASSING",
+   "ok": true
+  },
+  "SHADOW_COURTYARD_MARRIOTT_OAKLAND": {
+   "value": 564,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_COURTYARD_MARRIOTT_OAKLAND": {
+   "value": 14053,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

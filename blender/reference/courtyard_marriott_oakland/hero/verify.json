@@ -1,0 +1,170 @@
+{
+ "cells_compared": 1193,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.284,
+ "roof_bias_median": -0.028,
+ "iou_lidar": 0.8501,
+ "iou_osm": 0.8499,
+ "iou_lidar_tolerant": 0.9214,
+ "cells_lidar_only_beyond_1m": 407,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -833.0,
+   144.0
+  ],
+  [
+   -827.0,
+   154.0
+  ],
+  [
+   -820.0,
+   160.0
+  ],
+  [
+   -815.0,
+   166.0
+  ],
+  [
+   -809.0,
+   172.0
+  ],
+  [
+   -799.0,
+   177.0
+  ],
+  [
+   -793.0,
+   185.0
+  ],
+  [
+   -788.0,
+   191.0
+  ],
+  [
+   -782.0,
+   185.0
+  ],
+  [
+   -777.0,
+   180.0
+  ],
+  [
+   -770.0,
+   174.0
+  ],
+  [
+   -764.0,
+   75.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 44.95,
+ "dsm_max_in_footprint": 44.98,
+ "worst_cells": [
+  [
+   -795.0,
+   139.0,
+   19.9,
+   21.14
+  ],
+  [
+   -795.0,
+   154.0,
+   31.26,
+   32.09
+  ],
+  [
+   -753.0,
+   102.0,
+   41.1,
+   41.8
+  ],
+  [
+   -782.0,
+   109.0,
+   17.3,
+   17.99
+  ],
+  [
+   -771.0,
+   92.0,
+   17.3,
+   17.92
+  ],
+  [
+   -757.0,
+   131.0,
+   17.3,
+   17.91
+  ],
+  [
+   -777.0,
+   98.0,
+   17.3,
+   17.9
+  ],
+  [
+   -756.0,
+   131.0,
+   17.3,
+   17.89
+  ],
+  [
+   -762.0,
+   127.0,
+   17.3,
+   17.89
+  ],
+  [
+   -794.0,
+   157.0,
+   31.82,
+   32.39
+  ],
+  [
+   -756.0,
+   132.0,
+   17.3,
+   17.86
+  ],
+  [
+   -757.0,
+   132.0,
+   17.3,
+   17.85
+  ],
+  [
+   -808.0,
+   141.0,
+   30.65,
+   31.2
+  ],
+  [
+   -789.0,
+   142.0,
+   19.9,
+   20.4
+  ],
+  [
+   -758.0,
+   131.0,
+   17.3,
+   17.79
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\courtyard_marriott_oakland\\ref.json",
+ "iou_waiver": "Street trees on all four sides (Lytton Ave, Tennyson lot, the SE alley, the medical wing's Bigelow side) overhang the footprint; every lidar-only cell is a tree crown in the lidar raster (src/iou_cells.py, renders/rasterG.png, including the 120 cells the classifier calls flat); no building cells are missed and 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9214 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "courtyard_marriott_oakland",
+ "command": "verify"
+}

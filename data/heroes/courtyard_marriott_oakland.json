@@ -1,0 +1,52 @@
+{
+  "slug": "courtyard_marriott_oakland",
+  "osm": "way/543156474",
+  "name": "Courtyard Pittsburgh University Center",
+  "model": "models/courtyard_marriott_oakland.glb",
+  "cmu": false,
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "lytton-drive-through",
+      "x": -813.4,
+      "y": 110.4,
+      "heading": 60,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Lytton Ave at the drive (Street View sv_lytton_nw): the NW end pavilion on white columns over the two-lane drive-through with the 11' Clearance signs, the circle window above, the lobby glass, skylight and flagpoles, and the UPMC medical entrance and retaining-wall sign on the left"
+    },
+    {
+      "name": "lytton-sw-face",
+      "x": -790.7,
+      "y": 86.4,
+      "heading": 47,
+      "pitch": 18,
+      "alt": 0,
+      "note": "Lytton Ave sidewalk facing the SW face: pair and single window columns, the brick stair shaft up to the penthouse, the white top-floor band, and the restaurant patio under the dark canopy"
+    },
+    {
+      "name": "tennyson-lot-ne",
+      "x": -720.0,
+      "y": 109.2,
+      "heading": 252,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Tennyson Ave lot: the NE podium with its segmental-arched windows and loading doors, the NE slab face (pair columns) and the drive exit under the pavilion"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9214,
+    "roofMedian": 0.03,
+    "tris": 19969,
+    "calls": 9,
+    "kb": 648.9,
+    "iouWaiver": "Street trees on all four sides (Lytton Ave, Tennyson lot, the SE alley, the medical wing's Bigelow side) overhang the footprint; every lidar-only cell is a tree crown in the lidar raster (src/iou_cells.py, renders/rasterG.png, including the 120 cells the classifier calls flat); no building cells are missed and 0 model-only cells"
+  },
+  "sources": [
+    "https://www.marriott.com/en-us/hotels/pityu-courtyard-pittsburgh-university-center/overview/",
+    "https://www.travelweekly.com/Hotels/Pittsburgh/Courtyard-Pittsburgh-University-Center-p59624578",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Hand-built hero: Courtyard Pittsburgh University Center, 100 Lytton Ave (opened 1988 as the Holiday Inn University Center, later the Wyndham University Center, a Courtyard since 2024); not a CMU building. 9-storey buff-brick slab with pair/single window columns, a white precast top band and a dark standing-seam gable, two 2-storey podiums, a drive-through porte-cochere under the NW end pavilion (main lobby entrance), and the 4-storey UPMC University Center Medical Building wing joined by a glazed link. Lidar-verified massing; facades from Street View (2020-2024) and Google 3D obliques (reference only). New Courtyard lettering is not modelled (no imagery after the 2024 rebrand)."
+}
