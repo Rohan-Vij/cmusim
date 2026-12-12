@@ -1,0 +1,79 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\first_baptist_church.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\first_baptist_church.glb",
+ "inputKb": 3112.2,
+ "kb": 873.8,
+ "meshes": 7,
+ "primitives": 7,
+ "tris": 28304,
+ "materials": 7,
+ "materialNames": [
+  "MAT_CopperRoof",
+  "MAT_DoorOak",
+  "MAT_IronBlack",
+  "MAT_Limestone",
+  "MAT_RoofMembraneDark",
+  "MAT_SlateBrown",
+  "MAT_StainedGlass"
+ ],
+ "input_": {
+  "nodes": 43,
+  "meshes": 43,
+  "primitives": 106,
+  "tris": 28304,
+  "materials": 7
+ },
+ "proxies": {
+  "COLLIDER_FIRST_BAPTIST_CHURCH": {
+   "role": "collider",
+   "tris": 15342,
+   "primitives": 1
+  },
+  "SHADOW_FIRST_BAPTIST_CHURCH": {
+   "role": "shadow",
+   "tris": 478,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 275,
+  "punched": 256
+ },
+ "budgets": {
+  "meshes": {
+   "value": 7,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 28304,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 7,
+   "was": 7,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 28304,
+   "was": 28304,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FIRST_BAPTIST_CHURCH",
+   "value": 478,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FIRST_BAPTIST_CHURCH",
+   "value": 15342,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

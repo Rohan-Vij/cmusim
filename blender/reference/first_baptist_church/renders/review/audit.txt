@@ -1,0 +1,1171 @@
+00:09.016  blend            | Read blend: "C:\Users\Rohan\Documents\code\2026\cmusim\blender\first_baptist_church.blend"
+NOBJ 43
+MAT MAT_CopperRoof users 10 cull True (0.36, 0.56, 0.5, 1.0)
+MAT MAT_DoorOak users 4 cull True (0.42, 0.27, 0.14, 1.0)
+MAT MAT_IronBlack users 5 cull True (0.06, 0.06, 0.06, 1.0)
+MAT MAT_Limestone users 54 cull True (0.78, 0.74, 0.66, 1.0)
+MAT MAT_RoofMembraneDark users 6 cull True (0.25, 0.25, 0.25, 1.0)
+MAT MAT_SlateBrown users 10 cull True (0.29, 0.25, 0.22, 1.0)
+MAT MAT_StainedGlass users 18 cull False (0.05, 0.06, 0.09, 1.0)
+OBJ FIRST_BAPTIST_CHURCH_FACADE_NE FIRST_BAPTIST_CHURCH_FACADE_NE 742 u -232.75 -228.65 v 643.3 657.3 z 14.66 33.1 bot-dem -0.56 -0.39 collide None text None MAT_DoorOak,MAT_Limestone
+OBJ FIRST_BAPTIST_CHURCH_FACADE_NW FIRST_BAPTIST_CHURCH_FACADE_NW 916 u -274.0 -232.75 v 657.3 676.3 z 15.0 33.3 bot-dem -0.47 -0.33 collide None text None MAT_DoorOak,MAT_Limestone
+OBJ FIRST_BAPTIST_CHURCH_FACADE_SE FIRST_BAPTIST_CHURCH_FACADE_SE 980 u -268.9 -232.75 v 636.3 643.3 z 14.07 33.3 bot-dem -0.48 -0.3 collide None text None MAT_DoorOak,MAT_Limestone,MAT_SlateBrown
+OBJ M_Nave FIRST_BAPTIST_CHURCH_MASSING 392 u -276.3 -233.65 v 643.3 657.3 z 13.29 33.7 bot-dem -2.8 -1.88 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_NaveRoof FIRST_BAPTIST_CHURCH_MASSING 8 u -276.3 -233.65 v 644.49 656.31 z 33.4 41.46 bot-dem 17.34 18.14 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_GableNE FIRST_BAPTIST_CHURCH_MASSING 188 u -233.65 -232.75 v 643.3 657.3 z 13.29 41.91 bot-dem -2.08 -1.92 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_Chancel FIRST_BAPTIST_CHURCH_MASSING 110 u -279.6 -276.3 v 645.4 654.9 z 13.29 34.98 bot-dem -2.84 -2.04 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_ChancelRoof FIRST_BAPTIST_CHURCH_MASSING 16 u -279.6 -276.0 v 645.43 654.9 z 34.68 40.01 bot-dem 18.55 19.38 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_Transept FIRST_BAPTIST_CHURCH_MASSING 78 u -267.5 -256.3 v 639.6 661.0 z 13.29 33.7 bot-dem -2.66 -1.25 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_TransRoof FIRST_BAPTIST_CHURCH_MASSING 8 u -266.35 -257.41 v 639.6 661.0 z 33.4 39.5 bot-dem 17.48 18.83 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_TransGable_S FIRST_BAPTIST_CHURCH_MASSING 124 u -267.5 -256.3 v 638.7 639.6 z 13.29 39.95 bot-dem -1.31 -1.19 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_TransGable_N FIRST_BAPTIST_CHURCH_MASSING 80 u -267.5 -256.3 v 661.0 661.9 z 13.29 39.95 bot-dem -2.67 -2.34 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_Lantern FIRST_BAPTIST_CHURCH_MASSING 204 u -263.35 -260.15 v 648.8 652.0 z 38.0 52.0 bot-dem 22.62 22.83 collide None text None MAT_CopperRoof,MAT_IronBlack
+OBJ M_Spire FIRST_BAPTIST_CHURCH_MASSING 14 u -263.05 -260.45 v 649.1 651.7 z 51.95 69.6 bot-dem 36.59 36.76 collide None text None MAT_CopperRoof
+OBJ M_Stack FIRST_BAPTIST_CHURCH_MASSING 30 u -268.9 -266.4 v 639.8 643.4 z 13.29 39.5 bot-dem -1.65 -1.31 collide None text None MAT_Limestone
+OBJ M_AisleS FIRST_BAPTIST_CHURCH_MASSING 48 u -250.3 -233.9 v 641.4 643.3 z 13.29 21.7 bot-dem -1.98 -1.63 collide None text None MAT_CopperRoof,MAT_Limestone,MAT_StainedGlass
+OBJ M_AisleN FIRST_BAPTIST_CHURCH_MASSING 48 u -256.3 -233.9 v 657.3 658.6 z 13.29 22.2 bot-dem -2.22 -2.09 collide None text None MAT_CopperRoof,MAT_Limestone,MAT_StainedGlass
+OBJ M_VestibuleSE FIRST_BAPTIST_CHURCH_MASSING 28 u -256.3 -250.3 v 638.7 643.3 z 13.29 21.35 bot-dem -1.7 -1.26 collide None text None MAT_Limestone,MAT_RoofMembraneDark,MAT_StainedGlass
+OBJ M_LeanToSW FIRST_BAPTIST_CHURCH_MASSING 12 u -274.5 -267.5 v 641.9 643.3 z 13.29 22.0 bot-dem -1.73 -1.52 collide None text None MAT_CopperRoof,MAT_Limestone
+OBJ M_WingCore FIRST_BAPTIST_CHURCH_MASSING 12 u -267.6 -256.3 v 661.9 670.4 z 13.29 23.17 bot-dem -2.76 -2.37 collide None text None MAT_Limestone,MAT_RoofMembraneDark
+OBJ M_WingW FIRST_BAPTIST_CHURCH_MASSING 52 u -274.0 -267.6 v 657.3 675.5 z 13.29 22.2 bot-dem -2.81 -2.53 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_WingW_Roof FIRST_BAPTIST_CHURCH_MASSING 34 u -274.0 -267.6 v 657.3 675.5 z 21.9 26.07 bot-dem 5.8 6.08 collide None text None MAT_Limestone,MAT_SlateBrown,MAT_StainedGlass
+OBJ M_WingN FIRST_BAPTIST_CHURCH_MASSING 184 u -267.6 -250.3 v 670.4 675.5 z 13.29 21.9 bot-dem -2.81 -2.24 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_WingN_Roof FIRST_BAPTIST_CHURCH_MASSING 16 u -267.6 -250.3 v 670.4 675.5 z 21.6 25.17 bot-dem 5.5 6.07 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_WingE FIRST_BAPTIST_CHURCH_MASSING 36 u -256.3 -250.3 v 658.6 672.5 z 13.29 22.75 bot-dem -2.47 -2.06 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_WingE_Roof FIRST_BAPTIST_CHURCH_MASSING 16 u -256.3 -250.3 v 658.6 672.5 z 22.45 25.0 bot-dem 6.69 7.1 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_WingCentre FIRST_BAPTIST_CHURCH_MASSING 12 u -264.3 -260.3 v 663.5 667.8 z 22.87 24.6 bot-dem 6.93 7.08 collide None text None MAT_Limestone,MAT_RoofMembraneDark
+OBJ M_Chimney_W FIRST_BAPTIST_CHURCH_MASSING 12 u -269.1 -267.4 v 669.0 671.3 z 22.87 27.1 bot-dem 6.77 6.84 collide None text None MAT_Limestone
+OBJ M_Chimney_E FIRST_BAPTIST_CHURCH_MASSING 12 u -257.4 -255.6 v 668.9 670.8 z 22.87 26.3 bot-dem 7.08 7.15 collide None text None MAT_Limestone
+OBJ M_PorchNE FIRST_BAPTIST_CHURCH_MASSING 12 u -232.95 -230.9 v 645.3 655.5 z 13.29 22.3 bot-dem -2.12 -1.87 collide None text None MAT_Limestone,MAT_RoofMembraneDark
+OBJ M_AnnexSW FIRST_BAPTIST_CHURCH_MASSING 52 u -288.0 -279.4 v 645.1 655.4 z 13.29 21.9 bot-dem -3.04 -2.22 collide None text None MAT_Limestone,MAT_StainedGlass
+OBJ M_AnnexSW_Roof FIRST_BAPTIST_CHURCH_MASSING 16 u -288.0 -279.4 v 645.1 655.4 z 21.6 23.4 bot-dem 5.27 6.09 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_PorchN FIRST_BAPTIST_CHURCH_MASSING 68 u -239.5 -234.6 v 658.6 665.8 z 13.29 19.3 bot-dem -2.23 -2.11 collide None text None MAT_IronBlack,MAT_Limestone,MAT_StainedGlass
+OBJ M_PorchN_Roof FIRST_BAPTIST_CHURCH_MASSING 16 u -239.5 -234.6 v 658.6 665.8 z 19.0 21.55 bot-dem 3.48 3.6 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_PorchS FIRST_BAPTIST_CHURCH_MASSING 12 u -255.0 -251.0 v 635.4 638.7 z 13.29 17.55 bot-dem -1.74 -1.29 collide None text None MAT_Limestone
+OBJ M_PorchS_Roof FIRST_BAPTIST_CHURCH_MASSING 16 u -255.15 -250.85 v 635.25 638.7 z 17.4 18.25 bot-dem 2.37 2.83 collide None text None MAT_Limestone,MAT_SlateBrown
+OBJ M_LowSW FIRST_BAPTIST_CHURCH_MASSING 20 u -283.6 -279.3 v 639.2 645.4 z 13.29 18.0 bot-dem -2.48 -1.28 collide None text None MAT_Limestone,MAT_RoofMembraneDark,MAT_StainedGlass
+OBJ M_BayW FIRST_BAPTIST_CHURCH_MASSING 20 u -275.9 -274.0 v 663.8 667.3 z 13.29 20.6 bot-dem -3.09 -2.84 collide None text None MAT_Limestone,MAT_RoofMembraneDark,MAT_StainedGlass
+OBJ FIRST_BAPTIST_CHURCH_RAIL_DETAIL FIRST_BAPTIST_CHURCH_RAIL_DETAIL 264 u -240.66 -228.8 v 638.12 652.28 z 15.18 16.97 bot-dem 0.08 0.21 collide None text None MAT_IronBlack
+OBJ FIRST_BAPTIST_CHURCH_ROOFS FIRST_BAPTIST_CHURCH_ROOFS 112 u -288.0 -233.65 v 639.6 675.5 z 21.35 41.52 bot-dem 5.63 5.89 collide None text None MAT_CopperRoof
+OBJ FIRST_BAPTIST_CHURCH_SPIRE_DETAIL FIRST_BAPTIST_CHURCH_SPIRE_DETAIL 2664 u -263.54 -259.96 v 648.61 652.19 z 40.6 70.57 bot-dem 25.22 25.44 collide None text None MAT_CopperRoof,MAT_IronBlack,MAT_Limestone
+OBJ FIRST_BAPTIST_CHURCH_TRIM_DETAIL FIRST_BAPTIST_CHURCH_TRIM_DETAIL 2680 u -288.0 -230.17 v 638.5 676.38 z 16.05 43.31 bot-dem 0.33 1.13 collide None text None MAT_CopperRoof,MAT_DoorOak,MAT_IronBlack,MAT_Limestone
+OBJ FIRST_BAPTIST_CHURCH_WINDOW_DETAIL FIRST_BAPTIST_CHURCH_WINDOW_DETAIL 18054 u -288.22 -230.32 v 638.13 676.44 z 15.7 38.88 bot-dem 0.99 1.15 collide None text None MAT_Limestone,MAT_StainedGlass
+MASS M_Nave nonmanifold 0 vol 12186.8 faces 388
+MASS M_NaveRoof nonmanifold 0 vol 2031.3 faces 5
+MASS M_GableNE nonmanifold 0 vol 308.9 faces 183
+MASS M_Chancel nonmanifold 0 vol 680.0 faces 107
+MASS M_ChancelRoof nonmanifold 0 vol 75.2 faces 13
+MASS M_Transept nonmanifold 0 vol 4891.9 faces 74
+MASS M_TransRoof nonmanifold 0 vol 583.8 faces 5
+MASS M_TransGable_S nonmanifold 0 vol 237.2 faces 119
+MASS M_TransGable_N nonmanifold 0 vol 237.2 faces 75
+MASS M_Lantern nonmanifold 0 vol 118.8 faces 204
+MASS M_Spire nonmanifold 0 vol 32.9 faces 14
+MASS M_Stack nonmanifold 0 vol 235.9 faces 25
+MASS M_AisleS nonmanifold 0 vol 244.9 faces 43
+MASS M_AisleN nonmanifold 0 vol 242.0 faces 43
+MASS M_VestibuleSE nonmanifold 0 vol 222.5 faces 21
+MASS M_LeanToSW nonmanifold 0 vol 80.5 faces 6
+MASS M_WingCore nonmanifold 0 vol 949.0 faces 6
+MASS M_WingW nonmanifold 0 vol 1037.8 faces 43
+MASS M_WingW_Roof nonmanifold 0 vol 287.0 faces 29
+MASS M_WingN nonmanifold 0 vol 759.7 faces 174
+MASS M_WingN_Roof nonmanifold 0 vol 193.8 faces 11
+MASS M_WingE nonmanifold 0 vol 789.0 faces 28
+MASS M_WingE_Roof nonmanifold 0 vol 127.6 faces 11
+MASS M_WingCentre nonmanifold 0 vol 29.8 faces 6
+MASS M_Chimney_W nonmanifold 0 vol 16.5 faces 6
+MASS M_Chimney_E nonmanifold 0 vol 11.7 faces 6
+MASS M_PorchNE nonmanifold 0 vol 188.4 faces 6
+MASS M_AnnexSW nonmanifold 0 vol 762.7 faces 44
+MASS M_AnnexSW_Roof nonmanifold 0 vol 100.2 faces 11
+MASS M_PorchN nonmanifold 0 vol 212.0 faces 64
+MASS M_PorchN_Roof nonmanifold 0 vol 50.3 faces 11
+MASS M_PorchS nonmanifold 0 vol 56.2 faces 6
+MASS M_PorchS_Roof nonmanifold 0 vol 7.4 faces 11
+MASS M_LowSW nonmanifold 0 vol 125.6 faces 14
+MASS M_BayW nonmanifold 0 vol 48.6 faces 14
+COPLANAR 328 ('M_Nave', 'MAT_Limestone', 'M_Nave', 'MAT_StainedGlass') (1.1, 3.2, (-265.85, 657.3), 20.88, (-0.69, 0.73, -0.0))
+COPLANAR 108 ('M_TransGable_S', 'MAT_Limestone', 'M_TransGable_S', 'MAT_StainedGlass') (0.47, 0.33, (-266.28, 638.7), 21.4, (0.69, -0.73, 0.0))
+COPLANAR 54 ('M_TransGable_N', 'MAT_Limestone', 'M_TransGable_N', 'MAT_StainedGlass') (0.47, 0.03, (-258.5, 661.9), 32.19, (-0.69, 0.73, -0.0))
+COPLANAR 30 ('M_Chancel', 'MAT_Limestone', 'M_ChancelRoof', 'MAT_Limestone') (0.3, 0.8, (-276.57, 654.9), 24.29, (-0.69, 0.73, 0.0))
+COPLANAR 29 ('M_AnnexSW', 'MAT_Limestone', 'M_AnnexSW_Roof', 'MAT_Limestone') (0.3, 1.95, (-280.05, 655.4), 17.83, (-0.69, 0.73, 0.0))
+COPLANAR 27 ('M_WingN', 'MAT_Limestone', 'M_WingN', 'MAT_StainedGlass') (1.55, 0.35, (-266.73, 675.5), 17.4, (-0.69, 0.73, 0.0))
+COPLANAR 23 ('M_Chancel', 'MAT_Limestone', 'M_Chancel', 'MAT_StainedGlass') (0.3, 0.12, (-278.96, 654.9), 32.59, (-0.69, 0.73, 0.0))
+COPLANAR 23 ('M_WingW', 'MAT_Limestone', 'M_WingW_Roof', 'MAT_Limestone') (0.3, 6.4, (-270.8, 657.3), 17.74, (0.69, -0.73, 0.0))
+COPLANAR 23 ('M_PorchN', 'MAT_Limestone', 'M_PorchN_Roof', 'MAT_Limestone') (0.3, 4.9, (-237.05, 658.6), 16.29, (0.69, -0.73, 0.0))
+COPLANAR 17 ('M_WingN', 'MAT_Limestone', 'M_WingN_Roof', 'MAT_Limestone') (0.3, 5.1, (-267.6, 672.95), 17.59, (-0.73, -0.69, 0.0))
+COPLANAR 17 ('M_WingE', 'MAT_Limestone', 'M_WingE_Roof', 'MAT_Limestone') (0.3, 2.2, (-250.3, 659.33), 18.65, (0.73, 0.69, 0.0))
+COPLANAR 16 ('M_GableNE', 'MAT_Limestone', 'M_GableNE', 'MAT_StainedGlass') (0.59, 0.04, (-232.75, 645.91), 32.36, (0.73, 0.69, 0.0))
+COPLANAR 14 ('M_WingN_Roof', 'MAT_Limestone', 'M_WingE', 'MAT_Limestone') (0.85, 2.1, (-250.3, 672.8), 23.41, (0.73, 0.69, 0.0))
+COPLANAR 14 ('FIRST_BAPTIST_CHURCH_WINDOW_DETAIL', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.13, 2.0, (-252.4, 675.5), 19.8, (0.69, -0.73, 0.0))
+COPLANAR 10 ('FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_CopperRoof') (0.22, 0.9, (-255.3, 643.3), 33.62, (-0.69, 0.73, 0.0))
+COPLANAR 9 ('FIRST_BAPTIST_CHURCH_FACADE_SE', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.35, 0.9, (-255.3, 643.3), 32.15, (-0.69, 0.73, 0.0))
+COPLANAR 9 ('FIRST_BAPTIST_CHURCH_FACADE_NW', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.35, 0.9, (-255.3, 657.3), 32.15, (0.69, -0.73, 0.0))
+COPLANAR 8 ('M_WingN', 'MAT_Limestone', 'M_WingE', 'MAT_Limestone') (13.43, 5.8, (-258.95, 672.95), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 8 ('M_Transept', 'MAT_Limestone', 'M_Transept', 'MAT_StainedGlass') (0.22, 0.09, (-267.5, 652.38), 31.99, (-0.73, -0.69, 0.0))
+COPLANAR 8 ('FIRST_BAPTIST_CHURCH_FACADE_NW', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_WINDOW_DETAIL', 'MAT_Limestone') (0.05, 1.12, (-272.4, 675.68), 16.3, (-0.69, 0.73, 0.0))
+COPLANAR 7 ('M_GableNE', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_WINDOW_DETAIL', 'MAT_Limestone') (0.26, 0.2, (-232.75, 647.42), 38.07, (0.73, 0.69, -0.0))
+COPLANAR 6 ('M_TransGable_S', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.1, 5.6, (-263.77, 639.6), 26.9, (-0.69, 0.73, 0.0))
+COPLANAR 6 ('M_VestibuleSE', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.05, 0.15, (-250.35, 638.7), 17.68, (0.69, -0.73, 0.0))
+COPLANAR 6 ('M_TransGable_N', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.1, 5.6, (-263.77, 661.0), 26.9, (0.69, -0.73, 0.0))
+COPLANAR 6 ('M_Lantern', 'MAT_CopperRoof', 'M_Lantern', 'MAT_IronBlack') (0.22, 0.1, (-262.64, 651.77), 50.46, (-1.0, 0.03, -0.0))
+COPLANAR 6 ('M_AisleN', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_FACADE_NW', 'MAT_Limestone') (1.2, 0.9, (-245.1, 657.3), 17.74, (0.69, -0.73, 0.0))
+COPLANAR 6 ('M_PorchN', 'MAT_Limestone', 'M_PorchN', 'MAT_IronBlack') (0.95, 0.11, (-234.6, 660.34), 18.38, (0.73, 0.69, 0.0))
+COPLANAR 5 ('M_TransGable_S', 'MAT_StainedGlass', 'FIRST_BAPTIST_CHURCH_WINDOW_DETAIL', 'MAT_Limestone') (0.36, 0.19, (-261.15, 638.7), 31.83, (0.69, -0.73, 0.0))
+COPLANAR 5 ('M_AisleS', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_FACADE_SE', 'MAT_Limestone') (0.7, 0.9, (-242.1, 643.3), 17.49, (-0.69, 0.73, 0.0))
+COPLANAR 5 ('FIRST_BAPTIST_CHURCH_FACADE_NE', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.1, 0.32, (-230.3, 650.56), 20.12, (0.73, 0.69, 0.0))
+COPLANAR 4 ('M_Lantern', 'MAT_CopperRoof', 'FIRST_BAPTIST_CHURCH_SPIRE_DETAIL', 'MAT_Limestone') (0.04, 0.12, (-262.14, 652.0), 50.31, (-0.69, 0.73, -0.0))
+COPLANAR 4 ('M_WingN_Roof', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_WINDOW_DETAIL', 'MAT_Limestone') (1.65, 1.72, (-258.95, 672.95), 21.6, (0.0, 0.0, -1.0))
+COPLANAR 4 ('FIRST_BAPTIST_CHURCH_WINDOW_DETAIL', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_CopperRoof') (0.05, 2.16, (-252.4, 675.5), 21.68, (0.69, -0.73, 0.0))
+COPLANAR 3 ('M_GableNE', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.1, 7.0, (-233.65, 647.97), 26.9, (-0.73, -0.69, 0.0))
+COPLANAR 3 ('M_AisleN', 'MAT_Limestone', 'M_AisleN', 'MAT_StainedGlass') (0.13, 0.02, (-245.52, 658.6), 19.06, (-0.69, 0.73, 0.0))
+COPLANAR 3 ('M_PorchN_Roof', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.35, 4.9, (-237.05, 658.6), 19.85, (0.69, -0.73, -0.0))
+COPLANAR 3 ('M_PorchN', 'MAT_Limestone', 'M_PorchN', 'MAT_StainedGlass') (0.16, 0.45, (-239.5, 663.4), 15.29, (-0.73, -0.69, 0.0))
+COPLANAR 3 ('M_PorchS', 'MAT_Limestone', 'M_PorchS_Roof', 'MAT_Limestone') (0.15, 2.0, (-253.0, 638.7), 15.42, (-0.69, 0.73, 0.0))
+COPLANAR 3 ('FIRST_BAPTIST_CHURCH_FACADE_SE', 'MAT_SlateBrown', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.35, 2.2, (-238.3, 641.4), 20.45, (-0.69, 0.73, 0.0))
+COPLANAR 2 ('M_Nave', 'MAT_Limestone', 'M_Transept', 'MAT_Limestone') (23.23, 22.85, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 2 ('M_Nave', 'MAT_Limestone', 'M_NaveRoof', 'MAT_Limestone') (0.3, 11.82, (-233.65, 650.3), 23.49, (0.73, 0.69, 0.0))
+COPLANAR 2 ('M_Nave', 'MAT_StainedGlass', 'M_Nave', 'MAT_Limestone') (0.15, 3.2, (-253.06, 643.3), 25.23, (0.69, -0.73, 0.0))
+COPLANAR 2 ('M_NaveRoof', 'MAT_SlateBrown', 'M_ChancelRoof', 'MAT_SlateBrown') (5.07, 4.27, (-254.97, 653.35), 37.43, (-0.56, 0.59, 0.59))
+COPLANAR 2 ('M_Transept', 'MAT_Limestone', 'M_TransRoof', 'MAT_Limestone') (0.3, 8.94, (-261.9, 639.6), 23.49, (0.69, -0.73, 0.0))
+COPLANAR 2 ('M_Lantern', 'MAT_IronBlack', 'FIRST_BAPTIST_CHURCH_SPIRE_DETAIL', 'MAT_Limestone') (0.22, 0.1, (-263.35, 650.32), 49.72, (-0.73, -0.69, 0.0))
+COPLANAR 2 ('M_WingN_Roof', 'MAT_Limestone', 'M_WingE_Roof', 'MAT_Limestone') (0.3, 2.1, (-250.3, 672.8), 23.41, (0.73, 0.69, 0.0))
+COPLANAR 2 ('M_WingE', 'MAT_Limestone', 'M_WingE', 'MAT_StainedGlass') (1.7, 1.6, (-250.3, 663.97), 15.49, (0.73, 0.69, 0.0))
+COPLANAR 2 ('M_WingW_Roof', 'MAT_Limestone', 'M_WingW_Roof', 'MAT_StainedGlass') (0.92, 0.21, (-271.82, 675.5), 24.3, (-0.69, 0.73, 0.0))
+COPLANAR 2 ('M_PorchS_Roof', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_WINDOW_DETAIL', 'MAT_Limestone') (0.05, 0.3, (-253.0, 638.7), 17.68, (-0.69, 0.73, 0.0))
+COPLANAR 2 ('M_BayW', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_TRIM_DETAIL', 'MAT_Limestone') (0.05, 0.2, (-274.95, 663.8), 16.94, (0.69, -0.73, 0.0))
+COPLANAR 2 ('FIRST_BAPTIST_CHURCH_FACADE_SE', 'MAT_Limestone', 'FIRST_BAPTIST_CHURCH_FACADE_SE', 'MAT_SlateBrown') (0.23, 2.0, (-237.2, 641.4), 17.15, (-0.69, 0.73, 0.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_GableNE', 'MAT_Limestone') (10.16, 9.64, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_Chancel', 'MAT_Limestone') (8.41, 8.19, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_TransGable_S', 'MAT_Limestone') (8.36, 8.74, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_TransGable_N', 'MAT_Limestone') (8.36, 8.74, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_Stack', 'MAT_Limestone') (4.33, 4.29, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_AisleS', 'MAT_Limestone') (12.67, 12.08, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_AisleN', 'MAT_Limestone') (15.59, 17.14, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_VestibuleSE', 'MAT_Limestone') (7.47, 7.52, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COPLANAR 1 ('M_Nave', 'MAT_Limestone', 'M_LeanToSW', 'MAT_Limestone') (5.83, 6.04, (-254.98, 650.3), 13.29, (0.0, 0.0, -1.0))
+COV model 1447 lidar 1499 only_lidar 45
+LIDARONLY 32 multi-return(tree) ring
+LIDARONLY 7 solid>4m ring
+LIDARONLY 4 low<4m ring
+LIDARONLY 1 high>14m(crown) ring
+LIDARONLY 1 nopoints(dsm only) ring
+LO low<4m False -271.8 681.1 19.21 16.13 3.08 4 0.84 None
+LO low<4m False -271.0 679.0 18.85 16.25 2.6 11 0.72 None
+LO low<4m False -232.5 641.1 18.58 15.1 3.48 10 0.21 None
+LO solid>4m False -231.8 641.9 20.17 15.11 5.06 10 0.55 None
+LO low<4m False -230.5 643.3 17.81 15.08 2.73 5 0.19 None
+LO solid>4m False -233.2 639.0 19.65 14.96 4.69 11 0.53 None
+LO solid>4m False -232.4 636.9 21.0 14.93 6.07 2 0.73 None
+LO solid>4m False -231.7 637.6 23.08 14.98 8.1 8 1.06 None
+LO solid>4m False -226.9 642.7 19.77 15.02 4.75 5 0.4 None
+LO solid>4m False -231.7 636.2 21.68 14.97 6.71 1 0.0 None
+LO solid>4m False -231.0 636.9 23.51 14.99 8.52 7 0.57 None
+COLLIDER_SOURCES 39 ['FIRST_BAPTIST_CHURCH_FACADE_NE', 'FIRST_BAPTIST_CHURCH_FACADE_NW', 'FIRST_BAPTIST_CHURCH_FACADE_SE', 'FIRST_BAPTIST_CHURCH_ROOFS', 'M_AisleN', 'M_AisleS', 'M_AnnexSW', 'M_AnnexSW_Roof', 'M_BayW', 'M_Chancel', 'M_ChancelRoof', 'M_Chimney_E', 'M_Chimney_W', 'M_GableNE', 'M_Lantern', 'M_LeanToSW', 'M_LowSW', 'M_Nave', 'M_NaveRoof', 'M_PorchN', 'M_PorchNE', 'M_PorchN_Roof', 'M_PorchS', 'M_PorchS_Roof', 'M_Spire', 'M_Stack', 'M_TransGable_N', 'M_TransGable_S', 'M_TransRoof', 'M_Transept', 'M_VestibuleSE', 'M_WingCentre', 'M_WingCore', 'M_WingE', 'M_WingE_Roof', 'M_WingN', 'M_WingN_Roof', 'M_WingW', 'M_WingW_Roof']
+PROXIES {"SHADOW_FIRST_BAPTIST_CHURCH": {"smallObjects": "drop", "tris": 482}, "COLLIDER_FIRST_BAPTIST_CHURCH": {"smallObjects": "upper decimated", "walkZoneTris": 4867, "upperTris": 10475, "walkZoneM": 4.5, "tris": 15342}}
+WALK main_portal_axis
+  P -218.0 650.37 terr None coll None floor None dz None overhead None
+  P -218.13 650.37 terr None coll None floor None dz None overhead None
+  P -218.26 650.37 terr None coll None floor None dz None overhead None
+  P -218.39 650.37 terr None coll None floor None dz None overhead None
+  P -218.52 650.37 terr None coll None floor None dz None overhead None
+  P -218.65 650.37 terr None coll None floor None dz None overhead None
+  P -218.78 650.37 terr None coll None floor None dz None overhead None
+  P -218.9 650.37 terr None coll None floor None dz None overhead None
+  P -219.03 650.37 terr None coll None floor None dz None overhead None
+  P -219.16 650.37 terr None coll None floor None dz None overhead None
+  P -219.29 650.37 terr None coll None floor None dz None overhead None
+  P -219.42 650.37 terr None coll None floor None dz None overhead None
+  P -219.55 650.37 terr None coll None floor None dz None overhead None
+  P -219.68 650.37 terr None coll None floor None dz None overhead None
+  P -219.81 650.37 terr None coll None floor None dz None overhead None
+  P -219.94 650.37 terr None coll None floor None dz None overhead None
+  P -220.07 650.37 terr None coll None floor None dz None overhead None
+  P -220.2 650.37 terr None coll None floor None dz None overhead None
+  P -220.32 650.37 terr None coll None floor None dz None overhead None
+  P -220.45 650.37 terr None coll None floor None dz None overhead None
+  P -220.58 650.37 terr 14.754 coll None floor 14.754 dz None overhead None
+  P -220.71 650.37 terr 14.764 coll None floor 14.764 dz 0.01 overhead None
+  P -220.84 650.37 terr 14.774 coll None floor 14.774 dz 0.01 overhead None
+  P -220.97 650.37 terr 14.784 coll None floor 14.784 dz 0.01 overhead None
+  P -221.1 650.37 terr 14.791 coll None floor 14.791 dz 0.007 overhead None
+  P -221.23 650.37 terr 14.797 coll None floor 14.797 dz 0.006 overhead None
+  P -221.36 650.37 terr 14.802 coll None floor 14.802 dz 0.006 overhead None
+  P -221.49 650.37 terr 14.808 coll None floor 14.808 dz 0.006 overhead None
+  P -221.62 650.37 terr 14.813 coll None floor 14.813 dz 0.006 overhead None
+  P -221.75 650.37 terr 14.819 coll None floor 14.819 dz 0.006 overhead None
+  P -221.88 650.37 terr 14.824 coll None floor 14.824 dz 0.006 overhead None
+  P -222.0 650.37 terr 14.829 coll None floor 14.829 dz 0.004 overhead None
+  P -222.13 650.37 terr 14.833 coll None floor 14.833 dz 0.004 overhead None
+  P -222.26 650.37 terr 14.836 coll None floor 14.836 dz 0.004 overhead None
+  P -222.39 650.37 terr 14.84 coll None floor 14.84 dz 0.004 overhead None
+  P -222.52 650.37 terr 14.844 coll None floor 14.844 dz 0.004 overhead None
+  P -222.65 650.37 terr 14.848 coll None floor 14.848 dz 0.004 overhead None
+  P -222.78 650.37 terr 14.851 coll None floor 14.851 dz 0.004 overhead None
+  P -222.91 650.37 terr 14.855 coll None floor 14.855 dz 0.004 overhead None
+  P -223.04 650.37 terr 14.859 coll None floor 14.859 dz 0.004 overhead None
+  P -223.17 650.37 terr 14.863 coll None floor 14.863 dz 0.004 overhead None
+  P -223.3 650.37 terr 14.866 coll None floor 14.866 dz 0.004 overhead None
+  P -223.43 650.37 terr 14.87 coll None floor 14.87 dz 0.004 overhead None
+  P -223.55 650.37 terr 14.875 coll None floor 14.875 dz 0.005 overhead None
+  P -223.68 650.37 terr 14.88 coll None floor 14.88 dz 0.005 overhead None
+  P -223.81 650.37 terr 14.885 coll None floor 14.885 dz 0.005 overhead None
+  P -223.94 650.37 terr 14.89 coll None floor 14.89 dz 0.006 overhead None
+  P -224.07 650.37 terr 14.896 coll None floor 14.896 dz 0.006 overhead None
+  P -224.2 650.37 terr 14.901 coll None floor 14.901 dz 0.006 overhead None
+  P -224.33 650.37 terr 14.907 coll None floor 14.907 dz 0.006 overhead None
+  P -224.46 650.37 terr 14.913 coll None floor 14.913 dz 0.006 overhead None
+  P -224.59 650.37 terr 14.918 coll None floor 14.918 dz 0.006 overhead None
+  P -224.72 650.37 terr 14.924 coll None floor 14.924 dz 0.006 overhead None
+  P -224.85 650.37 terr 14.929 coll None floor 14.929 dz 0.006 overhead None
+  P -224.97 650.37 terr 14.935 coll None floor 14.935 dz 0.006 overhead None
+  P -225.1 650.37 terr 14.94 coll None floor 14.94 dz 0.006 overhead None
+  P -225.23 650.37 terr 14.945 coll None floor 14.945 dz 0.005 overhead None
+  P -225.36 650.37 terr 14.95 coll None floor 14.95 dz 0.005 overhead None
+  P -225.49 650.37 terr 14.955 coll None floor 14.955 dz 0.005 overhead None
+  P -225.62 650.37 terr 14.959 coll None floor 14.959 dz 0.005 overhead None
+  P -225.75 650.37 terr 14.964 coll None floor 14.964 dz 0.005 overhead None
+  P -225.88 650.37 terr 14.969 coll None floor 14.969 dz 0.005 overhead None
+  P -226.01 650.37 terr 14.973 coll None floor 14.973 dz 0.005 overhead None
+  P -226.14 650.37 terr 14.978 coll None floor 14.978 dz 0.005 overhead None
+  P -226.27 650.37 terr 14.982 coll None floor 14.982 dz 0.005 overhead None
+  P -226.4 650.37 terr 14.988 coll None floor 14.988 dz 0.005 overhead None
+  P -226.53 650.37 terr 14.993 coll None floor 14.993 dz 0.006 overhead None
+  P -226.65 650.37 terr 14.999 coll None floor 14.999 dz 0.006 overhead None
+  P -226.78 650.37 terr 15.004 coll None floor 15.004 dz 0.006 overhead None
+  P -226.91 650.37 terr 15.01 coll None floor 15.01 dz 0.006 overhead None
+  P -227.04 650.37 terr 15.015 coll None floor 15.015 dz 0.006 overhead None
+  P -227.17 650.37 terr 15.021 coll None floor 15.021 dz 0.006 overhead None
+  P -227.3 650.37 terr 15.027 coll None floor 15.027 dz 0.006 overhead None
+  P -227.43 650.37 terr 15.032 coll None floor 15.032 dz 0.006 overhead None
+  P -227.56 650.37 terr 15.038 coll None floor 15.038 dz 0.006 overhead None
+  P -227.69 650.37 terr 15.043 coll None floor 15.043 dz 0.006 overhead None
+  P -227.82 650.37 terr 15.048 coll None floor 15.048 dz 0.005 overhead None
+  P -227.95 650.37 terr 15.053 coll None floor 15.053 dz 0.005 overhead None
+  P -228.07 650.37 terr 15.059 coll None floor 15.059 dz 0.006 overhead None
+  P -228.2 650.37 terr 15.064 coll None floor 15.064 dz 0.006 overhead None
+  P -228.33 650.37 terr 15.07 coll None floor 15.07 dz 0.006 overhead None
+  P -228.46 650.37 terr 15.075 coll None floor 15.075 dz 0.006 overhead None
+  P -228.59 650.37 terr 15.081 coll None floor 15.081 dz 0.006 overhead None
+  P -228.72 650.37 terr 15.086 coll 15.225 floor 15.225 dz 0.144 overhead None
+  P -228.85 650.37 terr 15.092 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -228.98 650.37 terr 15.098 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -229.11 650.37 terr 15.103 coll 15.39 floor 15.39 dz 0.165 overhead None
+  P -229.24 650.37 terr 15.114 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -229.37 650.37 terr 15.151 coll 15.555 floor 15.555 dz 0.165 overhead None
+  P -229.5 650.37 terr 15.196 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -229.62 650.37 terr 15.241 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -229.75 650.37 terr 15.286 coll 15.72 floor 15.72 dz 0.165 overhead None
+  P -229.88 650.37 terr 15.331 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -230.01 650.37 terr 15.376 coll 15.885 floor 15.885 dz 0.165 overhead None
+  P -230.14 650.37 terr 15.421 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -230.27 650.37 terr 15.467 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -230.4 650.37 terr 15.512 coll 16.05 floor 16.05 dz 0.165 overhead None
+  P -230.53 650.37 terr 15.557 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.66 650.37 terr 15.603 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.79 650.37 terr 15.64 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.92 650.37 terr 15.677 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.05 650.37 terr 15.715 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.18 650.37 terr 15.753 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.3 650.37 terr 15.791 coll 13.29 floor 15.791 dz -0.259 overhead None
+  P -231.43 650.37 terr 15.828 coll 13.29 floor 15.828 dz 0.038 overhead None
+  P -231.56 650.37 terr 15.866 coll 13.29 floor 15.866 dz 0.038 overhead None
+  P -231.69 650.37 terr 15.904 coll 13.29 floor 15.904 dz 0.038 overhead None
+  P -231.82 650.37 terr 15.942 coll 13.29 floor 15.942 dz 0.038 overhead None
+  P -231.95 650.37 terr 15.98 coll 13.29 floor 15.98 dz 0.038 overhead None
+  P -232.08 650.37 terr 16.008 coll 13.29 floor 16.008 dz 0.028 overhead None
+  P -232.21 650.37 terr 16.002 coll 13.29 floor 16.002 dz -0.007 overhead None
+  P -232.34 650.37 terr 15.993 coll 13.29 floor 15.993 dz -0.008 overhead None
+  P -232.47 650.37 terr 15.985 coll 13.29 floor 15.985 dz -0.008 overhead None
+  P -232.6 650.37 terr 15.977 coll 13.29 floor 15.977 dz -0.008 overhead None
+  P -232.72 650.37 terr 15.969 coll 13.29 floor 15.969 dz -0.008 overhead None
+  P -232.85 650.37 terr 15.961 coll 13.29 floor 15.961 dz -0.008 overhead None
+  P -232.98 650.37 terr 15.953 coll 13.29 floor 15.953 dz -0.008 overhead None
+  P -233.11 650.37 terr 15.944 coll 13.29 floor 15.944 dz -0.008 overhead None
+  P -233.24 650.37 terr 15.936 coll 13.29 floor 15.936 dz -0.008 overhead None
+  P -233.37 650.37 terr 15.928 coll 13.29 floor 15.928 dz -0.008 overhead None
+  P -233.5 650.37 terr 15.918 coll 13.29 floor 15.918 dz -0.01 overhead None
+WALKMAX main_portal_axis 0.259 (-231.3, 650.37, -0.259)
+WALK main_portal_off1
+  P -218.0 651.4 terr None coll None floor None dz None overhead None
+  P -218.13 651.4 terr None coll None floor None dz None overhead None
+  P -218.25 651.4 terr None coll None floor None dz None overhead None
+  P -218.38 651.4 terr None coll None floor None dz None overhead None
+  P -218.51 651.4 terr None coll None floor None dz None overhead None
+  P -218.63 651.4 terr None coll None floor None dz None overhead None
+  P -218.76 651.4 terr None coll None floor None dz None overhead None
+  P -218.89 651.4 terr None coll None floor None dz None overhead None
+  P -219.01 651.4 terr None coll None floor None dz None overhead None
+  P -219.14 651.4 terr None coll None floor None dz None overhead None
+  P -219.27 651.4 terr None coll None floor None dz None overhead None
+  P -219.39 651.4 terr None coll None floor None dz None overhead None
+  P -219.52 651.4 terr None coll None floor None dz None overhead None
+  P -219.65 651.4 terr None coll None floor None dz None overhead None
+  P -219.77 651.4 terr None coll None floor None dz None overhead None
+  P -219.9 651.4 terr None coll None floor None dz None overhead None
+  P -220.03 651.4 terr None coll None floor None dz None overhead None
+  P -220.15 651.4 terr None coll None floor None dz None overhead None
+  P -220.28 651.4 terr None coll None floor None dz None overhead None
+  P -220.41 651.4 terr None coll None floor None dz None overhead None
+  P -220.53 651.4 terr None coll None floor None dz None overhead None
+  P -220.66 651.4 terr None coll None floor None dz None overhead None
+  P -220.79 651.4 terr None coll None floor None dz None overhead None
+  P -220.91 651.4 terr None coll None floor None dz None overhead None
+  P -221.04 651.4 terr None coll None floor None dz None overhead None
+  P -221.17 651.4 terr None coll None floor None dz None overhead None
+  P -221.29 651.4 terr None coll None floor None dz None overhead None
+  P -221.42 651.4 terr None coll None floor None dz None overhead None
+  P -221.55 651.4 terr None coll None floor None dz None overhead None
+  P -221.67 651.4 terr 14.828 coll None floor 14.828 dz None overhead None
+  P -221.8 651.4 terr 14.833 coll None floor 14.833 dz 0.005 overhead None
+  P -221.93 651.4 terr 14.838 coll None floor 14.838 dz 0.005 overhead None
+  P -222.05 651.4 terr 14.842 coll None floor 14.842 dz 0.005 overhead None
+  P -222.18 651.4 terr 14.847 coll None floor 14.847 dz 0.005 overhead None
+  P -222.31 651.4 terr 14.851 coll None floor 14.851 dz 0.005 overhead None
+  P -222.43 651.4 terr 14.856 coll None floor 14.856 dz 0.005 overhead None
+  P -222.56 651.4 terr 14.86 coll None floor 14.86 dz 0.005 overhead None
+  P -222.69 651.4 terr 14.865 coll None floor 14.865 dz 0.005 overhead None
+  P -222.81 651.4 terr 14.869 coll None floor 14.869 dz 0.004 overhead None
+  P -222.94 651.4 terr 14.873 coll None floor 14.873 dz 0.004 overhead None
+  P -223.07 651.4 terr 14.877 coll None floor 14.877 dz 0.004 overhead None
+  P -223.19 651.4 terr 14.881 coll None floor 14.881 dz 0.005 overhead None
+  P -223.32 651.4 terr 14.886 coll None floor 14.886 dz 0.004 overhead None
+  P -223.45 651.4 terr 14.89 coll None floor 14.89 dz 0.005 overhead None
+  P -223.57 651.4 terr 14.895 coll None floor 14.895 dz 0.004 overhead None
+  P -223.7 651.4 terr 14.899 coll None floor 14.899 dz 0.004 overhead None
+  P -223.83 651.4 terr 14.904 coll None floor 14.904 dz 0.005 overhead None
+  P -223.95 651.4 terr 14.908 coll None floor 14.908 dz 0.005 overhead None
+  P -224.08 651.4 terr 14.913 coll None floor 14.913 dz 0.004 overhead None
+  P -224.21 651.4 terr 14.917 coll None floor 14.917 dz 0.004 overhead None
+  P -224.33 651.4 terr 14.921 coll None floor 14.921 dz 0.004 overhead None
+  P -224.46 651.4 terr 14.924 coll None floor 14.924 dz 0.004 overhead None
+  P -224.59 651.4 terr 14.929 coll None floor 14.929 dz 0.004 overhead None
+  P -224.71 651.4 terr 14.933 coll None floor 14.933 dz 0.004 overhead None
+  P -224.84 651.4 terr 14.938 coll None floor 14.938 dz 0.004 overhead None
+  P -224.97 651.4 terr 14.942 coll None floor 14.942 dz 0.004 overhead None
+  P -225.09 651.4 terr 14.946 coll None floor 14.946 dz 0.004 overhead None
+  P -225.22 651.4 terr 14.951 coll None floor 14.951 dz 0.004 overhead None
+  P -225.35 651.4 terr 14.955 coll None floor 14.955 dz 0.004 overhead None
+  P -225.47 651.4 terr 14.96 coll None floor 14.96 dz 0.004 overhead None
+  P -225.6 651.4 terr 14.965 coll None floor 14.965 dz 0.005 overhead None
+  P -225.73 651.4 terr 14.97 coll None floor 14.97 dz 0.005 overhead None
+  P -225.85 651.4 terr 14.975 coll None floor 14.975 dz 0.005 overhead None
+  P -225.98 651.4 terr 14.98 coll None floor 14.98 dz 0.005 overhead None
+  P -226.11 651.4 terr 14.985 coll None floor 14.985 dz 0.005 overhead None
+  P -226.23 651.4 terr 14.989 coll None floor 14.989 dz 0.005 overhead None
+  P -226.36 651.4 terr 14.994 coll None floor 14.994 dz 0.004 overhead None
+  P -226.49 651.4 terr 14.998 coll None floor 14.998 dz 0.005 overhead None
+  P -226.61 651.4 terr 15.003 coll None floor 15.003 dz 0.004 overhead None
+  P -226.74 651.4 terr 15.007 coll None floor 15.007 dz 0.004 overhead None
+  P -226.87 651.4 terr 15.012 coll None floor 15.012 dz 0.005 overhead None
+  P -226.99 651.4 terr 15.016 coll None floor 15.016 dz 0.004 overhead None
+  P -227.12 651.4 terr 15.021 coll None floor 15.021 dz 0.005 overhead None
+  P -227.25 651.4 terr 15.025 coll None floor 15.025 dz 0.005 overhead None
+  P -227.37 651.4 terr 15.03 coll None floor 15.03 dz 0.005 overhead None
+  P -227.5 651.4 terr 15.034 coll None floor 15.034 dz 0.005 overhead None
+  P -227.63 651.4 terr 15.039 coll None floor 15.039 dz 0.004 overhead None
+  P -227.75 651.4 terr 15.043 coll None floor 15.043 dz 0.004 overhead None
+  P -227.88 651.4 terr 15.048 coll None floor 15.048 dz 0.005 overhead None
+  P -228.01 651.4 terr 15.052 coll None floor 15.052 dz 0.004 overhead None
+  P -228.13 651.4 terr 15.057 coll None floor 15.057 dz 0.005 overhead None
+  P -228.26 651.4 terr 15.061 coll None floor 15.061 dz 0.005 overhead None
+  P -228.39 651.4 terr 15.068 coll None floor 15.068 dz 0.006 overhead None
+  P -228.51 651.4 terr 15.075 coll None floor 15.075 dz 0.007 overhead None
+  P -228.64 651.4 terr 15.082 coll None floor 15.082 dz 0.007 overhead None
+  P -228.77 651.4 terr 15.089 coll 15.225 floor 15.225 dz 0.143 overhead None
+  P -228.89 651.4 terr 15.104 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -229.02 651.4 terr 15.125 coll 15.39 floor 15.39 dz 0.165 overhead None
+  P -229.15 651.4 terr 15.145 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -229.27 651.4 terr 15.165 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -229.4 651.4 terr 15.186 coll 15.555 floor 15.555 dz 0.165 overhead None
+  P -229.53 651.4 terr 15.206 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -229.65 651.4 terr 15.226 coll 15.72 floor 15.72 dz 0.165 overhead None
+  P -229.78 651.4 terr 15.265 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -229.91 651.4 terr 15.309 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -230.03 651.4 terr 15.353 coll 15.885 floor 15.885 dz 0.165 overhead None
+  P -230.16 651.4 terr 15.398 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -230.29 651.4 terr 15.443 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -230.41 651.4 terr 15.497 coll 16.05 floor 16.05 dz 0.165 overhead None
+  P -230.54 651.4 terr 15.551 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.67 651.4 terr 15.604 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.79 651.4 terr 15.658 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.92 651.4 terr 15.712 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.05 651.4 terr 15.766 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.17 651.4 terr 15.798 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.3 651.4 terr 15.827 coll 13.29 floor 15.827 dz -0.223 overhead None
+  P -231.43 651.4 terr 15.856 coll 13.29 floor 15.856 dz 0.029 overhead None
+  P -231.55 651.4 terr 15.885 coll 13.29 floor 15.885 dz 0.029 overhead None
+  P -231.68 651.4 terr 15.914 coll 13.29 floor 15.914 dz 0.029 overhead None
+  P -231.81 651.4 terr 15.929 coll 13.29 floor 15.929 dz 0.015 overhead None
+  P -231.93 651.4 terr 15.936 coll 13.29 floor 15.936 dz 0.007 overhead None
+  P -232.06 651.4 terr 15.943 coll 13.29 floor 15.943 dz 0.007 overhead None
+  P -232.19 651.4 terr 15.95 coll 13.29 floor 15.95 dz 0.007 overhead None
+  P -232.31 651.4 terr 15.958 coll 13.29 floor 15.958 dz 0.007 overhead None
+  P -232.44 651.4 terr 15.965 coll 13.29 floor 15.965 dz 0.007 overhead None
+  P -232.57 651.4 terr 15.963 coll 13.29 floor 15.963 dz -0.002 overhead None
+  P -232.69 651.4 terr 15.961 coll 13.29 floor 15.961 dz -0.002 overhead None
+  P -232.82 651.4 terr 15.959 coll 13.29 floor 15.959 dz -0.002 overhead None
+  P -232.95 651.4 terr 15.957 coll 13.29 floor 15.957 dz -0.002 overhead None
+  P -233.07 651.4 terr 15.955 coll 13.29 floor 15.955 dz -0.002 overhead None
+  P -233.2 651.4 terr 15.951 coll 13.29 floor 15.951 dz -0.004 overhead None
+WALKMAX main_portal_off1 0.223 (-231.3, 651.4, -0.223)
+WALK main_portal_off-1
+  P -218.0 649.3 terr None coll None floor None dz None overhead None
+  P -218.13 649.3 terr None coll None floor None dz None overhead None
+  P -218.25 649.3 terr None coll None floor None dz None overhead None
+  P -218.38 649.3 terr None coll None floor None dz None overhead None
+  P -218.51 649.3 terr None coll None floor None dz None overhead None
+  P -218.63 649.3 terr None coll None floor None dz None overhead None
+  P -218.76 649.3 terr None coll None floor None dz None overhead None
+  P -218.89 649.3 terr None coll None floor None dz None overhead None
+  P -219.01 649.3 terr None coll None floor None dz None overhead None
+  P -219.14 649.3 terr None coll None floor None dz None overhead None
+  P -219.27 649.3 terr None coll None floor None dz None overhead None
+  P -219.39 649.3 terr 14.41 coll None floor 14.41 dz None overhead None
+  P -219.52 649.3 terr 14.443 coll None floor 14.443 dz 0.033 overhead None
+  P -219.65 649.3 terr 14.476 coll None floor 14.476 dz 0.033 overhead None
+  P -219.77 649.3 terr 14.508 coll None floor 14.508 dz 0.033 overhead None
+  P -219.9 649.3 terr 14.541 coll None floor 14.541 dz 0.033 overhead None
+  P -220.03 649.3 terr 14.574 coll None floor 14.574 dz 0.033 overhead None
+  P -220.15 649.3 terr 14.607 coll None floor 14.607 dz 0.033 overhead None
+  P -220.28 649.3 terr 14.64 coll None floor 14.64 dz 0.033 overhead None
+  P -220.41 649.3 terr 14.673 coll None floor 14.673 dz 0.033 overhead None
+  P -220.53 649.3 terr 14.706 coll None floor 14.706 dz 0.033 overhead None
+  P -220.66 649.3 terr 14.736 coll None floor 14.736 dz 0.03 overhead None
+  P -220.79 649.3 terr 14.746 coll None floor 14.746 dz 0.01 overhead None
+  P -220.91 649.3 terr 14.752 coll None floor 14.752 dz 0.007 overhead None
+  P -221.04 649.3 terr 14.759 coll None floor 14.759 dz 0.006 overhead None
+  P -221.17 649.3 terr 14.765 coll None floor 14.765 dz 0.006 overhead None
+  P -221.29 649.3 terr 14.772 coll None floor 14.772 dz 0.006 overhead None
+  P -221.42 649.3 terr 14.778 coll None floor 14.778 dz 0.006 overhead None
+  P -221.55 649.3 terr 14.784 coll None floor 14.784 dz 0.006 overhead None
+  P -221.67 649.3 terr 14.791 coll None floor 14.791 dz 0.006 overhead None
+  P -221.8 649.3 terr 14.797 coll None floor 14.797 dz 0.006 overhead None
+  P -221.93 649.3 terr 14.803 coll None floor 14.803 dz 0.006 overhead None
+  P -222.05 649.3 terr 14.809 coll None floor 14.809 dz 0.006 overhead None
+  P -222.18 649.3 terr 14.813 coll None floor 14.813 dz 0.004 overhead None
+  P -222.31 649.3 terr 14.817 coll None floor 14.817 dz 0.004 overhead None
+  P -222.43 649.3 terr 14.821 coll None floor 14.821 dz 0.005 overhead None
+  P -222.56 649.3 terr 14.826 coll None floor 14.826 dz 0.005 overhead None
+  P -222.69 649.3 terr 14.83 coll None floor 14.83 dz 0.004 overhead None
+  P -222.81 649.3 terr 14.835 coll None floor 14.835 dz 0.005 overhead None
+  P -222.94 649.3 terr 14.839 coll None floor 14.839 dz 0.004 overhead None
+  P -223.07 649.3 terr 14.844 coll None floor 14.844 dz 0.005 overhead None
+  P -223.19 649.3 terr 14.848 coll None floor 14.848 dz 0.005 overhead None
+  P -223.32 649.3 terr 14.853 coll None floor 14.853 dz 0.004 overhead None
+  P -223.45 649.3 terr 14.857 coll None floor 14.857 dz 0.005 overhead None
+  P -223.57 649.3 terr 14.862 coll None floor 14.862 dz 0.004 overhead None
+  P -223.7 649.3 terr 14.866 coll None floor 14.866 dz 0.004 overhead None
+  P -223.83 649.3 terr 14.871 coll None floor 14.871 dz 0.005 overhead None
+  P -223.95 649.3 terr 14.875 coll None floor 14.875 dz 0.004 overhead None
+  P -224.08 649.3 terr 14.88 coll None floor 14.88 dz 0.005 overhead None
+  P -224.21 649.3 terr 14.884 coll None floor 14.884 dz 0.004 overhead None
+  P -224.33 649.3 terr 14.889 coll None floor 14.889 dz 0.004 overhead None
+  P -224.46 649.3 terr 14.893 coll None floor 14.893 dz 0.005 overhead None
+  P -224.59 649.3 terr 14.898 coll None floor 14.898 dz 0.004 overhead None
+  P -224.71 649.3 terr 14.902 coll None floor 14.902 dz 0.004 overhead None
+  P -224.84 649.3 terr 14.907 coll None floor 14.907 dz 0.005 overhead None
+  P -224.97 649.3 terr 14.913 coll None floor 14.913 dz 0.005 overhead None
+  P -225.09 649.3 terr 14.918 coll None floor 14.918 dz 0.005 overhead None
+  P -225.22 649.3 terr 14.924 coll None floor 14.924 dz 0.005 overhead None
+  P -225.35 649.3 terr 14.929 coll None floor 14.929 dz 0.005 overhead None
+  P -225.47 649.3 terr 14.934 coll None floor 14.934 dz 0.005 overhead None
+  P -225.6 649.3 terr 14.94 coll None floor 14.94 dz 0.005 overhead None
+  P -225.73 649.3 terr 14.945 coll None floor 14.945 dz 0.005 overhead None
+  P -225.85 649.3 terr 14.951 coll None floor 14.951 dz 0.005 overhead None
+  P -225.98 649.3 terr 14.956 coll None floor 14.956 dz 0.005 overhead None
+  P -226.11 649.3 terr 14.962 coll None floor 14.962 dz 0.005 overhead None
+  P -226.23 649.3 terr 14.967 coll None floor 14.967 dz 0.005 overhead None
+  P -226.36 649.3 terr 14.972 coll None floor 14.972 dz 0.005 overhead None
+  P -226.49 649.3 terr 14.978 coll None floor 14.978 dz 0.005 overhead None
+  P -226.61 649.3 terr 14.983 coll None floor 14.983 dz 0.005 overhead None
+  P -226.74 649.3 terr 14.989 coll None floor 14.989 dz 0.005 overhead None
+  P -226.87 649.3 terr 14.994 coll None floor 14.994 dz 0.005 overhead None
+  P -226.99 649.3 terr 14.999 coll None floor 14.999 dz 0.005 overhead None
+  P -227.12 649.3 terr 15.005 coll None floor 15.005 dz 0.005 overhead None
+  P -227.25 649.3 terr 15.01 coll None floor 15.01 dz 0.005 overhead None
+  P -227.37 649.3 terr 15.016 coll None floor 15.016 dz 0.005 overhead None
+  P -227.5 649.3 terr 15.021 coll None floor 15.021 dz 0.005 overhead None
+  P -227.63 649.3 terr 15.026 coll None floor 15.026 dz 0.005 overhead None
+  P -227.75 649.3 terr 15.03 coll None floor 15.03 dz 0.004 overhead None
+  P -227.88 649.3 terr 15.035 coll None floor 15.035 dz 0.005 overhead None
+  P -228.01 649.3 terr 15.039 coll None floor 15.039 dz 0.005 overhead None
+  P -228.13 649.3 terr 15.045 coll None floor 15.045 dz 0.006 overhead None
+  P -228.26 649.3 terr 15.051 coll None floor 15.051 dz 0.006 overhead None
+  P -228.39 649.3 terr 15.057 coll None floor 15.057 dz 0.006 overhead None
+  P -228.51 649.3 terr 15.064 coll None floor 15.064 dz 0.006 overhead None
+  P -228.64 649.3 terr 15.07 coll None floor 15.07 dz 0.006 overhead None
+  P -228.77 649.3 terr 15.076 coll 15.225 floor 15.225 dz 0.155 overhead None
+  P -228.89 649.3 terr 15.082 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -229.02 649.3 terr 15.1 coll 15.39 floor 15.39 dz 0.165 overhead None
+  P -229.15 649.3 terr 15.12 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -229.27 649.3 terr 15.14 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -229.4 649.3 terr 15.16 coll 15.555 floor 15.555 dz 0.165 overhead None
+  P -229.53 649.3 terr 15.182 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -229.65 649.3 terr 15.22 coll 15.72 floor 15.72 dz 0.165 overhead None
+  P -229.78 649.3 terr 15.259 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -229.91 649.3 terr 15.297 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -230.03 649.3 terr 15.335 coll 15.885 floor 15.885 dz 0.165 overhead None
+  P -230.16 649.3 terr 15.374 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -230.29 649.3 terr 15.412 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -230.41 649.3 terr 15.461 coll 16.05 floor 16.05 dz 0.165 overhead None
+  P -230.54 649.3 terr 15.512 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.67 649.3 terr 15.562 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.79 649.3 terr 15.612 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -230.92 649.3 terr 15.662 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.05 649.3 terr 15.699 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.17 649.3 terr 15.727 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -231.3 649.3 terr 15.756 coll 13.29 floor 15.756 dz -0.294 overhead None
+  P -231.43 649.3 terr 15.784 coll 13.29 floor 15.784 dz 0.028 overhead None
+  P -231.55 649.3 terr 15.813 coll 13.29 floor 15.813 dz 0.028 overhead None
+  P -231.68 649.3 terr 15.84 coll 13.29 floor 15.84 dz 0.028 overhead None
+  P -231.81 649.3 terr 15.851 coll 13.29 floor 15.851 dz 0.011 overhead None
+  P -231.93 649.3 terr 15.862 coll 13.29 floor 15.862 dz 0.011 overhead None
+  P -232.06 649.3 terr 15.873 coll 13.29 floor 15.873 dz 0.011 overhead None
+  P -232.19 649.3 terr 15.885 coll 13.29 floor 15.885 dz 0.011 overhead None
+  P -232.31 649.3 terr 15.896 coll 13.29 floor 15.896 dz 0.011 overhead None
+  P -232.44 649.3 terr 15.905 coll 13.29 floor 15.905 dz 0.01 overhead None
+  P -232.57 649.3 terr 15.909 coll 13.29 floor 15.909 dz 0.004 overhead None
+  P -232.69 649.3 terr 15.913 coll 13.29 floor 15.913 dz 0.004 overhead None
+  P -232.82 649.3 terr 15.917 coll 13.29 floor 15.917 dz 0.004 overhead None
+  P -232.95 649.3 terr 15.922 coll 13.29 floor 15.922 dz 0.004 overhead None
+  P -233.07 649.3 terr 15.923 coll 13.29 floor 15.923 dz 0.002 overhead None
+  P -233.2 649.3 terr 15.913 coll 13.29 floor 15.913 dz -0.011 overhead None
+WALKMAX main_portal_off-1 0.294 (-231.3, 649.3, -0.294)
+WALK nw_porch_bayard
+  P -237.07 672.0 terr None coll None floor None dz None overhead None
+  P -237.07 671.91 terr None coll None floor None dz None overhead None
+  P -237.07 671.83 terr None coll None floor None dz None overhead None
+  P -237.07 671.74 terr None coll None floor None dz None overhead None
+  P -237.07 671.65 terr None coll None floor None dz None overhead None
+  P -237.07 671.56 terr None coll None floor None dz None overhead None
+  P -237.07 671.48 terr None coll None floor None dz None overhead None
+  P -237.07 671.39 terr None coll None floor None dz None overhead None
+  P -237.07 671.3 terr None coll None floor None dz None overhead None
+  P -237.07 671.21 terr None coll None floor None dz None overhead None
+  P -237.07 671.12 terr None coll None floor None dz None overhead None
+  P -237.07 671.04 terr None coll None floor None dz None overhead None
+  P -237.07 670.95 terr None coll None floor None dz None overhead None
+  P -237.07 670.86 terr None coll None floor None dz None overhead None
+  P -237.07 670.77 terr None coll None floor None dz None overhead None
+  P -237.07 670.69 terr None coll None floor None dz None overhead None
+  P -237.07 670.6 terr None coll None floor None dz None overhead None
+  P -237.07 670.51 terr None coll None floor None dz None overhead None
+  P -237.07 670.42 terr None coll None floor None dz None overhead None
+  P -237.07 670.34 terr None coll None floor None dz None overhead None
+  P -237.07 670.25 terr None coll None floor None dz None overhead None
+  P -237.07 670.16 terr None coll None floor None dz None overhead None
+  P -237.07 670.08 terr None coll None floor None dz None overhead None
+  P -237.07 669.99 terr None coll None floor None dz None overhead None
+  P -237.07 669.9 terr None coll None floor None dz None overhead None
+  P -237.07 669.81 terr None coll None floor None dz None overhead None
+  P -237.07 669.73 terr None coll None floor None dz None overhead None
+  P -237.07 669.64 terr None coll None floor None dz None overhead None
+  P -237.07 669.55 terr None coll None floor None dz None overhead None
+  P -237.07 669.46 terr None coll None floor None dz None overhead None
+  P -237.07 669.38 terr None coll None floor None dz None overhead None
+  P -237.07 669.29 terr None coll None floor None dz None overhead None
+  P -237.07 669.2 terr None coll None floor None dz None overhead None
+  P -237.07 669.11 terr None coll None floor None dz None overhead None
+  P -237.07 669.02 terr None coll None floor None dz None overhead None
+  P -237.07 668.94 terr None coll None floor None dz None overhead None
+  P -237.07 668.85 terr None coll None floor None dz None overhead None
+  P -237.07 668.76 terr None coll None floor None dz None overhead None
+  P -237.07 668.67 terr None coll None floor None dz None overhead None
+  P -237.07 668.59 terr None coll None floor None dz None overhead None
+  P -237.07 668.5 terr None coll None floor None dz None overhead None
+  P -237.07 668.41 terr None coll None floor None dz None overhead None
+  P -237.07 668.33 terr None coll None floor None dz None overhead None
+  P -237.07 668.24 terr None coll None floor None dz None overhead None
+  P -237.07 668.15 terr None coll None floor None dz None overhead None
+  P -237.07 668.06 terr None coll None floor None dz None overhead None
+  P -237.07 667.98 terr None coll None floor None dz None overhead None
+  P -237.07 667.89 terr None coll None floor None dz None overhead None
+  P -237.07 667.8 terr None coll None floor None dz None overhead None
+  P -237.07 667.71 terr None coll None floor None dz None overhead None
+  P -237.07 667.62 terr None coll None floor None dz None overhead None
+  P -237.07 667.54 terr None coll None floor None dz None overhead None
+  P -237.07 667.45 terr None coll None floor None dz None overhead None
+  P -237.07 667.36 terr None coll None floor None dz None overhead None
+  P -237.07 667.27 terr None coll 15.89 floor 15.89 dz None overhead None
+  P -237.07 667.19 terr None coll 15.89 floor 15.89 dz 0.0 overhead None
+  P -237.07 667.1 terr None coll 15.89 floor 15.89 dz 0.0 overhead None
+  P -237.07 667.01 terr None coll 15.89 floor 15.89 dz 0.0 overhead None
+  P -237.07 666.92 terr None coll 16.05 floor 16.05 dz 0.16 overhead None
+  P -237.07 666.84 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.75 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.66 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.58 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.49 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.4 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.31 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.23 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.14 terr None coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 666.05 terr 15.725 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 665.96 terr 15.718 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 665.88 terr 15.712 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.07 665.79 terr 15.706 coll 13.29 floor 15.706 dz -0.344 overhead None
+  P -237.07 665.7 terr 15.7 coll 13.29 floor 15.7 dz -0.006 overhead None
+  P -237.07 665.61 terr 15.693 coll 13.29 floor 15.693 dz -0.006 overhead None
+  P -237.07 665.52 terr 15.687 coll 13.29 floor 15.687 dz -0.006 overhead None
+  P -237.07 665.44 terr 15.681 coll 13.29 floor 15.681 dz -0.006 overhead None
+  P -237.07 665.35 terr 15.67 coll 13.29 floor 15.67 dz -0.011 overhead None
+  P -237.07 665.26 terr 15.657 coll 13.29 floor 15.657 dz -0.013 overhead None
+  P -237.07 665.17 terr 15.644 coll 13.29 floor 15.644 dz -0.013 overhead None
+  P -237.07 665.09 terr 15.631 coll 13.29 floor 15.631 dz -0.013 overhead None
+  P -237.07 665.0 terr 15.62 coll 13.29 floor 15.62 dz -0.011 overhead None
+WALKMAX nw_porch_bayard 0.344 (-237.07, 665.79, -0.344)
+WALK nw_porch_arch
+  P -229.5 662.5 terr None coll None floor None dz None overhead None
+  P -229.58 662.5 terr None coll None floor None dz None overhead None
+  P -229.65 662.5 terr None coll None floor None dz None overhead None
+  P -229.73 662.5 terr None coll None floor None dz None overhead None
+  P -229.81 662.5 terr None coll None floor None dz None overhead None
+  P -229.88 662.5 terr None coll None floor None dz None overhead None
+  P -229.96 662.5 terr None coll None floor None dz None overhead None
+  P -230.03 662.5 terr None coll None floor None dz None overhead None
+  P -230.11 662.5 terr None coll None floor None dz None overhead None
+  P -230.19 662.5 terr None coll None floor None dz None overhead None
+  P -230.26 662.5 terr None coll None floor None dz None overhead None
+  P -230.34 662.5 terr None coll None floor None dz None overhead None
+  P -230.41 662.5 terr None coll None floor None dz None overhead None
+  P -230.49 662.5 terr None coll None floor None dz None overhead None
+  P -230.57 662.5 terr None coll None floor None dz None overhead None
+  P -230.64 662.5 terr None coll None floor None dz None overhead None
+  P -230.72 662.5 terr None coll None floor None dz None overhead None
+  P -230.8 662.5 terr None coll None floor None dz None overhead None
+  P -230.87 662.5 terr None coll None floor None dz None overhead None
+  P -230.95 662.5 terr None coll None floor None dz None overhead None
+  P -231.03 662.5 terr None coll None floor None dz None overhead None
+  P -231.1 662.5 terr None coll None floor None dz None overhead None
+  P -231.18 662.5 terr None coll None floor None dz None overhead None
+  P -231.25 662.5 terr None coll None floor None dz None overhead None
+  P -231.33 662.5 terr None coll None floor None dz None overhead None
+  P -231.41 662.5 terr None coll None floor None dz None overhead None
+  P -231.48 662.5 terr None coll None floor None dz None overhead None
+  P -231.56 662.5 terr None coll None floor None dz None overhead None
+  P -231.63 662.5 terr None coll None floor None dz None overhead None
+  P -231.71 662.5 terr None coll None floor None dz None overhead None
+  P -231.79 662.5 terr None coll None floor None dz None overhead None
+  P -231.86 662.5 terr None coll None floor None dz None overhead None
+  P -231.94 662.5 terr None coll None floor None dz None overhead None
+  P -232.02 662.5 terr None coll None floor None dz None overhead None
+  P -232.09 662.5 terr None coll None floor None dz None overhead None
+  P -232.17 662.5 terr None coll None floor None dz None overhead None
+  P -232.25 662.5 terr None coll None floor None dz None overhead None
+  P -232.32 662.5 terr None coll None floor None dz None overhead None
+  P -232.4 662.5 terr None coll None floor None dz None overhead None
+  P -232.47 662.5 terr None coll None floor None dz None overhead None
+  P -232.55 662.5 terr None coll None floor None dz None overhead None
+  P -232.63 662.5 terr None coll None floor None dz None overhead None
+  P -232.7 662.5 terr None coll None floor None dz None overhead None
+  P -232.78 662.5 terr None coll None floor None dz None overhead None
+  P -232.85 662.5 terr None coll None floor None dz None overhead None
+  P -232.93 662.5 terr None coll None floor None dz None overhead None
+  P -233.01 662.5 terr None coll None floor None dz None overhead None
+  P -233.08 662.5 terr None coll None floor None dz None overhead None
+  P -233.16 662.5 terr None coll None floor None dz None overhead None
+  P -233.24 662.5 terr None coll None floor None dz None overhead None
+  P -233.31 662.5 terr 15.38 coll None floor 15.38 dz None overhead None
+  P -233.39 662.5 terr 15.381 coll None floor 15.381 dz 0.001 overhead None
+  P -233.47 662.5 terr 15.381 coll None floor 15.381 dz 0.001 overhead None
+  P -233.54 662.5 terr 15.382 coll None floor 15.382 dz 0.001 overhead None
+  P -233.62 662.5 terr 15.383 coll None floor 15.383 dz 0.001 overhead None
+  P -233.69 662.5 terr 15.383 coll None floor 15.383 dz 0.001 overhead None
+  P -233.77 662.5 terr 15.384 coll None floor 15.384 dz 0.001 overhead None
+  P -233.85 662.5 terr 15.384 coll None floor 15.384 dz 0.001 overhead None
+  P -233.92 662.5 terr 15.385 coll None floor 15.385 dz 0.001 overhead None
+  P -234.0 662.5 terr 15.385 coll None floor 15.385 dz 0.001 overhead None
+  P -234.07 662.5 terr 15.386 coll None floor 15.386 dz 0.001 overhead None
+  P -234.15 662.5 terr 15.386 coll None floor 15.386 dz 0.001 overhead None
+  P -234.23 662.5 terr 15.387 coll None floor 15.387 dz 0.001 overhead None
+  P -234.3 662.5 terr 15.387 coll 15.59 floor 15.59 dz 0.203 overhead None
+  P -234.38 662.5 terr 15.388 coll 15.59 floor 15.59 dz 0.0 overhead None
+  P -234.46 662.5 terr 15.389 coll 15.59 floor 15.59 dz 0.0 overhead None
+  P -234.53 662.5 terr 15.39 coll 15.59 floor 15.59 dz 0.0 overhead None
+  P -234.61 662.5 terr 15.391 coll 13.29 floor 15.391 dz -0.199 overhead None
+  P -234.69 662.5 terr 15.393 coll 13.29 floor 15.393 dz 0.001 overhead None
+  P -234.76 662.5 terr 15.394 coll 13.29 floor 15.394 dz 0.001 overhead None
+  P -234.84 662.5 terr 15.395 coll 13.29 floor 15.395 dz 0.001 overhead None
+  P -234.91 662.5 terr 15.396 coll 13.29 floor 15.396 dz 0.001 overhead None
+  P -234.99 662.5 terr 15.397 coll 13.29 floor 15.397 dz 0.001 overhead None
+  P -235.07 662.5 terr 15.398 coll 13.29 floor 15.398 dz 0.001 overhead None
+  P -235.14 662.5 terr 15.399 coll 13.29 floor 15.399 dz 0.001 overhead None
+  P -235.22 662.5 terr 15.4 coll 13.29 floor 15.4 dz 0.001 overhead None
+  P -235.29 662.5 terr 15.401 coll 13.29 floor 15.401 dz 0.001 overhead None
+  P -235.37 662.5 terr 15.402 coll 13.29 floor 15.402 dz 0.001 overhead None
+  P -235.45 662.5 terr 15.403 coll 13.29 floor 15.403 dz 0.001 overhead None
+  P -235.52 662.5 terr 15.404 coll 13.29 floor 15.404 dz 0.001 overhead None
+  P -235.6 662.5 terr 15.405 coll 13.29 floor 15.405 dz 0.001 overhead None
+WALKMAX nw_porch_arch 0.203 (-234.3, 662.5, 0.203)
+WALK se_porch_stair
+  P -243.5 638.9 terr 15.093 coll None floor 15.093 dz None overhead None
+  P -243.41 638.9 terr 15.091 coll None floor 15.091 dz -0.002 overhead None
+  P -243.32 638.9 terr 15.089 coll None floor 15.089 dz -0.002 overhead None
+  P -243.24 638.9 terr 15.087 coll None floor 15.087 dz -0.002 overhead None
+  P -243.15 638.9 terr 15.087 coll None floor 15.087 dz -0.0 overhead None
+  P -243.06 638.9 terr 15.087 coll None floor 15.087 dz -0.0 overhead None
+  P -242.97 638.9 terr 15.087 coll None floor 15.087 dz -0.0 overhead None
+  P -242.89 638.9 terr 15.086 coll None floor 15.086 dz -0.001 overhead None
+  P -242.8 638.9 terr 15.084 coll None floor 15.084 dz -0.002 overhead None
+  P -242.71 638.9 terr 15.082 coll None floor 15.082 dz -0.002 overhead None
+  P -242.62 638.9 terr 15.08 coll None floor 15.08 dz -0.002 overhead None
+  P -242.54 638.9 terr 15.078 coll None floor 15.078 dz -0.002 overhead None
+  P -242.45 638.9 terr 15.076 coll None floor 15.076 dz -0.002 overhead None
+  P -242.36 638.9 terr 15.074 coll None floor 15.074 dz -0.002 overhead None
+  P -242.28 638.9 terr 15.072 coll None floor 15.072 dz -0.002 overhead None
+  P -242.19 638.9 terr 15.07 coll None floor 15.07 dz -0.002 overhead None
+  P -242.1 638.9 terr 15.068 coll None floor 15.068 dz -0.002 overhead None
+  P -242.01 638.9 terr 15.066 coll None floor 15.066 dz -0.002 overhead None
+  P -241.93 638.9 terr 15.064 coll None floor 15.064 dz -0.002 overhead None
+  P -241.84 638.9 terr 15.062 coll None floor 15.062 dz -0.002 overhead None
+  P -241.75 638.9 terr 15.06 coll None floor 15.06 dz -0.002 overhead None
+  P -241.66 638.9 terr 15.057 coll None floor 15.057 dz -0.003 overhead None
+  P -241.57 638.9 terr 15.054 coll None floor 15.054 dz -0.003 overhead None
+  P -241.49 638.9 terr 15.051 coll None floor 15.051 dz -0.003 overhead None
+  P -241.4 638.9 terr 15.048 coll None floor 15.048 dz -0.003 overhead None
+  P -241.31 638.9 terr 15.045 coll None floor 15.045 dz -0.003 overhead None
+  P -241.22 638.9 terr 15.042 coll None floor 15.042 dz -0.003 overhead None
+  P -241.14 638.9 terr 15.038 coll None floor 15.038 dz -0.003 overhead None
+  P -241.05 638.9 terr 15.035 coll None floor 15.035 dz -0.003 overhead None
+  P -240.96 638.9 terr 15.032 coll None floor 15.032 dz -0.003 overhead None
+  P -240.88 638.9 terr 15.029 coll None floor 15.029 dz -0.003 overhead None
+  P -240.79 638.9 terr 15.025 coll 15.225 floor 15.225 dz 0.196 overhead None
+  P -240.7 638.9 terr 15.022 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -240.61 638.9 terr 15.019 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -240.53 638.9 terr 15.016 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -240.44 638.9 terr 15.012 coll 15.39 floor 15.39 dz 0.165 overhead None
+  P -240.35 638.9 terr 15.009 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -240.26 638.9 terr 15.005 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -240.18 638.9 terr 15.0 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -240.09 638.9 terr 14.999 coll 15.555 floor 15.555 dz 0.165 overhead None
+  P -240.0 638.9 terr 14.998 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -239.91 638.9 terr 14.996 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -239.82 638.9 terr 14.995 coll 15.72 floor 15.72 dz 0.165 overhead None
+  P -239.74 638.9 terr 14.994 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -239.65 638.9 terr 14.993 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -239.56 638.9 terr 14.991 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -239.47 638.9 terr 14.99 coll 15.885 floor 15.885 dz 0.165 overhead None
+  P -239.39 638.9 terr 14.989 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -239.3 638.9 terr 14.987 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -239.21 638.9 terr 14.986 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -239.12 638.9 terr 14.985 coll 16.05 floor 16.05 dz 0.165 overhead None
+  P -239.04 638.9 terr 14.984 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.95 638.9 terr 14.982 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.86 638.9 terr 14.982 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.78 638.9 terr 14.984 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.69 638.9 terr 14.985 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.6 638.9 terr 14.986 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.51 638.9 terr 14.987 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.43 638.9 terr 14.988 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.34 638.9 terr 14.989 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.25 638.9 terr 14.99 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.16 638.9 terr 14.991 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -238.07 638.9 terr 14.993 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.99 638.9 terr 14.994 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.9 638.9 terr 14.995 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.81 638.9 terr 14.996 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.72 638.9 terr 14.997 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.64 638.9 terr 14.998 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.55 638.9 terr 14.999 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.46 638.9 terr 15.0 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.38 638.9 terr 15.002 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.29 638.9 terr 15.002 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.2 638.9 terr 15.003 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.11 638.9 terr 15.003 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.03 638.9 terr 15.003 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -236.94 638.9 terr 15.004 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -236.85 638.9 terr 15.004 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -236.76 638.9 terr 15.004 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -236.68 638.9 terr 15.005 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -236.59 638.9 terr 15.005 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -236.5 638.9 terr 15.006 coll 16.05 floor 16.05 dz 0.0 overhead None
+WALKMAX se_porch_stair 0.196 (-240.79, 638.9, 0.196)
+WALK se_porch_door
+  P -237.16 636.0 terr 14.859 coll None floor 14.859 dz None overhead None
+  P -237.16 636.08 terr 14.862 coll None floor 14.862 dz 0.003 overhead None
+  P -237.16 636.17 terr 14.864 coll None floor 14.864 dz 0.002 overhead None
+  P -237.16 636.25 terr 14.865 coll None floor 14.865 dz 0.002 overhead None
+  P -237.16 636.33 terr 14.868 coll None floor 14.868 dz 0.002 overhead None
+  P -237.16 636.42 terr 14.87 coll None floor 14.87 dz 0.002 overhead None
+  P -237.16 636.5 terr 14.872 coll None floor 14.872 dz 0.002 overhead None
+  P -237.16 636.58 terr 14.875 coll None floor 14.875 dz 0.002 overhead None
+  P -237.16 636.67 terr 14.877 coll None floor 14.877 dz 0.002 overhead None
+  P -237.16 636.75 terr 14.879 coll None floor 14.879 dz 0.002 overhead None
+  P -237.16 636.83 terr 14.882 coll None floor 14.882 dz 0.002 overhead None
+  P -237.16 636.92 terr 14.884 coll None floor 14.884 dz 0.002 overhead None
+  P -237.16 637.0 terr 14.886 coll None floor 14.886 dz 0.002 overhead None
+  P -237.16 637.08 terr 14.889 coll None floor 14.889 dz 0.002 overhead None
+  P -237.16 637.17 terr 14.891 coll None floor 14.891 dz 0.002 overhead None
+  P -237.16 637.25 terr 14.894 coll None floor 14.894 dz 0.002 overhead None
+  P -237.16 637.33 terr 14.896 coll None floor 14.896 dz 0.002 overhead None
+  P -237.16 637.42 terr 14.898 coll None floor 14.898 dz 0.002 overhead None
+  P -237.16 637.5 terr 14.902 coll None floor 14.902 dz 0.003 overhead None
+  P -237.16 637.58 terr 14.907 coll None floor 14.907 dz 0.006 overhead None
+  P -237.16 637.67 terr 14.913 coll None floor 14.913 dz 0.006 overhead None
+  P -237.16 637.75 terr 14.919 coll None floor 14.919 dz 0.005 overhead None
+  P -237.16 637.83 terr 14.923 coll None floor 14.923 dz 0.005 overhead None
+  P -237.16 637.92 terr 14.928 coll None floor 14.928 dz 0.005 overhead None
+  P -237.16 638.0 terr 14.933 coll None floor 14.933 dz 0.005 overhead None
+  P -237.16 638.08 terr 14.938 coll 16.75 floor 16.75 dz 1.817 overhead None
+  P -237.16 638.17 terr 14.942 coll 16.75 floor 16.75 dz 0.0 overhead None
+  P -237.16 638.25 terr 14.949 coll 16.75 floor 16.75 dz 0.0 overhead None
+  P -237.16 638.33 terr 14.956 coll 16.75 floor 16.75 dz 0.0 overhead None
+  P -237.16 638.42 terr 14.963 coll 16.05 floor 16.05 dz -0.7 overhead None
+  P -237.16 638.5 terr 14.97 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 638.58 terr 14.977 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 638.67 terr 14.984 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 638.75 terr 14.991 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 638.83 terr 14.997 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 638.92 terr 15.004 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.0 terr 15.013 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.08 terr 15.022 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.17 terr 15.031 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.25 terr 15.037 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.33 terr 15.044 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.42 terr 15.051 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.5 terr 15.057 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.58 terr 15.064 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -237.16 639.67 terr 15.069 coll 14.706 floor 15.069 dz -0.981 overhead None
+  P -237.16 639.75 terr 15.075 coll 14.706 floor 15.075 dz 0.005 overhead None
+  P -237.16 639.83 terr 15.08 coll 14.706 floor 15.08 dz 0.005 overhead None
+  P -237.16 639.92 terr 15.085 coll 14.706 floor 15.085 dz 0.005 overhead None
+  P -237.16 640.0 terr 15.091 coll 14.706 floor 15.091 dz 0.005 overhead None
+  P -237.16 640.08 terr 15.097 coll 14.706 floor 15.097 dz 0.006 overhead None
+  P -237.16 640.17 terr 15.103 coll 14.706 floor 15.103 dz 0.006 overhead None
+  P -237.16 640.25 terr 15.109 coll 14.706 floor 15.109 dz 0.006 overhead None
+  P -237.16 640.33 terr 15.114 coll 14.706 floor 15.114 dz 0.005 overhead None
+  P -237.16 640.42 terr 15.116 coll 14.706 floor 15.116 dz 0.002 overhead None
+  P -237.16 640.5 terr 15.118 coll 14.706 floor 15.118 dz 0.002 overhead None
+  P -237.16 640.58 terr 15.121 coll 14.706 floor 15.121 dz 0.002 overhead None
+  P -237.16 640.67 terr 15.123 coll 14.706 floor 15.123 dz 0.002 overhead None
+  P -237.16 640.75 terr 15.124 coll 14.706 floor 15.124 dz 0.001 overhead None
+  P -237.16 640.83 terr 15.125 coll 14.706 floor 15.125 dz 0.001 overhead None
+  P -237.16 640.92 terr 15.126 coll 14.706 floor 15.126 dz 0.001 overhead None
+  P -237.16 641.0 terr 15.128 coll 14.706 floor 15.128 dz 0.001 overhead None
+WALKMAX se_porch_door 1.817 (-237.16, 638.08, 1.817)
+WALK se_vest_stair
+  P -244.0 640.4 terr 15.13 coll None floor 15.13 dz None overhead None
+  P -244.08 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.16 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.25 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.33 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.41 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.5 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.58 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.66 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.74 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.82 640.4 terr 15.13 coll None floor 15.13 dz 0.0 overhead None
+  P -244.91 640.4 terr 15.131 coll None floor 15.131 dz 0.001 overhead None
+  P -244.99 640.4 terr 15.131 coll None floor 15.131 dz 0.001 overhead None
+  P -245.07 640.4 terr 15.132 coll None floor 15.132 dz 0.001 overhead None
+  P -245.16 640.4 terr 15.132 coll None floor 15.132 dz 0.001 overhead None
+  P -245.24 640.4 terr 15.133 coll None floor 15.133 dz 0.001 overhead None
+  P -245.32 640.4 terr 15.133 coll None floor 15.133 dz 0.001 overhead None
+  P -245.4 640.4 terr 15.134 coll None floor 15.134 dz 0.001 overhead None
+  P -245.48 640.4 terr 15.135 coll None floor 15.135 dz 0.001 overhead None
+  P -245.57 640.4 terr 15.135 coll None floor 15.135 dz 0.001 overhead None
+  P -245.65 640.4 terr 15.136 coll None floor 15.136 dz 0.0 overhead None
+  P -245.73 640.4 terr 15.136 coll None floor 15.136 dz -0.0 overhead None
+  P -245.81 640.4 terr 15.135 coll None floor 15.135 dz -0.0 overhead None
+  P -245.9 640.4 terr 15.135 coll None floor 15.135 dz -0.0 overhead None
+  P -245.98 640.4 terr 15.135 coll None floor 15.135 dz -0.0 overhead None
+  P -246.06 640.4 terr 15.135 coll None floor 15.135 dz -0.0 overhead None
+  P -246.15 640.4 terr 15.135 coll None floor 15.135 dz -0.0 overhead None
+  P -246.23 640.4 terr 15.135 coll None floor 15.135 dz -0.0 overhead None
+  P -246.31 640.4 terr 15.135 coll None floor 15.135 dz -0.001 overhead None
+  P -246.39 640.4 terr 15.133 coll None floor 15.133 dz -0.002 overhead None
+  P -246.47 640.4 terr 15.131 coll None floor 15.131 dz -0.002 overhead None
+  P -246.56 640.4 terr 15.13 coll None floor 15.13 dz -0.002 overhead None
+  P -246.64 640.4 terr 15.128 coll None floor 15.128 dz -0.002 overhead None
+  P -246.72 640.4 terr 15.126 coll None floor 15.126 dz -0.002 overhead None
+  P -246.81 640.4 terr 15.124 coll None floor 15.124 dz -0.002 overhead None
+  P -246.89 640.4 terr 15.123 coll None floor 15.123 dz -0.002 overhead None
+  P -246.97 640.4 terr 15.121 coll None floor 15.121 dz -0.002 overhead None
+  P -247.05 640.4 terr 15.118 coll None floor 15.118 dz -0.003 overhead None
+  P -247.13 640.4 terr 15.115 coll None floor 15.115 dz -0.004 overhead None
+  P -247.22 640.4 terr 15.111 coll None floor 15.111 dz -0.004 overhead None
+  P -247.3 640.4 terr 15.108 coll None floor 15.108 dz -0.004 overhead None
+  P -247.38 640.4 terr 15.104 coll None floor 15.104 dz -0.004 overhead None
+  P -247.47 640.4 terr 15.101 coll None floor 15.101 dz -0.004 overhead None
+  P -247.55 640.4 terr 15.097 coll None floor 15.097 dz -0.004 overhead None
+  P -247.63 640.4 terr 15.094 coll None floor 15.094 dz -0.004 overhead None
+  P -247.71 640.4 terr 15.09 coll 15.225 floor 15.225 dz 0.131 overhead None
+  P -247.79 640.4 terr 15.087 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -247.88 640.4 terr 15.083 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -247.96 640.4 terr 15.079 coll 15.225 floor 15.225 dz 0.0 overhead None
+  P -248.04 640.4 terr 15.076 coll 15.39 floor 15.39 dz 0.165 overhead None
+  P -248.12 640.4 terr 15.072 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -248.21 640.4 terr 15.069 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -248.29 640.4 terr 15.065 coll 15.39 floor 15.39 dz 0.0 overhead None
+  P -248.37 640.4 terr 15.062 coll 15.555 floor 15.555 dz 0.165 overhead None
+  P -248.45 640.4 terr 15.056 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -248.54 640.4 terr 15.051 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -248.62 640.4 terr 15.045 coll 15.555 floor 15.555 dz 0.0 overhead None
+  P -248.7 640.4 terr 15.039 coll 15.72 floor 15.72 dz 0.165 overhead None
+  P -248.78 640.4 terr 15.033 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -248.87 640.4 terr 15.027 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -248.95 640.4 terr 15.021 coll 15.72 floor 15.72 dz 0.0 overhead None
+  P -249.03 640.4 terr 15.015 coll 15.885 floor 15.885 dz 0.165 overhead None
+  P -249.12 640.4 terr 15.009 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -249.2 640.4 terr 15.003 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -249.28 640.4 terr 14.996 coll 15.885 floor 15.885 dz 0.0 overhead None
+  P -249.36 640.4 terr 14.989 coll 16.05 floor 16.05 dz 0.165 overhead None
+  P -249.44 640.4 terr 14.982 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -249.53 640.4 terr 14.975 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -249.61 640.4 terr 14.968 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -249.69 640.4 terr 14.961 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -249.78 640.4 terr 14.954 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -249.86 640.4 terr 14.947 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -249.94 640.4 terr 14.941 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.02 640.4 terr 14.934 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.1 640.4 terr 14.928 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.19 640.4 terr 14.921 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.27 640.4 terr 14.915 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.35 640.4 terr 14.908 coll 13.29 floor 14.908 dz -1.142 overhead None
+  P -250.44 640.4 terr 14.902 coll 13.29 floor 14.902 dz -0.006 overhead None
+  P -250.52 640.4 terr 14.896 coll 13.29 floor 14.896 dz -0.006 overhead None
+  P -250.6 640.4 terr 14.889 coll 13.29 floor 14.889 dz -0.006 overhead None
+WALKMAX se_vest_stair 1.142 (-250.35, 640.4, -1.142)
+WALK se_vest_door_in
+  P -250.26 636.5 terr 15.056 coll None floor 15.056 dz None overhead None
+  P -250.26 636.58 terr 15.056 coll None floor 15.056 dz 0.0 overhead None
+  P -250.26 636.67 terr 15.056 coll None floor 15.056 dz 0.0 overhead None
+  P -250.26 636.75 terr 15.056 coll None floor 15.056 dz 0.0 overhead None
+  P -250.26 636.83 terr 15.057 coll None floor 15.057 dz 0.0 overhead None
+  P -250.26 636.92 terr 15.057 coll None floor 15.057 dz 0.0 overhead None
+  P -250.26 637.0 terr 15.057 coll None floor 15.057 dz 0.0 overhead None
+  P -250.26 637.08 terr 15.058 coll None floor 15.058 dz 0.001 overhead None
+  P -250.26 637.17 terr 15.057 coll None floor 15.057 dz -0.001 overhead None
+  P -250.26 637.25 terr 15.053 coll None floor 15.053 dz -0.004 overhead None
+  P -250.26 637.33 terr 15.05 coll None floor 15.05 dz -0.003 overhead None
+  P -250.26 637.42 terr 15.048 coll None floor 15.048 dz -0.002 overhead None
+  P -250.26 637.5 terr 15.046 coll None floor 15.046 dz -0.002 overhead None
+  P -250.26 637.58 terr 15.044 coll None floor 15.044 dz -0.002 overhead None
+  P -250.26 637.67 terr 15.041 coll None floor 15.041 dz -0.002 overhead None
+  P -250.26 637.75 terr 15.039 coll None floor 15.039 dz -0.002 overhead None
+  P -250.26 637.83 terr 15.037 coll None floor 15.037 dz -0.002 overhead None
+  P -250.26 637.92 terr 15.033 coll None floor 15.033 dz -0.004 overhead None
+  P -250.26 638.0 terr 15.028 coll None floor 15.028 dz -0.004 overhead None
+  P -250.26 638.08 terr 15.024 coll None floor 15.024 dz -0.004 overhead None
+  P -250.26 638.17 terr 15.019 coll None floor 15.019 dz -0.004 overhead None
+  P -250.26 638.25 terr 15.015 coll None floor 15.015 dz -0.004 overhead None
+  P -250.26 638.33 terr 15.01 coll None floor 15.01 dz -0.004 overhead None
+  P -250.26 638.42 terr 15.006 coll None floor 15.006 dz -0.004 overhead None
+  P -250.26 638.5 terr 15.002 coll None floor 15.002 dz -0.004 overhead None
+  P -250.26 638.58 terr 14.998 coll None floor 14.998 dz -0.004 overhead None
+  P -250.26 638.67 terr 14.992 coll None floor 14.992 dz -0.006 overhead None
+  P -250.26 638.75 terr 14.987 coll 16.95 floor 16.95 dz 1.958 overhead None
+  P -250.26 638.83 terr 14.982 coll 16.95 floor 16.95 dz 0.0 overhead None
+  P -250.26 638.92 terr 14.977 coll 16.95 floor 16.95 dz 0.0 overhead None
+  P -250.26 639.0 terr 14.972 coll 16.95 floor 16.95 dz 0.0 overhead None
+  P -250.26 639.08 terr 14.967 coll 16.05 floor 16.05 dz -0.9 overhead None
+  P -250.26 639.17 terr 14.962 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.25 terr 14.957 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.33 terr 14.953 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.42 terr 14.949 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.5 terr 14.945 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.58 terr 14.941 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.67 terr 14.937 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.75 terr 14.933 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.83 terr 14.929 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 639.92 terr 14.925 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.0 terr 14.923 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.08 terr 14.922 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.17 terr 14.92 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.25 terr 14.919 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.33 terr 14.917 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.42 terr 14.915 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.5 terr 14.914 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.58 terr 14.912 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.67 terr 14.911 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.75 terr 14.912 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.83 terr 14.914 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 640.92 terr 14.916 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 641.0 terr 14.918 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 641.08 terr 14.92 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 641.17 terr 14.922 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 641.25 terr 14.924 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 641.33 terr 14.926 coll 16.05 floor 16.05 dz 0.0 overhead None
+  P -250.26 641.42 terr 14.928 coll 13.29 floor 14.928 dz -1.122 overhead None
+  P -250.26 641.5 terr 14.929 coll 13.29 floor 14.929 dz 0.001 overhead None
+WALKMAX se_vest_door_in 1.958 (-250.26, 638.75, 1.958)
+WALK wing_side_door
+  P -245.0 663.66 terr 15.379 coll None floor 15.379 dz None overhead None
+  P -245.1 663.66 terr 15.382 coll None floor 15.382 dz 0.003 overhead None
+  P -245.19 663.66 terr 15.384 coll None floor 15.384 dz 0.003 overhead None
+  P -245.29 663.66 terr 15.387 coll None floor 15.387 dz 0.003 overhead None
+  P -245.39 663.66 terr 15.39 coll None floor 15.39 dz 0.003 overhead None
+  P -245.48 663.66 terr 15.393 coll None floor 15.393 dz 0.003 overhead None
+  P -245.58 663.66 terr 15.396 coll None floor 15.396 dz 0.003 overhead None
+  P -245.68 663.66 terr 15.398 coll None floor 15.398 dz 0.002 overhead None
+  P -245.77 663.66 terr 15.399 coll None floor 15.399 dz 0.001 overhead None
+  P -245.87 663.66 terr 15.4 coll None floor 15.4 dz 0.001 overhead None
+  P -245.97 663.66 terr 15.402 coll None floor 15.402 dz 0.001 overhead None
+  P -246.06 663.66 terr 15.403 coll None floor 15.403 dz 0.001 overhead None
+  P -246.16 663.66 terr 15.404 coll None floor 15.404 dz 0.001 overhead None
+  P -246.26 663.66 terr 15.406 coll None floor 15.406 dz 0.001 overhead None
+  P -246.35 663.66 terr 15.407 coll None floor 15.407 dz 0.001 overhead None
+  P -246.45 663.66 terr 15.408 coll None floor 15.408 dz 0.001 overhead None
+  P -246.55 663.66 terr 15.41 coll None floor 15.41 dz 0.001 overhead None
+  P -246.64 663.66 terr 15.411 coll None floor 15.411 dz 0.001 overhead None
+  P -246.74 663.66 terr 15.413 coll None floor 15.413 dz 0.001 overhead None
+  P -246.84 663.66 terr 15.414 coll None floor 15.414 dz 0.001 overhead None
+  P -246.93 663.66 terr 15.415 coll None floor 15.415 dz 0.001 overhead None
+  P -247.03 663.66 terr 15.417 coll None floor 15.417 dz 0.002 overhead None
+  P -247.13 663.66 terr 15.419 coll 15.47 floor 15.47 dz 0.053 overhead None
+  P -247.22 663.66 terr 15.421 coll 15.47 floor 15.47 dz 0.0 overhead None
+  P -247.32 663.66 terr 15.423 coll 15.47 floor 15.47 dz 0.0 overhead None
+  P -247.42 663.66 terr 15.425 coll 15.64 floor 15.64 dz 0.17 overhead None
+  P -247.51 663.66 terr 15.427 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -247.61 663.66 terr 15.429 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -247.71 663.66 terr 15.431 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -247.8 663.66 terr 15.433 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -247.9 663.66 terr 15.435 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.0 663.66 terr 15.438 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.09 663.66 terr 15.44 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.19 663.66 terr 15.442 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.29 663.66 terr 15.444 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.38 663.66 terr 15.446 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.48 663.66 terr 15.447 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.58 663.66 terr 15.449 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.67 663.66 terr 15.45 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.77 663.66 terr 15.451 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.87 663.66 terr 15.453 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -248.96 663.66 terr 15.454 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -249.06 663.66 terr 15.456 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -249.16 663.66 terr 15.458 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -249.25 663.66 terr 15.46 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -249.35 663.66 terr 15.462 coll 15.64 floor 15.64 dz 0.0 overhead None
+  P -249.45 663.66 terr 15.464 coll 15.81 floor 15.81 dz 0.17 overhead None
+  P -249.54 663.66 terr 15.466 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -249.64 663.66 terr 15.468 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -249.74 663.66 terr 15.47 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -249.83 663.66 terr 15.475 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -249.93 663.66 terr 15.48 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -250.03 663.66 terr 15.486 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -250.12 663.66 terr 15.491 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -250.22 663.66 terr 15.497 coll 15.81 floor 15.81 dz 0.0 overhead None
+  P -250.32 663.66 terr 15.502 coll 13.29 floor 15.502 dz -0.308 overhead None
+  P -250.41 663.66 terr 15.508 coll 13.29 floor 15.508 dz 0.006 overhead None
+  P -250.51 663.66 terr 15.513 coll 13.29 floor 15.513 dz 0.005 overhead None
+  P -250.61 663.66 terr 15.518 coll 13.29 floor 15.518 dz 0.005 overhead None
+  P -250.7 663.66 terr 15.523 coll 13.29 floor 15.523 dz 0.005 overhead None
+  P -250.8 663.66 terr 15.528 coll 13.29 floor 15.528 dz 0.005 overhead None
+WALKMAX wing_side_door 0.308 (-250.32, 663.66, -0.308)
+WALK ne_landing_across
+  P -226.5 640.0 terr 14.965 coll None floor 14.965 dz None overhead None
+  P -226.5 640.21 terr 14.97 coll None floor 14.97 dz 0.004 overhead None
+  P -226.5 640.42 terr 14.975 coll None floor 14.975 dz 0.006 overhead None
+  P -226.5 640.63 terr 14.981 coll None floor 14.981 dz 0.006 overhead None
+  P -226.5 640.84 terr 14.987 coll None floor 14.987 dz 0.006 overhead None
+  P -226.5 641.05 terr 14.992 coll None floor 14.992 dz 0.005 overhead None
+  P -226.5 641.26 terr 14.996 coll None floor 14.996 dz 0.004 overhead None
+  P -226.5 641.47 terr 14.998 coll None floor 14.998 dz 0.002 overhead None
+  P -226.5 641.68 terr 14.999 coll None floor 14.999 dz 0.001 overhead None
+  P -226.5 641.89 terr 15.0 coll None floor 15.0 dz 0.001 overhead None
+  P -226.5 642.1 terr 15.002 coll None floor 15.002 dz 0.001 overhead None
+  P -226.5 642.31 terr 15.003 coll None floor 15.003 dz 0.001 overhead None
+  P -226.5 642.52 terr 15.004 coll None floor 15.004 dz 0.001 overhead None
+  P -226.5 642.73 terr 15.006 coll None floor 15.006 dz 0.002 overhead None
+  P -226.5 642.94 terr 15.01 coll None floor 15.01 dz 0.004 overhead None
+  P -226.5 643.15 terr 15.014 coll None floor 15.014 dz 0.004 overhead None
+  P -226.5 643.36 terr 15.017 coll None floor 15.017 dz 0.003 overhead None
+  P -226.5 643.57 terr 15.018 coll None floor 15.018 dz 0.001 overhead None
+  P -226.5 643.78 terr 15.017 coll None floor 15.017 dz -0.001 overhead None
+  P -226.5 643.99 terr 15.015 coll None floor 15.015 dz -0.002 overhead None
+  P -226.5 644.2 terr 15.011 coll None floor 15.011 dz -0.004 overhead None
+  P -226.5 644.41 terr 15.004 coll None floor 15.004 dz -0.008 overhead None
+  P -226.5 644.62 terr 14.996 coll None floor 14.996 dz -0.008 overhead None
+  P -226.5 644.83 terr 14.988 coll None floor 14.988 dz -0.008 overhead None
+  P -226.5 645.04 terr 14.984 coll None floor 14.984 dz -0.005 overhead None
+  P -226.5 645.25 terr 14.978 coll None floor 14.978 dz -0.006 overhead None
+  P -226.5 645.46 terr 14.972 coll None floor 14.972 dz -0.006 overhead None
+  P -226.5 645.67 terr 14.967 coll None floor 14.967 dz -0.004 overhead None
+  P -226.5 645.88 terr 14.964 coll None floor 14.964 dz -0.003 overhead None
+  P -226.5 646.09 terr 14.961 coll None floor 14.961 dz -0.003 overhead None
+  P -226.5 646.3 terr 14.959 coll None floor 14.959 dz -0.002 overhead None
+  P -226.5 646.51 terr 14.959 coll None floor 14.959 dz 0.0 overhead None
+  P -226.5 646.72 terr 14.96 coll None floor 14.96 dz 0.001 overhead None
+  P -226.5 646.93 terr 14.961 coll None floor 14.961 dz 0.001 overhead None
+  P -226.5 647.14 terr 14.96 coll None floor 14.96 dz -0.001 overhead None
+  P -226.5 647.35 terr 14.958 coll None floor 14.958 dz -0.002 overhead None
+  P -226.5 647.56 terr 14.958 coll None floor 14.958 dz -0.001 overhead None
+  P -226.5 647.77 terr 14.96 coll None floor 14.96 dz 0.003 overhead None
+  P -226.5 647.98 terr 14.965 coll None floor 14.965 dz 0.004 overhead None
+  P -226.5 648.19 terr 14.969 coll None floor 14.969 dz 0.004 overhead None
+  P -226.5 648.4 terr 14.972 coll None floor 14.972 dz 0.004 overhead None
+  P -226.5 648.61 terr 14.974 coll None floor 14.974 dz 0.001 overhead None
+  P -226.5 648.82 terr 14.975 coll None floor 14.975 dz 0.001 overhead None
+  P -226.5 649.03 terr 14.975 coll None floor 14.975 dz 0.001 overhead None
+  P -226.5 649.24 terr 14.978 coll None floor 14.978 dz 0.002 overhead None
+  P -226.5 649.45 terr 14.98 coll None floor 14.98 dz 0.003 overhead None
+  P -226.5 649.66 terr 14.983 coll None floor 14.983 dz 0.003 overhead None
+  P -226.5 649.87 terr 14.986 coll None floor 14.986 dz 0.003 overhead None
+  P -226.5 650.08 terr 14.989 coll None floor 14.989 dz 0.003 overhead None
+  P -226.5 650.29 terr 14.991 coll None floor 14.991 dz 0.003 overhead None
+  P -226.5 650.5 terr 14.994 coll None floor 14.994 dz 0.003 overhead None
+  P -226.5 650.71 terr 14.995 coll None floor 14.995 dz 0.001 overhead None
+  P -226.5 650.92 terr 14.996 coll None floor 14.996 dz 0.001 overhead None
+  P -226.5 651.13 terr 14.997 coll None floor 14.997 dz 0.001 overhead None
+  P -226.5 651.34 terr 14.998 coll None floor 14.998 dz 0.001 overhead None
+  P -226.5 651.55 terr 15.0 coll None floor 15.0 dz 0.001 overhead None
+  P -226.5 651.76 terr 15.001 coll None floor 15.001 dz 0.001 overhead None
+  P -226.5 651.97 terr 15.003 coll None floor 15.003 dz 0.002 overhead None
+  P -226.5 652.18 terr 15.006 coll None floor 15.006 dz 0.003 overhead None
+  P -226.5 652.39 terr 15.009 coll None floor 15.009 dz 0.003 overhead None
+  P -226.5 652.6 terr 15.011 coll None floor 15.011 dz 0.003 overhead None
+  P -226.5 652.81 terr 15.011 coll None floor 15.011 dz -0.0 overhead None
+  P -226.5 653.02 terr 15.011 coll None floor 15.011 dz -0.0 overhead None
+  P -226.5 653.23 terr 15.011 coll None floor 15.011 dz -0.0 overhead None
+  P -226.5 653.44 terr 15.012 coll None floor 15.012 dz 0.001 overhead None
+  P -226.5 653.65 terr 15.015 coll None floor 15.015 dz 0.003 overhead None
+  P -226.5 653.86 terr 15.018 coll None floor 15.018 dz 0.003 overhead None
+  P -226.5 654.07 terr 15.021 coll None floor 15.021 dz 0.003 overhead None
+  P -226.5 654.28 terr 15.023 coll None floor 15.023 dz 0.003 overhead None
+  P -226.5 654.49 terr 15.026 coll None floor 15.026 dz 0.003 overhead None
+  P -226.5 654.7 terr 15.029 coll None floor 15.029 dz 0.003 overhead None
+  P -226.5 654.91 terr 15.029 coll None floor 15.029 dz 0.0 overhead None
+  P -226.5 655.12 terr 15.029 coll None floor 15.029 dz -0.0 overhead None
+  P -226.5 655.33 terr 15.029 coll None floor 15.029 dz -0.0 overhead None
+  P -226.5 655.54 terr 15.032 coll None floor 15.032 dz 0.003 overhead None
+  P -226.5 655.75 terr 15.037 coll None floor 15.037 dz 0.006 overhead None
+  P -226.5 655.96 terr 15.043 coll None floor 15.043 dz 0.006 overhead None
+  P -226.5 656.17 terr None coll None floor None dz None overhead None
+  P -226.5 656.38 terr None coll None floor None dz None overhead None
+  P -226.5 656.59 terr None coll None floor None dz None overhead None
+  P -226.5 656.8 terr None coll None floor None dz None overhead None
+  P -226.5 657.01 terr None coll None floor None dz None overhead None
+  P -226.5 657.22 terr None coll None floor None dz None overhead None
+  P -226.5 657.43 terr None coll None floor None dz None overhead None
+  P -226.5 657.64 terr None coll None floor None dz None overhead None
+  P -226.5 657.85 terr None coll None floor None dz None overhead None
+  P -226.5 658.06 terr None coll None floor None dz None overhead None
+  P -226.5 658.27 terr None coll None floor None dz None overhead None
+  P -226.5 658.48 terr None coll None floor None dz None overhead None
+  P -226.5 658.69 terr None coll None floor None dz None overhead None
+  P -226.5 658.9 terr None coll None floor None dz None overhead None
+  P -226.5 659.11 terr None coll None floor None dz None overhead None
+  P -226.5 659.32 terr None coll None floor None dz None overhead None
+  P -226.5 659.53 terr None coll None floor None dz None overhead None
+  P -226.5 659.74 terr None coll None floor None dz None overhead None
+  P -226.5 659.95 terr None coll None floor None dz None overhead None
+  P -226.5 660.16 terr None coll None floor None dz None overhead None
+  P -226.5 660.37 terr None coll None floor None dz None overhead None
+  P -226.5 660.58 terr None coll None floor None dz None overhead None
+  P -226.5 660.79 terr None coll None floor None dz None overhead None
+  P -226.5 661.0 terr None coll None floor None dz None overhead None
+WALKMAX ne_landing_across 0.008 (-226.5, 644.62, -0.008)
+HOLES 8
+  HOLE 25 19.3 64.4 69.6 (-234.8, 665.8)
+  HOLE 5 34.5 64.7 84.2 (-232.8, 657.2)
+  HOLE 275 34.5 73.9 80.3 (-256.6, 638.9)
+  HOLE 335 34.5 62.3 67.0 (-232.9, 643.3)
+  HOLE 170 42.1 115.1 None (-233.3, 650.6)
+  HOLE 350 42.1 64.4 None (-232.8, 650.5)
+  HOLE 65 53.5 95.6 None (-260.4, 649.9)
+  HOLE 245 53.5 84.2 None (-260.4, 649.8)
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

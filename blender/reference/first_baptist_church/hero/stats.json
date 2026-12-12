@@ -1,0 +1,100 @@
+{
+ "slug": "first_baptist_church",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\first_baptist_church.blend",
+ "collection": "FIRST_BAPTIST_CHURCH",
+ "children": [
+  "FIRST_BAPTIST_CHURCH_MASSING",
+  "FIRST_BAPTIST_CHURCH_FACADE_NE",
+  "FIRST_BAPTIST_CHURCH_FACADE_SE",
+  "FIRST_BAPTIST_CHURCH_FACADE_NW",
+  "FIRST_BAPTIST_CHURCH_FACADE_SW",
+  "FIRST_BAPTIST_CHURCH_ROOFS",
+  "FIRST_BAPTIST_CHURCH_WINDOW_DETAIL",
+  "FIRST_BAPTIST_CHURCH_TRIM_DETAIL",
+  "FIRST_BAPTIST_CHURCH_SPIRE_DETAIL",
+  "FIRST_BAPTIST_CHURCH_RAIL_DETAIL"
+ ],
+ "objects": 43,
+ "meshObjects": 43,
+ "triangles": 28304,
+ "materials": 7,
+ "materialNames": [
+  "MAT_CopperRoof",
+  "MAT_DoorOak",
+  "MAT_IronBlack",
+  "MAT_Limestone",
+  "MAT_RoofMembraneDark",
+  "MAT_SlateBrown",
+  "MAT_StainedGlass"
+ ],
+ "glassMaterials": [
+  "MAT_StainedGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_FIRST_BAPTIST_CHURCH": {
+   "name": "SHADOW_FIRST_BAPTIST_CHURCH",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 35,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 478,
+   "usedObjects": 35,
+   "boxedObjects": 0,
+   "tris": 478,
+   "ok": true
+  },
+  "COLLIDER_FIRST_BAPTIST_CHURCH": {
+   "name": "COLLIDER_FIRST_BAPTIST_CHURCH",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 43,
+   "usedObjects": 43,
+   "boxedObjects": 0,
+   "parts": 675,
+   "reliefParts": 327,
+   "droppedFaces": 2959,
+   "trisAfterRelief": 20809,
+   "smallObjects": "upper decimated",
+   "planarTris": 20809,
+   "partSteps": [],
+   "walkZoneTris": 4886,
+   "upperTris": 10456,
+   "walkZoneM": 4.5,
+   "tris": 15342,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 28304,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FIRST_BAPTIST_CHURCH_MASSING",
+   "ok": true
+  },
+  "SHADOW_FIRST_BAPTIST_CHURCH": {
+   "value": 478,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FIRST_BAPTIST_CHURCH": {
+   "value": 15342,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

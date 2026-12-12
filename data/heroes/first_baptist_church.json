@@ -1,0 +1,49 @@
+{
+  "slug": "first_baptist_church",
+  "osm": "way/121051838",
+  "name": "First Baptist Church",
+  "model": "models/first_baptist_church.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "bellefield-front",
+      "x": -604.2,
+      "y": 318.6,
+      "heading": 242,
+      "pitch": 22,
+      "alt": 0
+    },
+    {
+      "name": "bellefield-se-lawn",
+      "x": -593.3,
+      "y": 302.7,
+      "heading": 265,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "bayard-wing",
+      "x": -678.1,
+      "y": 304.9,
+      "heading": 91,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9709,
+    "roofMedian": 0.089,
+    "tris": 28304,
+    "calls": 7,
+    "kb": 873.8
+  },
+  "sources": [
+    "https://phlf.org/?p=2956",
+    "https://www.fatherpitt.com/tag/bertram-goodhue/",
+    "American Architects and Buildings database, project 108763 (americanbuildings.org)",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "Hand-built hero: First Baptist Church, 159 N Bellefield Ave at Bayard St (Bertram Goodhue for Cram, Goodhue & Ferguson, dedicated 1912; not CMU). Perpendicular Gothic in beige limestone with grey-brown slate roofs and a slender green copper fleche and needle spire to 69.5 (about 54.5 m over grade). NE front on Bellefield: clasping buttresses with octagonal pinnacles, a 6-light great window with two transoms, a band of six small lancets in two groups in the gable, and a one-storey porch with slit-lit turrets, an 8-panel carved frieze and a low four-centred moulded portal with oak doors up six steps. Four-bay nave with copper aisle lean-tos, transepts, chancel, and the slate-roofed parish-house wing on Bayard St with its corbelled oriel. Lidar-verified massing (IoU 0.971, roof median 0.089 m), facades from Street View and Google 3D, fixed after an independent review (Tudor portal head, oriel and turret glass set into openings, gable lancet band). Known approximations: the shed in front of the SE vestibule is limestone-coloured, not white; the SW annex and low SW block are lidar-only. The terrain grid ends at y 320, so the Bellefield landing and sidewalk north of it sit on clamped edge heights. hideProcedural is empty: Schenley Place (way/313512143) abuts the annex but does not overlap."
+}

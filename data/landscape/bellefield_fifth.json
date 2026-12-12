@@ -2623,9 +2623,19 @@
    "t5175",
    "t4181",
    "t4190",
-   "t5159"
+   "t5159",
+   "t5164",
+   "t5168"
   ],
   "edit": [
+   {
+    "id": "t5164",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with First Baptist Church: trunk-inside (inside a closed volume, 1 collider faces above); crown-deep (solid geometry 1.9 m into the 2.0 m crown) - lidar top at plan u -281.3, v 640.6, inside the lidar-only low SW block M_LowSW (u -283.6..-279.3, v 639.2..645.4, flat about 3 m over grade; tree h 3.3), outside the OSM outline the lidar building mask used, so its roof returns were read as a tree. Decision: trunk inside or under the modelled building"
+   },
+   {
+    "id": "t5168",
+    "note": "hero clash (pipeline/tree_hero_clash.py) with First Baptist Church: trunk-inside (inside a closed volume, 3 collider faces above); crown-deep (solid geometry 4.9 m into the 4.9 m crown) - lidar top at plan u -285.1, v 651.1, inside the lidar-only SW annex M_AnnexSW (u -288.0..-279.6, v 645.1..655.4, ridge 23.4, about 8 m over grade; tree h 8.0), outside the OSM outline the lidar building mask used, so its roof returns were read as a tree. Decision: trunk inside or under the modelled building"
+   },
    {
     "id": "t4213",
     "species": "london plane",
