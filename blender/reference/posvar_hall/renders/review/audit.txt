@@ -1,0 +1,156 @@
+== inventory
+POSVAR_HALL_DOOR_DETAIL      F_East_Doors             tris   112 z   1.16..  6.96 collide=1 mats=['MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_East_Glazing           tris   100 z   1.16..  6.95 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_Passage_Doors          tris    50 z   2.62..  5.07 collide=1 mats=['MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_Passage_Glazing        tris   120 z   2.57..  6.40 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_Pav_1_Doors            tris    62 z   1.93..  7.32 collide=1 mats=['MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_DOOR_DETAIL      F_Pav_1_Glazing          tris    84 z   1.88..  6.75 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_Pav_2_Doors            tris    62 z   1.88..  7.32 collide=1 mats=['MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_DOOR_DETAIL      F_Pav_2_Glazing          tris    84 z   1.83..  6.75 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_Pav_3_Doors            tris    62 z   1.93..  7.32 collide=1 mats=['MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_DOOR_DETAIL      F_Pav_3_Glazing          tris    96 z   1.88..  6.75 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_West_Doors             tris    50 z   2.44..  4.89 collide=1 mats=['MAT_MullionDark']
+POSVAR_HALL_DOOR_DETAIL      F_West_Glazing           tris    36 z   2.44..  5.49 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark']
+POSVAR_HALL_ENTRANCE         F_East_Portico           tris    26 z   0.70..  1.16 collide=1 mats=['MAT_Concrete']
+POSVAR_HALL_ENTRANCE         F_Passage_Landing        tris    26 z   2.06..  2.62 collide=1 mats=['MAT_Concrete']
+POSVAR_HALL_ENTRANCE         F_Pav_1_Landing          tris    26 z   1.46..  1.93 collide=1 mats=['MAT_Concrete']
+POSVAR_HALL_ENTRANCE         F_Pav_2_Landing          tris    26 z   1.44..  1.88 collide=1 mats=['MAT_Concrete']
+POSVAR_HALL_ENTRANCE         F_Pav_3_Landing          tris    26 z   1.41..  1.93 collide=1 mats=['MAT_Concrete']
+POSVAR_HALL_ENTRANCE         F_West_Entrance          tris    36 z   1.99..  5.89 collide=1 mats=['MAT_Concrete']
+POSVAR_HALL_FACADE_E         F_Ribbons_E              tris   680 z   8.16.. 23.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_N         F_Ribbons_N              tris  1632 z   1.60.. 23.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_S         F_Podium_S               tris   492 z   2.39..  7.22 collide=0 mats=['MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_S         F_Podium_SW              tris   408 z   5.60..  6.70 collide=0 mats=['MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_S         F_Ribbons_S              tris  1160 z   8.16.. 23.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_TOP       F_TopTier_Ribbon_TE1     tris    68 z  26.36.. 28.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_TOP       F_TopTier_Ribbon_TE2     tris    68 z  26.36.. 28.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_TOP       F_TopTier_Ribbon_TN      tris   398 z  26.36.. 28.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_TOP       F_TopTier_Ribbon_TS      tris   302 z  26.36.. 28.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_TOP       F_TopTier_Ribbon_TW      tris   134 z  26.36.. 28.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_W         F_Ribbons_W              tris  1082 z   2.38.. 23.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_FACADE_W         F_StairW_Glazing         tris    92 z   5.51.. 24.35 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark']
+POSVAR_HALL_FACADE_WE        F_Ribbons_WE             tris  1008 z   2.23.. 23.00 collide=0 mats=['MAT_GlassDark', 'MAT_MullionDark', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Bump_W                 tris    12 z  24.47.. 25.97 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_CT_Fan_1               tris   140 z  29.87.. 33.35 collide=1 mats=['MAT_MetalGrey', 'MAT_MetalGrey']
+POSVAR_HALL_MASSING          M_CT_Fan_2               tris   140 z  29.87.. 33.35 collide=1 mats=['MAT_MetalGrey', 'MAT_MetalGrey']
+POSVAR_HALL_MASSING          M_CT_Fan_3               tris   140 z  29.87.. 33.35 collide=1 mats=['MAT_MetalGrey', 'MAT_MetalGrey']
+POSVAR_HALL_MASSING          M_CT_Fan_4               tris   140 z  29.87.. 33.35 collide=1 mats=['MAT_MetalGrey', 'MAT_MetalGrey']
+POSVAR_HALL_MASSING          M_CT_Fan_5               tris   140 z  29.87.. 33.35 collide=1 mats=['MAT_MetalGrey', 'MAT_MetalGrey']
+POSVAR_HALL_MASSING          M_CT_Fan_6               tris   140 z  29.87.. 33.35 collide=1 mats=['MAT_MetalGrey', 'MAT_MetalGrey']
+POSVAR_HALL_MASSING          M_CT_Frame_A             tris    32 z  29.87.. 33.40 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_CT_Frame_B             tris    32 z  29.87.. 33.40 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_CT_Frame_C             tris    32 z  29.87.. 33.40 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Fill                   tris   354 z  -0.25.. 15.40 collide=1 mats=['MAT_Concrete']
+POSVAR_HALL_MASSING          M_Ground_A               tris    60 z  -0.25..  7.00 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Ground_B               tris    12 z  -0.25..  7.00 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Link_NW                tris    20 z   2.23.. 24.77 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Link_NW_Rim            tris    48 z  24.77.. 25.50 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Main_Box               tris    44 z  15.40.. 24.77 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Main_S2                tris    44 z   7.00.. 11.20 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Main_S3                tris    44 z  11.20.. 15.40 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Notch                  tris    12 z   1.54.. 11.50 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Parapet_Low            tris    96 z  24.77.. 25.50 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Parapet_Up             tris   160 z  29.47.. 30.60 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Pav_1                  tris    12 z   1.24..  7.30 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Pav_1_Rim              tris    32 z   7.30..  7.85 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Pav_2                  tris    12 z   1.24..  7.30 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Pav_2_Rim              tris    32 z   7.30..  7.85 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Pav_3                  tris    12 z   0.73..  7.30 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_Pav_3_Rim              tris    32 z   7.30..  7.85 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Piers                  tris   228 z  -0.25.. 29.30 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_RoofBox_W              tris    12 z  24.47.. 26.27 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_MASSING          M_RoofBox_W_Rim          tris    32 z  26.27.. 26.90 collide=1 mats=['MAT_Concrete', 'MAT_Concrete']
+POSVAR_HALL_MASSING          M_Sky_1                  tris    12 z  24.47.. 27.00 collide=1 mats=['MAT_Concrete', 'MAT_GlassAtrium']
+POSVAR_HALL_MASSING          M_Sky_2                  tris    12 z  24.47.. 27.00 collide=1 mats=['MAT_Concrete', 'MAT_GlassAtrium']
+POSVAR_HALL_MASSING          M_Sky_3                  tris    12 z  24.47.. 27.00 collide=1 mats=['MAT_Concrete', 'MAT_GlassAtrium']
+POSVAR_HALL_MASSING          M_Sky_4                  tris    12 z  24.47.. 27.00 collide=1 mats=['MAT_Concrete', 'MAT_GlassAtrium']
+POSVAR_HALL_MASSING          M_Sky_5                  tris    12 z  24.47.. 27.00 collide=1 mats=['MAT_Concrete', 'MAT_GlassAtrium']
+POSVAR_HALL_MASSING          M_Units                  tris   168 z  29.87.. 31.48 collide=1 mats=['MAT_MetalGrey', 'MAT_MetalGrey']
+POSVAR_HALL_MASSING          M_Upper                  tris    80 z  24.77.. 30.07 collide=1 mats=['MAT_Concrete', 'MAT_RoofMembrane']
+POSVAR_HALL_ROOF_DETAIL      F_Davits_E               tris    40 z  24.77.. 26.59 collide=0 mats=['MAT_MullionDark']
+POSVAR_HALL_ROOF_DETAIL      F_Davits_N               tris   200 z  24.77.. 26.59 collide=0 mats=['MAT_MullionDark']
+POSVAR_HALL_ROOF_DETAIL      F_Davits_S               tris   160 z  24.77.. 26.59 collide=0 mats=['MAT_MullionDark']
+POSVAR_HALL_ROOF_DETAIL      F_Davits_W               tris   120 z  24.77.. 26.59 collide=0 mats=['MAT_MullionDark']
+POSVAR_HALL_ROOF_DETAIL      F_Davits_WE              tris    80 z  24.77.. 26.59 collide=0 mats=['MAT_MullionDark']
+POSVAR_HALL_SOFFIT_DETAIL    F_Soffits_E              tris   312 z  10.65.. 15.40 collide=0 mats=['MAT_Concrete']
+POSVAR_HALL_SOFFIT_DETAIL    F_Soffits_N              tris   600 z  10.65.. 15.40 collide=0 mats=['MAT_Concrete']
+POSVAR_HALL_SOFFIT_DETAIL    F_Soffits_S              tris   468 z  10.65.. 15.40 collide=0 mats=['MAT_Concrete']
+POSVAR_HALL_SOFFIT_DETAIL    F_Soffits_W              tris   360 z  10.65.. 15.40 collide=0 mats=['MAT_Concrete']
+POSVAR_HALL_SOFFIT_DETAIL    F_Soffits_WE             tris   384 z  10.65.. 15.40 collide=0 mats=['MAT_Concrete']
+== massing volumes (open edges / signed volume)
+  M_Upper: open 0 nonmanifold 2 vol 27901.1
+  M_Fill: open 203 nonmanifold 8 vol 13486.7
+== coplanar same-facing overlaps > 0.02 m2 (z-fight candidates)
+  M_Fill x M_Main_S2: 8 face pairs, 2070.63 m2; largest 1027.25 m2 at world (-756.88, -407.11, 7.0) (u -847.2, v -144.4) n (0.0, 0.0, -1.0)
+  M_Parapet_Low x M_Upper: 7 face pairs, 279.73 m2; largest 184.36 m2 at world (-734.4, -413.72, 24.77) (u -828.0, v -157.9) n (0.0, 0.0, -1.0)
+  M_Ground_A x M_Ground_A: 6 face pairs, 229.11 m2; largest 64.64 m2 at world (-712.2, -371.82, 7.0) (u -793.6, v -125.2) n (0.0, 0.0, 1.0)
+  M_Main_S3 x M_Main_S3: 3 face pairs, 148.61 m2; largest 104.73 m2 at world (-725.06, -353.57, 15.4) (u -800.0, v -103.8) n (0.0, 0.0, 1.0)
+  M_Parapet_Up x M_Upper: 4 face pairs, 67.56 m2; largest 29.40 m2 at world (-728.69, -378.17, 27.42) (u -811.3, v -126.0) n (0.32, -0.95, 0.0)
+  M_Upper x M_Upper: 3 face pairs, 62.48 m2; largest 21.56 m2 at world (-736.68, -376.12, 30.07) (u -818.2, v -121.5) n (0.0, 0.0, 1.0)
+  M_Main_S2 x M_Main_S2: 2 face pairs, 54.68 m2; largest 40.15 m2 at world (-756.88, -407.11, 11.2) (u -847.2, v -144.4) n (0.0, 0.0, 1.0)
+  M_Fill x M_Fill: 9 face pairs, 20.06 m2; largest 8.08 m2 at world (-684.86, -336.44, -0.25) (u -756.4, v -100.4) n (0.0, 0.0, -1.0)
+  M_Link_NW_Rim x M_Parapet_Low: 6 face pairs, 18.87 m2; largest 9.30 m2 at world (-798.04, -359.57, 24.77) (u -871.0, v -86.2) n (0.0, 0.0, -1.0)
+  M_Fill x M_Ground_A: 8 face pairs, 17.84 m2; largest 15.62 m2 at world (-723.91, -359.51, -0.25) (u -800.8, v -109.8) n (0.0, 0.0, -1.0)
+  M_Main_Box x M_Main_Box: 1 face pairs, 10.18 m2; largest 10.18 m2 at world (-756.87, -409.64, 15.4) (u -848.0, v -146.8) n (0.0, 0.0, -1.0)
+  M_Link_NW x M_Main_Box: 1 face pairs, 9.27 m2; largest 9.27 m2 at world (-807.19, -334.53, 24.77) (u -871.7, v -59.6) n (0.0, 0.0, 1.0)
+  M_Fill x M_Piers: 9 face pairs, 3.86 m2; largest 0.45 m2 at world (-794.11, -373.92, -0.25) (u -871.9, v -101.1) n (0.0, 0.0, -1.0)
+  M_Fill x M_Pav_3: 1 face pairs, 3.46 m2; largest 3.46 m2 at world (-693.17, -334.78, 7.3) (u -763.7, v -96.2) n (0.0, 0.0, 1.0)
+  M_Ground_A x M_Piers: 4 face pairs, 3.17 m2; largest 1.00 m2 at world (-717.01, -413.02, -0.25) (u -811.3, v -162.8) n (0.0, 0.0, -1.0)
+  M_CT_Fan_5 x M_CT_Frame_C: 8 face pairs, 2.67 m2; largest 0.51 m2 at world (-733.29, -410.43, 29.87) (u -825.9, v -155.1) n (0.0, 0.0, -1.0)
+  M_Fill x M_Pav_2: 1 face pairs, 2.31 m2; largest 2.31 m2 at world (-712.27, -341.21, 7.3) (u -783.9, v -96.2) n (0.0, 0.0, 1.0)
+  F_East_Doors x F_East_Glazing: 6 face pairs, 2.13 m2; largest 0.91 m2 at world (-659.68, -354.95, 3.71) (u -738.4, v -126.0) n (0.0, 0.0, 1.0)
+  M_CT_Fan_3 x M_CT_Frame_B: 6 face pairs, 2.00 m2; largest 0.86 m2 at world (-752.72, -416.97, 29.87) (u -846.4, v -155.1) n (0.0, 0.0, -1.0)
+  F_Soffits_N x F_Soffits_N: 45 face pairs, 1.70 m2; largest 0.04 m2 at world (-740.1, -354.38, 15.0) (u -814.5, v -99.8) n (0.0, 0.0, -1.0)
+  F_Soffits_S x F_Soffits_S: 35 face pairs, 1.32 m2; largest 0.04 m2 at world (-716.62, -399.0, 15.0) (u -806.5, v -149.6) n (0.0, 0.0, -1.0)
+  M_CT_Fan_6 x M_CT_Fan_6: 12 face pairs, 1.26 m2; largest 0.23 m2 at world (-721.76, -406.76, 31.65) (u -813.8, v -155.3) n (0.0, 0.0, 1.0)
+  M_CT_Fan_3 x M_CT_Fan_3: 12 face pairs, 1.26 m2; largest 0.23 m2 at world (-749.72, -416.17, 31.65) (u -843.3, v -155.3) n (0.0, 0.0, 1.0)
+  F_Soffits_WE x F_Soffits_WE: 30 face pairs, 1.13 m2; largest 0.04 m2 at world (-766.86, -363.06, 15.0) (u -842.6, v -99.5) n (0.0, 0.0, -1.0)
+  F_Soffits_W x F_Soffits_W: 26 face pairs, 0.99 m2; largest 0.05 m2 at world (-803.73, -341.55, 15.0) (u -870.7, v -67.4) n (0.0, 0.0, -1.0)
+  M_CT_Fan_2 x M_CT_Fan_2: 10 face pairs, 0.94 m2; largest 0.37 m2 at world (-758.35, -419.99, 29.87) (u -852.7, v -156.2) n (0.0, 0.0, -1.0)
+  M_CT_Fan_1 x M_CT_Fan_1: 10 face pairs, 0.94 m2; largest 0.37 m2 at world (-767.45, -423.05, 29.87) (u -862.3, v -156.2) n (0.0, 0.0, -1.0)
+  M_CT_Fan_4 x M_CT_Fan_4: 10 face pairs, 0.94 m2; largest 0.37 m2 at world (-739.49, -413.64, 29.87) (u -832.8, v -156.2) n (0.0, 0.0, -1.0)
+  F_Soffits_E x F_Soffits_E: 25 face pairs, 0.94 m2; largest 0.04 m2 at world (-648.54, -371.34, 15.0) (u -733.1, v -145.1) n (0.0, 0.0, -1.0)
+  M_CT_Fan_5 x M_CT_Fan_5: 10 face pairs, 0.77 m2; largest 0.16 m2 at world (-727.94, -411.19, 29.87) (u -821.1, v -157.5) n (0.0, 0.0, -1.0)
+  M_Link_NW x M_Link_NW: 1 face pairs, 0.69 m2; largest 0.69 m2 at world (-813.54, -330.09, 2.23) (u -876.3, v -53.4) n (0.0, 0.0, -1.0)
+  F_Pav_1_Doors x F_Pav_1_Glazing: 2 face pairs, 0.48 m2; largest 0.24 m2 at world (-730.75, -343.99, 4.48) (u -802.3, v -92.9) n (0.0, 0.0, 1.0)
+  F_Pav_3_Doors x F_Pav_3_Glazing: 2 face pairs, 0.48 m2; largest 0.24 m2 at world (-694.21, -331.69, 4.48) (u -763.7, v -92.9) n (0.0, 0.0, 1.0)
+  F_Pav_2_Doors x F_Pav_2_Glazing: 2 face pairs, 0.48 m2; largest 0.24 m2 at world (-713.31, -338.12, 4.43) (u -783.9, v -92.9) n (0.0, 0.0, 1.0)
+  F_Ribbons_W x F_Ribbons_W: 4 face pairs, 0.40 m2; largest 0.10 m2 at world (-796.93, -363.74, 17.73) (u -871.3, v -90.6) n (-0.95, -0.32, 0.0)
+  F_West_Doors x F_West_Glazing: 2 face pairs, 0.16 m2; largest 0.08 m2 at world (-786.48, -395.04, 2.51) (u -871.4, v -123.6) n (-0.95, -0.32, 0.0)
+  M_Fill x M_Ground_B: 1 face pairs, 0.15 m2; largest 0.15 m2 at world (-793.8, -327.02, -0.25) (u -856.6, v -56.7) n (0.0, 0.0, -1.0)
+  F_TopTier_Ribbon_TW x M_Upper: 1 face pairs, 0.11 m2; largest 0.11 m2 at world (-769.64, -379.56, 27.42) (u -850.5, v -114.3) n (-0.95, -0.32, 0.0)
+  F_Passage_Landing x F_Passage_Landing: 1 face pairs, 0.07 m2; largest 0.07 m2 at world (-782.0, -362.09, 2.62) (u -856.6, v -93.8) n (0.0, 0.0, 1.0)
+== collider {"SHADOW_POSVAR_HALL": {"name": "SHADOW_POSVAR_HALL", "budget": 3000, "source": "massing", "sourceObjects": 37, "smallObjects": "drop", "smallBelowM": 0.0, "planarTris": 2550, "usedObjects": 37, "boxedObjects": 0, "tris": 2550, "ok": true}, "COLLIDER_POSVAR_HALL": {"name": "COLLIDER_POSVAR_HALL", "budget": 16000, "source": "render-minus-relief", "sourceObjects": 78, "usedObjects": 78, "boxedObjects": 0, "parts": 1921, "reliefParts": 1134, "droppedFaces": 3395, "trisAfterRelief": 7059, "smallObjects": "relief-dropped", "planarTris": 7059, "tris": 7059, "ok": true}}
+== entrance walks (u, v); door planes: east u -738.47 v -126, pav v -92.97, west u -871.27 v -124, passage v -94.37
+  east Schenley Dr: max riser 0.01, stop None, final z 1.16; profile [(-716.9, -126.0, 0.85, 'dem'), (-718.8, -126.0, 0.87, 'dem'), (-720.7, -126.0, 1.0, 'dem'), (-722.6, -126.0, 1.11, 'dem'), (-724.5, -126.0, 1.21, 'dem'), (-726.4, -126.0, 1.24, 'dem'), (-728.3, -126.0, 1.23, 'dem'), (-730.2, -126.0, 1.2, 'dem'), (-732.1, -126.0, 1.16, 'col'), (-734.0, -126.0, 1.16, 'col'), (-735.9, -126.0, 1.16, 'col'), (-737.8, -126.0, 1.16, 'col')]
+  east, off-axis v -131: max riser 0.01, stop None, final z 1.16; profile [(-716.9, -131.0, 0.82, 'dem'), (-718.8, -131.0, 0.93, 'dem'), (-720.7, -131.0, 1.03, 'dem'), (-722.6, -131.0, 1.12, 'dem'), (-724.5, -131.0, 1.19, 'dem'), (-726.4, -131.0, 1.22, 'dem'), (-728.3, -131.0, 1.21, 'dem'), (-730.2, -131.0, 1.2, 'dem'), (-732.1, -131.0, 1.16, 'col'), (-734.0, -131.0, 1.16, 'col'), (-735.9, -131.0, 1.16, 'col'), (-737.8, -131.0, 1.16, 'col')]
+  pavilion 1: max riser 0.01, stop None, final z 1.93; profile [(-802.3, -81.0, 2.26, 'dem'), (-802.3, -82.0, 2.28, 'dem'), (-802.3, -83.0, 2.29, 'dem'), (-802.3, -84.0, 2.21, 'dem'), (-802.3, -85.0, 2.08, 'dem'), (-802.3, -86.0, 1.98, 'dem'), (-802.3, -87.0, 1.95, 'dem'), (-802.3, -88.0, 1.92, 'dem'), (-802.3, -89.0, 1.89, 'dem'), (-802.3, -90.0, 1.88, 'dem'), (-802.3, -91.0, 1.88, 'dem'), (-802.3, -92.0, 1.93, 'col')]
+  pavilion 2: max riser 0.01, stop None, final z 1.88; profile [(-783.9, -81.0, 1.96, 'dem'), (-783.9, -82.0, 2.02, 'dem'), (-783.9, -83.0, 2.11, 'dem'), (-783.9, -84.0, 2.13, 'dem'), (-783.9, -85.0, 2.02, 'dem'), (-783.9, -86.0, 1.93, 'dem'), (-783.9, -87.0, 1.91, 'dem'), (-783.9, -88.0, 1.9, 'dem'), (-783.9, -89.0, 1.89, 'dem'), (-783.9, -90.0, 1.88, 'dem'), (-783.9, -91.0, 1.85, 'dem'), (-783.9, -92.0, 1.88, 'col')]
+  pavilion 3: max riser 0.02, stop None, final z 1.93; profile [(-763.8, -81.0, 1.86, 'dem'), (-763.8, -82.0, 1.88, 'dem'), (-763.8, -83.0, 1.9, 'dem'), (-763.8, -84.0, 1.9, 'dem'), (-763.8, -85.0, 1.89, 'dem'), (-763.8, -86.0, 1.89, 'dem'), (-763.8, -87.0, 1.9, 'dem'), (-763.8, -88.0, 1.89, 'dem'), (-763.8, -89.0, 1.89, 'dem'), (-763.8, -90.0, 1.86, 'dem'), (-763.8, -91.0, 1.84, 'col'), (-763.8, -92.0, 1.93, 'col')]
+  west Bouquet St: max riser 0.01, stop None, final z 2.44; profile [(-883.9, -124.0, 2.8, 'dem'), (-882.8, -124.0, 2.79, 'dem'), (-881.7, -124.0, 2.77, 'dem'), (-880.6, -124.0, 2.72, 'dem'), (-879.5, -124.0, 2.58, 'dem'), (-878.4, -124.0, 2.47, 'dem'), (-877.3, -124.0, 2.42, 'dem'), (-876.2, -124.0, 2.41, 'dem'), (-875.1, -124.0, 2.4, 'dem'), (-874.0, -124.0, 2.4, 'dem'), (-872.9, -124.0, 2.43, 'col'), (-871.8, -124.0, 2.44, 'col')]
+  passage door: max riser 0.00, stop None, final z 2.62; profile [(-856.6, -89.4, 2.76, 'dem'), (-856.6, -89.8, 2.76, 'dem'), (-856.6, -90.2, 2.75, 'dem'), (-856.6, -90.6, 2.75, 'dem'), (-856.6, -91.0, 2.75, 'dem'), (-856.6, -91.4, 2.75, 'dem'), (-856.6, -91.8, 2.74, 'dem'), (-856.6, -92.2, 2.73, 'dem'), (-856.6, -92.6, 2.71, 'dem'), (-856.6, -93.0, 2.62, 'col'), (-856.6, -93.4, 2.62, 'col'), (-856.6, -93.8, 2.62, 'col')]
+  passage through (v -77): max riser 0.01, stop None, final z 2.50; profile [(-889.2, -77.0, 3.14, 'dem'), (-883.4, -77.0, 3.03, 'dem'), (-877.6, -77.0, 2.98, 'dem'), (-871.8, -77.0, 3.03, 'dem'), (-866.0, -77.0, 2.97, 'dem'), (-860.2, -77.0, 2.89, 'dem'), (-854.4, -77.0, 2.81, 'dem'), (-848.6, -77.0, 2.72, 'dem'), (-842.8, -77.0, 2.61, 'dem'), (-837.0, -77.0, 2.5, 'dem'), (-831.2, -77.0, 2.5, 'dem'), (-825.4, -77.0, 2.49, 'dem')]
+  passage through (v -83): max riser 0.01, stop None, final z 2.52; profile [(-889.2, -83.0, 3.07, 'dem'), (-883.4, -83.0, 2.97, 'dem'), (-877.6, -83.0, 2.95, 'dem'), (-871.8, -83.0, 3.06, 'dem'), (-866.0, -83.0, 3.02, 'dem'), (-860.2, -83.0, 2.94, 'dem'), (-854.4, -83.0, 2.85, 'dem'), (-848.6, -83.0, 2.77, 'dem'), (-842.8, -83.0, 2.68, 'dem'), (-837.0, -83.0, 2.81, 'dem'), (-831.2, -83.0, 2.47, 'dem'), (-825.4, -83.0, 2.51, 'dem')]
+  passage N-S from plaza (u -856.6): max riser 0.00, stop (-856.6, -45.5, 2.7, 'blocked at +0.36'), final z 2.70; profile [(-856.6, -44.4, 2.69, 'dem')]
+  north wall test u -820: max riser 0.00, stop (-820.0, -101.6, 2.33, 'blocked at +0.36'), final z 2.33; profile [(-820.0, -82.0, 2.49, 'dem'), (-820.0, -84.0, 2.49, 'dem'), (-820.0, -86.0, 2.4, 'dem'), (-820.0, -88.0, 2.37, 'dem'), (-820.0, -90.0, 2.39, 'dem'), (-820.0, -92.0, 2.34, 'dem'), (-820.0, -94.0, 2.38, 'dem'), (-820.0, -96.0, 2.38, 'dem'), (-820.0, -98.0, 2.35, 'dem'), (-820.0, -100.0, 2.34, 'dem')]
+  south wall test u -780: max riser 0.02, stop (-780.0, -150.2, 2.52, 'blocked at +0.36'), final z 2.52; profile [(-780.0, -167.5, 2.4, 'dem'), (-780.0, -165.0, 2.4, 'dem'), (-780.0, -162.5, 2.45, 'dem'), (-780.0, -160.0, 2.8, 'dem'), (-780.0, -157.5, 2.81, 'dem'), (-780.0, -155.0, 2.81, 'dem'), (-780.0, -152.5, 2.79, 'dem')]
+  SW block west face v -145: max riser 0.05, stop (-865.6, -145.0, 2.49, 'blocked at +0.36'), final z 2.49; profile [(-887.5, -145.0, 2.02, 'dem'), (-885.0, -145.0, 2.66, 'dem'), (-882.5, -145.0, 2.68, 'dem'), (-880.0, -145.0, 2.17, 'dem'), (-877.5, -145.0, 2.37, 'dem'), (-875.0, -145.0, 2.41, 'dem'), (-872.5, -145.0, 2.43, 'dem'), (-870.0, -145.0, 2.42, 'dem'), (-867.5, -145.0, 2.48, 'dem')]
+  NE corner path: max riser 0.01, stop (-753.7, -95.0, 1.51, 'blocked at +0.36'), final z 1.51; profile [(-723.3, -95.0, 1.03, 'dem'), (-726.6, -95.0, 1.16, 'dem'), (-729.9, -95.0, 1.23, 'dem'), (-733.2, -95.0, 1.32, 'dem'), (-736.5, -95.0, 1.42, 'dem'), (-739.8, -95.0, 1.39, 'dem'), (-743.1, -95.0, 1.37, 'dem'), (-746.4, -95.0, 1.38, 'dem'), (-749.7, -95.0, 1.39, 'dem'), (-753.0, -95.0, 1.47, 'dem')]
+== doors: bottom of door frames vs landing top vs DEM
+  F_East_Doors: door bottom 1.16 at (u -738.3, v -126.0); surface under 1.16 (col); DEM 1.17
+  F_Pav_1_Doors: door bottom 1.93 at (u -802.3, v -92.9); surface under 1.98 (col); DEM 1.89
+  F_Pav_2_Doors: door bottom 1.88 at (u -783.9, v -92.9); surface under 1.93 (col); DEM 1.91
+  F_Pav_3_Doors: door bottom 1.93 at (u -763.8, v -92.9); surface under 1.98 (col); DEM 1.92
+  F_West_Doors: door bottom 2.44 at (u -871.4, v -124.0); surface under 2.54 (col); DEM 2.41
+  F_Passage_Doors: door bottom 2.62 at (u -856.7, v -94.3); surface under 2.67 (col); DEM 2.51
+== ground contact (objects whose bottom edge is above grade somewhere)
+  M_Pav_1_Rim: bottom 7.30 is 5.40 m above the DEM at (u -794.0, v -93.0)
+  M_Pav_2_Rim: bottom 7.30 is 5.39 m above the DEM at (u -792.2, v -93.0)
+  M_Pav_3_Rim: bottom 7.30 is 5.87 m above the DEM at (u -753.6, v -93.0)
+  M_Main_S2: bottom 7.00 is 5.83 m above the DEM at (u -734.9, v -101.6)
+  F_Ribbons_N: bottom 1.60 is 0.27 m above the DEM at (u -740.3, v -101.5)
+  F_Podium_SW: bottom 5.60 is 4.26 m above the DEM at (u -868.0, v -163.3)
+  F_StairW_Glazing: bottom 5.51 is 3.10 m above the DEM at (u -871.3, v -126.6)
+  F_Pav_3_Glazing: bottom 1.88 is 0.42 m above the DEM at (u -754.1, v -92.9)
+  F_Passage_Doors: bottom 2.62 is 0.14 m above the DEM at (u -855.8, v -94.4)
+  F_Passage_Glazing: bottom 2.57 is 0.25 m above the DEM at (u -844.8, v -94.4)

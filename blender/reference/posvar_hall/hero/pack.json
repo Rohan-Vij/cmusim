@@ -1,0 +1,78 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\posvar_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\posvar_hall.glb",
+ "inputKb": 1655.5,
+ "kb": 431.9,
+ "meshes": 6,
+ "primitives": 6,
+ "tris": 14596,
+ "materials": 6,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_GlassAtrium",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane"
+ ],
+ "input_": {
+  "nodes": 84,
+  "meshes": 84,
+  "primitives": 158,
+  "tris": 14596,
+  "materials": 6
+ },
+ "proxies": {
+  "COLLIDER_POSVAR_HALL": {
+   "role": "collider",
+   "tris": 7865,
+   "primitives": 1
+  },
+  "SHADOW_POSVAR_HALL": {
+   "role": "shadow",
+   "tris": 2604,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 2,
+  "open": 136,
+  "punched": 128
+ },
+ "budgets": {
+  "meshes": {
+   "value": 6,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 14596,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 6,
+   "was": 6,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 14596,
+   "was": 14596,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_POSVAR_HALL",
+   "value": 2604,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_POSVAR_HALL",
+   "value": 7865,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

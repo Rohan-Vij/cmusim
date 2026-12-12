@@ -1,0 +1,97 @@
+{
+ "slug": "posvar_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\posvar_hall.blend",
+ "collection": "POSVAR_HALL",
+ "children": [
+  "POSVAR_HALL_MASSING",
+  "POSVAR_HALL_FACADE_N",
+  "POSVAR_HALL_SOFFIT_DETAIL",
+  "POSVAR_HALL_FACADE_E",
+  "POSVAR_HALL_FACADE_S",
+  "POSVAR_HALL_FACADE_W",
+  "POSVAR_HALL_FACADE_WE",
+  "POSVAR_HALL_DOOR_DETAIL",
+  "POSVAR_HALL_FACADE_TOP",
+  "POSVAR_HALL_ENTRANCE",
+  "POSVAR_HALL_ROOF_DETAIL"
+ ],
+ "objects": 84,
+ "meshObjects": 84,
+ "triangles": 14596,
+ "materials": 6,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_GlassAtrium",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembrane"
+ ],
+ "glassMaterials": [
+  "MAT_GlassAtrium",
+  "MAT_GlassDark"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_POSVAR_HALL": {
+   "name": "SHADOW_POSVAR_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 37,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2604,
+   "usedObjects": 37,
+   "boxedObjects": 0,
+   "tris": 2604,
+   "ok": true
+  },
+  "COLLIDER_POSVAR_HALL": {
+   "name": "COLLIDER_POSVAR_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 84,
+   "usedObjects": 84,
+   "boxedObjects": 0,
+   "parts": 2021,
+   "reliefParts": 1118,
+   "droppedFaces": 3346,
+   "trisAfterRelief": 7865,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7865,
+   "tris": 7865,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 14596,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "POSVAR_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_POSVAR_HALL": {
+   "value": 2604,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_POSVAR_HALL": {
+   "value": 7865,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

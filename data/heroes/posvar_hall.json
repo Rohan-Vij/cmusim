@@ -1,0 +1,61 @@
+{
+  "slug": "posvar_hall",
+  "osm": "way/154268802",
+  "name": "Wesley W. Posvar Hall",
+  "model": "models/posvar_hall.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "schenley-dr-portico",
+      "x": -628.0,
+      "y": -344.3,
+      "heading": 251,
+      "pitch": 7,
+      "alt": 0,
+      "note": "Schenley Dr kerb on the Galleria axis: the four-pier portico and the glazed recess with two pairs of doors under the cantilevered box, the stepped ribbon bays either side"
+    },
+    {
+      "name": "bouquet-st-entrance",
+      "x": -801.0,
+      "y": -394.4,
+      "heading": 71,
+      "pitch": 8,
+      "alt": 0,
+      "note": "S Bouquet St sidewalk: the recessed glazed portal in the bay north of the glazed stair (solid base, curtain wall from storey 2), the passage mouth under the west wing to the left"
+    },
+    {
+      "name": "bouquet-roberto-clemente-corner",
+      "x": -786.1,
+      "y": -454.5,
+      "heading": 31,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Bouquet St / Roberto Clemente Dr corner: the open two-storey loggia under the SW block, the stepped ribbon bays of its south face and the blank cooling block above"
+    },
+    {
+      "name": "hillman-plaza",
+      "x": -727.0,
+      "y": -316.4,
+      "heading": 161,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Hillman / Forbes Quad plaza: the three glazed north pavilions, the stepped bays above and the two-storey glazed lobby in the inner corner to the right"
+    }
+  ],
+  "metrics": {
+    "iou": 0.9482,
+    "roofMedian": 0.04,
+    "tris": 14596,
+    "calls": 6,
+    "kb": 431.9,
+    "iouWaiver": "lidar-only cells are all outside the OSM outline: the unmapped David Lawrence Hall wing north of the west wing, relation/9927678 west of the link, and street/plaza/terrace trees; 0 model-only cells, roof median 0.04 m, p95 0.30 m"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Wesley_W._Posvar_Hall (history, 1975-78, architects, five-storey height cap, Galleria, garage)",
+    "USGS 3DEP lidar 2024 (PA_17County_D24), ref.json",
+    "https://www.openstreetmap.org/way/154268802"
+  ],
+  "note": "University of Pittsburgh (not CMU). Brutalist stepped bays (storeys 2-3 step back under cantilevered 4-5 boxes), Schenley Dr portico, north plaza pavilions, Bouquet St portal and passage under the west wing, SW corner loggia. The south terrace and its louvred street-edge parapet (v ~ -171), the NW outdoor stair and the unmapped David Lawrence Hall wing are not part of the model."
+}

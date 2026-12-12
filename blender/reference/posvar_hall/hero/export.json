@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\posvar_hall.raw.glb",
+ "objects": 84,
+ "triangles": 14596,
+ "materials": 6,
+ "proxies": {
+  "SHADOW_POSVAR_HALL": {
+   "name": "SHADOW_POSVAR_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 37,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2604,
+   "usedObjects": 37,
+   "boxedObjects": 0,
+   "tris": 2604,
+   "ok": true
+  },
+  "COLLIDER_POSVAR_HALL": {
+   "name": "COLLIDER_POSVAR_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 84,
+   "usedObjects": 84,
+   "boxedObjects": 0,
+   "parts": 2021,
+   "reliefParts": 1118,
+   "droppedFaces": 3346,
+   "trisAfterRelief": 7865,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7865,
+   "tris": 7865,
+   "ok": true
+  }
+ },
+ "kb": 1655.5,
+ "ok": true,
+ "slug": "posvar_hall",
+ "command": "export"
+}

@@ -1,0 +1,170 @@
+{
+ "cells_compared": 5592,
+ "roof_residual_median_abs": 0.04,
+ "roof_residual_p95_abs": 0.3,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.9033,
+ "iou_osm": 0.9363,
+ "iou_lidar_tolerant": 0.9482,
+ "cells_lidar_only_beyond_1m": 565,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -827.0,
+   -324.0
+  ],
+  [
+   -815.0,
+   -337.0
+  ],
+  [
+   -809.0,
+   -342.0
+  ],
+  [
+   -806.0,
+   -315.0
+  ],
+  [
+   -803.0,
+   -354.0
+  ],
+  [
+   -800.0,
+   -313.0
+  ],
+  [
+   -791.0,
+   -310.0
+  ],
+  [
+   -780.0,
+   -410.0
+  ],
+  [
+   -768.0,
+   -345.0
+  ],
+  [
+   -730.0,
+   -338.0
+  ],
+  [
+   -705.0,
+   -399.0
+  ],
+  [
+   -683.0,
+   -391.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 33.4,
+ "dsm_max_in_footprint": 33.63,
+ "worst_cells": [
+  [
+   -767.0,
+   -426.0,
+   30.07,
+   33.52
+  ],
+  [
+   -769.0,
+   -418.0,
+   30.07,
+   33.52
+  ],
+  [
+   -732.0,
+   -406.0,
+   30.07,
+   33.51
+  ],
+  [
+   -721.0,
+   -402.0,
+   30.07,
+   33.49
+  ],
+  [
+   -750.0,
+   -420.0,
+   30.07,
+   33.49
+  ],
+  [
+   -733.0,
+   -406.0,
+   30.07,
+   33.47
+  ],
+  [
+   -759.0,
+   -415.0,
+   30.07,
+   33.46
+  ],
+  [
+   -720.0,
+   -403.0,
+   30.07,
+   33.45
+  ],
+  [
+   -731.0,
+   -406.0,
+   30.07,
+   33.44
+  ],
+  [
+   -760.0,
+   -415.0,
+   30.07,
+   33.35
+  ],
+  [
+   -738.0,
+   -416.0,
+   30.07,
+   33.16
+  ],
+  [
+   -763.0,
+   -388.0,
+   30.07,
+   31.36
+  ],
+  [
+   -683.0,
+   -341.0,
+   31.44,
+   30.18
+  ],
+  [
+   -796.0,
+   -318.0,
+   24.77,
+   25.98
+  ],
+  [
+   -683.0,
+   -343.0,
+   30.07,
+   31.2
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\posvar_hall\\ref.json",
+ "iou_waiver": "lidar-only cells are all outside the OSM outline: the unmapped David Lawrence Hall wing north of the west wing, relation/9927678 west of the link, and street/plaza/terrace trees; 0 model-only cells, roof median 0.04 m, p95 0.30 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.9482 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "posvar_hall",
+ "command": "verify"
+}
