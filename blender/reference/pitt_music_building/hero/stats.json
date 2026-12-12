@@ -53,11 +53,11 @@
    "boxedObjects": 0,
    "parts": 479,
    "reliefParts": 199,
-   "droppedFaces": 828,
-   "trisAfterRelief": 12502,
+   "droppedFaces": 834,
+   "trisAfterRelief": 12484,
    "smallObjects": "relief-dropped",
-   "planarTris": 12502,
-   "tris": 12502,
+   "planarTris": 12484,
+   "tris": 12484,
    "ok": true
   }
  },
@@ -85,7 +85,7 @@
    "ok": true
   },
   "COLLIDER_PITT_MUSIC_BUILDING": {
-   "value": 12502,
+   "value": 12484,
    "max": 16000,
    "ok": true
   }

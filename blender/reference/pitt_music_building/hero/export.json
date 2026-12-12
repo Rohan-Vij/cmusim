@@ -26,15 +26,15 @@
    "boxedObjects": 0,
    "parts": 479,
    "reliefParts": 199,
-   "droppedFaces": 828,
-   "trisAfterRelief": 12502,
+   "droppedFaces": 834,
+   "trisAfterRelief": 12484,
    "smallObjects": "relief-dropped",
-   "planarTris": 12502,
-   "tris": 12502,
+   "planarTris": 12484,
+   "tris": 12484,
    "ok": true
   }
  },
- "kb": 1752.2,
+ "kb": 1751.1,
  "ok": true,
  "slug": "pitt_music_building",
  "command": "export"

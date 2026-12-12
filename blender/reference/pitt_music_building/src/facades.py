@@ -616,12 +616,16 @@ ext(SE, frC, [(0.0, 9.0), (ST_FOOT - sH(-280.1) + 0.1, 9.0), (ST_FOOT - sH(-280.
               (ST_TOP - sH(-280.1), FL + 0.12), (0.0, FL + 0.12)], 0.0, 0.3, STONE)     # low stringer: steps read open
 RAIL_H = 0.9
 for v_r in (516.32, 514.8):                     # two iron handrails down the stair
-    p_top = P3(-280.0, v_r, FL + RAIL_H)
+    # follow-up (Street View Nov 2024, Bellefield x Fifth): both balustrades stop at the top step. The inboard one
+    # (v 516.32) used to run on level 1.8 m across the top landing, a free-standing rail the collider keeps, which
+    # blocked the turn from the landing onto the terrace toward the arches: it now ends 0.3 m past the top riser.
+    top_ext = 0.3 if v_r > 516.0 else 1.8
+    p_top = P3(-287.3 + ST_TOP - top_ext, v_r, FL + RAIL_H)
     p_a = P3(-287.3 + ST_TOP, v_r, FL + RAIL_H)
     p_b = P3(-287.3 + ST_FOOT, v_r, G_FOOT + RISE + RAIL_H)
     beam(TD, p_top, p_a, 0.05, 0.05, BRONZE)
     beam(TD, p_a, p_b, 0.05, 0.05, BRONZE)
-    for s in np.linspace(ST_TOP - 1.8, ST_FOOT, 6):
+    for s in np.linspace(ST_TOP - top_ext, ST_FOOT, 6):
         zt = FL if s <= ST_TOP else FL - (s - ST_TOP) / TREAD * RISE
         fr_p = Fr((-287.3 + s - 0.025, v_r + 0.025), d=(1.0, 0.0))
         box(TD, fr_p, 0, 0.05, 0, 0.05, zt, zt + RAIL_H, BRONZE)

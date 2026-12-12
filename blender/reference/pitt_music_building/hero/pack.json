@@ -1,8 +1,8 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pitt_music_building.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\pitt_music_building.glb",
- "inputKb": 1752.2,
- "kb": 497.6,
+ "inputKb": 1751.1,
+ "kb": 497.1,
  "meshes": 7,
  "primitives": 8,
  "tris": 14268,
@@ -26,7 +26,7 @@
  "proxies": {
   "COLLIDER_PITT_MUSIC_BUILDING": {
    "role": "collider",
-   "tris": 12502,
+   "tris": 12484,
    "primitives": 1
   },
   "SHADOW_PITT_MUSIC_BUILDING": {
@@ -70,7 +70,7 @@
   },
   "collider": {
    "name": "COLLIDER_PITT_MUSIC_BUILDING",
-   "value": 12502,
+   "value": 12484,
    "max": 16000,
    "ok": true
   }
