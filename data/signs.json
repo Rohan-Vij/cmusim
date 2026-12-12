@@ -172,6 +172,14 @@
     },
     "henry_4618": {
       "SIGN_1": { "text": "4618", "style": { "font": "sans", "colour": "#2a2622", "background": "none", "align": "center" }, "source": "Street View Nov 2024, Henry St head-on: small dark sans numerals 4618 on the painted brick just W of the entrance (blender/reference/henry_4618/REVIEW.md, Front row)" }
+    },
+    "rand_building": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#1f8a5b", "background": "none", "align": "center" }, "source": "Citizens Bank green lettering on the precast band over the W storefront bay on Fifth Ave (blender/reference/rand_building/NOTES.md)" },
+      "SIGN_2": { "style": { "font": "sans", "colour": "#2a2a2a", "background": "none", "align": "center" }, "source": "street number 4570 on the frosted rail of the granite plinth under the drum, facing Fifth (blender/reference/rand_building/NOTES.md)" },
+      "SIGN_3": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "#1d6b3c", "align": "center" }, "source": "green 'Pass-Through Lane' panel with white text on the Henry St undercroft fascia (blender/reference/rand_building/NOTES.md)" },
+      "SIGN_4": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "#1d6b3c", "align": "center" }, "source": "green 'Clearance 9' 8\"' panel with white text on the Henry St undercroft fascia (blender/reference/rand_building/REVIEW.md)" },
+      "SIGN_5": { "style": { "font": "sans-bold", "colour": "#f2f2f2", "background": "#2a2a2a", "align": "center" }, "source": "clearance beam over the garage-ramp bay, Henry St (blender/reference/rand_building/NOTES.md)" },
+      "SIGN_6": { "style": { "font": "sans-bold", "colour": "#d9dcde", "background": "none", "align": "center", "effect": "raised" }, "source": "large raised metal RAND letters on the drum crown facing the Fifth/Craig corner (pano hPuZZDM8 h215 p40, blender/reference/rand_building/REVIEW.md)" }
     }
   }
 }

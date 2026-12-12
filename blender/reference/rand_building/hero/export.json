@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\rand_building.raw.glb",
+ "objects": 101,
+ "triangles": 11309,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_RAND_BUILDING": {
+   "name": "SHADOW_RAND_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 21,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 619,
+   "usedObjects": 21,
+   "boxedObjects": 0,
+   "tris": 619,
+   "ok": true
+  },
+  "COLLIDER_RAND_BUILDING": {
+   "name": "COLLIDER_RAND_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 101,
+   "usedObjects": 101,
+   "boxedObjects": 0,
+   "parts": 1114,
+   "reliefParts": 724,
+   "droppedFaces": 1399,
+   "trisAfterRelief": 8443,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8443,
+   "tris": 8443,
+   "ok": true
+  }
+ },
+ "kb": 1376.0,
+ "ok": true,
+ "slug": "rand_building",
+ "command": "export"
+}

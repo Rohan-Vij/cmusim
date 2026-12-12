@@ -1,0 +1,107 @@
+{
+ "slug": "rand_building",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\rand_building.blend",
+ "collection": "RAND_BUILDING",
+ "children": [
+  "RAND_BUILDING_MASSING",
+  "RAND_BUILDING_FACADE_NE",
+  "RAND_BUILDING_WINDOW_DETAIL",
+  "RAND_BUILDING_ENTRANCE",
+  "RAND_BUILDING_RAIL_DETAIL",
+  "RAND_BUILDING_FACADE_N",
+  "RAND_BUILDING_FACADE_E",
+  "RAND_BUILDING_FACADE_S",
+  "RAND_BUILDING_FACADE_W",
+  "RAND_BUILDING_SIGN_DETAIL",
+  "RAND_BUILDING_ROOFS",
+  "RAND_BUILDING_ROOF_DETAIL"
+ ],
+ "objects": 101,
+ "meshObjects": 101,
+ "triangles": 11309,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_GlassRail",
+  "MAT_Granite",
+  "MAT_MetalPanelDark",
+  "MAT_MullionDark",
+  "MAT_PrecastLight",
+  "MAT_RoofMembraneDark"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_GlassRail"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5",
+  "SIGN_6"
+ ],
+ "proxies": {
+  "SHADOW_RAND_BUILDING": {
+   "name": "SHADOW_RAND_BUILDING",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 21,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 619,
+   "usedObjects": 21,
+   "boxedObjects": 0,
+   "tris": 619,
+   "ok": true
+  },
+  "COLLIDER_RAND_BUILDING": {
+   "name": "COLLIDER_RAND_BUILDING",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 101,
+   "usedObjects": 101,
+   "boxedObjects": 0,
+   "parts": 1114,
+   "reliefParts": 724,
+   "droppedFaces": 1399,
+   "trisAfterRelief": 8443,
+   "smallObjects": "relief-dropped",
+   "planarTris": 8443,
+   "tris": 8443,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 11309,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "RAND_BUILDING_MASSING",
+   "ok": true
+  },
+  "SHADOW_RAND_BUILDING": {
+   "value": 619,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_RAND_BUILDING": {
+   "value": 8443,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

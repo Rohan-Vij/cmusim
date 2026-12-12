@@ -1,0 +1,111 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\rand_building.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\rand_building.glb",
+ "inputKb": 1376,
+ "kb": 352.7,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 11249,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_GlassRail",
+  "MAT_Granite",
+  "MAT_MetalPanelDark",
+  "MAT_MullionDark",
+  "MAT_PrecastLight",
+  "MAT_RoofMembraneDark"
+ ],
+ "input_": {
+  "nodes": 95,
+  "meshes": 95,
+  "primitives": 197,
+  "tris": 11249,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_RAND_BUILDING": {
+   "role": "collider",
+   "tris": 8443,
+   "primitives": 1
+  },
+  "SHADOW_RAND_BUILDING": {
+   "role": "shadow",
+   "tris": 619,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "Citizens"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "4570"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "Pass-Through Lane"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "Clearance 9' 8\""
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "CLEARANCE 6'4\""
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 10,
+   "text": "RAND"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 368,
+  "punched": 640
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 11249,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 11249,
+   "was": 11249,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_RAND_BUILDING",
+   "value": 619,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_RAND_BUILDING",
+   "value": 8443,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

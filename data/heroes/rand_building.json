@@ -1,0 +1,51 @@
+{
+  "slug": "rand_building",
+  "osm": "way/44150736",
+  "name": "Rand Building",
+  "model": "models/rand_building.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 4.0
+  },
+  "viewpoints": [
+    {
+      "name": "fifth-craig-corner",
+      "x": -294.4,
+      "y": 210.0,
+      "heading": 220,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "fifth-ave-front",
+      "x": -327.9,
+      "y": 214.0,
+      "heading": 175,
+      "pitch": 16,
+      "alt": 0
+    },
+    {
+      "name": "henry-st-undercroft",
+      "x": -320.3,
+      "y": 142.4,
+      "heading": 355,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9247,
+    "roofMedian": 0.07,
+    "tris": 11249,
+    "calls": 8,
+    "kb": 352.7,
+    "iouWaiver": "113 of the lidar-only cells are a separate ~7 m grille structure in the 6 m gap between the W wall and the SEI east wing (not part of way/44150736); the rest are street trees on S Craig St, Fifth Ave and the Henry/Craig corner. Without it tolerant IoU is ~0.977."
+  },
+  "sources": [
+    "https://www.cbre.com/properties/properties-for-lease/office/details/US-SMPL-218151/rand-building-4570-fifth-avenue-pittsburgh-pa-15213",
+    "https://www.globest.com/2003/12/01/elmhurst-group-lands-anchor-for-110000-sf-office-project",
+    "USGS 3DEP lidar (2024)"
+  ],
+  "note": "Rand Building, 4570 Fifth Ave at S Craig St (class-A office, completed 2006, Elmhurst Group; RAND Corporation the anchor tenant). Not CMU (CMU's SEI only leases space). Main entrance: two pairs of glass doors in the lobby glass under the NE drum, reached by arc steps from Fifth Ave and S Craig St; second entrance: glass doors at the foot of the NW glass corner on Fifth. Henry St side is an open undercroft with the pass-through lane to Craig and the garage-ramp bay. Sign styles to add in data/signs.json at integrate: SIGN_6 RAND raised metal letters on the drum crown (background none, effect raised), SIGN_3/SIGN_4 green panels with white text, SIGN_1 Citizens green."
+}
