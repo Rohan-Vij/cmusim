@@ -1,0 +1,98 @@
+{
+ "slug": "holy_spirit_byzantine",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\holy_spirit_byzantine.blend",
+ "collection": "HOLY_SPIRIT_BYZANTINE",
+ "children": [
+  "HOLY_SPIRIT_BYZANTINE_MASSING",
+  "HOLY_SPIRIT_BYZANTINE_FACADE_W",
+  "HOLY_SPIRIT_BYZANTINE_FACADE_S",
+  "HOLY_SPIRIT_BYZANTINE_FACADE_N",
+  "HOLY_SPIRIT_BYZANTINE_FACADE_E",
+  "HOLY_SPIRIT_BYZANTINE_FACADE_RECTORY",
+  "HOLY_SPIRIT_BYZANTINE_ROOFS",
+  "HOLY_SPIRIT_BYZANTINE_WINDOW_DETAIL",
+  "HOLY_SPIRIT_BYZANTINE_TRIM_DETAIL",
+  "HOLY_SPIRIT_BYZANTINE_CROSS_DETAIL",
+  "HOLY_SPIRIT_BYZANTINE_RAILS"
+ ],
+ "objects": 38,
+ "meshObjects": 38,
+ "triangles": 15839,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_DomeSilver",
+  "MAT_DoorOak",
+  "MAT_IronBlack",
+  "MAT_Limestone",
+  "MAT_Mosaic",
+  "MAT_RoofShingleGrey",
+  "MAT_StainedGlass"
+ ],
+ "glassMaterials": [
+  "MAT_StainedGlass"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_HOLY_SPIRIT_BYZANTINE": {
+   "name": "SHADOW_HOLY_SPIRIT_BYZANTINE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 28,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2300,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "tris": 2300,
+   "ok": true
+  },
+  "COLLIDER_HOLY_SPIRIT_BYZANTINE": {
+   "name": "COLLIDER_HOLY_SPIRIT_BYZANTINE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 38,
+   "usedObjects": 38,
+   "boxedObjects": 0,
+   "parts": 419,
+   "reliefParts": 316,
+   "droppedFaces": 1461,
+   "trisAfterRelief": 11327,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11327,
+   "tris": 11327,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 15839,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "HOLY_SPIRIT_BYZANTINE_MASSING",
+   "ok": true
+  },
+  "SHADOW_HOLY_SPIRIT_BYZANTINE": {
+   "value": 2300,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_HOLY_SPIRIT_BYZANTINE": {
+   "value": 11327,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

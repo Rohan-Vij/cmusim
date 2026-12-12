@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\holy_spirit_byzantine.raw.glb",
+ "objects": 38,
+ "triangles": 15839,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_HOLY_SPIRIT_BYZANTINE": {
+   "name": "SHADOW_HOLY_SPIRIT_BYZANTINE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 28,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 2300,
+   "usedObjects": 28,
+   "boxedObjects": 0,
+   "tris": 2300,
+   "ok": true
+  },
+  "COLLIDER_HOLY_SPIRIT_BYZANTINE": {
+   "name": "COLLIDER_HOLY_SPIRIT_BYZANTINE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 38,
+   "usedObjects": 38,
+   "boxedObjects": 0,
+   "parts": 419,
+   "reliefParts": 316,
+   "droppedFaces": 1461,
+   "trisAfterRelief": 11327,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11327,
+   "tris": 11327,
+   "ok": true
+  }
+ },
+ "kb": 1946.1,
+ "ok": true,
+ "slug": "holy_spirit_byzantine",
+ "command": "export"
+}

@@ -1,0 +1,80 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\holy_spirit_byzantine.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\holy_spirit_byzantine.glb",
+ "inputKb": 1946.1,
+ "kb": 513.2,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 15839,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_DomeSilver",
+  "MAT_DoorOak",
+  "MAT_IronBlack",
+  "MAT_Limestone",
+  "MAT_Mosaic",
+  "MAT_RoofShingleGrey",
+  "MAT_StainedGlass"
+ ],
+ "input_": {
+  "nodes": 38,
+  "meshes": 38,
+  "primitives": 89,
+  "tris": 15839,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_HOLY_SPIRIT_BYZANTINE": {
+   "role": "collider",
+   "tris": 11327,
+   "primitives": 1
+  },
+  "SHADOW_HOLY_SPIRIT_BYZANTINE": {
+   "role": "shadow",
+   "tris": 2300,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 1,
+  "open": 19,
+  "punched": 169
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 15839,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 15839,
+   "was": 15839,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_HOLY_SPIRIT_BYZANTINE",
+   "value": 2300,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_HOLY_SPIRIT_BYZANTINE",
+   "value": 11327,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

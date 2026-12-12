@@ -1,0 +1,48 @@
+{
+  "slug": "holy_spirit_byzantine",
+  "osm": "way/118675284",
+  "name": "Holy Spirit Byzantine Catholic Church",
+  "model": "models/holy_spirit_byzantine.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "clyde-corner-mosaic",
+      "x": 23.7,
+      "y": 257.8,
+      "heading": 53,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "fifth-ave-south-transept",
+      "x": 82.5,
+      "y": 257.7,
+      "heading": 325,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "fifth-ave-devonshire-rectory",
+      "x": 106.2,
+      "y": 274.4,
+      "heading": 285,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.9736,
+    "roofMedian": 0.106,
+    "tris": 15839,
+    "calls": 8,
+    "kb": 513.2
+  },
+  "sources": [
+    "https://fatherpitt.com/?p=12571",
+    "https://catholicliturgicalarts.blogspot.com/2023/08/local-pittsburgh-church-mosaic-one-of.html",
+    "https://gcatholic.org/churches/usa-03/17311"
+  ],
+  "note": "Holy Spirit Byzantine Catholic Church, 4815 Fifth Ave (Williams, Trebilcock, Whitehead and Associates, 1960-62); not CMU. Massing from the 2024 USGS 3DEP lidar (the OSM outline sits ~1 m north-west of the lidar roof edges). Includes the parish house / rectory east of the church, which has no OSM outline (nothing to hide); its world-aligned L plan, set-back east bay and mansard skirt are from the lidar. The north side and north entrance (parking lot) have no Street View and come from the lidar only. The S ramp layout is approximate. Mosaic triptych is a plain deep-gold panel per arch (no figures faked). Left to landscape: the wooden three-bar cross on the S lawn, the parish notice board on the W lawn, the brick corner plaza and its lower flight, shrub beds, walks from the S stair and ramp feet to the sidewalk, the path from the N doors, the low returns W of the N porch (stairs/wall), and lot-edge tree clashes N of the N transept."
+}
