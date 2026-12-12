@@ -3433,20 +3433,20 @@
    "type": "concrete",
    "polygon": [
     [
-     -456.34,
-     -36.69
+     -455.45,
+     -39.24
     ],
     [
-     -462.64,
-     -38.89
+     -461.75,
+     -41.44
     ],
     [
-     -463.96,
-     -35.11
+     -463.07,
+     -37.66
     ],
     [
-     -457.66,
-     -32.91
+     -456.77,
+     -35.46
     ]
    ],
    "pattern": "slabs",
@@ -4560,6 +4560,34 @@
    ],
    "angle": 18.5,
    "colour": "#b9b3a8"
+  },
+  {
+   "id": "alumni_tennyson_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -675.71,
+     85.0
+    ],
+    [
+     -677.78,
+     83.07
+    ],
+    [
+     -679.02,
+     84.38
+    ],
+    [
+     -678.35,
+     85.0
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "note": "pitt_alumni_hall hand-off: the walk from the Tennyson Ave stair foot (-680.84, 81.45, grade 9.08) down to the Tennyson sidewalk (8.4), on the stair axis"
   }
  ],
  "lines": [
@@ -5435,29 +5463,13 @@
      2.2
     ],
     [
-     -759.4,
-     -18.1
+     -753.89,
+     -12.82
     ]
    ],
    "height": 0.9,
-   "width": 1.0
-  },
-  {
-   "id": "paa_base_planter",
-   "type": "planter_edge",
-   "path": [
-    [
-     -737.7,
-     1.6
-    ],
-    [
-     -758.9,
-     -18.6
-    ]
-   ],
-   "height": 0.35,
-   "width": 0.25,
-   "material": "stone"
+   "width": 1.0,
+   "note": "in the hero's planter box along Fifth Ave (the box is modelled, the plants are not: pittsburgh_athletic_association NOTES hand-off), ending at the main stair's cheek block"
   }
  ],
  "steps": [
@@ -6089,6 +6101,46 @@
    "y": -114.6,
    "heading": 160.5,
    "length": 12.0
+  },
+  {
+   "id": "paa_front_lamp_552",
+   "type": "lamp",
+   "x": -748.73,
+   "y": -12.28,
+   "heading": 313,
+   "colour": "#1d1f21",
+   "height": 2.2,
+   "note": "pittsburgh_athletic_association hand-off: lamp standard on the Fifth Ave planter line east of the stair (lidar z ~9 at u -552, v 506)"
+  },
+  {
+   "id": "paa_front_lamp_545",
+   "type": "lamp",
+   "x": -743.64,
+   "y": -7.46,
+   "heading": 313,
+   "colour": "#1d1f21",
+   "height": 2.2,
+   "note": "pittsburgh_athletic_association hand-off: lamp standard on the Fifth Ave planter line east of the stair (lidar z ~9 at u -545, v 506)"
+  },
+  {
+   "id": "paa_front_lamp_539",
+   "type": "lamp",
+   "x": -739.29,
+   "y": -3.34,
+   "heading": 313,
+   "colour": "#1d1f21",
+   "height": 2.2,
+   "note": "pittsburgh_athletic_association hand-off: lamp standard on the Fifth Ave planter line east of the stair (lidar z ~9 at u -539, v 506)"
+  },
+  {
+   "id": "paa_front_lamp_533",
+   "type": "lamp",
+   "x": -734.93,
+   "y": 0.79,
+   "heading": 313,
+   "colour": "#1d1f21",
+   "height": 2.2,
+   "note": "pittsburgh_athletic_association hand-off: lamp standard on the Fifth Ave planter line east of the stair (lidar z ~9 at u -533, v 506)"
   }
  ],
  "trees": {

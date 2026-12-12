@@ -33,7 +33,7 @@
   "Google Maps satellite top-down (2026) over the cathedral block, Fifth & Craig and University Square",
   "Hero hand-offs: blender/reference/{the_atrium, craig_hall, rand_building, university_square, sei, craig_203, craig_205, henry_4612, fairfax_apartments, st_paul_cathedral}/NOTES.md"
  ],
- "notes": "Carriageways re-fitted to lidar kerbs: Fifth Ave 17.4-17.6 m (2+2 lanes, parking both sides; OSM 14.6), S Craig 11.6 m (parking both sides; OSM 7.4), N Craig 12.2 m (OSM 7.2). The Fifth Ave override applies to the whole OSM way 28727096, which runs west to x -543 (bellefield_fifth): check it there. Henry / Winthrop / Filmore / Dithridge keep the OSM kerbs (within ~1-2.5 m of the lidar; Winthrop near x -320 may be ~2 m too far north). Sidewalks: concrete 5 ft slabs in bands behind every kerb (Fifth 4.6 m, S Craig 4.4, Dithridge 5.0, N Craig 3.1, side streets 2.4); hero buildings cover the part of a band under them. Cathedral: 6-riser stone stair at the sidewalk edge (lidar: 9.0 -> 9.95 over ~1.8 m, x -372..-350) up to a concrete forecourt in front of the portals, granite-kerbed shrub beds either side, two lamp standards at the lidar objects; the hero notes leave the stair to the landscape - if the hero later models it, drop cathedral_front_steps. East garden path, rear court and the grotto enclosure are from lidar intensity only (no Street View inside the garden). Rectory garden ring + statue from the hillshade ring at (-403.5, 252), unverified. University Square: courtyard lawns, walks to the main (W court) and 4615 (middle court) doors, hedges and beds per the hero hand-off; north-yard lot as plain asphalt (stall layout not resolved). Craig Hall W bay dumpsters are electrical_box stand-ins (no dumpster type). Street lights / poles: lidar where resolved, others estimated (+-3 m). Tree species not set: leaf-off imagery. sei_plaza (-357..-347, 189..199) left untouched; the Rand-SEI gap fence is at its edge and is not drawn.",
+ "notes": "Carriageways re-fitted to lidar kerbs: Fifth Ave 17.4-17.6 m (2+2 lanes, parking both sides; OSM 14.6), S Craig 11.6 m (parking both sides; OSM 7.4), N Craig 12.2 m (OSM 7.2). The Fifth Ave override applies to the whole OSM way 28727096, which runs west to x -543 (bellefield_fifth): check it there. Henry / Winthrop / Filmore / Dithridge keep the OSM kerbs (within ~1-2.5 m of the lidar; Winthrop near x -320 may be ~2 m too far north). Sidewalks: concrete 5 ft slabs in bands behind every kerb (Fifth 4.6 m, S Craig 4.4, Dithridge 5.0, N Craig 3.1, side streets 2.4); hero buildings cover the part of a band under them. Cathedral: concrete forecourt in front of the portals up to the foot of the hero's front stair (the hero models the terrace, the upper flight, the landing and the lower flight to the sidewalk; its bottom tread is 0.10-0.15 m over the paving), granite-kerbed shrub beds either side, two double lamp standards on the bed curbs either side of the flight at the lidar objects. East garden path, rear court and the grotto enclosure are from lidar intensity only (no Street View inside the garden). Rectory garden ring + statue from the hillshade ring at (-403.5, 252), unverified. University Square: courtyard lawns, walks to the main (W court) and 4615 (middle court) doors, hedges and beds per the hero hand-off; north-yard lot as plain asphalt (stall layout not resolved). Craig Hall W bay dumpsters are electrical_box stand-ins (no dumpster type): three against the back wall of the service bay under the N cantilever (u -316..-309.8 in the hero frame), clear of its columns. Street lights / poles: lidar where resolved, others estimated (+-3 m). Tree species not set: leaf-off imagery. sei_plaza (-357..-347, 189..199) left untouched; the Rand-SEI gap fence is at its edge and is not drawn.",
  "streets": {
   "roads": [
    {
@@ -4771,35 +4771,7 @@
    "colour": "#bdbab3"
   }
  ],
- "steps": [
-  {
-   "id": "cathedral_front_steps",
-   "bottom": [
-    [
-     -372.03,
-     218.71
-    ],
-    [
-     -350.03,
-     220.79
-    ]
-   ],
-   "top": [
-    [
-     -372.21,
-     220.55
-    ],
-    [
-     -350.21,
-     222.63
-    ]
-   ],
-   "risers": 6,
-   "material": "stone",
-   "handrails": "all",
-   "cheeks": true
-  }
- ],
+ "steps": [],
  "ramps": [],
  "markings": [
   {
@@ -4831,8 +4803,8 @@
   {
    "id": "cathedral_lamp_e",
    "type": "lamp_double",
-   "x": -355.97,
-   "y": 221.99,
+   "x": -349.0,
+   "y": 222.64,
    "heading": 180
   },
   {
@@ -5230,8 +5202,8 @@
   {
    "id": "craig_hall_dumpster_0",
    "type": "electrical_box",
-   "x": -332.14,
-   "y": 138.2,
+   "x": -331.8,
+   "y": 137.33,
    "heading": 6,
    "size": [
     1.8,
@@ -5243,8 +5215,8 @@
   {
    "id": "craig_hall_dumpster_1",
    "type": "electrical_box",
-   "x": -330.16,
-   "y": 138.42,
+   "x": -329.81,
+   "y": 137.55,
    "heading": 6,
    "size": [
     1.8,
@@ -5256,21 +5228,8 @@
   {
    "id": "craig_hall_dumpster_2",
    "type": "electrical_box",
-   "x": -328.17,
-   "y": 138.63,
-   "heading": 6,
-   "size": [
-    1.8,
-    1.1,
-    1.3
-   ],
-   "colour": "#24508f"
-  },
-  {
-   "id": "craig_hall_dumpster_3",
-   "type": "electrical_box",
-   "x": -326.18,
-   "y": 138.85,
+   "x": -327.82,
+   "y": 137.77,
    "heading": 6,
    "size": [
     1.8,
@@ -5290,8 +5249,8 @@
   {
    "id": "craig_hall_bollard_e",
    "type": "bollard",
-   "x": -325.56,
-   "y": 140.53,
+   "x": -327.26,
+   "y": 140.44,
    "heading": 6,
    "colour": "#e5c021"
   },
@@ -5454,6 +5413,42 @@
    "x": -352.0,
    "y": 88.0,
    "heading": 5
+  },
+  {
+   "id": "cathedral_lantern_w",
+   "type": "lamp",
+   "x": -373.27,
+   "y": 224.37,
+   "heading": 175,
+   "colour": "#1d1f21",
+   "height": 3.5,
+   "note": "st_paul_cathedral hand-off: lantern post at the W end of the upper flight (u -350.5, v 258.5)"
+  },
+  {
+   "id": "cathedral_lantern_e",
+   "type": "lamp",
+   "x": -350.17,
+   "y": 226.55,
+   "heading": 175,
+   "colour": "#1d1f21",
+   "height": 3.5,
+   "note": "st_paul_cathedral hand-off: lantern post at the E end of the upper flight (u -327.3, v 258.5)"
+  },
+  {
+   "id": "cathedral_ground_sign",
+   "type": "sign",
+   "x": -385.29,
+   "y": 218.71,
+   "heading": 175,
+   "colour": "#1f1f1f",
+   "text": {
+    "value": "St Paul Cathedral\n^Diocese of Pittsburgh",
+    "font": "roman",
+    "colour": "#ece6d6",
+    "background": "#1f1f1f",
+    "align": "center"
+   },
+   "note": "st_paul_cathedral hand-off: the stone and black-panel ground sign by the west bed near Fifth Ave (u ~-363, v ~254)"
   }
  ],
  "trees": {

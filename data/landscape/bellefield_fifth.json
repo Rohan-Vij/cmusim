@@ -454,8 +454,52 @@
    "type": "mulch",
    "polygon": [
     [
-     -543.3,
-     205.6
+     -543.22,
+     205.01
+    ],
+    [
+     -543.42,
+     204.91
+    ],
+    [
+     -543.44,
+     204.82
+    ],
+    [
+     -543.37,
+     204.63
+    ],
+    [
+     -543.47,
+     204.56
+    ],
+    [
+     -543.46,
+     204.44
+    ],
+    [
+     -543.66,
+     204.36
+    ],
+    [
+     -543.7,
+     204.25
+    ],
+    [
+     -543.43,
+     203.5
+    ],
+    [
+     -543.32,
+     203.44
+    ],
+    [
+     -543.12,
+     203.51
+    ],
+    [
+     -542.94,
+     203.01
     ],
     [
      -542.6,
@@ -472,6 +516,10 @@
     [
      -545.6,
      207.8
+    ],
+    [
+     -543.3,
+     205.6
     ]
    ],
    "mix": {
@@ -485,24 +533,24 @@
    "type": "planting",
    "polygon": [
     [
-     -532.6,
-     205.8
-    ],
-    [
      -533.2,
      203.3
     ],
     [
-     -536.0,
-     202.2
+     -535.56,
+     202.37
     ],
     [
-     -536.9,
-     205.6
+     -536.77,
+     205.69
     ],
     [
      -535.5,
      206.6
+    ],
+    [
+     -532.6,
+     205.8
     ]
    ],
    "mix": {
@@ -1458,10 +1506,6 @@
    "type": "concrete",
    "polygon": [
     [
-     -677.5,
-     296.0
-    ],
-    [
      -707.5,
      266.4
     ],
@@ -1496,6 +1540,22 @@
     [
      -645.0,
      320.0
+    ],
+    [
+     -677.37,
+     296.1
+    ],
+    [
+     -674.66,
+     293.28
+    ],
+    [
+     -703.33,
+     265.68
+    ],
+    [
+     -705.72,
+     268.16
     ]
    ],
    "angle": 43.5,
@@ -1510,20 +1570,20 @@
    "type": "planting",
    "polygon": [
     [
-     -689.07,
-     288.04
+     -693.68,
+     276.78
     ],
     [
-     -687.67,
-     286.62
+     -702.93,
+     267.86
     ],
     [
-     -698.42,
-     276.0
+     -704.04,
+     269.02
     ],
     [
-     -699.82,
-     277.42
+     -694.79,
+     277.93
     ]
    ],
    "mix": {
@@ -1538,20 +1598,20 @@
    "type": "planting",
    "polygon": [
     [
-     -679.82,
-     297.18
+     -687.99,
+     282.26
     ],
     [
-     -678.41,
-     295.75
+     -677.29,
+     292.56
     ],
     [
-     -682.04,
-     292.17
+     -678.4,
+     293.71
     ],
     [
-     -683.45,
-     293.59
+     -689.1,
+     283.41
     ]
    ],
    "mix": {
@@ -1900,6 +1960,305 @@
     "boxwood": 1
    },
    "density": 0.3
+  },
+  {
+   "id": "crawford_ne_stoop_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -713.85,
+     237.92
+    ],
+    [
+     -709.46,
+     242.31
+    ],
+    [
+     -708.19,
+     241.04
+    ],
+    [
+     -712.58,
+     236.65
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "note": "crawford_hall hand-off: the walk from the Ruskin Ave sidewalk to the NE service stoop foot (-713.0, 237.5)"
+  },
+  {
+   "id": "schenley_place_garage_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -678.8,
+     237.57
+    ],
+    [
+     -674.09,
+     232.66
+    ],
+    [
+     -679.87,
+     227.13
+    ],
+    [
+     -684.57,
+     232.04
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "note": "schenley_place hand-off: the concrete drive from Ruskin Ave to the two garage doors (NW door (-677.91, 236.21), SE door (-675.42, 233.61))"
+  },
+  {
+   "id": "schenley_place_garage_gravel",
+   "type": "gravel",
+   "polygon": [
+    [
+     -674.09,
+     232.66
+    ],
+    [
+     -673.4,
+     231.94
+    ],
+    [
+     -679.03,
+     226.54
+    ],
+    [
+     -679.72,
+     227.27
+    ]
+   ],
+   "note": "schenley_place hand-off: the gravel bed along the SE side of the garage drive"
+  },
+  {
+   "id": "rectory_side_door_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -423.37,
+     226.26
+    ],
+    [
+     -422.88,
+     225.16
+    ],
+    [
+     -428.76,
+     222.55
+    ],
+    [
+     -429.28,
+     223.63
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "note": "st_paul_cathedral_rectory hand-off: the lawn walk from the Dithridge St walk to the W side door's stone step (door u -294.2, v 378.3 / (-422.6, 225.9), sill 10.62, lawn walk DEM 10.47)"
+  },
+  {
+   "id": "baptist_se_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -619.88,
+     292.21
+    ],
+    [
+     -619.29,
+     292.81
+    ],
+    [
+     -620.96,
+     294.57
+    ],
+    [
+     -620.34,
+     295.16
+    ],
+    [
+     -620.36,
+     295.23
+    ],
+    [
+     -619.25,
+     296.28
+    ],
+    [
+     -618.94,
+     296.0
+    ],
+    [
+     -618.28,
+     296.63
+    ],
+    [
+     -618.27,
+     296.68
+    ],
+    [
+     -618.54,
+     296.96
+    ],
+    [
+     -617.43,
+     298.01
+    ],
+    [
+     -617.36,
+     297.99
+    ],
+    [
+     -616.72,
+     298.6
+    ],
+    [
+     -616.73,
+     298.67
+    ],
+    [
+     -615.88,
+     299.48
+    ],
+    [
+     -614.79,
+     298.32
+    ],
+    [
+     -614.94,
+     298.14
+    ],
+    [
+     -614.11,
+     297.26
+    ],
+    [
+     -613.88,
+     297.03
+    ],
+    [
+     -613.7,
+     297.18
+    ],
+    [
+     -611.49,
+     294.85
+    ],
+    [
+     -597.28,
+     308.34
+    ],
+    [
+     -596.31,
+     307.33
+    ],
+    [
+     -596.17,
+     306.91
+    ],
+    [
+     -634.05,
+     270.97
+    ],
+    [
+     -635.28,
+     272.27
+    ],
+    [
+     -617.22,
+     289.41
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "note": "first_baptist_church hand-off: the walk along the SE side from the Bellefield walk to the SE porch and vestibule stair feet (frame TH 43.5: v 633.0..634.8, widened at u -248.5..-240.6 where both flights land), on to the baptist_isb_courtyard to the SW; it keeps 3 m clear of the Information Sciences outline"
+  },
+  {
+   "id": "baptist_ne_landing",
+   "type": "stone",
+   "polygon": [
+    [
+     -615.79,
+     320.0
+    ],
+    [
+     -615.2,
+     320.0
+    ],
+    [
+     -607.91,
+     312.31
+    ],
+    [
+     -609.85,
+     310.47
+    ],
+    [
+     -611.06,
+     311.75
+    ],
+    [
+     -611.05,
+     311.81
+    ],
+    [
+     -616.01,
+     317.03
+    ],
+    [
+     -616.07,
+     317.03
+    ],
+    [
+     -617.42,
+     318.45
+    ]
+   ],
+   "pattern": "flagstone",
+   "note": "first_baptist_church hand-off: the paved landing (15.05) in front of the NE porch steps, from the step foot u -228.65 out to the head of the Bellefield flight (u -225.98); the flight itself straddles the area's N edge (y 320) and is left for a later pass"
+  },
+  {
+   "id": "alumni_tennyson_walk_kerb",
+   "type": "concrete",
+   "polygon": [
+    [
+     -675.71,
+     85.0
+    ],
+    [
+     -678.35,
+     85.0
+    ],
+    [
+     -675.83,
+     87.35
+    ],
+    [
+     -674.57,
+     86.06
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "note": "pitt_alumni_hall hand-off: the Tennyson stair walk (cathedral_heinz alumni_tennyson_walk) carried on across the sidewalk to the kerb, north of the area edge at y 85"
   }
  ],
  "lines": [
@@ -1929,8 +2288,8 @@
    "material": "stone",
    "path": [
     [
-     -536.0,
-     202.2
+     -535.37,
+     202.45
     ],
     [
      -533.2,
@@ -2127,20 +2486,20 @@
    "closed": true,
    "path": [
     [
-     -698.45,
-     275.75
+     -693.39,
+     276.77
     ],
     [
-     -687.42,
-     286.65
+     -702.94,
+     267.58
     ],
     [
-     -689.04,
-     288.29
+     -704.33,
+     269.02
     ],
     [
-     -700.07,
-     277.39
+     -694.78,
+     278.21
     ]
    ],
    "height": 0.6,
@@ -2153,20 +2512,20 @@
    "closed": true,
    "path": [
     [
-     -682.08,
-     291.92
+     -687.99,
+     281.97
     ],
     [
-     -678.16,
-     295.79
+     -677.01,
+     292.55
     ],
     [
-     -679.78,
-     297.43
+     -678.39,
+     293.99
     ],
     [
-     -683.7,
-     293.56
+     -689.38,
+     283.41
     ]
    ],
    "height": 0.6,
@@ -2408,8 +2767,8 @@
   {
    "id": "schenley_place_planter_1",
    "type": "planter_round",
-   "x": -687.41,
-   "y": 288.49,
+   "x": -695.7,
+   "y": 278.37,
    "size": [
     1.0,
     1.0,
@@ -2419,8 +2778,8 @@
   {
    "id": "schenley_place_planter_2",
    "type": "planter_round",
-   "x": -683.99,
-   "y": 291.86,
+   "x": -689.5,
+   "y": 284.34,
    "size": [
     1.0,
     1.0,
@@ -2580,27 +2939,6 @@
    "x": -658.68,
    "y": 201.56,
    "heading": 223.6
-  },
-  {
-   "id": "schenley_place_lettering",
-   "type": "lettering",
-   "x": -684.7,
-   "y": 289.1,
-   "heading": 315.4,
-   "size": [
-    3.6,
-    0,
-    0.4
-   ],
-   "height": 4.6,
-   "text": {
-    "value": "SCHENLEY PLACE",
-    "font": "roman",
-    "colour": "#6e665a",
-    "background": "none",
-    "effect": "carved",
-    "tracking": 0.12
-   }
   },
   {
    "id": "tree_grate_webster_0",
