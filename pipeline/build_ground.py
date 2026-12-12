@@ -33,9 +33,13 @@ Carriageway widths come from OSM width/lanes/cycleway/parking tags. Area specs
     "roads": [{"name"?: "Forbes Avenue", "near": [x,y], "radius"?: 60, "width"?: m, "shift"?: [dx,dy],
                "lanes_forward"?: n, "lanes_backward"?: n, "bike_lanes"?: "none|both|north|south|east|west",
                "parking"?: "none|both|north|...", "centre"?: "double|dashed|none", "markings"?: bool}],
-    "suppress": [{"polygon": [[x,y],...], "what"?: ["markings","crosswalks","curbs","fixtures"]}]
+    "suppress": [{"polygon": [[x,y],...], "what"?: ["markings","crosswalks","curbs","fixtures"]}],
+    "split": [{"name"?: "Fifth Avenue", "at": [x,y]}]
   }
 An override applies to every OSM way (whole way) that passes within `radius` of `near` (and has `name`, if given).
+`split` cuts drivable ways (with that name, if given) at their interior node nearest `at` (within SPLIT_SNAP m), so
+two areas can give one long OSM way different widths/shifts on each side of a junction. The first piece keeps the
+way id; later pieces get the negative id -(id * 10 + k).
 """
 import json
 import math
@@ -175,7 +179,41 @@ def compass_side(line, side):
     return "left" if lx * v[0] + ly * v[1] > 0 else "right"
 
 
+SPLIT_SNAP = 15.0
+
+
+def split_way_nodes(osm, w, splits):
+    """[(id, nodes)] pieces of way w cut at the split points that match it (see `split` in the module doc)."""
+    nodes = w["nodes"]
+    name = w.get("tags", {}).get("name")
+    cuts = set()
+    for sname, pt in splits:
+        if sname and sname != name:
+            continue
+        best, bd = None, SPLIT_SNAP
+        for i in range(1, len(nodes) - 1):
+            xy = osm.xy(nodes[i])
+            if xy is None:
+                continue
+            d = math.hypot(xy[0] - pt.x, xy[1] - pt.y)
+            if d <= bd:
+                best, bd = i, d
+        if best is not None:
+            cuts.add(best)
+    if not cuts:
+        return [(w["id"], nodes)]
+    out, start = [], 0
+    for k, i in enumerate(sorted(cuts) + [len(nodes) - 1]):
+        out.append((w["id"] if k == 0 else -(w["id"] * 10 + k), nodes[start:i + 1]))
+        start = i
+    return out
+
+
+SPLITS = []  # (name | None, Point), filled by load_street_specs()
+
+
 def load_street_specs():
+    SPLITS.clear()
     roads, suppress, tactile = [], [], []
     if not LANDSCAPE_DIR.exists():
         return roads, suppress, tactile
@@ -194,6 +232,11 @@ def load_street_specs():
         for r in st.get("roads", []):
             try:
                 roads.append({**r, "_area": spec.get("area", path.stem), "_pt": Point(float(r["near"][0]), float(r["near"][1]))})
+            except Exception:
+                pass
+        for s in st.get("split", []):
+            try:
+                SPLITS.append((s.get("name"), Point(float(s["at"][0]), float(s["at"][1]))))
             except Exception:
                 pass
         for s in st.get("suppress", []):
@@ -341,16 +384,17 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
             continue
         if hw == "service" and t.get("service") in ("parking_aisle", "drive-through"):
             continue
-        line = osm.way_line(w)
-        if line is None or not line.intersects(clip):
-            continue
-        if t.get("oneway") == "-1":
-            line = LineString(list(line.coords)[::-1])
-        prof = road_profile(t, hw)
-        line, prof = apply_road_overrides(w["id"], t.get("name"), line, prof, overrides)
-        poly = line.buffer(prof["width"] / 2, cap_style="flat", join_style="round")
-        roads.append({"id": w["id"], "name": t.get("name", ""), "hw": hw, "line": line, "prof": prof, "poly": poly,
-                      "nodes": w["nodes"], "tags": t})
+        for wid, nodes in split_way_nodes(osm, w, SPLITS):
+            line = osm.way_line({"nodes": nodes})
+            if line is None or not line.intersects(clip):
+                continue
+            if t.get("oneway") == "-1":
+                line = LineString(list(line.coords)[::-1])
+            prof = road_profile(t, hw)
+            line, prof = apply_road_overrides(wid, t.get("name"), line, prof, overrides)
+            poly = line.buffer(prof["width"] / 2, cap_style="flat", join_style="round")
+            roads.append({"id": wid, "name": t.get("name", ""), "hw": hw, "line": line, "prof": prof, "poly": poly,
+                          "nodes": nodes, "tags": t})
     major = [r for r in roads if r["hw"] in MAJOR]
     carriage = unary_union([r["poly"] for r in roads])
     carriage = carriage.buffer(CORNER_R, join_style="round").buffer(-CORNER_R, join_style="round").intersection(clip)

@@ -85,7 +85,7 @@ Every field marked ? is optional; old specs stay valid.
                  {"style"?: "wrap" (trunk spiral + limbs + branch tips, default) | "canopy" (draped over the crown),
                   "colour"?: "#rrggbb" (default warm white "#ffd9a0"), "density"?: 0.3..3 (bulb spacing multiplier)}
                  or null to take lights off a tree another spec lit
-  "streets":  {"roads": [...], "suppress": [...]}   # corrections to the automatic OSM streetscape;
+  "streets":  {"roads": [...], "suppress": [...], "split": [...]}   # corrections to the automatic OSM streetscape;
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
 Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover. A generated kerb-ramp tactile
@@ -787,6 +787,8 @@ def validate(spec, buildings, rep, roads=None):
                 rep.err(f"{ctx}: {key} must be none|both|north|south|east|west")
         if "centre" in r and r["centre"] not in ("double", "dashed", "none"):
             rep.err(f"{ctx}: centre must be double|dashed|none")
+    for k, s in enumerate(st.get("split", [])):
+        _xy(s.get("at"), rep, f"streets.split[{k}] at")
     for k, s in enumerate(st.get("suppress", [])):
         ctx = f"streets.suppress[{k}]"
         _pts(s.get("polygon", []), 3, rep, ctx)

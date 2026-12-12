@@ -1,0 +1,2733 @@
+{
+ "area": "bellefield_fifth",
+ "title": "Fifth Ave and N/S Bellefield Ave: Music Building, Ruskin Hall, ISB, Bellefield Towers, Webster Hall, Mellon Institute fronts",
+ "boundary": [
+  [
+   -720,
+   85
+  ],
+  [
+   -420,
+   85
+  ],
+  [
+   -420,
+   320
+  ],
+  [
+   -720,
+   320
+  ]
+ ],
+ "references": [
+  "Google Maps top-down 3D / satellite, 2026-12-11: 8 tiles at 170 m over x -720..-420, y 85..320",
+  "Street View Nov 2024: 101 N Bellefield (Music corner), 4337 Fifth (Music front), Fifth x Bellefield NE corner (bell tower), 130 / 135 / 120 N Bellefield (ISB ramp, garage lobby, Ruskin annex), ISB north stair, 4401 Bayard St (Schenley Place)",
+  "Street View Dec 2024: 4401 Fifth Ave (Bellefield Towers / Webster Hall), Webster Hall front from Fifth; Aug 2021: 141 Ruskin Ave (Ruskin court), 121 Ruskin Ave",
+  "User photo Mar/Apr 2024: Mellon Institute grand stair",
+  "Hero NOTES hand-offs: pitt_music_building, bellefield_towers, information_sciences_building, ruskin_hall, webster_hall_garage, webster_hall, mellon_institute",
+  "2024 lidar DEM profiles across N Bellefield, Ruskin Ave and N Dithridge (gutter lines) and along the ISB / Ruskin step runs"
+ ],
+ "notes": "Kerbs from 2024 lidar DEM gutter profiles: N Bellefield is ~10.9 m kerb to kerb with parking both sides (OSM 7.0; the OSM paved_area outline agrees), shifted ~1.7 m east of the OSM centreline; Ruskin Ave ~8.4 m with metered parking both sides; N Dithridge ~9 m with parking both sides (OSM 3.6). Fifth Ave east of Bellefield is NOT corrected here: craig_fifth's override (width 17.6, shift 0,-1.1, parking both) applies to the whole OSM way, including this stretch; DEM gutters here read ~15.5-16 m, so the south (Mellon) kerb sits ~1.5-2 m too far south here. Paving is clipped to that override. Sidewalk widths from Street View (big 1.5 m slabs). Hero hand-offs implemented: Music (Fifth lawn sign, terrace shrub row, Bellefield lawn curb, rear path + rail, back-door apron, brick planter), ISB (front bed, approach, service drive, SE steps 8 risers, north stair 10 risers with landing to the First Baptist lawn + stone retaining wall), Ruskin (court walk with 3 steps and 2 lamps, post sign, annex walk + flower beds), Webster Hall garage (lobby walk now paved, beds, Bellefield apron with yellow centre line, Dithridge hedges + apron), Bellefield Towers (arcade floor, lobby beds, garage apron, bell-tower corner plaza with hedge and stone bed). Bell-tower steps and the Towers' NW canopy not modelled (not seen clearly). The white arrow on the garage apron and the '130' address monument are not drawn (no arrow marking type; monument position unmeasured). Street-light positions along Fifth are estimates (~40 m spacing). Tree removals: t4175/t4177 are the bell tower, t4152/t5175/t4181/t4190 are signal or light poles (lidar density < 1.5), t5159 (29.6 m, r 2) is a Schenley Place building edge. The courtyard between Schenley Place, First Baptist and the ISB is drawn as concrete from top-down imagery only (no Street View). S Bellefield east side along Mellon: 1.3 m grass strip at the kerb, 2.5 m walk, grass to the podium (Street View 313 S Bellefield). Clapp/Langley loading drive off Ruskin Ave paved from Street View 137 Ruskin Ave.",
+ "surfaces": [
+  {
+   "id": "bellefield_w_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -547.83,
+     173.98
+    ],
+    [
+     -547.7,
+     173.45
+    ],
+    [
+     -547.68,
+     172.9
+    ],
+    [
+     -547.76,
+     172.35
+    ],
+    [
+     -547.94,
+     171.83
+    ],
+    [
+     -548.4,
+     171.14
+    ],
+    [
+     -549.54,
+     170.06
+    ],
+    [
+     -600.63,
+     320.0
+    ],
+    [
+     -597.58,
+     320.0
+    ]
+   ],
+   "angle": 108.9,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "bellefield_e_arcade_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -542.3,
+     214.3
+    ],
+    [
+     -541.18,
+     212.48
+    ],
+    [
+     -546.74,
+     205.33
+    ],
+    [
+     -566.32,
+     262.8
+    ],
+    [
+     -558.7,
+     262.8
+    ]
+   ],
+   "angle": 108.9,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "bellefield_e_walk_north_0",
+   "type": "concrete",
+   "polygon": [
+    [
+     -537.02,
+     181.33
+    ],
+    [
+     -537.55,
+     181.48
+    ],
+    [
+     -538.27,
+     181.9
+    ],
+    [
+     -538.66,
+     182.28
+    ],
+    [
+     -539.11,
+     182.97
+    ],
+    [
+     -540.0,
+     185.55
+    ],
+    [
+     -540.0,
+     192.93
+    ],
+    [
+     -536.04,
+     181.31
+    ]
+   ],
+   "angle": 108.9,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "bellefield_e_walk_north_1",
+   "type": "concrete",
+   "polygon": [
+    [
+     -583.3,
+     320.0
+    ],
+    [
+     -563.81,
+     262.8
+    ],
+    [
+     -566.32,
+     262.8
+    ],
+    [
+     -585.82,
+     320.0
+    ]
+   ],
+   "angle": 108.9,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fifth_n_walk_corner",
+   "type": "concrete",
+   "polygon": [
+    [
+     -512.99,
+     207.5
+    ],
+    [
+     -531.4,
+     205.9
+    ],
+    [
+     -536.1,
+     207.4
+    ],
+    [
+     -539.73,
+     210.12
+    ],
+    [
+     -541.18,
+     212.48
+    ],
+    [
+     -546.74,
+     205.33
+    ],
+    [
+     -540.0,
+     185.55
+    ],
+    [
+     -540.0,
+     192.93
+    ],
+    [
+     -536.15,
+     181.63
+    ],
+    [
+     -531.27,
+     185.53
+    ],
+    [
+     -530.37,
+     186.15
+    ],
+    [
+     -519.82,
+     192.41
+    ],
+    [
+     -518.97,
+     192.85
+    ],
+    [
+     -507.96,
+     197.69
+    ],
+    [
+     -505.0,
+     198.79
+    ],
+    [
+     -505.0,
+     207.23
+    ],
+    [
+     -508.26,
+     206.91
+    ],
+    [
+     -508.3,
+     207.03
+    ],
+    [
+     -508.3,
+     206.9
+    ]
+   ],
+   "holes": [
+    [
+     [
+      -540.97,
+      200.11
+     ],
+     [
+      -536.1,
+      202.01
+     ],
+     [
+      -537.84,
+      206.44
+     ],
+     [
+      -542.71,
+      204.55
+     ]
+    ]
+   ],
+   "angle": 25,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fifth_n_walk_webster",
+   "type": "concrete",
+   "polygon": [
+    [
+     -446.8,
+     216.1
+    ],
+    [
+     -446.97,
+     214.1
+    ],
+    [
+     -448.5,
+     212.9
+    ],
+    [
+     -449.65,
+     212.56
+    ],
+    [
+     -505.0,
+     207.23
+    ],
+    [
+     -505.0,
+     198.79
+    ],
+    [
+     -496.57,
+     201.82
+    ],
+    [
+     -483.61,
+     204.24
+    ],
+    [
+     -437.39,
+     207.5
+    ],
+    [
+     -437.19,
+     207.81
+    ],
+    [
+     -436.95,
+     208.6
+    ],
+    [
+     -436.94,
+     209.43
+    ],
+    [
+     -438.7,
+     217.07
+    ]
+   ],
+   "angle": 5.5,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "dithridge_w_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -477.39,
+     300.0
+    ],
+    [
+     -462.6,
+     267.64
+    ],
+    [
+     -439.05,
+     218.3
+    ],
+    [
+     -438.7,
+     217.07
+    ],
+    [
+     -446.8,
+     216.1
+    ],
+    [
+     -468.8,
+     266.2
+    ],
+    [
+     -476.39,
+     277.69
+    ],
+    [
+     -483.17,
+     294.14
+    ],
+    [
+     -486.0,
+     300.0
+    ]
+   ],
+   "angle": 114.4,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "dithridge_e_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -426.1,
+     212.0
+    ],
+    [
+     -428.03,
+     212.0
+    ],
+    [
+     -430.02,
+     220.56
+    ],
+    [
+     -430.38,
+     221.57
+    ],
+    [
+     -454.23,
+     271.57
+    ],
+    [
+     -476.38,
+     320.0
+    ],
+    [
+     -474.31,
+     320.0
+    ],
+    [
+     -452.54,
+     272.39
+    ],
+    [
+     -428.36,
+     221.71
+    ]
+   ],
+   "angle": 114.4,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "bell_tower_hedge_bed",
+   "type": "mulch",
+   "polygon": [
+    [
+     -543.3,
+     205.6
+    ],
+    [
+     -542.6,
+     200.6
+    ],
+    [
+     -544.85,
+     199.78
+    ],
+    [
+     -547.18,
+     206.62
+    ],
+    [
+     -545.6,
+     207.8
+    ]
+   ],
+   "mix": {
+    "boxwood": 4,
+    "yew": 1
+   },
+   "density": 1.2
+  },
+  {
+   "id": "bell_tower_bed_e",
+   "type": "planting",
+   "polygon": [
+    [
+     -532.6,
+     205.8
+    ],
+    [
+     -533.2,
+     203.3
+    ],
+    [
+     -536.0,
+     202.2
+    ],
+    [
+     -536.9,
+     205.6
+    ],
+    [
+     -535.5,
+     206.6
+    ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "shrub": 2,
+    "perennial": 1
+   },
+   "density": 1.0
+  },
+  {
+   "id": "towers_lobby_bed_s",
+   "type": "planting",
+   "polygon": [
+    [
+     -545.08,
+     223.57
+    ],
+    [
+     -543.75,
+     224.02
+    ],
+    [
+     -542.21,
+     219.47
+    ],
+    [
+     -543.53,
+     219.02
+    ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "hydrangea": 1,
+    "groundcover": 1
+   },
+   "density": 1.2
+  },
+  {
+   "id": "towers_lobby_bed_n",
+   "type": "planting",
+   "polygon": [
+    [
+     -548.04,
+     232.28
+    ],
+    [
+     -546.72,
+     232.73
+    ],
+    [
+     -545.17,
+     228.18
+    ],
+    [
+     -546.5,
+     227.73
+    ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "hydrangea": 1,
+    "groundcover": 1
+   },
+   "density": 1.2
+  },
+  {
+   "id": "towers_garage_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     -549.46,
+     241.41
+    ],
+    [
+     -551.31,
+     240.92
+    ],
+    [
+     -554.19,
+     249.45
+    ],
+    [
+     -552.36,
+     249.93
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "angle": 108.9
+  },
+  {
+   "id": "garage_lobby_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -567.35,
+     276.44
+    ],
+    [
+     -568.32,
+     276.04
+    ],
+    [
+     -569.16,
+     278.51
+    ],
+    [
+     -568.35,
+     278.84
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "angle": 112.5
+  },
+  {
+   "id": "garage_bellefield_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     -560.67,
+     275.77
+    ],
+    [
+     -558.07,
+     269.48
+    ],
+    [
+     -565.1,
+     266.57
+    ],
+    [
+     -567.29,
+     273.02
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "angle": 112.5
+  },
+  {
+   "id": "garage_lobby_bed_s",
+   "type": "planting",
+   "polygon": [
+    [
+     -569.9,
+     273.28
+    ],
+    [
+     -570.49,
+     275.03
+    ],
+    [
+     -567.13,
+     276.43
+    ],
+    [
+     -560.81,
+     275.82
+    ],
+    [
+     -568.75,
+     272.53
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "boxwood": 2,
+    "perennial": 1
+   },
+   "density": 0.9
+  },
+  {
+   "id": "garage_lobby_bed_n",
+   "type": "planting",
+   "polygon": [
+    [
+     -568.2,
+     279.01
+    ],
+    [
+     -571.4,
+     277.69
+    ],
+    [
+     -574.02,
+     285.37
+    ],
+    [
+     -571.3,
+     286.5
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "boxwood": 2,
+    "hydrangea": 1
+   },
+   "density": 0.9
+  },
+  {
+   "id": "isb_approach",
+   "type": "concrete",
+   "polygon": [
+    [
+     -586.9,
+     265.16
+    ],
+    [
+     -588.18,
+     268.85
+    ],
+    [
+     -583.72,
+     270.4
+    ],
+    [
+     -582.47,
+     266.71
+    ]
+   ],
+   "angle": 19.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "isb_front_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     -587.38,
+     282.68
+    ],
+    [
+     -583.17,
+     270.59
+    ],
+    [
+     -585.58,
+     269.75
+    ],
+    [
+     -589.79,
+     281.84
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "boxwood": 1,
+    "groundcover": 1
+   },
+   "density": 1.0
+  },
+  {
+   "id": "isb_service_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -595.03,
+     280.01
+    ],
+    [
+     -596.05,
+     282.94
+    ],
+    [
+     -588.85,
+     285.45
+    ],
+    [
+     -587.85,
+     282.51
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "angle": 19.2
+  },
+  {
+   "id": "isb_north_stair_landing",
+   "type": "concrete",
+   "polygon": [
+    [
+     -588.85,
+     285.45
+    ],
+    [
+     -595.68,
+     283.07
+    ],
+    [
+     -596.56,
+     285.62
+    ],
+    [
+     -589.72,
+     288.0
+    ]
+   ],
+   "angle": 19.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "isb_se_steps_top",
+   "type": "concrete",
+   "polygon": [
+    [
+     -586.22,
+     257.14
+    ],
+    [
+     -591.13,
+     255.43
+    ],
+    [
+     -591.99,
+     257.88
+    ],
+    [
+     -587.08,
+     259.59
+    ]
+   ],
+   "angle": 19.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "isb_se_steps_foot",
+   "type": "concrete",
+   "polygon": [
+    [
+     -583.58,
+     258.06
+    ],
+    [
+     -584.43,
+     260.51
+    ],
+    [
+     -580.79,
+     261.78
+    ],
+    [
+     -579.95,
+     259.32
+    ]
+   ],
+   "angle": 19.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "isb_se_walk_link",
+   "type": "concrete",
+   "polygon": [
+    [
+     -580.79,
+     261.78
+    ],
+    [
+     -585.19,
+     260.25
+    ],
+    [
+     -586.9,
+     265.16
+    ],
+    [
+     -582.47,
+     266.71
+    ]
+   ],
+   "angle": 19.2,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "ruskin_court_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -639.6,
+     211.69
+    ],
+    [
+     -653.0,
+     198.93
+    ],
+    [
+     -655.77,
+     201.81
+    ],
+    [
+     -642.36,
+     214.58
+    ]
+   ],
+   "angle": 43.6,
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "ruskin_annex_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -575.46,
+     245.19
+    ],
+    [
+     -581.79,
+     243.0
+    ],
+    [
+     -582.45,
+     244.89
+    ],
+    [
+     -576.11,
+     247.08
+    ]
+   ],
+   "angle": 111,
+   "pattern": "slabs",
+   "unit": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "ruskin_annex_bed_s",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -578.86,
+     238.19
+    ],
+    [
+     -580.21,
+     243.33
+    ],
+    [
+     -576.81,
+     244.51
+    ],
+    [
+     -575.46,
+     239.37
+    ]
+   ],
+   "mix": {
+    "flowers_pink": 3,
+    "flowers_red": 2,
+    "boxwood": 1
+   },
+   "density": 4
+  },
+  {
+   "id": "ruskin_annex_bed_n",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -577.6,
+     246.78
+    ],
+    [
+     -581.0,
+     245.6
+    ],
+    [
+     -582.95,
+     250.01
+    ],
+    [
+     -579.54,
+     251.18
+    ]
+   ],
+   "mix": {
+    "flowers_pink": 3,
+    "flowers_red": 2,
+    "boxwood": 1
+   },
+   "density": 4
+  },
+  {
+   "id": "ruskin_annex_shrubs_0",
+   "type": "planting",
+   "polygon": [
+    [
+     -579.8,
+     237.87
+    ],
+    [
+     -581.6,
+     243.06
+    ],
+    [
+     -580.66,
+     243.39
+    ],
+    [
+     -578.86,
+     238.19
+    ]
+   ],
+   "mix": {
+    "boxwood": 3,
+    "yew": 1
+   },
+   "density": 1.5
+  },
+  {
+   "id": "ruskin_annex_shrubs_1",
+   "type": "planting",
+   "polygon": [
+    [
+     -583.89,
+     249.68
+    ],
+    [
+     -582.95,
+     250.01
+    ],
+    [
+     -581.31,
+     245.28
+    ],
+    [
+     -582.26,
+     244.95
+    ]
+   ],
+   "mix": {
+    "boxwood": 3,
+    "yew": 1
+   },
+   "density": 1.5
+  },
+  {
+   "id": "fifth_nw_walk_music",
+   "type": "concrete",
+   "polygon": [
+    [
+     -587.5,
+     134.62
+    ],
+    [
+     -587.98,
+     134.32
+    ],
+    [
+     -588.5,
+     134.13
+    ],
+    [
+     -589.05,
+     134.03
+    ],
+    [
+     -589.61,
+     134.05
+    ],
+    [
+     -590.15,
+     134.17
+    ],
+    [
+     -590.67,
+     134.39
+    ],
+    [
+     -591.12,
+     134.71
+    ],
+    [
+     -591.71,
+     135.3
+    ],
+    [
+     -550.73,
+     173.57
+    ],
+    [
+     -549.54,
+     170.06
+    ]
+   ],
+   "angle": 43.3,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "music_corner_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -554.9,
+     185.81
+    ],
+    [
+     -550.73,
+     173.57
+    ],
+    [
+     -552.25,
+     172.15
+    ],
+    [
+     -553.5,
+     172.6
+    ],
+    [
+     -555.6,
+     177.8
+    ],
+    [
+     -556.3,
+     182.6
+    ]
+   ],
+   "angle": 108.9,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "music_rear_path",
+   "type": "concrete",
+   "polygon": [
+    [
+     -570.88,
+     203.77
+    ],
+    [
+     -574.49,
+     200.31
+    ],
+    [
+     -578.92,
+     204.93
+    ],
+    [
+     -575.31,
+     208.39
+    ]
+   ],
+   "angle": 133.8,
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "music_back_door_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     -593.87,
+     186.43
+    ],
+    [
+     -597.26,
+     183.17
+    ],
+    [
+     -600.45,
+     186.49
+    ],
+    [
+     -597.06,
+     189.75
+    ]
+   ],
+   "angle": 43.8,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "music_brick_planter_soil",
+   "type": "planting",
+   "polygon": [
+    [
+     -596.55,
+     180.12
+    ],
+    [
+     -595.97,
+     180.67
+    ],
+    [
+     -593.34,
+     177.93
+    ],
+    [
+     -593.92,
+     177.37
+    ]
+   ],
+   "mix": {
+    "shrub": 1,
+    "perennial": 1
+   },
+   "density": 2
+  },
+  {
+   "id": "ruskin_ne_walk_0",
+   "type": "concrete",
+   "polygon": [
+    [
+     -653.0,
+     198.93
+    ],
+    [
+     -651.35,
+     200.5
+    ],
+    [
+     -590.04,
+     136.85
+    ],
+    [
+     -591.71,
+     135.3
+    ]
+   ],
+   "angle": 134.0,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "ruskin_ne_walk_1",
+   "type": "concrete",
+   "polygon": [
+    [
+     -716.44,
+     264.8
+    ],
+    [
+     -716.93,
+     265.49
+    ],
+    [
+     -717.14,
+     266.03
+    ],
+    [
+     -717.24,
+     266.59
+    ],
+    [
+     -717.17,
+     267.44
+    ],
+    [
+     -716.99,
+     267.98
+    ],
+    [
+     -716.75,
+     268.41
+    ],
+    [
+     -654.12,
+     203.38
+    ],
+    [
+     -655.77,
+     201.81
+    ]
+   ],
+   "angle": 134.0,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "ruskin_sw_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -597.64,
+     129.01
+    ],
+    [
+     -597.15,
+     128.31
+    ],
+    [
+     -596.94,
+     127.79
+    ],
+    [
+     -596.84,
+     127.23
+    ],
+    [
+     -596.9,
+     126.38
+    ],
+    [
+     -597.22,
+     125.57
+    ],
+    [
+     -720.0,
+     253.04
+    ],
+    [
+     -720.0,
+     256.04
+    ]
+   ],
+   "angle": 134.0,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fifth_nw_walk_clapp",
+   "type": "concrete",
+   "polygon": [
+    [
+     -597.24,
+     125.59
+    ],
+    [
+     -597.73,
+     124.92
+    ],
+    [
+     -639.49,
+     85.0
+    ],
+    [
+     -643.66,
+     85.0
+    ],
+    [
+     -599.13,
+     127.56
+    ]
+   ],
+   "angle": 43.3,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "clapp_front_plaza",
+   "type": "concrete",
+   "polygon": [
+    [
+     -667.9,
+     93.8
+    ],
+    [
+     -659.9,
+     102.2
+    ],
+    [
+     -657.2,
+     102.2
+    ],
+    [
+     -657.2,
+     107.2
+    ],
+    [
+     -655.4,
+     111.79
+    ],
+    [
+     -642.0,
+     111.7
+    ],
+    [
+     -641.5,
+     101.1
+    ],
+    [
+     -638.1,
+     100.7
+    ],
+    [
+     -645.0,
+     85.0
+    ],
+    [
+     -662.0,
+     85.0
+    ]
+   ],
+   "angle": 43.3,
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "schenley_place_forecourt",
+   "type": "concrete",
+   "polygon": [
+    [
+     -677.5,
+     296.0
+    ],
+    [
+     -707.5,
+     266.4
+    ],
+    [
+     -714.82,
+     266.4
+    ],
+    [
+     -716.74,
+     268.4
+    ],
+    [
+     -716.33,
+     268.9
+    ],
+    [
+     -696.03,
+     287.83
+    ],
+    [
+     -671.63,
+     310.9
+    ],
+    [
+     -662.91,
+     319.27
+    ],
+    [
+     -660.0,
+     320.0
+    ],
+    [
+     -645.0,
+     320.0
+    ]
+   ],
+   "angle": 43.5,
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "schenley_place_bed_w",
+   "type": "planting",
+   "polygon": [
+    [
+     -689.07,
+     288.04
+    ],
+    [
+     -687.67,
+     286.62
+    ],
+    [
+     -698.42,
+     276.0
+    ],
+    [
+     -699.82,
+     277.42
+    ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "grass": 1,
+    "perennial": 1
+   },
+   "density": 1.2
+  },
+  {
+   "id": "schenley_place_bed_e",
+   "type": "planting",
+   "polygon": [
+    [
+     -679.82,
+     297.18
+    ],
+    [
+     -678.41,
+     295.75
+    ],
+    [
+     -682.04,
+     292.17
+    ],
+    [
+     -683.45,
+     293.59
+    ]
+   ],
+   "mix": {
+    "boxwood": 2,
+    "grass": 1,
+    "perennial": 1
+   },
+   "density": 1.2
+  },
+  {
+   "id": "baptist_isb_courtyard",
+   "type": "concrete",
+   "polygon": [
+    [
+     -648.3,
+     274.1
+    ],
+    [
+     -641.7,
+     277.6
+    ],
+    [
+     -640.89,
+     276.61
+    ],
+    [
+     -640.74,
+     276.76
+    ],
+    [
+     -631.7,
+     268.9
+    ],
+    [
+     -624.1,
+     246.7
+    ],
+    [
+     -633.0,
+     244.0
+    ],
+    [
+     -641.71,
+     255.91
+    ],
+    [
+     -641.67,
+     255.95
+    ],
+    [
+     -677.42,
+     295.98
+    ],
+    [
+     -652.6,
+     289.3
+    ],
+    [
+     -655.09,
+     280.74
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    2.0,
+    2.0
+   ],
+   "angle": 43.5
+  },
+  {
+   "id": "clapp_langley_service_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -658.3,
+     176.4
+    ],
+    [
+     -656.84,
+     187.46
+    ],
+    [
+     -641.9,
+     171.95
+    ],
+    [
+     -646.7,
+     163.2
+    ],
+    [
+     -649.69,
+     160.5
+    ],
+    [
+     -661.97,
+     172.73
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "angle": 44.0
+  },
+  {
+   "id": "mellon_fifth_forecourt",
+   "type": "concrete",
+   "polygon": [
+    [
+     -515.56,
+     155.38
+    ],
+    [
+     -515.4,
+     155.63
+    ],
+    [
+     -444.6,
+     170.71
+    ],
+    [
+     -441.71,
+     168.7
+    ],
+    [
+     -436.0,
+     170.0
+    ],
+    [
+     -437.64,
+     188.04
+    ],
+    [
+     -433.64,
+     188.32
+    ],
+    [
+     -433.74,
+     189.16
+    ],
+    [
+     -433.96,
+     189.91
+    ],
+    [
+     -434.54,
+     190.91
+    ],
+    [
+     -435.08,
+     191.47
+    ],
+    [
+     -435.53,
+     191.8
+    ],
+    [
+     -481.19,
+     188.62
+    ],
+    [
+     -492.42,
+     186.55
+    ],
+    [
+     -501.84,
+     183.12
+    ],
+    [
+     -512.17,
+     178.58
+    ],
+    [
+     -521.84,
+     172.85
+    ],
+    [
+     -537.26,
+     160.51
+    ],
+    [
+     -537.26,
+     159.8
+    ],
+    [
+     -537.12,
+     159.03
+    ],
+    [
+     -536.83,
+     158.3
+    ],
+    [
+     -536.1,
+     156.9
+    ],
+    [
+     -532.89,
+     159.4
+    ],
+    [
+     -528.0,
+     150.0
+    ],
+    [
+     -521.6,
+     154.6
+    ]
+   ],
+   "angle": 12.3,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_bellefield_e_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -529.04,
+     152.0
+    ],
+    [
+     -528.0,
+     150.0
+    ],
+    [
+     -527.69,
+     150.23
+    ],
+    [
+     -506.18,
+     85.0
+    ],
+    [
+     -508.81,
+     85.0
+    ],
+    [
+     -530.9,
+     152.0
+    ]
+   ],
+   "angle": 108.7,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "s_bellefield_w_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -545.7,
+     151.84
+    ],
+    [
+     -545.14,
+     151.7
+    ],
+    [
+     -544.38,
+     151.29
+    ],
+    [
+     -543.78,
+     150.67
+    ],
+    [
+     -543.39,
+     149.9
+    ],
+    [
+     -521.99,
+     85.0
+    ],
+    [
+     -524.5,
+     85.0
+    ],
+    [
+     -546.54,
+     151.85
+    ]
+   ],
+   "angle": 108.7,
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garage_dithridge_hedge_bed_s",
+   "type": "mulch",
+   "polygon": [
+    [
+     -477.1,
+     283.58
+    ],
+    [
+     -475.0,
+     278.5
+    ],
+    [
+     -476.38,
+     277.92
+    ],
+    [
+     -478.49,
+     283.01
+    ]
+   ],
+   "mix": {
+    "boxwood": 1
+   },
+   "density": 0.3
+  },
+  {
+   "id": "garage_dithridge_hedge_bed_n",
+   "type": "mulch",
+   "polygon": [
+    [
+     -481.59,
+     294.39
+    ],
+    [
+     -478.9,
+     287.92
+    ],
+    [
+     -480.29,
+     287.35
+    ],
+    [
+     -482.97,
+     293.82
+    ]
+   ],
+   "mix": {
+    "boxwood": 1
+   },
+   "density": 0.3
+  }
+ ],
+ "lines": [
+  {
+   "id": "bell_tower_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     -546.4,
+     199.6
+    ],
+    [
+     -547.3,
+     203.0
+    ],
+    [
+     -546.0,
+     206.6
+    ]
+   ],
+   "height": 1.3,
+   "width": 1.6
+  },
+  {
+   "id": "bell_tower_bed_wall",
+   "type": "planter_edge",
+   "material": "stone",
+   "path": [
+    [
+     -536.0,
+     202.2
+    ],
+    [
+     -533.2,
+     203.3
+    ],
+    [
+     -532.6,
+     205.8
+    ],
+    [
+     -535.5,
+     206.6
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.35
+  },
+  {
+   "id": "isb_service_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     -595.49,
+     283.77
+    ],
+    [
+     -590.77,
+     285.41
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.9
+  },
+  {
+   "id": "isb_north_stair_wall_s",
+   "type": "retaining_wall",
+   "material": "stone",
+   "path": [
+    [
+     -594.71,
+     283.94
+    ],
+    [
+     -599.9,
+     282.13
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.35
+  },
+  {
+   "id": "church_lawn_retaining_wall",
+   "type": "retaining_wall",
+   "material": "stone",
+   "path": [
+    [
+     -596.44,
+     285.88
+    ],
+    [
+     -599.08,
+     284.96
+    ],
+    [
+     -601.65,
+     292.32
+    ],
+    [
+     -604.56,
+     301.9
+    ],
+    [
+     -606.11,
+     308.77
+    ]
+   ],
+   "height": 1.4,
+   "width": 0.45,
+   "top": 14.5
+  },
+  {
+   "id": "music_terrace_shrub_row",
+   "type": "hedge",
+   "path": [
+    [
+     -563.31,
+     171.89
+    ],
+    [
+     -557.89,
+     177.08
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.9
+  },
+  {
+   "id": "music_addition_shrub_row",
+   "type": "hedge",
+   "path": [
+    [
+     -574.9,
+     160.28
+    ],
+    [
+     -563.5,
+     171.22
+    ]
+   ],
+   "height": 1.0,
+   "width": 1.0
+  },
+  {
+   "id": "music_bellefield_lawn_curb",
+   "type": "lawn_edge",
+   "material": "concrete",
+   "path": [
+    [
+     -555.57,
+     184.92
+    ],
+    [
+     -572.87,
+     202.96
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.2
+  },
+  {
+   "id": "music_rear_path_rail",
+   "type": "railing",
+   "material": "metal",
+   "colour": "#2a2a2a",
+   "path": [
+    [
+     -572.01,
+     203.79
+    ],
+    [
+     -585.99,
+     197.86
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.05
+  },
+  {
+   "id": "music_brick_planter",
+   "type": "planter_edge",
+   "material": "brick",
+   "closed": true,
+   "path": [
+    [
+     -593.2,
+     177.93
+    ],
+    [
+     -595.97,
+     180.81
+    ],
+    [
+     -596.69,
+     180.12
+    ],
+    [
+     -593.92,
+     177.23
+    ]
+   ],
+   "height": 0.7,
+   "width": 0.25
+  },
+  {
+   "id": "music_lot_fifth_hedge",
+   "type": "hedge",
+   "path": [
+    [
+     -575.65,
+     158.18
+    ],
+    [
+     -590.81,
+     143.64
+    ]
+   ],
+   "height": 1.1,
+   "width": 1.0
+  },
+  {
+   "id": "schenley_place_planter_w",
+   "type": "planter_edge",
+   "material": "concrete",
+   "closed": true,
+   "path": [
+    [
+     -698.45,
+     275.75
+    ],
+    [
+     -687.42,
+     286.65
+    ],
+    [
+     -689.04,
+     288.29
+    ],
+    [
+     -700.07,
+     277.39
+    ]
+   ],
+   "height": 0.6,
+   "width": 0.35
+  },
+  {
+   "id": "schenley_place_planter_e",
+   "type": "planter_edge",
+   "material": "concrete",
+   "closed": true,
+   "path": [
+    [
+     -682.08,
+     291.92
+    ],
+    [
+     -678.16,
+     295.79
+    ],
+    [
+     -679.78,
+     297.43
+    ],
+    [
+     -683.7,
+     293.56
+    ]
+   ],
+   "height": 0.6,
+   "width": 0.35
+  },
+  {
+   "id": "garage_dithridge_hedge_s",
+   "type": "hedge",
+   "path": [
+    [
+     -475.89,
+     278.56
+    ],
+    [
+     -477.69,
+     282.9
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.9
+  },
+  {
+   "id": "garage_dithridge_hedge_n",
+   "type": "hedge",
+   "path": [
+    [
+     -479.8,
+     287.99
+    ],
+    [
+     -482.17,
+     293.71
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.9
+  }
+ ],
+ "steps": [
+  {
+   "id": "isb_north_stair",
+   "bottom": [
+    [
+     -596.37,
+     285.69
+    ],
+    [
+     -595.72,
+     283.8
+    ]
+   ],
+   "top": [
+    [
+     -600.15,
+     284.37
+    ],
+    [
+     -599.49,
+     282.48
+    ]
+   ],
+   "risers": 10,
+   "zBottom": 12.66,
+   "zTop": 14.45,
+   "landings": [
+    {
+     "after": 5,
+     "depth": 1.0
+    }
+   ],
+   "material": "concrete",
+   "handrails": "right",
+   "cheeks": true
+  },
+  {
+   "id": "isb_se_steps",
+   "bottom": [
+    [
+     -584.4,
+     260.42
+    ],
+    [
+     -583.61,
+     258.15
+    ]
+   ],
+   "top": [
+    [
+     -587.04,
+     259.5
+    ],
+    [
+     -586.25,
+     257.23
+    ]
+   ],
+   "risers": 8,
+   "zBottom": 11.6,
+   "zTop": 12.95,
+   "material": "concrete",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "ruskin_court_steps",
+   "bottom": [
+    [
+     -652.52,
+     204.8
+    ],
+    [
+     -649.86,
+     202.01
+    ]
+   ],
+   "top": [
+    [
+     -651.79,
+     205.49
+    ],
+    [
+     -649.14,
+     202.7
+    ]
+   ],
+   "risers": 3,
+   "zBottom": 12.3,
+   "zTop": 12.76,
+   "material": "concrete",
+   "handrails": "none",
+   "cheeks": false
+  }
+ ],
+ "ramps": [],
+ "markings": [
+  {
+   "id": "garage_apron_centre",
+   "path": [
+    [
+     -560.2,
+     272.28
+    ],
+    [
+     -565.66,
+     270.02
+    ]
+   ],
+   "style": "solid",
+   "colour": "yellow",
+   "width": 0.12
+  }
+ ],
+ "objects": [
+  {
+   "id": "isb_monument_sign",
+   "type": "sign",
+   "x": -587.63,
+   "y": 279.73,
+   "heading": 71,
+   "colour": "#2b2b2e",
+   "note": "Dark low monument sign on two legs at the front bed (Street View 130 N Bellefield, Nov 2024); wording not legible"
+  },
+  {
+   "id": "isb_walk_light",
+   "type": "lamp",
+   "x": -583.4,
+   "y": 263.2,
+   "heading": 71,
+   "note": "dark pedestrian light pole at the sidewalk by the EXIT door (Street View Nov 2024)"
+  },
+  {
+   "id": "ruskin_court_lamp_s",
+   "type": "lamp",
+   "x": -648.4,
+   "y": 202.65,
+   "heading": 223.6,
+   "note": "short lamp post at the top of the 3 court steps (Ruskin NOTES, Street View 141 Ruskin Ave Aug 2021)"
+  },
+  {
+   "id": "ruskin_court_lamp_n",
+   "type": "lamp",
+   "x": -651.85,
+   "y": 206.27,
+   "heading": 223.6,
+   "note": "short lamp post at the top of the 3 court steps (Ruskin NOTES, Street View 141 Ruskin Ave Aug 2021)"
+  },
+  {
+   "id": "ruskin_hall_post_sign",
+   "type": "sign",
+   "x": -647.68,
+   "y": 197.26,
+   "heading": 223.6,
+   "colour": "#1c3f94",
+   "text": {
+    "value": "Ruskin Hall",
+    "font": "sans-bold",
+    "colour": "#ffffff"
+   },
+   "note": "blue Pitt post sign on the S lawn of the court (Ruskin NOTES); position from Street View Aug 2021"
+  },
+  {
+   "id": "ruskin_court_shrub_0",
+   "type": "shrub",
+   "x": -649.08,
+   "y": 198.0
+  },
+  {
+   "id": "ruskin_court_shrub_1",
+   "type": "shrub",
+   "x": -656.52,
+   "y": 205.82
+  },
+  {
+   "id": "ruskin_court_shrub_2",
+   "type": "shrub",
+   "x": -642.58,
+   "y": 203.5
+  },
+  {
+   "id": "ruskin_court_shrub_3",
+   "type": "shrub",
+   "x": -650.71,
+   "y": 212.04
+  },
+  {
+   "id": "music_monument_sign",
+   "type": "sign",
+   "x": -562.33,
+   "y": 165.96,
+   "heading": 136.2,
+   "colour": "#20283a",
+   "text": {
+    "value": "^University of Pittsburgh\nMusic Building",
+    "font": "serif",
+    "colour": "#f2ede1"
+   },
+   "note": "low dark panel on stone posts (Music NOTES hand-off, u -291 v 509)"
+  },
+  {
+   "id": "schenley_place_planter_1",
+   "type": "planter_round",
+   "x": -687.41,
+   "y": 288.49,
+   "size": [
+    1.0,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "id": "schenley_place_planter_2",
+   "type": "planter_round",
+   "x": -683.99,
+   "y": 291.86,
+   "size": [
+    1.0,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "id": "langley_ruskin_lantern",
+   "type": "lamp",
+   "x": -688.6,
+   "y": 220.4,
+   "heading": 44,
+   "note": "black Pitt lantern post on the Langley Hall lawn by the Ruskin Ave walk (Street View 167 Ruskin Ave Aug 2021)"
+  },
+  {
+   "id": "sig_fifth_bellefield_nw",
+   "type": "traffic_signal",
+   "x": -552.3,
+   "y": 176.0,
+   "heading": 72,
+   "length": 6.0,
+   "note": "NW corner pole by the Music stair (Street View 101 N Bellefield Nov 2024); arm over the N Bellefield southbound lane"
+  },
+  {
+   "id": "sig_fifth_bellefield_ne",
+   "type": "traffic_signal",
+   "x": -542.2,
+   "y": 185.6,
+   "heading": 160,
+   "length": 9.0,
+   "note": "NE corner mast at the bell tower plaza (Street View Nov 2024, looking east): arm over Fifth Ave westbound"
+  },
+  {
+   "id": "sig_fifth_bellefield_se",
+   "type": "traffic_signal",
+   "x": -533.6,
+   "y": 161.6,
+   "heading": 288,
+   "length": 9.0,
+   "note": "SE corner (lidar t4147 position); arm over S Bellefield northbound"
+  },
+  {
+   "id": "ped_fifth_bellefield_nw_s",
+   "type": "ped_signal",
+   "x": -551.2,
+   "y": 167.4,
+   "heading": 225
+  },
+  {
+   "id": "ped_fifth_bellefield_ne",
+   "type": "ped_signal",
+   "x": -537.2,
+   "y": 181.6,
+   "heading": 200
+  },
+  {
+   "id": "ped_fifth_bellefield_sw",
+   "type": "ped_signal",
+   "x": -547.6,
+   "y": 150.0,
+   "heading": 45
+  },
+  {
+   "id": "mailbox_music_corner",
+   "type": "mailbox",
+   "x": -554.4,
+   "y": 178.9,
+   "heading": 70,
+   "note": "blue USPS box on the Bellefield sidewalk at the Music stair (Street View Nov 2024)"
+  },
+  {
+   "id": "bus_stop_fifth_bellefield",
+   "type": "bus_stop_pole",
+   "x": -527.9,
+   "y": 187.9,
+   "heading": 149,
+   "note": "Fifth Ave westbound stop at Bellefield (Google Maps transit marker); sign wording not legible"
+  },
+  {
+   "id": "light_fifth_dithridge_nw",
+   "type": "light_post_tall",
+   "x": -439.0,
+   "y": 207.0,
+   "heading": 186
+  },
+  {
+   "id": "sig_fifth_dithridge_ne",
+   "type": "traffic_signal",
+   "x": -431.0,
+   "y": 213.0,
+   "heading": 265,
+   "length": 7.0,
+   "note": "lidar false tree t4181 (density 1.1) at the NE corner; arm direction estimated"
+  },
+  {
+   "id": "light_dithridge_e",
+   "type": "light_post_tall",
+   "x": -432.6,
+   "y": 223.0,
+   "heading": 280,
+   "note": "lidar false tree t4190 (density 1.3)"
+  },
+  {
+   "id": "trash_webster_corner",
+   "type": "trash",
+   "x": -447.8,
+   "y": 207.6,
+   "heading": 186,
+   "note": "black litter bin by the Webster Hall corner (Street View Dec 2024)"
+  },
+  {
+   "id": "light_fifth_n_1",
+   "type": "light_post_tall",
+   "x": -505.0,
+   "y": 199.6,
+   "heading": 200
+  },
+  {
+   "id": "light_fifth_n_2",
+   "type": "light_post_tall",
+   "x": -470.0,
+   "y": 205.3,
+   "heading": 185
+  },
+  {
+   "id": "light_fifth_s_1",
+   "type": "light_post_tall",
+   "x": -514.5,
+   "y": 176.6,
+   "heading": 25
+  },
+  {
+   "id": "light_fifth_s_2",
+   "type": "light_post_tall",
+   "x": -470.0,
+   "y": 188.8,
+   "heading": 5
+  },
+  {
+   "id": "light_fifth_nw_music",
+   "type": "light_post_tall",
+   "x": -572.8,
+   "y": 151.6,
+   "heading": 133,
+   "note": "tall light at the Music lawn / lot edge (Street View Nov 2024)"
+  },
+  {
+   "id": "utility_pole_bellefield_garage",
+   "type": "utility_pole",
+   "x": -571.9,
+   "y": 273.4,
+   "heading": 289
+  },
+  {
+   "id": "paystation_ruskin_court",
+   "type": "parking_meter",
+   "x": -658.68,
+   "y": 201.56,
+   "heading": 223.6
+  },
+  {
+   "id": "schenley_place_lettering",
+   "type": "lettering",
+   "x": -684.7,
+   "y": 289.1,
+   "heading": 315.4,
+   "size": [
+    3.6,
+    0,
+    0.4
+   ],
+   "height": 4.6,
+   "text": {
+    "value": "SCHENLEY PLACE",
+    "font": "roman",
+    "colour": "#6e665a",
+    "background": "none",
+    "effect": "carved",
+    "tracking": 0.12
+   }
+  },
+  {
+   "id": "tree_grate_webster_0",
+   "type": "tree_grate",
+   "x": -467.0,
+   "y": 205.0
+  },
+  {
+   "id": "tree_grate_webster_1",
+   "type": "tree_grate",
+   "x": -455.0,
+   "y": 206.1
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t4175",
+   "t4177",
+   "t4152",
+   "t5175",
+   "t4181",
+   "t4190",
+   "t5159"
+  ],
+  "edit": [
+   {
+    "id": "t4213",
+    "species": "london plane",
+    "note": "mottled plane bark beside the ISB north stair (Street View Nov 2024)"
+   },
+   {
+    "id": "t4217",
+    "species": "london plane"
+   },
+   {
+    "id": "t4160",
+    "species": "red maple",
+    "kind": "ornamental",
+    "form": "round",
+    "note": "small bright-red tree on the Music Building corner lawn (Street View Nov 2024)"
+   }
+  ],
+  "add": [
+   {
+    "x": -467.0,
+    "y": 205.0,
+    "h": 6.5,
+    "r": 2.0,
+    "kind": "deciduous",
+    "form": "oval",
+    "note": "young street tree in a pit in front of Webster Hall (Street View Dec 2024; not in the leaf-off lidar)"
+   },
+   {
+    "x": -455.0,
+    "y": 206.1,
+    "h": 6.0,
+    "r": 1.8,
+    "kind": "deciduous",
+    "form": "oval",
+    "note": "young street tree in front of Webster Hall (Street View Dec 2024)"
+   }
+  ]
+ },
+ "streets": {
+  "roads": [
+   {
+    "name": "North Bellefield Avenue",
+    "near": [
+     -575,
+     262
+    ],
+    "radius": 40,
+    "width": 10.9,
+    "shift": [
+     1.57,
+     0.54
+    ],
+    "parking": "both"
+   },
+   {
+    "name": "Ruskin Street",
+    "near": [
+     -655,
+     195
+    ],
+    "radius": 30,
+    "width": 8.4,
+    "shift": [
+     -0.29,
+     -0.28
+    ],
+    "parking": "both"
+   },
+   {
+    "name": "North Dithridge Street",
+    "near": [
+     -447,
+     244
+    ],
+    "radius": 20,
+    "width": 9.0,
+    "shift": [
+     0.45,
+     0.2
+    ],
+    "parking": "both"
+   },
+   {
+    "name": "Fifth Avenue",
+    "near": [
+     -491.8,
+     194.7
+    ],
+    "radius": 5,
+    "width": 15.8,
+    "note": "Bellefield to Dithridge: lidar kerb-to-kerb 15.5-16 m, on the OSM centreline. craig_fifth's 17.6 m / 1.1 m south fit applies east of the Dithridge split only."
+   }
+  ],
+  "suppress": [],
+  "split": [
+   {
+    "name": "Fifth Avenue",
+    "at": [
+     -431.0,
+     200.0
+    ]
+   }
+  ]
+ }
+}
