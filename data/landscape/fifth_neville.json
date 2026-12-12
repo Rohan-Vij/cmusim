@@ -1,0 +1,1920 @@
+{
+ "area": "fifth_neville",
+ "title": "Fifth Ave from S/N Neville St to Clyde St (both sides), Central Catholic HS grounds, Zupancic STEM / Staley Plaza, the Quad, WQED south side and Devonshire Rd (y < 200)",
+ "boundary": [
+  [
+   -170,
+   150
+  ],
+  [
+   100,
+   150
+  ],
+  [
+   100,
+   128
+  ],
+  [
+   184,
+   128
+  ],
+  [
+   184,
+   176.5
+  ],
+  [
+   183.5,
+   176.5
+  ],
+  [
+   183.5,
+   200
+  ],
+  [
+   0,
+   200
+  ],
+  [
+   0,
+   320
+  ],
+  [
+   -170,
+   320
+  ]
+ ],
+ "references": [
+  "USGS 3DEP lidar PA_17County 2024 tile 17TNE589477 (kerb profiles, wall tops, step ends, pole heights)",
+  "Google Maps satellite / 3D (Fifth Ave, the Quad, Devonshire Rd) and Street View Sep 2026 (Fifth Ave), Mar 2025 (S Neville), Sep 2023 (Devonshire Rd)",
+  "OSM ways 625361998, 11805275, 1010489490, 867827240, 945352528/29/31, 1010489500-02",
+  "hero NOTES: central_catholic, residence_on_fifth, fifth_neville, fifth_4721, fifth_clyde, neville_apartments, zupanic_stem, devonshire_1019/1021/1026/1033"
+ ],
+ "notes": "Fifth Ave north kerb moved 1.2 m south (13.4 m, centre 0.6 m S) on the whole OSM way S Neville -> Devonshire St, so it also fixes fifth_clyde_devonshire's stretch x 0..113. Wood WQED bank stairs drawn as concrete (no wood step material). The Central Catholic frontage wall east of x 0 is not drawn by either area. Ornamental pendant lanterns approximated with 'lamp'; the RoF drop-off arrow and the Seoul Mart dumpster have no schema type.",
+ "surfaces": [
+  {
+   "id": "fifth_s_sidewalk_rof",
+   "type": "concrete",
+   "polygon": [
+    [
+     -143.5,
+     223.3
+    ],
+    [
+     -88.6,
+     228.61
+    ],
+    [
+     -88.6,
+     226.39
+    ],
+    [
+     -143.5,
+     221.09
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "rof_dropoff_drive",
+   "type": "concrete",
+   "polygon": [
+    [
+     -121.5,
+     219.1
+    ],
+    [
+     -121.5,
+     221.71
+    ],
+    [
+     -124.5,
+     221.42
+    ],
+    [
+     -124.5,
+     223.03
+    ],
+    [
+     -119.5,
+     223.51
+    ],
+    [
+     -119.5,
+     223.41
+    ],
+    [
+     -99.5,
+     225.34
+    ],
+    [
+     -99.5,
+     225.44
+    ],
+    [
+     -95.0,
+     225.88
+    ],
+    [
+     -95.0,
+     224.27
+    ],
+    [
+     -97.5,
+     224.03
+    ],
+    [
+     -97.5,
+     221.42
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "colour": "#c9c6bf"
+  },
+  {
+   "id": "rof_fifth_bed_w",
+   "type": "mulch",
+   "polygon": [
+    [
+     -131.23,
+     217.89
+    ],
+    [
+     -130.54,
+     215.81
+    ],
+    [
+     -139.86,
+     214.91
+    ],
+    [
+     -142.01,
+     221.23
+    ],
+    [
+     -124.8,
+     222.9
+    ],
+    [
+     -124.8,
+     218.51
+    ]
+   ],
+   "density": 0.9,
+   "mix": {
+    "boxwood": 3,
+    "yew": 1,
+    "grass": 2,
+    "perennial": 1
+   }
+  },
+  {
+   "id": "rof_fifth_bed_e",
+   "type": "mulch",
+   "polygon": [
+    [
+     -88.6,
+     222.28
+    ],
+    [
+     -94.8,
+     221.68
+    ],
+    [
+     -94.8,
+     225.8
+    ],
+    [
+     -88.6,
+     226.39
+    ]
+   ],
+   "density": 0.9,
+   "mix": {
+    "boxwood": 3,
+    "yew": 1,
+    "grass": 2,
+    "perennial": 1
+   }
+  },
+  {
+   "id": "rof_west_bed_0",
+   "type": "mulch",
+   "polygon": [
+    [
+     -129.61,
+     192.5
+    ],
+    [
+     -132.25,
+     192.5
+    ],
+    [
+     -137.11,
+     206.81
+    ],
+    [
+     -134.1,
+     205.72
+    ]
+   ],
+   "density": 0.6,
+   "mix": {
+    "shrub": 2,
+    "grass": 2,
+    "groundcover": 2
+   }
+  },
+  {
+   "id": "rof_west_bed_1",
+   "type": "mulch",
+   "polygon": [
+    [
+     -135.09,
+     208.63
+    ],
+    [
+     -138.1,
+     209.72
+    ],
+    [
+     -142.44,
+     222.5
+    ],
+    [
+     -139.8,
+     222.5
+    ]
+   ],
+   "density": 0.6,
+   "mix": {
+    "shrub": 2,
+    "grass": 2,
+    "groundcover": 2
+   }
+  },
+  {
+   "id": "rof_sw_corner_bed",
+   "type": "mulch",
+   "polygon": [
+    [
+     -130.51,
+     187.4
+    ],
+    [
+     -133.61,
+     196.5
+    ],
+    [
+     -124.14,
+     196.5
+    ],
+    [
+     -122.69,
+     192.14
+    ],
+    [
+     -115.36,
+     192.85
+    ],
+    [
+     -115.27,
+     192.58
+    ],
+    [
+     -115.12,
+     192.12
+    ],
+    [
+     -113.67,
+     187.53
+    ],
+    [
+     -130.33,
+     186.84
+    ],
+    [
+     -130.47,
+     187.28
+    ]
+   ],
+   "density": 0.5,
+   "mix": {
+    "boxwood": 2,
+    "grass": 2,
+    "groundcover": 2
+   }
+  },
+  {
+   "id": "rof_west_lawn_1",
+   "type": "lawn",
+   "polygon": [
+    [
+     -124.8,
+     220.63
+    ],
+    [
+     -124.1,
+     218.58
+    ],
+    [
+     -124.8,
+     218.51
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "rof_west_lawn_2",
+   "type": "lawn",
+   "polygon": [
+    [
+     -124.14,
+     196.5
+    ],
+    [
+     -130.97,
+     196.5
+    ],
+    [
+     -134.1,
+     205.72
+    ],
+    [
+     -133.41,
+     205.47
+    ],
+    [
+     -127.8,
+     203.47
+    ],
+    [
+     -127.1,
+     205.44
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "rof_west_lawn_3",
+   "type": "lawn",
+   "polygon": [
+    [
+     -130.54,
+     215.81
+    ],
+    [
+     -127.22,
+     205.81
+    ],
+    [
+     -132.59,
+     207.73
+    ],
+    [
+     -135.09,
+     208.63
+    ],
+    [
+     -137.3,
+     215.16
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "rof_west_lawn_4",
+   "type": "lawn",
+   "polygon": [
+    [
+     -139.45,
+     221.48
+    ],
+    [
+     -139.8,
+     222.5
+    ],
+    [
+     -128.93,
+     222.5
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "rof_west_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -132.59,
+     207.73
+    ],
+    [
+     -127.0,
+     205.73
+    ],
+    [
+     -127.8,
+     203.47
+    ],
+    [
+     -133.41,
+     205.47
+    ],
+    [
+     -141.71,
+     208.47
+    ],
+    [
+     -140.89,
+     210.73
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "fifth_s_sidewalk_cc",
+   "type": "concrete",
+   "polygon": [
+    [
+     -88.6,
+     228.61
+    ],
+    [
+     0.0,
+     237.17
+    ],
+    [
+     -0.0,
+     234.6
+    ],
+    [
+     -88.6,
+     226.04
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "cc_portal_terrace",
+   "type": "granite",
+   "polygon": [
+    [
+     -32.17,
+     222.12
+    ],
+    [
+     -32.65,
+     227.45
+    ],
+    [
+     -24.98,
+     228.13
+    ],
+    [
+     -24.5,
+     222.8
+    ]
+   ],
+   "pattern": "grid",
+   "unit": [
+    0.6,
+    0.6
+   ],
+   "angle": 5.1,
+   "colour": "#b9b4aa"
+  },
+  {
+   "id": "fifth_n_sidewalk_seoul",
+   "type": "concrete",
+   "polygon": [
+    [
+     -147.2,
+     236.41
+    ],
+    [
+     -147.2,
+     240.52
+    ],
+    [
+     -136.6,
+     241.55
+    ],
+    [
+     -136.6,
+     237.43
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fifth_n_sidewalk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -136.6,
+     237.43
+    ],
+    [
+     -136.6,
+     242.85
+    ],
+    [
+     0.0,
+     256.05
+    ],
+    [
+     0.0,
+     250.63
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "fifth_n_tree_bed_0",
+   "type": "mulch",
+   "polygon": [
+    [
+     -122.0,
+     239.84
+    ],
+    [
+     -122.0,
+     241.55
+    ],
+    [
+     -97.0,
+     243.97
+    ],
+    [
+     -97.0,
+     242.26
+    ]
+   ],
+   "density": 1.2,
+   "mix": {
+    "groundcover": 3,
+    "grass": 1,
+    "shrub": 1
+   }
+  },
+  {
+   "id": "fifth_n_tree_bed_1",
+   "type": "mulch",
+   "polygon": [
+    [
+     -90.5,
+     242.89
+    ],
+    [
+     -90.5,
+     244.6
+    ],
+    [
+     -70.0,
+     246.58
+    ],
+    [
+     -70.0,
+     244.87
+    ]
+   ],
+   "density": 1.2,
+   "mix": {
+    "groundcover": 3,
+    "grass": 1,
+    "shrub": 1
+   }
+  },
+  {
+   "id": "fifth_n_tree_bed_2",
+   "type": "mulch",
+   "polygon": [
+    [
+     -63.0,
+     245.55
+    ],
+    [
+     -63.0,
+     247.25
+    ],
+    [
+     -46.5,
+     248.85
+    ],
+    [
+     -46.5,
+     247.14
+    ]
+   ],
+   "density": 1.2,
+   "mix": {
+    "groundcover": 3,
+    "grass": 1,
+    "shrub": 1
+   }
+  },
+  {
+   "id": "fc_kerb_planting_0",
+   "type": "planting",
+   "polygon": [
+    [
+     -43.5,
+     247.33
+    ],
+    [
+     -43.5,
+     249.34
+    ],
+    [
+     -26.5,
+     250.98
+    ],
+    [
+     -26.5,
+     248.97
+    ]
+   ],
+   "density": 2.5,
+   "mix": {
+    "tall_grass": 3,
+    "grass": 2,
+    "perennial": 2,
+    "flowers_purple": 1
+   }
+  },
+  {
+   "id": "fc_kerb_planting_1",
+   "type": "planting",
+   "polygon": [
+    [
+     -22.5,
+     249.36
+    ],
+    [
+     -22.5,
+     251.37
+    ],
+    [
+     -3.0,
+     253.25
+    ],
+    [
+     -3.0,
+     251.24
+    ]
+   ],
+   "density": 2.5,
+   "mix": {
+    "tall_grass": 3,
+    "grass": 2,
+    "perennial": 2,
+    "flowers_purple": 1
+   }
+  },
+  {
+   "id": "fc_front_plaza",
+   "type": "concrete",
+   "polygon": [
+    [
+     -44.0,
+     251.8
+    ],
+    [
+     -44.0,
+     256.73
+    ],
+    [
+     -5.0,
+     260.49
+    ],
+    [
+     -5.0,
+     255.57
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "colour": "#d6d2c8"
+  },
+  {
+   "id": "fn_front_garden",
+   "type": "mulch",
+   "polygon": [
+    [
+     -91.8,
+     247.19
+    ],
+    [
+     -91.99,
+     249.09
+    ],
+    [
+     -94.58,
+     248.84
+    ],
+    [
+     -94.39,
+     246.94
+    ],
+    [
+     -121.5,
+     244.31
+    ],
+    [
+     -121.5,
+     248.26
+    ],
+    [
+     -86.5,
+     251.76
+    ],
+    [
+     -86.5,
+     247.7
+    ]
+   ],
+   "density": 1.0,
+   "mix": {
+    "boxwood": 3,
+    "yew": 2,
+    "grass": 2,
+    "perennial": 1
+   }
+  },
+  {
+   "id": "fn_stair_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -93.95,
+     242.47
+    ],
+    [
+     -94.58,
+     248.84
+    ],
+    [
+     -91.99,
+     249.09
+    ],
+    [
+     -91.36,
+     242.73
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ],
+   "angle": 5.7
+  },
+  {
+   "id": "cdfd_front_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -66.19,
+     249.66
+    ],
+    [
+     -66.0,
+     261.99
+    ],
+    [
+     -65.9,
+     273.39
+    ],
+    [
+     -67.9,
+     273.41
+    ],
+    [
+     -68.0,
+     262.01
+    ],
+    [
+     -68.19,
+     249.47
+    ],
+    [
+     -86.5,
+     247.7
+    ],
+    [
+     -86.5,
+     277.2
+    ],
+    [
+     -48.5,
+     277.2
+    ],
+    [
+     -48.5,
+     251.37
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "cdfd_front_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -68.0,
+     262.01
+    ],
+    [
+     -67.9,
+     273.41
+    ],
+    [
+     -65.9,
+     273.39
+    ],
+    [
+     -66.0,
+     261.99
+    ],
+    [
+     -66.2,
+     249.04
+    ],
+    [
+     -68.2,
+     249.08
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "dev_sidewalk_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     147.14,
+     200.0
+    ],
+    [
+     148.64,
+     200.0
+    ],
+    [
+     150.56,
+     141.0
+    ],
+    [
+     149.06,
+     141.0
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "dev_sidewalk_w",
+   "type": "concrete",
+   "polygon": [
+    [
+     140.55,
+     141.0
+    ],
+    [
+     139.05,
+     141.0
+    ],
+    [
+     137.13,
+     200.0
+    ],
+    [
+     138.63,
+     200.0
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "dev_1020_driveway",
+   "type": "concrete",
+   "polygon": [
+    [
+     131.0,
+     177.2
+    ],
+    [
+     131.0,
+     180.8
+    ],
+    [
+     137.4,
+     180.6
+    ],
+    [
+     137.4,
+     177.0
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ]
+  },
+  {
+   "id": "dev_1019_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     156.2,
+     181.85
+    ],
+    [
+     156.2,
+     180.55
+    ],
+    [
+     148.7,
+     180.55
+    ],
+    [
+     148.7,
+     181.85
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "dev_1021_walk",
+   "type": "stone",
+   "polygon": [
+    [
+     157.3,
+     165.3
+    ],
+    [
+     157.3,
+     164.1
+    ],
+    [
+     148.7,
+     164.1
+    ],
+    [
+     148.7,
+     165.3
+    ]
+   ],
+   "pattern": "flagstone"
+  },
+  {
+   "id": "dev_1026_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     137.3,
+     161.5
+    ],
+    [
+     137.3,
+     160.3
+    ],
+    [
+     131.8,
+     160.3
+    ],
+    [
+     131.8,
+     161.5
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "dev_1033_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     160.2,
+     143.6
+    ],
+    [
+     160.2,
+     142.4
+    ],
+    [
+     148.7,
+     142.4
+    ],
+    [
+     148.7,
+     143.6
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    1.2
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "rof_nw_low_wall",
+   "type": "wall",
+   "path": [
+    [
+     -134.4,
+     216.7
+    ],
+    [
+     -131.6,
+     217.0
+    ]
+   ],
+   "height": 0.7,
+   "width": 0.4,
+   "material": "brick",
+   "colour": "#8c4a35"
+  },
+  {
+   "id": "cc_gate_pier_w",
+   "type": "wall",
+   "path": [
+    [
+     -34.87,
+     230.91
+    ],
+    [
+     -33.07,
+     231.07
+    ]
+   ],
+   "height": 3.4,
+   "width": 1.3,
+   "material": "brick",
+   "colour": "#8a3e2c"
+  },
+  {
+   "id": "cc_gate_pier_e",
+   "type": "wall",
+   "path": [
+    [
+     -25.2,
+     231.78
+    ],
+    [
+     -23.41,
+     231.94
+    ]
+   ],
+   "height": 3.4,
+   "width": 1.3,
+   "material": "brick",
+   "colour": "#8a3e2c"
+  },
+  {
+   "id": "cc_garden_wall_w",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -75.6,
+     227.2
+    ],
+    [
+     -34.87,
+     230.91
+    ]
+   ],
+   "top": 5.8,
+   "width": 0.45,
+   "material": "brick",
+   "colour": "#8a3e2c"
+  },
+  {
+   "id": "cc_garden_wall_e1",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -23.41,
+     231.94
+    ],
+    [
+     -12.0,
+     233.34
+    ]
+   ],
+   "top": 5.65,
+   "width": 0.45,
+   "material": "brick",
+   "colour": "#8a3e2c"
+  },
+  {
+   "id": "cc_garden_wall_e2",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -12.0,
+     233.34
+    ],
+    [
+     -0.0,
+     234.5
+    ]
+   ],
+   "top": 5.45,
+   "width": 0.45,
+   "material": "brick",
+   "colour": "#8a3e2c"
+  },
+  {
+   "id": "cc_garden_hedge_w",
+   "type": "hedge",
+   "path": [
+    [
+     -75.92,
+     226.35
+    ],
+    [
+     -35.58,
+     229.95
+    ]
+   ],
+   "height": 1.6,
+   "width": 1.4
+  },
+  {
+   "id": "cdfd_hedge_w",
+   "type": "hedge",
+   "path": [
+    [
+     -86.3,
+     247.31
+    ],
+    [
+     -68.4,
+     249.04
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.8
+  },
+  {
+   "id": "cdfd_hedge_e",
+   "type": "hedge",
+   "path": [
+    [
+     -65.8,
+     249.29
+    ],
+    [
+     -48.8,
+     250.94
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.8
+  },
+  {
+   "id": "seoul_mart_lot_fence",
+   "type": "fence",
+   "path": [
+    [
+     -149.4,
+     266.5
+    ],
+    [
+     -136.5,
+     267.6
+    ]
+   ],
+   "height": 1.8,
+   "material": "wood",
+   "colour": "#7a5a3c"
+  },
+  {
+   "id": "nevapt_n_wall",
+   "type": "wall",
+   "path": [
+    [
+     -150.7,
+     283.2
+    ],
+    [
+     -131.4,
+     285.1
+    ]
+   ],
+   "height": 0.8,
+   "width": 0.35,
+   "material": "concrete"
+  },
+  {
+   "id": "nevapt_n_rail",
+   "type": "railing",
+   "path": [
+    [
+     -150.7,
+     283.2
+    ],
+    [
+     -131.4,
+     285.1
+    ]
+   ],
+   "height": 1.07,
+   "colour": "#2a2a2a"
+  }
+ ],
+ "steps": [
+  {
+   "id": "cc_portal_lower_flight",
+   "bottom": [
+    [
+     -32.94,
+     230.74
+    ],
+    [
+     -25.27,
+     231.42
+    ]
+   ],
+   "top": [
+    [
+     -32.65,
+     227.45
+    ],
+    [
+     -24.98,
+     228.13
+    ]
+   ],
+   "risers": 10,
+   "zBottom": 3.66,
+   "zTop": 5.3,
+   "material": "stone",
+   "cheeks": false,
+   "handrails": "none"
+  },
+  {
+   "id": "quad_south_steps",
+   "bottom": [
+    [
+     -24.0,
+     154.5
+    ],
+    [
+     -21.0,
+     154.5
+    ]
+   ],
+   "top": [
+    [
+     -24.1,
+     160.3
+    ],
+    [
+     -21.1,
+     160.3
+    ]
+   ],
+   "risers": 15,
+   "zBottom": -1.55,
+   "zTop": 1.06,
+   "material": "concrete",
+   "handrails": "both"
+  },
+  {
+   "id": "wqed_bank_steps",
+   "bottom": [
+    [
+     92.2,
+     161.6
+    ],
+    [
+     93.8,
+     161.6
+    ]
+   ],
+   "top": [
+    [
+     92.2,
+     155.8
+    ],
+    [
+     93.8,
+     155.8
+    ]
+   ],
+   "risers": 17,
+   "zBottom": 4.8,
+   "zTop": 7.15,
+   "material": "concrete",
+   "handrails": "both"
+  }
+ ],
+ "markings": [
+  {
+   "id": "rof_dropoff_kerb_w",
+   "path": [
+    [
+     -124.6,
+     222.82
+    ],
+    [
+     -122.5,
+     221.31
+    ],
+    [
+     -121.6,
+     219.29
+    ]
+   ],
+   "colour": "yellow",
+   "width": 0.15
+  },
+  {
+   "id": "rof_dropoff_kerb_e",
+   "path": [
+    [
+     -94.9,
+     225.69
+    ],
+    [
+     -96.6,
+     223.81
+    ],
+    [
+     -97.5,
+     221.62
+    ]
+   ],
+   "colour": "yellow",
+   "width": 0.15
+  },
+  {
+   "id": "rof_dropoff_kerb_road",
+   "path": [
+    [
+     -124.0,
+     225.08
+    ],
+    [
+     -95.5,
+     227.84
+    ]
+   ],
+   "colour": "yellow",
+   "width": 0.12
+  }
+ ],
+ "objects": [
+  {
+   "id": "rof_drum_planter",
+   "type": "planter_round",
+   "x": -133.5,
+   "y": 202.0,
+   "heading": 0,
+   "size": [
+    2.5,
+    2.5,
+    1.15
+   ],
+   "colour": "#cfc7b4"
+  },
+  {
+   "id": "rof_w_bollard_light_0",
+   "type": "bollard_light",
+   "x": -135.6,
+   "y": 207.9,
+   "heading": 0,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "rof_w_bollard_light_1",
+   "type": "bollard_light",
+   "x": -130.4,
+   "y": 203.4,
+   "heading": 0,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "rof_w_bollard_light_2",
+   "type": "bollard_light",
+   "x": -136.2,
+   "y": 212.6,
+   "heading": 0,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "rof_drive_bollard_light_0",
+   "type": "bollard_light",
+   "x": -123.0,
+   "y": 222.37,
+   "heading": 0,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "rof_drive_bollard_light_1",
+   "type": "bollard_light",
+   "x": -119.8,
+   "y": 222.68,
+   "heading": 0,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "rof_drive_bollard_light_2",
+   "type": "bollard_light",
+   "x": -99.3,
+   "y": 224.66,
+   "heading": 0,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "rof_drive_bollard_light_3",
+   "type": "bollard_light",
+   "x": -96.1,
+   "y": 224.97,
+   "heading": 0,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "rof_hydrant",
+   "type": "fire_hydrant",
+   "x": -140.6,
+   "y": 221.97,
+   "heading": 354,
+   "colour": "#c8312a"
+  },
+  {
+   "id": "rof_fifth_light",
+   "type": "light_post_tall",
+   "x": -97.4,
+   "y": 227.25,
+   "heading": 354,
+   "colour": "#8d9196"
+  },
+  {
+   "id": "cc_pier_plaque",
+   "type": "plaque",
+   "x": -24.37,
+   "y": 232.57,
+   "heading": 355,
+   "height": 1.9,
+   "colour": "#6b5530"
+  },
+  {
+   "id": "cc_fifth_light",
+   "type": "light_post_tall",
+   "x": -3.5,
+   "y": 236.33,
+   "heading": 354,
+   "colour": "#8d9196"
+  },
+  {
+   "id": "fn_love_of_two_oranges",
+   "type": "sculpture",
+   "x": -104.5,
+   "y": 249.8,
+   "heading": 174,
+   "colour": "#e8742a"
+  },
+  {
+   "id": "cdfd_emergency_phone",
+   "type": "emergency_phone",
+   "x": -61.5,
+   "y": 252.4,
+   "heading": 174
+  },
+  {
+   "id": "fifth_n_lamp_0",
+   "type": "lamp",
+   "x": -127.0,
+   "y": 239.01,
+   "heading": 174,
+   "height": 5.2,
+   "colour": "#151515"
+  },
+  {
+   "id": "fifth_n_lamp_1",
+   "type": "lamp",
+   "x": -106.0,
+   "y": 241.04,
+   "heading": 174,
+   "height": 5.2,
+   "colour": "#151515"
+  },
+  {
+   "id": "fifth_n_lamp_2",
+   "type": "lamp",
+   "x": -84.0,
+   "y": 243.17,
+   "heading": 174,
+   "height": 5.2,
+   "colour": "#151515"
+  },
+  {
+   "id": "fifth_n_lamp_3",
+   "type": "lamp",
+   "x": -66.0,
+   "y": 244.9,
+   "heading": 174,
+   "height": 5.2,
+   "colour": "#151515"
+  },
+  {
+   "id": "fifth_n_lamp_4",
+   "type": "lamp",
+   "x": -45.0,
+   "y": 246.93,
+   "heading": 174,
+   "height": 5.2,
+   "colour": "#151515"
+  },
+  {
+   "id": "fifth_n_lamp_5",
+   "type": "lamp",
+   "x": -24.5,
+   "y": 248.91,
+   "heading": 174,
+   "height": 5.2,
+   "colour": "#151515"
+  },
+  {
+   "id": "fifth_n_lamp_banner",
+   "type": "banner",
+   "x": -84.0,
+   "y": 243.17,
+   "heading": 174,
+   "design": "cmu_red",
+   "mount": "pole"
+  },
+  {
+   "id": "sig_fifth_neville_sw",
+   "type": "traffic_signal",
+   "x": -158.2,
+   "y": 222.7,
+   "heading": 354,
+   "length": 9
+  },
+  {
+   "id": "sig_fifth_neville_ne",
+   "type": "traffic_signal",
+   "x": -148.3,
+   "y": 241.7,
+   "heading": 174,
+   "length": 8
+  },
+  {
+   "id": "ped_fifth_neville_sw",
+   "type": "ped_signal",
+   "x": -157.2,
+   "y": 221.9,
+   "heading": 45
+  },
+  {
+   "id": "ped_fifth_neville_ne",
+   "type": "ped_signal",
+   "x": -147.4,
+   "y": 241.2,
+   "heading": 225
+  },
+  {
+   "id": "ped_fifth_neville_nw",
+   "type": "ped_signal",
+   "x": -160.4,
+   "y": 238.8,
+   "heading": 135
+  },
+  {
+   "id": "ped_fifth_neville_se",
+   "type": "ped_signal",
+   "x": -144.6,
+   "y": 223.6,
+   "heading": 315
+  },
+  {
+   "id": "sign_fifth_neville",
+   "type": "street_sign",
+   "x": -145.3,
+   "y": 223.1,
+   "heading": 315
+  },
+  {
+   "id": "fifth_neville_bus_stop_n",
+   "type": "bus_stop_pole",
+   "x": -141.6,
+   "y": 241.0,
+   "heading": 174,
+   "text": "Bus Stop"
+  },
+  {
+   "id": "fifth_neville_bus_shelter_s",
+   "type": "bus_shelter",
+   "x": -162.9,
+   "y": 218.8,
+   "heading": 354
+  },
+  {
+   "id": "fifth_neville_bus_stop_s",
+   "type": "bus_stop_pole",
+   "x": -160.3,
+   "y": 220.3,
+   "heading": 354,
+   "text": "Bus Stop"
+  },
+  {
+   "id": "nneville_util_0",
+   "type": "utility_pole",
+   "x": -151.3,
+   "y": 248.0,
+   "heading": 0
+  },
+  {
+   "id": "nneville_bike_rack",
+   "type": "bike_rack",
+   "x": -150.0,
+   "y": 244.6,
+   "heading": 288,
+   "count": 2
+  },
+  {
+   "id": "nneville_elec_box",
+   "type": "electrical_box",
+   "x": -149.6,
+   "y": 253.2,
+   "heading": 288,
+   "size": [
+    0.8,
+    0.5,
+    1.2
+   ],
+   "colour": "#7d8278"
+  },
+  {
+   "id": "seoul_mart_dumpster",
+   "type": "electrical_box",
+   "x": -146.0,
+   "y": 262.0,
+   "heading": 288,
+   "size": [
+    1.9,
+    1.2,
+    1.3
+   ],
+   "colour": "#2f5e3a"
+  },
+  {
+   "id": "sneville_util_0",
+   "type": "utility_pole",
+   "x": -158.0,
+   "y": 169.0,
+   "heading": 0
+  },
+  {
+   "id": "sneville_util_1",
+   "type": "utility_pole",
+   "x": -140.0,
+   "y": 170.0,
+   "heading": 0
+  },
+  {
+   "id": "sneville_util_2",
+   "type": "utility_pole",
+   "x": -128.0,
+   "y": 185.0,
+   "heading": 0
+  },
+  {
+   "id": "lower_campus_lamp_0",
+   "type": "lamp",
+   "x": -46.8,
+   "y": 150.5,
+   "heading": 0,
+   "height": 4.5,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "lower_campus_lamp_1",
+   "type": "lamp",
+   "x": -32.5,
+   "y": 155.2,
+   "heading": 0,
+   "height": 4.5,
+   "colour": "#1d1d1d"
+  },
+  {
+   "id": "wqed_drive_light_0",
+   "type": "light_post_tall",
+   "x": 92.8,
+   "y": 166.2,
+   "heading": 90,
+   "height": 9
+  },
+  {
+   "id": "wqed_drive_light_1",
+   "type": "light_post_tall",
+   "x": 97.5,
+   "y": 169.0,
+   "heading": 90,
+   "height": 9
+  },
+  {
+   "id": "dev_1021_lamp_post",
+   "type": "lamp",
+   "x": 150.2,
+   "y": 166.0,
+   "heading": 270,
+   "height": 2.2,
+   "colour": "#151515"
+  },
+  {
+   "id": "dev_foundation_shrub_0",
+   "type": "shrub",
+   "x": 156.6,
+   "y": 162.0,
+   "heading": 0
+  },
+  {
+   "id": "dev_foundation_shrub_1",
+   "type": "shrub",
+   "x": 156.6,
+   "y": 167.5,
+   "heading": 0
+  },
+  {
+   "id": "dev_foundation_shrub_2",
+   "type": "shrub",
+   "x": 155.2,
+   "y": 178.9,
+   "heading": 0
+  },
+  {
+   "id": "dev_foundation_shrub_3",
+   "type": "shrub",
+   "x": 155.2,
+   "y": 183.6,
+   "heading": 0
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t930",
+   "t976",
+   "t954",
+   "t824",
+   "t828",
+   "t857"
+  ],
+  "edit": [
+   {
+    "id": "t957",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t958",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t960",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t963",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t964",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t965",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t968",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t973",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t974",
+    "kind": "deciduous",
+    "species": "honeylocust",
+    "form": "vase"
+   },
+   {
+    "id": "t982",
+    "kind": "ornamental",
+    "form": "round"
+   },
+   {
+    "id": "t983",
+    "kind": "ornamental",
+    "form": "round"
+   },
+   {
+    "id": "t986",
+    "kind": "ornamental",
+    "form": "round"
+   }
+  ],
+  "add": []
+ },
+ "streets": {
+  "roads": [
+   {
+    "name": "Fifth Avenue",
+    "near": [
+     -60,
+     239.2
+    ],
+    "radius": 3,
+    "width": 13.4,
+    "shift": [
+     0.06,
+     -0.6
+    ],
+    "note": "S/N Neville St to Devonshire St: 2024 lidar ground (class 2) profiles every 12 m put the south gutter on the OSM 14.6 m profile (d -7.3) and the north gutter 1.2 m inside it (d +6.1); 13.4 m, centre 0.6 m S"
+   },
+   {
+    "name": "South Neville Street",
+    "near": [
+     -140.5,
+     198
+    ],
+    "radius": 3,
+    "width": 9.0,
+    "shift": [
+     -0.19,
+     -0.06
+    ],
+    "note": "lidar gutters: W kerb 4.6-4.75 m, E kerb 4.25-4.3 m from the OSM centreline"
+   }
+  ]
+ }
+}
