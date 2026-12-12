@@ -1,0 +1,35 @@
+{
+ "lidar_only": 207,
+ "model_only": 0,
+ "neighbour": 5,
+ "tree": 197,
+ "low": 5,
+ "low_cells": [
+  [
+   -605.0,
+   -265.0,
+   3.7
+  ],
+  [
+   -602.0,
+   -268.0,
+   null
+  ],
+  [
+   -602.0,
+   -267.0,
+   null
+  ],
+  [
+   -602.0,
+   -266.0,
+   null
+  ],
+  [
+   -582.0,
+   -288.0,
+   3.52
+  ]
+ ],
+ "tree_neighbour_masked_tolerant_iou": 0.9888
+}

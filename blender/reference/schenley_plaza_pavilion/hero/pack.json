@@ -1,0 +1,78 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\schenley_plaza_pavilion.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\schenley_plaza_pavilion.glb",
+ "inputKb": 1261.1,
+ "kb": 340.2,
+ "meshes": 6,
+ "primitives": 6,
+ "tris": 8732,
+ "materials": 6,
+ "materialNames": [
+  "MAT_BrickPaver",
+  "MAT_MetalAluminium",
+  "MAT_TentCurtain",
+  "MAT_TentFabric",
+  "MAT_TentFabricUnder",
+  "MAT_TentSeam"
+ ],
+ "input_": {
+  "nodes": 23,
+  "meshes": 23,
+  "primitives": 24,
+  "tris": 8732,
+  "materials": 6
+ },
+ "proxies": {
+  "COLLIDER_SCHENLEY_PLAZA_PAVILION": {
+   "role": "collider",
+   "tris": 7649,
+   "primitives": 1
+  },
+  "SHADOW_SCHENLEY_PLAZA_PAVILION": {
+   "role": "shadow",
+   "tris": 1772,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 0,
+  "open": 0,
+  "punched": 0
+ },
+ "budgets": {
+  "meshes": {
+   "value": 6,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 8732,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 6,
+   "was": 6,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 8732,
+   "was": 8732,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_SCHENLEY_PLAZA_PAVILION",
+   "value": 1772,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_SCHENLEY_PLAZA_PAVILION",
+   "value": 7649,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

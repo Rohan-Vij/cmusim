@@ -1,0 +1,83 @@
+{
+ "cells_compared": 0,
+ "roof_residual_median_abs": null,
+ "roof_residual_p95_abs": null,
+ "roof_bias_median": null,
+ "iou_lidar": 0.5809,
+ "iou_osm": 0.8506,
+ "iou_lidar_tolerant": 0.6841,
+ "cells_lidar_only_beyond_1m": 205,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -610.0,
+   -279.0
+  ],
+  [
+   -609.0,
+   -273.0
+  ],
+  [
+   -608.0,
+   -272.0
+  ],
+  [
+   -607.0,
+   -274.0
+  ],
+  [
+   -606.0,
+   -279.0
+  ],
+  [
+   -605.0,
+   -286.0
+  ],
+  [
+   -605.0,
+   -266.0
+  ],
+  [
+   -603.0,
+   -288.0
+  ],
+  [
+   -601.0,
+   -289.0
+  ],
+  [
+   -596.0,
+   -292.0
+  ],
+  [
+   -590.0,
+   -293.0
+  ],
+  [
+   -585.0,
+   -292.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 13.65,
+ "dsm_max_in_footprint": 13.61,
+ "worst_cells": [],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\schenley_plaza_pavilion\\ref.json",
+ "iou_waiver": "Open-sided tent under tree canopy: tolerant IoU 0.68 is tree crowns (t3834/t3837/t3852) and the kiosk inside the check band; masked IoU 0.989, 0 model-only cells, model top 13.65 vs lidar max 13.61. Roof residual n/a on the sloped membrane (cells_compared 0); raw-return pointcheck median 0.111 m, p95 0.29 m.",
+ "gate_missed": [
+  "roof_residual_median_abs None (<= 0.3)"
+ ],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6841 (>= 0.97)",
+  "roof_residual_median_abs None (<= 0.15)",
+  "roof_residual_p95_abs None (<= 1.0)"
+ ],
+ "ok": false,
+ "slug": "schenley_plaza_pavilion",
+ "command": "verify"
+}

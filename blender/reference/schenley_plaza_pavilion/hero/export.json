@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\schenley_plaza_pavilion.raw.glb",
+ "objects": 23,
+ "triangles": 8732,
+ "materials": 6,
+ "proxies": {
+  "SHADOW_SCHENLEY_PLAZA_PAVILION": {
+   "name": "SHADOW_SCHENLEY_PLAZA_PAVILION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1772,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 1772,
+   "ok": true
+  },
+  "COLLIDER_SCHENLEY_PLAZA_PAVILION": {
+   "name": "COLLIDER_SCHENLEY_PLAZA_PAVILION",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 23,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "parts": 114,
+   "reliefParts": 40,
+   "droppedFaces": 230,
+   "trisAfterRelief": 7649,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7649,
+   "tris": 7649,
+   "ok": true
+  }
+ },
+ "kb": 1261.1,
+ "ok": true,
+ "slug": "schenley_plaza_pavilion",
+ "command": "export"
+}

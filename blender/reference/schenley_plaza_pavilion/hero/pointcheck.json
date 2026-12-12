@@ -1,0 +1,20 @@
+{
+ "points_tree_free": {
+  "n": 4683,
+  "median_abs": 0.111,
+  "p95_abs": 0.29
+ },
+ "points_all_bearings": {
+  "n": 6516,
+  "median_abs": 0.125,
+  "p95_abs": 0.452
+ },
+ "points_bias_median_tree_free": 0.001,
+ "points_above_model_gt_1p5m_tree": 759,
+ "dsm_cells_tree_free_incl_sloped": {
+  "n": 255,
+  "median_abs": 0.379,
+  "p95_abs": 1.538
+ },
+ "dsm_bias_median": -0.379
+}

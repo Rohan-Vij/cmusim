@@ -1,0 +1,88 @@
+{
+ "slug": "schenley_plaza_pavilion",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\schenley_plaza_pavilion.blend",
+ "collection": "SCHENLEY_PLAZA_PAVILION",
+ "children": [
+  "SCHENLEY_PLAZA_PAVILION_MASSING",
+  "SCHENLEY_PLAZA_PAVILION_SEAM_DETAIL",
+  "SCHENLEY_PLAZA_PAVILION_METAL_DETAIL",
+  "SCHENLEY_PLAZA_PAVILION_FACADE_PERIMETER",
+  "SCHENLEY_PLAZA_PAVILION_FLOOR_DETAIL"
+ ],
+ "objects": 23,
+ "meshObjects": 23,
+ "triangles": 8732,
+ "materials": 6,
+ "materialNames": [
+  "MAT_BrickPaver",
+  "MAT_MetalAluminium",
+  "MAT_TentCurtain",
+  "MAT_TentFabric",
+  "MAT_TentFabricUnder",
+  "MAT_TentSeam"
+ ],
+ "glassMaterials": [],
+ "signs": [],
+ "proxies": {
+  "SHADOW_SCHENLEY_PLAZA_PAVILION": {
+   "name": "SHADOW_SCHENLEY_PLAZA_PAVILION",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 18,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 1772,
+   "usedObjects": 18,
+   "boxedObjects": 0,
+   "tris": 1772,
+   "ok": true
+  },
+  "COLLIDER_SCHENLEY_PLAZA_PAVILION": {
+   "name": "COLLIDER_SCHENLEY_PLAZA_PAVILION",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 23,
+   "usedObjects": 23,
+   "boxedObjects": 0,
+   "parts": 114,
+   "reliefParts": 40,
+   "droppedFaces": 230,
+   "trisAfterRelief": 7649,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7649,
+   "tris": 7649,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 8732,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "SCHENLEY_PLAZA_PAVILION_MASSING",
+   "ok": true
+  },
+  "SHADOW_SCHENLEY_PLAZA_PAVILION": {
+   "value": 1772,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_SCHENLEY_PLAZA_PAVILION": {
+   "value": 7649,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}
