@@ -1,0 +1,1050 @@
+{
+ "area": "schenley_dr_carnegie",
+ "title": "Schenley Dr from Schenley Plaza to the Schenley Dr bridge, the Carnegie Museum of Natural History south lawn and apse entrance, the Bellefield Boiler Plant yard and S Neville St (Boundary St) in Junction Hollow under the bridge",
+ "boundary": [
+  [
+   -430,
+   -190
+  ],
+  [
+   -240,
+   -190
+  ],
+  [
+   -240,
+   -500
+  ],
+  [
+   -430,
+   -500
+  ]
+ ],
+ "references": [
+  "Google Street View Nov 2024: Schenley Dr at 4131 / 4133 (looking E, N, S, W), the bridge deck at both ends",
+  "Google Street View Mar 2025: S Neville St (Boundary St) at 535 and 654 S Neville (boiler yard gate, guardrail, annex lettering), under the bridge (looking N)",
+  "User photospheres Apr 2024 (Daniel Klein): CMNH apse south entrance and lawn (hydrant, picnic table, crest fence), Carnegie Museum of Art south parking deck",
+  "Google Maps satellite top-down (Schenley Dr parking row, boiler yard, bridge)",
+  "USGS 3DEP 2024: 1 m DEM cross-profile of Schenley Dr (crown ~1 m S of OSM, gutters), slope crest east of the CMNH lawn; above-ground returns for parked cars (stall row 5.5-7 m N of OSM) and poles"
+ ],
+ "notes": "Schenley Dr (split at the OSM node -439,-322; the piece to the bridge re-fitted): 15.3 m kerb to kerb, centred 0.65 m N of OSM, double yellow 0.8 m S of OSM (DEM crown), EB lane + 0.8 m buffer with white flex posts + bike lane to the S kerb, WB lane, a nose-in stall row on the N kerb (Nov 2024 SV; lidar cars 5.5-7 m N of OSM). The crossing at the bridge start (apse walk to the S bridge walk) lies under the bridge deck's landing, so it is not painted. The Hiker is a granite platform, front steps and pedestal only (no figurative-statue type; position +-2 m). CMNH apse south door: 6-riser stone stair with lanterns (Apr 2024 photosphere), not modelled by the hero. Boiler yard: guardrail + chain-link along S Neville, gate apron at the driveway. Uncertain: the crest fence line (seen in one photosphere), lamp positions (+-3 m), whether the N stall row runs unbroken to the bridge.",
+ "surfaces": [
+  {
+   "id": "sd_south_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     -430.0,
+     -334.33
+    ],
+    [
+     -414.6,
+     -342.02
+    ],
+    [
+     -389.0,
+     -360.1
+    ],
+    [
+     -389.0,
+     -363.77
+    ],
+    [
+     -416.15,
+     -344.61
+    ],
+    [
+     -430.0,
+     -337.68
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "sd_north_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     -430.0,
+     -317.22
+    ],
+    [
+     -406.73,
+     -328.86
+    ],
+    [
+     -386.0,
+     -343.49
+    ],
+    [
+     -386.0,
+     -337.37
+    ],
+    [
+     -404.15,
+     -324.55
+    ],
+    [
+     -430.0,
+     -311.63
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "sd_park_drive",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -398.4,
+     -356.6
+    ],
+    [
+     -394.2,
+     -359.3
+    ],
+    [
+     -400.6,
+     -368.0
+    ],
+    [
+     -404.6,
+     -365.0
+    ]
+   ]
+  },
+  {
+   "id": "sd_bridge_corner_walk",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "polygon": [
+    [
+     -389.2,
+     -360.0
+    ],
+    [
+     -394.2,
+     -359.3
+    ],
+    [
+     -397.0,
+     -363.2
+    ],
+    [
+     -389.6,
+     -368.6
+    ],
+    [
+     -385.6,
+     -366.4
+    ],
+    [
+     -386.0,
+     -362.6
+    ]
+   ]
+  },
+  {
+   "id": "hiker_walk",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "polygon": [
+    [
+     -421.89,
+     -345.07
+    ],
+    [
+     -416.52,
+     -347.75
+    ],
+    [
+     -415.0,
+     -344.71
+    ],
+    [
+     -420.37,
+     -342.03
+    ]
+   ]
+  },
+  {
+   "id": "cmnh_apse_stair_apron",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "polygon": [
+    [
+     -364.74,
+     -306.68
+    ],
+    [
+     -359.05,
+     -304.78
+    ],
+    [
+     -358.35,
+     -306.86
+    ],
+    [
+     -364.04,
+     -308.77
+    ]
+   ]
+  },
+  {
+   "id": "cmnh_walk_0",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "polygon": [
+    [
+     -367.21,
+     -310.94
+    ],
+    [
+     -366.86,
+     -310.11
+    ],
+    [
+     -367.36,
+     -310.15
+    ],
+    [
+     -374.54,
+     -308.83
+    ],
+    [
+     -374.52,
+     -308.78
+    ],
+    [
+     -377.96,
+     -306.82
+    ],
+    [
+     -382.13,
+     -303.73
+    ],
+    [
+     -383.97,
+     -303.53
+    ],
+    [
+     -393.34,
+     -306.41
+    ],
+    [
+     -411.82,
+     -313.0
+    ],
+    [
+     -415.11,
+     -315.24
+    ],
+    [
+     -417.86,
+     -318.04
+    ],
+    [
+     -419.86,
+     -316.09
+    ],
+    [
+     -416.92,
+     -313.07
+    ],
+    [
+     -412.97,
+     -310.4
+    ],
+    [
+     -394.23,
+     -303.75
+    ],
+    [
+     -384.38,
+     -300.72
+    ],
+    [
+     -384.39,
+     -300.66
+    ],
+    [
+     -384.09,
+     -300.63
+    ],
+    [
+     -384.08,
+     -300.69
+    ],
+    [
+     -381.22,
+     -301.02
+    ],
+    [
+     -381.19,
+     -300.94
+    ],
+    [
+     -380.91,
+     -301.05
+    ],
+    [
+     -380.94,
+     -301.13
+    ],
+    [
+     -376.43,
+     -304.46
+    ],
+    [
+     -373.43,
+     -306.18
+    ],
+    [
+     -367.07,
+     -307.33
+    ],
+    [
+     -363.43,
+     -307.02
+    ],
+    [
+     -361.75,
+     -306.46
+    ],
+    [
+     -358.15,
+     -304.38
+    ],
+    [
+     -354.33,
+     -301.39
+    ],
+    [
+     -352.36,
+     -298.7
+    ],
+    [
+     -348.67,
+     -290.19
+    ],
+    [
+     -346.46,
+     -287.69
+    ],
+    [
+     -331.58,
+     -273.87
+    ],
+    [
+     -320.21,
+     -261.83
+    ],
+    [
+     -318.17,
+     -263.75
+    ],
+    [
+     -328.15,
+     -274.33
+    ],
+    [
+     -326.36,
+     -275.04
+    ],
+    [
+     -327.39,
+     -277.63
+    ],
+    [
+     -330.28,
+     -276.49
+    ],
+    [
+     -344.43,
+     -289.63
+    ],
+    [
+     -346.33,
+     -291.83
+    ],
+    [
+     -349.83,
+     -299.97
+    ],
+    [
+     -352.39,
+     -303.48
+    ],
+    [
+     -356.58,
+     -306.7
+    ],
+    [
+     -360.46,
+     -308.98
+    ],
+    [
+     -362.71,
+     -309.78
+    ],
+    [
+     -363.71,
+     -309.86
+    ],
+    [
+     -364.71,
+     -312.21
+    ],
+    [
+     -374.42,
+     -328.74
+    ],
+    [
+     -375.54,
+     -331.61
+    ],
+    [
+     -376.54,
+     -336.1
+    ],
+    [
+     -377.18,
+     -342.69
+    ],
+    [
+     -379.96,
+     -342.42
+    ],
+    [
+     -379.32,
+     -335.67
+    ],
+    [
+     -378.28,
+     -330.95
+    ],
+    [
+     -376.96,
+     -327.51
+    ]
+   ]
+  },
+  {
+   "id": "cmnh_hydrant_pad",
+   "type": "concrete",
+   "polygon": [
+    [
+     -368.6,
+     -323.1
+    ],
+    [
+     -367.4,
+     -323.1
+    ],
+    [
+     -367.4,
+     -321.9
+    ],
+    [
+     -368.6,
+     -321.9
+    ]
+   ]
+  },
+  {
+   "id": "boiler_yard_apron",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "polygon": [
+    [
+     -301.5,
+     -367.0
+    ],
+    [
+     -310.3,
+     -347.5
+    ],
+    [
+     -306.0,
+     -340.0
+    ],
+    [
+     -296.0,
+     -362.0
+    ]
+   ]
+  },
+  {
+   "id": "cmoa_deck_planter_bed",
+   "type": "mulch",
+   "mix": {
+    "shrub": 3,
+    "yew": 1
+   },
+   "density": 0.8,
+   "polygon": [
+    [
+     -301.6,
+     -236.9
+    ],
+    [
+     -303.4,
+     -237.5
+    ],
+    [
+     -306.9,
+     -248.6
+    ],
+    [
+     -305.1,
+     -249.2
+    ]
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "hiker_platform",
+   "type": "wall",
+   "path": [
+    [
+     -423.18,
+     -347.66
+    ],
+    [
+     -417.82,
+     -350.34
+    ]
+   ],
+   "height": 0.48,
+   "width": 4.0,
+   "material": "granite",
+   "colour": "#c2bdb2",
+   "cap": false
+  },
+  {
+   "id": "hiker_pedestal",
+   "type": "wall",
+   "path": [
+    [
+     -421.26,
+     -348.84
+    ],
+    [
+     -419.92,
+     -349.51
+    ]
+   ],
+   "height": 3.1,
+   "width": 1.5,
+   "material": "granite",
+   "colour": "#b8b3a8",
+   "cap": true
+  },
+  {
+   "id": "cmnh_crest_fence",
+   "type": "fence",
+   "path": [
+    [
+     -331.0,
+     -285.0
+    ],
+    [
+     -337.5,
+     -298.5
+    ],
+    [
+     -343.5,
+     -310.5
+    ],
+    [
+     -351.0,
+     -322.5
+    ],
+    [
+     -357.0,
+     -334.0
+    ],
+    [
+     -364.0,
+     -344.0
+    ],
+    [
+     -371.5,
+     -350.5
+    ]
+   ],
+   "height": 1.2,
+   "width": 0.05,
+   "colour": "#1c1c1c"
+  },
+  {
+   "id": "nev_guardrail_w",
+   "type": "guardrail",
+   "path": [
+    [
+     -246.62,
+     -283.0
+    ],
+    [
+     -273.22,
+     -318.96
+    ],
+    [
+     -296.39,
+     -362.0
+    ]
+   ],
+   "height": 0.75,
+   "width": 0.3
+  },
+  {
+   "id": "nev_yard_fence",
+   "type": "chainlink_fence",
+   "path": [
+    [
+     -260.19,
+     -300.0
+    ],
+    [
+     -273.89,
+     -318.53
+    ],
+    [
+     -299.46,
+     -366.0
+    ]
+   ],
+   "height": 2.1,
+   "width": 0.05,
+   "colour": "#9a9ea1"
+  },
+  {
+   "id": "hollow_bldg_fence",
+   "type": "fence",
+   "path": [
+    [
+     -342.3,
+     -414.8
+    ],
+    [
+     -366.9,
+     -454.0
+    ]
+   ],
+   "height": 2.4,
+   "width": 0.06,
+   "colour": "#1b1b1b"
+  },
+  {
+   "id": "cmoa_deck_planter",
+   "type": "planter_edge",
+   "closed": true,
+   "path": [
+    [
+     -301.3,
+     -236.6
+    ],
+    [
+     -303.6,
+     -237.3
+    ],
+    [
+     -307.2,
+     -248.8
+    ],
+    [
+     -304.9,
+     -249.5
+    ],
+    [
+     -301.3,
+     -236.6
+    ]
+   ],
+   "height": 0.75,
+   "width": 0.3,
+   "material": "concrete"
+  }
+ ],
+ "steps": [
+  {
+   "id": "hiker_front_steps",
+   "bottom": [
+    [
+     -421.89,
+     -345.07
+    ],
+    [
+     -416.52,
+     -347.75
+    ]
+   ],
+   "top": [
+    [
+     -422.29,
+     -345.87
+    ],
+    [
+     -416.92,
+     -348.55
+    ]
+   ],
+   "risers": 3,
+   "material": "granite"
+  },
+  {
+   "id": "cmnh_apse_south_stair",
+   "bottom": [
+    [
+     -363.98,
+     -306.43
+    ],
+    [
+     -359.81,
+     -305.03
+    ]
+   ],
+   "top": [
+    [
+     -364.74,
+     -304.15
+    ],
+    [
+     -360.57,
+     -302.75
+    ]
+   ],
+   "risers": 6,
+   "zBottom": 1.72,
+   "zTop": 2.68,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  }
+ ],
+ "ramps": [],
+ "markings": [
+  {
+   "id": "sd_centre",
+   "path": [
+    [
+     -430.0,
+     -327.39
+    ],
+    [
+     -411.41,
+     -336.69
+    ],
+    [
+     -381.0,
+     -358.16
+    ]
+   ],
+   "style": "double",
+   "colour": "yellow",
+   "width": 0.12
+  },
+  {
+   "id": "sd_eb_edge",
+   "path": [
+    [
+     -430.0,
+     -331.31
+    ],
+    [
+     -413.21,
+     -339.7
+    ],
+    [
+     -381.0,
+     -362.44
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  },
+  {
+   "id": "sd_bike_buffer",
+   "path": [
+    [
+     -430.0,
+     -332.2
+    ],
+    [
+     -413.63,
+     -340.39
+    ],
+    [
+     -381.0,
+     -363.42
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.15
+  }
+ ],
+ "crosswalks": [],
+ "parking": [
+  {
+   "id": "sd_north_stalls",
+   "along": [
+    [
+     -430.0,
+     -323.7
+    ],
+    [
+     -409.71,
+     -333.85
+    ],
+    [
+     -383.5,
+     -352.35
+    ]
+   ],
+   "side": "left",
+   "stall": 2.7,
+   "depth": 5.5,
+   "angle": 90
+  }
+ ],
+ "objects": [
+  {
+   "id": "sd_flexposts",
+   "type": "bollard",
+   "along": [
+    [
+     -429.0,
+     -332.25
+    ],
+    [
+     -413.42,
+     -340.04
+    ],
+    [
+     -384.0,
+     -360.81
+    ]
+   ],
+   "spacing": 6.0,
+   "colour": "#f4f4f2"
+  },
+  {
+   "id": "cmnh_apse_lamp_w",
+   "type": "lamp",
+   "x": -364.71,
+   "y": -306.14,
+   "heading": 161.5,
+   "colour": "#1e1e1e"
+  },
+  {
+   "id": "cmnh_apse_lamp_e",
+   "type": "lamp",
+   "x": -359.4,
+   "y": -304.37,
+   "heading": 161.5,
+   "colour": "#1e1e1e"
+  },
+  {
+   "id": "cmnh_hydrant",
+   "type": "fire_hydrant",
+   "x": -368.0,
+   "y": -322.5,
+   "heading": 250,
+   "colour": "#b3262a"
+  },
+  {
+   "id": "cmnh_picnic_table",
+   "type": "picnic_table",
+   "x": -378.5,
+   "y": -318.0,
+   "heading": 160
+  },
+  {
+   "id": "sd_light_n1",
+   "type": "light_post_tall",
+   "x": -411.4,
+   "y": -327.6,
+   "heading": 206
+  },
+  {
+   "id": "sd_light_s1",
+   "type": "light_post_tall",
+   "x": -416.8,
+   "y": -346.2,
+   "heading": 26
+  },
+  {
+   "id": "sd_light_s2",
+   "type": "light_post_tall",
+   "x": -397.0,
+   "y": -358.6,
+   "heading": 35
+  },
+  {
+   "id": "pole_t1882",
+   "type": "utility_pole",
+   "x": -252.0,
+   "y": -307.0,
+   "heading": 300
+  },
+  {
+   "id": "pole_t1804",
+   "type": "utility_pole",
+   "x": -271.0,
+   "y": -337.0,
+   "heading": 300
+  },
+  {
+   "id": "pole_t1719",
+   "type": "utility_pole",
+   "x": -292.0,
+   "y": -369.0,
+   "heading": 300
+  },
+  {
+   "id": "pole_t1700",
+   "type": "utility_pole",
+   "x": -294.0,
+   "y": -377.0,
+   "heading": 300
+  },
+  {
+   "id": "pole_t1721",
+   "type": "utility_pole",
+   "x": -304.0,
+   "y": -367.0,
+   "heading": 300
+  },
+  {
+   "id": "pole_t1490",
+   "type": "utility_pole",
+   "x": -339.0,
+   "y": -459.0,
+   "heading": 300
+  },
+  {
+   "id": "pole_t1568",
+   "type": "utility_pole",
+   "x": -322.0,
+   "y": -425.0,
+   "heading": 300
+  },
+  {
+   "id": "sd_sign_hiker",
+   "type": "sign",
+   "x": -415.8,
+   "y": -346.6,
+   "heading": 26,
+   "colour": "#f2f2f2"
+  },
+  {
+   "id": "cmoa_deck_bollard",
+   "type": "bollard",
+   "x": -299.4,
+   "y": -235.6,
+   "colour": "#c9c6bf"
+  },
+  {
+   "id": "cmoa_deck_light",
+   "type": "light_post_tall",
+   "x": -307.8,
+   "y": -252.0,
+   "heading": 70,
+   "colour": "#1e1e1e",
+   "height": 8
+  }
+ ],
+ "ground_text": [],
+ "trees": {
+  "remove": [
+   "t1882",
+   "t1804",
+   "t1719",
+   "t1700",
+   "t1721",
+   "t1490",
+   "t1568",
+   "t1613",
+   "t1546",
+   "t1552",
+   "t1585",
+   "t1656"
+  ],
+  "edit": [
+   {
+    "id": "t3779",
+    "species": "london plane"
+   },
+   {
+    "id": "t3771",
+    "species": "london plane"
+   },
+   {
+    "id": "t3761",
+    "species": "london plane"
+   },
+   {
+    "id": "t3763",
+    "species": "london plane"
+   },
+   {
+    "id": "t3781",
+    "species": "london plane"
+   }
+  ],
+  "add": []
+ },
+ "streets": {
+  "split": [
+   {
+    "name": "Schenley Drive",
+    "at": [
+     -439.0,
+     -322.0
+    ]
+   }
+  ],
+  "roads": [
+   {
+    "name": "Schenley Drive",
+    "near": [
+     -400.0,
+     -343.0
+    ],
+    "radius": 5,
+    "width": 15.3,
+    "shift": [
+     0.33,
+     0.56
+    ],
+    "markings": false
+   }
+  ]
+ }
+}
