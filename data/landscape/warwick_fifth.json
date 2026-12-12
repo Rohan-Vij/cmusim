@@ -1,0 +1,2136 @@
+{
+ "area": "warwick_fifth",
+ "title": "Warwick Plaza (5048 Fifth Ave), Fifth Ave from x 400 to Amberson Ave, and the city steps up to Warwick Terrace",
+ "boundary": [
+  [
+   400,
+   206
+  ],
+  [
+   560,
+   206
+  ],
+  [
+   560,
+   320
+  ],
+  [
+   400,
+   320
+  ]
+ ],
+ "references": [
+  "USGS 3DEP 2024 lidar (PA_17County_D24 tile 589477, ground class 2 + intensity, class 1 low returns): Fifth Ave kerb profiles every 4 m (x 400..560), lane / stop-bar / zebra paint, drive and terrace levels at Warwick Plaza and 5045 / 5100 Fifth, sign / light / signal poles, the city-steps profile",
+  "Google Street View Sep 2026 along Fifth Ave: 5045, 5048 (Warwick Plaza), 5057/5061, 5100, 5103 Fifth (Amberson Ave signal), headings 20..345 at x 437..556",
+  "Google Maps satellite top-down (2026) over Warwick Plaza's scalloped canopy planters and the Fifth / Amberson crossing",
+  "blender/reference/warwick_plaza/NOTES.md (Entrances + Landscape hand-off), OSM 265732982 highway=steps (City of Pittsburgh steps GIS)"
+ ],
+ "notes": "Fifth Ave carriageway re-fitted to lidar: 13.4 m kerb to kerb, 0.2 m S of the OSM line (OSM 14.6 m); the override applies to the whole OSM way 292851770 (x 259..1234). Warwick Plaza: traffic enters by the W drive (x 442-453), climbs E under the canopy (z ~15.7) and leaves by the EXIT drive (x 493-503); the kerb is cut at both mouths (OSM has no driveways there). The scallop planter count (7) and their x span are from the top-down and are approximate. The city steps' lower flight and terrace follow the lidar levels (11.75 -> 15.9 m) but the exact flight layout is hidden by trees; the upper flight (74 risers, 19.0 -> 31.6) is from the lidar profile. 5100 Fifth's pedestrian portal ('5100') at the sidewalk near x 559-562 and the SE / SW signal poles of Fifth & Amberson are east of x 560 (not modelled here). Light pole at x 444.6 N is approximate. Warwick Terrace (y < 206) not covered.",
+ "surfaces": [
+  {
+   "id": "n_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     399.12,
+     292.19
+    ],
+    [
+     552.12,
+     306.69
+    ],
+    [
+     555.6,
+     308.6
+    ],
+    [
+     551.4,
+     320.0
+    ],
+    [
+     400,
+     320.0
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "n_drive_loop",
+   "type": "asphalt",
+   "polygon": [
+    [
+     400.12,
+     307.93
+    ],
+    [
+     400.63,
+     308.59
+    ],
+    [
+     407.63,
+     314.59
+    ],
+    [
+     408.21,
+     314.95
+    ],
+    [
+     408.87,
+     315.1
+    ],
+    [
+     424.87,
+     316.1
+    ],
+    [
+     425.66,
+     315.99
+    ],
+    [
+     437.66,
+     311.99
+    ],
+    [
+     436.34,
+     308.01
+    ],
+    [
+     424.72,
+     311.88
+    ],
+    [
+     409.83,
+     310.95
+    ],
+    [
+     404.04,
+     305.99
+    ],
+    [
+     403.24,
+     292.06
+    ],
+    [
+     399.04,
+     292.3
+    ],
+    [
+     399.9,
+     307.12
+    ]
+   ]
+  },
+  {
+   "id": "n_drive_438",
+   "type": "asphalt",
+   "polygon": [
+    [
+     435.01,
+     309.8
+    ],
+    [
+     433.82,
+     319.74
+    ],
+    [
+     435.17,
+     319.9
+    ],
+    [
+     438.23,
+     319.9
+    ],
+    [
+     439.38,
+     310.26
+    ],
+    [
+     439.4,
+     310.13
+    ],
+    [
+     440.0,
+     300.13
+    ],
+    [
+     440.0,
+     299.98
+    ],
+    [
+     439.95,
+     295.53
+    ],
+    [
+     435.55,
+     295.57
+    ],
+    [
+     435.6,
+     299.95
+    ]
+   ]
+  },
+  {
+   "id": "n_drive_485",
+   "type": "asphalt",
+   "polygon": [
+    [
+     482.31,
+     304.63
+    ],
+    [
+     485.31,
+     312.63
+    ],
+    [
+     485.41,
+     312.84
+    ],
+    [
+     489.11,
+     319.9
+    ],
+    [
+     491.39,
+     319.9
+    ],
+    [
+     492.79,
+     319.16
+    ],
+    [
+     488.65,
+     311.26
+    ],
+    [
+     485.76,
+     303.58
+    ],
+    [
+     485.34,
+     299.69
+    ],
+    [
+     481.76,
+     300.09
+    ],
+    [
+     482.21,
+     304.2
+    ]
+   ]
+  },
+  {
+   "id": "n_sidewalk",
+   "type": "concrete",
+   "polygon": [
+    [
+     399.38,
+     289.45
+    ],
+    [
+     552.78,
+     303.99
+    ],
+    [
+     552.54,
+     306.52
+    ],
+    [
+     399.14,
+     291.99
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 5.4
+  },
+  {
+   "id": "n_corner_amberson",
+   "type": "concrete",
+   "polygon": [
+    [
+     552.78,
+     303.99
+    ],
+    [
+     557.0,
+     304.9
+    ],
+    [
+     558.2,
+     307.4
+    ],
+    [
+     553.6,
+     320.0
+    ],
+    [
+     551.6,
+     320.0
+    ],
+    [
+     555.4,
+     308.4
+    ],
+    [
+     552.54,
+     306.52
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 66
+  },
+  {
+   "id": "s_sidewalk_w",
+   "type": "concrete",
+   "polygon": [
+    [
+     400.65,
+     276.06
+    ],
+    [
+     424.65,
+     278.33
+    ],
+    [
+     424.97,
+     274.9
+    ],
+    [
+     400.97,
+     272.63
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 5.4
+  },
+  {
+   "id": "s_sidewalk",
+   "type": "concrete",
+   "polygon": [
+    [
+     424.65,
+     278.33
+    ],
+    [
+     560.65,
+     291.22
+    ],
+    [
+     560.9,
+     288.53
+    ],
+    [
+     433.3,
+     276.44
+    ],
+    [
+     426.57,
+     275.05
+    ],
+    [
+     424.97,
+     274.9
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 5.4
+  },
+  {
+   "id": "s5045_bank",
+   "type": "planting",
+   "polygon": [
+    [
+     401.0,
+     272.28
+    ],
+    [
+     426.2,
+     274.66
+    ],
+    [
+     424.2,
+     271.6
+    ],
+    [
+     400,
+     270.2
+    ]
+   ],
+   "mix": {
+    "boxwood": 3,
+    "yew": 2,
+    "groundcover": 2
+   },
+   "density": 0.9
+  },
+  {
+   "id": "s5045_terrace",
+   "type": "asphalt",
+   "polygon": [
+    [
+     400,
+     270.2
+    ],
+    [
+     424.2,
+     271.6
+    ],
+    [
+     425.6,
+     268.2
+    ],
+    [
+     424.2,
+     263.8
+    ],
+    [
+     400,
+     263.4
+    ]
+   ]
+  },
+  {
+   "id": "s5045_bank_rear",
+   "type": "planting",
+   "polygon": [
+    [
+     400,
+     263.4
+    ],
+    [
+     424.2,
+     263.8
+    ],
+    [
+     424.0,
+     259.6
+    ],
+    [
+     418.4,
+     259.4
+    ],
+    [
+     400,
+     257.6
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "groundcover": 3,
+    "yew": 1
+   },
+   "density": 0.8
+  },
+  {
+   "id": "s5045_apron",
+   "type": "concrete",
+   "polygon": [
+    [
+     426.69,
+     275.92
+    ],
+    [
+     433.29,
+     276.54
+    ],
+    [
+     432.0,
+     268.9
+    ],
+    [
+     425.6,
+     268.2
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "steps_bank",
+   "type": "groundcover",
+   "polygon": [
+    [
+     433.54,
+     276.06
+    ],
+    [
+     439.54,
+     276.63
+    ],
+    [
+     440.6,
+     266.0
+    ],
+    [
+     438.0,
+     262.0
+    ],
+    [
+     432.6,
+     268.8
+    ]
+   ],
+   "mix": {
+    "groundcover": 5,
+    "shrub": 1
+   },
+   "density": 3
+  },
+  {
+   "id": "city_steps_terrace",
+   "type": "concrete",
+   "polygon": [
+    [
+     443.6,
+     268.0
+    ],
+    [
+     450.6,
+     268.0
+    ],
+    [
+     450.6,
+     252.4
+    ],
+    [
+     444.6,
+     252.4
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 95
+  },
+  {
+   "id": "city_steps_walk_mid",
+   "type": "concrete",
+   "polygon": [
+    [
+     449.89,
+     231.13
+    ],
+    [
+     447.91,
+     230.87
+    ],
+    [
+     446.61,
+     240.87
+    ],
+    [
+     446.61,
+     240.88
+    ],
+    [
+     445.61,
+     249.38
+    ],
+    [
+     447.59,
+     249.62
+    ],
+    [
+     448.59,
+     241.12
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 97
+  },
+  {
+   "id": "city_steps_walk_top",
+   "type": "concrete",
+   "polygon": [
+    [
+     451.3,
+     211.4
+    ],
+    [
+     453.3,
+     211.6
+    ],
+    [
+     453.6,
+     206.4
+    ],
+    [
+     451.4,
+     206.2
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ],
+   "angle": 95
+  },
+  {
+   "id": "warwick_drive",
+   "type": "asphalt",
+   "polygon": [
+    [
+     443.2,
+     277.38
+    ],
+    [
+     443.6,
+     272.0
+    ],
+    [
+     444.0,
+     268.0
+    ],
+    [
+     451.0,
+     268.0
+    ],
+    [
+     452.6,
+     269.6
+    ],
+    [
+     456.0,
+     269.4
+    ],
+    [
+     456.0,
+     266.9
+    ],
+    [
+     473.8,
+     265.0
+    ],
+    [
+     488.9,
+     269.6
+    ],
+    [
+     494.0,
+     271.2
+    ],
+    [
+     497.0,
+     264.5
+    ],
+    [
+     497.6,
+     258.5
+    ],
+    [
+     503.0,
+     258.5
+    ],
+    [
+     503.0,
+     266.0
+    ],
+    [
+     502.6,
+     276.0
+    ],
+    [
+     503.7,
+     283.11
+    ],
+    [
+     494.3,
+     282.22
+    ],
+    [
+     493.4,
+     277.8
+    ],
+    [
+     484.0,
+     277.3
+    ],
+    [
+     476.0,
+     276.9
+    ],
+    [
+     468.0,
+     276.6
+    ],
+    [
+     460.5,
+     276.3
+    ],
+    [
+     456.5,
+     276.6
+    ],
+    [
+     453.0,
+     277.2
+    ],
+    [
+     453.5,
+     278.36
+    ]
+   ]
+  },
+  {
+   "id": "warwick_front_bed",
+   "type": "groundcover",
+   "polygon": [
+    [
+     454.14,
+     278.01
+    ],
+    [
+     493.84,
+     281.78
+    ],
+    [
+     492.9,
+     278.0
+    ],
+    [
+     484.0,
+     277.5
+    ],
+    [
+     476.0,
+     277.1
+    ],
+    [
+     468.0,
+     276.8
+    ],
+    [
+     460.5,
+     276.5
+    ],
+    [
+     456.5,
+     276.8
+    ],
+    [
+     453.2,
+     277.4
+    ]
+   ],
+   "mix": {
+    "groundcover": 6,
+    "yew": 1,
+    "boxwood": 1
+   },
+   "density": 3.0
+  },
+  {
+   "id": "warwick_scallop_bed_0",
+   "type": "planting",
+   "polygon": [
+    [
+     459.0,
+     276.44
+    ],
+    [
+     459.15,
+     277.01
+    ],
+    [
+     459.58,
+     277.5
+    ],
+    [
+     460.23,
+     277.82
+    ],
+    [
+     461.0,
+     277.94
+    ],
+    [
+     461.77,
+     277.82
+    ],
+    [
+     462.42,
+     277.5
+    ],
+    [
+     462.85,
+     277.01
+    ],
+    [
+     463.0,
+     276.44
+    ]
+   ],
+   "mix": {
+    "yew": 2,
+    "boxwood": 2,
+    "groundcover": 2
+   },
+   "density": 1.0,
+   "seed": 0
+  },
+  {
+   "id": "warwick_scallop_bed_1",
+   "type": "planting",
+   "polygon": [
+    [
+     463.0,
+     276.61
+    ],
+    [
+     463.15,
+     277.18
+    ],
+    [
+     463.58,
+     277.67
+    ],
+    [
+     464.23,
+     277.99
+    ],
+    [
+     465.0,
+     278.11
+    ],
+    [
+     465.77,
+     277.99
+    ],
+    [
+     466.42,
+     277.67
+    ],
+    [
+     466.85,
+     277.18
+    ],
+    [
+     467.0,
+     276.61
+    ]
+   ],
+   "mix": {
+    "yew": 2,
+    "boxwood": 2,
+    "groundcover": 2
+   },
+   "density": 1.0,
+   "seed": 1
+  },
+  {
+   "id": "warwick_scallop_bed_2",
+   "type": "planting",
+   "polygon": [
+    [
+     467.0,
+     276.78
+    ],
+    [
+     467.15,
+     277.35
+    ],
+    [
+     467.58,
+     277.84
+    ],
+    [
+     468.23,
+     278.17
+    ],
+    [
+     469.0,
+     278.28
+    ],
+    [
+     469.77,
+     278.17
+    ],
+    [
+     470.42,
+     277.84
+    ],
+    [
+     470.85,
+     277.35
+    ],
+    [
+     471.0,
+     276.78
+    ]
+   ],
+   "mix": {
+    "yew": 2,
+    "boxwood": 2,
+    "groundcover": 2
+   },
+   "density": 1.0,
+   "seed": 2
+  },
+  {
+   "id": "warwick_scallop_bed_3",
+   "type": "planting",
+   "polygon": [
+    [
+     471.0,
+     276.95
+    ],
+    [
+     471.15,
+     277.52
+    ],
+    [
+     471.58,
+     278.01
+    ],
+    [
+     472.23,
+     278.34
+    ],
+    [
+     473.0,
+     278.45
+    ],
+    [
+     473.77,
+     278.34
+    ],
+    [
+     474.42,
+     278.01
+    ],
+    [
+     474.85,
+     277.52
+    ],
+    [
+     475.0,
+     276.95
+    ]
+   ],
+   "mix": {
+    "yew": 2,
+    "boxwood": 2,
+    "groundcover": 2
+   },
+   "density": 1.0,
+   "seed": 3
+  },
+  {
+   "id": "warwick_scallop_bed_4",
+   "type": "planting",
+   "polygon": [
+    [
+     475.0,
+     277.12
+    ],
+    [
+     475.15,
+     277.7
+    ],
+    [
+     475.58,
+     278.18
+    ],
+    [
+     476.23,
+     278.51
+    ],
+    [
+     477.0,
+     278.62
+    ],
+    [
+     477.77,
+     278.51
+    ],
+    [
+     478.42,
+     278.18
+    ],
+    [
+     478.85,
+     277.7
+    ],
+    [
+     479.0,
+     277.12
+    ]
+   ],
+   "mix": {
+    "yew": 2,
+    "boxwood": 2,
+    "groundcover": 2
+   },
+   "density": 1.0,
+   "seed": 4
+  },
+  {
+   "id": "warwick_scallop_bed_5",
+   "type": "planting",
+   "polygon": [
+    [
+     479.0,
+     277.29
+    ],
+    [
+     479.15,
+     277.87
+    ],
+    [
+     479.58,
+     278.35
+    ],
+    [
+     480.23,
+     278.68
+    ],
+    [
+     481.0,
+     278.79
+    ],
+    [
+     481.77,
+     278.68
+    ],
+    [
+     482.42,
+     278.35
+    ],
+    [
+     482.85,
+     277.87
+    ],
+    [
+     483.0,
+     277.29
+    ]
+   ],
+   "mix": {
+    "yew": 2,
+    "boxwood": 2,
+    "groundcover": 2
+   },
+   "density": 1.0,
+   "seed": 5
+  },
+  {
+   "id": "warwick_scallop_bed_6",
+   "type": "planting",
+   "polygon": [
+    [
+     483.0,
+     277.46
+    ],
+    [
+     483.15,
+     278.04
+    ],
+    [
+     483.58,
+     278.53
+    ],
+    [
+     484.23,
+     278.85
+    ],
+    [
+     485.0,
+     278.97
+    ],
+    [
+     485.77,
+     278.85
+    ],
+    [
+     486.42,
+     278.53
+    ],
+    [
+     486.85,
+     278.04
+    ],
+    [
+     487.0,
+     277.46
+    ]
+   ],
+   "mix": {
+    "yew": 2,
+    "boxwood": 2,
+    "groundcover": 2
+   },
+   "density": 1.0,
+   "seed": 6
+  },
+  {
+   "id": "island_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     503.91,
+     283.03
+    ],
+    [
+     507.31,
+     283.35
+    ],
+    [
+     505.8,
+     276.5
+    ],
+    [
+     503.2,
+     276.2
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "groundcover": 3,
+    "perennial": 1
+   },
+   "density": 1.0
+  },
+  {
+   "id": "d5100_drive",
+   "type": "asphalt",
+   "polygon": [
+    [
+     507.5,
+     283.47
+    ],
+    [
+     505.9,
+     276.2
+    ],
+    [
+     503.6,
+     266.0
+    ],
+    [
+     503.7,
+     258.6
+    ],
+    [
+     512.6,
+     258.6
+    ],
+    [
+     512.8,
+     272.0
+    ],
+    [
+     514.3,
+     284.12
+    ]
+   ]
+  },
+  {
+   "id": "s5100_slope",
+   "type": "groundcover",
+   "polygon": [
+    [
+     514.54,
+     283.74
+    ],
+    [
+     560.94,
+     288.13
+    ],
+    [
+     560,
+     274.6
+    ],
+    [
+     555.0,
+     275.9
+    ],
+    [
+     554.4,
+     272.2
+    ],
+    [
+     513.0,
+     272.4
+    ]
+   ],
+   "mix": {
+    "groundcover": 7,
+    "boxwood": 1,
+    "shrub": 1
+   },
+   "density": 3.0
+  }
+ ],
+ "lines": [
+  {
+   "id": "n_hedge_w",
+   "type": "hedge",
+   "path": [
+    [
+     404.69,
+     292.97
+    ],
+    [
+     433.69,
+     295.72
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.8
+  },
+  {
+   "id": "n_gate_pier_w",
+   "type": "wall",
+   "path": [
+    [
+     433.93,
+     295.89
+    ],
+    [
+     434.63,
+     295.95
+    ]
+   ],
+   "height": 2.3,
+   "width": 0.7,
+   "material": "stone",
+   "colour": "#d6cfbf"
+  },
+  {
+   "id": "n_gate_pier_e",
+   "type": "wall",
+   "path": [
+    [
+     440.63,
+     296.52
+    ],
+    [
+     441.33,
+     296.59
+    ]
+   ],
+   "height": 2.3,
+   "width": 0.7,
+   "material": "stone",
+   "colour": "#d6cfbf"
+  },
+  {
+   "id": "n_fence_w",
+   "type": "fence",
+   "path": [
+    [
+     441.52,
+     296.16
+    ],
+    [
+     480.72,
+     299.87
+    ]
+   ],
+   "height": 1.5,
+   "width": 0.05,
+   "colour": "#1b1b1b"
+  },
+  {
+   "id": "n_fence_e",
+   "type": "fence",
+   "path": [
+    [
+     486.32,
+     300.4
+    ],
+    [
+     552.32,
+     306.65
+    ],
+    [
+     555.7,
+     308.7
+    ],
+    [
+     551.7,
+     320.0
+    ]
+   ],
+   "height": 1.5,
+   "width": 0.05,
+   "colour": "#1b1b1b"
+  },
+  {
+   "id": "s5045_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     400.99,
+     272.48
+    ],
+    [
+     426.39,
+     274.88
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#4a3f36"
+  },
+  {
+   "id": "steps_stone_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     433.52,
+     276.31
+    ],
+    [
+     439.62,
+     276.89
+    ]
+   ],
+   "height": 0.8,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#7d7262"
+  },
+  {
+   "id": "warwick_front_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     453.1,
+     277.6
+    ],
+    [
+     453.92,
+     278.24
+    ],
+    [
+     494.02,
+     282.04
+    ],
+    [
+     493.0,
+     279.2
+    ]
+   ],
+   "height": 0.8,
+   "width": 0.4,
+   "material": "brick",
+   "colour": "#6e3f2e"
+  },
+  {
+   "id": "warwick_wdrive_w_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     442.96,
+     277.26
+    ],
+    [
+     442.4,
+     273.0
+    ],
+    [
+     443.3,
+     268.3
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.4,
+   "material": "brick",
+   "colour": "#7a4a35"
+  },
+  {
+   "id": "warwick_garage_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     443.4,
+     267.9
+    ],
+    [
+     451.2,
+     267.9
+    ],
+    [
+     452.4,
+     269.2
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.45,
+   "material": "brick",
+   "colour": "#7a4a35",
+   "top": 16.8
+  },
+  {
+   "id": "warwick_garage_rail",
+   "type": "railing",
+   "path": [
+    [
+     443.6,
+     267.55
+    ],
+    [
+     451.0,
+     267.55
+    ]
+   ],
+   "height": 1.05,
+   "width": 0.05,
+   "colour": "#1b1b1b"
+  },
+  {
+   "id": "warwick_scallop_planters",
+   "type": "wall",
+   "path": [
+    [
+     459.0,
+     276.44
+    ],
+    [
+     459.15,
+     277.01
+    ],
+    [
+     459.58,
+     277.5
+    ],
+    [
+     460.23,
+     277.82
+    ],
+    [
+     461.0,
+     277.94
+    ],
+    [
+     461.77,
+     277.82
+    ],
+    [
+     462.42,
+     277.5
+    ],
+    [
+     462.85,
+     277.01
+    ],
+    [
+     463.0,
+     276.44
+    ],
+    [
+     463.15,
+     277.18
+    ],
+    [
+     463.58,
+     277.67
+    ],
+    [
+     464.23,
+     277.99
+    ],
+    [
+     465.0,
+     278.11
+    ],
+    [
+     465.77,
+     277.99
+    ],
+    [
+     466.42,
+     277.67
+    ],
+    [
+     466.85,
+     277.18
+    ],
+    [
+     467.0,
+     276.61
+    ],
+    [
+     467.15,
+     277.35
+    ],
+    [
+     467.58,
+     277.84
+    ],
+    [
+     468.23,
+     278.17
+    ],
+    [
+     469.0,
+     278.28
+    ],
+    [
+     469.77,
+     278.17
+    ],
+    [
+     470.42,
+     277.84
+    ],
+    [
+     470.85,
+     277.35
+    ],
+    [
+     471.0,
+     276.78
+    ],
+    [
+     471.15,
+     277.52
+    ],
+    [
+     471.58,
+     278.01
+    ],
+    [
+     472.23,
+     278.34
+    ],
+    [
+     473.0,
+     278.45
+    ],
+    [
+     473.77,
+     278.34
+    ],
+    [
+     474.42,
+     278.01
+    ],
+    [
+     474.85,
+     277.52
+    ],
+    [
+     475.0,
+     276.95
+    ],
+    [
+     475.15,
+     277.7
+    ],
+    [
+     475.58,
+     278.18
+    ],
+    [
+     476.23,
+     278.51
+    ],
+    [
+     477.0,
+     278.62
+    ],
+    [
+     477.77,
+     278.51
+    ],
+    [
+     478.42,
+     278.18
+    ],
+    [
+     478.85,
+     277.7
+    ],
+    [
+     479.0,
+     277.12
+    ],
+    [
+     479.15,
+     277.87
+    ],
+    [
+     479.58,
+     278.35
+    ],
+    [
+     480.23,
+     278.68
+    ],
+    [
+     481.0,
+     278.79
+    ],
+    [
+     481.77,
+     278.68
+    ],
+    [
+     482.42,
+     278.35
+    ],
+    [
+     482.85,
+     277.87
+    ],
+    [
+     483.0,
+     277.29
+    ],
+    [
+     483.15,
+     278.04
+    ],
+    [
+     483.58,
+     278.53
+    ],
+    [
+     484.23,
+     278.85
+    ],
+    [
+     485.0,
+     278.97
+    ],
+    [
+     485.77,
+     278.85
+    ],
+    [
+     486.42,
+     278.53
+    ],
+    [
+     486.85,
+     278.04
+    ],
+    [
+     487.0,
+     277.46
+    ]
+   ],
+   "height": 1.1,
+   "width": 0.35,
+   "material": "brick",
+   "colour": "#b98656"
+  },
+  {
+   "id": "island_wall",
+   "type": "planter_edge",
+   "path": [
+    [
+     503.91,
+     283.03
+    ],
+    [
+     507.31,
+     283.35
+    ],
+    [
+     505.8,
+     276.5
+    ],
+    [
+     503.2,
+     276.2
+    ],
+    [
+     503.91,
+     283.03
+    ]
+   ],
+   "height": 0.6,
+   "width": 0.35,
+   "material": "stone",
+   "colour": "#8a7f6c"
+  },
+  {
+   "id": "warwick_e_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     503.3,
+     276.2
+    ],
+    [
+     503.3,
+     266.0
+    ],
+    [
+     503.4,
+     258.6
+    ]
+   ],
+   "height": 1.4,
+   "width": 0.4,
+   "material": "stone",
+   "colour": "#8a7f6c"
+  },
+  {
+   "id": "s5100_wall",
+   "type": "retaining_wall",
+   "path": [
+    [
+     514.62,
+     284.0
+    ],
+    [
+     556.52,
+     287.97
+    ]
+   ],
+   "height": 0.7,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#8a7f6c"
+  },
+  {
+   "id": "s5100_wall_upper",
+   "type": "retaining_wall",
+   "path": [
+    [
+     528.19,
+     282.37
+    ],
+    [
+     556.79,
+     285.08
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.45,
+   "material": "stone",
+   "colour": "#8a7f6c"
+  }
+ ],
+ "steps": [
+  {
+   "id": "city_steps_lower",
+   "bottom": [
+    [
+     440.01,
+     277.03
+    ],
+    [
+     441.81,
+     277.2
+    ]
+   ],
+   "top": [
+    [
+     441.9,
+     268.0
+    ],
+    [
+     443.6,
+     268.2
+    ]
+   ],
+   "risers": 24,
+   "zBottom": 11.75,
+   "zTop": 15.9,
+   "landings": [
+    {
+     "after": 12,
+     "depth": 1.4
+    }
+   ],
+   "material": "brick",
+   "handrails": "right"
+  },
+  {
+   "id": "city_steps_mid",
+   "bottom": [
+    [
+     445.1,
+     252.4
+    ],
+    [
+     447.4,
+     252.6
+    ]
+   ],
+   "top": [
+    [
+     445.4,
+     249.4
+    ],
+    [
+     447.7,
+     249.6
+    ]
+   ],
+   "risers": 9,
+   "zBottom": 15.9,
+   "zTop": 17.45,
+   "material": "concrete",
+   "handrails": "right"
+  },
+  {
+   "id": "city_steps_upper",
+   "bottom": [
+    [
+     448.0,
+     231.0
+    ],
+    [
+     450.0,
+     231.2
+    ]
+   ],
+   "top": [
+    [
+     451.3,
+     211.4
+    ],
+    [
+     453.3,
+     211.6
+    ]
+   ],
+   "risers": 74,
+   "zBottom": 19.0,
+   "zTop": 31.6,
+   "landings": [
+    {
+     "after": 18,
+     "depth": 1.5
+    },
+    {
+     "after": 37,
+     "depth": 1.5
+    },
+    {
+     "after": 56,
+     "depth": 1.5
+    }
+   ],
+   "material": "concrete",
+   "handrails": "both"
+  }
+ ],
+ "ramps": [],
+ "markings": [],
+ "crosswalks": [],
+ "objects": [
+  {
+   "id": "warwick_5048_sign",
+   "type": "sign",
+   "x": 453.6,
+   "y": 278.6,
+   "heading": 330,
+   "height": 0.9,
+   "colour": "#1d1d1d",
+   "text": {
+    "value": "5048",
+    "colour": "#f2f2f2",
+    "background": "#1d1d1d",
+    "font": "sans-bold"
+   },
+   "note": "low black monument sign at the E corner of the W drive mouth (Street View Sep 2026)"
+  },
+  {
+   "id": "warwick_exit_sign",
+   "type": "sign",
+   "x": 492.6,
+   "y": 281.0,
+   "heading": 354.6,
+   "height": 0.9,
+   "colour": "#1d1d1d",
+   "text": {
+    "value": "EXIT",
+    "colour": "#f2f2f2",
+    "background": "#1d1d1d",
+    "font": "sans-bold"
+   },
+   "note": "black EXIT sign on the W side of the exit drive mouth (Street View Sep 2026)"
+  },
+  {
+   "id": "warwick_low_clearance",
+   "type": "sign",
+   "x": 447.3,
+   "y": 268.3,
+   "heading": 354.6,
+   "height": 2.4,
+   "colour": "#f2c200",
+   "text": {
+    "value": "LOW\nCLEARANCE\n9'3\"",
+    "colour": "#111111",
+    "background": "#f2c200",
+    "font": "sans-bold"
+   },
+   "note": "yellow sign over the garage opening in the W retaining wall (hero NOTES hand-off, Street View)"
+  },
+  {
+   "id": "warwick_object_markers",
+   "type": "sign",
+   "x": 441.2,
+   "y": 274.6,
+   "heading": 30,
+   "height": 0.9,
+   "colour": "#f2c200",
+   "note": "pair of yellow diamond object markers on a post beside the W drive (Street View Sep 2026)"
+  },
+  {
+   "id": "island_sign",
+   "type": "sign",
+   "x": 504.6,
+   "y": 281.6,
+   "heading": 354.6,
+   "height": 0.8,
+   "colour": "#2b2b2b",
+   "note": "dark address sign on the stone island between the Warwick exit and the 5100 drive (not legible)"
+  },
+  {
+   "id": "speed35_eb",
+   "type": "sign",
+   "x": 485.4,
+   "y": 282.6,
+   "heading": 264.6,
+   "height": 2.3,
+   "colour": "#ffffff",
+   "text": {
+    "value": "SPEED\nLIMIT\n35",
+    "colour": "#111111",
+    "background": "#ffffff",
+    "font": "sans-bold"
+   },
+   "note": "eastbound sign post (lidar pole); also carries a blue arrow and a yellow panel above (not modelled)"
+  },
+  {
+   "id": "speed35_wb",
+   "type": "sign",
+   "x": 464.5,
+   "y": 297.3,
+   "heading": 84.6,
+   "height": 2.3,
+   "colour": "#ffffff",
+   "text": {
+    "value": "SPEED\nLIMIT\n35",
+    "colour": "#111111",
+    "background": "#ffffff",
+    "font": "sans-bold"
+   },
+   "note": "westbound sign post with blue arrow + yellow panel (Street View Sep 2026)"
+  },
+  {
+   "id": "light_fifth_n_442",
+   "type": "light_post_tall",
+   "x": 444.6,
+   "y": 294.6,
+   "heading": 174.6,
+   "note": "tall grey street light E of the estate gate (Street View from 5045 Fifth); position approximate"
+  },
+  {
+   "id": "light_fifth_s_534",
+   "type": "light_post_tall",
+   "x": 533.8,
+   "y": 287.9,
+   "heading": 354.6,
+   "note": "lidar pole 9 m, S sidewalk"
+  },
+  {
+   "id": "estate_lantern",
+   "type": "lamp",
+   "x": 433.4,
+   "y": 296.0,
+   "heading": 174.6,
+   "colour": "#1b1b1b",
+   "note": "black lantern post on the estate lawn W of the gate piers (lidar pole + Street View)"
+  },
+  {
+   "id": "sig_fifth_amberson_nw",
+   "type": "traffic_signal",
+   "x": 552.4,
+   "y": 304.5,
+   "heading": 174.6,
+   "length": 7.0,
+   "text": "Amberson Ave",
+   "note": "NW corner mast arm over the westbound lanes, 2 heads + 1 on the pole, blade 'Amberson Ave' (Street View Sep 2026)"
+  },
+  {
+   "id": "ped_fifth_amberson_nw",
+   "type": "ped_signal",
+   "x": 553.3,
+   "y": 304.9,
+   "heading": 174.6
+  },
+  {
+   "id": "bus_stop_fifth_amberson_eb",
+   "type": "bus_stop_pole",
+   "x": 549.6,
+   "y": 288.6,
+   "heading": 264.6,
+   "note": "eastbound stop W of Amberson (Google Maps transit marker); sign wording not legible"
+  }
+ ],
+ "trees": {
+  "remove": [],
+  "edit": [
+   {
+    "id": "t2670",
+    "kind": "conifer",
+    "species": "norway spruce",
+    "form": "conifer"
+   },
+   {
+    "id": "t2657",
+    "species": "london plane"
+   },
+   {
+    "id": "t2666",
+    "species": "london plane"
+   },
+   {
+    "id": "t2646",
+    "species": "london plane"
+   },
+   {
+    "id": "t2643",
+    "species": "london plane"
+   },
+   {
+    "id": "t2632",
+    "species": "london plane"
+   }
+  ],
+  "add": [
+   {
+    "x": 531.7,
+    "y": 283.3,
+    "h": 11.0,
+    "r": 3.2,
+    "kind": "deciduous",
+    "note": "OSM natural=tree on the 5100 ivy slope, crown merged into t2608 by lidar"
+   },
+   {
+    "x": 547.7,
+    "y": 283.8,
+    "h": 11.0,
+    "r": 3.2,
+    "kind": "deciduous",
+    "note": "OSM natural=tree on the 5100 ivy slope"
+   }
+  ]
+ },
+ "streets": {
+  "roads": [
+   {
+    "name": "Fifth Avenue",
+    "near": [
+     480,
+     290.5
+    ],
+    "radius": 5,
+    "width": 13.4,
+    "shift": [
+     0.02,
+     -0.2
+    ],
+    "note": "Amberson Ave to x 400: 2024 lidar kerb-to-kerb 13.4-13.5 m (gutter dips at -6.4 / +6.2, kerb faces at -6.85 / +6.6 m about the OSM line), centre paint at -0.3 m; 2+2 lanes, no parking (Street View Sep 2026)."
+   }
+  ],
+  "suppress": [
+   {
+    "polygon": [
+     [
+      442.46,
+      280.93
+     ],
+     [
+      453.56,
+      281.98
+     ],
+     [
+      453.74,
+      280.09
+     ],
+     [
+      442.64,
+      279.03
+     ]
+    ],
+    "what": [
+     "curbs"
+    ]
+   },
+   {
+    "polygon": [
+     [
+      493.56,
+      285.77
+     ],
+     [
+      503.76,
+      286.73
+     ],
+     [
+      503.94,
+      284.84
+     ],
+     [
+      493.74,
+      283.88
+     ]
+    ],
+    "what": [
+     "curbs"
+    ]
+   },
+   {
+    "polygon": [
+     [
+      557.7,
+      299.3
+     ],
+     [
+      559.3,
+      299.4
+     ],
+     [
+      559.0,
+      305.6
+     ],
+     [
+      557.4,
+      305.4
+     ]
+    ],
+    "what": [
+     "markings"
+    ]
+   }
+  ]
+ }
+}
