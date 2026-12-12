@@ -1,0 +1,2942 @@
+{
+ "area": "golf_club",
+ "title": "Pittsburgh Golf Club grounds (drive court and portico, parking and course hedge, east lane and flagpole, service drive and bridge passage, tennis courts and lots, pool deck, playground, Northumberland St)",
+ "boundary": [
+  [
+   420,
+   -640
+  ],
+  [
+   680,
+   -640
+  ],
+  [
+   680,
+   -440
+  ],
+  [
+   420,
+   -440
+  ]
+ ],
+ "references": [
+  "Google Maps satellite top-down 2026 (Airbus/Maxar) at 90 m: drive court, loop and island, hedge, stalls, pool L-shape, tents, playground, tennis courts, lots, east lane (scale calibrated on the hero footprint)",
+  "Google 3D obliques 2026 from S, W and N: loop drive, island tree, lot layouts, court colours, windscreens",
+  "Street View Jul 2017 drive court (headings 15/100/200/290): asphalt court, clipped hedges, green lantern posts, flagpole, white wheel stops, tall course hedge",
+  "Street View Jul 2017 east lane (heading 60): tree avenue, split-rail fence, flagpole base",
+  "Street View Jul 2017 end of Northumberland St (571.7,-535; headings 20/60/130/230/245/280/320): bridge, stair and setts under it, garages, lattice screen, lattice stair porch, curbed beds, lot entrance island with yellow noses",
+  "Street View Nov 2024 Northumberland St at Gladstone (624,-578, heading 310): narrow kerbless club side, hydrant, street sign",
+  "USGS 3DEP 2024 lidar points (ground intensity + height above ground): pool, court block, hedge line, deck level, tent roofs",
+  "blender/reference/pittsburgh_golf_club/NOTES.md Entrances + Landscape hand-off"
+ ],
+ "notes": "Court block fitted to lidar ground intensity (45.0 x 36.6 m, long axis bearing 142). Pool L-shape and deck from lidar no-return area + satellite, aligned with the hall (13.3 deg). Portico lamps moved off the vestibule (hero estimate fell inside it). EST: the stair under the bridge (risers/position from one 2017 pano), the lattice porch stair, pool fence line, the 6 lot/loop lanterns, the north lots' extent under the trees, the tent sizes (seasonal; 2024 lidar shows the small cabana only). Golf course greens/tees from OSM. No playground equipment type in the schema.",
+ "surfaces": [
+  {
+   "id": "fairway_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     505,
+     -599
+    ],
+    [
+     530,
+     -600.5
+    ],
+    [
+     560,
+     -600.5
+    ],
+    [
+     585,
+     -601
+    ],
+    [
+     602,
+     -604
+    ],
+    [
+     602,
+     -640
+    ],
+    [
+     480,
+     -640
+    ],
+    [
+     480,
+     -606
+    ],
+    [
+     492,
+     -600
+    ]
+   ],
+   "stripes": 0,
+   "colour": "#7d9a52"
+  },
+  {
+   "id": "putting_green_east",
+   "type": "lawn",
+   "polygon": [
+    [
+     561.9,
+     -611.4
+    ],
+    [
+     561.37,
+     -608.06
+    ],
+    [
+     559.84,
+     -605.05
+    ],
+    [
+     557.45,
+     -602.66
+    ],
+    [
+     554.44,
+     -601.13
+    ],
+    [
+     551.1,
+     -600.6
+    ],
+    [
+     547.76,
+     -601.13
+    ],
+    [
+     544.75,
+     -602.66
+    ],
+    [
+     542.36,
+     -605.05
+    ],
+    [
+     540.83,
+     -608.06
+    ],
+    [
+     540.3,
+     -611.4
+    ],
+    [
+     540.83,
+     -614.74
+    ],
+    [
+     542.36,
+     -617.75
+    ],
+    [
+     544.75,
+     -620.14
+    ],
+    [
+     547.76,
+     -621.67
+    ],
+    [
+     551.1,
+     -622.2
+    ],
+    [
+     554.44,
+     -621.67
+    ],
+    [
+     557.45,
+     -620.14
+    ],
+    [
+     559.84,
+     -617.75
+    ],
+    [
+     561.37,
+     -614.74
+    ]
+   ],
+   "stripes": 1.2,
+   "colour": "#5aa53c"
+  },
+  {
+   "id": "putting_green_west",
+   "type": "lawn",
+   "polygon": [
+    [
+     507.6,
+     -602.3
+    ],
+    [
+     507.16,
+     -599.52
+    ],
+    [
+     505.88,
+     -597.01
+    ],
+    [
+     503.89,
+     -595.02
+    ],
+    [
+     501.38,
+     -593.74
+    ],
+    [
+     498.6,
+     -593.3
+    ],
+    [
+     495.82,
+     -593.74
+    ],
+    [
+     493.31,
+     -595.02
+    ],
+    [
+     491.32,
+     -597.01
+    ],
+    [
+     490.04,
+     -599.52
+    ],
+    [
+     489.6,
+     -602.3
+    ],
+    [
+     490.04,
+     -605.08
+    ],
+    [
+     491.32,
+     -607.59
+    ],
+    [
+     493.31,
+     -609.58
+    ],
+    [
+     495.82,
+     -610.86
+    ],
+    [
+     498.6,
+     -611.3
+    ],
+    [
+     501.38,
+     -610.86
+    ],
+    [
+     503.89,
+     -609.58
+    ],
+    [
+     505.88,
+     -607.59
+    ],
+    [
+     507.16,
+     -605.08
+    ]
+   ],
+   "stripes": 1.2,
+   "colour": "#5aa53c"
+  },
+  {
+   "id": "tee_east",
+   "type": "lawn",
+   "polygon": [
+    [
+     576.4,
+     -610.3
+    ],
+    [
+     579.7,
+     -611.5
+    ],
+    [
+     578.4,
+     -614.9
+    ],
+    [
+     575.1,
+     -613.7
+    ]
+   ],
+   "stripes": 0.8,
+   "colour": "#62a842"
+  },
+  {
+   "id": "tee_west",
+   "type": "lawn",
+   "polygon": [
+    [
+     467.2,
+     -612.0
+    ],
+    [
+     471.2,
+     -611.4
+    ],
+    [
+     471.7,
+     -614.9
+    ],
+    [
+     467.8,
+     -615.5
+    ]
+   ],
+   "stripes": 0.8,
+   "colour": "#62a842"
+  },
+  {
+   "id": "club_lawn_south",
+   "type": "lawn",
+   "polygon": [
+    [
+     452,
+     -548
+    ],
+    [
+     472.7,
+     -547.0
+    ],
+    [
+     480.2,
+     -548.6
+    ],
+    [
+     516.0,
+     -556.9
+    ],
+    [
+     512.3,
+     -563
+    ],
+    [
+     512.0,
+     -571
+    ],
+    [
+     515.5,
+     -579
+    ],
+    [
+     521,
+     -585
+    ],
+    [
+     512,
+     -590
+    ],
+    [
+     500,
+     -592
+    ],
+    [
+     485,
+     -590
+    ],
+    [
+     470,
+     -585
+    ],
+    [
+     452,
+     -575
+    ],
+    [
+     440,
+     -566
+    ],
+    [
+     440,
+     -552
+    ]
+   ],
+   "stripes": 3.0
+  },
+  {
+   "id": "drive_court",
+   "type": "asphalt",
+   "polygon": [
+    [
+     584.5,
+     -592.6
+    ],
+    [
+     575,
+     -593.0
+    ],
+    [
+     555,
+     -592.6
+    ],
+    [
+     540,
+     -591.6
+    ],
+    [
+     528,
+     -589.0
+    ],
+    [
+     521.5,
+     -584.5
+    ],
+    [
+     516,
+     -578.5
+    ],
+    [
+     512.6,
+     -571
+    ],
+    [
+     512.3,
+     -563.5
+    ],
+    [
+     514.2,
+     -558.6
+    ],
+    [
+     516.3,
+     -556.7
+    ],
+    [
+     520.4,
+     -539.2
+    ],
+    [
+     524.6,
+     -540.2
+    ],
+    [
+     526.0,
+     -534.8
+    ],
+    [
+     541.0,
+     -538.4
+    ],
+    [
+     541.0,
+     -543.0
+    ],
+    [
+     536.0,
+     -547.6
+    ],
+    [
+     530.5,
+     -551.5
+    ],
+    [
+     525.5,
+     -554.5
+    ],
+    [
+     521.8,
+     -559.5
+    ],
+    [
+     520.8,
+     -565.5
+    ],
+    [
+     522.0,
+     -571.0
+    ],
+    [
+     526.5,
+     -575.0
+    ],
+    [
+     535.0,
+     -576.2
+    ],
+    [
+     544.5,
+     -574.6
+    ],
+    [
+     549.0,
+     -572.9
+    ],
+    [
+     559.6,
+     -575.7
+    ],
+    [
+     559.6,
+     -576.9
+    ],
+    [
+     569.7,
+     -579.6
+    ],
+    [
+     570.3,
+     -579.3
+    ],
+    [
+     573.3,
+     -580.0
+    ],
+    [
+     573.0,
+     -587.3
+    ],
+    [
+     579.4,
+     -588.9
+    ],
+    [
+     581.6,
+     -581.2
+    ],
+    [
+     584.0,
+     -581.9
+    ],
+    [
+     591.5,
+     -585.2
+    ],
+    [
+     591.5,
+     -587.9
+    ]
+   ],
+   "colour": "#6d6d6b"
+  },
+  {
+   "id": "east_lane",
+   "type": "asphalt",
+   "polygon": [
+    [
+     584.5,
+     -592.6
+    ],
+    [
+     591.5,
+     -587.9
+    ],
+    [
+     600,
+     -590.3
+    ],
+    [
+     615,
+     -595.0
+    ],
+    [
+     630,
+     -599.9
+    ],
+    [
+     643.5,
+     -604.3
+    ],
+    [
+     649.5,
+     -600.8
+    ],
+    [
+     651.2,
+     -604.8
+    ],
+    [
+     646.8,
+     -608.6
+    ],
+    [
+     642.0,
+     -609.3
+    ],
+    [
+     615,
+     -600.5
+    ],
+    [
+     600,
+     -595.6
+    ],
+    [
+     590.0,
+     -592.8
+    ]
+   ],
+   "colour": "#6d6d6b"
+  },
+  {
+   "id": "island_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     530.5,
+     -551.5
+    ],
+    [
+     536.0,
+     -547.6
+    ],
+    [
+     541.0,
+     -543.0
+    ],
+    [
+     546.2,
+     -545.0
+    ],
+    [
+     545.9,
+     -557.8
+    ],
+    [
+     549.6,
+     -558.8
+    ],
+    [
+     547.7,
+     -566.1
+    ],
+    [
+     550.5,
+     -566.8
+    ],
+    [
+     549.45,
+     -570.8
+    ],
+    [
+     544.5,
+     -574.6
+    ],
+    [
+     535.0,
+     -576.2
+    ],
+    [
+     526.5,
+     -575.0
+    ],
+    [
+     522.0,
+     -571.0
+    ],
+    [
+     520.8,
+     -565.5
+    ],
+    [
+     521.8,
+     -559.5
+    ],
+    [
+     525.5,
+     -554.5
+    ]
+   ],
+   "stripes": 2.5
+  },
+  {
+   "id": "island_bed_north",
+   "type": "planting",
+   "polygon": [
+    [
+     526.0,
+     -553.6
+    ],
+    [
+     530.5,
+     -550.9
+    ],
+    [
+     534.5,
+     -549.6
+    ],
+    [
+     535.2,
+     -552.0
+    ],
+    [
+     531.0,
+     -553.8
+    ],
+    [
+     527.5,
+     -555.6
+    ]
+   ],
+   "colour": "#6b3a2a",
+   "mix": {
+    "shrub": 2,
+    "boxwood": 2,
+    "flowers_red": 1
+   },
+   "density": 1.0
+  },
+  {
+   "id": "island_bed_clubhouse",
+   "type": "planting",
+   "polygon": [
+    [
+     545.9,
+     -557.8
+    ],
+    [
+     549.6,
+     -558.8
+    ],
+    [
+     547.7,
+     -566.1
+    ],
+    [
+     546.4,
+     -565.8
+    ],
+    [
+     544.4,
+     -566.4
+    ],
+    [
+     543.3,
+     -563.0
+    ],
+    [
+     543.9,
+     -559.0
+    ]
+   ],
+   "mix": {
+    "hydrangea": 2,
+    "boxwood": 2,
+    "perennial": 1
+   },
+   "density": 1.0
+  },
+  {
+   "id": "walk_west_service",
+   "type": "concrete",
+   "polygon": [
+    [
+     545.5,
+     -560.0
+    ],
+    [
+     544.6,
+     -561.9
+    ],
+    [
+     542.9,
+     -561.6
+    ],
+    [
+     541.6,
+     -553.6
+    ],
+    [
+     543.3,
+     -553.2
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "bed_west_porch",
+   "type": "mulch",
+   "polygon": [
+    [
+     550.6,
+     -571.2
+    ],
+    [
+     559.6,
+     -573.7
+    ],
+    [
+     559.6,
+     -575.7
+    ],
+    [
+     549.0,
+     -572.9
+    ]
+   ],
+   "mix": {
+    "boxwood": 1
+   },
+   "density": 0.2
+  },
+  {
+   "id": "bed_east_porch",
+   "type": "mulch",
+   "polygon": [
+    [
+     581.6,
+     -580.6
+    ],
+    [
+     593.9,
+     -583.0
+    ],
+    [
+     593.4,
+     -584.9
+    ],
+    [
+     584.0,
+     -581.9
+    ],
+    [
+     581.6,
+     -581.2
+    ]
+   ],
+   "mix": {
+    "boxwood": 1
+   },
+   "density": 0.2
+  },
+  {
+   "id": "bridge_passage_setts",
+   "type": "cobble",
+   "polygon": [
+    [
+     541.0,
+     -538.4
+    ],
+    [
+     559.0,
+     -542.6
+    ],
+    [
+     558.4,
+     -544.6
+    ],
+    [
+     551.2,
+     -543.0
+    ],
+    [
+     547.4,
+     -542.9
+    ],
+    [
+     541.0,
+     -543.0
+    ]
+   ],
+   "colour": "#7d7b76"
+  },
+  {
+   "id": "service_apron",
+   "type": "asphalt",
+   "polygon": [
+    [
+     559.0,
+     -542.6
+    ],
+    [
+     561.5,
+     -531.6
+    ],
+    [
+     563.5,
+     -530.4
+    ],
+    [
+     570.5,
+     -529.9
+    ],
+    [
+     575.5,
+     -531.4
+    ],
+    [
+     571.0,
+     -536.6
+    ],
+    [
+     568.0,
+     -541.5
+    ],
+    [
+     566.0,
+     -546.5
+    ],
+    [
+     559.0,
+     -544.8
+    ]
+   ],
+   "colour": "#6d6d6b"
+  },
+  {
+   "id": "north_bay",
+   "type": "asphalt",
+   "polygon": [
+    [
+     566.0,
+     -546.5
+    ],
+    [
+     568.0,
+     -541.5
+    ],
+    [
+     571.0,
+     -536.6
+    ],
+    [
+     591.0,
+     -555.0
+    ],
+    [
+     584.6,
+     -553.6
+    ],
+    [
+     566.3,
+     -548.7
+    ]
+   ],
+   "colour": "#6d6d6b"
+  },
+  {
+   "id": "bed_clubhouse_north",
+   "type": "planting",
+   "polygon": [
+    [
+     566.3,
+     -548.7
+    ],
+    [
+     584.6,
+     -553.6
+    ],
+    [
+     584.06,
+     -554.89
+    ],
+    [
+     566.0,
+     -550.1
+    ]
+   ],
+   "mix": {
+    "perennial": 2,
+    "fern": 2,
+    "groundcover": 1
+   },
+   "density": 2.5
+  },
+  {
+   "id": "bed_lattice",
+   "type": "planting",
+   "polygon": [
+    [
+     556.6,
+     -545.3
+    ],
+    [
+     562.0,
+     -546.6
+    ],
+    [
+     567.6,
+     -548.0
+    ],
+    [
+     566.0,
+     -550.0
+    ],
+    [
+     559.0,
+     -548.2
+    ],
+    [
+     556.0,
+     -547.4
+    ]
+   ],
+   "mix": {
+    "hydrangea": 1,
+    "perennial": 2,
+    "flowers_white": 1
+   },
+   "density": 1.5
+  },
+  {
+   "id": "north_drive",
+   "type": "asphalt",
+   "polygon": [
+    [
+     458,
+     -479.5
+    ],
+    [
+     503,
+     -480.5
+    ],
+    [
+     507,
+     -485.6
+    ],
+    [
+     526,
+     -486.6
+    ],
+    [
+     540,
+     -489.2
+    ],
+    [
+     543.2,
+     -494.8
+    ],
+    [
+     543.6,
+     -497.1
+    ],
+    [
+     566.1,
+     -526.5
+    ],
+    [
+     563.0,
+     -530.4
+    ],
+    [
+     561.5,
+     -531.6
+    ],
+    [
+     550.4,
+     -528.8
+    ],
+    [
+     551.2,
+     -525.4
+    ],
+    [
+     545.6,
+     -524.1
+    ],
+    [
+     546.4,
+     -520.6
+    ],
+    [
+     542.9,
+     -519.8
+    ],
+    [
+     543.2,
+     -518.3
+    ],
+    [
+     537.8,
+     -517.0
+    ],
+    [
+     538.0,
+     -516.1
+    ],
+    [
+     530.9,
+     -509.5
+    ],
+    [
+     531.5,
+     -507.0
+    ],
+    [
+     511.3,
+     -502.2
+    ],
+    [
+     505.0,
+     -497.0
+    ],
+    [
+     490.0,
+     -495.2
+    ],
+    [
+     470.5,
+     -495.0
+    ],
+    [
+     458,
+     -493.5
+    ]
+   ],
+   "colour": "#6d6d6b"
+  },
+  {
+   "id": "tennis_surround",
+   "type": "sports",
+   "polygon": [
+    [
+     546.0,
+     -496.43
+    ],
+    [
+     568.54,
+     -525.27
+    ],
+    [
+     604.0,
+     -497.57
+    ],
+    [
+     581.46,
+     -468.73
+    ]
+   ],
+   "pattern": "none",
+   "stripes": 0,
+   "colour": "#3e5e51"
+  },
+  {
+   "id": "tennis_court_w",
+   "type": "sports",
+   "polygon": [
+    [
+     552.33,
+     -499.63
+    ],
+    [
+     566.96,
+     -518.36
+    ],
+    [
+     575.61,
+     -511.61
+    ],
+    [
+     560.97,
+     -492.88
+    ]
+   ],
+   "pattern": "none",
+   "stripes": 0,
+   "colour": "#58796b"
+  },
+  {
+   "id": "tennis_court_m",
+   "type": "sports",
+   "polygon": [
+    [
+     563.36,
+     -491.01
+    ],
+    [
+     577.99,
+     -509.74
+    ],
+    [
+     586.64,
+     -502.99
+    ],
+    [
+     572.01,
+     -484.26
+    ]
+   ],
+   "pattern": "none",
+   "stripes": 0,
+   "colour": "#58796b"
+  },
+  {
+   "id": "tennis_court_e",
+   "type": "sports",
+   "polygon": [
+    [
+     574.39,
+     -482.39
+    ],
+    [
+     589.03,
+     -501.12
+    ],
+    [
+     597.67,
+     -494.37
+    ],
+    [
+     583.04,
+     -475.64
+    ]
+   ],
+   "pattern": "none",
+   "stripes": 0,
+   "colour": "#58796b"
+  },
+  {
+   "id": "court_sw_strip",
+   "type": "mulch",
+   "polygon": [
+    [
+     567.43,
+     -523.85
+    ],
+    [
+     546.0,
+     -496.43
+    ],
+    [
+     544.03,
+     -497.97
+    ],
+    [
+     565.46,
+     -525.39
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "perennial": 2,
+    "grass": 1
+   },
+   "density": 0.8,
+   "colour": "#5a3a2a"
+  },
+  {
+   "id": "court_s_island",
+   "type": "mulch",
+   "polygon": [
+    [
+     567.51,
+     -523.79
+    ],
+    [
+     569.42,
+     -526.24
+    ],
+    [
+     569.41,
+     -528.02
+    ],
+    [
+     566.74,
+     -529.47
+    ],
+    [
+     564.5,
+     -527.41
+    ],
+    [
+     565.46,
+     -525.39
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "perennial": 2
+   },
+   "density": 0.8,
+   "colour": "#5a3a2a"
+  },
+  {
+   "id": "court_se_strip",
+   "type": "mulch",
+   "polygon": [
+    [
+     568.54,
+     -525.27
+    ],
+    [
+     604.0,
+     -497.57
+    ],
+    [
+     604.61,
+     -498.36
+    ],
+    [
+     569.15,
+     -526.06
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "grass": 1
+   },
+   "density": 0.6
+  },
+  {
+   "id": "se_lot",
+   "type": "asphalt",
+   "polygon": [
+    [
+     569.15,
+     -526.06
+    ],
+    [
+     605.4,
+     -497.74
+    ],
+    [
+     612.58,
+     -495.56
+    ],
+    [
+     622.92,
+     -508.8
+    ],
+    [
+     587.86,
+     -536.19
+    ],
+    [
+     578.89,
+     -532.03
+    ],
+    [
+     576.76,
+     -533.69
+    ],
+    [
+     570.12,
+     -527.46
+    ]
+   ],
+   "colour": "#737371"
+  },
+  {
+   "id": "lot_island",
+   "type": "lawn",
+   "polygon": [
+    [
+     578.89,
+     -532.03
+    ],
+    [
+     587.86,
+     -536.19
+    ],
+    [
+     584.07,
+     -539.15
+    ],
+    [
+     577.21,
+     -534.1
+    ]
+   ],
+   "stripes": 0
+  },
+  {
+   "id": "pool_deck",
+   "type": "concrete",
+   "polygon": [
+    [
+     458.6,
+     -503.2
+    ],
+    [
+     470.7,
+     -505.6
+    ],
+    [
+     489.2,
+     -505.6
+    ],
+    [
+     488.09,
+     -511.3
+    ],
+    [
+     481.42,
+     -539.55
+    ],
+    [
+     474.32,
+     -537.88
+    ],
+    [
+     472.68,
+     -544.84
+    ],
+    [
+     466.0,
+     -546.2
+    ],
+    [
+     458.0,
+     -545.2
+    ],
+    [
+     449.8,
+     -541.2
+    ],
+    [
+     449.8,
+     -520.0
+    ],
+    [
+     456.2,
+     -518.6
+    ]
+   ],
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    3.0
+   ],
+   "angle": -13.3,
+   "colour": "#d6cdb8"
+  },
+  {
+   "id": "pool_water",
+   "type": "water",
+   "polygon": [
+    [
+     464.6,
+     -506.5
+    ],
+    [
+     482.6,
+     -510.76
+    ],
+    [
+     480.53,
+     -519.51
+    ],
+    [
+     472.26,
+     -517.56
+    ],
+    [
+     469.16,
+     -530.7
+    ],
+    [
+     459.42,
+     -528.4
+    ]
+   ],
+   "colour": "#3fb6e0"
+  },
+  {
+   "id": "spa_water",
+   "type": "water",
+   "polygon": [
+    [
+     457.04,
+     -531.94
+    ],
+    [
+     460.94,
+     -532.86
+    ],
+    [
+     460.13,
+     -536.27
+    ],
+    [
+     456.24,
+     -535.35
+    ]
+   ],
+   "colour": "#4cc4e8"
+  },
+  {
+   "id": "garden_path",
+   "type": "stone",
+   "polygon": [
+    [
+     452.55,
+     -541.74
+    ],
+    [
+     450.51,
+     -546.32
+    ],
+    [
+     447.19,
+     -550.12
+    ],
+    [
+     448.63,
+     -554.58
+    ],
+    [
+     454.71,
+     -557.44
+    ],
+    [
+     459.13,
+     -558.41
+    ],
+    [
+     458.87,
+     -559.59
+    ],
+    [
+     454.29,
+     -558.56
+    ],
+    [
+     447.77,
+     -555.42
+    ],
+    [
+     446.01,
+     -549.88
+    ],
+    [
+     449.49,
+     -545.68
+    ],
+    [
+     451.45,
+     -541.26
+    ]
+   ],
+   "pattern": "flagstone",
+   "unit": [
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "id": "playground",
+   "type": "dirt",
+   "polygon": [
+    [
+     458.5,
+     -552.5
+    ],
+    [
+     474.3,
+     -552.5
+    ],
+    [
+     474.3,
+     -566.3
+    ],
+    [
+     458.5,
+     -566.3
+    ]
+   ],
+   "colour": "#8a6a48"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hedge_west_porch",
+   "type": "hedge",
+   "path": [
+    [
+     550.4,
+     -572.2
+    ],
+    [
+     559.3,
+     -574.6
+    ]
+   ],
+   "height": 1.15,
+   "width": 1.0,
+   "colour": "#2f5a2a"
+  },
+  {
+   "id": "hedge_portico_e",
+   "type": "hedge",
+   "path": [
+    [
+     570.6,
+     -578.3
+    ],
+    [
+     573.0,
+     -578.9
+    ]
+   ],
+   "height": 1.15,
+   "width": 1.0,
+   "colour": "#2f5a2a"
+  },
+  {
+   "id": "hedge_east_porch",
+   "type": "hedge",
+   "path": [
+    [
+     582.0,
+     -581.0
+    ],
+    [
+     593.4,
+     -583.9
+    ]
+   ],
+   "height": 1.0,
+   "width": 0.9,
+   "colour": "#2f5a2a"
+  },
+  {
+   "id": "hedge_course",
+   "type": "hedge",
+   "path": [
+    [
+     509.0,
+     -573.5
+    ],
+    [
+     511.5,
+     -580.0
+    ],
+    [
+     517.0,
+     -588.5
+    ],
+    [
+     526.0,
+     -594.8
+    ],
+    [
+     537.0,
+     -596.4
+    ],
+    [
+     549.0,
+     -595.8
+    ],
+    [
+     557.0,
+     -596.8
+    ],
+    [
+     568.0,
+     -597.2
+    ],
+    [
+     578.5,
+     -596.6
+    ]
+   ],
+   "height": 3.6,
+   "width": 3.2,
+   "colour": "#2b4a26"
+  },
+  {
+   "id": "rail_fence_lane",
+   "type": "railing",
+   "path": [
+    [
+     593.0,
+     -587.0
+    ],
+    [
+     600.0,
+     -589.3
+    ],
+    [
+     615.0,
+     -594.0
+    ],
+    [
+     630.0,
+     -598.9
+    ],
+    [
+     641.5,
+     -602.6
+    ]
+   ],
+   "height": 1.1,
+   "width": 0.12,
+   "material": "wood",
+   "colour": "#8a7c66"
+  },
+  {
+   "id": "bed_lattice_curb",
+   "type": "curb",
+   "path": [
+    [
+     556.6,
+     -545.3
+    ],
+    [
+     562.0,
+     -546.6
+    ],
+    [
+     567.6,
+     -548.0
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "lattice_screen",
+   "type": "picket_fence",
+   "path": [
+    [
+     559.0,
+     -546.2
+    ],
+    [
+     563.8,
+     -547.4
+    ],
+    [
+     567.4,
+     -548.4
+    ]
+   ],
+   "height": 1.6,
+   "width": 0.08,
+   "colour": "#f2f2ee"
+  },
+  {
+   "id": "tennis_net_w",
+   "type": "tennis_net",
+   "path": [
+    [
+     558.93,
+     -509.56
+    ],
+    [
+     569.01,
+     -501.68
+    ]
+   ],
+   "height": 1.07,
+   "width": 0.05
+  },
+  {
+   "id": "tennis_net_m",
+   "type": "tennis_net",
+   "path": [
+    [
+     569.96,
+     -500.94
+    ],
+    [
+     580.04,
+     -493.06
+    ]
+   ],
+   "height": 1.07,
+   "width": 0.05
+  },
+  {
+   "id": "tennis_net_e",
+   "type": "tennis_net",
+   "path": [
+    [
+     580.99,
+     -492.32
+    ],
+    [
+     591.07,
+     -484.44
+    ]
+   ],
+   "height": 1.07,
+   "width": 0.05
+  },
+  {
+   "id": "tennis_fence",
+   "type": "chainlink_fence",
+   "path": [
+    [
+     546.0,
+     -496.43
+    ],
+    [
+     568.54,
+     -525.27
+    ],
+    [
+     604.0,
+     -497.57
+    ],
+    [
+     581.46,
+     -468.73
+    ],
+    [
+     546.0,
+     -496.43
+    ]
+   ],
+   "height": 3.66,
+   "width": 0.06,
+   "colour": "#151718"
+  },
+  {
+   "id": "court_sw_strip_curb",
+   "type": "curb",
+   "path": [
+    [
+     544.03,
+     -497.97
+    ],
+    [
+     565.46,
+     -525.39
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "court_s_island_curb",
+   "type": "curb",
+   "path": [
+    [
+     569.42,
+     -526.24
+    ],
+    [
+     569.41,
+     -528.02
+    ],
+    [
+     566.74,
+     -529.47
+    ],
+    [
+     564.5,
+     -527.41
+    ],
+    [
+     565.46,
+     -525.39
+    ],
+    [
+     567.51,
+     -523.79
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "lot_island_curb",
+   "type": "curb",
+   "path": [
+    [
+     578.89,
+     -532.03
+    ],
+    [
+     587.86,
+     -536.19
+    ],
+    [
+     584.07,
+     -539.15
+    ],
+    [
+     577.21,
+     -534.1
+    ],
+    [
+     578.89,
+     -532.03
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "lot_island_nose_yellow",
+   "type": "curb",
+   "path": [
+    [
+     577.21,
+     -534.1
+    ],
+    [
+     578.89,
+     -532.03
+    ],
+    [
+     580.31,
+     -532.7
+    ]
+   ],
+   "height": 0.16,
+   "width": 0.17,
+   "colour": "#d9b630"
+  },
+  {
+   "id": "pool_coping",
+   "type": "curb",
+   "path": [
+    [
+     464.6,
+     -506.5
+    ],
+    [
+     482.6,
+     -510.76
+    ],
+    [
+     480.53,
+     -519.51
+    ],
+    [
+     472.26,
+     -517.56
+    ],
+    [
+     469.16,
+     -530.7
+    ],
+    [
+     459.42,
+     -528.4
+    ],
+    [
+     464.6,
+     -506.5
+    ]
+   ],
+   "height": 0.06,
+   "width": 0.4,
+   "colour": "#ece8de"
+  },
+  {
+   "id": "spa_coping",
+   "type": "curb",
+   "path": [
+    [
+     457.04,
+     -531.94
+    ],
+    [
+     460.94,
+     -532.86
+    ],
+    [
+     460.13,
+     -536.27
+    ],
+    [
+     456.24,
+     -535.35
+    ],
+    [
+     457.04,
+     -531.94
+    ]
+   ],
+   "height": 0.12,
+   "width": 0.35,
+   "colour": "#ece8de"
+  },
+  {
+   "id": "pool_fence_w",
+   "type": "fence",
+   "path": [
+    [
+     458.6,
+     -503.2
+    ],
+    [
+     456.2,
+     -518.6
+    ],
+    [
+     449.8,
+     -520.0
+    ],
+    [
+     449.8,
+     -541.2
+    ],
+    [
+     458.0,
+     -545.2
+    ],
+    [
+     466.0,
+     -546.2
+    ],
+    [
+     472.68,
+     -544.84
+    ]
+   ],
+   "height": 1.5,
+   "width": 0.05,
+   "colour": "#1b1c1e"
+  },
+  {
+   "id": "playground_edge",
+   "type": "lawn_edge",
+   "path": [
+    [
+     458.5,
+     -552.5
+    ],
+    [
+     474.3,
+     -552.5
+    ],
+    [
+     474.3,
+     -566.3
+    ],
+    [
+     458.5,
+     -566.3
+    ],
+    [
+     458.5,
+     -552.5
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15,
+   "material": "wood"
+  }
+ ],
+ "steps": [
+  {
+   "id": "steps_under_bridge",
+   "bottom": [
+    [
+     551.3,
+     -543.2
+    ],
+    [
+     550.9,
+     -545.1
+    ]
+   ],
+   "top": [
+    [
+     548.0,
+     -542.4
+    ],
+    [
+     547.6,
+     -544.3
+    ]
+   ],
+   "risers": 7,
+   "material": "concrete",
+   "handrails": "left",
+   "cheeks": true
+  },
+  {
+   "id": "lattice_porch_stair",
+   "bottom": [
+    [
+     561.0,
+     -530.1
+    ],
+    [
+     560.75,
+     -531.2
+    ]
+   ],
+   "top": [
+    [
+     558.66,
+     -529.54
+    ],
+    [
+     558.41,
+     -530.64
+    ]
+   ],
+   "risers": 8,
+   "material": "concrete",
+   "handrails": "both"
+  }
+ ],
+ "markings": [
+  {
+   "id": "tc_w_outer",
+   "path": [
+    [
+     552.33,
+     -499.63
+    ],
+    [
+     566.96,
+     -518.36
+    ],
+    [
+     575.61,
+     -511.61
+    ],
+    [
+     560.97,
+     -492.88
+    ]
+   ],
+   "closed": true,
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_w_single_a",
+   "path": [
+    [
+     553.41,
+     -498.79
+    ],
+    [
+     568.04,
+     -517.52
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_w_service_a",
+   "path": [
+    [
+     556.78,
+     -503.11
+    ],
+    [
+     563.27,
+     -498.04
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_w_cmark_a",
+   "path": [
+    [
+     556.65,
+     -496.25
+    ],
+    [
+     556.71,
+     -496.33
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_w_single_b",
+   "path": [
+    [
+     559.89,
+     -493.72
+    ],
+    [
+     574.53,
+     -512.45
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_w_service_b",
+   "path": [
+    [
+     564.67,
+     -513.2
+    ],
+    [
+     571.15,
+     -508.13
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_w_cmark_b",
+   "path": [
+    [
+     571.28,
+     -514.98
+    ],
+    [
+     571.22,
+     -514.91
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_w_centre",
+   "path": [
+    [
+     560.03,
+     -500.58
+    ],
+    [
+     567.91,
+     -510.66
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_outer",
+   "path": [
+    [
+     563.36,
+     -491.01
+    ],
+    [
+     577.99,
+     -509.74
+    ],
+    [
+     586.64,
+     -502.99
+    ],
+    [
+     572.01,
+     -484.26
+    ]
+   ],
+   "closed": true,
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_single_a",
+   "path": [
+    [
+     564.44,
+     -490.17
+    ],
+    [
+     579.07,
+     -508.9
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_service_a",
+   "path": [
+    [
+     567.82,
+     -494.49
+    ],
+    [
+     574.3,
+     -489.42
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_cmark_a",
+   "path": [
+    [
+     567.68,
+     -487.63
+    ],
+    [
+     567.74,
+     -487.71
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_single_b",
+   "path": [
+    [
+     570.93,
+     -485.1
+    ],
+    [
+     585.56,
+     -503.83
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_service_b",
+   "path": [
+    [
+     575.7,
+     -504.58
+    ],
+    [
+     582.18,
+     -499.51
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_cmark_b",
+   "path": [
+    [
+     582.32,
+     -506.37
+    ],
+    [
+     582.26,
+     -506.29
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_m_centre",
+   "path": [
+    [
+     571.06,
+     -491.96
+    ],
+    [
+     578.94,
+     -502.04
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_outer",
+   "path": [
+    [
+     574.39,
+     -482.39
+    ],
+    [
+     589.03,
+     -501.12
+    ],
+    [
+     597.67,
+     -494.37
+    ],
+    [
+     583.04,
+     -475.64
+    ]
+   ],
+   "closed": true,
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_single_a",
+   "path": [
+    [
+     575.47,
+     -481.55
+    ],
+    [
+     590.11,
+     -500.28
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_service_a",
+   "path": [
+    [
+     578.85,
+     -485.87
+    ],
+    [
+     585.33,
+     -480.8
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_cmark_a",
+   "path": [
+    [
+     578.72,
+     -479.02
+    ],
+    [
+     578.78,
+     -479.09
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_single_b",
+   "path": [
+    [
+     581.96,
+     -476.48
+    ],
+    [
+     596.59,
+     -495.21
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_service_b",
+   "path": [
+    [
+     586.73,
+     -495.96
+    ],
+    [
+     593.22,
+     -490.89
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_cmark_b",
+   "path": [
+    [
+     593.35,
+     -497.75
+    ],
+    [
+     593.29,
+     -497.67
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  },
+  {
+   "id": "tc_e_centre",
+   "path": [
+    [
+     582.09,
+     -483.34
+    ],
+    [
+     589.97,
+     -493.42
+    ]
+   ],
+   "colour": "white",
+   "width": 0.05
+  }
+ ],
+ "parking": [
+  {
+   "id": "drive_court_stalls",
+   "along": [
+    [
+     530.31,
+     -584.66
+    ],
+    [
+     540.55,
+     -586.23
+    ],
+    [
+     555.22,
+     -587.2
+    ],
+    [
+     575.02,
+     -587.6
+    ],
+    [
+     582.8,
+     -587.3
+    ]
+   ],
+   "side": "right",
+   "stall": 2.7,
+   "depth": 5.4,
+   "angle": 90,
+   "colour": "white",
+   "wheel_stops": true
+  },
+  {
+   "id": "north_lot_stalls",
+   "along": [
+    [
+     462.0,
+     -480.2
+    ],
+    [
+     502.0,
+     -481.0
+    ]
+   ],
+   "side": "right",
+   "stall": 2.7,
+   "depth": 5.0,
+   "angle": 90,
+   "colour": "white"
+  },
+  {
+   "id": "se_lot_stalls_court",
+   "along": [
+    [
+     572.3,
+     -523.6
+    ],
+    [
+     604.61,
+     -498.36
+    ]
+   ],
+   "side": "right",
+   "stall": 2.7,
+   "depth": 5.4,
+   "angle": 90,
+   "colour": "white"
+  },
+  {
+   "id": "se_lot_stalls_far",
+   "along": [
+    [
+     589.43,
+     -534.96
+    ],
+    [
+     622.13,
+     -509.41
+    ]
+   ],
+   "side": "left",
+   "stall": 2.7,
+   "depth": 5.4,
+   "angle": 90,
+   "colour": "white"
+  }
+ ],
+ "objects": [
+  {
+   "id": "lamp_portico_0",
+   "type": "lamp",
+   "x": 556.4,
+   "y": -578.3,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "lamp_portico_1",
+   "type": "lamp",
+   "x": 572.6,
+   "y": -582.6,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "lamp_drive_0",
+   "type": "lamp",
+   "x": 529.5,
+   "y": -591.7,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "lamp_drive_1",
+   "type": "lamp",
+   "x": 546.0,
+   "y": -593.0,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "lamp_drive_2",
+   "type": "lamp",
+   "x": 563.0,
+   "y": -593.6,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "lamp_drive_3",
+   "type": "lamp",
+   "x": 580.0,
+   "y": -593.4,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "lamp_drive_4",
+   "type": "lamp",
+   "x": 514.6,
+   "y": -575.5,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "lamp_drive_5",
+   "type": "lamp",
+   "x": 513.4,
+   "y": -561.5,
+   "height": 3.6,
+   "colour": "#1f3328"
+  },
+  {
+   "id": "flagpole_lawn",
+   "type": "flagpole",
+   "x": 599.0,
+   "y": -588.6,
+   "height": 12.0,
+   "flag": "us"
+  },
+  {
+   "id": "lot_sign",
+   "type": "sign",
+   "x": 578.92,
+   "y": -533.53,
+   "heading": 225,
+   "colour": "#d9a03a"
+  },
+  {
+   "id": "lot_util_pole",
+   "type": "utility_pole",
+   "x": 587.0,
+   "y": -537.0,
+   "height": 11.0
+  },
+  {
+   "id": "tent_pool",
+   "type": "tent",
+   "x": 478.6,
+   "y": -528.6,
+   "heading": 346.7,
+   "size": [
+    8.5,
+    11.0,
+    2.8
+   ],
+   "colour": "#f4f4f0"
+  },
+  {
+   "id": "tent_cabana",
+   "type": "tent",
+   "x": 466.6,
+   "y": -542.0,
+   "heading": 346.7,
+   "size": [
+    3.6,
+    3.6,
+    2.6
+   ],
+   "colour": "#f4f4f0"
+  },
+  {
+   "id": "pool_umbrella_0",
+   "type": "umbrella",
+   "x": 454.0,
+   "y": -523.0,
+   "colour": "#ece6d6"
+  },
+  {
+   "id": "pool_table_0",
+   "type": "cafe_set",
+   "x": 454.0,
+   "y": -523.0,
+   "count": 4,
+   "heading": 346.7
+  },
+  {
+   "id": "pool_umbrella_1",
+   "type": "umbrella",
+   "x": 454.6,
+   "y": -529.0,
+   "colour": "#ece6d6"
+  },
+  {
+   "id": "pool_table_1",
+   "type": "cafe_set",
+   "x": 454.6,
+   "y": -529.0,
+   "count": 4,
+   "heading": 346.7
+  },
+  {
+   "id": "pool_umbrella_2",
+   "type": "umbrella",
+   "x": 455.2,
+   "y": -535.0,
+   "colour": "#ece6d6"
+  },
+  {
+   "id": "pool_table_2",
+   "type": "cafe_set",
+   "x": 455.2,
+   "y": -535.0,
+   "count": 4,
+   "heading": 346.7
+  },
+  {
+   "id": "pool_umbrella_3",
+   "type": "umbrella",
+   "x": 461.0,
+   "y": -540.0,
+   "colour": "#ece6d6"
+  },
+  {
+   "id": "pool_table_3",
+   "type": "cafe_set",
+   "x": 461.0,
+   "y": -540.0,
+   "count": 4,
+   "heading": 346.7
+  },
+  {
+   "id": "pool_umbrella_4",
+   "type": "umbrella",
+   "x": 475.67,
+   "y": -507.47,
+   "colour": "#ece6d6"
+  },
+  {
+   "id": "pool_table_4",
+   "type": "cafe_set",
+   "x": 475.67,
+   "y": -507.47,
+   "count": 4,
+   "heading": 346.7
+  },
+  {
+   "id": "pool_umbrella_5",
+   "type": "umbrella",
+   "x": 481.03,
+   "y": -508.74,
+   "colour": "#ece6d6"
+  },
+  {
+   "id": "pool_table_5",
+   "type": "cafe_set",
+   "x": 481.03,
+   "y": -508.74,
+   "count": 4,
+   "heading": 346.7
+  },
+  {
+   "id": "pool_lounger_0",
+   "type": "chair",
+   "x": 461.67,
+   "y": -508.89,
+   "heading": 76.7
+  },
+  {
+   "id": "pool_lounger_1",
+   "type": "chair",
+   "x": 460.84,
+   "y": -512.39,
+   "heading": 76.7
+  },
+  {
+   "id": "pool_lounger_2",
+   "type": "chair",
+   "x": 460.02,
+   "y": -515.9,
+   "heading": 76.7
+  },
+  {
+   "id": "pool_lounger_3",
+   "type": "chair",
+   "x": 459.19,
+   "y": -519.4,
+   "heading": 76.7
+  },
+  {
+   "id": "pool_lounger_4",
+   "type": "chair",
+   "x": 458.36,
+   "y": -522.9,
+   "heading": 76.7
+  },
+  {
+   "id": "playground_bench",
+   "type": "bench",
+   "x": 476.0,
+   "y": -559.5,
+   "heading": 270
+  },
+  {
+   "id": "hydrant_northumberland",
+   "type": "fire_hydrant",
+   "x": 612.6,
+   "y": -574.4,
+   "heading": 45
+  },
+  {
+   "id": "sign_northumberland_gladstone",
+   "type": "street_sign",
+   "x": 622.6,
+   "y": -574.6,
+   "heading": 180
+  }
+ ],
+ "trees": {
+  "remove": [
+   "t1157",
+   "t1128",
+   "t1105",
+   "t1106",
+   "t1107",
+   "t1110",
+   "t1100",
+   "t1101",
+   "t1102",
+   "t1292",
+   "t1265",
+   "t1282"
+  ],
+  "edit": [
+   {
+    "id": "t1314",
+    "kind": "ornamental",
+    "form": "ornamental"
+   },
+   {
+    "id": "t1257",
+    "kind": "ornamental",
+    "form": "ornamental"
+   }
+  ]
+ },
+ "streets": {
+  "roads": [
+   {
+    "name": "Northumberland Street",
+    "near": [
+     598,
+     -557
+    ],
+    "radius": 6,
+    "width": 6.0,
+    "centre": "none",
+    "markings": false
+   },
+   {
+    "name": "Northumberland Street",
+    "near": [
+     640,
+     -594
+    ],
+    "radius": 6,
+    "width": 6.0,
+    "centre": "none",
+    "markings": false
+   }
+  ],
+  "suppress": [
+   {
+    "polygon": [
+     [
+      566,
+      -541
+     ],
+     [
+      573.6,
+      -533.2
+     ],
+     [
+      625.2,
+      -580.5
+     ],
+     [
+      619.5,
+      -586.5
+     ]
+    ],
+    "what": [
+     "curbs"
+    ]
+   },
+   {
+    "polygon": [
+     [
+      568.5,
+      -536.5
+     ],
+     [
+      574.0,
+      -528.5
+     ],
+     [
+      594.0,
+      -545.5
+     ],
+     [
+      589.0,
+      -551.0
+     ]
+    ],
+    "what": [
+     "curbs"
+    ]
+   },
+   {
+    "polygon": [
+     [
+      639.0,
+      -597.0
+     ],
+     [
+      652.5,
+      -604.0
+     ],
+     [
+      648.5,
+      -611.0
+     ],
+     [
+      636.0,
+      -604.5
+     ]
+    ],
+    "what": [
+     "curbs"
+    ]
+   }
+  ]
+ }
+}
