@@ -1,0 +1,52 @@
+{
+  "slug": "schenley_place",
+  "osm": "way/313512143",
+  "name": "Schenley Place",
+  "model": "models/schenley_place.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "bayard-front",
+      "x": -702.6,
+      "y": 292,
+      "heading": 136.5,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Bayard St across from 4420: the cast-stone base (4 + 3 glazed strips + 4), the recessed glazed entrance under SCHENLEY PLACE, the two 4420 pylons, the raised centre parapet and the buff-brick tower set back behind"
+    },
+    {
+      "name": "ruskin-ave",
+      "x": -700.2,
+      "y": 236,
+      "heading": 46,
+      "pitch": 14,
+      "alt": 0,
+      "note": "Ruskin Ave: the base end, the glazed stair slot at the base/tower junction, the 9-column tower with its string course under the top floor and cornice"
+    },
+    {
+      "name": "ruskin-garage",
+      "x": -686.9,
+      "y": 229.4,
+      "heading": 66,
+      "pitch": 4,
+      "alt": 0,
+      "note": "Ruskin Ave SE end: the two brick-lined garage bays with roll-up doors and the steel service door with its vision lite and transom"
+    }
+  ],
+  "metrics": {
+    "iou": 0.8587,
+    "roofMedian": 0.03,
+    "tris": 16260,
+    "calls": 8,
+    "kb": 526.2,
+    "iouWaiver": "352 lidar-only cells are street trees on Ruskin Ave / Bayard St, trees in the church gap and the ISB wall (src/iou_audit.py); building-only tolerant IoU 0.985, 0 model-only cells, roof median 0.03 m"
+  },
+  "sources": [
+    "https://www.elmhurstgroup.com/schenley-place/",
+    "CBRE listing 'Schenley Place, 4420 Bayard Street' (cbre.com): 7 storeys, ~105,000 sf, 20,200 / 13,583 sf plates, 2.5 levels of parking",
+    "https://www.openstreetmap.org/way/313512143"
+  ],
+  "cmu": false,
+  "note": "Not CMU: privately owned office building (Elmhurst Group). Lidar-verified massing; IoU waived for street trees and the ISB wall (building-only tolerant IoU 0.985)."
+}

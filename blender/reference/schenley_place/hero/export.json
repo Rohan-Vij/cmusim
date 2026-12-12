@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\schenley_place.raw.glb",
+ "objects": 111,
+ "triangles": 16306,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_SCHENLEY_PLACE": {
+   "name": "SHADOW_SCHENLEY_PLACE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 49,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 668,
+   "usedObjects": 49,
+   "boxedObjects": 0,
+   "tris": 668,
+   "ok": true
+  },
+  "COLLIDER_SCHENLEY_PLACE": {
+   "name": "COLLIDER_SCHENLEY_PLACE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 111,
+   "usedObjects": 111,
+   "boxedObjects": 0,
+   "parts": 1027,
+   "reliefParts": 665,
+   "droppedFaces": 2501,
+   "trisAfterRelief": 11144,
+   "smallObjects": "relief-dropped",
+   "planarTris": 11144,
+   "tris": 11144,
+   "ok": true
+  }
+ },
+ "kb": 1919.8,
+ "ok": true,
+ "slug": "schenley_place",
+ "command": "export"
+}

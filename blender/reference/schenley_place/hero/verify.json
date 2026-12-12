@@ -1,0 +1,170 @@
+{
+ "cells_compared": 596,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.21,
+ "roof_bias_median": 0.03,
+ "iou_lidar": 0.8189,
+ "iou_osm": 0.8692,
+ "iou_lidar_tolerant": 0.8587,
+ "cells_lidar_only_beyond_1m": 352,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -710.0,
+   263.0
+  ],
+  [
+   -706.0,
+   263.0
+  ],
+  [
+   -703.0,
+   272.0
+  ],
+  [
+   -700.0,
+   272.0
+  ],
+  [
+   -697.0,
+   283.0
+  ],
+  [
+   -690.0,
+   245.0
+  ],
+  [
+   -687.0,
+   286.0
+  ],
+  [
+   -685.0,
+   293.0
+  ],
+  [
+   -680.0,
+   293.0
+  ],
+  [
+   -668.0,
+   293.0
+  ],
+  [
+   -657.0,
+   277.0
+  ],
+  [
+   -653.0,
+   277.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 49.62,
+ "dsm_max_in_footprint": 49.63,
+ "worst_cells": [
+  [
+   -665.0,
+   260.0,
+   45.45,
+   47.3
+  ],
+  [
+   -669.0,
+   260.0,
+   47.37,
+   48.58
+  ],
+  [
+   -687.0,
+   277.0,
+   28.8,
+   29.94
+  ],
+  [
+   -685.0,
+   277.0,
+   28.8,
+   29.92
+  ],
+  [
+   -677.0,
+   268.0,
+   45.45,
+   46.56
+  ],
+  [
+   -685.0,
+   276.0,
+   28.8,
+   29.9
+  ],
+  [
+   -688.0,
+   273.0,
+   28.8,
+   29.89
+  ],
+  [
+   -687.0,
+   274.0,
+   28.8,
+   29.88
+  ],
+  [
+   -689.0,
+   275.0,
+   28.8,
+   29.87
+  ],
+  [
+   -681.0,
+   265.0,
+   45.45,
+   46.51
+  ],
+  [
+   -684.0,
+   277.0,
+   28.8,
+   29.85
+  ],
+  [
+   -686.0,
+   275.0,
+   28.8,
+   29.84
+  ],
+  [
+   -678.0,
+   267.0,
+   45.45,
+   46.49
+  ],
+  [
+   -684.0,
+   278.0,
+   28.8,
+   29.81
+  ],
+  [
+   -676.0,
+   269.0,
+   45.45,
+   46.46
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\schenley_place\\ref.json",
+ "iou_waiver": "352 lidar-only cells are street trees on Ruskin Ave / Bayard St, trees in the church gap and the ISB wall (src/iou_audit.py); building-only tolerant IoU 0.985, 0 model-only cells, roof median 0.03 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.8587 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "schenley_place",
+ "command": "verify"
+}

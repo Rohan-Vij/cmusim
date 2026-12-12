@@ -1,0 +1,101 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\schenley_place.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\schenley_place.glb",
+ "inputKb": 1919.8,
+ "kb": 526.2,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 16260,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_Glass",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MullionSilver",
+  "MAT_RoofMembrane",
+  "MAT_SpandrelGlass"
+ ],
+ "input_": {
+  "nodes": 107,
+  "meshes": 107,
+  "primitives": 128,
+  "tris": 16260,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_SCHENLEY_PLACE": {
+   "role": "collider",
+   "tris": 11142,
+   "primitives": 1
+  },
+  "SHADOW_SCHENLEY_PLACE": {
+   "role": "shadow",
+   "tris": 666,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 12,
+   "text": "SCHENLEY PLACE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 12,
+   "text": "4\n4\n2\n0"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "4\n4\n2\n0"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "(garage sign, illegible)"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 6,
+  "punched": 640
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 16260,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 16260,
+   "was": 16260,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_SCHENLEY_PLACE",
+   "value": 666,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_SCHENLEY_PLACE",
+   "value": 11142,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
