@@ -1,0 +1,62 @@
+{
+  "slug": "langley_hall",
+  "osm": "way/154400674",
+  "name": "Langley Hall",
+  "model": "models/langley_hall.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "ruskin-ave",
+      "x": -662.9,
+      "y": 213.9,
+      "heading": 227,
+      "pitch": 15,
+      "alt": 0,
+      "note": "across Ruskin Ave, head-on to the NE face: limestone panels with window strips (4 storeys of navy spandrel + vision pane and a top spandrel), the six ribbed aluminium shafts rising through the dark fascia, the louvre band with the basement window group over the pink aggregate plinth"
+    },
+    {
+      "name": "ruskin-bridge",
+      "x": -639.5,
+      "y": 178.4,
+      "heading": 227,
+      "pitch": 18,
+      "alt": 0,
+      "note": "Ruskin Ave at the service drive: the 3-storey metal-panel bridge to Clapp Hall (3 rows of 12 windows) with the 2011 rooftop greenhouse, the open drive beneath and the service door in Langley's SE end"
+    },
+    {
+      "name": "court-entrance",
+      "x": -721.2,
+      "y": 208.3,
+      "heading": 137,
+      "pitch": 8,
+      "alt": 0,
+      "note": "the court off Tennyson Ave: the main entrance storefront under the curved teal canopy on two white columns, the wing B barrel vault, and the SW face of the bar above"
+    },
+    {
+      "name": "tennyson-lawn",
+      "x": -724.9,
+      "y": 145.5,
+      "heading": 47,
+      "pitch": 8,
+      "alt": 0,
+      "note": "Tennyson Ave lawn: wing A's blank limestone W faces on the pink granite base, the bump entrance with lanterns and steps, the bar and penthouse greenhouse behind"
+    }
+  ],
+  "metrics": {
+    "iou": 0.7614,
+    "roofMedian": 0.07,
+    "tris": 10662,
+    "calls": 16,
+    "kb": 325,
+    "iouWaiver": "attached neighbours (Life Science Annex, Clapp, Crawford) and street/lawn trees inside the 6 m verify buffer, plus an unowned pergola W of the SW wing; 0 lidar-only cells inside the outline"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Clapp/Langley/Crawford_Complex",
+    "https://pittnews.com/article/14008/archives/langley-greenhouse-sprouts-life-on-oakland-rooftop",
+    "https://montgomerysmithinc.com/?p=471",
+    "https://calendar.pitt.edu/langley_hall"
+  ],
+  "note": "University of Pittsburgh (not CMU). Middle unit of the Clapp / Langley / Crawford complex on Ruskin Ave, 1961 International Style (rebuilt 1982 after the 1977 explosion); includes the bridge to Clapp Hall with the 2011 rooftop greenhouse."
+}

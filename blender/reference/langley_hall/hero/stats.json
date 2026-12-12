@@ -1,0 +1,114 @@
+{
+ "slug": "langley_hall",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\langley_hall.blend",
+ "collection": "LANGLEY_HALL",
+ "children": [
+  "LANGLEY_HALL_MASSING",
+  "LANGLEY_HALL_FACADE_NE",
+  "LANGLEY_HALL_NE_DETAIL",
+  "LANGLEY_HALL_ROOFS",
+  "LANGLEY_HALL_FACADE_SW",
+  "LANGLEY_HALL_SW_DETAIL",
+  "LANGLEY_HALL_FACADE_SE",
+  "LANGLEY_HALL_SE_DETAIL",
+  "LANGLEY_HALL_FACADE_BRIDGE",
+  "LANGLEY_HALL_BRIDGE_DETAIL",
+  "LANGLEY_HALL_GREENHOUSE_DETAIL",
+  "LANGLEY_HALL_FACADE_STEPS",
+  "LANGLEY_HALL_RAILS_DETAIL",
+  "LANGLEY_HALL_FACADE_WING",
+  "LANGLEY_HALL_WING_DETAIL",
+  "LANGLEY_HALL_ROOFS_DETAIL"
+ ],
+ "objects": 117,
+ "meshObjects": 117,
+ "triangles": 10662,
+ "materials": 16,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_ExposedAggregate",
+  "MAT_GlassDark",
+  "MAT_GlassGrey",
+  "MAT_GreenhouseGlass",
+  "MAT_Limestone",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MetalRoof",
+  "MAT_MullionGrey",
+  "MAT_MullionSilver",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlassNavy",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_GlassGrey",
+  "MAT_GreenhouseGlass",
+  "MAT_SpandrelGlassNavy"
+ ],
+ "signs": [],
+ "proxies": {
+  "SHADOW_LANGLEY_HALL": {
+   "name": "SHADOW_LANGLEY_HALL",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 50,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 676,
+   "usedObjects": 50,
+   "boxedObjects": 0,
+   "tris": 676,
+   "ok": true
+  },
+  "COLLIDER_LANGLEY_HALL": {
+   "name": "COLLIDER_LANGLEY_HALL",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 117,
+   "usedObjects": 117,
+   "boxedObjects": 0,
+   "parts": 991,
+   "reliefParts": 762,
+   "droppedFaces": 1984,
+   "trisAfterRelief": 5227,
+   "smallObjects": "relief-dropped",
+   "planarTris": 5227,
+   "tris": 5227,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 10662,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "LANGLEY_HALL_MASSING",
+   "ok": true
+  },
+  "SHADOW_LANGLEY_HALL": {
+   "value": 676,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_LANGLEY_HALL": {
+   "value": 5227,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

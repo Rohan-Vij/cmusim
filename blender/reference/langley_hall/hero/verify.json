@@ -1,0 +1,170 @@
+{
+ "cells_compared": 657,
+ "roof_residual_median_abs": 0.07,
+ "roof_residual_p95_abs": 0.25,
+ "roof_bias_median": -0.036,
+ "iou_lidar": 0.6759,
+ "iou_osm": 0.9464,
+ "iou_lidar_tolerant": 0.7614,
+ "cells_lidar_only_beyond_1m": 885,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -735.0,
+   185.0
+  ],
+  [
+   -726.0,
+   171.0
+  ],
+  [
+   -722.0,
+   220.0
+  ],
+  [
+   -716.0,
+   220.0
+  ],
+  [
+   -708.0,
+   228.0
+  ],
+  [
+   -700.0,
+   226.0
+  ],
+  [
+   -694.0,
+   166.0
+  ],
+  [
+   -689.0,
+   218.0
+  ],
+  [
+   -683.0,
+   211.0
+  ],
+  [
+   -669.0,
+   160.0
+  ],
+  [
+   -659.0,
+   149.0
+  ],
+  [
+   -653.0,
+   153.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 36.8,
+ "dsm_max_in_footprint": 38.9,
+ "worst_cells": [
+  [
+   -696.0,
+   207.0,
+   30.75,
+   34.55
+  ],
+  [
+   -681.0,
+   196.0,
+   30.75,
+   32.69
+  ],
+  [
+   -713.0,
+   212.0,
+   30.75,
+   31.63
+  ],
+  [
+   -698.0,
+   208.0,
+   34.6,
+   35.39
+  ],
+  [
+   -699.0,
+   207.0,
+   34.6,
+   35.38
+  ],
+  [
+   -698.0,
+   207.0,
+   34.6,
+   35.25
+  ],
+  [
+   -678.0,
+   193.0,
+   32.76,
+   33.38
+  ],
+  [
+   -680.0,
+   195.0,
+   33.45,
+   32.88
+  ],
+  [
+   -672.0,
+   177.0,
+   33.8,
+   34.36
+  ],
+  [
+   -671.0,
+   178.0,
+   33.8,
+   34.35
+  ],
+  [
+   -714.0,
+   212.0,
+   30.75,
+   31.23
+  ],
+  [
+   -674.0,
+   181.0,
+   33.45,
+   33.93
+  ],
+  [
+   -684.0,
+   186.0,
+   35.38,
+   34.94
+  ],
+  [
+   -683.0,
+   185.0,
+   35.38,
+   34.94
+  ],
+  [
+   -689.0,
+   193.0,
+   34.81,
+   35.25
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\langley_hall\\ref.json",
+ "iou_waiver": "attached neighbours (Life Science Annex, Clapp, Crawford) and street/lawn trees inside the 6 m verify buffer, plus an unowned pergola W of the SW wing; 0 lidar-only cells inside the outline",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.7614 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "langley_hall",
+ "command": "verify"
+}

@@ -1,0 +1,88 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\langley_hall.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\langley_hall.glb",
+ "inputKb": 1209.9,
+ "kb": 325,
+ "meshes": 8,
+ "primitives": 16,
+ "tris": 10662,
+ "materials": 16,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_ExposedAggregate",
+  "MAT_GlassDark",
+  "MAT_GlassGrey",
+  "MAT_GreenhouseGlass",
+  "MAT_Limestone",
+  "MAT_Louvre",
+  "MAT_MetalPanel",
+  "MAT_MetalPanelDark",
+  "MAT_MetalRoof",
+  "MAT_MullionGrey",
+  "MAT_MullionSilver",
+  "MAT_RoofMembraneDark",
+  "MAT_SpandrelGlassNavy",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 117,
+  "meshes": 117,
+  "primitives": 216,
+  "tris": 10662,
+  "materials": 16
+ },
+ "proxies": {
+  "COLLIDER_LANGLEY_HALL": {
+   "role": "collider",
+   "tris": 5227,
+   "primitives": 1
+  },
+  "SHADOW_LANGLEY_HALL": {
+   "role": "shadow",
+   "tris": 676,
+   "primitives": 1
+  }
+ },
+ "signs": [],
+ "glassId": {
+  "prims": 4,
+  "open": 272,
+  "punched": 420
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 10662,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 16,
+   "was": 16,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 10662,
+   "was": 10662,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_LANGLEY_HALL",
+   "value": 676,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_LANGLEY_HALL",
+   "value": 5227,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
