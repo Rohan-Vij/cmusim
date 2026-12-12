@@ -180,6 +180,38 @@
       "SIGN_4": { "style": { "font": "sans-bold", "colour": "#ffffff", "background": "#1d6b3c", "align": "center" }, "source": "green 'Clearance 9' 8\"' panel with white text on the Henry St undercroft fascia (blender/reference/rand_building/REVIEW.md)" },
       "SIGN_5": { "style": { "font": "sans-bold", "colour": "#f2f2f2", "background": "#2a2a2a", "align": "center" }, "source": "clearance beam over the garage-ramp bay, Henry St (blender/reference/rand_building/NOTES.md)" },
       "SIGN_6": { "style": { "font": "sans-bold", "colour": "#d9dcde", "background": "none", "align": "center", "effect": "raised" }, "source": "large raised metal RAND letters on the drum crown facing the Fifth/Craig corner (pano hPuZZDM8 h215 p40, blender/reference/rand_building/REVIEW.md)" }
+    },
+    "hillman_library": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#5a5f63", "background": "none", "align": "center", "effect": "raised" }, "source": "HILLMAN LIBRARY in metal letters on the white L1 band over the Schenley Plaza main doors; dark grey so it reads on the white band (blender/reference/hillman_library/NOTES.md, manifest note)" },
+      "SIGN_2": { "style": { "font": "sans", "colour": "#3a3a38", "background": "none", "align": "center", "effect": "raised" }, "source": "HILLMAN LIBRARY metal letters on the precast lettering wall at the W end of the ramp (Street View Sep 2026; blender/reference/hillman_library/NOTES.md, manifest note)" }
+    },
+    "heinz_memorial_chapel": {
+      "SIGN_1": { "style": { "font": "serif", "colour": "#e3cf98", "background": "#4f3a22", "border": "#a8854a", "align": "center", "effect": "raised" }, "source": "heading of the bronze dedication plaque on the N porch pier beside the doors: light raised letters on dark bronze (blender/reference/heinz_memorial_chapel/NOTES.md; Commons door close-ups); the smaller lines are not legible in any source and are left off" }
+    },
+    "frick_fine_arts": {
+      "SIGN_1": { "style": { "font": "roman", "colour": "#cfc6b4", "background": "none", "align": "center", "effect": "carved", "tracking": 0.12 }, "source": "HENRY CLAY FRICK / FINE ARTS BUILDING: carved roman capitals in the limestone over the entrance roundel, both lines the same size (blender/reference/frick_fine_arts/NOTES.md, Sign style)" }
+    },
+    "information_sciences_building": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#1e1e1e", "background": "#f2f2f0", "align": "center" }, "source": "EXIT plate over the bronze exit door at the Bellefield sidewalk: black letters on a white plate (Street View Nov 2024, N Bellefield Ave on the entrance axis)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#1e1e1e", "background": "#f2f2f0", "align": "center" }, "source": "ENTER plate over the G-level roll-up door north of the ramp, seen from the church corner (blender/reference/information_sciences_building/NOTES.md); same white plate as the EXIT sign assumed" }
+    },
+    "university_square": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#d2d2ce", "background": "none", "align": "center", "effect": "raised" }, "source": "UNIVERSITY SQUARE NO. 1 / DELIVERY ENTRANCE: raised brushed-steel letters on the brick of the E block E face (Street View Mar 2025, N Neville St; blender/reference/university_square/NOTES.md)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#ececea", "background": "#3a3a3a", "align": "center" }, "source": "4625: small dark address plate with light numerals beside the delivery-door lamp (Street View Mar 2025, N Neville St)" },
+      "SIGN_3": { "style": { "font": "sans", "colour": "#3a3a38", "background": "none", "align": "center", "effect": "raised" }, "source": "UNIVERSITY SQUARE on the cast-stone surround of the W-courtyard main entrance; the courtyard has no Street View, so dark raised letters are assumed so it reads on the light stone (blender/reference/university_square/NOTES.md)" }
+    },
+    "bellefield_towers": {
+      "SIGN_1": { "style": { "font": "serif", "colour": "#55524d", "background": "#ece9e2", "align": "center" }, "source": "Bellefield Towers / 100 North Bellefield Ave: dark grey serif letters on the white sign band over the lobby doors (Street View Nov 2024, N Bellefield Ave)" }
+    },
+    "the_atrium": {
+      "SIGN_1": { "style": { "font": "sans", "colour": "#dcdcd8", "background": "none", "align": "center", "effect": "raised" }, "source": "The ATRIUM: raised light metal capitals on the brick band over the S Dithridge St court entrance (Street View Nov 2024, 307 S Dithridge St; blender/reference/the_atrium/NOTES.md)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#2e2e2c", "background": "none", "align": "center" }, "source": "307: dark numerals on the light concrete plaque on the pier (Street View Nov 2024, S Dithridge St)" },
+      "SIGN_3": { "style": { "font": "sans-bold", "colour": "#2e2e2c", "background": "none", "align": "center" }, "source": "307: dark numerals on the light concrete plaque on the other pier (Street View Nov 2024, S Dithridge St)" }
+    },
+    "webster_hall_garage": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#4a2a1c", "background": "none", "align": "center" }, "source": "WEBSTER HALL - PARKING GARAGE: dark brown letters on the cream board over the Dithridge door (Street View; blender/reference/webster_hall_garage/NOTES.md hand-off)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#4a2a1c", "background": "none", "align": "center" }, "source": "PERMIT PARKING ONLY: dark brown letters on the small cream plate between the board and the door (blender/reference/webster_hall_garage/NOTES.md hand-off)" },
+      "SIGN_3": { "style": { "font": "sans-bold", "colour": "#f2f2f2", "background": "#1f4e8c", "align": "center" }, "source": "LEASES / ONLY: white letters on the blue plate on the cream stair tower (blender/reference/webster_hall_garage/NOTES.md)" }
     }
   }
 }
