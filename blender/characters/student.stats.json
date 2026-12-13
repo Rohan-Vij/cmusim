@@ -1,6 +1,114 @@
 {
- "tris": 4033,
- "verts": 2265,
+ "tris_default": 4033,
+ "tris_max": 6021,
+ "max_parts": [
+  "body",
+  "hair_long",
+  "top_hoodie",
+  "bottom_kilt",
+  "hat_beanie",
+  "glasses_shades"
+ ],
+ "tris_all_parts": 17173,
+ "verts_all_parts": 9258,
+ "parts": {
+  "body": {
+   "tris": 1702,
+   "verts": 895
+  },
+  "hair_short": {
+   "tris": 270,
+   "verts": 145
+  },
+  "hair_buzz": {
+   "tris": 240,
+   "verts": 129
+  },
+  "hair_long": {
+   "tris": 620,
+   "verts": 337
+  },
+  "hair_ponytail": {
+   "tris": 398,
+   "verts": 213
+  },
+  "hair_curly": {
+   "tris": 456,
+   "verts": 241
+  },
+  "hair_bun": {
+   "tris": 486,
+   "verts": 255
+  },
+  "top_hoodie": {
+   "tris": 1373,
+   "verts": 875
+  },
+  "top_tee": {
+   "tris": 1192,
+   "verts": 606
+  },
+  "top_crewneck": {
+   "tris": 1176,
+   "verts": 594
+  },
+  "top_jacket": {
+   "tris": 1032,
+   "verts": 544
+  },
+  "top_button-up": {
+   "tris": 1324,
+   "verts": 708
+  },
+  "bottom_jeans": {
+   "tris": 688,
+   "verts": 350
+  },
+  "bottom_chinos": {
+   "tris": 736,
+   "verts": 374
+  },
+  "bottom_shorts": {
+   "tris": 864,
+   "verts": 456
+  },
+  "bottom_skirt": {
+   "tris": 620,
+   "verts": 325
+  },
+  "bottom_kilt": {
+   "tris": 1468,
+   "verts": 821
+  },
+  "hat_beanie": {
+   "tris": 442,
+   "verts": 251
+  },
+  "hat_beanie_big": {
+   "tris": 442,
+   "verts": 251
+  },
+  "hat_cap": {
+   "tris": 326,
+   "verts": 177
+  },
+  "hat_cap_big": {
+   "tris": 326,
+   "verts": 177
+  },
+  "glasses_round": {
+   "tris": 264,
+   "verts": 138
+  },
+  "glasses_square": {
+   "tris": 312,
+   "verts": 170
+  },
+  "glasses_shades": {
+   "tris": 416,
+   "verts": 226
+  }
+ },
  "bones": 19,
  "height_m": 1.802,
  "actions": [
