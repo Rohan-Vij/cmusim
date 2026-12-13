@@ -1,0 +1,170 @@
+{
+ "cells_compared": 65,
+ "roof_residual_median_abs": 0.042,
+ "roof_residual_p95_abs": 0.416,
+ "roof_bias_median": -0.039,
+ "iou_lidar": 0.3038,
+ "iou_osm": 0.7344,
+ "iou_lidar_tolerant": 0.4161,
+ "cells_lidar_only_beyond_1m": 369,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -239.0,
+   -27.0
+  ],
+  [
+   -237.0,
+   -50.0
+  ],
+  [
+   -237.0,
+   -20.0
+  ],
+  [
+   -236.0,
+   -25.0
+  ],
+  [
+   -235.0,
+   -30.0
+  ],
+  [
+   -234.0,
+   -35.0
+  ],
+  [
+   -233.0,
+   -28.0
+  ],
+  [
+   -229.0,
+   -22.0
+  ],
+  [
+   -222.0,
+   -50.0
+  ],
+  [
+   -221.0,
+   -50.0
+  ],
+  [
+   -220.0,
+   -50.0
+  ],
+  [
+   -219.0,
+   -50.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 11.19,
+ "dsm_max_in_footprint": 17.35,
+ "worst_cells": [
+  [
+   -226.0,
+   -34.0,
+   9.71,
+   10.24
+  ],
+  [
+   -227.0,
+   -32.0,
+   9.88,
+   10.31
+  ],
+  [
+   -229.0,
+   -37.0,
+   10.3,
+   10.73
+  ],
+  [
+   -228.0,
+   -37.0,
+   10.3,
+   10.72
+  ],
+  [
+   -227.0,
+   -31.0,
+   9.87,
+   10.24
+  ],
+  [
+   -227.0,
+   -36.0,
+   10.3,
+   10.65
+  ],
+  [
+   -226.0,
+   -33.0,
+   9.7,
+   10.03
+  ],
+  [
+   -229.0,
+   -34.0,
+   10.3,
+   10.61
+  ],
+  [
+   -226.0,
+   -32.0,
+   9.7,
+   9.99
+  ],
+  [
+   -228.0,
+   -35.0,
+   11.19,
+   10.92
+  ],
+  [
+   -226.0,
+   -31.0,
+   9.69,
+   9.93
+  ],
+  [
+   -228.0,
+   -34.0,
+   10.3,
+   10.53
+  ],
+  [
+   -227.0,
+   -35.0,
+   10.3,
+   10.51
+  ],
+  [
+   -227.0,
+   -37.0,
+   10.3,
+   10.48
+  ],
+  [
+   -229.0,
+   -35.0,
+   11.15,
+   10.98
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\forbes_4609\\ref.json",
+ "iou_waiver": "lidar-only cells are all neighbours: the Joseph Stern Building (way/172661098) and Chipotle (way/171843174, forbes_4611_chipotle hero) across the party walls, Union Grill behind Stern, trees and a yard structure behind the rear wall, and the Forbes Ave pole/street tree (src/lidar_only.py: 0 unexplained); model-only cells 0",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4161 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "forbes_4609",
+ "command": "verify"
+}

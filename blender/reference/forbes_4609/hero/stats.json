@@ -1,0 +1,99 @@
+{
+ "slug": "forbes_4609",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\forbes_4609.blend",
+ "collection": "FORBES_4609",
+ "children": [
+  "FORBES_4609_MASSING",
+  "FORBES_4609_FACADE_S",
+  "FORBES_4609_SIGN_DETAIL",
+  "FORBES_4609_TRIM_DETAIL",
+  "FORBES_4609_ROOFS",
+  "FORBES_4609_ROOF_DETAIL"
+ ],
+ "objects": 30,
+ "meshObjects": 30,
+ "triangles": 830,
+ "materials": 10,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMembraneLight",
+  "MAT_SignDark",
+  "MAT_SignWhite",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_3",
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_FORBES_4609": {
+   "name": "SHADOW_FORBES_4609",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 244,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 244,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4609": {
+   "name": "COLLIDER_FORBES_4609",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 30,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "parts": 58,
+   "reliefParts": 22,
+   "droppedFaces": 53,
+   "trisAfterRelief": 680,
+   "smallObjects": "relief-dropped",
+   "planarTris": 680,
+   "tris": 680,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 830,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FORBES_4609_MASSING",
+   "ok": true
+  },
+  "SHADOW_FORBES_4609": {
+   "value": 244,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4609": {
+   "value": 680,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

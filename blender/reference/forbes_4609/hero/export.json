@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4609.raw.glb",
+ "objects": 30,
+ "triangles": 830,
+ "materials": 10,
+ "proxies": {
+  "SHADOW_FORBES_4609": {
+   "name": "SHADOW_FORBES_4609",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 20,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 244,
+   "usedObjects": 20,
+   "boxedObjects": 0,
+   "tris": 244,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4609": {
+   "name": "COLLIDER_FORBES_4609",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 30,
+   "usedObjects": 30,
+   "boxedObjects": 0,
+   "parts": 58,
+   "reliefParts": 22,
+   "droppedFaces": 53,
+   "trisAfterRelief": 680,
+   "smallObjects": "relief-dropped",
+   "planarTris": 680,
+   "tris": 680,
+   "ok": true
+  }
+ },
+ "kb": 137.0,
+ "ok": true,
+ "slug": "forbes_4609",
+ "command": "export"
+}

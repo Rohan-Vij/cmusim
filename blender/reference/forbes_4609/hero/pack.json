@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4609.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4609.glb",
+ "inputKb": 137,
+ "kb": 50.5,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 812,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMembraneLight",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 27,
+  "meshes": 27,
+  "primitives": 41,
+  "tris": 812,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_FORBES_4609": {
+   "role": "collider",
+   "tris": 680,
+   "primitives": 1
+  },
+  "SHADOW_FORBES_4609": {
+   "role": "shadow",
+   "tris": 244,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 2,
+   "text": "PEPPER SPACE\n^川悦喆"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 2,
+   "text": "4609"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 14,
+   "text": "(Pepper Space logo: a red and white pepper in a white swirl; artwork, not traced)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 2,
+  "punched": 0
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 812,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 812,
+   "was": 812,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FORBES_4609",
+   "value": 244,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FORBES_4609",
+   "value": 680,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

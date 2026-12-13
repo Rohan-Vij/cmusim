@@ -1,0 +1,50 @@
+{
+  "slug": "forbes_4609",
+  "osm": "way/172658860",
+  "name": "4609 Forbes Avenue (Pepper Space)",
+  "model": "models/forbes_4609.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -226.7,
+      "y": -61.7,
+      "heading": 358,
+      "pitch": 12,
+      "alt": 0,
+      "note": "South kerb of Forbes Ave, head-on (the Street View pano spot): the white panel front, the PEPPER SPACE sign cabinet, the storefront with the door at the west end, and the upper block over the parapet"
+    },
+    {
+      "name": "forbes-sw",
+      "x": -239.0,
+      "y": -54.7,
+      "heading": 68,
+      "pitch": 10,
+      "alt": 0,
+      "note": "North sidewalk west of the building, in front of the Joseph Stern Building: the storefront in perspective and the buff-clad west return where the procedural Stern box is set back"
+    },
+    {
+      "name": "forbes-door",
+      "x": -230.3,
+      "y": -53.5,
+      "heading": 358,
+      "pitch": 5,
+      "alt": 0,
+      "note": "Sidewalk in front of the main door (west end): the glass door, sidelight and the 4609 transom; walk north from here to the door leaf"
+    }
+  ],
+  "metrics": {
+    "iou": 0.4161,
+    "roofMedian": 0.042,
+    "tris": 812,
+    "calls": 8,
+    "kb": 50.5,
+    "iouWaiver": "lidar-only cells are all neighbours: the Joseph Stern Building (way/172661098) and Chipotle (way/171843174, forbes_4611_chipotle hero) across the party walls, Union Grill behind Stern, trees and a yard structure behind the rear wall, and the Forbes Ave pole/street tree (src/lidar_only.py: 0 unexplained); model-only cells 0"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/172658860"
+  ],
+  "note": "Not CMU. Pepper Space (Sichuan restaurant). Hand-built from USGS 3DEP 2024 lidar and Street View (Nov 2024, reference only). Signage is real-font text (SIGN_1 PEPPER SPACE with 川悦喆, SIGN_2 4609); the logo is a plain disc with a note, no artwork. The buff west return stands in for the Joseph Stern Building's flank until Stern's footprint is fixed or Stern becomes a hero. Integration: Chipotle's committed party-wall filler (forbes_4611_chipotle) sits inside this building and must be removed and Chipotle re-exported (REVIEW.md defect 1)."
+}
