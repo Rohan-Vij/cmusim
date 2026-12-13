@@ -1,0 +1,9 @@
+{
+ "lidar_only_outside_model": {
+  "none (trees / street)": 128,
+  "way/853372508#auto0": 74,
+  "way/810153981": 13,
+  "way/324870282": 123
+ },
+ "inside_osm_outline": 10
+}

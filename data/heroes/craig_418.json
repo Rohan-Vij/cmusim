@@ -1,0 +1,48 @@
+{
+  "slug": "craig_418",
+  "osm": "way/272917029",
+  "name": "418 South Craig Street",
+  "model": "models/craig_418.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-st-across",
+      "x": -269.5,
+      "y": -29.5,
+      "heading": 268,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-ne",
+      "x": -272.5,
+      "y": -22.0,
+      "heading": 228,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "subway-door",
+      "x": -278.6,
+      "y": -26.6,
+      "heading": 266,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4233,
+    "roofMedian": 0.143,
+    "tris": 856,
+    "calls": 11,
+    "kb": 55.1,
+    "iouWaiver": "lidar-only cells are the neighbours and trees: the N neighbour way/324870282 (hero craig_414) continues the roof at the same level and covers the 10-cell wedge of our OSM outline north of its S wall, which we follow; the Chase building way/853372508 and its overhang; the Forbes-Craig Apartments; and the rear / S Craig street trees (src/_audit.json). None is inside the outline and there are 0 model-only cells"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/272917029",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "One-storey storefront at 418 S Craig St: Subway (north bay, confirmed in Street View Sep 2026) and an unsigned south bay, grey lap-siding fascias between red brick piers, recessed storefronts. Not CMU."
+}
