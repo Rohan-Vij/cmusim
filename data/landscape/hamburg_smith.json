@@ -2856,7 +2856,7 @@
   },
   {
    "id": "yard_dumpster",
-   "type": "electrical_box",
+   "type": "dumpster",
    "x": 18.0,
    "y": -101.0,
    "heading": 0,
@@ -2865,11 +2865,12 @@
     1.6,
     1.5
    ],
-   "colour": "#2f5a3a"
+   "colour": "#2f5a3a",
+   "note": "service-yard dumpster (was an electrical_box stand-in)"
   },
   {
    "id": "yard_dumpster2",
-   "type": "electrical_box",
+   "type": "dumpster",
    "x": 21.6,
    "y": -101.0,
    "heading": 0,
@@ -2878,7 +2879,8 @@
     1.6,
     1.5
    ],
-   "colour": "#2f5a3a"
+   "colour": "#2f5a3a",
+   "note": "service-yard dumpster (was an electrical_box stand-in)"
   },
   {
    "id": "hillman_n_trash",

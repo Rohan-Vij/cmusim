@@ -2022,7 +2022,7 @@
   },
   {
    "id": "frew_flex_posts",
-   "type": "bollard",
+   "type": "flex_post",
    "along": [
     [
      -119.51,
@@ -2047,7 +2047,7 @@
    ],
    "spacing": 7.0,
    "colour": "#f2c200",
-   "height": 0.9
+   "note": "yellow flex delineators along the Frew St contraflow bike lane"
   },
   {
    "id": "porter_pay_station",

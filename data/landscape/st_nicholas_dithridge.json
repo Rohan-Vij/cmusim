@@ -2171,14 +2171,22 @@
   },
   {
    "id": "cmnh_forbes_statue",
-   "type": "sculpture",
+   "type": "statue",
    "x": -385.68,
    "y": -115.54,
-   "heading": 341.8
+   "heading": 341.8,
+   "pose": "seated",
+   "size": [
+    1.8,
+    1.6,
+    2.2
+   ],
+   "height": 2.4,
+   "note": "seated bronze figure on a granite pedestal at the Carnegie Music Hall Forbes front (generic seated figure)"
   },
   {
    "id": "serra_carnegie",
-   "type": "electrical_box",
+   "type": "column",
    "x": -325.0,
    "y": -105.3,
    "heading": 341.8,
@@ -2187,8 +2195,8 @@
     1.6,
     11.5
    ],
-   "colour": "#4b3a2c",
-   "note": "Richard Serra, Carnegie (1985): weathering-steel column in Fountain Plaza; electrical_box as a stand-in (no column type)"
+   "colour": "#6e4429",
+   "note": "Richard Serra, Carnegie (1985): weathering-steel column in Fountain Plaza"
   },
   {
    "id": "light_dith_forbes_nw",

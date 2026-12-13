@@ -3539,31 +3539,6 @@
    "width": 1.0
   },
   {
-   "id": "frew_flexposts",
-   "type": "bollard_row",
-   "path": [
-    [
-     274.01,
-     -504.26
-    ],
-    [
-     269.38,
-     -501.59
-    ],
-    [
-     212.75,
-     -484.67
-    ],
-    [
-     104.69,
-     -454.89
-    ]
-   ],
-   "height": 0.9,
-   "width": 0.2,
-   "colour": "#f2c200"
-  },
-  {
    "id": "frew_south_wall",
    "type": "retaining_wall",
    "path": [
@@ -4027,6 +4002,31 @@
    "x": 187.91,
    "y": -316.15,
    "heading": 344.8
+  },
+  {
+   "id": "frew_flexposts",
+   "type": "flex_post",
+   "along": [
+    [
+     274.01,
+     -504.26
+    ],
+    [
+     269.38,
+     -501.59
+    ],
+    [
+     212.75,
+     -484.67
+    ],
+    [
+     104.69,
+     -454.89
+    ]
+   ],
+   "spacing": 3.0,
+   "colour": "#f2c200",
+   "note": "yellow flex delineators along the Frew St contraflow bike lane (was a bollard_row stand-in)"
   }
  ],
  "trees": {

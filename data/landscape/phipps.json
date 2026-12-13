@@ -4033,7 +4033,7 @@
  "objects": [
   {
    "id": "frontage_flexposts",
-   "type": "bollard",
+   "type": "flex_post",
    "along": [
     [
      -112.02,
@@ -4069,7 +4069,6 @@
     ]
    ],
    "spacing": 6.0,
-   "height": 0.9,
    "colour": "#f2f2f2",
    "note": "white flex delineators in the cycle-track buffer"
   },
@@ -4453,6 +4452,34 @@
    "heading": 90,
    "height": 9.0,
    "note": "Frew St Extension street light (lidar pole, was false tree t3096)"
+  },
+  {
+   "id": "burns_statue",
+   "type": "statue",
+   "x": -119.0,
+   "y": -736.5,
+   "heading": 313,
+   "size": [
+    1.55,
+    1.55,
+    4.22
+   ],
+   "height": 3.0,
+   "note": "Robert Burns (J. Massey Rhind, 1914): bronze figure on the granite pedestal burns_monument_1 (statue pedestal inside it, 2 cm proud); lidar 8.2 m to the head; heading estimated (faces Schenley Dr / the conservatory)"
+  },
+  {
+   "id": "bigelow_statue",
+   "type": "statue",
+   "x": -144.36,
+   "y": -532.85,
+   "heading": 310,
+   "size": [
+    1.6,
+    1.6,
+    5.02
+   ],
+   "height": 2.6,
+   "note": "Edward Bigelow (Giuseppe Moretti, 1895): bronze figure on the granite pedestal bigelow_monument_3 (statue pedestal inside it, 2 cm proud); heading estimated"
   }
  ],
  "trees": {

@@ -1699,7 +1699,7 @@
   },
   {
    "id": "seoul_mart_dumpster",
-   "type": "electrical_box",
+   "type": "dumpster",
    "x": -146.0,
    "y": 262.0,
    "heading": 288,
@@ -1708,7 +1708,8 @@
     1.2,
     1.3
    ],
-   "colour": "#2f5e3a"
+   "colour": "#2f5e3a",
+   "note": "Seoul Mart dumpster (was an electrical_box stand-in)"
   },
   {
    "id": "sneville_util_0",

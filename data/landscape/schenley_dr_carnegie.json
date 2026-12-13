@@ -836,7 +836,7 @@
  "objects": [
   {
    "id": "sd_flexposts",
-   "type": "bollard",
+   "type": "flex_post",
    "along": [
     [
      -429.0,
@@ -852,7 +852,8 @@
     ]
    ],
    "spacing": 6.0,
-   "colour": "#f4f4f2"
+   "colour": "#f4f4f2",
+   "note": "white flex delineators in the eastbound bike-lane buffer"
   },
   {
    "id": "cmnh_apse_lamp_w",
@@ -978,6 +979,20 @@
    "heading": 70,
    "colour": "#1e1e1e",
    "height": 8
+  },
+  {
+   "id": "hiker_statue",
+   "type": "statue",
+   "x": -420.59,
+   "y": -349.18,
+   "heading": 26,
+   "size": [
+    1.4,
+    1.4,
+    3.12
+   ],
+   "height": 2.3,
+   "note": "The Hiker (Allen Newman, 1904): bronze figure on the granite pedestal hiker_pedestal (the statue pedestal sits inside it, 2 cm proud); faces the front steps like the sign (heading 26, +-20 deg)"
   }
  ],
  "ground_text": [],

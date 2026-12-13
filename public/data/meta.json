@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T04:54:28+00:00",
+  "generated": "2026-12-13T01:27:42+00:00",
   "origin": {
     "lat": 40.445,
     "lon": -79.9455
@@ -42,7 +42,8 @@
       "schenley_portal_west_bank (89 nodes)",
       "schenley_portal_east_bank (89 nodes)",
       "schenley_portal_cover (317 nodes)",
-      "tennis_courts_floor (3607 nodes)"
+      "tennis_courts_floor (3607 nodes)",
+      "phipps_welcome_court (410 nodes)"
     ],
     "encoding": "u16-delta",
     "scale": 0.01,

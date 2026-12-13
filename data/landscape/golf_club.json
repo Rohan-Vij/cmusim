@@ -1642,7 +1642,7 @@
   },
   {
    "id": "rail_fence_lane",
-   "type": "railing",
+   "type": "split_rail_fence",
    "path": [
     [
      593.0,
@@ -1693,7 +1693,7 @@
   },
   {
    "id": "lattice_screen",
-   "type": "picket_fence",
+   "type": "lattice_screen",
    "path": [
     [
      559.0,

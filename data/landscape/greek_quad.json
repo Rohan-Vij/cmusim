@@ -1239,7 +1239,7 @@
   },
   {
    "id": "devon_cobble",
-   "type": "cobble",
+   "type": "setts",
    "polygon": [
     [
      400.53,
@@ -1481,7 +1481,7 @@
   },
   {
    "id": "cohon_rain_garden",
-   "type": "meadow",
+   "type": "rain_garden",
    "polygon": [
     [
      301.4,

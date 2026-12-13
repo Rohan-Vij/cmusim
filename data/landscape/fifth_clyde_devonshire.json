@@ -1918,7 +1918,7 @@
  "objects": [
   {
    "id": "hs_plaza_globe_lamp_0",
-   "type": "lamp",
+   "type": "lamp_globe",
    "x": 29.37,
    "y": 258.13,
    "heading": 215,
@@ -1926,7 +1926,7 @@
   },
   {
    "id": "hs_plaza_globe_lamp_1",
-   "type": "lamp",
+   "type": "lamp_globe",
    "x": 27.53,
    "y": 260.75,
    "heading": 215,
@@ -1934,7 +1934,7 @@
   },
   {
    "id": "hs_plaza_globe_lamp_2",
-   "type": "lamp",
+   "type": "lamp_globe",
    "x": 24.76,
    "y": 264.67,
    "heading": 215,
@@ -1942,7 +1942,7 @@
   },
   {
    "id": "hs_plaza_globe_lamp_3",
-   "type": "lamp",
+   "type": "lamp_globe",
    "x": 22.46,
    "y": 267.94,
    "heading": 215,
@@ -1982,13 +1982,13 @@
   },
   {
    "id": "hs_three_bar_cross",
-   "type": "flagpole",
+   "type": "cross",
    "x": 68.0,
    "y": 269.5,
    "heading": 175,
    "height": 3.2,
-   "flag": "none",
-   "colour": "#6b4a2b"
+   "colour": "#6b4a2b",
+   "note": "wooden three-bar cross on the Holy Spirit lawn (was a bare flagpole stand-in)"
   },
   {
    "id": "hs_lawn_yew_0",

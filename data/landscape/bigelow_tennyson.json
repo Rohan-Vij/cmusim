@@ -1679,7 +1679,7 @@
  "objects": [
   {
    "id": "paa_terrace_lamp_0",
-   "type": "lamp",
+   "type": "lamp_globe",
    "x": -792.81,
    "y": -38.89,
    "heading": 227.5,
@@ -1687,7 +1687,7 @@
   },
   {
    "id": "paa_terrace_lamp_1",
-   "type": "lamp",
+   "type": "lamp_globe",
    "x": -798.55,
    "y": -32.62,
    "heading": 227.5,
@@ -1695,7 +1695,7 @@
   },
   {
    "id": "paa_terrace_lamp_2",
-   "type": "lamp",
+   "type": "lamp_globe",
    "x": -804.3,
    "y": -26.35,
    "heading": 227.5,
@@ -1950,7 +1950,7 @@
   },
   {
    "id": "tennyson_pay_station",
-   "type": "parking_meter",
+   "type": "pay_station",
    "x": -750.74,
    "y": 176.23,
    "heading": 46.0,
