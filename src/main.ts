@@ -14,6 +14,7 @@ import { applyBenchDefaults, LoadTimer, Perf } from './perf';
 import { buildCollider, Player } from './player';
 import { lightHeroBuilding } from './render/archLighting';
 import { RenderPipeline } from './render/pipeline';
+import { graphics } from './render/qualityControl';
 import { Terrain } from './terrain';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
 import { panels } from './ui/panels';
@@ -165,6 +166,7 @@ async function main() {
   // Atmosphere writes `env` (src/env.ts); the render pipeline reads it.
   const atmosphere = new Atmosphere({ scene, camera, renderer, origin: data.meta.origin, params });
   const pipeline = new RenderPipeline({ renderer, scene, camera });
+  graphics.attach(pipeline, params); // the Graphics picker and Auto's step-down (src/render/qualityControl.ts)
   const surfaces = data.landscape.surfaces.map((s) => ({ ...s, cls: s.type }));
   // the railway's bed cut into the heights first, so the terrain mesh, heightAt() and the minimap all agree
   (await railwayModule).carveTrackBed(data.heights, data.meta.terrain, await railwayData);
@@ -323,6 +325,8 @@ async function main() {
     /** systems the cinematic's own loop must still tick (src/cinematic/director.ts), and its real actors */
     frameHooks: [(dt: number) => play.update(dt)], cinematicActors: play.cinematicActors, players: social.net?.players ?? null, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
     perf: perf.api(), bench, benchResult: null, benchResults: null, stress: perf.stress,
+    /** the Graphics picker: graphics.choose('auto' | 'low' | …), graphics.state, graphics.debug() */
+    graphics,
     /** renderer.info.programs.length when loading finished; firstFrameMs = duration of the first animation frame */
     programsAtReady, firstFrameMs: null as number | null, frozen, warmedBy,
     layers: () => perf.layers(),
@@ -410,6 +414,7 @@ async function main() {
     for (let i = readyWaiters.length - 1; i >= 0; i--) {
       if (--readyWaiters[i].n <= 0) { readyWaiters[i].res(); readyWaiters.splice(i, 1); }
     }
+    graphics.frame(f0, camera.position.x, camera.position.y, camera.position.z); // Auto's step-down (+ ?slowframes)
     perf.frameEnd();
     if (firstFrame) { firstFrame = false; api.firstFrameMs = Math.round(performance.now() - f0); }
   });

@@ -1,4 +1,5 @@
 import { gpuTier, rendererString } from './gpuTier';
+import { LS_CHOICE, resolveStartQuality, SS_STEPPED, type StartQuality } from './qualityAuto';
 
 /**
  * Quality presets (contract C1). Rough GPU cost at 1080p, scene pass + shadows + post:
@@ -16,8 +17,12 @@ import { gpuTier, rendererString } from './gpuTier';
  * The cost is mostly fill rate (shadow atlas, full-screen passes) plus vegetation triangles. The shadow
  * atlas is only re-rendered when the camera, the sun or a dynamic caster moved (src/render/pipeline.ts),
  * throttled per cascade at low / medium (SHADOW_CADENCE).
- * The default preset comes from the GPU (src/render/gpuTier.ts: integrated or mobile → low, otherwise high);
- * ?quality= wins. Modules that scale content keep their own tables read as T[q] ?? T.high and
+ * Which preset a session starts at (startQuality, the rules in src/render/qualityAuto.ts): ?quality= wins, then the
+ * choice saved by the Graphics picker (the weather & time panel, T; the touch menu's GRAPHICS), then Auto: the
+ * detected preset (detectQuality: phones / tablets low; src/render/gpuTier.ts: integrated or mobile GPUs low, otherwise
+ * high; medium and ultra are never detected), capped by any level Auto stepped down to earlier in the session.
+ * The picker switches live (src/render/qualityControl.ts → RenderPipeline.setQuality); in Auto a sustained frame rate
+ * under ~24 fps steps down one preset (never up). Modules that scale content keep their own tables read as T[q] ?? T.high and
  * listen for window 'cmusim:quality' (fired by the RenderPipeline; dispatch 'cmusim:quality-request'
  * to have it fired again).
  */
@@ -137,17 +142,33 @@ function probeGpu(): string {
 }
 
 /**
- * The active preset once a pipeline exists. Before that (the pipeline's first resolve): ?quality= if
- * given, else the GPU tier of `gpu` (a WebGL renderer string; probed from a throwaway context when
- * omitted); phones and tablets start at 'low'.
+ * What Auto detects for this device: phones and tablets 'low', else the GPU tier of `gpu` (a WebGL renderer string;
+ * probed from a throwaway context when omitted).
  */
-export function defaultQuality(params: URLSearchParams, gpu?: string): Quality {
-  if (active) return active;
-  const q = params.get('quality');
-  if (isQuality(q)) return q;
-  if (q === 'cinema') return 'ultra';
+export function detectQuality(gpu?: string): Quality {
   // a phone or tablet (a coarse primary pointer, no mouse or trackpad): 'low' whatever the GPU string says (browsers
   // mask or genericise it, and a tablet's fill rate can't take 'medium' at its native size either)
   if (globalThis.matchMedia?.('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) return 'low';
   return gpuTier(gpu ?? probeGpu());
+}
+
+const readStore = (s: () => Storage, k: string) => { try { return s().getItem(k); } catch { return null; } };
+
+/** The preset a session starts at, and why: ?quality= > the saved choice > Auto (see the header). */
+export function startQuality(params: URLSearchParams, gpu?: string): StartQuality {
+  return resolveStartQuality({
+    url: params.get('quality'),
+    saved: readStore(() => localStorage, LS_CHOICE),
+    stepped: readStore(() => sessionStorage, SS_STEPPED),
+    detected: detectQuality(gpu),
+  });
+}
+
+/**
+ * The active preset once a pipeline exists. Before that (the pipeline's first resolve): startQuality()'s, i.e.
+ * ?quality= if given, else the saved choice, else Auto's.
+ */
+export function defaultQuality(params: URLSearchParams, gpu?: string): Quality {
+  if (active) return active;
+  return startQuality(params, gpu).quality;
 }

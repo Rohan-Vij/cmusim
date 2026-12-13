@@ -13,7 +13,7 @@ import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
-import { finalizedMaterials, finalizeMaterial, renderUniforms } from './materials';
+import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
 import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
@@ -975,8 +975,9 @@ export class RenderPipeline {
   }
 
   /**
-   * Compile `next` (light count, environment size, post chain) while the current preset keeps
-   * rendering; the scene is back in its current state before control returns to the frame loop.
+   * Compile `next` (light count, environment size, shading tier, post chain) while the current preset keeps
+   * rendering; the scene is back in its current state before control returns to the frame loop. Every material keeps
+   * both programs, so the swap (announce() sets the next CM_DETAIL) finds the next one compiled instead of stalling.
    */
   private async precompile(next: QualitySettings) {
     await extrasReady;
@@ -994,16 +995,19 @@ export class RenderPipeline {
     // scene programs with the next light count and environment size
     const lampCount = this.lampLights.length;
     const envTex = this.scene.environment;
+    const shading = getShadingDetail();
     const prev = r.getRenderTarget();
     try {
       this.setLampLightCount(this.switches.lamps ? next.lampLights : 0);
       this.scene.environment = this.sky.prepare(next.envSize);
+      setShadingDetail(next.shading);
       r.setRenderTarget(chain.sceneRT);
       r.compile(this.scene, this.camera);
     } finally {
       r.setRenderTarget(prev);
       this.setLampLightCount(lampCount);
       this.scene.environment = envTex;
+      setShadingDetail(shading);
     }
     // post programs: run the next chain once off screen, without its scene pass
     if (chain !== this.chain && this.switches.post) {

@@ -15,7 +15,7 @@ export const DEFAULT_SERVER = typeof __CMUSIM_SERVER__ === 'string' ? __CMUSIM_S
 
 /** URL flags only developers use; production drops them (?perf, the read-only frame overlay, stays) */
 const DEV_FLAGS = ['bench', 'benchlen', 'stress', 'stressshare', 'crowd', 'crowddraw', 'debug', 'cinematic', 'server', 'warm', 'raceline',
-  'train', 'trainat', 'trainspeed', 'trainview'];
+  'train', 'trainat', 'trainspeed', 'trainview', 'slowframes', 'autostep'];
 
 if (!DEV_TOOLS) {
   const p = new URLSearchParams(location.search);

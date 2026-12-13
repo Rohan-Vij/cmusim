@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { CHOICES } from '../../render/qualityAuto';
+import { graphics } from '../../render/qualityControl';
 import { panels } from '../panels';
 import { Thumbstick } from './stick';
 import './touch.css';
@@ -29,7 +31,8 @@ import './touch.css';
  *          surface (projected from the tool's hit) shows where the paint lands, in the paint colour
  *   walk near the Fence: CAN (P) takes the can out
  * The menu (top right) holds the rest: map (M), view (V), weather (T), race lobby (R), buggy (B), spray can (P),
- * wardrobe (I), run lock, look speed, full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
+ * wardrobe (I), run lock, look speed, GRAPHICS (cycles Auto / Low / Medium / High / Ultra, applied once the taps pause:
+ * src/render/qualityControl.ts), full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
  */
 
 type Mode = 'walk' | 'fly' | 'swing' | 'drive' | 'race' | 'spray';
@@ -123,7 +126,7 @@ const MENU: [string, string, string?][] = [
   ['map', 'MAP', 'KeyM'], ['view', 'VIEW', 'KeyV'], ['weather', 'WEATHER', 'KeyT'], ['race', 'RACE', 'KeyR'],
   ['buggy', 'BUGGY', 'KeyB'], ['spray', 'SPRAY CAN', 'KeyP'], ['bview', 'BUGGY VIEW', 'KeyC'], ['tag', 'TAG', 'KeyG'],
   ['wardrobe', 'WARDROBE', 'KeyI'],
-  ['run', 'RUN'], ['look', 'LOOK'], ['full', 'FULL SCREEN'],
+  ['run', 'RUN'], ['look', 'LOOK'], ['gfx', 'GRAPHICS'], ['full', 'FULL SCREEN'],
 ];
 
 const KEY_NAMES: Record<string, string> = { Space: ' ', Escape: 'Escape' };
@@ -131,6 +134,8 @@ const KEY_NAMES: Record<string, string> = { Space: ' ', Escape: 'Escape' };
 const LOOK_SPEED = [1.0, 1.6, 2.4];
 const LOOK_NAMES = ['SLOW', 'NORMAL', 'FAST'];
 const LS_LOOK = 'cmusim:touch:look', LS_RUN = 'cmusim:touch:run';
+/** GRAPHICS cycles the choice; it applies (and compiles) once the taps pause this long (ms) */
+const GFX_SETTLE_MS = 900;
 /** the thumbstick takes touches that start in this left share of the screen */
 const STICK_SHARE = 0.45;
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -420,6 +425,8 @@ export function installTouch(d: TouchDeps): TouchControls {
   function syncMenu() {
     item('run').querySelector('.t-cap')!.textContent = ctl.runLock ? 'ON' : 'OFF';
     item('look').querySelector('.t-cap')!.textContent = LOOK_NAMES[ctl.look];
+    const g = graphics.state;
+    item('gfx').querySelector('.t-cap')!.textContent = g.applying ? 'APPLYING…' : graphics.label.toUpperCase();
     item('race').querySelector('.t-l')!.textContent = mode === 'race' ? 'LOBBY' : 'RACE';
     item('bview').hidden = mode !== 'drive' && mode !== 'race';
     item('buggy').hidden = mode === 'race';
@@ -437,6 +444,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     setTimeout(() => el.classList.remove('down'), 120);
     if (id === 'run') { ctl.runLock = !ctl.runLock; lsSet(LS_RUN, ctl.runLock ? '1' : '0'); syncMenu(); return; }
     if (id === 'look') { ctl.look = (ctl.look + 1) % 3; lsSet(LS_LOOK, String(ctl.look)); syncMenu(); return; }
+    if (id === 'gfx') { graphics.choose(CHOICES[(CHOICES.indexOf(graphics.state.choice) + 1) % CHOICES.length], GFX_SETTLE_MS); return; }
     if (id === 'full') {
       if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
       else void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
@@ -544,7 +552,10 @@ export function installTouch(d: TouchDeps): TouchControls {
     aim.style.setProperty('--d', `${size.toFixed(1)}px`);
   }
 
+  // the GRAPHICS cap follows the picker (applying, a step-down, the weather panel's choice)
+  const offGraphics = graphics.subscribe(() => { if (!menu.hidden) syncMenu(); });
   function dispose() {
+    offGraphics();
     releaseAll();
     document.removeEventListener('click', onTrayClick, true);
     document.removeEventListener('change', onTrayChange);

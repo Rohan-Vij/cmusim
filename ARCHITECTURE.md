@@ -357,6 +357,12 @@ Rendering
 - `src/render/pipeline.ts`: `RenderPipeline`, which owns the lights, cascaded sun shadows, IBL, the post chain
   (GTAO, bloom, output, grade, SMAA/FXAA/MSAA), quality presets and pooled lamp lights.
 - `src/render/quality.ts`: the quality tables (C1). `src/render/environment.ts`: sky PMREM environment.
+- `src/render/qualityAuto.ts`: the Graphics picker's rules, pure (tests: `src/render/tests/qualityAuto.test.mjs`): the start
+  preset's precedence (`?quality=` > saved choice > Auto, capped by the session's step-down) and `StepDown`, Auto's
+  step-down state machine. `src/render/qualityControl.ts`: its runtime, `graphics` (also `window.cmusim.graphics`): the
+  saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
+  the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
+  and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
@@ -899,7 +905,9 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **ShadowPolicy** (`src/render/shadowPolicy.ts`) enforces C2 and exports `SHADOW_PROXY_LAYER = 3`.
 - **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
-  (`defaultQuality()` in `src/render/quality.ts`); `?quality=` still wins.
+  (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
+  choice (`startQuality()` / `defaultQuality()`; the rules in `src/render/qualityAuto.ts`). In Auto a sustained frame
+  rate under ~24 fps steps down one preset at runtime (`src/render/qualityControl.ts`); nothing steps up automatically.
 - **Programs.** Every shader variant of the active preset compiles in the loader: `RenderPipeline.warmup()`
   (called by `src/main.ts`) warms the scene, shadow depth and post passes (in the shadow-depth pass each caster
   re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
