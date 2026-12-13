@@ -1,0 +1,116 @@
+{
+ "cells_compared": 6,
+ "roof_residual_median_abs": 0.06,
+ "roof_residual_p95_abs": 0.171,
+ "roof_bias_median": 0.037,
+ "iou_lidar": 0.4695,
+ "iou_osm": 0.6485,
+ "iou_lidar_tolerant": 0.5845,
+ "cells_lidar_only_beyond_1m": 177,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   115.0,
+   185.0
+  ],
+  [
+   116.0,
+   184.0
+  ],
+  [
+   117.0,
+   173.0
+  ],
+  [
+   118.0,
+   168.0
+  ],
+  [
+   119.0,
+   169.0
+  ],
+  [
+   120.0,
+   191.0
+  ],
+  [
+   122.0,
+   167.0
+  ],
+  [
+   123.0,
+   192.0
+  ],
+  [
+   125.0,
+   189.0
+  ],
+  [
+   127.0,
+   167.0
+  ],
+  [
+   128.0,
+   193.0
+  ],
+  [
+   130.0,
+   171.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 19.88,
+ "dsm_max_in_footprint": 20.34,
+ "worst_cells": [
+  [
+   125.0,
+   181.0,
+   18.19,
+   18.36
+  ],
+  [
+   125.0,
+   175.0,
+   16.22,
+   16.16
+  ],
+  [
+   125.0,
+   173.0,
+   16.19,
+   16.25
+  ],
+  [
+   125.0,
+   174.0,
+   16.21,
+   16.15
+  ],
+  [
+   125.0,
+   176.0,
+   16.24,
+   16.2
+  ],
+  [
+   124.0,
+   183.0,
+   18.78,
+   18.78
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\devonshire_1020\\ref.json",
+ "iou_waiver": "tree canopy (front-lawn tree E, back-yard trees W/SW/NW, crowns to z 35) and the neighbours 1016 (N) and 1026 (S) inside the 6 m window; src/audit.py: of 185 lidar-only cells 46 are tree crowns and 139 lie within 2.5 m of the 1016/1026 outlines (78 of them multi-return crowns); 0 unexplained, 0 model-only cells; raw-point roof check median |r| 0.059 m, p95 0.249 m over 1790 returns",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5845 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "devonshire_1020",
+ "command": "verify"
+}

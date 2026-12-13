@@ -10,6 +10,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 1011 Devonshire Road | way/544174667 | osm_levels | 9.6 | 12.2 | -2.6 | 1 |
 | 1016 Devonshire Road | way/544174660 | osm_levels | 9.6 | 12.6 | -3.0 | 1 |
 | 1019 Devonshire Road | way/544174655 | lidar | 18.3 | 18.3 | -8.7 | 1 |
+| 1020 Devonshire Road | way/544174662 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
 | 1021 Devonshire Road | way/544174666 | osm_levels | 9.6 | 8.3 | +1.3 | 1 |
 | 1026 Devonshire Road | way/544174668 | lidar (steps) | 17.8 | 17.8 | -8.2 | 2 |
 | 1033 Devonshire Road | way/544174651 | osm_levels | 9.6 | 9.1 | +0.5 | 1 |
@@ -764,7 +765,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174642 | lidar | 13.9 | 13.9 |  | 1 |
 | — | way/544174643 | lidar | 10.4 | 10.4 |  | 1 |
 | — | way/544174653 | lidar (steps) | 20.2 | 20.2 | -10.6 | 2 |
-| — | way/544174662 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
 | — | way/878747158 | lidar | 7.4 | 7.4 |  | 1 |
 | — | way/878747159 | lidar | 7.6 | 7.6 |  | 1 |
 | — | way/878747160 | lidar | 11.8 | 11.8 |  | 1 |
@@ -1101,6 +1101,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - 1019 Devonshire Road: `models/devonshire_1019.glb` (hero `devonshire_1019`: {"iou": 0.5806, "roofMedian": 0.206, "tris": 8249, "calls": 8, "kb": 225.5, "iouWaiver": "195 lidar-only cells, none inside OSM or the model (src/audit.py): multi-return tree crowns, shrub/low-canopy and crown-top cells of the front-lawn tree W/SW, the E property-line tree row (incl. a flat-topped crown NE of the ell checked in Google top-down), the NW driveway tree and the S-side shrubs; 0 model-only cells; raw-point roof check over 2,014 returns: median |r| 0.047 m (the DSM roof median 0.206 is 11 ridge-adjacent cells)"})
 - 4914 Fifth Avenue: `models/fifth_4914.glb` (hero `fifth_4914`: {"iou": 0.5714, "roofMedian": 0.185, "tris": 2393, "calls": 7, "kb": 91, "iouWaiver": "182 lidar-only cells, none a roof (src/audit.py): 104 multi-return tree crowns, 68 shrub/low-canopy and 10 crown-top cells: the S-lawn trees (59), the E property-line tree row (59), the Fifth Ave arborvitae hedge and the shrub mass N of the E wing (51), the W lawn shrubs (13); raw-point roof check over 2,020 returns: median |r| 0.045 m"})
 - 1016 Devonshire Road: `models/devonshire_1016.glb` (hero `devonshire_1016`: {"iou": 0.4036, "roofMedian": 0.129, "tris": 5123, "calls": 8, "kb": 154.5, "iouWaiver": "tree canopy over the W and SW yard, front-lawn and street trees, shrubs and fence toward 1020; 0 model-only cells, raw-point roof median 0.03 m"})
+- 1020 Devonshire Road: `models/devonshire_1020.glb` (hero `devonshire_1020`: {"iou": 0.5845, "roofMedian": 0.06, "tris": 4900, "calls": 8, "kb": 150.2, "iouWaiver": "tree canopy (front-lawn tree E, back-yard trees W/SW/NW, crowns to z 35) and the neighbours 1016 (N) and 1026 (S) inside the 6 m window; src/audit.py: of 185 lidar-only cells 46 are tree crowns and 139 lie within 2.5 m of the 1016/1026 outlines (78 of them multi-return crowns); 0 unexplained, 0 model-only cells; raw-point roof check median |r| 0.059 m, p95 0.249 m over 1790 returns"})
 - Alumni Hall: `models/alumni_hall.glb` (hero `alumni_hall`: {"iou": 0.9959, "roofMedian": 0.06, "tris": 1640, "calls": 5, "kb": 68.9})
 - 1021 Devonshire Road: `models/devonshire_1021.glb` (hero `devonshire_1021`: {"iou": 0.6198, "roofMedian": 0.088, "tris": 6685, "calls": 7, "kb": 189.2, "iouWaiver": "tree canopy (front-lawn tree, street tree, rear tree line E of the addition, small red-leaved tree S of the addition) and foundation shrubs; all 154 lidar-only cells lie outside the model and the OSM outline (src/_audit.json); 0 model-only cells; raw-point roof check median |r| 0.035 m over 1961 returns"})
 - 1011 Devonshire Road: `models/devonshire_1011.glb` (hero `devonshire_1011`: {"iou": 0.4642, "roofMedian": 0.192, "tris": 6214, "calls": 8, "kb": 177.4, "iouWaiver": "tree canopy over the whole lot (front-lawn tree, N crown over the sun room, big tree E of the wing) and shrubs: all lidar-only cells are trees, none inside the OSM outline; 0 model-only cells; raw-point roof median 0.042 m"})

@@ -1,0 +1,51 @@
+{
+  "slug": "devonshire_1020",
+  "osm": "way/544174662",
+  "name": "1020 Devonshire Road",
+  "cmu": false,
+  "model": "models/devonshire_1020.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 142.9,
+      "y": 176.4,
+      "heading": 270,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd at the driveway mouth, head-on (the Sep 2023 Street View spot): the quoined two-bay main block with plum shutters, the curved porch hood on lattice posts over the front door, the double garage door and both box dormers"
+    },
+    {
+      "name": "devonshire-ne",
+      "x": 141.4,
+      "y": 188.3,
+      "heading": 250,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1016: the NE corner of the main block, the quoins, the N wall windows and the hipped roof with its ridge chimney"
+    },
+    {
+      "name": "devonshire-se",
+      "x": 141.0,
+      "y": 165.0,
+      "heading": 300,
+      "pitch": 10,
+      "alt": 0,
+      "note": "the driveway side: the garage wing's S gable and E face, the porch hood and the link"
+    }
+  ],
+  "metrics": {
+    "iou": 0.5845,
+    "roofMedian": 0.06,
+    "tris": 4900,
+    "calls": 8,
+    "kb": 150.2,
+    "iouWaiver": "tree canopy (front-lawn tree E, back-yard trees W/SW/NW, crowns to z 35) and the neighbours 1016 (N) and 1026 (S) inside the 6 m window; src/audit.py: of 185 lidar-only cells 46 are tree crowns and 139 lie within 2.5 m of the 1016/1026 outlines (78 of them multi-return crowns); 0 unexplained, 0 model-only cells; raw-point roof check median |r| 0.059 m, p95 0.249 m over 1790 returns"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174662",
+    "USGS 3DEP PA lidar via blender/reference/devonshire_1020/ref.json: main hip roof (45-47 deg), link cross roof, steep wing gable, flat-topped box dormers (E wing 14.4-14.55, E hip 16.9-17.1, N shed, W sheds), both chimneys, porch hood and W addition"
+  ],
+  "note": "Private house, not CMU-owned (not on the CMU Devonshire parcel list of 2026-12-09): 1020 Devonshire Rd, a two-storey inter-war French-Provincial / Colonial Revival house in white-painted brick (build year unpublished). Hipped main block with rusticated quoins and two shuttered bays of casement pairs a floor, a two-storey link under a hipped cross roof, a one-storey S garage wing under a steep gable with a double sectional door, flat-topped box dormers with dark caps on the wing and the E hip, shed dormers on the N and W slopes, a ridge chimney and an exterior W chimney stack, a steep concave standing-seam porch hood on white lattice posts over the front door, and a one-storey W sunroom addition. ASSUMED: the rear (W) elevations, the W addition's openings and French doors, the N ground floor, the wing S gable openings and the W dormer windows (trees, fence; never seen). 1016 and 1026 Devonshire (ways 544174660 / 544174668) are separate heroes. IoU waived: tree crowns and the two neighbours inside the verify window."
+}
