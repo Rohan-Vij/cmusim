@@ -1,0 +1,48 @@
+{
+  "slug": "craig_417",
+  "osm": "way/172661493",
+  "name": "S Craig St building (Sushi Fuku)",
+  "model": "models/craig_417.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-st-across",
+      "x": -274.8,
+      "y": -34.1,
+      "heading": 85,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "sidewalk-417-door",
+      "x": -265.5,
+      "y": -32.7,
+      "heading": 85,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "north-wall-from-411",
+      "x": -272.0,
+      "y": -17.3,
+      "heading": 114,
+      "pitch": 15,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5427,
+    "roofMedian": 0.027,
+    "tris": 4424,
+    "calls": 12,
+    "kb": 167.5,
+    "iouWaiver": "lidar-only cells are all neighbours: the block's Starbucks part continues the roof south with no step (way/1306720931), Union Grill way/172662341 (OSM's outline overlaps it by 1.9 m), the Joseph Stern Building way/172661098, and street trees (src/_audit.json); 0 model-only cells"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/172661493",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "415-419 S Craig St, the north 15.5 m of the three-storey white-painted commercial block at S Craig / Forbes: Sushi Fuku at 415 (red-framed door + window), the oak double doors at 417 (upper-floor entrance; CMU offices are reported on the upper floors), the 419 Bank of America ATM vestibule, a mural window and a single south door behind a black railing. Rusticated stone storefront piers with a leaded transom band, painted-brick upper floors with quoin strips and a modillioned cornice; windows on the north wall above Union Grill. The block continues south as Starbucks (way/1306720931): integrate with or after the craig_428_starbucks hero (shared split v -32.30 in the craig_413 grid). Brief says cmu:false."
+}

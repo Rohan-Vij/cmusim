@@ -1,0 +1,170 @@
+{
+ "cells_compared": 69,
+ "roof_residual_median_abs": 0.027,
+ "roof_residual_p95_abs": 0.414,
+ "roof_bias_median": -0.019,
+ "iou_lidar": 0.4271,
+ "iou_osm": 0.7148,
+ "iou_lidar_tolerant": 0.5427,
+ "cells_lidar_only_beyond_1m": 273,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -270.0,
+   -26.0
+  ],
+  [
+   -268.0,
+   -23.0
+  ],
+  [
+   -264.0,
+   -20.0
+  ],
+  [
+   -261.0,
+   -44.0
+  ],
+  [
+   -259.0,
+   -22.0
+  ],
+  [
+   -257.0,
+   -18.0
+  ],
+  [
+   -254.0,
+   -23.0
+  ],
+  [
+   -252.0,
+   -19.0
+  ],
+  [
+   -249.0,
+   -44.0
+  ],
+  [
+   -247.0,
+   -41.0
+  ],
+  [
+   -245.0,
+   -42.0
+  ],
+  [
+   -245.0,
+   -20.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 21.49,
+ "dsm_max_in_footprint": 21.39,
+ "worst_cells": [
+  [
+   -259.0,
+   -26.0,
+   17.7,
+   18.19
+  ],
+  [
+   -258.0,
+   -34.0,
+   18.23,
+   17.78
+  ],
+  [
+   -252.0,
+   -27.0,
+   17.54,
+   17.97
+  ],
+  [
+   -259.0,
+   -34.0,
+   18.19,
+   17.78
+  ],
+  [
+   -262.0,
+   -32.0,
+   18.74,
+   18.55
+  ],
+  [
+   -261.0,
+   -26.0,
+   17.74,
+   17.87
+  ],
+  [
+   -260.0,
+   -34.0,
+   17.61,
+   17.72
+  ],
+  [
+   -255.0,
+   -29.0,
+   18.85,
+   18.95
+  ],
+  [
+   -257.0,
+   -34.0,
+   17.55,
+   17.65
+  ],
+  [
+   -256.0,
+   -29.0,
+   18.85,
+   18.75
+  ],
+  [
+   -255.0,
+   -30.0,
+   18.89,
+   18.98
+  ],
+  [
+   -259.0,
+   -33.0,
+   17.61,
+   17.7
+  ],
+  [
+   -260.0,
+   -26.0,
+   17.72,
+   17.81
+  ],
+  [
+   -260.0,
+   -33.0,
+   17.63,
+   17.7
+  ],
+  [
+   -253.0,
+   -30.0,
+   18.85,
+   18.78
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_417\\ref.json",
+ "iou_waiver": "lidar-only cells are all neighbours: the block's Starbucks part continues the roof south with no step (way/1306720931), Union Grill way/172662341 (OSM's outline overlaps it by 1.9 m), the Joseph Stern Building way/172661098, and street trees (src/_audit.json); 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5427 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_417",
+ "command": "verify"
+}

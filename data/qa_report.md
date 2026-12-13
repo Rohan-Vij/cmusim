@@ -196,6 +196,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Roselawn Houses (11 Roselawn Terrace) | way/27591583 | lidar | 8.5 | 8.5 |  | 1 |
 | Roselawn Houses (28 Roselawn Terrace) | way/27591593 | lidar | 10.0 | 10.0 |  | 1 |
 | Ruskin Hall | way/154400675 | osm_levels | 28.8 | 34.2 | -5.4 | 1 |
+| S Craig St building (Sushi Fuku) | way/172661493 | lidar | 14.7 | 14.7 | -5.1 | 1 |
 | S Craig St storefront (Caliban Book Shop) | way/324870284 | lidar | 4.8 | 4.8 |  | 1 |
 | S Craig St storefront (Rose Tea Cafe) | way/324870282 | lidar | 4.8 | 4.8 |  | 1 |
 | S Craig St storefronts (Ali Baba, Phantom of the Attic Games) | way/324870286 | lidar (steps) | 10.8 | 10.8 |  | 2 |
@@ -332,7 +333,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/166852448 | lidar | 12.0 | 12.0 |  | 1 |
 | — | way/172171273 | lidar (steps) | 20.5 | 20.5 |  | 2 |
 | — | way/172290635 | lidar | 17.2 | 17.2 |  | 1 |
-| — | way/172661493 | lidar | 14.7 | 14.7 | -5.1 | 1 |
 | — | way/173059419 | lidar | 11.0 | 11.0 |  | 1 |
 | — | way/240900036 | lidar | 11.0 | 11.0 | -7.8 | 1 |
 | — | way/27610994 | lidar | 21.4 | 21.4 |  | 1 |
@@ -852,7 +852,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **University Square**: way/167499007: osm_levels 32.0 m vs lidar 27.7 m (Δ +4.3)
 - **Pepper Space**: way/172658860: OSM building:levels gives 3.2 m but lidar shows 7.4 m (Δ -4.2); using lidar (levels likely counted from the uphill entrance)
 - **Joseph Stern Building**: way/172661098: OSM building:levels gives 9.6 m but lidar shows 15.4 m (Δ -5.8); using lidar (levels likely counted from the uphill entrance)
-- **way/172661493**: way/172661493: OSM building:levels gives 9.6 m but lidar shows 14.7 m (Δ -5.1); using lidar (levels likely counted from the uphill entrance)
+- **S Craig St building (Sushi Fuku)**: way/172661493: OSM building:levels gives 9.6 m but lidar shows 14.7 m (Δ -5.1); using lidar (levels likely counted from the uphill entrance)
 - **411 South Craig Street**: way/172662340: OSM building:levels gives 6.4 m but lidar shows 9.7 m (Δ -3.3); using lidar (levels likely counted from the uphill entrance)
 - **201 South Craig Street**: way/173057992: osm_levels 9.6 m vs lidar 12.4 m (Δ -2.8)
 - **Pittsburgh Athletic Association**: way/220387395: OSM building:levels gives 16.0 m but lidar shows 35.1 m (Δ -19.1); using lidar (levels likely counted from the uphill entrance)
@@ -1054,6 +1054,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Warwick Plaza: `models/warwick_plaza.glb` (hero `warwick_plaza`: {"iou": 0.6912, "roofMedian": 0.04, "tris": 4614, "calls": 8, "kb": 141, "iouWaiver": "lidar-only cells (621) are vegetation: Fifth Ave street trees N of the front and the hillside woods over the S wing and both ends; low-returns scan found no structure outside the ring"})
 - University Square: `models/university_square.glb` (hero `university_square`: {"iou": 0.8932, "roofMedian": 0.05, "tris": 40224, "calls": 7, "kb": 957.3, "iouWaiver": "All 491 lidar-only cells are vegetation outside the OSM outline (SW courtyard tree group to z 25, street and courtyard trees along Fifth Ave and N Neville St, the hedge and evergreen on the N Craig St side), checked against raw points (src/lidar_only.py, renders/review/audit.py); the one cell inside is DSM smear at the podium/arm gap edge. 0 model-only cells, roof median 0.05 m, p95 0.23 m."})
 - 203 S. Craig St.: `models/craig_203.glb` (hero `craig_203`: {"iou": 0.4701, "roofMedian": 0.136, "tris": 2434, "calls": 8, "kb": 92.5, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 203's outline (src/audit.py, src/_audit.json): 201 S. Craig way/173057992 (111 inside its outline + 3 just outside), 205 S. Craig way/172944549 (69 + 9), the big tree behind 205 (13); 0 model-only cells, roof median 0.136 m, p95 0.291 m"})
+- S Craig St building (Sushi Fuku): `models/craig_417.glb` (hero `craig_417`: {"iou": 0.5427, "roofMedian": 0.027, "tris": 4424, "calls": 12, "kb": 167.5, "iouWaiver": "lidar-only cells are all neighbours: the block's Starbucks part continues the roof south with no step (way/1306720931), Union Grill way/172662341 (OSM's outline overlaps it by 1.9 m), the Joseph Stern Building way/172661098, and street trees (src/_audit.json); 0 model-only cells"})
 - 411 South Craig Street: `models/craig_411.glb` (hero `craig_411`: {"iou": 0.46, "roofMedian": 0.068, "tris": 1415, "calls": 11, "kb": 75.6, "iouWaiver": "lidar-only cells are the attached neighbours 407 S Craig (N) and Union Grill (S) and the S Craig street trees; masked IoU 1.0, model-only cells 0 (src/_audit.json)"})
 - Union Grill: `models/craig_413.glb` (hero `craig_413`: {"iou": 0.4897, "roofMedian": 0.026, "tris": 1042, "calls": 9, "kb": 59, "iouWaiver": "lidar-only cells are the attached neighbours 411 S Craig (N) and the Forbes/Craig corner block (S), the Joseph Stern Building and Pepper Space behind it, and the S Craig street trees; masked IoU 1.0, model-only cells 0 (src/_audit.json)"})
 - 205 S. Craig St.: `models/craig_205.glb` (hero `craig_205`: {"iou": 0.4244, "roofMedian": 0.043, "tris": 3794, "calls": 15, "kb": 146.9, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 205's outline (src/audit.py, src/_audit.json): 207 S. Craig / Crepes Parisiennes way/173057615 (115), 203 S. Craig way/172658859 (89), the big rear tree crown, S. Craig utility poles, wires and street lamp (70); 0 model-only cells, roof median 0.043 m, p95 0.121 m"})

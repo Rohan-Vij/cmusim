@@ -1,0 +1,19 @@
+{
+ "lidar_only_outside_model_by_outline": {
+  "way/1306720931": 59,
+  "none": 79,
+  "way/172661098": 90,
+  "way/172662341": 118
+ },
+ "by_side": {
+  "S: Starbucks part of the block (v < -32.3)": 82,
+  "W: street (u < 0.55), trees / poles": 39,
+  "E: Joseph Stern Building (behind our rear wall)": 64,
+  "N: Union Grill / 411 (v > -16.79)": 161
+ },
+ "inside_osm_outline": 23,
+ "inside_osm_outline_by_side": {
+  "W: street (u < 0.55), trees / poles": 3,
+  "N: Union Grill / 411 (v > -16.79)": 20
+ }
+}

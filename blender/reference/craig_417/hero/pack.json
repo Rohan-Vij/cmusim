@@ -1,0 +1,100 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_417.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_417.glb",
+ "inputKb": 528.9,
+ "kb": 167.5,
+ "meshes": 8,
+ "primitives": 12,
+ "tris": 4424,
+ "materials": 12,
+ "materialNames": [
+  "MAT_CastStone",
+  "MAT_DoorOak",
+  "MAT_DoorRed",
+  "MAT_GlassDark",
+  "MAT_GlassLeaded",
+  "MAT_MetalDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneLight",
+  "MAT_StonePanelGrey",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 33,
+  "meshes": 33,
+  "primitives": 52,
+  "tris": 4424,
+  "materials": 12
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_417": {
+   "role": "collider",
+   "tris": 2952,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_417": {
+   "role": "shadow",
+   "tris": 256,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "SUSHI FUKU"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "BANK OF AMERICA"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "419"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 16,
+  "punched": 54
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4424,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 12,
+   "was": 12,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4424,
+   "was": 4424,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_417",
+   "value": 256,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_417",
+   "value": 2952,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
