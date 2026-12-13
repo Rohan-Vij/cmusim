@@ -1,0 +1,170 @@
+{
+ "cells_compared": 18,
+ "roof_residual_median_abs": 0.041,
+ "roof_residual_p95_abs": 0.062,
+ "roof_bias_median": -0.041,
+ "iou_lidar": 0.25,
+ "iou_osm": 0.9462,
+ "iou_lidar_tolerant": 0.373,
+ "cells_lidar_only_beyond_1m": 316,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -282.0,
+   124.0
+  ],
+  [
+   -277.0,
+   113.0
+  ],
+  [
+   -274.0,
+   111.0
+  ],
+  [
+   -272.0,
+   125.0
+  ],
+  [
+   -269.0,
+   113.0
+  ],
+  [
+   -267.0,
+   127.0
+  ],
+  [
+   -264.0,
+   124.0
+  ],
+  [
+   -261.0,
+   112.0
+  ],
+  [
+   -259.0,
+   126.0
+  ],
+  [
+   -256.0,
+   116.0
+  ],
+  [
+   -254.0,
+   124.0
+  ],
+  [
+   -252.0,
+   118.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 17.59,
+ "dsm_max_in_footprint": 20.58,
+ "worst_cells": [
+  [
+   -270.0,
+   119.0,
+   16.29,
+   16.35
+  ],
+  [
+   -271.0,
+   120.0,
+   16.33,
+   16.39
+  ],
+  [
+   -272.0,
+   120.0,
+   16.37,
+   16.43
+  ],
+  [
+   -269.0,
+   119.0,
+   16.24,
+   16.3
+  ],
+  [
+   -271.0,
+   118.0,
+   16.34,
+   16.39
+  ],
+  [
+   -269.0,
+   120.0,
+   16.24,
+   16.29
+  ],
+  [
+   -271.0,
+   119.0,
+   16.33,
+   16.38
+  ],
+  [
+   -270.0,
+   120.0,
+   16.28,
+   16.33
+  ],
+  [
+   -268.0,
+   119.0,
+   16.2,
+   16.24
+  ],
+  [
+   -273.0,
+   118.0,
+   16.34,
+   16.38
+  ],
+  [
+   -274.0,
+   118.0,
+   16.3,
+   16.34
+  ],
+  [
+   -273.0,
+   119.0,
+   16.34,
+   16.38
+  ],
+  [
+   -275.0,
+   118.0,
+   16.26,
+   16.3
+  ],
+  [
+   -268.0,
+   120.0,
+   16.2,
+   16.23
+  ],
+  [
+   -275.0,
+   119.0,
+   16.27,
+   16.3
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_207\\ref.json",
+ "iou_waiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 207's outline (src/audit.py, src/_audit.json): 205 S. Craig way/172944549, 209 S. Craig way/173057616, 4609 Winthrop St way/44156183, the S. Craig poles, wires, street lamp and street trees, and the big rear tree crown over the annex; 0 model-only cells, roof median 0.041 m, p95 0.062 m",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.373 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_207",
+ "command": "verify"
+}

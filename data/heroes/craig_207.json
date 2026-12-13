@@ -1,0 +1,50 @@
+{
+  "slug": "craig_207",
+  "osm": "way/173057615",
+  "name": "207 South Craig Street (Crepes Parisiennes)",
+  "model": "models/craig_207.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.5
+  },
+  "viewpoints": [
+    {
+      "name": "craig-st-head-on",
+      "x": -293.0,
+      "y": 117.4,
+      "heading": 85,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-sw-stoop",
+      "x": -281.5,
+      "y": 111.5,
+      "heading": 38,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-n-steps",
+      "x": -279.6,
+      "y": 124.0,
+      "heading": 163,
+      "pitch": 6,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.373,
+    "roofMedian": 0.041,
+    "tris": 3487,
+    "calls": 12,
+    "kb": 138,
+    "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 207's outline (src/audit.py, src/_audit.json): 205 S. Craig way/172944549, 209 S. Craig way/173057616, 4609 Winthrop St way/44156183, the S. Craig poles, wires, street lamp and street trees, and the big rear tree crown over the annex; 0 model-only cells, roof median 0.041 m, p95 0.062 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/173057615",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Not CMU. 207 S. Craig St, Crêpes Parisiennes: a two-storey red-brick row house with a slate mansard and gabled dormer, a dark-green six-leaf storefront, a pilastered green door surround with a spread eagle and a red awning strip, cream box cornice; rear shed block, tan-sided annex with a roof deck and two kitchen exhaust stacks. The stoop is shared with 209 S. Craig (procedural): both halves are modelled (207's steps down to the N with a black iron rail, 209's down to the S with a steel rail); the landing's street face is 0.6 m high behind the rail, so walk in up the N steps (sidewalk at world (-278.24, 119.38), then S, then E into the door at (-277.39, 116.65)). Rear door, rear window and AC unit positions are assumed. Integrate: data/signs.json entries for craig_207 SIGN_1 (white script 'Crêpes' over small-caps 'PARISIENNES', background ~#3a5464, light grey border, centred), SIGN_2 (menu board, white sans, centred), SIGN_3 ('207', small white or gold serif on the green pilaster; unstyled it is green on green)."
+}

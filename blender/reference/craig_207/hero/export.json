@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_207.raw.glb",
+ "objects": 29,
+ "triangles": 3517,
+ "materials": 12,
+ "proxies": {
+  "SHADOW_CRAIG_207": {
+   "name": "SHADOW_CRAIG_207",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 11,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 148,
+   "usedObjects": 11,
+   "boxedObjects": 0,
+   "tris": 148,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_207": {
+   "name": "COLLIDER_CRAIG_207",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 29,
+   "usedObjects": 29,
+   "boxedObjects": 0,
+   "parts": 334,
+   "reliefParts": 290,
+   "droppedFaces": 396,
+   "trisAfterRelief": 2656,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2656,
+   "tris": 2656,
+   "ok": true
+  }
+ },
+ "kb": 461.9,
+ "ok": true,
+ "slug": "craig_207",
+ "command": "export"
+}
