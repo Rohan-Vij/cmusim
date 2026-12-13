@@ -257,18 +257,61 @@ PC_RINGS = [(19.2, 9.4, 20.0), (22.6, 8.4, 19.0), (23.6, 6.6, 17.0), (24.6, 5.0,
 built.append(tiered("M_PalmCourt", -595.0, -363.3, PC_RINGS, BASE_V, GL, ch=3.0))
 # masonry entrance vestibule in front of the Palm Court (flat, DSM 18.06) and the link into the Welcome Center
 built.append(box("M_Vestibule", -585.7, -578.5, -370.5, -354.5, 17.9, BASE_V, "MAT_Limestone", "MAT_RoofMembrane"))
-# Welcome Center (2005): the glass dome stands on a terrace at 15.3 (a flat lidar ring of returns at z 15.3 starting
-# at r 6.7 all round; fitted rim centre (-570.9, -363.3), r 6.75). Under the terrace an opaque cream lower storey,
-# curved in plan (DSM edge r ~8.3, lawn 12.6-12.7 all round), holds the entrance facing the forecourt (+u).
+# Welcome Center (2005). 2024 lidar (re-checked for the entrance fix): the glass dome stands directly on the lawn /
+# terrace at 12.6-12.7. Its vertical glazed drum rises to the eave ring at 15.3 (returns at 15.3-15.4 only at
+# r 6.4-7.2, bare ground 12.6-12.7 from r 7.6 out all round), then the dome. The 15.3 "deck" of the first fix was this
+# eave ring, not a terrace. The lobby lies UNDER the terrace at the level of the sunken entry court NE of the dome
+# (court floor 8.40-8.50, class-1 returns), and its curved entrance facade faces that court (Street View Jun 2013:
+# cream walls, six segmental-arched glazed openings, a glazed entrance under a finned glass canopy on the axis).
 WC_C = (-570.9, -363.3)
-WC_RINGS = [(6.75, 15.3), (6.5, 16.6), (6.0, 17.7), (5.0, 18.5), (4.0, 19.1), (3.2, 19.5), (3.0, 20.4),
+WC_RINGS = [(7.0, 15.3), (6.5, 16.6), (6.0, 17.7), (5.0, 18.5), (4.0, 19.1), (3.2, 19.5), (3.0, 20.4),
             (2.0, 21.5), (1.2, 22.0), (0.4, 22.4)]
-built.append(dome("M_WelcomeDome", WC_C[0], WC_C[1], WC_RINGS, 15.0, GL, n=16, rot=0.0))
-# lower storey: 24-gon (a facet centred on +u for the entrance), apothem 7.7 (DSM - DEM drops below 1 m between
-# r 7.7 and 8.0 all round), flat terrace deck at 15.3
-WC_BASE_R = 7.7 / math.cos(math.pi / 24)
-built.append(dome("M_WelcomeBase", WC_C[0], WC_C[1], [(WC_BASE_R, 15.3)], BASE_V, "MAT_Limestone", n=24,
-                  rot=math.pi / 24))
+WC_DRUM_BASE = 12.4   # drum glazing starts just under the terrace grade (12.6-12.7)
+built.append(dome("M_WelcomeDome", WC_C[0], WC_C[1], WC_RINGS, WC_DRUM_BASE, GL, n=16, rot=0.0))
+
+# Lobby block under the terrace, behind the court facade: an annular sector about the court centre (world
+# (-155.35, -641.55), fitted to the lidar wall line: floor 8.45 inside r 9.5, terrace 12.6-12.9 outside), spanning
+# bearings 133 -> 323 deg through the dome axis (228 deg); the twin stairs take the rest of the rim. Inner face at the
+# glazing plane r 9.85 (piers, arches and the entrance stand in front of it in FACADE_WELCOME), outer face r 12.6, top
+# 12.72 (terrace grade). It hides the 1 m terrain step of the court patch (data/terrain_patches.json, edge r 11.0)
+# and is the shadow / collider wall of the court.
+CRT_C = (-155.35, -641.55)       # world x, y
+CRT_FLOOR, CRT_TOP = 8.45, 12.72
+CRT_B0, CRT_B1 = 133.0, 323.0    # compass bearings about CRT_C
+CRT_RIN, CRT_ROUT = 9.85, 12.6
+
+
+def court_uv(bearing, r):
+    """frame-P (u, v) of the point at compass bearing (deg) and radius r from the court centre"""
+    a = math.radians(bearing)
+    x, y = CRT_C[0] + r * math.sin(a), CRT_C[1] + r * math.cos(a)
+    return (x * CT + y * ST, -x * ST + y * CT)
+
+
+_nb = 24                          # 7.9 deg facets (chord sag 2 cm at r 9.85)
+_bs = [CRT_B0 + (CRT_B1 - CRT_B0) * k / _nb for k in range(_nb + 1)]
+_ring = [court_uv(b, CRT_ROUT) for b in reversed(_bs)] + [court_uv(b, CRT_RIN) for b in _bs]
+if sum(_ring[i][0] * _ring[(i + 1) % len(_ring)][1] - _ring[(i + 1) % len(_ring)][0] * _ring[i][1]
+       for i in range(len(_ring))) < 0:
+    _ring = _ring[::-1]
+def _drop_bottom(ob):
+    """remove the buried bottom cap of a loft (never seen; saves shadow / collider triangles)"""
+    zb = min(v.co.z for v in ob.data.vertices)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(v.co.z - zb) < 1e-4 for v in f.verts)], context="FACES_ONLY")
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
+
+
+built.append(_drop_bottom(loft("M_WelcomeLobby", [(CRT_TOP, _ring)], CRT_FLOOR - 0.6, "MAT_Limestone")))
+# parapet along the court edge (top 12.97: lidar 12.8-12.97 over the facade line), r 9.45-10.10
+_ringp = [court_uv(b, 10.10) for b in reversed(_bs)] + [court_uv(b, 9.45) for b in _bs]
+if sum(_ringp[i][0] * _ringp[(i + 1) % len(_ringp)][1] - _ringp[(i + 1) % len(_ringp)][0] * _ringp[i][1]
+       for i in range(len(_ringp))) < 0:
+    _ringp = _ringp[::-1]
+built.append(_drop_bottom(loft("M_WelcomeParapet", [(12.97, _ringp)], 12.40, "MAT_Limestone")))
 
 # rear range (behind the Palm Court): rear spine pieces along v (centre u -619.05, ridge 18.7), the central
 # cross house (RC, hipped, ridge 23.8 along u) and the SE rear cross wing R2 (along u, centre v -409.3)

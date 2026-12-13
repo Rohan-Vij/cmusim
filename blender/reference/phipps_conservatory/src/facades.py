@@ -602,28 +602,60 @@ box(roof_v, -581.6, -580.4, -364.0, -362.4, VTOP, VTOP + 0.5, MEMB, "ewnst")
 roof_v.obj("R_Vestibule", "ROOFS")
 
 # ================================================================== WELCOME CENTER (2005)
-# Review (Street View Jun 2013 + lidar): the glass dome stands on a terrace at 15.3 over an opaque cream lower storey,
-# curved in plan, with round-arched openings and a central glazed entrance under a flat canopy facing the forecourt
-# (+u, toward Schenley Drive), a railing round the terrace (twin stairs: see WC_STAIRS below). The massing builds the
-# lower storey (M_WelcomeBase, 24-gon, apothem 8.3, deck 15.3) and lifts the dome onto it.
-iron_w = MB()      # dome bars + railings (IRON_DETAIL, cm_collide 0)
-fac_w = MB()       # stairs (collide)
-ent_w = MB()       # entrance, arches, canopy (cm_collide 0)
-WCU, WCV = MS["WC_C"]
-WC_AP = 7.7        # lower storey apothem (facet k centred at 15 k deg), as massing.py
-WC_DECK = 15.3
+# Entrance fix (2026-12, 2024 lidar + Street View Jun 2013 + Google 3D): the glass dome stands on the lawn / terrace
+# (12.6-12.7) on a short vertical glazed drum (eave ring 15.3). The lobby is under the terrace at the level of the
+# sunken round entry court NE of the dome (floor 8.45). Its curved entrance facade closes the SW half of the court
+# (bearings 133-323 deg about the court centre, face r 9.55): cream walls, six segmental-arched openings with dark-
+# framed glazing (three lights and a transom at the springing, a raised stone archivolt), and on the dome axis
+# (bearing 228) a glazed entrance between two projecting piers - two single glass doors, a fixed centre light,
+# sidelights and a transom - under a glass canopy on radiating dark fins (lidar: canopy top 11.4-11.7, 2.4 m deep).
+# A cornice, the parapet (massing M_WelcomeParapet, top 12.97) and a dark picket railing finish the top. The twin
+# curved stairs from the court up to the terrace are landscape (data/landscape/phipps.json). The terrace-level door,
+# canopy and arches of the first fix (on a 15.3 "deck" that was really the dome's eave ring) are gone.
+iron_w = MB()      # dome bars (IRON_DETAIL, cm_collide 0)
+fac_w = MB()       # court facade wall skin: piers, spandrels, reveals, entrance piers (collides)
+ent_w = MB()       # glazing, mullions, archivolts, cornice, doors, canopy, railing, drum plinth (cm_collide 0)
 loft_iron(iron_w, "M_WelcomeDome", 1.4, 0, w=0.08, rib_w=0.14, rib_d=0.12, knee=0)
 
+court_uv = MS["court_uv"]
+CF = MS["CRT_FLOOR"]           # court floor 8.45
+WB0, WB1 = MS["CRT_B0"], MS["CRT_B1"]
+AX = 228.0                     # dome axis bearing from the court centre
+RF, RG, RM = 9.55, 9.80, 9.85  # wall face, glazing / door plane, massing face (lobby block)
+ZB, ZC = CF - 0.5, 12.40       # wall skin bottom (below the floor), cornice bottom
 
-def PP(a_deg, r, z):
-    a = math.radians(a_deg)
-    return (WCU + r * math.cos(a), WCV + r * math.sin(a), z)
+
+def CP(b, r, z):
+    u, v = court_uv(b, r)
+    return (u, v, z)
 
 
-def FP(a_deg, s_, d, z):
-    """point on the lower-storey facet centred at angle a_deg: lateral s_ (CCW positive), d out of the facet plane"""
-    a = math.radians(a_deg)
-    return (WCU + (WC_AP + d) * math.cos(a) - s_ * math.sin(a), WCV + (WC_AP + d) * math.sin(a) + s_ * math.cos(a), z)
+def _w2p(dx, dy):
+    return (dx * CT + dy * ST, -dx * ST + dy * CT, 0.0)
+
+
+def IN(b):
+    """toward the court centre (the facade's outward normal) at bearing b, frame P"""
+    a = math.radians(b)
+    return _w2p(-math.sin(a), -math.cos(a))
+
+
+def TG(b):
+    """along increasing bearing at b, frame P"""
+    a = math.radians(b)
+    return _w2p(math.cos(a), -math.sin(a))
+
+
+def BR(s):
+    """bearing of arc length s (measured on the wall face RF, positive = increasing bearing) from the axis"""
+    return AX + math.degrees(s / RF)
+
+
+def SP(s, r, z):
+    return CP(BR(s), r, z)
+
+
+UP, DOWN = (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)
 
 
 def face_to(mb, pts, m, want):
@@ -634,102 +666,169 @@ def face_to(mb, pts, m, want):
     mb.face(pts, m)
 
 
-g_ent = grade(WCU + WC_AP + 1.0, WCV)          # forecourt at the lower storey (DEM 12.7)
-# central glazed entrance (facet 0, axis-aligned in frame P) under a flat white canopy
-door_u(ent_w, WCV, WCU + WC_AP, +1, w=1.7, h=2.1, gz=g_ent)
-box(ent_w, WCU + WC_AP + 0.02, WCU + WC_AP + 0.9, WCV - 1.6, WCV + 1.6, g_ent + 2.32, g_ent + 2.46, IRON)
-# round-arched openings on the flanking facets (+-15, +-30 deg): dark recessed panel, limestone archivolt and sill
-for a_ in (-30.0, -15.0, 15.0, 30.0):
-    out = (math.cos(math.radians(a_)), math.sin(math.radians(a_)), 0.0)
-    sill, spring, rad = g_ent + 0.35, g_ent + 1.75, 0.6
-    outline = [(-rad, sill), (-rad, spring)] + [(-rad * math.cos(math.pi * t / 6), spring + rad * math.sin(math.pi * t / 6))
-                                                 for t in range(1, 6)] + [(rad, spring), (rad, sill)]
-    panel = [FP(a_, s_, 0.02, z) for s_, z in [(rad, sill)] + outline[:-1]]
-    face_to(ent_w, panel, DARK, out)
-    # archivolt: a continuous band 0.16 wide, 6 cm proud, with its inner reveal and outer edge
-    dirs = [(-1.0, 0.0), (-1.0, 0.0)] + [(-math.cos(math.pi * t / 6), math.sin(math.pi * t / 6)) for t in range(1, 6)]         + [(1.0, 0.0), (1.0, 0.0)]
-    BW, BD = 0.16, 0.06
-    for i in range(len(outline) - 1):
-        (s0, z0), (s1, z1) = outline[i], outline[i + 1]
-        (d0s, d0z), (d1s, d1z) = dirs[i], dirs[i + 1]
-        i0, i1 = FP(a_, s0, BD, z0), FP(a_, s1, BD, z1)
-        o0, o1 = FP(a_, s0 + d0s * BW, BD, z0 + d0z * BW), FP(a_, s1 + d1s * BW, BD, z1 + d1z * BW)
-        face_to(ent_w, [i0, i1, o1, o0], LIME, out)
-        face_to(ent_w, [FP(a_, s0, 0.0, z0), FP(a_, s1, 0.0, z1), i1, i0], LIME,
-                (-(d0s + d1s) * math.cos(math.radians(a_ + 90)), -(d0s + d1s) * math.sin(math.radians(a_ + 90)),
-                 -(d0z + d1z)))
-        face_to(ent_w, [o0, o1, FP(a_, s1 + d1s * BW, 0.0, z1 + d1z * BW), FP(a_, s0 + d0s * BW, 0.0, z0 + d0z * BW)],
-                LIME, ((d0s + d1s) * math.cos(math.radians(a_ + 90)), (d0s + d1s) * math.sin(math.radians(a_ + 90)),
-                       d0z + d1z))
-    bar(ent_w, None, [FP(a_, -rad - 0.15, 0.0, sill - 0.04), FP(a_, rad + 0.15, 0.0, sill - 0.04)], [out, out], 0.12,
-        LIME, off=0.0, depth=0.10)
+def strips(s0, s1, step):
+    n = max(1, math.ceil((s1 - s0) / step - 1e-9))
+    return [(s0 + (s1 - s0) * k / n, s0 + (s1 - s0) * (k + 1) / n) for k in range(n)]
 
-# twin curved stairs up to the terrace (review defect 1): NOT built. The 1 m DSM shows bare ground (DSM - DEM
-# 0.0-0.3) at r 8-10 all round the front half, so no flight rising to the 15.3 deck stands outside the lower storey;
-# a trial build (r 8.2-9.6, 25 -> 75 deg) added 12 model-only cells. The curved stairs seen in Street View are
-# probably the grade-level flights from the side lawns (12.6) down into the forecourt (DEM 12.5 -> 11.2 at
-# v -352 / -373), which are landscape, not hero. WC_STAIRS = True rebuilds the trial flights.
-WC_STAIRS = False
-ST_A0, ST_A1, ST_RIN, ST_ROUT, ST_N = 25.0, 75.0, WC_AP - 0.1, WC_AP + 1.2, 16
-for sg in ((+1, -1) if WC_STAIRS else ()):
-    g0 = grade(*PP(sg * ST_A0, 9.0, 0)[:2])
-    rise = (WC_DECK - g0) / ST_N
-    zb = g0 - 0.4
-    angs = [sg * (ST_A0 + (ST_A1 - ST_A0) * k / ST_N) for k in range(ST_N + 1)]
-    for k in range(ST_N):
-        a0, a1 = angs[k], angs[k + 1]
-        zt = g0 + rise * (k + 1)
-        zp = zb if k == 0 else g0 + rise * k
-        face_to(fac_w, [PP(a0, ST_RIN, zt), PP(a0, ST_ROUT, zt), PP(a1, ST_ROUT, zt), PP(a1, ST_RIN, zt)], LIME,
-                (0, 0, 1))
-        ta = math.radians(a0)
-        down = (sg * math.sin(ta), -sg * math.cos(ta), 0.0)      # toward the foot of the stair
-        face_to(fac_w, [PP(a0, ST_RIN, zp), PP(a0, ST_ROUT, zp), PP(a0, ST_ROUT, zt), PP(a0, ST_RIN, zt)], LIME, down)
-        am = math.radians((a0 + a1) / 2)
-        face_to(fac_w, [PP(a0, ST_ROUT, zb), PP(a1, ST_ROUT, zb), PP(a1, ST_ROUT, zt), PP(a0, ST_ROUT, zt)], LIME,
-                (math.cos(am), math.sin(am), 0.0))
-    ta = math.radians(angs[-1])
-    face_to(fac_w, [PP(angs[-1], ST_RIN, zb), PP(angs[-1], ST_ROUT, zb), PP(angs[-1], ST_ROUT, WC_DECK),
-                    PP(angs[-1], ST_RIN, WC_DECK)], LIME, (-sg * math.sin(ta), sg * math.cos(ta), 0.0))
-    # stair railing on the outer edge: posts every 4 steps, a sloped top rail
-    rail, rn = [], []
-    for k in range(0, ST_N + 1, 2):
-        kk = min(k, ST_N - 1)
-        a_ = angs[k]
-        rail.append(PP(a_, ST_ROUT - 0.08, g0 + rise * (kk + 1) + 0.95))
-        rn.append((math.cos(math.radians(a_)), math.sin(math.radians(a_)), 0.0))
-    bar(iron_w, None, rail, rn, 0.06, IRON, off=0.0, depth=0.05)
-    for k in range(0, ST_N + 1, 4):
-        kk = min(k, ST_N - 1)
-        a_ = angs[k]
-        z0 = g0 + rise * (kk + 1)
-        nrm_ = (math.cos(math.radians(a_)), math.sin(math.radians(a_)), 0.0)
-        bar(iron_w, None, [PP(a_, ST_ROUT - 0.08, z0), PP(a_, ST_ROUT - 0.08, z0 + 0.95)], [nrm_, nrm_], 0.05, IRON,
-            off=0.0, depth=0.05)
 
-# terrace railing along the deck edge (inside the facets), open where the stairs land and behind the vestibule
-R_RAIL = (WC_AP - 0.15) / math.cos(math.pi / 24)
-for lo, hi in (((-150.0, -82.5), (-67.5, 67.5), (82.5, 150.0)) if WC_STAIRS else ((-150.0, 150.0),)):
-    angs = []
-    a_ = lo
-    while a_ <= hi + 1e-6:
-        angs.append(a_)
-        a_ += 7.5
-    angs = [a for a in angs if abs(((a - 7.5) / 15.0) - round((a - 7.5) / 15.0)) < 1e-6 or a in (lo, hi)]
-    for zr, w_, d_ in ((1.0, 0.06, 0.05), (0.5, 0.04, 0.03)):
-        pts = []
-        for a in angs:
-            # on the facet line: radius between vertices follows the polygon
-            fk = round(a / 15.0)
-            r_ = (WC_AP - 0.15) / math.cos(math.radians(a - 15.0 * fk))
-            pts.append(PP(a, r_, WC_DECK + zr))
-        nrms = [(math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0) for a in angs]
-        bar(iron_w, None, pts, nrms, w_, IRON, off=0.0, depth=d_)
-    for a in angs:
-        fk = round(a / 15.0)
-        r_ = (WC_AP - 0.15) / math.cos(math.radians(a - 15.0 * fk))
-        nrm_ = (math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0)
-        bar(iron_w, None, [PP(a, r_, WC_DECK), PP(a, r_, WC_DECK + 1.0)], [nrm_, nrm_], 0.05, IRON, off=0.0, depth=0.05)
+def rbox(mb, s0, s1, r0, r1, z0, z1, m, faces="fbltrd", step=1.0):
+    """curved box between arc lengths s0..s1, radii r0 (court side) .. r1, heights z0..z1;
+    faces: f front (r0) b back (r1) l (s0 end) r (s1 end) t top d bottom"""
+    for a, b in strips(s0, s1, step):
+        bm_ = BR((a + b) / 2)
+        if "f" in faces:
+            face_to(mb, [SP(a, r0, z0), SP(b, r0, z0), SP(b, r0, z1), SP(a, r0, z1)], m, IN(bm_))
+        if "b" in faces:
+            face_to(mb, [SP(a, r1, z0), SP(b, r1, z0), SP(b, r1, z1), SP(a, r1, z1)], m, tuple(-c for c in IN(bm_)))
+        if "t" in faces:
+            face_to(mb, [SP(a, r0, z1), SP(b, r0, z1), SP(b, r1, z1), SP(a, r1, z1)], m, UP)
+        if "d" in faces:
+            face_to(mb, [SP(a, r0, z0), SP(b, r0, z0), SP(b, r1, z0), SP(a, r1, z0)], m, DOWN)
+    if "l" in faces:
+        face_to(mb, [SP(s0, r0, z0), SP(s0, r1, z0), SP(s0, r1, z1), SP(s0, r0, z1)], m,
+                tuple(-c for c in TG(BR(s0))))
+    if "r" in faces:
+        face_to(mb, [SP(s1, r0, z0), SP(s1, r1, z0), SP(s1, r1, z1), SP(s1, r0, z1)], m, TG(BR(s1)))
+
+
+S0 = math.radians(WB0 - AX) * RF      # -15.83
+S1 = math.radians(WB1 - AX) * RF      # +15.83
+# bays (arc lengths on RF): entrance opening |s| < 1.8 between piers 0.9 wide, then three arches each side
+# (2.7 m openings, 1.0 m piers), plain wall from |s| 12.8 to the stair heads
+ENT_HW, ENT_PIER, ENT_TOP = 1.8, 0.9, CF + 2.95
+AR_HW, AR_SILL, AR_SPRING, AR_RISE = 1.35, CF + 0.30, CF + 2.60, 0.60
+AR_C = [sg * (ENT_HW + ENT_PIER + AR_HW + k * (2 * AR_HW + 1.0)) for sg in (-1, 1) for k in range(3)]
+edge = ENT_HW + ENT_PIER
+solid = []
+cuts = sorted([(c - AR_HW, c + AR_HW) for c in AR_C] + [(-edge, edge)])
+prev = S0
+for a, b in cuts:
+    if a > prev + 1e-6:
+        solid.append((prev, a))
+    prev = b
+solid.append((prev, S1))
+# plain wall and piers between the arches, full height
+for a, b in solid:
+    rbox(fac_w, a, b, RF, RM, ZB, ZC, LIME, faces="f", step=1.0)
+rbox(fac_w, S0, S1, RF, RM, ZB, ZC, LIME, faces="lr", step=99)
+
+# arches: segmental head (span 2.7, rise 0.6), dark-framed glazing in three lights with a transom at the springing
+RHO = (AR_HW ** 2 + AR_RISE ** 2) / (2 * AR_RISE)
+ZCC = AR_SPRING + AR_RISE - RHO
+PHI = math.asin(AR_HW / RHO)
+NA = 8
+BW, BD = 0.22, 0.05            # archivolt band width, projection
+for c in AR_C:
+    th = [-PHI + 2 * PHI * i / NA for i in range(NA + 1)]
+    arc = [(c + RHO * math.sin(t), ZCC + RHO * math.cos(t)) for t in th]
+    # spandrel wall above the head, wall under the sill
+    for (s_a, z_a), (s_b, z_b) in zip(arc, arc[1:]):
+        face_to(fac_w, [SP(s_a, RF, z_a), SP(s_b, RF, z_b), SP(s_b, RF, ZC), SP(s_a, RF, ZC)], LIME, IN(BR((s_a + s_b) / 2)))
+    rbox(fac_w, c - AR_HW, c + AR_HW, RF, RM, ZB, AR_SILL, LIME, faces="f", step=1.0)
+    # reveals: jambs, sill, soffit
+    for sg in (-1, 1):
+        s_ = c + sg * AR_HW
+        want = TG(BR(s_)) if sg < 0 else tuple(-x for x in TG(BR(s_)))
+        face_to(fac_w, [SP(s_, RF, AR_SILL), SP(s_, RG, AR_SILL), SP(s_, RG, AR_SPRING), SP(s_, RF, AR_SPRING)], LIME, want)
+    rbox(fac_w, c - AR_HW, c + AR_HW, RF, RG, AR_SILL - 0.1, AR_SILL, LIME, faces="t", step=1.0)
+    for (s_a, z_a), (s_b, z_b), t_a, t_b in zip(arc, arc[1:], th, th[1:]):
+        tm = (t_a + t_b) / 2
+        tg = TG(BR((s_a + s_b) / 2))
+        want = (-tg[0] * math.sin(tm), -tg[1] * math.sin(tm), -math.cos(tm))
+        face_to(fac_w, [SP(s_a, RF, z_a), SP(s_b, RF, z_b), SP(s_b, RG, z_b), SP(s_a, RG, z_a)], LIME, want)
+    # glazing in vertical strips (planar on the curve)
+    for (s_a, z_a), (s_b, z_b) in zip(arc, arc[1:]):
+        face_to(ent_w, [SP(s_a, RG, AR_SILL), SP(s_b, RG, AR_SILL), SP(s_b, RG, z_b), SP(s_a, RG, z_a)], VGL,
+                IN(BR((s_a + s_b) / 2)))
+    # dark frame: jambs, bottom rail, transom, two mullions (6 cm proud of the glass)
+
+    def head_z(s_):
+        return ZCC + math.sqrt(max(RHO ** 2 - (s_ - c) ** 2, 0.0))
+    for s_ in (c - AR_HW + 0.04, c - AR_HW / 3, c + AR_HW / 3, c + AR_HW - 0.04):
+        rbox(ent_w, s_ - 0.04, s_ + 0.04, RG - 0.06, RG, AR_SILL, head_z(s_) - 0.02, DARK, faces="flr", step=9)
+    rbox(ent_w, c - AR_HW, c + AR_HW, RG - 0.06, RG, AR_SILL, AR_SILL + 0.10, DARK, faces="ft", step=1.0)
+    rbox(ent_w, c - AR_HW, c + AR_HW, RG - 0.06, RG, AR_SPRING - 0.04, AR_SPRING + 0.04, DARK, faces="ftd", step=1.0)
+    # raised stone archivolt round the head
+    inner = arc
+    outer = [(c + (RHO + BW) * math.sin(t), ZCC + (RHO + BW) * math.cos(t)) for t in th]
+    for i in range(NA):
+        (si0, zi0), (si1, zi1) = inner[i], inner[i + 1]
+        (so0, zo0), (so1, zo1) = outer[i], outer[i + 1]
+        bm_ = BR((si0 + si1) / 2)
+        face_to(ent_w, [SP(si0, RF - BD, zi0), SP(si1, RF - BD, zi1), SP(so1, RF - BD, zo1), SP(so0, RF - BD, zo0)], LIME, IN(bm_))
+        tm = (th[i] + th[i + 1]) / 2
+        tg = TG(bm_)
+        out = (tg[0] * math.sin(tm), tg[1] * math.sin(tm), math.cos(tm))
+        face_to(ent_w, [SP(so0, RF, zo0), SP(so1, RF, zo1), SP(so1, RF - BD, zo1), SP(so0, RF - BD, zo0)], LIME, out)
+    # impost blocks at the springing
+    for sg in (-1, 1):
+        s_ = c + sg * (AR_HW + 0.12)
+        rbox(ent_w, s_ - 0.17, s_ + 0.17, RF - BD, RF, AR_SPRING - 0.16, AR_SPRING, LIME, faces="ftdlr", step=9)
+
+# entrance: projecting piers, lintel wall, reveals, glazed doors, canopy on radiating fins
+for sg in (-1, 1):
+    a, b = sorted((sg * ENT_HW, sg * edge))
+    rbox(fac_w, a, b, RF - 0.15, RF, ZB, ZC, LIME, faces="flr", step=9)
+rbox(fac_w, -ENT_HW, ENT_HW, RF, RM, ENT_TOP, ZC, LIME, faces="f", step=1.0)
+for sg in (-1, 1):
+    s_ = sg * ENT_HW
+    want = TG(BR(s_)) if sg < 0 else tuple(-x for x in TG(BR(s_)))
+    face_to(fac_w, [SP(s_, RF, CF), SP(s_, RG + 0.03, CF), SP(s_, RG + 0.03, ENT_TOP), SP(s_, RF, ENT_TOP)], LIME, want)
+rbox(fac_w, -ENT_HW, ENT_HW, RF, RG + 0.03, CF, ENT_TOP, LIME, faces="d", step=1.0)
+RD = RG + 0.03                 # dark door frame / backing plane, 2 cm in front of the massing face
+rbox(ent_w, -ENT_HW, ENT_HW, RD, RD + 0.01, CF, ENT_TOP, DARK, faces="f", step=1.0)
+for a, b in ((-1.74, -1.50), (-1.42, -0.58), (-0.50, 0.50), (0.58, 1.42), (1.50, 1.74)):
+    rbox(ent_w, a, b, RD - 0.03, RD, CF + 0.06, CF + 2.30, VGL, faces="f", step=9)
+for a, b in ((-1.74, -0.58), (-0.50, 0.50), (0.58, 1.74)):
+    rbox(ent_w, a, b, RD - 0.03, RD, CF + 2.40, ENT_TOP - 0.06, VGL, faces="f", step=9)
+for s_ in (-0.66, 0.66):          # vertical pull handles on the two doors
+    rbox(ent_w, s_ - 0.02, s_ + 0.02, RD - 0.10, RD - 0.03, CF + 0.85, CF + 1.95, DARK, faces="flr", step=9)
+CAN_R0, CAN_R1, CAN_Z = 7.0, RF - 0.15, 11.58
+CAN_HB = 13.8                       # canopy half-width in degrees about the axis (2.3 m at the wall)
+for k in range(6):
+    b0, b1 = AX - CAN_HB + 2 * CAN_HB * k / 6, AX - CAN_HB + 2 * CAN_HB * (k + 1) / 6
+    face_to(ent_w, [CP(b0, CAN_R0, CAN_Z), CP(b1, CAN_R0, CAN_Z), CP(b1, CAN_R1, CAN_Z), CP(b0, CAN_R1, CAN_Z)], VGL, UP)
+    face_to(ent_w, [CP(b0, CAN_R0, CAN_Z - 0.03), CP(b1, CAN_R0, CAN_Z - 0.03), CP(b1, CAN_R1, CAN_Z - 0.03),
+                    CP(b0, CAN_R1, CAN_Z - 0.03)], VGL, DOWN)
+    # front edge beam
+    face_to(ent_w, [CP(b0, CAN_R0, CAN_Z - 0.22), CP(b1, CAN_R0, CAN_Z - 0.22), CP(b1, CAN_R0, CAN_Z + 0.02),
+                    CP(b0, CAN_R0, CAN_Z + 0.02)], DARK, IN((b0 + b1) / 2))
+    face_to(ent_w, [CP(b0, CAN_R0, CAN_Z - 0.22), CP(b1, CAN_R0, CAN_Z - 0.22), CP(b1, CAN_R0 + 0.1, CAN_Z - 0.22),
+                    CP(b0, CAN_R0 + 0.1, CAN_Z - 0.22)], DARK, DOWN)
+for k in range(7):                  # radiating fins (they point at the court centre)
+    b_ = AX - CAN_HB + 2 * CAN_HB * k / 6
+    for sg in (-1, 1):
+        dw = math.degrees(0.035 / ((CAN_R0 + CAN_R1) / 2))
+        bb = b_ + sg * dw
+        face_to(ent_w, [CP(bb, CAN_R0, CAN_Z - 0.30), CP(bb, CAN_R1, CAN_Z - 0.30), CP(bb, CAN_R1, CAN_Z - 0.03),
+                        CP(bb, CAN_R0, CAN_Z - 0.03)], DARK, TG(b_) if sg > 0 else tuple(-x for x in TG(b_)))
+    dw = math.degrees(0.035 / ((CAN_R0 + CAN_R1) / 2))
+    face_to(ent_w, [CP(b_ - dw, CAN_R0, CAN_Z - 0.30), CP(b_ + dw, CAN_R0, CAN_Z - 0.30), CP(b_ + dw, CAN_R1, CAN_Z - 0.30),
+                    CP(b_ - dw, CAN_R1, CAN_Z - 0.30)], DARK, DOWN)
+
+# cornice under the parapet, dark picket railing on the parapet
+rbox(ent_w, S0, S1, RF - 0.22, RF, ZC, ZC + 0.22, LIME, faces="ftdlr", step=1.4)
+RR = 9.78
+RT = MS["CRT_TOP"] + 0.25          # parapet top 12.97
+rbox(ent_w, S0, S1, RR - 0.03, RR + 0.03, RT + 0.95, RT + 1.0, DARK, faces="fbt", step=1.4)
+rbox(ent_w, S0, S1, RR - 0.02, RR + 0.02, RT + 0.08, RT + 0.12, DARK, faces="fbt", step=1.4)
+npk = round((S1 - S0) / 0.4)
+for k in range(npk + 1):
+    s_ = S0 + (S1 - S0) * k / npk
+    w_ = 0.025 if k % 4 else 0.045      # a heavier post every 1.6 m
+    rbox(ent_w, s_ - w_, s_ + w_, RR - w_, RR + w_, RT, RT + 0.95, DARK, faces="fb", step=9)
+
+# low stone plinth round the foot of the dome drum (terrace grade 12.6-12.7)
+_wc = REC["M_WelcomeDome"][1][0][1]
+_cu = sum(p[0] for p in _wc) / len(_wc)
+_cv = sum(p[1] for p in _wc) / len(_wc)
+_pl = [(_cu + (p[0] - _cu) * 1.025, _cv + (p[1] - _cv) * 1.025) for p in _wc]
+for i in range(len(_wc)):
+    j = (i + 1) % len(_wc)
+    out = norm((_pl[j][1] - _pl[i][1], -(_pl[j][0] - _pl[i][0]), 0.0))
+    face_to(ent_w, [(*_pl[i], 12.3), (*_pl[j], 12.3), (*_pl[j], 12.95), (*_pl[i], 12.95)], LIME, out)
+    face_to(ent_w, [(*_wc[i], 12.95), (*_wc[j], 12.95), (*_pl[j], 12.95), (*_pl[i], 12.95)], LIME, UP)
+
 iron_w.obj("I_WelcomeDome", "IRON_DETAIL", {"cm_collide": 0})
 fac_w.obj("F_WelcomeCenter", "FACADE_WELCOME")
 ent_w.obj("F_WelcomeEntrance", "FACADE_WELCOME", {"cm_collide": 0})

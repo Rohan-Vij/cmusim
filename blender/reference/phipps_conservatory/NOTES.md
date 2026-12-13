@@ -178,3 +178,35 @@ Uncertain / for the review:
 - Street View comparison was not possible this pass (tab group closed by another lane); the renders in
   `renders/facades/` (front, nw, nw_eevee, se, sw_tfc, dome_close, aerial) were checked against the massing lane's
   oblique notes only.
+
+## Entrance fix (2026-12-12): the lobby facade on the sunken court
+The first review fix put the dome on a 15.3 "terrace" over a 24-gon limestone storey with the doors at lawn grade
+(12.7). Re-checked against the 2024 LAZ (USGS 3DEP, class-split points), Street View (Jun 2013, in the court) and
+Google 3D:
+- The returns at 15.3-15.4 lie only at r 6.4-7.2 about the dome: that is the dome's eave ring. Bare ground (12.6-12.7)
+  starts at r 7.6 all round. The dome stands **on the lawn / terrace** on a short vertical glazed drum: `M_WelcomeDome`
+  ring 0 is now r 7.0 at 15.3 with the drum from 12.4 (just under grade), plus a low stone plinth (`F_WelcomeEntrance`).
+- The **lobby is under the terrace**. It opens onto the round sunken entry court NE of the dome: floor 8.40-8.50 (class-1
+  returns, so the DEM is interpolated over it), centre (-155.35, -641.55), wall face r 9.55 (circle fit of the
+  8.45 -> 12.7 step), parapet top 12.8-12.97, canopy returns 11.4-11.7 on the axis (bearing 228, toward the dome).
+  Street View: a curved cream facade with six segmental-arched glazed openings (three a side), dark bronze frames with
+  three lights and a transom at the springing, raised stone archivolts; on the axis a glazed entrance between two
+  projecting stone piers (two single glass doors with pull handles, a fixed centre light, sidelights and a transom)
+  under a frosted-glass canopy on radiating dark fins; a cornice, the parapet and a dark picket railing on top.
+- Massing: `M_WelcomeLobby` (annular sector r 9.85-12.6, bearings 133-323 deg, 7.85-12.72, bottom cap removed) and
+  `M_WelcomeParapet` (r 9.45-10.10, 12.40-12.97). The old `M_WelcomeBase`, the 12.7 door, its canopy and arches and the
+  15.3 deck railing are gone.
+- Facade (`src/facades.py`, WELCOME CENTER section): `F_WelcomeCenter` (collides) = the wall skin at r 9.55 with the
+  arched and entrance openings, reveals to the glazing plane r 9.80, the entrance piers (r 9.40); `F_WelcomeEntrance`
+  (cm_collide 0) = glazing (MAT_ConservatoryVaultGlass), frames / mullions / fins / railing (MAT_MullionDark),
+  archivolts, imposts and cornice (MAT_Limestone), the canopy (r 7.0-9.40, top 11.58, bearings 228 +- 13.8).
+  Door sill = court floor 8.45; the doors stand 2 cm in front of the lobby block, so the player stops at the glass.
+- The twin curved stairs, the outer court walls, the aisle bands and the cafe tables are landscape
+  (data/landscape/phipps.json); the floor is held by terrain patches phipps_welcome_court (8.45, r 11.2) and
+  phipps_welcome_court_mouth (4.6 % rise toward the NE mouth) in data/terrain_patches.json.
+- Budgets: 57,196 visual tris, 8 materials / 8 meshes, SHADOW 2,538 / 3,000, COLLIDER 15,783 / 16,000 (walk zone 12,338
+  exact, upper 3,445 decimated; the upper part was 4,338 before). Lidar check unchanged: roof median 0.09, p95 0.41,
+  IoU 0.864 (waived, trees), model-only cells 4 (exhibit hall E edge).
+- Uncertain: the exact number of door leaves behind the glare (two single doors read), arch count beyond the third
+  bay hidden by umbrellas (three a side assumed, symmetric), railing picket spacing (0.4 m modelled; the real pickets
+  are closer), whether the dome has doors onto the terrace (none modelled).

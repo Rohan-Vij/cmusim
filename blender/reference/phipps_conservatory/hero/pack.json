@@ -1,11 +1,11 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\phipps_conservatory.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\phipps_conservatory.glb",
- "inputKb": 5041.4,
- "kb": 1466.5,
+ "inputKb": 5191.8,
+ "kb": 1504.6,
  "meshes": 8,
  "primitives": 8,
- "tris": 55192,
+ "tris": 57196,
  "materials": 8,
  "materialNames": [
   "MAT_ConservatoryVaultGlass",
@@ -18,21 +18,21 @@
   "MAT_WhiteMetal"
  ],
  "input_": {
-  "nodes": 40,
-  "meshes": 40,
-  "primitives": 52,
-  "tris": 55192,
+  "nodes": 42,
+  "meshes": 42,
+  "primitives": 53,
+  "tris": 57196,
   "materials": 8
  },
  "proxies": {
   "COLLIDER_PHIPPS_CONSERVATORY": {
    "role": "collider",
-   "tris": 15510,
+   "tris": 15783,
    "primitives": 1
   },
   "SHADOW_PHIPPS_CONSERVATORY": {
    "role": "shadow",
-   "tris": 2334,
+   "tris": 2538,
    "primitives": 1
   }
  },
@@ -40,7 +40,7 @@
  "glassId": {
   "prims": 3,
   "open": 1347,
-  "punched": 1329
+  "punched": 1461
  },
  "budgets": {
   "meshes": {
@@ -49,7 +49,7 @@
    "ok": true
   },
   "tris": {
-   "value": 55192,
+   "value": 57196,
    "max": 60000,
    "ok": true
   },
@@ -59,19 +59,19 @@
    "ok": true
   },
   "trisUnchanged": {
-   "value": 55192,
-   "was": 55192,
+   "value": 57196,
+   "was": 57196,
    "ok": true
   },
   "shadow": {
    "name": "SHADOW_PHIPPS_CONSERVATORY",
-   "value": 2334,
+   "value": 2538,
    "max": 3000,
    "ok": true
   },
   "collider": {
    "name": "COLLIDER_PHIPPS_CONSERVATORY",
-   "value": 15510,
+   "value": 15783,
    "max": 16000,
    "ok": true
   }

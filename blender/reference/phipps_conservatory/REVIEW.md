@@ -229,3 +229,11 @@ Sash bars on the Victorian wings, tiers and low parts went from 0.8 to 0.9 m to 
 - 8 materials and 8 meshes after pack; glass naming ok.
 - Pack: 1,466.5 kB, 8 primitives, 1,347 open and 1,329 punched glazing tris, `"ok": true`.
 - Every mesh has box-projected UVs (1 unit = 1 m).
+
+## Entrance fix (2026-12-12)
+User report: in the sim the court floor (9.0) faced a blank grey wall with the Welcome Center doors 3.5 m above it.
+Cause: defect 1 above was misread. The flat 15.3 ring is the dome's eave, not a terrace; the dome stands on the lawn
+(12.6-12.7) and the lobby is under the terrace, entered from the sunken court at 8.45. Fixed in `src/massing.py` /
+`src/facades.py` (see NOTES.md "Entrance fix"): dome drum from grade, `M_WelcomeBase` and the 12.7 entrance removed,
+new lobby block, parapet and arcaded court facade with the entrance at court level. The court floor, twin stairs and
+outer walls were rebuilt at the lidar levels in data/landscape/phipps.json and data/terrain_patches.json.

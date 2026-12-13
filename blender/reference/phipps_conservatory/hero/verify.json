@@ -3,9 +3,9 @@
  "roof_residual_median_abs": 0.09,
  "roof_residual_p95_abs": 0.41,
  "roof_bias_median": -0.017,
- "iou_lidar": 0.7883,
- "iou_osm": 0.9312,
- "iou_lidar_tolerant": 0.8644,
+ "iou_lidar": 0.7875,
+ "iou_osm": 0.9302,
+ "iou_lidar_tolerant": 0.8643,
  "cells_lidar_only_beyond_1m": 1690,
  "cells_model_only_beyond_1m": 4,
  "lidar_only_sample_xy": [
@@ -179,7 +179,7 @@
  "iou_waiver": "trees outside the outline; ~10 lidar-only cells inside, building-only IoU ~0.998",
  "gate_missed": [],
  "targets_missed": [
-  "iou_lidar_tolerant 0.8644 (>= 0.97)",
+  "iou_lidar_tolerant 0.8643 (>= 0.97)",
   "cells_model_only_beyond_1m 4 (<= 0)"
  ],
  "ok": true,
