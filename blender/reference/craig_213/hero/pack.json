@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_213.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_213.glb",
+ "inputKb": 421.2,
+ "kb": 129.3,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 3390,
+ "materials": 13,
+ "materialNames": [
+  "MAT_AwningRed",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_MullionSilver",
+  "MAT_PaintNavy",
+  "MAT_RoofMembraneDark",
+  "MAT_SignNavy",
+  "MAT_Slate",
+  "MAT_TrimDark",
+  "MAT_TrimWhite",
+  "MAT_WoodDeck",
+  "MAT_WoodSidingBrown"
+ ],
+ "input_": {
+  "nodes": 32,
+  "meshes": 32,
+  "primitives": 74,
+  "tris": 3390,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_213": {
+   "role": "collider",
+   "tris": 2070,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_213": {
+   "role": "shadow",
+   "tris": 224,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "(nameplate by the door: three stacked blue-grey bars with gold rims and a small crest; three lines, not legible in Street View)"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 44,
+   "text": "(oval hanging sign on an iron arm: pale periwinkle face, gold rim, red lettering; the centre word is probably DENTIST but unconfirmed, the other lines are not legible in Street View)"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 46
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3390,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3390,
+   "was": 3390,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_213",
+   "value": 224,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_213",
+   "value": 2070,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,50 @@
+{
+  "slug": "craig_213",
+  "osm": "way/173057618",
+  "name": "213 South Craig Street",
+  "model": "models/craig_213.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.5
+  },
+  "viewpoints": [
+    {
+      "name": "craig-st-head-on",
+      "x": -291.9,
+      "y": 99.6,
+      "heading": 85,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "craig-winthrop-sw",
+      "x": -281.2,
+      "y": 91.5,
+      "heading": 48,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-addition",
+      "x": -259.0,
+      "y": 92.9,
+      "heading": 295,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5636,
+    "roofMedian": 0.027,
+    "tris": 3390,
+    "calls": 13,
+    "kb": 129.3,
+    "iouWaiver": "all lidar-only cells are 211 S. Craig (way/173057617), 209 S. Craig, 211's cornice in front of its OSM line, the Craig/Winthrop corner pole, or trees, fences and raised-yard structures behind the row; none inside 213's outline (src/_audit.json, renders/review/lidar_only.json); roof median 0.027 m, p95 0.103 m, 0 model-only cells"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/173057618",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Not CMU. 213 S. Craig St, the NE corner of S. Craig and Winthrop St: a dental office (per OSM), the S end of the 207-209-211-213 row. Two red-brick storeys plus a slate mansard with one white gabled dormer, a navy box cornice with red scroll brackets, a shaped Winthrop parapet with a white coping and two chimneys, a rear brick ell with a corbelled cornice, a brick stair bay and a one-storey dark-brown board-sided addition on Winthrop. Signs: SIGN_1 (nameplate) and SIGN_2 (oval hanging sign) are (...) notes, not legible in Street View; the oval's centre word is probably DENTIST, unconfirmed. Optional data/signs.json style for SIGN_2 at integrate: pale periwinkle face about #8fa6d8, gold rim, red lettering (nothing is drawn while the text is a note). The shared portico, 213's red door, both stoop flights and the lanterns are craig_211's and are not rebuilt here; 213's street skin stays off 211's brick strip below z 9.70 (v 126.50..127.95), so integrate keeps 211's strip as is. Entrance walk: start on the S. Craig sidewalk at world (-276.85, 100.33), head 355 up craig_211's S flight (about 5 risers of 0.17 m, y 5.76 -> 6.62), reach the landing at about (-276.96, 102.73), then head 85 to the door at (-276.31, 103.31). A walk E from the kerb straight at the first window stops at the wall behind the stoop rail (faithful). Winthrop stair: 11 concrete risers of 0.148 m from the hedge line (world about (-259.0, 97.5)) up to the raised rear yard at z 6.30; the yard is modelled as a concrete slab inside 213's lot (grid u -249.87..-247.30, v 123.25..127.90) on a timber retaining face, with colliding board fences on its S (E of the stair) and N (211's yard side) edges and a black iron rail on its E edge. The back door and the upstairs window on the ell's back wall are ASSUMED. Known deviation: the mansard keeps craig_211's section so the row meets with no step; the lidar here reads a gentler lower slope and a steep curb, putting the model 0.3-0.7 m high at grid u -264.8..-264.5. Landscape hand-offs: (1) sidewalk_winthrop_31_59 in data/landscape/craig_fifth.json runs up to 1.6 m inside the S wall; the real walk is kerb to hedge, about grid v 118..120. (2) Clipped yew hedge along the Winthrop face, grid u -265.5..-249.9, v 120.0..121.7, about 2.3 m high. (3) Raised rear yard at about 6.3-6.6 behind the ell, shared with 211, whose yard is 5.2-5.8 (the DEM reads 4.7); E of the stair a small parking pad at sidewalk level. The stair-top gate is modelled black iron; Street View suggests grey timber pickets. Grid G = world rotated +5.07 deg (x = u cos - v sin, y = u sin + v cos). Integrate: tree_hero_clash.py --hero craig_213 is expected to report 0 (no trees in the lot). Cross-lane: craig_211's REVIEW.md and renders/review/lidar_only.json print this building's OSM name tag (a person's name); integrate may scrub it."
+}

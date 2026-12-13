@@ -1,0 +1,170 @@
+{
+ "cells_compared": 19,
+ "roof_residual_median_abs": 0.027,
+ "roof_residual_p95_abs": 0.103,
+ "roof_bias_median": -0.027,
+ "iou_lidar": 0.4492,
+ "iou_osm": 0.8611,
+ "iou_lidar_tolerant": 0.5636,
+ "cells_lidar_only_beyond_1m": 103,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -278.0,
+   97.0
+  ],
+  [
+   -276.0,
+   107.0
+  ],
+  [
+   -275.0,
+   110.0
+  ],
+  [
+   -273.0,
+   108.0
+  ],
+  [
+   -271.0,
+   106.0
+  ],
+  [
+   -270.0,
+   109.0
+  ],
+  [
+   -268.0,
+   107.0
+  ],
+  [
+   -267.0,
+   110.0
+  ],
+  [
+   -265.0,
+   109.0
+  ],
+  [
+   -263.0,
+   107.0
+  ],
+  [
+   -262.0,
+   110.0
+  ],
+  [
+   -260.0,
+   110.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 17.44,
+ "dsm_max_in_footprint": 17.41,
+ "worst_cells": [
+  [
+   -269.0,
+   101.0,
+   16.27,
+   16.37
+  ],
+  [
+   -270.0,
+   103.0,
+   16.29,
+   16.35
+  ],
+  [
+   -269.0,
+   103.0,
+   16.26,
+   16.31
+  ],
+  [
+   -268.0,
+   103.0,
+   16.23,
+   16.27
+  ],
+  [
+   -267.0,
+   101.0,
+   16.2,
+   16.24
+  ],
+  [
+   -274.0,
+   102.0,
+   16.21,
+   16.25
+  ],
+  [
+   -267.0,
+   103.0,
+   16.19,
+   16.23
+  ],
+  [
+   -273.0,
+   102.0,
+   16.24,
+   16.27
+  ],
+  [
+   -270.0,
+   101.0,
+   16.3,
+   16.33
+  ],
+  [
+   -268.0,
+   101.0,
+   16.23,
+   16.26
+  ],
+  [
+   -270.0,
+   102.0,
+   16.3,
+   16.32
+  ],
+  [
+   -268.0,
+   102.0,
+   16.23,
+   16.25
+  ],
+  [
+   -271.0,
+   102.0,
+   16.3,
+   16.28
+  ],
+  [
+   -269.0,
+   102.0,
+   16.26,
+   16.28
+  ],
+  [
+   -271.0,
+   101.0,
+   16.3,
+   16.31
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_213\\ref.json",
+ "iou_waiver": "all lidar-only cells are 211 S. Craig (way/173057617), 209 S. Craig, 211's cornice in front of its OSM line, the Craig/Winthrop corner pole, or trees, fences and raised-yard structures behind the row; none inside 213's outline (src/_audit.json, renders/review/lidar_only.json); roof median 0.027 m, p95 0.103 m, 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5636 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_213",
+ "command": "verify"
+}
