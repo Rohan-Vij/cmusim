@@ -1,0 +1,94 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_209.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_209.glb",
+ "inputKb": 200.6,
+ "kb": 70.3,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 1426,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_GlassBlock",
+  "MAT_MullionGrey",
+  "MAT_MullionSilver",
+  "MAT_RoofMembraneDark",
+  "MAT_Slate",
+  "MAT_StoneGrey",
+  "MAT_TrimDark",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 23,
+  "meshes": 23,
+  "primitives": 51,
+  "tris": 1426,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_209": {
+   "role": "collider",
+   "tris": 952,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_209": {
+   "role": "shadow",
+   "tris": 176,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "FOR SALE\n^Jean Ou\n^^kw Steel City"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "209"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 0,
+  "punched": 38
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1426,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1426,
+   "was": 1426,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_209",
+   "value": 176,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_209",
+   "value": 952,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

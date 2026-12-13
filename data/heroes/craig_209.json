@@ -1,0 +1,50 @@
+{
+  "slug": "craig_209",
+  "osm": "way/173057616",
+  "name": "209 South Craig Street",
+  "model": "models/craig_209.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.5
+  },
+  "viewpoints": [
+    {
+      "name": "craig-st-head-on",
+      "x": -293.0,
+      "y": 111.4,
+      "heading": 85,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-sw",
+      "x": -283.5,
+      "y": 105.5,
+      "heading": 48,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-stoop-s",
+      "x": -280.6,
+      "y": 112.6,
+      "heading": 62,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4223,
+    "roofMedian": 0.094,
+    "tris": 1426,
+    "calls": 11,
+    "kb": 70.3,
+    "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 209's outline (src/audit.py, src/_audit.json): 207 S. Craig way/173057615 (112), 211 S. Craig way/173057617 (81), the Winthrop corner way/173057618 (5), 205 S. Craig way/172944549 (2), and 24 on open ground (S. Craig poles, wires, street trees, rear-yard clutter); 0 model-only cells, roof median 0.094 m, p95 0.22 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/173057616",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Not CMU. 209 S. Craig St: a two-storey red-brick row house, the S twin of 207 (Crêpes Parisiennes), with a slate mansard, a white gabled dormer and a dark sheet-metal box cornice. Ground floor vacant (Sep 2026 Street View: a Keller Williams 'FOR SALE' board in the S shop window; the Mark/Anthony Hair Salon has gone). Street face: 209's grey-painted half of the twin portal (entablature level with 207's green half), full-glass aluminium door with '209' on the transom, two tall shop windows, stone water table with glass-block basement lights, three white 1-over-1 sashes upstairs. Rear ell, one-storey addition and all rear openings are ASSUMED (no imagery reaches the back). The stoop is craig_207's (shared): walk up from the S foot of the steps at world (-277.74, 113.80) heading N, then E into the door at (-277.23, 115.03); a stone threshold block (top 6.68) carries the landing under the S jamb and reads as a small notch on 207's top tread. Until craig_211 (way/173057617) is a hero, its procedural front stands 0.5-0.7 m proud of 209's at the S party line. Integrate: data/signs.json entries for craig_209 SIGN_1 (realtor board: 'FOR SALE' white sans-bold on a black band, the rest #1a1a1a on #f2f2ee, centred) and SIGN_2 ('209', gold #c9a54a serif, no background)."
+}
