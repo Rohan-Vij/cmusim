@@ -73,7 +73,7 @@
   "2024 lidar DEM/DSM (hero ref.json grids) for kerb lines, terrace edges and poles; OSM footways",
   "blender/reference/holy_spirit_byzantine + rodef_shalom NOTES.md (Entrances, Landscape hand-off)"
  ],
- "notes": "Fifth Ave Devonshire St-Morewood: lidar gutters put the N kerb ~1.5-2 m S of the OSM 14.6 m profile; corrected (split at Devonshire St, 13.4 m, shifted 0.8 m S). West of Devonshire St (way shared with areas west of Clyde) the N kerb is also ~1 m too far N but was left alone. Holy Spirit: plaza terrace edge from the DEM (u 172.3); lower flight riser count (6) estimated from a 0.9 m rise. Street View and OSM put the accessible ramp ~6 m W of the hero's modelled ramp (it starts beside the transept stair); the walk here meets the hero's ramp foot. Rodef: the lower flight is v -31.05..-31.7 (the notes' v -34 is the kerb); gated walk from OSM (u 33.6-36.2), marker u ~32 (SV), boulder row on the east lawn (2026). Biblical garden layout and pergola position are estimates (hidden from the street). Globe lamp posts drawn as 'lamp' (no globe lamp type); the wooden three-bar cross as a bare brown 'flagpole'. Signals: Fifth/Clyde mast arms SW + NE, ped heads SE/NW; Morewood NW mast from a lidar pole; the Morewood E corners are left to the neighbouring area. North lot outline estimated (no OSM area, no stall lines).",
+ "notes": "Fifth Ave Devonshire St-Morewood: lidar gutters put the N kerb ~1.5-2 m S of the OSM 14.6 m profile; corrected (split at Devonshire St, 13.4 m, shifted 0.8 m S). West of Devonshire St (way shared with areas west of Clyde) the N kerb is also ~1 m too far N but was left alone. Holy Spirit: plaza terrace edge from the DEM (u 172.3); lower flight riser count (6) estimated from a 0.9 m rise. Street View and OSM put the accessible ramp ~6 m W of the hero's modelled ramp (it starts beside the transept stair); the walk here meets the hero's ramp foot. Rodef: the lower flight is v -31.05..-31.7 (the notes' v -34 is the kerb); gated walk from OSM (u 33.6-36.2), marker u ~32 (SV), boulder row on the east lawn (2026). Biblical garden layout and pergola position are estimates (hidden from the street). Globe lamp posts drawn as 'lamp' (no globe lamp type); the wooden three-bar cross as a bare brown 'flagpole'. Signals: Fifth/Clyde mast arms SW + NE, ped heads SE/NW; Morewood NW mast from a lidar pole; the Morewood E corners are left to the neighbouring area. North lot outline estimated (no OSM area, no stall lines). Cleanup: the Fifth north walk, corner aprons and the Holy Spirit lawn edge follow the kerb fifth_neville moved 1.2 m south (x 0..113); the Central Catholic frontage wall and walk east of x 0 are drawn here.",
  "surfaces": [
   {
    "id": "hs_south_lawn",
@@ -113,11 +113,11 @@
     ],
     [
      105.0,
-     264.6
+     262.65
     ],
     [
      17.0,
-     256.2
+     254.23
     ]
    ],
    "stripes": 0
@@ -428,19 +428,19 @@
    "polygon": [
     [
      16.62,
-     255.39
+     254.19
     ],
     [
      105.32,
-     263.89
+     262.69
     ],
     [
-     105.5,
-     262.0
+     105.6,
+     260.8
     ],
     [
-     16.8,
-     253.5
+     16.9,
+     252.3
     ]
    ],
    "angle": 5.5,
@@ -455,24 +455,32 @@
    "type": "concrete",
    "polygon": [
     [
-     16.2,
-     253.6
+     16.9,
+     252.3
+    ],
+    [
+     16.3,
+     252.4
     ],
     [
      15.7,
-     253.7
+     252.5
     ],
     [
-     14.9,
-     254.2
+     15.0,
+     253.0
     ],
     [
-     14.4,
-     254.6
+     14.6,
+     253.4
     ],
     [
-     14.1,
-     255.1
+     14.2,
+     253.9
+    ],
+    [
+     13.9,
+     254.8
     ],
     [
      13.8,
@@ -491,8 +499,8 @@
      255.6
     ],
     [
-     16.8,
-     253.5
+     18.0,
+     252.4
     ]
    ],
    "pattern": "slabs",
@@ -609,7 +617,7 @@
    "polygon": [
     [
      103.0,
-     263.9
+     262.6
     ],
     [
      104.8,
@@ -624,28 +632,36 @@
      265.1
     ],
     [
-     108.1,
-     264.2
+     108.3,
+     263.9
     ],
     [
-     107.9,
-     263.6
+     108.2,
+     263.0
+    ],
+    [
+     108.0,
+     262.4
     ],
     [
      107.6,
-     263.1
+     261.9
     ],
     [
-     106.9,
-     262.5
+     107.0,
+     261.3
     ],
     [
-     106.4,
-     262.2
+     106.5,
+     261.0
     ],
     [
-     105.5,
-     262.0
+     105.6,
+     260.8
+    ],
+    [
+     104.0,
+     260.65
     ]
    ],
    "pattern": "slabs",
@@ -1159,6 +1175,29 @@
     1.5,
     1.5
    ]
+  },
+  {
+   "id": "fifth_s_sidewalk_cc_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     0.0,
+     234.6
+    ],
+    [
+     0.0,
+     237.1
+    ],
+    [
+     19.9,
+     239.07
+    ],
+    [
+     20.12,
+     236.85
+    ]
+   ],
+   "note": "Central Catholic frontage east of x 0: kerb to the brick wall (lidar: wall face at the back of a 2.6 m walk)"
   },
   {
    "id": "fifth_s_sidewalk_e",
@@ -1772,6 +1811,44 @@
    "width": 0.35,
    "material": "brick",
    "colour": "#8e4b3a"
+  },
+  {
+   "id": "cc_frontage_wall_e1",
+   "type": "retaining_wall",
+   "path": [
+    [
+     0.0,
+     234.5
+    ],
+    [
+     5.5,
+     235.03
+    ]
+   ],
+   "top": 5.0,
+   "width": 0.45,
+   "material": "brick",
+   "colour": "#8a3e2c",
+   "note": "Central Catholic garden wall carried east of x 0 to its corner pier (lidar: the garden behind stands 0.8-1.0 m over the walk here; Street View Sep 2026)"
+  },
+  {
+   "id": "cc_frontage_wall_e2",
+   "type": "retaining_wall",
+   "path": [
+    [
+     5.5,
+     235.03
+    ],
+    [
+     21.0,
+     236.8
+    ]
+   ],
+   "height": 0.6,
+   "width": 0.4,
+   "material": "brick",
+   "colour": "#8a3e2c",
+   "note": "lower brick wall from the corner pier to the WQED lot wall (lidar: the step behind falls from 0.5 m at x 7 to nothing at x 14)"
   },
   {
    "id": "devrd_1004_corner_wall",

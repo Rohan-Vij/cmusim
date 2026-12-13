@@ -9,6 +9,45 @@
  ],
  "surfaces": [
   {
+   "id": "forbes_bus_bay_w",
+   "type": "asphalt",
+   "polygon": [
+    [
+     254.43,
+     -59.21
+    ],
+    [
+     255.68,
+     -60.63
+    ],
+    [
+     259.67,
+     -61.61
+    ],
+    [
+     262.0,
+     -62.11
+    ],
+    [
+     262.17,
+     -58.14
+    ],
+    [
+     260.07,
+     -57.65
+    ],
+    [
+     257.57,
+     -57.06
+    ],
+    [
+     255.07,
+     -56.48
+    ]
+   ],
+   "note": "eastbound bus bay (lidar kerb 10.2 m S of the old centre at x 258-270, Street View Nov 2024: bus pulled in)"
+  },
+  {
    "id": "n_walk_craig",
    "type": "concrete",
    "polygon": [
@@ -1137,6 +1176,31 @@
   }
  ],
  "lines": [
+  {
+   "id": "forbes_bus_bay_curb_w",
+   "type": "curb",
+   "path": [
+    [
+     254.43,
+     -59.21
+    ],
+    [
+     255.68,
+     -60.63
+    ],
+    [
+     259.67,
+     -61.61
+    ],
+    [
+     262.0,
+     -62.11
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.2,
+   "material": "concrete"
+  },
   {
    "id": "curb_n_cyert_busbay",
    "type": "curb",
@@ -3122,19 +3186,68 @@
    {
     "name": "Forbes Avenue",
     "near": [
-     256.9,
-     -48.4
+     239.0,
+     -44.74
     ],
-    "radius": 30,
+    "radius": 3,
     "width": 18.19,
     "shift": [
      0,
      -1.91
     ],
-    "markings": false
+    "markings": false,
+    "note": "x 213..259 (way 335532207 west of the split at 259.3)"
+   },
+   {
+    "name": "Forbes Avenue",
+    "near": [
+     279.85,
+     -53.89
+    ],
+    "radius": 3,
+    "width": 15.2,
+    "shift": [
+     0,
+     -1.09
+    ],
+    "markings": false,
+    "note": "x 259..300 (the split piece of way 335532207): 2024 lidar ground profiles every 2-4 m put the north kerb 8.4 m and the south kerb 6.2-7 m from the old centre (the old fit was 0.7 m N / 2.5 m S too wide); the eastbound bus bay at x 254-277 is a spec curb + asphalt (here and in greek_quad)"
+   }
+  ],
+  "split": [
+   {
+    "name": "Forbes Avenue",
+    "at": [
+     259.3,
+     -49.09
+    ]
    }
   ],
   "suppress": [
+   {
+    "polygon": [
+     [
+      255.13,
+      -55.78
+     ],
+     [
+      277.13,
+      -60.91
+     ],
+     [
+      275.9,
+      -66.17
+     ],
+     [
+      253.9,
+      -61.03
+     ]
+    ],
+    "what": [
+     "curbs"
+    ],
+    "note": "eastbound bus bay x 254-277: the real kerb is up to 3.4 m further south (spec curb lines here and in greek_quad)"
+   },
    {
     "polygon": [
      [

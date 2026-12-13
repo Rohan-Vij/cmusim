@@ -57,8 +57,59 @@
   "Google Maps satellite top-down (2026) over Forbes / Morewood Pl and the Quad",
   "blender/reference/{alumni_house,greek_house_27630031,greek_house_27630262,greek_house_27630242,devon_1094}/NOTES.md (porch / terrace / entrance levels and landscape hand-offs); OSM footways for the Quad walks"
  ],
- "notes": "Forbes Ave: ways 11729090 (Morewood Pl..Devon) and 1345264772 (Devon..x 418) re-fitted to lidar kerbs (14.6 m, shift -1.9; 15.2 m, shift -0.4; the real road narrows from ~16.8 m at x 304 to ~12.3 m at x 346, so kerbs are +-1.1 m at the ends); auto paint off and redrawn: green WB bike lane (solid west of Morewood Pl, dashed green east of it), yellow hatched median, 2 EB lanes + EB bike lane, EB left-turn lane east of Devon (lane roles from Street View, positions estimated). NOT FIXED (forbes_corridor owns way 335532207 x 213..300): between x 265 and 295 its kerbs sit ~1 m (N) and up to 3 m (S) south of the lidar kerbs (N -45.4 / S -62.0 at x 280 vs -46.6 / -65.2). Morewood Pl south section: the real drive is split by a ~1 m split-face block retaining wall: Alumni drive (W, lower) and Morewood Pl (E, higher); auto kerbs suppressed there and the wall + E kerb drawn from lidar. Alumni House: front walk + 2 risers at the sidewalk, river-stone strip, hedges, two black lanterns; red accessible ramp on the E side modelled as one straight run (it is a two-run switchback in reality). Tri Delt plaza: brick planter walls, picnic table, Adirondack chairs, green post-top lamp; entrance steps rise 2 risers (levels from lidar). 5035 garage court concrete; NE arm stacked-stone walls are offset from the auto kerb, not measured. Devon Rd: Belgian block carriageway; 1094 Devon two-tier stone walls and steps from the NOTES hand-off (riser counts estimated, 4 + 4); 1085 Devon segmental block walls approximated. Quad interior: walks follow OSM footways (material assumed concrete under the canopy); PiKA patio position estimated from top-down only. Cohon front rain garden simplified. Lamps on Morewood Pl are the older dark-green post-top type (drawn as `lamp` with a green colour); no blue-light phones, bike racks or legible CMU signs were found in the views reached.",
+ "notes": "Forbes Ave: ways 11729090 (Morewood Pl..Devon) and 1345264772 (Devon..x 418) re-fitted to lidar kerbs (14.6 m, shift -1.9; 15.2 m, shift -0.4; the real road narrows from ~16.8 m at x 304 to ~12.3 m at x 346, so kerbs are +-1.1 m at the ends); auto paint off and redrawn: green WB bike lane (solid west of Morewood Pl, dashed green east of it), yellow hatched median, 2 EB lanes + EB bike lane, EB left-turn lane east of Devon (lane roles from Street View, positions estimated). NOT FIXED (forbes_corridor owns way 335532207 x 213..300): between x 265 and 295 its kerbs sit ~1 m (N) and up to 3 m (S) south of the lidar kerbs (N -45.4 / S -62.0 at x 280 vs -46.6 / -65.2). Morewood Pl south section: the real drive is split by a ~1 m split-face block retaining wall: Alumni drive (W, lower) and Morewood Pl (E, higher); auto kerbs suppressed there and the wall + E kerb drawn from lidar. Alumni House: front walk + 2 risers at the sidewalk, river-stone strip, hedges, two black lanterns; red accessible ramp on the E side modelled as one straight run (it is a two-run switchback in reality). Tri Delt plaza: brick planter walls, picnic table, Adirondack chairs, green post-top lamp; entrance steps rise 2 risers (levels from lidar). 5035 garage court concrete; NE arm stacked-stone walls are offset from the auto kerb, not measured. Devon Rd: Belgian block carriageway; 1094 Devon two-tier stone walls and steps from the NOTES hand-off (riser counts estimated, 4 + 4); 1085 Devon segmental block walls approximated. Quad interior: walks follow OSM footways (material assumed concrete under the canopy); PiKA patio position estimated from top-down only. Cohon front rain garden simplified. Lamps on Morewood Pl are the older dark-green post-top type (drawn as `lamp` with a green colour); no blue-light phones, bike racks or legible CMU signs were found in the views reached. Cleanup: forbes_corridor now splits way 335532207 at x 259.3 and refits x 259..300 to the lidar (N kerb ~1 m S of the old one, S kerb 2.5 m N; the green WB lane moved 0.45 m S onto the new kerb); the bus bay east half is drawn here.",
  "surfaces": [
+  {
+   "id": "forbes_bus_bay_e",
+   "type": "asphalt",
+   "polygon": [
+    [
+     262.0,
+     -62.11
+    ],
+    [
+     267.7,
+     -63.33
+    ],
+    [
+     269.88,
+     -63.02
+    ],
+    [
+     272.11,
+     -62.52
+    ],
+    [
+     274.34,
+     -62.01
+    ],
+    [
+     276.95,
+     -62.11
+    ],
+    [
+     277.17,
+     -61.64
+    ],
+    [
+     274.57,
+     -61.04
+    ],
+    [
+     270.57,
+     -60.1
+    ],
+    [
+     266.57,
+     -59.17
+    ],
+    [
+     262.17,
+     -58.14
+    ]
+   ],
+   "note": "east half of the eastbound Forbes bus bay (lidar kerb 10.2 m S of the old centre at x 258-270, tapering to the through kerb by x 277; Street View Nov 2024)"
+  },
   {
    "id": "alumni_front_walk",
    "type": "concrete",
@@ -1534,6 +1585,39 @@
  ],
  "lines": [
   {
+   "id": "forbes_bus_bay_curb_e",
+   "type": "curb",
+   "path": [
+    [
+     262.0,
+     -62.11
+    ],
+    [
+     267.7,
+     -63.33
+    ],
+    [
+     269.88,
+     -63.02
+    ],
+    [
+     272.11,
+     -62.52
+    ],
+    [
+     274.34,
+     -62.01
+    ],
+    [
+     276.95,
+     -62.11
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.2,
+   "material": "concrete"
+  },
+  {
    "id": "alumni_hedge_front_w",
    "type": "hedge",
    "path": [
@@ -2181,16 +2265,16 @@
    "id": "fa_wb_bike_line",
    "path": [
     [
-     262,
-     -44.6
+     261.9,
+     -45.04
     ],
     [
-     279.5,
-     -48.72
+     279.4,
+     -49.16
     ],
     [
-     297,
-     -52.84
+     296.9,
+     -53.28
     ]
    ],
    "style": "solid",
@@ -2201,16 +2285,16 @@
    "id": "fa_wb_bike_green",
    "path": [
     [
-     262.5,
-     -43.6
+     262.4,
+     -44.04
     ],
     [
-     279.5,
-     -47.6
+     279.4,
+     -48.04
     ],
     [
-     296.5,
-     -51.6
+     296.4,
+     -52.04
     ]
    ],
    "style": "solid",

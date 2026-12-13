@@ -60,8 +60,8 @@
   {
    "id": "banner_hunt_w",
    "type": "banner",
-   "x": 156.2,
-   "y": -400.1,
+   "x": 159.9,
+   "y": -400.4,
    "heading": 0,
    "design": "cmu_red",
    "mount": "pole",
@@ -71,7 +71,8 @@
     0,
     1.25
    ],
-   "height": 2.4
+   "height": 2.4,
+   "note": "on the 7 m light pole the 2024 lidar shows at (159.9, -400.4), clear of the Hunt lawn hedges (moved from 156.2, -400.1, which stood in the north hedge line)"
   },
   {
    "id": "banner_hunt_e",
