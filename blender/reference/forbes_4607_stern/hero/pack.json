@@ -1,0 +1,111 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4607_stern.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4607_stern.glb",
+ "inputKb": 421.5,
+ "kb": 123.1,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 3166,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionSilver",
+  "MAT_RoofMembraneDark",
+  "MAT_StuccoGrey",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 49,
+  "meshes": 49,
+  "primitives": 68,
+  "tris": 3166,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_FORBES_4607_STERN": {
+   "role": "collider",
+   "tris": 2714,
+   "primitives": 1
+  },
+  "SHADOW_FORBES_4607_STERN": {
+   "role": "shadow",
+   "tris": 543,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 2,
+   "text": "JEWISH UNIVERSITY CENTER"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 2,
+   "text": "MILDRED AND JOSEPH STERN BUILDING"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 2,
+   "text": "4607"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 2,
+   "text": "A"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 2,
+   "text": "B"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 2,
+   "text": "NO ACCESS"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 36,
+  "punched": 6
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3166,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3166,
+   "was": 3166,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FORBES_4607_STERN",
+   "value": 543,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FORBES_4607_STERN",
+   "value": 2714,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,171 @@
+{
+ "cells_compared": 134,
+ "roof_residual_median_abs": 0.048,
+ "roof_residual_p95_abs": 1.199,
+ "roof_bias_median": -0.045,
+ "iou_lidar": 0.4163,
+ "iou_osm": 0.7987,
+ "iou_lidar_tolerant": 0.5093,
+ "cells_lidar_only_beyond_1m": 475,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -255.0,
+   -24.0
+  ],
+  [
+   -253.0,
+   -47.0
+  ],
+  [
+   -252.0,
+   -41.0
+  ],
+  [
+   -251.0,
+   -37.0
+  ],
+  [
+   -250.0,
+   -34.0
+  ],
+  [
+   -249.0,
+   -31.0
+  ],
+  [
+   -247.0,
+   -54.0
+  ],
+  [
+   -242.0,
+   -52.0
+  ],
+  [
+   -237.0,
+   -16.0
+  ],
+  [
+   -231.0,
+   -30.0
+  ],
+  [
+   -229.0,
+   -48.0
+  ],
+  [
+   -228.0,
+   -35.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 19.8,
+ "dsm_max_in_footprint": 21.3,
+ "worst_cells": [
+  [
+   -246.0,
+   -47.0,
+   16.0,
+   17.83
+  ],
+  [
+   -237.0,
+   -28.0,
+   15.89,
+   17.67
+  ],
+  [
+   -236.0,
+   -28.0,
+   15.87,
+   17.24
+  ],
+  [
+   -236.0,
+   -33.0,
+   15.88,
+   17.15
+  ],
+  [
+   -237.0,
+   -33.0,
+   15.9,
+   17.14
+  ],
+  [
+   -238.0,
+   -33.0,
+   15.92,
+   17.12
+  ],
+  [
+   -235.0,
+   -27.0,
+   15.85,
+   17.05
+  ],
+  [
+   -239.0,
+   -33.0,
+   15.94,
+   17.07
+  ],
+  [
+   -235.0,
+   -32.0,
+   15.86,
+   16.98
+  ],
+  [
+   -240.0,
+   -33.0,
+   15.96,
+   17.07
+  ],
+  [
+   -235.0,
+   -28.0,
+   15.85,
+   16.94
+  ],
+  [
+   -235.0,
+   -33.0,
+   15.86,
+   16.84
+  ],
+  [
+   -243.0,
+   -33.0,
+   16.01,
+   16.81
+  ],
+  [
+   -242.0,
+   -33.0,
+   15.99,
+   16.68
+  ],
+  [
+   -245.0,
+   -33.0,
+   16.05,
+   16.69
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\forbes_4607_stern\\ref.json",
+ "iou_waiver": "lidar-only cells are all neighbours: Union Grill way/172662341 behind the rear wall, the forbes_4609 Pepper Space hero across the east party wall, the craig_417 (Sushi Fuku) and craig_428_starbucks heroes across the west slot, and Forbes Ave buses / poles / street trees (src/lidar_only.py: 0 unexplained, tolerant IoU 1.0 without them); model-only cells 0",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5093 (>= 0.97)",
+  "roof_residual_p95_abs 1.199 (<= 1.0)"
+ ],
+ "ok": true,
+ "slug": "forbes_4607_stern",
+ "command": "verify"
+}

@@ -1,0 +1,100 @@
+{
+ "slug": "forbes_4607_stern",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\forbes_4607_stern.blend",
+ "collection": "FORBES_4607_STERN",
+ "children": [
+  "FORBES_4607_STERN_MASSING",
+  "FORBES_4607_STERN_SIGN_DETAIL",
+  "FORBES_4607_STERN_FACADE_S",
+  "FORBES_4607_STERN_TRIM_DETAIL",
+  "FORBES_4607_STERN_ROOFS",
+  "FORBES_4607_STERN_ROOF_DETAIL"
+ ],
+ "objects": 55,
+ "meshObjects": 55,
+ "triangles": 3178,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BuffBrick",
+  "MAT_CastStone",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionSilver",
+  "MAT_RoofMembraneDark",
+  "MAT_StuccoGrey",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5",
+  "SIGN_6"
+ ],
+ "proxies": {
+  "SHADOW_FORBES_4607_STERN": {
+   "name": "SHADOW_FORBES_4607_STERN",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 31,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 548,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "tris": 548,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4607_STERN": {
+   "name": "COLLIDER_FORBES_4607_STERN",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 55,
+   "usedObjects": 55,
+   "boxedObjects": 0,
+   "parts": 158,
+   "reliefParts": 64,
+   "droppedFaces": 179,
+   "trisAfterRelief": 2719,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2719,
+   "tris": 2719,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3178,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FORBES_4607_STERN_MASSING",
+   "ok": true
+  },
+  "SHADOW_FORBES_4607_STERN": {
+   "value": 548,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4607_STERN": {
+   "value": 2719,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

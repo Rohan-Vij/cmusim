@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4607_stern.raw.glb",
+ "objects": 55,
+ "triangles": 3178,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_FORBES_4607_STERN": {
+   "name": "SHADOW_FORBES_4607_STERN",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 31,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 548,
+   "usedObjects": 31,
+   "boxedObjects": 0,
+   "tris": 548,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4607_STERN": {
+   "name": "COLLIDER_FORBES_4607_STERN",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 55,
+   "usedObjects": 55,
+   "boxedObjects": 0,
+   "parts": 158,
+   "reliefParts": 64,
+   "droppedFaces": 179,
+   "trisAfterRelief": 2719,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2719,
+   "tris": 2719,
+   "ok": true
+  }
+ },
+ "kb": 421.5,
+ "ok": true,
+ "slug": "forbes_4607_stern",
+ "command": "export"
+}
