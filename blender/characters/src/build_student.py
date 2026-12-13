@@ -101,6 +101,9 @@ HAIR_D = tint(S_HAIR, 0.75)
 HAT = tint(S_HAT)
 HAT_D = tint(S_HAT, 0.82)
 HAT_UNDER = tint(S_HAT, 0.62)
+PAGH_C = HAT
+LARR_TUCK = tint(S_HAT, 0.80)  # a pagh layer where it tucks under the next one
+FIFTY = tint(S_HAT, 0.70)      # the under-band showing below a pagh's front edge
 TARTAN = tint(S_TARTAN)
 SOLE = lin("#2F3034")          # fixed colours (slot 0)
 ACCENT = lin("#C21432")        # heel tab
@@ -116,10 +119,10 @@ for c in (SOLE, ACCENT, EYE, METAL, TIE, SOCK, SOCK_D, FLASH, FRAME, LENS):
     assert c not in TINTS, "a fixed colour collides with a slot colour"
 
 PARTS = ["body",
-         "hair_short", "hair_buzz", "hair_long", "hair_ponytail", "hair_curly", "hair_bun",
+         "hair_short", "hair_buzz", "hair_long", "hair_ponytail", "hair_curly", "hair_bun", "hair_pagh",
          "top_hoodie", "top_tee", "top_crewneck", "top_jacket", "top_button-up",
          "bottom_jeans", "bottom_chinos", "bottom_shorts", "bottom_skirt", "bottom_kilt",
-         "hat_beanie", "hat_beanie_big", "hat_cap", "hat_cap_big",
+         "hat_beanie", "hat_beanie_big", "hat_cap", "hat_cap_big", "hat_pagh", "hat_dumalla",
          "glasses_round", "glasses_square", "glasses_shades"]
 
 BONES = [
@@ -1119,6 +1122,158 @@ def part_cap(name, big=False):
             B.flat_faces.append(f)
 
 
+# ---------------------------------------------------------------------------------------------- pagh / dastar
+# Sikh turbans, tied over the hair in a joora (a knot on the crown), which hides all of it.
+#  Patiala Shahi pagh: the layers (larr) are built up on both sides and cross at the front, where they make the
+#  nok, a point at the middle of the forehead over the fifty (the under-band, a thin strip under the front edge);
+#  from the nok the edge rises a little to the temples, then runs down over the ear tops (the lobes show) to the
+#  back of the head, low above the nape. Round from the front and the sides, a flat back, the crown fully covered.
+#  The layers follow the edge, so on the sides they run diagonally, low at the back and high at the front.
+#  Dumalla: a rounder, taller wrap, the layers going round almost level, the edge straight across the forehead.
+def angle_from_front(a):
+    """0 at the front (-y), pi at the back, for the ring angle a (front = -pi/2)."""
+    return abs((a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)
+
+
+PAGH_STYLES = {
+    # edge heights: nok (front centre), temple (and where), ear (side), back; shoulder (top of the layers) front / back,
+    # crown top; the oval at the widest: half-width, front and back reach, centre y; super-ellipse exponents front /
+    # back (higher = flatter); the front crease; layers
+    # edge: down to the ear tops by ear_d (angle from the front), level over them, down to the back; fan: how much
+    # the layers crowd into the nok at the front (chevrons); back_grow: the cloth's thickness at the nape
+    "pagh": dict(nok=1.706, temple=1.713, temple_d=0.45, ear=1.650, ear_d=1.22, back=1.586, sh_f=1.806, sh_b=1.792,
+                 top=1.828, X=0.121, Yf=0.130, Yb=0.112, yc=0.014, nf=2.2, nb=3.4, crease=0.05, larr=7, lip=0.0036,
+                 flare=1.0, fan=1.3, back_grow=0.016, cap_r=0.75, cap_z=0.8),
+    "dumalla": dict(nok=1.716, temple=1.718, temple_d=0.60, ear=1.640, ear_d=1.32, back=1.590, sh_f=1.812, sh_b=1.806,
+                    top=1.912, X=0.124, Yf=0.130, Yb=0.124, yc=0.014, nf=2.1, nb=2.4, crease=0.012, larr=8, lip=0.0032,
+                    flare=0.62, fan=0.25, back_grow=0.012, cap_r=1.0, cap_z=1.0),
+}
+
+
+def pagh_rim(a, st):
+    """The lower edge's height at ring angle a."""
+    d = angle_from_front(a)
+    if d <= st["temple_d"]:
+        return st["nok"] + (st["temple"] - st["nok"]) * math.sin(d / st["temple_d"] * math.pi / 2)
+    if d <= math.pi / 2:
+        return st["temple"] + (st["ear"] - st["temple"]) * smooth(st["temple_d"], st["ear_d"], d)
+    return st["ear"] + (st["back"] - st["ear"]) * smooth(math.pi / 2, math.pi, d)
+
+
+def pagh_oval(a, st, k=1.0):
+    """The turban's widest outline at ring angle a (a super-ellipse, flatter at the back, creased at the nok)."""
+    c, s = math.cos(a), math.sin(a)
+    n = st["nf"] if s < 0 else st["nb"]
+    e = 2.0 / n
+    x = st["X"] * math.copysign(abs(c) ** e, c)
+    y = (st["Yf"] if s < 0 else st["Yb"]) * math.copysign(abs(s) ** e, s)
+    d = angle_from_front(a)
+    ridge = 1 + st["crease"] * max(0.0, 1 - d / 0.40) ** 2  # the layers meet at the front in a crease
+    return Vector((x * k * ridge, st["yc"] + y * k * ridge))
+
+
+def ear_bulge(a):
+    """Extra room over the ear tops (the cloth goes over them)."""
+    d = angle_from_front(a)
+    return 0.010 * max(0.0, 1 - abs(d - math.pi / 2) / 0.45) ** 1.5
+
+
+def part_pagh(name, style):
+    B.begin(name)
+    st = PAGH_STYLES[style]
+    sides = 24
+    angles = [-math.pi / 2 + 2 * math.pi * k / sides for k in range(sides)]  # k = 0: the front centre (the nok)
+    sh = lambda a: st["sh_b"] + (st["sh_f"] - st["sh_b"]) * max(0.0, -math.sin(a))  # noqa: E731
+
+    def wall(a, t, out=0.0):
+        z0 = pagh_rim(a, st)
+        d = angle_from_front(a)
+        fan = 1 + st["fan"] * max(0.0, 1 - d / 0.62) ** 1.5  # the layers crowd into the nok: chevrons at the front
+        z = z0 + (sh(a) - z0) * t ** fan
+        p0 = head_point(a, z0, 1.0, 0.008 + ear_bulge(a) + st["back_grow"] * smooth(math.pi / 2, math.pi, d))
+        pm = pagh_oval(a, st)
+        w = math.sin(t * math.pi / 2) ** st["flare"]  # how fast the layers stand out from the head
+        x, y = p0.x + (pm.x - p0.x) * w, p0.y + (pm.y - p0.y) * w
+        if out:
+            r = Vector((x, y - st["yc"]))
+            if r.length > 1e-6:
+                r = r.normalized() * out
+                x, y = x + r.x, y + r.y
+        return Vector((x, y, z))
+
+    # the layers: each a band from its lower edge (standing proud: the fold) up to where the next one covers it
+    n = st["larr"]
+    rows = []
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        rows.append(("edge", [B.vert(wall(a, t0, st["lip"]), PAGH_C, W(head=1)) for a in angles]))
+        rows.append(("tuck", [B.vert(wall(a, t1, 0.0), LARR_TUCK, W(head=1)) for a in angles]))
+    for (ka, ra), (kb, rb) in zip(rows, rows[1:]):
+        ledge = ka == "tuck"  # under the next layer's fold: a small step, hard-edged so the fold reads
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            f = B.face([ra[k], ra[k2], rb[k2], rb[k]], not ledge)
+            if f and ledge:
+                B.flat_faces.append(f)
+    # the crown: rounds over from the top layer to the middle (super-ellipse: a flattish top)
+    top_rows = [rows[-1][1]]
+    for th in (0.45, 0.88, 1.28):
+        cth, sth = math.cos(th), math.sin(th)
+        row = []
+        for a in angles:
+            pm = pagh_oval(a, st, cth ** st["cap_r"])
+            zs = sh(a)
+            z = zs + (st["top"] - zs) * sth ** st["cap_z"]
+            row.append(B.vert((pm.x, pm.y, z), PAGH_C if th < 1.2 else LARR_TUCK, W(head=1)))
+        top_rows.append(row)
+    B.grid(top_rows, True)
+    centre = B.vert((0, st["yc"] - 0.004, st["top"] + 0.002), LARR_TUCK, W(head=1))
+    for k in range(sides):
+        B.face([top_rows[-1][(k + 1) % sides], top_rows[-1][k], centre])
+    # under the edge: a lip in to the head (the eye never sees inside)
+    lip = [B.vert(head_point(a, min(pagh_rim(a, st) + 0.010, 1.77), 0.985), HAT_UNDER, W(head=1)) for a in angles]
+    B.grid([lip, rows[0][1]], True)  # (rows[0][1]: the first layer's lower edge)
+    # the fifty: a thin strip of the under-band below the front edge, temple to temple
+    if style == "pagh":
+        cols = [a for a in (-math.pi / 2 + 2 * math.pi * k / 48 for k in range(-11, 12))]
+        strip = []
+        for j, (dz, grow) in enumerate(((0.004, 0.0045), (-0.0035, 0.0040), (-0.0062, 0.0012))):
+            row = []
+            for a in cols:
+                taper = smooth(0.95, 0.70, angle_from_front(a))
+                z = pagh_rim(a, st) + (dz if j == 0 else dz * (0.35 + 0.65 * taper))
+                row.append(B.vert(head_point(a, z, 1.0, grow), FIFTY, W(head=1)))
+            strip.append(row)
+        B.grid(strip, closed=False)
+
+
+def part_hair_pagh():
+    """Under a pagh: only the hair it leaves showing, a thin line at the temples, the sideburns, the nape."""
+    B.begin("hair_pagh")
+    st = PAGH_STYLES["pagh"]
+    cols = [-math.pi / 2 + 0.58 + (2 * math.pi - 1.16) * k / 30 for k in range(31)]
+
+    def low(a):
+        d = angle_from_front(a)
+        rim = pagh_rim(a, st)
+        side = [(0.58, rim - 0.004), (1.00, rim - 0.006), (1.16, 1.630), (1.36, 1.624), (1.50, rim - 0.010),
+                (1.85, rim - 0.006), (2.25, hairline_short(a)), (math.pi, hairline_short(a))]
+        for (d0, z0), (d1, z1) in zip(side, side[1:]):
+            if d <= d1:
+                return z0 + (z1 - z0) * smooth(d0, d1, d)
+        return side[-1][1]
+
+    rows = []
+    for j in range(4):
+        row = []
+        for a in cols:
+            z0, z1 = low(a), pagh_rim(a, st) + 0.008
+            z, grow = ((z0, 0.0004), (z0 + 0.003, 0.0034), ((z0 + z1) / 2, 0.0036), (z1, 0.0036))[j]
+            row.append(B.vert(head_point(a, z, 1.0, grow), HAIR, W(head=1)))
+        rows.append(row)
+    B.grid(rows, closed=False)
+
+
 # ---------------------------------------------------------------------------------------------- glasses
 def part_glasses(name, shape):
     B.begin(name)
@@ -1172,6 +1327,9 @@ part_beanie("hat_beanie")
 part_beanie("hat_beanie_big", big=True)
 part_cap("hat_cap")
 part_cap("hat_cap_big", big=True)
+part_pagh("hat_pagh", "pagh")
+part_pagh("hat_dumalla", "dumalla")
+part_hair_pagh()
 part_glasses("glasses_round", "round")
 part_glasses("glasses_square", "square")
 part_glasses("glasses_shades", "shades")
@@ -1455,7 +1613,12 @@ def heaviest(prefix):
 
 
 DEFAULT_PARTS = ["body", "hair_short", "top_hoodie", "bottom_jeans"]
-MAX_PARTS = ["body", heaviest("hair_"), heaviest("top_"), heaviest("bottom_"), heaviest("hat_"), heaviest("glasses_")]
+# the heaviest real costume: a turban replaces the hair with hair_pagh
+_rest = ["body", heaviest("top_"), heaviest("bottom_"), heaviest("glasses_")]
+_hairs = [p for p in PARTS if p.startswith("hair_") and p != "hair_pagh"]
+_combos = [_rest + [h, c] for h in _hairs for c in ("hat_beanie_big", "hat_cap_big", "hat_beanie", "hat_cap")]
+_combos += [_rest + ["hair_pagh", t] for t in ("hat_pagh", "hat_dumalla")]
+MAX_PARTS = max(_combos, key=combo_tris)
 height = max(v.co.z for v in mesh.vertices if int(round(part_attr[v.index].value)) in (0, PARTS.index("hair_short")))
 stats = {"tris_default": combo_tris(DEFAULT_PARTS), "tris_max": combo_tris(MAX_PARTS), "max_parts": MAX_PARTS,
          "tris_all_parts": sum(part_tris), "verts_all_parts": len(mesh.vertices), "parts": by_part,
@@ -1584,7 +1747,7 @@ def copy_character(x, yaw_deg, action=None, frame=1, src=None):
     return r, frame
 
 
-def render(path, chars, ortho_scale, size=(1600, 900), back=False):
+def render(path, chars, ortho_scale, size=(1600, 900), back=False, cam_z=1.25):
     sc = bpy.context.scene
     cam_d = bpy.data.cameras.new("Cam")
     cam_d.type = "ORTHO"
@@ -1592,8 +1755,8 @@ def render(path, chars, ortho_scale, size=(1600, 900), back=False):
     cam = bpy.data.objects.new("Cam", cam_d)
     sc.collection.objects.link(cam)
     cx = sum(c[0].location.x for c in chars) / len(chars)
-    cam.location = (cx, 12 if back else -12, 1.25)
-    cam.rotation_euler = (math.radians(88), 0, math.radians(180) if back else 0)
+    cam.location = (cx, 12 if back else -12, cam_z)
+    cam.rotation_euler = (math.radians(88 if cam_z < 1.5 else 90), 0, math.radians(180) if back else 0)
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = size
     sc.render.filepath = str(Path(path).resolve())
@@ -1620,6 +1783,14 @@ LINEUP = [
     (["body", "hair_bun", "top_tee", "bottom_jeans", "glasses_shades"], {1: "#A66E48", 2: "#E0559A", 3: "#1F1F23", 5: "#27364F"}),
     (["body", "top_hoodie", "bottom_kilt", "glasses_square"], {1: "#C8946E", 3: "#9B9CA1", 4: "#C41230"}),
     (["body", "hair_short", "top_jacket", "bottom_skirt", "hat_beanie"], {1: "#FBE2CF", 2: "#DCC48E", 3: "#E06A2A", 5: "#7E9DC4", 7: "#1F1F23"}),
+]
+
+PAGH_LOOKS = [
+    (["body", "hair_pagh", "top_hoodie", "bottom_jeans", "hat_pagh"], {1: "#A66E48", 2: "#16110E", 7: "#F29A1F"}),
+    (["body", "hair_pagh", "top_button-up", "bottom_chinos", "hat_pagh", "glasses_square"],
+     {1: "#7B4C30", 2: "#16110E", 3: "#ECEBE6", 4: "#2A2A2E", 5: "#B9A27A", 7: "#22314F"}),
+    (["body", "hair_pagh", "top_jacket", "bottom_kilt", "hat_pagh", "glasses_round"], {1: "#C8946E", 2: "#3A271B", 3: "#1F1F23", 7: "#6B1A2A"}),
+    (["body", "hair_pagh", "top_tee", "bottom_jeans", "hat_dumalla"], {1: "#E3B08C", 2: "#16110E", 3: "#ECEBE6", 7: "#2F5FB4"}),
 ]
 
 if RENDER_DIR:
@@ -1657,3 +1828,12 @@ if RENDER_DIR:
     for r, _ in lineup:
         r.rotation_euler = (0, 0, math.radians(-90))
     render(out / "costumes_side.png", lineup, 7.2, (2000, 1000))
+    clear(lineup)
+    # the turbans, close: each look front, three-quarter, side, back
+    for i, (parts, cols) in enumerate(PAGH_LOOKS):
+        src = variant_object(f"Pagh{i}", parts, cols)
+        heads = [copy_character(-0.66 + 0.44 * j, yaw, src=src) for j, yaw in enumerate((0, -35, -90, 180))]
+        render(out / f"pagh_{i}.png", heads, 1.9, (1600, 560), cam_z=1.70)
+        clear(heads)
+    full = [copy_character(-1.2 + 0.8 * i, -25, src=variant_object(f"PaghFull{i}", *look)) for i, look in enumerate(PAGH_LOOKS)]
+    render(out / "pagh_full.png", full, 4.2, (1600, 1000))
