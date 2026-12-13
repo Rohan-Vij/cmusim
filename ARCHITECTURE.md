@@ -455,6 +455,7 @@ Characters
   `LocalAvatar.animOverride` (a mode's finer clip) and `cameraHints` (the swing's fov kick, look-ahead lead and boom
   scale, eased) are set by `src/app/play.ts`. While `state.mode === 'drive'` an avatar shows only its name tag (the
   buggy draws the driver's helmet).
+  `src/avatar/procedural.ts`: `MotionLayer`, per-avatar motion on top of the clips from its own position and velocity (lean into turns and acceleration, head/chest look, landing absorb, slope foot placement, idle variations; allocation-free; tests in `src/avatar/tests/motion.test.mjs`).
   `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
   `src/avatar/types.ts`: `AvatarInstance`, the shared avatar interface (dependency-free, so `src/net` and the server's
   typecheck use it without the loaders). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
