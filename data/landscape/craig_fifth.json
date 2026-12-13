@@ -5479,7 +5479,13 @@
    "t2502",
    "t4188"
   ],
-  "edit": [],
+  "edit": [
+   {
+    "id": "t569",
+    "r": 1.8,
+    "note": "hero clash with craig_317_319 (auto --fix): crown-graze: solid geometry 1.3 m into the 3.9 m crown (nearest 2.6 m from the trunk, at 1-2 m); crown shrunk"
+   }
+  ],
   "add": [
    {
     "x": -298.4,

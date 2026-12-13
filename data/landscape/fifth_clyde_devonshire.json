@@ -2247,7 +2247,13 @@
    "t2667",
    "t959"
   ],
-  "edit": [],
+  "edit": [
+   {
+    "id": "t2675",
+    "r": 7.0,
+    "note": "hero clash with holy_spirit_byzantine (auto --fix): crown-graze: solid geometry 1.1 m into the 9.5 m crown (nearest 8.4 m from the trunk, at 5-8 m); crown shrunk"
+   }
+  ],
   "add": []
  }
 }

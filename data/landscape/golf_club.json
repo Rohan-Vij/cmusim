@@ -2827,7 +2827,9 @@
    "t1102",
    "t1292",
    "t1265",
-   "t1282"
+   "t1282",
+   "t1227",
+   "t1257"
   ],
   "edit": [
    {
@@ -2839,6 +2841,11 @@
     "id": "t1257",
     "kind": "ornamental",
     "form": "ornamental"
+   },
+   {
+    "id": "t1346",
+    "r": 3.8,
+    "note": "hero clash with pittsburgh_golf_club (auto --fix): crown-graze: solid geometry 2.2 m into the 7.1 m crown (nearest 4.8 m from the trunk, at 2-5 m); crown shrunk"
    }
   ]
  },

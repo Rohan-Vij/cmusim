@@ -2421,6 +2421,11 @@
     "h": 9.0,
     "r": 2.6,
     "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
+   },
+   {
+    "id": "t487",
+    "r": 2.6,
+    "note": "hero clash with craig_407 (auto --fix): crown-graze: solid geometry 0.8 m into the 4.3 m crown (nearest 3.4 m from the trunk, at 2-7 m); crown shrunk"
    }
   ],
   "add": []

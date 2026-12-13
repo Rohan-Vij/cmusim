@@ -2075,6 +2075,11 @@
     "kind": "ornamental",
     "species": "japanese maple",
     "form": "spreading"
+   },
+   {
+    "id": "t1873",
+    "r": 2.9,
+    "note": "hero clash with roselawn_houses_11 (auto --fix): crown-deep: solid geometry 4.5 m into the 8.3 m crown (nearest 3.8 m from the trunk, at 5-9 m); crown shrunk"
    }
   ],
   "add": []
