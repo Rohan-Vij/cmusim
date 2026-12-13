@@ -66,6 +66,8 @@
      "note": "imagery: yellow perpendicular stalls both sides of the aisle, two trees in curbed islands in the north row (exclude), the south row only on the east half"},
     {"osm": "way/27591134", "name": "Warner Hall lot", "kind": "commuter", "occupancy": 0.7,
      "note": "imagery: white perpendicular stalls on both sides of the aisle, with accessible stalls and hatched access aisles at the west end of both rows"},
+    {"osm": "way/154409636", "name": "SM Lot", "kind": "commuter", "occupancy": 0.77, "colour": "yellow",
+     "note": "Bigelow Blvd / Lytton Ave lot: yellow stall lines in top-down imagery (bigelow_tennyson survey); the layout stays automatic"},
     {"osm": "way/392332365", "name": "Junction Hollow lot", "kind": "commuter", "occupancy": 0.55, "auto_rows": true,
      "paint": [
        {"id": "ne-kerb", "along": [[-161.69, -198.18], [-143.41, -149.47]], "side": "right", "stall": 2.6, "count": 20}
@@ -79,9 +81,10 @@
      "note": "the 2024 lidar's parked cars stand square to the drive (perpendicular stalls, not angled) along its north side and around the outside of the bend to Forbes (fitted rows curve-n / curve-s)"},
     {"osm": "way/331173863", "name": "Bellefield boiler plant lot", "kind": "commuter", "occupancy": 0.6},
     {"osm": "way/27630523", "name": "Cohon Center service lot", "kind": "commuter", "occupancy": 0.55, "note": "imagery: cars nose to the walls on three sides, the middle is the turning area"},
-    {"osm": "way/27630566", "name": "Phipps visitor parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.7,
-     "note": "imagery and lidar: one row of 45 deg stalls on the median of Schenley Dr, kept off the race road"},
-    {"osm": "way/27630571", "name": "Bigelow statue parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.65},
+    {"osm": "way/27630566", "name": "Phipps visitor parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.7, "auto": false,
+     "note": "imagery and lidar: one row of 45 deg stalls on the median of Schenley Dr, kept off the race road. The phipps landscape spec paints the stalls (its rows get the cars), so the automatic row is off"},
+    {"osm": "way/27630571", "name": "Bigelow statue parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.65, "auto": false,
+     "note": "the phipps landscape spec paints the stalls of the Bigelow oval (its rows get the cars), so the automatic row is off"},
     {"osm": "way/27630132", "name": "Alumni House lot", "kind": "commuter", "occupancy": 0.6},
     {"osm": "way/27630268", "name": "Alumni House drive", "kind": "commuter", "occupancy": 0.5},
     {"osm": "way/27623258", "name": "Scott Hall service yard", "kind": "commuter", "occupancy": 0.5},
