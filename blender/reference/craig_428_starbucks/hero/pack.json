@@ -1,0 +1,93 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_428_starbucks.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_428_starbucks.glb",
+ "inputKb": 427.3,
+ "kb": 140.2,
+ "meshes": 8,
+ "primitives": 10,
+ "tris": 4118,
+ "materials": 10,
+ "materialNames": [
+  "MAT_CastStone",
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_GlassLeaded",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneLight",
+  "MAT_StonePanelGrey",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 12,
+  "meshes": 12,
+  "primitives": 31,
+  "tris": 4118,
+  "materials": 10
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_428_STARBUCKS": {
+   "role": "collider",
+   "tris": 2114,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_428_STARBUCKS": {
+   "role": "shadow",
+   "tris": 72,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "STARBUCKS COFFEE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "STARBUCKS COFFEE"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 0,
+  "punched": 54
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 4118,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 10,
+   "was": 10,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 4118,
+   "was": 4118,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_428_STARBUCKS",
+   "value": 72,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_428_STARBUCKS",
+   "value": 2114,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

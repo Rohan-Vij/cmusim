@@ -1,0 +1,99 @@
+{
+ "slug": "craig_428_starbucks",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_428_starbucks.blend",
+ "collection": "CRAIG_428_STARBUCKS",
+ "children": [
+  "CRAIG_428_STARBUCKS_MASSING",
+  "CRAIG_428_STARBUCKS_SIGN_DETAIL",
+  "CRAIG_428_STARBUCKS_FACADE_W",
+  "CRAIG_428_STARBUCKS_TRIM_DETAIL",
+  "CRAIG_428_STARBUCKS_FACADE_S",
+  "CRAIG_428_STARBUCKS_ROOFS"
+ ],
+ "objects": 14,
+ "meshObjects": 14,
+ "triangles": 4138,
+ "materials": 10,
+ "materialNames": [
+  "MAT_CastStone",
+  "MAT_DoorOak",
+  "MAT_GlassDark",
+  "MAT_GlassLeaded",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneLight",
+  "MAT_StonePanelGrey",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark",
+  "MAT_GlassLeaded"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_428_STARBUCKS": {
+   "name": "SHADOW_CRAIG_428_STARBUCKS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 6,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 72,
+   "usedObjects": 6,
+   "boxedObjects": 0,
+   "tris": 72,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_428_STARBUCKS": {
+   "name": "COLLIDER_CRAIG_428_STARBUCKS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 14,
+   "usedObjects": 14,
+   "boxedObjects": 0,
+   "parts": 335,
+   "reliefParts": 243,
+   "droppedFaces": 1002,
+   "trisAfterRelief": 2114,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2114,
+   "tris": 2114,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 4138,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_428_STARBUCKS_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_428_STARBUCKS": {
+   "value": 72,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_428_STARBUCKS": {
+   "value": 2114,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

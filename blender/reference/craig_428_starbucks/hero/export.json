@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_428_starbucks.raw.glb",
+ "objects": 14,
+ "triangles": 4138,
+ "materials": 10,
+ "proxies": {
+  "SHADOW_CRAIG_428_STARBUCKS": {
+   "name": "SHADOW_CRAIG_428_STARBUCKS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 6,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 72,
+   "usedObjects": 6,
+   "boxedObjects": 0,
+   "tris": 72,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_428_STARBUCKS": {
+   "name": "COLLIDER_CRAIG_428_STARBUCKS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 14,
+   "usedObjects": 14,
+   "boxedObjects": 0,
+   "parts": 335,
+   "reliefParts": 243,
+   "droppedFaces": 1002,
+   "trisAfterRelief": 2114,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2114,
+   "tris": 2114,
+   "ok": true
+  }
+ },
+ "kb": 427.3,
+ "ok": true,
+ "slug": "craig_428_starbucks",
+ "command": "export"
+}

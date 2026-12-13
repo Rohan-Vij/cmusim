@@ -1,0 +1,48 @@
+{
+  "slug": "craig_428_starbucks",
+  "osm": "way/1306720931",
+  "name": "Starbucks, 428 South Craig Street",
+  "model": "models/craig_428_starbucks.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-across",
+      "x": -252.5,
+      "y": -63.8,
+      "heading": 2,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "craig-forbes-corner",
+      "x": -269.4,
+      "y": -61.2,
+      "heading": 45,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "sidewalk-starbucks-door",
+      "x": -264.4,
+      "y": -49.7,
+      "heading": 85,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5553,
+    "roofMedian": 0.064,
+    "tris": 4118,
+    "calls": 10,
+    "kb": 140.2,
+    "iouWaiver": "lidar-only cells are all neighbours: the same block's craig_417 part continues the roof north with no step (way/172661493), the Joseph Stern Building way/172661098, cornice-edge DSM smear, and Forbes / S Craig buses and street trees (src/_audit.json); 0 model-only cells"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/1306720931",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "Starbucks at the NE corner of S Craig St and Forbes Ave (425 S Craig St / 4601 Forbes Ave): the south 11 m of the three-storey white-painted commercial block whose north part is craig_417 (shared split v -32.30 in the craig_413 grid). Rusticated stone storefront piers with a leaded transom band, the red-brown wood Starbucks door on S Craig, tall cream bulkheads on Forbes, STARBUCKS COFFEE fascia signs on both fronts, painted-brick upper floors with corner and mid quoins, four windows per floor on Forbes (2 + 2), a modillioned cornice and a bare membrane roof. Integrate: lower the procedural Joseph Stern Building (way/172661098) to height ~14.2 in data/overrides.json so it does not stand over the rear; signs.json styles white on dark for SIGN_1 / SIGN_2. Brief says cmu:false."
+}

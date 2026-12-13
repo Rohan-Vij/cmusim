@@ -1,0 +1,170 @@
+{
+ "cells_compared": 60,
+ "roof_residual_median_abs": 0.064,
+ "roof_residual_p95_abs": 0.132,
+ "roof_bias_median": -0.064,
+ "iou_lidar": 0.4303,
+ "iou_osm": 0.5587,
+ "iou_lidar_tolerant": 0.5553,
+ "cells_lidar_only_beyond_1m": 185,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -269.0,
+   -50.0
+  ],
+  [
+   -267.0,
+   -50.0
+  ],
+  [
+   -263.0,
+   -36.0
+  ],
+  [
+   -261.0,
+   -34.0
+  ],
+  [
+   -259.0,
+   -33.0
+  ],
+  [
+   -256.0,
+   -39.0
+  ],
+  [
+   -254.0,
+   -38.0
+  ],
+  [
+   -252.0,
+   -38.0
+  ],
+  [
+   -250.0,
+   -54.0
+  ],
+  [
+   -248.0,
+   -55.0
+  ],
+  [
+   -246.0,
+   -39.0
+  ],
+  [
+   -245.0,
+   -41.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 18.76,
+ "dsm_max_in_footprint": 18.75,
+ "worst_cells": [
+  [
+   -260.0,
+   -48.0,
+   17.71,
+   18.72
+  ],
+  [
+   -260.0,
+   -46.0,
+   17.66,
+   17.99
+  ],
+  [
+   -259.0,
+   -41.0,
+   17.52,
+   17.65
+  ],
+  [
+   -258.0,
+   -41.0,
+   17.5,
+   17.63
+  ],
+  [
+   -257.0,
+   -41.0,
+   17.48,
+   17.61
+  ],
+  [
+   -256.0,
+   -41.0,
+   17.47,
+   17.59
+  ],
+  [
+   -255.0,
+   -41.0,
+   17.45,
+   17.57
+  ],
+  [
+   -255.0,
+   -42.0,
+   17.48,
+   17.6
+  ],
+  [
+   -253.0,
+   -41.0,
+   17.42,
+   17.54
+  ],
+  [
+   -252.0,
+   -41.0,
+   17.41,
+   17.52
+  ],
+  [
+   -259.0,
+   -42.0,
+   17.55,
+   17.66
+  ],
+  [
+   -258.0,
+   -42.0,
+   17.53,
+   17.64
+  ],
+  [
+   -254.0,
+   -41.0,
+   17.44,
+   17.54
+  ],
+  [
+   -255.0,
+   -43.0,
+   17.51,
+   17.61
+  ],
+  [
+   -258.0,
+   -43.0,
+   17.56,
+   17.66
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_428_starbucks\\ref.json",
+ "iou_waiver": "lidar-only cells are all neighbours: the same block's craig_417 part continues the roof north with no step (way/172661493), the Joseph Stern Building way/172661098, cornice-edge DSM smear, and Forbes / S Craig buses and street trees (src/_audit.json); 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5553 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_428_starbucks",
+ "command": "verify"
+}
