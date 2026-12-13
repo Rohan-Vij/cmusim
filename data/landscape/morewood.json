@@ -35,6 +35,22 @@
    140
   ],
   [
+   265.6,
+   140
+  ],
+  [
+   264.6,
+   170
+  ],
+  [
+   238,
+   170
+  ],
+  [
+   238,
+   140
+  ],
+  [
    196,
    140
   ],
@@ -61,7 +77,7 @@
   "Street View Apr 2023: 1099 Morewood (NW corner, h20), 1085 Morewood (h25), 1079 Morewood (h205), 1052 Morewood (h215), 1060 Morewood shuttle lay-by (h290)",
   "2024 lidar DEM/DSM (bank, forecourt and drive levels; pole false positives) and OSM sidewalks/paths"
  ],
- "notes": "Morewood Ave: kept OSM centreline/width 10.4 m (SV fits 2 SB + 1 NB lanes south of the forecourt, 1+1 with a hatched yellow median north of it); automatic paint suppressed s 21..170 and redrawn (Forbes stop bar and crosswalk kept). Lane-line position (+1.75 m) and median taper ends are estimates; the SB curb lane near Forbes may be a bike/right-turn lane. Wooden utility poles with cobra heads replace 7 lidar 'trees'. Shuttle lay-by: red brick running bond, yellow island curb, glass shelter, lamps; positions +-1.5 m. Forecourt: lawn panel framed by 2 m walks with two flush stone rings (satellite), foundation shrubs. The 'path' between Morewood Gardens and Stever House is really a two-way access drive (yellow centre, STOP) - drawn as asphalt + curbs + walks; its west end into the surface lot is not detailed. E-Tower courtyard walks/steps from OSM + DEM (canopy hides them); Forbes stair flight counts are estimates. Not covered: the surface lot west of Morewood Gardens (stall lines), the Stever House plaza north of the drive, the east side beyond the sidewalk (Greek houses).",
+ "notes": "Morewood Ave: kept OSM centreline/width 10.4 m (SV fits 2 SB + 1 NB lanes south of the forecourt, 1+1 with a hatched yellow median north of it); automatic paint suppressed s 21..170 and redrawn (Forbes stop bar and crosswalk kept). Lane-line position (+1.75 m) and median taper ends are estimates; the SB curb lane near Forbes may be a bike/right-turn lane. Wooden utility poles with cobra heads replace 7 lidar 'trees'. Shuttle lay-by: red brick running bond, yellow island curb, glass shelter, lamps; positions +-1.5 m. Forecourt: lawn panel framed by 2 m walks with two flush stone rings (satellite), foundation shrubs. The 'path' between Morewood Gardens and Stever House is really a two-way access drive (yellow centre, STOP) - drawn as asphalt + curbs + walks; its west end into the surface lot is not detailed. E-Tower courtyard walks/steps from OSM + DEM (canopy hides them); Forbes stair flight counts are estimates. Stever House frontage (boundary extended to y 170): the brick walk along the east face really runs straight north from the corner diagonal, parallel to Morewood Ave, about 2 m east of the OSM walk (2D satellite measured against the lidar street trees; OSM walk covered with beds / lawn); it widens into a brick entry plaza out to the two precast planters (lidar 0.7 m boxes at x 259) and up to the doors at grade (lidar ground 12.85-12.95, no step or ramp). Raised bed behind a 0.9 m cast-stone wall in front of the stair bay (lidar 0.9-1.0 m line), bike rack by the stair-bay pier, hydrangea beds against the wing, two green globe lamps at the back of the sidewalk flanking the entrance (Street View Sep 2023; positions +-1 m). Not covered: the surface lot west of Morewood Gardens (stall lines), the east side beyond the sidewalk (Greek houses).",
  "surfaces": [
   {
    "id": "mg_court_lawn",
@@ -3455,6 +3471,294 @@
     1.5,
     1.6
    ]
+  },
+  {
+   "id": "stever_entry_bed_s",
+   "type": "mulch",
+   "polygon": [
+    [
+     253.1,
+     131.25
+    ],
+    [
+     256.55,
+     131.3
+    ],
+    [
+     256.75,
+     127.5
+    ],
+    [
+     256.95,
+     123.5
+    ],
+    [
+     258.16,
+     118.46
+    ],
+    [
+     260.6,
+     113.9
+    ],
+    [
+     258.36,
+     115.04
+    ],
+    [
+     250.27,
+     117.07
+    ],
+    [
+     248.0,
+     117.2
+    ],
+    [
+     249.4,
+     123.4
+    ],
+    [
+     252.1,
+     122.8
+    ],
+    [
+     252.4,
+     127.8
+    ],
+    [
+     253.0,
+     130.95
+    ]
+   ],
+   "mix": {
+    "hydrangea": 3,
+    "shrub": 2,
+    "perennial": 1
+   },
+   "density": 0.5,
+   "seed": 31
+  },
+  {
+   "id": "stever_planter_bed",
+   "type": "planting",
+   "polygon": [
+    [
+     251.35,
+     139.65
+    ],
+    [
+     254.35,
+     139.55
+    ],
+    [
+     255.95,
+     148.7
+    ],
+    [
+     249.2,
+     148.9
+    ],
+    [
+     249.4,
+     143.4
+    ],
+    [
+     251.25,
+     143.5
+    ]
+   ],
+   "mix": {
+    "hydrangea": 2,
+    "shrub": 2,
+    "perennial": 2,
+    "grass": 1
+   },
+   "density": 0.8,
+   "seed": 32
+  },
+  {
+   "id": "stever_e_bed_n",
+   "type": "mulch",
+   "polygon": [
+    [
+     249.0,
+     148.9
+    ],
+    [
+     253.0,
+     148.8
+    ],
+    [
+     252.7,
+     163.5
+    ],
+    [
+     248.5,
+     163.8
+    ]
+   ],
+   "mix": {
+    "hydrangea": 2,
+    "shrub": 3,
+    "yew": 1
+   },
+   "density": 0.5,
+   "seed": 33
+  },
+  {
+   "id": "stever_e_lawn_n",
+   "type": "lawn",
+   "polygon": [
+    [
+     252.9,
+     148.8
+    ],
+    [
+     255.95,
+     148.7
+    ],
+    [
+     254.75,
+     168.0
+    ],
+    [
+     252.6,
+     168.0
+    ]
+   ]
+  },
+  {
+   "id": "stever_e_walk",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     260.6,
+     113.8
+    ],
+    [
+     264.0,
+     112.2
+    ],
+    [
+     259.84,
+     119.54
+    ],
+    [
+     259.75,
+     126.0
+    ],
+    [
+     259.55,
+     131.0
+    ],
+    [
+     258.9,
+     138.5
+    ],
+    [
+     258.3,
+     142.0
+    ],
+    [
+     258.0,
+     150.0
+    ],
+    [
+     256.75,
+     168.0
+    ],
+    [
+     254.75,
+     168.0
+    ],
+    [
+     255.85,
+     150.0
+    ],
+    [
+     256.0,
+     148.7
+    ],
+    [
+     254.4,
+     139.3
+    ],
+    [
+     256.55,
+     131.3
+    ],
+    [
+     256.75,
+     127.5
+    ],
+    [
+     256.95,
+     123.5
+    ],
+    [
+     258.16,
+     118.46
+    ]
+   ],
+   "pattern": "running_bond",
+   "unit": [
+    0.2,
+    0.1
+   ],
+   "angle": 93,
+   "colour": "#a9675a"
+  },
+  {
+   "id": "stever_entry_plaza",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     250.15,
+     131.5
+    ],
+    [
+     253.16,
+     130.8
+    ],
+    [
+     256.55,
+     131.3
+    ],
+    [
+     259.55,
+     131.6
+    ],
+    [
+     259.4,
+     139.3
+    ],
+    [
+     254.6,
+     139.3
+    ],
+    [
+     254.35,
+     139.6
+    ],
+    [
+     251.4,
+     139.7
+    ],
+    [
+     251.3,
+     138.45
+    ],
+    [
+     250.0,
+     138.45
+    ]
+   ],
+   "pattern": "running_bond",
+   "unit": [
+    0.2,
+    0.1
+   ],
+   "angle": 93,
+   "colour": "#a9675a"
   }
  ],
  "lines": [
@@ -3646,6 +3950,46 @@
    "height": 0.15,
    "width": 0.15,
    "material": "concrete"
+  },
+  {
+   "id": "stever_planter_wall",
+   "type": "wall",
+   "path": [
+    [
+     254.4,
+     139.0
+    ],
+    [
+     256.0,
+     148.7
+    ],
+    [
+     250.9,
+     148.9
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.35,
+   "material": "stone",
+   "colour": "#dcd7cc"
+  },
+  {
+   "id": "stever_planter_edge_s",
+   "type": "planter_edge",
+   "path": [
+    [
+     251.4,
+     139.7
+    ],
+    [
+     254.4,
+     139.55
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15,
+   "material": "stone",
+   "colour": "#dcd7cc"
   }
  ],
  "steps": [
@@ -4439,6 +4783,54 @@
    "y": -25.63,
    "heading": 292.9,
    "colour": "#2b2d30"
+  },
+  {
+   "id": "stever_entry_planter_s",
+   "type": "planter",
+   "x": 258.95,
+   "y": 135.6,
+   "heading": 93,
+   "size": [
+    0.9,
+    0.9,
+    0.75
+   ]
+  },
+  {
+   "id": "stever_entry_planter_n",
+   "type": "planter",
+   "x": 258.95,
+   "y": 137.9,
+   "heading": 93,
+   "size": [
+    0.9,
+    0.9,
+    0.75
+   ]
+  },
+  {
+   "id": "stever_bike_rack",
+   "type": "bike_rack",
+   "x": 252.7,
+   "y": 139.15,
+   "heading": 3,
+   "count": 2
+  },
+  {
+   "id": "stever_lamp_s",
+   "type": "lamp_globe",
+   "x": 264.95,
+   "y": 134.4,
+   "colour": "#24382c",
+   "height": 3.8
+  },
+  {
+   "id": "stever_lamp_n",
+   "type": "lamp_globe",
+   "x": 264.8,
+   "y": 143.8,
+   "colour": "#24382c",
+   "height": 3.8
   }
  ],
  "trees": {
@@ -4453,7 +4845,8 @@
    "t711",
    "t730",
    "t766",
-   "t740"
+   "t740",
+   "t773"
   ],
   "edit": [
    {
@@ -4477,7 +4870,17 @@
     "note": "hero clash (pipeline/tree_hero_clash.py) with greek_house_27630033 (Alpha Phi House): crown-graze (solid geometry 0.7 m into the 2.6 m crown (nearest 1.9 m from the trunk, at 2-2 m), the NW deck stair and railings). Decision: a real lidar tree (h 8.9) beside the deck, trunk clear of the model; r 2.3 -> 1.2 keeps the drawn crown out of the deck"
    }
   ],
-  "add": []
+  "add": [
+   {
+    "x": 254.4,
+    "y": 142.5,
+    "h": 6.1,
+    "r": 2.4,
+    "kind": "deciduous",
+    "form": "oval",
+    "note": "replaces lidar t773 (256.71, 141.98): Street View Sep 2023 shows this multi-stem tree rising from the raised bed behind the low wall in front of the stair bay; the lidar crown (hag 3-6 m over x 253.5-258.5, y 140-145.5) overhangs the walk, so its centroid sits ~2 m east of the trunk"
+   }
+  ]
  },
  "streets": {
   "roads": [],
