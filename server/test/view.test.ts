@@ -78,3 +78,29 @@ test('creates, shows the nearest, renames and disposes avatars', () => {
   view.dispose();
   assert.ok(made.every((m) => m.disposed));
 });
+
+test('a costume change is worn in place when the avatar can, else the avatar is rebuilt', () => {
+  const camera = new THREE.PerspectiveCamera();
+  const a = { ...player('a', 0), costume: 's2h0' };
+  const b = { ...player('b', 5), costume: 's1h1' };
+  const src = source([a, b]);
+  const worn: string[] = [];
+  let built = 0;
+  // 'a' can wear costumes in place; 'b' cannot (no setCostume)
+  const f = (o: { name?: string; costume?: string }) => {
+    built++;
+    const inst: AvatarInstance = {
+      object: new THREE.Object3D(), update: () => {}, setName: () => {}, dispose: () => {},
+    };
+    if (o.name === 'Pa') inst.setCostume = (c) => { worn.push(c); return true; };
+    return inst;
+  };
+  const view = new RemoteAvatars(src, { camera, factory: f });
+  assert.equal(built, 2);
+  src.set([{ ...a, costume: 's9h3t2b4p0' }, { ...b, costume: 's3h2' }]);
+  assert.deepEqual(worn, ['s9h3t2b4p0']);
+  assert.equal(built, 3, 'only the avatar without setCostume is rebuilt');
+  src.set([{ ...a, costume: 's9h3t2b4p0' }, { ...b, costume: 's3h2' }]);
+  assert.equal(built, 3, 'no change, no work');
+  view.dispose();
+});

@@ -9,5 +9,7 @@ export interface AvatarInstance {
   object: THREE.Object3D;
   update(state: PlayerState, anim: string, dt: number): void;
   setName(name: string): void;
+  /** wear another costume string in place (optional: without it, a costume change rebuilds the avatar) */
+  setCostume?(costume: string): boolean;
   dispose(): void;
 }

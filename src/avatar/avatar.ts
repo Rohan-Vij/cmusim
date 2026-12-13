@@ -5,7 +5,11 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { onQuality } from '../landscape/util';
 import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
-import { farGeometry, farMaterial } from './lod';
+import {
+  DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, slotColours, tartanOf,
+  type Costume, type Tartan,
+} from './costume';
+import { farGeometry } from './lod';
 import { NameTag } from './nameTag';
 import type { PlayerState } from '../player/state';
 import type { AvatarInstance } from './types';
@@ -13,7 +17,7 @@ import type { AvatarInstance } from './types';
 
 /**
  * Player avatars: the CMU student (public/models/characters/student.glb, built by
- * blender/characters/src/build_student.py), one skinned mesh + one material, cloned per player.
+ * blender/characters/src/build_student.py), one skinned mesh + one material per player, one shared program.
  *
  *   await preloadAvatar();                         // once, before the loader warm-up
  *   const a = createAvatar({ name, costume });     // sync; an avatar created before the load fills in later
@@ -25,10 +29,14 @@ import type { AvatarInstance } from './types';
  *   pose(anim, time) pins a clip at a time (no fade): scripted, time-driven playback (the cinematic).
  * - Facing: the movement direction while moving (else the last facing); `faceHeading` (first person) follows
  *   state.heading. Fly mode leans into the flight.
- * - LOD: skinned within LOD_NEAR (60 m), a rigid ~150-tri figure (src/avatar/lod.ts) to CULL (200 m), nothing
+ * - LOD: skinned within LOD_NEAR (60 m), a rigid ~260-tri figure in the costume colours (src/avatar/lod.ts) to CULL (200 m), nothing
  *   beyond. Clips only play for the skinned level.
- * - Costumes: `costume` = 's<skin>h<hair>' (indices into SKIN_TONES / HAIR_COLOURS), else picked from the name.
- *   Skin and hair are recoloured in the vertex shader (per-avatar uniforms, one shared program).
+ * - Costumes (src/avatar/costume.ts): `costume` is the costume string (skin, hair style and colour, top, bottoms, shoes,
+ *   hat, glasses), else one picked from the name. The glb holds every costume part in one skinned mesh with shared
+ *   vertex buffers; an avatar draws one index buffer of just its parts (cached per combination), so it is still one
+ *   draw + one shadow draw. Colours: every vertex has a slot (cmTint.x: skin, hair, top, accent, bottoms, shoes,
+ *   hat) and a shade (cmTint.y); the vertex shader paints slot colour * shade from per-avatar uniforms. The kilt's
+ *   slot is the tartan: the fragment shader weaves the costume's sett (uTt*) at (cmTint.y, cmTint.z) = (u, v) m.
  * - Shadows (C2): the skinned mesh casts into cascade 0 only, within SHADOW_DIST[q] m of the camera; it is
  *   userData.dynamic (C5) so the static freeze skips it and the shadow cadence redraws for it.
  * - Warm-up: on 'cmusim:warmup' begin every level and the tag show so their programs compile in the loader.
@@ -42,17 +50,23 @@ export const ANIMS = ['idle', 'walk', 'run', 'jump', 'fall', 'swing', 'drive', '
 export type AvatarAnim = (typeof ANIMS)[number];
 const WALK_SPEED = 1.5, RUN_SPEED = 4.5, RUN_FROM = 3.6; // clips' authored speeds; the player walks 2.6 and runs 8 m/s
 const FADE = 0.18;
-/** default colours baked into the glb (linear, as vertex colours are stored); the shader swaps these */
-const SKIN_KEY = new THREE.Color('#c8946e');
-const HAIR_KEY = new THREE.Color('#3a271b');
-export const SKIN_TONES = ['#f2cdb0', '#e3b08c', '#c8946e', '#a66e48', '#7b4c30', '#55331f'];
-export const HAIR_COLOURS = ['#3a271b', '#16110e', '#6b4428', '#b08a52', '#7a3519', '#2c2c30'];
+/** a tartan's full sett (both halves) spans this many metres of cloth */
+const SETT_M = 0.22;
+/** stripes per half sett the shader reads (src/avatar/costume.ts TARTANS stay within it) */
+const SETT_MAX = 14;
+export { HAIR_COLOURS, SKIN_TONES } from './costume';
 
 export type { AvatarInstance };
 
 interface Template {
   scene: THREE.Object3D;
   clips: Map<string, THREE.AnimationClip>;
+  /** the full skinned geometry (every part); per-costume geometries share its attributes */
+  base: THREE.BufferGeometry;
+  /** triangle indices per part name */
+  parts: Map<string, number[]>;
+  /** costume part list → geometry */
+  geometries: Map<string, THREE.BufferGeometry>;
 }
 
 let template: Template | null = null;
@@ -70,16 +84,18 @@ export function preloadAvatar(url = AVATAR_URL): Promise<void> {
   loading ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((gltf) => {
     const t0 = performance.now();
     const scene = gltf.scene;
+    let base: THREE.BufferGeometry | null = null;
+    let parts = new Map<string, number[]>();
     scene.traverse((o) => {
       const m = o as THREE.SkinnedMesh;
-      if (!m.isSkinnedMesh) return;
-      addTint(m.geometry);
-      // generous fixed bounds (arms up, jump): never recomputed per pose
-      m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.35);
-      m.geometry.boundingBox = new THREE.Box3(new THREE.Vector3(-1, -0.4, -1), new THREE.Vector3(1, 2.3, 1));
+      if (!m.isSkinnedMesh || base) return;
+      parts = splitParts(m.geometry, String(m.userData.cm_parts ?? 'body').split(','));
+      base = m.geometry;
+      fixedBounds(base);
     });
+    if (!base) throw new Error('avatar: no skinned mesh in ' + url);
     const clips = new Map(gltf.animations.map((c) => [c.name, c]));
-    template = { scene, clips };
+    template = { scene, clips, base, parts, geometries: new Map() };
     performance.measure?.('cm:avatar', { start: t0, end: performance.now() });
     for (const a of live) a.build();
     if (live.size) dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'avatar' } }));
@@ -91,7 +107,7 @@ export function preloadAvatar(url = AVATAR_URL): Promise<void> {
 export function isAvatarLoaded() { return template !== null; }
 
 /** Create an avatar. Synchronous: before preloadAvatar() resolves it is an empty group that fills in. */
-export function createAvatar(opts: { name?: string; costume?: string; camera?: THREE.Camera } = {}): AvatarInstance & Avatar {
+export function createAvatar(opts: AvatarOptions = {}): AvatarInstance & Avatar {
   if (!loading) void preloadAvatar();
   return new Avatar(opts);
 }
@@ -108,48 +124,191 @@ export function animFor(state: PlayerState): AvatarAnim {
 
 const horizontalSpeed = (s: PlayerState) => Math.hypot(s.velocity.x, s.velocity.z);
 
-/** 's<skin>h<hair>' for a name (stable), or random when the name is empty. */
+/** A stable costume string for a name (random when the name is empty): skin and hair vary, the CMU hoodie stays. */
 export function costumeFor(seed: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  if (!seed) h = (Math.random() * 0xffffffff) >>> 0;
-  h >>>= 0;
-  return `s${h % SKIN_TONES.length}h${(h >>> 8) % HAIR_COLOURS.length}`;
+  return encodeCostume(costumeForSeed(seed));
 }
 
-export function parseCostume(c: string | undefined): { skin: number; hair: number } | null {
-  const m = /^s(\d+)h(\d+)$/.exec(c ?? '');
-  if (!m) return null;
-  return { skin: Math.min(Number(m[1]), SKIN_TONES.length - 1), hair: Math.min(Number(m[2]), HAIR_COLOURS.length - 1) };
+/** Decode a costume string (src/avatar/costume.ts decodeCostume): null when nothing in it is usable. */
+export function parseCostume(c: string | undefined): Costume | null {
+  return decodeCostume(c);
 }
 
-/** Per-vertex tint class from the baked colours: 1 = skin, 2 = hair, 0 = clothes (fixed colours). */
-function addTint(g: THREE.BufferGeometry) {
-  const col = g.getAttribute('color');
-  if (!col) return;
-  const n = col.count;
-  const tint = new Float32Array(n);
-  const near = (i: number, c: THREE.Color) => Math.abs(col.getX(i) - c.r) + Math.abs(col.getY(i) - c.g) + Math.abs(col.getZ(i) - c.b) < 0.02;
-  for (let i = 0; i < n; i++) tint[i] = near(i, SKIN_KEY) ? 1 : near(i, HAIR_KEY) ? 2 : 0;
-  g.setAttribute('cmTint', new THREE.BufferAttribute(tint, 1));
+const fixedBounds = (g: THREE.BufferGeometry) => {
+  // generous fixed bounds (arms up, jump): never recomputed per pose
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.35);
+  g.boundingBox = new THREE.Box3(new THREE.Vector3(-1, -0.4, -1), new THREE.Vector3(1, 2.3, 1));
+};
+
+/**
+ * Prepare the loaded mesh: fold the costume attributes (_cmslot, _cmshade, _cmv from build_student.py) into one
+ * vec3 `cmTint` = (slot, shade or tartan u, tartan v) and bucket the triangles by part (_cmpart). A glb without them
+ * (an older build) draws whole, with its baked colours.
+ */
+function splitParts(g: THREE.BufferGeometry, names: string[]): Map<string, number[]> {
+  const n = g.getAttribute('position').count;
+  const slot = g.getAttribute('_cmslot'), shade = g.getAttribute('_cmshade'), v = g.getAttribute('_cmv');
+  const part = g.getAttribute('_cmpart');
+  const tint = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    tint[i * 3] = slot ? Math.round(slot.getX(i)) : 0;
+    tint[i * 3 + 1] = shade ? shade.getX(i) : 1;
+    tint[i * 3 + 2] = v ? v.getX(i) : 0;
+  }
+  g.setAttribute('cmTint', new THREE.BufferAttribute(tint, 3));
+  const buckets = names.map(() => [] as number[]);
+  const idx = g.index;
+  const count = idx ? idx.count : n;
+  for (let t = 0; t + 2 < count; t += 3) {
+    const a = idx ? idx.getX(t) : t, b = idx ? idx.getX(t + 1) : t + 1, c = idx ? idx.getX(t + 2) : t + 2;
+    const p = part ? Math.round(part.getX(a)) : 0;
+    (buckets[p] ?? buckets[0]).push(a, b, c);
+  }
+  for (const k of ['_cmslot', '_cmshade', '_cmv', '_cmpart']) g.deleteAttribute(k);
+  return new Map(names.map((name, i) => [name, buckets[i]]));
 }
 
-/** Shared onBeforeCompile (same source for every avatar = one program): skin / hair recolour. */
+/** The geometry for a costume's parts: the template's attributes and an index of just those parts (cached). */
+function geometryFor(t: Template, parts: string[]): THREE.BufferGeometry {
+  const have = parts.filter((p) => t.parts.has(p));
+  const key = have.join(',');
+  let g = t.geometries.get(key);
+  if (g) return g;
+  if (!t.parts.has('body')) return t.base; // an older glb: one undivided mesh
+  g = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(t.base.attributes)) g.setAttribute(name, a);
+  let len = 0;
+  for (const p of have) len += t.parts.get(p)!.length;
+  const n = t.base.getAttribute('position').count;
+  const idx = n > 65535 ? new Uint32Array(len) : new Uint16Array(len);
+  let o = 0;
+  for (const p of have) { idx.set(t.parts.get(p)!, o); o += t.parts.get(p)!.length; }
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.name = `avatar:${key}`;
+  fixedBounds(g);
+  t.geometries.set(key, g);
+  return g;
+}
+
+/** Per-avatar shader inputs: slot colours and the tartan (the same uniform objects every compile picks up). */
+interface AvatarUniforms {
+  uAvCol: { value: THREE.Color[] };
+  uTtCol: { value: THREE.Color[] };
+  uTtEdge: { value: THREE.Vector4[] };
+  /** x: half sett (threads), y: threads per metre, z: stripes */
+  uTt: { value: THREE.Vector4 };
+}
+
+const TINT_VERT_PARS = /* glsl */ `
+attribute vec3 cmTint;
+uniform vec3 uAvCol[${SLOT_COUNT}];
+varying vec3 vCmTartan;
+`;
+const TINT_VERT = /* glsl */ `
+vCmTartan = vec3( 0.0 );
+#ifdef USE_COLOR
+{
+  int cmS = int( cmTint.x + 0.5 );
+  if ( cmS == 11 ) vCmTartan = vec3( 1.0, cmTint.yz );
+  else if ( cmS > 0 && cmS < ${SLOT_COUNT} ) vColor.rgb = uAvCol[ cmS ] * cmTint.y;
+}
+#endif
+`;
+const TINT_FRAG_PARS = /* glsl */ `
+varying vec3 vCmTartan;
+uniform vec3 uTtCol[${SETT_MAX}];
+uniform vec4 uTtEdge[${Math.ceil(SETT_MAX / 4)}];
+uniform vec4 uTt;
+// the stripe colour at thread t of a symmetric sett (mirrored at both pivots)
+vec3 cmSett( float t ) {
+  float h = uTt.x;
+  float p = mod( t, 2.0 * h );
+  p = p > h ? 2.0 * h - p : p;
+  vec3 c = uTtCol[ 0 ];
+  for ( int i = 0; i < ${SETT_MAX}; i++ ) {
+    if ( float( i ) >= uTt.z ) break;
+    c = uTtCol[ i ];
+    if ( p < uTtEdge[ i / 4 ][ i - ( i / 4 ) * 4 ] ) break;
+  }
+  return c;
+}
+// warp and weft at (u, v) m, box-filtered over the pixel, in a 2/2 twill where a thread is wider than a pixel
+vec3 cmTartan( vec2 uv ) {
+  vec2 th = uv * uTt.y;
+  vec2 fw = fwidth( th ) * 0.33;
+  vec3 wa = ( cmSett( th.x - fw.x ) + cmSett( th.x ) + cmSett( th.x + fw.x ) ) / 3.0;
+  vec3 we = ( cmSett( th.y - fw.y ) + cmSett( th.y ) + cmSett( th.y + fw.y ) ) / 3.0;
+  float twill = step( 2.0, mod( floor( th.x ) + floor( th.y ), 4.0 ) );
+  float weave = 1.0 - smoothstep( 0.15, 0.4, max( fw.x, fw.y ) );
+  return mix( mix( wa, we, 0.5 ), mix( wa, we, twill ), weave * 0.8 );
+}
+`;
+const TINT_FRAG = /* glsl */ `
+if ( vCmTartan.x > 0.5 ) diffuseColor.rgb = cmTartan( vCmTartan.yz );
+`;
+
+/** Shared onBeforeCompile (same source for every avatar = one program): slot colours, the kilt's tartan. */
 function tintShader(this: THREE.Material, shader: THREE.WebGLProgramParametersWithUniforms) {
-  shader.uniforms.uAvSkin = this.userData.avSkin;
-  shader.uniforms.uAvHair = this.userData.avHair;
+  Object.assign(shader.uniforms, this.userData.av as AvatarUniforms);
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute float cmTint;\nuniform vec3 uAvSkin;\nuniform vec3 uAvHair;')
-    .replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nif ( cmTint > 0.5 ) vColor.rgb = cmTint > 1.5 ? uAvHair : uAvSkin;\n#endif');
+    .replace('#include <common>', `#include <common>${TINT_VERT_PARS}`)
+    .replace('#include <color_vertex>', `#include <color_vertex>${TINT_VERT}`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>${TINT_FRAG_PARS}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>${TINT_FRAG}`);
 }
 
-function avatarMaterial(skin: THREE.Color, hair: THREE.Color): THREE.MeshStandardMaterial {
+function avatarUniforms(): AvatarUniforms {
+  return {
+    uAvCol: { value: Array.from({ length: SLOT_COUNT }, () => new THREE.Color(1, 1, 1)) },
+    uTtCol: { value: Array.from({ length: SETT_MAX }, () => new THREE.Color(0, 0, 0)) },
+    uTtEdge: { value: Array.from({ length: Math.ceil(SETT_MAX / 4) }, () => new THREE.Vector4(1e9, 1e9, 1e9, 1e9)) },
+    uTt: { value: new THREE.Vector4(1, 1, 1, 0) },
+  };
+}
+
+/** Write a costume's colours and tartan into an avatar's uniforms. */
+function applyCostume(u: AvatarUniforms, c: Costume) {
+  const cols = slotColours(c);
+  for (let i = 0; i < SLOT_COUNT; i++) u.uAvCol.value[i].set(cols[i]);
+  setTartan(u, tartanOf(c));
+}
+
+function setTartan(u: AvatarUniforms, t: Tartan) {
+  const sett = t.sett.slice(0, SETT_MAX);
+  let acc = 0;
+  sett.forEach(([k, n], i) => {
+    acc += n;
+    u.uTtCol.value[i].set(t.colours[k] ?? '#808080');
+    u.uTtEdge.value[i >> 2].setComponent(i & 3, acc);
+  });
+  u.uTt.value.set(acc, (2 * acc) / SETT_M, sett.length, 0);
+}
+
+function avatarMaterial(u: AvatarUniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 });
   m.name = 'Avatar';
-  m.userData.avSkin = { value: skin };
-  m.userData.avHair = { value: hair };
+  m.userData.av = u;
   m.onBeforeCompile = tintShader;
   return finalizeMaterial(m, 'hard');
+}
+
+/** Plain (unfinalized) avatar material for a renderer of its own (the customization preview: no scene lighting). */
+function previewMaterial(u: AvatarUniforms): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 });
+  m.name = 'AvatarPreview';
+  m.userData.av = u;
+  m.onBeforeCompile = tintShader;
+  return m;
+}
+
+
+export interface AvatarOptions {
+  name?: string;
+  costume?: string;
+  camera?: THREE.Camera;
+  /** a plain material for a renderer of its own (the customization preview), not the scene's shading */
+  plain?: boolean;
 }
 
 const _cam = new THREE.Vector3();
@@ -162,12 +321,13 @@ export class Avatar implements AvatarInstance {
   private readonly far: THREE.Mesh;
   private readonly tag: NameTag;
   private skinned: THREE.SkinnedMesh | null = null;
-  private material: THREE.MeshStandardMaterial | null = null;
+  private readonly material: THREE.MeshStandardMaterial;
+  private readonly uniforms = avatarUniforms();
+  private look: Costume = { ...DEFAULT_COSTUME };
+  private lookString = '';
   private player: ClipPlayer | null = null;
   private head: THREE.Bone | null = null;
   private camera: THREE.Camera | null;
-  private skin = new THREE.Color();
-  private hair = new THREE.Color();
   /** the clip playing (after hysteresis): what a multiplayer client sends */
   anim: AvatarAnim = 'idle';
   /** yaw of the model (radians, three.js rotation.y; the model faces +Z at 0) */
@@ -192,13 +352,15 @@ export class Avatar implements AvatarInstance {
   private level: 0 | 1 | 2 = 0;
   private disposed = false;
 
-  constructor(opts: { name?: string; costume?: string; camera?: THREE.Camera }) {
+  constructor(opts: AvatarOptions) {
     this.camera = opts.camera ?? null;
+    this.material = opts.plain ? previewMaterial(this.uniforms) : avatarMaterial(this.uniforms);
     this.object.name = 'avatar';
     this.object.userData.dynamic = true; // C5
     this.model.name = 'avatar:model';
     this.object.add(this.model);
-    this.far = new THREE.Mesh(farGeometry(), farMaterial());
+    // the far figure shares the avatar's material (its colours; a non-skinned variant of the same program)
+    this.far = new THREE.Mesh(farGeometry(), this.material);
     this.far.name = 'avatar:far';
     this.far.castShadow = false;
     this.far.userData.collider = false;
@@ -206,7 +368,7 @@ export class Avatar implements AvatarInstance {
     this.model.add(this.far);
     this.tag = new NameTag(opts.name ?? '');
     this.object.add(this.tag.mesh);
-    this.setCostume(opts.costume ?? costumeFor(opts.name ?? ''));
+    if (!opts.costume || !this.setCostume(opts.costume)) this.setCostume(costumeFor(opts.name ?? ''));
     live.add(this);
     addEventListener('cmusim:warmup', this.onWarmup);
     if (!qualityHooked) {
@@ -221,12 +383,12 @@ export class Avatar implements AvatarInstance {
     if (!template || this.skinned || this.disposed) return;
     const root = cloneSkinned(template.scene);
     root.name = 'avatar:skinned';
-    this.material = avatarMaterial(this.skin, this.hair);
     root.traverse((o) => {
       const m = o as THREE.SkinnedMesh;
-      if (m.isSkinnedMesh) {
+      if (m.isSkinnedMesh && !this.skinned) {
         this.skinned = m;
-        m.material = this.material!;
+        m.geometry = geometryFor(template!, costumeParts(this.look));
+        m.material = this.material;
         m.castShadow = true;
         m.receiveShadow = true;
         m.userData.collider = false;
@@ -258,13 +420,22 @@ export class Avatar implements AvatarInstance {
 
   get name() { return this.tag.text; }
 
-  /** 's<skin>h<hair>' (see SKIN_TONES / HAIR_COLOURS); unknown strings keep the current look */
-  setCostume(costume: string) {
+  /**
+   * Wear a costume string (src/avatar/costume.ts; old 's<skin>h<hair>' strings too). Strings with nothing usable keep
+   * the current look and return false. Cheap: uniforms and a cached index buffer, no shader work.
+   */
+  setCostume(costume: string): boolean {
     const c = parseCostume(costume);
-    if (!c) return;
-    this.skin.set(SKIN_TONES[c.skin]);
-    this.hair.set(HAIR_COLOURS[c.hair]);
+    if (!c) return false;
+    this.look = c;
+    this.lookString = encodeCostume(c);
+    applyCostume(this.uniforms, c);
+    if (this.skinned && template) this.skinned.geometry = geometryFor(template, costumeParts(c));
+    return true;
   }
+
+  /** the costume worn, as its (normalized) string */
+  get costume(): string { return this.lookString; }
 
   update(state: PlayerState, anim: string, dt: number) {
     if (this.disposed) return;
@@ -400,7 +571,7 @@ export class Avatar implements AvatarInstance {
     this.disposed = true;
     live.delete(this);
     removeEventListener('cmusim:warmup', this.onWarmup);
-    this.material?.dispose();
+    this.material.dispose();
     this.tag.dispose();
     this.object.removeFromParent();
     dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'avatar' } }));

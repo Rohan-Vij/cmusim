@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { finalizeMaterial } from '../render/materials';
+import { SLOT } from './costume';
 
 /**
- * The far avatar (beyond LOD_NEAR m): a rigid ~150-triangle figure in the costume colours, one draw, shared
- * geometry and material for every avatar, never casting (C2: the skinned mesh casts only near the camera).
- * Facing the +Z axis like the skinned model; feet at the origin.
+ * The far avatar (beyond LOD_NEAR m): a rigid ~260-triangle figure, one draw, shared geometry for every avatar,
+ * never casting (C2: the skinned mesh casts only near the camera). It is drawn with its avatar's own material, so it
+ * wears the costume's colours: every part has a colour slot (cmTint.x, src/avatar/costume.ts SLOT) like the skinned
+ * mesh, plus the far-only slots for the forearms, shins and hair (skin for short sleeves, bare legs, no hair; the hat
+ * colour under a hat). Facing the +Z axis like the skinned model; feet at the origin.
  */
 let geometry: THREE.BufferGeometry | null = null;
-let material: THREE.MeshStandardMaterial | null = null;
 
-function part(g: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1): THREE.BufferGeometry {
+function part(g: THREE.BufferGeometry, hex: string, slot: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1): THREE.BufferGeometry {
   const ng = g.index ? g.toNonIndexed() : g;
   ng.deleteAttribute('uv');
   ng.scale(sx, sy, sz);
@@ -18,36 +19,40 @@ function part(g: THREE.BufferGeometry, hex: string, x: number, y: number, z: num
   const c = new THREE.Color(hex);
   const n = ng.getAttribute('position').count;
   const col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+  const tint = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    tint[i * 3] = slot; tint[i * 3 + 1] = 1;
+  }
   ng.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  ng.setAttribute('cmTint', new THREE.BufferAttribute(tint, 3));
   return ng;
 }
 
 export function farGeometry(): THREE.BufferGeometry {
   if (geometry) return geometry;
-  const cyl = (rt: number, rb: number, h: number, seg = 6) => new THREE.CylinderGeometry(rt, rb, h, seg, 1);
+  const cyl = (rt: number, rb: number, h: number, seg = 6, open = false) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open);
+  const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
   const parts = [
-    part(cyl(0.165, 0.175, 0.62, 8), '#c41230', 0, 1.17, 0, 1, 1, 0.68),             // hoodie torso
-    part(cyl(0.07, 0.06, 0.58), '#c41230', 0.215, 1.13, 0, 1, 1, 1),                    // sleeves
-    part(cyl(0.07, 0.06, 0.58), '#c41230', -0.215, 1.13, 0, 1, 1, 1),
-    part(new THREE.BoxGeometry(0.06, 0.15, 0.08), '#c8946e', 0.255, 0.78, 0),            // hands
-    part(new THREE.BoxGeometry(0.06, 0.15, 0.08), '#c8946e', -0.255, 0.78, 0),
-    part(cyl(0.08, 0.06, 0.86), '#3d5e8c', 0.095, 0.5, 0),                               // jeans
-    part(cyl(0.08, 0.06, 0.86), '#3d5e8c', -0.095, 0.5, 0),
-    part(new THREE.BoxGeometry(0.1, 0.08, 0.25), '#ecebe6', 0.1, 0.04, 0.05),            // sneakers
-    part(new THREE.BoxGeometry(0.1, 0.08, 0.25), '#ecebe6', -0.1, 0.04, 0.05),
-    part(cyl(0.05, 0.05, 0.12), '#c8946e', 0, 1.52, 0),                                  // neck
-    part(new THREE.IcosahedronGeometry(0.11, 0), '#c8946e', 0, 1.66, 0, 0.78, 1.12, 0.92), // head
-    part(new THREE.IcosahedronGeometry(0.12, 0), '#3a271b', 0, 1.71, -0.012, 0.75, 0.75, 0.88), // hair
+    part(cyl(0.165, 0.175, 0.62, 8), '#c41230', SLOT.top, 0, 1.17, 0, 1, 1, 0.68),            // torso
+    part(cyl(0.07, 0.066, 0.26), '#c41230', SLOT.top, 0.215, 1.29, 0),                         // upper sleeves
+    part(cyl(0.07, 0.066, 0.26), '#c41230', SLOT.top, -0.215, 1.29, 0),
+    part(cyl(0.064, 0.058, 0.32, 6, true), '#c41230', SLOT.farSleeve, 0.222, 1.0, 0),                   // forearms
+    part(cyl(0.064, 0.058, 0.32, 6, true), '#c41230', SLOT.farSleeve, -0.222, 1.0, 0),
+    part(box(0.06, 0.15, 0.08), '#c8946e', SLOT.skin, 0.255, 0.78, 0),                         // hands
+    part(box(0.06, 0.15, 0.08), '#c8946e', SLOT.skin, -0.255, 0.78, 0),
+    part(cyl(0.08, 0.07, 0.43, 6, true), '#3d5e8c', SLOT.bottom, 0.095, 0.715, 0),                      // thighs
+    part(cyl(0.08, 0.07, 0.43, 6, true), '#3d5e8c', SLOT.bottom, -0.095, 0.715, 0),
+    part(cyl(0.07, 0.06, 0.43, 6, true), '#3d5e8c', SLOT.farShin, 0.095, 0.285, 0),                     // shins
+    part(cyl(0.07, 0.06, 0.43, 6, true), '#3d5e8c', SLOT.farShin, -0.095, 0.285, 0),
+    part(box(0.1, 0.08, 0.25), '#ecebe6', SLOT.shoes, 0.1, 0.04, 0.05),                        // sneakers
+    part(box(0.1, 0.08, 0.25), '#ecebe6', SLOT.shoes, -0.1, 0.04, 0.05),
+    part(cyl(0.05, 0.05, 0.12), '#c8946e', SLOT.skin, 0, 1.52, 0),                             // neck
+    part(new THREE.IcosahedronGeometry(0.11, 0), '#c8946e', SLOT.skin, 0, 1.66, 0, 0.78, 1.12, 0.92), // head
+    part(new THREE.IcosahedronGeometry(0.12, 0), '#3a271b', SLOT.farHair, 0, 1.71, -0.012, 0.75, 0.75, 0.88), // hair
   ];
   geometry = mergeGeometries(parts, false)!;
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
-}
-
-export function farMaterial(): THREE.MeshStandardMaterial {
-  if (material) return material;
-  material = finalizeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, flatShading: true }), 'hard');
-  return material;
 }

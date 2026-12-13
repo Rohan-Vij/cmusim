@@ -1,0 +1,139 @@
+// Costume strings: round trip, the server's token rules, old strings, junk.
+//   node --test src/avatar/tests/costume.test.mjs
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  BOTTOM_STYLES, COSTUME_CHARS, COSTUME_RANGES, DEFAULT_COSTUME, HAIR_COLOURS, SKIN_TONES, TARTANS, costumeForSeed, costumeParts,
+  decodeCostume, encodeCostume, normalizeCostume, randomCostume, slotColours, tartanAverage, tartanOf,
+} from '../costume.ts';
+
+// the server's check (src/net/protocol.ts sanitizeToken with COSTUME_MAX = 24)
+const TOKEN = /^[a-z0-9_-]+$/;
+const COSTUME_MAX = 24;
+
+/** a seeded generator, so failures reproduce */
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 0x100000000; };
+}
+
+test('the server limit matches', () => {
+  assert.equal(COSTUME_CHARS, COSTUME_MAX);
+});
+
+test('round trip: every random costume encodes to a valid token and decodes to itself', () => {
+  const r = rng(7);
+  for (let i = 0; i < 5000; i++) {
+    const c = randomCostume(r);
+    const s = encodeCostume(c);
+    assert.ok(s.length >= 4 && s.length <= COSTUME_MAX, `length ${s.length}: ${s}`);
+    assert.match(s, TOKEN);
+    assert.equal(s, s.toLowerCase());
+    assert.deepEqual(decodeCostume(s), c, s);
+  }
+});
+
+test('round trip: every value of every field, and all fields at their maximum', () => {
+  for (const [key, n] of Object.entries(COSTUME_RANGES)) {
+    for (let v = 0; v < n; v++) {
+      const c = { ...DEFAULT_COSTUME, [key]: v };
+      assert.deepEqual(decodeCostume(encodeCostume(c)), c, `${key}=${v}`);
+    }
+  }
+  const max = Object.fromEntries(Object.entries(COSTUME_RANGES).map(([k, n]) => [k, n - 1]));
+  const s = encodeCostume(max);
+  assert.ok(s.length <= COSTUME_MAX, s);
+  assert.match(s, TOKEN);
+  assert.deepEqual(decodeCostume(s), max);
+  // the server lowercases: the decoder does not care
+  assert.deepEqual(decodeCostume(s.toUpperCase()), max);
+});
+
+test('the default look is the short old form', () => {
+  assert.equal(encodeCostume(DEFAULT_COSTUME), 's2h0');
+  assert.deepEqual(decodeCostume('s2h0'), { ...DEFAULT_COSTUME });
+  assert.deepEqual(costumeParts(DEFAULT_COSTUME).sort(), ['body', 'bottom_jeans', 'hair_short', 'top_hoodie']);
+});
+
+test('old strings keep their skin and hair colours and get the default clothes', () => {
+  // the first six tones / hair colours never moved
+  assert.deepEqual(SKIN_TONES.slice(0, 6), ['#f2cdb0', '#e3b08c', '#c8946e', '#a66e48', '#7b4c30', '#55331f']);
+  assert.deepEqual(HAIR_COLOURS.slice(0, 6), ['#3a271b', '#16110e', '#6b4428', '#b08a52', '#7a3519', '#2c2c30']);
+  for (let s = 0; s < 6; s++) {
+    for (let h = 0; h < 6; h++) {
+      assert.deepEqual(decodeCostume(`s${s}h${h}`), { ...DEFAULT_COSTUME, skin: s, hairColour: h });
+    }
+  }
+  // the old parser clamped big indices
+  assert.deepEqual(decodeCostume('s12h99'), { ...DEFAULT_COSTUME, skin: 5, hairColour: 5 });
+});
+
+test('missing fields take the defaults; unknown, extra and out-of-range fields are ignored', () => {
+  assert.deepEqual(decodeCostume('t2'), { ...DEFAULT_COSTUME, top: 2 });
+  assert.deepEqual(decodeCostume('s3h1x9t1zz'), { ...DEFAULT_COSTUME, skin: 3, hairColour: 1, top: 1 });
+  assert.deepEqual(decodeCostume('s3hzt1'), { ...DEFAULT_COSTUME, skin: 3, top: 1 }); // h out of range
+  assert.deepEqual(decodeCostume('s3h1t'), { ...DEFAULT_COSTUME, skin: 3, hairColour: 1 }); // dangling tag
+  assert.deepEqual(decodeCostume('s3h1-_t1'), { ...DEFAULT_COSTUME, skin: 3, hairColour: 1, top: 1 });
+});
+
+test('junk never throws and gives null', () => {
+  for (const junk of [undefined, null, '', 'x', '#c41230', 'zzzz', '----', 42, {}, [], 'q1w2', '\u0000\u0001']) {
+    assert.equal(decodeCostume(junk), null, String(junk));
+  }
+  const r = rng(99);
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789_-';
+  for (let i = 0; i < 5000; i++) {
+    let s = '';
+    const n = 1 + Math.floor(r() * 24);
+    for (let j = 0; j < n; j++) s += chars[Math.floor(r() * chars.length)];
+    const c = decodeCostume(s);
+    if (c) {
+      for (const [k, max] of Object.entries(COSTUME_RANGES)) assert.ok(c[k] >= 0 && c[k] < max, `${s}: ${k}`);
+      // whatever decoded re-encodes into a valid token
+      const e = encodeCostume(c);
+      assert.ok(e.length <= COSTUME_MAX && TOKEN.test(e), e);
+    }
+  }
+});
+
+test('normalize drops bad values', () => {
+  assert.deepEqual(normalizeCostume({ skin: 99, top: -1, hair: 1.5, glasses: 2 }), { ...DEFAULT_COSTUME, glasses: 2 });
+});
+
+test('name-derived costumes are stable, keep the hoodie and jeans, and never dye', () => {
+  const a = costumeForSeed('scotty');
+  assert.deepEqual(costumeForSeed('scotty'), a);
+  const seen = new Set();
+  for (let i = 0; i < 300; i++) {
+    const c = costumeForSeed(`player ${i}`);
+    assert.equal(c.top, 0);
+    assert.equal(c.bottom, 0);
+    assert.ok(c.hairColour <= 6);
+    assert.notEqual(c.hair, 6); // never bald by default
+    seen.add(`${c.skin}/${c.hair}`);
+  }
+  assert.ok(seen.size > 30, `variety: ${seen.size}`);
+});
+
+test('kilts: the colour picks a tartan, Carnegie first; parts and slots follow the costume', () => {
+  const kilt = BOTTOM_STYLES.indexOf('kilt');
+  assert.ok(kilt >= 0);
+  assert.equal(TARTANS[0].name, 'Carnegie');
+  for (const t of TARTANS) {
+    assert.ok(t.sett.length <= 14, `${t.name}: at most 14 stripes in the shader`);
+    for (const [k] of t.sett) assert.ok(t.colours[k], `${t.name}: colour ${k}`);
+    assert.match(tartanAverage(t), /^#[0-9a-f]{6}$/);
+  }
+  const c = { ...DEFAULT_COSTUME, bottom: kilt, bottomColour: 2 };
+  assert.equal(tartanOf(c).name, TARTANS[2].name);
+  assert.equal(tartanOf({ ...c, bottomColour: 11 }).name, 'Carnegie');
+  assert.ok(costumeParts(c).includes('bottom_kilt'));
+  assert.deepEqual(decodeCostume(encodeCostume(c)), c);
+  // far figure: kilt reads as the tartan's average, shins as the hose
+  const slots = slotColours(c);
+  assert.equal(slots[5], tartanAverage(TARTANS[2]));
+  // big hair takes the big hat; bald has no hair part
+  assert.ok(costumeParts({ ...DEFAULT_COSTUME, hair: 4, hat: 1 }).includes('hat_beanie_big'));
+  assert.ok(costumeParts({ ...DEFAULT_COSTUME, hair: 0, hat: 2 }).includes('hat_cap'));
+  assert.ok(!costumeParts({ ...DEFAULT_COSTUME, hair: 6 }).some((p) => p.startsWith('hair_')));
+});

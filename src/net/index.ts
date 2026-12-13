@@ -41,6 +41,8 @@ export interface Multiplayer {
   /** once per frame, after the local player moved */
   update(dt: number): void;
   setName(name: string): void;
+  /** wear another costume (src/avatar/costume.ts string); the caller paces it (the server rate-limits) */
+  setCostume(costume: string): void;
   /** call after a teleport (place change, map click) so remote clients snap instead of sliding */
   teleported(): void;
   dispose(): void;
@@ -97,6 +99,7 @@ export function startMultiplayer(opts: MultiplayerOptions): Multiplayer {
       client.update(dt);
       view.update(dt);
     },
+    setCostume(costume: string) { client.setCostume(costume); },
     setName(name: string) {
       client.setName(name);
       try { localStorage.setItem(NAME_KEY, client.name); } catch { /* private mode */ }

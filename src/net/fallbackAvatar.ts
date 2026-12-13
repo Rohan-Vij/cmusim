@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { decodeCostume, slotColours, SLOT } from '../avatar/costume';
 import { personLod0 } from '../characters/geometry';
 import { landscapeMaterial } from '../render/materials';
 import type { AvatarInstance } from './avatarTypes';
@@ -6,7 +7,8 @@ import type { PlayerState } from '../player/state';
 
 /**
  * Stand-in remote player until src/avatar lands: the crowd's placeholder person (~300 triangles, one draw)
- * with a per-player shirt colour, plus a floating name label (one sprite). Same AvatarInstance shape as
+ * in the player's costume colours (skin, hair on the crown, top, bottoms: src/avatar/costume.ts; a shirt colour from
+ * the name when there is no costume), plus a floating name label (one sprite). Same AvatarInstance shape as
  * src/avatar's createAvatar, so the integrator can swap the factory without touching anything else.
  *
  * One shared material (the landscape 'object' material: vertex colours, same shading as site objects), so
@@ -16,6 +18,9 @@ const LABEL_DIST = 45; // m: names further away are hidden
 const LABEL_W = 256, LABEL_H = 64;
 
 let sharedMaterial: THREE.MeshStandardMaterial | null = null;
+/** the placeholder person's trousers and skin (src/characters/geometry.ts), as linear vertex colours */
+const TROUSERS = new THREE.Color('#2f3442');
+const SKIN = new THREE.Color('#c99a78');
 let baseGeometry: THREE.BufferGeometry | null = null;
 
 function material() {
@@ -40,13 +45,25 @@ function hue(seed: string): number {
 }
 
 export function createFallbackAvatar(opts: { name?: string; costume?: string; camera?: THREE.Camera; seed?: string }): AvatarInstance {
-  // per-avatar geometry copy with its own shirt colour (vertex colours: the shared material stays one program)
+  // per-avatar geometry copy in its own colours (vertex colours: the shared material stays one program)
   const g = geometry().clone();
-  const shirt = new THREE.Color().setHSL(hue(opts.seed ?? opts.name ?? '?'), 0.55, 0.5);
+  const look = decodeCostume(opts.costume);
+  const slots = look ? slotColours(look) : null;
+  const shirt = slots ? new THREE.Color(slots[SLOT.top]) : new THREE.Color().setHSL(hue(opts.seed ?? opts.name ?? '?'), 0.55, 0.5);
   const col = g.getAttribute('color') as THREE.BufferAttribute;
+  const pos = g.getAttribute('position') as THREE.BufferAttribute;
+  const near = (i: number, c: THREE.Color) => Math.abs(col.getX(i) - c.r) + Math.abs(col.getY(i) - c.g) + Math.abs(col.getZ(i) - c.b) < 0.03;
+  const trousers = slots ? new THREE.Color(slots[SLOT.bottom]) : null;
+  const skin = slots ? new THREE.Color(slots[SLOT.skin]) : null;
+  const hair = slots ? new THREE.Color(slots[SLOT.farHair]) : null;
   for (let i = 0; i < col.count; i++) {
-    // the placeholder's shirt is the light grey (#d8d8d8 -> ~0.69 linear); trousers and skin keep theirs
+    // the placeholder's shirt is the light grey (#d8d8d8 -> ~0.69 linear)
     if (col.getX(i) > 0.6 && Math.abs(col.getX(i) - col.getZ(i)) < 0.02) col.setXYZ(i, shirt.r, shirt.g, shirt.b);
+    else if (trousers && near(i, TROUSERS)) col.setXYZ(i, trousers.r, trousers.g, trousers.b);
+    else if (skin && hair && near(i, SKIN)) {
+      const c = pos.getY(i) > 1.69 ? hair : skin; // the crown of the head is hair
+      col.setXYZ(i, c.r, c.g, c.b);
+    }
   }
   const body = new THREE.Mesh(g, material());
   body.name = 'player-body';

@@ -123,9 +123,13 @@ export class RemoteAvatars {
       seen.add(p.id);
       let slot = this.slots.get(p.id);
       if (slot && slot.costume !== p.costume) {
-        slot.avatar.dispose();
-        this.slots.delete(p.id);
-        slot = undefined;
+        // a new costume: in place when the avatar can (no rebuild, no pop), else a fresh avatar
+        if (p.costume && slot.avatar.setCostume?.(p.costume)) slot.costume = p.costume;
+        else {
+          slot.avatar.dispose();
+          this.slots.delete(p.id);
+          slot = undefined;
+        }
       }
       if (!slot) {
         const avatar = this.opts.factory({ name: p.name, costume: p.costume });
