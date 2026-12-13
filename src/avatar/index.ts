@@ -15,9 +15,9 @@ export {
 } from './avatar';
 export type { AvatarAnim, AvatarOptions } from './avatar';
 export {
-  BOTTOM_COLOURS, BOTTOM_STYLES, COSTUME_RANGES, DEFAULT_COSTUME, GLASSES, HAIR_NAMES, HAIR_STYLES, HAT_COLOURS, HAT_STYLES,
+  BOTTOM_COLOURS, BOTTOM_STYLES, COSTUME_RANGES, DEFAULT_COSTUME, GLASSES, HAIR_NAMES, HAIR_STYLES, HAT_COLOURS, HAT_NAMES, HAT_STYLES,
   SHOE_COLOURS, SKIN_ORDER, TARTANS, TOP_COLOURS, TOP_NAMES, TOP_STYLES, costumeForSeed, decodeCostume, encodeCostume,
-  randomCostume, slotColours, tartanAverage,
+  randomCostume, slotColours, tartanAverage, turbanOf,
 } from './costume';
 export type { Costume } from './costume';
 export type { AvatarInstance } from './types';

@@ -17,8 +17,8 @@ import * as THREE from 'three';
 import { createAvatar, preloadAvatar, type Avatar } from '../avatar/avatar';
 import {
   BOTTOM_COLOURS, BOTTOM_STYLES, COSTUME_EVENT, DEFAULT_COSTUME, GLASSES, HAIR_COLOURS, HAIR_NAMES, HAT_COLOURS,
-  HAT_STYLES, SHOE_COLOURS, SKIN_ORDER, SKIN_TONES, TARTANS, TOP_COLOURS, TOP_NAMES, TOP_STYLES, costumeForSeed,
-  decodeCostume, encodeCostume, loadCostume, randomCostume, saveCostume, type Costume, type Tartan,
+  HAT_NAMES, HAT_STYLES, SHOE_COLOURS, SKIN_ORDER, SKIN_TONES, TARTANS, TOP_COLOURS, TOP_NAMES, TOP_STYLES, costumeForSeed,
+  decodeCostume, encodeCostume, loadCostume, randomCostume, saveCostume, turbanOf, type Costume, type Tartan,
 } from '../avatar/costume';
 import type { PlayerState } from '../player/state';
 import { panels } from './panels';
@@ -38,7 +38,7 @@ const CATS: [Cat, string][] = [['skin', 'Skin'], ['hair', 'Hair'], ['top', 'Top'
 const HAIR_LABELS = ['short', 'buzz', 'long', 'ponytail', 'curly', 'bun', 'bald'];
 const BOTTOM_LABELS = ['jeans', 'chinos', 'shorts', 'skirt', 'kilt'];
 const TOP_COLOUR_NAMES = ['Carnegie red', 'heather grey', 'black', 'white', 'navy', 'forest', 'royal blue', 'mustard', 'lavender',
-  'teal', 'camel', 'orange', 'pink', 'maroon'];
+  'teal', 'camel', 'orange', 'pink', 'maroon', 'kesri (saffron)', 'olive'];
 const BOTTOM_COLOUR_NAMES = ['denim', 'dark wash', 'light wash', 'black', 'khaki', 'olive', 'grey', 'navy', 'cream', 'brown', 'red', 'lilac'];
 const SHOE_NAMES = ['white', 'black', 'red', 'grey', 'navy', 'tan', 'green', 'pink'];
 const SKIN_NAMES = ['light', 'light-medium', 'medium', 'medium-tan', 'tan-brown', 'deep brown', 'fair', 'light tan', 'brown', 'deepest'];
@@ -271,7 +271,7 @@ class Wardrobe {
         html = row('Skin tone', swatches('skin', SKIN_TONES, SKIN_NAMES, SKIN_ORDER));
         break;
       case 'hair':
-        html = row('Style', chips('hair', HAIR_LABELS)) +
+        html = row('Style', chips('hair', HAIR_LABELS), turbanOf(c) ? `tied up in a joora under the ${HAT_STYLES[c.hat]}` : '') +
           row('Colour', swatches('hairColour', HAIR_COLOURS.slice(0, 8), HAIR_NAMES)) +
           row('Dyed', swatches('hairColour', HAIR_COLOURS, HAIR_NAMES, [8, 9, 10, 11]));
         break;
@@ -295,8 +295,9 @@ class Wardrobe {
         html = row('Sneakers', swatches('shoes', SHOE_COLOURS, SHOE_NAMES));
         break;
       case 'extras':
-        html = row('Hat', chips('hat', HAT_STYLES)) +
-          (c.hat ? row('Hat colour', swatches('hatColour', HAT_COLOURS.map((x) => x[0]), TOP_COLOUR_NAMES)) : '') +
+        html = row('Headwear', chips('hat', HAT_NAMES), turbanOf(c) === 'pagh' ? 'Patiala Shahi style' : '') +
+          (c.hat ? row(turbanOf(c) ? `${HAT_STYLES[c.hat] === 'pagh' ? 'Pagh' : 'Dumalla'} colour` : 'Hat colour',
+            swatches('hatColour', HAT_COLOURS.map((x) => x[0]), TOP_COLOUR_NAMES)) : '') +
           row('Glasses', chips('glasses', GLASSES));
         break;
     }

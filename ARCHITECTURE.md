@@ -415,15 +415,15 @@ Characters
 - `src/avatar/index.ts`: player avatars, the public surface (`createAvatar`, `preloadAvatar`, `LocalAvatar`,
   `ThirdPersonCamera`, `animFor`, costumes). `src/avatar/avatar.ts`: the CMU student
   (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, 19 bones), cloned
-  per player with `SkeletonUtils`; the mesh holds every costume part (hair styles, tops, bottoms, hats, glasses: 24 parts,
-  ~17k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
+  per player with `SkeletonUtils`; the mesh holds every costume part (hair styles, tops, bottoms, hats, a Patiala Shahi
+  pagh and a dumalla with the hair tied up under them, glasses: 27 parts, ~19k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
   (~4k tris for the default look, ~6k at most), so it stays one draw + one shadow draw;
   `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 24 chars of
   [a-z0-9], tag + base-36 digit fields, old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
   `THREE.AnimationMixer`, which would put ~15 kB of three into the main chunk) cross-fades idle / walk / run / jump /
   fall / swing / drive from the `PlayerState`; per-vertex colour slots (skin, hair, top, accent, bottoms, shoes, hat) are
   painted in the vertex shader and the kilt's tartan woven in the fragment shader (per-avatar uniforms, one shared program); LOD:
-  skinned within 60 m, the rigid ~260-tri figure of `src/avatar/lod.ts` (same material, so the costume colours) to 200 m, culled beyond. The skinned mesh casts
+  skinned within 60 m, the rigid ~260-tri figure of `src/avatar/lod.ts` (same material, so the costume colours; a turban swaps its head shape) to 200 m, culled beyond. The skinned mesh casts
   into cascade 0 within a per-preset distance (C2) and is `userData.dynamic` (C5); every level shows on
   `'cmusim:warmup'` so its programs compile in the loader. `src/avatar/camera.ts`: `ThirdPersonCamera`, the
   over-the-shoulder rig (scroll zoom 1.5–8 m, smooth follow, camera collision: five rays against the `ColliderSet`,

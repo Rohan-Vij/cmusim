@@ -7,9 +7,11 @@ import { SLOT } from './costume';
  * never casting (C2: the skinned mesh casts only near the camera). It is drawn with its avatar's own material, so it
  * wears the costume's colours: every part has a colour slot (cmTint.x, src/avatar/costume.ts SLOT) like the skinned
  * mesh, plus the far-only slots for the forearms, shins and hair (skin for short sleeves, bare legs, no hair; the hat
- * colour under a hat). Facing the +Z axis like the skinned model; feet at the origin.
+ * colour under a hat). Facing the +Z axis like the skinned model; feet at the origin. A turban (src/avatar/costume.ts
+ * turbanOf) swaps the hair for its own silhouette: one cached geometry per head shape.
  */
-let geometry: THREE.BufferGeometry | null = null;
+export type FarHead = 'hair' | 'pagh' | 'dumalla';
+const geometries = new Map<FarHead, THREE.BufferGeometry>();
 
 function part(g: THREE.BufferGeometry, hex: string, slot: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1): THREE.BufferGeometry {
   const ng = g.index ? g.toNonIndexed() : g;
@@ -29,8 +31,9 @@ function part(g: THREE.BufferGeometry, hex: string, slot: number, x: number, y: 
   return ng;
 }
 
-export function farGeometry(): THREE.BufferGeometry {
-  if (geometry) return geometry;
+export function farGeometry(head: FarHead = 'hair'): THREE.BufferGeometry {
+  const have = geometries.get(head);
+  if (have) return have;
   const cyl = (rt: number, rb: number, h: number, seg = 6, open = false) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open);
   const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
   const parts = [
@@ -49,10 +52,16 @@ export function farGeometry(): THREE.BufferGeometry {
     part(box(0.1, 0.08, 0.25), '#ecebe6', SLOT.shoes, -0.1, 0.04, 0.05),
     part(cyl(0.05, 0.05, 0.12), '#c8946e', SLOT.skin, 0, 1.52, 0),                             // neck
     part(new THREE.IcosahedronGeometry(0.11, 0), '#c8946e', SLOT.skin, 0, 1.66, 0, 0.78, 1.12, 0.92), // head
-    part(new THREE.IcosahedronGeometry(0.12, 0), '#3a271b', SLOT.farHair, 0, 1.71, -0.012, 0.75, 0.75, 0.88), // hair
+    head === 'pagh'
+      // the Patiala Shahi pagh: wider at the top, low at the back (tilted), front reaching over the forehead
+      ? part(cyl(0.118, 0.094, 0.16, 8).rotateX(-0.22), '#22314f', SLOT.farHair, 0, 1.742, 0.0, 1, 1, 1.06)
+      : head === 'dumalla'
+        ? part(new THREE.IcosahedronGeometry(0.12, 0), '#22314f', SLOT.farHair, 0, 1.770, -0.008, 1.02, 1.12, 1.08)
+        : part(new THREE.IcosahedronGeometry(0.12, 0), '#3a271b', SLOT.farHair, 0, 1.71, -0.012, 0.75, 0.75, 0.88), // hair
   ];
-  geometry = mergeGeometries(parts, false)!;
+  const geometry = mergeGeometries(parts, false)!;
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
+  geometries.set(head, geometry);
   return geometry;
 }

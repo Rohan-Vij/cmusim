@@ -6,7 +6,7 @@ import { onQuality } from '../landscape/util';
 import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
 import {
-  DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, slotColours, tartanOf,
+  DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, slotColours, tartanOf, turbanOf,
   type Costume, type Tartan,
 } from './costume';
 import { farGeometry } from './lod';
@@ -431,6 +431,7 @@ export class Avatar implements AvatarInstance {
     this.lookString = encodeCostume(c);
     applyCostume(this.uniforms, c);
     if (this.skinned && template) this.skinned.geometry = geometryFor(template, costumeParts(c));
+    this.far.geometry = farGeometry(turbanOf(c) ?? 'hair'); // a turban has its own far silhouette (same program)
     return true;
   }
 

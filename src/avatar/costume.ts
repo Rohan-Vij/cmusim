@@ -57,6 +57,8 @@ export const TOP_COLOURS: readonly (readonly [string, string])[] = [
   ['#e06a2a', '#2a2a2e'], // 11 orange
   ['#e7a3b6', '#2a2a2e'], // 12 pink
   ['#6b1a2a', '#e8c25a'], // 13 maroon
+  ['#f29a1f', '#22314f'], // 14 kesri (saffron)
+  ['#5f6332', '#f1e6c8'], // 15 olive
 ];
 
 export const BOTTOM_STYLES = ['jeans', 'chinos', 'shorts', 'skirt', 'kilt'] as const;
@@ -111,10 +113,18 @@ export const TARTANS: readonly Tartan[] = [
 ];
 
 export const SHOE_COLOURS = ['#eceae5', '#26262a', '#c41230', '#8d9096', '#22314f', '#a87a4e', '#2f7a4a', '#e7a3b6'] as const;
-export const HAT_STYLES = ['none', 'beanie', 'cap'] as const;
+/** pagh: a Sikh turban (dastar) in the Patiala Shahi style; dumalla: the rounder, taller wrap. Both cover all the hair. */
+export const HAT_STYLES = ['none', 'beanie', 'cap', 'pagh', 'dumalla'] as const;
 export type HatStyle = (typeof HAT_STYLES)[number];
-/** hats take the top palette (colour only) */
+export const HAT_NAMES = ['none', 'beanie', 'cap', 'pagh (dastar)', 'dumalla'];
+/** hats take the top palette (colour only): it holds the common pagh colours too (kesri, navy, black, white, maroon,
+ * royal blue, pink, olive) */
 export const HAT_COLOURS = TOP_COLOURS;
+/** The turban a costume wears, if any (the far figure takes its shape). */
+export function turbanOf(c: Costume): 'pagh' | 'dumalla' | null {
+  const h = HAT_STYLES[c.hat];
+  return h === 'pagh' || h === 'dumalla' ? h : null;
+}
 export const GLASSES = ['none', 'round', 'square', 'shades'] as const;
 export type GlassesStyle = (typeof GLASSES)[number];
 
@@ -251,10 +261,16 @@ export function tartanOf(c: Costume): Tartan {
 export function costumeParts(c: Costume): string[] {
   const hair = HAIR_STYLES[c.hair];
   const parts = ['body', `top_${TOP_STYLES[c.top]}`, `bottom_${BOTTOM_STYLES[c.bottom]}`];
-  if (hair !== 'bald') parts.push(`hair_${hair}`);
   const hat = HAT_STYLES[c.hat];
-  // big hair (curls, a bun) takes the roomier hat
-  if (hat !== 'none') parts.push(`hat_${hat}${hair === 'curly' || hair === 'bun' ? '_big' : ''}`);
+  if (turbanOf(c)) {
+    // the hair is tied up in a joora under it: only the sideburns and the nape show
+    if (hair !== 'bald') parts.push('hair_pagh');
+    parts.push(`hat_${hat}`);
+  } else {
+    if (hair !== 'bald') parts.push(`hair_${hair}`);
+    // big hair (curls, a bun) takes the roomier hat
+    if (hat !== 'none') parts.push(`hat_${hat}${hair === 'curly' || hair === 'bun' ? '_big' : ''}`);
+  }
   const g = GLASSES[c.glasses];
   if (g !== 'none') parts.push(`glasses_${g}`);
   return parts;
@@ -304,7 +320,7 @@ export function slotColours(c: Costume): string[] {
   out[SLOT.hat] = HAT_COLOURS[c.hatColour][0];
   out[SLOT.farSleeve] = topStyle === 'tee' || topStyle === 'button-up' ? skin : top;
   out[SLOT.farShin] = bottomStyle === 'kilt' ? '#ece6d6' : bottomStyle === 'shorts' || bottomStyle === 'skirt' ? skin : bottom;
-  out[SLOT.farHair] = HAIR_STYLES[c.hair] === 'bald' ? skin : c.hat ? HAT_COLOURS[c.hatColour][0] : HAIR_COLOURS[c.hairColour];
+  out[SLOT.farHair] = c.hat ? HAT_COLOURS[c.hatColour][0] : HAIR_STYLES[c.hair] === 'bald' ? skin : HAIR_COLOURS[c.hairColour];
   return out;
 }
 

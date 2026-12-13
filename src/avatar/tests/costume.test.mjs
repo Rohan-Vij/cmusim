@@ -137,3 +137,71 @@ test('kilts: the colour picks a tartan, Carnegie first; parts and slots follow t
   assert.ok(costumeParts({ ...DEFAULT_COSTUME, hair: 0, hat: 2 }).includes('hat_cap'));
   assert.ok(!costumeParts({ ...DEFAULT_COSTUME, hair: 6 }).some((p) => p.startsWith('hair_')));
 });
+
+// ---- the pagh (dastar) and the dumalla
+const { HAT_STYLES, HAT_COLOURS, HAIR_STYLES, turbanOf, SLOT } = await import('../costume.ts');
+const PAGH = HAT_STYLES.indexOf('pagh');
+const DUMALLA = HAT_STYLES.indexOf('dumalla');
+
+test('turbans: every hair style and colour round-trips within the token rules', () => {
+  assert.ok(PAGH > 0 && DUMALLA > 0);
+  for (const hat of [PAGH, DUMALLA]) {
+    for (let hair = 0; hair < HAIR_STYLES.length; hair++) {
+      for (let hatColour = 0; hatColour < HAT_COLOURS.length; hatColour++) {
+        const c = { ...DEFAULT_COSTUME, skin: 9, hairColour: 11, hair, top: 4, topColour: 15, bottom: 4, bottomColour: 3, shoes: 7, hat, hatColour, glasses: 3 };
+        const s = encodeCostume(c);
+        assert.ok(s.length <= COSTUME_MAX, `${s} is ${s.length} chars`);
+        assert.match(s, TOKEN);
+        assert.deepEqual(decodeCostume(s), c, s);
+      }
+    }
+  }
+});
+
+test('turbans: the hair is tied up under them (only hair_pagh), never the big hats', () => {
+  for (const hat of [PAGH, DUMALLA]) {
+    for (let hair = 0; hair < HAIR_STYLES.length; hair++) {
+      const parts = costumeParts({ ...DEFAULT_COSTUME, hair, hat });
+      const hairs = parts.filter((p) => p.startsWith('hair_'));
+      assert.deepEqual(hairs, HAIR_STYLES[hair] === 'bald' ? [] : ['hair_pagh'], `${HAIR_STYLES[hair]}: ${parts}`);
+      assert.ok(parts.includes(`hat_${HAT_STYLES[hat]}`));
+      assert.ok(!parts.some((p) => p.endsWith('_big')));
+    }
+    assert.equal(turbanOf({ ...DEFAULT_COSTUME, hat }), HAT_STYLES[hat]);
+  }
+  assert.equal(turbanOf({ ...DEFAULT_COSTUME, hat: 1 }), null);
+  // glasses go with a turban
+  assert.ok(costumeParts({ ...DEFAULT_COSTUME, hat: PAGH, glasses: 2 }).includes('glasses_square'));
+});
+
+test('turbans: the far figure wears the turban colour (bald or not), and the palette holds the common pagh colours', () => {
+  for (const hair of [0, HAIR_STYLES.indexOf('long'), HAIR_STYLES.indexOf('bald')]) {
+    const c = { ...DEFAULT_COSTUME, hair, hat: PAGH, hatColour: 14 };
+    assert.equal(slotColours(c)[SLOT.farHair], HAT_COLOURS[14][0]);
+    assert.equal(slotColours(c)[SLOT.hat], HAT_COLOURS[14][0]);
+  }
+  const hex = HAT_COLOURS.map((x) => x[0]);
+  for (const want of ['#f29a1f', '#22314f', '#1f1f23', '#ecebe6', '#6b1a2a', '#2f5fb4', '#e7a3b6', '#5f6332']) {
+    assert.ok(hex.includes(want), `${want} (kesri, navy, black, white, maroon, royal blue, pink, olive)`);
+  }
+});
+
+test('old strings decode exactly as before the turbans', () => {
+  const D = DEFAULT_COSTUME;
+  const cases = {
+    s2h0: { ...D },
+    s4h2: { ...D, skin: 4, hairColour: 2 },
+    s9h3d4t4c3b4: { ...D, skin: 9, hairColour: 3, hair: 4, top: 4, topColour: 3, bottom: 4 },
+    s1h8d5t1c6b3p2f2g3: { ...D, skin: 1, hairColour: 8, hair: 5, top: 1, topColour: 6, bottom: 3, bottomColour: 2, shoes: 2, glasses: 3 },
+    s0h1a1kd: { ...D, skin: 0, hairColour: 1, hat: 1, hatColour: 13 },
+    s5h5d6a2k4g1: { ...D, skin: 5, hairColour: 5, hair: 6, hat: 2, hatColour: 4, glasses: 1 },
+    s12h99: { ...D, skin: 5, hairColour: 5 }, // the oldest form, clamped
+  };
+  for (const [s, c] of Object.entries(cases)) {
+    assert.deepEqual(decodeCostume(s), c, s);
+    assert.equal(encodeCostume(decodeCostume(s)), s === 's12h99' ? 's5h5' : s);
+  }
+  // their parts too (no turban, the same hats)
+  assert.deepEqual(costumeParts(decodeCostume('s0h1a1kd')), ['body', 'top_hoodie', 'bottom_jeans', 'hair_short', 'hat_beanie']);
+  assert.deepEqual(costumeParts(decodeCostume('s9h3d4a2')), ['body', 'top_hoodie', 'bottom_jeans', 'hair_curly', 'hat_cap_big']);
+});

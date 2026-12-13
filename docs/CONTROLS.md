@@ -55,7 +55,7 @@ There is no undo (nor on the desktop).
 | F | fly on / off | Space up, C down while flying; leaving flight slows you to a run and you steer freely until you land; no effect in a buggy or on a web |
 | Mouse | look | |
 | V | first / third person | remembered between visits |
-| I | wardrobe: your character's look | skin, hair style and colour, top, bottoms (a kilt in four tartans, Carnegie first), shoes, hat, glasses; a turning preview (drag it; BODY / FACE), RANDOM and RESET. Changes show at once, are remembered and other players see them. I, Esc or the X close it; the loading screen's `> look [ wardrobe ]` line opens it too |
+| I | wardrobe: your character's look | skin, hair style and colour, top, bottoms (a kilt in four tartans, Carnegie first), shoes, headwear (beanie, cap, a Sikh pagh in the Patiala Shahi style or a dumalla), glasses; a turning preview (drag it; BODY / FACE), RANDOM and RESET. Changes show at once, are remembered and other players see them. I, Esc or the X close it; the loading screen's `> look [ wardrobe ]` line opens it too |
 | Wheel | third-person camera zoom | |
 
 ## Web swing
