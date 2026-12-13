@@ -4,7 +4,8 @@
 // 2. labels: 'Auto (low)' for Auto, the preset's name otherwise
 // 3. step-down: nothing during the grace; a sustained slow frame rate steps one level after holdS; at most one step
 //    per cooldownS; never below low; never up
-// 4. a short dip, a single stall (a compile), a blocked stretch (a panel, a switch compiling) and hold() don't step
+// 4. a short dip, lone stalls (compiles), a long gap (hidden tab), a blocked stretch (a panel, a switch compiling) and
+//    hold() don't step; a machine where every frame is long (0.5 fps) or slow play with stalls still steps
 // 5. the one-time hint: a steady fast frame rate on low, once
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -112,16 +113,49 @@ test('step-down: short dips below the threshold reset the count', () => {
   }
 });
 
-test('step-down: a compile stall (one long frame) is not slowness, and restarts the grace', () => {
+test('step-down: compile stalls (long frames) are skipped, not counted as slowness', () => {
   const m = new StepDown(0);
   let t = run(m, 0, STEP_DOWN.graceS + 1, 60, 'high').t;
-  // a 4 s stall, then smooth: no step
+  // smooth play with a 4 s stall and then a burst of 1.2-3 s frames (heroes streaming in): no step
   t += 4;
   assert.equal(m.sample(t, 4, 'high', false), null);
+  t = run(m, t, 0.5, 60, 'high').t;
+  for (let i = 0; i < 10; i++) {
+    t += 1.2 + (i % 3) * 0.9;
+    assert.equal(m.sample(t, 1.2 + (i % 3) * 0.9, 'high', false), null);
+    t = run(m, t, 0.5, 60, 'high').t;
+  }
+  assert.deepEqual(run(m, t, 30, 60, 'high').events, []);
+  assert.ok(m.stalls >= 11);
+  assert.ok(m.fps > 50, `the smoothing never saw the stalls: ${m.fps}`);
+});
+
+test('step-down: slow play with periodic stalls still steps', () => {
+  const m = new StepDown(0);
+  let t = 0, stepped = null;
+  for (let i = 0; i < 20 && !stepped; i++) {
+    const r = run(m, t, 3, 8, 'high'); // 3 s at 8 fps …
+    if (r.events.length) stepped = r.events[0];
+    t = r.t + 2; // … then a 2 s stall
+    m.sample(t, 2, 'high', false);
+  }
+  assert.equal(stepped?.to, 'medium');
+});
+
+test('step-down: a machine at 0.5 fps (every frame a long one) steps', () => {
+  const m = new StepDown(0);
+  const r = run(m, 0, 40, 0.5, 'high');
+  assert.equal(r.events[0]?.to, 'medium');
+  assert.ok(r.events[0].t <= STEP_DOWN.graceS + STEP_DOWN.holdS + 4, `t=${r.events[0].t}`);
+});
+
+test('step-down: a long gap (hidden tab, debugger) restarts the grace', () => {
+  const m = new StepDown(0);
+  let t = run(m, 0, STEP_DOWN.graceS + STEP_DOWN.holdS - 1, 10, 'high').t; // 1 s short of stepping
+  t += STEP_DOWN.gapS + 1;
+  assert.equal(m.sample(t, STEP_DOWN.gapS + 1, 'high', false), null);
   assert.ok(m.graceLeft(t) > STEP_DOWN.graceS - 0.01);
-  // a burst of 1 s frames after a switch: each restarts the grace, so 10 of them don't step
-  for (let i = 0; i < 10; i++) { t += 1.6; assert.equal(m.sample(t, 1.6, 'high', false), null); }
-  assert.deepEqual(run(m, t, STEP_DOWN.graceS - 0.5, 60, 'high').events, []);
+  assert.deepEqual(run(m, t, STEP_DOWN.graceS - 0.5, 10, 'high').events, []);
 });
 
 test('step-down: blocked frames (a panel open, a switch compiling, a hidden tab) never count, and hold the grace', () => {

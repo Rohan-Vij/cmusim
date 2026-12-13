@@ -13,9 +13,9 @@ import type { Quality } from './quality';
  *
  * Auto's step-down (StepDown): only while the choice is Auto. A smoothed frame time slower than STEP_DOWN.fps for
  * STEP_DOWN.holdS seconds in a row steps down one preset (ultra → high → medium → low, never below low), at most one
- * step per STEP_DOWN.cooldownS. Nothing counts during STEP_DOWN.graceS after load, a quality change, a teleport, a
- * hidden tab or a long frame (a compile stall), or while something blocks measuring (a panel open, a switch
- * compiling). Never steps up; on low at a steady STEP_DOWN.hintFps for STEP_DOWN.hintS it raises a one-time hint.
+ * step per STEP_DOWN.cooldownS. Nothing counts during STEP_DOWN.graceS after load, a quality change, a teleport or a
+ * hidden tab, or while something blocks measuring (a panel open, a switch compiling); a lone long frame (a compile
+ * stall) is skipped. Never steps up; on low at a steady STEP_DOWN.hintFps for STEP_DOWN.hintS it raises a one-time hint.
  */
 
 export type QualityChoice = 'auto' | Quality;
@@ -40,8 +40,11 @@ export const STEP_DOWN = {
   graceS: 10,
   /** at most one step per this many seconds */
   cooldownS: 30,
-  /** a frame longer than this (s) is a stall (shader compile, tab switch, GC), not slowness: it restarts the grace */
-  stallS: 1.5,
+  /** a frame longer than this (s) after a normal one is a stall (a shader compile, a hero streaming in, GC), not
+   *  slowness: skipped. Two or more in a row are slowness (a machine at 1 fps), and count */
+  stallS: 1,
+  /** a gap longer than this (s) between frames (a hidden tab, a debugger, sleep) restarts the grace */
+  gapS: 10,
   /** smoothing time constant of the frame time (s) */
   tauS: 1,
   /** frame times fed to the smoothing are clamped to this (s), so one hitch can't swing it */
@@ -113,9 +116,13 @@ export class StepDown {
   slowS = 0;
   /** seconds in a row at cfg.hintFps or better on low */
   fastS = 0;
+  /** frames skipped as stalls, and grace restarts (diagnostics) */
+  stalls = 0;
+  holds = 0;
   /** the preset the step would go to (valid when sample() returned 'step') */
   target: Quality = 'low';
   private graceUntil: number;
+  private lastStall = false;
   private lastStep = -Infinity;
   private hinted: boolean;
 
@@ -128,6 +135,7 @@ export class StepDown {
   /** Restart the grace: nothing counts for cfg.graceS from `now` (a quality change finished, a teleport …). */
   hold(now: number) {
     this.graceUntil = Math.max(this.graceUntil, now + this.cfg.graceS);
+    this.holds++;
     this.slowS = 0;
     this.fastS = 0;
   }
@@ -145,12 +153,15 @@ export class StepDown {
   sample(now: number, dt: number, current: Quality, blocked: boolean): StepDownEvent {
     const c = this.cfg;
     if (blocked || !(dt > 0)) { this.hold(now); return null; }
-    if (dt > c.stallS) { this.hold(now); return null; } // a stall: a compile, a tab switch, a debugger
+    if (dt > c.gapS) { this.hold(now); return null; } // a gap: a hidden tab, a debugger, the machine asleep
+    const stall = dt > c.stallS;
+    if (stall && !this.lastStall) { this.lastStall = true; this.stalls++; return null; } // a lone stall: not the frame rate
+    this.lastStall = stall;
     const d = Math.min(dt, c.clampS);
     this.frameS = this.frameS > 0 ? this.frameS + (d - this.frameS) * Math.min(1, d / c.tauS) : d;
     if (now < this.graceUntil) { this.slowS = 0; this.fastS = 0; return null; }
 
-    if (this.frameS > 1 / c.fps) this.slowS += d;
+    if (this.frameS > 1 / c.fps) this.slowS += Math.min(dt, c.gapS);
     else this.slowS = 0;
     if (this.slowS >= c.holdS) {
       const next = stepBelow(current);

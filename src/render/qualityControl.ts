@@ -46,7 +46,7 @@ const ssSet = (k: string, v: string) => { try { sessionStorage.setItem(k, v); } 
 const nextFrame = () => new Promise<void>((res) => requestAnimationFrame(() => res()));
 /** a camera move longer than this between two frames (m) is a teleport */
 const TELEPORT_M = 100;
-const TOAST_S = 12;
+const TOAST_S = 20;
 
 export class QualityControl {
   state: GraphicsState = { choice: 'auto', quality: 'high', auto: 'high', applying: null, url: false, autoStep: false };
@@ -60,6 +60,7 @@ export class QualityControl {
   private py = 0;
   private pz = 0;
   private slowMs = 0;
+  private teleports = 0;
   private soon = 0;
   private toastEl: HTMLDivElement | null = null;
   private toastTimer = 0;
@@ -148,7 +149,7 @@ export class QualityControl {
       const dt = this.last ? now - this.last : 0;
       this.last = now;
       const dx = x - this.px, dy = y - this.py, dz = z - this.pz;
-      if (!(dx * dx + dy * dy + dz * dz < TELEPORT_M * TELEPORT_M)) m.hold(now); // a teleport (or the first frame)
+      if (!(dx * dx + dy * dy + dz * dz < TELEPORT_M * TELEPORT_M)) { m.hold(now); this.teleports++; } // a teleport (or the first frame)
       this.px = x; this.py = y; this.pz = z;
       if (this.state.choice === 'auto' && !p.cinema) {
         const blocked = this.state.applying !== null || panels.any() || document.hidden;
@@ -221,7 +222,7 @@ export class QualityControl {
   /** console / tests: the monitor's numbers */
   debug() {
     const m = this.monitor, now = performance.now() / 1000;
-    return m ? { ...this.state, detected: this.detected, fps: +m.fps.toFixed(1), slowS: +m.slowS.toFixed(2), grace: +m.graceLeft(now).toFixed(1), slowframes: this.slowMs } : null;
+    return m ? { ...this.state, detected: this.detected, fps: +m.fps.toFixed(1), slowS: +m.slowS.toFixed(2), grace: +m.graceLeft(now).toFixed(1), stalls: m.stalls, holds: m.holds, teleports: this.teleports, slowframes: this.slowMs } : null;
   }
 }
 
