@@ -1,0 +1,50 @@
+{
+  "slug": "craig_201",
+  "osm": "way/173057992",
+  "name": "201 South Craig Street",
+  "model": "models/craig_201.glb",
+  "hideProcedural": [],
+  "lighting": {
+    "floorHeight": 3.2
+  },
+  "viewpoints": [
+    {
+      "name": "craig-henry-nw-corner",
+      "x": -288.0,
+      "y": 151.0,
+      "heading": 117,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "henry-st-entrance",
+      "x": -268.7,
+      "y": 153.9,
+      "heading": 174,
+      "pitch": 16,
+      "alt": 0
+    },
+    {
+      "name": "henry-st-ne-stair",
+      "x": -246.1,
+      "y": 155.0,
+      "heading": 215,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6404,
+    "roofMedian": 0.06,
+    "tris": 5904,
+    "calls": 12,
+    "kb": 200.3,
+    "iouWaiver": "all lidar-only cells are outside the outline: 203 S. Craig (way/172658859), 4612 Henry St (way/173059417), and the Henry St / Craig corner street trees, wires and fence (src/_audit.json)"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/173057992",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "Private (not CMU): the Craig-Henry Building, c. 1895, at the SE corner of S. Craig St and Henry St (not Fifth Ave, which is the next block N). A 4-storey flat-roofed red-brick corner block on S. Craig with an L-shaped bay along Henry (cream-sided top floor behind a brick corner pier), and a long main block along Henry: dark stone plinth, 2 brick storeys, a bracketed white cornice and a steep grey shingle gable roof with a decorated N cross gable, a plain S cross gable, cream dormers, a brick chimney and a cream E gable. Entrances: the '201' glazed double door in a limestone surround at the NW corner on S. Craig (SIGN_1 '201', tenant directory board beside it), the Henry St hall door (glazed, white starred surround, flat hood, oculus, black fire escape above) between brick planters, a side door at the S end of the E face, and a NE corner door up a steel-railed concrete stair to the Henry sidewalk. No tenant signs show in Street View (Sep 2026 / Nov 2024), so none are modelled. S-face windows E of 203 and the NE stair direction are assumed."
+}
