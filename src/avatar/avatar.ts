@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { onQuality } from '../landscape/util';
 import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
+import { MotionLayer } from './procedural';
 import {
   DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, slotColours, tartanOf, turbanOf,
   type Costume, type Tartan,
@@ -23,12 +24,20 @@ import type { AvatarInstance } from './types';
  *   const a = createAvatar({ name, costume });     // sync; an avatar created before the load fills in later
  *   scene.add(a.object); … a.update(state, '', dt) // '' = pick the clip from the state (animFor)
  *
- * - Clips: idle, walk (authored at 1.5 m/s), run (4.5 m/s), jump (once), fall, swing, drive, spray (spray-painting a
- *   low surface in front, a 1.6 s loop of two sweeps; the Fence's can and the cinematic painter). ClipPlayer cross-fades
- *   (0.18 s; src/avatar/clips.ts) and scales walk / run playback to the ground speed; walk ↔ run keep the stride phase.
- *   pose(anim, time) pins a clip at a time (no fade): scripted, time-driven playback (the cinematic).
- * - Facing: the movement direction while moving (else the last facing); `faceHeading` (first person) follows
- *   state.heading. Fly mode leans into the flight.
+ * - Clips: idle, walk (authored at the player's 2.6 m/s), run (authored at 6 m/s, played 1.33x at the player's 8),
+ *   jump (once), fall, swing, drive, spray (spray-painting a low surface in front, a 1.6 s loop of two sweeps; the
+ *   Fence's can and the cinematic painter): the network's names (ANIMS, `anim`). The avatar's own, never sent: idle
+ *   variations (idle_shift, idle_look: every 5-13 s of standing, at random per avatar, so a crowd never breathes in
+ *   step) and turn (stepping on the spot, blended in while the body turns without moving). ClipPlayer cross-fades
+ *   (src/avatar/clips.ts; fades per transition, FADES) and scales walk / run playback to the ground speed so planted
+ *   feet don't skate; walk ↔ run keep the stride (legs passing at the same moment); a start steps off from mid-stance.
+ *   pose(anim, time) pins a clip at a time (no fade, no procedural layers): scripted, time-driven playback (the cinematic).
+ * - Procedural layers (src/avatar/procedural.ts, from the state alone, so remote avatars get them too): the head looks
+ *   toward the view, a bank into turns, a lean with the acceleration, a landing crouch scaled by the fall speed (feet
+ *   kept planted by IK), the take-off push held on the ground, the feet following the slope.
+ * - Facing: the movement direction while moving (else the last facing). First person follows state.heading with the
+ *   upper body while the hips turn toward the travel (strafing sideways, walking backwards: the walk plays reversed),
+ *   so the feet never moonwalk. Fly mode leans into the flight.
  * - LOD: skinned within LOD_NEAR (60 m), a rigid ~260-tri figure in the costume colours (src/avatar/lod.ts) to CULL (200 m), nothing
  *   beyond. Clips only play for the skinned level.
  * - Costumes (src/avatar/costume.ts): `costume` is the costume string (skin, hair style and colour, top, bottoms, shoes,
@@ -48,8 +57,21 @@ export const CULL = 200;
 const SHADOW_DIST: Record<string, number> = { low: 25, medium: 40, high: 60, ultra: 80 };
 export const ANIMS = ['idle', 'walk', 'run', 'jump', 'fall', 'swing', 'drive', 'spray'] as const;
 export type AvatarAnim = (typeof ANIMS)[number];
-const WALK_SPEED = 1.5, RUN_SPEED = 4.5, RUN_FROM = 3.6; // clips' authored speeds; the player walks 2.6 and runs 8 m/s
+const WALK_SPEED = 2.6, RUN_SPEED = 6, RUN_FROM = 3.6; // clips' authored speeds; the player walks 2.6 and runs 8 m/s
 const FADE = 0.18;
+/** cross-fade (s) per transition 'from>to' (else FADE): a jump snaps in, landings and stops settle */
+const FADES: Record<string, number> = {
+  'idle>jump': 0.07, 'walk>jump': 0.07, 'run>jump': 0.07, 'fall>jump': 0.07,
+  'jump>idle': 0.1, 'jump>walk': 0.1, 'jump>run': 0.1, 'fall>idle': 0.1, 'fall>walk': 0.1, 'fall>run': 0.1,
+  'walk>idle': 0.22, 'run>idle': 0.22, 'idle>walk': 0.15, 'idle>run': 0.15, 'walk>run': 0.2, 'run>walk': 0.2,
+};
+/** idle variations (one-shot clips the avatar plays on its own while standing) and their fade */
+const IDLE_VARIANTS = ['idle_shift', 'idle_look'];
+const IDLE_FADE = 0.5;
+/** one-shot clips (hold their last frame) */
+const ONCE = new Set(['jump', 'idle_shift', 'idle_look']);
+/** walk / run phase where the legs pass (left mid-stance): a start steps off from here, walk <-> run line up here */
+const WALK_PASS = 0.28, RUN_PASS = 0.335;
 /** a tartan's full sett (both halves) spans this many metres of cloth */
 const SETT_M = 0.22;
 /** stripes per half sett the shader reads (src/avatar/costume.ts TARTANS stay within it) */
@@ -123,6 +145,7 @@ export function animFor(state: PlayerState): AvatarAnim {
 }
 
 const horizontalSpeed = (s: PlayerState) => Math.hypot(s.velocity.x, s.velocity.z);
+const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** A stable costume string for a name (random when the name is empty): skin and hair vary, the CMU hoodie stays. */
 export function costumeFor(seed: string): string {
@@ -345,9 +368,22 @@ export class Avatar implements AvatarInstance {
    * the caller runs (the race's pushers, whose footfalls are the racer's beat: src/race/rhythm.ts).
    */
   stride: number | null = null;
+  /** idle variations on their own clock (off for scripted actors that want a plain idle) */
+  idleVariations = true;
   private faced = false;
   private airTime = 0;
   private lean = 0;
+  /** the clip playing for `anim`: anim itself, or an idle variation */
+  private clip = 'idle';
+  private fade = FADE;
+  private idleFor = 0;
+  private nextIdle = 0;
+  private rng = (Math.random() * 0x7fffffff) | 1;
+  /** body turn rate (rad/s, smoothed); first person: the hips' turn toward the travel, walking backwards */
+  private yawRate = 0;
+  private lowerYaw = 0;
+  private backwards = false;
+  private motion: MotionLayer | null = null;
   private warm = false;
   private level: 0 | 1 | 2 = 0;
   private disposed = false;
@@ -400,10 +436,15 @@ export class Avatar implements AvatarInstance {
       if (b.isBone && b.name === 'head') this.head = b;
     });
     this.applyShadow();
+    this.motion = new MotionLayer(root); // reads the rest pose: before the model turns it or a clip plays
     this.model.add(root);
-    this.player = new ClipPlayer(root, template.clips.values(), new Set(['jump']));
+    this.player = new ClipPlayer(root, template.clips.values(), ONCE);
     const first = this.player.get(this.anim);
     if (first) first.weight = 1;
+    // every avatar breathes on its own clock
+    const idle = this.player.get('idle');
+    if (idle) idle.phase = this.random();
+    this.nextIdle = 5 + 8 * this.random();
     this.player.update(0);
   }
 
@@ -412,7 +453,15 @@ export class Avatar implements AvatarInstance {
   }
 
   /** Turn to the state's heading on the next update (after a teleport). */
-  faceHeading() { this.faced = false; }
+  faceHeading() { this.faced = false; this.motion?.reset(); }
+
+  /** 0..1 from the avatar's own generator (xorshift: no allocation) */
+  private random() {
+    let x = this.rng;
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+    this.rng = x | 0 || 1;
+    return ((x >>> 0) % 1000003) / 1000003;
+  }
 
   setName(name: string) {
     this.tag.set(name);
@@ -456,15 +505,38 @@ export class Avatar implements AvatarInstance {
     const vx = state.velocity.x, vz = state.velocity.z;
     const hs = Math.hypot(vx, vz);
     if (!this.faced) { this.faced = true; this.yaw = state.heading + Math.PI; } // spawn facing the view
-    let target = this.yaw;
-    if (this.firstPerson) target = state.heading + Math.PI;
-    else if (hs > 0.3) target = Math.atan2(vx, vz);
-    const turn = Math.atan2(Math.sin(target - this.yaw), Math.cos(target - this.yaw));
-    this.yaw += this.firstPerson ? turn : turn * Math.min(1, dt * 10);
-    // lean into flight
+    const yaw0 = this.yaw;
+    if (this.firstPerson) {
+      // the upper body stays on the view; the hips turn toward the travel (up to sideways), backing up walks backwards
+      let low = 0;
+      this.backwards = false;
+      if (hs > 0.3 && state.mode === 'walk') {
+        const rel = wrapAngle(Math.atan2(vx, vz) - state.heading - Math.PI);
+        if (Math.abs(rel) <= 1.75) low = rel;
+        else { low = wrapAngle(rel - Math.PI); this.backwards = true; }
+        low = THREE.MathUtils.clamp(low, -Math.PI / 2, Math.PI / 2);
+      }
+      this.lowerYaw += (low - this.lowerYaw) * Math.min(1, dt * 10);
+      this.yaw = state.heading + Math.PI + this.lowerYaw;
+    } else {
+      this.lowerYaw = 0;
+      this.backwards = false;
+      const target = hs > 0.3 ? Math.atan2(vx, vz) : this.yaw;
+      this.yaw += wrapAngle(target - this.yaw) * Math.min(1, dt * 10);
+    }
+    if (dt > 0) this.yawRate += (wrapAngle(this.yaw - yaw0) / dt - this.yawRate) * Math.min(1, dt * 10);
+    // the procedural layers' view of the motion (any LOD: their springs keep running)
+    const motion = this.motion;
+    if (motion) {
+      const look = this.firstPerson || this.hideHead || (state.mode !== 'walk' && state.mode !== 'fly') ? 0 : 1;
+      motion.twist = this.lowerYaw;
+      motion.sense(p, state.velocity, state.grounded, state.heading, state.pitch, this.yaw, state.mode === 'walk', look, dt);
+    }
+    // lean into flight, into turns, with the acceleration; held down at a take-off
     const leanTarget = state.mode === 'fly' ? Math.min(1.1, hs * 0.035) : 0;
     this.lean += (leanTarget - this.lean) * Math.min(1, dt * 4);
-    this.model.rotation.set(this.lean, this.yaw, 0, 'YXZ');
+    this.model.rotation.set(this.lean + (motion ? motion.pitch * 0.4 : 0), this.yaw, motion ? motion.bank : 0, 'YXZ');
+    this.model.position.y = motion ? -motion.hold : 0;
 
     // clip with hysteresis: bumps of a few frames off the ground don't start a fall
     let want = (anim || animFor(state)) as AvatarAnim;
@@ -477,22 +549,47 @@ export class Avatar implements AvatarInstance {
 
     const pl = this.player;
     if (pl) {
-      // cross-fade: the current clip rises, the others fall, at 1 / FADE per second
-      const k = Math.min(1, dt / FADE);
-      for (const c of pl.clips.values()) {
-        c.weight = c.name === this.anim ? Math.min(1, c.weight + k) : Math.max(0, c.weight - k);
+      // standing: now and then a variation of the idle (its own clock per avatar), then back
+      if (this.anim === 'idle' && hs < 0.2 && this.idleVariations) {
+        this.idleFor += dt;
+        const cur = pl.get(this.clip);
+        if (this.clip === 'idle' && this.idleFor > this.nextIdle) {
+          const pick = IDLE_VARIANTS[Math.floor(this.random() * IDLE_VARIANTS.length)];
+          const v = pl.get(pick);
+          if (v) { v.time = 0; this.clip = pick; this.fade = IDLE_FADE; }
+          this.nextIdle = this.idleFor + 5 + 8 * this.random();
+        } else if (this.clip !== 'idle' && cur && cur.time >= cur.duration - IDLE_FADE) {
+          this.clip = 'idle';
+          this.fade = IDLE_FADE;
+          this.nextIdle = this.idleFor + 5 + 8 * this.random();
+        }
+      } else if (this.anim !== 'idle') this.idleFor = 0;
+      // turning on the spot steps (blended over the idle by the turn rate)
+      const turnClip = pl.get('turn');
+      const turnW = turnClip && this.anim === 'idle' && state.mode === 'walk' && state.grounded && hs < 0.6
+        ? THREE.MathUtils.clamp((Math.abs(this.yawRate) - 0.7) / 2, 0, 1) : 0;
+      // cross-fade: the playing clip rises, the others fall, at 1 / fade per second
+      const k = Math.min(1, dt / this.fade);
+      for (let i = 0; i < pl.list.length; i++) {
+        const c = pl.list[i];
+        const to = c.name === this.clip ? 1 - turnW : c === turnClip ? turnW : 0;
+        c.weight += THREE.MathUtils.clamp(to - c.weight, -k, k);
       }
       if (this.level === 0) {
         const sp = Math.max(state.speed, hs);
         const walk = pl.get('walk'), run = pl.get('run');
-        if (walk) walk.timeScale = THREE.MathUtils.clamp(sp / WALK_SPEED, 0.5, 2.4);
-        if (run) run.timeScale = THREE.MathUtils.clamp(sp / RUN_SPEED, 0.6, 2.0);
+        // ground speed / authored speed (planted feet move with the ground); a fading clip follows the body to a stop
+        const dir = this.backwards ? -1 : 1;
+        if (walk) walk.timeScale = dir * (this.clip === 'walk' ? THREE.MathUtils.clamp(sp / WALK_SPEED, 0.3, 2.4) : Math.min(2.4, sp / WALK_SPEED));
+        if (run) run.timeScale = dir * (this.clip === 'run' ? THREE.MathUtils.clamp(sp / RUN_SPEED, 0.5, 2.0) : Math.min(2.0, sp / RUN_SPEED));
+        if (turnClip) turnClip.timeScale = 0.7 + Math.min(1.3, Math.abs(this.yawRate) * 0.3);
         // a stride clock someone else runs (the race's pushers): walk and run pinned to its phase
         const st = this.stride;
         if (st != null && walk) { walk.timeScale = 0; walk.phase = st; }
         if (st != null && run) { run.timeScale = 0; run.phase = st; }
         pl.update(dt);
         this.head?.scale.setScalar(this.firstPerson || this.hideHead ? 0.0001 : 1);
+        this.motion?.apply();
       }
     }
 
@@ -513,6 +610,7 @@ export class Avatar implements AvatarInstance {
     const pl = this.player;
     if (!pl || !pl.get(anim)) return;
     this.anim = anim;
+    this.clip = anim;
     for (const c of pl.clips.values()) {
       c.weight = c.name === anim ? 1 : 0;
       if (c.name === anim) { c.time = 0; c.advance(time); }
@@ -528,14 +626,20 @@ export class Avatar implements AvatarInstance {
   }
 
   private play(name: AvatarAnim) {
-    const prev = this.player?.get(this.anim);
+    const prev = this.player?.get(this.clip);
     const next = this.player?.get(name);
+    this.fade = FADES[`${this.anim}>${name}`] ?? FADE;
     if (next && prev && ((this.anim === 'walk' && name === 'run') || (this.anim === 'run' && name === 'walk'))) {
-      next.phase = prev.phase; // keep the stride phase
-    } else if (next && (next.weight === 0 || name === 'jump')) {
-      next.time = 0;
+      // keep the stride: the legs pass at the same moment in both cycles
+      const p = prev.phase + (name === 'run' ? RUN_PASS - WALK_PASS : WALK_PASS - RUN_PASS);
+      next.phase = p - Math.floor(p);
+    } else if (next && name !== 'idle' && (next.weight === 0 || name === 'jump')) {
+      // a start steps off from the legs passing (no foot slides forward into the first stride); the idle keeps its
+      // own clock (every avatar's breath out of step)
+      next.phase = name === 'walk' ? WALK_PASS : name === 'run' ? RUN_PASS : 0;
     }
     this.anim = name;
+    this.clip = name;
   }
 
   private setLevel(level: 0 | 1 | 2, force = false) {

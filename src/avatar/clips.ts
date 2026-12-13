@@ -20,8 +20,12 @@ export class ClipState {
   weight = 0;
   readonly duration: number;
   readonly channels: Channel[] = [];
+  readonly name: string;
+  readonly loop: boolean;
 
-  constructor(readonly name: string, clip: THREE.AnimationClip, bones: Map<string, THREE.Bone>, readonly loop: boolean) {
+  constructor(name: string, clip: THREE.AnimationClip, bones: Map<string, THREE.Bone>, loop: boolean) {
+    this.name = name;
+    this.loop = loop;
     this.duration = clip.duration;
     for (const track of clip.tracks) {
       const dot = track.name.lastIndexOf('.');
@@ -53,6 +57,8 @@ const _q = new THREE.Quaternion();
 
 export class ClipPlayer {
   readonly clips = new Map<string, ClipState>();
+  /** the same clips as an array (iterated per frame without an iterator object) */
+  readonly list: ClipState[] = [];
   private readonly bones: THREE.Bone[] = [];
   private readonly restQ: THREE.Quaternion[] = [];
   private readonly restP: THREE.Vector3[] = [];
@@ -77,6 +83,7 @@ export class ClipPlayer {
     this.wq = new Float32Array(this.bones.length);
     this.wp = new Float32Array(this.bones.length);
     for (const c of clips) this.clips.set(c.name, new ClipState(c.name, c, byName, !once.has(c.name)));
+    this.list.push(...this.clips.values());
   }
 
   get(name: string) { return this.clips.get(name); }
@@ -86,11 +93,13 @@ export class ClipPlayer {
     const { bones, wq, wp } = this;
     wq.fill(0);
     wp.fill(0);
-    for (const c of this.clips.values()) {
+    for (let ci = 0; ci < this.list.length; ci++) {
+      const c = this.list[ci];
       if (c.weight <= 0) continue;
       c.advance(dt);
       const w = c.weight;
-      for (const ch of c.channels) {
+      for (let k = 0; k < c.channels.length; k++) {
+        const ch = c.channels[k];
         const i = this.index.get(ch.bone)!;
         const v = ch.interpolant.evaluate(c.time) as unknown as ArrayLike<number>;
         if (ch.kind === 'quaternion') {
