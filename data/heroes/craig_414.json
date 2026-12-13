@@ -1,0 +1,48 @@
+{
+  "slug": "craig_414",
+  "osm": "way/324870282",
+  "name": "S Craig St storefront (Rose Tea Cafe)",
+  "model": "models/craig_414.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-st-across",
+      "x": -272.5,
+      "y": -19.4,
+      "heading": 265,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-se",
+      "x": -273.5,
+      "y": -31.5,
+      "heading": 320,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "rose-tea-door",
+      "x": -278.9,
+      "y": -21.3,
+      "heading": 269,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4624,
+    "roofMedian": 0.045,
+    "tris": 670,
+    "calls": 12,
+    "kb": 55.5,
+    "iouWaiver": "lidar-only cells are the N and S party-wall neighbours (Caliban way/324870284, Subway way/272917029, whose roof continues ours with no break) and S Craig / rear street trees; none is inside the outline and there are 0 model-only cells (src/_audit.json)"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/324870282",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "One-storey storefront at 412-414 S Craig St: Rose Tea Cafe (414) and the vacant 1942 Tacos y Tequila (412) under a grey lap-siding sign band between red brick piers. Not CMU."
+}

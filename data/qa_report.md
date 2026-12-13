@@ -195,6 +195,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Roselawn Houses (28 Roselawn Terrace) | way/27591593 | lidar | 10.0 | 10.0 |  | 1 |
 | Ruskin Hall | way/154400675 | osm_levels | 28.8 | 34.2 | -5.4 | 1 |
 | S Craig St storefront (Caliban Book Shop) | way/324870284 | lidar | 4.8 | 4.8 |  | 1 |
+| S Craig St storefront (Rose Tea Cafe) | way/324870282 | lidar | 4.8 | 4.8 |  | 1 |
 | S Craig St storefronts (Ali Baba, Phantom of the Attic Games) | way/324870286 | lidar (steps) | 10.8 | 10.8 |  | 2 |
 | Saint Paul Cathedral Parish | way/104431158 | lidar (steps) | 41.5 | 41.5 |  | 9 |
 | Scaife Hall | way/27550292 | lidar (steps) | 33.7 | 33.7 |  | 2 |
@@ -334,7 +335,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/173059419 | lidar | 11.0 | 11.0 |  | 1 |
 | — | way/240900036 | lidar | 11.0 | 11.0 | -7.8 | 1 |
 | — | way/27610994 | lidar | 21.4 | 21.4 |  | 1 |
-| — | way/324870282 | lidar | 4.8 | 4.8 |  | 1 |
 | — | way/525760562 | lidar (steps) | 12.3 | 12.3 |  | 3 |
 | — | way/533711275 | lidar | 8.2 | 8.2 |  | 1 |
 | — | way/533711276 | lidar | 10.3 | 10.3 |  | 1 |
@@ -1066,6 +1066,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Gesling Stadium: `models/gesling_stadium.glb` (hero `gesling_stadium`: {"iou": 0.9732, "roofMedian": 0.17, "tris": 16488, "calls": 15, "kb": 552.3})
 - Bellefield Boiler Plant: `models/bellefield_boiler_plant.glb` (hero `bellefield_boiler_plant`: {"iou": 0.9798, "roofMedian": 0.093, "tris": 18093, "calls": 11, "kb": 474.1})
 - Schenley Place: `models/schenley_place.glb` (hero `schenley_place`: {"iou": 0.8587, "roofMedian": 0.03, "tris": 16260, "calls": 8, "kb": 526.2, "iouWaiver": "352 lidar-only cells are street trees on Ruskin Ave / Bayard St, trees in the church gap and the ISB wall (src/iou_audit.py); building-only tolerant IoU 0.985, 0 model-only cells, roof median 0.03 m"})
+- S Craig St storefront (Rose Tea Cafe): `models/craig_414.glb` (hero `craig_414`: {"iou": 0.4624, "roofMedian": 0.045, "tris": 670, "calls": 12, "kb": 55.5, "iouWaiver": "lidar-only cells are the N and S party-wall neighbours (Caliban way/324870284, Subway way/272917029, whose roof continues ours with no break) and S Craig / rear street trees; none is inside the outline and there are 0 model-only cells (src/_audit.json)"})
 - S Craig St storefront (Caliban Book Shop): `models/craig_410.glb` (hero `craig_410`: {"iou": 0.5617, "roofMedian": 0.039, "tris": 1526, "calls": 14, "kb": 79.9, "iouWaiver": "lidar-only cells are the N and S party-wall neighbours (way/324870286, way/324870282) and S Craig / rear street trees, none inside the outline; the 28 model-only cells are the real rear roof (raw returns on Z 8.64) that the DSM-DEM > 2.5 m mask misses because the one-storey roof is only 2.0-2.5 m above the raised rear car park (src/_audit.json)"})
 - S Craig St storefronts (Ali Baba, Phantom of the Attic Games): `models/craig_404.glb` (hero `craig_404`: {"iou": 0.5702, "roofMedian": 0.132, "tris": 2324, "calls": 13, "kb": 118.5, "iouWaiver": "lidar-only cells are the attached BAO (craig_400, 186) and south neighbour way/324870284 (91) plus S Craig street trees and cars; 0 lidar-only cells inside our outline; masked IoU 0.995. The 2 model-only cells are the thin 0.65 m west yard wall (points put its top at h 3.0-3.3) that the 1 m DSM under-reads"})
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})

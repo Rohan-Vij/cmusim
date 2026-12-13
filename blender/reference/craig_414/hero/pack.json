@@ -1,0 +1,110 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_414.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_414.glb",
+ "inputKb": 111.9,
+ "kb": 55.5,
+ "meshes": 8,
+ "primitives": 12,
+ "tris": 670,
+ "materials": 12,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_GlassDark",
+  "MAT_GlassLitGreen",
+  "MAT_MetalCoping",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintedMasonry",
+  "MAT_PaperKraft",
+  "MAT_Plywood",
+  "MAT_RoofMembraneDark",
+  "MAT_SidingGrey",
+  "MAT_SignWhite"
+ ],
+ "input_": {
+  "nodes": 15,
+  "meshes": 15,
+  "primitives": 26,
+  "tris": 670,
+  "materials": 12
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_414": {
+   "role": "collider",
+   "tris": 484,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_414": {
+   "role": "shadow",
+   "tris": 140,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "ROSE TEA\nCAFE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "Taiwanese Style Cuisine"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "1942\n^TACOS Y TEQUILA"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "414"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "412"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 18,
+  "punched": 0
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 670,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 12,
+   "was": 12,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 670,
+   "was": 670,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_414",
+   "value": 140,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_414",
+   "value": 484,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
