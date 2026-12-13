@@ -6,6 +6,9 @@
  * Clicks and keys inside the field never reach the overlay (its click locks the pointer and enters the world);
  * Enter commits the name and enters, Escape just leaves the field.
  *
+ * A second line, `> look  [ wardrobe ]`, opens the wardrobe (src/ui/wardrobe.ts, its own chunk): the costume chosen
+ * there is stored and worn as soon as the world starts (I opens it again in the world).
+ *
  *   const nameEntry = installNameEntry();           // at boot, while the loader shows
  *   nameEntry.get()                                 // '' when the player gave none
  *   nameEntry.onChange((name) => me.setName(name))  // committed on blur / Enter
@@ -79,6 +82,17 @@ export function installNameEntry(opts: { container?: HTMLElement | null; before?
   if (before && before.parentElement === container) container.insertBefore(row, before);
   else container.appendChild(row);
 
+  const lookRow = document.createElement('div');
+  lookRow.className = 'av-name av-look';
+  lookRow.innerHTML = '<span class="av-name-prompt">&gt; look</span><button type="button" class="av-look-btn">[ wardrobe ]</button>' +
+    '<span class="av-name-hint">hair, skin, clothes | I in the world</span>';
+  row.after(lookRow);
+  const lookBtn = lookRow.querySelector('button')!;
+  lookBtn.addEventListener('click', () => {
+    lookBtn.blur();
+    void import('./wardrobe').then((m) => m.openWardrobe({ name: () => name, inWorld: false }));
+  });
+
   const commit = () => {
     let n = sanitizeName(input.value);
     // the server would refuse it (others would see "Guest N"): keep the previous name and say so
@@ -90,7 +104,10 @@ export function installNameEntry(opts: { container?: HTMLElement | null; before?
     for (const cb of subs) cb(n);
   };
   const stop = (e: Event) => e.stopPropagation();
-  for (const t of ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'dblclick', 'wheel'] as const) row.addEventListener(t, stop);
+  for (const t of ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'dblclick', 'wheel'] as const) {
+    row.addEventListener(t, stop);
+    lookRow.addEventListener(t, stop);
+  }
   input.addEventListener('keydown', (e) => {
     e.stopPropagation(); // WASD / F / T / B / V typed here must not reach the game
     if (e.key === 'Enter') {
@@ -116,6 +133,6 @@ export function installNameEntry(opts: { container?: HTMLElement | null; before?
     input,
     get: () => name,
     onChange(cb) { subs.add(cb); return () => subs.delete(cb); },
-    dispose() { subs.clear(); row.remove(); },
+    dispose() { subs.clear(); row.remove(); lookRow.remove(); },
   };
 }

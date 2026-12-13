@@ -29,7 +29,7 @@ import './touch.css';
  *          surface (projected from the tool's hit) shows where the paint lands, in the paint colour
  *   walk near the Fence: CAN (P) takes the can out
  * The menu (top right) holds the rest: map (M), view (V), weather (T), race lobby (R), buggy (B), spray can (P),
- * run lock, look speed, full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
+ * wardrobe (I), run lock, look speed, full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
  */
 
 type Mode = 'walk' | 'fly' | 'swing' | 'drive' | 'race' | 'spray';
@@ -122,6 +122,7 @@ const LAYOUT: Record<Mode, Record<string, [number, number, number, string?]>> = 
 const MENU: [string, string, string?][] = [
   ['map', 'MAP', 'KeyM'], ['view', 'VIEW', 'KeyV'], ['weather', 'WEATHER', 'KeyT'], ['race', 'RACE', 'KeyR'],
   ['buggy', 'BUGGY', 'KeyB'], ['spray', 'SPRAY CAN', 'KeyP'], ['bview', 'BUGGY VIEW', 'KeyC'], ['tag', 'TAG', 'KeyG'],
+  ['wardrobe', 'WARDROBE', 'KeyI'],
   ['run', 'RUN'], ['look', 'LOOK'], ['full', 'FULL SCREEN'],
 ];
 

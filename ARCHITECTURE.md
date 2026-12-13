@@ -142,7 +142,14 @@ Shell and data
   Per frame `play.update(dt)` after `social.update()`. `cmusim.play`,
   `cmusim.swing`, `cmusim.buggies`, `cmusim.fence`, `cmusim.race`. Key map: `docs/CONTROLS.md`.
 - `src/ui/nameEntry.ts`: the optional player name prompt on the loading / enter screen (`installNameEntry()`,
-  localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`.
+  localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`. Its
+  `> look [ wardrobe ]` line opens the wardrobe.
+- `src/ui/wardrobe.ts`: the wardrobe (character customization), its own chunk (JS and `src/ui/wardrobe.css`), opened
+  by I in the world (`src/app/social.ts`), the loader's look line and the touch menu. A turntable preview in a small
+  renderer of its own (plain material, studio lights: it works on the loading screen), categories of style chips and
+  colour / tartan swatches, RANDOM and RESET. Each change is stored (localStorage `cmusim:costume`) and announced with
+  the `cmusim:costume` event, which `social.ts` applies to the local avatar and sends to the server (paced: the server
+  rate-limits costumes with names). While open the game gets no keys or mouse; in the world it is a `panels` entry.
 - `src/ui/touch/index.ts`: on-screen controls for phones and tablets, its own chunk (JS and `src/ui/touch/touch.css`),
   imported by `src/app/play.ts` only on a coarse primary pointer (`?touch` forces it, `?touch=off` leaves it out), so
   desktop never loads it. `installTouch()` swaps `player.controls` lock / unlock for a virtual lock (same `isLocked` and
@@ -407,11 +414,16 @@ Characters
   perf chunk: `?crowd=N` (with or without `?stress`).
 - `src/avatar/index.ts`: player avatars, the public surface (`createAvatar`, `preloadAvatar`, `LocalAvatar`,
   `ThirdPersonCamera`, `animFor`, costumes). `src/avatar/avatar.ts`: the CMU student
-  (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, ~4k tris, 19 bones), cloned
-  per player with `SkeletonUtils`; `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
+  (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, 19 bones), cloned
+  per player with `SkeletonUtils`; the mesh holds every costume part (hair styles, tops, bottoms, hats, glasses: 24 parts,
+  ~17k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
+  (~4k tris for the default look, ~6k at most), so it stays one draw + one shadow draw;
+  `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 24 chars of
+  [a-z0-9], tag + base-36 digit fields, old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
   `THREE.AnimationMixer`, which would put ~15 kB of three into the main chunk) cross-fades idle / walk / run / jump /
-  fall / swing / drive from the `PlayerState`; skin and hair are recoloured in the vertex shader (per-avatar uniforms, one shared program); LOD:
-  skinned within 60 m, the rigid ~150-tri figure of `src/avatar/lod.ts` to 200 m, culled beyond. The skinned mesh casts
+  fall / swing / drive from the `PlayerState`; per-vertex colour slots (skin, hair, top, accent, bottoms, shoes, hat) are
+  painted in the vertex shader and the kilt's tartan woven in the fragment shader (per-avatar uniforms, one shared program); LOD:
+  skinned within 60 m, the rigid ~260-tri figure of `src/avatar/lod.ts` (same material, so the costume colours) to 200 m, culled beyond. The skinned mesh casts
   into cascade 0 within a per-preset distance (C2) and is `userData.dynamic` (C5); every level shows on
   `'cmusim:warmup'` so its programs compile in the loader. `src/avatar/camera.ts`: `ThirdPersonCamera`, the
   over-the-shoulder rig (scroll zoom 1.5–8 m, smooth follow, camera collision: five rays against the `ColliderSet`,

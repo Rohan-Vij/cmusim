@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { costumeFor, LocalAvatar, createAvatar, preloadAvatar, type Avatar } from '../avatar';
+import { COSTUME_EVENT, loadCostume } from '../avatar/costume';
 import type { Multiplayer } from '../net';
 import type { AvatarInstance } from '../avatar/types';
 import type { Player } from '../player';
@@ -13,7 +14,13 @@ import { DEFAULT_SERVER, DEV_TOOLS } from './buildMode';
  * (src/avatar, V toggles first person), the name from the loader prompt (src/ui/nameEntry.ts) and, with
  * the build's server (src/app/buildMode.ts) or, in dev and local builds, ?server[=ws://host:port], the shared world (src/net, its own chunk; ?server=off plays alone).
  * src/main.ts calls startSocial() after the spawn and before the warm-up, so the avatar programs compile in the loader.
+ *
+ * Costume: the stored one (src/avatar/costume.ts loadCostume), else the look the name gives (and it follows a rename).
+ * The wardrobe (src/ui/wardrobe.ts, I or the loader's "look" line) announces each change with COSTUME_EVENT: the local
+ * avatar wears it at once, and the server hears it at most every COSTUME_GAP ms (it rate-limits names and costumes
+ * together to a burst of 2, then one per 2 s), the last one always.
  */
+const COSTUME_GAP = 2300;
 export interface Social {
   me: LocalAvatar;
   net: Multiplayer | null;
@@ -34,6 +41,8 @@ export interface Social {
   addAnimDecoder(fn: (anim: string) => string | null): void;
   /** Called after each remote avatar's per-frame update with the animation id it received (the spray can in their hand). */
   onRemoteAvatar(fn: (avatar: Avatar, anim: string) => void): void;
+  /** open / close the wardrobe (the I key) */
+  toggleWardrobe(): void;
 }
 
 export async function startSocial(o: {
@@ -48,7 +57,7 @@ export async function startSocial(o: {
   const { scene, camera, player, nameEntry } = o;
   await preloadAvatar();
   const name = nameEntry.get();
-  const costume = costumeFor(name);
+  let costume = loadCostume() ?? costumeFor(name);
   const me = new LocalAvatar({
     scene, camera, state: player, collider: () => player.collider, groundY: (x, z, y) => o.terrain.heightAt(x, -z, y), name, costume,
   });
@@ -83,7 +92,41 @@ export async function startSocial(o: {
       o.log('net', `multiplayer | ${url}`);
     }
   }
-  nameEntry.onChange((n) => { me.setName(n); net?.setName(n); });
+  // costume: wear changes at once, tell the server at most every COSTUME_GAP ms (the last one always goes)
+  let sentCostume = costume, sentAt = -Infinity, costumeTimer = 0;
+  const flushCostume = () => {
+    costumeTimer = 0;
+    if (!net || costume === sentCostume) return;
+    net.setCostume(costume);
+    sentCostume = costume;
+    sentAt = performance.now();
+  };
+  const wear = (c: string) => {
+    if (!me.avatar.setCostume(c)) return;
+    costume = me.avatar.costume;
+    if (!net || costumeTimer) return;
+    costumeTimer = window.setTimeout(flushCostume, Math.max(0, sentAt + COSTUME_GAP - performance.now()));
+  };
+  addEventListener(COSTUME_EVENT, (e) => {
+    const c = (e as CustomEvent<{ costume?: string }>).detail?.costume;
+    if (c) wear(c);
+  });
+  nameEntry.onChange((n) => {
+    me.setName(n);
+    net?.setName(n);
+    if (!loadCostume()) wear(costumeFor(n)); // no costume chosen: the look follows the name
+  });
+  const wardrobe = () => import('../ui/wardrobe');
+  // over the loading / pause screen it is not a world panel: closing it must not take the pointer
+  const toggleWardrobe = () => void wardrobe().then((m) => m.toggleWardrobe({
+    name: () => nameEntry.get(), inWorld: document.getElementById('overlay')?.hidden !== false, controls: player.controls,
+  }));
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyI' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    toggleWardrobe();
+  });
 
   let modeCamera = false;
   return {
@@ -100,6 +143,7 @@ export async function startSocial(o: {
     setSendAnim(fn) { sendAnim = fn; },
     addAnimDecoder(fn) { decoders.push(fn); },
     onRemoteAvatar(fn) { remoteHooks.push(fn); },
+    toggleWardrobe,
     teleported() {
       me.rig.snap();
       me.avatar.faceHeading();

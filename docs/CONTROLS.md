@@ -19,7 +19,7 @@ lobby, the full map, the tag box) is open, and come back when it closes. Switchi
 | Right side, two fingers | pinch: third-person camera zoom |
 | Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building; close at the top right (always on screen) or the system back gesture |
 | Weather button (top left) | the weather and time panel |
-| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), RUN lock, LOOK speed, FULL SCREEN (where the browser allows it) |
+| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), RUN lock, LOOK speed, FULL SCREEN (where the browser allows it) |
 
 The buttons in the bottom-right corner change with what you are doing; each shows the key it stands for.
 
@@ -55,6 +55,7 @@ There is no undo (nor on the desktop).
 | F | fly on / off | Space up, C down while flying; leaving flight slows you to a run and you steer freely until you land; no effect in a buggy or on a web |
 | Mouse | look | |
 | V | first / third person | remembered between visits |
+| I | wardrobe: your character's look | skin, hair style and colour, top, bottoms (a kilt in four tartans, Carnegie first), shoes, hat, glasses; a turning preview (drag it; BODY / FACE), RANDOM and RESET. Changes show at once, are remembered and other players see them. I, Esc or the X close it; the loading screen's `> look [ wardrobe ]` line opens it too |
 | Wheel | third-person camera zoom | |
 
 ## Web swing
