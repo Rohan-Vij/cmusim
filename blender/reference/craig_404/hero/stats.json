@@ -1,0 +1,114 @@
+{
+ "slug": "craig_404",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_404.blend",
+ "collection": "CRAIG_404",
+ "children": [
+  "CRAIG_404_MASSING",
+  "CRAIG_404_SIGN_DETAIL",
+  "CRAIG_404_FACADE_E",
+  "CRAIG_404_TRIM_DETAIL",
+  "CRAIG_404_PORCH",
+  "CRAIG_404_RAIL_DETAIL",
+  "CRAIG_404_FACADE_S",
+  "CRAIG_404_FACADE_N",
+  "CRAIG_404_FACADE_W",
+  "CRAIG_404_ROOFS"
+ ],
+ "objects": 63,
+ "meshObjects": 63,
+ "triangles": 2414,
+ "materials": 15,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_CortenSteel",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintRed",
+  "MAT_PaintWhite",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMembraneLight",
+  "MAT_RoofShingleDark",
+  "MAT_SignBlue",
+  "MAT_StoneBeige",
+  "MAT_WoodDeck"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_8",
+  "SIGN_9",
+  "SIGN_5",
+  "SIGN_4",
+  "SIGN_6",
+  "SIGN_7",
+  "SIGN_3"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_404": {
+   "name": "SHADOW_CRAIG_404",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 19,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 270,
+   "usedObjects": 19,
+   "boxedObjects": 0,
+   "tris": 270,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_404": {
+   "name": "COLLIDER_CRAIG_404",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 63,
+   "usedObjects": 63,
+   "boxedObjects": 0,
+   "parts": 196,
+   "reliefParts": 99,
+   "droppedFaces": 249,
+   "trisAfterRelief": 1884,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1884,
+   "tris": 1884,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2414,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_404_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_404": {
+   "value": 270,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_404": {
+   "value": 1884,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

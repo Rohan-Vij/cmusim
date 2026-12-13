@@ -1,0 +1,49 @@
+{
+  "slug": "craig_404",
+  "osm": "way/324870286",
+  "name": "S Craig St storefronts (Ali Baba, Phantom of the Attic Games)",
+  "model": "models/craig_404.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-st-front",
+      "x": -274.0,
+      "y": 2.9,
+      "heading": 265,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-se",
+      "x": -276.7,
+      "y": -8.0,
+      "heading": 310,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "406-stair",
+      "x": -281.5,
+      "y": -1.0,
+      "heading": 275,
+      "pitch": 6,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5702,
+    "roofMedian": 0.132,
+    "tris": 2324,
+    "calls": 13,
+    "kb": 118.5,
+    "iouWaiver": "lidar-only cells are the attached BAO (craig_400, 186) and south neighbour way/324870284 (91) plus S Craig street trees and cars; 0 lidar-only cells inside our outline; masked IoU 0.995. The 2 model-only cells are the thin 0.65 m west yard wall (points put its top at h 3.0-3.3) that the 1 m DSM under-reads"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/324870286",
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://alibabapgh.com/"
+  ],
+  "cmu": false,
+  "note": "404-406 S Craig St, west side, not CMU: Ali Baba (404, one-storey stone-tile front) and the white house at 406 (Phantom of the Attic Games on the raised first floor up the red stair, Blood Eagle Tattoo Studio upstairs, What's Good? in the basement). Integrate: craig_410 (way/324870284) currently overlaps the 406 landing (see blender/reference/craig_404/REVIEW.md); signs.json styles wanted for SIGN_3 (dark letters), SIGN_5 and SIGN_8 (glow)."
+}

@@ -1,0 +1,180 @@
+{
+ "cells_compared": 59,
+ "roof_residual_median_abs": 0.132,
+ "roof_residual_p95_abs": 0.606,
+ "roof_bias_median": -0.11,
+ "iou_lidar": 0.4664,
+ "iou_osm": 0.8093,
+ "iou_lidar_tolerant": 0.5702,
+ "cells_lidar_only_beyond_1m": 292,
+ "cells_model_only_beyond_1m": 2,
+ "lidar_only_sample_xy": [
+  [
+   -319.0,
+   8.0
+  ],
+  [
+   -315.0,
+   13.0
+  ],
+  [
+   -310.0,
+   10.0
+  ],
+  [
+   -307.0,
+   14.0
+  ],
+  [
+   -304.0,
+   12.0
+  ],
+  [
+   -301.0,
+   -5.0
+  ],
+  [
+   -299.0,
+   14.0
+  ],
+  [
+   -296.0,
+   -6.0
+  ],
+  [
+   -294.0,
+   15.0
+  ],
+  [
+   -291.0,
+   12.0
+  ],
+  [
+   -288.0,
+   -6.0
+  ],
+  [
+   -286.0,
+   12.0
+  ]
+ ],
+ "model_only_sample_xy": [
+  [
+   -312.0,
+   -3.0
+  ],
+  [
+   -312.0,
+   -2.0
+  ]
+ ],
+ "model_max_z": 17.65,
+ "dsm_max_in_footprint": 16.93,
+ "worst_cells": [
+  [
+   -310.0,
+   5.0,
+   9.51,
+   10.82
+  ],
+  [
+   -311.0,
+   5.0,
+   9.54,
+   10.3
+  ],
+  [
+   -312.0,
+   7.0,
+   9.56,
+   10.17
+  ],
+  [
+   -306.0,
+   7.0,
+   9.39,
+   9.91
+  ],
+  [
+   -305.0,
+   7.0,
+   9.36,
+   9.86
+  ],
+  [
+   -304.0,
+   6.0,
+   9.34,
+   9.78
+  ],
+  [
+   -312.0,
+   2.0,
+   9.58,
+   9.97
+  ],
+  [
+   -304.0,
+   7.0,
+   9.33,
+   9.71
+  ],
+  [
+   -300.0,
+   2.0,
+   14.95,
+   15.27
+  ],
+  [
+   -299.0,
+   2.0,
+   15.0,
+   15.3
+  ],
+  [
+   -289.0,
+   3.0,
+   16.17,
+   16.46
+  ],
+  [
+   -292.0,
+   1.0,
+   16.15,
+   16.41
+  ],
+  [
+   -290.0,
+   1.0,
+   16.07,
+   16.32
+  ],
+  [
+   -293.0,
+   4.0,
+   16.09,
+   16.34
+  ],
+  [
+   -289.0,
+   2.0,
+   16.22,
+   16.47
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_404\\ref.json",
+ "iou_waiver": "lidar-only cells are the attached BAO (craig_400, 186) and south neighbour way/324870284 (91) plus S Craig street trees and cars; 0 lidar-only cells inside our outline; masked IoU 0.995. The 2 model-only cells are the thin 0.65 m west yard wall (points put its top at h 3.0-3.3) that the 1 m DSM under-reads",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.5702 (>= 0.97)",
+  "cells_model_only_beyond_1m 2 (<= 0)"
+ ],
+ "ok": true,
+ "slug": "craig_404",
+ "command": "verify"
+}

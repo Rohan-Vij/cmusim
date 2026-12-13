@@ -1,0 +1,131 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_404.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_404.glb",
+ "inputKb": 355.4,
+ "kb": 118.5,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 2324,
+ "materials": 13,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Fieldstone",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintRed",
+  "MAT_PaintWhite",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMembraneLight",
+  "MAT_RoofShingleDark",
+  "MAT_StoneBeige",
+  "MAT_WoodDeck"
+ ],
+ "input_": {
+  "nodes": 54,
+  "meshes": 54,
+  "primitives": 91,
+  "tris": 2324,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_404": {
+   "role": "collider",
+   "tris": 1884,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_404": {
+   "role": "shadow",
+   "tris": 270,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "(Ali Baba: rusted-steel board with a flower emblem and cut-out vertical lettering; not legible)"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "(Ali Baba: second rusted-steel board with cut-out vertical lettering; not legible)"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "OAKLAND NAILS"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "BLOOD EAGLE\n^TATTOO"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "PHANTOM\n^OF THE\nATTIC\nGAMES"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 10,
+   "text": "BLOOD\nEAGLE"
+  },
+  {
+   "name": "SIGN_7",
+   "tris": 10,
+   "text": "TATTOO\nSTUDIO"
+  },
+  {
+   "name": "SIGN_8",
+   "tris": 10,
+   "text": "Open"
+  },
+  {
+   "name": "SIGN_9",
+   "tris": 10,
+   "text": "WHAT'S GOOD"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 100
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2324,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2324,
+   "was": 2324,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_404",
+   "value": 270,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_404",
+   "value": 1884,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
