@@ -22,7 +22,22 @@
     "garage-roof": { "x": 437.6, "y": -115.3, "heading": 106, "pitch": -6, "alt": 8, "note": "on the East Campus Garage roof deck (27.5 m, about 8 m over the ground under it), in the north aisle looking east along the stall rows" },
     "soccer-field": { "x": 560, "y": -205, "heading": 146, "pitch": -6, "alt": 4, "note": "north end of the CMU soccer field east of Gesling, looking down the pitch" },
     "tennis-courts": { "x": 289, "y": -262, "heading": 196, "pitch": -6, "alt": 0, "note": "the six tennis courts below the Cut, from the north courts' centre aisle looking south" },
-    "sei-flag": { "x": -374, "y": 203, "heading": 112, "pitch": 22, "note": "Fifth Ave sidewalk at the SEI, looking up at the US flag" }
+    "sei-flag": { "x": -374, "y": 203, "heading": 112, "pitch": 22, "note": "Fifth Ave sidewalk at the SEI, looking up at the US flag" },
+    "paa-terrace": { "x": -812, "y": -32, "heading": 135, "pitch": -2, "note": "the Pittsburgh Athletic Association terrace at Fifth Ave and Bigelow Blvd (bigelow_tennyson)" },
+    "warwick-plaza-fifth": { "x": 472, "y": 292, "heading": 172, "pitch": -2, "note": "Fifth Ave at the Warwick Terrace plaza (warwick_fifth)" },
+    "holy-spirit-clyde-corner": { "x": 22, "y": 253, "heading": 40, "pitch": -2, "note": "Fifth Ave and Clyde St corner by Holy Spirit (fifth_clyde_devonshire)" },
+    "st-nicholas-forbes": { "x": -372, "y": -92, "heading": 0, "pitch": -2, "note": "Forbes Ave at Dithridge St (st_nicholas_dithridge)" },
+    "bouquet-bates": { "x": -597, "y": -606, "heading": 25, "pitch": -2, "note": "S Bouquet St at Bates St (forbes_south_post_office)" },
+    "posvar-wpu": { "x": -826, "y": -249, "heading": 168, "pitch": -2, "note": "Posvar Hall and the William Pitt Union lawn (posvar_wpu)" },
+    "golf-club-drive-court": { "x": 561, "y": -590, "heading": 15, "pitch": -2, "note": "the Schenley Park golf club drive court (golf_club)" },
+    "mall-hunt": { "x": 150, "y": -393, "heading": 165, "pitch": -2, "note": "the Mall at Hunt Library (the_mall)" },
+    "greek-quad": { "x": 287, "y": -58, "heading": 80, "pitch": -2, "note": "Forbes Ave walk by the Greek Quad (greek_quad)" },
+    "fifth-neville": { "x": -28, "y": 239, "heading": 185, "pitch": -2, "note": "Fifth Ave at Neville St (fifth_neville)" },
+    "schenley-dr-bridge-west": { "x": -413.3, "y": -336.4, "heading": 120, "pitch": -2, "note": "west end of the Schenley Dr bridge (schenley_dr_carnegie)" },
+    "forbes-beeler-market": { "x": 543.5, "y": -119.2, "heading": 25, "pitch": -2, "note": "Forbes Ave at Beeler St, by the market (beeler_forbes_east)" },
+    "mall-hamerschlag-front": { "x": -35, "y": -308, "heading": 285, "pitch": -2, "note": "Hamerschlag Hall front at the Mall half-moon plaza (engineering_quad)" },
+    "margaret-morrison-st": { "x": 470, "y": -375, "heading": 330, "pitch": -2, "note": "Margaret Morrison St (margaret_morrison_st)" },
+    "phipps-welcome-court": { "x": -140, "y": -626, "heading": 227, "pitch": -2, "note": "Phipps Welcome Center court (phipps)" }
   },
   "bench": {
     "segments": [
