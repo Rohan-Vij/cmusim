@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_west_annex.raw.glb",
+ "objects": 32,
+ "triangles": 2972,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_CRAIG_WEST_ANNEX": {
+   "name": "SHADOW_CRAIG_WEST_ANNEX",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 189,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 189,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_WEST_ANNEX": {
+   "name": "COLLIDER_CRAIG_WEST_ANNEX",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 32,
+   "usedObjects": 32,
+   "boxedObjects": 0,
+   "parts": 182,
+   "reliefParts": 121,
+   "droppedFaces": 196,
+   "trisAfterRelief": 2473,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2473,
+   "tris": 2473,
+   "ok": true
+  }
+ },
+ "kb": 406.5,
+ "ok": true,
+ "slug": "craig_west_annex",
+ "command": "export"
+}

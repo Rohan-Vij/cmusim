@@ -1,0 +1,99 @@
+{
+ "slug": "craig_west_annex",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_west_annex.blend",
+ "collection": "CRAIG_WEST_ANNEX",
+ "children": [
+  "CRAIG_WEST_ANNEX_MASSING",
+  "CRAIG_WEST_ANNEX_FACADE_E",
+  "CRAIG_WEST_ANNEX_TRIM_DETAIL",
+  "CRAIG_WEST_ANNEX_SIGN_DETAIL",
+  "CRAIG_WEST_ANNEX_FACADE_S",
+  "CRAIG_WEST_ANNEX_FACADE_W",
+  "CRAIG_WEST_ANNEX_FACADE_N",
+  "CRAIG_WEST_ANNEX_ENTRY",
+  "CRAIG_WEST_ANNEX_ROOFS"
+ ],
+ "objects": 32,
+ "meshObjects": 32,
+ "triangles": 2972,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_Fieldstone",
+  "MAT_Glass",
+  "MAT_Ivy",
+  "MAT_RoofShingleDark",
+  "MAT_TrimWhite",
+  "MAT_WoodDeck",
+  "MAT_WoodShingleBrown"
+ ],
+ "glassMaterials": [
+  "MAT_Glass"
+ ],
+ "signs": [
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_WEST_ANNEX": {
+   "name": "SHADOW_CRAIG_WEST_ANNEX",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 9,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 189,
+   "usedObjects": 9,
+   "boxedObjects": 0,
+   "tris": 189,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_WEST_ANNEX": {
+   "name": "COLLIDER_CRAIG_WEST_ANNEX",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 32,
+   "usedObjects": 32,
+   "boxedObjects": 0,
+   "parts": 182,
+   "reliefParts": 121,
+   "droppedFaces": 196,
+   "trisAfterRelief": 2473,
+   "smallObjects": "relief-dropped",
+   "planarTris": 2473,
+   "tris": 2473,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2972,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_WEST_ANNEX_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_WEST_ANNEX": {
+   "value": 189,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_WEST_ANNEX": {
+   "value": 2473,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

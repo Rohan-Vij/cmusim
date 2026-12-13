@@ -1,0 +1,102 @@
+{
+ "cells_compared": 3,
+ "roof_residual_median_abs": 12.461,
+ "roof_residual_p95_abs": 16.294,
+ "roof_bias_median": -12.461,
+ "iou_lidar": 0.5396,
+ "iou_osm": 0.7683,
+ "iou_lidar_tolerant": 0.6763,
+ "cells_lidar_only_beyond_1m": 90,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -316.0,
+   105.0
+  ],
+  [
+   -315.0,
+   104.0
+  ],
+  [
+   -314.0,
+   100.0
+  ],
+  [
+   -314.0,
+   107.0
+  ],
+  [
+   -313.0,
+   104.0
+  ],
+  [
+   -312.0,
+   101.0
+  ],
+  [
+   -312.0,
+   108.0
+  ],
+  [
+   -310.0,
+   108.0
+  ],
+  [
+   -307.0,
+   107.0
+  ],
+  [
+   -305.0,
+   108.0
+  ],
+  [
+   -303.0,
+   108.0
+  ],
+  [
+   -301.0,
+   112.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 16.45,
+ "dsm_max_in_footprint": 27.66,
+ "worst_cells": [
+  [
+   -307.0,
+   104.0,
+   11.0,
+   27.29
+  ],
+  [
+   -305.0,
+   104.0,
+   14.16,
+   26.62
+  ],
+  [
+   -299.0,
+   99.0,
+   16.0,
+   15.85
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_west_annex\\ref.json",
+ "iou_waiver": "75 of 90 lidar-only cells are the large tree crown over the NW of the house and the W yard (z to 28) plus street trees, 5 are inside Craig Hall, 8 are DSM smear with no returns, 2 are branches / rails (src/lidar_only.py); 0 model-only cells",
+ "gate_missed": [
+  "roof_residual_median_abs 12.461 (<= 0.3)"
+ ],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6763 (>= 0.97)",
+  "roof_residual_median_abs 12.461 (<= 0.15)",
+  "roof_residual_p95_abs 16.294 (<= 1.0)"
+ ],
+ "ok": false,
+ "slug": "craig_west_annex",
+ "command": "verify"
+}

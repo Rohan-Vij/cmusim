@@ -1,0 +1,50 @@
+{
+  "slug": "craig_west_annex",
+  "osm": "way/543159677",
+  "name": "214 S. Craig St. (former KBox)",
+  "model": "models/craig_west_annex.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-front-deck",
+      "x": -290.0,
+      "y": 101.1,
+      "heading": 265,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "craig-winthrop-corner",
+      "x": -291.1,
+      "y": 92.0,
+      "heading": 310,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "winthrop-south-face",
+      "x": -302.9,
+      "y": 88.9,
+      "heading": 355,
+      "pitch": 16,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6763,
+    "roofMedian": 0.1,
+    "tris": 2952,
+    "calls": 8,
+    "kb": 116.7,
+    "iouWaiver": "75 of 90 lidar-only cells are the large tree crown over the NW of the house and the W yard (z to 28) plus street trees, 5 are inside Craig Hall, 8 are DSM smear with no returns, 2 are branches / rails (src/lidar_only.py); 0 model-only cells",
+    "roofWaiver": "verify's roof gate compares only 3 DSM-flat cells, 2 of them under a 27 m tree crown (roof_residual_median_abs 12.461 there); the point-based roof check src/roofcheck.py over 1118 lidar returns within 1.5 m of the model gives median |r| 0.100 m, p95 0.460 m, bias -0.024, and roofMedian records that"
+  },
+  "sources": [
+    "https://pennsylvasia.com/2024/07/oaklands-kbox-areas-first-asian-karaoke.html",
+    "https://pennsylvasia.com/2024/06/newest-big-plans-for-kbox-site.html",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "cmu": false,
+  "note": "214 S Craig St, a 2.5-storey cedar-shake house at the NW corner of S Craig St and Winthrop St; KBox karaoke Sep 2012 - Jul 2024, closed but standing in Sep 2026. Not part of Craig Hall, 300 S Craig or the Mellon Institute. Rear wing N half is under a tree crown (assumed symmetric)."
+}
