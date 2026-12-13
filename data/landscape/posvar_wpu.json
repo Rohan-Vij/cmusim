@@ -3272,10 +3272,11 @@
     -251.09
    ],
    "heading": 70.7,
-   "height_m": 2.4,
+   "height_m": 1.83,
+   "width_m": 1.8,
    "font": "condensed-bold",
    "colour": "#f2f2f2",
-   "line_gap": 1.5,
+   "line_gap": 2.0,
    "opacity": 0.9
   },
   {
@@ -3286,10 +3287,11 @@
     -236.36
    ],
    "heading": 70.7,
-   "height_m": 2.4,
+   "height_m": 1.83,
+   "width_m": 1.8,
    "font": "condensed-bold",
    "colour": "#f2f2f2",
-   "line_gap": 1.5,
+   "line_gap": 2.0,
    "opacity": 0.9
   },
   {
@@ -3300,10 +3302,11 @@
     -224.1
    ],
    "heading": 70.7,
-   "height_m": 2.4,
+   "height_m": 1.83,
+   "width_m": 1.8,
    "font": "condensed-bold",
    "colour": "#f2f2f2",
-   "line_gap": 1.5,
+   "line_gap": 2.0,
    "opacity": 0.9
   }
  ],
