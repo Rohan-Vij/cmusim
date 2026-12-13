@@ -589,10 +589,11 @@ const OBJECTS: Record<string, Builder> = {
     if (o.pedestal === 'rock') {
       const g = new THREE.IcosahedronGeometry(0.5, 1);
       const p = g.getAttribute('position');
-      const rand = rng(w * 7.1 + h * 3.3);
+      // jitter by position (the faces' shared corners move together: no cracks), a flat top for the figure
+      const j = (x: number, y: number, z: number, k: number) => 0.88 + 0.24 * ((Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + k * 17.3 + w) * 43758.5453) % 1 + 1) % 1;
       for (let i = 0; i < p.count; i++) {
-        const top = p.getY(i) > 0.3 ? 0.55 : 1; // a flattish top for the figure to stand on
-        p.setXYZ(i, p.getX(i) * (0.9 + rand() * 0.2), Math.min(p.getY(i) * (0.9 + rand() * 0.2), 0.42) * top, p.getZ(i) * (0.9 + rand() * 0.2));
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        p.setXYZ(i, x * j(x, y, z, 1), Math.min(y * j(x, y, z, 2), 0.3), z * j(x, y, z, 3));
       }
       g.computeBoundingBox();
       const bb = g.boundingBox!;
