@@ -1,0 +1,102 @@
+{
+ "slug": "fifth_4600_pnc",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\fifth_4600_pnc.blend",
+ "collection": "FIFTH_4600_PNC",
+ "children": [
+  "FIFTH_4600_PNC_MASSING",
+  "FIFTH_4600_PNC_STRUCTURE",
+  "FIFTH_4600_PNC_TRIM_DETAIL",
+  "FIFTH_4600_PNC_SIGN_DETAIL",
+  "FIFTH_4600_PNC_FACADE_S",
+  "FIFTH_4600_PNC_FACADE_E",
+  "FIFTH_4600_PNC_FACADE_N",
+  "FIFTH_4600_PNC_FACADE_W",
+  "FIFTH_4600_PNC_ROOFS",
+  "FIFTH_4600_PNC_ROOF_DETAIL"
+ ],
+ "objects": 39,
+ "meshObjects": 39,
+ "triangles": 3462,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_SignBlue",
+  "MAT_SignOrange",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_4",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_FIFTH_4600_PNC": {
+   "name": "SHADOW_FIFTH_4600_PNC",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 21,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 252,
+   "usedObjects": 21,
+   "boxedObjects": 0,
+   "tris": 252,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_4600_PNC": {
+   "name": "COLLIDER_FIFTH_4600_PNC",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 39,
+   "usedObjects": 39,
+   "boxedObjects": 0,
+   "parts": 230,
+   "reliefParts": 153,
+   "droppedFaces": 821,
+   "trisAfterRelief": 1538,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1538,
+   "tris": 1538,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 3462,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FIFTH_4600_PNC_MASSING",
+   "ok": true
+  },
+  "SHADOW_FIFTH_4600_PNC": {
+   "value": 252,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_4600_PNC": {
+   "value": 1538,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

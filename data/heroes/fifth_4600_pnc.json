@@ -1,0 +1,56 @@
+{
+  "slug": "fifth_4600_pnc",
+  "osm": "way/34264357",
+  "name": "PNC Bank, 4600 Fifth Avenue",
+  "model": "models/fifth_4600_pnc.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "fifth-front",
+      "x": -272.1,
+      "y": 216.3,
+      "heading": 175,
+      "pitch": 14,
+      "alt": 0
+    },
+    {
+      "name": "craig-boxsign",
+      "x": -286.7,
+      "y": 170.2,
+      "heading": 85,
+      "pitch": 16,
+      "alt": 0
+    },
+    {
+      "name": "fifth-craig-nw",
+      "x": -289,
+      "y": 209.7,
+      "heading": 140,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "sidewalk-main-door",
+      "x": -270.3,
+      "y": 208.5,
+      "heading": 175,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.8285,
+    "roofMedian": 0.02,
+    "tris": 3454,
+    "calls": 8,
+    "kb": 116.1,
+    "iouWaiver": "lidar-only cells are S Craig St street trees, bus shelter, overhead wires, poles, PNC pylon and a canopy off the east edge; roof fit 0.02/0.06 m, 0 model-only cells; IoU without them 0.991 (src/lidar_only.py)"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/34264357",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "PNC Bank branch at 4600 Fifth Ave, SE corner of Fifth Ave and S Craig St (Henry St behind, Fairfax Apartments to the east): a modernist long-span concrete roof (23.3 x 45.2 m) on two deep edge girders with post-tensioning anchor plates and four columns, a pier band of transverse rib ends, a white coffered soffit, a set-back glass banking hall under the north 60 % (centred \"4600\" glass door on Fifth Ave, walk-up ATMs on S Craig St and at the NW end of Fifth Ave), an open parking undercroft off Henry St, and the \"PNC BANK\" box sign on the west girder over the SW column. Not CMU."
+}

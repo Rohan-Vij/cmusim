@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_4600_pnc.raw.glb",
+ "objects": 39,
+ "triangles": 3462,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_FIFTH_4600_PNC": {
+   "name": "SHADOW_FIFTH_4600_PNC",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 21,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 252,
+   "usedObjects": 21,
+   "boxedObjects": 0,
+   "tris": 252,
+   "ok": true
+  },
+  "COLLIDER_FIFTH_4600_PNC": {
+   "name": "COLLIDER_FIFTH_4600_PNC",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 39,
+   "usedObjects": 39,
+   "boxedObjects": 0,
+   "parts": 230,
+   "reliefParts": 153,
+   "droppedFaces": 821,
+   "trisAfterRelief": 1538,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1538,
+   "tris": 1538,
+   "ok": true
+  }
+ },
+ "kb": 376.6,
+ "ok": true,
+ "slug": "fifth_4600_pnc",
+ "command": "export"
+}

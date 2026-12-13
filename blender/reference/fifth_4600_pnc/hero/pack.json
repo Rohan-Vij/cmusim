@@ -1,0 +1,101 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_4600_pnc.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\fifth_4600_pnc.glb",
+ "inputKb": 376.6,
+ "kb": 116.1,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 3454,
+ "materials": 8,
+ "materialNames": [
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_SignBlue",
+  "MAT_SignOrange",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 35,
+  "meshes": 35,
+  "primitives": 61,
+  "tris": 3454,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_FIFTH_4600_PNC": {
+   "role": "collider",
+   "tris": 1538,
+   "primitives": 1
+  },
+  "SHADOW_FIFTH_4600_PNC": {
+   "role": "shadow",
+   "tris": 252,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 2,
+   "text": "PNC BANK"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 2,
+   "text": "PNC BANK"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 2,
+   "text": "PNC BANK"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 2,
+   "text": "4600"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 52,
+  "punched": 12
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3454,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3454,
+   "was": 3454,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FIFTH_4600_PNC",
+   "value": 252,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FIFTH_4600_PNC",
+   "value": 1538,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
