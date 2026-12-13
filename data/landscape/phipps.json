@@ -28,7 +28,7 @@
   "USGS 3DEP 2024 DEM gutter profiles every 6-8 m across all three Schenley Dr carriageways; DSM car returns for the stall rows; DSM pole blobs for the light poles and the Burns pedestal",
   "blender/reference/phipps_conservatory NOTES.md + REVIEW.md (Welcome Center court / twin stairs hand-off), blender/reference/phipps_csl NOTES.md + REVIEW.md"
  ],
- "notes": "Schenley Dr roads are whole-way overrides: the SE-bound and NW-bound carriageways continue N of y -500 into engineering_quad (same profile holds there, DEM gutters checked to y -468), but the median asphalt / stall rows / kerb suppression stop at y -500. Welcome Center court: the lidar has no ground returns inside the court walls, so the DEM is interpolated from 9.0 (mouth) up to 12.7 (dome): the court floor (9.0), twin stairs (9.0 -> 12.6) and walls are authored at the real levels and need a terrain patch (see report). EST: stall angle 60 deg, fan-bed outlines (+-2 m), cafe furniture layout, Burns / Bigelow statue headings, Frew St Extension poles (lidar low-density returns, not seen in imagery), CSL lower-plaza stair not modelled (no imagery of it).",
+ "notes": "Schenley Dr roads are whole-way overrides: the SE-bound and NW-bound carriageways continue N of y -500 into engineering_quad (same profile holds there, DEM gutters checked to y -468), but the median asphalt / stall rows / kerb suppression stop at y -500. Welcome Center court: the court floor has only class-1 lidar returns (8.40-8.50), so the DEM is interpolated over it; terrain patches phipps_welcome_court (8.45) and phipps_welcome_court_mouth (4.6 % rise to the NE) hold the real floor. The lobby facade on the SW half is part of the phipps_conservatory hero; the twin stairs (lidar tread levels), outer court walls, aisle bands and cafe tables are here. EST: stall angle 60 deg, fan flower-strip positions (+-1.5 m), cafe furniture layout, Burns / Bigelow statue headings, Frew St Extension poles (lidar low-density returns, not seen in imagery), CSL lower-plaza stair not modelled (no imagery of it).",
  "surfaces": [
   {
    "id": "schenley_median_lot",
@@ -241,244 +241,292 @@
    "type": "concrete",
    "polygon": [
     [
-     -147.32,
-     -633.08
+     -155.35,
+     -631.95
     ],
     [
-     -146.64,
-     -634.08
+     -154.51,
+     -631.99
+    ],
+    [
+     -153.68,
+     -632.1
+    ],
+    [
+     -152.87,
+     -632.28
+    ],
+    [
+     -152.07,
+     -632.53
+    ],
+    [
+     -151.29,
+     -632.85
+    ],
+    [
+     -150.55,
+     -633.24
+    ],
+    [
+     -149.84,
+     -633.69
+    ],
+    [
+     -149.18,
+     -634.2
+    ],
+    [
+     -148.56,
+     -634.76
+    ],
+    [
+     -148.0,
+     -635.38
+    ],
+    [
+     -147.49,
+     -636.04
+    ],
+    [
+     -147.04,
+     -636.75
+    ],
+    [
+     -146.65,
+     -637.49
+    ],
+    [
+     -146.33,
+     -638.27
     ],
     [
      -146.08,
-     -635.14
+     -639.07
     ],
     [
-     -145.63,
-     -636.26
+     -145.9,
+     -639.88
     ],
     [
-     -145.29,
-     -637.41
+     -145.79,
+     -640.71
     ],
     [
-     -145.09,
-     -638.6
+     -145.75,
+     -641.55
     ],
     [
-     -145.0,
-     -639.8
+     -145.79,
+     -642.39
     ],
     [
-     -145.04,
-     -641.0
+     -145.9,
+     -643.22
     ],
     [
-     -145.21,
-     -642.19
+     -146.08,
+     -644.03
     ],
     [
-     -145.5,
-     -643.36
+     -146.33,
+     -644.83
     ],
     [
-     -145.91,
-     -644.49
+     -146.65,
+     -645.61
     ],
     [
-     -146.44,
-     -645.58
+     -147.04,
+     -646.35
     ],
     [
-     -147.08,
-     -646.6
+     -147.49,
+     -647.06
     ],
     [
-     -147.82,
-     -647.54
+     -148.0,
+     -647.72
     ],
     [
-     -148.66,
-     -648.41
+     -148.56,
+     -648.34
     ],
     [
-     -149.58,
-     -649.18
+     -149.18,
+     -648.9
     ],
     [
-     -150.58,
+     -149.84,
+     -649.41
+    ],
+    [
+     -150.55,
      -649.86
     ],
     [
-     -151.64,
-     -650.42
+     -151.29,
+     -650.25
     ],
     [
-     -152.76,
-     -650.87
+     -152.07,
+     -650.57
     ],
     [
-     -153.91,
-     -651.21
+     -152.87,
+     -650.82
     ],
     [
-     -155.1,
-     -651.41
-    ],
-    [
-     -156.3,
-     -651.5
-    ],
-    [
-     -157.5,
-     -651.46
-    ],
-    [
-     -158.69,
-     -651.29
-    ],
-    [
-     -159.86,
+     -153.68,
      -651.0
     ],
     [
-     -160.99,
-     -650.59
+     -154.51,
+     -651.11
     ],
     [
-     -162.08,
-     -650.06
+     -155.35,
+     -651.15
     ],
     [
-     -163.1,
-     -649.42
+     -156.19,
+     -651.11
     ],
     [
-     -164.04,
-     -648.68
+     -157.02,
+     -651.0
+    ],
+    [
+     -157.83,
+     -650.82
+    ],
+    [
+     -158.63,
+     -650.57
+    ],
+    [
+     -159.41,
+     -650.25
+    ],
+    [
+     -160.15,
+     -649.86
+    ],
+    [
+     -160.86,
+     -649.41
+    ],
+    [
+     -161.52,
+     -648.9
+    ],
+    [
+     -162.14,
+     -648.34
+    ],
+    [
+     -162.7,
+     -647.72
+    ],
+    [
+     -163.21,
+     -647.06
+    ],
+    [
+     -163.66,
+     -646.35
+    ],
+    [
+     -164.05,
+     -645.61
+    ],
+    [
+     -164.37,
+     -644.83
+    ],
+    [
+     -164.62,
+     -644.03
+    ],
+    [
+     -164.8,
+     -643.22
     ],
     [
      -164.91,
-     -647.84
+     -642.39
     ],
     [
-     -165.68,
-     -646.92
+     -164.95,
+     -641.55
     ],
     [
-     -166.36,
-     -645.92
+     -164.91,
+     -640.71
     ],
     [
-     -166.92,
-     -644.86
+     -164.8,
+     -639.88
     ],
     [
-     -167.37,
-     -643.74
+     -164.62,
+     -639.07
     ],
     [
-     -167.71,
-     -642.59
+     -164.37,
+     -638.27
     ],
     [
-     -167.91,
-     -641.4
+     -164.05,
+     -637.49
     ],
     [
-     -168.0,
-     -640.2
+     -163.66,
+     -636.75
     ],
     [
-     -167.96,
-     -639.0
+     -163.21,
+     -636.04
     ],
     [
-     -167.79,
-     -637.81
+     -162.7,
+     -635.38
     ],
     [
-     -167.5,
-     -636.64
+     -162.14,
+     -634.76
     ],
     [
-     -167.09,
-     -635.51
+     -161.52,
+     -634.2
     ],
     [
-     -166.56,
-     -634.42
+     -160.86,
+     -633.69
     ],
     [
-     -165.92,
-     -633.4
+     -160.15,
+     -633.24
     ],
     [
-     -165.18,
-     -632.46
+     -159.41,
+     -632.85
     ],
     [
-     -164.34,
-     -631.59
+     -158.63,
+     -632.53
     ],
     [
-     -163.42,
-     -630.82
+     -157.83,
+     -632.28
     ],
     [
-     -162.42,
-     -630.14
+     -157.02,
+     -632.1
     ],
     [
-     -161.36,
-     -629.58
-    ],
-    [
-     -160.24,
-     -629.13
-    ],
-    [
-     -159.09,
-     -628.79
-    ],
-    [
-     -157.9,
-     -628.59
-    ],
-    [
-     -156.7,
-     -628.5
-    ],
-    [
-     -155.5,
-     -628.54
-    ],
-    [
-     -154.31,
-     -628.71
-    ],
-    [
-     -153.14,
-     -629.0
-    ],
-    [
-     -152.01,
-     -629.41
-    ],
-    [
-     -150.92,
-     -629.94
-    ],
-    [
-     -149.9,
-     -630.58
-    ],
-    [
-     -148.96,
-     -631.32
-    ],
-    [
-     -148.09,
-     -632.16
+     -156.19,
+     -631.99
     ]
    ],
    "pattern": "grid",
@@ -488,71 +536,166 @@
    ],
    "angle": 43.0,
    "colour": "#b9b0a2",
-   "note": "sunken entry court of the Welcome Center: exposed-aggregate concrete in radial/cross bands, floor ~9.0 (DEM at the mouth 8.9; the lidar has no ground inside, the DEM is interpolated up to 12.7 - needs a terrain patch)"
+   "note": "sunken round entry court of the Welcome Center, floor 8.45 (lidar class-1 returns 8.40-8.50; terrain patches phipps_welcome_court + _mouth), rising 4.6 % toward the mouth on the NE; the lobby facade closes its SW half (hero phipps_conservatory, face r 9.55 about (-155.35, -641.55))"
+  },
+  {
+   "id": "welcome_court_aisle_0",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    0.3
+   ],
+   "colour": "#d2cbbf",
+   "polygon": [
+    [
+     -147.05,
+     -636.83
+    ],
+    [
+     -160.91,
+     -649.32
+    ],
+    [
+     -161.11,
+     -649.09
+    ],
+    [
+     -147.25,
+     -636.61
+    ]
+   ],
+   "note": "light bands edging the aisle from the mouth to the doors, with cross bands (Street View Jun 2013, Google 3D)"
+  },
+  {
+   "id": "welcome_court_aisle_1",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    0.3
+   ],
+   "colour": "#d2cbbf",
+   "polygon": [
+    [
+     -149.59,
+     -634.01
+    ],
+    [
+     -163.45,
+     -646.49
+    ],
+    [
+     -163.65,
+     -646.27
+    ],
+    [
+     -149.79,
+     -633.78
+    ]
+   ]
   },
   {
    "id": "welcome_court_band_0",
    "type": "concrete",
-   "polygon": [
-    [
-     -164.43,
-     -648.21
-    ],
-    [
-     -165.25,
-     -647.34
-    ],
-    [
-     -148.57,
-     -631.79
-    ],
-    [
-     -147.75,
-     -632.66
-    ]
-   ],
    "pattern": "slabs",
    "unit": [
     1.2,
-    0.6
+    0.3
    ],
-   "colour": "#d2cbbf"
+   "colour": "#d2cbbf",
+   "polygon": [
+    [
+     -154.17,
+     -650.86
+    ],
+    [
+     -164.49,
+     -639.4
+    ],
+    [
+     -164.71,
+     -639.6
+    ],
+    [
+     -154.39,
+     -651.06
+    ]
+   ]
   },
   {
    "id": "welcome_court_band_1",
    "type": "concrete",
-   "polygon": [
-    [
-     -148.29,
-     -647.93
-    ],
-    [
-     -149.16,
-     -648.75
-    ],
-    [
-     -164.71,
-     -632.07
-    ],
-    [
-     -163.84,
-     -631.25
-    ]
-   ],
    "pattern": "slabs",
    "unit": [
     1.2,
-    0.6
+    0.3
    ],
-   "colour": "#d2cbbf"
+   "colour": "#d2cbbf",
+   "polygon": [
+    [
+     -150.06,
+     -649.44
+    ],
+    [
+     -162.65,
+     -635.46
+    ],
+    [
+     -162.87,
+     -635.66
+    ],
+    [
+     -150.28,
+     -649.64
+    ]
+   ]
+  },
+  {
+   "id": "welcome_court_band_2",
+   "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    1.2,
+    0.3
+   ],
+   "colour": "#d2cbbf",
+   "polygon": [
+    [
+     -147.24,
+     -646.6
+    ],
+    [
+     -159.52,
+     -632.96
+    ],
+    [
+     -159.74,
+     -633.16
+    ],
+    [
+     -147.46,
+     -646.8
+    ]
+   ]
   },
   {
    "id": "welcome_entry_walk",
    "type": "concrete",
+   "pattern": "slabs",
+   "unit": [
+    3.0,
+    2.5
+   ],
+   "colour": "#c3b9a9",
    "polygon": [
     [
-     -146.72,
-     -634.3
+     -150.89,
+     -633.16
+    ],
+    [
+     -150.0,
+     -631.48
     ],
     [
      -150.19,
@@ -565,39 +708,447 @@
     [
      -115.57,
      -604.4
+    ],
+    [
+     -146.72,
+     -634.3
+    ],
+    [
+     -144.94,
+     -636.91
+    ],
+    [
+     -146.67,
+     -637.69
+    ],
+    [
+     -146.95,
+     -637.12
+    ],
+    [
+     -147.26,
+     -636.57
+    ],
+    [
+     -147.61,
+     -636.05
+    ],
+    [
+     -147.99,
+     -635.55
+    ],
+    [
+     -148.4,
+     -635.07
+    ],
+    [
+     -148.85,
+     -634.62
+    ],
+    [
+     -149.32,
+     -634.21
+    ],
+    [
+     -149.82,
+     -633.83
+    ],
+    [
+     -150.34,
+     -633.48
+    ],
+    [
+     -150.89,
+     -633.16
     ]
    ],
-   "pattern": "slabs",
-   "unit": [
-    3.0,
-    2.5
-   ],
-   "colour": "#c3b9a9",
-   "note": "the main walk from the Schenley Dr crosswalk down into the court (Street View Jun 2013)"
+   "note": "the main walk from the Schenley Dr crosswalk down into the court between the stair feet, a steady 4.6 % fall (lidar 9.6 at r 24 -> 8.45 in the court) (Street View Jun 2013)"
   },
   {
-   "id": "fan_bed_0",
+   "id": "fan_bed_tall_a",
+   "type": "planting",
+   "polygon": [
+    [
+     -163.35,
+     -632.34
+    ],
+    [
+     -162.86,
+     -631.94
+    ],
+    [
+     -162.35,
+     -631.56
+    ],
+    [
+     -161.82,
+     -631.2
+    ],
+    [
+     -161.26,
+     -630.88
+    ],
+    [
+     -160.7,
+     -630.58
+    ],
+    [
+     -160.12,
+     -630.32
+    ],
+    [
+     -166.49,
+     -615.32
+    ],
+    [
+     -167.45,
+     -614.64
+    ],
+    [
+     -169.31,
+     -614.73
+    ],
+    [
+     -171.51,
+     -615.68
+    ],
+    [
+     -173.33,
+     -617.25
+    ],
+    [
+     -174.23,
+     -618.88
+    ],
+    [
+     -174.05,
+     -620.04
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "tall_grass": 2,
+    "grass": 1,
+    "yew": 1
+   },
+   "density": 1.8,
+   "seed": 21,
+   "note": "Welcome Center fan: four tall planted petals 1.4-2.0 m high (lidar DSM - DEM, bearings 319-337 / 345-5 / 87-106 / 114-132 about the court centre, r 12-30.5; dense shrubs and ornamental grasses in the Google top-down), symmetric about the entry walk; between them mown lawn petals edged with flower strips"
+  },
+  {
+   "id": "fan_bed_tall_b",
+   "type": "planting",
+   "polygon": [
+    [
+     -158.51,
+     -629.77
+    ],
+    [
+     -157.92,
+     -629.62
+    ],
+    [
+     -157.32,
+     -629.51
+    ],
+    [
+     -156.72,
+     -629.43
+    ],
+    [
+     -156.11,
+     -629.37
+    ],
+    [
+     -155.5,
+     -629.35
+    ],
+    [
+     -154.89,
+     -629.36
+    ],
+    [
+     -154.29,
+     -629.4
+    ],
+    [
+     -152.87,
+     -613.16
+    ],
+    [
+     -153.47,
+     -612.11
+    ],
+    [
+     -155.35,
+     -611.32
+    ],
+    [
+     -158.01,
+     -611.17
+    ],
+    [
+     -160.6,
+     -611.78
+    ],
+    [
+     -162.32,
+     -612.88
+    ],
+    [
+     -162.73,
+     -614.02
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "tall_grass": 2,
+    "grass": 1,
+    "yew": 1
+   },
+   "density": 1.8,
+   "seed": 22
+  },
+  {
+   "id": "fan_bed_tall_c",
+   "type": "planting",
+   "polygon": [
+    [
+     -143.17,
+     -640.91
+    ],
+    [
+     -143.15,
+     -641.49
+    ],
+    [
+     -143.16,
+     -642.07
+    ],
+    [
+     -143.2,
+     -642.64
+    ],
+    [
+     -143.26,
+     -643.22
+    ],
+    [
+     -143.36,
+     -643.79
+    ],
+    [
+     -143.48,
+     -644.35
+    ],
+    [
+     -143.62,
+     -644.91
+    ],
+    [
+     -127.95,
+     -649.41
+    ],
+    [
+     -126.82,
+     -649.05
+    ],
+    [
+     -125.7,
+     -647.45
+    ],
+    [
+     -125.05,
+     -645.0
+    ],
+    [
+     -125.13,
+     -642.47
+    ],
+    [
+     -125.86,
+     -640.66
+    ],
+    [
+     -126.89,
+     -640.06
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "tall_grass": 2,
+    "grass": 1,
+    "yew": 1
+   },
+   "density": 1.8,
+   "seed": 23
+  },
+  {
+   "id": "fan_bed_tall_d",
+   "type": "planting",
+   "polygon": [
+    [
+     -144.2,
+     -646.51
+    ],
+    [
+     -144.48,
+     -647.09
+    ],
+    [
+     -144.78,
+     -647.65
+    ],
+    [
+     -145.12,
+     -648.19
+    ],
+    [
+     -145.48,
+     -648.72
+    ],
+    [
+     -145.87,
+     -649.23
+    ],
+    [
+     -146.28,
+     -649.71
+    ],
+    [
+     -134.17,
+     -660.62
+    ],
+    [
+     -133.02,
+     -660.82
+    ],
+    [
+     -131.37,
+     -659.95
+    ],
+    [
+     -129.77,
+     -658.16
+    ],
+    [
+     -128.78,
+     -655.98
+    ],
+    [
+     -128.66,
+     -654.11
+    ],
+    [
+     -129.31,
+     -653.14
+    ]
+   ],
+   "mix": {
+    "shrub": 2,
+    "tall_grass": 2,
+    "grass": 1,
+    "yew": 1
+   },
+   "density": 1.8,
+   "seed": 24
+  },
+  {
+   "id": "fan_strip_nw_red",
    "type": "flower_bed",
    "polygon": [
     [
-     -152.33,
-     -627.9
+     -153.9,
+     -627.02
     ],
     [
-     -148.36,
-     -616.36
+     -152.54,
+     -623.94
     ],
     [
-     -145.24,
-     -617.68
+     -151.18,
+     -620.88
     ],
     [
-     -142.89,
-     -619.03
+     -149.82,
+     -617.8
     ],
     [
-     -149.53,
-     -629.26
+     -148.46,
+     -614.73
+    ],
+    [
+     -147.26,
+     -615.23
+    ],
+    [
+     -148.62,
+     -618.3
+    ],
+    [
+     -149.98,
+     -621.36
+    ],
+    [
+     -151.33,
+     -624.42
+    ],
+    [
+     -152.69,
+     -627.49
+    ]
+   ],
+   "mix": {
+    "flowers_red": 3,
+    "perennial": 1
+   },
+   "density": 4.0,
+   "seed": 31,
+   "note": "flower strips along the lawn petals: yellow on both sides of the entry walk (the NW strips mirror the SE ones about the walk axis), red one petal further out (Google top-down; positions +-1.5 m)"
+  },
+  {
+   "id": "fan_strip_nw_yellow",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -150.75,
+     -628.56
+    ],
+    [
+     -148.59,
+     -625.98
+    ],
+    [
+     -146.44,
+     -623.4
+    ],
+    [
+     -144.29,
+     -620.82
+    ],
+    [
+     -142.13,
+     -618.25
+    ],
+    [
+     -141.11,
+     -619.05
+    ],
+    [
+     -143.26,
+     -621.63
+    ],
+    [
+     -145.41,
+     -624.2
+    ],
+    [
+     -147.56,
+     -626.77
+    ],
+    [
+     -149.71,
+     -629.34
     ]
    ],
    "mix": {
@@ -606,138 +1157,104 @@
     "perennial": 1
    },
    "density": 4.0,
-   "seed": 11
+   "seed": 32
   },
   {
-   "id": "fan_bed_1",
-   "type": "planting",
-   "polygon": [
-    [
-     -161.46,
-     -614.48
-    ],
-    [
-     -157.97,
-     -614.04
-    ],
-    [
-     -155.14,
-     -614.04
-    ],
-    [
-     -155.83,
-     -627.22
-    ],
-    [
-     -158.94,
-     -627.43
-    ]
-   ],
-   "mix": {
-    "shrub": 2,
-    "boxwood": 1,
-    "flowers_red": 1
-   },
-   "density": 1.2,
-   "seed": 12
-  },
-  {
-   "id": "fan_bed_2",
-   "type": "planting",
-   "polygon": [
-    [
-     -174.61,
-     -624.25
-    ],
-    [
-     -171.95,
-     -621.64
-    ],
-    [
-     -169.74,
-     -619.98
-    ],
-    [
-     -168.14,
-     -619.01
-    ],
-    [
-     -162.71,
-     -628.8
-    ],
-    [
-     -165.07,
-     -630.5
-    ],
-    [
-     -166.16,
-     -631.6
-    ]
-   ],
-   "mix": {
-    "shrub": 2,
-    "yew": 1,
-    "grass": 1
-   },
-   "density": 1.0,
-   "seed": 13
-  },
-  {
-   "id": "fan_bed_3",
+   "id": "fan_strip_se_yellow",
    "type": "flower_bed",
    "polygon": [
     [
-     -145.3,
-     -633.79
+     -145.35,
+     -633.88
     ],
     [
-     -134.63,
-     -627.88
+     -142.7,
+     -631.84
     ],
     [
-     -133.45,
-     -630.33
+     -140.04,
+     -629.8
     ],
     [
-     -132.35,
-     -633.53
+     -137.38,
+     -627.76
     ],
     [
-     -144.14,
-     -636.69
+     -134.72,
+     -625.72
+    ],
+    [
+     -133.96,
+     -626.77
+    ],
+    [
+     -136.62,
+     -628.82
+    ],
+    [
+     -139.28,
+     -630.86
+    ],
+    [
+     -141.95,
+     -632.9
+    ],
+    [
+     -144.62,
+     -634.95
     ]
    ],
    "mix": {
-    "flowers_yellow": 2,
-    "flowers_red": 2,
+    "flowers_yellow": 3,
+    "flowers_red": 1,
     "perennial": 1
    },
    "density": 4.0,
-   "seed": 14
+   "seed": 33
   },
   {
-   "id": "fan_bed_4",
+   "id": "fan_strip_se_red",
    "type": "flower_bed",
    "polygon": [
     [
-     -143.79,
-     -638.44
+     -143.63,
+     -636.93
     ],
     [
-     -130.69,
-     -636.83
+     -140.51,
+     -635.7
     ],
     [
-     -130.51,
-     -639.25
+     -137.39,
+     -634.48
     ],
     [
-     -130.6,
-     -642.26
+     -134.28,
+     -633.25
     ],
     [
-     -143.75,
-     -641.11
+     -131.16,
+     -632.02
+    ],
+    [
+     -130.71,
+     -633.24
+    ],
+    [
+     -133.83,
+     -634.47
+    ],
+    [
+     -136.96,
+     -635.7
+    ],
+    [
+     -140.08,
+     -636.93
+    ],
+    [
+     -143.21,
+     -638.16
     ]
    ],
    "mix": {
@@ -745,77 +1262,7 @@
     "perennial": 1
    },
    "density": 4.0,
-   "seed": 15
-  },
-  {
-   "id": "fan_bed_5",
-   "type": "planting",
-   "polygon": [
-    [
-     -145.09,
-     -645.81
-    ],
-    [
-     -144.03,
-     -642.88
-    ],
-    [
-     -132.14,
-     -645.62
-    ],
-    [
-     -133.12,
-     -648.86
-    ],
-    [
-     -134.23,
-     -651.35
-    ]
-   ],
-   "mix": {
-    "shrub": 2,
-    "boxwood": 1,
-    "grass": 1
-   },
-   "density": 1.2,
-   "seed": 16
-  },
-  {
-   "id": "fan_bed_6",
-   "type": "planting",
-   "polygon": [
-    [
-     -148.8,
-     -650.22
-    ],
-    [
-     -147.07,
-     -648.65
-    ],
-    [
-     -146.28,
-     -647.7
-    ],
-    [
-     -138.93,
-     -653.24
-    ],
-    [
-     -140.71,
-     -655.32
-    ],
-    [
-     -143.26,
-     -657.57
-    ]
-   ],
-   "mix": {
-    "shrub": 2,
-    "flowers_red": 1,
-    "yew": 1
-   },
-   "density": 1.2,
-   "seed": 17
+   "seed": 34
   },
   {
    "id": "round_garden_pool",
@@ -2473,484 +2920,622 @@
    "type": "retaining_wall",
    "path": [
     [
-     -150.55,
-     -630.1
+     -162.36,
+     -632.25
     ],
     [
-     -151.38,
-     -629.65
+     -161.95,
+     -631.95
     ],
     [
-     -152.24,
-     -629.27
-    ],
-    [
-     -153.12,
-     -628.95
+     -161.52,
+     -631.67
     ]
    ],
-   "height": 1.3,
-   "width": 0.45,
-   "top": 10.3,
+   "height": 5.18,
+   "width": 0.8,
+   "top": 13.63,
    "material": "stone",
    "colour": "#d8cfbd",
-   "note": "cream stucco / cast-stone court wall stepping up with the twin stair (Street View Jun 2013)"
+   "note": "cream outer court wall behind the twin stairs, top stepping with the flight about 0.95 m over the treads, never under the lawn behind (Street View Jun 2013, DEM)"
   },
   {
    "id": "court_wall_nw_1",
    "type": "retaining_wall",
    "path": [
     [
-     -153.12,
-     -628.95
+     -161.52,
+     -631.67
     ],
     [
-     -154.03,
-     -628.72
+     -161.09,
+     -631.41
     ],
     [
-     -154.96,
-     -628.55
-    ],
-    [
-     -155.9,
-     -628.47
+     -160.64,
+     -631.17
     ]
    ],
-   "height": 2.4,
-   "width": 0.45,
-   "top": 11.4,
+   "height": 4.75,
+   "width": 0.8,
+   "top": 13.2,
    "material": "stone",
-   "colour": "#d8cfbd",
-   "note": "cream stucco / cast-stone court wall stepping up with the twin stair (Street View Jun 2013)"
+   "colour": "#d8cfbd"
   },
   {
    "id": "court_wall_nw_2",
    "type": "retaining_wall",
    "path": [
     [
-     -155.9,
-     -628.47
+     -160.64,
+     -631.17
     ],
     [
-     -157.15,
-     -628.47
+     -160.18,
+     -630.95
     ],
     [
-     -158.4,
-     -628.61
+     -159.71,
+     -630.75
+    ]
+   ],
+   "height": 4.33,
+   "width": 0.8,
+   "top": 12.78,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_3",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -159.71,
+     -630.75
     ],
     [
-     -159.63,
-     -628.88
+     -159.24,
+     -630.57
     ],
     [
-     -160.82,
-     -629.29
+     -158.76,
+     -630.41
+    ]
+   ],
+   "height": 3.9,
+   "width": 0.8,
+   "top": 12.35,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_4",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -158.76,
+     -630.41
     ],
     [
-     -161.95,
-     -629.82
+     -158.27,
+     -630.27
     ],
     [
-     -163.03,
+     -157.77,
+     -630.15
+    ]
+   ],
+   "height": 3.9,
+   "width": 0.8,
+   "top": 12.35,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_5",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -157.77,
+     -630.15
+    ],
+    [
+     -157.27,
+     -630.06
+    ],
+    [
+     -156.77,
+     -629.99
+    ]
+   ],
+   "height": 3.74,
+   "width": 0.8,
+   "top": 12.19,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_6",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -156.77,
+     -629.99
+    ],
+    [
+     -156.26,
+     -629.94
+    ],
+    [
+     -155.76,
+     -629.91
+    ]
+   ],
+   "height": 3.34,
+   "width": 0.8,
+   "top": 11.79,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_7",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -155.76,
+     -629.91
+    ],
+    [
+     -155.25,
+     -629.9
+    ],
+    [
+     -154.74,
+     -629.92
+    ]
+   ],
+   "height": 2.94,
+   "width": 0.8,
+   "top": 11.39,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_8",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -154.74,
+     -629.92
+    ],
+    [
+     -154.23,
+     -629.95
+    ],
+    [
+     -153.73,
+     -630.01
+    ]
+   ],
+   "height": 2.62,
+   "width": 0.8,
+   "top": 11.07,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_9",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -153.73,
+     -630.01
+    ],
+    [
+     -153.23,
+     -630.1
+    ],
+    [
+     -152.73,
+     -630.2
+    ]
+   ],
+   "height": 2.62,
+   "width": 0.8,
+   "top": 11.07,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_10",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -152.73,
+     -630.2
+    ],
+    [
+     -152.24,
+     -630.32
+    ],
+    [
+     -151.75,
+     -630.47
+    ]
+   ],
+   "height": 2.47,
+   "width": 0.8,
+   "top": 10.92,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_nw_11",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -151.75,
      -630.47
     ],
     [
-     -164.02,
-     -631.24
+     -151.27,
+     -630.64
     ],
     [
-     -164.93,
-     -632.11
-    ],
-    [
-     -165.74,
-     -633.07
-    ],
-    [
-     -166.44,
-     -634.11
-    ],
-    [
-     -167.02,
-     -635.23
-    ],
-    [
-     -167.47,
-     -636.4
-    ],
-    [
-     -167.8,
-     -637.61
-    ],
-    [
-     -167.99,
-     -638.85
-    ],
-    [
-     -168.05,
-     -640.11
-    ],
-    [
-     -167.97,
-     -641.36
-    ],
-    [
-     -167.75,
-     -642.6
+     -150.8,
+     -630.83
     ]
    ],
-   "height": 3.6,
-   "width": 0.45,
-   "top": 12.6,
+   "height": 2.1,
+   "width": 0.8,
+   "top": 10.55,
    "material": "stone",
-   "colour": "#d8cfbd",
-   "note": "cream stucco / cast-stone court wall stepping up with the twin stair (Street View Jun 2013)"
+   "colour": "#d8cfbd"
   },
   {
-   "id": "court_rail_nw",
-   "type": "railing",
+   "id": "court_wall_nw_12",
+   "type": "retaining_wall",
    "path": [
     [
-     -150.35,
-     -629.76
+     -150.8,
+     -630.83
     ],
     [
-     -151.47,
-     -629.16
+     -150.33,
+     -631.03
     ],
     [
-     -152.65,
-     -628.69
-    ],
-    [
-     -153.87,
-     -628.34
-    ],
-    [
-     -155.12,
-     -628.13
-    ],
-    [
-     -156.39,
-     -628.05
-    ],
-    [
-     -157.65,
-     -628.11
-    ],
-    [
-     -158.91,
-     -628.3
-    ],
-    [
-     -160.14,
-     -628.62
-    ],
-    [
-     -161.33,
-     -629.07
-    ],
-    [
-     -162.46,
-     -629.64
-    ],
-    [
-     -163.52,
-     -630.33
-    ],
-    [
-     -164.51,
-     -631.13
-    ],
-    [
-     -165.41,
-     -632.03
-    ],
-    [
-     -166.2,
-     -633.02
-    ],
-    [
-     -166.89,
-     -634.09
-    ],
-    [
-     -167.46,
-     -635.23
-    ],
-    [
-     -167.9,
-     -636.42
-    ],
-    [
-     -168.22,
-     -637.65
-    ],
-    [
-     -168.4,
-     -638.9
-    ],
-    [
-     -168.45,
-     -640.17
-    ],
-    [
-     -168.36,
-     -641.44
-    ],
-    [
-     -168.14,
-     -642.69
+     -149.88,
+     -631.26
     ]
    ],
-   "height": 1.07,
-   "width": 0.06,
-   "colour": "#9aa0a4",
-   "material": "metal"
+   "height": 1.73,
+   "width": 0.8,
+   "top": 10.18,
+   "material": "stone",
+   "colour": "#d8cfbd"
   },
   {
    "id": "court_wall_se_0",
    "type": "retaining_wall",
    "path": [
     [
-     -146.21,
-     -634.76
+     -144.71,
+     -636.81
     ],
     [
-     -145.82,
-     -635.61
+     -144.52,
+     -637.26
     ],
     [
-     -145.49,
-     -636.49
-    ],
-    [
-     -145.25,
-     -637.4
+     -144.35,
+     -637.72
     ]
    ],
-   "height": 1.3,
-   "width": 0.45,
-   "top": 10.3,
+   "height": 1.68,
+   "width": 0.8,
+   "top": 10.13,
    "material": "stone",
-   "colour": "#d8cfbd",
-   "note": "cream stucco / cast-stone court wall stepping up with the twin stair (Street View Jun 2013)"
+   "colour": "#d8cfbd"
   },
   {
    "id": "court_wall_se_1",
    "type": "retaining_wall",
    "path": [
     [
-     -145.25,
-     -637.4
+     -144.35,
+     -637.72
     ],
     [
-     -145.07,
-     -638.33
+     -144.2,
+     -638.18
     ],
     [
-     -144.97,
-     -639.26
-    ],
-    [
-     -144.95,
-     -640.2
+     -144.07,
+     -638.65
     ]
    ],
-   "height": 2.4,
-   "width": 0.45,
-   "top": 11.4,
+   "height": 1.99,
+   "width": 0.8,
+   "top": 10.44,
    "material": "stone",
-   "colour": "#d8cfbd",
-   "note": "cream stucco / cast-stone court wall stepping up with the twin stair (Street View Jun 2013)"
+   "colour": "#d8cfbd"
   },
   {
    "id": "court_wall_se_2",
    "type": "retaining_wall",
    "path": [
     [
-     -144.95,
-     -640.2
+     -144.07,
+     -638.65
     ],
     [
-     -145.04,
-     -641.45
+     -143.96,
+     -639.12
     ],
     [
-     -145.27,
-     -642.69
-    ],
-    [
-     -145.63,
-     -643.89
-    ],
-    [
-     -146.11,
-     -645.05
-    ],
-    [
-     -146.72,
-     -646.15
-    ],
-    [
-     -147.45,
-     -647.18
-    ],
-    [
-     -148.28,
-     -648.12
-    ],
-    [
-     -149.21,
-     -648.96
-    ],
-    [
-     -150.23,
-     -649.7
-    ],
-    [
-     -151.32,
-     -650.32
-    ],
-    [
-     -152.47,
-     -650.82
-    ],
-    [
-     -153.67,
-     -651.2
-    ],
-    [
-     -154.9,
-     -651.44
-    ],
-    [
-     -156.16,
-     -651.54
-    ],
-    [
-     -157.41,
-     -651.51
-    ],
-    [
-     -158.66,
-     -651.35
-    ],
-    [
-     -159.88,
-     -651.05
+     -143.86,
+     -639.6
     ]
    ],
-   "height": 3.6,
-   "width": 0.45,
-   "top": 12.6,
+   "height": 2.31,
+   "width": 0.8,
+   "top": 10.76,
    "material": "stone",
-   "colour": "#d8cfbd",
-   "note": "cream stucco / cast-stone court wall stepping up with the twin stair (Street View Jun 2013)"
+   "colour": "#d8cfbd"
   },
   {
-   "id": "court_rail_se",
-   "type": "railing",
+   "id": "court_wall_se_3",
+   "type": "retaining_wall",
    "path": [
     [
-     -145.85,
-     -634.57
+     -143.86,
+     -639.6
     ],
     [
-     -145.34,
-     -635.74
+     -143.79,
+     -640.08
     ],
     [
-     -144.95,
-     -636.94
+     -143.74,
+     -640.56
+    ]
+   ],
+   "height": 2.62,
+   "width": 0.8,
+   "top": 11.07,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_4",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -143.74,
+     -640.56
     ],
     [
-     -144.69,
-     -638.19
+     -143.71,
+     -641.05
     ],
     [
-     -144.56,
-     -639.45
+     -143.7,
+     -641.54
+    ]
+   ],
+   "height": 2.62,
+   "width": 0.8,
+   "top": 11.07,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_5",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -143.7,
+     -641.54
     ],
     [
-     -144.57,
-     -640.72
+     -143.71,
+     -642.02
     ],
     [
-     -144.72,
-     -641.98
+     -143.74,
+     -642.51
+    ]
+   ],
+   "height": 2.83,
+   "width": 0.8,
+   "top": 11.28,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_6",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -143.74,
+     -642.51
     ],
     [
-     -144.99,
-     -643.22
+     -143.79,
+     -642.99
     ],
     [
-     -145.4,
+     -143.86,
+     -643.47
+    ]
+   ],
+   "height": 3.21,
+   "width": 0.8,
+   "top": 11.66,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_7",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -143.86,
+     -643.47
+    ],
+    [
+     -143.95,
+     -643.95
+    ],
+    [
+     -144.06,
+     -644.42
+    ]
+   ],
+   "height": 3.59,
+   "width": 0.8,
+   "top": 12.04,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_8",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -144.06,
      -644.42
     ],
     [
-     -145.93,
-     -645.58
+     -144.19,
+     -644.89
     ],
     [
-     -146.58,
-     -646.67
-    ],
-    [
-     -147.35,
-     -647.68
-    ],
-    [
-     -148.21,
-     -648.61
-    ],
-    [
-     -149.17,
-     -649.44
-    ],
-    [
-     -150.22,
-     -650.16
-    ],
-    [
-     -151.33,
-     -650.77
-    ],
-    [
-     -152.5,
-     -651.26
-    ],
-    [
-     -153.72,
-     -651.62
-    ],
-    [
-     -154.97,
-     -651.85
-    ],
-    [
-     -156.23,
-     -651.95
-    ],
-    [
-     -157.5,
-     -651.91
-    ],
-    [
-     -158.76,
-     -651.73
-    ],
-    [
-     -159.99,
-     -651.43
+     -144.34,
+     -645.36
     ]
    ],
-   "height": 1.07,
-   "width": 0.06,
-   "colour": "#9aa0a4",
-   "material": "metal"
+   "height": 3.88,
+   "width": 0.8,
+   "top": 12.33,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_9",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -144.34,
+     -645.36
+    ],
+    [
+     -144.51,
+     -645.81
+    ],
+    [
+     -144.7,
+     -646.26
+    ]
+   ],
+   "height": 3.88,
+   "width": 0.8,
+   "top": 12.33,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_10",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -144.7,
+     -646.26
+    ],
+    [
+     -144.9,
+     -646.7
+    ],
+    [
+     -145.13,
+     -647.13
+    ]
+   ],
+   "height": 4.08,
+   "width": 0.8,
+   "top": 12.53,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_11",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -145.13,
+     -647.13
+    ],
+    [
+     -145.37,
+     -647.56
+    ],
+    [
+     -145.63,
+     -647.97
+    ]
+   ],
+   "height": 4.45,
+   "width": 0.8,
+   "top": 12.9,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_12",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -145.63,
+     -647.97
+    ],
+    [
+     -145.9,
+     -648.37
+    ],
+    [
+     -146.2,
+     -648.76
+    ]
+   ],
+   "height": 4.81,
+   "width": 0.8,
+   "top": 13.26,
+   "material": "stone",
+   "colour": "#d8cfbd"
+  },
+  {
+   "id": "court_wall_se_13",
+   "type": "retaining_wall",
+   "path": [
+    [
+     -146.2,
+     -648.76
+    ],
+    [
+     -146.51,
+     -649.13
+    ],
+    [
+     -146.83,
+     -649.5
+    ]
+   ],
+   "height": 5.18,
+   "width": 0.8,
+   "top": 13.63,
+   "material": "stone",
+   "colour": "#d8cfbd"
   },
   {
    "id": "round_garden_pool_coping",
@@ -3386,62 +3971,295 @@
  ],
  "steps": [
   {
-   "id": "welcome_twin_stair_nw",
+   "id": "welcome_stair_nw_1",
    "bottom": [
     [
-     -152.14,
-     -631.45
+     -150.73,
+     -632.85
     ],
     [
-     -151.28,
-     -629.75
+     -150.0,
+     -631.48
     ]
    ],
    "top": [
     [
-     -158.33,
-     -630.58
+     -153.47,
+     -631.88
     ],
     [
-     -158.69,
-     -628.71
+     -153.17,
+     -630.36
     ]
    ],
-   "risers": 20,
-   "zBottom": 9.0,
-   "zTop": 12.6,
+   "risers": 7,
+   "zBottom": 8.86,
+   "zTop": 10.12,
    "material": "stone",
    "handrails": "both",
-   "note": "one of the twin curved stairs from the court to the lawn berm, grey metal rails (Street View Jun 2013); straight chord of the curved flight"
+   "cheeks": true,
+   "note": "twin curved stairs from the court up to the terrace, hugging the rim inside the outer court wall: three flights of 7 risers and two landings each (lidar treads: NW 8.86 at bearing 28 -> landing 10.1 at 2-11 -> landing 11.4 at 338-346 -> 12.68 at 323; SE mirrored 66 -> 133), granite stringer and metal rail on the court side (Street View Jun 2013)"
   },
   {
-   "id": "welcome_twin_stair_se",
+   "id": "welcome_landing_nw_1",
    "bottom": [
     [
-     -147.66,
-     -636.25
+     -153.47,
+     -631.88
     ],
     [
-     -145.91,
-     -635.51
+     -153.17,
+     -630.36
     ]
    ],
    "top": [
     [
-     -147.23,
-     -642.48
+     -155.01,
+     -631.71
     ],
     [
-     -145.39,
-     -642.98
+     -154.95,
+     -630.16
     ]
    ],
-   "risers": 20,
-   "zBottom": 9.0,
-   "zTop": 12.6,
+   "risers": 1,
+   "zBottom": 10.11,
+   "zTop": 10.12,
    "material": "stone",
    "handrails": "both",
-   "note": "one of the twin curved stairs from the court to the lawn berm, grey metal rails (Street View Jun 2013); straight chord of the curved flight"
+   "cheeks": true
+  },
+  {
+   "id": "welcome_stair_nw_2",
+   "bottom": [
+    [
+     -155.01,
+     -631.71
+    ],
+    [
+     -154.95,
+     -630.16
+    ]
+   ],
+   "top": [
+    [
+     -157.73,
+     -631.99
+    ],
+    [
+     -158.11,
+     -630.49
+    ]
+   ],
+   "risers": 7,
+   "zBottom": 10.12,
+   "zTop": 11.4,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "welcome_landing_nw_2",
+   "bottom": [
+    [
+     -157.73,
+     -631.99
+    ],
+    [
+     -158.11,
+     -630.49
+    ]
+   ],
+   "top": [
+    [
+     -159.04,
+     -632.42
+    ],
+    [
+     -159.62,
+     -630.98
+    ]
+   ],
+   "risers": 1,
+   "zBottom": 11.39,
+   "zTop": 11.4,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "welcome_stair_nw_3",
+   "bottom": [
+    [
+     -159.04,
+     -632.42
+    ],
+    [
+     -159.62,
+     -630.98
+    ]
+   ],
+   "top": [
+    [
+     -161.28,
+     -633.68
+    ],
+    [
+     -162.21,
+     -632.45
+    ]
+   ],
+   "risers": 7,
+   "zBottom": 11.4,
+   "zTop": 12.68,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "welcome_stair_se_1",
+   "bottom": [
+    [
+     -146.35,
+     -637.54
+    ],
+    [
+     -144.94,
+     -636.91
+    ]
+   ],
+   "top": [
+    [
+     -145.54,
+     -640.69
+    ],
+    [
+     -143.99,
+     -640.56
+    ]
+   ],
+   "risers": 7,
+   "zBottom": 8.86,
+   "zTop": 10.12,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "welcome_landing_se_1",
+   "bottom": [
+    [
+     -145.54,
+     -640.69
+    ],
+    [
+     -143.99,
+     -640.56
+    ]
+   ],
+   "top": [
+    [
+     -145.51,
+     -641.89
+    ],
+    [
+     -143.96,
+     -641.95
+    ]
+   ],
+   "risers": 1,
+   "zBottom": 10.11,
+   "zTop": 10.12,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "welcome_stair_se_2",
+   "bottom": [
+    [
+     -145.51,
+     -641.89
+    ],
+    [
+     -143.96,
+     -641.95
+    ]
+   ],
+   "top": [
+    [
+     -145.98,
+     -644.59
+    ],
+    [
+     -144.51,
+     -645.07
+    ]
+   ],
+   "risers": 7,
+   "zBottom": 10.12,
+   "zTop": 11.38,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "welcome_landing_se_2",
+   "bottom": [
+    [
+     -145.98,
+     -644.59
+    ],
+    [
+     -144.51,
+     -645.07
+    ]
+   ],
+   "top": [
+    [
+     -146.5,
+     -645.87
+    ],
+    [
+     -145.1,
+     -646.55
+    ]
+   ],
+   "risers": 1,
+   "zBottom": 11.37,
+   "zTop": 11.38,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
+  },
+  {
+   "id": "welcome_stair_se_3",
+   "bottom": [
+    [
+     -146.5,
+     -645.87
+    ],
+    [
+     -145.1,
+     -646.55
+    ]
+   ],
+   "top": [
+    [
+     -148.15,
+     -648.27
+    ],
+    [
+     -147.01,
+     -649.32
+    ]
+   ],
+   "risers": 7,
+   "zBottom": 11.38,
+   "zTop": 12.68,
+   "material": "stone",
+   "handrails": "both",
+   "cheeks": true
   }
  ],
  "ramps": [],
@@ -4075,146 +4893,171 @@
   {
    "id": "court_cafe_0",
    "type": "cafe_set",
-   "x": -156.31,
-   "y": -634.5,
+   "x": -156.29,
+   "y": -647.24,
    "heading": 47,
-   "count": 4
+   "count": 4,
+   "note": "cafe tables either side of the aisle (Street View Jun 2013); the aisle (|l| < 2.8 m) and 3.8 m in front of the doors stay clear"
   },
   {
    "id": "court_umbrella_0",
    "type": "umbrella",
-   "x": -156.31,
-   "y": -634.5,
+   "x": -156.29,
+   "y": -647.24,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_cafe_1",
    "type": "cafe_set",
-   "x": -159.79,
-   "y": -633.82,
+   "x": -161.1,
+   "y": -641.89,
    "heading": 47,
    "count": 4
   },
   {
    "id": "court_umbrella_1",
    "type": "umbrella",
-   "x": -159.79,
-   "y": -633.82,
+   "x": -161.1,
+   "y": -641.89,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_cafe_2",
    "type": "cafe_set",
-   "x": -159.69,
-   "y": -637.59,
+   "x": -153.02,
+   "y": -645.64,
    "heading": 47,
    "count": 4
   },
   {
    "id": "court_umbrella_2",
    "type": "umbrella",
-   "x": -159.69,
-   "y": -637.59,
+   "x": -153.02,
+   "y": -645.64,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_cafe_3",
    "type": "cafe_set",
-   "x": -163.67,
-   "y": -637.81,
+   "x": -159.17,
+   "y": -638.8,
    "heading": 47,
    "count": 4
   },
   {
    "id": "court_umbrella_3",
    "type": "umbrella",
-   "x": -163.67,
-   "y": -637.81,
+   "x": -159.17,
+   "y": -638.8,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_cafe_4",
    "type": "cafe_set",
-   "x": -151.0,
-   "y": -640.19,
+   "x": -150.68,
+   "y": -643.0,
    "heading": 47,
    "count": 4
   },
   {
    "id": "court_umbrella_4",
    "type": "umbrella",
-   "x": -151.0,
-   "y": -640.19,
+   "x": -150.68,
+   "y": -643.0,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_cafe_5",
    "type": "cafe_set",
-   "x": -150.56,
-   "y": -643.71,
+   "x": -156.3,
+   "y": -636.76,
    "heading": 47,
    "count": 4
   },
   {
    "id": "court_umbrella_5",
    "type": "umbrella",
-   "x": -150.56,
-   "y": -643.71,
+   "x": -156.3,
+   "y": -636.76,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_cafe_6",
    "type": "cafe_set",
-   "x": -154.32,
-   "y": -643.35,
+   "x": -152.73,
+   "y": -648.34,
    "heading": 47,
    "count": 4
   },
   {
    "id": "court_umbrella_6",
    "type": "umbrella",
-   "x": -154.32,
-   "y": -643.35,
+   "x": -152.73,
+   "y": -648.34,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_cafe_7",
    "type": "cafe_set",
-   "x": -154.81,
-   "y": -647.31,
+   "x": -161.83,
+   "y": -638.24,
    "heading": 47,
    "count": 4
   },
   {
    "id": "court_umbrella_7",
    "type": "umbrella",
-   "x": -154.81,
-   "y": -647.31,
+   "x": -161.83,
+   "y": -638.24,
    "colour": "#f4f2ec"
   },
   {
    "id": "court_planter_0",
    "type": "planter_round",
-   "x": -167.09,
-   "y": -640.55,
+   "x": -159.97,
+   "y": -648.8,
    "size": [
     1.1,
     1.1,
     0.8
    ],
-   "note": "large white urn with a palm"
+   "note": "large white urn with a palm, flanking the entrance"
   },
   {
    "id": "court_planter_1",
    "type": "planter_round",
-   "x": -157.79,
-   "y": -650.52,
+   "x": -163.05,
+   "y": -645.39,
    "size": [
     1.1,
     1.1,
     0.8
    ],
-   "note": "large white urn with a palm"
+   "note": "large white urn with a palm, flanking the entrance"
+  },
+  {
+   "id": "court_planter_2",
+   "type": "planter_round",
+   "x": -157.27,
+   "y": -650.14,
+   "size": [
+    1.1,
+    1.1,
+    0.8
+   ],
+   "note": "large white urn with a palm, at an arch pier"
+  },
+  {
+   "id": "court_planter_3",
+   "type": "planter_round",
+   "x": -164.09,
+   "y": -642.56,
+   "size": [
+    1.1,
+    1.1,
+    0.8
+   ],
+   "note": "large white urn with a palm, at an arch pier"
   },
   {
    "id": "walk_bollards_n",
@@ -4286,8 +5129,8 @@
   {
    "id": "berm_lantern_1",
    "type": "lamp",
-   "x": -143.66,
-   "y": -642.03,
+   "x": -142.76,
+   "y": -641.99,
    "height": 4.2,
    "colour": "#1e1e1e"
   },
@@ -4302,8 +5145,8 @@
   {
    "id": "berm_lantern_3",
    "type": "lamp",
-   "x": -153.58,
-   "y": -652.67,
+   "x": -153.27,
+   "y": -654.69,
    "height": 4.2,
    "colour": "#1e1e1e"
   },
