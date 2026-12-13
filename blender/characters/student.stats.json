@@ -131,7 +131,10 @@
   "fall",
   "swing",
   "drive",
-  "spray"
+  "spray",
+  "idle_shift",
+  "idle_look",
+  "turn"
  ],
  "materials": 1
 }

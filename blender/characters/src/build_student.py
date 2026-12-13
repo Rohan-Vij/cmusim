@@ -26,10 +26,14 @@ Conventions (read by src/avatar/):
     _CMV      the bind-pose height (m): the tartan's v coordinate.
   Baked colours are each slot's KEY colour times the shade, so the plain renders show the default costume.
 - Armature `Rig`, 19 bones, names without dots (three.js strips dots from track names).
-- Actions (glTF animations): idle, walk (authored at 1.5 m/s), run (4.5 m/s), jump (one shot), fall,
-  swing and drive (placeholder poses for Phase D2), spray (spray-painting a low surface in front: a 1.6 s
-  loop, see pose_spray). Every action keys every bone, so blending never inherits a stray bone from another
-  clip. In place: no root motion.
+- Actions (glTF animations): idle (a 4 s breathing loop), walk (authored at 2.6 m/s, the player's walk) and
+  run (authored at 6 m/s, played faster for the 8 m/s sprint), both built from foot placement by class Gait
+  (heel strike, roll and toe-off, a planted foot that moves with the ground at the authored speed), jump (one
+  shot: crouch, push off, tuck), fall, swing and drive (placeholder poses for Phase D2), spray (spray-painting
+  a low surface in front: a 1.6 s loop, see pose_spray), and the avatar's own clips, never sent on the
+  network: idle_shift and idle_look (one-shot idle variations) and turn (small steps turning in place).
+  Every action keys every bone, so blending never inherits a stray bone from another clip. In place: no
+  root motion. The runtime adds lean, look, landing and slope layers on top (src/avatar/procedural.ts).
 - --render writes turnaround.png (front / side / back of the default costume), poses.png (idle, walk, run, jump,
   fall) and costumes_front.png / costumes_back.png (a line-up of costumes) with EEVEE, back faces culled.
 """
@@ -398,6 +402,20 @@ def torso_w(z):
     return wtable(TORSO_WT, z)
 
 
+def hem_w(co, share=0.6):
+    """Torso weights, the hem (below the hip joints) partly carried by the thigh of its side (both at the centre
+    line), so a striding or weight-bearing thigh doesn't push the trousers out through it."""
+    out = torso_w(co.z)
+    t = smooth(0.96, 0.86, co.z) * share
+    if t <= 0:
+        return out
+    wl = 0.5 + 0.5 * max(-1.0, min(1.0, co.x / 0.12))
+    out = {k: v * (1 - t) for k, v in out.items()}
+    out["thigh_L"] = out.get("thigh_L", 0.0) + t * wl
+    out["thigh_R"] = out.get("thigh_R", 0.0) + t * (1 - wl)
+    return {k: v for k, v in out.items() if v > 1e-4}
+
+
 def scaled_rows(rows, grow=0.0, k=1.0):
     return [(z, rx * k + grow, ry * k + grow, yc) for z, rx, ry, yc in rows]
 
@@ -415,7 +433,7 @@ def torso_front(x, z, off=0.0):
 def torso_loft(rows, colours, sides=18):
     """A torso shell from rows (z, rx, ry, yc) with one colour per row (repeat a z with another colour for a crisp
     band: a duplicated ring)."""
-    B.loft([((0, yc, z), (rx, 0, 0), (0, ry, 0), col, torso_w(z)) for (z, rx, ry, yc), col in zip(rows, colours)], sides)
+    B.loft([((0, yc, z), (rx, 0, 0), (0, ry, 0), col, hem_w) for (z, rx, ry, yc), col in zip(rows, colours)], sides)
 
 
 # arm path (left side; mirrored for the right): x, y, z, sleeve radius; weights per row
@@ -466,8 +484,8 @@ def bare_arm(s, sx, t0):
 # legs (left): x, y, z, rx, ry
 PELVIS = [(0.835, 0.100, 0.075, 0.010), (0.870, 0.148, 0.097, 0.008), (0.930, 0.156, 0.100, 0.006),
           (0.990, 0.148, 0.096, 0.006), (1.020, 0.138, 0.090, 0.006)]
-LEG = [
-    (0.086, 0.008, 0.950, 0.070, 0.088), (0.092, 0.006, 0.880, 0.081, 0.094), (0.094, 0.002, 0.740, 0.078, 0.085),
+LEG = [  # x, y, z, rx, ry; the 0.88 row (always under a top's hem) is a little slimmer: clear of the hem
+    (0.086, 0.008, 0.950, 0.070, 0.088), (0.090, 0.006, 0.880, 0.075, 0.087), (0.094, 0.002, 0.740, 0.078, 0.085),
     (0.095, -0.004, 0.600, 0.066, 0.072), (0.096, -0.008, 0.505, 0.061, 0.067), (0.097, -0.002, 0.420, 0.060, 0.066),
     (0.098, 0.008, 0.300, 0.054, 0.060), (0.099, 0.010, 0.180, 0.052, 0.057), (0.100, 0.010, 0.118, 0.057, 0.061),
     (0.100, 0.010, 0.112, 0.057, 0.061), (0.100, 0.010, 0.080, 0.055, 0.059),
@@ -483,10 +501,12 @@ def pelvis_w(co):
 
 
 def leg_wt(s):
+    # the top (z > 0.86) is always under a top's hem: mostly the hips', so a bending thigh can't push it out through
+    # the hem (hem_w carries the hem's bottom with the thighs from the other side)
     th, sh, ft = f"thigh_{s}", f"shin_{s}", f"foot_{s}"
     return [(0.080, W(**{sh: 0.7, ft: 0.3})), (0.118, W(**{sh: 0.85, ft: 0.15})), (0.180, W(**{sh: 1})),
             (0.420, W(**{sh: 0.85, th: 0.15})), (0.505, W(**{th: 0.5, sh: 0.5})), (0.600, W(**{th: 0.85, sh: 0.15})),
-            (0.740, W(**{th: 1})), (0.880, W(hips=0.1, **{th: 0.9})), (0.950, W(hips=0.55, **{th: 0.45}))]
+            (0.740, W(**{th: 1})), (0.880, W(hips=0.5, **{th: 0.5})), (0.950, W(hips=0.85, **{th: 0.15}))]
 
 
 def leg_at(z):
@@ -1436,71 +1456,366 @@ def arms(s, swing, out, elbow, twist=0.0):
     rot(f"hand_{s}", ("X", 0.0))
 
 
+# ---------------------------------------------------------------------------------------------- leg IK (authoring)
+# The locomotion, idle and jump actions place the FEET and solve the legs (a two-bone IK per leg), so a planted
+# foot stays put: on the ground it moves back at exactly the authored speed (no skating when the runtime plays the
+# clip at ground speed / authored speed), and the sole rolls heel -> flat -> ball -> toe-off about real contact
+# points (the heel's back edge, the ball under the toe joint). Rotations here are armature-space deltas `g` (the
+# posed orientation is g @ rest), converted to pose quaternions by set_g given the parent's g.
+I3 = Matrix.Identity(3)
+HEAD0 = {b[0]: Vector(b[1]) for b in BONES}
+HIPS0 = HEAD0["hips"]
+HEEL_Y, BALL_Y = 0.065, -0.100  # sole contact points (rest y, z = 0): the heel's back edge, under the ball
+
+
+def Rx(deg):
+    return Matrix.Rotation(math.radians(deg), 3, "X")
+
+
+def Ry(deg):
+    return Matrix.Rotation(math.radians(deg), 3, "Y")
+
+
+def Rz(deg):
+    return Matrix.Rotation(math.radians(deg), 3, "Z")
+
+
+def set_g(name, g, parent=I3):
+    """Pose a bone by its armature-space rotation g (posed orientation = g @ rest), given its parent's g."""
+    r = REST[name]
+    pbones[name].rotation_quaternion = (r.transposed() @ parent.transposed() @ g @ r).to_quaternion()
+
+
+def frame(a, n):
+    """Orthonormal basis (columns): a, n made perpendicular to a, and a x n."""
+    a = a.normalized()
+    n = (n - a * n.dot(a)).normalized()
+    return Matrix((a, n, a.cross(n))).transposed()
+
+
+def leg_len(s):
+    j0, k0, a0 = HEAD0[f"thigh_{s}"], HEAD0[f"shin_{s}"], HEAD0[f"foot_{s}"]
+    return (k0 - j0).length, (a0 - k0).length
+
+
+def contact(s, which):
+    sx = 1 if s == "L" else -1
+    return Vector((sx * 0.100, HEEL_Y if which == "heel" else BALL_Y, 0.0))
+
+
+def ankle_from(s, pivot, which, g, yaw=0.0):
+    """The ankle with the sole's `which` contact point ('heel' / 'ball') at `pivot`, the foot pitched g (toe down +)."""
+    return pivot - (Rz(yaw) @ Rx(g)) @ (contact(s, which) - HEAD0[f"foot_{s}"])
+
+
+def hip_joint(s, gh, d):
+    """Posed hip joint (thigh head) with the hips moved by d and turned by gh."""
+    return HIPS0 + d + gh @ (HEAD0[f"thigh_{s}"] - HIPS0)
+
+
+def leg_ik(s, gh, d, ankle, g_foot, g_toe, yaw=0.0):
+    """Two-bone IK: thigh and shin reach `ankle` from the posed hip joint, the knee bending toward the foot's forward;
+    then the foot (pitch g_foot, toe down +) and the toe (g_toe, its own pitch to the ground) in armature space."""
+    j0, k0, a0 = HEAD0[f"thigh_{s}"], HEAD0[f"shin_{s}"], HEAD0[f"foot_{s}"]
+    hip = hip_joint(s, gh, d)
+    u1, u2 = k0 - j0, a0 - k0
+    l1, l2 = u1.length, u2.length
+    v = ankle - hip
+    dist = max(1e-6, v.length)
+    e = v / dist
+    dc = max(abs(l1 - l2) + 1e-4, min(dist, (l1 + l2) * 0.9995))
+    a = (l1 * l1 - l2 * l2 + dc * dc) / (2 * dc)
+    h = math.sqrt(max(0.0, l1 * l1 - a * a))
+    pole = Rz(0.3 * yaw) @ Vector((0, -1, 0))  # the knee turns out a little with the toes (the thigh barely twists)
+    p = (pole - e * pole.dot(e)).normalized()
+    knee = hip + e * a + p * h
+    end = hip + e * dc
+    n = e.cross(p)
+    e0 = (a0 - j0).normalized()
+    p0 = (Vector((0, -1, 0)) + e0 * e0.y).normalized()
+    n0 = e0.cross(p0)
+    gt = frame(knee - hip, n) @ frame(u1, n0).transposed()
+    gs = frame(end - knee, n) @ frame(u2, n0).transposed()
+    gf = Rz(yaw) @ Rx(g_foot)
+    set_g(f"thigh_{s}", gt, gh)
+    set_g(f"shin_{s}", gs, gt)
+    set_g(f"foot_{s}", gf, gs)
+    set_g(f"toe_{s}", Rz(yaw) @ Rx(g_toe), gf)
+    return dist - dc
+
+
+def hermite(p0, p1, m0, m1, t):
+    t2, t3 = t * t, t * t * t
+    return p0 * (2 * t3 - 3 * t2 + 1) + m0 * (t3 - 2 * t2 + t) + p1 * (-2 * t3 + 3 * t2) + m1 * (t3 - t2)
+
+
+def wrap(x):
+    return x - math.floor(x)
+
+
+def ease(x):
+    return smooth(0.0, 1.0, x)
+
+
+# ---------------------------------------------------------------------------------------------- gaits
+class Gait:
+    """A locomotion cycle from foot placement. Phase p in [0, 1); the left foot lands at `strike`, the right half a
+    cycle later. Each foot is on the ground for `stance` of the cycle, moving back `stride` m per cycle (the stride:
+    two steps). heel=True: heel strike, foot flat, heel rise, toe-off (walk); heel=False: lands on the forefoot, the
+    heel kisses down at mid-stance, toe-off (run). The hips' height follows `z0 + zamp cos 4 pi (p - zpeak)`, kept
+    low enough for both legs to reach (`reach` of the leg's length), smoothed."""
+
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+        self.l1, self.l2 = leg_len("L")
+        self.f0 = 0.0
+        # centre the stance on `centre` (m in front of the hip joints): the ankle at strike and at toe-off
+        a = self.stance_foot("L", 0.0)[0]
+        b = self.stance_foot("L", self.stance)[0]
+        self.f0 = self.centre + (a.y + b.y) / 2
+        self.table = None
+        self.table = self.hip_table()
+
+    # ---- the feet
+    def stance_foot(self, s, u):
+        """(ankle, foot pitch, toe pitch) with the foot planted, u = 0 at its strike .. stance at toe-off."""
+        sx = 1 if s == "L" else -1
+        yaw = sx * self.toe_out
+        y = -(self.f0 - self.stride * u) + self.y_off   # ground point (y = -forward), moving back
+        if u < self.u1:
+            g = self.g_strike * (1 - ease(u / self.u1))
+        elif u < self.u2:
+            g = 0.0
+        else:
+            g = self.g_off * ((u - self.u2) / (self.stance - self.u2)) ** self.roll_pow
+        if self.heel:
+            g = -g if u < self.u1 else g
+            heel = Vector((sx * self.width, y, 0.0))
+            if g <= 0:
+                return ankle_from(s, heel, "heel", g, yaw), g, g
+            ball = heel + Rz(yaw) @ (contact(s, "ball") - contact(s, "heel"))
+            return ankle_from(s, ball, "ball", g, yaw), g, 0.0
+        ball = Vector((sx * self.width, y, 0.0))
+        return ankle_from(s, ball, "ball", g, yaw), g, 0.0
+
+    def foot(self, s, u):
+        u = wrap(u)
+        if u <= self.stance:
+            return self.stance_foot(s, u)
+        st = self.stance
+        t = (u - st) / (1 - st)
+        hh = 1e-3
+        a0, g0, _ = self.stance_foot(s, st)
+        a1, g1, _ = self.stance_foot(s, 0.0)
+        m0 = (a0 - self.stance_foot(s, st - hh)[0]) / hh * (1 - st) * self.k_off
+        m1 = (self.stance_foot(s, hh)[0] - a1) / hh * (1 - st) * self.k_on
+        a = hermite(a0, a1, m0, m1, t)
+        a.z += self.clear * math.sin(math.pi * t ** self.clear_pow)
+        g = g0 + (g1 - g0) * smooth(0.0, self.g_ease, t) + self.g_mid * math.sin(math.pi * t)
+        toe = g - g0 * (1 - smooth(0.0, 0.45, t)) - (g1 if not self.heel else 0.0) * smooth(0.5, 1.0, t)
+        return a, g, toe
+
+    # ---- the pelvis
+    def pelvis(self, p):
+        c = math.cos(2 * math.pi * (p - self.strike))
+        psi = -self.yaw_amp * c                                            # the striding hip goes forward
+        lam = -self.list_amp * math.sin(2 * math.pi * (p - self.strike + 0.05))  # the swing side's hip drops
+        gh = Rz(psi) @ Ry(lam) @ Rx(self.tilt)
+        dx = self.sway * math.cos(2 * math.pi * (p - self.strike - self.stance / 2))  # over the stance foot
+        return psi, lam, gh, dx
+
+    def hip_table(self, n=240):
+        reach = self.reach * (self.l1 + self.l2)
+        raw, cap = [], []
+        for i in range(n):
+            p = i / n
+            _, _, gh, dx = self.pelvis(p)
+            z = self.z0 + self.zamp * math.cos(4 * math.pi * (p - self.zpeak))
+            lim = 1.0
+            for s, ph in (("L", self.strike), ("R", self.strike + 0.5)):
+                a = self.foot(s, p - ph)[0]
+                j = hip_joint(s, gh, Vector((dx, 0, 0)))
+                hd2 = (j.x - a.x) ** 2 + (j.y - a.y) ** 2
+                lim = min(lim, a.z + math.sqrt(max(0.0, reach * reach - hd2)) - j.z)
+            raw.append(min(z, lim))
+            cap.append(lim)
+        z = raw
+        for _ in range(4):
+            w = 5
+            z = [min(cap[i], sum(z[(i + k) % n] for k in range(-w, w + 1)) / (2 * w + 1)) for i in range(n)]
+        return z
+
+    def hip_z(self, p):
+        n = len(self.table)
+        x = wrap(p) * n
+        i = int(x)
+        t = x - i
+        return self.table[i % n] * (1 - t) + self.table[(i + 1) % n] * t
+
+    def pose(self, p):
+        psi, lam, gh, dx = self.pelvis(p)
+        d = Vector((dx, 0.0, self.hip_z(p)))
+        move("hips", dx=d.x, dz=d.z)
+        set_g("hips", gh)
+        for s, ph in (("L", self.strike), ("R", self.strike + 0.5)):
+            a, g, toe = self.foot(s, p - ph)
+            leg_ik(s, gh, d, a, g, toe, (1 if s == "L" else -1) * self.toe_out)
+        # trunk: counter-rotate the shoulders against the pelvis, level them against the list, head steady
+        c = math.cos(2 * math.pi * (p - self.strike))
+        shoulders = (self.chest_amp - 0.4 * self.yaw_amp) * c
+        bob = self.hip_z(p) - sum(self.table) / len(self.table)
+        rot("spine", ("X", self.lean[0]), ("Y", -0.6 * lam), ("Z", -0.6 * psi + 0.3 * self.chest_amp * c))
+        rot("chest", ("X", self.lean[1] - self.breath * bob), ("Y", -0.3 * lam), ("Z", 0.7 * self.chest_amp * c))
+        rot("neck", ("X", self.lean[2]), ("Y", -0.05 * lam), ("Z", -0.5 * shoulders))
+        rot("head", ("X", self.lean[3] + self.nod * bob), ("Z", -0.5 * shoulders))
+        # arms: opposite to the legs, the forearm following through a beat after the upper arm turns
+        for s, k in (("L", 0.0), ("R", 0.5)):
+            q = p - self.strike - k
+            sw = self.arm_amp * math.cos(2 * math.pi * q) + self.arm_off
+            el = self.el0 + self.el1 * 0.5 * (1 - math.cos(2 * math.pi * (q - 0.5 - self.el_lag)))
+            arms(s, sw, self.arm_out, el, twist=self.arm_twist)
+            rot(f"hand_{s}", ("X", self.wrist * math.sin(2 * math.pi * (q - self.el_lag - 0.25))))
+
+
+# walk: authored at the player's walk, 2.6 m/s (a brisk pace): 20 frames = 0.667 s, two steps of 0.867 m
+WALK_AT, WALK_FRAMES = 2.6, 20
+WALK = Gait(stride=WALK_AT * WALK_FRAMES / FPS, stance=0.56, strike=0.0, heel=True, width=0.088, toe_out=5.0,
+            u1=0.10, u2=0.28, g_strike=17.0, g_off=38.0, roll_pow=1.5, centre=0.02, y_off=0.0,
+            k_off=0.55, k_on=0.25, clear=0.07, clear_pow=0.8, g_ease=0.8, g_mid=4.0,
+            yaw_amp=6.0, list_amp=4.0, tilt=4.0, sway=0.022, z0=-0.010, zamp=0.018, zpeak=0.28, reach=0.995,
+            chest_amp=7.0, lean=(3.5, 3.0, -3.0, -3.5), breath=20.0, nod=-25.0,
+            arm_amp=30.0, arm_off=-1.0, el0=14.0, el1=26.0, el_lag=0.07, arm_out=4.0, arm_twist=0.0, wrist=7.0)
+# run: the player runs 8 m/s; authored at 6 m/s over 20 frames (0.667 s, a 4 m stride) and played 1.33x, so the
+# frames stay dense. The left foot lands at phase 0.23 (src/race/rhythm.ts FOOTFALL_PHASE: the race's beat).
+RUN_AT, RUN_FRAMES = 6.0, 20
+RUN = Gait(stride=RUN_AT * RUN_FRAMES / FPS, stance=0.21, strike=0.23, heel=False, width=0.068, toe_out=3.0,
+           u1=0.05, u2=0.09, g_strike=9.0, g_off=50.0, roll_pow=1.4, centre=-0.13, y_off=0.0,
+           k_off=0.30, k_on=0.22, clear=0.40, clear_pow=0.65, g_ease=0.9, g_mid=22.0,
+           yaw_amp=9.0, list_amp=4.0, tilt=7.0, sway=0.012, z0=-0.050, zamp=0.030, zpeak=0.09, reach=0.99,
+           chest_amp=13.0, lean=(4.0, 3.0, -6.0, -6.0), breath=30.0, nod=-30.0,
+           arm_amp=48.0, arm_off=2.0, el0=78.0, el1=30.0, el_lag=0.06, arm_out=11.0, arm_twist=-6.0, wrist=8.0)
+
+
 def pose_walk(p):
-    c = math.cos(2 * math.pi * p)
-    for s, ph in (("L", p), ("R", (p + 0.5) % 1)):
-        th = -22 * math.cos(2 * math.pi * ph) + 2
-        kn = 6 + 12 * bump(ph, 0.14, 0.1) + 56 * bump(ph, 0.70, 0.13)
-        g = -14 * bump(ph, 0.0, 0.07) + 28 * bump(ph, 0.56, 0.07) - 6 * bump(ph, 0.9, 0.08)
-        legs(s, th, kn, g)
-    move("hips", dz=-0.018 * math.cos(4 * math.pi * p), dx=0.008 * math.sin(2 * math.pi * p))
-    rot("hips", ("Z", -5 * c), ("Y", 2 * math.sin(2 * math.pi * p)))
-    rot("spine", ("X", 2), ("Z", 2.5 * c))
-    rot("chest", ("X", 2), ("Z", 4 * c))
-    rot("neck", ("X", -1))
-    rot("head", ("X", -1), ("Z", -1.5 * c))
-    for s, sg in (("L", 1), ("R", -1)):
-        sw = 16 * c * sg
-        arms(s, sw, -3, 12 + 10 * max(0.0, -sw) / 16)
+    WALK.pose(p)
 
 
 def pose_run(p):
-    c = math.cos(2 * math.pi * p)
-    for s, ph in (("L", p), ("R", (p + 0.5) % 1)):
-        th = -14 - 40 * math.cos(2 * math.pi * (ph - 0.04))
-        kn = 22 + 12 * bump(ph, 0.12, 0.08) + 88 * bump(ph, 0.68, 0.16)
-        g = -8 * bump(ph, 0.0, 0.06) + 34 * bump(ph, 0.42, 0.08) + 8 * bump(ph, 0.75, 0.1)
-        legs(s, th, kn, g)
-    move("hips", dz=-0.03 * math.cos(4 * math.pi * (p - 0.14)) - 0.02)
-    rot("hips", ("Z", -8 * c))
-    rot("spine", ("X", 6), ("Z", 4 * c))
-    rot("chest", ("X", 6), ("Z", 8 * c))
-    rot("neck", ("X", -5))
-    rot("head", ("X", -5), ("Z", -3 * c))
-    for s, sg in (("L", 1), ("R", -1)):
-        sw = 34 * c * sg - 6
-        arms(s, sw, 6, 85 + 10 * (-c * sg), twist=-6)
+    RUN.pose(p)
+
+
+# ---------------------------------------------------------------------------------------------- standing
+STAND_FEET = {"L": (0.112, 0.012, 7.0), "R": (-0.108, -0.010, -7.0)}  # x, forward, toe-out yaw
+
+
+def stand(dx=0.0, dz=-0.012, psi=0.0, lam=0.0, tilt=0.0, heel_up=None):
+    """Standing on both feet (planted at STAND_FEET) with the hips moved and turned; heel_up: side -> heel lift
+    (degrees, the ball stays down)."""
+    gh = Rz(psi) @ Ry(lam) @ Rx(tilt)
+    d = Vector((dx, 0.0, dz))
+    move("hips", dx=dx, dz=dz)
+    set_g("hips", gh)
+    for s, (x, f, yaw) in STAND_FEET.items():
+        g = (heel_up or {}).get(s, 0.0)
+        ball = Vector((x, -f, 0.0)) + Rz(yaw) @ (contact(s, "ball") - contact(s, "heel"))
+        leg_ik(s, gh, d, ankle_from(s, ball, "ball", g, yaw), g, 0.0, yaw)
+    return gh
+
+
+def breathe(t, period, amp=1.0):
+    """Chest and shoulders with the breath (t in s): returns the inhale 0..1."""
+    b = 0.5 - 0.5 * math.cos(2 * math.pi * t / period)
+    return b * amp
+
+
+def upper_idle(b, look=0.0, nod=0.0, lam=0.0, psi=0.0, arm_l=0.0, arm_r=0.0):
+    rot("spine", ("X", 0.8 - 0.6 * b), ("Y", -0.5 * lam), ("Z", -0.5 * psi + 0.12 * look))
+    rot("chest", ("X", 1.4 - 1.6 * b), ("Y", -0.4 * lam), ("Z", 0.20 * look))
+    rot("neck", ("X", -0.5 + 0.5 * b + 0.4 * nod), ("Y", -0.1 * lam), ("Z", 0.28 * look))
+    rot("head", ("X", -1.0 + 0.6 * nod), ("Z", 0.40 * look))
+    for s, extra in (("L", arm_l), ("R", arm_r)):
+        arms(s, 3.0 + extra, -2.0 + 1.4 * b, 11.0 + 2.0 * b)
+        rot(f"hand_{s}", ("X", 4.0))
 
 
 def pose_idle(p):
-    b = math.sin(2 * math.pi * p)
-    sway = math.sin(2 * math.pi * p)
-    move("hips", dx=0.006 * sway, dz=-0.004 + 0.002 * b)
-    rot("hips", ("Y", 1.2 * sway))
-    rot("spine", ("X", 0.6 * b), ("Y", -0.6 * sway))
-    rot("chest", ("X", 1.4 * b), ("Y", -0.6 * sway))
-    rot("neck", ("X", -0.5 * b))
-    rot("head", ("Z", 4 * math.sin(2 * math.pi * p + 0.6)), ("X", -1 + 1.0 * math.sin(4 * math.pi * p)))
-    for s in ("L", "R"):
-        legs(s, -2, 4, 0, side_deg=0.0)
-        arms(s, 2 + 1.2 * b, -4 + 0.8 * b, 9)
+    """4 s loop: a slow breath and a little sway of the weight from foot to foot; the head drifts."""
+    t = p * 4.0
+    b = breathe(t, 4.0)
+    sway = math.sin(2 * math.pi * p + 0.4)
+    stand(dx=0.007 * sway, dz=-0.012 - 0.003 * b, psi=1.0 * sway, lam=-0.8 * sway)
+    upper_idle(b, look=3.0 * math.sin(2 * math.pi * p + 1.3), nod=1.2 * math.sin(4 * math.pi * p), lam=-0.8 * sway, psi=1.0 * sway)
+
+
+def pose_idle_shift(p):
+    """One shot, 3.6 s: the weight onto the right leg, the left knee and heel relaxed, then back."""
+    w = smooth(0.0, 0.28, p) * (1 - smooth(0.72, 1.0, p))
+    b = breathe(p * 3.6, 3.6)
+    lam = 3.5 * w
+    stand(dx=-0.032 * w, dz=-0.012 - 0.012 * w, psi=4.0 * w, lam=lam, heel_up={"L": 14.0 * w})
+    upper_idle(b, look=-6.0 * w, nod=2.0 * w, lam=lam, psi=4.0 * w, arm_l=-2.0 * w, arm_r=3.0 * w)
+
+
+def pose_idle_look(p):
+    """One shot, 4 s: a look round to the left, then the right, and back to the front."""
+    k = (smooth(0.04, 0.24, p) * (1 - smooth(0.40, 0.56, p))
+         - 0.85 * smooth(0.46, 0.62, p) * (1 - smooth(0.80, 0.96, p)))
+    b = breathe(p * 4.0, 4.0)
+    sway = math.sin(math.pi * p)
+    stand(dx=0.010 * k, dz=-0.012, psi=3.0 * k, lam=-1.0 * k)
+    upper_idle(b, look=38.0 * k, nod=-2.5 * abs(k) * sway, lam=-1.0 * k, psi=3.0 * k)
+
+
+def pose_turn(p):
+    """Stepping in place (0.6 s loop): each foot lifts in turn, so a turn on the spot steps instead of sliding."""
+    gh = I3
+    shift = math.sin(2 * math.pi * p)
+    dx = -0.022 * shift   # over the standing foot
+    d = Vector((dx, 0.0, -0.022 - 0.008 * abs(math.cos(2 * math.pi * p))))
+    lam = -2.5 * shift
+    gh = Ry(lam)
+    move("hips", dx=d.x, dz=d.z)
+    set_g("hips", gh)
+    for s, ph in (("L", 0.0), ("R", 0.5)):
+        x, f, yaw = STAND_FEET[s]
+        u = wrap(p - ph)
+        lift = math.sin(math.pi * u / 0.45) if u < 0.45 else 0.0
+        g = 12.0 * lift
+        ball = Vector((x, -f, 0.0)) + Rz(yaw) @ (contact(s, "ball") - contact(s, "heel"))
+        a = ankle_from(s, ball, "ball", g, yaw)
+        a.z += 0.055 * lift
+        leg_ik(s, gh, d, a, g, 0.0 - 6.0 * lift, yaw)
+    upper_idle(0.3, lam=lam)
 
 
 def pose_jump(p):
-    # p 0..1 over the clip: push-off extension, then tuck while rising
-    t = min(1.0, p / 0.45)
-    u = smooth(0.25, 1.0, p)
-    for s, lead in (("L", 1.0), ("R", 0.7)):
-        th = 6 + (-42 * lead - 6) * u
-        kn = 4 + 78 * lead * u
-        g = 38 - 18 * u
-        legs(s, th, kn, g)
-    move("hips", dz=-0.02 * u)
-    rot("spine", ("X", -4 + 8 * u))
-    rot("chest", ("X", -6 + 10 * u))
-    rot("head", ("X", -4))
+    """One shot, 0.467 s from take-off: crouched on the ground (the runtime holds the body down for the first
+    frames: src/avatar/avatar.ts), the push (hips up, heels up, arms swing up), then a tuck while rising."""
+    t = p * 14 / FPS
+    ext = smooth(0.0, 0.11, t)          # crouch -> full extension
+    tuck = smooth(0.12, 0.34, t)
+    dz = -0.17 + 0.22 * ext
+    gh = Rx(10.0 * (1 - ext) - 2.0)
+    d = Vector((0.0, 0.0, dz))
+    move("hips", dz=dz)
+    set_g("hips", gh)
+    for s, lead in (("L", 1.0), ("R", 0.75)):
+        x, f, yaw = STAND_FEET[s]
+        g = 42.0 * smooth(0.02, 0.10, t)
+        ball = Vector((x, -f, 0.0)) + Rz(yaw) @ (contact(s, "ball") - contact(s, "heel"))
+        planted = ankle_from(s, ball, "ball", g, yaw)
+        hip = hip_joint(s, gh, d)
+        tucked = hip + Vector((0.0, -0.10 * lead + 0.03, -0.50 - 0.10 * (1 - lead)))
+        a = planted.lerp(tucked, tuck)
+        gt = g + (24.0 - g) * tuck
+        leg_ik(s, gh, d, a, gt, gt - 10.0 * tuck, yaw)
+    rot("spine", ("X", 12.0 * (1 - ext) - 3.0 + 6.0 * tuck))
+    rot("chest", ("X", 10.0 * (1 - ext) - 4.0 + 6.0 * tuck))
+    rot("neck", ("X", -6.0 * (1 - ext)))
+    rot("head", ("X", -6.0 * (1 - ext) - 3.0))
     for s in ("L", "R"):
-        arms(s, -60 - 70 * t + 30 * u, 18 * u, 25 + 10 * u)
+        sw = 42.0 * (1 - ext) + (-115.0) * ext * (1 - tuck) + (-60.0) * tuck
+        arms(s, sw, 10.0 + 14.0 * tuck, 22.0 + 12.0 * tuck - 10.0 * ext * (1 - tuck))
 
 
 def pose_fall(p):
@@ -1563,14 +1878,18 @@ def pose_spray(p):
 
 
 ACTIONS = [  # name, frames (loop length), loop, pose fn
-    ("idle", 90, True, pose_idle),
-    ("walk", 30, True, pose_walk),     # 1.0 s cycle = 2 steps of 0.75 m at 1.5 m/s
-    ("run", 20, True, pose_run),       # 0.667 s cycle = 2 strides of 1.5 m at 4.5 m/s
+    ("idle", 120, True, pose_idle),                 # 4 s: a breath, a slow sway
+    ("walk", WALK_FRAMES, True, pose_walk),         # 0.667 s cycle = 2 steps of 0.867 m at 2.6 m/s
+    ("run", RUN_FRAMES, True, pose_run),            # 0.667 s cycle = 2 strides of 2 m at 6 m/s (played 1.33x at 8)
     ("jump", 15, False, pose_jump),
     ("fall", 30, True, pose_fall),
     ("swing", 30, True, pose_swing),
     ("drive", 60, True, pose_drive),
-    ("spray", 48, True, pose_spray),   # 1.6 s: two passes of 0.8 s
+    ("spray", 48, True, pose_spray),                # 1.6 s: two passes of 0.8 s
+    # the runtime's own (never sent over the network): idle variations and stepping on the spot
+    ("idle_shift", 108, False, pose_idle_shift),
+    ("idle_look", 120, False, pose_idle_look),
+    ("turn", 18, True, pose_turn),
 ]
 
 rig.animation_data_create()
