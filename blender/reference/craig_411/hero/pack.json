@@ -1,0 +1,109 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_411.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_411.glb",
+ "inputKb": 208.4,
+ "kb": 75.6,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 1415,
+ "materials": 11,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_Concrete",
+  "MAT_CorniceGrey",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_MuralOrange",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_SignGreen",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 31,
+  "meshes": 31,
+  "primitives": 56,
+  "tris": 1415,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_411": {
+   "role": "collider",
+   "tris": 943,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_411": {
+   "role": "shadow",
+   "tris": 200,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "GRAPOW\n^^ASIAN STREET FOOD"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "ASIAN STREET FOOD"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "411"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "(mural: peace sign, heart and red figures on a white ground)"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "PHANTOM\nOF THE\nATTIC"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 12
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1415,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1415,
+   "was": 1415,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_411",
+   "value": 200,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_411",
+   "value": 943,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

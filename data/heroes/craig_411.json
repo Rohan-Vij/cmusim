@@ -1,0 +1,48 @@
+{
+  "slug": "craig_411",
+  "osm": "way/172662340",
+  "name": "411 South Craig Street",
+  "model": "models/craig_411.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-st-across",
+      "x": -277.5,
+      "y": -14.8,
+      "heading": 85,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "passage-entrance",
+      "x": -267.45,
+      "y": -9.4,
+      "heading": 125,
+      "pitch": 2,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-sw",
+      "x": -267.3,
+      "y": -22.9,
+      "heading": 19,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.46,
+    "roofMedian": 0.068,
+    "tris": 1415,
+    "calls": 11,
+    "kb": 75.6,
+    "iouWaiver": "lidar-only cells are the attached neighbours 407 S Craig (N) and Union Grill (S) and the S Craig street trees; masked IoU 1.0, model-only cells 0 (src/_audit.json)"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/172662340",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "Two-storey buff-brick commercial row building at 411 S Craig St (c. 1900-1925 style: bracketed sheet-metal cornice with a central pediment). Ground floor: Grapow (Asian Street Food), entered from the open passage at the north end of the front (glazed entrance on the passage's south wall). Upper floor: Phantom of the Attic Comics, reached by the stair door at the back of the passage. Not CMU."
+}

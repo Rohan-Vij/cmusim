@@ -1,0 +1,105 @@
+{
+ "slug": "craig_411",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_411.blend",
+ "collection": "CRAIG_411",
+ "children": [
+  "CRAIG_411_MASSING",
+  "CRAIG_411_FACADE_W",
+  "CRAIG_411_TRIM_DETAIL",
+  "CRAIG_411_SIGN_DETAIL",
+  "CRAIG_411_FACADE_S",
+  "CRAIG_411_FACADE_E",
+  "CRAIG_411_ROOFS",
+  "CRAIG_411_ROOF_DETAIL"
+ ],
+ "objects": 36,
+ "meshObjects": 36,
+ "triangles": 1465,
+ "materials": 12,
+ "materialNames": [
+  "MAT_BrickBuff",
+  "MAT_Concrete",
+  "MAT_CorniceGrey",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_MuralOrange",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_SignGreen",
+  "MAT_SignWhite",
+  "MAT_TrimWhite"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_5",
+  "SIGN_1",
+  "SIGN_2",
+  "SIGN_3",
+  "SIGN_4"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_411": {
+   "name": "SHADOW_CRAIG_411",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 15,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 200,
+   "usedObjects": 15,
+   "boxedObjects": 0,
+   "tris": 200,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_411": {
+   "name": "COLLIDER_CRAIG_411",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 36,
+   "usedObjects": 36,
+   "boxedObjects": 0,
+   "parts": 111,
+   "reliefParts": 54,
+   "droppedFaces": 251,
+   "trisAfterRelief": 943,
+   "smallObjects": "relief-dropped",
+   "planarTris": 943,
+   "tris": 943,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 1465,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_411_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_411": {
+   "value": 200,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_411": {
+   "value": 943,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

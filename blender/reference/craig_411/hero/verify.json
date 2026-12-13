@@ -1,0 +1,170 @@
+{
+ "cells_compared": 123,
+ "roof_residual_median_abs": 0.068,
+ "roof_residual_p95_abs": 0.526,
+ "roof_bias_median": -0.057,
+ "iou_lidar": 0.3333,
+ "iou_osm": 0.7013,
+ "iou_lidar_tolerant": 0.46,
+ "cells_lidar_only_beyond_1m": 439,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -271.0,
+   -12.0
+  ],
+  [
+   -268.0,
+   -9.0
+  ],
+  [
+   -264.0,
+   -19.0
+  ],
+  [
+   -260.0,
+   -19.0
+  ],
+  [
+   -257.0,
+   -4.0
+  ],
+  [
+   -253.0,
+   -18.0
+  ],
+  [
+   -249.0,
+   -19.0
+  ],
+  [
+   -246.0,
+   -4.0
+  ],
+  [
+   -242.0,
+   -18.0
+  ],
+  [
+   -239.0,
+   -1.0
+  ],
+  [
+   -235.0,
+   -5.0
+  ],
+  [
+   -232.0,
+   0.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 14.93,
+ "dsm_max_in_footprint": 15.19,
+ "worst_cells": [
+  [
+   -249.0,
+   -9.0,
+   13.04,
+   13.91
+  ],
+  [
+   -249.0,
+   -10.0,
+   13.02,
+   13.87
+  ],
+  [
+   -249.0,
+   -11.0,
+   12.99,
+   13.79
+  ],
+  [
+   -262.0,
+   -10.0,
+   13.07,
+   13.78
+  ],
+  [
+   -261.0,
+   -10.0,
+   13.06,
+   13.7
+  ],
+  [
+   -250.0,
+   -12.0,
+   12.97,
+   13.51
+  ],
+  [
+   -250.0,
+   -9.0,
+   13.04,
+   13.57
+  ],
+  [
+   -250.0,
+   -11.0,
+   12.99,
+   13.48
+  ],
+  [
+   -250.0,
+   -10.0,
+   13.02,
+   13.5
+  ],
+  [
+   -263.0,
+   -13.0,
+   13.0,
+   13.47
+  ],
+  [
+   -242.0,
+   -9.0,
+   13.01,
+   13.37
+  ],
+  [
+   -238.0,
+   -8.0,
+   13.02,
+   13.37
+  ],
+  [
+   -239.0,
+   -10.0,
+   13.71,
+   13.36
+  ],
+  [
+   -239.0,
+   -8.0,
+   13.03,
+   13.37
+  ],
+  [
+   -251.0,
+   -11.0,
+   13.53,
+   13.2
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_411\\ref.json",
+ "iou_waiver": "lidar-only cells are the attached neighbours 407 S Craig (N) and Union Grill (S) and the S Craig street trees; masked IoU 1.0, model-only cells 0 (src/_audit.json)",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.46 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_411",
+ "command": "verify"
+}
