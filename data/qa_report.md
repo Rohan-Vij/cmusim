@@ -18,6 +18,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 203 S. Craig St. | way/172658859 | lidar | 11.9 | 11.9 |  | 1 |
 | 205 S. Craig St. | way/172944549 | lidar | 12.0 | 12.0 |  | 1 |
 | 209 South Craig Street | way/173057616 | lidar | 10.7 | 10.7 |  | 1 |
+| 211 South Craig Street | way/173057617 | lidar | 11.5 | 11.5 |  | 1 |
 | 311 S. Craig St. | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
 | 4609 Winthrop St. | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
@@ -328,7 +329,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/172290635 | lidar | 17.2 | 17.2 |  | 1 |
 | — | way/172661493 | lidar | 14.7 | 14.7 | -5.1 | 1 |
 | — | way/172662340 | lidar | 9.7 | 9.7 | -3.3 | 1 |
-| — | way/173057617 | lidar | 11.5 | 11.5 |  | 1 |
 | — | way/173059419 | lidar | 11.0 | 11.0 |  | 1 |
 | — | way/240900036 | lidar | 11.0 | 11.0 | -7.8 | 1 |
 | — | way/27610994 | lidar | 21.4 | 21.4 |  | 1 |
@@ -1056,6 +1056,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - 205 S. Craig St.: `models/craig_205.glb` (hero `craig_205`: {"iou": 0.4244, "roofMedian": 0.043, "tris": 3794, "calls": 15, "kb": 146.9, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 205's outline (src/audit.py, src/_audit.json): 207 S. Craig / Crepes Parisiennes way/173057615 (115), 203 S. Craig way/172658859 (89), the big rear tree crown, S. Craig utility poles, wires and street lamp (70); 0 model-only cells, roof median 0.043 m, p95 0.121 m"})
 - Crêpes Parisiennes: `models/craig_207.glb` (hero `craig_207`: {"iou": 0.373, "roofMedian": 0.041, "tris": 3487, "calls": 12, "kb": 138, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 207's outline (src/audit.py, src/_audit.json): 205 S. Craig way/172944549, 209 S. Craig way/173057616, 4609 Winthrop St way/44156183, the S. Craig poles, wires, street lamp and street trees, and the big rear tree crown over the annex; 0 model-only cells, roof median 0.041 m, p95 0.062 m"})
 - 209 South Craig Street: `models/craig_209.glb` (hero `craig_209`: {"iou": 0.4223, "roofMedian": 0.094, "tris": 1426, "calls": 11, "kb": 70.3, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 209's outline (src/audit.py, src/_audit.json): 207 S. Craig way/173057615 (112), 211 S. Craig way/173057617 (81), the Winthrop corner way/173057618 (5), 205 S. Craig way/172944549 (2), and 24 on open ground (S. Craig poles, wires, street trees, rear-yard clutter); 0 model-only cells, roof median 0.094 m, p95 0.22 m"})
+- 211 South Craig Street: `models/craig_211.glb` (hero `craig_211`: {"iou": 0.4252, "roofMedian": 0.041, "tris": 3118, "calls": 11, "kb": 118.7, "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 211's outline (renders/review/audit.py, lidar_only.json): 209 S. Craig way/173057616, the Winthrop corner house way/173057618, their cornices in front of the OSM line, street and rear-yard trees and yard structures; 0 model-only cells, roof median 0.041 m, p95 0.172 m"})
 - 201 South Craig Street: `models/craig_201.glb` (hero `craig_201`: {"iou": 0.6404, "roofMedian": 0.06, "tris": 5904, "calls": 12, "kb": 200.3, "iouWaiver": "all lidar-only cells are outside the outline: 203 S. Craig (way/172658859), 4612 Henry St (way/173059417), and the Henry St / Craig corner street trees, wires and fence (src/_audit.json)"})
 - 317-319 S. Craig St.: `models/craig_317_319.glb` (hero `craig_317_319`: {"iou": 0.7382, "roofMedian": 0.125, "tris": 3963, "calls": 11, "kb": 151.8, "iouWaiver": "lidar-only cells are all outside the walls: 407 S Craig's roof (S party wall), the 2024 Lucca patio tent removed by Sep 2026, a vehicle on Filmore St, way/173059419 across the rear passage, and the S Craig street tree and pole; model-only cells 0"})
 - 4612 Henry St.: `models/henry_4612.glb` (hero `henry_4612`: {"iou": 0.7356, "roofMedian": 0.143, "tris": 6600, "calls": 11, "kb": 214.6, "iouWaiver": "69 lidar-only cells, none 4612 Henry structure (renders/review/audit.py, re-run after the export fixes): 39 multi-return tree crowns W/SW of the porch and rear wing; 17 solid crown cells (a domed crown peaking at h 10.1 in the W side yard, crowns SW of the rear wing); 8 low cells across Zebina Way (cars, enclosure) and on Henry St; 5 DSM-only; 0 model-only cells. Roof edges sit on the lidar edge, walls on the measured wall returns."})

@@ -1,0 +1,89 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_211.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_211.glb",
+ "inputKb": 389.8,
+ "kb": 118.7,
+ "meshes": 8,
+ "primitives": 11,
+ "tris": 3118,
+ "materials": 11,
+ "materialNames": [
+  "MAT_AwningRed",
+  "MAT_BrickRed",
+  "MAT_Concrete",
+  "MAT_Glass",
+  "MAT_MullionSilver",
+  "MAT_PaintNavy",
+  "MAT_RoofMembraneDark",
+  "MAT_Slate",
+  "MAT_TrimDark",
+  "MAT_TrimWhite",
+  "MAT_WoodDeck"
+ ],
+ "input_": {
+  "nodes": 25,
+  "meshes": 25,
+  "primitives": 58,
+  "tris": 3118,
+  "materials": 11
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_211": {
+   "role": "collider",
+   "tris": 2044,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_211": {
+   "role": "shadow",
+   "tris": 124,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 34,
+   "text": "211"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 76
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3118,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 11,
+   "was": 11,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3118,
+   "was": 3118,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_211",
+   "value": 124,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_211",
+   "value": 2044,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

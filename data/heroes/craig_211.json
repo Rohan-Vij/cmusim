@@ -1,0 +1,50 @@
+{
+  "slug": "craig_211",
+  "osm": "way/173057617",
+  "name": "211 South Craig Street",
+  "model": "models/craig_211.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {
+    "floorHeight": 3.5
+  },
+  "viewpoints": [
+    {
+      "name": "craig-st-head-on",
+      "x": -292.6,
+      "y": 107.3,
+      "heading": 85,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-sw",
+      "x": -283.5,
+      "y": 101.0,
+      "heading": 48,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-stoop-n",
+      "x": -278.6,
+      "y": 108.6,
+      "heading": 152,
+      "pitch": 8,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4252,
+    "roofMedian": 0.041,
+    "tris": 3118,
+    "calls": 11,
+    "kb": 118.7,
+    "iouWaiver": "lidar-only cells are neighbours and clutter inside the ~6 m buffer, none inside 211's outline (renders/review/audit.py, lidar_only.json): 209 S. Craig way/173057616, the Winthrop corner house way/173057618, their cornices in front of the OSM line, street and rear-yard trees and yard structures; 0 model-only cells, roof median 0.041 m, p95 0.172 m"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/173057617",
+    "USGS 3DEP PA_17County_D24 lidar (Apr-May 2024, QL1)"
+  ],
+  "note": "Not CMU. 211 S. Craig St: a two-storey red-brick row house with a slate mansard, one white gabled dormer and a navy box cornice with red scroll brackets, third of the row 207-209-211-Winthrop corner. Tenant: Neuraville Inc (software company, floor 1; Google Maps Dec 2026); office front, no storefront, no hanging sign in Sep 2026 Street View (the N iron bracket arm is modelled empty). Street face: three 1-over-1 sashes upstairs, two with blinds below, cream water table, and the shared cream portico with both doors (211 N, the corner house's 213 S) built whole, with both stoop flights: 211's 4 risers of 0.18 m up from the N to the landing at 6.62, the corner flight 5 risers down to the S. Entrance walk: start at world (-277.23, 106.37) heading S up the steps (y 5.90 -> 6.62), then E into the door at (-276.42, 104.56); a straight walk E from the kerb stops at the 0.75 m landing face behind the rail (faithful). Rear ell, rear windows/doors and the two-level wooden porches' openings are ASSUMED (Street View confirms only the porches). Hand-offs: the open round-headed brick arch passage (about 1.2 m wide, head 2.4-2.6 m, bricked-up window above) between 209 and 211 lies inside 209's outline (v 133.85-135.9) and is built by neither craig_209 nor craig_211; it, plus the navy cornice and dark slate running about 1 m N past 211's N party line over it, belong to craig_209 / integrate. The procedural Winthrop corner house (way/173057618) stands 0.38 m behind the real flush row line, so 211's cornice and skin end in a short return at the S party line until that house is a hero or gets an outline override. Porch roof meets craig_209's ell roof with a step of up to 0.6 m at the party line (seen from the air only). Integrate: data/signs.json entry for craig_211 SIGN_1 ('211', white or cream, centred, on a pale sky-blue background about #7f9fbe; the oval plaque's MAT_SignNavy is shared and stays). Run tree_hero_clash.py --hero craig_211 (rear-yard trees by the porches)."
+}
