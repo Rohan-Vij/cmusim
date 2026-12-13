@@ -140,6 +140,8 @@ export class HeroManager {
   private readonly samplePos = new THREE.Vector3();
   /** stream-ins (cache hits among them) and stream-outs so far */
   readonly streams = { in: 0, cached: 0, out: 0 };
+  /** extra camera positions for streaming (setFocus) */
+  private focus: readonly THREE.Vector3[] = [];
 
   constructor() {
     try {
@@ -163,6 +165,13 @@ export class HeroManager {
   }
 
   get dist(): Dist { return DIST[this.quality] ?? DIST.high; }
+
+  /**
+   * Points (three.js world) where the camera is about to be: a hero within the LOD1 distance of one streams its LOD0
+   * in, and keeps it, as if the camera were already there (the sit-and-watch tour, src/idle/index.ts, streams its next
+   * shot during the current one). null or [] turns it off. The array is read every update; don't mutate it meanwhile.
+   */
+  setFocus(points: readonly THREE.Vector3[] | null) { this.focus = points ?? []; }
 
   heroFor(root: THREE.Object3D): Hero | undefined {
     return this.heroes.find((h) => h.root === root);
@@ -284,9 +293,13 @@ export class HeroManager {
     this.enableProxyLayer();
     const d = this.dist, fast = this.speed > FAST;
     for (const h of this.heroes) {
-      const dist = h.box.distanceToPoint(_cam);
+      let dist = h.box.distanceToPoint(_cam);
       // flying fast or high, the LOD1 shell carries the view until LOD0 would show
-      const wait = dist > d.lod1 * (1 + HYST) && (fast || _cam.y - h.box.min.y > HIGH);
+      let wait = dist > d.lod1 * (1 + HYST) && (fast || _cam.y - h.box.min.y > HIGH);
+      for (let f = 0; f < this.focus.length; f++) {
+        const df = h.box.distanceToPoint(this.focus[f]);
+        if (df < d.lod1 * (1 + HYST) && df < dist) { dist = df; wait = false; }
+      }
       if (!h.resident && !h.loading && dist < d.streamIn && !wait) this.queue.add(h);
       else if (h.resident && !h.loading && dist > d.streamOut) {
         // after the current render (update may run inside the renderer's scene traversal)
@@ -320,7 +333,8 @@ export class HeroManager {
         this.inflight--;
         if (this.lastCamera) {
           // the camera may have left while loading
-          if (hero.resident && hero.box.distanceToPoint(_cam.setFromMatrixPosition(this.lastCamera.matrixWorld)) > this.dist.streamOut) this.disposeLod0(hero);
+          if (hero.resident && hero.box.distanceToPoint(_cam.setFromMatrixPosition(this.lastCamera.matrixWorld)) > this.dist.streamOut &&
+            !this.focus.some((f) => hero.box.distanceToPoint(f) < this.dist.lod1 * (1 + HYST))) this.disposeLod0(hero);
         }
         this.pump();
       });
