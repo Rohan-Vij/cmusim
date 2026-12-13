@@ -17,6 +17,7 @@ import { RenderPipeline } from './render/pipeline';
 import { graphics } from './render/qualityControl';
 import { Terrain } from './terrain';
 import { bakeContactShadows, ContactBodies } from './landscape/contact';
+import { installBirds } from './landscape/birds';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
 import { panels } from './ui/panels';
 
@@ -244,6 +245,8 @@ async function main() {
   await bridges.ready; // the Pausch Bridge's screen joins its deck (and collider) and its lights the group
   player.collider = buildCollider([procedural.mesh, ...modelMeshes, ...land.colliders, ...bridges.colliders, ...railway.colliders]);
   load.lap('collider');
+  // a flock crossing now and then, pigeons on the roof edges near the player (they take off when it comes close)
+  const birds = installBirds({ scene, buildings: data.buildings, terrain, collider: () => player.collider });
   boot.log('physics', 'collision mesh built | terrain following on');
   // Start pose: ?place=<name> (public/data/places.json viewpoints) or the default spawn — on the Cut beside
   // Walking to the Sky, looking up at the walkers — with ?x=&y=&heading=&pitch=&alt= (m above ground, implies fly) on top.
@@ -330,7 +333,7 @@ async function main() {
   const api: Record<string, unknown> = {
     player, avatar: social.me, net: social.net, play, swing: play.swing, buggies: play.buggies, fence: play.fence, race: play.race,
     /** systems the cinematic's own loop must still tick (src/cinematic/director.ts), and its real actors */
-    frameHooks: [(dt: number) => play.update(dt)], cinematicActors: play.cinematicActors, players: social.net?.players ?? null, camera, scene, env, atmosphere, pipeline, landscape: land, renderer, terrain, places, start,
+    frameHooks: [(dt: number) => play.update(dt)], cinematicActors: play.cinematicActors, players: social.net?.players ?? null, camera, scene, env, atmosphere, pipeline, landscape: land, birds, renderer, terrain, places, start,
     perf: perf.api(), bench, benchResult: null, benchResults: null, stress: perf.stress,
     /** the Graphics picker: graphics.choose('auto' | 'low' | …), graphics.state, graphics.debug() */
     graphics,
@@ -421,6 +424,7 @@ async function main() {
     syncEnvUniforms(clock.elapsedTime);
     land.update(camera);
     contact.update(camera, collectBodies);
+    birds.update(dt, camera);
     // model roots may stream LODs / textures per frame (HeroManager): userData.cmUpdate(camera)
     for (const r of modelRoots) (r.userData.cmUpdate as ((c: THREE.Camera) => void) | undefined)?.(camera);
     pipeline.update(dt, player.feet);

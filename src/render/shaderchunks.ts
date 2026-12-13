@@ -37,6 +37,22 @@ varying float vCmH;
 #endif
 uniform float uTime;
 uniform vec2 uWind;
+#if CM_KIND == 3
+// The crown's rigid lean (xz, m) at height above metres over the crown base, for a tree at o (world xz):
+// a gusting push downwind plus a slower sway, both heavier with wind. Shared by the 3D crowns (CM_PROJECT_VERTEX)
+// and the impostor cards (src/landscape/impostors.ts), which lean their crown as one, so the LOD switch can't pop.
+vec2 cmCrownLean( vec2 o, float above ) {
+  vec2 w = vec2( uWind.x, - uWind.y ); // env wind is (east, north) → three (x, z)
+  float ws = length( w );
+  vec2 dir = ws > 0.01 ? w / ws : vec2( 1.0, 0.0 );
+  float ph = dot( o, vec2( 0.131, 0.173 ) );
+  float str = min( ws / 10.0, 1.5 );
+  float gust = 0.55 + 0.45 * sin( uTime * 0.45 + ph * 0.3 ) * sin( uTime * 0.23 + ph );
+  float osc = sin( uTime * ( 1.1 + 0.35 * str ) + ph ) * 0.7 + sin( uTime * 2.7 + ph * 1.7 ) * 0.3;
+  float amp = ( 0.005 + 0.024 * str ) * above;
+  return dir * amp * ( 0.5 * gust * str + 0.5 * osc ) + vec2( - dir.y, dir.x ) * amp * 0.25 * sin( uTime * 1.9 + ph * 2.3 );
+}
+#endif
 #ifdef CM_PROC_FACADE
   attribute float bid;
   attribute float wallH;
@@ -74,20 +90,27 @@ vCmH = 0.0;
   cmO = modelMatrix * cmO;
   float cmRel = cmW.y - cmO.y;
   vCmH = cmRel / max( cmSy, 0.01 );
+#ifndef CM_NO_SWAY
   // metres above the bottom of the crown: the higher, the more it sways
   float cmAbove = max( cmRel + cmSy * 0.9, 0.0 );
-  vec2 cmWind = vec2( uWind.x, - uWind.y ); // env wind is (east, north) → three (x, z)
-  float cmWs = length( cmWind );
-  vec2 cmDir = cmWs > 0.01 ? cmWind / cmWs : vec2( 1.0, 0.0 );
-  float cmPhase = dot( cmO.xz, vec2( 0.131, 0.173 ) );
-  float cmStr = min( cmWs / 10.0, 1.5 );
-  float cmGust = 0.55 + 0.45 * sin( uTime * 0.45 + cmPhase * 0.3 ) * sin( uTime * 0.23 + cmPhase );
-  float cmOsc = sin( uTime * ( 1.1 + 0.35 * cmStr ) + cmPhase ) * 0.7 + sin( uTime * 2.7 + cmPhase * 1.7 ) * 0.3;
-  float cmAmp = ( 0.004 + 0.022 * cmStr ) * cmAbove;
-  cmW.xz += cmDir * cmAmp * ( 0.5 * cmGust * cmStr + 0.5 * cmOsc );
-  cmW.xz += vec2( - cmDir.y, cmDir.x ) * cmAmp * 0.25 * sin( uTime * 1.9 + cmPhase * 2.3 );
+  float cmStr = min( length( uWind ) / 10.0, 1.5 );
+  // how far out in the crown (0 at the core, 1 at the tips): the outer branches and the top move most
+  #ifdef USE_INSTANCING
+    vec3 cmSc = vec3( length( instanceMatrix[ 0 ].xyz ), cmSy, length( instanceMatrix[ 2 ].xyz ) );
+  #else
+    vec3 cmSc = vec3( 1.0 );
+  #endif
+  float cmTip = clamp( length( ( cmW.xyz - cmO.xyz ) / max( cmSc, vec3( 0.01 ) ) ) / 0.9, 0.0, 1.0 );
+  cmTip *= cmTip;
+  cmW.xz += cmCrownLean( cmO.xz, cmAbove ) * ( 0.75 + 0.5 * cmTip );
+  // branches: a slower wave travelling through the crown with the wind (spatial phase), outer branches only
+  float cmBr = sin( uTime * ( 1.7 + 0.5 * cmStr ) + dot( cmW.xz, vec2( 0.55, 0.42 ) ) + cmW.y * 0.3 );
+  vec2 cmWd = length( uWind ) > 0.01 ? normalize( vec2( uWind.x, - uWind.y ) ) : vec2( 1.0, 0.0 );
+  cmW.xz += cmWd * ( 0.02 + 0.06 * cmStr ) * cmTip * cmBr;
+  cmW.y += ( 0.01 + 0.03 * cmStr ) * cmTip * sin( uTime * 2.3 + dot( cmW.xz, vec2( 0.7, 0.9 ) ) );
   // leaf flutter (per vertex, tiny)
   cmW.xyz += vec3( 1.0, 0.4, 1.0 ) * ( 0.015 + 0.04 * cmStr ) * sin( uTime * 7.0 + dot( cmW.xyz, vec3( 1.7, 2.3, 1.1 ) ) ) * step( 0.0, cmRel + cmSy * 0.5 );
+#endif
 }
 #endif
 vCmW = cmW.xyz;

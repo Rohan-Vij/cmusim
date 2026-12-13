@@ -95,6 +95,7 @@ const VERT_BODY = /* glsl */ `{
 mat4 M=modelMatrix*instanceMatrix;vec3 C=M[3].xyz,A0=M[0].xyz,A1=M[1].xyz,A2=M[2].xyz,T=C-cameraPosition,w;
 float D=max(length(T),1e-3);vec3 d=T/D;
 if(aImp.z<.5){
+C.xz+=cmCrownLean(M[3].xz,.9*length(A1));T=C-cameraPosition;D=max(length(T),1e-3);d=T/D;
 float R=${CROWN_R}*max(length(A0),max(length(A1),length(A2)));
 vec3 u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);u-=d*dot(u,d);
 u=dot(u,u)>1e-6?normalize(u):vec3(0,1,0);
@@ -155,6 +156,8 @@ export function impostorMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=iNV;');
   };
   mat.customProgramCacheKey = () => 'cmusim-tree-impostor';
+  // the crown leans as one in VERT_BODY (cmCrownLean, as the 3D crowns at their centre); no per-vertex sway on the cards
+  mat.defines = { CM_NO_SWAY: '' };
   sharedMaterial = finalizeMaterial(mat, 'foliage');
   return sharedMaterial;
 }

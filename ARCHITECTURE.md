@@ -309,6 +309,12 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   each trunk. Eased to 0.65 on presets where GTAO also darkens those corners. `ContactBodies` gives the six moving
   bodies nearest the camera (the player, other players, buggies) a soft disc through `uGOcc` each frame, fading as
   they leave the ground; parked cars keep their own blob meshes (`src/parking`).
+- `src/landscape/birds.ts` (`installBirds`, from `src/main.ts` once the collider exists): a small flock (1-9) or a
+  single bird crossing high over the player every 25-70 s by day, and up to four groups of pigeons perched on flat
+  roof edges within ~130 m (footprint edges, the roof found by a ray down the collider) that take off when the camera
+  comes within 15 m, circle and settle again. Three InstancedMeshes (body, wings, perched) on the site objects' shared
+  'hard' material with instanceColor, so no program of their own; the wings are rigid instances flapped on the CPU
+  (matrices only, no allocation per frame). `userData.dynamic`, never cast.
 - `src/landscape/objects.ts`: about 75 low-poly site-object types (monuments, lights, street furniture, play and garden
   structures), instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),
