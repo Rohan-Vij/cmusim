@@ -70,6 +70,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Bramer House | way/27643509 | lidar (steps) | 17.0 | 17.0 |  | 4 |
 | Bruce Hall | way/154428334 | osm_levels | 35.2 | 45.0 | -9.8 | 1 |
 | Campus Design and Facility Development | way/545283494 | lidar (steps) | 15.7 | 15.7 |  | 3 |
+| Carnegie Institute Parking Garage | way/29094325 | lidar | 18.0 | 18.0 |  | 1 |
 | Carnegie Library of Pittsburgh - Main (Oakland) | way/31899524 | lidar (steps) | 27.7 | 27.7 |  | 2 |
 | Carnegie Mellon University | way/44157443 | lidar | 12.7 | 12.7 |  | 1 |
 | Carnegie Museum of Art | way/31899525 | lidar | 19.9 | 19.9 |  | 1 |
@@ -109,6 +110,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Crawford Hall | way/154400671 | lidar (steps) | 21.8 | 21.8 | -9.0 | 2 |
 | Crêpes Parisiennes | way/173057615 | lidar | 10.3 | 10.3 |  | 1 |
 | Cyert Hall | way/27574718 | lidar (steps) | 18.6 | 18.6 | -12.2 | 2 |
+| David Lawrence Hall | way/154279114 | lidar | 13.6 | 13.6 | -7.2 | 1 |
 | David Lawrence Hall | way/868912377 | lidar | 16.8 | 16.8 | -7.2 | 1 |
 | Delta Delta Delta & Alpha Chi Omega (Greek Quad) | way/27630031 | lidar | 11.2 | 11.2 |  | 1 |
 | Delta Tau Delta House | way/27591621 | osm_levels | 12.8 | 13.0 | -0.2 | 1 |
@@ -134,6 +136,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Heinz Memorial Chapel | way/30678681 | lidar (steps) | 49.6 | 49.6 |  | 2 |
 | Henderson House | way/27591488 | lidar | 13.9 | 13.9 |  | 1 |
 | Highmark Center | relation/22228892 | lidar (steps) | 21.5 | 21.5 |  | 2 |
+| Hillman Library | way/121060908 | lidar | 23.8 | 23.8 | -20.6 | 1 |
 | Hillman Library | way/837487505 | lidar | 29.0 | 29.0 | -16.2 | 1 |
 | Hillman Library | way/868912383 | lidar | 29.3 | 29.3 | -13.3 | 1 |
 | Holland Hall | way/154428332 | osm_levels | 32.0 | 37.5 | -5.5 | 1 |
@@ -802,8 +805,10 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **Bellefield Presbyterian Church bell tower**: way/104206036: OSM building:levels gives 12.8 m but lidar shows 33.6 m (Δ -20.8); using lidar (levels likely counted from the uphill entrance)
 - **Stephen Foster Memorial**: way/121051329: OSM building:levels gives 12.8 m but lidar shows 22.5 m (Δ -9.7); using lidar (levels likely counted from the uphill entrance)
 - **Hillman Library**: parts cover only 53% of outline
+- **Hillman Library**: 1 uncovered wing(s) of the outline kept as mass (3362 m2)
 - **Hillman Library**: way/837487505: OSM building:levels gives 12.8 m but lidar shows 29.0 m (Δ -16.2); using lidar (levels likely counted from the uphill entrance)
 - **Hillman Library**: way/868912383: OSM building:levels gives 16.0 m but lidar shows 29.3 m (Δ -13.3); using lidar (levels likely counted from the uphill entrance)
+- **Hillman Library**: way/121060908: OSM building:levels gives 3.2 m but lidar shows 23.8 m (Δ -20.6); using lidar (levels likely counted from the uphill entrance)
 - **Fairfax Apartments**: way/152567349: osm_levels 28.8 m vs lidar 35.3 m (Δ -6.5)
 - **Bellefield Hall**: way/154108395: OSM building:levels gives 12.8 m but lidar shows 20.2 m (Δ -7.4); using lidar (levels likely counted from the uphill entrance)
 - **Alumni Hall**: way/154203128: OSM building:levels gives 12.8 m but lidar shows 41.3 m (Δ -28.5); using lidar (levels likely counted from the uphill entrance)
@@ -817,7 +822,9 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **Log Cabin**: way/154258438: OSM building:levels gives 3.2 m but lidar shows 14.9 m (Δ -11.7); using lidar (levels likely counted from the uphill entrance)
 - **Wesley W. Posvar Hall**: way/154268802: osm_height 24.0 m vs lidar 30.4 m (Δ -6.4)
 - **David Lawrence Hall**: parts cover only 53% of outline
+- **David Lawrence Hall**: 1 uncovered wing(s) of the outline kept as mass (1181 m2)
 - **David Lawrence Hall**: way/868912377: OSM building:levels gives 9.6 m but lidar shows 16.8 m (Δ -7.2); using lidar (levels likely counted from the uphill entrance)
+- **David Lawrence Hall**: way/154279114: OSM building:levels gives 6.4 m but lidar shows 13.6 m (Δ -7.2); using lidar (levels likely counted from the uphill entrance)
 - **Mervis Hall**: way/154377423: osm_height 9.0 m vs lidar 18.6 m (Δ -9.6)
 - **Craig Hall**: way/154387896: OSM building:levels gives 16.0 m but lidar shows 23.3 m (Δ -7.3); using lidar (levels likely counted from the uphill entrance)
 - **Life Science Annex**: way/154400668: OSM building:levels gives 12.8 m but lidar shows 28.3 m (Δ -15.5); using lidar (levels likely counted from the uphill entrance)
@@ -942,6 +949,8 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - **way/1363617688**: way/1363617688: OSM building:levels gives 9.6 m but lidar shows 15.2 m (Δ -5.6); using lidar (levels likely counted from the uphill entrance)
 - **way/1364780168**: way/1364780168: osm_levels 9.6 m vs lidar 11.8 m (Δ -2.2)
 - **Pittsburgh Public Schools Administrative Building**: relation/2311531: OSM building:levels gives 16.0 m but lidar shows 23.5 m (Δ -7.5); using lidar (levels likely counted from the uphill entrance)
+- **Gates Center for Computer Science**: parts cover only 4% of outline
+- **Gates Center for Computer Science**: rest of the outline kept as mass
 - **Wean Hall**: parts cover only 6% of outline
 - **Wean Hall**: rest of the outline kept as mass
 - **Walking to the Sky**: standalone hero

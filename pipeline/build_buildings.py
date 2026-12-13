@@ -57,6 +57,14 @@ PITCHED_ROOF = "#6e5444"
 HEROES_DIR = ROOT / "data" / "heroes"
 
 
+# outline pieces without parts that are kept as mass where parts cover 50-90 % of the outline: opened by REST_OPEN m
+# (drops slivers between part and outline edges), at least REST_MIN_AREA m2
+REST_OPEN = 2.0
+# OSM parking=* values of a multi-storey car park
+PARKING_DECKS = {"multi-storey", "multistorey", "multi_storey", "multi-level"}
+REST_MIN_AREA = 60.0
+
+
 def load_overrides():
     if not OVERRIDES.exists():
         return {}
@@ -276,15 +284,28 @@ def main(out_dir=None):
 
     # ---- collect outlines and parts
     items = []  # dicts: key, tags, geom, is_part
+    decks = []  # multi-storey car parks mapped without a building tag
     for w in osm.ways.values():
         t = w.get("tags", {})
         is_part = "building:part" in t and t["building:part"] != "no"
         is_bld = "building" in t and t["building"] != "no"
         if not (is_part or is_bld):
+            if t.get("amenity") == "parking" and t.get("parking") in PARKING_DECKS and w["nodes"][0] == w["nodes"][-1]:
+                g = osm.way_polygon(w)
+                if g is not None:
+                    decks.append({"key": f"way/{w['id']}", "tags": {**t, "building": "parking"}, "geom": g, "is_part": False})
             continue
         g = osm.way_polygon(w)
         if g is not None:
             items.append({"key": f"way/{w['id']}", "tags": t, "geom": g, "is_part": is_part and not is_bld})
+    # a multi-storey car park (amenity=parking + parking=multi-storey) is a building even without a building tag (the
+    # Carnegie Institute garage), unless a building way already covers it
+    if decks:
+        bld_tree = shapely.STRtree([it["geom"] for it in items])
+        for d in decks:
+            over = sum(items[k]["geom"].intersection(d["geom"]).area for k in bld_tree.query(d["geom"]))
+            if over < 0.3 * d["geom"].area:
+                items.append(d)
     for r in osm.rels.values():
         t = r.get("tags", {})
         if t.get("type") != "multipolygon":
@@ -352,6 +373,17 @@ def main(out_dir=None):
                 if rest.area > 20.0:
                     renderables.append((okey, otags, rest, "outline"))
                     b["flags"].append("rest of the outline kept as mass")
+            elif covered.area < 0.9 * ogeom.area:
+                # most of it has parts, but a whole wing has none (David Lawrence Hall's rectangular block beside its
+                # round part): keep the wing-sized pieces of the rest (slivers between misaligned part and outline
+                # edges are opened away)
+                rest = ogeom.difference(covered.buffer(0.05)).buffer(-REST_OPEN, join_style="mitre").buffer(
+                    REST_OPEN, join_style="mitre").intersection(ogeom)
+                wings = [g for g in polygons_of(rest) if g.area >= REST_MIN_AREA]
+                if wings:
+                    renderables.append((okey, otags, unary_union(wings), "outline"))
+                    b["flags"].append(f"{len(wings)} uncovered wing(s) of the outline kept as mass "
+                                      f"({sum(g.area for g in wings):.0f} m2)")
         else:
             renderables = [(okey, otags, ogeom, "outline")]
 

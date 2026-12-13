@@ -103,8 +103,63 @@ def at_grade(t):
         and t.get("indoor") not in ("yes", "corridor", "room")
 
 
+# road widths for the deck footprints of OSM bridges (bridge_decks); a road deck carries its sidewalks / cycle track
+# beyond the carriageway, up to DECK_WALKS m each side
+ROAD_WIDTH = {"motorway": 14.0, "trunk": 13.0, "primary": 12.0, "secondary": 10.5, "tertiary": 9.0, "residential": 8.5,
+              "unclassified": 7.0, "service": 5.0, "living_street": 6.0}
+DECK_WALKS = 6.0
+DECK_ALONG = 30.0      # degrees: a walk within this of a deck's direction, inside its footprint, runs on the deck
+
+
+def bridge_decks(osm):
+    """Footprints of the OSM bridges: [(centreline, polygon)]. A walk mapped as its own way along a bridge without a
+    bridge tag of its own (a cycle track or sidewalk drawn beside the road) lies on the deck, not on the valley floor."""
+    out = []
+    for w in osm.ways.values():
+        t = w.get("tags", {})
+        hw = t.get("highway")
+        if t.get("bridge") in (None, "no") or not hw:
+            continue
+        line = osm.way_line(w)
+        if line is None or line.length < 5:
+            continue
+        width = parse_length(t.get("width"))
+        if hw in ROAD_WIDTH:
+            half = max(width or 0, ROAD_WIDTH[hw]) / 2 + DECK_WALKS
+        else:
+            half = (width or WIDTH.get(hw, 2.5)) / 2 + 1.0
+        out.append((line, line.buffer(half, cap_style="flat")))
+    return out
+
+
+def off_decks(line, decks, tree):
+    """`line` without the stretches that run along a bridge deck (inside its footprint, within DECK_ALONG degrees of
+    its direction, over 3 m long): [LineString]. Walks crossing under a bridge keep their full length."""
+    cut = []
+    for k in tree.query(line):
+        dl, dp = decks[k]
+        inter = line.intersection(dp)
+        for piece in getattr(inter, "geoms", [inter]):
+            if piece.geom_type != "LineString" or piece.length < 3:
+                continue
+            a, b = piece.coords[0], piece.coords[-1]
+            s = dl.project(Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+            p0, p1 = dl.interpolate(max(s - 2, 0)), dl.interpolate(min(s + 2, dl.length))
+            ang = abs(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]) - math.atan2(p1.y - p0.y, p1.x - p0.x))) % 180
+            if min(ang, 180 - ang) <= DECK_ALONG:
+                cut.append(dp)
+                break
+    if not cut:
+        return [line]
+    rest = line.difference(shapely.union_all(cut))
+    return [g for g in getattr(rest, "geoms", [rest]) if g.geom_type == "LineString" and g.length >= 0.3]
+
+
 def osm_walks(osm, table):
-    """The OSM walks with the corrections applied, plus the added ones: [Walk]."""
+    """The OSM walks with the corrections applied, plus the added ones: [Walk]. Stretches that run along a bridge deck
+    (bridge_decks) are dropped: the deck carries them (pipeline/build_bridges.py)."""
+    decks = bridge_decks(osm)
+    deck_tree = shapely.STRtree([p for _, p in decks]) if decks else None
     out = []
     for w in osm.ways.values():
         t = w.get("tags", {})
@@ -128,7 +183,8 @@ def osm_walks(osm, table):
         if cls == "path" and t.get("footway") in ("sidewalk", "crossing"):
             cls = "sidewalk"
         width = float(fix.get("width") or parse_length(t.get("width")) or WIDTH[hw])
-        out.append(Walk(w["id"], line, width, cls, kind, crossing))
+        for part in (off_decks(line, decks, deck_tree) if deck_tree is not None and not fix.get("path") else [line]):
+            out.append(Walk(w["id"], part, width, cls, kind, crossing))
     for a in table["add"]:
         kind = a.get("kind", "path")
         cls = "steps" if kind == "steps" else SURFACES[a.get("surface", "concrete")]
