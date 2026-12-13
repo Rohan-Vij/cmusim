@@ -141,6 +141,7 @@ uniform vec3 uSunColor;
   uniform float uArchGround;               // world y of the lowest ground under the building
   uniform float uArchFloorH;               // floor-to-floor height (m) for lit-interior rhythm
   uniform vec3 uArchWarm;                  // fixture colour (linear)
+  uniform float uArchLitShare;             // share of punched-window rooms lit at night (0..1)
 #endif
 #ifdef CM_PROC_FACADE
   flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
@@ -554,7 +555,7 @@ const CM_ARCH_GLASS = /* glsl */ `
     float fl = floor( archFz ), fy = fract( archFz );
     vec2 room = floor( vCmW.xz / 3.2 );
     float h = cmHash13( vec3( room, fl ) );
-    float on = step( 0.55, h );
+    float on = step( 1.0 - uArchLitShare, h );
     vec3 col = mix( vec3( 1.0, 0.76, 0.5 ), vec3( 0.82, 0.9, 1.0 ), step( 0.86, cmHash13( vec3( room + 7.0, fl ) ) ) );
     float ceiling = smoothstep( 0.78, 0.88, fy ) * ( 1.0 - smoothstep( 0.9, 0.96, fy ) );
     float body = 0.5 + 0.5 * smoothstep( 0.1, 0.85, fy );

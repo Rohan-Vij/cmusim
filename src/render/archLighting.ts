@@ -15,7 +15,7 @@ import type { Terrain } from '../terrain';
  * Everything fades in with env.night (uNight) — no cost by day beyond one branch.
  * Per-building options come from data/overrides.json → building.lighting, or from hero-kit's
  * data/heroes/<slug>.json → building.hero.lighting (optional; the latter wins):
- *   { floorHeight?: m, spacing?: m, warm?: "#ffc58a", intensity?: n, off?: bool }
+ *   { floorHeight?: m, spacing?: m, warm?: "#ffc58a", intensity?: n, litShare?: 0..1 (rooms lit, default 0.45), off?: bool }
  * Hero roots managed by HeroManager get the lighting through a mesh hook, so LOD0 levels that stream
  * in later are lit too; shared library materials are replaced by per-hero instances (same program).
  * Glass classification uses the baked `archOpen` (from the glb's _GLASSID) when present; otherwise it
@@ -29,7 +29,7 @@ const POOL_EVERY = 3;        // every n-th fixture also feeds the real point-lig
 /** glazing with no lit room behind it: opaque spandrel panels, glass guard rails, structural fins */
 const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
 
-interface LightingOptions { floorHeight?: number; spacing?: number; warm?: string; intensity?: number; off?: boolean }
+interface LightingOptions { floorHeight?: number; spacing?: number; warm?: string; intensity?: number; litShare?: number; off?: boolean }
 
 export function lightHeroBuilding(root: THREE.Object3D, building: Building, terrain: Terrain): THREE.Object3D | null {
   const b = building as Building & { lighting?: LightingOptions; hero?: { lighting?: LightingOptions } };
@@ -70,6 +70,7 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
     uArchGround: { value: ground },
     uArchFloorH: { value: opt.floorHeight ?? 4.5 },
     uArchWarm: { value: new THREE.Color(opt.warm ?? '#ffc58a') },
+    uArchLitShare: { value: Math.min(1, Math.max(0, opt.litShare ?? 0.45)) },
   };
 
   // one lit material per (source material, open-glass flag); library materials get per-hero instances

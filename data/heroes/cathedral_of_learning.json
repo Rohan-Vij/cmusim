@@ -6,7 +6,8 @@
   "hideProcedural": [],
   "cmu": false,
   "lighting": {
-    "floorHeight": 3.62
+    "floorHeight": 3.62,
+    "litShare": 1
   },
   "viewpoints": [
     {
