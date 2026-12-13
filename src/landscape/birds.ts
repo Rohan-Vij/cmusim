@@ -9,7 +9,8 @@ import { objectMaterials } from './objects';
  *
  * Drawing: three InstancedMeshes (`birds:body`, `birds:wings`, `birds:perched`; at most FLY_MAX / 2 x FLY_MAX /
  * PERCH_MAX instances of a dozen triangles) on the site objects' shared 'hard' material (`objectMaterials().hard`)
- * with instanceColor and receiveShadow like every object mesh, so they reuse that program variant and add none.
+ * with instanceColor, receiveShadow and position / color / normal attributes like every object mesh, so they reuse
+ * that program variant and add none.
  * Wings are rigid instances hinged at the shoulder: each frame the CPU writes body x hinge x flap-rotation matrices
  * (the left wing mirrored; the wing is double-faced), with spells of gliding. No allocation per frame; the meshes
  * are `userData.dynamic` (C5), never cast, are not frustum-culled (their instances span the sky) and draw nothing
@@ -44,6 +45,9 @@ function geometry(tris: [Tri, number][], doubleSided = false): THREE.BufferGeome
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  // position + color + normal, exactly like the object meshes' geometry (objects.ts Kit.build): three keys its
+  // program variants on the normal attribute being there (vertexNormals / flat shading)
+  g.computeVertexNormals();
   g.computeBoundingSphere();
   return g;
 }
