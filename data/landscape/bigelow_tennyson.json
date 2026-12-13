@@ -2251,6 +2251,18 @@
     ],
     "parking": "south",
     "note": "DEM gutters -6.5 / +5 m from OSM; parking on the hotel / Crawford (SE) kerb"
+   },
+   {
+    "name": "Fifth Avenue",
+    "near": [
+     -784.15,
+     -61.0
+    ],
+    "radius": 2,
+    "lanes_forward": 3,
+    "lanes_backward": 1,
+    "centre": "double",
+    "note": "the short piece of Fifth through the Bigelow junction (way 1548313198) between posvar_wpu's and cathedral_heinz's contraflow overrides"
    }
   ],
   "suppress": [],

@@ -26,7 +26,7 @@
   "Street View: Fifth Ave at Lytton (Oct 2024), S Bellefield Ave (Dec 2024), Forbes Ave at SFM / Schenley Dr / Bellefield (Sep 2026), Bigelow at Forbes (Nov 2024), Bigelow mid-block photosphere (Aug 2018)",
   "Photospheres: Heinz Chapel west porch and lawn walks (Mass Interact, Dec 2018)"
  ],
- "notes": "Entrances first: Cathedral Fifth portal on its drive (concrete drive on the tower axis, granite apron), Forbes portal forecourt + SFM north porch terrace, Bigelow stair feet with landings and walks to the Bigelow sidewalk, hedge in front of the terrace wall, east doorway apron on the 4.5 m east walk; Heinz west flagstone forecourt with the begonia/shrub island bed and lamps (2018 photosphere), north accessible walk from S Bellefield to the sacristy landing; SFM Forbes apron, beds, sign, lamp; Bellefield Hall lamps/sign/bike rack per hand-off; Alumni Hall central stair. Uncertain: the Cathedral east doorway (hero inference), Bigelow sidewalk paving width (7 m assumed: 1.2 m red kerb band + herringbone), lawn walk materials (concrete assumed from the photospheres), the Heinz parterre bed layout (OSM paths + Google 3D, no ground view), Forbes Ave carries an eastbound contraflow bike lane along the north kerb (yellow buffer + flex posts, Street View Sep 2026) that the OSM street model does not have - not drawn here, left for the street owner. Allee trees along the two diagonal walks come from OSM natural=tree nodes the leaf-off lidar missed.",
+ "notes": "Entrances first: Cathedral Fifth portal on its drive (concrete drive on the tower axis, granite apron), Forbes portal forecourt + SFM north porch terrace, Bigelow stair feet with landings and walks to the Bigelow sidewalk, hedge in front of the terrace wall, east doorway apron on the 4.5 m east walk; Heinz west flagstone forecourt with the begonia/shrub island bed and lamps (2018 photosphere), north accessible walk from S Bellefield to the sacristy landing; SFM Forbes apron, beds, sign, lamp; Bellefield Hall lamps/sign/bike rack per hand-off; Alumni Hall central stair. Uncertain: the Cathedral east doorway (hero inference), Bigelow sidewalk paving width (7 m assumed: 1.2 m red kerb band + herringbone), lawn walk materials (concrete assumed from the photospheres), the Heinz parterre bed layout (OSM paths + Google 3D, no ground view), Forbes Ave carries an eastbound contraflow bike lane along the north kerb (yellow buffer + flex posts, Street View Sep 2026) that the OSM street model does not have - not drawn here, left for the street owner. Allee trees along the two diagonal walks come from OSM natural=tree nodes the leaf-off lidar missed. Cleanup: Fifth Ave way 625479007 (Bigelow to Bellefield) gets the contraflow bus lane (3 westbound + 1 eastbound, double yellow).",
  "surfaces": [
   {
    "id": "fifth_se_sidewalk",
@@ -6795,6 +6795,22 @@
     "r": 1.2,
     "kind": "deciduous",
     "note": "replaces t4996, whose lidar trunk fell 0.4 m inside the William Pitt Union SE entrance projection: the 382 multi-return returns outside the model there centre at (-755.6, -180.9), HAG 4-7 (p95 7.3)"
+   }
+  ]
+ },
+ "streets": {
+  "roads": [
+   {
+    "name": "Fifth Avenue",
+    "near": [
+     -700.0,
+     17.72
+    ],
+    "radius": 3,
+    "lanes_forward": 3,
+    "lanes_backward": 1,
+    "centre": "double",
+    "note": "Fifth Ave Bigelow to Bellefield: 3 westbound lanes + the outbound (eastbound) contraflow bus lane along the south kerb behind a double yellow line, continuing posvar_wpu's west of Bigelow (Street View Oct/Nov 2024 at 4239 and 4325 Fifth Ave: double yellow by the SE kerb, buses outbound in it) (way 625479007)"
    }
   ]
  }
