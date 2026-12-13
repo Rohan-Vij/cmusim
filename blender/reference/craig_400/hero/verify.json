@@ -1,0 +1,170 @@
+{
+ "cells_compared": 203,
+ "roof_residual_median_abs": 0.03,
+ "roof_residual_p95_abs": 0.46,
+ "roof_bias_median": -0.03,
+ "iou_lidar": 0.572,
+ "iou_osm": 0.9193,
+ "iou_lidar_tolerant": 0.6685,
+ "cells_lidar_only_beyond_1m": 237,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -325.0,
+   13.0
+  ],
+  [
+   -312.0,
+   6.0
+  ],
+  [
+   -310.0,
+   24.0
+  ],
+  [
+   -307.0,
+   4.0
+  ],
+  [
+   -305.0,
+   23.0
+  ],
+  [
+   -302.0,
+   5.0
+  ],
+  [
+   -300.0,
+   8.0
+  ],
+  [
+   -297.0,
+   6.0
+  ],
+  [
+   -295.0,
+   26.0
+  ],
+  [
+   -291.0,
+   5.0
+  ],
+  [
+   -287.0,
+   6.0
+  ],
+  [
+   -282.0,
+   17.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 12.1,
+ "dsm_max_in_footprint": 14.0,
+ "worst_cells": [
+  [
+   -299.0,
+   14.0,
+   10.87,
+   11.9
+  ],
+  [
+   -315.0,
+   12.0,
+   10.87,
+   11.84
+  ],
+  [
+   -314.0,
+   13.0,
+   10.87,
+   11.49
+  ],
+  [
+   -312.0,
+   11.0,
+   10.87,
+   11.49
+  ],
+  [
+   -315.0,
+   13.0,
+   10.87,
+   11.49
+  ],
+  [
+   -299.0,
+   13.0,
+   10.87,
+   11.46
+  ],
+  [
+   -311.0,
+   11.0,
+   10.87,
+   11.44
+  ],
+  [
+   -312.0,
+   12.0,
+   10.87,
+   11.42
+  ],
+  [
+   -287.0,
+   20.0,
+   10.87,
+   11.39
+  ],
+  [
+   -311.0,
+   12.0,
+   10.87,
+   11.38
+  ],
+  [
+   -307.0,
+   13.0,
+   10.87,
+   11.33
+  ],
+  [
+   -289.0,
+   20.0,
+   10.87,
+   11.31
+  ],
+  [
+   -299.0,
+   16.0,
+   10.87,
+   11.3
+  ],
+  [
+   -298.0,
+   16.0,
+   10.87,
+   11.29
+  ],
+  [
+   -307.0,
+   11.0,
+   10.87,
+   11.29
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_400\\ref.json",
+ "iou_waiver": "All 237 lidar-only cells lie outside the building: the attached south neighbour way/324870286 (party wall, 124 cells), Filmore St street-tree crowns over the north parapet, a tall vehicle at the S Craig curb and sign plates on the Filmore curb; masked IoU within 1 m of the model is 1.0",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6685 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_400",
+ "command": "verify"
+}

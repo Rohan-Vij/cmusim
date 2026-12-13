@@ -5492,6 +5492,16 @@
     "id": "t786",
     "r": 2.0,
     "note": "hero clash with craig_201: crown-deep, the 3.2 m crown ran 1.2 m into the Henry St hall-door hood and fire escape (nearest solid 2.1 m from the trunk, at 2-6 m). A real street tree on the Henry St sidewalk W of the hall door (lidar, and visible from the Craig/Henry corner), so it is kept with a smaller crown (drawn 2.24 m, within the 0.5 m tolerance) rather than removed"
+   },
+   {
+    "id": "t568",
+    "r": 1.6,
+    "note": "hero clash with craig_400: crown-deep, the 3.4 m crown ran 1.3 m into the BAO corner porch canopy and east wall (nearest solid 2.0 m from the trunk, at 1-4 m). A real small street tree on the S Craig sidewalk by the BAO box sign (lidar, Street View), so it is kept with a smaller crown rather than removed"
+   },
+   {
+    "id": "t2225",
+    "r": 1.8,
+    "note": "hero clash with craig_400: crown-deep, the 3.5 m crown ran 1.4 m into the BAO north parapet (nearest solid 2.0 m from the trunk, at 2-5 m). A real Filmore St street tree on the sidewalk N of the building (lidar; blender/reference/craig_400/NOTES.md), so it is kept with a smaller crown rather than removed"
    }
   ],
   "add": [

@@ -1,0 +1,106 @@
+{
+ "slug": "craig_400",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\craig_400.blend",
+ "collection": "CRAIG_400",
+ "children": [
+  "CRAIG_400_MASSING",
+  "CRAIG_400_FACADE_E",
+  "CRAIG_400_TRIM_DETAIL",
+  "CRAIG_400_SIGN_DETAIL",
+  "CRAIG_400_RAIL_DETAIL",
+  "CRAIG_400_FACADE_N",
+  "CRAIG_400_FACADE_W",
+  "CRAIG_400_ROOFS"
+ ],
+ "objects": 42,
+ "meshObjects": 42,
+ "triangles": 1678,
+ "materials": 13,
+ "materialNames": [
+  "MAT_AwningRed",
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_DoorGreen",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintWhite",
+  "MAT_RoofMembraneLight",
+  "MAT_SplitFaceBlock",
+  "MAT_StonePanelGrey",
+  "MAT_WoodDarkBrown",
+  "MAT_WoodRedBrown"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_3",
+  "SIGN_4",
+  "SIGN_5",
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_CRAIG_400": {
+   "name": "SHADOW_CRAIG_400",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 16,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 248,
+   "usedObjects": 16,
+   "boxedObjects": 0,
+   "tris": 248,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_400": {
+   "name": "COLLIDER_CRAIG_400",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 42,
+   "usedObjects": 42,
+   "boxedObjects": 0,
+   "parts": 156,
+   "reliefParts": 75,
+   "droppedFaces": 179,
+   "trisAfterRelief": 1271,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1271,
+   "tris": 1271,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 1678,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "CRAIG_400_MASSING",
+   "ok": true
+  },
+  "SHADOW_CRAIG_400": {
+   "value": 248,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_CRAIG_400": {
+   "value": 1271,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

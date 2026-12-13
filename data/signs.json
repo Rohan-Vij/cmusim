@@ -255,6 +255,10 @@
     },
     "st_paul_cathedral_rectory": {
       "SIGN_2": { "style": { "font": "serif", "colour": "#f1e8d2", "background": "#5e4129", "align": "center" }, "source": "St. Paul Cathedral / Rectory / Entrance: free-standing brown arched board on two posts by the porch (blender/reference/st_paul_cathedral_rectory/NOTES.md); cream letters assumed" }
+    },
+    "craig_400": {
+      "SIGN_1": { "text": "芋见 BAO", "style": { "font": "sans-bold", "colour": "#5a2a3c", "background": "none", "align": "center" }, "source": "Street View Sep 2026, NE corner of S Craig / Filmore: dark plum letters on the white box sign" },
+      "SIGN_2": { "text": "HANDMADE HEALTHY FOOD\n^4126877777", "style": { "font": "sans", "colour": "#4a3a40", "background": "none", "align": "center" }, "source": "Street View Sep 2026: the white band under the box sign; the phone matches the OSM tag" }
     }
   }
 }

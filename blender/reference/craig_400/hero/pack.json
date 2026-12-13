@@ -1,0 +1,111 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_400.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_400.glb",
+ "inputKb": 241.1,
+ "kb": 86.6,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 1622,
+ "materials": 13,
+ "materialNames": [
+  "MAT_AwningRed",
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_DoorGreen",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintWhite",
+  "MAT_RoofMembraneLight",
+  "MAT_SplitFaceBlock",
+  "MAT_StonePanelGrey",
+  "MAT_WoodDarkBrown",
+  "MAT_WoodRedBrown"
+ ],
+ "input_": {
+  "nodes": 37,
+  "meshes": 37,
+  "primitives": 62,
+  "tris": 1622,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_400": {
+   "role": "collider",
+   "tris": 1271,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_400": {
+   "role": "shadow",
+   "tris": 248,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "芋见 BAO"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "HANDMADE HEALTHY FOOD\n^4126877777"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 12,
+   "text": "Dim Sum"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "BoBa Tea"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "Taiwanese Dishes"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 30
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1622,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1622,
+   "was": 1622,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_400",
+   "value": 248,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_400",
+   "value": 1271,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

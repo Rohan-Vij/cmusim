@@ -1,0 +1,48 @@
+{
+  "slug": "craig_400",
+  "osm": "way/121054817",
+  "name": "400 South Craig Street",
+  "model": "models/craig_400.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-front",
+      "x": -271.5,
+      "y": 12.5,
+      "heading": 285,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "corner-porch",
+      "x": -280.5,
+      "y": 29.5,
+      "heading": 218,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "filmore-north",
+      "x": -300.5,
+      "y": 32.0,
+      "heading": 185,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6685,
+    "roofMedian": 0.03,
+    "tris": 1622,
+    "calls": 13,
+    "kb": 86.6,
+    "iouWaiver": "All 237 lidar-only cells lie outside the building: the attached south neighbour way/324870286 (party wall, 124 cells), Filmore St street-tree crowns over the north parapet, a tall vehicle at the S Craig curb and sign plates on the Filmore curb; masked IoU within 1 m of the model is 1.0"
+  },
+  "sources": [
+    "https://www.cmu.edu/assets/pdfs/cmu-master-building-list-2019.pdf",
+    "https://www.toasttab.com/bao-cmu/v3/"
+  ],
+  "note": "Private one-storey brick restaurant block on the SW corner of S Craig St and Filmore St (BAO, Taiwanese; OSM name 'BAO (CMU)' is the restaurant branch name). Not a CMU building: it is not on CMU's 2019 master building list. Corner porch with four steps up from S Craig to a landing at the entry door; side door on Filmore; back doors on the parking lot. South wall is a party wall with the procedural neighbour way/324870286 (not hidden)."
+}
