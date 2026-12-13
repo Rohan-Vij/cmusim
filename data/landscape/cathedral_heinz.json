@@ -26,7 +26,7 @@
   "Street View: Fifth Ave at Lytton (Oct 2024), S Bellefield Ave (Dec 2024), Forbes Ave at SFM / Schenley Dr / Bellefield (Sep 2026), Bigelow at Forbes (Nov 2024), Bigelow mid-block photosphere (Aug 2018)",
   "Photospheres: Heinz Chapel west porch and lawn walks (Mass Interact, Dec 2018)"
  ],
- "notes": "Entrances first: Cathedral Fifth portal on its drive (concrete drive on the tower axis, granite apron), Forbes portal forecourt + SFM north porch terrace, Bigelow stair feet with landings and walks to the Bigelow sidewalk, hedge in front of the terrace wall, east doorway apron on the 4.5 m east walk; Heinz west flagstone forecourt with the begonia/shrub island bed and lamps (2018 photosphere), north accessible walk from S Bellefield to the sacristy landing; SFM Forbes apron, beds, sign, lamp; Bellefield Hall lamps/sign/bike rack per hand-off; Alumni Hall central stair. Uncertain: the Cathedral east doorway (hero inference), Bigelow sidewalk paving width (7 m assumed: 1.2 m red kerb band + herringbone), lawn walk materials (concrete assumed from the photospheres), the Heinz parterre bed layout (OSM paths + Google 3D, no ground view), Forbes Ave carries an eastbound contraflow bike lane along the north kerb (yellow buffer + flex posts, Street View Sep 2026) that the OSM street model does not have - not drawn here, left for the street owner. Allee trees along the two diagonal walks come from OSM natural=tree nodes the leaf-off lidar missed. Cleanup: Fifth Ave way 625479007 (Bigelow to Bellefield) gets the contraflow bus lane (3 westbound + 1 eastbound, double yellow).",
+ "notes": "Entrances first: Cathedral Fifth portal on its drive (concrete drive on the tower axis, granite apron), Forbes portal forecourt + SFM north porch terrace, Bigelow stair feet with landings and walks to the Bigelow sidewalk, hedge in front of the terrace wall, east doorway apron on the 4.5 m east walk; Heinz west flagstone forecourt with the begonia/shrub island bed and lamps (2018 photosphere), north accessible walk from S Bellefield to the sacristy landing; SFM Forbes apron, beds, sign, lamp; Bellefield Hall lamps/sign/bike rack per hand-off; Alumni Hall central stair. Uncertain: the Cathedral east doorway (hero inference), Bigelow sidewalk paving width (7 m assumed: 1.2 m red kerb band + herringbone), lawn walk materials (concrete assumed from the photospheres), the Heinz parterre bed layout (OSM paths + Google 3D, no ground view), Forbes Ave carries an eastbound contraflow bike lane along the north kerb (yellow buffer + flex posts, Street View Sep 2026) that the OSM street model does not have - not drawn here, left for the street owner. Allee trees along the two diagonal walks come from OSM natural=tree nodes the leaf-off lidar missed. Cleanup: Fifth Ave way 625479007 (Bigelow to Bellefield) gets the contraflow bus lane (3 westbound + 1 eastbound, double yellow). Cleanup: the WPU Bigelow porch plaza (william_pitt_union hand-off) is drawn here: flower beds either side of the steps, a stone-sett apron, the striped paver walk to the Bigelow crossing with planter seat walls near the sidewalk, two lanterns (widths and band order from one Street View and the 3D top-down).",
  "surfaces": [
   {
    "id": "fifth_se_sidewalk",
@@ -4588,6 +4588,754 @@
     1.5
    ],
    "note": "pitt_alumni_hall hand-off: the walk from the Tennyson Ave stair foot (-680.84, 81.45, grade 9.08) down to the Tennyson sidewalk (8.4), on the stair axis"
+  },
+  {
+   "id": "wpu_bigelow_bed_s",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -754.09,
+     -151.41
+    ],
+    [
+     -758.17,
+     -147.15
+    ],
+    [
+     -756.36,
+     -145.42
+    ],
+    [
+     -754.01,
+     -147.88
+    ]
+   ],
+   "density": 3,
+   "seed": 11,
+   "note": "william_pitt_union hand-off: flower bed beside the Bigelow porch steps"
+  },
+  {
+   "id": "wpu_bigelow_bed_n",
+   "type": "flower_bed",
+   "polygon": [
+    [
+     -763.43,
+     -141.65
+    ],
+    [
+     -767.51,
+     -137.39
+    ],
+    [
+     -763.97,
+     -137.46
+    ],
+    [
+     -761.62,
+     -139.92
+    ]
+   ],
+   "density": 3,
+   "seed": 12
+  },
+  {
+   "id": "wpu_bigelow_setts",
+   "type": "granite",
+   "pattern": "flagstone",
+   "colour": "#8d8a84",
+   "polygon": [
+    [
+     -758.17,
+     -147.15
+    ],
+    [
+     -763.43,
+     -141.65
+    ],
+    [
+     -761.62,
+     -139.92
+    ],
+    [
+     -763.97,
+     -137.46
+    ],
+    [
+     -757.65,
+     -136.4
+    ],
+    [
+     -755.43,
+     -135.1
+    ],
+    [
+     -751.28,
+     -139.44
+    ],
+    [
+     -752.67,
+     -141.61
+    ],
+    [
+     -754.01,
+     -147.88
+    ],
+    [
+     -756.36,
+     -145.42
+    ]
+   ],
+   "note": "william_pitt_union hand-off: grey stone setts fanning out from the Bigelow porch steps (Google 3D top-down)"
+  },
+  {
+   "id": "wpu_bigelow_walk_0",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -751.28,
+     -139.44
+    ],
+    [
+     -750.41,
+     -138.61
+    ],
+    [
+     -754.56,
+     -134.27
+    ],
+    [
+     -755.43,
+     -135.1
+    ]
+   ],
+   "angle": 43.7,
+   "note": "william_pitt_union hand-off: the striped brick / blue-grey / buff paver walk from the porch to the Bigelow crossing (Street View 4480 Bigelow Blvd, Sep 2022)"
+  },
+  {
+   "id": "wpu_bigelow_walk_1",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -750.41,
+     -138.61
+    ],
+    [
+     -749.98,
+     -138.2
+    ],
+    [
+     -754.13,
+     -133.86
+    ],
+    [
+     -754.56,
+     -134.27
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_2",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -749.98,
+     -138.2
+    ],
+    [
+     -749.54,
+     -137.78
+    ],
+    [
+     -753.69,
+     -133.44
+    ],
+    [
+     -754.13,
+     -133.86
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_3",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -749.54,
+     -137.78
+    ],
+    [
+     -748.67,
+     -136.95
+    ],
+    [
+     -752.83,
+     -132.61
+    ],
+    [
+     -753.69,
+     -133.44
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_walk_4",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -748.67,
+     -136.95
+    ],
+    [
+     -748.24,
+     -136.54
+    ],
+    [
+     -752.39,
+     -132.2
+    ],
+    [
+     -752.83,
+     -132.61
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_5",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -748.24,
+     -136.54
+    ],
+    [
+     -747.81,
+     -136.12
+    ],
+    [
+     -751.96,
+     -131.78
+    ],
+    [
+     -752.39,
+     -132.2
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_6",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -747.81,
+     -136.12
+    ],
+    [
+     -746.94,
+     -135.29
+    ],
+    [
+     -751.09,
+     -130.95
+    ],
+    [
+     -751.96,
+     -131.78
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_walk_7",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -746.94,
+     -135.29
+    ],
+    [
+     -746.51,
+     -134.87
+    ],
+    [
+     -750.66,
+     -130.54
+    ],
+    [
+     -751.09,
+     -130.95
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_8",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -746.51,
+     -134.87
+    ],
+    [
+     -746.07,
+     -134.46
+    ],
+    [
+     -750.22,
+     -130.12
+    ],
+    [
+     -750.66,
+     -130.54
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_9",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -746.07,
+     -134.46
+    ],
+    [
+     -745.2,
+     -133.63
+    ],
+    [
+     -749.36,
+     -129.29
+    ],
+    [
+     -750.22,
+     -130.12
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_walk_10",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -745.2,
+     -133.63
+    ],
+    [
+     -744.77,
+     -133.21
+    ],
+    [
+     -748.92,
+     -128.88
+    ],
+    [
+     -749.36,
+     -129.29
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_11",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -744.77,
+     -133.21
+    ],
+    [
+     -744.34,
+     -132.8
+    ],
+    [
+     -748.49,
+     -128.46
+    ],
+    [
+     -748.92,
+     -128.88
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_12",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -744.34,
+     -132.8
+    ],
+    [
+     -743.47,
+     -131.97
+    ],
+    [
+     -747.62,
+     -127.63
+    ],
+    [
+     -748.49,
+     -128.46
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_walk_13",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -743.47,
+     -131.97
+    ],
+    [
+     -743.03,
+     -131.55
+    ],
+    [
+     -747.19,
+     -127.21
+    ],
+    [
+     -747.62,
+     -127.63
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_14",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -743.03,
+     -131.55
+    ],
+    [
+     -742.6,
+     -131.14
+    ],
+    [
+     -746.75,
+     -126.8
+    ],
+    [
+     -747.19,
+     -127.21
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_15",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -742.6,
+     -131.14
+    ],
+    [
+     -741.73,
+     -130.31
+    ],
+    [
+     -745.89,
+     -125.97
+    ],
+    [
+     -746.75,
+     -126.8
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_walk_16",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -741.73,
+     -130.31
+    ],
+    [
+     -741.3,
+     -129.89
+    ],
+    [
+     -745.45,
+     -125.55
+    ],
+    [
+     -745.89,
+     -125.97
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_17",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -741.3,
+     -129.89
+    ],
+    [
+     -740.87,
+     -129.48
+    ],
+    [
+     -745.02,
+     -125.14
+    ],
+    [
+     -745.45,
+     -125.55
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_18",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -740.87,
+     -129.48
+    ],
+    [
+     -740.0,
+     -128.65
+    ],
+    [
+     -744.15,
+     -124.31
+    ],
+    [
+     -745.02,
+     -125.14
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_walk_19",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -740.0,
+     -128.65
+    ],
+    [
+     -739.56,
+     -128.23
+    ],
+    [
+     -743.72,
+     -123.89
+    ],
+    [
+     -744.15,
+     -124.31
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_20",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -739.56,
+     -128.23
+    ],
+    [
+     -739.13,
+     -127.82
+    ],
+    [
+     -743.28,
+     -123.48
+    ],
+    [
+     -743.72,
+     -123.89
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_21",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -739.13,
+     -127.82
+    ],
+    [
+     -738.26,
+     -126.99
+    ],
+    [
+     -742.42,
+     -122.65
+    ],
+    [
+     -743.28,
+     -123.48
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_walk_22",
+   "type": "pavers_dark",
+   "polygon": [
+    [
+     -738.26,
+     -126.99
+    ],
+    [
+     -737.83,
+     -126.57
+    ],
+    [
+     -741.98,
+     -122.23
+    ],
+    [
+     -742.42,
+     -122.65
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#66707c"
+  },
+  {
+   "id": "wpu_bigelow_walk_23",
+   "type": "pavers_light",
+   "polygon": [
+    [
+     -737.83,
+     -126.57
+    ],
+    [
+     -737.4,
+     -126.16
+    ],
+    [
+     -741.55,
+     -121.82
+    ],
+    [
+     -741.98,
+     -122.23
+    ]
+   ],
+   "angle": 43.7,
+   "colour": "#cdbf9f"
+  },
+  {
+   "id": "wpu_bigelow_walk_24",
+   "type": "brick_pavers",
+   "polygon": [
+    [
+     -737.4,
+     -126.16
+    ],
+    [
+     -736.96,
+     -125.74
+    ],
+    [
+     -741.11,
+     -121.4
+    ],
+    [
+     -741.55,
+     -121.82
+    ]
+   ],
+   "angle": 43.7
+  },
+  {
+   "id": "wpu_bigelow_planter_s",
+   "type": "planting",
+   "polygon": [
+    [
+     -743.21,
+     -136.29
+    ],
+    [
+     -736.34,
+     -129.72
+    ],
+    [
+     -738.35,
+     -127.62
+    ],
+    [
+     -745.22,
+     -134.19
+    ]
+   ],
+   "density": 1.5,
+   "mix": {
+    "perennial": 3,
+    "grass": 2,
+    "flowers_yellow": 1
+   },
+   "seed": 13
+  },
+  {
+   "id": "wpu_bigelow_planter_n",
+   "type": "planting",
+   "polygon": [
+    [
+     -749.92,
+     -129.28
+    ],
+    [
+     -743.05,
+     -122.7
+    ],
+    [
+     -745.06,
+     -120.61
+    ],
+    [
+     -751.93,
+     -127.18
+    ]
+   ],
+   "density": 1.5,
+   "mix": {
+    "perennial": 3,
+    "grass": 2,
+    "flowers_yellow": 1
+   },
+   "seed": 14
   }
  ],
  "lines": [
@@ -5470,6 +6218,49 @@
    "height": 0.9,
    "width": 1.0,
    "note": "in the hero's planter box along Fifth Ave (the box is modelled, the plants are not: pittsburgh_athletic_association NOTES hand-off), ending at the main stair's cheek block"
+  },
+  {
+   "id": "wpu_bigelow_seat_wall_s",
+   "type": "seat_wall",
+   "path": [
+    [
+     -745.35,
+     -134.05
+    ],
+    [
+     -738.49,
+     -127.48
+    ],
+    [
+     -736.34,
+     -129.72
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.4,
+   "material": "concrete",
+   "note": "low concrete planter / seat walls lining the walk near the Bigelow sidewalk (Street View Sep 2022)"
+  },
+  {
+   "id": "wpu_bigelow_seat_wall_n",
+   "type": "seat_wall",
+   "path": [
+    [
+     -749.78,
+     -129.42
+    ],
+    [
+     -742.91,
+     -122.85
+    ],
+    [
+     -745.06,
+     -120.61
+    ]
+   ],
+   "height": 0.45,
+   "width": 0.4,
+   "material": "concrete"
   }
  ],
  "steps": [
@@ -6141,6 +6932,22 @@
    "colour": "#1d1f21",
    "height": 2.2,
    "note": "pittsburgh_athletic_association hand-off: lamp standard on the Fifth Ave planter line east of the stair (lidar z ~9 at u -533, v 506)"
+  },
+  {
+   "id": "wpu_bigelow_lamp_s",
+   "type": "lamp",
+   "x": -747.62,
+   "y": -137.47,
+   "heading": 46,
+   "colour": "#151515"
+  },
+  {
+   "id": "wpu_bigelow_lamp_n",
+   "type": "lamp",
+   "x": -753.3,
+   "y": -131.54,
+   "heading": 46,
+   "colour": "#151515"
   }
  ],
  "trees": {

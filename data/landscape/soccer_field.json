@@ -79,7 +79,7 @@
   "OSM pitch way (517.68,-256.19 / 605.49,-198.69 / 639.83,-250.73 / 552.02,-308.22): 104.96 x 62.35 m, matches imagery within ~1 m",
   "USGS 2024 lidar: 21 m light masts t1988 / t1927 / t1940 (field) and t2011 / t2002 (north lawn)"
  ],
- "notes": "This is CMU's varsity soccer field ('CMU Soccer Field' on Google Maps), a synthetic-turf pitch east of Gesling Stadium between Forbes Ave (NE) and Margaret Morrison St (SE). Pitch frame = OSM pitch, 104.96 x 62.35 m, long axis 33.2 deg CCW from east; lines 0.12 m, inset so their outer edge is the boundary; FIFA/NCAA metric areas (penalty 16.5 x 40.32, goal 5.5 x 18.32, spots 11 m, r 9.15 circle/arcs, r 1 corner arcs) - imagery measured 16.4 x 39.9 and r ~8.9. Team-area boxes (20 yd x 3 m, 3 m off the NW touchline, from 5 yd either side of halfway) as seen in 2026 imagery. No other sports' lines are painted (no lacrosse/football lines visible). Centre logo: the heraldic shield + Scottie reused from gesling_stadium's midfield, scaled 1.1 and turned so its top points NW (imagery: shield point toward the SE bleachers); dog pose not verified. Turf run-off: ~6.5 m NW (team areas), 3.8 m SE (to the bleachers' front), ~5 m NE (to the Forbes fence), ~7 m SW; the W corner meets the curving footpath. Team shelters: curved grey shells with clear roofs and red tiered benches (2016 photosphere; red from above) - modelled as grey canopies over red backless benches (no shelter type). Bleachers: two aluminium units ~3.8 m off the SE touchline (red front band not modelled). Fences: ~3 m black vinyl chain-link along Forbes (5 m behind the NE goal line) and along Margaret Morrison / the SW end (8 m off the SE touchline); the tall net posts with top cable on the MM side are not modelled (no netting type). The field's E corner and the fence corner lie at x 640-646, outside the lidar AOI: boundary, turf and fences are clipped at x 639.5. Scoreboard behind the NE end near the E corner: position from two Street View bearings (medium confidence), small dark board. The maroon 'TARTANS' scoreboard seen from the bench is Gesling's east scoreboard (hero). Light masts replace lidar t1988/t1927/t1940 (field) and t2011/t2002 (north lawn; may also light Gesling's east approach) - head direction toward the field/lawn is assumed. North lawn: OSM grass, plus a gravel throws landing sector (~20 m, ~48 deg fan in imagery; shot put/discus) with a concrete circle pad at its SW apex. Stored portable goals behind the SW end from the 2026 snapshot. Not modelled (looked like game-day dressing, Nov 2024): the red 'ENTERING / TARTANS / TERRITORY' arch at the Margaret Morrison gate and the red fence banners; the gate is left as an opening in the fence. t1920 = big russet-leaved oak by the gate (pin oak, medium confidence).",
+ "notes": "This is CMU's varsity soccer field ('CMU Soccer Field' on Google Maps), a synthetic-turf pitch east of Gesling Stadium between Forbes Ave (NE) and Margaret Morrison St (SE). Pitch frame = OSM pitch, 104.96 x 62.35 m, long axis 33.2 deg CCW from east; lines 0.12 m, inset so their outer edge is the boundary; FIFA/NCAA metric areas (penalty 16.5 x 40.32, goal 5.5 x 18.32, spots 11 m, r 9.15 circle/arcs, r 1 corner arcs) - imagery measured 16.4 x 39.9 and r ~8.9. Team-area boxes (20 yd x 3 m, 3 m off the NW touchline, from 5 yd either side of halfway) as seen in 2026 imagery. No other sports' lines are painted (no lacrosse/football lines visible). Centre logo: the heraldic shield + Scottie reused from gesling_stadium's midfield, scaled 1.1 and turned so its top points NW (imagery: shield point toward the SE bleachers); dog pose not verified. Turf run-off: ~6.5 m NW (team areas), 3.8 m SE (to the bleachers' front), ~5 m NE (to the Forbes fence), ~7 m SW; the W corner meets the curving footpath. Team shelters: curved grey shells with clear roofs and red tiered benches (2016 photosphere; red from above) - modelled as grey canopies over red backless benches (no shelter type). Bleachers: two aluminium units ~3.8 m off the SE touchline (red front band not modelled). Fences: ~3 m black vinyl chain-link along Forbes (5 m behind the NE goal line) and along Margaret Morrison / the SW end (8 m off the SE touchline); the tall net posts with top cable on the MM side are not modelled (no netting type). The field's E corner and the fence corner lie at x 640-646, outside the lidar AOI: boundary, turf and fences are clipped at x 639.5. Scoreboard behind the NE end near the E corner: position from two Street View bearings (medium confidence), small dark board. The maroon 'TARTANS' scoreboard seen from the bench is Gesling's east scoreboard (hero). Light masts replace lidar t1988/t1927/t1940 (field) and t2011/t2002 (north lawn; may also light Gesling's east approach) - head direction toward the field/lawn is assumed. North lawn: OSM grass, plus a gravel throws landing sector (~20 m, ~48 deg fan in imagery; shot put/discus) with a concrete circle pad at its SW apex. Stored portable goals behind the SW end from the 2026 snapshot. Not modelled (looked like game-day dressing, Nov 2024): the red 'ENTERING / TARTANS / TERRITORY' arch at the Margaret Morrison gate and the red fence banners; the gate is left as an opening in the fence. t1920 = big russet-leaved oak by the gate (pin oak, medium confidence). Cleanup: Margaret Morrison St north side east of x 533: five CMU lanterns at the back of the walk, the tree lawn to the fence, and the street oaks named pin oak (Street View Nov 2024: oaks holding brown leaves).",
  "surfaces": [
   {
    "id": "pitch_turf",
@@ -796,6 +796,38 @@
    "colour": "#c8404f",
    "stripes": 0,
    "angle": 33.22
+  },
+  {
+   "id": "mms_n_tree_lawn",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     549.79,
+     -319.45
+    ],
+    [
+     643.37,
+     -265.74
+    ],
+    [
+     639.5,
+     -260.5
+    ],
+    [
+     593.0,
+     -291.0
+    ],
+    [
+     591.0,
+     -292.3
+    ],
+    [
+     549.7,
+     -319.3
+    ]
+   ],
+   "note": "the grass under the street oaks between the Margaret Morrison St walk and the field fence (Street View Nov 2024)"
   }
  ],
  "lines": [
@@ -2087,6 +2119,42 @@
    "y": -185.0,
    "heading": 110.2,
    "height": 18.5
+  },
+  {
+   "id": "mms_n_lamp_0",
+   "type": "lamp",
+   "x": 552.59,
+   "y": -317.5,
+   "heading": 240.1,
+   "note": "CMU post-top lanterns along the soccer-field side of Margaret Morrison St, ~25 m apart (two seen in Street View 5125 Margaret Morrison St, Nov 2024; positions spaced, not measured)"
+  },
+  {
+   "id": "mms_n_lamp_1",
+   "type": "lamp",
+   "x": 574.28,
+   "y": -305.06,
+   "heading": 240.1
+  },
+  {
+   "id": "mms_n_lamp_2",
+   "type": "lamp",
+   "x": 595.96,
+   "y": -292.61,
+   "heading": 240.1
+  },
+  {
+   "id": "mms_n_lamp_3",
+   "type": "lamp",
+   "x": 617.64,
+   "y": -280.16,
+   "heading": 240.1
+  },
+  {
+   "id": "mms_n_lamp_4",
+   "type": "lamp",
+   "x": 636.72,
+   "y": -269.21,
+   "heading": 240.1
   }
  ],
  "trees": {
@@ -2100,6 +2168,22 @@
   "edit": [
    {
     "id": "t1920",
+    "species": "pin oak"
+   },
+   {
+    "id": "t1875",
+    "species": "pin oak"
+   },
+   {
+    "id": "t1907",
+    "species": "pin oak"
+   },
+   {
+    "id": "t1938",
+    "species": "pin oak"
+   },
+   {
+    "id": "t1947",
     "species": "pin oak"
    }
   ],

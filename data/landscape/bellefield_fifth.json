@@ -27,7 +27,7 @@
   "Hero NOTES hand-offs: pitt_music_building, bellefield_towers, information_sciences_building, ruskin_hall, webster_hall_garage, webster_hall, mellon_institute",
   "2024 lidar DEM profiles across N Bellefield, Ruskin Ave and N Dithridge (gutter lines) and along the ISB / Ruskin step runs"
  ],
- "notes": "Kerbs from 2024 lidar DEM gutter profiles: N Bellefield is ~10.9 m kerb to kerb with parking both sides (OSM 7.0; the OSM paved_area outline agrees), shifted ~1.7 m east of the OSM centreline; Ruskin Ave ~8.4 m with metered parking both sides; N Dithridge ~9 m with parking both sides (OSM 3.6). Fifth Ave east of Bellefield is NOT corrected here: craig_fifth's override (width 17.6, shift 0,-1.1, parking both) applies to the whole OSM way, including this stretch; DEM gutters here read ~15.5-16 m, so the south (Mellon) kerb sits ~1.5-2 m too far south here. Paving is clipped to that override. Sidewalk widths from Street View (big 1.5 m slabs). Hero hand-offs implemented: Music (Fifth lawn sign, terrace shrub row, Bellefield lawn curb, rear path + rail, back-door apron, brick planter), ISB (front bed, approach, service drive, SE steps 8 risers, north stair 10 risers with landing to the First Baptist lawn + stone retaining wall), Ruskin (court walk with 3 steps and 2 lamps, post sign, annex walk + flower beds), Webster Hall garage (lobby walk now paved, beds, Bellefield apron with yellow centre line, Dithridge hedges + apron), Bellefield Towers (arcade floor, lobby beds, garage apron, bell-tower corner plaza with hedge and stone bed). Bell-tower steps and the Towers' NW canopy not modelled (not seen clearly). The white arrow on the garage apron and the '130' address monument are not drawn (no arrow marking type; monument position unmeasured). Street-light positions along Fifth are estimates (~40 m spacing). Tree removals: t4175/t4177 are the bell tower, t4152/t5175/t4181/t4190 are signal or light poles (lidar density < 1.5), t5159 (29.6 m, r 2) is a Schenley Place building edge. The courtyard between Schenley Place, First Baptist and the ISB is drawn as concrete from top-down imagery only (no Street View). S Bellefield east side along Mellon: 1.3 m grass strip at the kerb, 2.5 m walk, grass to the podium (Street View 313 S Bellefield). Clapp/Langley loading drive off Ruskin Ave paved from Street View 137 Ruskin Ave.",
+ "notes": "Kerbs from 2024 lidar DEM gutter profiles: N Bellefield is ~10.9 m kerb to kerb with parking both sides (OSM 7.0; the OSM paved_area outline agrees), shifted ~1.7 m east of the OSM centreline; Ruskin Ave ~8.4 m with metered parking both sides; N Dithridge ~9 m with parking both sides (OSM 3.6). Fifth Ave east of Bellefield is NOT corrected here: craig_fifth's override (width 17.6, shift 0,-1.1, parking both) applies to the whole OSM way, including this stretch; DEM gutters here read ~15.5-16 m, so the south (Mellon) kerb sits ~1.5-2 m too far south here. Paving is clipped to that override. Sidewalk widths from Street View (big 1.5 m slabs). Hero hand-offs implemented: Music (Fifth lawn sign, terrace shrub row, Bellefield lawn curb, rear path + rail, back-door apron, brick planter), ISB (front bed, approach, service drive, SE steps 8 risers, north stair 10 risers with landing to the First Baptist lawn + stone retaining wall), Ruskin (court walk with 3 steps and 2 lamps, post sign, annex walk + flower beds), Webster Hall garage (lobby walk now paved, beds, Bellefield apron with yellow centre line, Dithridge hedges + apron), Bellefield Towers (arcade floor, lobby beds, garage apron, bell-tower corner plaza with hedge and stone bed). Bell-tower steps and the Towers' NW canopy not modelled (not seen clearly). The white arrow on the garage apron and the '130' address monument are not drawn (no arrow marking type; monument position unmeasured). Street-light positions along Fifth are estimates (~40 m spacing). Tree removals: t4175/t4177 are the bell tower, t4152/t5175/t4181/t4190 are signal or light poles (lidar density < 1.5), t5159 (29.6 m, r 2) is a Schenley Place building edge. The courtyard between Schenley Place, First Baptist and the ISB is drawn as concrete from top-down imagery only (no Street View). S Bellefield east side along Mellon: 1.3 m grass strip at the kerb, 2.5 m walk, grass to the podium (Street View 313 S Bellefield). Clapp/Langley loading drive off Ruskin Ave paved from Street View 137 Ruskin Ave. Cleanup: Langley's court east of x -720 and the Courtyard by Marriott Tennyson lot / SE pad / hedge strip east of x -720 continue bigelow_tennyson's surfaces (same lines). Crawford's Ruskin Ave NE stoop walk (crawford_ne_stoop_walk) already meets the Ruskin sidewalk.",
  "surfaces": [
   {
    "id": "bellefield_w_walk",
@@ -2259,6 +2259,117 @@
     1.5
    ],
    "note": "pitt_alumni_hall hand-off: the Tennyson stair walk (cathedral_heinz alumni_tennyson_walk) carried on across the sidewalk to the kerb, north of the area edge at y 85"
+  },
+  {
+   "id": "langley_court_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     -720.0,
+     196.42
+    ],
+    [
+     -710.68,
+     205.08
+    ],
+    [
+     -718.84,
+     213.87
+    ],
+    [
+     -720.0,
+     212.79
+    ]
+   ],
+   "note": "east half of the Langley Hall court (langley_hall hand-off: court N of wing A, u -407..-381, v 634..646); bigelow_tennyson's langley_court stops at x -720"
+  },
+  {
+   "id": "cy_tennyson_lot_e",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -720.0,
+     124.92
+    ],
+    [
+     -715.66,
+     120.33
+    ],
+    [
+     -720.0,
+     116.2
+    ]
+   ],
+   "note": "the Courtyard by Marriott Tennyson lot carried on east of x -720 (bigelow_tennyson's cy_tennyson_lot / cy_lot_se_pad / cy_tennyson_strip, same lines)"
+  },
+  {
+   "id": "cy_tennyson_lot_e2",
+   "type": "asphalt",
+   "polygon": [
+    [
+     -720.0,
+     107.8
+    ],
+    [
+     -718.7,
+     106.39
+    ],
+    [
+     -720.0,
+     105.15
+    ]
+   ]
+  },
+  {
+   "id": "cy_lot_se_pad_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     -720.0,
+     116.2
+    ],
+    [
+     -715.66,
+     120.33
+    ],
+    [
+     -710.17,
+     114.53
+    ],
+    [
+     -718.7,
+     106.39
+    ],
+    [
+     -720.0,
+     107.8
+    ]
+   ],
+   "note": "the lot's SE concrete pad with the five round planters (bigelow_tennyson's objects), to the service alley"
+  },
+  {
+   "id": "cy_tennyson_strip_e",
+   "type": "lawn",
+   "stripes": 0,
+   "polygon": [
+    [
+     -720.0,
+     124.92
+    ],
+    [
+     -720.0,
+     127.8
+    ],
+    [
+     -708.71,
+     115.86
+    ],
+    [
+     -710.17,
+     114.53
+    ]
+   ],
+   "note": "the hedge strip between the lot and the Tennyson walk"
   }
  ],
  "lines": [
