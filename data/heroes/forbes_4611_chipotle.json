@@ -1,0 +1,50 @@
+{
+  "slug": "forbes_4611_chipotle",
+  "osm": "way/171843174",
+  "name": "Chipotle, 4611 Forbes Avenue",
+  "model": "models/forbes_4611_chipotle.glb",
+  "hideProcedural": [],
+  "cmu": false,
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -220.3,
+      "y": -66.5,
+      "heading": 2,
+      "pitch": 10,
+      "alt": 0,
+      "note": "South kerb of Forbes Ave, head-on: the glass door at the west end, the storefront under the canopy, the upper window and the blade sign"
+    },
+    {
+      "name": "forbes-sw",
+      "x": -232,
+      "y": -51,
+      "heading": 75,
+      "pitch": 10,
+      "alt": 0,
+      "note": "North sidewalk in front of Pepper Space: the brick strip at the party wall, the main door and the white corner return over Pepper Space"
+    },
+    {
+      "name": "forbes-se",
+      "x": -212,
+      "y": -60,
+      "heading": 320,
+      "pitch": 12,
+      "alt": 0,
+      "note": "Forbes Ave at Zebina Way: the SE corner, the red CHIPOTLE blade sign and the Zebina Way wall"
+    }
+  ],
+  "metrics": {
+    "iou": 0.513,
+    "roofMedian": 0.05,
+    "tris": 2448,
+    "calls": 8,
+    "kb": 91.5,
+    "iouWaiver": "lidar-only cells are all neighbours: Pepper Space (way/172658860) across the party wall, the forbes_4615 hero across Zebina Way (its lidar box sits 2.4 m west of its OSM outline) with its west terrace railing, the Forbes Ave pole/street tree and the tree behind the rear wall (src/lidar_only.py: 0 unexplained); model-only cells 0"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/171843174"
+  ],
+  "note": "Not CMU. Hand-built from USGS 3DEP 2024 lidar and Street View (Nov 2024, reference only). Signage is real-font text (SIGN_1..3), no logo artwork."
+}

@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4611_chipotle.raw.glb",
+ "objects": 44,
+ "triangles": 2468,
+ "materials": 8,
+ "proxies": {
+  "SHADOW_FORBES_4611_CHIPOTLE": {
+   "name": "SHADOW_FORBES_4611_CHIPOTLE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 288,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 288,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4611_CHIPOTLE": {
+   "name": "COLLIDER_FORBES_4611_CHIPOTLE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 44,
+   "usedObjects": 44,
+   "boxedObjects": 0,
+   "parts": 293,
+   "reliefParts": 196,
+   "droppedFaces": 602,
+   "trisAfterRelief": 1143,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1143,
+   "tris": 1143,
+   "ok": true
+  }
+ },
+ "kb": 292.5,
+ "ok": true,
+ "slug": "forbes_4611_chipotle",
+ "command": "export"
+}

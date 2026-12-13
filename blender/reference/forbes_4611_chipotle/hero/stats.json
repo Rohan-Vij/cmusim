@@ -1,0 +1,100 @@
+{
+ "slug": "forbes_4611_chipotle",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\forbes_4611_chipotle.blend",
+ "collection": "FORBES_4611_CHIPOTLE",
+ "children": [
+  "FORBES_4611_CHIPOTLE_MASSING",
+  "FORBES_4611_CHIPOTLE_SIGN_DETAIL",
+  "FORBES_4611_CHIPOTLE_FACADE_S",
+  "FORBES_4611_CHIPOTLE_TRIM_DETAIL",
+  "FORBES_4611_CHIPOTLE_FACADE_E",
+  "FORBES_4611_CHIPOTLE_FACADE_N",
+  "FORBES_4611_CHIPOTLE_FACADE_W",
+  "FORBES_4611_CHIPOTLE_ROOFS",
+  "FORBES_4611_CHIPOTLE_ROOF_DETAIL"
+ ],
+ "objects": 44,
+ "meshObjects": 44,
+ "triangles": 2468,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MetalSidingDark",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_SignRed",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_3",
+  "SIGN_1",
+  "SIGN_2"
+ ],
+ "proxies": {
+  "SHADOW_FORBES_4611_CHIPOTLE": {
+   "name": "SHADOW_FORBES_4611_CHIPOTLE",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 24,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 288,
+   "usedObjects": 24,
+   "boxedObjects": 0,
+   "tris": 288,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4611_CHIPOTLE": {
+   "name": "COLLIDER_FORBES_4611_CHIPOTLE",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 44,
+   "usedObjects": 44,
+   "boxedObjects": 0,
+   "parts": 293,
+   "reliefParts": 196,
+   "droppedFaces": 602,
+   "trisAfterRelief": 1143,
+   "smallObjects": "relief-dropped",
+   "planarTris": 1143,
+   "tris": 1143,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 2468,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FORBES_4611_CHIPOTLE_MASSING",
+   "ok": true
+  },
+  "SHADOW_FORBES_4611_CHIPOTLE": {
+   "value": 288,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FORBES_4611_CHIPOTLE": {
+   "value": 1143,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

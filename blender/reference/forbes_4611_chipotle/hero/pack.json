@@ -1,0 +1,96 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4611_chipotle.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_4611_chipotle.glb",
+ "inputKb": 292.5,
+ "kb": 91.5,
+ "meshes": 8,
+ "primitives": 8,
+ "tris": 2448,
+ "materials": 8,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MetalSidingDark",
+  "MAT_MullionDark",
+  "MAT_RoofMembraneDark",
+  "MAT_SignRed",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 41,
+  "meshes": 41,
+  "primitives": 61,
+  "tris": 2448,
+  "materials": 8
+ },
+ "proxies": {
+  "COLLIDER_FORBES_4611_CHIPOTLE": {
+   "role": "collider",
+   "tris": 1143,
+   "primitives": 1
+  },
+  "SHADOW_FORBES_4611_CHIPOTLE": {
+   "role": "shadow",
+   "tris": 288,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 4,
+   "text": "C\nH\nI\nP\nO\nT\nL\nE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 14,
+   "text": "CHIPOTLE\n^MEXICAN GRILL"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 2,
+   "text": "4611"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 6
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 2448,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 8,
+   "was": 8,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 2448,
+   "was": 2448,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FORBES_4611_CHIPOTLE",
+   "value": 288,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FORBES_4611_CHIPOTLE",
+   "value": 1143,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
