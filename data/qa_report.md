@@ -194,6 +194,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | Roselawn Houses (11 Roselawn Terrace) | way/27591583 | lidar | 8.5 | 8.5 |  | 1 |
 | Roselawn Houses (28 Roselawn Terrace) | way/27591593 | lidar | 10.0 | 10.0 |  | 1 |
 | Ruskin Hall | way/154400675 | osm_levels | 28.8 | 34.2 | -5.4 | 1 |
+| S Craig St storefront (Caliban Book Shop) | way/324870284 | lidar | 4.8 | 4.8 |  | 1 |
 | Saint Paul Cathedral Parish | way/104431158 | lidar (steps) | 41.5 | 41.5 |  | 9 |
 | Scaife Hall | way/27550292 | lidar (steps) | 33.7 | 33.7 |  | 2 |
 | Schenley Park Café and Visitor Center | way/305687963 | lidar | 9.6 | 9.6 |  | 1 |
@@ -333,7 +334,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/240900036 | lidar | 11.0 | 11.0 | -7.8 | 1 |
 | — | way/27610994 | lidar | 21.4 | 21.4 |  | 1 |
 | — | way/324870282 | lidar | 4.8 | 4.8 |  | 1 |
-| — | way/324870284 | lidar | 4.8 | 4.8 |  | 1 |
 | — | way/324870286 | lidar (steps) | 10.8 | 10.8 |  | 2 |
 | — | way/525760562 | lidar (steps) | 12.3 | 12.3 |  | 3 |
 | — | way/533711275 | lidar | 8.2 | 8.2 |  | 1 |
@@ -1066,6 +1066,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Gesling Stadium: `models/gesling_stadium.glb` (hero `gesling_stadium`: {"iou": 0.9732, "roofMedian": 0.17, "tris": 16488, "calls": 15, "kb": 552.3})
 - Bellefield Boiler Plant: `models/bellefield_boiler_plant.glb` (hero `bellefield_boiler_plant`: {"iou": 0.9798, "roofMedian": 0.093, "tris": 18093, "calls": 11, "kb": 474.1})
 - Schenley Place: `models/schenley_place.glb` (hero `schenley_place`: {"iou": 0.8587, "roofMedian": 0.03, "tris": 16260, "calls": 8, "kb": 526.2, "iouWaiver": "352 lidar-only cells are street trees on Ruskin Ave / Bayard St, trees in the church gap and the ISB wall (src/iou_audit.py); building-only tolerant IoU 0.985, 0 model-only cells, roof median 0.03 m"})
+- S Craig St storefront (Caliban Book Shop): `models/craig_410.glb` (hero `craig_410`: {"iou": 0.5617, "roofMedian": 0.039, "tris": 1526, "calls": 14, "kb": 79.9, "iouWaiver": "lidar-only cells are the N and S party-wall neighbours (way/324870286, way/324870282) and S Craig / rear street trees, none inside the outline; the 28 model-only cells are the real rear roof (raw returns on Z 8.64) that the DSM-DEM > 2.5 m mask misses because the one-storey roof is only 2.0-2.5 m above the raised rear car park (src/_audit.json)"})
 - Center for Sustainable Landscapes: `models/phipps_csl.glb` (hero `phipps_csl`: {"iou": 0.7688, "roofMedian": 0.03, "tris": 5668, "calls": 13, "kb": 195.3, "iouWaiver": "tree crowns ring the CSL inside the 6 m verify band (south tree row 3-5 m off the lagoon face, court planting, hillside crowns); inside the outline the tolerant IoU is 0.996 with 0 model-only cells"})
 - Oakland Post Office: `models/oakland_post_office.glb` (hero `oakland_post_office`: {"iou": 0.7915, "roofMedian": 0.04, "tris": 2828, "calls": 8, "kb": 105.5, "iouWaiver": "355 lidar-only cells, none post-office structure: 198 tree crowns (Yarrow Way woods, Joncaire slope, street trees), 58 inside 343 S Bouquet (way/535897328) plus 21 of its roof outside OSM, 33 vegetation on the Joncaire / Yarrow slopes beyond the walls, 16 utility pole / wires on Bouquet, 17 parked trucks and the lot edge, 12 DSM-only; 0 model-only cells; roof median 0.04 m"})
 - Courtyard Pittsburgh University Center: `models/courtyard_marriott_oakland.glb` (hero `courtyard_marriott_oakland`: {"iou": 0.9214, "roofMedian": 0.03, "tris": 19969, "calls": 9, "kb": 648.9, "iouWaiver": "Street trees on all four sides (Lytton Ave, Tennyson lot, the SE alley, the medical wing's Bigelow side) overhang the footprint; every lidar-only cell is a tree crown in the lidar raster (src/iou_cells.py, renders/rasterG.png, including the 120 cells the classifier calls flat); no building cells are missed and 0 model-only cells"})

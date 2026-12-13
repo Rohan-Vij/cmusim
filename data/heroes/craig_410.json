@@ -1,0 +1,48 @@
+{
+  "slug": "craig_410",
+  "osm": "way/324870284",
+  "name": "S Craig St storefront (Caliban Book Shop)",
+  "model": "models/craig_410.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-st-across",
+      "x": -272.7,
+      "y": -7.3,
+      "heading": 265,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-se",
+      "x": -273.8,
+      "y": -18.9,
+      "heading": 318,
+      "pitch": 8,
+      "alt": 0
+    },
+    {
+      "name": "caliban-door",
+      "x": -280.3,
+      "y": -6.9,
+      "heading": 265,
+      "pitch": 10,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.5617,
+    "roofMedian": 0.039,
+    "tris": 1526,
+    "calls": 14,
+    "kb": 79.9,
+    "iouWaiver": "lidar-only cells are the N and S party-wall neighbours (way/324870286, way/324870282) and S Craig / rear street trees, none inside the outline; the 28 model-only cells are the real rear roof (raw returns on Z 8.64) that the DSM-DEM > 2.5 m mask misses because the one-storey roof is only 2.0-2.5 m above the raised rear car park (src/_audit.json)"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/324870284",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "One-storey storefront at 408-410 S Craig St: Caliban Book Shop (navy front, red door) and the 410 dentist bay. Not CMU."
+}

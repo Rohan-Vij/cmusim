@@ -1,0 +1,102 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_410.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_410.glb",
+ "inputKb": 205.6,
+ "kb": 79.9,
+ "meshes": 8,
+ "primitives": 14,
+ "tris": 1526,
+ "materials": 14,
+ "materialNames": [
+  "MAT_DarkBrick",
+  "MAT_DoorRed",
+  "MAT_GlassDark",
+  "MAT_MetalCoping",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_MullionSilver",
+  "MAT_PaintNavy",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneDark",
+  "MAT_RoofMembraneLight",
+  "MAT_Stucco",
+  "MAT_TrimWhite",
+  "MAT_WoodDarkBrown"
+ ],
+ "input_": {
+  "nodes": 15,
+  "meshes": 15,
+  "primitives": 36,
+  "tris": 1526,
+  "materials": 14
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_410": {
+   "role": "collider",
+   "tris": 1300,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_410": {
+   "role": "shadow",
+   "tris": 132,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "CALIBAN BOOK SHOP\n^Used & Rare Books Bought & Sold"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "410 Mario Czonstkowsky, DMD\n^^PRACTICE LIMITED TO ENDODONTICS"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "LiveWell DENTISTRY of Oakland"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 24
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1526,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 14,
+   "was": 14,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1526,
+   "was": 1526,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_410",
+   "value": 132,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_410",
+   "value": 1300,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
