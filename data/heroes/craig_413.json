@@ -1,0 +1,48 @@
+{
+  "slug": "craig_413",
+  "osm": "way/172662341",
+  "name": "413 South Craig Street (Union Grill)",
+  "model": "models/craig_413.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "craig-st-across",
+      "x": -276.8,
+      "y": -22.6,
+      "heading": 85,
+      "pitch": 7,
+      "alt": 0
+    },
+    {
+      "name": "sidewalk-entrance",
+      "x": -268.9,
+      "y": -21.8,
+      "heading": 85,
+      "pitch": 6,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-sw",
+      "x": -268.1,
+      "y": -31.0,
+      "heading": 23,
+      "pitch": 12,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.4897,
+    "roofMedian": 0.026,
+    "tris": 1042,
+    "calls": 9,
+    "kb": 59,
+    "iouWaiver": "lidar-only cells are the attached neighbours 411 S Craig (N) and the Forbes/Craig corner block (S), the Joseph Stern Building and Pepper Space behind it, and the S Craig street trees; masked IoU 1.0, model-only cells 0 (src/_audit.json)"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/172662341",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "One-storey restaurant at 413 S Craig St, Union Grill (American). Navy-painted storefront with the gold \"UNION * GRILL\" sign band, five gooseneck lamps and a black retractable awning; entrance door mid-front from the S Craig St sidewalk; rear service door on the Zebina Way yard. Squeezed between 411 S Craig (N) and the Forbes/Craig corner block (S, craig_417). Not CMU."
+}

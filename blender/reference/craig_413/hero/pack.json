@@ -1,0 +1,97 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_413.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_413.glb",
+ "inputKb": 158.7,
+ "kb": 59,
+ "meshes": 8,
+ "primitives": 9,
+ "tris": 1042,
+ "materials": 9,
+ "materialNames": [
+  "MAT_AwningBlack",
+  "MAT_GlassDark",
+  "MAT_MetalGrey",
+  "MAT_MullionDark",
+  "MAT_PaintNavy",
+  "MAT_PaintedMasonry",
+  "MAT_RoofMembraneLight",
+  "MAT_SignGold",
+  "MAT_TrimWhite"
+ ],
+ "input_": {
+  "nodes": 22,
+  "meshes": 22,
+  "primitives": 36,
+  "tris": 1042,
+  "materials": 9
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_413": {
+   "role": "collider",
+   "tris": 806,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_413": {
+   "role": "shadow",
+   "tris": 160,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "★ UNION ★ GRILL ★"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "LATE NIGHT\nHAPPY HOUR\n^HALF PRICE"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "UNION\nGRILL"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 14
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 1042,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 9,
+   "was": 9,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 1042,
+   "was": 1042,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_413",
+   "value": 160,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_413",
+   "value": 806,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}
