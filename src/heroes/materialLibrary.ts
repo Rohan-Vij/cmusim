@@ -29,6 +29,8 @@ export interface Resolved {
   opacity: number;
   roughness: number;
   metalness: number;
+  /** masonryCode(name): 1 brick, 2 stone etc., 0 none */
+  masonry: number;
 }
 
 export interface MergeClass {
@@ -38,7 +40,7 @@ export interface MergeClass {
   role: GlazingRole;
   /** geometry carries a `color` attribute (rgb, or rgba when transparent) */
   vertexColour: boolean;
-  /** geometry carries a `cmRM` attribute (roughness, metalness) */
+  /** geometry carries a `cmRM` attribute (roughness, metalness, masonry code, metres below the wall's top) */
   vertexRM: boolean;
   alpha: boolean;
   /** geometry keeps uv (the material has maps) */
@@ -46,6 +48,18 @@ export interface MergeClass {
 }
 
 const q = (v: number, step: number) => Math.round(v / step);
+
+/**
+ * Masonry class of a glb material by name, for the facade shader's brickwork and weathering (cmRM.z per vertex):
+ * 1 brick, 2 stone / terracotta / cast stone / concrete / render (weathering only), 0 everything else (glass,
+ * metal, paint, roofs, wood, signs, glazed or painted brick, pavers).
+ */
+export function masonryCode(name: string): 0 | 1 | 2 {
+  if (/glass|paint|glaze|paver|metal|steel|alumin|zinc|copper|bronze|iron|roof|sign|door|trim|siding|wood|tile|joint|polish|larvik|sash|frame(?!terra)|mullion/i.test(name)) return 0;
+  if (/brick/i.test(name)) return 1;
+  if (/stone|lime|sand|granite|terra|cotta|precast|concrete|masonry|stucco|block|ashlar|plaster|render|marble|coping|aggregate|cast/i.test(name)) return 2;
+  return 0;
+}
 const resolved = new WeakMap<THREE.Material, Resolved>();
 const canonical = new Map<string, Resolved>();
 const classes = new Map<string, MergeClass>();
@@ -58,7 +72,7 @@ function canonicalKey(m: THREE.Material): string {
   const e = s.emissive;
   const glassyName = /glass|window|glazing/i.test(m.name);
   return [
-    m.type, glassyName ? 'g' : '', glazingRole(m.name) ?? '',
+    m.type, glassyName ? 'g' : '', glazingRole(m.name) ?? '', masonryCode(m.name),
     q(c.r, 1 / 64), q(c.g, 1 / 64), q(c.b, 1 / 64),
     q(s.roughness ?? 1, 0.05), q(s.metalness ?? 0, 0.05),
     s.map?.uuid ?? '', s.normalMap?.uuid ?? '', s.emissiveMap?.uuid ?? '',
@@ -88,6 +102,7 @@ export function resolveMaterial(src: THREE.Material): Resolved {
       opacity: mat.opacity,
       roughness: s.roughness ?? 1,
       metalness: s.metalness ?? 0,
+      masonry: kind === 'facade' ? masonryCode(src.name) : 0,
     };
     canonical.set(key, r);
   }
@@ -117,10 +132,10 @@ function classMaterial(kind: SurfaceKind, role: GlazingRole, transparent: boolea
     }
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute vec2 cmRM;\nvarying vec2 vCmRM;')
+        .replace('#include <common>', '#include <common>\nattribute vec4 cmRM;\nvarying vec4 vCmRM;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCmRM = cmRM;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vCmRM;')
+        .replace('#include <common>', '#include <common>\nvarying vec4 vCmRM;')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nroughnessFactor *= vCmRM.x;\nmetalnessFactor *= vCmRM.y;');
     };
   }
@@ -166,7 +181,7 @@ export function shellClass(): MergeClass {
   const key = 'facade||' + '|' + THREE.DoubleSide;
   let c = classes.get(key);
   if (!c) {
-    const r: Resolved = { material: new THREE.MeshStandardMaterial(), key, kind: 'facade', role: null, colour: new THREE.Color(1, 1, 1), opacity: 1, roughness: 1, metalness: 0 };
+    const r: Resolved = { material: new THREE.MeshStandardMaterial(), key, kind: 'facade', role: null, colour: new THREE.Color(1, 1, 1), opacity: 1, roughness: 1, metalness: 0, masonry: 0 };
     const make = () => classMaterial('facade', null, false, THREE.DoubleSide, r);
     const material = make();
     recipes.set(material, make);

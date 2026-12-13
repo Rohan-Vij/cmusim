@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GroundFeature, Meta, Tree } from './data';
 import { GroundMap, groundMaterial } from './groundcover';
 import { onQuality } from './landscape/util';
+import { renderUniforms } from './render/materials';
 
 /**
  * Terrain tiles: TILE_CELLS x TILE_CELLS grid cells each (128 m at 1 m cells), so the tile count grows with the map
@@ -242,6 +243,9 @@ export class Terrain {
     this.heightTex = new THREE.DataTexture(heights, nx, ny, THREE.RedFormat, THREE.FloatType);
     this.heightTex.magFilter = this.heightTex.minFilter = THREE.NearestFilter;
     this.heightTex.needsUpdate = true;
+    // the facades' wall-base grime measures the height above this terrain (shaderchunks.ts CM_MASONRY)
+    renderUniforms.uCmHeights.value = this.heightTex;
+    renderUniforms.uCmHGrid.value.set(x0, y0, cell, nx);
   }
 
   /** Ground elevation at local (east, north), on the mesh's triangles (a-b-e / a-e-c split). */

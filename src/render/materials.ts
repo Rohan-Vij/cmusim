@@ -50,6 +50,9 @@ export const renderUniforms = {
   uLampPoolK: { value: new THREE.Vector3() },
   /** shared tiling value-noise texture for the lean shading tiers (built on first upload, see noiseTexture()) */
   uCmNoise: { get value() { return noiseTexture(); } },
+  /** terrain heights + grid (x0, y0, cell) for the facades' wall-base grime (set by src/terrain.ts; cell 0 = none yet) */
+  uCmHeights: { value: null as THREE.Texture | null },
+  uCmHGrid: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 
 /*

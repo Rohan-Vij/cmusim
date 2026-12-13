@@ -44,6 +44,12 @@ uniform vec2 uWind;
   varying float vCmWallH;
   varying vec2 vCmFacade;
 #endif
+#if CM_KIND == 1 && ( defined( CM_HERO_RM ) || defined( CM_PROC_FACADE ) )
+  #define CM_MASONRY
+  uniform sampler2D uCmHeights; // terrain heights (src/terrain.ts heightTex, R32F)
+  uniform vec4 uCmHGrid;        // terrain grid: x0, y0 (local m), cell (m; 0 = no terrain yet)
+  varying float vCmGround;      // metres above the terrain (wall-base grime)
+#endif
 `;
 
 /** Replaces <project_vertex>: world position (+ foliage wind sway) then view/projection. */
@@ -85,6 +91,19 @@ vCmH = 0.0;
 }
 #endif
 vCmW = cmW.xyz;
+#ifdef CM_MASONRY
+{
+  // terrain height under the vertex, on the heightfield's own triangles (terrain.ts heightAt)
+  vec2 cmF = ( vec2( cmW.x, - cmW.z ) - uCmHGrid.xy ) / max( uCmHGrid.z, 1e-3 );
+  cmF = clamp( cmF, vec2( 0.0 ), vec2( textureSize( uCmHeights, 0 ) - 1 ) - 0.001 );
+  ivec2 cmI = ivec2( floor( cmF ) );
+  vec2 cmT = cmF - vec2( cmI );
+  float cmA = texelFetch( uCmHeights, cmI, 0 ).r, cmB = texelFetch( uCmHeights, cmI + ivec2( 1, 0 ), 0 ).r;
+  float cmC = texelFetch( uCmHeights, cmI + ivec2( 0, 1 ), 0 ).r, cmE = texelFetch( uCmHeights, cmI + ivec2( 1, 1 ), 0 ).r;
+  float cmG = cmT.x >= cmT.y ? cmA + ( cmB - cmA ) * cmT.x + ( cmE - cmB ) * cmT.y : cmA + ( cmE - cmC ) * cmT.x + ( cmC - cmA ) * cmT.y;
+  vCmGround = uCmHGrid.z > 0.0 ? cmW.y - cmG : 1e3;
+}
+#endif
 #ifdef CM_ARCH_OPEN
   vArchOpen = archOpen;
 #endif
@@ -179,6 +198,62 @@ vec3 cmBump( vec3 pos, vec3 n, float h ) {
   vec3 grad = sign( det ) * ( dh.x * r1 + dh.y * r2 );
   return normalize( abs( det ) * n - grad );
 }
+#if CM_KIND == 1 && ( defined( CM_HERO_RM ) || defined( CM_PROC_FACADE ) )
+  #define CM_MASONRY
+  varying float vCmGround;
+  #if CM_DETAIL >= 2
+    #define cmWN( x ) cmNoise( x )
+  #else
+    #define cmWN( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).r
+  #endif
+// Running-bond brickwork on a wall: q = wall-plane metres (x along the wall, y up; world or facade space, so it
+// stays put as the camera moves), k = metres per pixel along x / y. 200 x 65 mm bricks with 10 mm joints: a tone
+// per brick (firing shade, the odd dark header), recessed mortar a little darker than the brick with the bed
+// joint's upper half shaded by the brick above. The pattern's mean is the base colour, and it fades into it
+// while a course nears 2 px, so far walls keep their colour and never shimmer. Mortar relief (m) goes to bumpH.
+vec3 cmBrickwork( vec3 base, vec2 q, vec2 k, inout float bumpH ) {
+  const vec2 M = vec2( 0.21, 0.075 );
+  vec2 bw = k / M;
+  float lod = smoothstep( 0.17, 0.4, max( bw.y, bw.x * 0.5 ) );
+  if ( lod > 0.999 ) return base;
+  vec2 bp = q / M;
+  float row = floor( bp.y );
+  bp.x += 0.5 * mod( row, 2.0 );
+  vec2 f = fract( bp );
+  const vec2 J = vec2( 0.005 ) / M; // half a joint, in cells
+  float mortar = 1.0 - cmBox( f.x, J.x, 1.0 - J.x, bw.x ) * cmBox( f.y, J.y, 1.0 - J.y, bw.y );
+  float h1 = cmHash12( vec2( floor( bp.x ), row ) + 0.37 );
+  float h2 = fract( h1 * 7.31 + 0.13 ), h3 = fract( h1 * 13.7 + 0.71 );
+  vec3 tone = base * ( 0.88 + 0.24 * h1 ) * mix( vec3( 0.96, 1.0, 1.05 ), vec3( 1.05, 0.98, 0.91 ), h2 );
+  tone *= 1.0 - 0.22 * step( 0.955, h3 );
+  vec3 mortarC = base * 0.45 + vec3( 0.14, 0.135, 0.125 );
+  vec3 c = mix( tone, mortarC * mix( 0.85, 0.6, step( 0.5, f.y ) ), mortar );
+  // keep the mean (bricks + ~17 % mortar) at the base colour
+  const float cover = 1.0 - ( 1.0 - 2.0 * J.x ) * ( 1.0 - 2.0 * J.y );
+  c *= base / max( mix( base, mortarC * 0.725, cover ), vec3( 1e-3 ) );
+  bumpH -= 0.006 * mortar * ( 1.0 - lod );
+  return mix( c, base, lod );
+}
+// Weathering of a masonry wall. hG = metres above the ground, hT = metres below the wall's top (< 0: unknown),
+// q / k as above, wall = 1 on vertical faces. A gentle large-scale colour drift, grime splashed up the first
+// 0.5-1 m, soft streaks where water runs off the coping / cornice, and a little shade right under the top.
+vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall ) {
+  float n1 = cmWN( vec2( q.x * 0.11, q.y * 0.17 ) + 3.1 );
+  c *= ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) );
+  float n2 = cmWN( vec2( q.x * 0.8, 7.7 ) );
+  float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
+  c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall );
+#if CM_DETAIL >= 1
+  float s = smoothstep( 0.5, 0.85, cmWN( vec2( q.x * 2.3, q.y * 0.06 + 1.9 ) ) );
+  s = mix( s, 0.3, smoothstep( 0.05, 0.2, k.x * 2.3 ) ); // sub-pixel streaks fade to their mean
+#else
+  float s = 0.3;
+#endif
+  float top = max( hT, 0.0 );
+  c *= 1.0 - wall * step( 0.0, hT ) * ( 0.17 * s * exp( - top / 3.0 ) + 0.1 * ( 1.0 - smoothstep( 0.0, 0.7, top ) ) );
+  return c;
+}
+#endif
 `;
 
 export const CM_SURFACE_BEGIN = /* glsl */ `
@@ -290,7 +365,7 @@ export const CM_FACADE = /* glsl */ `
   vec2 f = max( vCmFacade, 0.0 );
   float wallH = vCmWallH;
   float brick = smoothstep( 0.03, 0.08, sat ) * step( base.b * 1.25, base.r );
-  vec2 bs = mix( vec2( 0.9, 0.45 ), vec2( 0.25, 0.085 ), brick );
+  vec2 bs = vec2( 0.9, 0.45 ); // stone / block courses (brick: cmBrickwork)
   vec2 bp = f / bs;
   float row = floor( bp.y );
   bp.x += mod( row, 2.0 ) * 0.5;
@@ -301,6 +376,7 @@ export const CM_FACADE = /* glsl */ `
   vec2 cw = fwidth( c );
   float fyw = fwidth( f.y );
   vec2 fdx = dFdx( f ), fdy = dFdy( f );
+  vec2 fk = vec2( length( vec2( fdx.x, fdy.x ) ), length( vec2( fdx.y, fdy.y ) ) ); // metres per pixel along / up the wall
   vec2 rp = vCmW.xz;
   vec2 rdx = dFdx( rp ), rdy = dFdy( rp );
   vec2 ug = rp / 8.0;
@@ -310,19 +386,24 @@ export const CM_FACADE = /* glsl */ `
   float wallRough = 0.0, glass = 0.0, glassOnly = 0.0, win = 0.0, mortarH = 0.0, rn = 0.0;
   CM_IF( isWall > 0.5 ) {
   // ---- masonry: brick for warm saturated colours, larger stone blocks otherwise
-  float lod = smoothstep( 0.18, 0.5, max( bw.x, bw.y ) );
-  vec2 bf = fract( bp );
-  vec2 mw = mix( vec2( 0.025, 0.05 ), vec2( 0.05, 0.14 ), brick );
-  float mortar = 1.0 - cmBox( bf.x, mw.x, 1.0 - mw.x, bw.x ) * cmBox( bf.y, mw.y, 1.0 - mw.y, bw.y );
-  float bv = cmHash12( floor( bp ) + vCmBid * 3.1 ) - 0.5;
-  vec3 masonry = base * ( 1.0 + bv * mix( 0.1, 0.22, brick ) * ( 1.0 - lod ) );
-  masonry = mix( masonry, base * 0.55 + vec3( 0.12, 0.115, 0.105 ), mortar * ( 1.0 - lod ) * 0.75 );
-  masonry *= 0.9 + 0.2 * cmFN( f * vec2( 0.13, 0.35 ) + vCmBid, fdx * vec2( 0.13, 0.35 ), fdy * vec2( 0.13, 0.35 ) );
-  masonry *= mix( 0.72, 1.0, smoothstep( 0.0, 2.2, f.y ) );                 // grime at the base
-#if CM_DETAIL >= 1
-  masonry *= 1.0 - 0.07 * smoothstep( 0.55, 0.9, cmFN( vec2( f.x * 2.3, f.y * 0.12 + vCmBid ), fdx * vec2( 2.3, 0.12 ), fdy * vec2( 2.3, 0.12 ) ) ); // rain streaks
-#endif
-  mortarH = - mortar * 0.004 * ( 1.0 - lod );
+  vec3 masonry;
+  if ( brick > 0.5 ) {
+    // brick: running bond at real brick size (cmBrickwork), coursed from the wall base
+    masonry = cmBrickwork( base * ( 0.94 + 0.12 * bA ), f + vec2( vCmBid * 0.731, 0.0 ), fk, mortarH );
+  } else {
+    // stone / block: larger coursed units
+    float lod = smoothstep( 0.18, 0.5, max( bw.x, bw.y ) );
+    vec2 bf = fract( bp );
+    vec2 mw = vec2( 0.025, 0.05 );
+    float mortar = 1.0 - cmBox( bf.x, mw.x, 1.0 - mw.x, bw.x ) * cmBox( bf.y, mw.y, 1.0 - mw.y, bw.y );
+    float bv = cmHash12( floor( bp ) + vCmBid * 3.1 ) - 0.5;
+    masonry = base * ( 1.0 + bv * 0.1 * ( 1.0 - lod ) );
+    masonry = mix( masonry, base * 0.55 + vec3( 0.12, 0.115, 0.105 ), mortar * ( 1.0 - lod ) * 0.75 );
+    mortarH = - mortar * 0.004 * ( 1.0 - lod );
+  }
+  masonry *= 0.94 + 0.12 * cmFN( f * vec2( 0.13, 0.35 ) + vCmBid, fdx * vec2( 0.13, 0.35 ), fdy * vec2( 0.13, 0.35 ) );
+  // grime at the base, streaks off the coping, shade under it (cmWallWeather), from the terrain under the wall
+  masonry = cmWallWeather( masonry, vCmGround, wallH - f.y, f + vec2( vCmBid * 1.37, 0.0 ), fk, 1.0 );
 
   // ---- windows
   float ribbon = step( bB, 0.22 );
@@ -375,6 +456,16 @@ export const CM_FACADE = /* glsl */ `
   float coping = 1.0 - smoothstep( 0.14, 0.14 + fyw * 1.5, fromTop );
   float parapetBand = 1.0 - smoothstep( parapet - 0.02, parapet + fyw, fromTop );
   float plinth = 1.0 - smoothstep( 0.55, 0.55 + fyw * 1.5, f.y );
+
+  // water off each sill runs down the wall under the window: soft streaks fading over ~1.5 m
+  float underSill = ( sill - cf.y ) * floorH;
+  float drip = cmBox( cf.x, x0 + 0.02, x1 - 0.02, cw.x ) * valid * ( 1.0 - ribbon ) * step( 0.0, underSill ) * exp( - underSill / 1.3 ) * ( 1.0 - wl );
+#if CM_DETAIL >= 1
+  drip *= 0.35 + 0.65 * smoothstep( 0.35, 0.8, cmFN( vec2( f.x * 5.0, f.y * 0.15 ), fdx * vec2( 5.0, 0.15 ), fdy * vec2( 5.0, 0.15 ) ) );
+#else
+  drip *= 0.5;
+#endif
+  masonry *= 1.0 - 0.2 * drip;
 
   // architectural rhythm readable from afar: floor-slab bands and (some buildings) pilasters
   float slab = cmBox( cf.y, 0.955, 1.02, cw.y ) * step( 0.0, ci.y ) * step( f.y + 0.5, wallH - parapet );
@@ -457,6 +548,27 @@ export const CM_FACADE = /* glsl */ `
   cmBumpOn = 1.0;
 #undef CM_IF
 #undef cmFN
+}
+#elif defined( CM_HERO_RM )
+{
+  // hero masonry (heroes/materialLibrary.ts masonryCode, per vertex in cmRM.z: 1 brick, 2 stone / terracotta /
+  // concrete; cmRM.w = metres below the wall's top). Wall-plane coordinates from the face's own plane, in world
+  // space, so the coursing is stable as the camera moves. Derivatives first, in uniform control flow.
+  vec3 hdx = dFdx( vCmW ), hdy = dFdy( vCmW );
+  vec3 hng = cross( hdx, hdy );
+  hng *= inversesqrt( max( dot( hng, hng ), 1e-30 ) );
+  vec2 ht = vec2( - hng.z, hng.x );
+  ht *= inversesqrt( max( dot( ht, ht ), 1e-12 ) );
+  vec2 hq = vec2( dot( vCmW.xz, ht ), vCmW.y );
+  vec2 hk = vec2( length( vec2( dot( hdx.xz, ht ), dot( hdy.xz, ht ) ) ), length( vec2( hdx.y, hdy.y ) ) );
+  float hcode = floor( vCmRM.z + 0.5 );
+  if ( hcode > 0.5 ) {
+    float hwall = 1.0 - smoothstep( 0.45, 0.75, abs( hng.y ) );
+    vec3 hc = diffuseColor.rgb;
+    if ( hcode < 1.5 && hwall > 0.01 ) hc = mix( hc, cmBrickwork( hc, hq, hk, cmBumpH ), hwall );
+    diffuseColor.rgb = cmWallWeather( hc, vCmGround, vCmRM.w, hq, hk, hwall );
+    cmBumpOn = 1.0;
+  }
 }
 #endif
 `;

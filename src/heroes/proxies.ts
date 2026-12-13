@@ -98,7 +98,7 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
   const position = new Float32Array(verts * 3);
   const normal = cls ? new Float32Array(verts * 3) : null;
   const colour = cls?.vertexColour ? new Float32Array(verts * (cls.alpha ? 4 : 3)) : null;
-  const rm = cls?.vertexRM ? new Float32Array(verts * 2) : null;
+  const rm = cls?.vertexRM ? new Float32Array(verts * 4) : null;
   const uv = cls?.uv ? new Float32Array(verts * 2) : null;
   const glassIds = cls && items.length > 0 && items.every((it) => it.mesh.geometry.getAttribute(GLASS_ID_ATTRIBUTE));
   const open = glassIds ? new Float32Array(verts) : null;
@@ -138,8 +138,8 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
         if (w === 4) colour[o + 3] = r.material.transparent ? r.opacity : 1;
       }
     }
-    if (rm && l) {
-      for (let k = 0, o = vo * 2; k < n; k++, o += 2) { rm[o] = l.roughness; rm[o + 1] = l.metalness; }
+    if (rm && l && r) {
+      for (let k = 0, o = vo * 4; k < n; k++, o += 4) { rm[o] = l.roughness; rm[o + 1] = l.metalness; rm[o + 2] = r.masonry; }
     }
     if (uv) {
       const u = g.getAttribute('uv') as THREE.BufferAttribute | undefined;
@@ -171,11 +171,12 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
     sources.push({ node: it.mesh.name, material: it.material.name, start: triStart, count: io / 3 - triStart });
     vo += n;
   });
+  if (rm) wallTops(position, rm);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
   if (normal) geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
   if (colour) geometry.setAttribute('color', new THREE.BufferAttribute(colour, cls!.alpha ? 4 : 3));
-  if (rm) geometry.setAttribute('cmRM', new THREE.BufferAttribute(rm, 2));
+  if (rm) geometry.setAttribute('cmRM', new THREE.BufferAttribute(rm, 4));
   if (uv) geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   if (open) geometry.setAttribute('archOpen', new THREE.BufferAttribute(open, 1));
   if (role) geometry.setAttribute('cmGlass', new THREE.BufferAttribute(role, 1));
@@ -184,6 +185,26 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return { geometry, sources };
+}
+
+/** horizontal bin (m) of wallTops(): about a bay, so a wall's top is found above every point of it */
+const TOP_BIN = 1.5;
+const _tops = new Map<number, number>();
+/**
+ * cmRM.w of masonry vertices (cmRM.z > 0): metres below the wall's top, the highest point of the merged geometry
+ * in the same TOP_BIN column (its coping, cornice or eave). The facade shader hangs its rain streaks and the shade
+ * under the top from it.
+ */
+function wallTops(position: Float32Array, rm: Float32Array) {
+  _tops.clear();
+  const key = (i: number) => (Math.floor(position[i * 3] / TOP_BIN) + 32768) * 65536 + (Math.floor(position[i * 3 + 2] / TOP_BIN) + 32768);
+  const n = position.length / 3;
+  for (let i = 0; i < n; i++) {
+    const k = key(i), y = position[i * 3 + 1], t = _tops.get(k);
+    if (t === undefined || y > t) _tops.set(k, y);
+  }
+  for (let i = 0; i < n; i++) if (rm[i * 4 + 2] > 0) rm[i * 4 + 3] = Math.max(0, _tops.get(key(i))! - position[i * 3 + 1]);
+  _tops.clear();
 }
 
 /** copyPositions for a vertex window [v0, v0 + n) of an attribute. */
@@ -289,7 +310,7 @@ export function warmGroup(scene: THREE.Object3D, origin: THREE.Vector3, id: stri
     seen.add(c.key);
     const layout: [string, number][] = [['position', 3], ['normal', 3]];
     if (c.vertexColour) layout.push(['color', c.alpha ? 4 : 3]);
-    if (c.vertexRM) layout.push(['cmRM', 2]);
+    if (c.vertexRM) layout.push(['cmRM', 4]);
     if (c.uv) layout.push(['uv', 2]);
     add(c.material.name, c.material, layout);
   }
