@@ -1,0 +1,170 @@
+{
+ "cells_compared": 58,
+ "roof_residual_median_abs": 0.031,
+ "roof_residual_p95_abs": 0.26,
+ "roof_bias_median": -0.029,
+ "iou_lidar": 0.4853,
+ "iou_osm": 0.7509,
+ "iou_lidar_tolerant": 0.6049,
+ "cells_lidar_only_beyond_1m": 228,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   -300.0,
+   -40.0
+  ],
+  [
+   -299.0,
+   -33.0
+  ],
+  [
+   -297.0,
+   -51.0
+  ],
+  [
+   -297.0,
+   -32.0
+  ],
+  [
+   -296.0,
+   -35.0
+  ],
+  [
+   -295.0,
+   -44.0
+  ],
+  [
+   -294.0,
+   -48.0
+  ],
+  [
+   -293.0,
+   -49.0
+  ],
+  [
+   -291.0,
+   -62.0
+  ],
+  [
+   -290.0,
+   -32.0
+  ],
+  [
+   -287.0,
+   -31.0
+  ],
+  [
+   -283.0,
+   -31.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 19.42,
+ "dsm_max_in_footprint": 22.34,
+ "worst_cells": [
+  [
+   -291.0,
+   -44.0,
+   17.35,
+   17.68
+  ],
+  [
+   -290.0,
+   -45.0,
+   17.42,
+   17.71
+  ],
+  [
+   -287.0,
+   -54.0,
+   14.0,
+   14.26
+  ],
+  [
+   -290.0,
+   -44.0,
+   17.46,
+   17.69
+  ],
+  [
+   -289.0,
+   -44.0,
+   17.56,
+   17.75
+  ],
+  [
+   -285.0,
+   -53.0,
+   14.0,
+   14.18
+  ],
+  [
+   -291.0,
+   -43.0,
+   17.39,
+   17.55
+  ],
+  [
+   -289.0,
+   -43.0,
+   17.6,
+   17.74
+  ],
+  [
+   -284.0,
+   -46.0,
+   17.42,
+   17.55
+  ],
+  [
+   -290.0,
+   -43.0,
+   17.49,
+   17.61
+  ],
+  [
+   -289.0,
+   -45.0,
+   17.53,
+   17.64
+  ],
+  [
+   -288.0,
+   -44.0,
+   17.67,
+   17.78
+  ],
+  [
+   -291.0,
+   -42.0,
+   17.42,
+   17.51
+  ],
+  [
+   -288.0,
+   -45.0,
+   17.63,
+   17.72
+  ],
+  [
+   -285.0,
+   -46.0,
+   17.53,
+   17.61
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\craig_420\\ref.json",
+ "iou_waiver": "lidar-only cells are the neighbours: Forbes-Craig Apartments way/810153981 (0.6 m W gap), Subway way/272917029 (hero craig_418), and the Forbes / S Craig street trees (src/_audit.json); the 10 cells inside OSM are DSM smear across the 0.6 m gap to the Apartments; 0 model-only cells",
+ "gate_missed": [],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.6049 (>= 0.97)"
+ ],
+ "ok": true,
+ "slug": "craig_420",
+ "command": "verify"
+}

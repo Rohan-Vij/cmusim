@@ -1,0 +1,116 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_420.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\craig_420.glb",
+ "inputKb": 435.8,
+ "kb": 145.1,
+ "meshes": 8,
+ "primitives": 13,
+ "tris": 3386,
+ "materials": 13,
+ "materialNames": [
+  "MAT_Brick",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_GlassDark",
+  "MAT_GlassLight",
+  "MAT_MetalGrey",
+  "MAT_MullionSilver",
+  "MAT_RoofMembraneDark",
+  "MAT_Slate",
+  "MAT_StuccoGrey",
+  "MAT_TrimDark",
+  "MAT_TrimWhite",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 29,
+  "meshes": 29,
+  "primitives": 61,
+  "tris": 3386,
+  "materials": 13
+ },
+ "proxies": {
+  "COLLIDER_CRAIG_420": {
+   "role": "collider",
+   "tris": 2396,
+   "primitives": 1
+  },
+  "SHADOW_CRAIG_420": {
+   "role": "shadow",
+   "tris": 190,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "CHASE"
+  },
+  {
+   "name": "SIGN_2",
+   "tris": 10,
+   "text": "CHASE"
+  },
+  {
+   "name": "SIGN_3",
+   "tris": 10,
+   "text": "(white panel: ELLEN FREEMAN / IMMIGRATION LAW, blue letters)"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 10,
+   "text": "4551"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 10,
+   "text": "(white tenant plaque: Ellen Freeman law office, small print)"
+  },
+  {
+   "name": "SIGN_6",
+   "tris": 10,
+   "text": "420"
+  }
+ ],
+ "glassId": {
+  "prims": 2,
+  "open": 0,
+  "punched": 134
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 3386,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 13,
+   "was": 13,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 3386,
+   "was": 3386,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_CRAIG_420",
+   "value": 190,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_CRAIG_420",
+   "value": 2396,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,56 @@
+{
+  "slug": "craig_420",
+  "osm": "way/853372508",
+  "name": "420 South Craig Street (Chase)",
+  "model": "models/craig_420.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-craig-se",
+      "x": -266.5,
+      "y": -66,
+      "heading": 312,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "forbes-front",
+      "x": -278.1,
+      "y": -64.2,
+      "heading": 330,
+      "pitch": 15,
+      "alt": 0
+    },
+    {
+      "name": "craig-st-across",
+      "x": -269.9,
+      "y": -38,
+      "heading": 255,
+      "pitch": 12,
+      "alt": 0
+    },
+    {
+      "name": "chase-door-420",
+      "x": -277,
+      "y": -37.6,
+      "heading": 265,
+      "pitch": 5,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.6049,
+    "roofMedian": 0.031,
+    "tris": 3386,
+    "calls": 13,
+    "kb": 145.1,
+    "iouWaiver": "lidar-only cells are the neighbours: Forbes-Craig Apartments way/810153981 (0.6 m W gap), Subway way/272917029 (hero craig_418), and the Forbes / S Craig street trees (src/_audit.json); the 10 cells inside OSM are DSM smear across the 0.6 m gap to the Apartments; 0 model-only cells"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/853372508",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "Chase Bank branch at the NW corner of Forbes Ave and S Craig St (420 S Craig): a Second Empire brick house with a slate mansard, a two-storey grey stucco corner block carrying the CHASE signs, and a one-storey white-panel front addition with the \"420\" bank door. Office door at 4551 Forbes. Not CMU."
+}

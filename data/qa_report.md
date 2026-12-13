@@ -21,6 +21,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | 211 South Craig Street | way/173057617 | lidar | 11.5 | 11.5 |  | 1 |
 | 311 S. Craig St. | way/44156182 | lidar | 14.6 | 14.6 |  | 1 |
 | 317-319 S. Craig St. | way/173058901 | lidar (steps) | 14.3 | 14.3 |  | 2 |
+| 420 South Craig Street (Chase) | way/853372508 | lidar (steps) | 14.9 | 14.9 |  | 2 |
 | 4609 Winthrop St. | way/44156183 | lidar | 7.7 | 7.7 |  | 1 |
 | 4612 Henry St. | way/173059417 | lidar | 10.3 | 10.3 |  | 1 |
 | 4615 Filmore St. | way/543159691 | lidar | 11.6 | 11.6 |  | 1 |
@@ -764,7 +765,6 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 | — | way/544174643 | lidar | 10.4 | 10.4 |  | 1 |
 | — | way/544174653 | lidar (steps) | 20.2 | 20.2 | -10.6 | 2 |
 | — | way/544174662 | osm_levels | 9.6 | 9.9 | -0.3 | 1 |
-| — | way/853372508 | lidar (steps) | 14.9 | 14.9 |  | 2 |
 | — | way/878747158 | lidar | 7.4 | 7.4 |  | 1 |
 | — | way/878747159 | lidar | 7.6 | 7.6 |  | 1 |
 | — | way/878747160 | lidar | 11.8 | 11.8 |  | 1 |
@@ -1108,6 +1108,7 @@ Flag threshold: |OSM − lidar| > 2.0 m.
 - Residence on Fifth: `models/residence_on_fifth.glb` (hero `residence_on_fifth`: {"iou": 0.8264, "roofMedian": 0.04, "tris": 5324, "calls": 7, "kb": 174.1, "iouWaiver": "lidar-only cells are trees (iou_cells.py + raw-point grids): Fifth Ave street trees N of the building, the tree line along the oblique S Neville St (W) face, trees/shrubs S of the building; 0 model-only cells, roof median 0.04 m"})
 - Frick Fine Arts Building: `models/frick_fine_arts.glb` (hero `frick_fine_arts`: {"iou": 0.8743, "roofMedian": 0.134, "tris": 27334, "calls": 7, "kb": 748.2, "iouWaiver": "trees crowd the NE side and the W/NW corners, plus the cloister fountain/statues and the entrance-terrace evergreens, are lidar-only; the model-only cells are the 2.0-2.45 m SW annex (model top 1.95 = DSM) and the entrance-terrace balustrade (lidar 3.0-3.4 = 2.1-2.5 m over the plaza), both between the 2.0 m model and 2.5 m lidar coverage thresholds"})
 - Schenley Plaza Pavillion: `models/schenley_plaza_pavilion.glb` (hero `schenley_plaza_pavilion`: {"iou": 0.6841, "tris": 8732, "calls": 6, "kb": 340.2, "iouWaiver": "Open-sided tent under tree canopy: tolerant IoU 0.68 is tree crowns (t3834/t3837/t3852) and the kiosk inside the check band; masked IoU 0.989, 0 model-only cells, model top 13.65 vs lidar max 13.61. Roof residual n/a on the sloped membrane (cells_compared 0); raw-return pointcheck median 0.111 m, p95 0.29 m.", "roofPointcheck": {"median": 0.111, "p95": 0.29, "n": 4683, "note": "raw lidar returns vs membrane, tree-free bearings; verify's DSM roof residual is n/a on the sloped membrane (cells_compared 0)"}})
+- 420 South Craig Street (Chase): `models/craig_420.glb` (hero `craig_420`: {"iou": 0.6049, "roofMedian": 0.031, "tris": 3386, "calls": 13, "kb": 145.1, "iouWaiver": "lidar-only cells are the neighbours: Forbes-Craig Apartments way/810153981 (0.6 m W gap), Subway way/272917029 (hero craig_418), and the Forbes / S Craig street trees (src/_audit.json); the 10 cells inside OSM are DSM smear across the 0.6 m gap to the Apartments; 0 model-only cells"})
 - The Atrium: `models/the_atrium.glb` (hero `the_atrium`: {"iou": 0.8923, "roofMedian": 0.08, "tris": 29366, "calls": 8, "kb": 770.8, "iouWaiver": "Lidar-only cells are street-tree canopy over Winthrop/S Dithridge/Filmore and kerbside vans in the 6 m buffer (OSM outline offset ~2 m N / 2.6 m E); with cells outside the building masked the tolerant IoU is 0.991 (src/iou_cells.py)"})
 - Zupanic Family STEM Center: `models/zupanic_stem.glb` (hero `zupanic_stem`: {"iou": 0.9885, "roofMedian": 0.02, "tris": 4746, "calls": 13, "kb": 169.5})
 - TCS Hall: `models/tcs_hall.glb` (hero `tcs_hall`: {"iou": 0.8723, "roofMedian": 0.04, "tris": 9868, "calls": 21, "kb": 298.8})

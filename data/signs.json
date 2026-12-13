@@ -259,6 +259,11 @@
     "craig_400": {
       "SIGN_1": { "text": "芋见 BAO", "style": { "font": "sans-bold", "colour": "#5a2a3c", "background": "none", "align": "center" }, "source": "Street View Sep 2026, NE corner of S Craig / Filmore: dark plum letters on the white box sign" },
       "SIGN_2": { "text": "HANDMADE HEALTHY FOOD\n^4126877777", "style": { "font": "sans", "colour": "#4a3a40", "background": "none", "align": "center" }, "source": "Street View Sep 2026: the white band under the box sign; the phone matches the OSM tag" }
+    },
+    "craig_420": {
+      "SIGN_1": { "style": { "font": "sans-bold", "colour": "#1b4f9c", "background": "none", "align": "center", "effect": "raised" }, "source": "Street View Nov 2024, Forbes / S Craig: dark blue CHASE letters with the blue octagon logo on the pale grey render (blender/reference/craig_420/REVIEW.md defect 1)" },
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#1b4f9c", "background": "none", "align": "center", "effect": "raised" }, "source": "CHASE on the Craig face (as SIGN_1)" },
+      "SIGN_3": { "override": true, "text": "ELLEN FREEMAN\n^IMMIGRATION LAW", "style": { "font": "sans-bold", "colour": "#1b4f9c", "background": "#f4f4f2", "align": "center" }, "source": "blue letters on the white panel high on the Craig face (blender/reference/craig_420/NOTES.md Signs)" }
     }
   }
 }
