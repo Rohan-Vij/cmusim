@@ -1,0 +1,41 @@
+{
+ "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_craig_apartments.raw.glb",
+ "objects": 34,
+ "triangles": 9482,
+ "materials": 14,
+ "proxies": {
+  "SHADOW_FORBES_CRAIG_APARTMENTS": {
+   "name": "SHADOW_FORBES_CRAIG_APARTMENTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 14,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 260,
+   "usedObjects": 14,
+   "boxedObjects": 0,
+   "tris": 260,
+   "ok": true
+  },
+  "COLLIDER_FORBES_CRAIG_APARTMENTS": {
+   "name": "COLLIDER_FORBES_CRAIG_APARTMENTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 551,
+   "reliefParts": 225,
+   "droppedFaces": 820,
+   "trisAfterRelief": 7270,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7270,
+   "tris": 7270,
+   "ok": true
+  }
+ },
+ "kb": 1125.3,
+ "ok": true,
+ "slug": "forbes_craig_apartments",
+ "command": "export"
+}

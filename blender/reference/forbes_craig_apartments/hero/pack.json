@@ -1,0 +1,92 @@
+{
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_craig_apartments.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\forbes_craig_apartments.glb",
+ "inputKb": 1125.3,
+ "kb": 318.3,
+ "meshes": 8,
+ "primitives": 14,
+ "tris": 9472,
+ "materials": 14,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Louvre",
+  "MAT_MetalGrey",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_VentTan",
+  "MAT_WhiteMetal",
+  "MAT_WhitePanel"
+ ],
+ "input_": {
+  "nodes": 33,
+  "meshes": 33,
+  "primitives": 86,
+  "tris": 9472,
+  "materials": 14
+ },
+ "proxies": {
+  "COLLIDER_FORBES_CRAIG_APARTMENTS": {
+   "role": "collider",
+   "tris": 7270,
+   "primitives": 1
+  },
+  "SHADOW_FORBES_CRAIG_APARTMENTS": {
+   "role": "shadow",
+   "tris": 260,
+   "primitives": 1
+  }
+ },
+ "signs": [
+  {
+   "name": "SIGN_1",
+   "tris": 10,
+   "text": "4531"
+  }
+ ],
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 286
+ },
+ "budgets": {
+  "meshes": {
+   "value": 8,
+   "max": 8,
+   "ok": true
+  },
+  "tris": {
+   "value": 9472,
+   "max": 60000,
+   "ok": true
+  },
+  "materialsUnchanged": {
+   "value": 14,
+   "was": 14,
+   "ok": true
+  },
+  "trisUnchanged": {
+   "value": 9472,
+   "was": 9472,
+   "ok": true
+  },
+  "shadow": {
+   "name": "SHADOW_FORBES_CRAIG_APARTMENTS",
+   "value": 260,
+   "max": 3000,
+   "ok": true
+  },
+  "collider": {
+   "name": "COLLIDER_FORBES_CRAIG_APARTMENTS",
+   "value": 7270,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true
+}

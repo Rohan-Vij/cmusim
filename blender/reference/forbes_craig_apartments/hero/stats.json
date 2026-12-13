@@ -1,0 +1,104 @@
+{
+ "slug": "forbes_craig_apartments",
+ "blend": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\forbes_craig_apartments.blend",
+ "collection": "FORBES_CRAIG_APARTMENTS",
+ "children": [
+  "FORBES_CRAIG_APARTMENTS_MASSING",
+  "FORBES_CRAIG_APARTMENTS_FACADE_S",
+  "FORBES_CRAIG_APARTMENTS_WINDOW_DETAIL",
+  "FORBES_CRAIG_APARTMENTS_FACADE_E",
+  "FORBES_CRAIG_APARTMENTS_FACADE_N",
+  "FORBES_CRAIG_APARTMENTS_FACADE_W",
+  "FORBES_CRAIG_APARTMENTS_VENT_DETAIL",
+  "FORBES_CRAIG_APARTMENTS_RAIL_DETAIL",
+  "FORBES_CRAIG_APARTMENTS_ROOFS"
+ ],
+ "objects": 34,
+ "meshObjects": 34,
+ "triangles": 9482,
+ "materials": 14,
+ "materialNames": [
+  "MAT_BrickRed",
+  "MAT_CastStone",
+  "MAT_Concrete",
+  "MAT_DarkBronze",
+  "MAT_GlassDark",
+  "MAT_Louvre",
+  "MAT_MetalGrey",
+  "MAT_MetalPanel",
+  "MAT_MullionSilver",
+  "MAT_RailSteel",
+  "MAT_RoofMembraneDark",
+  "MAT_VentTan",
+  "MAT_WhiteMetal",
+  "MAT_WhitePanel"
+ ],
+ "glassMaterials": [
+  "MAT_GlassDark"
+ ],
+ "signs": [
+  "SIGN_1"
+ ],
+ "proxies": {
+  "SHADOW_FORBES_CRAIG_APARTMENTS": {
+   "name": "SHADOW_FORBES_CRAIG_APARTMENTS",
+   "budget": 3000,
+   "source": "massing",
+   "sourceObjects": 14,
+   "smallObjects": "drop",
+   "smallBelowM": 0.0,
+   "planarTris": 260,
+   "usedObjects": 14,
+   "boxedObjects": 0,
+   "tris": 260,
+   "ok": true
+  },
+  "COLLIDER_FORBES_CRAIG_APARTMENTS": {
+   "name": "COLLIDER_FORBES_CRAIG_APARTMENTS",
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 34,
+   "usedObjects": 34,
+   "boxedObjects": 0,
+   "parts": 551,
+   "reliefParts": 225,
+   "droppedFaces": 820,
+   "trisAfterRelief": 7270,
+   "smallObjects": "relief-dropped",
+   "planarTris": 7270,
+   "tris": 7270,
+   "ok": true
+  }
+ },
+ "checks": {
+  "triangles": {
+   "value": 9482,
+   "max": 60000,
+   "ok": true
+  },
+  "glassNaming": {
+   "issues": [],
+   "ok": true
+  },
+  "signs": {
+   "issues": [],
+   "ok": true
+  },
+  "massing": {
+   "collection": "FORBES_CRAIG_APARTMENTS_MASSING",
+   "ok": true
+  },
+  "SHADOW_FORBES_CRAIG_APARTMENTS": {
+   "value": 260,
+   "max": 3000,
+   "ok": true
+  },
+  "COLLIDER_FORBES_CRAIG_APARTMENTS": {
+   "value": 7270,
+   "max": 16000,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "command": "stats"
+}

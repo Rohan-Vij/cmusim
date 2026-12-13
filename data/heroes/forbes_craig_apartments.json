@@ -1,0 +1,51 @@
+{
+  "slug": "forbes_craig_apartments",
+  "osm": "way/810153981",
+  "name": "Forbes-Craig Apartments",
+  "model": "models/forbes_craig_apartments.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "forbes-front",
+      "x": -300.7,
+      "y": -72.2,
+      "heading": 341,
+      "pitch": 16,
+      "alt": 0
+    },
+    {
+      "name": "entrance-sidewalk",
+      "x": -304.1,
+      "y": -64.3,
+      "heading": 341,
+      "pitch": 10,
+      "alt": 0
+    },
+    {
+      "name": "forbes-sw",
+      "x": -330.1,
+      "y": -79.0,
+      "heading": 23,
+      "pitch": 14,
+      "alt": 0
+    }
+  ],
+  "metrics": {
+    "iou": 0.681,
+    "roofMedian": 0.04,
+    "tris": 9472,
+    "calls": 14,
+    "kb": 318.3,
+    "iouWaiver": "Lidar-only cells in the 6 m verify buffer are neighbours (420 S Craig/Chase, Subway, Lutheran University Center), tree crowns, the Forbes street-tree canopy and the rear roof of the 420 S Craig block (src/iou_cells.py); neighbour- and tree-masked tolerant IoU 0.8845, roof median 0.04 m, 0 model-only cells"
+  },
+  "sources": [
+    "https://www.pc.pitt.edu/housing-services/university-owned-housing/forbes-craig-apartments",
+    "https://safety.pitt.edu/sites/default/files/OccHandBooks/ForbesCraigApts.pdf",
+    "https://www.hr.pitt.edu/node/1546",
+    "https://www.openstreetmap.org/way/810153981",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "cmu": false,
+  "note": "University of Pittsburgh upper-class / Honors apartments (also called Forbes-Craig Honors House), 4531 Forbes Ave at the NW corner with S Craig St: a six-storey red-brick slab, 12 bays on Forbes with a white cast-stone portal and recessed 8-riser stair under the \"4531\" numerals, a W stair bulkhead and N elevator penthouse rising flush from the walls, and a full-height chimney on the rear. Acquired by Pitt in 1964. Not CMU."
+}
