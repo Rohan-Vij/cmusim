@@ -49,7 +49,7 @@ redo the 8-heading 3D survey.**
 | **Tudor gable pavilion** (`M_Gable`, S) | u_s 215.0-220.6, v_s 173.3-178.3 | eaves 31.8, **ridge 34.35** along u_s at v_s 175.8 | steep (about 48 deg) gable facing **east onto Morewood Ave**, with a brick stepped/parapet gable end. Lidar profile across: 31.8 (v_s 173.5) -> 34.3 (175.6-176.0) -> 31.8 (178.0) |
 | gable-end wall (`M_GableEnd`, S) | u_s 219.8-220.6 | peak **35.6** (finial / raised parapet gable) | returns 35.3-35.7 over u_s 219.5-220.6 |
 | pavilion N part (`M_Pav_N`, S) | u_s 215.0-219.8, v_s 178.3-181.4 | 29.2 inside 31.8 parapets (E, N) | E face at u_s 219.8 here (the gable bay projects to 220.6) |
-| entrance canopy (`M_Canopy_W`, `M_Canopy_E`) | W: between the wing's N wall and v 125.3, u 252.45-255.6, top 16.05. E: u 255.6-258.1, v 123.0-129.4, top 16.85 | 15.8-16.2 / 16.6-16.9 | one-storey canopy over the **main entrance** in the court between the SE wing and the E stair bay. The court u 252.5-255.5, v 125.5-128.5 has no returns (open to the sky) |
+| main entrance (`M_Porch`, `M_Vestibule`, `M_Canopy`; entrance fix Dec 2026) | porch block between the wing's N wall and v 124.35, u 252.45-255.25, top 15.9. Vestibule u 252.45-256.0, v 124.35-128.55, glazed roof 16.25, storefront at u 256.0. Canopy u 255.5-258.1, v 124.35-128.75, 16.25-16.85 | 15.8-15.9 / none / 16.7-16.9 | see "Entrance fix" below. The old two-slab canopy (a 15.85 -> 16.85 slope and a slab reaching v 123.0-129.4) was wrong |
 
 The OSM outline sits within about 1 m of the lidar walls. It misses the SW tower's full width (OSM S face v 104.1,
 lidar 103.15) and draws the S-face notch deeper (OSM v 109, lidar 107.0).
@@ -108,7 +108,7 @@ Triangles: 464 (`hero.mjs stats`); the shadow and collider proxies are 456 each.
   visible from the street.
 - Whether the 31.8 bands on the SE wing are solid brick screen walls or a roof structure. The 3D survey should check.
 - Gable roof material and colour, and the exact profile of the stepped gable end.
-- The canopy height is modelled flat in two pieces. The lidar slopes 15.8 -> 16.9 toward the street.
+- The entrance vestibule's roof is taken to be glazing because the lidar has no returns over it; not seen in imagery.
 
 ## Scripts (src/)
 
@@ -200,3 +200,21 @@ proud of the massing face, so 0.11 m reveals).
   brick W of the white NE corner.
 - Exact window column counts on the E face N half (8) and the S half W face (10). Both are counted from obliques.
 - The exposed lower level on the S side, still unconfirmed.
+
+## Entrance fix (Dec 2026)
+
+The in-app entrance read as two floating slabs over doors at the back of an open court with lawn in it. Raw 2024 lidar
+(all classes, 0.5 m cells in grid M) and Street View Sep 2023 (Morewood Ave, headings 262-268 and 315) give:
+
+- **Low porch block**: roof 15.8-15.9, flat, over u 252.5-255.2, v 122.4-124.4. The old 15.85 -> 16.85 slope was edge
+  mixing with the canopy. Street View: a white one-storey block with a tan band over dark double doors facing east.
+- **Canopy**: 16.7-16.9 over u 255.5-258.1, v 124.3-128.8. It stops at v 124.3 (ground 12.9-13.0 under v 123-124.2), so the
+  old slab to v 123.0 stuck out past the porch. Thick tan fascia, one row of downlights in the soffit.
+- **Main doors**: a dark-framed glass storefront (doors in the middle) under the canopy, about 1.5-2 m behind the
+  fascia and nearly flush with the stair bay's white S pier (no pier return shows in the 262-heading pano). The model puts it at
+  u 256.0. Behind it, u 252.5-255.5 v 125.5-128.5 has no returns at all, which reads as a glazed vestibule roof, not an
+  open court. The old doors at u 252.5 are gone (inside the vestibule massing now).
+- **Sill**: lidar ground 12.85-12.95 across the plaza and at the walls; the doors start at grade + 0.02. No steps or ramp.
+- The paving, planters, raised bed, bike rack and lamps are in `data/landscape/morewood.json` (stever_* ids).
+
+`verify` is unchanged (tolerant IoU 0.8926, roof median 0.01, 0 model-only cells); waiver kept.

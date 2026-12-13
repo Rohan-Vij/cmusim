@@ -1,11 +1,11 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\stever_house.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\stever_house.glb",
- "inputKb": 1258,
- "kb": 330.9,
+ "inputKb": 1276.2,
+ "kb": 332.4,
  "meshes": 8,
  "primitives": 14,
- "tris": 10663,
+ "tris": 10759,
  "materials": 14,
  "materialNames": [
   "MAT_Brick",
@@ -24,21 +24,21 @@
   "MAT_WindowFrameGreen"
  ],
  "input_": {
-  "nodes": 107,
-  "meshes": 107,
-  "primitives": 190,
-  "tris": 10663,
+  "nodes": 113,
+  "meshes": 113,
+  "primitives": 202,
+  "tris": 10759,
   "materials": 14
  },
  "proxies": {
   "COLLIDER_STEVER_HOUSE": {
    "role": "collider",
-   "tris": 7517,
+   "tris": 7579,
    "primitives": 1
   },
   "SHADOW_STEVER_HOUSE": {
    "role": "shadow",
-   "tris": 480,
+   "tris": 492,
    "primitives": 1
   }
  },
@@ -49,11 +49,7 @@
    "text": "(Stever House entrance plaque, wording not legible)"
   }
  ],
- "glassId": {
-  "prims": 3,
-  "open": 10,
-  "punched": 4842
- },
+ "glassId": false,
  "budgets": {
   "meshes": {
    "value": 8,
@@ -61,7 +57,7 @@
    "ok": true
   },
   "tris": {
-   "value": 10663,
+   "value": 10759,
    "max": 60000,
    "ok": true
   },
@@ -71,19 +67,19 @@
    "ok": true
   },
   "trisUnchanged": {
-   "value": 10663,
-   "was": 10663,
+   "value": 10759,
+   "was": 10759,
    "ok": true
   },
   "shadow": {
    "name": "SHADOW_STEVER_HOUSE",
-   "value": 480,
+   "value": 492,
    "max": 3000,
    "ok": true
   },
   "collider": {
    "name": "COLLIDER_STEVER_HOUSE",
-   "value": 7517,
+   "value": 7579,
    "max": 16000,
    "ok": true
   }

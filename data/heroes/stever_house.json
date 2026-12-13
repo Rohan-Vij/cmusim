@@ -10,7 +10,7 @@
   "viewpoints": [
     {
       "name": "morewood-entrance",
-      "x": 267.0,
+      "x": 267,
       "y": 136.3,
       "heading": 268,
       "pitch": 10,
@@ -36,9 +36,9 @@
   "metrics": {
     "iou": 0.8926,
     "roofMedian": 0.01,
-    "tris": 10663,
+    "tris": 10759,
     "calls": 14,
-    "kb": 330.9,
+    "kb": 332.4,
     "iouWaiver": "159 lidar-only cells, none inside OSM and all outside the walls: 102 multi-return tree crowns (Morewood lawn, between Stever and Mudge, the W side), 34 young street trees on the Morewood lawn, 6 the big crown N of the NW block, its skirt in front of the N entry and a crown at the gable, 15 shrubs along the W side and lawn edges, 2 DSM interpolation next to crowns; no missing Stever volume (review: renders/review/lidar_only.json)"
   },
   "sources": [

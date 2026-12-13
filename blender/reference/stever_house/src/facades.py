@@ -436,11 +436,32 @@ column(w, 2.6, ground=False)
 finish(w, "E", Z_WPAR, castband=WB, cop_in=0.8)
 
 # ================================================================== EAST elevation (Morewood Ave)
-# entrance court face (u 252.5, v 122.45 -> 128.5): full-height dark curtain wall over the main entrance doors
+# entrance court face (u 252.5, v 122.45 -> 128.5): full-height dark curtain wall over the main entrance. Below 15.9
+# it is inside the porch block and the vestibule (massing.py), so the skin starts at the porch roof
 w = Wall("Court_E", M, (252.5, 122.45), (252.5, 128.5))
-door(w, 1.4, 4.6, za=L1 + 0.02)
 curtain(w, 0.25, w.L - 0.25, 16.9, 29.2)
-finish(w, "E", Z_PARA, base=True)
+finish(w, "E", Z_PARA, z0=15.85, base=True)
+# entrance fix (Dec 2026, Street View Sep 2023 + raw lidar; massing.py "main entrance"):
+# white one-storey porch block S of the main doors: dark double doors under a tan band on its E face
+WN = MS["WING_N"]
+U_PORCH, U_STORE, V_SPLIT = MS["U_PORCH"], MS["U_STORE"], MS["V_SPLIT"]
+w = Wall("Porch_E", M, (U_PORCH, WN(U_PORCH)), (U_PORCH, V_SPLIT))
+door(w, 0.3, w.L - 0.35, zb=15.25)
+finish(w, "E", 15.9, base=False, mat_up=WHITEP, cop_in=0.3, castband=[(15.3, 15.9)])
+# the vestibule's short S return (white), between the porch block and the storefront
+w = Wall("Vest_S", M, (U_PORCH, V_SPLIT), (U_STORE, V_SPLIT))
+finish(w, "E", 16.25, base=False, mat_up=WHITEP, coping=False)
+# glass storefront with the main doors (the middle two of four lites) under the canopy; head 15.75, then white to the
+# soffit at 16.25
+w = Wall("Vest_E", M, (U_STORE, V_SPLIT), (U_STORE, 128.55))
+_za = w.ground(0.12, w.L - 0.12, w=1.0, fn=max) + 0.02
+_zh = 15.75
+w.holes.append((0.12, w.L - 0.12, _za, _zh))
+w.mb.rect_w(0.12, w.L - 0.12, _za, _zh, G_W, 1, GDARK)
+frame(w, 0.12, w.L - 0.12, _za, _zh, 4, (_za + 2.3,), fw=0.09, mw=0.07, d=0.08, m=MULL)
+for _x in (w.L / 2 - 0.14, w.L / 2 + 0.14):                         # pull handles on the two door leaves
+    w.db.box(_x - 0.02, _x + 0.02, G_W + 0.08, G_W + 0.12, _za + 0.9, _za + 1.25, SILVER, "FTDLR")
+finish(w, "E", 16.25, base=False, mat_up=WHITEP, coping=False, ext0=0.0, ext1=0.0)
 # court N side (bar N-half S face + E bay S side, v 128.5, u 252.5 -> 256.6): brick, 1 window column
 w = Wall("Court_N", M, (252.5, 128.5), (256.6, 128.5))
 column(w, 1.2, ground=False)
@@ -567,8 +588,7 @@ gbox(M, 244.4, 245.6, 122.5, 123.7, 33.15, 34.25, METAL)
 # review fix 7: cast-stone coping on the new NW-block E-edge parapet (M_Para_NWE_E, u 241.55-242.05, v 159.5-162.65;
 # stops at v 162.2 where the N_NW coping takes over)
 gbox(M, 241.5, 242.11, 159.5, 162.2, Z_PARA - 0.10, Z_PARA + 0.05, CAST)
-# review fix 5: cast-stone fascia band capping the white entrance porch (M_Canopy_W slopes 15.85 -> 16.85 along u)
-CW = MS["CANOPY_W_TOP"]
+# tan fascia round the entrance canopy (M_Canopy, 16.25-16.85; entrance fix Dec 2026)
 
 
 def fascia(F, ring, z_at, depth=0.3, off=0.04, lip=0.02, m=CAST):
@@ -590,8 +610,11 @@ def fascia(F, ring, z_at, depth=0.3, off=0.04, lip=0.02, m=CAST):
     fxyz([(*F(u, v), z_at(u) + lip) for u, v in P], (0, 0, 1), m)
 
 
-fascia(M, [(252.45, 122.45), (255.6, 121.65), (255.6, 125.3), (252.45, 125.3)], CW)
-fascia(M, [(255.6, 123.0), (258.1, 123.0), (258.1, 129.4), (255.6, 129.4)], lambda u: 16.85)
+fascia(M, [(255.5, V_SPLIT), (258.1, V_SPLIT), (258.1, 128.75), (255.5, 128.75)], lambda u: 16.85, depth=0.62)
+# downlights in the canopy soffit (Street View: one row over the doors), 2 mm under it
+for _v in (125.4, 126.45, 127.5):
+    fxyz([(*M(256.75, _v - 0.15), 16.24), (*M(257.05, _v - 0.15), 16.24), (*M(257.05, _v + 0.15), 16.24),
+          (*M(256.75, _v + 0.15), 16.24)], (0, 0, -1), WHITEP)
 # roof hatch on the SW tower deck
 gbox(M, 236.0, 237.0, 104.5, 105.5, 32.15, 32.6, METAL)
 

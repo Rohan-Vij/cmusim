@@ -12,7 +12,8 @@
 # 1.9 m at v 138.8), a brick stair tower at the SW corner (32.2 / parapet 32.9), a raised central block (33.1-33.4,
 # monopitch up to the east) and a mechanical penthouse (37.3-37.6) on the roof, a skewed SE wing with 31.8 parapets
 # and a steep Tudor gable (ridge 34.35, gable-end finial 35.6) facing Morewood Ave, a dark curtain-wall stair bay
-# on the E face (parapet 30.8), and a one-storey entrance canopy (15.9-16.9) between the wing and that bay.
+# on the E face (parapet 30.8), and the main entrance between the wing and that bay: a one-storey white block (15.9),
+# a glass-roofed vestibule with the storefront doors, and a flat canopy (16.25-16.85) in front of them.
 import json
 import math
 
@@ -141,14 +142,22 @@ gable_u("M_GableEnd", S, 219.8, 220.6, 173.3, 178.3, 32.4, 35.6, 175.8, roofmat=
 add_prism("M_Pav_N", rect(S, 215.0, 219.8, 178.3, 181.4), Z_WING)
 walls("M_Pav_N_Para", S, 215.0, 219.8, 178.3, 181.4, Z_WING - 0.1, Z_WPAR, 0.8, "en")
 
-# ---- entrance canopy between the wing and the E bay (lidar 15.8-16.2 west part, 16.6-16.9 east part) ----
-# review fix 5: the real porch is a white flat-roofed box (Sep 2023 pano); the W piece's roof slopes 15.85 -> 16.85
-# toward the street (lidar 15.8 -> 16.9, NOTES) so it meets the E piece without a step
-CANOPY_W_TOP = lambda u: 15.85 + (u - 252.45) * (16.85 - 15.85) / (255.6 - 252.45)
-add_prism("M_Canopy_W", [M(252.45, 122.45), M(255.6, 121.65), M(255.6, 125.3), M(252.45, 125.3)],
-          [CANOPY_W_TOP(252.45), CANOPY_W_TOP(255.6), CANOPY_W_TOP(255.6), CANOPY_W_TOP(252.45)],
-          base=15.6, mat="MAT_WhitePanel", roofmat="MAT_RoofMembrane", topfaces=[(0, 1, 2, 3)])
-add_prism("M_Canopy_E", rect(M, 255.6, 258.1, 123.0, 129.4), 16.85, base=16.35, mat="MAT_WhitePanel",
+# ---- main entrance between the wing and the E bay (entrance fix, Dec 2026) ----
+# Raw 2024 lidar, all classes, 0.5 m cells (zgrid.py 249 262 118 133 0.5): two flat roofs, not a slope.
+#   low roof 15.8-15.9 over u 252.5-255.2, v 122.4-124.4 (the old 15.85 -> 16.85 slope was edge mixing with the canopy);
+#   high canopy 16.7-16.9 over u 255.5-258.1, v 124.3-128.8 (not v 123.0-129.4: ground 12.9-13.0 at v 123-124.2);
+#   no returns at all over u 252.5-255.5, v 125.5-128.5 (12 cells at 2-4 points / cell elsewhere) = a glazed roof.
+# Street View Sep 2023 (Morewood Ave, headings 262-268, and from the SE at 315): a one-storey white block with a tan
+# band over dark double doors (the low roof), and a glass storefront with the main doors under a thick tan canopy
+# fascia with downlights, between that block and the white S pier of the stair bay (sign on the pier). The doors sit
+# about 1.5-2 m behind the fascia, near the pier's face; the door sills are at grade (lidar ground 12.85-12.95, no step).
+WING_N = lambda u: 122.46 - (u - 252.48) * (1.43 / 5.52)   # wing N face: M(252.48, 122.46) -> M(258.0, 121.03)
+U_PORCH, U_STORE, V_SPLIT = 255.25, 256.0, 124.35
+add_prism("M_Porch", [M(252.45, WING_N(252.45)), M(U_PORCH, WING_N(U_PORCH)), M(U_PORCH, V_SPLIT), M(252.45, V_SPLIT)],
+          15.9, mat="MAT_WhitePanel")
+add_prism("M_Vestibule", rect(M, 252.45, U_STORE, V_SPLIT, 128.55), 16.25, mat="MAT_DarkPanel",
+          roofmat="MAT_GlassDark")
+add_prism("M_Canopy", rect(M, 255.5, 258.1, V_SPLIT, 128.75), 16.85, base=16.25, mat="MAT_CastStone",
           roofmat="MAT_RoofMembrane")
 
 # =====================================================================================================
@@ -207,6 +216,7 @@ MATS = {
     "MAT_Slate": ((0.24, 0.25, 0.27, 1), 0.7, 0.0),           # steep gable roof (dark)
     "MAT_CastStone": ((0.80, 0.76, 0.68, 1), 0.8, 0.0),       # gable coping / finial
     "MAT_WhitePanel": ((0.86, 0.85, 0.81, 1), 0.8, 0.0),     # entrance porch (same as facades.py)
+    "MAT_GlassDark": ((0.09, 0.11, 0.13, 1), 0.06, 0.3),     # glazed roof of the entrance vestibule (as facades.py)
 }
 for n, (col, rough, met) in MATS.items():
     m = bpy.data.materials.get(n) or bpy.data.materials.new(n)
