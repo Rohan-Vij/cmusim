@@ -91,7 +91,7 @@ const OUTSIDE = '#0d0b0b';
 /** fill per ground / surface class (OSM ground classes and landscape surface types) */
 const FILL: Record<string, string> = {
   forest: '#1d3222', wood: '#1d3222', scrub: '#26392a', grass: '#2a442c', lawn: '#2e4d2e', turf: '#2c5333', meadow: '#34472b',
-  pitch: '#2a5532', groundcover: '#2a4229', planting: '#29392a', mulch: '#352a22', flower_bed: '#43302f',
+  pitch: '#2a5532', groundcover: '#2a4229', planting: '#29392a', mulch: '#352a22', flower_bed: '#43302f', rain_garden: '#2f3a2a', setts: '#3e3b39',
   parking: '#2b2a2c', paved_area: '#3a3735', road: '#353538', asphalt: '#353538', gravel: '#46413b',
   sidewalk: '#4f4a45', path: '#57514b', concrete: '#524d47', granite: '#57524c', stone: '#57524c', pavers_light: '#5a544d',
   brick_pavers: '#573f3b', tactile: '#5d5034', steps: '#655e55', water: '#1c3550',

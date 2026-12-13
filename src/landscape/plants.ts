@@ -8,7 +8,7 @@ import { bbox, hashN, hashStr, inRings, rng, type Ground } from './util';
 
 /**
  * Deterministic instanced scatter of shrubs, grasses, perennials, groundcover and flowers inside
- * planting / mulch / flower_bed / groundcover / meadow surfaces. Species mix and density come from
+ * planting / mulch / flower_bed / groundcover / meadow / rain_garden surfaces. Species mix and density come from
  * the surface (`mix`, `density`, `seed`) or per-type defaults. Instances are bucketed per species x
  * 64 m grid cell (one InstancedMesh each, tight bounds, frustum + distance culled), sorted by a
  * per-instance hash so a quality preset thins a bucket by lowering `count` (no rebuild).
@@ -197,8 +197,10 @@ const DEFAULT_MIX: Record<string, Record<string, number>> = {
   flower_bed: { flowers_yellow: 2, flowers_purple: 2, flowers_red: 1.5, flowers_white: 1, flowers_pink: 1.5, perennial: 1 },
   groundcover: { groundcover: 6, fern: 1, perennial: 1 },
   meadow: { tall_grass: 3, grass: 3, flowers_yellow: 1, flowers_purple: 1, flowers_white: 0.5 },
+  // sedges and rushes, blue flag iris, swamp milkweed / joe-pye, black-eyed susan, ferns at the edges
+  rain_garden: { tall_grass: 4, grass: 3, flowers_purple: 1.2, flowers_pink: 1, flowers_yellow: 0.8, fern: 1, perennial: 1 },
 };
-const DEFAULT_DENSITY: Record<string, number> = { planting: 1.1, mulch: 0.35, flower_bed: 4, groundcover: 3, meadow: 2.5 };
+const DEFAULT_DENSITY: Record<string, number> = { planting: 1.1, mulch: 0.35, flower_bed: 4, groundcover: 3, meadow: 2.5, rain_garden: 2.6 };
 
 function weighted(mix: Record<string, number>, r: number) {
   const entries = Object.entries(mix).filter(([k]) => k in PLANTS);

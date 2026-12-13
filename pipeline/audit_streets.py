@@ -49,7 +49,8 @@ from config import OUT, ROOT, aoi_rect
 PED = {"sidewalk", "path", "asphalt", "aggregate", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "granite",
        "stone", "cobble", "gravel", "dirt", "wood_deck", "steps", "tactile", "paved_area", "concrete", "_steps"}
 ROADLIKE = {"road", "parking"}
-NATURAL = {"grass", "forest", "scrub", "pitch", "lawn", "planting", "mulch", "flower_bed", "groundcover", "meadow", "turf"}
+NATURAL = {"grass", "forest", "scrub", "pitch", "lawn", "planting", "mulch", "flower_bed", "groundcover", "meadow", "turf",
+           "rain_garden"}
 
 CW_BACK = 0.9       # paving must be there within this far behind the kerb, at the crosswalk's landing
 CW_SKEW = 30.0      # degrees off square to the road

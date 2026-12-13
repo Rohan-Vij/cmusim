@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Crosswalk, Marking, Streets, XY } from '../data';
 import { finalizeMaterial } from '../render/materials';
-import { cumLen, drape, freeze, GLSL_NOISE, lodByTile, measureStep, offsetPath, slice, TiledBuilder, type Ground } from './util';
+import { along, cumLen, drape, freeze, GLSL_NOISE, lodByTile, measureStep, offsetPath, slice, TiledBuilder, type Ground } from './util';
 
 /**
  * Streetscape draped on the terrain: lane / centre / bike / stop-bar lines, parking stall lines,
@@ -42,10 +42,146 @@ class Decals {
     const w = m.width || 0.12;
     const [on, off] = m.dash ?? (m.style === 'dotted' ? [0.4, 0.6] : [3, 9]);
     switch (m.style) {
+      case 'hatch': case 'fill': this.hatch(m, c); break;
+      case 'kerb': this.kerb(m.path, c); break;
+      case 'bike': case 'sharrow': case 'arrow': this.symbol(m, c); break;
       case 'double': this.strip(m.path, w, c, -w * 1.4); this.strip(m.path, w, c, w * 1.4); break;
       case 'double_dashed': this.dashed(m.path, w, c, on, off, -w * 1.4); this.dashed(m.path, w, c, on, off, w * 1.4); break;
       case 'dashed': case 'dotted': this.dashed(m.path, w, c, on, off); break;
       default: this.strip(m.path, w, c);
+    }
+  }
+  /**
+   * Hatched buffer / gore (diagonal stripes inside the area, with its outline) or a solid fill (dense stripes along
+   * the area's long axis). The area is a closed polygon, or a `band` m wide strip centred on the path, whose stripes
+   * follow the path's bends.
+   */
+  hatch(m: Marking, c: THREE.Color) {
+    const w = m.width || 0.12, fill = m.style === 'fill';
+    const sw = fill ? 0.5 : w, pitch = fill ? 0.46 : Math.max(m.spacing ?? 1.5, sw * 1.5);
+    const ang = THREE.MathUtils.degToRad(fill ? 0 : m.angle ?? 45);
+    if (m.band) {
+      const hb = m.band / 2, path = m.path;
+      if (fill) { this.strip(path, m.band, c); return; }
+      if (m.outline !== false) { this.strip(path, w, c, -hb + w / 2); this.strip(path, w, c, hb - w / 2); }
+      // one stripe per `pitch` m along the path, from the left edge forward to the right edge at `angle`
+      const cum = cumLen(path), L = cum[cum.length - 1], run = m.band / Math.tan(ang);
+      for (let d = pitch / 2; d + run <= L + 1e-6; d += pitch) {
+        const a = along(path, cum, d), b = along(path, cum, d + run);
+        const pa: XY = [a.p[0] - a.t[1] * hb, a.p[1] + a.t[0] * hb], pb: XY = [b.p[0] + b.t[1] * hb, b.p[1] - b.t[0] * hb];
+        this.strip([pa, pb], sw, c);
+      }
+      return;
+    }
+    const ring = m.path[0][0] === m.path[m.path.length - 1][0] && m.path[0][1] === m.path[m.path.length - 1][1] ? m.path.slice(0, -1) : m.path;
+    if (ring.length < 3) return;
+    if (!fill && m.outline !== false) this.strip([...ring, ring[0]], w, c);
+    // axis: the longest edge; stripes at `ang` to it, clipped to the ring by even-odd crossings
+    let best = -1, ax = 1, ay = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const p = ring[i], q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (l > best) { best = l; ax = (q[0] - p[0]) / l; ay = (q[1] - p[1]) / l; }
+    }
+    const dx = ax * Math.cos(ang) - ay * Math.sin(ang), dy = ax * Math.sin(ang) + ay * Math.cos(ang); // stripe direction
+    const nx = -dy, ny = dx;
+    let n0 = Infinity, n1 = -Infinity;
+    for (const p of ring) { const v = p[0] * nx + p[1] * ny; n0 = Math.min(n0, v); n1 = Math.max(n1, v); }
+    for (let v = n0 + pitch / 2; v < n1; v += pitch) {
+      const ts: number[] = [];
+      for (let i = 0; i < ring.length; i++) {
+        const p = ring[i], q = ring[(i + 1) % ring.length];
+        const vp = p[0] * nx + p[1] * ny - v, vq = q[0] * nx + q[1] * ny - v;
+        if ((vp < 0) === (vq < 0)) continue;
+        const f = vp / (vp - vq), x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f;
+        ts.push(x * dx + y * dy);
+      }
+      ts.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < ts.length; k += 2) {
+        const P = (t: number): XY => [dx * t + nx * v, dy * t + ny * v];
+        const inset = fill ? 0 : w * 0.5;
+        if (ts[k + 1] - ts[k] > inset * 2 + 0.05) this.strip([P(ts[k] + inset), P(ts[k + 1] - inset)], sw, c);
+      }
+    }
+  }
+  /** paint over a kerb's face and top: the path runs along the kerb line with the roadway on its left */
+  kerb(path: XY[], c: THREE.Color) {
+    const p = drape(path, this.ground);
+    if (p.length < 2) return;
+    // [lateral offset (right = sidewalk), height] over the gutter edge, the 15 cm face and the top (curbProfile(1))
+    const prof: [number, number][] = [[-0.028, 0.008], [-0.006, 0.156], [0.03, 0.176], [0.17, 0.176]];
+    const offs = prof.map(([u]) => offsetPath(p, u));
+    const P = (k: number, i: number) => { const [x, y] = offs[k][i]; return [x, this.ground(x, y) + prof[k][1], -y]; };
+    for (let i = 0; i < p.length - 1; i++) for (let k = 0; k < prof.length - 1; k++) this.gb.quad(P(k, i), P(k + 1, i), P(k + 1, i + 1), P(k, i + 1), c);
+  }
+  /**
+   * Painted symbols from path[0] (tail) to path[1] (tip): the bike-lane cyclist (side view, front wheel forward, the
+   * top toward the left of the lane), a sharrow (cyclist under two chevrons), lane-use arrows.
+   */
+  symbol(m: Marking, c: THREE.Color) {
+    const [t0, t1] = m.path;
+    const L = Math.hypot(t1[0] - t0[0], t1[1] - t0[1]);
+    if (L < 0.3) return;
+    const fx = (t1[0] - t0[0]) / L, fy = (t1[1] - t0[1]) / L; // forward
+    const rx = fy, ry = -fx; // right
+    /** (forward from the tail, right of the axis) -> local xy */
+    const W = (f: number, r: number): XY => [t0[0] + fx * f + rx * r, t0[1] + fy * f + ry * r];
+    const line = (pts: [number, number][], w: number) => this.strip(pts.map(([f, r]) => W(f, r)), w, c);
+    const tri = (a: [number, number], b: [number, number], d: [number, number]) => {
+      const z = (q: XY) => this.ground(q[0], q[1]) + LIFT;
+      const [A, B, D] = [W(...a), W(...b), W(...d)];
+      // CCW seen from above in three coords (x, -y): order by the sign of the local-xy area
+      const cr = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]);
+      const [p, q] = cr > 0 ? [B, D] : [D, B];
+      this.gb.tri([A[0], z(A), -A[1]], [p[0], z(p), -p[1]], [q[0], z(q), -q[1]], c);
+    };
+    const bike = (f0: number, len: number) => {
+      // drawn in (forward f, up u) with u toward the left; 1.76 x 1.37 units, centred on the axis
+      const s = len / 1.76, uc = 0.66;
+      const P = (f: number, u: number): [number, number] => [f0 + (f + 0.88) * s, -(u - uc) * s];
+      const lw = 0.075 * s;
+      for (const cf of [-0.55, 0.55]) {
+        const ring: [number, number][] = [];
+        for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI * 2; ring.push(P(cf + Math.cos(a) * 0.33, Math.sin(a) * 0.33)); }
+        line(ring, lw);
+      }
+      line([P(-0.55, 0), P(-0.05, 0), P(-0.2, 0.5), P(-0.55, 0)], lw); // chain stay, seat tube, seat stay
+      line([P(-0.2, 0.5), P(0.38, 0.52), P(-0.05, 0)], lw); // top tube, down tube
+      line([P(0.55, 0), P(0.4, 0.62), P(0.5, 0.68)], lw); // fork, stem, bar
+      line([P(-0.3, 0.58), P(-0.1, 0.58)], lw * 1.2); // saddle
+      // rider: leg, torso, arm, head
+      line([P(-0.15, 0.62), P(0.15, 0.36), P(0.0, 0.03)], lw * 1.3);
+      line([P(-0.15, 0.62), P(0.14, 1.06)], lw * 1.6);
+      line([P(0.14, 1.04), P(0.47, 0.7)], lw * 1.1);
+      const [hf, hr] = P(0.28, 1.24), hw = W(hf, hr);
+      this.disc(hw[0], hw[1], 0.13 * s, c, 12);
+    };
+    const chevron = (f: number, size: number) => {
+      const w = 0.16 * size / 1.0;
+      line([[f - 0.45 * size, -0.5 * size], [f, 0], [f - 0.45 * size, 0.5 * size]], w);
+    };
+    if (m.style === 'bike') { bike(0, L); return; }
+    if (m.style === 'sharrow') {
+      // MUTCD 9C-9: cyclist (55 % of the length) and two chevrons ahead of it
+      bike(0, L * 0.52);
+      chevron(L * 0.78, Math.min(1.0, L * 0.3));
+      chevron(L * 0.98, Math.min(1.0, L * 0.3));
+      return;
+    }
+    // lane-use arrows: shaft 0.15 m, head 0.5 m wide (scaled down below 2.4 m)
+    const k = Math.min(1, L / 2.4), sw = 0.15 * k, hw = 0.28 * k, hl = Math.min(0.9 * k, L * 0.38);
+    const kind = m.arrow ?? 'straight';
+    const straight = kind === 'straight' || kind.startsWith('straight_');
+    const turns = (kind === 'left' || kind === 'straight_left' || kind === 'left_right' ? [-1] : []).concat(kind === 'right' || kind === 'straight_right' || kind === 'left_right' ? [1] : []);
+    const fk = straight ? L * 0.42 : L - 0.45 * k - hl * 0.4; // where a turn shaft leaves the stem
+    line([[0, 0], [straight ? L - hl + 0.02 : fk, 0]], sw);
+    if (straight) tri([L, 0], [L - hl, -hw], [L - hl, hw]);
+    for (const sgn of turns) {
+      const rho = 0.45 * k, pts: [number, number][] = [];
+      for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; pts.push([fk + Math.sin(a) * rho, sgn * (rho - Math.cos(a) * rho)]); }
+      pts.push([fk + rho, sgn * (rho + 0.05)]);
+      line(pts, sw);
+      const tipR = sgn * (rho + 0.05 + hl);
+      tri([fk + rho, tipR], [fk + rho - hw, sgn * (rho + 0.05)], [fk + rho + hw, sgn * (rho + 0.05)]);
     }
   }
   crosswalk(cw: Crosswalk) {

@@ -268,6 +268,7 @@ const OBJECTS: Record<string, Builder> = {
     k.box(2.4, 0.1, 0.12, c, 0, h - 0.8, 0);
     for (const x of [-1.05, 0, 1.05]) k.cyl(0.04, 0.05, 0.16, '#c9c4bb', x, h - 0.75, 0, 6);
     k.cyl(0.25, 0.25, 0.9, '#7d8487', 0, h - 3.4, 0.3, 10);
+    if (o.light === false) return; // a bare pole: no cobra-head street light
     k.bar(V(0, h - 3, 0), V(0, h - 2.6, -1.8), 0.04, GALV, 5);
     k.box(0.3, 0.1, 0.5, '#7d8487', 0, h - 2.62, -2.0);
     k.box(0.24, 0.02, 0.4, GLOW, 0, h - 2.68, -2.0, 'emissive');
@@ -577,10 +578,218 @@ const OBJECTS: Record<string, Builder> = {
     for (const x of [-w * 0.3, w * 0.3]) k.box(w * 0.22, h * 0.32, 0.02, '#ffb02e', x, clear + h * 0.45, -d / 2 - 0.01, 'emissive');
     k.box(w * 0.2, h * 0.22, 0.02, '#ffdf8a', 0, clear + h * 0.4, -d / 2 - 0.01, 'emissive');
   },
+  /**
+   * memorial figure on a pedestal: `size` = pedestal [w, d, h] (a dressed stone die on a plinth under a cornice, or
+   * `pedestal: "rock"`, a rough granite boulder), `height` = the figure (default 1.9 m), `pose` standing (default) or
+   * seated (on a bench block), `colour` = the figure (bronze by default). The figure faces heading.
+   */
+  statue: (k, o) => {
+    const [w, d, h] = o.size ?? [1.2, 1.2, 1.6];
+    const stone = '#a8a294';
+    if (o.pedestal === 'rock') {
+      const g = new THREE.IcosahedronGeometry(0.5, 1);
+      const p = g.getAttribute('position');
+      const rand = rng(w * 7.1 + h * 3.3);
+      for (let i = 0; i < p.count; i++) {
+        const top = p.getY(i) > 0.3 ? 0.55 : 1; // a flattish top for the figure to stand on
+        p.setXYZ(i, p.getX(i) * (0.9 + rand() * 0.2), Math.min(p.getY(i) * (0.9 + rand() * 0.2), 0.42) * top, p.getZ(i) * (0.9 + rand() * 0.2));
+      }
+      g.computeBoundingBox();
+      const bb = g.boundingBox!;
+      k.add(g.translate(0, -bb.min.y, 0).scale(w / (bb.max.x - bb.min.x), h / (bb.max.y - bb.min.y), d / (bb.max.z - bb.min.z)), '#8d877d');
+    } else if (h > 0) {
+      const ph = Math.min(0.25, h * 0.18), ch = Math.min(0.18, h * 0.12);
+      k.box(w, ph, d, stone, 0, ph / 2, 0);
+      k.box(w * 0.86, h - ph - ch, d * 0.86, '#b3ad9f', 0, ph + (h - ph - ch) / 2, 0);
+      k.box(w * 0.94, ch, d * 0.94, stone, 0, h - ch / 2, 0);
+    }
+    figure(k, o.height ?? 1.9, o.colour ?? BRONZE, h, o.pose === 'seated');
+  },
+  /** monumental column or slab: `size` [w, d, h] (default a 1.2 m square, 12 m weathering-steel shaft, tapering 10 %) */
+  column: (k, o) => {
+    const [w, d, h0] = o.size ?? [1.2, 1.2, 12];
+    const h = o.height ?? (h0 || 12);
+    const top = 0.9;
+    const g = new THREE.CylinderGeometry(Math.SQRT1_2 * top, Math.SQRT1_2, h, 4, 1).rotateY(Math.PI / 4).scale(w, 1, d).translate(0, h / 2, 0);
+    k.add(g, o.colour ?? '#7a4a2c');
+    k.box(w * 1.02, 0.04, d * 1.02, '#5e3a24', 0, 0.02, 0);
+  },
+  /** cast post under a glowing globe (Holy Spirit's corner plaza); `height` = globe centre (default 3.6 m) */
+  lamp_globe: (k, o) => {
+    const h = o.height ?? 3.6, c = o.colour ?? METAL;
+    k.cyl(0.14, 0.18, 0.5, c, 0, 0, 0, 10);
+    k.cyl(0.15, 0.15, 0.05, c, 0, 0.5, 0, 10);
+    k.cyl(0.05, 0.07, h - 0.85, c, 0, 0.55, 0, 8);
+    k.cyl(0.12, 0.06, 0.12, c, 0, h - 0.42, 0, 10);
+    k.sphere(0.3, GLOW, 0, h, 0, 'emissive');
+    k.cyl(0.04, 0.04, 0.06, c, 0, h + 0.29, 0, 6);
+  },
+  /** ornamental post with a scrolled crook arm and a lantern hanging from it; `height` = arm (default 4.2 m) */
+  pendant_lantern: (k, o) => {
+    const h = o.height ?? 4.2, c = o.colour ?? METAL;
+    k.cyl(0.13, 0.17, 0.6, c, 0, 0, 0, 10);
+    k.cyl(0.14, 0.14, 0.05, c, 0, 0.6, 0, 10);
+    k.cyl(0.05, 0.065, h - 0.55, c, 0, 0.65, 0, 8);
+    // crook: up from the post top, over a half circle, to the hook 0.64 m out in front
+    const pts = [V(0, h - 0.1, 0)];
+    for (let i = 0; i <= 8; i++) { const a = Math.PI * (1 - i / 8); pts.push(V(0, h + 0.1 + Math.sin(a) * 0.32, -0.32 - Math.cos(a) * 0.32)); }
+    k.rail(pts, 0.03, c, 5);
+    k.add(new THREE.TorusGeometry(0.16, 0.012, 4, 10, Math.PI).rotateY(Math.PI / 2).translate(0, h - 0.18, -0.2), c);
+    k.bar(V(0, h + 0.1, -0.64), V(0, h - 0.12, -0.64), 0.015, c, 4);
+    const sub = new Kit();
+    lantern(sub, 0, c);
+    for (const kd of KINDS) for (const g of sub.parts[kd]) k.parts[kd].push(g.translate(0, h - 0.97, -0.64));
+  },
+  /** wooden three-bar (Byzantine) cross on a short concrete footing; `height` default 3 m, `colour` = the timber */
+  cross: (k, o) => {
+    const h = o.height ?? 3, c = o.colour ?? '#6e4f36', s = h / 3;
+    k.box(0.5, 0.12, 0.5, CONC, 0, 0.06, 0);
+    k.box(0.16 * s, h, 0.14 * s, c, 0, h / 2, 0);
+    k.box(0.7 * s, 0.11 * s, 0.12 * s, c, 0, h - 0.28 * s, 0);
+    k.box(1.4 * s, 0.14 * s, 0.13 * s, c, 0, h - 0.68 * s, 0);
+    k.box(0.75 * s, 0.11 * s, 0.12 * s, c, 0, h * 0.32, 0, 'hard', 0, 0, -0.35);
+  },
+  /** front-load dumpster: steel bin, two plastic lids, side pockets; `size` [w, d, h] default [1.9, 1.4, 1.3], `colour` the bin */
+  dumpster: (k, o) => {
+    const [w, d, h] = o.size ?? [1.9, 1.4, 1.3];
+    const c = o.colour ?? '#2f5a3c';
+    k.box(w, h * 0.12, d * 0.86, METAL, 0, h * 0.08, 0.04);
+    // sloped front: a box sheared by stacking two
+    k.box(w, h * 0.72, d * 0.82, c, 0, h * 0.14 + h * 0.36, d * 0.09);
+    k.box(w, h * 0.72, d * 0.2, c, 0, h * 0.14 + h * 0.36, -d * 0.36, 'hard', 0, -0.28);
+    k.box(w * 1.02, h * 0.1, d * 0.9, c, 0, h * 0.91, 0.02);
+    for (const x of [-w / 4, w / 4]) k.box(w / 2 - 0.03, 0.05, d * 0.96, '#1c1d1f', x, h + 0.01, 0.0, 'hard', 0, 0.12);
+    for (const s of [-1, 1]) k.box(0.1, 0.16, d * 0.5, c, s * (w / 2 + 0.05), h * 0.6, -0.05);
+    for (const [x, z] of [[-w / 2 + 0.15, -d / 2 + 0.25], [w / 2 - 0.15, -d / 2 + 0.25], [-w / 2 + 0.15, d / 2 - 0.15], [w / 2 - 0.15, d / 2 - 0.15]]) k.cyl(0.06, 0.06, 0.1, '#1c1d1f', x, 0, z, 8);
+  },
+  /** play structure: deck on posts under a roof, slide, ladder, climbing wall and a two-seat swing frame; `size` [w, d, h] */
+  playground: (k, o) => {
+    const [w, d, h] = o.size ?? [9, 6, 3.2];
+    const post = '#3a6ea8', deckC = '#7a6a58', roof = o.colour ?? '#c94a2c', slide = '#e3b52a';
+    const dw = Math.min(w * 0.4, 3), dd = Math.min(d * 0.55, 2.6), dh = 1.4, cx = -w / 2 + dw / 2 + 0.3;
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box(0.12, h, 0.12, post, cx + x * dw / 2, h / 2, z * dd / 2);
+    k.box(dw, 0.08, dd, deckC, cx, dh, 0);
+    k.add(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4).scale(dw + 0.4, 0.9, dd + 0.4).translate(cx, h + 0.45, 0), roof);
+    for (const z of [-dd / 2, dd / 2]) k.bar(V(cx - dw / 2, dh + 0.85, z), V(cx + dw / 2, dh + 0.85, z), 0.03, post, 5);
+    // slide off the front (-z) down to the ground
+    const sl = Math.hypot(dh, 2.6), sa = Math.atan2(dh, 2.6);
+    k.box(0.55, 0.06, sl, slide, cx, dh / 2 + 0.05, -dd / 2 - 1.3, 'hard', 0, -sa);
+    for (const s of [-1, 1]) k.box(0.04, 0.22, sl, slide, cx + s * 0.29, dh / 2 + 0.15, -dd / 2 - 1.3, 'hard', 0, -sa);
+    // ladder at the back, climbing wall on the side
+    for (const s of [-1, 1]) k.bar(V(cx + s * 0.25, 0, dd / 2 + 0.6), V(cx + s * 0.25, dh, dd / 2), 0.03, post, 5);
+    for (let i = 1; i <= 4; i++) { const t = i / 5; k.bar(V(cx - 0.25, dh * t, dd / 2 + 0.6 * (1 - t)), V(cx + 0.25, dh * t, dd / 2 + 0.6 * (1 - t)), 0.02, GALV, 4); }
+    k.box(0.08, dh, dd * 0.8, '#4c9a52', cx + dw / 2 + 0.05, dh / 2, 0);
+    // swing frame: A-frames at each end, top bar, two seats
+    const sx0 = cx + dw / 2 + 1.2, sx1 = w / 2 - 0.3, sh = Math.min(h - 0.4, 2.4);
+    if (sx1 - sx0 > 1.8) {
+      for (const x of [sx0, sx1]) for (const s of [-1, 1]) k.bar(V(x, 0, s * 0.9), V(x, sh, 0), 0.045, post, 6);
+      k.bar(V(sx0, sh, 0), V(sx1, sh, 0), 0.05, post, 6);
+      for (const f of [1 / 3, 2 / 3]) {
+        const x = sx0 + (sx1 - sx0) * f;
+        for (const s of [-1, 1]) k.bar(V(x + s * 0.2, sh, 0), V(x + s * 0.2, 0.45, 0), 0.008, GALV, 3);
+        k.box(0.5, 0.04, 0.18, '#1c1d1f', x, 0.44, 0);
+      }
+    }
+  },
+  /** round (octagonal) pavilion: raised floor, eight posts, rail, conical roof with a finial; `size` [diameter, -, eave h] */
+  gazebo: (k, o) => {
+    const [dia, , eh] = o.size ?? [6, 6, 2.8];
+    const r = dia / 2, h = eh || 2.8, c = o.colour ?? '#ece8de', roof = '#4a4f55';
+    k.add(new THREE.CylinderGeometry(r + 0.15, r + 0.2, 0.3, 8).rotateY(Math.PI / 8).translate(0, 0.15, 0), '#b9b2a4');
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2, b = ((i + 1) / 8) * Math.PI * 2;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      k.cyl(0.1, 0.12, h, c, x, 0.3, z, 8);
+      if (i !== 6) k.bar(V(x, 1.15, z), V(Math.cos(b) * r, 1.15, Math.sin(b) * r), 0.035, c, 5); // the entry (front) stays open
+      k.bar(V(x, 0.3 + h, z), V(Math.cos(b) * r, 0.3 + h, Math.sin(b) * r), 0.07, c, 5);
+    }
+    k.add(new THREE.ConeGeometry(r + 0.5, r * 0.75, 8, 1).rotateY(Math.PI / 8).translate(0, 0.3 + h + r * 0.375, 0), roof);
+    k.cyl(0.04, 0.12, 0.6, roof, 0, 0.3 + h + r * 0.75 - 0.05, 0, 8);
+    k.sphere(0.09, '#c8a640', 0, 0.3 + h + r * 0.75 + 0.6, 0);
+  },
+  /** flexible delineator post: a slim tube with reflective bands on a black base; `colour` white (default) or yellow */
+  flex_post: (k, o) => {
+    const c = o.colour ?? '#f2f2ee', h = o.height ?? 1.0;
+    k.cyl(0.12, 0.13, 0.04, '#1c1d1f', 0, 0, 0, 10);
+    k.cyl(0.04, 0.045, h, c, 0, 0.04, 0, 8);
+    for (const y of [h * 0.68, h * 0.84]) k.cyl(0.042, 0.042, 0.07, '#d9dde0', 0, y, 0, 8, 'emissive');
+  },
+  /** precast concrete block used as a seat or barrier; `size` [w, d, h] default [1.8, 0.6, 0.45] */
+  concrete_block: (k, o) => {
+    const [w, d, h] = o.size ?? [1.8, 0.6, 0.45];
+    k.box(w, h - 0.03, d, o.colour ?? '#bfbab0', 0, (h - 0.03) / 2, 0);
+    k.box(w - 0.04, 0.03, d - 0.04, '#c8c3b9', 0, h - 0.015, 0);
+  },
+  /** solar parking pay station: pedestal cabinet, angled screen + keypad, solar panel on top */
+  pay_station: (k, o) => {
+    const c = o.colour ?? '#2c4a7a';
+    k.box(0.5, 0.06, 0.42, CONC, 0, 0.03, 0);
+    k.box(0.42, 1.45, 0.34, c, 0, 0.785, 0);
+    k.box(0.32, 0.22, 0.02, '#9ad1ff', 0, 1.25, -0.175, 'emissive', 0, 0.2);
+    k.box(0.22, 0.18, 0.03, '#1c1d1f', 0, 1.0, -0.17);
+    k.box(0.16, 0.05, 0.03, '#d6d9dc', 0, 0.82, -0.17);
+    k.bar(V(0, 1.5, 0.1), V(0, 1.75, 0.15), 0.03, METAL, 5);
+    k.box(0.6, 0.03, 0.45, '#1d2a44', 0, 1.78, 0.12, 'hard', 0, 0.35);
+  },
+  /** gooseneck light: a pole curving over at the top into a downlight; `height` = the bend (default 5 m) */
+  gooseneck_light: (k, o) => {
+    const h = o.height ?? 5, c = o.colour ?? METAL, R = 0.7;
+    k.cyl(0.13, 0.16, 0.5, c, 0, 0, 0, 10);
+    k.cyl(0.055, 0.075, h - 0.5, c, 0, 0.5, 0, 8);
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI; pts.push(V(0, h + Math.sin(a) * R, -(R - Math.cos(a) * R))); }
+    k.rail(pts, 0.05, c, 6);
+    k.cyl(0.11, 0.22, 0.3, c, 0, h - 0.3, -2 * R, 10);
+    k.cyl(0.19, 0.19, 0.02, GLOW, 0, h - 0.32, -2 * R, 10, 'emissive');
+  },
 };
 
+const BRONZE = '#5a4632';
+
+/**
+ * Standing or seated human figure, `H` tall standing, its base at `y0`, facing -Z: stylized smooth volumes (legs,
+ * long coat, arms at the sides, head), no face detail, read as a memorial bronze at street distance.
+ */
+function figure(k: Kit, H: number, c: string, y0: number, seated: boolean) {
+  const s = H / 1.9;
+  if (seated) {
+    // bench block, thighs forward, shins down, upright torso
+    k.box(0.9 * s, 0.45 * s, 0.55 * s, '#9d978a', 0, y0 + 0.225 * s, 0.05 * s);
+    for (const x of [-0.12, 0.12]) {
+      k.bar(V(x * s, y0 + 0.52 * s, 0.05 * s), V(x * s, y0 + 0.5 * s, -0.4 * s), 0.085 * s, c, 8, 'hard', 0.075 * s);
+      k.bar(V(x * s, y0 + 0.5 * s, -0.42 * s), V(x * s, y0 + 0.04 * s, -0.46 * s), 0.07 * s, c, 8, 'hard', 0.06 * s);
+      k.box(0.11 * s, 0.07 * s, 0.26 * s, c, x * s, y0 + 0.035 * s, -0.52 * s);
+    }
+    torso(k, s, c, y0 + 0.45 * s, 0.08 * s, true);
+    return;
+  }
+  for (const x of [-0.1, 0.1]) {
+    k.bar(V(x * s, y0, -0.02 * s), V(x * 0.9 * s, y0 + 0.92 * s, 0), 0.07 * s, c, 8, 'hard', 0.09 * s);
+    k.box(0.11 * s, 0.08 * s, 0.27 * s, c, x * s, y0 + 0.04 * s, -0.07 * s);
+  }
+  torso(k, s, c, y0 + 0.86 * s, 0, false);
+}
+
+function torso(k: Kit, s: number, c: string, y: number, z: number, seated: boolean) {
+  // coat skirt (standing) or hips (seated), chest, shoulders, arms, neck, head
+  if (!seated) k.cyl(0.2 * s, 0.25 * s, 0.32 * s, c, 0, y - 0.2 * s, z, 10);
+  k.add(new THREE.CylinderGeometry(0.24 * s, 0.19 * s, 0.6 * s, 10).scale(1, 1, 0.68).translate(0, y + 0.3 * s, z), c);
+  k.sphere(0.25 * s, c, 0, y + 0.6 * s, z, 'hard', 1, 0.32, 0.6);
+  for (const sx of [-1, 1]) {
+    const sh = V(sx * 0.24 * s, y + 0.56 * s, z);
+    const el = seated ? V(sx * 0.27 * s, y + 0.3 * s, z - 0.08 * s) : V(sx * 0.29 * s, y + 0.28 * s, z + 0.02 * s);
+    const hand = seated ? V(sx * 0.2 * s, y + 0.1 * s, z - 0.32 * s) : V(sx * 0.3 * s, y + 0.0 * s, z - 0.02 * s);
+    k.bar(sh, el, 0.06 * s, c, 6, 'hard', 0.065 * s);
+    k.bar(el, hand, 0.05 * s, c, 6, 'hard', 0.058 * s);
+    k.sphere(0.05 * s, c, hand.x, hand.y - 0.03 * s, hand.z);
+  }
+  k.cyl(0.055 * s, 0.06 * s, 0.1 * s, c, 0, y + 0.64 * s, z, 8);
+  k.sphere(0.11 * s, c, 0, y + 0.82 * s, z - 0.01 * s, 'hard', 0.9, 1.15, 1);
+}
+
 /** Types whose geometry gets a collider (walkable / blocking). */
-export const COLLIDE = new Set(['stands', 'bleachers', 'kiosk', 'bus_shelter', 'fountain', 'planter', 'planter_round', 'electrical_box', 'boulder', 'scoreboard']);
+export const COLLIDE = new Set(['stands', 'bleachers', 'kiosk', 'bus_shelter', 'fountain', 'planter', 'planter_round', 'electrical_box', 'boulder', 'scoreboard',
+  'statue', 'column', 'dumpster', 'concrete_block', 'pay_station']);
 
 export const OBJECT_TYPES = Object.keys(OBJECTS);
 
@@ -589,6 +798,8 @@ export const OBJECT_TYPES = Object.keys(OBJECTS);
 const PARAM_DEFAULTS: Record<string, Partial<LandObject>> = {
   lamp: { height: 3.8 }, lamp_double: { height: 4.2 }, light_post_tall: { height: 9 }, field_light: { height: 24 },
   utility_pole: { height: 11 }, flagpole: { height: 10 }, traffic_signal: { length: 7 }, cafe_set: { count: 4 },
+  statue: { height: 1.9 }, lamp_globe: { height: 3.6 }, pendant_lantern: { height: 4.2 }, cross: { height: 3 }, flex_post: { height: 1 },
+  gooseneck_light: { height: 5 },
 };
 /**
  * Size parameters snapped to a few buckets; the instance matrix scales the bucket's geometry back to
@@ -638,7 +849,7 @@ function canonical(o: LandObject): Canonical {
 
 // join() writes undefined / null as '' and a nested array (size) as 'w,d,h'
 const paramKey = (o: LandObject & { mount?: string; pole?: string }) =>
-  `${o.type}|${[o.size, o.rows, o.count, o.length, o.height, o.mount, o.pole, o.blade].join('|')}`;
+  `${o.type}|${[o.size, o.rows, o.count, o.length, o.height, o.mount, o.pole, o.blade, o.light, o.pose, o.pedestal].join('|')}`;
 
 /**
  * Tint analysis of a key's geometry: which vertices take the object's `colour` parameter. Built
@@ -730,7 +941,10 @@ export function lampHeads(o: LandObject): THREE.Vector3[] | null {
     case 'light_post_tall': return [V(0, (o.height ?? 9) + 0.71, -2.55)];
     case 'bollard_light': return [V(0, 0.82, 0)];
     case 'field_light': return [V(0, (o.height ?? 24) + 1.0, -0.45)];
-    case 'utility_pole': return [V(0, (o.height ?? 11) - 2.68, -2.0)];
+    case 'utility_pole': return o.light === false ? null : [V(0, (o.height ?? 11) - 2.68, -2.0)];
+    case 'lamp_globe': return [V(0, o.height ?? 3.6, 0)];
+    case 'pendant_lantern': return [V(0, (o.height ?? 4.2) - 0.64, -0.64)];
+    case 'gooseneck_light': return [V(0, (o.height ?? 5) - 0.34, -1.4)];
     case 'banner': return banners?.bannerHeads(o) ?? null;
     default: return null;
   }
@@ -738,9 +952,10 @@ export function lampHeads(o: LandObject): THREE.Vector3[] | null {
 
 // ---------------------------------------------------------------------------- shadows + draw distance
 /** Large site objects that cast (stands, shelters, kiosks, canopies ...); big planters by size. */
-const CAST_LARGE = new Set(['bus_shelter', 'kiosk', 'stands', 'bleachers', 'scoreboard', 'canopy', 'pergola', 'fountain', 'tent']);
+const CAST_LARGE = new Set(['bus_shelter', 'kiosk', 'stands', 'bleachers', 'scoreboard', 'canopy', 'pergola', 'fountain', 'tent', 'statue', 'dumpster',
+  'playground', 'gazebo']);
 /** Tall thin casters: shadows only near the camera (shadowMaxDist). Lamps and utility poles don't cast. */
-const CAST_POLE = new Set(['light_post_tall', 'field_light', 'traffic_signal', 'flagpole']);
+const CAST_POLE = new Set(['light_post_tall', 'field_light', 'traffic_signal', 'flagpole', 'column', 'cross']);
 const POLE_SHADOW_DIST: Record<string, number> = { low: 40, medium: 40, high: 40, ultra: 80 };
 
 /** Shared shadow-pass materials for instanced casters (explicit instanced customDepthMaterial). */

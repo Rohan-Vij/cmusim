@@ -90,6 +90,10 @@ export const GROUND_CLASSES: Record<string, ClassDef> = {
   stone: { colour: '#ada490', pattern: 'flagstone', unit: [0.7, 0.7], joint: '#7c7466', vary: 0.18 },
   granite: { colour: '#a19d97', pattern: 'grid', unit: [0.9, 0.45], joint: '#6f6b66', vary: 0.1 },
   cobble: { colour: '#878079', pattern: 'grid', unit: [0.12, 0.12], joint: '#5d5852', vary: 0.22 },
+  // Belgian block / granite setts: oblong blocks in courses across the street (angle = the road's direction + 90)
+  setts: { colour: '#7b766f', pattern: 'running_bond', unit: [0.26, 0.14], joint: '#4c4945', vary: 0.24, rough: 0.9 },
+  // rain garden: a sunken bed of dark wet soil and shredded mulch, planted with sedges, rushes and wet-meadow flowers
+  rain_garden: { colour: '#4a3a2c', pattern: 'mulch', rough: 1, natural: true },
   crosswalk: { colour: '#e6e4de', pattern: 'plain' },
   sports: { colour: '#4f9a4c', pattern: 'turf', stripes: 4.5, rough: 0.9 },
   turf: { colour: '#4b984a', pattern: 'turf', stripes: 4.5, rough: 0.9 },

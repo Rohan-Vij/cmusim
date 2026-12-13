@@ -75,7 +75,7 @@ def load_table():
 
 
 SPEC_PAVING = {"concrete", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "asphalt", "granite", "stone",
-               "cobble", "gravel", "wood_deck", "tactile", "crosswalk"}
+               "cobble", "gravel", "wood_deck", "tactile", "crosswalk", "setts"}
 
 
 def spec_zones(paving_only=False):

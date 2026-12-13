@@ -49,9 +49,9 @@ from rasters import PAD
 
 WALK = {"path", "sidewalk", "tactile", "pavers_light", "pavers_dark", "pavers_red", "cobble", "paved_area", "brick_pavers",
         "wood_deck", "concrete", "stone", "granite", "aggregate"}
-ROAD = {"road", "asphalt", "parking", "crosswalk"}
+ROAD = {"road", "asphalt", "parking", "crosswalk", "setts"}
 STEPS = {"_steps"}
-SOFT = {"grass", "forest", "scrub", "dirt", "lawn", "planting", "mulch", "groundcover", "meadow", "flower_bed"}
+SOFT = {"grass", "forest", "scrub", "dirt", "lawn", "planting", "mulch", "groundcover", "meadow", "flower_bed", "rain_garden"}
 # everything else (gravel, sand, turf, pitch, sports, track, rubber, water) is neither: a tree on it stays, and no tree
 # is moved onto it
 

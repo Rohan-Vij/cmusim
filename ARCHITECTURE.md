@@ -293,7 +293,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   of the camera cast through shadow-only proxies on layer 3 (refilled as the camera moves), every other tree gets a soft
   ground blob pushed away from the sun, fading with sun elevation and intensity (one instanced draw for the whole map,
   a C3 exception like the string lights). high / ultra are untouched.
-- `src/landscape/objects.ts`: about 60 low-poly site-object types, instanced per type. Lamps carry `userData.lampHeads`.
+- `src/landscape/objects.ts`: about 75 low-poly site-object types (monuments, lights, street furniture, play and garden
+  structures), instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),
   its own chunk, requested when `objects.ts` loads. `objects.ts` instances the brackets (and the post a banner brings
   where the data has no lamp) through `bannerKit`; the fabric is one instanced draw per 64 m cell for all designs (a
@@ -318,9 +319,13 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   wind: no `Math.random`. Weather: visible life and density follow the air's saturation deficit (`env.temperatureC`,
   humidity guessed from `env.weather`, `env.visibility` and the night), strong wind lays it over and dilutes it; lit by
   the scene's sun / moon, sky and ground colours and fogged like the rest. `?plume=0` leaves it out.
-- `src/landscape/lines.ts`: walls, hedges, fences, rails, curbs. `src/landscape/structures.ts`: stairs and ramps (one mesh per
+- `src/landscape/lines.ts`: walls, hedges, fences (metal, picket, chain-link, split-rail, lattice screens through the
+  chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
+  `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
-- `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain. Curbs are
+- `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain; spec markings add
+  hatched buffers / fills (stripes clipped to the polygon or following a band), painted kerbs (a thin skin over the
+  kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways, `soft` where a tree lawn is
   behind the kerb: a short steep back instead of the slope up to a sidewalk) with flared ramps.
 - Street sidewalks are ground classes, not meshes: `pipeline/sidewalks.py` (called by `build_ground.py`) walks every

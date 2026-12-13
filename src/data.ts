@@ -106,9 +106,16 @@ export interface Ramp {
 }
 export interface Marking {
   id?: string; path: XY[];
-  style: 'solid' | 'dashed' | 'double' | 'double_dashed' | 'dotted';
+  /** hatch / fill: a closed polygon or a `band` along the path; kerb: paint on the kerb (roadway left of the path);
+   *  bike / sharrow / arrow: a symbol from path[0] (tail) to path[1] (tip) (src/landscape/streets.ts) */
+  style: 'solid' | 'dashed' | 'double' | 'double_dashed' | 'dotted' | 'hatch' | 'fill' | 'kerb' | 'bike' | 'sharrow' | 'arrow';
   colour: 'white' | 'yellow' | 'blue' | 'red' | 'green';
   width: number; dash?: [number, number];
+  /** hatch / fill: width of the strip centred on an open path (m) */
+  band?: number;
+  /** hatch: stripe pitch (m) and angle to the path / polygon axis (deg); outline false = stripes only */
+  spacing?: number; angle?: number; outline?: boolean;
+  arrow?: 'straight' | 'left' | 'right' | 'straight_left' | 'straight_right' | 'left_right';
 }
 export interface Crosswalk { id?: string; a: XY; b: XY; width: number; style: 'zebra' | 'ladder' | 'lines' }
 export interface LandObject {
@@ -118,6 +125,12 @@ export interface LandObject {
   blade?: boolean;
   /** flagpole cloth (src/landscape/flags.ts): 'us' (default) | 'none' | '#rrggbb' plain colour; size = [fly, 0, hoist] m */
   flag?: string;
+  /** utility_pole: false = a bare pole without the cobra-head street light */
+  light?: boolean;
+  /** statue: the figure's pose (default standing) */
+  pose?: 'standing' | 'seated';
+  /** statue: dressed stone die (default) or a rough granite boulder */
+  pedestal?: 'block' | 'rock';
 }
 
 /** Painted lettering flat on the ground (spec `ground_text`; drawn from font glyphs by src/render/groundText.ts). */

@@ -6,7 +6,8 @@ import { Kit, TiledKit } from './objects';
 import { cumLen, densify, drape, along, freeze, GeoBuilder, lodByTile, measureStep, offsetPath, shadowBySize, tile, TiledBuilder, vnoise2, type Ground } from './util';
 
 /** Linear landscape features: walls (with coping), hedges (leafy swept volume), metal / picket /
- *  chain-link fences, railings, handrails, guardrails, jersey barriers, lawn edging, rope fences, curbs. */
+ *  chain-link / split-rail fences, lattice screens, gabion walls, gates between piers, railings, handrails,
+ *  guardrails, jersey barriers, lawn edging, rope fences, curbs. */
 
 const MATERIAL_COLOUR: Record<string, string> = {
   concrete: '#bdb6a8', stone: '#a69c8a', brick: '#9a5440', granite: '#a4a09a', wood: '#7a5b43', metal: '#3c3f43',
@@ -104,29 +105,32 @@ function hedgeGeometry(l: LandLine, ground: Ground): THREE.BufferGeometry {
 }
 
 // ---------------------------------------------------------------------------- chain link
-let chainTex: THREE.Texture | null = null;
+const meshTex: Record<string, THREE.Texture> = {};
 /**
- * `alphaTest` 0.5 for fences (the mesh thins away with distance, as real chain link does); a tennis net uses a low
- * cut-off so its finer, denser mesh still reads as a dark band from across the courts
+ * Cut-out mesh panels. `alphaTest` 0.5 for fences (the mesh thins away with distance, as real chain link does); a
+ * tennis net uses a low cut-off so its finer, denser mesh still reads as a dark band from across the courts.
+ * `lattice`: the wide crossed slats of a garden lattice screen (matte, not metal).
  */
-function chainlinkMaterial(alphaTest = 0.5) {
-  if (!chainTex) {
+function chainlinkMaterial(alphaTest = 0.5, kind: 'chain' | 'lattice' = 'chain') {
+  let tex = meshTex[kind];
+  if (!tex) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 64;
     const ctx = cv.getContext('2d')!;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, 64, 64);
     ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = kind === 'lattice' ? 14 : 5;
     ctx.beginPath();
     ctx.moveTo(0, 32); ctx.lineTo(32, 0); ctx.lineTo(64, 32); ctx.lineTo(32, 64); ctx.closePath();
     ctx.stroke();
-    chainTex = new THREE.CanvasTexture(cv);
-    chainTex.wrapS = chainTex.wrapT = THREE.RepeatWrapping;
-    chainTex.anisotropy = 4;
+    tex = meshTex[kind] = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
   }
   // the mesh's colour per fence (vertex colours: galvanised '#a4a8ab' unless the line gives one, e.g. black vinyl)
-  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, metalness: 0.5, roughness: 0.5, alphaMap: chainTex, alphaTest, side: THREE.DoubleSide });
+  const metal = kind === 'chain';
+  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, metalness: metal ? 0.5 : 0, roughness: metal ? 0.5 : 0.85, alphaMap: tex, alphaTest, side: THREE.DoubleSide });
   return finalizeMaterial(mat, 'hard');
 }
 
@@ -187,6 +191,7 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
   const hedges: THREE.BufferGeometry[] = [];
   const chain: Panels = new Map();
   const nets: Panels = new Map();
+  const lattice: Panels = new Map();
   const bollards: LandObject[] = [];
   for (const l of lines) {
     const path = l.closed ? [...l.path, l.path[0]] : l.path;
@@ -300,6 +305,84 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
           ground, Array(7).fill(c[0]), true);
         break;
       }
+      case 'split_rail_fence': {
+        // weathered timber posts every 3 m (a little out of true), two rails per bay (three over 1.3 m)
+        const c = colour ?? '#8a7560', hh = h || 1.1;
+        const posts = postsAlong(path, 3);
+        const rails = hh > 1.3 ? [0.3, 0.62, 0.92] : [0.38, 0.85];
+        posts.forEach((p, i) => {
+          const z = ground(...p), lean = ((i * 37) % 7 - 3) * 0.006;
+          kit.bar(V3(p, z - 0.2), new THREE.Vector3(p[0] + lean, z + hh, -p[1] - lean), 0.075, c, 6);
+          if (i === 0) return;
+          const q = posts[i - 1], zq = ground(...q);
+          for (const f of rails) kit.bar(V3(q, zq + hh * f), V3(p, z + hh * f + ((i * 13) % 5 - 2) * 0.01), 0.055, c, 5);
+        });
+        break;
+      }
+      case 'lattice_screen': {
+        // framed lattice panels between square posts (white unless coloured / wood)
+        const c = colour ?? (l.material === 'wood' ? '#8b6a4c' : '#ece8de'), hh = h || 1.8;
+        for (const p of postsAlong(path, 2.4)) k_post(kit, p, ground, hh + 0.05, 0.05, c);
+        railLine(kit, path, ground, hh, 0.035, c, 4);
+        railLine(kit, path, ground, 0.08, 0.03, c, 4);
+        chainlinkPanels(path, hh - 0.02, ground, lattice, c, 0.3);
+        break;
+      }
+      case 'gabion_wall': {
+        // wire baskets of stone: 1 m courses, each basket a slightly different stone tone, galvanised wire seams
+        const hh = h || 1, w = Math.max(l.width, 0.5);
+        const base = new THREE.Color(colour ?? '#77746d');
+        const courses = Math.max(1, Math.round(hh));
+        const ch = hh / courses;
+        const dp = densify(path, 1);
+        const cum = cumLen(dp), L = cum[cum.length - 1];
+        const nb = Math.max(1, Math.round(L));
+        const pts = Array.from({ length: nb + 1 }, (_, i) => along(dp, cum, (i / nb) * L).p);
+        for (let i = 0; i < nb; i++) {
+          const a = pts[i], b = pts[i + 1], za = ground(...a), zb = ground(...b);
+          for (let r = 0; r < courses; r++) {
+            const tone = base.clone().multiplyScalar(0.8 + 0.4 * vnoise2(i * 1.7, r * 2.3, 5.1));
+            const set = r * 0.08; // each course stepped back a little on the right-hand (soil) side
+            wallGeo.wallSegment(a, b, w - set, (r ? za + r * ch : za - 0.2), (r ? zb + r * ch : zb - 0.2), za + (r + 1) * ch, zb + (r + 1) * ch, tone, true);
+          }
+          for (const s of [-1, 1]) {
+            const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, o = (w / 2 + 0.01) * s;
+            const ox = (dy / n) * o, oy = (-dx / n) * o;
+            kit.bar(new THREE.Vector3(a[0] + ox, za, -(a[1] + oy)), new THREE.Vector3(a[0] + ox, za + hh, -(a[1] + oy)), 0.008, '#b8bcbf', 3);
+          }
+        }
+        for (let r = 0; r <= courses; r++) for (const s of [-1, 1]) railLine(kit, offsetPath(dp, (w / 2 + 0.01) * s), ground, r * ch, 0.008, '#b8bcbf', 3);
+        break;
+      }
+      case 'gate': {
+        // a gate leaf between two piers at the path's ends: masonry (or `material`) piers, a metal picket leaf
+        // (or a boarded wooden one with material "wood"), `height` = the leaf
+        const a = path[0], b = path[path.length - 1], hh = h || 1.5;
+        const pierC = new THREE.Color(l.material && l.material !== 'wood' && l.material !== 'metal' ? MATERIAL_COLOUR[l.material] : '#a69c8a');
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+        if (L < 0.8) break;
+        const tx = dx / L, ty = dy / L, pw = Math.min(0.5, L * 0.15);
+        for (const [p, s] of [[a, 1], [b, -1]] as const) {
+          const c0: XY = [p[0] + tx * pw / 2 * s, p[1] + ty * pw / 2 * s];
+          const p0: XY = [c0[0] - tx * pw / 2, c0[1] - ty * pw / 2], p1: XY = [c0[0] + tx * pw / 2, c0[1] + ty * pw / 2];
+          const z = ground(...c0);
+          wallGeo.wallSegment(p0, p1, pw, z - 0.3, z - 0.3, z + hh + 0.25, z + hh + 0.25, pierC, true);
+          wallGeo.wallSegment([p0[0] - tx * 0.04, p0[1] - ty * 0.04], [p1[0] + tx * 0.04, p1[1] + ty * 0.04], pw + 0.08, z + hh + 0.25, z + hh + 0.25, z + hh + 0.33, z + hh + 0.33, pierC.clone().multiplyScalar(1.06), true);
+        }
+        const g0: XY = [a[0] + tx * (pw + 0.03), a[1] + ty * (pw + 0.03)], g1: XY = [b[0] - tx * (pw + 0.03), b[1] - ty * (pw + 0.03)];
+        const za = ground(...g0) + 0.06, zb = ground(...g1) + 0.06;
+        const wood = l.material === 'wood';
+        const c = colour ?? (wood ? '#7a5b43' : '#2b2e31');
+        const gl = Math.hypot(g1[0] - g0[0], g1[1] - g0[1]);
+        const n = Math.max(2, Math.round(gl / (wood ? 0.15 : 0.13)));
+        for (const f of [0.08, 0.92]) kit.bar(V3([g0[0], g0[1]], za + (hh - 0.06) * f), V3([g1[0], g1[1]], zb + (hh - 0.06) * f), wood ? 0.04 : 0.022, c, 4);
+        for (let i = 0; i <= n; i++) {
+          const f = i / n, p: XY = [g0[0] + (g1[0] - g0[0]) * f, g0[1] + (g1[1] - g0[1]) * f], z = za + (zb - za) * f;
+          if (wood) kit.box(gl / n * 0.94, hh - 0.06, 0.03, c, p[0], z + (hh - 0.06) / 2, -p[1], 'hard', Math.atan2(ty, tx));
+          else kit.bar(V3(p, z), V3(p, z + hh - 0.06 + (i === 0 || i === n ? 0 : 0.08)), i === 0 || i === n ? 0.03 : 0.012, c, 4);
+        }
+        break;
+      }
       case 'lawn_edge': {
         const c = new THREE.Color(colour ?? (l.material === 'brick' ? '#9a5440' : l.material === 'concrete' ? '#bdb6a8' : '#3a3634'));
         const w = Math.max(l.width, 0.01) / 2, hh = Math.min(h, 0.15);
@@ -346,9 +429,9 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
       colliders.push(hm);
     }
   }
-  for (const [name, panelsByTile, alphaTest] of [['chainlink', chain, 0.5], ['net', nets, 0.12]] as const) {
+  for (const [name, panelsByTile, alphaTest] of [['chainlink', chain, 0.5], ['net', nets, 0.12], ['lattice', lattice, 0.5]] as const) {
     if (!panelsByTile.size) continue;
-    const mat = chainlinkMaterial(alphaTest);
+    const mat = chainlinkMaterial(alphaTest, name === 'lattice' ? 'lattice' : 'chain');
     const panels: THREE.Mesh[] = [];
     for (const [k, { pos, uv, col }] of panelsByTile) {
       const g = new THREE.BufferGeometry();

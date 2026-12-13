@@ -22,6 +22,10 @@ Every field marked ? is optional; old specs stay valid.
                 "cap"?: bool (coping on walls, default true for wall/seat_wall/retaining_wall/planter_edge),
                 "top"?: local z (retaining_wall: a level top at this height instead of `height` over the highest
                 ground; for walls standing on a terrain step, where the ground under the line is half way up)}],
+                # split_rail_fence: timber posts every 3 m, 2 rails (3 over 1.3 m); lattice_screen: framed lattice panels
+                # (white, or material "wood"); gabion_wall: stone baskets in 1 m courses (`width` the depth); gate: a leaf
+                # between two piers at the path's first and last points (`height` the leaf; material "wood" = boarded,
+                # else a metal picket leaf; a masonry material colours the piers)
   "steps":    [{"id", "bottom": [[x,y],[x,y]], "top": [[x,y],[x,y]], "risers": n,
                 "zBottom"?: local z, "zTop"?: local z, "material"?: "concrete"|"stone"|"brick"|"granite",
                 "landings"?: [{"after": riser k, "depth": m}],   # flat landings inside the run
@@ -33,10 +37,19 @@ Every field marked ? is optional; old specs stay valid.
                 "colour"?: "white"|"yellow"|"blue"|"red"|"green", "width"?: m (0.12),
                 "dash"?: [on, off] m, "closed"?: bool,
                 "repeat"?: n, "spacing"?: m}],     # n parallel copies offset `spacing` m to the right (track lanes)
+                # style "hatch": diagonal stripes (`width` each, `spacing` m apart (1.5), at `angle` deg to the path /
+                #   polygon's long axis (45)) inside a closed polygon or a `band` m wide strip centred on the path, with
+                #   its outline ("outline": false: stripes only) - hatched bike buffers, median gores
+                # style "fill": solid paint over a closed polygon or a `band` (green bike boxes, painted islands)
+                # style "kerb": paint on the kerb's face and top (yellow no-parking kerbs); the path runs along the kerb
+                #   line with the roadway on its LEFT (as the generated curbs in streets.json)
+                # style "bike" | "sharrow" | "arrow": a painted symbol; path = [tail, tip] (where it starts, the way
+                #   traffic reads it, its length: bike ~1.8 m, sharrow ~3.4 m, arrow 2.4..7.5 m); "arrow": ARROWS
   "crosswalks": [{"id", "from": [x,y], "to": [x,y], "width"?: m (3), "style"?: "zebra"|"ladder"|"lines"}],
                 # from->to is the pedestrian path across the road; bars run parallel to traffic
   "parking":  [{"id", "along": [[x,y],[x,y],...], "side"?: "left"|"right" (of the along direction),
-                "stall"?: m (2.7), "depth"?: m (5.5), "angle"?: deg (90 = perpendicular), "count"?: n,
+                "stall"?: m (2.7), "depth"?: m (5.5), "angle"?: deg (90 = perpendicular; 0 = parallel stalls along
+                the kerb: stall 6.4, depth 2.4, an outer edge line + ticks), "count"?: n,
                 "colour"?: "white"|"yellow"|"blue", "wheel_stops"?: bool}],   # -> markings (+ objects)
   "objects":  [{"id", "type": OBJECT_TYPES, "x", "y", "heading"?: deg, ...params}
                | {"id", "type", "along": [[x,y],...], "spacing": m, "offset"?: m, ...params}],
@@ -48,6 +61,13 @@ Every field marked ? is optional; old specs stay valid.
                drawn procedurally) | "none" (bare pole) | "#rrggbb" (plain-coloured cloth; a pole "colour" without "flag"
                does the same), "size"?: [fly, 0, hoist] cloth m (default [1.8, 0, 0.95]; hoist 0 = fly x 10/19),
                "height"?: pole m (default 10)
+               statue: "size"?: pedestal [w, d, h] (default [1.2, 1.2, 1.6]; h 0 = figure on the ground), "height"?: figure m
+               (default 1.9), "pose"?: "standing" (default) | "seated", "pedestal"?: "block" (dressed stone, default) | "rock"
+               (rough granite boulder), "colour"?: the figure (bronze default); the figure faces heading.
+               column: "size"?: [w, d, h] tapering monumental shaft (default [1.2, 1.2, 12] weathering steel).
+               cross: wooden three-bar cross, "height"? (3). utility_pole: "light": false = a bare pole (no cobra-head arm).
+               flex_post: delineator, "colour" "#f2f2ee" white (default) or yellow, e.g. "#e6b520"; put a row on "along".
+               dumpster / concrete_block / playground / gazebo ("size": [diameter, 0, eave h]): "size"?: [w, d, h].
                banner (src/landscape/banners.ts): "design": BANNER_DESIGNS, "mount"?: "pole" (on a lamp post at x, y;
                panels out along heading + 90, "count": 2 = double) | "blade" (projecting from a wall) | "wall" (flat on a
                facade, facing heading), "size"?: [w, 0, h] panel m, "height"?: panel bottom m, "pole"?: BANNER_POLES (draws
@@ -119,27 +139,30 @@ LANDSCAPE_DIR = ROOT / "data" / "landscape"
 
 SURFACE_TYPES = {"lawn", "planting", "mulch", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "concrete",
                  "asphalt", "parking", "gravel", "stone", "granite", "cobble", "water", "crosswalk", "sports", "turf",
-                 "track", "wood_deck", "tactile", "dirt", "sand", "rubber", "flower_bed", "groundcover", "meadow"}
+                 "track", "wood_deck", "tactile", "dirt", "sand", "rubber", "flower_bed", "groundcover", "meadow",
+                 "setts", "rain_garden"}
 PATTERNS = {"none", "slabs", "grid", "running_bond", "herringbone", "basketweave", "flagstone", "planks", "stripes"}
 LINE_TYPES = {"hedge", "wall", "seat_wall", "retaining_wall", "fence", "railing", "handrail", "curb", "planter_edge",
               "bollard_row", "chainlink_fence", "picket_fence", "guardrail", "jersey_barrier", "lawn_edge", "rope_fence",
-              "tennis_net"}
+              "tennis_net", "split_rail_fence", "lattice_screen", "gabion_wall", "gate"}
 OBJECT_TYPES = {
     # seating / tables
     "bench", "bench_backless", "table", "chair", "cafe_set", "picnic_table", "umbrella",
     # lighting / poles
     "lamp", "lamp_double", "light_post_tall", "bollard", "bollard_light", "field_light", "utility_pole", "flagpole",
-    "emergency_phone",
+    "emergency_phone", "lamp_globe", "pendant_lantern", "gooseneck_light",
     # street
     "fire_hydrant", "traffic_signal", "ped_signal", "street_sign", "stop_sign", "sign", "parking_meter",
     "newspaper_box", "mailbox", "bus_stop_pole", "bus_shelter", "electrical_box", "manhole", "drain", "tree_grate",
-    "wheel_stop",
+    "wheel_stop", "flex_post", "pay_station", "concrete_block",
     # bins / bikes
-    "trash", "recycling", "trash_recycling", "bike_rack", "bike_repair_station",
+    "trash", "recycling", "trash_recycling", "bike_rack", "bike_repair_station", "dumpster",
     # planting / features
     "planter", "planter_round", "shrub", "boulder", "sculpture", "fountain", "drinking_fountain",
+    # monuments
+    "statue", "column", "cross",
     # structures
-    "kiosk", "tent", "pergola", "canopy", "info_board",
+    "kiosk", "tent", "pergola", "canopy", "info_board", "gazebo", "playground",
     # signage (text: src/render/text.ts)
     "plaque", "lettering",
     # campus banners (fabric: src/landscape/banners.ts)
@@ -153,14 +176,18 @@ LIGHT_STYLES = {"wrap", "canopy"}
 PLANT_SPECIES = {"boxwood", "shrub", "azalea", "hydrangea", "juniper", "yew", "grass", "tall_grass", "perennial",
                  "fern", "groundcover", "flowers_yellow", "flowers_purple", "flowers_red", "flowers_white",
                  "flowers_pink", "rose"}
-PLANTED = {"planting", "mulch", "flower_bed", "groundcover", "meadow"}
-MARK_STYLES = {"solid", "dashed", "double", "double_dashed", "dotted"}
+PLANTED = {"planting", "mulch", "flower_bed", "groundcover", "meadow", "rain_garden"}
+MARK_STYLES = {"solid", "dashed", "double", "double_dashed", "dotted", "hatch", "fill", "kerb", "bike", "sharrow", "arrow"}
+ARROWS = {"straight", "left", "right", "straight_left", "straight_right", "left_right"}
 MARK_COLOURS = {"white", "yellow", "blue", "red", "green"}
 HANDRAILS = {"none", "left", "right", "both", "center", "all"}
 STEP_MATERIALS = {"concrete", "stone", "brick", "granite"}
 LINE_MATERIALS = {"concrete", "stone", "brick", "granite", "wood", "metal"}
 SIZED = {"stands", "bleachers", "scoreboard", "pergola", "canopy", "kiosk", "fountain", "planter", "planter_round",
-         "electrical_box", "bus_shelter", "tent", "info_board", "lettering", "banner", "flagpole"}
+         "electrical_box", "bus_shelter", "tent", "info_board", "lettering", "banner", "flagpole", "statue", "column",
+         "dumpster", "playground", "gazebo", "concrete_block"}
+STATUE_POSES = {"standing", "seated"}
+STATUE_PEDESTALS = {"block", "rock"}
 # banner fields (src/landscape/banners.ts): design id, mount, optional post where the data has no lamp
 BANNER_DESIGNS = {"cmu_red", "cmu_mark", "cmu_tartan", "event_white", "we_cultivate", "doherty_entrance"}
 BANNER_MOUNTS = {"pole", "blade", "wall"}
@@ -563,6 +590,37 @@ def validate(spec, buildings, rep, roads=None):
         width = _num(m, "width", 0.03, 5, rep, ctx, 0.12)
         if m.get("closed"):
             path = path + [path[0]]
+        if style in ("hatch", "fill", "kerb", "bike", "sharrow", "arrow"):
+            item = {"id": mid, "path": [[_r(x), _r(y)] for x, y in path], "style": style, "colour": colour, "width": width}
+            if style in ("hatch", "fill"):
+                closed = len(path) >= 4 and path[0] == path[-1]
+                if "band" in m:
+                    item["band"] = _num(m, "band", 0.3, 20, rep, ctx, 1.5)
+                elif not closed:
+                    rep.err(f"{ctx}: a {style} needs a closed polygon (closed: true) or a band width (band: m) along the path")
+                    return
+                if style == "hatch":
+                    for key, lo, hi in (("spacing", 0.3, 10), ("angle", 10, 170)):
+                        v = _num(m, key, lo, hi, rep, ctx)
+                        if v is not None:
+                            item[key] = v
+                    if m.get("outline") is False:
+                        item["outline"] = False
+            elif style in ("bike", "sharrow", "arrow"):
+                if len(path) != 2:
+                    rep.err(f"{ctx}: a {style} symbol's path is [tail, tip] (2 points: where it starts and the way it points)")
+                    return
+                if not 0.5 <= math.dist(*path) <= 12:
+                    rep.err(f"{ctx}: symbol length {math.dist(*path):.1f} m outside 0.5..12")
+                    return
+                if style == "arrow":
+                    kind = m.get("arrow", "straight")
+                    if kind not in ARROWS:
+                        rep.err(f"{ctx}: arrow {kind!r} not in {sorted(ARROWS)}")
+                        return
+                    item["arrow"] = kind
+            out["markings"].append(item)
+            return
         base = LineString(path)
         n, sp = int(m.get("repeat", 1)), float(m.get("spacing", 1.22))
         if not 1 <= n <= 60:
@@ -604,10 +662,17 @@ def validate(spec, buildings, rep, roads=None):
         if path is None:
             continue
         line = LineString(path)
-        stall = _num(p, "stall", 1.8, 6, rep, ctx, 2.7)
-        depth = _num(p, "depth", 2, 8, rep, ctx, 5.5)
-        ang = math.radians(_num(p, "angle", 20, 160, rep, ctx, 90.0))
+        parallel = p.get("angle") in (0, 0.0)
+        stall = _num(p, "stall", 1.8, 8, rep, ctx, 6.4 if parallel else 2.7)
+        depth = _num(p, "depth", 2, 8, rep, ctx, 2.4 if parallel else 5.5)
+        ang = math.radians(90.0 if parallel else _num(p, "angle", 20, 160, rep, ctx, 90.0))
         side = -1 if p.get("side", "left") == "right" else 1
+        if parallel:
+            # parallel stalls: the outer edge line `depth` m out from `along` (the kerb side) + a tick at every stall end
+            edge = line.offset_curve(side * depth, join_style="round")
+            for piece in ([edge] if edge.geom_type == "LineString" else list(getattr(edge, "geoms", []))):
+                add_marking({"style": "solid", "colour": p.get("colour", "white"), "width": 0.1}, ctx, f"{pid}.edge",
+                            list(piece.coords))
         count = int(p.get("count", max(int(line.length / (stall / math.sin(ang))), 1)))
         colour = p.get("colour", "white")
         spacing = stall / math.sin(ang)
@@ -670,6 +735,19 @@ def validate(spec, buildings, rep, roads=None):
                 p["flag"] = f
             else:
                 rep.err(f"{ctx}: flag {f!r} must be one of {sorted(FLAG_KINDS)} or '#rrggbb'")
+        if "light" in o:
+            if o["type"] != "utility_pole" or not isinstance(o["light"], bool):
+                rep.err(f"{ctx}: light must be true or false, and only on a utility_pole")
+            elif not o["light"]:
+                p["light"] = False
+        for key, allowed in (("pose", STATUE_POSES), ("pedestal", STATUE_PEDESTALS)):
+            if key in o:
+                if o["type"] != "statue":
+                    rep.err(f"{ctx}: {key} is only for a statue")
+                elif o[key] not in allowed:
+                    rep.err(f"{ctx}: {key} {o[key]!r} not in {sorted(allowed)}")
+                else:
+                    p[key] = o[key]
         if o["type"] == "banner":
             for key, allowed in (("design", BANNER_DESIGNS), ("mount", BANNER_MOUNTS), ("pole", BANNER_POLES)):
                 if key in o:
@@ -882,7 +960,8 @@ def apply_tree_edits(trees, spec, rep):
 KEYS = ("surfaces", "lines", "steps", "ramps", "markings", "crosswalks", "objects", "groundText")
 
 
-KERB_PAVING = {"concrete", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "asphalt", "granite", "stone", "cobble"}
+KERB_PAVING = {"concrete", "pavers_light", "pavers_dark", "pavers_red", "brick_pavers", "asphalt", "granite", "stone", "cobble",
+               "setts"}
 
 
 def lift_kerb_pads(surfaces, out_dir):
