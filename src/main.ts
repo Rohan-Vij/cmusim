@@ -1,6 +1,7 @@
 import { DEV_TOOLS } from './app/buildMode'; // first: production drops the developer URL flags before anything reads them
 import './app/staleChunks'; // a tab opened before a deploy reloads once when the old build's chunks are gone
 import * as THREE from 'three';
+import { installIdle } from './app/idle';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
 import { BuildingMeshes } from './buildings';
@@ -8,7 +9,7 @@ import * as dataModule from './data';
 import type { DebugView } from './debug';
 import { buildLandscape } from './landscape';
 import { setVegetationFlight } from './landscape/impostors';
-import { loadModels } from './models';
+import { heroManager, loadModels } from './models';
 import { env, syncEnvUniforms } from './env';
 import { applyBenchDefaults, LoadTimer, Perf } from './perf';
 import { buildCollider, Player } from './player';
@@ -366,6 +367,16 @@ async function main() {
   // the freight train on the real line through the Schenley Tunnel, on a loop (own chunk; src/train/line.ts)
   if (!params.has('cinematic') && !params.has('notrain')) void railwayData.then((d) => d && import('./train/line').then((m) => m.runTrainLine(api as never, d as never)));
   if (params.has('train')) void import('./train/debug').then((m) => m.installTrainDebug(api as never, params));
+  // sit and watch: after a minute with no input (or N), a slow camera tour of campus (src/app/idle.ts; the tour is its
+  // own chunk, src/idle). The player, avatar and multiplayer carry on standing where they are.
+  const idle = installIdle({
+    params, camera, player, rig: social.me.rig, terrain, places: places.viewpoints, heroes: heroManager(), crowns: play.crowns,
+    eligible: () => overlay.hidden && player.controls.isLocked && !panels.any() && !document.hidden && !bench && !params.has('cinematic') &&
+      player.modeId === 'walk' && !play.buggies.driving && play.race.controller.phase === 'idle' &&
+      !(play.fence as { tool?: { equipped?: boolean } } | null)?.tool?.equipped,
+    settled: () => player.state.grounded && Math.hypot(player.state.velocity.x, player.state.velocity.z) < 0.3,
+  });
+  api.idle = idle;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
   if (bench) {
@@ -377,7 +388,7 @@ async function main() {
   const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
   const CONTROLS: Record<string, string[]> = {
     walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
-      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe')],
+      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch')],
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
     drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
@@ -416,9 +427,11 @@ async function main() {
     perf.frameStart();
     const dt = clock.getDelta();
     const driven = perf.drive(dt);
+    idle.frameStart(f0); // sit and watch: the player's own camera back for its update (or the idle check)
     if (!driven) player.update(dt);
     social.update(dt, !driven); // the avatar follows the controller (the rig places the camera in third person); multiplayer
     play.update(dt); // buggies (parked, remote), the spray can, race mode, other players' webs
+    idle.frameCamera(dt); // sit and watch: the tour's camera for the streaming and the render below
     perf.update(dt);
     atmosphere.update(dt, camera.position);
     syncEnvUniforms(clock.elapsedTime);

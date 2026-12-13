@@ -49,7 +49,7 @@ export class LoadingScreen {
   ready() {
     this.finished = true;
     this.overlay.classList.remove('booting');
-    this.log('controls', 'WASD move, Shift run, Space jump, C crouch | V camera, wheel zoom, M map | F fly, T weather, I wardrobe | Esc release mouse');
+    this.log('controls', 'WASD move, Shift run, Space jump, C crouch | V camera, wheel zoom, M map | F fly, T weather, I wardrobe, N watch | Esc release mouse');
     this.log('play', 'hold left mouse web swing, right mouse zip | B buggy, E get in / out, C buggy camera | P spray can, 1-9 colour, [ ] nozzle | R race');
     this.log('tools', 'G / middle-click tag, L tags | ` height debug | full list in docs/CONTROLS.md');
     this.log('cmusim', 'welcome to campus **:-)**');

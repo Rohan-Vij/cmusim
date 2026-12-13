@@ -1,0 +1,168 @@
+{
+  "_doc": "The sit-and-watch tour (src/idle/index.ts; docs/CONTROLS.md). Points as in scripts/cinematic/shots.json: [x, y, alt] (local x east, y north, m; alt above the terrain), {x, y, z} (absolute local height) or place:<name>. A shot has keys (pos, look, fov; an even-speed spline) or an orbit (centre [x, y], radius, compass bearings from / to, absolute heights z / lookZ). Validate with node scripts/idle-tour.mjs (terrain, footprints, tree crowns) and cmusim.idle.validate() in the app (the real colliders).",
+  "shots": [
+    {
+      "id": "aerial-south-morning", "title": "Carnegie Mellon University", "sub": "from over Schenley Park", "kind": "aerial", "duration": 13,
+      "keys": [
+        { "pos": [198, -720, 165], "look": [214, -450, 0], "fov": 46 },
+        { "pos": [204, -680, 190], "look": [216, -420, 0], "fov": 45 },
+        { "pos": [210, -640, 215], "look": [218, -390, 0], "fov": 44 }
+      ]
+    },
+    {
+      "id": "aerial-east-dusk", "title": "Carnegie Mellon University", "sub": "from the east", "kind": "aerial", "duration": 14,
+      "keys": [
+        { "pos": [480, -340, 185], "look": [235, -215, 0], "fov": 48 },
+        { "pos": [460, -260, 182], "look": [215, -205, 0], "fov": 48 },
+        { "pos": [430, -180, 178], "look": [195, -200, 0], "fov": 47 }
+      ]
+    },
+    {
+      "id": "aerial-north", "title": "Carnegie Mellon University", "sub": "from the north-west", "kind": "aerial", "duration": 13,
+      "keys": [
+        { "pos": [-150, 120, 225], "look": [40, -75, 0], "fov": 48 },
+        { "pos": [-110, 80, 205], "look": [60, -95, 0], "fov": 47 },
+        { "pos": [-70, 40, 188], "look": [85, -115, 0], "fov": 46 }
+      ]
+    },
+    {
+      "id": "aerial-campus-high", "title": "Carnegie Mellon University", "sub": "the main campus", "kind": "aerial", "duration": 14,
+      "keys": [
+        { "pos": [230, 150, 290], "look": [170, -200, 0], "fov": 44 },
+        { "pos": [150, 160, 295], "look": [120, -200, 0], "fov": 44 },
+        { "pos": [70, 150, 290], "look": [70, -200, 0], "fov": 44 }
+      ]
+    },
+    {
+      "id": "cloud-factory", "title": "Bellefield Boiler Plant", "sub": "Junction Hollow", "kind": "aerial", "duration": 12,
+      "keys": [
+        { "pos": [-215, -455, 72], "look": [-300, -305, 30], "fov": 46 },
+        { "pos": [-228, -440, 66], "look": [-304, -305, 32], "fov": 45 },
+        { "pos": [-240, -425, 60], "look": [-308, -305, 34], "fov": 44 }
+      ]
+    },
+    {
+      "id": "gesling", "title": "Gesling Stadium", "sub": "East Campus", "kind": "aerial", "duration": 12,
+      "keys": [
+        { "pos": [410, -305, 42], "look": [455, -150, 0], "fov": 46 },
+        { "pos": [430, -295, 38], "look": [460, -150, 0], "fov": 46 },
+        { "pos": [450, -285, 34], "look": [465, -150, 0], "fov": 46 }
+      ]
+    },
+    {
+      "id": "cathedral-orbit", "title": "Cathedral of Learning", "sub": "University of Pittsburgh", "kind": "orbit", "duration": 14, "fov": 40,
+      "orbit": { "center": [-650, -74], "radius": 180, "from": 250, "to": 290, "z": 70, "lookZ": 88 }
+    },
+    {
+      "id": "heinz-orbit", "title": "Heinz Memorial Chapel", "sub": "University of Pittsburgh", "kind": "orbit", "duration": 13, "fov": 42,
+      "orbit": { "center": [-540, 28], "radius": 85, "from": 60, "to": 105, "z": 48, "lookZ": 30 }
+    },
+    {
+      "id": "hamerschlag-orbit", "title": "Hamerschlag Hall", "sub": "the Mall", "kind": "orbit", "duration": 14, "fov": 42,
+      "orbit": { "center": [-101, -288], "radius": 105, "from": 75, "to": 115, "z": 52, "lookZ": 28 }
+    },
+    {
+      "id": "hunt-orbit", "title": "Hunt Library", "sub": "Carnegie Mellon University", "kind": "orbit", "duration": 13, "fov": 44,
+      "orbit": { "center": [149, -432], "radius": 80, "from": 330, "to": 375, "z": 52, "lookZ": 32 }
+    },
+    {
+      "id": "cfa-orbit", "title": "College of Fine Arts", "sub": "the Mall", "kind": "orbit", "duration": 13, "fov": 44,
+      "orbit": { "center": [220, -381], "radius": 100, "from": 265, "to": 310, "z": 48, "lookZ": 32 }
+    },
+    {
+      "id": "gates-orbit", "title": "Gates and Hillman Centers", "sub": "School of Computer Science", "kind": "orbit", "duration": 14, "fov": 44,
+      "orbit": { "center": [80, -178], "radius": 105, "from": 110, "to": 160, "z": 60, "lookZ": 22 }
+    },
+    {
+      "id": "tepper-orbit", "title": "Tepper Quad", "sub": "Tepper School of Business", "kind": "orbit", "duration": 14, "fov": 44,
+      "orbit": { "center": [11, 14], "radius": 130, "from": 70, "to": 115, "z": 52, "lookZ": 20 }
+    },
+    {
+      "id": "phipps-orbit", "title": "Phipps Conservatory", "sub": "Schenley Park", "kind": "orbit", "duration": 13, "fov": 44,
+      "orbit": { "center": [-217, -678], "radius": 110, "from": 20, "to": 65, "z": 50, "lookZ": 20 }
+    },
+    {
+      "id": "mm-orbit", "title": "Margaret Morrison Carnegie Hall", "sub": "Carnegie Mellon University", "kind": "orbit", "duration": 13, "fov": 44,
+      "orbit": { "center": [341, -308], "radius": 90, "from": 240, "to": 285, "z": 46, "lookZ": 24 }
+    },
+    {
+      "id": "mellon-orbit", "title": "Mellon Institute", "sub": "Fifth Avenue", "kind": "orbit", "duration": 13, "fov": 44,
+      "orbit": { "center": [-475, 123], "radius": 100, "from": 255, "to": 295, "z": 36, "lookZ": 16 }
+    },
+    {
+      "id": "forbes-cathedral", "title": "Forbes Avenue", "sub": "west to the Cathedral of Learning", "kind": "street", "duration": 13,
+      "keys": [
+        { "pos": { "x": -95, "y": -53.5, "z": 6.5 }, "look": { "x": -650, "y": -78, "z": 95 }, "fov": 32 },
+        { "pos": { "x": -150, "y": -56.5, "z": 6.5 }, "look": { "x": -650, "y": -78, "z": 92 }, "fov": 30 }
+      ]
+    },
+    {
+      "id": "forbes-tepper", "title": "Forbes Avenue", "sub": "east past the Tepper Building", "kind": "street", "duration": 12,
+      "keys": [
+        { "pos": [-40, -55, 2.2], "look": [110, -32, 9], "fov": 50 },
+        { "pos": [0, -53, 2.4], "look": [150, -38, 9], "fov": 50 }
+      ]
+    },
+    {
+      "id": "craig", "title": "South Craig Street", "sub": "Oakland", "kind": "street", "duration": 12,
+      "keys": [
+        { "pos": [-274.8, 5, 2.6], "look": [-292, 200, 9], "fov": 46 },
+        { "pos": [-278.8, 48, 2.6], "look": [-296, 240, 9], "fov": 46 }
+      ]
+    },
+    {
+      "id": "cut-dolly", "title": "The Cut", "sub": "Carnegie Mellon University", "kind": "street", "duration": 13,
+      "keys": [
+        { "pos": [231, -104, 5], "look": [226, -260, 2], "fov": 48 },
+        { "pos": [228, -128, 4], "look": [223, -285, 2], "fov": 48 },
+        { "pos": [225, -150, 3.5], "look": [220, -310, 2], "fov": 48 }
+      ]
+    },
+    {
+      "id": "schenley-drive", "title": "Schenley Drive", "sub": "the Sweepstakes course", "kind": "street", "duration": 13,
+      "keys": [
+        { "pos": [-104, -614, 4], "look": [-108, -560, 1], "fov": 48 },
+        { "pos": [-106, -590, 4], "look": [-118, -540, 1], "fov": 48 },
+        { "pos": [-112, -562, 4], "look": [-140, -520, 1], "fov": 48 }
+      ]
+    },
+    {
+      "id": "mall-dolly", "title": "The Mall", "sub": "towards Hamerschlag Hall", "kind": "street", "duration": 13,
+      "keys": [
+        { "pos": [102, -325, 2.2], "look": [-98, -293, 15], "fov": 28 },
+        { "pos": [74, -323, 2.8], "look": [-98, -293, 15], "fov": 26 },
+        { "pos": [46, -321, 3.5], "look": [-98, -294, 16], "fov": 24 }
+      ]
+    },
+    {
+      "id": "cfa-lawn-hunt", "title": "Hunt Library", "sub": "from the CFA lawn", "kind": "lawn", "duration": 11,
+      "keys": [
+        { "pos": [166, -392.5, 1.6], "look": [153, -425, 12], "fov": 48 },
+        { "pos": [158, -393.5, 1.7], "look": [149, -425, 12.5], "fov": 47 },
+        { "pos": [150, -394.5, 1.8], "look": [145, -425, 13], "fov": 46 }
+      ]
+    },
+    {
+      "id": "tepper-quad-rise", "title": "Tepper Quad", "sub": "the lawn", "kind": "lawn", "duration": 12,
+      "keys": [
+        { "pos": [118, -16, 1.6], "look": [30, 18, 14], "fov": 46 },
+        { "pos": [126, -26, 7], "look": [28, 18, 13], "fov": 44 },
+        { "pos": [132, -36, 15], "look": [26, 16, 10], "fov": 42 }
+      ]
+    },
+    {
+      "id": "pausch-bridge", "title": "Randy Pausch Memorial Bridge", "sub": "to the Gates Center", "kind": "lawn", "duration": 11,
+      "keys": [
+        { "pos": [136, -229, 1.7], "look": [92, -200, 12], "fov": 50 },
+        { "pos": [124, -220, 2.2], "look": [86, -196, 13], "fov": 50 }
+      ]
+    },
+    {
+      "id": "walking-to-the-sky", "title": "Walking to the Sky", "sub": "Jonathan Borofsky, 2006", "kind": "lawn", "duration": 11,
+      "keys": [
+        { "pos": [232, -80, 1.8], "look": [221, -100, 12], "fov": 50 },
+        { "pos": [235, -84, 5], "look": [221, -100, 22], "fov": 48 }
+      ]
+    }
+  ]
+}

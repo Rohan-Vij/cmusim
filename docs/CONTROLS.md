@@ -19,7 +19,7 @@ lobby, the full map, the tag box) is open, and come back when it closes. Switchi
 | Right side, two fingers | pinch: third-person camera zoom |
 | Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building; close at the top right (always on screen) or the system back gesture |
 | Weather button (top left) | the weather and time panel |
-| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), FULL SCREEN (where the browser allows it) |
+| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), WATCH (N: sit and watch), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), FULL SCREEN (where the browser allows it) |
 
 The buttons in the bottom-right corner change with what you are doing; each shows the key it stands for.
 
@@ -155,6 +155,7 @@ What the race shows you (solo time trials and multiplayer races alike):
 | M | full campus map (Esc or M closes it) |
 | = / - | minimap zoom |
 | T | weather and time panel, with the graphics quality picker at the bottom |
+| N | sit and watch: a slow camera tour of campus now (see below) |
 
 ## Graphics quality
 
@@ -176,6 +177,25 @@ first time a preset is used), while the old preset keeps running. The choice is 
 - Developers: `?slowframes=50` adds 50 ms to every frame (a slow GPU, to watch the step-down);
   `?autostep=on|off` forces the step-down on (it is off under `?bench`, `?stress`, `?cinematic` and automated browsers)
   or off. `cmusim.graphics.debug()` in the console shows the measured fps and the grace left.
+
+## Sit and watch
+
+Leave the game alone for a minute (no key, mouse, wheel or touch) while you are walking or standing in the world and
+the camera slips away from you and tours the campus: slow aerial drifts, gentle orbits round the Cathedral of Learning,
+Hunt, Hamerschlag, the College of Fine Arts, Gates, Tepper and more, street-level moves along Forbes, Craig, the Cut
+and Schenley Drive, and low shots across the lawns, each 11 to 14 s, shuffled, with a dip to black between them and the
+place's name in the lower left. Your time of day and weather stay as they are. N (or Menu > WATCH on a touch screen)
+starts it at once.
+
+Any input brings you straight back: a key, a click, the wheel, moving the mouse, a tap. That first input only returns
+you (it doesn't jump, walk, turn, click or fire), and you are back exactly as you were: the same view, first or third
+person, the mouse still captured. Your character stands where you left it the whole time, and other players see you
+standing there. Esc releases the mouse as usual (the pause screen).
+
+It doesn't start with a panel or menu open (wardrobe, map, weather, race lobby, name, tags), on the pause screen,
+during a race, in a buggy, on a web, flying or with the spray can out. The pause screen's `> idle [ sit and watch: on ]`
+line turns the automatic start off and on (remembered); N still works. `?idle=<seconds>` changes the delay for testing
+(`?idle=5`), `?idle=0` turns the automatic start off.
 
 ## Tools
 

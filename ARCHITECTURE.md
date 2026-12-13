@@ -141,6 +141,26 @@ Shell and data
   (`src/ui/touch/index.ts`) before returning, so their virtual pointer lock is in place when the loader offers to enter.
   Per frame `play.update(dt)` after `social.update()`. `cmusim.play`,
   `cmusim.swing`, `cmusim.buggies`, `cmusim.fence`, `cmusim.race`. Key map: `docs/CONTROLS.md`.
+- `src/app/idle.ts`: sit and watch, the always-loaded part (main chunk): the idle clock (capture-phase passive listeners
+  that store the last keyboard / mouse / wheel / touch time, one comparison per frame in `frameStart()`), the N key, the
+  `> idle [ sit and watch: on ]` line on the loading / pause screen (localStorage `cmusim:idle`) and `?idle=<s>` (default
+  60, 0: no automatic start). `installIdle()` is called by `src/main.ts` with `eligible()` (overlay hidden, pointer held,
+  no `panels` entry, walking: not flying, swinging, driving, racing or painting, not `?cinematic` / `?bench`) and
+  `settled()` (grounded, still). The tour is `src/idle/index.ts`, its own chunk (with `src/idle/idle.css`), loaded on the
+  first start: `createTour()` → `Tour` (`cmusim.idle.tour`: `start`, `stop`, `seek(id, t, hold)`, `validate()`). The
+  player, the avatar and multiplayer keep running on the player's camera pose (`restoreFrame()` before
+  `player.update()`), and `frame()` after `play.update()` places the tour camera for the streaming (`land.update`, the
+  hero LODs, the terrain LODs, all keyed to the camera) and the render, so the heading other players see and the rig
+  never change and the exit restores the exact camera, view (first person is switched to third for the tour, so a
+  shot near the player shows the head) and pointer lock (never released). While active, window capture listeners eat
+  every input; the first non-repeat key, button, tap, wheel or 8 px of mouse travel ends it, and the rest of that gesture
+  (key repeats, mouseup, click, compat mouse, trackpad momentum) is eaten for 400 ms, then the listeners go. Shots:
+  `data/idle_tour.json` (aerial / orbit / street / lawn, bundled), resolved and baked by `src/idle/shots.ts` (pure: the
+  cinematic's `src/cinematic/path.ts` splines and easing and `resolvePoint()` from `src/cinematic/shots.ts`, baked at
+  30 Hz per shot into one shared table, so a frame interpolates without allocating), shuffled with no repeats and
+  alternating kinds, a dip to black between shots, the caption and a fading hint in the `--ui-font`. Each shot's and the
+  next shot's hero LOD0s are streamed ahead with `HeroManager.setFocus()`. Checks: `scripts/idle-tour.mjs` (data) and
+  `cmusim.idle.tour.validate()` (the real colliders).
 - `src/ui/nameEntry.ts`: the optional player name prompt on the loading / enter screen (`installNameEntry()`,
   localStorage `cmusim:name`, ≤ 20 characters, sanitized); its CSS is the `/* avatar */` section of `src/style.css`. Its
   `> look [ wardrobe ]` line opens the wardrobe.
@@ -878,7 +898,9 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 ### Hero runtime (HeroManager, ColliderSet)
 
 - `HeroManager` (`src/heroes/manager.ts`): `add(building, {eager?, spawn?, url?})`, `update(camera)`,
-  `heroFor(root)`, `addMeshHook(root, hook)`, `setRenderer(renderer, scene)`, `setQuality(q)`.
+  `heroFor(root)`, `addMeshHook(root, hook)`, `setRenderer(renderer, scene)`, `setQuality(q)`, `setFocus(points)`
+  (points where the camera is about to be: a hero within the LOD1 distance of one streams LOD0 in and keeps it, as if the
+  camera were there; the sit-and-watch tour streams its next shot with it).
   Each hero is a `HeroLOD` named `model:<osm>` with LOD0 (≤ 8 merged meshes, streamed in and out by
   distance to its bounding box), LOD1 (the far shell: the visual geometry merged in the glb's own vertex colours,
   glazing tinted dark, thin parts under 0.3 / 0.6 m dropped while over 16k triangles, one draw), the layer-3 shadow proxy, and the
@@ -944,7 +966,7 @@ Measured on the real GPU of a Ryzen 7 PRO 4750U laptop (integrated Radeon, 15 GB
 | shader programs compiled after the loader | 0, including night, shadows, weather and quality switches |
 | per hero | ≤ 8 main-pass draws, 1 shadow draw per cascade, 0 new programs, ≤ 60k tris, shadow proxy ≤ 3k, collider ≤ 16k |
 | 1,000 agents (crowd) | ≤ 0.5 ms CPU per frame |
-| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, flags, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic, the freight train (`src/train/index.ts`) and the workers are separate chunks |
+| main JS chunk (`npm run build`, `dist/assets/index-*.js`) | ≤ 1,058,857 B; debug, perf, SMAA/GTAO, sign text, banners, flags, the weather panel, the player motor, avatar + social, multiplayer, the minimap, the feedback tool, the play layer (`src/app/play.ts`) and each of its features (web swing, buggies, the Fence, race mode, parked cars), the low tree module (`src/landscape/treeLow.ts`), the leaf-off tree module (`src/landscape/bareTrees.ts`), the steam plume (`src/landscape/plume.ts`), the touch controls (`src/ui/touch/index.ts`), the cinematic, the sit-and-watch tour (`src/idle/index.ts`), the freight train (`src/train/index.ts`) and the workers are separate chunks |
 
 `renderer.info` counts are whole-frame totals: `src/perf/stats.ts` resets them once per frame.
 
@@ -1090,6 +1112,12 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   `deploy:server:dev`), `scripts/server-admin.mjs` (the operator API: players, kick, ban, Fence rollback / repaint),
   `scripts/server-backup.mjs` (pulls the server's files through `/admin/backup`), `scripts/name-filter.mjs` (checks names
   against `data/name_filter.json`). `npm run build:prod` / `build:dev` build the production / dev site.
+- `scripts/idle-tour.mjs`: the sit-and-watch shot list check (data only, no browser): every shot of
+  `data/idle_tour.json` sampled at 30 Hz as the app bakes it, against the terrain (`heightAt()` decoded as in
+  `scripts/bridge-joins.mjs`), every building part's footprint (2.5 m aside, 3 m over its top), the tree crowns of
+  `src/avatar/crowns.ts` grown by 1.2 m and the trunks, and the map edge; prints length, top speed and turn rate per shot,
+  exit 1 on any fail. `--ground x,y;...` prints terrain heights for authoring. Its in-app half,
+  `cmusim.idle.tour.validate()`, rays the real ColliderSet (1.5 m in six directions, and between samples) and the crowns.
 - `scripts/check-architecture.mjs`: keeps this file honest (`npm run check:arch`; `npm run check:arch:planned`
   accepts the paths under "Planned" while packages are in flight).
 - Agent workflows: `tools/workflows/perf-pass.js` (profile, plan, parallel packages, integrate, verify) and
