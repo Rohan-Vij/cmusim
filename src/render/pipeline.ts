@@ -500,9 +500,15 @@ export class RenderPipeline {
         const g = gtao;
         gtao.setSize = (sw: number, sh: number) => base.call(g, Math.ceil(sw / 2), Math.ceil(sh / 2));
       }
-      gtao.updateGtaoMaterial({ radius: 5, distanceExponent: 1.2, thickness: 8, distanceFallOff: 1, scale: 1.3, samples: s.aoSamples, screenSpaceRadius: false });
+      // Contact-scale AO: a 2.5 m world radius with 2 m thickness keeps it to corners, wall feet, arcades and the
+      // undersides of things (a 5 m radius / 8 m thickness drew dark halos behind trees and poles against walls far
+      // behind them and greyed whole wall bases). The pass multiplies the lit colour, sunlit pixels included, so the
+      // blend stays below full strength to keep it from doubling the shadow map in shade; the ground's baked contact
+      // shadows (src/landscape/contact.ts) ease off on presets with GTAO for the same reason. Sky pixels have no
+      // depth (the dome doesn't write it) and are skipped by the pass, so nothing bleeds into the sky.
+      gtao.updateGtaoMaterial({ radius: 2.5, distanceExponent: 1.6, thickness: 2, distanceFallOff: 1, scale: 1.1, samples: s.aoSamples, screenSpaceRadius: false });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-      gtao.blendIntensity = 0.9;
+      gtao.blendIntensity = 0.8;
       composer.addPass(gtao);
     }
     let bloom: UnrealBloomPass | null = null;

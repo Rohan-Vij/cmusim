@@ -113,6 +113,10 @@ const COL_RES = 2048;
 /** range of the edge-distance channel (B), in texels; must match G_EDGE_R in the GLSL */
 export const EDGE_R = 2;
 const CANOPY_RES = 1024;
+/** contact-shadow texture (src/landscape/contact.ts): texels across the terrain's width (~0.41 m each) */
+const CONTACT_RES = 4096;
+/** moving bodies with a contact disc (CONTACT_BODIES in src/landscape/contact.ts) */
+const G_OCC = 6;
 
 // scratch buffers for the scanline fill (grown on demand, reused by every feature: no per-row garbage)
 let edgeBuf = new Float64Array(4096);
@@ -132,6 +136,12 @@ export class GroundMap {
   readonly slotTex: THREE.DataTexture;
   readonly colTex: THREE.DataTexture;
   readonly canopyTex: THREE.DataTexture;
+  /** contact shadows (src/landscape/contact.ts): darkening 0..1 where things meet the ground, R8, bilinear */
+  readonly contactTex: THREE.DataTexture;
+  /** moving bodies' contact discs (local x, y, radius m, darkening), filled per frame by ContactBodies */
+  readonly bodies = Array.from({ length: G_OCC }, () => new THREE.Vector4(0, 0, 1, 0));
+  /** strength of the baked contact texture (eased where GTAO also darkens the same corners) */
+  readonly contactK = { value: 1 };
   private readonly slotIndex = new Map<string, number>();
 
   private readonly ids32: Uint32Array | null = LITTLE_ENDIAN ? new Uint32Array(this.ids.buffer) : null;
@@ -171,6 +181,16 @@ export class GroundMap {
     this.colTex = this.buildColour();
     measure('cm:groundmap-colour', tc);
     this.canopyTex = this.buildCanopy(trees);
+    {
+      const w = CONTACT_RES, h = Math.max(1, Math.round(CONTACT_RES * this.b.d / this.b.w));
+      const t = new THREE.DataTexture(new Uint8Array(w * h), w, h, THREE.RedFormat, THREE.UnsignedByteType);
+      t.name = 'cm-contact';
+      t.magFilter = t.minFilter = THREE.LinearFilter;
+      t.generateMipmaps = false;
+      t.unpackAlignment = 1;
+      t.needsUpdate = true;
+      this.contactTex = t;
+    }
     measure('cm:groundmap', t0);
   }
 
@@ -377,6 +397,17 @@ export class GroundMap {
     return tex;
   }
 
+  /** The contact texture's buffer in local metres, for src/landscape/contact.ts to draw into. */
+  contactRaster() {
+    const img = this.contactTex.image as { data: Uint8Array; width: number; height: number };
+    return { data: img.data, w: img.width, h: img.height, x0: this.b.x0, y0: this.b.y0, sx: img.width / this.b.w, sy: img.height / this.b.d };
+  }
+
+  /** Upload the contact texture after drawing into contactRaster(). */
+  contactUploaded() {
+    this.contactTex.needsUpdate = true;
+  }
+
   /** Soft tree-canopy coverage (shade + leaf litter under trees). */
   private buildCanopy(trees: Tree[]) {
     const out = new Uint8Array(CANOPY_RES * CANOPY_RES);
@@ -420,6 +451,9 @@ export class GroundMap {
       uGSlots: { value: this.slotTex },
       uGCol: { value: this.colTex },
       uGCanopy: { value: this.canopyTex },
+      uGContact: { value: this.contactTex },
+      uGOcc: { value: this.bodies },
+      uGContactK: this.contactK,
       uGBounds: { value: new THREE.Vector4(this.b.x0, this.b.y0, this.b.w, this.b.d) },
       uGRes: { value: RES },
     };
@@ -432,6 +466,8 @@ uniform sampler2D uGIds;
 uniform sampler2D uGSlots;
 uniform sampler2D uGCol;
 uniform sampler2D uGCanopy;
+uniform sampler2D uGContact;
+uniform vec4 uGOcc[${G_OCC}]; uniform float uGContactK;
 uniform vec4 uGBounds;
 uniform float uGRes;
 // range of the id map's edge-distance channel (B), in texels (EDGE_R in groundcover.ts)
@@ -800,7 +836,21 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             col = mix(c, gSeasonal(col, lp, farN, canopy, 0.0), k);
             gRough = mix(rr, 0.92, k); gH = hh * (1.0 - k);
           } else col = gSeasonal(col, lp, farN, canopy, 0.0);
-          diffuseColor.rgb *= col;
+          // contact shadows (src/landscape/contact.ts): baked wall-foot bands and furniture blobs, and soft discs
+          // under the nearby moving bodies (avatars, buggies)
+          float gao = texture(uGContact, guv).r * uGContactK;
+          if (uGOcc[0].w > 0.0) {
+            vec2 cd = vGW.xz - cameraPosition.xz;
+            if (dot(cd, cd) < 3600.0) {
+              for (int k = 0; k < ${G_OCC}; k++) {
+                vec4 o = uGOcc[k];
+                vec2 dd = (lp - o.xy) / o.z;
+                float q = max(1.0 - dot(dd, dd), 0.0);
+                gao = max(gao, o.w * q * q);
+              }
+            }
+          }
+          diffuseColor.rgb *= col * (1.0 - gao);
         }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = gRough;')
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>

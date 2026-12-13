@@ -300,6 +300,15 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   of the camera cast through shadow-only proxies on layer 3 (refilled as the camera moves), every other tree gets a soft
   ground blob pushed away from the sun, fading with sun elevation and intensity (one instanced draw for the whole map,
   a C3 exception like the string lights). high / ultra are untouched.
+- `src/landscape/contact.ts`: contact shadows on every preset, drawn by the ground shader (no draw, no program).
+  `bakeContactShadows()` (once, from `src/main.ts` when the hero models are in) rasterises soft darkening into the
+  ground map's R8 contact texture (`GroundMap.contactTex`, 4096 texels across the terrain): a ~1.6 m wall-foot strip
+  along the footprints of the procedural buildings and along the ground edges of each hero's collision proxy (OSM
+  outlines can be metres off a hand-built facade), narrower bands both sides of landscape walls, planter edges and hedges, an
+  oriented blob under site furniture (benches, bins, bollards, planters, tables, shelters, shrubs ...) and a ring round
+  each trunk. Eased to 0.65 on presets where GTAO also darkens those corners. `ContactBodies` gives the six moving
+  bodies nearest the camera (the player, other players, buggies) a soft disc through `uGOcc` each frame, fading as
+  they leave the ground; parked cars keep their own blob meshes (`src/parking`).
 - `src/landscape/objects.ts`: about 75 low-poly site-object types (monuments, lights, street furniture, play and garden
   structures), instanced per type. Lamps carry `userData.lampHeads`.
 - `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),

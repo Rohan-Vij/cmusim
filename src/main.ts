@@ -16,6 +16,7 @@ import { lightHeroBuilding } from './render/archLighting';
 import { RenderPipeline } from './render/pipeline';
 import { graphics } from './render/qualityControl';
 import { Terrain } from './terrain';
+import { bakeContactShadows, ContactBodies } from './landscape/contact';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
 import { panels } from './ui/panels';
 
@@ -195,6 +196,12 @@ async function main() {
   for (const m of models) scene.add(m.root);
   load.lap('models');
   const modelIds = new Set(models.map((m) => m.building.id));
+  // contact shadows: soft darkening where walls, furniture and trunks meet the ground, baked into the ground map
+  // (procedural buildings by their footprints, heroes by their collision proxies)
+  bakeContactShadows(terrain.ground, {
+    buildings: data.buildings.filter((b) => !modelIds.has(b.id)), heroes: models.map((m) => m.root),
+    heightAt: (x, y) => terrain.heightAt(x, y), landscape: data.landscape, trees: data.trees,
+  });
   const procedural = new BuildingMeshes(data.buildings, (b) => modelIds.has(b.id));
   scene.add(procedural.mesh);
   const parts = data.buildings.reduce((n, b) => n + b.parts.length, 0);
@@ -389,6 +396,16 @@ async function main() {
     if (text !== hudText) { hudText = text; hud.innerHTML = text; }
   };
 
+  // contact discs under the moving bodies near the camera: the player, other players (not while driving), buggies
+  const contact = new ContactBodies(terrain.ground, (x, z) => terrain.heightAt(x, -z));
+  const collectBodies = (add: ContactBodies['add']) => {
+    const f = player.feet;
+    if (player.modeId !== 'drive') add(f.x, f.y, f.z, 0.6, 0.42);
+    const others = social.net?.players?.list();
+    if (others) for (const o of others) if (o.state.mode !== 'drive') add(o.state.position.x, o.state.position.y, o.state.position.z, 0.6, 0.42);
+    for (const b of play.buggies.buggies) { const q = b.visual.root.position; add(q.x, q.y, q.z, 1.7, 0.5); }
+  };
+
   const clock = new THREE.Clock();
   let firstFrame = true;
   renderer.setAnimationLoop(() => {
@@ -403,6 +420,7 @@ async function main() {
     atmosphere.update(dt, camera.position);
     syncEnvUniforms(clock.elapsedTime);
     land.update(camera);
+    contact.update(camera, collectBodies);
     // model roots may stream LODs / textures per frame (HeroManager): userData.cmUpdate(camera)
     for (const r of modelRoots) (r.userData.cmUpdate as ((c: THREE.Camera) => void) | undefined)?.(camera);
     pipeline.update(dt, player.feet);
