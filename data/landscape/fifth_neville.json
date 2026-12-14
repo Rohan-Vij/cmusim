@@ -1882,6 +1882,21 @@
     "id": "t986",
     "kind": "ornamental",
     "form": "round"
+   },
+   {
+    "id": "t832",
+    "r": 1.6,
+    "note": "hero clash with devonshire_1020 (auto --fix): crown-deep: solid geometry 1.5 m into the 3.8 m crown (nearest 2.3 m from the trunk, at 3-3 m); crown shrunk"
+   },
+   {
+    "id": "t756",
+    "r": 4.4,
+    "note": "hero clash with devonshire_1030 (auto --fix): crown-deep: solid geometry 3.6 m into the 9.1 m crown (nearest 5.5 m from the trunk, at 4-8 m); crown shrunk"
+   },
+   {
+    "id": "t780",
+    "r": 4.9,
+    "note": "hero clash with devonshire_1030 (auto --fix): crown-deep: solid geometry 5.2 m into the 11.2 m crown (nearest 6.0 m from the trunk, at 5-9 m); crown shrunk"
    }
   ],
   "add": []

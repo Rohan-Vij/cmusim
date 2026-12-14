@@ -5502,6 +5502,11 @@
     "id": "t2225",
     "r": 1.8,
     "note": "hero clash with craig_400: crown-deep, the 3.5 m crown ran 1.4 m into the BAO north parapet (nearest solid 2.0 m from the trunk, at 2-5 m). A real Filmore St street tree on the sidewalk N of the building (lidar; blender/reference/craig_400/NOTES.md), so it is kept with a smaller crown rather than removed"
+   },
+   {
+    "id": "t738",
+    "r": 3.6,
+    "note": "hero clash with craig_207 (auto --fix): crown-graze: solid geometry 0.5 m into the 5.2 m crown (nearest 4.6 m from the trunk, at 4-6 m); crown shrunk"
    }
   ],
   "add": [

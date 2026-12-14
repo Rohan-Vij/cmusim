@@ -2404,40 +2404,55 @@
    "t394",
    "t474",
    "t555",
-   "t373"
+   "t373",
+   "t2105",
+   "t2107",
+   "t2108",
+   "t2109",
+   "t487",
+   "t459"
   ],
   "edit": [
    {
-    "id": "t2105",
-    "h": 9.0,
-    "r": 2.6,
-    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
-   },
-   {
-    "id": "t2107",
-    "h": 9.0,
-    "r": 2.6,
-    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
-   },
-   {
-    "id": "t2108",
-    "h": 9.0,
-    "r": 2.6,
-    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
-   },
-   {
-    "id": "t2109",
-    "h": 9.0,
-    "r": 2.6,
-    "note": "young street tree in front of the Forbes-Craig Apartments; lidar height merged with the 19 m facade"
-   },
-   {
-    "id": "t487",
-    "r": 2.6,
-    "note": "hero clash with craig_407 (auto --fix): crown-graze: solid geometry 0.8 m into the 4.3 m crown (nearest 3.4 m from the trunk, at 2-7 m); crown shrunk"
+    "id": "t479",
+    "r": 2.5,
+    "note": "hero clash with craig_410 (auto --fix): crown-deep: solid geometry 2.1 m into the 5.5 m crown (nearest 3.4 m from the trunk, at 3-5 m); crown shrunk; hero clash with craig_414 (auto --fix): crown-graze: solid geometry 1.9 m into the 5.5 m crown (nearest 3.6 m from the trunk, at 3-5 m); crown shrunk"
    }
   ],
-  "add": []
+  "add": [
+   {
+    "x": -319.9,
+    "y": -69.7,
+    "h": 9.0,
+    "r": 2.2,
+    "kind": "deciduous",
+    "note": "young street tree in front of the Forbes-Craig Apartments, moved from lidar t2105 (-321.0, -66.0) to the curb strip: the lidar crown sat 0.2-0.7 m off the hand-built facade (forbes_craig_apartments hero clash, trunk-inside / crown-deep)"
+   },
+   {
+    "x": -311.9,
+    "y": -67.7,
+    "h": 9.0,
+    "r": 2.2,
+    "kind": "deciduous",
+    "note": "young street tree in front of the Forbes-Craig Apartments, moved from lidar t2107 (-313.0, -64.0) to the curb strip: the lidar crown sat 0.2-0.7 m off the hand-built facade (forbes_craig_apartments hero clash, trunk-inside / crown-deep)"
+   },
+   {
+    "x": -302.9,
+    "y": -64.7,
+    "h": 9.0,
+    "r": 2.2,
+    "kind": "deciduous",
+    "note": "young street tree in front of the Forbes-Craig Apartments, moved from lidar t2108 (-304.0, -61.0) to the curb strip: the lidar crown sat 0.2-0.7 m off the hand-built facade (forbes_craig_apartments hero clash, trunk-inside / crown-deep)"
+   },
+   {
+    "x": -295.9,
+    "y": -62.6,
+    "h": 9.0,
+    "r": 2.2,
+    "kind": "deciduous",
+    "note": "young street tree in front of the Forbes-Craig Apartments, moved from lidar t2109 (-297.0, -59.0) to the curb strip: the lidar crown sat 0.2-0.7 m off the hand-built facade (forbes_craig_apartments hero clash, trunk-inside / crown-deep)"
+   }
+  ]
  },
  "streets": {
   "split": [
