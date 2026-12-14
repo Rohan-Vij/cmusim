@@ -1,0 +1,96 @@
+{
+ "cells_compared": 2,
+ "roof_residual_median_abs": 15.89,
+ "roof_residual_p95_abs": 15.89,
+ "roof_bias_median": 0.015,
+ "iou_lidar": 0.3487,
+ "iou_osm": 0.7713,
+ "iou_lidar_tolerant": 0.4566,
+ "cells_lidar_only_beyond_1m": 282,
+ "cells_model_only_beyond_1m": 0,
+ "lidar_only_sample_xy": [
+  [
+   116.0,
+   143.0
+  ],
+  [
+   117.0,
+   154.0
+  ],
+  [
+   118.0,
+   154.0
+  ],
+  [
+   119.0,
+   151.0
+  ],
+  [
+   120.0,
+   154.0
+  ],
+  [
+   122.0,
+   133.0
+  ],
+  [
+   128.0,
+   129.0
+  ],
+  [
+   132.0,
+   154.0
+  ],
+  [
+   134.0,
+   145.0
+  ],
+  [
+   135.0,
+   145.0
+  ],
+  [
+   136.0,
+   144.0
+  ],
+  [
+   137.0,
+   145.0
+  ]
+ ],
+ "model_only_sample_xy": [],
+ "model_max_z": 18.32,
+ "dsm_max_in_footprint": 30.25,
+ "worst_cells": [
+  [
+   131.0,
+   147.0,
+   14.22,
+   30.11
+  ],
+  [
+   125.0,
+   144.0,
+   16.98,
+   16.97
+  ]
+ ],
+ "targets": {
+  "iou": ">= 0.95",
+  "median_abs": "<= 0.3 m",
+  "p95_abs": "<= 1.0 m"
+ },
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\devonshire_1030\\ref.json",
+ "iou_waiver": "Tree canopy covers almost the whole house (big plane tree over the front, trees W and S; DSM to z 30 over a 17.5 ridge). src/audit.py (after the facade pass): of 282 lidar-only cells 244 are multi-return tree crowns, 16 are 1026 Devonshire (way/544174668), 22 others = 6 W crown-edge cells (single-layer returns z 15.5-18.4 at x 118-120, 3-4 m W of the back gable), 11 DSM-smear cells with no returns (canopy over the 1026 driveway and the drive E of the garage), 2 cells of 1026's SW eave, 2 cells of a low object S of the garage (z 11.1-12.8, rising to the S, a vehicle or shed), 1 car roof; building-only tolerant IoU 0.915 with those 22 kept, 0 model-only cells. Point-level roof check (src/ptcheck.py): median |r| 0.06 m on the massing roof parts, every roof part 0.02-0.11 m",
+ "gate_missed": [
+  "roof_residual_median_abs 15.89 (<= 0.3)"
+ ],
+ "targets_missed": [
+  "iou_lidar_tolerant 0.4566 (>= 0.97)",
+  "roof_residual_median_abs 15.89 (<= 0.15)",
+  "roof_residual_p95_abs 15.89 (<= 1.0)"
+ ],
+ "ok": false,
+ "slug": "devonshire_1030",
+ "command": "verify"
+}

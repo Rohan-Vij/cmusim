@@ -1,0 +1,52 @@
+{
+  "slug": "devonshire_1030",
+  "osm": "way/544174653",
+  "name": "1030 Devonshire Road",
+  "model": "models/devonshire_1030.glb",
+  "hideProcedural": [],
+  "lighting": {},
+  "viewpoints": [
+    {
+      "name": "devonshire-front",
+      "x": 147.6,
+      "y": 136.7,
+      "heading": 280,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd sidewalk (the Sep 2023 Street View spot): the brick front cross gable with the oak door, stone surround and scalloped copper hood, the recessed S section, the garage and the S chimney breast"
+    },
+    {
+      "name": "devonshire-ne",
+      "x": 143.9,
+      "y": 156.6,
+      "heading": 235,
+      "pitch": 10,
+      "alt": 0,
+      "note": "in front of 1026: the N gable with its stacked casements and attic light, the NE notch, the long low front slope and the front chimney with its cricket"
+    },
+    {
+      "name": "devonshire-se",
+      "x": 145.5,
+      "y": 125.0,
+      "heading": 304,
+      "pitch": 10,
+      "alt": 0,
+      "note": "Devonshire Rd SE of the house: the hip-roofed garage, the S gable and the S chimney breast rising from the garage roof"
+    }
+  ],
+  "metrics": {
+    "iou": 0.4566,
+    "roofMedian": 0.069,
+    "tris": 3391,
+    "calls": 7,
+    "kb": 110,
+    "iouWaiver": "Tree canopy covers almost the whole house (big plane tree over the front, trees W and S; DSM to z 30 over a 17.5 ridge). src/audit.py (after the facade pass): of 282 lidar-only cells 244 are multi-return tree crowns, 16 are 1026 Devonshire (way/544174668), 22 others = 6 W crown-edge cells (single-layer returns z 15.5-18.4 at x 118-120, 3-4 m W of the back gable), 11 DSM-smear cells with no returns (canopy over the 1026 driveway and the drive E of the garage), 2 cells of 1026's SW eave, 2 cells of a low object S of the garage (z 11.1-12.8, rising to the S, a vehicle or shed), 1 car roof; building-only tolerant IoU 0.915 with those 22 kept, 0 model-only cells. Point-level roof check (src/ptcheck.py): median |r| 0.06 m on the massing roof parts, every roof part 0.02-0.11 m",
+    "roofWaiver": "verify's roof gate compares only 2 DSM-flat cells: (125, 144) on the back gable gives -0.01 m, (131, 147) is plane-tree canopy at z 30.1 over the front chimney (roof_residual_median_abs 15.89 there); the point-based roof check src/ptcheck.py over 1,252 lidar returns under the model gives median |r| 0.069 m, bias -0.02, every massing roof part 0.02-0.11 m (the M_Main_Roof_NW score is N-gable wall-face returns), and roofMedian records that"
+  },
+  "sources": [
+    "https://www.openstreetmap.org/way/544174653",
+    "USGS 3DEP PA_17County_D24 lidar (2024) via blender/reference/devonshire_1030/ref.json: main roof planes (45 deg), front and back cross gables, W wing, lean-to, garage hip, chimney tops (src/fit.py, src/ptcheck.py)"
+  ],
+  "cmu": false,
+  "note": "Private house, 1030 Devonshire Rd (not CMU-owned; not on the CMU parcel list): a two-storey inter-war brick Tudor Revival house, side-gabled main block (45 deg) whose front slope runs down to a low eave over the N section, a steep front cross gable with a natural-oak door in a stone surround under a scalloped copper hood, a leaded sidelight and a coach lantern, steel casement windows, a front-slope chimney with a cricket, a gable-end S chimney breast rising from the roof of a one-storey hip-roofed garage, a two-storey back cross gable, a one-storey W wing, a flat-roofed bay and a rear lean-to. ASSUMED: rear (W) elevations, the wing, bay and lean-to were never seen (trees, fence): openings assumed, as are the garage's S window and W side door and the bare S gable; the N arched opening is modelled as a door (it might be a recess or a gate); the exact S chimney breast form (proud of the S verge, sloped shoulder) is inferred from Street View obliques. IoU waived: a big plane tree and back-yard trees cover almost the whole roof."
+}
