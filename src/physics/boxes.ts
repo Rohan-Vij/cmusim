@@ -7,17 +7,34 @@
  * stable id).
  *
  * A box: centre (cx, cz), unit long axis (ax, az), half length hl, half width hw, bottom y0, top y1. Up to a few dozen
- * boxes: everything is a linear scan.
+ * boxes: everything is a linear scan. Each box also carries its velocity (vx, vz) and turn rate (om, rad/s about +y,
+ * as the angle atan2(az, ax) grows), measured from the same id's pose in the previous frame (clear(now) stamps the
+ * frames), so a body leaving a box keeps the box's motion (velocityAt; the motor adds it on a jump or a step off) and
+ * one landing on it drops it.
  */
-const F = 9; // floats per box: id, cx, cz, ax, az, hl, hw, y0, y1
+const F = 12; // floats per box: id, cx, cz, ax, az, hl, hw, y0, y1, vx, vz, om
+/** frames further apart than this (s: a stall, a hidden tab) measure no velocity */
+const MAX_DT = 0.5;
 
 export class MovingBoxes {
   private d = new Float64Array(F * 16);
+  /** last frame's boxes (for the velocities) */
+  private p = new Float64Array(F * 16);
+  private pn = 0;
+  private time = -1;
+  private dt = 0;
   /** boxes this frame */
   n = 0;
 
-  /** Drop every box (before adding this frame's). */
-  clear() { this.n = 0; }
+  /** Drop every box (before adding this frame's); `now` (s) stamps the frame, for the box velocities. */
+  clear(now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000) {
+    if (this.p.length < this.d.length) this.p = new Float64Array(this.d.length);
+    this.p.set(this.d.subarray(0, this.n * F));
+    this.pn = this.n;
+    this.dt = this.time < 0 ? 0 : now - this.time;
+    this.time = now;
+    this.n = 0;
+  }
 
   /** Add a box; `id` is stable across frames for the same object (a rider stays on it by its id). */
   add(id: number, cx: number, cz: number, ax: number, az: number, hl: number, hw: number, y0: number, y1: number) {
@@ -25,6 +42,32 @@ export class MovingBoxes {
     const o = this.n++ * F, d = this.d;
     const l = Math.hypot(ax, az) || 1;
     d[o] = id; d[o + 1] = cx; d[o + 2] = cz; d[o + 3] = ax / l; d[o + 4] = az / l; d[o + 5] = hl; d[o + 6] = hw; d[o + 7] = y0; d[o + 8] = y1;
+    d[o + 9] = d[o + 10] = d[o + 11] = 0;
+    const dt = this.dt;
+    if (dt <= 1e-4 || dt > MAX_DT) return;
+    const p = this.p;
+    for (let q = 0; q < this.pn * F; q += F) {
+      if (p[q] !== id) continue;
+      d[o + 9] = (cx - p[q + 1]) / dt;
+      d[o + 10] = (cz - p[q + 2]) / dt;
+      // turn: the signed angle from last frame's axis to this one's
+      const cr = p[q + 3] * d[o + 4] - p[q + 4] * d[o + 3], dot = p[q + 3] * d[o + 3] + p[q + 4] * d[o + 4];
+      d[o + 11] = Math.atan2(cr, dot) / dt;
+      break;
+    }
+  }
+
+  /**
+   * The velocity (three.js world x, z; m/s) of the point (x, z) carried by box `id` into `out`; false (and zeros)
+   * when there is no such box this frame.
+   */
+  velocityAt(id: number, x: number, z: number, out: number[]): boolean {
+    const o = this.find(id);
+    if (o < 0) { out[0] = out[1] = 0; return false; }
+    const d = this.d, om = d[o + 11];
+    out[0] = d[o + 9] - om * (z - d[o + 2]);
+    out[1] = d[o + 10] + om * (x - d[o + 1]);
+    return true;
   }
 
   /**

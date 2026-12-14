@@ -91,8 +91,10 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
     if (w) w.boxes = boxes;
   });
   const BOX_BOTTOM = 0.25, BOX_END = 0.15;
+  // stamped with the loop's own clock (the cars' poses are a function of it), so the box velocities are exact
+  let now = 0;
   const setBoxes = () => {
-    boxes.clear();
+    boxes.clear(now);
     train.poses.forEach((p, i) => {
       const spec = train.vehicles[i].spec;
       const [x, y, z] = p.position;
@@ -112,16 +114,17 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
   };
   const tick = () => {
     requestAnimationFrame(tick);
-    state = at(frozen ?? Date.now() / 1000);
+    now = frozen ?? Date.now() / 1000;
+    state = at(now);
     const running = state.phase === 'north' || state.phase === 'south';
-    if (!running) { train.root.visible = false; boxes.clear(); return; }
+    if (!running) { train.root.visible = false; boxes.clear(now); return; }
     if (far && frame++ % TRAIN_LINE.farEvery !== 0) return;
     const line = state.phase === 'north' ? toTunnel : fromTunnel;
     if (train.line !== line) train.line = line;
     train.setHead(state.head);
     far = distance() > TRAIN_LINE.near;
     train.root.visible = !far;
-    if (far) boxes.clear(); else setBoxes();
+    if (far) boxes.clear(now); else setBoxes();
   };
   requestAnimationFrame(tick);
 

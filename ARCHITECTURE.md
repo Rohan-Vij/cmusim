@@ -623,7 +623,7 @@ train is used: today the `?train` debug view; the track work will drive it)
   through the Schenley Tunnel to the map's north edge, a pause, back down the tunnel and south off the map, a pause
   (`TRAIN_LINE` speed / pause). The train's materials carry `TRAIN_CLIP` (model.ts): not drawn past either end of the
   track (both at the map edge), and darkened past the portal face with the distance in, as the bore's lining is (the
-  lamps stay lit). Its cars are moving collision boxes (`src/physics/boxes.ts`). Far from the camera (> `near`) it is posed every `farEvery` frames and
+  lamps stay lit). Its cars are moving collision boxes (`src/physics/boxes.ts`), stamped with the loop's clock so each box carries its velocity and turn rate (`velocityAt`; tests in `src/physics/tests/boxes.test.mjs`): the motor carries a rider along, adds the car's motion to the body when it jumps or steps off, and takes it away when it lands on one. Air control only adds speed along the wish direction (`airAccelerate` in `src/player/motor.ts`), so a fast body isn't dragged back to walking speed. Far from the camera (> `near`) it is posed every `farEvery` frames and
   hidden. `cmusim.trainLine` (`at(t)`, `state()`, `freeze(t)`); `?traint=<s>` freezes it that far into the cycle.
 - Tests: `node --test src/train/tests/consist.test.mjs` (TrackLine chords, straight and curved lines: trucks on the line,
   truck centres and coupled length constant as the train moves, reversed vehicles).

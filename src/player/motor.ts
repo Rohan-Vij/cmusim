@@ -79,6 +79,8 @@ export class Motor {
   /** standing on a moving box (the train): its id and where on it (u, w in its frame), carried along each frame */
   private ride: { id: number; u: number; w: number } | null = null;
   private readonly rideXZ = [0, 0];
+  /** the ridden box's velocity at the feet (world x, z; m/s): a jump or a step off keeps it, a landing drops it */
+  private readonly carry = [0, 0];
 
   /** `heightAt(x, y, z?)`: terrain elevation at local east / north (z: the asking point's height, for the tunnel) */
   constructor(private readonly heightAt: (x: number, y: number, z?: number) => number) {
@@ -144,11 +146,14 @@ export class Motor {
   walk(dt: number, inp: ModeInput, s: PlayerState, ev: StepInfo) {
     const v = s.velocity, feet = s.position, world = this.world;
 
-    // standing on a moving box (a train car): go where that spot on it has gone since the last step
+    // standing on a moving box (a train car): go where that spot on it has gone since the last step. The body's
+    // velocity is relative to the box while it rides; the box's own motion is in `carry`
+    const rodeBox = this.ride ? this.ride.id : -1;
     if (this.ride) {
       if (s.grounded && world.boxes?.toWorld(this.ride.id, this.ride.u, this.ride.w, this.rideXZ)) {
         feet.x = this.rideXZ[0];
         feet.z = this.rideXZ[1];
+        world.boxes.velocityAt(this.ride.id, feet.x, feet.z, this.carry);
       } else this.ride = null;
     }
     let rideBox = -1;
@@ -180,7 +185,9 @@ export class Motor {
       const faster = wl > 0.01 && v.x * tx + v.z * tz >= 0 && tx * tx + tz * tz >= v.x * v.x + v.z * v.z - 1e-6;
       approach2(v, tx, tz, (faster ? ACCEL : DECEL) * dt);
     } else if (wl > 0.01) {
-      approach2(v, tx, tz, AIR_ACCEL * dt);
+      // air control only adds along the wish direction, up to the target speed: it steers and can brake (pull back),
+      // but never drags a faster body (a running jump, a jump off the train) down to walking speed
+      airAccelerate(v, wx, wz, speed, AIR_ACCEL * dt);
     }
 
     // jump: buffered press, coyote time after leaving a ledge
@@ -272,6 +279,14 @@ export class Motor {
     // on a moving box: remember the spot on it, to be carried with it next step
     if (grounded && rideBox >= 0 && world.boxes?.toLocal(rideBox, feet.x, feet.z, this.rideXZ)) this.ride = { id: rideBox, u: this.rideXZ[0], w: this.rideXZ[1] };
     else this.ride = null;
+    // momentum across the box's edge: leaving it (a jump, a step off, it drove away) the body keeps the box's
+    // motion; landing on one (or moving to the next car) its velocity becomes relative to the new box
+    const nowBox = this.ride ? this.ride.id : -1;
+    if (nowBox !== rodeBox) {
+      if (rodeBox >= 0) { v.x += this.carry[0]; v.z += this.carry[1]; }
+      if (nowBox >= 0 && world.boxes?.velocityAt(nowBox, feet.x, feet.z, this.carry)) { v.x -= this.carry[0]; v.z -= this.carry[1]; }
+      else this.carry[0] = this.carry[1] = 0;
+    }
   }
 
   /** Highest support under the body (centre ray + four rays at 0.6 r); walkable surfaces win over steep ones. */
@@ -387,6 +402,20 @@ export class Motor {
   raycast(origin: THREE.Vector3, dir: THREE.Vector3, max: number): ModeRayHit | null {
     return this.world.raycast(origin, dir, max, { point: new THREE.Vector3(), normal: new THREE.Vector3(), distance: 0 });
   }
+}
+
+/**
+ * Air control: add up to `max` along the unit wish direction (wx, wz), only while the speed along it is under
+ * `target`. Steering and braking work; speed already above the target is never taken away.
+ */
+function airAccelerate(v: THREE.Vector3, wx: number, wz: number, target: number, max: number) {
+  const l = Math.hypot(wx, wz);
+  if (l < 1e-9) return;
+  const dx = wx / l, dz = wz / l;
+  const add = Math.min(max, target * Math.min(1, l) - (v.x * dx + v.z * dz));
+  if (add <= 0) return;
+  v.x += dx * add;
+  v.z += dz * add;
 }
 
 /** Move (v.x, v.z) towards (tx, tz) by at most `max`. */
