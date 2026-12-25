@@ -22,6 +22,10 @@ export const TERRAIN_LOD: Record<string, [number, number]> = {
   ultra: [280, 640],
 };
 
+/** drawn after every other opaque object (the default order, 0) and before the sky dome (1e6): three sorts opaque
+ *  objects by material before depth, so without this the ground is shaded behind buildings, trees and walls */
+const TERRAIN_ORDER = 100;
+
 const _camPos = new THREE.Vector3();
 
 /** THREE.LOD measured to the tile's world bounds (0 inside them), like the landscape's ChunkLOD / TileLOD. */
@@ -118,21 +122,19 @@ function stepIndices(i0: number, i1: number, step: number): number[] {
  */
 function tileGeometry(heights: Float32Array, normals: Float32Array, t: Meta['terrain'],
   i0: number, i1: number, j0: number, j1: number, step: number): THREE.BufferGeometry {
-  const { nx, ny, cell, x0, y0 } = t;
+  const { nx, cell, x0, y0 } = t;
   const is = stepIndices(i0, i1, step), js = stepIndices(j0, j1, step);
   const tw = is.length, th = js.length;
   const skirt = SKIRT[step] ?? 0;
   const ring = skirt ? 2 * (tw - 1) + 2 * (th - 1) : 0;
   const nv = tw * th + ring;
-  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3);
   const put = (v: number, gi: number, gj: number, drop: number) => {
     const k = gj * nx + gi;
     pos[v * 3] = x0 + gi * cell;
     pos[v * 3 + 1] = heights[k] - drop;
     pos[v * 3 + 2] = -(y0 + gj * cell);
     nrm[v * 3] = normals[k * 3]; nrm[v * 3 + 1] = normals[k * 3 + 1]; nrm[v * 3 + 2] = normals[k * 3 + 2];
-    uv[v * 2] = gi / (nx - 1);
-    uv[v * 2 + 1] = gj / (ny - 1);
   };
   for (let j = 0, v = 0; j < th; j++) for (let i = 0; i < tw; i++, v++) put(v, is[i], js[j], 0);
   const quads = (tw - 1) * (th - 1);
@@ -167,7 +169,6 @@ function tileGeometry(heights: Float32Array, normals: Float32Array, t: Meta['ter
   const nAttr = new THREE.BufferAttribute(nrm, 3);
   releaseAfterUpload(nAttr);
   geo.setAttribute('normal', nAttr);
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
@@ -222,6 +223,7 @@ export class Terrain {
           const mesh = new THREE.Mesh(geo, material);
           mesh.name = level ? `terrain-tile-${tx}-${ty}:lod${level}` : `terrain-tile-${tx}-${ty}`;
           mesh.receiveShadow = true;
+          mesh.renderOrder = TERRAIN_ORDER;
           mesh.frustumCulled = true;
           mesh.matrixAutoUpdate = false;
           mesh.updateMatrix();
