@@ -17,9 +17,10 @@ import type { Archetype, TreeItem, TreeSet } from './trees';
  *   - the impostor cards then dither in over `fade` m while the 3D tree still draws under them
  * Far trees are impostor cards (src/landscape/impostors.ts), one static InstancedMesh per FAR_BLOCK m block; the card
  * shader drops the trees nearer than lod2 itself, so nothing is rebuilt or swapped as the camera moves.
- * Shadow casters are separate static meshes per CAST_BLOCK m block on layer 3 (contract C2, seen by the sun only) and never
- * depend on the camera: 20-triangle versions of the crown's own leaf blobs (the same surface, so no acne and the same
- * outline), the trunk and limbs, and, near cascade only, a leaf-off tree's finer branches. Far trees keep their shadows.
+ * Shadow casters are separate meshes on layer 3 (contract C2, seen by the sun only): 20-triangle versions of the crown's
+ * own leaf blobs, the trunk and limbs, and, near cascade only, a leaf-off tree's finer branches. Each cascade tile gets
+ * exactly the trees inside its frustum, packed when (and only when) three asks whether the caster is in it, so a cached
+ * tile costs nothing and the set never depends on the camera's levels. Far trees keep their shadows.
  * Low draws solid crowns instead (src/landscape/treeLow.ts), packed the same way through addSets().
  */
 export interface TreeQuality {
@@ -42,7 +43,6 @@ export const TREE_QUALITY: Record<string, TreeQuality> = {
 const treeQuality = (q: string) => TREE_QUALITY[q] ?? TREE_QUALITY.high;
 
 const FAR_BLOCK = 512;
-const CAST_BLOCK = 128;
 /** metres / radians the camera may move before the packed instances are chosen again (the view test is padded for both) */
 const MOVE = 1.5;
 const TURN = 0.07;
@@ -72,6 +72,10 @@ interface Part {
   ids: Int32Array;
   mode: 'full' | 'low';
 }
+
+/** cascade tiles the casters can serve in one frame (the sun has two) */
+const TILES = 3;
+interface Tile { frustum: THREE.Frustum; slot: number; version: number; n: number; ids: Int32Array; planes: Float64Array }
 
 const float4 = (data: Float32Array, w: number, h: number) => {
   const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
@@ -204,6 +208,7 @@ export class TreeField extends THREE.LOD {
   private readonly hidden: Uint8Array;
   private readonly parts: Part[] = [];
   private readonly casters: THREE.InstancedMesh[] = [];
+  private readonly tiles: Tile[] = [];
   private readonly far: THREE.InstancedMesh[] = [];
   private readonly baseMatrix: Float32Array;
   private readonly baseColour: Float32Array;
@@ -409,19 +414,22 @@ export class TreeField extends THREE.LOD {
         (it) => (inner.isBare(it) ? { m: new THREE.Matrix4().multiplyMatrices(it.m, inner.arch(it.arch).fitCrown), c: hazeColour(it.bark), x: [1, bareRows.get(it.arch)!] } : null), true);
     }
 
-    // ---- shadow casters: static, per block
+    // ---- shadow casters: one mesh per kind and cascade tile, packed on demand (tile())
     // never drawn (only the sun sees layer 3), and not the depth material itself: the shadow pass derives that one's side
     // from this one's, so sharing the object would flip it every pass
     const standIn = new THREE.MeshDepthMaterial();
     for (const c of cast) {
-      const blocks = this.blocks(CAST_BLOCK, (it) => c.pick(it) >= 0);
-      for (const [key, ids] of blocks) {
+      const row = Int16Array.from(this.items, c.pick);
+      const total = row.reduce((n, r) => n + (r >= 0 ? 1 : 0), 0);
+      if (!total) continue;
+      for (let slot = 0; slot < (c.near ? 1 : TILES); slot++) {
         const g = share(c.mesh);
-        g.setAttribute('aTree', new THREE.InstancedBufferAttribute(Float32Array.from(ids.flatMap((i) => [this.items[i].leaf, c.pick(this.items[i])])), 2));
-        const im = new THREE.InstancedMesh(g, standIn, ids.length);
-        ids.forEach((i, k) => im.setMatrixAt(k, this.items[i].m));
-        im.boundingSphere = this.boundsOf(ids);
-        im.name = `trees:cast:${c.tag}:${key}`;
+        const tree = new THREE.InstancedBufferAttribute(new Float32Array(total * 2), 2).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
+        g.setAttribute('aTree', tree);
+        const im = new THREE.InstancedMesh(g, standIn, total);
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.count = 1; // for the warm-up, which draws every caster unculled
+        im.name = `trees:cast:${c.tag}:${slot}`;
         im.layers.set(3);
         im.castShadow = true;
         im.receiveShadow = false;
@@ -429,11 +437,64 @@ export class TreeField extends THREE.LOD {
         if (c.near) im.userData.shadowCascade = 'near';
         im.matrixAutoUpdate = false;
         im.raycast = () => {};
+        let packed = -1;
+        im.intersectsFrustum = (f) => {
+          const t = 'planes' in f ? this.tile(f) : null;
+          if (!t || t.slot !== slot) return false;
+          if (packed !== t.version) {
+            packed = t.version;
+            let n = 0;
+            const M = im.instanceMatrix.array, X = tree.array, B = this.baseMatrix;
+            for (let k = 0; k < t.n; k++) {
+              const i = t.ids[k];
+              if (row[i] < 0) continue;
+              for (let e = 0; e < 16; e++) M[n * 16 + e] = B[i * 16 + e];
+              X[n * 2] = this.items[i].leaf;
+              X[n * 2 + 1] = row[i];
+              n++;
+            }
+            im.count = n;
+            if (n) { upload(im.instanceMatrix, n); upload(tree, n); }
+          }
+          return im.count > 0;
+        };
         this.casters.push(im);
         this.add(im);
         im.updateMatrixWorld(true);
       }
     }
+  }
+
+  /** the trees inside a cascade tile's frustum (three keeps one Frustum object per tile), found again when it moves */
+  private tile(f: THREE.Frustum): Tile | null {
+    let t = this.tiles.find((v) => v.frustum === f);
+    if (!t) {
+      if (this.tiles.length >= TILES) return null;
+      t = { frustum: f, slot: this.tiles.length, version: 0, n: 0, ids: new Int32Array(this.items.length), planes: new Float64Array(24) };
+      this.tiles.push(t);
+    }
+    let same = t.version > 0;
+    for (let k = 0; k < 6; k++) {
+      const p = f.planes[k], P = t.planes, o = k * 4;
+      if (P[o] !== p.normal.x || P[o + 1] !== p.normal.y || P[o + 2] !== p.normal.z || P[o + 3] !== p.constant) {
+        same = false;
+        P[o] = p.normal.x; P[o + 1] = p.normal.y; P[o + 2] = p.normal.z; P[o + 3] = p.constant;
+      }
+    }
+    if (same) return t;
+    t.version++;
+    t.n = 0;
+    const S = this.sphere, P = t.planes;
+    for (const c of this.cells) {
+      if (!f.intersectsBox(c.box)) continue;
+      for (let j = 0; j < c.trees.length; j++) {
+        const i = c.trees[j], x = S[i * 4], y = S[i * 4 + 1], z = S[i * 4 + 2], r = -S[i * 4 + 3];
+        let inside = true;
+        for (let k = 0; k < 24 && inside; k += 4) inside = P[k] * x + P[k + 1] * y + P[k + 2] * z + P[k + 3] > r;
+        if (inside) t.ids[t.n++] = i;
+      }
+    }
+    return t;
   }
 
   private blocks(size: number, want: (it: TreeItem) => boolean) {

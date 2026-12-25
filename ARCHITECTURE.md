@@ -293,7 +293,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   branches, tertiary twigs, twig haze), nearest cell first, in view only; archetypes share a draw because the vertex shader
   pulls shapes from texture rows (`src/landscape/treeMaterials.ts`, attribute `aTree` = leaf density, row). Levels
   switch per tree and never pop: twigs narrow away, crowns morph to the impostor's ellipsoid, impostors dither in under
-  the 3D tree. Shadow casters are static per 128 m block on layer 3, independent of the camera.
+  the 3D tree. Shadow casters (layer 3) are packed per cascade tile, with
+  exactly the trees in its frustum, only when that tile is redrawn.
 - `src/landscape/impostors.ts`: tree impostor cards (a ray-cast ellipsoid crown and a trunk on two camera-facing
   cards, one static instanced draw per 512 m block, never casting; the shader drops trees nearer than `lod2`), plus
   `skipNearVegetation()` and
@@ -819,7 +820,7 @@ merged static mesh covers one cell and has tight bounds. No campus-spanning mesh
 its own unit, positioned at its base centre. Far impostors are the one exception: a 256 m block (4 × 4 cells) may
 draw as one mesh while the camera is beyond a per-preset distance from all of it (`src/buildings.ts`
 `BuildingBlock`); its 64 m cells take over again as it comes nearer. Trees (`src/landscape/treeField.ts`) are the other:
-near ones are packed per view, far cards and casters sit in 512 m / 128 m blocks.
+near ones are packed per view, casters per cascade tile, far cards sit in 512 m blocks.
 
 **C4 Scene change.** After any late add or remove (streamed heroes, crowd cells, quality rebuilds), dispatch
 `window` event `'cmusim:scene-changed'` (optional `detail {source, id}`). Lamps come only from
