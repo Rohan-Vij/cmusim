@@ -821,6 +821,10 @@ announces dispatches `'cmusim:quality-request'` (the `onQuality(fn)` helper in `
     updated by you before the render.
   Crowds and traffic: one InstancedMesh per caster shape, `shadowCascade = 'near'` for people, a `shadowMaxDist` that
   matches where the bodies are visible, and a plain low-poly proxy on layer 3 when the drawn mesh is heavy.
+- **Self-packing casters**: a static caster with an `intersectsFrustum` of its own chooses its instances per cascade. It is
+  asked once per tile build, always with the same `Frustum` object per cascade (near first), may refill itself then, and
+  must keep that set until it is asked again. Refilling does not count as a change.
+- Reach: `shadowNear` / `shadowReach` m from the camera in every direction, more from the air (`LEVELS`). Tune there.
 - `src/render/shadowPolicy.ts` sorts casters into the two sets on each scan; for three's own fit (cinema) it patches
   `intersectsFrustum` for the shadow frusta, so meshes keep `frustumCulled = true` and the main pass is untouched.
 - Layer 3 (`SHADOW_PROXY_LAYER`) is seen only by the sun's shadow camera (layers 0 + 3). Put cheap stand-in

@@ -87,7 +87,7 @@ export const QUALITY: Record<Quality, QualitySettings> = {
 };
 
 /** Caster set per preset. Cached shadows (src/render/shadowCascades.ts) make small casters nearly free per frame. */
-const SHADOW_CASTERS: Record<Quality, QualitySettings['shadowCasters']> = { low: 'major', medium: 'major', high: 'all', ultra: 'all' };
+const SHADOW_CASTERS: Record<Quality, QualitySettings['shadowCasters']> = { low: 'major', medium: 'all', high: 'all', ultra: 'all' };
 for (const q of QUALITIES) QUALITY[q].shadowCasters = SHADOW_CASTERS[q];
 
 /**
