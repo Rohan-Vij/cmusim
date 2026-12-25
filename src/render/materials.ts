@@ -144,7 +144,7 @@ export function noiseTexture(): THREE.DataTexture {
 
 let noise3: THREE.Data3DTexture | null = null;
 /**
- * Shared 3D noise for foliage (RG8, 64³, repeat, no mipmaps, like the procedural noise it replaces),
+ * Shared 3D noise for foliage (RG8, 64³, repeat, mipmapped; the shaders pick the mip themselves),
  * NOISE3_CELLS lattice cells per period:
  *   r  value noise n(x)                      (stands in for lsNoise3)
  *   g  0.62 n(x) + 0.38 n(2x)                (the two-octave leaf mask in one tap)
@@ -163,8 +163,9 @@ export function noise3Texture(): THREE.Data3DTexture {
   t.format = THREE.RGFormat;
   t.type = THREE.UnsignedByteType;
   t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
-  t.magFilter = t.minFilter = THREE.LinearFilter;
-  t.generateMipmaps = false;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapNearestFilter; // the mip changes far below what a leaf clump shows
+  t.generateMipmaps = true;
   t.unpackAlignment = 1;
   t.colorSpace = THREE.NoColorSpace;
   t.needsUpdate = true;

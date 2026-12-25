@@ -150,7 +150,7 @@ export const CM_FRAG_PARS = /* glsl */ `
 #if CM_DETAIL >= 2 || ( CM_DETAIL == 1 && CM_KIND != 0 && CM_KIND != 3 )
   #define CM_BUMP
 #endif
-#if CM_DETAIL < 2
+#if CM_DETAIL < 3 // tier 2 uses these taps on foliage and trunks only
   uniform sampler2D uCmNoise;
   #define cmTexN( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).r
   #define cmTexN2( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).g
@@ -626,10 +626,10 @@ export const CM_HARD = /* glsl */ `
 export const CM_FOLIAGE = /* glsl */ `
 {
   float grad = smoothstep( - 0.95, 0.95, vCmH );
-#if CM_DETAIL >= 2
+#if CM_DETAIL >= 3
   float fn = cmNoise( vCmW.xz * 0.9 + vCmW.y * 0.7 );
   float fn2 = cmNoise( vCmW.xz * 3.7 - vCmW.y * 2.1 );
-#elif CM_DETAIL == 1
+#elif CM_DETAIL >= 1
   float fn = cmTexN( vCmW.xz * 0.9 + vCmW.y * 0.7 );
   float fn2 = cmTexNb( vCmW.xz * 3.7 - vCmW.y * 2.1 );
 #else
@@ -656,7 +656,7 @@ export const CM_FOLIAGE = /* glsl */ `
 
 export const CM_TRUNK = /* glsl */ `
 {
-#if CM_DETAIL >= 2
+#if CM_DETAIL >= 3
   float b = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );
 #else
   float b = cmTexN( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );

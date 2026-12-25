@@ -1,41 +1,33 @@
 import * as THREE from 'three';
 import type { TreeForm } from '../data';
-import { bareGeometry } from './bareTrees';
 import { loadCanopy, type CanopyShells } from './canopy';
 import { impostorUniforms } from './impostors';
-import { bareSegments, bareStrokes, finish, hullRadius, solidCrown, solidMesh, solidTrunk, type Hull } from './solidTrees';
+import { bareSegments, bareStrokes, finish, hullRadius, solidCrown, solidMaterial, solidMesh, solidTrunk, type Hull } from './solidTrees';
 import { TreeShadows, type CasterKind } from './treeShadows';
-import { bulbColour, TRUNK, windStrand, type ChunkLOD, type TreeItem, type TreeSet } from './trees';
+import { bulbColour, TRUNK, windStrand, type TreeItem, type TreeSet } from './trees';
 
 /**
- * Cheap trees for the low preset (and near-only tree shadows at low + medium), its own chunk: src/landscape.ts
- * imports it after buildTrees() and src/main.ts awaits `land.ready` before the warm-up.
+ * Cheap trees for the low preset, its own chunk: src/landscape.ts imports it after the tree field
+ * (src/landscape/treeField.ts) and src/main.ts awaits `land.ready` before the warm-up.
  *
- * low     every 64 m cell's LOD0 + LOD1 is replaced by solid crowns (ChunkLOD.solid): one opaque, low-poly hull per
- *         crown form (~140 tris, the silhouette of that form's LOD0 crown: per height band and sector the furthest
- *         leaf blob, smoothed) with its trunk, coloured per instance (the seasonal crown colour; aBark for the
- *         trunk) and shaded by a baked vertex AO. No alpha test, no discard: early-Z works. Leaf-off trees
- *         (aLeaf < 0.35) draw as a few solid branch strokes (trunk, main limbs, one twig in three of the form's
- *         LOD0 wood); thinning crowns shrink a little. One InstancedMesh per kind per cell, culled per cell.
- *         Dense woods away from paths draw as canopy shells (src/landscape/canopy.ts, public/data/canopy.json);
- *         the trees under them are dropped from the solid crowns and moved out of the impostors and far blocks.
- *         Impostors switch to their solid look (impostorUniforms.uImpSolid).
- * medium  trees look as at high.
- * both    only trees within NEAR_CAST m of the camera cast real shadows (TreeShadows: shadow-only proxies on
- *         layer 3 refilled as the camera moves); every other tree's mesh stops casting and gets a soft ground
- *         blob offset along the sun (one instanced draw). high / ultra: unchanged.
- * Every program exists at load (warm stand-ins, and the warm-up sees every caster with its original flag).
+ * Solid crowns: one opaque, low-poly hull per crown form (~140 tris, the silhouette of that form's crown: per height band
+ * and sector the furthest leaf blob, smoothed) with its trunk, coloured per instance (the seasonal crown colour; aBark for
+ * the trunk) and shaded by a baked vertex AO. No alpha test, no discard: early-Z works. Leaf-off trees (aLeaf < 0.35) draw
+ * as a few solid branch strokes (trunk, main limbs, one twig in three); thinning crowns shrink a little. The field packs
+ * them like its own parts: one InstancedMesh per kind, holding the trees in view. Dense woods away from paths draw as
+ * canopy shells (src/landscape/canopy.ts, public/data/canopy.json); the trees under them leave the solid crowns and the
+ * impostors. Impostors switch to their solid look (impostorUniforms.uImpSolid).
+ * Shadows: only trees within NEAR_CAST m of the camera cast (TreeShadows: shadow-only proxies on layer 3 refilled as the
+ * camera moves); every other tree gets a soft ground blob offset along the sun (one instanced draw).
+ * Every program exists at load (warm stand-ins).
  */
 const NEAR_CAST = 30;
 /** leaf density below which a deciduous tree draws as bare branch strokes at low */
 const BARE = 0.35;
 
-type Mode = 'low' | 'near' | 'full';
-const modeOf = (q: string): Mode => (q === 'low' ? 'low' : q === 'medium' ? 'near' : 'full');
-
 // ---------------------------------------------------------------------------- install
 export async function installTreeLow(set: TreeSet, quality: string) {
-  const inner = set.inner;
+  const inner = set.inner, field = set.field!;
   const solids = new Map<string, THREE.BufferGeometry>();
   /** solid kind of a tree at low: 'c:<form>' crown + trunk, 'b:<form>' bare strokes */
   const formOf = (it: TreeItem) => it.arch.split(':')[0] as TreeForm;
@@ -60,7 +52,7 @@ export async function installTreeLow(set: TreeSet, quality: string) {
     }
     return g;
   };
-  const fit = new THREE.Matrix4(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4();
+  const fit = new THREE.Matrix4();
   /** the instance matrix of a tree at low (thinning crowns a little narrower) */
   const lowMatrix = (it: TreeItem, out: THREE.Matrix4) => {
     out.copy(it.m);
@@ -73,14 +65,11 @@ export async function installTreeLow(set: TreeSet, quality: string) {
 
   const shadows = new TreeShadows(set);
   set.group.add(shadows);
-  // the low kinds' proxies and the medium (real geometry) ones, made on first use
-  let lowKinds: CasterKind[] | null = null, nearKinds: CasterKind[] | null = null;
+  let lowKinds: CasterKind[] | null = null;
 
   let canopy: CanopyShells | null = null;
   let lowBuilt: Promise<void> | null = null;
   const hidden = new Set<string>();
-  /** LOD2 / far-block instances moved away while a shell stands in for them: [mesh, index, original matrix] */
-  const moved: [THREE.InstancedMesh, number, THREE.Matrix4][] = [];
   const buildLow = async () => {
     canopy = await loadCanopy(inner).catch((e) => { console.warn('canopy shells', e); return null; });
     if (canopy) {
@@ -89,42 +78,16 @@ export async function installTreeLow(set: TreeSet, quality: string) {
       canopy.group.updateMatrixWorld(true);
     }
     const byKind = new Map<string, TreeItem[]>();
-    for (const lod of set.lods) {
-      const items = inner.cells.get(lod.name.slice('trees:cell:'.length)) ?? [];
-      const solid = new THREE.Group();
-      solid.name = 'trees:solid';
-      solid.visible = false;
-      solid.matrixAutoUpdate = false;
-      inv.copy(lod.matrix).invert();
-      const kinds = new Map<string, TreeItem[]>();
-      for (const it of items) {
-        if (hidden.has(it.t.id)) continue;
-        const k = kindOf(it);
-        (kinds.get(k) ?? kinds.set(k, []).get(k)!).push(it);
-        (byKind.get(k) ?? byKind.set(k, []).get(k)!).push(it);
-      }
-      for (const [k, list] of [...kinds].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-        const im = solidMesh(solidGeo(k), list.length);
-        const bark = im.geometry.getAttribute('aBark') as THREE.InstancedBufferAttribute;
-        list.forEach((it, i) => {
-          im.setMatrixAt(i, rel.multiplyMatrices(inv, lowMatrix(it, fit.clone())));
-          im.setColorAt(i, k[0] === 'b' ? it.bark : it.colour);
-          bark.setXYZ(i, it.bark.r, it.bark.g, it.bark.b);
-        });
-        im.instanceColor!.needsUpdate = true;
-        im.computeBoundingSphere();
-        im.name = `trees:solid:${k}:${lod.name.slice(11)}`;
-        im.userData.treeIds = list.map((it) => it.t.id);
-        im.userData.treeSpecies = list.map((it) => it.sp);
-        im.castShadow = false; // TreeShadows casts for the near ones
-        im.receiveShadow = true;
-        solid.add(im);
-      }
-      lod.userData.solid = solid;
-      lod.add(solid);
-      solid.updateMatrixWorld(true);
+    for (const items of inner.cells.values()) for (const it of items) {
+      if (hidden.has(it.t.id)) continue;
+      const k = kindOf(it);
+      (byKind.get(k) ?? byKind.set(k, []).get(k)!).push(it);
     }
-    lowKinds = [...byKind].map(([k, items]) => ({ name: k, geo: solidGeo(k), items, matrix: lowMatrix, solid: true }));
+    for (const k of [...byKind.keys()].sort()) {
+      field.addPart(`solid:${k}`, solidGeo(k), solidMaterial(), 'aBark', 3, 'low', () => Infinity, (it) => (kindOf(it) === k
+        ? { m: lowMatrix(it, new THREE.Matrix4()), c: k[0] === 'b' ? it.bark : it.colour, x: [it.bark.r, it.bark.g, it.bark.b] } : null), true);
+    }
+    lowKinds = [...byKind].map(([k, items]) => ({ name: k, geo: solidGeo(k), items, matrix: lowMatrix, }));
     shadows.addKinds(lowKinds);
     if (lights) lowLights = buildLowLights();
   };
@@ -193,80 +156,25 @@ export async function installTreeLow(set: TreeSet, quality: string) {
     g.computeBoundingBox();
     return g;
   };
-  const buildNear = () => {
-    const byArch = new Map<string, TreeItem[]>();
-    for (const items of inner.cells.values()) for (const it of items) (byArch.get(it.arch) ?? byArch.set(it.arch, []).get(it.arch)!).push(it);
-    nearKinds = [];
-    for (const [key, items] of [...byArch].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-      const a = inner.arch(key);
-      const bare = items.filter((it) => inner.isBare(it));
-      if (!bare.length) {
-        nearKinds.push({ name: `crown:${key}`, geo: a.crown, items, leaf: true });
-        nearKinds.push({ name: `wood:${key}`, geo: a.wood, items });
-        continue;
-      }
-      // leaf-off trees cast through their bare wood (and a crown only while some leaves hang on)
-      const crowned = items.filter((it) => inner.hasCrown(it)), leafy = items.filter((it) => !inner.isBare(it));
-      if (crowned.length) nearKinds.push({ name: `crown:${key}`, geo: a.crown, items: crowned, leaf: true });
-      if (leafy.length) nearKinds.push({ name: `wood:${key}`, geo: a.wood, items: leafy });
-      nearKinds.push({ name: `bare:${key}`, geo: bareGeometry(inner, key)!.wood, items: bare, bare: true });
-    }
-    shadows.addKinds(nearKinds);
-  };
-
-  /** the cells' own tree meshes (LOD0 / LOD1 crowns and wood): castShadow as built */
-  const own: THREE.Mesh[] = [];
-  for (const lod of set.lods) for (const l of lod.levels.slice(0, 2)) l.object.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) { own.push(o as THREE.Mesh); o.userData.cast0 = o.castShadow; }
-  });
-  const lod2: THREE.InstancedMesh[] = [];
-  set.group.traverse((o) => {
-    const im = o as THREE.InstancedMesh;
-    if (im.isInstancedMesh && (im.userData.lodLevel === 2)) lod2.push(im);
-  });
-
-  let mode: Mode = 'full';
-  let warming = false;
+  let want = false, warming = false;
   const apply = () => {
-    const low = mode === 'low' && !!lowKinds;
-    for (const lod of set.lods as ChunkLOD[]) {
-      const s = lod.userData.solid as THREE.Object3D | undefined;
-      lod.solid = low && s ? s : null;
-      if (s && !low) s.visible = warming;
-    }
-    for (const m of own) m.castShadow = warming || mode === 'full' ? !!m.userData.cast0 : false;
+    const low = want && !!lowKinds;
+    field.setMode(low ? 'low' : 'full');
+    field.hide(hidden, low);
     if (canopy) canopy.group.visible = low || warming;
     impostorUniforms.uImpSolid.value = low ? 1 : 0;
     if (lights && fullLights) lights.geometry = low && lowLights ? lowLights : fullLights;
-    // the trees a shell stands in for: out of the impostors and far blocks
-    if (low && !moved.length && hidden.size) {
-      for (const im of lod2) {
-        const ids = im.userData.treeIds as string[] | undefined;
-        ids?.forEach((id, i) => {
-          if (!hidden.has(id)) return;
-          const m = new THREE.Matrix4();
-          im.getMatrixAt(i, m);
-          moved.push([im, i, m]);
-          im.setMatrixAt(i, fit.makeTranslation(0, -1e4, 0));
-          im.instanceMatrix.needsUpdate = true;
-        });
-      }
-    } else if (!low && moved.length) {
-      for (const [im, i, m] of moved) { im.setMatrixAt(i, m); im.instanceMatrix.needsUpdate = true; }
-      moved.length = 0;
-    }
-    shadows.setActive(mode === 'full' ? null : low ? lowKinds : mode === 'near' ? nearKinds : null, NEAR_CAST, warming);
+    shadows.setActive(low ? lowKinds : null, NEAR_CAST, warming);
     dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'trees' } }));
   };
 
   const setQuality = async (q: string) => {
-    mode = modeOf(q);
-    if (mode === 'low' && !lowKinds) {
+    want = q === 'low';
+    if (want && !lowKinds) {
       lowBuilt ??= buildLow();
       await lowBuilt;
-      if (mode !== 'low') return;
+      if (!want) return;
     }
-    if (mode === 'near' && !nearKinds) buildNear();
     apply();
   };
 
@@ -278,7 +186,7 @@ export async function installTreeLow(set: TreeSet, quality: string) {
   warm.layers.set(3);
   warm.updateMatrixWorld(true);
   set.group.add(warm);
-  // the warm-up compiles every caster's depth variant: show every original caster and every proxy for it
+  // the warm-up compiles every caster's depth variant: show every proxy for it
   addEventListener('cmusim:warmup', (e) => {
     warming = (e as CustomEvent<{ phase?: string }>).detail?.phase === 'begin';
     apply();
