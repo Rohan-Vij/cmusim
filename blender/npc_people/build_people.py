@@ -11,6 +11,8 @@ Everything is one vertex pool. A PART is a run of triangles; a person is a list 
 Levels: 0 as built, 1 the parts decimated, 2 and 3 their own simple figures (l2_*, l3_*). Per vertex: position, normal,
 3 bones, colour slot * shade, KIND (how the shader treats it), ambient occlusion (ray cast here) and two shape deltas:
 A the feminine / slight build (or a soft face), B the heavy build (or a broad face).
+
+Clips and bodies made elsewhere join or replace these from a .blend file: library.py says how.
 """
 import json
 import math
@@ -28,6 +30,7 @@ from mathutils.kdtree import KDTree
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import clips  # noqa: E402
+import library  # noqa: E402
 
 OUT = Path(sys.argv[sys.argv.index("--") + 1])
 OUT.mkdir(parents=True, exist_ok=True)
@@ -942,6 +945,22 @@ for lv in (2, 3):
         part(f"l{lv}_{w_}", (lambda lv=lv, w_=w_: simple(lv, w_)), "cloth", dict(skin="skin", hand="skin", farHair="hair", dogA="fur", dogB="fur"), ao=None, lods=(lv,), dens=1.0)
 
 
+# ------------------------------------------------------------------------------------------------ from a file
+LIBRARY = Path(sys.argv[sys.argv.index("--library") + 1]) if "--library" in sys.argv else HERE / "library.blend"
+if LIBRARY.exists():
+    rig_, acts_, obs_ = library.load(LIBRARY)
+    print("LIBRARY clips", library.take_clips(rig_, acts_, clips))
+    for o_ in obs_:
+        nm = o_.name
+        if nm not in PARTS:
+            ORDER.append(nm)
+        PARTS[nm] = library.part_mesh(o_, ns["BONE_NAMES"], SLOTS)
+        kd_ = str(o_.get("kind", "face" if nm.startswith("head") else "cloth"))
+        META[nm] = dict(kind=KIND["cloth" if kd_ == "face" else kd_], kinds={SLOTS["skin"]: KIND["face" if kd_ == "face" else "skin"], SLOTS["hand"]: KIND["skin"], SLOTS["hair"]: KIND["hair"]},
+                        ratio=float(o_.get("ratio", 0.25)), ao="self", lods=(0, 1))
+        print("LIBRARY part", nm, len(PARTS[nm].vertices))
+
+
 # ------------------------------------------------------------------------------------------------ vertices
 def shape(p, ws, name):
     """The two shape deltas at a rest position: (A, B). The same function for skin and every garment, so they move together."""
@@ -1180,8 +1199,10 @@ for clip in clips.CLIPS:
         for v in (h, pa, pbv):
             v = conv(v)
             rows += struct.pack("<4h", *(max(-32767, min(32767, round(c * 10000))) for c in v), 0)
-    g = clips.GAITS.get("walk_stoop" if clip[0] == "walk_cane" else clip[0])
-    table.append(dict(name=clip[0], row=first, frames=clip[1], seconds=clip[2], loop=clip[3], kind=clip[4], mask=clip[5], stride=round(g.stride, 4) if g else 0))
+    row = dict(name=clip[0], row=first, frames=clip[1], seconds=clip[2], loop=clip[3], kind=clip[4], mask=clip[5], stride=0)
+    if clip[4] == "gait":
+        row.update(stride=round(clips.speed_of(clip) * clip[2], 4), contacts=clips.contacts_of(clip))
+    table.append(row)
 (OUT / "clips.bin").write_bytes(rows)
 
 

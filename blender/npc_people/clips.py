@@ -863,6 +863,38 @@ CLIPS = [
 ]
 
 
+# library.py's gaits: ground speeds (m/s), and foot contacts [side, from, to, ...] where they are given
+SPEEDS, CONTACTS = {}, {}
+
+
+def speed_of(clip):
+    """The ground speed at which a gait's feet stand still."""
+    name = "walk_stoop" if clip[0] == "walk_cane" and clip[0] not in SPEEDS else clip[0]
+    return SPEEDS[name] if name in SPEEDS else GAITS[name].stride / clip[2]
+
+
+def contacts_of(clip):
+    """[side (0 left, 1 right), from, to, ...]: the phases in which a sole is on the ground (to < from: over the loop point)."""
+    if clip[0] in CONTACTS:
+        return CONTACTS[clip[0]]
+    out, n = [], 48
+    for side, s in enumerate("LR"):
+        on = []
+        for f in range(n):
+            reset()
+            clip[6](f / n)
+            g, o = fk(f"foot_{s}")
+            h = HEAD[f"foot_{s}"]
+            on.append(min((o + g @ (Vector((h.x, y, 0)) - h)).z for y in (0.05, -0.10)) < 0.012)
+        for f in range(n):
+            if on[f] and not on[f - 1]:
+                e = f
+                while on[(e + 1) % n] and e - f < n:
+                    e += 1
+                out += [side, round(f / n, 3), round((e + 1) % n / n, 3)]
+    return out
+
+
 def sample(clip):
     """[(quaternions per slot (w, x, y, z), hips offset from rest, prop a, prop b)] per frame, in Blender axes."""
     name, frames, _, loop, kind, _, fn = clip
