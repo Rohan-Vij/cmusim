@@ -310,9 +310,9 @@ def car(t, lod, wheels=True):
     lo, hi = Y(b1 + .1 if van else P["rq"] + .3 if hatch and id_ != "pickup" else P["c"] + .15), Y(ds)
     lo = max(lo, y0 - L + .1)
     bd.emit(me, out, but=("glass", "well", "under"), push=.03, flip=True, keep=lambda c: lo < c.y < hi and c.z > be - .22, colour=DARK, part=PLAIN)
-    fz = be - .24
+    fz = min(be - .24, H - (.99 if not van else .5))  # the driver's head stays under the roof
     out.face([(-hw * .93, lo, fz), (hw * .93, lo, fz), (hw * .93, hi, fz), (-hw * .93, hi, fz)], "#1d1f22", away=(0, 0, 0))
-    zq = fz + (.04 if van else 0)
+    zq = fz + .04
     yd = Y(ds + (.98 if van else 1.06))
     lx = -hw * .42
     for x in (lx, -lx):

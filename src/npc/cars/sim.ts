@@ -146,8 +146,9 @@ export class Traffic {
   private rng: number;
   private readonly types: VehicleType[];
   private readonly entryWeight: number[] = [];
-  private readonly out: Body[] = Array.from({ length: 24 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, radius: 0.3 }));
+  private readonly out: Body[] = Array.from({ length: 48 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, radius: 0.3 }));
   private readonly p = new Float64Array(4);
+  private readonly walkAt = new Float64Array(8);
   private readonly turnByLane: Track[] = [];
 
   private readonly o: SimOptions;
@@ -492,7 +493,9 @@ export class Traffic {
       if (r) { c.blocker = r === 1 ? 1 : 2; return false; }
       const to = u.to!;
       list.push(u);
-      const room = this.room(to, c);
+      let room = this.room(to, c);
+      // a crosswalk on the way out is kept free: count on nobody ahead moving up
+      if (u.walks.length && to.cars.length) { const l = to.cars[to.cars.length - 1] as Car; if (l !== c) room -= Math.min(6, l.v * 0.8) + 1; }
       if (to.len >= need) {
         if (room < need) { c.noRoom = true; c.blocker = 2; return false; }
         break;
@@ -540,7 +543,7 @@ export class Traffic {
     t.at(c.s, p);
     const x0 = p[0], y0 = p[1];
     if (Math.abs(x0 - f.x) > this.awareness || Math.abs(y0 - f.y) > this.awareness) return Infinity;
-    const look = Math.min(32, 6 + c.v * 0.8 + (c.v * c.v) / (2 * B_COMF));
+    const look = Math.min(32, 6 + c.v * 0.8 + (c.v * c.v) / (2 * B_COMF)) + Math.max(0, c.type.length - 5);
     const n = this.o.bodies(x0 + p[2] * look * 0.5, y0 + p[3] * look * 0.5, look * 0.5 + 5, this.out, t.z ? t.height(c.s, 0) : NaN);
     let best = Infinity;
     if (n) {
@@ -556,6 +559,36 @@ export class Traffic {
             if (across < half + b.radius && Math.abs(along) < 0.7 + b.radius) { best = d; break; }
           }
         }
+      }
+    }
+    // somebody on a crosswalk ahead, in the way or coming to it: wait in front of it, and not with the tail over an earlier one
+    if (n) {
+      const L0 = c.type.length + 3, W = this.walkAt;
+      let q: Track | null | undefined = t, at = -c.s, k = 0, m = 0, stop = Infinity;
+      while (q && at < look && stop === Infinity) {
+        for (const w of q.walks) {
+          const d = at + w.s - 2.3;
+          if (d < -0.8 || d > look) continue;
+          if (m < W.length) W[m++] = d;
+          if (d > best - 1.6 + L0) break;
+          const lx = w.bx - w.ax, ly = w.by - w.ay, L = Math.hypot(lx, ly) || 1, ux = lx / L, uy = ly / L;
+          q.at(w.s, p);
+          const mine = (p[0] - w.ax) * ux + (p[1] - w.ay) * uy, reach = c.type.width / 2 + 0.7;
+          let taken = d > best - 1.6; // stopped behind something past it already
+          for (let i = 0; i < n && !taken; i++) {
+            const b = this.out[i], dx = b.x - w.ax, dy = b.y - w.ay, a = dx * ux + dy * uy;
+            if (a < -0.2 || a > L + 0.2 || Math.abs(dx * uy - dy * ux) > 2) continue;
+            const off = a - mine, v = b.vx * ux + b.vy * uy;
+            taken = Math.abs(off) < reach + b.radius || (off * v < 0 && Math.abs(off) - reach < Math.abs(v) * 3.5);
+          }
+          if (taken) { stop = Math.min(d, best - 1.6); break; }
+        }
+        at += q.len;
+        q = q.isLane ? c.route[k++] : q.to;
+      }
+      if (stop < Infinity) {
+        for (let i = m - 1; i >= 0; i--) if (W[i] < stop && stop - W[i] < L0 && this.canStop(c, Math.max(0.1, W[i]), 3.4)) stop = W[i];
+        if (this.canStop(c, Math.max(0.1, stop), 3.4)) best = Math.min(best, Math.max(0, stop) + 1.6);
       }
     }
     // someone waiting at the kerb of a crosswalk without lights: let them go first, once
@@ -668,7 +701,7 @@ export class Traffic {
       else {
         const d = c.stopAt - s;
         wall = Math.min(wall, Math.max(0, d));
-        const side = Math.max(0, Math.min(c.type.kind === 'bus' ? 0.75 : 0.9, (t.width - c.type.width) / 2 + 0.05));
+        const side = Math.max(0, Math.min(c.type.kind === 'bus' ? 0.5 : 0.65, (t.width - c.type.width) / 2 - 0.1));
         c.curb = d < 22 ? side : 0;
         if (c.type.kind === 'van' && d < 35) c.hazard = true;
         if (d < 0.7 && c.v < 0.15) {

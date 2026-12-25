@@ -19,6 +19,8 @@ export class Places {
   readonly slots: number;
   readonly p1: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
   readonly p2: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
+  /** rise per metre ahead of the vehicle placed last */
+  slope = 0;
   private readonly sim: Traffic;
 
   constructor(sim: Traffic, slots: number) {
@@ -33,6 +35,8 @@ export class Places {
     const { p1, p2 } = this, k = c.slot;
     pose(this.sim, c, p1);
     this.x[k] = p1.x; this.y[k] = p1.y; this.hx[k] = p1.hx; this.hy[k] = p1.hy; this.id[k] = c.id;
+    const t = c.type, front = this.sim.heightAt(c, t.fo), rear = this.sim.heightAt(c, t.fo + t.wb);
+    this.z[k] = (front + rear) / 2; this.slope = (front - rear) / t.wb;
     if (c.type.joint) { posePart2(this.sim, c, p1, p2); this.jx[k] = p2.x; this.jy[k] = p2.y; this.kx[k] = p2.hx; this.ky[k] = p2.hy; }
   }
 
@@ -42,7 +46,7 @@ export class Places {
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i], k = c.slot, t = c.type, reach = r + t.length, dx = X[k] - x, dy = Y[k] - y;
       if (dx * dx + dy * dy > reach * reach || this.id[k] !== c.id) continue;
-      const half = t.width / 2, rad = t.kind === 'bike' ? 0.4 : half, open = t.kind === 'bus' && c.doors > 0.6;
+      const half = t.width / 2, rad = t.kind === 'bike' ? 0.4 : half, open = t.kind === 'bus' && c.doors > 0.6 && c.dwell > 0.45;
       const len = t.joint ?? t.length, o = t.fo + t.wb / 2 - len / 2;
       n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c.v, this.z[k], open);
       if (t.joint) {

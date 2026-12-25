@@ -393,6 +393,9 @@ export function* networkSteps(nav: NavData): Generator<void, Network> {
   });
   for (const t of tracks) t.walks.sort((a, b) => a.s - b.s);
 
+  // nobody waits for a gap on top of a crosswalk
+  for (const t of turns) for (const w of t.walks) if (w.s < t.creep + 6.5) { t.creep = 0; break; }
+
   // lanes that only lead to a dead end are never driven into
   for (let changed = true; changed;) {
     changed = false;
