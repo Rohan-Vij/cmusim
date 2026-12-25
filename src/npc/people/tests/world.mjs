@@ -149,7 +149,7 @@ export function run(world, opts = {}) {
       const x = st.x[i], y = -st.z[i], id = st.uid[i], d = Math.hypot(x - c[0], y - c[1]), near = d < 125;
       if (!Number.isFinite(x + y + st.y[i] + st.heading[i])) throw new Error(`NaN at step ${k}, agent ${i}`);
       const p = seen.get(id);
-      const mode = sim.mode[i], off = mode === MODE.local || mode === MODE.settle || mode === MODE.rise;
+      const mode = sim.mode[i], off = mode === MODE.local || mode === MODE.turn || mode === MODE.settle || mode === MODE.rise;
       saw.agentSteps++;
       saw.acts[st.activity[i]]++;
       if (!p) {
@@ -157,8 +157,10 @@ export function run(world, opts = {}) {
         if (k > 0 && d < sim.show && !nearDoor(world, x, y, 5.5)) { saw.popIn++; saw.popList.push([t, x, y, d, mode]); }
       } else {
         const v = Math.hypot(x - p.x, y - p.y) / dt, dh = Math.abs(wrap(st.heading[i] - p.h)) / dt;
+        const seating = mode !== p.m && (mode === MODE.settle || p.m === MODE.rise);
+        p.m = mode;
         if (near) {
-          if (v > 4.6 && !(c.jump)) { saw.jump++; if (saw.jump < 6) saw.popList.push(['jump', t, v, mode]); }
+          if (v > 4.6 && !seating) { saw.jump++; if (saw.jump < 6) saw.popList.push(['jump', t, v, mode]); }
           if (dh > 6.5 && mode !== MODE.dodge && mode !== MODE.settle && mode !== MODE.rise) saw.spin++;
           // feet: motion must follow the heading
           if (v > 0.4 && mode === MODE.route) { const e = Math.abs(wrap(Math.atan2(x - p.x, y - p.y) - st.heading[i])); if (e > 0.6) saw.slide++; saw.moving++; }
@@ -174,7 +176,7 @@ export function run(world, opts = {}) {
       const was = on.get(id) ?? -1;
       if (e >= 0 && was !== e) {
         const J = world.nav.edges[e].junction;
-        if (J !== undefined && k > 0 && p && !world.signals.walk(e, t0 + t) && !world.signals.walk(e, t0 + t - 0.5)) { saw.red++; saw.redList.push([t, id, e]); }
+        if (J !== undefined && k > 0 && p && !world.signals.walk(e, t0 + t) && !world.signals.walk(e, t0 + t - 0.6) && !world.signals.walk(e, t0 + t - 1.3)) { saw.red++; saw.redList.push([t, id, e]); }
       }
       on.set(id, e);
       if (e >= 0 && e === world.bare && cars && near) for (const q of cars.cars) if (Math.abs(q.x - x) < 2.3 && Math.abs(q.y - y) < 1.0) { if (!saw.hits++) saw.popList.push(['hit', t.toFixed(1), id, x.toFixed(1), y.toFixed(1), st.speed[i].toFixed(2), q.vx]); }

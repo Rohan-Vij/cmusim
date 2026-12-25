@@ -57,13 +57,12 @@ export interface PeopleState {
   // ---- optional extras (a renderer may ignore them) ----
   /** head turn relative to the body (radians, positive to the right), smoothed: glances at the player, at a friend */
   readonly gaze?: Float32Array;
-  /** height of the seat over the feet (m) while sitting on something (x, y, z is then the point under the seat); else 0 */
+  /** height of the seat over the feet (m) while sitting on something; else 0. x, y, z is the ground under the middle of the
+   * seat from the moment a seated activity begins (the person then stands 0.36 m in front of it: SIT_FRONT in
+   * people/sim.ts) until 1.3 s after it ends, when the origin moves to where the person stands. */
   readonly seat?: Float32Array;
-  /** flying discs and balls of the people playing catch */
-  readonly things?: ThingState;
 }
-/** loose things people throw: live ones are 0 .. count - 1, three.js world positions of their centres */
-export interface ThingState { count: number; readonly x: Float32Array; readonly y: Float32Array; readonly z: Float32Array; /** 0 frisbee, 1 ball */ readonly kind: Uint8Array; /** 1 while in the air, 0 in a hand */ readonly flying: Uint8Array }
+/** 'throw' lets the disc go 0.72 s in and lasts until it lands, at 9 m/s; the partner's 'catch' begins 1.05 s before that. */
 export const ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'sitLaptop', 'sitGround', 'lie', 'eat', 'wave', 'photo', 'throw', 'catch', 'umbrella', 'dogwalk'];
 
 /** something people avoid and cars brake for */

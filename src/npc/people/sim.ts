@@ -1,4 +1,4 @@
-import type { Body, NavData, NavSpot, PeopleState, Signals, ThingState } from '../types';
+import type { Body, NavData, NavSpot, PeopleState, Signals } from '../types';
 import { airTemp, classWave, defaultEnv, dogs, joggers, lateness, outdoors, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
 import { hash01, KIND, SPOT, WalkGraph } from './graph';
 import type { ObstacleMask } from './mask';
@@ -37,7 +37,9 @@ export interface SimOptions {
 /** output activity codes: the order of ACTIVITIES in ../types.ts (checked by the tests) */
 export const ACT = { walk: 0, jog: 1, stand: 2, talk: 3, phone: 4, sit: 5, sitLaptop: 6, sitGround: 7, lie: 8, eat: 9, wave: 10, photo: 11, throw: 12, catch: 13, umbrella: 14, dogwalk: 15 } as const;
 /** seconds into 'throw' when the disc leaves the hand, and into 'catch' when it arrives */
-export const THROW_RELEASE = 0.55, CATCH_AT = 0.5;
+export const THROW_RELEASE = 0.72, CATCH_AT = 1.05, DISC_SPEED = 9;
+/** a seated clip starts from standing this far in front of the seat's middle; sitting down / getting up takes so long */
+export const SIT_FRONT = 0.36, SIT_TIME = 1.3, GROUND_TIME = 1.8;
 
 /** how an agent moves now */
 export const MODE = { route: 0, local: 1, turn: 2, settle: 3, act: 4, rise: 5, dodge: 6 } as const;
@@ -94,7 +96,7 @@ export class PeopleSim {
   readonly goal: Int32Array; private goalNode: Int32Array; readonly spot: Int32Array; private seat: Int32Array; private gSeat: Int32Array; private loops: Int32Array; private dest: Int32Array;
   private detA: Float32Array; private detT: Float32Array; private wx: Float32Array; private wn: Uint8Array; private wi: Uint8Array; private after: Uint8Array;
   private sx: Float32Array; private sy: Float32Array; private fx: Float32Array; private fy: Float32Array; private faceH: Float32Array; private seatA: Uint8Array; private seatZ: Float32Array;
-  private ax: Float32Array; private ay: Float32Array; private ah: Float32Array; private phase: Float32Array;
+  private ax: Float32Array; private ay: Float32Array; private phase: Float32Array;
   private doT: Float32Array; private evT: Float32Array; private wait: Float32Array; readonly stuck: Float32Array; private ghost: Float32Array;
   private gateT: Float32Array;
   readonly lead: Int32Array; readonly slot: Uint8Array; private gsize: Uint8Array; readonly friend: Int32Array;
@@ -111,7 +113,7 @@ export class PeopleSim {
   private spNode: Int32Array; private spOcc: Uint32Array; private spStyle: Uint8Array; private spW: Float32Array; private spT: Float32Array;
   /** 0 unknown, 1 straight from its node, 2 through a via point, 3 cannot be reached */
   private spPath: Uint8Array; private spVX: Float32Array; private spVY: Float32Array;
-  /** the other half of a tennis court / the far end of a frisbee lawn (-1 none, -2 not looked up yet) */
+  /** the far end of a frisbee lawn (-1 none, -2 not looked up yet) */
   private spMate: Int32Array; private spLm: Int16Array; private spIn: Float32Array;
   /** the next seat of the same bench or table (a ring) */
   private spSib: Int32Array;
@@ -137,8 +139,7 @@ export class PeopleSim {
   private qx = 0; private qy = 0; private qh = 0; private qa = 0; private qz = 0;
 
   // ---- catch
-  private ball = { n: 0, a: new Int32Array(MAXBALL), b: new Int32Array(MAXBALL), phase: new Uint8Array(MAXBALL), t: new Float32Array(MAXBALL), T: new Float32Array(MAXBALL), kind: new Uint8Array(MAXBALL) };
-  private things: { -readonly [K in keyof ThingState]: ThingState[K] };
+  private ball = { n: 0, a: new Int32Array(MAXBALL), b: new Int32Array(MAXBALL), phase: new Uint8Array(MAXBALL), t: new Float32Array(MAXBALL) };
 
   // counters for stats() and the tests
   readonly count = { spawned: 0, removed: 0, routes: 0, dodges: 0, meets: 0, waves: 0, boarded: 0, unreachable: 0, recycled: 0 };
@@ -158,15 +159,14 @@ export class PeopleSim {
     this.goal = i(); this.goalNode = i(); this.spot = i(); this.seat = i(); this.gSeat = i(); this.loops = i(); this.dest = i();
     this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
-    this.ax = f(); this.ay = f(); this.ah = f(); this.phase = f();
+    this.ax = f(); this.ay = f(); this.phase = f();
     this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.gateT = f();
     this.lead = i(); this.slot = b(); this.gsize = b(); this.friend = i();
     this.ccx = this.col(new Int16Array(C), 1); this.ccy = this.col(new Int16Array(C), 1);
     this.next = new Int16Array(C);
-    this.things = { count: 0, x: new Float32Array(MAXBALL), y: new Float32Array(MAXBALL), z: new Float32Array(MAXBALL), kind: new Uint8Array(MAXBALL), flying: new Uint8Array(MAXBALL) };
     this.state = {
       count: 0, capacity: C, x: this.px, y: this.outY, z: new Float32Array(C), heading: this.h, speed: this.spd, activity: this.act, since: this.since,
-      look: this.look, uid: this.uid, gaze: this.gaze, seat: this.seatH, things: this.things,
+      look: this.look, uid: this.uid, gaze: this.gaze, seat: this.seatH,
     };
     const m = o.mask ?? null;
     this.graph = new WalkGraph(o.nav, m ? (x, y) => m.blocked(x, y) : null);
@@ -187,10 +187,10 @@ export class PeopleSim {
       this.spCap[k] = clamp(Math.round(p.capacity || 1), 1, 30); this.spW[k] = 1;
       if (this.graph.comp[p.node] !== this.graph.main) { this.spPath[k] = 3; return; }
       if (p.kind === 'court' && p.ref) {
-        // the two ends of a tennis court make one place
+        // the two ends of a tennis court face each other: nobody here has a racket, leave them empty
         const m = nets.get(p.ref);
         if (m === undefined) nets.set(p.ref, k);
-        else if (Math.abs(Math.cos(p.heading - sp[m].heading) + 1) < 0.05 && Math.hypot(p.at[0] - sp[m].at[0], p.at[1] - sp[m].at[1]) < 30) { this.spMate[m] = k; this.spPath[k] = 3; this.spCap[m] = 2; return; }
+        else if (Math.abs(Math.cos(p.heading - sp[m].heading) + 1) < 0.02 && Math.abs(Math.hypot(p.at[0] - sp[m].at[0], p.at[1] - sp[m].at[1]) - 22.4) < 2) { this.spPath[m] = this.spPath[k] = 3; return; }
       }
       if (p.kind === 'stand') lms.forEach((l, q) => { if (Math.hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
       kinds[this.spLm[k] >= 0 ? 8 : SPOT[p.kind]].push(k);
@@ -203,7 +203,7 @@ export class PeopleSim {
       if (m === undefined) seats.set(p.kind + p.ref, k);
       else { this.spSib[k] = this.spSib[m]; this.spSib[m] = k; }
     });
-    this.byKind = kinds.map((k) => Int32Array.from(k));
+    this.byKind = kinds.map((k) => Int32Array.from(k.filter((q) => this.spPath[q] !== 3)));
     this.onDoors = new Int32Array(S);
 
     // cells: weight, spots, anchors (points along the edges where a walker can be put)
@@ -872,23 +872,27 @@ export class PeopleSim {
     this.latT[i] = (this.px[i] - g.x) * g.ty - (this.py[i] - g.y) * g.tx;
   }
 
+  /**
+   * On a seat the clip carries the body from standing (SIT_FRONT ahead of the origin) onto it, so the origin goes under the
+   * seat at once; only from beside a chair does it glide the rest of the way.
+   */
   private sitDown(i: number) {
-    this.mode[i] = MODE.settle; this.phase[i] = 0; this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.ah[i] = this.h[i];
+    const off = this.seatZ[i] > 0 ? SIT_FRONT : 0;
+    this.mode[i] = MODE.settle; this.phase[i] = 0; this.h[i] = this.faceH[i];
+    this.ax[i] = this.px[i] -= Math.sin(this.faceH[i]) * off; this.ay[i] = this.py[i] -= Math.cos(this.faceH[i]) * off;
     this.set(i, this.seatA[i]); this.spd[i] = 0; this.turn[i] = 0; this.vy[i] = 0;
-    this.gy[i] = this.o.ground(this.sx[i], this.sy[i], this.gy[i]);
+    this.gy[i] = this.o.ground(this.sx[i], this.sy[i], this.gy[i]); this.seatH[i] = this.seatZ[i];
   }
 
-  /** sitting down / getting up: the body glides between the spot in front and the seat */
   private slide(i: number, dt: number) {
-    const down = this.mode[i] === MODE.settle, T = 0.85;
-    const p = (this.phase[i] = Math.min(1, this.phase[i] + dt / T)), k = p * p * (3 - 2 * p);
-    const ex = down ? this.sx[i] : this.fx[i], ey = down ? this.sy[i] : this.fy[i];
+    const down = this.mode[i] === MODE.settle, seat = this.seatZ[i] > 0, off = seat ? SIT_FRONT : 0;
+    const p = (this.phase[i] = Math.min(1, this.phase[i] + dt / (seat ? SIT_TIME : GROUND_TIME))), q = clamp(down ? p * 1.6 : p * 1.6 - 0.6, 0, 1), k = q * q * (3 - 2 * q);
+    const ox = this.fx[i] - Math.sin(this.faceH[i]) * off, oy = this.fy[i] - Math.cos(this.faceH[i]) * off;
+    const ex = down ? this.sx[i] : ox, ey = down ? this.sy[i] : oy;
     this.px[i] = this.ax[i] + (ex - this.ax[i]) * k; this.py[i] = this.ay[i] + (ey - this.ay[i]) * k;
-    this.h[i] = wrap(this.ah[i] + wrap(this.faceH[i] - this.ah[i]) * k);
-    this.seatH[i] = this.seatZ[i] * (down ? k : 1 - k);
     if (p < 1) return;
-    if (down) { this.mode[i] = MODE.act; this.px[i] = this.sx[i]; this.py[i] = this.sy[i]; this.h[i] = this.faceH[i]; }
-    else { this.mode[i] = MODE.local; this.stuck[i] = 0; }
+    if (down) { this.mode[i] = MODE.act; this.px[i] = this.sx[i]; this.py[i] = this.sy[i]; }
+    else { this.mode[i] = MODE.local; this.stuck[i] = 0; this.seatH[i] = 0; this.px[i] = this.fx[i]; this.py[i] = this.fy[i]; }
   }
 
   private doing(i: number, dt: number) {
@@ -976,7 +980,7 @@ export class PeopleSim {
       const q = h + (k * TAU) / Math.min(n, 4), r = 0.56 + 0.06 * Math.min(n, 4);
       x += Math.sin(q) * r; y += Math.cos(q) * r; face = q + Math.PI + (hash01(p + k * 5) - 0.5) * 0.5;
     } else if (K === SPOT.court || (K === SPOT.lawn && this.spStyle[p] === 2)) {
-      const m = this.spMate[p];
+      const m = K === SPOT.lawn ? this.spMate[p] : -1;
       if (m >= 0) {
         if (k & 1) { x = this.spX[m]; y = this.spY[m]; }
         const o = k & 1 ? p : m;
@@ -1039,7 +1043,7 @@ export class PeopleSim {
     this.sx[i] = this.qx; this.sy[i] = this.qy; this.faceH[i] = this.qh; this.seatA[i] = a; this.seatZ[i] = this.qz;
     // where to stand before sitting down: in front of a bench, behind a chair at a table
     let fx = this.qx, fy = this.qy;
-    if (K === SPOT.bench || (K === SPOT.busstop && this.qz > 0)) { fx += Math.sin(this.qh) * 0.55; fy += Math.cos(this.qh) * 0.55; }
+    if (K === SPOT.bench || (K === SPOT.busstop && this.qz > 0)) { fx += Math.sin(this.qh) * SIT_FRONT; fy += Math.cos(this.qh) * SIT_FRONT; }
     else if (K === SPOT.cafe) {
       const q = this.qh + Math.PI + 0.65 * (hash01(p) < 0.5 ? 1 : -1); // behind the chair, a little to one side
       let ox = Math.sin(q) * 0.62, oy = Math.cos(q) * 0.62;
@@ -1107,7 +1111,7 @@ export class PeopleSim {
         this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i];
         this.doT[i] = this.doT[j] = Math.max(60, this.doT[j], this.doT[i]);
         const B = this.ball;
-        if (B.n < MAXBALL) { const k = B.n++; B.a[k] = this.uid[i]; B.b[k] = this.uid[j]; B.phase[k] = 0; B.t[k] = 1 + this.rnd(); B.T[k] = 1; B.kind[k] = K === SPOT.court && this.spMate[p] >= 0 ? 1 : 0; }
+        if (B.n < MAXBALL) { const k = B.n++; B.a[k] = this.uid[i]; B.b[k] = this.uid[j]; B.phase[k] = 0; B.t[k] = 1 + this.rnd(); }
         return;
       }
       if (K === SPOT.stand ? this.task[i] === WANT.stand : this.lead[j] && this.lead[j] === this.lead[i]) { this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i]; return; }
@@ -1156,9 +1160,9 @@ export class PeopleSim {
     const p = this.spot[i];
     if (p < 0) { this.mode[i] = MODE.route; return; }
     this.homeward(i, p);
-    this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.ah[i] = this.h[i]; this.phase[i] = 0;
+    this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.phase[i] = 0;
     this.freeSpot(i); this.friend[i] = 0;
-    if (this.sitting(i)) { this.mode[i] = MODE.rise; this.standAct(i); } else { this.mode[i] = MODE.local; }
+    if (this.sitting(i)) { this.mode[i] = MODE.rise; this.standAct(i); } else { this.mode[i] = MODE.local; this.seatZ[i] = 0; }
   }
 
   // ------------------------------------------------------------------------------------------------ plans
@@ -1353,35 +1357,25 @@ export class PeopleSim {
   // ------------------------------------------------------------------------------------------------ playing catch
 
   private catchBalls(dt: number) {
-    const B = this.ball, T = this.things;
+    const B = this.ball;
     for (let k = 0; k < B.n; k++) {
       const a = this.slotFor(B.a[k]), b = this.slotFor(B.b[k]);
       if (a < 0 || b < 0 || this.friend[a] !== B.b[k] || this.friend[b] !== B.a[k]) {
         for (const q of [a, b]) if (q >= 0 && (this.act[q] === ACT.throw || this.act[q] === ACT.catch)) this.standAct(q);
         const n = --B.n;
-        B.a[k] = B.a[n]; B.b[k] = B.b[n]; B.phase[k] = B.phase[n]; B.t[k] = B.t[n]; B.T[k] = B.T[n]; B.kind[k] = B.kind[n]; k--;
+        B.a[k] = B.a[n]; B.b[k] = B.b[n]; B.phase[k] = B.phase[n]; B.t[k] = B.t[n]; k--;
         continue;
       }
       const ready = this.mode[a] === MODE.act && this.mode[b] === MODE.act;
       B.t[k] -= dt;
       if (ready && B.phase[k] === 0 && B.t[k] <= 0) { B.phase[k] = 1; B.t[k] = THROW_RELEASE; this.set(a, ACT.throw); }
       else if (B.phase[k] === 1 && B.t[k] <= 0) {
-        B.phase[k] = 2; B.T[k] = B.t[k] = Math.hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / (B.kind[k] ? 15 : 8.5);
+        B.phase[k] = 2; B.t[k] = Math.hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / DISC_SPEED;
       } else if (B.phase[k] === 2) {
         if (B.t[k] <= CATCH_AT && this.act[b] !== ACT.catch) this.set(b, ACT.catch);
-        if (B.t[k] <= 0) { const u = B.a[k]; B.a[k] = B.b[k]; B.b[k] = u; B.phase[k] = 3; B.t[k] = 0.55; }
-      } else if (B.phase[k] === 3 && B.t[k] <= 0) { this.standAct(a); this.standAct(b); B.phase[k] = 0; B.t[k] = 0.7 + 2.4 * this.rnd(); }
-      // where it is
-      const s = this.slotFor(B.a[k]), d = this.slotFor(B.b[k]), hs = this.h[s], fly = B.phase[k] === 2;
-      let x = this.px[s] + Math.sin(hs) * 0.25 + Math.cos(hs) * 0.32, y = this.py[s] + Math.cos(hs) * 0.25 - Math.sin(hs) * 0.32, z = this.gy[s] + 0.95;
-      if (fly) {
-        const u = 1 - B.t[k] / B.T[k], hd = this.h[d], x1 = this.px[d] + Math.sin(hd) * 0.4, y1 = this.py[d] + Math.cos(hd) * 0.4, bow = Math.sin(u * Math.PI) * (B.kind[k] ? 0 : 0.5);
-        x += (x1 - x) * u + Math.cos(hs) * bow; y += (y1 - y) * u - Math.sin(hs) * bow;
-        z += (this.gy[d] + 1.15 - z) * u + Math.sin(u * Math.PI) * (B.kind[k] ? 1.5 : 0.45);
-      }
-      T.x[k] = x; T.y[k] = z; T.z[k] = -y; T.kind[k] = B.kind[k]; T.flying[k] = fly ? 1 : 0;
+        if (B.t[k] <= 0) { const u = B.a[k]; B.a[k] = B.b[k]; B.b[k] = u; B.phase[k] = 3; B.t[k] = 0.75; this.standAct(a); }
+      } else if (B.phase[k] === 3 && B.t[k] <= 0) { this.standAct(a); B.phase[k] = 0; B.t[k] = 0.7 + 2.4 * this.rnd(); }
     }
-    T.count = B.n;
   }
 
   // ------------------------------------------------------------------------------------------------ population
