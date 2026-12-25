@@ -34,3 +34,15 @@ test('no velocity without a usable previous frame', () => {
   b.clear(5); b.add(1, 10, 0, 1, 0, 8, 1.5, 0, 4);   // 5 s later: a stall, not 2 m/s
   b.velocityAt(1, 10, 0, out); near(out[0], 0);
 });
+
+test('addAll takes another set in, velocities included, past the first allocation', () => {
+  const train = new MovingBoxes(), all = new MovingBoxes();
+  for (const t of [1, 1.1]) { train.clear(t); for (let i = 0; i < 20; i++) train.add(i, i * 20 + t * 10, 0, 1, 0, 8, 1.5, 0, 4); }
+  all.clear(1.1);
+  all.add(1000, 0, 50, 1, 0, 2, 1, 0, 1.5);
+  all.addAll(train);
+  const v = [0, 0];
+  assert.equal(all.n, 21);
+  assert.ok(all.velocityAt(19, 0, 0, v) && Math.abs(v[0] - 10) < 1e-6);
+  assert.ok(all.toLocal(1000, 0, 50, v));
+});
