@@ -107,8 +107,7 @@ export class DrawBatch {
         }
         o += n * w;
       });
-      this.geometry.setAttribute(name, new THREE.BufferAttribute(out, w, a0.normalized));
-      bytes += out.byteLength;
+      bytes += this.put(name, out, w, a0.normalized);
     }
     if (indexed) {
       const idx = new Uint32Array(indices);
@@ -118,10 +117,38 @@ export class DrawBatch {
         for (let j = 0; j < this.count[i]; j++) idx[k++] = src[s + j] + v0;
         v0 += win[i][1];
       });
-      this.geometry.setIndex(new THREE.BufferAttribute(idx, 1));
-      bytes += idx.byteLength;
+      bytes += this.putIndex(idx);
     }
     this.bytes = bytes;
+  }
+
+  /**
+   * A merged attribute goes to the GPU in a compact format (8-bit normals, 16-bit colours, half-float flags) and its CPU
+   * copy is dropped once uploaded: the members keep theirs for picking and collision, and never reach the GPU.
+   */
+  private put(name: string, a: Float32Array, w: number, normalized: boolean): number {
+    let data: THREE.TypedArray = a, size = w, stride = w;
+    const float = a.constructor === Float32Array;
+    if (float && name === 'normal') {
+      const o = new Int8Array((a.length / w) * 4);
+      for (let i = 0, k = 0; i < a.length; i += w, k += 4) for (let c = 0; c < 3; c++) o[k + c] = Math.round(a[i + c] * 127);
+      data = o; stride = 4; size = 3; normalized = true;
+    } else if (float && name === 'color' && a.every((x) => x >= 0 && x <= 1)) {
+      const o = new Uint16Array((a.length / w) * 4);
+      for (let i = 0, k = 0; i < a.length; i += w, k += 4) for (let c = 0; c < w; c++) o[k + c] = Math.round(a[i + c] * 65535);
+      data = o; stride = 4; normalized = true; // (still three components for the shader: a fourth switches vertex alpha on)
+    }
+    const buf = new THREE.InterleavedBuffer(data, stride);
+    buf.onUpload(() => { (buf as unknown as { array: null }).array = null; });
+    this.geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buf, size, 0, normalized));
+    return data.byteLength;
+  }
+
+  private putIndex(idx: Uint32Array): number {
+    const a = new THREE.BufferAttribute(idx, 1);
+    a.onUpload(() => { (a as unknown as { array: null }).array = null; });
+    this.geometry.setIndex(a);
+    return idx.byteLength;
   }
 
   /** Instances of small vertex-coloured parts (position, normal, colour), written out in world space. */
@@ -136,7 +163,7 @@ export class DrawBatch {
       verts += (w.pos.length / 3) * m.count;
       indices += w.index.length * m.count;
     }
-    const pos = new Float32Array(verts * 3), nrm = new Int8Array(verts * 4), col = new Uint16Array(verts * 3), idx = new Uint32Array(indices);
+    const pos = new Float32Array(verts * 3), nrm = new Float32Array(verts * 3), col = new Float32Array(verts * 3), idx = new Uint32Array(indices);
     const mat = new THREE.Matrix4(), nm = new THREE.Matrix3(), tint = new THREE.Color(1, 1, 1);
     let v = 0, k = 0;
     for (const m of members) {
@@ -147,27 +174,21 @@ export class DrawBatch {
         const e = mat.elements, q = nm.getNormalMatrix(mat).elements;
         if (m.instanceColor) m.getColorAt(i, tint);
         for (let j = 0, a = 0; j < n; j++, a += 3) {
-          const o = (v + j) * 3, b = (v + j) * 4;
+          const o = (v + j) * 3;
           const x = w.pos[a], y = w.pos[a + 1], z = w.pos[a + 2], X = w.nrm[a], Y = w.nrm[a + 1], Z = w.nrm[a + 2];
           pos[o] = e[0] * x + e[4] * y + e[8] * z + e[12];
           pos[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
           pos[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
           const nx = q[0] * X + q[3] * Y + q[6] * Z, ny = q[1] * X + q[4] * Y + q[7] * Z, nz = q[2] * X + q[5] * Y + q[8] * Z;
-          const l = 127 / (Math.hypot(nx, ny, nz) || 1);
-          nrm[b] = Math.round(nx * l); nrm[b + 1] = Math.round(ny * l); nrm[b + 2] = Math.round(nz * l);
-          col[o] = Math.min(65535, w.col[a] * tint.r * 65535 + 0.5);
-          col[o + 1] = Math.min(65535, w.col[a + 1] * tint.g * 65535 + 0.5);
-          col[o + 2] = Math.min(65535, w.col[a + 2] * tint.b * 65535 + 0.5);
+          const l = 1 / (Math.hypot(nx, ny, nz) || 1);
+          nrm[o] = nx * l; nrm[o + 1] = ny * l; nrm[o + 2] = nz * l;
+          col[o] = w.col[a] * tint.r; col[o + 1] = w.col[a + 1] * tint.g; col[o + 2] = w.col[a + 2] * tint.b;
         }
         for (let j = 0; j < w.index.length; j++) idx[k++] = w.index[j] + v;
         v += n;
       }
     }
-    this.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.geometry.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true));
-    this.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
-    this.geometry.setIndex(new THREE.BufferAttribute(idx, 1));
-    return pos.byteLength + nrm.byteLength + col.byteLength + idx.byteLength;
+    return this.put('position', pos, 3, false) + this.put('normal', nrm, 3, false) + this.put('color', col, 3, false) + this.putIndex(idx);
   }
 
   /** The mesh the renderer compiles for (it stays in a hidden group: three compiles hidden objects too). */

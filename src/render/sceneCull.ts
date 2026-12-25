@@ -27,7 +27,7 @@ import { buildBatches, type DrawBatch } from './drawBatch';
 
 const CASTERS = 1, UNCULLED = 2, LOD = 4;
 /** drawables per frame whose bounds and flags are re-read outside the events above, and after 'cmusim:scene-changed' */
-const RECHECK = 48, RECHECK_CHANGED = 600;
+const RECHECK = 48, RECHECK_CHANGED = 240;
 
 interface Root {
   root: THREE.Object3D;
@@ -48,6 +48,8 @@ interface Root {
   spheres: Float32Array;
   flags: Uint8Array;
   unitOf: Int32Array;
+  /** per leaf: 2 * frame + (visible) of its last visibility test, shared by the walks of a frame */
+  seen: Float64Array;
   /** per leaf: its draw batch and its member number there */
   batch: (DrawBatch | null)[];
   member: Int32Array;
@@ -137,7 +139,7 @@ export class SceneCull {
     for (const root of roots) {
       if (this.byRoot.has(root) || root.parent !== this.scene) continue;
       const f = new Float32Array(0), i = new Int32Array(0), u = new Uint8Array(0);
-      const r: Root = { root, dirty: true, nodes: [], parent: [], bounds: f, uflags: u, next: i, up: i, first: i, stamp: new Float64Array(0), leaves: [], spheres: f, flags: u, unitOf: i, batch: [], member: i, atoms: [], parents: [] };
+      const r: Root = { root, dirty: true, nodes: [], parent: [], bounds: f, uflags: u, next: i, up: i, first: i, stamp: new Float64Array(0), leaves: [], spheres: f, flags: u, unitOf: i, seen: new Float64Array(0), batch: [], member: i, atoms: [], parents: [] };
       this.roots.push(r);
       this.byRoot.set(root, r);
     }
@@ -148,6 +150,7 @@ export class SceneCull {
    * Meshes with userData.noBatch keep their own draw.
    */
   batchAll() {
+    if (!this.enabled) return;
     const t0 = performance.now(), leaves: THREE.Object3D[] = [];
     for (const r of this.roots) {
       if (r.dirty) this.collect(r);
@@ -183,7 +186,11 @@ export class SceneCull {
     if (!this.batching) return;
     for (const [o, [b]] of this.batchOf) {
       const g = (o as THREE.Mesh).geometry;
-      if (Object.values(g.attributes).some((a) => !(a as THREE.BufferAttribute).array)) b.sole = true;
+      // attributes that drop their CPU copy once uploaded (terrain normals) drop it now
+      for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) {
+        if (a.array) a.onUploadCallback?.();
+        if (!a.array) b.sole = true;
+      }
       g.dispose();
     }
   }
@@ -242,6 +249,7 @@ export class SceneCull {
     r.stamp = new Float64Array(n);
     r.spheres = new Float32Array(m * 4);
     r.flags = new Uint8Array(m);
+    r.seen = new Float64Array(m);
     r.batch = r.leaves.map((o) => this.batchOf.get(o)?.[0] ?? null);
     r.member = Int32Array.from(r.leaves, (o) => this.batchOf.get(o)?.[1] ?? 0);
     this.measure(r);
@@ -353,7 +361,7 @@ export class SceneCull {
       const r = this.byRoot.get(all[c]);
       if (!r) { out.push(all[c]); continue; }
       if (!r.root.visible) continue;
-      const { nodes, bounds, uflags, next, first, stamp, leaves, spheres, flags, batch } = r;
+      const { nodes, bounds, uflags, next, first, stamp, leaves, spheres, flags, batch, seen } = r;
       for (let u = 0; u < nodes.length;) {
         const uf = uflags[u];
         if ((casters && !(uf & CASTERS)) || (!(uf & UNCULLED) && !inside(bounds, u * 4)) || !shown(nodes[u], r.parent[u])) { u = next[u]; continue; }
@@ -368,8 +376,8 @@ export class SceneCull {
           if (casters && !(fl & CASTERS)) continue;
           if (!single && !(fl & UNCULLED) && !inside(spheres, k)) continue;
           const o = leaves[l];
-          if (!shown(o, nodes[u])) continue;
-          if ((o as THREE.InstancedMesh).count === 0) continue;
+          if (seen[l] < frame * 2) seen[l] = frame * 2 + (shown(o, nodes[u]) && (o as THREE.InstancedMesh).count !== 0 ? 1 : 0);
+          if (seen[l] === frame * 2) continue;
           const b = batch[l];
           if (!b || !((merge && !b.off) || b.sole)) { out.push(o); continue; }
           if (casters && !o.intersectsFrustum(f)) continue; // the shadow policy (C2) patches this test per mesh
