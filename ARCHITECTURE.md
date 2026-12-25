@@ -795,6 +795,11 @@ NPCs (docs/NPC.md)
 - `pipeline/build_npc_nav.py` (parts `npc_lanes.py`, `npc_walks.py`, `npc_spots.py`; checks `npc_audit.py`; `--plan` drawings
   `npc_plan.py`; hero collision meshes read by `scripts/npc-hero-mesh.mjs`) writes `npc_nav.json`; re-run it after a change to
   streets, landscape, buildings, parked cars or bridges.
+- `src/npc/people/index.ts`: `makePeople`, the people part (simulation + renderer), the weather and clock it runs on, door weights.
+  `src/npc/people/sim.ts`: `PeopleSim`, who is outdoors, their plans, steering, avoidance, crossing, population by 50 m cells (pure, Node
+  runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
+  bitmap of footprints, trunks and furniture. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`; plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.

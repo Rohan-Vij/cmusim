@@ -61,7 +61,15 @@ export interface PeopleState {
   readonly look: Uint32Array;
   /** a stable id; changes when the slot is reused */
   readonly uid: Uint32Array;
+  // ---- optional extras (a renderer may ignore them) ----
+  /** head turn relative to the body (radians, positive to the right), smoothed: glances at the player, at a friend */
+  readonly gaze?: Float32Array;
+  /** height of the seat over the feet (m) while sitting on something; else 0. x, y, z is the ground under the middle of the
+   * seat from the moment a seated activity begins (the person then stands 0.36 m in front of it: SIT_FRONT in
+   * people/sim.ts) until 1.3 s after it ends, when the origin moves to where the person stands. */
+  readonly seat?: Float32Array;
 }
+/** 'throw' lets the disc go 0.72 s in and lasts until it lands, at 9 m/s; the partner's 'catch' begins 1.05 s before that. */
 export const ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'sitLaptop', 'sitGround', 'lie', 'eat', 'wave', 'photo', 'throw', 'catch', 'umbrella', 'dogwalk'];
 
 /** something people avoid and cars brake for */
@@ -85,6 +93,8 @@ export interface NpcContext {
   time(): number;
   /** people density 0..2 (quality, ?npc=); absent = 1 */
   density?(): number;
+  /** footprints, trunks and furniture people must not walk through (the loaded buildings.json / trees.json / landscape.json) */
+  obstacles?: import('./people/mask').ObstacleSource;
   /** traffic density 0..2: quality, ?npc=, the hour, the weekday and the weather; absent = 1 */
   traffic?(): number;
 }
@@ -93,5 +103,7 @@ export interface NpcContext {
 export type AddBox = (id: number, x: number, z: number, ax: number, az: number, hl: number, hw: number, y0: number, y1: number) => void;
 export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void;
   /** boxes the players bump into and stand on, for what is near one; asked every frame after update() */
-  boxes?(add: AddBox): void }
+  boxes?(add: AddBox): void;
+  /** shadow blobs under the people near the camera: for the collect callback of ContactBodies.update (src/landscape/contact.ts) */
+  contacts?(add: (x: number, y: number, z: number, radius: number, a: number) => void): void }
 export type MakePart = (ctx: NpcContext) => Promise<NpcPart>;
