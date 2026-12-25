@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import { DEV_TOOLS } from '../app/buildMode';
+
+/**
+ * Never wait for a shader: while programs compile in the background (the loader's tail, src/render/pipeline.ts warmup()),
+ * this gate sits in front of renderer.renderBufferDirect and leaves out a draw whose program the driver hasn't finished,
+ * or draws it with a stand-in material that is ready. Without it three blocks the frame on the first use of such a program
+ * (a link query waits for the compiler: seconds for the big ones). Once nothing is pending the gate takes itself out.
+ *
+ *   record(fn)     run fn with every draw noted instead of issued: what a view needs
+ *   issue(list)    start compiling the materials of these objects (no waiting)
+ *   poll(n)        once per frame: which programs finished; reads the uniforms of up to n of them (a few ms each)
+ *   standIn(m, s)  draw m's meshes with s until m's program is ready, then fade s out over it
+ */
+
+interface Program { isReady(): boolean; getUniforms(): unknown; program: WebGLProgram; name: string }
+type Direct = THREE.WebGLRenderer['renderBufferDirect'];
+export type Draw = { object: THREE.Object3D; material: THREE.Material };
+
+/** seconds over which a stand-in fades out over the finished material */
+const FADE_S = 0.6;
+
+export class CompileGate {
+  /** issued, not finished by the driver */
+  private readonly waiting = new Set<Program>();
+  /** finished, uniforms not read yet */
+  private readonly finished: Program[] = [];
+  private readonly known = new WeakSet<Program>();
+  private direct: Direct | null = null;
+  private recording: Map<THREE.Material, THREE.Object3D[]> | null = null;
+  private readonly stand = new Map<THREE.Material, { by: THREE.Material; fade: number }>();
+  /** draws left out so far */
+  skipped = 0;
+  /** stay in front of the renderer although nothing is compiling: programs are still to be started */
+  hold = false;
+  /** false: the programs this object needs were never started (it is noted in `missing`) */
+  started: ((object: THREE.Object3D) => boolean) | null = null;
+  readonly missing = new Set<THREE.Object3D>();
+  private cleared = new WeakSet<THREE.Object3D>();
+
+  constructor(private readonly renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene, private readonly camera: THREE.Camera) {}
+
+  private install() {
+    if (this.direct) return;
+    const direct = this.renderer.renderBufferDirect;
+    this.direct = direct;
+    this.renderer.renderBufferDirect = (camera, scene, geometry, material, object, group) => {
+      if (this.recording) {
+        if (scene !== this.scene) return;
+        const l = this.recording.get(material);
+        if (l) l.push(object); else this.recording.set(material, [object]);
+        return;
+      }
+      // the post passes (their own scenes) must draw; a wait there can't be avoided
+      if (scene && scene !== this.scene) return direct.call(this.renderer, camera, scene, geometry, material, object, group);
+      const s = this.stand.get(material);
+      let start = false;
+      if (scene && this.hold && this.started && !this.cleared.has(object)) {
+        if (this.started(object)) this.cleared.add(object);
+        else { this.missing.add(object); start = true; }
+      }
+      if (start || this.blocked(material)) {
+        if (s && !this.blocked(s.by)) direct.call(this.renderer, camera, scene, geometry, s.by, object, group);
+        else this.skipped++;
+        return;
+      }
+      direct.call(this.renderer, camera, scene, geometry, material, object, group);
+      if (s && s.fade < 1 && scene === this.scene) direct.call(this.renderer, camera, scene, geometry, s.by, object, group);
+    };
+  }
+
+  private uninstall() {
+    if (!this.direct) return;
+    this.renderer.renderBufferDirect = this.direct;
+    this.direct = null;
+  }
+
+  private programs(material: THREE.Material): Map<string, Program> | undefined {
+    return (this.renderer.properties.get(material) as { programs?: Map<string, Program> }).programs;
+  }
+
+  private blocked(material: THREE.Material): boolean {
+    if (!this.waiting.size && !this.finished.length) return false;
+    const programs = this.programs(material);
+    if (programs) for (const p of programs.values()) if (this.waiting.has(p) || this.finished.includes(p)) return true;
+    return false;
+  }
+
+  /** Everything `render` draws into the scene pass, by material, without drawing it (geometry is uploaded). */
+  record(render: () => void): Map<THREE.Material, THREE.Object3D[]> {
+    const out = new Map<THREE.Material, THREE.Object3D[]>(), was = this.direct !== null;
+    this.install();
+    this.recording = out;
+    try { render(); } finally {
+      this.recording = null;
+      if (!was) this.uninstall();
+    }
+    return out;
+  }
+
+  /** Start compiling the programs of `objects` for the bound render target. */
+  issue(objects: Iterable<THREE.Object3D>) {
+    const list = [...objects];
+    // compile() walks what it is given with traverse(): hand it exactly these, not their children
+    const flat = { traverse: (f: (o: THREE.Object3D) => void) => list.forEach(f), traverseVisible: () => { /* no lights in it */ } } as unknown as THREE.Object3D;
+    if (list.length) this.renderer.compile(flat, this.camera, this.scene);
+    this.track();
+  }
+
+  /** Note the programs made since the last call. */
+  track() {
+    for (const p of (this.renderer.info.programs ?? []) as unknown as Program[]) {
+      if (this.known.has(p)) continue;
+      this.known.add(p);
+      this.waiting.add(p);
+    }
+    if (this.waiting.size) this.install();
+  }
+
+  /** Programs made since the last call are somebody else's to wait for (the next preset's, a streamed level's). */
+  ignoreNew() {
+    for (const p of (this.renderer.info.programs ?? []) as unknown as Program[]) this.known.add(p);
+  }
+
+  /** `by` draws in place of `material` until its program is ready. */
+  standIn(material: THREE.Material, by: THREE.Material) {
+    by.transparent = false;       // stays in the opaque pass, where its mesh was sorted
+    by.blending = THREE.CustomBlending;
+    by.blendSrc = THREE.SrcAlphaFactor;
+    by.blendDst = THREE.OneMinusSrcAlphaFactor;
+    this.stand.set(material, { by, fade: 0 });
+  }
+
+  /** the material drawn in place of `material` for now */
+  standInOf(material: THREE.Material) { return this.stand.get(material)?.by; }
+
+  /** Put the gate up before anything is compiling (with `hold`). */
+  up() { this.hold = true; this.install(); }
+
+  /** Is this material's program finished and ready to draw without a wait? */
+  isReady(material: THREE.Material) { return !!this.programs(material)?.size && !this.blocked(material); }
+
+  /** Per frame while pending: `reads` = programs whose uniforms may be read now, `dt` s since the last call. */
+  poll(reads = 1, dt = 0) {
+    for (const p of this.waiting) if (p.isReady()) { this.waiting.delete(p); this.finished.push(p); }
+    for (; reads > 0 && this.finished.length; reads--) {
+      const p = this.finished[0];
+      if (DEV_TOOLS) this.check(p);
+      p.getUniforms();
+      this.finished.shift();
+    }
+    for (const [m, s] of this.stand) {
+      if (!dt || !this.isReady(m)) continue;
+      s.fade += dt / FADE_S;
+      s.by.opacity = Math.max(0, 1 - s.fade);
+      if (s.fade >= 1) { this.stand.delete(m); s.by.dispose(); }
+    }
+    if (!this.pending && !this.stand.size && !this.hold) this.uninstall();
+  }
+
+  /** programs not ready to draw with */
+  get pending() { return this.waiting.size + this.finished.length; }
+  get active() { return this.direct !== null; }
+
+  /** Resolve when every program of `materials` (default: all issued so far) can draw. */
+  async ready(materials?: Iterable<THREE.Material>) {
+    const list = materials ? [...materials] : null;
+    for (;;) {
+      this.poll(8);
+      if (list ? !list.some((m) => this.blocked(m)) : !this.pending) return;
+      await new Promise((r) => setTimeout(r, 8));
+    }
+  }
+
+  /** three's own error check is off (it stalls on every first use): report a failed link here instead. */
+  private check(p: Program) {
+    const gl = this.renderer.getContext();
+    if (gl.getProgramParameter(p.program, gl.LINK_STATUS)) return;
+    const logs = (gl.getAttachedShaders(p.program) ?? []).map((s) => gl.getShaderInfoLog(s)).join('\n');
+    console.error(`shader ${p.name}: ${gl.getProgramInfoLog(p.program)}\n${logs}`);
+  }
+}

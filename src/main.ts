@@ -10,6 +10,10 @@ import type { DebugView } from './debug';
 import { buildLandscape } from './landscape';
 import { setVegetationFlight } from './landscape/impostors';
 import { heroManager, loadModels } from './models';
+import { prefetchPack, releasePack } from './heroes/pack';
+import { groundMaterial } from './groundcover';
+import { getShadingDetail } from './render/materials';
+import { RENDERER_OPTIONS } from './render/quality';
 import { env, syncEnvUniforms } from './env';
 import { applyBenchDefaults, LoadTimer, Perf } from './perf';
 import { buildCollider, Player } from './player';
@@ -39,6 +43,7 @@ type Data = Awaited<ReturnType<typeof dataModule.loadAll>>;
 applyBenchDefaults(); // ?bench pins weather/time/date in the URL before anything reads it
 const dataPromise = startData();
 dataPromise.catch(() => { /* reported where it is awaited */ });
+prefetchPack(); // the hero buildings' far files, alongside the data
 const placesPromise = loadPlaces();
 // sign text (atlas + batching) is its own chunk, fetched alongside the data; buildLandscape needs it
 const signTextPromise = import('./render/text')
@@ -148,7 +153,7 @@ async function warmUp(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera:
 
 async function main() {
   const canvas = document.getElementById('scene') as HTMLCanvasElement;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, powerPreference: 'high-performance' }); // AA happens in the post pipeline
+  const renderer = new THREE.WebGLRenderer({ canvas, ...RENDERER_OPTIONS });
   performance.mark('cm:renderer');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
@@ -170,20 +175,28 @@ async function main() {
   const atmosphere = new Atmosphere({ scene, camera, renderer, origin: data.meta.origin, params });
   const pipeline = new RenderPipeline({ renderer, scene, camera });
   graphics.attach(pipeline, params); // the Graphics picker and Auto's step-down (src/render/qualityControl.ts)
+  await pipeline.prepare();
   const surfaces = data.landscape.surfaces.map((s) => ({ ...s, cls: s.type }));
   // the railway's bed cut into the heights first, so the terrain mesh, heightAt() and the minimap all agree
   (await railwayModule).carveTrackBed(data.heights, data.meta.terrain, await railwayData);
   const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces], data.trees);
   scene.add(terrain.mesh);
+  // shaders compile while the rest of the scene is built. The full ground takes the driver longest by far: a lean one
+  // draws until it is ready (src/render/compileGate.ts)
+  const tile = terrain.mesh.getObjectByProperty('isMesh', true) as THREE.Mesh;
+  if (getShadingDetail() > 0 && !pipeline.cinema) pipeline.standIn(tile, groundMaterial({ map: terrain.ground }));
+  pipeline.precompile(terrain.mesh);
   load.lap('terrain');
   const s = data.streets;
   boot.log('streets', `**${fmt(s.roads.length)}** roads, ${fmt(s.markings.length)} markings, ${fmt(s.crosswalks.length)} crosswalks, ${fmt(s.curbs.length)} curbs`);
   await boot.flush();
-  const land = buildLandscape(data.landscape, data.trees, terrain, data.streets, await signTextPromise);
+  const land = await buildLandscape(data.landscape, data.trees, terrain, data.streets, await signTextPromise);
   scene.add(land.group);
+  pipeline.precompile(land.group);
   load.lap('landscape');
   const bridges = (await bridgesModule).buildBridges(data.bridges, terrain);
   scene.add(bridges.group);
+  pipeline.precompile(bridges.group);
   load.lap('bridges');
   const railway = (await railwayModule).buildRailway(await railwayData, terrain);
   scene.add(railway.group);
@@ -195,17 +208,19 @@ async function main() {
   await boot.flush();
 
   const models = await modelsPromise;
-  for (const m of models) scene.add(m.root);
+  for (const m of models) { scene.add(m.root); pipeline.precompile(m.root); }
+  releasePack();
   load.lap('models');
   const modelIds = new Set(models.map((m) => m.building.id));
   // contact shadows: soft darkening where walls, furniture and trunks meet the ground, baked into the ground map
   // (procedural buildings by their footprints, heroes by their collision proxies)
-  bakeContactShadows(terrain.ground, {
+  const contactShadows = bakeContactShadows(terrain.ground, {
     buildings: data.buildings.filter((b) => !modelIds.has(b.id)), heroes: models.map((m) => m.root),
-    heightAt: (x, y) => terrain.heightAt(x, y), landscape: data.landscape, trees: data.trees,
+    heights: data.heights, grid: data.meta.terrain, landscape: data.landscape, trees: data.trees,
   });
   const procedural = new BuildingMeshes(data.buildings, (b) => modelIds.has(b.id));
   scene.add(procedural.mesh);
+  pipeline.precompile(procedural.mesh);
   const parts = data.buildings.reduce((n, b) => n + b.parts.length, 0);
   boot.log('osm', `**${fmt(data.buildings.length)}** buildings, ${fmt(parts)} parts | heights from OSM and lidar`);
   for (const m of models) {
@@ -289,6 +304,7 @@ async function main() {
     }, 500);
   }
 
+  await contactShadows;
   await land.ready; // the low / medium tree chunk, so its meshes freeze and compile with the rest
   // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
   const modelRoots = models.map((m) => m.root);
@@ -443,13 +459,13 @@ async function main() {
     pipeline.update(dt, player.feet);
     debug?.update(camera);
     updateHud(f0);
+    graphics.frame(f0, camera.position.x, camera.position.y, camera.position.z, camera.quaternion.x + 2 * camera.quaternion.y); // Auto's step-down and probe (+ ?slowframes)
     perf.gpuBegin();
     pipeline.render();
     perf.gpuEnd();
     for (let i = readyWaiters.length - 1; i >= 0; i--) {
       if (--readyWaiters[i].n <= 0) { readyWaiters[i].res(); readyWaiters.splice(i, 1); }
     }
-    graphics.frame(f0, camera.position.x, camera.position.y, camera.position.z); // Auto's step-down (+ ?slowframes)
     perf.frameEnd();
     if (firstFrame) { firstFrame = false; api.firstFrameMs = Math.round(performance.now() - f0); }
   });

@@ -1,7 +1,7 @@
 import { panels } from '../ui/panels';
-import { detectQuality, startQuality, type Quality, type Tier } from './quality';
+import { detectQuality, measuredFor, startQuality, type Quality, type Tier } from './quality';
 import {
-  choiceLabel, isChoice, LS_CHOICE, LS_HINTED, qualityTitle, SS_STEPPED, StepDown,
+  AUTO, choiceLabel, isChoice, LS_CHOICE, LS_MEASURED, minQuality, nextPreset, rank, readMeasured, SS_STEPPED, StepDown, summarize,
   type QualityChoice,
 } from './qualityAuto';
 
@@ -11,8 +11,12 @@ import {
  *   - choose(choice) from the pickers (the weather & time panel, src/atmosphere/ui.ts; the touch menu's GRAPHICS,
  *     src/ui/touch/index.ts): saved in localStorage and applied live through RenderPipeline.setQuality, with an
  *     "applying" state (two frames painted first, then the compile, then the swap's first frames)
- *   - frame() per rendered frame (src/main.ts): Auto's step-down (StepDown) and the ?slowframes=<ms> busy-wait
+ *   - frame() per rendered frame (src/main.ts): Auto's step-down (StepDown), Auto's probe (below) and the
+ *     ?slowframes=<ms> busy-wait
  *   - subscribe(fn) for the pickers; window.cmusim.graphics in the console
+ * Auto's probe: with every shader ready and the camera still for AUTO.stillS, one extra frame is timed in each of
+ * AUTO.frames frames (RenderPipeline.probeFrame), and nextPreset() says whether to move one preset. The next preset compiles
+ * in the background and is swapped in at the next still moment. The result is kept per device and build (LS_MEASURED).
  * A step-down is remembered for the session (sessionStorage) and announced by a small toast with UNDO (back up, as a
  * manual choice) and KEEP (this level, as a manual choice); it fades by itself and Auto stays on. Auto's step-down is
  * off under ?bench, ?stress, ?cinematic and automation (navigator.webdriver) unless ?autostep=on; ?autostep=off turns it off.
@@ -22,7 +26,10 @@ interface PipelineLike {
   readonly gpu: string;
   readonly quality: Quality;
   readonly cinema: boolean;
-  setQuality(t: Tier): Promise<void>;
+  /** shaders still compiling in the background */
+  readonly compiling: boolean;
+  setQuality(t: Tier, moment?: () => Promise<void>): Promise<void>;
+  probeFrame(turn: number): { cpuMs: number; totalMs: number };
 }
 
 export interface GraphicsState {
@@ -59,11 +66,19 @@ export class QualityControl {
   private px = NaN;
   private py = 0;
   private pz = 0;
+  private look = 0;
   private slowMs = 0;
   private teleports = 0;
   private soon = 0;
   private toastEl: HTMLDivElement | null = null;
   private toastTimer = 0;
+  // the probe: frames timed so far, when the next may start (s), how long to wait after it, since when the camera is still
+  private frames: { cpuMs: number; totalMs: number }[] = [];
+  private probeAt = 0;
+  private wait = AUTO.againS;
+  private stillSince = Infinity;
+  private ceiling: Quality = 'ultra';
+  private lastProbe: { preset: Quality; cpuMs: number; totalMs: number; next: Quality } | null = null;
 
   /** Bind the running pipeline (right after it is built: it started at startQuality()'s preset). */
   attach(pipeline: PipelineLike, params = new URLSearchParams(location.search)) {
@@ -75,7 +90,8 @@ export class QualityControl {
     const autoStep = as === 'on' || (as !== 'off' && !automated && !['bench', 'stress', 'cinematic'].some((k) => params.has(k)));
     this.state = { choice: start.choice, quality: pipeline.quality, auto: start.auto, applying: null, url: start.source === 'url', autoStep };
     this.slowMs = Math.max(0, Math.min(1000, Number(params.get('slowframes')) || 0));
-    this.monitor = new StepDown(performance.now() / 1000, undefined, lsGet(LS_HINTED) === '1');
+    this.monitor = new StepDown(performance.now() / 1000);
+    this.ceiling = readMeasured(lsGet(LS_MEASURED), measuredFor(pipeline.gpu))?.ceiling ?? 'ultra';
     addEventListener('cmusim:quality', (e) => {
       const q = (e as CustomEvent<{ quality?: Quality }>).detail?.quality;
       if (q && q !== this.state.quality) { this.state.quality = q; this.emit(); }
@@ -111,7 +127,7 @@ export class QualityControl {
   }
 
   /** Switch the pipeline to `q`, showing the applying state while it compiles. */
-  private async apply(q: Quality) {
+  private async apply(q: Quality, moment?: () => Promise<void>) {
     const p = this.pipeline;
     if (!p) return;
     const token = ++this.token;
@@ -125,7 +141,7 @@ export class QualityControl {
     await nextFrame();
     if (token !== this.token) return;
     try {
-      await p.setQuality(q);
+      await p.setQuality(q, moment);
       await nextFrame(); // the swap's first frames: content rebuilt for the preset compiles here
       await nextFrame();
     } catch (e) {
@@ -139,10 +155,10 @@ export class QualityControl {
   }
 
   /**
-   * Per rendered frame, `nowMs` its start (performance.now()), x / y / z the camera: Auto's step-down, then the
+   * Per rendered frame, `nowMs` its start (performance.now()), x / y / z the camera, `look` anything that changes when it turns: Auto's step-down, then the
    * ?slowframes busy-wait. Allocation-free.
    */
-  frame(nowMs: number, x: number, y: number, z: number) {
+  frame(nowMs: number, x: number, y: number, z: number, look: number) {
     const m = this.monitor, p = this.pipeline;
     if (m && p && this.state.autoStep) {
       const now = nowMs / 1000;
@@ -150,12 +166,15 @@ export class QualityControl {
       this.last = now;
       const dx = x - this.px, dy = y - this.py, dz = z - this.pz;
       if (!(dx * dx + dy * dy + dz * dz < TELEPORT_M * TELEPORT_M)) { m.hold(now); this.teleports++; } // a teleport (or the first frame)
-      this.px = x; this.py = y; this.pz = z;
+      if (dx * dx + dy * dy + dz * dz > 1e-6 || Math.abs(look - this.look) > 1e-4 || dt > 1) this.stillSince = now;
+      else if (this.stillSince === Infinity) this.stillSince = now;
+      this.px = x; this.py = y; this.pz = z; this.look = look;
       if (this.state.choice === 'auto' && !p.cinema) {
         const blocked = this.state.applying !== null || panels.any() || document.hidden;
         const ev = m.sample(now, dt, p.quality, blocked);
         if (ev === 'step') this.stepDown(m.target);
-        else if (ev === 'hint') this.hint();
+        else if (!blocked && !p.compiling && now >= this.probeAt && this.still(now)) this.probe(p, now);
+        else if (this.frames.length) this.frames.length = 0; // moved off mid-probe: start again
       }
     }
     if (this.slowMs > 0) {
@@ -168,6 +187,7 @@ export class QualityControl {
     const from = this.pipeline?.quality ?? 'high';
     ssSet(SS_STEPPED, to);
     this.state.auto = to;
+    this.ceiling = minQuality(this.ceiling, to); // for this session: the next one may try again
     void this.apply(to);
     console.info(`[graphics] Auto: ${from} → ${to} (under 24 fps)`);
     this.toast(`Lowered graphics to ${to} for smoother play`, [
@@ -176,13 +196,33 @@ export class QualityControl {
     ]);
   }
 
-  private hint() {
-    lsSet(LS_HINTED, '1');
-    const up = 'medium';
-    this.toast(`Running smoothly on low. ${qualityTitle(up)} looks better (T: graphics)`, [
-      [`TRY ${up.toUpperCase()}`, `Switch to ${up}`, () => this.choose(up)],
-      ['NO', 'Stay on Auto', () => this.hideToast()],
-    ]);
+  private still(now: number) { return now - this.stillSince >= AUTO.stillS; }
+
+  /** One timed frame; after the last, keep the result and move one preset if it says so. */
+  private probe(p: PipelineLike, now: number) {
+    this.frames.push(p.probeFrame(this.frames.length * Math.PI / 2));
+    this.monitor?.hold(now); // these frames are slow by our own doing
+    if (this.frames.length < AUTO.frames) return;
+    const from = p.quality, m = { preset: from, ...summarize(this.frames) }, to = nextPreset(m, this.ceiling);
+    this.frames.length = 0;
+    this.lastProbe = { ...m, next: to };
+    if (rank(to) < rank(from)) this.ceiling = to; // it failed here: not again with this build
+    this.wait = to === from ? this.wait * 2 : AUTO.againS;
+    this.probeAt = now + this.wait;
+    lsSet(LS_MEASURED, JSON.stringify({ ...measuredFor(p.gpu), preset: to, ceiling: this.ceiling }));
+    if (to === from) return;
+    this.state.auto = to;
+    if (rank(to) < rank(from)) ssSet(SS_STEPPED, to);
+    console.info(`[graphics] Auto: ${from} → ${to} (measured ${m.cpuMs.toFixed(1)} ms CPU, ${m.totalMs.toFixed(1)} ms with the GPU)`);
+    const quiet = async () => { while (this.state.choice === 'auto' && !this.still(performance.now() / 1000) && !document.hidden) await nextFrame(); };
+    void this.apply(to, quiet).then(() => {
+      this.probeAt = performance.now() / 1000 + AUTO.againS;
+      if (this.state.choice !== 'auto' || p.quality !== to) return;
+      this.toast(rank(to) > rank(from) ? `Graphics raised to ${to}: this device has room for it` : `Lowered graphics to ${to} for smoother play`, [
+        ['UNDO', `Back to ${from}, and stay there`, () => this.choose(from)],
+        ['KEEP', `Stay at ${to}`, () => this.choose(to)],
+      ]);
+    });
   }
 
   /** a small toast at the top centre, over the pause screen so it can be clicked there too */
@@ -222,7 +262,7 @@ export class QualityControl {
   /** console / tests: the monitor's numbers */
   debug() {
     const m = this.monitor, now = performance.now() / 1000;
-    return m ? { ...this.state, detected: this.detected, fps: +m.fps.toFixed(1), slowS: +m.slowS.toFixed(2), grace: +m.graceLeft(now).toFixed(1), stalls: m.stalls, holds: m.holds, teleports: this.teleports, slowframes: this.slowMs } : null;
+    return m ? { ...this.state, detected: this.detected, fps: +m.fps.toFixed(1), slowS: +m.slowS.toFixed(2), grace: +m.graceLeft(now).toFixed(1), stalls: m.stalls, holds: m.holds, teleports: this.teleports, slowframes: this.slowMs, ceiling: this.ceiling, probe: this.lastProbe } : null;
   }
 }
 
