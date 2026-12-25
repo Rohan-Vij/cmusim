@@ -105,7 +105,17 @@ function prismGeometry(from: number, to: number, sides: (slot: number) => number
   g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   g.setIndex(idx);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.5, 0), 1.25);
-  return g;
+  return withNormal(g);
+}
+
+/**
+ * Pulled geometry needs a `normal` attribute although the shaders read theirs from the textures: without one three
+ * compiles the material FLAT_SHADED and round crowns turn into cut stone.
+ */
+function withNormal(g: THREE.BufferGeometry) {
+  const n = g.getAttribute('position').count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a[i * 3 + 1] = 1;
+  return g.setAttribute('normal', new THREE.BufferAttribute(a, 3));
 }
 
 /** a geometry sharing src's attributes and index */
@@ -144,7 +154,7 @@ function crownTexture(list: Archetype[]) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setIndex(index);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 1.3);
-  return { tex: float4(data, W, list.length * 2), geo: g };
+  return { tex: float4(data, W, list.length * 2), geo: withNormal(g) };
 }
 
 /**
@@ -410,6 +420,7 @@ export class TreeField extends THREE.LOD {
       const hg = new THREE.BufferGeometry();
       hg.setAttribute('position', shells[0].getAttribute('position'));
       hg.setIndex(shells[0].index);
+      withNormal(hg);
       hg.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.8);
       this.addPart('haze', hg, hazeMaterial(float4(hd, hw, shells.length * 2)), 'aTree', 2, 'full', d3,
         (it) => (inner.isBare(it) ? { m: new THREE.Matrix4().multiplyMatrices(it.m, inner.arch(it.arch).fitCrown), c: hazeColour(it.bark), x: [1, bareRows.get(it.arch)!] } : null), true);
