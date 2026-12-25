@@ -33,6 +33,7 @@ const frames = Number(opt('frames', '30'));
 const extra = opt('query', 'weather=clear&time=14:00&date=2026-07-15');
 const evalJs = opt('eval', null);
 const owner = `gpu-bench:${process.pid}`;
+process.on('exit', () => release(owner)); // synchronous: the lock is freed however this process ends (short of a hard kill)
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 let server = null, port = opt('port', null);
@@ -54,15 +55,15 @@ const results = { gpu: null, size: `${W}x${H}`, query: extra, runs: [] };
 const f = (v, d = 1) => (v == null || !Number.isFinite(v) ? '-' : v.toFixed(d));
 const abList = has('ab') ? (args[args.indexOf('--ab') + 1] ?? '--').replace(/^--.*/, '').split(',').filter(Boolean) : null;
 const deadline = Number(opt('deadline', '150')) * 1000;
-let browser = null, timer = null, done = false;
-const cleanup = async () => {
-  if (done) return; done = true;
+let browser = null, timer = null, cleaning = null;
+/** once; every caller awaits the same promise */
+const cleanup = () => (cleaning ??= (async () => {
   clearTimeout(timer);
-  await browser?.close().catch(() => {});
+  await Promise.race([browser?.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
   release(owner);
   server?.close();
   if (opt('json', null)) fs.writeFileSync(opt('json'), JSON.stringify(results, null, 1));
-};
+})());
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(sig, () => void cleanup().then(() => process.exit(1)));
 await acquire(owner, { exclusive: true, timeout: 7200 });
 timer = setTimeout(() => { console.log('deadline reached: partial results'); void cleanup().then(() => process.exit(2)); }, deadline);
