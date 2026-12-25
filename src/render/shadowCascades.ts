@@ -365,6 +365,8 @@ export class ShadowCascades {
     }
   }
 
+  /** stands merged draws in for some of the static casters about to be drawn (they passed every test); used at once */
+  pack: ((casters: THREE.Object3D[]) => THREE.Object3D[]) | null = null;
   private camera: THREE.Camera | null = null;
 
   private step(camera: THREE.Camera) {
@@ -520,7 +522,8 @@ export class ShadowCascades {
     const job = this.job!, t = job.tile, n = this.reach.size;
     if (job.next < job.list.length || job.next === 0) {
       const end = Math.min(job.list.length, job.next + count);
-      this.draw(this.statics[t.slot], 0, 1, t, this.sh._frustums[job.cascade], job.next === 0 && end === job.list.length ? job.list : job.list.slice(job.next, end), job.next === 0);
+      const part = job.next === 0 && end === job.list.length ? job.list : job.list.slice(job.next, end);
+      this.draw(this.statics[t.slot], 0, 1, t, this.sh._frustums[job.cascade], this.pack ? this.pack(part) : part, job.next === 0);
       job.next = Math.max(1, end);
       if (end < job.list.length || count !== Infinity) return;
     }
