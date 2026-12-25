@@ -48,6 +48,8 @@ export function scatter(s: PeopleState, n: number, close: number, cx: number, cz
   }
 }
 
+export const create = (o: PeopleRendererOptions) => PeopleRenderer.create(o);
+
 interface App { scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer }
 /** In the app: a crowd around the camera, updated by its own frame hook. */
 export async function crowd(o: { n?: number; close?: number; climate?: Climate; still?: boolean; ground?: (x: number, z: number) => number } = {}) {
@@ -57,6 +59,7 @@ export async function crowd(o: { n?: number; close?: number; climate?: Climate; 
   if (o.climate) opts.climate = () => o.climate!;
   const r = await PeopleRenderer.create(opts);
   scatter(s, o.n ?? 400, o.close ?? 40, e[12], e[14], o.ground ?? (() => e[13] - 1.65));
+  r.group.name = 'npc-harness';
   app.scene.add(r.group);
   let last = performance.now();
   const hook = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (!o.still) step(s, dt, 0.25); r.update(dt); };

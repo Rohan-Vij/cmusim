@@ -356,10 +356,10 @@ void npcPaint( inout vec4 diffuse ) {
     c *= 1.0 + 0.16 * fine * ( npcHash( floor( vec2( p.x + p.z + p.y, p.y ) * 700.0 ) ) - 0.5 );
   } else if ( kind == 9 ) c *= 1.0 + fine * 0.12 * sin( atan( p.x, p.z ) * 240.0 ) * ( 0.5 + 0.5 * sin( p.y * 1300.0 ) );
   if ( kind == 0 || ( kind >= 8 && kind <= 10 ) ) {
-    // folds: broad light and dark along the limbs, stronger at the elbows, knees and ankles
+    // folds: faint broad light and dark, stronger at the elbows of sleeves and the knees and ankles of trousers
     float e = ( p.y - 1.13 ) / 0.07, n = ( p.y - 0.50 ) / 0.07, f = ( p.y - 0.14 ) / 0.05;
-    float bend = exp( - e * e ) + exp( - n * n ) + 0.5 * exp( - f * f );
-    c *= 1.0 + ( npcNoise( vec2( ( p.x - p.z ) * 15.0, p.y * 26.0 + p.z * 12.0 ) ) - 0.5 ) * ( 0.16 + 0.30 * bend );
+    float bend = slot == 5 && kind != 3 ? exp( - n * n ) + 0.5 * exp( - f * f ) : smoothstep( 0.185, 0.205, abs( p.x ) ) * exp( - e * e );
+    c *= 1.0 + ( npcNoise( vec2( ( p.x - p.z ) * 15.0, p.y * 26.0 + p.z * 12.0 ) ) - 0.5 ) * ( 0.09 + 0.24 * bend );
   }
   diffuse.rgb = c;
 }
