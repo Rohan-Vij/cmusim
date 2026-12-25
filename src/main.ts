@@ -119,6 +119,25 @@ function freezeStatic(scene: THREE.Scene, roots: THREE.Object3D[]): number {
 }
 
 /**
+ * Drop the CPU copy of the static meshes' colours, normals and the like once they are on the GPU: nothing reads them
+ * back (raycasts, colliders and the contact shadows use positions and indices, picking `bid`, the debug view the
+ * procedural buildings' `color`: those stay). Before the first draw.
+ */
+function releaseAttributes(roots: THREE.Object3D[], keep: string[] = []) {
+  const done = new Set<THREE.BufferAttribute>();
+  for (const root of roots) root.traverse((o) => {
+    const m = o as THREE.InstancedMesh;
+    if (!m.isMesh || m.isInstancedMesh || m.userData.dynamic) return;
+    for (const [name, a] of Object.entries(m.geometry.attributes)) {
+      const attr = a as THREE.BufferAttribute;
+      if (name === 'position' || keep.includes(name) || !attr.isBufferAttribute || (attr as THREE.InstancedBufferAttribute).isInstancedBufferAttribute || done.has(attr)) continue;
+      done.add(attr);
+      attr.onUpload(() => { (attr as unknown as { array: null }).array = null; });
+    }
+  });
+}
+
+/**
  * Compile every program the session will need while the loading screen is still up.
  * pipeline.warmup() when the pipeline provides one; otherwise compileAsync with a HalfFloat render target bound
  * (the scene pass renders into one, so tone-mapping / colour-space variants match), then one real
@@ -309,6 +328,9 @@ async function main() {
   // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
   const modelRoots = models.map((m) => m.root);
   const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, railway.group, land.group, ...modelRoots]);
+  // (a hero's LOD0 goes back to the GPU after a stream-out, so it keeps its arrays: far shells only)
+  releaseAttributes([procedural.mesh], ['bid', 'color']);
+  releaseAttributes([bridges.group, railway.group, ...models.map((m) => (m.root as THREE.LOD).levels[1].object)]);
   load.lap('freeze');
 
   // compile every program now, for the real targets, so the first visible frame doesn't stall

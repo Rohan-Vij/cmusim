@@ -114,7 +114,7 @@ try {
     const open = async () => {
       const page = await ctx.newPage();
       page.on('pageerror', (e) => console.log('page error:', String(e)));
-      page.on('console', (m) => { if ((m.type() === 'error' && !/404/.test(m.text())) || /\[graphics\]/.test(m.text())) console.log('console:', m.text().slice(0, 300)); });
+      page.on('console', (m) => { if ((m.type() === 'error' && !/404/.test(m.text())) || /\[graphics\]/.test(m.text())) console.log('console:', m.text().slice(0, 700)); });
       if (has('programs')) await page.addInitScript(() => { window.__serial = true; });
       await page.addInitScript(HOOK);
       let cdp = null;
