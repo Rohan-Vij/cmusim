@@ -44,10 +44,23 @@ process.on('exit', () => release(owner)); // whatever ends this process, the GPU
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(sig, () => void cleanup().then(() => process.exit(1)));
 
 const HOOK = () => {
-  window.__late = [];
+  // three's SHADER_NAME is empty for most materials: the ground program (src/groundcover.ts) is told apart by its source
+  const label = (v, f) => (/gPattern/.test(f) ? 'GROUND' : /#define SHADER_NAME (\S.*)/.exec(v)?.[1] ?? '(unnamed)');
   const link = WebGL2RenderingContext.prototype.linkProgram;
   window.__links = [];
-  WebGL2RenderingContext.prototype.linkProgram = function (p) { window.__links.push(performance.now()); return link.call(this, p); };
+  // when each program was issued and when the driver finished it (polled without blocking)
+  const G = WebGL2RenderingContext.prototype, sources = new WeakMap(), shaders = new WeakMap(), setSource = G.shaderSource, attach = G.attachShader;
+  G.shaderSource = function (s, t) { sources.set(s, t); return setSource.call(this, s, t); };
+  G.attachShader = function (p, s) { (shaders.get(p) ?? shaders.set(p, []).get(p)).push(s); return attach.call(this, p, s); };
+  const open = new Set();
+  window.__timeline = [];
+  G.linkProgram = function (p) {
+    const [v = '', f = ''] = (shaders.get(p) ?? []).map((s) => sources.get(s) ?? '');
+    const e = { name: label(v, f), from: performance.now(), to: null };
+    window.__links.push(e.from); window.__timeline.push(e); open.add([this, p, e]);
+    return link.call(this, p);
+  };
+  setInterval(() => { for (const o of open) { const [gl, p, e] = o; if (!gl.isProgram(p)) { open.delete(o); continue; } if (gl.getProgramParameter(p, 0x91B1)) { e.to = performance.now(); open.delete(o); } } }, 40);
   if (window.__serial) { // --programs: compile one at a time, timed
     const P = WebGL2RenderingContext.prototype, src = new WeakMap(), att = new WeakMap(), ss = P.shaderSource, at = P.attachShader, lk = P.linkProgram;
     window.__progs = [];
@@ -56,7 +69,7 @@ const HOOK = () => {
     P.linkProgram = function (p) {
       const t = performance.now(); lk.call(this, p); this.getProgramParameter(p, this.LINK_STATUS); const ms = performance.now() - t;
       const [v, f] = (att.get(p) ?? []).map((s) => src.get(s) ?? '');
-      window.__progs.push({ at: t, ms, name: /#define SHADER_NAME (.*)/.exec(v)?.[1] ?? '?', len: (v?.length ?? 0) + (f?.length ?? 0), v, f });
+      window.__progs.push({ at: t, ms, name: label(v, f), len: (v?.length ?? 0) + (f?.length ?? 0), v, f });
     };
   }
   const bytes = { tex: 0, buf: 0 };
@@ -123,6 +136,7 @@ try {
       const m = {};
       for (const e of performance.getEntriesByType('measure')) if (e.name.startsWith('cm:')) { const k = e.name.slice(3); (m[k] ??= { n: 0, ms: 0, at: e.startTime }).n++; m[k].ms += e.duration; m[k].end = e.startTime + e.duration; }
       res.measures = m;
+      res.timeline = window.__timeline.map((e) => ({ ...e }));
       const dts = []; let last = 0; const at = [];
       if (walk) { c.teleport(-60, -60, 40, true); c.player.feet.y += 25; c.look(-12); }
       await new Promise((done) => {
@@ -141,6 +155,9 @@ try {
     }, [Number(opt('after', '15')), has('walk')]);
     console.log(`\n=== ${path.basename(path.resolve(dirs[di]))} | ${q}${q === 'auto' ? ` → ${r.q}` : ''} | run ${run + 1} | load ${(r.load / 1000).toFixed(2)} s | first frame ${r.firstFrame} ms | ${r.programs} programs | late links ${r.lateLinks}`);
     console.log('laps', JSON.stringify(r.laps));
+    const done = r.timeline.filter((e) => e.to != null), at = (e) => `${e.name} ${(e.to - e.from).toFixed(0)} ms (${e.from.toFixed(0)}-${e.to.toFixed(0)})`;
+    const rest = done.filter((e) => e.name !== 'GROUND');
+    console.log(`programs (issued to ready, in parallel): ${done.filter((e) => e.name === 'GROUND').map(at).join(', ') || 'GROUND not finished'} | all others ready at ${Math.max(...rest.map((e) => e.to)).toFixed(0)} | last: ${rest.sort((a, b) => b.to - a.to).slice(0, 4).map(at).join(', ')}`);
     console.log('measures', Object.entries(r.measures).sort((a, b) => a[1].at - b[1].at).map(([k, v]) => `${k}${v.n > 1 ? `×${v.n}` : ''} ${v.ms.toFixed(0)}@${v.at.toFixed(0)}-${v.end.toFixed(0)}`).join(' | '));
     console.log(`after: ${r.after.frames} frames, median ${r.after.median.toFixed(1)}, p95 ${r.after.p95.toFixed(1)}, worst ${r.after.worst.toFixed(0)} ms; >120 ms at [ms after ready, ms]: ${JSON.stringify(r.after.hitches)}`);
     if (has('programs')) {
