@@ -73,7 +73,7 @@ export interface PeopleState {
 export const ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'sitLaptop', 'sitGround', 'lie', 'eat', 'wave', 'photo', 'throw', 'catch', 'umbrella', 'dogwalk'];
 
 /** something people avoid and cars brake for */
-export interface Body { x: number; y: number; vx: number; vy: number; radius: number; /** height of the feet / wheels (three.js y); absent = on the ground */ z?: number }
+export interface Body { x: number; y: number; vx: number; vy: number; radius: number; /** height of the feet / wheels (three.js y); absent = on the ground */ z?: number; /** vehicles only: a bus standing with its doors open (true), or anything nobody can get on or off now (false); absent = judge by the radius */ open?: boolean }
 
 /** given to every NPC part by src/npc/index.ts */
 export interface NpcContext {

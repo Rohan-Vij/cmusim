@@ -9,8 +9,31 @@ const { Traffic } = await import('../sim.ts');
 const { Places } = await import('../places.ts');
 const { footprint } = await import('../pose.ts');
 
+const { heights } = await import('../heights.ts');
+const { Surface } = await import('../../nav.ts');
+import fs from 'node:fs';
+
 const world = realCampus();
+// the real ground: terrain, steps, ramps and bridge decks, as src/npc/index.ts puts it together
+const data = (f) => new URL(`../../../../public/data/${f}`, import.meta.url), json = (f) => JSON.parse(fs.readFileSync(data(f), 'utf8'));
+const T = json('meta.json').terrain, raw = fs.readFileSync(data(T.file)), H = new Float32Array(T.nx * T.ny);
+assert.equal(T.encoding, 'u16-delta');
+for (let j = 0, k = 0; j < T.ny; j++) for (let i = 0, q = 0; i < T.nx; i++, k++) { q = (q + raw.readUInt16LE(k * 2)) & 0xffff; H[k] = T.offset + q * T.scale; }
+/** as Terrain.heightAt (src/terrain.ts, which Node cannot load) */
+const terrainAt = (x, y) => {
+  const fx = Math.min(Math.max((x - T.x0) / T.cell, 0), T.nx - 1.001), fy = Math.min(Math.max((y - T.y0) / T.cell, 0), T.ny - 1.001);
+  const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, a = H[j * T.nx + i], b = H[j * T.nx + i + 1], c = H[(j + 1) * T.nx + i], e = H[(j + 1) * T.nx + i + 1];
+  return u >= v ? a + (b - a) * u + (e - b) * v : a + (e - c) * u + (c - a) * v;
+};
+const land = json('landscape.json'), decks = json('bridges.json');
+const surface = new Surface(terrainAt, land.steps, land.ramps, decks.bridges);
+const groundAt = (x, y, near) => surface.height(x, y, near);
+world.ground = groundAt;
 world.signals = new SignalClock(world.nav);
+
+const BOARD = 64, MODE = { local: 1 };
+/** how near the middle of a person may come to the panels (m): the chest just touches */
+const BODY = Number(process.env.BODY ?? 0.12);
 
 /** both for `seconds` with the camera at `at`; watches everybody within 60 m of it */
 function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
@@ -18,6 +41,7 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
   const types = TYPES.map((t) => (t.kind === 'bus' ? { ...t, weight: t.weight * buses } : t));
   let people = null;
   const sim = new Traffic({ nav: world.nav, signals: world.signals, types, seed, visible: () => false, focus: () => ({ x: at[0], y: at[1] }), bodies: (x, y, r, out) => (people ? people.near(x, y, r, out) : 0) });
+  for (const _ of heights(sim.net.tracks, groundAt));
   const places = new Places(sim, 900);
   sim.target = cars; sim.fill(true); sim.target = cars;
   const saw = { stops: 0, open: 0, boardedOpen: 0, boardedShut: 0, touched: [], turning: 0, waits: 0, onWalk: 0, hold: 0 };
@@ -45,14 +69,16 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
         if (!near) continue;
         if (c.blocker === 3 && c.v < 0.3) saw.waits += dt;
         if (!c.front.isLane && c.front.kind !== 'straight' && c.v > 1) saw.turning += dt;
-        if (c.v < 0.4) continue;
-        const n = footprint(sim, c, box, 0), st = ps.state;
+        // nobody inside the real body, driving or standing; only passengers in the open doorway of a standing bus
+        const n = footprint(sim, c, box, 0), st = ps.state, doorway = c.type.kind === 'bus' && c.v < 0.05 && c.doors > 0;
         for (let i = 0; i < st.count; i++) {
           const x = st.x[i], y = -st.z[i];
+          if (doorway && (ps.flags[i] & BOARD || st.since[i] < 12 && ps.mode[i] === MODE.local)) continue;
+          if (Math.abs(st.y[i] - places.z[c.slot]) > 2.5) continue; // on the bridge above
           for (let q = 0; q < n; q++) {
             const o = q * 6, dx = x - box[o], dy = y - box[o + 1];
             const along = Math.abs(dx * box[o + 2] + dy * box[o + 3]), across = Math.abs(dx * box[o + 3] - dy * box[o + 2]), key = `${c.id}:${st.uid[i]}`;
-            if (along < box[o + 4] + 0.1 && across < box[o + 5] + 0.1 && !touching.has(key)) {
+            if (along < box[o + 4] + BODY && across < box[o + 5] + BODY && !touching.has(key)) {
               touching.add(key);
               saw.touched.push(`${t.toFixed(1)} s: ${c.type.id} v ${c.v.toFixed(1)} on ${c.front.isLane ? 'lane' : c.front.kind} blk ${c.blocker}, person mode ${ps.mode[i]} speed ${st.speed[i].toFixed(1)} at ${x.toFixed(1)},${y.toFixed(1)}, along ${(dx * box[o + 2] + dy * box[o + 3]).toFixed(1)}/${box[o + 4].toFixed(1)} across ${(dx * box[o + 3] - dy * box[o + 2]).toFixed(1)}`);
             }
@@ -81,9 +107,17 @@ test('a bus: doors open, people get on and off, it leaves without touching anyon
   assert.deepEqual(r.touched, []);
 });
 
-for (const at of [[-340, -88], [246, -45]]) test(`people cross in front of turning vehicles at ${at}`, { timeout: 600000 }, (t) => {
-  const r = together({ at, seconds: 600, cars: 260, seed: 5 });
+test('the same with the everyday share of buses', { timeout: 900000 }, (t) => {
+  const r = together({ at: [-297, -84], seconds: 2700, cars: 200, buses: 1, seed: 11 });
   D(t, r);
-  assert.ok(r.turning > 10 && r.onWalk > 60, 'both were there');
+  assert.ok(r.stops >= 1 && r.boardedOpen > 0 && r.alighted > 0);
+  assert.equal(r.boardedShut, 0);
+  assert.deepEqual(r.touched, []);
+});
+
+for (const at of [[-340, -88], [246, -45]]) test(`people cross in front of turning vehicles at ${at}`, { timeout: 600000 }, (t) => {
+  const r = together({ at, seconds: 2400, cars: 260, seed: 5 });
+  D(t, r);
+  assert.ok(r.turning > 40 && r.onWalk > 60, 'both were there');
   assert.deepEqual(r.touched, []);
 });

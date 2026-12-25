@@ -6,11 +6,9 @@ import type { Car, Traffic } from './sim';
  * Where every vehicle is, by its slot in the simulation's pool, and what others ask about that: circles to keep clear
  * of (`near`) and boxes to bump into and stand on (`boxes`). No three.js: the headless tests use it as it is.
  *
- * The people simulation recognises a bus by its circles' radius (people/sim.ts, BUS_R = 1.15 m): people get on and off
- * whatever is that wide and stands. So a bus shows its true half width only while its doors are open, and just under
- * the mark otherwise (nobody boards one that waits at a red light); trucks always stay under it.
+ * Every circle has the vehicle's true half width. Whether people may get on or off is said apart from that, in
+ * `Body.open`: true for a bus that stands with its doors open, false for everything else.
  */
-const BUS_R = 1.275, SHUT_R = 1.14, TRUCK_R = 1.1;
 
 export class Places {
   /** middle of the wheelbase, unit heading, road height; an articulated bus's joint and rear heading */
@@ -44,12 +42,12 @@ export class Places {
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i], k = c.slot, t = c.type, reach = r + t.length, dx = X[k] - x, dy = Y[k] - y;
       if (dx * dx + dy * dy > reach * reach || this.id[k] !== c.id) continue;
-      const half = t.width / 2, rad = t.kind === 'bus' ? (c.doors > 0.6 ? BUS_R : SHUT_R) : t.kind === 'bike' ? 0.4 : Math.min(half, TRUCK_R);
+      const half = t.width / 2, rad = t.kind === 'bike' ? 0.4 : half, open = t.kind === 'bus' && c.doors > 0.6;
       const len = t.joint ?? t.length, o = t.fo + t.wb / 2 - len / 2;
-      n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c.v, this.z[k]);
+      n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c.v, this.z[k], open);
       if (t.joint) {
         const h = (t.length - t.joint) / 2;
-        n = row(x, y, r, out, n, this.jx[k] - this.kx[k] * h, this.jy[k] - this.ky[k] * h, this.kx[k], this.ky[k], h * 2, half, rad, c.v, this.z[k]);
+        n = row(x, y, r, out, n, this.jx[k] - this.kx[k] * h, this.jy[k] - this.ky[k] * h, this.kx[k], this.ky[k], h * 2, half, rad, c.v, this.z[k], open);
       }
     }
     return n;
@@ -85,13 +83,14 @@ export class Places {
 }
 
 /** a row of circles along a straight body */
-function row(x: number, y: number, r: number, out: Body[], n: number, mx: number, my: number, ax: number, ay: number, len: number, half: number, rad: number, v: number, z: number) {
-  const m = Math.max(1, Math.ceil(len / (half * 2.3))), span = Math.max(0, len / 2 - half);
+function row(x: number, y: number, r: number, out: Body[], n: number, mx: number, my: number, ax: number, ay: number, len: number, half: number, rad: number, v: number, z: number, open: boolean) {
+  // close enough together that the sides between them are covered too
+  const span = Math.max(0, len / 2 - half), m = Math.ceil((2 * span) / (half * 1.2)) + 1;
   for (let k = 0; k < m; k++) {
     const o = m > 1 ? span * ((2 * k) / (m - 1) - 1) : 0, qx = mx + ax * o, qy = my + ay * o, dx = qx - x, dy = qy - y;
     if (dx * dx + dy * dy > r * r) continue;
-    const b = (out[n++] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0 });
-    b.x = qx; b.y = qy; b.vx = ax * v; b.vy = ay * v; b.radius = rad; b.z = z;
+    const b = (out[n++] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0, open: false });
+    b.x = qx; b.y = qy; b.vx = ax * v; b.vy = ay * v; b.radius = rad; b.z = z; b.open = open;
   }
   return n;
 }

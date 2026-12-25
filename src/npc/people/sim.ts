@@ -948,7 +948,7 @@ export class PeopleSim {
     let best = -1, bd = 1e9;
     for (let k = 0; k < n; k++) {
       const c = this.carBuf[k];
-      if (c.radius < BUS_R || Math.hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles
+      if (c.open === false || c.radius < BUS_R || Math.hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles, its doors open
       const d = Math.hypot(c.x - this.px[i], c.y - this.py[i]);
       if (d < bd) { bd = d; best = k; }
     }
@@ -1600,7 +1600,7 @@ export class PeopleSim {
       if (this.now < this.spT[p] || this.spots[p].z !== undefined || Math.hypot(x - this.camX, y - this.camY) > this.show) continue;
       const n = this.o.carsNear(x, y, 12, this.carBuf);
       let best = -1, bd = 9;
-      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = Math.hypot(c.x - x, c.y - y); if (c.radius >= BUS_R && d < bd && Math.hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
+      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = Math.hypot(c.x - x, c.y - y); if (c.open !== false && c.radius >= BUS_R && d < bd && Math.hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
       if (best < 0) continue;
       // three at most, then this stop rests until the next bus
       const c = this.carBuf[best], left = this.spGot[p]++;
