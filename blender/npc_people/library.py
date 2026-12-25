@@ -14,13 +14,12 @@ clips.SEAT high.
 A CLIP is an action named as in clips.CLIPS (it replaces that one) or anything new. Custom properties of the action:
     seconds   length (default: its frame range at the scene's fps); a loop's last frame is the first one again
     loop      default True
-    kind      stand | gait | sit | ground | lie | over (default: the replaced clip's, else stand)
-    mask      overlays: 1 left arm + 2 right arm + 4 neck and head + 8 spine and chest
+    kind      stand | gait | sit (default: the replaced clip's, else stand)
     frames    samples kept (default: the replaced clip's, else 12 a second)
     speed     gaits: the ground speed (m/s) at which the feet stand still; the runtime scales the tempo from it
     contacts  gaits, optional: [side, from, to, ...] as phases 0..1, side 0 left, 1 right (for tools; not needed to play it)
-A gait begins at the left foot's landing, so gaits blend in step. New names are used once src/npc/people/look.ts or
-render.ts asks for them; replaced ones at once.
+A gait begins at the left foot's landing, so gaits blend in step. New names are used once src/npc/people/motion.ts
+asks for them; replaced ones at once.
 
 A PART (a head, a jacket, a whole body) is a mesh object named as in build_people.py's part() list (it replaces that one)
 or anything new, in the armature's rest pose, with
@@ -99,7 +98,7 @@ def take_clips(rig, actions, clips):
                 clips.pb[b].rotation_quaternion = q.copy()
                 clips.pb[b].location = at.copy()
 
-        clip = (name, frames, seconds, loop, kind, int(act.get("mask", o[5] if o else 0)), pose)
+        clip = (name, frames, seconds, loop, kind, 0, pose)
         if o:
             clips.CLIPS[clips.CLIPS.index(o)] = clip
         else:

@@ -239,6 +239,19 @@ def solve(src, size, loop, speed, seat=None):
             gap = fix[(first - 1) % n]
             out = [(gf, gt, a - gap * (((i - first) % n) / n)) for i, (gf, gt, a) in enumerate(out)]
         planted[s] = (out, on)
+    # legs a little short for their stride: the hips come down, smoothly, by what the feet on the ground lack
+    drop = [0.0] * n
+    reach = 0.997 * ((HEAD["thigh_L"] - HEAD["shin_L"]).length + (HEAD["shin_L"] - HEAD["foot_L"]).length)
+    centre = (HEAD["thigh_L"] + HEAD["thigh_R"]) / 2
+    for i, fr in enumerate(src):
+        for s in "LR":
+            v = planted[s][0][i][2] - (hipmid[i] + fr["hips"][0] @ (HEAD[f"thigh_{s}"] - centre))
+            flat = v.x * v.x + v.y * v.y
+            if planted[s][1][i] and flat < reach * reach:
+                drop[i] = max(drop[i], -v.z - math.sqrt(reach * reach - flat))
+    at = (lambda i: i % n) if loop else (lambda i: max(0, min(n - 1, i)))
+    wide = [max(drop[at(i + e)] for e in range(-3, 4)) for i in range(n)]
+    hipmid = [h - UP * (sum(wide[at(i + e)] for e in range(-3, 4)) / 7) for i, h in enumerate(hipmid)]
     poses = []
     for i, fr in enumerate(src):
         reset()
@@ -285,7 +298,7 @@ def solve(src, size, loop, speed, seat=None):
             set_g(ft, gf, g2)
             set_g(f"toe_{s}", gt, gf)
         poses.append(({m: pb[m].rotation_quaternion.copy() for m in NAMES}, pb["hips"].location.copy()))
-    return poses, {s: planted[s][1] for s in "LR"}
+    return poses, {s: planted[s][1] for s in "LR"}, max(drop)
 
 
 def spans(on):
@@ -343,8 +356,9 @@ def table():
                 seat = (lambda y, ys=ys, yt=yt: -SIT_FRONT + (y - ys) / (yt - ys) * (SEATED_Y + SIT_FRONT),
                         lambda z, zs=zs, zt=zt: HIP_SIT + (z - zt) / (zs - zt) * (min(high, zs) - HIP_SIT),
                         lambda y, k, ys=ys: -SIT_FRONT + (y - ys) * k)
-        poses, on = solve(src, size, loop, speed, seat)
+        poses, on, low = solve(src, size, loop, speed, seat)
         n = len(poses)
+        note += f" hips lowered up to {low * 100:.1f} cm" if low > 0.002 else ""
         contacts = []
         if kind == "gait":   # begin at the left foot's landing
             land = next((i for i in range(n) if on["L"][i] and not on["L"][i - 1]), 0)
