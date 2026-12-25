@@ -26,7 +26,7 @@ import { bulbColour, TRUNK, windStrand, type ChunkLOD, type TreeItem, type TreeS
  *         blob offset along the sun (one instanced draw). high / ultra: unchanged.
  * Every program exists at load (warm stand-ins, and the warm-up sees every caster with its original flag).
  */
-const NEAR_CAST = 30;
+const NEAR_CAST = 60;
 /** leaf density below which a deciduous tree draws as bare branch strokes at low */
 const BARE = 0.35;
 

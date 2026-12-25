@@ -316,7 +316,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   `src/landscape/canopy.ts` loads `public/data/canopy.json` (built by `pipeline/build_canopy.py` from the lidar canopy height
   model: closed canopy at least 25 m from any path, road or building) and draws each wood as one lumpy shell with seasonal
   colour and a fake-AO skirt; the trees under a shell leave the solid crowns, the impostors and the far blocks.
-  `src/landscape/treeShadows.ts` (`TreeShadows`): at low and medium the cells' tree meshes stop casting; trees within 30 m
+  `src/landscape/treeShadows.ts` (`TreeShadows`): at low and medium the cells' tree meshes stop casting; trees within 60 m
   of the camera cast through shadow-only proxies on layer 3 (refilled as the camera moves), every other tree gets a soft
   ground blob pushed away from the sun, fading with sun elevation and intensity (one instanced draw for the whole map,
   a C3 exception like the string lights). high / ultra are untouched.
@@ -402,8 +402,9 @@ Rendering
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
-  `src/render/shadowCascades.ts`: `ShadowCascades`, cascade tiles kept across frames (padded, texel-snapped fit, per-cascade
-  redraws scissored into the atlas) for the low / medium shadow cadence; its own chunk, loaded at startup.
+  `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
+  tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.
+  `src/render/shadowReceiver.ts`: the shader side, patched into three's `ShaderChunk` before anything compiles.
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
@@ -806,9 +807,22 @@ announces dispatches `'cmusim:quality-request'` (the `onQuality(fn)` helper in `
 **C2 Shadows.** `sun.castShadow` never flips (flipping recompiles every program). Per-object policy:
 - `userData.shadowCascade = 'near'` casts into cascade 0 only.
 - `userData.shadowMaxDist = <m>` casts only within that distance of the camera.
-- Both are enforced by patching `intersectsFrustum` for the shadow frusta. r187's `WebGLShadowMap` culls each
-  cascade with `intersectsFrustum(shadow.getFrustum(i))`, so meshes keep `frustumCulled = true` and the main
-  pass is untouched.
+- **Static casters** (everything not marked below) are cached: they are drawn into a tile once, over several frames, and
+  again only when the camera has used up the tile's slack (~14 m near, ~60 m far), the sun turned 0.04°, or a caster in
+  the tile changed (visibility, `castShadow`, instance count, `instanceMatrix.version`; noticed within ~1 s). A geometry
+  edited in place, or added / removed objects, need `'cmusim:scene-changed'`. A static caster that moves is
+  detected and treated as moving from then on.
+- **Moving casters** opt in with `userData.dynamic = true` (C5, inherited by children), or `userData.shadowDynamic = true`
+  for something that only deforms (a flag). They are drawn every frame: one draw per cascade they are in, plus a
+  depth copy of the 64-texel blocks their bounds covered in the frame before. So keep the bounds tight:
+  - a mesh: `boundingSphere` (its own, else the geometry's), which must hold every pose;
+  - an `InstancedMesh` (≤ 512 instances): one sphere per instance, `instanceMatrix` × the geometry's sphere;
+  - instances placed by your own vertex shader: `userData.shadowSpheres = { data, count }`, world-space x, y, z, r each,
+    updated by you before the render.
+  Crowds and traffic: one InstancedMesh per caster shape, `shadowCascade = 'near'` for people, a `shadowMaxDist` that
+  matches where the bodies are visible, and a plain low-poly proxy on layer 3 when the drawn mesh is heavy.
+- `src/render/shadowPolicy.ts` sorts casters into the two sets on each scan; for three's own fit (cinema) it patches
+  `intersectsFrustum` for the shadow frusta, so meshes keep `frustumCulled = true` and the main pass is untouched.
 - Layer 3 (`SHADOW_PROXY_LAYER`) is seen only by the sun's shadow camera (layers 0 + 3). Put cheap stand-in
   casters there, and set `castShadow = false` on the detailed mesh.
 - Casters under 0.8 m never cast.
@@ -929,7 +943,7 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 ## Rendering services
 
 - **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
-  `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
+  `shadowNear`, `shadowReach`, `shadowFar` (cinema), `shadowRadius`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
   `shading` (the compiled `#define CM_DETAIL` tier: 0 low, lean texture noise, no bumps, cheap IBL; 1 medium; 2 high /
   ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium, `'aerial'` high,
   `'live'` ultra, `'cinema'`; see `src/atmosphere/sky.ts`), `samples` (cinema sub-frames). `CINEMA` is the cinema tier's

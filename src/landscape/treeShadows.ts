@@ -10,7 +10,8 @@ import type { TreeItem, TreeSet } from './trees';
  *
  * Near casters: per caster kind (a solid crown form at low, an archetype's LOD0 crown, wood or bare wood at medium) one
  * InstancedMesh on SHADOW_PROXY_LAYER (3), which only the sun's shadow camera sees (contract C2), refilled with the
- * trees within `radius` m of the camera whenever the camera has moved 2 m. The cells' own tree meshes stop casting
+ * trees within `radius` + REST m of the camera whenever the camera has moved MOVE m (each refill makes the cached shadow
+ * tiles redraw, src/render/shadowCascades.ts, so not at every step). The cells' own tree meshes stop casting
  * (treeLow.ts flips their castShadow), so the shadow passes draw a few dozen trees instead of every cell in range.
  *
  * Ground blobs: one instanced draw of draped quads (the C3 exception, like the string lights: 2 triangles a tree,
@@ -33,7 +34,9 @@ export interface CasterKind {
   bare?: boolean;
 }
 
-const MOVE = 2;
+const MOVE = 8;
+/** proxies reach this much past the blob fade, so a tree's real shadow is in the map before its blob goes (m) */
+const REST = 12;
 
 const BLOB_VERT = /* glsl */ `
 uniform vec3 uSunDir;
@@ -189,7 +192,7 @@ export class TreeShadows extends THREE.LOD {
     const c = this.cam.setFromMatrixPosition(camera.matrixWorld);
     if (c.distanceToSquared(this.last) < MOVE * MOVE) return;
     this.last.copy(c);
-    const r2 = this.radius * this.radius;
+    const r2 = (this.radius + REST) ** 2;
     for (const kind of this.active) {
       const p = this.proxies.get(kind.name);
       if (!p) continue;
