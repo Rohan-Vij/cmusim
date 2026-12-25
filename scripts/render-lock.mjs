@@ -14,6 +14,8 @@
 // scripts/shot.mjs, scripts/probe.mjs and scripts/counts.mjs take a plain slot automatically. Agents that drive
 // Chrome must acquire before opening the tab and release right after closing it (always, even on failure).
 // Re-acquiring with the same owner is a no-op (re-entrant; the exclusive holder may also take plain acquires).
+// First come, first served: every waiting acquire (plain or --gpu) holds a ticket file and only the oldest live ticket may
+// take the lock, so one lane's back-to-back runs can't starve another's. A ticket not refreshed for 15 s is dropped.
 // A waiting --gpu acquire blocks NEW plain acquires (so a steady stream of screenshots can't starve a bench) and
 // heartbeats its record; a waiter that stops heartbeating (killed) is dropped after 30 s.
 // Slots older than 10 min, and an exclusive lock older than 30 min, are treated as stale (crashed holder) and freed.
@@ -71,7 +73,36 @@ function clearStale() {
 
 const stamp = (owner, extra = {}) => JSON.stringify({ owner, pid: process.pid, at: Date.now(), ...extra });
 
-async function acquireSlot(owner, timeoutS) {
+// ---- the queue
+const TICKET = 'cmusim-render.queue.';
+const TICKET_STALE_MS = 15 * 1000;
+let seq = 0;
+/** take a ticket; first(): refresh it and tell whether every older ticket is gone or dead */
+function ticket(owner) {
+  const name = `${TICKET}${String(Date.now()).padStart(15, '0')}.${process.pid}.${seq++}.lock`, file = path.join(DIR, name);
+  const write = () => fs.writeFileSync(file, stamp(owner));
+  const drop = () => rm(file);
+  let beat = Date.now();
+  write();
+  process.on('exit', drop);
+  return {
+    first() {
+      if (Date.now() - beat > 3000 || !fs.existsSync(file)) { write(); beat = Date.now(); }
+      for (const f of fs.readdirSync(DIR)) {
+        if (!f.startsWith(TICKET) || f >= name) continue;
+        let age = Infinity;
+        try { age = Date.now() - fs.statSync(path.join(DIR, f)).mtimeMs; } catch { continue; } // just removed
+        if (age < TICKET_STALE_MS) return false;
+        rm(path.join(DIR, f));
+      }
+      return true;
+    },
+    done() { process.off('exit', drop); drop(); },
+  };
+}
+const queue = () => fs.readdirSync(DIR).filter((f) => f.startsWith(TICKET)).sort().map((f) => read(path.join(DIR, f))?.owner).filter(Boolean);
+
+async function acquireSlot(owner, timeoutS, turn) {
   const t0 = Date.now();
   let announced = false;
   for (;;) {
@@ -81,7 +112,7 @@ async function acquireSlot(owner, timeoutS) {
     const hs = holders();
     const mine = hs.find((h) => h.owner === owner && h.slot !== 'legacy');
     if (mine) { fs.writeFileSync(slotPath(mine.slot), stamp(owner)); return true; }
-    if (!g) {
+    if (!g && turn.first()) {
       const capacity = SLOTS - (hs.some((h) => h.slot === 'legacy') ? 1 : 0);
       const used = hs.filter((h) => h.slot !== 'legacy').length;
       if (used < capacity) {
@@ -102,7 +133,7 @@ async function acquireSlot(owner, timeoutS) {
   }
 }
 
-async function acquireExclusive(owner, timeoutS) {
+async function acquireExclusive(owner, timeoutS, turn) {
   const t0 = Date.now();
   let announced = false;
   // 1. claim the exclusive record (one --gpu at a time); while we wait for slots it blocks new plain acquires
@@ -113,12 +144,13 @@ async function acquireExclusive(owner, timeoutS) {
       if (g.state === 'held') { fs.writeFileSync(GPU, stamp(owner, { state: 'held' })); return true; }
       break;
     }
-    if (!g) {
+    const first = turn.first();
+    if (!g && first) {
       try { fs.writeFileSync(GPU, stamp(owner, { state: 'waiting' }), { flag: 'wx' }); break; } catch (e) { if (e.code !== 'EEXIST') throw e; }
       continue;
     }
-    if (!announced) { console.log(`gpu lock held by ${g.owner} (${g.state}) — waiting…`); announced = true; }
-    if (Date.now() - t0 > timeoutS * 1000) throw new Error(`timed out waiting for the gpu lock (held by ${g.owner})`);
+    if (!announced) { console.log(`gpu lock ${g ? `held by ${g.owner} (${g.state})` : 'free, others are ahead'} — waiting…`); announced = true; }
+    if (Date.now() - t0 > timeoutS * 1000) throw new Error(`timed out waiting for the gpu lock (held by ${g?.owner ?? 'nobody; others are ahead'})`);
     await sleep(500);
   }
   // 2. wait for every slot to drain (our own slot, if any, doesn't count), heartbeating the record
@@ -127,6 +159,7 @@ async function acquireExclusive(owner, timeoutS) {
     for (;;) {
       clearStale();
       const busy = holders().filter((h) => h.owner !== owner);
+      turn.first(); // keep the ticket alive while the slots drain
       if (!busy.length) { fs.writeFileSync(GPU, stamp(owner, { state: 'held' })); return true; }
       fs.writeFileSync(GPU, stamp(owner, { state: 'waiting' }));
       if (!announced) { console.log(`gpu lock: waiting for ${busy.map((h) => h.owner).join(', ')} to finish…`); announced = true; }
@@ -143,7 +176,12 @@ async function acquireExclusive(owner, timeoutS) {
 export async function acquire(owner, opts = {}) {
   const o = typeof opts === 'number' ? { timeout: opts } : opts;
   const timeoutS = o.timeout ?? 1800;
-  return o.exclusive ? acquireExclusive(owner, timeoutS) : acquireSlot(owner, timeoutS);
+  const turn = ticket(owner);
+  try {
+    return await (o.exclusive ? acquireExclusive(owner, timeoutS, turn) : acquireSlot(owner, timeoutS, turn));
+  } finally {
+    turn.done();
+  }
 }
 
 export function release(owner) {
@@ -159,7 +197,7 @@ export function release(owner) {
 
 export function status() {
   clearStale();
-  return { slots: SLOTS, holders: holders(), gpu: gpuHolder() };
+  return { slots: SLOTS, holders: holders(), gpu: gpuHolder(), queue: queue() };
 }
 
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/render-lock.mjs')) {
@@ -178,6 +216,7 @@ if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/render-lock.mjs')) {
     const s = status();
     const lines = [s.holders.length ? `${s.holders.length}/${s.slots} slots busy: ${JSON.stringify(s.holders)}` : `slots free (${s.slots})`];
     if (s.gpu) lines.push(`gpu: ${s.gpu.owner} ${s.gpu.state} since ${new Date(s.gpu.at).toISOString()}`);
+    if (s.queue.length) lines.push(`queue: ${s.queue.join(', ')}`);
     console.log(lines.join('\n'));
   } else { console.log('usage: render-lock.mjs acquire <owner> [--gpu] [--timeout s] | release <owner> | status'); process.exit(2); }
 }
