@@ -85,7 +85,8 @@ export function person(seed: number, activity: number, cl: Climate): Person {
 
   // ---- skin, hair, face
   const tone = Math.min(SKIN_ORDER.length - 1, Math.floor(d('skin') * SKIN_ORDER.length));
-  const skinHex = SKIN_TONES[SKIN_ORDER[tone]];
+  // the player palette's two ends lose their features in full sun and in shade
+  const skinHex = tone === 0 ? '#f5d8c3' : tone === SKIN_ORDER.length - 1 ? '#4c2e1f' : SKIN_TONES[SKIN_ORDER[tone]];
   const k = 0.94 + 0.12 * d('tone');
   const skin = linear(skinHex, k);
   const hc = d('hairc');

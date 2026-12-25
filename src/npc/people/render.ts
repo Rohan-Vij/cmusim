@@ -8,7 +8,7 @@ import { loadPeople, type ClipInfo, type PeopleData } from './data';
 import { climateKey, climateOf, person, type Climate, type Person } from './look';
 import { gaitFor, overlayOf, seatedClip, standingClip, stay } from './motion';
 import {
-  FRAG_COLOR, FRAG_GLOW, FRAG_METAL, FRAG_PARS, FRAG_ROUGH, LOOK_W, POSE_VERT, POSE_W, poseFrag, STATE_W, VERTEX_BEGIN, VERTEX_END,
+  FRAG_COLOR, FRAG_GLOW, FRAG_METAL, FRAG_PARS, FRAG_ROUGH, LOOK_W, POSE_VERT, POSE_W, poseBones, poseFrag, STATE_W, VERTEX_BEGIN, VERTEX_END,
   VERTEX_NORMAL, vertexPars,
 } from './shaders';
 
@@ -202,7 +202,7 @@ export class PeopleRenderer {
     this.pose.texture.name = 'npc-people-pose';
     this.poseMat = new THREE.ShaderMaterial({
       name: 'npc-people-pose', vertexShader: POSE_VERT, fragmentShader: poseFrag(data.meta), depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false,
-      uniforms: { tClip: { value: data.clipTex }, tRoot: { value: this.rootTex }, tState: { value: this.stTex }, tLook: { value: this.lookTex }, uT: this.uT },
+      uniforms: { tClip: { value: data.clipTex }, tRoot: { value: this.rootTex }, tState: { value: this.stTex }, tLook: { value: this.lookTex }, uT: this.uT, ...poseBones(data.meta) },
     });
     const tri = new THREE.BufferGeometry();
     tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));

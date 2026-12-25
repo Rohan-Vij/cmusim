@@ -14,6 +14,8 @@ axes are anatomical (x along the bone, for a limb z the hinge), and AXES says wh
 - legs: ankles scaled by leg length, reached by IK with the source's knee direction. While a sole is on the ground its
   lowest point is held to the ground's motion exactly, so nothing slides at the clip's speed.
 - gaits: the mean speed is taken out of the pelvis, the loop starts at the left foot's landing.
+- things held: a phone at the ear and an umbrella are moved, by one constant turn or shift for the whole clip, to where
+  our head and hands need them; hands on the lap stay clear of our thighs.
 - seats: the pelvis is brought to our seat's height and place (clips.py), the feet stay where they stand.
 """
 import math
@@ -42,11 +44,12 @@ for _s in "fm":
     for _n, _f, _k in (("idle", "idle_breathe_02", 6), ("look", "idle_look_around_01", 10), ("talk", "gestic_talk_neutral_01", 10), ("listen", "gestic_listen_neutral_02", 8),
                        ("drink", "drink_drinking", 8), ("umbrella", "umbrella_idle_01", 6)):
         CLIPS[f"{_s}_{_n}"] = (f"{_s}_{_f}", "stand", dict(keep=_k))
+    CLIPS[f"{_s}_umbrella"][2]["upright"] = True
     CLIPS[f"{_s}_sit"] = (f"{_s}_sit_chair_breathe_01", "sit", dict(keep=6))
 CLIPS["f_laugh"] = ("f_gestic_laugh_low", "stand", dict(keep=10))
 CLIPS["f_text"] = ("f_cell_phone_textmessage", "stand", dict(keep=8, hold=((60, 200), (430, 540))))
 CLIPS["m_text"] = ("m_cell_phone_textmessage", "stand", dict(keep=8, hold=((170, 330), (740, 930))))
-CLIPS["m_call"] = ("m_cell_phone_talk_02", "stand", dict(keep=8, hold=((60, 330), (520, 800))))
+CLIPS["m_call"] = ("m_cell_phone_talk_02", "stand", dict(keep=8, hold=((60, 330), (520, 800)), ear=True))
 CLIPS["f_wave"] = ("f_wave_01", "stand", dict(keep=15, cut=(18, 88), seconds=2.3))
 CLIPS["m_wave"] = ("m_wave_01", "stand", dict(keep=15, cut=(8, 72), seconds=2.3))
 CLIPS["f_sit_down"] = ("f_sit_down_chair_01", "sit", dict(keep=15, cut=(40, 94), seconds=1.3))
@@ -176,7 +179,29 @@ def soles(gf, gt, ankle):
     return [ankle + gf @ (down + HEEL), ball, joint + gt @ Vector((0, -0.073, -0.030))]
 
 
-def solve(src, size, loop, speed, seat=None):
+EAR = Vector((-0.094, 0.012, 1.632))           # the middle of a phone at the right ear, in our rest pose
+PHONE = Vector((-0.2255, -0.010, 0.752))       # and in the resting right hand (build_people.py)
+
+
+def clear_thighs(wrist, hand, s, thighs):
+    """the wrist, moved so that wrist, palm and fingers stay outside the thighs"""
+    ha = HEAD[f"hand_{s}"]
+    tip = (HEAD[f"fingers_{s}"] - ha) * 2.0
+    for _ in range(3):
+        for t in (0.0, 0.5, 1.0):
+            p = wrist + hand @ (tip * t)
+            for a, b in thighs:
+                d = b - a
+                u = max(0.0, min(1.0, (p - a).dot(d) / d.length_squared))
+                off = p - (a + d * u)
+                need = 0.104 - 0.022 * u + (0.012 if t == 0 else 0)
+                if off.length < need:
+                    out = (off.normalized() + UP * 1.2).normalized()   # up rather than aside
+                    wrist = wrist + out * (need - off.length)
+    return wrist
+
+
+def solve(src, size, loop, speed, seat=None, ear=False, upright=False):
     """Source frames -> [{bone: rotation}, hips offset] on our skeleton. speed: m/s of the ground (after scaling)."""
     k = ((HEAD["thigh_L"] - HEAD["shin_L"]).length + (HEAD["shin_L"] - HEAD["foot_L"]).length) / size["leg"]
     n, dt = len(src), 1 / FPS
@@ -252,10 +277,23 @@ def solve(src, size, loop, speed, seat=None):
     at = (lambda i: i % n) if loop else (lambda i: max(0, min(n - 1, i)))
     wide = [max(drop[at(i + e)] for e in range(-3, 4)) for i in range(n)]
     hipmid = [h - UP * (sum(wide[at(i + e)] for e in range(-3, 4)) / 7) for i, h in enumerate(hipmid)]
-    poses = []
+    hold = clips.I3
+    if upright:   # the shaft runs along -Y of the resting left hand: on average upright, leaning a little over the head
+        mean = sum((fr["hand_L"][0] @ FRONT for fr in src), Vector()).normalized()
+        hold = mean.rotation_difference(Vector((-0.20, 0.03, 1)).normalized()).to_matrix()
+    poses, shifts = [], []
+    if ear:       # where the phone would be, in the head's axes, against where the ear is
+        for fr in src:
+            gx = fr["head"][0]
+            at = gx.transposed() @ (fr["hand_R"][1] - fr["head"][1]) * 1.02 + gx.transposed() @ fr["hand_R"][0] @ (PHONE - HEAD["hand_R"])
+            shifts.append(EAR - HEAD["head"] - at)
+        ear = sum(shifts, Vector()) / len(shifts)
+        print(f"  phone moved by {tuple(round(x, 3) for x in ear)}")
     for i, fr in enumerate(src):
         reset()
         turn = {m: r for m, (r, _) in fr.items()}
+        for b in ("hand_L", "fingers_L"):
+            turn[b] = hold @ turn[b]
         gh = turn["hips"]
         mid = hipmid[i]
         joint = (HEAD["thigh_L"] + HEAD["thigh_R"]) / 2 - HEAD["hips"]
@@ -263,6 +301,18 @@ def solve(src, size, loop, speed, seat=None):
         set_g("hips", gh, clips.I3)
         for b, par in (("spine", "hips"), ("chest", "spine"), ("neck", "chest"), ("head", "neck")):
             set_g(b, turn[b], turn[par])
+        thighs = []
+        if seat:
+            for s in "LR":
+                hip = mid + gh @ (HEAD[f"thigh_{s}"] - (HEAD["thigh_L"] + HEAD["thigh_R"]) / 2)
+                ankle = planted[s][0][i][2]
+                d = ankle - hip
+                l1, l2 = (HEAD[f"thigh_{s}"] - HEAD[f"shin_{s}"]).length, (HEAD[f"shin_{s}"] - HEAD[f"foot_{s}"]).length
+                x = (l1 * l1 - l2 * l2 + d.length_squared) / (2 * d.length)
+                e = d.normalized()
+                pole = turn[f"thigh_{s}"] @ FRONT
+                pole = (pole - e * pole.dot(e)).normalized()
+                thighs.append((hip, hip + e * x + pole * math.sqrt(max(0.0, l1 * l1 - x * x))))
         for s in "LR":
             ua, fa, ha, fi = (f"{b}_{s}" for b in ("upper_arm", "forearm", "hand", "fingers"))
             set_g(ua, turn[ua], turn["chest"])
@@ -274,9 +324,14 @@ def solve(src, size, loop, speed, seat=None):
             near = 1 - smooth(0.30, 0.46, (rel - Vector((0, -0.05, 0.03))).length)
             if near > 0:
                 gx, px = fk("head")
-                goal = wrist.lerp(px + gx @ (rel * 1.02), near)
+                goal = wrist.lerp(px + gx @ (rel * 1.02 + (ear if ear and s == "R" else Vector())), near)
                 elbow = fr[fa][1] - (fr[ua][1] + fr[ha][1]) / 2
                 g1, g2 = limb((ua, fa, ha), goal, elbow, "chest")
+            elif thighs:
+                goal = clear_thighs(wrist, turn[ha], s, thighs)
+                if (goal - wrist).length > 1e-4:
+                    elbow = fr[fa][1] - (fr[ua][1] + fr[ha][1]) / 2
+                    g1, g2 = limb((ua, fa, ha), goal, elbow, "chest")
             # part of the hand's roll goes to the forearm
             ax = (HEAD[ha] - HEAD[fa]).normalized()
             q = (g2.transposed() @ turn[ha]).to_quaternion()
@@ -356,7 +411,7 @@ def table():
                 seat = (lambda y, ys=ys, yt=yt: -SIT_FRONT + (y - ys) / (yt - ys) * (SEATED_Y + SIT_FRONT),
                         lambda z, zs=zs, zt=zt: HIP_SIT + (z - zt) / (zs - zt) * (min(high, zs) - HIP_SIT),
                         lambda y, k, ys=ys: -SIT_FRONT + (y - ys) * k)
-        poses, on, low = solve(src, size, loop, speed, seat)
+        poses, on, low = solve(src, size, loop, speed, seat, o.get("ear", False), o.get("upright", False))
         n = len(poses)
         note += f" hips lowered up to {low * 100:.1f} cm" if low > 0.002 else ""
         contacts = []

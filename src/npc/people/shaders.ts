@@ -4,7 +4,7 @@ import type { PeopleMeta } from './data';
  * The crowd's GLSL.
  *
  * POSE: a pass over a small float target, one row per person. Columns 0 .. 2 BONES - 1 hold every bone's rotation (even)
- * and head position (odd) in the person's own space: the fragment walks the bone's chain, mixing the playing clip with
+ * and the place of its rest-pose origin (odd) in the person's own space: the fragment walks the bone's chain, mixing the playing clip with
  * the one before it, an overlay for the arms and head, and the person's proportions, posture and gaze. Three more
  * columns carry what the drawing needs besides: ROOT (position, heading), FADE (level of detail, flags), FACE (blink,
  * speech, gaze).
@@ -23,7 +23,14 @@ export const STATE_W = 8;
 export const LOOK_W = 28;
 const VERTEX_TEX_W = 1024; // src/npc/people/data.ts
 
-const vec = (v: number[]) => `vec3(${v.map((x) => x.toFixed(5)).join(',')})`;
+/** uniforms of the pose pass that hold the skeleton */
+export function poseBones(m: PeopleMeta) {
+  const { head, parent } = m.bones;
+  return {
+    uParent: { value: parent }, uHead: { value: head.flat() },
+    uOff: { value: head.flatMap((h, i) => (parent[i] < 0 ? h : h.map((x, k) => x - head[parent[i]][k]))) },
+  };
+}
 
 const QUAT = /* glsl */ `
 vec4 qmul( vec4 a, vec4 b ) { return vec4( a.w * b.xyz + b.w * a.xyz + cross( a.xyz, b.xyz ), a.w * b.w - dot( a.xyz, b.xyz ) ); }
@@ -37,8 +44,6 @@ void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }
 `;
 
 export function poseFrag(m: PeopleMeta): string {
-  const b = m.bones;
-  const off = (s: typeof b) => s.head.map((h, i) => (s.parent[i] < 0 ? h : h.map((x, k) => x - s.head[s.parent[i]][k])));
   return /* glsl */ `
 precision highp float;
 precision highp int;
@@ -48,8 +53,10 @@ uniform sampler2D tRoot;
 uniform sampler2D tState;
 uniform sampler2D tLook;
 uniform float uT;
-const int PARENT[ ${BONES} ] = int[]( ${b.parent.join(',')} );
-const vec3 OFF[ ${BONES} ] = vec3[]( ${off(b).map(vec).join(',')} );
+// (uniforms: a constant array looked up by a variable index is slow on D3D11)
+uniform int uParent[ ${BONES} ];
+uniform vec3 uOff[ ${BONES} ];
+uniform vec3 uHead[ ${BONES} ];
 ${QUAT}
 int row;
 vec4 S( int i ) { return texelFetch( tState, ivec2( i, row ), 0 ); }
@@ -92,7 +99,7 @@ vec4 local( int n ) {
   return q;
 }
 vec3 offset( int n ) {
-  vec3 o = OFF[ n ];
+  vec3 o = uOff[ n ];
   if ( n == 5 || n == 9 ) o.x += ( n == 5 ? 1.0 : - 1.0 ) * ( - 0.013 * shape.x + 0.016 * shape.y );
   else if ( n == 6 || n == 7 || n == 10 || n == 11 ) o.y *= size.z;
   else if ( n == 14 || n == 15 || n == 18 || n == 19 ) o.y *= size.y;
@@ -129,25 +136,34 @@ void main() {
   int bone = col >> 1;
   vec4 q = local( bone );
   vec3 p = offset( bone );
-  int n = PARENT[ bone ], top = bone;
+  int n = uParent[ bone ], top = bone;
   for ( int i = 0; i < 9; i ++ ) {
     if ( n < 0 ) break;
     vec4 l = local( n );
     p = qrot( l, p ) + offset( n );
     q = qmul( l, q );
     top = n;
-    n = PARENT[ n ];
+    n = uParent[ n ];
   }
   // the root of the chain: the hips (or a prop on its own)
   int which = top >= 21 ? top - 20 : 0;
   vec3 a = posAt( A, which ), c = wB > 0.0 ? posAt( B, which ) : a;
   // standing people keep their soles on the ground whatever the length of their legs; seated ones keep the seat
-  float h = which == 0 ? OFF[ 0 ].y : 0.0, s = size.x;
-  if ( ! A.stand ) a.y = ( h + a.y ) / s - h; else if ( which == 0 ) a.y = 0.085 + ( h + a.y - 0.085 ) * size.y - h;
-  if ( ! B.stand ) c.y = ( h + c.y ) / s - h; else if ( which == 0 ) c.y = 0.085 + ( h + c.y - 0.085 ) * size.y - h;
+  float h = which == 0 ? uOff[ 0 ].y : 0.0, s = size.x;
+  if ( which == 0 ) {
+    float ya = h + a.y, yc = h + c.y; // seated clips change from one rule to the other on the way down
+    a.y = mix( ya / s, 0.085 + ( ya - 0.085 ) * size.y, A.stand ? 1.0 : smoothstep( 0.62, 0.86, ya ) ) - h;
+    c.y = mix( yc / s, 0.085 + ( yc - 0.085 ) * size.y, B.stand ? 1.0 : smoothstep( 0.62, 0.86, yc ) ) - h;
+  } else { if ( ! A.stand ) a.y /= s; if ( ! B.stand ) c.y /= s; }
   p += mix( a, c, wB );
   if ( top == 22 && ( flags & 32 ) != 0 ) { q = qaxis( vec3( 1, 0, 0 ), s7.w ); p = vec3( 0.0, ${m.wheel.toFixed(3)}, - 0.02 ); } // the wheelchair's wheels
-  gl_FragColor = ( col & 1 ) == 0 ? q : vec4( p, 1.0 );
+  if ( ( col & 1 ) == 0 ) { gl_FragColor = q; return; }
+  // the bone's own scale and rest position are taken out here once, not in every vertex
+  vec3 h0 = uHead[ bone ];
+  if ( bone == 5 || bone == 6 || bone == 9 || bone == 10 ) h0.y *= size.z;
+  else if ( bone == 13 || bone == 14 || bone == 17 || bone == 18 ) h0.y *= size.y;
+  else if ( bone == 4 ) h0 *= size.w;
+  gl_FragColor = vec4( p - qrot( q, h0 ), 1.0 );
 }
 `;
 }
@@ -159,7 +175,6 @@ precision highp usampler2D;
 uniform usampler2D tVerts;
 uniform highp sampler2D tPose;
 uniform highp sampler2D tLook;
-const vec3 NHEAD[ ${BONES} ] = vec3[]( ${m.bones.head.map(vec).join(',')} );
 ${QUAT}
 ${shadow ? '' : `
 varying vec3 vNpcRest;
@@ -213,7 +228,7 @@ bool npcVertex( out vec3 world ) {
     if ( w[ i ] < 0.004 ) continue;
     int bo = int( bi[ i ] );
     vec4 q = npcP( bo * 2, row );
-    vec3 v = p - NHEAD[ bo ];
+    vec3 v = p;
     if ( bo == 5 || bo == 6 || bo == 9 || bo == 10 ) v.y *= size.z;
     else if ( bo == 13 || bo == 14 || bo == 17 || bo == 18 ) v.y *= size.y;
     else if ( bo == 4 ) v *= size.w;
@@ -322,13 +337,14 @@ void npcPaint( inout vec4 diffuse ) {
   int id = int( vNpcId.y + 0.5 ), kind = id & 31, slot = id >> 5;
   float w = length( fwidth( p ) ) * 0.6;
   float fine = 1.0 - smoothstep( 0.0015, 0.006, w ); // 1 near, 0 where the weave is under a pixel
-  if ( kind == 1 ) { c = npcFacePaint( c, p, w ); npcRough = 0.56; }
+  if ( kind == 1 ) { if ( w < 0.03 ) c = npcFacePaint( c, p, w ); npcRough = 0.56; }
   else if ( kind == 2 ) npcRough = 0.6;
   else if ( kind == 3 ) {
-    // strands along the fall of the hair
+    if ( w < 0.012 ) { // strands along the fall of the hair
     float a = atan( p.x, p.z - 0.01 );
     float s = npcNoise( vec2( a * 34.0 + p.x * 60.0, p.y * 9.0 ) ) * 0.6 + npcNoise( vec2( a * 90.0 + p.x * 160.0, p.y * 16.0 ) ) * 0.4;
     c *= mix( 1.0, 0.62 + 0.76 * s, 0.55 + 0.45 * fine );
+    }
     npcRough = 0.52;
   } else if ( kind == 4 ) { npcRough = 0.35; npcMetal = 0.55; }
   else if ( kind == 6 ) npcRough = 0.08;
@@ -355,7 +371,7 @@ void npcPaint( inout vec4 diffuse ) {
     c = mix( c, c * 1.45 + 0.012, 0.40 * wear );
     c *= 1.0 + 0.16 * fine * ( npcHash( floor( vec2( p.x + p.z + p.y, p.y ) * 700.0 ) ) - 0.5 );
   } else if ( kind == 9 ) c *= 1.0 + fine * 0.12 * sin( atan( p.x, p.z ) * 240.0 ) * ( 0.5 + 0.5 * sin( p.y * 1300.0 ) );
-  if ( kind == 0 || ( kind >= 8 && kind <= 10 ) ) {
+  if ( w < 0.02 && ( kind == 0 || ( kind >= 8 && kind <= 10 ) ) ) {
     // folds: faint broad light and dark, stronger at the elbows of sleeves and the knees and ankles of trousers
     float e = ( p.y - 1.13 ) / 0.07, n = ( p.y - 0.50 ) / 0.07, f = ( p.y - 0.14 ) / 0.05;
     float bend = slot == 5 && kind != 3 ? exp( - n * n ) + 0.5 * exp( - f * f ) : smoothstep( 0.185, 0.205, abs( p.x ) ) * exp( - e * e );

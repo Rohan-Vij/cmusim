@@ -79,6 +79,9 @@ ORDER = []
 META = {}
 
 
+GN = ns["BONE_NAMES"]
+
+
 def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", lods=(0, 1)):
     """Build a part. kinds: slot -> kind overrides; ratio: triangles kept at level 1."""
     ns["PARTS"] = [name]
@@ -93,6 +96,16 @@ def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", l
         ring = [me.vertices[i].co.z for e in me.edges if pole.index in e.vertices for i in e.vertices if i != pole.index]
         if ring:
             pole.co.z = min(pole.co.z, sum(ring) / len(ring) + 0.004)
+        # a little off the scalp, so no skin shows through where the triangles are long
+        for v, n in [(v, v.normal.copy()) for v in me.vertices]:
+            v.co += n * 0.003
+    # the shoulder's cap lies lower and closer than the student's puffed one: arms from motion capture hang straighter
+    for v in me.vertices:
+        arm = sum(g.weight for g in v.groups if GN[g.group].startswith("upper_arm"))
+        if arm > 0.05 and v.co.z > 1.33:
+            k = min(1.0, arm / 0.6)
+            v.co.z -= 0.50 * k * max(0.0, v.co.z - 1.372)
+            v.co.x -= math.copysign(0.22 * k * max(0.0, abs(v.co.x) - 0.185) * smooth(1.33, 1.38, v.co.z), v.co.x)
     META[name] = dict(kind=KIND[kind], kinds={SLOTS[s]: KIND[v] for s, v in (kinds or {}).items()}, ratio=ratio, ao=ao, lods=lods)
     PARTS[name] = me
     ORDER.append(name)
@@ -592,6 +605,9 @@ def straps(col, x=0.095, grow=0.016, w=0.017):
         for z, xx in ((1.05, x + 0.045), (1.12, x + 0.020), (1.22, x), (1.32, x - 0.004), (1.40, x - 0.012)):
             pts.append((sx * xx, front_of(TORSO, xx, z, grow), z))
             ws.append(torso_w(z))
+        # from the chest round the side to the foot of the pack
+        pts = [(sx * 0.128, 0.125, 0.995), (sx * 0.168, 0.060, 1.010), (sx * 0.172, -0.020, 1.028)] + pts
+        ws = [W(chest=0.5, spine=0.5), torso_w(1.02), torso_w(1.03)] + ws
         pts += [(sx * (x - 0.012), -0.020, 1.462), (sx * (x - 0.008), 0.055, 1.460), (sx * (x - 0.004), 0.118, 1.405)]
         ws += [W(chest=1)] * 3
         B.tube(pts, [(w, 0.0045)] * len(pts), 6, col, ws, ref=(0, 1, 0.35))
@@ -663,8 +679,8 @@ def umbrella():
         for a, b in zip(rows, rows[1:]):
             for k in range(n):
                 k2 = (k + 1) % n
-                q = [a[k], a[k2], b[k2], b[k]]
-                B.face(q if side else q[::-1])
+                for q in ((a[k], a[k2], b[k2]), (a[k], b[k2], b[k])):  # (both sides split alike, or one pokes through)
+                    B.face(q if side else q[::-1])
     B.tube([(x, -0.845, z), (x, -0.900, z)], [0.007, 0.003], 5, METAL, HL, ref=(1, 0, 0))
 
 
@@ -976,7 +992,6 @@ def decimated(me, ratio):
 
 
 VERTS, INDEX, TABLE = [], [], {}
-GN = ns["BONE_NAMES"]
 
 
 def emit(name, lod, me, source=None):
@@ -1008,7 +1023,14 @@ def emit(name, lod, me, source=None):
                     ws = {GN[g.group]: g.weight for g in dl[si].groups if g.weight > 1e-3}
                     top3 = sorted(ws.items(), key=lambda kv: -kv[1])[:3]
                     tot = sum(w for _, w in top3)
-                    cache[si] = {b: w / tot for b, w in top3}
+                    ws = {b: w / tot for b, w in top3}
+                    # the cap of the shoulder follows the chest in part, or hanging arms lift it into a puff
+                    for arm in [b for b in ws if b.startswith("upper_arm")]:
+                        k = 0.55 * smooth(1.35, 1.42, dl[si].co.z) * ws[arm]
+                        if k > 0 and (len(ws) < 3 or "chest" in ws):
+                            ws[arm] -= k
+                            ws["chest"] = ws.get("chest", 0) + k
+                    cache[si] = ws
                 ws = cache[si]
                 sl = int(round(slot[si].value))
                 kind = meta["kinds"].get(sl, meta["kind"])

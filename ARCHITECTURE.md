@@ -788,8 +788,10 @@ NPCs (docs/NPC.md)
   Draws have no vertex attributes: each index is `vertex | person row << 16`, so one draw mixes any clothes and props. The CPU
   writes roots each frame, clip tracks only when something changes, a person's triangles only when their level or props change.
   `src/npc/people/shaders.ts`: its GLSL (pose, vertex, paint). `src/npc/people/look.ts`: seed + weather + activity → body, face,
-  clothes, props and manner (pure). `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin` (parts and clips, built by
-  `blender/npc_people/build_people.py` and `blender/npc_people/clips.py`, packed by `blender/npc_people/pack_people.mjs`).
+  clothes, props and manner (pure). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
+  `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin`: parts by `blender/npc_people/build_people.py`, clips
+  retargeted from Microsoft Rocketbox by `blender/npc_people/retarget.py` on the skeleton of `blender/npc_people/clips.py`, own clips or
+  bodies from a .blend by `blender/npc_people/library.py` (its docstring is the how-to), packed by `blender/npc_people/pack_people.mjs`.
   `src/npc/people/harness.ts` and `scripts/npc-people/studio.html` (`scripts/npc-people/studio.ts`): development only, crowds without the
   simulation. Tests: `src/npc/people/tests/people.test.mjs`.
 - `src/npc/people/index.ts`: `makePeople`, the people part (simulation + renderer), the weather and clock it runs on, door weights.
