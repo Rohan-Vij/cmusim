@@ -781,6 +781,9 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
   avatar types. Installed by `src/main.ts` under `?cinematic` (it removes the local avatar; `cmusim.frameHooks` ticks
   the play layer inside the cinematic's own loop).
 
+NPCs (docs/NPC.md)
+- `src/npc/types.ts`: the contracts between the NPC parts (navigation data, signals, people state, the part interface).
+
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.
   `src/perf/stats.ts`: frame stats and the GPU timer. `src/perf/overlay.ts`: the `?perf` box.
@@ -1086,6 +1089,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   `scripts/bridge-joins.browser.mjs --port <p>` checks the same joins in the app against the whole ColliderSet (hero
   landings and facades), then walks the player and drives a buggy across every bridge with scripted input and logs
   step-ups, falls, stops, airborne frames and jumps (render-locked).
+- `scripts/gpu-bench.mjs`: real-GPU cpu / gpu ms per place, per pass and layer (`--ab`) and along a flight (`--fly`), in a
+  headless Chromium on the hardware GPU with serialized frames (takes the exclusive GPU lock itself). Use it for every before / after.
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).
