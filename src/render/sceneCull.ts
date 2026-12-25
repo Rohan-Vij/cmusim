@@ -188,7 +188,6 @@ export class SceneCull {
     hold.visible = false;
     hold.updateMatrix();
     hold.matrixAutoUpdate = false;
-    hold.userData.dynamic = true; // (not a static root)
     for (const b of this.batches) hold.add(b.stand);
     this.scene.add(hold);
     performance.measure('cm:draw-batches', { start: t0 });
