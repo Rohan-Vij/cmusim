@@ -4,6 +4,7 @@ from collections import defaultdict
 
 import numpy as np
 import shapely
+import shapely.ops
 from shapely.geometry import LineString, Point
 
 from npc_lanes import CLIP, min_radius, resample

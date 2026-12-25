@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -86,12 +87,18 @@ def main():
     W.classify()
     spots = npc_spots.build(W, osm, data, parts, lanes, terrain, net)
     W.g.compact()
+    for k, e in list(W.g.edges.items()):         # straightened over a wall's corner, or a door behind a thin wall
+        if e["kind"] != "crosswalk" and e.get("z") is None:
+            P, _ = npc_lanes.resample(e["P"], 0.25)
+            if W.look(W.solid, P[:, 0], P[:, 1]).any():
+                print(f"  dropped a path through a wall at {P[len(P) // 2].round()}")
+                del W.g.edges[k]
     m, ids = W.g.finish()
     spots = [{**s, "node": m[s["node"]]} for s in spots if s["node"] in m]
     print(f"walks: {len(W.g.nodes)} nodes, {len(W.g.edges)} edges, {len(spots)} spots ({time.time() - t0:.0f} s)")
     cws = [(ids[k], LineString(W.g.edges[ids[k]]["P"]), W.g.edges[ids[k]]["width"]) for k in W.cw]
     lane_cw = npc_lanes.finish(net, lanes, turns, junctions, cws)
-    nav = output(W, lanes, turns, junctions, spots, lane_cw)
+    nav = prune(output(W, lanes, turns, junctions, spots, lane_cw))
     out = OUT / "npc_nav.json"
     out.write_text(json.dumps(nav, separators=(",", ":")), encoding="utf-8")
     print(f"npc_nav.json {out.stat().st_size / 1024:.0f} KB ({time.time() - t0:.0f} s)")
@@ -107,6 +114,44 @@ def main():
                 except ValueError:
                     break
             npc_plan.draw(a[k + 1], nav, *nums)
+
+
+def prune(nav):
+    """Without the turns no car could make (another way exists), then without lanes nothing leads into or out of; ids stay
+    the indices."""
+    lanes, turns = {l["id"]: l for l in nav["lanes"]}, {t["id"]: t for t in nav["turns"]}
+    count = lambda end: Counter(t[end] for t in turns.values() if not t.get("bus"))
+    for t in sorted(turns.values(), key=lambda t: npc_lanes.min_radius(t["path"])):
+        if npc_lanes.min_radius(t["path"]) < 2.3 and count("from")[t["from"]] > 1 and count("to")[t["to"]] > 1:
+            del turns[t["id"]]
+    while True:
+        o, i = {t["from"] for t in turns.values()}, {t["to"] for t in turns.values()}
+        gone = [k for k, l in lanes.items() if (k not in i and not l["edgeIn"]) or (k not in o and not l["edgeOut"])]
+        if not gone:
+            break
+        for k in gone:
+            print(f"  lane without a way in or out: {lanes[k]['road']} at {lanes[k]['path'][0]}")
+            del lanes[k]
+        turns = {k: t for k, t in turns.items() if t["from"] in lanes and t["to"] in lanes}
+    L, T = {k: i for i, k in enumerate(lanes)}, {k: i for i, k in enumerate(turns)}
+    keep = lambda m, ids: [m[k] for k in ids if k in m]
+    for l in lanes.values():
+        l["id"] = L[l["id"]]
+    for t in turns.values():
+        t.update(id=T[t["id"]], **{"from": L[t["from"]], "to": L[t["to"]]}, conflicts=keep(T, t["conflicts"]), yieldTo=keep(T, t["yieldTo"]))
+    for j in nav["junctions"]:
+        j["phases"] = [keep(L, p) for p in j["phases"]]
+        for k in ("stop", "yield"):
+            if k in j:
+                j[k] = keep(L, j[k])
+    for e in nav["edges"]:
+        for k, m in (("turns", T), ("lanes", L)):
+            if k in e:
+                e[k] = keep(m, e[k])
+                if not e[k]:
+                    del e[k]
+    nav["lanes"], nav["turns"] = list(lanes.values()), list(turns.values())
+    return nav
 
 
 def output(W, lanes, turns, junctions, spots, lane_cw):
