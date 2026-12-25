@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { nyWallClock } from '../../atmosphere/astro';
 import { env } from '../../env';
-import type { Body, MakePart, NavData, NpcContext, NpcPart, PeopleState } from '../types';
+import type { Activity, Body, MakePart, NavData, NpcContext, NpcPart, PeopleState } from '../types';
 import type { PeopleEnv } from './demand';
 import { WalkGraph } from './graph';
 import { ObstacleMask, type ObstacleSource } from './mask';
@@ -20,7 +20,7 @@ interface Renderer {
   stats(): Record<string, number>;
   dispose(): void;
 }
-type RendererModule = { PeopleRenderer?: { create(o: { state: PeopleState; camera: THREE.PerspectiveCamera }): Promise<Renderer> } };
+type RendererModule = { /** what it has clips for; absent: everything */ SUPPORTED_ACTIVITIES?: readonly Activity[]; PeopleRenderer?: { create(o: { state: PeopleState; camera: THREE.PerspectiveCamera }): Promise<Renderer> } };
 const renderers = import.meta.glob<RendererModule>('./render.ts');
 
 /** most people at once: density 1 fills it on a busy noon */
@@ -93,7 +93,9 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   await idle();
   await sliced(graph.prepare());
   await idle();
+  const art = await renderers['./render.ts']?.();
   const sim = new PeopleSim({
+    activities: art?.SUPPORTED_ACTIVITIES,
     graph,
     nav: ctx.nav, signals: ctx.signals, ground: (x, y, n) => ctx.ground(x, y, n), time: () => ctx.time(), players,
     carsNear: (x, y, r, out) => ctx.carsNear(x, y, r, out), mask, capacity: CAPACITY, landmarks: LANDMARKS, seed: 1 + (Math.floor(ctx.time() / 3600) % 9973),
@@ -101,8 +103,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   sim.setDoorWeights(doorWeights(ctx.nav, src?.buildings));
   readEnv(sim.env, true);
 
-  const load = renderers['./render.ts'];
-  const renderer = (load && (await (await load()).PeopleRenderer?.create({ state: sim.state, camera: cam }))) || null;
+  const renderer = (await art?.PeopleRenderer?.create({ state: sim.state, camera: cam })) ?? null;
   const group = renderer?.group ?? new THREE.Group();
   group.name ||= 'npc-people';
   group.userData.dynamic = true;

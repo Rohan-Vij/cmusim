@@ -1,4 +1,4 @@
-import type { Body, NavData, NavSpot, PeopleState, Signals } from '../types';
+import { ACTIVITIES, type Activity, type Body, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
 import { airTemp, classWave, defaultEnv, dogs, joggers, lateness, outdoors, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
 import { hash01, KIND, SPOT, WalkGraph } from './graph';
 import type { ObstacleMask } from './mask';
@@ -28,6 +28,8 @@ export interface SimOptions {
   mask?: ObstacleMask | null;
   /** built beforehand (it takes some ms) */
   graph?: WalkGraph;
+  /** what the renderer has clips for; default: everything ('lie' needs 'sitGround' too: both happen on lawns). The rest is never planned nor written (see `INSTEAD`) */
+  activities?: readonly Activity[];
   capacity?: number;
   seed?: number;
   /** what visitors take pictures of (local x, y) */
@@ -63,12 +65,23 @@ const FAREND = 1 << 30;
 
 const wrap = (a: number) => (a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+/** what somebody does whose activity has no clip: the first supported one down the chain; walk and stand always are */
+const INSTEAD: Record<number, number> = {
+  [ACT.jog]: ACT.walk, [ACT.talk]: ACT.stand, [ACT.phone]: ACT.stand, [ACT.sit]: ACT.stand, [ACT.sitLaptop]: ACT.sit, [ACT.eat]: ACT.sit,
+  [ACT.lie]: ACT.sitGround, [ACT.sitGround]: ACT.stand, [ACT.wave]: ACT.stand, [ACT.photo]: ACT.phone, [ACT.throw]: ACT.stand, [ACT.catch]: ACT.stand,
+  [ACT.umbrella]: ACT.walk, [ACT.dogwalk]: ACT.walk,
+};
 const SEATED = (a: number) => a === ACT.sit || a === ACT.sitLaptop || a === ACT.eat;
 
 type Column = Float32Array | Int32Array | Uint32Array | Uint8Array | Int16Array;
 
 export class PeopleSim {
   readonly state: PeopleState;
+  /** per activity: is there a clip, and what to do instead (itself when there is) */
+  private readonly can: boolean[];
+  private readonly as: number[];
+  /** can people play frisbee? */
+  private readonly disc: boolean;
   readonly graph: WalkGraph;
   /** set by the owner before update() */
   env: PeopleEnv = defaultEnv();
@@ -172,6 +185,10 @@ export class PeopleSim {
       count: 0, capacity: C, x: this.px, y: this.outY, z: new Float32Array(C), heading: this.h, speed: this.spd, activity: this.act, since: this.since,
       look: this.look, uid: this.uid, gaze: this.gaze, seat: this.seatH,
     };
+    const known = new Set(o.activities ?? ACTIVITIES);
+    this.can = ACTIVITIES.map((a, k) => k === ACT.walk || k === ACT.stand || known.has(a));
+    this.as = ACTIVITIES.map((_, k) => { while (!this.can[k]) k = INSTEAD[k]; return k; });
+    this.disc = this.can[ACT.throw] && this.can[ACT.catch];
     const m = o.mask ?? null;
     this.graph = o.graph ?? new WalkGraph(o.nav, m ? (x, y) => m.blocked(x, y) : null);
     this.lit = new Uint8Array(o.nav.edges.length); // crosswalks with a walk light
@@ -190,6 +207,8 @@ export class PeopleSim {
       this.spKind[k] = SPOT[p.kind]; this.spX[k] = p.at[0]; this.spY[k] = p.at[1]; this.spH[k] = p.heading; this.spNode[k] = p.node;
       this.spCap[k] = clamp(Math.round(p.capacity || 1), 1, 30); this.spW[k] = 1;
       if (this.graph.comp[p.node] !== this.graph.main) { this.spPath[k] = 3; return; }
+      // places nobody has the clips for
+      if (p.kind === 'court' ? !this.disc : !this.can[ACT.sit] && (p.kind === 'bench' || (p.kind === 'cafe' && !this.can[ACT.eat]) || (p.kind === 'busstop' && (p.z ?? 0) > 0.2))) { this.spPath[k] = 3; return; }
       if (p.kind === 'court' && p.ref) {
         // the two ends of a tennis court face each other: nobody here has a racket, leave them empty
         const m = nets.get(p.ref);
@@ -359,11 +378,11 @@ export class PeopleSim {
     }
   }
 
-  private set(i: number, a: number) { if (this.act[i] !== a) { this.act[i] = a; this.since[i] = 0; } }
+  private set(i: number, a: number) { a = this.as[a]; if (this.act[i] !== a) { this.act[i] = a; this.since[i] = 0; } }
   private standCode(i: number) { return this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.stand; }
   private standAct(i: number) { this.set(i, this.standCode(i)); }
   private walkAct(i: number) {
-    this.set(i, this.role[i] === ROLE.jogger || (this.flags[i] & LATE && this.spd[i] > (this.act[i] === ACT.jog ? 1.6 : 2.2)) ? ACT.jog : this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.walk);
+    this.set(i, this.role[i] === ROLE.jogger || (this.flags[i] & LATE && this.spd[i] > (this.act[i] === ACT.jog ? 1.6 : 2.2)) ? this.as[ACT.jog] : this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.walk);
   }
 
   /** sets the turn rate (applied every frame) toward `err`: at most `max` rad/s, easing in and out */
@@ -713,6 +732,7 @@ export class PeopleSim {
       if (!(this.flags[i] & WAVED) && d2 < 42 && d2 > 4 && v < 3.2 && Math.abs(a) < 0.9) {
         this.flags[i] |= WAVED;
         const solo = this.gsize[i] < 2, chance = hash01(this.look[i] ^ (this.uid[i] * 31));
+        if (!this.can[ACT.wave]) continue;
         if (chance < 0.1 && solo && m === MODE.route && this.role[i] !== ROLE.jogger && !(this.flags[i] & (LATE | UMB)) && this.canStop(i)) {
           this.pause(i, ACT.wave, 2.3, Math.atan2(dx, dy), 0); this.count.waves++;
         } else if (chance < 0.16 && m === MODE.act && this.act[i] === ACT.stand) { this.set(i, ACT.wave); this.faceH[i] = Math.atan2(dx, dy); this.phase[i] = 2.3; this.count.waves++; }
@@ -759,7 +779,7 @@ export class PeopleSim {
   }
   /** stop on the way: `ahead` m further at the right edge, then `a` for `T` seconds facing `face` */
   private pause(i: number, a: number, T: number, face: number, ahead: number) {
-    this.seatA[i] = a; this.doT[i] = T; this.faceH[i] = wrap(face); this.after[i] = AFTER.side;
+    this.seatA[i] = this.as[a]; this.doT[i] = T; this.faceH[i] = wrap(face); this.after[i] = AFTER.side;
     if (ahead <= 0) { this.mode[i] = MODE.act; this.act[i] = this.standCode(i); this.since[i] = 0; return; }
     const g = this.graph, code = this.route[i * R + this.rPos[i]], s = this.s[i] + ahead;
     g.corridor(code, s);
@@ -921,8 +941,16 @@ export class PeopleSim {
     if (T === WANT.stand && !this.friend[i] && a === ACT.stand && this.since[i] > 2.5) this.set(i, ACT.phone);
     if (T === WANT.bus && !this.sitting(i)) {
       if (a !== ACT.wave && a !== ACT.phone && this.since[i] > 6 && !(this.flags[i] & UMB) && hash01(this.look[i] ^ 0x99) < 0.45) this.set(i, ACT.phone);
-    } else if (T === WANT.photo && a === ACT.photo && this.since[i] > 7) this.standAct(i);
+    } else if (T === WANT.photo && a === this.as[ACT.photo] && this.since[i] > 7) this.standAct(i);
     else if (T === WANT.photo && a === ACT.stand && this.since[i] > 4) this.set(i, ACT.photo);
+    if (this.since[i] > 20 && this.onFoot(this.spot[i])) { // the others have left the lawn: no reason to stand there alone
+      const f = this.slotFor(this.friend[i]);
+      if (f < 0 || this.mode[f] !== MODE.act || this.spot[f] !== this.spot[i]) {
+        let j = 0;
+        while (j < this.n && (j === i || this.spot[j] !== this.spot[i] || this.mode[j] !== MODE.act)) j++;
+        if (j < this.n) this.friend[i] = this.uid[j]; else this.doT[i] = Math.min(this.doT[i], 3);
+      }
+    }
     if (T === WANT.bus) { this.boarding(i, dt); if (this.mode[i] !== MODE.act) return; }
     if (this.friend[i] && T !== WANT.court && !this.sitting(i) && T !== WANT.bus && !(T === WANT.lawn && this.spStyle[this.spot[i]] === 2)) this.chat(i, dt);
     if (this.doT[i] <= 0) {
@@ -931,6 +959,9 @@ export class PeopleSim {
       this.flags[i] |= NEEDS;
     }
   }
+
+  /** a lawn where people stand together, as there is no clip for sitting on the grass */
+  private onFoot(p: number) { return p >= 0 && !this.can[ACT.sitGround] && this.spKind[p] === SPOT.lawn && this.spStyle[p] !== 2; }
 
   /** talking and listening in turn */
   private chat(i: number, dt: number) {
@@ -999,7 +1030,7 @@ export class PeopleSim {
         const q = h + k * (n > 3 ? 2.4 : TAU / 3), r = n > 3 ? 2.1 * Math.sqrt(k + 0.2) : 1.05;
         x += Math.sin(q) * r; y += Math.cos(q) * r; face = h + (hash01(p * 13 + k) - 0.5) * 1.6;
       }
-      a = ACT.sitGround;
+      a = this.as[ACT.sitGround];
     }
     this.qx = x; this.qy = y; this.qh = wrap(face); this.qa = a; this.qz = z;
   }
@@ -1042,10 +1073,10 @@ export class PeopleSim {
     if (K === SPOT.bench && this.task[i] === WANT.laptop) a = ACT.sitLaptop;
     if (K === SPOT.lawn && a === ACT.sitGround) {
       const u = hash01(this.look[i] ^ 0x1234);
-      if (this.spStyle[p] === 0) a = sunbathing(e) && u < 0.5 ? ACT.lie : ACT.sitGround;
+      if (this.spStyle[p] === 0 && this.can[ACT.lie]) a = sunbathing(e) && u < 0.5 ? ACT.lie : ACT.sitGround;
     }
     if (a === ACT.stand) a = this.standCode(i);
-    this.sx[i] = this.qx; this.sy[i] = this.qy; this.faceH[i] = this.qh; this.seatA[i] = a; this.seatZ[i] = this.qz;
+    this.sx[i] = this.qx; this.sy[i] = this.qy; this.faceH[i] = this.qh; this.seatA[i] = this.as[a]; this.seatZ[i] = this.qz;
     // where to stand before sitting down: in front of a bench, behind a chair at a table
     let fx = this.qx, fy = this.qy;
     if (K === SPOT.bench || (K === SPOT.busstop && this.qz > 0)) { fx += Math.sin(this.qh) * SIT_FRONT; fy += Math.cos(this.qh) * SIT_FRONT; }
@@ -1102,6 +1133,7 @@ export class PeopleSim {
 
   private stay(t: number): number {
     const u = this.rnd();
+    if (t === WANT.lawn && !this.can[ACT.sitGround]) return 200 + 600 * u;
     return t === WANT.bench ? 60 + 240 * u : t === WANT.laptop ? 240 + 900 * u : t === WANT.cafe ? 180 + 600 * u : t === WANT.lawn ? 240 + 900 * u
       : t === WANT.photo ? 14 + 30 * u : t === WANT.stand ? 40 + 150 * u : t === WANT.bus ? 300 + 500 * u : t === WANT.court ? 180 + 400 * u : 20;
   }
@@ -1119,7 +1151,7 @@ export class PeopleSim {
         if (B.n < MAXBALL) { const k = B.n++; B.a[k] = this.uid[i]; B.b[k] = this.uid[j]; B.phase[k] = 0; B.t[k] = 1 + this.rnd(); }
         return;
       }
-      if (K === SPOT.stand ? this.task[i] === WANT.stand : this.lead[j] && this.lead[j] === this.lead[i]) { this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i]; return; }
+      if (K === SPOT.stand ? this.task[i] === WANT.stand : this.onFoot(p) ? this.spot[j] === p : this.lead[j] && this.lead[j] === this.lead[i]) { this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i]; return; }
     }
   }
 
@@ -1214,7 +1246,7 @@ export class PeopleSim {
     if (!keep) this.s[i] = 0;
     this.measure(i);
     this.dest[i] = to;
-    if (lateness(this.env) && this.task[i] === WANT.door && this.role[i] === ROLE.student && this.gsize[i] < 2 && this.rnd() < 0.3) this.flags[i] |= LATE;
+    if (this.can[ACT.jog] && lateness(this.env) && this.task[i] === WANT.door && this.role[i] === ROLE.student && this.gsize[i] < 2 && this.rnd() < 0.3) this.flags[i] |= LATE;
     if (resting) this.doT[i] = -1000;
     if (l === i) this.shareRoute(i, keep, add);
     if (this.rLen[i] === 0 && !resting && this.goal[i] >= 0) this.approach(i, 1); // already there
@@ -1258,7 +1290,7 @@ export class PeopleSim {
   private choose(i: number, from: number) {
     const r = this.role[i], w = this.want, resting = this.spot[i] >= 0;
     let t: number = WANT.door;
-    if (r === ROLE.jogger || r === ROLE.dog) {
+    if (r === ROLE.jogger || r === ROLE.dog || this.loops[i] > 0) {
       // a loop: a few far corners, then home
       if (this.loops[i]-- > 0) {
         const g = this.graph;
@@ -1272,6 +1304,7 @@ export class PeopleSim {
         if (best >= 0) { this.freeGoal(i); this.goalNode[i] = best; this.task[i] = WANT.door; return; }
       }
       t = this.rnd() < 0.5 ? WANT.edge : WANT.door;
+      this.loops[i] = 0;
     } else if (!resting && this.gsize[i] > 1) {
       const pair = this.gsize[i] === 2;
       let u = this.rnd() * (w[WANT.lawn] * 2.5 + w[WANT.cafe] * 1.2 + w[WANT.bench] + w[WANT.stand] * 2 + (pair ? w[WANT.court] * 1.5 : 0) + w[WANT.door] * 1.3);
@@ -1284,6 +1317,7 @@ export class PeopleSim {
       for (let k = 0; k < WANTS; k++) { if (k === WANT.court) continue; u -= w[k] * (k === WANT.photo ? visit : 1); if (u <= 0) { t = k; break; } }
     } else t = this.rnd() < 0.2 ? WANT.edge : this.rnd() < 0.12 ? WANT.bus : WANT.door;
     if (this.env.storm && t !== WANT.edge) t = WANT.door;
+    if (t === WANT.lawn && !this.can[ACT.sitGround] && this.gsize[i] < 2) { this.stroll(i); this.choose(i, from); return; } // nobody stands on a lawn alone
     let p = this.pick(t, i, from);
     if (p < 0 && t !== WANT.door) p = this.pick((t = WANT.door), i, from);
     if (p < 0) p = this.pick((t = WANT.edge), i, from);
@@ -1300,11 +1334,17 @@ export class PeopleSim {
     this.goal[i] = p; this.goalNode[i] = this.spNode[p];
   }
 
+  /** a walk for its own sake: a few corners nearby at an easy pace, then on */
+  private stroll(i: number) {
+    this.loops[i] = 1 + ((hash01(this.look[i] ^ 0x66) * 3) | 0);
+    this.base[i] = 1 + 0.2 * hash01(this.look[i] ^ 0x33);
+  }
+
   /** how the people on a lawn arrange themselves this time: 0 on their own, 1 in a circle, 2 frisbee */
   private style(p: number, group: number) {
     const slot = Math.floor(this.clock / 1200);
-    this.spStyle[p] = group >= 2 ? 1 : 0;
-    const disc = this.want[WANT.court] > 0.05 && (group === 2 ? this.rnd() < 0.6 : group === 0 && hash01((p * 71 + slot) | 0) < 0.22 * Math.min(1, this.want[WANT.court]));
+    this.spStyle[p] = group >= 2 || !this.can[ACT.sitGround] ? 1 : 0;
+    const disc = this.disc && this.want[WANT.court] > 0.05 && (group === 2 ? this.rnd() < 0.6 : group === 0 && hash01((p * 71 + slot) | 0) < 0.22 * Math.min(1, this.want[WANT.court]));
     if (disc && this.partnerLawn(p) >= 0 && !this.spOcc[this.spMate[p]]) { this.spStyle[p] = 2; this.spOcc[this.spMate[p]] = FAREND; }
     else if (group === 0 && this.spCap[p] >= 3 && hash01((p * 37 + slot) | 0) < 0.45) this.spStyle[p] = 1;
   }
@@ -1390,7 +1430,7 @@ export class PeopleSim {
     this.camX = x; this.camY = y;
     this.flew = jump > 100;
     this.camV += ((dt > 0 && !this.flew ? jump / dt : 0) - this.camV) * Math.min(1, dt * 3);
-    wants(this.env, this.want);
+    wants(this.env, this.want); this.adapt(this.want);
   }
 
   private population(dt: number) {
@@ -1465,6 +1505,15 @@ export class PeopleSim {
   }
   private hidden(x: number, y: number) { return this.flew || Math.hypot(x - this.camX, y - this.camY) > this.show; }
 
+  /** without a clip the wish goes to what is closest; who cannot sit on the grass stands around, takes a bench or strolls */
+  private adapt(w: Float32Array) {
+    const c = this.can;
+    if (!c[ACT.sitLaptop]) { w[WANT.bench] += 0.6 * w[WANT.laptop]; w[WANT.laptop] = 0; }
+    if (!c[ACT.sit]) { w[WANT.stand] += 0.5 * w[WANT.bench]; w[WANT.bench] = w[WANT.laptop] = 0; if (!c[ACT.eat]) w[WANT.cafe] = 0; }
+    if (!c[ACT.sitGround]) { w[WANT.stand] += 0.5 * w[WANT.lawn]; if (c[ACT.sit]) w[WANT.bench] += 0.5 * w[WANT.lawn]; w[WANT.lawn] *= 0.9; }
+    if (!this.disc) w[WANT.court] = 0;
+  }
+
   /** puts people into a cell that just came into reach, in the middle of what they do */
   private fill(c: number) {
     const L = this.cellSpots[c], e = this.env, w = this.want, slot = Math.floor(this.clock / 900), busy = Math.min(1, outdoors(e)) * Math.min(1.3, this.density);
@@ -1505,11 +1554,12 @@ export class PeopleSim {
     this.px[i] = x; this.py[i] = y; this.h[i] = wrap(heading); this.gy[i] = this.floor(x, y, level); this.outY[i] = this.gy[i]; this.state.z[i] = -y;
     this.goal[i] = this.goalNode[i] = this.gSeat[i] = this.spot[i] = -1; this.last[i] = this.now; this.gsize[i] = 1;
     this.pref[i] = 0.12 + 0.7 * hash01(look ^ 0x11); this.evT[i] = 6 + 50 * this.rnd();
-    const u = this.rnd(), j = joggers(e), d = dogs(e);
-    const r = (this.role[i] = u < j ? ROLE.jogger : u < j + d ? ROLE.dog : u < j + d + 0.09 ? ROLE.visitor : u < j + d + 0.27 ? ROLE.staff : ROLE.student);
+    const u = this.rnd(), j = this.can[ACT.jog] ? joggers(e) : 0, d = dogs(e), alone = u >= j && u < j + d && !this.can[ACT.dogwalk]; // no dogs: they jog or stroll
+    const r = (this.role[i] = u < j ? ROLE.jogger : u < j + d ? (!alone ? ROLE.dog : this.can[ACT.jog] && hash01(look ^ 0x77) < 0.3 ? ROLE.jogger : ROLE.staff) : u < j + d + 0.09 ? ROLE.visitor : u < j + d + 0.27 ? ROLE.staff : ROLE.student);
     this.base[i] = r === ROLE.jogger ? 2.5 + 0.9 * hash01(look ^ 0x22) : (r === ROLE.dog ? 1.08 : r === ROLE.visitor ? 1.12 : 1.34) + 0.32 * (hash01(look ^ 0x33) - 0.5);
     this.loops[i] = r === ROLE.jogger ? 2 + ((this.rnd() * 3) | 0) : r === ROLE.dog ? 1 + ((this.rnd() * 3) | 0) : 0;
-    if (hash01(look ^ 0x44) < umbrellas(e) && r !== ROLE.jogger && r !== ROLE.dog) this.flags[i] |= UMB;
+    if (alone && r === ROLE.staff) this.stroll(i);
+    if (this.can[ACT.umbrella] && hash01(look ^ 0x44) < umbrellas(e) && r !== ROLE.jogger && r !== ROLE.dog) this.flags[i] |= UMB;
     if (hash01(look ^ 0x55) < 0.62) this.flags[i] |= GLANCE;
     this.after[i] = AFTER.stand;
     this.walkAct(i);
@@ -1523,7 +1573,7 @@ export class PeopleSim {
     if (!this.hidden(this.qx, this.qy) || this.spOcc[p] & (1 << k) || (this.qz === 0 && this.blocked(this.qx, this.qy)) || !this.open(this.qx, this.qy, 0.5)) return false;
     const lv = this.graph.nz[this.spNode[p]], i = this.add(this.qx, this.qy, this.qh, lv);
     if (i < 0) return false;
-    this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff;
+    this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff; this.loops[i] = 0;
     this.base[i] = 1.2 + 0.3 * hash01(this.look[i] ^ 0x33);
     this.spot[i] = p; this.seat[i] = k; this.spOcc[p] |= 1 << k; this.task[i] = t;
     this.pose(i);

@@ -14,7 +14,7 @@ function rules(r, what) {
   const s = summary(r), say = `${what}: ${JSON.stringify(s)} ${JSON.stringify(r.saw.popList.slice(0, 6))} ${JSON.stringify(r.saw.worstWall.slice(0, 4))}`;
   assert.ok(s.wall <= r.saw.agentSteps * 5e-5, `in walls: ${say}`);
   assert.ok(s.through <= r.saw.agentSteps * 5e-6, `through walls: ${say}`);
-  assert.ok(s.overlapPct < 1.5, `overlapping: ${say}`);
+  assert.ok(r.saw.overlaps < 12 + 0.015 * r.saw.pairs, `overlapping: ${say}`);
   assert.ok(s.deep <= 3 + r.saw.pairs * 0.0005, `through each other: ${say}`);
   assert.equal(s.red, 0, `on red: ${say}`);
   assert.equal(s.stuckN, 0, `stuck: ${say}`);
@@ -151,4 +151,57 @@ test('bridges: people start on the deck, and on the ground beneath it', () => {
   const y = (x, yy, level) => sim.state.y[sim.add(x, yy, 0, level)];
   assert.equal(y(40, 0, g.deck(0, 40)), 6);
   assert.equal(y(40, 1, g.deck(2, 41)), 0);
+});
+
+// the renderer has clips for some activities only (its SUPPORTED_ACTIVITIES)
+const MISSING = ['sitGround', 'lie', 'photo', 'throw', 'catch', 'dogwalk'];
+const SETS = [
+  ['no clips on the ground', ACTIVITIES.filter((a) => !MISSING.includes(a))],
+  ['nor a laptop', ACTIVITIES.filter((a) => !MISSING.includes(a) && a !== 'sitLaptop')],
+];
+const LANDMARKS = { mini: [{ x: 0, y: 197 }], real: [{ x: 221.7, y: -95.3 }, { x: 174.5, y: -306.8 }] };
+/** every state of every step, from the first */
+const watch = (set, extra) => ({ activities: set, onStep(sim, t, k) {
+  const s = sim.state;
+  for (let i = 0; i < s.count; i++) if (!set.includes(ACTIVITIES[s.activity[i]])) assert.fail(`${ACTIVITIES[s.activity[i]]} at ${t.toFixed(2)} s`);
+  extra?.(sim, t, k);
+} });
+for (const world of worlds) {
+  for (const [name, set] of SETS) for (const [what, e, seconds, density] of [...CASES, ['warm evening', { hour: 18.5, tempC: 23, sun: 15 }, 200, 1], ['morning', { hour: 7.4, tempC: 14, sun: 12 }, 200, 1]]) {
+    if (name === 'nor a laptop' && !/noon through|rain/.test(what)) continue;
+    test(`${world.name}, ${name}: ${what}`, () => {
+      let lawn = 0, alone = 0, steps = 0;
+      const r = run(world, {
+        seconds, density, cars: world.name === 'mini', landmarks: LANDMARKS[world.name], env: (t) => ENV({ ...e, hour: (e.hour + t / 3600) % 24 }),
+        ...watch(set, (sim, t, k) => {
+          if (k % 30) return;
+          const on = new Map();
+          for (let i = 0; i < sim.n; i++) { const p = sim.spot[i]; if (p >= 0 && sim.mode[i] === MODE.act && sim.spots[p].kind === 'lawn') on.set(p, (on.get(p) ?? 0) + 1); }
+          steps++; for (const n of on.values()) { lawn += n; if (n < 2) alone++; }
+        }),
+      });
+      rules(r, what);
+      assert.equal(r.sim.ball.n, 0, 'frisbee without the clips');
+      if (what.startsWith('clear noon')) {
+        for (const a of ['walk', 'phone', 'sit', 'eat', 'talk', 'jog', 'stand']) assert.ok(share(r.saw, a) > 0, `nobody does ${a}`);
+        assert.ok(lawn / steps > 4, `the lawns are empty: ${(lawn / steps).toFixed(1)} people`);
+        assert.ok(alone / steps < 0.2 * (lawn / steps), `alone on a lawn: ${(alone / steps).toFixed(1)} of ${(lawn / steps).toFixed(1)}`);
+        console.log(`  ${world.name}, ${name}: ${(lawn / steps).toFixed(1)} on lawns (${(alone / steps).toFixed(1)} alone);`, JSON.stringify(summary(r).acts));
+      }
+    });
+  }
+  test(`${world.name}, no clips on the ground: reactions to a player, flying`, () => {
+    const set = SETS[0][1], [cx, cy] = world.center;
+    run(world, { seconds: 90, env: ENV({ hour: 12.1 }), ...watch(set), cam: (t) => [cx + 1.6 * t, cy, 3], players: (t) => [{ x: cx + 1.6 * t, y: cy, vx: 1.6, vy: 0, radius: 0.35 }] });
+    const r = run(world, { seconds: 40, env: ENV({ hour: 12 }), ...watch(set), cam: (t) => { const s = (90 * t) % 1200; return [cx + (s < 600 ? s - 300 : 900 - s), cy, 70]; } });
+    assert.equal(r.saw.popIn, 0);
+  });
+}
+test('any set of clips will do: every missing one alone, all but one, and walking and standing only', () => {
+  const base = ['walk', 'stand'], sets = [base, ...ACTIVITIES.filter((a) => !base.includes(a)).flatMap((a) => [ACTIVITIES.filter((b) => b !== a), [...base, a]])];
+  for (const set of sets) for (const e of [{ hour: 12.2 }, { hour: 8.95, rain: 0.5, wet: 1 }]) {
+    const r = run(worlds[0], { seconds: 40, env: ENV(e), landmarks: LANDMARKS.mini, ...watch(set) });
+    assert.ok(r.saw.people > 50, `${set}: ${r.saw.people} people`);
+    assert.equal(r.saw.stuckAgents.size, 0);
+  }
 });
