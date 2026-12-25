@@ -80,8 +80,8 @@ export function outdoors(e: PeopleEnv): number {
 }
 
 /** what someone chooses to do next; weights, not probabilities */
-export const WANT = { door: 0, bench: 1, laptop: 2, cafe: 3, lawn: 4, photo: 5, bus: 6, court: 7, edge: 8 } as const;
-export const WANTS = 9;
+export const WANT = { door: 0, bench: 1, laptop: 2, cafe: 3, lawn: 4, photo: 5, bus: 6, court: 7, edge: 8, stand: 9 } as const;
+export const WANTS = 10;
 export function wants(e: PeopleEnv, out: Float32Array): void {
   const t = airTemp(e), dry = clamp01(1 - e.rain * 6 - e.snow * 6), seat = dry * clamp01(1.3 - e.wet * 1.6 - e.snowCover * 2);
   const day = clamp01((e.sun + 2) / 8), h = e.hour;
@@ -95,6 +95,7 @@ export function wants(e: PeopleEnv, out: Float32Array): void {
   out[WANT.bus] = h > 5.2 || h < 0.8 ? 1 : 0;
   out[WANT.court] = 0.8 * seat * clamp01((t - 9) / 6) * day;
   out[WANT.edge] = 1.7;
+  out[WANT.stand] = 0.9 * dry * clamp01((t + 8) / 14) * (0.4 + 0.6 * day);
 }
 
 /** sunbathing needs real warmth and sun; never in the cold months */

@@ -783,6 +783,11 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
 
 NPCs (docs/NPC.md)
 - `src/npc/types.ts`: the contracts between the NPC parts (navigation data, signals, people state, the part interface).
+- `src/npc/people/index.ts`: `makePeople`, the people part (simulation + renderer), the weather and clock it runs on, door weights.
+  `src/npc/people/sim.ts`: `PeopleSim`, who is outdoors, their plans, steering, avoidance, crossing, population by 50 m cells (pure, Node
+  runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
+  bitmap of footprints, trunks and furniture. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`; plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.

@@ -1,4 +1,4 @@
-import type { Body, NavData, PeopleState, Signals, ThingState } from '../types';
+import type { Body, NavData, NavSpot, PeopleState, Signals, ThingState } from '../types';
 import { airTemp, classWave, defaultEnv, dogs, joggers, lateness, outdoors, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
 import { hash01, KIND, SPOT, WalkGraph } from './graph';
 import type { ObstacleMask } from './mask';
@@ -21,13 +21,15 @@ import type { ObstacleMask } from './mask';
 export interface SimOptions {
   nav: NavData;
   signals: Signals;
-  ground(x: number, y: number): number;
+  ground(x: number, y: number, near?: number): number;
   time(): number;
   players?(): readonly Body[];
   carsNear?(x: number, y: number, r: number, out: Body[]): number;
   mask?: ObstacleMask | null;
   capacity?: number;
   seed?: number;
+  /** what visitors take pictures of (local x, y) */
+  landmarks?: readonly { x: number; y: number }[];
   /** nobody appears or vanishes in the open nearer than this (m) */
   show?: number;
 }
@@ -50,6 +52,8 @@ const NEAR = 50, MID = 130;
 const TAU = Math.PI * 2;
 const NEEDS = 1, LATE = 2, UMB = 4, WAVED = 8, GLANCE = 16, GATE = 32, BOARD = 64, CUT = 128;
 const MAXBALL = 16;
+/** occupancy bit of a lawn that is the far end of somebody's frisbee game */
+const FAREND = 1 << 30;
 
 const wrap = (a: number) => (a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -107,8 +111,13 @@ export class PeopleSim {
   private spNode: Int32Array; private spOcc: Uint32Array; private spStyle: Uint8Array; private spW: Float32Array; private spT: Float32Array;
   /** 0 unknown, 1 straight from its node, 2 through a via point, 3 cannot be reached */
   private spPath: Uint8Array; private spVX: Float32Array; private spVY: Float32Array;
+  /** the other half of a tennis court / the far end of a frisbee lawn (-1 none, -2 not looked up yet) */
+  private spMate: Int32Array; private spLm: Int16Array; private spIn: Float32Array;
+  /** the next seat of the same bench or table (a ring) */
+  private spSib: Int32Array;
+  private readonly spots: NavSpot[];
+  private lit: Uint8Array;
   private byKind: Int32Array[] = [];
-  private jSignal = new Map<number, boolean>();
 
   // ---- cells
   private cx0 = 0; private cy0 = 0; private cw = 0; private ch = 0;
@@ -161,19 +170,38 @@ export class PeopleSim {
     };
     const m = o.mask ?? null;
     this.graph = new WalkGraph(o.nav, m ? (x, y) => m.blocked(x, y) : null);
-    for (const j of o.nav.junctions) this.jSignal.set(j.id, j.control === 'signal');
+    this.lit = new Uint8Array(o.nav.edges.length); // crosswalks with a walk light
+    const walked = new Set<number>(), signal = new Set<number>();
+    for (const j of o.nav.junctions) if (j.control === 'signal') { signal.add(j.id); for (const ph of j.walk) for (const e of ph) walked.add(e); }
+    o.nav.edges.forEach((e, k) => { if (e.kind === 'crosswalk' && (walked.has(k) || (walked.size === 0 && e.junction !== undefined && signal.has(e.junction)))) this.lit[k] = 1; });
 
     // places
-    const sp = o.nav.spots, S = (this.nSpots = sp.length);
+    const lms = o.landmarks ?? [], sp = (this.spots = [...o.nav.spots, ...this.viewpoints(lms)]), S = (this.nSpots = sp.length);
+    this.spMate = new Int32Array(S).fill(-2); this.spLm = new Int16Array(S).fill(-1); this.spIn = new Float32Array(S);
     this.spKind = new Uint8Array(S); this.spX = new Float32Array(S); this.spY = new Float32Array(S); this.spH = new Float32Array(S); this.spCap = new Uint8Array(S);
     this.spNode = new Int32Array(S); this.spOcc = new Uint32Array(S); this.spStyle = new Uint8Array(S); this.spW = new Float32Array(S); this.spT = new Float32Array(S);
     this.spPath = new Uint8Array(S); this.spVX = new Float32Array(S); this.spVY = new Float32Array(S);
-    const kinds: number[][] = Array.from({ length: 8 }, () => []);
+    const kinds: number[][] = Array.from({ length: 9 }, () => []), nets = new Map<string, number>();
     sp.forEach((p, k) => {
       this.spKind[k] = SPOT[p.kind]; this.spX[k] = p.at[0]; this.spY[k] = p.at[1]; this.spH[k] = p.heading; this.spNode[k] = p.node;
       this.spCap[k] = clamp(Math.round(p.capacity || 1), 1, 30); this.spW[k] = 1;
       if (this.graph.comp[p.node] !== this.graph.main) { this.spPath[k] = 3; return; }
-      kinds[SPOT[p.kind]].push(k);
+      if (p.kind === 'court' && p.ref) {
+        // the two ends of a tennis court make one place
+        const m = nets.get(p.ref);
+        if (m === undefined) nets.set(p.ref, k);
+        else if (Math.abs(Math.cos(p.heading - sp[m].heading) + 1) < 0.05 && Math.hypot(p.at[0] - sp[m].at[0], p.at[1] - sp[m].at[1]) < 30) { this.spMate[m] = k; this.spPath[k] = 3; this.spCap[m] = 2; return; }
+      }
+      if (p.kind === 'stand') lms.forEach((l, q) => { if (Math.hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
+      kinds[this.spLm[k] >= 0 ? 8 : SPOT[p.kind]].push(k);
+    });
+    const seats = new Map<string, number>();
+    this.spSib = Int32Array.from({ length: S }, (_, k) => k);
+    sp.forEach((p, k) => {
+      if (!p.ref || p.z === undefined || this.spPath[k] === 3 || (p.kind !== 'bench' && p.kind !== 'cafe')) return;
+      const m = seats.get(p.kind + p.ref);
+      if (m === undefined) seats.set(p.kind + p.ref, k);
+      else { this.spSib[k] = this.spSib[m]; this.spSib[m] = k; }
     });
     this.byKind = kinds.map((k) => Int32Array.from(k));
     this.onDoors = new Int32Array(S);
@@ -208,6 +236,22 @@ export class PeopleSim {
     }
     this.cellAnchor = anchors.map((a) => Int32Array.from(a));
     this.cellSpots = spots.map((a) => Int32Array.from(a));
+  }
+
+  /** places to photograph a landmark from: beside the walks around it */
+  private viewpoints(lms: readonly { x: number; y: number }[]): NavSpot[] {
+    const g = this.graph, out: NavSpot[] = [];
+    for (const l of lms) {
+      const used: number[] = [];
+      for (let k = 0; k < g.nNodes && used.length < 4; k++) {
+        const dx = g.nx[k] - l.x, dy = g.ny[k] - l.y, d = Math.hypot(dx, dy), a = Math.atan2(dx, dy);
+        if (g.comp[k] !== g.main || d < 9 || d > 38 || used.some((q) => Math.cos(q - a) > 0.55)) continue;
+        const r = Math.min(d - 1.2, 15);
+        used.push(a);
+        out.push({ kind: 'stand', at: [l.x + (dx / d) * r, l.y + (dy / d) * r], heading: wrap(a + Math.PI), node: k, capacity: 3 });
+      }
+    }
+    return out;
   }
 
   private col<T extends Column>(a: T, n: number): T { this.cols.push({ a, n }); return a; }
@@ -255,12 +299,11 @@ export class PeopleSim {
         this.think(i, el, every);
         if (this.after[i] === 255) { this.remove(i); i--; continue; }
       }
-      outY[i] = gy[i]; z[i] = -py[i];
     }
     this.catchBalls(dt);
     this.plans();
     this.population(dt);
-    for (let i = 0; i < this.n; i++) { z[i] = -py[i]; }
+    for (let i = 0; i < this.n; i++) { z[i] = -py[i]; outY[i] = gy[i]; }
     this.state.count = this.n;
   }
 
@@ -305,7 +348,7 @@ export class PeopleSim {
     if (this.now >= this.gT[i]) {
       const v = this.spd[i], step = every === 12 ? 0.35 : 0.12;
       if (v > 0.05) {
-        const y = this.o.ground(this.px[i] + Math.sin(this.h[i]) * v * step, this.py[i] + Math.cos(this.h[i]) * v * step);
+        const y = this.o.ground(this.px[i] + Math.sin(this.h[i]) * v * step, this.py[i] + Math.cos(this.h[i]) * v * step, this.gy[i]);
         this.vy[i] = clamp((y - this.gy[i]) / step, -4, 4);
       } else { this.vy[i] = 0; }
       this.gT[i] = this.now + step;
@@ -316,7 +359,7 @@ export class PeopleSim {
   private standCode(i: number) { return this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.stand; }
   private standAct(i: number) { this.set(i, this.standCode(i)); }
   private walkAct(i: number) {
-    this.set(i, this.role[i] === ROLE.jogger || (this.flags[i] & LATE && this.spd[i] > 2.1) ? ACT.jog : this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.walk);
+    this.set(i, this.role[i] === ROLE.jogger || (this.flags[i] & LATE && this.spd[i] > (this.act[i] === ACT.jog ? 1.6 : 2.2)) ? ACT.jog : this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.walk);
   }
 
   /** sets the turn rate (applied every frame) toward `err`: at most `max` rad/s, easing in and out */
@@ -500,13 +543,12 @@ export class PeopleSim {
   }
 
   private lightFor(edge: number): boolean {
-    const j = this.graph.junction[edge];
-    return j >= 0 && this.jSignal.get(j) ? this.o.signals.walk(edge, this.clock) : true;
+    return this.lit[edge] ? this.o.signals.walk(edge, this.clock) : true;
   }
 
   /** may this walker step onto the crosswalk `code` now? */
   private gate(i: number, code: number): boolean {
-    const edge = code >> 1, j = this.graph.junction[edge], light = j >= 0 && this.jSignal.get(j) === true;
+    const edge = code >> 1, light = this.lit[edge] === 1;
     if (light && !this.o.signals.walk(edge, this.clock)) return false;
     if (!this.o.carsNear) return true;
     // no car on the crossing, and none that would reach our point of its lane about when we do
@@ -833,7 +875,7 @@ export class PeopleSim {
   private sitDown(i: number) {
     this.mode[i] = MODE.settle; this.phase[i] = 0; this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.ah[i] = this.h[i];
     this.set(i, this.seatA[i]); this.spd[i] = 0; this.turn[i] = 0; this.vy[i] = 0;
-    this.gy[i] = this.o.ground(this.sx[i], this.sy[i]);
+    this.gy[i] = this.o.ground(this.sx[i], this.sy[i], this.gy[i]);
   }
 
   /** sitting down / getting up: the body glides between the spot in front and the seat */
@@ -867,12 +909,12 @@ export class PeopleSim {
     if (a === ACT.wave && (this.phase[i] -= dt) <= 0) { this.standAct(i); }
     // weather turns: pack up
     if (this.doT[i] > 8 && this.sitting(i) && this.env.rain + this.env.snow > 0.08) this.doT[i] = 1 + 7 * this.rnd();
-    if (T === WANT.bus) {
+    if (T === WANT.stand && !this.friend[i] && a === ACT.stand && this.since[i] > 2.5) this.set(i, ACT.phone);
+    if (T === WANT.bus && !this.sitting(i)) {
       if (a !== ACT.wave && a !== ACT.phone && this.since[i] > 6 && !(this.flags[i] & UMB) && hash01(this.look[i] ^ 0x99) < 0.45) this.set(i, ACT.phone);
-      this.boarding(i, dt);
-      if (this.mode[i] !== MODE.act) return;
     } else if (T === WANT.photo && a === ACT.photo && this.since[i] > 7) this.standAct(i);
     else if (T === WANT.photo && a === ACT.stand && this.since[i] > 4) this.set(i, ACT.photo);
+    if (T === WANT.bus) { this.boarding(i, dt); if (this.mode[i] !== MODE.act) return; }
     if (this.friend[i] && T !== WANT.court && !this.sitting(i) && T !== WANT.bus && !(T === WANT.lawn && this.spStyle[this.spot[i]] === 2)) this.chat(i, dt);
     if (this.doT[i] <= 0) {
       if (this.flags[i] & NEEDS) return;
@@ -914,7 +956,7 @@ export class PeopleSim {
   private seatPose(p: number, k: number, look: number) {
     const K = this.spKind[p], h = this.spH[p], fx = Math.sin(h), fy = Math.cos(h), rx = fy, ry = -fx, n = this.spCap[p];
     let x = this.spX[p], y = this.spY[p], a: number = ACT.stand, face = h, z = 0;
-    const seat = this.o.nav.spots[p].z;
+    const seat = this.spots[p].z;
     if (K === SPOT.bench) {
       const o = (k - (n - 1) / 2) * 0.62;
       x += rx * o; y += ry * o; z = seat ?? 0.45;
@@ -922,27 +964,33 @@ export class PeopleSim {
     } else if (K === SPOT.cafe) {
       z = seat ?? 0.45; a = ACT.eat;
       if (n > 1) { const q = h + (k * TAU) / n; x += Math.sin(q) * 0.75; y += Math.cos(q) * 0.75; face = q + Math.PI; }
+    } else if (K === SPOT.busstop && seat !== undefined && seat > 0.2) {
+      z = seat; a = ACT.sit;
     } else if (K === SPOT.busstop) {
       const o = (((k + 1) >> 1) * (k & 1 ? 1 : -1)) * 0.85, back = hash01(p * 91 + k) * 0.5;
       x += rx * o - fx * back; y += ry * o - fy * back; face = h + (hash01(look ^ k) - 0.5) * 0.9;
-    } else if (K === SPOT.stand) {
-      const o = (((k + 1) >> 1) * (k & 1 ? 1 : -1)) * 0.95;
-      x += rx * o; y += ry * o; a = ACT.photo;
-    } else if (K === SPOT.court) {
-      const o = k & 1 ? 1 : -1, r = (k >> 1) * 2.2;
-      x += fx * o * 4.6 + rx * r; y += fy * o * 4.6 + ry * r; face = o > 0 ? h + Math.PI : h;
+    } else if (K === SPOT.stand && this.spLm[p] >= 0) { // a view worth a picture
+      const o = (((k + 1) >> 1) * (k & 1 ? 1 : -1)) * 0.95, l = this.o.landmarks![this.spLm[p]];
+      x += rx * o; y += ry * o; a = ACT.photo; face = Math.atan2(l.x - x, l.y - y);
+    } else if (K === SPOT.stand) { // a few friends in a circle
+      const q = h + (k * TAU) / Math.min(n, 4), r = 0.56 + 0.06 * Math.min(n, 4);
+      x += Math.sin(q) * r; y += Math.cos(q) * r; face = q + Math.PI + (hash01(p + k * 5) - 0.5) * 0.5;
+    } else if (K === SPOT.court || (K === SPOT.lawn && this.spStyle[p] === 2)) {
+      const m = this.spMate[p];
+      if (m >= 0) {
+        if (k & 1) { x = this.spX[m]; y = this.spY[m]; }
+        const o = k & 1 ? p : m;
+        face = Math.atan2(this.spX[o] - x, this.spY[o] - y);
+      } else { const o = k & 1 ? 1 : -1; x += fx * o * 4.6; y += fy * o * 4.6; face = o > 0 ? h + Math.PI : h; }
     } else if (K === SPOT.lawn) {
-      const st = this.spStyle[p];
-      if (st === 1) { // a circle of friends
+      if (this.spStyle[p] === 1) { // a circle of friends
         const m = Math.min(5, n), q = h + (k * TAU) / m, r = 0.55 + m * 0.12;
-        x += Math.sin(q) * r; y += Math.cos(q) * r; face = q + Math.PI + (hash01(p + k * 5) - 0.5) * 0.4; a = ACT.sitGround;
-      } else if (st === 2) { // frisbee
-        const o = k & 1 ? 1 : -1;
-        x += fx * o * 5; y += fy * o * 5; face = o > 0 ? h + Math.PI : h;
+        x += Math.sin(q) * r; y += Math.cos(q) * r; face = q + Math.PI + (hash01(p + k * 5) - 0.5) * 0.4;
       } else {
-        const q = h + k * 2.4, r = 2.1 * Math.sqrt(k + 0.2);
-        x += Math.sin(q) * r; y += Math.cos(q) * r; face = q + hash01(p * 13 + k) * 2; a = ACT.sitGround;
+        const q = h + k * (n > 3 ? 2.4 : TAU / 3), r = n > 3 ? 2.1 * Math.sqrt(k + 0.2) : 1.05;
+        x += Math.sin(q) * r; y += Math.cos(q) * r; face = h + (hash01(p * 13 + k) - 0.5) * 1.6;
       }
+      a = ACT.sitGround;
     }
     this.qx = x; this.qy = y; this.qh = wrap(face); this.qa = a; this.qz = z;
   }
@@ -953,7 +1001,7 @@ export class PeopleSim {
     const m = this.o.mask, node = this.spNode[p], nx = this.graph.nx[node], ny = this.graph.ny[node], K = this.spKind[p];
     this.spPath[p] = 1;
     if (!m || K === SPOT.edge) return true;
-    const x = this.spX[p], y = this.spY[p], near = K === SPOT.door ? 0.9 : K === SPOT.bench || K === SPOT.cafe ? 1.15 : 0.3;
+    const x = this.spX[p], y = this.spY[p], near = K === SPOT.door ? 0.9 : K === SPOT.bench || K === SPOT.cafe || K === SPOT.busstop ? 1.15 : 0.3;
     if (m.clear(nx, ny, x, y, 0.3, near)) return true;
     for (let r = 1.5; r <= 4; r += 1.25) for (let k = 0; k < 10; k++) {
       const q = this.spH[p] + (((k + 1) >> 1) * (k & 1 ? 1 : -1) * TAU) / 10, vx = x + Math.sin(q) * r, vy = y + Math.cos(q) * r;
@@ -965,14 +1013,13 @@ export class PeopleSim {
   }
 
   private freeSeat(p: number, look: number): number {
-    const n = this.spKind[p] === SPOT.lawn && this.spStyle[p] === 2 && this.spOcc[p] ? 2 : this.spKind[p] === SPOT.lawn && this.spStyle[p] === 1 && this.spOcc[p] ? Math.min(5, this.spCap[p]) : this.spCap[p];
+    const n = this.spKind[p] === SPOT.lawn && this.spStyle[p] === 2 ? 2 : this.spKind[p] === SPOT.lawn && this.spStyle[p] === 1 && this.spOcc[p] ? Math.min(5, this.spCap[p]) : this.spCap[p];
     const from = n > 2 ? ((hash01(look) * n) | 0) : 0;
     for (let q = 0; q < n; q++) {
       const k = (from + q) % n;
       if (this.spOcc[p] & (1 << k)) continue;
       this.seatPose(p, k, look);
-      const K = this.spKind[p];
-      if (K !== SPOT.bench && K !== SPOT.cafe && this.blocked(this.qx, this.qy)) continue;
+      if (this.qz === 0 && this.blocked(this.qx, this.qy)) continue;
       return k;
     }
     return -1;
@@ -990,12 +1037,12 @@ export class PeopleSim {
     }
     if (a === ACT.stand) a = this.standCode(i);
     this.sx[i] = this.qx; this.sy[i] = this.qy; this.faceH[i] = this.qh; this.seatA[i] = a; this.seatZ[i] = this.qz;
-    // where to stand before sitting down: in front of a bench, beside a chair at a table
+    // where to stand before sitting down: in front of a bench, behind a chair at a table
     let fx = this.qx, fy = this.qy;
-    if (K === SPOT.bench) { fx += Math.sin(this.qh) * 0.55; fy += Math.cos(this.qh) * 0.55; }
+    if (K === SPOT.bench || (K === SPOT.busstop && this.qz > 0)) { fx += Math.sin(this.qh) * 0.55; fy += Math.cos(this.qh) * 0.55; }
     else if (K === SPOT.cafe) {
-      const q = this.qh + (this.seat[i] & 1 ? 1.7 : -1.7);
-      let ox = Math.sin(q) * 0.55, oy = Math.cos(q) * 0.55;
+      const q = this.qh + Math.PI + 0.65 * (hash01(p) < 0.5 ? 1 : -1); // behind the chair, a little to one side
+      let ox = Math.sin(q) * 0.62, oy = Math.cos(q) * 0.62;
       if (this.blocked(fx + ox, fy + oy) && !this.blocked(fx - ox, fy - oy)) { ox = -ox; oy = -oy; }
       fx += ox; fy += oy;
     }
@@ -1009,6 +1056,12 @@ export class PeopleSim {
     let x = Math.sin(this.spH[p]), y = Math.cos(this.spH[p]);
     if (dx * x + dy * y < -0.3) { x = -x; y = -y; }
     this.outX = x; this.outY_ = y;
+    // how far in the wall is: people start and end behind it
+    if (!this.spIn[p]) {
+      let d = 0.2;
+      while (d < 5 && !this.blocked(this.spX[p] - x * d, this.spY[p] - y * d)) d += 0.2;
+      this.spIn[p] = this.spKind[p] === SPOT.edge || d >= 5 ? 1.1 : d + 0.9;
+    }
   }
 
   /** the end of the walk: from the graph to the goal */
@@ -1025,7 +1078,7 @@ export class PeopleSim {
       this.outward(p);
       const side = K === SPOT.door ? (hash01(this.look[i]) - 0.5) * 0.4 : 0;
       w[b + n * 2] = this.spX[p] + this.outX * 0.25 + this.outY_ * side; w[b + n * 2 + 1] = this.spY[p] + this.outY_ * 0.25 - this.outX * side; n++;
-      w[b + n * 2] = this.spX[p] - this.outX * 1.1; w[b + n * 2 + 1] = this.spY[p] - this.outY_ * 1.1; n++;
+      w[b + n * 2] = this.spX[p] - this.outX * this.spIn[p]; w[b + n * 2 + 1] = this.spY[p] - this.outY_ * this.spIn[p]; n++;
       this.after[i] = AFTER.gone; this.wn[i] = n;
       return;
     }
@@ -1041,34 +1094,38 @@ export class PeopleSim {
   private stay(t: number): number {
     const u = this.rnd();
     return t === WANT.bench ? 60 + 240 * u : t === WANT.laptop ? 240 + 900 * u : t === WANT.cafe ? 180 + 600 * u : t === WANT.lawn ? 240 + 900 * u
-      : t === WANT.photo ? 14 + 30 * u : t === WANT.bus ? 300 + 500 * u : t === WANT.court ? 180 + 400 * u : 20;
+      : t === WANT.photo ? 14 + 30 * u : t === WANT.stand ? 40 + 150 * u : t === WANT.bus ? 300 + 500 * u : t === WANT.court ? 180 + 400 * u : 20;
   }
 
   /** friends at the same spot face each other's talk; two on a frisbee lawn or a court start to throw */
   private pairUp(i: number) {
     const p = this.spot[i], K = this.spKind[p], catching = K === SPOT.court || (K === SPOT.lawn && this.spStyle[p] === 2);
     for (let j = 0; j < this.n; j++) {
-      if (j === i || this.spot[j] !== p) continue;
+      if (j === i || (this.spot[j] !== p && (catching || !this.lead[i] || this.lead[j] !== this.lead[i] || this.spot[j] < 0))) continue;
       if (catching) {
         if ((this.seat[j] ^ 1) !== this.seat[i]) continue;
         this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i];
         this.doT[i] = this.doT[j] = Math.max(60, this.doT[j], this.doT[i]);
         const B = this.ball;
-        if (B.n < MAXBALL) { const k = B.n++; B.a[k] = this.uid[i]; B.b[k] = this.uid[j]; B.phase[k] = 0; B.t[k] = 1 + this.rnd(); B.T[k] = 1; B.kind[k] = K === SPOT.court ? 1 : 0; }
+        if (B.n < MAXBALL) { const k = B.n++; B.a[k] = this.uid[i]; B.b[k] = this.uid[j]; B.phase[k] = 0; B.t[k] = 1 + this.rnd(); B.T[k] = 1; B.kind[k] = K === SPOT.court && this.spMate[p] >= 0 ? 1 : 0; }
         return;
       }
-      if (this.lead[j] && this.lead[j] === this.lead[i]) { this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i]; return; }
+      if (K === SPOT.stand ? this.task[i] === WANT.stand : this.lead[j] && this.lead[j] === this.lead[i]) { this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i]; return; }
     }
   }
 
+  private vacate(p: number, seat: number) {
+    this.spOcc[p] &= ~(1 << seat);
+    if (!this.spOcc[p] && this.spKind[p] === SPOT.lawn && this.spStyle[p] === 2) { this.spOcc[this.spMate[p]] &= ~FAREND; this.spStyle[p] = 0; }
+  }
   private freeSpot(i: number) {
     const p = this.spot[i];
-    if (p >= 0) this.spOcc[p] &= ~(1 << this.seat[i]);
+    if (p >= 0) this.vacate(p, this.seat[i]);
     this.spot[i] = -1;
   }
   private freeGoal(i: number) {
     const p = this.goal[i];
-    if (p >= 0 && this.gSeat[i] >= 0) this.spOcc[p] &= ~(1 << this.gSeat[i]);
+    if (p >= 0 && this.gSeat[i] >= 0) this.vacate(p, this.gSeat[i]);
     this.goal[i] = this.goalNode[i] = this.gSeat[i] = -1;
   }
 
@@ -1179,8 +1236,9 @@ export class PeopleSim {
         this.freeGoal(j); this.goalNode[j] = this.goalNode[i];
         const K = p >= 0 ? this.spKind[p] : SPOT.door;
         if (p >= 0 && K !== SPOT.door && K !== SPOT.edge) {
-          const k = this.freeSeat(p, this.look[j]);
-          if (k >= 0) { this.gSeat[j] = k; this.spOcc[p] |= 1 << k; this.goal[j] = p; } else this.goalNode[j] = -1;
+          let q = p, k = -1; // beside the leader, or the next chair of the table
+          do { k = this.freeSeat(q, this.look[j]); if (k < 0) q = this.spSib[q]; } while (k < 0 && q !== p);
+          if (k >= 0 && this.reachable(q)) { this.gSeat[j] = k; this.spOcc[q] |= 1 << k; this.goal[j] = q; } else this.goalNode[j] = -1;
         } else this.goal[j] = p;
       }
       if (this.mode[j] === MODE.act && this.after[j] !== AFTER.side) this.doT[j] = -1000;
@@ -1206,8 +1264,9 @@ export class PeopleSim {
       }
       t = this.rnd() < 0.5 ? WANT.edge : WANT.door;
     } else if (!resting && this.gsize[i] > 1) {
-      const a = w[WANT.lawn] * 2.5 + w[WANT.court] * (this.gsize[i] === 2 ? 1.5 : 0) + w[WANT.cafe] * 1.4 + w[WANT.bench], u = this.rnd() * (a + w[WANT.door] * 1.3);
-      t = u < w[WANT.lawn] * 2.5 ? WANT.lawn : u < w[WANT.lawn] * 2.5 + w[WANT.cafe] * 1.4 ? WANT.cafe : u < w[WANT.lawn] * 2.5 + w[WANT.cafe] * 1.4 + w[WANT.bench] ? WANT.bench : u < a ? WANT.court : WANT.door;
+      const pair = this.gsize[i] === 2;
+      let u = this.rnd() * (w[WANT.lawn] * 2.5 + w[WANT.cafe] * 1.2 + w[WANT.bench] + w[WANT.stand] * 2 + (pair ? w[WANT.court] * 1.5 : 0) + w[WANT.door] * 1.3);
+      t = (u -= w[WANT.lawn] * 2.5) < 0 ? WANT.lawn : (u -= w[WANT.cafe] * 1.2) < 0 ? WANT.cafe : (u -= w[WANT.bench]) < 0 ? WANT.bench : (u -= w[WANT.stand] * 2) < 0 ? WANT.stand : pair && (u -= w[WANT.court] * 1.5) < 0 ? WANT.court : WANT.door;
     } else if (!resting || this.rnd() < 0.12) {
       let sum = 0;
       const visit = r === ROLE.visitor ? 4 : 1;
@@ -1226,7 +1285,7 @@ export class PeopleSim {
     if (K !== SPOT.door && K !== SPOT.edge) {
       if (K === SPOT.lawn && !this.spOcc[p]) this.style(p, this.gsize[i]);
       const k = this.freeSeat(p, this.look[i]);
-      if (k < 0) return;
+      if (k < 0) { this.vacate(p, 29); return; }
       this.gSeat[i] = k; this.spOcc[p] |= 1 << k;
     }
     this.goal[i] = p; this.goalNode[i] = this.spNode[p];
@@ -1234,19 +1293,37 @@ export class PeopleSim {
 
   /** how the people on a lawn arrange themselves this time: 0 on their own, 1 in a circle, 2 frisbee */
   private style(p: number, group: number) {
-    const m = this.o.mask, h = this.spH[p];
-    this.spStyle[p] = group >= 3 ? 1 : 0;
-    const wantDisc = group === 2 ? this.rnd() < 0.6 : group === 0 && hash01((p * 71 + Math.floor(this.clock / 1200)) | 0) < 0.2 * Math.min(1, this.want[WANT.court]);
-    if (wantDisc && this.spCap[p] >= 4) {
-      const fx = Math.sin(h) * 5, fy = Math.cos(h) * 5, x = this.spX[p], y = this.spY[p];
-      if (!m || m.clear(x - fx, y - fy, x + fx, y + fy)) this.spStyle[p] = 2;
-    } else if (group === 0 && this.spCap[p] >= 3 && hash01((p * 37 + Math.floor(this.clock / 1200)) | 0) < 0.45) this.spStyle[p] = 1;
-    else if (group === 2 && this.spCap[p] >= 2) this.spStyle[p] = 1;
+    const slot = Math.floor(this.clock / 1200);
+    this.spStyle[p] = group >= 2 ? 1 : 0;
+    const disc = this.want[WANT.court] > 0.05 && (group === 2 ? this.rnd() < 0.6 : group === 0 && hash01((p * 71 + slot) | 0) < 0.22 * Math.min(1, this.want[WANT.court]));
+    if (disc && this.partnerLawn(p) >= 0 && !this.spOcc[this.spMate[p]]) { this.spStyle[p] = 2; this.spOcc[this.spMate[p]] = FAREND; }
+    else if (group === 0 && this.spCap[p] >= 3 && hash01((p * 37 + slot) | 0) < 0.45) this.spStyle[p] = 1;
+  }
+  /** the lawn spot 8 to 15 m away with nothing in between, no road either */
+  private partnerLawn(p: number): number {
+    if (this.spMate[p] !== -2) return this.spMate[p];
+    const L = this.byKind[SPOT.lawn], x = this.spX[p], y = this.spY[p], m = this.o.mask;
+    let best = -1, bd = 15;
+    for (let k = 0; k < L.length; k++) {
+      const q = L[k], d = Math.hypot(this.spX[q] - x, this.spY[q] - y);
+      if (q === p || d < 8 || d >= bd || this.spPath[q] === 3 || (m && !m.clear(x, y, this.spX[q], this.spY[q])) || this.crossesRoad(x, y, this.spX[q], this.spY[q])) continue;
+      best = q; bd = d;
+    }
+    return (this.spMate[p] = best);
+  }
+  private crossesRoad(ax: number, ay: number, bx: number, by: number): boolean {
+    for (const l of this.o.nav.lanes) for (let k = 1; k < l.path.length; k++) {
+      const p = l.path[k - 1], q = l.path[k];
+      if (Math.min(p[0], q[0]) > Math.max(ax, bx) || Math.max(p[0], q[0]) < Math.min(ax, bx) || Math.min(p[1], q[1]) > Math.max(ay, by) || Math.max(p[1], q[1]) < Math.min(ay, by)) continue;
+      const side = (cx: number, cy: number, dx: number, dy: number, ex: number, ey: number) => (dx - cx) * (ey - cy) - (dy - cy) * (ex - cx) > 0;
+      if (side(ax, ay, bx, by, p[0], p[1]) !== side(ax, ay, bx, by, q[0], q[1]) && side(p[0], p[1], q[0], q[1], ax, ay) !== side(p[0], p[1], q[0], q[1], bx, by)) return true;
+    }
+    return false;
   }
 
   /** a place of the wanted kind at a sensible distance, or -1 */
   private pick(t: number, i: number, from: number): number {
-    const K = t === WANT.door ? SPOT.door : t === WANT.bench || t === WANT.laptop ? SPOT.bench : t === WANT.cafe ? SPOT.cafe : t === WANT.lawn ? SPOT.lawn : t === WANT.photo ? SPOT.stand : t === WANT.bus ? SPOT.busstop : t === WANT.court ? SPOT.court : SPOT.edge;
+    const K = t === WANT.door ? SPOT.door : t === WANT.bench || t === WANT.laptop ? SPOT.bench : t === WANT.cafe ? SPOT.cafe : t === WANT.lawn ? SPOT.lawn : t === WANT.photo ? 8 : t === WANT.stand ? SPOT.stand : t === WANT.bus ? SPOT.busstop : t === WANT.court ? SPOT.court : SPOT.edge;
     const L = this.byKind[K], g = this.graph, x = g.nx[from], y = g.ny[from], need = Math.max(1, this.gsize[i]);
     if (!L.length) return -1;
     const lo = K === SPOT.door ? 60 : 15, wave = classWave(this.env);
@@ -1256,9 +1333,10 @@ export class PeopleSim {
       const p = L[(this.rnd() * L.length) | 0], d = Math.hypot(this.spX[p] - x, this.spY[p] - y);
       if (p === this.spot[i] || d < lo || d > (K === SPOT.edge ? 1200 : 700)) continue;
       if (K !== SPOT.door && K !== SPOT.edge) {
-        let used = this.spOcc[p], c = 0;
+        let used = this.spOcc[p], c = 0, free = 0;
         while (used) { used &= used - 1; c++; }
-        if (this.spCap[p] - c < need || (K === SPOT.court && need < 2)) continue;
+        if (c) free = this.spCap[p] - c; else { let q = p; do { if (!this.spOcc[q]) free += this.spCap[q]; q = this.spSib[q]; } while (q !== p); }
+        if (free < need || (K === SPOT.court && need < 2)) continue;
         if (K === SPOT.lawn && this.spStyle[p] && c) continue;
       }
       if (!this.reachable(p)) continue;
@@ -1269,7 +1347,7 @@ export class PeopleSim {
   }
   /** attraction of doors (academic buildings, food); one weight per spot */
   setDoorWeights(f: (ref: string | undefined, index: number) => number) {
-    for (let p = 0; p < this.nSpots; p++) if (this.spKind[p] === SPOT.door) this.spW[p] = f(this.o.nav.spots[p].ref, p);
+    for (let p = 0; p < this.nSpots; p++) if (this.spKind[p] === SPOT.door) this.spW[p] = f(this.spots[p].ref, p);
   }
 
   // ------------------------------------------------------------------------------------------------ playing catch
@@ -1288,7 +1366,7 @@ export class PeopleSim {
       B.t[k] -= dt;
       if (ready && B.phase[k] === 0 && B.t[k] <= 0) { B.phase[k] = 1; B.t[k] = THROW_RELEASE; this.set(a, ACT.throw); }
       else if (B.phase[k] === 1 && B.t[k] <= 0) {
-        B.phase[k] = 2; B.T[k] = B.t[k] = Math.hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / (B.kind[k] ? 9 : 8);
+        B.phase[k] = 2; B.T[k] = B.t[k] = Math.hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / (B.kind[k] ? 15 : 8.5);
       } else if (B.phase[k] === 2) {
         if (B.t[k] <= CATCH_AT && this.act[b] !== ACT.catch) this.set(b, ACT.catch);
         if (B.t[k] <= 0) { const u = B.a[k]; B.a[k] = B.b[k]; B.b[k] = u; B.phase[k] = 3; B.t[k] = 0.55; }
@@ -1299,7 +1377,7 @@ export class PeopleSim {
       if (fly) {
         const u = 1 - B.t[k] / B.T[k], hd = this.h[d], x1 = this.px[d] + Math.sin(hd) * 0.4, y1 = this.py[d] + Math.cos(hd) * 0.4, bow = Math.sin(u * Math.PI) * (B.kind[k] ? 0 : 0.5);
         x += (x1 - x) * u + Math.cos(hs) * bow; y += (y1 - y) * u - Math.sin(hs) * bow;
-        z += (this.gy[d] + 1.15 - z) * u + Math.sin(u * Math.PI) * (B.kind[k] ? 1.1 : 0.45);
+        z += (this.gy[d] + 1.15 - z) * u + Math.sin(u * Math.PI) * (B.kind[k] ? 1.5 : 0.45);
       }
       T.x[k] = x; T.y[k] = z; T.z[k] = -y; T.kind[k] = B.kind[k]; T.flying[k] = fly ? 1 : 0;
     }
@@ -1398,13 +1476,13 @@ export class PeopleSim {
     for (let q = 0; q < L.length && rest > 0; q++) {
       const p = L[(q + (hash01(c + slot) * L.length | 0)) % L.length], K = this.spKind[p];
       if (K === SPOT.door || K === SPOT.edge || this.spOcc[p]) continue;
-      const t = K === SPOT.bench ? (hash01(p * 3 + slot) < w[WANT.laptop] / (w[WANT.bench] + w[WANT.laptop] + 0.01) ? WANT.laptop : WANT.bench) : K === SPOT.cafe ? WANT.cafe : K === SPOT.lawn ? WANT.lawn : K === SPOT.stand ? WANT.photo : K === SPOT.busstop ? WANT.bus : WANT.court;
+      const t = K === SPOT.bench ? (hash01(p * 3 + slot) < w[WANT.laptop] / (w[WANT.bench] + w[WANT.laptop] + 0.01) ? WANT.laptop : WANT.bench) : K === SPOT.cafe ? WANT.cafe : K === SPOT.lawn ? WANT.lawn : K === SPOT.stand ? (this.spLm[p] >= 0 ? WANT.photo : WANT.stand) : K === SPOT.busstop ? WANT.bus : WANT.court;
       const like = w[t] * busy * (K === SPOT.bench ? 0.3 : K === SPOT.cafe ? 0.32 : K === SPOT.lawn ? 0.5 : K === SPOT.busstop ? 0.45 : K === SPOT.court ? 0.6 : 0.35);
       if (!this.reachable(p)) continue;
-      if (K === SPOT.lawn) this.style(p, 0);
+      if (K === SPOT.lawn && hash01(p * 131 + slot) < like) this.style(p, 0);
       const pair = K === SPOT.court || (K === SPOT.lawn && this.spStyle[p] === 2);
-      if (pair) { if (hash01(p * 131 + slot) < like && rest > 1) { for (let k = 0; k < 2; k++) if (this.settled(p, k, t)) rest--; } continue; }
-      if (K === SPOT.lawn && this.spStyle[p] === 1) { if (hash01(p * 131 + slot) < like) { const m = 2 + ((hash01(p * 7 + slot) * 3) | 0); for (let k = 0; k < m && rest > 0; k++) if (this.settled(p, k, t)) rest--; } continue; }
+      if (pair) { if (hash01(p * 131 + slot) < like && rest > 1) { for (let k = 0; k < 2; k++) if (this.settled(p, k, t)) rest--; this.vacate(p, 29); } continue; }
+      if ((K === SPOT.lawn && this.spStyle[p] === 1) || (K === SPOT.stand && this.spLm[p] < 0)) { if (hash01(p * 131 + slot) < like) { const m = 2 + ((hash01(p * 7 + slot) * 3) | 0); for (let k = 0; k < m && rest > 0; k++) if (this.settled(p, k, t)) rest--; } continue; }
       for (let k = 0; k < this.spCap[p] && rest > 0; k++) if (hash01(p * 131 + k * 17 + slot) < like && this.settled(p, k, t)) rest--;
     }
     const walkers = quota - Math.ceil(quota * 0.62) + rest, A = this.cellAnchor[c];
@@ -1438,11 +1516,10 @@ export class PeopleSim {
   /** someone already sitting, standing or lying at a spot */
   private settled(p: number, k: number, t: number): boolean {
     this.seatPose(p, k, 1);
-    const K = this.spKind[p];
-    if (!this.hidden(this.qx, this.qy) || this.spOcc[p] & (1 << k) || (K !== SPOT.bench && K !== SPOT.cafe && this.blocked(this.qx, this.qy)) || !this.open(this.qx, this.qy, 0.5)) return false;
+    if (!this.hidden(this.qx, this.qy) || this.spOcc[p] & (1 << k) || (this.qz === 0 && this.blocked(this.qx, this.qy)) || !this.open(this.qx, this.qy, 0.5)) return false;
     const i = this.add(this.qx, this.qy, this.qh);
     if (i < 0) return false;
-    this.role[i] = K === SPOT.stand ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff;
+    this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff;
     this.base[i] = 1.2 + 0.3 * hash01(this.look[i] ^ 0x33);
     this.spot[i] = p; this.seat[i] = k; this.spOcc[p] |= 1 << k; this.task[i] = t;
     this.pose(i);
@@ -1530,7 +1607,7 @@ export class PeopleSim {
     this.reachable(p);
     this.outward(p);
     const ox = this.outX, oy = this.outY_;
-    const i = this.add(this.spX[p] - ox * 1.1, this.spY[p] - oy * 1.1, Math.atan2(ox, oy));
+    const i = this.add(this.spX[p] - ox * this.spIn[p], this.spY[p] - oy * this.spIn[p], Math.atan2(ox, oy));
     if (i < 0) return;
     this.spT[p] = this.now + 1.4 + 1.5 * this.rnd();
     let size = 1;
