@@ -234,7 +234,7 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   if (act === 'sitLaptop') parts.push('laptop');
   if (act === 'eat') parts.push('sandwich');
   if (act === 'lie' && d('prone') < 0.45) { parts.push('book_open'); propC = pick('coverc', COVERS); }
-  if (act === 'throw') { parts.push('disc'); propC = pick('discc', ['#f2f1ec', '#e8483c', '#2d7fd1', '#f0c92f']); }
+  if (act === 'throw' || act === 'catch') { parts.push('disc'); propC = pick('discc', ['#f2f1ec', '#e8483c', '#2d7fd1', '#f0c92f']); }
   if (cane) { parts.push('cane'); propC = '#5a3a24'; }
   if (wheelchair) { parts.push('wheelchair'); propC = pick('chairc', CHAIRS); }
   if (act === 'dogwalk') { dog = 1 + Math.floor(d('breed') * 3); parts.push('leash'); }

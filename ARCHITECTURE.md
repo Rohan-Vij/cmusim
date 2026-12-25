@@ -783,6 +783,15 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
 
 NPCs (docs/NPC.md)
 - `src/npc/types.ts`: the contracts between the NPC parts (navigation data, signals, people state, the part interface).
+- `src/npc/people/render.ts`: `PeopleRenderer` / `createPeopleRenderer`, draws a `PeopleState`: at most four draws (levels of detail)
+  plus one near-cascade shadow draw for the whole crowd, and one small pose pass per frame (run in `update`, before the scene).
+  Draws have no vertex attributes: each index is `vertex | person row << 16`, so one draw mixes any clothes and props. The CPU
+  writes roots each frame, clip tracks only when something changes, a person's triangles only when their level or props change.
+  `src/npc/people/shaders.ts`: its GLSL (pose, vertex, paint). `src/npc/people/look.ts`: seed + weather + activity → body, face,
+  clothes, props and manner (pure). `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin` (parts and clips, built by
+  `blender/npc_people/build_people.py` and `blender/npc_people/clips.py`, packed by `blender/npc_people/pack_people.mjs`).
+  `src/npc/people/harness.ts` and `scripts/npc-people/studio.html` (`scripts/npc-people/studio.ts`): development only, crowds without the
+  simulation. Tests: `src/npc/people/tests/people.test.mjs`.
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.

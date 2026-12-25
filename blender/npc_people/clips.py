@@ -323,7 +323,7 @@ def pose_idle_fold(p):
 
 def pocket(s, z=0.0):
     sx = 1 if s == "L" else -1
-    arm(s, (sx * 0.196, -0.060, 0.985 + z), (-0.10 * sx, -0.25, -1), (-sx, 0.15, 0), pole=(sx * 0.9, 0.7, 0), curl=12)
+    arm(s, (sx * 0.176, -0.040, 0.965 + z), (-0.22 * sx, -0.22, -1), (-sx, 0.15, 0), pole=(sx * 0.6, 1.0, 0), curl=12)
 
 
 def pose_idle_pockets(p):
@@ -714,6 +714,8 @@ def pose_catch(p):
     for s, sx in (("L", 1), ("R", -1)):
         a, c = Vector((sx * 0.190, -0.260, 1.080)), Vector((sx * 0.085, -0.400, 1.255 + 0.03 * (-sx)))
         arm(s, a.lerp(c, out), Vector((-0.15 * sx, -0.95, 0.2)), Vector((-0.45 * sx, 0, -0.9 * -sx if s == "R" else -0.9)), pole=(sx * 0.8, 0.3, -0.9), curl=12 + 40 * smooth(0.58, 0.66, p))
+    c = Vector((0.0, -0.320, 1.080)).lerp(Vector((0.0, -0.500, DISC_AT)), out)
+    prop("prop_b", c, Rx(4))  # drawn from the catch on
 
 
 # ------------------------------------------------------------------------------------------------ dogs

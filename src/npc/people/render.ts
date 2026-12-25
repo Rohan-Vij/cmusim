@@ -3,7 +3,7 @@ import { env } from '../../env';
 import { onQuality } from '../../landscape/util';
 import { finalizeMaterial } from '../../render/materials';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
-import { ACTIVITIES, type Activity, type PeopleState } from '../types';
+import { ACTIVITIES, type Activity, type NpcContext, type PeopleState } from '../types';
 import { loadPeople, type ClipInfo, type PeopleData } from './data';
 import { climateKey, climateOf, dogLook, person, type Climate, type Person } from './look';
 import {
@@ -27,11 +27,11 @@ import {
  * - Levels change by distance with hysteresis and a dither over FADE_S, never twice at once for one person.
  * - Shadows: the level 1 parts of people within SHADOW_DIST, near cascade only, on the shadow proxy layer.
  *
- * What the simulation should know: a seated person's x, z is the middle of the seat (0.45 m high) and y the ground; they
- * sit down over SIT_S and get up as fast, so hold them there that long before they walk off. 'throw' and 'catch' are 1.8 s
- * one-shots started together by a pair facing each other; the disc belongs to the thrower and ends in the catcher's hands.
+ * Seats: a seated person's x, z is the middle of the seat and y the ground (PeopleState.seat gives its height, else SEAT).
+ * The clips stand SIT_FRONT ahead of that origin at their standing end; when the simulation moves the origin by as much
+ * as somebody sits down or has got up, `shift` takes the jump out of the picture.
  */
-export const SIT_S = 1.3, GROUND_S = 1.8, THROW_S = 1.8;
+export const SIT_S = 1.3, GROUND_S = 1.8, THROW_S = 1.8, SIT_FRONT = 0.36;
 export interface PeopleRendererOptions {
   state: PeopleState;
   camera: THREE.PerspectiveCamera;
@@ -43,12 +43,13 @@ export interface PeopleRendererOptions {
   climate?: () => Climate;
 }
 
-/** distances (m) where each level ends, people at level 0 at most, shadow reach */
+/** distances (m) where each level ends (nobody may be seen beyond the simulation's `show`, 230 m: it fills the map out
+ * there), people at level 0 at most, shadow reach */
 const LEVELS: Record<string, { near: number; mid: number; far: number; cull: number; close: number; shadow: number }> = {
   low: { near: 7, mid: 24, far: 60, cull: 170, close: 10, shadow: 0 },
-  medium: { near: 11, mid: 34, far: 80, cull: 240, close: 24, shadow: 25 },
-  high: { near: 17, mid: 48, far: 110, cull: 330, close: 40, shadow: 35 },
-  ultra: { near: 24, mid: 65, far: 150, cull: 420, close: 48, shadow: 50 },
+  medium: { near: 11, mid: 34, far: 80, cull: 220, close: 24, shadow: 25 },
+  high: { near: 17, mid: 48, far: 110, cull: 220, close: 40, shadow: 35 },
+  ultra: { near: 24, mid: 65, far: 150, cull: 220, close: 48, shadow: 50 },
 };
 const FADE_S = 0.35;
 const DOGS = 48;
@@ -128,6 +129,13 @@ class Row {
   readonly at = [-1, -1, -1, -1];
   readonly n = [0, 0, 0, 0];
   shAt = -1; shN = 0;
+  /** getting up: the origin has yet to move from the seat to the feet */
+  rising = false;
+  /** the origin just jumped by about SIT_FRONT */
+  jumped = false;
+  /** metres along the heading that fade out with the last clip */
+  shift = 0;
+  x = 0; z = 0;
 }
 
 export class PeopleRenderer {
@@ -215,8 +223,9 @@ export class PeopleRenderer {
     this.material.name = 'NpcPeople';
     this.material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms);
-      s.vertexShader = patch(s.vertexShader, false);
-      s.fragmentShader = s.fragmentShader
+      // three takes a geometry without a normal attribute for a flat-shaded one
+      s.vertexShader = `#undef FLAT_SHADED\n${patch(s.vertexShader, false)}`;
+      s.fragmentShader = `#undef FLAT_SHADED\n${s.fragmentShader}`
         .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
         .replace('#include <color_fragment>', FRAG_COLOR)
         .replace('#include <roughnessmap_fragment>', FRAG_ROUGH)
@@ -301,27 +310,47 @@ export class PeopleRenderer {
       let r = this.slotOf[i];
       if (r < 0) r = this.arrive(i);
       if (r < 0) continue;
-      const w = this.rows[r], o = r * 4;
+      const w = this.rows[r];
       const x = s.x[i], y = s.y[i], z = s.z[i];
-      this.root[o] = x; this.root[o + 1] = y; this.root[o + 2] = z; this.root[o + 3] = s.heading[i];
+      w.jumped = w.base !== null && Math.abs(x - w.x) + Math.abs(z - w.z) > 0.25;
+      w.x = x; w.z = z;
       if (r >= top) top = r + 1;
       const dx = x - cx, dy = y + 0.9 - cy, dz = z - cz;
       const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) * zoom;
       this.dress(r, s.activity[i], s.look[i], dist);
       this.act(r, s.activity[i], s.speed[i], s.since[i], dist, i);
-      if (dist < 9 && w.posture !== 'lie') this.notice(r, x, y, z, s.heading[i], dt); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, dt);
-      this.level(r, dist);
+      this.place(r, i);
+      if (dist < 9 && w.posture !== 'lie') this.notice(r, x, y, z, s.heading[i], dt, s.gaze ? -s.gaze[i] : undefined); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, dt);
+      this.level(r, dist, dist / zoom);
       if (w.dog) { this.walkDog(r, dt, zoom, cx, cy, cz); if (w.dog >= top) top = w.dog + 1; }
     }
     this.rootTop = top;
     if (!top) { for (const m of this.meshes) m.visible = false; this.caster.visible = false; return; }
-    this.rootTex.clearUpdateRanges();
-    if (top <= this.people) for (let k = 0; k * 32 < top; k++) this.rootTex.addUpdateRange(k * 128, 128);
     this.rootTex.needsUpdate = true;
     for (let k = 0; k < 4; k++) this.meshes[k].visible = this.levels[k].top > 0;
     this.caster.visible = this.shade.top > 0;
     this.renderPose(top);
     this.cpu += (performance.now() - t0 - this.cpu) * 0.05;
+  }
+
+  /** the root in the world: the person's place, their seat's height, and the origin's jumps at a seat taken out */
+  private place(r: number, i: number) {
+    const s = this.state, w = this.rows[r], o = r * 4, h = s.heading[i];
+    let ahead = 0, up = 0;
+    if (w.shift !== 0) {
+      const S = r * STATE_W * 4, k = Math.max(0, Math.min(1, (this.t - this.st[S + 17]) * this.st[S + 18]));
+      if (k >= 1) w.shift = 0; else ahead = w.shift * (1 - k * k * (3 - 2 * k));
+    }
+    const seat = s.seat ? s.seat[i] : 0;
+    if (seat > 0) {
+      const down = w.act === 'sit' || w.act === 'sitLaptop' || w.act === 'eat', k = Math.max(0, Math.min(1, s.since[i] / SIT_S)), e = k * k * (3 - 2 * k), on = down ? e : 1 - e;
+      if (w.who!.wheelchair) ahead += down ? SIT_FRONT + 0.4 * e : SIT_FRONT + 0.4 * (1 - e); // parked in front of the bench
+      else up = (seat - this.data.meta.seat) * on;
+    }
+    this.root[o] = s.x[i] + Math.sin(h) * ahead;
+    this.root[o + 1] = s.y[i] + up;
+    this.root[o + 2] = s.z[i] - Math.cos(h) * ahead;
+    this.root[o + 3] = h;
   }
 
   private renderPose(rows: number) {
@@ -348,7 +377,7 @@ export class PeopleRenderer {
       if (w.uid >= 0) continue;
       w.uid = this.state.uid[i];
       w.act = ''; w.posture = 'stand'; w.base = w.over = null; w.busy = w.next = 0; w.shot = false; w.rate = 0; w.level = GONE; w.fading = 0; w.dressed = '';
-      w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.dog = 0; w.who = null;
+      w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.dog = 0; w.who = null; w.rising = w.jumped = false; w.shift = 0;
       this.byUid.set(w.uid, r);
       this.slotOf[i] = r;
       const o = r * STATE_W * 4;
@@ -407,7 +436,8 @@ export class PeopleRenderer {
   }
 
   // ---------------------------------------------------------------------------------------------- levels of detail
-  private level(r: number, dist: number) {
+  /** dist: scaled by the lens; real: metres */
+  private level(r: number, dist: number, real: number) {
     const w = this.rows[r], q = this.q, t = this.t;
     if (w.fading) {
       if (t < w.fading) return;
@@ -416,28 +446,29 @@ export class PeopleRenderer {
       w.fading = 0;
     }
     const h = 1.1, cur = w.level;
-    let want = dist < q.near ? 0 : dist < q.mid ? 1 : dist < q.far ? 2 : dist < q.cull ? 3 : GONE;
+    let want = dist < q.near ? 0 : dist < q.mid ? 1 : dist < q.far ? 2 : 3;
     // hysteresis: a step down only past the edge
-    if (want > cur && cur < GONE && dist < [q.near, q.mid, q.far, q.cull][cur] * h) want = cur;
+    if (want > cur && cur < GONE && cur < 3 && dist < (cur === 0 ? q.near : cur === 1 ? q.mid : q.far) * h) want = cur;
+    if (real > (cur < GONE ? q.cull : q.cull * 0.96)) want = GONE;
     if (want === 0 && cur !== 0 && this.close >= q.close) want = 1;
+    // from one level to the next only, quicker when several are due (flying past)
+    let fade = FADE_S;
+    if (cur < GONE && Math.abs(want - cur) > 1) { want = cur + Math.sign(want - cur); fade = 0.12; }
     this.shadow(r, dist);
     if (want === cur) return;
     if (want < GONE && w.at[want] < 0) {
       if (this.builds >= (want === 0 ? 3 : 24)) return; // the rest next frame
       if (!this.build(r, want)) { if (want !== 0 || cur === 1 || !this.build(r, want = 1)) return; }
     }
-    // a new person appears by the same dither; neighbours cross over, farther jumps go through the nearer level only
-    const o = r * STATE_W * 4, first = cur === GONE && w.base !== null;
-    let from = cur;
-    if (Math.abs(want - cur) > 1) from = want === GONE ? cur : want < cur ? want + 1 : want - 1;
-    if (want === GONE && cur !== 3) { from = GONE; } // too near to dissolve level by level: gone at once (a cut, off camera)
-    this.st[o + 24] = first && want < 3 ? want + 0.999 : from;
+    // somebody new appears by the same dither
+    const o = r * STATE_W * 4;
+    this.st[o + 24] = cur === GONE ? want + 0.999 : cur;
     this.st[o + 25] = want;
     this.st[o + 26] = t;
-    this.st[o + 27] = 1 / FADE_S;
+    this.st[o + 27] = 1 / fade;
     this.wrote(r);
     w.level = want;
-    w.fading = t + FADE_S;
+    w.fading = t + fade;
     this.countClose();
   }
 
@@ -529,6 +560,7 @@ export class PeopleRenderer {
     w.base = c;
     w.rate = rate;
     w.busy = this.t + fade;
+    w.shift = 0;
     this.wrote(r);
   }
 
@@ -576,6 +608,7 @@ export class PeopleRenderer {
       w.next = 0;
       this.flag(r, 64, a === 'talk');
       this.flag(r, 128, a === 'throw');
+      this.flag(r, 256, a === 'catch');
       this.flag(r, 32, p.wheelchair);
       if (a === 'throw') this.aim(i, r);
     }
@@ -603,14 +636,18 @@ export class PeopleRenderer {
         const c = this.clip(down);
         this.play(r, c, 0, 1 / c.seconds, 0.3);
         w.busy = t + c.seconds; w.shot = true;
+        if (w.jumped) w.shift = SIT_FRONT;
       } else if (posture === 'stand' && !skip && !moving) {
         const c = this.clip(up);
         this.play(r, c, 1, -1 / c.seconds, 0.3);
-        w.busy = t + c.seconds; w.shot = true;
+        w.rising = this.state.seat !== undefined && this.state.seat[i] > 0 && up === 'sit_down';
+        w.busy = t + c.seconds + (w.rising ? 0.3 : 0); w.shot = true;
       } else if (!first) w.busy = 0;
       w.posture = posture;
       w.next = 0;
     }
+    let jump = false;
+    if (w.rising && (w.jumped || t >= w.busy)) { w.rising = false; w.busy = 0; jump = w.jumped; }
     if (w.shot && moving && posture === 'stand') { w.shot = false; w.busy = 0; } // already on the way
     if (t < w.busy) return;
     const afterShot = w.shot;
@@ -655,6 +692,7 @@ export class PeopleRenderer {
       }
       if (stay) w.next = t + stay;
     }
+    if (jump && t < w.busy) w.shift = -SIT_FRONT;
     this.overlay(r, t < w.waveUntil ? this.clip('ov_wave') : this.overFor(a, p, w), p.tempo);
   }
 
@@ -691,21 +729,21 @@ export class PeopleRenderer {
     this.wrote(r);
   }
 
-  /** the thrower's disc flies to the catcher in front */
+  /** the thrower's disc flies to whoever faces them (the catcher begins their clip later) */
   private aim(i: number, r: number) {
-    const s = this.state, fx = Math.sin(s.heading[i]), fz = -Math.cos(s.heading[i]), c = ACTIVITIES.indexOf('catch');
+    const s = this.state, fx = Math.sin(s.heading[i]), fz = -Math.cos(s.heading[i]);
     let best = 0;
     for (let k = 0; k < s.count; k++) {
-      if (s.activity[k] !== c) continue;
+      if (k === i || s.speed[k] > 0.3 || Math.sin(s.heading[k]) * fx - Math.cos(s.heading[k]) * fz > -0.8) continue;
       const dx = s.x[k] - s.x[i], dz = s.z[k] - s.z[i], f = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
-      if (f > 2 && f < 40 && side < 2 + f * 0.1 && (!best || f < best)) best = f;
+      if (f > 3 && f < 40 && side < 0.6 + f * 0.06 && (!best || f < best)) best = f;
     }
     this.st[r * STATE_W * 4 + 31] = best || 9;
     this.wrote(r);
   }
 
   // ---------------------------------------------------------------------------------------------- noticing the player
-  private notice(r: number, x: number, y: number, z: number, heading: number, dt: number) {
+  private notice(r: number, x: number, y: number, z: number, heading: number, dt: number, given?: number) {
     const w = this.rows[r], p = this.look;
     const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), dy = p.y - (y + 1.6);
     const reach = this.random(r, 21) < 0.65 ? 5.5 : 2.6; // some take more notice than others
@@ -718,11 +756,15 @@ export class PeopleRenderer {
         a0 = Math.max(-1.15, Math.min(1.15, ang));
         a1 = Math.max(-0.5, Math.min(0.5, -Math.atan2(dy, d)));
         // a wave back, now and then
-        if (w.who!.waves && this.t > w.waveNext && Math.abs(ang) < 0.9 && d < 4.5 && w.posture === 'stand' && (w.who!.carry === 'none' || w.who!.carry === 'strap') && !w.who!.cane && (w.act === 'stand' || w.act === 'walk')) {
+        if (given === undefined && w.who!.waves && this.t > w.waveNext && Math.abs(ang) < 0.9 && d < 4.5 && w.posture === 'stand' && (w.who!.carry === 'none' || w.who!.carry === 'strap') && !w.who!.cane && (w.act === 'stand' || w.act === 'walk')) {
           w.waveUntil = this.t + 2.3;
           w.waveNext = this.t + 45;
         }
       }
+    }
+    if (given !== undefined) { // the simulation says where to look (and waves itself); up or down only at the player
+      if (Math.abs(given - a0) > 0.4) a1 = 0;
+      a0 = Math.max(-1.15, Math.min(1.15, given));
     }
     this.gaze(r, a0, a1, dt);
   }
@@ -784,7 +826,8 @@ export class PeopleRenderer {
       if (w.base !== c) { this.play(r, c, moving ? 0 : this.random(owner, 4), rate, 0.3); if (!moving) w.next = t + 8 + 8 * this.random(owner, 9); } else if (moving) this.pace(o, w, rate, r);
     }
     const ex = R[b] - cx, ey = R[b + 1] + 0.4 - cy, ez = R[b + 2] - cz;
-    this.level(r, Math.sqrt(ex * ex + ey * ey + ez * ez) * zoom);
+    const far = Math.sqrt(ex * ex + ey * ey + ez * ez);
+    this.level(r, far * zoom, far);
   }
 
   // ---------------------------------------------------------------------------------------------- the rest
@@ -839,3 +882,8 @@ export class PeopleRenderer {
 
 const TALK = ['talk_a', 'talk_b', 'listen', 'listen', 'talk_a'] as const;
 const SIT = ['sit_a', 'sit_b', 'sit_c'] as const;
+
+/** The people part's way in (src/npc/people/index.ts). */
+export function createPeopleRenderer(ctx: NpcContext, state: PeopleState): Promise<PeopleRenderer> {
+  return PeopleRenderer.create({ state, camera: ctx.camera });
+}

@@ -153,7 +153,10 @@ void main() {
   p += mix( a, c, wB );
   if ( top == 22 && skel == 0 ) {
     if ( ( flags & 32 ) != 0 ) { q = qaxis( vec3( 1, 0, 0 ), s7.w ); p = vec3( 0.0, ${m.wheel.toFixed(3)}, - 0.02 ); } // the wheelchair's wheels
-    else if ( ( flags & 128 ) != 0 ) {
+    else if ( ( flags & 256 ) != 0 ) { // caught: in the hands from the moment it arrives
+      vec4 s1 = S( 1 );
+      if ( s1.z + s1.w * dt < 0.583 || s1.y > 0.0 ) p.y = - 60.0;
+    } else if ( ( flags & 128 ) != 0 ) {
       // the disc: in the hand, then away to the catcher (s7.w m ahead), spinning
       vec4 s1 = S( 1 );
       float fl = ( s1.z + s1.w * dt - ${m.disc.release.toFixed(3)} ) / max( s1.w, 0.01 );
