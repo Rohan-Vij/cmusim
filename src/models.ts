@@ -1,6 +1,6 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { Building } from './data';
-import { HeroManager } from './heroes/manager';
+import { HeroManager, type Hero } from './heroes/manager';
 
 /**
  * Hand-built hero models (Blender -> glTF). Models are authored in the shared local frame (Blender
@@ -31,17 +31,21 @@ export async function loadModels(buildings: Building[], spawn: { x: number; y: n
   const mgr = heroManager();
   // sign text is its own chunk (src/render/text.ts); src/main.ts has usually loaded it already
   const text = import('./render/text').catch(() => null); // a failed chunk only costs the wording
-  const out: { building: Building; root: THREE.Object3D }[] = [];
+  const out: { building: Building; root: THREE.Object3D }[] = [], heroes: Hero[] = [];
   await Promise.all(buildings.filter((b) => b.model).map(async (b) => {
     try {
       const hero = await mgr.add(b, { spawn });
-      // SIGN_<n> panels get their wording drawn on (now and on every LOD0 stream-in)
-      (await text)?.attachHeroSigns(hero.root, mgr);
+      heroes.push(hero);
       out.push({ building: b, root: hero.root });
     } catch (e) {
       console.warn(`model for ${b.name || b.id} failed to load; using procedural mesh`, e);
       delete b.model;
     }
   }));
+  // SIGN_<n> panels get their wording drawn on (now and on every LOD0 stream-in): nearest the start first, because the
+  // text atlas can fill up, and never in the order the files happened to arrive
+  const at = new THREE.Vector3(spawn.x, 0, -spawn.y), far = (h: Hero) => Math.hypot(h.origin.x - at.x, h.origin.z - at.z);
+  const signs = await text;
+  for (const h of heroes.sort((a, b) => far(a) - far(b))) signs?.attachHeroSigns(h.root, mgr);
   return out;
 }

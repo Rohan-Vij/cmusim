@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { GroundFeature, Tree } from './data';
+import { CANOPY_RES, COL_RES, EDGE_R, RES, rasterGround, type GroundBounds, type RasterFeature } from './groundRaster';
+import { inGroundWorker } from './groundWorker';
 import { envUniforms } from './env';
 import { finalizeMaterial, NOISE_TEXELS_PER_CELL } from './render/materials';
 import { CM_NOISE_CELLS } from './render/shaderchunks';
@@ -26,6 +28,7 @@ import { GLSL_NOISE } from './landscape/util';
  * mip-mapped 2048² average-colour map for distance (no shimmer, cheap far away).
  *
  * Feature order: OSM ground cover then landscape surfaces (later on top).
+ * The rasters are drawn by src/groundRaster.ts in a worker (GroundMap.ready).
  */
 
 export const PAT = {
@@ -106,22 +109,10 @@ export const GROUND_CLASSES: Record<string, ClassDef> = {
 
 interface Slot { key: string; cls: string; def: ClassDef; pattern: number; unit: [number, number]; colour: THREE.Color; joint: THREE.Color; stripes: number }
 
-export interface GroundBounds { x0: number; y0: number; w: number; d: number }
-
-const RES = 4096;
-const COL_RES = 2048;
-/** range of the edge-distance channel (B), in texels; must match G_EDGE_R in the GLSL */
-export const EDGE_R = 2;
-const CANOPY_RES = 1024;
 /** contact-shadow texture (src/landscape/contact.ts): texels across the terrain's width (~0.41 m each) */
 const CONTACT_RES = 4096;
 /** moving bodies with a contact disc (CONTACT_BODIES in src/landscape/contact.ts) */
 const G_OCC = 6;
-
-// scratch buffers for the scanline fill (grown on demand, reused by every feature: no per-row garbage)
-let edgeBuf = new Float64Array(4096);
-let xsBuf = new Float64Array(256);
-const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 
 const measure = (name: string, start: number) => {
   try { performance.measure(name, { start, end: performance.now() }); } catch { /* no User Timing L3 */ }
@@ -129,8 +120,10 @@ const measure = (name: string, start: number) => {
 
 export class GroundMap {
   readonly res = RES;
-  /** RGBA per texel: slot, angle, edge distance (0..255 = 0..EDGE_R texels), slot across the edge */
-  readonly ids = new Uint8Array(RES * RES * 4);
+  /** RGBA per texel: slot, angle, edge distance (0..255 = 0..EDGE_R texels), slot across the edge; empty until `ready` */
+  ids: Uint8Array = new Uint8Array(0);
+  /** resolves when the rasters are in (a worker draws them while the rest of the scene is built) */
+  readonly ready: Promise<void>;
   readonly slots: Slot[] = [];
   readonly idTex: THREE.DataTexture;
   readonly slotTex: THREE.DataTexture;
@@ -144,24 +137,28 @@ export class GroundMap {
   readonly contactK = { value: 1 };
   private readonly slotIndex = new Map<string, number>();
 
-  private readonly ids32: Uint32Array | null = LITTLE_ENDIAN ? new Uint32Array(this.ids.buffer) : null;
   private overflowWarned = false;
 
   constructor(features: GroundFeature[], readonly b: GroundBounds, trees: Tree[] = []) {
     const t0 = performance.now();
     this.slot('base', {});
-    // everything starts as base, far from any edge
-    if (this.ids32) this.ids32.fill(255 << 16);
-    else for (let o = 0; o < this.ids.length; o += 4) this.ids[o + 2] = 255;
-    for (const f of features) this.fill(f);
-    measure('cm:groundmap-fill', t0);
-    const te = performance.now();
-    for (const f of features) this.edges(f);
-    measure('cm:groundmap-edges', te);
-    this.idTex = new THREE.DataTexture(this.ids, RES, RES, THREE.RGBAFormat, THREE.UnsignedByteType);
-    this.idTex.magFilter = this.idTex.minFilter = THREE.NearestFilter;
-    this.idTex.generateMipmaps = false;
-    this.idTex.needsUpdate = true;
+    const fs: RasterFeature[] = features.map((f) => ({
+      slot: this.slot(f.cls, f), ang: Math.round(((((f.angle ?? 0) % 180) + 180) % 180) / 180 * 256) & 255, rings: f.rings,
+    }));
+    const tex = (w: number, format: THREE.PixelFormat, filter: THREE.MagnificationTextureFilter) => {
+      const t = new THREE.DataTexture(null, w, w, format, THREE.UnsignedByteType);
+      t.magFilter = t.minFilter = filter;
+      return t;
+    };
+    this.idTex = tex(RES, THREE.RGBAFormat, THREE.NearestFilter);
+    // the far view's colours, mipmapped
+    this.colTex = tex(COL_RES, THREE.RGBAFormat, THREE.LinearFilter);
+    this.colTex.colorSpace = THREE.SRGBColorSpace;
+    this.colTex.minFilter = THREE.LinearMipmapLinearFilter;
+    this.colTex.generateMipmaps = true;
+    this.colTex.anisotropy = 8;
+    // soft tree-canopy coverage (shade + leaf litter under trees)
+    this.canopyTex = tex(CANOPY_RES, THREE.RedFormat, THREE.LinearFilter);
 
     // slot table: 4 rows of RGBA float
     const n = 256;
@@ -177,10 +174,19 @@ export class GroundMap {
     this.slotTex.magFilter = this.slotTex.minFilter = THREE.NearestFilter;
     this.slotTex.needsUpdate = true;
 
-    const tc = performance.now();
-    this.colTex = this.buildColour();
-    measure('cm:groundmap-colour', tc);
-    this.canopyTex = this.buildCanopy(trees);
+    const lut = new Float64Array(256 * 4);
+    this.slots.forEach((s, i) => {
+      const c = s.colour.clone().convertLinearToSRGB();
+      lut.set([c.r * 255, c.g * 255, c.b * 255, s.def.natural ? 255 : 0], i * 4);
+    });
+    this.ready = inGroundWorker('ground', { bounds: b, features: fs, lut, trees: Float64Array.from(trees.flatMap((t) => [t.x, t.y, t.r])) }, rasterGround).then((r) => {
+      this.ids = r.ids;
+      const show = (t: THREE.DataTexture, data: Uint8Array) => { t.image.data = data as Uint8Array<ArrayBuffer>; t.needsUpdate = true; };
+      show(this.idTex, r.ids);
+      show(this.colTex, r.colour);
+      show(this.canopyTex, r.canopy);
+      measure('cm:groundmap', t0);
+    });
     {
       const w = CONTACT_RES, h = Math.max(1, Math.round(CONTACT_RES * this.b.d / this.b.w));
       const t = new THREE.DataTexture(new Uint8Array(w * h), w, h, THREE.RedFormat, THREE.UnsignedByteType);
@@ -191,7 +197,6 @@ export class GroundMap {
       t.needsUpdate = true;
       this.contactTex = t;
     }
-    measure('cm:groundmap', t0);
   }
 
   private slot(cls: string, f: Partial<GroundFeature>): number {
@@ -216,221 +221,16 @@ export class GroundMap {
     return i;
   }
 
-  /** Exact even-odd scanline fill of a feature's rings (pixel centres). Allocation-free per row. */
-  private fill(f: GroundFeature) {
-    const slot = this.slot(f.cls, f);
-    const ang = Math.round(((((f.angle ?? 0) % 180) + 180) % 180) / 180 * 256) & 255;
-    const { x0, y0, w, d } = this.b;
-    const sx = RES / w, sy = RES / d;
-    let nv = 0;
-    for (const ring of f.rings) nv += ring.length;
-    if (edgeBuf.length < nv * 4) edgeBuf = new Float64Array(nv * 8);
-    if (xsBuf.length < nv) xsBuf = new Float64Array(nv * 2);
-    const edges = edgeBuf; // x0, y0, x1, y1 in pixel space
-    const xs = xsBuf;
-    let ne = 0;
-    let ymin = Infinity, ymax = -Infinity;
-    for (const ring of f.rings) {
-      const n = ring.length;
-      for (let i = 0; i < n; i++) {
-        const a = ring[i], c = ring[i + 1 === n ? 0 : i + 1];
-        const ay = (a[1] - y0) * sy, cy = (c[1] - y0) * sy;
-        if (ay === cy) continue;
-        edges[ne] = (a[0] - x0) * sx; edges[ne + 1] = ay; edges[ne + 2] = (c[0] - x0) * sx; edges[ne + 3] = cy;
-        ne += 4;
-        if (ay < ymin) ymin = ay;
-        if (cy < ymin) ymin = cy;
-        if (ay > ymax) ymax = ay;
-        if (cy > ymax) ymax = cy;
-      }
-    }
-    const j0 = Math.max(0, Math.ceil(ymin - 0.5)), j1 = Math.min(RES - 1, Math.floor(ymax - 0.5));
-    const ids = this.ids, ids32 = this.ids32;
-    const packed = (slot | (ang << 8) | (255 << 16) | (slot << 24)) >>> 0; // little-endian (slot, angle, far, slot)
-    for (let j = j0; j <= j1; j++) {
-      const yc = j + 0.5;
-      let nx = 0;
-      for (let e = 0; e < ne; e += 4) {
-        const ay = edges[e + 1], cy = edges[e + 3];
-        if ((ay <= yc) !== (cy <= yc)) {
-          const t = (yc - ay) / (cy - ay);
-          const x = edges[e] + (edges[e + 2] - edges[e]) * t;
-          // insertion sort (a handful of crossings per row)
-          let q = nx++;
-          while (q > 0 && xs[q - 1] > x) { xs[q] = xs[q - 1]; q--; }
-          xs[q] = x;
-        }
-      }
-      const row = j * RES;
-      for (let k = 0; k + 1 < nx; k += 2) {
-        const i0 = Math.max(0, Math.ceil(xs[k] - 0.5)), i1 = Math.min(RES - 1, Math.floor(xs[k + 1] - 0.5));
-        if (i1 < i0) continue;
-        if (ids32) ids32.fill(packed, row + i0, row + i1 + 1);
-        else for (let i = i0; i <= i1; i++) { const o = (row + i) * 4; ids[o] = slot; ids[o + 1] = ang; ids[o + 2] = 255; ids[o + 3] = slot; }
-      }
-    }
-  }
-
-  /**
-   * Edge distances, after every feature is painted. For each texel within EDGE_R of one of the
-   * feature's edges: the exact distance to the segment, kept when the final map has the feature's
-   * class on exactly one side of the edge (sampled 0.75 texel either side) and it beats the texel's
-   * current distance. Edges painted over by later features (on either side, or on the inside: a
-   * lawn's edge under a walk) are ignored, so the result only depends on the final map, not on paint
-   * order, and a boundary's distances all come from the edge that really draws it.
-   */
-  private edges(f: GroundFeature) {
-    const { x0, y0, w, d } = this.b;
-    const sx = RES / w, sy = RES / d;
-    const ids = this.ids;
-    const R = EDGE_R, top = RES - 1, fs = this.slot(f.cls, f);
-    const slotAt = (px: number, py: number) => {
-      const i = px < 0 ? 0 : px >= RES ? top : px | 0;
-      const j = py < 0 ? 0 : py >= RES ? top : py | 0;
-      return ids[(j * RES + i) * 4];
-    };
-    for (const ring of f.rings) {
-      const n = ring.length;
-      for (let e = 0; e < n; e++) {
-        const a = ring[e], c = ring[e + 1 === n ? 0 : e + 1];
-        const ax = (a[0] - x0) * sx, ay = (a[1] - y0) * sy;
-        const dx = (c[0] - x0) * sx - ax, dy = (c[1] - y0) * sy - ay;
-        const L2 = dx * dx + dy * dy;
-        if (L2 < 1e-10) continue;
-        const L = Math.sqrt(L2), nx = -dy / L, ny = dx / L;
-        const ylo = Math.min(ay, ay + dy), yhi = Math.max(ay, ay + dy);
-        const j0 = Math.max(0, Math.floor(ylo - R - 0.5)), j1 = Math.min(top, Math.ceil(yhi + R - 0.5));
-        for (let j = j0; j <= j1; j++) {
-          const yc = j + 0.5;
-          // x extent of the segment within R rows of this one
-          let xa: number, xb: number;
-          if (Math.abs(dy) < 1e-9) { xa = Math.min(ax, ax + dx); xb = Math.max(ax, ax + dx); } else {
-            let t0 = (yc - R - ay) / dy, t1 = (yc + R - ay) / dy;
-            if (t0 > t1) { const q = t0; t0 = t1; t1 = q; }
-            t0 = t0 < 0 ? 0 : t0 > 1 ? 1 : t0; t1 = t1 < 0 ? 0 : t1 > 1 ? 1 : t1;
-            const xp = ax + dx * t0, xq = ax + dx * t1;
-            xa = Math.min(xp, xq); xb = Math.max(xp, xq);
-          }
-          const i0 = Math.max(0, Math.floor(xa - R - 0.5)), i1 = Math.min(top, Math.ceil(xb + R - 0.5));
-          const row = j * RES;
-          for (let i = i0; i <= i1; i++) {
-            const xc = i + 0.5;
-            let t = ((xc - ax) * dx + (yc - ay) * dy) / L2;
-            const clamped = t <= 0 || t >= 1;
-            t = t < 0 ? 0 : t > 1 ? 1 : t;
-            const qx = ax + dx * t, qy = ay + dy * t;
-            const ux = xc - qx, uy = yc - qy;
-            const u = Math.sqrt(ux * ux + uy * uy);
-            if (u >= R) continue;
-            const o = (row + i) * 4;
-            const q = Math.round((u / R) * 255);
-            if (q >= ids[o + 2]) continue;
-            // the classes on both sides of the edge (past a segment end: along the texel's direction)
-            let mx = nx, my = ny;
-            if (clamped && u > 0.25) { mx = ux / u; my = uy / u; }
-            // a real boundary has this feature's class on exactly one side (an edge painted over on its inside, like
-            // a lawn's edge under a walk, is not one), and the texel is on one of the two sides
-            const sp = ids[o];
-            const s1 = slotAt(qx + mx * 0.75, qy + my * 0.75), s2 = slotAt(qx - mx * 0.75, qy - my * 0.75);
-            if ((s1 === fs) === (s2 === fs) || (sp !== s1 && sp !== s2)) continue;
-            const across = s1 !== sp ? s1 : s2;
-            ids[o + 2] = q;
-            ids[o + 3] = across;
-          }
-        }
-      }
-    }
-  }
-
-  private buildColour() {
-    const out = new Uint8Array(COL_RES * COL_RES * 4);
-    // per-slot sRGB colour (0..255, fractional)
-    const lut = new Float64Array(256 * 4);
-    this.slots.forEach((s, i) => {
-      const c = s.colour.clone().convertLinearToSRGB();
-      lut[i * 4] = c.r * 255; lut[i * 4 + 1] = c.g * 255; lut[i * 4 + 2] = c.b * 255; lut[i * 4 + 3] = s.def.natural ? 255 : 0;
-    });
-    // a 2×2 block of one slot, away from any edge (most of the map), is a table lookup
-    const solid = new Uint8Array(256 * 4);
-    for (let q = 0; q < 1024; q++) solid[q] = lut[q];
-    const solid32 = LITTLE_ENDIAN ? new Uint32Array(solid.buffer) : null;
-    const out32 = LITTLE_ENDIAN ? new Uint32Array(out.buffer) : null;
-    const ids = this.ids;
-    const ROW = RES * 4; // bytes per id-map row
-    // a texel whose centre is within half a texel of an edge is partly covered by the class across it:
-    // coverage of its own class ≈ 0.5 + distance (texels), so the colour map is anti-aliased too
-    const HALF = Math.ceil((0.5 / EDGE_R) * 255);
-    const acc = [0, 0, 0, 0];
-    const add = (o: number) => {
-      const s = ids[o] << 2;
-      const q = ids[o + 2];
-      if (q >= HALF) { acc[0] += lut[s]; acc[1] += lut[s + 1]; acc[2] += lut[s + 2]; acc[3] += lut[s + 3]; return; }
-      const cov = 0.5 + (q / 255) * EDGE_R, x = ids[o + 3] << 2;
-      acc[0] += lut[x] + (lut[s] - lut[x]) * cov; acc[1] += lut[x + 1] + (lut[s + 1] - lut[x + 1]) * cov;
-      acc[2] += lut[x + 2] + (lut[s + 2] - lut[x + 2]) * cov; acc[3] += lut[x + 3] + (lut[s + 3] - lut[x + 3]) * cov;
-    };
-    // 2×2 box filter (RES = 2 × COL_RES)
-    for (let j = 0; j < COL_RES; j++) {
-      const r0 = 2 * j * ROW, r1 = r0 + ROW;
-      let o = j * COL_RES * 4;
-      for (let x = 0; x < ROW; x += 8, o += 4) {
-        const a = r0 + x, b = a + 4, c = r1 + x, e = c + 4;
-        const sa = ids[a];
-        if (sa === ids[b] && sa === ids[c] && sa === ids[e] &&
-            ids[a + 2] >= HALF && ids[b + 2] >= HALF && ids[c + 2] >= HALF && ids[e + 2] >= HALF) {
-          if (out32) out32[o >> 2] = solid32![sa];
-          else { const q = sa << 2; out[o] = solid[q]; out[o + 1] = solid[q + 1]; out[o + 2] = solid[q + 2]; out[o + 3] = solid[q + 3]; }
-          continue;
-        }
-        acc[0] = acc[1] = acc[2] = acc[3] = 0;
-        add(a); add(b); add(c); add(e);
-        out[o] = acc[0] / 4; out[o + 1] = acc[1] / 4; out[o + 2] = acc[2] / 4; out[o + 3] = acc[3] / 4;
-      }
-    }
-    const tex = new THREE.DataTexture(out, COL_RES, COL_RES, THREE.RGBAFormat, THREE.UnsignedByteType);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.magFilter = THREE.LinearFilter;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.generateMipmaps = true;
-    tex.anisotropy = 8;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
   /** The contact texture's buffer in local metres, for src/landscape/contact.ts to draw into. */
   contactRaster() {
     const img = this.contactTex.image as { data: Uint8Array; width: number; height: number };
     return { data: img.data, w: img.width, h: img.height, x0: this.b.x0, y0: this.b.y0, sx: img.width / this.b.w, sy: img.height / this.b.d };
   }
 
-  /** Upload the contact texture after drawing into contactRaster(). */
-  contactUploaded() {
+  /** Show the contact texture drawn from contactRaster(). */
+  contactUploaded(data: Uint8Array) {
+    this.contactTex.image.data = data as Uint8Array<ArrayBuffer>;
     this.contactTex.needsUpdate = true;
-  }
-
-  /** Soft tree-canopy coverage (shade + leaf litter under trees). */
-  private buildCanopy(trees: Tree[]) {
-    const out = new Uint8Array(CANOPY_RES * CANOPY_RES);
-    const { x0, y0, w, d } = this.b;
-    const sx = CANOPY_RES / w, sy = CANOPY_RES / d;
-    for (const t of trees) {
-      const r = Math.max(t.r, 1.2) * 1.1;
-      const ci = (t.x - x0) * sx, cj = (t.y - y0) * sy, rp = r * sx;
-      for (let j = Math.max(0, Math.floor(cj - rp)); j <= Math.min(CANOPY_RES - 1, Math.ceil(cj + rp)); j++) {
-        for (let i = Math.max(0, Math.floor(ci - rp)); i <= Math.min(CANOPY_RES - 1, Math.ceil(ci + rp)); i++) {
-          const q = Math.hypot(i + 0.5 - ci, j + 0.5 - cj) / rp;
-          if (q >= 1) continue;
-          const v = Math.round(255 * (1 - q * q));
-          const o = j * CANOPY_RES + i;
-          if (v > out[o]) out[o] = v;
-        }
-      }
-    }
-    const tex = new THREE.DataTexture(out, CANOPY_RES, CANOPY_RES, THREE.RedFormat, THREE.UnsignedByteType);
-    tex.magFilter = THREE.LinearFilter;
-    tex.minFilter = THREE.LinearFilter;
-    tex.needsUpdate = true;
-    return tex;
   }
 
   private texel(x: number, y: number) {
@@ -470,7 +270,7 @@ uniform sampler2D uGContact;
 uniform vec4 uGOcc[${G_OCC}]; uniform float uGContactK;
 uniform vec4 uGBounds;
 uniform float uGRes;
-// range of the id map's edge-distance channel (B), in texels (EDGE_R in groundcover.ts)
+// range of the id map's edge-distance channel (B), in texels (EDGE_R in groundRaster.ts)
 #define G_EDGE_R ${EDGE_R}.0
 vec4 gSlot(int s, int row) { return texelFetch(uGSlots, ivec2(s, row), 0); }
 // ground slot at local (x, y); exact to the sub-texel edge (signed distance from the 4 nearest texels). Also sets

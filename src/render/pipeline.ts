@@ -9,6 +9,7 @@ import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js
 import type { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { env } from '../env';
+import { CompileGate } from './compileGate';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
@@ -48,8 +49,11 @@ export { SHADOW_PROXY_LAYER };
  *
  * Quality (contract C1): window 'cmusim:quality' {quality, settings} fires on construction, on every
  * setQuality / override and whenever 'cmusim:quality-request' arrives. setQuality() compiles the next
- * preset while the current one keeps rendering and swaps when ready. warmup() compiles everything
- * (scene, shadow depth, post passes; optionally other presets) so nothing compiles afterwards.
+ * preset while the current one keeps rendering and swaps when ready.
+ * Loading: precompile(object) starts an object's programs as soon as the loader has built it; warmup() then waits only
+ * for what the start position can show (every heading), the shadow depth and post programs. The rest compiles in the
+ * background a few objects per frame, behind src/render/compileGate.ts, which keeps a draw out until its program is
+ * ready instead of blocking the frame. settled() resolves when nothing is left.
  * Scene changes (contract C4): window 'cmusim:scene-changed' rescans shadow policy and lamps (and redraws the
  * atlas), except when only hero LOD0 levels streamed in / out and they hold nothing either scan acts on.
  *
@@ -78,6 +82,8 @@ const WARM_LAYER = 29;
 const DEG = Math.PI / 180;
 /** the SunLight's cascade count and the mask of all of them (src/render/shadowCascades.ts) */
 const CASCADES = 2;
+/** programs compiling at once behind the running game: the driver's compiler threads take cores from the frame loop */
+const BACKGROUND = 2;
 const ALL_CASCADES = 3;
 
 /**
@@ -167,6 +173,14 @@ function chainTargets(c: PostChain): THREE.WebGLRenderTarget[] {
   return [...out];
 }
 
+/** casters with the same key get the same shadow-depth program */
+function depthKind(o: THREE.Mesh): string {
+  const m = [o.material].flat()[0] as THREE.MeshStandardMaterial | undefined, g = o.geometry, i = o as unknown as THREE.InstancedMesh & THREE.SkinnedMesh;
+  const cut = !!m && (m.alphaTest > 0 || m.alphaToCoverage || !!m.displacementMap);
+  return [o.customDepthMaterial?.uuid, i.isInstancedMesh, !!i.instanceColor, i.isSkinnedMesh, (o as unknown as THREE.BatchedMesh).isBatchedMesh, (o as unknown as THREE.Points).isPoints, (o as unknown as THREE.Line).isLine,
+    m?.side, m?.shadowSide, cut && m.uuid, !!m?.map, !!m?.wireframe, Object.keys(g.morphAttributes).join(), Object.entries(g.attributes).map(([n, a]) => n + a.itemSize).join()].join('|');
+}
+
 const tick = () => new Promise<void>((res) => setTimeout(res, 16));
 
 export class RenderPipeline {
@@ -220,6 +234,11 @@ export class RenderPipeline {
   /** WebGL renderer string (WEBGL_debug_renderer_info) and the preset it maps to */
   readonly gpu: string;
   readonly gpuQuality: Quality;
+  private readonly gate: CompileGate;
+  /** objects whose programs still have to be started (warmup's tail), and materials x geometry layouts already started */
+  private compileQueue: THREE.Object3D[] = [];
+  private readonly compiled = new Set<string>();
+  private settleWaiters: (() => void)[] = [];
   quality: Quality;
   /** the cinema tier is on (quality is then 'ultra') */
   cinema = false;
@@ -237,6 +256,8 @@ export class RenderPipeline {
   constructor(opts: PipelineOptions) {
     ({ renderer: this.renderer, scene: this.scene, camera: this.camera } = opts);
     const r = this.renderer;
+    r.debug.checkShaderErrors = false; // it stalls on every program's first use; the compile gate reports failed links
+    this.gate = new CompileGate(r, this.scene, this.camera);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false; // the cadence in updateShadows() sets needsUpdate
@@ -359,14 +380,15 @@ export class RenderPipeline {
    * post chain compile while the current one keeps rendering; the promise resolves once swapped.
    * A newer call supersedes a pending one.
    */
-  async setQuality(tier: Tier): Promise<void> {
+  async setQuality(tier: Tier, moment?: () => Promise<void>): Promise<void> {
     const cinema = tier === 'cinema', q = cinema ? 'ultra' : tier;
     if (!isQuality(q)) throw new Error(`unknown quality ${q} (low | medium | high | ultra | cinema)`);
     const token = ++this.qToken;
     const t0 = performance.now();
     if (cinema) await this.loadCinema();
     const next = { ...(cinema ? CINEMA : QUALITY[q]), ...this.overrides };
-    await this.precompile(next);
+    await this.precompilePreset(next);
+    await moment?.(); // Auto swaps while the player stands still
     if (token !== this.qToken) return;
     this.quality = q;
     this.cinema = cinema;
@@ -733,6 +755,7 @@ export class RenderPipeline {
   update(dt: number, focus: THREE.Vector3) {
     this.time += dt;
     this.frame++;
+    this.pumpCompiles(dt);
     void focus;
 
     // --- late scene changes (contract C4): shadow policy, lamp registry, stray materials
@@ -853,24 +876,197 @@ export class RenderPipeline {
   // ---------------------------------------------------------------- shader warm-up
 
   /**
-   * Compile everything the current preset can draw — scene materials exactly as the scene pass draws
-   * them (HDR target: no tone mapping, linear output), the shadow-depth variant of every caster and
-   * every post pass — so moving around, night, weather, shadow toggles and quality switches compile
-   * nothing later. `presets` are warmed too (silently: no 'cmusim:quality'); the active one is restored.
-   * Window 'cmusim:warmup' {phase: 'begin' | 'end'} brackets it: systems that hide objects at load
-   * (crowd cells, LODs) show everything they can draw on 'begin' and restore on 'end'.
+   * Start compiling what `roots` draw in the scene pass, without waiting: the loader calls it as soon as an object is
+   * in the scene, so the driver works while the rest is built. (Lights, fog and environment are fixed by then.)
+   */
+  precompile(...roots: THREE.Object3D[]) {
+    const list: THREE.Object3D[] = [];
+    for (const root of roots) root.traverse((o) => { if (this.wants(o)) list.push(o); });
+    this.issue(list);
+  }
+
+  /** What programs depend on besides the scene's objects: the late chunks. Before the first precompile(). */
+  async prepare(): Promise<void> {
+    await Promise.all([extrasReady, cascadesReady]);
+    if (this.cinema) await this.loadCinema();
+    this.setupCascades();
+    if (chainKey(this.settings) !== this.chain.key) this.applyQuality(); // built with the stand-ins
+  }
+
+  /** Draw `mesh`'s material as `quick` (a cheap version of it, tier 0) until its own program is ready, then fade over. */
+  standIn(mesh: THREE.Mesh, quick: THREE.Material) {
+    finalizedMaterials.delete(quick); // it keeps its own shading tier
+    quick.defines = { ...quick.defines, CM_DETAIL: 0 };
+    this.gate.standIn(mesh.material as THREE.Material, quick);
+    const as = new THREE.Mesh(mesh.geometry, quick);
+    as.receiveShadow = mesh.receiveShadow;
+    this.issue([as]);
+  }
+
+  /** Is this a drawable whose material and geometry layout haven't been started yet? (marks it) */
+  private wants(o: THREE.Object3D, mark = true): boolean {
+    const m = o as THREE.InstancedMesh & THREE.SkinnedMesh;
+    if (!(m.isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) || !m.material) return false;
+    if (m.isMesh) this.adoptStray(m);
+    const g = m.geometry, key = `${m.isInstancedMesh ? (m.instanceColor ? 'ic' : 'i') : ''}${m.isSkinnedMesh ? 's' : ''}${(o as THREE.BatchedMesh).isBatchedMesh ? 'b' : ''}` +
+      `${g?.attributes.color?.itemSize === 4 ? 'a' : ''}${g?.attributes.tangent ? 't' : ''}${Object.keys(g?.morphAttributes ?? {}).join('')}`;
+    let fresh = false;
+    for (const mat of [m.material].flat()) {
+      const k = `${mat.id}|${mat.version}|${key}`;
+      if (this.compiled.has(k)) continue;
+      fresh = true;
+      if (mark) this.compiled.add(k);
+    }
+    return fresh;
+  }
+
+  /** compile into the target the scene pass draws to (HDR: no tone mapping, linear output) */
+  private issue(list: Iterable<THREE.Object3D>, again = false) {
+    const r = this.renderer, prev = r.getRenderTarget();
+    r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
+    try { this.gate.issue(list, again); } finally { r.setRenderTarget(prev); }
+  }
+
+  /** What the camera's position shows in every direction (by material), without drawing it. */
+  private viewNeeds(): Map<THREE.Material, THREE.Object3D[]> {
+    const r = this.renderer, sm = r.shadowMap, prev = r.getRenderTarget(), pending = sm.needsUpdate;
+    const cam = this.camera.clone();
+    cam.fov = 100;
+    cam.aspect = 1;
+    cam.updateProjectionMatrix();
+    this.camera.getWorldPosition(cam.position);
+    sm.needsUpdate = false;
+    r.setRenderTarget(this.chain.sceneRT);
+    try {
+      return this.gate.record(() => {
+        for (let k = 0; k < 4; k++) {
+          cam.rotation.set(0, this.camera.rotation.y + k * Math.PI / 2, 0, 'YXZ');
+          cam.updateMatrixWorld(true);
+          r.render(this.scene, cam);
+        }
+      }).view;
+    } finally {
+      r.setRenderTarget(prev);
+      sm.needsUpdate = pending;
+    }
+  }
+
+  /** Start the post passes' programs: the full-screen draws of one dry frame (each pass has set its defines by then). */
+  private issuePost(): THREE.Material[] {
+    const r = this.renderer, prev = r.getRenderTarget(), sm = r.shadowMap, pending = sm.needsUpdate;
+    sm.needsUpdate = false;
+    const { passes } = this.gate.record(() => this.render());
+    sm.needsUpdate = pending;
+    for (const p of passes) {
+      r.setRenderTarget(p.target);
+      r.compile(new THREE.Mesh((p.object as THREE.Mesh).geometry, p.material), p.camera); // (a pass swaps its quad's material)
+    }
+    r.setRenderTarget(prev);
+    this.gate.track();
+    return passes.map((p) => p.material);
+  }
+
+  /**
+   * Ready the first frame: compile what the start position can show in every direction, the shadow-depth variant of
+   * every kind of caster and the post passes, and render one frame. Everything else the scene can draw (scene materials
+   * exactly as the scene pass draws them) compiles in the background afterwards (update(), settled()), so moving around,
+   * night, weather and shadow toggles find their programs made. With `presets`, everything is compiled here and now,
+   * those presets included (silently: no 'cmusim:quality'); the active one is restored.
+   * Window 'cmusim:warmup' {phase: 'begin' | 'end'} brackets the look at the whole scene: systems that hide objects at
+   * load (crowd cells, LODs) show everything they can draw on 'begin' and restore on 'end'.
    */
   async warmup(presets: Quality[] = []): Promise<void> {
     const t0 = performance.now();
+    await this.prepare();
+    this.policy.check();
+    this.scanLamps(); // adopts stray materials before anything compiles
+    if (presets.length || this.cinema) {
+      await this.warmEverything(presets);
+      performance.measure('cm:warmup', { start: t0 });
+      return;
+    }
+    const needs = this.viewNeeds();
+    const first: THREE.Object3D[] = [];
+    // (a material with a stand-in starts with the background ones, first: the ground alone keeps a core busy for seconds)
+    for (const [m, list] of needs) if (!this.gate.standInOf(m)) for (const o of list) if (this.wants(o)) first.push(o);
+    this.issue(first);
+    const wait = new Set<THREE.Material>(this.issuePost());
+    for (const m of needs.keys()) wait.add(this.gate.standInOf(m) ?? m);
+    performance.measure('cm:warm-needs', { start: t0 });
+    // the whole scene, noted now and compiled behind the running game
     dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
     try {
-      await extrasReady;
-      await cascadesReady;
-      if (this.cinema) await this.loadCinema();
-      this.setupCascades();
-      if (chainKey(this.settings) !== this.chain.key) this.applyQuality(); // built with the stand-ins
-      this.policy.check();
-      this.scanLamps(); // adopts stray materials before anything compiles
+      const t1 = performance.now();
+      this.warmShadowDepth();
+      this.depthWarmVersion = this.policy.version;
+      performance.measure('cm:warm-depth', { start: t1 });
+      this.scene.traverse((o) => { if ((o as THREE.Mesh).material) this.compileQueue.push(o); });
+    } finally {
+      dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
+    }
+    const t2 = performance.now();
+    await this.gate.ready(wait);
+    this.gate.started = (o) => !this.wants(o, false);
+    this.gate.up();
+    performance.measure('cm:warm-wait', { start: t2 });
+    const t3 = performance.now();
+    this.forceShadow = true;
+    this.updateShadows();
+    this.render();
+    performance.measure('cm:warm-frame', { start: t3 });
+    performance.measure('cm:warmup', { start: t0 });
+  }
+
+  /** warmup's tail, a slice per frame: start a few programs, take in the finished ones. */
+  private pumpCompiles(dt: number) {
+    if (!this.compileQueue.length && !this.gate.active) return;
+    const end = performance.now() + 2, batch: THREE.Object3D[] = [];
+    for (const o of this.gate.missing) if (this.wants(o)) batch.push(o); // on screen now: first
+    this.gate.missing.clear();
+    while (this.compileQueue.length && this.gate.pending < BACKGROUND && performance.now() < end) {
+      const o = this.compileQueue.pop()!;
+      if (!this.wants(o)) continue;
+      batch.push(o);
+      if (batch.length >= 2) break;
+    }
+    if (batch.length) this.issue(batch, true);
+    if (!this.compileQueue.length) this.gate.hold = false;
+    this.gate.poll(1, dt);
+    if (this.compiling) return;
+    for (const f of this.settleWaiters.splice(0)) f();
+  }
+
+  /**
+   * Time one frame of the running scene, turned `turn` radians from the camera's heading: CPU ms to submit it, and ms
+   * until the GPU finished it. Blocks for that long; call it before the frame's own render, which then replaces it.
+   */
+  probeFrame(turn: number): { cpuMs: number; totalMs: number } {
+    const gl = this.renderer.getContext(), cam = this.camera, px = new Uint8Array(4), q = cam.quaternion.clone();
+    const finish = () => { this.renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    finish(); // whatever was queued before
+    cam.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
+    cam.updateMatrixWorld();
+    const t0 = performance.now();
+    this.render();
+    const t1 = performance.now();
+    finish();
+    const t2 = performance.now();
+    cam.quaternion.copy(q);
+    cam.updateMatrixWorld();
+    return { cpuMs: t1 - t0, totalMs: t2 - t0 };
+  }
+
+  /** warmup's background tail is still running */
+  get compiling() { return this.compileQueue.length > 0 || this.gate.active; }
+
+  /** Resolves when every program the scene needs is ready (frames must keep rendering). */
+  settled(): Promise<void> {
+    return this.compiling ? new Promise((res) => this.settleWaiters.push(res)) : Promise.resolve();
+  }
+
+  private async warmEverything(presets: Quality[]) {
+    dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
+    try {
       await this.warmCurrent();
       const home = this.quality;
       const others = [...new Set(presets)].filter((q) => isQuality(q) && q !== home);
@@ -890,7 +1086,6 @@ export class RenderPipeline {
       dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
       this.cull.freeMembers();
     }
-    performance.measure('cm:warmup', { start: t0 });
   }
 
   private async warmCurrent() {
@@ -928,9 +1123,11 @@ export class RenderPipeline {
   compileLate(object: THREE.Object3D): Promise<unknown> {
     const r = this.renderer, prev = r.getRenderTarget();
     r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
+    object.traverse((o) => { this.wants(o); });
     try {
       return r.compileAsync(object, this.camera, this.scene);
     } finally {
+      this.gate.ignoreNew(); // the caller waits before it shows the object
       r.setRenderTarget(prev);
     }
   }
@@ -949,10 +1146,15 @@ export class RenderPipeline {
     const r = this.renderer, cam = this.camera, sun = this.sun;
     const hidden: THREE.Object3D[] = [], culled: THREE.Object3D[] = [];
     const hooked: [THREE.Object3D, THREE.Object3D['onBeforeShadow'] | null][] = [];
+    const seen = new Set<string>(), skipped: THREE.Object3D[] = [];
     this.scene.traverse((o) => {
       if (!o.visible) { hidden.push(o); o.visible = true; }
       const drawable = (o as THREE.Mesh).isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints;
       if (o.castShadow && drawable) {
+        // one caster of each kind: what decides a depth program, and nothing of what it draws
+        const key = depthKind(o as THREE.Mesh);
+        if (seen.has(key)) { o.castShadow = false; skipped.push(o); return; }
+        seen.add(key);
         const own = o.onBeforeShadow;
         hooked.push([o, Object.prototype.hasOwnProperty.call(o, 'onBeforeShadow') ? own : null]);
         o.onBeforeShadow = function (...a: Parameters<THREE.Object3D['onBeforeShadow']>) {
@@ -979,6 +1181,7 @@ export class RenderPipeline {
       r.setRenderTarget(prev);
       cam.layers.mask = camMask;
       sun.layers.mask = sunMask;
+      for (const o of skipped) o.castShadow = true;
       for (const o of hidden) o.visible = false;
       for (const o of culled) o.frustumCulled = true;
       for (const [o, own] of hooked) {
@@ -994,7 +1197,7 @@ export class RenderPipeline {
    * rendering; the scene is back in its current state before control returns to the frame loop. Every material keeps
    * both programs, so the swap (announce() sets the next CM_DETAIL) finds the next one compiled instead of stalling.
    */
-  private async precompile(next: QualitySettings) {
+  private async precompilePreset(next: QualitySettings) {
     await extrasReady;
     const r = this.renderer;
     const before = new Set(r.info.programs ?? []);
@@ -1019,6 +1222,8 @@ export class RenderPipeline {
       r.setRenderTarget(chain.sceneRT);
       r.compile(this.scene, this.camera);
     } finally {
+      this.gate.ignoreNew(); // this function waits for them; the current preset keeps drawing
+      this.compileQueue.length = 0; // the next preset's programs are what counts now
       r.setRenderTarget(prev);
       this.setLampLightCount(lampCount);
       this.scene.environment = envTex;

@@ -7,15 +7,21 @@ import type { Quality } from './quality';
  * Which preset a session starts at (resolveStartQuality):
  *   1. ?quality= in the URL (low | medium | high | ultra; cinema runs ultra's content)
  *   2. the choice saved by the picker (localStorage LS_CHOICE: 'auto' or a preset)
- *   3. Auto: the detected preset (phones / tablets and integrated GPUs low, other GPUs high; src/render/gpuTier.ts),
- *      capped by the level Auto stepped down to earlier this session (sessionStorage SS_STEPPED), so a reload
- *      doesn't start high again and stutter
+ *   3. Auto: the preset measured on this device with this build (localStorage LS_MEASURED), else the detected one
+ *      (phones / tablets and integrated GPUs low, other GPUs high; src/render/gpuTier.ts), capped by the level Auto
+ *      stepped down to earlier this session (sessionStorage SS_STEPPED), so a reload doesn't start high again and stutter
+ *
+ * Measured Auto (AUTO, nextPreset): once the scene's shaders are all ready and the player is still or paused,
+ * the running preset's frame is timed around the current position (CPU, and CPU + GPU to completion). AUTO.cost predicts the
+ * other presets from it. Auto moves up one preset at a time, only when the prediction clears AUTO.upFps, and measures
+ * again there; it moves down when the running preset itself measures under AUTO.keepFps. The gap between the two, one
+ * step per measurement, and a ceiling under any preset that failed on this device keep it from oscillating.
  *
  * Auto's step-down (StepDown): only while the choice is Auto. A smoothed frame time slower than STEP_DOWN.fps for
  * STEP_DOWN.holdS seconds in a row steps down one preset (ultra → high → medium → low, never below low), at most one
  * step per STEP_DOWN.cooldownS. Nothing counts during STEP_DOWN.graceS after load, a quality change, a teleport or a
  * hidden tab, or while something blocks measuring (a panel open, a switch compiling); a lone long frame (a compile
- * stall) is skipped. Never steps up; on low at a steady STEP_DOWN.hintFps for STEP_DOWN.hintS it raises a one-time hint.
+ * stall) is skipped.
  */
 
 export type QualityChoice = 'auto' | Quality;
@@ -28,8 +34,50 @@ export const CHOICES: readonly QualityChoice[] = ['auto', ...QUALITY_ORDER];
 export const LS_CHOICE = 'cmusim:quality';
 /** sessionStorage: the preset Auto stepped down to this session */
 export const SS_STEPPED = 'cmusim:quality:stepped';
-/** localStorage: the "running smoothly, try medium" hint was shown */
-export const LS_HINTED = 'cmusim:quality:hinted';
+/** localStorage: what Auto measured on this device (MeasuredRecord as JSON) */
+export const LS_MEASURED = 'cmusim:quality:measured';
+
+/** Every number of the measured Auto. Tune here. */
+export const AUTO = {
+  /** cost of a frame relative to low, at the same window size: CPU ms and GPU ms (scripts/gpu-bench.mjs per preset) */
+  cost: {
+    low: { cpu: 1, gpu: 1 },
+    medium: { cpu: 1.15, gpu: 1.7 },
+    high: { cpu: 1.35, gpu: 3.4 },
+    ultra: { cpu: 1.45, gpu: 7 },
+  } as Record<Quality, { cpu: number; gpu: number }>,
+  /** a dearer preset is taken when it is predicted to run at this rate or better … */
+  upFps: 50,
+  /** … and the running one is left for the next cheaper when it measures below this */
+  keepFps: 33,
+  /** ms per frame the probe doesn't see (game logic, a shadow update, the browser) */
+  extraMs: 3,
+  /** the dearest preset Auto picks (ultra stays opt-in) */
+  max: 'high' as Quality,
+  /** drawn pixels may change by this factor before a stored result is measured again */
+  pixels: 1.4,
+  /** seconds between a change (or a measurement that changed nothing) and the next measurement, times 2 per quiet one */
+  againS: 45,
+  /** the camera must have been still this long (s), or the game paused, for a probe or a step up */
+  stillS: 3,
+  /** frames timed per probe (the first is dropped: caches), over headings around the current position */
+  frames: 9,
+};
+export type AutoConfig = typeof AUTO;
+
+/** One probe: the preset it ran on, the CPU ms to submit a frame and the ms until the GPU had finished it. */
+export interface Probe { preset: Quality; cpuMs: number; totalMs: number }
+
+export interface MeasuredRecord {
+  /** the build that measured (the entry chunk's hashed name): another build measures again */
+  build: string;
+  gpu: string;
+  /** window size in device pixels (w x h) */
+  pixels: number;
+  preset: Quality;
+  /** the dearest preset that hasn't failed here */
+  ceiling: Quality;
+}
 
 export const STEP_DOWN = {
   /** step down when the smoothed frame rate stays below this … */
@@ -49,10 +97,6 @@ export const STEP_DOWN = {
   tauS: 1,
   /** frame times fed to the smoothing are clamped to this (s), so one hitch can't swing it */
   clampS: 0.25,
-  /** the one-time hint: on low at this frame rate or better … */
-  hintFps: 57,
-  /** … for this many seconds in a row */
-  hintS: 60,
 };
 export type StepDownConfig = typeof STEP_DOWN;
 
@@ -73,6 +117,8 @@ export interface StartInputs {
   stepped: string | null;
   /** what Auto detects for this device (src/render/quality.ts detectQuality) */
   detected: Quality;
+  /** what Auto measured here with this build (readMeasured), if anything */
+  measured?: Quality | null;
 }
 
 export interface StartQuality {
@@ -82,7 +128,7 @@ export interface StartQuality {
   choice: QualityChoice;
   /** where it came from */
   source: 'url' | 'saved' | 'auto';
-  /** what Auto resolves to now (detected, capped by this session's step-down) */
+  /** what Auto resolves to now (measured or detected, capped by this session's step-down) */
   auto: Quality;
 }
 
@@ -91,20 +137,59 @@ export function autoLevel(detected: Quality, stepped: string | null): Quality {
   return isPreset(stepped) ? minQuality(detected, stepped) : detected;
 }
 
-/** Precedence: ?quality= > the saved choice > Auto (detected, capped by this session's step-down). */
+/** Precedence: ?quality= > the saved choice > Auto (measured, else detected, capped by this session's step-down). */
 export function resolveStartQuality(i: StartInputs): StartQuality {
-  const auto = autoLevel(i.detected, i.stepped);
+  const auto = autoLevel(i.measured ?? i.detected, i.stepped);
   const url = i.url === 'cinema' ? 'ultra' : i.url;
   if (isPreset(url)) return { quality: url, choice: url, source: 'url', auto };
   if (isPreset(i.saved)) return { quality: i.saved, choice: i.saved, source: 'saved', auto };
   return { quality: auto, choice: 'auto', source: i.saved === 'auto' ? 'saved' : 'auto', auto };
 }
 
-export type StepDownEvent = 'step' | 'hint' | null;
+/** The stored measurement when it still applies: same build, same GPU, about as many pixels. Junk reads as null. */
+export function readMeasured(json: string | null, now: { build: string; gpu: string; pixels: number }, cfg: AutoConfig = AUTO): MeasuredRecord | null {
+  let m: Partial<MeasuredRecord> | null = null;
+  try { m = JSON.parse(json ?? 'null'); } catch { return null; }
+  if (!m || typeof m !== 'object' || !isPreset(m.preset) || !isPreset(m.ceiling) || !(Number(m.pixels) > 0)) return null;
+  if (m.build !== now.build || m.gpu !== now.gpu) return null;
+  const k = now.pixels / m.pixels!;
+  if (k > cfg.pixels || k < 1 / cfg.pixels) return null;
+  return { build: m.build, gpu: m.gpu, pixels: m.pixels!, preset: minQuality(m.preset, m.ceiling), ceiling: m.ceiling };
+}
+
+/** Frames per second `q` should run at, from a probe of the running preset. */
+export function predictFps(p: Probe, q: Quality, cfg: AutoConfig = AUTO): number {
+  const a = cfg.cost[p.preset], b = cfg.cost[q];
+  const gpu = Math.max(0, p.totalMs - p.cpuMs);
+  return 1000 / (p.cpuMs * (b.cpu / a.cpu) + gpu * (b.gpu / a.gpu) + cfg.extraMs);
+}
+
+/**
+ * The preset to run after a probe of the running one: one dearer when that is predicted to hold cfg.upFps (never past
+ * `ceiling` or cfg.max), one cheaper when the running one measures under cfg.keepFps, else the same.
+ */
+export function nextPreset(p: Probe, ceiling: Quality, cfg: AutoConfig = AUTO): Quality {
+  if (!(p.totalMs > 0) || !(p.cpuMs >= 0)) return p.preset;
+  if (predictFps(p, p.preset, cfg) < cfg.keepFps) return stepBelow(p.preset) ?? p.preset;
+  const up = QUALITY_ORDER[rank(p.preset) + 1];
+  if (up && rank(up) <= rank(minQuality(ceiling, cfg.max)) && predictFps(p, up, cfg) >= cfg.upFps) return up;
+  return p.preset;
+}
+
+/** The middle of the timed frames, the first dropped: { cpuMs, totalMs }. */
+export function summarize(frames: readonly { cpuMs: number; totalMs: number }[]): { cpuMs: number; totalMs: number } {
+  const mid = (k: 'cpuMs' | 'totalMs') => {
+    const v = (frames.length > 1 ? frames.slice(1) : [...frames]).map((f) => f[k]).sort((a, b) => a - b);
+    return v.length ? v[v.length >> 1] : 0;
+  };
+  return { cpuMs: mid('cpuMs'), totalMs: mid('totalMs') };
+}
+
+export type StepDownEvent = 'step' | null;
 
 /**
  * Auto's step-down state machine. Feed it every rendered frame with sample(); it answers 'step' (switch to
- * `target`), 'hint' (once: plenty of headroom on low) or null. Allocation-free. The caller applies the step and calls
+ * `target`) or null. Allocation-free. The caller applies the step and calls
  * hold() when the switch finishes (and on teleports, visibility changes, panels closing), and passes blocked = true
  * while measuring makes no sense (a panel open, a switch compiling, a hidden tab).
  */
@@ -114,8 +199,6 @@ export class StepDown {
   frameS = 0;
   /** seconds in a row below cfg.fps (counted only outside the grace) */
   slowS = 0;
-  /** seconds in a row at cfg.hintFps or better on low */
-  fastS = 0;
   /** frames skipped as stalls, and grace restarts (diagnostics) */
   stalls = 0;
   holds = 0;
@@ -124,12 +207,10 @@ export class StepDown {
   private graceUntil: number;
   private lastStall = false;
   private lastStep = -Infinity;
-  private hinted: boolean;
 
-  constructor(now: number, cfg: StepDownConfig = STEP_DOWN, hinted = false) {
+  constructor(now: number, cfg: StepDownConfig = STEP_DOWN) {
     this.cfg = cfg;
     this.graceUntil = now + cfg.graceS;
-    this.hinted = hinted;
   }
 
   /** Restart the grace: nothing counts for cfg.graceS from `now` (a quality change finished, a teleport …). */
@@ -137,7 +218,6 @@ export class StepDown {
     this.graceUntil = Math.max(this.graceUntil, now + this.cfg.graceS);
     this.holds++;
     this.slowS = 0;
-    this.fastS = 0;
   }
 
   /** seconds of grace left at `now` */
@@ -159,7 +239,7 @@ export class StepDown {
     this.lastStall = stall;
     const d = Math.min(dt, c.clampS);
     this.frameS = this.frameS > 0 ? this.frameS + (d - this.frameS) * Math.min(1, d / c.tauS) : d;
-    if (now < this.graceUntil) { this.slowS = 0; this.fastS = 0; return null; }
+    if (now < this.graceUntil) { this.slowS = 0; return null; }
 
     if (this.frameS > 1 / c.fps) this.slowS += Math.min(dt, c.gapS);
     else this.slowS = 0;
@@ -173,11 +253,6 @@ export class StepDown {
       }
       this.slowS = c.holdS; // on low, or cooling down: keep the condition, check again later
     }
-
-    if (current === 'low' && !this.hinted && this.frameS <= 1 / c.hintFps) {
-      this.fastS += d;
-      if (this.fastS >= c.hintS) { this.hinted = true; return 'hint'; }
-    } else this.fastS = 0;
     return null;
   }
 }
