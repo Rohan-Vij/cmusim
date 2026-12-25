@@ -13,6 +13,7 @@ import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
+import { LeanChain } from './leanChain';
 import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
@@ -29,6 +30,8 @@ export { SHADOW_PROXY_LAYER };
  *         → OutputPass (ACES tone mapping, sRGB) → colour grade → SMAA/FXAA
  *   The post passes ping-pong between two single-sample HalfFloat targets without depth buffers;
  *   with msaa = 0 the scene draws straight into the first of them (which then carries the depth).
+ *   That classic chain serves ultra, cinema and ?cinematic. With `lean` (low, medium, high) src/render/leanChain.ts
+ *   does the same with half-size AO, quarter-size bloom and everything but the AA merged into one full-screen pass.
  *
  * Shadows: one SunLight (three r187 cascaded shadow light, 2 cascades in an atlas) that follows the
  * sun by day and the moon by night. sun.castShadow never changes after construction (flipping it
@@ -93,10 +96,17 @@ export type PipelineSwitch = (typeof PIPELINE_SWITCHES)[number];
 /** One post chain, cached per pass configuration so preset switches reuse its compiled programs. */
 interface PostChain {
   key: string;
+  /** the lean chain; the composer and its passes are then absent (see classic()) */
+  lean: LeanChain | null;
+  /** what the scene pass draws into (classic: === rt1 unless MSAA) */
+  sceneRT: THREE.WebGLRenderTarget;
+  w: number;
+  h: number;
+}
+interface ClassicChain extends PostChain {
+  lean: null;
   composer: EffectComposer;
   scenePass: RenderPass;
-  /** what the scene pass draws into (=== rt1 unless MSAA) */
-  sceneRT: THREE.WebGLRenderTarget;
   rt1: THREE.WebGLRenderTarget;
   rt2: THREE.WebGLRenderTarget;
   gtao: GTAOPass | null;
@@ -104,9 +114,8 @@ interface PostChain {
   output: OutputPass;
   grade: ShaderPass;
   aa: SMAAPass | FXAAPass | null;
-  w: number;
-  h: number;
 }
+const classic = (c: PostChain) => (c.lean ? null : (c as ClassicChain));
 
 export interface PipelineStats {
   /** PMREM regenerations since start */
@@ -151,12 +160,14 @@ const cascadesReady: Promise<void> = import('./shadowCascades')
   .then((m) => { cascadesMod = m; })
   .catch((e) => { console.warn('[pipeline] shadow cascade chunk failed to load: whole-atlas cadence', e); });
 const effectiveAA = (s: QualitySettings) => (s.aa === 'smaa' && !extras ? 'fxaa' : s.aa);
-const effectiveAO = (s: QualitySettings) => (extras ? s.ao : 'off');
+const effectiveAO = (s: QualitySettings) => (extras || s.lean ? s.ao : 'off');
 
-const chainKey = (s: QualitySettings) => `${s.msaa}|${effectiveAA(s)}|${effectiveAO(s)}|${s.aoSamples}|${s.bloom ? 1 : 0}`;
+const chainKey = (s: QualitySettings) => s.lean ? `lean|${effectiveAA(s)}|${s.ao !== 'off' ? 1 : 0}|${s.bloom ? 1 : 0}` : `${s.msaa}|${effectiveAA(s)}|${effectiveAO(s)}|${s.aoSamples}|${s.bloom ? 1 : 0}`;
 
 /** Render targets owned by a post chain (its own + every pass's, one level of arrays deep). */
-function chainTargets(c: PostChain): THREE.WebGLRenderTarget[] {
+function chainTargets(chain: PostChain): THREE.WebGLRenderTarget[] {
+  const c = classic(chain);
+  if (!c) return chain.lean!.targets();
   const out = new Set<THREE.WebGLRenderTarget>([c.sceneRT, c.rt1, c.rt2]);
   for (const pass of c.composer.passes) {
     for (const v of Object.values(pass)) {
@@ -165,6 +176,9 @@ function chainTargets(c: PostChain): THREE.WebGLRenderTarget[] {
   }
   return [...out];
 }
+
+/** ?cinematic: scripted captures keep the classic chain (src/cinematic/dof.ts inserts a pass into its composer) */
+const CINEMATIC = new URLSearchParams(location.search).has('cinematic');
 
 const tick = () => new Promise<void>((res) => setTimeout(res, 16));
 
@@ -309,13 +323,16 @@ export class RenderPipeline {
   /** the active tier: the preset, or 'cinema' */
   get tier(): Tier { return this.cinema ? 'cinema' : this.quality; }
 
-  private preset(): QualitySettings { return this.cinema ? CINEMA : QUALITY[this.quality]; }
+  private preset(q = this.quality, cinema = this.cinema): QualitySettings {
+    const s = cinema ? CINEMA : QUALITY[q];
+    return CINEMATIC && s.lean ? { ...s, lean: false } : s;
+  }
 
   /** fetch the cinema chunk once and install its sky, surface terms and sub-frame renderer */
   private loadCinema(): Promise<void> {
     return (this.cinemaReady ??= import('./cinema').then((m) => {
       this.cinemaFx = m.installCinema({
-        renderer: this.renderer, scene: this.scene, camera: this.camera, sun: this.sun, chain: () => this.chain,
+        renderer: this.renderer, scene: this.scene, camera: this.camera, sun: this.sun, chain: () => this.chain as ClassicChain, // the cinema tier never runs the lean chain
         once: () => this.renderOnce(), active: () => this.cinema && this.postEnabled, envSize: () => this.settings.envSize,
         samples: () => (this.cinema && this.accumulate && this.postEnabled ? this.settings.samples ?? 1 : 1),
         lit: () => this.switches.shadows && this.switches.shadowUpdate && this.sun.intensity > 0.01,
@@ -323,11 +340,11 @@ export class RenderPipeline {
     }).catch((e) => { console.warn('[pipeline] cinema chunk failed to load: ultra look instead', e); }));
   }
 
-  /** the active post chain's composer */
-  get composer(): EffectComposer { return this.chain.composer; }
-  private get gtao() { return this.chain.gtao; }
-  private get bloom() { return this.chain.bloom; }
-  private get aa() { return this.chain.aa; }
+  /** the active post chain's composer (null with the lean chain) */
+  get composer(): EffectComposer | null { return classic(this.chain)?.composer ?? null; }
+  private get gtao() { return this.chain.lean ? this.chain.lean.ao : classic(this.chain)!.gtao; }
+  private get bloom() { return this.chain.lean ? this.chain.lean.bloom : classic(this.chain)!.bloom; }
+  private get aa() { return this.chain.lean ? this.chain.lean.aa : classic(this.chain)!.aa; }
 
   get stats(): PipelineStats {
     return {
@@ -360,7 +377,7 @@ export class RenderPipeline {
     const token = ++this.qToken;
     const t0 = performance.now();
     if (cinema) await this.loadCinema();
-    const next = { ...(cinema ? CINEMA : QUALITY[q]), ...this.overrides };
+    const next = { ...this.preset(q, cinema), ...this.overrides };
     await this.precompile(next);
     if (token !== this.qToken) return;
     this.quality = q;
@@ -407,7 +424,12 @@ export class RenderPipeline {
 
   private applySwitches() {
     const sw = this.switches;
-    const c = this.chain;
+    const c = classic(this.chain);
+    if (!c) {
+      const { gtao, bloom, output, grade, aa } = sw;
+      this.chain.lean!.on = { gtao, bloom, output, grade, aa };
+      return;
+    }
     if (c.gtao) c.gtao.enabled = sw.gtao;
     if (c.bloom) c.bloom.enabled = sw.bloom;
     if (c.aa) c.aa.enabled = sw.aa;
@@ -466,6 +488,12 @@ export class RenderPipeline {
 
   private buildChain(s: QualitySettings, w: number, h: number): PostChain {
     const r = this.renderer;
+    if (s.lean) {
+      const m = effectiveAA(s);
+      const lean = new LeanChain({ ao: s.ao !== 'off', bloom: s.bloom }, m === 'smaa' && extras ? new extras.SMAAPass() : m === 'fxaa' ? new FXAAPass() : null);
+      lean.setSize(w, h);
+      return { key: chainKey(s), lean, sceneRT: lean.sceneRT, w, h };
+    }
     const ms = s.msaa > 0;
     const ao = effectiveAO(s);
     const depthTex = ao !== 'off' || s.bloom; // GTAO and the bloom sky mask read the scene depth
@@ -561,14 +589,17 @@ export class RenderPipeline {
         }
       }
     }
-    return { key: chainKey(s), composer, scenePass, sceneRT, rt1, rt2, gtao, bloom, output, grade, aa, w, h };
+    const chain: ClassicChain = { key: chainKey(s), lean: null, composer, scenePass, sceneRT, rt1, rt2, gtao, bloom, output, grade, aa, w, h };
+    return chain;
   }
 
-  private sizeChain(c: PostChain, w: number, h: number) {
+  private sizeChain(chain: PostChain, w: number, h: number) {
+    chain.w = w;
+    chain.h = h;
+    const c = classic(chain);
+    if (!c) { chain.lean!.setSize(w, h); return; }
     c.composer.setSize(w, h); // rt1, rt2 and every pass
     if (c.sceneRT !== c.rt1) c.sceneRT.setSize(w, h);
-    c.w = w;
-    c.h = h;
   }
 
   /** An idle chain keeps its passes (so its programs stay compiled) but frees its GPU targets. */
@@ -777,14 +808,14 @@ export class RenderPipeline {
 
     // --- exposure, bloom and grade follow the mood
     this.renderer.toneMappingExposure = env.exposure * (1 + flash * 0.6);
-    const bloom = this.chain.bloom;
+    const bloom = this.bloom;
     if (bloom) {
       // the HDR sky is several units bright by day: only sun glints / the sun disc may bloom then;
       // at night the threshold drops so lamps and lit windows glow
       bloom.strength = 0.35 + 0.1 * env.night + 0.4 * flash;
       bloom.threshold = THREE.MathUtils.lerp(6, 0.9, Math.pow(env.night, 0.5));
     }
-    const g = this.chain.grade.uniforms;
+    const g = (this.chain.lean ?? classic(this.chain)!).grade.uniforms;
     const gloom = Math.max(env.cloudCover * 0.6, env.wetness * 0.5, env.precipIntensity * 0.7);
     g.uContrast.value = 0.14 - 0.05 * gloom;
     g.uSaturation.value = 1.07 - 0.17 * gloom - 0.2 * env.night;
@@ -826,8 +857,10 @@ export class RenderPipeline {
     try {
       if (!this.postEnabled) {
         r.render(this.scene, this.camera);
+      } else if (this.chain.lean) {
+        this.chain.lean.render(r, this.scene, this.camera);
       } else {
-        const c = this.chain;
+        const c = this.chain as ClassicChain;
         const comp = c.composer;
         comp.readBuffer = c.sceneRT;
         comp.writeBuffer = c.sceneRT === c.rt1 ? c.rt2 : c.rt1;
@@ -870,7 +903,7 @@ export class RenderPipeline {
       const others = [...new Set(presets)].filter((q) => isQuality(q) && q !== home);
       for (const q of others) {
         this.quality = q;
-        this.settings = { ...QUALITY[q], ...this.overrides };
+        this.settings = { ...this.preset(q, false), ...this.overrides };
         this.applyQuality();
         await this.warmCurrent();
       }
@@ -1016,16 +1049,18 @@ export class RenderPipeline {
       setShadingDetail(shading);
     }
     // post programs: run the next chain once off screen, without its scene pass
-    if (chain !== this.chain && this.switches.post) {
-      const comp = chain.composer;
-      chain.scenePass.enabled = false;
+    const off = chain !== this.chain && this.switches.post ? classic(chain) : null;
+    if (chain !== this.chain && this.switches.post) chain.lean?.warm(r, this.camera);
+    if (off) {
+      const comp = off.composer;
+      off.scenePass.enabled = false;
       comp.renderToScreen = false;
       comp.readBuffer = chain.sceneRT;
-      comp.writeBuffer = chain.sceneRT === chain.rt1 ? chain.rt2 : chain.rt1;
+      comp.writeBuffer = off.sceneRT === off.rt1 ? off.rt2 : off.rt1;
       try {
         comp.render();
       } finally {
-        chain.scenePass.enabled = true;
+        off.scenePass.enabled = true;
         comp.renderToScreen = true;
         r.setRenderTarget(prev);
       }
