@@ -1,11 +1,11 @@
-"""The campus crowd: bodies, clothes, hair, props and dogs of src/npc/people/render.ts, and their clips (clips.py).
+"""The campus crowd: bodies, clothes, hair and props of src/npc/people/render.ts, and their clips (clips.py).
 
     blender -b --factory-startup --python blender/npc_people/build_people.py -- <raw dir>
     node blender/npc_people/pack_people.mjs <raw dir> public/models/characters/npc_people.bin
 
 The look is the player character's: this executes the geometry section of blender/characters/src/build_student.py (its
 Builder, body proportions, hair, tops, bottoms, hats, glasses) and adds what a crowd needs: a sculpted head whose eyes,
-brows and mouth the fragment shader paints, hands with fingers, coats, a hijab, bags, props, a wheelchair, dogs.
+brows and mouth the fragment shader paints, hands with fingers, coats, a hijab, bags, props, a wheelchair.
 
 Everything is one vertex pool. A PART is a run of triangles; a person is a list of parts, so nothing hidden is drawn.
 Levels: 0 as built, 1 the parts decimated, 2 and 3 their own simple figures (l2_*, l3_*). Per vertex: position, normal,
@@ -31,9 +31,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import clips  # noqa: E402
 import library  # noqa: E402
+import retarget  # noqa: E402
 
 OUT = Path(sys.argv[sys.argv.index("--") + 1])
 OUT.mkdir(parents=True, exist_ok=True)
+
+retarget.table()  # first: the importer empties the scene
 
 ns = {"math": math, "bmesh": bmesh, "bpy": bpy, "Matrix": Matrix, "Vector": Vector, "json": json, "Path": Path}
 exec(clips.between(clips.SRC, "def lin(", "# ---------------------------------------------------------------------------------------------- build every part"), ns)
@@ -42,14 +45,14 @@ W, smooth, interp, wtable, wlerp = (ns[k] for k in ("W", "smooth", "interp", "wt
 TORSO, torso_w, hem_w, front_of, head_point, head_front = (ns[k] for k in ("TORSO", "torso_w", "hem_w", "front_of", "head_point", "head_front"))
 ns["S_TARTAN"] = -1  # no kilts here: slot 11 is the scarf's
 BONES = clips.NAMES
-ns["BONE_NAMES"] = BONES + clips.DOG_NAMES
+ns["BONE_NAMES"] = BONES
 NB = len(BONES)
 
 # ------------------------------------------------------------------------------------------------ colour slots, kinds
 SLOTS = dict(fixed=0, skin=1, hair=2, top=3, accent=4, bottom=5, shoes=6, hat=7, hand=8, inner=9, bag=10, scarf=11, prop=12,
-             dogA=13, dogB=14, sleeve=17, shin=18, farHair=19)
-KIND = dict(cloth=0, face=1, skin=2, hair=3, metal=4, leash=5, glass=6, screen=7, denim=8, knit=9, shiny=10, leather=11, fur=12)
-for k in ("hand", "inner", "bag", "scarf", "prop", "dogA", "dogB", "sleeve", "shin", "farHair"):
+             sleeve=17, shin=18, farHair=19)
+KIND = dict(cloth=0, face=1, skin=2, hair=3, metal=4, glass=6, screen=7, denim=8, knit=9, shiny=10, leather=11)
+for k in ("hand", "inner", "bag", "scarf", "prop", "sleeve", "shin", "farHair"):
     ns["KEYS"][SLOTS[k]] = "#%02X%02X%02X" % (90 + SLOTS[k] * 5, 200 - SLOTS[k] * 7, 40 + SLOTS[k] * 9)
 
 
@@ -84,6 +87,12 @@ def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", l
     ns["B"] = globals()["B"] = b
     fn()
     me = b.finish(name)
+    if name.startswith("hair_") and name != "hair_bun":
+        # the crown is round, not pointed: its pole sinks to just above the ring around it
+        pole = max(me.vertices, key=lambda v: v.co.z)
+        ring = [me.vertices[i].co.z for e in me.edges if pole.index in e.vertices for i in e.vertices if i != pole.index]
+        if ring:
+            pole.co.z = min(pole.co.z, sum(ring) / len(ring) + 0.004)
     META[name] = dict(kind=KIND[kind], kinds={SLOTS[s]: KIND[v] for s, v in (kinds or {}).items()}, ratio=ratio, ao=ao, lods=lods)
     PARTS[name] = me
     ORDER.append(name)
@@ -622,7 +631,7 @@ def lanyard():
 
 
 # ------------------------------------------------------------------------------------------------ things held (in the hand's rest pose: "up" is -Y)
-HR = W(hand_R=1)
+HR, HL = W(hand_R=1), W(hand_L=1)
 PALM = Vector((-0.222, -0.010, 0.795))  # the right palm: what it holds goes through here
 
 
@@ -637,15 +646,9 @@ def phone():
     B.box(c + Vector((0.0046, 0, 0)), (0.0004, 0.0335, 0.071), SCREEN, HR)
 
 
-def sandwich():
-    c = Vector((-0.212, -0.020, 0.748))
-    for x, col, k in ((-0.016, BREAD, 1.0), (-0.004, LEAF, 1.06), (0.003, HAM, 1.02), (0.015, BREAD, 1.0)):
-        B.loft([((c.x + x + dx, c.y, c.z), (0, 0.040 * k * kk, 0), (0, 0, 0.052 * k * kk), col, HR) for dx, kk in ((-0.0065, 0.9), (-0.003, 1.0), (0.003, 1.0), (0.0065, 0.9))], 9)
-
-
 def umbrella():
-    x, z = PALM.x - 0.004, PALM.z
-    B.tube([(x, 0.095, z), (x, 0.060, z), (x, 0.058, z), (x, -0.86, z)], [0.012, 0.012, 0.0055, 0.005], 6, [DARK, DARK, METAL, METAL], HR, ref=(1, 0, 0))
+    x, z = -PALM.x - 0.004, PALM.z
+    B.tube([(x, 0.095, z), (x, 0.060, z), (x, 0.058, z), (x, -0.86, z)], [0.012, 0.012, 0.0055, 0.005], 6, [DARK, DARK, METAL, METAL], HL, ref=(1, 0, 0))
     n, R = 24, 0.56
     for side in (0, 1):
         rows = []
@@ -655,57 +658,17 @@ def umbrella():
                 a = 2 * math.pi * k / n
                 rib = (k % 3 == 0)
                 rr = r * (1.0 if rib else 0.955 if r > 0.3 else 1.0)
-                row.append(B.vert((x + rr * math.cos(a), y + (0.0 if rib else -0.012 * r / R) + 0.004 * side, z + rr * math.sin(a)), T("prop", (1.0 if not side else 0.55) * (1.0 if (k // 3) % 2 else 0.94)), HR))
+                row.append(B.vert((x + rr * math.cos(a), y + (0.0 if rib else -0.012 * r / R) + 0.004 * side, z + rr * math.sin(a)), T("prop", (1.0 if not side else 0.55) * (1.0 if (k // 3) % 2 else 0.94)), HL))
             rows.append(row)
         for a, b in zip(rows, rows[1:]):
             for k in range(n):
                 k2 = (k + 1) % n
                 q = [a[k], a[k2], b[k2], b[k]]
                 B.face(q if side else q[::-1])
-    B.tube([(x, -0.845, z), (x, -0.900, z)], [0.007, 0.003], 5, METAL, HR, ref=(1, 0, 0))
-
-
-def book():
-    c = Vector((0.2300, -0.006, 0.770))
-    w = W(hand_L=1)
-    B.box(c, (0.0150, 0.085, 0.118), PAPER, w)
-    for sx in (1, -1):
-        B.box(c + Vector((sx * 0.0165, -0.002, 0)), (0.0016, 0.090, 0.122), T("prop"), w)
-    B.box(c + Vector((-0.030, 0.010, 0.006)), (0.0100, 0.078, 0.105), T("prop", 0.6), w)
+    B.tube([(x, -0.845, z), (x, -0.900, z)], [0.007, 0.003], 5, METAL, HL, ref=(1, 0, 0))
 
 
 PA, PBW = W(prop_a=1), W(prop_b=1)
-
-
-def laptop():
-    B.box((0, 0, 0.009), (0.155, 0.108, 0.008), METAL, PA)
-    B.box((0, 0.020, 0.0175), (0.135, 0.048, 0.0008), DARK, PA)
-    B.box((0, -0.062, 0.0175), (0.045, 0.027, 0.0006), lin("#8E9196"), PA)
-    r = Matrix.Rotation(math.radians(20), 3, "X")
-    c = Vector((0, -0.108, 0.016)) + r @ Vector((0, 0, 0.105))
-    B.box(c, (0.155, 0.0035, 0.105), METAL, PA, rot=r)
-    B.box(c + r @ Vector((0, 0.0042, 0.002)), (0.146, 0.0004, 0.095), SCREEN, PA, rot=r)
-
-
-def laptop_flip():
-    """the screen faces the person: keys toward them (the person faces -Y)"""
-    laptop()
-
-
-def book_open():
-    for sx in (1, -1):
-        r = Matrix.Rotation(math.radians(-sx * 9), 3, "Y")
-        B.box(Vector((sx * 0.078, 0, 0.014)), (0.076, 0.108, 0.007), PAPER, PA, rot=r)
-        B.box(Vector((sx * 0.080, 0, 0.003)), (0.082, 0.114, 0.002), T("prop"), PA, rot=r)
-
-
-def disc():
-    B.loft([((0, 0, z), (r, 0, 0), (0, r, 0), c, PBW) for z, r, c in ((-0.014, 0.128, T("prop", 0.8)), (-0.012, 0.136, T("prop")), (0.004, 0.134, T("prop")), (0.012, 0.118, T("prop")), (0.0135, 0.075, T("prop")), (0.014, 0.074, T("accent")), (0.0145, 0.040, T("accent")))], 18)
-
-
-def cane():
-    B.tube([(0, 0, 0.0), (0, 0, 0.03), (0, 0, 0.031), (0, 0, 0.76)], [0.012, 0.012, 0.0085, 0.0100], 7, [RUBBER, RUBBER, T("prop"), T("prop")], PA, ref=(0, 1, 0))
-    B.tube([(0, 0, 0.755), (0, 0.004, 0.785), (0, -0.030, 0.800), (0, -0.075, 0.796)], [0.0105, 0.0125, 0.0125, 0.0095], 7, T("prop"), PA, ref=(1, 0, 0))
 
 
 def wheelchair():
@@ -739,67 +702,6 @@ def wheelchair():
             d = Vector((0, math.cos(a), math.sin(a)))
             B.tube([Vector((sx * 0.274, 0, 0)) + d * 0.022, Vector((sx * 0.268, 0, 0)) + d * (clips.WHEEL_R - 0.018)], [0.0022, 0.0022], 3, METAL, PBW, ref=(1, 0, 0), cap0=False, cap1=False)
         B.loft([((sx * (0.268 + dx), 0, 0), (0, 0.028, 0), (0, 0, 0.028), METAL, PBW) for dx in (-0.022, 0.022)], 9)
-
-
-def leash():
-    """a strip in a space of its own: x = side of the strap, z = 0 at the hand .. 1 at the collar (the vertex shader hangs it)"""
-    rows = []
-    for i in range(15):
-        z = i / 14
-        rows.append([B.vert((0.004 * math.cos(b), 0.004 * math.sin(b), z), T("scarf"), W(hand_L=1)) for b in (math.radians(90 * k) for k in range(4))])
-    B.grid(rows, True)
-
-
-# ------------------------------------------------------------------------------------------------ dogs
-def dog(ears, tail, chunky=1.0, coat_len=0.0, muzzle=1.0):
-    A, Bc = T("dogA"), T("dogB")
-    g = coat_len
-    body = [(0.335, 0.515, 0.045, 0.055), (0.300, 0.500, 0.085, 0.095), (0.220, 0.490, 0.103, 0.112), (0.100, 0.490, 0.098, 0.108), (-0.020, 0.478, 0.108, 0.126), (-0.130, 0.478, 0.112, 0.138), (-0.210, 0.505, 0.095, 0.120), (-0.262, 0.545, 0.070, 0.088)]
-
-    def bw(y):
-        t = smooth(0.20, -0.02, y)
-        return W(d_hips=1 - t, d_chest=t) if y > -0.20 else W(d_chest=0.75, d_neck=0.25)
-    under = lambda a: 1.0  # noqa: E731
-    rings = []
-    for y, z, rx, rz in body:
-        rings.append(((0, y, z), ((rx + g) * chunky, 0, 0), (0, 0, (rz + g)), A, bw(y), under))
-    loops = B.loft(rings, 11, start_angle=0.0)
-    for lp in loops:  # the belly and chest in the second colour
-        c = sum((v.co.z for v in lp), 0) / len(lp)
-        for v in lp:
-            if v.co.z < c - 0.055:
-                slot, shade = SLOTS["dogB"], 1.0
-                v[B.l_slot], v[B.l_shade] = slot, shade
-    B.tube([(0, -0.215, 0.525), (0, -0.290, 0.600), (0, -0.345, 0.680)], [((0.082 + g) * chunky, 0.092 + g), ((0.068 + g) * chunky, 0.076 + g), (0.058 + g, 0.064 + g)], 9, A, [W(d_chest=0.5, d_neck=0.5), W(d_neck=1), W(d_neck=0.5, d_head=0.5)], ref=(0, 1, 0))
-    hd = W(d_head=1)
-    m = muzzle
-    B.loft([((0, y, z), (rx, 0, 0), (0, 0, rz), c, hd) for y, z, rx, rz, c in (
-        (-0.300, 0.715, 0.040, 0.045, A), (-0.325, 0.722, 0.064 + g, 0.064 + g, A), (-0.375, 0.728, 0.069 + g, 0.066 + g, A), (-0.420, 0.720, 0.056, 0.055, A), (-0.445, 0.704, 0.036, 0.039, Bc),
-        (-0.445 - 0.045 * m, 0.694, 0.031, 0.032, Bc), (-0.445 - 0.085 * m, 0.692, 0.025, 0.026, Bc), (-0.445 - 0.100 * m, 0.694, 0.013, 0.015, Bc))], 11, start_angle=0.0)
-    ty = -0.445 - 0.098 * m
-    B.ellipsoid((0, ty, 0.708), (0.014, 0.010, 0.010), DARK, hd, rings=4, sides=6)
-    for sx in (1, -1):
-        B.ellipsoid((sx * 0.037, -0.425, 0.741), (0.0085, 0.0070, 0.0095), DARK, hd, rings=4, sides=6)
-        ew = W(d_ear=0.8, d_head=0.2)
-        if ears == "up":
-            B.tube([(sx * 0.044, -0.345, 0.770), (sx * 0.052, -0.345, 0.815), (sx * 0.057, -0.350, 0.858)], [(0.028, 0.011), (0.020, 0.008), (0.003, 0.003)], 6, [A, A, T("dogA", 0.7)], ew, ref=(0, 1, 0))
-        else:
-            B.tube([(sx * 0.050, -0.345, 0.775), (sx * 0.080, -0.350, 0.760), (sx * 0.092, -0.358, 0.705), (sx * 0.088, -0.365, 0.655)], [(0.022, 0.008), (0.030, 0.009), (0.034, 0.008), (0.012, 0.006)], 6, T("dogA", 0.72), ew, ref=(0, 1, 0))
-    # collar
-    B.loft([((0, -0.300 - 0.012 * k, 0.622 + 0.014 * k), ((0.071 + g), 0, 0), (0, 0.060, 0.050), T("scarf"), W(d_neck=1)) for k in (-1, 1)], 11, cap0=False, cap1=False)
-    # legs
-    for s, sx in (("L", 1), ("R", -1)):
-        x = sx * 0.075 * chunky
-        f1, f2, f3 = (W(**{f"d_fore{i}_{s}": 1}) for i in (1, 2, 3))
-        B.tube([(x, -0.180, 0.505), (x, -0.190, 0.420), (x, -0.158, 0.270), (x, -0.168, 0.150), (x, -0.176, 0.060)], [(0.040 + g, 0.058 + g), (0.036 + g, 0.046 + g), 0.028 + g, 0.021 + g * 0.6, 0.021], 7,
-               [A, A, A, Bc, Bc], [W(**{f"d_fore1_{s}": 0.6, "d_chest": 0.4}), f1, W(**{f"d_fore1_{s}": 0.5, f"d_fore2_{s}": 0.5}), f2, W(**{f"d_fore2_{s}": 0.4, f"d_fore3_{s}": 0.6})], ref=(0, 1, 0))
-        B.ellipsoid((x, -0.196, 0.026), (0.028, 0.042, 0.026), Bc, f3, rings=4, sides=7)
-        h1, h2, h3, h4 = W(**{f"d_hind1_{s}": 1}), W(**{f"d_hind2_{s}": 1}), W(**{f"d_hind3_{s}": 1}), W(**{f"d_paw_{s}": 1})
-        B.tube([(x, 0.245, 0.520), (x, 0.235, 0.430), (x, 0.205, 0.285), (x, 0.262, 0.200), (x, 0.300, 0.142), (x, 0.280, 0.050)], [(0.044 + g, 0.075 + g), (0.044 + g, 0.066 + g), (0.032 + g, 0.040 + g), 0.024 + g * 0.6, 0.021, 0.020], 7,
-               [A, A, A, A, Bc, Bc], [W(**{f"d_hind1_{s}": 0.6, "d_hips": 0.4}), h1, W(**{f"d_hind1_{s}": 0.5, f"d_hind2_{s}": 0.5}), h2, W(**{f"d_hind2_{s}": 0.5, f"d_hind3_{s}": 0.5}), W(**{f"d_hind3_{s}": 0.4, f"d_paw_{s}": 0.6})], ref=(0, 1, 0))
-        B.ellipsoid((x, 0.252, 0.026), (0.027, 0.042, 0.026), Bc, h4, rings=4, sides=7)
-    r = {"thin": (0.020, 0.015, 0.012, 0.005), "bushy": (0.028, 0.048, 0.050, 0.010)}[tail]
-    B.tube([(0, 0.315, 0.530), (0, 0.385, 0.545), (0, 0.470, 0.570), (0, 0.565, 0.625)], list(r), 7, [A, A, A, Bc], [W(d_tail1=0.7, d_hips=0.3), W(d_tail1=1), W(d_tail1=0.4, d_tail2=0.6), W(d_tail2=1)], ref=(1, 0, 0))
 
 
 # ------------------------------------------------------------------------------------------------ far figures
@@ -850,34 +752,24 @@ def simple(level, what):
     elif what == "pack":
         B.loft([((0, 0.195, z), (hw, 0, 0), (0, d, 0), T("bag"), W(chest=0.9, spine=0.1), (lambda a: 1 / (abs(math.cos(a)) ** 4 + abs(math.sin(a)) ** 4) ** 0.25)) for z, hw, d in ((0.97, 0.13, 0.070), (1.10, 0.15, 0.095), (1.36, 0.13, 0.070), (1.44, 0.05, 0.03))], 8 if level == 2 else 4)
     elif what == "umbrella":
-        x, z = PALM.x, PALM.z
+        x, z = -PALM.x, PALM.z
         nn = 8 if level == 2 else 5
         for side in (0, 1):
-            top = B.vert((x, -0.86, z), T("prop", 0.55 if side else 1), HR)
-            rows = [[B.vert((x + r * math.cos(2 * math.pi * k / nn), y, z + r * math.sin(2 * math.pi * k / nn)), T("prop", 0.55 if side else 1), HR) for k in range(nn)] for r, y in ((0.33, -0.79), (0.56, -0.612))]
+            top = B.vert((x, -0.86, z), T("prop", 0.55 if side else 1), HL)
+            rows = [[B.vert((x + r * math.cos(2 * math.pi * k / nn), y, z + r * math.sin(2 * math.pi * k / nn)), T("prop", 0.55 if side else 1), HL) for k in range(nn)] for r, y in ((0.33, -0.79), (0.56, -0.612))]
             for k in range(nn):
                 k2 = (k + 1) % nn
                 f = [top, rows[0][k], rows[0][k2]]
                 B.face(f if side else f[::-1])
                 q = [rows[0][k], rows[1][k], rows[1][k2], rows[0][k2]]
                 B.face(q if side else q[::-1])
-        B.tube([(x, 0.05, z), (x, -0.85, z)], [0.008, 0.007], 3, METAL, HR, ref=(1, 0, 0), cap0=False, cap1=False)
+        B.tube([(x, 0.05, z), (x, -0.85, z)], [0.008, 0.007], 3, METAL, HL, ref=(1, 0, 0), cap0=False, cap1=False)
     elif what == "chair":
         B.box((0, -0.01, clips.CHAIR - 0.018), (0.215, 0.215, 0.02), DARK, PA)
         B.box((0, 0.21, clips.CHAIR + 0.215), (0.205, 0.014, 0.19), DARK, PA)
         for sx in (1, -1):
             loops = [[B.vert((sx * 0.268 + dx, r * math.cos(a), r * math.sin(a)), RUBBER, PBW) for dx, r in ((-0.014, 0.265), (-0.014, 0.30), (0.014, 0.30), (0.014, 0.265))] for a in (2 * math.pi * i / 12 for i in range(12))]
             B.grid(loops + [loops[0]], True)
-    elif what == "dog":
-        A, Bc = T("dogA"), T("dogB")
-        k = 6 if level == 2 else 4
-        B.loft([((0, y, z), (rx, 0, 0), (0, 0, rz), A, W(d_hips=1) if y > 0.1 else W(d_chest=1)) for y, z, rx, rz in ((0.33, 0.51, 0.06, 0.07), (0.12, 0.49, 0.10, 0.11), (-0.14, 0.48, 0.112, 0.138), (-0.26, 0.55, 0.07, 0.09))], k, start_angle=0.0)
-        B.tube([(0, -0.22, 0.54), (0, -0.345, 0.70)], [0.080, 0.060], k, A, [W(d_chest=0.5, d_neck=0.5), W(d_neck=0.5, d_head=0.5)], ref=(0, 1, 0), cap0=False)
-        B.loft([((0, y, z), (r, 0, 0), (0, 0, r), c, W(d_head=1)) for y, z, r, c in ((-0.31, 0.72, 0.055, A), (-0.39, 0.725, 0.068, A), (-0.45, 0.70, 0.035, Bc), (-0.54, 0.693, 0.020, Bc))], k, start_angle=0.0)
-        for s, sx in (("L", 1), ("R", -1)):
-            for pts, ws in ((((sx * 0.075, -0.185, 0.46), (sx * 0.075, -0.155, 0.26), (sx * 0.075, -0.19, 0.0)), ("fore1", "fore2", "fore3")), (((sx * 0.075, 0.24, 0.46), (sx * 0.075, 0.21, 0.27), (sx * 0.075, 0.29, 0.14), (sx * 0.075, 0.26, 0.0)), ("hind1", "hind2", "hind3", "paw"))):
-                B.tube(pts, [0.045, 0.030, 0.022, 0.026][:len(pts)], 4 if level == 2 else 3, [A] + [Bc] * (len(pts) - 1), [W(**{(f"d_{w}_{s}" if w == "paw" else f"d_{w}_{s}"): 1}) for w in ws], ref=(1, 0, 0), cap0=False)
-        B.tube([(0, 0.315, 0.53), (0, 0.44, 0.56), (0, 0.56, 0.62)], [0.022, 0.026, 0.006], 3, A, [W(d_tail1=1), W(d_tail1=0.4, d_tail2=0.6), W(d_tail2=1)], ref=(1, 0, 0), cap0=False)
 
 
 # ------------------------------------------------------------------------------------------------ build them all
@@ -928,21 +820,11 @@ part("tote", tote, ratio=0.30)
 part("lanyard", lanyard, ratio=0.45, ao=None)
 part("cup", cup, "shiny", ratio=0.35, ao=None, dens=1.0)
 part("phone", phone, "metal", ratio=1.0, ao=None)
-part("sandwich", sandwich, ratio=0.25, ao=None, dens=1.0)
 part("umbrella", umbrella, "shiny", ratio=0.30, ao=None)
-part("book", book, ratio=1.0, ao=None)
-part("laptop", laptop_flip, "metal", ratio=1.0, ao=None)
-part("book_open", book_open, ratio=1.0, ao=None)
-part("disc", disc, "shiny", ratio=0.40, ao=None)
-part("cane", cane, "leather", ratio=0.5, ao=None)
 part("wheelchair", wheelchair, "metal", ratio=0.30, ao=None, dens=1.0)
-part("leash", leash, "leash", ratio=1.0, ao=None)
-part("dog_a", lambda: dog("floppy", "bushy", 1.0, 0.004), "fur", ratio=0.28)
-part("dog_b", lambda: dog("up", "bushy", 0.96, 0.002, 1.05), "fur", ratio=0.28)
-part("dog_c", lambda: dog("floppy", "thin", 1.10, 0.010, 0.62), "fur", ratio=0.28)
 for lv in (2, 3):
-    for w_ in ("base", "hair", "hair_long", "skirt", "coat", "pack", "umbrella", "chair", "dog"):
-        part(f"l{lv}_{w_}", (lambda lv=lv, w_=w_: simple(lv, w_)), "cloth", dict(skin="skin", hand="skin", farHair="hair", dogA="fur", dogB="fur"), ao=None, lods=(lv,), dens=1.0)
+    for w_ in ("base", "hair", "hair_long", "skirt", "coat", "pack", "umbrella", "chair"):
+        part(f"l{lv}_{w_}", (lambda lv=lv, w_=w_: simple(lv, w_)), "cloth", dict(skin="skin", hand="skin", farHair="hair"), ao=None, lods=(lv,), dens=1.0)
 
 
 # ------------------------------------------------------------------------------------------------ from a file
@@ -967,7 +849,7 @@ def shape(p, ws, name):
     x, y, z = p
     dom = max(ws, key=ws.get)
     A, Bv = Vector(), Vector()
-    if name.startswith("dog") or name in ("leash",) or dom.startswith("prop") or dom.startswith("d_"):
+    if dom.startswith("prop"):
         return A, Bv
     side = 1 if x > 0 else -1
     hw = ws.get("head", 0) + 0.5 * ws.get("neck", 0)
@@ -1057,8 +939,6 @@ def ao_tree(name):
     parts = set(use.values()) | {name}
     if name.startswith(("hat", "hijab", "hood")):
         parts.discard("hair_short")
-    if name.startswith("dog"):
-        parts = {name}
     vs, fs = [], []
     for p in parts:
         o = len(vs)
@@ -1144,7 +1024,7 @@ def emit(name, lod, me, source=None):
                 a, b = shape(co, ws, name)
                 ao = occlusion(tree, co, n) if tree else 1.0
                 seen[key] = len(VERTS)
-                VERTS.append((conv(co), conv(n), [(GN.index(k) % NB, w) for k, w in ws.items()], sl, shade[si].value, kind, conv(a), conv(b), srgb8(c[:3]) if sl == 0 else [0, 0, 0], ao, lod))
+                VERTS.append((conv(co), conv(n), [(GN.index(k), w) for k, w in ws.items()], sl, shade[si].value, kind, conv(a), conv(b), srgb8(c[:3]) if sl == 0 else [0, 0, 0], ao, lod))
             tri.append(seen[key])
         if len(set(tri)) == 3:
             INDEX.extend(tri)
@@ -1199,9 +1079,9 @@ for clip in clips.CLIPS:
         for v in (h, pa, pbv):
             v = conv(v)
             rows += struct.pack("<4h", *(max(-32767, min(32767, round(c * 10000))) for c in v), 0)
-    row = dict(name=clip[0], row=first, frames=clip[1], seconds=clip[2], loop=clip[3], kind=clip[4], mask=clip[5], stride=0)
+    row = dict(name=clip[0], row=first, frames=clip[1], seconds=clip[2], loop=clip[3], kind=clip[4], stride=0)
     if clip[4] == "gait":
-        row.update(stride=round(clips.speed_of(clip) * clip[2], 4), contacts=clips.contacts_of(clip))
+        row.update(stride=round(clips.SPEEDS[clip[0]] * clip[2], 4), contacts=clips.CONTACTS.get(clip[0], []))
     table.append(row)
 (OUT / "clips.bin").write_bytes(rows)
 
@@ -1214,7 +1094,7 @@ def skeleton(bones):
 
 
 tris = {n: {lod: r[1] // 3 for lod, r in t.items()} for n, t in TABLE.items()}
-(OUT / "meta.json").write_text(json.dumps(dict(version=1, range=RANGE, verts=len(VERTS), cols=COLS, bones=skeleton([(b[0], b[1], b[3]) for b in clips.BONES]), dog=skeleton(clips.DOG), parts=TABLE,
-                                               clips=table, seat=clips.SEAT, chair=clips.CHAIR, wheel=clips.WHEEL_R, disc=dict(at=clips.DISC_AT, release=clips.RELEASE), slots=SLOTS, kinds=KIND)))
+(OUT / "meta.json").write_text(json.dumps(dict(version=1, range=RANGE, verts=len(VERTS), cols=COLS, bones=skeleton([(b[0], b[1], b[3]) for b in clips.BONES]), parts=TABLE,
+                                               clips=table, seat=clips.SEAT, chair=clips.CHAIR, wheel=clips.WHEEL_R, slots=SLOTS, kinds=KIND)))
 print("RESULT verts", len(VERTS), "tris", len(INDEX) // 3, "clip rows", len(rows) // (COLS * 8))
 print("TRIS", json.dumps(tris))

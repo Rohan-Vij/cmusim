@@ -43,8 +43,8 @@ export function scatter(s: PeopleState, n: number, close: number, cx: number, cz
   for (let k = 0; k < n; k++) {
     const d = k < close ? 4 + 11 * Math.sqrt(r()) : 16 + 190 * r() ** 1.3, a = r() * Math.PI * 2;
     const x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d, u = r();
-    const act: Activity = u < 0.58 ? 'walk' : u < 0.62 ? 'jog' : u < 0.70 ? 'stand' : u < 0.80 ? 'talk' : u < 0.85 ? 'phone' : u < 0.92 ? 'sitGround' : u < 0.94 ? 'lie' : u < 0.97 ? 'photo' : 'dogwalk';
-    put(s, act, x, ground(x, z), z, r() * Math.PI * 2, (r() * 4294967296) >>> 0, act === 'walk' || act === 'dogwalk' ? 1.1 + 0.5 * r() : act === 'jog' ? 2.7 + r() : 0);
+    const act: Activity = u < 0.58 ? 'walk' : u < 0.62 ? 'jog' : u < 0.70 ? 'stand' : u < 0.80 ? 'talk' : u < 0.85 ? 'phone' : u < 0.93 ? 'sit' : u < 0.97 ? 'umbrella' : 'wave';
+    put(s, act, x, ground(x, z), z, r() * Math.PI * 2, (r() * 4294967296) >>> 0, act === 'walk' ? 1.1 + 0.5 * r() : act === 'jog' ? 2.7 + r() : 0);
   }
 }
 

@@ -37,7 +37,7 @@ void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }
 `;
 
 export function poseFrag(m: PeopleMeta): string {
-  const b = m.bones, d = m.dog;
+  const b = m.bones;
   const off = (s: typeof b) => s.head.map((h, i) => (s.parent[i] < 0 ? h : h.map((x, k) => x - s.head[s.parent[i]][k])));
   return /* glsl */ `
 precision highp float;
@@ -48,8 +48,8 @@ uniform sampler2D tRoot;
 uniform sampler2D tState;
 uniform sampler2D tLook;
 uniform float uT;
-const int PARENT[ ${BONES * 2} ] = int[]( ${[...b.parent, ...d.parent].join(',')} );
-const vec3 OFF[ ${BONES * 2} ] = vec3[]( ${[...off(b), ...off(d)].map(vec).join(',')} );
+const int PARENT[ ${BONES} ] = int[]( ${b.parent.join(',')} );
+const vec3 OFF[ ${BONES} ] = vec3[]( ${off(b).map(vec).join(',')} );
 ${QUAT}
 int row;
 vec4 S( int i ) { return texelFetch( tState, ivec2( i, row ), 0 ); }
@@ -74,12 +74,11 @@ vec3 posAt( Track t, int k ) {
 }
 Track A, B, C;
 float wB, wC, look0, look1;
-int mask, skel;
+int mask;
 vec4 size, shape, form;
 vec4 local( int n ) {
   vec4 q = rotAt( A, n );
   if ( wB > 0.0 ) q = qmix( q, rotAt( B, n ), wB );
-  if ( skel > 0 ) return q;
   if ( wC > 0.0 ) {
     int bit = n >= 5 && n <= 8 ? 1 : n >= 9 && n <= 12 ? 2 : n == 3 || n == 4 ? 4 : n == 1 || n == 2 ? 8 : 0;
     if ( ( mask & bit ) != 0 ) q = qmix( q, rotAt( C, n ), wC );
@@ -93,8 +92,7 @@ vec4 local( int n ) {
   return q;
 }
 vec3 offset( int n ) {
-  vec3 o = OFF[ n + skel ];
-  if ( skel > 0 ) return o;
+  vec3 o = OFF[ n ];
   if ( n == 5 || n == 9 ) o.x += ( n == 5 ? 1.0 : - 1.0 ) * ( - 0.013 * shape.x + 0.016 * shape.y );
   else if ( n == 6 || n == 7 || n == 10 || n == 11 ) o.y *= size.z;
   else if ( n == 14 || n == 15 || n == 18 || n == 19 ) o.y *= size.y;
@@ -107,7 +105,7 @@ void main() {
   if ( col == ${BONES * 2} ) { gl_FragColor = root; return; }
   vec4 s4 = S( 4 ), s6 = S( 6 ), s7 = S( 7 );
   int flags = int( s4.w );
-  if ( col == ${BONES * 2 + 1} ) { gl_FragColor = vec4( mix( s6.x, s6.y, clamp( ( uT - s6.z ) * s6.w, 0.0, 1.0 ) ), float( flags ), s7.z, 1.0 ); return; }
+  if ( col == ${BONES * 2 + 1} ) { gl_FragColor = vec4( mix( s6.x, s6.y, clamp( ( uT - s6.z ) * s6.w, 0.0, 1.0 ) ), float( flags ), 0.0, 1.0 ); return; }
   float seed = fract( float( row ) * 0.61803 );
   if ( col == ${BONES * 2 + 2} ) {
     // blinks every 2.5 - 5 s, now and then a double one; the mouth moves while talking
@@ -118,7 +116,6 @@ void main() {
     gl_FragColor = vec4( clamp( blink * 1.4, 0.0, 1.0 ), speech, s7.x, s7.y );
     return;
   }
-  skel = ( flags & 16 ) != 0 ? ${BONES} : 0;
   float dt = uT - s4.x;
   A = track( S( 1 ), dt );
   B = track( S( 2 ), dt );
@@ -132,42 +129,24 @@ void main() {
   int bone = col >> 1;
   vec4 q = local( bone );
   vec3 p = offset( bone );
-  int n = PARENT[ bone + skel ], top = bone;
+  int n = PARENT[ bone ], top = bone;
   for ( int i = 0; i < 9; i ++ ) {
     if ( n < 0 ) break;
     vec4 l = local( n );
     p = qrot( l, p ) + offset( n );
     q = qmul( l, q );
     top = n;
-    n = PARENT[ n + skel ];
+    n = PARENT[ n ];
   }
   // the root of the chain: the hips (or a prop on its own)
-  int which = skel == 0 && top >= 21 ? top - 20 : 0;
+  int which = top >= 21 ? top - 20 : 0;
   vec3 a = posAt( A, which ), c = wB > 0.0 ? posAt( B, which ) : a;
-  if ( skel == 0 ) {
-    // standing people keep their soles on the ground whatever the length of their legs; seated ones keep the seat
-    float h = which == 0 ? OFF[ 0 ].y : 0.0, s = size.x;
-    if ( ! A.stand ) a.y = ( h + a.y ) / s - h; else if ( which == 0 ) a.y = 0.085 + ( h + a.y - 0.085 ) * size.y - h;
-    if ( ! B.stand ) c.y = ( h + c.y ) / s - h; else if ( which == 0 ) c.y = 0.085 + ( h + c.y - 0.085 ) * size.y - h;
-  }
+  // standing people keep their soles on the ground whatever the length of their legs; seated ones keep the seat
+  float h = which == 0 ? OFF[ 0 ].y : 0.0, s = size.x;
+  if ( ! A.stand ) a.y = ( h + a.y ) / s - h; else if ( which == 0 ) a.y = 0.085 + ( h + a.y - 0.085 ) * size.y - h;
+  if ( ! B.stand ) c.y = ( h + c.y ) / s - h; else if ( which == 0 ) c.y = 0.085 + ( h + c.y - 0.085 ) * size.y - h;
   p += mix( a, c, wB );
-  if ( top == 22 && skel == 0 ) {
-    if ( ( flags & 32 ) != 0 ) { q = qaxis( vec3( 1, 0, 0 ), s7.w ); p = vec3( 0.0, ${m.wheel.toFixed(3)}, - 0.02 ); } // the wheelchair's wheels
-    else if ( ( flags & 256 ) != 0 ) { // caught: in the hands from the moment it arrives
-      vec4 s1 = S( 1 );
-      if ( s1.z + s1.w * dt < 0.583 || s1.y > 0.0 ) p.y = - 60.0;
-    } else if ( ( flags & 128 ) != 0 ) {
-      // the disc: in the hand, then away to the catcher (s7.w m ahead), spinning
-      vec4 s1 = S( 1 );
-      float fl = ( s1.z + s1.w * dt - ${m.disc.release.toFixed(3)} ) / max( s1.w, 0.01 );
-      if ( fl > 0.0 ) {
-        float T = s7.w / 9.0, k = clamp( fl / T, 0.0, 1.0 );
-        vec3 from = vec3( - 0.45, 1.28, 0.55 ), to = vec3( 0.0, ${m.disc.at.toFixed(3)}, s7.w - 0.50 ) / size.x;
-        p = mix( from, to, k ) + vec3( 0.35 * sin( 3.14159 * k ), 0.09 * s7.w * k * ( 1.0 - k ), 0.0 );
-        q = qmul( qaxis( vec3( 0, 0, 1 ), 0.22 * ( 1.0 - k ) ), qaxis( vec3( 0, 1, 0 ), - min( fl, T ) * 34.0 ) );
-      }
-    }
-  }
+  if ( top == 22 && ( flags & 32 ) != 0 ) { q = qaxis( vec3( 1, 0, 0 ), s7.w ); p = vec3( 0.0, ${m.wheel.toFixed(3)}, - 0.02 ); } // the wheelchair's wheels
   gl_FragColor = ( col & 1 ) == 0 ? q : vec4( p, 1.0 );
 }
 `;
@@ -175,13 +154,12 @@ void main() {
 
 /** Shared by the scene material and the shadow's depth material. Defines npcVertex(), which gives the world position. */
 export function vertexPars(m: PeopleMeta, shadow: boolean): string {
-  const heads = [...m.bones.head, ...m.dog.head];
   return /* glsl */ `
 precision highp usampler2D;
 uniform usampler2D tVerts;
 uniform highp sampler2D tPose;
 uniform highp sampler2D tLook;
-const vec3 NHEAD[ ${BONES * 2} ] = vec3[]( ${heads.map(vec).join(',')} );
+const vec3 NHEAD[ ${BONES} ] = vec3[]( ${m.bones.head.map(vec).join(',')} );
 ${QUAT}
 ${shadow ? '' : `
 varying vec3 vNpcRest;
@@ -220,51 +198,30 @@ bool npcVertex( out vec3 world ) {
   else if ( lod > l && lod < l + 1.0 ) part = 1.0 - ( lod - l );
   if ( part == 0.0 ) return false;`}
   uvec4 b = texelFetch( tVerts, at + ivec2( 1, 0 ), 0 );
-  int slot = int( a.w & 31u ), kind = int( ( a.w >> 13 ) & 15u ), flags = int( fade.y );
-  int skel = ( flags & 16 ) != 0 ? ${BONES} : 0;
+  int slot = int( a.w & 31u ), kind = int( ( a.w >> 13 ) & 15u );
   vec3 p = vec3( float( a.x & 65535u ), float( a.x >> 16 ), float( a.y & 65535u ) ) * ( ${(2 * m.range).toFixed(3)} / 65535.0 ) - vec3( ${m.range.toFixed(3)}, 0.6, ${m.range.toFixed(3)} );
   vec3 n = npcOct( ( a.y >> 16 ) & 255u, a.y >> 24 );
   vec3 rest = p;
   vec4 shape = texelFetch( tLook, ivec2( 20, row ), 0 ), size = texelFetch( tLook, ivec2( 21, row ), 0 );
-  if ( kind == 5 ) {
-    // the leash: from the owner's left hand to the collar of the dog (row fade.z), hanging a little
-    int dog = int( fade.z );
-    if ( dog == 0 ) return false;
-    vec4 dr = npcP( ${BONES * 2}, dog );
-    float ds = texelFetch( tLook, ivec2( 21, dog ), 0 ).x;
-    vec3 ha = npcP( 15, row ).xyz + qrot( npcP( 14, row ), vec3( - 0.02, - 0.09, 0.0 ) );
-    vec3 p0 = root.xyz + npcTurn( root.w, ha * size.x );
-    vec3 co = npcP( 5, dog ).xyz + qrot( npcP( 4, dog ), vec3( 0.0, 0.10, 0.03 ) );
-    vec3 p1 = dr.xyz + npcTurn( dr.w, co * ds );
-    float t = p.y; // up in the file: 0 at the hand, 1 at the collar
-    world = mix( p0, p1, t ) + vec3( p.x, p.z, p.z );
-    world.y -= 4.0 * t * ( 1.0 - t ) * max( 0.02, 0.30 - 0.16 * distance( p0, p1 ) );
-    npcNormal = normalize( vec3( p.x, 0.003, p.z ) );
-  } else {
-    if ( skel == 0 ) {
-      bool head = ( ( a.w >> 19 ) & 1u ) == 1u;
-      p += npcI8( b.x ) * ( head ? shape.z : shape.x ) + npcI8( b.y ) * ( head ? shape.w : shape.y );
-    }
-    uvec3 bi = uvec3( a.z & 63u, ( a.z >> 6 ) & 63u, ( a.z >> 12 ) & 63u );
-    vec3 w = vec3( float( ( a.z >> 18 ) & 127u ), float( a.z >> 25 ), 0.0 ) / 127.0;
-    w.z = max( 0.0, 1.0 - w.x - w.y );
-    vec3 pos = vec3( 0.0 ), nn = vec3( 0.0 );
-    for ( int i = 0; i < 3; i ++ ) {
-      if ( w[ i ] < 0.004 ) continue;
-      int bo = int( bi[ i ] );
-      vec4 q = npcP( bo * 2, row );
-      vec3 v = p - NHEAD[ bo + skel ];
-      if ( skel == 0 ) {
-        if ( bo == 5 || bo == 6 || bo == 9 || bo == 10 ) v.y *= size.z;
-        else if ( bo == 13 || bo == 14 || bo == 17 || bo == 18 ) v.y *= size.y;
-        else if ( bo == 4 ) v *= size.w;
-      }
-      pos += w[ i ] * ( qrot( q, v ) + npcP( bo * 2 + 1, row ).xyz );
-      nn += w[ i ] * qrot( q, n );
-    }
-    world = root.xyz + npcTurn( root.w, pos * size.x );
-    npcNormal = npcTurn( root.w, normalize( nn ) );
+  bool head = ( ( a.w >> 19 ) & 1u ) == 1u;
+  p += npcI8( b.x ) * ( head ? shape.z : shape.x ) + npcI8( b.y ) * ( head ? shape.w : shape.y );
+  uvec3 bi = uvec3( a.z & 63u, ( a.z >> 6 ) & 63u, ( a.z >> 12 ) & 63u );
+  vec3 w = vec3( float( ( a.z >> 18 ) & 127u ), float( a.z >> 25 ), 0.0 ) / 127.0;
+  w.z = max( 0.0, 1.0 - w.x - w.y );
+  vec3 pos = vec3( 0.0 ), nn = vec3( 0.0 );
+  for ( int i = 0; i < 3; i ++ ) {
+    if ( w[ i ] < 0.004 ) continue;
+    int bo = int( bi[ i ] );
+    vec4 q = npcP( bo * 2, row );
+    vec3 v = p - NHEAD[ bo ];
+    if ( bo == 5 || bo == 6 || bo == 9 || bo == 10 ) v.y *= size.z;
+    else if ( bo == 13 || bo == 14 || bo == 17 || bo == 18 ) v.y *= size.y;
+    else if ( bo == 4 ) v *= size.w;
+    pos += w[ i ] * ( qrot( q, v ) + npcP( bo * 2 + 1, row ).xyz );
+    nn += w[ i ] * qrot( q, n );
   }
+  world = root.xyz + npcTurn( root.w, pos * size.x );
+  npcNormal = npcTurn( root.w, normalize( nn ) );
   ${shadow ? '' : `
   float ao = float( ( a.w >> 20 ) & 255u ) / 255.0;
   vec3 base = slot == 0 ? pow( vec3( float( b.z & 255u ), float( ( b.z >> 8 ) & 255u ), float( ( b.z >> 16 ) & 255u ) ) / 255.0, vec3( 2.2 ) )
@@ -367,12 +324,12 @@ void npcPaint( inout vec4 diffuse ) {
   float fine = 1.0 - smoothstep( 0.0015, 0.006, w ); // 1 near, 0 where the weave is under a pixel
   if ( kind == 1 ) { c = npcFacePaint( c, p, w ); npcRough = 0.56; }
   else if ( kind == 2 ) npcRough = 0.6;
-  else if ( kind == 3 || kind == 12 ) {
+  else if ( kind == 3 ) {
     // strands along the fall of the hair
     float a = atan( p.x, p.z - 0.01 );
     float s = npcNoise( vec2( a * 34.0 + p.x * 60.0, p.y * 9.0 ) ) * 0.6 + npcNoise( vec2( a * 90.0 + p.x * 160.0, p.y * 16.0 ) ) * 0.4;
-    c *= mix( 1.0, 0.62 + 0.76 * s, kind == 3 ? 0.55 + 0.45 * fine : 0.5 );
-    npcRough = kind == 3 ? 0.52 : 0.85;
+    c *= mix( 1.0, 0.62 + 0.76 * s, 0.55 + 0.45 * fine );
+    npcRough = 0.52;
   } else if ( kind == 4 ) { npcRough = 0.35; npcMetal = 0.55; }
   else if ( kind == 6 ) npcRough = 0.08;
   else if ( kind == 7 ) { npcRough = 0.25; npcGlow = c * 0.45; c *= 0.25; }

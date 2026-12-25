@@ -8,7 +8,7 @@ import { ACTIVITIES, type Activity } from '../types';
  * (src/npc/people/shaders.ts reads LOOK_W texels: colours per slot 0..19, then the parameters).
  */
 export interface Climate { /** °C */ temp: number; rain: boolean; snow: boolean; /** bright enough for shades */ sunny: boolean }
-export type Carry = 'none' | 'cup' | 'books' | 'strap' | 'pockets' | 'phone' | 'call';
+export type Carry = 'none' | 'cup' | 'phone' | 'call';
 export interface Person {
   /** level 0 / 1 parts, most important first (the last ones are dropped if a block of triangles is full) */
   parts: string[];
@@ -17,12 +17,15 @@ export interface Person {
   /** LOOK_W * 4 floats */
   look: Float32Array;
   scale: number; leg: number;
-  gait: string; tempo: number; idles: string[]; carry: Carry;
-  wheelchair: boolean; cane: boolean; waves: boolean;
-  dog: number; // 0 none, else the breed 1..3 (only while walking a dog)
+  /** whose way of moving: the clips named f_* or m_* */
+  sex: 'f' | 'm';
+  /** which of the walks they prefer (0..1) and how quick their gestures are */
+  gait: number; tempo: number;
+  carry: Carry;
+  wheelchair: boolean; waves: boolean;
 }
 
-export const SLOT = { fixed: 0, skin: 1, hair: 2, top: 3, accent: 4, bottom: 5, shoes: 6, hat: 7, hand: 8, inner: 9, bag: 10, scarf: 11, prop: 12, dogA: 13, dogB: 14, sleeve: 17, shin: 18, farHair: 19 } as const;
+export const SLOT = { fixed: 0, skin: 1, hair: 2, top: 3, accent: 4, bottom: 5, shoes: 6, hat: 7, hand: 8, inner: 9, bag: 10, scarf: 11, prop: 12, sleeve: 17, shin: 18, farHair: 19 } as const;
 const W = 28;
 
 /** linear rgb of an sRGB hex */
@@ -55,9 +58,7 @@ const IRIS = ['#4a2f1c', '#3a2416', '#5b3b22', '#6b5a34', '#4c6a4f', '#4f6f8c', 
 const LIPSTICK = ['#a8323c', '#8c2f45', '#c0565c', '#7a2a30'];
 const UMBRELLAS = ['#1f2126', '#24385c', '#7a2230', '#2f5b3d', '#d0a63a', '#8ea6bd', '#c8553d'];
 const CUPS = ['#8a5a3a', '#c43a32', '#2f6b4f', '#e8e2d4'];
-const COVERS = ['#2d5a88', '#8a2f3a', '#3d6b4a', '#c08a3a', '#4a4550'];
 const CHAIRS = ['#25282e', '#2f5fb4', '#9a2c34', '#8d9096'];
-const DOGS: readonly (readonly [string, string])[] = [['#b98a4e', '#e6cfa2'], ['#2a2420', '#8a5a34'], ['#6e4527', '#8b6040'], ['#e9e2d3', '#cdbd9e'], ['#1d1c1d', '#1d1c1d'], ['#8c8378', '#efece4'], ['#a5552b', '#f1ebdf']];
 
 const actName = (a: number): Activity => ACTIVITIES[a] ?? 'stand';
 
@@ -79,10 +80,7 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   const soft = fem ? 0.75 + 0.45 * d('soft') : -0.20 + 0.45 * d('soft') ** 2;
   const heavy = Math.min(1.25, 0.95 * d('heavy') ** 2.2 + 0.25 * Math.max(0, (age - 30) / 40));
   const height = (fem ? 1.645 : 1.770) + (d('h1') + d('h2') + d('h3') - 1.5) * 0.145 - 0.05 * old;
-  const active = act !== 'jog' && act !== 'dogwalk' && act !== 'throw' && act !== 'catch';
-  const seatedish = act === 'sitGround' || act === 'lie';
-  const wheelchair = active && !seatedish && d('chair') < 0.012;
-  const cane = active && !wheelchair && !seatedish && age > 62 && d('cane') < 0.45;
+  const wheelchair = act !== 'jog' && act !== 'dogwalk' && d('chair') < 0.012;
   const scale = wheelchair ? 1 : height / 1.78;
 
   // ---- skin, hair, face
@@ -204,11 +202,11 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   if (scarf) parts.push('scarf');
   const gloves = cl.temp < 2 && d('gloves') < 0.55;
   const bagU = d('bag');
-  const sitting = act === 'sitGround' || act === 'lie';
   let pack = false, tote = false;
-  if (!jogging && act !== 'throw' && act !== 'catch' && !sitting && !wheelchair) {
-    pack = bagU < (role === 'student' ? 0.62 : role === 'grad' ? 0.55 : 0.12) && act !== 'sit' && act !== 'sitLaptop' && act !== 'eat';
-    tote = !pack && act !== 'sit' && act !== 'sitLaptop' && act !== 'eat' && act !== 'dogwalk' && bagU > (fem ? 0.80 : 0.94);
+  const seated = act === 'sit' || act === 'sitLaptop' || act === 'eat';
+  if (!jogging && !seated && !wheelchair) {
+    pack = bagU < (role === 'student' ? 0.62 : role === 'grad' ? 0.55 : 0.12);
+    tote = !pack && bagU > (fem ? 0.80 : 0.94);
   }
   if (pack) parts.push('backpack');
   if (tote) parts.push('tote');
@@ -217,27 +215,14 @@ export function person(seed: number, activity: number, cl: Climate): Person {
 
   let carry: Carry = 'none', propC = '#888888';
   const cu = d('carry');
-  if (!wheelchair && !cane && (act === 'walk' || act === 'stand' || act === 'talk')) {
-    if (cu < 0.13) carry = 'cup';
-    else if (cu < 0.20) carry = 'books';
-    else if (cu < 0.34 && pack) carry = 'strap';
-    else if (cu < 0.50 && !tote) carry = 'pockets';
-    else if (cu < 0.58 && act === 'walk') carry = 'phone';
-    else if (cu < 0.61 && act !== 'talk') carry = 'call';
-    if (carry === 'pockets' && act === 'talk') carry = 'none';
-  }
+  if (!wheelchair && (act === 'walk' || act === 'stand' || act === 'dogwalk')) carry = cu < 0.12 ? 'cup' : cu < 0.19 && act === 'walk' ? 'phone' : cu < 0.22 ? 'call' : 'none';
+  if (act === 'eat') carry = 'cup';
+  if (act === 'phone') carry = d('call') < 0.3 ? 'call' : 'phone';
   if (carry === 'cup') { parts.push('cup'); propC = pick('cupc', CUPS); }
-  if (carry === 'books') { parts.push('book'); propC = pick('coverc', COVERS); }
-  if (carry === 'phone' || carry === 'call' || act === 'phone' || act === 'photo') parts.push('phone');
-  let umbrella = false, dog = 0;
-  if (act === 'umbrella' && !wheelchair) { parts.push('umbrella'); propC = pick('umbc', UMBRELLAS); umbrella = true; }
-  if (act === 'sitLaptop') parts.push('laptop');
-  if (act === 'eat') parts.push('sandwich');
-  if (act === 'lie' && d('prone') < 0.45) { parts.push('book_open'); propC = pick('coverc', COVERS); }
-  if (act === 'throw' || act === 'catch') { parts.push('disc'); propC = pick('discc', ['#f2f1ec', '#e8483c', '#2d7fd1', '#f0c92f']); }
-  if (cane) { parts.push('cane'); propC = '#5a3a24'; }
+  if (carry === 'phone' || carry === 'call') parts.push('phone');
+  const umbrella = act === 'umbrella';
+  if (umbrella) { parts.push('umbrella'); propC = pick('umbc', UMBRELLAS); }
   if (wheelchair) { parts.push('wheelchair'); propC = pick('chairc', CHAIRS); }
-  if (act === 'dogwalk') { dog = 1 + Math.floor(d('breed') * 3); parts.push('leash'); }
 
   // ---- colours
   set(SLOT.skin, skin); set(SLOT.hair, hair);
@@ -250,7 +235,6 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   const bareArms = top === 'top_tee' || top === 'top_shirt' || top === 'top_tank';
   const bareLegs = bottom === 'bottom_shorts' || bottom === 'bottom_skirt';
   set(SLOT.sleeve, bareArms ? skin : linear(topC)); set(SLOT.shin, bareLegs ? skin : linear(bottomC)); set(SLOT.farHair, farHair);
-  if (act === 'dogwalk') { const c = pick('dogc', DOGS); set(SLOT.dogA, linear(c[0])); set(SLOT.dogB, linear(c[1])); }
 
   // ---- shape, face
   const faceA = fem ? 0.55 + 0.65 * d('faceA') : -0.45 + 0.8 * d('faceA'), faceB = -0.35 + 1.05 * d('faceB') + 0.5 * heavy;
@@ -265,11 +249,6 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   row(26, 0.25 + 0.6 * d('blush'), -0.3 + 1.3 * d('smile'), -0.05 + 0.22 * d('slant'), 0.0016 * (d('browh') - 0.5));
   row(27, ...linear(patC), 0);
 
-  // ---- how they move
-  const gw = d('gait');
-  const gait = cane ? 'walk_cane' : old > 0.65 ? 'walk_stoop' : fem ? (gw < 0.45 ? 'walk_sway' : gw < 0.80 ? 'walk' : 'walk_brisk') : gw < 0.35 ? 'walk_easy' : gw < 0.80 ? 'walk' : 'walk_brisk';
-  const iu = d('idle');
-  const idles = iu < 0.25 ? ['idle_a', 'idle_fold'] : iu < 0.5 ? ['idle_a', 'idle_b'] : iu < 0.75 ? ['idle_pockets', 'idle_a'] : ['idle_a', 'idle_fold', 'idle_b'];
   // ---- far away
   const far = ['base'];
   if (style !== 'none' || hat || covering || hood) far.push('hair');
@@ -279,16 +258,7 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   if (pack) far.push('pack');
   if (umbrella) far.push('umbrella');
   if (wheelchair) far.push('chair');
-  return { parts, far, look, scale, leg, gait, tempo: 0.9 + 0.2 * d('tempo'), idles, carry, wheelchair, cane, waves: d('wave') < 0.3, dog };
-}
-
-/** the dog of somebody walking one: its size, and the owner's dog colours in a look row of its own */
-export function dogLook(owner: Person, seed: number): { parts: string[]; far: string[]; look: Float32Array; scale: number } {
-  const d = dice(seed ^ 0x5bd1e995);
-  const look = new Float32Array(owner.look);
-  const scale = [1.05, 0.95, 0.58][owner.dog - 1] * (0.92 + 0.16 * d('dogsize'));
-  look[21 * 4] = scale;
-  return { parts: [['dog_a', 'dog_b', 'dog_c'][owner.dog - 1]], far: ['dog'], look, scale };
+  return { parts, far, look, scale, leg, gait: d('gait'), sex: fem ? 'f' : 'm', tempo: 0.93 + 0.14 * d('tempo'), carry, wheelchair, waves: d('wave') < 0.3 };
 }
 
 /** the weather the clothes follow, from the shared environment (src/env.ts) */

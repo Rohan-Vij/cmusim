@@ -18,8 +18,8 @@ A CLIP is an action named as in clips.CLIPS (it replaces that one) or anything n
     mask      overlays: 1 left arm + 2 right arm + 4 neck and head + 8 spine and chest
     frames    samples kept (default: the replaced clip's, else 12 a second)
     speed     gaits: the ground speed (m/s) at which the feet stand still; the runtime scales the tempo from it
-    contacts  gaits, optional: [side, from, to, ...] as phases 0..1, side 0 left, 1 right (default: measured from the soles)
-A gait begins at the left heel's strike, so gaits blend in step. New names are used once src/npc/people/look.ts or
+    contacts  gaits, optional: [side, from, to, ...] as phases 0..1, side 0 left, 1 right (for tools; not needed to play it)
+A gait begins at the left foot's landing, so gaits blend in step. New names are used once src/npc/people/look.ts or
 render.ts asks for them; replaced ones at once.
 
 A PART (a head, a jacket, a whole body) is a mesh object named as in build_people.py's part() list (it replaces that one)

@@ -5,7 +5,8 @@ import { finalizeMaterial } from '../../render/materials';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
 import { ACTIVITIES, type Activity, type PeopleState } from '../types';
 import { loadPeople, type ClipInfo, type PeopleData } from './data';
-import { climateKey, climateOf, dogLook, person, type Climate, type Person } from './look';
+import { climateKey, climateOf, person, type Climate, type Person } from './look';
+import { gaitFor, overlayOf, seatedClip, standingClip, stay } from './motion';
 import {
   FRAG_COLOR, FRAG_GLOW, FRAG_METAL, FRAG_PARS, FRAG_ROUGH, LOOK_W, POSE_VERT, POSE_W, poseFrag, STATE_W, VERTEX_BEGIN, VERTEX_END,
   VERTEX_NORMAL, vertexPars,
@@ -31,7 +32,9 @@ import {
  * The clips stand SIT_FRONT ahead of that origin at their standing end; when the simulation moves the origin by as much
  * as somebody sits down or has got up, `shift` takes the jump out of the picture.
  */
-export const SIT_S = 1.3, GROUND_S = 1.8, THROW_S = 1.8, SIT_FRONT = 0.36;
+export const SIT_S = 1.3, SIT_FRONT = 0.36;
+/** what there are clips for (Rocketbox motion); somebody told to do anything else just stands, walks or sits */
+export const SUPPORTED_ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'eat', 'wave', 'umbrella'];
 export interface PeopleRendererOptions {
   state: PeopleState;
   camera: THREE.PerspectiveCamera;
@@ -52,7 +55,6 @@ const LEVELS: Record<string, { near: number; mid: number; far: number; cull: num
   ultra: { near: 24, mid: 65, far: 150, cull: 220, close: 48, shadow: 50 },
 };
 const FADE_S = 0.35;
-const DOGS = 48;
 const GONE = 4;
 /** triangles a block unit holds, per level: blocks are whole units */
 const UNIT = [512, 128, 64, 32];
@@ -101,7 +103,7 @@ class Blocks {
   private range() { this.geometry.setDrawRange(0, this.top * this.unit * 3); }
 }
 
-/** what a person is doing, per row (people first, then dogs) */
+/** what a person is doing, per row */
 class Row {
   uid = -1;
   live = false;
@@ -109,7 +111,7 @@ class Row {
   parts: string[] = [];
   far: string[] = [];
   act: Activity | '' = '';
-  posture: 'stand' | 'sit' | 'ground' | 'lie' = 'stand';
+  posture: 'stand' | 'sit' = 'stand';
   base: ClipInfo | null = null;
   over: ClipInfo | null = null;
   /** time the base clip may change next, and the end of a one-shot */
@@ -118,14 +120,12 @@ class Row {
   /** a clip to go to when the one-shot ends */
   shot = false;
   rate = 0;
-  stride = 0;
   level = GONE;
   fading = 0;
   dressed = '';
   look0 = 0; look1 = 0; want0 = 0; want1 = 0;
   waveUntil = 0; waveNext = 0;
   wheel = 0;
-  dog = 0; owner = -1;
   readonly at = [-1, -1, -1, -1];
   readonly n = [0, 0, 0, 0];
   shAt = -1; shN = 0;
@@ -184,7 +184,7 @@ export class PeopleRenderer {
   private constructor(private readonly data: PeopleData, private readonly renderer: THREE.WebGLRenderer, private readonly o: PeopleRendererOptions) {
     this.state = o.state;
     this.people = o.state.capacity;
-    const n = this.people + DOGS;
+    const n = this.people;
     for (let i = 0; i < n; i++) this.rows.push(new Row());
     this.slotOf = new Int32Array(this.people).fill(-1);
     const rh = Math.ceil(n / 32);
@@ -318,11 +318,10 @@ export class PeopleRenderer {
       const dx = x - cx, dy = y + 0.9 - cy, dz = z - cz;
       const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) * zoom;
       this.dress(r, s.activity[i], s.look[i], dist);
-      this.act(r, s.activity[i], s.speed[i], s.since[i], dist, i);
+      this.act(r, s.activity[i], s.speed[i], s.since[i], dist, i, dt);
       this.place(r, i);
-      if (dist < 9 && w.posture !== 'lie') this.notice(r, x, y, z, s.heading[i], dt, s.gaze ? -s.gaze[i] : undefined); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, dt);
+      if (dist < 9) this.notice(r, x, y, z, s.heading[i], dt, s.gaze ? -s.gaze[i] : undefined); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, dt);
       this.level(r, dist, dist / zoom);
-      if (w.dog) { this.walkDog(r, dt, zoom, cx, cy, cz); if (w.dog >= top) top = w.dog + 1; }
     }
     this.rootTop = top;
     if (!top) { for (const m of this.meshes) m.visible = false; this.caster.visible = false; return; }
@@ -343,11 +342,12 @@ export class PeopleRenderer {
     }
     const seat = s.seat ? s.seat[i] : 0;
     if (seat > 0) {
-      const down = w.act === 'sit' || w.act === 'sitLaptop' || w.act === 'eat', k = Math.max(0, Math.min(1, s.since[i] / SIT_S)), e = k * k * (3 - 2 * k), on = down ? e : 1 - e;
+      const down = w.posture === 'sit' || (w.who!.wheelchair && (w.act === 'sit' || w.act === 'eat')), k = Math.max(0, Math.min(1, s.since[i] / SIT_S)), e = k * k * (3 - 2 * k), on = down ? e : 1 - e;
       if (w.who!.wheelchair) ahead += down ? SIT_FRONT + 0.4 * e : SIT_FRONT + 0.4 * (1 - e); // parked in front of the bench
       else up = (seat - this.data.meta.seat) * on;
     }
     this.root[o] = s.x[i] + Math.sin(h) * ahead;
+    if (w.who!.wheelchair) up = this.data.meta.chair - this.data.meta.seat;
     this.root[o + 1] = s.y[i] + up;
     this.root[o + 2] = s.z[i] - Math.cos(h) * ahead;
     this.root[o + 3] = h;
@@ -377,7 +377,7 @@ export class PeopleRenderer {
       if (w.uid >= 0) continue;
       w.uid = this.state.uid[i];
       w.act = ''; w.posture = 'stand'; w.base = w.over = null; w.busy = w.next = 0; w.shot = false; w.rate = 0; w.level = GONE; w.fading = 0; w.dressed = '';
-      w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.dog = 0; w.who = null; w.rising = w.jumped = false; w.shift = 0;
+      w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.who = null; w.rising = w.jumped = false; w.shift = 0;
       this.byUid.set(w.uid, r);
       this.slotOf[i] = r;
       const o = r * STATE_W * 4;
@@ -393,7 +393,6 @@ export class PeopleRenderer {
     const w = this.rows[r];
     for (let k = 0; k < 4; k++) this.drop(w, k);
     this.dropShadow(w);
-    if (w.dog) { this.leave(w.dog); w.dog = 0; }
     this.byUid.delete(w.uid);
     w.uid = -1;
     w.who = null;
@@ -429,10 +428,6 @@ export class PeopleRenderer {
       for (let k = 0; k < 4; k++) if (w.at[k] >= 0) { this.drop(w, k); this.build(r, k); }
       if (w.shAt >= 0) this.dropShadow(w);
     }
-    if (p.dog && !w.dog) this.addDog(r, seed); else if (!p.dog && w.dog) { this.leave(w.dog); w.dog = 0; }
-    const o = r * STATE_W * 4;
-    this.st[o + 30] = w.dog;
-    this.wrote(r);
   }
 
   // ---------------------------------------------------------------------------------------------- levels of detail
@@ -551,7 +546,7 @@ export class PeopleRenderer {
     const w = this.rows[r], s = this.st, o = r * STATE_W * 4;
     this.settle(o);
     for (let k = 0; k < 4; k++) s[o + 8 + k] = s[o + 4 + k]; // what played goes on under the fade
-    s[o + 4] = c.row + (c.kind === 'gait' || c.kind === 'stand' || c.kind === 'over' ? 0.5 : 0);
+    s[o + 4] = c.row + (c.kind === 'sit' ? 0 : 0.5);
     s[o + 5] = c.loop ? c.frames : -c.frames;
     s[o + 6] = phase;
     s[o + 7] = rate;
@@ -564,7 +559,8 @@ export class PeopleRenderer {
     this.wrote(r);
   }
 
-  private overlay(r: number, c: ClipInfo | null, tempo: number) {
+  private overlay(r: number, name: string | null, mask: number, tempo: number) {
+    const c = name ? this.clip(name) : null;
     const w = this.rows[r], s = this.st, o = r * STATE_W * 4;
     if (w.over === c) return;
     this.settle(o);
@@ -574,8 +570,8 @@ export class PeopleRenderer {
     s[o + 22] = this.t;
     s[o + 23] = 1 / 0.4;
     if (c) {
-      s[o + 12] = c.row + 0.5; s[o + 13] = c.frames; s[o + 14] = c.name === 'ov_wave' ? 0 : this.random(r, c.row); s[o + 15] = c.frames > 1 ? tempo / c.seconds : 0;
-      s[o + 19] = (s[o + 19] & ~15) | c.mask;
+      s[o + 12] = c.row + 0.5; s[o + 13] = c.loop ? c.frames : -c.frames; s[o + 14] = c.loop ? this.random(r, c.row) : 0; s[o + 15] = (c.loop ? tempo : 1) / c.seconds;
+      s[o + 19] = (s[o + 19] & ~15) | mask;
     }
     w.over = c;
     this.wrote(r);
@@ -598,50 +594,35 @@ export class PeopleRenderer {
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   }
 
-  private act(r: number, activity: number, speed: number, since: number, dist: number, i: number) {
-    const w = this.rows[r], p = w.who!, t = this.t, a = ACTIVITIES[activity] ?? 'stand';
-    const o = r * STATE_W * 4, s = this.st;
-    const changed = a !== w.act;
-    const first = w.act === '';
+  private act(r: number, activity: number, speed: number, since: number, dist: number, i: number, dt: number) {
+    const w = this.rows[r], p = w.who!, t = this.t, a = ACTIVITIES[activity] ?? 'stand', S = r * STATE_W * 4;
+    const first = w.act === '', changed = a !== w.act;
     if (changed) {
       w.act = a;
       w.next = 0;
       this.flag(r, 64, a === 'talk');
-      this.flag(r, 128, a === 'throw');
-      this.flag(r, 256, a === 'catch');
       this.flag(r, 32, p.wheelchair);
-      if (a === 'throw') this.aim(i, r);
     }
     const moving = speed > 0.12;
-    // ---- wheelchair: one posture
-    if (p.wheelchair) {
-      const c = this.clip(moving ? 'chair_push' : 'chair');
-      if (w.base !== c && t >= w.busy) this.play(r, c, moving ? 0 : this.random(r, 3), 1 / c.seconds, 0.45);
-      if (moving) { // the hands follow the wheels
-        this.pace(o, w, speed / 1.45);
-        w.wheel += speed * (t - (w.next || t)) / this.data.meta.wheel;
-        s[o + 31] = w.wheel % (Math.PI * 2);
-        this.wrote(r);
-      }
-      w.next = t;
-      this.overlay(r, moving ? null : this.overFor(a, p, w), p.tempo);
+    if (p.wheelchair) { // a powered chair: seated, whatever they do
+      const c = this.clip(seatedClip(p));
+      if (w.base !== c) this.play(r, c, this.random(r, 3), p.tempo / c.seconds, 0.4);
+      if (moving) { w.wheel = (w.wheel + speed * dt / this.data.meta.wheel) % (Math.PI * 2); this.st[S + 31] = w.wheel; this.wrote(r); }
+      this.arms(r, a, p, true);
       return;
     }
-    // ---- posture: sitting down and getting up take their time
-    const posture = a === 'sit' || a === 'sitLaptop' || (a === 'eat' && !moving) ? 'sit' : a === 'sitGround' ? 'ground' : a === 'lie' ? 'lie' : 'stand';
+    // ---- sitting down and getting up take their time
+    const posture = (a === 'sit' || a === 'sitLaptop' || a === 'eat') && !moving ? 'sit' : 'stand';
     if (posture !== w.posture) {
-      const down = posture === 'sit' ? 'sit_down' : 'ground_down', up = w.posture === 'sit' ? 'sit_down' : 'ground_down';
       const skip = first || dist > this.q.far;
-      if (posture !== 'stand' && !skip && w.posture === 'stand' && since < 1) {
-        const c = this.clip(down);
-        this.play(r, c, 0, 1 / c.seconds, 0.3);
-        w.busy = t + c.seconds; w.shot = true;
+      if (posture === 'sit' && !skip && since < 1) {
+        this.play(r, this.clip(`${p.sex}_sit_down`), 0, 1 / SIT_S, 0.3);
+        w.busy = t + SIT_S; w.shot = true;
         if (w.jumped) w.shift = SIT_FRONT;
       } else if (posture === 'stand' && !skip && !moving) {
-        const c = this.clip(up);
-        this.play(r, c, 1, -1 / c.seconds, 0.3);
-        w.rising = this.state.seat !== undefined && this.state.seat[i] > 0 && up === 'sit_down';
-        w.busy = t + c.seconds + (w.rising ? 0.3 : 0); w.shot = true;
+        this.play(r, this.clip(`${p.sex}_get_up`), 0, 1 / SIT_S, 0.3);
+        w.rising = this.state.seat !== undefined && this.state.seat[i] > 0;
+        w.busy = t + SIT_S + (w.rising ? 0.3 : 0); w.shot = true;
       } else if (!first) w.busy = 0;
       w.posture = posture;
       w.next = 0;
@@ -650,95 +631,45 @@ export class PeopleRenderer {
     if (w.rising && (w.jumped || t >= w.busy)) { w.rising = false; w.busy = 0; jump = w.jumped; }
     if (w.shot && moving && posture === 'stand') { w.shot = false; w.busy = 0; } // already on the way
     if (t < w.busy) return;
-    const afterShot = w.shot;
+    const landed = w.shot;
     w.shot = false;
 
-    // ---- the body
-    if (posture === 'stand' && moving) {
-      const fast = speed > 2.2;
-      let g = fast ? (speed > 3.15 ? 'jog_fast' : 'jog') : p.gait;
-      if (!fast && !p.cane && speed > 1.75) g = 'walk_brisk';
-      if (g === 'walk_brisk' && speed < 1.45 && p.gait !== 'walk_brisk') g = p.gait;
-      const c = this.clip(g);
+    if (moving && posture === 'stand') {
+      const c = this.clip(gaitFor(this.data.clips, p, speed / (p.scale * p.leg), w.base?.kind === 'gait' ? w.base : null));
       const pace = speed / (c.stride * p.scale * p.leg);
       if (w.base !== c) {
-        const phase = w.base?.kind === 'gait' ? s[o + 6] + s[o + 7] * (t - s[o + 16]) : first ? this.random(r, 5) : 0.28;
-        w.stride = c.stride;
+        // every gait begins at the left foot's landing: in step with the last one, or off on the left foot
+        const phase = w.base?.kind === 'gait' ? this.st[S + 6] + this.st[S + 7] * (t - this.st[S + 16]) : first ? this.random(r, 5) : 0.5;
         this.play(r, c, phase, pace, first ? 0.01 : 0.28);
-      } else this.pace(o, w, pace, r);
+      } else this.pace(r, w, pace);
     } else {
-      let name = '', stay = 0;
-      if (a === 'throw' || a === 'catch') name = a;
-      else if (w.base && t < w.next) name = w.base.name;
-      else {
+      let name = w.base && w.base.kind !== 'gait' && w.next > t ? w.base.name : '', now = 0;
+      if (!name) {
         const n = Math.floor(t * 0.37) + 11;
-        const some = (l: readonly string[]) => l[Math.floor(this.random(r, n) * l.length)];
-        switch (a) {
-          case 'talk': name = some(TALK); break;
-          case 'sit': name = some(SIT); break;
-          case 'eat': name = 'sit_a'; break;
-          case 'sitLaptop': name = 'sit_laptop'; break;
-          case 'sitGround': name = this.random(r, 7) < 0.55 ? 'ground_a' : 'ground_b'; break;
-          case 'lie': name = p.parts.includes('book_open') ? 'lie_b' : 'lie_a'; break;
-          case 'phone': case 'umbrella': case 'photo': case 'wave': case 'dogwalk': name = 'idle_a'; break;
-          default: name = p.carry === 'none' ? some(p.idles) : 'idle_a';
-        }
-        stay = 9 + 16 * this.random(r, n + 1);
+        name = posture === 'sit' ? seatedClip(p) : standingClip(p, a, this.random(r, n));
+        now = stay(this.clip(name), p.tempo, this.random(r, n + 1));
       }
       const c = this.clip(name);
-      if (w.base !== c || (changed && !c.loop)) {
-        const phase = c.loop ? (afterShot ? 0 : this.random(r, c.row)) : Math.min(1, since / c.seconds);
-        this.play(r, c, phase, (c.loop ? p.tempo : 1) / c.seconds, first ? 0.01 : c.loop ? 0.55 : 0.18);
-      }
-      if (stay) w.next = t + stay;
+      if (w.base !== c) this.play(r, c, c.loop ? (landed || first ? this.random(r, c.row) : 0) : Math.min(1, since / c.seconds), (c.loop ? p.tempo : 1) / c.seconds, first ? 0.01 : c.loop ? 0.5 : 0.25);
+      if (now) w.next = t + now;
     }
     if (jump && t < w.busy) w.shift = -SIT_FRONT;
-    this.overlay(r, t < w.waveUntil ? this.clip('ov_wave') : this.overFor(a, p, w), p.tempo);
+    this.arms(r, a, p, moving || posture === 'sit');
   }
 
-  /** the arms' business over whatever the legs do */
-  private overFor(a: Activity, p: Person, w: Row): ClipInfo | null {
-    switch (a) {
-      case 'phone': return this.clip('ov_phone');
-      case 'eat': return this.clip('ov_eat');
-      case 'wave': return this.clip('ov_wave');
-      case 'photo': return this.clip('ov_photo');
-      case 'umbrella': return p.wheelchair ? null : this.clip('ov_umbrella');
-      case 'dogwalk': return this.clip('ov_leash');
-      case 'walk': case 'stand': break;
-      default: return null;
-    }
-    if (p.cane || p.wheelchair) return null;
-    switch (p.carry) {
-      case 'cup': return this.clip('ov_cup');
-      case 'books': return this.clip('ov_books');
-      case 'strap': return this.clip('ov_strap');
-      case 'pockets': return w.base?.name === 'idle_pockets' ? null : this.clip('ov_pockets');
-      case 'phone': return this.clip('ov_phone');
-      case 'call': return this.clip('ov_call');
-      default: return null;
-    }
+  /** The arms' own clip over whatever the legs do: a cup, a phone, an umbrella, a wave. */
+  private arms(r: number, a: Activity, p: Person, over: boolean) {
+    const w = this.rows[r], o = overlayOf(p, a, over, this.t < w.waveUntil);
+    this.overlay(r, o?.clip ?? null, o?.mask ?? 0, p.tempo);
   }
 
   /** keep a gait at the ground's speed; small changes wait */
-  private pace(o: number, w: Row, rate: number, r = o / (STATE_W * 4)) {
+  private pace(r: number, w: Row, rate: number) {
+    const o = r * STATE_W * 4;
     if (Math.abs(rate - w.rate) < 0.012 * w.rate) return;
     this.settle(o);
     this.st[o + 7] = rate;
     w.rate = rate;
-    this.wrote(r);
-  }
-
-  /** the thrower's disc flies to whoever faces them (the catcher begins their clip later) */
-  private aim(i: number, r: number) {
-    const s = this.state, fx = Math.sin(s.heading[i]), fz = -Math.cos(s.heading[i]);
-    let best = 0;
-    for (let k = 0; k < s.count; k++) {
-      if (k === i || s.speed[k] > 0.3 || Math.sin(s.heading[k]) * fx - Math.cos(s.heading[k]) * fz > -0.8) continue;
-      const dx = s.x[k] - s.x[i], dz = s.z[k] - s.z[i], f = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
-      if (f > 3 && f < 40 && side < 0.6 + f * 0.06 && (!best || f < best)) best = f;
-    }
-    this.st[r * STATE_W * 4 + 31] = best || 9;
     this.wrote(r);
   }
 
@@ -748,7 +679,7 @@ export class PeopleRenderer {
     const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), dy = p.y - (y + 1.6);
     const reach = this.random(r, 21) < 0.65 ? 5.5 : 2.6; // some take more notice than others
     let a0 = 0, a1 = 0;
-    if (d < reach && d > 0.35 && Math.abs(dy) < 2.5 && w.act !== 'phone' && w.act !== 'eat' && w.act !== 'sitLaptop' && w.act !== 'photo' && w.act !== 'throw' && w.act !== 'catch') {
+    if (d < reach && d > 0.35 && Math.abs(dy) < 2.5 && w.act !== 'phone') {
       // the angle from straight ahead, + to their left
       const fx = Math.sin(heading), fz = -Math.cos(heading);
       const ang = Math.atan2(dx * fz - dz * fx, dx * fx + dz * fz);
@@ -756,8 +687,8 @@ export class PeopleRenderer {
         a0 = Math.max(-1.15, Math.min(1.15, ang));
         a1 = Math.max(-0.5, Math.min(0.5, -Math.atan2(dy, d)));
         // a wave back, now and then
-        if (given === undefined && w.who!.waves && this.t > w.waveNext && Math.abs(ang) < 0.9 && d < 4.5 && w.posture === 'stand' && (w.who!.carry === 'none' || w.who!.carry === 'strap') && !w.who!.cane && (w.act === 'stand' || w.act === 'walk')) {
-          w.waveUntil = this.t + 2.3;
+        if (given === undefined && w.who!.waves && this.t > w.waveNext && Math.abs(ang) < 0.9 && d < 4.5 && w.posture === 'stand' && w.who!.carry === 'none' && (w.act === 'stand' || w.act === 'walk')) {
+          w.waveUntil = this.t + 2.1;
           w.waveNext = this.t + 45;
         }
       }
@@ -776,58 +707,6 @@ export class PeopleRenderer {
     w.look0 = n0; w.look1 = n1;
     this.st[o + 28] = n0; this.st[o + 29] = n1;
     this.wrote(r);
-  }
-
-  // ---------------------------------------------------------------------------------------------- dogs
-  private addDog(owner: number, seed: number) {
-    for (let r = this.people; r < this.rows.length; r++) {
-      const w = this.rows[r];
-      if (w.uid >= 0) continue;
-      const look = dogLook(this.rows[owner].who!, seed);
-      w.uid = this.rows[owner].uid; w.owner = owner; w.parts = look.parts; w.far = look.far; w.who = null; w.base = null; w.busy = 0; w.next = 0; w.level = GONE; w.fading = 0; w.dog = 0; w.rate = 0; w.wheel = look.scale;
-      const o = r * STATE_W * 4;
-      this.st.fill(0, o, o + STATE_W * 4);
-      this.st[o + 19] = 16;
-      this.st[o + 24] = this.st[o + 25] = GONE;
-      this.writeLook(r, look.look);
-      this.wrote(r);
-      const a = owner * 4, b = r * 4, h = this.root[a + 3];
-      this.root[b] = this.root[a] + Math.sin(h) * 0.9 - Math.cos(h) * -0.6;
-      this.root[b + 1] = this.root[a + 1];
-      this.root[b + 2] = this.root[a + 2] - Math.cos(h) * 0.9 + Math.sin(h) * -0.6;
-      this.root[b + 3] = h;
-      this.rows[owner].dog = r;
-      return;
-    }
-  }
-
-  /** the dog trots a little ahead on its owner's left, and sits or sniffs when they stand */
-  private walkDog(owner: number, dt: number, zoom: number, cx: number, cy: number, cz: number) {
-    const r = this.rows[owner].dog, w = this.rows[r], a = owner * 4, b = r * 4, R = this.root;
-    const h = R[a + 3], fx = Math.sin(h), fz = -Math.cos(h);
-    const wander = Math.sin(this.t * 0.31 + owner) * 0.35, ahead = 0.95 + 0.4 * Math.sin(this.t * 0.23 + owner * 2);
-    // left of the heading (fx, fz) is (fz, -fx)
-    const tx = R[a] + fx * ahead + fz * (0.55 + wander), tz = R[a + 2] + fz * ahead - fx * (0.55 + wander);
-    const dx = tx - R[b], dz = tz - R[b + 2], d = Math.hypot(dx, dz);
-    let v = 0;
-    if (d > 6) { R[b] = tx; R[b + 2] = tz; } else if (d > (w.rate > 0 ? 0.08 : 0.45)) {
-      v = Math.min(3.5, d * 2.6);
-      const st = Math.min(d, v * dt);
-      R[b] += dx / d * st; R[b + 2] += dz / d * st;
-      const yaw = Math.atan2(dx, -dz);
-      R[b + 3] += Math.atan2(Math.sin(yaw - R[b + 3]), Math.cos(yaw - R[b + 3])) * Math.min(1, dt * 5);
-    }
-    R[b + 1] += (R[a + 1] - R[b + 1]) * Math.min(1, dt * 6);
-    const t = this.t, o = r * STATE_W * 4, moving = v > 0.15;
-    if (t >= w.busy) {
-      const name = moving ? (v / w.wheel > 1.5 ? 'dog_trot' : 'dog_walk') : w.base && w.base.kind === 'dog' && t < w.next && w.rate < 0.2 ? w.base.name : this.random(owner, Math.floor(t * 0.2)) < 0.5 ? 'dog_sit' : 'dog_stand';
-      const c = this.clip(name);
-      const rate = name === 'dog_trot' ? v / (0.98 * w.wheel) : name === 'dog_walk' ? v / (0.62 * w.wheel) : 1 / c.seconds;
-      if (w.base !== c) { this.play(r, c, moving ? 0 : this.random(owner, 4), rate, 0.3); if (!moving) w.next = t + 8 + 8 * this.random(owner, 9); } else if (moving) this.pace(o, w, rate, r);
-    }
-    const ex = R[b] - cx, ey = R[b + 1] + 0.4 - cy, ez = R[b + 2] - cz;
-    const far = Math.sqrt(ex * ex + ey * ey + ez * ez);
-    this.level(r, far * zoom, far);
   }
 
   // ---------------------------------------------------------------------------------------------- the rest
@@ -854,7 +733,7 @@ export class PeopleRenderer {
       if (w.uid < 0 || w.level > 1) continue;
       const o = r * 4, dx = R[o] - e[12], dz = R[o + 2] - e[14];
       if (dx * dx + dz * dz > 900) continue;
-      add(R[o], R[o + 1], R[o + 2], w.posture === 'lie' ? 0.9 : w.posture === 'stand' ? 0.5 : 0.65, 0.40);
+      add(R[o], R[o + 1], R[o + 2], w.posture === 'stand' ? 0.5 : 0.65, 0.40);
       n++;
     }
   }
@@ -879,6 +758,3 @@ export class PeopleRenderer {
     this.depth.dispose();
   }
 }
-
-const TALK = ['talk_a', 'talk_b', 'listen', 'listen', 'talk_a'] as const;
-const SIT = ['sit_a', 'sit_b', 'sit_c'] as const;

@@ -6,15 +6,15 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
  * of vertices and triangles cut into named parts, and every clip as rows of bone rotations. Decoded once into textures the
  * shaders read (src/npc/people/shaders.ts) and the triangle list the renderer assembles people from.
  */
-export interface ClipInfo { name: string; row: number; frames: number; seconds: number; loop: boolean; kind: 'gait' | 'stand' | 'sit' | 'ground' | 'lie' | 'over' | 'chair' | 'dog'; /** overlay bones: 1 left arm, 2 right arm, 4 neck and head, 8 trunk */ mask: number; /** gaits: metres per cycle */ stride: number; /** gaits: [side (0 left, 1 right), from, to, ...], the phases a sole is on the ground */ contacts?: number[] }
+export interface ClipInfo { name: string; row: number; frames: number; seconds: number; loop: boolean; kind: 'gait' | 'stand' | 'sit'; /** gaits: metres per cycle */ stride: number; /** gaits: [side (0 left, 1 right), from, to, ...], the phases a sole is on the ground */ contacts?: number[] }
 export interface Skeleton { names: string[]; parent: number[]; head: [number, number, number][] }
 export interface PeopleMeta {
   range: number; verts: number; indices: number; rows: number; cols: number; sizes: [number, number, number];
-  bones: Skeleton; dog: Skeleton;
+  bones: Skeleton;
   /** part → level → [first index, index count] */
   parts: Record<string, Record<string, [number, number]>>;
   clips: ClipInfo[];
-  seat: number; chair: number; wheel: number; disc: { at: number; release: number };
+  seat: number; chair: number; wheel: number;
 }
 export interface PeopleData {
   meta: PeopleMeta;

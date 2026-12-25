@@ -23,5 +23,15 @@ signals follow the shared wall clock so all players see the same lights.
   boxes far out, so streets look alive from the air. Flying costs at most 0.5 ms more than without NPCs.
 - Shader programs compile in the background (`pipeline.compileLate`) before a part is added to the scene.
 
+## People: motion and bodies
+The motion is Microsoft Rocketbox's (MIT; notice in `public/licenses/rocketbox.txt`): `python scripts/fetch_rocketbox.py`, then
+`blender -b --factory-startup --python blender/npc_people/build_people.py -- <raw dir>` retargets it
+(`blender/npc_people/retarget.py`) and `node blender/npc_people/pack_people.mjs <raw dir> public/models/characters/npc_people.bin`
+packs it with the bodies. There is no other motion: what Rocketbox has no clip for is not in `SUPPORTED_ACTIVITIES`
+(`src/npc/people/render.ts`).
+- Another Rocketbox clip: a line in `CLIPS` of `retarget.py`, then use the name in `src/npc/people/motion.ts`.
+- A clip or body from elsewhere: an action or mesh in a .blend file on our skeleton; `blender/npc_people/library.py` documents
+  bones, names, loop, speed, contacts, colour slots. The renderer needs no change to replace one.
+
 ## Switches
 `?npc=off`, `?npc=<density 0..2>`; off under `?bench` and `?cinematic` unless `?npc=` is given.
