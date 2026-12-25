@@ -1,4 +1,4 @@
-import type { XY } from '../types';
+import type { NavData, XY } from '../types';
 
 /**
  * Where a person cannot stand: a 0.25 m bitmap over the map with building footprints, trunks, walls and furniture,
@@ -50,29 +50,42 @@ export class ObstacleMask {
     return true;
   }
 
-  private set(cx: number, cy: number) {
-    const key = ((cx >> 8) + 2048) * 4096 + (cy >> 8) + 2048;
-    let t = this.tiles.get(key);
-    if (!t) this.tiles.set(key, (t = new Uint32Array(WORDS)));
-    const k = (cy & 255) * TILE + (cx & 255);
-    t[k >> 5] |= 1 << (k & 31);
-  }
-
-  disc(x: number, y: number, r: number) {
-    const R = r + BODY_GROW;
-    for (let cy = Math.floor((y - R) / RES); cy <= (y + R) / RES; cy++) {
-      const dy = (cy + 0.5) * RES - y, w2 = R * R - dy * dy;
-      if (w2 <= 0) continue;
-      const w = Math.sqrt(w2);
-      for (let cx = Math.ceil((x - w) / RES - 0.5); (cx + 0.5) * RES <= x + w; cx++) this.set(cx, cy);
+  /** sets or clears the cells x0 .. x1 of one row, a word at a time */
+  private run(cy: number, x0: number, x1: number, on: boolean) {
+    const row = (cy & 255) * TILE, ty = (cy >> 8) + 2048;
+    while (x0 <= x1) {
+      const tx = x0 >> 8, last = Math.min(x1, tx * TILE + 255), key = (tx + 2048) * 4096 + ty;
+      let t = this.tiles.get(key);
+      if (!t && on) this.tiles.set(key, (t = new Uint32Array(WORDS)));
+      if (t) for (let k = row + (x0 & 255), e = row + (last & 255); k <= e; ) {
+        const w = k >> 5, hi = Math.min(e, w * 32 + 31), m = (hi - k === 31 ? -1 : ((1 << (hi - k + 1)) - 1) << (k & 31));
+        if (on) t[w] |= m; else t[w] &= ~m;
+        k = hi + 1;
+      }
+      x0 = last + 1;
     }
   }
 
-  /** a thick segment (half width without the body) */
-  segment(ax: number, ay: number, bx: number, by: number, half: number) {
-    const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 0.2));
-    for (let i = 0; i <= n; i++) this.disc(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n, half);
+  /** every cell centre within R of a segment: each row of a capsule is one run */
+  private capsule(ax: number, ay: number, bx: number, by: number, R: number, on: boolean) {
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), nx = L ? (-dy / L) * R : 0, ny = L ? (dx / L) * R : 0;
+    for (let cy = Math.ceil((Math.min(ay, by) - R) / RES - 0.5), top = (Math.max(ay, by) + R) / RES - 0.5; cy <= top; cy++) {
+      const y = (cy + 0.5) * RES;
+      let lo = Infinity, hi = -Infinity;
+      const da = R * R - (y - ay) * (y - ay), db = R * R - (y - by) * (y - by);
+      if (da > 0) { const w = Math.sqrt(da); lo = ax - w; hi = ax + w; }
+      if (db > 0) { const w = Math.sqrt(db); lo = Math.min(lo, bx - w); hi = Math.max(hi, bx + w); }
+      if (Math.abs(dy) > 1e-6) for (let sg = -1; sg <= 1; sg += 2) {
+        const u = (y - ay - sg * ny) / dy; // the two long sides
+        if (u >= 0 && u <= 1) { const x = ax + sg * nx + u * dx; if (x < lo) lo = x; if (x > hi) hi = x; }
+      }
+      if (hi >= lo) this.run(cy, Math.ceil(lo / RES - 0.5), Math.floor(hi / RES - 0.5), on);
+    }
   }
+
+  disc(x: number, y: number, r: number) { this.capsule(x, y, x, y, r + BODY_GROW, true); }
+  /** a thick segment (half width without the body) */
+  segment(ax: number, ay: number, bx: number, by: number, half: number) { this.capsule(ax, ay, bx, by, half + BODY_GROW, true); }
 
   polygon(ring: readonly XY[]) {
     let y0 = Infinity, y1 = -Infinity;
@@ -86,26 +99,44 @@ export class ObstacleMask {
         if (a[1] > y !== b[1] > y) xs.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
       }
       xs.sort((p, q) => p - q);
-      for (let k = 0; k + 1 < xs.length; k += 2)
-        for (let cx = Math.ceil(xs[k] / RES - 0.5); (cx + 0.5) * RES <= xs[k + 1]; cx++) this.set(cx, cy);
+      for (let k = 0; k + 1 < xs.length; k += 2) this.run(cy, Math.ceil(xs[k] / RES - 0.5), Math.ceil(xs[k + 1] / RES - 0.5) - 1, true);
     }
     for (let i = 0, j = n - 1; i < n; j = i++) this.segment(ring[j][0], ring[j][1], ring[i][0], ring[i][1], 0);
   }
 
+  /** frees a strip: the navigation data was measured on the real models, so its walks are open (arcades, gates) */
+  private carve(ax: number, ay: number, bx: number, by: number, r: number) { this.capsule(ax, ay, bx, by, r, false); }
+  private *open(nav: Pick<NavData, 'nodes' | 'edges' | 'spots'>, most: number): Generator<void> {
+    let n = 0;
+    for (const e of nav.edges) {
+      if (e.kind === 'crosswalk') continue;
+      const r = Math.max(0.35, Math.min(most, e.width / 2 - BODY_GROW + 0.12));
+      for (let k = 1; k < e.path.length; k++) this.carve(e.path[k - 1][0], e.path[k - 1][1], e.path[k][0], e.path[k][1], r);
+      if (++n % 40 === 0) yield;
+    }
+    for (const s of nav.spots) {
+      const p = nav.nodes[s.node];
+      if (Math.hypot(p[0] - s.at[0], p[1] - s.at[1]) < 6) this.carve(p[0], p[1], s.at[0], s.at[1], 0.35);
+      if (++n % 80 === 0) yield;
+    }
+  }
+
   /** rasterises everything; yields between small batches so the caller can spread it over idle time */
-  *build(src: ObstacleSource): Generator<void> {
+  *build(src: ObstacleSource, nav?: Pick<NavData, 'nodes' | 'edges' | 'spots'>): Generator<void> {
     for (const b of src.buildings ?? []) {
       for (const p of b.parts) if (p.bottom - b.groundMin < 2.2 && p.outer.length > 2) this.polygon(p.outer);
       yield;
     }
+    if (nav) yield* this.open(nav, 6);
     let n = 0;
-    for (const t of src.trees ?? []) { this.disc(t.x, t.y, Math.min(0.45, Math.max(0.15, t.r * 0.06))); if (++n % 100 === 0) yield; }
     for (const l of src.lines ?? []) {
       if (!WALLS.has(l.type)) continue;
       const m = l.path.length, half = Math.max(0.05, (l.width || 0.1) / 2);
       for (let i = 1; i < m + (l.closed ? 1 : 0); i++) this.segment(l.path[i - 1][0], l.path[i - 1][1], l.path[i % m][0], l.path[i % m][1], half);
       yield;
     }
+    if (nav) yield* this.open(nav, 0.4);
+    for (const t of src.trees ?? []) { this.disc(t.x, t.y, Math.min(0.45, Math.max(0.15, t.r * 0.06))); if (++n % 100 === 0) yield; }
     for (const o of src.objects ?? []) {
       const s = SHAPE[o.type];
       if (s === undefined) continue;

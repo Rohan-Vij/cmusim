@@ -26,6 +26,8 @@ export interface SimOptions {
   players?(): readonly Body[];
   carsNear?(x: number, y: number, r: number, out: Body[]): number;
   mask?: ObstacleMask | null;
+  /** built beforehand (it takes some ms) */
+  graph?: WalkGraph;
   capacity?: number;
   seed?: number;
   /** what visitors take pictures of (local x, y) */
@@ -171,7 +173,7 @@ export class PeopleSim {
       look: this.look, uid: this.uid, gaze: this.gaze, seat: this.seatH,
     };
     const m = o.mask ?? null;
-    this.graph = new WalkGraph(o.nav, m ? (x, y) => m.blocked(x, y) : null);
+    this.graph = o.graph ?? new WalkGraph(o.nav, m ? (x, y) => m.blocked(x, y) : null);
     this.lit = new Uint8Array(o.nav.edges.length); // crosswalks with a walk light
     const walked = new Set<number>(), signal = new Set<number>();
     for (const j of o.nav.junctions) if (j.control === 'signal') { signal.add(j.id); for (const ph of j.walk) for (const e of ph) walked.add(e); }
@@ -446,7 +448,7 @@ export class PeopleSim {
     if (!end) {
       const nx = route[b + rPos[i] + 1];
       if (g.kind[nx >> 1] === KIND.crosswalk && left < 7) {
-        if (!(this.flags[i] & GATE) || left > 0.3) {
+        if (!(this.flags[i] & GATE) || left > 0.3 || spd[i] < 0.6) {
           const go = left > 3.2 ? this.lightFor(nx >> 1) : this.gate(i, nx);
           if (left < 1 && go) this.flags[i] |= GATE; else this.flags[i] &= ~GATE;
           if (!go) {
@@ -463,6 +465,7 @@ export class PeopleSim {
     let slotLat = 0;
     g.corridor(code, s[i]);
     let lo = g.lo, hi = g.hi;
+    const tight = hi - lo < 0.45;
     if (slotN > 1) {
       const w = hi - lo, per = clamp(Math.floor(w / 0.75) + 1, 1, Math.min(3, slotN)), row = (this.slot[i] / per) | 0, colN = this.slot[i] % per;
       slotLat = (colN - (Math.min(per, slotN - row * per) - 1) / 2) * 0.75;
@@ -505,7 +508,7 @@ export class PeopleSim {
       spd[i] = Math.max(0, spd[i] - 3 * dt);
       if (!end) { g.at(route[b + rPos[i] + 1], 0); const err = wrap(Math.atan2(g.tx, g.ty) - this.h[i]); if (Math.abs(err) > 0.2) this.rotate(i, err, dt, 1.8); else this.turn[i] = 0; }
     } else this.steer(i, tx, ty, Math.min(v, cap), dt);
-    this.wall(i, every, tx, ty);
+    if (hi - lo > 0.45 && !tight) this.wall(i, every, tx, ty); // else: a gap the data knows better
     this.press(i, dt, every);
     // clip
     if (spd[i] > 0.3) { if (this.since[i] > 0.25 || spd[i] > 0.9) this.walkAct(i); if (!waiting) this.wait[i] = 0; }
@@ -663,13 +666,13 @@ export class PeopleSim {
     if (every === 12) return;
     const m = Math.hypot(this.sqx, this.sqy);
     if (m < 0.01) return;
-    const k = Math.min(1, (0.9 * dt) / m, 6 * dt), x = this.px[i] + this.sqx * k, y = this.py[i] + this.sqy * k;
+    const k = Math.min(1, (0.7 * dt) / m, 6 * dt), x = this.px[i] + this.sqx * k, y = this.py[i] + this.sqy * k;
     if (!this.blocked(x, y) || this.blocked(this.px[i], this.py[i])) { this.px[i] = x; this.py[i] = y; }
   }
 
   /** stops the coming step at a wall and turns along it */
   private wall(i: number, every: number, tx: number, ty: number) {
-    if (!this.o.mask || this.spd[i] <= 0) return;
+    if (!this.o.mask || this.spd[i] <= 0 || this.stuck[i] > 4) return; // wedged: squeeze past rather than stand there
     const d = Math.max(0.12, this.spd[i] * (every / 45)), x = this.px[i], y = this.py[i], h = this.h[i];
     if (!this.blocked(x + Math.sin(h) * d, y + Math.cos(h) * d) || this.blocked(x, y)) return;
     // the free direction nearest to where we want to go
@@ -1393,7 +1396,7 @@ export class PeopleSim {
   private population(dt: number) {
     const { cellOn, cw, ch } = this, all = this.flew, reach = this.reach + Math.min(70, this.camV * 0.45), off = reach + 45;
     // cells in and out of reach
-    let changed = false, fills = all ? 9999 : 2;
+    let changed = false, fills = all ? 9999 : 3;
     const c0 = clamp(Math.floor((this.camX - off - 60 - this.cx0) / CELL), 0, cw - 1), c1 = clamp(Math.floor((this.camX + off + 60 - this.cx0) / CELL), 0, cw - 1);
     const r0 = clamp(Math.floor((this.camY - off - 60 - this.cy0) / CELL), 0, ch - 1), r1 = clamp(Math.floor((this.camY + off + 60 - this.cy0) / CELL), 0, ch - 1);
     for (let k = 0; k < this.nOn; k++) {
@@ -1401,7 +1404,7 @@ export class PeopleSim {
       if (d > off) { cellOn[c] = 0; changed = true; }
     }
     // people left behind, and in empty cells beyond sight
-    for (let i = 0; i < this.n; i++) {
+    if (all || this.frame % 4 === 0) for (let i = 0; i < this.n; i++) {
       const d = Math.hypot(this.px[i] - this.camX, this.py[i] - this.camY);
       if (d > off + 20 || (d > this.show + 12 && !cellOn[this.cell(this.px[i], this.py[i])] && d > reach)) { this.remove(i--); this.count.recycled++; }
     }
@@ -1409,15 +1412,13 @@ export class PeopleSim {
     this.popT -= dt;
     if (this.popT <= 0 || all) { this.popT = 0.5; this.aim(); }
     // several cells may come into reach at once: the nearest first would need a sort; two a frame keep up with 135 m/s
-    if (this.nOn === 0 || all || this.camV > 0.01 || this.frame % 30 === 0) {
+    if (this.nOn === 0 || all || (this.camV > 20 ? this.frame % 2 : this.frame % 12) === 0) {
       for (let r = r0; r <= r1; r++) for (let q = c0; q <= c1; q++) {
         const c = r * cw + q;
         if (cellOn[c] || this.cellW[c] <= 0 || this.cellDist(c) > reach) continue;
         if (fills-- <= 0) { changed = true; break; }
         cellOn[c] = 1; changed = true;
-        if (all) continue;
-        this.listCells(); this.aim();
-        this.fill(c);
+        if (!all) this.fill(c);
       }
       if (changed) this.listCells();
       if (all) { this.aim(); for (let k = 0; k < this.nOn; k++) this.fill(this.onCells[k]); }
@@ -1701,6 +1702,12 @@ export class PeopleSim {
   // for the tests: standing still for a reason, seated, the crosswalk edge under the feet (or -1)
   waitingNow(i: number) { return this.wait[i] > 0 || (this.flags[i] & NEEDS) !== 0; }
   sittingNow(i: number) { return this.sitting(i); }
+  /** between things that leave little more than a body's width */
+  tightNow(i: number) {
+    if (this.mode[i] !== MODE.route || this.rPos[i] >= this.rLen[i]) return false;
+    for (let d = -1.2; d <= 1.2; d += 0.6) { this.graph.corridor(this.route[i * R + this.rPos[i]], this.s[i] + d); if (this.graph.hi - this.graph.lo < 0.45) return true; }
+    return false;
+  }
   crossingNow(i: number) {
     if (this.mode[i] !== MODE.route || this.rPos[i] >= this.rLen[i]) return -1;
     const e = this.route[i * R + this.rPos[i]] >> 1;

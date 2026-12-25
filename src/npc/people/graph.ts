@@ -38,6 +38,8 @@ export class WalkGraph {
   readonly adj: Int32Array;
   /** corridor samples (5 cm units, positive to the right walking a -> b), from cor0[e], made on first use */
   private cor: Int8Array[] = [];
+  /** 1: something solid stands across the whole width somewhere (found by the sweep): walked only when there is no other way */
+  readonly bad: Uint8Array;
   /** result of at() / corridor() */
   x = 0; y = 0; tx = 0; ty = 1; lo = 0; hi = 0;
   // A*
@@ -57,7 +59,7 @@ export class WalkGraph {
     this.nx = new Float32Array(N); this.ny = new Float32Array(N);
     nav.nodes.forEach((p, i) => { this.nx[i] = p[0]; this.ny[i] = p[1]; });
     this.ea = new Int32Array(E); this.eb = new Int32Array(E); this.len = new Float32Array(E); this.kind = new Uint8Array(E);
-    this.width = new Float32Array(E); this.junction = new Int32Array(E).fill(-1); this.p0 = new Int32Array(E + 1);
+    this.width = new Float32Array(E); this.junction = new Int32Array(E).fill(-1); this.bad = new Uint8Array(E); this.p0 = new Int32Array(E + 1);
     let np = 0;
     nav.edges.forEach((e) => (np += Math.max(2, e.path.length)));
     this.px = new Float32Array(np); this.py = new Float32Array(np); this.ps = new Float32Array(np);
@@ -125,18 +127,30 @@ export class WalkGraph {
     this.lo = rev ? -hi : lo; this.hi = rev ? -lo : hi;
   }
 
+  /** measures every corridor now (some 50 ms in all), in slices */
+  *prepare(): Generator<void> { for (let e = 0; e < this.nEdges; e++) { if (!this.cor[e]) this.sweep(e); if (e % 8 === 7) yield; } }
+
+  private row = new Uint8Array(80);
   private sweep(e: number): Int8Array {
     const n = Math.max(2, Math.round(this.len[e] / STEP) + 1), out = new Int8Array(n * 2), raw = new Float32Array(n * 2);
     const half = Math.min(6.3, Math.max(0.05, this.width[e] / 2 - 0.3)), D = 0.2, m = Math.floor(half / D);
+    const dl = this.len[e] / (n - 1), row = this.row;
     for (let i = 0; i < n; i++) {
-      this.at(e * 2, (i * this.len[e]) / (n - 1));
       let bl = 0, bh = 0;
-      if (!this.blocked || this.kind[e] === KIND.crosswalk) { bl = -half; bh = half; }
+      if (this.blocked) {
+        // a lateral lane is free when nothing stands in it for half a step to both sides
+        row.fill(1, 0, 2 * m + 1);
+        for (let q = -2; q <= 2; q++) {
+          this.at(e * 2, (i + q / 4) * dl);
+          for (let k = -m; k <= m; k++) if (row[k + m] && this.blocked(this.x + this.ty * k * D, this.y - this.tx * k * D)) row[k + m] = 0;
+        }
+      }
+      if (!this.blocked) { bl = -half; bh = half; }
       else {
         // the free run nearest the centre line that is wide enough, else the widest one
         let best = -1, run = NaN;
         for (let k = -m; k <= m + 1; k++) {
-          const d = k * D, free = k <= m && !this.blocked(this.x + this.ty * d, this.y - this.tx * d);
+          const d = k * D, free = k <= m && row[k + m] === 1;
           if (free && Number.isNaN(run)) run = d;
           if (!free && !Number.isNaN(run)) {
             const hi = d - D, w = hi - run, off = run > 0 ? run : hi < 0 ? -hi : 0;
@@ -145,6 +159,7 @@ export class WalkGraph {
             run = NaN;
           }
         }
+        if (best < 0 && this.kind[e] !== KIND.crosswalk) this.bad[e] = 1;
       }
       raw[i * 2] = bl; raw[i * 2 + 1] = bh;
     }
@@ -181,6 +196,7 @@ export class WalkGraph {
         let c = this.len[e] * COST[this.kind[e]] * (0.86 + 0.28 * hash01(e * 7919 + taste));
         if (n === a && code === avoid) c += 40;
         if (this.kind[e] === KIND.crosswalk) c += 6;
+        if (this.bad[e]) c = c * 3 + 25;
         const v = g[n] + c;
         if (seen[m] === st && v >= g[m]) continue;
         seen[m] = st; g[m] = v; from[m] = code;

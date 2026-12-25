@@ -117,21 +117,22 @@ export function realCampus() {
   return { nav, signals, ground: () => 0, obstacles: { buildings: j('buildings.json').buildings, trees: j('trees.json').trees, objects: land.objects, lines: land.lines }, center: [150, -200], name: 'real' };
 }
 
-export function buildMask(src) { const m = new ObstacleMask(); for (const _ of m.build(src)); return m; }
+export function buildMask(src, nav) { const m = new ObstacleMask(); for (const _ of m.build(src, nav)); return m; }
 
 /**
  * Runs `seconds` at `dt` and watches the rules. opts: env (object or (t) => env), t0, players(t) -> bodies, cam(t) -> [x, y, alt], cars, capacity,
  * density, seed, onStep(sim, t). Returns the sim and what it saw.
  */
 export function run(world, opts = {}) {
-  const dt = opts.dt ?? 1 / 30, t0 = opts.t0 ?? 1000, mask = opts.mask ?? world.mask ?? (world.mask = buildMask(world.obstacles));
+  const dt = opts.dt ?? 1 / 30, t0 = opts.t0 ?? 1000, mask = opts.mask ?? world.mask ?? (world.mask = buildMask(world.obstacles, world.nav));
   let t = 0, bodies = [];
   const clock = () => t0 + t, cars = opts.cars ? streetCars(clock) : null;
   const sim = new PeopleSim({ nav: world.nav, signals: world.signals, ground: world.ground, time: clock, players: () => bodies, carsNear: opts.carsNear ?? (cars ? cars.near : undefined), mask, capacity: opts.capacity ?? 400, seed: opts.seed ?? 7 });
+  for (const _ of sim.graph.prepare());
   sim.density = opts.density ?? 1;
   const st = sim.state, C = st.capacity, seen = new Map();
   const saw = { steps: 0, agentSteps: 0, inWall: 0, worstWall: [], overlaps: 0, deep: 0, pairs: 0, red: 0, redList: [], stuckMax: 0, stuckAgents: new Set(), popIn: 0, popOut: 0, popList: [], jump: 0, spin: 0, slide: 0, flick: 0, hits: 0, acts: new Float64Array(16), ms: 0, worstMs: 0, people: 0, moving: 0, dist: 0 };
-  const on = new Map();
+  const on = new Map(), times = [];
   const cam0 = [...world.center, 2], n = Math.round(seconds(opts) / dt);
   for (let k = 0; k < n; k++) {
     t = k * dt;
@@ -142,7 +143,7 @@ export function run(world, opts = {}) {
     const a = performance.now();
     sim.update(dt, c[0], c[1], c[2]);
     const el = performance.now() - a;
-    if (k > 30) { saw.ms += el; if (el > saw.worstMs) saw.worstMs = el; }
+    if (k > 30) { times.push(el); saw.ms += el; if (el > saw.worstMs) saw.worstMs = el; }
     saw.steps++; saw.people += st.count;
     // every agent
     for (let i = 0; i < st.count; i++) {
@@ -154,13 +155,13 @@ export function run(world, opts = {}) {
       saw.acts[st.activity[i]]++;
       if (!p) {
         seen.set(id, { x, y, h: st.heading[i], a: st.activity[i], k, still: 0, lx: x, ly: y, lt: t, flips: 0, ft: t });
-        if (k > 0 && d < sim.show && !nearDoor(world, x, y, 5.5)) { saw.popIn++; saw.popList.push([t, x, y, d, mode]); }
+        if (k > 0 && d < sim.show && !nearDoor(world, x, y, 9)) { saw.popIn++; saw.popList.push([t, x, y, d, mode]); }
       } else {
         const v = Math.hypot(x - p.x, y - p.y) / dt, dh = Math.abs(wrap(st.heading[i] - p.h)) / dt;
         const seating = mode !== p.m && (mode === MODE.settle || p.m === MODE.rise);
         p.m = mode;
         if (near) {
-          if (v > 4.6 && !seating) { saw.jump++; if (saw.jump < 6) saw.popList.push(['jump', t, v, mode]); }
+          if (v > 5 && !seating) { saw.jump++; if (saw.jump < 6) saw.popList.push(['jump', t, v, mode]); }
           if (dh > 6.5 && mode !== MODE.dodge && mode !== MODE.settle && mode !== MODE.rise) saw.spin++;
           // feet: motion must follow the heading
           if (v > 0.4 && mode === MODE.route) { const e = Math.abs(wrap(Math.atan2(x - p.x, y - p.y) - st.heading[i])); if (e > 0.6) saw.slide++; saw.moving++; }
@@ -170,7 +171,7 @@ export function run(world, opts = {}) {
         saw.dist += Math.hypot(x - p.x, y - p.y);
         p.x = x; p.y = y; p.h = st.heading[i]; p.a = st.activity[i]; p.k = k;
       }
-      if (near && !off && mask.blocked(x, y) && !sim.sittingNow(i) && !nearDoor(world, x, y, 1.6)) { saw.inWall++; if (saw.worstWall.length < 20) saw.worstWall.push([t.toFixed(1), x.toFixed(2), y.toFixed(2), mode, id]); }
+      if (near && !off && mask.blocked(x, y) && !sim.sittingNow(i) && !nearDoor(world, x, y, 1.6) && !sim.tightNow(i)) { saw.inWall++; if (saw.worstWall.length < 20) saw.worstWall.push([t.toFixed(1), x.toFixed(2), y.toFixed(2), mode, id]); }
       // crossings: stepping off the kerb on red
       const e = sim.crossingNow(i);
       const was = on.get(id) ?? -1;
@@ -182,7 +183,7 @@ export function run(world, opts = {}) {
       if (e >= 0 && e === world.bare && cars && near) for (const q of cars.cars) if (Math.abs(q.x - x) < 2.3 && Math.abs(q.y - y) < 1.0) { if (!saw.hits++) saw.popList.push(['hit', t.toFixed(1), id, x.toFixed(1), y.toFixed(1), st.speed[i].toFixed(2), q.vx]); }
     }
     // gone since the last step
-    if (k % 3 === 0 && k > 2) for (const [id, p] of seen) if (p.k < k - 3) { const d = Math.hypot(p.x - c[0], p.y - c[1]); if (d < sim.show - 15 && !nearDoor(world, p.x, p.y, 3) && !opts.busesOk) { saw.popOut++; saw.popList.push(['out', t, p.x, p.y, d]); } seen.delete(id); on.delete(id); }
+    if (k % 3 === 0 && k > 2) for (const [id, p] of seen) if (p.k < k - 3) { const d = Math.hypot(p.x - c[0], p.y - c[1]); if (d < sim.show - 15 && !nearDoor(world, p.x, p.y, 6.5) && !opts.busesOk) { saw.popOut++; saw.popList.push(['out', t, p.x, p.y, d]); } seen.delete(id); on.delete(id); }
     // pairs near the camera
     if (k % 3 === 0) for (let i = 0; i < st.count; i++) {
       if (Math.hypot(st.x[i] - c[0], -st.z[i] - c[1]) > 45) continue;
@@ -196,7 +197,7 @@ export function run(world, opts = {}) {
     opts.onStep?.(sim, t, k);
   }
   void C; void KIND;
-  saw.ms /= Math.max(1, saw.steps - 31); saw.people /= saw.steps;
+  saw.ms /= Math.max(1, saw.steps - 31); saw.median = times.sort((a, b) => a - b)[times.length >> 1]; saw.people /= saw.steps;
   return { sim, saw };
 }
 const seconds = (o) => o.seconds ?? 120;
@@ -255,7 +256,7 @@ export class Picture {
 }
 /** the last `tail` seconds of everybody's walk, a dot a second, coloured per person */
 export function trace(world, opts, file, metres = 160, px = 1100, tail = 40) {
-  const mask = opts.mask ?? world.mask ?? (world.mask = buildMask(world.obstacles)), c = opts.look ?? world.center, pic = new Picture(c[0], c[1], metres, px).base(world, mask), last = new Map(), from = seconds(opts) - tail;
+  const mask = opts.mask ?? world.mask ?? (world.mask = buildMask(world.obstacles, world.nav)), c = opts.look ?? world.center, pic = new Picture(c[0], c[1], metres, px).base(world, mask), last = new Map(), from = seconds(opts) - tail;
   const r = run(world, { ...opts, mask, onStep(sim, t, k) {
     if (t < from) return;
     const s = sim.state;

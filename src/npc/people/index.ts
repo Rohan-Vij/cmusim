@@ -3,6 +3,7 @@ import { nyWallClock } from '../../atmosphere/astro';
 import { env } from '../../env';
 import type { Body, MakePart, NavData, NpcContext, NpcPart, PeopleState } from '../types';
 import type { PeopleEnv } from './demand';
+import { WalkGraph } from './graph';
 import { ObstacleMask, type ObstacleSource } from './mask';
 import { PeopleSim } from './sim';
 
@@ -29,6 +30,12 @@ const CAPACITY = 400;
 const LANDMARKS = [{ x: 221.7, y: -95.3 }, { x: 174.5, y: -306.8 }, { x: -502, y: -159.1 }, { x: -542, y: -335 }];
 
 const idle = () => new Promise<void>((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 60 }); else setTimeout(r, 4); });
+
+/** runs a generator to its end, about 3 ms between frames at a time */
+async function sliced(work: Generator<void>) {
+  let until = performance.now() + 3;
+  while (!work.next().done) if (performance.now() > until) { await idle(); until = performance.now() + 3; }
+}
 
 type Source = ObstacleSource & { buildings?: readonly { id: string; type?: string; name?: string; model?: string }[] };
 
@@ -65,13 +72,9 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   const src = ctx.obstacles as Source | undefined;
   let mask: ObstacleMask | null = null;
   if (src) {
-    // about 100 ms of rasterising, in slices of a few ms between frames
+    // some 150 ms of rasterising, spread over idle time
     mask = new ObstacleMask();
-    let until = performance.now() + 3;
-    for (const _ of mask.build(src)) {
-      void _;
-      if (performance.now() > until) { await idle(); until = performance.now() + 3; }
-    }
+    await sliced(mask.build(src, ctx.nav));
     mask.disc(LANDMARKS[0].x, LANDMARKS[0].y, 0.6); // the pole of Walking to the Sky has no footprint
     mask.segment(166.5, -304.6, 182.4, -308.9, 0.25); // the Fence (data/fence/placement.json)
     await idle();
@@ -86,7 +89,12 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     for (const p of all) if (p.z !== undefined || Math.hypot(p.x - cam.position.x, p.y + cam.position.z) > 12) near.push(p);
     return near;
   };
+  const m = mask, graph = new WalkGraph(ctx.nav, m ? (x, y) => m.blocked(x, y) : null);
+  await idle();
+  await sliced(graph.prepare());
+  await idle();
   const sim = new PeopleSim({
+    graph,
     nav: ctx.nav, signals: ctx.signals, ground: (x, y, n) => (ctx.ground as (x: number, y: number, near?: number) => number)(x, y, n), time: () => ctx.time(), players,
     carsNear: (x, y, r, out) => ctx.carsNear(x, y, r, out), mask, capacity: CAPACITY, landmarks: LANDMARKS, seed: 1 + (Math.floor(ctx.time() / 3600) % 9973),
   });
