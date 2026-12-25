@@ -1,0 +1,97 @@
+import type { AddBox, Body } from '../types';
+import { pose, posePart2, type Pose } from './pose';
+import type { Car, Traffic } from './sim';
+
+/**
+ * Where every vehicle is, by its slot in the simulation's pool, and what others ask about that: circles to keep clear
+ * of (`near`) and boxes to bump into and stand on (`boxes`). No three.js: the headless tests use it as it is.
+ *
+ * The people simulation recognises a bus by its circles' radius (people/sim.ts, BUS_R = 1.15 m): people get on and off
+ * whatever is that wide and stands. So a bus shows its true half width only while its doors are open, and just under
+ * the mark otherwise (nobody boards one that waits at a red light); trucks always stay under it.
+ */
+const BUS_R = 1.275, SHUT_R = 1.14, TRUCK_R = 1.1;
+
+export class Places {
+  /** middle of the wheelbase, unit heading, road height; an articulated bus's joint and rear heading */
+  readonly x: Float64Array; readonly y: Float64Array; readonly z: Float64Array; readonly hx: Float64Array; readonly hy: Float64Array;
+  readonly jx: Float64Array; readonly jy: Float64Array; readonly kx: Float64Array; readonly ky: Float64Array;
+  /** the vehicle placed there (its id), to tell a slot's new vehicle */
+  readonly id: Int32Array;
+  readonly slots: number;
+  readonly p1: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
+  readonly p2: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
+  private readonly sim: Traffic;
+
+  constructor(sim: Traffic, slots: number) {
+    this.sim = sim; this.slots = slots;
+    const f = () => new Float64Array(slots);
+    this.x = f(); this.y = f(); this.z = f(); this.hx = f(); this.hy = f(); this.jx = f(); this.jy = f(); this.kx = f(); this.ky = f();
+    this.id = new Int32Array(slots).fill(-1);
+  }
+
+  /** p1 (and p2) and the arrays from the vehicle's present place */
+  place(c: Car) {
+    const { p1, p2 } = this, k = c.slot;
+    pose(this.sim, c, p1);
+    this.x[k] = p1.x; this.y[k] = p1.y; this.hx[k] = p1.hx; this.hy[k] = p1.hy; this.id[k] = c.id;
+    if (c.type.joint) { posePart2(this.sim, c, p1, p2); this.jx[k] = p2.x; this.jy[k] = p2.y; this.kx[k] = p2.hx; this.ky[k] = p2.hy; }
+  }
+
+  near(x: number, y: number, r: number, out: Body[]): number {
+    let n = 0;
+    const cars = this.sim.cars, X = this.x, Y = this.y;
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i], k = c.slot, t = c.type, reach = r + t.length, dx = X[k] - x, dy = Y[k] - y;
+      if (dx * dx + dy * dy > reach * reach || this.id[k] !== c.id) continue;
+      const half = t.width / 2, rad = t.kind === 'bus' ? (c.doors > 0.6 ? BUS_R : SHUT_R) : t.kind === 'bike' ? 0.4 : Math.min(half, TRUCK_R);
+      const len = t.joint ?? t.length, o = t.fo + t.wb / 2 - len / 2;
+      n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c.v, this.z[k]);
+      if (t.joint) {
+        const h = (t.length - t.joint) / 2;
+        n = row(x, y, r, out, n, this.jx[k] - this.kx[k] * h, this.jy[k] - this.ky[k] * h, this.kx[k], this.ky[k], h * 2, half, rad, c.v, this.z[k]);
+      }
+    }
+    return n;
+  }
+
+  /** boxes of what is within 40 m of (x, y) */
+  boxes(x: number, y: number, add: AddBox) {
+    const cars = this.sim.cars;
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i], k = c.slot, dx = this.x[k] - x, dy = this.y[k] - y;
+      if (dx * dx + dy * dy > 1600 || this.id[k] !== c.id) continue;
+      const t = c.type, id = (c.id % 33000) * 3, L = t.length, H = t.height, hw = t.width / 2;
+      if (t.joint) {
+        const h = (L - t.joint) / 2;
+        this.box(add, c, id, 0, t.joint, 0.1, H, hw);
+        add(id + 1, this.jx[k] - this.kx[k] * h, -(this.jy[k] - this.ky[k] * h), this.kx[k], -this.ky[k], h, hw, this.z[k] + 0.1, this.z[k] + H);
+      } else if (t.kind === 'bus' || t.id === 'van') this.box(add, c, id, 0.05, L, 0.1, H, hw);
+      else if (t.id === 'boxtruck') { this.box(add, c, id, 0.05, 2.1, 0.1, 2.46, hw); this.box(add, c, id + 1, 2.15, L, 0.4, H, hw); }
+      else if (t.kind === 'bike') this.box(add, c, id, 0.1, L - 0.1, 0, 1.2, 0.3);
+      else {
+        const pick = t.id === 'pickup';
+        this.box(add, c, id, 0.05, L, 0.1, H * 0.655, hw);
+        this.box(add, c, id + 1, pick ? 1.9 : L * 0.42, pick ? 3.5 : L * (t.id === 'sedan' || t.id === 'compact' ? 0.76 : 0.9), H * 0.6, H, hw * 0.8);
+      }
+    }
+  }
+
+  /** from .. to: metres behind the front bumper */
+  private box(add: AddBox, c: Car, id: number, from: number, to: number, y0: number, y1: number, hw: number) {
+    const k = c.slot, o = c.type.fo + c.type.wb / 2 - (from + to) / 2;
+    add(id, this.x[k] + this.hx[k] * o, -(this.y[k] + this.hy[k] * o), this.hx[k], -this.hy[k], (to - from) / 2, hw, this.z[k] + y0, this.z[k] + y1);
+  }
+}
+
+/** a row of circles along a straight body */
+function row(x: number, y: number, r: number, out: Body[], n: number, mx: number, my: number, ax: number, ay: number, len: number, half: number, rad: number, v: number, z: number) {
+  const m = Math.max(1, Math.ceil(len / (half * 2.3))), span = Math.max(0, len / 2 - half);
+  for (let k = 0; k < m; k++) {
+    const o = m > 1 ? span * ((2 * k) / (m - 1) - 1) : 0, qx = mx + ax * o, qy = my + ay * o, dx = qx - x, dy = qy - y;
+    if (dx * dx + dy * dy > r * r) continue;
+    const b = (out[n++] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0 });
+    b.x = qx; b.y = qy; b.vx = ax * v; b.vy = ay * v; b.radius = rad; b.z = z;
+  }
+  return n;
+}

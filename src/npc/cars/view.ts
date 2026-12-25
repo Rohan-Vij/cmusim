@@ -3,7 +3,7 @@ import { env } from '../../env';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
 import { groundMaterial, LAMP, STRIDE, vehicleMaterials } from './material';
 import type { VehicleModels } from './models';
-import { pose, posePart2, type Pose } from './pose';
+import type { Places } from './places';
 import type { Car, Traffic, VehicleType } from './sim';
 
 /**
@@ -78,17 +78,12 @@ export class TrafficView {
   private readonly scale: number;
   private readonly frustum = new THREE.Frustum();
   private readonly pm = new THREE.Matrix4();
-  private readonly p1: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
-  private readonly p2: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
   private readonly materials: THREE.Material[] = [];
   private nG = 0;
   private tick = 0;
-  /** by slot, for near() and the boxes: middle of the wheelbase, heading, height; the articulated rear's joint and heading */
-  readonly px: Float32Array; readonly py: Float32Array; readonly pz: Float32Array; readonly hx: Float32Array; readonly hy: Float32Array;
-  readonly jx: Float32Array; readonly jy: Float32Array; readonly kx: Float32Array; readonly ky: Float32Array;
   drawn = 0;
 
-  constructor(private readonly sim: Traffic, types: VehicleType[], models: VehicleModels, readonly capacity: number) {
+  constructor(private readonly sim: Traffic, private readonly places: Places, types: VehicleType[], models: VehicleModels, readonly capacity: number) {
     this.scale = models.scale;
     this.group.name = 'npc-cars';
     const { solid, glass } = vehicleMaterials();
@@ -130,8 +125,6 @@ export class TrafficView {
     mesh.name = 'npc-car-ground'; mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.matrixAutoUpdate = false; mesh.visible = false;
     this.ground = { mesh, a, data: a.array as Float32Array, max };
     this.group.add(mesh);
-    const f = () => new Float32Array(capacity + 64);
-    this.px = f(); this.py = f(); this.pz = f(); this.hx = f(); this.hy = f(); this.jx = f(); this.jy = f(); this.kx = f(); this.ky = f();
   }
 
   /** everything drawn once, off screen order kept: for the background compile */
@@ -186,7 +179,7 @@ export class TrafficView {
   }
 
   update(dt: number, camera: THREE.PerspectiveCamera, time: number) {
-    const { sim, frustum, p1, p2, levels } = this, U = this.scale, inv = 1 / U;
+    const { sim, places, frustum, levels } = this, { p1, p2 } = places, U = this.scale, inv = 1 / U;
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(this.pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const e = camera.matrixWorld.elements, cx = e[12], cy = e[13], cz = e[14];
@@ -202,20 +195,18 @@ export class TrafficView {
     const cars = sim.cars;
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i], t = c.type, k = c.slot;
-      if (k >= this.px.length) continue;
+      if (k >= places.slots) continue;
       const s = this.look(c);
       // out of sight and far away: its place every fourth frame is enough
-      const ox = this.px[k] - cx, oz = -this.py[k] - cz, away = ox * ox + oz * oz;
+      const ox = places.x[k] - cx, oz = -places.y[k] - cz, away = ox * ox + oz * oz;
       const back = t.fo + t.wb / 2, R = t.length * 0.5 + 2;
       let inside = true;
       const fresh = s.hx === 0 && s.hy === 0;
-      if (!fresh) for (let q = 0; q < 6 && inside; q++) { const pl = planes[q], n = pl.normal; inside = n.x * this.px[k] + n.y * this.pz[k] - n.z * this.py[k] + pl.constant > -R - 6; }
+      if (!fresh) for (let q = 0; q < 6 && inside; q++) { const pl = planes[q], n = pl.normal; inside = n.x * places.x[k] + n.y * places.z[k] - n.z * places.y[k] + pl.constant > -R - 6; }
       if (!inside && away > 16000 && ((this.tick + k) & 3) !== 0) continue;
-      pose(sim, c, p1);
-      this.px[k] = p1.x; this.py[k] = p1.y; this.hx[k] = p1.hx; this.hy[k] = p1.hy;
-      if (t.joint) { posePart2(sim, c, p1, p2); this.jx[k] = p2.x; this.jy[k] = p2.y; this.kx[k] = p2.hx; this.ky[k] = p2.hy; }
+      places.place(c);
       const zf = sim.heightAt(c, t.fo), zr = sim.heightAt(c, t.fo + t.wb), h = (zf + zr) / 2, gf = (zf - zr) / t.wb;
-      this.pz[k] = h;
+      places.z[k] = h;
       const hx0 = fresh ? p1.hx : s.hx, hy0 = fresh ? p1.hy : s.hy;
       s.hx = p1.hx; s.hy = p1.hy;
       if (!inside && away > 10000) continue;
