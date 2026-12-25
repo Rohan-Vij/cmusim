@@ -132,7 +132,7 @@ vec3 hR=vCmW-vHzC;vec2 hP=vec2(dot(hR,hX),dot(hR,hY))*vHzR.x;float rho=length(hP
 float sd=vHzR.y;
 float f=.6*hzN(vec3(hU*11.,rho*1.5+sd))+.4*hzN(vec3(hU*29.,rho*3.5+sd*1.7));
 float aa=clamp(1.-fwidth(f)*2.5,0.,1.)*smoothstep(.06,.3,rho);
-float fib=mix(.9,smoothstep(.3,.72,f)*1.9,aa);
+float fib=mix(.9,smoothstep(.3,.72,f)*1.9,aa*.6);
 float al=min(uHazeA*smoothstep(0.,.8,ndv)*fib,1.)*smoothstep(1.5,6.,hD);
 diffuseColor.a*=al*(2.-al);
 // light it as a cloud of fine twigs (mostly from above), not as the shell it is drawn on

@@ -14,7 +14,7 @@ import { GLSL_NOISE } from './util';
  * Detail tiers (CM_DETAIL, the preset's `shading`; see render/materials.ts setShadingDetail):
  *   3  (cinema) procedural 3D noise. 2-tap leaf mask, twig iso-lines, clump noise, clump bump
  *   1, 2  texture taps of the shared 3D noise (render/materials.ts noise3Texture()): the two-octave mask in
- *      one tap, clump noise, twig iso-lines only on thinned (bare / autumn) crowns, clump bump. The noise mips with
+ *      one tap (two at 2), clump noise, twig iso-lines only on thinned (bare / autumn) crowns, clump bump. The noise mips with
  *      the pixel footprint, so far crowns settle to their mean colour instead of shimmering
  *   0  one texture tap for the (one-octave) mask, no clump noise, no bump; bare crowns show a twig haze
  *      from the mask itself
@@ -131,7 +131,9 @@ uniform highp sampler3D uLsNoise3;
 // mip of the pixel footprint at a noise frequency of 1 (set at the start of the colour pass; 0 in the depth pass)
 float lsLod0 = -99.0;
 #define lsTexN3(x, s) textureLod(uLsNoise3, (x) * ${(1 / NOISE3_CELLS).toFixed(8)}, max(lsLod0 + log2(s), 0.0)).r
-#if CM_DETAIL >= 1
+#if CM_DETAIL >= 2
+float lsLeafMask(vec3 p) { return lsTexN3(p * uLeafScale, uLeafScale) * 0.62 + lsTexN3(p * uLeafScale * 2.7 + 7.0, uLeafScale * 2.7) * 0.38; }
+#elif CM_DETAIL == 1
 float lsLeafMask(vec3 p) { return textureLod(uLsNoise3, p * uLeafScale * ${(1 / NOISE3_CELLS).toFixed(8)}, max(lsLod0 + log2(uLeafScale), 0.0)).g; }
 #else
 float lsLeafMask(vec3 p) { return textureLod(uLsNoise3, p * uLeafScale * ${(1 / NOISE3_CELLS).toFixed(8)}, 0.0).r; }
@@ -155,7 +157,8 @@ function thinBlock(thinning: boolean) {
   const lod = /* glsl */ `
     #if CM_DETAIL < 3
       float lsPw = length(fwidth(vLeafP));
-      lsLod0 = log2(max(lsPw * ${LS_TEXELS.toFixed(1)}, 1e-4));
+      // fwidth sums both axes (half of it is the footprint); one mip finer still keeps the leaf grain crisp
+      lsLod0 = log2(max(lsPw * ${(LS_TEXELS / 4).toFixed(1)}, 1e-4));
     #endif`;
   if (!thinning) return `${lod}\nfloat lsM = lsLeafMask(vLeafP);`;
   return /* glsl */ `

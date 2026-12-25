@@ -143,21 +143,41 @@ function crownTexture(list: Archetype[]) {
   return { tex: float4(data, W, list.length * 2), geo: g };
 }
 
-/** the index of the leaf blobs' 12 original icosahedron corners (20 triangles a blob instead of 80), for the casters */
-function coarseBlobIndex(crown: THREE.BufferGeometry) {
-  // blobs are welded detail-1 icosahedra (42 vertices): the corners of the detail-0 faces are among them
-  const ico = new THREE.IcosahedronGeometry(1, 0).getAttribute('position');
-  const fine = blobTopology();
-  const near = (x: number, y: number, z: number) => {
+/**
+ * Casters of the broadleaf crowns: each leaf blob as its 12 original icosahedron corners (20 triangles, not 80), pushed out
+ * from the blob's middle by INFLATE so the flat faces average the round blob's radius: the same outline on the ground, and
+ * no faceted shadow edge where the crown turns away from the sun.
+ */
+const INFLATE = 1.17;
+function casterTexture(list: Archetype[]) {
+  const ico = new THREE.IcosahedronGeometry(1, 0).getAttribute('position'), fine = blobTopology(), V = fine.length / 3;
+  const corner: number[] = [], one: number[] = [];
+  for (let i = 0; i < ico.count; i++) {
     let b = 0, bd = Infinity;
-    for (let i = 0; i < fine.length; i += 3) { const d = (fine[i] - x) ** 2 + (fine[i + 1] - y) ** 2 + (fine[i + 2] - z) ** 2; if (d < bd) { bd = d; b = i / 3; } }
-    return b;
-  };
-  const one: number[] = [];
-  for (let i = 0; i < ico.count; i++) one.push(near(ico.getX(i), ico.getY(i), ico.getZ(i)));
-  const V = fine.length / 3, blobs = crown.getAttribute('position').count / V, out: number[] = [];
-  for (let b = 0; b < blobs; b++) for (const i of one) out.push(b * V + i);
-  return new THREE.BufferAttribute(new Uint16Array(out), 1);
+    for (let k = 0; k < V; k++) { const d = (fine[k * 3] - ico.getX(i)) ** 2 + (fine[k * 3 + 1] - ico.getY(i)) ** 2 + (fine[k * 3 + 2] - ico.getZ(i)) ** 2; if (d < bd) { bd = d; b = k; } }
+    if (!corner.includes(b)) corner.push(b);
+    one.push(corner.indexOf(b));
+  }
+  const blobs = list.map((a) => a.crown.getAttribute('position').count / V), B = Math.max(...blobs), C = corner.length, W = B * C;
+  const data = new Float32Array(W * list.length * 2 * 4), idx: number[] = [];
+  list.forEach((a, r) => {
+    const p = a.crown.getAttribute('position');
+    for (let b = 0; b < blobs[r]; b++) {
+      const m = new THREE.Vector3();
+      for (let k = 0; k < V; k++) m.add(_v.fromBufferAttribute(p, b * V + k));
+      m.divideScalar(V);
+      corner.forEach((k, j) => {
+        _v.fromBufferAttribute(p, b * V + k).sub(m).multiplyScalar(INFLATE).add(m);
+        data.set([_v.x, _v.y, _v.z], (r * 2 * W + b * C + j) * 4);
+      });
+    }
+  });
+  for (let b = 0; b < B; b++) for (const i of one) idx.push(b * C + i);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(W * 3), 3));
+  g.setIndex(idx);
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 1.4);
+  return { tex: float4(data, W, list.length * 2), geo: g };
 }
 /** corner positions of a leaf blob before displacement, in the welded order of trees.ts blobGeo (first use of each corner) */
 function blobTopology() {
@@ -314,12 +334,12 @@ export class TreeField extends THREE.LOD {
       const { tex, geo } = crownTexture(list.map((k) => inner.arch(k)));
       const row = new Map(list.map((k, i) => [k, i]));
       const mine = (it: TreeItem, thin: boolean) => row.has(it.arch) && inner.hasCrown(it) && it.leaf < FULL_LEAF === thin;
-      const castGeo = tag === 'broad' ? share(geo, coarseBlobIndex(geo)) : geo;
+      const solid = tag === 'broad' ? casterTexture(list.map((k) => inner.arch(k))) : { tex, geo };
       for (const thin of [false, true]) {
         if (!this.items.some((it) => mine(it, thin))) continue;
         this.addPart(`crown:${tag}${thin ? ':thin' : ''}`, geo, crownMaterial(tex, thin), 'aTree', 2, 'full', d3,
           (it) => (mine(it, thin) ? { x: [it.leaf, row.get(it.arch)!] } : null), true);
-        cast.push({ mesh: thin ? geo : castGeo, depth: crownDepthMaterial(tex, thin), pick: (it) => (mine(it, thin) ? row.get(it.arch)! : -1), near: false, tag: `crown:${tag}${thin ? ':thin' : ''}` });
+        cast.push({ mesh: thin ? geo : solid.geo, depth: crownDepthMaterial(thin ? tex : solid.tex, thin), pick: (it) => (mine(it, thin) ? row.get(it.arch)! : -1), near: false, tag: `crown:${tag}${thin ? ':thin' : ''}` });
       }
     }
 
@@ -359,7 +379,9 @@ export class TreeField extends THREE.LOD {
     this.addPart('wood:inner', fineGeo, wmat, 'aTree', 2, 'full', () => this.q.inner, (it) => (!thinned(it) && !inner.arch(it.arch).conifer ? wx(it) : null), false);
     const wdepth = woodDepthMaterial(woodTex);
     const cs = (s: number) => (s === 0 ? SIDES.castTrunk : SIDES.castLimb);
-    cast.push({ mesh: prismGeometry(0, LIMBS + 1, cs), depth: wdepth, pick: (it) => rows.get(woodRow(it))!, near: false, tag: 'limbs' });
+    cast.push({ mesh: prismGeometry(0, LIMBS + 1, cs), depth: wdepth, pick: (it) => (thinned(it) ? rows.get(woodRow(it))! : -1), near: false, tag: 'limbs' });
+    // under full leaf only the trunk shows a shadow of its own
+    cast.push({ mesh: prismGeometry(0, 1, cs), depth: wdepth, pick: (it) => (thinned(it) ? -1 : rows.get(woodRow(it))!), near: false, tag: 'trunk' });
     if (twigLists.length) {
       cast.push({ mesh: prismGeometry(LIMBS + 1, LIMBS + 1 + FINE, cs), depth: wdepth, pick: (it) => (inner.isBare(it) ? rows.get(woodRow(it))! : -1), near: true, tag: 'fine' });
       const tw = Math.max(...twigLists.map((l) => l.length / SEG)) * 3, data = new Float32Array(tw * twigLists.length * 4);
