@@ -350,12 +350,11 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
     fs = inject(fs, '#include <lights_physical_fragment>', CM_SPECULAR);
     fs = inject(fs, '#include <lights_fragment_begin>', gatedLampLights(THREE.ShaderChunk.lights_fragment_begin), 'replace');
     fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + cmCinema.ibl, 'replace');
-    { const w = window as any; w.__chunk = THREE.ShaderChunk; if (w.__cmx) fs = w.__cmx(fs, kind, mat) ?? fs; if (w.__cmxV) shader.vertexShader = w.__cmxV(shader.vertexShader, kind, mat) ?? shader.vertexShader; } // XTEMP
     shader.fragmentShader = fs;
   };
   // the key never changes after finalizing (CM_DETAIL is a define, so three keys it itself): build it once
   let key: string | undefined;
-  mat.customProgramCacheKey = () => (key ??= `${prevKey()}|cm:${kind}|${prevSrc.length}`) + (cmCinema.surface ? '|cine' : '') + ((window as any).__cmxKey ?? ''); // XTEMP
+  mat.customProgramCacheKey = () => (key ??= `${prevKey()}|cm:${kind}|${prevSrc.length}`) + (cmCinema.surface ? '|cine' : '');
   mat.needsUpdate = true;
   return mat;
 }
