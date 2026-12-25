@@ -10,6 +10,8 @@ export const YELLOW = 3.5, ALL_RED = 1.5;
 /** walking speed the crosswalk's countdown allows for (m/s) */
 const WALK_SPEED = 1.15;
 const MIN_WALK = 4;
+/** seconds in which people may set off, at the least */
+const START = 5;
 
 export interface JunctionClock {
   phases: number;
@@ -33,6 +35,11 @@ export class SignalClock implements Signals {
     this.edgeJ = new Int16Array(nav.edges.length).fill(-1);
     this.edgePhases = new Uint8Array(nav.edges.length);
     this.edgeTime = new Float32Array(nav.edges.length);
+    nav.edges.forEach((e, i) => {
+      if (e.kind !== 'crosswalk') return;
+      const [a, b] = [e.path[0], e.path[e.path.length - 1]];
+      this.edgeTime[i] = Math.hypot(a[0] - b[0], a[1] - b[1]) / WALK_SPEED;
+    });
     this.junctions = nav.junctions.map((j, k) => {
       if (j.control !== 'signal' || !j.phases.length) return null;
       const n = j.phases.length;
@@ -41,17 +48,13 @@ export class SignalClock implements Signals {
       for (let p = 0; p < n; p++) {
         start[p] = t;
         green[p] = Math.max(j.green?.[p] ?? 20, 6);
+        for (const e of j.walk[p] ?? []) green[p] = Math.max(green[p], this.edgeTime[e] + START);  // long enough to cross
         t += green[p] + YELLOW + ALL_RED;
         for (const l of j.phases[p]) { this.laneJ[l] = k; this.lanePhases[l] |= 1 << p; }
         for (const e of j.walk[p] ?? []) { this.edgeJ[e] = k; this.edgePhases[e] |= 1 << p; }
       }
       for (const l of nav.lanes) if (l.junction === j.id && this.laneJ[l.id] < 0) this.laneJ[l.id] = k; // never green: red
       return { phases: n, start, green, cycle: t, offset: ((j.at[0] + j.at[1] * 0.4) / 10.5 % t + t) % t };
-    });
-    nav.edges.forEach((e, i) => {
-      if (this.edgeJ[i] < 0) return;
-      const [a, b] = [e.path[0], e.path[e.path.length - 1]];
-      this.edgeTime[i] = Math.hypot(a[0] - b[0], a[1] - b[1]) / WALK_SPEED;
     });
   }
 
@@ -71,7 +74,7 @@ export class SignalClock implements Signals {
     const p = this.at(j, time);
     if (!(this.lanePhases[laneId] >> p & 1)) return 2;
     if (this.into < j.green[p]) return 0;
-    // green in the next phase too: no yellow between them
+    if (this.lanePhases[laneId] >> (p + 1) % j.phases & 1) return 0; // green in the next phase too: no yellow between them
     return this.into < j.green[p] + YELLOW ? 1 : 2;
   }
 

@@ -65,7 +65,7 @@ export interface PeopleState {
 export const ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'sitLaptop', 'sitGround', 'lie', 'eat', 'wave', 'photo', 'throw', 'catch', 'umbrella', 'dogwalk'];
 
 /** something people avoid and cars brake for */
-export interface Body { x: number; y: number; vx: number; vy: number; radius: number }
+export interface Body { x: number; y: number; vx: number; vy: number; radius: number; /** height of the feet / wheels (three.js y); absent = on the ground */ z?: number }
 
 /** given to every NPC part by src/npc/index.ts */
 export interface NpcContext {
@@ -83,6 +83,15 @@ export interface NpcContext {
   peopleNear(x: number, y: number, r: number, out: Body[]): number;
   /** seconds, the shared wall clock (Date.now() / 1000) */
   time(): number;
+  /** people density 0..2 (quality, ?npc=); absent = 1 */
+  density?(): number;
+  /** traffic density 0..2: quality, ?npc=, the hour, the weekday and the weather; absent = 1 */
+  traffic?(): number;
 }
-export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void }
+/** adds one upright box (three.js world: centre x, z, unit long axis ax, az, half length and width, bottom and top y);
+ * `id` is a stable integer below 100000 */
+export type AddBox = (id: number, x: number, z: number, ax: number, az: number, hl: number, hw: number, y0: number, y1: number) => void;
+export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void;
+  /** boxes the players bump into and stand on, for what is near one; asked every frame after update() */
+  boxes?(add: AddBox): void }
 export type MakePart = (ctx: NpcContext) => Promise<NpcPart>;

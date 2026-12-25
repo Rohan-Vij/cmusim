@@ -57,6 +57,13 @@ export class MovingBoxes {
     }
   }
 
+  /** Add every box of another set as it is this frame, velocities included. */
+  addAll(o: MovingBoxes) {
+    while ((this.n + o.n) * F > this.d.length) { const d = new Float64Array(this.d.length * 2); d.set(this.d); this.d = d; }
+    this.d.set(o.d.subarray(0, o.n * F), this.n * F);
+    this.n += o.n;
+  }
+
   /**
    * The velocity (three.js world x, z; m/s) of the point (x, z) carried by box `id` into `out`; false (and zeros)
    * when there is no such box this frame.

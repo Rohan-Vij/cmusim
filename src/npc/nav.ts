@@ -15,7 +15,9 @@ const CELL = 16;
 /** Items in a uniform grid, as one start table and one item list. */
 class Grid {
   readonly start: Uint32Array; readonly items: Uint32Array;
-  constructor(readonly x0: number, readonly y0: number, readonly nx: number, readonly ny: number, entries: [cell: number, item: number][]) {
+  readonly x0: number; readonly y0: number; readonly nx: number; readonly ny: number;
+  constructor(x0: number, y0: number, nx: number, ny: number, entries: [cell: number, item: number][]) {
+    this.x0 = x0; this.y0 = y0; this.nx = nx; this.ny = ny;
     this.start = new Uint32Array(nx * ny + 1);
     for (const [c] of entries) this.start[c + 1]++;
     for (let i = 0; i < nx * ny; i++) this.start[i + 1] += this.start[i];
@@ -48,7 +50,10 @@ export class WalkGraph {
   private pts: Float32Array; private arc: Float32Array; private ptStart: Uint32Array;
   private nodeGrid: Grid; private spotGrid: Grid; private edgeGrid: Grid;
 
-  constructor(readonly nav: Pick<NavData, 'nodes' | 'edges' | 'spots'>) {
+  readonly nav: Pick<NavData, 'nodes' | 'edges' | 'spots'>;
+
+  constructor(nav: Pick<NavData, 'nodes' | 'edges' | 'spots'>) {
+    this.nav = nav;
     const { nodes, edges, spots } = nav, N = nodes.length, E = edges.length;
     this.nodeXY = new Float32Array(N * 2);
     nodes.forEach((p, i) => { this.nodeXY[i * 2] = p[0]; this.nodeXY[i * 2 + 1] = p[1]; });
@@ -207,7 +212,11 @@ export class Router {
   /** fields computed so far */
   made = 0;
 
-  constructor(private g: WalkGraph, readonly capacity = 96) {
+  private g: WalkGraph;
+  readonly capacity: number;
+
+  constructor(g: WalkGraph, capacity = 96) {
+    this.g = g; this.capacity = capacity;
     const n = g.nodeXY.length / 2;
     this.heap = new Uint32Array(n + 1);
     this.pos = new Int32Array(n).fill(-1);
@@ -317,7 +326,9 @@ export class Surface {
   private q: Float32Array; private z: Float32Array; private isStair: Uint8Array;
   private tread: Float32Array[] = [];
   private grid: Grid | null = null;
-  constructor(private terrain: (x: number, y: number) => number, steps: readonly StairData[], ramps: readonly StairData[], decks: readonly DeckData[]) {
+  private terrain: (x: number, y: number) => number;
+  constructor(terrain: (x: number, y: number) => number, steps: readonly StairData[], ramps: readonly StairData[], decks: readonly DeckData[]) {
+    this.terrain = terrain;
     const quads: number[] = [], zs: number[] = [], stair: number[] = [];
     const add = (a: P2, b: P2, c: P2, d: P2, z0: number, z1: number, z2: number, z3: number, s: number) => {
       quads.push(a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1]); zs.push(z0, z1, z2, z3); stair.push(s);
