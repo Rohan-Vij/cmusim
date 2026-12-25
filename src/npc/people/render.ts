@@ -3,7 +3,7 @@ import { env } from '../../env';
 import { onQuality } from '../../landscape/util';
 import { finalizeMaterial } from '../../render/materials';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
-import { ACTIVITIES, type Activity, type NpcContext, type PeopleState } from '../types';
+import { ACTIVITIES, type Activity, type PeopleState } from '../types';
 import { loadPeople, type ClipInfo, type PeopleData } from './data';
 import { climateKey, climateOf, dogLook, person, type Climate, type Person } from './look';
 import {
@@ -882,8 +882,3 @@ export class PeopleRenderer {
 
 const TALK = ['talk_a', 'talk_b', 'listen', 'listen', 'talk_a'] as const;
 const SIT = ['sit_a', 'sit_b', 'sit_c'] as const;
-
-/** The people part's way in (src/npc/people/index.ts). */
-export function createPeopleRenderer(ctx: NpcContext, state: PeopleState): Promise<PeopleRenderer> {
-  return PeopleRenderer.create({ state, camera: ctx.camera });
-}

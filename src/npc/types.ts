@@ -19,10 +19,17 @@ export interface NavData {
   /** things people do somewhere */
   spots: NavSpot[];
 }
-export interface NavLane { id: number; road: string; path: XY[]; /** m/s */ speed: number; width: number; junction: number; /** false: a car may not appear or leave here */ edgeIn: boolean; edgeOut: boolean; /** arc lengths of bus stops */ stops: number[]; }
-export interface NavTurn { id: number; from: number; to: number; path: XY[]; kind: 'left' | 'right' | 'straight' | 'u'; junction: number; /** turn ids whose curves cross this one */ conflicts: number[]; /** crosswalk edge ids it drives over */ crosswalks: number[]; }
-export interface NavJunction { id: number; at: XY; control: 'signal' | 'stop' | 'yield' | 'none'; /** signal only: lane ids that are green together, in order */ phases: number[][]; /** crosswalk edge ids that walk in each phase */ walk: number[][]; }
-export interface NavEdge { a: number; b: number; path: XY[]; /** usable width (m) */ width: number; kind: 'sidewalk' | 'path' | 'plaza' | 'steps' | 'crosswalk'; /** crosswalk only */ junction?: number; /** lanes and turns a crosswalk crosses */ lanes?: number[]; }
+export interface NavLane { id: number; road: string; path: XY[]; /** m/s */ speed: number; width: number; junction: number; /** false: a car may not appear or leave here */ edgeIn: boolean; edgeOut: boolean; /** arc lengths of bus stops */ stops: number[];
+  /** buses only: cars must not pick a turn into it */ bus?: boolean; }
+export interface NavTurn { id: number; from: number; to: number; path: XY[]; kind: 'left' | 'right' | 'straight' | 'u'; junction: number; /** turn ids whose curves cross this one */ conflicts: number[]; /** crosswalk edge ids it drives over */ crosswalks: number[];
+  /** the conflicting turns that go first (oncoming traffic before a left turn, the main road before a side street) */ yieldTo?: number[];
+  /** buses only (from or into a bus lane) */ bus?: boolean; }
+export interface NavJunction { id: number; at: XY; control: 'signal' | 'stop' | 'yield' | 'none'; /** signal only: lane ids that are green together, in order */ phases: number[][]; /** crosswalk edge ids that walk in each phase */ walk: number[][];
+  /** seconds of green (or walk) of each phase */ green?: number[];
+  /** lanes that stop at a stop sign / give way here before they go on */ stop?: number[]; yield?: number[]; }
+export interface NavEdge { a: number; b: number; path: XY[]; /** usable width (m) */ width: number; kind: 'sidewalk' | 'path' | 'plaza' | 'steps' | 'crosswalk'; /** crosswalk only */ junction?: number; /** ids of the lanes a crosswalk crosses (almost always none: lanes end at it and turns drive over it) */ lanes?: number[];
+  /** ids of the turns that drive over a crosswalk */ turns?: number[];
+  /** on a bridge deck: the height of each path point (elsewhere the ground's) */ z?: number[]; }
 export type SpotKind = 'door' | 'bench' | 'cafe' | 'busstop' | 'lawn' | 'stand' | 'court' | 'edge';
 export interface NavSpot { kind: SpotKind; at: XY; heading: number; node: number; /** seat height, or the spot's height over the terrain (m) */ z?: number; capacity: number; /** building id, area or landscape object id */ ref?: string; }
 
@@ -66,7 +73,7 @@ export interface PeopleState {
 export const ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'sitLaptop', 'sitGround', 'lie', 'eat', 'wave', 'photo', 'throw', 'catch', 'umbrella', 'dogwalk'];
 
 /** something people avoid and cars brake for */
-export interface Body { x: number; y: number; vx: number; vy: number; radius: number }
+export interface Body { x: number; y: number; vx: number; vy: number; radius: number; /** height of the feet / wheels (three.js y); absent = on the ground */ z?: number }
 
 /** given to every NPC part by src/npc/index.ts */
 export interface NpcContext {
@@ -74,8 +81,9 @@ export interface NpcContext {
   camera: THREE.PerspectiveCamera;
   nav: NavData;
   signals: Signals;
-  /** the walking surface height (terrain, decks, steps) at local x, y */
-  ground(x: number, y: number): number;
+  /** the walking surface height (terrain, decks, steps) at local x, y. Where one passes over another (a bridge), the
+   * highest that is no more than a step above `near`, the walker's present height; without it, the top one. */
+  ground(x: number, y: number, near?: number): number;
   /** the players and driven buggies near the camera */
   players(): readonly Body[];
   /** NPC cars / people near a point; each part answers for its own kind (allocation-free: fills `out`, returns the count) */
@@ -83,6 +91,19 @@ export interface NpcContext {
   peopleNear(x: number, y: number, r: number, out: Body[]): number;
   /** seconds, the shared wall clock (Date.now() / 1000) */
   time(): number;
+  /** people density 0..2 (quality, ?npc=); absent = 1 */
+  density?(): number;
+  /** footprints, trunks and furniture people must not walk through (the loaded buildings.json / trees.json / landscape.json) */
+  obstacles?: import('./people/mask').ObstacleSource;
+  /** traffic density 0..2: quality, ?npc=, the hour, the weekday and the weather; absent = 1 */
+  traffic?(): number;
 }
-export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void }
+/** adds one upright box (three.js world: centre x, z, unit long axis ax, az, half length and width, bottom and top y);
+ * `id` is a stable integer below 100000 */
+export type AddBox = (id: number, x: number, z: number, ax: number, az: number, hl: number, hw: number, y0: number, y1: number) => void;
+export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void;
+  /** boxes the players bump into and stand on, for what is near one; asked every frame after update() */
+  boxes?(add: AddBox): void;
+  /** shadow blobs under the people near the camera: for the collect callback of ContactBodies.update (src/landscape/contact.ts) */
+  contacts?(add: (x: number, y: number, z: number, radius: number, a: number) => void): void }
 export type MakePart = (ctx: NpcContext) => Promise<NpcPart>;
