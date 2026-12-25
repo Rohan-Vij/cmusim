@@ -15,7 +15,8 @@ import { buildBatches, type DrawBatch } from './drawBatch';
  * three then runs its own tests on that short list (layers, visible, frustum, the C2 shadow policy), so what is drawn is
  * exactly what the full walk would draw.
  *
- * Units: a drawable, or a LOD with everything under it. A unit outside a frustum is skipped without touching one of its
+ * Cells of a root's units (CELL metres) are tested first: one outside a frustum costs one test, and nothing in one that is
+ * wholly inside is tested again. Units: a drawable, or a LOD with everything under it. A unit outside a frustum is skipped without touching one of its
  * objects; a LOD gets its update(camera) the first time a frame finds its unit in any frustum, before its children are
  * looked at (an off-screen LOD keeps its old level until then). Hidden ancestors hide their drawables as usual.
  *
@@ -27,6 +28,7 @@ import { buildBatches, type DrawBatch } from './drawBatch';
  */
 
 const CASTERS = 1, UNCULLED = 2, LOD = 4;
+const CELL = 128;
 /** drawables per frame whose bounds and flags are re-read outside the events above, and after 'cmusim:scene-changed' */
 const RECHECK = 48, RECHECK_CHANGED = 240;
 
@@ -45,6 +47,11 @@ interface Root {
   first: Int32Array;
   /** frame of the last LOD update */
   stamp: Float64Array;
+  /** outermost units grouped by place: bounds and flags like a unit's, and the units of each */
+  cells: Int32Array[];
+  cellBounds: Float32Array;
+  cellFlags: Uint8Array;
+  cellOf: Int32Array;
   leaves: THREE.Object3D[];
   spheres: Float32Array;
   flags: Uint8Array;
@@ -68,11 +75,16 @@ const _frustum = new THREE.Frustum();
 const P = new Float64Array(24);
 
 const drawable = (o: THREE.Object3D) => (o as THREE.Mesh).isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints;
-/** a drawable in the box of planes P? */
-function inside(a: Float32Array, k: number): boolean {
-  const x = a[k], y = a[k + 1], z = a[k + 2], d = -a[k + 3];
-  for (let p = 0; p < 24; p += 4) if (P[p] * x + P[p + 1] * y + P[p + 2] * z + P[p + 3] < d) return false;
-  return true;
+/** sphere k of `a` against the planes P: 0 outside, 1 touching, 2 wholly inside */
+function test(a: Float32Array, k: number): 0 | 1 | 2 {
+  const x = a[k], y = a[k + 1], z = a[k + 2], q = a[k + 3];
+  let all: 1 | 2 = 2;
+  for (let p = 0; p < 24; p += 4) {
+    const d = P[p] * x + P[p + 1] * y + P[p + 2] * z + P[p + 3];
+    if (d < -q) return 0;
+    if (d < q) all = 1;
+  }
+  return all;
 }
 /** visible, up to (not including) `top` */
 function shown(o: THREE.Object3D, top: THREE.Object3D): boolean {
@@ -140,7 +152,7 @@ export class SceneCull {
     for (const root of roots) {
       if (this.byRoot.has(root) || root.parent !== this.scene) continue;
       const f = new Float32Array(0), i = new Int32Array(0), u = new Uint8Array(0);
-      const r: Root = { root, dirty: true, nodes: [], parent: [], bounds: f, uflags: u, next: i, up: i, first: i, stamp: new Float64Array(0), leaves: [], spheres: f, flags: u, unitOf: i, seen: new Float64Array(0), batch: [], member: i, atoms: [], parents: [] };
+      const r: Root = { root, dirty: true, nodes: [], parent: [], bounds: f, uflags: u, next: i, up: i, first: i, stamp: new Float64Array(0), cells: [], cellBounds: f, cellFlags: u, cellOf: i, leaves: [], spheres: f, flags: u, unitOf: i, seen: new Float64Array(0), batch: [], member: i, atoms: [], parents: [] };
       this.roots.push(r);
       this.byRoot.set(root, r);
     }
@@ -254,8 +266,34 @@ export class SceneCull {
     r.batch = r.leaves.map((o) => this.batchOf.get(o)?.[0] ?? null);
     r.member = Int32Array.from(r.leaves, (o) => this.batchOf.get(o)?.[1] ?? 0);
     this.measure(r);
+    this.group(r);
     this.stats.leaves = this.roots.reduce((s, x) => s + x.leaves.length, 0);
     this.stats.units = this.roots.reduce((s, x) => s + x.nodes.length, 0);
+  }
+
+  /** put the outermost units into cells by where they are now */
+  private group(r: Root) {
+    const by = new Map<string, number[]>(), b = r.bounds;
+    r.cellOf = new Int32Array(r.nodes.length).fill(-1);
+    for (let u = 0; u < r.nodes.length; u = r.next[u]) {
+      const k = `${Math.floor(b[u * 4] / CELL)},${Math.floor(b[u * 4 + 2] / CELL)}`;
+      (by.get(k) ?? by.set(k, []).get(k)!).push(u);
+    }
+    r.cells = [...by.values()].map((l) => Int32Array.from(l));
+    r.cellBounds = new Float32Array(r.cells.length * 4);
+    r.cellFlags = new Uint8Array(r.cells.length);
+    r.cells.forEach((l, c) => { for (const u of l) r.cellOf[u] = c; this.fitCell(r, c); });
+  }
+
+  private fitCell(r: Root, c: number) {
+    const b = r.bounds, a = r.cellBounds, k = c * 4;
+    let x = 0, y = 0, z = 0, q = 0, fl = 0;
+    for (const u of r.cells[c]) { x += b[u * 4]; y += b[u * 4 + 1]; z += b[u * 4 + 2]; fl |= r.uflags[u]; }
+    const n = r.cells[c].length;
+    a[k] = x / n; a[k + 1] = y / n; a[k + 2] = z / n;
+    for (const u of r.cells[c]) q = Math.max(q, Math.hypot(b[u * 4] - a[k], b[u * 4 + 1] - a[k + 1], b[u * 4 + 2] - a[k + 2]) + Math.max(0, b[u * 4 + 3]));
+    a[k + 3] = q * 1.0001 + 1e-3;
+    r.cellFlags[c] = fl;
   }
 
   /** bounds and flags of every leaf and unit of a root */
@@ -313,7 +351,8 @@ export class SceneCull {
       const r = this.roots[this.cursor % this.roots.length];
       if (this.cursorLeaf >= r.leaves.length) { this.cursor = (this.cursor + 1) % this.roots.length; this.cursorLeaf = 0; continue; }
       const l = this.cursorLeaf++;
-      if (this.leaf(r, l)) for (let u = r.unitOf[l]; u >= 0; u = r.up[u]) this.refit(r, u);
+      if (!this.leaf(r, l)) continue;
+      for (let u = r.unitOf[l]; u >= 0; u = r.up[u]) { this.refit(r, u); if (r.cellOf[u] >= 0) this.fitCell(r, r.cellOf[u]); }
     }
   }
 
@@ -326,7 +365,7 @@ export class SceneCull {
     this.frame++;
     for (const r of this.roots) {
       if (r.dirty) this.collect(r);
-      else if (this.stale) this.measure(r);
+      else if (this.stale) { this.measure(r); this.group(r); }
       for (const p of r.parents) { this.saved.push(p.children); p.children = NONE; }
     }
     if (!this.stale) this.recheck();
@@ -362,30 +401,38 @@ export class SceneCull {
       const r = this.byRoot.get(all[c]);
       if (!r) { out.push(all[c]); continue; }
       if (!r.root.visible) continue;
-      const { nodes, bounds, uflags, next, first, stamp, leaves, spheres, flags, batch, seen } = r;
-      for (let u = 0; u < nodes.length;) {
-        const uf = uflags[u];
-        if ((casters && !(uf & CASTERS)) || (!(uf & UNCULLED) && !inside(bounds, u * 4)) || !shown(nodes[u], r.parent[u])) { u = next[u]; continue; }
-        if ((uf & LOD) && stamp[u] !== frame) {
-          stamp[u] = frame;
-          const lod = nodes[u] as THREE.LOD;
-          if (lod.autoUpdate && lod.layers.test(camera.layers)) lod.update(camera);
+      const { nodes, parent, bounds, uflags, next, first, stamp, leaves, spheres, flags, batch, seen, member, cells, cellBounds, cellFlags } = r;
+      for (let g = 0; g < cells.length; g++) {
+        const cf = cellFlags[g];
+        if (casters && !(cf & CASTERS)) continue;
+        const ct = test(cellBounds, g * 4);
+        if (!ct && !(cf & UNCULLED)) continue;
+        const list = cells[g];
+        for (let t = 0; t < list.length; t++) for (let u = list[t], end = next[u]; u < end;) {
+          const uf = uflags[u];
+          const ut = casters && !(uf & CASTERS) ? 0 : ct === 2 ? 2 : test(bounds, u * 4) || (uf & UNCULLED ? 1 : 0);
+          if (!ut || !shown(nodes[u], parent[u])) { u = next[u]; continue; }
+          if ((uf & LOD) && stamp[u] !== frame) {
+            stamp[u] = frame;
+            const lod = nodes[u] as THREE.LOD;
+            if (lod.autoUpdate && lod.layers.test(camera.layers)) lod.update(camera);
+          }
+          const l1 = first[u + 1], sure = ut === 2 || l1 - first[u] === 1;
+          for (let l = first[u]; l < l1; l++) {
+            const fl = flags[l], k = l * 4;
+            if (casters && !(fl & CASTERS)) continue;
+            if (!sure && !(fl & UNCULLED) && !test(spheres, k)) continue;
+            const o = leaves[l];
+            if (seen[l] < frame * 2) seen[l] = frame * 2 + (shown(o, nodes[u]) && (o as THREE.InstancedMesh).count !== 0 ? 1 : 0);
+            if (seen[l] === frame * 2) continue;
+            const b = batch[l];
+            if (!b || !((merge && !b.off) || b.sole)) { out.push(o); continue; }
+            if (casters && !o.intersectsFrustum(f)) continue; // the shadow policy (C2) patches this test per mesh
+            const dx = spheres[k] - ex, dy = spheres[k + 1] - ey, dz = spheres[k + 2] - ez;
+            b.push(pass, member[l], pass ? 0 : Math.sqrt(dx * dx + dy * dy + dz * dz) - spheres[k + 3]);
+          }
+          u++;
         }
-        const l1 = first[u + 1], single = l1 - first[u] === 1;
-        for (let l = first[u]; l < l1; l++) {
-          const fl = flags[l], k = l * 4;
-          if (casters && !(fl & CASTERS)) continue;
-          if (!single && !(fl & UNCULLED) && !inside(spheres, k)) continue;
-          const o = leaves[l];
-          if (seen[l] < frame * 2) seen[l] = frame * 2 + (shown(o, nodes[u]) && (o as THREE.InstancedMesh).count !== 0 ? 1 : 0);
-          if (seen[l] === frame * 2) continue;
-          const b = batch[l];
-          if (!b || !((merge && !b.off) || b.sole)) { out.push(o); continue; }
-          if (casters && !o.intersectsFrustum(f)) continue; // the shadow policy (C2) patches this test per mesh
-          const dx = spheres[k] - ex, dy = spheres[k + 1] - ey, dz = spheres[k + 2] - ez;
-          b.push(pass, r.member[l], Math.sqrt(dx * dx + dy * dy + dz * dz) - spheres[k + 3]);
-        }
-        u++;
       }
       for (const o of r.atoms) if (shown(o, this.scene)) out.push(o);
     }

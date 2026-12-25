@@ -249,7 +249,7 @@ export class DrawBatch {
     if (!v.primed) { v.primed = true; if (!v.n) this.push(pass, 0, 0); } // the first pass uploads the buffers (warm-up frame)
     if (!v.n) return null;
     const { keys, starts, counts } = v;
-    if (pass === 0 && v.n > 1) keys.subarray(0, v.n).sort();
+    if (v.n > 1) keys.subarray(0, v.n).sort();
     for (let k = 0; k < v.n; k++) { const i = keys[k] & ID_MASK; starts[k] = this.start[i]; counts[k] = this.count[i]; }
     // neighbours in the buffer that are also neighbours in draw order become one range
     let n = 1;
