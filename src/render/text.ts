@@ -544,7 +544,7 @@ class TextCell extends THREE.LOD {
   override update(camera: THREE.Camera) {
     const lv = this.levels;
     if (lv.length < 2) return;
-    camera.getWorldPosition(this.cam);
+    this.cam.setFromMatrixPosition(camera.matrixWorld);
     const near = this.bounds.distanceToPoint(this.cam) < this.maxDist * distScale.value;
     lv[0].object.visible = near;
     lv[1].object.visible = !near;

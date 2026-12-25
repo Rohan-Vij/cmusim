@@ -293,6 +293,8 @@ async function main() {
   // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
   const modelRoots = models.map((m) => m.root);
   const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, railway.group, land.group, ...modelRoots]);
+  pipeline.cull.add(scene.children.filter((o) => !o.matrixAutoUpdate && !o.userData.dynamic)); // flat, pre-culled walks
+  pipeline.cull.batchAll(); // static meshes that share a material become one draw
   load.lap('freeze');
 
   // compile every program now, for the real targets, so the first visible frame doesn't stall
@@ -420,6 +422,7 @@ async function main() {
     for (const b of play.buggies.buggies) { const q = b.visual.root.position; add(q.x, q.y, q.z, 1.7, 0.5); }
   };
 
+  const heroes = heroManager();
   const clock = new THREE.Clock();
   let firstFrame = true;
   renderer.setAnimationLoop(() => {
@@ -438,8 +441,7 @@ async function main() {
     land.update(camera);
     contact.update(camera, collectBodies);
     birds.update(dt, camera);
-    // model roots may stream LODs / textures per frame (HeroManager): userData.cmUpdate(camera)
-    for (const r of modelRoots) (r.userData.cmUpdate as ((c: THREE.Camera) => void) | undefined)?.(camera);
+    heroes.update(camera); // hero LOD0 streaming (every model root's userData.cmUpdate is this same call)
     pipeline.update(dt, player.feet);
     debug?.update(camera);
     updateHud(f0);

@@ -190,7 +190,10 @@ export class BuildingMeshes {
       };
       const cells = list.map((r) => mesh(geometry(r.start - b0, r.count), `buildings:${r.key}`));
       this.cells.push(...cells);
-      const block = new BuildingBlock(cells, mesh(geometry(0, b1 - b0), `buildings:block:${blockKey}`));
+      const whole = mesh(geometry(0, b1 - b0), `buildings:block:${blockKey}`);
+      whole.userData.noBatch = true;
+      whole.userData.batchOf = cells; // drawn as the cells' ranges in one piece (src/render/sceneCull.ts)
+      const block = new BuildingBlock(cells, whole);
       block.name = `buildings:blocks:${blockKey}`;
       this.blocks.push(block);
       this.mesh.add(block);
@@ -199,6 +202,7 @@ export class BuildingMeshes {
   }
 
   setDebug(on: boolean) {
+    dispatchEvent(new CustomEvent('cmusim:batching', { detail: !on })); // the merged draws keep their own copy of the colours
     this.colours.set(on ? this.debugColours : this.normalColours);
     for (const a of this.colourAttrs) a.needsUpdate = true;
     (this.mesh.material as THREE.MeshStandardMaterial).userData.uniforms.uWindows.value = on ? 0 : 1;

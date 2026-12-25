@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LandObject } from '../data';
 import { finalizeMaterial, landscapeMaterial } from '../render/materials';
+import { batchTwins } from '../render/drawBatch';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
 import { freeze, measureStep, onQuality, paint, rng, tile, TILE, tileLOD, type DrawClass, type Ground } from './util';
 
@@ -919,18 +920,24 @@ export function buildObjectGeometry(o: LandObject) {
 let mats: Record<PartKind, THREE.Material> | null = null;
 export function objectMaterials(): Record<PartKind, THREE.Material> {
   if (mats) return mats;
-  const emissive = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.4 });
-  emissive.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');
+  const emissive = () => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.4 });
+    m.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');
+    };
+    m.customProgramCacheKey = () => 'cmusim-emissive-vc';
+    return finalizeMaterial(m, 'emissive');
   };
-  emissive.customProgramCacheKey = () => 'cmusim-emissive-vc';
   const glass = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.35, roughness: 0.08, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
   mats = {
     hard: landscapeMaterial('object'),
-    emissive: finalizeMaterial(emissive, 'emissive'),
+    emissive: emissive(),
     glass: finalizeMaterial(glass, 'glass'),
     foliage: foliageMaterial({ leafScale: 6 }),
   };
+  // the opaque parts draw merged (src/render/drawBatch.ts)
+  batchTwins.set(mats.hard, landscapeMaterial('object'));
+  batchTwins.set(mats.emissive, emissive());
   return mats;
 }
 

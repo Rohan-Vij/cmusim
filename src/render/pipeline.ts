@@ -16,6 +16,7 @@ import { LampRegistry } from './lamps';
 import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
+import { SceneCull } from './sceneCull';
 import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
 
 export { SHADOW_PROXY_LAYER };
@@ -214,6 +215,8 @@ export class RenderPipeline {
   private readonly heroChanges = new Set<string>();
   private otherChange = false;
   private qToken = 0;
+  /** flat scene walks over the static roots src/main.ts hands it (src/render/sceneCull.ts) */
+  readonly cull: SceneCull;
   /** WebGL renderer string (WEBGL_debug_renderer_info) and the preset it maps to */
   readonly gpu: string;
   readonly gpuQuality: Quality;
@@ -260,6 +263,8 @@ export class RenderPipeline {
     setActiveQuality(this.quality);
     this.sky = new SkyEnvironment(r, this.settings.envSize);
     this.policy = new ShadowPolicy(this.scene, this.camera, this.sun);
+    this.cull = new SceneCull(this.scene, this.sun);
+    if (params.get('cull') === '0') this.cull.enabled = false;
     this.lamps = new LampRegistry(this.scene, (m) => this.adoptStray(m));
     this.applyQuality();
     addEventListener('cmusim:quality-request', this.onQualityRequest);
@@ -834,6 +839,7 @@ export class RenderPipeline {
         comp.render();
       }
     } finally {
+      this.cull.end();
       if (partial) this.cascades?.endPartial();
       if (clear) {
         shLayers.mask = mask;
@@ -882,6 +888,7 @@ export class RenderPipeline {
       }
     } finally {
       dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
+      this.cull.freeMembers();
     }
     performance.measure('cm:warmup', { start: t0 });
   }
@@ -961,12 +968,14 @@ export class RenderPipeline {
     const camMask = cam.layers.mask, sunMask = sun.layers.mask;
     cam.layers.set(WARM_LAYER);
     sun.layers.enable(WARM_LAYER);
-    const prev = r.getRenderTarget();
+    const prev = r.getRenderTarget(), cull = this.cull.enabled;
+    this.cull.enabled = false; // every caster itself, with its hook
     r.setRenderTarget(this.chain.sceneRT);
     r.shadowMap.needsUpdate = true;
     try {
       r.render(this.scene, cam);
     } finally {
+      this.cull.enabled = cull;
       r.setRenderTarget(prev);
       cam.layers.mask = camMask;
       sun.layers.mask = sunMask;

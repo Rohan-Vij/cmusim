@@ -35,6 +35,12 @@ varying float vCmH;
   attribute float cmGlass; // LOD1 shell: 0 wall, 1 punched window, 2 open glass, 3 atrium, 4 unlit glass (heroes/proxies.ts)
   varying float vCmGlass;
 #endif
+#ifdef CM_ARCH
+  attribute float archRow;           // this hero's row of uArchTex (archLighting.ts)
+  uniform highp sampler2D uArchTex;
+  flat varying vec4 vArchA;          // texel 0 of the row: fixture count, ground, floor height, lit share
+  flat varying highp float vArchRow;
+#endif
 uniform float uTime;
 uniform vec2 uWind;
 #if CM_KIND == 3
@@ -133,6 +139,10 @@ vCmW = cmW.xyz;
 #if defined( CM_ARCH ) && defined( CM_ARCH_SHELL )
   vCmGlass = cmGlass;
 #endif
+#ifdef CM_ARCH
+  vArchRow = floor( archRow + 0.5 );
+  vArchA = texelFetch( uArchTex, ivec2( 0, int( vArchRow ) ), 0 );
+#endif
 vec4 mvPosition = viewMatrix * cmW;
 gl_Position = projectionMatrix * mvPosition;
 #ifdef CM_PROC_FACADE
@@ -178,12 +188,15 @@ uniform vec3 uSunColor;
   varying float vCmGlass;
 #endif
 #ifdef CM_ARCH
-  uniform vec4 uArchLights[ CM_ARCH_MAX ]; // uplight fixtures: xyz world, w intensity
-  uniform float uArchCount;
-  uniform float uArchGround;               // world y of the lowest ground under the building
-  uniform float uArchFloorH;               // floor-to-floor height (m) for lit-interior rhythm
-  uniform vec3 uArchWarm;                  // fixture colour (linear)
-  uniform float uArchLitShare;             // share of punched-window rooms lit at night (0..1)
+  // one row per hero, so every hero shares its materials: texel 0 below, 1 = fixture colour (linear), 2.. = uplight
+  // fixtures (xyz world, w intensity)
+  uniform highp sampler2D uArchTex;
+  flat varying vec4 vArchA;
+  flat varying highp float vArchRow;
+  #define uArchCount vArchA.x
+  #define uArchGround vArchA.y               // world y of the lowest ground under the building
+  #define uArchFloorH vArchA.z               // floor-to-floor height (m) for lit-interior rhythm
+  #define uArchLitShare vArchA.w             // share of punched-window rooms lit at night (0..1)
 #endif
 #ifdef CM_PROC_FACADE
   flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
@@ -715,11 +728,13 @@ const CM_ARCH_GLASS = /* glsl */ `
 `;
 
 const CM_ARCH_FACADE = /* glsl */ `
+    int archR = int( vArchRow + 0.5 );
+    vec3 archWarm = texelFetch( uArchTex, ivec2( 1, archR ), 0 ).rgb;
     vec3 wash = vec3( 0.0 );
     vec2 nXZ = cmN.xz + vec2( 1e-4 );
     for ( int i = 0; i < CM_ARCH_MAX; i ++ ) {
       if ( float( i ) >= uArchCount ) break;
-      vec4 L = uArchLights[ i ];
+      vec4 L = texelFetch( uArchTex, ivec2( i + 2, archR ), 0 );
       vec3 d = vCmW - L.xyz;
       if ( d.y < - 0.3 || d.y > 20.0 ) continue;
       float horiz = length( d.xz );
@@ -729,13 +744,13 @@ const CM_ARCH_FACADE = /* glsl */ `
       float facing = clamp( dot( normalize( nXZ ), normalize( - d.xz + vec2( 1e-4 ) ) ), 0.0, 1.0 );
       wash += vec3( cone * fall * ( 0.3 + 0.7 * facing ) * L.w );
     }
-    cmEmit += diffuseColor.rgb * uArchWarm * wash * archNight * 1.3;
+    cmEmit += diffuseColor.rgb * archWarm * wash * archNight * 1.3;
     // soffits, canopy and arcade ceilings: recessed downlights on a 1.8 m grid
     float under = smoothstep( - 0.55, - 0.85, cmN.y );
     if ( under > 0.0 ) {
       vec2 g = fract( vCmW.xz / 1.8 ) - 0.5;
       float spot = 1.0 - smoothstep( 0.05, 0.12, length( g ) );
-      cmEmit += uArchWarm * ( spot * 2.5 + 0.08 ) * under * archNight;
+      cmEmit += archWarm * ( spot * 2.5 + 0.08 ) * under * archNight;
     }
 `;
 

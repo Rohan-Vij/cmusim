@@ -101,7 +101,7 @@ class ParkedCell extends THREE.LOD {
     this.name = `parked:${i},${j}`;
   }
   override update(camera: THREE.Camera) {
-    camera.getWorldPosition(_cam);
+    _cam.setFromMatrixPosition(camera.matrixWorld);
     const d = this.bounds.distanceToPoint(_cam) / ((camera as THREE.PerspectiveCamera).zoom ?? 1);
     const near = d < this.nearDist, far = !near && d < this.farDist;
     this.near.visible = near;
