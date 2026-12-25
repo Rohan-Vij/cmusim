@@ -33,6 +33,9 @@ import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
  *   userData.shadowSpheres          {data: ArrayLike<number>, count}: world-space bounds x, y, z, r per instance, for a
  *                                   dynamic caster whose own vertex shader places its instances
  *
+ * A static caster with an intersectsFrustum of its own picks its instances per cascade: it is asked once per tile build,
+ * with one Frustum object per cascade (near first), may refill itself then, and must keep that set until asked again.
+ *
  * Anything else is static: it is drawn into the cached tiles once. A change of visibility, castShadow, instance count or
  * instanceMatrix.version is noticed within WATCH frames and redraws the tile; a static caster whose matrixWorld moves
  * becomes dynamic. Changes nothing of that shows (geometry edited in place) need 'cmusim:scene-changed'.
@@ -60,14 +63,14 @@ export class Caster {
   known = 0;
   private readonly at = new Float64Array(5).fill(NaN);
 
-  constructor(readonly o: THREE.Mesh, readonly minor: boolean) {
+  constructor(readonly o: THREE.Mesh, readonly minor: boolean, readonly own: boolean) {
     this.near = o.userData.shadowCascade === 'near';
   }
 
   /** bring x, y, z, r up to `state`; false when the caster has no usable bounds */
   bound(state: number): boolean {
     const o = this.o as Cullable;
-    if (!o.frustumCulled) return false;
+    if (!o.frustumCulled || this.own) return false;
     if (this.known === state) return true;
     this.known = state;
     let s = o.boundingSphere;
@@ -110,6 +113,8 @@ export class ShadowPolicy {
   version = 0;
   /** 'major': small casters (see header) don't cast; set by the pipeline from the preset */
   majorOnly = false;
+  /** ShadowCascades is drawing a list it has already chosen: the patched tests only cull */
+  building = false;
   private dirty = true;
   private lastChildren = -1;
   private readonly done = new WeakSet<THREE.Object3D>();
@@ -162,7 +167,7 @@ export class ShadowPolicy {
       // meshes that may cast later (tree and crowd levels flip castShadow) are kept too: state() tells
       if (m.isMesh && (o.castShadow || opts || ud.cast0)) {
         let c = this.known.get(o);
-        if (!c || c.near !== (ud.shadowCascade === 'near') || c.minor !== minor) this.known.set(o, (c = new Caster(m, minor)));
+        if (!c || c.near !== (ud.shadowCascade === 'near') || c.minor !== minor) this.known.set(o, (c = new Caster(m, minor, c ? c.own : !d && Object.prototype.hasOwnProperty.call(o, 'intersectsFrustum'))));
         (d || ud.shadowDynamic === true || this.promoted.has(o) ? dynamics : statics).push(c);
         const mat = m.material as THREE.Material;
         if ((m as THREE.SkinnedMesh).isSkinnedMesh && !m.customDepthMaterial && !Array.isArray(mat) && !(mat.alphaTest > 0)) {
@@ -195,7 +200,7 @@ export class ShadowPolicy {
     if (!o.castShadow || !(o.layers.mask & CAST_LAYERS)) return 0;
     for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return 0;
     const im = o as THREE.InstancedMesh;
-    if (!im.isInstancedMesh) return 1;
+    if (!im.isInstancedMesh || c.own) return 1;
     return im.count ? 1 + im.count + im.instanceMatrix.version * 65536 : 0;
   }
 
@@ -218,7 +223,7 @@ export class ShadowPolicy {
     const { f0, f1, camera } = this;
     const policy = this;
     o.intersectsFrustum = function (this: Cullable, f: THREE.Frustum) {
-      if (f === f0 || f === f1) {
+      if (!policy.building && (f === f0 || f === f1)) {
         if (minor && policy.majorOnly) return false;
         const ud = this.userData;
         if (f === f1 && ud.shadowCascade === 'near') return false;

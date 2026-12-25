@@ -65,6 +65,8 @@ interface Tile {
   /** index into the static maps and the atlas columns */
   slot: number;
   cam: THREE.OrthographicCamera;
+  /** cam's frustum: three's shadow pass tests every caster against one again */
+  frustum: THREE.Frustum;
   /** world to atlas uv + depth */
   matrix: THREE.Matrix4;
   /** world to light rotation, light-space centre, half-size and lowest covered z */
@@ -248,7 +250,7 @@ export class ShadowCascades {
     this.tiles = [this.newTile(0), this.newTile(1)];
     const shadow = {
       mapSize: new THREE.Vector2(1, 1), map: null as THREE.WebGLRenderTarget | null, camera: { layers: this.layers, _reversedDepth: false }, extents: this.one,
-      cam: this.spare.cam, needsUpdate: false, autoUpdate: true, frustum: new THREE.Frustum(),
+      cam: this.spare.cam, needsUpdate: false, autoUpdate: true, frustum: this.spare.frustum,
       getFrameExtents: () => shadow.extents, getViewportCount: () => 1, getViewport: () => this.view,
       getCamera: () => shadow.cam, getFrustum: () => shadow.frustum, updateMatrices: () => {},
     };
@@ -259,7 +261,7 @@ export class ShadowCascades {
     const cam = new THREE.OrthographicCamera();
     cam.matrixAutoUpdate = false;
     return {
-      valid: false, slot, cam, matrix: new THREE.Matrix4(), rot: new THREE.Matrix4(), cx: 0, cy: 0, half: 1, floor: 0, reach: 0, level: 0,
+      valid: false, slot, cam, frustum: new THREE.Frustum(), matrix: new THREE.Matrix4(), rot: new THREE.Matrix4(), cx: 0, cy: 0, half: 1, floor: 0, reach: 0, level: 0,
       sun: new THREE.Vector3(), dirty: false, frame: -Infinity,
     };
   }
@@ -326,7 +328,7 @@ export class ShadowCascades {
       if (this.clear) {
         this.clear = false;
         this.invalidate();
-        this.draw(this.atlas!, 0, SLOTS, this.spare.cam, [], true);
+        this.draw(this.atlas!, 0, SLOTS, this.spare, this.spare.frustum, [], true);
         for (const d of this.sh._cascadeData) d.set(0, 0, 0, 1);
       } else {
         this.step(camera);
@@ -339,24 +341,27 @@ export class ShadowCascades {
     b.depth.setMask(true);
   }
 
-  /** three's shadow pass over `list` into columns `slot`.. of `target` with `cam` */
-  private draw(target: THREE.WebGLRenderTarget, slot: number, extent: number, cam: THREE.OrthographicCamera, list: THREE.Object3D[], clear: boolean) {
+  /** three's shadow pass over `list` into columns `slot`.. of `target` with `tile`'s camera */
+  private draw(target: THREE.WebGLRenderTarget, slot: number, extent: number, tile: Tile, frustum: THREE.Frustum, list: THREE.Object3D[], clear: boolean) {
     const s = this.light.shadow, r = this.renderer, n = this.reach.size;
     s.mapSize.set(n, n);
     s.extents = extent === 1 ? this.one : this.wide;
     s.map = target;
-    s.cam = cam;
+    s.cam = tile.cam;
+    s.frustum = frustum;
     s.needsUpdate = true;
     this.view.set(slot, 0, 1, 1);
     this.pass.children = list;
     const own = r.clear;
     if (!clear) r.clear = this.noClear;
     this.map.needsUpdate = true;
+    this.policy.building = true;
     try {
       this.three([this.light], this.pass, this.camera!);
     } finally {
       r.clear = own;
       this.map.needsUpdate = false;
+      this.policy.building = false;
     }
   }
 
@@ -488,6 +493,8 @@ export class ShadowCascades {
     c.matrixWorld.copy(orient);
     c.matrixWorld.setPosition(_a.set(t.cx, t.cy, t.floor + far).applyMatrix4(orient));
     c.matrixWorldInverse.copy(c.matrixWorld).invert();
+    // one Frustum object per cascade for the static casters, three's own: a caster may keep a set per cascade by it (C2)
+    const frustum = this.sh._frustums[i].copy(t.frustum.setFromProjectionMatrix(_inv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)));
     // world to atlas: column `slot` of SLOTS, and this cascade's own depth bias on top of the shared one
     t.matrix.set(0.5 / SLOTS, 0, 0, (t.slot + 0.5) / SLOTS, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5 - (BIAS + BIAS_TEXEL * texel) / far - this.sh.bias, 0, 0, 0, 1)
       .multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
@@ -501,6 +508,7 @@ export class ShadowCascades {
       if (s.known && !this.inside(t, s)) { seen[k] = -1; continue; }
       const state = (seen[k] = this.policy.state(s));
       if (!state || (t.level && (s.near || s.minor)) || !this.policy.casts(s, state, i, wx, wy, wz, SLACK * r)) continue;
+      if (s.own) { if (s.o.intersectsFrustum(frustum)) list.push(s.o); continue; }
       if (!s.bound(state) || (this.inside(t, s) && e[2] * s.x + e[6] * s.y + e[10] * s.z + s.r >= t.floor)) list.push(s.o);
     }
     t.dirty = false;
@@ -512,7 +520,7 @@ export class ShadowCascades {
     const job = this.job!, t = job.tile, n = this.reach.size;
     if (job.next < job.list.length || job.next === 0) {
       const end = Math.min(job.list.length, job.next + count);
-      this.draw(this.statics[t.slot], 0, 1, t.cam, job.next === 0 && end === job.list.length ? job.list : job.list.slice(job.next, end), job.next === 0);
+      this.draw(this.statics[t.slot], 0, 1, t, this.sh._frustums[job.cascade], job.next === 0 && end === job.list.length ? job.list : job.list.slice(job.next, end), job.next === 0);
       job.next = Math.max(1, end);
       if (end < job.list.length || count !== Infinity) return;
     }
@@ -520,7 +528,7 @@ export class ShadowCascades {
     const strips = count === Infinity ? 4 : 1, h = n / 4, copy = this.copies[2];
     for (let k = 0; k < strips; k++) copy.add(0, (job.strips + k) * h, n, h);
     copy.ready(this.statics[t.slot], n, t.slot);
-    this.draw(this.atlas!, t.slot, SLOTS, t.cam, [copy.mesh], false);
+    this.draw(this.atlas!, t.slot, SLOTS, t, t.frustum, [copy.mesh], false);
     job.strips += strips;
     if (job.strips < 4) return;
 
@@ -592,7 +600,7 @@ export class ShadowCascades {
         copy.ready(this.statics[t.slot], n, t.slot);
         list.unshift(copy.mesh);
       }
-      this.draw(this.atlas!, t.slot, SLOTS, t.cam, list, false);
+      this.draw(this.atlas!, t.slot, SLOTS, t, t.frustum, list, false);
       prev.fill(0);
       this.marks[i] = now;
       this.marked[i] = prev;
