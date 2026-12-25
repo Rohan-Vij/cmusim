@@ -864,6 +864,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
               // pattern: one gPattern per pixel, and one inlined copy (a second one took D3D seconds to compile)
               float r2 = gSlot(sf, 2).z, h2 = 0.0;
               vec3 c2 = rf.rgb;
+              if ((int(rf.w + 0.5) & ${G_NATURAL - 1}) == ${PAT.grass}) c2 = gDry(c2, uLsSeason.x); // as gPattern does
               c = mix(c2, c1, te); rr = mix(r2, r1, te); hh = mix(h2, h1, te); nat = mix(nat2, nat1, te);
             }
             if (soft) {
