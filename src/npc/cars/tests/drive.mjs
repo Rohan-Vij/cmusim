@@ -26,7 +26,10 @@ function overlapDepth(a, o1, b, o2) {
   return min;
 }
 
-export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1 / 30, types = TYPES, bodies, focus, verbose = false, checkEvery = 4, separate = () => false }) {
+/** two lanes of different roads never meet outside a junction: one passes over the other */
+const bridges = (a, b) => a.front.isLane && b.front.isLane && a.front !== b.front && Math.abs(a.front.x[1] - a.front.x[0] - b.front.x[1] + b.front.x[0]) + Math.abs(a.front.y[1] - a.front.y[0] - b.front.y[1] + b.front.y[0]) > 0.5 && a.on.length === 1 && b.on.length === 1;
+
+export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1 / 30, types = TYPES, bodies, focus, verbose = false, checkEvery = 4, separate = bridges }) {
   const sim = new Traffic({ nav, signals, types, seed, bodies, focus });
   sim.target = cars;
   sim.fill(true);
@@ -53,7 +56,7 @@ export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1
       if (p !== undefined && p !== f && !f.isLane && p === f.from) {
         const j = sim.net.junctions.get(f.junction);
         if (j.control === 'signal' && p.len >= 14 && signals.lane(p.id, sim.time) === 'red' && signals.lane(p.id, sim.time - 1) === 'red') {
-          r.red++; if (verbose) r.log.push(`red: ${c.type.id} v ${c.v.toFixed(1)} lane ${p.id} at ${(sim.time - start).toFixed(1)}`);
+          r.red++; r.log.push(`red: ${c.type.id} g${c.granted} len ${p.len.toFixed(1)} v ${c.v.toFixed(1)} lane ${p.id} at ${(sim.time - start).toFixed(1)}`);
         }
       }
       if (p !== f) prev.set(c.id, f);
@@ -73,7 +76,8 @@ export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1
       if (who[i] === who[j] || Math.abs(box[i * 6 + 1] - box[j * 6 + 1]) > 14) continue;
       const d = overlapDepth(box, i * 6, box, j * 6);
       if (d < 0.05 || separate(who[i], who[j])) continue;
-      r.worst = Math.max(r.worst, d);
+      const pair = [who[i], who[j]].map((c) => `${c.type.id}#${c.id} on ${c.front.isLane ? 'lane' : c.front.kind} ${c.front.id} s ${c.s.toFixed(1)}/${c.front.len.toFixed(1)} v ${c.v.toFixed(1)}`).join(' | ');
+      if (d > r.worst) { r.worst = d; r.worstPair = `${(sim.time - start).toFixed(1)}: ${pair} at ${box[i * 6].toFixed(0)},${box[i * 6 + 1].toFixed(0)}`; }
       const key = `${Math.min(who[i].id, who[j].id)}:${Math.max(who[i].id, who[j].id)}`;
       if (seen.has(key)) continue;
       seen.add(key); r.hits++;
@@ -83,7 +87,7 @@ export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1
     }
     if (k % 9000 === 0) {
       const v = sim.cars.reduce((a, c) => a + c.v, 0) / Math.max(1, sim.cars.length);
-      r.samples.push({ min: Math.round((k * dt) / 60), n: sim.cars.length, v: +v.toFixed(2), still: sim.cars.filter((c) => c.still > 90).length });
+      r.samples.push({ min: Math.round((k * dt) / 60), n: sim.cars.length, v: +v.toFixed(2), q: +sim.queued.toFixed(2), still: sim.cars.filter((c) => c.still > 90).length });
     }
   }
   r.ms = cpu / steps;
@@ -97,9 +101,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { grid, signalsFor } = await import('./fixture.mjs');
   const nav = opt('nav') ? JSON.parse(fs.readFileSync(opt('nav'), 'utf8')) : grid();
   const r = drive({ nav, signals: signalsFor(nav), minutes: +opt('minutes', 60), cars: +opt('cars', 120), seed: +opt('seed', 1), verbose: a.includes('--verbose') });
-  console.log(r.log.slice(0, +opt('log', 30)).join('\n'));
-  console.log(r.samples.map((s) => `${s.min}m n${s.n} v${s.v} still${s.still}`).join(' | '));
+  console.log(r.log.filter((l) => l.startsWith('red')).concat(r.log.filter((l) => l.startsWith('hit')).slice(0, +opt('log', 30))).join('\n'));
+  console.log(r.samples.map((s) => `${s.min}m n${s.n} v${s.v} still${s.still} q${s.q}`).join(' | '));
   const c = r.stillest;
+  if (r.worstPair) console.log('worst', r.worstPair);
   console.log({ hits: r.hits, worst: +r.worst.toFixed(2), red: r.red, nan: r.nan, maxStill: Math.round(r.maxStill), km: Math.round(r.dist / 1000), ms: +r.ms.toFixed(3), worstMs: +r.worstMs.toFixed(1), ...r.sim.counts, lanesKm: +(r.sim.net.laneLength / 1000).toFixed(1) });
   if (a.includes('--stuck')) for (const c of r.sim.cars.filter((c) => c.still > 60)) {
     const u = c.front.isLane ? c.route[0] : c.front, j = r.sim.net.junctions.get(u?.junction);

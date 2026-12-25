@@ -131,6 +131,8 @@ export class Traffic {
   private ids = 1;
   private tick = 0;
   private spawnWait = 0;
+  /** share of the traffic standing for long (smoothed) */
+  queued = 0;
   private rng: number;
   private readonly types: VehicleType[];
   private readonly entryWeight: number[] = [];
@@ -145,7 +147,7 @@ export class Traffic {
     this.net = buildNetwork(o.nav);
     this.types = o.types;
     this.rng = (o.seed ?? 1) >>> 0 || 1;
-    for (const e of this.net.entries) this.entryWeight.push(e.speed * e.speed * (e.left || e.right ? 1.2 : 1));
+    for (const e of this.net.entries) this.entryWeight.push(e.speed * e.speed * (e.bus ? 0.12 : 1));
   }
 
   rand() {
@@ -160,17 +162,18 @@ export class Traffic {
 
   private pickType(lane: Track): number {
     let sum = 0;
-    const fits = (t: VehicleType) => t.width + 0.35 <= lane.width && (t.kind !== 'bus' || (lane.speed > 9.5 && lane.width >= 2.95)) && (t.id !== 'boxtruck' || lane.width >= 2.9);
+    const fits = (t: VehicleType) => (!lane.bus || t.kind === 'bus') && t.width + 0.35 <= lane.width && (t.kind !== 'bus' || (lane.speed > 9.5 && lane.width >= 2.85)) && (t.id !== 'boxtruck' || lane.width >= 2.9);
     for (const t of this.types) if (fits(t)) sum += t.weight;
+    if (!sum) return -1;
     let r = this.rand() * sum;
     for (let i = 0; i < this.types.length; i++) { if (!fits(this.types[i])) continue; r -= this.types[i].weight; if (r <= 0) return i; }
-    return 0;
+    return -1;
   }
 
   /** may this vehicle drive this turn and the lane after it? */
   private fits(type: VehicleType, turn: Track) {
     const to = turn.to!;
-    return to.alive && type.width + 0.3 <= to.width && (turn.rmin >= type.rmin * 0.8 || turn.kind === 'straight') && (type.kind !== 'bus' || (to.speed > 8 && to.width >= 2.9));
+    return to.alive && (type.kind === 'bus' || !(turn.bus || to.bus)) && type.width + 0.3 <= to.width && (turn.rmin >= type.rmin * 0.8 || turn.kind === 'straight') && (type.kind !== 'bus' || (to.speed > 8 && to.width >= 2.85));
   }
 
   private make(typeIndex: number, lane: Track, s: number, v: number): Car {
@@ -210,6 +213,7 @@ export class Traffic {
     const lane = E[k];
     const last = lane.cars[lane.cars.length - 1] as Car | undefined;
     const ti = this.pickType(lane);
+    if (ti < 0) return false;
     const v = lane.limit(0) * 0.85;
     if (last) {
       const gap = last.rearOn(lane);
@@ -225,7 +229,9 @@ export class Traffic {
     for (let k = 0; k < 6; k++) {
       const lane = L[Math.floor(this.rand() * L.length)];
       if (!lane.alive || this.rand() * 130 > lane.len || this.rand() * 16 > lane.speed) continue;
-      const ti = this.pickType(lane), len = this.types[ti].length;
+      const ti = this.pickType(lane);
+      if (ti < 0) continue;
+      const len = this.types[ti].length;
       if (lane.len < len + 26) continue;
       const s = len + 4 + this.rand() * (lane.len - len - 24);
       lane.at(s - len / 2, this.p);
@@ -282,7 +288,7 @@ export class Traffic {
       const to = t.to!;
       // busier streets draw more traffic; buses keep to them
       const main = Math.pow(to.speed / 11, c.type.kind === 'bus' ? 8 : 2);
-      return k * main * (to.cars.length * 7 > to.len ? 0.25 : 1);
+      return k * main * (turnBus(t) ? 6 : 1) * (to.cars.length * 7 > to.len ? 0.25 : 1);
     };
     for (const t of lane.outs) sum += w(t);
     if (sum > 0) {
@@ -291,7 +297,7 @@ export class Traffic {
     }
     // nothing suits it: any way that goes on
     let best: Track | null = null;
-    for (const t of lane.outs) if (t !== not && t.to!.alive && (!best || t.rmin * t.to!.width > best.rmin * best.to!.width)) best = t;
+    for (const t of lane.outs) if (t !== not && t.to!.alive && (c.type.kind === 'bus' || !turnBus(t)) && (!best || t.rmin * t.to!.width > best.rmin * best.to!.width)) best = t;
     return best;
   }
 
@@ -411,7 +417,7 @@ export class Traffic {
       if (light === 'red') return 1;
       if (light === 'yellow' && this.canStop(c, d, 2.6)) return 1;
     }
-    if (control === 'stop' && k === 0 && !inside) {
+    if (from.sign === 'stop' && k === 0 && !inside) {
       if (c.arrived < 0 || this.time - c.arrived < 0.9) return 1;
       // first come, first served among the ones standing at the junction with crossing ways
       for (const l of j!.lanes) {
@@ -421,6 +427,8 @@ export class Traffic {
         if (crosses(u, h.route[0])) return 2;
       }
     }
+    // never behind a left turn still waiting on it: that one may be waiting for somebody who would then wait for us
+    for (const h of u.cars as Car[]) if (h !== c && h.creeping) return 2;
     // vehicles already let in: go only when they will be out of the way on arrival
     const reach = Math.max(c.v, 3.2);
     for (const x of u.conflicts) {
@@ -435,40 +443,29 @@ export class Traffic {
         if (h !== c && h.creeping && !c.creeping && h.front === x.other && this.o.signals.lane(x.other.from!.id, this.time) !== 'green') return 2;
       }
     }
-    // vehicles on their way with priority
-    if (control !== 'stop') {
-      const impatient = c.waited > 20 ? 0.5 : 1;
-      for (const x of u.conflicts) {
-        const w = x.other;
-        if (w.from === from || !w.from) continue;
-        if (control === 'signal') {
-          if (w.rank <= u.rank) continue;
-          if (this.o.signals.lane(w.from.id, this.time) === 'red') continue;
-        } else {
-          const mine = this.priority(u), theirs = this.priority(w);
-          if (theirs <= mine) continue;
-        }
-        const clear = (Math.max(0, d) + x.a1 + c.type.length) / Math.max(3.4, (c.v + 5.5) / 2) + (c.v < 1 ? 1 : 0);
-        const L = w.from;
-        let seen = 0;
-        for (let i = 0; i < L.cars.length && seen < 3; i++) {
-          const h = L.cars[i] as Car;
-          if (h.front !== L) continue;
-          if (h.route[0] !== w) { if (!h.granted && h.v < 1 && L.len - h.s < 40) break; continue; } // the queue behind it is going nowhere
-          seen++;
-          if (h.granted) continue; // counted among the holders
-          if (h.noRoom && h.v < 1) continue;
-          const dist = L.len - h.s;
-          if (control === 'signal' && this.o.signals.lane(L.id, this.time) === 'yellow' && this.canStop(h, dist, 2.6)) continue;
-          const eta = (dist + x.b0) / Math.max(h.v, 4);
-          if (eta < (clear + 0.6) * impatient) return 2;
-        }
+    // vehicles on their way that go first
+    const impatient = c.waited > 20 ? 0.5 : 1;
+    for (const x of u.conflicts) {
+      const w = x.other, L = w.from!;
+      if (!x.yields || (L.sign === 'stop' && from.sign === 'stop')) continue;
+      if (control === 'signal' && this.o.signals.lane(L.id, this.time) === 'red') continue;
+      const clear = (Math.max(0, d) + x.a1 + c.type.length) / Math.max(3.4, (c.v + 5.5) / 2) + (c.v < 1 ? 1 : 0);
+      let seen = 0;
+      for (let i = 0; i < L.cars.length && seen < 3; i++) {
+        const h = L.cars[i] as Car;
+        if (h.front !== L) continue;
+        if (h.route[0] !== w) { if (!h.granted && h.v < 1 && L.len - h.s < 40) break; continue; } // the queue behind it is going nowhere
+        seen++;
+        if (h.granted) continue; // counted among the holders
+        if (h.noRoom && h.v < 1) continue;
+        const dist = L.len - h.s;
+        if (control === 'signal' && this.o.signals.lane(L.id, this.time) === 'yellow' && this.canStop(h, dist, 2.6)) continue;
+        const eta = (dist + x.b0) / Math.max(h.v, 4);
+        if (eta < (clear + 0.6) * impatient) return 2;
       }
     }
     return 0;
   }
-
-  private priority(u: Track) { return Math.round(u.from!.speed) * 10 + Math.min(4, u.from!.width) + u.rank * 2 + (u.from!.id % 97) * 0.001; }
 
   /** ask for the next ungranted turn; true when it (and what must be taken with it) is granted */
   private request(c: Car, d: number): boolean {
@@ -596,7 +593,7 @@ export class Traffic {
     const need = 15 + c.v * 0.9;
     if (c.leaderGap + (l.v / Math.max(c.v, 1)) * need < need) return;
     for (const to of [lane.left, lane.right]) {
-      if (!to || to.width < c.type.width + 0.35) continue;
+      if (!to || to.bus || to.width < c.type.width + 0.35) continue;
       const s2 = s * (to.len / lane.len);
       let ok = true, k = 0, ahead = Infinity;
       for (let i = 0; i < to.cars.length; i++) {
@@ -665,14 +662,14 @@ export class Traffic {
         const near = 8 + c.v * 1.2 + (c.v * c.v) / (2 * 1.5);
         const first = !this.ungrantedAhead(c, t);
         if (!c.granted && toEnd < near && first && !c.stopLane) {
-          if (this.net.junctions.get(turn.junction)?.control === 'stop' && c.arrived < 0 && c.v < 0.6 && toEnd < 3.5) c.arrived = this.time;
+          if (t.sign === 'stop' && c.arrived < 0 && c.v < 0.6 && toEnd < 3.5) c.arrived = this.time;
           if (!this.request(c, toEnd)) {
             if (toEnd < 14 && c.v < 1) c.waited += THINK;
             // a left turn on green moves up into the junction (one at a time)
             if (c.blocker === 2 && !c.noRoom && turn.creep > 2.5 && c.type.length < 8 && toEnd < 9 && !turn.cars.length && !turn.holders.length &&
               this.net.junctions.get(turn.junction)?.control === 'signal' && this.o.signals.lane(t.id, this.time) === 'green' && this.room(turn.to!, c) > c.type.length + ROOM && this.standFree(turn, c)) c.creeping = true;
             else c.creeping = false;
-            if (c.waited > 22 && c.waited % 8 < THINK && c.noRoom && t.outs.length > 1) this.reroute(c, t);
+            if (c.waited > 14 && c.waited % 5 < THINK && c.noRoom && t.outs.length > 1) this.reroute(c, t);
           }
         }
         if (!c.granted) wall = Math.min(wall, c.creeping ? toEnd + turn.creep - 0.2 : line);
@@ -744,8 +741,9 @@ export class Traffic {
 
   private reroute(c: Car, t: Track) {
     const old = c.route[0];
-    const u = this.choose(c, t, old);
-    if (!u || !this.fits(c.type, u)) return;
+    let u: Track | null = null, n = 0;
+    for (const o of t.outs) if (o !== old && o.rank && this.fits(c.type, o) && this.room(o.to!, c) > Math.min(o.to!.len, c.type.length + ROOM + 6) - 0.6 && this.rand() * ++n < 1) u = o;
+    if (!u) return;
     c.route.length = 0;
     c.route.push(u);
     this.plan(c);
@@ -787,7 +785,10 @@ export class Traffic {
     this.arrivals(dt);
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i];
-      if ((c.phase + this.tick) % groups === 0) this.think(c);
+      if ((c.phase + this.tick) % groups !== 0) continue;
+      // deep in a standing queue there is nothing to decide three times out of four
+      if (c.still > 1 && c.leader && c.leaderGap < 4 && c.leader.still > 0.6 && !c.stopLane && c.blocker !== 3 && (this.tick / groups + c.id & 3) !== 0) continue;
+      this.think(c);
     }
     for (let i = cars.length - 1; i >= 0; i--) {
       const c = cars[i];
@@ -799,14 +800,18 @@ export class Traffic {
   private arrivals(dt: number) {
     this.spawnWait -= dt;
     if (this.spawnWait > 0) return;
-    this.spawnWait = 0.35 + this.rand() * 0.5;
+    this.spawnWait = (0.4 + this.rand() * 0.6) * Math.min(1, 90 / Math.max(this.target, 1));
     const n = this.cars.length;
-    if (n < this.target) {
+    // streets that are full already take nobody in: the queues are left to clear
+    let stuck = 0;
+    for (const c of this.cars) if (c.still > 25) stuck++;
+    this.queued += (stuck / Math.max(n, 20) - this.queued) * 0.1;
+    if (n < this.target && this.queued < 0.12) {
       if (!this.spawnAtEdge() || (n < this.target * 0.9 && this.o.visible)) this.spawnInside(false);
     } else if (n > this.target * 1.08 + 2 && this.o.visible) {
       // too many (night falls, a lower preset): the unseen ones go
       const i = Math.floor(this.rand() * n);
-      if (this.unseen(cars_(this, i))) { this.remove(i); this.counts.dropped++; }
+      if (this.unseen(this.cars[i])) { this.remove(i); this.counts.dropped++; }
     }
     if (this.o.visible) {
       const i = Math.floor(this.rand() * this.cars.length), c = this.cars[i];
@@ -913,7 +918,7 @@ export class Traffic {
   junctionOf(t: Track): Junction | undefined { return this.net.junctions.get(t.junction); }
 }
 
-const cars_ = (t: Traffic, i: number) => t.cars[i];
+const turnBus = (t: Track) => t.bus || t.to!.bus;
 
 function headOf(l: Track): Car | null {
   for (const c of l.cars as Car[]) if (c.front === l && !c.granted) return c;

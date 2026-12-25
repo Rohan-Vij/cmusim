@@ -15,7 +15,7 @@ const CLEAR = 2.75;
 /** sideways acceleration drivers accept in a curve (m/s²) and the braking they plan with */
 const A_LAT = 2.1, B_PLAN = 1.7;
 
-export interface Conflict { other: Track; /** this track's stretch where the two overlap */ a0: number; a1: number; /** the other's */ b0: number; b1: number }
+export interface Conflict { other: Track; /** this track's stretch where the two overlap */ a0: number; a1: number; /** the other's */ b0: number; b1: number; /** this track gives way to the other */ yields: boolean }
 
 export class Track {
   readonly x: Float32Array;
@@ -41,6 +41,10 @@ export class Track {
   speed = 11;
   junction = -1;
   stops: readonly number[] = [];
+  /** buses only */
+  bus = false;
+  /** a stop or give-way sign at its end */
+  sign: 'stop' | 'yield' | null = null;
   edgeIn = false;
   edgeOut = false;
   left: Track | null = null;
@@ -157,7 +161,7 @@ function overlap(a: Track, b: Track, d: number): Conflict | null {
       if (j < b0) b0 = j; if (j > b1) b1 = j;
     }
   }
-  return a1 < 0 ? null : { other: b, a0: a0 * a.ds, a1: a1 * a.ds, b0: b0 * b.ds, b1: b1 * b.ds };
+  return a1 < 0 ? null : { other: b, a0: a0 * a.ds, a1: a1 * a.ds, b0: b0 * b.ds, b1: b1 * b.ds, yields: false };
 }
 
 export interface Junction { id: number; control: 'signal' | 'stop' | 'yield' | 'none'; lanes: Track[]; turns: Track[]; x: number; y: number }
@@ -170,7 +174,7 @@ export function buildNetwork(nav: NavData): Network {
   for (const l of nav.lanes) {
     const t = new Track(tracks.length, l.id, true, l.path, l.speed);
     t.width = l.width; t.junction = l.junction; t.stops = [...(l.stops ?? [])].sort((p, q) => p - q);
-    t.edgeIn = l.edgeIn; t.edgeOut = l.edgeOut;
+    t.edgeIn = l.edgeIn; t.edgeOut = l.edgeOut; t.bus = l.bus ?? false;
     tracks.push(t); lanes.push(t); laneById.set(l.id, t);
   }
   const junctions = new Map<number, Junction>();
@@ -179,13 +183,17 @@ export function buildNetwork(nav: NavData): Network {
     const from = laneById.get(u.from), to = laneById.get(u.to);
     if (!from || !to || u.path.length < 2) continue;
     const t = new Track(tracks.length, u.id, false, u.path, Math.min(from.speed, to.speed));
-    t.from = from; t.to = to; t.kind = u.kind; t.junction = u.junction; t.width = Math.min(from.width, to.width);
+    t.from = from; t.to = to; t.kind = u.kind; t.bus = u.bus ?? false; t.junction = u.junction; t.width = Math.min(from.width, to.width);
     t.rank = u.kind === 'straight' ? 3 : u.kind === 'right' ? 2 : u.kind === 'left' ? 1 : 0;
     from.outs.push(t); to.ins.push(t);
     tracks.push(t); turns.push(t); turnById.set(u.id, t);
     junctions.get(u.junction)?.turns.push(t);
   }
   for (const l of lanes) if (l.outs.length) junctions.get(l.outs[0].junction)?.lanes.push(l);
+  for (const j of nav.junctions) {
+    const lanesOf = junctions.get(j.id)!.lanes, listed = j.stop || j.yield;
+    for (const l of lanesOf) l.sign = j.stop?.includes(l.id) || (!listed && j.control === 'stop') ? 'stop' : j.yield?.includes(l.id) ? 'yield' : null;
+  }
 
   // crossing, merging and diverging turns (also between neighbouring junctions)
   const box = turns.map((t) => {
@@ -193,7 +201,12 @@ export function buildNetwork(nav: NavData): Network {
     for (let i = 0; i < t.n; i++) { x0 = Math.min(x0, t.x[i]); x1 = Math.max(x1, t.x[i]); y0 = Math.min(y0, t.y[i]); y1 = Math.max(y1, t.y[i]); }
     return [x0 - CLEAR, y0 - CLEAR, x1, y1];
   });
-  const listed = new Set<string>();
+  const listed = new Set<string>(), first = new Set<string>();
+  let ruled = false;
+  for (const u of nav.turns) for (const c of u.yieldTo ?? []) { first.add(`${u.id},${c}`); ruled = true; }
+  // without the data's own rules: straight on before right before left where the lights open both, the faster road elsewhere
+  const main = (t: Track) => Math.round(t.from!.speed) * 10 + t.rank * 2 + (t.from!.id % 97) * 0.001;
+  const yields = (a: Track, b: Track) => ruled ? first.has(`${a.id},${b.id}`) : junctions.get(a.junction)?.control === 'signal' ? b.rank > a.rank : main(b) > main(a);
   for (const u of nav.turns) for (const c of u.conflicts ?? []) { listed.add(`${u.id},${c}`); listed.add(`${c},${u.id}`); }
   for (let i = 0; i < turns.length; i++) {
     for (let j = i + 1; j < turns.length; j++) {
@@ -210,8 +223,9 @@ export function buildNetwork(nav: NavData): Network {
       const c = o ?? (listed.has(`${a.id},${b.id}`) ? overlap(a, b, CLEAR + 1.2) : null);
       if (!c) continue;
       if (a.to === b.to) { c.a1 = a.len; c.b1 = b.len; }
+      c.yields = yields(a, b);
       a.conflicts.push(c);
-      b.conflicts.push({ other: a, a0: c.b0, a1: c.b1, b0: c.a0, b1: c.a1 });
+      b.conflicts.push({ other: a, a0: c.b0, a1: c.b1, b0: c.a0, b1: c.a1, yields: yields(b, a) });
     }
   }
   for (const t of turns) {
@@ -242,8 +256,8 @@ export function buildNetwork(nav: NavData): Network {
     if (e.kind !== 'crosswalk') return;
     const A = e.path[0] ?? nav.nodes[e.a], B = e.path[e.path.length - 1] ?? nav.nodes[e.b];
     const over: (Track | undefined)[] = [];
-    // `lanes` holds "lanes and turns a crosswalk crosses": the geometry says which
-    for (const id of e.lanes ?? []) over.push(laneById.get(id), turnById.get(id));
+    for (const id of e.lanes ?? []) over.push(laneById.get(id));
+    for (const id of e.turns ?? []) over.push(turnById.get(id));
     for (const u of nav.turns) if (u.crosswalks?.includes(edge)) over.push(turnById.get(u.id));
     for (const t of new Set(over)) {
       if (!t) continue;
@@ -264,7 +278,7 @@ export function buildNetwork(nav: NavData): Network {
     changed = false;
     for (const l of lanes) {
       if (!l.alive || l.edgeOut) continue;
-      if (!l.outs.some((t) => t.to!.alive)) { l.alive = false; changed = true; }
+      if (!l.outs.some((t) => t.to!.alive && (l.bus || !(t.bus || t.to!.bus)))) { l.alive = false; changed = true; }
     }
   }
   return { tracks, lanes, turns, junctions, laneById, entries: lanes.filter((l) => l.edgeIn && l.alive), laneLength: lanes.reduce((n, l) => n + (l.alive ? l.len : 0), 0) };
