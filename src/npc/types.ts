@@ -54,11 +54,20 @@ export interface PeopleState {
   readonly look: Uint32Array;
   /** a stable id; changes when the slot is reused */
   readonly uid: Uint32Array;
+  // ---- optional extras (a renderer may ignore them) ----
+  /** head turn relative to the body (radians, positive to the right), smoothed: glances at the player, at a friend */
+  readonly gaze?: Float32Array;
+  /** height of the seat over the feet (m) while sitting on something (x, y, z is then the point under the seat); else 0 */
+  readonly seat?: Float32Array;
+  /** flying discs and balls of the people playing catch */
+  readonly things?: ThingState;
 }
+/** loose things people throw: live ones are 0 .. count - 1, three.js world positions of their centres */
+export interface ThingState { count: number; readonly x: Float32Array; readonly y: Float32Array; readonly z: Float32Array; /** 0 frisbee, 1 ball */ readonly kind: Uint8Array; /** 1 while in the air, 0 in a hand */ readonly flying: Uint8Array }
 export const ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'sitLaptop', 'sitGround', 'lie', 'eat', 'wave', 'photo', 'throw', 'catch', 'umbrella', 'dogwalk'];
 
 /** something people avoid and cars brake for */
-export interface Body { x: number; y: number; vx: number; vy: number; radius: number }
+export interface Body { x: number; y: number; vx: number; vy: number; radius: number; /** height of the feet / wheels (three.js y); absent = on the ground */ z?: number }
 
 /** given to every NPC part by src/npc/index.ts */
 export interface NpcContext {
@@ -75,6 +84,10 @@ export interface NpcContext {
   peopleNear(x: number, y: number, r: number, out: Body[]): number;
   /** seconds, the shared wall clock (Date.now() / 1000) */
   time(): number;
+  /** people density 0..2 (quality, ?npc=); absent = 1 */
+  density?(): number;
+  /** footprints, trunks and furniture people must not walk through (the loaded buildings.json / trees.json / landscape.json) */
+  obstacles?: import('./people/mask').ObstacleSource;
 }
 export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void }
 export type MakePart = (ctx: NpcContext) => Promise<NpcPart>;
