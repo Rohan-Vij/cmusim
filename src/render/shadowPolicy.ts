@@ -62,9 +62,12 @@ export class Caster {
   r = 0;
   known = 0;
   private readonly at = new Float64Array(5).fill(NaN);
+  /** refilled in place with instances from elsewhere: its last bounds say nothing */
+  readonly loose: boolean;
 
   constructor(readonly o: THREE.Mesh, readonly minor: boolean, readonly own: boolean) {
     this.near = o.userData.shadowCascade === 'near';
+    this.loose = (o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.InstancedMesh).instanceMatrix.usage === THREE.DynamicDrawUsage;
   }
 
   /** bring x, y, z, r up to `state`; false when the caster has no usable bounds */

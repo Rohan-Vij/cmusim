@@ -507,7 +507,7 @@ export class ShadowCascades {
     for (let k = 0; k < statics.length; k++) {
       const s = statics[k];
       // outside by the bounds known so far: not looked at further (watch() does, a few per frame)
-      if (s.known && !this.inside(t, s)) { seen[k] = -1; continue; }
+      if (s.known && !s.loose && !this.inside(t, s)) { seen[k] = -1; continue; }
       const state = (seen[k] = this.policy.state(s));
       if (!state || (t.level && (s.near || s.minor)) || !this.policy.casts(s, state, i, wx, wy, wz, SLACK * r)) continue;
       if (s.own) { if (s.o.intersectsFrustum(frustum)) list.push(s.o); continue; }
