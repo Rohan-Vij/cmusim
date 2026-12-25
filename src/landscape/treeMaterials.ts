@@ -45,7 +45,9 @@ attribute vec4 aSeg;
 uniform float uBarePx; uniform vec2 uTwigFar;
 `;
 // before anything else in main(): the prism corner (wP, unit tree space) and its normal (wN, for three's instancing)
-const woodFetch = (depth: boolean) => /* glsl */ `
+// ribbon: the segment as one flat strip (aSeg.z = -1 / 1) turned to the viewer, or in the shadow pass to the sun, where it has
+// exactly the prism's silhouette (for scaled trunks and limbs: turned in tree space)
+const woodFetch = (depth: boolean, ribbon: boolean) => /* glsl */ `
 ivec2 wT = ivec2(int(aSeg.x) * 3, int(aTree.y));
 vec4 wA = texelFetch(uPull, wT, 0), wB = texelFetch(uPull, wT + ivec2(1, 0), 0), wC = texelFetch(uPull, wT + ivec2(2, 0), 0);
 mat3 wM = mat3(instanceMatrix);
@@ -53,9 +55,16 @@ bool wFine = wC.x > 0.5;
 vec3 wD = wB.xyz - wA.xyz;
 if (wFine) wD = wM * wD;
 wD /= max(length(wD), 1e-6);
+${ribbon ? /* glsl */ `
+vec3 wL = ${depth ? 'vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])' : 'cameraPosition - (modelMatrix * instanceMatrix * vec4(mix(wA.xyz, wB.xyz, 0.5), 1.0)).xyz'};
+if (!wFine) wL = (transpose(wM) * wL) / vec3(dot(wM[0], wM[0]), dot(wM[1], wM[1]), dot(wM[2], wM[2]));
+vec3 wU = cross(wD, wL);
+wU /= max(length(wU), 1e-5);
+vec3 wO = wU * aSeg.z;
+vec3 wP = mix(wA.xyz, wB.xyz, aSeg.y), wN = cross(wU, wD);` : /* glsl */ `
 vec3 wU = normalize(cross(wD, abs(wD.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
 vec3 wO = wU * aSeg.z + cross(wD, wU) * aSeg.w;
-vec3 wP = mix(wA.xyz, wB.xyz, aSeg.y), wN = wO;
+vec3 wP = mix(wA.xyz, wB.xyz, aSeg.y), wN = wO;`}
 float wR = mix(wA.w, wB.w, aSeg.y);
 if (wFine) {
   vec3 wS = vec3(dot(wM[0], wM[0]), dot(wM[1], wM[1]), dot(wM[2], wM[2]));
@@ -67,28 +76,29 @@ ${depth ? '' : /* glsl */ `
   bR *= smoothstep(0.15, 0.55, bPx) * max(bPx, 0.45) / max(bPx, 1e-4);
   if (wC.x > 1.5) bR *= 1.0 - smoothstep(uTwigFar.x, uTwigFar.y, wDist);
   vec3 wOut = normalize(vec3(wP.x, (wP.y - 0.64) * 0.6, wP.z) + 1e-4) + vec3(0.0, 0.45, 0.0);
-  wN = transpose(wM) * normalize(mix(wO, normalize(wM * (wOut / sqrt(wS))), wC.x > 1.5 ? 0.6 : 0.35));
+  wN = transpose(wM) * normalize(mix(wN, normalize(wM * (wOut / sqrt(wS))), wC.x > 1.5 ? 0.6 : 0.35));
 `}
   wP += (transpose(wM) * wO) * bR / wS;
 } else wP += wO * wR;
 `;
 
-export function woodMaterial(tex: THREE.Texture): THREE.MeshStandardMaterial {
+export function woodMaterial(tex: THREE.Texture, ribbon = false): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   mat.name = 'cm-tree-wood';
   mat.userData.uniforms = { uPull: { value: tex }, uBarePx: treeUniforms.uBarePx, uTwigFar: treeUniforms.uTwigFar };
   mat.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${WOOD_DECL}`)
-      .replace('#include <uv_vertex>', `${woodFetch(false)}\n#include <uv_vertex>`)
+      .replace('#include <uv_vertex>', `${woodFetch(false, ribbon)}\n#include <uv_vertex>`)
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(vec3(1.0), vec3(1.9, 1.95, 2.15), mix(wC.y, wC.z, aSeg.y));')
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = wN;')
       .replace('#include <begin_vertex>', 'vec3 transformed = wP;');
   };
-  mat.customProgramCacheKey = () => 'cmusim-tree-wood';
+  mat.customProgramCacheKey = () => `cmusim-tree-wood${ribbon ? '-ribbon' : ''}`;
   return finalizeMaterial(mat, 'trunk');
 }
 
+/** casters are sun-facing ribbons (treeField.ts ribbonGeometry) */
 export function woodDepthMaterial(tex: THREE.Texture): THREE.MeshDepthMaterial {
   const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   mat.name = 'cm-tree-wood-depth';
@@ -96,7 +106,7 @@ export function woodDepthMaterial(tex: THREE.Texture): THREE.MeshDepthMaterial {
     s.uniforms.uPull = { value: tex };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${WOOD_DECL}`)
-      .replace('#include <uv_vertex>', `${woodFetch(true)}\n#include <uv_vertex>`)
+      .replace('#include <uv_vertex>', `${woodFetch(true, true)}\n#include <uv_vertex>`)
       .replace('#include <begin_vertex>', 'vec3 transformed = wP;');
   };
   mat.customProgramCacheKey = () => 'cmusim-tree-wood-depth';

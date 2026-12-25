@@ -52,11 +52,15 @@ export const FULL_LEAF = 0.95;
 /** segment slots of a tree: trunk, then limbs, then finer branches */
 const LIMBS = 14;
 const FINE = 66;
-/** corners of the prisms: trunk / limb / finer branch / tertiary twig, and the casters' */
-const SIDES = { trunk: 8, limb: 5, fine: 4, twig: 3, castTrunk: 5, castLimb: 3 };
+/** corners of the prisms: trunk / limb / finer branch / tertiary twig */
+const SIDES = { trunk: 8, limb: 5, fine: 4, twig: 3 };
+/** finer branches further than this (m) are flat strips turned to the camera (a few pixels wide by then) */
+const RIBBON_FROM = 40;
 
 interface Cell { box: THREE.Box3; trees: Int32Array; d: number }
 interface Part {
+  /** nearer trees (m) are another part's */
+  from: number;
   im: THREE.InstancedMesh;
   /** per tree: 1 = this part draws it */
   has: Uint8Array;
@@ -103,6 +107,22 @@ function prismGeometry(from: number, to: number, sides: (slot: number) => number
   const p = new Float32Array((seg.length / 4) * 3);
   for (let i = 0; i < seg.length / 4; i++) p.set([seg[i * 4 + 2], seg[i * 4 + 1], seg[i * 4 + 3]], i * 3);
   g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  g.setIndex(idx);
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.5, 0), 1.25);
+  return withNormal(g);
+}
+
+/** the segments as flat strips, 2 triangles each (src/landscape/treeMaterials.ts turns them) */
+function ribbonGeometry(from: number, to: number) {
+  const seg: number[] = [], idx: number[] = [], pos: number[] = [];
+  for (let s = from; s < to; s++) {
+    const a = seg.length / 4;
+    for (let k = 0; k < 2; k++) for (const c of [-1, 1]) { seg.push(s, k, c, 0); pos.push(c, k, 0); }
+    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('aSeg', new THREE.Float32BufferAttribute(seg, 4));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.5, 0), 1.25);
   return withNormal(g);
@@ -304,7 +324,7 @@ export class TreeField extends THREE.LOD {
     im.receiveShadow = true;
     im.matrixAutoUpdate = false;
     im.onBeforeRender = pixelScale;
-    const part: Part = { im, has, range, matrix, colour, extra, extraAttr, n: 0, ids: new Int32Array(count), mode };
+    const part: Part = { im, has, range, matrix, colour, extra, extraAttr, n: 0, ids: new Int32Array(count), mode, from: 0 };
     if (pick) {
       // tree id and rendered species per packed instance (feedback picking, on demand)
       Object.defineProperties(im.userData, {
@@ -391,15 +411,16 @@ export class TreeField extends THREE.LOD {
     const thinned = (it: TreeItem) => inner.isBare(it) || (it.leaf < FULL_LEAF && !inner.arch(it.arch).conifer);
     const wx = (it: TreeItem) => ({ c: it.bark, x: [1, rows.get(woodRow(it))!] });
     this.addPart('wood:limbs', limbGeo, wmat, 'aTree', 2, 'full', d3, wx, false);
-    this.addPart('wood:fine', fineGeo, wmat, 'aTree', 2, 'full', d3, (it) => (thinned(it) ? wx(it) : null), false);
+    this.addPart('wood:fine', fineGeo, wmat, 'aTree', 2, 'full', () => RIBBON_FROM - MOVE, (it) => (thinned(it) ? wx(it) : null), false);
+    const strips = this.addPart('wood:fine:far', ribbonGeometry(LIMBS + 1, LIMBS + 1 + FINE), woodMaterial(woodTex, true), 'aTree', 2, 'full', d3, (it) => (thinned(it) ? wx(it) : null), false);
+    if (strips) strips.from = RIBBON_FROM;
     this.addPart('wood:inner', fineGeo, wmat, 'aTree', 2, 'full', () => this.q.inner, (it) => (!thinned(it) && !inner.arch(it.arch).conifer ? wx(it) : null), false);
     const wdepth = woodDepthMaterial(woodTex);
-    const cs = (s: number) => (s === 0 ? SIDES.castTrunk : SIDES.castLimb);
-    cast.push({ mesh: prismGeometry(0, LIMBS + 1, cs), depth: wdepth, pick: (it) => (thinned(it) ? rows.get(woodRow(it))! : -1), near: false, tag: 'limbs' });
+    cast.push({ mesh: ribbonGeometry(0, LIMBS + 1), depth: wdepth, pick: (it) => (thinned(it) ? rows.get(woodRow(it))! : -1), near: false, tag: 'limbs' });
     // under full leaf only the trunk shows a shadow of its own
-    cast.push({ mesh: prismGeometry(0, 1, cs), depth: wdepth, pick: (it) => (thinned(it) ? -1 : rows.get(woodRow(it))!), near: false, tag: 'trunk' });
+    cast.push({ mesh: ribbonGeometry(0, 1), depth: wdepth, pick: (it) => (thinned(it) ? -1 : rows.get(woodRow(it))!), near: false, tag: 'trunk' });
     if (twigLists.length) {
-      cast.push({ mesh: prismGeometry(LIMBS + 1, LIMBS + 1 + FINE, cs), depth: wdepth, pick: (it) => (inner.isBare(it) ? rows.get(woodRow(it))! : -1), near: true, tag: 'fine' });
+      cast.push({ mesh: ribbonGeometry(LIMBS + 1, LIMBS + 1 + FINE), depth: wdepth, pick: (it) => (inner.isBare(it) ? rows.get(woodRow(it))! : -1), near: true, tag: 'fine' });
       const tw = Math.max(...twigLists.map((l) => l.length / SEG)) * 3, data = new Float32Array(tw * twigLists.length * 4);
       twigLists.forEach((l, r) => data.set(l, r * tw * 4));
       const twigMat = woodMaterial(float4(data, tw, twigLists.length));
@@ -429,7 +450,7 @@ export class TreeField extends THREE.LOD {
     // ---- shadow casters: one mesh per kind and cascade tile, packed on demand (tile())
     // never drawn (only the sun sees layer 3), and not the depth material itself: the shadow pass derives that one's side
     // from this one's, so sharing the object would flip it every pass
-    const standIn = new THREE.MeshDepthMaterial();
+    const standIn = new THREE.MeshDepthMaterial(), flat = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
     for (const c of cast) {
       const row = Int16Array.from(this.items, c.pick);
       const total = row.reduce((n, r) => n + (r >= 0 ? 1 : 0), 0);
@@ -438,7 +459,7 @@ export class TreeField extends THREE.LOD {
         const g = share(c.mesh);
         const tree = new THREE.InstancedBufferAttribute(new Float32Array(total * 2), 2).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
         g.setAttribute('aTree', tree);
-        const im = new THREE.InstancedMesh(g, standIn, total);
+        const im = new THREE.InstancedMesh(g, c.depth === wdepth ? flat : standIn, total);
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.count = 1; // for the warm-up, which draws every caster unculled
         im.name = `trees:cast:${c.tag}:${slot}`;
@@ -636,7 +657,7 @@ export class TreeField extends THREE.LOD {
         if (!seen) continue;
         for (let k = 0; k < parts.length; k++) {
           const p = parts[k];
-          if (p.mode === mode && p.has[i] === 1 && d < p.range() + MOVE) p.ids[p.n++] = i;
+          if (p.mode === mode && p.has[i] === 1 && d < p.range() + MOVE && d >= p.from) p.ids[p.n++] = i;
         }
       }
     }
