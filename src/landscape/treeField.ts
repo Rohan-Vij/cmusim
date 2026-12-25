@@ -388,12 +388,15 @@ export class TreeField extends THREE.LOD {
     }
 
     // ---- shadow casters: static, per block
+    // never drawn (only the sun sees layer 3), and not the depth material itself: the shadow pass derives that one's side
+    // from this one's, so sharing the object would flip it every pass
+    const standIn = new THREE.MeshDepthMaterial();
     for (const c of cast) {
       const blocks = this.blocks(CAST_BLOCK, (it) => c.pick(it) >= 0);
       for (const [key, ids] of blocks) {
         const g = share(c.mesh);
         g.setAttribute('aTree', new THREE.InstancedBufferAttribute(Float32Array.from(ids.flatMap((i) => [this.items[i].leaf, c.pick(this.items[i])])), 2));
-        const im = new THREE.InstancedMesh(g, c.depth, ids.length); // its material never draws: only the sun sees layer 3
+        const im = new THREE.InstancedMesh(g, standIn, ids.length);
         ids.forEach((i, k) => im.setMatrixAt(k, this.items[i].m));
         im.boundingSphere = this.boundsOf(ids);
         im.name = `trees:cast:${c.tag}:${key}`;
