@@ -81,6 +81,8 @@ const WARM_LAYER = 29;
 const DEG = Math.PI / 180;
 /** the SunLight's cascade count and the mask of all of them (src/render/shadowCascades.ts) */
 const CASCADES = 2;
+/** programs compiling at once behind the running game: the driver's compiler threads take cores from the frame loop */
+const BACKGROUND = 2;
 const ALL_CASCADES = 3;
 
 /**
@@ -868,12 +870,12 @@ export class RenderPipeline {
   // ---------------------------------------------------------------- shader warm-up
 
   /**
-   * Start compiling what `root` draws in the scene pass, without waiting: the loader calls it as soon as an object is
+   * Start compiling what `roots` draw in the scene pass, without waiting: the loader calls it as soon as an object is
    * in the scene, so the driver works while the rest is built. (Lights, fog and environment are fixed by then.)
    */
-  precompile(root: THREE.Object3D) {
+  precompile(...roots: THREE.Object3D[]) {
     const list: THREE.Object3D[] = [];
-    root.traverse((o) => { if (this.wants(o)) list.push(o); });
+    for (const root of roots) root.traverse((o) => { if (this.wants(o)) list.push(o); });
     this.issue(list);
   }
 
@@ -913,10 +915,10 @@ export class RenderPipeline {
   }
 
   /** compile into the target the scene pass draws to (HDR: no tone mapping, linear output) */
-  private issue(list: Iterable<THREE.Object3D>) {
+  private issue(list: Iterable<THREE.Object3D>, again = false) {
     const r = this.renderer, prev = r.getRenderTarget();
     r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
-    try { this.gate.issue(list); } finally { r.setRenderTarget(prev); }
+    try { this.gate.issue(list, again); } finally { r.setRenderTarget(prev); }
   }
 
   /** What the camera's position shows in every direction (by material), without drawing it. */
@@ -936,33 +938,26 @@ export class RenderPipeline {
           cam.updateMatrixWorld(true);
           r.render(this.scene, cam);
         }
-      });
+      }).view;
     } finally {
       r.setRenderTarget(prev);
       sm.needsUpdate = pending;
     }
   }
 
-  /** Start the post passes' programs (drawn as full-screen quads, each its own scene). */
+  /** Start the post passes' programs: the full-screen draws of one dry frame (each pass has set its defines by then). */
   private issuePost(): THREE.Material[] {
-    const r = this.renderer, c = this.chain, prev = r.getRenderTarget(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const issued: THREE.Material[] = [];
-    const g = new THREE.PlaneGeometry(2, 2), last = c.composer.passes[c.composer.passes.length - 1];
-    for (const pass of c.composer.passes) {
-      if (pass === c.scenePass || pass === c.output) continue; // (the output pass sets its defines when it first renders)
-      for (const v of Object.values(pass)) {
-        for (const m of Array.isArray(v) ? v : [v]) {
-          if (!(m as THREE.ShaderMaterial)?.isShaderMaterial) continue;
-          r.setRenderTarget(pass === last ? null : c.rt1);
-          r.compile(new THREE.Mesh(g, m as THREE.ShaderMaterial), cam);
-          issued.push(m as THREE.Material);
-        }
-      }
+    const r = this.renderer, prev = r.getRenderTarget(), sm = r.shadowMap, pending = sm.needsUpdate;
+    sm.needsUpdate = false;
+    const { passes } = this.gate.record(() => this.render());
+    sm.needsUpdate = pending;
+    for (const p of passes) {
+      r.setRenderTarget(p.target);
+      r.compile(new THREE.Mesh((p.object as THREE.Mesh).geometry, p.material), p.camera); // (a pass swaps its quad's material)
     }
     r.setRenderTarget(prev);
-    g.dispose();
     this.gate.track();
-    return issued;
+    return passes.map((p) => p.material);
   }
 
   /**
@@ -986,7 +981,8 @@ export class RenderPipeline {
     }
     const needs = this.viewNeeds();
     const first: THREE.Object3D[] = [];
-    for (const list of needs.values()) for (const o of list) if (this.wants(o)) first.push(o);
+    // (a material with a stand-in starts with the background ones, first: the ground alone keeps a core busy for seconds)
+    for (const [m, list] of needs) if (!this.gate.standInOf(m)) for (const o of list) if (this.wants(o)) first.push(o);
     this.issue(first);
     const wait = new Set<THREE.Material>(this.issuePost());
     for (const m of needs.keys()) wait.add(this.gate.standInOf(m) ?? m);
@@ -1021,13 +1017,13 @@ export class RenderPipeline {
     const end = performance.now() + 2, batch: THREE.Object3D[] = [];
     for (const o of this.gate.missing) if (this.wants(o)) batch.push(o); // on screen now: first
     this.gate.missing.clear();
-    while (this.compileQueue.length && this.gate.pending < 8 && performance.now() < end) {
+    while (this.compileQueue.length && this.gate.pending < BACKGROUND && performance.now() < end) {
       const o = this.compileQueue.pop()!;
       if (!this.wants(o)) continue;
       batch.push(o);
       if (batch.length >= 2) break;
     }
-    if (batch.length) this.issue(batch);
+    if (batch.length) this.issue(batch, true);
     if (!this.compileQueue.length) this.gate.hold = false;
     this.gate.poll(1, dt);
     if (this.compiling) return;

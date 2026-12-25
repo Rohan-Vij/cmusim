@@ -15,7 +15,12 @@ import { DEV_TOOLS } from '../app/buildMode';
 
 interface Program { isReady(): boolean; getUniforms(): unknown; program: WebGLProgram; name: string }
 type Direct = THREE.WebGLRenderer['renderBufferDirect'];
-export type Draw = { object: THREE.Object3D; material: THREE.Material };
+export interface Recorded {
+  /** the scene's draws by material */
+  view: Map<THREE.Material, THREE.Object3D[]>;
+  /** the full-screen draws, each with the target it goes to */
+  passes: { object: THREE.Object3D; camera: THREE.Camera; material: THREE.Material; target: THREE.WebGLRenderTarget | null }[];
+}
 
 /** seconds over which a stand-in fades out over the finished material */
 const FADE_S = 0.6;
@@ -27,7 +32,7 @@ export class CompileGate {
   private readonly finished: Program[] = [];
   private readonly known = new WeakSet<Program>();
   private direct: Direct | null = null;
-  private recording: Map<THREE.Material, THREE.Object3D[]> | null = null;
+  private recording: Recorded | null = null;
   private readonly stand = new Map<THREE.Material, { by: THREE.Material; fade: number }>();
   /** draws left out so far */
   skipped = 0;
@@ -46,9 +51,11 @@ export class CompileGate {
     this.direct = direct;
     this.renderer.renderBufferDirect = (camera, scene, geometry, material, object, group) => {
       if (this.recording) {
-        if (scene !== this.scene) return;
-        const l = this.recording.get(material);
-        if (l) l.push(object); else this.recording.set(material, [object]);
+        const { view, passes } = this.recording;
+        if (scene === this.scene) {
+          const l = view.get(material);
+          if (l) l.push(object); else view.set(material, [object]);
+        } else if (scene) passes.push({ object, camera, material, target: this.renderer.getRenderTarget() });
         return;
       }
       // the post passes (their own scenes) must draw; a wait there can't be avoided
@@ -86,9 +93,9 @@ export class CompileGate {
     return false;
   }
 
-  /** Everything `render` draws into the scene pass, by material, without drawing it (geometry is uploaded). */
-  record(render: () => void): Map<THREE.Material, THREE.Object3D[]> {
-    const out = new Map<THREE.Material, THREE.Object3D[]>(), was = this.direct !== null;
+  /** Everything `render` draws in the scene pass and in the post passes, without drawing it. */
+  record(render: () => void): Recorded {
+    const out: Recorded = { view: new Map(), passes: [] }, was = this.direct !== null;
     this.install();
     this.recording = out;
     try { render(); } finally {
@@ -98,12 +105,21 @@ export class CompileGate {
     return out;
   }
 
-  /** Start compiling the programs of `objects` for the bound render target. */
-  issue(objects: Iterable<THREE.Object3D>) {
+  /** the scene as compile() sees it: its own walk for the lights is most of a small batch's cost, so it gets a kept list */
+  private target: THREE.Scene | null = null;
+
+  /** Start compiling the programs of `objects` for the bound render target. `again`: the lights are those of the last call. */
+  issue(objects: Iterable<THREE.Object3D>, again = false) {
     const list = [...objects];
+    if (!list.length) return;
+    if (!again || !this.target) {
+      const lights: THREE.Object3D[] = [];
+      this.scene.traverseVisible((o) => { if ((o as THREE.Light).isLight) lights.push(o); });
+      this.target = Object.create(this.scene, { traverseVisible: { value: (f: (o: THREE.Object3D) => void) => lights.forEach(f) } }) as THREE.Scene;
+    }
     // compile() walks what it is given with traverse(): hand it exactly these, not their children
     const flat = { traverse: (f: (o: THREE.Object3D) => void) => list.forEach(f), traverseVisible: () => { /* no lights in it */ } } as unknown as THREE.Object3D;
-    if (list.length) this.renderer.compile(flat, this.camera, this.scene);
+    this.renderer.compile(flat, this.camera, this.target);
     this.track();
   }
 

@@ -7,9 +7,11 @@
 //
 //   --after   seconds watched after ready (real animation frames, the loading overlay hidden)
 //   --walk    …while flying slowly across campus (6 m/s … nothing else moves the camera)
+//   --eval    JS run in the page at ready, before the --after watch
 //   --warm    load twice in one browser and report the second (HTTP + shader disk caches warm)
 //   --profile CDP CPU profile of the main thread: self and inclusive time per function (use an unminified build:
 //             npx vite build --minify false --outDir <dir>)
+//   --profile-after  let the profile run on through --after (--dump file: the raw .cpuprofile)
 //   --programs  compile every program alone and list what each costs (--dump file: with the sources)
 //   --mem     JS heap, array buffers, textures / render targets / geometry bytes 5 s after ready
 import fs from 'node:fs';
@@ -48,7 +50,7 @@ const HOOK = () => {
   const label = (v, f) => (/gPattern/.test(f) ? 'GROUND' : /#define SHADER_NAME (\S.*)/.exec(v)?.[1] ?? '(unnamed)');
   const link = WebGL2RenderingContext.prototype.linkProgram;
   window.__links = [];
-  // when each program was issued and when the driver finished it (polled without blocking)
+  // when each program was issued and when the driver finished it (polled with the completion query only: anything else, gl.isProgram included, waits for the GPU process)
   const G = WebGL2RenderingContext.prototype, sources = new WeakMap(), shaders = new WeakMap(), setSource = G.shaderSource, attach = G.attachShader;
   G.shaderSource = function (s, t) { sources.set(s, t); return setSource.call(this, s, t); };
   G.attachShader = function (p, s) { (shaders.get(p) ?? shaders.set(p, []).get(p)).push(s); return attach.call(this, p, s); };
@@ -60,7 +62,7 @@ const HOOK = () => {
     window.__links.push(e.from); window.__timeline.push(e); open.add([this, p, e]);
     return link.call(this, p);
   };
-  setInterval(() => { for (const o of open) { const [gl, p, e] = o; if (!gl.isProgram(p)) { open.delete(o); continue; } if (gl.getProgramParameter(p, 0x91B1)) { e.to = performance.now(); open.delete(o); } } }, 40);
+  setInterval(() => { for (const o of open) { const [gl, p, e] = o; if (gl.getProgramParameter(p, 0x91B1)) { e.to = performance.now(); open.delete(o); } } }, 40);
   if (window.__serial) { // --programs: compile one at a time, timed
     const P = WebGL2RenderingContext.prototype, src = new WeakMap(), att = new WeakMap(), ss = P.shaderSource, at = P.attachShader, lk = P.linkProgram;
     window.__progs = [];
@@ -124,10 +126,13 @@ try {
     };
     let { page, cdp } = await open();
     if (has('warm')) { await page.waitForTimeout(4000); await page.close(); ({ page, cdp } = await open()); }
-    if (cdp) {
+    const report = async () => {
       const { profile } = await cdp.send('Profiler.stop');
+      if (opt('dump', null)) fs.writeFileSync(opt('dump'), JSON.stringify(profile));
       profileReport(profile, Number(opt('top', '45')), Number(opt('from', '0')), Number(opt('to', '1e9')));
-    }
+    };
+    if (cdp && !has('profile-after')) await report();
+    if (opt('eval', null)) await page.evaluate(opt('eval'));
     const r = await page.evaluate(async ([secs, walk]) => {
       const c = window.cmusim, t = performance.now();
       document.getElementById('overlay').hidden = true;
@@ -153,6 +158,7 @@ try {
       res.q = c.pipeline.quality;
       return res;
     }, [Number(opt('after', '15')), has('walk')]);
+    if (cdp && has('profile-after')) await report();
     console.log(`\n=== ${path.basename(path.resolve(dirs[di]))} | ${q}${q === 'auto' ? ` → ${r.q}` : ''} | run ${run + 1} | load ${(r.load / 1000).toFixed(2)} s | first frame ${r.firstFrame} ms | ${r.programs} programs | late links ${r.lateLinks}`);
     console.log('laps', JSON.stringify(r.laps));
     const done = r.timeline.filter((e) => e.to != null), at = (e) => `${e.name} ${(e.to - e.from).toFixed(0)} ms (${e.from.toFixed(0)}-${e.to.toFixed(0)})`;

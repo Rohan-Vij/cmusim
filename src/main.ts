@@ -185,7 +185,7 @@ async function main() {
   // draws until it is ready (src/render/compileGate.ts)
   const tile = terrain.mesh.getObjectByProperty('isMesh', true) as THREE.Mesh;
   if (getShadingDetail() > 0 && !pipeline.cinema) pipeline.standIn(tile, groundMaterial({ map: terrain.ground }));
-  pipeline.precompile(terrain.mesh);
+  else pipeline.precompile(terrain.mesh);
   load.lap('terrain');
   const s = data.streets;
   boot.log('streets', `**${fmt(s.roads.length)}** roads, ${fmt(s.markings.length)} markings, ${fmt(s.crosswalks.length)} crosswalks, ${fmt(s.curbs.length)} curbs`);
@@ -208,13 +208,14 @@ async function main() {
   await boot.flush();
 
   const models = await modelsPromise;
-  for (const m of models) { scene.add(m.root); pipeline.precompile(m.root); }
+  for (const m of models) scene.add(m.root);
+  pipeline.precompile(...models.map((m) => m.root));
   releasePack();
   load.lap('models');
   const modelIds = new Set(models.map((m) => m.building.id));
   // contact shadows: soft darkening where walls, furniture and trunks meet the ground, baked into the ground map
   // (procedural buildings by their footprints, heroes by their collision proxies)
-  const contactShadows = bakeContactShadows(terrain.ground, {
+  void bakeContactShadows(terrain.ground, {
     buildings: data.buildings.filter((b) => !modelIds.has(b.id)), heroes: models.map((m) => m.root),
     heights: data.heights, grid: data.meta.terrain, landscape: data.landscape, trees: data.trees,
   });
@@ -304,7 +305,6 @@ async function main() {
     }, 500);
   }
 
-  await contactShadows;
   await land.ready; // the low / medium tree chunk, so its meshes freeze and compile with the rest
   // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
   const modelRoots = models.map((m) => m.root);

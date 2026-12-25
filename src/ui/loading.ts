@@ -28,6 +28,7 @@ export class LoadingScreen {
     this.overlay.classList.add('booting');
     this.setPrompt('loading', false);
   }
+  private scroll = 0;
 
   /** Append `[ t.ttt] tag      text` — use **…** to highlight numbers. */
   log(tag: string, text: string): LogLine {
@@ -36,7 +37,8 @@ export class LoadingScreen {
     const head = `[${stamp}] ${tag.padEnd(8, ' ')} `;
     line.innerHTML = escape(head) + markup(text);
     this.pre.appendChild(line);
-    this.pre.scrollTop = this.pre.scrollHeight;
+    // once per frame: reading scrollHeight lays the whole log out, and the models add a line each
+    this.scroll ||= requestAnimationFrame(() => { this.scroll = 0; this.pre.scrollTop = this.pre.scrollHeight; });
     return { update: (t: string) => { line.innerHTML = escape(head) + markup(t); } };
   }
 
