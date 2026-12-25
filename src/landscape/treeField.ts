@@ -75,7 +75,7 @@ interface Part {
 
 /** cascade tiles the casters can serve in one frame (the sun has two) */
 const TILES = 3;
-interface Tile { frustum: THREE.Frustum; slot: number; version: number; n: number; ids: Int32Array; planes: Float64Array }
+interface Tile { frustum: THREE.Frustum; slot: number; version: number; used: number; n: number; ids: Int32Array; planes: Float64Array }
 
 const float4 = (data: Float32Array, w: number, h: number) => {
   const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
@@ -209,6 +209,7 @@ export class TreeField extends THREE.LOD {
   private readonly parts: Part[] = [];
   private readonly casters: THREE.InstancedMesh[] = [];
   private readonly tiles: Tile[] = [];
+  private asked = 0;
   private readonly far: THREE.InstancedMesh[] = [];
   private readonly baseMatrix: Float32Array;
   private readonly baseColour: Float32Array;
@@ -437,12 +438,14 @@ export class TreeField extends THREE.LOD {
         if (c.near) im.userData.shadowCascade = 'near';
         im.matrixAutoUpdate = false;
         im.raycast = () => {};
-        let packed = -1;
+        let packed = -1, from: Tile | null = null;
         im.intersectsFrustum = (f) => {
           const t = 'planes' in f ? this.tile(f) : null;
-          if (!t || t.slot !== slot) return false;
-          if (packed !== t.version) {
+          // a near-only caster is asked about one tile (render/shadowPolicy.ts), whichever slot that got
+          if (!t || (!c.near && t.slot !== slot)) return false;
+          if (packed !== t.version || from !== t) {
             packed = t.version;
+            from = t;
             let n = 0;
             const M = im.instanceMatrix.array, X = tree.array, B = this.baseMatrix;
             for (let k = 0; k < t.n; k++) {
@@ -466,13 +469,18 @@ export class TreeField extends THREE.LOD {
   }
 
   /** the trees inside a cascade tile's frustum (three keeps one Frustum object per tile), found again when it moves */
-  private tile(f: THREE.Frustum): Tile | null {
+  private tile(f: THREE.Frustum): Tile {
     let t = this.tiles.find((v) => v.frustum === f);
     if (!t) {
-      if (this.tiles.length >= TILES) return null;
-      t = { frustum: f, slot: this.tiles.length, version: 0, n: 0, ids: new Int32Array(this.items.length), planes: new Float64Array(24) };
-      this.tiles.push(t);
+      if (this.tiles.length < TILES) {
+        t = { frustum: f, slot: this.tiles.length, version: 0, used: 0, n: 0, ids: new Int32Array(this.items.length), planes: new Float64Array(24) };
+        this.tiles.push(t);
+      } else {
+        t = this.tiles.reduce((a, b) => (b.used < a.used ? b : a)); // a new shadow map: take the slot idle the longest
+        t.frustum = f;
+      }
     }
+    t.used = ++this.asked;
     let same = t.version > 0;
     for (let k = 0; k < 6; k++) {
       const p = f.planes[k], P = t.planes, o = k * 4;
