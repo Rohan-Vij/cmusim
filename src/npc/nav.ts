@@ -12,6 +12,21 @@ import { SPOT_KINDS } from './kinds';
  */
 const CELL = 16;
 
+/** npc_nav.json parsed line by line (the builder breaks it every ~24 KB; it is plain JSON all the same), awaiting `pause`
+ * between lines so that no frame waits for all of it. */
+export async function parseNav(text: string, pause: () => Promise<void>): Promise<NavData> {
+  const out: Record<string, unknown[]> = {};
+  let list: unknown[] = [];
+  for (const line of text.split('\n')) {
+    const key = /^"(\w+)":\[$/.exec(line);
+    if (key) { list = out[key[1]] = []; continue; }
+    if (line.length < 3) continue;   // brackets
+    for (const it of JSON.parse(`[${line.endsWith(',') ? line.slice(0, -1) : line}]`) as unknown[]) list.push(it);
+    await pause();
+  }
+  return out as unknown as NavData;
+}
+
 /** Items in a uniform grid, as one start table and one item list. */
 class Grid {
   readonly start: Uint32Array; readonly items: Uint32Array;

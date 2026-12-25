@@ -6,11 +6,12 @@ import fs from 'node:fs';
 import { registerHooks } from 'node:module';
 // the app's imports have no extension; Node wants one
 registerHooks({ resolve: (s, c, next) => next(/^\.\.?\/[^.]*$/.test(s) ? `${s}.ts` : s, c) });
-const { WalkGraph, Router, Surface, NO_WAY } = await import('../nav.ts');
+const { WalkGraph, Router, Surface, NO_WAY, parseNav } = await import('../nav.ts');
 const { SignalClock, YELLOW, ALL_RED } = await import('../signals.ts');
 const { npcParam, trafficShare } = await import('../density.ts');
 
-const nav = JSON.parse(fs.readFileSync(new URL('../../../public/data/npc_nav.json', import.meta.url), 'utf8'));
+const text = fs.readFileSync(new URL('../../../public/data/npc_nav.json', import.meta.url), 'utf8');
+const nav = JSON.parse(text);
 const g = new WalkGraph(nav);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -25,6 +26,12 @@ test('ids are indices and every reference exists', () => {
   });
   nav.edges.forEach((e) => { assert.ok(dist(e.path[0], nav.nodes[e.a]) < 0.05 && dist(e.path.at(-1), nav.nodes[e.b]) < 0.05); });
   for (const s of nav.spots) assert.ok(dist(s.at, nav.nodes[s.node]) < 28);
+});
+
+test('parsing line by line gives the same data', async () => {
+  let pauses = 0;
+  assert.deepEqual(await parseNav(text, async () => { pauses++; }), nav);
+  assert.ok(pauses > 20, 'in pieces');
 });
 
 test('every lane leads on and is led into', () => {
