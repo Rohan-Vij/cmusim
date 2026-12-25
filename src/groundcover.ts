@@ -651,7 +651,7 @@ vec3 gPattern(int s, vec4 r0, vec2 p, float ang, float fp, out float rough, out 
     c = mix(c, c * 0.72, patchy * 0.85);
 #if CM_DETAIL >= 1
     if (jfade > 0.0) {
-      float crack = smoothstep(0.45, 0.6, gN(p * 0.11 + 5.0, 0.11));
+      float crack = smoothstep(0.45, 0.6, gLine(p * 0.11 + 5.0, 0.11)); // gLine: which stretches crack stays put
       if (crack > 0.0) {
         crack *= 1.0 - smoothstep(0.0, 0.006 + fp * 0.6, abs(gLine(p * 0.35 + 3.0, 0.35) - 0.5) * 0.5);
         c = mix(c, base * 0.45, crack * jfade * 0.8);
