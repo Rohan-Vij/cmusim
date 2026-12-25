@@ -1488,15 +1488,21 @@ export class PeopleSim {
     for (let k = 0; k < walkers; k++) this.walker(A, 0);
   }
 
-  /** a new agent at (x, y): everything reset; returns its slot or -1 when full */
-  private add(x: number, y: number, heading: number): number {
+  /** the surface somebody new stands on: the bridge deck whose height is given, else what lies on the ground (steps, ramps),
+   * not the deck overhead */
+  private floor(x: number, y: number, level: number): number {
+    return this.o.ground(x, y, Number.isNaN(level) ? this.o.ground(x, y, -1e6) + 0.6 : level + 0.3);
+  }
+
+  /** a new agent at (x, y), `level` = height of the deck they are on; everything reset; returns its slot or -1 when full */
+  private add(x: number, y: number, heading: number, level = NaN): number {
     if (this.n >= this.cap) return -1;
     const i = this.n++;
     for (const c of this.cols) c.a.fill(0, i * c.n, i * c.n + c.n);
     const e = this.env, look = (this.look[i] = (this.rnd() * 4294967296) >>> 0);
     this.uid[i] = this.uidNext++;
     this.slotOf.set(this.uid[i], i);
-    this.px[i] = x; this.py[i] = y; this.h[i] = wrap(heading); this.gy[i] = this.o.ground(x, y); this.outY[i] = this.gy[i]; this.state.z[i] = -y;
+    this.px[i] = x; this.py[i] = y; this.h[i] = wrap(heading); this.gy[i] = this.floor(x, y, level); this.outY[i] = this.gy[i]; this.state.z[i] = -y;
     this.goal[i] = this.goalNode[i] = this.gSeat[i] = this.spot[i] = -1; this.last[i] = this.now; this.gsize[i] = 1;
     this.pref[i] = 0.12 + 0.7 * hash01(look ^ 0x11); this.evT[i] = 6 + 50 * this.rnd();
     const u = this.rnd(), j = joggers(e), d = dogs(e);
@@ -1515,13 +1521,13 @@ export class PeopleSim {
   private settled(p: number, k: number, t: number): boolean {
     this.seatPose(p, k, 1);
     if (!this.hidden(this.qx, this.qy) || this.spOcc[p] & (1 << k) || (this.qz === 0 && this.blocked(this.qx, this.qy)) || !this.open(this.qx, this.qy, 0.5)) return false;
-    const i = this.add(this.qx, this.qy, this.qh);
+    const lv = this.graph.nz[this.spNode[p]], i = this.add(this.qx, this.qy, this.qh, lv);
     if (i < 0) return false;
     this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff;
     this.base[i] = 1.2 + 0.3 * hash01(this.look[i] ^ 0x33);
     this.spot[i] = p; this.seat[i] = k; this.spOcc[p] |= 1 << k; this.task[i] = t;
     this.pose(i);
-    this.px[i] = this.sx[i]; this.py[i] = this.sy[i]; this.h[i] = this.faceH[i]; this.gy[i] = this.o.ground(this.sx[i], this.sy[i]);
+    this.px[i] = this.sx[i]; this.py[i] = this.sy[i]; this.h[i] = this.faceH[i]; this.gy[i] = this.floor(this.sx[i], this.sy[i], lv);
     this.seatH[i] = this.seatZ[i]; this.act[i] = this.seatA[i]; this.mode[i] = MODE.act;
     this.doT[i] = this.stay(t) * this.rnd(); this.since[i] = 5 + 60 * this.rnd();
     this.pairUp(i);
@@ -1544,7 +1550,7 @@ export class PeopleSim {
       g.at(code, s);
       const x = g.x + g.ty * l, y = g.y - g.tx * l, h = Math.atan2(g.tx, g.ty);
       if (!this.hidden(x, y) || this.blocked(x, y) || !this.open(x, y, 1.1)) continue;
-      const i = this.add(x, y, h);
+      const i = this.add(x, y, h, g.deck(code, s));
       if (i < 0) return false;
       this.pref[i] = pref; this.latT[i] = l; this.s[i] = s; this.spd[i] = this.pace(i); this.mode[i] = MODE.route; this.walkAct(i);
       const b = i * R;
@@ -1569,7 +1575,7 @@ export class PeopleSim {
     for (let k = 1; k <= m; k++) {
       const o = wide ? -0.75 * k : 0, back = wide ? 0 : 1.05 * k, qx = x + ty * o - tx * back, qy = y - tx * o - ty * back;
       if (this.s[i] < back + 0.2 || this.blocked(qx, qy) || !this.open(qx, qy, 0.45)) continue;
-      const j = this.add(qx, qy, this.h[i]);
+      const j = this.add(qx, qy, this.h[i], this.gy[i]);
       if (j < 0) break;
       this.companion(j, i, ++made);
       this.mode[j] = MODE.route; this.s[j] = this.s[i] - back; this.latT[j] = this.latT[i] + o; this.spd[j] = this.spd[i];
@@ -1632,7 +1638,7 @@ export class PeopleSim {
     this.reachable(p);
     this.outward(p);
     const ox = this.outX, oy = this.outY_;
-    const i = this.add(this.spX[p] - ox * this.spIn[p], this.spY[p] - oy * this.spIn[p], Math.atan2(ox, oy));
+    const i = this.add(this.spX[p] - ox * this.spIn[p], this.spY[p] - oy * this.spIn[p], Math.atan2(ox, oy), g.nz[node]);
     if (i < 0) return;
     this.spT[p] = this.now + 1.4 + 1.5 * this.rnd();
     let size = 1;
@@ -1650,7 +1656,7 @@ export class PeopleSim {
     if (size > 1) {
       this.lead[i] = this.uid[i]; this.base[i] = 1.2;
       let made = 0;
-      for (let k = 1; k < size; k++) { const j = this.add(this.px[i], this.py[i], this.h[i]); if (j < 0) break; this.companion(j, i, ++made); one(j, k); }
+      for (let k = 1; k < size; k++) { const j = this.add(this.px[i], this.py[i], this.h[i], this.gy[i]); if (j < 0) break; this.companion(j, i, ++made); one(j, k); }
       for (let j = 0; j < this.n; j++) if (this.lead[j] === this.uid[i]) this.gsize[j] = made + 1;
       if (!made) this.lead[i] = 0;
       this.spT[p] += 1.5 * made;

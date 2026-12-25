@@ -13,14 +13,14 @@ import { PeopleSim } from './sim';
  */
 
 /** what this module needs from src/npc/people/render.ts */
-export interface PeopleRendererLike {
-  /** what goes into the scene */
+interface Renderer {
   group: THREE.Object3D;
-  update(dt: number, state: PeopleState): void;
-  stats?(): Record<string, number>;
-  dispose?(): void;
+  update(dt: number): void;
+  contacts?: NpcPart['contacts'];
+  stats(): Record<string, number>;
+  dispose(): void;
 }
-type RendererModule = { createPeopleRenderer?: (ctx: NpcContext, state: PeopleState) => Promise<PeopleRendererLike> | PeopleRendererLike };
+type RendererModule = { PeopleRenderer?: { create(o: { state: PeopleState; camera: THREE.PerspectiveCamera }): Promise<Renderer> } };
 const renderers = import.meta.glob<RendererModule>('./render.ts');
 
 /** most people at once: density 1 fills it on a busy noon */
@@ -95,15 +95,14 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   await idle();
   const sim = new PeopleSim({
     graph,
-    nav: ctx.nav, signals: ctx.signals, ground: (x, y, n) => (ctx.ground as (x: number, y: number, near?: number) => number)(x, y, n), time: () => ctx.time(), players,
+    nav: ctx.nav, signals: ctx.signals, ground: (x, y, n) => ctx.ground(x, y, n), time: () => ctx.time(), players,
     carsNear: (x, y, r, out) => ctx.carsNear(x, y, r, out), mask, capacity: CAPACITY, landmarks: LANDMARKS, seed: 1 + (Math.floor(ctx.time() / 3600) % 9973),
   });
   sim.setDoorWeights(doorWeights(ctx.nav, src?.buildings));
   readEnv(sim.env, true);
 
   const load = renderers['./render.ts'];
-  const make = load ? (await load()).createPeopleRenderer : undefined;
-  const renderer = make ? await make(ctx, sim.state) : null;
+  const renderer = (load && (await (await load()).PeopleRenderer?.create({ state: sim.state, camera: cam }))) || null;
   const group = renderer?.group ?? new THREE.Group();
   group.name ||= 'npc-people';
   group.userData.dynamic = true;
@@ -117,10 +116,11 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
       const t = performance.now();
       sim.update(dt, cam.position.x, -cam.position.z, cam.position.y);
       ms += (performance.now() - t - ms) * 0.05;
-      renderer?.update(dt, sim.state);
+      renderer?.update(dt);
     },
     near: (x, y, r, out) => sim.near(x, y, r, out),
-    stats: () => ({ ...sim.stats(), simMs: +ms.toFixed(3), ...renderer?.stats?.() }),
-    dispose() { renderer?.dispose?.(); group.removeFromParent(); },
+    contacts: (add) => renderer?.contacts?.(add),
+    stats: () => ({ ...renderer?.stats(), ...sim.stats(), simMs: +ms.toFixed(3) }),
+    dispose() { renderer?.dispose(); group.removeFromParent(); },
   };
 };

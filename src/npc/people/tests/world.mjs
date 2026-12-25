@@ -15,6 +15,7 @@ registerHooks({
 export const { PeopleSim, ACT, MODE } = await import('../sim.ts');
 export const { ObstacleMask } = await import('../mask.ts');
 export const demand = await import('../demand.ts');
+export const { WalkGraph } = await import('../graph.ts');
 const { KIND } = await import('../graph.ts');
 
 export const ENV = (o = {}) => ({ ...demand.defaultEnv(), ...o });
@@ -123,6 +124,10 @@ export function buildMask(src, nav) { const m = new ObstacleMask(); for (const _
  * Runs `seconds` at `dt` and watches the rules. opts: env (object or (t) => env), t0, players(t) -> bodies, cam(t) -> [x, y, alt], cars, capacity,
  * density, seed, onStep(sim, t). Returns the sim and what it saw.
  */
+/** deeper than d inside the mask? It is grown by a body (0.24 m) and has 0.25 m cells: less than half a cell is a brushed
+ * shoulder, more than 0.24 m puts the middle of the body in the wall itself */
+function within(m, x, y, d) { for (let a = 0; a < 16; a++) if (!m.blocked(x + Math.cos(a * Math.PI / 8) * d, y + Math.sin(a * Math.PI / 8) * d)) return false; return true; }
+
 export function run(world, opts = {}) {
   const dt = opts.dt ?? 1 / 30, t0 = opts.t0 ?? 1000, mask = opts.mask ?? world.mask ?? (world.mask = buildMask(world.obstacles, world.nav));
   let t = 0, bodies = [];
@@ -131,7 +136,7 @@ export function run(world, opts = {}) {
   for (const _ of sim.graph.prepare());
   sim.density = opts.density ?? 1;
   const st = sim.state, C = st.capacity, seen = new Map();
-  const saw = { steps: 0, agentSteps: 0, inWall: 0, worstWall: [], overlaps: 0, deep: 0, pairs: 0, red: 0, redList: [], stuckMax: 0, stuckAgents: new Set(), popIn: 0, popOut: 0, popList: [], jump: 0, spin: 0, slide: 0, flick: 0, hits: 0, acts: new Float64Array(16), ms: 0, worstMs: 0, people: 0, moving: 0, dist: 0 };
+  const saw = { steps: 0, agentSteps: 0, inWall: 0, through: 0, worstWall: [], overlaps: 0, deep: 0, pairs: 0, red: 0, redList: [], stuckMax: 0, stuckAgents: new Set(), popIn: 0, popOut: 0, popList: [], jump: 0, spin: 0, slide: 0, flick: 0, hits: 0, acts: new Float64Array(16), ms: 0, worstMs: 0, people: 0, moving: 0, dist: 0 };
   const on = new Map(), times = [];
   const cam0 = [...world.center, 2], n = Math.round(seconds(opts) / dt);
   for (let k = 0; k < n; k++) {
@@ -171,7 +176,7 @@ export function run(world, opts = {}) {
         saw.dist += Math.hypot(x - p.x, y - p.y);
         p.x = x; p.y = y; p.h = st.heading[i]; p.a = st.activity[i]; p.k = k;
       }
-      if (near && !off && mask.blocked(x, y) && !sim.sittingNow(i) && !nearDoor(world, x, y, 1.6) && !sim.tightNow(i)) { saw.inWall++; if (saw.worstWall.length < 20) saw.worstWall.push([t.toFixed(1), x.toFixed(2), y.toFixed(2), mode, id]); }
+      if (near && !off && mask.blocked(x, y) && !sim.sittingNow(i) && !nearDoor(world, x, y, 1.6) && !sim.tightNow(i) && within(mask, x, y, 0.12)) { saw.inWall++; if (within(mask, x, y, 0.26)) saw.through++; if (saw.worstWall.length < 20) saw.worstWall.push([t.toFixed(1), x.toFixed(2), y.toFixed(2), mode, id]); }
       // crossings: stepping off the kerb on red
       const e = sim.crossingNow(i);
       const was = on.get(id) ?? -1;
@@ -212,7 +217,7 @@ function nearDoor(world, x, y, r) {
 export function summary(r) {
   const { sim, saw } = r, names = Object.keys(ACT), tot = saw.agentSteps || 1;
   return {
-    people: +saw.people.toFixed(0), ms: +saw.ms.toFixed(3), worstMs: +saw.worstMs.toFixed(2), wall: saw.inWall, overlapPct: +((100 * saw.overlaps) / Math.max(1, saw.pairs)).toFixed(2), deep: saw.deep, red: saw.red, stuckMax: +saw.stuckMax.toFixed(1), stuckN: saw.stuckAgents.size,
+    people: +saw.people.toFixed(0), ms: +saw.ms.toFixed(3), worstMs: +saw.worstMs.toFixed(2), wall: saw.inWall, through: saw.through, overlapPct: +((100 * saw.overlaps) / Math.max(1, saw.pairs)).toFixed(2), deep: saw.deep, red: saw.red, stuckMax: +saw.stuckMax.toFixed(1), stuckN: saw.stuckAgents.size,
     popIn: saw.popIn, popOut: saw.popOut, jump: saw.jump, spin: saw.spin, slidePct: +((100 * saw.slide) / Math.max(1, saw.moving)).toFixed(2), flick: saw.flick, hits: saw.hits,
     acts: Object.fromEntries(names.map((n) => [n, +((100 * saw.acts[ACT[n]]) / tot).toFixed(1)]).filter((q) => q[1] > 0)), stats: sim.stats(),
   };

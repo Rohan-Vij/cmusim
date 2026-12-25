@@ -3,7 +3,7 @@
 // a red light, nobody stuck or popping in view; the activity mix by hour, season and weather; reactions; determinism; CPU.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACT, demand, ENV, miniCampus, MODE, realCampus, run, summary } from './world.mjs';
+import { ACT, demand, ENV, miniCampus, MODE, PeopleSim, realCampus, run, summary, WalkGraph } from './world.mjs';
 import { ACTIVITIES } from '../../types.ts';
 
 const worlds = [miniCampus(), realCampus()].filter(Boolean);
@@ -13,6 +13,7 @@ const share = (saw, ...names) => { let s = 0, t = 0; for (let k = 0; k < 16; k++
 function rules(r, what) {
   const s = summary(r), say = `${what}: ${JSON.stringify(s)} ${JSON.stringify(r.saw.popList.slice(0, 6))} ${JSON.stringify(r.saw.worstWall.slice(0, 4))}`;
   assert.ok(s.wall <= r.saw.agentSteps * 5e-5, `in walls: ${say}`);
+  assert.ok(s.through <= r.saw.agentSteps * 5e-6, `through walls: ${say}`);
   assert.ok(s.overlapPct < 1.5, `overlapping: ${say}`);
   assert.ok(s.deep <= 3 + r.saw.pairs * 0.0005, `through each other: ${say}`);
   assert.equal(s.red, 0, `on red: ${say}`);
@@ -137,4 +138,17 @@ test('sitting: exactly on the seat, facing its way', () => {
     }
   } });
   assert.ok(n > 1000);
+});
+
+test('bridges: people start on the deck, and on the ground beneath it', () => {
+  const nav = { nodes: [[0, 0], [80, 0], [40, -40], [40, 40]], spots: [], lanes: [], turns: [], junctions: [], edges: [
+    { a: 0, b: 1, path: [[0, 0], [80, 0]], width: 4, kind: 'path', z: [6, 6] },
+    { a: 2, b: 3, path: [[40, -40], [40, 40]], width: 4, kind: 'path' }] };
+  const ground = (x, y, near = Infinity) => (Math.abs(y) < 3 && x > -1 && x < 81 && near + 0.7 >= 6 ? 6 : 0);
+  const g = new WalkGraph(nav, null);
+  assert.equal(g.deck(0, 40), 6); assert.equal(g.deck(1, 10), 6); assert.ok(Number.isNaN(g.deck(2, 40)));
+  const sim = new PeopleSim({ nav, signals: { walk: () => true, green: () => true, left: () => 0, amber: () => false }, ground, time: () => 0, mask: null });
+  const y = (x, yy, level) => sim.state.y[sim.add(x, yy, 0, level)];
+  assert.equal(y(40, 0, g.deck(0, 40)), 6);
+  assert.equal(y(40, 1, g.deck(2, 41)), 0);
 });

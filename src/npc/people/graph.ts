@@ -33,6 +33,9 @@ export class WalkGraph {
   private px: Float32Array;
   private py: Float32Array;
   private ps: Float32Array;
+  /** deck height of each point and node on a bridge, else NaN */
+  private pz: Float32Array;
+  readonly nz: Float32Array;
   /** codes leaving node n: adj[a0[n] .. a0[n + 1] - 1] */
   readonly a0: Int32Array;
   readonly adj: Int32Array;
@@ -62,7 +65,7 @@ export class WalkGraph {
     this.width = new Float32Array(E); this.junction = new Int32Array(E).fill(-1); this.bad = new Uint8Array(E); this.p0 = new Int32Array(E + 1);
     let np = 0;
     nav.edges.forEach((e) => (np += Math.max(2, e.path.length)));
-    this.px = new Float32Array(np); this.py = new Float32Array(np); this.ps = new Float32Array(np);
+    this.px = new Float32Array(np); this.py = new Float32Array(np); this.ps = new Float32Array(np); this.pz = new Float32Array(np).fill(NaN); this.nz = new Float32Array(N).fill(NaN);
     const deg = new Int32Array(N + 1);
     let k = 0;
     nav.edges.forEach((e: NavEdge, i) => {
@@ -70,11 +73,14 @@ export class WalkGraph {
       if (e.junction !== undefined && e.junction !== null) this.junction[i] = e.junction;
       this.p0[i] = k;
       const path = e.path.length >= 2 ? e.path : [nav.nodes[e.a], nav.nodes[e.b]];
+      const z = e.z && e.z.length === path.length ? e.z : null;
       let s = 0;
       path.forEach((p, j) => {
         if (j) s += Math.hypot(p[0] - path[j - 1][0], p[1] - path[j - 1][1]);
+        if (z) this.pz[k] = z[j];
         this.px[k] = p[0]; this.py[k] = p[1]; this.ps[k++] = s;
       });
+      if (z) { this.nz[e.a] = z[0]; this.nz[e.b] = z[path.length - 1]; }
       this.len[i] = Math.max(s, 0.01);
       deg[e.a]++; deg[e.b]++;
     });
@@ -116,6 +122,17 @@ export class WalkGraph {
     this.x = this.px[i] + dx * u; this.y = this.py[i] + dy * u;
     const sg = rev ? -1 : 1, d = Math.hypot(dx, dy) || 1;
     this.tx = (sg * dx) / d; this.ty = (sg * dy) / d;
+  }
+
+  /** the bridge deck's height at s of a code; NaN on the ground */
+  deck(code: number, s: number): number {
+    const e = code >> 1, a = this.p0[e], b = this.p0[e + 1] - 1;
+    if (Number.isNaN(this.pz[a])) return NaN;
+    const q = code & 1 ? this.len[e] - s : s;
+    let i = a;
+    while (i < b - 1 && this.ps[i + 1] < q) i++;
+    const u = (q - this.ps[i]) / (this.ps[i + 1] - this.ps[i] || 1);
+    return this.pz[i] + (this.pz[i + 1] - this.pz[i]) * (u < 0 ? 0 : u > 1 ? 1 : u);
   }
 
   /** usable lateral range at s of a code -> lo, hi (m, right positive) */
