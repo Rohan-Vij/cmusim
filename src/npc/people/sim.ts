@@ -53,6 +53,8 @@ const HASH = 2048;
 const NEAR = 50, MID = 130;
 const TAU = Math.PI * 2;
 const NEEDS = 1, LATE = 2, UMB = 4, WAVED = 8, GLANCE = 16, GATE = 32, BOARD = 64, CUT = 128;
+/** a body at least this wide is a bus (or a truck): people get on and off it at stops */
+const BUS_R = 1.15;
 const MAXBALL = 16;
 /** occupancy bit of a lawn that is the far end of somebody's frisbee game */
 const FAREND = 1 << 30;
@@ -114,7 +116,7 @@ export class PeopleSim {
   /** 0 unknown, 1 straight from its node, 2 through a via point, 3 cannot be reached */
   private spPath: Uint8Array; private spVX: Float32Array; private spVY: Float32Array;
   /** the far end of a frisbee lawn (-1 none, -2 not looked up yet) */
-  private spMate: Int32Array; private spLm: Int16Array; private spIn: Float32Array;
+  private spMate: Int32Array; private spLm: Int16Array; private spIn: Float32Array; private spGot: Uint8Array;
   /** the next seat of the same bench or table (a ring) */
   private spSib: Int32Array;
   private readonly spots: NavSpot[];
@@ -127,7 +129,7 @@ export class PeopleSim {
   private cellAnchor: Int32Array[] = []; private cellSpots: Int32Array[] = [];
   private onDoors: Int32Array; private nDoors = 0; private onCells: Int32Array; private nOn = 0;
   private camX = NaN; private camY = NaN; private camV = 0; private flew = false;
-  private target = 0; private budget = 0; private cursor = 0; private popT = 0; private meetT = 0;
+  private target = 0; private budget = 0; private cursor = 0; private popT = 0; private meetT = 0; private busT = 0; private busAt = 0;
   private want = new Float32Array(WANTS);
 
   // ---- bodies this frame
@@ -142,7 +144,7 @@ export class PeopleSim {
   private ball = { n: 0, a: new Int32Array(MAXBALL), b: new Int32Array(MAXBALL), phase: new Uint8Array(MAXBALL), t: new Float32Array(MAXBALL) };
 
   // counters for stats() and the tests
-  readonly count = { spawned: 0, removed: 0, routes: 0, dodges: 0, meets: 0, waves: 0, boarded: 0, unreachable: 0, recycled: 0 };
+  readonly count = { spawned: 0, removed: 0, routes: 0, dodges: 0, meets: 0, waves: 0, boarded: 0, alighted: 0, unreachable: 0, recycled: 0 };
 
   constructor(o: SimOptions) {
     this.o = o;
@@ -177,7 +179,7 @@ export class PeopleSim {
 
     // places
     const lms = o.landmarks ?? [], sp = (this.spots = [...o.nav.spots, ...this.viewpoints(lms)]), S = (this.nSpots = sp.length);
-    this.spMate = new Int32Array(S).fill(-2); this.spLm = new Int16Array(S).fill(-1); this.spIn = new Float32Array(S);
+    this.spMate = new Int32Array(S).fill(-2); this.spLm = new Int16Array(S).fill(-1); this.spIn = new Float32Array(S); this.spGot = new Uint8Array(S);
     this.spKind = new Uint8Array(S); this.spX = new Float32Array(S); this.spY = new Float32Array(S); this.spH = new Float32Array(S); this.spCap = new Uint8Array(S);
     this.spNode = new Int32Array(S); this.spOcc = new Uint32Array(S); this.spStyle = new Uint8Array(S); this.spW = new Float32Array(S); this.spT = new Float32Array(S);
     this.spPath = new Uint8Array(S); this.spVX = new Float32Array(S); this.spVY = new Float32Array(S);
@@ -943,7 +945,7 @@ export class PeopleSim {
     let best = -1, bd = 1e9;
     for (let k = 0; k < n; k++) {
       const c = this.carBuf[k];
-      if (c.radius < 1.25 || Math.hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles
+      if (c.radius < BUS_R || Math.hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles
       const d = Math.hypot(c.x - this.px[i], c.y - this.py[i]);
       if (d < bd) { bd = d; best = k; }
     }
@@ -1429,6 +1431,7 @@ export class PeopleSim {
       // too many (rain began, night fell): the unseen ones go first
       for (let k = 0; k < 8 && this.n; k++) { const i = (this.rnd() * this.n) | 0; if (Math.hypot(this.px[i] - this.camX, this.py[i] - this.camY) > this.show + 8) { this.remove(i); break; } }
     }
+    if ((this.busT -= dt) <= 0) { this.busT = 0.9; this.alight(); }
     this.meetT -= dt;
     if (this.meetT <= 0) { this.meetT = 0.6; this.meet(); }
   }
@@ -1579,6 +1582,33 @@ export class PeopleSim {
     this.role[j] = ROLE.student; this.base[j] = 1.2; this.loops[j] = 0; this.pref[j] = this.pref[i]; this.lead[j] = this.uid[i]; this.slot[j] = slot;
     this.flags[j] = (this.flags[j] & ~UMB) | (this.flags[i] & UMB); this.friend[j] = 0;
     this.walkAct(j);
+  }
+
+  /** a bus stands at a stop: somebody gets off, one after the other */
+  private alight() {
+    const L = this.byKind[SPOT.busstop];
+    if (!this.o.carsNear || !L.length) return;
+    for (let k = 0; k < Math.min(12, L.length); k++) {
+      const p = L[(this.busAt = (this.busAt + 1) % L.length)], x = this.spX[p], y = this.spY[p];
+      if (this.now < this.spT[p] || this.spots[p].z !== undefined || Math.hypot(x - this.camX, y - this.camY) > this.show) continue;
+      const n = this.o.carsNear(x, y, 12, this.carBuf);
+      let best = -1, bd = 9;
+      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = Math.hypot(c.x - x, c.y - y); if (c.radius >= BUS_R && d < bd && Math.hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
+      if (best < 0) continue;
+      // three at most, then this stop rests until the next bus
+      const c = this.carBuf[best], left = this.spGot[p]++;
+      if (left >= 3 || this.rnd() < 0.25) { this.spGot[p] = 0; this.spT[p] = this.now + 70; continue; }
+      this.spT[p] = this.now + 1.6;
+      const q = 0.4 / Math.max(bd, 0.5), i = this.add(c.x + (x - c.x) * q, c.y + (y - c.y) * q, Math.atan2(x - c.x, y - c.y));
+      if (i < 0) return;
+      if (this.role[i] === ROLE.jogger || this.role[i] === ROLE.dog) { this.role[i] = ROLE.student; this.base[i] = 1.3; this.loops[i] = 0; this.walkAct(i); }
+      this.homeward(i, p);
+      const b = i * 8, g = this.graph, node = this.spNode[p], side = this.rnd() < 0.5 ? 1 : -1, hx = Math.sin(this.spH[p]), hy = Math.cos(this.spH[p]);
+      this.wx[b] = x + hx * 0.9 + hy * 1.5 * side; this.wx[b + 1] = y + hy * 0.9 - hx * 1.5 * side;
+      this.wx[b + 2] = g.nx[node]; this.wx[b + 3] = g.ny[node]; this.wn[i] = 2;
+      this.mode[i] = MODE.local; this.dest[i] = node; this.spd[i] = 0.6; this.flags[i] |= NEEDS;
+      this.count.alighted++;
+    }
   }
 
   private fromAfar() {

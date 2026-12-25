@@ -112,13 +112,14 @@ test('same seed and clock, same people', () => {
   assert.equal(hash(), hash());
 });
 
-test('a bus: people at the stop get on, and only then', () => {
+test('a bus: people get on and off, and only then', () => {
   const w = worlds[0], bus = [-5, -2.5, 0, 2.5, 5].map((dx) => ({ x: 54 + dx, y: 4.6, vx: 0, vy: 0, radius: 1.3 }));
   let here = false, before = -1;
   const near = (x, y, r, out) => { let n = 0; if (here) for (const b of bus) if (Math.hypot(b.x - x, b.y - y) < r) out[n++] = b; return n; };
   const r = run(w, { seconds: 200, density: 2, env: ENV({ hour: 17.3 }), carsNear: near, busesOk: true, onStep(sim, t) { here = t > 120 && t < 150; if (t < 120) before = sim.count.boarded; } });
   assert.equal(before, 0);
   assert.ok(r.sim.count.boarded > 0, 'nobody boarded');
+  assert.ok(r.sim.count.alighted > 0 && r.sim.count.alighted <= 3, `${r.sim.count.alighted} got off`);
 });
 
 test('sitting: exactly on the seat, facing its way', () => {
