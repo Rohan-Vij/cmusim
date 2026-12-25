@@ -5,10 +5,13 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import feedback from './scripts/vite-feedback.mjs';
 // @ts-ignore plain ESM helper without type declarations
 import glslMin from './scripts/vite-glsl-min.mjs';
+// @ts-ignore plain ESM helper without type declarations
+import heroPack from './scripts/vite-hero-pack.mjs';
 
 // Vite defaults otherwise (root '.', public/ served as-is, module workers).
 // feedback(): the dev/preview endpoint /__cmusim/feedback for the in-app feedback tool (src/feedback/),
 // appending to <main checkout>/data/feedback/feedback.jsonl.
+// heroPack(): build only, bakes the hero glbs into dist/assets/pack (src/heroes/packFormat.ts).
 // glslMin(): build only, strips GLSL indentation and whole-line comments from shader template literals.
 //
 // Build environment (docs/DEPLOY.md): VITE_CMUSIM_ENV = production | dev | local, from the environment or from
@@ -57,7 +60,7 @@ export default defineConfig(({ mode }) => {
   const cmEnv = buildEnv(mode, env);
   const server = env.VITE_CMUSIM_SERVER ?? SERVERS[cmEnv];
   return {
-    plugins: [feedback(), glslMin(), devHeaders(cmEnv)],
+    plugins: [feedback(), glslMin(), heroPack(), devHeaders(cmEnv)],
     define: {
       __CMUSIM_ENV__: JSON.stringify(cmEnv),
       __CMUSIM_SERVER__: JSON.stringify(server),

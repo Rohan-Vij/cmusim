@@ -27,7 +27,7 @@ const SPACING = 12;
 const OUTSET = 0.7;          // fixture distance outside the wall line (m)
 const POOL_EVERY = 3;        // every n-th fixture also feeds the real point-light pool
 /** glazing with no lit room behind it: opaque spandrel panels, glass guard rails, structural fins */
-const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
+export const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
 
 interface LightingOptions { floorHeight?: number; spacing?: number; warm?: string; intensity?: number; litShare?: number; off?: boolean }
 
@@ -124,7 +124,7 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
  * mesh name and triangle count (the same merged mesh built again classifies the same way).
  */
 const MULLION_GAP = 0.6, OPEN_AREA = 20, OPEN_HEIGHT = 5, GRID = 2;
-function classifyGlass(mesh: THREE.Mesh, memo: Map<string, Uint8Array>) {
+export function classifyGlass(mesh: THREE.Mesh, memo: Map<string, Uint8Array>) {
   const geo = mesh.geometry;
   if (geo.getAttribute('archOpen')) return;
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;

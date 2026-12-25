@@ -4,10 +4,12 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { Building } from '../data';
 import { defaultQuality } from '../render/quality';
 import { SHADOW_PROXY_LAYER } from './conventions';
+import { packedHero, packedLod0 } from './pack';
 import type { Lod0 } from './proxies';
 
-/** LOD0 merging, proxies and warm stand-ins: their own chunk, fetched while the glbs download */
-const proxies = import('./proxies');
+/** LOD0 merging, proxies and warm stand-ins from a glb: their own chunk, needed only without the hero pack (./pack.ts) */
+let proxiesModule: Promise<typeof import('./proxies')> | null = null;
+const proxies = () => (proxiesModule ??= import('./proxies'));
 
 /**
  * HeroManager: hand-built hero buildings as streamable LODs.
@@ -183,13 +185,14 @@ export class HeroManager {
    */
   async add(building: Building, opts: { eager?: boolean; spawn?: { x: number; y: number }; url?: string } = {}): Promise<Hero> {
     const url = opts.url ?? `${import.meta.env.BASE_URL}${building.model}`;
-    const [gltf, P] = await Promise.all([this.loader.loadAsync(url), proxies]);
-    const t0 = performance.now();
-    gltf.scene.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(gltf.scene);
-    const origin = new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2);
     const id = building.id;
-    const px = P.buildProxies(gltf.scene, origin, id);
+    const packed = opts.url ? null : await packedHero(id);
+    const glb = packed ? null : await Promise.all([this.loader.loadAsync(url), proxies()]);
+    const t0 = performance.now();
+    glb?.[0].scene.updateMatrixWorld(true);
+    const box = packed?.box ?? new THREE.Box3().setFromObject(glb![0].scene);
+    const origin = packed?.origin ?? new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2);
+    const px = packed ?? glb![1].buildProxies(glb![0].scene, origin, id);
     const root = new HeroLOD();
     root.name = `model:${id}`;
     root.position.copy(origin);
@@ -202,7 +205,7 @@ export class HeroManager {
     root.addLevel(px.shell, this.dist.lod1);
     root.add(px.shadow);
     if (px.collider) root.add(px.collider);
-    root.add(P.warmGroup(gltf.scene, origin, id));
+    root.add(packed?.warm ?? glb![1].warmGroup(glb![0].scene, origin, id));
     const heroOpts = (building as Building & { hero?: HeroOptions }).hero;
     root.userData.hero = { id, slug: heroOpts?.slug ?? null, url };
     root.userData.cmUpdate = (camera: THREE.Camera) => this.update(camera);
@@ -212,10 +215,11 @@ export class HeroManager {
     root.onLodUpdate = (camera) => this.update(camera);
     const spawn = opts.spawn;
     const eager = opts.eager ?? (spawn ? this.distanceXZ(box, spawn.x, -spawn.y) < this.dist.streamIn : true);
-    if (eager) this.attach(hero, P.buildLod0(gltf.scene, origin, id));
-    disposeGltf(gltf);
+    const near = eager ? (packed && await packedLod0(id)) || (glb ? glb[1].buildLod0(glb[0].scene, origin, id) : null) : null;
+    if (near) this.attach(hero, near);
+    if (glb) disposeGltf(glb[0]);
     this.heroes.push(hero);
-    performance.measure?.('cm:hero-build', { start: t0, end: performance.now() });
+    if (glb) performance.measure?.('cm:hero-build', { start: t0, end: performance.now() });
     return hero;
   }
 
@@ -353,13 +357,7 @@ export class HeroManager {
       this.attach(hero, { group, signs: hit.signs });
       return;
     }
-    const [gltf, P] = await Promise.all([this.loader.loadAsync(hero.url), proxies]);
-    await idle();
-    const steps = P.lod0Steps(gltf.scene, hero.origin, hero.building.id);
-    let s: IteratorResult<void, Lod0>;
-    while (!(s = step('merge', () => steps.next())).done) await idle();
-    const lod0 = s.value;
-    disposeGltf(gltf);
+    const lod0 = await packedLod0(hero.building.id) ?? await this.mergeLod0(hero);
     for (const m of lod0.group.children) {
       if (!(m as THREE.Mesh).isMesh || !hero.hooks.length) continue;
       await idle();
@@ -371,6 +369,17 @@ export class HeroManager {
     const r = this.renderer ?? this.rendererFromApp(), cam = this.lastCamera;
     await step('compile', () => (pl?.compileLate ? pl.compileLate(lod0.group) : r && cam ? r.compileAsync(lod0.group, cam, this.scene ?? this.sceneOf(hero.root) ?? undefined) : null))?.catch(() => {});
     this.attach(hero, lod0);
+  }
+
+  /** LOD0 from the glb, merged in idle-time steps (heroes that are not in the pack). */
+  private async mergeLod0(hero: Hero): Promise<Lod0> {
+    const [gltf, P] = await Promise.all([this.loader.loadAsync(hero.url), proxies()]);
+    await idle();
+    const steps = P.lod0Steps(gltf.scene, hero.origin, hero.building.id);
+    let s: IteratorResult<void, Lod0>;
+    while (!(s = step('merge', () => steps.next())).done) await idle();
+    disposeGltf(gltf);
+    return s.value;
   }
 
   private settle() {
