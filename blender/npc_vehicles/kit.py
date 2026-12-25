@@ -195,6 +195,8 @@ class Body:
     def build(self, level, cutters=(), sharp=38):
         """-> bpy mesh (evaluated), material_index = slot"""
         bm = self.cage()
+        if level:
+            through(bm)
         me = bpy.data.meshes.new("cage")
         bm.to_mesh(me)
         bm.free()
@@ -221,15 +223,23 @@ class Body:
         ob = bpy.data.objects.new("body2", me)
         bpy.context.collection.objects.link(ob)
         self.skin = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [p.vertices[:] for p in me.polygons])
-        for (a, b, r, seg) in cutters:
-            cu = cylinder(a, b, r, seg)
-            cu.data.materials.append(mat_of(self.names[0]))
-            for nme in self.names[1:]:
-                cu.data.materials.append(mat_of(nme))
-            for p in cu.data.polygons:
-                p.material_index = self.names.index("well")
+        if cutters:
+            # every arch in one cutter: a chain of booleans lost the later ones
+            cm = bmesh.new()
+            for c in cutters:
+                q = cylinder(*c)
+                cm.from_mesh(q.data)
+                bpy.data.objects.remove(q)
+            for f in cm.faces:
+                f.material_index = self.names.index("well")
+            cd = bpy.data.meshes.new("cut")
+            cm.to_mesh(cd); cm.free()
+            for nme in self.names:
+                cd.materials.append(mat_of(nme))
+            cu = bpy.data.objects.new("cut", cd)
+            bpy.context.collection.objects.link(cu)
             m = ob.modifiers.new("b", "BOOLEAN")
-            m.operation = "DIFFERENCE"; m.solver = "EXACT"; m.object = cu
+            m.operation = "DIFFERENCE"; m.solver = "EXACT"; m.object = cu; m.use_hole_tolerant = True
             try:
                 m.material_mode = "INDEX"
             except Exception:
@@ -323,6 +333,34 @@ class Body:
                     if max((p - mid).length for p in P) > 0.6:
                         continue
                     out.face(P, colour, part, normals=[x[1] for x in q], away=mid - sum((x[1] for x in q), Vector()))
+
+
+def through(bm, k=0.8, most=0.09):
+    """move the cage out so that the smoothed skin passes (nearly) through the points as given, not well inside them"""
+    vs = list(bm.verts)
+    nb = {v: ([e.other_vert(v) for e in v.link_edges], [(f, len(f.verts)) for f in v.link_faces]) for v in vs}
+
+    def limit(v):
+        es, fs = nb[v]
+        n = len(es)
+        if len(fs) != n or n < 3:
+            return v.co.copy()
+        q = Vector((0, 0, 0))
+        for f, m in fs:  # Catmull-Clark: the vertex, the edge neighbours, the face centres
+            q += sum((w.co for w in f.verts), Vector()) / m
+        e = sum((w.co for w in es), Vector())
+        # one smoothing step, then its limit: near enough for the iteration to settle
+        F, R = q / n, (e / n + v.co) / 2
+        return (F + 2 * R + (n - 3) * v.co) / n
+    want = {v: v.co.lerp(limit(v), 1 - k) for v in vs}
+    first = {v: v.co.copy() for v in vs}
+    for _ in range(10):
+        step = {v: want[v] - limit(v) for v in vs}
+        for v in vs:
+            d = v.co + step[v] * 0.8 - first[v]
+            if d.length > most:
+                d *= most / d.length
+            v.co = first[v] + d
 
 
 def tessellate(P):

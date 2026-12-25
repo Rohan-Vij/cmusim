@@ -9,6 +9,8 @@ import { registerHooks } from 'node:module';
 // the sources import each other without extensions (the bundler's way)
 registerHooks({ resolve(s, c, next) { try { return next(s, c); } catch (e) { if (s.startsWith('.') && !/\.\w+$/.test(s)) return next(`${s}.ts`, c); throw e; } } });
 const { Traffic } = await import('../sim.ts');
+const { SignalClock } = await import('../../signals.ts');
+export { SignalClock };
 const { footprint } = await import('../pose.ts');
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const TYPES = JSON.parse(fs.readFileSync(path.join(HERE, '../vehicles.json'), 'utf8')).types;
@@ -100,7 +102,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = process.argv.slice(2), opt = (n, d) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : d; };
   const { grid, signalsFor } = await import('./fixture.mjs');
   const nav = opt('nav') ? JSON.parse(fs.readFileSync(opt('nav'), 'utf8')) : grid();
-  const r = drive({ nav, signals: signalsFor(nav), minutes: +opt('minutes', 60), cars: +opt('cars', 120), seed: +opt('seed', 1), verbose: a.includes('--verbose') });
+  const r = drive({ nav, signals: opt('nav') ? new SignalClock(nav) : signalsFor(nav), minutes: +opt('minutes', 60), cars: +opt('cars', 120), seed: +opt('seed', 1), verbose: a.includes('--verbose') });
   console.log(r.log.filter((l) => l.startsWith('red')).concat(r.log.filter((l) => l.startsWith('hit')).slice(0, +opt('log', 30))).join('\n'));
   console.log(r.samples.map((s) => `${s.min}m n${s.n} v${s.v} still${s.still} q${s.q}`).join(' | '));
   const c = r.stillest;

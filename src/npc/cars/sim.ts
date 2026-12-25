@@ -36,6 +36,9 @@ const THINK = 0.1;
 
 export class Car {
   id = 0;
+  /** index of this object in the pool: stays with it for good */
+  readonly slot: number;
+  constructor(slot: number) { this.slot = slot; }
   type!: VehicleType;
   typeIndex = 0;
   /** paint and driver: a stable random 32-bit number */
@@ -87,6 +90,8 @@ export class Car {
   dwell = 0;
   /** 0 closed .. 1 open */
   doors = 0;
+  /** how long the doors were held for people still on their way (s) */
+  hold = 0;
   phase = 0;
   gone = false;
   spawned = 0;
@@ -108,11 +113,14 @@ export interface SimOptions {
   nav: NavData;
   signals: Signals;
   types: VehicleType[];
+  /** built beforehand (networkSteps) */
+  net?: Network;
   seed?: number;
   /** is this spot on screen (a vehicle must not appear or vanish there)? default: never */
   visible?: (x: number, y: number) => boolean;
   /** people and players near a point (fills out, returns the count) */
-  bodies?: (x: number, y: number, r: number, out: Body[]) => number;
+  /** z: height of the road there (NaN: unknown) */
+  bodies?: (x: number, y: number, r: number, out: Body[], z: number) => number;
   /** only vehicles this close to the focus look out for people */
   focus?: () => { x: number; y: number };
 }
@@ -127,6 +135,8 @@ export class Traffic {
   /** people are looked for within this of the focus (m) */
   awareness = 110;
   readonly counts = { spawned: 0, left: 0, clamps: 0, grants: 0, stuck: 0, changes: 0, served: 0, honks: 0, dropped: 0 };
+  /** vehicles ever built (slots) */
+  made = 0;
   private seqNo = 1;
   private ids = 1;
   private tick = 0;
@@ -144,7 +154,7 @@ export class Traffic {
 
   constructor(o: SimOptions) {
     this.o = o;
-    this.net = buildNetwork(o.nav);
+    this.net = o.net ?? buildNetwork(o.nav);
     this.types = o.types;
     this.rng = (o.seed ?? 1) >>> 0 || 1;
     for (const e of this.net.entries) this.entryWeight.push(e.speed * e.speed * (e.bus ? 0.12 : 1));
@@ -177,7 +187,7 @@ export class Traffic {
   }
 
   private make(typeIndex: number, lane: Track, s: number, v: number): Car {
-    const c = this.free.pop() ?? new Car();
+    const c = this.free.pop() ?? new Car(this.made++);
     c.id = this.ids++;
     c.type = this.types[typeIndex]; c.typeIndex = typeIndex;
     c.look = (this.rand() * 4294967296) >>> 0;
@@ -211,6 +221,7 @@ export class Traffic {
     let r = this.rand() * sum, k = 0;
     while (k < E.length - 1 && (r -= this.entryWeight[k]) > 0) k++;
     const lane = E[k];
+    if (lane.innerIn && (!this.o.visible || this.seen(lane, 0))) return false;
     const last = lane.cars[lane.cars.length - 1] as Car | undefined;
     const ti = this.pickType(lane);
     if (ti < 0) return false;
@@ -288,7 +299,7 @@ export class Traffic {
       const to = t.to!;
       // busier streets draw more traffic; buses keep to them
       const main = Math.pow(to.speed / 11, c.type.kind === 'bus' ? 8 : 2);
-      return k * main * (turnBus(t) ? 6 : 1) * (to.cars.length * 7 > to.len ? 0.25 : 1);
+      return k * main * (turnBus(t) ? 6 : 1) * (to.cars.length * 7 > to.len ? 0.25 : 1) * (to.innerOut ? 0.15 : 1);
     };
     for (const t of lane.outs) sum += w(t);
     if (sum > 0) {
@@ -307,7 +318,7 @@ export class Traffic {
     c.stopAt = -1; c.stopLane = null;
     const s = c.odo - c.on0[0];
     if (c.type.kind === 'bus') {
-      for (const a of lane.stops) if (a > s + 18 && a < lane.len - 1) { c.stopAt = a; c.stopLane = lane; c.dwell = 9 + this.rand() * 13; break; }
+      for (const a of lane.stops) if (a > s + 18 && a < lane.len - 1) { c.stopAt = a; c.stopLane = lane; c.dwell = 9 + this.rand() * 13; c.hold = 0; break; }
     } else if (c.type.kind === 'van' && lane.left && !lane.right && lane.len > 75 && !c.hazard && this.rand() < 0.16) {
       c.stopAt = Math.max(s + 30, 28) + this.rand() * Math.max(0, lane.len - 60 - Math.max(s + 30, 28));
       if (c.stopAt > lane.len - 28) c.stopAt = -1;
@@ -457,7 +468,7 @@ export class Traffic {
         if (h.route[0] !== w) { if (!h.granted && h.v < 1 && L.len - h.s < 40) break; continue; } // the queue behind it is going nowhere
         seen++;
         if (h.granted) continue; // counted among the holders
-        if (h.noRoom && h.v < 1) continue;
+        if (h.v < 1 && (h.noRoom || (h.waited > 5 && c.waited > h.waited))) continue; // it can't go itself: the longer wait goes first
         const dist = L.len - h.s;
         if (control === 'signal' && this.o.signals.lane(L.id, this.time) === 'yellow' && this.canStop(h, dist, 2.6)) continue;
         const eta = (dist + x.b0) / Math.max(h.v, 4);
@@ -530,7 +541,7 @@ export class Traffic {
     const x0 = p[0], y0 = p[1];
     if (Math.abs(x0 - f.x) > this.awareness || Math.abs(y0 - f.y) > this.awareness) return Infinity;
     const look = Math.min(32, 6 + c.v * 0.8 + (c.v * c.v) / (2 * B_COMF));
-    const n = this.o.bodies(x0 + p[2] * look * 0.5, y0 + p[3] * look * 0.5, look * 0.5 + 5, this.out);
+    const n = this.o.bodies(x0 + p[2] * look * 0.5, y0 + p[3] * look * 0.5, look * 0.5 + 5, this.out, t.z ? t.height(c.s, 0) : NaN);
     let best = Infinity;
     if (n) {
       const half = c.type.width / 2 + 0.35;
@@ -566,6 +577,22 @@ export class Traffic {
       }
     }
     return best - 1.6;
+  }
+
+  /** is somebody still walking to the open doors (or just out of them)? */
+  private boarding(c: Car): boolean {
+    const f = this.o.focus?.(), p = this.p, t = c.front, L = c.type.length;
+    if (!f || !this.o.bodies) return false;
+    this.pathPoint(c, L * 0.45, p);
+    if (Math.abs(p[0] - f.x) > this.awareness || Math.abs(p[1] - f.y) > this.awareness) return false;
+    const n = this.o.bodies(p[0], p[1], L * 0.5 + 6, this.out, t.z ? t.height(c.s, 0) : NaN), half = c.type.width / 2;
+    for (let i = 0; i < n; i++) {
+      const b = this.out[i], dx = b.x - p[0], dy = b.y - p[1], side = dx * p[3] - dy * p[2], along = dx * p[2] + dy * p[3];
+      if (Math.abs(along) > L * 0.5 + 2 || side > half + 5) continue;
+      // in the doorway, or on the kerb side and coming closer
+      if (Math.abs(side) < half + 0.35 || (side > 0 && b.vx * p[3] - b.vy * p[2] < -0.35)) return true;
+    }
+    return false;
   }
 
   /** the lane point d m ahead of the front bumper, along the route, into this.p */
@@ -646,6 +673,7 @@ export class Traffic {
         if (c.type.kind === 'van' && d < 35) c.hazard = true;
         if (d < 0.7 && c.v < 0.15) {
           c.dwell -= THINK;
+          if (c.type.kind === 'bus' && c.dwell < 0.5 && c.hold < 14 && this.boarding(c)) { c.dwell = 0.5; c.hold += THINK; }
           if (c.dwell < 0 && c.doors <= 0) { c.stopLane = null; c.stopAt = -1; c.curb = 0; c.hazard = false; this.counts.served++; }
         }
       }
@@ -678,7 +706,7 @@ export class Traffic {
           for (let k = 0; k < c.granted; k++) { wall = Math.min(wall, this.crossing(c, c.route[k], d)); d += c.route[k].len + c.route[k].to!.len; }
           if (c.granted < c.route.length) wall = Math.min(wall, d - 0.5);
         }
-      } else if (!t.edgeOut) wall = Math.min(wall, Math.max(0, toEnd - 1));
+      } else if (!t.edgeOut || (t.innerOut && toEnd > 0.5 && this.o.visible && this.seen(t, t.len))) wall = Math.min(wall, Math.max(0, toEnd - 1));
     } else {
       if (c.creeping) {
         // route[0] is the turn after the next lane; this one is asked for from inside
@@ -793,7 +821,7 @@ export class Traffic {
     for (let i = cars.length - 1; i >= 0; i--) {
       const c = cars[i];
       this.move(c, dt);
-      if (c.gone || (c.front.edgeOut && !c.route.length && c.s - c.type.length > c.front.len)) this.remove(i);
+      if (c.front.edgeOut && !c.route.length && (c.s - c.type.length > c.front.len || (c.front.innerOut && c.front.len - c.s < 1.5 && !(this.o.visible && this.seen(c.front, c.front.len))))) this.remove(i);
     }
   }
 
@@ -817,6 +845,11 @@ export class Traffic {
       const i = Math.floor(this.rand() * this.cars.length), c = this.cars[i];
       if (c && c.still > 150 && c.blocker !== 3 && this.unseen(c)) { this.remove(i); this.counts.stuck++; }
     }
+  }
+
+  private seen(t: Track, s: number) {
+    t.at(s, this.p);
+    return this.o.visible!(this.p[0], this.p[1]);
   }
 
   private unseen(c: Car) {
@@ -906,6 +939,13 @@ export class Traffic {
     }
     if (lat) { out[0] += out[3] * lat; out[1] -= out[2] * lat; }
     return t;
+  }
+  /** road height `back` m behind the front bumper */
+  heightAt(c: Car, back: number): number {
+    const o = c.odo - back;
+    let i = 0;
+    while (i < c.on.length - 1 && o < c.on0[i]) i++;
+    return c.on[i].height(o - c.on0[i], c.lat);
   }
   /** arc length on the track pathPoint(c, back) returned */
   pathS(c: Car, back: number) {

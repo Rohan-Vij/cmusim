@@ -47,6 +47,9 @@ export class Track {
   sign: 'stop' | 'yield' | null = null;
   edgeIn = false;
   edgeOut = false;
+  /** that end is a dead end inside the map, not its edge */
+  innerIn = false;
+  innerOut = false;
   left: Track | null = null;
   right: Track | null = null;
   /** routes from here go on for ever or leave the map */
@@ -126,11 +129,11 @@ export class Track {
 }
 
 /** about a metre per sample, corners eased (the ends stay where they are) */
-function resample(path: XY[]) {
+function resample(path: XY[], step = 1, passes = 6) {
   const cum = [0];
   for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
   const total = Math.max(cum[cum.length - 1], 0.5);
-  const n = Math.max(3, Math.round(total) + 1);
+  const n = Math.max(3, Math.round(total / step) + 1);
   let x = new Float64Array(n), y = new Float64Array(n);
   let k = 0;
   for (let i = 0; i < n; i++) {
@@ -140,7 +143,7 @@ function resample(path: XY[]) {
     x[i] = path[k][0] + (path[k + 1][0] - path[k][0]) * t;
     y[i] = path[k][1] + (path[k + 1][1] - path[k][1]) * t;
   }
-  for (let pass = 0; pass < 6; pass++) {
+  for (let pass = 0; pass < passes; pass++) {
     const x2 = x.slice(), y2 = y.slice();
     for (let i = 1; i < n - 1; i++) { x2[i] = (x[i - 1] + 2 * x[i] + x[i + 1]) / 4; y2[i] = (y[i - 1] + 2 * y[i] + y[i + 1]) / 4; }
     x = x2; y = y2;
@@ -150,13 +153,24 @@ function resample(path: XY[]) {
   return { x: Float32Array.from(x), y: Float32Array.from(y), len };
 }
 
+function tangents(t: Track) {
+  const o = new Float32Array(t.n * 2);
+  for (let i = 0; i < t.n; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(t.n - 1, i + 1), x = t.x[b] - t.x[a], y = t.y[b] - t.y[a], l = Math.hypot(x, y) || 1;
+    o[i * 2] = x / l; o[i * 2 + 1] = y / l;
+  }
+  return o;
+}
+
 /** the stretches of a and b that come within `d` m of each other, or null */
-function overlap(a: Track, b: Track, d: number): Conflict | null {
+function overlap(a: Track, b: Track, d: number, ta: Float32Array, tb: Float32Array): Conflict | null {
   let a0 = Infinity, a1 = -1, b0 = Infinity, b1 = -1;
   for (let i = 0; i < a.n; i++) {
     for (let j = 0; j < b.n; j++) {
       const dx = a.x[i] - b.x[j], dy = a.y[i] - b.y[j];
-      if (dx * dx + dy * dy > d * d) continue;
+      const q = dx * dx + dy * dy;
+      // side by side a little apart is fine; at an angle long bodies need more
+      if (q > d * d && (q > (d + 0.65) * (d + 0.65) || Math.abs(ta[i * 2] * tb[j * 2] + ta[i * 2 + 1] * tb[j * 2 + 1]) > 0.92)) continue;
       if (i < a0) a0 = i; if (i > a1) a1 = i;
       if (j < b0) b0 = j; if (j > b1) b1 = j;
     }
@@ -164,25 +178,104 @@ function overlap(a: Track, b: Track, d: number): Conflict | null {
   return a1 < 0 ? null : { other: b, a0: a0 * a.ds, a1: a1 * a.ds, b0: b0 * b.ds, b1: b1 * b.ds, yields: false };
 }
 
+/** centre lines side by side keep this far apart (m): two buses with their mirrors pass each other */
+const APART = 3.15;
+
+/** The lanes' and turns' paths, with lanes that run closer together than two wide vehicles eased apart. */
+function* spread(nav: NavData): Generator<void, { lanes: XY[][]; turns: XY[][] }> {
+  const n = nav.lanes.length;
+  const P = nav.lanes.map((l) => {
+    const r = resample(l.path, 2, 0);
+    return { x: r.x, y: r.y, dx: new Float32Array(r.x.length), dy: new Float32Array(r.x.length), wide: l.width >= 2.85 };
+  });
+  const grid = new Map<number, number[]>(), C = 5, key = (x: number, y: number) => Math.floor(x / C) * 4096 + Math.floor(y / C);
+  P.forEach((p, i) => { if (p.wide) for (let k = 0; k < p.x.length; k++) { const q = key(p.x[k], p.y[k]); let g = grid.get(q); if (!g) grid.set(q, (g = [])); g.push(i, k); } });
+  const dir = (p: { x: Float32Array; y: Float32Array }, k: number) => {
+    const a = Math.max(0, k - 1), b = Math.min(p.x.length - 1, k + 1), x = p.x[b] - p.x[a], y = p.y[b] - p.y[a], l = Math.hypot(x, y) || 1;
+    return [x / l, y / l];
+  };
+  for (let pass = 0; pass < 5; pass++) {
+    for (let i = 0; i < n; i++) {
+      const p = P[i];
+      if (!p.wide) continue;
+      if (i % 24 === 0) yield;
+      const m = p.x.length, push = new Float32Array(m);
+      for (let k = 0; k < m; k++) {
+        const [tx, ty] = dir(p, k);
+        let l = 0, r = 0;
+        for (let gx = -1; gx <= 1; gx++) for (let gy = -1; gy <= 1; gy++) {
+          const g = grid.get(key(p.x[k] + gx * C, p.y[k] + gy * C));
+          if (g) for (let e = 0; e < g.length; e += 2) {
+            if (g[e] === i) continue;
+            const q = P[g[e]], j = g[e + 1], ox = q.x[j] + q.dx[j] - p.x[k] - p.dx[k], oy = q.y[j] + q.dy[j] - p.y[k] - p.dy[k];
+            if (Math.abs(ox * tx + oy * ty) > 1.2) continue;
+            const [ux, uy] = dir(q, j), across = ox * ty - oy * tx;
+            if (Math.abs(ux * tx + uy * ty) < 0.9 || Math.abs(across) < 1.2 || Math.abs(across) > APART) continue;
+            if (across > 0) r = Math.max(r, APART - across); else l = Math.max(l, APART + across);
+          }
+        }
+        push[k] = (l - r) / 2;
+      }
+      // away from the neighbour, eased in and out along the lane
+      for (let k = 0; k < m; k++) {
+        let sum = 0, w = 0;
+        for (let e = -4; e <= 4; e++) { const q = Math.max(0, Math.min(m - 1, k + e)), z = 5 - Math.abs(e); sum += push[q] * z; w += z; }
+        const [tx, ty] = dir(p, k);
+        p.dx[k] += (ty * sum) / w; p.dy[k] -= (tx * sum) / w;
+        const d = Math.hypot(p.dx[k], p.dy[k]);
+        if (d > 0.6) { p.dx[k] *= 0.6 / d; p.dy[k] *= 0.6 / d; }
+      }
+    }
+  }
+  const index = new Map(nav.lanes.map((l, i) => [l.id, i]));
+  return {
+    lanes: P.map((p) => Array.from(p.x, (x, k): XY => [x + p.dx[k], p.y[k] + p.dy[k]])),
+    // a turn follows the lane ends it joins
+    turns: nav.turns.map((u) => {
+      const a = P[index.get(u.from) ?? -1], b = P[index.get(u.to) ?? -1];
+      if (!a || !b || u.path.length < 2) return u.path;
+      const cum = [0];
+      for (let k = 1; k < u.path.length; k++) cum.push(cum[k - 1] + Math.hypot(u.path[k][0] - u.path[k - 1][0], u.path[k][1] - u.path[k - 1][1]));
+      const e = a.x.length - 1, L = cum[cum.length - 1] || 1;
+      return u.path.map(([x, y], k): XY => { const t = cum[k] / L; return [x + a.dx[e] * (1 - t) + b.dx[0] * t, y + a.dy[e] * (1 - t) + b.dy[0] * t]; });
+    }),
+  };
+}
+
 export interface Junction { id: number; control: 'signal' | 'stop' | 'yield' | 'none'; lanes: Track[]; turns: Track[]; x: number; y: number }
 
 export interface Network { tracks: Track[]; lanes: Track[]; turns: Track[]; junctions: Map<number, Junction>; entries: Track[]; laneById: Map<number, Track>; /** m of lane */ laneLength: number }
 
+/** all at once (tests) */
 export function buildNetwork(nav: NavData): Network {
+  const g = networkSteps(nav);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+
+/** in slices of a few ms: about 0.3 s of work that must not stall a frame */
+export function* networkSteps(nav: NavData): Generator<void, Network> {
   const tracks: Track[] = [], lanes: Track[] = [], turns: Track[] = [];
   const laneById = new Map<number, Track>(), turnById = new Map<number, Track>();
-  for (const l of nav.lanes) {
-    const t = new Track(tracks.length, l.id, true, l.path, l.speed);
+  const paths = yield* spread(nav);
+  // the map's edge: lanes that begin or end elsewhere are dead ends (vehicles appear and vanish there only unseen)
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const l of nav.lanes) for (const [x, y] of l.path) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+  const atEdge = ([x, y]: XY) => Math.min(x - b[0], y - b[1], b[2] - x, b[3] - y) < 12;
+  for (let i = 0; i < nav.lanes.length; i++) {
+    const l = nav.lanes[i];
+    const t = new Track(tracks.length, l.id, true, paths.lanes[i], l.speed);
+    t.innerIn = l.edgeIn && !atEdge(l.path[0]); t.innerOut = l.edgeOut && !atEdge(l.path[l.path.length - 1]);
     t.width = l.width; t.junction = l.junction; t.stops = [...(l.stops ?? [])].sort((p, q) => p - q);
     t.edgeIn = l.edgeIn; t.edgeOut = l.edgeOut; t.bus = l.bus ?? false;
     tracks.push(t); lanes.push(t); laneById.set(l.id, t);
   }
   const junctions = new Map<number, Junction>();
   for (const j of nav.junctions) junctions.set(j.id, { id: j.id, control: j.control, lanes: [], turns: [], x: j.at[0], y: j.at[1] });
-  for (const u of nav.turns) {
+  for (let i = 0; i < nav.turns.length; i++) {
+    const u = nav.turns[i];
     const from = laneById.get(u.from), to = laneById.get(u.to);
     if (!from || !to || u.path.length < 2) continue;
-    const t = new Track(tracks.length, u.id, false, u.path, Math.min(from.speed, to.speed));
+    const t = new Track(tracks.length, u.id, false, paths.turns[i], Math.min(from.speed, to.speed));
     t.from = from; t.to = to; t.kind = u.kind; t.bus = u.bus ?? false; t.junction = u.junction; t.width = Math.min(from.width, to.width);
     t.rank = u.kind === 'straight' ? 3 : u.kind === 'right' ? 2 : u.kind === 'left' ? 1 : 0;
     from.outs.push(t); to.ins.push(t);
@@ -199,7 +292,7 @@ export function buildNetwork(nav: NavData): Network {
   const box = turns.map((t) => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (let i = 0; i < t.n; i++) { x0 = Math.min(x0, t.x[i]); x1 = Math.max(x1, t.x[i]); y0 = Math.min(y0, t.y[i]); y1 = Math.max(y1, t.y[i]); }
-    return [x0 - CLEAR, y0 - CLEAR, x1, y1];
+    return [x0 - CLEAR - 0.7, y0 - CLEAR - 0.7, x1, y1];
   });
   const listed = new Set<string>(), first = new Set<string>();
   let ruled = false;
@@ -208,19 +301,22 @@ export function buildNetwork(nav: NavData): Network {
   const main = (t: Track) => Math.round(t.from!.speed) * 10 + t.rank * 2 + (t.from!.id % 97) * 0.001;
   const yields = (a: Track, b: Track) => ruled ? first.has(`${a.id},${b.id}`) : junctions.get(a.junction)?.control === 'signal' ? b.rank > a.rank : main(b) > main(a);
   for (const u of nav.turns) for (const c of u.conflicts ?? []) { listed.add(`${u.id},${c}`); listed.add(`${c},${u.id}`); }
+  yield;
+  const tan = turns.map(tangents);
   for (let i = 0; i < turns.length; i++) {
+    if (i % 12 === 0) yield;
     for (let j = i + 1; j < turns.length; j++) {
       const a = turns[i], b = turns[j];
       if (box[i][0] > box[j][2] || box[j][0] > box[i][2] || box[i][1] > box[j][3] || box[j][1] > box[i][3]) continue;
       if (a.to === b.from || b.to === a.from) continue;
-      const o = overlap(a, b, a.from === b.from ? 2.5 : CLEAR);
+      const o = overlap(a, b, a.from === b.from ? 2.5 : CLEAR, tan[i], tan[j]);
       if (a.from === b.from) {
         // the overlap measured from the start: later stretches (both into the same lane) count too
         const sa = a.to === b.to ? a.len : o?.a1 ?? 2, sb = a.to === b.to ? b.len : o?.b1 ?? 2;
         a.siblings.push({ t: b, s: sb }); b.siblings.push({ t: a, s: sa });
         continue;
       }
-      const c = o ?? (listed.has(`${a.id},${b.id}`) ? overlap(a, b, CLEAR + 1.2) : null);
+      const c = o ?? (listed.has(`${a.id},${b.id}`) ? overlap(a, b, CLEAR + 1.2, tan[i], tan[j]) : null);
       if (!c) continue;
       if (a.to === b.to) { c.a1 = a.len; c.b1 = b.len; }
       c.yields = yields(a, b);
@@ -233,6 +329,29 @@ export function buildNetwork(nav: NavData): Network {
     for (const k of t.conflicts) c = Math.min(c, k.a0);
     t.creep = t.kind === 'left' && c < t.len ? Math.max(0, c - 0.6) : 0;
   }
+
+  yield;
+  // where people wait for the bus there is a stop, whether the lanes know it or not
+  const at = [0, 0, 0, 0];
+  for (const q of nav.spots ?? []) {
+    if (q.kind !== 'busstop') continue;
+    let best = 8.5, lane: Track | null = null, pos = 0;
+    for (const l of lanes) {
+      if (!l.alive || l.speed < 8 || l.width < 2.85 || l.len < 40) continue;
+      for (let i = 0; i < l.n; i += 2) {
+        const dx = q.at[0] - l.x[i], dy = q.at[1] - l.y[i];
+        if (dx * dx + dy * dy > best * best) continue;
+        l.at(i * l.ds, at);
+        if (dx * at[3] - dy * at[2] < 1) continue; // on the wrong side of the road
+        best = Math.hypot(dx, dy); lane = l; pos = i * l.ds;
+      }
+    }
+    if (!lane) continue;
+    const s = Math.min(lane.len - 3, Math.max(20, pos + 2.5));
+    if (lane.stops.some((o) => Math.abs(o - s) < 45)) continue;
+    lane.stops = [...lane.stops, s].sort((a, b) => a - b);
+  }
+  yield;
 
   // lanes side by side
   const p = [0, 0, 0, 0], q = [0, 0, 0, 0];
@@ -251,6 +370,7 @@ export function buildNetwork(nav: NavData): Network {
     }
   }
 
+  yield;
   // crosswalks over lanes and turns
   nav.edges.forEach((e, edge) => {
     if (e.kind !== 'crosswalk') return;
