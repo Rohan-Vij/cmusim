@@ -19,10 +19,17 @@ export interface NavData {
   /** things people do somewhere */
   spots: NavSpot[];
 }
-export interface NavLane { id: number; road: string; path: XY[]; /** m/s */ speed: number; width: number; junction: number; /** false: a car may not appear or leave here */ edgeIn: boolean; edgeOut: boolean; /** arc lengths of bus stops */ stops: number[]; }
-export interface NavTurn { id: number; from: number; to: number; path: XY[]; kind: 'left' | 'right' | 'straight' | 'u'; junction: number; /** turn ids whose curves cross this one */ conflicts: number[]; /** crosswalk edge ids it drives over */ crosswalks: number[]; }
-export interface NavJunction { id: number; at: XY; control: 'signal' | 'stop' | 'yield' | 'none'; /** signal only: lane ids that are green together, in order */ phases: number[][]; /** crosswalk edge ids that walk in each phase */ walk: number[][]; }
-export interface NavEdge { a: number; b: number; path: XY[]; /** usable width (m) */ width: number; kind: 'sidewalk' | 'path' | 'plaza' | 'steps' | 'crosswalk'; /** crosswalk only */ junction?: number; /** lanes and turns a crosswalk crosses */ lanes?: number[]; }
+export interface NavLane { id: number; road: string; path: XY[]; /** m/s */ speed: number; width: number; junction: number; /** false: a car may not appear or leave here */ edgeIn: boolean; edgeOut: boolean; /** arc lengths of bus stops */ stops: number[];
+  /** buses only: cars must not pick a turn into it */ bus?: boolean; }
+export interface NavTurn { id: number; from: number; to: number; path: XY[]; kind: 'left' | 'right' | 'straight' | 'u'; junction: number; /** turn ids whose curves cross this one */ conflicts: number[]; /** crosswalk edge ids it drives over */ crosswalks: number[];
+  /** the conflicting turns that go first (oncoming traffic before a left turn, the main road before a side street) */ yieldTo?: number[];
+  /** buses only (from or into a bus lane) */ bus?: boolean; }
+export interface NavJunction { id: number; at: XY; control: 'signal' | 'stop' | 'yield' | 'none'; /** signal only: lane ids that are green together, in order */ phases: number[][]; /** crosswalk edge ids that walk in each phase */ walk: number[][];
+  /** seconds of green (or walk) of each phase */ green?: number[];
+  /** lanes that stop at a stop sign / give way here before they go on */ stop?: number[]; yield?: number[]; }
+export interface NavEdge { a: number; b: number; path: XY[]; /** usable width (m) */ width: number; kind: 'sidewalk' | 'path' | 'plaza' | 'steps' | 'crosswalk'; /** crosswalk only */ junction?: number; /** ids of the lanes a crosswalk crosses (almost always none: lanes end at it and turns drive over it) */ lanes?: number[];
+  /** ids of the turns that drive over a crosswalk */ turns?: number[];
+  /** on a bridge deck: the height of each path point (elsewhere the ground's) */ z?: number[]; }
 export type SpotKind = 'door' | 'bench' | 'cafe' | 'busstop' | 'lawn' | 'stand' | 'court' | 'edge';
 export interface NavSpot { kind: SpotKind; at: XY; heading: number; node: number; /** seat height, or the spot's height over the terrain (m) */ z?: number; capacity: number; /** building id, area or landscape object id */ ref?: string; }
 
@@ -66,8 +73,9 @@ export interface NpcContext {
   camera: THREE.PerspectiveCamera;
   nav: NavData;
   signals: Signals;
-  /** the walking surface height (terrain, decks, steps) at local x, y */
-  ground(x: number, y: number): number;
+  /** the walking surface height (terrain, decks, steps) at local x, y. Where one passes over another (a bridge), the
+   * highest that is no more than a step above `near`, the walker's present height; without it, the top one. */
+  ground(x: number, y: number, near?: number): number;
   /** the players and driven buggies near the camera */
   players(): readonly Body[];
   /** NPC cars / people near a point; each part answers for its own kind (allocation-free: fills `out`, returns the count) */
