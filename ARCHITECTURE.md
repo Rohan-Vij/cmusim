@@ -783,6 +783,18 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
 
 NPCs (docs/NPC.md)
 - `src/npc/types.ts`: the contracts between the NPC parts (navigation data, signals, people state, the part interface).
+- `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` after the first frames; `cmusim.npc`): loads
+  `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (compiled with
+  `pipeline.compileLate` before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
+- `src/npc/nav.ts`: `WalkGraph` (typed arrays, grid queries without allocation), `Router` (a shared next-step field per goal,
+  computed within a per-frame budget, the least used reused), `Surface` (terrain, steps, ramps, bridge decks).
+  `src/npc/kinds.ts`: the spot kinds by number.
+- `src/npc/signals.ts` (`SignalClock`): green / yellow / all red and the walk phases as a pure function of the wall clock.
+  `src/npc/lamps.ts`: lights the right lens of the site's traffic and pedestrian signals, two instanced draws.
+- `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow.
+- `pipeline/build_npc_nav.py` (parts `npc_lanes.py`, `npc_walks.py`, `npc_spots.py`; checks `npc_audit.py`; `--plan` drawings
+  `npc_plan.py`; hero collision meshes read by `scripts/npc-hero-mesh.mjs`) writes `npc_nav.json`; re-run it after a change to
+  streets, landscape, buildings, parked cars or bridges.
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.
