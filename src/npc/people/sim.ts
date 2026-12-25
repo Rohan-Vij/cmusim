@@ -88,7 +88,7 @@ export class PeopleSim {
   private s: Float32Array; private rem: Float32Array; private latT: Float32Array; private pref: Float32Array; private hold: Float32Array;
   private base: Float32Array;
   readonly goal: Int32Array; private goalNode: Int32Array; readonly spot: Int32Array; private seat: Int32Array; private gSeat: Int32Array; private loops: Int32Array; private dest: Int32Array;
-  private wx: Float32Array; private wn: Uint8Array; private wi: Uint8Array; private after: Uint8Array;
+  private detA: Float32Array; private detT: Float32Array; private wx: Float32Array; private wn: Uint8Array; private wi: Uint8Array; private after: Uint8Array;
   private sx: Float32Array; private sy: Float32Array; private fx: Float32Array; private fy: Float32Array; private faceH: Float32Array; private seatA: Uint8Array; private seatZ: Float32Array;
   private ax: Float32Array; private ay: Float32Array; private ah: Float32Array; private phase: Float32Array;
   private doT: Float32Array; private evT: Float32Array; private wait: Float32Array; readonly stuck: Float32Array; private ghost: Float32Array;
@@ -147,7 +147,7 @@ export class PeopleSim {
     this.role = b(); this.flags = i(); this.route = i(R); this.rPos = i(); this.rLen = i();
     this.s = f(); this.rem = f(); this.latT = f(); this.pref = f(); this.hold = f(); this.base = f();
     this.goal = i(); this.goalNode = i(); this.spot = i(); this.seat = i(); this.gSeat = i(); this.loops = i(); this.dest = i();
-    this.wx = f(6); this.wn = b(); this.wi = b(); this.after = b();
+    this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
     this.ax = f(); this.ay = f(); this.ah = f(); this.phase = f();
     this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.gateT = f();
@@ -331,7 +331,9 @@ export class PeopleSim {
     let err = 0;
     if (d <= 0.08) this.turn[i] = 0;
     else {
-      err = wrap(Math.atan2(dx, dy) - this.h[i]);
+      const round = this.detT[i] > 0; // going round something solid
+      if (round) this.detT[i] -= dt;
+      err = wrap((round ? this.detA[i] : Math.atan2(dx, dy)) - this.h[i]);
       if (this.spd[i] > 0.05 || v > 0.05) this.rotate(i, err, dt, this.role[i] === ROLE.jogger ? 3.4 : 3); else this.turn[i] = 0;
     }
     const a = Math.abs(err);
@@ -399,7 +401,7 @@ export class PeopleSim {
     if (!end) {
       const nx = route[b + rPos[i] + 1];
       if (g.kind[nx >> 1] === KIND.crosswalk && left < 7) {
-        if (!(this.flags[i] & GATE) || left > 1) {
+        if (!(this.flags[i] & GATE) || left > 0.3) {
           const go = left > 3.2 ? this.lightFor(nx >> 1) : this.gate(i, nx);
           if (left < 1 && go) this.flags[i] |= GATE; else this.flags[i] &= ~GATE;
           if (!go) {
@@ -461,8 +463,8 @@ export class PeopleSim {
     this.wall(i, every, tx, ty);
     this.press(i, dt, every);
     // clip
-    if (spd[i] > 0.3) { this.walkAct(i); if (!waiting) this.wait[i] = 0; }
-    else if (spd[i] < 0.06) {
+    if (spd[i] > 0.3) { if (this.since[i] > 0.25 || spd[i] > 0.9) this.walkAct(i); if (!waiting) this.wait[i] = 0; }
+    else if (spd[i] < 0.06 && this.since[i] > 0.35) {
       if (waiting && this.wait[i] > 3.5 && this.slotFor(this.lead[i]) < 0 && !(this.flags[i] & UMB) && this.role[i] !== ROLE.dog && hash01(this.look[i] ^ 0x77) < 0.4) this.set(i, ACT.phone);
       else if (this.act[i] !== ACT.phone) this.standAct(i);
     }
@@ -627,12 +629,12 @@ export class PeopleSim {
     const d = Math.max(0.12, this.spd[i] * (every / 45)), x = this.px[i], y = this.py[i], h = this.h[i];
     if (!this.blocked(x + Math.sin(h) * d, y + Math.cos(h) * d) || this.blocked(x, y)) return;
     // the free direction nearest to where we want to go
-    const want = Math.atan2(tx - x, ty - y), q = Math.max(0.3, d);
+    const want = this.detT[i] > 0 ? this.detA[i] : Math.atan2(tx - x, ty - y), q = Math.max(0.5, d);
     for (let k = 1; k <= 7; k++) for (let sg = -1; sg <= 1; sg += 2) {
       const a = want + sg * k * 0.3;
-      if (this.blocked(x + Math.sin(a) * q, y + Math.cos(a) * q)) continue;
+      if (this.blocked(x + Math.sin(a) * q, y + Math.cos(a) * q) || this.blocked(x + Math.sin(a) * 0.25, y + Math.cos(a) * 0.25)) continue;
       const err = wrap(a - h);
-      this.turn[i] = clamp(err * 6, -5, 5); this.spd[i] = 0; // turn first, then go
+      this.turn[i] = clamp(err * 6, -5, 5); this.spd[i] = 0; this.detA[i] = wrap(a); this.detT[i] = 0.9; // turn first, then go
       return;
     }
     this.spd[i] = 0;
@@ -718,7 +720,7 @@ export class PeopleSim {
     g.at(code, s);
     this.goLocal(i, g.x + g.ty * l, g.y - g.tx * l);
   }
-  private goLocal(i: number, x: number, y: number) { this.mode[i] = MODE.local; this.wn[i] = 1; this.wi[i] = 0; this.wx[i * 6] = x; this.wx[i * 6 + 1] = y; this.stuck[i] = 0; }
+  private goLocal(i: number, x: number, y: number) { this.mode[i] = MODE.local; this.wn[i] = 1; this.wi[i] = 0; this.wx[i * 8] = x; this.wx[i * 8 + 1] = y; this.stuck[i] = 0; }
 
   private sideEvent(i: number, code: number, left: number) {
     this.evT[i] = 14 + 50 * this.rnd();
@@ -776,7 +778,7 @@ export class PeopleSim {
   // ------------------------------------------------------------------------------------------------ off the graph
 
   private local(i: number, dt: number, every: number) {
-    const b = i * 6, k = this.wi[i], last = k >= this.wn[i] - 1, tx = this.wx[b + k * 2], ty = this.wx[b + k * 2 + 1];
+    const b = i * 8, k = this.wi[i], last = k >= this.wn[i] - 1, tx = this.wx[b + k * 2], ty = this.wx[b + k * 2 + 1];
     const dx = tx - this.px[i], dy = ty - this.py[i], d = Math.hypot(dx, dy), gone = this.after[i] === AFTER.gone;
     let v = Math.min(this.pace(i), this.role[i] === ROLE.jogger ? 2.4 : 1.7);
     const stopAt = last && this.after[i] !== AFTER.route && !gone;
@@ -797,8 +799,8 @@ export class PeopleSim {
     this.steer(i, ax, ay, Math.min(v, cap), dt);
     if (!(gone && last) && !(this.after[i] === AFTER.seat && last) && this.after[i] !== AFTER.route) this.wall(i, every, tx, ty);
     this.press(i, dt, every);
-    if (this.spd[i] > 0.25) this.walkAct(i); else if (this.spd[i] < 0.05) this.standAct(i);
-    this.stuck[i] += dt * (this.spd[i] < 0.2 ? 1 : 0.12);
+    if (this.spd[i] > 0.25) { if (this.since[i] > 0.25 || this.spd[i] > 0.9) this.walkAct(i); } else if (this.spd[i] < 0.05 && this.since[i] > 0.35) this.standAct(i);
+    this.stuck[i] += dt * (this.spd[i] < 0.2 ? 1 : 0.04);
     if (this.stuck[i] > 3 && this.ghost[i] <= 0) this.ghost[i] = 2.5;
     if (this.ghost[i] > 0) this.ghost[i] -= dt;
     if (this.stuck[i] > 9 && this.after[i] === AFTER.seat && this.spot[i] >= 0) { this.stuck[i] = 0; this.leaveSpot(i, true); }
@@ -1011,11 +1013,13 @@ export class PeopleSim {
 
   /** the end of the walk: from the graph to the goal */
   private approach(i: number, every: number) {
-    const p = this.goal[i], K = this.spKind[p], b = i * 6, w = this.wx, seat = this.gSeat[i];
+    const p = this.goal[i], K = this.spKind[p], b = i * 8, w = this.wx, seat = this.gSeat[i];
     this.goal[i] = this.goalNode[i] = this.gSeat[i] = -1; this.dest[i] = this.spNode[p]; this.rLen[i] = this.rPos[i] = 0; this.stuck[i] = 0; this.latT[i] = 0;
     let n = 0;
-    const via = this.spPath[p] === 2;
-    if (via) { w[b] = this.spVX[p]; w[b + 1] = this.spVY[p]; n = 1; }
+    const via = this.spPath[p] === 2, m = this.o.mask, node = this.spNode[p];
+    // cut the corner at the node only when nothing stands there
+    if (m && !m.clear(this.px[i], this.py[i], via ? this.spVX[p] : this.spX[p], via ? this.spVY[p] : this.spY[p], 0, via ? 0 : 1.2)) { w[b] = this.graph.nx[node]; w[b + 1] = this.graph.ny[node]; n = 1; }
+    if (via) { w[b + n * 2] = this.spVX[p]; w[b + n * 2 + 1] = this.spVY[p]; n++; }
     this.mode[i] = MODE.local; this.wi[i] = 0;
     if (K === SPOT.door || K === SPOT.edge) {
       this.outward(p);
@@ -1076,19 +1080,25 @@ export class PeopleSim {
     if (p >= 0 && (replan || this.rLen[i] === 0)) {
       this.rLen[i] = this.rPos[i] = 0; this.s[i] = 0; this.dest[i] = this.spNode[p];
       this.freeGoal(i); this.flags[i] |= NEEDS;
-      if (replan) this.mode[i] = MODE.route;
+      this.homeward(i, p);
+      if (replan) this.mode[i] = MODE.local;
     }
+  }
+
+  /** local waypoints from a spot back to its node */
+  private homeward(i: number, p: number) {
+    const b = i * 8, node = this.spNode[p];
+    let n = 0;
+    if (this.spPath[p] === 2) { this.wx[b] = this.spVX[p]; this.wx[b + 1] = this.spVY[p]; n = 1; }
+    this.wx[b + n * 2] = this.graph.nx[node]; this.wx[b + n * 2 + 1] = this.graph.ny[node]; n++;
+    this.wn[i] = n; this.wi[i] = 0; this.after[i] = AFTER.route; this.stuck[i] = 0;
   }
 
   /** the next plan is ready: off the seat and back to the walk */
   private getUp(i: number) {
-    const p = this.spot[i], b = i * 6;
+    const p = this.spot[i];
     if (p < 0) { this.mode[i] = MODE.route; return; }
-    let n = 0;
-    if (this.spPath[p] === 2) { this.wx[b] = this.spVX[p]; this.wx[b + 1] = this.spVY[p]; n = 1; }
-    const node = this.spNode[p];
-    this.wx[b + n * 2] = this.graph.nx[node]; this.wx[b + n * 2 + 1] = this.graph.ny[node]; n++;
-    this.wn[i] = n; this.wi[i] = 0; this.after[i] = AFTER.route; this.stuck[i] = 0;
+    this.homeward(i, p);
     this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.ah[i] = this.h[i]; this.phase[i] = 0;
     this.freeSpot(i); this.friend[i] = 0;
     if (this.sitting(i)) { this.mode[i] = MODE.rise; this.standAct(i); } else { this.mode[i] = MODE.local; }
@@ -1526,7 +1536,7 @@ export class PeopleSim {
     let size = 1;
     if (this.role[i] === ROLE.student && this.rnd() < 0.24) size = this.rnd() < 0.7 ? 2 : 3;
     const one = (j: number, k: number) => {
-      const b = j * 6, off = (hash01(this.look[j]) - 0.5) * 0.4;
+      const b = j * 8, off = (hash01(this.look[j]) - 0.5) * 0.4;
       let n = 0;
       this.wx[b] = this.spX[p] + ox * 0.5 + oy * off; this.wx[b + 1] = this.spY[p] + oy * 0.5 - ox * off; n = 1;
       if (this.spPath[p] === 2) { this.wx[b + n * 2] = this.spVX[p]; this.wx[b + n * 2 + 1] = this.spVY[p]; n++; }

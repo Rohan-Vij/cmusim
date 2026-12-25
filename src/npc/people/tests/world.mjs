@@ -177,7 +177,7 @@ export function run(world, opts = {}) {
         if (J !== undefined && k > 0 && p && !world.signals.walk(e, t0 + t) && !world.signals.walk(e, t0 + t - 0.5)) { saw.red++; saw.redList.push([t, id, e]); }
       }
       on.set(id, e);
-      if (e >= 0 && cars) for (const q of cars.cars) if (Math.abs(q.x - x) < 2.3 && Math.abs(q.y - y) < 1.0) { saw.hits++; }
+      if (e >= 0 && e === world.bare && cars && near) for (const q of cars.cars) if (Math.abs(q.x - x) < 2.3 && Math.abs(q.y - y) < 1.0) { if (!saw.hits++) saw.popList.push(['hit', t.toFixed(1), id, x.toFixed(1), y.toFixed(1), st.speed[i].toFixed(2), q.vx]); }
     }
     // gone since the last step
     if (k % 3 === 0 && k > 2) for (const [id, p] of seen) if (p.k < k - 3) { const d = Math.hypot(p.x - c[0], p.y - c[1]); if (d < sim.show - 15 && !nearDoor(world, p.x, p.y, 3) && !opts.busesOk) { saw.popOut++; saw.popList.push(['out', t, p.x, p.y, d]); } seen.delete(id); on.delete(id); }
