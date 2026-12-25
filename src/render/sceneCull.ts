@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
+import { setArchRow } from './archLighting';
 import { buildBatches, type DrawBatch } from './drawBatch';
 
 /**
@@ -150,14 +151,13 @@ export class SceneCull {
    * Meshes with userData.noBatch keep their own draw.
    */
   batchAll() {
-    if (!this.enabled) return;
     const t0 = performance.now(), leaves: THREE.Object3D[] = [];
     for (const r of this.roots) {
       if (r.dirty) this.collect(r);
       for (const o of r.leaves) leaves.push(o);
       r.dirty = true; // the next walk assigns the batches
     }
-    for (const b of buildBatches(leaves)) {
+    for (const b of this.enabled ? buildBatches(leaves) : []) {
       this.batches.push(b);
       b.members.forEach((m, i) => this.batchOf.set(m, [b, i]));
       this.stats.batches++;
@@ -170,6 +170,7 @@ export class SceneCull {
       const a = cells && this.batchOf.get(cells[0]), z = cells && this.batchOf.get(cells[cells.length - 1]);
       if (a && z && a[0] === z[0] && z[1] - a[1] === cells.length - 1) this.batchOf.set(o, [a[0], a[0].alias(a[1], z[1])]);
     }
+    for (const o of leaves) if (!this.batchOf.has(o)) setArchRow(o as THREE.Mesh);
     const hold = new THREE.Group();
     hold.name = 'draw-batches';
     hold.visible = false;

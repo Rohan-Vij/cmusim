@@ -63,6 +63,13 @@ function litMaterial(mat: THREE.Material, openGlass: boolean): THREE.Material {
   return m;
 }
 
+/** Name the hero's row on every vertex of a mesh that draws on its own (userData.archRow, set by the lighting hook). */
+export function setArchRow(mesh: THREE.Mesh) {
+  const g = mesh.geometry, row = mesh.userData.archRow as number | undefined;
+  if (row === undefined || g.getAttribute('archRow')) return;
+  g.setAttribute('archRow', new THREE.BufferAttribute(new Uint16Array(g.getAttribute('position').count).fill(row), 1));
+}
+
 interface LightingOptions { floorHeight?: number; spacing?: number; warm?: string; intensity?: number; litShare?: number; off?: boolean }
 
 export function lightHeroBuilding(root: THREE.Object3D, building: Building, terrain: Terrain): THREE.Object3D | null {
@@ -111,7 +118,9 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
     shade(mesh);
     const arch = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).some((m) => m.defines?.CM_ARCH !== undefined);
     const g = mesh.geometry; // (after shade(): splitting the glass vertices may have replaced it)
-    if (arch && !g.getAttribute('archRow')) g.setAttribute('archRow', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(row), 1));
+    if (!arch) return;
+    mesh.userData.archRow = row;
+    if (!g.getAttribute('cmGlass')) setArchRow(mesh); // (the far shells get theirs in their draw batch)
   };
   const shade = (mesh: THREE.Mesh) => {
     if (Array.isArray(mesh.material)) { mesh.material = mesh.material.map((m) => litMaterial(m, false)); return; }

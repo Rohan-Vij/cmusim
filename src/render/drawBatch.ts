@@ -19,8 +19,9 @@ export type BatchMesh = THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
 /** instanced material -> an equal material for the baked, non-instanced draw (three keys programs on instancing) */
 export const batchTwins = new WeakMap<THREE.Material, THREE.Material>();
 
+const half = (a: unknown) => !!(a as { isFloat16BufferAttribute?: boolean }).isFloat16BufferAttribute;
 const attrKey = (g: THREE.BufferGeometry) => Object.keys(g.attributes).sort()
-  .map((k) => { const a = g.attributes[k]; return `${k}:${a.itemSize}:${a.normalized ? 1 : 0}:${a.array.constructor.name}`; }).join();
+  .map((k) => { const a = g.attributes[k]; return `${k}:${a.itemSize}:${a.normalized ? 1 : 0}:${a.array?.constructor.name}:${half(a) ? 'h' : ''}`; }).join();
 
 const base = THREE.Object3D.prototype;
 
@@ -36,7 +37,7 @@ export function batchKey(o: THREE.Object3D): string | null {
   if (mat.transparent || mat.userData.cmKind === 'foliage' || !mat.visible) return null;
   if (m.onBeforeRender !== base.onBeforeRender || m.onAfterRender !== base.onAfterRender || m.onBeforeShadow !== base.onBeforeShadow || m.onAfterShadow !== base.onAfterShadow) return null;
   if (m.customDepthMaterial || g.groups.length || Object.keys(g.morphAttributes).length || (g as THREE.InstancedBufferGeometry).isInstancedBufferGeometry) return null;
-  for (const a of Object.values(g.attributes)) if (!(a as THREE.BufferAttribute).isBufferAttribute || (a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) return null;
+  for (const a of Object.values(g.attributes)) if (!(a as THREE.BufferAttribute).array || !(a as THREE.BufferAttribute).isBufferAttribute || (a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) return null;
   if (m.matrixWorld.determinant() <= 0) return null;
   return [mat.uuid, g.index ? 'i' : 'n', m.receiveShadow ? 1 : 0, m.layers.mask, m.renderOrder, attrKey(g)].join('|');
 }
@@ -107,7 +108,10 @@ export class DrawBatch {
         }
         o += n * w;
       });
-      bytes += this.put(name, out, w, a0.normalized);
+      // (hero shells: their night-lighting row rides in the colour's spare component)
+      const rows = name === 'color' && first.attributes.archRow === undefined && members[0].userData.archRow !== undefined
+        ? (vertex: Uint16Array) => { let v = 0; members.forEach((m, i) => { for (const end = v + win[i][1]; v < end; v++) vertex[v * 4 + 3] = m.userData.archRow; }); } : undefined;
+      bytes += this.put(name, out, w, a0.normalized, half(a0), rows);
     }
     if (indexed) {
       const idx = new Uint32Array(indices);
@@ -126,21 +130,24 @@ export class DrawBatch {
    * A merged attribute goes to the GPU in a compact format (8-bit normals, 16-bit colours, half-float flags) and its CPU
    * copy is dropped once uploaded: the members keep theirs for picking and collision, and never reach the GPU.
    */
-  private put(name: string, a: Float32Array, w: number, normalized: boolean): number {
+  private put(name: string, a: Float32Array, w: number, normalized: boolean, halves = false, rows?: (v: Uint16Array) => void): number {
     let data: THREE.TypedArray = a, size = w, stride = w;
     const float = a.constructor === Float32Array;
     if (float && name === 'normal') {
       const o = new Int8Array((a.length / w) * 4);
       for (let i = 0, k = 0; i < a.length; i += w, k += 4) for (let c = 0; c < 3; c++) o[k + c] = Math.round(a[i + c] * 127);
       data = o; stride = 4; size = 3; normalized = true;
-    } else if (float && name === 'color' && a.every((x) => x >= 0 && x <= 1)) {
+    } else if (float && name === 'color' && w === 3 && (rows || a.every((x) => x >= 0 && x <= 1))) {
       const o = new Uint16Array((a.length / w) * 4);
-      for (let i = 0, k = 0; i < a.length; i += w, k += 4) for (let c = 0; c < w; c++) o[k + c] = Math.round(a[i + c] * 65535);
+      for (let i = 0, k = 0; i < a.length; i += w, k += 4) for (let c = 0; c < w; c++) o[k + c] = Math.min(65535, Math.round(a[i + c] * 65535));
+      rows?.(o);
       data = o; stride = 4; normalized = true; // (still three components for the shader: a fourth switches vertex alpha on)
     }
     const buf = new THREE.InterleavedBuffer(data, stride);
+    if (halves) (buf as unknown as { isFloat16BufferAttribute: boolean }).isFloat16BufferAttribute = true; // (three reads the GL type here)
     buf.onUpload(() => { (buf as unknown as { array: null }).array = null; });
     this.geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buf, size, 0, normalized));
+    if (rows) this.geometry.setAttribute('archRow', new THREE.InterleavedBufferAttribute(buf, 1, 3, false));
     return data.byteLength;
   }
 
