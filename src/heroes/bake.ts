@@ -197,7 +197,7 @@ export async function bakeHeroes(heroes: BakeInput[], enc: Encoder): Promise<{ f
       }),
     };
     const strength = streakStrength(surfaceAge(h.id)), marks = strength > 0 ? ledgeStreaks(collectItems(gltf.scene, origin).visual) : null;
-    if (marks) hero.warm.push({ name: 'warm:streaks', mat: far.material(sources[0]), role: 'streaks', layout: [['position', 3], ['cmStreak', 2]] });
+    if (marks) hero.warm.push({ name: 'warm:streaks', mat: far.material(sources[0]), role: 'streaks', layout: [['position', 3], ['cmStreak', 4]] });
     far.header.heroes.push(hero);
 
     const near = new Writer(enc);

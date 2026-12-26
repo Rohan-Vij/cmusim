@@ -87,6 +87,9 @@ test('a sill on a brick wall gets one strip on the wall under it; other things g
   assert.ok(Math.abs(b.max.y - 2.94) < 0.002 && b.min.y < 1.9);
   assert.ok(Math.abs(b.min.x - 0.2) < 0.01 && Math.abs(b.max.x - 1.8) < 0.01);
   assert.ok(b.min.z > 0.2 && b.max.z < 0.21, `just off the wall's face: ${b.min.z}`);
+  // a coping wider than its wall: the strips end at the wall's corners
+  const cap = A.stripGeometry(A.ledgeStreaks(items(block(3.3, 2, 0.4, 0, 1, 0, 'MAT_Concrete'), block(3.7, 0.2, 0.8, 0, 2.1, 0, 'MAT_Concrete'))), 0.3).boundingBox;
+  assert.ok(cap.max.x <= 1.651 && cap.min.x >= -1.651 && cap.max.x > 1);
   // a window right under it, a glass wall, a deep canopy
   const glass = block(1.6, 2.94, 0.1, 1, 1.47, 0.2, 'MAT_Frame_Metal');
   assert.equal(A.ledgeStreaks(items(wall, sill, glass)), null);

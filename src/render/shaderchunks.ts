@@ -608,6 +608,10 @@ export const CM_FACADE = /* glsl */ `
   vec3 hdx = dFdx( vCmW ), hdy = dFdy( vCmW );
   vec3 hng = cross( hdx, hdy );
   hng *= inversesqrt( max( dot( hng, hng ), 1e-30 ) );
+  // Flat faces take the plane from their own normal: the one from derivatives carries rounding noise, and hundreds of
+  // metres from the origin that throws the coursing and the streaks about by pixels. Curved ones (their normal changes) keep it.
+  vec3 hnd = fwidth( cmN );
+  if ( hnd.x + hnd.y + hnd.z < 2e-5 ) hng = cmN;
   vec2 ht = vec2( - hng.z, hng.x );
   ht *= inversesqrt( max( dot( ht, ht ), 1e-12 ) );
   vec2 hq = vec2( dot( vCmW.xz, ht ), vCmW.y );

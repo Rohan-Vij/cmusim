@@ -470,7 +470,9 @@ vec3 gPattern(int s, vec4 r0, vec2 p, float ang, float fp, out float rough, out 
     if (jfade > 0.0) {
       float crack = smoothstep(0.45, 0.6, gLine(p * 0.11 + 5.0, 0.11)); // gLine: which stretches crack stays put
       if (crack > 0.0) {
-        crack *= 1.0 - smoothstep(0.0, 0.006 + fp * 0.6, abs(gLine(p * 0.35 + 3.0, 0.35) - 0.5) * 0.5);
+        // about metres from the line (the noise climbs some 0.35 a metre there), ragged by the stones; fainter, not wider, when under a pixel
+        float cd = abs(gLine(p * 0.35 + 3.0, 0.35) - 0.5) * 2.9 + (G_STONE - 0.5) * 0.02 * detail;
+        crack *= (1.0 - smoothstep(0.0, 0.012 + fp * 0.9, abs(cd))) * min(1.0, 0.016 / max(fp, 1e-4));
         c = mix(c, base * 0.45, crack * jfade * 0.8);
         hgt = -crack * 0.002;
       }

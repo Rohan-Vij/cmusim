@@ -63,6 +63,11 @@ export function ledgeStreaks(visual: Item[]): Int32Array | null {
     if ((o[0] - p[0]) * ix + (o[2] - p[2]) * iz < 0) { ix = -ix; iz = -iz; }
     const cells = Math.max(1, Math.round(len / CELL)), step = len / cells, out = 0.03;
     const at = (s: number, y: number) => wall(p[0] + ux * s - ix * out, y, p[2] + uz * s - iz * out, ix, iz, DEPTH[1] + out);
+    /** the whole width of cell c has the wall at distance d (or meets it at any, d < 0), y: a strip must not hang past a corner */
+    const flush = (c: number, y: number, d: number) => {
+      for (const k of [0.5, 0.02, 0.98]) { const w = at((c + k) * step, y); if (w < 0 || (d >= 0 && Math.abs(w - d) > 0.012)) return -1; if (d < 0) d = w; }
+      return d;
+    };
     let run: { from: number; to: number; d: number; drop: number } | null = null;
     const close = () => {
       if (run && run.drop >= MIN_DROP) {
@@ -73,9 +78,9 @@ export function ledgeStreaks(visual: Item[]): Int32Array | null {
       run = null;
     };
     for (let c = 0; c < cells; c++) {
-      const s = (c + 0.5) * step, d = at(s, p[1] - 0.05);
+      const d = flush(c, p[1] - 0.05, -1);
       let drop = 0;
-      if (d - out > DEPTH[0]) for (drop = DROP; drop < MAX_DROP && Math.abs(at(s, p[1] - drop - DROP / 2) - d) < 0.012; drop += DROP);
+      if (d - out > DEPTH[0]) for (drop = DROP; drop < MAX_DROP && flush(c, p[1] - drop - DROP / 2, d) >= 0; drop += DROP);
       if (run && (Math.abs(run.d - d) > 0.012 || Math.abs(run.drop - drop) > 0.41)) close();
       if (drop < MIN_DROP) { close(); continue; }
       if (run) { run.to = c + 1; run.drop = Math.min(run.drop, drop); } else run = { from: c, to: c + 1, d, drop };

@@ -97,7 +97,7 @@ const AGE: Record<string, number> = {
 export const surfaceAge = (osm: string) => AGE[osm] ?? DEFAULT_AGE;
 
 /** how dark water marks are under a ledge at that age (src/heroes/ledges.ts): none on a new building */
-export const streakStrength = (age: number) => (age < 0.3 ? 0 : 0.16 + 0.2 * age);
+export const streakStrength = (age: number) => (age < 0.3 ? 0 : 0.13 + 0.14 * age);
 
 /** cmRM.z: the masonry code (materialLibrary.ts masonryCode) with the age as its fraction, code - 0.4 .. code + 0.4 (0 stays 0). */
 export const packMasonry = (code: number, age: number) => (code > 0 ? code - 0.4 + 0.8 * Math.min(1, Math.max(0, age)) : 0);

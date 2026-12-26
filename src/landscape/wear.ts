@@ -90,7 +90,7 @@ export function roadPatches(streets: Pick<Streets, 'roads' | 'fixtures'>): Groun
 export interface Stalls { fields: string[]; stalls: (number | null)[][] }
 
 /** darkening of the strip between the wheel tracks: on the open road, and at a stop line (over the last QUEUE m) */
-const STRIP = 0.07, STRIP_STOP = 0.15, QUEUE = 14;
+const STRIP = 0.11, STRIP_STOP = 0.2, QUEUE = 14;
 /** a stop bar: a solid white line at least this wide (m) */
 const STOP_W = 0.4;
 
