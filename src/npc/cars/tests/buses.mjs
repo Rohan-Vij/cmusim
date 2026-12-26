@@ -122,10 +122,11 @@ export function corners(data, log = () => {}) {
     // cars waiting at the stop lines of the lanes beside it
     const cars = [], at0 = [0, 0, 0, 0];
     for (const l of [from.left, from.right]) if (l) for (let s = l.len - 0.5; s > l.len - 9; s -= 0.5) for (const e of [-0.95, 0, 0.95]) { l.at(s, at0); cars.push([at0[0] + at0[3] * e, at0[1] - at0[2] * e]); }
+    // (before a join straight on there may be a bend: that is looked at with every lead)
     const run = (by, lead, tail, peak, limit) => {
       t.swing = { by, lead, tail, peak };
       let kerb = -3, pole = -3, wide = 0, what = '';
-      for (let odo = from.len - lead; odo < from.len + t.len + Math.min(to.len, 12.5 + tail); odo += 0.6) {
+      for (let odo = from.len - (t.kind === 'straight' ? 26 : lead); odo < from.len + t.len + Math.min(to.len, 12.5 + tail); odo += 0.6) {
         c.odo = odo;
         const u = odo - from.len, off = Math.abs(sim.wide(c, odo));
         if (u < 0) wide = Math.max(wide, off - spare(from)); else if (u > t.len) wide = Math.max(wide, off - spare(to));
@@ -140,7 +141,7 @@ export function corners(data, log = () => {}) {
     const plain = run(0, 0, 0, 0.5, Infinity);
     let best = plain;
     if (plain.kerb > -0.05 || plain.pole > -0.35) {
-      for (const lead of [0, 4, 9]) for (const tail of [0, 4, 9]) for (const peak of [0.15, 0.25, 0.4, 0.5, 0.6, 0.75]) for (let by = -4.4; by <= 4.41; by += 0.4) {
+      for (const lead of t.kind === 'straight' ? [0, 4, 9, 26] : [0, 4, 9]) for (const tail of [0, 4, 9]) for (const peak of [0.15, 0.25, 0.4, 0.5, 0.6, 0.75]) for (let by = -4.4; by <= 4.41; by += 0.4) {
         if (t.kind === 'straight' && Math.abs(by) > 1.3) continue; // (a tree in the road is the tree data's fault)
         const q = run(by, lead, tail, peak, best.score);
         if (q.score < best.score) best = q;
@@ -156,4 +157,5 @@ export function corners(data, log = () => {}) {
   }
   return out;
 }
-const score = (kerb, pole, wide, by) => Math.max(0, kerb + 0.05) * 3 + Math.max(0, pole + 0.35) * 5 + Math.max(0, wide) * 4 + Math.abs(by) * 0.04;
+// (onto the sidewalk is worse than over the lane line)
+const score = (kerb, pole, wide, by) => Math.max(0, kerb + 0.05) * 3 + Math.max(0, kerb - 0.1) * 4 + Math.max(0, pole + 0.35) * 5 + Math.max(0, wide) * 4 + Math.abs(by) * 0.04;
