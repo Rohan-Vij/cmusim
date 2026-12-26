@@ -395,7 +395,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   'hard' material with instanceColor, so no program of their own; the wings are rigid instances flapped on the CPU
   (matrices only, no allocation per frame). `userData.dynamic`, never cast.
 - `src/landscape/objects.ts`: about 75 low-poly site-object types (monuments, lights, street furniture, play and garden
-  structures), instanced per type. Lamps carry `userData.lampHeads`.
+  structures), instanced per type. Lamps carry `userData.lampHeads` and `lampKind`.
 - `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),
   its own chunk, requested when `objects.ts` loads. `objects.ts` instances the brackets (and the post a banner brings
   where the data has no lamp) through `bannerKit`; the fabric is one instanced draw per 64 m cell for all designs (a
@@ -489,6 +489,10 @@ Rendering
   The grass tufts (`src/landscape/grass.ts`) read the same textures, per vertex: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
   `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
+- `src/render/lampField.ts`: the light of every lamp by type (`LAMP_KINDS`), stopped by buildings and baked once into a two-layer
+  texture; `src/render/lampChunk.ts`: the shader that reads it, and the lenses that switch on with their lamp.
+- `src/render/lightHours.ts`: which rooms are lit at which hour, by building use; sports lights' hours.
+- `src/render/doorLights.ts` (+ `doorLights.json`, written by `scripts/door-lights.mjs`): a light at every entrance.
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
   tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.

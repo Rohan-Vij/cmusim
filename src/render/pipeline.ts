@@ -9,6 +9,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import type { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { nyOffsetMin } from '../atmosphere/astro';
 import { env } from '../env';
 import { CompileGate, type Recorded } from './compileGate';
 import { fitDevice, sceneColour, type Device } from './deviceFit';
@@ -17,6 +18,8 @@ import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
+import { lampOn, type Solids } from './lampField';
+import { litUse, sportsHours } from './lightHours';
 import { LeanChain } from './leanChain';
 import { finalizedMaterials, finalizeMaterial, followsDetail, renderUniforms } from './materials';
 import { useSceneColour } from './postPasses';
@@ -76,11 +79,6 @@ export interface PipelineOptions {
 
 const FLASH = new THREE.Color(0.75, 0.82, 1.0);
 const MOON = new THREE.Color(0.55, 0.66, 1.0);
-const LAMP_COLOUR = new THREE.Color(1.0, 0.74, 0.46);
-/** pooled lamp light: intensity (cd) at full night and range (m) */
-const LAMP_INTENSITY = 26, LAMP_RANGE = 30;
-/** baked pool gain: a pooled light's diffuse peak straight under a 4.5 m head (intensity / (h² π)) */
-const LAMP_POOL_GAIN = LAMP_INTENSITY / (4.5 * 4.5 * Math.PI);
 /** a layer nothing is on: an atlas pass that sees only it just clears the map */
 const EMPTY_LAYER = 30;
 /** layer used while warming shadow-depth programs (the main pass sees nothing, the sun is on it) */
@@ -654,7 +652,7 @@ export class RenderPipeline {
       l.dispose();
     }
     while (this.lampLights.length < n) {
-      const l = new THREE.PointLight(LAMP_COLOUR, 0, LAMP_RANGE, 2);
+      const l = new THREE.PointLight(0xffffff, 0, 30, 2);
       this.lampLights.push(l);
       this.lampGroup.add(l);
     }
@@ -674,41 +672,54 @@ export class RenderPipeline {
   private scanLamps() {
     const t0 = performance.now();
     this.lamps.scan(env.night > 0.01);
-    if (this.lamps.bakePools()) {
-      renderUniforms.uLampPool.value = this.lamps.poolMap.texture;
-      renderUniforms.uLampPoolBox.value.copy(this.lamps.poolMap.box);
+    if (this.lamps.bakeField()) {
+      renderUniforms.uLampPool.value = this.lamps.field.texture;
+      renderUniforms.uLampPoolBox.value.copy(this.lamps.field.box);
     }
     this.lampScans++;
     this.lampUpdateAt = 0;
     performance.measure('cm:lamp-scan', { start: t0 });
   }
 
+  /** The ground's height and the buildings that stop lamp light (main.ts, once both are there). */
+  setLampSite(ground: (x: number, z: number) => number, solids: Solids) { this.lamps.setSite(ground, solids); }
+
+  /** local hour 0..24 in Pittsburgh; the UTC offset is looked up again only when the simulated time has moved an hour */
+  private localHour(): number {
+    const ms = env.time.getTime();
+    if (!(Math.abs(ms - this.offsetAt) < 36e5)) { this.offsetAt = ms; this.offsetMin = nyOffsetMin(ms); }
+    return (((ms / 6e4 + this.offsetMin) / 60) % 24 + 24) % 24;
+  }
+  private offsetAt = NaN;
+  private offsetMin = 0;
+
   private updateLampLights() {
-    const lights = this.lampLights;
-    const n = lights.length;
-    // baked ground pools (CM_GROUND): everywhere without real lights, else beyond the pooled ones' reach
-    const pk = renderUniforms.uLampPoolK.value.set(0, 0, LAMP_POOL_GAIN);
+    const lights = this.lampLights, n = lights.length, night = env.night, hour = this.localHour();
+    const sports = sportsHours(hour) * lampOn(1, night), field = this.lamps.field;
+    litUse(hour, night, renderUniforms.uLitUse.value);
+    // the baked lamp field (CM_LAMPS): the light of every lamp, everywhere
+    renderUniforms.uLampK.value.set(night > 0.05 && field.texture ? 1 : 0, field.y0, field.yr, sports);
     if (!n) return;
-    const night = env.night;
-    if (night <= 0.01 || !this.lamps.count) {
+    if (night <= 0.05 || !this.lamps.count) {
       if (!this.lampsDark) for (const l of lights) l.intensity = 0;
       this.lampsDark = true;
       return;
     }
     this.lampsDark = false;
-    // nearest N (+1 so the farthest pooled light fades out instead of popping)
+    // glints: nearest N (+1 so the farthest pooled light fades out instead of popping)
     const c = this.camera.position;
     const idx = this.lampIdx, d2 = this.lampD2, p = this.lamps.positions;
     const found = this.lamps.nearest(c.x, c.y, c.z, n + 1, idx, d2);
     const cutoff = Math.sqrt(d2[Math.min(n, found - 1)]);
-    pk.set(1, cutoff, LAMP_POOL_GAIN);
     for (let i = 0; i < n; i++) {
       const l = lights[i];
       if (i >= found) { l.intensity = 0; continue; }
       const fade = found > n ? 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2[i]), cutoff * 0.75, cutoff) : 1;
-      const k = idx[i] * 3;
+      const k = idx[i] * 3, look = this.lamps.looks[idx[i]];
       l.position.set(p[k], p[k + 1], p[k + 2]);
-      l.intensity = LAMP_INTENSITY * night * fade;
+      l.color.copy(look.colour);
+      l.distance = look.range;
+      l.intensity = look.cd * fade * this.lamps.on(idx[i], night, sports);
     }
   }
 
@@ -1290,7 +1301,7 @@ export class RenderPipeline {
     // the scene as the next preset lights it: its sky and lamp count, through a stand-in for the scene
     const lights: THREE.Object3D[] = [], lamps = this.switches.lamps ? next.lampLights : 0, own = new Set<THREE.Object3D>(this.lampLights);
     this.scene.traverseVisible((o) => { if ((o as THREE.Light).isLight && !own.has(o)) lights.push(o); });
-    for (let i = 0; i < lamps; i++) lights.push(new THREE.PointLight(LAMP_COLOUR, 0, LAMP_RANGE, 2));
+    for (let i = 0; i < lamps; i++) lights.push(new THREE.PointLight(0xffffff, 0, 30, 2));
     const traverseVisible = { value: (f: (o: THREE.Object3D) => void) => lights.forEach(f) };
     const as = Object.create(this.scene, { environment: { value: this.sky.prepare(next.envSize) }, traverseVisible }) as THREE.Scene;
     const shadow = Object.create(new THREE.Scene(), { traverseVisible }) as THREE.Scene; // (the shadow pass draws without fog or sky)
