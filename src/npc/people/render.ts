@@ -149,6 +149,8 @@ class Row {
   /** metres along the heading that fade out with the last clip */
   shift = 0;
   x = 0; z = 0;
+  /** the ground they are drawn on: eased over a step's riser (place) */
+  y = NaN;
 }
 
 export class PeopleRenderer {
@@ -372,14 +374,14 @@ export class PeopleRenderer {
       const real = Math.sqrt(dx * dx + dy * dy + dz * dz), dist = real * zoom;
       if (known && dist > LAZY && !w.jumped && this.frame + r & 3) {
         if (w.level === GONE && !w.fading && real > this.q.cull) continue; // nobody to draw
-        this.place(r, i);
+        this.place(r, i, dt);
         this.level(r, dist, real);
         continue;
       }
       w.seen = s.activity[i];
       this.dress(r, s.activity[i], s.look[i], dist);
       this.act(r, s.activity[i], s.speed[i], s.since[i], dist, i, w.idle);
-      this.place(r, i);
+      this.place(r, i, dt);
       if (dist < 9) this.notice(r, x, y, z, s.heading[i], dt, s.gaze ? -s.gaze[i] : undefined); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, w.idle);
       w.idle = 0;
       this.level(r, dist, real);
@@ -396,8 +398,11 @@ export class PeopleRenderer {
   }
 
   /** the root in the world: the person's place, their seat's height, and the origin's jumps at a seat taken out */
-  private place(r: number, i: number) {
+  private place(r: number, i: number, dt: number) {
     const s = this.state, w = this.rows[r], o = r * 4, h = s.heading[i];
+    // a stair's riser is taken in about 0.15 s; a new place at once (unless w.y is close: also NaN)
+    const rise = s.y[i] - w.y;
+    w.y = Math.abs(rise) < 0.45 && !w.jumped ? w.y + rise * (1 - Math.exp(-dt / 0.05)) : s.y[i];
     let ahead = 0, up = 0;
     if (w.shift !== 0) {
       const S = r * STATE_W * 4, k = Math.max(0, Math.min(1, (this.t - this.st[S + 17]) * this.st[S + 18]));
@@ -411,7 +416,7 @@ export class PeopleRenderer {
     }
     this.root[o] = s.x[i] + Math.sin(h) * ahead;
     if (w.who!.wheelchair) up = this.data.meta.chair - this.data.meta.seat;
-    this.root[o + 1] = s.y[i] + up;
+    this.root[o + 1] = w.y + up;
     this.root[o + 2] = s.z[i] - Math.cos(h) * ahead;
     this.root[o + 3] = h;
     if (s.speed[i] > 0.12 && w.level < GONE) {
@@ -443,7 +448,7 @@ export class PeopleRenderer {
       const w = this.rows[r];
       if (w.uid >= 0) continue;
       w.uid = this.state.uid[i];
-      w.act = ''; w.posture = 'stand'; w.base = w.over = null; w.busy = w.next = 0; w.shot = false; w.rate = 0; w.level = GONE; w.fading = 0; w.dressed = ''; w.seen = -1; w.idle = 0;
+      w.act = ''; w.posture = 'stand'; w.base = w.over = null; w.busy = w.next = 0; w.shot = false; w.rate = 0; w.level = GONE; w.fading = 0; w.dressed = ''; w.seen = -1; w.idle = 0; w.y = NaN;
       w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.who = null; w.rising = w.jumped = false; w.shift = 0;
       this.byUid.set(w.uid, r);
       this.slotOf[i] = r;
