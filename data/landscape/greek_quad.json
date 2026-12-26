@@ -2548,8 +2548,8 @@
   {
    "id": "north_loop_lamp",
    "type": "lamp",
-   "x": 338.6,
-   "y": 102.6,
+   "x": 337.24,
+   "y": 100.26,
    "heading": 200,
    "colour": "#2e4a3a"
   },
@@ -2600,8 +2600,8 @@
   {
    "id": "devon_hydrant",
    "type": "fire_hydrant",
-   "x": 399.6,
-   "y": 12.6,
+   "x": 400.94,
+   "y": 11.94,
    "heading": 290
   },
   {
@@ -2628,8 +2628,8 @@
   {
    "id": "forbes_light_s_344",
    "type": "light_post_tall",
-   "x": 344.0,
-   "y": -77.2,
+   "x": 343.71,
+   "y": -78.46,
    "heading": 20
   },
   {

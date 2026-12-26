@@ -5202,7 +5202,7 @@
    "note": "grey cobra head at the Phipps crosswalk, E kerb (lidar pole, was false tree t1113)"
   },
   {
-   "id": "sd_light_median_w",
+   "id": "sd_light_median_w", "on_road": true,
    "type": "light_post_tall",
    "x": -141.0,
    "y": -562.0,

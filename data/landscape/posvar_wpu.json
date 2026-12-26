@@ -3190,8 +3190,8 @@
   {
    "id": "bouquet_hydrant_court",
    "type": "fire_hydrant",
-   "x": -820.2,
-   "y": -413.0,
+   "x": -818.84,
+   "y": -411.11,
    "heading": 230
   },
   {
@@ -3205,8 +3205,8 @@
   {
    "id": "barco_walk_trash",
    "type": "trash",
-   "x": -845.4,
-   "y": -393.0,
+   "x": -844.91,
+   "y": -392.33,
    "heading": 45,
    "colour": "#1d1d1d"
   },

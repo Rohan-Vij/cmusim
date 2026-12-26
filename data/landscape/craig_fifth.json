@@ -4947,8 +4947,8 @@
   {
    "id": "rand_bus_stop",
    "type": "bus_stop_pole",
-   "x": -333.0,
-   "y": 202.0,
+   "x": -332.7,
+   "y": 199.82,
    "heading": 355,
    "text": "^^PORT AUTHORITY\nBUS STOP"
   },
@@ -4971,8 +4971,8 @@
   {
    "id": "sig_fifth_craig_se",
    "type": "traffic_signal",
-   "x": -285.6,
-   "y": 209.2,
+   "x": -285.16,
+   "y": 207.45,
    "heading": 275,
    "length": 8
   },
@@ -5002,36 +5002,36 @@
   {
    "id": "ped_fifth_craig_se",
    "type": "ped_signal",
-   "x": -286.6,
-   "y": 210.2,
+   "x": -285.85,
+   "y": 207.27,
    "heading": 315
   },
   {
    "id": "ped_fifth_craig_sw",
    "type": "ped_signal",
-   "x": -299.0,
-   "y": 203.2,
+   "x": -300.39,
+   "y": 202.54,
    "heading": 45
   },
   {
    "id": "ped_fifth_craig_ne",
    "type": "ped_signal",
-   "x": -298.0,
-   "y": 232.6,
+   "x": -296.28,
+   "y": 233.39,
    "heading": 225
   },
   {
    "id": "sign_fifth_craig",
    "type": "street_sign",
-   "x": -299.6,
-   "y": 204.4,
+   "x": -300.87,
+   "y": 203.22,
    "heading": 45
   },
   {
    "id": "hydrant_rand_corner",
    "type": "fire_hydrant",
-   "x": -298.6,
-   "y": 200.8,
+   "x": -300.08,
+   "y": 200.66,
    "heading": 90,
    "colour": "#e8c547"
   },
@@ -5046,16 +5046,16 @@
   {
    "id": "hydrant_winthrop_craig",
    "type": "fire_hydrant",
-   "x": -278.6,
-   "y": 86.3,
+   "x": -276.25,
+   "y": 86.04,
    "heading": 270,
    "colour": "#e8c547"
   },
   {
    "id": "trash_winthrop_craig",
    "type": "trash",
-   "x": -278.4,
-   "y": 84.6,
+   "x": -276.18,
+   "y": 84.81,
    "heading": 270,
    "colour": "#2d4a2d"
   },
@@ -5181,8 +5181,8 @@
   {
    "id": "craig_w_pole_0",
    "type": "utility_pole",
-   "x": -296.8,
-   "y": 87.6,
+   "x": -296.65,
+   "y": 86.18,
    "heading": 95
   },
   {
@@ -5290,7 +5290,7 @@
    "colour": "#e5c021"
   },
   {
-   "id": "craig300_parklet_planter_0",
+   "id": "craig300_parklet_planter_0", "on_road": true,
    "type": "planter",
    "x": -284.1,
    "y": 45.4,
@@ -5303,7 +5303,7 @@
    "colour": "#8a6440"
   },
   {
-   "id": "craig300_parklet_planter_1",
+   "id": "craig300_parklet_planter_1", "on_road": true,
    "type": "planter",
    "x": -284.29,
    "y": 47.4,
@@ -5316,7 +5316,7 @@
    "colour": "#8a6440"
   },
   {
-   "id": "craig300_parklet_planter_2",
+   "id": "craig300_parklet_planter_2", "on_road": true,
    "type": "planter",
    "x": -284.47,
    "y": 49.4,
@@ -5329,7 +5329,7 @@
    "colour": "#8a6440"
   },
   {
-   "id": "craig300_parklet_planter_3",
+   "id": "craig300_parklet_planter_3", "on_road": true,
    "type": "planter",
    "x": -284.66,
    "y": 51.4,
@@ -5413,8 +5413,8 @@
   {
    "id": "winthrop_pole_2",
    "type": "utility_pole",
-   "x": -352.0,
-   "y": 88.0,
+   "x": -352.21,
+   "y": 90.22,
    "heading": 5
   },
   {
