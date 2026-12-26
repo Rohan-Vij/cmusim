@@ -872,7 +872,7 @@ def validate(spec, buildings, rep, roads=None):
                 rep.err(f"{ctx}: bikeway needs side north|south|east|west, width and buffer (m)")
             else:
                 _num(b, "width", 1.2, 5, rep, ctx)
-                _num(b, "buffer", 0.3, 2, rep, ctx)
+                _num(b, "buffer", 0.3, 5, rep, ctx)
         if "centre" in r and r["centre"] not in ("double", "dashed", "none"):
             rep.err(f"{ctx}: centre must be double|dashed|none")
     for k, s in enumerate(st.get("split", [])):
