@@ -423,7 +423,7 @@ void gUnits(int pat, vec2 q, vec2 unit, out vec2 id, out float e) {
   }
 }
 
-#if CM_DETAIL >= 1
+#if CM_DETAIL >= 2
 // A concrete walk in use (src/landscape/wear.ts has the rest): some slabs replaced (paler) or stained, dirt along the
 // joints, gum trodden flat, and now and then a hairline crack across a slab. h = a hash of the slab. Keeps the mean colour.
 vec3 gUsedSlab(vec3 c, vec3 base, vec2 p, vec2 q, vec2 unit, vec2 id, float e, float h, float fp, float jfade, float fineFade, inout float hgt) {
@@ -531,7 +531,7 @@ vec3 gPattern(int s, vec4 r0, vec2 p, float ang, float fp, out float rough, out 
     float t = lsHash12(id + 0.37);
     c = base * (1.0 + (t - 0.5) * 2.0 * vary);
     if (pat == ${PAT.flagstone}) c *= mix(vec3(1.0), vec3(1.08, 0.98, 0.9), lsHash12(id + 5.1));
-#if CM_DETAIL >= 1
+#if CM_DETAIL >= 2
     if (slab && jfade > 0.0) c = gUsedSlab(c, base, p, q, unit, id, e, fract(t * 57.31), fp, jfade, fineFade, hgt);
 #endif
     c *= 0.93 + 0.12 * gF(p * (slab ? 0.6 : 1.7), slab ? 0.6 : 1.7);
