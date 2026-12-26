@@ -172,8 +172,9 @@ Shell and data
   `> look [ wardrobe ]` line opens the wardrobe.
 - `src/ui/wardrobe.ts`: the wardrobe (character customization), its own chunk (JS and `src/ui/wardrobe.css`), opened
   by I in the world (`src/app/social.ts`), the loader's look line and the touch menu. A turntable preview in a small
-  renderer of its own (plain material, studio lights: it works on the loading screen), categories of style chips and
-  colour / tartan swatches, RANDOM and RESET. Each change is stored (localStorage `cmusim:costume`) and announced with
+  renderer of its own (plain material, studio lights: it works on the loading screen), categories (body, face, hair, top, bottoms, shoes,
+  extras) of style chips, colour / tartan swatches and sliders, RANDOM (somebody the crowd could have made:
+  `src/avatar/random.ts`), UNDO (Ctrl+Z) and RESET. Each change is stored (localStorage `cmusim:costume`) and announced with
   the `cmusim:costume` event, which `social.ts` applies to the local avatar and sends to the server (paced: the server
   rate-limits costumes with names). While open the game gets no keys or mouse; in the world it is a `panels` entry.
 - `src/ui/touch/index.ts`: on-screen controls for phones and tablets, its own chunk (JS and `src/ui/touch/touch.css`),
@@ -436,6 +437,7 @@ Rendering
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
   The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
+  `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
   tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.
@@ -506,8 +508,8 @@ Characters
   per player with `SkeletonUtils`; the mesh holds every costume part (hair styles, tops, bottoms, hats, a Patiala Shahi
   pagh and a dumalla with the hair tied up under them, glasses: 27 parts, ~19k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
   (~4k tris for the default look, ~6k at most), so it stays one draw + one shadow draw;
-  `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 24 chars of
-  [a-z0-9], tag + base-36 digit fields, old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
+  `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 128 chars of
+  [a-z0-9], tag + base-36 digit fields, the classic ones first and ≤ 24 chars, docs/WARDROBE.md; old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
   `THREE.AnimationMixer`, which would put ~15 kB of three into the main chunk) cross-fades idle / walk / run / jump /
   fall / swing / drive from the `PlayerState`; per-vertex colour slots (skin, hair, top, accent, bottoms, shoes, hat) are
   painted in the vertex shader and the kilt's tartan woven in the fragment shader (per-avatar uniforms, one shared program); LOD:
@@ -523,6 +525,12 @@ Characters
   scale, eased) are set by `src/app/play.ts`. While `state.mode === 'drive'` an avatar shows only its name tag (the
   buggy draws the driver's helmet).
   `src/avatar/procedural.ts`: `MotionLayer`, per-avatar motion on top of the clips from its own position and velocity (lean into turns and acceleration, head/chest look, landing absorb, slope foot placement, idle variations; allocation-free; tests in `src/avatar/tests/motion.test.mjs`).
+  Detailed looks (docs/WARDROBE.md): a costume with anything from the crowd's wardrobe is drawn by `src/avatar/wear.ts`, a chunk of its
+  own with `public/models/characters/wardrobe.bin` (220 kB, cut from the crowd's file by `blender/characters/src/pack_wardrobe.mjs`), fetched when the
+  first such costume is worn (the nearest classic look shows until then): one geometry per avatar on the same skinned mesh, still one draw + one
+  shadow draw, the crowd's surface paint, half to a third of the triangles beyond 14 m; layers that cover each other share skin weights
+  (`settle()`), so nothing comes through in the player's own moves. `src/avatar/wearLook.ts` (pure): a costume's parts and shader numbers.
+  Tests: `src/avatar/tests/wear.test.mjs` (poses every clip on the CPU: `src/avatar/tests/wearRig.mjs`).
   `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
   `src/avatar/types.ts`: `AvatarInstance`, the shared avatar interface (dependency-free, so `src/net` and the server's
   typecheck use it without the loaders). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
