@@ -426,7 +426,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     item('run').querySelector('.t-cap')!.textContent = ctl.runLock ? 'ON' : 'OFF';
     item('look').querySelector('.t-cap')!.textContent = LOOK_NAMES[ctl.look];
     const g = graphics.state;
-    item('gfx').querySelector('.t-cap')!.textContent = g.applying ? 'APPLYING…' : graphics.label.toUpperCase();
+    item('gfx').querySelector('.t-cap')!.textContent = g.preparing ? 'PREPARING…' : graphics.label.toUpperCase();
     item('race').querySelector('.t-l')!.textContent = mode === 'race' ? 'LOBBY' : 'RACE';
     item('bview').hidden = mode !== 'drive' && mode !== 'race';
     item('buggy').hidden = mode === 'race';

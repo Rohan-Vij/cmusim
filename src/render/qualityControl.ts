@@ -42,6 +42,8 @@ export interface GraphicsState {
   auto: Quality;
   /** the preset compiling now, or null */
   applying: Quality | null;
+  /** the same once it has taken PREPARING_MS: what the picker tells the player (a quick switch says nothing) */
+  preparing: Quality | null;
   /** ?quality= set the start preset (it wins over the saved choice on every load) */
   url: boolean;
   /** Auto's step-down runs on this page */
@@ -55,9 +57,11 @@ const nextFrame = () => new Promise<void>((res) => requestAnimationFrame(() => r
 /** a camera move longer than this between two frames (m) is a teleport */
 const TELEPORT_M = 100;
 const TOAST_S = 20;
+/** a switch longer than this is announced (ms) */
+const PREPARING_MS = 700;
 
 export class QualityControl {
-  state: GraphicsState = { choice: 'auto', quality: 'high', auto: 'high', applying: null, url: false, autoStep: false };
+  state: GraphicsState = { choice: 'auto', quality: 'high', auto: 'high', applying: null, preparing: null, url: false, autoStep: false };
   private pipeline: PipelineLike | null = null;
   private detected: Quality = 'high';
   private monitor: StepDown | null = null;
@@ -71,6 +75,7 @@ export class QualityControl {
   private slowMs = 0;
   private teleports = 0;
   private soon = 0;
+  private hint = 0;
   private toastEl: HTMLDivElement | null = null;
   private toastTimer = 0;
   // the probe: frames timed so far, when the next may start (s), how long to wait after it, since when the camera is still
@@ -93,7 +98,7 @@ export class QualityControl {
     const as = params.get('autostep');
     const automated = typeof navigator !== 'undefined' && navigator.webdriver;
     const autoStep = as === 'on' || (as !== 'off' && !automated && !['bench', 'stress', 'cinematic'].some((k) => params.has(k)));
-    this.state = { choice: start.choice, quality: pipeline.quality, auto: start.auto, applying: null, url: start.source === 'url', autoStep };
+    this.state = { choice: start.choice, quality: pipeline.quality, auto: start.auto, applying: null, preparing: null, url: start.source === 'url', autoStep };
     this.slowMs = Math.max(0, Math.min(1000, Number(params.get('slowframes')) || 0));
     this.monitor = new StepDown(performance.now() / 1000);
     this.memory.load(readMeasured(lsGet(LS_MEASURED), measuredFor(pipeline.gpu)));
@@ -149,6 +154,9 @@ export class QualityControl {
       if (token !== this.token) return;
       this.pending = null;
       this.state.applying = q;
+      clearTimeout(this.hint);
+      if (this.state.preparing) this.state.preparing = q; // another choice takes over a switch already announced
+      else this.hint = window.setTimeout(() => { this.state.preparing = this.state.applying; this.emit(); }, PREPARING_MS);
       this.emit();
       await nextFrame(); // the "applying" state paints before any compile work
       await nextFrame();
@@ -165,7 +173,8 @@ export class QualityControl {
     }
     if (token !== this.token) return false;
     this.pending = null;
-    this.state.applying = null;
+    this.state.applying = this.state.preparing = null;
+    clearTimeout(this.hint);
     this.state.quality = p.quality;
     this.monitor?.hold(performance.now() / 1000);
     this.emit();

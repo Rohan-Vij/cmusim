@@ -3,6 +3,7 @@
 // 1. a raise is stored as failed until the new preset has run for AUTO.trialS: a crash can't repeat at every visit
 // 2. while a raise waits for the player to stand still, the picker isn't "applying" and the step-down works
 // 3. a manual choice wins over a raise under way
+// 4. a slow switch is announced, a quick one isn't, and a second choice replaces the first
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { mock, test } from 'node:test';
@@ -113,4 +114,38 @@ test('a manual choice wins over a raise under way', async () => {
   assert.equal(o.g.state.choice, 'low');
   assert.equal(o.g.state.applying, null);
   assert.equal(stored().ceiling, 'ultra', 'no failure');
+});
+
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+test('a slow switch says "preparing" after a moment; a second choice replaces it and Auto stays out', async () => {
+  localStorage.clear();
+  const o = page(), seen = [];
+  o.g.subscribe(() => { const s = o.g.state.preparing; if (s !== seen.at(-1)) seen.push(s); });
+  o.g.choose('high');
+  await o.play(0.3, 60, true);
+  assert.equal(o.g.state.applying, 'high');
+  assert.equal(o.g.state.preparing, null, 'not yet');
+  await sleep(750);
+  assert.equal(o.g.state.preparing, 'high');
+  o.g.choose('medium');
+  await o.play(0.3, 60, true);
+  assert.equal(o.g.state.preparing, 'medium', 'taken over without a gap');
+  await o.play(30, 12, false); // still, and slow: neither a probe nor a step-down
+  assert.deepEqual(o.p.calls, ['high', 'medium'], 'Auto stays out');
+  assert.equal(o.p.quality, 'medium', 'the first choice never comes through');
+  assert.equal(o.g.state.applying, null);
+  assert.deepEqual(seen.filter((x, i) => i || x), ['high', 'medium', null]);
+});
+
+test('a quick switch says nothing', async () => {
+  localStorage.clear();
+  const o = page(), seen = new Set();
+  o.g.subscribe(() => seen.add(o.g.state.preparing));
+  o.g.choose('medium');
+  await o.play(3, 60, true);
+  assert.equal(o.p.quality, 'medium');
+  await sleep(750);
+  assert.deepEqual([...seen], [null]);
+  assert.equal(o.g.state.preparing, null);
 });

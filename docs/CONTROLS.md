@@ -161,8 +161,9 @@ What the race shows you (solo time trials and multiplayer races alike):
 
 The weather and time panel (T) has a Graphics row: **Auto**, **Low**, **Med**, **High**, **Ultra** (Ultra is for powerful
 GPUs). On a touch screen it is Menu > GRAPHICS. The choice applies at once, without reloading. The new preset's shaders
-compile first: the button pulses and the panel says "applying …" for a moment (a few seconds on a slow machine, and the
-first time a preset is used), while the old preset keeps running. The choice is remembered between visits.
+compile first, while the old preset keeps running. When that takes longer than a moment (some 10 seconds on a slow
+machine, the first time a preset is used) the button pulses and the panel says "Preparing High…"; another choice in the
+meantime replaces it. The choice is remembered between visits.
 
 - **Auto** (the default) starts at low on phones, tablets and older integrated GPUs (Intel UHD / HD Graphics), at medium on faster
   integrated ones (Radeon, Iris, Apple M) and at high on other GPUs. The first time
