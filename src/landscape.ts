@@ -49,8 +49,8 @@ const ROADISH = new Set(['road', 'parking', 'sidewalk', 'asphalt', 'crosswalk'])
 
 /** `signText`: the src/render/text.ts module (its own chunk; src/main.ts loads it in parallel with the data). Without it
  * the signs draw blank. */
-export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain, streets?: Streets,
-  signText?: { buildSignText: typeof buildSignText; buildGroundText?: typeof buildGroundText }): LandscapeMeshes {
+export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain, streets?: Streets,
+  signText?: { buildSignText: typeof buildSignText; buildGroundText?: typeof buildGroundText }): Promise<LandscapeMeshes> {
   const params = new URLSearchParams(location.search);
   const season = currentSeason();
   // duck-typed: defaultQuality(params) today, defaultQuality() returning the active preset later
@@ -92,6 +92,7 @@ export function buildLandscape(land: Landscape, trees: Tree[], terrain: Terrain,
     }
     return false;
   };
+  await terrain.ground.ready; // nearRoad reads its class map
   t0 = performance.now();
   const treeSet = buildTrees(trees, ground, { doy: season.doy, nearRoad, quality });
   installFarTrees(treeSet); // far 64 m cells draw as one mesh per 256 m block (src/landscape/farTrees.ts)

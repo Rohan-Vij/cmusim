@@ -200,6 +200,8 @@ Terrain, buildings, models
   the hero manager (`heroManager()`).
 - `src/heroes/manager.ts`, `src/heroes/proxies.ts`, `src/heroes/materialLibrary.ts`, `src/heroes/conventions.ts`:
   hero streaming, LODs, shared materials and the glb conventions (see "Hero runtime").
+- `src/heroes/packFormat.ts`, `src/heroes/bake.ts`, `src/heroes/pack.ts`, `src/virtual.d.ts`: the hero pack, what the
+  manager builds from a glb baked at build time by `scripts/vite-hero-pack.mjs` (see "Hero runtime").
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`, its own chunk (`src/main.ts`
@@ -320,6 +322,9 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   of the camera cast through shadow-only proxies on layer 3 (refilled as the camera moves), every other tree gets a soft
   ground blob pushed away from the sun, fading with sun elevation and intensity (one instanced draw for the whole map,
   a C3 exception like the string lights). high / ultra are untouched.
+- `src/groundRaster.ts`, `src/landscape/contactRaster.ts`: the class map's and the contact shadows' rasters, without three.js.
+  `src/groundWorker.ts` runs them in `src/ground.worker.ts` (or here without workers) while the scene is built:
+  `GroundMap.ready` before anything reads `classAt()`. `src/heightGrid.ts`: the height lookup they share with `Terrain`.
 - `src/landscape/contact.ts`: contact shadows on every preset, drawn by the ground shader (no draw, no program).
   `bakeContactShadows()` (once, from `src/main.ts` when the hero models are in) rasterises soft darkening into the
   ground map's R8 contact texture (`GroundMap.contactTex`, 4096 texels across the terrain): a ~1.6 m wall-foot strip
@@ -393,11 +398,12 @@ Rendering
   (GTAO, bloom, output, grade, SMAA/FXAA/MSAA), quality presets and pooled lamp lights.
 - `src/render/quality.ts`: the quality tables (C1). `src/render/environment.ts`: sky PMREM environment.
 - `src/render/qualityAuto.ts`: the Graphics picker's rules, pure (tests: `src/render/tests/qualityAuto.test.mjs`): the start
-  preset's precedence (`?quality=` > saved choice > Auto, capped by the session's step-down) and `StepDown`, Auto's
-  step-down state machine. `src/render/qualityControl.ts`: its runtime, `graphics` (also `window.cmusim.graphics`): the
+  preset's precedence (`?quality=` > saved choice > Auto, capped by the session's step-down), `StepDown`, Auto's
+  step-down state machine, and the measured Auto (`AUTO`, its one table of numbers; `nextPreset`). `src/render/qualityControl.ts`: its runtime, `graphics` (also `window.cmusim.graphics`): the
   saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
   the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
+- `src/render/compileGate.ts`: `CompileGate`, leaves a draw out (or draws a stand-in) while its program still compiles.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
   Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit
@@ -928,6 +934,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   `src/heroes/materialLibrary.ts` holds the shared canonical materials and merge classes.
   `src/heroes/proxies.ts` holds LOD0 merging, the warm stand-ins and proxy extraction; the manager imports it lazily
   (its own chunk).
+- **Hero pack.** A production build runs `src/heroes/bake.ts` over every hero (cached in `.vite/hero-pack`) and emits
+  meshopt-compressed files: the resident parts of all heroes in six files, nearest the spawn first, and one file per LOD0.
+  `src/heroes/pack.ts` decodes them in workers. Without a pack (the dev server) the manager reads the glbs as before.
+  Change `src/heroes/proxies.ts` or the glb conventions and the next build bakes again.
 - `ColliderSet` (`src/physics/colliders.ts`): one `MeshBVH` per source (`'procedural'`, `'landscape'`,
   `'bridges'`, `'railway'`, `'model:<osm>'`). API: `add(id, meshes, {sync?})`, `remove(id)`, `has(id)`,
   `raycastFirst(ray, side, near, far, filter?)`, `shapecast(callbacks)`, `ready`. BVHs are built in
@@ -957,9 +967,13 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
   choice (`startQuality()` / `defaultQuality()`; the rules in `src/render/qualityAuto.ts`). In Auto a sustained frame
-  rate under ~24 fps steps down one preset at runtime (`src/render/qualityControl.ts`); nothing steps up automatically.
-- **Programs.** Every shader variant of the active preset compiles in the loader: `RenderPipeline.warmup()`
-  (called by `src/main.ts`) warms the scene, shadow depth and post passes (in the shadow-depth pass each caster
+  rate under ~24 fps steps down one preset at runtime (`src/render/qualityControl.ts`). Once every shader is ready and
+  the camera has been still for a few seconds, Auto also times a few frames and moves one preset up or down; the result is
+  kept per GPU, build and window size. All its numbers are in `AUTO` (`src/render/qualityAuto.ts`).
+- **Programs.** The loader starts each part's programs as soon as it is built (`RenderPipeline.precompile()`), and
+  `warmup()` waits only for what the start position shows in any direction, the shadow depth and the post passes. The
+  rest compile during play behind `src/render/compileGate.ts`, which never lets a frame wait for one; the full ground
+  shader has a tier-0 stand-in that fades out (`standIn()`). `settled()` resolves when all are ready (in the shadow-depth pass each caster
   re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
   hero shadow proxies need their own variant); `warmup(presets)` can warm other
   presets too, but the loader doesn't, to keep load time down. Night, shadows and weather must not compile new
@@ -1037,8 +1051,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 4. `lightHeroBuilding` (`src/render/archLighting.ts`) runs per hero, uses `building.lighting`, and its anchor
    carries `userData.lightPoints`.
 5. `LampRegistry` and `ShadowPolicy` rescan on `'cmusim:scene-changed'`. Every late add or remove dispatches it.
-6. Shaders compile in the loader after all content exists (`RenderPipeline.warmup()`, which also warms shadow
-   depth and the post passes, and brackets itself with `'cmusim:warmup'`).
+6. Shaders the start needs compile in the loader, the others in the background (`RenderPipeline.warmup()`, which
+   brackets its look at the whole scene with `'cmusim:warmup'`).
 7. `public/data/places.json` drives spawn, `?place=` and the bench segments (`src/app/places.ts`).
 8. `cmusim.layers()` still lists the C6 names, and `performance.measure('cm:<step>')` covers each load step.
 9. Run `npx tsc --noEmit`, `npm run build` (main chunk budget), `npm run check:arch` (strict: nothing left under
@@ -1100,6 +1114,7 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   step-ups, falls, stops, airborne frames and jumps (render-locked).
 - `scripts/gpu-bench.mjs`: real-GPU cpu / gpu ms per place, per pass and layer (`--ab`) and along a flight (`--fly`), in a
   headless Chromium on the hardware GPU with serialized frames (takes the exclusive GPU lock itself). Use it for every before / after.
+- `scripts/load-bench.mjs`: real-GPU load time per phase, shader programs, memory and hitches after loading.
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).

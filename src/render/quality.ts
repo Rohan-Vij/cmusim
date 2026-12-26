@@ -1,5 +1,5 @@
 import { gpuTier, rendererString } from './gpuTier';
-import { LS_CHOICE, resolveStartQuality, SS_STEPPED, type StartQuality } from './qualityAuto';
+import { LS_CHOICE, LS_MEASURED, readMeasured, resolveStartQuality, SS_STEPPED, type StartQuality } from './qualityAuto';
 
 /**
  * Quality presets (contract C1). Rough GPU cost at 1080p, scene pass + shadows + post:
@@ -18,11 +18,13 @@ import { LS_CHOICE, resolveStartQuality, SS_STEPPED, type StartQuality } from '.
  * atlas is only re-rendered when the camera, the sun or a dynamic caster moved (src/render/pipeline.ts),
  * throttled per cascade at low / medium (SHADOW_CADENCE).
  * Which preset a session starts at (startQuality, the rules in src/render/qualityAuto.ts): ?quality= wins, then the
- * choice saved by the Graphics picker (the weather & time panel, T; the touch menu's GRAPHICS), then Auto: the
- * detected preset (detectQuality: phones / tablets low; src/render/gpuTier.ts: integrated or mobile GPUs low, otherwise
- * high; medium and ultra are never detected), capped by any level Auto stepped down to earlier in the session.
+ * choice saved by the Graphics picker (the weather & time panel, T; the touch menu's GRAPHICS), then Auto: the preset
+ * measured on this device with this build, else the detected one (detectQuality: phones / tablets low;
+ * src/render/gpuTier.ts: integrated or mobile GPUs low, otherwise high), capped by any level Auto stepped down to
+ * earlier in the session.
  * The picker switches live (src/render/qualityControl.ts → RenderPipeline.setQuality); in Auto a sustained frame rate
- * under ~24 fps steps down one preset (never up). Modules that scale content keep their own tables read as T[q] ?? T.high and
+ * under ~24 fps steps down one preset, and a probe of the running scene in a quiet moment moves one preset up or down
+ * (the numbers: AUTO in qualityAuto.ts). Modules that scale content keep their own tables read as T[q] ?? T.high and
  * listen for window 'cmusim:quality' (fired by the RenderPipeline; dispatch 'cmusim:quality-request'
  * to have it fired again).
  */
@@ -129,16 +131,21 @@ export function setActiveQuality(q: Quality) {
   active = q;
 }
 
-/** Renderer string of a throwaway WebGL context (only used when no pipeline exists yet). */
+/** main's renderer options: probeGpu() makes the page's one context with them, and the renderer picks the same one up */
+export const RENDERER_OPTIONS = { antialias: false, stencil: false, powerPreference: 'high-performance' } as const; // AA happens in the post pipeline
+
+/** Renderer string of the scene canvas's context (a throwaway one on pages without it), when no pipeline exists yet. */
 function probeGpu(): string {
   if (probedGpu !== null) return probedGpu;
   probedGpu = '';
   try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    const scene = document.getElementById('scene') as HTMLCanvasElement | null;
+    // the attributes three asks for (WebGLRenderer): a second getContext() returns this context as it is
+    const gl = scene?.getContext?.('webgl2', { alpha: true, depth: true, premultipliedAlpha: true, preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: false, ...RENDERER_OPTIONS })
+      ?? document.createElement('canvas').getContext('webgl2');
     if (gl) {
       probedGpu = rendererString(gl);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (gl.canvas !== scene) gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   } catch { /* no WebGL: gpuTier('') → 'high' */ }
   return probedGpu;
@@ -164,7 +171,14 @@ export function startQuality(params: URLSearchParams, gpu?: string): StartQualit
     saved: readStore(() => localStorage, LS_CHOICE),
     stepped: readStore(() => sessionStorage, SS_STEPPED),
     detected: detectQuality(gpu),
+    measured: readMeasured(readStore(() => localStorage, LS_MEASURED), measuredFor(gpu ?? probeGpu()))?.preset,
   });
+}
+
+/** What a stored measurement holds for: this build (its entry script's hashed name), this GPU, this window size. */
+export function measuredFor(gpu: string) {
+  const src = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src ?? '';
+  return { build: src.slice(src.lastIndexOf('/') + 1), gpu, pixels: innerWidth * innerHeight * devicePixelRatio ** 2 };
 }
 
 /**
