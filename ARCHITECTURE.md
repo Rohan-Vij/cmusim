@@ -307,7 +307,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   twig network off with `twigs: false`, shrubs keep it).
 - `src/landscape/bareTrees.ts`: leaf-off deciduous trees (`aLeaf` < `BARE_LEAF` in trees.ts) as data for the tree field: the
   secondaries (the leafy wood's twigs plus one more per blob) and short upward-curving tertiary twigs as wood segments,
-  lighter and greyer toward the tips, and the twig haze shell round the leaf blobs (one alpha-blended layer, densest
+  lighter and greyer toward the tips, and the twig haze shell round the leaf blobs (alpha-blended, both sides, densest
   through the middle, gone within a few metres of the camera, streaked radially). Fine branches stay round under the
   tree's non-uniform scale and narrow away below ~0.4 px (`uBarePx`) instead of aliasing; the tertiary twigs never cast.
   Marcescent oaks keep their thinned crown on top.
