@@ -33,8 +33,8 @@ Rays that end within 1.5–3 m on a building count a fifth, because the screen-s
 ## At run time
 
 `src/render/bounce.ts` loads the file after the first frames, uploads a slice per frame and fades the effect in over 2.5 s. When
-the sun has moved 1.2 degrees (about 5 minutes) the sun's part is blended again, 600 probes
-or 32 rows of upload a frame, over about 500 frames. Weather needs no
+the sun has moved 1.2 degrees (about 5 minutes) the sun's part is blended again, 450 probes
+or 32 rows of upload a frame, over about 650 frames. Weather needs no
 texture work: `bounceLight()` turns `env` into three colours. `CM_BOUNCE` (`src/render/bounceChunk.ts`) then:
 
 1. looks the grid up 1.25 m in front of the surface, so a wall never reads the probes behind it;
@@ -48,9 +48,10 @@ Where that happens depends on the surface, for speed (measured per kind on the i
   Fades out from 150 to 230 m (medium: 110 to 170 m); tufts that don't stand read nothing.
 - **People, vehicles, small lit things**: per vertex, three reads.
 - **Walls, roofs, paving, furniture**: per pixel, two reads (sky seen; light returned), the height over the ground comes from the vertices.
-  Walls and people fade back to the open light from 80 to 120 m (medium: 45 to 70 m) and read nothing beyond. The
-  second read costs most (0.2 of the 0.6 ms at the Mall), so from 30 to 45 m it gives way to the campus mean of the returned light, worked
+  Walls and people fade back to the open light from 55 to 85 m (medium: 35 to 55 m) and read nothing beyond. The
+  second read costs most (0.2 of the 0.6 ms at the Mall), so from 14 to 26 m it gives way to the campus mean of the returned light, worked
   out during the sun's blend. Medium has only that mean.
+  Paving fades with the terrain it lies on, on medium with the walls.
 - **Crowns, plants, trunks, glass**: not at all. Crowns stand clear of walls and have shade of their own, and their vertices cost more
   than everything else together. Glass is nearly all reflection.
 

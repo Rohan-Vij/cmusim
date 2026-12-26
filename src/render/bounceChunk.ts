@@ -25,15 +25,17 @@ const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.
 const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
 
 /** walls go back to the open light between these distances from the camera (m): most of a view's wall pixels lie beyond, and those read nothing */
-const FAR = { medium: [45, 70], high: [80, 120] };
+const FAR = { medium: [35, 55], high: [55, 85] };
 /** the ground likewise, much farther out: its shade between buildings shows from the air */
 const FAR_GROUND = { medium: [110, 170], high: [150, 230] };
-const near = (r: typeof FAR) => `( 1.0 - smoothstep( CM_DETAIL == 1 ? ${f(r.medium[0])} : ${f(r.high[0])}, CM_DETAIL == 1 ? ${f(r.medium[1])} : ${f(r.high[1])}, distance( vCmW, cameraPosition ) ) )`;
+/** paving and other things of the grounds: with the terrain they lie on, on medium with the walls */
+const FAR_HARD = { medium: FAR.medium, high: FAR_GROUND.high };
+const near = (r: typeof FAR, d = 'distance( vCmW, cameraPosition )') => `( 1.0 - smoothstep( CM_DETAIL == 1 ? ${f(r.medium[0])} : ${f(r.high[0])}, CM_DETAIL == 1 ? ${f(r.medium[1])} : ${f(r.high[1])}, ${d} ) )`;
 /**
  * The second read, of what comes back, is most of the cost per pixel. Between these distances (m) walls and paving go over to the campus
  * mean (uBncMean), and medium has nothing but that: a wall's own shade stays, only the light in it is no longer its neighbours'.
  */
-const FINE = [30, 45];
+const FINE = [14, 26];
 /** the layer (a fraction) a lookup from the ground falls on */
 const GROUND = layerAt(REACH);
 /** the arithmetic of relight(): needs bN (world normal) and bV, then bB; gives bOpen, bR, then bAdd */
@@ -133,9 +135,11 @@ export const CM_BOUNCE = /* glsl */ `
   #endif
 }
 #else
-float bNear = uBncK.x;
+float bNear = uBncK.x, bD = distance( vCmW, cameraPosition );
 #if CM_KIND == 1
-if ( bNear > 0.0 ) bNear *= ${near(FAR)};
+bNear *= ${near(FAR, 'bD')};
+#else
+bNear *= ${near(FAR_HARD, 'bD')};
 #endif
 if ( bNear > 0.0 ) {
   vec3 bN = cmN, bP = vCmW + bN * ${f(REACH)}; // look up in front of the surface, never at the probes behind the wall
@@ -154,7 +158,7 @@ if ( bNear > 0.0 ) {
     ${TERMS}
     vec4 bB = uBncMean;
     #if CM_DETAIL >= 2
-    float bFine = 1.0 - smoothstep( ${f(FINE[0])}, ${f(FINE[1])}, distance( vCmW, cameraPosition ) );
+    float bFine = 1.0 - smoothstep( ${f(FINE[0])}, ${f(FINE[1])}, bD );
     if ( bFine > 0.0 ) bB = mix( bB, ${LIT('bUv')}, bFine );
     #endif
     ${ADD}

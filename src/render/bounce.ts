@@ -14,7 +14,7 @@ import { getShadingDetail, renderUniforms } from './materials';
 const FADE = 2.5; // s
 /** cosine of the turn (1.2 degrees, about 5 minutes) after which the sun's bounce is blended again */
 const TURN = Math.cos(1.2 * Math.PI / 180);
-const CHUNK = 600; // (some 0.04 ms; all of them in about 500 frames, uploads included)
+const CHUNK = 450; // (some 0.02 ms; all of them in about 650 frames, uploads included)
 const ROWS = 32;   // rows of a slice sent at once, in a frame of their own
 
 export class BounceLighting {
