@@ -2,7 +2,7 @@
 // Every parked car sits inside its stall's painted lines: the footprint crosses no painted line (the landscape
 // markings streets.ts draws, and the roof-deck dividers a hero bakes in), stays between its stall's dividers and
 // behind their far ends, within a small offset (<= 0.25 m sideways, <= 0.4 m along, <= 2.5 deg of yaw), and both
-// of its dividers are painted.
+// of its dividers are painted; no two cars overlap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -137,6 +137,20 @@ test('every car sits inside its stall: between the dividers, behind their far en
     if (why.length) bad.push(`${car.lot} ${car.x.toFixed(1)}, ${car.y.toFixed(1)}: ${[...new Set(why)].join(', ')}`);
   }
   assert.deepEqual(bad.slice(0, 12), [], `${bad.length} cars outside their stall`);
+});
+
+test('no two parked cars overlap', () => {
+  const boxes = cars.map((car) => box(car.x, car.y, car.f[0], car.f[1], car.t.length, car.t.width));
+  const bad = [];
+  for (let i = 0; i < cars.length; i++) {
+    for (let j = 0; j < i; j++) {
+      const a = cars[i], b = cars[j];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < 6 && (a.z == null) === (b.z == null) && overlap(boxes[i], boxes[j])) {
+        bad.push(`${a.lot} cars at ${a.x.toFixed(1)}, ${a.y.toFixed(1)} and ${b.x.toFixed(1)}, ${b.y.toFixed(1)}`);
+      }
+    }
+  }
+  assert.deepEqual(bad.slice(0, 12), [], `${bad.length} pairs of cars overlap`);
 });
 
 test("both of every stall's dividers are painted", () => {
