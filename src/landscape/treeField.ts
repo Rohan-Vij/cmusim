@@ -35,7 +35,7 @@ export interface TreeQuality {
 }
 /** read as TREE_QUALITY[q] ?? TREE_QUALITY.high */
 export const TREE_QUALITY: Record<string, TreeQuality> = {
-  low: { lod2: 80, fade: 12, twigs: 0, inner: 0 },
+  low: { lod2: 125, fade: 15, twigs: 0, inner: 0 },
   medium: { lod2: 150, fade: 20, twigs: 55, inner: 30 },
   high: { lod2: 220, fade: 25, twigs: 85, inner: 50 },
   ultra: { lod2: 320, fade: 30, twigs: 120, inner: 70 },
