@@ -1461,12 +1461,12 @@
      35.2
     ],
     [
-     403.4,
-     33.9
+     402.17,
+     34.76
     ],
     [
-     408.6,
-     41.2
+     407.37,
+     42.06
     ],
     [
      406.2,
@@ -1485,12 +1485,12 @@
    "type": "meadow",
    "polygon": [
     [
-     369.5,
-     -66.88
+     369.12,
+     -68.54
     ],
     [
      420.0,
-     -78.35
+     -80.1
     ],
     [
      420.0,
@@ -2047,12 +2047,12 @@
    "type": "retaining_wall",
    "path": [
     [
-     403.6,
-     33.6
+     402.37,
+     34.46
     ],
     [
-     408.8,
-     41.0
+     407.57,
+     41.86
     ]
    ],
    "height": 0.75,
@@ -2261,534 +2261,69 @@
   }
  ],
  "markings": [
-  {
-   "id": "fa_wb_bike_line",
-   "path": [
-    [
-     261.9,
-     -45.04
-    ],
-    [
-     279.4,
-     -49.16
-    ],
-    [
-     296.9,
-     -53.28
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "fa_wb_bike_green",
-   "path": [
-    [
-     262.4,
-     -44.04
-    ],
-    [
-     279.4,
-     -48.04
-    ],
-    [
-     296.4,
-     -52.04
-    ]
-   ],
-   "style": "solid",
-   "colour": "green",
-   "width": 1.8
-  },
-  {
-   "id": "fa_median_n",
-   "path": [
-    [
-     266,
-     -49.23
-    ],
-    [
-     279.0,
-     -52.28
-    ],
-    [
-     292,
-     -55.34
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "fa_centre",
-   "path": [
-    [
-     262,
-     -51.4
-    ],
-    [
-     279.75,
-     -55.58
-    ],
-    [
-     297.5,
-     -59.76
-    ]
-   ],
-   "style": "double",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "fa_median_hatch_0",
-   "path": [
-    [
-     268,
-     -49.8
-    ],
-    [
-     270.2,
-     -53.21
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fa_median_hatch_1",
-   "path": [
-    [
-     272,
-     -50.74
-    ],
-    [
-     274.2,
-     -54.15
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fa_median_hatch_2",
-   "path": [
-    [
-     276,
-     -51.68
-    ],
-    [
-     278.2,
-     -55.1
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fa_median_hatch_3",
-   "path": [
-    [
-     280,
-     -52.62
-    ],
-    [
-     282.2,
-     -56.04
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fa_median_hatch_4",
-   "path": [
-    [
-     284,
-     -53.56
-    ],
-    [
-     286.2,
-     -56.98
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fa_median_hatch_5",
-   "path": [
-    [
-     288,
-     -54.5
-    ],
-    [
-     290.2,
-     -57.92
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fa_eb_lane",
-   "path": [
-    [
-     262,
-     -55.23
-    ],
-    [
-     279.5,
-     -59.35
-    ],
-    [
-     297,
-     -63.47
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.12,
-   "dash": [
-    3.0,
-    9.0
-   ]
-  },
-  {
-   "id": "fa_eb_bike_line",
-   "path": [
-    [
-     262,
-     -59.1
-    ],
-    [
-     273.0,
-     -61.67
-    ],
-    [
-     284,
-     -64.23
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "fa_eb_bike_line_bus",
-   "path": [
-    [
-     284,
-     -64.23
-    ],
-    [
-     290.5,
-     -65.75
-    ],
-    [
-     297,
-     -67.27
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.15,
-   "dash": [
-    1.0,
-    1.0
-   ]
-  },
-  {
-   "id": "fb_wb_bike_line",
-   "path": [
-    [
-     301,
-     -55.61
-    ],
-    [
-     352,
-     -66.3
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "fb_wb_bike_green",
-   "path": [
-    [
-     297,
-     -53.92
-    ],
-    [
-     352,
-     -65.45
-    ]
-   ],
-   "style": "dashed",
-   "colour": "green",
-   "width": 1.5,
-   "dash": [
-    1.8,
-    1.8
-   ]
-  },
-  {
-   "id": "fb_centre",
-   "path": [
-    [
-     299.5,
-     -60.4
-    ],
-    [
-     352,
-     -71.4
-    ]
-   ],
-   "style": "double",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "fb_median_n",
-   "path": [
-    [
-     312,
-     -61.22
-    ],
-    [
-     338,
-     -66.67
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "fb_median_hatch_0",
-   "path": [
-    [
-     314,
-     -61.73
-    ],
-    [
-     315.5,
-     -63.65
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fb_median_hatch_1",
-   "path": [
-    [
-     318,
-     -62.57
-    ],
-    [
-     319.5,
-     -64.49
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fb_median_hatch_2",
-   "path": [
-    [
-     322,
-     -63.41
-    ],
-    [
-     323.5,
-     -65.33
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fb_median_hatch_3",
-   "path": [
-    [
-     326,
-     -64.25
-    ],
-    [
-     327.5,
-     -66.16
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fb_median_hatch_4",
-   "path": [
-    [
-     330,
-     -65.09
-    ],
-    [
-     331.5,
-     -67.0
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fb_median_hatch_5",
-   "path": [
-    [
-     334,
-     -65.93
-    ],
-    [
-     335.5,
-     -67.84
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "fb_eb_lane",
-   "path": [
-    [
-     300,
-     -63.65
-    ],
-    [
-     350,
-     -74.13
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.12,
-   "dash": [
-    3.0,
-    9.0
-   ]
-  },
-  {
-   "id": "fb_eb_bike_line",
-   "path": [
-    [
-     300,
-     -66.8
-    ],
-    [
-     352,
-     -77.7
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "fc_wb_bike_line",
-   "path": [
-    [
-     368,
-     -68.14
-    ],
-    [
-     418,
-     -79.5
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "fc_centre",
-   "path": [
-    [
-     352,
-     -68.1
-    ],
-    [
-     418,
-     -83.1
-    ]
-   ],
-   "style": "double",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "fc_eb_turn_line",
-   "path": [
-    [
-     396,
-     -81.4
-    ],
-    [
-     418,
-     -86.4
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "fc_eb_lane",
-   "path": [
-    [
-     362,
-     -73.67
-    ],
-    [
-     396,
-     -81.4
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.12,
-   "dash": [
-    3.0,
-    9.0
-   ]
-  },
-  {
-   "id": "fc_eb_bike_line",
-   "path": [
-    [
-     352,
-     -76.3
-    ],
-    [
-     418,
-     -91.3
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
+  {"id": "fa_turn_lane_line", "path": [[262, -46.4], [265, -47.17], [270, -48.47], [275, -49.76], [280, -51.06], [285, -52.37], [290, -53.68], [295, -55.0], [298, -55.82]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fa_wb_bike_line", "path": [[262, -48.35], [265, -49.16], [270, -50.51], [275, -51.87], [280, -53.22], [285, -54.47], [290, -55.72], [295, -56.97], [298, -57.76]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fa_wb_bike_green", "path": [[262, -47.48], [265, -48.25], [270, -49.55], [275, -50.84], [280, -52.14], [285, -53.45], [290, -54.76], [295, -56.08], [298, -56.9]], "style": "solid", "colour": "green", "width": 1.6},
+  {"id": "fa_median_n", "path": [[262, -51.54], [265, -52.26], [270, -53.47], [275, -54.68], [280, -55.89], [285, -57.33], [291, -59.07]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "fa_median_s", "path": [[262, -53.6], [265, -54.24], [270, -55.3], [275, -56.37], [280, -57.44], [285, -58.18], [290.8, -59.04]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "fa_centre", "path": [[291, -59.07], [295, -60.09], [300, -61.44], [305, -62.66], [310, -63.88], [315, -65.08], [320, -66.19], [321.5, -66.53]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "fa_eb_bike_line_n", "path": [[262, -56.89], [265, -57.55], [270, -58.64], [275, -59.74]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "fa_eb_bike_line", "path": [[275, -59.74], [280, -60.83], [284, -61.76]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fa_eb_bike_line_e", "path": [[284, -61.76], [290, -63.15], [295, -64.32], [300, -65.39], [305, -66.42], [310, -67.44], [315, -68.48], [320, -69.62], [325, -70.76], [330, -71.84], [334, -72.63]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "fa_eb_bike_line_s", "path": [[288, -64.39], [290, -64.8], [295, -65.81], [300, -66.83]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "fb_eb_bike_line_s", "path": [[303, -67.45], [305, -67.86], [310, -68.88], [315, -69.92], [319, -70.83]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fb_eb_bike_line_s_e", "path": [[319, -70.83], [325, -72.2], [330, -73.22], [333, -73.72]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "fa_turn_arrow", "path": [[280.8, -49.34], [278.2, -48.72]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "right"},
+  {"id": "fa_wb_bike", "path": [[307.5, -59.55], [305.7, -59.01]], "style": "bike", "colour": "white", "width": 0.15},
+  {"id": "fa_eb_bike", "path": [[278.0, -61.37], [279.8, -61.76]], "style": "bike", "colour": "white", "width": 0.15},
+  {"id": "fb_wb_bike_green", "path": [[299.5, -57.18], [305, -58.81], [310, -60.28], [315, -61.59], [320, -62.23], [321.5, -62.42]], "style": "dashed", "colour": "green", "width": 1.7, "dash": [0.6, 1.25]},
+  {"id": "fb_kerb_buffer", "path": [[315.8, -57.08], [322.8, -61.66], [328, -61.88], [334, -62.16], [340, -62.44]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fb_wb_bike_line", "path": [[322.8, -63.25], [325, -63.41], [330, -63.72], [335, -63.95], [340, -64.19], [345, -65.23], [350, -66.25], [351.8, -66.61]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fb_wb_bike_line_devon", "path": [[352.4, -66.65], [360, -68.35], [367.2, -69.9]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "fb_median_n", "path": [[321.5, -66.53], [325, -66.49], [330, -66.52], [335, -66.96], [340, -67.41], [345, -68.14], [350, -68.97], [351.6, -69.24]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "fb_median_s", "path": [[321.7, -66.56], [325, -67.12], [330, -67.99], [335, -69.09], [340, -70.18], [345, -71.12], [350, -71.95], [351.6, -72.22]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "fb_eb_bike_line", "path": [[334, -72.63], [340, -73.82], [345, -74.83]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fb_kerb_buffer_0", "path": [[316.5, -57.32], [318.1, -56.98]], "style": "solid", "colour": "white", "width": 0.3},
+  {"id": "fb_kerb_buffer_1", "path": [[319.7, -59.52], [321.3, -57.78]], "style": "solid", "colour": "white", "width": 0.3},
+  {"id": "fb_kerb_buffer_2", "path": [[322.9, -61.66], [324.5, -58.58]], "style": "solid", "colour": "white", "width": 0.3},
+  {"id": "fb_kerb_buffer_3", "path": [[326.1, -61.8], [327.7, -59.38]], "style": "solid", "colour": "white", "width": 0.3},
+  {"id": "fb_kerb_buffer_4", "path": [[329.3, -61.94], [330.9, -60.13]], "style": "solid", "colour": "white", "width": 0.3},
+  {"id": "fb_kerb_buffer_5", "path": [[332.5, -62.09], [334.1, -60.89]], "style": "solid", "colour": "white", "width": 0.3},
+  {"id": "fa_median_hatch_0", "path": [[262.5, -51.66], [263.8, -53.98]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_1", "path": [[264.5, -52.14], [265.8, -54.41]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_2", "path": [[266.5, -52.63], [267.8, -54.83]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_3", "path": [[268.5, -53.11], [269.8, -55.26]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_4", "path": [[270.5, -53.59], [271.8, -55.69]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_5", "path": [[272.5, -54.08], [273.8, -56.11]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_6", "path": [[274.5, -54.56], [275.8, -56.54]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_7", "path": [[276.5, -55.05], [277.8, -56.97]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_8", "path": [[278.5, -55.53], [279.8, -57.39]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_9", "path": [[280.5, -56.04], [281.8, -57.7]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_10", "path": [[282.5, -56.61], [283.8, -58.0]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_11", "path": [[284.5, -57.19], [285.8, -58.29]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fa_median_hatch_12", "path": [[286.5, -57.77], [287.8, -58.59]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_0", "path": [[326.5, -66.48], [327.8, -67.58]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_1", "path": [[328.5, -66.45], [329.8, -67.95]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_2", "path": [[330.5, -66.57], [331.8, -68.38]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_3", "path": [[332.5, -66.74], [333.8, -68.82]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_4", "path": [[334.5, -66.92], [335.8, -69.26]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_5", "path": [[336.5, -67.1], [337.8, -69.7]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_6", "path": [[338.5, -67.27], [339.8, -70.14]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_7", "path": [[340.5, -67.45], [341.8, -70.57]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_8", "path": [[342.5, -67.7], [343.8, -70.91]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_9", "path": [[344.5, -68.05], [345.8, -71.25]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_10", "path": [[346.5, -68.39], [347.8, -71.59]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fb_median_hatch_11", "path": [[348.5, -68.72], [349.8, -71.92]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "fc_wb_bike_line", "path": [[368, -69.88], [378, -72.15], [388, -74.41], [398, -76.68], [408, -78.94], [420.87, -81.86]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fc_turn_lane_n", "path": [[351.6, -69.24], [368, -73.47], [378, -75.74], [388, -78.0], [398, -80.27], [408, -82.53], [420.09, -85.27]], "style": "solid", "colour": "yellow", "width": 0.12},
+  {"id": "fc_turn_lane_s", "path": [[351.6, -72.22], [368, -76.7], [378, -78.96], [388, -81.23], [398, -83.49], [408, -85.76], [419.4, -88.34]], "style": "solid", "colour": "yellow", "width": 0.12},
+  {"id": "fc_eb_bike_line", "path": [[379, -82.64], [389, -84.9], [399, -87.17], [409, -89.43], [418.65, -91.62]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fc_turn_lane_n_dash", "path": [[358, -71.11], [368, -73.69], [400, -80.94], [413, -83.88]], "style": "dashed", "colour": "yellow", "width": 0.12, "dash": [3.0, 9.0]},
+  {"id": "fc_turn_lane_s_dash", "path": [[358, -73.75], [368, -76.48], [400, -83.72], [413, -86.67]], "style": "dashed", "colour": "yellow", "width": 0.12, "dash": [3.0, 9.0]},
+  {"id": "fc_turn_arrow_0", "path": [[352.2, -70.89], [354.8, -71.58]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "fc_turn_arrow_1", "path": [[360.9, -73.2], [358.3, -72.51]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "fc_turn_arrow_2", "path": [[397.6, -81.79], [400.2, -82.38]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "fc_turn_arrow_3", "path": [[406.2, -83.74], [403.6, -83.15]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
   {
    "id": "alumni_ada_stall",
    "path": [
@@ -3013,8 +2548,8 @@
   {
    "id": "north_loop_lamp",
    "type": "lamp",
-   "x": 338.6,
-   "y": 102.6,
+   "x": 337.24,
+   "y": 100.26,
    "heading": 200,
    "colour": "#2e4a3a"
   },
@@ -3065,8 +2600,8 @@
   {
    "id": "devon_hydrant",
    "type": "fire_hydrant",
-   "x": 399.6,
-   "y": 12.6,
+   "x": 400.94,
+   "y": 11.94,
    "heading": 290
   },
   {
@@ -3093,8 +2628,8 @@
   {
    "id": "forbes_light_s_344",
    "type": "light_post_tall",
-   "x": 344.0,
-   "y": -77.2,
+   "x": 343.71,
+   "y": -78.46,
    "heading": 20
   },
   {
@@ -3167,12 +2702,13 @@
      -77.5
     ],
     "radius": 3,
-    "width": 15.2,
+    "width": 13.4,
     "shift": [
-     0,
-     -0.4
+     -0.26,
+     -1.15
     ],
-    "markings": false
+    "markings": false,
+    "note": "x 352-418: lidar gutters at +4.2 / -6.3 m from the OSM line, as on the block to the east"
    }
   ],
   "suppress": [

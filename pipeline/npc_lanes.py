@@ -16,6 +16,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 import build_ground as bg
+import road_paint
 from config import OUT
 
 SPEED = {"trunk": 11.2, "primary": 11.2, "secondary": 11.2, "tertiary": 9.8, "residential": 8.0, "unclassified": 8.9, "service": 4.0}
@@ -23,10 +24,11 @@ RANK = {"trunk": 6, "primary": 5, "secondary": 4, "tertiary": 3, "residential": 
 CLIP = (-916.0, -816.0, 756.0, 316.0)   # just inside the terrain, so a car appears on the last metre of ground
 # (against, along) the way: lanes as the area specs paint them, where that differs from OSM (their turn lanes, medians and
 # bike lanes were painted from imagery with the automatic markings off)
-LANES = {335532208: (2, 1), -3355322071: (1, 2), 11729090: (1, 2), 1345264772: (1, 2), 28727103: (2, 1), 1548200013: (2, 1),
+LANES = {335532208: (2, 1), -3355322071: (1, 1), 11729090: (1, 1), 1345264772: (1, 1), 28727103: (2, 1), 1548200013: (2, 1),
          320455187: (1, 1), 1458757671: (1, 1)}
-# ways whose lane by the right-hand kerb is a painted bus lane (data/landscape/posvar_wpu.json: the red lane, "BUS ONLY")
-BUS_KERB = {714429624}
+# ways whose lane by the right-hand kerb is a painted bus lane (the red lanes of the University Line, August 2026: Forbes
+# outbound, data/landscape/posvar_wpu.json, and Fifth inbound, Bellefield to Craft)
+BUS_KERB = {714429624, 293149231, 625479007, 1548313198, 11737884}
 # not for cars: the walled walk up to the Cathedral, the stub of Henry Street into a building passage
 CLOSED_WAYS = {30678697, 11720583}
 STEP = 1.0            # lane station spacing (m)
@@ -103,7 +105,7 @@ def load_roads(osm, bridges, extra_service=()):
              "tags": tags, "bridge": bridge, "bus_b": 0, "bus_f": int(wid in BUS_KERB)}
         if wid in LANES:
             r["lb"], r["lf"] = LANES[wid]
-        # Fifth Avenue between Bigelow and Bellefield: one way for cars, with a contraflow bus lane (oneway:bus=no)
+        # a one-way street with a contraflow bus lane (Fifth Avenue had one until January 2026)
         if tags.get("oneway") in ("yes", "1") and tags.get("oneway:bus") == "no" and prof["lb"] > 0:
             r["bus_b"] = prof["lb"]
         roads.append(r)
@@ -175,6 +177,8 @@ class Net:
         self.roads, self.carriage, self.major, self.ctx = load_roads(osm, bridges, service)
         self.paint = paint_lines(streets, landscape, bridges)
         self.ptree = shapely.STRtree([p[0] for p in self.paint])
+        self.kerbs = shapely.STRtree([LineString(c["path"]) for c in streets["curbs"] if len(c["path"]) > 1]
+                                     + [LineString(l["path"]) for l in landscape["lines"] if l["type"] == "curb"])
         self.parked = parked
         self.landscape = landscape
         self.build_segments()
@@ -418,9 +422,8 @@ def lane_offsets(q, net):
     for i in range(n):
         _, r, rev = q.bits[i]
         pf = r["prof"]
-        W = pf["width"]
-        pk, bk = pf["park"], pf["bike"]
-        l, rt = -W / 2 + bg.PARK_W * pk[0] + bg.BIKE_W * bk[0], W / 2 - bg.PARK_W * pk[1] - bg.BIKE_W * bk[1]
+        e = road_paint.section(pf)[1]     # the travel lanes' edges, as painted
+        l, rt = e[0], e[-1]
         if rev:
             l, rt = -rt, -l
         lw = (rt - l) / max(total, 1)
@@ -450,7 +453,24 @@ def lane_offsets(q, net):
     ok = np.zeros((total, n), bool)
     for i in range(n):
         us = sorted(hits[i])
+        by_median = {}      # {lane: offset} from the painted centre line or median outwards, where there is one
+        pf = q.bits[i][1]["prof"]
+        ys = [u for u, kind in us if kind == "yellow" and abs(u) < pf["width"] / 2 - 2.2]
+        if ys and q.lb and q.lf:
+            for d, inner, count in ((1, max(ys), q.lf), (-1, min(ys), q.lb)):
+                cells, a = [], inner
+                for u in sorted((u for u, kind in us if kind != "yellow" and (u - inner) * d > 0.8), key=lambda u: u * d):
+                    if (u - a) * d >= 2.4:
+                        cells.append((a, u))
+                    a = u
+                if len(cells) >= count:
+                    for j, (a, b) in enumerate(cells[:count]):
+                        c = (a + b) / 2 if abs(b - a) <= 5.2 else a + 1.85 * d
+                        by_median[q.lb + j if d > 0 else q.lb - 1 - j] = c
         for k in range(total):
+            if k in by_median:
+                off[k, i], ok[k, i] = by_median[k], True
+                continue
             c, w = nom[k, i], wid[k, i]
             lefts = [h for h in us if c - 1.15 * w - 0.8 < h[0] < c - 0.22 * w]
             rights = [h for h in us if c + 0.22 * w < h[0] < c + 1.15 * w + 0.8]
@@ -533,9 +553,43 @@ def bezier(p0, d0, p1, d1, a, b, n):
     return (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * q0 + 3 * (1 - t) * t ** 2 * q1 + t ** 3 * p1
 
 
-def turn_curve(p0, d0, p1, d1):
-    """The smoothest cubic from (p0, d0) to (p1, d1): the handle lengths with the largest smallest radius."""
+TURN_CLEAR = 1.35     # a turn's middle line keeps this far from the kerbs where it can: half a car and a hand's breadth (m)
+
+
+def turn_curve(p0, d0, p1, d1, kerbs=None):
+    """The smoothest cubic from (p0, d0) to (p1, d1): the handle lengths with the largest smallest radius. Where that comes
+    too near a kerb (kerbs: an STRtree of kerb lines), the turn first runs on straight, or straightens up earlier."""
     p0, d0, p1, d1 = (np.asarray(v, float) for v in (p0, d0, p1, d1))
+    s0, c = _turn_curve(p0, d0, p1, d1)
+    if kerbs is None or len(kerbs.geometries) == 0:
+        return c
+    def tight(P):
+        """how far the curve (its ends, given by the lanes, left out) comes short of TURN_CLEAR; over a kerb counts double"""
+        g = LineString(P[2:-2])
+        near = kerbs.query(g.buffer(TURN_CLEAR))
+        if not len(near):
+            return 0.0
+        q = kerbs.geometries[near]
+        return max(TURN_CLEAR - float(shapely.distance(q, g).min()), 0.0) + (TURN_CLEAR if shapely.intersects(q, g).any() else 0.0)
+    t0 = tight(c)
+    if t0 <= 0:
+        return c
+    D = np.hypot(*(p1 - p0))
+    best = (4 * t0 + s0, c)
+    for a in np.arange(0, 0.55, 0.1) * D:
+        for b in np.arange(0, 0.55, 0.1) * D:
+            q0, q1 = p0 + d0 * a, p1 - d1 * b
+            if a + b == 0 or (q1 - q0) @ d0 <= 0 or (q1 - q0) @ d1 <= 0:
+                continue
+            s, m = _turn_curve(q0, d0, q1, d1)
+            C = np.concatenate([p0[None] if a else np.zeros((0, 2)), m, p1[None] if b else np.zeros((0, 2))])
+            score = 4 * tight(C) + s + (10 if min_radius(C) < 4.2 else 0)
+            if score < best[0]:
+                best = (score, C)
+    return best[1]
+
+
+def _turn_curve(p0, d0, p1, d1):
     D = np.hypot(*(p1 - p0))
     best = None
     for fa in (0.28, 0.36, 0.44, 0.52, 0.62, 0.74):
@@ -550,7 +604,7 @@ def turn_curve(p0, d0, p1, d1):
             score = k.max() + 0.002 * ds.sum() + 0.15 * np.abs(np.diff(k)).max()
             if best is None or score < best[0]:
                 best = (score, c)
-    return best[1] if best else np.array([p0, p1])
+    return best if best else (1e9, np.array([p0, p1]))
 
 
 def heading(P, end):
@@ -576,6 +630,8 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
     net = Net(osm, streets, landscape, bridges, parked, service)
     at = net.node_segs()
     lanes, arms = [], defaultdict(list)     # arms: cluster -> [arm]
+    stops = [osm.xy(n["id"]) for n in osm.nodes.values() if n.get("tags", {}).get("highway") == "bus_stop" or n.get("tags", {}).get("public_transport") == "platform"]
+    stops = [p for p in stops if p]
     clip_edge = lambda n: isinstance(n, tuple) and n[0] == "edge"
     for k, q in enumerate(net.segs):
         if k in net.internal:
@@ -620,6 +676,14 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
                                       "rank": RANK[q.hw], "name": q.name, "turn": parse_turn_lanes(q, e, len(ids_f if e == 1 else ids_b))})
     # internal links: which nodes of a cluster lead to which
     junctions, turns = [], []
+
+    def turn(J, a, s, t, kind, bus=False):
+        p0, p1 = np.asarray(lanes[s]["pts"]), np.asarray(lanes[t]["pts"])
+        C = turn_curve(p0[-1], heading(p0, 1), p1[0], heading(p1, 0), net.kerbs)
+        T = {"id": len(turns), "from": s, "to": t, "pts": C, "kind": kind, "junction": J["id"], "arm": a, "bus": bus or lanes[s]["bus"] or lanes[t]["bus"]}
+        turns.append(T)
+        J["turns"].append(T["id"])
+
     sig_nodes = [osm.xy(n["id"]) for n in osm.nodes.values() if n.get("tags", {}).get("highway") == "traffic_signals" and osm.xy(n["id"])]
     sig_nodes += [(o["x"], o["y"]) for o in landscape["objects"] if o["type"] == "traffic_signal"]
     ped_sig = [(o["x"], o["y"]) for o in landscape["objects"] if o["type"] == "ped_signal"]
@@ -652,6 +716,7 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
             for i in a["in"]:
                 lanes[i]["junction"] = J["id"]
         J["turns"] = []
+        through = []      # (arm, its lanes that go straight on, the lanes ahead)
         for a in A:
             car_in = [i for i in a["in"] if not lanes[i]["bus"]]
             bus_in = [i for i in a["in"] if lanes[i]["bus"]]
@@ -726,13 +791,44 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
                 elif bus_in and outs:
                     pairs += [(i, outs[-1] if kind != "left" else outs[0], kind) for i in bus_in]
             for s, t, kind in dict.fromkeys(pairs):
-                p0, p1 = np.asarray(lanes[s]["pts"]), np.asarray(lanes[t]["pts"])
-                C = turn_curve(p0[-1], heading(p0, 1), p1[0], heading(p1, 0))
-                T = {"id": len(turns), "from": s, "to": t, "pts": C, "kind": kind, "junction": J["id"], "arm": a, "bus": lanes[s]["bus"] or lanes[t]["bus"]}
-                turns.append(T)
-                J["turns"].append(T["id"])
+                turn(J, a, s, t, kind)
+            ahead = straight[1]["out"] if "straight" in have else []
+            if n and ahead and "straight" in set().union(*allow):
+                through.append((a, [car_in[i] for i in range(n) if "straight" in allow[i]], ahead))
+            # a bus stop beside a lane that only turns right: buses go straight on from it
+            if n and ahead and "straight" not in allow[-1] and bus_stop_beside(lanes[car_in[-1]]["pts"], stops):
+                turn(J, a, car_in[-1], ahead[-1], "straight", bus=True)
+        # every lane ahead is fed: one left without a way in would be pruned, and with it perhaps the only way on
+        fed = {turns[i]["to"] for i in J["turns"]}
+        for a, srcs, outs in through:
+            for t in outs:
+                if t not in fed and not lanes[t]["bus"]:
+                    p = np.asarray(lanes[t]["pts"][0])
+                    d = heading(np.asarray(lanes[srcs[0]]["pts"]), 1)
+                    side = lambda i: abs(float((np.asarray(lanes[i]["pts"][-1]) - p) @ np.array([d[1], -d[0]])))
+                    turn(J, a, min(srcs, key=side), t, "straight")
+                    fed.add(t)
         control(J, A, lanes, turns, sig_nodes, ped_sig, stop_nodes, stop_objs, net, osm)
     return net, lanes, turns, junctions
+
+
+def bus_stop_beside(P, stops):
+    """Whether a bus stop stands to the right of the lane P, on its last 60 m or just past its end."""
+    g, d = LineString(P), heading(np.asarray(P), 1)
+    e = np.asarray(P[-1], float)
+    for p in stops:
+        v = np.asarray(p) - e
+        if v @ d > 0:
+            if v @ d < 14 and 1 < v[0] * d[1] - v[1] * d[0] < 8:
+                return True
+            continue
+        s = g.project(Point(p))
+        if s < g.length - 60 or not 1 < g.distance(Point(p)) < 8:
+            continue
+        a, b = g.interpolate(max(s - 1, 0)), g.interpolate(min(s + 1, g.length))
+        if (p[0] - a.x) * (b.y - a.y) - (p[1] - a.y) * (b.x - a.x) > 0:
+            return True
+    return False
 
 
 def straight_pairs(srcs, outs, lanes, joint):

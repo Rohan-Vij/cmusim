@@ -1304,6 +1304,30 @@
   }
  ],
  "markings": [
+  {"id": "x_turn_lane_line", "path": [[229, -38.6], [235, -39.91], [240, -41.0], [245, -42.09], [250, -43.34], [255, -44.61], [260, -45.89], [262, -46.4]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "x_wb_bike_line", "path": [[229, -40.46], [235, -41.76], [240, -42.85], [245, -43.94], [250, -45.22], [255, -46.52], [260, -47.83], [262, -48.35]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "x_wb_bike_green", "path": [[229.5, -39.59], [235, -40.78], [240, -41.87], [245, -42.96], [250, -44.21], [255, -45.49], [260, -46.76], [262, -47.27]], "style": "solid", "colour": "green", "width": 1.55},
+  {"id": "x_median_n", "path": [[229.5, -43.96], [235, -45.16], [240, -46.25], [245, -47.33], [250, -48.56], [255, -49.8], [260, -51.04], [262, -51.54]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "x_median_s", "path": [[229.5, -46.22], [235, -47.42], [240, -48.51], [245, -49.6], [250, -50.77], [255, -51.95], [260, -53.13], [262, -53.6]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "x_eb_bike_line_n", "path": [[229.5, -49.72], [235, -50.92], [240, -52.01], [245, -53.09], [250, -54.22], [255, -55.33], [260, -56.44], [262, -56.89]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "x_eb_bike_line_s_w", "path": [[229.5, -51.98], [235, -53.18], [240, -54.27], [244, -55.14]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "x_eb_bike_line_s", "path": [[244, -55.14], [250, -56.46], [255, -57.54], [260, -58.62], [262, -59.05]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "x_turn_arrow", "path": [[261.2, -44.51], [258.6, -43.9]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "right"},
+  {"id": "x_median_hatch_0", "path": [[230.5, -44.18], [231.8, -46.72]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_1", "path": [[232.5, -44.61], [233.8, -47.16]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_2", "path": [[234.5, -45.05], [235.8, -47.59]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_3", "path": [[236.5, -45.48], [237.8, -48.03]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_4", "path": [[238.5, -45.92], [239.8, -48.46]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_5", "path": [[240.5, -46.35], [241.8, -48.9]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_6", "path": [[242.5, -46.79], [243.8, -49.34]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_7", "path": [[244.5, -47.22], [245.8, -49.78]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_8", "path": [[246.5, -47.69], [247.8, -50.26]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_9", "path": [[248.5, -48.19], [249.8, -50.73]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_10", "path": [[250.5, -48.69], [251.8, -51.2]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_11", "path": [[252.5, -49.18], [253.8, -51.67]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_12", "path": [[254.5, -49.68], [255.8, -52.14]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_13", "path": [[256.5, -50.17], [257.8, -52.61]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_14", "path": [[258.5, -50.67], [259.8, -53.08]], "style": "solid", "colour": "yellow", "width": 0.3},
   {
    "id": "w_wb_bike_line",
    "path": [
@@ -2037,422 +2061,6 @@
    "width": 0.15
   },
   {
-   "id": "e_centre",
-   "path": [
-    [
-     67,
-     -43.3
-    ],
-    [
-     89,
-     -43.1
-    ],
-    [
-     115,
-     -42.6
-    ],
-    [
-     125,
-     -42.2
-    ]
-   ],
-   "style": "double",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "e_median_n",
-   "path": [
-    [
-     125,
-     -42.2
-    ],
-    [
-     140,
-     -38.6
-    ],
-    [
-     178,
-     -38.3
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "e_median_s",
-   "path": [
-    [
-     125,
-     -42.2
-    ],
-    [
-     140,
-     -42.0
-    ],
-    [
-     178,
-     -41.9
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "e_hatch_0",
-   "path": [
-    [
-     127.57,
-     -42.17
-    ],
-    [
-     128.2,
-     -41.43
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_1",
-   "path": [
-    [
-     130.61,
-     -42.13
-    ],
-    [
-     131.98,
-     -40.53
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_2",
-   "path": [
-    [
-     133.64,
-     -42.08
-    ],
-    [
-     135.76,
-     -39.62
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_3",
-   "path": [
-    [
-     136.68,
-     -42.04
-    ],
-    [
-     139.53,
-     -38.71
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_4",
-   "path": [
-    [
-     139.71,
-     -42.0
-    ],
-    [
-     142.65,
-     -38.58
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_5",
-   "path": [
-    [
-     142.72,
-     -41.99
-    ],
-    [
-     145.67,
-     -38.56
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_6",
-   "path": [
-    [
-     145.73,
-     -41.98
-    ],
-    [
-     148.69,
-     -38.53
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_7",
-   "path": [
-    [
-     148.73,
-     -41.98
-    ],
-    [
-     151.71,
-     -38.51
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_8",
-   "path": [
-    [
-     151.74,
-     -41.97
-    ],
-    [
-     154.73,
-     -38.48
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_9",
-   "path": [
-    [
-     154.75,
-     -41.96
-    ],
-    [
-     157.75,
-     -38.46
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_10",
-   "path": [
-    [
-     157.75,
-     -41.95
-    ],
-    [
-     160.77,
-     -38.44
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_11",
-   "path": [
-    [
-     160.76,
-     -41.95
-    ],
-    [
-     163.79,
-     -38.41
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_12",
-   "path": [
-    [
-     163.77,
-     -41.94
-    ],
-    [
-     166.81,
-     -38.39
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_13",
-   "path": [
-    [
-     166.77,
-     -41.93
-    ],
-    [
-     169.83,
-     -38.36
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_14",
-   "path": [
-    [
-     169.78,
-     -41.92
-    ],
-    [
-     172.85,
-     -38.34
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_15",
-   "path": [
-    [
-     172.79,
-     -41.91
-    ],
-    [
-     175.87,
-     -38.32
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_hatch_16",
-   "path": [
-    [
-     175.8,
-     -41.91
-    ],
-    [
-     178.0,
-     -39.33
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.3
-  },
-  {
-   "id": "e_centre_bay",
-   "path": [
-    [
-     178,
-     -38.3
-    ],
-    [
-     196.5,
-     -39.4
-    ]
-   ],
-   "style": "double",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "e_lt_bay_line",
-   "path": [
-    [
-     178,
-     -41.9
-    ],
-    [
-     196.5,
-     -41.9
-    ]
-   ],
-   "style": "solid",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "e_eb_lane_line",
-   "path": [
-    [
-     67,
-     -47.3
-    ],
-    [
-     100,
-     -46.0
-    ],
-    [
-     124,
-     -45.7
-    ],
-    [
-     143,
-     -44.9
-    ],
-    [
-     175,
-     -43.8
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.12,
-   "dash": [
-    3.0,
-    9.0
-   ]
-  },
-  {
-   "id": "e_eb_lt_line",
-   "path": [
-    [
-     175,
-     -43.8
-    ],
-    [
-     196.5,
-     -43.8
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
    "id": "e_eb_bike_line",
    "path": [
     [
@@ -2484,106 +2092,49 @@
    "colour": "white",
    "width": 0.15
   },
-  {
-   "id": "x_centre",
-   "path": [
-    [
-     228.5,
-     -45.4
-    ],
-    [
-     240,
-     -47.5
-    ],
-    [
-     262,
-     -51.4
-    ]
-   ],
-   "style": "double",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "x_wb_bike_line",
-   "path": [
-    [
-     228.5,
-     -37.2
-    ],
-    [
-     233.5,
-     -38.19
-    ],
-    [
-     238.5,
-     -39.17
-    ],
-    [
-     243.5,
-     -40.16
-    ],
-    [
-     248.5,
-     -41.14
-    ],
-    [
-     253.5,
-     -42.13
-    ],
-    [
-     258.5,
-     -43.64
-    ],
-    [
-     262,
-     -44.6
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "x_eb_bike_line",
-   "path": [
-    [
-     228.5,
-     -51.94
-    ],
-    [
-     240,
-     -54.21
-    ],
-    [
-     247,
-     -55.58
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "x_eb_bike_line_stop",
-   "path": [
-    [
-     247,
-     -55.58
-    ],
-    [
-     262,
-     -59.08
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.15,
-   "dash": [
-    1.0,
-    1.0
-   ]
-  }
+  {"id": "e_centre", "path": [[67, -43.3], [89, -43.1], [93.5, -43.0]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "e_centre_e", "path": [[105.5, -42.9], [115, -42.6], [131.7, -42.1]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "e_median_n", "path": [[131.7, -42.1], [136.4, -40.3], [143.9, -38.3], [150, -37.8], [155, -37.7], [164.6, -38.2], [189, -39.1], [196, -39.25]], "style": "solid", "colour": "yellow", "width": 0.12},
+  {"id": "e_median_s", "path": [[131.7, -42.1], [143.9, -41.5], [155, -41.0], [164.6, -40.9], [189, -40.7], [196, -40.8]], "style": "solid", "colour": "yellow", "width": 0.12},
+  {"id": "e_eb_lane_line", "path": [[67, -47.3], [100, -46.0], [124, -45.7], [143, -44.9], [158, -44.3]], "style": "dashed", "colour": "white", "width": 0.12},
+  {"id": "e_eb_lt_line", "path": [[158, -44.3], [165, -44.15], [189, -43.9], [196.5, -44.0]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "e_wb_lt_line", "path": [[105.5, -39.8], [123.6, -39.0], [128.2, -38.9]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "e_wb_lt_line_opens", "path": [[128.2, -38.9], [144.6, -38.2]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.9, 1.8]},
+  {"id": "e_lt_arrow_0", "path": [[150.9, -42.62], [153.3, -42.62]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "e_lt_arrow_1", "path": [[168.9, -42.48], [171.3, -42.48]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "e_lt_arrow_2", "path": [[185.4, -42.41], [187.8, -42.41]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "e_wb_lt_arrow_0", "path": [[128.2, -40.55], [125.8, -40.65]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "e_wb_lt_arrow_1", "path": [[115.8, -40.9], [113.4, -41.0]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "e_hatch_0", "path": [[134.5, -41.09], [135.4, -41.86]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_1", "path": [[136.5, -40.33], [137.89, -41.74]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_2", "path": [[138.5, -39.8], [140.22, -41.62]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_3", "path": [[140.5, -39.27], [142.55, -41.51]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_4", "path": [[142.5, -38.73], [144.6, -41.41]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_5", "path": [[144.5, -38.31], [146.6, -41.32]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_6", "path": [[146.5, -38.15], [148.6, -41.23]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_7", "path": [[148.5, -37.98], [150.6, -41.14]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_8", "path": [[150.5, -37.85], [152.6, -41.05]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_9", "path": [[152.5, -37.81], [154.6, -40.96]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_10", "path": [[154.5, -37.77], [156.6, -40.92]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_11", "path": [[156.5, -37.84], [158.6, -40.9]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_12", "path": [[158.5, -37.94], [160.6, -40.88]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_13", "path": [[160.5, -38.05], [162.6, -40.86]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_14", "path": [[162.5, -38.15], [164.6, -40.84]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_15", "path": [[164.5, -38.25], [166.6, -40.82]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_16", "path": [[166.5, -38.33], [168.6, -40.81]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_17", "path": [[168.5, -38.4], [170.59, -40.79]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_18", "path": [[170.5, -38.48], [172.53, -40.78]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_19", "path": [[172.5, -38.55], [174.46, -40.76]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_20", "path": [[174.5, -38.63], [176.39, -40.74]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_21", "path": [[176.5, -38.7], [178.32, -40.73]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_22", "path": [[178.5, -38.77], [180.26, -40.71]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_23", "path": [[180.5, -38.85], [182.19, -40.7]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_24", "path": [[182.5, -38.92], [184.12, -40.68]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_25", "path": [[184.5, -38.99], [186.05, -40.66]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_26", "path": [[186.5, -39.07], [187.98, -40.65]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_27", "path": [[188.5, -39.14], [189.92, -40.65]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_28", "path": [[190.5, -39.19], [191.89, -40.68]], "style": "solid", "colour": "yellow", "width": 0.4},
+  {"id": "e_hatch_29", "path": [[192.5, -39.23], [193.88, -40.71]], "style": "solid", "colour": "yellow", "width": 0.4}
  ],
  "crosswalks": [],
  "objects": [
@@ -3091,8 +2642,9 @@
   "edit": [
    {
     "id": "t412",
+    "h": 10.9,
     "r": 4.1,
-    "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-deep (solid geometry 4.7 m into the 9.2 m crown (nearest 4.4 m from the trunk, at 3-14 m)) - lidar top 4.2 m outside the modelled outline, 5.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it); r 8.2 -> 4.1 keeps the drawn crown out of the wall"
+    "note": "hero clash (pipeline/tree_hero_clash.py) with TCS Hall: crown-deep (solid geometry 4.7 m into the 9.2 m crown (nearest 4.4 m from the trunk, at 3-14 m)) - lidar top 4.2 m outside the modelled outline, 5.5 m outside the OSM outline the lidar building mask (1.5 m) used. Decision: a real tree beside the building (trunk 4.4 m from it); r 8.2 -> 4.1 keeps the drawn crown out of the wall. h 13.7 -> 10.9: the crown stays under the Forbes bridge"
    }
   ],
   "add": []

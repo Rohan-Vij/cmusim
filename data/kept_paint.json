@@ -1,0 +1,128 @@
+{
+ "note": "Street paint kept as it is, by street: the generator (pipeline/road_paint.py) paints nothing of its own there. Frew Street is part of the buggy course; the user wants its paint left alone.",
+ "streets": {
+  "Frew Street": [
+   {
+    "path": [
+     [
+      100.9,
+      -455.89
+     ],
+     [
+      78.52,
+      -450.25
+     ],
+     [
+      -71.66,
+      -411.0
+     ]
+    ],
+    "style": "solid",
+    "colour": "white",
+    "width": 0.15
+   },
+   {
+    "path": [
+     [
+      -76.23,
+      -409.81
+     ],
+     [
+      -90.3,
+      -406.12
+     ],
+     [
+      -126.94,
+      -394.78
+     ]
+    ],
+    "style": "solid",
+    "colour": "white",
+    "width": 0.15
+   },
+   {
+    "path": [
+     [
+      -131.54,
+      -393.96
+     ],
+     [
+      -134.35,
+      -393.64
+     ]
+    ],
+    "style": "solid",
+    "colour": "white",
+    "width": 0.15
+   },
+   {
+    "path": [
+     [
+      99.59,
+      -448.86
+     ],
+     [
+      80.15,
+      -443.96
+     ],
+     [
+      -68.59,
+      -405.09
+     ]
+    ],
+    "style": "solid",
+    "colour": "white",
+    "width": 0.1
+   },
+   {
+    "path": [
+     [
+      -73.16,
+      -403.89
+     ],
+     [
+      -88.44,
+      -399.9
+     ],
+     [
+      -124.77,
+      -388.65
+     ]
+    ],
+    "style": "solid",
+    "colour": "white",
+    "width": 0.1
+   },
+   {
+    "path": [
+     [
+      -129.27,
+      -387.67
+     ],
+     [
+      -133.62,
+      -387.18
+     ]
+    ],
+    "style": "solid",
+    "colour": "white",
+    "width": 0.1
+   },
+   {
+    "path": [
+     [
+      294.6,
+      -508.07
+     ],
+     [
+      293.13,
+      -511.46
+     ]
+    ],
+    "style": "solid",
+    "colour": "white",
+    "width": 0.45
+   }
+  ]
+ }
+}
