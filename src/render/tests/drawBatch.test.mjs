@@ -110,3 +110,39 @@ test('16-bit normals of four components (terrain), rotated', () => {
   const [b] = buildBatches(list);
   same(drawn(b, [0, 1, 3]), [0, 1, 3].flatMap((i) => corners(b.members[i])));
 });
+
+test('merged in steps, separate meshes until then', () => {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true });
+  const make = () => buildBatches(Array.from({ length: 6 }, (_, i) => {
+    const m = place(new THREE.Mesh(coloured(new THREE.SphereGeometry(2, 90, 60)), mat), i);
+    m.userData.archRow = i;
+    return m;
+  }))[0];
+  const a = make(), b = make(), ids = [0, 3, 5], out = [];
+  assert.ok(b.waiting);
+  a.warm();
+  let steps = 1;
+  while (!b.warm(0)) {
+    steps++;
+    out.length = 0;
+    b.begin(1); for (const i of ids) b.push(1, i, 0);
+    assert.ok(!b.ready && !b.settle());
+    b.singles(1, out);
+    assert.deepEqual(out, ids.map((i) => b.members[i]));
+    out.forEach((m, k) => assert.equal(m.geometry.getAttribute('archRow').getX(7), ids[k]));
+  }
+  assert.ok(steps > 5, `${steps} steps`);
+  let freed = 0;
+  for (const m of b.members) m.geometry.addEventListener('dispose', () => freed++);
+  assert.ok(b.settle());
+  assert.equal(freed, ids.length); // (what drew alone gives its buffers back)
+  for (const m of b.members) assert.equal(m.geometry.getAttribute('archRow'), undefined);
+  assert.deepEqual(drawn(b, ids), drawn(a, ids));
+  for (const [i, m] of b.members.entries()) { const r = b.stand.geometry.getAttribute('archRow'); assert.equal(r.getX(i * m.geometry.getAttribute('position').count + 7), i); }
+  // the upload ahead of time draws nothing, once
+  const c = make();
+  c.warm();
+  assert.equal(c.touch().geometry.drawRange.count, 0);
+  assert.equal(c.touch(), null);
+  assert.ok(!c.waiting);
+});
