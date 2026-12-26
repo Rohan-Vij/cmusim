@@ -15,6 +15,7 @@
  * removes (C4). Buggies are never in the ColliderSet: they collide through their own swept physics.
  */
 import * as THREE from 'three';
+import type { MovingBoxes } from '../physics/boxes';
 import type { ModeContext, ModeHost, ModeInput, PlayerState, PlayerStateSource, PlayersSource } from './contracts';
 import { CurbIndex, type CurbRunLike } from './curbs';
 import { DriveMode, type CameraView } from './drive';
@@ -42,6 +43,8 @@ export interface BuggySystemOptions {
   collider?: () => ColliderLike | null | undefined;
   /** tree trunks (a getter: the walker's TrunkSet, src/physics/trunks.ts, loads after the physics chunk) */
   trunks?: () => TrunkQuery | null | undefined;
+  /** NPC vehicles and the train (a getter: the walker's MovingBoxes, src/physics/boxes.ts, which is replaced as they load) */
+  boxes?: () => MovingBoxes | null | undefined;
   /** public/data/streets.json: roads (placement, alignment) and curbs (kerbs block buggies) */
   streets?: { roads?: RoadLike[]; curbs?: CurbRunLike[] } | null;
   /** D1 player controller (registerMode / setMode, getState) */
@@ -118,12 +121,14 @@ export class BuggySystem {
     opts.scene.add(this.group);
     this.models = new BuggyModels(opts.baseUrl);
     const curbs = opts.streets?.curbs?.length ? new CurbIndex(opts.streets.curbs) : null;
-    const terrain = opts.terrain;
+    const terrain = opts.terrain, exitLocked = () => this.exitLock !== null;
     this.world = {
       heightAt: (x, z) => terrain.heightAt(x, -z),
       raycast: (o, d, max) => this.raycast(o, d, max),
       curbs,
       get trunks() { return opts.trunks?.() ?? null; },
+      // (not on a race's ride: its result never depends on the traffic, which is off the course then: src/npc/closure.ts)
+      get boxes() { return exitLocked() ? null : opts.boxes?.() ?? null; },
       bodies: this.bodies,
     };
     this.mode.world = this.world;

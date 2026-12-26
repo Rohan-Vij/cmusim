@@ -77,7 +77,7 @@ export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Te
   if (signText?.buildGroundText && land.groundText?.length) group.add(signText.buildGroundText(land.groundText, ground).group);
 
   group.add(buildStreets(streets ?? { roads: [], markings: [], crosswalks: [], curbs: [], fixtures: [] },
-    { markings: land.markings ?? [], crosswalks: land.crosswalks ?? [] }, ground));
+    { markings: land.markings ?? [], crosswalks: land.crosswalks ?? [] }, ground, (x, y) => terrain.coarseRise(x, y)));
 
   let t0 = performance.now();
   const plants = params.get('plants') === '0' ? null : new PlantScatter(land.surfaces, ground, season, quality);
