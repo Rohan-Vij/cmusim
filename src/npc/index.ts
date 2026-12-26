@@ -7,20 +7,22 @@ import { MovingBoxes } from '../physics/boxes';
 import type { Player } from '../player';
 import type { RenderPipeline } from '../render/pipeline';
 import type { Terrain } from '../terrain';
-import { CARS, npcParam, PEOPLE, trafficShare } from './density';
+import { CARS, npcParam, PEOPLE, traffic } from './density';
 import { makeLamps } from './lamps';
 import { parseNav, Surface, type DeckData } from './nav';
 import { SignalClock } from './signals';
+import { playing, spent, turn } from './slice';
 import type { AddBox, Body, MakePart, NpcContext, NpcPart } from './types';
 
 /**
- * People and traffic (docs/NPC.md): fetched by src/main.ts after the first frames. Loads the navigation data, builds the
+ * People and traffic (docs/NPC.md): fetched by src/main.ts while the shaders compile, so that they are there soon after the
+ * loading screen goes. Loads the navigation data, builds the
  * context the parts share, compiles each part's programs in the background and only then shows it. A part that is not in
  * the build is simply left out. `cmusim.npc` is the handle returned here.
  */
 type Data = Awaited<ReturnType<typeof loadAll>>;
 interface App {
-  scene: THREE.Scene; camera: THREE.PerspectiveCamera; terrain: Terrain; player: Player; pipeline: RenderPipeline;
+  scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer; terrain: Terrain; player: Player; pipeline: RenderPipeline;
   buggies?: { buggies: readonly { visual: { root: THREE.Object3D } }[] };
   players?: { list(): readonly { state: { position: THREE.Vector3; velocity?: THREE.Vector3; mode: string } }[] } | null;
 }
@@ -34,7 +36,6 @@ const SETTLE = 40;
 
 const ray = new Ray(new Vector3(), new Vector3(0, -1, 0));
 const isFloor = (id: string) => id.startsWith('model:') || id === 'landscape';
-const idle = () => new Promise<void>((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 200 }); else setTimeout(r, 8); });
 
 export interface NpcHandle {
   update(dt: number): void;
@@ -47,20 +48,21 @@ export interface NpcHandle {
   dispose(): void;
 }
 
-export async function installNpcs(api: unknown, { params, data }: { params: URLSearchParams; data: Data }): Promise<NpcHandle> {
-  const app = api as App, { scene, camera, terrain, player, pipeline } = app;
-  await idle();
-  let slice = performance.now();
-  /** let a frame through once a slice of work has run 2 ms */
-  const pause = async () => { if (performance.now() - slice > 2) { await idle(); slice = performance.now(); } };
+/**
+ * `start` resolves after the first frames: until then only data is prepared, nothing is drawn, compiled for the scene or
+ * added to it (the shader warm-up runs meanwhile, and must neither wait for the NPCs nor find half of them).
+ */
+export async function installNpcs(app: App, { params, data, start }: { params: URLSearchParams; data: Data; start: Promise<void> }): Promise<NpcHandle> {
+  const { scene, camera, terrain, player, pipeline } = app;
+  void start.then(playing);
   const res = await fetch(`${import.meta.env.BASE_URL}data/npc_nav.json`);
   if (!res.ok) throw new Error(`npc_nav.json: ${res.status}`);
-  const nav = await parseNav(await res.text(), pause);
-  await idle();
+  const nav = await parseNav(await res.text(), async () => { if (spent()) await turn(); });
+  await turn();
   const signals = new SignalClock(nav);
   const flat = (x: number, y: number) => terrain.heightAt(x, y);
   const surface = new Surface(flat, data.landscape.steps, data.landscape.ramps, data.bridges as unknown as DeckData[]);
-  await idle();
+  await turn();
 
   // the players and buggies, refreshed once a frame
   const pool: Body[] = [], bodies: Body[] = [];
@@ -89,12 +91,19 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
   };
 
   const factor = npcParam(params.get('npc')) ?? 0;
-  let share = 1, quality = pipeline.quality, clockT = 0;
+  let hour = 12, weekday = 3, snow = 0, quality = pipeline.quality, clockT = 0;
+  const readClock = () => {
+    quality = pipeline.quality;
+    const t = nyWallClock(env.time.getTime());
+    hour = t.h + t.mi / 60; weekday = new Date(Date.UTC(t.y, t.mo - 1, t.d)).getUTCDay();
+    snow = Math.max(env.snowCover, env.precipitation === 'snow' ? env.precipIntensity : 0);
+  };
+  readClock(); // (the first filling asks before the first update)
   const parts: NpcHandle['parts'] = {};
   const near = (k: 'cars' | 'people') => (x: number, y: number, r: number, out: Body[]) => parts[k]?.near(x, y, r, out) ?? 0;
   const handle: NpcHandle = { update, parts, ctx: null as unknown as NpcContext, density: factor, stats, dispose };
   const ctx: NpcContext & { obstacles: unknown } = {
-    scene, camera, nav, signals,
+    scene, camera, renderer: app.renderer, nav, signals,
     ground: (x, y, z) => surface.height(x, y, z),
     floor: (x, y, top, reach) => {
       const c = player.motor?.world?.collider as { raycastFirst(r: THREE.Ray, side: THREE.Side, near: number, far: number, only?: (id: string) => boolean): THREE.Intersection | null } | null;
@@ -107,7 +116,7 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
     carsNear: near('cars'), peopleNear: near('people'),
     time: () => Date.now() / 1000,
     density: () => PEOPLE[quality] * handle.density,
-    traffic: () => CARS[quality] * handle.density * share,
+    traffic: () => traffic(CARS[quality] * handle.density, hour, weekday, snow),
     // what people walk around (src/npc/people/mask.ts)
     obstacles: { buildings: data.buildings, trees: data.trees, objects: data.landscape.objects, lines: data.landscape.lines },
   };
@@ -119,7 +128,7 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
   const addBox: AddBox = (id, x, z, ax, az, hl, hw, y0, y1) => boxes.add(BOX_ID + id, x, z, ax, az, hl, hw, y0, y1);
 
   const lamps = makeLamps(data.landscape.objects, nav, signals, flat, scene);
-  scene.add(lamps.group);
+  void start.then(() => { if (!gone) scene.add(lamps.group); });
   let ms = 0, worst = 0, gone = false, ticks = 0;
   const pending: { at: number; go: () => void }[] = [];
   /** resolves n updates from now */
@@ -135,9 +144,7 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
     dtNow = dt;
     if ((clockT -= dt) <= 0) {
       clockT = 2;
-      quality = pipeline.quality;
-      const t = nyWallClock(env.time.getTime());
-      share = trafficShare(t.h + t.mi / 60, new Date(Date.UTC(t.y, t.mo - 1, t.d)).getUTCDay(), Math.max(env.snowCover, env.precipitation === 'snow' ? env.precipIntensity : 0));
+      readClock();
     }
     collect();
     const step = Math.min(dt, 0.1);
@@ -168,24 +175,50 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
     lamps.dispose();
   }
 
-  // the parts one after the other, each shown once its programs are compiled
-  void (async () => {
-    for (const [name, path, make] of PARTS) {
-      const load = modules[path];
-      if (!load) continue;
-      try {
-        await idle();
-        const fn = (await load())[make];
-        const part = fn && (await fn(ctx));
-        if (!part) continue;
-        if (gone) { part.dispose(); return; }
-        await pipeline.compileLate(part.group);
-        part.group.userData.dynamic = true;
-        parts[name] = part;
-        await updates(SETTLE); // everybody finds a place and a look first: not in the frame that also draws them first
-        if (!gone) scene.add(part.group);
-      } catch (e) { console.warn(`${name} failed to load`, e); }
+  /** once the scene's own programs are with the driver: the parts' come right behind them */
+  const issued = Promise.race([start, new Promise<void>((go) => {
+    const on = (e: Event) => { if ((e as CustomEvent).detail?.phase === 'end') { removeEventListener('cmusim:warmup', on); go(); } };
+    addEventListener('cmusim:warmup', on);
+    void start.then(() => removeEventListener('cmusim:warmup', on));
+  })]);
+  /** everybody finds a place and a look before they are seen */
+  const settle = async (part: NpcPart) => {
+    await player.ready; // the floors of the building models come from its collision world
+    camera.updateMatrixWorld();
+    for (let k = 0; k < SETTLE && !gone; k++) { if (spent()) await turn(); part.update(1 / 30); }
+  };
+  /** a mesh a frame: the first draw uploads its buffers, and the driver finishes its pipeline then */
+  const reveal = async (list: readonly THREE.Object3D[], masks: Map<THREE.Object3D, number>) => {
+    for (const o of list) {
+      o.layers.mask = masks.get(o)!;
+      if (o.visible) await updates(1);
     }
-  })();
+  };
+  const compile = (list: readonly THREE.Object3D[]) =>
+    pipeline.compileLate({ traverse: (f: (o: THREE.Object3D) => void) => list.forEach(f), traverseVisible: () => { /* no lights in it */ } } as unknown as THREE.Object3D);
+
+  // both parts side by side, shown one after the other; what matters most is compiled first, for both
+  const making = PARTS.map(([, path, make]) => modules[path]?.().then((m) => m[make]?.(ctx)));
+  let before: Promise<unknown> = Promise.resolve();
+  PARTS.forEach(([name], i) => {
+    const turnOf = before;
+    before = (async () => {
+      const part = await making[i];
+      if (!part) return;
+      const { group } = part, first = part.first ?? group.children, rest = group.children.filter((o) => !first.includes(o));
+      group.userData.dynamic = true;
+      const main = issued.then(() => compile(first)), others = Promise.allSettled(making).then(() => issued).then(() => compile(rest));
+      await Promise.all([main, part.ready, settle(part), start, turnOf]);
+      if (gone) { part.dispose(); return; }
+      parts[name] = part;
+      await updates(2);
+      const masks = new Map(group.children.map((o) => [o, o.layers.mask]));
+      for (const o of group.children) o.layers.mask = 0;
+      scene.add(group);
+      await reveal(first, masks);
+      performance.mark(`cm:npc:${name}`);
+      void others.then(() => reveal(rest, masks));
+    })().catch((e) => console.warn(`${name} failed to load`, e));
+  });
   return handle;
 }

@@ -11,7 +11,8 @@ signals follow the shared wall clock so all players see the same lights.
 | `pipeline/build_npc_nav.py` → `public/data/npc_nav.json` | lanes, turns, junctions, walking graph, activity spots | nav |
 | `src/npc/nav.ts`, `src/npc/signals.ts` | runtime graph queries and routing; signal phases | nav |
 | `src/npc/lamps.ts`, `src/npc/density.ts` | working signal lamps; densities per preset and traffic by hour | nav |
-| `src/npc/index.ts` | loads the chunk after the loader finishes, density per quality and hour, `cmusim.npc` | nav |
+| `src/npc/index.ts` | prepares both parts while the shaders compile and shows them soon after the loader, density per quality and hour, `cmusim.npc` | nav |
+| `src/npc/slice.ts` | the preparing work in slices, one at a time: 8 ms while loading, 3 ms once somebody plays | nav |
 | `src/npc/cars/index.ts` | `makeCars: MakePart`: traffic simulation, vehicle models, lights, collision | cars |
 | `src/npc/people/sim.ts` | `PeopleSim`: fills `PeopleState` (behaviours, avoidance, crossing) | behaviour |
 | `src/npc/people/render.ts` | `PeopleRenderer`: draws `PeopleState` (models, clips, looks, props) | people-art |
@@ -19,7 +20,8 @@ signals follow the shared wall clock so all players see the same lights.
 
 ## Budgets (Ryzen 4750U integrated GPU, 1080p, a busy street in view)
 - All NPCs together: at most 1.0 ms CPU and 2.0 ms GPU per frame at medium, 1.5 ms / 3 ms at high; at most 40 draw calls;
-  no allocation per frame; nothing on the critical load path (own chunks, fetched after the first frame).
+  no allocation per frame; nothing the loading screen waits for (own chunks; their data is fetched and prepared in slices while the driver compiles
+  the scene, their programs compile after the first frames). Both parts are to be seen within 3 s of the loader's end.
 - At flying height (over ~40 m) people fade to a cheap level and then to nothing by distance; cars stay visible as cheap
   boxes far out, so streets look alive from the air. Flying costs at most 0.5 ms more than without NPCs.
 - Shader programs compile in the background (`pipeline.compileLate`) before a part is added to the scene.
@@ -80,3 +82,9 @@ skewed corners, 38 walks within 0.25 m of an obstacle where there is no other wa
 
 After a rebuild that changes lanes or turns, or a change to buildings, walls or trees along a street: `npm run build`, then
 `node scripts/npc-fit.mjs --write` (about 3 min; what each vehicle type fits through, `src/npc/cars/clearance.ts`), build again and `--check`.
+
+## Night
+Never empty: `FEW` (`src/npc/people/demand.ts`) and `FEW_CARS` (`src/npc/density.ts`) are the least people and traffic at any
+hour, in any break and weather, about the same on every preset; `?npc=0` still empties the streets. After dark the 50 m cells
+with lamps draw more people and the unlit ones fewer (`PeopleSim.glow`). At half past two on the night after Christmas that is some
+8 people within 70 m on Forbes, Craig, Fifth or the Cut and a car every 20 s or so (`src/npc/tests/night.test.mjs`).

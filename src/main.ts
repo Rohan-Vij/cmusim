@@ -352,6 +352,14 @@ async function main() {
   pipeline.cull.batchAll(); // static meshes that share a material become one draw
   load.lap('freeze');
 
+  // people and traffic (own chunk; docs/NPC.md): ?npc=off | <density 0..2>. Their data is made ready while the driver
+  // compiles below; they come into the scene after the first frames
+  const npcsWanted = params.get('npc') !== 'off' && (params.has('npc') || !(params.has('bench') || params.has('cinematic')));
+  const npcLoading = npcsWanted ? import('./npc').then((m) => m.installNpcs({
+    scene, camera, renderer, terrain, player, pipeline, buggies: play.buggies, get players() { return social.net?.players ?? null; },
+  }, { params, data, start: new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }) })) : null;
+  npcLoading?.catch((e) => console.warn('people and traffic failed to load', e));
+
   // compile every program now, for the real targets, so the first visible frame doesn't stall
   await boot.flush();
   const warmedBy = await warmUp(renderer, scene, camera, pipeline, player.feet);
@@ -365,6 +373,7 @@ async function main() {
   await player.ready; // the physics chunk: keyboard movement works on the first frame
   const bench = await perf.createBench();
   boot.ready();
+  performance.mark('cm:ready');
   if (bench) boot.log('bench', `${bench.seconds.toFixed(0)} s camera path | ${params.get('weather')} ${params.get('time')} | results in window.cmusim.benchResult`);
   overlay.addEventListener('click', () => player.controls.lock());
   player.controls.addEventListener('lock', () => (overlay.hidden = true));
@@ -436,12 +445,8 @@ async function main() {
   api.idle = idle;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
-  // people and traffic (own chunk, fetched after the first frames; docs/NPC.md): ?npc=off | <density 0..2>
   let npc: import('./npc').NpcHandle | null = null;
-  if (params.get('npc') !== 'off' && (params.has('npc') || (!bench && !params.has('cinematic')))) {
-    void new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }).then(() => import('./npc')).then((m) => m.installNpcs(api, { params, data }))
-      .then((h) => { npc = h; api.npc = h; }).catch((e) => console.warn('people and traffic failed to load', e));
-  }
+  void npcLoading?.then((h) => { npc = h; api.npc = h; }, () => { /* said above */ });
   if (bench) {
     overlay.hidden = true;
     void perf.runBench(api, () => { overlay.hidden = false; });

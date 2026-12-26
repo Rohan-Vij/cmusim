@@ -84,6 +84,7 @@ export interface BodyBox { x: number; y: number; hx: number; hy: number; hl: num
 export interface NpcContext {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
+  renderer?: THREE.WebGLRenderer;
   nav: NavData;
   signals: Signals;
   /** the walking surface height (terrain, decks, steps) at local x, y. Where one passes over another (a bridge), the
@@ -110,6 +111,10 @@ export interface NpcContext {
  * `id` is a stable integer below 100000 */
 export type AddBox = (id: number, x: number, z: number, ax: number, az: number, hl: number, hw: number, y0: number, y1: number) => void;
 export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void;
+  /** the children of `group` to compile and show first; the rest (glass, shadows, ...) follows */
+  first?: readonly THREE.Object3D[];
+  /** programs of its own (not on `group`) that it must not be shown without */
+  ready?: Promise<unknown>;
   /** boxes the players bump into and stand on, for what is near one; asked every frame after update() */
   boxes?(add: AddBox): void;
   /** shadow blobs under the people near the camera: for the collect callback of ContactBodies.update (src/landscape/contact.ts) */

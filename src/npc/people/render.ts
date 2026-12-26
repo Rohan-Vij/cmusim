@@ -202,6 +202,12 @@ export class PeopleRenderer {
   private cpu = 0;
   private readonly look = new THREE.Vector3();
 
+  /** the pose program is compiled: until then `update` works everything out but the poses, which are not drawn yet */
+  ready: Promise<unknown> = Promise.resolve();
+  /** the bodies: compiled and shown before the shadow and the fade between levels */
+  get first(): readonly THREE.Object3D[] { return this.meshes; }
+  private posing = false;
+
   static async create(o: PeopleRendererOptions): Promise<PeopleRenderer> {
     const data = await loadPeople();
     const renderer = o.renderer ?? (window as unknown as { cmusim?: { renderer?: THREE.WebGLRenderer } }).cmusim?.renderer;
@@ -211,9 +217,8 @@ export class PeopleRenderer {
     // the pose program in the background, for its own target: the first update would wait for it otherwise
     const prev = renderer.getRenderTarget();
     renderer.setRenderTarget(p.pose);
-    const ready = renderer.compileAsync(p.poseScene, p.poseCam);
+    p.ready = renderer.compileAsync(p.poseScene, p.poseCam).then(() => { p.posing = true; });
     renderer.setRenderTarget(prev);
-    await ready;
     return p;
   }
 
@@ -456,6 +461,7 @@ export class PeopleRenderer {
   }
 
   private renderPose(rows: number) {
+    if (!this.posing) return;
     const r = this.renderer, prev = r.getRenderTarget(), auto = r.autoClear, info = r.info.autoReset, shadow = r.shadowMap.autoUpdate;
     const need = r.shadowMap.needsUpdate;
     this.pose.viewport.set(0, 0, POSE_W, rows);

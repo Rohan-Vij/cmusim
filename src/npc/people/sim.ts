@@ -1,5 +1,5 @@
 import { ACTIVITIES, type Activity, type Body, type BodyBox, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
-import { airTemp, classWave, defaultEnv, dogs, joggers, lateness, outdoors, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
+import { airTemp, classWave, dark, defaultEnv, dogs, joggers, lateness, outdoors, presence, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
 import { hash01, hypot, KIND, SPOT, WalkGraph } from './graph';
 import type { Floors } from './floor';
 import type { ObstacleMask } from './mask';
@@ -37,6 +37,8 @@ export interface SimOptions {
   seed?: number;
   /** what visitors take pictures of (local x, y) */
   landmarks?: readonly { x: number; y: number }[];
+  /** lamps (local x, y): after dark people keep to them */
+  lamps?: readonly { x: number; y: number }[];
   /** nobody appears or vanishes in the open nearer than this (m) */
   show?: number;
 }
@@ -174,7 +176,7 @@ export class PeopleSim {
 
   // ---- cells
   private cx0 = 0; private cy0 = 0; private cw = 0; private ch = 0;
-  private cellOn: Uint8Array; private cellW: Float32Array;
+  private cellOn: Uint8Array; private cellW: Float32Array; private dayW: Float32Array; private glow: Float32Array; private night = 0;
   private cellAnchor: Int32Array[] = []; private cellSpots: Int32Array[] = [];
   private onDoors: Int32Array; private nDoors = 0; private onCells: Int32Array; private nOn = 0;
   private camX = NaN; private camY = NaN; private camV = 0; private flew = false;
@@ -274,7 +276,7 @@ export class PeopleSim {
     for (const p of sp) { x0 = Math.min(x0, p.at[0]); y0 = Math.min(y0, p.at[1]); x1 = Math.max(x1, p.at[0]); y1 = Math.max(y1, p.at[1]); }
     this.cx0 = x0; this.cy0 = y0;
     const W = (this.cw = Math.max(1, Math.floor((x1 - x0) / CELL) + 1)), H = (this.ch = Math.max(1, Math.floor((y1 - y0) / CELL) + 1));
-    this.cellOn = new Uint8Array(W * H); this.cellW = new Float32Array(W * H); this.onCells = new Int32Array(W * H);
+    this.cellOn = new Uint8Array(W * H); this.cellW = new Float32Array(W * H); this.dayW = new Float32Array(W * H); this.glow = new Float32Array(W * H); this.onCells = new Int32Array(W * H);
     const anchors: number[][] = Array.from({ length: W * H }, () => []), spots: number[][] = Array.from({ length: W * H }, () => []);
     const campus = new Float32Array(W * H), LEN = [0.55, 1, 1.5, 0.5, 0];
     for (let e = 0; e < g.nEdges; e++) {
@@ -294,6 +296,15 @@ export class PeopleSim {
       const cx = c % W, cy = (c / W) | 0;
       for (let j = -1; j <= 1; j++) for (let i2 = -1; i2 <= 1; i2++) if (cx + i2 >= 0 && cx + i2 < W && cy + j >= 0 && cy + j < H) near += campus[(cy + j) * W + cx + i2];
       this.cellW[c] *= 0.35 + 0.65 * Math.min(1, near / 250); // residential streets are quieter than campus
+      this.dayW[c] = this.cellW[c];
+    }
+    const lamps = new Float32Array(W * H);
+    for (const l of o.lamps ?? []) lamps[this.cell(l.x, l.y)]++;
+    for (let c = 0; c < W * H; c++) {
+      let near = 2 * lamps[c];
+      const cx = c % W, cy = (c / W) | 0;
+      for (let j = -1; j <= 1; j++) for (let q = -1; q <= 1; q++) if (cx + q >= 0 && cx + q < W && cy + j >= 0 && cy + j < H) near += lamps[(cy + j) * W + cx + q];
+      this.glow[c] = o.lamps ? Math.min(1, near / 6) : 0.55;
     }
     this.cellAnchor = anchors.map((a) => Int32Array.from(a));
     this.cellSpots = spots.map((a) => Int32Array.from(a));
@@ -1763,9 +1774,14 @@ export class PeopleSim {
   /** people wanted now -> target, per metre of walk */
   private perM = 0;
   private aim() {
+    const n = Math.round(dark(this.env) * 4) / 4;
+    if (n !== this.night) { // after dark the lit walks and streets draw more, the unlit ones less
+      this.night = n;
+      for (let c = 0; c < this.cellW.length; c++) this.cellW[c] = this.dayW[c] * (1 + n * (1.1 * this.glow[c] - 0.6));
+    }
     let w = 0;
     for (let k = 0; k < this.nOn; k++) w += this.cellW[this.onCells[k]];
-    const f = outdoors(this.env) * this.density, per = f / 17, room = this.cap * 0.94;
+    const f = presence(this.env, this.density), per = f / 17, room = this.cap * 0.94;
     this.target = Math.min(per * w, room * Math.min(1, 0.25 + 0.6 * f));
     this.perM = w > 0 ? this.target / w : 0;
   }
