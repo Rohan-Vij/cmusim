@@ -123,7 +123,7 @@ export function buildMask(src, nav) { const m = new ObstacleMask(); for (const _
 
 /**
  * Runs `seconds` at `dt` and watches the rules. opts: env (object or (t) => env), t0, players(t) -> bodies, cam(t) -> [x, y, alt], cars, capacity,
- * density, seed, onStep(sim, t). Returns the sim and what it saw.
+ * density, seed, onStep(sim, t), watch (false: only finite numbers are checked here, onStep does the rest). Returns the sim and what it saw.
  */
 /** deeper than d inside the mask? It is grown by a body (0.24 m) and has 0.25 m cells: less than half a cell is a brushed
  * shoulder, more than 0.24 m puts the middle of the body in the wall itself */
@@ -151,6 +151,11 @@ export function run(world, opts = {}) {
     const el = performance.now() - a;
     if (k > 30) { times.push(el); saw.ms += el; if (el > saw.worstMs) saw.worstMs = el; }
     saw.steps++; saw.people += st.count;
+    if (opts.watch === false) { // the caller watches: numbers only
+      for (let i = 0; i < st.count; i++) if (!Number.isFinite(st.x[i] + st.z[i] + st.y[i] + st.heading[i])) throw new Error(`NaN at step ${k}, agent ${i}`);
+      opts.onStep?.(sim, t, k);
+      continue;
+    }
     // every agent
     for (let i = 0; i < st.count; i++) {
       const x = st.x[i], y = -st.z[i], id = st.uid[i], d = Math.hypot(x - c[0], y - c[1]), near = d < 125;

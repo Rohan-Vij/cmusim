@@ -22,7 +22,8 @@ for (const [name, cars, seed] of [['everyday density', 200, 1], ['four times the
     // everybody still gets somewhere at the end of it
     const late = r.samples.slice(-3);
     for (const s of late) assert.ok(s.v > (cars > 400 ? 1 : 3.5), `mean speed ${s.v} at ${s.min} min`);
-    if (cars < 400) assert.ok(r.maxStill < 420, `someone stood for ${r.maxStill} s`);
+    // two lights missed at the most; at four times the traffic the streets are full, but nothing locks up
+    assert.ok(r.maxStill < (cars < 400 ? 90 : 300), `someone stood for ${r.maxStill.toFixed(0)} s: ${r.stillest?.type.id}`);
     assert.ok(r.ms < 2, `${r.ms} ms per step`);
   });
 }
@@ -52,6 +53,22 @@ test('a vehicle stops for someone in the road and drives on when they leave', ()
   on = false;
   for (let i = 0; i < 30 * 6; i++) sim.step(1 / 30);
   assert.ok(c.odo > until || c.v > 2, 'drives on');
+});
+
+test('a grant lapses when somebody without one is in front (they changed lanes): no lasting jam', () => {
+  const g = grid(), sim = drive({ nav: g, signals: { lane: () => 'green', walk: () => false }, minutes: 0.5, cars: 120, seed: 3 }).sim;
+  let tried = 0;
+  for (let k = 0; k < 30 * 120 && tried < 5; k++) {
+    sim.step(1 / 30);
+    const lane = sim.net.lanes.find((l) => l.cars.length > 1 && l.cars.every((c) => c.front === l) && l.cars[0].granted && l.cars[1].granted && !l.cars[1].stopLane && l.len - l.cars[0].s > 14);
+    if (!lane) continue;
+    const [first, second] = lane.cars, turn = second.route[0];
+    tried++;
+    sim.revoke(first);
+    first.spawned = 0; sim.think(second);
+    assert.ok(!turn.holders.includes(second) || first.granted, 'the second keeps the place the first needs');
+  }
+  assert.ok(tried > 0);
 });
 
 test('at dead-end streets vehicles come and go only while nobody looks, from the ground or from the air', (t) => {

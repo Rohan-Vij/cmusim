@@ -43,6 +43,11 @@ not stop for those, and they step back from the side of one that waits for them 
 of a waiting vehicle the people at the kerb hold back. So no two can wait for each other for good:
 `passengers.test.mjs` runs a crowd at four times the density for it.
 
+Among vehicles: who has stood at a junction for 40 s is let in by crossing traffic that can stop for them (most left turns have no
+room to wait inside the junction), the longer wait first. A delivery van moves on when the queue behind it reaches the last
+junction. A grant to cross lapses when somebody without one changes lanes to in front. Nobody stands for more than 90 s at everyday
+density (`sim.test.mjs`).
+
 ## Seen from the air
 
 With the camera over 40 m above the ground, or for anybody beyond 120 m, `PeopleSim` moves people along their line every frame and
