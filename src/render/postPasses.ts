@@ -122,7 +122,8 @@ void main() {
   ivec2 q = ip & 3;
   float k = float( ( ( q.x ^ q.y ) << 2 | q.y ) & 15 ), j = float( ( q.x * 5 + q.y * 10 + ( q.x ^ q.y ) * 3 ) & 15 );
   float ang0 = ( k + 0.5 ) / 16.0 * PI * 0.5, off = ( j + 0.5 ) / 16.0;
-  float reach = min( RADIUS, 72.0 / ppm );
+  // (the cap is only for what fills the screen: at 72 px walls a few metres away lost most of their shade)
+  float reach = min( RADIUS, 300.0 / ppm );
   float ao = 0.0;
   for ( int i = 0; i < 2; i++ ) {
     float a = ang0 + float( i ) * PI * 0.5;
