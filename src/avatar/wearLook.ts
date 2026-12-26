@@ -65,8 +65,8 @@ export function wearParts(c: Costume): WearParts {
   if (turbanOf(c)) { if (hair) head.push('hair_pagh'); head.push(`hat_${hat}`); }
   else if (hat === 'hijab') head.push(coatLike(c) ? 'hijab_in' : 'hijab');
   else if (hoodUp(c)) {
-    // what would come through the hood is shorter under it
-    if (hair) head.push(big || style === 'long' || style === 'bob' || style === 'ponytail' ? 'hair_buzz' : style === 'side' ? 'hair_short' : hair);
+    // what would come through the hood is shorter under it (as in src/npc/people/look.ts)
+    if (hair) head.push(style === 'ring' ? hair : 'hair_buzz');
     head.push('hood');
   } else {
     if (hair) head.push(c.hat && style === 'side' ? 'hair_short' : hair); // (its quiff would stand out over a brim)
