@@ -20,7 +20,7 @@ import type { Archetype, TreeItem, TreeSet } from './trees';
  * Shadow casters are separate meshes on layer 3 (contract C2, seen by the sun only): 20-triangle versions of the crown's
  * own leaf blobs, the trunk and limbs, and, near cascade only, a leaf-off tree's finer branches. Each cascade tile gets
  * exactly the trees inside its frustum, packed when (and only when) three asks whether the caster is in it, so a cached
- * tile costs nothing and the set never depends on the camera's levels. Far trees keep their shadows.
+ * tile costs nothing. Trees cast as far as they are drawn in 3D (lod2 + fade).
  * Low draws solid crowns instead (src/landscape/treeLow.ts), packed the same way through addSets().
  */
 export interface TreeQuality {
@@ -77,9 +77,11 @@ interface Part {
   mode: 'full' | 'low';
 }
 
+/** a leaf-off tree's finer branches cast this near (m); further away they are thinner than a shadow texel's blur */
+const FINE_CAST = 90;
 /** cascade tiles the casters can serve in one frame (the sun has two) */
 const TILES = 3;
-interface Tile { frustum: THREE.Frustum; slot: number; version: number; used: number; n: number; ids: Int32Array; planes: Float64Array }
+interface Tile { frustum: THREE.Frustum; slot: number; version: number; used: number; n: number; close: number; ids: Int32Array; planes: Float64Array }
 
 const float4 = (data: Float32Array, w: number, h: number) => {
   const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
@@ -480,7 +482,7 @@ export class TreeField extends THREE.LOD {
             from = t;
             let n = 0;
             const M = im.instanceMatrix.array, X = tree.array, B = this.baseMatrix;
-            for (let k = 0; k < t.n; k++) {
+            for (let k = 0, K = c.near ? t.close : t.n; k < K; k++) {
               const i = t.ids[k];
               if (row[i] < 0) continue;
               for (let e = 0; e < 16; e++) M[n * 16 + e] = B[i * 16 + e];
@@ -505,7 +507,7 @@ export class TreeField extends THREE.LOD {
     let t = this.tiles.find((v) => v.frustum === f);
     if (!t) {
       if (this.tiles.length < TILES) {
-        t = { frustum: f, slot: this.tiles.length, version: 0, used: 0, n: 0, ids: new Int32Array(this.items.length), planes: new Float64Array(24) };
+        t = { frustum: f, slot: this.tiles.length, version: 0, used: 0, n: 0, close: 0, ids: new Int32Array(this.items.length), planes: new Float64Array(24) };
         this.tiles.push(t);
       } else {
         t = this.tiles.reduce((a, b) => (b.used < a.used ? b : a)); // a new shadow map: take the slot idle the longest
@@ -523,15 +525,20 @@ export class TreeField extends THREE.LOD {
     }
     if (same) return t;
     t.version++;
-    t.n = 0;
-    const S = this.sphere, P = t.planes;
+    t.n = t.close = 0;
+    const S = this.sphere, P = t.planes, eye = this.lastPos, reach = (this.q.lod2 + this.q.fade) ** 2;
     for (const c of this.cells) {
-      if (!f.intersectsBox(c.box)) continue;
+      if (c.box.distanceToPoint(eye) ** 2 > reach || !f.intersectsBox(c.box)) continue;
       for (let j = 0; j < c.trees.length; j++) {
         const i = c.trees[j], x = S[i * 4], y = S[i * 4 + 1], z = S[i * 4 + 2], r = -S[i * 4 + 3];
-        let inside = true;
+        const d2 = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2;
+        let inside = d2 < reach;
         for (let k = 0; k < 24 && inside; k += 4) inside = P[k] * x + P[k + 1] * y + P[k + 2] * z + P[k + 3] > r;
-        if (inside) t.ids[t.n++] = i;
+        if (!inside) continue;
+        // close trees first: only they cast their finer branches
+        const at = d2 < FINE_CAST * FINE_CAST ? t.close++ : t.n;
+        t.ids[t.n++] = t.ids[at];
+        t.ids[at] = i;
       }
     }
     return t;
