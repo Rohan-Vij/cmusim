@@ -383,6 +383,12 @@ async function main() {
   api.idle = idle;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
+  // people and traffic (own chunk, fetched after the first frames; docs/NPC.md): ?npc=off | <density 0..2>
+  let npc: { update(dt: number): void } | null = null;
+  if (params.get('npc') !== 'off' && (params.has('npc') || (!bench && !params.has('cinematic')))) {
+    void new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }).then(() => import('./npc')).then((m) => m.installNpcs(api, { params, data }))
+      .then((h) => { npc = h; api.npc = h; }).catch((e) => console.warn('people and traffic failed to load', e));
+  }
   if (bench) {
     overlay.hidden = true;
     void perf.runBench(api, () => { overlay.hidden = false; });
@@ -442,6 +448,7 @@ async function main() {
     land.update(camera);
     contact.update(camera, collectBodies);
     birds.update(dt, camera);
+    npc?.update(dt);
     // model roots may stream LODs / textures per frame (HeroManager): userData.cmUpdate(camera)
     for (const r of modelRoots) (r.userData.cmUpdate as ((c: THREE.Camera) => void) | undefined)?.(camera);
     pipeline.update(dt, player.feet);

@@ -3,8 +3,9 @@ import { nyWallClock } from '../../atmosphere/astro';
 import { env } from '../../env';
 import type { Activity, Body, MakePart, NavData, NpcContext, NpcPart, PeopleState } from '../types';
 import type { PeopleEnv } from './demand';
+import { Floors } from './floor';
 import { WalkGraph } from './graph';
-import { ObstacleMask, type ObstacleSource } from './mask';
+import { ObstacleMask, type ObstacleSource, type ParkedCars } from './mask';
 import { PeopleSim } from './sim';
 
 /**
@@ -74,7 +75,8 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   if (src) {
     // some 150 ms of rasterising, spread over idle time
     mask = new ObstacleMask();
-    await sliced(mask.build(src, ctx.nav));
+    const parked = (await (await fetch(`${import.meta.env.BASE_URL}data/parked_cars.json`)).json().catch(() => undefined)) as ParkedCars | undefined;
+    await sliced(mask.build({ ...src, parked }, ctx.nav));
     mask.disc(LANDMARKS[0].x, LANDMARKS[0].y, 0.6); // the pole of Walking to the Sky has no footprint
     mask.segment(166.5, -304.6, 182.4, -308.9, 0.25); // the Fence (data/fence/placement.json)
     await idle();
@@ -94,7 +96,9 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   await sliced(graph.prepare());
   await idle();
   const art = await renderers['./render.ts']?.();
+  const floors = new Floors(ctx, src?.buildings ?? []);
   const sim = new PeopleSim({
+    floors,
     activities: art?.SUPPORTED_ACTIVITIES,
     graph,
     nav: ctx.nav, signals: ctx.signals, ground: (x, y, n) => ctx.ground(x, y, n), time: () => ctx.time(), players,
@@ -121,7 +125,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     },
     near: (x, y, r, out) => sim.near(x, y, r, out),
     contacts: (add) => renderer?.contacts?.(add),
-    stats: () => ({ ...renderer?.stats(), ...sim.stats(), simMs: +ms.toFixed(3) }),
+    stats: () => ({ ...renderer?.stats(), ...sim.stats(), floorRays: floors.rays, simMs: +ms.toFixed(3) }),
     dispose() { renderer?.dispose(); group.removeFromParent(); },
   };
 };

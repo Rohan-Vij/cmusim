@@ -799,8 +799,21 @@ NPCs (docs/NPC.md)
 - `src/npc/people/index.ts`: `makePeople`, the people part (simulation + renderer), the weather and clock it runs on, door weights.
   `src/npc/people/sim.ts`: `PeopleSim`, who is outdoors, their plans, steering, avoidance, crossing, population by 50 m cells (pure, Node
   runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
-  bitmap of footprints, trunks and furniture. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
-  Tests: `node --test src/npc/people/tests/sim.test.mjs`; plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
+  bitmap of footprints, trunks, furniture and parked cars. `src/npc/people/floor.ts` (`Floors`): floors of the building models from the
+  player's collision world, a few rays a frame, remembered by cell. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
+- `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` after the first frames; `cmusim.npc`): loads
+  `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (compiled with
+  `pipeline.compileLate` before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
+- `src/npc/nav.ts`: `WalkGraph` (typed arrays, grid queries without allocation), `Router` (a shared next-step field per goal,
+  computed within a per-frame budget, the least used reused), `Surface` (terrain, steps, ramps, bridge decks).
+  `src/npc/kinds.ts`: the spot kinds by number.
+- `src/npc/signals.ts` (`SignalClock`): green / yellow / all red and the walk phases as a pure function of the wall clock.
+  `src/npc/lamps.ts`: lights the right lens of the site's traffic and pedestrian signals, two instanced draws.
+- `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow.
+- `pipeline/build_npc_nav.py` (parts `npc_lanes.py`, `npc_walks.py`, `npc_spots.py`; checks `npc_audit.py`; `--plan` drawings
+  `npc_plan.py`; hero collision meshes read by `scripts/npc-hero-mesh.mjs`) writes `npc_nav.json`; re-run it after a change to
+  streets, landscape, buildings, parked cars or bridges.
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.

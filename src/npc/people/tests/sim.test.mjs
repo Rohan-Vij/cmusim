@@ -14,7 +14,7 @@ function rules(r, what) {
   const s = summary(r), say = `${what}: ${JSON.stringify(s)} ${JSON.stringify(r.saw.popList.slice(0, 6))} ${JSON.stringify(r.saw.worstWall.slice(0, 4))}`;
   assert.ok(s.wall <= r.saw.agentSteps * 5e-5, `in walls: ${say}`);
   assert.ok(s.through <= r.saw.agentSteps * 5e-6, `through walls: ${say}`);
-  assert.ok(r.saw.overlaps < 12 + 0.015 * r.saw.pairs, `overlapping: ${say}`);
+  assert.ok(r.saw.overlaps < 12 + 0.002 * r.saw.pairs, `overlapping: ${say}`);
   assert.ok(s.deep <= 3 + r.saw.pairs * 0.0005, `through each other: ${say}`);
   assert.equal(s.red, 0, `on red: ${say}`);
   assert.equal(s.stuckN, 0, `stuck: ${say}`);
