@@ -75,11 +75,14 @@ test('the detailed body: nothing worn on the head is drawn, and it stays out of 
     const rows = [], v = new T.Vector3(), model = new T.Object3D();
     for (const [i, l] of looks.entries()) for (const height of [0, 8, 16]) {
       const c = C.normalizeCostume({ ...C.DEFAULT_COSTUME, ...l, height }), d = r.dress(c), index = d.geometry.index.array;
-      const onHead = new Set(look.wearParts(c).head);
+      const [skull, ...worn] = look.wearParts(c).head, onHead = new Set(worn);
       for (const [a, n] of [d.ranges.nearBody, d.ranges.farBody]) {
         assert.ok(n > 0);
         for (let k = a; k < a + n; k++) assert.ok(!onHead.has(d.names[d.of[index[k]]]), `${d.names[d.of[index[k]]]} is drawn in first person`);
       }
+      // of the head itself only the neck, so that the collar is not hollow
+      const [from, count] = d.ranges.nearBody, neck = [...index.slice(from, from + count)].filter((k) => d.names[d.of[k]] === skull);
+      assert.ok(neck.length > 30 && neck.length < 1500, `${neck.length / 3} triangles of the neck`);
       const [a, n] = d.ranges.nearBody, used = [...new Set(index.slice(a, a + n))];
       const poses = [0, 0.25, 0.5, 0.75].map((t) => r.pose(d, 'fall', t));
       const share = (lean, pitch, bank = 0) => {

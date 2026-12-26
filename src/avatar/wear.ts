@@ -14,8 +14,8 @@ import { LOOK_W, TARTAN_SLOT, bearing, shapeKey, wearLook, wearParts } from './w
  *
  * One WearBody per avatar: the geometry holds only the parts worn, the body's and face's shape already in the positions, so
  * three's own skinning, shadow and depth programs draw it; colours and face are a 28-texel texture the crowd's paint reads
- * (src/npc/people/shaders.ts FRAG_PARS). The index is [body | head | coarse head | coarse body], so first person (no head)
- * and distance are draw ranges.
+ * (src/npc/people/shaders.ts FRAG_PARS). The index is [neck | body | head | coarse head | coarse body], so first person (no
+ * head, but the neck in the collar) and distance are draw ranges.
  */
 export const WEAR_URL = `${import.meta.env?.BASE_URL ?? '/'}models/characters/wardrobe.bin`;
 /** beyond this (m) the coarse triangles */
@@ -377,6 +377,31 @@ export function settle(all: readonly { name: string; piece: Piece }[], arms: Rea
 }
 
 /** Put pieces together: the attributes and index of one person. */
+/**
+ * The neck of a head: what does not move with the head alone, and a lid on its rim (y about 1.58 m) where it is an open tube.
+ * First person looks down into the collar, which is hollow without it.
+ */
+function neckOf(p: Piece): Uint32Array {
+  const out: number[] = [], up = (v: number) => p.headW[v] > 0.99;
+  const at = (v: number) => `${Math.round(p.pos[v * 3] * 5000)},${Math.round(p.pos[v * 3 + 1] * 5000)},${Math.round(p.pos[v * 3 + 2] * 5000)}`;
+  const edges = new Map<string, number[]>(); // (by place: the corners of a seam are several vertices)
+  for (let i = 0; i < p.fine.length; i += 3) {
+    const t = [p.fine[i], p.fine[i + 1], p.fine[i + 2]];
+    if (!t.every(up)) out.push(...t);
+    for (let j = 0; j < 3; j++) {
+      const a = t[j], b = t[(j + 1) % 3], key = [at(a), at(b)].sort().join();
+      if (edges.has(key)) edges.set(key, []); else edges.set(key, [a, b]);
+    }
+  }
+  const rim = new Map<string, number>();
+  for (const e of edges.values()) for (const v of e) if (p.pos[v * 3 + 1] > 1.5 && !up(v)) rim.set(at(v), v);
+  const ring = [...rim.values()], mid = (j: number) => ring.reduce((s, v) => s + p.pos[v * 3 + j], 0) / ring.length, x = mid(0), z = mid(2);
+  const turn = (v: number) => Math.atan2(p.pos[v * 3] - x, p.pos[v * 3 + 2] - z);
+  ring.sort((a, b) => turn(a) - turn(b)); // counter-clockwise from above
+  for (let i = 1; i + 1 < ring.length; i++) out.push(ring[0], ring[i], ring[i + 1]);
+  return new Uint32Array(out);
+}
+
 export function wearGeometry(lib: WearLibrary, c: Costume): { geometry: THREE.BufferGeometry; ranges: Ranges } {
   const { body, head } = wearParts(c);
   const bodyP = body.map((n) => lib.piece(n)), headP = head.map((n) => lib.piece(n)), all = [...bodyP, ...headP];
@@ -405,10 +430,11 @@ export function wearGeometry(lib: WearLibrary, c: Costume): { geometry: THREE.Bu
     o += p.n;
   }
   const lists: [Piece, Uint32Array][][] = [
+    [[headP[0], neckOf(headP[0])]],
     bodyP.map((p) => [p, p.fine]), headP.map((p) => [p, p.fine]), headP.map((p) => [p, p.coarse]), bodyP.map((p) => [p, p.coarse]),
   ];
   const sizes = lists.map((l) => l.reduce((s, [, x]) => s + x.length, 0));
-  const index = new Uint16Array(sizes[0] + sizes[1] + sizes[2] + sizes[3]);
+  const index = new Uint16Array(sizes.reduce((s, x) => s + x, 0));
   let at = 0;
   for (const l of lists) for (const [p, x] of l) { const b = base.get(p)!; for (let i = 0; i < x.length; i++) index[at++] = x[i] + b; }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -420,8 +446,8 @@ export function wearGeometry(lib: WearLibrary, c: Costume): { geometry: THREE.Bu
   g.setAttribute('wearRgb', new THREE.BufferAttribute(rgb, 4, true));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.name = 'avatar:wear';
-  const b0 = sizes[0], h0 = sizes[1], h1 = sizes[2], b1 = sizes[3];
-  return { geometry: g, ranges: { near: [0, b0 + h0], far: [b0 + h0, h1 + b1], nearBody: [0, b0], farBody: [b0 + h0 + h1, b1] } };
+  const [k, b0, h0, h1, b1] = sizes;
+  return { geometry: g, ranges: { near: [k, b0 + h0], far: [k + b0 + h0, h1 + b1], nearBody: [0, k + b0], farBody: [k + b0 + h0 + h1, b1] } };
 }
 type Range = [number, number];
 export interface Ranges { near: Range; far: Range; nearBody: Range; farBody: Range }

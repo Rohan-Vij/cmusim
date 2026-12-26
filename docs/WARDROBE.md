@@ -42,7 +42,7 @@ trousers, hats and hoods press the hair. `node --test src/avatar/tests/wear.test
 Older crowd files had the neck part of the hijab and the raised hood inside out. Loading turns only triangles that face inward
 (`turnOut()`), so a `wardrobe.bin` from before or after that fix looks the same.
 
-First person draws neither the head nor anything worn on it, never scales the body over 1, and in flight leans it about the
+First person draws neither the head nor anything worn on it, only the neck with a lid so the collar is not hollow (`neckOf()`), never scales the body over 1, and in flight leans it about the
 camera's height (`aroundEye()`), whatever the figure's own; `src/avatar/tests/firstPerson.test.mjs` checks both bodies.
 
 ## Limits
