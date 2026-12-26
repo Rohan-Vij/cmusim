@@ -34,12 +34,14 @@ Carriageway widths come from OSM width/lanes/cycleway/parking tags. Area specs
                "lanes_forward"?: n, "lanes_backward"?: n, "bike_lanes"?: "none|both|north|south|east|west",
                "parking"?: "none|both|north|...", "centre"?: "double|dashed|none", "markings"?: bool}],
     "suppress": [{"polygon": [[x,y],...], "what"?: ["markings","crosswalks","curbs","fixtures"]}],
-    "split": [{"name"?: "Fifth Avenue", "at": [x,y]}]
+    "split": [{"name"?: "Fifth Avenue", "at": [x,y]}],
+    "corners": [{"at": [x,y], "r": m}]
   }
 An override applies to every OSM way (whole way) that passes within `radius` of `near` (and has `name`, if given).
 `split` cuts drivable ways (with that name, if given) at their interior node nearest `at` (within SPLIT_SNAP m), so
 two areas can give one long OSM way different widths/shifts on each side of a junction. The first piece keeps the
 way id; later pieces get the negative id -(id * 10 + k).
+`corners` gives the kerb of one street corner (the one within r of `at`) its measured radius instead of CORNER_R.
 """
 import json
 import math
@@ -212,8 +214,21 @@ def split_way_nodes(osm, w, splits):
 SPLITS = []  # (name | None, Point), filled by load_street_specs()
 
 
+CORNERS = []  # (Point, radius), filled by load_street_specs()
+
+
+def round_corners(area):
+    """The carriageway with its corners rounded: CORNER_R, or the radius measured there."""
+    out = area.buffer(CORNER_R, join_style="round").buffer(-CORNER_R, join_style="round")
+    for at, r in CORNERS:
+        near = area.intersection(at.buffer(6 * r))
+        out = out.union(near.buffer(r, join_style="round").buffer(-r, join_style="round").intersection(at.buffer(1.5 * r)))
+    return out
+
+
 def load_street_specs():
     SPLITS.clear()
+    CORNERS.clear()
     roads, suppress, tactile = [], [], []
     if not LANDSCAPE_DIR.exists():
         return roads, suppress, tactile
@@ -239,6 +254,8 @@ def load_street_specs():
                 SPLITS.append((s.get("name"), Point(float(s["at"][0]), float(s["at"][1]))))
             except Exception:
                 pass
+        for c in st.get("corners", []):
+            CORNERS.append((Point(float(c["at"][0]), float(c["at"][1])), float(c["r"])))
         for s in st.get("suppress", []):
             try:
                 suppress.append((Polygon(s["polygon"]).buffer(0), set(s.get("what") or ["markings", "crosswalks", "curbs", "fixtures"])))
@@ -397,7 +414,7 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
                           "nodes": nodes, "tags": t})
     major = [r for r in roads if r["hw"] in MAJOR]
     carriage = unary_union([r["poly"] for r in roads])
-    carriage = carriage.buffer(CORNER_R, join_style="round").buffer(-CORNER_R, join_style="round").intersection(clip)
+    carriage = round_corners(carriage).intersection(clip)
     shapely.prepare(carriage)
 
     # junctions: node degree among major ways (interior occurrence counts 2, endpoint 1)
@@ -435,7 +452,7 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
     carriage_b = carriage.buffer(0.3)
     shapely.prepare(carriage_b)
     major_carriage = unary_union([r["poly"] for r in major])
-    major_carriage = major_carriage.buffer(CORNER_R, join_style="round").buffer(-CORNER_R, join_style="round").intersection(clip)
+    major_carriage = round_corners(major_carriage).intersection(clip)
     major_b = major_carriage.buffer(0.3)
     shapely.prepare(major_b)
     for w in crossing_ways:
