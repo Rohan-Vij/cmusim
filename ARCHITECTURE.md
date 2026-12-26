@@ -489,6 +489,13 @@ Rendering
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
   Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit
   LOD or gradient (`textureLod` / `textureGrad`), or the D3D compiler flattens the branch.
+- Bounced light (`docs/BOUNCE_LIGHT.md`): `public/data/bounce.bin`, a baked grid of how much sky each place sees and what its
+  surroundings throw back, relit by the live sun and weather. `src/render/bounce.ts`: `BounceLighting` (`pipeline.bounce`), its own
+  chunk, imported after the first frames: load, slice uploads, the blend for the sun's direction, the fade-in, the per-frame
+  uniforms; `src/render/bounce.worker.ts` and `src/render/bounceLoad.ts` fetch and unpack the file.
+  `src/render/bounceChunk.ts`: `CM_BOUNCE`, the shader chunks (medium and up; two texture units on walls and paving, none on the terrain). Without three.js, shared with
+  the bake: `src/render/bounceGrid.ts` (grid, file format, lookups) and `src/render/bounceLight.ts` (gains from the
+  weather). `?bounce=off` leaves it out. Tests: `src/render/tests/bounce.test.mjs`, with `src/render/tests/bounceShader.ts`.
 - `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
   ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
@@ -1258,6 +1265,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
     `public/data/railway.json` reads the terrain, `streets.json` and `bridges.json`: after a terrain change in Junction
     Hollow (the `schenley_portal_*` patches included) or a change to `data/railway.json`, rerun
     `uv run python build_railway.py`.
+    `public/data/bounce.bin` reads the terrain, ground colours, buildings, hero models, landscape walls, trees and bridges:
+    run `npm run bake:bounce` last, after all the others (`npm run check:bounce` says whether it is stale).
 11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
     only with a built-in server (`src/app/buildMode.ts`) or, in dev and local builds, `?server=`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
     in the loop, `cmusim.teleport()` calls `social.teleported()`, and `cmusim.avatar` / `cmusim.net` / `cmusim.players`
@@ -1303,6 +1312,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   `scripts/bridge-joins.browser.mjs --port <p>` checks the same joins in the app against the whole ColliderSet (hero
   landings and facades), then walks the player and drives a buggy across every bridge with scripted input and logs
   step-ups, falls, stops, airborne frames and jumps (render-locked).
+- `scripts/bounce-bake.mjs`: bakes `public/data/bounce.bin` (`npm run bake:bounce`, no GPU, two low-priority threads; `--area x,y,r`
+  for a small piece, `--check` for staleness) from the world `scripts/bounce-scene.ts` builds with the app's own modules, with the
+  ray tracer in `scripts/bounce-trace.mjs`. `scripts/bounce-check.mjs` compares the grid with traced light at random
+  places a walker sees: error, leaks, and how much the ambient light changes.
 - `scripts/gpu-bench.mjs`: real-GPU cpu / gpu ms per place, per pass and layer (`--ab`) and along a flight (`--fly`), in a
   headless Chromium on the hardware GPU with serialized frames (takes the exclusive GPU lock itself). Use it for every before / after.
 - `scripts/load-bench.mjs`: real-GPU load time per phase, shader programs, memory and hitches after loading.

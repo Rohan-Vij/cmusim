@@ -217,6 +217,7 @@ export class GrassRing {
     };
     mat.customProgramCacheKey = () => 'cmusim-grass-tufts';
     // 'ground' kind: wet / snow response like the lawn under it, and no instance-less foliage sway
+    mat.defines = { ...(mat.defines ?? {}), CM_BOUNCE_VERTEX: '' }; // (render/bounceChunk.ts)
     const material = finalizeMaterial(mat, 'ground');
     const tufts = tuftArrays();
     const index = new THREE.BufferAttribute(tufts.index, 1);

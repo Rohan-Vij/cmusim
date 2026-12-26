@@ -607,7 +607,8 @@ export interface GroundMaterialOptions { map: GroundMap }
 /** Terrain material: class map + procedural detail. Passed through finalizeMaterial(…, 'ground'). */
 export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
-  mat.defines = { CM_GROUND_NOISE: '' }; // CM_GROUND reads gA / gB / gC (render/groundNoise.ts)
+  mat.defines = { CM_GROUND_NOISE: '', CM_BOUNCE_VERTEX: '' }; // (render/bounceChunk.ts: a vertex every 1 to 4 m, the grid every 3)
+  // CM_GROUND reads gA / gB / gC (render/groundNoise.ts)
   const uniforms = { ...map.uniforms(), uLsSeason: seasonUniforms.uLsSeason, uLsTime: envUniforms.uTime, ...groundNoiseUniforms, ...turfUniforms };
   mat.userData.groundUniforms = uniforms;
   mat.onBeforeCompile = (shader) => {
