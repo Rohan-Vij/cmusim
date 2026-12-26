@@ -10,7 +10,7 @@ export const openVis = (ny: number) => (ny > 0 ? ny * ny : 0) + 0.5 * (1 - ny * 
  * How far a covered place's sky light goes down (1 = all the way) and what every place gets on top: the ambient light was
  * tuned with no occlusion at all, so the true amount would darken the whole campus by a quarter.
  */
-export const DEPTH = 0.75, LIFT = 1.08;
+export const DEPTH = 0.68, LIFT = 1.02;
 
 export type RGB = [number, number, number];
 /** the uniforms of CM_BOUNCE that follow the weather (src/render/bounce.ts fills them every frame) */
@@ -35,19 +35,21 @@ const AMBIENT = 1.2;
 /** how much of env.groundColor a surface facing it gets today (the sky model fades it into the horizon) */
 const GROUND = 0.85;
 /** gain on the light thrown back (1 = as computed): tuned with DEPTH and LIFT so the campus as a whole stays as bright as it was */
-const SKY = 1.15, SUN = 1.1;
+const SKY = 1.1, SUN = 0.8;
 /** new snow throws back this much more than the ground and walls it lies on, and takes this much of their colour away */
 const SNOW = 1.6, SNOW_WHITE = 0.75;
+/** the colours returned are this much paler than baked: the lawns are drawn greener than life, and tinted whole walls */
+const PALE = 0.3;
 
 export function bounceLight(s: BounceSky) {
-  const wet = 1 - 0.3 * s.wetness * (1 - s.snowCover), k = wet * (1 + SNOW * s.snowCover), a = s.ambientIntensity * AMBIENT, white = SNOW_WHITE * s.snowCover;
+  const wet = 1 - 0.3 * s.wetness * (1 - s.snowCover), k = wet * (1 + SNOW * s.snowCover), a = s.ambientIntensity * AMBIENT, white = PALE + (SNOW_WHITE - PALE) * s.snowCover;
   const each = (f: (c: number) => number) => [f(0), f(1), f(2)] as RGB;
   return {
     ground: each((c) => s.groundColor[c] * a * GROUND),
     sky: each((c) => s.skyColor[c] * a * SKY * k),
     sun: each((c) => s.sunColor[c] * s.sunIntensity * SUN * k),
     white,
-    /** the looked-up colour shares, whitened by the snow */
+    /** the looked-up colour shares, made paler */
     tint: (l: [number, number, number, number, number]) => [l[0], l[1], ...[2, 3, 4].map((c) => l[c] + (1 / 3 - l[c]) * white)] as typeof l,
   } satisfies BounceLight & Record<string, unknown>;
 }

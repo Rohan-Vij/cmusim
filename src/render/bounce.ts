@@ -97,8 +97,9 @@ export class BounceLighting {
       this.at = 0;
       this.busy = true;
     }
-    if (this.state === 'uploading' && this.slice <= this.g.data.h.layers) { this.put(this.visSrc!, this.vis!, this.slice++); return; }
-    if (this.busy) this.blend(CHUNK);
+    const film = getShadingDetail() >= 3; // cinema: frames may be slow, but none may show a half-done step
+    while (this.state === 'uploading' && this.slice <= this.g.data.h.layers) { this.put(this.visSrc!, this.vis!, this.slice++); if (!film) return; }
+    if (this.busy) this.blend(film ? Infinity : CHUNK);
     if (this.state === 'uploading') {
       if (this.busy) return;
       renderUniforms.uBncVis.value = this.vis;
@@ -107,7 +108,7 @@ export class BounceLighting {
       this.visSrc = null;
       this.state = 'on';
     }
-    this.fade = Math.min(1, this.fade + dt / FADE);
+    this.fade = film ? 1 : Math.min(1, this.fade + dt / FADE);
     const [min, step] = this.g.data.h.base;
     const L = bounceLight({
       sunColor: [colour.r, colour.g, colour.b], sunIntensity: intensity, skyColor: [env.skyColor.r, env.skyColor.g, env.skyColor.b], ambientIntensity: env.ambientIntensity,

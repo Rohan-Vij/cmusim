@@ -15,7 +15,7 @@ export const CM_BOUNCE_PARS = /* glsl */ `
   uniform highp sampler3D uBncVis;
   uniform highp sampler3D uBncLit;
   uniform vec4 uBncBox;   // west / north edge (x, z), 1 / width, 1 / depth
-  uniform vec4 uBncK;     // strength (0 = off), whitening by snow, base map: lowest height, range
+  uniform vec4 uBncK;     // strength (0 = off), how much paler the colours are, base map: lowest height, range
   uniform vec3 uBncGround, uBncSky, uBncSun;
 #endif
 `;
