@@ -20,6 +20,7 @@ RED = "#9c3a33"
 STRIPE = 1.0                # red and bare bands of a turn zone (m along the lane)
 LINE_W, LINE_DASH = 0.2, [1.0, 1.0]
 TEXT_FIRST, TEXT_EVERY = 9.0, 40.0
+UNCUT = ("frew_",)          # the lines of the buggy course on Frew Street stay as they are
 
 
 def _pts(g):
@@ -82,7 +83,7 @@ def off_crosswalks(markings, crosswalks):
     out, n = [], 0
     for m in markings:
         g = LineString(m["path"]) if len(m["path"]) > 1 else None
-        if g is None or m.get("area") == "parking_lots" or m["style"] not in ("solid", "dashed", "double", "double_dashed") or m["width"] > 0.25 \
+        if g is None or m.get("area") == "parking_lots" or m["id"].split(":")[-1].startswith(UNCUT) or m["style"] not in ("solid", "dashed", "double", "double_dashed") or m["width"] > 0.25 \
                 or g.length < 8 or m["path"][0] == m["path"][-1]:
             out.append(m)
             continue
