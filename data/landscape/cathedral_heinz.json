@@ -6409,8 +6409,8 @@
   {
    "id": "drive_sign_25",
    "type": "sign",
-   "x": -704.3,
-   "y": -4.3,
+   "x": -703.47,
+   "y": -3.53,
    "heading": 135,
    "text": {
     "value": "SPEED\nLIMIT\n25",
@@ -6912,8 +6912,8 @@
   {
    "id": "sig_fifth_lytton",
    "type": "traffic_signal",
-   "x": -711.0,
-   "y": -5.0,
+   "x": -712.77,
+   "y": -7.68,
    "heading": 315,
    "length": 10.0
   },

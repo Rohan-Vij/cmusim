@@ -68,6 +68,7 @@ Every field marked ? is optional; old specs stay valid.
                column: "size"?: [w, d, h] tapering monumental shaft (default [1.2, 1.2, 12] weathering steel).
                cross: wooden three-bar cross, "height"? (3). utility_pole: "light": false = a bare pole (no cobra-head arm).
                flex_post: delineator, "colour" "#f2f2ee" white (default) or yellow, e.g. "#e6b520"; put a row on "along".
+               "on_road": true on an object or line says it is meant to stand in a carriageway (else the build warns).
                dumpster / concrete_block / playground / gazebo ("size": [diameter, 0, eave h]): "size"?: [w, d, h].
                banner (src/landscape/banners.ts): "design": BANNER_DESIGNS, "mount"?: "pole" (on a lamp post at x, y;
                panels out along heading + 90, "count": 2 = double) | "blade" (projecting from a wall) | "wall" (flat on a
@@ -362,6 +363,47 @@ def load_roads(out_dir=None):
             roads = json.loads(p.read_text())["roads"]
             return [(r["name"], LineString(r["path"])) for r in roads if r.get("name") and len(r.get("path", [])) >= 2]
     return []
+
+
+LIES_ON_ROAD = {"flex_post", "manhole", "drain", "wheel_stop"}     # objects that belong on a carriageway
+
+
+def load_carriageways(out_dir=None):
+    """[(name, polygon)] of the streets.json roads."""
+    for d in (Path(out_dir) if out_dir else None, OUT):
+        p = d / "streets.json" if d else None
+        if p and p.exists():
+            return [(r["name"] or r["cls"], LineString(r["path"]).buffer(r["width"] / 2, cap_style="flat"))
+                    for r in json.loads(p.read_text())["roads"] if len(r.get("path", [])) >= 2]
+    return []
+
+
+def warn_on_road(part, spec, carriageways, rep, inside=0.25):
+    """Things that stand in a carriageway by more than `inside` m: a slip of the spec unless it says "on_road": true."""
+    meant = {str(o.get("id")) for k in ("objects", "lines") for o in spec.get(k, []) if o.get("on_road")}
+    own = lambda i: str(i).split(":")[-1].split(".")[0]
+    tree = shapely.STRtree([g for _, g in carriageways]) if carriageways else None
+    if tree is None:
+        return
+    for o in part["objects"]:
+        if o["type"] in LIES_ON_ROAD or own(o["id"]) in meant:
+            continue
+        p = Point(o["x"], o["y"])
+        for j in tree.query(p, predicate="intersects"):
+            name, g = carriageways[j]
+            d = g.boundary.distance(p)
+            if d > inside:
+                rep.warn(f"object {o['id']}: a {o['type']} {d:.1f} m inside the carriageway of {name} at ({p.x:.1f}, {p.y:.1f})")
+                break
+    for o in part["lines"]:
+        if o["type"] in ("curb", "lawn_edge") or own(o["id"]) in meant or len(o["path"]) < 2:
+            continue
+        line = LineString(o["path"])
+        for j in tree.query(line, predicate="intersects"):
+            name, g = carriageways[j]
+            n = line.intersection(g.buffer(-inside)).length
+            if n > 1:
+                rep.warn(f"line {o['id']}: {n:.1f} m of {o['type']} inside the carriageway of {name}")
 
 
 def street_names(x, y, heading, roads, radius=35.0):
@@ -1022,6 +1064,7 @@ def main(only=None, out_dir=None, raw_dir=None):
         trees = apply_overrides(trees)
     buildings = load_buildings()
     roads = load_roads(out_dir)
+    carriageways = load_carriageways(out_dir)
     merged = {k: [] for k in KEYS}
     merged["areas"] = []
     failed = False
@@ -1037,6 +1080,7 @@ def main(only=None, out_dir=None, raw_dir=None):
         spec = bus_lanes.expand(spec)
         rep = Report(spec["area"])
         part = validate(spec, buildings, rep, roads)
+        warn_on_road(part, spec, carriageways, rep)
         trees, nrem = apply_tree_edits(trees, spec, rep)
         for k in KEYS:
             merged[k] += part[k]
