@@ -113,6 +113,8 @@ export type AddBox = (id: number, x: number, z: number, ax: number, az: number, 
 export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near(x: number, y: number, r: number, out: Body[]): number; stats(): Record<string, number>; dispose(): void;
   /** the children of `group` to compile and show first; the rest (glass, shadows, ...) follows */
   first?: readonly THREE.Object3D[];
+  /** all of `group` is shown now, not only `first` */
+  whole?(): void;
   /** programs of its own (not on `group`) that it must not be shown without */
   ready?: Promise<unknown>;
   /** boxes the players bump into and stand on, for what is near one; asked every frame after update() */

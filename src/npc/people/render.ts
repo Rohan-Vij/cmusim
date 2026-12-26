@@ -213,8 +213,10 @@ export class PeopleRenderer {
 
   /** the pose program is compiled: until then `update` works everything out but the poses, which are not drawn yet */
   ready: Promise<unknown> = Promise.resolve();
-  /** the bodies: compiled and shown before the shadow and the fade between levels */
-  get first(): readonly THREE.Object3D[] { return this.meshes; }
+  /** everybody but the closest: compiled and shown before the fine detail, the shadow and the fade between levels */
+  get first(): readonly THREE.Object3D[] { return this.meshes.slice(1); }
+  /** false while only `first` can be drawn: nobody is at level 0 then, and changes are made at once */
+  whole = true;
   private posing = false;
 
   static async create(o: PeopleRendererOptions): Promise<PeopleRenderer> {
@@ -548,7 +550,7 @@ export class PeopleRenderer {
     this.writeLook(r, p.look);
     if (w.swap) this.dropSwap(w);
     if (same(w.parts, p.parts) && same(w.far, p.far)) return;
-    if (hidden || w.level >= GONE || !this.swapProps(r, p)) this.wearNow(r, p.parts, p.far);
+    if (hidden || !this.whole || w.level >= GONE || !this.swapProps(r, p)) this.wearNow(r, p.parts, p.far);
   }
 
   /** all of it at once */
@@ -633,7 +635,7 @@ export class PeopleRenderer {
     // hysteresis: a step down only past the edge
     if (want > cur && cur < GONE && cur < 3 && dist < (cur === 0 ? q.near : cur === 1 ? q.mid : q.far) * h) want = cur;
     if (real > (cur < GONE ? q.cull : q.cull * 0.96)) want = GONE;
-    if (want === 0 && cur !== 0 && this.close >= q.close) want = 1;
+    if (want === 0 && cur !== 0 && (this.close >= q.close || !this.whole)) want = 1;
     // from one level to the next only, quicker when several are due (flying past)
     let fade = FADE_S;
     if (cur < GONE && Math.abs(want - cur) > 1) { want = cur + Math.sign(want - cur); fade = 0.12; }
@@ -644,7 +646,7 @@ export class PeopleRenderer {
       if (!this.build(r, want)) { if (want !== 0 || cur === 1 || !this.build(r, want = 1)) return; }
     }
     // during the change both levels are in the fading draw; no room there (very many at once): at once
-    if (!this.copyFade(r, cur, want)) fade = 1e-3;
+    if (!this.whole || !this.copyFade(r, cur, want)) fade = 1e-3;
     if (cur < GONE) this.drop(w, cur);
     // somebody new appears by the same dither
     const o = r * STATE_W * 4;

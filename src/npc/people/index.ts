@@ -20,6 +20,7 @@ interface Renderer {
   group: THREE.Object3D;
   ready?: Promise<unknown>;
   first?: readonly THREE.Object3D[];
+  whole?: boolean;
   update(dt: number): void;
   contacts?: NpcPart['contacts'];
   stats(): Record<string, number>;
@@ -108,6 +109,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   readEnv(sim.env, true);
 
   const renderer = (await art?.PeopleRenderer?.create({ state: sim.state, camera: cam, renderer: ctx.renderer })) ?? null;
+  if (renderer) renderer.whole = false; // (src/npc/index.ts shows the plain ones first)
   const group = renderer?.group ?? new THREE.Group();
   group.name ||= 'npc-people';
   group.userData.dynamic = true;
@@ -117,6 +119,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     group,
     ready: renderer?.ready,
     first: renderer?.first,
+    whole() { if (renderer) renderer.whole = true; },
     update(dt) {
       if ((clockT -= dt) <= 0) { clockT = 1; readEnv(sim.env, true); } else readEnv(sim.env, false);
       sim.density = ctx.density?.() ?? 1;

@@ -232,7 +232,7 @@ export async function installNpcs(app: App, { params, data, start }: { params: U
       scene.add(group);
       await reveal(first, masks);
       performance.mark(`cm:npc:${name}`);
-      void others.then(() => reveal(rest, masks));
+      void others.then(() => reveal(rest, masks)).then(() => part.whole?.()).catch((e) => console.warn(`${name}: not all of it compiled`, e));
     })().catch((e) => console.warn(`${name} failed to load`, e));
   });
   return handle;
