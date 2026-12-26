@@ -4,6 +4,7 @@ import { env, envUniforms } from '../env';
 import { onQuality, TILE, tile } from '../landscape/util';
 import { buildCar, type CarMesh, type CarShape } from './models';
 import { dayFactor, type LotKind } from './occupancy';
+import { parkedCars } from './data';
 
 /**
  * Parked cars in the surface lots and on the East Campus Garage roof deck (its own chunk, installed by
@@ -322,10 +323,7 @@ function objectMaterial(scene: THREE.Scene): THREE.Material {
 
 export async function installParking(deps: ParkingDeps): Promise<Parking> {
   const t0 = performance.now();
-  const url = deps.url ?? `${import.meta.env.BASE_URL}data/parked_cars.json`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`parked_cars.json: HTTP ${res.status} (cd pipeline && uv run python build_parking.py)`);
-  const data = (await res.json()) as ParkedData;
+  const data = deps.url ? ((await (await fetch(deps.url)).json()) as ParkedData) : await parkedCars<ParkedData>();
   const F = Object.fromEntries(data.fields.map((f, i) => [f, i])) as Record<string, number>;
   const shapes = data.types.map((t) => buildCar(t));
   const palette = data.palette.map((h) => new THREE.Color(h));

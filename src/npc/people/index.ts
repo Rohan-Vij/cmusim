@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { nyWallClock } from '../../atmosphere/astro';
 import { env } from '../../env';
+import { parkedCars } from '../../parking/data';
 import type { Activity, Body, MakePart, NavData, NpcContext, NpcPart, PeopleState } from '../types';
 import type { PeopleEnv } from './demand';
 import { Floors } from './floor';
@@ -75,7 +76,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   if (src) {
     // some 150 ms of rasterising, spread over idle time
     mask = new ObstacleMask();
-    const parked = (await (await fetch(`${import.meta.env.BASE_URL}data/parked_cars.json`)).json().catch(() => undefined)) as ParkedCars | undefined;
+    const parked = await parkedCars<ParkedCars>().catch(() => undefined);
     await sliced(mask.build({ ...src, parked }, ctx.nav));
     mask.disc(LANDMARKS[0].x, LANDMARKS[0].y, 0.6); // the pole of Walking to the Sky has no footprint
     mask.segment(166.5, -304.6, 182.4, -308.9, 0.25); // the Fence (data/fence/placement.json)

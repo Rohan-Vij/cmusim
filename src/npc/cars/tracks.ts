@@ -277,8 +277,8 @@ export interface Junction { id: number; control: 'signal' | 'stop' | 'yield' | '
 export interface Network { tracks: Track[]; lanes: Track[]; turns: Track[]; junctions: Map<number, Junction>; entries: Track[]; laneById: Map<number, Track>; /** m of lane */ laneLength: number }
 
 /** all at once (tests) */
-export function buildNetwork(nav: NavData): Network {
-  const g = networkSteps(nav);
+export function buildNetwork(nav: NavData, clearance: Clearance = CLEARANCE): Network {
+  const g = networkSteps(nav, clearance);
   for (;;) { const r = g.next(); if (r.done) return r.value; }
 }
 

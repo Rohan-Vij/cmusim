@@ -40,7 +40,7 @@ function write(hits) {
     const t = net.lanes.find((q) => q.id === id);
     for (const c of clusters(list)) {
       const by = c.reduce((m, h) => (Math.abs(h[10]) > Math.abs(m) ? h[10] : m), 0), s0 = c[0][3] - sedan, s1 = c.at(-1)[3];
-      if (!c.every((h) => h[10] && Math.sign(h[10]) === Math.sign(by)) || Math.abs(by) > 1.2 || s0 < 16 || s1 > t.len - 16) continue;
+      if (!c.every((h) => h[10] && Math.sign(h[10]) === Math.sign(by)) || Math.abs(by) > 1.2 || Math.abs(by) < Math.max(...c.map((h) => h[9])) || s0 < 16 || s1 > t.len - 16) continue;
       (shift[id] ??= []).push([Math.round(s0), Math.round(s1), by]);
       (around.get(id) ?? around.set(id, []).get(id)).push([s0 - 8, s1 + 12]);
     }
