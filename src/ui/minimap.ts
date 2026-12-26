@@ -1,5 +1,7 @@
 import { panels } from './panels';
 import type { BridgeDeck } from '../bridges';
+import type { BusMapSource } from '../npc/cars/buses';
+import { BusMap } from './busMap';
 import { loadAll, type Building, type GroundFeature, type Landscape, type Meta, type Streets, type XY } from '../data';
 import type { PlayersSource, RemotePlayer } from '../net/types';
 import type { PlayerStateSource } from '../player/state';
@@ -220,6 +222,9 @@ export class Minimap {
   private readonly coords: HTMLSpanElement;
   private readonly rotBtn: HTMLButtonElement;
 
+  private readonly buses: BusMap;
+  /** buses on the minimap at the last draw */
+  private busesShown = 0;
   private players: PlayersSource | null = null;
   private unsubPlayers: (() => void) | null = null;
   private playersDirty = false;
@@ -295,9 +300,11 @@ export class Minimap {
         <button data-act="me" title="Centre on you">me</button>
         <button data-act="fit" title="Whole map">fit</button>
         <button data-act="rotate" title="Minimap orientation"></button>
+        <button data-act="buses" title="Bus routes and buses">buses</button>
         <button data-act="close" title="Close (M / Esc)">close<span class="mmf-k"> [M]</span></button></header>
       <div class="mmf-tip" hidden></div>
       <div class="mmf-info" hidden></div>
+      <div class="mmf-bus" hidden></div>
       <footer class="mmf-foot">drag to pan | wheel or = / - to zoom | click a building | M or Esc to close<span class="mmf-credit">map data © OpenStreetMap contributors | terrain USGS 3DEP 2024 lidar</span></footer>`;
     this.fStatic = this.full.querySelector('.mmf-static')!;
     this.fDyn = this.full.querySelector('.mmf-dyn')!;
@@ -308,6 +315,8 @@ export class Minimap {
     this.coords = this.full.querySelector('.mmf-coords')!;
     this.rotBtn = this.full.querySelector('[data-act="rotate"]')!;
     parent.appendChild(this.full);
+    this.buses = new BusMap(() => (this.app as { npc?: { parts?: { cars?: { busMap?: BusMapSource } } } }).npc?.parts?.cars?.busMap,
+      () => { this.dynDirty = this.forceDraw = true; this.scheduleFull(); }, this.full.querySelector('[data-act="buses"]')!, this.full.querySelector('.mmf-bus')!);
 
     this.rotate = lsGet(LS_ROTATE) === '1';
     const z = Number(lsGet(LS_ZOOM));
@@ -417,6 +426,7 @@ export class Minimap {
     }
     this.resizeFull();
     if (!this.viewSet) this.fit();
+    this.buses.load(); this.buses.sync();
     this.fullDirty = this.dynDirty = true;
     this.scheduleFull();
   }
@@ -466,7 +476,7 @@ export class Minimap {
     const turned = Math.abs(wrapAngle(p.arrow - L.arrow)) > 0.004 || (this.rotate && Math.abs(wrapAngle(p.view - L.view)) > 0.004);
     const cars = this.trainCars();
     // remote players and the train move on their own: ≤ 20 Hz
-    const live = (!!others?.length || !!cars?.length) && t0 - L.t > 50;
+    const live = (!!others?.length || !!cars?.length) && t0 - L.t > 50 || (this.busesShown > 0 || this.buses.live > 0) && t0 - L.t > 250; // buses at 4 Hz
     const trainGone = this.trainShown && !cars?.length;
     if (!this.forceDraw && !moved && !turned && !live && !this.playersDirty && !trainGone) { this.perf.skips++; return; }
     this.forceDraw = this.playersDirty = false;
@@ -908,6 +918,7 @@ export class Minimap {
 
     // the railway and the train, then the race course (under the labels and markers)
     this.drawTrain(g, () => { g.translate(half, half); if (rot) g.rotate(-rot); g.scale(k, -k); g.translate(-px, -py); }, k, dpr, cars);
+    this.busesShown = this.buses.drawMini(g, toScreen, S, dpr);
     this.drawn.course = this.course?.mode === 'race' ? this.drawCourse(g, this.course, toScreen, dpr, S, S) : 0;
 
     g.textAlign = 'center';
@@ -1267,6 +1278,7 @@ export class Minimap {
     };
     if (this.selected) outline(this.selected, '#ffffff', 2.5, 'rgba(255, 107, 126, 0.25)');
     if (this.hover && this.hover !== this.selected) outline(this.hover, PHOS, 2, 'rgba(255, 255, 255, 0.08)');
+    this.buses.drawFull(g, k, (x) => this.fx(x), (y) => this.fy(y), this.W, this.H, () => g.setTransform(k * dpr, 0, 0, -k * dpr, (this.W / 2 - this.view.cx * k) * dpr, (this.H / 2 + this.view.cy * k) * dpr));
     const trainAt = this.drawTrain(g, () => g.setTransform(k * dpr, 0, 0, -k * dpr, (this.W / 2 - this.view.cx * k) * dpr, (this.H / 2 + this.view.cy * k) * dpr),
       k * dpr, dpr, this.trainCars());
     if (trainAt) {
@@ -1305,7 +1317,8 @@ export class Minimap {
         this.dynDirty = true;
       }
     }
-    const moving = !!this.players || !!this.trainCars()?.length || this.trainShown;
+    this.buses.load();
+    const moving = !!this.players || this.buses.live > 0 || !!this.trainCars()?.length || this.trainShown;
     if (moving && performance.now() - this.last.t > 100) { this.last.t = performance.now(); this.dynDirty = true; }
     if (this.dynDirty || this.fullDirty) this.scheduleFull();
   }
@@ -1352,6 +1365,7 @@ export class Minimap {
     const act = btn.dataset.act;
     if (act === 'close') this.closeFull();
     else if (act === 'fit') this.fit();
+    else if (act === 'buses') this.buses.toggle();
     else if (act === 'rotate') this.setRotate(!this.rotate);
     else if (act === 'me') { const p = this.readPlayer(); if (p) this.setView(p.x, p.y, Math.max(this.view.k, 2)); }
   }

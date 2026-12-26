@@ -31,9 +31,10 @@ function overlapDepth(a, o1, b, o2) {
 /** two lanes of different roads never meet outside a junction: one passes over the other */
 const bridges = (a, b) => a.front.isLane && b.front.isLane && a.front !== b.front && Math.abs(a.front.x[1] - a.front.x[0] - b.front.x[1] + b.front.x[0]) + Math.abs(a.front.y[1] - a.front.y[0] - b.front.y[1] + b.front.y[0]) > 0.5 && a.on.length === 1 && b.on.length === 1;
 
-export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1 / 30, types = TYPES, bodies, focus, verbose = false, checkEvery = 4, separate = bridges }) {
+export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1 / 30, types = TYPES, bodies, focus, verbose = false, checkEvery = 4, separate = bridges, setup, each }) {
   const sim = new Traffic({ nav, signals, types, seed, bodies, focus });
   sim.target = cars;
+  setup?.(sim);
   sim.fill(true);
   const steps = Math.round((minutes * 60) / dt);
   const r = { hits: 0, worst: 0, red: 0, maxStill: 0, nan: 0, exits: 0, dist: 0, ms: 0, worstMs: 0, samples: [], log: [] };
@@ -46,6 +47,7 @@ export function drive({ nav, signals, minutes = 60, cars = 200, seed = 1, dt = 1
   const watch = (process.env.WATCH ?? '').split(',').map(Number), from = +(process.env.FROM ?? 0);
   for (let k = 0; k < steps; k++) {
     const t0 = performance.now();
+    each?.(sim, dt, (k + 1) * dt);
     sim.step(dt, start + (k + 1) * dt);
     const t = performance.now() - t0;
     cpu += t;
