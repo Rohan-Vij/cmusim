@@ -24,6 +24,8 @@ const FETCH = (v: string, b: string, uv: string, h: string) => `
 const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.5 / (LAYERS + 1))} ), 0.0 ).r * uBncK.w`;
 const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
 
+/** walls go back to the open light between these distances from the camera (m) */
+const FAR = [140, 210];
 /** the layer (a fraction) a lookup from the ground falls on */
 const GROUND = layerAt(REACH);
 /** the arithmetic of relight(): needs bN (world normal), bV, bB; gives bOpen, bR and bAdd */
@@ -51,7 +53,7 @@ export const CM_BOUNCE_VERT_PARS = /* glsl */ `
   #ifdef CM_BOUNCE_VERTEX
   uniform highp sampler3D uBncLit;
   varying vec4 vBnc;      // what is added to the ambient light, what it is multiplied by
-  #elif CM_KIND != 0
+  #elif CM_KIND != 0 && ! defined( CM_MASONRY )
   varying float vBncBase; // height of the base map
   #endif${UNIFORMS}
 #endif
@@ -81,7 +83,7 @@ export const CM_BOUNCE_VERT = /* glsl */ `
     vBnc = vec4( bOn * ( bAdd - ( 1.0 - bOpen ) * uBncGround * bR ), 1.0 + bOn * ( bR - 1.0 ) );
     #endif
   }
-  #elif CM_KIND != 0
+  #elif CM_KIND != 0 && ! defined( CM_MASONRY )
   vBncBase = uBncK.x > 0.0 ? ${BASE('( vCmW.xz - uBncBox.xy ) * uBncBox.zw')} : 0.0;
   #endif
 #endif
@@ -94,7 +96,7 @@ export const CM_BOUNCE_PARS = /* glsl */ `
   #else
   uniform highp sampler3D uBncVis;
   uniform highp sampler3D uBncLit;
-  #if CM_KIND != 0
+  #if CM_KIND != 0 && ! defined( CM_MASONRY )
   varying float vBncBase;
   #endif${UNIFORMS}
   #endif
@@ -116,10 +118,15 @@ if ( uBncK.x > 0.0 ) {
   vec2 bUv = ( bP.xz - uBncBox.xy ) * uBncBox.zw;
   #if CM_KIND == 0
   float bH = bN.y * ${f(REACH)};
+  #elif defined( CM_MASONRY )
+  float bH = vCmGround + bN.y * ${f(REACH)}; // the terrain under the wall is the base map, near enough
   #else
   float bH = bP.y - vBncBase;
   #endif
   float bOn = uBncK.x * ${FADE('bH')};
+  #if CM_KIND == 1
+  bOn *= 1.0 - smoothstep( ${f(FAR[0])}, ${f(FAR[1])}, distance( vCmW, cameraPosition ) );
+  #endif
   if ( bOn > 0.0 ) {
     vec4 bV, bB;
     ${FETCH('bV', 'bB', 'bUv', 'bH')}

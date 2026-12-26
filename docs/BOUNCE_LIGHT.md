@@ -45,7 +45,8 @@ Where that happens depends on the surface, for speed (measured per kind on the i
 
 - **Terrain and grass**: per vertex (the terrain has one every 1 to 4 m). Two reads, and no texture unit of the fragment shader.
 - **People, vehicles, small lit things**: per vertex, three reads.
-- **Walls, roofs, paving, furniture**: per pixel, two reads, the base height comes from the vertices.
+- **Walls, roofs, paving, furniture**: per pixel, two reads, the height over the ground comes from the vertices.
+  Walls more than 210 m away don't read it.
 - **Crowns, plants, trunks, glass**: not at all. Crowns stand clear of walls and have shade of their own, and their vertices cost more
   than everything else together. Glass is nearly all reflection.
 
