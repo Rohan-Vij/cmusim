@@ -91,11 +91,17 @@ def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", l
     fn()
     me = b.finish(name)
     if name.startswith("hair_") and name != "hair_bun":
-        # the crown is round, not pointed: its pole sinks to just above the ring around it
-        pole = max(me.vertices, key=lambda v: v.co.z)
-        ring = [me.vertices[i].co.z for e in me.edges if pole.index in e.vertices for i in e.vertices if i != pole.index]
-        if ring:
-            pole.co.z = min(pole.co.z, sum(ring) / len(ring) + 0.004)
+        # the crown is round, not pointed: what rises above a dome over the ring at 6 cm sinks to it
+        cy = 0.018
+        far = [v.co for v in me.vertices if 0.055 < math.hypot(v.co.x, v.co.y - cy) < 0.085 and v.co.z > 1.74]
+        if far:
+            r0 = sum(math.hypot(c.x, c.y - cy) for c in far) / len(far)
+            z0 = sum(c.z for c in far) / len(far)
+            dome = lambda q: 0.085 * math.sqrt(max(0.0, 1 - (q / 0.112) ** 2))  # noqa: E731
+            for v in me.vertices:
+                q = math.hypot(v.co.x, v.co.y - cy)
+                if q < r0 and v.co.z > z0:
+                    v.co.z = min(v.co.z, z0 + dome(q) - dome(r0) + 0.004)
         # a little off the scalp, so no skin shows through where the triangles are long
         for v, n in [(v, v.normal.copy()) for v in me.vertices]:
             v.co += n * 0.003
@@ -386,7 +392,7 @@ def hijab():
     C, D = T("hat"), T("hat", 0.72)
     c = Vector((0, 0.014, 1.655))
     n, rows = 26, []
-    for j, (phi, g) in enumerate(((40, -0.002), (43, 0.005), (58, 0.006), (80, 0.007), (104, 0.008), (128, 0.009), (150, 0.008), (168, 0.006))):
+    for j, (phi, g) in enumerate(((38, 0.000), (41, 0.010), (58, 0.011), (80, 0.009), (104, 0.008), (128, 0.009), (150, 0.008), (168, 0.006))):
         ph = math.radians(phi)
         row = []
         for k in range(n):
@@ -565,13 +571,34 @@ def leg_part(rk, z_bot=None, colours=None, hip=1.0):
 
 
 def skirt(z_hem, rows, legs):
-    w = lambda co: ns["flare_w"](co, 1.0, z_hem)  # noqa: E731
+    def w(co):
+        # below the knee the cloth goes with the shins in part: over a seated person's knees it hangs down
+        out = ns["flare_w"](co, 1.0, z_hem)
+        t = 0.8 * smooth(0.54, 0.42, co.z)
+        for side in "LR":
+            if t > 0 and f"thigh_{side}" in out:
+                out[f"shin_{side}"] = out[f"thigh_{side}"] * t
+                out[f"thigh_{side}"] *= 1 - t
+        return out
     pl = lambda a: 1 + 0.030 * math.sin(a * 9)  # noqa: E731
     n = len(rows)
     rings = [((0, yc, z), (rx, 0, 0), (0, ry, 0), ns["DENIM"] if i > 0 else ns["DENIM_D"], w, (lambda a, k=1 - i / n: 1 + 0.045 * k * math.sin(a * 9))) for i, (z, rx, ry, yc) in enumerate(rows)]
     rings.insert(0, ((0, rows[0][3], rows[0][0] + 0.004), (rows[0][1] - 0.010, 0, 0), (0, rows[0][2] - 0.010, 0), ns["DENIM_D"], w))
     B.loft(rings, 26, cap0=False, cap1=True)
+    lining(rows[1], w)
     legs()
+
+
+def lining(row, w):
+    """a dark floor inside a skirt: nobody sees through it from the hem"""
+    z, rx, ry, yc = row
+    B.loft([((0, yc, z + 0.02), (rx * 0.95, 0, 0), (0, ry * 0.95, 0), ns["DENIM_D"], w), ((0, yc, z + 0.021), (rx * 0.5, 0, 0), (0, ry * 0.5, 0), T("bottom", 0.35), w)], 16, cap0=False, cap1=False)
+    B.loft([((0, yc, z + 0.02), (0.95 * rx, 0, 0), (0, -0.95 * ry, 0), T("bottom", 0.35), w), ((0, yc, z + 0.022), (0.02, 0, 0), (0, -0.02, 0), T("bottom", 0.35), w)], 16, cap0=False, cap1=False)
+
+
+def short_skirt():
+    student("part_skirt")()
+    lining((0.600, 0.202, 0.155, -0.001), lambda co: ns["flare_w"](co, 1.0, 0.53))
 
 
 def long_skirt():
@@ -664,11 +691,11 @@ def phone():
 
 def umbrella():
     x, z = -PALM.x - 0.004, PALM.z
-    B.tube([(x, 0.095, z), (x, 0.060, z), (x, 0.058, z), (x, -0.86, z)], [0.012, 0.012, 0.0055, 0.005], 6, [DARK, DARK, METAL, METAL], HL, ref=(1, 0, 0))
+    B.tube([(x, 0.095, z), (x, 0.060, z), (x, 0.058, z), (x, -0.98, z)], [0.012, 0.012, 0.0055, 0.005], 6, [DARK, DARK, METAL, METAL], HL, ref=(1, 0, 0))
     n, R = 24, 0.56
     for side in (0, 1):
         rows = []
-        for r, y in ((0.02, -0.850), (0.20, -0.828), (0.38, -0.762), (0.50, -0.680), (R, -0.612)):
+        for r, y in ((0.02, -0.970), (0.20, -0.948), (0.38, -0.882), (0.50, -0.800), (R, -0.732)):
             row = []
             for k in range(n):
                 a = 2 * math.pi * k / n
@@ -681,7 +708,7 @@ def umbrella():
                 k2 = (k + 1) % n
                 for q in ((a[k], a[k2], b[k2]), (a[k], b[k2], b[k])):  # (both sides split alike, or one pokes through)
                     B.face(q if side else q[::-1])
-    B.tube([(x, -0.845, z), (x, -0.900, z)], [0.007, 0.003], 5, METAL, HL, ref=(1, 0, 0))
+    B.tube([(x, -0.965, z), (x, -1.020, z)], [0.007, 0.003], 5, METAL, HL, ref=(1, 0, 0))
 
 
 PA, PBW = W(prop_a=1), W(prop_b=1)
@@ -695,14 +722,14 @@ def wheelchair():
     for sx in (1, -1):
         x = sx * 0.228
         B.tube([(x, -0.215, seat - 0.02), (x, 0.200, seat - 0.02), (x, 0.235, seat + 0.42), (x, 0.330, seat + 0.440)], [0.0115] * 4, 6, [F, F, F, RUBBER], PA, ref=(1, 0, 0))
-        B.tube([(x, -0.215, seat - 0.02), (x * 0.90, -0.360, 0.330), (x * 0.62, -0.470, 0.130), (x * 0.60, -0.560, 0.118)], [0.0110] * 4, 6, F, PA, ref=(1, 0, 0))
+        B.tube([(x, -0.215, seat - 0.02), (x * 0.96, -0.330, 0.300), (x * 0.80, -0.400, 0.060), (x * 0.78, -0.520, 0.034)], [0.0110] * 4, 6, F, PA, ref=(1, 0, 0))
         B.tube([(x, 0.02, clips.WHEEL_R), (x, 0.02, seat - 0.02)], [0.011] * 2, 6, F, PA, ref=(1, 0, 0))
         B.tube([(x, -0.215, seat - 0.02), (x, -0.255, 0.155)], [0.011] * 2, 6, F, PA, ref=(1, 0, 0))
         # caster
         B.loft([((x + dx, -0.275, 0.070), (0, 0.069 * k, 0), (0, 0, 0.069 * k), c, PA) for dx, k, c in ((-0.014, 0.8, RUBBER), (-0.012, 1, RUBBER), (0.012, 1, RUBBER), (0.014, 0.8, RUBBER))], 11)
         B.box((x, 0.0, seat + 0.095), (0.012, 0.135, 0.012), DARK, PA)
         B.tube([(x, 0.10, seat - 0.02), (x, 0.10, seat + 0.09)], [0.009] * 2, 5, F, PA, ref=(1, 0, 0))
-    B.box((0, -0.530, 0.122), (0.135, 0.062, 0.008), DARK, PA, rot=Matrix.Rotation(math.radians(-10), 3, "X"))
+    B.box((0, -0.470, 0.034), (0.180, 0.110, 0.008), DARK, PA)
     # wheels: on the free bone at the axle (its rest is the origin), turned by the runtime
     for sx in (1, -1):
         for r, t, dx, c in ((clips.WHEEL_R - 0.012, 0.0125, 0.0, RUBBER), (clips.WHEEL_R - 0.035, 0.0070, 0.026, METAL)):
@@ -771,8 +798,8 @@ def simple(level, what):
         x, z = -PALM.x, PALM.z
         nn = 8 if level == 2 else 5
         for side in (0, 1):
-            top = B.vert((x, -0.86, z), T("prop", 0.55 if side else 1), HL)
-            rows = [[B.vert((x + r * math.cos(2 * math.pi * k / nn), y, z + r * math.sin(2 * math.pi * k / nn)), T("prop", 0.55 if side else 1), HL) for k in range(nn)] for r, y in ((0.33, -0.79), (0.56, -0.612))]
+            top = B.vert((x, -0.98, z), T("prop", 0.55 if side else 1), HL)
+            rows = [[B.vert((x + r * math.cos(2 * math.pi * k / nn), y, z + r * math.sin(2 * math.pi * k / nn)), T("prop", 0.55 if side else 1), HL) for k in range(nn)] for r, y in ((0.33, -0.91), (0.56, -0.732))]
             for k in range(nn):
                 k2 = (k + 1) % nn
                 f = [top, rows[0][k], rows[0][k2]]
@@ -825,7 +852,7 @@ part("bottom_chinos", lambda: leg_part(lambda z: 0.97 if z > 0.6 else 0.94, hip=
 part("bottom_leggings", lambda: leg_part(lambda z: 0.93 if z > 0.6 else 0.84), "shiny", ratio=0.27)
 part("bottom_joggers", lambda: leg_part(lambda z: 1.03 if z > 0.17 else 0.84), "knit", ratio=0.27)
 part("bottom_shorts", student("part_shorts"), kinds=dict(skin="skin"), ratio=0.30, dens=1.0)
-part("bottom_skirt", student("part_skirt"), kinds=dict(skin="skin"), ratio=0.30)
+part("bottom_skirt", short_skirt, kinds=dict(skin="skin"), ratio=0.30)
 part("bottom_long_skirt", long_skirt, kinds=dict(skin="skin"), ratio=0.27)
 for g_ in ("round", "square", "shades"):
     part(f"glasses_{g_}", student("part_glasses", f"glasses_{g_}", g_), "metal", ratio=0.30, ao=None)

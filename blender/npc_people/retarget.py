@@ -280,7 +280,7 @@ def solve(src, size, loop, speed, seat=None, ear=False, upright=False):
     hold = clips.I3
     if upright:   # the shaft runs along -Y of the resting left hand: on average upright, leaning a little over the head
         mean = sum((fr["hand_L"][0] @ FRONT for fr in src), Vector()).normalized()
-        hold = mean.rotation_difference(Vector((-0.20, 0.03, 1)).normalized()).to_matrix()
+        hold = mean.rotation_difference(Vector((-0.09, 0.03, 1)).normalized()).to_matrix()
     poses, shifts = [], []
     if ear:       # where the phone would be, in the head's axes, against where the ear is
         for fr in src:
@@ -326,6 +326,8 @@ def solve(src, size, loop, speed, seat=None, ear=False, upright=False):
                 gx, px = fk("head")
                 goal = wrist.lerp(px + gx @ (rel * 1.02 + (ear if ear and s == "R" else Vector())), near)
                 elbow = fr[fa][1] - (fr[ua][1] + fr[ha][1]) / 2
+                if ear:   # the elbow of a long call hangs
+                    elbow = elbow.normalized() * 0.4 - UP
                 g1, g2 = limb((ua, fa, ha), goal, elbow, "chest")
             elif thighs:
                 goal = clear_thighs(wrist, turn[ha], s, thighs)
