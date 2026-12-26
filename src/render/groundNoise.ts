@@ -52,14 +52,16 @@ function addOctave(acc: Float32Array, size: number, cells: number, weight: numbe
   }
 }
 
-function build(name: 'A' | 'B' | 'C'): THREE.DataTexture {
+type Name = 'A' | 'B' | 'C';
+function* build(name: Name): Generator<void, THREE.DataTexture> {
   const { size, channels } = SPECS[name];
   const data = new Uint8Array(size * size * 4), acc = new Float32Array(size * size);
-  channels.forEach((octaves, c) => {
+  for (const [c, octaves] of channels.entries()) {
     acc.fill(0);
-    octaves.forEach(([cells, w], k) => addOctave(acc, size, cells, w, name.charCodeAt(0) * 100 + c * 10 + k));
+    for (const [k, [cells, w]] of octaves.entries()) { addOctave(acc, size, cells, w, name.charCodeAt(0) * 100 + c * 10 + k); yield; }
     for (let i = 0, o = c; i < acc.length; i++, o += 4) data[o] = acc[i] * 255 + 0.5;
-  });
+    yield;
+  }
   const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.name = `cm-ground-noise-${name}`;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -71,10 +73,28 @@ function build(name: 'A' | 'B' | 'C'): THREE.DataTexture {
   return t;
 }
 
-const cache: Partial<Record<'A' | 'B' | 'C', THREE.DataTexture>> = {};
-const lazy = (n: 'A' | 'B' | 'C') => ({ get value() { return (cache[n] ??= build(n)); } });
+const cache: Partial<Record<Name, THREE.DataTexture>> = {}, jobs: Partial<Record<Name, ReturnType<typeof build>>> = {};
+/** one step of a texture's build; true when it is there */
+function step(n: Name): boolean {
+  if (cache[n]) return true;
+  const r = (jobs[n] ??= build(n)).next();
+  if (r.done) cache[n] = r.value;
+  return !!r.done;
+}
+const lazy = (n: Name) => ({ get value() { while (!step(n)); return cache[n]!; } });
 
-/** uniforms of GLSL_GROUND_NOISE (getters: built when a full-tier ground program first uploads them) */
+/** Build the textures ahead of their first use, a few ms at a time (about 100 ms in one frame otherwise). */
+export async function prepareGroundNoise() {
+  for (const n of ['A', 'B', 'C'] as const) {
+    for (let until = performance.now() + 4; !step(n);) {
+      if (performance.now() < until) continue;
+      await new Promise((r) => setTimeout(r, 0));
+      until = performance.now() + 4;
+    }
+  }
+}
+
+/** uniforms of GLSL_GROUND_NOISE (getters: built at the latest when a full-tier ground program first uploads them) */
 export const groundNoiseUniforms = { uGNoiseA: lazy('A'), uGNoiseB: lazy('B'), uGNoiseC: lazy('C') };
 
 const per = (n: 'A' | 'B' | 'C') => (1 / SPECS[n].period).toFixed(8);

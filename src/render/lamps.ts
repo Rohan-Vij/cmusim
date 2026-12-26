@@ -8,8 +8,8 @@ import * as THREE from 'three';
  *                         (src/landscape/objects.ts)
  *   - userData.lightPoints on any Object3D: world-space points (src/render/archLighting.ts)
  *
- * The scene is walked only when asked (construction, 'cmusim:scene-changed', a change in the number
- * of top-level children, the first night frame) — never on a timer. The same walk hands every mesh
+ * The scene is walked only when asked (construction, 'cmusim:scene-changed', a top-level object with lamps
+ * that came or went, the first night frame) — never on a timer. The same walk hands every mesh
  * to `visit` (the pipeline adopts stray materials there), so there is exactly one traversal.
  *
  * nearest(): nearest-N by insertion into preallocated arrays (no per-call objects, no sort).
@@ -42,6 +42,13 @@ export class LampRegistry {
 
   dispose() {
     removeEventListener('cmusim:scene-changed', this.onChanged);
+  }
+
+  /** Does anything in these objects count as a lamp? */
+  within(objects: THREE.Object3D[]): boolean {
+    let found = false;
+    for (const top of objects) top.traverse((o) => { if (o.userData.lightPoints || o.userData.lampHeads) found = true; });
+    return found;
   }
 
   /** Walk the scene once: collect lamp positions and visit every mesh. */
