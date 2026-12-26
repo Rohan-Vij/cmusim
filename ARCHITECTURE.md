@@ -801,6 +801,7 @@ NPCs (docs/NPC.md)
   `src/npc/cars/sim.ts`: `Traffic`, following, junction grants, stops, lane changes, arrivals (pure, Node runs it).
   `src/npc/cars/pose.ts`: body poses from the axles, footprints. `src/npc/cars/places.ts`: where every vehicle is, `near` circles and `boxes`.
   `src/npc/cars/view.ts`: `TrafficView`, instanced levels, lamps, springs, shadows, contact patches and light pools.
+  `src/npc/cars/mask.ts`: boxes around rolling vehicles for the temporal resolve (`userData.maskProxy`), with last frame's matrices (`instanceMatrixWas`).
   `src/npc/cars/material.ts`: the one vehicle shader. `src/npc/cars/models.ts`: loads `public/models/npc/vehicles.bin`.
   Sizes: `src/npc/cars/vehicles.json`; models: `blender/npc_vehicles/build_vehicles.py`. Tests: `node --test src/npc/cars/tests/sim.test.mjs
   src/npc/cars/tests/passengers.test.mjs`; one run by hand: `node src/npc/cars/tests/drive.mjs --nav public/data/npc_nav.json --cars 200`.

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { env } from '../../env';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
 import { groundMaterial, LAMP, STRIDE, vehicleMaterials } from './material';
+import { basis, MaskBoxes } from './mask';
 import type { VehicleModels } from './models';
 import type { Places } from './places';
 import type { Car, Traffic, VehicleType } from './sim';
@@ -62,6 +63,9 @@ const P = { paint: pack(PAINTS), scooter: pack(SCOOTERS), box: pack(BOXES), shir
 
 const NEVER = 1e6;
 
+/** beyond this (m, 60 degree lens) a car is under 6 px: not worth a place in the mask of moving things */
+const MASK_FAR = 700;
+
 export class TrafficView {
   readonly group = new THREE.Group();
   levels: ViewLevels = { near: 45, mid: 170, shadow: 70, pools: 260 };
@@ -79,6 +83,7 @@ export class TrafficView {
   private readonly frustum = new THREE.Frustum();
   private readonly pm = new THREE.Matrix4();
   private readonly materials: THREE.Material[] = [];
+  private readonly mask: MaskBoxes;
   private nG = 0;
   private tick = 0;
   drawn = 0;
@@ -86,6 +91,8 @@ export class TrafficView {
   constructor(private readonly sim: Traffic, private readonly places: Places, types: VehicleType[], models: VehicleModels, readonly capacity: number) {
     this.scale = models.scale;
     this.group.name = 'npc-cars';
+    this.mask = new MaskBoxes(capacity + 64, places.slots);
+    this.group.userData.maskProxy = this.mask.mesh;
     const { solid, glass } = vehicleMaterials();
     this.materials.push(solid, glass);
     const add = (b: Batch, order = 0) => { b.mesh.receiveShadow = order === 0; b.mesh.renderOrder = order; this.group.add(b.mesh); return b; };
@@ -156,17 +163,7 @@ export class TrafficView {
     wheel: number, steer: number, bits: number, doors: number, s: Seen, front: number, rear: number, roll: number, pitch: number) {
     if (b.n >= b.max) return;
     const d = b.data, o = b.n++ * STRIDE;
-    // forward F, right R (made square to F), up = R x F
-    const lf = 1 / Math.sqrt(1 + gf * gf), fx = hx * lf, fy = gf * lf, fz = -hy * lf;
-    let rx = hy, ry = gr, rz = hx;
-    const k = rx * fx + ry * fy + rz * fz;
-    rx -= fx * k; ry -= fy * k; rz -= fz * k;
-    const lr = 1 / Math.sqrt(rx * rx + ry * ry + rz * rz);
-    rx *= lr; ry *= lr; rz *= lr;
-    d[o] = rx * sx; d[o + 1] = ry * sx; d[o + 2] = rz * sx; d[o + 3] = 0;
-    d[o + 4] = (ry * fz - rz * fy) * sy; d[o + 5] = (rz * fx - rx * fz) * sy; d[o + 6] = (rx * fy - ry * fx) * sy; d[o + 7] = 0;
-    d[o + 8] = -fx * sz; d[o + 9] = -fy * sz; d[o + 10] = -fz * sz; d[o + 11] = 0;
-    d[o + 12] = x; d[o + 13] = y; d[o + 14] = z; d[o + 15] = 1;
+    basis(d, o, x, y, z, hx, hy, gf, gr, sx, sy, sz);
     d[o + 16] = wheel; d[o + 17] = steer; d[o + 18] = bits; d[o + 19] = doors;
     d[o + 20] = s.paint; d[o + 21] = s.paint2; d[o + 22] = s.shirt; d[o + 23] = s.rnd;
     d[o + 24] = front; d[o + 25] = rear; d[o + 26] = roll; d[o + 27] = pitch;
@@ -192,6 +189,7 @@ export class TrafficView {
     for (const b of this.far) b.n = 0;
     for (const b of this.shade) b.n = 0;
     this.nG = 0; this.drawn = 0; this.tick++;
+    this.mask.begin();
     const night = env.night, rain = env.precipIntensity > 0.08 && env.precipitation !== 'none', planes = frustum.planes;
     // light on the road: as bright as the picture is exposed for
     const pool = 0.55 * Math.max(0, Math.min(1, (night - 0.15) * 1.6)) / Math.max(env.exposure, 0.2);
@@ -211,6 +209,7 @@ export class TrafficView {
       const h = places.z[k], gf = places.slope;
       const hx0 = fresh ? p1.hx : s.hx, hy0 = fresh ? p1.hy : s.hy;
       s.hx = p1.hx; s.hy = p1.hy;
+      if (fresh) this.mask.forget(k);
       if (!inside && away > 10000) continue;
 
       const X = p1.x, Z = -p1.y, dx = X - cx, dy = h + 1 - cy, dz = Z - cz, dist = Math.sqrt(dx * dx + dy * dy + dz * dz) * zoom;
@@ -252,6 +251,14 @@ export class TrafficView {
 
       if (inside) {
         this.drawn++;
+        if (c.v > 0.05 && dist < MASK_FAR) {
+          const L = t.joint ?? t.length, mid = back - L / 2;
+          this.mask.add(k * 2, this.tick, X + p1.hx * mid, h + gf * mid, Z - p1.hy * mid, p1.hx, p1.hy, gf, gr, t.width, t.height, L);
+          if (t.joint) {
+            const L2 = t.length - t.joint, g = L2 / 2;
+            this.mask.add(k * 2 + 1, this.tick, p2.x - p2.hx * g, h - gf * (t.joint - back + g), -(p2.y - p2.hy * g), p2.hx, p2.hy, gf, gr, t.width, t.height, L2);
+          }
+        }
         if (level < 2) {
           const B = level ? this.lod1 : this.lod0;
           this.put(B[m], X, h, Z, p1.hx, p1.hy, gf, gr, inv, inv, inv, wheel, p1.steer, bits, c.doors, s, ahead * U, behind * U, roll, s.pitch);
@@ -284,6 +291,7 @@ export class TrafficView {
     for (let i = 0; i < this.lod0.length; i++) { this.lod0[i].flush(); this.glass[i]?.flush(this.lod0[i].n); this.lod1[i].flush(); }
     for (const b of this.far) b.flush();
     for (const b of this.shade) b.flush();
+    this.mask.end();
     const G = this.ground;
     (G.mesh.geometry as unknown as THREE.InstancedBufferGeometry).instanceCount = this.nG;
     G.mesh.visible = this.nG > 0;
@@ -293,6 +301,7 @@ export class TrafficView {
   draws() { let n = 0; for (const o of this.group.children) if (o.visible) n++; return n; }
 
   dispose() {
+    this.mask.dispose();
     for (const o of this.group.children) (o as THREE.Mesh).geometry.dispose();
     for (const m of this.materials) m.dispose();
   }
