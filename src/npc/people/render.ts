@@ -173,6 +173,8 @@ export class PeopleRenderer {
   private readonly meshes: THREE.Mesh[] = [];
   private readonly caster: THREE.Mesh;
   private readonly fader: THREE.Mesh;
+  /** a capsule round everybody who is on the move, for the mask of moving things (group.userData.maskProxy, ARCHITECTURE.md C5) */
+  private readonly movers: THREE.InstancedMesh;
   /** level 0 and, cheaper, the others: no cloth detail, one shadow sample */
   private readonly material: THREE.MeshStandardMaterial;
   private readonly farMaterial: THREE.MeshStandardMaterial;
@@ -293,6 +295,17 @@ export class PeopleRenderer {
       m.visible = false;
       this.group.add(m);
     }
+    // 2 m tall, 0.5 m to each side: a stride, a swinging arm and a bag stay inside
+    const capsule = new THREE.CapsuleGeometry(0.5, 1.0, 1, 6);
+    capsule.translate(0, 0.98, 0);
+    this.movers = new THREE.InstancedMesh(capsule, new THREE.MeshBasicMaterial(), n);
+    this.movers.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.movers.name = 'npc:people:mask';
+    this.movers.frustumCulled = false;
+    this.movers.count = 0;
+    const m4 = this.movers.instanceMatrix.array;
+    for (let i = 0; i < n; i++) m4[i * 16] = m4[i * 16 + 5] = m4[i * 16 + 10] = m4[i * 16 + 15] = 1;
+    this.group.userData.maskProxy = this.movers;
     this.climate = this.readClimate();
     this.climateId = climateKey(this.climate);
     onQuality((q) => { this.q = LEVELS[q] ?? LEVELS.high; });
@@ -335,6 +348,7 @@ export class PeopleRenderer {
       w.live = false;
     }
     let top = 0;
+    this.movers.count = 0;
     for (let i = 0; i < count; i++) {
       let r = this.slotOf[i];
       if (r < 0) r = this.arrive(i);
@@ -360,11 +374,12 @@ export class PeopleRenderer {
       this.place(r, i);
       if (dist < 9) this.notice(r, x, y, z, s.heading[i], dt, s.gaze ? -s.gaze[i] : undefined); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, w.idle);
       w.idle = 0;
-      this.level(r, dist, Math.sqrt(dx * dx + dy * dy + dz * dz));
+      this.level(r, dist, real);
     }
     this.rootTop = top;
     if (!top) { for (const m of this.meshes) m.visible = false; this.caster.visible = this.fader.visible = false; return; }
     this.rootTex.needsUpdate = true;
+    this.movers.instanceMatrix.needsUpdate = true;
     for (let k = 0; k < 4; k++) this.meshes[k].visible = this.levels[k].top > 0;
     this.caster.visible = this.shade.top > 0;
     this.fader.visible = this.fades.top > 0;
@@ -391,6 +406,10 @@ export class PeopleRenderer {
     this.root[o + 1] = s.y[i] + up;
     this.root[o + 2] = s.z[i] - Math.cos(h) * ahead;
     this.root[o + 3] = h;
+    if (s.speed[i] > 0.12 && w.level < GONE) {
+      const m = this.movers, k = m.count++ * 16 + 12, a = m.instanceMatrix.array;
+      a[k] = this.root[o]; a[k + 1] = this.root[o + 1]; a[k + 2] = this.root[o + 2];
+    }
   }
 
   private renderPose(rows: number) {
@@ -829,6 +848,9 @@ export class PeopleRenderer {
     this.material.dispose();
     this.farMaterial.dispose();
     this.fadeMaterial.dispose();
+    this.movers.geometry.dispose();
+    (this.movers.material as THREE.Material).dispose();
+    this.movers.dispose();
     this.depth.dispose();
   }
 }
