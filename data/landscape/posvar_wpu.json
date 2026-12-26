@@ -3334,6 +3334,7 @@
   "edit": [],
   "add": []
  },
+ "bus_lanes": [{"id": "fifth_bus_lane", "note": "red bus lane by the north kerb, Aug 2026 (PRT, OTMA); widths and the length of the striped turn zones are estimates", "along": [[-787.72, -64.53], [-856.78, -127.38], [-864.73, -134.88], [-899.66, -169.32], [-943.98, -209.26]], "offset": 5.4, "width": 3.1, "spans": [{"from": [-801, -76.5], "to": [-855, -125.7], "turn": 18}, {"from": [-874, -144], "to": [-912, -180.0]}]}],
  "streets": {
   "roads": [
    {

@@ -7605,6 +7605,7 @@
    }
   ]
  },
+ "bus_lanes": [{"id": "fifth_bus_lane", "note": "red bus lane by the north kerb, Aug 2026 (PRT, OTMA); widths and the length of the striped turn zones are estimates", "along": [[-542.8, 166.2], [-586.78, 125.12], [-649.55, 65.12], [-777.55, -54.96]], "offset": 5.4, "width": 3.1, "spans": [{"from": [-558, 152], "to": [-580, 131], "turn": 14}, {"from": [-594, 118], "to": [-641, 73.5], "turn": 18}, {"from": [-659, 57], "to": [-706, 12], "turn": 18}, {"from": [-726, -6], "to": [-776, -53.5], "turn": 18}]}],
  "streets": {
   "roads": [
    {

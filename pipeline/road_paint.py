@@ -20,6 +20,8 @@ import shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import substring, unary_union
 
+import bus_lanes
+
 BAR_W, BAR_GAP = 0.45, 1.5      # stop bar width, and its centre's distance from the crosswalk's edge (m)
 NEAR = 24.0                     # a crosswalk / signal / stop sign this close to a junction node belongs to it (m)
 STUB = 30.0                     # how far along an arm a joining street's carriageway cuts the lines (m)
@@ -117,7 +119,7 @@ def spec_lines(landscape_dir):
     out = []
     for path in sorted(landscape_dir.glob("*.json")):
         try:
-            spec = json.loads(path.read_text(encoding="utf-8"))
+            spec = bus_lanes.expand(json.loads(path.read_text(encoding="utf-8")))
         except ValueError:
             continue
         for m in spec.get("markings", []):

@@ -106,6 +106,7 @@ Every field marked ? is optional; old specs stay valid.
                  {"style"?: "wrap" (trunk spiral + limbs + branch tips, default) | "canopy" (draped over the crown),
                   "colour"?: "#rrggbb" (default warm white "#ffd9a0"), "density"?: 0.3..3 (bulb spacing multiplier)}
                  or null to take lights off a tree another spec lit
+  "bus_lanes": [...]     # red bus lanes with their lettering, line and turn zones: see pipeline/bus_lanes.py
   "streets":  {"roads": [...], "suppress": [...], "split": [...]}   # corrections to the automatic OSM streetscape;
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
@@ -133,6 +134,7 @@ from pathlib import Path
 import shapely
 from shapely.geometry import LineString, Point, Polygon
 
+import bus_lanes
 from config import AOI_TAG, OUT, ROOT, TREES_RAW, aoi_rect, in_aoi
 
 LANDSCAPE_DIR = ROOT / "data" / "landscape"
@@ -1028,6 +1030,7 @@ def main(only=None, out_dir=None, raw_dir=None):
     for path in specs:
         spec = json.loads(path.read_text(encoding="utf-8"))
         spec.setdefault("area", path.stem)
+        spec = bus_lanes.expand(spec)
         rep = Report(spec["area"])
         part = validate(spec, buildings, rep, roads)
         trees, nrem = apply_tree_edits(trees, spec, rep)
@@ -1042,6 +1045,12 @@ def main(only=None, out_dir=None, raw_dir=None):
             print(f"  ERROR: {e}")
         failed |= bool(rep.errors)
     if only is None:
+        try:
+            generated = json.loads((out_dir / "streets.json").read_text())["crosswalks"]
+        except FileNotFoundError:
+            generated = []
+        merged["markings"], n = bus_lanes.off_crosswalks(merged["markings"], generated + merged["crosswalks"])
+        print(f"[crosswalks] {n} hand-placed lines cut where they ran through a crosswalk")
         n = lift_kerb_pads(merged["surfaces"], out_dir)
         print(f"[kerb_ramps] {n} tactile pads lifted over spec paving")
     if only in (None, "campus_paths"):
