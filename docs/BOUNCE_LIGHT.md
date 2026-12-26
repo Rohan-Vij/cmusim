@@ -33,7 +33,8 @@ Rays that end within 1.5–3 m on a building count a fifth, because the screen-s
 ## At run time
 
 `src/render/bounce.ts` loads the file after the first frames, uploads a slice per frame and fades the effect in over 2.5 s. When
-the sun has moved 1.2 degrees (about 5 minutes) the sun's part is blended again, 1500 probes a frame. Weather needs no
+the sun has moved 1.2 degrees (about 5 minutes) the sun's part is blended again, 600 probes
+or 32 rows of upload a frame, over about 500 frames. Weather needs no
 texture work: `bounceLight()` turns `env` into three colours. `CM_BOUNCE` (`src/render/bounceChunk.ts`) then:
 
 1. looks the grid up 1.25 m in front of the surface, so a wall never reads the probes behind it;
@@ -44,9 +45,11 @@ texture work: `bounceLight()` turns `env` into three colours. `CM_BOUNCE` (`src/
 Where that happens depends on the surface, for speed (measured per kind on the integrated GPU):
 
 - **Terrain and grass**: per vertex (the terrain has one every 1 to 4 m). Two reads, and no texture unit of the fragment shader.
+  Fades out from 150 to 230 m (medium: 110 to 170 m); tufts that don't stand read nothing.
 - **People, vehicles, small lit things**: per vertex, three reads.
 - **Walls, roofs, paving, furniture**: per pixel, two reads, the height over the ground comes from the vertices.
-  Walls more than 210 m away don't read it.
+  Walls and people fade back to the open light from 80 to 120 m (medium: 45 to 70 m) and read nothing beyond. A wall that sees
+  within 2 % of its open share of the sky also keeps the open light and skips the second read; the grid is in full from 12 % on.
 - **Crowns, plants, trunks, glass**: not at all. Crowns stand clear of walls and have shade of their own, and their vertices cost more
   than everything else together. Glass is nearly all reflection.
 
