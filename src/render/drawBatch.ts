@@ -32,6 +32,7 @@ const base = THREE.Object3D.prototype;
 export function batchKey(o: THREE.Object3D): string | null {
   const m = o as BatchMesh;
   const twin = (o as THREE.InstancedMesh).isInstancedMesh && !Array.isArray(m.material) && !o.userData.noBatch ? batchTwins.get(m.material) : undefined;
+  if (twin && (m.geometry.drawRange.start || m.geometry.drawRange.count !== Infinity)) return null; // (a changing part of it)
   if (twin) return ['baked', twin.uuid, m.receiveShadow ? 1 : 0, m.layers.mask, m.renderOrder].join('|');
   if (o.userData.collider === 'proxy' || o.parent?.name.startsWith('warm:')) return null; // never drawn
   if (!m.isMesh || (o as THREE.InstancedMesh).isInstancedMesh || (o as THREE.SkinnedMesh).isSkinnedMesh || (o as THREE.BatchedMesh).isBatchedMesh) return null;
@@ -71,12 +72,16 @@ export class DrawBatch {
   /** members gave up CPU copies of their vertices (terrain normals): only the batch can still draw them */
   sole = false;
   private built = false;
+  private indexBytes: 2 | 4 = 4;
 
-  constructor(readonly members: BatchMesh[]) {
+  readonly members: BatchMesh[];
+
+  constructor(members: BatchMesh[]) {
+    this.members = members;
     const twin = (members[0] as unknown as THREE.InstancedMesh).isInstancedMesh ? batchTwins.get(members[0].material) : undefined;
     this.material = twin ?? members[0].material;
     if (twin) {
-      for (const m of members as unknown as THREE.InstancedMesh[]) this.range(welded(m.geometry).index.length * m.count);
+      for (const m of members as unknown as THREE.InstancedMesh[]) this.range((m.geometry.index ?? m.geometry.attributes.position).count * m.count);
     } else for (const m of members) {
       const g = m.geometry, total = g.index ? g.index.count : g.attributes.position.count, s = Math.min(g.drawRange.start, total);
       this.range(Math.min(g.drawRange.count, total - s));
@@ -177,7 +182,7 @@ export class DrawBatch {
         for (let j = 0; j < this.count[i]; j++) idx[k++] = src[s + j] + v0;
         v0 += win[i][1];
       });
-      bytes += this.putIndex(idx);
+      bytes += this.putIndex(idx, verts);
     }
     return bytes;
   }
@@ -207,8 +212,9 @@ export class DrawBatch {
     return data.byteLength;
   }
 
-  private putIndex(idx: Uint32Array): number {
-    const a = new THREE.BufferAttribute(idx, 1);
+  private putIndex(wide: Uint32Array, verts: number): number {
+    const idx = verts < 65536 ? Uint16Array.from(wide) : wide, a = new THREE.BufferAttribute(idx, 1);
+    this.indexBytes = idx.BYTES_PER_ELEMENT as 2 | 4;
     a.onUpload(() => { (a as unknown as { array: null }).array = null; });
     this.geometry.setIndex(a);
     return idx.byteLength;
@@ -247,7 +253,7 @@ export class DrawBatch {
         v += n;
       }
     }
-    return this.put('position', pos, 3, false) + this.put('normal', nrm, 3, false) + this.put('color', col, 3, false) + this.putIndex(idx);
+    return this.put('position', pos, 3, false) + this.put('normal', nrm, 3, false) + this.put('color', col, 3, false) + this.putIndex(idx, verts);
   }
 
   /** The mesh the renderer compiles for (it stays in a hidden group: three compiles hidden objects too). */
@@ -307,7 +313,7 @@ export class DrawBatch {
     }
     v.n = n;
     v.mesh.geometry.setDrawRange(v.starts[0], v.counts[0]);
-    if (this.geometry.index) for (let k = 1; k < n; k++) v.starts[k] *= 4; // rest() wants byte offsets
+    if (this.geometry.index) for (let k = 1; k < n; k++) v.starts[k] *= this.indexBytes; // rest() wants byte offsets
     return v.mesh;
   }
 
@@ -316,12 +322,12 @@ export class DrawBatch {
     if (n < 1) return;
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const ext = renderer.extensions.get('WEBGL_multi_draw') as WEBGL_multi_draw | null;
-    const { starts, counts } = v, indexed = !!this.geometry.index;
+    const { starts, counts } = v, indexed = !!this.geometry.index, type = this.indexBytes === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;
     let sum = 0;
     for (let k = 1; k <= n; k++) sum += counts[k];
-    if (ext && indexed) ext.multiDrawElementsWEBGL(gl.TRIANGLES, counts, 1, gl.UNSIGNED_INT, starts, 1, n);
+    if (ext && indexed) ext.multiDrawElementsWEBGL(gl.TRIANGLES, counts, 1, type, starts, 1, n);
     else if (ext) ext.multiDrawArraysWEBGL(gl.TRIANGLES, starts, 1, counts, 1, n);
-    else for (let k = 1; k <= n; k++) if (indexed) gl.drawElements(gl.TRIANGLES, counts[k], gl.UNSIGNED_INT, starts[k]); else gl.drawArrays(gl.TRIANGLES, starts[k], counts[k]);
+    else for (let k = 1; k <= n; k++) if (indexed) gl.drawElements(gl.TRIANGLES, counts[k], type, starts[k]); else gl.drawArrays(gl.TRIANGLES, starts[k], counts[k]);
     renderer.info.render.triangles += sum / 3;
   }
 }
@@ -345,28 +351,44 @@ function welded(g: THREE.BufferGeometry): Welded {
   return w;
 }
 
-interface Welded { pos: number[]; nrm: number[]; col: number[]; index: number[] }
+interface Welded { pos: Float32Array; nrm: Float32Array; col: Float32Array; index: Uint32Array }
 /** a small geometry as an index over its distinct (position, normal, colour) vertices */
 function weld(g: THREE.BufferGeometry): Welded {
-  const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = g.getAttribute('color');
-  const out: Welded = { pos: [], nrm: [], col: [], index: [] }, seen = new Map<string, number>(), at = new Int32Array(p.count);
-  for (let i = 0; i < p.count; i++) {
-    const v = [p.getX(i), p.getY(i), p.getZ(i), n ? n.getX(i) : 0, n ? n.getY(i) : 1, n ? n.getZ(i) : 0, c ? c.getX(i) : 1, c ? c.getY(i) : 1, c ? c.getZ(i) : 1];
-    const key = v.map((x) => Math.round(x * 1e4)).join();
-    let k = seen.get(key);
-    if (k === undefined) {
-      seen.set(key, (k = seen.size));
-      out.pos.push(v[0], v[1], v[2]); out.nrm.push(v[3], v[4], v[5]); out.col.push(v[6], v[7], v[8]);
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = g.getAttribute('color'), total = p.count;
+  // nine numbers per vertex, compared at 1/10000, found through a hash table (first index + 1 per slot)
+  const val = new Float32Array(total * 9), q = new Int32Array(total * 9), at = new Uint32Array(total), from = new Uint32Array(total);
+  let bits = 4;
+  while (1 << bits < total * 2) bits++;
+  const table = new Uint32Array(1 << bits), mask = (1 << bits) - 1;
+  let size = 0;
+  for (let i = 0; i < total; i++) {
+    const o = i * 9;
+    val[o] = p.getX(i); val[o + 1] = p.getY(i); val[o + 2] = p.getZ(i);
+    val[o + 3] = n ? n.getX(i) : 0; val[o + 4] = n ? n.getY(i) : 1; val[o + 5] = n ? n.getZ(i) : 0;
+    val[o + 6] = c ? c.getX(i) : 1; val[o + 7] = c ? c.getY(i) : 1; val[o + 8] = c ? c.getZ(i) : 1;
+    let h = 0;
+    for (let k = 0; k < 9; k++) h = Math.imul(h ^ (q[o + k] = Math.round(val[o + k] * 1e4)), 0x9e3779b1) ^ (h >>> 15);
+    let slot = (h ^ (h >>> 13)) & mask;
+    for (;; slot = (slot + 1) & mask) {
+      const w = table[slot];
+      if (!w) { table[slot] = size + 1; from[size] = i; at[i] = size++; break; }
+      const b = from[w - 1] * 9;
+      let same = true;
+      for (let k = 0; same && k < 9; k++) same = q[b + k] === q[o + k];
+      if (same) { at[i] = w - 1; break; }
     }
-    at[i] = k;
   }
-  if (g.index) for (let i = 0; i < g.index.count; i++) out.index.push(at[g.index.getX(i)]);
-  else for (let i = 0; i < p.count; i++) out.index.push(at[i]);
+  const out: Welded = { pos: new Float32Array(size * 3), nrm: new Float32Array(size * 3), col: new Float32Array(size * 3), index: new Uint32Array(g.index ? g.index.count : total) };
+  for (let i = 0; i < size; i++) for (let k = 0; k < 3; k++) {
+    const o = from[i] * 9 + k;
+    out.pos[i * 3 + k] = val[o]; out.nrm[i * 3 + k] = val[o + 3]; out.col[i * 3 + k] = val[o + 6];
+  }
+  for (let i = 0; i < out.index.length; i++) out.index[i] = at[g.index ? g.index.getX(i) : i];
   return out;
 }
 
 /** groups with more vertex data than this are split by place (metres) and LOD level */
-const SPLIT_BYTES = 6 * 2 ** 20, REGION = 384;
+const SPLIT_BYTES = 6 * 2 ** 20, REGION = 256;
 
 const _c = new THREE.Vector3();
 function regionOf(o: BatchMesh): string {
@@ -381,7 +403,7 @@ function regionOf(o: BatchMesh): string {
 }
 const weight = (o: BatchMesh) => {
   const i = o as unknown as THREE.InstancedMesh, g = o.geometry;
-  return i.isInstancedMesh ? (welded(g).pos.length / 3) * i.count * 32 : Math.min(g.drawRange.count, g.attributes.position.count) * 36;
+  return i.isInstancedMesh ? g.attributes.position.count * i.count * 14 : Math.min(g.drawRange.count, g.attributes.position.count) * 36;
 };
 
 /** Group meshes by key; groups under `min` members stay single draws. */
