@@ -23,6 +23,10 @@ export const TERRAIN_LOD: Record<string, [number, number]> = {
   ultra: [280, 640],
 };
 
+/** drawn after every other opaque object (the default order, 0) and before the sky dome (1e6): three sorts opaque
+ *  objects by material before depth, so without this the ground is shaded behind buildings, trees and walls */
+const TERRAIN_ORDER = 100;
+
 const _camPos = new THREE.Vector3();
 
 /** THREE.LOD measured to the tile's world bounds (0 inside them), like the landscape's ChunkLOD / TileLOD. */
@@ -220,6 +224,7 @@ export class Terrain {
           const mesh = new THREE.Mesh(geo, material);
           mesh.name = level ? `terrain-tile-${tx}-${ty}:lod${level}` : `terrain-tile-${tx}-${ty}`;
           mesh.receiveShadow = true;
+          mesh.renderOrder = TERRAIN_ORDER;
           mesh.frustumCulled = true;
           mesh.matrixAutoUpdate = false;
           mesh.updateMatrix();

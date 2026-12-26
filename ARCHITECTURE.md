@@ -406,6 +406,11 @@ Rendering
 - `src/render/compileGate.ts`: `CompileGate`, leaves a draw out (or draws a stand-in) while its program still compiles.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
+  Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit
+  LOD or gradient (`textureLod` / `textureGrad`), or the D3D compiler flattens the branch.
+- `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
+  ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
+  (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, cascade tiles kept across frames (padded, texel-snapped fit, per-cascade
@@ -414,6 +419,10 @@ Rendering
 - `src/render/sceneCull.ts`: `SceneCull` (`pipeline.cull`, `?cull=0` turns it off), flat pre-culled scene walks over the
   frozen roots. `src/render/drawBatch.ts`: `DrawBatch`, static meshes that share a material drawn as one multi-draw
   (see "Rendering services").
+- `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
+  R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
+  SMAA / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
 - `src/render/cinema.ts`: the video-only `cinema` tier's look, its own chunk, imported only when the pipeline is asked
@@ -443,8 +452,8 @@ Rendering
   dithered out in the shader, worn paint (`opacity`) as discarded flecks. No shadows cast.
 
 Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`)
-- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium), and at
-  'aerial' (high) above 80 m, the dome samples a 2048 × 512 cloud panorama the same march refreshes a band of
+- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium, high)
+  the dome samples a cloud panorama (2048 × 512, high 3072 × 768; `SKY_TIERS`) the same march refreshes a band of
   rows per frame (two panoramas, cross-faded and shifted by wind drift); sun, moon, stars, haze and lightning stay
   per pixel. `cloudStats()`, `rebakeClouds()` (called on instant weather switches). `src/atmosphere/scatter.ts`: single scattering.
 - `src/atmosphere/cinemaClouds.ts`: the cinema tier's dome patch (in the cinema chunk): volumetric clouds (the 2D noise
@@ -941,10 +950,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 
 ## Rendering services
 
-- **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
+- **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `lean`, `shadowMap`,
   `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
   `shading` (the compiled `#define CM_DETAIL` tier: 0 low, lean texture noise, no bumps, cheap IBL; 1 medium; 2 high /
-  ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium, `'aerial'` high,
+  ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium / high,
   `'live'` ultra, `'cinema'`; see `src/atmosphere/sky.ts`), `samples` (cinema sub-frames). `CINEMA` is the cinema tier's
   settings (ultra with 4096² cascades, 32 AO samples, a 512² IBL).
   `RenderPipeline.setQuality(q)` and `override({...})` change them. Content modules keep their own tables

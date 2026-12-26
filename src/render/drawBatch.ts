@@ -159,7 +159,7 @@ export class DrawBatch {
             out[k + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
           }
         } else if (name === 'normal' && !(e[0] === 1 && e[5] === 1 && e[10] === 1)) {
-          const q = nm.getNormalMatrix(m.matrixWorld).elements, one = a0.normalized ? 127 : 1;
+          const q = nm.getNormalMatrix(m.matrixWorld).elements, one = a0.normalized ? (a0.array.BYTES_PER_ELEMENT === 2 ? 32767 : 127) : 1;
           for (let k = o, end = o + n * w; k < end; k += w) {
             const x = out[k], y = out[k + 1], z = out[k + 2];
             const X = q[0] * x + q[3] * y + q[6] * z, Y = q[1] * x + q[4] * y + q[7] * z, Z = q[2] * x + q[5] * y + q[8] * z;

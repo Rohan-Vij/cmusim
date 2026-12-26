@@ -99,3 +99,14 @@ test('ranges are drawn only once the buffers are merged', () => {
   renderer.renderBufferDirect(null, null, null, mat, walk(false), null);
   assert.equal(multi, 2); // (the first range is three's own draw)
 });
+
+test('16-bit normals of four components (terrain), rotated', () => {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true });
+  const list = Array.from({ length: 4 }, (_, i) => {
+    const g = coloured(new THREE.CylinderGeometry(1, 2, 2, 9)), n = g.getAttribute('normal'), a = new Int16Array(n.count * 4);
+    for (let v = 0; v < n.count; v++) for (let c = 0; c < 3; c++) a[v * 4 + c] = Math.round(n.getComponent(v, c) * 32767);
+    return place(new THREE.Mesh(g.setAttribute('normal', new THREE.BufferAttribute(a, 4, true)), mat), i);
+  });
+  const [b] = buildBatches(list);
+  same(drawn(b, [0, 1, 3]), [0, 1, 3].flatMap((i) => corners(b.members[i])));
+});

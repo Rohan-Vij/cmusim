@@ -21,7 +21,11 @@ export interface GroundJob {
   trees: Float64Array;
 }
 export interface GroundRasters {
-  /** RGBA per texel: slot, angle, edge distance (0..255 = 0..EDGE_R texels), slot across the edge */
+  /**
+   * RGBA per texel: slot, angle, edge distance (0..255 = 0..EDGE_R texels), slot across the edge. 255 also promises
+   * that no neighbouring texel is within EDGE_R of an edge (254 = this one isn't, a neighbour is), so the shader can
+   * skip its four edge taps there.
+   */
   ids: Uint8Array<ArrayBuffer>;
   colour: Uint8Array<ArrayBuffer>;
   canopy: Uint8Array<ArrayBuffer>;
@@ -106,7 +110,7 @@ function fill(ids: Uint8Array, ids32: Uint32Array | null, b: GroundBounds, f: Ra
 function edges(ids: Uint8Array, b: GroundBounds, f: RasterFeature) {
   const { x0, y0, w, d } = b;
   const sx = RES / w, sy = RES / d;
-  const R = EDGE_R, top = RES - 1, fs = f.slot;
+  const R = EDGE_R, RN = R + 1.5, top = RES - 1, fs = f.slot;
   const slotAt = (px: number, py: number) => {
     const i = px < 0 ? 0 : px >= RES ? top : px | 0;
     const j = py < 0 ? 0 : py >= RES ? top : py | 0;
@@ -122,19 +126,19 @@ function edges(ids: Uint8Array, b: GroundBounds, f: RasterFeature) {
       if (L2 < 1e-10) continue;
       const L = Math.sqrt(L2), nx = -dy / L, ny = dx / L;
       const ylo = Math.min(ay, ay + dy), yhi = Math.max(ay, ay + dy);
-      const j0 = Math.max(0, Math.floor(ylo - R - 0.5)), j1 = Math.min(top, Math.ceil(yhi + R - 0.5));
+      const j0 = Math.max(0, Math.floor(ylo - RN - 0.5)), j1 = Math.min(top, Math.ceil(yhi + RN - 0.5));
       for (let j = j0; j <= j1; j++) {
         const yc = j + 0.5;
-        // x extent of the segment within R rows of this one
+        // x extent of the segment within RN rows of this one
         let xa: number, xb: number;
         if (Math.abs(dy) < 1e-9) { xa = Math.min(ax, ax + dx); xb = Math.max(ax, ax + dx); } else {
-          let t0 = (yc - R - ay) / dy, t1 = (yc + R - ay) / dy;
+          let t0 = (yc - RN - ay) / dy, t1 = (yc + RN - ay) / dy;
           if (t0 > t1) { const q = t0; t0 = t1; t1 = q; }
           t0 = t0 < 0 ? 0 : t0 > 1 ? 1 : t0; t1 = t1 < 0 ? 0 : t1 > 1 ? 1 : t1;
           const xp = ax + dx * t0, xq = ax + dx * t1;
           xa = Math.min(xp, xq); xb = Math.max(xp, xq);
         }
-        const i0 = Math.max(0, Math.floor(xa - R - 0.5)), i1 = Math.min(top, Math.ceil(xb + R - 0.5));
+        const i0 = Math.max(0, Math.floor(xa - RN - 0.5)), i1 = Math.min(top, Math.ceil(xb + RN - 0.5));
         const row = j * RES;
         for (let i = i0; i <= i1; i++) {
           const xc = i + 0.5;
@@ -144,8 +148,10 @@ function edges(ids: Uint8Array, b: GroundBounds, f: RasterFeature) {
           const qx = ax + dx * t, qy = ay + dy * t;
           const ux = xc - qx, uy = yc - qy;
           const u = Math.sqrt(ux * ux + uy * uy);
-          if (u >= R) continue;
+          if (u >= RN) continue;
           const o = (row + i) * 4;
+          if (ids[o + 2] === 255) ids[o + 2] = 254; // near an edge, if only a neighbour's
+          if (u >= R) continue;
           const q = Math.round((u / R) * 255);
           if (q >= ids[o + 2]) continue;
           // the classes on both sides of the edge (past a segment end: along the texel's direction)

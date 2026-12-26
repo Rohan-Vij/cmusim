@@ -12,17 +12,20 @@
  *   after <lights_fragment_maps>   → split IBL scaling (diffuse vs specular)
  *
  * Detail tiers: `CM_DETAIL` (the preset's `shading`: 0 low, 1 medium, 2 high/ultra; set by materials.ts
- * setShadingDetail) compiles noise taps and the derivative bump in or out. CM_DETAIL 2 is the full shading
- * and its code is unchanged. Below it, value noise is a tap of the shared noise texture (cmTexN*),
+ * setShadingDetail) compiles noise taps and the derivative bump in or out. At every tier value noise is a tap of a
+ * baked texture (cmTexN*; the full-tier ground has its own, groundNoise.ts) except in rare branches (snow, puddles),
  * facades shade the wall or the roof behind a branch (CM_FACADE), and at 0 rough surfaces take
  * their specular IBL from the irradiance tap (CM_ENV_MAPS).
- * Weather terms (wet, puddles, snow) are uniform branches, never defines, so weather never recompiles.
+ * Weather terms (wet, puddles, snow) are uniform branches, never defines, so weather never recompiles; so are the
+ * pooled street-lamp lights (gatedLampLights): by day they cost one comparison.
  */
 
 export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4, glass: 5, emissive: 6 } as const;
 
 /** lattice cells per period of the shared 2D noise texture (materials.ts noiseTexture()) */
 export const CM_NOISE_CELLS = 32;
+/** its texels per lattice cell (materials.ts NOISE_SIZE / CM_NOISE_CELLS) */
+const NOISE_TPC = '8.0';
 
 export const CM_VERT_PARS = /* glsl */ `
 varying vec3 vCmW;
@@ -160,7 +163,7 @@ export const CM_FRAG_PARS = /* glsl */ `
 #if CM_DETAIL >= 2 || ( CM_DETAIL == 1 && CM_KIND != 0 && CM_KIND != 3 )
   #define CM_BUMP
 #endif
-#if CM_DETAIL < 2
+#if CM_DETAIL < 2 || !defined( CM_GROUND_NOISE )
   uniform sampler2D uCmNoise;
   #define cmTexN( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).r
   #define cmTexN2( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).g
@@ -232,16 +235,17 @@ vec3 cmBump( vec3 pos, vec3 n, float h ) {
   float det = dot( sx, r1 );
   vec2 dh = vec2( dFdx( h ), dFdy( h ) );
   vec3 grad = sign( det ) * ( dh.x * r1 + dh.y * r2 );
-  return normalize( abs( det ) * n - grad );
+  // degenerate screen derivatives (det = 0: a quad along an edge, a sliver triangle) would normalize a zero vector:
+  // NaN, which bloom then smears over the frame. Keep the vertex normal there (NaN / Inf fail both comparisons too).
+  vec3 b = abs( det ) * n - grad;
+  float l2 = dot( b, b );
+  return l2 > 1e-20 && l2 < 1e20 ? b * inversesqrt( l2 ) : n;
 }
 #if CM_KIND == 1 && ( defined( CM_HERO_RM ) || defined( CM_PROC_FACADE ) )
   #define CM_MASONRY
   varying float vCmGround;
-  #if CM_DETAIL >= 2
-    #define cmWN( x ) cmNoise( x )
-  #else
-    #define cmWN( x ) texture( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)} ).r
-  #endif
+  // noise at x for a pixel of w cells (explicit LOD: these taps sit in branches)
+  #define cmWN( x, w ) textureLod( uCmNoise, ( x ) * ${(1 / CM_NOISE_CELLS).toFixed(8)}, log2( max( ( w ) * ${NOISE_TPC}, 1e-3 ) ) ).r
 // Running-bond brickwork on a wall: q = wall-plane metres (x along the wall, y up; world or facade space, so it
 // stays put as the camera moves), k = metres per pixel along x / y. 200 x 65 mm bricks with 10 mm joints: a tone
 // per brick (firing shade, the odd dark header), recessed mortar a little darker than the brick with the bed
@@ -274,13 +278,14 @@ vec3 cmBrickwork( vec3 base, vec2 q, vec2 k, inout float bumpH ) {
 // q / k as above, wall = 1 on vertical faces. A gentle large-scale colour drift, grime splashed up the first
 // 0.5-1 m, soft streaks where water runs off the coping / cornice, and a little shade right under the top.
 vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall ) {
-  float n1 = cmWN( vec2( q.x * 0.11, q.y * 0.17 ) + 3.1 );
+  float km = max( k.x, k.y );
+  float n1 = cmWN( vec2( q.x * 0.11, q.y * 0.17 ) + 3.1, km * 0.14 );
   c *= ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) );
-  float n2 = cmWN( vec2( q.x * 0.8, 7.7 ) );
+  float n2 = cmWN( vec2( q.x * 0.8, 7.7 ), k.x * 0.8 );
   float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
   c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall );
 #if CM_DETAIL >= 1
-  float s = smoothstep( 0.5, 0.85, cmWN( vec2( q.x * 2.3, q.y * 0.06 + 1.9 ) ) );
+  float s = smoothstep( 0.5, 0.85, cmWN( vec2( q.x * 2.3, q.y * 0.06 + q.x * 0.05 + 1.9 ), k.x * 2.3 ) ); // the slant keeps the texture's period from repeating the streaks
   s = mix( s, 0.3, smoothstep( 0.05, 0.2, k.x * 2.3 ) ); // sub-pixel streaks fade to their mean
 #else
   float s = 0.3;
@@ -319,10 +324,14 @@ export const CM_GROUND = /* glsl */ `
   float nearF = 1.0 - smoothstep( 6.0, 22.0, cmDist );
   float midF = 1.0 - smoothstep( 25.0, 140.0, cmDist );
 #if CM_DETAIL >= 2
-  float n1 = cmNoise( p * 0.045 ) * 0.6 + cmNoise( p * 0.11 ) * 0.4;
-  float n2 = cmNoise( p * 0.7 );
-  float n3 = cmNoise( p * 3.3 );
-  float n4 = cmHash12( floor( p * 28.0 ) );
+  #ifdef CM_GROUND_NOISE
+  // the terrain: baked noise already read for this pixel (groundNoise.ts, set in groundcover.ts's map block)
+  float n1 = gA.a, n2 = gB.g, n3 = gC.r;
+  #else
+  // paint and lettering on the ground
+  float n1 = cmTexN2( p * 0.045 ), n2 = cmTexN( p * 0.7 ), n3 = cmTexNb( p * 3.3 );
+  #endif
+  float n4 = nearF > 0.0 ? cmHash12( floor( p * 28.0 ) ) : 0.5;
   // grass: large mowing/dry patches, clumps, blades
   vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
   g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
@@ -377,20 +386,14 @@ export const CM_GROUND = /* glsl */ `
 
 /**
  * Procedural building facade (brick/stone, windows with frames & mullions, lit windows, parapet, roof).
- * Lean tiers (CM_DETAIL < 2): a pixel shades the wall or the roof, not both (CM_IF; every screen derivative
- * is taken before), noise is a filtered texture tap, the skyline needs no atan, and at low the rooftop units
- * cast no sun shadow. At CM_DETAIL 2 the blocks run unconditionally: the same shading as before.
+ * A pixel shades the wall or the roof, not both (CM_IF; every screen derivative is taken before) and noise is a
+ * filtered texture tap. Below CM_DETAIL 2 the skyline needs no atan, and at low the rooftop units cast no sun shadow.
  */
 export const CM_FACADE = /* glsl */ `
 #ifdef CM_PROC_FACADE
 {
-#if CM_DETAIL >= 2
-  #define CM_IF( c )
-  #define cmFN( x, dx, dy ) cmNoise( x )
-#else
   #define CM_IF( c ) if ( c )
   #define cmFN( x, dx, dy ) cmTexNG( x, dx, dy )
-#endif
   float bA = cmHash11( vCmBid * 0.6180 + 0.13 );
   float bB = cmHash11( vCmBid * 1.3247 + 0.71 );
   float bC = cmHash11( vCmBid * 2.1170 + 0.37 );
@@ -521,7 +524,7 @@ export const CM_FACADE = /* glsl */ `
   vec3 rv = reflect( normalize( vCmW - cameraPosition ), cmN );
 #if CM_DETAIL >= 2
   float raz = atan( rv.z, rv.x );
-  float sky = cmNoise( vec2( raz * 5.0 + vCmBid * 0.37, 0.5 ) ) * 0.22 + cmNoise( vec2( raz * 19.0, 1.5 ) ) * 0.06 + 0.04;
+  float sky = cmTexNL( vec2( raz * 5.0 + vCmBid * 0.37, 0.5 ) ) * 0.22 + cmTexNL( vec2( raz * 19.0, 1.5 ) ) * 0.06 + 0.04;
 #else
   float sky = cmTexNL( rv.xz * 2.2 + vec2( vCmBid * 0.37, 0.5 ) ) * 0.22 + 0.07;
 #endif
@@ -613,9 +616,7 @@ export const CM_FACADE = /* glsl */ `
 export const CM_HARD = /* glsl */ `
 {
   vec3 p = vCmW;
-#if CM_DETAIL >= 2
-  float n = cmNoise( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmNoise( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
-#elif CM_DETAIL == 1
+#if CM_DETAIL >= 1
   float n = cmTexN( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmTexNb( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
 #else
   float n = cmTexN( p.xz * 0.8 + p.y * 0.6 );
@@ -639,10 +640,7 @@ export const CM_HARD = /* glsl */ `
 export const CM_FOLIAGE = /* glsl */ `
 {
   float grad = smoothstep( - 0.95, 0.95, vCmH );
-#if CM_DETAIL >= 2
-  float fn = cmNoise( vCmW.xz * 0.9 + vCmW.y * 0.7 );
-  float fn2 = cmNoise( vCmW.xz * 3.7 - vCmW.y * 2.1 );
-#elif CM_DETAIL == 1
+#if CM_DETAIL >= 1
   float fn = cmTexN( vCmW.xz * 0.9 + vCmW.y * 0.7 );
   float fn2 = cmTexNb( vCmW.xz * 3.7 - vCmW.y * 2.1 );
 #else
@@ -669,11 +667,7 @@ export const CM_FOLIAGE = /* glsl */ `
 
 export const CM_TRUNK = /* glsl */ `
 {
-#if CM_DETAIL >= 2
-  float b = cmNoise( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );
-#else
   float b = cmTexN( vec2( ( vCmW.x + vCmW.z ) * 9.0, vCmW.y * 0.8 ) );
-#endif
   diffuseColor.rgb *= ( 0.78 + 0.35 * b ) * 1.6;
   cmPorosity = 0.85;
   cmWetRough = 0.35;
@@ -819,6 +813,9 @@ export const CM_WEATHER = /* glsl */ `
 #ifdef CM_BUMP
   if ( snow > 0.0 ) cmBumpH = mix( cmBumpH, ( cmNoise( vCmW.xz * 2.0 ) - 0.5 ) * 0.03, snow );
   cmBumpH *= ( 1.0 - cmPuddle ) * ( 1.0 - 0.75 * wetV ); // water fills the pores: no glossy grain sparkle
+  #ifdef CM_GROUND_NOISE
+    cmBumpH += gH; // joints, cracks and edges of the ground's patterns (groundcover.ts)
+  #endif
   if ( cmBumpOn > 0.5 ) normal = cmBump( - vViewPosition, normal, cmBumpH );
 #endif
 
@@ -908,3 +905,18 @@ export const CM_IBL_SCALE = /* glsl */ `
   }
 #endif
 `;
+
+/**
+ * three's <lights_fragment_begin> with the pooled point lights (the pipeline's street lamps) behind uniform and
+ * range branches: skipped by day (uNight is 0 exactly when the pool is dark), and at night a light out of reach
+ * costs its distance only. The result is the same: those terms are zero. `chunk` = THREE.ShaderChunk's text.
+ */
+export function gatedLampLights(chunk: string): string {
+  const from = chunk.indexOf('PointLight pointLight;'), endTag = '#pragma unroll_loop_end';
+  const to = chunk.indexOf(endTag, from);
+  if (from < 0 || to < 0) return chunk; // another three version: ungated, still correct
+  const end = to + endTag.length;
+  const call = 'RE_Direct( directLight,';
+  const loop = chunk.slice(from, end).replace(call, `if ( directLight.visible ) ${call}`);
+  return `${chunk.slice(0, from)}if ( uNight > 0.01 ) {\n${loop}\n}${chunk.slice(end)}`;
+}
