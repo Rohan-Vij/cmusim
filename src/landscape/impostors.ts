@@ -1,13 +1,11 @@
 import * as THREE from 'three';
-import { finalizeMaterial } from '../render/materials';
-import { GLSL_NOISE } from './util';
+import { finalizeMaterial, NOISE3_CELLS, noise3Texture } from '../render/materials';
 
 /**
  * Far vegetation: tree impostors, and the "flying" switch that drops near-ground plants and grass.
  *
- * Tree impostors (src/landscape/trees.ts swaps them in for the LOD2 ellipsoid at low / medium / high):
- * each tree is two camera-facing cards in one instanced draw per 64 m cell (the far 256 m blocks of
- * src/landscape/farTrees.ts aggregate them like any LOD2 mesh, so far blocks draw them too):
+ * Tree impostors (src/landscape/treeField.ts): each tree farther than uImpFade.x is two camera-facing cards, in one
+ * instanced draw per map block; the vertex shader collapses the nearer trees (they draw in 3D):
  *   crown  a square card in front of the crown, sized to cover its bounding sphere. The fragment shader
  *          ray-casts the crown ellipsoid (the unit-box sphere of radius 0.95 the LOD2 mesh uses, mapped
  *          by the instance matrix), discards misses and writes the hit's depth and normal, so the card
@@ -17,9 +15,8 @@ import { GLSL_NOISE } from './util';
  * shading (darker underneath) and the trunk at 0.22 of it, as on the stub. Per-instance `aLeaf` (0 bare
  * .. 1 full) thins the crown with the 3D crowns' leaf-mask threshold; where there are no leaves a
  * screen-dithered twig haze is left, denser through the middle of the crown.
- * Fade-in: within uImpFade (start, band) metres of the switch distance the card is dithered in by distance
- * while the cell still draws its LOD1 crowns too (ChunkLOD keeps LOD1 up through the band), so the switch
- * has no hard edge. Impostors never cast shadows (the shadow atlas only sees the 3D levels).
+ * Fade-in: over uImpFade (start, band) metres of the tree's distance the card dithers in while the 3D tree still
+ * draws, so the switch has no hard edge. Impostors never cast shadows (treeField.ts has casters for every tree).
  * One program (main pass only; there is no depth variant because impostors never cast).
  */
 
@@ -37,6 +34,7 @@ export const impostorUniforms = {
   uImpTwig: { value: new THREE.Color('#776a5e') },
   /** 1 at low (src/landscape/treeLow.ts): crowns solid (no noise), bare (aLeaf < .35) ones a twig haze, like its solid trees */
   uImpSolid: { value: 0 },
+  uLsNoise3: { get value() { return noise3Texture(); } },
 };
 
 let sharedMaterial: THREE.MeshStandardMaterial | null = null;
@@ -77,15 +75,11 @@ export function impostorGeometry(leaf: THREE.InstancedBufferAttribute): THREE.Bu
   return g;
 }
 
-export function isImpostorGeometry(g: THREE.BufferGeometry) {
-  return !!g.getAttribute('aImp');
-}
-
 // Shader text goes into the main chunk verbatim, so it is written compactly; the comments live here.
 // Varyings: iW world position of the card vertex; iB / iC the vertex and the camera in crown-box space (the box
 // the instance matrix maps to the crown); iN0..2 the inverse-transpose of the box -> world matrix (box normal ->
 // world normal); iP = (part 0 crown / 1 trunk, corner x, aLeaf, per-tree noise seed).
-const VARY = 'varying vec3 iW,iB,iC,iN0,iN1,iN2;varying vec4 iP;\n';
+const VARY = 'varying vec3 iW,iB,iC,iN0,iN1,iN2;varying vec4 iP;varying float iDd;\n';
 const R2 = (CROWN_R * CROWN_R).toFixed(4);
 
 // Vertex: crown = a camera-facing card just in front of the crown (plane at D0 = D - R), as big as the cone round
@@ -93,7 +87,7 @@ const R2 = (CROWN_R * CROWN_R).toFixed(4);
 // tree's axis. The card corner goes back into object space so the usual instance / model transforms land on it.
 const VERT_BODY = /* glsl */ `{
 mat4 M=modelMatrix*instanceMatrix;vec3 C=M[3].xyz,A0=M[0].xyz,A1=M[1].xyz,A2=M[2].xyz,T=C-cameraPosition,w;
-float D=max(length(T),1e-3);vec3 d=T/D;
+float D=max(length(T),1e-3);vec3 d=T/D;iDd=D-uImpFade.x;
 if(aImp.z<.5){
 C.xz+=cmCrownLean(M[3].xz,.9*length(A1));T=C-cameraPosition;D=max(length(T),1e-3);d=T/D;
 float R=${CROWN_R}*max(length(A0),max(length(A1),length(A2)));
@@ -106,7 +100,7 @@ vec3 s=cross(T,normalize(A1));float l=length(s);
 s=l>1e-3*D?s/l:vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);
 w=C+A1*(aImp.y<0.?${TRUNK_Y0}:${TRUNK_Y1})+s*${TRUNK_R}*.5*(length(A0)+length(A2))*aImp.x;
 }
-transformed=(inverse(M)*vec4(w,1)).xyz;
+transformed=(inverse(M)*vec4(w,1)).xyz;if(iDd<0.)transformed=vec3(0);
 mat3 Mi=inverse(mat3(M)),Nt=transpose(Mi);
 iW=w;iB=Mi*(w-C);iC=Mi*(cameraPosition-C);iN0=Nt[0];iN1=Nt[1];iN2=Nt[2];
 iP=vec4(aImp.z,aImp.x,aLeaf,fract(dot(C.xz,vec2(.1031,.1973)))*37.);
@@ -128,14 +122,14 @@ float t=(-b-sqrt(q))/a;vec3 h=o+r*t;
 iH=cameraPosition+(iW-cameraPosition)*t;
 iNV=normalize((viewMatrix*vec4(normalize(mat3(iN0,iN1,iN2)*h),0)).xyz);
 iS=.6+.45*(h.y/${CROWN_R}*.5+.5);
-if(uImpSolid>.5?iP.z<.35:iP.z<.95&&lsNoise3(h*2.6+iP.w)>mix(-.1,.86,iP.z)){
+if(uImpSolid>.5?iP.z<.35:iP.z<.95&&textureLod(uLsNoise3,(h*2.6+iP.w)*${(1 / NOISE3_CELLS).toFixed(5)},0.).r>mix(-.1,.86,iP.z)){
 if(iD>.15+.4*sqrt(max((b*b/a-c)/${R2},0.)))discard;
 iT=true;
 }
 }else{
 iH=iW;float u=clamp(iP.y,-1.,1.);iNV=vec3(u,0,sqrt(max(1.-u*u,0.)));iS=.22;
 }
-if(uImpFade.y>0.&&length(iH-cameraPosition)-uImpFade.x<uImpFade.y*iD)discard;
+if(uImpFade.y>0.&&iDd<uImpFade.y*iD)discard;
 vec4 iQ=projectionMatrix*viewMatrix*vec4(iH,1);gl_FragDepth=clamp(iQ.z/iQ.w*.5+.5,0.,1.);
 `;
 
@@ -147,10 +141,10 @@ export function impostorMaterial(): THREE.MeshStandardMaterial {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, impostorUniforms);
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec3 aImp;attribute float aLeaf;${VARY}`)
+      .replace('#include <common>', `#include <common>\nattribute vec3 aImp;attribute float aLeaf;uniform vec2 uImpFade;${VARY}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_BODY}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform mat4 projectionMatrix;uniform vec2 uImpFade;uniform vec3 uImpTwig;uniform float uImpSolid;${VARY}${GLSL_NOISE}`)
+      .replace('#include <common>', `#include <common>\nuniform mat4 projectionMatrix;uniform vec2 uImpFade;uniform vec3 uImpTwig;uniform float uImpSolid;uniform highp sampler3D uLsNoise3;${VARY}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FRAG_BEGIN}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=iT?uImpTwig:diffuseColor.rgb*iS;')
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=iNV;');

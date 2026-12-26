@@ -285,43 +285,45 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   terrain below a height (a uniform array, so no recompile): the railway's tunnel opening.
 - `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
-  draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`).
-- `src/landscape/trees.ts`: stylized trees as one `THREE.LOD` per 64 m cell (`trees:cell:<x>,<y>`), each level
-  instanced per tree kind, plus string lights on trees with `lights` (one `trees:lights` Points draw for all of
-  them, fading in with `uNight`). `src/landscape/season.ts`: phenology.
-- `src/landscape/farTrees.ts`: groups the 64 m tree cells into 256 m blocks; a block beyond `FAR_DIST` per preset draws
-  its cells' LOD2 instances as one non-casting InstancedMesh, so far-field tree draws stay flat as the map grows.
+  draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`). Beyond
+  `PLANT_QUALITY.thin` beds thin smoothly by plant: some shrink away, the rest grow to keep the cover (`LS_FAR` in foliage.ts).
+- `src/landscape/trees.ts`: what each tree is (species, archetype, season, matrix) and the archetype shapes, plus string
+  lights on trees with `lights` (one `trees:lights` Points draw for all of them, fading in with `uNight`).
+  `src/landscape/season.ts`: phenology.
+- `src/landscape/treeField.ts` (its own chunk, `TREE_QUALITY`): draws every tree in about twenty calls. Trees nearer than
+  `lod2` are packed as the camera moves into one InstancedMesh per part (leafy / thinned / conifer crown, trunk + limbs, finer
+  branches, tertiary twigs, twig haze), nearest cell first, in view only; archetypes share a draw because the vertex shader
+  pulls shapes from texture rows (`src/landscape/treeMaterials.ts`, attribute `aTree` = leaf density, row). Levels
+  switch per tree and never pop: twigs narrow away, crowns morph to the impostor's ellipsoid, impostors dither in under
+  the 3D tree. Shadow casters (layer 3) are packed per cascade tile, with
+  the trees in its frustum and within lod2 + fade + the tile's slack, only when that tile is rebuilt (C2, self-packing casters); branches cast as flat strips facing the sun.
+  Pulled geometry must keep a `normal` attribute (three goes FLAT_SHADED without one).
 - `src/landscape/impostors.ts`: tree impostor cards (a ray-cast ellipsoid crown and a trunk on two camera-facing
-  cards, one instanced draw per cell, never casting) that `src/landscape/trees.ts` and `farTrees.ts` swap in for the
-  LOD2 ellipsoids below ultra (`TREE_QUALITY.impostor` / `fade`), plus `skipNearVegetation()` and
+  cards, one static instanced draw per 512 m block, never casting; the shader drops trees nearer than `lod2`), plus
+  `skipNearVegetation()` and
   `setVegetationFlight()` (hooked to `player.fly` in `src/main.ts`): below ultra the plant scatter and the grass
   ring are skipped while the camera is > 25 m above the terrain or flying > 4 m up. Low has no plants or grass ring.
 - `src/landscape/foliage.ts`: shared foliage shading (leaf breakup, wind sway, bare twigs; the tree crowns turn the
   twig network off with `twigs: false`, shrubs keep it).
-- `src/landscape/bareTrees.ts`: leaf-off deciduous trees at medium / high / ultra (`aLeaf` < `BARE_LEAF` in trees.ts), its own
-  chunk: `src/landscape.ts` loads it when any tree is bare and `installBareTrees()` adds its meshes to the cells' LOD0 /
-  LOD1 groups (trees.ts leaves those trees' leafy wood out) before the low tree module installs.
-  LOD0 draws the archetype's bare wood (tapered tubes: its trunk and main limbs, which the string lights follow, the
-  leafy wood's twigs as sagging secondaries plus one more per blob, and short upward-curving tertiary twigs), lighter and
-  greyer toward the tips, plus a twig haze: a star-shaped shell round the leaf blobs drawn double-sided, alpha-blended,
-  densest through the middle, fading out inside the silhouette and within a few metres of the camera, streaked radially.
-  LOD1 draws one shared bare tree and an ellipsoid haze. Fine branches stay round under the tree's non-uniform scale
-  and narrow away in the vertex shader below ~0.4 px (`uBarePx`, set in `onBeforeRender`) instead of aliasing; the
-  tertiary twigs never cast. Marcescent oaks keep their thinned crown on top. Three programs (`cm-tree-bare`, its
-  depth variant, `cm-tree-haze`), one bare and one haze InstancedMesh per archetype per cell (LOD1: per cell).
-- `src/landscape/treeLow.ts`: cheap trees at low and near-only tree shadows at low / medium, its own chunk (`src/landscape.ts`
-  imports it after `buildTrees()`; `src/main.ts` awaits `land.ready` before freezing and the warm-up). At low each cell's
-  LOD0 + LOD1 become solid crowns (`ChunkLOD.solid`): `src/landscape/solidTrees.ts` builds one opaque ~140-triangle hull per
+- `src/landscape/bareTrees.ts`: leaf-off deciduous trees (`aLeaf` < `BARE_LEAF` in trees.ts) as data for the tree field: the
+  secondaries (the leafy wood's twigs plus one more per blob) and short upward-curving tertiary twigs as wood segments,
+  lighter and greyer toward the tips, and the twig haze shell round the leaf blobs (alpha-blended, both sides, densest
+  through the middle, gone within a few metres of the camera, streaked radially). Fine branches stay round under the
+  tree's non-uniform scale and narrow away below ~0.4 px (`uBarePx`) instead of aliasing; the tertiary twigs never cast.
+  Marcescent oaks keep their thinned crown on top.
+- `src/landscape/treeLow.ts`: cheap trees and near-only tree shadows at low, its own chunk (`src/landscape.ts`
+  imports it after the tree field; `src/main.ts` awaits `land.ready` before freezing and the warm-up). At low near
+  trees are solid crowns, packed by the tree field: `src/landscape/solidTrees.ts` builds one opaque ~140-triangle hull per
   crown form (the silhouette of the form's LOD0 leaf blobs) with its trunk, or a few solid branch strokes for leaf-off
   trees, one program (`cm-tree-solid`: baked vertex AO × the seasonal instance colour, per-instance bark `aBark` where
-  `aTrunk` = 1), no discard, one InstancedMesh per kind per cell; impostors take their solid look (`uImpSolid`).
+  `aTrunk` = 1), no discard, one InstancedMesh per kind; impostors take their solid look (`uImpSolid`).
   `src/landscape/canopy.ts` loads `public/data/canopy.json` (built by `pipeline/build_canopy.py` from the lidar canopy height
   model: closed canopy at least 25 m from any path, road or building) and draws each wood as one lumpy shell with seasonal
-  colour and a fake-AO skirt; the trees under a shell leave the solid crowns, the impostors and the far blocks.
-  `src/landscape/treeShadows.ts` (`TreeShadows`): at low and medium the cells' tree meshes stop casting; trees within 60 m
+  colour and a fake-AO skirt; the trees under a shell leave the solid crowns and the impostors.
+  `src/landscape/treeShadows.ts` (`TreeShadows`): at low the field's casters are hidden; trees within 60 m
   of the camera cast through shadow-only proxies on layer 3 (refilled as the camera moves), every other tree gets a soft
   ground blob pushed away from the sun, fading with sun elevation and intensity (one instanced draw for the whole map,
-  a C3 exception like the string lights). high / ultra are untouched.
+  a C3 exception like the string lights).
 - `src/groundRaster.ts`, `src/landscape/contactRaster.ts`: the class map's and the contact shadows' rasters, without three.js.
   `src/groundWorker.ts` runs them in `src/ground.worker.ts` (or here without workers) while the scene is built:
   `GroundMap.ready` before anything reads `classAt()`. `src/heightGrid.ts`: the height lookup they share with `Terrain`.
@@ -854,7 +856,8 @@ announces dispatches `'cmusim:quality-request'` (the `onQuality(fn)` helper in `
 merged static mesh covers one cell and has tight bounds. No campus-spanning meshes. A hero building is
 its own unit, positioned at its base centre. Far impostors are the one exception: a 256 m block (4 × 4 cells) may
 draw as one mesh while the camera is beyond a per-preset distance from all of it (`src/buildings.ts`
-`BuildingBlock`, `src/landscape/farTrees.ts`); its 64 m cells take over again as it comes nearer.
+`BuildingBlock`); its 64 m cells take over again as it comes nearer. Trees (`src/landscape/treeField.ts`) are the other:
+near ones are packed per view, casters per cascade tile, far cards sit in 512 m blocks.
 
 **C4 Scene change.** After any late add or remove (streamed heroes, crowd cells, quality rebuilds), dispatch
 `window` event `'cmusim:scene-changed'` (optional `detail {source, id}`). Lamps come only from

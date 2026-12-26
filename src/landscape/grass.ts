@@ -34,11 +34,11 @@ const grassRadius = (q: string) => GRASS_QUALITY[q] ?? GRASS_QUALITY.high;
 /** blades drawn per tuft (of TUFT_BLADES) per quality preset, read as GRASS_BLADES[q] ?? GRASS_BLADES.high */
 export const GRASS_BLADES: Record<string, number> = { low: 4, medium: 4, high: 6, ultra: 6 };
 const TUFT_BLADES = 6;
-/** vertices per blade (three triangles, non-indexed) */
+/** indices per blade (three triangles over its five vertices) */
 const BLADE_VERTS = 9;
 
 function tuftAttributes() {
-  const pos: number[] = [], col: number[] = [], nrm: number[] = [];
+  const pos: number[] = [], col: number[] = [], nrm: number[] = [], idx: number[] = [];
   const n = TUFT_BLADES;
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI * 2 + k * 0.7;
@@ -48,13 +48,15 @@ function tuftAttributes() {
     const bx = ox - sa * w, bz = oz + ca * w, cx = ox + sa * w, cz = oz - ca * w;
     const mx = ox + ca * lean * 0.4, mz = oz + sa * lean * 0.4;
     const v = [[bx, 0, bz, 0], [cx, 0, cz, 0], [mx + sa * w * 0.6, h * 0.55, mz - ca * w * 0.6, 0.55], [mx - sa * w * 0.6, h * 0.55, mz + ca * w * 0.6, 0.55], [ox + ca * lean, h, oz + sa * lean, 1]];
-    for (const i of [0, 1, 2, 0, 2, 3, 3, 2, 4]) {
+    for (const i of [0, 1, 2, 0, 2, 3, 3, 2, 4]) idx.push(k * 5 + i);
+    for (let i = 0; i < 5; i++) {
       pos.push(v[i][0], v[i][1], v[i][2]);
       col.push(v[i][3], v[i][3], v[i][3]);
       nrm.push(ca * 0.3, 0.95, sa * 0.3);
     }
   }
   return {
+    index: new THREE.Uint16BufferAttribute(idx, 1),
     position: new THREE.Float32BufferAttribute(pos, 3),
     normal: new THREE.Float32BufferAttribute(nrm, 3),
     color: new THREE.Float32BufferAttribute(col, 3),
@@ -161,9 +163,10 @@ export class GrassRing {
     mat.customProgramCacheKey = () => 'cmusim-grass-ring-patches';
     // 'ground' kind: wet / snow response like the lawn under it, and no instance-less foliage sway
     const material = finalizeMaterial(mat, 'ground');
-    const attrs = tuftAttributes();
+    const { index, ...attrs } = tuftAttributes();
     for (let k = 0; k < 16; k++) {
       const geo = new THREE.InstancedBufferGeometry();
+      geo.setIndex(index);
       for (const [name, a] of Object.entries(attrs)) geo.setAttribute(name, a);
       const info = new THREE.InstancedBufferAttribute(new Float32Array(4), 4, false, PER_DRAW);
       info.setUsage(THREE.DynamicDrawUsage);

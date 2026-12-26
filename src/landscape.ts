@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { Landscape, Streets, Tree } from './data';
 import { GrassRing } from './landscape/grass';
-import { installFarTrees } from './landscape/farTrees';
 import { buildLines } from './landscape/lines';
 import { buildObjects } from './landscape/objects';
 import { PlantScatter } from './landscape/plants';
@@ -94,18 +93,13 @@ export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Te
   };
   await terrain.ground.ready; // nearRoad reads its class map
   t0 = performance.now();
-  const treeSet = buildTrees(trees, ground, { doy: season.doy, nearRoad, quality });
-  installFarTrees(treeSet); // far 64 m cells draw as one mesh per 256 m block (src/landscape/farTrees.ts)
+  const treeSet = buildTrees(trees, ground, { doy: season.doy, nearRoad });
   group.add(treeSet.group);
-  // leaf-off branches + twig haze for bare deciduous trees (src/landscape/bareTrees.ts), then solid crowns, canopy shells,
-  // near-only tree shadows + ground blobs at low / medium (src/landscape/treeLow.ts)
-  const bare = treeSet.anyBare
-    ? import('./landscape/bareTrees').then((m) => { m.installBareTrees(treeSet); }).catch((e) => console.warn('bare tree module failed', e))
-    : Promise.resolve();
+  // the tree renderer (src/landscape/treeField.ts), then low's solid crowns, canopy shells and ground blobs (treeLow.ts)
   // + the boiler plant's steam plume (src/landscape/plume.ts, data/plumes.json), so the warm-up compiles it too
-  const ready = Promise.all([bare.then(() => import('./landscape/treeLow')).then((m) => m.installTreeLow(treeSet, quality)),
+  const ready = Promise.all([import('./landscape/treeField').then((m) => { m.installTreeField(treeSet, quality); return import('./landscape/treeLow'); }).then((m) => m.installTreeLow(treeSet, quality)),
     import('./landscape/plume').then((m) => m.buildPlumes(group))])
-    .catch((e) => console.warn('tree low module failed', e));
+    .catch((e) => console.warn('tree module failed', e));
   performance.measure('cm:trees', { start: t0, end: performance.now() });
 
   const grass = params.get('grass') === '0' ? null : new GrassRing(terrain, quality);
