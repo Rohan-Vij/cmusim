@@ -12,8 +12,8 @@ const { shorten, tags } = await import('../../../ui/busMap.ts');
 const MONDAY = 20815, SATURDAY = 20813, SUNDAY = 20814;
 /** stops at the very edge of the map, on a lane buses can't use, or behind a corner */
 const UNSERVED = ['18173', '2571', '1171', '7653'];
-/** beside a lane that only turns off (Beeler Street), or too soon after a left turn to get over to the kerb (Tennyson) */
-const PASSED = ['7103', '33'];
+/** beside a lane that only turns off, until the network lets buses go straight on from it */
+const PASSED = ['18173'];
 
 test('every route leads from edge to edge on its own streets, past its stops', () => {
   const { buses } = service(), road = new Map(nav.lanes.map((l) => [l.id, l.road]));
@@ -84,6 +84,9 @@ function run(minutes, cars, minute, each) {
 test('an hour of rush hour: buses serve their stops, nobody jams or scrapes', { timeout: 900000 }, (t) => {
   const r = run(process.env.QUICK ? 15 : 60, 200, 17 * 60), full = [...r.seen.values()].filter((q) => q.from > 2 && q.to < r.sim.time - 1_800_000_000 - 5);
   const due = full.reduce((n, q) => n + q.plan.stops.length, 0), got = full.reduce((n, q) => n + q.stops.size, 0);
+  const past = {};
+  for (const q of full) for (const o of q.plan.stops) if (!q.stops.has(o.index)) { const k = `${o.id} (${q.plan.path})`; past[k] = (past[k] ?? 0) + 1; }
+  t.diagnostic(`driven past: ${JSON.stringify(past)}`);
   t.diagnostic(`${r.seen.size} buses, ${full.length} from edge to edge in ${Math.round(full.reduce((n, q) => n + q.to - q.from, 0) / full.length)} s on average, ${got} of ${due} stops; ${r.hits} scrapes, longest wait ${r.maxStill.toFixed(0)} s, wheels ${r.over.toFixed(2)} m over a kerb at most (${r.where})`);
   assert.equal(r.red + r.nan, 0);
   assert.ok(r.hits <= 2 && r.worst < 0.6, r.log.join('\n'));

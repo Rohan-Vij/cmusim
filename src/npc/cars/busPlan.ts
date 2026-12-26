@@ -18,6 +18,8 @@ export const SHORT = 24;
 const LENGTH = 12.2;
 /** what missing a stop is worth in metres of detour, and one lane change */
 const MISS = 900, MOVE = 25;
+/** and a lane change in less room than one likes */
+const HASTE = 200;
 const NONE: Option = { cost: Infinity, to: null, stop: null };
 
 export class BusPlan {
@@ -80,7 +82,8 @@ export class BusPlan {
       if (!l.edgeIn || this.road[l.id] !== p.streets[0]) continue;
       l.at(0, at);
       const c = this.cost.get(l)![0];
-      if (Math.hypot(at[0] - p.from[0], at[1] - p.from[1]) < 40 && c < low) { low = c; this.entry = l; }
+      // (100 m: without its clearance table a new network's lanes begin at the map's edge itself, 80 m further out on Forbes)
+      if (Math.hypot(at[0] - p.from[0], at[1] - p.from[1]) < 100 && c < low) { low = c; this.entry = l; }
     }
     if (!Number.isFinite(low)) this.entry = null;
   }
@@ -127,7 +130,21 @@ export class BusPlan {
   private turnCost(t: Track, leg: number) {
     if (!drives(t)) return Infinity;
     const k = this.legAfter(t, leg), c = k < 0 ? undefined : this.cost.get(t.to!);
-    return c ? t.len + 8 + (t.scrape ? 150 + t.scrape * 1000 : 0) + c[k] : Infinity;
+    return c ? t.len + 8 + (t.scrape ? 150 + t.scrape * 1000 : 0) + this.passed(t, k) + c[k] : Infinity;
+  }
+
+  /** the stops that another turn out of the same lane leads to and this one does not */
+  private passed(t: Track, leg: number) {
+    let cost = 0;
+    for (const u of t.from!.outs) {
+      if (u === t || u.to === t.to || !drives(u)) continue;
+      for (const q of this.stops) {
+        if (q.leg !== leg || q.lane !== u.to) continue;
+        const n = steps(t.to!, q.lane);
+        if (n === null || Math.abs(n) * SHORT > q.s) cost += MISS;
+      }
+    }
+    return cost;
   }
 
   /** to the end of this lane and on */
@@ -146,17 +163,17 @@ export class BusPlan {
       if (q.index < after || q.leg !== leg) continue;
       const n = steps(lane, q.lane);
       if (n === null || q.s < s - 0.5) continue;
-      const room = n ? Math.abs(n) * change <= q.s - s : true, skip = this.best(lane, s, leg, q.index + 1, change);
+      const room = n ? Math.abs(n) * SHORT <= q.s - s : true, haste = Math.abs(n) * change > q.s - s ? HASTE * Math.abs(n) : 0, skip = this.best(lane, s, leg, q.index + 1, change);
       if (!room) return { cost: MISS + skip.cost, to: skip.to, stop: skip.stop };
-      const then = this.best(q.lane, q.s, leg, q.index + 1, change).cost + (q.s - s) + Math.abs(n) * MOVE;
+      const then = this.best(q.lane, q.s, leg, q.index + 1, change).cost + (q.s - s) + Math.abs(n) * MOVE + haste;
       if (then > MISS + skip.cost) return { cost: MISS + skip.cost, to: skip.to, stop: skip.stop };
       return { cost: then, to: n ? (n > 0 ? lane.right : lane.left) : null, stop: q };
     }
     let low = this.stay(lane, leg, s), to: Track | null = null;
     for (const side of ['left', 'right'] as const) {
       let l = lane[side];
-      for (let n = 1; l && usable(l) && n * change + 6 <= lane.len - s; n++, l = l[side]) {
-        const c = this.stay(l, leg, s) + n * MOVE;
+      for (let n = 1; l && usable(l) && n * SHORT + 2 <= lane.len - s; n++, l = l[side]) {
+        const c = this.stay(l, leg, s) + n * MOVE + (n * change + 2 > lane.len - s ? HASTE * n : 0);
         if (c < low - 1) { low = c; to = lane[side]; }
       }
     }
@@ -169,7 +186,7 @@ export class BusPlan {
     let lane = this.entry, leg = 0, s = 0, done = 0;
     for (let guard = 0; lane && guard < 200; guard++) {
       const o = this.best(lane, s, leg, done);
-      if (o.to) { const e = Math.min(lane.len, s + CHANGE); out.push({ lane, leg, from: s, to: e, stop: null, turn: null }); lane = o.to; s = e; continue; }
+      if (o.to) { const e = Math.min(lane.len, s + CHANGE, o.stop ? Math.max(s + SHORT, o.stop.s - SHORT) : Infinity); out.push({ lane, leg, from: s, to: e, stop: null, turn: null }); lane = o.to; s = e; continue; }
       if (o.stop) { out.push({ lane, leg, from: s, to: o.stop.s, stop: o.stop, turn: null }); s = o.stop.s; done = o.stop.index + 1; continue; }
       const t = this.exits.has(lane) && leg === this.streets.length - 1 ? null : this.turn(lane, leg);
       out.push({ lane, leg, from: s, to: lane.len, stop: null, turn: t });

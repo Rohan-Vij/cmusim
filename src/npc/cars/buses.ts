@@ -9,11 +9,13 @@ import { type Network, overlap, tangents, type Track } from './tracks';
  * driven by the traffic simulation like everybody else. This decides only what a bus means to do: the turn to take, the
  * lane to be in, the stop to serve. No three.js: the tests run it in Node.
  */
-export interface Service { trip: Trip; plan: BusPlan; /** street of the path it is on */ leg: number; /** the next stop's index */ next: number; /** index into BusService.signs, and after the turning point */ sign: number; back: number }
+export interface Service { trip: Trip; plan: BusPlan; /** street of the path it is on */ leg: number; /** the next stop's index */ next: number; /** index into BusService.signs, and after the turning point */ sign: number; back: number; /** waited to get over to the kerb for the next stop (s) */ waited: number }
 export interface Sign { no: string; to: string }
 
 /** the way in under the building over Forbes Avenue: it begins this far (m) behind where the lane does */
 export const UNDER = 5.5;
+/** a bus waits this long (s) at most to be let over to its stop's lane; then it drives on */
+const PATIENT = 60;
 /** a trip that found no room to drive in for this long (s) is dropped */
 const LATE = 240;
 /** a bus takes this long (s) at most from edge to edge when the map is filled */
@@ -55,7 +57,7 @@ export class BusService {
 
   private service(trip: Trip): Service | null {
     const plan = this.plans.get(this.data.routes[trip.route].go[trip.dir][0])!, [sign, back] = this.signOf[trip.route][trip.dir];
-    return plan.ok ? { trip, plan, leg: 0, next: 0, sign, back } : null;
+    return plan.ok ? { trip, plan, leg: 0, next: 0, sign, back, waited: 0 } : null;
   }
 
   /** the sign it shows now */
@@ -161,7 +163,7 @@ export class BusService {
   }
 
   /** it has left its stop */
-  served(c: Car) { c.service!.next++; }
+  served(c: Car) { c.service!.next++; c.service!.waited = 0; }
 
   /** Once per decision: moves over when the way asks for it. Returns how far (m) the bus may go, as far as this knows. */
   drive(sim: Traffic, c: Car): number {
@@ -170,10 +172,17 @@ export class BusService {
       const o = plan.best(t, Math.max(0, at), s.leg, s.next, SHORT);
       if (o.stop && o.stop.lane === t) this.aim(c, o.stop, t);   // (the lane it moved to, once it is there)
       else if (o.to) {
-        if (c.on.length === 1 && at > c.type.length) {
+        // (its tail may still be in the junction it comes from)
+        if (at > 5 && !c.on[1]?.isLane) {
           if (sim.moveOver(c, o.to, SHORT - 4, 0, 2.5)) return Infinity;
-          if (c.v < 4) { o.to.asked = c; o.to.askedTill = sim.time + 1; }
+          o.to.asked = c; o.to.askedTill = sim.time + 1;
         }
+      }
+      // its stop is over there: slow down where there is still room to get to it, and wait to be let in
+      if (o.stop && o.to && s.waited < PATIENT) {
+        const last = o.stop.s * (t.len / o.stop.lane.len) - SHORT * Math.max(1, beside(t, o.stop.lane)) - 1;
+        if (last - at < 1 && c.v < 1) s.waited += sim.beat;
+        if (last > at - 2) return Math.max(0, last - at);
       }
       // no way on from this lane: keep the room to move over
       if (!t.edgeOut && !plan.turn(t, s.leg)) return Math.max(0, t.len - at - SHORT - 7);
@@ -235,6 +244,11 @@ export interface BusMapSource {
   live(): readonly LiveBus[];
 }
 
+/** how many lanes apart two lanes side by side are */
+function beside(a: Track, b: Track) {
+  for (let n = 1, l = a.left, r = a.right; n < 5 && (l || r); n++, l = l?.left ?? null, r = r?.right ?? null) if (l === b || r === b) return n;
+  return 1;
+}
 function after(plan: BusPlan, turn: Track, leg: number) { const k = plan.legAfter(turn, leg); return k < 0 ? leg : k; }
 
 /** the lines round the corners onto the turns they belong to, and who is in the way of the wider ones */

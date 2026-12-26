@@ -73,6 +73,8 @@ export class Car {
   /** side step from the lane's centre line (m, + right): lane changes decay it with the distance, stops ease it */
   lat = 0;
   latFrom = 0; latOdo = -1; latLen = 1;
+  /** odometer at the start of the lane it moves to: what is still behind that is not moved */
+  latOn = 0;
   curb = 0;
   leader: Car | null = null;
   leaderGap = Infinity;
@@ -170,7 +172,7 @@ export class Traffic {
 
   private readonly o: SimOptions;
   /** seconds between two decisions of the vehicle that is deciding */
-  private beat = THINK;
+  beat = THINK;
 
   constructor(o: SimOptions) {
     this.o = o;
@@ -783,7 +785,7 @@ export class Traffic {
       c.ghost = lane; c.ghost0 = c.on0[0];
       c.on[0] = to; c.on0[0] = c.odo - s2;
       to.cars.splice(k, 0, c);
-      c.latFrom = c.lat = off; c.latOdo = c.odo; c.latLen = need;
+      c.latFrom = c.lat = off; c.latOdo = c.odo; c.latLen = need; c.latOn = c.on0[0];
       c.route.length = 0;
       this.plan(c);
       this.enterLane(c, to);
@@ -1098,7 +1100,7 @@ export class Traffic {
     let lat = c.lat;
     if (c.latOdo >= 0) {
       const k = Math.max(0, Math.min(1, (o - c.latOdo) / c.latLen));
-      lat = c.latFrom * (1 - k * k * (3 - 2 * k));
+      lat = o < c.latOn ? 0 : c.latFrom * (1 - k * k * (3 - 2 * k));
     }
     if (c.service) lat += this.wide(c, o);
     if (lat) { out[0] += out[3] * lat; out[1] -= out[2] * lat; }
