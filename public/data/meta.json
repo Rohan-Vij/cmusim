@@ -44,7 +44,8 @@
       "schenley_portal_cover (317 nodes)",
       "tennis_courts_floor (3607 nodes)",
       "phipps_welcome_court (391 nodes)",
-      "phipps_welcome_court_mouth (97 nodes)"
+      "phipps_welcome_court_mouth (97 nodes)",
+      "purnell_arcade_north (98 nodes)"
     ],
     "encoding": "u16-delta",
     "scale": 0.01,
