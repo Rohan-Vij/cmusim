@@ -5,7 +5,7 @@ import { BusService } from './buses';
 import type { BusSigns } from './busSigns';
 import { groundMaterial, LAMP, STRIDE, vehicleMaterials } from './material';
 import { basis, MaskBoxes } from './mask';
-import type { VehicleModels } from './models';
+import { SHORT, type VehicleModels } from './models';
 import type { Places } from './places';
 import type { Car, Traffic, VehicleType } from './sim';
 
@@ -286,7 +286,8 @@ export class TrafficView {
       // far shapes: the last level, and the shadow of the near ones
       const box = t.kind === 'van' || t.kind === 'bus' ? 1 : 0;
       for (let pass = level === 2 && inside ? 0 : 1; pass < (near ? 2 : 1); pass++) {
-        const B = pass ? this.shade[box] : this.far[box], L = t.joint ?? t.length, mid = back - L / 2;
+        // (the shadow is drawn with three's own depth material, which takes the positions as they are: SHORT goes into the matrix)
+        const B = pass ? this.shade[box] : this.far[box], L = t.joint ?? t.length, mid = back - L / 2, inv = (pass ? SHORT : 1) / U;
         this.put(B, X + p1.hx * mid, h + gf * mid, Z - p1.hy * mid, p1.hx, p1.hy, gf, gr, t.width * inv, t.height * inv, L * inv, 0, 0, bits, 0, s,
           ((ahead + mid) / L) * U, ((behind + mid) / L) * U, 0, 0);
         if (t.joint) {
