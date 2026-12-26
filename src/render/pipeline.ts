@@ -1171,15 +1171,15 @@ export class RenderPipeline {
     const camMask = cam.layers.mask, sunMask = sun.layers.mask;
     cam.layers.set(WARM_LAYER);
     sun.layers.enable(WARM_LAYER);
-    const prev = r.getRenderTarget(), cull = this.cull.enabled;
-    this.cull.enabled = false; // every caster itself, with its hook
+    const prev = r.getRenderTarget();
+    this.cull.bypass = true; // every caster itself, with its hook
     r.setRenderTarget(this.chain.sceneRT);
     r.shadowMap.needsUpdate = true;
     if (this.cascades) this.cascades.native = true;
     try {
       r.render(this.scene, cam);
     } finally {
-      this.cull.enabled = cull;
+      this.cull.bypass = false;
       if (this.cascades) this.cascades.native = false;
       r.setRenderTarget(prev);
       cam.layers.mask = camMask;

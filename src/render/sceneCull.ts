@@ -107,8 +107,16 @@ function reachable(o: THREE.Object3D): boolean {
 }
 
 export class SceneCull {
-  /** ?cull=0 or toggled off: three walks the whole graph again (attribution, comparison) */
-  enabled = true;
+  private on = true;
+  /** three walks the whole graph for the length of a render (the depth warm-up, which skips `mergedOnly` meshes) */
+  bypass = false;
+  /** false (?cull=0): three walks the whole graph, every mesh draws on its own (attribution, comparison) */
+  get enabled() { return this.on; }
+  set enabled(on: boolean) {
+    // merged meshes have given up arrays they would need to draw alone: a frame would throw
+    if (!on && this.batches.length) { console.warn('SceneCull: the static meshes are merged; load with ?cull=0 to do without'); return; }
+    this.on = on;
+  }
   /** the frames being rendered are only recorded (src/render/compileGate.ts), nothing is drawn */
   dry = false;
   /** merge draw batches ahead of time */
@@ -382,7 +390,7 @@ export class SceneCull {
   // ---------------------------------------------------------------- per render
 
   private begin(camera: THREE.Camera) {
-    if (!this.enabled || this.full || !this.roots.length) return;
+    if (!this.on || this.bypass || this.full || !this.roots.length) return;
     this.full = this.scene.children;
     this.camera = camera;
     this.frame++;
