@@ -244,7 +244,8 @@ Terrain, buildings, models
 - `src/heroes/packFormat.ts`, `src/heroes/bake.ts`, `src/heroes/pack.ts`, `src/virtual.d.ts`: the hero pack, what the
   manager builds from a glb baked at build time by `scripts/vite-hero-pack.mjs` (see "Hero runtime").
 - `src/heroes/surfaceAge.ts`: how weathered each hero's masonry is, 0 (new) .. 1 (a century of soot), packed with the
-  masonry code in `cmRM.z` and read by `cmWallWeather` (`src/render/shaderchunks.ts`). A new hero older or newer than an
+  masonry code in `cmRM.z` and read by `cmWallWeather` (`src/render/shaderchunks.ts`). Walls use it, and slabs their wear
+  (`gUsedSlab`), in cinema only: on high the two cost 0.6 ms from the air. The strips read it at every level that has them. A new hero older or newer than an
   ordinary building gets a line there. `src/heroes/ledges.ts` (build only) finds the wall under sills and ledges with
   rays; the strips go into the LOD0 pack file (~11 bytes each) and `src/render/streaks.ts` draws them as one multiplied
   mesh per near hero (gone past 85 m, off at low). The dev server has no pack, so no strips.

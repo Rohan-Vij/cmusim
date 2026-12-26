@@ -42,14 +42,14 @@ function wallMean(fn, px, age, poured = 0) {
 }
 
 test('a wall keeps its average tone from arm\'s length to far away, at every age', () => {
-  for (const tier of [0, 1, 2]) for (const age of [0, 0.5, 1]) for (const poured of [0, 1]) {
+  for (const tier of [0, 1, 2, 3]) for (const age of [0, 0.5, 1]) for (const poured of [0, 1]) {
     const f = wallFn(tier), near = wallMean(f, 0.004, age, poured), far = wallMean(f, 0.6, age, poured);
     assert.ok(Math.abs(far / near - 1) < 0.02, `tier ${tier} age ${age} poured ${poured}: ${near} near, ${far} far`);
   }
 });
 
 test('new buildings stay clean, old ones are darker but not black', () => {
-  const f = wallFn(2), of = (age) => wallMean(f, 0.01, age) / lum(BUFF);
+  const f = wallFn(3), of = (age) => wallMean(f, 0.01, age) / lum(BUFF);
   assert.ok(of(0) > 0.975, `new ${of(0)}`);
   assert.ok(of(0.5) < of(0) && of(1) < of(0.5));
   assert.ok(of(1) > 0.8, `old ${of(1)}`);
@@ -103,7 +103,7 @@ A.groundMaterial({ map: { uniforms: () => ({}) } }).onBeforeCompile(ground, {});
 const slabFn = (tier) => glsl(['lsHash12', 'lsHash22', 'lsNoise'].map((n) => pick(A.GLSL_NOISE, n)).join('\n') + pick(ground.fragmentShader, 'gUsedSlab'), { defines: { CM_DETAIL: tier } });
 
 test('the wear of concrete slabs keeps their average colour at every distance', () => {
-  const f = slabFn(2), base = [0.55, 0.52, 0.47];
+  const f = slabFn(3), base = [0.55, 0.52, 0.47];
   for (const unit of [[1.5, 1.5], [1.5, 1000]]) for (const fp of [0.002, 0.01, 0.03, 0.08, 0.2]) {
     const ss = (a, b) => 1 - f.smoothstep(a, b, fp), jfade = ss(0.015, 0.09), fine = ss(0.004, 0.025);
     let s = 0, n = 0, lo = 9;

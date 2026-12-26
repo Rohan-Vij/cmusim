@@ -283,16 +283,16 @@ vec3 cmBrickwork( vec3 base, vec2 q, vec2 k, inout float bumpH ) {
 // age 0..1 (heroes/surfaceAge.ts): 0 clean, 0.5 ordinary, towards 1 soot stays where the rain doesn't wash the wall.
 // poured = 1 for concrete: water runs further down it and marks it more.
 vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall, float age, float poured ) {
-#if CM_DETAIL >= 2
+#if CM_DETAIL >= 3
   float used = min( age * 2.0, 1.0 ), old = smoothstep( 0.55, 1.0, age );
 #else
-  const float used = 1.0, old = 0.0; // low and medium: every wall an ordinary one, all of this folds away
+  const float used = 1.0, old = 0.0; // up to high every wall is an ordinary one and all of this folds away (it cost 0.6 ms from the air); cinema has it
   poured = 0.0;
 #endif
   float km = max( k.x, k.y );
   float n1 = cmWN( vec2( q.x * 0.11, q.y * 0.17 ) + 3.1, km * 0.14 );
   c *= mix( vec3( 1.0 ), ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) ), 0.3 + 0.7 * used );
-#if CM_DETAIL >= 2
+#if CM_DETAIL >= 3
   if ( old > 0.0 ) c = mix( c, vec3( 0.72 * dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.45 * old * wall * smoothstep( 0.35, 0.65, n1 ) );
 #endif
   if ( hG < 1.0 ) { // (no grime above: most of a wall saves the tap)
@@ -620,7 +620,7 @@ export const CM_FACADE = /* glsl */ `
   hng *= inversesqrt( max( dot( hng, hng ), 1e-30 ) );
   // Flat faces take the plane from their own normal: the one from derivatives carries rounding noise, and hundreds of
   // metres from the origin that throws the coursing and the streaks about by pixels. Curved ones (their normal changes) keep it.
-#if CM_DETAIL >= 2
+#if CM_DETAIL >= 3
   vec3 hnd = fwidth( cmN );
   if ( hnd.x + hnd.y + hnd.z < 2e-5 ) hng = cmN;
 #endif
@@ -634,7 +634,7 @@ export const CM_FACADE = /* glsl */ `
     vec3 hc = diffuseColor.rgb;
     float hage = clamp( ( vCmRM.z - hcode ) * 1.25 + 0.5, 0.0, 1.0 );
     if ( hcode < 1.5 && hwall > 0.01 ) hc = mix( hc, cmBrickwork( hc, hq, hk, cmBumpH ), hwall );
-#if CM_DETAIL >= 2
+#if CM_DETAIL >= 3
     else if ( hcode < 2.5 && hage > 0.55 && hk.x < 0.36 && hk.y < 0.18 ) {
       // old ashlar: the blocks took the soot unevenly (a tone per 0.9 x 0.45 m block, none once a block is a few pixels)
       vec2 sb = hq / vec2( 0.9, 0.45 );
