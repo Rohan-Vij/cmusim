@@ -333,6 +333,7 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
   }
 
   const prev = mat.onBeforeCompile;
+  mat.userData.cmPlain = prev === THREE.Material.prototype.onBeforeCompile && !('CM_PROC_FACADE' in mat.defines); // (compileGate.ts plain())
   const prevKey = mat.customProgramCacheKey.bind(mat);
   const prevSrc = prev === THREE.Material.prototype.onBeforeCompile ? '' : prev.toString();
   mat.onBeforeCompile = (shader, renderer) => {

@@ -47,7 +47,7 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(sig, () => void 
 
 const HOOK = () => {
   // three's SHADER_NAME is empty for most materials: the ground program (src/groundcover.ts) is told apart by its source
-  const label = (v, f) => (/gPattern/.test(f) ? 'GROUND' : /#define SHADER_NAME (\S.*)/.exec(v)?.[1] ?? '(unnamed)');
+  const label = (v, f) => (/gPattern/.test(f) ? `GROUND(detail ${/#define CM_DETAIL (\d)/.exec(f)?.[1] ?? '?'})` : /#define SHADER_NAME (\S.*)/.exec(v)?.[1] ?? '(unnamed)');
   const link = WebGL2RenderingContext.prototype.linkProgram;
   window.__links = [];
   // when each program was issued and when the driver finished it (polled with the completion query only: anything else, gl.isProgram included, waits for the GPU process)
@@ -147,7 +147,6 @@ try {
       const m = {};
       for (const e of performance.getEntriesByType('measure')) if (e.name.startsWith('cm:')) { const k = e.name.slice(3); (m[k] ??= { n: 0, ms: 0, at: e.startTime }).n++; m[k].ms += e.duration; m[k].end = e.startTime + e.duration; }
       res.measures = m;
-      res.timeline = window.__timeline.map((e) => ({ ...e }));
       const dts = []; let last = 0, buf = window.__bytes.buf; const at = [], worst = [];
       if (walk) { c.teleport(-60, -60, 40, true); c.player.feet.y += 25; c.look(-12); }
       await new Promise((done) => {
@@ -167,6 +166,8 @@ try {
         return `${Math.round(w.from - t)}+${Math.round(w.to - w.from)} ms: ${w.mb.toFixed(1)} MB buffers, issued [${T.filter((e) => near(e.from)).map((e) => e.name)}], finished [${T.filter((e) => e.to && near(e.to)).map((e) => `${e.name} ${Math.round(e.to - e.from)}`)}], ` +
           window.__events.filter((e) => near(e[0])).map((e) => `${e[1]} ${e[2]}@${Math.round(e[0] - w.from)}`).join(' ');
       });
+      res.timeline = T.map((e) => ({ ...e }));
+      res.readyAt = t;
       res.lateLinks = window.__links.length - res.linksAtReady;
       res.q = c.pipeline.quality;
       return res;
@@ -175,8 +176,9 @@ try {
     console.log(`\n=== ${path.basename(path.resolve(dirs[di]))} | ${q}${q === 'auto' ? ` → ${r.q}` : ''} | run ${run + 1} | load ${(r.load / 1000).toFixed(2)} s | first frame ${r.firstFrame} ms | ${r.programs} programs | late links ${r.lateLinks}`);
     console.log('laps', JSON.stringify(r.laps));
     const done = r.timeline.filter((e) => e.to != null), at = (e) => `${e.name} ${(e.to - e.from).toFixed(0)} ms (${e.from.toFixed(0)}-${e.to.toFixed(0)})`;
-    const rest = done.filter((e) => e.name !== 'GROUND');
-    console.log(`programs (issued to ready, in parallel): ${done.filter((e) => e.name === 'GROUND').map(at).join(', ') || 'GROUND not finished'} | all others ready at ${Math.max(...rest.map((e) => e.to)).toFixed(0)} | last: ${rest.sort((a, b) => b.to - a.to).slice(0, 4).map(at).join(', ')}`);
+    const isGround = (e) => e.name.startsWith('GROUND'), rest = done.filter((e) => !isGround(e)), late = r.timeline.filter((e) => !(e.to <= r.readyAt));
+    console.log(`programs (issued to ready, in parallel): ${done.filter(isGround).map(at).join(', ') || 'GROUND not finished'} | all others ready at ${Math.max(...rest.map((e) => e.to)).toFixed(0)} | last: ${rest.sort((a, b) => b.to - a.to).slice(0, 4).map(at).join(', ')}`);
+    console.log(`ready at ${r.readyAt.toFixed(0)}, still compiling or started after it: ${late.length}${late.length ? `, the last done ${(Math.max(...late.map((e) => e.to ?? Infinity)) - r.readyAt).toFixed(0)} ms later` : ''}`);
     console.log('measures', Object.entries(r.measures).sort((a, b) => a[1].at - b[1].at).map(([k, v]) => `${k}${v.n > 1 ? `×${v.n}` : ''} ${v.ms.toFixed(0)}@${v.at.toFixed(0)}-${v.end.toFixed(0)}`).join(' | '));
     console.log(`after: ${r.after.frames} frames, median ${r.after.median.toFixed(1)}, p95 ${r.after.p95.toFixed(1)}, worst ${r.after.worst.toFixed(0)} ms; >120 ms at [ms after ready, ms]: ${JSON.stringify(r.after.hitches)}`);
     for (const w of r.after.worst > 700 ? r.worst : []) console.log(`  long frame ${w}`);

@@ -84,8 +84,8 @@ const WARM_LAYER = 29;
 const DEG = Math.PI / 180;
 /** the SunLight's cascade count and the mask of all of them (src/render/shadowCascades.ts) */
 const CASCADES = 2;
-/** programs compiling at once behind the running game: the driver's compiler threads take cores from the frame loop */
-const BACKGROUND = 2;
+/** ms the loader waits for the programs the start view doesn't need; the late ones then begin with a plain stand-in */
+const TAIL_MS = 1500;
 const ALL_CASCADES = 3;
 
 /**
@@ -246,8 +246,7 @@ export class RenderPipeline {
   readonly gpu: string;
   readonly gpuQuality: Quality;
   private readonly gate: CompileGate;
-  /** objects whose programs still have to be started (warmup's tail), and materials x geometry layouts already started */
-  private compileQueue: THREE.Object3D[] = [];
+  /** materials x geometry layouts whose programs were started */
   private readonly compiled = new Set<string>();
   private settleWaiters: (() => void)[] = [];
   quality: Quality;
@@ -1014,53 +1013,67 @@ export class RenderPipeline {
       performance.measure('cm:warmup', { start: t0 });
       return;
     }
-    const needs = this.viewNeeds();
-    const first: THREE.Object3D[] = [];
-    // (a material with a stand-in starts with the background ones, first: the ground alone keeps a core busy for seconds)
-    for (const [m, list] of needs) if (!this.gate.standInOf(m)) for (const o of list) if (this.wants(o)) first.push(o);
+    const needs = this.viewNeeds(), ground = [...needs.keys()].filter((m) => this.gate.standInOf(m));
+    const first: THREE.Object3D[] = [], rest: THREE.Object3D[] = [];
+    for (const list of needs.values()) for (const o of list) if (this.wants(o)) first.push(o);
     this.issue(first);
     const wait = new Set<THREE.Material>(this.issuePost());
     for (const m of needs.keys()) wait.add(this.gate.standInOf(m) ?? m);
     performance.measure('cm:warm-needs', { start: t0 });
-    // the whole scene, noted now and compiled behind the running game
+    // the rest of the scene, all of it: the driver takes them in this order, nearest (for its size) first
     dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
     try {
+      const all: [number, THREE.Object3D][] = [], eye = this.camera.getWorldPosition(new THREE.Vector3()), at = new THREE.Vector3();
+      this.scene.traverse((o) => {
+        if (!(o as THREE.Mesh).material) return;
+        const s = (o as THREE.Mesh).geometry?.boundingSphere;
+        if (s) at.copy(s.center).applyMatrix4(o.matrixWorld); else at.setFromMatrixPosition(o.matrixWorld);
+        all.push([at.distanceTo(eye) / Math.max(s?.radius ?? 1, 0.1), o]);
+      });
+      for (const [, o] of all.sort((a, b) => a[0] - b[0])) if (this.wants(o)) rest.push(o);
       const t1 = performance.now();
-      this.warmShadowDepth();
+      this.warmShadowDepth(); // (these are waited for one by one: before the bulk of the queue)
       this.depthWarmVersion = this.policy.version;
       performance.measure('cm:warm-depth', { start: t1 });
-      this.scene.traverse((o) => { if ((o as THREE.Mesh).material) this.compileQueue.push(o); });
+      this.issue(rest, true);
     } finally {
       dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
     }
     const t2 = performance.now();
     await this.gate.ready(wait);
-    this.gate.started = (o) => !this.wants(o, false);
-    this.gate.up();
     performance.measure('cm:warm-wait', { start: t2 });
     const t3 = performance.now();
+    await this.standInForLate(rest, ground);
+    performance.measure('cm:warm-tail', { start: t3 });
+    const t4 = performance.now();
     this.forceShadow = true;
     this.updateShadows();
     this.render();
-    performance.measure('cm:warm-frame', { start: t3 });
+    performance.measure('cm:warm-frame', { start: t4 });
     performance.measure('cm:warmup', { start: t0 });
   }
 
-  /** warmup's tail, a slice per frame: start a few programs, take in the finished ones. */
-  private pumpCompiles(dt: number) {
-    if (!this.compileQueue.length && !this.gate.active) return;
-    const end = performance.now() + 2, batch: THREE.Object3D[] = [];
-    for (const o of this.gate.missing) if (this.wants(o)) batch.push(o); // on screen now: first
-    this.gate.missing.clear();
-    while (this.compileQueue.length && this.gate.pending < BACKGROUND && performance.now() < end) {
-      const o = this.compileQueue.pop()!;
-      if (!this.wants(o)) continue;
-      batch.push(o);
-      if (batch.length >= 2) break;
+  /** Give the programs of `rest` TAIL_MS more, then a plain stand-in to what is still compiling: nothing is left out of a frame. */
+  private async standInForLate(rest: THREE.Object3D[], own: THREE.Material[]) {
+    const mats = new Set(rest.flatMap((o) => [(o as THREE.Mesh).material].flat()));
+    for (const m of own) mats.delete(m);
+    await this.gate.ready(mats, TAIL_MS);
+    const by = new Map<THREE.Material, THREE.Material | null>(), stand: THREE.Object3D[] = [], wait = new Set<THREE.Material>();
+    for (const m of mats) if (!this.gate.isReady(m)) { const p = this.gate.plain(m); by.set(m, p); wait.add(p ?? m); }
+    for (const o of rest) {
+      const m = o as THREE.Mesh, list = [m.material].flat();
+      if (!list.some((x) => by.get(x))) continue;
+      const as = Object.create(m, { material: { value: list.map((x) => by.get(x) ?? x) } }) as THREE.Object3D;
+      stand.push(as);
     }
-    if (batch.length) this.issue(batch, true);
-    if (!this.compileQueue.length) this.gate.hold = false;
-    this.gate.poll(1, dt);
+    this.issue(stand, true);
+    await this.gate.ready(wait);
+    this.gate.settle();
+  }
+
+  /** Per frame while programs of the warm-up are still compiling: take in the finished ones. */
+  private pumpCompiles(dt: number) {
+    if (this.gate.active) this.gate.poll(2, dt);
     if (this.compiling) return;
     for (const f of this.settleWaiters.splice(0)) f();
   }
@@ -1086,7 +1099,7 @@ export class RenderPipeline {
   }
 
   /** warmup's background tail is still running */
-  get compiling() { return this.compileQueue.length > 0 || this.gate.active; }
+  get compiling() { return this.gate.active; }
 
   /** Resolves when every program the scene needs is ready (frames must keep rendering). */
   settled(): Promise<void> {
@@ -1249,7 +1262,6 @@ export class RenderPipeline {
       r.compile(this.scene, this.camera);
     } finally {
       this.gate.ignoreNew(); // this function waits for them; the current preset keeps drawing
-      this.compileQueue.length = 0; // the next preset's programs are what counts now
       r.setRenderTarget(prev);
       this.setLampLightCount(lampCount);
       this.scene.environment = envTex;
