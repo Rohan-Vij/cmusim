@@ -449,7 +449,7 @@ Rendering
   surroundings throw back, relit by the live sun and weather. `src/render/bounce.ts`: `BounceLighting` (`pipeline.bounce`), its own
   chunk, imported after the first frames: load, slice uploads, the blend for the sun's direction, the fade-in, the per-frame
   uniforms; `src/render/bounce.worker.ts` and `src/render/bounceLoad.ts` fetch and unpack the file.
-  `src/render/bounceChunk.ts`: `CM_BOUNCE`, the shader chunk (two texture units, medium and up). Without three.js, shared with
+  `src/render/bounceChunk.ts`: `CM_BOUNCE`, the shader chunks (medium and up; two texture units on walls and paving, none on the terrain). Without three.js, shared with
   the bake: `src/render/bounceGrid.ts` (grid, file format, lookups) and `src/render/bounceLight.ts` (gains from the
   weather). `?bounce=off` leaves it out. Tests: `src/render/tests/bounce.test.mjs`, with `src/render/tests/bounceShader.ts`.
 - `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the

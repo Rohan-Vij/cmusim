@@ -14,7 +14,7 @@ The sun follows the clock and the weather is live, so a plain lightmap can't be 
 | Full 3D probe grid, 3 m, absolute heights (33 layers, est.) | 8+ MB | 25+ MB | 2 | 20+ min | good, most probes in the air or underground | low |
 | One 2D layer near the ground (est.) | 0.5 MB | 1.5 MB | 2 | 1–2 min | good on the ground, wrong up the walls and on decks | high at walls and roofs |
 | Values per vertex of the hero meshes (est.) | 5+ MB, all models exported again | 10+ MB | 0 | 10+ min | needs dense vertices; nothing for the ground, procedural buildings, people | none |
-| **Six layers that follow the ground (chosen)** | **1.89 MB** | **6.4 MB** | **3 (2 on the ground)** | **4 min 40 s** | good; layers are close together near the ground | low (below) |
+| **Six layers that follow the ground (chosen)** | **1.89 MB** | **6.4 MB** | **2 on walls and paving, 0 elsewhere** | **4 min 40 s** | good; layers are close together near the ground | low (below) |
 
 The chosen grid is the 3D grid with its probes only where people look: 0.6, 2.1, 4.7, 9.2, 17 and 31 m above a smoothed
 ground height. It fades out between 30 and 45 m, above which today's light stays.
@@ -34,14 +34,22 @@ Rays that end within 1.5–3 m on a building count a fifth, because the screen-s
 
 `src/render/bounce.ts` loads the file after the first frames, uploads a slice per frame and fades the effect in over 2.5 s. When
 the sun has moved 1.2 degrees (about 5 minutes) the sun's part is blended again, 1500 probes a frame. Weather needs no
-texture work: `bounceLight()` turns `env` into three colours. `CM_BOUNCE` (`src/render/bounceChunk.ts`) then, per pixel:
+texture work: `bounceLight()` turns `env` into three colours. `CM_BOUNCE` (`src/render/bounceChunk.ts`) then:
 
 1. looks the grid up 1.25 m in front of the surface, so a wall never reads the probes behind it;
 2. scales the sky's share of the ambient light by (sky seen here / sky seen in the open);
 3. adds what the surroundings return, in their colour;
-4. dims the sheen of rough surfaces the same way. Glass keeps its reflections.
+4. dims the sheen of rough surfaces the same way.
 
-It is in every finalized material (people, trees and grass too) at medium and up. Low doesn't compile it or load the file.
+Where that happens depends on the surface, for speed (measured per kind on the integrated GPU):
+
+- **Terrain and grass**: per vertex (the terrain has one every 1 to 4 m). Two reads, and no texture unit of the fragment shader.
+- **People, vehicles, small lit things**: per vertex, three reads.
+- **Walls, roofs, paving, furniture**: per pixel, two reads, the base height comes from the vertices.
+- **Crowns, plants, trunks, glass**: not at all. Crowns stand clear of walls and have shade of their own, and their vertices cost more
+  than everything else together. Glass is nearly all reflection.
+
+Low doesn't compile any of it or load the file. Cinema applies it at once instead of over several frames.
 
 The old ambient level was tuned with no occlusion, so the full amount would darken the campus by a quarter. `DEPTH`, `LIFT` and the
 gains in `src/render/bounceLight.ts` hold the mean near where it was; change the look there, no bake needed.
@@ -66,6 +74,7 @@ Random places seen from eye height, `bounce-check` against 200 rays each (Forbes
 
 ## Limits
 
+- Plants in a dark passage stay as bright as in the open.
 - Trees don't take sky away (the canopy shade does that); their crowns let 45 % of the sun through in the bake, all year.
 - Lamps and lit windows don't bounce.
 - Details under about 3 m (thin walls, benches, vehicles) are the AO's job.
