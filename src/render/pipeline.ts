@@ -1121,7 +1121,9 @@ export class RenderPipeline {
     r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
     object.traverse((o) => { this.wants(o); });
     try {
-      return r.compileAsync(object, this.camera, this.scene);
+      // compile() walks the target scene for its lights only, and none of them is in a static root
+      const lights = Object.create(this.scene, { traverseVisible: { value: (f: (o: THREE.Object3D) => void) => this.cull.traverseMoving(f) } }) as THREE.Scene;
+      return r.compileAsync(object, this.camera, lights);
     } finally {
       this.gate.ignoreNew(); // the caller waits before it shows the object
       r.setRenderTarget(prev);

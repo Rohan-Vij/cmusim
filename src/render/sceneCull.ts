@@ -473,6 +473,11 @@ export class SceneCull {
     }
   }
 
+  /** The visible objects outside the static roots, in scene order (all lights are among them). */
+  traverseMoving(f: (o: THREE.Object3D) => void) {
+    for (const c of this.full ?? this.scene.children) if (!this.byRoot.has(c)) c.traverseVisible(f);
+  }
+
   /** Can `o` only be drawn as part of its batch (its own CPU arrays are gone)? */
   mergedOnly(o: THREE.Object3D) { return this.batchOf.get(o)?.[0].sole ?? false; }
 
