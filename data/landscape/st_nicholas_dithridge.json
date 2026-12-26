@@ -2209,8 +2209,8 @@
   {
    "id": "sig_craig_nw",
    "type": "traffic_signal",
-   "x": -276.4,
-   "y": -58.6,
+   "x": -277.27,
+   "y": -56.33,
    "heading": 71.8,
    "length": 8
   },
@@ -2225,15 +2225,15 @@
   {
    "id": "ped_craig_nw_e",
    "type": "ped_signal",
-   "x": -276.3,
-   "y": -56.9,
+   "x": -276.83,
+   "y": -56.09,
    "heading": 90
   },
   {
    "id": "ped_craig_nw_s",
    "type": "ped_signal",
-   "x": -277.4,
-   "y": -58.9,
+   "x": -278.15,
+   "y": -56.63,
    "heading": 161.8
   },
   {
@@ -2310,8 +2310,8 @@
   {
    "id": "craig_e_pole_m",
    "type": "utility_pole",
-   "x": -268.2,
-   "y": -17.0,
+   "x": -266.83,
+   "y": -16.87,
    "heading": 270
   },
   {

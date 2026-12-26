@@ -18,16 +18,26 @@ assumed. It names streets, map edges and stop numbers, never lanes, so `npc_nav.
 One weekday headway per route is published; the busier peaks and quieter evenings are ours (`shape`). So are the return ways of the
 28X and the 58, the streets of the 69 (an older listing) and the Sunday headways (from the number of trips).
 
+## At a stop
+- The bus pulls over to the kerb: `bays` in `public/data/bus_routes.json` holds the metres to the right per route and stop, written
+  by `bus-corners.mjs`, which keeps the wheels off the kerb and the body off poles and parked cars. The tail follows (`Buses.bay`).
+- People wait in a loose line from where the front door stops. `route_stops()` in `pipeline/npc_spots.py` puts that line at every
+  route stop with room for it; 1165 and 7653, at the map's edge, have none.
+  Stops without a route draw hardly anybody; at the others most people wait in the rush hours. Whoever finds a player in the doorway
+  goes round them, and turns back when the doors shut.
+- They get on at the front door one after the other; those getting off use the rear door (`DOORS` in `places.ts`). Near the camera
+  the doors stay open until 4 s after the last passenger, 40 s at most; elsewhere they go by the clock.
+- The bus leans 0.03 rad to the kerb while its doors are open.
+
 ## Not served
-- 18173 (Forbes at Margaret Morrison): the kerb lane beside it only turns right. Served as soon as the network has the bus-only
-  movement straight on (`npc_lanes.py`); tried with that movement put in by hand.
-- 1171 (Fifth at Bellefield): Webster Hall's entrance canopy (3 m up, at about -473, 203) hangs 1.3 m into the kerb lane, so
-  `clearance.ts` lets only cars in.
-- 2571 and 7653: at or past the edge of the map.
+- 2571: at the edge of the map.
 - Left out: 83, 82, 64, and the CMU and Pitt shuttles.
 
 After a new network: the clearance table first (`npc-fit.mjs --write`), then `bus-corners.mjs`, then the tests. They print the stops
 driven past, by route.
 
 ## Tests
-`signs.test.mjs` checks that the signs stand outside both bus models. `node --test src/npc/cars/tests/buses.test.mjs` (a minute; `QUICK=1`: a quarter of it).
+- `node --test src/npc/cars/tests/buses.test.mjs`: routes and a rush hour (a minute; `QUICK=1`: a quarter of it).
+- `stops.test.mjs`: the way in to the kerb, and people at a busy stop. `signs.test.mjs`: the signs stand outside both bus models.
+- `node src/npc/cars/tests/stops.mjs [stops] [minutes] [none|front|door] [--list]` measures stops: gap and angle to the kerb,
+  braking, doors, people. `front` and `door` put the player in the bus's way or in its doorway.

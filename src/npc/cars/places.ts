@@ -10,6 +10,9 @@ import type { Car, Traffic } from './sim';
  * `Body.open`: true for a bus that stands with its doors open, false for everything else.
  */
 
+/** the middle of a bus's front and rear door, metres behind the front bumper (blender/npc_vehicles/build_vehicles.py) */
+export const DOORS = [1.24, 6.4] as const;
+
 export class Places {
   /** middle of the wheelbase, unit heading, road height; an articulated bus's joint and rear heading */
   readonly x: Float64Array; readonly y: Float64Array; readonly z: Float64Array; readonly hx: Float64Array; readonly hy: Float64Array;
@@ -69,7 +72,8 @@ export class Places {
       const c = cars[i], k = c.slot, t = c.type, reach = r + t.length, dx = X[k] - x, dy = Y[k] - y;
       if (dx * dx + dy * dy > reach * reach || this.id[k] !== c.id) continue;
       const half = t.width / 2, rad = t.kind === 'bike' ? 0.4 : half, open = t.kind === 'bus' && c.doors > 0.6 && c.dwell > 1.4;
-      const len = t.joint ?? t.length, o = t.fo + t.wb / 2 - len / 2;
+      const len = t.joint ?? t.length, o = t.fo + t.wb / 2 - len / 2, box = this.box1[k];
+      if (t.kind === 'bus') { box.doors ??= [len / 2 - DOORS[0], len / 2 - DOORS[1]]; box.free ??= [0, 0]; } else box.doors = undefined;
       n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c, this.z[k], open, this.box1[k]);
       if (t.joint) {
         const h = (t.length - t.joint) / 2;

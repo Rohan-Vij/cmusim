@@ -1811,22 +1811,22 @@
   {
    "id": "ped_fifth_bigelow_1",
    "type": "ped_signal",
-   "x": -790.2,
-   "y": -51.6,
+   "x": -789.19,
+   "y": -50.65,
    "heading": 135
   },
   {
    "id": "ped_fifth_bigelow_2",
    "type": "ped_signal",
-   "x": -800.4,
-   "y": -59.2,
+   "x": -801.33,
+   "y": -60.07,
    "heading": 45
   },
   {
    "id": "ped_fifth_bigelow_3",
    "type": "ped_signal",
-   "x": -791.2,
-   "y": -76.6,
+   "x": -790.35,
+   "y": -77.54,
    "heading": 315
   },
   {
@@ -1855,8 +1855,8 @@
   {
    "id": "lytton_pole_alumni",
    "type": "light_post_tall",
-   "x": -761.0,
-   "y": 47.0,
+   "x": -762.06,
+   "y": 46.01,
    "heading": 223.4,
    "note": "pole on Lytton by the Oaklander, lidar t5082"
   },
@@ -1996,15 +1996,15 @@
   {
    "id": "street_sign_bigelow_tennyson",
    "type": "street_sign",
-   "x": -787.62,
-   "y": 200.41,
+   "x": -787.22,
+   "y": 198.22,
    "heading": 135
   },
   {
    "id": "street_sign_bigelow_lytton",
    "type": "street_sign",
-   "x": -843.39,
-   "y": 146.73,
+   "x": -842.25,
+   "y": 146.29,
    "heading": 135
   },
   {
@@ -2260,9 +2260,10 @@
     ],
     "radius": 2,
     "lanes_forward": 3,
-    "lanes_backward": 1,
-    "centre": "double",
-    "note": "the short piece of Fifth through the Bigelow junction (way 1548313198) between posvar_wpu's and cathedral_heinz's contraflow overrides"
+    "lanes_backward": 0,
+    "centre": "none",
+    "bikeway": {"side": "south", "width": 3.0, "buffer": 0.65},
+    "note": "one way inbound (west): 3 lanes, the right one the red bus lane (PRT, Aug 2026); the former contraflow bus lane along the south kerb (out of service since 4 Jan 2026) is the two-way bikeway, paved Nov 2026, closed until spring 2027 (PRT 20 Nov 2026, OTMA 11 Dec 2026). Bikeway and buffer widths are estimates within the old lane's 3.65 m"
    }
   ],
   "suppress": [],
