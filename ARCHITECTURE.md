@@ -400,6 +400,11 @@ Rendering
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
+  Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit
+  LOD or gradient (`textureLod` / `textureGrad`), or the D3D compiler flattens the branch.
+- `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
+  ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
+  (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, cascade tiles kept across frames (padded, texel-snapped fit, per-cascade
@@ -434,8 +439,8 @@ Rendering
   dithered out in the shader, worn paint (`opacity`) as discarded flecks. No shadows cast.
 
 Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`)
-- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium), and at
-  'aerial' (high) above 80 m, the dome samples a 2048 × 512 cloud panorama the same march refreshes a band of
+- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium, high)
+  the dome samples a cloud panorama (2048 × 512, high 3072 × 768; `SKY_TIERS`) the same march refreshes a band of
   rows per frame (two panoramas, cross-faded and shifted by wind drift); sun, moon, stars, haze and lightning stay
   per pixel. `cloudStats()`, `rebakeClouds()` (called on instant weather switches). `src/atmosphere/scatter.ts`: single scattering.
 - `src/atmosphere/cinemaClouds.ts`: the cinema tier's dome patch (in the cinema chunk): volumetric clouds (the 2D noise
@@ -931,7 +936,7 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
   `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
   `shading` (the compiled `#define CM_DETAIL` tier: 0 low, lean texture noise, no bumps, cheap IBL; 1 medium; 2 high /
-  ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium, `'aerial'` high,
+  ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium / high,
   `'live'` ultra, `'cinema'`; see `src/atmosphere/sky.ts`), `samples` (cinema sub-frames). `CINEMA` is the cinema tier's
   settings (ultra with 4096² cascades, 32 AO samples, a 512² IBL).
   `RenderPipeline.setQuality(q)` and `override({...})` change them. Content modules keep their own tables

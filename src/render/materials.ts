@@ -3,7 +3,7 @@ import { envUniforms } from '../env';
 import {
   CM_ARCH_LIGHT, CM_EMIT, CM_ENV_MAPS, CM_FACADE, CM_FOLIAGE, CM_FRAG_PARS, CM_GLASS, CM_GROUND, CM_HARD, CM_IBL_SCALE, CM_KIND_IDS,
   CM_NOISE_CELLS,
-  CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER,
+  CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER, gatedLampLights,
 } from './shaderchunks';
 import { defaultQuality, isQuality, QUALITY } from './quality';
 
@@ -197,7 +197,7 @@ export const finalizedMaterials = new Set<THREE.Material>();
  *                no fine-grain or bump terms, facades shade the wall or the roof (not both), one env
  *                tap for rough surfaces
  *   1 (medium) : reduced. Texture-tap noise, a few fine terms, bump only on hard surfaces and facades
- *   2 (high / ultra): full shading, unchanged
+ *   2 (high / ultra): full shading (noise from baked textures too; the ground's in groundNoise.ts)
  *   3 (cinema) : full, plus cmCinema.surface (weathering; set by the cinema chunk, src/render/cinema.ts)
  * Weather never changes it (wet / puddle / snow are uniform branches), only quality does.
  */
@@ -348,6 +348,7 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
     fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + cmCinema.surface + CM_ARCH_LIGHT + CM_WEATHER);
     fs = inject(fs, '#include <emissivemap_fragment>', CM_EMIT);
     fs = inject(fs, '#include <lights_physical_fragment>', CM_SPECULAR);
+    fs = inject(fs, '#include <lights_fragment_begin>', gatedLampLights(THREE.ShaderChunk.lights_fragment_begin), 'replace');
     fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + cmCinema.ibl, 'replace');
     shader.fragmentShader = fs;
   };
@@ -371,11 +372,6 @@ export function facadeMaterial(): THREE.MeshStandardMaterial {
   mat.userData.uniforms = { uWindows: { value: 1 } };
   mat.defines = { CM_PROC_FACADE: '' };
   return finalizeMaterial(mat, 'facade');
-}
-
-/** Terrain: ground-cover texture (see src/groundcover.ts) on the heightfield. */
-export function terrainMaterial(map: THREE.Texture): THREE.MeshStandardMaterial {
-  return finalizeMaterial(new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0 }), 'ground');
 }
 
 export type LandscapeKind = 'line' | 'step' | 'object';
