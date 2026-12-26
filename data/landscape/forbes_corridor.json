@@ -9,45 +9,6 @@
  ],
  "surfaces": [
   {
-   "id": "forbes_bus_bay_w",
-   "type": "asphalt",
-   "polygon": [
-    [
-     254.43,
-     -59.21
-    ],
-    [
-     255.68,
-     -60.63
-    ],
-    [
-     259.67,
-     -61.61
-    ],
-    [
-     262.0,
-     -62.11
-    ],
-    [
-     262.17,
-     -58.14
-    ],
-    [
-     260.07,
-     -57.65
-    ],
-    [
-     257.57,
-     -57.06
-    ],
-    [
-     255.07,
-     -56.48
-    ]
-   ],
-   "note": "eastbound bus bay (lidar kerb 10.2 m S of the old centre at x 258-270, Street View Nov 2024: bus pulled in)"
-  },
-  {
    "id": "n_walk_craig",
    "type": "concrete",
    "polygon": [
@@ -167,140 +128,10 @@
    ],
    "angle": 0
   },
-  {
-   "id": "n_strip_cyert",
-   "type": "planting",
-   "polygon": [
-    [
-     120.0,
-     -30.86
-    ],
-    [
-     140.5,
-     -29.9
-    ],
-    [
-     140.5,
-     -33.3
-    ],
-    [
-     120.0,
-     -34.26
-    ]
-   ],
-   "density": 2.5,
-   "mix": {
-    "tall_grass": 3,
-    "grass": 2,
-    "perennial": 1
-   }
-  },
-  {
-   "id": "n_walk_morewood_w",
-   "type": "concrete",
-   "polygon": [
-    [
-     120,
-     -30.7
-    ],
-    [
-     140.5,
-     -29.9
-    ],
-    [
-     141,
-     -29.5
-    ],
-    [
-     141,
-     -25.2
-    ],
-    [
-     120,
-     -27.0
-    ]
-   ],
-   "pattern": "slabs",
-   "unit": [
-    1.5,
-    1.5
-   ]
-  },
-  {
-   "id": "n_walk_busbay",
-   "type": "concrete",
-   "polygon": [
-    [
-     141,
-     -32.7
-    ],
-    [
-     146,
-     -30.0
-    ],
-    [
-     160,
-     -29.7
-    ],
-    [
-     181,
-     -29.6
-    ],
-    [
-     184,
-     -31.6
-    ],
-    [
-     184,
-     -25.4
-    ],
-    [
-     141,
-     -25.2
-    ]
-   ],
-   "pattern": "slabs",
-   "unit": [
-    1.5,
-    1.5
-   ],
-   "angle": 0
-  },
-  {
-   "id": "n_walk_morewood_e",
-   "type": "concrete",
-   "polygon": [
-    [
-     184.0,
-     -25.4
-    ],
-    [
-     191.0,
-     -25.6
-    ],
-    [
-     205.0,
-     -28.4
-    ],
-    [
-     205.0,
-     -32.96
-    ],
-    [
-     195.04,
-     -32.63
-    ],
-    [
-     184.0,
-     -32.4
-    ]
-   ],
-   "pattern": "slabs",
-   "unit": [
-    1.5,
-    1.5
-   ]
-  },
+  {"id": "n_strip_cyert", "type": "planting", "polygon": [[120.0, -30.86], [137.4, -30.05], [137.4, -33.4], [120.0, -34.26]], "density": 2.5, "mix": {"tall_grass": 3, "grass": 2, "perennial": 1}},
+  {"id": "n_walk_morewood_w", "type": "concrete", "polygon": [[120, -30.7], [137.4, -30.0], [137.4, -33.45], [139, -33.0], [140.4, -32.0], [141.8, -30.85], [141.8, -25.2], [120, -27.0]], "pattern": "slabs", "unit": [1.5, 1.5]},
+  {"id": "n_walk_busbay", "type": "concrete", "polygon": [[141.8, -30.85], [143.4, -30.25], [146, -30.0], [160, -29.7], [178.6, -29.6], [180.6, -29.85], [182.6, -30.6], [184.6, -31.6], [184.6, -25.4], [141.8, -25.2]], "pattern": "slabs", "unit": [1.5, 1.5], "angle": 0},
+  {"id": "n_walk_morewood_e", "type": "concrete", "polygon": [[184.6, -25.4], [191.0, -25.6], [205.0, -28.4], [205.0, -32.96], [195.04, -32.63], [187.6, -32.46], [186.2, -32.25], [184.6, -31.6]], "pattern": "slabs", "unit": [1.5, 1.5]},
   {
    "id": "n_walk_east",
    "type": "concrete",
@@ -794,87 +625,7 @@
     1.5
    ]
   },
-  {
-   "id": "s_walk_east",
-   "type": "concrete",
-   "polygon": [
-    [
-     262.0,
-     -63.98
-    ],
-    [
-     256.0,
-     -62.53
-    ],
-    [
-     252.0,
-     -61.47
-    ],
-    [
-     224.0,
-     -55.96
-    ],
-    [
-     224.0,
-     -52.96
-    ],
-    [
-     251.83,
-     -58.44
-    ],
-    [
-     257.03,
-     -59.8
-    ],
-    [
-     262.0,
-     -60.98
-    ]
-   ],
-   "pattern": "slabs",
-   "unit": [
-    1.5,
-    1.5
-   ]
-  },
-  {
-   "id": "n_busbay_asphalt",
-   "type": "asphalt",
-   "polygon": [
-    [
-     138,
-     -33.4
-    ],
-    [
-     141,
-     -32.7
-    ],
-    [
-     146,
-     -30.0
-    ],
-    [
-     160,
-     -29.7
-    ],
-    [
-     181,
-     -29.6
-    ],
-    [
-     184,
-     -31.6
-    ],
-    [
-     184,
-     -33.2
-    ],
-    [
-     138,
-     -34.4
-    ]
-   ]
-  },
+  {"id": "s_walk_east", "type": "concrete", "polygon": [[262.0, -66.4], [254.0, -64.6], [246.0, -62.4], [238.0, -59.9], [224.0, -55.96], [224.0, -52.96], [234, -54.92], [238, -56.0], [242, -57.1], [246, -58.12], [250, -59.1], [254, -60.1], [258, -61.1], [262, -62.1]], "pattern": "slabs", "unit": [1.5, 1.5], "note": "to the lawn 4 m behind the bus bay's kerb: satellite"},
   {
    "id": "tac_craig_n",
    "type": "tactile",
@@ -1175,134 +926,7 @@
    "angle": 180
   }
  ],
- "lines": [
-  {
-   "id": "forbes_bus_bay_curb_w",
-   "type": "curb",
-   "path": [
-    [
-     254.43,
-     -59.21
-    ],
-    [
-     255.68,
-     -60.63
-    ],
-    [
-     259.67,
-     -61.61
-    ],
-    [
-     262.0,
-     -62.11
-    ]
-   ],
-   "height": 0.15,
-   "width": 0.2,
-   "material": "concrete"
-  },
-  {
-   "id": "curb_n_cyert_busbay",
-   "type": "curb",
-   "path": [
-    [
-     92,
-     -35.56
-    ],
-    [
-     96,
-     -35.38
-    ],
-    [
-     100,
-     -35.19
-    ],
-    [
-     104,
-     -35.0
-    ],
-    [
-     108,
-     -34.82
-    ],
-    [
-     112,
-     -34.63
-    ],
-    [
-     116,
-     -34.44
-    ],
-    [
-     120,
-     -34.26
-    ],
-    [
-     124,
-     -34.07
-    ],
-    [
-     128,
-     -33.88
-    ],
-    [
-     132,
-     -33.7
-    ],
-    [
-     136,
-     -33.51
-    ],
-    [
-     141,
-     -32.7
-    ],
-    [
-     146,
-     -30.0
-    ],
-    [
-     160,
-     -29.7
-    ],
-    [
-     181,
-     -29.6
-    ],
-    [
-     184,
-     -31.6
-    ],
-    [
-     185,
-     -32.42
-    ],
-    [
-     188,
-     -32.48
-    ],
-    [
-     191,
-     -32.54
-    ],
-    [
-     194,
-     -32.61
-    ],
-    [
-     197,
-     -32.69
-    ],
-    [
-     200,
-     -32.79
-    ]
-   ],
-   "height": 0.15,
-   "width": 0.18,
-   "material": "concrete"
-  }
- ],
+ "lines": [],
  "markings": [
   {"id": "x_turn_lane_line", "path": [[229, -38.6], [235, -39.91], [240, -41.0], [245, -42.09], [250, -43.34], [255, -44.61], [260, -45.89], [262, -46.4]], "style": "solid", "colour": "white", "width": 0.15},
   {"id": "x_wb_bike_line", "path": [[229, -40.46], [235, -41.76], [240, -42.85], [245, -43.94], [250, -45.22], [255, -46.52], [260, -47.83], [262, -48.35]], "style": "solid", "colour": "white", "width": 0.15},
@@ -2020,46 +1644,10 @@
    "colour": "white",
    "width": 0.15
   },
-  {
-   "id": "e_wb_bike_line_bay",
-   "path": [
-    [
-     145,
-     -34.6
-    ],
-    [
-     160,
-     -34.3
-    ],
-    [
-     183,
-     -34.6
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.15,
-   "dash": [
-    1.0,
-    1.0
-   ]
-  },
-  {
-   "id": "e_wb_bike_line_2",
-   "path": [
-    [
-     183,
-     -34.6
-    ],
-    [
-     196.5,
-     -34.6
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
+  {"id": "e_wb_bike_line_bay_w", "path": [[145, -34.6], [150, -34.5]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [1.0, 1.0]},
+  {"id": "e_wb_bike_line_bay", "path": [[150, -34.5], [160, -34.3], [172.5, -34.45]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "e_wb_bike_line_bay_e", "path": [[172.5, -34.45], [183, -34.6], [186.5, -34.6]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [1.0, 1.0]},
+  {"id": "e_wb_bike_line_2", "path": [[186.5, -34.6], [196.5, -34.6]], "style": "solid", "colour": "white", "width": 0.15},
   {
    "id": "e_eb_bike_line",
    "path": [
@@ -2510,13 +2098,7 @@
     2.6
    ]
   },
-  {
-   "id": "bus_pole_opp_morewood", "text": "(PRT bus stop flag, Forbes Ave opposite Morewood Ave: layout and routes not confirmed in imagery)",
-   "type": "bus_stop_pole",
-   "x": 248.0,
-   "y": -58.38,
-   "heading": 13
-  },
+  {"id": "bus_pole_opp_morewood", "text": "(PRT bus stop flag, Forbes Ave opposite Morewood Ave: layout and routes not confirmed in imagery; at the front door of the bus seen standing in the bay, Street View Nov 2024)", "type": "bus_stop_pole", "x": 262.6, "y": -63.1, "heading": 13},
   {
    "id": "bus_trash_opp_morewood",
    "type": "trash",
@@ -2775,54 +2357,9 @@
     ]
    }
   ],
-  "suppress": [
-   {
-    "polygon": [
-     [
-      255.13,
-      -55.78
-     ],
-     [
-      277.13,
-      -60.91
-     ],
-     [
-      275.9,
-      -66.17
-     ],
-     [
-      253.9,
-      -61.03
-     ]
-    ],
-    "what": [
-     "curbs"
-    ],
-    "note": "eastbound bus bay x 254-277: the real kerb is up to 3.4 m further south (spec curb lines here and in greek_quad)"
-   },
-   {
-    "polygon": [
-     [
-      142,
-      -35.5
-     ],
-     [
-      149,
-      -35.5
-     ],
-     [
-      149,
-      -30.5
-     ],
-     [
-      142,
-      -30.5
-     ]
-    ],
-    "what": [
-     "curbs"
-    ]
-   }
+  "bays": [
+   {"id": "bay_morewood_wb", "polygon": [[137.4, -33.45], [139, -33.0], [140.4, -32.0], [141.8, -30.85], [143.4, -30.25], [146, -30.0], [160, -29.7], [178.6, -29.6], [180.6, -29.85], [182.6, -30.6], [184.6, -31.6], [186.2, -32.25], [187.6, -32.46], [187.6, -34.6], [137.4, -35.2]], "note": "bus bay at Morewood Ave westbound (stop 4407), x 142-179 full depth, 3 m; kerb from 2024 lidar, tapers from satellite; Street View Nov 2024"},
+   {"id": "bay_opp_morewood_eb", "polygon": [[234, -54.92], [238, -56.0], [242, -57.1], [246, -58.12], [250, -59.1], [254, -60.1], [258, -61.1], [262, -62.1], [267.6, -63.28], [269.88, -63.02], [272.11, -62.52], [274.34, -62.05], [276.9, -62.13], [276.9, -60.0], [267.6, -59.6], [254, -57.0], [234, -52.9]], "note": "bus bay in front of the Cohon Center (stop 7117), full depth x 238-268; kerb from 2024 lidar (x 258-277) and satellite; Street View Nov 2024: a 61C stands in it at x 249-261, clear of the lane"}
   ]
  },
  "boundary": [
@@ -2971,5 +2508,5 @@
    -68.9
   ]
  ],
- "notes": "Curbs measured from 2024 lidar ground-return z steps (+-0.3 m), paint lines from lidar return intensity; lane roles from Street View (Nov 2024). Carriageway: OSM centrelines re-fitted (width/shift per way) and auto lane markings turned off; all lane lines drawn here: WB bike lane along the north curb the whole way, EB bike lane along the south curb, painted hatched medians in front of Tepper/Hamburg and west of Morewood, EB left-turn bay at Morewood, 2 EB lanes from the mid-block crossing to Morewood. Bus pull-out bay on the north side x 141-184 (WB Morewood stop) as an asphalt surface + curb line; the OSM carriageway still has its own curb along the through lane there. BRIDGE GAP: Forbes crosses Junction Hollow / the CSX line on a bridge (x -145..-73, OSM bridge=yes layer=1, lidar class 17). The pipeline drops bridges and the terrain DEM is the valley floor 6-16 m below the deck, so nothing is drawn there (no deck, barriers, sidewalks or lights) - needs a bridge feature in the pipeline. South side x -258..-150 was the R.K. Mellon Hall construction site in 2024 (jersey barriers + fence over the sidewalk and shoulder); drawn as the finished 3.2 m sidewalk. Street-light positions are ~30 m spaced estimates except the lidar-resolved poles; signal poles from lidar where resolved (Tepper NE/SW, Craig SE, Morewood NE/SE). No on-street parking, meters, newspaper boxes or utility poles seen on this stretch. Pavement symbols (bike symbols, turn arrows, ONLY) not representable. Trees t396 and t407 removed: lidar artefacts (narrow sparse returns at the kerb; t396 is the street light pole at the south kerb in Street View Nov 2024 at 4763 Forbes Ave)."
+ "notes": "Curbs measured from 2024 lidar ground-return z steps (+-0.3 m), paint lines from lidar return intensity; lane roles from Street View (Nov 2024). Carriageway: OSM centrelines re-fitted (width/shift per way) and auto lane markings turned off; all lane lines drawn here: WB bike lane along the north curb the whole way, EB bike lane along the south curb, painted hatched medians in front of Tepper/Hamburg and west of Morewood, EB left-turn bay at Morewood, 2 EB lanes from the mid-block crossing to Morewood. Bus pull-out bay on the north side x 141-184 (WB Morewood stop) and eastbound bus bay in front of the Cohon Center (x 234-277): streets.bays, part of the kerbed carriageway. BRIDGE GAP: Forbes crosses Junction Hollow / the CSX line on a bridge (x -145..-73, OSM bridge=yes layer=1, lidar class 17). The pipeline drops bridges and the terrain DEM is the valley floor 6-16 m below the deck, so nothing is drawn there (no deck, barriers, sidewalks or lights) - needs a bridge feature in the pipeline. South side x -258..-150 was the R.K. Mellon Hall construction site in 2024 (jersey barriers + fence over the sidewalk and shoulder); drawn as the finished 3.2 m sidewalk. Street-light positions are ~30 m spaced estimates except the lidar-resolved poles; signal poles from lidar where resolved (Tepper NE/SW, Craig SE, Morewood NE/SE). No on-street parking, meters, newspaper boxes or utility poles seen on this stretch. Pavement symbols (bike symbols, turn arrows, ONLY) not representable. Trees t396 and t407 removed: lidar artefacts (narrow sparse returns at the kerb; t396 is the street light pole at the south kerb in Street View Nov 2024 at 4763 Forbes Ave)."
 }
