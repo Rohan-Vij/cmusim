@@ -1,0 +1,41 @@
+{
+  "_doc": "What scripts/sound-pack.mjs cuts from the original recordings (not in the repo) for src/audio. Each sound has options in order of preference: the first whose file may be used wins; with none left it is made in code (src/audio/synth.ts), or silent when marked `real` in src/audio/sounds.ts. An option: file, cuts [[start s, length s], one per variation], hp / lp (Hz), fade [in, out] (s), flat (s: evens out the level of a loop), layers [[start s, speed], ...] (laid over the cut), kbps.",
+  "_archive": "approved by the user on 2026-12-26, set to false to remove them all (then run scripts/sound-pack.mjs; it needs no originals for that)",
+  "internetArchive": true,
+  "sounds": {
+    "step_concrete": [{ "file": "footsteps-concrete-2.mp3", "cuts": [[2.113, 0.4], [3.093, 0.4], [4.053, 0.4], [6.508, 0.4], [7.043, 0.4], [22.503, 0.4]], "hp": 60 }],
+    "step_gravel": [{ "file": "footsteps-gravel-2.mp3", "cuts": [[7.925, 0.42], [6.02, 0.42], [4.84, 0.42], [2.91, 0.44], [1.72, 0.46]], "hp": 60, "fade": [0.004, 0.06] }],
+    "step_grass": [{ "file": "footsteps-grass-1.flac", "cuts": [[12.935, 0.42], [38.915, 0.42], [40.085, 0.42], [63.5, 0.42], [36.9, 0.42]], "hp": 70, "lp": 2800, "fade": [0.004, 0.08] }],
+    "step_wood": [{ "file": "footsteps-wood-1.flac", "cuts": [[13.363, 0.4], [6.373, 0.4], [7.403, 0.4], [37.558, 0.4], [14.548, 0.4]], "hp": 60 }],
+    "step_snow": [
+      { "file": "footsteps-snow-1.flac", "cuts": [[52.925, 0.42], [39.9, 0.42], [15.415, 0.42], [8.775, 0.42], [59.565, 0.42]], "hp": 80, "fade": [0.004, 0.08] },
+      { "file": "footsteps-snow-2.mp3", "cuts": [[8.06, 0.42], [4.405, 0.42], [9.075, 0.42]], "hp": 90, "fade": [0.004, 0.08] }
+    ],
+    "step_wet": [{ "file": "footsteps-wet-ground-1.flac", "cuts": [[15.58, 0.36], [3.66, 0.36], [1.91, 0.36], [21.88, 0.36], [6.47, 0.36]], "hp": 700, "fade": [0.003, 0.08] }],
+    "car_drive": [{ "file": "car-passing-4.ogg", "cuts": [[6.1, 5]], "hp": 100, "flat": 0.6 }],
+    "car_idle": [{ "file": "car-idling-1.flac", "cuts": [[4.5, 7]], "hp": 45, "flat": 0.8, "kbps": 32 }],
+    "bus_drive": [{ "file": "bus-driving-1.ogg", "cuts": [[42.5, 7]], "hp": 40, "flat": 0.8 }],
+    "bus_idle": [{ "file": "bus-driving-1.ogg", "cuts": [[65, 7.5]], "hp": 40, "flat": 0.8, "kbps": 32 }],
+    "door": [{ "file": "bus-air-brake-1.ogg", "cuts": [[6.1, 2.1], [16.19, 2.1]], "hp": 200, "fade": [0.002, 0.3] }],
+    "horn": [{ "file": "car-horn-1.flac", "cuts": [[0.47, 0.52], [0.98, 0.24]], "hp": 200 }],
+    "train_roll": [{ "file": "freight-train-passing-1.flac", "cuts": [[8, 16]], "hp": 45, "flat": 1.5 }],
+    "loco": [{ "file": "diesel-locomotive-1.ogg", "cuts": [[68, 9]], "hp": 35, "flat": 0.8, "kbps": 32 }],
+    "train_horn": [{ "file": "train-horn-1.ogg", "cuts": [[0.98, 12.5]], "hp": 120, "fade": [0.02, 0.6] }],
+    "wheels": [{ "file": "small-wheels-rolling-1.flac", "cuts": [[7.4, 4.2]], "hp": 60, "flat": 0.5, "kbps": 64 }],
+    "robin": [{ "file": "american-robin-1.mp3", "cuts": [[60.4, 2.1], [80.07, 2.3], [90.49, 2.4], [44.05, 2.4]], "hp": 1200, "fade": [0.02, 0.1] }],
+    "cardinal": [{ "file": "northern-cardinal-1.ogg", "cuts": [[104.95, 2.6], [124.35, 2.7], [152.67, 2.4]], "hp": 1300, "fade": [0.04, 0.2] }],
+    "crow": [{ "file": "american-crow-2.mp3", "cuts": [[100.22, 1.3], [41.54, 1.3], [26.16, 1.25], [113.71, 1.3]], "hp": 400, "fade": [0.02, 0.15] }],
+    "jay": [{ "file": "blue-jay-1.ogg", "cuts": [[21.23, 0.45], [20.21, 0.42], [24.12, 0.45], [22.7, 0.45]], "hp": 1400, "fade": [0.02, 0.1] }],
+    "pigeon": [{ "file": "pigeons-1.flac", "cuts": [[0.78, 2.1], [3.44, 1.95], [5.94, 2.05]], "hp": 200, "fade": [0.03, 0.15] }],
+    "geese": [{ "file": "canada-geese-1.mp3", "cuts": [[5.1, 12.6]], "hp": 300, "fade": [0.8, 1.8] }],
+    "cricket": [{ "file": "crickets-night-1.mp3", "cuts": [[4, 13]], "hp": 2200, "flat": 1.5 }],
+    "cicada": [{ "file": "cicadas-1.mp3", "cuts": [[8, 12]], "hp": 1500, "flat": 1.5 }],
+    "wind": [{ "file": "wind-steady-1.flac", "cuts": [[34, 22]], "hp": 60, "flat": 3, "kbps": 32 }],
+    "rain": [{ "file": "rain-steady-1.ogg", "cuts": [[14, 16]], "hp": 260, "flat": 2, "kbps": 64 }],
+    "rain_heavy": [{ "file": "heavy-rain-1.flac", "cuts": [[20, 14]], "hp": 80, "flat": 2, "kbps": 64 }],
+    "thunder_near": [{ "file": "thunder-near-1.mp3", "cuts": [[3.16, 16.5]], "hp": 30, "fade": [0.02, 5] }],
+    "thunder_far": [{ "file": "thunder-distant-1.mp3", "cuts": [[17, 24], [60, 28]], "hp": 28, "fade": [0.5, 5] }],
+    "crowd": [{ "file": "crowd-murmur-2.wav", "cuts": [[2, 17]], "layers": [[21, 0.94], [38, 1.05]], "hp": 120, "lp": 1700, "flat": 2 }],
+    "fountain": [{ "file": "fountain-1.mp3", "cuts": [[4, 11]], "hp": 120, "flat": 2, "kbps": 64 }]
+  }
+}

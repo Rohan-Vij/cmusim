@@ -18,6 +18,8 @@ export interface PlayerState {
   mode: 'walk' | 'fly' | 'swing' | 'drive';
   /** horizontal speed, m/s (|velocity.xz|) */
   speed: number;
+  /** crouching on foot (C / Ctrl) */
+  crouching?: boolean;
 }
 
 export interface PlayerStateSource {
