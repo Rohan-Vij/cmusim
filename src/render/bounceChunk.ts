@@ -16,24 +16,29 @@ const f = (v: number) => v.toFixed(4);
  */
 const USED = 'CM_DETAIL >= 1 && CM_KIND != 3 && CM_KIND != 4 && CM_KIND != 5';
 
-/** the grid lookup at (world) p, height h over the base map: what the sky leaves and what comes back */
-const FETCH = (v: string, b: string, uv: string, h: string) => `
-    float bL = min( ${LAYER_GLSL.replace(/\bh\b/g, h)}, ${f(LAYERS - 1)} );
-    ${v} = textureLod( uBncVis, vec3( ${uv}, ( bL + 1.5 ) * ${f(1 / (LAYERS + 1))} ), 0.0 );
-    ${b} = textureLod( uBncLit, vec3( ${uv}, ( bL + 0.5 ) * ${f(1 / LAYERS)} ), 0.0 );`;
+/** the grid lookups at uv, height h over the base map: what the sky leaves (VIS) and what comes back (LIT) */
+const LAYER = (h: string) => `float bL = min( ${LAYER_GLSL.replace(/\bh\b/g, h)}, ${f(LAYERS - 1)} );`;
+const VIS = (uv: string) => `textureLod( uBncVis, vec3( ${uv}, ( bL + 1.5 ) * ${f(1 / (LAYERS + 1))} ), 0.0 )`;
+const LIT = (uv: string) => `textureLod( uBncLit, vec3( ${uv}, ( bL + 0.5 ) * ${f(1 / LAYERS)} ), 0.0 )`;
 const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.5 / (LAYERS + 1))} ), 0.0 ).r * uBncK.w`;
 const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
 
-/** walls go back to the open light between these distances from the camera (m) */
-const FAR = [140, 210];
+/** walls go back to the open light between these distances from the camera (m): most of a view's wall pixels lie beyond, and those read nothing */
+const FAR = { medium: [45, 70], high: [80, 120] };
+/** the ground likewise, much farther out: its shade between buildings shows from the air */
+const FAR_GROUND = { medium: [110, 170], high: [150, 230] };
+const near = (r: typeof FAR) => `( 1.0 - smoothstep( CM_DETAIL == 1 ? ${f(r.medium[0])} : ${f(r.high[0])}, CM_DETAIL == 1 ? ${f(r.medium[1])} : ${f(r.high[1])}, distance( vCmW, cameraPosition ) ) )`;
+/** a wall that sees nearly all it could of the sky (this share short of it, from .. to) keeps the open light and skips the second read */
+const SHUT = [0.02, 0.12];
 /** the layer (a fraction) a lookup from the ground falls on */
 const GROUND = layerAt(REACH);
-/** the arithmetic of relight(): needs bN (world normal), bV, bB; gives bOpen, bR and bAdd */
+/** the arithmetic of relight(): needs bN (world normal) and bV, then bB; gives bOpen, bR, then bAdd */
 const TERMS = `
     float bUp = bN.y * bN.y, bTop = bN.y > 0.0 ? bUp : 0.0;
     float bOpen = bTop + 0.5 * ( 1.0 - bUp );
     float bVis = clamp( bTop * bV.x + ( 1.0 - bUp ) * bV.y + dot( bV.zw - ${f(128 / 255)}, bN.xz ), 0.0, 1.0 );
-    float bR = ${f(LIFT)} * ( 1.0 + ${f(DEPTH)} * ( min( bVis / max( bOpen, 0.02 ), 1.2 ) - 1.0 ) );
+    float bR = ${f(LIFT)} * ( 1.0 + ${f(DEPTH)} * ( min( bVis / max( bOpen, 0.02 ), 1.2 ) - 1.0 ) );`;
+const ADD = `
     vec3 bTint = mix( vec3( bB.z, 1.0 - bB.z - bB.w, bB.w ), vec3( 0.3333 ), uBncK.y );
     vec3 bAdd = ( 1.0 - bVis ) * ${f(3 * LIT_MAX)} * bTint * ( bB.x * uBncSky + bB.y * uBncSun );`;
 const UNIFORMS = `
@@ -62,24 +67,32 @@ export const CM_BOUNCE_VERT = /* glsl */ `
 #if ${USED}
   #ifdef CM_BOUNCE_VERTEX
   vBnc = vec4( 0.0, 0.0, 0.0, 1.0 );
-  if ( uBncK.x > 0.0 ) {
+  // (tufts that don't stand are parked 1 km down, landscape/grass.ts: they fall out here too)
+  float bNear = uBncK.x;
+  #if CM_KIND == 0
+  if ( bNear > 0.0 ) bNear *= ${near(FAR_GROUND)};
+  #else
+  if ( bNear > 0.0 ) bNear *= ${near(FAR)};
+  #endif
+  if ( bNear > 0.0 ) {
     #if CM_KIND == 0
     // the ground faces up and is the base map, near enough: one place in the layers, one term of the four
     vec2 bUv = ( vCmW.xz - uBncBox.xy ) * uBncBox.zw;
     float bV = textureLod( uBncVis, vec3( bUv, ${f((GROUND + 1.5) / (LAYERS + 1))} ), 0.0 ).x;
     vec4 bB = textureLod( uBncLit, vec3( bUv, ${f((GROUND + 0.5) / LAYERS)} ), 0.0 );
     vec3 bTint = mix( vec3( bB.z, 1.0 - bB.z - bB.w, bB.w ), vec3( 0.3333 ), uBncK.y );
-    vBnc = vec4( ( uBncK.x * ( 1.0 - bV ) * ${f(3 * LIT_MAX)} ) * bTint * ( bB.x * uBncSky + bB.y * uBncSun ),
-      1.0 + uBncK.x * ( ${f(LIFT)} * ( 1.0 + ${f(DEPTH)} * ( bV - 1.0 ) ) - 1.0 ) );
+    vBnc = vec4( ( bNear * ( 1.0 - bV ) * ${f(3 * LIT_MAX)} ) * bTint * ( bB.x * uBncSky + bB.y * uBncSun ),
+      1.0 + bNear * ( ${f(LIFT)} * ( 1.0 + ${f(DEPTH)} * ( bV - 1.0 ) ) - 1.0 ) );
     #else
     vec3 bN = inverseTransformDirection( transformedNormal + vec3( 0.0, 1e-5, 0.0 ), viewMatrix ); // (normalized; never of zero length)
     vec3 bP = vCmW + bN * ${f(REACH)};
     vec2 bUv = ( bP.xz - uBncBox.xy ) * uBncBox.zw;
     float bH = bP.y - ( ${BASE('bUv')} );
-    float bOn = uBncK.x * ${FADE('bH')};
-    vec4 bV, bB;
-    ${FETCH('bV', 'bB', 'bUv', 'bH')}
+    float bOn = bNear * ${FADE('bH')};
+    ${LAYER('bH')}
+    vec4 bV = ${VIS('bUv')}, bB = ${LIT('bUv')};
     ${TERMS}
+    ${ADD}
     vBnc = vec4( bOn * ( bAdd - ( 1.0 - bOpen ) * uBncGround * bR ), 1.0 + bOn * ( bR - 1.0 ) );
     #endif
   }
@@ -113,7 +126,11 @@ export const CM_BOUNCE = /* glsl */ `
   #endif
 }
 #else
-if ( uBncK.x > 0.0 ) {
+float bNear = uBncK.x;
+#if CM_KIND == 1
+if ( bNear > 0.0 ) bNear *= ${near(FAR)};
+#endif
+if ( bNear > 0.0 ) {
   vec3 bN = cmN, bP = vCmW + bN * ${f(REACH)}; // look up in front of the surface, never at the probes behind the wall
   vec2 bUv = ( bP.xz - uBncBox.xy ) * uBncBox.zw;
   #if CM_KIND == 0
@@ -123,19 +140,23 @@ if ( uBncK.x > 0.0 ) {
   #else
   float bH = bP.y - vBncBase;
   #endif
-  float bOn = uBncK.x * ${FADE('bH')};
-  #if CM_KIND == 1
-  bOn *= 1.0 - smoothstep( ${f(FAR[0])}, ${f(FAR[1])}, distance( vCmW, cameraPosition ) );
-  #endif
+  float bOn = bNear * ${FADE('bH')};
   if ( bOn > 0.0 ) {
-    vec4 bV, bB;
-    ${FETCH('bV', 'bB', 'bUv', 'bH')}
+    ${LAYER('bH')}
+    vec4 bV = ${VIS('bUv')};
     ${TERMS}
+    #if CM_KIND == 1
+    bOn *= smoothstep( ${f(SHUT[0])}, ${f(SHUT[1])}, 1.0 - bVis / max( bOpen, 0.02 ) );
+    #endif
+    if ( bOn > 0.0 ) {
+    vec4 bB = ${LIT('bUv')};
+    ${ADD}
     vec3 bWas = irradiance + iblIrradiance, bNow = max( bWas - ( 1.0 - bOpen ) * uBncGround, vec3( 0.0 ) ) * bR + bAdd;
     iblIrradiance = max( iblIrradiance + bOn * ( bNow - bWas ), vec3( 0.0 ) );
   #if defined( RE_IndirectSpecular )
     radiance *= mix( 1.0, min( bR, 1.0 ), bOn * material.roughness );
   #endif
+    }
   }
 }
 #endif

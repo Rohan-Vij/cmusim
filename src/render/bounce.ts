@@ -9,12 +9,13 @@ import { getShadingDetail, renderUniforms } from './materials';
  * The baked bounced light at runtime (docs/BOUNCE_LIGHT.md), its own chunk, imported after the first frames. The grid
  * is fetched and unpacked in a worker, uploaded one slice per frame and faded in. Weather, season, night and lightning are
  * uniforms. Only the sun's direction is in a texture: once it has moved TURN, the coarse set is blended again for the new place,
- * CHUNK probes a frame, and its slices replaced as they are done.
+ * CHUNK probes or ROWS rows of upload a frame.
  */
 const FADE = 2.5; // s
 /** cosine of the turn (1.2 degrees, about 5 minutes) after which the sun's bounce is blended again */
 const TURN = Math.cos(1.2 * Math.PI / 180);
-const CHUNK = 1500; // (under 0.1 ms; all of them in about 190 frames)
+const CHUNK = 600; // (some 0.04 ms; all of them in about 500 frames, uploads included)
+const ROWS = 32;   // rows of a slice sent at once, in a frame of their own
 
 export class BounceLighting {
   /** 'off' until something needs it (low has none), then 'loading', 'uploading', 'on', or 'failed' */
@@ -29,7 +30,8 @@ export class BounceLighting {
   private vis: THREE.Data3DTexture | null = null;
   private lit: THREE.Data3DTexture | null = null;
   private slice = 0;
-  private at = 0;
+  private at = 0;   // probes worked out
+  private sent = 0; // rows sent
   private busy = false;
   private readonly sun = new THREE.Vector3(0, 0, 0);
   private mix = new Float32Array(1);
@@ -70,20 +72,28 @@ export class BounceLighting {
     w.postMessage(new URL(this.url, location.href).href);
   }
 
-  private put(src: THREE.Data3DTexture, dst: THREE.Data3DTexture, slice: number) {
+  private put(src: THREE.Data3DTexture, dst: THREE.Data3DTexture, slice: number, y0 = 0, y1 = Infinity) {
     const i = src.image as { width: number; height: number };
-    this.box.min.set(0, 0, slice);
-    this.box.max.set(i.width, i.height, slice + 1);
-    this.renderer.copyTextureToTexture(src, dst, this.box, this.to.set(0, 0, slice));
+    this.box.min.set(0, y0, slice);
+    this.box.max.set(i.width, Math.min(y1, i.height), slice + 1);
+    this.renderer.copyTextureToTexture(src, dst, this.box, this.to.set(0, y0, slice));
   }
 
-  /** One step of the sun's blend; the slices it completes go to the GPU. */
-  private blend(chunk: number) {
-    const { h } = this.g!.data, n = h.lx * h.lz, end = Math.min(this.at + chunk, n * h.layers), px = (this.litSrc!.image as { data: Uint8Array }).data;
-    composeLit(this.g!.data as never, this.mix, px, this.at, end);
-    for (let k = Math.floor(this.at / n); (k + 1) * n <= end; k++) this.put(this.litSrc!, this.lit!, k);
-    this.at = end;
-    if (end === n * h.layers) { this.busy = false; this.blends++; }
+  /** One step of the sun's blend: some probes worked out, or a finished band of rows sent to the GPU. */
+  private blend(film: boolean) {
+    const { h } = this.g!.data, n = h.lx * h.lz, all = n * h.layers;
+    do {
+      const slice = Math.floor(this.sent / h.lz), y = this.sent % h.lz, y1 = Math.min(y + ROWS, h.lz), need = slice * n + y1 * h.lx;
+      if (this.at < need) {
+        const end = film ? all : Math.min(this.at + CHUNK, need);
+        composeLit(this.g!.data as never, this.mix, (this.litSrc!.image as { data: Uint8Array }).data, this.at, end);
+        this.at = end;
+      } else {
+        this.put(this.litSrc!, this.lit!, slice, y, y1);
+        this.sent += y1 - y;
+      }
+    } while (film && this.sent < h.lz * h.layers);
+    if (this.sent === h.lz * h.layers) { this.busy = false; this.blends++; }
   }
 
   /** Per frame, after the pipeline has placed its key light: `dir` toward it, its colour and intensity. */
@@ -94,12 +104,12 @@ export class BounceLighting {
     if (!this.busy && this.sun.dot(dir) < TURN) {
       this.sun.copy(dir);
       sunMix(this.g.data.h, dir.x, dir.y, dir.z, this.mix);
-      this.at = 0;
+      this.at = this.sent = 0;
       this.busy = true;
     }
     const film = getShadingDetail() >= 3; // cinema: frames may be slow, but none may show a half-done step
     while (this.state === 'uploading' && this.slice <= this.g.data.h.layers) { this.put(this.visSrc!, this.vis!, this.slice++); if (!film) return; }
-    if (this.busy) this.blend(film ? Infinity : CHUNK);
+    if (this.busy) this.blend(film);
     if (this.state === 'uploading') {
       if (this.busy) return;
       renderUniforms.uBncVis.value = this.vis;
