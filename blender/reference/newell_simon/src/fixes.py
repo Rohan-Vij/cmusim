@@ -24,7 +24,7 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-_HERE = r"C:/Users/Rohan/Documents/code/2026/cmusim/blender/reference/newell_simon/src"
+_HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(_HERE, "facades.py"), encoding="utf-8").read()
 exec(_src[:_src.index("# ================================================================== build")], globals())
 # -> W, G, gz, mat, MB, box_uv, Wall, coll, emit, NB, PW, PE, NEND, ... (no geometry is built by the header)
@@ -138,9 +138,11 @@ LOG.append(("roof dup faces removed", remove_covered("M_NorthBar_Roof", ["M_Nort
 # M_InfillEast (top 13.90) stops at the east wall u 71.7; the roof slab M_InfillEast_Roof spans v -179.6..-174.6 out to
 # the eave line u 73.3; the bar eaves start at v -174.2 (north) and -180.25 (south). Two 0.4-0.65 m strips were open.
 mb = gmb()
-for va, vb in ((-174.70, -174.10), (-180.35, -179.50)):
-    mb.box(71.5, 73.30, va, vb, 13.50, 13.90, "MAT_RoofMembrane", "T")
-    mb.box(71.5, 73.30, va, vb, 13.50, 13.90, "MAT_MetalPanel", "RD")
+# The strips lie 3 cm under the infill top / glass-wall head (13.90), and the south one's underside 3 cm above the
+# south bar's soffit (13.50), so no two materials share a plane.
+for va, vb, zu in ((-174.70, -174.10, 13.50), (-180.35, -179.50, 13.53)):
+    mb.box(71.5, 73.30, va, vb, zu, 13.87, "MAT_RoofMembrane", "T")
+    mb.box(71.5, 73.30, va, vb, zu, 13.87, "MAT_MetalPanel", "RD")
 emit("FIX_Roof_EastSeamFill", mb, Matrix.Identity(4), "FIXES", nocollide=True)
 
 # ------------------------------------------------------------------ arch geometry
@@ -168,7 +170,7 @@ if ARCH:
         tt = 0.04
         pts = [(uc - ss * tt, zs + cc * tt), (uc + cc * (R - 0.02) - ss * tt, zs + ss * (R - 0.02) + cc * tt),
                (uc + cc * (R - 0.02) + ss * tt, zs + ss * (R - 0.02) - cc * tt), (uc + ss * tt, zs - cc * tt)]
-        mb.face([(p[0], 0.05, p[1]) for p in pts], (0, 1, 0), "MAT_WindowFrameGreen")
+        mb.face([(p[0], 0.055, p[1]) for p in pts], (0, 1, 0), "MAT_WindowFrameGreen")
     mb.box(a0, a1, 0, 0.07, zs - 0.06, zs + 0.06, "MAT_WindowFrameGreen", "FTD")
     for f in (1 / 3, 2 / 3):
         uu = a0 + (a1 - a0) * f
