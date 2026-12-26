@@ -82,6 +82,18 @@ export class WearLibrary {
     return p;
   }
 
+  private readonly fits = new Map<string, Map<Piece, Skin>>();
+  /** settle(), kept for the last few sets of clothes: it does not depend on the body's shape, so a slider only moves points */
+  settled(names: string[], pieces: Piece[]): Map<Piece, Skin> {
+    const key = names.join();
+    let f = this.fits.get(key);
+    if (!f) f = settle(names.map((name, i) => ({ name, piece: pieces[i] })), this.arms);
+    this.fits.delete(key); // (to the end: the oldest goes first)
+    this.fits.set(key, f);
+    if (this.fits.size > 24) this.fits.delete(this.fits.keys().next().value!);
+    return f;
+  }
+
   private alloc(n: number): Omit<Piece, 'fine' | 'coarse' | 'u'> {
     return {
       n, pos: new Float32Array(n * 3), normal: new Float32Array(n * 3), bone: new Uint8Array(n * 4), weight: new Uint8Array(n * 4), a: new Float32Array(n * 3),
@@ -381,7 +393,10 @@ export function settle(all: readonly { name: string; piece: Piece }[], arms: Rea
  * The neck of a head: what does not move with the head alone, and a lid on its rim (y about 1.58 m) where it is an open tube.
  * First person looks down into the collar, which is hollow without it.
  */
+const necks = new WeakMap<Piece, Uint32Array>();
 function neckOf(p: Piece): Uint32Array {
+  const known = necks.get(p);
+  if (known) return known;
   const out: number[] = [], up = (v: number) => p.headW[v] > 0.99;
   const at = (v: number) => `${Math.round(p.pos[v * 3] * 5000)},${Math.round(p.pos[v * 3 + 1] * 5000)},${Math.round(p.pos[v * 3 + 2] * 5000)}`;
   const edges = new Map<string, number[]>(); // (by place: the corners of a seam are several vertices)
@@ -399,13 +414,15 @@ function neckOf(p: Piece): Uint32Array {
   const turn = (v: number) => Math.atan2(p.pos[v * 3] - x, p.pos[v * 3 + 2] - z);
   ring.sort((a, b) => turn(a) - turn(b)); // counter-clockwise from above
   for (let i = 1; i + 1 < ring.length; i++) out.push(ring[0], ring[i], ring[i + 1]);
-  return new Uint32Array(out);
+  const neck = new Uint32Array(out);
+  necks.set(p, neck);
+  return neck;
 }
 
 export function wearGeometry(lib: WearLibrary, c: Costume): { geometry: THREE.BufferGeometry; ranges: Ranges } {
   const { body, head } = wearParts(c);
   const bodyP = body.map((n) => lib.piece(n)), headP = head.map((n) => lib.piece(n)), all = [...bodyP, ...headP];
-  const worn = settle([...body, ...head].map((name, i) => ({ name, piece: all[i] })), lib.arms);
+  const worn = lib.settled([...body, ...head], all);
   const look = wearLook(c), g = new THREE.BufferGeometry();
   const n = all.reduce((s, p) => s + p.n, 0);
   const pos = new Float32Array(n * 3), normal = new Float32Array(n * 3), rest = new Float32Array(n * 4);
@@ -476,6 +493,12 @@ export class WearBody {
     m.onBeforeCompile = wearShader;
     m.customProgramCacheKey = () => 'avatar-wear';
     if (!plain) finalizeMaterial(m, 'emissive'); // as the crowd's: no surface noise, weather applies
+  }
+
+  /** Unpack the clothes of a costume, the first half of the work of set(), to spread it over two frames. */
+  unpack(c: Costume) {
+    const { body, head } = wearParts(c);
+    for (const n of [...body, ...head]) this.lib.piece(n);
   }
 
   /** Dress in a costume. True when the geometry is a new one. */

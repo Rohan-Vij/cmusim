@@ -120,6 +120,18 @@ function callTailor(): Promise<void> {
   }).catch((e) => { tailoring = null; throw e; }));
 }
 
+/** In a running world one avatar is dressed per frame (15 to 90 ms of work each): a full server's players must not all land in one. */
+const fittings: (() => void)[] = [];
+function fitLater(job: () => void) {
+  if (fittings.push(job) === 1) requestAnimationFrame(fitNext);
+}
+function fitNext() {
+  try { fittings[0](); } finally {
+    fittings.shift();
+    if (fittings.length) requestAnimationFrame(fitNext);
+  }
+}
+
 let template: Template | null = null;
 let loading: Promise<Template> | null = null;
 let defaultCamera: THREE.Camera | null = null;
@@ -492,8 +504,10 @@ export class Avatar implements AvatarInstance {
     this.dress();
   }
 
-  /** Put the detailed character on the skinned mesh, or take it off, as the costume asks. */
-  private dress() {
+  /** waiting for its turn to be dressed */
+  private fitting = false;
+  /** Put the detailed character on the skinned mesh, or take it off, as the costume asks. `now`: its turn has come. */
+  private dress(now = false) {
     const mesh = this.skinned;
     if (!mesh || !template || this.disposed) return;
     if (!isDetailed(this.look)) {
@@ -506,6 +520,15 @@ export class Avatar implements AvatarInstance {
       callTailor().then(() => this.dress()).catch((e) => console.warn(`[avatar] ${(e as Error).message}: the classic look stays`));
       return;
     } else {
+      const pl = (window as unknown as { cmusim?: { pipeline?: Compiler } }).cmusim?.pipeline;
+      if (!now && !this.plain && pl?.compileLate) {
+        if (!this.wear) mesh.geometry = geometryFor(template, costumeParts(this.look)); // the classic look until its turn
+        if (this.fitting) return;
+        this.fitting = true;
+        fitLater(() => { if (isDetailed(this.look) && !this.disposed) (this.wear ??= tailor!(this.uniforms, this.plain)).unpack(this.look); });
+        fitLater(() => { this.fitting = false; this.dress(true); });
+        return;
+      }
       const wear = (this.wear ??= tailor(this.uniforms, this.plain));
       const fresh = wear.set(this.look);
       const on = () => {
@@ -515,7 +538,6 @@ export class Avatar implements AvatarInstance {
         mesh.material = wear.material;
         this.bear();
       };
-      const pl = (window as unknown as { cmusim?: { pipeline?: Compiler } }).cmusim?.pipeline;
       if (this.plain || wearCompiled || mesh.material === wear.material || !pl?.compileLate) {
         if (!this.plain) wearCompiled = true;
         on();
