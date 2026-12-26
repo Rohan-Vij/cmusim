@@ -146,7 +146,7 @@ export class World {
       this.step(pos.x, pos.y, pos.z, 0.2 + 0.25 * hard, 0.97);
     } else if (hit && walking && s.grounded) {
       const v = s.speed;
-      this.step(pos.x, pos.y, pos.z, f.gait === 'turn' ? 0.06 : p.motor?.crouching ? 0.05 : 0.09 + 0.2 * smooth(1, 8, v), v > 4 ? 0.96 : 1);
+      this.step(pos.x, pos.y, pos.z, f.gait === 'turn' ? 0.06 : p.motor?.crouching ? 0.06 : 0.14 + 0.18 * smooth(1, 8, v), v > 4 ? 0.96 : 1);
     }
     if (dt > 0) { f.ground = s.grounded; f.vy = s.velocity.y; }
   }

@@ -82,50 +82,50 @@ export function synth(name: SoundName, variant: number, sr = SOUNDS[name].rate):
     // ---------------------------------------------------------------- feet
     case 'step_concrete': case 'step_asphalt': case 'step_brick': {
       const { o, j, toe } = step();
-      burst(o, 0, 0.001, 0.007, 1900 * j, 0.8, 1);
-      burst(o, 0.002, 0.002, 0.022, 520 * j, 0.9, 0.9);
-      tone(o, 0, 0.022, 150 * j, 85, 0.3);
-      burst(o, toe, 0.012, 0.03, 2900 * j, 0.7, 0.24);
-      burst(o, toe + 0.012, 0.002, 0.009, 1300 * j, 0.9, 0.3);
+      burst(o, 0, 0.001, 0.008, 1050 * j, 1.1, 1);
+      burst(o, 0.001, 0.002, 0.016, 520 * j, 1.1, 0.75);
+      tone(o, 0, 0.018, 190 * j, 120, 0.1);
+      burst(o, toe, 0.01, 0.025, 1700 * j, 0.8, 0.14);
+      burst(o, toe + 0.012, 0.002, 0.009, 900 * j, 1, 0.26);
       return o;
     }
     case 'step_grass': {
       const { o, j, toe } = step();
-      burst(o, 0, 0.018, 0.045, 1500 * j, 0.5, 0.7);
-      burst(o, 0.01, 0.03, 0.05, 4200 * j, 0.6, 0.3);
-      tone(o, 0, 0.03, 95 * j, 60, 0.35, 0.006);
-      grains(o, 0.01, 0.16, 12, 2200, 6000, 0.003, 0.35);
-      burst(o, toe + 0.02, 0.03, 0.04, 2600 * j, 0.6, 0.25);
+      burst(o, 0, 0.018, 0.045, 700 * j, 0.7, 0.8);
+      burst(o, 0.01, 0.03, 0.055, 2300 * j, 0.7, 0.26);
+      tone(o, 0, 0.03, 130 * j, 80, 0.12, 0.006);
+      grains(o, 0.01, 0.2, 16, 1200, 4200, 0.003, 0.3);
+      burst(o, toe + 0.03, 0.03, 0.05, 1700 * j, 0.7, 0.24);
       return o;
     }
     case 'step_gravel': {
       const { o, j, toe } = step();
-      tone(o, 0, 0.02, 130 * j, 70, 0.3);
-      grains(o, 0, 0.14, 34, 1200, 5200, 0.004, 0.9);
-      grains(o, toe, 0.16, 26, 1500, 6500, 0.0035, 0.55);
-      burst(o, 0, 0.01, 0.05, 2400, 0.5, 0.3);
+      tone(o, 0, 0.02, 170 * j, 110, 0.12);
+      grains(o, 0, 0.16, 38, 550, 2300, 0.005, 0.9);
+      grains(o, toe, 0.22, 34, 700, 3200, 0.004, 0.6);
+      burst(o, 0, 0.01, 0.06, 900, 0.7, 0.35);
       return o;
     }
     case 'step_wood': {
       const { o, j, toe } = step();
-      for (const [f, d, g] of [[118, 0.06, 0.8], [205, 0.05, 0.6], [342, 0.035, 0.4], [590, 0.02, 0.25]]) tone(o, 0, d, f * j, f * j * 0.97, g);
-      burst(o, 0, 0.001, 0.006, 1500 * j, 0.9, 0.7);
-      for (const [f, d, g] of [[140, 0.04, 0.3], [260, 0.03, 0.2]]) tone(o, toe, d, f * j, f * j, g);
+      for (const [f, d, g] of [[118, 0.05, 0.2], [205, 0.045, 0.6], [342, 0.035, 0.6], [590, 0.02, 0.45]]) tone(o, 0, d, f * j, f * j * 0.97, g);
+      burst(o, 0, 0.001, 0.007, 1400 * j, 0.8, 3.2);
+      for (const [f, d, g] of [[190, 0.04, 0.2], [330, 0.03, 0.2]]) tone(o, toe, d, f * j, f * j, g);
       burst(o, toe, 0.004, 0.012, 2100, 0.8, 0.18);
       return o;
     }
     case 'step_snow': {
       const { o, j } = step();
-      const c = filter('bp', sr, 1500 * j, 1.1), e = filter('bp', sr, 3200 * j, 1.4), crush = drift(r, sr, 210, 0.95);
-      each(o, (t) => { const env = Math.min(1, t / 0.03) * Math.exp(-Math.max(0, t - 0.09) / 0.055), n = w(); return env * crush() ** 2 * (c(n) + 0.5 * e(n)) * 0.6; });
-      grains(o, 0.01, 0.24, 30, 900, 3600, 0.004, 0.4);
-      tone(o, 0, 0.035, 90, 60, 0.25, 0.01);
+      const c = filter('bp', sr, 720 * j, 1.1), e = filter('bp', sr, 1700 * j, 1.3), crush = drift(r, sr, 210, 0.95);
+      each(o, (t) => { const env = Math.min(1, t / 0.04) * Math.exp(-Math.max(0, t - 0.14) / 0.065), n = w(); return env * crush() ** 2 * (c(n) + 0.5 * e(n)) * 0.6; });
+      grains(o, 0.01, 0.3, 34, 600, 2400, 0.004, 0.4);
+      tone(o, 0, 0.035, 150, 100, 0.08, 0.01);
       return o;
     }
     case 'step_wet': {
       const { o, j } = step();
-      burst(o, 0, 0.003, 0.03, 3600 * j, 0.5, 0.7);
-      burst(o, 0.02, 0.02, 0.06, 6000, 0.5, 0.3);
+      burst(o, 0, 0.004, 0.035, 2100 * j, 0.7, 0.8);
+      burst(o, 0.02, 0.02, 0.06, 3600, 0.7, 0.22);
       for (let k = 0; k < 9; k++) { const f = 700 + 2200 * r(); tone(o, 0.015 + 0.2 * r() * r(), 0.006 + 0.012 * r(), f, f * (1.2 + 0.5 * r()), 0.22 * r()); }
       return o;
     }
@@ -158,9 +158,9 @@ export function synth(name: SoundName, variant: number, sr = SOUNDS[name].rate):
       return o;
     }
     case 'wheels': case 'wheels_rough': {
-      const o = make(7), a = filter('bp', sr, 650, 0.6), b = filter('bp', sr, 1900, 0.8), c = filter('lp', sr, 150), m = drift(r, sr, 5, 0.18), g = drift(r, sr, 60, 0.45);
-      each(o, (t) => { const n = w(), turn = 1 + 0.16 * Math.sin(TAU * 11.3 * t) + 0.1 * Math.sin(TAU * 13.1 * t); return (a(n) * g() + b(n) * 0.45 + c(n) * 0.9) * m() * turn; });
-      for (let k = 0; k < 26; k++) burst(o, 6.8 * r(), 0.001, 0.008, 900 + 1200 * r(), 1.5, 0.5 * r());
+      const o = make(7), a = filter('bp', sr, 300, 1.1), b = filter('bp', sr, 950, 0.9), c = filter('lp', sr, 150), m = drift(r, sr, 5, 0.18), g = drift(r, sr, 60, 0.45);
+      each(o, (t) => { const n = w(), turn = 1 + 0.16 * Math.sin(TAU * 11.3 * t) + 0.1 * Math.sin(TAU * 13.1 * t); return (a(n) * g() + b(n) * 0.2 + c(n) * 0.5) * m() * turn; });
+      for (let k = 0; k < 26; k++) burst(o, 6.8 * r(), 0.001, 0.008, 500 + 900 * r(), 1.5, 0.5 * r());
       return o;
     }
     // ---------------------------------------------------------------- birds and insects

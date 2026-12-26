@@ -115,13 +115,12 @@ export class Engine {
     for (let i = 0; i < VOICES; i++) if (p.busy[i] && p.key[i] >= 0 && this.voices[i].group === group && p.seen[i] !== this.tick) this.release(i);
   }
 
-  /** fade a voice's source out on its own gain's way down; the channel is free at once, its next sound starts from silence */
+  /** fade a voice's source out on its own gain's way down; the channel counts as taken until then, by the quietest of sounds */
   private release(i: number) {
     const v = this.voices[i], t = this.now;
     v.gain.gain.cancelScheduledValues(t);
     v.gain.gain.setTargetAtTime(0, t, 0.06);
-    v.src?.stop(t + 0.35);
-    v.src = null;
+    v.src?.stop(t + 0.35); // (kept: a sound that takes the channel sooner cuts it off)
     this.pool.key[i] = -1; this.pool.loud[i] = 0; this.pool.end[i] = t + 0.35; // busy until it is quiet
   }
 
