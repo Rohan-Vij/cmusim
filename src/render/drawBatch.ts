@@ -319,7 +319,7 @@ export class DrawBatch {
 
   private rest(renderer: THREE.WebGLRenderer, v: View) {
     const n = v.n - 1;
-    if (n < 1) return;
+    if (n < 1 || !this.built) return; // (the depth warm-up draws the stand-ins too, after a dry walk left ranges)
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const ext = renderer.extensions.get('WEBGL_multi_draw') as WEBGL_multi_draw | null;
     const { starts, counts } = v, indexed = !!this.geometry.index, type = this.indexBytes === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;

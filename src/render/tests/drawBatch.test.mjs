@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { batchKey, batchTwins, buildBatches } from '../drawBatch.ts';
+import { batchKey, batchTwins, buildBatches, installMultiDraw } from '../drawBatch.ts';
 
 const coloured = (g) => {
   g.clearGroups(); // (three's boxes come with one group per side)
@@ -83,4 +83,19 @@ test('meshes that change stay out', () => {
   assert.ok(batchKey(part));
   part.geometry.setDrawRange(0, 6);
   assert.equal(batchKey(part), null);
+});
+
+test('ranges are drawn only once the buffers are merged', () => {
+  const mat = new THREE.MeshStandardMaterial();
+  const [b] = buildBatches(Array.from({ length: 5 }, (_, i) => place(new THREE.Mesh(coloured(new THREE.BoxGeometry()), mat), i)));
+  let multi = 0;
+  const gl = { TRIANGLES: 4 }, ext = { multiDrawElementsWEBGL: (...a) => { multi += a.at(-1); } };
+  const renderer = { renderBufferDirect() {}, getContext: () => gl, extensions: { get: () => ext }, info: { render: { triangles: 0 } } };
+  installMultiDraw(renderer);
+  const walk = (dry) => { b.begin(0); for (const i of [0, 2, 4]) b.push(0, i, i); return b.end(0, dry); };
+  walk(true);
+  renderer.renderBufferDirect(null, null, null, mat, b.stand, null); // what the depth warm-up does
+  assert.equal(multi, 0);
+  renderer.renderBufferDirect(null, null, null, mat, walk(false), null);
+  assert.equal(multi, 2); // (the first range is three's own draw)
 });
