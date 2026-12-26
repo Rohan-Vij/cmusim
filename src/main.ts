@@ -219,6 +219,7 @@ async function main() {
   // the railway's bed cut into the heights first, so the terrain mesh, heightAt() and the minimap all agree
   (await railwayModule).carveTrackBed(data.heights, data.meta.terrain, await railwayData);
   const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces], data.trees);
+  pipeline.groundAt = (x, z) => terrain.heightAt(x, -z);
   scene.add(terrain.mesh);
   // shaders compile while the rest of the scene is built. The full ground takes the driver longest by far: a lean one
   // draws until it is ready (src/render/compileGate.ts)
