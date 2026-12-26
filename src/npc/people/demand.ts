@@ -79,6 +79,13 @@ export function outdoors(e: PeopleEnv): number {
   return base * term(e) * wx * (1 + 0.55 * classWave(e));
 }
 
+/** never fewer than this, at any hour, in any break or weather (relative to the busy noon) */
+export const FEW = 0.11;
+/** people out for a preset's and ?npc='s `density`; the night's minimum is the same on every preset */
+export const presence = (e: PeopleEnv, density: number) => Math.max(outdoors(e) * density, Math.min(FEW, density * 0.3));
+/** 0..1: people keep to the lit places */
+export const dark = (e: PeopleEnv) => clamp01((-1 - e.sun) / 7);
+
 /** what someone chooses to do next; weights, not probabilities */
 export const WANT = { door: 0, bench: 1, laptop: 2, cafe: 3, lawn: 4, photo: 5, bus: 6, court: 7, edge: 8, stand: 9 } as const;
 export const WANTS = 10;

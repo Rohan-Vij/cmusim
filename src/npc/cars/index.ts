@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Body, MakePart, NpcContext, NpcPart } from '../types';
 import { heights } from './heights';
+import { sliced } from '../slice';
 import { loadVehicles } from './models';
 import { Places } from './places';
 import { type Car, Traffic, type VehicleType } from './sim';
@@ -17,28 +18,17 @@ import { TrafficView } from './view';
 const PER_KM = 6;
 const CAPACITY = 460;
 
-const idle = () => new Promise<void>((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 100 }); else setTimeout(r, 4); });
-
-/** the generator run a few ms at a time */
-async function sliced<T>(g: Generator<void, T>): Promise<T> {
-  for (;;) {
-    const t0 = performance.now();
-    do { const r = g.next(); if (r.done) return r.value; } while (performance.now() - t0 < 4);
-    await idle();
-  }
-}
-
 export const makeCars: MakePart = async (ctx: NpcContext): Promise<NpcPart> => {
   const types = vehicles.types as VehicleType[];
   const [models, net] = await Promise.all([loadVehicles(), sliced(networkSteps(ctx.nav))]);
   await sliced(heights(net.tracks, ctx.ground));
 
   const camera = ctx.camera, frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 9);
-  /** how far something that appears would be noticed (all the way, but for the first filling) */
-  let notice = 1e9;
+  /** how far something that appears would be noticed: in sight, and anywhere near. (Nobody sees the first filling.) */
+  let notice = 1e9, close = 70;
   const visible = (x: number, y: number) => {
     const dx = x - camera.position.x, dy = -y - camera.position.z, d = dx * dx + dy * dy;
-    if (d < 70 * 70) return true;
+    if (d < close * close) return true;
     if (d > notice * notice) return false;
     ball.center.set(x, ctx.ground(x, y) + 1.5, -y);
     return frustum.intersectsSphere(ball);
@@ -73,14 +63,15 @@ export const makeCars: MakePart = async (ctx: NpcContext): Promise<NpcPart> => {
   sim.time = ctx.time();
   sim.target = target();
   look();
-  notice = 140;
+  notice = 0; close = 18;
   sim.fill(false);
-  notice = 1e9;
+  notice = 1e9; close = 70;
 
   let poll = 1, ms = 0, simMs = 0;
 
   return {
     group: view.group,
+    first: view.group.children.filter((o) => (o as THREE.Mesh).material === view.solid && !(o as THREE.Mesh).castShadow),
     update(dt) {
       const t0 = performance.now();
       if ((poll -= dt) <= 0) { poll = 1; sim.target = target(); }

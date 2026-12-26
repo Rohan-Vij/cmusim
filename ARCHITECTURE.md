@@ -87,8 +87,11 @@ Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.jso
 A lidar tree's x, y is the crown's highest point, not its trunk. After the spec edits `build_landscape.py` runs
 `pipeline/tree_trunks.py`, which moves a trunk standing on walk or road paving, a stair or ramp, or at a door to a tree
 grate in reach, the nearest unpaved ground (3 m, then 5 m) or a kerb tree pit (a `mulch` surface of area `tree_pits`),
-keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. `pipeline/audit_streets.py` lists
-the trunks still in the way.
+keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. A last pass takes every trunk,
+added ones too, out of where cars drive (carriageways, crosswalks, painted road, service lanes): up to 14 m to clear
+ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, and
+`src/landscape/tests/treesOffRoad.test.mjs` checks the built data, parking bays included. `pipeline/audit_streets.py`
+lists the trunks still in the way of walks.
 
 | Where | Axes |
 |---|---|
@@ -391,6 +394,12 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
   `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
+- `src/landscape/farPaint.ts`: the same paint from the air. The worn paint tiles stop at 75 m on every
+  preset; from there one mesh for the whole map (`streets:far`) draws every line. Its vertex shader grows a strip by a
+  pixel, its fragment shader uses the share of the pixel the paint covers (width, ends, dashes, zebra bars) as alpha
+  over the lit road, so lines get fainter with height instead of breaking up; lines on roads count as at least
+  `ROAD_PX` wide. It fades in before the tiles end, and vertices are lifted over the coarse terrain levels
+  (`Terrain.coarseRise`). Bridge decks use it for their paint at every distance (`bridges:paint`).
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain; spec markings add
   hatched buffers / fills (stripes clipped to the polygon or following a band), painted kerbs (a thin skin over the
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
@@ -837,7 +846,7 @@ NPCs (docs/NPC.md)
   writes roots each frame, clip tracks only when something changes, a person's triangles only when their level or props change.
   `group.userData.maskProxy` holds a capsule round everybody on the move.
   `src/npc/people/shaders.ts`: its GLSL (pose, vertex, paint). `src/npc/people/look.ts`: seed + weather + activity → body, face,
-  clothes, props and manner (pure). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
+  clothes, props and manner (pure); `src/npc/people/seed.ts`: what the seed says for life (a runner, somebody with a dog). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
   `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin`: parts by `blender/npc_people/build_people.py`, clips
   retargeted from Microsoft Rocketbox by `blender/npc_people/retarget.py` on the skeleton of `blender/npc_people/clips.py`, own clips or
   bodies from a .blend by `blender/npc_people/library.py` (its docstring is the how-to), packed by `blender/npc_people/pack_people.mjs`.
@@ -848,10 +857,10 @@ NPCs (docs/NPC.md)
   runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
   bitmap of footprints, trunks, furniture and parked cars. `src/npc/people/floor.ts` (`Floors`): floors of the building models from the
   player's collision world, a few rays a frame, remembered by cell. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
-  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
-- `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` after the first frames; `cmusim.npc`): loads
-  `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (compiled with
-  `pipeline.compileLate` before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing), `identity.test.mjs` (walking up to people: clothes, height and things stay theirs); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
+- `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` before the shader warm-up; `cmusim.npc`): loads
+  `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (side by side,
+  in the slices of `src/npc/slice.ts` while the loading screen is up; compiled with `pipeline.compileLate` after the first frames, before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
 - `src/npc/nav.ts`: `WalkGraph` (typed arrays, grid queries without allocation), `Router` (a shared next-step field per goal,
   computed within a per-frame budget, the least used reused), `Surface` (terrain, steps, ramps, bridge decks).
   `src/npc/kinds.ts`: the spot kinds by number.
@@ -859,7 +868,7 @@ NPCs (docs/NPC.md)
   sight) and nobody steps onto a crosswalk over the course.
 - `src/npc/signals.ts` (`SignalClock`): green / yellow / all red and the walk phases as a pure function of the wall clock.
   `src/npc/lamps.ts`: lights the right lens of the site's traffic and pedestrian signals, two instanced draws.
-- `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow.
+- `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow, and its least at night (`src/npc/tests/night.test.mjs`).
 - `pipeline/build_npc_nav.py` (parts `npc_lanes.py`, `npc_walks.py`, `npc_spots.py`; checks `npc_audit.py`; `--plan` drawings
   `npc_plan.py`; hero collision meshes read by `scripts/npc-hero-mesh.mjs`) writes `npc_nav.json`; re-run it after a change to
   streets, landscape, buildings, parked cars or bridges.
