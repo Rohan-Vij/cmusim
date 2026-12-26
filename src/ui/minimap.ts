@@ -300,11 +300,10 @@ export class Minimap {
         <button data-act="me" title="Centre on you">me</button>
         <button data-act="fit" title="Whole map">fit</button>
         <button data-act="rotate" title="Minimap orientation"></button>
-        <button data-act="buses" title="Bus routes and buses">buses</button>
+        <button data-act="buses" title="Show the buses">buses</button>
         <button data-act="close" title="Close (M / Esc)">close<span class="mmf-k"> [M]</span></button></header>
       <div class="mmf-tip" hidden></div>
       <div class="mmf-info" hidden></div>
-      <div class="mmf-bus" hidden></div>
       <footer class="mmf-foot">drag to pan | wheel or = / - to zoom | click a building | M or Esc to close<span class="mmf-credit">map data © OpenStreetMap contributors | terrain USGS 3DEP 2024 lidar</span></footer>`;
     this.fStatic = this.full.querySelector('.mmf-static')!;
     this.fDyn = this.full.querySelector('.mmf-dyn')!;
@@ -316,7 +315,7 @@ export class Minimap {
     this.rotBtn = this.full.querySelector('[data-act="rotate"]')!;
     parent.appendChild(this.full);
     this.buses = new BusMap(() => (this.app as { npc?: { parts?: { cars?: { busMap?: BusMapSource } } } }).npc?.parts?.cars?.busMap,
-      () => { this.dynDirty = this.forceDraw = true; this.scheduleFull(); }, this.full.querySelector('[data-act="buses"]')!, this.full.querySelector('.mmf-bus')!);
+      () => { this.dynDirty = this.forceDraw = true; this.scheduleFull(); }, this.full.querySelector('[data-act="buses"]')!);
 
     this.rotate = lsGet(LS_ROTATE) === '1';
     const z = Number(lsGet(LS_ZOOM));
@@ -426,7 +425,7 @@ export class Minimap {
     }
     this.resizeFull();
     if (!this.viewSet) this.fit();
-    this.buses.load(); this.buses.sync();
+    this.buses.sync();
     this.fullDirty = this.dynDirty = true;
     this.scheduleFull();
   }
@@ -918,7 +917,6 @@ export class Minimap {
 
     // the railway and the train, then the race course (under the labels and markers)
     this.drawTrain(g, () => { g.translate(half, half); if (rot) g.rotate(-rot); g.scale(k, -k); g.translate(-px, -py); }, k, dpr, cars);
-    this.busesShown = this.buses.drawMini(g, toScreen, S, dpr);
     this.drawn.course = this.course?.mode === 'race' ? this.drawCourse(g, this.course, toScreen, dpr, S, S) : 0;
 
     g.textAlign = 'center';
@@ -982,6 +980,8 @@ export class Minimap {
       this.drawLabel(g, l.text, bx + w / 2, y, l.kind, dpr);
       nLabels++;
     }
+
+    this.busesShown = this.buses.draw(g, toScreen, S, S, dpr, 13);
 
     g.font = `${Math.round(13 * dpr)}px ${FONT}`;
     for (let i = 0, j = 0; i < dots.length; i += 3, j++) {
@@ -1278,7 +1278,6 @@ export class Minimap {
     };
     if (this.selected) outline(this.selected, '#ffffff', 2.5, 'rgba(255, 107, 126, 0.25)');
     if (this.hover && this.hover !== this.selected) outline(this.hover, PHOS, 2, 'rgba(255, 255, 255, 0.08)');
-    this.buses.drawFull(g, k, (x) => this.fx(x), (y) => this.fy(y), this.W, this.H, () => g.setTransform(k * dpr, 0, 0, -k * dpr, (this.W / 2 - this.view.cx * k) * dpr, (this.H / 2 + this.view.cy * k) * dpr));
     const trainAt = this.drawTrain(g, () => g.setTransform(k * dpr, 0, 0, -k * dpr, (this.W / 2 - this.view.cx * k) * dpr, (this.H / 2 + this.view.cy * k) * dpr),
       k * dpr, dpr, this.trainCars());
     if (trainAt) {
@@ -1287,6 +1286,7 @@ export class Minimap {
       g.textBaseline = 'middle';
       this.drawLabel(g, 'freight train', this.fx(trainAt[0]), this.fy(trainAt[1]) - 14, 'building', 1);
     }
+    this.buses.draw(g, (x, y) => [this.fx(x), this.fy(y)], this.W, this.H, 1, 14);
     this.drawn.fullCourse = this.course ? this.drawCourse(g, this.course, (x, y) => [this.fx(x), this.fy(y)], 1.25, this.W, this.H) : 0;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -1317,7 +1317,7 @@ export class Minimap {
         this.dynDirty = true;
       }
     }
-    this.buses.load();
+    if (this.buses.button.hidden) this.buses.sync();
     const moving = !!this.players || this.buses.live > 0 || !!this.trainCars()?.length || this.trainShown;
     if (moving && performance.now() - this.last.t > 100) { this.last.t = performance.now(); this.dynDirty = true; }
     if (this.dynDirty || this.fullDirty) this.scheduleFull();

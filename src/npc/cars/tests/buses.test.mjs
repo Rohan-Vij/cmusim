@@ -8,7 +8,6 @@ import { BUS, nav, routes, service, touches } from './buses.mjs';
 const { BusClock, headway, Timetable, trips, weekdayOf } = await import('../timetable.ts');
 const { RaceClosure } = await import('../../closure.ts');
 const { Traffic } = await import('../sim.ts');
-const { shorten, tags } = await import('../../../ui/busMap.ts');
 
 const MONDAY = 20815, SATURDAY = 20813, SUNDAY = 20814;
 /** stops at the very edge of the map (2571, 7653), or on a lane buses don't fit (1171: a canopy hangs over it) */
@@ -146,11 +145,4 @@ test('a race: no bus comes, those there leave, and they are back afterwards', { 
   assert.ok(on > 5, `${on} buses before`);
   assert.ok(during === 0, `${during} buses left in the race`);
   assert.ok(after > 3, `${after} buses after it`);
-});
-
-test('numbers on the map', () => {
-  assert.equal(shorten(['61A', '61B', '61C', '61D', '71A', '71C', '28X', 'P3']), '61A-D 71A 71C 28X P3');
-  const m = service().buses.map, list = tags(m.routes(), m.line);
-  assert.ok(list.length >= 8 && list.length < 60, `${list.length} labels`);
-  assert.ok(list.some((t) => t.text.includes('61A-D')) && list.every((t) => Number.isFinite(t.x + t.y)));
 });
