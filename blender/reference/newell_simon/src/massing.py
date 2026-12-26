@@ -22,7 +22,7 @@ from pathlib import Path
 import bmesh
 import bpy
 
-ROOT = Path(r"C:/Users/Rohan/Documents/code/2026/cmusim")
+ROOT = Path(__file__).resolve().parents[4]        # the checkout this script lives in
 REF = ROOT / "blender/reference/newell_simon/ref.json"
 TOP, COLL = "NEWELL_SIMON", "NEWELL_SIMON_MASSING"
 TH = -15.6

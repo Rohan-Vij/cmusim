@@ -44,6 +44,8 @@ import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
  * changed (a compare every frame), just the top-level objects that came or went.
  */
 export const SHADOW_PROXY_LAYER = 3;
+/** shadow tiles side by side in the atlas: one per cascade and the one being built (src/render/shadowCascades.ts) */
+export const SHADOW_SLOTS = 3;
 
 type Cullable = THREE.Mesh & { boundingSphere?: THREE.Sphere | null; computeBoundingSphere?: () => void };
 
