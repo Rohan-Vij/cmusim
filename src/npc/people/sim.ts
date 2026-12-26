@@ -1958,10 +1958,12 @@ export class PeopleSim {
       for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = hypot(c.x - x, c.y - y); if (c.open !== false && c.radius >= BUS_R && d < bd && hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
       if (best < 0) continue;
       // three at most, then this stop rests until the next bus
-      const c = this.carBuf[best], left = this.spGot[p]++;
+      const c = this.carBuf[best], q = 0.4 / Math.max(bd, 0.5);
+      if (!this.open(c.x + (x - c.x) * q, c.y + (y - c.y) * q, 0.6)) { this.spT[p] = this.now + 0.4; continue; }
+      const left = this.spGot[p]++;
       if (left >= 3 || this.rnd() < 0.25) { this.spGot[p] = 0; this.spT[p] = this.now + 70; continue; }
       this.spT[p] = this.now + 1.6;
-      const q = 0.4 / Math.max(bd, 0.5), i = this.add(c.x + (x - c.x) * q, c.y + (y - c.y) * q, Math.atan2(x - c.x, y - c.y));
+      const i = this.add(c.x + (x - c.x) * q, c.y + (y - c.y) * q, Math.atan2(x - c.x, y - c.y));
       if (i < 0) return;
       if (this.role[i] === ROLE.jogger || this.role[i] === ROLE.dog) { this.role[i] = ROLE.student; this.recast(i); this.base[i] = 1.3; this.loops[i] = 0; this.walkAct(i); }
       this.homeward(i, p);
@@ -1993,7 +1995,9 @@ export class PeopleSim {
     this.reachable(p);
     this.outward(p);
     const ox = this.outX, oy = this.outY_;
-    const i = this.add(this.spX[p] - ox * this.spIn[p], this.spY[p] - oy * this.spIn[p], Math.atan2(ox, oy), g.nz[node]);
+    const x0 = this.spX[p] - ox * this.spIn[p], y0 = this.spY[p] - oy * this.spIn[p];
+    if (!this.open(x0, y0, 0.6)) { this.spT[p] = this.now + 0.4; return; } // somebody is passing right there: a moment later
+    const i = this.add(x0, y0, Math.atan2(ox, oy), g.nz[node]);
     if (i < 0) return;
     this.spT[p] = this.now + 1.4 + 1.5 * this.rnd();
     let size = 1;
@@ -2011,7 +2015,7 @@ export class PeopleSim {
     if (size > 1) {
       this.lead[i] = this.uid[i]; this.base[i] = 1.2;
       let made = 0;
-      for (let k = 1; k < size; k++) { const j = this.add(this.px[i], this.py[i], this.h[i], this.gy[i]); if (j < 0) break; this.companion(j, i, ++made); one(j, k); }
+      for (let k = 1; k < size; k++) { if (!this.open(this.px[i] - ox * 1.1 * k, this.py[i] - oy * 1.1 * k, 0.6)) break; const j = this.add(this.px[i], this.py[i], this.h[i], this.gy[i]); if (j < 0) break; this.companion(j, i, ++made); one(j, k); }
       for (let j = 0; j < this.n; j++) if (this.lead[j] === this.uid[i]) this.gsize[j] = made + 1;
       if (!made) this.lead[i] = 0;
       this.spT[p] += 1.5 * made;
