@@ -284,7 +284,7 @@ export class RenderPipeline {
     setActiveQuality(this.quality);
     this.sky = new SkyEnvironment(r, this.settings.envSize);
     this.policy = new ShadowPolicy(this.scene, this.camera, this.sun);
-    this.cull = new SceneCull(this.scene, this.sun);
+    this.cull = new SceneCull(r, this.scene, this.sun);
     if (params.get('cull') === '0') this.cull.enabled = false;
     this.lamps = new LampRegistry(this.scene, (m) => this.adoptStray(m));
     this.applyQuality();
@@ -937,6 +937,7 @@ export class RenderPipeline {
     this.camera.getWorldPosition(cam.position);
     sm.needsUpdate = false;
     r.setRenderTarget(this.chain.sceneRT);
+    this.cull.dry = true;
     try {
       return this.gate.record(() => {
         for (let k = 0; k < 4; k++) {
@@ -946,6 +947,7 @@ export class RenderPipeline {
         }
       }).view;
     } finally {
+      this.cull.dry = false;
       r.setRenderTarget(prev);
       sm.needsUpdate = pending;
     }
@@ -955,7 +957,9 @@ export class RenderPipeline {
   private issuePost(): THREE.Material[] {
     const r = this.renderer, prev = r.getRenderTarget(), sm = r.shadowMap, pending = sm.needsUpdate;
     sm.needsUpdate = false;
+    this.cull.dry = true;
     const { passes } = this.gate.record(() => this.render());
+    this.cull.dry = false;
     sm.needsUpdate = pending;
     for (const p of passes) {
       r.setRenderTarget(p.target);

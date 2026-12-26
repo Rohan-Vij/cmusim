@@ -8,7 +8,10 @@ import * as THREE from 'three';
  * triangles with its own material, so nothing looks different.
  *
  * The first range of a pass is a normal three draw of a view mesh (three binds the program, uniforms, state and vertex
- * array); the remaining ranges follow in its onAfterRender / onAfterShadow, while all of that is still bound.
+ * array); the remaining ranges follow inside the same renderBufferDirect call (`installMultiDraw`), so whatever draws,
+ * skips or draws twice with another material (src/render/compileGate.ts) does it to all ranges.
+ * A batch merges its buffers when it is first seen and drops the CPU copy once uploaded; the members are never uploaded.
+ * Big groups are split by place and LOD level, so what stays out of sight costs no memory, as with separate meshes.
  * Instanced meshes join in when their material has a twin (`batchTwins`, the same look for plain meshes): their instances
  * are baked into the buffer, welded and quantized.
  * Each pass has its own view mesh, because three makes the camera's render list before it draws the shadow cascades.
@@ -30,6 +33,7 @@ export function batchKey(o: THREE.Object3D): string | null {
   const m = o as BatchMesh;
   const twin = (o as THREE.InstancedMesh).isInstancedMesh && !Array.isArray(m.material) && !o.userData.noBatch ? batchTwins.get(m.material) : undefined;
   if (twin) return ['baked', twin.uuid, m.receiveShadow ? 1 : 0, m.layers.mask, m.renderOrder].join('|');
+  if (o.userData.collider === 'proxy' || o.parent?.name.startsWith('warm:')) return null; // never drawn
   if (!m.isMesh || (o as THREE.InstancedMesh).isInstancedMesh || (o as THREE.SkinnedMesh).isSkinnedMesh || (o as THREE.BatchedMesh).isBatchedMesh) return null;
   if (Array.isArray(m.material) || o.userData.noBatch || o.children.length) return null;
   const mat = m.material, g = m.geometry;
@@ -43,7 +47,7 @@ export function batchKey(o: THREE.Object3D): string | null {
 }
 
 /** starts, counts: the ranges of this frame; ids, keys: the visible members (camera pass: distance above ID_BITS) */
-interface View { mesh: THREE.Mesh; starts: Int32Array; counts: Int32Array; keys: Uint32Array; n: number; primed: boolean }
+interface View { mesh: THREE.Mesh; starts: Int32Array; counts: Int32Array; keys: Uint32Array; n: number }
 const ID_BITS = 14, ID_MASK = (1 << ID_BITS) - 1, DIST_MAX = 2 ** (32 - ID_BITS) - 1;
 
 export class DrawBatch {
@@ -52,17 +56,54 @@ export class DrawBatch {
   private readonly count: number[] = [];
   private readonly geometry = new THREE.BufferGeometry();
   private readonly views: View[] = [];
-  readonly bytes: number;
+  /** GPU bytes, once merged */
+  bytes = 0;
   readonly material: THREE.Material;
   /** draw the members one by one (comparison) */
   off = false;
   /** members gave up CPU copies of their vertices (terrain normals): only the batch can still draw them */
   sole = false;
+  private built = false;
 
   constructor(readonly members: BatchMesh[]) {
     const twin = (members[0] as unknown as THREE.InstancedMesh).isInstancedMesh ? batchTwins.get(members[0].material) : undefined;
     this.material = twin ?? members[0].material;
-    if (twin) { this.bytes = this.bake(members as unknown as THREE.InstancedMesh[]); return; }
+    if (twin) {
+      for (const m of members as unknown as THREE.InstancedMesh[]) this.range(welded(m.geometry).index.length * m.count);
+    } else for (const m of members) {
+      const g = m.geometry, total = g.index ? g.index.count : g.attributes.position.count, s = Math.min(g.drawRange.start, total);
+      this.range(Math.min(g.drawRange.count, total - s));
+    }
+    // stand-ins until the buffers are merged: three picks the program by the attributes
+    for (const [k, a] of Object.entries(members[0].geometry.attributes)) this.geometry.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a.itemSize), a.itemSize));
+    if (twin || members[0].geometry.index) this.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(3), 1));
+  }
+
+  private range(count: number) {
+    const n = this.start.length;
+    this.start.push(n ? this.start[n - 1] + this.count[n - 1] : 0);
+    this.count.push(count);
+  }
+
+  /** Merge the members' vertices; false when one has lost its CPU copy already (then they draw one by one). */
+  private build(): boolean {
+    this.built = true;
+    const { members } = this;
+    for (const m of members) for (const a of Object.values(m.geometry.attributes) as THREE.BufferAttribute[]) if (!a.array) { this.off = true; return false; }
+    if ((members[0] as unknown as THREE.InstancedMesh).isInstancedMesh) this.bytes = this.bake(members as unknown as THREE.InstancedMesh[]);
+    else this.bytes = this.merge(members);
+    for (const v of this.views) if (v) this.adopt(v.mesh.geometry);
+    // what drops its CPU copy once uploaded (terrain normals) is uploaded now, as part of the batch
+    for (const m of members) for (const a of Object.values(m.geometry.attributes) as THREE.BufferAttribute[]) { a.onUploadCallback?.(); if (!a.array) this.sole = true; }
+    return true;
+  }
+
+  private adopt(g: THREE.BufferGeometry) {
+    g.setIndex(this.geometry.index);
+    for (const [k, a] of Object.entries(this.geometry.attributes)) g.setAttribute(k, a);
+  }
+
+  private merge(members: BatchMesh[]): number {
     const first = members[0].geometry, indexed = !!first.index;
     // vertex window of each member: its whole attribute, or (non-indexed draw ranges of a shared buffer) just its range
     const win = members.map((m) => {
@@ -74,11 +115,8 @@ export class DrawBatch {
     let verts = 0, indices = 0;
     members.forEach((m, i) => {
       const g = m.geometry;
-      const n = indexed ? Math.min(g.drawRange.count, g.index!.count - g.drawRange.start) : win[i][1];
-      this.start[i] = indexed ? indices : verts;
-      this.count[i] = n;
       verts += win[i][1];
-      indices += n;
+      if (g.index) indices += this.count[i];
     });
     let bytes = 0;
     const nm = new THREE.Matrix3();
@@ -123,7 +161,7 @@ export class DrawBatch {
       });
       bytes += this.putIndex(idx);
     }
-    this.bytes = bytes;
+    return bytes;
   }
 
   /**
@@ -160,13 +198,9 @@ export class DrawBatch {
 
   /** Instances of small vertex-coloured parts (position, normal, colour), written out in world space. */
   private bake(members: THREE.InstancedMesh[]): number {
-    const parts = new Map<THREE.BufferGeometry, Welded>();
     let verts = 0, indices = 0;
     for (const m of members) {
-      let w = parts.get(m.geometry);
-      if (!w) parts.set(m.geometry, (w = weld(m.geometry)));
-      this.start.push(indices);
-      this.count.push(w.index.length * m.count);
+      const w = welded(m.geometry);
       verts += (w.pos.length / 3) * m.count;
       indices += w.index.length * m.count;
     }
@@ -174,7 +208,7 @@ export class DrawBatch {
     const mat = new THREE.Matrix4(), nm = new THREE.Matrix3(), tint = new THREE.Color(1, 1, 1);
     let v = 0, k = 0;
     for (const m of members) {
-      const w = parts.get(m.geometry)!, n = w.pos.length / 3;
+      const w = welded(m.geometry), n = w.pos.length / 3;
       for (let i = 0; i < m.count; i++) {
         m.getMatrixAt(i, mat);
         mat.premultiply(m.matrixWorld);
@@ -212,8 +246,7 @@ export class DrawBatch {
     const had = this.views[pass];
     if (had) return had;
     const m0 = this.members[0], g = new THREE.BufferGeometry();
-    g.setIndex(this.geometry.index);
-    for (const [k, a] of Object.entries(this.geometry.attributes)) g.setAttribute(k, a);
+    this.adopt(g);
     g.boundingSphere = new THREE.Sphere(); // never tested (frustumCulled = false); three only sorts by its centre
     const mesh = new THREE.Mesh(g, this.material);
     mesh.name = `batch:${m0.name.split(':').slice(0, 2).join(':')}`;
@@ -224,11 +257,9 @@ export class DrawBatch {
     mesh.renderOrder = m0.renderOrder;
     mesh.layers.mask = m0.layers.mask;
     const n = this.start.length;
-    const v: View = { mesh, starts: new Int32Array(n), counts: new Int32Array(n), keys: new Uint32Array(n), n: 0, primed: false };
+    const v: View = { mesh, starts: new Int32Array(n), counts: new Int32Array(n), keys: new Uint32Array(n), n: 0 };
     this.views[pass] = v;
-    const rest = (renderer: THREE.WebGLRenderer) => this.rest(renderer, v);
-    mesh.onAfterRender = rest;
-    mesh.onAfterShadow = rest;
+    ranges.set(mesh, (renderer) => this.rest(renderer, v));
     return v;
   }
 
@@ -243,11 +274,10 @@ export class DrawBatch {
     if (this.count[i]) v.keys[v.n++] = pass ? i : Math.min(DIST_MAX, Math.floor(Math.max(0, d) * 32)) * 2 ** ID_BITS + i;
   }
 
-  /** The mesh to draw for this pass, or null when no member is visible. */
-  end(pass: number): THREE.Mesh | null {
+  /** The mesh to draw for this pass, or null when no member is visible. `dry`: nothing will really draw, don't merge. */
+  end(pass: number, dry = false): THREE.Mesh | null {
     const v = this.views[pass];
-    if (!v.primed) { v.primed = true; if (!v.n) this.push(pass, 0, 0); } // the first pass uploads the buffers (warm-up frame)
-    if (!v.n) return null;
+    if (!v.n || (!this.built && !dry && !this.build())) return null;
     const { keys, starts, counts } = v;
     if (v.n > 1) keys.subarray(0, v.n).sort();
     for (let k = 0; k < v.n; k++) { const i = keys[k] & ID_MASK; starts[k] = this.start[i]; counts[k] = this.count[i]; }
@@ -278,6 +308,25 @@ export class DrawBatch {
   }
 }
 
+/** the ranges after the first of a view mesh, drawn with the state its own draw left bound */
+const ranges = new WeakMap<THREE.Object3D, (renderer: THREE.WebGLRenderer) => void>();
+
+/** Draw all ranges of a batch wherever three draws its view mesh. */
+export function installMultiDraw(renderer: THREE.WebGLRenderer) {
+  const direct = renderer.renderBufferDirect;
+  renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+    direct.call(renderer, camera, scene, geometry, material, object, group);
+    ranges.get(object)?.(renderer);
+  };
+}
+
+const welds = new WeakMap<THREE.BufferGeometry, Welded>();
+function welded(g: THREE.BufferGeometry): Welded {
+  let w = welds.get(g);
+  if (!w) welds.set(g, (w = weld(g)));
+  return w;
+}
+
 interface Welded { pos: number[]; nrm: number[]; col: number[]; index: number[] }
 /** a small geometry as an index over its distinct (position, normal, colour) vertices */
 function weld(g: THREE.BufferGeometry): Welded {
@@ -298,12 +347,37 @@ function weld(g: THREE.BufferGeometry): Welded {
   return out;
 }
 
+/** groups with more vertex data than this are split by place (metres) and LOD level */
+const SPLIT_BYTES = 6 * 2 ** 20, REGION = 384;
+
+const _c = new THREE.Vector3();
+function regionOf(o: BatchMesh): string {
+  let level = 0;
+  for (let c: THREE.Object3D = o, p = o.parent; p; c = p, p = p.parent) {
+    if ((p as THREE.LOD).isLOD) { level = (p as THREE.LOD).levels.findIndex((l) => l.object === c); break; }
+  }
+  const i = o as unknown as THREE.InstancedMesh, g = o.geometry;
+  if (i.isInstancedMesh) { if (!i.boundingSphere) i.computeBoundingSphere(); } else if (!g.boundingSphere) g.computeBoundingSphere();
+  _c.copy((i.isInstancedMesh ? i.boundingSphere! : g.boundingSphere!).center).applyMatrix4(o.matrixWorld);
+  return `${level}|${Math.floor(_c.x / REGION)}|${Math.floor(_c.z / REGION)}`;
+}
+const weight = (o: BatchMesh) => {
+  const i = o as unknown as THREE.InstancedMesh, g = o.geometry;
+  return i.isInstancedMesh ? (welded(g).pos.length / 3) * i.count * 32 : Math.min(g.drawRange.count, g.attributes.position.count) * 36;
+};
+
 /** Group meshes by key; groups under `min` members stay single draws. */
 export function buildBatches(leaves: THREE.Object3D[], min = 4): DrawBatch[] {
-  const groups = new Map<string, BatchMesh[]>();
-  for (const o of leaves) {
-    const k = batchKey(o);
-    if (k) (groups.get(k) ?? groups.set(k, []).get(k)!).push(o as BatchMesh);
+  const by = <T>(list: T[], key: (o: T) => string | null) => {
+    const m = new Map<string, T[]>();
+    for (const o of list) { const k = key(o); if (k) (m.get(k) ?? m.set(k, []).get(k)!).push(o); }
+    return [...m.values()];
+  };
+  const out: DrawBatch[] = [];
+  for (const l of by(leaves as BatchMesh[], batchKey)) {
+    if (l.length < min) continue;
+    const split = l.length > ID_MASK / 2 || l.reduce((n, o) => n + weight(o), 0) > SPLIT_BYTES;
+    for (const part of split ? by(l, regionOf) : [l]) if (part.length > 1 && part.length < ID_MASK / 2) out.push(new DrawBatch(part));
   }
-  return [...groups.values()].filter((l) => l.length >= min && l.length < ID_MASK / 2).map((l) => new DrawBatch(l));
+  return out;
 }

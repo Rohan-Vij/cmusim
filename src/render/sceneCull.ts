@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
 import { setArchRow } from './archLighting';
-import { buildBatches, type DrawBatch } from './drawBatch';
+import { buildBatches, installMultiDraw, type DrawBatch } from './drawBatch';
 
 /**
  * Flat, pre-culled scene walks. The campus holds 20,000 static objects, and three walks every one of them four times a
@@ -95,10 +95,14 @@ function shown(o: THREE.Object3D, top: THREE.Object3D): boolean {
 export class SceneCull {
   /** ?cull=0 or toggled off: three walks the whole graph again (attribution, comparison) */
   enabled = true;
+  /** the frames being rendered are only recorded (src/render/compileGate.ts), nothing is drawn */
+  dry = false;
   /** false: every mesh draws on its own again */
   batching = true;
   /** drawables in the static roots, what each walk of the last frame kept [camera, cascade 0, cascade 1], draw batches */
-  readonly stats = { leaves: 0, units: 0, kept: [0, 0, 0], batches: 0, batched: 0, batchMB: 0 };
+  readonly stats = { leaves: 0, units: 0, kept: [0, 0, 0], batches: 0, batched: 0 };
+  /** GPU memory of the batches merged so far, MB */
+  get batchMB() { return this.batches.reduce((n, b) => n + b.bytes, 0) / 2 ** 20; }
   private readonly roots: Root[] = [];
   private readonly byRoot = new Map<THREE.Object3D, Root>();
   private readonly watched = new WeakSet<THREE.Object3D>();
@@ -116,7 +120,8 @@ export class SceneCull {
   private cursorLeaf = 0;
   private camera!: THREE.Camera;
 
-  constructor(private readonly scene: THREE.Scene, sun: SunLight) {
+  constructor(renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene, sun: SunLight) {
+    installMultiDraw(renderer);
     const proto = THREE.Object3D.prototype.updateMatrixWorld;
     scene.updateMatrix();
     scene.matrixAutoUpdate = false; // (an auto-updating scene re-multiplies every descendant every frame)
@@ -174,7 +179,6 @@ export class SceneCull {
       b.members.forEach((m, i) => this.batchOf.set(m, [b, i]));
       this.stats.batches++;
       this.stats.batched += b.members.length;
-      this.stats.batchMB += b.bytes / 2 ** 20;
     }
     // a far stand-in that is just its cells drawn whole (buildings.ts blocks): the cells' ranges in one piece
     for (const o of leaves) {
@@ -196,15 +200,7 @@ export class SceneCull {
   /** The batched meshes' own GPU buffers go (the warm-up drew each one once); a plain draw would upload them again. */
   freeMembers() {
     if (!this.batching) return;
-    for (const [o, [b]] of this.batchOf) {
-      const g = (o as THREE.Mesh).geometry;
-      // attributes that drop their CPU copy once uploaded (terrain normals) drop it now
-      for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) {
-        if (a.array) a.onUploadCallback?.();
-        if (!a.array) b.sole = true;
-      }
-      g.dispose();
-    }
+    for (const o of this.batchOf.keys()) (o as THREE.Mesh).geometry.dispose();
   }
 
   // ---------------------------------------------------------------- listing
@@ -435,7 +431,7 @@ export class SceneCull {
       }
       for (const o of r.atoms) if (shown(o, this.scene)) out.push(o);
     }
-    for (const b of this.batches) { const m = b.end(pass); if (m) out.push(m); }
+    for (const b of this.batches) { const m = b.end(pass, this.dry); if (m) out.push(m); }
     this.stats.kept[pass] = out.length;
     this.scene.children = out;
   }
