@@ -387,6 +387,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   over the lit road, so lines get fainter with height instead of breaking up; lines on roads count as at least
   `ROAD_PX` wide. It fades in before the tiles end, and vertices are lifted over the coarse terrain levels
   (`Terrain.coarseRise`). Bridge decks use it for their paint at every distance (`bridges:paint`).
+  Its shader stays on the lean shading tier on every preset (`fixShadingDetail`).
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain; spec markings add
   hatched buffers / fills (stripes clipped to the polygon or following a band), painted kerbs (a thin skin over the
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
