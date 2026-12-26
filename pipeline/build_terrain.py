@@ -8,11 +8,13 @@ terrain.u16d.bin (what the app loads, meta.terrain.encoding = "u16-delta"): litt
 terrain.bin = little-endian float32, kept for older clients (meta.terrain.float32File).
 """
 import json
+import sys
 
 import numpy as np
 import shapely
 from shapely.geometry import Polygon
 
+import condition_terrain
 import rasters
 from config import ELEV_OFFSET, OUT, ROOT
 
@@ -68,10 +70,13 @@ def apply_patches(dem):
     return done
 
 
-def main():
-    r = rasters.build_cache()
-    dem = r["dem"] - ELEV_OFFSET
+def main(rebuild=False):
+    """The lidar DEM + the hand patches, evened out under the walks and roads (condition_terrain.py, which reads the
+    built ground.json, streets.json and landscape.json: run this after them). `rebuild`: resample the DEM tiles again."""
+    r = rasters.build_cache() if rebuild or not rasters.CACHE.exists() else rasters.load()
+    dem = (r["dem"] - ELEV_OFFSET).copy()
     patches = apply_patches(dem)
+    dem = condition_terrain.condition(dem)
     OUT.mkdir(parents=True, exist_ok=True)
     h32 = dem.astype("<f4")
     h32.tofile(OUT / "terrain.bin")
@@ -94,4 +99,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    block = main(rebuild="--rebuild-rasters" in sys.argv)
+    meta = json.loads((OUT / "meta.json").read_text(encoding="utf-8"))
+    meta["terrain"] = block
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=2))

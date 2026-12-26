@@ -3023,27 +3023,19 @@
   {
    "id": "dlh_planter_0",
    "type": "planter",
-   "x": -835.0,
-   "y": -258.3,
-   "heading": 70,
-   "size": [
-    1.5,
-    1.5,
-    0.9
-   ],
+   "x": -834.76,
+   "y": -265.07,
+   "heading": 340.7,
+   "size": [5.0, 1.8, 0.7],
    "colour": "#b9b2a5"
   },
   {
    "id": "dlh_planter_1",
    "type": "planter",
-   "x": -832.2,
-   "y": -259.6,
-   "heading": 70,
-   "size": [
-    1.5,
-    1.5,
-    0.9
-   ],
+   "x": -816.55,
+   "y": -258.71,
+   "heading": 340.7,
+   "size": [5.0, 1.8, 0.7],
    "colour": "#b9b2a5"
   },
   {
@@ -3190,8 +3182,8 @@
   {
    "id": "bouquet_hydrant_court",
    "type": "fire_hydrant",
-   "x": -820.2,
-   "y": -413.0,
+   "x": -818.84,
+   "y": -411.11,
    "heading": 230
   },
   {
@@ -3205,8 +3197,8 @@
   {
    "id": "barco_walk_trash",
    "type": "trash",
-   "x": -845.4,
-   "y": -393.0,
+   "x": -844.91,
+   "y": -392.33,
    "heading": 45,
    "colour": "#1d1d1d"
   },
@@ -3334,6 +3326,7 @@
   "edit": [],
   "add": []
  },
+ "bus_lanes": [{"id": "fifth_bus_lane", "note": "red bus lane by the north kerb, Aug 2026 (PRT, OTMA); widths and the length of the striped turn zones are estimates", "along": [[-787.72, -64.53], [-856.78, -127.38], [-864.73, -134.88], [-899.66, -169.32], [-943.98, -209.26]], "offset": 5.4, "width": 3.1, "spans": [{"from": [-801, -76.5], "to": [-855, -125.7], "turn": 18}, {"from": [-874, -144], "to": [-912, -180.0]}]}],
  "streets": {
   "roads": [
    {
@@ -3357,8 +3350,10 @@
     ],
     "radius": 30,
     "lanes_forward": 3,
-    "lanes_backward": 1,
-    "centre": "double"
+    "lanes_backward": 0,
+    "centre": "none",
+    "bikeway": {"side": "south", "width": 3.0, "buffer": 0.65},
+    "note": "one way inbound (west): 3 lanes, the right one the red bus lane (PRT, Aug 2026); the former contraflow bus lane along the south kerb (out of service since 4 Jan 2026) is the two-way bikeway, paved Nov 2026, closed until spring 2027 (PRT 20 Nov 2026, OTMA 11 Dec 2026). Bikeway and buffer widths are estimates within the old lane's 3.65 m"
    }
   ],
   "suppress": []

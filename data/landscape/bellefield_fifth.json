@@ -2917,8 +2917,8 @@
   {
    "id": "sig_fifth_bellefield_ne",
    "type": "traffic_signal",
-   "x": -542.2,
-   "y": 185.6,
+   "x": -541.41,
+   "y": 185.87,
    "heading": 160,
    "length": 9.0,
    "note": "NE corner mast at the bell tower plaza (Street View Nov 2024, looking east): arm over Fifth Ave westbound"
@@ -2935,8 +2935,8 @@
   {
    "id": "ped_fifth_bellefield_nw_s",
    "type": "ped_signal",
-   "x": -551.2,
-   "y": 167.4,
+   "x": -552.05,
+   "y": 168.31,
    "heading": 225
   },
   {
@@ -2972,15 +2972,15 @@
   {
    "id": "light_fifth_dithridge_nw",
    "type": "light_post_tall",
-   "x": -439.0,
-   "y": 207.0,
+   "x": -439.5,
+   "y": 208.09,
    "heading": 186
   },
   {
    "id": "sig_fifth_dithridge_ne",
    "type": "traffic_signal",
-   "x": -431.0,
-   "y": 213.0,
+   "x": -428.46,
+   "y": 213.59,
    "heading": 265,
    "length": 7.0,
    "note": "lidar false tree t4181 (density 1.1) at the NE corner; arm direction estimated"
@@ -2988,8 +2988,8 @@
   {
    "id": "light_dithridge_e",
    "type": "light_post_tall",
-   "x": -432.6,
-   "y": 223.0,
+   "x": -431.4,
+   "y": 223.57,
    "heading": 280,
    "note": "lidar false tree t4190 (density 1.3)"
   },
@@ -3047,8 +3047,8 @@
   {
    "id": "paystation_ruskin_court",
    "type": "parking_meter",
-   "x": -658.68,
-   "y": 201.56,
+   "x": -656.45,
+   "y": 203.71,
    "heading": 223.6
   },
   {
@@ -3217,7 +3217,7 @@
     "near": [
      -491.8,
      194.7
-    ],
+    ], "parking": "both",
     "radius": 5,
     "width": 15.8,
     "note": "Bellefield to Dithridge: lidar kerb-to-kerb 15.5-16 m, on the OSM centreline. craig_fifth's 17.6 m / 1.1 m south fit applies east of the Dithridge split only."

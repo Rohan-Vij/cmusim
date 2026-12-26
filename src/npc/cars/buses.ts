@@ -1,5 +1,5 @@
 import type { NavData } from '../types';
-import { BusPlan, LENGTH, SHORT, type Stop, swingAt } from './busPlan';
+import { type Bay, bayAt, BusPlan, easing, LENGTH, SHORT, type Stop, swingAt } from './busPlan';
 import type { Car, Traffic } from './sim';
 import { type BusData, headway, Timetable, type Trip, type Wall, weekdayOf } from './timetable';
 import { type Network, overlap, tangents, type Track } from './tracks';
@@ -9,13 +9,15 @@ import { type Network, overlap, tangents, type Track } from './tracks';
  * driven by the traffic simulation like everybody else. This decides only what a bus means to do: the turn to take, the
  * lane to be in, the stop to serve. No three.js: the tests run it in Node.
  */
-export interface Service { trip: Trip; plan: BusPlan; /** street of the path it is on */ leg: number; /** the next stop's index */ next: number; /** index into BusService.signs, and after the turning point */ sign: number; back: number; /** waited to get over to the kerb for the next stop (s) */ waited: number }
+export interface Service { trip: Trip; plan: BusPlan; /** street of the path it is on */ leg: number; /** the next stop's index */ next: number; /** index into BusService.signs, and after the turning point */ sign: number; back: number; /** waited to get over to the kerb for the next stop (s) */ waited: number; /** its way in to the kerb and out again, at the stop it serves or has just left */ bay: Bay | null; /** its doors have been open with nobody at them for this long (s) */ idle: number }
 export interface Sign { no: string; to: string }
 
 /** the way in under the building over Forbes Avenue: it begins this far (m) behind where the lane does */
 export const UNDER = 5.5;
 /** a bus waits this long (s) at most to be let over to its stop's lane; then it drives on */
 const PATIENT = 60;
+/** the doors stay open this long (s) after the last passenger */
+const IDLE = 4;
 /** a trip that found no room to drive in for this long (s) is dropped */
 const LATE = 240;
 /** a bus takes this long (s) at most from edge to edge when the map is filled */
@@ -57,7 +59,7 @@ export class BusService {
 
   private service(trip: Trip): Service | null {
     const plan = this.plans.get(this.data.routes[trip.route].go[trip.dir][0])!, [sign, back] = this.signOf[trip.route][trip.dir];
-    return plan.ok ? { trip, plan, leg: 0, next: 0, sign, back, waited: 0 } : null;
+    return plan.ok ? { trip, plan, leg: 0, next: 0, sign, back, waited: 0, bay: null, idle: 0 } : null;
   }
 
   /** the sign it shows now */
@@ -158,12 +160,26 @@ export class BusService {
     if (!stop || stop.lane !== lane) return;
     const s = c.service!;
     s.next = stop.index;
-    c.stopAt = stop.s; c.stopLane = lane; c.hold = 0;
+    c.stopAt = stop.s; c.stopLane = lane; c.hold = 0; s.idle = 0;
+    // over to the kerb from here on; with little road left, only as far as it comes round
+    const at = c.odo + stop.s - c.s, room = stop.s - c.s - LENGTH - 0.8, whole = easing(stop.pull), ease = Math.max(8, Math.min(whole, room));
+    s.bay = room < 8 ? null : { at, pull: stop.pull * Math.min(1, ease / whole), ease };
     c.dwell = s.plan.turnAt === stop.index ? 26 : 9 + ((s.trip.seed >>> (stop.index * 3)) & 7);
   }
 
   /** it has left its stop */
   served(c: Car) { c.service!.next++; c.service!.waited = 0; }
+
+  /** how far to the right of its line the bay takes it at odometer reading o */
+  bay(c: Car, o: number): number { const b = c.service!.bay; return b ? bayAt(b, o) : 0; }
+
+  /** Doors open, somebody near enough to see: they close once everybody is through, not by the clock. */
+  watched(c: Car, busy: boolean, beat: number) {
+    const s = c.service!;
+    s.idle = busy ? 0 : s.idle + beat;
+    if (s.plan.turnAt === s.next) return; // the driver's break
+    if (s.idle < IDLE) c.dwell = Math.max(c.dwell, 1.5); else c.dwell = Math.min(c.dwell, 1.2);
+  }
 
   /** Once per decision: moves over when the way asks for it. Returns how far (m) the bus may go, as far as this knows. */
   drive(sim: Traffic, c: Car): number {

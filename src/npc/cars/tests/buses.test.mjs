@@ -12,9 +12,9 @@ const { shorten, tags } = await import('../../../ui/busMap.ts');
 
 const MONDAY = 20815, SATURDAY = 20813, SUNDAY = 20814;
 /** stops at the very edge of the map (2571, 7653), or on a lane buses don't fit (1171: a canopy hangs over it) */
-const UNSERVED = ['2571', '1171', '7653'];
+const UNSERVED = ['2571'];
 /** beside a lane that only turns off, until the network lets buses go straight on from it */
-const PASSED = ['18173'];
+const PASSED = [];
 
 test('every route leads from edge to edge on its own streets, past its stops', () => {
   const { buses } = service(), road = new Map(nav.lanes.map((l) => [l.id, l.road]));
@@ -90,7 +90,7 @@ test('a bus that finds itself in the wrong lane gets over and goes its way, howe
     let done = 0;
     for (const w of plan.walk()) for (const lane of [null, w.lane.left, w.lane.left?.left, w.lane.right, w.lane.right?.right]) {
       if (!lane && w.stop) done = w.stop.index + 1;
-      if (!trip || !lane || lane.takes < 3 || lane.width < 2.8 || tried.has(lane) || !plan.over(lane, w.leg)) continue;
+      if (!trip || !lane || lane.takes < 3 || lane.width < 2.7 || tried.has(lane) || !plan.over(lane, w.leg)) continue;
       tried.add(lane);
       for (const s of [14, lane.len * 0.55, lane.len - 12]) {
         if (s < 13 || s > lane.len - 11) continue;

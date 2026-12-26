@@ -1,6 +1,6 @@
 import { ACTIVITIES, type Activity, type Body, type BodyBox, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
 import { KIND as SEED, seedOf } from './seed';
-import { airTemp, classWave, dark, defaultEnv, dogs, joggers, lateness, outdoors, presence, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
+import { airTemp, classWave, dark, defaultEnv, dogs, joggers, lateness, outdoors, presence, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv, rush } from './demand';
 import { hash01, hypot, KIND, SPOT, WalkGraph } from './graph';
 import type { Floors } from './floor';
 import type { ObstacleMask } from './mask';
@@ -71,8 +71,6 @@ const HIGH = 40;
 const SLOW = 0.14;
 const TAU = Math.PI * 2;
 const NEEDS = 1, LATE = 2, UMB = 4, WAVED = 8, GLANCE = 16, GATE = 32, BOARD = 64, CUT = 128;
-/** a body at least this wide is a bus (or a truck): people get on and off it at stops */
-const BUS_R = 1.15;
 const MAXBALL = 16;
 /** occupancy bit of a lawn that is the far end of somebody's frisbee game */
 const FAREND = 1 << 30;
@@ -153,6 +151,7 @@ export class PeopleSim {
   /** height of the model floor underfoot over the ground */
   private lift: Float32Array;
   private gateT: Float32Array;
+  private line: Int32Array; // the bus stop somebody on the way to the door waited at
   readonly lead: Int32Array; readonly slot: Uint8Array; private gsize: Uint8Array; readonly friend: Int32Array;
   private ccx: Int16Array; private ccy: Int16Array;
 
@@ -181,7 +180,7 @@ export class PeopleSim {
   private cellAnchor: Int32Array[] = []; private cellSpots: Int32Array[] = [];
   private onDoors: Int32Array; private nDoors = 0; private onCells: Int32Array; private nOn = 0;
   private camX = NaN; private camY = NaN; private camV = 0; private flew = false;
-  private target = 0; private budget = 0; private cursor = 0; private popT = 0; private meetT = 0; private busT = 0; private busAt = 0;
+  private target = 0; private budget = 0; private cursor = 0; private popT = 0; private meetT = 0; private busT = 0;
   private want = new Float32Array(WANTS);
 
   // ---- bodies this frame
@@ -214,7 +213,7 @@ export class PeopleSim {
     this.outY = f(); this.gy = f(); this.vy = f(); this.gT = f(); this.turn = f(); this.last = f();
     this.role = b(); this.flags = i(); this.route = i(R); this.rPos = i(); this.rLen = i();
     this.s = f(); this.rem = f(); this.latT = f(); this.pref = f(); this.hold = f(); this.base = f();
-    this.goal = i(); this.goalNode = i(); this.spot = i(); this.seat = i(); this.gSeat = i(); this.loops = i(); this.dest = i();
+    this.goal = i(); this.goalNode = i(); this.spot = i(); this.seat = i(); this.gSeat = i(); this.line = i(); this.loops = i(); this.dest = i();
     this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
     this.ax = f(); this.ay = f(); this.phase = f();
@@ -259,6 +258,9 @@ export class PeopleSim {
       if (p.kind === 'stand') lms.forEach((l, q) => { if (hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
       kinds[this.spLm[k] >= 0 ? 8 : SPOT[p.kind]].push(k);
     });
+    // bus stops of the routes (npc_spots.py names them stop/<id>) and the shelters at them draw people, the others hardly
+    const served = sp.filter((p) => p.kind === 'busstop' && p.ref?.startsWith('stop/'));
+    if (served.length) for (const k of kinds[SPOT.busstop]) this.spW[k] = served.some((q) => hypot(q.at[0] - sp[k].at[0], q.at[1] - sp[k].at[1]) < 20) ? 2 : 0.3;
     const seats = new Map<string, number>();
     this.spSib = Int32Array.from({ length: S }, (_, k) => k);
     sp.forEach((p, k) => {
@@ -1127,7 +1129,7 @@ export class PeopleSim {
     let v = Math.min(this.pace(i), this.role[i] === ROLE.jogger ? 2.4 : 1.7);
     const stopAt = last && this.after[i] !== AFTER.route && !gone;
     if (stopAt) v = Math.min(v, 0.28 + Math.sqrt(1.6 * d));
-    if (d < (stopAt ? 0.14 : 0.5) || (stopAt && d < 0.3 && this.stuck[i] > 3)) {
+    if (d < (stopAt ? 0.14 : this.flags[i] & BOARD ? 0.22 : 0.5) || (stopAt && d < 0.3 && this.stuck[i] > 3)) {
       if (!last) { this.wi[i]++; return; }
       this.arrive(i);
       return;
@@ -1150,6 +1152,7 @@ export class PeopleSim {
     }
     if (this.spd[i] > 0.25) { if (this.since[i] > 0.25 || this.spd[i] > 0.9) this.walkAct(i); } else if (this.spd[i] < 0.05 && this.since[i] > 0.35) this.standAct(i);
     this.stuck[i] += dt * (this.spd[i] < 0.2 ? 1 : 0.04);
+    if (this.flags[i] & BOARD && k === 0) this.giveUp(i, dt);
     if (this.stuck[i] > 3 && this.ghost[i] <= 0) this.ghost[i] = 2.5;
     if (this.ghost[i] > 0) this.ghost[i] -= dt;
     if (this.stuck[i] > 9 && this.after[i] === AFTER.seat && this.spot[i] >= 0) { this.stuck[i] = 0; this.leaveSpot(i, true); }
@@ -1254,22 +1257,66 @@ export class PeopleSim {
     } else if (this.act[i] === ACT.talk) this.standAct(i);
   }
 
+  /** a bus with open doors at the stop: on at the front, one after the other */
   private boarding(i: number, dt: number) {
-    if (!this.o.carsNear || (this.gateT[i] -= dt) > 0) return;
-    this.gateT[i] = 0.4 + 0.5 * this.rnd();
-    const X = this.spX[this.spot[i]], Y = this.spY[this.spot[i]], n = this.o.carsNear(X, Y, 14, this.carBuf);
-    let best = -1, bd = 1e9;
-    for (let k = 0; k < n; k++) {
-      const c = this.carBuf[k];
-      if (c.open === false || c.radius < BUS_R || hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles, its doors open
-      const d = hypot(c.x - this.px[i], c.y - this.py[i]);
-      if (d < bd) { bd = d; best = k; }
-    }
-    if (best < 0 || bd > 9 || this.flags[i] & BOARD) return;
-    const c = this.carBuf[best], q = Math.max(0, bd - 0.35) / bd;
-    this.leaveSpot(i, false);
-    this.after[i] = AFTER.gone; this.goLocal(i, this.px[i] + (c.x - this.px[i]) * q, this.py[i] + (c.y - this.py[i]) * q);
+    if (!this.o.carsNear || (this.gateT[i] -= dt) > 0 || this.flags[i] & BOARD) return;
+    this.gateT[i] = 0.3 + 0.3 * this.rnd();
+    const b = this.openBus(this.spX[this.spot[i]], this.spY[this.spot[i]], 14);
+    if (!b) return;
+    this.doorway(b, 0, 0.75);
+    const d = hypot(this.qx - this.px[i], this.qy - this.py[i]), there = this.now + d / 1.25 + (this.sitting(i) ? 1.3 : 0);
+    if (d > 14 || there < b.free![0]) return; // somebody else is at the door by then: a moment later
+    b.free![0] = there + 1.5;
+    const seated = this.sitting(i);
+    if (seated) { this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.phase[i] = 0; }
+    this.line[i] = this.spot[i];
+    this.leaveSpot(i, false); // (it writes a way home: ours comes after)
+    const w = i * 8;
+    const by = this.pastPlayer(b);
+    this.doorway(b, 0, 0.9);
+    this.wx[w] = this.qx + b.hx * by; this.wx[w + 1] = this.qy + b.hy * by;
+    this.doorway(b, 0, -0.7);
+    this.wx[w + 2] = this.qx + b.hx * by * 0.3; this.wx[w + 3] = this.qy + b.hy * by * 0.3;
+    this.wn[i] = 2; this.wi[i] = 0; this.after[i] = AFTER.gone; this.stuck[i] = 0;
+    if (seated) { this.mode[i] = MODE.rise; this.standAct(i); } else { this.mode[i] = MODE.local; this.seatZ[i] = 0; }
     this.flags[i] |= BOARD; this.count.boarded++;
+  }
+
+  /** on the way to the door, and it shuts or somebody stays in the way: back to the walk */
+  private giveUp(i: number, dt: number) {
+    if ((this.gateT[i] -= dt) > 0) return;
+    this.gateT[i] = 0.3;
+    if (this.stuck[i] < 6 && this.openBus(this.px[i], this.py[i], 14)) return;
+    this.flags[i] &= ~BOARD; this.count.boarded--;
+    this.homeward(i, this.line[i]);
+  }
+  /** a player stands before the front door: metres along the bus to go past on the side with more room (0: nobody there) */
+  private pastPlayer(b: BodyBox): number {
+    this.doorway(b, 0, 0.6);
+    for (const q of this.bodies) {
+      const dx = q.x - this.qx, dy = q.y - this.qy, along = dx * b.hx + dy * b.hy;
+      if (hypot(dx, dy) < 0.9) return along > 0 ? along - 0.75 : along + 0.75;
+    }
+    return 0;
+  }
+
+  /** the nearest bus that stands with its doors open within r of (x, y) */
+  private openBus(x: number, y: number, r: number): BodyBox | null {
+    const n = this.o.carsNear!(x, y, r, this.carBuf);
+    let best: BodyBox | null = null, bd = 1e9;
+    for (let k = 0; k < n; k++) {
+      const c = this.carBuf[k], b = c.box;
+      if (!c.open || !b?.doors || hypot(c.vx, c.vy) > 0.2) continue;
+      const d = hypot(c.x - x, c.y - y);
+      if (d < bd) { bd = d; best = b; }
+    }
+    return best;
+  }
+
+  /** the point `out` m outside (negative: inside) a bus's door k -> qx, qy */
+  private doorway(b: BodyBox, k: 0 | 1, out: number) {
+    const a = b.doors![k], r = b.hw + out;
+    this.qx = b.x + b.hx * a + b.hy * r; this.qy = b.y + b.hy * a - b.hx * r;
   }
 
   // ------------------------------------------------------------------------------------------------ places
@@ -1289,8 +1336,9 @@ export class PeopleSim {
     } else if (K === SPOT.busstop && seat !== undefined && seat > 0.2) {
       z = seat; a = ACT.sit;
     } else if (K === SPOT.busstop) {
-      const o = (((k + 1) >> 1) * (k & 1 ? 1 : -1)) * 0.85, back = hash01(p * 91 + k) * 0.5;
-      x += rx * o - fx * back; y += ry * o - fy * back; face = h + (hash01(look ^ k) - 0.5) * 0.9;
+      // a loose line back along the kerb from where the front door will be (npc_spots.py), a little uneven, looking up the street or across
+      const o = -0.85 * k + (hash01(p * 57 + k) - 0.5) * 0.3, back = hash01(p * 91 + k) * 0.35;
+      x += rx * o - fx * back; y += ry * o - fy * back; face = h + (hash01(look ^ k) - 0.65) * 1.1;
     } else if (K === SPOT.stand && this.spLm[p] >= 0) { // a view worth a picture
       const o = (((k + 1) >> 1) * (k & 1 ? 1 : -1)) * 0.95, l = this.o.landmarks![this.spLm[p]];
       x += rx * o; y += ry * o; a = ACT.photo; face = Math.atan2(l.x - x, l.y - y);
@@ -1761,7 +1809,7 @@ export class PeopleSim {
       // too many (rain began, night fell): the unseen ones go first
       for (let k = 0; k < 8 && this.n; k++) { const i = (this.rnd() * this.n) | 0; if (hypot(this.px[i] - this.camX, this.py[i] - this.camY) > this.show + 8) { this.remove(i); break; } }
     }
-    if ((this.busT -= dt) <= 0) { this.busT = 0.9; this.alight(); }
+    if ((this.busT -= dt) <= 0) { this.busT = 0.5; this.alight(); }
     this.meetT -= dt;
     if (this.meetT <= 0) { this.meetT = 0.6; this.meet(); }
   }
@@ -1814,19 +1862,20 @@ export class PeopleSim {
     let quota = this.perM * this.cellW[c];
     quota = Math.floor(quota) + (hash01(c * 733 + slot) < quota % 1 ? 1 : 0);
     let rest = Math.ceil(quota * 0.62);
-    for (let q = 0; q < L.length && rest > 0; q++) {
+    for (let q = 0; q < L.length; q++) {
       const p = L[(q + (hash01(c + slot) * L.length | 0)) % L.length], K = this.spKind[p];
-      if (K === SPOT.door || K === SPOT.edge || this.spOcc[p]) continue;
+      if (K === SPOT.door || K === SPOT.edge || this.spOcc[p] || (rest <= 0 && K !== SPOT.busstop)) continue;
       const t = K === SPOT.bench ? (hash01(p * 3 + slot) < w[WANT.laptop] / (w[WANT.bench] + w[WANT.laptop] + 0.01) ? WANT.laptop : WANT.bench) : K === SPOT.cafe ? WANT.cafe : K === SPOT.lawn ? WANT.lawn : K === SPOT.stand ? (this.spLm[p] >= 0 ? WANT.photo : WANT.stand) : K === SPOT.busstop ? WANT.bus : WANT.court;
-      const like = w[t] * busy * (K === SPOT.bench ? 0.3 : K === SPOT.cafe ? 0.32 : K === SPOT.lawn ? 0.5 : K === SPOT.busstop ? 0.45 : K === SPOT.court ? 0.6 : 0.35);
+      const like = w[t] * busy * (K === SPOT.bench ? 0.3 : K === SPOT.cafe ? 0.32 : K === SPOT.lawn ? 0.5 : K === SPOT.busstop ? (this.spW[p] > 1 ? (rush(e.hour) ? 0.28 : 0.45) : 0.1) : K === SPOT.court ? 0.6 : 0.35);
       if (!this.reachable(p)) continue;
       if (K === SPOT.lawn && hash01(p * 131 + slot) < like) this.style(p, 0);
       const pair = K === SPOT.court || (K === SPOT.lawn && this.spStyle[p] === 2);
       if (pair) { if (hash01(p * 131 + slot) < like && rest > 1) { for (let k = 0; k < 2; k++) if (this.settled(p, k, t)) rest--; this.vacate(p, 29); } continue; }
       if ((K === SPOT.lawn && this.spStyle[p] === 1) || (K === SPOT.stand && this.spLm[p] < 0)) { if (hash01(p * 131 + slot) < like) { const m = 2 + ((hash01(p * 7 + slot) * 3) | 0); for (let k = 0; k < m && rest > 0; k++) if (this.settled(p, k, t)) rest--; } continue; }
-      for (let k = 0; k < this.spCap[p] && rest > 0; k++) if (hash01(p * 131 + k * 17 + slot) < like && this.settled(p, k, t)) rest--;
+      // (those at a bus stop come on top: a stop without anybody looks closed)
+      for (let k = 0; k < this.spCap[p] && (rest > 0 || K === SPOT.busstop); k++) if (hash01(p * 131 + k * 17 + slot) < like && this.settled(p, k, t)) rest--;
     }
-    const walkers = quota - Math.ceil(quota * 0.62) + rest, A = this.cellAnchor[c];
+    const walkers = quota - Math.ceil(quota * 0.62) + Math.max(0, rest), A = this.cellAnchor[c];
     if (!A.length) return;
     for (let k = 0; k < walkers; k++) this.walker(A, 0);
   }
@@ -1946,32 +1995,32 @@ export class PeopleSim {
     this.walkAct(j);
   }
 
-  /** a bus stands at a stop: somebody gets off, one after the other */
+  /** a bus stands at a stop: somebody gets off at its rear door, one after the other */
   private alight() {
     const L = this.byKind[SPOT.busstop];
-    if (!this.o.carsNear || !L.length) return;
-    for (let k = 0; k < Math.min(12, L.length); k++) {
-      const p = L[(this.busAt = (this.busAt + 1) % L.length)], x = this.spX[p], y = this.spY[p];
+    if (!this.o.carsNear) return;
+    for (let k = 0; k < L.length; k++) {
+      const p = L[k], x = this.spX[p], y = this.spY[p];
       if (this.now < this.spT[p] || this.spots[p].z !== undefined || hypot(x - this.camX, y - this.camY) > this.show) continue;
-      const n = this.o.carsNear(x, y, 12, this.carBuf);
-      let best = -1, bd = 9;
-      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = hypot(c.x - x, c.y - y); if (c.open !== false && c.radius >= BUS_R && d < bd && hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
-      if (best < 0) continue;
+      const c = this.openBus(x, y, 12);
+      if (!c || this.now < c.free![1]) continue;
       // three at most, then this stop rests until the next bus
-      const c = this.carBuf[best], q = 0.4 / Math.max(bd, 0.5);
-      if (!this.open(c.x + (x - c.x) * q, c.y + (y - c.y) * q, 0.6)) { this.spT[p] = this.now + 0.4; continue; }
+      this.doorway(c, 1, 0.5);
+      if (!this.open(this.qx, this.qy, 0.6)) { c.free![1] = this.now + 0.4; continue; } // somebody is right in front of it
       const left = this.spGot[p]++;
-      if (left >= 3 || this.rnd() < 0.25) { this.spGot[p] = 0; this.spT[p] = this.now + 70; continue; }
-      this.spT[p] = this.now + 1.6;
-      const i = this.add(c.x + (x - c.x) * q, c.y + (y - c.y) * q, Math.atan2(x - c.x, y - c.y));
+      if (left >= 3 || this.rnd() < 0.25) { this.spGot[p] = 0; this.spT[p] = this.now + 45; continue; }
+      c.free![1] = this.now + 1.6;
+      this.doorway(c, 1, -0.6);
+      const i = this.add(this.qx, this.qy, Math.atan2(c.hy, -c.hx));
       if (i < 0) return;
       if (this.role[i] === ROLE.jogger || this.role[i] === ROLE.dog) { this.role[i] = ROLE.student; this.recast(i); this.base[i] = 1.3; this.loops[i] = 0; this.walkAct(i); }
       this.homeward(i, p);
-      const b = i * 8, g = this.graph, node = this.spNode[p], side = this.rnd() < 0.5 ? 1 : -1, hx = Math.sin(this.spH[p]), hy = Math.cos(this.spH[p]);
-      this.wx[b] = x + hx * 0.9 + hy * 1.5 * side; this.wx[b + 1] = y + hy * 0.9 - hx * 1.5 * side;
+      const b = i * 8, g = this.graph, node = this.spNode[p];
+      this.doorway(c, 1, 0.8 + 0.5 * this.rnd());
+      this.wx[b] = this.qx; this.wx[b + 1] = this.qy;
       this.wx[b + 2] = g.nx[node]; this.wx[b + 3] = g.ny[node]; this.wn[i] = 2;
       this.mode[i] = MODE.local; this.dest[i] = node; this.spd[i] = 0.6; this.flags[i] |= NEEDS;
-      this.count.alighted++; this.passT[i] = this.now + 10;
+      this.count.alighted++; this.passT[i] = this.now + 3;
     }
   }
 
@@ -2060,7 +2109,7 @@ export class PeopleSim {
     const dx = this.px[i] - x, dy = this.py[i] - y;
     if (dx * dx + dy * dy > r * r) return n;
     const b = (out[n] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0 }), yields = this.yieldT[i] > this.now, v = this.spd[i] || (!yields && this.mode[i] === MODE.route && this.wait[i] > 0.2 ? 0.5 : 0);
-    b.x = this.px[i]; b.y = this.py[i]; b.vx = Math.sin(this.h[i]) * v; b.vy = Math.cos(this.h[i]) * v; b.radius = 0.3; b.z = this.gy[i]; b.yields = yields;
+    b.x = this.px[i]; b.y = this.py[i]; b.vx = Math.sin(this.h[i]) * v; b.vy = Math.cos(this.h[i]) * v; b.radius = 0.3; b.z = this.gy[i]; b.yields = yields; b.boards = (this.flags[i] & BOARD) !== 0;
     return n + 1;
   }
 
