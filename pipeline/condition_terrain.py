@@ -153,7 +153,9 @@ def held_nodes(m, raw):
     mark(m.landings)            # build_bridges fits a deck's end to this ground; a kerb's rise here would be a hump
     mark(m.rails, 4.0)
     spec = json.loads((ROOT / "data" / "terrain_patches.json").read_text(encoding="utf-8"))
-    mark([Polygon(p["polygon"]) for p in spec["patches"] if not p.get("blend")], 1.0)
+    for p in spec["patches"]:
+        if not p.get("blend"):
+            mark([Polygon(p["polygon"])], float(p.get("hold", 1.0)))
     for p in spec["patches"]:       # an authored surface with a soft edge is held inside that edge
         if p.get("blend") and p["mode"] == "set":
             mark([Polygon(p["polygon"])], -float(p["blend"]))
