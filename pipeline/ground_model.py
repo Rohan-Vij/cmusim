@@ -36,7 +36,7 @@ KIND = {"road": ROAD, "parking": PARKING, "water": WATER, "sports": FIELD, "turf
 CAMPUS_AREAS = {"engineering_quad", "forbes_corridor", "gates_purnell", "gesling_stadium", "greek_quad", "hamburg_smith",
                 "margaret_morrison_st", "morewood", "mudge_courtyard", "soccer_field", "tennis_courts", "tepper_quad",
                 "the_cut", "the_mall", "west_tcs_field"}
-RACE_CLEAR = 1.6        # nodes within the course's half width + this keep their heights (m)
+RACE_CLEAR = 2.2        # nodes within the course's half width + this keep their heights (m)
 
 
 def load(name, data=OUT):

@@ -152,11 +152,12 @@ def held_nodes(m, raw):
     mark(m.rails, 4.0)
     spec = json.loads((ROOT / "data" / "terrain_patches.json").read_text(encoding="utf-8"))
     mark([Polygon(p["polygon"]) for p in spec["patches"] if not p.get("blend")], 1.0)
-    # the buggy course: the roadway itself, not the ground behind its kerbs
+    # the buggy course: all of its own width, and the roadway beside it (not the ground behind its kerbs)
     xs, ys = X.ravel(), Y.ravel()
     near = shapely.contains_xy(m.course, xs, ys)
     kind = m.kind[gm.cell_of(xs, ys)]
     hold |= (near & (kind == gm.ROAD)).reshape(NY, NX)
+    hold |= shapely.contains_xy(m.course.buffer(1.5 - gm.RACE_CLEAR), xs, ys).reshape(NY, NX)
     hold |= (kind == gm.WATER).reshape(NY, NX)
     hold[[0, -1]] = hold[:, [0, -1]] = True
     return hold

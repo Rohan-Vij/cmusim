@@ -1485,12 +1485,12 @@
    "type": "meadow",
    "polygon": [
     [
-     369.5,
-     -66.88
+     369.12,
+     -68.54
     ],
     [
      420.0,
-     -78.35
+     -80.1
     ],
     [
      420.0,
@@ -3167,12 +3167,13 @@
      -77.5
     ],
     "radius": 3,
-    "width": 15.2,
+    "width": 13.4,
     "shift": [
-     0,
-     -0.4
+     -0.26,
+     -1.15
     ],
-    "markings": false
+    "markings": false,
+    "note": "x 352-418: lidar gutters at +4.2 / -6.3 m from the OSM line, as on the block to the east"
    }
   ],
   "suppress": [
