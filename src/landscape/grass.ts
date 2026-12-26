@@ -43,7 +43,7 @@ const TUFT_BLADES = 6;
  * What the half-size AO of medium and high (render/postPasses.ts HalfAO) misses on something a pixel or two wide, as a
  * factor on the blade's colour at its foot (30 % of it left at the tip). ultra's full AO sees the blades itself.
  */
-const GRASS_OCCLUSION: Record<string, number> = { medium: 0.8, high: 0.78 };
+const GRASS_OCCLUSION: Record<string, number> = { medium: 0.8, high: 0.82 };
 /** indices per blade (three triangles over its five vertices) */
 const BLADE_VERTS = 9;
 
