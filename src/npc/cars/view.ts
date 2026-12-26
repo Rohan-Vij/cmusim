@@ -105,6 +105,9 @@ export class TrafficView {
       const s = new Batch(shadowGeometry(g), solid, 96, `npc-${id}-shadow`);
       s.mesh.layers.set(SHADOW_PROXY_LAYER);
       s.mesh.castShadow = true;
+      // culled by the shadow policy only (the near cascade): the sphere is everywhere
+      s.mesh.frustumCulled = true;
+      s.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
       s.mesh.userData.dynamic = true;
       s.mesh.userData.shadowCascade = 'near';
       this.shade.push(s);

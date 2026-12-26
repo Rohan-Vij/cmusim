@@ -46,7 +46,7 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
   for (const _ of heights(sim.net.tracks, groundAt));
   const places = new Places(sim, 900);
   sim.target = cars; sim.fill(true); sim.target = cars;
-  const saw = { stops: 0, open: 0, boardedOpen: 0, boardedShut: 0, touched: [], turning: 0, waits: 0, onWalk: 0, hold: 0, compared: 0, brushed: 0, closest: 9 };
+  const saw = { stops: 0, open: 0, boardedOpen: 0, boardedShut: 0, struck: [], walkedInto: [], turning: 0, waits: 0, onWalk: 0, hold: 0, compared: 0, brushed: 0, closest: 9 };
   const box = new Float64Array(12), was = new Map(), touching = new Set();
   let boarded = 0, alighted = 0;
   world.center = at;
@@ -86,8 +86,9 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
             if (along < box[o + 4] + BODY && across < box[o + 5] + BODY && !(touching.has(key) && !drives && !inside)) {
               if (!touching.has(key)) saw.brushed++;
               touching.add(key);
-              if ((!drives && !inside) || saw.touched.length > 20) continue;
-              saw.touched.push(`${t.toFixed(1)} s: ${c.type.id} v ${c.v.toFixed(1)} on ${c.front.isLane ? 'lane' : c.front.kind} blk ${c.blocker}, person mode ${ps.mode[i]} speed ${st.speed[i].toFixed(1)} at ${x.toFixed(1)},${y.toFixed(1)}, along ${(dx * box[o + 2] + dy * box[o + 3]).toFixed(1)}/${box[o + 4].toFixed(1)} across ${(dx * box[o + 3] - dy * box[o + 2]).toFixed(1)}`);
+              const list = drives ? saw.struck : saw.walkedInto;
+              if ((!drives && !inside) || list.length > 20) continue;
+              list.push(`${t.toFixed(1)} s: ${c.type.id} v ${c.v.toFixed(1)} on ${c.front.isLane ? 'lane' : c.front.kind} blk ${c.blocker} s ${c.s.toFixed(1)}/${c.front.len.toFixed(1)} wall ${c.wall.toFixed(1)} leader ${c.leader?.type.id ?? '-'} v ${c.leader?.v.toFixed(1)} gap ${c.leaderGap.toFixed(1)} granted ${c.granted}, person mode ${ps.mode[i]} speed ${st.speed[i].toFixed(1)} at ${x.toFixed(1)},${y.toFixed(1)}, along ${(dx * box[o + 2] + dy * box[o + 3]).toFixed(1)}/${box[o + 4].toFixed(1)} across ${(dx * box[o + 3] - dy * box[o + 2]).toFixed(1)}`);
             }
           }
         }
@@ -102,7 +103,7 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
 }
 export { together, world };
 
-const D = (t, r) => t.diagnostic(JSON.stringify({ ...r, touched: r.touched.length }));
+const D = (t, r) => t.diagnostic(JSON.stringify({ ...r, struck: r.struck.length, walkedInto: r.walkedInto.length }));
 
 test('a bus: doors open, people get on and off, it leaves without touching anyone', { timeout: 600000 }, (t) => {
   const r = together({ at: process.env.AT ? process.env.AT.split(',').map(Number) : [-297, -84], seconds: 900, cars: 170, buses: 5 });
@@ -112,7 +113,8 @@ test('a bus: doors open, people get on and off, it leaves without touching anyon
   assert.ok(r.boardedOpen > 0, 'somebody got on');
   assert.equal(r.boardedShut, 0, 'nobody through closed doors');
   assert.ok(r.alighted > 0, 'somebody got off');
-  assert.deepEqual(r.touched, []);
+  assert.deepEqual(r.struck, [], 'nobody touched by a moving vehicle');
+  assert.deepEqual(r.walkedInto, [], 'nobody walks through a standing one');
 });
 
 test('the same with the everyday share of buses', { timeout: 900000 }, (t) => {
@@ -121,13 +123,15 @@ test('the same with the everyday share of buses', { timeout: 900000 }, (t) => {
   assert.ok(r.compared > 1000 && r.closest < 1.5, 'people and vehicles did come near each other');
   assert.ok(r.stops >= 1 && r.boardedOpen > 0 && r.alighted > 0);
   assert.equal(r.boardedShut, 0);
-  assert.deepEqual(r.touched, []);
+  assert.deepEqual(r.struck, [], 'nobody touched by a moving vehicle');
+  assert.deepEqual(r.walkedInto, [], 'nobody walks through a standing one');
 });
 
-for (const at of [[-340, -88], [246, -45]]) test(`people cross in front of turning vehicles at ${at}`, { timeout: 600000 }, (t) => {
-  const r = together({ at, seconds: 2400, cars: 260, seed: 5 });
+for (const [at, seconds] of [[[-340, -88], 4800], [[336, -367], 2400], [[246, -45], 2400]]) test(`people cross in front of turning vehicles at ${at}`, { timeout: 900000 }, (t) => {
+  const r = together({ at, seconds, cars: 260, seed: 5 });
   D(t, r);
   assert.ok(r.compared > 1000 && r.closest < 1.5, 'people and vehicles did come near each other');
   assert.ok(r.turning > 40 && r.onWalk > 60, 'both were there');
-  assert.deepEqual(r.touched, []);
+  assert.deepEqual(r.struck, [], 'nobody touched by a moving vehicle');
+  assert.deepEqual(r.walkedInto, [], 'nobody walks through a standing one');
 });

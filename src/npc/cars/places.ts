@@ -46,7 +46,7 @@ export class Places {
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i], k = c.slot, t = c.type, reach = r + t.length, dx = X[k] - x, dy = Y[k] - y;
       if (dx * dx + dy * dy > reach * reach || this.id[k] !== c.id) continue;
-      const half = t.width / 2, rad = t.kind === 'bike' ? 0.4 : half, open = t.kind === 'bus' && c.doors > 0.6 && c.dwell > 0.45;
+      const half = t.width / 2, rad = t.kind === 'bike' ? 0.4 : half, open = t.kind === 'bus' && c.doors > 0.6 && c.dwell > 1.4;
       const len = t.joint ?? t.length, o = t.fo + t.wb / 2 - len / 2;
       n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c.v, this.z[k], open);
       if (t.joint) {

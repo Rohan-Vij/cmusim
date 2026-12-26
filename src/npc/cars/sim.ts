@@ -1,4 +1,5 @@
 import type { Body, NavData, Signals } from '../types';
+import { footprint } from './pose';
 import { buildNetwork, type Junction, type Network, Track } from './tracks';
 
 /**
@@ -149,6 +150,9 @@ export class Traffic {
   private readonly out: Body[] = Array.from({ length: 48 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, radius: 0.3 }));
   private readonly p = new Float64Array(4);
   private readonly walkAt = new Float64Array(8);
+  private readonly box = new Float64Array(12);
+  private readonly beside = new Int32Array(24);
+  private readonly deep = new Float64Array(24);
   private readonly turnByLane: Track[] = [];
 
   private readonly o: SimOptions;
@@ -428,6 +432,8 @@ export class Traffic {
       const light = this.o.signals.lane(from.id, this.time);
       if (light === 'red') return 1;
       if (light === 'yellow' && this.canStop(c, d, 2.6)) return 1;
+      // let into two junctions at once, there is no stopping between them: the second light must still be on by then
+      if (k > 0 && this.o.signals.lane(from.id, this.time + d / Math.max(6, c.v)) === 'red') return 1;
     }
     if (from.sign === 'stop' && k === 0 && !inside) {
       if (c.arrived < 0 || this.time - c.arrived < 0.9) return 1;
@@ -446,20 +452,20 @@ export class Traffic {
     for (const x of u.conflicts) {
       const at = Math.max(0, d + x.a0);
       for (const h of x.other.holders as Car[]) {
-        if (h === c) continue;
+        if (h === c || (x.long && (c.waited > 25 || !long(c, h)))) continue;
         const t = this.clearIn(h, x.other, x.b1, c.type.kind === 'bus');
         if (t > 0 && (t > at / reach - 0.2 || h.v < 1)) return 2;
       }
       for (const h of x.other.cars as Car[]) {
         // a waiting left turn whose light has gone: let it out first
-        if (h !== c && h.creeping && !c.creeping && h.front === x.other && this.o.signals.lane(x.other.from!.id, this.time) !== 'green') return 2;
+        if (!x.long && h !== c && h.creeping && !c.creeping && h.front === x.other && this.o.signals.lane(x.other.from!.id, this.time) !== 'green') return 2;
       }
     }
     // vehicles on their way that go first
     const impatient = c.waited > 20 ? 0.5 : 1;
     for (const x of u.conflicts) {
       const w = x.other, L = w.from!;
-      if (!x.yields || (L.sign === 'stop' && from.sign === 'stop')) continue;
+      if (x.long || !x.yields || (L.sign === 'stop' && from.sign === 'stop')) continue;
       if (control === 'signal' && this.o.signals.lane(L.id, this.time) === 'red') continue;
       const clear = (Math.max(0, d) + x.a1 + c.type.length) / Math.max(3.4, (c.v + 5.5) / 2) + (c.v < 1 ? 1 : 0);
       let seen = 0;
@@ -526,7 +532,7 @@ export class Traffic {
       const at = d + x.a0;
       if (at < -1.5) continue;
       for (const h of x.other.holders as Car[]) {
-        if (h === c || h.seq > c.seq) continue;
+        if (h === c || h.seq > c.seq || (x.long && !long(c, h))) continue;
         if (this.clearIn(h, x.other, x.b1, c.type.kind === 'bus') > 0) wall = Math.min(wall, Math.max(0, at - (h.type.kind === 'bus' || c.type.kind === 'bus' ? 2.2 : 0.7)));
       }
     }
@@ -563,7 +569,7 @@ export class Traffic {
     }
     // somebody on a crosswalk ahead, in the way or coming to it: wait in front of it, and not with the tail over an earlier one
     if (n) {
-      const L0 = c.type.length + 3, W = this.walkAt;
+      const L0 = c.type.length + 4, W = this.walkAt;
       let q: Track | null | undefined = t, at = -c.s, k = 0, m = 0, stop = Infinity;
       while (q && at < look && stop === Infinity) {
         for (const w of q.walks) {
@@ -586,9 +592,12 @@ export class Traffic {
         at += q.len;
         q = q.isLane ? c.route[k++] : q.to;
       }
+      // nor in a queue: behind a slow one, wait before a crosswalk the tail would not clear
+      const slow = c.leader && c.leader.v < 2 ? c.leaderGap - 1.6 : Infinity, person = stop;
+      if (slow < look) stop = Math.min(stop, slow);
       if (stop < Infinity) {
         for (let i = m - 1; i >= 0; i--) if (W[i] < stop && stop - W[i] < L0 && this.canStop(c, Math.max(0.1, W[i]), 3.4)) stop = W[i];
-        if (this.canStop(c, Math.max(0.1, stop), 3.4)) best = Math.min(best, Math.max(0, stop) + 1.6);
+        if ((stop < slow || person <= slow) && this.canStop(c, Math.max(0.1, stop), 3.4)) best = Math.min(best, Math.max(0, stop) + 1.6);
       }
     }
     // someone waiting at the kerb of a crosswalk without lights: let them go first, once
@@ -609,7 +618,37 @@ export class Traffic {
         best = Math.min(best, d + 1);
       }
     }
+    if (!t.isLane || c.on.length > 1) best = Math.min(best, this.swept(c, best)); // last: it asks for its own list
     return best - 1.6;
+  }
+
+  /** in a bend the rear cuts the corner: how far the body can go before its side reaches somebody */
+  private swept(c: Car, best: number): number {
+    const box = this.box, far = Math.min(best, 1.2 + (c.v * c.v) / (2 * B_COMF) + c.v * THINK), R = c.type.length + 3 + far, p = this.p;
+    this.pathPoint(c, c.type.length / 2, p);
+    const n = this.o.bodies!(p[0], p[1], R - c.type.length / 2, this.out, c.front.z ? this.heightAt(c, c.type.length / 2) : NaN);
+    const m = Math.min(n, this.beside.length);
+    for (let i = 0; i < m; i++) { this.beside[i] = i; this.deep[i] = 0; }
+    if (!m) return Infinity;
+    for (let d = 0; d <= far; d += 0.6) {
+      const k = footprint(this, c, box, 0, d);
+      for (let j = 0; j < m; j++) {
+        const i = this.beside[j];
+        if (i < 0) continue;
+        const b = this.out[i];
+        for (let q = 0; q < k; q++) {
+          const o = q * 6, dx = b.x - box[o], dy = b.y - box[o + 1];
+          const in1 = box[o + 4] + 0.15 - Math.abs(dx * box[o + 2] + dy * box[o + 3]), in2 = box[o + 5] + 0.25 - Math.abs(dx * box[o + 3] - dy * box[o + 2]);
+          if (in1 < 0 || in2 < 0) continue;
+          const deep = Math.min(in1, in2);
+          if (d === 0) this.deep[j] = deep; // brushing already: go on only if that leads away
+          else if (deep > this.deep[j] + 0.01) return Math.max(0, d - 0.6) + 1.6;
+          else this.beside[j] = -1;
+          break;
+        }
+      }
+    }
+    return Infinity;
   }
 
   /** is somebody still walking to the open doors (or just out of them)? */
@@ -706,7 +745,7 @@ export class Traffic {
         if (c.type.kind === 'van' && d < 35) c.hazard = true;
         if (d < 0.7 && c.v < 0.15) {
           c.dwell -= THINK;
-          if (c.type.kind === 'bus' && c.dwell < 0.5 && c.hold < 14 && this.boarding(c)) { c.dwell = 0.5; c.hold += THINK; }
+          if (c.type.kind === 'bus' && c.dwell < 1.5 && c.doors > 0.5 && c.hold < 14 && this.boarding(c)) { c.dwell = 1.5; c.hold += THINK; }
           if (c.dwell < 0 && c.doors <= 0) { c.stopLane = null; c.stopAt = -1; c.curb = 0; c.hazard = false; this.counts.served++; }
         }
       }
@@ -786,7 +825,7 @@ export class Traffic {
 
   /** nobody else's granted path runs over the spot where a left turn waits */
   private standFree(turn: Track, c: Car) {
-    for (const x of turn.conflicts) if (x.a0 < turn.creep) for (const h of x.other.holders) if (h !== c) return false;
+    for (const x of turn.conflicts) if (!x.long && x.a0 < turn.creep) for (const h of x.other.holders) if (h !== c) return false;
     return true;
   }
 
@@ -963,8 +1002,17 @@ export class Traffic {
     const o = c.odo - back;
     let i = 0;
     while (i < c.on.length - 1 && o < c.on0[i]) i++;
-    const t = c.on[i];
-    t.at(o - c.on0[i], out);
+    let t = c.on[i];
+    if (back < 0) { // ahead of the bumper: on along the route
+      let q = c.s - back, k = 0;
+      t = c.front;
+      while (q > t.len) {
+        const nx: Track | null | undefined = t.isLane ? c.route[k++] : t.to;
+        if (!nx) break;
+        q -= t.len; t = nx;
+      }
+      t.at(q, out);
+    } else t.at(o - c.on0[i], out);
     let lat = c.lat;
     if (c.latOdo >= 0) {
       const k = Math.max(0, Math.min(1, (o - c.latOdo) / c.latLen));
@@ -993,12 +1041,15 @@ export class Traffic {
 
 const turnBus = (t: Track) => t.bus || t.to!.bus;
 
+/** together too long for turns that only just clear each other: a bus with anyone, a truck with a pickup */
+const long = (a: Car, b: Car) => a.type.length + b.type.length > 13;
+
 function headOf(l: Track): Car | null {
   for (const c of l.cars as Car[]) if (c.front === l && !c.granted) return c;
   return null;
 }
 function crosses(a: Track, b: Track) {
-  for (const x of a.conflicts) if (x.other === b) return true;
+  for (const x of a.conflicts) if (x.other === b && !x.long) return true;
   return false;
 }
 function drop(list: any[], c: Car) {

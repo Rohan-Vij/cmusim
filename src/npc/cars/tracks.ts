@@ -15,7 +15,7 @@ const CLEAR = 2.75;
 /** sideways acceleration drivers accept in a curve (m/s²) and the braking they plan with */
 const A_LAT = 2.1, B_PLAN = 1.7;
 
-export interface Conflict { other: Track; /** this track's stretch where the two overlap */ a0: number; a1: number; /** the other's */ b0: number; b1: number; /** this track gives way to the other */ yields: boolean }
+export interface Conflict { other: Track; /** this track's stretch where the two overlap */ a0: number; a1: number; /** the other's */ b0: number; b1: number; /** this track gives way to the other */ yields: boolean; /** apart for cars, but two long vehicles would touch in the bend */ long?: boolean }
 
 export class Track {
   readonly x: Float32Array;
@@ -316,17 +316,18 @@ export function* networkSteps(nav: NavData): Generator<void, Network> {
         a.siblings.push({ t: b, s: sb }); b.siblings.push({ t: a, s: sa });
         continue;
       }
-      const c = o ?? (listed.has(`${a.id},${b.id}`) ? overlap(a, b, CLEAR + 1.2, tan[i], tan[j]) : null);
+      let c = o ?? (listed.has(`${a.id},${b.id}`) ? overlap(a, b, CLEAR + 1.2, tan[i], tan[j]) : null);
+      if (!c && Math.min(a.rmin, b.rmin) < 16) { c = overlap(a, b, CLEAR + 1, tan[i], tan[j]); if (c) c.long = true; }
       if (!c) continue;
       if (a.to === b.to) { c.a1 = a.len; c.b1 = b.len; }
       c.yields = yields(a, b);
       a.conflicts.push(c);
-      b.conflicts.push({ other: a, a0: c.b0, a1: c.b1, b0: c.a0, b1: c.a1, yields: yields(b, a) });
+      b.conflicts.push({ other: a, a0: c.b0, a1: c.b1, b0: c.a0, b1: c.a1, yields: yields(b, a), long: c.long });
     }
   }
   for (const t of turns) {
     let c = t.len;
-    for (const k of t.conflicts) c = Math.min(c, k.a0);
+    for (const k of t.conflicts) if (!k.long) c = Math.min(c, k.a0);
     t.creep = t.kind === 'left' && c < t.len ? Math.max(0, c - 0.6) : 0;
   }
 
