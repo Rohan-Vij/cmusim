@@ -10,8 +10,8 @@ const { RaceClosure } = await import('../../closure.ts');
 const { shorten, tags } = await import('../../../ui/busMap.ts');
 
 const MONDAY = 20815, SATURDAY = 20813, SUNDAY = 20814;
-/** stops at the very edge of the map, on a lane buses can't use, or behind a corner */
-const UNSERVED = ['18173', '2571', '1171', '7653'];
+/** stops at the very edge of the map (2571, 7653), or on a lane buses don't fit (1171: a canopy hangs over it) */
+const UNSERVED = ['2571', '1171', '7653'];
 /** beside a lane that only turns off, until the network lets buses go straight on from it */
 const PASSED = ['18173'];
 

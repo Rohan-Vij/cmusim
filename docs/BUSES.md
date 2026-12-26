@@ -19,8 +19,15 @@ One weekday headway per route is published; the busier peaks and quieter evening
 28X and the 58, the streets of the 69 (an older listing) and the Sunday headways (from the number of trips).
 
 ## Not served
-18173 and 7103 (beside lanes that only turn off), 1171 (a lane buses do not fit), 33 by buses that have just turned left onto
-Fifth, 2571 and 7653 (at or past the edge). Left out: 83, 82, 64, and the CMU and Pitt shuttles.
+- 18173 (Forbes at Margaret Morrison): the kerb lane beside it only turns right. Served as soon as the network has the bus-only
+  movement straight on (`npc_lanes.py`); tried with that movement put in by hand.
+- 1171 (Fifth at Bellefield): Webster Hall's entrance canopy (3 m up, at about -473, 203) hangs 1.3 m into the kerb lane, so
+  `clearance.ts` lets only cars in.
+- 2571 and 7653: at or past the edge of the map.
+- Left out: 83, 82, 64, and the CMU and Pitt shuttles.
+
+After a new network: the clearance table first (`npc-fit.mjs --write`), then `bus-corners.mjs`, then the tests. They print the stops
+driven past, by route.
 
 ## Tests
 `node --test src/npc/cars/tests/buses.test.mjs` (a minute; `QUICK=1`: a quarter of it).
