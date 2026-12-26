@@ -71,6 +71,9 @@ if ( uLampK.x > 0.0 ) {
   #endif
     float lUp = mix( 0.3, 0.03, smoothstep( 5.0, 8.0, lh ) ); // a lantern glows all round, a street light is shielded
     float lk = ( dot( lO, lO ) + lh * lh ) / ly * max( lN, 0.0 ) / l2 * mix( lUp, 1.0, smoothstep( - 0.1, 0.25, lV.y * li ) );
+  #if CM_KIND == 3
+    lA.rgb = mix( lA.rgb, vec3( dot( lA.rgb, vec3( 0.33333 ) ) ), ${f(FIELD_NEAR.pale)} );
+  #endif
     irradiance += lA.rgb * min( lk, lTop / lM );
   }
 #endif
