@@ -1,5 +1,5 @@
 import type { NavData } from '../types';
-import { BusPlan, SHORT, type Stop, swingAt } from './busPlan';
+import { BusPlan, LENGTH, SHORT, type Stop, swingAt } from './busPlan';
 import type { Car, Traffic } from './sim';
 import { type BusData, headway, Timetable, type Trip, type Wall, weekdayOf } from './timetable';
 import { type Network, overlap, tangents, type Track } from './tracks';
@@ -25,7 +25,7 @@ export class BusService {
   readonly plans = new Map<string, BusPlan>();
   readonly signs: Sign[] = [];
   readonly table: Timetable;
-  readonly counts = { trips: 0, late: 0, skipped: 0, filled: 0 };
+  readonly counts = { trips: 0, late: 0, skipped: 0, filled: 0, strayed: 0 };
   private readonly signOf: [number, number][][] = [];
   private readonly nominal = new Map<BusPlan, { at: ReturnType<BusPlan['walk']>; t: number[]; total: number }>();
   private readonly waiting: { trip: Trip; since: number }[] = [];
@@ -169,33 +169,31 @@ export class BusService {
   drive(sim: Traffic, c: Car): number {
     const s = c.service!, plan = s.plan, t = c.front, at = c.s;
     if (t.isLane && !c.stopLane) {
-      const o = plan.best(t, Math.max(0, at), s.leg, s.next, SHORT);
+      const o = plan.best(t, Math.max(0, at), s.leg, s.next, SHORT), moving = c.latOdo >= 0;
+      // lanes to cross before the way goes on at all; what there is no more room for is done in shorter steps, at a crawl
+      const n = t.edgeOut ? 0 : plan.over(t, s.leg), to = o.to ?? (n && !o.stop ? (n > 0 ? t.right : t.left) : null);
       if (o.stop && o.stop.lane === t) this.aim(c, o.stop, t);   // (the lane it moved to, once it is there)
-      else if (o.to) {
-        // (its tail may still be in the junction it comes from)
-        if (at > 5 && !c.on[1]?.isLane) {
-          if (sim.moveOver(c, o.to, SHORT - 4, 0, 2.5)) return Infinity;
-          o.to.asked = c; o.to.askedTill = sim.time + 1;
+      // (its tail may still be in the junction it comes from)
+      else if (to && !moving && at > 5 && !c.on[1]?.isLane) {
+        // a move is over when the tail is across too
+        const over = n ? Math.max(9, Math.min(SHORT - 4, (t.len - at - 1) / Math.abs(n) - LENGTH)) : SHORT - 4;
+        if (sim.moveOver(c, to, over, 0, 2.5)) return Infinity;
+        to.asked = c; to.askedTill = sim.time + 1;
+      }
+      const lost = !t.edgeOut && !plan.turn(t, s.leg);
+      // nothing helps: it gives its route up and drives off with the traffic, rather than stand there for good
+      if (lost && c.still > 90) { c.service = null; this.counts.strayed++; return Infinity; }
+      // (a move under way goes on only while the bus rolls: it is never held then)
+      if (!moving) {
+        // its stop is over there: slow down where there is still room to get to it, and wait to be let in
+        if (o.stop && o.to && s.waited < PATIENT) {
+          const last = o.stop.s * (t.len / o.stop.lane.len) - SHORT * Math.max(1, beside(t, o.stop.lane)) - 1;
+          if (last - at < 1 && c.v < 1) s.waited += sim.beat;
+          if (last > at - 2) return Math.max(0, last - at);
         }
+        // no way on from this lane: keep the room to move over, for every lane there is to cross
+        if (lost) return Math.max(0, t.len - at - Math.max(1, Math.abs(n)) * SHORT - 7);
       }
-      // its stop is over there: slow down where there is still room to get to it, and wait to be let in
-      if (o.stop && o.to && s.waited < PATIENT) {
-        const last = o.stop.s * (t.len / o.stop.lane.len) - SHORT * Math.max(1, beside(t, o.stop.lane)) - 1;
-        if (last - at < 1 && c.v < 1) s.waited += sim.beat;
-        if (last > at - 2) return Math.max(0, last - at);
-      }
-      // no way on from this lane: keep the room to move over, for every lane there is to cross
-      const n = t.edgeOut ? 0 : plan.over(t, s.leg);
-      if (n) {
-        // past that point (it could not stop in time, or nobody let it in): over in shorter steps, at a crawl
-        const to = n > 0 ? t.right : t.left;
-        if (!o.to && !o.stop && to && at > 5 && !c.on[1]?.isLane) {
-          if (sim.moveOver(c, to, Math.max(9, Math.min(SHORT - 4, (t.len - at - 2) / Math.abs(n))), 0, 2.5)) return Infinity;
-          to.asked = c; to.askedTill = sim.time + 1;
-        }
-        return Math.max(0, t.len - at - Math.abs(n) * SHORT - 7);
-      }
-      if (!t.edgeOut && !plan.turn(t, s.leg)) return Math.max(0, t.len - at - SHORT - 7);
     }
     // a stop just behind the next junction
     if (!c.stopLane) {

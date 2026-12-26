@@ -3,10 +3,11 @@
 // timetable is the same for everybody, an hour of rush hour runs without a jam or a scrape, and a race empties the roads.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drive, SignalClock } from './drive.mjs';
-import { nav, routes, service, touches } from './buses.mjs';
+import { drive, SignalClock, TYPES } from './drive.mjs';
+import { BUS, nav, routes, service, touches } from './buses.mjs';
 const { BusClock, headway, Timetable, trips, weekdayOf } = await import('../timetable.ts');
 const { RaceClosure } = await import('../../closure.ts');
+const { Traffic } = await import('../sim.ts');
 const { shorten, tags } = await import('../../../ui/busMap.ts');
 
 const MONDAY = 20815, SATURDAY = 20813, SUNDAY = 20814;
@@ -81,6 +82,39 @@ function run(minutes, cars, minute, each) {
   return { ...r, buses, seen, over, where };
 }
 
+test('a bus that finds itself in the wrong lane gets over and goes its way, however late', () => {
+  const { net, buses } = service(), signals = new SignalClock(nav), stuck = [];
+  let n = 0;
+  for (const [path, plan] of buses.plans) {
+    const trip = new Timetable(routes).day(MONDAY).find((t) => buses.service(t)?.plan === plan), tried = new Set();
+    let done = 0;
+    for (const w of plan.walk()) for (const lane of [null, w.lane.left, w.lane.left?.left, w.lane.right, w.lane.right?.right]) {
+      if (!lane && w.stop) done = w.stop.index + 1;
+      if (!trip || !lane || lane.takes < 3 || lane.width < 2.8 || tried.has(lane) || !plan.over(lane, w.leg)) continue;
+      tried.add(lane);
+      for (const s of [14, lane.len * 0.55, lane.len - 12]) {
+        if (s < 13 || s > lane.len - 11) continue;
+        const sim = new Traffic({ nav, net, types: TYPES, signals, seed: 1 }), me = buses.service(trip);
+        sim.buses = buses; me.leg = w.leg; me.next = done;
+        const c = sim.make(BUS, lane, s, 0, me);
+        n++;
+        const strayed = buses.counts.strayed;
+        let t = 0;
+        for (; t < 200 && (c.on.includes(lane) || c.ghost === lane); t += 1 / 15) sim.step(1 / 15, t);
+        // past the junction, on a street of its way
+        for (const end = t + 200; t < end && sim.cars.includes(c) && !(c.front.isLane && c.front.junction !== lane.junction && c.on.length === 1); t += 1 / 15) sim.step(1 / 15, t);
+        if (sim.cars.includes(c) && (c.still > 100 || c.on.includes(lane))) stuck.push(`${path}: lane ${lane.id} from ${s.toFixed(0)} of ${lane.len.toFixed(0)} m, stands on ${c.front.isLane ? 'lane' : 'turn'} ${c.front.id} at ${c.s.toFixed(0)}`);
+        // giving its route up is for the last few metres only
+        if (buses.counts.strayed > strayed && s < lane.len - 13) stuck.push(`${path}: gave up on lane ${lane.id} from ${s.toFixed(0)} of ${lane.len.toFixed(0)} m`);
+        for (const l of net.lanes) l.cars.length = 0;
+        for (const u of net.turns) u.cars.length = u.holders.length = 0;
+      }
+    }
+  }
+  assert.ok(n > 20, `${n} tries`);
+  assert.deepEqual(stuck, []);
+});
+
 test('an hour of rush hour: buses serve their stops, nobody jams or scrapes', { timeout: 900000 }, (t) => {
   const r = run(process.env.QUICK ? 15 : 60, 200, 17 * 60), full = [...r.seen.values()].filter((q) => q.from > 2 && q.to < r.sim.time - 1_800_000_000 - 5);
   const due = full.reduce((n, q) => n + q.plan.stops.length, 0), got = full.reduce((n, q) => n + q.stops.size, 0);
@@ -90,7 +124,7 @@ test('an hour of rush hour: buses serve their stops, nobody jams or scrapes', { 
   t.diagnostic(`${r.seen.size} buses, ${full.length} from edge to edge in ${Math.round(full.reduce((n, q) => n + q.to - q.from, 0) / full.length)} s on average, ${got} of ${due} stops; ${r.hits} scrapes, longest wait ${r.maxStill.toFixed(0)} s, wheels ${r.over.toFixed(2)} m over a kerb at most (${r.where})`);
   assert.equal(r.red + r.nan, 0);
   assert.ok(r.hits <= 2 && r.worst < 0.6, r.log.join('\n'));
-  assert.equal(r.buses.counts.late + r.buses.counts.skipped, 0);
+  assert.equal(r.buses.counts.late + r.buses.counts.skipped + r.buses.counts.strayed, 0);
   assert.ok(got > due * 0.85, `${got} of ${due} stops`);
   assert.ok(r.maxStill < 150, `someone stood for ${r.maxStill} s`);
   assert.ok(r.over < 0.5, `${r.over} m at ${r.where}`);

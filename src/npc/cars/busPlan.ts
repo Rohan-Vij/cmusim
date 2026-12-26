@@ -15,7 +15,7 @@ interface Option { cost: number; /** first lane to move over to */ to: Track | n
 export const CHANGE = 44;
 /** and the least it does with */
 export const SHORT = 24;
-const LENGTH = 12.2;
+export const LENGTH = 12.2;
 /** what missing a stop is worth in metres of detour, and one lane change */
 const MISS = 900, MOVE = 25;
 /** and a lane change in less room than one likes */
