@@ -31,6 +31,8 @@ const CASTERS = 1, UNCULLED = 2, LOD = 4;
 const CELL = 128;
 /** drawables per frame whose bounds and flags are re-read outside the events above, and after 'cmusim:scene-changed' */
 const RECHECK = 48, RECHECK_CHANGED = 240;
+/** frames in which every off-screen LOD is updated once; a camera step of JUMP metres updates them all */
+const LEVEL_FRAMES = 8, JUMP = 20;
 
 interface Root {
   root: THREE.Object3D;
@@ -45,6 +47,8 @@ interface Root {
   /** the unit it lies in, or -1 */
   up: Int32Array;
   first: Int32Array;
+  /** the units that are LODs */
+  lods: number[];
   /** frame of the last LOD update */
   stamp: Float64Array;
   /** outermost units grouped by place: bounds and flags like a unit's, and the units of each */
@@ -107,6 +111,7 @@ export class SceneCull {
   private readonly byRoot = new Map<THREE.Object3D, Root>();
   private readonly watched = new WeakSet<THREE.Object3D>();
   private readonly eye = new THREE.Vector3();
+  private readonly lastEye = new THREE.Vector3(Infinity, 0, 0);
   private readonly list: THREE.Object3D[] = [];
   private readonly batches: DrawBatch[] = [];
   private readonly batchOf = new Map<THREE.Object3D, [DrawBatch, number]>();
@@ -157,7 +162,7 @@ export class SceneCull {
     for (const root of roots) {
       if (this.byRoot.has(root) || root.parent !== this.scene) continue;
       const f = new Float32Array(0), i = new Int32Array(0), u = new Uint8Array(0);
-      const r: Root = { root, dirty: true, nodes: [], parent: [], bounds: f, uflags: u, next: i, up: i, first: i, stamp: new Float64Array(0), cells: [], cellBounds: f, cellFlags: u, cellOf: i, leaves: [], spheres: f, flags: u, unitOf: i, seen: new Float64Array(0), batch: [], member: i, atoms: [], parents: [] };
+      const r: Root = { root, dirty: true, nodes: [], parent: [], bounds: f, uflags: u, next: i, up: i, first: i, stamp: new Float64Array(0), cells: [], cellBounds: f, cellFlags: u, cellOf: i, leaves: [], lods: [], spheres: f, flags: u, unitOf: i, seen: new Float64Array(0), batch: [], member: i, atoms: [], parents: [] };
       this.roots.push(r);
       this.byRoot.set(root, r);
     }
@@ -255,6 +260,7 @@ export class SceneCull {
     r.bounds = new Float32Array(n * 4);
     r.uflags = new Uint8Array(n);
     r.stamp = new Float64Array(n);
+    r.lods = r.nodes.flatMap((o, u) => ((o as THREE.LOD).isLOD ? [u] : []));
     r.spheres = new Float32Array(m * 4);
     r.flags = new Uint8Array(m);
     r.seen = new Float64Array(m);
@@ -369,6 +375,41 @@ export class SceneCull {
     _m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     _frustum.setFromProjectionMatrix(_m, camera.coordinateSystem, (camera as unknown as { reversedDepth?: boolean }).reversedDepth);
     this.select(_frustum, false, 0);
+    this.levels(camera);
+  }
+
+  /**
+   * Levels of what the camera doesn't see: it may still cast a shadow into view, and the cached shadow tiles
+   * (shadowCascades.ts) ask for casters without a walk. A share of them per frame, all of them after a jump.
+   */
+  private levels(camera: THREE.Camera) {
+    const every = this.eye.distanceToSquared(this.lastEye) > JUMP * JUMP ? 1 : LEVEL_FRAMES, frame = this.frame;
+    this.lastEye.copy(this.eye);
+    for (const r of this.roots) {
+      for (let k = frame % every; k < r.lods.length; k += every) {
+        const u = r.lods[k], lod = r.nodes[u] as THREE.LOD;
+        if (r.stamp[u] === frame || !lod.autoUpdate || !lod.layers.test(camera.layers) || !shown(lod, this.scene)) continue;
+        r.stamp[u] = frame;
+        lod.update(camera);
+      }
+    }
+  }
+
+  /** Can `o` only be drawn as part of its batch (its own CPU arrays are gone)? */
+  mergedOnly(o: THREE.Object3D) { return this.batchOf.get(o)?.[0].sole ?? false; }
+
+  /** Shadow tiles (ShadowCascades.pack): the merged draws in place of the batched ones of these casters. Drawn at once. */
+  pack(casters: THREE.Object3D[]): THREE.Object3D[] {
+    if (!this.batches.length) return casters;
+    const out: THREE.Object3D[] = [];
+    for (const b of this.batches) b.begin(1);
+    for (const o of casters) {
+      const hit = this.batchOf.get(o);
+      if (hit && (this.batching || hit[0].sole) && hit[0].usable()) hit[0].push(1, hit[1], 0);
+      else out.push(o);
+    }
+    for (const b of this.batches) { const m = b.end(1); if (m) out.push(m); }
+    return out;
   }
 
   /** Put the scene graph back (also called by the pipeline when a render throws). */

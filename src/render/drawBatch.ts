@@ -287,6 +287,9 @@ export class DrawBatch {
     return v;
   }
 
+  /** can it draw its members? Merges them if that is still to do. */
+  usable(): boolean { return (this.built || this.build()) && !this.off; }
+
   begin(pass: number) { this.view(pass).n = 0; }
 
   /**

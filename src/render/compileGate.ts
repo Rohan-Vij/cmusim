@@ -58,6 +58,9 @@ export class CompileGate {
         } else if (scene) passes.push({ object, camera, material, target: this.renderer.getRenderTarget() });
         return;
       }
+      // the shadow pass (no scene) always draws: its programs are only ever made by a draw, so there is no wait to save, and
+      // the cached cascades (shadowCascades.ts) draw a still caster once: one left out would stay without a shadow
+      if (!scene) return direct.call(this.renderer, camera, scene, geometry, material, object, group);
       // the post passes (their own scenes) must draw; a wait there can't be avoided
       if (scene && scene !== this.scene) return direct.call(this.renderer, camera, scene, geometry, material, object, group);
       const s = this.stand.get(material);
