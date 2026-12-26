@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { ClipPlayer } from '../clips.ts';
-import { aroundEye } from '../procedural.ts';
+import { aroundEye, hangFromEye } from '../procedural.ts';
 import { openRig } from './wearRig.mjs';
 
 const buf = fs.readFileSync(new URL('../../../public/models/characters/student.glb', import.meta.url));
@@ -103,5 +103,29 @@ test('the detailed body: nothing worn on the head is drawn, and it stays out of 
     }
     if (process.env.SHOW) console.table(rows);
     for (const w of rows) if (w.pitch >= -40) assert.ok(w.now < 0.02 && w.banked < 0.02, JSON.stringify(w));
+  } finally { await r.close(); }
+});
+
+test('crouching and hard landings: the body stays drawn, below the eye, and out of the view ahead', async () => {
+  const r = await openRig();
+  try {
+    const { costume: C, THREE: T } = r, v = new T.Vector3(), neckBone = r.classic.skeleton.bones.find((b) => b.name === 'neck');
+    for (const l of [{ face: 1, top: 9, bag: 1 }, { face: 1, top: 10, build: 8 }, { face: 1, hat: 5, top: 6, bottom: 7 }]) for (const height of [0, 16]) {
+      const c = C.normalizeCostume({ ...l, height }), d = r.dress(c), index = d.geometry.index.array, [a, n] = d.ranges.nearBody, used = [...new Set(index.slice(a, a + n))];
+      // the eye: src/player/motor.ts (crouched 1.05 m; a landing dips it up to 0.25 m)
+      for (const [name, eye, ex, bend] of [['crouched', 1.05, { squat: 1, upright: true }, 1], ['landing', 1.40, { crouch: 0.26 }, 1], ['dip before the bend', 1.40, {}, 0]]) for (const clip of ['idle', 'walk']) for (const t of [0, 0.3, 0.6]) {
+        const P = r.pose(d, clip, t, ex), s = Math.min(1, C.scaleOf(c)), model = new T.Object3D();
+        model.scale.setScalar(s);
+        hangFromEye(model, v.setFromMatrixPosition(neckBone.matrixWorld).multiplyScalar(s).clone(), eye, bend);
+        model.updateMatrixWorld(true);
+        const cam = new T.PerspectiveCamera(70, 16 / 9, 0.1, 100);
+        cam.position.y = eye; cam.rotation.set(T.MathUtils.degToRad(-10), Math.PI, 0, 'YXZ'); // (the body faces +z here)
+        cam.updateMatrixWorld(true);
+        const f = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+        let seen = 0, over = 0;
+        for (const k of used) { v.fromArray(P, k * 3).applyMatrix4(model.matrixWorld); if (f.containsPoint(v)) seen++; if (v.y > eye - 0.02 && Math.hypot(v.x, v.z) < 0.12) over++; }
+        assert.ok(seen / used.length < 0.03 && !over, `${name} ${clip} ${t}, height ${height}, top ${l.top}: ${(100 * seen / used.length).toFixed(1)}% in the view ahead, ${over} points at the eye`);
+      }
+    }
   } finally { await r.close(); }
 });
