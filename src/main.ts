@@ -10,6 +10,7 @@ import { BuildingMeshes } from './buildings';
 import * as dataModule from './data';
 import type { DebugView } from './debug';
 import { buildLandscape } from './landscape';
+import { openCloseUp } from './landscape/closeup';
 import { setVegetationFlight } from './landscape/impostors';
 import { heroManager, loadModels } from './models';
 import { prefetchPack, releasePack } from './heroes/pack';
@@ -232,6 +233,7 @@ async function main() {
   boot.log('streets', `**${fmt(s.roads.length)}** roads, ${fmt(s.markings.length)} markings, ${fmt(s.crosswalks.length)} crosswalks, ${fmt(s.curbs.length)} curbs`);
   await boot.flush();
   const land = await buildLandscape(data.landscape, data.trees, terrain, data.streets, await signTextPromise);
+  readyWaiters.push({ n: 3, res: openCloseUp }); // the lawn's and hedges' close-up textures, after the first frames
   scene.add(land.group);
   pipeline.precompile(land.group);
   load.lap('landscape');

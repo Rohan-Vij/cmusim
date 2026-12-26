@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { LandLine, LandObject, XY } from '../data';
 import { finalizeMaterial, landscapeMaterial } from '../render/materials';
-import { foliageMaterial } from './foliage';
+import { buildHedges, type HedgeFace } from './hedges';
 import { Kit, TiledKit } from './objects';
 import { cumLen, densify, drape, along, freeze, GeoBuilder, lodByTile, measureStep, offsetPath, shadowBySize, tile, TiledBuilder, vnoise2, type Ground } from './util';
 
@@ -41,67 +41,6 @@ export function sweep(gb: GeoBuilder, path: XY[], profile: [number, number][], g
       gb.tri(P(n, 0), P(n, k), P(n, k + 1), colours[0]);
     }
   }
-}
-
-// ---------------------------------------------------------------------------- hedges
-function hedgeGeometry(l: LandLine, ground: Ground): THREE.BufferGeometry {
-  const w = Math.max(l.width, 0.3), h = Math.max(l.height, 0.3);
-  const path = densify(l.closed ? [...l.path, l.path[0]] : l.path, 0.35);
-  const prof: [number, number][] = [[0.46, -0.1], [0.5, 0.3], [0.49, 0.62], [0.42, 0.86], [0.24, 0.98], [0, 1.0], [-0.24, 0.98], [-0.42, 0.86], [-0.49, 0.62], [-0.5, 0.3], [-0.46, -0.1]];
-  const secs = prof.map(([u]) => offsetPath(path, u * w));
-  const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const base = new THREE.Color(l.colour ?? '#3f6a2c');
-  const c = new THREE.Color();
-  const seed = l.id.length * 13.7;
-  const ring = (i: number) => {
-    for (let k = 0; k < prof.length; k++) {
-      const [x, y] = secs[k][i];
-      const n1 = vnoise2(x * 1.7, y * 1.7, seed) - 0.5, n2 = vnoise2(x * 4.1 + 3, y * 4.1, seed + 1) - 0.5;
-      const v = prof[k][1];
-      const bulge = v > 0 ? (n1 * 0.16 + n2 * 0.08) : 0;
-      const ux = secs[k][i][0] - secs[5][i][0], uy = secs[k][i][1] - secs[5][i][1];
-      const ul = Math.hypot(ux, uy) || 1;
-      const hx = x + (ux / ul) * bulge * (Math.abs(prof[k][0]) > 0.1 ? 1 : 0);
-      const hy = y + (uy / ul) * bulge * (Math.abs(prof[k][0]) > 0.1 ? 1 : 0);
-      const z = ground(x, y) + v * h + (v > 0.9 ? bulge * 0.6 : 0);
-      pos.push(hx, z, -hy);
-      const ao = 0.62 + 0.38 * Math.min(Math.max(v, 0), 1);
-      c.copy(base).multiplyScalar(ao * (0.9 + n2 * 0.5)).offsetHSL(n1 * 0.03, 0, 0);
-      col.push(c.r, c.g, c.b);
-    }
-  };
-  for (let i = 0; i < path.length; i++) ring(i);
-  const K = prof.length;
-  for (let i = 0; i < path.length - 1; i++) {
-    for (let k = 0; k < K - 1; k++) {
-      const a = i * K + k, b = (i + 1) * K + k, cc = (i + 1) * K + k + 1, d = i * K + k + 1;
-      idx.push(a, b, cc, a, cc, d);
-    }
-  }
-  if (!l.closed) {
-    // rounded end caps: fan to a point pushed out along the path
-    for (const [i, dir] of [[0, -1], [path.length - 1, 1]] as const) {
-      const j = dir < 0 ? 1 : path.length - 2;
-      const tx = path[i][0] - path[j][0], ty = path[i][1] - path[j][1];
-      const tl = Math.hypot(tx, ty) || 1;
-      const cx = path[i][0] + (tx / tl) * w * 0.35, cy = path[i][1] + (ty / tl) * w * 0.35;
-      const ci = pos.length / 3;
-      pos.push(cx, ground(cx, cy) + h * 0.55, -cy);
-      c.copy(base).multiplyScalar(0.85);
-      col.push(c.r, c.g, c.b);
-      for (let k = 0; k < K - 1; k++) {
-        if (dir < 0) idx.push(ci, i * K + k, i * K + k + 1);
-        else idx.push(ci, i * K + k + 1, i * K + k);
-      }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  g.computeBoundingSphere();
-  return g;
 }
 
 // ---------------------------------------------------------------------------- chain link
@@ -180,15 +119,15 @@ function railLine(k: Kit, path: XY[], ground: Ground, z: number, r: number, c: s
   k.rail(drape(path, ground, 1, 0.03, 12).map((p) => V3(p, ground(...p) + z)), r, c, seg);
 }
 
-export interface LineMeshes { meshes: THREE.Object3D[]; colliders: THREE.Mesh[]; bollards: LandObject[] }
+export interface LineMeshes { meshes: THREE.Object3D[]; colliders: THREE.Mesh[]; bollards: LandObject[]; hedges: HedgeFace[] }
 
 export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
   const t0 = performance.now();
   // walls / metalwork / chain-link go into 64 m tile meshes (`lines:<layer>:<i>,<j>`); hedges stay
-  // one mesh each (their wind sway is relative to the mesh origin)
+  // one mesh each (src/landscape/hedges.ts)
   const wallGeo: GeoBuilder = new TiledBuilder();
   const kit = new TiledKit();
-  const hedges: THREE.BufferGeometry[] = [];
+  const hedges: LandLine[] = [];
   const chain: Panels = new Map();
   const nets: Panels = new Map();
   const lattice: Panels = new Map();
@@ -204,7 +143,7 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
       }
       continue;
     }
-    if (t === 'hedge') { hedges.push(hedgeGeometry(l, ground)); continue; }
+    if (t === 'hedge') { hedges.push(l); continue; }
     const colour = l.colour ?? (l.material ? MATERIAL_COLOUR[l.material] : undefined);
     if (t in DEFAULTS) {
       const st = DEFAULTS[t];
@@ -410,25 +349,9 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
   const metal = kit.meshes('lines:metalwork', landscapeMaterial('object'));
   for (const km of metal) km.userData.shadowCascade = 'near'; // thin bars: near cascade only
   meshes.push(...lodByTile('lines:metalwork', metal, 'detail'));
-  if (hedges.length) {
-    // one mesh per hedge with its origin at the hedge's base, so the pipeline's foliage wind sway
-    // (height above the object origin) bends the top, not the whole hedge by its terrain elevation
-    const mat = foliageMaterial({ leafScale: 7, clump: 0.9 });
-    for (const g of hedges) {
-      g.computeBoundingBox();
-      const bb = g.boundingBox!;
-      const o = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y + 0.1, (bb.min.z + bb.max.z) / 2);
-      g.translate(-o.x, -o.y, -o.z);
-      g.computeBoundingSphere();
-      const hm = new THREE.Mesh(g, mat);
-      hm.position.copy(o);
-      hm.castShadow = hm.receiveShadow = true;
-      hm.userData.shadowCascade = 'near';
-      hm.name = 'lines:hedge';
-      meshes.push(freeze(hm, false));
-      colliders.push(hm);
-    }
-  }
+  const hedgeSet = buildHedges(hedges, ground);
+  meshes.push(...hedgeSet.meshes);
+  colliders.push(...hedgeSet.meshes);
   for (const [name, panelsByTile, alphaTest] of [['chainlink', chain, 0.5], ['net', nets, 0.12], ['lattice', lattice, 0.5]] as const) {
     if (!panelsByTile.size) continue;
     const mat = chainlinkMaterial(alphaTest, name === 'lattice' ? 'lattice' : 'chain');
@@ -451,7 +374,7 @@ export function buildLines(lines: LandLine[], ground: Ground): LineMeshes {
     meshes.push(...lodByTile(`lines:${name}`, panels, 'detail'));
   }
   measureStep('lines', t0);
-  return { meshes, colliders, bollards };
+  return { meshes, colliders, bollards, hedges: hedgeSet.faces };
 }
 
 function k_post(kit: Kit, p: XY, ground: Ground, h: number, half: number, c: string) {
