@@ -149,11 +149,11 @@ export const OPEN_TOPS: readonly TopStyle[] = ['blazer', 'coat', 'labcoat'];
 export const EYE_COLOURS = ['#4a2f1c', '#3a2416', '#5b3b22', '#6b5a34', '#4c6a4f', '#4f6f8c', '#6f8796'] as const;
 export const LIP_COLOURS = ['#a8323c', '#8c2f45', '#c0565c', '#7a2a30'] as const;
 /** pagh: a Sikh turban (dastar) in the Patiala Shahi style; dumalla: the rounder, taller wrap. Both cover all the hair. */
-/** hijab: covers hair, ears and neck; hood: the raised hood of a hoodie or raincoat (HOODED), in its colour */
+/** hijab: covers hair, ears and neck; hood: a raised hood (tops in HOODED), in its colour */
 export const HAT_STYLES = ['none', 'beanie', 'cap', 'pagh', 'dumalla', 'hijab', 'hood'] as const;
 export type HatStyle = (typeof HAT_STYLES)[number];
 export const HAT_NAMES = ['none', 'beanie', 'cap', 'pagh (dastar)', 'dumalla', 'hijab', 'hood up'];
-export const HOODED: readonly TopStyle[] = ['hoodie', 'plain-hoodie', 'raincoat'];
+export const HOODED: readonly TopStyle[] = ['hoodie', 'plain-hoodie', 'raincoat', 'jacket', 'coat', 'puffer'];
 /** hats take the top palette (colour only): it holds the common pagh colours too (kesri, navy, black, white, maroon,
  * royal blue, pink, olive) */
 export const HAT_COLOURS = TOP_COLOURS;

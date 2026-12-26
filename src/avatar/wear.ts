@@ -262,7 +262,7 @@ function wearShader(this: THREE.Material, s: THREE.WebGLProgramParametersWithUni
 /** how far (m) over the layer below a layer may lie at rest and still carry it; past its edge the hold fades over HEM */
 const COVER = 0.075, HEM = 0.06;
 /** what lies under another layer is drawn in by this much (m): big triangles cut corners between the same points. Skirts have the largest. */
-const TUCK = 0.012, TUCK_SKIRT = 0.02;
+const TUCK = 0.012, TUCK_SKIRT = 0.02, TUCK_KILT = 0.03;
 /** what lies over the top, how near and how far it presses it in (m) */
 const OVER_TOP: readonly [string, number, number][] = [['backpack', 0.05, 0], ['scarf', 0.03, 0], ['hijab', 0.04, 0.012], ['hood', 0.03, 0]];
 interface Skin { bone: Uint8Array; weight: Uint8Array; /** how far in (m), per vertex */ tuck?: Float32Array }
@@ -342,7 +342,7 @@ export function settle(all: readonly { name: string; piece: Piece }[], arms: Rea
   const find = (x: string) => all.find((a) => a.name.startsWith(x))?.piece;
   const top = find('top_')!, bottom = find('bottom_') ?? find('classic_kilt')!;
   for (const [name, reach, tuck] of OVER_TOP) { const p = find(name); if (p) carry(top, p, false, reach, tuck); }
-  carry(bottom, top, false, COVER, all.some((a) => /skirt|kilt/.test(a.name)) ? TUCK_SKIRT : TUCK);
+  carry(bottom, top, false, COVER, find('classic_kilt') ? TUCK_KILT : all.some((a) => /skirt/.test(a.name)) ? TUCK_SKIRT : TUCK);
   // hair under a hat and the head under a hijab share the head's bone: they only make room
   const hooded = !!find('hood');
   const press = (take: Piece | undefined, give: Piece | undefined, depth: number, neck = 0) => {

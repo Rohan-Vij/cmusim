@@ -30,7 +30,18 @@ passes on the classic part. **The server has to be redeployed for others to see 
 `blender/characters/src/pack_wardrobe.mjs` cuts `wardrobe.bin` out of `npc_people.bin`: level 0 of the parts a player can wear, with
 a coarser triangle list on the same vertices for beyond 14 m. Run it again when the crowd's art changes. From
 `student.glb` come the classic head, the kilt and the roomy cap. One geometry per avatar, with the body's shape worked
-into the positions, so skinning, shadow and depth programs are three's own: one draw and one shadow draw, as before.
+into the positions (`WearLibrary`, `wearGeometry()`), so skinning, shadow and depth programs are three's own: one draw and one shadow draw, as before.
+
+### Layers
+The crowd never runs, jumps or swings like a player, so its clothes are fitted for walking. `settle()` in `src/avatar/wear.ts` fits them when
+somebody dresses: where one layer lies over another at rest, the lower one takes the skin weights of the point above it and moves
+with it (fading out over 6 cm past a hem), and is drawn in by 5 to 30 mm. Pack, scarf, hijab and hood hold the top, the top holds the
+trousers, hats and hoods press the hair. `node --test src/avatar/tests/wear.test.mjs` measures what comes through in every clip
+(`CLOTHES=all` for every top with every bottom). A broad build, a coat and a tote also hold the arms away from the body.
+
+The crowd's hijab and raised hood have their neck part inside out in `npc_people.bin`, so the crowd shows a bare neck there. Players'
+are turned the right way on loading (`turnOut()`); the crowd's needs a fix in `blender/npc_people/build_people.py` (`hijab()`, `hood_up()`: the order of the loft's
+rings).
 
 ## Limits
 - Height 1.56 to 1.88 m, a scale of the model only. Capsule, eye height and camera do not change; the stride is matched to the

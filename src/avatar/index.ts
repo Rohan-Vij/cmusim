@@ -7,6 +7,7 @@
  *   src/avatar/nameTag.ts  floating name tags
  *   src/avatar/lod.ts      the far (rigid, ~260 tris) figure
  *   src/avatar/costume.ts  costume options, palettes, tartans and the costume string (dependency-free)
+ *   src/avatar/wear.ts     detailed looks: the crowd's clothes, body and face (a chunk of its own; wearLook.ts, random.ts)
  *   src/avatar/types.ts    AvatarInstance (dependency-free; PlayerState lives in src/player/state.ts)
  */
 export {

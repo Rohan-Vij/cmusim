@@ -109,7 +109,8 @@ export function wearLook(c: Costume, out = new Float32Array(LOOK_W * 4)): Float3
   set(21, [1, 1, 1], 1 + (1.78 - h) * 0.35);
   const p = PATTERNED.includes(style) ? c.pattern : 0;
   const size = p > 3 ? 0.045 + 0.025 * (p - 4) : 0.03 + 0.025 * (p - 1);
-  set(22, [p === 0 ? 0 : p > 3 ? 2 : 1, size, 0.10 * age], 0.10 * Math.max(0, heavy) + (COATS.includes(style) ? 0.05 : 0) + (style === 'puffer' ? 0.05 : 0));
+  set(22, [p === 0 ? 0 : p > 3 ? 2 : 1, size, 0.10 * age], 0.10 * Math.max(0, heavy) + (COATS.includes(style) ? 0.05 : 0) + (style === 'puffer' ? 0.05 : style === 'raincoat' ? 0.08 : 0)
+    + 0.03 * Math.max(0, stepped(c, 'curves')));
   set(23, [stepped(c, 'browWeight'), c.lips ? (c.lips % 2 ? 0.40 : 0.80) : 0, stepped(c, 'stubble')], stepped(c, 'eyeSize') - 0.06 * age);
   set(24, linear(EYE_COLOURS[c.eyeColour]), stepped(c, 'lashes'));
   set(25, linear(LIP_COLOURS[c.lips ? (c.lips - 1) >> 1 : 0]));
