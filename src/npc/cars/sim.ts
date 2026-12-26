@@ -593,7 +593,7 @@ export class Traffic {
         q = q.isLane ? c.route[k++] : q.to;
       }
       // nor in a queue: behind a slow one, wait before a crosswalk the tail would not clear
-      const slow = c.leader && c.leader.v < 2 ? c.leaderGap - 1.6 : Infinity, person = stop;
+      const l = c.leader, slow = l && (l.v < 2 || (l.v < 5 && l.a < -0.3)) ? c.leaderGap - 1.6 + (l.v * l.v) / 5 : Infinity, person = stop;
       if (slow < look) stop = Math.min(stop, slow);
       if (stop < Infinity) {
         for (let i = m - 1; i >= 0; i--) if (W[i] < stop && stop - W[i] < L0 && this.canStop(c, Math.max(0.1, W[i]), 3.4)) stop = W[i];

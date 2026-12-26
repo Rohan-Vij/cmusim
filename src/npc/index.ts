@@ -109,6 +109,8 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
   const lamps = makeLamps(data.landscape.objects, nav, signals, flat, scene);
   scene.add(lamps.group);
   let ms = 0, worst = 0, gone = false;
+  /** the time the vehicles have moved for (s): stamps their boxes, so that a rider leaves with exactly their speed */
+  let clock = 0;
 
   function update(dt: number) {
     if (gone) return;
@@ -122,12 +124,13 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
     }
     collect();
     const step = Math.min(dt, 0.1);
+    clock += step;
     parts.cars?.update(step);
     parts.people?.update(step);
     const world = player.motor?.world;
     if (world && parts.cars?.boxes) {
       if (world.boxes !== boxes) { train = world.boxes; world.boxes = boxes; }
-      boxes.clear();
+      boxes.clear(clock);
       if (train) boxes.addAll(train);
       parts.cars.boxes(addBox);
     }

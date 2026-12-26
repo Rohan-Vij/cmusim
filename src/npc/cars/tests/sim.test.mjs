@@ -53,3 +53,28 @@ test('a vehicle stops for someone in the road and drives on when they leave', ()
   for (let i = 0; i < 30 * 6; i++) sim.step(1 / 30);
   assert.ok(c.odo > until || c.v > 2, 'drives on');
 });
+
+test('at dead-end streets vehicles come and go only while nobody looks, from the ground or from the air', (t) => {
+  const start = drive({ nav, signals: new SignalClock(nav), minutes: 0.01, cars: 0 }).sim, Sim = start.constructor;
+  const ends = start.net.lanes.filter((l) => l.innerIn || l.innerOut).map((l) => { const p = [0, 0, 0, 0]; l.at(l.innerIn ? 0 : l.len, p); return [p[0], p[1]]; });
+  let watching = false;
+  const seen = (x, y) => watching && ends.some((e) => Math.hypot(e[0] - x, e[1] - y) < 90);
+  const sim = new Sim({ nav, net: start.net, signals: new SignalClock(nav), types: TYPES, seed: 4, visible: seen });
+  sim.target = 300; sim.fill(true); sim.target = 300;
+  const where = (c, p = [0, 0, 0, 0]) => { sim.pathPoint(c, 0, p); const f = c.front; return [p[0], p[1], (f.edgeIn && !f.innerIn && c.s < 15) || (f.edgeOut && !f.innerOut && c.s > f.len - 2)]; };
+  // (the third: driving on or off at the map's edge, which some dead ends are near)
+  let had = new Map(), looked = 0, unlooked = 0;
+  const popped = [];
+  for (let i = 0; i < 30 * 60 * 20; i++) {
+    watching = i % 9000 < 6000;   // looks for over three minutes, looks away for under two
+    sim.step(1 / 30);
+    const now = new Map(sim.cars.map((c) => [c.id, where(c)]));
+    if (i) for (const [a, b] of [[now, had], [had, now]]) for (const [id, p] of a) if (!b.has(id) && !p[2] && ends.some((e) => Math.hypot(e[0] - p[0], e[1] - p[1]) < 84)) {
+      if (watching) { looked++; popped.push(`${(i / 30).toFixed(1)} s #${id} ${a === now ? 'appeared' : 'vanished'} at ${p.slice(0, 2).map(Math.round)}`); } else unlooked++;
+    }
+    had = now;
+  }
+  t.diagnostic(`${ends.length} dead ends; watched: ${looked}, unwatched: ${unlooked} came or went`);
+  assert.ok(ends.length > 0 && unlooked > 0, 'they are used');
+  assert.deepEqual(popped, []);
+});
