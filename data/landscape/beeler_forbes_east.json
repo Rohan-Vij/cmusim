@@ -9242,7 +9242,9 @@
    "style": "solid",
    "colour": "white",
    "width": 0.45
-  }
+  },
+  {"id": "forbes_eb_lt_arrow", "path": [[548.8, -118.35], [551.2, -118.9]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "left"},
+  {"id": "beeler_sb_left_arrow", "path": [[592.8, -107.4], [590.7, -108.7]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "straight_left"}
  ],
  "crosswalks": [
   {
