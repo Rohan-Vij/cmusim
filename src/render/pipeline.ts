@@ -18,6 +18,7 @@ import { LeanChain } from './leanChain';
 import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
+import { SceneCull } from './sceneCull';
 import './shadowReceiver';
 import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
 
@@ -233,6 +234,8 @@ export class RenderPipeline {
   private readonly heroChanges = new Set<string>();
   private otherChange = false;
   private qToken = 0;
+  /** flat scene walks over the static roots src/main.ts hands it (src/render/sceneCull.ts) */
+  readonly cull: SceneCull;
   /** WebGL renderer string (WEBGL_debug_renderer_info) and the preset it maps to */
   readonly gpu: string;
   readonly gpuQuality: Quality;
@@ -285,6 +288,8 @@ export class RenderPipeline {
     setActiveQuality(this.quality);
     this.sky = new SkyEnvironment(r, this.settings.envSize);
     this.policy = new ShadowPolicy(this.scene, this.camera, this.sun);
+    this.cull = new SceneCull(r, this.scene, this.sun);
+    if (params.get('cull') === '0') this.cull.enabled = false;
     this.lamps = new LampRegistry(this.scene, (m) => this.adoptStray(m));
     this.applyQuality();
     addEventListener('cmusim:quality-request', this.onQualityRequest);
@@ -686,7 +691,10 @@ export class RenderPipeline {
 
   /** Create the cached tiles once their chunk is in, and apply the preset to them. */
   private setupCascades() {
-    if (!this.cascades && cascadesMod) this.cascades = new cascadesMod.ShadowCascades(this.renderer, this.scene, this.sun, this.policy);
+    if (!this.cascades && cascadesMod) {
+      this.cascades = new cascadesMod.ShadowCascades(this.renderer, this.scene, this.sun, this.policy);
+      this.cascades.pack = (casters) => this.cull.pack(casters);
+    }
     const s = this.settings;
     this.cascades?.configure({ size: s.shadowMap, near: s.shadowNear, far: s.shadowReach }, this.cinema);
     this.forceShadow = true;
@@ -831,6 +839,7 @@ export class RenderPipeline {
         comp.render();
       }
     } finally {
+      this.cull.end();
       if (clear) {
         shLayers.mask = mask;
         this.clearAtlasPending = false;
@@ -906,6 +915,7 @@ export class RenderPipeline {
     this.camera.getWorldPosition(cam.position);
     sm.needsUpdate = false;
     r.setRenderTarget(this.chain.sceneRT);
+    this.cull.dry = true;
     try {
       return this.gate.record(() => {
         for (let k = 0; k < 4; k++) {
@@ -915,6 +925,7 @@ export class RenderPipeline {
         }
       }).view;
     } finally {
+      this.cull.dry = false;
       r.setRenderTarget(prev);
       sm.needsUpdate = pending;
     }
@@ -924,7 +935,9 @@ export class RenderPipeline {
   private issuePost(): THREE.Material[] {
     const r = this.renderer, prev = r.getRenderTarget(), sm = r.shadowMap, pending = sm.needsUpdate;
     sm.needsUpdate = false;
+    this.cull.dry = true;
     const { passes } = this.gate.record(() => this.render());
+    this.cull.dry = false;
     sm.needsUpdate = pending;
     for (const p of passes) {
       r.setRenderTarget(p.target);
@@ -1067,6 +1080,7 @@ export class RenderPipeline {
       }
     } finally {
       dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
+      this.cull.freeMembers();
     }
   }
 
@@ -1135,7 +1149,11 @@ export class RenderPipeline {
       if (o.castShadow && drawable) {
         // one caster of each kind: what decides a depth program, and nothing of what it draws
         const key = depthKind(o as THREE.Mesh);
-        if (seen.has(key)) { o.castShadow = false; skipped.push(o); return; }
+        if (seen.has(key) || this.cull.mergedOnly(o)) { // (the hidden meshes of the draw batches stand for their kind)
+          o.castShadow = false;
+          skipped.push(o);
+          return;
+        }
         seen.add(key);
         const own = o.onBeforeShadow;
         hooked.push([o, Object.prototype.hasOwnProperty.call(o, 'onBeforeShadow') ? own : null]);
@@ -1153,13 +1171,15 @@ export class RenderPipeline {
     const camMask = cam.layers.mask, sunMask = sun.layers.mask;
     cam.layers.set(WARM_LAYER);
     sun.layers.enable(WARM_LAYER);
-    const prev = r.getRenderTarget();
+    const prev = r.getRenderTarget(), cull = this.cull.enabled;
+    this.cull.enabled = false; // every caster itself, with its hook
     r.setRenderTarget(this.chain.sceneRT);
     r.shadowMap.needsUpdate = true;
     if (this.cascades) this.cascades.native = true;
     try {
       r.render(this.scene, cam);
     } finally {
+      this.cull.enabled = cull;
       if (this.cascades) this.cascades.native = false;
       r.setRenderTarget(prev);
       cam.layers.mask = camMask;

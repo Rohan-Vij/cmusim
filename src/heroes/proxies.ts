@@ -252,6 +252,7 @@ export function* lod0Steps(scene: THREE.Object3D, origin: THREE.Vector3, id: str
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     mesh.userData.sources = sources;
+    mesh.userData.noBatch = true; // streams in and out (src/render/sceneCull.ts batches what stays)
     mesh.userData.collider = false; // the hero's collision comes from its proxy (always resident)
     freeze(mesh);
     group.add(mesh);
@@ -269,6 +270,7 @@ export function* lod0Steps(scene: THREE.Object3D, origin: THREE.Vector3, id: str
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     mesh.userData.collider = false;
+    mesh.userData.noBatch = true;
     freeze(mesh);
     group.add(mesh);
     const p = new THREE.Vector3().setFromMatrixPosition(s.matrixWorld);

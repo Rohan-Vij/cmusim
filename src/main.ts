@@ -120,17 +120,16 @@ function freezeStatic(scene: THREE.Scene, roots: THREE.Object3D[]): number {
 
 /**
  * Drop the CPU copy of the static meshes' colours, normals and the like once they are on the GPU: nothing reads them
- * back (raycasts, colliders and the contact shadows use positions and indices, picking `bid`, the debug view the
- * procedural buildings' `color`: those stay). Before the first draw.
+ * back (raycasts, colliders and the contact shadows use positions and indices). Before the first draw.
  */
-function releaseAttributes(roots: THREE.Object3D[], keep: string[] = []) {
+function releaseAttributes(roots: THREE.Object3D[]) {
   const done = new Set<THREE.BufferAttribute>();
   for (const root of roots) root.traverse((o) => {
     const m = o as THREE.InstancedMesh;
     if (!m.isMesh || m.isInstancedMesh || m.userData.dynamic) return;
     for (const [name, a] of Object.entries(m.geometry.attributes)) {
       const attr = a as THREE.BufferAttribute;
-      if (name === 'position' || keep.includes(name) || !attr.isBufferAttribute || (attr as THREE.InstancedBufferAttribute).isInstancedBufferAttribute || done.has(attr)) continue;
+      if (name === 'position' || !attr.isBufferAttribute || (attr as THREE.InstancedBufferAttribute).isInstancedBufferAttribute || done.has(attr)) continue;
       done.add(attr);
       attr.onUpload(() => { (attr as unknown as { array: null }).array = null; });
     }
@@ -329,8 +328,10 @@ async function main() {
   const modelRoots = models.map((m) => m.root);
   const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, railway.group, land.group, ...modelRoots]);
   // (a hero's LOD0 goes back to the GPU after a stream-out, so it keeps its arrays: far shells only)
-  releaseAttributes([procedural.mesh], ['bid', 'color']);
+  // (the procedural buildings keep theirs: the debug view draws them one by one, not from the merged buffers)
   releaseAttributes([bridges.group, railway.group, ...models.map((m) => (m.root as THREE.LOD).levels[1].object)]);
+  pipeline.cull.add(scene.children.filter((o) => !o.matrixAutoUpdate && !o.userData.dynamic)); // flat, pre-culled walks
+  pipeline.cull.batchAll(); // static meshes that share a material become one draw
   load.lap('freeze');
 
   // compile every program now, for the real targets, so the first visible frame doesn't stall
@@ -458,6 +459,7 @@ async function main() {
     for (const b of play.buggies.buggies) { const q = b.visual.root.position; add(q.x, q.y, q.z, 1.7, 0.5); }
   };
 
+  const heroes = heroManager();
   const clock = new THREE.Clock();
   let firstFrame = true;
   renderer.setAnimationLoop(() => {
@@ -476,8 +478,7 @@ async function main() {
     land.update(camera);
     contact.update(camera, collectBodies);
     birds.update(dt, camera);
-    // model roots may stream LODs / textures per frame (HeroManager): userData.cmUpdate(camera)
-    for (const r of modelRoots) (r.userData.cmUpdate as ((c: THREE.Camera) => void) | undefined)?.(camera);
+    heroes.update(camera); // hero LOD0 streaming (every model root's userData.cmUpdate is this same call)
     pipeline.update(dt, player.feet);
     debug?.update(camera);
     updateHud(f0);

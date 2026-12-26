@@ -101,7 +101,7 @@ class ParkedCell extends THREE.LOD {
     this.name = `parked:${i},${j}`;
   }
   override update(camera: THREE.Camera) {
-    camera.getWorldPosition(_cam);
+    _cam.setFromMatrixPosition(camera.matrixWorld);
     const d = this.bounds.distanceToPoint(_cam) / ((camera as THREE.PerspectiveCamera).zoom ?? 1);
     const near = d < this.nearDist, far = !near && d < this.farDist;
     this.near.visible = near;
@@ -386,6 +386,7 @@ export async function installParking(deps: ParkingDeps): Promise<Parking> {
     im.computeBoundingBox();
     im.computeBoundingSphere();
     im.matrixAutoUpdate = false;
+    im.userData.noBatch = true; // its index is rewritten as cars come and go (src/render/drawBatch.ts copies once)
     return im;
   };
   const place = (o: THREE.Object3D) => { o.updateMatrix(); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); };
