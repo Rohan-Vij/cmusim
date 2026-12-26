@@ -390,8 +390,8 @@ export function settle(all: readonly { name: string; piece: Piece }[], arms: Rea
 
 /** Put pieces together: the attributes and index of one person. */
 /**
- * The neck of a head: what does not move with the head alone, and a lid on its rim (y about 1.58 m) where it is an open tube.
- * First person looks down into the collar, which is hollow without it.
+ * The neck of a head: what does not move with the head alone. First person looks down into the collar, which is hollow without
+ * it. Its top is so near the eye that the camera's near plane cuts it open: so both sides, and a floor where it is an open tube.
  */
 const necks = new WeakMap<Piece, Uint32Array>();
 function neckOf(p: Piece): Uint32Array {
@@ -402,14 +402,14 @@ function neckOf(p: Piece): Uint32Array {
   const edges = new Map<string, number[]>(); // (by place: the corners of a seam are several vertices)
   for (let i = 0; i < p.fine.length; i += 3) {
     const t = [p.fine[i], p.fine[i + 1], p.fine[i + 2]];
-    if (!t.every(up)) out.push(...t);
+    if (!t.every(up)) out.push(t[0], t[1], t[2], t[0], t[2], t[1]);
     for (let j = 0; j < 3; j++) {
       const a = t[j], b = t[(j + 1) % 3], key = [at(a), at(b)].sort().join();
       if (edges.has(key)) edges.set(key, []); else edges.set(key, [a, b]);
     }
   }
   const rim = new Map<string, number>();
-  for (const e of edges.values()) for (const v of e) if (p.pos[v * 3 + 1] > 1.5 && !up(v)) rim.set(at(v), v);
+  for (const e of edges.values()) for (const v of e) if (p.pos[v * 3 + 1] < 1.5 && !up(v)) rim.set(at(v), v);
   const ring = [...rim.values()], mid = (j: number) => ring.reduce((s, v) => s + p.pos[v * 3 + j], 0) / ring.length, x = mid(0), z = mid(2);
   const turn = (v: number) => Math.atan2(p.pos[v * 3] - x, p.pos[v * 3 + 2] - z);
   ring.sort((a, b) => turn(a) - turn(b)); // counter-clockwise from above

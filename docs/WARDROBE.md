@@ -42,7 +42,7 @@ trousers, hats and hoods press the hair. `node --test src/avatar/tests/wear.test
 Older crowd files had the neck part of the hijab and the raised hood inside out. Loading turns only triangles that face inward
 (`turnOut()`), so a `wardrobe.bin` from before or after that fix looks the same.
 
-First person draws neither the head nor anything worn on it, only the neck with a lid so the collar is not hollow (`neckOf()`), never scales the body over 1, and in flight leans it about the
+First person draws neither the head nor anything worn on it, only the neck, closed so that the collar is not hollow (`neckOf()`), never scales the body over 1, and in flight leans it about the
 camera's height (`aroundEye()`), whatever the figure's own; `src/avatar/tests/firstPerson.test.mjs` checks both bodies.
 
 ## Limits
@@ -57,3 +57,6 @@ The RANDOM button makes a person with the crowd's own `person()` in a random sea
 ## Order of work
 1. format, server limit, tests; 2. `wardrobe.bin` and `src/avatar/wear.ts`; 3. poke-through test over every clip, fixes; 4. random;
 5. wardrobe panel; 6. checks in a browser, sizes, documentation.
+
+In a running world one person is dressed per frame (`fitLater()` in avatar.ts), so a full server's players do not all land in one;
+the fit of a set of clothes is kept (`WearLibrary.settled()`), so sliders only move points.
