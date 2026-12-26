@@ -13,7 +13,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 
 /* ---- loading / pause screen: red-phosphor terminal (src/ui/loading.ts) */
 #overlay { --phos: #ff6b7e; --phos-hot: #ff2b47; --phos-dim: #a8394a;
-  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; cursor: pointer;
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; overflow: hidden auto; cursor: pointer;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   background: radial-gradient(120% 120% at 50% 40%, rgba(26, 5, 8, 0.86) 0%, rgba(10, 2, 3, 0.92) 70%);
   color: var(--phos); font: 400 20px/1.25 "VT323", ui-monospace, Consolas, monospace; transition: background 0.6s; }
@@ -21,23 +21,27 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #overlay[hidden] { display: none; }
 #overlay::after { content: ""; position: fixed; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, rgba(0, 0, 0, 0) 2px 4px); mix-blend-mode: multiply; }
-#overlay .term-inner { width: min(980px, 100%); display: grid; gap: 10px; }
-#overlay .term-word { font: 400 clamp(72px, 14vw, 170px)/0.8 "VT323", monospace; color: var(--phos-hot); letter-spacing: 0.02em;
+/* fits any window: the log gives way first (its last lines stay in view), and only a screen too small for the rest
+   scrolls. Centred with auto margins, so that nothing is ever cut off above the top */
+#overlay .term-inner { width: min(980px, 100%); min-height: 0; margin: auto; display: flex; flex-direction: column; gap: 10px; }
+#overlay .term-inner > * { flex: none; }
+#overlay .term-word { font: 400 clamp(44px, min(14vw, 22vh), 170px)/0.8 "VT323", monospace; color: var(--phos-hot); letter-spacing: 0.02em;
   transform: skewX(-10deg); transform-origin: left bottom; text-shadow: 0 0 18px rgba(255, 43, 71, 0.55), 5px 5px 0 #4a0610; }
 #overlay .term-sub { color: var(--phos-dim); font-size: 18px; letter-spacing: 0.04em; }
-#boot { margin: 10px 0 0; min-height: 13.5em; max-height: 50vh; overflow: hidden; white-space: pre-wrap;
+#overlay #boot { flex: 0 1 auto; margin: 10px 0 0; min-height: clamp(3.75em, 100vh - 24em, 13.5em); max-height: 50vh; overflow: hidden; white-space: pre-wrap;
   font: inherit; color: var(--phos); text-shadow: 0 0 8px rgba(255, 60, 80, 0.45); }
 #boot b { color: #fff; font-weight: 400; }
+#overlay:not(.booting) #boot { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--phos-dim) transparent; }
 #status { color: #fff; text-shadow: 0 0 10px rgba(255, 90, 110, 0.7); }
 #status.blink::after { content: ""; display: inline-block; width: 0.5em; height: 0.95em; margin-left: 0.25em; vertical-align: -0.1em;
   background: var(--phos); animation: term-blink 1s steps(2) infinite; }
 @keyframes term-blink { 50% { opacity: 0; } }
-/* short screens (a phone on its side): a smaller word mark and a log that fits, scrolling if it still can't */
+/* short screens (a phone on its side): smaller type */
 @media (max-height: 520px) {
-  #overlay { overflow-y: auto; place-items: start center; font-size: 17px; }
-  #overlay .term-word { font-size: clamp(44px, 9vw, 72px); }
+  #overlay { font-size: 17px; }
+  #overlay .term-inner { gap: 6px; }
   #overlay .term-sub { font-size: 15px; }
-  #boot { min-height: 0; max-height: calc(100vh - 210px); margin-top: 2px; }
+  #overlay #boot { margin-top: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { #status.blink::after { animation: none; } }
 #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
