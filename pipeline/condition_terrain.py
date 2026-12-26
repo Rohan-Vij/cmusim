@@ -152,6 +152,9 @@ def held_nodes(m, raw):
     mark(m.rails, 4.0)
     spec = json.loads((ROOT / "data" / "terrain_patches.json").read_text(encoding="utf-8"))
     mark([Polygon(p["polygon"]) for p in spec["patches"] if not p.get("blend")], 1.0)
+    for p in spec["patches"]:       # an authored surface with a soft edge is held inside that edge
+        if p.get("blend") and p["mode"] == "set":
+            mark([Polygon(p["polygon"])], -float(p["blend"]))
     # the buggy course: all of its own width, and the roadway beside it (not the ground behind its kerbs)
     xs, ys = X.ravel(), Y.ravel()
     near = shapely.contains_xy(m.course, xs, ys)
