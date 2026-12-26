@@ -34,7 +34,6 @@ export function prepareCloseUp() {
     for (const n of ['turf', 'leaf'] as const) {
       const old = tiles[n];
       tiles[n] = texture(`cm-${n}`, r[n], TILE);
-      if (n === 'leaf') tiles[n]!.anisotropy = 4;
       old?.dispose();
     }
   });

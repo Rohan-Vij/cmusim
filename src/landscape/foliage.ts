@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { envUniforms } from '../env';
 import { LEAF_REPEAT, leafUniforms } from './closeup';
+import { TILE } from './lawn';
 import { finalizeMaterial, NOISE3_CELLS, noise3Texture, trackShadingDetail } from '../render/materials';
 import { GLSL_NOISE } from './util';
 
@@ -176,10 +177,12 @@ function thinBlock(thinning: boolean) {
     #endif`;
   if (!thinning) return `${lod}
     #ifdef LS_LEAVES
-      lsHl = texture2D(uHedgeLeaf, vHedge * ${LEAF_REPEAT.toFixed(4)});
       #if CM_DETAIL >= 3
+        lsHl = texture2D(uHedgeLeaf, vHedge * ${LEAF_REPEAT.toFixed(4)});
         float lsM = lsNoise3(vLeafP * 2.6);
       #else
+        // its mip from the footprint, one probe: the anisotropic tap cost 2 ms on an integrated GPU with a hedge in the face
+        lsHl = textureLod(uHedgeLeaf, vHedge * ${LEAF_REPEAT.toFixed(4)}, log2(max(lsPw * ${(TILE * LEAF_REPEAT * 0.4).toFixed(1)}, 1e-3)));
         float lsM = lsTexN3(vLeafP * 2.6, 2.6);
       #endif
     #else
