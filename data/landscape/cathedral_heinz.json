@@ -6293,9 +6293,37 @@
   }
  ],
  "ramps": [],
- "markings": [],
+ "markings": [
+  {"id": "forbes_bike_buffer_0", "path": [[-670.57, -193.12], [-669.44, -192.11]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_1", "path": [[-665.83, -191.53], [-664.7, -190.51]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_2", "path": [[-661.1, -189.93], [-659.96, -188.92]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_3", "path": [[-656.36, -188.34], [-655.22, -187.32]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_4", "path": [[-651.62, -186.74], [-650.48, -185.72]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_5", "path": [[-646.88, -185.14], [-645.74, -184.13]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_6", "path": [[-642.14, -183.55], [-641.01, -182.53]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_7", "path": [[-637.4, -181.95], [-636.27, -180.94]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_8", "path": [[-632.66, -180.36], [-631.53, -179.34]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_9", "path": [[-627.93, -178.76], [-626.79, -177.75]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_10", "path": [[-623.19, -177.17], [-622.05, -176.15]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_11", "path": [[-618.45, -175.57], [-617.31, -174.56]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_12", "path": [[-613.71, -173.98], [-612.57, -172.96]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_13", "path": [[-608.97, -172.38], [-607.84, -171.36]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_14", "path": [[-604.23, -170.78], [-603.1, -169.77]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_15", "path": [[-599.49, -169.19], [-598.36, -168.17]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_16", "path": [[-594.76, -167.59], [-593.62, -166.58]], "style": "solid", "colour": "yellow", "width": 0.2},
+  {"id": "forbes_bike_buffer_17", "path": [[-590.02, -166.0], [-588.88, -164.98]], "style": "solid", "colour": "yellow", "width": 0.2}],
  "crosswalks": [],
  "objects": [
+  {"id": "forbes_bike_post_0", "type": "flex_post", "x": -668.77, "y": -192.2, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_1", "type": "flex_post", "x": -660.24, "y": -189.33, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_2", "type": "flex_post", "x": -651.71, "y": -186.46, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_3", "type": "flex_post", "x": -643.19, "y": -183.58, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_4", "type": "flex_post", "x": -634.66, "y": -180.71, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_5", "type": "flex_post", "x": -626.13, "y": -177.84, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_6", "type": "flex_post", "x": -617.6, "y": -174.97, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_7", "type": "flex_post", "x": -609.07, "y": -172.1, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_8", "type": "flex_post", "x": -600.54, "y": -169.22, "heading": 0, "colour": "#e8b21e"},
+  {"id": "forbes_bike_post_9", "type": "flex_post", "x": -592.01, "y": -166.35, "heading": 0, "colour": "#e8b21e"},
   {
    "id": "fifth_pier_0",
    "type": "bollard",
@@ -7605,9 +7633,9 @@
    }
   ]
  },
- "bus_lanes": [{"id": "fifth_bus_lane", "note": "red bus lane by the north kerb, Aug 2026 (PRT, OTMA); widths and the length of the striped turn zones are estimates", "along": [[-542.8, 166.2], [-586.78, 125.12], [-649.55, 65.12], [-777.55, -54.96]], "offset": 5.4, "width": 3.1, "spans": [{"from": [-558, 152], "to": [-580, 131], "turn": 14}, {"from": [-594, 118], "to": [-641, 73.5], "turn": 18}, {"from": [-659, 57], "to": [-706, 12], "turn": 18}, {"from": [-726, -6], "to": [-776, -53.5], "turn": 18}]}],
+ "bus_lanes": [{"id": "fifth_bus_lane", "note": "red bus lane by the north kerb, Aug 2026 (PRT, OTMA); widths and the length of the striped turn zones are estimates", "along": [[-542.8, 166.2], [-586.78, 125.12], [-649.55, 65.12], [-777.55, -54.96]], "offset": 5.4, "width": 3.1, "spans": [{"from": [-558, 152], "to": [-580, 131], "turn": 14}, {"from": [-594, 118], "to": [-641, 73.5], "turn": 18}, {"from": [-659, 57], "to": [-706, 12], "turn": 18}, {"from": [-726, -6], "to": [-776, -53.5], "turn": 18}]}, {"id": "forbes_bus_lane_cath", "note": "red bus lane by the south kerb, Street View Sep 2026; it ends short of the queue jump at Schenley Drive Extension", "along": [[-682.74, -200.86], [-564.9, -161.18]], "offset": 4.05, "width": 2.8, "spans": [{"from": [-671.37, -197.03], "to": [-601.24, -173.42]}]}],
  "streets": {
-  "roads": [
+  "roads": [{"name": "Forbes Avenue", "near": [-624, -181], "radius": 15, "lanes_forward": 3, "lanes_backward": 0, "centre": "none", "bikeway": {"side": "north", "width": 1.5, "buffer": 0.6, "contraflow": true}, "note": "Bigelow to Schenley Drive Extension: westbound bike lane by the north kerb behind a yellow buffer with posts, two lanes and the red bus lane (Street View Sep 2026). Widths fitted to the 11.1 m carriageway"},
    {
     "name": "Fifth Avenue",
     "near": [

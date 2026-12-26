@@ -24,11 +24,11 @@ RANK = {"trunk": 6, "primary": 5, "secondary": 4, "tertiary": 3, "residential": 
 CLIP = (-916.0, -816.0, 756.0, 316.0)   # just inside the terrain, so a car appears on the last metre of ground
 # (against, along) the way: lanes as the area specs paint them, where that differs from OSM (their turn lanes, medians and
 # bike lanes were painted from imagery with the automatic markings off)
-LANES = {335532208: (2, 1), -3355322071: (1, 2), 11729090: (1, 2), 1345264772: (1, 2), 28727103: (2, 1), 1548200013: (2, 1),
+LANES = {335532208: (2, 1), -3355322071: (1, 1), 11729090: (1, 1), 1345264772: (1, 1), 28727103: (2, 1), 1548200013: (2, 1),
          320455187: (1, 1), 1458757671: (1, 1)}
 # ways whose lane by the right-hand kerb is a painted bus lane (the red lanes of the University Line, August 2026: Forbes
 # outbound, data/landscape/posvar_wpu.json, and Fifth inbound, Bellefield to Craft)
-BUS_KERB = {714429624, 625479007, 1548313198, 11737884}
+BUS_KERB = {714429624, 293149231, 625479007, 1548313198, 11737884}
 # not for cars: the walled walk up to the Cathedral, the stub of Henry Street into a building passage
 CLOSED_WAYS = {30678697, 11720583}
 STEP = 1.0            # lane station spacing (m)

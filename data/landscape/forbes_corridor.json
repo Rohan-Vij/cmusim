@@ -1304,6 +1304,30 @@
   }
  ],
  "markings": [
+  {"id": "x_turn_lane_line", "path": [[229, -38.6], [235, -39.91], [240, -41.0], [245, -42.09], [250, -43.34], [255, -44.61], [260, -45.89], [262, -46.4]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "x_wb_bike_line", "path": [[229, -40.46], [235, -41.76], [240, -42.85], [245, -43.94], [250, -45.22], [255, -46.52], [260, -47.83], [262, -48.35]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "x_wb_bike_green", "path": [[229.5, -39.59], [235, -40.78], [240, -41.87], [245, -42.96], [250, -44.21], [255, -45.49], [260, -46.76], [262, -47.27]], "style": "solid", "colour": "green", "width": 1.55},
+  {"id": "x_median_n", "path": [[229.5, -43.96], [235, -45.16], [240, -46.25], [245, -47.33], [250, -48.56], [255, -49.8], [260, -51.04], [262, -51.54]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "x_median_s", "path": [[229.5, -46.22], [235, -47.42], [240, -48.51], [245, -49.6], [250, -50.77], [255, -51.95], [260, -53.13], [262, -53.6]], "style": "double", "colour": "yellow", "width": 0.12},
+  {"id": "x_eb_bike_line_n", "path": [[229.5, -49.72], [235, -50.92], [240, -52.01], [245, -53.09], [250, -54.22], [255, -55.33], [260, -56.44], [262, -56.89]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "x_eb_bike_line_s_w", "path": [[229.5, -51.98], [235, -53.18], [240, -54.27], [244, -55.14]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
+  {"id": "x_eb_bike_line_s", "path": [[244, -55.14], [250, -56.46], [255, -57.54], [260, -58.62], [262, -59.05]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "x_turn_arrow", "path": [[261.2, -44.51], [258.6, -43.9]], "style": "arrow", "colour": "white", "width": 0.15, "arrow": "right"},
+  {"id": "x_median_hatch_0", "path": [[230.5, -44.18], [231.8, -46.72]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_1", "path": [[232.5, -44.61], [233.8, -47.16]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_2", "path": [[234.5, -45.05], [235.8, -47.59]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_3", "path": [[236.5, -45.48], [237.8, -48.03]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_4", "path": [[238.5, -45.92], [239.8, -48.46]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_5", "path": [[240.5, -46.35], [241.8, -48.9]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_6", "path": [[242.5, -46.79], [243.8, -49.34]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_7", "path": [[244.5, -47.22], [245.8, -49.78]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_8", "path": [[246.5, -47.69], [247.8, -50.26]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_9", "path": [[248.5, -48.19], [249.8, -50.73]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_10", "path": [[250.5, -48.69], [251.8, -51.2]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_11", "path": [[252.5, -49.18], [253.8, -51.67]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_12", "path": [[254.5, -49.68], [255.8, -52.14]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_13", "path": [[256.5, -50.17], [257.8, -52.61]], "style": "solid", "colour": "yellow", "width": 0.3},
+  {"id": "x_median_hatch_14", "path": [[258.5, -50.67], [259.8, -53.08]], "style": "solid", "colour": "yellow", "width": 0.3},
   {
    "id": "w_wb_bike_line",
    "path": [
@@ -2483,106 +2507,6 @@
    "style": "solid",
    "colour": "white",
    "width": 0.15
-  },
-  {
-   "id": "x_centre",
-   "path": [
-    [
-     228.5,
-     -45.4
-    ],
-    [
-     240,
-     -47.5
-    ],
-    [
-     262,
-     -51.4
-    ]
-   ],
-   "style": "double",
-   "colour": "yellow",
-   "width": 0.12
-  },
-  {
-   "id": "x_wb_bike_line",
-   "path": [
-    [
-     228.5,
-     -37.2
-    ],
-    [
-     233.5,
-     -38.19
-    ],
-    [
-     238.5,
-     -39.17
-    ],
-    [
-     243.5,
-     -40.16
-    ],
-    [
-     248.5,
-     -41.14
-    ],
-    [
-     253.5,
-     -42.13
-    ],
-    [
-     258.5,
-     -43.64
-    ],
-    [
-     262,
-     -44.6
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "x_eb_bike_line",
-   "path": [
-    [
-     228.5,
-     -51.94
-    ],
-    [
-     240,
-     -54.21
-    ],
-    [
-     247,
-     -55.58
-    ]
-   ],
-   "style": "solid",
-   "colour": "white",
-   "width": 0.15
-  },
-  {
-   "id": "x_eb_bike_line_stop",
-   "path": [
-    [
-     247,
-     -55.58
-    ],
-    [
-     262,
-     -59.08
-    ]
-   ],
-   "style": "dashed",
-   "colour": "white",
-   "width": 0.15,
-   "dash": [
-    1.0,
-    1.0
-   ]
   }
  ],
  "crosswalks": [],

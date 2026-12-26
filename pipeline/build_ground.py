@@ -34,7 +34,7 @@ Carriageway widths come from OSM width/lanes/cycleway/parking tags. Area specs
     "roads": [{"name"?: "Forbes Avenue", "near": [x,y], "radius"?: 60, "width"?: m, "shift"?: [dx,dy],
                "lanes_forward"?: n, "lanes_backward"?: n, "bike_lanes"?: "none|both|north|south|east|west",
                "parking"?: "none|both|north|...", "centre"?: "double|dashed|none", "markings"?: bool,
-               "bikeway"?: {"side": "north|south|east|west", "width": m, "buffer": m}}],   # two-way, along that kerb
+               "bikeway"?: {"side": "north|south|east|west", "width": m, "buffer": m, "contraflow"?: true}}],   # two-way along that kerb, or one-way against the traffic
     "suppress": [{"polygon": [[x,y],...], "what"?: ["markings","crosswalks","curbs","fixtures"]}],
     "split": [{"name"?: "Fifth Avenue", "at": [x,y]}]
   }
@@ -276,7 +276,7 @@ def apply_road_overrides(way_id, name, line, prof, overrides):
                 prof[pk] = pr
         if "bikeway" in o:
             b = o["bikeway"]
-            prof["bikeway"] = (0 if compass_side(line, b["side"]) == "left" else 1, float(b["width"]), float(b["buffer"]))
+            prof["bikeway"] = (0 if compass_side(line, b["side"]) == "left" else 1, float(b["width"]), float(b["buffer"]), bool(b.get("contraflow")))
         if "centre" in o:
             prof["centre"] = o["centre"]
         if "markings" in o:

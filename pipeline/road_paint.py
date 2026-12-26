@@ -83,13 +83,14 @@ def section(pf):
     W = pf["width"]
     u = -W / 2
     lines = []
-    way = [0.0, 0.0]            # a two-way bikeway along the left / right kerb, with its buffer
+    way = [0.0, 0.0]            # a bikeway along the left / right kerb, with its buffer: two-way, or one-way against the traffic
     if pf.get("bikeway"):
-        side, bw, buf = pf["bikeway"]
+        side, bw, buf, against = pf["bikeway"]
         way[side] = bw + buf
         sg = -1 if side == 0 else 1
-        lines.append((sg * (W / 2 - bw / 2), "dashed", "yellow", 0.1, [1.0, 2.0], None))
-        lines += [(sg * (W / 2 - bw - x), "solid", "white", 0.15, None, None) for x in (0.0, buf)]
+        if not against:
+            lines.append((sg * (W / 2 - bw / 2), "dashed", "yellow", 0.1, [1.0, 2.0], None))
+        lines += [(sg * (W / 2 - bw - x), "solid", "yellow" if against else "white", 0.15, None, None) for x in (0.0, buf)]
         u += way[0]
     if pf["park"][0]:
         u += PARK_W
