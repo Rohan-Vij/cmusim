@@ -94,6 +94,7 @@ ROAD_EDGE = 0.3       # m: a trunk this near a carriageway is moved too, if ther
 ROAD_EDGE_MOVE = 2.0  # m
 MID_ROAD = 1.2        # m: a crown top this near a street's centreline may belong to either side
 WALL_CLEAR = 0.9      # m: a trunk in a tight pit from a building footprint, and the least drawn crown it leaves room for
+HERO_WALL_CLEAR = 1.5 # m: ... and from a hero's footprint, which its model reaches past
 # kerb pits of clear_roads(), the tight one where nothing roomier fits: (centre behind the kerb, square, walk left clear) m
 ROOMY_PIT = (PIT_IN, PIT_SIZE, PIT_WALK)
 TIGHT_PIT = (0.55, 0.8, 0.3)
@@ -394,7 +395,8 @@ def clear_roads(trees, site, pits):
                 if pit is not None:
                     offer(math.hypot(pit[0] - x, pit[1] - y) + extra + 0.5 * k, pit[0], pit[1], pit, t["r"])
         if inside and best is None:
-            pit = site.kerb_pit(x, y, pits, *TIGHT_PIT, keep=unary_union(avoid), reach=ROAD_PIT_REACH,
+            near = [site.heroes[k].buffer(HERO_WALL_CLEAR) for k in site.hero_tree.query(area)]
+            pit = site.kerb_pit(x, y, pits, *TIGHT_PIT, keep=unary_union(avoid + near), reach=ROAD_PIT_REACH,
                                 slide=2 * PIT_SLIDE, wall=WALL_CLEAR)
             if pit is not None:
                 room = site.buildings.distance(Point(pit[0], pit[1])) / (crown / max(t["r"], 1.2))
