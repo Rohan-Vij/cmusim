@@ -30,6 +30,12 @@ In order:
            artefacts are removed in data/tree_overrides.json or the owning spec's trees.remove. Most out-of-place
            returns with a narrow, sparse crown, r <= 1.6 m and under 4 pts/m², turned out to be poles: utility, light
            and signal poles at the kerb, and flagpoles)
+Last, clear_roads() goes over every trunk again, moved, added and edited ones too: none may stand where cars drive
+(Site.drivable(): the carriageways of streets.json, crosswalks, ground painted as road, a service drive's lane). It
+takes the cheapest spot within ROAD_REACH on its own side of the street: unpaved ground or a kerb pit, clear of the other
+trunks and of heroes. Where a facade stands too close for that (a sidewalk under 2 m) the tree gets a tight pit and a
+crown that stops at the wall; with no spot at all it is dropped. build_landscape.py fails when a trunk is still there
+(in_road()).
 Trees a spec added (trees.add) stay where their author put them (a spec-added tree on paving only snaps to a grate in
 reach); a tree a spec edited is left if its top is within EDITED_DEPTH of the paving's edge. Ids never change. A moved
 tree keeps its lidar crown top in "top": [x, y] and how it moved in "trunk": "grate" | "soil" | "pit", so every move
@@ -82,6 +88,18 @@ LINE_CLEAR = 0.35     # m: beyond half a wall / hedge / fence / kerb line's widt
 KERB_CLEAR = 0.4      # m: from the kerbed carriageway and the streets.json kerbs
 OBJECT_CLEAR = 0.7    # m: from a site object (bench, lamp, sign ...)
 CW_CLEAR = 2.0        # m: a pit this far from a crosswalk (its landing and kerb drop)
+ROAD_REACH = 14.0     # m: how far a trunk may move to get out of the road
+ROAD_PIT_REACH = 9.0  # m: ... and how far from it the kerb of its pit may be
+ROAD_EDGE = 0.3       # m: a trunk this near a carriageway is moved too, if there is a spot within ROAD_EDGE_MOVE
+ROAD_EDGE_MOVE = 2.0  # m
+MID_ROAD = 1.2        # m: a crown top this near a street's centreline may belong to either side
+WALL_CLEAR = 0.9      # m: a trunk in a tight pit from a building footprint, and the least drawn crown it leaves room for
+HERO_WALL_CLEAR = 1.5 # m: ... and from a hero's footprint, which its model reaches past
+# kerb pits of clear_roads(), the tight one where nothing roomier fits: (centre behind the kerb, square, walk left clear) m
+ROOMY_PIT = (PIT_IN, PIT_SIZE, PIT_WALK)
+TIGHT_PIT = (0.55, 0.8, 0.3)
+DRIVE_HALF = 1.5      # m: paving this near the centreline of an OSM service road or aisle is its driving lane
+TRUNK_GAP = 2.0       # m: a trunk moved out of the road stays this far from the others
 FLAT_OBJECTS = {"manhole", "drain", "lettering", "banner", "tree_grate", "wheel_stop"}
 
 
@@ -100,6 +118,18 @@ def entrances():
     return out
 
 
+def service_drives():
+    """OSM service roads, driveways and parking aisles as local lines."""
+    try:
+        from osm import OsmData
+        osm = OsmData()
+    except Exception:
+        return []
+    lines = [osm.way_line(w) for w in osm.ways.values() if w.get("tags", {}).get("highway") == "service"
+             and w["tags"].get("tunnel") in (None, "no")]
+    return [ln for ln in lines if ln is not None]
+
+
 class Site:
     """The final ground and what a trunk must keep clear of."""
 
@@ -108,6 +138,12 @@ class Site:
         self.ground = Ground(ground_fc, landscape)
         self.kerbed = major_carriage(streets) if streets.get("roads") else Polygon()
         shapely.prepare(self.kerbed)
+        # every street carriageway by plain distance to its path (bridges too), which is how in_road() measures it
+        self.street_lines = [LineString(r["path"]) for r in streets.get("roads", [])]
+        self.streets = [ln.buffer(r["width"] / 2) for ln, r in zip(self.street_lines, streets.get("roads", []))]
+        self.street_tree = shapely.STRtree(self.streets)
+        self.drives = [ln.buffer(DRIVE_HALF) for ln in service_drives()]
+        self.drive_tree = shapely.STRtree(self.drives)
         cws = [LineString([c["a"], c["b"]]).buffer(c.get("width", 3.0) / 2, cap_style="flat")
                for c in streets.get("crosswalks", []) + landscape.get("crosswalks", [])]
         self.crosswalks = unary_union(cws) if cws else Polygon()
@@ -173,7 +209,36 @@ class Site:
             return "door"
         return None
 
-    def crown_keep(self, x, y, crown, last=False):
+    def drivable(self, x, y, cls=None, edge=0.0):
+        """Whether cars drive over (x, y), or within `edge` m of it on a street."""
+        p = Point(x, y)
+        if len(self.street_tree.query(p, predicate="dwithin", distance=max(edge, 1e-9))):
+            return True
+        if self.kerbed.contains(p) or self.crosswalks.contains(p):
+            return True
+        cls = cls or self.top([(x, y)])[0]
+        return cls in ("road", "crosswalk") or (cls in ROAD and len(self.drive_tree.query(p, predicate="within")) > 0)
+
+    def far_side(self, x, y):
+        """The other side of the street that (x, y) is on, as a polygon (or None)."""
+        p = Point(x, y)
+        near = self.street_tree.query(p, predicate="dwithin", distance=ROAD_EDGE)
+        if not len(near):
+            return None
+        line = min((self.street_lines[k] for k in near), key=lambda ln: ln.distance(p))
+        if line.distance(p) < MID_ROAD:
+            return None
+        a, b = np.array(line.coords[0]), np.array(line.coords[1])
+        c, d = np.array(line.coords[-2]), np.array(line.coords[-1])
+        ends = [a + (a - b) / np.hypot(*(a - b)) * ROAD_REACH, d + (d - c) / np.hypot(*(d - c)) * ROAD_REACH]
+        line = LineString([ends[0], *line.coords, ends[1]])
+        for side in (1, -1):
+            half = line.buffer(side * 2 * ROAD_REACH, single_sided=True)
+            if not half.contains(p):
+                return half
+        return None
+
+    def crown_keep(self, x, y, crown, last=False, reach=FAR_REACH):
         """Where a moved trunk may not go, as a polygon (or None). Near a plain building: within CROWN_KEEP of the
         crown's drawn radius plus CROWN_CLEAR of it, or the lidar crown top's own distance if that was nearer (a street
         tree's crown may brush a storefront, as on Craig St). Near a hero: the whole drawn crown plus CROWN_CLEAR and
@@ -184,12 +249,12 @@ class Site:
         zones = []
         if not last:
             want = CROWN_KEEP * crown + CROWN_CLEAR
-            for k in self.block_tree.query(p.buffer(FAR_REACH + want + 1.0)):
+            for k in self.block_tree.query(p.buffer(reach + want + 1.0)):
                 d = min(want, self.blocks[k].distance(p))
                 if d > BUILDING_CLEAR:
                     zones.append(self.blocks[k].buffer(d, 8))
         want = crown + CROWN_CLEAR + HERO_GAP
-        for k in self.hero_tree.query(p.buffer(FAR_REACH + want + 1.0)):
+        for k in self.hero_tree.query(p.buffer(reach + want + 1.0)):
             d = min(want, self.heroes[k].distance(p))
             if d > BUILDING_CLEAR:
                 zones.append(self.heroes[k].buffer(d, 8))
@@ -232,19 +297,20 @@ class Site:
         """How far inside the paving a point is (distance to the nearest unpaved ground)."""
         return self.soft.distance(Point(x, y))
 
-    def kerb_pit(self, x, y, pits, pit_in=PIT_IN, size=PIT_SIZE, walk=PIT_WALK, keep=None):
+    def kerb_pit(self, x, y, pits, pit_in=PIT_IN, size=PIT_SIZE, walk=PIT_WALK, keep=None, reach=PIT_REACH, slide=PIT_SLIDE,
+                 wall=None):
         """A tree pit for a street tree at (x, y): (x, y, kerb heading deg, distance) PIT_IN m behind the nearest kerb on
         its sidewalk side, or None (no kerb in reach, no sidewalk behind it, or nowhere clear along it)."""
         if self.kerb_tree is None:
             return None
         p = Point(x, y)
-        cands = sorted(((self.kerbs[k][0].distance(p), k) for k in self.kerb_tree.query(p.buffer(PIT_REACH))))
+        cands = sorted(((self.kerbs[k][0].distance(p), k) for k in self.kerb_tree.query(p.buffer(reach))))
         for d, k in cands[:3]:
-            if d > PIT_REACH:
+            if d > reach:
                 break
             line, drops = self.kerbs[k]
             s0 = line.project(p)
-            for off in sorted(np.arange(-PIT_SLIDE, PIT_SLIDE + 0.01, 0.5), key=abs):
+            for off in sorted(np.arange(-slide, slide + 0.01, 0.5), key=abs):
                 s = s0 + off
                 if not 0.5 <= s <= line.length - 0.5:
                     continue
@@ -268,7 +334,7 @@ class Site:
                     if any(cl not in WALK or cl == "tactile" for cl in cls):
                         continue
                     pc = Point(c)
-                    if (self.crosswalks.distance(pc) < CW_CLEAR or self.buildings.distance(pc) < BUILDING_CLEAR + h
+                    if (self.crosswalks.distance(pc) < CW_CLEAR or self.buildings.distance(pc) < (BUILDING_CLEAR + h if wall is None else wall)
                             or (keep is not None and keep.contains(pc))
                             or self.steps.distance(pc) < STEP_CLEAR + h
                             or any(o.distance(pc) < OBJECT_CLEAR + h for o in self.objects)
@@ -278,6 +344,76 @@ class Site:
                     heading = math.degrees(math.atan2(ux, uy)) % 360
                     return (c[0], c[1], heading, size)
         return None
+
+
+def drawn_crown(t):
+    conifer = t.get("kind") == "conifer" or t.get("form") == "conifer"
+    return max(t["r"], 1.2) * (1.0 if conifer or t.get("kind") == "ornamental" else 1.12)
+
+
+def in_road(trees, site):
+    """The trees whose trunk stands where cars drive."""
+    tops = site.top([(t["x"], t["y"]) for t in trees])
+    return [t for t, c in zip(trees, tops) if site.drivable(t["x"], t["y"], c)]
+
+
+def clear_roads(trees, site, pits):
+    """Move every trunk out of the road (module docstring). Appends to pits; returns (kept trees, moved, removed)."""
+    tops = site.top([(t["x"], t["y"]) for t in trees])
+    moved, removed = [], []
+    for t, c in zip(trees, tops):
+        inside = site.drivable(t["x"], t["y"], c)
+        if not inside and (t.get("trunk") in ("grate", "pit") or not site.drivable(t["x"], t["y"], c, ROAD_EDGE)):
+            continue
+        x, y = t.get("top", [t["x"], t["y"]])
+        p, area = Point(x, y), Point(x, y).buffer(ROAD_REACH + 1)
+        crown = drawn_crown(t)
+        avoid = [site.streets[k].buffer(KERB_CLEAR) for k in site.street_tree.query(area)]
+        avoid += [site.drives[k] for k in site.drive_tree.query(area)]
+        avoid += [Point(o["x"], o["y"]).buffer(TRUNK_GAP) for o in trees
+                  if o is not t and math.hypot(o["x"] - x, o["y"] - y) < ROAD_REACH + TRUNK_GAP]
+        far = site.far_side(t["x"], t["y"])
+        if far is not None:
+            avoid.append(far)
+        best = None   # (cost, x, y, pit or None, r)
+
+        def offer(cost, qx, qy, pit, r):
+            nonlocal best
+            if ((best is None or cost < best[0]) and not site.drivable(qx, qy)
+                    and LineString([(x, y), (qx, qy)]).intersection(site.buildings).length < 0.3):
+                best = (cost, qx, qy, pit, r)
+
+        # cost in metres of moving further: a spot that keeps the crown off plain buildings is worth 3 m
+        for extra, last in ((0.0, False), (3.0, True)):
+            crowns = site.crown_keep(x, y, crown, last, ROAD_REACH)
+            keep = unary_union(avoid + ([crowns] if crowns is not None else []))
+            s = site.nearest_soil(x, y, ROAD_REACH, (MARGIN, NARROW_MARGIN, "loose"), keep)
+            if s is not None:
+                offer(s[2] + extra, s[0], s[1], None, t["r"])
+            for k, shape in enumerate((ROOMY_PIT, NARROW_PIT)):
+                pit = site.kerb_pit(x, y, pits, *shape, keep=keep, reach=ROAD_PIT_REACH, slide=2 * PIT_SLIDE)
+                if pit is not None:
+                    offer(math.hypot(pit[0] - x, pit[1] - y) + extra + 0.5 * k, pit[0], pit[1], pit, t["r"])
+        if inside and best is None:
+            near = [site.heroes[k].buffer(HERO_WALL_CLEAR) for k in site.hero_tree.query(area)]
+            pit = site.kerb_pit(x, y, pits, *TIGHT_PIT, keep=unary_union(avoid + near), reach=ROAD_PIT_REACH,
+                                slide=2 * PIT_SLIDE, wall=WALL_CLEAR)
+            if pit is not None:
+                room = site.buildings.distance(Point(pit[0], pit[1])) / (crown / max(t["r"], 1.2))
+                offer(0.0, pit[0], pit[1], pit, round(min(t["r"], max(room, 1.2)), 1))
+        if not inside and (best is None or math.hypot(best[1] - x, best[2] - y) > ROAD_EDGE_MOVE):
+            continue   # beside the road, and nowhere better near
+        if best is None:
+            removed.append(t)
+            continue
+        t["top"] = [x, y]
+        t["x"], t["y"], t["trunk"] = round(best[1], 2), round(best[2], 2), "pit" if best[3] else "soil"
+        t["r"] = best[4]
+        if best[3]:
+            pits.append(best[3])
+        moved.append(t)
+    gone = {t["id"] for t in removed}
+    return [t for t in trees if t["id"] not in gone], moved, removed
 
 
 def place(trees, landscape, out_dir, buildings):
@@ -330,8 +466,7 @@ def place(trees, landscape, out_dir, buildings):
             counts["left_edited"] += 1
             left.append({"id": t["id"], "x": x, "y": y, "why": why, "on": cls, "edited": t["edited"], "depth": round(site.depth(x, y), 2)})
             continue
-        conifer = t.get("kind") == "conifer" or t.get("form") == "conifer"
-        crown = max(t["r"], 1.2) * (1.0 if conifer or t.get("kind") == "ornamental" else 1.12)
+        crown = drawn_crown(t)
         keep = site.crown_keep(x, y, crown)
         s = site.nearest_soil(x, y, keep=keep)
         if s is not None:
@@ -375,6 +510,14 @@ def place(trees, landscape, out_dir, buildings):
         left.append({"id": t["id"], "x": x, "y": y, "why": why, "on": cls, "h": t["h"], "r": t["r"],
                      "soil": None if (s2 := site.nearest_soil(x, y, reach=10)) is None else round(s2[2], 1),
                      "depth": round(site.depth(x, y), 1), **({"edited": t["edited"]} if t.get("edited") else {})})
+    trees, moved, removed = clear_roads(trees, site, pits)
+    done = {t["id"] for t in moved + removed}
+    left = [it for it in left if it["id"] not in done]
+    counts["left"] = sum(1 for it in left if "soil" in it)
+    counts["left_added"] = sum(1 for it in left if it.get("added"))
+    counts["left_edited"] = sum(1 for it in left if "edited" in it and "soil" not in it)
+    counts["road_moved"], counts["road_removed"] = moved, removed
+    counts["in_road"] = in_road(trees, site)
     for k, (px, py, hd, size) in enumerate(pits):
         a = math.radians(hd)
         ux, uy = math.sin(a), math.cos(a)

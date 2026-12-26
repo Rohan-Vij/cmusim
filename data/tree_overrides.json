@@ -3341,6 +3341,56 @@
    "id": "t2636",
    "r": 1.6,
    "note": "hero clash (pipeline/tree_hero_clash.py) with holy_spirit_byzantine: crown-deep (1.4 m into the 2.8 m crown, nearest 1.4 m, at 2-8 m). A real tree (83% multi-return crown off the model, HAG to 9 m) whose lidar crown stops at the wall: 13 returns over the roof. r 2.5 -> 1.6 keeps the drawn crown out of the wall"
+  },
+  {
+   "id": "t399",
+   "remove": true,
+   "note": "Not a tree, in the S Craig St carriageway at Forbes: the flat 2.9 m roof of a bus (2.5 x 12 m) and a signal mast arm over the road at 6 m, nothing between (lidar points). Removed"
+  },
+  {
+   "id": "t4727",
+   "remove": true,
+   "note": "Not a tree, over the Atwood St junction: 15 returns of two crossing overhead wires at 6-7 m, nothing below (lidar points). Removed"
+  },
+  {
+   "id": "t568",
+   "remove": true,
+   "note": "Not a tree, in the S Craig St carriageway: the flat 3.5-3.7 m roof of a truck (2.5 x 8 m; 117 of its 120 returns lie in 3-4 m), no crown. The old craig_fifth edit took it for the street tree by the BAO box sign (lidar points). Removed"
+  },
+  {
+   "id": "t610",
+   "remove": true,
+   "note": "Not a tree, at the Filmore St kerb: a utility pole, one vertical line of returns to 12.3 m with a crossarm (lidar points). Removed"
+  },
+  {
+   "id": "t4040",
+   "remove": true,
+   "note": "Not a tree, at the S Bellefield Ave / Forbes corner: a signal mast with its arm at 7.5 m (lidar points). Removed"
+  },
+  {
+   "id": "t4038",
+   "remove": true,
+   "note": "Not a tree, at the S Dithridge St kerb: a pole, a 0.5 m wide column of returns to 8 m with a fixture at 3 m (lidar points). Removed"
+  },
+  {
+   "id": "t4353",
+   "remove": true,
+   "note": "Not a tree, at the Gladstone St kerb: 12 returns at 5.7 m and nothing below, a lamp head (lidar points). Removed"
+  },
+  {
+   "id": "t4501",
+   "remove": true,
+   "note": "Not a tree, at the Techview Terrace kerb: a utility pole, one vertical line of returns to 9.3 m, with its wires (lidar points). Removed"
+  },
+  {
+   "id": "t4036",
+   "remove": true,
+   "note": "Not a tree, in a parking aisle off S Dithridge St: a lot light, a mast with its arms at 10-11.4 m (lidar points). Removed"
+  },
+  {
+   "id": "t5260",
+   "remove": true,
+   "note": "Not a tree, in a driveway: returns off the roof corner of the house beside it (flat, 10-11.3 m) (lidar points). Removed"
   }
  ]
 }

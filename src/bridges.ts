@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FarPaint, ROAD_PX } from './landscape/farPaint';
 import { landscapeMaterial } from './render/materials';
 import { freeze, GeoBuilder, measureStep, TiledBuilder } from './landscape/util';
 import type { Terrain } from './terrain';
@@ -97,6 +98,7 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
   const mat = landscapeMaterial('line');
   const colliders: THREE.Mesh[] = [];
   let gb: GeoBuilder = new GeoBuilder();
+  const lines = new FarPaint(); // every deck's paint: one draw, steady lines from any distance
   const P = (x: number, y: number, z: number) => [x, z, -y];
   const quad = (a: number[], b: number[], c: number[], d: number[], k: THREE.Color) => gb.quad(a, b, c, d, k);
 
@@ -261,16 +263,17 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
     // paint: the approaches' lane lines carried across a road deck (`paint`, else a double yellow centre line over the
     // carriageway); a white centre line on cycle decks
     if (s1 - s0 > 0.5) {
-      /** a line from sa to sb whose offset runs o0 -> o1 over the deck, `w` wide */
-      const line = (o0: number, o1: number, w: number, sa: number, sb: number, colour: THREE.Color) => {
-        const off = (s: number) => o0 + (o1 - o0) * (L ? s / L : 0);
+      /** a line from sa to sb whose offset runs o0 -> o1 over the deck, `w` wide (`dash`: painted and bare metres) */
+      const line = (o0: number, o1: number, w: number, sa: number, sb: number, colour: THREE.Color, dash?: [number, number]) => {
         const ss = [sa, ...S.filter((v) => v > sa + 0.05 && v < sb - 0.05), sb];
-        for (let j = 0; j + 1 < ss.length; j++) {
-          const a = ss[j], b = ss[j + 1], oa = off(a), ob = off(b);
-          // a strip of one segment with its own offsets: the strip() helper over [a, b], offset by the mean
-          const om = (oa + ob) / 2;
-          strip(om - w / 2, om + w / 2, 0.005, 0.012, a, b, colour, colour);
-        }
+        const edge = (side: number) => ss.map((s) => {
+          let i = 1;
+          while (i < n - 1 && S[i] < s) i++;
+          const o = o0 + (o1 - o0) * (L ? s / L : 0) + side * w / 2;
+          const a = at(i - 1, o, 0.012), b = at(i, o, 0.012), t = THREE.MathUtils.clamp((s - S[i - 1]) / ((S[i] - S[i - 1]) || 1), 0, 1);
+          return a.map((v, k) => v + (b[k] - v) * t);
+        });
+        lines.strip(edge(1), edge(-1), colour, { dash, floor: ROAD_PX * 0.7 });
       };
       const paint = d.paint ?? (d.kind === 'road' ? [{ off: [d.centre ?? 0, d.centre ?? 0], style: 'double', colour: 'yellow', width: 0.1 }] : []);
       for (const p of paint) {
@@ -280,11 +283,10 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
           line(o0 - 0.13, o1 - 0.13, w, s0, s1, colour);
           line(o0 + 0.13, o1 + 0.13, w, s0, s1, colour);
         } else if (p.style === 'dashed') {
-          const [on, gap] = p.dash ?? [3, 9];
-          for (let a = s0; a < s1 - 0.2; a += on + gap) line(o0, o1, w, a, Math.min(a + on, s1), colour);
+line(o0, o1, w, s0, s1, colour, p.dash ?? [3, 9]);
         } else line(o0, o1, w, s0, s1, colour);
       }
-      if (d.kind === 'cycleway') strip(-0.05, 0.05, 0.005, 0.012, s0, s1, COL.white, COL.white);
+      if (d.kind === 'cycleway') line(0, 0, 0.1, s0, s1, COL.white);
     }
     // ---- piers where the deck is high above the valley floor (not in the abutments)
     let along = 0;
@@ -313,6 +315,8 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
       colliders.push(m);
     }
   });
+  const paint = lines.mesh('bridges:paint');
+  if (paint) group.add(paint);
   freeze(group);
   measureStep('bridges', t0);
   const lit = decks.filter((d) => d.lights);

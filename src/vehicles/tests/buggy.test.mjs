@@ -364,7 +364,8 @@ function realTrial(curbs) {
     b.step(DT, { steer: inp.steer, brake: inp.brake, push: 0 }, w);
     if (b.events.impact > 0.3) hits++;
     maxImpact = Math.max(maxImpact, b.events.impact);
-    if (s > course.data.chute.apex + 10 && s < course.data.chute.apex + 100 && b.v < 3.5) slowAfterChute += DT;
+    // from the apex itself: a buggy thrown off its line by the corner kerb can come to rest within metres of it
+    if (s > course.data.chute.apex && s < course.data.chute.apex + 100 && b.v < 3.5) slowAfterChute += DT;
     if (s >= course.finish || b.tipped) break;
   }
   return { finished: s >= course.finish, t, maxImpact, hits, slowAfterChute, tipped: !!b.tipped, s };
