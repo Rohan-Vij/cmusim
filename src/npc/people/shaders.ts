@@ -134,16 +134,15 @@ void main() {
   shape = K( 20 ); size = K( 21 ); form = K( 22 );
   look0 = s7.x; look1 = s7.y;
   int bone = col >> 1;
-  vec4 q = local( bone );
-  vec3 p = offset( bone );
-  int n = uParent[ bone ], top = bone;
-  for ( int i = 0; i < 9; i ++ ) {
-    if ( n < 0 ) break;
+  vec4 q = vec4( 0.0, 0.0, 0.0, 1.0 );
+  vec3 p = vec3( 0.0 );
+  int top = bone;
+  // (one local() in a loop of no fixed length: D3D's compiler unrolls a fixed one, and takes seconds over ten copies)
+  for ( int n = bone; n >= 0; n = uParent[ n ] ) {
     vec4 l = local( n );
     p = qrot( l, p ) + offset( n );
     q = qmul( l, q );
     top = n;
-    n = uParent[ n ];
   }
   // the root of the chain: the hips (or a prop on its own)
   int which = top >= 21 ? top - 20 : 0;

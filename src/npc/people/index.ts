@@ -130,5 +130,6 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     contacts: (add) => renderer?.contacts?.(add),
     stats: () => ({ ...renderer?.stats(), ...sim.stats(), floorRays: floors.rays, simMs: +ms.toFixed(3) }),
     dispose() { renderer?.dispose(); group.removeFromParent(); },
+    ...({ sim, renderer } as object),
   };
 };
