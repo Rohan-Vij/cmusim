@@ -847,7 +847,7 @@ NPCs (docs/NPC.md)
   `src/npc/cars/mask.ts`: boxes around rolling vehicles for the temporal resolve (`userData.maskProxy`), with last frame's matrices (`instanceMatrixWas`).
   `src/npc/cars/material.ts`: the one vehicle shader. `src/npc/cars/models.ts`: loads `public/models/npc/vehicles.bin`.
   Sizes: `src/npc/cars/vehicles.json`; models: `blender/npc_vehicles/build_vehicles.py`. Tests: `node --test src/npc/cars/tests/sim.test.mjs
-  src/npc/cars/tests/passengers.test.mjs`; one run by hand: `node src/npc/cars/tests/drive.mjs --nav public/data/npc_nav.json --cars 200`.
+  src/npc/cars/tests/passengers*.test.mjs`, all of the NPCs' `npm run test:npc` (three processes); one run by hand: `node src/npc/cars/tests/drive.mjs --nav public/data/npc_nav.json --cars 200`.
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.

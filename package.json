@@ -18,6 +18,7 @@
     "check:arch": "node scripts/check-architecture.mjs",
     "check:arch:planned": "node scripts/check-architecture.mjs --allow-planned",
     "check:bridges": "node scripts/bridge-joins.mjs --quiet",
+    "test:npc": "node --test --test-concurrency=3 \"src/npc/**/*.test.mjs\"",
     "server": "node server/launch.mjs",
     "test:server": "node server/launch.mjs --test",
     "deploy:server": "node scripts/fly.mjs deploy --config fly.toml --ha=false",

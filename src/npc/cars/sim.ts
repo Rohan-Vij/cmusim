@@ -34,6 +34,8 @@ const STOPPED = 0.25;
 const GAP = 2.2, ROOM = 2.4;
 const HEADWAY = 1.35, B_COMF = 2.0, B_MAX = 7;
 const THINK = 0.1;
+/** who has stood at a junction this long (s) is let in by crossing traffic that can stop for them */
+const PATIENCE = 40;
 
 export class Car {
   id = 0;
@@ -483,6 +485,13 @@ export class Traffic {
         if (!x.long && h !== c && h.creeping && !c.creeping && h.front === x.other && this.o.signals.lane(x.other.from!.id, this.time) !== 'green') return 2;
       }
     }
+    // someone has waited there for a gap that never comes (a left turn against a full road): let them go first. The longer
+    // wait counts, so no two ever hold back for each other
+    if (!inside && this.canStop(c, d, 2)) for (const x of u.conflicts) {
+      const L = x.other.from!, h = x.long ? undefined : headOf(L);
+      if (h && h !== c && h.waited > PATIENCE && h.waited > c.waited && h.route[0] === x.other && !h.noRoom && !h.granted && !h.stopLane &&
+        (control !== 'signal' || this.o.signals.lane(L.id, this.time) === 'green')) return 2;
+    }
     // vehicles on their way that go first
     const impatient = c.waited > 20 ? 0.5 : 1;
     for (const x of u.conflicts) {
@@ -499,6 +508,7 @@ export class Traffic {
         if (h.granted) continue; // counted among the holders
         if (h.v < 1 && (h.noRoom || (h.waited > 5 && c.waited > h.waited))) continue; // it can't go itself: the longer wait goes first
         const dist = L.len - h.s;
+        if (c.waited > PATIENCE && c.waited > h.waited && this.canStop(h, dist, 2)) continue; // they let us in
         if (control === 'signal' && this.o.signals.lane(L.id, this.time) === 'yellow' && this.canStop(h, dist, 2.6)) continue;
         const eta = (dist + x.b0) / Math.max(h.v, 4);
         if (eta < (clear + 0.6) * impatient) return 2;
@@ -770,6 +780,8 @@ export class Traffic {
         if (c.type.kind === 'van' && d < 35) c.hazard = true;
         if (d < 0.7 && c.v < 0.15) {
           c.dwell -= this.beat;
+          // a delivery with a queue as far back as the last junction moves on
+          if (c.type.kind === 'van' && c.dwell > 2) { const l = t.cars[t.cars.length - 1] as Car; if (l !== c && l.v < 1 && l.rearOn(t) < 14) c.dwell = 2; }
           if (c.type.kind === 'bus' && c.dwell < 1.5 && c.doors > 0.5 && c.hold < 14 && this.boarding(c)) { c.dwell = 1.5; c.hold += this.beat; }
           if (c.dwell < 0 && c.doors <= 0) { c.stopLane = null; c.stopAt = -1; c.curb = 0; c.hazard = false; this.counts.served++; }
         }
@@ -786,6 +798,8 @@ export class Traffic {
         const line = Math.max(0, toEnd - 0.5);
         const near = 8 + c.v * 1.2 + (c.v * c.v) / (2 * 1.5);
         const first = !this.ungrantedAhead(c, t);
+        // someone without a grant has changed lanes to in front of us: ours would only keep the room they need
+        if (c.granted && !first) this.revoke(c);
         if (!c.granted && toEnd < near && first && !c.stopLane) {
           if (t.sign === 'stop' && c.arrived < 0 && c.v < 0.6 && toEnd < 3.5) c.arrived = this.time;
           if (!this.request(c, toEnd)) {
