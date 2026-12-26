@@ -60,7 +60,7 @@ const LEVELS: Record<string, { near: number; mid: number; far: number; cull: num
 const FADE_S = 0.35;
 /** beyond LAZY m a person's clothes and clips are looked at every 4th frame; place and level of detail every frame */
 const LAZY = 25;
-/** beyond LIMB m only their place is brought up to date in between, and if nobody is closer the poses are too */
+/** beyond LIMB m only their place is brought up to date in between; with nobody closer everything rests in between (update) */
 const LIMB = 60;
 const GONE = 4;
 /** triangles a block unit holds, per level: blocks are whole units */
@@ -422,7 +422,7 @@ export class PeopleRenderer {
     for (let k = 0; k < 4; k++) this.meshes[k].visible = this.levels[k].top > 0;
     this.caster.visible = this.shade.top > 0;
     this.fader.visible = this.fades.top > 0;
-    this.renderPose(top, close < LIMB || (this.frame & (close < 2 * LIMB ? 1 : 3)) === 0 || this.builds > 0);
+    this.renderPose(top);
     this.cpu += (performance.now() - t0 - this.cpu) * 0.05;
   }
 
@@ -454,11 +454,10 @@ export class PeopleRenderer {
     }
   }
 
-  /** `limbs`: whole poses; else only the columns with everybody's place and fade */
-  private renderPose(rows: number, limbs: boolean) {
+  private renderPose(rows: number) {
     const r = this.renderer, prev = r.getRenderTarget(), auto = r.autoClear, info = r.info.autoReset, shadow = r.shadowMap.autoUpdate;
     const need = r.shadowMap.needsUpdate;
-    this.pose.viewport.set(limbs ? 0 : POSE_W - 3, 0, limbs ? POSE_W : 3, rows);
+    this.pose.viewport.set(0, 0, POSE_W, rows);
     r.autoClear = false;
     r.info.autoReset = false;
     r.shadowMap.autoUpdate = false;
