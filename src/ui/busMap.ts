@@ -68,6 +68,9 @@ export class BusMap {
     try { v = localStorage.getItem(LS); } catch { /* private mode */ }
     this.on = v !== '0';
     button.hidden = legend.hidden = true;
+    // above the footer, however many lines that takes (four on a phone)
+    const foot = legend.nextElementSibling as HTMLElement | null;
+    if (foot) new ResizeObserver(() => { if (foot.offsetHeight) legend.style.bottom = `${foot.offsetHeight + 16}px`; }).observe(foot);
     legend.addEventListener('click', (e) => {
       const no = (e.target as HTMLElement).closest('button')?.dataset.bus;
       if (no === undefined) return;
@@ -163,8 +166,10 @@ export class BusMap {
     } else {
       g.font = `15px ${FONT}`;
       for (const t of this.tags) {
-        const x = fx(t.x), y = fy(t.y) - 13;
-        if (t.run * k < 40 || !free(x, y, g.measureText(t.text).width + 6, 15)) continue;
+        const x = fx(t.x), y = fy(t.y) - 13, w = g.measureText(t.text).width + 6;
+        if (t.run * k < 40 || !free(x, y, w, 15)) continue;
+        // on a plate of its own: the names of buildings run under it
+        g.fillStyle = 'rgba(20, 11, 42, 0.88)'; g.fillRect(x - w / 2, y - 7.5, w, 15);
         text(t.text, x, y);
       }
     }
