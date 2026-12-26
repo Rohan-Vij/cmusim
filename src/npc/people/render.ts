@@ -235,7 +235,7 @@ export class PeopleRenderer {
 
   private constructor(private readonly data: PeopleData, private readonly renderer: THREE.WebGLRenderer, private readonly o: PeopleRendererOptions) {
     this.state = o.state;
-    this.people = o.state.capacity;
+    this.people = o.state.capacity + 1; // (row 0 stays empty: arrive)
     const n = this.people;
     for (let i = 0; i < n; i++) this.rows.push(new Row());
     this.slotOf = new Int32Array(this.people).fill(-1);
