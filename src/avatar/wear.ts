@@ -420,8 +420,7 @@ function* settleSteps(all: readonly { name: string; piece: Piece }[], arms: Read
 /** Put pieces together: the attributes and index of one person. */
 /**
  * The neck of a head: the shell that stands on the shoulders, without what moves with the head alone. First person looks down
- * into the collar, which is hollow without it. Its top is so near the eye that the camera's near plane may cut it open: so both
- * sides, and where it is an open tube a lid and a floor. (The chin is a shell of its own: with the head shrunk away its scraps
+ * into the collar, which is hollow without it. The camera's near plane cuts its top off: so both sides, and a lid further down. (The chin is a shell of its own: with the head shrunk away its scraps
  * would hang on the neck, mouth and all.)
  */
 const necks = new WeakMap<Piece, Uint32Array>();
@@ -442,24 +441,19 @@ function neckOf(p: Piece): Uint32Array {
       if (n && n < 3) { t.forEach((k) => shell.add(k)); grown = true; }
     }
   }
-  const edges = new Map<string, number[]>();
   for (let i = 0; i < p.fine.length; i += 3) {
-    const t = [p.fine[i], p.fine[i + 1], p.fine[i + 2]];
-    if (!shell.has(at[t[0]])) continue;
-    if (!t.every(up)) out.push(t[0], t[1], t[2], t[0], t[2], t[1]);
-    for (let j = 0; j < 3; j++) {
-      const a = t[j], b = t[(j + 1) % 3], key = at[a] < at[b] ? `${at[a]} ${at[b]}` : `${at[b]} ${at[a]}`;
-      if (edges.has(key)) edges.set(key, []); else edges.set(key, [a, b]);
-    }
+    const [a, b, c] = p.fine.subarray(i, i + 3);
+    if (shell.has(at[a]) && !(up(a) && up(b) && up(c))) out.push(a, b, c, a, c, b);
   }
-  for (const top of [false, true]) {
-    const rim = new Map<number, number>();
-    for (const e of edges.values()) for (const v of e) if (y(v) > 1.5 === top && !up(v)) rim.set(at[v], v);
-    const ring = [...rim.values()], mid = (j: number) => ring.reduce((s, v) => s + p.pos[v * 3 + j], 0) / ring.length, x = mid(0), z = mid(2);
-    const turn = (v: number) => Math.atan2(p.pos[v * 3] - x, p.pos[v * 3 + 2] - z);
-    ring.sort((a, b) => turn(a) - turn(b)); // counter-clockwise from above
-    for (let i = 1; i + 1 < ring.length; i++) out.push(ring[0], ring[i], ring[i + 1]);
-  }
+  // the lid: across the highest row of points that is clear of the near plane (0.1 m) under an eye at 1.65 m
+  let row = 0;
+  for (let v = 0; v < p.n; v++) if (shell.has(at[v]) && !up(v) && y(v) < 1.527) row = Math.max(row, y(v));
+  const rim = new Map<number, number>();
+  for (let v = 0; v < p.n; v++) if (shell.has(at[v]) && !up(v) && Math.abs(y(v) - row) < 0.015) rim.set(at[v], v);
+  const ring = [...rim.values()], mid = (j: number) => ring.reduce((s, v) => s + p.pos[v * 3 + j], 0) / ring.length, x = mid(0), z = mid(2);
+  const turn = (v: number) => Math.atan2(p.pos[v * 3] - x, p.pos[v * 3 + 2] - z);
+  ring.sort((a, b) => turn(a) - turn(b)); // counter-clockwise from above
+  for (let i = 1; i + 1 < ring.length; i++) out.push(ring[0], ring[i], ring[i + 1]);
   const neck = new Uint32Array(out);
   necks.set(p, neck);
   return neck;
