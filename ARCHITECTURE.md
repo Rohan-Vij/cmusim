@@ -294,7 +294,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   pulls shapes from texture rows (`src/landscape/treeMaterials.ts`, attribute `aTree` = leaf density, row). Levels
   switch per tree and never pop: twigs narrow away, crowns morph to the impostor's ellipsoid, impostors dither in under
   the 3D tree. Shadow casters (layer 3) are packed per cascade tile, with
-  exactly the trees in its frustum, only when that tile is redrawn.
+  the trees in its frustum and within lod2 + fade, only when that tile is redrawn; branches cast as flat strips facing the sun.
+  Pulled geometry must keep a `normal` attribute (three goes FLAT_SHADED without one).
 - `src/landscape/impostors.ts`: tree impostor cards (a ray-cast ellipsoid crown and a trunk on two camera-facing
   cards, one static instanced draw per 512 m block, never casting; the shader drops trees nearer than `lod2`), plus
   `skipNearVegetation()` and
