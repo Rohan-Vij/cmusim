@@ -235,7 +235,7 @@ Terrain, buildings, models
   from daylight at the face to a faint `BORE_FLOOR`. The terrain over the first metres is raised by the
   `schenley_portal_*` patches in `data/terrain_patches.json` (further in the cover grows to about 18 m; the pipeline
   reports the minimum), and the one-cell step up to it inside the opening is cut out of the ground by
-  `setGroundHoles()` (`src/groundcover.ts`). The bore is walkable: the collider proxy (source `'railway'`) is the
+  `Terrain.cut()` (`src/terrainHole.ts`). The bore is walkable: the collider proxy (source `'railway'`) is the
   headwall round the opening and the vault's walls, crown and end (no floor), and `Terrain.underground` is set to the
   bore's volume, so `terrain.heightAt(x, y, z)` given a height inside the bore answers its bed instead of the hill
   above. The player's motor and CharacterWorld (ground, terrain normal, the ray march), the modes' `ctx.heightAt`, the
@@ -281,8 +281,10 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   The distances come only from edges that really draw a boundary (the feature's class on exactly one side), and out
   to `G_CRISP` (1.1 m pixel footprint) flat slot colours with that exact edge replace the filtered colour map, so walk
   and lawn edges stay straight and sharp in the middle distance and from the air at every preset. Grass tufts next
-  to paving shrink to stay inside the lawn (`gEdgeM`). `setGroundHoles()` cuts up to `GROUND_HOLES` boxes out of the
-  terrain below a height (a uniform array, so no recompile): the railway's tunnel opening.
+  to paving shrink to stay inside the lawn (`gEdgeM`). The material holds no `discard`: one
+  would turn off early depth rejection for all the ground hidden behind buildings.
+- `src/terrainHole.ts`: `cutHole()` splits a terrain tile's triangles along a box and leaves the inside out (the
+  railway's tunnel opening, `Terrain.cut()`, before the first frame).
 - `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`). Beyond
