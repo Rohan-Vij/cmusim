@@ -18,6 +18,8 @@ export const SHORT = 24;
 export const LENGTH = 12.2;
 /** what missing a stop is worth in metres of detour, and one lane change */
 const MISS = 900, MOVE = 25;
+/** a second lane change in the same block: in traffic it stands and waits for a gap, better one block earlier */
+const AGAIN = 60;
 /** and a lane change in less room than one likes */
 const HASTE = 200;
 const NONE: Option = { cost: Infinity, to: null, stop: null };
@@ -186,7 +188,7 @@ export class BusPlan {
     for (const side of ['left', 'right'] as const) {
       let l = lane[side];
       for (let n = 1; l && usable(l) && n * SHORT + 2 <= lane.len - s; n++, l = l[side]) {
-        const c = this.stay(l, leg, s) + n * MOVE + (n * change + 2 > lane.len - s ? HASTE * n : 0);
+        const c = this.stay(l, leg, s) + n * MOVE + (n - 1) * AGAIN + (n * change + 2 > lane.len - s ? HASTE * n : 0);
         if (c < low - 1) { low = c; to = lane[side]; }
       }
     }
