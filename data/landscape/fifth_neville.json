@@ -1360,59 +1360,9 @@
   }
  ],
  "markings": [
-  {
-   "id": "rof_dropoff_kerb_w",
-   "path": [
-    [
-     -124.6,
-     222.82
-    ],
-    [
-     -122.5,
-     221.31
-    ],
-    [
-     -121.6,
-     219.29
-    ]
-   ],
-   "colour": "yellow",
-   "width": 0.15
-  },
-  {
-   "id": "rof_dropoff_kerb_e",
-   "path": [
-    [
-     -94.9,
-     225.69
-    ],
-    [
-     -96.6,
-     223.81
-    ],
-    [
-     -97.5,
-     221.62
-    ]
-   ],
-   "colour": "yellow",
-   "width": 0.15
-  },
-  {
-   "id": "rof_dropoff_kerb_road",
-   "path": [
-    [
-     -124.0,
-     225.08
-    ],
-    [
-     -95.5,
-     227.84
-    ]
-   ],
-   "colour": "yellow",
-   "width": 0.12
-  }
+  {"id": "rof_dropoff_kerb_w", "path": [[-124.6, 222.82], [-122.5, 221.31], [-121.6, 219.29]], "colour": "yellow", "width": 0.15, "style": "kerb"},
+  {"id": "rof_dropoff_kerb_e", "path": [[-94.9, 225.69], [-96.6, 223.81], [-97.5, 221.62]], "colour": "yellow", "width": 0.15, "style": "kerb"},
+  {"id": "rof_dropoff_kerb_road", "path": [[-124.0, 225.08], [-95.5, 227.84]], "colour": "yellow", "width": 0.12, "style": "kerb"}
  ],
  "objects": [
   {

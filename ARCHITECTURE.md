@@ -410,6 +410,11 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways, `soft` where a tree lawn is
   behind the kerb: a short steep back instead of the slope up to a sidewalk) with flared ramps.
+- Street paint of `streets.json` comes from `pipeline/road_paint.py` (called by `build_ground.py`): lines stop at the crossing
+  street, meet across way joints and at the ends of hand-placed lines; one stop bar per approach; arrows from OSM `turn:lanes`.
+  Its `section()` gives the NPC lanes the same lane edges (`npc_lanes.py`). Red bus lanes are a spec's `bus_lanes`
+  (`pipeline/bus_lanes.py`), a two-way bikeway is a road override (`bikeway`). `pipeline/audit_markings.py` checks the paint,
+  and the NPC lanes against it, by numbers: run it after a rebuild (`--list`, `--near x y r`).
 - Street sidewalks are ground classes, not meshes: `pipeline/sidewalks.py` (called by `build_ground.py`) walks every
   kerb run in 1 m stations, matches each to its street and side, and lays a band of that side's width behind its
   tree lawn (`data/sidewalks.json`, imagery-checked per street; presence from OSM sidewalk ways and tags), paved

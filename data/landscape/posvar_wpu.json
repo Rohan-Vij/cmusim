@@ -3334,6 +3334,7 @@
   "edit": [],
   "add": []
  },
+ "bus_lanes": [{"id": "fifth_bus_lane", "note": "red bus lane by the north kerb, Aug 2026 (PRT, OTMA); widths and the length of the striped turn zones are estimates", "along": [[-787.72, -64.53], [-856.78, -127.38], [-864.73, -134.88], [-899.66, -169.32], [-943.98, -209.26]], "offset": 5.4, "width": 3.1, "spans": [{"from": [-801, -76.5], "to": [-855, -125.7], "turn": 18}, {"from": [-874, -144], "to": [-912, -180.0]}]}],
  "streets": {
   "roads": [
    {
@@ -3357,8 +3358,10 @@
     ],
     "radius": 30,
     "lanes_forward": 3,
-    "lanes_backward": 1,
-    "centre": "double"
+    "lanes_backward": 0,
+    "centre": "none",
+    "bikeway": {"side": "south", "width": 3.0, "buffer": 0.65},
+    "note": "one way inbound (west): 3 lanes, the right one the red bus lane (PRT, Aug 2026); the former contraflow bus lane along the south kerb (out of service since 4 Jan 2026) is the two-way bikeway, paved Nov 2026, closed until spring 2027 (PRT 20 Nov 2026, OTMA 11 Dec 2026). Bikeway and buffer widths are estimates within the old lane's 3.65 m"
    }
   ],
   "suppress": []
