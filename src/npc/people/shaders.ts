@@ -211,7 +211,14 @@ bool npcVertex( out vec3 world ) {
   float l = fade.x, lod = float( ( a.w >> 17 ) & 3u ), part = 0.0;
   if ( lod <= l && l < lod + 1.0 ) part = - ( l - lod ) - 1e-3;
   else if ( lod > l && lod < l + 1.0 ) part = 1.0 - ( lod - l );
-  if ( part == 0.0 ) return false;`}
+  if ( part == 0.0 ) return false;
+  // whoever is in the middle of a change is in the fading draw: only its shader has a discard, which makes every pixel dear
+  bool mid = part < - 2e-3 || ( part > 0.0 && part < 0.999 );
+  #ifdef NPC_FADE
+  if ( ! mid ) return false;
+  #else
+  if ( mid ) return false;
+  #endif`}
   uvec4 b = texelFetch( tVerts, at + ivec2( 1, 0 ), 0 );
   int slot = int( a.w & 31u ), kind = int( ( a.w >> 13 ) & 15u );
   vec3 p = vec3( float( a.x & 65535u ), float( a.x >> 16 ), float( a.y & 65535u ) ) * ( ${(2 * m.range).toFixed(3)} / 65535.0 ) - vec3( ${m.range.toFixed(3)}, 0.6, ${m.range.toFixed(3)} );
@@ -328,11 +335,12 @@ vec3 npcFacePaint( vec3 c, vec3 p, float w ) {
   return mix( c, mix( hair, skin * 0.35, 0.25 ), brow * front * ( 0.78 + 0.22 * npcHash( floor( vec2( ( ax + p.y * 0.8 ) * 900.0, 1.0 ) ) ) ) );
 }
 void npcPaint( inout vec4 diffuse ) {
-  // two levels of detail share the pixels while they change over
-  if ( vNpcId.z < - 2e-3 || ( vNpcId.z > 0.0 && vNpcId.z < 0.999 ) ) {
+  #ifdef NPC_FADE
+  { // two levels of detail share the pixels while they change over
     float th = fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );
     if ( vNpcId.z > 0.0 ? th >= vNpcId.z : th < - vNpcId.z - 1e-3 ) discard;
   }
+  #endif
   vec3 c = vNpcCol, p = vNpcRest;
   int id = int( vNpcId.y + 0.5 ), kind = id & 31, slot = id >> 5;
   float w = length( fwidth( p ) ) * 0.6;
