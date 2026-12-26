@@ -156,17 +156,26 @@ export class BusService {
     this.aim(sim, c, s.plan.best(lane, Math.max(0, c.s), s.leg, s.next).stop, lane);
   }
 
+  /** where on the stop's lane it stops: at the front, or behind a bus that stands there or is about to, if the bay is long enough */
+  private berth(sim: Traffic, c: Car, stop: Stop) {
+    if (stop.ease2) for (const o of sim.cars) if (o !== c && o.service && o.stopLane === stop.lane && Math.abs(o.stopAt - stop.s) < 0.5 && (c.front !== stop.lane || stop.s - BEHIND > c.s)) return { pos: stop.s - BEHIND, pull: stop.pull2, ease: stop.ease2 };
+    return { pos: stop.s, pull: stop.pull, ease: stop.ease };
+  }
+
+  /** the way over to the kerb, `to` m before the start of the stop's lane; with little road left, only as far as it comes round */
+  private way(sim: Traffic, c: Car, stop: Stop, to: number): Bay | null {
+    const p = this.berth(sim, c, stop), room = to + p.pos - LENGTH - 0.8, ease = Math.max(8, Math.min(p.ease, room));
+    return room < 8 ? null : { at: c.odo + to + p.pos, pull: p.pull * Math.min(1, ease / p.ease), ease, out: stop.out };
+  }
+
   private aim(sim: Traffic, c: Car, stop: Stop | null, lane: Track) {
     if (!stop || stop.lane !== lane) return;
     const s = c.service!;
     s.next = stop.index;
-    // a bus stands there already, or is about to: behind it, if the bay is long enough
-    let pos = stop.s, whole = stop.ease, pull = stop.pull;
-    if (stop.ease2 && pos - BEHIND > c.s) for (const o of sim.cars) if (o !== c && o.service && o.stopLane === lane && Math.abs(o.stopAt - stop.s) < 0.5) { pos -= BEHIND; whole = stop.ease2; pull = stop.pull2; break; }
-    c.stopAt = pos; c.stopLane = lane; c.hold = 0; s.idle = 0;
-    // over to the kerb from here on; with little road left, only as far as it comes round
-    const at = c.odo + pos - c.s, room = pos - c.s - LENGTH - 0.8, ease = Math.max(8, Math.min(whole, room));
-    s.bay = room < 8 ? null : { at, pull: pull * Math.min(1, ease / whole), ease, out: stop.out };
+    // (on its way in already: it began in the junction)
+    let b = s.bay;
+    if (!b || b.at <= c.odo + 1) b = s.bay = this.way(sim, c, stop, -c.s);
+    c.stopAt = b ? b.at - c.odo + c.s : this.berth(sim, c, stop).pos; c.stopLane = lane; c.hold = 0; s.idle = 0;
     c.dwell = s.plan.turnAt === stop.index ? 26 : 9 + ((s.trip.seed >>> (stop.index * 3)) & 7);
   }
 
@@ -242,7 +251,11 @@ export class BusService {
       const u = t.isLane ? c.route[0] : t, d = t.isLane ? t.len - at + (u?.len ?? 0) : t.len - at;
       if (u && d < 45) {
         const o = plan.best(u.to!, 0, after(plan, u, s.leg), s.next);
-        if (o.stop && o.stop.lane === u.to) return d + o.stop.s;
+        if (o.stop && o.stop.lane === u.to) {
+          // a bay whose way in begins in the junction
+          if (!t.isLane && o.stop.pull >= CLEAR && (!s.bay || s.bay.at + s.bay.out < c.odo) && d + o.stop.s - (o.stop.ease2 ? BEHIND : 0) - LENGTH - Math.max(o.stop.ease, o.stop.ease2) < 6) s.bay = this.way(sim, c, o.stop, d);
+          return d + o.stop.s;
+        }
       }
     }
     return Infinity;

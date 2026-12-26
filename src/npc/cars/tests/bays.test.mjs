@@ -3,7 +3,7 @@
 // out again through a gap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { table, visits } from './bays.mjs';
+import { pair, table, visits } from './bays.mjs';
 
 const BAYS = ['4407', '7117'];
 
@@ -18,6 +18,16 @@ test('in a bay a bus stands beside its lane, along the kerb, with its doors at i
   }
 });
 
+test('two buses one behind the other: both beside the lane, the second waits for the first', () => {
+  for (const id of BAYS) {
+    const { first, second, both, hits } = pair(id);
+    assert.ok(both > 1.5, `${id}: they stood together for ${both.toFixed(1)} s`);
+    for (const v of [first, second]) { assert.equal(v.share, 0, id); assert.ok(v.kerb[0] < 1.1 && v.wheels < 0, `${id}: ${v.kerb} m, wheels ${v.wheels}`); }
+    assert.ok(first.outAt < second.outAt, `${id}: out at ${first.outAt} and ${second.outAt}`);
+    assert.equal(hits, 0, id);
+  }
+});
+
 test('rush hour at the bays: cars get past, buses signal, find a gap and touch nobody', () => {
   const { r, all } = visits(BAYS, 30, 330);
   assert.equal(r.hits, 0, r.log.join('\n'));
@@ -27,7 +37,6 @@ test('rush hour at the bays: cars get past, buses signal, find a gap and touch n
     assert.ok(v.length >= 4, `${id}: ${v.length} buses`);
     assert.ok(past >= 3, `${id}: ${past} cars drove past ${v.length} standing buses`);
   }
-  assert.ok(all.some((v) => v.second), 'no bus ever pulled in behind another');
   for (const v of all) {
     const who = `bus ${v.bus} at ${v.id}`;
     assert.equal(v.share, 0, `${who}: ${v.share} in the lane`);

@@ -42,6 +42,29 @@ export function table(data = routes) {
   return out;
 }
 
+/** two buses that come to stop `id` one after the other over the junction before it, on an empty road */
+export function pair(id) {
+  let buses, stop, plan, from, a, b, both = 0;
+  const v = [{ wheels: -3 }, { wheels: -3 }];
+  const come = (sim, back) => sim.make(BUS, from.lane, from.lane.len - back, 4, { trip: { route: 0, dir: 0, day: 0, n: 0, at: 0, seed: 7 }, plan, leg: from.leg, next: stop.index, sign: 0, back: 0, waited: 0, bay: null, idle: 0 });
+  const r = drive({
+    nav, signals: new SignalClock(nav), minutes: 4, cars: 0, seed: 1,
+    setup(sim) { buses = service(undefined, sim.net).buses; sim.buses = buses; for (const p of buses.plans.values()) { const s = p.stops.find((q) => q.id === id && q.ease2); if (s) { stop = s; plan = p; from = p.walk().find((w) => w.turn?.to === s.lane); break; } } },
+    each(sim, dt, t) {
+      if (!a) { a = come(sim, 2); b = come(sim, 18); return; }
+      [a, b].forEach((c, k) => {
+        if (!c || c.front !== stop.lane) return;
+        const w = v[k];
+        w.wheels = Math.max(w.wheels, touches(sim, c).kerb[0]);
+        if (c.v < 0.02 && c.doors > 0.9 && !w.kerb) Object.assign(w, standing(sim, c));
+        if (w.kerb && !c.stopLane) w.outAt ??= t;
+      });
+      if (b && a.doors > 0.9 && b.doors > 0.9) both += dt;
+    },
+  });
+  return { first: v[0], second: v[1], both, hits: r.hits };
+}
+
 /** rush hour with `cars` others; what happens at the stops `ids` */
 export function visits(ids, minutes = 15, cars = 260, minute = 1020) {
   const all = [], open = new Map();

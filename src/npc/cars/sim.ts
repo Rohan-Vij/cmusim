@@ -831,6 +831,7 @@ export class Traffic {
       if (f > s) k = i + 1;
       if (f - o.type.length > s ? f - o.type.length - s < 2 : f > tail || tail - f < 3 + o.v * 1.2 + (o.v * o.v) / (2 * B_COMF)) ok = false;
     }
+    for (const u of t.ins) for (const o of u.cars as Car[]) if (o.front === u && tail + u.len - o.sOn(u) < 3 + o.v * 1.2 + (o.v * o.v) / (2 * B_COMF)) ok = false;
     if (!ok) {
       // after a while somebody lets it out
       if ((c.gapFor += this.beat) > 3) { t.asked = c; t.askedTill = this.time + 1; }
@@ -1048,7 +1049,7 @@ export class Traffic {
     this.queued += (stuck / Math.max(n, 20) - this.queued) * 0.1;
     if (n < this.target && this.queued < 0.12) {
       if (!this.spawnAtEdge() || (n < this.target * 0.9 && this.o.visible)) this.spawnInside(false);
-    } else if (n > this.target * 1.08 + 2 && this.o.visible) {
+    } else if (n > (this.target && this.target * 1.08 + 2) && this.o.visible) {
       // too many (night falls, a lower preset): the unseen ones go
       const i = Math.floor(this.rand() * this.cars.length);
       if ((!this.cars[i].service || !this.target) && this.unseen(this.cars[i])) { this.remove(i); this.counts.dropped++; }
