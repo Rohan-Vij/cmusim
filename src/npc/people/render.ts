@@ -3,7 +3,7 @@ import { env } from '../../env';
 import { onQuality } from '../../landscape/util';
 import { finalizeMaterial } from '../../render/materials';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
-import { ACTIVITIES, type Activity, type PeopleState } from '../types';
+import { ACTIVITIES, type Activity, type AddWalker, type PeopleState } from '../types';
 import { loadPeople, type ClipInfo, type PeopleData } from './data';
 import { climateOf, person, SLOT, turned, type Climate, type Person } from './look';
 import { gaitFor, overlayOf, seatedClip, standingClip, stay } from './motion';
@@ -953,6 +953,19 @@ export class PeopleRenderer {
       if (dx * dx + dz * dz > 225) continue; // (the ground takes six discs)
       add(R[o], R[o + 1], R[o + 2], w.posture === 'stand' ? 0.5 : 0.65, 0.40);
       n++;
+    }
+  }
+
+  /** Who walks within r of (x, z), with the phase of their gait: for the sound of their steps (src/audio/world.ts). */
+  walkers(x: number, z: number, r: number, add: AddWalker) {
+    const R = this.root, s = this.st;
+    for (let k = 1; k < this.rootTop; k++) {
+      const w = this.rows[k], c = w.base;
+      if (w.uid < 0 || w.level > 1 || c?.kind !== 'gait' || !w.who) continue;
+      const o = k * 4, dx = R[o] - x, dz = R[o + 2] - z;
+      if (dx * dx + dz * dz > r * r) continue;
+      const S = k * STATE_W * 4, p = s[S + 6] + s[S + 7] * (this.t - s[S + 16]);
+      add(w.uid, R[o], R[o + 1], R[o + 2], p - Math.floor(p), w.rate * c.stride * w.who.scale * w.who.leg);
     }
   }
 

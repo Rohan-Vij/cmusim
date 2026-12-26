@@ -135,6 +135,23 @@ Shell and data
   players, the local clip as the sent animation, the costume from the name) and forwards name changes to the tag and
   the server. Per frame `social.update(dt, !benchDriving)` after `player.update(dt)`; `cmusim.teleport()` calls
   `social.teleported()`. `cmusim.avatar`, `cmusim.net` and `cmusim.players` (the minimap's `PlayersSource`) expose it.
+- `src/app/sound.ts`: sound, as the shell sees it. The AudioContext is made inside the click that enters (autoplay rules), then
+  `src/audio/index.ts` is fetched; nothing before, and nothing while muted. Key U, resume after an interruption, suspended in a
+  hidden tab, on the pause screen and when muted. `cmusim.sound.handle.stats()` gives ms, voices and what is playing.
+- `src/audio/settings.ts`: volume and mute (localStorage `cmusim:sound`), shared by the weather panel, the touch menu and key U;
+  the only audio code in the main chunk. `src/audio/credits.ts`: the panel's credits list, from `public/licenses/sounds.json`.
+- Sound (its own chunk). `src/audio/world.ts` reads the systems and never writes to them: the avatar's gait phase (`Avatar.gait`,
+  `gaitPhase`) for steps on `terrain.ground.classAt()`, `NpcPart.walkers` / `near` for people's steps and the murmur, the traffic's
+  cars, `trainLine`, buggies, birds, `env`. Steps and events run every frame, moving things at 20 Hz, beds and birds at 5 Hz.
+  `src/audio/engine.ts` is the mixer: 24 fixed voices (lowpass, gain, stereo pan) handed out by loudness, one volume, one limiter.
+  `src/audio/logic.ts` holds the decisions (surfaces, footfalls, falloff, Doppler, seasons, voice pool, loop crossfade) with no
+  Web Audio in it. `src/audio/sounds.ts` lists the sounds; `src/audio/bank.ts` readies each on first use, from the recordings in
+  `public/audio/sounds.bin` (index `src/audio/pack.json`; both written by `scripts/sound-pack.mjs` from `data/sounds.json`) or from
+  `src/audio/synth.ts` in `src/audio/synth.worker.ts`. A sound with neither stays silent.
+  `internetArchive` in `data/sounds.json` allows the Internet Archive files; to take them all out, set it to false and run
+  `node scripts/sound-pack.mjs` (it needs no originals for that): those sounds are then made in code.
+  Checks: `node --test "src/audio/tests/*.test.mjs"`, `src/audio/tests/mix.browser.mjs` (offline renders: levels, clipping, CPU),
+  `src/audio/tests/app.browser.mjs` (the real app).
 - `src/app/play.ts`: the play layer of the shell (Phase D2), its own chunk: `startPlay()` (called by `src/main.ts`
   after `startSocial()`, before the warm-up) loads the swing, vehicles, Fence, race and parked-car chunks in parallel and wires them
   onto the controller, the avatar and multiplayer: the swing's mode trigger (not while flying, with the spray can out or
@@ -387,6 +404,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   over the lit road, so lines get fainter with height instead of breaking up; lines on roads count as at least
   `ROAD_PX` wide. It fades in before the tiles end, and vertices are lifted over the coarse terrain levels
   (`Terrain.coarseRise`). Bridge decks use it for their paint at every distance (`bridges:paint`).
+  Its shader stays on the lean shading tier on every preset (`fixShadingDetail`).
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain; spec markings add
   hatched buffers / fills (stripes clipped to the polygon or following a band), painted kerbs (a thin skin over the
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are

@@ -66,7 +66,7 @@ Client → server
 | `t` | Fields | |
 |---|---|---|
 | `hello` | `v` (protocol version, 1), `name?`, `costume?`, `tok?` (session token from an earlier `welcome`) | must be the first message, within 5 s |
-| `s` | `d` (StateTuple), `a` (anim id), `tp?` (1 = teleport) | local player, ≤ 15 Hz, only when the quantized state changed |
+| `s` | `d` (StateTuple), `a` (anim id), `tp?` (1 = teleport) | local player, ≤ 15 Hz, only when the quantized state changed. `a` is `crouch` while crouching (src/app/social.ts): not a clip, the receiver bends the skeleton; an older client shows idle |
 | `name` | `name` | rename (≤ 1 per 2 s) |
 | `costume` | `costume` | short token |
 | `ping` | `c` (client clock) | every 2 s; clock sync and RTT |
