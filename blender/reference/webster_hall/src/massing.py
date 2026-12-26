@@ -18,7 +18,7 @@ import math
 import bpy
 import bmesh
 
-ROOT = r"C:/Users/Rohan/Documents/code/2026/cmusim"
+ROOT = bpy.path.abspath("//..").replace("\\", "/").rstrip("/")   # the checkout that holds the opened .blend
 SLUG, TOP, COLL = "webster_hall", "WEBSTER_HALL", "WEBSTER_HALL_MASSING"
 
 
@@ -428,10 +428,16 @@ se = [X(SE_S, E_WALL), X(SE_S, SE_OUT), X(SE_OUT, SE_N), X(E_WALL, SE_N)]
 # export pass (review defect 10): soffit 1 cm under the base ledge's underside (14.85), which it met coplanar at the
 # rounded corner
 prism("M_CanopyE", se, Z_SE - 0.43, Z_SE, "MAT_CanopyRed", "MAT_RoofMembraneDark", "MAT_DarkBronze")
-# Fifth Ave entrance marquee (lidar: top 12.56-12.71, bar frame u -461.5..-455.8, front edge v 247.1; the strip next
-# to the wall has no returns at all, not even ground: a glazed marquee roof, which also explains the 16 "model-only"
-# cells verify reports here). Street View: red fascia "WEBSTER HALL" over the arched entrance, a pale flat top.
-_cv0 = 247.1
+# Fifth Ave entrance marquee. Street View: red fascia "WEBSTER HALL" over the arched entrance, a pale flat top.
+# Its front edge is not in the lidar: north of v 248.1 the strip up to the wall has no returns at all, not even ground
+# (scan shadow of the 40 m front). The 38 returns once read as that edge (z 12.56-12.73, v 247.06-248.14, u -460.4..
+# -455.6) are most likely a tall van or box truck at the kerb: the raw ground returns show the carriageway still falling
+# to its gutter at v 247.0 right beside them, so they lie over the parking lane, 2.95-3.1 m above it, their outer side
+# 2.3 m from the kerb line (streets.json, v 249.31-249.42 here).
+# Satellite and Street View (current): cars park in front of the marquee and its front edge ends about 1 m behind the
+# kerb, depth about 5 m +- 1. Our wall-to-kerb distance is 5.05 m, so the kerb governs: red box front at v 250.4 (4.0 m
+# deep, 1.0-1.1 m behind the kerb), slab front at 250.25 (facades.py; 0.8-1.0 m behind it).
+_cv0 = 250.4
 prism("M_CanopyS", [X(line(B(-461.6, _cv0), A_BAR - 90), shift(S_WALL, -0.0)), X(line(B(-455.8, _cv0), A_BAR - 90), S_WALL),
                     B(-455.8, _cv0), B(-461.6, _cv0)], 12.25, 12.68, "MAT_CanopyRed", "MAT_SkylightGlass",
       "MAT_DarkBronze")

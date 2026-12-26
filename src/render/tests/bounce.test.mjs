@@ -133,7 +133,7 @@ test('ground, procedural facades and heroes stay inside 16 texture units at ever
     const units = [...src.matchAll(/uniform\s+(?:(?:low|medium|high)p\s+)?\w*sampler\w+\s+([^;]+);/g)].flatMap((m) => m[1].split(',').map((s) => s.trim()));
     assert.ok(units.length <= 16, `${what}, detail ${detail}: ${units.join(', ')}`);
     assert.equal(units.includes('uBncVis') && units.includes('uBncLit'), detail > 0 && what !== 'ground', `${what}, detail ${detail}`); // (the terrain reads them per vertex)
-    assert.equal(/uBnc/.test(src), detail > 0);
+    assert.equal(/[uv]Bnc/.test(src), detail > 0);
     if (detail === 3) assert.ok(units.includes('uCineProbe'));
     console.log(`${what}, detail ${detail}: ${units.length} texture units (${units.join(', ')})`);
   }

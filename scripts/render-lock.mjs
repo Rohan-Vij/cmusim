@@ -16,6 +16,7 @@
 // Re-acquiring with the same owner is a no-op (re-entrant; the exclusive holder may also take plain acquires).
 // First come, first served: every waiting acquire (plain or --gpu) holds a ticket file and only the oldest live ticket may
 // take the lock, so one lane's back-to-back runs can't starve another's. A ticket not refreshed for 15 s is dropped.
+// CMUSIM_LOCK_FIRST=1 puts a ticket ahead of the ordinary ones (release measurements only; first come among themselves).
 // A waiting --gpu acquire blocks NEW plain acquires (so a steady stream of screenshots can't starve a bench) and
 // heartbeats its record; a waiter that stops heartbeating (killed) is dropped after 30 s.
 // Slots older than 10 min, and an exclusive lock older than 30 min, are treated as stale (crashed holder) and freed.
@@ -79,7 +80,8 @@ const TICKET_STALE_MS = 15 * 1000;
 let seq = 0;
 /** take a ticket; first(): refresh it and tell whether every older ticket is gone or dead */
 function ticket(owner) {
-  const name = `${TICKET}${String(Date.now()).padStart(15, '0')}.${process.pid}.${seq++}.lock`, file = path.join(DIR, name);
+  const at = process.env.CMUSIM_LOCK_FIRST ? Date.now() - 1e12 : Date.now();
+  const name = `${TICKET}${String(at).padStart(15, '0')}.${process.pid}.${seq++}.lock`, file = path.join(DIR, name);
   const write = () => fs.writeFileSync(file, stamp(owner));
   const drop = () => rm(file);
   let beat = Date.now();

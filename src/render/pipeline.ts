@@ -12,13 +12,13 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { env } from '../env';
 import { CompileGate, type Recorded } from './compileGate';
 import { fitDevice, sceneColour, type Device } from './deviceFit';
+import type { BounceLighting } from './bounce';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
 import { LeanChain } from './leanChain';
-import type { BounceLighting } from './bounce';
-import { finalizedMaterials, finalizeMaterial, renderUniforms } from './materials';
+import { finalizedMaterials, finalizeMaterial, followsDetail, renderUniforms } from './materials';
 import { useSceneColour } from './postPasses';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
@@ -1243,9 +1243,12 @@ export class RenderPipeline {
     r.setRenderTarget(this.chain.sceneRT);
     r.shadowMap.needsUpdate = true;
     if (this.cascades) this.cascades.native = true;
+    const copies = this.cascades?.warmMeshes() ?? [];
+    this.scene.add(...copies);
     try {
       r.render(this.scene, cam);
     } finally {
+      this.scene.remove(...copies);
       this.cull.bypass = false;
       if (this.cascades) this.cascades.native = false;
       r.setRenderTarget(prev);
@@ -1330,7 +1333,7 @@ export class RenderPipeline {
 
   /** Start `mat`'s program for shading tier `tier` and the lights of `as`; the next frame finds its present one again. */
   private compileAs(o: THREE.Object3D, mat: THREE.Material, tier: number, as: THREE.Scene) {
-    const was = mat.defines?.CM_DETAIL as number | undefined;
+    const was = followsDetail(mat) ? mat.defines!.CM_DETAIL as number : undefined;
     if (was !== undefined) mat.defines!.CM_DETAIL = tier;
     mat.needsUpdate = true;
     const one = { traverse: (f: (o: THREE.Object3D) => void) => f(o), traverseVisible: () => { /* no lights in it */ } } as unknown as THREE.Object3D;

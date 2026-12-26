@@ -223,7 +223,8 @@ None.
 
 - The IoU gate miss with the waiver from NOTES (garage, Bellefield Towers, the marquee's lidar shadow).
 - The blank rounded corner (NOTES open point 1): correct as modelled.
-- The marquee depth of 7.3 m (NOTES open point 2): plausible from the Dec 2024 oblique; keep it.
+- The marquee depth of 7.3 m (NOTES open point 2): plausible from the Dec 2024 oblique; keep it. (Corrected to 4.0 m in
+  Dec 2026: NOTES "Canopy depth, Dec 2026".)
 - The 0.6 m cornice projection, assumed on Fifth Ave and the west wall: the Fifth Ave arcade and modillions line up
   with Street View, and the lidar cornice line fits.
 - The Apr 2024 pano's black marquee fascia and navy shop awning: they had been replaced by Dec 2024 (red fascia, no

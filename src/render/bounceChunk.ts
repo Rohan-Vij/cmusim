@@ -6,7 +6,7 @@ import { DEPTH, LIFT } from './bounceLight';
  * replaces the open-country ambient of a pixel by what the grid says is seen there: less sky where walls and roofs cover it,
  * and the light those throw back. The same arithmetic as relight() in bounceLight.ts, which the tests check.
  * Compiled at medium and up; a uniform branch until the grid is in (and with ?bounce=off). Two texture units: uBncVis
- * (RGBA8 3D, slice 0 = the base map) and uBncLit (RGBA8 3D, coarse); three fetches, two on the ground.
+ * (RGBA8 3D, slice 0 = the base map) and uBncLit (RGBA8 3D, coarse), in the fragment shader of walls and paving only.
  */
 const f = (v: number) => v.toFixed(4);
 
@@ -17,89 +17,106 @@ const FETCH = (v: string, b: string, uv: string, h: string) => `
     ${b} = textureLod( uBncLit, vec3( ${uv}, ( bL + 0.5 ) * ${f(1 / LAYERS)} ), 0.0 );`;
 const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.5 / (LAYERS + 1))} ), 0.0 ).r * uBncK.w`;
 const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
-const SAMPLERS = `
-  uniform highp sampler3D uBncVis;
-  uniform highp sampler3D uBncLit;`;
+
+/** the arithmetic of relight(): needs bN (world normal), bV, bB; gives bOpen, bR and bAdd */
+const TERMS = `
+    float bUp = bN.y * bN.y, bTop = bN.y > 0.0 ? bUp : 0.0;
+    float bOpen = bTop + 0.5 * ( 1.0 - bUp );
+    float bVis = clamp( bTop * bV.x + ( 1.0 - bUp ) * bV.y + dot( bV.zw - ${f(128 / 255)}, bN.xz ), 0.0, 1.0 );
+    float bR = ${f(LIFT)} * ( 1.0 + ${f(DEPTH)} * ( min( bVis / max( bOpen, 0.02 ), 1.2 ) - 1.0 ) );
+    vec3 bTint = mix( vec3( bB.z, 1.0 - bB.z - bB.w, bB.w ), vec3( 0.3333 ), uBncK.y );
+    vec3 bAdd = ( 1.0 - bVis ) * ${f(3 * LIT_MAX)} * bTint * ( bB.x * uBncSky + bB.y * uBncSun );`;
+const UNIFORMS = `
+  uniform vec4 uBncBox;   // west / north edge (x, z), 1 / width, 1 / depth
+  uniform vec4 uBncK;     // strength (0 = off), how much paler the colours are, base map: lowest height, range
+  uniform vec3 uBncGround, uBncSky, uBncSun;`;
 
 /**
- * CM_BOUNCE_VERTEX (terrain, grass, crowns, trunks, people): triangles no bigger than the grid's cells that fill the screen or
- * lie on top of each other on it, so the grid is read per vertex and only the arithmetic is left to the pixel. The terrain's
- * pixels keep their two texture units free that way. All stand clear of walls: no step along the normal.
+ * CM_BOUNCE_VERTEX (terrain, grass, crowns, trunks, people, glass): triangles no bigger than the grid's cells, which fill the
+ * screen or lie on top of each other on it. All is worked out per vertex; the pixel gets one factor and one colour, and
+ * needs no texture unit. The other kinds read the grid per pixel (their walls are single quads), with only the
+ * base height from the vertices: it is as smooth as the ground along a wall.
  */
 export const CM_BOUNCE_VERT_PARS = /* glsl */ `
-#if CM_DETAIL >= 1 && defined( CM_BOUNCE_VERTEX )
-  ${SAMPLERS}
-  uniform vec4 uBncBox, uBncK;
-  varying vec4 vBncV, vBncB;
-  varying float vBncOn;
+#if CM_DETAIL >= 1
+  uniform highp sampler3D uBncVis;
+  #ifdef CM_BOUNCE_VERTEX
+  uniform highp sampler3D uBncLit;
+  varying vec4 vBnc;      // what is added to the ambient light, what it is multiplied by
+  #elif CM_KIND != 0
+  varying float vBncBase; // height of the base map
+  #endif${UNIFORMS}
 #endif
 `;
 export const CM_BOUNCE_VERT = /* glsl */ `
-#if CM_DETAIL >= 1 && defined( CM_BOUNCE_VERTEX )
-  vBncV = vBncB = vec4( 0.0 );
-  vBncOn = 0.0;
+#if CM_DETAIL >= 1
+  #ifdef CM_BOUNCE_VERTEX
+  vBnc = vec4( 0.0, 0.0, 0.0, 1.0 );
   if ( uBncK.x > 0.0 ) {
-    vec2 bUv = ( vCmW.xz - uBncBox.xy ) * uBncBox.zw;
-  #if CM_KIND == 0
-    float bH = 1.0; // on the ground
-  #else
-    float bH = vCmW.y - ( ${BASE('bUv')} );
-  #endif
-    vBncOn = uBncK.x * ${FADE('bH')};
-    ${FETCH('vBncV', 'vBncB', 'bUv', 'bH')}
+    vec3 bN = inverseTransformDirection( transformedNormal + vec3( 0.0, 1e-5, 0.0 ), viewMatrix ); // (normalized; never of zero length)
+    vec3 bP = vCmW + bN * ${f(REACH)};
+    vec2 bUv = ( bP.xz - uBncBox.xy ) * uBncBox.zw;
+    #if CM_KIND == 0
+    float bH = bN.y * ${f(REACH)}; // the ground is the base map, near enough
+    #else
+    float bH = bP.y - ( ${BASE('bUv')} );
+    #endif
+    float bOn = uBncK.x * ${FADE('bH')};
+    vec4 bV, bB;
+    ${FETCH('bV', 'bB', 'bUv', 'bH')}
+    ${TERMS}
+    vBnc = vec4( bOn * ( bAdd - ( 1.0 - bOpen ) * uBncGround * bR ), 1.0 + bOn * ( bR - 1.0 ) );
   }
+  #elif CM_KIND != 0
+  vBncBase = uBncK.x > 0.0 ? ${BASE('( vCmW.xz - uBncBox.xy ) * uBncBox.zw')} : 0.0;
+  #endif
 #endif
 `;
 
 export const CM_BOUNCE_PARS = /* glsl */ `
 #if CM_DETAIL >= 1
   #ifdef CM_BOUNCE_VERTEX
-  varying vec4 vBncV, vBncB;
-  varying float vBncOn;
-  #else${SAMPLERS}
+  varying vec4 vBnc;
+  #else
+  uniform highp sampler3D uBncVis;
+  uniform highp sampler3D uBncLit;
+  #if CM_KIND != 0
+  varying float vBncBase;
+  #endif${UNIFORMS}
   #endif
-  uniform vec4 uBncBox;   // west / north edge (x, z), 1 / width, 1 / depth
-  uniform vec4 uBncK;     // strength (0 = off), how much paler the colours are, base map: lowest height, range
-  uniform vec3 uBncGround, uBncSky, uBncSun;
 #endif
 `;
 
 export const CM_BOUNCE = /* glsl */ `
 #if CM_DETAIL >= 1 && defined( RE_IndirectDiffuse ) && defined( USE_ENVMAP )
-if ( uBncK.x > 0.0 ) {
 #ifdef CM_BOUNCE_VERTEX
-  float bOn = vBncOn;
+{
+  iblIrradiance = max( ( irradiance + iblIrradiance ) * vBnc.w + vBnc.rgb - irradiance, vec3( 0.0 ) );
+  #if defined( RE_IndirectSpecular )
+  radiance *= mix( 1.0, min( vBnc.w, 1.0 ), material.roughness ); // rough sheen dims with the sky; glass keeps its reflections
+  #endif
+}
 #else
-  // look up in front of the surface, never at the probes behind the wall
-  vec3 bP = vCmW + cmN * ${f(REACH)};
+if ( uBncK.x > 0.0 ) {
+  vec3 bN = cmN, bP = vCmW + bN * ${f(REACH)}; // look up in front of the surface, never at the probes behind the wall
   vec2 bUv = ( bP.xz - uBncBox.xy ) * uBncBox.zw;
-#if CM_KIND == 0
-  float bH = cmN.y * ${f(REACH)}; // the ground is the base map, near enough
-#else
-  float bH = bP.y - ( ${BASE('bUv')} );
-#endif
-  float bOn = uBncK.x * ${FADE('bH')};
-#endif
-  if ( bOn > 0.0 ) {
-  #ifdef CM_BOUNCE_VERTEX
-    vec4 bV = vBncV, bB = vBncB;
+  #if CM_KIND == 0
+  float bH = bN.y * ${f(REACH)};
   #else
+  float bH = bP.y - vBncBase;
+  #endif
+  float bOn = uBncK.x * ${FADE('bH')};
+  if ( bOn > 0.0 ) {
     vec4 bV, bB;
     ${FETCH('bV', 'bB', 'bUv', 'bH')}
-  #endif
-    float bUp = cmN.y * cmN.y, bTop = cmN.y > 0.0 ? bUp : 0.0;
-    float bOpen = bTop + 0.5 * ( 1.0 - bUp );
-    float bVis = clamp( bTop * bV.x + ( 1.0 - bUp ) * bV.y + dot( bV.zw - ${f(128 / 255)}, cmN.xz ), 0.0, 1.0 );
-    float bR = ${f(LIFT)} * ( 1.0 + ${f(DEPTH)} * ( min( bVis / max( bOpen, 0.02 ), 1.2 ) - 1.0 ) );
-    vec3 bTint = mix( vec3( bB.z, 1.0 - bB.z - bB.w, bB.w ), vec3( 0.3333 ), uBncK.y );
-    vec3 bWas = irradiance + iblIrradiance;
-    vec3 bNow = max( bWas - ( 1.0 - bOpen ) * uBncGround, vec3( 0.0 ) ) * bR
-      + ( 1.0 - bVis ) * ${f(3 * LIT_MAX)} * bTint * ( bB.x * uBncSky + bB.y * uBncSun );
+    ${TERMS}
+    vec3 bWas = irradiance + iblIrradiance, bNow = max( bWas - ( 1.0 - bOpen ) * uBncGround, vec3( 0.0 ) ) * bR + bAdd;
     iblIrradiance = max( iblIrradiance + bOn * ( bNow - bWas ), vec3( 0.0 ) );
   #if defined( RE_IndirectSpecular )
-    radiance *= mix( 1.0, min( bR, 1.0 ), bOn * material.roughness ); // rough sheen dims with the sky; glass keeps its reflections
+    radiance *= mix( 1.0, min( bR, 1.0 ), bOn * material.roughness );
   #endif
   }
 }
+#endif
 #endif
 `;
