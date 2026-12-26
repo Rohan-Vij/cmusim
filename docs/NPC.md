@@ -88,3 +88,9 @@ Never empty: `FEW` (`src/npc/people/demand.ts`) and `FEW_CARS` (`src/npc/density
 hour, in any break and weather, about the same on every preset; `?npc=0` still empties the streets. After dark the 50 m cells
 with lamps draw more people and the unlit ones fewer (`PeopleSim.glow`). At half past two on the night after Christmas that is some
 8 people within 70 m on Forbes, Craig, Fifth or the Cut and a car every 20 s or so (`src/npc/tests/night.test.mjs`).
+
+## A person stays who they are
+Body, hair, clothes and colours hang on the seed (`PeopleState.look`, whose low bits say runner or dog walker:
+`src/npc/people/seed.ts`) and on the weather somebody came out in, never on what they are doing. The activity only changes what
+is carried (bag, cup, phone, umbrella), by a 0.35 s dither. After the weather has really turned (rain, snow, over 3 degrees)
+people already outdoors change only where nobody sees it. `src/npc/people/tests/identity.test.mjs` walks up to people and compares.

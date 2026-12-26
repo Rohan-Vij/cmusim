@@ -1,4 +1,5 @@
 import { ACTIVITIES, type Activity, type Body, type BodyBox, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
+import { KIND as SEED, seedOf } from './seed';
 import { airTemp, classWave, dark, defaultEnv, dogs, joggers, lateness, outdoors, presence, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
 import { hash01, hypot, KIND, SPOT, WalkGraph } from './graph';
 import type { Floors } from './floor';
@@ -1839,6 +1840,8 @@ export class PeopleSim {
   }
 
   /** a new agent at (x, y), `level` = height of the deck they are on; everything reset; returns its slot or -1 when full */
+  /** the clothes go with the role: only for somebody just made */
+  private recast(i: number) { this.look[i] = seedOf(this.look[i], this.role[i] === ROLE.jogger ? SEED.runner : this.role[i] === ROLE.dog ? SEED.dog : SEED.other); }
   private add(x: number, y: number, heading: number, level = NaN): number {
     if (this.n >= this.cap) return -1;
     const i = this.n++;
@@ -1853,6 +1856,7 @@ export class PeopleSim {
     const r = (this.role[i] = u < j ? ROLE.jogger : u < j + d ? (!alone ? ROLE.dog : this.can[ACT.jog] && hash01(look ^ 0x77) < 0.3 ? ROLE.jogger : ROLE.staff) : u < j + d + 0.09 ? ROLE.visitor : u < j + d + 0.27 ? ROLE.staff : ROLE.student);
     this.base[i] = r === ROLE.jogger ? 2.5 + 0.9 * hash01(look ^ 0x22) : (r === ROLE.dog ? 1.08 : r === ROLE.visitor ? 1.12 : 1.34) + 0.32 * (hash01(look ^ 0x33) - 0.5);
     this.loops[i] = r === ROLE.jogger ? 2 + ((this.rnd() * 3) | 0) : r === ROLE.dog ? 1 + ((this.rnd() * 3) | 0) : 0;
+    this.recast(i);
     if (alone && r === ROLE.staff) this.stroll(i);
     if (this.can[ACT.umbrella] && hash01(look ^ 0x44) < umbrellas(e) && r !== ROLE.jogger && r !== ROLE.dog) this.flags[i] |= UMB;
     if (hash01(look ^ 0x55) < 0.62) this.flags[i] |= GLANCE;
@@ -1868,7 +1872,7 @@ export class PeopleSim {
     if (!this.hidden(this.qx, this.qy) || this.spOcc[p] & (1 << k) || (this.qz === 0 && this.blocked(this.qx, this.qy)) || !this.open(this.qx, this.qy, 0.5)) return false;
     const lv = this.graph.nz[this.spNode[p]], i = this.add(this.qx, this.qy, this.qh, lv);
     if (i < 0) return false;
-    this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff; this.loops[i] = 0;
+    this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff; this.recast(i); this.loops[i] = 0;
     this.base[i] = 1.2 + 0.3 * hash01(this.look[i] ^ 0x33);
     this.spot[i] = p; this.seat[i] = k; this.spOcc[p] |= 1 << k; this.task[i] = t;
     this.pose(i);
@@ -1931,7 +1935,7 @@ export class PeopleSim {
     else for (let j = 0; j < this.n; j++) if (this.lead[j] === this.uid[i]) { this.gsize[j] = made + 1; this.flags[j] &= ~LATE; }
   }
   private companion(j: number, i: number, slot: number) {
-    this.role[j] = ROLE.student; this.base[j] = 1.2; this.loops[j] = 0; this.pref[j] = this.pref[i]; this.lead[j] = this.uid[i]; this.slot[j] = slot;
+    this.role[j] = ROLE.student; this.recast(j); this.base[j] = 1.2; this.loops[j] = 0; this.pref[j] = this.pref[i]; this.lead[j] = this.uid[i]; this.slot[j] = slot;
     this.flags[j] = (this.flags[j] & ~UMB) | (this.flags[i] & UMB); this.friend[j] = 0;
     this.walkAct(j);
   }
@@ -1953,7 +1957,7 @@ export class PeopleSim {
       this.spT[p] = this.now + 1.6;
       const q = 0.4 / Math.max(bd, 0.5), i = this.add(c.x + (x - c.x) * q, c.y + (y - c.y) * q, Math.atan2(x - c.x, y - c.y));
       if (i < 0) return;
-      if (this.role[i] === ROLE.jogger || this.role[i] === ROLE.dog) { this.role[i] = ROLE.student; this.base[i] = 1.3; this.loops[i] = 0; this.walkAct(i); }
+      if (this.role[i] === ROLE.jogger || this.role[i] === ROLE.dog) { this.role[i] = ROLE.student; this.recast(i); this.base[i] = 1.3; this.loops[i] = 0; this.walkAct(i); }
       this.homeward(i, p);
       const b = i * 8, g = this.graph, node = this.spNode[p], side = this.rnd() < 0.5 ? 1 : -1, hx = Math.sin(this.spH[p]), hy = Math.cos(this.spH[p]);
       this.wx[b] = x + hx * 0.9 + hy * 1.5 * side; this.wx[b + 1] = y + hy * 0.9 - hx * 1.5 * side;

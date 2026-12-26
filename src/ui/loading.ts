@@ -27,6 +27,8 @@ export class LoadingScreen {
   constructor() {
     this.overlay.classList.add('booting');
     this.setPrompt('loading', false);
+    // the log shrinks with the window, and when the name and wardrobe rows appear: keep its last lines in view
+    new ResizeObserver(() => { this.pre.scrollTop = this.pre.scrollHeight; }).observe(this.pre);
   }
   private scroll = 0;
 

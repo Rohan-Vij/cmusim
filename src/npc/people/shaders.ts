@@ -10,7 +10,7 @@ import type { PeopleMeta } from './data';
  * speech, gaze).
  *
  * VERTEX: draws have no vertex attributes. gl_VertexID is the index itself: the vertex in its low 16 bits, the person
- * (the row) above them, so one draw holds many people with different parts.
+ * (the row) above them and, in the fading draw, whether it is a thing being put away or taken out: so one draw holds many people with different parts.
  *
  * PAINT: colours per slot, and what is drawn on the surface rather than modelled: faces, cloth, hair, patterns. It
  * works from the rest-pose position, so it sticks to the body and is the same at every level of detail.
@@ -110,9 +110,9 @@ void main() {
   int col = int( gl_FragCoord.x );
   vec4 root = texelFetch( tRoot, ivec2( row & 31, row >> 5 ), 0 );
   if ( col == ${BONES * 2} ) { gl_FragColor = root; return; }
-  vec4 s4 = S( 4 ), s6 = S( 6 ), s7 = S( 7 );
+  vec4 s0 = S( 0 ), s4 = S( 4 ), s6 = S( 6 ), s7 = S( 7 );
   int flags = int( s4.w );
-  if ( col == ${BONES * 2 + 1} ) { gl_FragColor = vec4( mix( s6.x, s6.y, clamp( ( uT - s6.z ) * s6.w, 0.0, 1.0 ) ), float( flags ), 0.0, 1.0 ); return; }
+  if ( col == ${BONES * 2 + 1} ) { gl_FragColor = vec4( mix( s6.x, s6.y, clamp( ( uT - s6.z ) * s6.w, 0.0, 1.0 ) ), float( flags ), clamp( ( uT - s0.x ) * s0.y, 0.0, 1.0 ), 1.0 ); return; }
   float seed = fract( float( row ) * 0.61803 );
   if ( col == ${BONES * 2 + 2} ) {
     // blinks every 2.5 - 5 s, now and then a double one; the mouth moves while talking
@@ -195,7 +195,7 @@ vec3 npcTurn( float heading, vec3 v ) { // compass heading: 0 looks north (-Z), 
   return vec3( c * v.x + s * v.z, v.y, - s * v.x + c * v.z );
 }
 bool npcVertex( out vec3 world ) {
-  int id = gl_VertexID, vi = id & 65535, row = id >> 16;
+  int id = gl_VertexID, vi = id & 65535, row = ( id >> 16 ) & 1023, prop = ( id >> 26 ) & 3;
   world = vec3( 0.0 );
   npcNormal = vec3( 0.0, 1.0, 0.0 );
   vec4 root = npcP( ${BONES * 2}, row ), fade = npcP( ${BONES * 2 + 1}, row );
@@ -210,6 +210,8 @@ bool npcVertex( out vec3 world ) {
   float l = fade.x, lod = float( ( a.w >> 17 ) & 3u ), part = 0.0;
   if ( lod <= l && l < lod + 1.0 ) part = - ( l - lod ) - 1e-3;
   else if ( lod > l && lod < l + 1.0 ) part = 1.0 - ( lod - l );
+  // something put away (1) or taken out (2)
+  if ( prop == 1 ) part = - max( fade.z, 0.003 ); else if ( prop == 2 ) part = clamp( fade.z, 0.003, 0.998 );
   if ( part == 0.0 ) return false;
   // whoever is in the middle of a change is in the fading draw: only its shader has a discard, which makes every pixel dear
   bool mid = part < - 2e-3 || ( part > 0.0 && part < 0.999 );

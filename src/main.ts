@@ -1,6 +1,7 @@
 import { DEV_TOOLS } from './app/buildMode'; // first: production drops the developer URL flags before anything reads them
 import './app/staleChunks'; // a tab opened before a deploy reloads once when the old build's chunks are gone
 import * as THREE from 'three';
+import { installContextLoss, type Pose } from './app/contextLoss';
 import { installIdle } from './app/idle';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
@@ -186,6 +187,8 @@ async function warmUp(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera:
 async function main() {
   const canvas = document.getElementById('scene') as HTMLCanvasElement;
   const renderer = new THREE.WebGLRenderer({ canvas, ...RENDERER_OPTIONS });
+  let pose: (() => Pose) | null = null; // where the player is, once they are in
+  installContextLoss(canvas, () => pose?.() ?? null);
   // `flat` varyings take a triangle's first vertex: from the last one, WebGL's default, Direct3D needs a geometry shader
   // in every such draw (7 times the GPU time for a crowd). Set once, here: all of ours are equal at the three corners.
   const pv = renderer.getContext().getExtension('WEBGL_provoking_vertex') as { provokingVertexWEBGL(mode: number): void; FIRST_VERTEX_CONVENTION_WEBGL: number } | null;
@@ -356,7 +359,7 @@ async function main() {
   // compiles below; they come into the scene after the first frames
   const npcsWanted = params.get('npc') !== 'off' && (params.has('npc') || !(params.has('bench') || params.has('cinematic')));
   const npcLoading = npcsWanted ? import('./npc').then((m) => m.installNpcs({
-    scene, camera, renderer, terrain, player, pipeline, buggies: play.buggies, get players() { return social.net?.players ?? null; },
+    scene, camera, renderer, terrain, player, pipeline, buggies: play.buggies, race: play.race, get players() { return social.net?.players ?? null; },
   }, { params, data, start: new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }) })) : null;
   npcLoading?.catch((e) => console.warn('people and traffic failed to load', e));
 
@@ -395,6 +398,11 @@ async function main() {
     camera.updateProjectionMatrix();
     pipeline.resize(innerWidth, innerHeight);
   });
+
+  pose = () => {
+    const s = player.getState(), x = player.feet.x, y = -player.feet.z, deg = THREE.MathUtils.radToDeg;
+    return { x, y, heading: -deg(s.heading), pitch: deg(s.pitch), alt: player.fly ? player.feet.y - terrain.heightAt(x, y) : undefined };
+  };
 
   // Expose a tiny API for automated screenshots / testing.
   const api: Record<string, unknown> = {

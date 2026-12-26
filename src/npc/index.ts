@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { DoubleSide, Ray, Vector3 } from 'three';
+import { DoubleSide, Frustum, Matrix4, Ray, Sphere, Vector3 } from 'three';
 import { nyWallClock } from '../atmosphere/astro';
 import type { loadAll } from '../data';
 import { env } from '../env';
@@ -7,6 +7,7 @@ import { MovingBoxes } from '../physics/boxes';
 import type { Player } from '../player';
 import type { RenderPipeline } from '../render/pipeline';
 import type { Terrain } from '../terrain';
+import { RaceClosure, type RaceLike } from './closure';
 import { CARS, npcParam, PEOPLE, traffic } from './density';
 import { makeLamps } from './lamps';
 import { parseNav, Surface, type DeckData } from './nav';
@@ -23,7 +24,8 @@ import type { AddBox, Body, MakePart, NpcContext, NpcPart } from './types';
 type Data = Awaited<ReturnType<typeof loadAll>>;
 interface App {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer; terrain: Terrain; player: Player; pipeline: RenderPipeline;
-  buggies?: { buggies: readonly { visual: { root: THREE.Object3D } }[] };
+  buggies?: { buggies: readonly { visual: { root: THREE.Object3D } }[]; driving?: { visual: { root: THREE.Object3D } } | null };
+  race?: RaceLike | null;
   players?: { list(): readonly { state: { position: THREE.Vector3; velocity?: THREE.Vector3; mode: string } }[] } | null;
 }
 type Parts = Record<string, () => Promise<Record<string, MakePart | undefined>>>;
@@ -84,10 +86,13 @@ export async function installNpcs(app: App, { params, data, start }: { params: U
   };
   const collect = () => {
     bodies.length = 0;
+    // who plays in this window first: the vehicles' boxes are those around them (src/npc/cars/index.ts)
+    const mine = app.buggies?.driving;
+    if (mine) body(mine.visual.root.position, 1.2, mine);
     if (player.modeId !== 'drive') body(player.feet, 0.35, null, player.state.velocity.x, -player.state.velocity.z);
     const others = app.players?.list();
     if (others) for (const o of others) if (o.state.mode !== 'drive') body(o.state.position, 0.35, o);
-    for (const b of app.buggies?.buggies ?? []) body(b.visual.root.position, 1.2, b);
+    for (const b of app.buggies?.buggies ?? []) if (b !== mine) body(b.visual.root.position, 1.2, b);
   };
 
   const factor = npcParam(params.get('npc')) ?? 0;
@@ -101,6 +106,14 @@ export async function installNpcs(app: App, { params, data, start }: { params: U
   readClock(); // (the first filling asks before the first update)
   const parts: NpcHandle['parts'] = {};
   const near = (k: 'cars' | 'people') => (x: number, y: number, r: number, out: Body[]) => parts[k]?.near(x, y, r, out) ?? 0;
+  // a race this player is in closes the roads (./closure)
+  const view = new Frustum(), proj = new Matrix4(), ball = new Sphere(new Vector3(), 9);
+  const closure = new RaceClosure(nav, () => app.race, near('cars'), (x, y) => {
+    const d = Math.hypot(x - camera.position.x, y + camera.position.z);
+    if (d < 70 || d > 700) return d < 70;
+    ball.center.set(x, flat(x, y) + 1.5, -y);
+    return view.setFromProjectionMatrix(proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(ball);
+  });
   const handle: NpcHandle = { update, parts, ctx: null as unknown as NpcContext, density: factor, stats, dispose };
   const ctx: NpcContext & { obstacles: unknown } = {
     scene, camera, renderer: app.renderer, nav, signals,
@@ -113,10 +126,10 @@ export async function installNpcs(app: App, { params, data, start }: { params: U
       return hit && Math.abs(hit.face?.normal.y ?? 1) > 0.6 ? hit.point.y : NaN;
     },
     players: () => bodies,
-    carsNear: near('cars'), peopleNear: near('people'),
+    carsNear: (x, y, r, out) => closure.near(x, y, r, out), peopleNear: near('people'),
     time: () => Date.now() / 1000,
     density: () => PEOPLE[quality] * handle.density,
-    traffic: () => traffic(CARS[quality] * handle.density, hour, weekday, snow),
+    traffic: () => (closure.empty ? 0 : traffic(CARS[quality] * handle.density, hour, weekday, snow)),
     // what people walk around (src/npc/people/mask.ts)
     obstacles: { buildings: data.buildings, trees: data.trees, objects: data.landscape.objects, lines: data.landscape.lines },
   };
@@ -147,6 +160,8 @@ export async function installNpcs(app: App, { params, data, start }: { params: U
       readClock();
     }
     collect();
+    closure.update(dt);
+    if (parts.cars) parts.cars.group.visible = !closure.empty;
     const step = Math.min(dt, 0.1);
     clock += step;
     parts.cars?.update(step);
@@ -156,7 +171,7 @@ export async function installNpcs(app: App, { params, data, start }: { params: U
       if (world.boxes !== boxes) { train = world.boxes; world.boxes = boxes; }
       boxes.clear(clock);
       if (train) boxes.addAll(train);
-      parts.cars.boxes(addBox);
+      if (!closure.empty) parts.cars.boxes(addBox);
     }
     lamps.update(dt, ctx.time());
     const d = performance.now() - t0;

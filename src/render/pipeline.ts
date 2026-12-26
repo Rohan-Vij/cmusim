@@ -11,17 +11,19 @@ import type { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { env } from '../env';
 import { CompileGate } from './compileGate';
+import { fitDevice, sceneColour, type Device } from './deviceFit';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
 import { LeanChain } from './leanChain';
 import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
+import { useSceneColour } from './postPasses';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
 import { SceneCull } from './sceneCull';
 import './shadowReceiver';
-import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
+import { SHADOW_PROXY_LAYER, SHADOW_SLOTS, ShadowPolicy } from './shadowPolicy';
 
 export { SHADOW_PROXY_LAYER };
 
@@ -285,11 +287,15 @@ export class RenderPipeline {
     this.cinema = !opts.quality && params.get('quality') === 'cinema';
     if (this.cinema) void this.loadCinema();
     this.contentQuality = this.quality;
+    this.device = { maxTexture: r.capabilities.maxTextureSize, float: r.extensions.has('EXT_color_buffer_float'), half: r.extensions.has('EXT_color_buffer_half_float') };
+    useSceneColour(sceneColour(this.device));
+    if (!this.device.float) console.warn(`[pipeline] no float colour targets here: drawing the scene in ${sceneColour(this.device)}, without AO and MSAA`);
     this.settings = { ...this.preset() };
     setActiveQuality(this.quality);
     this.sky = new SkyEnvironment(r, this.settings.envSize);
     this.policy = new ShadowPolicy(this.scene, this.camera, this.sun);
     this.cull = new SceneCull(r, this.scene, this.sun);
+    this.cull.drawable = (m) => this.gate.isReady(m);
     if (params.get('cull') === '0') this.cull.enabled = false;
     this.lamps = new LampRegistry(this.scene, (m) => this.adoptStray(m));
     this.policy.visit = (m) => this.adoptStray(m);
@@ -341,9 +347,12 @@ export class RenderPipeline {
   /** the active tier: the preset, or 'cinema' */
   get tier(): Tier { return this.cinema ? 'cinema' : this.quality; }
 
+  /** what the GPU can do: the presets are cut to it */
+  private device!: Device;
+
   private preset(q = this.quality, cinema = this.cinema): QualitySettings {
     const s = cinema ? CINEMA : QUALITY[q];
-    return CINEMATIC && s.lean ? { ...s, lean: false } : s;
+    return fitDevice(CINEMATIC && s.lean ? { ...s, lean: false } : s, this.device, cinema ? 2 : SHADOW_SLOTS); // (cinema: three's own two cascades)
   }
 
   /** fetch the cinema chunk once and install its sky, surface terms and sub-frame renderer */
@@ -396,9 +405,14 @@ export class RenderPipeline {
     const t0 = performance.now();
     if (cinema) await this.loadCinema();
     const next = { ...this.preset(q, cinema), ...this.overrides };
-    await this.precompilePreset(next);
+    // (the ground's noise in slices meanwhile: else its first use builds it, some 100 ms in the first frame after the swap)
+    await Promise.all([this.precompilePreset(next), next.shading >= 2 ? prepareGroundNoise() : null]);
     await moment?.(); // Auto swaps while the player stands still
-    if (token !== this.qToken) return;
+    if (token !== this.qToken) {
+      // another choice came in between: the chain compiled for this one must not keep its targets (4x MSAA on ultra)
+      for (const c of this.chains.values()) if (c !== this.chain) this.sleepChain(c);
+      return;
+    }
     this.quality = q;
     this.cinema = cinema;
     this.settings = next;

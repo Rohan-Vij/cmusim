@@ -141,6 +141,7 @@ function classMaterial(kind: SurfaceKind, role: GlazingRole, transparent: boolea
   }
   finalizeMaterial(mat, kind);
   mat.userData.cmShared = true;
+  mat.userData.depthFirst = !transparent; // (no discard in this shader; src/render/depthFirst.ts)
   return mat;
 }
 

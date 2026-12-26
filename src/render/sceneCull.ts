@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
 import { setArchRow } from './archLighting';
+import { depthTwin, drawsDepthFirst } from './depthFirst';
 import { buildBatches, installMultiDraw, type DrawBatch } from './drawBatch';
 
 /**
@@ -35,6 +36,8 @@ const RECHECK = 48, RECHECK_CHANGED = 240;
 const LEVEL_FRAMES = 8, JUMP = 20;
 /** ms a frame for merging draw batches; frames between looks for more when none was left; how far ahead of a flight (frames) */
 const MERGE_MS = 2, WARM_IDLE = 30, AHEAD = 60;
+/** smaller ones hide too little to be worth a second draw */
+const DEPTH_SIZE = 0.3;
 /** a near LOD level is merged when the camera comes this close (metres) to where it takes over */
 const LEVEL_MARGIN = 150;
 
@@ -131,6 +134,10 @@ export class SceneCull {
   private readonly loose = new Set<DrawBatch>();
   /** false: every mesh draws on its own again */
   batching = true;
+  /** near meshes draw depth first (depthFirst.ts) once their radius is this share of their distance; Infinity = none */
+  depthSize = DEPTH_SIZE;
+  /** can this material draw now? One still compiling is left out of the frame, and its depth alone would be a hole */
+  drawable: (m: THREE.Material) => boolean = () => true;
   /** drawables in the static roots, what each walk of the last frame kept [camera, cascade 0, cascade 1], draw batches */
   readonly stats = { leaves: 0, units: 0, kept: [0, 0, 0], batches: 0, batched: 0, waiting: 0, singles: 0 };
   /** GPU memory of the batches merged so far, MB */
@@ -520,6 +527,7 @@ export class SceneCull {
     }
     for (const b of this.batches) b.begin(pass);
     const ex = this.eye.x, ey = this.eye.y, ez = this.eye.z;
+    const depthFirst = !casters && this.depthSize < Infinity && !this.scene.overrideMaterial, size2 = this.depthSize * this.depthSize;
     for (let c = 0; c < all.length; c++) {
       const r = this.byRoot.get(all[c]);
       if (!r) { out.push(all[c]); continue; }
@@ -549,7 +557,14 @@ export class SceneCull {
             if (seen[l] < frame * 2) seen[l] = frame * 2 + (shown(o, nodes[u]) && (o as THREE.InstancedMesh).count !== 0 ? 1 : 0);
             if (seen[l] === frame * 2) continue;
             const b = batch[l];
-            if (!b || !((merge && !b.off) || b.sole)) { out.push(o); continue; }
+            if (!b || !((merge && !b.off) || b.sole)) {
+              out.push(o);
+              if (depthFirst && drawsDepthFirst(o)) {
+                const dx = spheres[k] - ex, dy = spheres[k + 1] - ey, dz = spheres[k + 2] - ez, r2 = spheres[k + 3] * spheres[k + 3];
+                if (r2 >= size2 * (dx * dx + dy * dy + dz * dz) && (this.dry || this.drawable(o.material as THREE.Material))) out.push(depthTwin(o));
+              }
+              continue;
+            }
             if (casters && !o.intersectsFrustum(f)) continue; // the shadow policy (C2) patches this test per mesh
             const dx = spheres[k] - ex, dy = spheres[k + 1] - ey, dz = spheres[k + 2] - ez;
             b.push(pass, member[l], pass ? 0 : Math.sqrt(dx * dx + dy * dy + dz * dz) - spheres[k + 3]);

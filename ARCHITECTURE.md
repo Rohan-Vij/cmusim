@@ -118,6 +118,9 @@ Shell and data
 - `src/app/staleChunks.ts`: imported second by `src/main.ts`. After a deploy, a tab opened on the previous build still asks
   for that build's lazy chunks, which are gone; on Vite's `vite:preloadError` the page reloads once (a sessionStorage
   stamp stops a second reload within a minute, so a chunk that is really missing still shows its error). Built sites only.
+- `src/app/contextLoss.ts`: when the browser takes the graphics context away, a short message and a reload where the player
+  was (`?x= &y= ...`), once the context is back or after 5 s, never in a hidden tab, at most once a minute: much of the
+  scene's CPU data is let go after upload, so three cannot restore it.
 - `src/app/buildMode.ts`: the build environment (`BUILD_ENV`: production | dev | local, `DEV_TOOLS`, `DEFAULT_SERVER`;
   `vite.config.ts` defines them from `VITE_CMUSIM_ENV` / `--mode prod|dev`). Imported first by `src/main.ts`: in production
   it drops the developer URL flags (`?bench`, `?stress`, `?debug`, `?cinematic`, `?server`...) before anything reads them
@@ -407,6 +410,8 @@ Rendering
   saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
   the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
+- `src/render/deviceFit.ts`: what a preset becomes on a lesser device: shadow tiles that fit `MAX_TEXTURE_SIZE`, half-float
+  or 8-bit scene targets (and no AO or MSAA) without `EXT_color_buffer_float`.
 - `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
@@ -415,6 +420,7 @@ Rendering
 - `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
   ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
+  The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
@@ -423,10 +429,10 @@ Rendering
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
 - `src/render/sceneCull.ts`: `SceneCull` (`pipeline.cull`, `?cull=0` turns it off), flat pre-culled scene walks over the
   frozen roots. `src/render/drawBatch.ts`: `DrawBatch`, static meshes that share a material drawn as one multi-draw
-  (see "Rendering services").
+  (see "Rendering services"). `src/render/depthFirst.ts`: depth-only twins of near building meshes, drawn first.
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
-  SMAA / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
   `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
@@ -609,6 +615,7 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   writes PlayerState; `ownsCamera`; `pushView` 0..1 pulls the chase camera back, up and to the left over a race
   pusher) and `exitPoint()`. `src/vehicles/contracts.ts`: re-exports of the D1 PlayerState /
   MovementMode / RemotePlayer interfaces and the `ModeHost` shape.
+- `src/vehicles/physics.ts` also sweeps the buggy against the moving boxes (NPC vehicles, the train: `MovingBoxes.sweep`), except on a race's ride.
 - `src/vehicles/physics.ts`: `BuggyBody`, gravity-only three-wheeler dynamics (Crr, aero drag, brake, low-speed push, steering lock
   fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests; `held` locks it on a
   race grid, `pushForce` is an external push for one step). Collisions are swept: probe rays into the
@@ -816,7 +823,7 @@ NPCs (docs/NPC.md)
   writes roots each frame, clip tracks only when something changes, a person's triangles only when their level or props change.
   `group.userData.maskProxy` holds a capsule round everybody on the move.
   `src/npc/people/shaders.ts`: its GLSL (pose, vertex, paint). `src/npc/people/look.ts`: seed + weather + activity → body, face,
-  clothes, props and manner (pure). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
+  clothes, props and manner (pure); `src/npc/people/seed.ts`: what the seed says for life (a runner, somebody with a dog). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
   `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin`: parts by `blender/npc_people/build_people.py`, clips
   retargeted from Microsoft Rocketbox by `blender/npc_people/retarget.py` on the skeleton of `blender/npc_people/clips.py`, own clips or
   bodies from a .blend by `blender/npc_people/library.py` (its docstring is the how-to), packed by `blender/npc_people/pack_people.mjs`.
@@ -827,13 +834,15 @@ NPCs (docs/NPC.md)
   runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
   bitmap of footprints, trunks, furniture and parked cars. `src/npc/people/floor.ts` (`Floors`): floors of the building models from the
   player's collision world, a few rays a frame, remembered by cell. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
-  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing), `identity.test.mjs` (walking up to people: clothes, height and things stay theirs); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
 - `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` before the shader warm-up; `cmusim.npc`): loads
   `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (side by side,
   in the slices of `src/npc/slice.ts` while the loading screen is up; compiled with `pipeline.compileLate` after the first frames, before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
 - `src/npc/nav.ts`: `WalkGraph` (typed arrays, grid queries without allocation), `Router` (a shared next-step field per goal,
   computed within a per-frame budget, the least used reused), `Surface` (terrain, steps, ramps, bridge decks).
   `src/npc/kinds.ts`: the spot kinds by number.
+- `src/npc/closure.ts` (`RaceClosure`): while this player is in a buggy race there is no traffic (it goes at the cut to the grid and returns out of
+  sight) and nobody steps onto a crosswalk over the course.
 - `src/npc/signals.ts` (`SignalClock`): green / yellow / all red and the walk phases as a pure function of the wall clock.
   `src/npc/lamps.ts`: lights the right lens of the site's traffic and pedestrian signals, two instanced draws.
 - `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow, and its least at night (`src/npc/tests/night.test.mjs`).
@@ -1047,6 +1056,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   `'cmusim:batching'` with `detail: false`. `SceneCull` merges at most 2 ms a frame, nearest and ahead of the flight first, and
   uploads one waiting batch per frame; what is seen before its batch is ready draws as separate meshes. The cached shadow tiles draw them through
   `ShadowCascades.pack` (`SceneCull.pack`): some members have given up their CPU arrays and can't be drawn alone.
+- **Depth first** (`src/render/depthFirst.ts`): a building mesh drawn on its own (the streamed LOD0s) whose radius is at
+  least `DEPTH_SIZE` of its distance is also drawn before everything else into depth only, slightly behind its surface, so
+  walls hidden by nearer ones are not shaded. A material opts in with `userData.depthFirst` and must never `discard` or
+  move vertices in its shader. No twin is drawn while the material still compiles (its depth alone would be a hole).
 - **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
