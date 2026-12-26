@@ -2,6 +2,7 @@ import { DEV_TOOLS } from './app/buildMode'; // first: production drops the deve
 import './app/staleChunks'; // a tab opened before a deploy reloads once when the old build's chunks are gone
 import * as THREE from 'three';
 import { installIdle } from './app/idle';
+import { installSound } from './app/sound';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
 import { BuildingMeshes } from './buildings';
@@ -434,6 +435,9 @@ async function main() {
     settled: () => player.state.grounded && Math.hypot(player.state.velocity.x, player.state.velocity.z) < 0.3,
   });
   api.idle = idle;
+  // sound: made in the click that enters, its engine and recordings fetched after it (src/app/sound.ts)
+  const sound = installSound({ app: Object.assign(api, { swing: play.swing }) as never, objects: data.landscape.objects, overlay, social });
+  api.sound = sound;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
   // people and traffic (own chunk, fetched after the first frames; docs/NPC.md): ?npc=off | <density 0..2>
@@ -451,7 +455,7 @@ async function main() {
   const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
   const CONTROLS: Record<string, string[]> = {
     walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
-      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch')],
+      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch'), k('U', 'mute')],
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
     drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
@@ -505,6 +509,7 @@ async function main() {
     birds.update(dt, camera);
     heroes.update(camera); // hero LOD0 streaming (every model root's userData.cmUpdate is this same call)
     npc?.update(dt);
+    sound.update(dt);
     pipeline.update(dt, player.feet);
     debug?.update(camera);
     updateHud(f0);
