@@ -15,7 +15,8 @@ One sparse least-squares problem over the grid nodes near paving; the unknown is
   squares   wide paving, courts and lots bend slowly in both directions
   round it  the correction fades out over the unpaved ground beside the paving (about FADE m)
 
-Held as they are: stairs (a flight's end heights where the spec gives them), ramps, bridge decks, the railway, the buggy
+Held as they are: stairs (a flight's end heights where the spec gives them), ramps, bridge decks and
+their landings, the railway, the buggy
 course's roadway, the closed patches of data/terrain_patches.json, water, and the ground at building doors. No correction
 is carried across a modelled wall, and none is tried where the lidar really drops (more than CLIFF per metre across).
 A correction is at most MOVE m; more (MOVE_EDGE, on a narrow walk MOVE_BANK) only where a wall, a bank or a building edge
@@ -149,6 +150,7 @@ def held_nodes(m, raw):
 
     mark(m.stairs + m.ramps, 0.2)
     mark(m.decks, 0.5)
+    mark(m.landings)            # build_bridges fits a deck's end to this ground; a kerb's rise here would be a hump
     mark(m.rails, 4.0)
     spec = json.loads((ROOT / "data" / "terrain_patches.json").read_text(encoding="utf-8"))
     mark([Polygon(p["polygon"]) for p in spec["patches"] if not p.get("blend")], 1.0)

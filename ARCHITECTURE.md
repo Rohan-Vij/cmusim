@@ -67,7 +67,7 @@ once, in the data, so everything that samples `terrain.heightAt()` moves togethe
 One least-squares fit takes short waves (under about 16 m) out of walks and roads along their centre lines, gives walks a
 small cross slope, keeps squares gently planar, sets a walk 0.14 m over the gutter at a full kerb and ramps it about 1:12
 at a dropped one, and fades out over the lawn. A height moves at most 0.15 m; more (0.5 m, 1 m beside a building or on a
-bank) only for a recorded reason, which the build log counts. Held: stairs, ramps, bridge decks, the railway, water, the
+bank) only for a recorded reason, which the build log counts. Held: stairs, ramps, bridge decks and their landings, the railway, water, the
 buggy course's roadway and authored terrain patches (inside their `blend`). Anchored: doors, stair ends, and the ground where hero
 models stand on it. `pipeline/ground_model.py` is the shared model of what is painted where;
 `pipeline/audit_walks.py` measures the result (bumps, cross slope, steps, kerb heights; `--compare old.bin`).

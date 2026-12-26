@@ -9,6 +9,7 @@ square whose lower left corner is the terrain's south-west node.
 """
 import hashlib
 import json
+import math
 import pickle
 
 import numpy as np
@@ -36,6 +37,7 @@ KIND = {"road": ROAD, "parking": PARKING, "water": WATER, "sports": FIELD, "turf
 CAMPUS_AREAS = {"engineering_quad", "forbes_corridor", "gates_purnell", "gesling_stadium", "greek_quad", "hamburg_smith",
                 "margaret_morrison_st", "morewood", "mudge_courtyard", "soccer_field", "tennis_courts", "tepper_quad",
                 "the_cut", "the_mall", "west_tcs_field"}
+LANDING = 8.0
 RACE_CLEAR = 2.2        # nodes within the course's half width + this keep their heights (m)
 
 
@@ -83,9 +85,16 @@ class GroundModel:
                 foot.append(poly([p["outer"], *p.get("holes", [])]))
         self.buildings = foot
         self.decks = []
+        self.landings = []      # the ground a deck comes down on: LANDING m past each end that meets the ground
         for b in load("bridges.json", data)["bridges"]:
             ln = LineString([q[:2] for q in b["path"]])
             self.decks.append(ln.buffer(b["width"] / 2 + 0.5, cap_style="flat"))
+            pts = list(ln.coords)
+            for end, (e, q) in zip(b.get("ends", []), ((pts[0], pts[1]), (pts[-1], pts[-2]))):
+                if end["kind"] == "ground":
+                    k = LANDING / math.dist(e, q)
+                    out = (e[0] + (e[0] - q[0]) * k, e[1] + (e[1] - q[1]) * k)
+                    self.landings.append(LineString([e, out]).buffer(b["width"] / 2 + 1.5, cap_style="flat"))
         rail = load("railway.json", data)
         self.rails = []
         for t in rail.get("tracks", []):
