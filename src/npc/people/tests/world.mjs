@@ -115,7 +115,7 @@ export function realCampus() {
     lane: () => 'red',
     walk: (e, t) => { const J = nav.junctions.find((q) => q.id === nav.edges[e].junction); if (!J || !J.walk.length) return true; const n = J.walk.length, c = ((t % (n * 30)) + n * 30) % (n * 30), p = Math.floor(c / 30); return J.walk[p].includes(e) && c - p * 30 < 10; },
   };
-  return { nav, signals, ground: () => 0, obstacles: { buildings: j('buildings.json').buildings, trees: j('trees.json').trees, objects: land.objects, lines: land.lines }, center: [150, -200], name: 'real' };
+  return { nav, signals, ground: () => 0, obstacles: { buildings: j('buildings.json').buildings, trees: j('trees.json').trees, objects: land.objects, lines: land.lines, parked: j('parked_cars.json') }, center: [150, -200], name: 'real' };
 }
 
 export function buildMask(src, nav) { const m = new ObstacleMask(); for (const _ of m.build(src, nav)); return m; }

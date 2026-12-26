@@ -51,6 +51,8 @@ export const MODE = { route: 0, local: 1, turn: 2, settle: 3, act: 4, rise: 5, d
 const AFTER = { seat: 0, stand: 1, gone: 2, route: 3, side: 4 } as const;
 const ROLE = { student: 0, staff: 1, jogger: 2, dog: 3, visitor: 4 } as const;
 
+/** nobody comes closer to anybody than this, centre to centre (seats and doors apart) */
+export const APART = 0.4;
 const R = 56; // route codes per agent
 const CELL = 50;
 const HASH = 2048;
@@ -115,6 +117,8 @@ export class PeopleSim {
   private sx: Float32Array; private sy: Float32Array; private fx: Float32Array; private fy: Float32Array; private faceH: Float32Array; private seatA: Uint8Array; private seatZ: Float32Array;
   private ax: Float32Array; private ay: Float32Array; private phase: Float32Array;
   private doT: Float32Array; private evT: Float32Array; private wait: Float32Array; readonly stuck: Float32Array; private ghost: Float32Array;
+  /** seconds somebody has stood in the way */
+  private touch: Float32Array;
   private gateT: Float32Array;
   readonly lead: Int32Array; readonly slot: Uint8Array; private gsize: Uint8Array; readonly friend: Int32Array;
   private ccx: Int16Array; private ccy: Int16Array;
@@ -151,6 +155,7 @@ export class PeopleSim {
   private bodies: readonly Body[] = [];
   private carBuf: Body[] = [];
   // ---- avoidance result
+  private readonly hood = new Int32Array(32); private nNear = 0; private mvx = 0; private mvy = 0;
   private shift = 0; private cap_ = 99; private sqx = 0; private sqy = 0;
   // ---- seat pose result
   private qx = 0; private qy = 0; private qh = 0; private qa = 0; private qz = 0;
@@ -159,7 +164,7 @@ export class PeopleSim {
   private ball = { n: 0, a: new Int32Array(MAXBALL), b: new Int32Array(MAXBALL), phase: new Uint8Array(MAXBALL), t: new Float32Array(MAXBALL) };
 
   // counters for stats() and the tests
-  readonly count = { spawned: 0, removed: 0, routes: 0, dodges: 0, meets: 0, waves: 0, boarded: 0, alighted: 0, unreachable: 0, recycled: 0 };
+  readonly count = { spawned: 0, removed: 0, routes: 0, dodges: 0, meets: 0, waves: 0, boarded: 0, alighted: 0, unreachable: 0, recycled: 0, held: 0, turned: 0 };
 
   constructor(o: SimOptions) {
     this.o = o;
@@ -177,7 +182,7 @@ export class PeopleSim {
     this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
     this.ax = f(); this.ay = f(); this.phase = f();
-    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.gateT = f();
+    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.touch = f(); this.gateT = f();
     this.lead = i(); this.slot = b(); this.gsize = b(); this.friend = i();
     this.ccx = this.col(new Int16Array(C), 1); this.ccy = this.col(new Int16Array(C), 1);
     this.next = new Int16Array(C);
@@ -309,10 +314,7 @@ export class PeopleSim {
       else {
         if (turn[i] !== 0) h[i] = wrap(h[i] + turn[i] * dt);
         const v = spd[i] * dt;
-        if (v > 0) {
-        px[i] += Math.sin(h[i]) * v; py[i] += Math.cos(h[i]) * v;
-        gy[i] += vy[i] * dt;
-        }
+        if (v > 0) { this.walkOn(i, Math.sin(h[i]) * v, Math.cos(h[i]) * v, v, dt); gy[i] += vy[i] * dt; }
       }
       const dx = px[i] - camX, dy = py[i] - camY, dz = gy[i] - camAlt, d2 = dx * dx + dy * dy + dz * dz;
       const every = d2 < NEAR * NEAR ? 1 : d2 < MID * MID ? 3 : 12;
@@ -320,7 +322,7 @@ export class PeopleSim {
         const el = Math.min(0.5, this.now - last[i]);
         last[i] = this.now;
         this.think(i, el, every);
-        if (this.after[i] === 255) { this.remove(i); i--; continue; }
+        if (this.after[i] === 255) { this.remove(i); i--; this.rehash(); continue; }
       }
     }
     this.catchBalls(dt);
@@ -509,14 +511,14 @@ export class PeopleSim {
     const home = clamp(lo + w * (0.5 + 0.5 * this.pref[i]), lo + spread, hi - spread) + clamp(slotLat, -w / 2, w / 2);
     // others
     let goalLat = home;
-    if (every < 12) {
+    {
       this.avoid(i, dt, Math.min(v, cap), hi - lat, lat - lo);
       if (this.cap_ < cap) cap = this.cap_;
       if (this.shift !== 0) { goalLat = lat + this.shift; this.hold[i] = 0.5; } else if ((this.hold[i] -= dt) > 0) goalLat = latT[i];
     }
     goalLat = clamp(goalLat, lo, hi);
     const rate = (this.hold[i] > 0 ? 1.5 : 0.4) * dt;
-    if (every === 12) latT[i] = goalLat; else latT[i] = clamp(latT[i] + clamp(goalLat - latT[i], -rate, rate), lo, hi);
+    latT[i] = clamp(latT[i] + clamp(goalLat - latT[i], -rate, rate), lo, hi);
     g.at(cc, cs);
     let tx = g.x + g.ty * latT[i], ty = g.y - g.tx * latT[i];
     const over = cs - g.len[cc >> 1];
@@ -528,7 +530,7 @@ export class PeopleSim {
       if (!end) { g.at(route[b + rPos[i] + 1], 0); const err = wrap(Math.atan2(g.tx, g.ty) - this.h[i]); if (Math.abs(err) > 0.2) this.rotate(i, err, dt, 1.8); else this.turn[i] = 0; }
     } else this.steer(i, tx, ty, Math.min(v, cap), dt);
     if (hi - lo > 0.45 && !tight) this.wall(i, every, tx, ty); // else: a gap the data knows better
-    this.press(i, dt, every);
+    this.press(i, dt);
     // clip
     if (spd[i] > 0.3) { if (this.since[i] > 0.25 || spd[i] > 0.9) this.walkAct(i); if (!waiting) this.wait[i] = 0; }
     else if (spd[i] < 0.06 && this.since[i] > 0.35) {
@@ -541,6 +543,7 @@ export class PeopleSim {
       if (this.stuck[i] > 2 && this.ghost[i] <= 0) this.ghost[i] = 3;
     } else if (spd[i] > 0.4) this.stuck[i] = Math.max(0, this.stuck[i] - dt);
     if (this.ghost[i] > 0) this.ghost[i] -= dt;
+    if (this.touch[i] > 3 + 3 * hash01(this.look[i] ^ 0x88)) this.turnBack(i);
   }
 
   /** at the end of a route with no plan yet */
@@ -592,6 +595,74 @@ export class PeopleSim {
       if (eta - pad < we + slack && eta + pad > we - slack * 0.8) return false;
     }
     return true;
+  }
+
+  // ------------------------------------------------------------------------------------------------ keeping apart
+
+  /**
+   * The part of a move that brings nobody closer than APART to anybody (who is closer already may only get away) -> mvx, mvy.
+   * People move one after the other, so this holds for every pair at any speed and distance from the camera; the planning in
+   * `avoid` is there so that it rarely has to act. False: somebody was in the way.
+   */
+  private limit(i: number, dx: number, dy: number): boolean {
+    const { px, py, gy, head, next, hood } = this, X = px[i], Y = py[i], r = APART + 0.12 + Math.abs(dx) + Math.abs(dy);
+    const x0 = Math.floor((X - r) / 4), x1 = Math.floor((X + r) / 4), y0 = Math.floor((Y - r) / 4), y1 = Math.floor((Y + r) / 4);
+    let n = 0, free = true;
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++)
+      for (let j = head[(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663)) & (HASH - 1)]; j >= 0; j = next[j]) {
+        if (j === i || j >= this.n) continue;
+        const ox = px[j] - X, oy = py[j] - Y;
+        if (Math.abs(ox) < r && Math.abs(oy) < r && Math.abs(gy[j] - gy[i]) < 1.6 && n < hood.length) hood[n++] = j;
+      }
+    this.nNear = n;
+    for (let pass = 0; pass < 2 && n; pass++) for (let k = 0; k < n; k++) {
+      const ox = px[hood[k]] - X, oy = py[hood[k]] - Y, ex = ox - dx, ey = oy - dy, d0 = Math.hypot(ox, oy), d1 = Math.hypot(ex, ey);
+      if (d1 >= APART || d1 >= d0) continue;
+      free = false;
+      const nx = d0 > 1e-4 ? ox / d0 : 1, ny = d0 > 1e-4 ? oy / d0 : 0, over = dx * nx + dy * ny - Math.max(0, d0 - APART);
+      if (over > 0) { dx -= nx * over; dy -= ny * over; }
+    }
+    if (!free) for (let k = 0; k < n; k++) {
+      const ox = px[hood[k]] - X, oy = py[hood[k]] - Y, d1 = Math.hypot(ox - dx, oy - dy);
+      if (d1 < APART - 0.004 && d1 < Math.hypot(ox, oy) - 1e-5) { dx = dy = 0; break; }
+    }
+    this.mvx = dx; this.mvy = dy;
+    return free;
+  }
+
+  /** a step along the heading; somebody in the way: along them, a little to the side, else not at all */
+  private walkOn(i: number, dx: number, dy: number, v: number, dt: number) {
+    const X = this.px[i], Y = this.py[i];
+    if (this.limit(i, dx, dy)) { this.px[i] = X + dx; this.py[i] = Y + dy; if (this.touch[i] > 0) this.touch[i] = Math.max(0, this.touch[i] - dt); return; }
+    // the one in front: go round on the side where they are not, on the right when they are dead ahead
+    let side = 1, best = 9;
+    const hx = dx / v, hy = dy / v;
+    for (let k = 0; k < this.nNear; k++) {
+      const j = this.hood[k], ox = this.px[j] - X, oy = this.py[j] - Y, d = Math.hypot(ox, oy);
+      if (d < best && ox * hx + oy * hy > 0) { best = d; side = ox * hy - oy * hx > 0.06 ? -1 : 1; }
+    }
+    const q = side * Math.min(0.55 * dt, v);
+    let mx = this.mvx, my = this.mvy;
+    this.limit(i, mx + hy * q, my - hx * q);
+    if (Math.hypot(this.mvx, this.mvy) > 1e-5 && (!this.blocked(X + this.mvx, Y + this.mvy) || this.blocked(X, Y))) { mx = this.mvx; my = this.mvy; }
+    else { this.limit(i, mx, my); mx = this.mvx; my = this.mvy; if (this.blocked(X + mx, Y + my) && !this.blocked(X, Y)) mx = my = 0; }
+    this.px[i] = X + mx; this.py[i] = Y + my;
+    const gone = Math.max(0, mx * hx + my * hy) / dt;
+    if (gone < 0.5 * this.spd[i]) this.touch[i] += dt;
+    this.spd[i] = Math.max(Math.min(this.spd[i], gone + 0.12), this.spd[i] - 5 * dt);
+    this.count.held++;
+  }
+
+  /** two who cannot pass each other in a gap: one goes back the way they came */
+  private turnBack(i: number) {
+    const b = i * R, g = this.graph, code = this.route[b + this.rPos[i]];
+    this.touch[i] = 0;
+    if (this.rPos[i] >= this.rLen[i] || g.kind[code >> 1] === KIND.crosswalk) return;
+    if (this.lead[i] === this.uid[i]) this.disband(i);
+    this.lead[i] = 0; this.gsize[i] = 1; this.slot[i] = 0;
+    this.freeGoal(i);
+    this.route[b] = code ^ 1; this.rPos[i] = 0; this.rLen[i] = 1; this.s[i] = g.len[code >> 1] - this.s[i]; this.dest[i] = g.end(code ^ 1);
+    this.latT[i] = -this.latT[i]; this.flags[i] = (this.flags[i] & ~(GATE | CUT)) | NEEDS; this.measure(i); this.count.turned++;
   }
 
   // ------------------------------------------------------------------------------------------------ avoidance
@@ -681,12 +752,13 @@ export class PeopleSim {
   }
 
   /** eases overlapping bodies apart (never into a wall) */
-  private press(i: number, dt: number, every: number) {
-    if (every === 12) return;
+  private press(i: number, dt: number) {
     const m = Math.hypot(this.sqx, this.sqy);
     if (m < 0.01) return;
     const k = Math.min(1, (0.7 * dt) / m, 6 * dt), x = this.px[i] + this.sqx * k, y = this.py[i] + this.sqy * k;
-    if (!this.blocked(x, y) || this.blocked(this.px[i], this.py[i])) { this.px[i] = x; this.py[i] = y; }
+    if (this.blocked(x, y) && !this.blocked(this.px[i], this.py[i])) return;
+    this.limit(i, this.sqx * k, this.sqy * k);
+    this.px[i] += this.mvx; this.py[i] += this.mvy;
   }
 
   /** stops the coming step at a wall and turns along it */
@@ -856,7 +928,7 @@ export class PeopleSim {
       return;
     }
     let ax = tx, ay = ty, cap = 99;
-    if (every < 12) {
+    {
       this.avoid(i, dt, v, 1.2, 1.2);
       const inDoor = gone && last;
       if (this.shift !== 0 && d > 0.7 && !inDoor) { const hx = dx / d, hy = dy / d, q = Math.min(d, 1.6); ax = this.px[i] + hx * q + hy * this.shift; ay = this.py[i] + hy * q - hx * this.shift; }
@@ -865,7 +937,7 @@ export class PeopleSim {
     }
     this.steer(i, ax, ay, Math.min(v, cap), dt);
     if (!(gone && last) && !(this.after[i] === AFTER.seat && last) && this.after[i] !== AFTER.route) this.wall(i, every, tx, ty);
-    this.press(i, dt, every);
+    this.press(i, dt);
     if (this.spd[i] > 0.25) { if (this.since[i] > 0.25 || this.spd[i] > 0.9) this.walkAct(i); } else if (this.spd[i] < 0.05 && this.since[i] > 0.35) this.standAct(i);
     this.stuck[i] += dt * (this.spd[i] < 0.2 ? 1 : 0.04);
     if (this.stuck[i] > 3 && this.ghost[i] <= 0) this.ghost[i] = 2.5;
@@ -1196,6 +1268,10 @@ export class PeopleSim {
   private getUp(i: number) {
     const p = this.spot[i];
     if (p < 0) { this.mode[i] = MODE.route; return; }
+    if (this.sitting(i)) { // not while somebody stands right in front
+      const x = this.fx[i], y = this.fy[i];
+      for (let j = 0; j < this.n; j++) if (j !== i && Math.abs(this.px[j] - x) < 0.5 && Math.abs(this.py[j] - y) < 0.5 && Math.hypot(this.px[j] - x, this.py[j] - y) < 0.5 && !this.sitting(j)) { this.doT[i] = -1000; return; }
+    }
     this.homeward(i, p);
     this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.phase[i] = 0;
     this.freeSpot(i); this.friend[i] = 0;
