@@ -5,7 +5,7 @@ import {
   CM_NOISE_CELLS,
   CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER, gatedLampLights,
 } from './shaderchunks';
-import { CM_BOUNCE, CM_BOUNCE_PARS } from './bounceChunk';
+import { CM_BOUNCE, CM_BOUNCE_PARS, CM_BOUNCE_VERT, CM_BOUNCE_VERT_PARS } from './bounceChunk';
 import { defaultQuality, isQuality, QUALITY } from './quality';
 
 /**
@@ -337,6 +337,7 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
   }
 
   mat.defines = { ...(mat.defines ?? {}), CM_KIND: CM_KIND_IDS[kind], CM_DETAIL: shadingDetail };
+  if (kind === 'foliage' || kind === 'trunk' || kind === 'emissive') mat.defines.CM_BOUNCE_VERTEX = ''; // (bounceChunk.ts)
   if (kind === 'hard') {
     mat.defines.CM_LAMP_A = lampDefine(LAMP_GLOW_COLOURS[0]);
     mat.defines.CM_LAMP_B = lampDefine(LAMP_GLOW_COLOURS[1]);
@@ -350,8 +351,8 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
     if (prevSrc) prev.call(mat, shader, renderer);
     Object.assign(shader.uniforms, envUniforms, renderUniforms, cmCinema.uniforms(mat), mat.userData.uniforms ?? {});
     let vs = shader.vertexShader;
-    vs = inject(vs, '#include <common>', CM_VERT_PARS);
-    vs = inject(vs, '#include <project_vertex>', CM_PROJECT_VERTEX, 'replace');
+    vs = inject(vs, '#include <common>', CM_VERT_PARS + CM_BOUNCE_VERT_PARS);
+    vs = inject(vs, '#include <project_vertex>', CM_PROJECT_VERTEX + CM_BOUNCE_VERT, 'replace');
     shader.vertexShader = vs;
 
     let fs = shader.fragmentShader;

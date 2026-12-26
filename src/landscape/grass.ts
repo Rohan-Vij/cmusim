@@ -199,6 +199,7 @@ export class GrassRing {
     };
     mat.customProgramCacheKey = () => 'cmusim-grass-ring-patches';
     // 'ground' kind: wet / snow response like the lawn under it, and no instance-less foliage sway
+    mat.defines = { ...(mat.defines ?? {}), CM_BOUNCE_VERTEX: '' }; // (render/bounceChunk.ts)
     const material = finalizeMaterial(mat, 'ground');
     const { index, ...attrs } = tuftAttributes();
     for (let k = 0; k < 16; k++) {

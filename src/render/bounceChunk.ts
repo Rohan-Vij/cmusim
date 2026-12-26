@@ -10,10 +10,53 @@ import { DEPTH, LIFT } from './bounceLight';
  */
 const f = (v: number) => v.toFixed(4);
 
+/** the grid lookup at (world) p, height h over the base map: what the sky leaves and what comes back */
+const FETCH = (v: string, b: string, uv: string, h: string) => `
+    float bL = min( ${LAYER_GLSL.replace(/\bh\b/g, h)}, ${f(LAYERS - 1)} );
+    ${v} = textureLod( uBncVis, vec3( ${uv}, ( bL + 1.5 ) * ${f(1 / (LAYERS + 1))} ), 0.0 );
+    ${b} = textureLod( uBncLit, vec3( ${uv}, ( bL + 0.5 ) * ${f(1 / LAYERS)} ), 0.0 );`;
+const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.5 / (LAYERS + 1))} ), 0.0 ).r * uBncK.w`;
+const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
+const SAMPLERS = `
+  uniform highp sampler3D uBncVis;
+  uniform highp sampler3D uBncLit;`;
+
+/**
+ * CM_BOUNCE_VERTEX (grass, crowns, trunks, people): small triangles, many of them on top of each other on screen, so the
+ * grid is read per vertex and only the arithmetic is left to the pixel. They stand free of walls: no step along the normal.
+ */
+export const CM_BOUNCE_VERT_PARS = /* glsl */ `
+#if CM_DETAIL >= 1 && defined( CM_BOUNCE_VERTEX )
+  ${SAMPLERS}
+  uniform vec4 uBncBox, uBncK;
+  varying vec4 vBncV, vBncB;
+  varying float vBncOn;
+#endif
+`;
+export const CM_BOUNCE_VERT = /* glsl */ `
+#if CM_DETAIL >= 1 && defined( CM_BOUNCE_VERTEX )
+  vBncV = vBncB = vec4( 0.0 );
+  vBncOn = 0.0;
+  if ( uBncK.x > 0.0 ) {
+    vec2 bUv = ( vCmW.xz - uBncBox.xy ) * uBncBox.zw;
+  #if CM_KIND == 0
+    float bH = 1.0; // a blade on the ground
+  #else
+    float bH = vCmW.y - ( ${BASE('bUv')} );
+  #endif
+    vBncOn = uBncK.x * ${FADE('bH')};
+    ${FETCH('vBncV', 'vBncB', 'bUv', 'bH')}
+  }
+#endif
+`;
+
 export const CM_BOUNCE_PARS = /* glsl */ `
 #if CM_DETAIL >= 1
-  uniform highp sampler3D uBncVis;
-  uniform highp sampler3D uBncLit;
+  #ifdef CM_BOUNCE_VERTEX
+  varying vec4 vBncV, vBncB;
+  varying float vBncOn;
+  #else${SAMPLERS}
+  #endif
   uniform vec4 uBncBox;   // west / north edge (x, z), 1 / width, 1 / depth
   uniform vec4 uBncK;     // strength (0 = off), how much paler the colours are, base map: lowest height, range
   uniform vec3 uBncGround, uBncSky, uBncSun;
@@ -23,19 +66,26 @@ export const CM_BOUNCE_PARS = /* glsl */ `
 export const CM_BOUNCE = /* glsl */ `
 #if CM_DETAIL >= 1 && defined( RE_IndirectDiffuse ) && defined( USE_ENVMAP )
 if ( uBncK.x > 0.0 ) {
+#ifdef CM_BOUNCE_VERTEX
+  float bOn = vBncOn;
+#else
   // look up in front of the surface, never at the probes behind the wall
   vec3 bP = vCmW + cmN * ${f(REACH)};
   vec2 bUv = ( bP.xz - uBncBox.xy ) * uBncBox.zw;
 #if CM_KIND == 0
-  float h = cmN.y * ${f(REACH)}; // the ground is the base map, near enough
+  float bH = cmN.y * ${f(REACH)}; // the ground is the base map, near enough
 #else
-  float h = bP.y - uBncK.z - textureLod( uBncVis, vec3( bUv, ${f(0.5 / (LAYERS + 1))} ), 0.0 ).r * uBncK.w;
+  float bH = bP.y - ( ${BASE('bUv')} );
 #endif
-  float bOn = uBncK.x * ( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, h ) );
+  float bOn = uBncK.x * ${FADE('bH')};
+#endif
   if ( bOn > 0.0 ) {
-    float bL = min( ${LAYER_GLSL}, ${f(LAYERS - 1)} );
-    vec4 bV = textureLod( uBncVis, vec3( bUv, ( bL + 1.5 ) * ${f(1 / (LAYERS + 1))} ), 0.0 );
-    vec4 bB = textureLod( uBncLit, vec3( bUv, ( bL + 0.5 ) * ${f(1 / LAYERS)} ), 0.0 );
+  #ifdef CM_BOUNCE_VERTEX
+    vec4 bV = vBncV, bB = vBncB;
+  #else
+    vec4 bV, bB;
+    ${FETCH('bV', 'bB', 'bUv', 'bH')}
+  #endif
     float bUp = cmN.y * cmN.y, bTop = cmN.y > 0.0 ? bUp : 0.0;
     float bOpen = bTop + 0.5 * ( 1.0 - bUp );
     float bVis = clamp( bTop * bV.x + ( 1.0 - bUp ) * bV.y + dot( bV.zw - ${f(128 / 255)}, cmN.xz ), 0.0, 1.0 );

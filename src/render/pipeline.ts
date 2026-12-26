@@ -10,7 +10,7 @@ import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js
 import type { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { env } from '../env';
-import { CompileGate } from './compileGate';
+import { CompileGate, type Recorded } from './compileGate';
 import { fitDevice, sceneColour, type Device } from './deviceFit';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
@@ -18,7 +18,7 @@ import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
 import { LeanChain } from './leanChain';
 import type { BounceLighting } from './bounce';
-import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
+import { finalizedMaterials, finalizeMaterial, renderUniforms } from './materials';
 import { useSceneColour } from './postPasses';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
@@ -87,6 +87,8 @@ const EMPTY_LAYER = 30;
 const WARM_LAYER = 29;
 /** ms the loader waits for the programs the start view doesn't need; the late ones then begin with a plain stand-in */
 const TAIL_MS = 1500;
+/** ms a frame gives to building the next preset's shaders (a quality switch); one program can take longer */
+const PRESET_SLICE_MS = 8;
 
 /**
  * Attribution switches (window.cmusim.pipeline.toggle(name, on?)). They survive quality changes.
@@ -212,6 +214,8 @@ export class RenderPipeline {
   bounce: BounceLighting | null = null;
   private chain!: PostChain;
   private readonly chains = new Map<string, PostChain>();
+  /** terrain height at a position of the scene (main sets it); without one the camera counts as near the ground */
+  groundAt: ((x: number, z: number) => number) | null = null;
   /** per-setting overrides on top of the preset (see override()) */
   private overrides: Partial<QualitySettings> = {};
   readonly switches: Record<PipelineSwitch, boolean> = {
@@ -409,7 +413,7 @@ export class RenderPipeline {
     if (cinema) await this.loadCinema();
     const next = { ...this.preset(q, cinema), ...this.overrides };
     // (the ground's noise in slices meanwhile: else its first use builds it, some 100 ms in the first frame after the swap)
-    await Promise.all([this.precompilePreset(next), next.shading >= 2 ? prepareGroundNoise() : null]);
+    await Promise.all([this.precompilePreset(next, () => token !== this.qToken), next.shading >= 2 ? prepareGroundNoise() : null]);
     await moment?.(); // Auto swaps while the player stands still
     if (token !== this.qToken) {
       // another choice came in between: the chain compiled for this one must not keep its targets (4x MSAA on ultra)
@@ -810,7 +814,13 @@ export class RenderPipeline {
       bloom.strength = 0.35 + 0.1 * env.night + 0.4 * flash;
       bloom.threshold = THREE.MathUtils.lerp(6, 0.9, Math.pow(env.night, 0.5));
     }
-    const g = (this.chain.lean ?? classic(this.chain)!).grade.uniforms;
+    const lean = this.chain.lean;
+    if (lean) {
+      const h = this.settings.aoHeight, p = this.camera.position;
+      lean.aoAmount = h && this.groundAt ? 1 - THREE.MathUtils.smoothstep(p.y - this.groundAt(p.x, p.z), h[0], h[1]) : 1;
+      lean.bloomIdle = !!this.settings.bloomNight && env.night < 0.01 && flash <= 0;
+    }
+    const g = (lean ?? classic(this.chain)!).grade.uniforms;
     const gloom = Math.max(env.cloudCover * 0.6, env.wetness * 0.5, env.precipIntensity * 0.7);
     g.uContrast.value = 0.14 - 0.05 * gloom;
     g.uSaturation.value = 1.07 - 0.17 * gloom - 0.2 * env.night;
@@ -901,13 +911,8 @@ export class RenderPipeline {
 
   /** Is this a drawable whose material and geometry layout haven't been started yet? (marks it) */
   private wants(o: THREE.Object3D, mark = true): boolean {
-    const m = o as THREE.InstancedMesh & THREE.SkinnedMesh;
-    if (!(m.isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) || !m.material) return false;
-    if (m.isMesh) this.adoptStray(m);
-    if (!(o.layers.mask & this.camera.layers.mask)) return false; // never drawn (collision only)
-    // (a geometry without normals is shaded flat: another program)
-    const g = m.geometry, key = `${m.isInstancedMesh ? (m.instanceColor ? 'ic' : 'i') : ''}${m.isSkinnedMesh ? 's' : ''}${(o as THREE.BatchedMesh).isBatchedMesh ? 'b' : ''}` +
-      `${g?.attributes.color?.itemSize === 4 ? 'a' : ''}${g?.attributes.tangent ? 't' : ''}${g?.attributes.normal ? 'n' : ''}${Object.keys(g?.morphAttributes ?? {}).join('')}`;
+    const m = o as THREE.Mesh, key = this.layoutKey(o);
+    if (key === null) return false;
     let fresh = false;
     for (const mat of [m.material].flat()) {
       const k = `${mat.id}|${mat.version}|${key}`;
@@ -916,6 +921,18 @@ export class RenderPipeline {
       if (mark) this.compiled.add(k);
     }
     return fresh;
+  }
+
+  /** What a drawable's geometry adds to its material's program (null: nothing the camera ever draws). */
+  private layoutKey(o: THREE.Object3D): string | null {
+    const m = o as THREE.InstancedMesh & THREE.SkinnedMesh;
+    if (!(m.isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) || !m.material) return null;
+    if (m.isMesh) this.adoptStray(m);
+    if (!(o.layers.mask & this.camera.layers.mask)) return null; // never drawn (collision only)
+    // (a geometry without normals is shaded flat: another program)
+    const g = m.geometry;
+    return `${m.isInstancedMesh ? (m.instanceColor ? 'ic' : 'i') : ''}${m.isSkinnedMesh ? 's' : ''}${(o as THREE.BatchedMesh).isBatchedMesh ? 'b' : ''}` +
+      `${g?.attributes.color?.itemSize === 4 ? 'a' : ''}${g?.attributes.tangent ? 't' : ''}${g?.attributes.normal ? 'n' : ''}${Object.keys(g?.morphAttributes ?? {}).join('')}`;
   }
 
   /** compile into the target the scene pass draws to (HDR: no tone mapping, linear output) */
@@ -959,13 +976,20 @@ export class RenderPipeline {
     const { passes } = this.gate.record(() => this.render());
     this.cull.dry = false;
     sm.needsUpdate = pending;
+    r.setRenderTarget(prev);
+    this.compilePasses(passes);
+    this.gate.track();
+    return passes.map((p) => p.material);
+  }
+
+  /** Start the programs of recorded full-screen draws, without drawing. */
+  private compilePasses(passes: Recorded['passes']) {
+    const r = this.renderer, prev = r.getRenderTarget();
     for (const p of passes) {
       r.setRenderTarget(p.target);
       r.compile(new THREE.Mesh((p.object as THREE.Mesh).geometry, p.material), p.camera); // (a pass swaps its quad's material)
     }
     r.setRenderTarget(prev);
-    this.gate.track();
-    return passes.map((p) => p.material);
   }
 
   /**
@@ -1143,14 +1167,8 @@ export class RenderPipeline {
     const depth: THREE.Object3D[] = [];
     object.traverse((o) => {
       this.wants(o);
-      // a caster's own depth material: otherwise its first shadow waits for the compiler. As WebGLShadowMap sets it up
-      const m = o as THREE.Mesh, d = m.customDepthMaterial as THREE.MeshDepthMaterial | undefined, mat = m.material as THREE.MeshStandardMaterial;
-      if (!m.isMesh || !m.castShadow || !d || Array.isArray(mat)) return;
-      d.side = mat.shadowSide ?? (mat.side === THREE.FrontSide ? THREE.BackSide : mat.side === THREE.BackSide ? THREE.FrontSide : THREE.DoubleSide);
-      d.alphaMap = mat.alphaMap;
-      d.alphaTest = mat.alphaToCoverage ? 0.5 : mat.alphaTest;
-      d.map = mat.map;
-      depth.push(Object.create(m, { material: { value: d } }) as THREE.Object3D);
+      const twin = this.depthTwin(o as THREE.Mesh);
+      if (twin) depth.push(twin);
     });
     try {
       // compile() walks the target scene for its lights only, and none of them is in a static root
@@ -1164,6 +1182,17 @@ export class RenderPipeline {
       this.gate.ignoreNew(); // the caller waits before it shows the object
       r.setRenderTarget(prev);
     }
+  }
+
+  /** `m` with its own depth material, set up as WebGLShadowMap does it: without a compile ahead its first shadow waits. */
+  private depthTwin(m: THREE.Mesh): THREE.Mesh | null {
+    const d = m.customDepthMaterial as THREE.MeshDepthMaterial | undefined, mat = m.material as THREE.MeshStandardMaterial;
+    if (!m.isMesh || !m.castShadow || !d || Array.isArray(mat)) return null;
+    d.side = mat.shadowSide ?? (mat.side === THREE.FrontSide ? THREE.BackSide : mat.side === THREE.BackSide ? THREE.FrontSide : THREE.DoubleSide);
+    d.alphaMap = mat.alphaMap;
+    d.alphaTest = mat.alphaToCoverage ? 0.5 : mat.alphaTest;
+    d.map = mat.map;
+    return Object.create(m, { material: { value: d } }) as THREE.Mesh;
   }
 
   /**
@@ -1234,11 +1263,11 @@ export class RenderPipeline {
   }
 
   /**
-   * Compile `next` (light count, environment size, shading tier, post chain) while the current preset keeps
-   * rendering; the scene is back in its current state before control returns to the frame loop. Every material keeps
-   * both programs, so the swap (announce() sets the next CM_DETAIL) finds the next one compiled instead of stalling.
+   * Compile what preset `next` needs while the current one keeps drawing, without a long frame: the post passes first,
+   * then the scene's materials a few per frame, then the wait for the driver. Nothing of the next preset may be drawn before
+   * its program is ready: that first draw would wait for everything queued before it (10 s for the first switch to ultra).
    */
-  private async precompilePreset(next: QualitySettings) {
+  private async precompilePreset(next: QualitySettings, stale: () => boolean = () => false) {
     await extrasReady;
     const r = this.renderer;
     const before = new Set(r.info.programs ?? []);
@@ -1251,47 +1280,96 @@ export class RenderPipeline {
     } else if (chain !== this.chain && (chain.w !== w || chain.h !== h)) {
       this.sizeChain(chain, w, h);
     }
-    // scene programs with the next light count and environment size
-    const lampCount = this.lampLights.length;
-    const envTex = this.scene.environment;
-    const shading = getShadingDetail();
-    const prev = r.getRenderTarget();
-    try {
-      this.setLampLightCount(this.switches.lamps ? next.lampLights : 0);
-      this.scene.environment = this.sky.prepare(next.envSize);
-      setShadingDetail(next.shading);
-      r.setRenderTarget(chain.sceneRT);
-      r.compile(this.scene, this.camera);
-    } finally {
-      this.gate.ignoreNew(); // this function waits for them; the current preset keeps drawing
-      r.setRenderTarget(prev);
-      this.setLampLightCount(lampCount);
-      this.scene.environment = envTex;
-      setShadingDetail(shading);
-    }
-    // post programs: run the next chain once off screen, without its scene pass
-    const off = chain !== this.chain && this.switches.post ? classic(chain) : null;
-    if (chain !== this.chain && this.switches.post) chain.lean?.warm(r, this.camera);
-    if (off) {
-      const comp = off.composer;
-      off.scenePass.enabled = false;
-      comp.renderToScreen = false;
-      comp.readBuffer = chain.sceneRT;
-      comp.writeBuffer = off.sceneRT === off.rt1 ? off.rt2 : off.rt1;
-      try {
-        comp.render();
-      } finally {
-        off.scenePass.enabled = true;
-        comp.renderToScreen = true;
-        r.setRenderTarget(prev);
+    const post = chain !== this.chain && this.switches.post;
+    if (post) this.compilePasses(this.gate.record(() => this.warmChain(chain)).passes);
+    this.gate.ignoreNew(); // this function waits for them; the current preset keeps drawing
+
+    // the scene as the next preset lights it: its sky and lamp count, through a stand-in for the scene
+    const lights: THREE.Object3D[] = [], lamps = this.switches.lamps ? next.lampLights : 0, own = new Set<THREE.Object3D>(this.lampLights);
+    this.scene.traverseVisible((o) => { if ((o as THREE.Light).isLight && !own.has(o)) lights.push(o); });
+    for (let i = 0; i < lamps; i++) lights.push(new THREE.PointLight(LAMP_COLOUR, 0, LAMP_RANGE, 2));
+    const traverseVisible = { value: (f: (o: THREE.Object3D) => void) => lights.forEach(f) };
+    const as = Object.create(this.scene, { environment: { value: this.sky.prepare(next.envSize) }, traverseVisible }) as THREE.Scene;
+    const shadow = Object.create(new THREE.Scene(), { traverseVisible }) as THREE.Scene; // (the shadow pass draws without fog or sky)
+    const done = new Set<string>();
+    // (again after the wait: what streamed in meanwhile)
+    for (let pass = 0; pass < 2; pass++) {
+      const list: { o: THREE.Object3D; mat: THREE.Material; scene: THREE.Scene }[] = [];
+      const add = (o: THREE.Object3D, mat: THREE.Material, layout: string, scene: THREE.Scene) => {
+        const k = `${mat.uuid}|${layout}`;
+        if (done.has(k)) return;
+        done.add(k);
+        list.push({ o: Object.create(o, { material: { value: mat } }) as THREE.Object3D, mat, scene });
+      };
+      this.scene.traverse((o) => {
+        const layout = this.layoutKey(o);
+        if (layout === null) return;
+        const mesh = o as THREE.Mesh;
+        for (const mat of [mesh.material].flat()) add(o, mat, layout, as);
+        const depth = this.depthTwin(mesh);
+        if (depth) add(mesh, depth.material as THREE.Material, layout, shadow);
+      });
+      for (let i = 0; i < list.length;) {
+        const until = performance.now() + PRESET_SLICE_MS, prev = r.getRenderTarget();
+        r.setRenderTarget(chain.sceneRT);
+        try {
+          do this.compileAs(list[i].o, list[i].mat, next.shading, list[i].scene); while (++i < list.length && performance.now() < until);
+        } finally {
+          r.setRenderTarget(prev);
+          this.gate.ignoreNew();
+        }
+        await tick();
+        if (stale()) return;
       }
+      await this.waitPrograms(before, stale);
+      if (stale()) return;
     }
-    await this.waitPrograms(before);
+    // every program is ready: run the passes once off screen (their targets and uniforms)
+    if (post) this.warmChain(chain);
   }
 
-  /** Resolve once every program created since `before` has finished compiling (parallel compile). */
-  private async waitPrograms(before: Set<unknown>) {
-    const fresh = (this.renderer.info.programs ?? []).filter((p) => !before.has(p)) as unknown as { isReady(): boolean }[];
-    for (let i = 0; i < 600 && fresh.some((p) => !p.isReady()); i++) await tick();
+  /** Start `mat`'s program for shading tier `tier` and the lights of `as`; the next frame finds its present one again. */
+  private compileAs(o: THREE.Object3D, mat: THREE.Material, tier: number, as: THREE.Scene) {
+    const was = mat.defines?.CM_DETAIL as number | undefined;
+    if (was !== undefined) mat.defines!.CM_DETAIL = tier;
+    mat.needsUpdate = true;
+    const one = { traverse: (f: (o: THREE.Object3D) => void) => f(o), traverseVisible: () => { /* no lights in it */ } } as unknown as THREE.Object3D;
+    try { this.renderer.compile(one, this.camera, as); } finally {
+      if (was !== undefined) mat.defines!.CM_DETAIL = was;
+      mat.needsUpdate = true; // else a material that reads no lights keeps the new program, and the next frame waits for it
+    }
+  }
+
+  /** Run the passes of an idle chain once off screen, without its scene pass. */
+  private warmChain(chain: PostChain) {
+    const r = this.renderer, off = classic(chain);
+    if (!off) { chain.lean!.warm(r, this.camera); return; }
+    const comp = off.composer, prev = r.getRenderTarget();
+    off.scenePass.enabled = false;
+    comp.renderToScreen = false;
+    comp.readBuffer = chain.sceneRT;
+    comp.writeBuffer = off.sceneRT === off.rt1 ? off.rt2 : off.rt1;
+    try {
+      comp.render();
+    } finally {
+      off.scenePass.enabled = true;
+      comp.renderToScreen = true;
+      r.setRenderTarget(prev);
+    }
+  }
+
+  /** Resolve once every program created since `before` can draw: compiled (in parallel), and its uniforms read, a few a frame. */
+  private async waitPrograms(before: Set<unknown>, stale: () => boolean = () => false) {
+    const fresh = new Set((this.renderer.info.programs ?? []).filter((p) => !before.has(p)) as unknown as { isReady(): boolean; getUniforms(): unknown; program?: WebGLProgram }[]);
+    for (const end = performance.now() + 60e3; fresh.size && performance.now() < end && !stale();) {
+      let reads = 3;
+      for (const p of fresh) {
+        if (p.program && !p.isReady()) continue;
+        if (p.program) { p.getUniforms(); reads--; }
+        fresh.delete(p);
+        if (!reads) break;
+      }
+      if (fresh.size) await tick();
+    }
   }
 }
