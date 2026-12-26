@@ -30,6 +30,16 @@ const CEILING = 600;
 const BIAS = 0.125;
 const BIAS_TEXEL = 0.24;
 /**
+ * The receiver's samples lie on a disc several texels wide. On a tile with coarse texels (the far one, and both from the
+ * air) level ground and flat roofs rise past the plain bias within that disc and shade themselves in a pattern of dots.
+ * From these texel sizes on (m) the bias grows to what a level surface needs across the disc, at the sun's height.
+ */
+const BIAS_DISC = [0.15, 0.3];
+/** the outermost sample of the disc, in shadow radii (src/render/shadowReceiver.ts) */
+const DISC = 0.95;
+/** a low sun would ask for ever more: at most the bias of this cotangent */
+const DISC_COT = 1.5;
+/**
  * Reach of the two cascades by height over the ground, as factors of the preset's. From up there nothing is left within
  * the near cascade's street-level reach, so it takes the ground below and the far one the rest of the campus. The height
  * steps are in near reaches: up at CLIMB[k], down again at DESCEND[k].
@@ -507,7 +517,9 @@ export class ShadowCascades {
     // one Frustum object per cascade for the static casters, three's own: a caster may keep a set per cascade by it (C2)
     const frustum = this.sh._frustums[i].copy(t.frustum.setFromProjectionMatrix(_inv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)));
     // world to atlas: column `slot` of SLOTS, and this cascade's own depth bias on top of the shared one
-    t.matrix.set(0.5 / SLOTS, 0, 0, (t.slot + 0.5) / SLOTS, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5 - (BIAS + BIAS_TEXEL * texel) / far - this.sh.bias, 0, 0, 0, 1)
+    const cot = Math.min(DISC_COT, Math.hypot(sun.x, sun.z) / Math.max(1e-3, sun.y));
+    const disc = THREE.MathUtils.smoothstep(texel, BIAS_DISC[0], BIAS_DISC[1]) * DISC * this.sh.radius * cot;
+    t.matrix.set(0.5 / SLOTS, 0, 0, (t.slot + 0.5) / SLOTS, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5 - (BIAS + (BIAS_TEXEL + disc) * texel) / far - this.sh.bias, 0, 0, 0, 1)
       .multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
 
     const list = this.list;

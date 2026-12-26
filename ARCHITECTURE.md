@@ -395,7 +395,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   'hard' material with instanceColor, so no program of their own; the wings are rigid instances flapped on the CPU
   (matrices only, no allocation per frame). `userData.dynamic`, never cast.
 - `src/landscape/objects.ts`: about 75 low-poly site-object types (monuments, lights, street furniture, play and garden
-  structures), instanced per type. Lamps carry `userData.lampHeads`.
+  structures), instanced per type. Lamps carry `userData.lampHeads` and `lampKind`.
 - `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),
   its own chunk, requested when `objects.ts` loads. `objects.ts` instances the brackets (and the post a banner brings
   where the data has no lamp) through `bannerKit`; the fabric is one instanced draw per 64 m cell for all designs (a
@@ -471,6 +471,8 @@ Rendering
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
 - `src/render/deviceFit.ts`: what a preset becomes on a lesser device: shadow tiles that fit `MAX_TEXTURE_SIZE`, half-float
   or 8-bit scene targets (and no AO or MSAA) without `EXT_color_buffer_float`.
+- `src/render/framePacer.ts`: `FramePacer`, at most three frames wait for the GPU: `src/main.ts` leaves a screen refresh
+  out while they do. Without it a slow GPU let the page queue up to a second or two of frames, then stand still.
 - `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
@@ -482,6 +484,10 @@ Rendering
   The grass tufts (`src/landscape/grass.ts`) read the same textures, per vertex: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
   `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
+- `src/render/lampField.ts`: the light of every lamp by type (`LAMP_KINDS`), stopped by buildings and baked once into a two-layer
+  texture; `src/render/lampChunk.ts`: the shader that reads it, and the lenses that switch on with their lamp.
+- `src/render/lightHours.ts`: which rooms are lit at which hour, by building use; sports lights' hours.
+- `src/render/doorLights.ts` (+ `doorLights.json`, written by `scripts/door-lights.mjs`): a light at every entrance.
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
   tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.
@@ -493,7 +499,8 @@ Rendering
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
   SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. On medium AO fades out with the
-  height over the terrain (`aoHeight`, `pipeline.groundAt`) and bloom only runs at night (`bloomNight`). `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  height over the terrain (`aoHeight`, `pipeline.groundAt`) and bloom only runs at night (`bloomNight`). From the air by day
+  SMAA's last pass also takes out far specks (`speck`): ledges and mullions thinner than a pixel, which show as dots. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
   `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
