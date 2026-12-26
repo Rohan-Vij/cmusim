@@ -8,8 +8,9 @@ Outputs
                             stairs corrected by data/campus_paths.json): pipeline/campus_paths.py.
   public/data/streets.json  automatic street dressing derived from OSM highways:
      "roads":      [{"id", "name", "cls", "width", "path"}]   carriageway centrelines (after overrides)
-     "markings":   [{"path", "style", "colour", "width", "dash"?}]  lane/centre/bike/stop-bar lines
-                   style: solid | dashed | double | double_dashed;  colour: white | yellow
+     "markings":   [{"path", "style", "colour", "width", "dash"?, "arrow"?}]  lane/centre/bike lines, stop bars and
+                   lane-use arrows (pipeline/road_paint.py)
+                   style: solid | dashed | double | arrow;  colour: white | yellow
      "crosswalks": [{"a": [x,y], "b": [x,y], "width", "style"}]   a->b = the pedestrian path across the road;
                    style: zebra (continental bars) | lines (two transverse lines) | ladder (both). Kerb to kerb: a
                    crossing OSM splits on the centreline is joined into one, an end OSM stops short of our kerb is
@@ -32,7 +33,8 @@ Carriageway widths come from OSM width/lanes/cycleway/parking tags. Area specs
   "streets": {
     "roads": [{"name"?: "Forbes Avenue", "near": [x,y], "radius"?: 60, "width"?: m, "shift"?: [dx,dy],
                "lanes_forward"?: n, "lanes_backward"?: n, "bike_lanes"?: "none|both|north|south|east|west",
-               "parking"?: "none|both|north|...", "centre"?: "double|dashed|none", "markings"?: bool}],
+               "parking"?: "none|both|north|...", "centre"?: "double|dashed|none", "markings"?: bool,
+               "bikeway"?: {"side": "north|south|east|west", "width": m, "buffer": m}}],   # two-way, along that kerb
     "suppress": [{"polygon": [[x,y],...], "what"?: ["markings","crosswalks","curbs","fixtures"]}],
     "split": [{"name"?: "Fifth Avenue", "at": [x,y]}]
   }
@@ -53,6 +55,7 @@ from shapely.ops import substring, unary_union
 
 import campus_paths
 import rasters
+import road_paint
 import sidewalks
 from config import OUT, ROOT, aoi_rect
 from osm import OsmData, parse_length, polygons_of
@@ -271,6 +274,9 @@ def apply_road_overrides(way_id, name, line, prof, overrides):
                 elif v in ("north", "south", "east", "west"):
                     pr[0 if compass_side(line, v) == "left" else 1] = True
                 prof[pk] = pr
+        if "bikeway" in o:
+            b = o["bikeway"]
+            prof["bikeway"] = (0 if compass_side(line, b["side"]) == "left" else 1, float(b["width"]), float(b["buffer"]))
         if "centre" in o:
             prof["centre"] = o["centre"]
         if "markings" in o:
@@ -431,7 +437,6 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
             return "ladder"
         return "zebra"
 
-    cw_polys = []
     carriage_b = carriage.buffer(0.3)
     shapely.prepare(carriage_b)
     major_carriage = unary_union([r["poly"] for r in major])
@@ -485,96 +490,9 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
         crosswalks.append({"line": piece, "width": 3.0 if signal else 2.6, "style": style, "signal": signal})
     for c in crosswalks:
         c["poly"] = c["line"].buffer(c["width"] / 2, cap_style="flat")
-        cw_polys.append(c["poly"])
-    cw_union = unary_union(cw_polys) if cw_polys else Polygon()
 
-    # lane markings
-    markings = []
-    cut = unary_union([junction_union, cw_union.buffer(1.0)])
-    for r in major:
-        pf = r["prof"]
-        if not pf["marked"]:
-            continue
-        W = pf["width"]
-        u = -W / 2  # lateral position from centre, + = right of way direction
-        lines = []   # (u, style, colour, width, dash)
-        if pf["park"][0]:
-            u += PARK_W
-            lines.append((u, "solid", "white", 0.1, None))
-        if pf["bike"][0]:
-            u += BIKE_W
-            lines.append((u, "solid", "white", 0.15, None))
-        right_edge = W / 2 - (PARK_W if pf["park"][1] else 0) - (BIKE_W if pf["bike"][1] else 0)
-        n_lanes = pf["lf"] + pf["lb"]
-        lw = (right_edge - u) / max(n_lanes, 1)
-        for k in range(1, n_lanes):
-            uk = u + k * lw
-            if k == pf["lb"] and pf["lb"] > 0 and pf["lf"] > 0:
-                if pf["centre"] != "none":
-                    lines.append((uk, "double" if pf["centre"] == "double" else "dashed", "yellow", 0.12, None))
-            else:
-                lines.append((uk, "dashed", "white", 0.12, [3.0, 9.0]))
-        if pf["bike"][1]:
-            lines.append((right_edge, "solid", "white", 0.15, None))
-        if pf["park"][1]:
-            lines.append((W / 2 - PARK_W, "solid", "white", 0.1, None))
-        for uk, style, colour, width, dash in lines:
-            g = r["line"] if abs(uk) < 1e-3 else r["line"].offset_curve(-uk, join_style="round")
-            for piece in _lines(g.difference(cut).intersection(clip)):
-                if piece.length < 2.0:
-                    continue
-                m = {"path": _round_path(piece.simplify(0.05)), "style": style, "colour": colour, "width": width}
-                if dash:
-                    m["dash"] = dash
-                markings.append(m)
-        r["lane_w"], r["lane_u0"] = lw, u
-
-    # stop bars at signalised crosswalks and stop signs
-    def stop_bar(r, s, side, back):
-        """bar across the approach half (`side`: +1 forward approach, -1 backward) `back` m before position s."""
-        pf = r["prof"]
-        L = r["line"].length
-        s2 = s - back if side > 0 else s + back
-        if not 0 < s2 < L:
-            return
-        p, q = r["line"].interpolate(max(s2 - 0.3, 0)), r["line"].interpolate(min(s2 + 0.3, L))
-        dx, dy = q.x - p.x, q.y - p.y
-        d = math.hypot(dx, dy) or 1
-        c = r["line"].interpolate(s2)
-        rx, ry = dy / d, -dx / d  # right normal
-        W = pf["width"] / 2 - 0.3
-        if pf["oneway"]:
-            u0, u1 = -W, W
-        else:
-            u0, u1 = (0.25, W) if side > 0 else (-W, -0.25)
-        markings.append({"path": [[round(c.x + rx * u0, 2), round(c.y + ry * u0, 2)], [round(c.x + rx * u1, 2), round(c.y + ry * u1, 2)]],
-                         "style": "solid", "colour": "white", "width": 0.45})
-
-    for c in crosswalks:
-        mid = c["line"].interpolate(0.5, normalized=True)
-        cands = [r for r in major if r["poly"].intersects(c["line"])]
-        if not cands:
-            continue
-        r = max(cands, key=lambda r: r["poly"].intersection(c["line"]).length)
-        c["road"] = r
-        near_signal = any(mid.distance(sn) < 25 for sn in signal_nodes)
-        if not (c["signal"] or near_signal) or r["hw"] == "service":
-            continue
-        s = r["line"].project(mid)
-        stop_bar(r, s, +1, c["width"] / 2 + 1.5)
-        if not r["prof"]["oneway"]:
-            stop_bar(r, s, -1, c["width"] / 2 + 1.5)
-    for n in osm.nodes.values():
-        if n.get("tags", {}).get("highway") != "stop" or osm.xy(n["id"]) is None:
-            continue
-        pt = Point(osm.xy(n["id"]))
-        r = next((r for r in major if n["id"] in r["nodes"]), None)
-        if r is None:
-            continue
-        s = r["line"].project(pt)
-        d = n["tags"].get("direction")
-        side = -1 if d == "backward" else (+1 if d == "forward" else (+1 if s > r["line"].length / 2 else -1))
-        stop_bar(r, s, side, 0.0)
+    # lane lines, stop bars, lane-use arrows (pipeline/road_paint.py)
+    markings = road_paint.build(osm, major, crosswalks, signal_nodes, clip, LANDSCAPE_DIR)
 
     # curbs: the edge of the major carriageway, closed with CORNER_R so junctions get rounded corner
     # returns. One continuous kerb per edge run: crosswalks and driveway mouths (minor drivable ways

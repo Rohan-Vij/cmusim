@@ -864,6 +864,13 @@ def validate(spec, buildings, rep, roads=None):
         for key in ("bike_lanes", "parking"):
             if key in r and r[key] not in ("none", "both", "north", "south", "east", "west"):
                 rep.err(f"{ctx}: {key} must be none|both|north|south|east|west")
+        if "bikeway" in r:
+            b = r["bikeway"]
+            if not isinstance(b, dict) or b.get("side") not in ("north", "south", "east", "west"):
+                rep.err(f"{ctx}: bikeway needs side north|south|east|west, width and buffer (m)")
+            else:
+                _num(b, "width", 2, 5, rep, ctx)
+                _num(b, "buffer", 0.3, 2, rep, ctx)
         if "centre" in r and r["centre"] not in ("double", "dashed", "none"):
             rep.err(f"{ctx}: centre must be double|dashed|none")
     for k, s in enumerate(st.get("split", [])):
