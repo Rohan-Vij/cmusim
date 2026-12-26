@@ -84,6 +84,7 @@ export function watch(id, minutes = 20, player = 'none', { seed = 3, day = 20815
         saw.honks = sim.counts.honks - honks;
       }
       // people: where they pass the bus's side, and whether anybody stands inside anybody
+      if (process.env.TRACE) for (let i = 0; i < st.count; i++) if (ps.flags[i] & BOARD && Math.round(t / dt) % 6 === 0) for (const c of here) { const q = local(c, st.x[i], -st.z[i]); if (Math.abs(q.back) < 14) console.log(`${t.toFixed(1)} #${st.uid[i]} mode ${ps.mode[i]} wp ${ps.wi[i]}/${ps.wn[i]} back ${q.back.toFixed(2)} out ${(q.right - HW).toFixed(2)} v ${st.speed[i].toFixed(2)} doors ${c.doors.toFixed(1)}`); }
       const near = [];
       for (let i = 0; i < st.count; i++) if (Math.hypot(st.x[i] - at[0], -st.z[i] - at[1]) < 25) near.push(i);
       const now = new Set();

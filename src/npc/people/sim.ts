@@ -1125,7 +1125,7 @@ export class PeopleSim {
     let v = Math.min(this.pace(i), this.role[i] === ROLE.jogger ? 2.4 : 1.7);
     const stopAt = last && this.after[i] !== AFTER.route && !gone;
     if (stopAt) v = Math.min(v, 0.28 + Math.sqrt(1.6 * d));
-    if (d < (stopAt ? 0.14 : 0.5) || (stopAt && d < 0.3 && this.stuck[i] > 3)) {
+    if (d < (stopAt ? 0.14 : this.flags[i] & BOARD ? 0.22 : 0.5) || (stopAt && d < 0.3 && this.stuck[i] > 3)) {
       if (!last) { this.wi[i]++; return; }
       this.arrive(i);
       return;
@@ -1262,13 +1262,14 @@ export class PeopleSim {
     const d = hypot(this.qx - this.px[i], this.qy - this.py[i]), there = this.now + d / 1.25 + (this.sitting(i) ? 1.3 : 0);
     if (d > 14 || there < b.free![0]) return; // somebody else is at the door by then: a moment later
     b.free![0] = there + 1.5;
+    const seated = this.sitting(i);
+    if (seated) { this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.phase[i] = 0; }
+    this.leaveSpot(i, false); // (it writes a way home: ours comes after)
     const w = i * 8;
+    this.doorway(b, 0, 0.9);
     this.wx[w] = this.qx; this.wx[w + 1] = this.qy;
     this.doorway(b, 0, -0.7);
     this.wx[w + 2] = this.qx; this.wx[w + 3] = this.qy;
-    const seated = this.sitting(i);
-    if (seated) { this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.phase[i] = 0; }
-    this.leaveSpot(i, false);
     this.wn[i] = 2; this.wi[i] = 0; this.after[i] = AFTER.gone; this.stuck[i] = 0;
     if (seated) { this.mode[i] = MODE.rise; this.standAct(i); } else { this.mode[i] = MODE.local; this.seatZ[i] = 0; }
     this.flags[i] |= BOARD; this.count.boarded++;
