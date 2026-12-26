@@ -288,14 +288,17 @@ vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall, floa
 #if CM_DETAIL >= 1
   c = mix( c, vec3( 0.72 * dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.45 * old * wall * smoothstep( 0.35, 0.65, n1 ) );
 #endif
-  float n2 = cmWN( vec2( q.x * 0.8, 7.7 ), k.x * 0.8 );
-  float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
-  c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall * used * ( 1.0 + 0.25 * old ) );
-#if CM_DETAIL >= 1
-  float s = smoothstep( 0.5, 0.85, cmWN( vec2( q.x * 2.3, q.y * 0.06 + q.x * 0.05 + 1.9 ), k.x * 2.3 ) ); // the slant keeps the texture's period from repeating the streaks
-  s = mix( s, 0.24, smoothstep( 0.05, 0.2, k.x * 2.3 ) ); // sub-pixel streaks fade to their mean
-#else
+  if ( hG < 1.0 ) { // (no grime above: most of a wall saves the tap)
+    float n2 = cmWN( vec2( q.x * 0.8, 7.7 ), k.x * 0.8 );
+    float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
+    c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall * used * ( 1.0 + 0.25 * old ) );
+  }
   float s = 0.24;
+#if CM_DETAIL >= 1
+  if ( hT >= 0.0 && k.x < 0.087 ) { // sub-pixel streaks have faded to their mean; from the air that saves the tap
+    float n3 = cmWN( vec2( q.x * 2.3, q.y * 0.06 + q.x * 0.05 + 1.9 ), k.x * 2.3 ); // the slant keeps the texture's period from repeating the streaks
+    s = mix( smoothstep( 0.5, 0.85, n3 ), 0.24, smoothstep( 0.05, 0.2, k.x * 2.3 ) );
+  }
 #endif
   float top = max( hT, 0.0 );
   c *= 1.0 - wall * step( 0.0, hT ) * ( 0.17 * used * ( 1.0 + 0.4 * old + 0.35 * poured ) * s * exp( - top / mix( 3.0, 8.0, poured ) ) + 0.1 * ( 0.4 + 0.6 * used ) * ( 1.0 - smoothstep( 0.0, 0.7, top ) ) );
