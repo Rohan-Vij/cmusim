@@ -37,18 +37,20 @@ The crowd never runs, jumps or swings like a player, so its clothes are fitted f
 somebody dresses: where one layer lies over another at rest, the lower one takes the skin weights of the point above it and moves
 with it (fading out over 6 cm past a hem), and is drawn in by 5 to 30 mm. Pack, scarf, hijab and hood hold the top, the top holds the
 trousers, hats and hoods press the hair. `node --test src/avatar/tests/wear.test.mjs` measures what comes through in every clip
-(`CLOTHES=all` for every top with every bottom). A broad build, a coat and a tote also hold the arms away from the body.
+(`CLOTHES=all` for every top with every bottom). A broad build, a coat and a tote also hold the arms away from the body, a tote more so in a run.
+With a blazer, coat, puffer, raincoat or lab coat the hijab goes inside the collar (`hijab_in`, `tuckIn()`): its drape is narrower than they are.
 
 Older crowd files had the neck part of the hijab and the raised hood inside out. Loading turns only triangles that face inward
 (`turnOut()`), so a `wardrobe.bin` from before or after that fix looks the same.
 
 First person draws neither the head nor anything worn on it, only the neck, closed so that the collar is not hollow (`neckOf()`), never scales the body over 1, and in flight leans it about the
-camera's height (`aroundEye()`), whatever the figure's own; `src/avatar/tests/firstPerson.test.mjs` checks both bodies.
+camera's height (`aroundEye()`), whatever the figure's own. On foot the body hangs from the eye (`hangFromEye()`): crouched, or as a
+hard landing dips the camera, the shoulders stay under it; `src/avatar/tests/firstPerson.test.mjs` checks both bodies.
 
 ## Limits
 - Height 1.56 to 1.88 m, a scale of the model only. Capsule, eye height and camera do not change; the stride is matched to the
   ground speed. In first person the model is never larger than 1.78 m.
-- In first person everything from the neck up is left out of the draw, and in a crouch the whole detailed body is.
+- In first person everything above the neck is left out of the draw.
 
 ## Random
 The RANDOM button makes a person with the crowd's own `person()` in a random season and reads the look back into a costume
@@ -58,5 +60,6 @@ The RANDOM button makes a person with the crowd's own `person()` in a random sea
 1. format, server limit, tests; 2. `wardrobe.bin` and `src/avatar/wear.ts`; 3. poke-through test over every clip, fixes; 4. random;
 5. wardrobe panel; 6. checks in a browser, sizes, documentation.
 
-In a running world one person is dressed per frame (`fitLater()` in avatar.ts), so a full server's players do not all land in one;
+In a running world people are dressed one after the other in slices of about 4 ms a frame (`fitLater()` in avatar.ts), the first one's
+program compiles in the background, and the classic look shows until then;
 the fit of a set of clothes is kept (`WearLibrary.settled()`), so sliders only move points.
