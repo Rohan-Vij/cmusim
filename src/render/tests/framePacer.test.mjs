@@ -11,7 +11,6 @@ function screen(hz, ms, late, refreshes = 3000, hitch = 0) {
     fenceSync() { gl.live++; return { at: free + late }; },
     getSyncParameter: (s) => (now >= s.at ? 3 : 0),
     deleteSync() { gl.live--; },
-    flush() {},
     isContextLost: () => gl.lost,
   };
   const p = new FramePacer(gl), r = { drawn: 0, held: 0, worst: 0, idle: 0, gl, p };

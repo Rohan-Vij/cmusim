@@ -11,7 +11,7 @@
  * many as before. A plain limit on the number would not do: it makes the frames of a middling GPU uneven, and as the
  * browser reports a finished frame up to a few refreshes late, it would hold a fast machine below 120 or 144 Hz.
  */
-type SyncGL = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'flush' | 'isContextLost'
+type SyncGL = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'isContextLost'
   | 'SYNC_GPU_COMMANDS_COMPLETE' | 'SYNC_STATUS' | 'SIGNALED'>;
 
 /** GPU work (ms) that may wait before a refresh is left out */
@@ -57,7 +57,6 @@ export class FramePacer {
   submitted(now: number) {
     const sync = this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (!sync) return;
-    this.open.push({ sync, at: now });
-    this.gl.flush(); // or the fence itself could wait in the page's command buffer
+    this.open.push({ sync, at: now }); // (the browser sends it off at the end of the frame: no flush of our own)
   }
 }
