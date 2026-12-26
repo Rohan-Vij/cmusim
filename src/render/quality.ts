@@ -5,11 +5,11 @@ import { LS_CHOICE, LS_MEASURED, readMeasured, resolveStartQuality, SS_STEPPED, 
  * Quality presets (contract C1). Rough GPU cost at 1080p, scene pass + shadows + post:
  *
  *            integrated (Ryzen 4750U Vega 7)   mid desktop (GTX 1660 / RX 6600)
- *   low      target ≥ 30 fps                   ~ 3-4 ms   1.0x res, FXAA, 1024² cascades (120 m), major
+ *   low      46-60 fps                         ~ 3-4 ms   1.0x res, FXAA, 1024² cascades (120 m), major
  *                                                         casters, throttled atlas, no AO / bloom / lamps
- *   medium   ~ 20-30 fps                       ~ 5-7 ms   1.0x res, SMAA, 2048² cascades (300 m),
+ *   medium   31-41 fps                         ~ 5-7 ms   1.0x res, SMAA, 2048² cascades (300 m),
  *                                                         half-res GTAO (8 samples), bloom, 4 lamp lights
- *   high     ~ 15-25 fps                       ~ 7-9 ms   1.0x res, SMAA, 2048² cascades (420 m),
+ *   high     31-36 fps                         ~ 7-9 ms   1.0x res, SMAA, 2048² cascades (420 m),
  *                                                         half-res GTAO (8 samples), bloom, 8 lamp lights
  *   ultra    (opt-in, discrete GPUs)           ~ 9-12 ms  ≤1.5x res, 4x MSAA, 2048² cascades (420 m),
  *                                                         full-res GTAO (16 samples), bloom, 8 lamp lights
@@ -20,7 +20,7 @@ import { LS_CHOICE, LS_MEASURED, readMeasured, resolveStartQuality, SS_STEPPED, 
  * Which preset a session starts at (startQuality, the rules in src/render/qualityAuto.ts): ?quality= wins, then the
  * choice saved by the Graphics picker (the weather & time panel, T; the touch menu's GRAPHICS), then Auto: the preset
  * measured on this device with this build, else the detected one (detectQuality: phones / tablets low;
- * src/render/gpuTier.ts: integrated or mobile GPUs low, otherwise high), capped by any level Auto stepped down to
+ * src/render/gpuTier.ts: mobile and older integrated GPUs low, newer integrated ones medium, otherwise high), capped by any level Auto stepped down to
  * earlier in the session.
  * The picker switches live (src/render/qualityControl.ts → RenderPipeline.setQuality); in Auto a sustained frame rate
  * under ~24 fps steps down one preset, and a probe of the running scene in a quiet moment moves one preset up or down
@@ -57,7 +57,12 @@ export interface QualitySettings {
   shadowRadius: number;
   ao: 'off' | 'half' | 'full';
   aoSamples: number;
+  /** lean chain: AO fades out between these heights over the ground (m) and isn't drawn above; from up there its 2.5 m
+   *  reach is a few pixels (default: at any height) */
+  aoHeight?: readonly [number, number];
   bloom: boolean;
+  /** lean chain: no bloom by day, when only the sun's own glints pass its threshold */
+  bloomNight?: boolean;
   /** pooled point lights at the nearest street lamps (night) */
   lampLights: number;
   /** PMREM cube face size for the sky environment */

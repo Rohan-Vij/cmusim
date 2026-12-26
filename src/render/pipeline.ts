@@ -207,6 +207,8 @@ export class RenderPipeline {
   private readonly lamps: LampRegistry;
   private chain!: PostChain;
   private readonly chains = new Map<string, PostChain>();
+  /** terrain height at a position of the scene (main sets it); without one the camera counts as near the ground */
+  groundAt: ((x: number, z: number) => number) | null = null;
   /** per-setting overrides on top of the preset (see override()) */
   private overrides: Partial<QualitySettings> = {};
   readonly switches: Record<PipelineSwitch, boolean> = {
@@ -798,7 +800,13 @@ export class RenderPipeline {
       bloom.strength = 0.35 + 0.1 * env.night + 0.4 * flash;
       bloom.threshold = THREE.MathUtils.lerp(6, 0.9, Math.pow(env.night, 0.5));
     }
-    const g = (this.chain.lean ?? classic(this.chain)!).grade.uniforms;
+    const lean = this.chain.lean;
+    if (lean) {
+      const h = this.settings.aoHeight, p = this.camera.position;
+      lean.aoAmount = h && this.groundAt ? 1 - THREE.MathUtils.smoothstep(p.y - this.groundAt(p.x, p.z), h[0], h[1]) : 1;
+      lean.bloomIdle = !!this.settings.bloomNight && env.night < 0.01 && flash <= 0;
+    }
+    const g = (lean ?? classic(this.chain)!).grade.uniforms;
     const gloom = Math.max(env.cloudCover * 0.6, env.wetness * 0.5, env.precipIntensity * 0.7);
     g.uContrast.value = 0.14 - 0.05 * gloom;
     g.uSaturation.value = 1.07 - 0.17 * gloom - 0.2 * env.night;

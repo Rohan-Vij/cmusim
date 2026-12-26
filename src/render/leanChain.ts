@@ -80,6 +80,10 @@ export class LeanChain {
   readonly grade: { uniforms: Uniforms };
   /** pass switches (pipeline.toggle) */
   on = { gtao: true, bloom: true, output: true, grade: true, aa: true };
+  /** AO's share of its strength (0: its passes don't run) */
+  aoAmount = 1;
+  /** nothing in the scene can bloom now: its passes don't run */
+  bloomIdle = false;
   private readonly ldr = target('cm.ldr', {});
   private readonly quad = new Quad();
   private readonly compose: THREE.RawShaderMaterial;
@@ -140,8 +144,8 @@ export class LeanChain {
 
   private post(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) {
     const q = this.quad, u = this.compose.uniforms, on = this.on;
-    this.ao?.render(r, q, cam, this.w, this.h, on.gtao);
-    const bloom = on.bloom ? this.bloom : null;
+    this.ao?.render(r, q, cam, this.w, this.h, on.gtao ? this.aoAmount : 0);
+    const bloom = on.bloom && !this.bloomIdle ? this.bloom : null;
     bloom?.render(r, q, this.sceneRT.texture, 1, 1, this.w, this.h);
     (u.uOut.value as THREE.Vector2).set(this.w, this.h);
     u.uBloom.value = bloom?.strength ?? 0;
@@ -153,7 +157,8 @@ export class LeanChain {
 
   /** compile every pass (the last one as the canvas needs it) without touching the canvas */
   warm(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) {
-    const prev = r.getRenderTarget(), auto = r.autoClear, on = this.on, aa = this.aa;
+    const prev = r.getRenderTarget(), auto = r.autoClear, on = this.on, aa = this.aa, amount = this.aoAmount, idle = this.bloomIdle;
+    this.aoAmount = 1; this.bloomIdle = false;
     this.on = { gtao: true, bloom: true, output: true, grade: true, aa: true };
     r.autoClear = false;
     try {
@@ -173,6 +178,7 @@ export class LeanChain {
     } finally {
       if (aa) aa.renderToScreen = true;
       this.on = on;
+      this.aoAmount = amount; this.bloomIdle = idle;
       r.autoClear = auto;
       r.setRenderTarget(prev);
     }

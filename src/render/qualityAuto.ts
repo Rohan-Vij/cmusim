@@ -8,7 +8,7 @@ import type { Quality } from './quality';
  *   1. ?quality= in the URL (low | medium | high | ultra; cinema runs ultra's content)
  *   2. the choice saved by the picker (localStorage LS_CHOICE: 'auto' or a preset)
  *   3. Auto: the preset measured on this device with this build (localStorage LS_MEASURED), else the detected one
- *      (phones / tablets and integrated GPUs low, other GPUs high; src/render/gpuTier.ts), capped by the level Auto
+ *      (phones / tablets and older integrated GPUs low, newer integrated ones medium, others high; src/render/gpuTier.ts), capped by the level Auto
  *      stepped down to earlier this session (sessionStorage SS_STEPPED), so a reload doesn't start high again and stutter
  *
  * Measured Auto (AUTO, nextPreset): once the scene's shaders are all ready and the player is still or paused,
@@ -40,17 +40,18 @@ export const LS_MEASURED = 'cmusim:quality:measured';
 
 /** Every number of the measured Auto. Tune here. */
 export const AUTO = {
-  /** cost of a frame relative to low, at the same window size: CPU ms and GPU ms (scripts/gpu-bench.mjs per preset) */
+  /** cost of a frame relative to low, at the same window size: CPU ms and GPU ms, as the probe sees them (Ryzen 4750U at
+   *  1080p, people and traffic on, Forbes and above campus, 2026-12-26; ultra is an estimate, Auto never picks it) */
   cost: {
     low: { cpu: 1, gpu: 1 },
-    medium: { cpu: 1.15, gpu: 1.7 },
-    high: { cpu: 1.35, gpu: 3.4 },
-    ultra: { cpu: 1.45, gpu: 7 },
+    medium: { cpu: 1.25, gpu: 1.5 },
+    high: { cpu: 1.45, gpu: 1.6 },
+    ultra: { cpu: 1.6, gpu: 4 },
   } as Record<Quality, { cpu: number; gpu: number }>,
   /** a dearer preset is taken when it is predicted to run at this rate or better … */
-  upFps: 50,
+  upFps: 33,
   /** … and the running one is left for the next cheaper when it measures below this */
-  keepFps: 33,
+  keepFps: 27,
   /** ms per frame that neither the probe nor the game's own time shows (moving shadows, the browser) */
   extraMs: 2,
   /** the part of the CPU's submission during which the GPU isn't drawing yet: GPU ms = total - this x CPU */

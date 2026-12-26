@@ -1052,7 +1052,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   least `DEPTH_SIZE` of its distance is also drawn before everything else into depth only, slightly behind its surface, so
   walls hidden by nearer ones are not shaded. A material opts in with `userData.depthFirst` and must never `discard` or
   move vertices in its shader. No twin is drawn while the material still compiles (its depth alone would be a hole).
-- **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
+- **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Mobile and older integrated GPUs (UHD / HD Graphics) start at `low`,
+  the faster integrated ones (Radeon, Iris, plain Apple M) at `medium`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
   choice (`startQuality()` / `defaultQuality()`; the rules in `src/render/qualityAuto.ts`). In Auto a sustained frame
