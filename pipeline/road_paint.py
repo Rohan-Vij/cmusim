@@ -537,4 +537,19 @@ def build(osm, major, crosswalks, signals, clip, landscape_dir):
         r["lane_u0"], r["lane_w"] = r["edges"][0], r["edges"][1] - r["edges"][0]
         for k in ("lines", "edges", "geo", "st"):
             r.pop(k, None)
-    return lines + marks
+    return keep_streets(lines + marks, major, landscape_dir.parent / "kept_paint.json")
+
+
+def keep_streets(marks, major, path):
+    """data/kept_paint.json: streets whose paint is given there, in place of what is generated on them."""
+    if not path.exists():
+        return marks
+    out = []
+    kept = json.loads(path.read_text(encoding="utf-8"))["streets"]
+    tree = shapely.STRtree([r["poly"] for r in major])
+    for m in marks:
+        g = LineString(m["path"]).interpolate(0.5, normalized=True)
+        on = min((major[j] for j in tree.query(g, predicate="intersects")), key=lambda r: r["line"].distance(g), default=None)
+        if on is None or on["name"] not in kept:
+            out.append(m)
+    return out + [m for ms in kept.values() for m in ms]
