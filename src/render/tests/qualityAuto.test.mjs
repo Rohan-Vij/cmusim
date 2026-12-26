@@ -184,7 +184,7 @@ test('step-down: on low, slow frames never step', () => {
   assert.deepEqual(run(m, 0, 300, 5, 'low').events, []);
 });
 
-const HERE = { build: 'index-abc.js', gpu: 'GPU', pixels: 2e6 };
+const DAY = 864e5, HERE = { build: 'index-abc.js', gpu: 'GPU', pixels: 2e6, at: 100 * DAY };
 const RECORD = { ...HERE, preset: 'medium', ceiling: 'high' };
 
 test('measured: a stored result counts for the same build, GPU and window size only', () => {
@@ -197,6 +197,20 @@ test('measured: a stored result counts for the same build, GPU and window size o
   assert.equal(read({ preset: 'high', ceiling: 'medium' })?.preset, 'medium', 'never above its ceiling');
   for (const junk of [null, '', '{', 'null', '7', '"high"', '{}']) assert.equal(readMeasured(junk, HERE), null);
   assert.equal(read({ preset: 'cinema' }), null);
+});
+
+test('measured: a preset that failed stays off for retryDays, and what ran well stays the start', () => {
+  const read = (days) => readMeasured(JSON.stringify({ ...RECORD, preset: 'medium', ceiling: 'medium' }), { ...HERE, at: HERE.at + days * DAY });
+  assert.equal(read(AUTO.retryDays - 1).ceiling, 'medium');
+  assert.equal(read(AUTO.retryDays + 1).ceiling, 'ultra');
+  assert.equal(read(AUTO.retryDays + 1).preset, 'medium');
+});
+
+test('measured: the slower of CPU and GPU sets the pace, the game\'s own time included', () => {
+  const p = { preset: 'medium', cpuMs: 4, totalMs: 22 };
+  assert.equal(predictFps({ ...p, logicMs: 5 }, 'medium'), predictFps(p, 'medium'), 'GPU-bound: the game runs alongside');
+  assert.ok(predictFps({ ...p, logicMs: 40 }, 'medium') < 1000 / 44, 'CPU-bound: a cheaper preset hardly helps');
+  assert.ok(predictFps({ ...p, logicMs: 40 }, 'low') < 1000 / 43);
 });
 
 test('measured: replaces the detected preset, under the URL, the saved choice and the session step-down', () => {
