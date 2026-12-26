@@ -101,3 +101,23 @@ test('the clearance table belongs to this navigation', async () => {
   // written by scripts/npc-fit.mjs --write; counts that differ mean the table is ignored
   assert.deepEqual(c.count, [nav.lanes.length, nav.turns.length], 'run node scripts/npc-fit.mjs --write');
 });
+
+test('straight on through a crossing in mid-block nobody is thrown aside', async () => {
+  const { buildNetwork } = await import('../tracks.ts');
+  const p = [0, 0, 0, 0], worst = [];
+  for (const t of buildNetwork(nav).turns) {
+    if (t.kind !== 'straight' || t.len > 8 || t.from.outs.length > 1 || t.to.ins.length > 1) continue;
+    const P = [];
+    for (let s = -12; s <= t.len + 12; s += 0.5) {
+      const [tr, q] = s < 0 ? [t.from, t.from.len + s] : s > t.len ? [t.to, s - t.len] : [t, s];
+      if (q < 0 || q > tr.len) continue;
+      tr.at(q, p); P.push([p[0], p[1], tr.limit(q)]);
+    }
+    for (let i = 5; i < P.length - 5; i++) {
+      const ux = P[i][0] - P[i - 5][0], uy = P[i][1] - P[i - 5][1], wx = P[i + 5][0] - P[i][0], wy = P[i + 5][1] - P[i][1];
+      const a = (Math.abs(Math.atan2(ux * wy - uy * wx, ux * wx + uy * wy)) / 2.5) * P[i][2] ** 2;
+      if (a > 3) worst.push(`${t.id}: ${a.toFixed(1)} m/s2`);
+    }
+  }
+  assert.deepEqual(worst, []);
+});

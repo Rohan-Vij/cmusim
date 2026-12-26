@@ -319,11 +319,23 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   The distances come only from edges that really draw a boundary (the feature's class on exactly one side), and out
   to `G_CRISP` (1.1 m pixel footprint) flat slot colours with that exact edge replace the filtered colour map, so walk
   and lawn edges stay straight and sharp in the middle distance and from the air at every preset. Grass tufts next
-  to paving shrink to stay inside the lawn (`gEdgeM`). The material holds no `discard`: one
+  to paving stay inside the lawn (`gEdgeM`), and up close a lawn's edge is ragged: the soil gap opens and closes and the
+  grass creeps a few cm over the paving. The material holds no `discard`: one
   would turn off early depth rejection for all the ground hidden behind buildings.
 - `src/terrainHole.ts`: `cutHole()` splits a terrain tile's triangles along a box and leaves the inside out (the
   railway's tunnel opening, `Terrain.cut()`, before the first frame).
-- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
+- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and tufts per cell by preset). The vertex shader
+  places every tuft (a crown of six blades) by itself and sets its height, width, hue, dry blades, clover and flower heads,
+  and its wear along walks (`gLawnWear` on G of the canopy map: the share of walked paving around, `pavedMap()` in
+  `src/groundRaster.ts`; class flags `lawn` / `walk`). A blade pixel reads no noise (`CM_BLADE`). Outward, tufts drop out one
+  by one, the rest widen and take the lawn's plain colour, so the ring has no visible edge.
+- `src/landscape/lawn.ts`: what the lawn's ground and its tufts share, pure (tests: `src/landscape/tests/`): the grass tone and
+  wear GLSL, the tuft geometry, and the rasters of the two close-up tiles (mown turf from above, hedge leaves; mean light
+  fixed, so their mips keep the tone). `src/landscape/closeup.ts`: those tiles as textures, drawn in the ground worker, from
+  medium up; low never samples them.
+- `src/landscape/hedges.ts`: hedges, one clipped-box sweep each (`lines:hedge`: caster and collider; baked leaves on its face
+  from medium up, `LS_HEDGE` in foliage.ts, no sway), and `HedgeLeaves`: sprigs of real leaves on the faces within 12 m of
+  the camera, one instanced draw packed as the camera moves, with the plants' `LS_FAR` program. None at low.
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`). Beyond
   `PLANT_QUALITY.thin` beds thin smoothly by plant: some shrink away, the rest grow to keep the cover (`LS_FAR` in foliage.ts).
@@ -408,7 +420,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   wind: no `Math.random`. Weather: visible life and density follow the air's saturation deficit (`env.temperatureC`,
   humidity guessed from `env.weather`, `env.visibility` and the night), strong wind lays it over and dilutes it; lit by
   the scene's sun / moon, sky and ground colours and fogged like the rest. `?plume=0` leaves it out.
-- `src/landscape/lines.ts`: walls, hedges, fences (metal, picket, chain-link, split-rail, lattice screens through the
+- `src/landscape/lines.ts`: walls, fences (metal, picket, chain-link, split-rail, lattice screens through the
   chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
   `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
@@ -467,7 +479,7 @@ Rendering
 - `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
   ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
-  The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
+  The grass tufts (`src/landscape/grass.ts`) read the same textures, per vertex: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
   `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
@@ -889,7 +901,7 @@ NPCs (docs/NPC.md)
   runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
   bitmap of footprints, trunks, furniture and parked cars. `src/npc/people/floor.ts` (`Floors`): floors of the building models from the
   player's collision world, a few rays a frame, remembered by cell. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
-  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing), `identity.test.mjs` (walking up to people: clothes, height and things stay theirs); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing), `identity.test.mjs` (walking up to people: clothes, height and things stay theirs); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`. What looks wrong to a passer-by, counted: `node src/npc/tests/audit.mjs [place|all] [minutes] [hour] [seed] --list`.
 - `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` before the shader warm-up; `cmusim.npc`): loads
   `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (side by side,
   in the slices of `src/npc/slice.ts` while the loading screen is up; compiled with `pipeline.compileLate` after the first frames, before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
@@ -910,6 +922,10 @@ NPCs (docs/NPC.md)
   `src/npc/cars/clearance.ts`: which lanes and turns a car, truck or bus does not fit through, generated by `scripts/npc-fit.mjs` (drives every type
   over the network against the app's collision world; `--write` renews the table, `--check` tests it; run it after the network or the scene changes).
   `src/npc/cars/sim.ts`: `Traffic`, following, junction grants, stops, lane changes, arrivals (pure, Node runs it).
+  `src/npc/cars/buses.ts`: `BusService`, the scheduled buses: lets them in, says which turn, lane and stop is theirs (docs/BUSES.md).
+  `src/npc/cars/busPlan.ts`: a route on the lanes (`BusPlan`), wider lines round corners. `src/npc/cars/timetable.ts`: departures from the date, `BusClock`.
+  `src/npc/cars/busSigns.ts`: their destination signs, one draw. Data: `public/data/bus_routes.json` from `data/bus_routes.json` by
+  `pipeline/build_bus_routes.py` (stops: `pipeline/fetch_bus_routes.py`) and `scripts/bus-corners.mjs`. On the maps: `src/ui/busMap.ts`.
   `src/npc/cars/pose.ts`: body poses from the axles, footprints. `src/npc/cars/places.ts`: where every vehicle is, `near` circles and `boxes`.
   `src/npc/cars/view.ts`: `TrafficView`, instanced levels, lamps, springs, shadows, contact patches and light pools.
   `src/npc/cars/mask.ts`: boxes around rolling vehicles for the temporal resolve (`userData.maskProxy`), with last frame's matrices (`instanceMatrixWas`).

@@ -3,27 +3,36 @@ import { envUniforms } from '../env';
 import { GLSL_GROUND_DECL } from '../groundcover';
 import { GLSL_GROUND_NOISE, groundNoiseUniforms } from '../render/groundNoise';
 import { finalizeMaterial } from '../render/materials';
+import { CM_NOISE_CELLS } from '../render/shaderchunks';
 import type { Terrain } from '../terrain';
 import { skipNearVegetation } from './impostors';
 import { seasonUniforms } from './season';
+import { GLSL_GRASS_TONE, GLSL_LAWN, tuftArrays, TUFT_TRIS, TUFTS } from './lawn';
 import { GLSL_NOISE } from './util';
 
 /**
- * 3D grass tufts in a ring around the camera, generated entirely on the GPU: instanced draws of a
- * fixed grid (cells snapped to the world so tufts never swim), each tuft looks up the ground class
- * map (blade height per class: lawn, meadow, pitch, forest floor ...) and the terrain height texture
- * in the vertex shader; non-grass cells collapse to nothing. Height fades out with distance.
+ * 3D grass tufts in a ring around the camera, generated entirely on the GPU: instanced draws of a fixed grid (cells
+ * snapped to the world so tufts never swim). A cell holds up to three tufts (lawn.ts tuftArrays), and the vertex shader
+ * gives each its own place in the cell: it looks up the ground class map there (blade height per class: lawn, meadow,
+ * pitch, forest floor ...), the terrain height and slope, and the wear map. Tufts on other ground collapse to nothing.
  *
- * The ring is a 4 x 4 grid of patches (one draw each, own bounding sphere, frustum culled). The
- * middle 2 x 2 patches use 0.25 m cells, the outer ring 0.5 m cells (fewer, wider tufts where the
- * blades are already fading). Radius follows the quality preset (GRASS_QUALITY, 0 = off), and so
- * do the blades drawn per tuft (GRASS_BLADES: a draw range over the same tuft, no rebuild); the
+ * What a tuft looks like: clumps (the lawn's own noise) set how tall and thick it stands; a few are dry; in the lawn's
+ * clover patches some are clover, a three-lobed leaf or in summer a flower head; trodden ground (gLawnWear) thins and
+ * shortens them. Only lawns have clover and wear: pitches and other mown fields stay even, meadows stay meadows.
+ *
+ * No visible ring: away from the camera tufts drop out one by one while the rest widen (never under about a pixel), their
+ * own colours fade into the lawn's, and the ground shader carries the turf where they end.
+ *
+ * The ring is a 4 x 4 grid of patches (one draw each, own bounding sphere, frustum culled). The middle 2 x 2 patches use
+ * 0.25 m cells, the outer ring 0.5 m cells. Radius follows the quality preset (GRASS_QUALITY, 0 = off), and so do the
+ * tufts per cell (GRASS_TUFTS: a draw range over the same geometry, no rebuild); the
  * ring hides when the camera is more than 25 m above the ground, and below ultra while flying (the player's fly
  * mode, src/landscape/impostors.ts skipNearVegetation). low has no ring at all. update() is allocation-free.
  *
- * Colour: a blade must follow the lawn under it, patch by patch, so at the full tier it reads the ground's own baked
- * noise (render/groundNoise.ts, CM_GROUND_NOISE), as the terrain does; another noise would put light tufts on dark
- * patches and the blades would melt into the lawn.
+ * Colour: a blade must follow the lawn under it, patch by patch, so the vertex shader runs the ground's own tone
+ * (GLSL_LAWN, GLSL_GRASS_TONE) on the ground's own noise: the baked textures at the full tier (render/groundNoise.ts), the
+ * shared noise texture at medium. Another noise would put light tufts on dark patches. Per vertex, so a blade's pixel
+ * reads no noise at all (CM_BLADE in render/shaderchunks.ts).
  */
 const FINE = 0.25;
 const COARSE = 0.5;
@@ -36,43 +45,13 @@ const PER_DRAW = 1 << 24;
 /** ring radius (m) per quality preset, read as GRASS_QUALITY[q] ?? GRASS_QUALITY.high */
 export const GRASS_QUALITY: Record<string, number> = { low: 0, medium: 10, high: 16, ultra: 19 };
 const grassRadius = (q: string) => GRASS_QUALITY[q] ?? GRASS_QUALITY.high;
-/** blades drawn per tuft (of TUFT_BLADES) per quality preset, read as GRASS_BLADES[q] ?? GRASS_BLADES.high */
-export const GRASS_BLADES: Record<string, number> = { low: 4, medium: 4, high: 6, ultra: 6 };
-const TUFT_BLADES = 6;
+/** tufts drawn per cell (of TUFTS) per quality preset, read as GRASS_TUFTS[q] ?? GRASS_TUFTS.high */
+export const GRASS_TUFTS: Record<string, number> = { low: 2, medium: 2, high: 3, ultra: 3 };
 /**
  * What the half-size AO of medium and high (render/postPasses.ts HalfAO) misses on something a pixel or two wide, as a
  * factor on the blade's colour at its foot (30 % of it left at the tip). ultra's full AO sees the blades itself.
  */
 const GRASS_OCCLUSION: Record<string, number> = { medium: 0.8, high: 0.82 };
-/** indices per blade (three triangles over its five vertices) */
-const BLADE_VERTS = 9;
-
-function tuftAttributes() {
-  const pos: number[] = [], col: number[] = [], nrm: number[] = [], idx: number[] = [];
-  const n = TUFT_BLADES;
-  for (let k = 0; k < n; k++) {
-    const a = (k / n) * Math.PI * 2 + k * 0.7;
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const ox = Math.cos(a * 2.3) * 0.09, oz = Math.sin(a * 1.7) * 0.09;
-    const w = 0.011, lean = 0.03 + (k % 3) * 0.018, h = 0.75 + (k % 2) * 0.35;
-    const bx = ox - sa * w, bz = oz + ca * w, cx = ox + sa * w, cz = oz - ca * w;
-    const mx = ox + ca * lean * 0.4, mz = oz + sa * lean * 0.4;
-    const v = [[bx, 0, bz, 0], [cx, 0, cz, 0], [mx + sa * w * 0.6, h * 0.55, mz - ca * w * 0.6, 0.55], [mx - sa * w * 0.6, h * 0.55, mz + ca * w * 0.6, 0.55], [ox + ca * lean, h, oz + sa * lean, 1]];
-    for (const i of [0, 1, 2, 0, 2, 3, 3, 2, 4]) idx.push(k * 5 + i);
-    for (let i = 0; i < 5; i++) {
-      pos.push(v[i][0], v[i][1], v[i][2]);
-      col.push(v[i][3], v[i][3], v[i][3]);
-      nrm.push(ca * 0.3, 0.95, sa * 0.3);
-    }
-  }
-  return {
-    index: new THREE.Uint16BufferAttribute(idx, 1),
-    position: new THREE.Float32BufferAttribute(pos, 3),
-    normal: new THREE.Float32BufferAttribute(nrm, 3),
-    color: new THREE.Float32BufferAttribute(col, 3),
-  };
-}
-
 interface Patch {
   mesh: THREE.Mesh<THREE.InstancedBufferGeometry>;
   /** (origin cell x, origin cell z, cells across, cell size): offsets from the snapped centre */
@@ -102,6 +81,7 @@ export class GrassRing {
       uGrassCentre: { value: this.centre },
       uGrassSnap: { value: this.snap },
       uGrassR: { value: 1 },
+      uGrassH: { value: 1 },
       uGrassFoot: { value: 1 },
       uLsSeason: seasonUniforms.uLsSeason,
       uLsTime: envUniforms.uTime,
@@ -109,7 +89,7 @@ export class GrassRing {
       ...groundNoiseUniforms,
     };
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
-    mat.defines = { CM_GROUND_NOISE: '' }; // CM_GROUND reads gA / gB / gC, set below
+    mat.defines = { CM_BLADE: '' };
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.uniforms);
       s.vertexShader = s.vertexShader
@@ -117,90 +97,130 @@ export class GrassRing {
           ${GLSL_NOISE}
           ${GLSL_GROUND_DECL}
           uniform sampler2D uHeights; uniform vec4 uHGrid;
-          uniform vec2 uGrassCentre, uGrassSnap; uniform float uGrassR, uGrassFoot;
+          uniform vec2 uGrassCentre, uGrassSnap; uniform float uGrassR, uGrassH, uGrassFoot;
           uniform vec4 uLsSeason; uniform float uLsTime; uniform vec2 uLsWind;
+          uniform float uSnow;
+          ${GLSL_LAWN}
+          ${GLSL_GRASS_TONE}
+          // the ground's noises at lp (groundcover.ts G_* and CM_GROUND's n1): lawn tone, dry patches, clover, clumps
           #if CM_DETAIL >= 2
             ${GLSL_GROUND_NOISE}
+            vec4 gwNoise(vec2 lp, out float n1) {
+              gFw = 0.0;
+              vec4 a = gNoiseA(lp), b = gNoiseB(lp);
+              n1 = a.a;
+              return vec4(a.rg, b.rg);
+            }
+            float gwDry(vec2 lp) { return gTapB(lp * 0.05, 0.05); }
+          #else
+            uniform sampler2D uCmNoise;
+            #define gwT(x) textureLod(uCmNoise, (x) * ${(1 / CM_NOISE_CELLS).toFixed(8)}, 0.0)
+            vec4 gwNoise(vec2 lp, out float n1) {
+              vec2 p = vec2(lp.x, -lp.y);
+              n1 = gwT(p * 0.045).g;
+              return vec4(gwT(lp * 0.13).a, gwT(lp * 0.04 + 3.0).r, gwT(lp * 0.6 + 9.0).b, gwT(p * 0.7).r);
+            }
+            float gwDry(vec2 lp) { return gwT(lp * 0.05).r; }
           #endif
           attribute vec4 aGrassPatch;
-          float gTerrain(vec2 lp) {
+          // terrain height and up vector (three.js) at lp, on the heightfield's own triangles
+          vec4 gTerrain(vec2 lp) {
             vec2 f = (lp - uHGrid.xy) / uHGrid.z;
             f = clamp(f, vec2(0.0), vec2(uHGrid.w - 1.001));
             ivec2 i = ivec2(floor(f)); vec2 t = f - vec2(i);
             float a = texelFetch(uHeights, i, 0).r, b = texelFetch(uHeights, i + ivec2(1, 0), 0).r;
             float c = texelFetch(uHeights, i + ivec2(0, 1), 0).r, e = texelFetch(uHeights, i + ivec2(1, 1), 0).r;
-            return t.x >= t.y ? a + (b - a) * t.x + (e - b) * t.y : a + (e - c) * t.x + (c - a) * t.y;
+            vec2 g = t.x >= t.y ? vec2(b - a, e - b) : vec2(e - c, c - a);
+            return vec4(normalize(vec3(-g.x, uHGrid.z, g.y)), a + dot(g, t));
           }
-          vec3 gwPos; float gwScale; vec3 gwTint; float gwRot; float gwWide;`)
+          // the tuft: foot, height (m), how far its blades may lean, rotation, widening, kind (1 clover leaf, 2 flower)
+          vec3 gwPos, gwUp; float gwH, gwLean, gwRot, gwWide, gwKind;`)
         .replace('#include <color_vertex>', `#include <color_vertex>
+          gwH = 0.0; gwPos = vec3(0.0); gwUp = vec3(0.0, 1.0, 0.0); gwKind = 0.0; gwLean = 0.0; gwRot = 0.0; gwWide = 1.0; gEdgeM = 9.0;
           {
             float nx = aGrassPatch.z, cell = aGrassPatch.w;
             float id = float(gl_InstanceID);
             vec2 cellI = aGrassPatch.xy + vec2(mod(id, nx), floor(id / nx));
             vec2 cellW = floor(uGrassSnap / cell + 0.5) + cellI;           // integer cell in three xz
-            vec2 h2 = lsHash22(cellW + (cell > 0.3 ? 517.0 : 0.0));
-            vec2 wp = (cellW + 0.15 + 0.7 * h2) * cell;
-            vec2 lp = vec2(wp.x, -wp.y);
-            int s = gSlotAt(lp);
-            float blade = gSlot(s, 3).x;
+            vec2 seed = cellW + color.b * vec2(37.0, 113.0) + (cell > 0.3 ? 517.0 : 0.0);
+            vec2 h2 = lsHash22(seed), h3 = lsHash22(seed + 71.3), h4 = lsHash22(seed + 191.7);
+            vec2 wp = (cellW + h2) * cell;
             float dist = length(wp - uGrassCentre);
-            float fade = 1.0 - smoothstep(uGrassR * 0.55, uGrassR, dist);
-            float patchy = 0.7 + 0.6 * lsNoise(lp * 0.4);
-            // tufts next to paving keep inside the lawn (gEdgeM from gSlotAt), so the path edge stays a clean line
-            gwScale = blade * fade * patchy * (1.0 - 0.45 * uLsSeason.x) * step(0.04, gEdgeM);
-            gwWide = cell > 0.3 ? 1.4 : 1.0;                                 // coarse cells: wider tufts
-            gwPos = vec3(wp.x, gTerrain(lp) - 0.01, wp.y);
-            gwRot = h2.x * 6.2831;
-            vec3 base = gSlot(s, 0).rgb;
-            float dry = uLsSeason.x * gSlot(s, 3).y * (0.7 + 0.6 * lsNoise(lp * 0.05));
-            vec3 straw = vec3(dot(base, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
-            #if CM_DETAIL >= 2
-              gFw = 0.0;
-              float lawn = gNoiseA(lp).r;                                    // the lawn's own tone here (groundcover.ts G_LAWN)
-            #else
-              float lawn = lsNoise(lp * 0.13);
-            #endif
-            gwTint = mix(base, straw, clamp(dry, 0.0, 1.0)) * (0.85 + 0.3 * lawn);
-            vColor.rgb = gwTint * mix(0.55, 1.18, vColor.r) * mix(uGrassFoot, 1.0, 0.7 * vColor.r);
+            // fine cells thin to the outer ring's density on the way there, the tufts left widen to match
+            float share = cell > 0.3 ? 0.25 : mix(1.0, 0.25, smoothstep(0.35, 0.92, dist / uGrassH));
+            float on = cell > 0.3 ? 1.0 : clamp((share * 1.1 - h3.x) * 10.0, 0.0, 1.0);
+            on *= 1.0 - smoothstep(uGrassR * 0.6, uGrassR, dist + (h3.y - 0.5) * 0.2 * uGrassR);
+            if (on > 0.02) { // the lookups only for tufts that stand
+              vec2 lp = vec2(wp.x, -wp.y);
+              int s = gSlotAt(lp);
+              vec4 look = gSlot(s, 3);                                      // blade height, natural, lawn
+              if (look.x > 0.0 && gEdgeM > 0.015) {
+                float n1;
+                vec4 n = gwNoise(lp, n1);
+                vec2 around = textureLod(uGCanopy, (lp - uGBounds.xy) / uGBounds.zw, 0.0).rg; // tree shade, walks
+                float wear = look.z * gLawnWear(around.g, n.w);
+                on *= 1.0 - clamp((wear * 0.9 + 0.25 * around.r * look.z - h4.x) * 8.0, 0.0, 1.0);
+                gwKind = look.z * uLsSeason.w * gCloverShare(n.z) * (1.0 - 0.5 * wear) > h4.y ? (h2.x < 0.12 * uLsSeason.z ? 2.0 : 1.0) : 0.0;
+                gwH = look.x * on * (0.62 + 0.76 * n.w) * (0.8 + 0.4 * h3.y) * (1.0 - 0.45 * wear) * (1.0 - 0.3 * uLsSeason.x) * (1.0 - 0.75 * uSnow);
+                vec4 terrain = gTerrain(lp);
+                gwUp = terrain.xyz;
+                gwPos = vec3(wp.x, terrain.w - 0.006, wp.y);
+                gwLean = min(gwH, gEdgeM + 0.02);                           // hang over a path by 2 cm at most
+                gwRot = h2.y * 6.2831;
+                gwWide = inversesqrt(share) * (1.0 + 0.05 * dist);
+                // the lawn's colour here, then the tuft's own share of it, which fades out toward the ring's edge
+                float nearK = 1.0 - smoothstep(0.12, 0.62, dist / uGrassR);
+                vec3 c = gLawnTone(gSlot(s, 0).rgb, n.x, n.y, look.z * n.z);
+                float tk = color.r;
+                float dry = 0.025 + 0.1 * smoothstep(0.55, 0.85, n.y) + 0.3 * wear;
+                vec3 own = c * (0.85 + 0.3 * h4.y) * mix(vec3(0.92, 0.99, 1.06), vec3(1.08, 1.01, 0.9), fract(h3.x * 9.7));
+                if (fract(h4.x * 7.3 + h3.y) < dry) own = mix(c, vec3(1.25, 1.05, 0.42) * dot(c, vec3(0.3, 0.6, 0.1)), 0.65) * 1.1; // straw
+                if (gwKind > 0.5) own = c * vec3(0.72, 0.95, 0.78);
+                own *= mix(0.95, 1.4, tk) * mix(uGrassFoot, 1.0, 0.7 * tk);
+                c = mix(c, own, 0.08 + 0.92 * nearK);
+                if (uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * look.y * (0.7 + 0.6 * gwDry(lp)));
+                c = cmGrassTone(c, n1, n.w, 1.0);
+                if (gwKind > 1.5) c = mix(vec3(0.62, 0.6, 0.55), vec3(0.8, 0.78, 0.74), tk);
+                vColor.rgb = c;
+              }
+            }
           }`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          {
-            float cs = cos(gwRot), sn = sin(gwRot);
-            transformed.xz = mat2(cs, -sn, sn, cs) * transformed.xz;
-            float hgt = transformed.y;
-            float xzs = min((0.7 + 2.5 * max(gwScale, 0.0)) * gwWide, gEdgeM * 6.0);
-            transformed *= vec3(xzs, gwScale, xzs);
-            float ph = uLsTime * 2.2 + gwPos.x * 0.35 + gwPos.z * 0.27;
-            vec2 wind = vec2(uLsWind.x, -uLsWind.y) * 0.015 + vec2(sin(ph), cos(ph * 0.8)) * 0.012;
-            transformed.xz += wind * hgt * hgt * gwScale * 6.0;
+        .replace('#include <beginnormal_vertex>', `
+          mat2 gwM = mat2(cos(gwRot), -sin(gwRot), sin(gwRot), cos(gwRot));
+          // lit like the ground it stands on, a little to its own side
+          vec3 objectNormal = gwUp;
+          objectNormal.xz += gwM * normal.xz * 0.3;
+          objectNormal = normalize(objectNormal);`)
+        .replace('#include <begin_vertex>', `
+          vec3 transformed = vec3(0.0, -1000.0, 0.0);
+          if (gwH > 0.004) {
+            float tip = color.r;
+            vec2 dir = gwM * position.xz;
+            if (gwKind > 0.5) {
+              // the crown laid flat: tips to the middle, every second foot pulled in: a clover leaf (or a flower head)
+              float r = (gwKind > 1.5 ? 0.008 : 0.017 * mix(1.0, 0.45, color.g)) * gwWide;
+              transformed.xz = dir * r * (1.0 - tip);
+              transformed.y = gwKind > 1.5 ? gwH * 0.8 + 0.01 * tip : gwH * 0.6 - 0.003 * tip;
+            } else {
+              float r = min((0.007 + 0.035 * gwH) * gwWide, gEdgeM);
+              transformed.xz = dir * mix(r, gwLean, tip);
+              transformed.y = position.y * gwH;
+            }
+            // gusts run over the lawn downwind; at 9 m/s and more a blade leans by a third of its height
+            float ws = length(uLsWind), str = min(ws, 9.0) * tip * gwH;
+            vec2 wd = vec2(uLsWind.x, -uLsWind.y) / max(ws, 0.01);
+            float gust = 0.35 + 0.65 * (0.5 + 0.5 * sin(uLsTime * 1.7 - dot(gwPos.xz, wd) * 0.55 + gwPos.x * 0.13));
+            transformed.xz += wd * str * 0.037 * gust + vec2(cos(gwRot), sin(gwRot)) * str * 0.006 * sin(uLsTime * 5.3 + gwRot * 3.0);
             transformed += gwPos;
-            if (gwScale < 0.004) transformed = vec3(0.0, -1000.0, 0.0);
           }`);
+      s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
     };
-    const prevCompile = mat.onBeforeCompile;
-    mat.onBeforeCompile = (s, r) => {
-      prevCompile.call(mat, s, r);
-      s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', `#include <common>
-          #if CM_DETAIL >= 2
-            ${GLSL_GROUND_NOISE}
-            float gH = 0.0;
-          #endif`)
-        .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-          normal = normalize(vNormal);
-          #if CM_DETAIL >= 2
-          {
-            // the footprint on the lawn, not the blade's own derivatives: a blade stands on edge over the ground plan
-            vec2 lp = vec2(vCmW.x, -vCmW.z);
-            gFw = distance(vCmW, cameraPosition) * 0.0015;
-            gA = gNoiseA(lp); gB = gNoiseB(lp); gC = gNoiseC(lp);
-          }
-          #endif`);
-    };
-    mat.customProgramCacheKey = () => 'cmusim-grass-ring-patches';
+    mat.customProgramCacheKey = () => 'cmusim-grass-tufts';
     // 'ground' kind: wet / snow response like the lawn under it, and no instance-less foliage sway
     const material = finalizeMaterial(mat, 'ground');
-    const { index, ...attrs } = tuftAttributes();
+    const tufts = tuftArrays();
+    const index = new THREE.BufferAttribute(tufts.index, 1);
+    const attrs = { position: new THREE.BufferAttribute(tufts.position, 3), normal: new THREE.BufferAttribute(tufts.normal, 3), color: new THREE.BufferAttribute(tufts.color, 3) };
     for (let k = 0; k < 16; k++) {
       const geo = new THREE.InstancedBufferGeometry();
       geo.setIndex(index);
@@ -227,8 +247,8 @@ export class GrassRing {
   /** ring radius for a quality preset (0 hides the ring); keeps every geometry, only re-lays the patches */
   setQuality(quality: string) {
     this.quality = quality;
-    const blades = Math.min(TUFT_BLADES, Math.max(1, Math.round(GRASS_BLADES[quality] ?? GRASS_BLADES.high)));
-    for (const p of this.patches) p.mesh.geometry.setDrawRange(0, blades * BLADE_VERTS);
+    const tufts = Math.min(TUFTS, Math.max(1, Math.round(GRASS_TUFTS[quality] ?? GRASS_TUFTS.high)));
+    for (const p of this.patches) p.mesh.geometry.setDrawRange(0, tufts * TUFT_TRIS * 3);
     this.uniforms.uGrassFoot.value = GRASS_OCCLUSION[quality] ?? 1;
     this.setRadius(grassRadius(quality));
   }
@@ -239,6 +259,7 @@ export class GrassRing {
     const H = Math.min(FINE_HALF, Math.round((R * 0.625) / COARSE) * COARSE);
     this.radius = R;
     this.uniforms.uGrassR.value = Math.max(R, 0.01);
+    this.uniforms.uGrassH.value = Math.max(H, 0.01);
     const B = [-R, -H, 0, H, R];
     let k = 0;
     for (let j = 0; j < 4; j++) {

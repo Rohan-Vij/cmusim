@@ -35,4 +35,14 @@ export function* heights(tracks: Track[], ground: NpcContext['ground']): Generat
     t.z = s; t.cross = c;
     if (++n % 6 === 0) yield;
   }
+  // a turn begins and ends at the height (and the camber) of the lanes it joins: no bump where they meet
+  for (const t of tracks) {
+    if (t.isLane) continue;
+    const a = t.from!, b = t.to!, e = t.n - 1;
+    for (const [q, p0, p1] of [[t.z!, a.z!, b.z!], [t.cross!, a.cross!, b.cross!]]) {
+      const d0 = p0[a.n - 1] - q[0], d1 = p1[0] - q[e];
+      if (Math.abs(d0) > 0.4 || Math.abs(d1) > 0.4) continue; // (one of them is on a bridge)
+      for (let i = 0; i <= e; i++) q[i] += d0 + ((d1 - d0) * i) / e;
+    }
+  }
 }
