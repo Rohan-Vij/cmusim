@@ -202,7 +202,7 @@ function turnOut(p: { pos: Float32Array; normal: Float32Array; tint: Uint8Array 
 }
 
 /** A hood's collar (all of it below 1.6 m) without its front and its lids, both sides drawn. */
-function openCollar(p: { pos: Float32Array }, l: Uint32Array): Uint32Array {
+function openCollar(p: { pos: Float32Array }, l: Uint32Array) {
   const out: number[] = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (let i = 0; i < l.length; i += 3) {
     a.fromArray(p.pos, l[i] * 3); b.fromArray(p.pos, l[i + 1] * 3); c.fromArray(p.pos, l[i + 2] * 3);
