@@ -399,7 +399,11 @@ export class RenderPipeline {
     const next = { ...this.preset(q, cinema), ...this.overrides };
     await this.precompilePreset(next);
     await moment?.(); // Auto swaps while the player stands still
-    if (token !== this.qToken) return;
+    if (token !== this.qToken) {
+      // another choice came in between: the chain compiled for this one must not keep its targets (4x MSAA on ultra)
+      for (const c of this.chains.values()) if (c !== this.chain) this.sleepChain(c);
+      return;
+    }
     this.quality = q;
     this.cinema = cinema;
     this.settings = next;
