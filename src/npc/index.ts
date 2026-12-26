@@ -8,9 +8,9 @@ import type { RenderPipeline } from '../render/pipeline';
 import type { Terrain } from '../terrain';
 import { CARS, npcParam, PEOPLE, trafficShare } from './density';
 import { makeLamps } from './lamps';
-import { Surface, type DeckData } from './nav';
+import { parseNav, Surface, type DeckData } from './nav';
 import { SignalClock } from './signals';
-import type { AddBox, Body, MakePart, NavData, NpcContext, NpcPart } from './types';
+import type { AddBox, Body, MakePart, NpcContext, NpcPart } from './types';
 
 /**
  * People and traffic (docs/NPC.md): fetched by src/main.ts after the first frames. Loads the navigation data, builds the
@@ -45,7 +45,12 @@ export interface NpcHandle {
 export async function installNpcs(api: unknown, { params, data }: { params: URLSearchParams; data: Data }): Promise<NpcHandle> {
   const app = api as App, { scene, camera, terrain, player, pipeline } = app;
   await idle();
-  const nav = (await (await fetch(`${import.meta.env.BASE_URL}data/npc_nav.json`)).json()) as NavData;
+  let slice = performance.now();
+  /** let a frame through once a slice of work has run 2 ms */
+  const pause = async () => { if (performance.now() - slice > 2) { await idle(); slice = performance.now(); } };
+  const res = await fetch(`${import.meta.env.BASE_URL}data/npc_nav.json`);
+  if (!res.ok) throw new Error(`npc_nav.json: ${res.status}`);
+  const nav = await parseNav(await res.text(), pause);
   await idle();
   const signals = new SignalClock(nav);
   const flat = (x: number, y: number) => terrain.heightAt(x, y);

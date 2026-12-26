@@ -100,7 +100,7 @@ def main():
     lane_cw = npc_lanes.finish(net, lanes, turns, junctions, cws)
     nav = prune(output(W, lanes, turns, junctions, spots, lane_cw))
     out = OUT / "npc_nav.json"
-    out.write_text(json.dumps(nav, separators=(",", ":")), encoding="utf-8")
+    out.write_text(lines(nav), encoding="utf-8")
     print(f"npc_nav.json {out.stat().st_size / 1024:.0f} KB ({time.time() - t0:.0f} s)")
     npc_audit.report(nav, W, net, parked)
     a = sys.argv[1:]
@@ -114,6 +114,25 @@ def main():
                 except ValueError:
                     break
             npc_plan.draw(a[k + 1], nav, *nums)
+
+
+def lines(nav, size=24000):
+    """JSON with a line break after every ~24 KB of whole items, so that the app can parse it a piece at a time
+    (src/npc/nav.ts parseNav)."""
+    out = []
+    for key, items in nav.items():
+        rows, row, n = [], [], 0
+        for it in items:
+            t = json.dumps(it, separators=(",", ":"))
+            row.append(t)
+            n += len(t)
+            if n > size:
+                rows.append(",".join(row))
+                row, n = [], 0
+        if row:
+            rows.append(",".join(row))
+        out.append(f'"{key}":[\n' + ",\n".join(rows) + "\n]")
+    return "{\n" + ",\n".join(out) + "\n}\n"
 
 
 def prune(nav):

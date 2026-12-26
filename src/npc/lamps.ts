@@ -12,8 +12,8 @@ import type { NavData } from './types';
  * a head whose tile the object LOD hides is left out too.
  */
 const COLOURS = [['#3cff7a', '#0b2014'], ['#ffb21f', '#241a08'], ['#ff3b2f', '#260b09']].map((p) => p.map((c) => new THREE.Color(c)));
-for (const p of COLOURS) p[0].multiplyScalar(1.5);
-const WALK = new THREE.Color('#f4f7ff').multiplyScalar(1.3), HAND = new THREE.Color('#ff7a1a').multiplyScalar(1.3), OFF = new THREE.Color('#1a1008');
+for (const p of COLOURS) p[1].multiplyScalar(0.35);   // (the emissive kind glows several times brighter at night)
+const WALK = new THREE.Color('#f4f7ff').multiplyScalar(0.9), HAND = new THREE.Color('#ff7a1a'), OFF = new THREE.Color('#0d0804');
 const EVERY = 0.25;
 
 export type NavForLamps = Pick<NavData, 'lanes' | 'junctions' | 'edges'>;
