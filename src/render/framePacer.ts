@@ -26,25 +26,31 @@ export class FramePacer {
   private readonly gl: SyncGL;
   /** what the GPU takes for a frame (ms, running mean), and when it was last seen to finish one */
   private frame = 0;
+  private known = false;
   private done = 0;
+  private looked = 0;
 
   constructor(gl: SyncGL) { this.gl = gl; }
 
   /** whether to draw a frame now */
   ready(now: number): boolean {
-    const { gl, open } = this;
+    const { gl, open } = this, gap = now - this.looked;
+    this.looked = now;
     if (gl.isContextLost()) { open.length = 0; return true; }
     if (!open.length) return true;
-    const since = Math.max(this.done, open[0].at); // the GPU has worked on the oldest one since then at the latest
+    // time between two finished frames is GPU time only if the second was waiting already: after a gap it is mostly the
+    // delay of the report, up to 50 ms. And after a hitch of the page nobody knows when they finished
+    const waiting = open[0].at < this.done && gap < 50, since = Math.max(this.done, open[0].at);
     let n = 0;
     while (open.length && (gl.getSyncParameter(open[0].sync, gl.SYNC_STATUS) === gl.SIGNALED || now - open[0].at > GIVE_UP)) { gl.deleteSync(open.shift()!.sync); n++; }
     if (n) {
-      this.frame += ((now - since) / n - this.frame) * Math.min(1, 0.2 * n);
+      const ms = (now - since) / n;
+      if (waiting) { this.frame += (ms - this.frame) * (this.known ? Math.min(1, 0.2 * n) : 1); this.known = true; }
+      else if (!this.known) this.frame = ms; // too long, but better than nothing
       this.done = now;
     }
     if (open.length < FRAMES_AHEAD) return true;
-    const frame = Math.max(this.frame, now - Math.max(this.done, open[0].at));
-    return open.length * frame < MAX_BACKLOG;
+    return open.length * (this.frame || now - open[0].at) < MAX_BACKLOG;
   }
 
   /** the frame's commands are all given */

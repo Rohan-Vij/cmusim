@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { FramePacer, FRAMES_AHEAD, MAX_BACKLOG } from '../framePacer.ts';
 
 /** a `hz` screen on a GPU that needs `ms` a frame (give or take 30 %); the browser reports a finished frame `late` ms after it */
-function screen(hz, ms, late, refreshes = 3000) {
+function screen(hz, ms, late, refreshes = 3000, hitch = 0) {
   let now = 0, free = 0, seed = 7, after = false;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const gl = {
@@ -16,8 +16,9 @@ function screen(hz, ms, late, refreshes = 3000) {
   };
   const p = new FramePacer(gl), r = { drawn: 0, held: 0, worst: 0, idle: 0, gl, p };
   for (let k = 0; k < refreshes; k++) {
+    if (hitch && k % 300 > 270) continue; // the page stands still for 30 refreshes, the queue runs empty
     now = (k * 1000) / hz;
-    if (!p.ready(now)) { r.held++; after = true; continue; }
+    if (!p.ready(now)) { r.held++; r.last = k; after = true; continue; }
     if (after) r.idle += Math.max(0, now - free); // time the GPU lost to a refresh left out
     after = false;
     free = Math.max(free, now) + ms * (0.7 + 0.6 * rnd());
@@ -31,6 +32,13 @@ function screen(hz, ms, late, refreshes = 3000) {
 test('a GPU that keeps up with its screen is never held back, however late its frames are reported', () => {
   for (const hz of [60, 75, 120, 144, 165, 240]) for (const load of [0.2, 0.6, 0.75]) for (const late of [1, 8, 14, 20]) {
     assert.equal(screen(hz, (load * 1000) / hz, late).held, 0, `${hz} Hz, load ${load}, ${late} ms late`);
+  }
+});
+
+test('nor after a hitch, nor with reports 50 ms late (but for the first 200 ms of all, while its speed is not known yet)', () => {
+  for (const hz of [60, 120, 144, 240]) for (const load of [0.2, 0.75]) for (const late of [8, 20, 50]) {
+    const r = screen(hz, (load * 1000) / hz, late, 3000, 1);
+    assert.ok(!r.held || (r.last * 1000 / hz <= 200 && r.held <= 12), `${hz} Hz, load ${load}, ${late} ms late: ${r.held} held, last at refresh ${r.last}`);
   }
 });
 
