@@ -4,7 +4,8 @@ import { DEV_TOOLS } from '../app/buildMode';
 /**
  * Never wait for a shader: while programs compile in the background (the loader's tail, src/render/pipeline.ts warmup()),
  * this gate sits in front of renderer.renderBufferDirect and draws an object whose program the driver hasn't finished with a
- * stand-in material that is ready (warmup() gives every material still compiling one, so nothing is missing from the picture). Without it three blocks the frame on the first use of such a program
+ * stand-in material that is ready (warmup() gives every material still compiling one, so nothing is missing from the
+ * picture). Without it three blocks the frame on the first use of such a program
  * (a link query waits for the compiler: seconds for the big ones). Once nothing is pending the gate takes itself out.
  *
  *   record(fn)     run fn with every draw noted instead of issued: what a view needs

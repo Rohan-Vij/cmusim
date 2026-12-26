@@ -939,8 +939,8 @@ export class RenderPipeline {
    * Ready the first frame: compile what the start position can show in every direction, the shadow-depth variant of
    * every kind of caster and the post passes, and render one frame. Everything else the scene can draw (scene materials
    * exactly as the scene pass draws them) starts right behind it and gets TAIL_MS; what is late then draws as a plain
-   * stand-in until it is ready (settled()). Only the ground is expected to take longer: it has its lean version. With `presets`, everything is compiled here and now,
-   * those presets included (silently: no 'cmusim:quality'); the active one is restored.
+   * stand-in until it is ready (settled()). Only the ground is expected to take longer: it has its lean version.
+   * With `presets`, everything is compiled here and now, those presets included (silently: no 'cmusim:quality'); the active one is restored.
    * Window 'cmusim:warmup' {phase: 'begin' | 'end'} brackets the look at the whole scene: systems that hide objects at
    * load (crowd cells, LODs) show everything they can draw on 'begin' and restore on 'end'.
    */
