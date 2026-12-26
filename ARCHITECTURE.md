@@ -841,6 +841,8 @@ NPCs (docs/NPC.md)
 - `src/npc/nav.ts`: `WalkGraph` (typed arrays, grid queries without allocation), `Router` (a shared next-step field per goal,
   computed within a per-frame budget, the least used reused), `Surface` (terrain, steps, ramps, bridge decks).
   `src/npc/kinds.ts`: the spot kinds by number.
+- `src/npc/closure.ts` (`RaceClosure`): while this player is in a buggy race there is no traffic (it goes at the cut to the grid and returns out of
+  sight) and nobody steps onto a crosswalk over the course.
 - `src/npc/signals.ts` (`SignalClock`): green / yellow / all red and the walk phases as a pure function of the wall clock.
   `src/npc/lamps.ts`: lights the right lens of the site's traffic and pedestrian signals, two instanced draws.
 - `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow.
