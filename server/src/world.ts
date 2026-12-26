@@ -136,7 +136,7 @@ export class World {
 
   get limits(): Limits {
     const o = this.opts;
-    return { maxPlayers: o.maxPlayers, msgRate: o.msgRate, msgBurst: o.msgBurst, maxMessage: o.maxMessage, maxSpeed: o.maxSpeed, teleportEveryMs: o.teleportEveryMs };
+    return { maxPlayers: o.maxPlayers, msgRate: o.msgRate, msgBurst: o.msgBurst, maxMessage: o.maxMessage, maxSpeed: o.maxSpeed, teleportEveryMs: o.teleportEveryMs, costume: COSTUME_MAX };
   }
 
   /** server clock in ms (what snapshots and pongs carry) */

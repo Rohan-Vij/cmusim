@@ -147,6 +147,12 @@ class DepthCopy {
     this.count = 0;
   }
 
+  /** the mesh with no rectangles in it; ready() fills it again */
+  empty(): THREE.Object3D {
+    this.geo.instanceCount = 0;
+    return this.mesh;
+  }
+
   dispose() {
     this.geo.dispose();
     this.mat.dispose();
@@ -253,6 +259,11 @@ export class ShadowCascades {
       getCamera: () => shadow.cam, getFrustum: () => shadow.frustum, updateMatrices: () => {},
     };
     this.light = { isPointLight: false, shadow };
+  }
+
+  /** The meshes that copy between the maps, set to draw nothing: a shadow pass over them readies their program. */
+  warmMeshes(): THREE.Object3D[] {
+    return this.copies.map((c) => c.empty());
   }
 
   private newTile(slot: number): Tile {

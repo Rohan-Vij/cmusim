@@ -1,6 +1,6 @@
 import { RemotePlayers } from './players';
 import {
-  ANIM_MAX, CLIENT_SEND_HZ, CLOSE, COSTUME_MAX, modeIndex, PROTOCOL_VERSION, q2, q3, sanitizeName, sanitizeToken,
+  ANIM_MAX, CLIENT_SEND_HZ, CLOSE, COSTUME_CLASSIC, COSTUME_MAX, fitCostume, modeIndex, PROTOCOL_VERSION, q2, q3, sanitizeName, sanitizeToken,
   ENTRY_LEN, STATE_LEN, validSessionToken, validState, type Limits, type ServerMsg, type SnapshotEntry, type StateTuple,
 } from './protocol';
 import { SharedState } from './shared';
@@ -144,7 +144,13 @@ export class NetClient {
 
   setCostume(costume: string): void {
     this.costume = sanitizeToken(costume, COSTUME_MAX, '') || undefined;
-    if (this.status === 'online' && this.costume) this.sendRaw({ t: 'costume', costume: this.costume });
+    if (this.status === 'online') this.sendCostume();
+  }
+
+  /** the whole costume, or its classic part to a server from before the longer strings */
+  private sendCostume(): void {
+    const costume = this.costume && fitCostume(this.costume, this.limits?.costume ?? COSTUME_CLASSIC);
+    if (costume) this.sendRaw({ t: 'costume', costume });
   }
 
   /** Mark the next state as a teleport (the server allows a few; remote clients snap instead of sliding). */
@@ -220,7 +226,8 @@ export class NetClient {
     ws.onopen = () => {
       const hello: Record<string, unknown> = { t: 'hello', v: PROTOCOL_VERSION };
       if (this.name) hello.name = this.name;
-      if (this.costume) hello.costume = this.costume;
+      const classic = this.costume && fitCostume(this.costume, COSTUME_CLASSIC); // what this server takes is not known yet
+      if (classic) hello.costume = classic;
       if (this.token) hello.tok = this.token;
       this.sendRaw(hello, true);
     };
@@ -315,7 +322,7 @@ export class NetClient {
         this.setStatus('online');
         this.log(`online as "${m.name}" (#${m.id}, ${m.players.length} in world)`);
         this.shared.resubscribe();
-        if (this.costume) this.sendRaw({ t: 'costume', costume: this.costume });
+        this.sendCostume();
         break;
       }
       case 'join': if (m.id !== this.id) this.players.join(m); break;
