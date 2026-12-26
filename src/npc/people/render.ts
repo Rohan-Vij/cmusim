@@ -58,7 +58,7 @@ const LEVELS: Record<string, { near: number; mid: number; far: number; cull: num
   ultra: { near: 24, mid: 65, far: 150, cull: 220, close: 48, shadow: 50 },
 };
 const FADE_S = 0.35;
-/** beyond LAZY m a person's clips and level are looked at every 4th frame, out of drawing range every 8th; places every frame */
+/** beyond LAZY m a person's clothes and clips are looked at every 4th frame; place and level of detail every frame */
 const LAZY = 25;
 const GONE = 4;
 /** triangles a block unit holds, per level: blocks are whole units */
@@ -343,13 +343,17 @@ export class PeopleRenderer {
       const x = s.x[i], y = s.y[i], z = s.z[i];
       if (r >= top) top = r + 1;
       w.idle += dt;
-      const known = w.who !== null && w.seen === s.activity[i], beat = this.frame + r;
-      if (known && w.level === GONE && !w.fading && beat & 7) continue;
+      const known = w.who !== null && w.seen === s.activity[i];
       w.jumped = w.base !== null && Math.abs(x - w.x) + Math.abs(z - w.z) > 0.25;
       w.x = x; w.z = z;
       const dx = x - cx, dy = y + 0.9 - cy, dz = z - cz;
-      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) * zoom;
-      if (known && dist > LAZY && !w.jumped && beat & 3) { this.place(r, i); continue; }
+      const real = Math.sqrt(dx * dx + dy * dy + dz * dz), dist = real * zoom;
+      if (known && dist > LAZY && !w.jumped && this.frame + r & 3) {
+        if (w.level === GONE && !w.fading && real > this.q.cull) continue; // nobody to draw
+        this.place(r, i);
+        this.level(r, dist, real);
+        continue;
+      }
       w.seen = s.activity[i];
       this.dress(r, s.activity[i], s.look[i], dist);
       this.act(r, s.activity[i], s.speed[i], s.since[i], dist, i, w.idle);
