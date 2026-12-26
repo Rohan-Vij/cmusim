@@ -687,8 +687,8 @@ Parked cars (the surface lots and the East Campus Garage roof deck; `src/parking
   the deck and bakes into `public/models/east_campus_garage.glb` (the line renderer drapes on the terrain only):
   after a deck layout change re-run that script, then `node scripts/hero.mjs export|pack east_campus_garage`.
 - Check: `node --test src/parking/tests/lines.test.mjs` fails if any car's footprint crosses a painted line (the
-  landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, or if a stall lacks a
-  painted divider.
+  landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, if two cars overlap, or if
+  a stall lacks a painted divider.
 - `src/parking/data.ts`: `parkedCars()`, the one fetch of `parked_cars.json`, shared with the NPC people's obstacle map.
 - `src/parking/occupancy.ts`: pure. A stall shows its car while `u < occupancy(lot) × dayFactor(kind, hour, weekday)`
   (New York time from the sim clock `env.time`), so a stall fills and empties once a day and every player sharing the
