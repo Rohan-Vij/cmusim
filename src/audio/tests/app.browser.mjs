@@ -2,20 +2,20 @@
 //
 //   node src/audio/tests/app.browser.mjs [--port 5173] [--phone]
 //
-// Needs a Vite dev server on --port (it doesn't start one). Holds one render-lock slot (scripts/render-lock.mjs). Checks: no
+// Needs a Vite dev server on --port (it doesn't start one). Holds the exclusive render lock (scripts/render-lock.mjs; --held: the caller has it). Checks: no
 // audio code, file, context or worker before the click that enters; running after it; steps while walking and none standing; the
 // surface under the player; U mutes and is saved; the slider in the weather panel; quiet on the pause screen; the cost of a frame.
 // --phone: an emulated iPhone 13 (Chromium), entered by a tap, with the menu's SOUND item in place of the U key.
 import { chromium, devices } from 'playwright';
 import { acquire, release } from '../../../scripts/render-lock.mjs';
 
-const args = process.argv.slice(2), port = args.includes('--port') ? args[args.indexOf('--port') + 1] : '5173', owner = `sound-app:${process.pid}`, phone = args.includes('--phone');
+const args = process.argv.slice(2), held = args.includes('--held'), port = args.includes('--port') ? args[args.indexOf('--port') + 1] : '5173', owner = `sound-app:${process.pid}`, phone = args.includes('--phone');
 let bad = 0;
 const check = (name, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${typeof info === 'string' ? info : JSON.stringify(info)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-await acquire(owner);
+if (!held) await acquire(owner, { exclusive: true });
 let browser;
-const guard = setTimeout(() => { console.log('FAIL: over time'); void browser?.close(); release(owner); process.exit(1); }, 170000);
+const guard = setTimeout(() => { console.log('FAIL: over time'); void browser?.close(); if (!held) release(owner); process.exit(1); }, 170000);
 try {
   browser = await chromium.launch({ headless: true });
   const page = await (await browser.newContext(phone ? { ...devices['iPhone 13'], deviceScaleFactor: 1 } : { viewport: { width: 480, height: 270 } })).newPage(), asked = [], errors = [];
@@ -62,8 +62,11 @@ try {
   await page.evaluate(() => { document.querySelector('.wx-credits summary').click(); });
   const credits = await page.waitForFunction(() => /made in code/.test(document.querySelector('[data-k=credits]').textContent), null, { timeout: 25000, polling: 300 }).then(() => true, () => false);
   check('credits', credits, credits ? '' : await page.evaluate(() => { const d = document.querySelector('.wx-credits'); return { open: d.open, text: d.textContent }; }));
+  const rows = await page.evaluate(() => [...document.querySelectorAll('[data-k=credits] p')].map((p) => ({ text: p.textContent, links: [...p.querySelectorAll('a')].map((l) => l.href), seen: p.getBoundingClientRect().width > 60 })));
+  const by = rows.filter((r) => /CC BY/.test(r.text));
+  check('CC BY credits with title, author, licence and links', by.length >= 5 && by.every((r) => r.seen && r.links.length === 2 && /^“.+” by .+, CC BY/.test(r.text)), { rows: rows.length, by: by.length, first: by[0] });
   await page.evaluate(() => { document.getElementById('overlay').hidden = false; return window.cmusim.ready(8); }); await sleep(1500); await page.evaluate(() => window.cmusim.ready(3)); await sleep(300);
   check('quiet on the pause screen', (await st()).state === 'suspended');
   check('no errors', errors.length === 0, errors);
-} catch (e) { bad++; console.log('FAIL', String(e).slice(0, 400)); } finally { clearTimeout(guard); await browser?.close(); release(owner); }
+} catch (e) { bad++; console.log('FAIL', String(e).slice(0, 400)); } finally { clearTimeout(guard); await browser?.close(); if (!held) release(owner); }
 process.exit(bad ? 1 : 0);

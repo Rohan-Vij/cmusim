@@ -1,6 +1,9 @@
 // The page of mix.browser.mjs: the real engine and world on an OfflineAudioContext, over made-up scenes.
 import { env } from '../../env.ts';
+import { Bank } from '../bank.ts';
 import { startAudio } from '../index.ts';
+import { SOUNDS } from '../sounds.ts';
+import pack from '../pack.json';
 
 const RATE = 48000, STEP = 1 / 30;
 const CARS = [{ kind: 'car', id: 'sedan' }, { kind: 'car', id: 'suv' }, { kind: 'bus', id: 'bus' }, { kind: 'bike', id: 'scooter' }];
@@ -76,6 +79,27 @@ window.renderScene = async (name, volume = 0.6) => {
   for (let s = 0; s < sc.s; s++) { let e = 0; for (let i = s * RATE; i < (s + 1) * RATE; i++) { const a = L[i], b = R[i]; if (!Number.isFinite(a + b)) bad++; e += (a * a + b * b) / 2; const p = Math.max(Math.abs(a), Math.abs(b)); if (p > peak) peak = p; if (p >= 1) over++; } sum += e; secs.push(e / RATE); }
   const db = (x) => +(10 * Math.log10(Math.max(1e-12, x))).toFixed(1);
   return { name, peakDb: db(peak * peak), rmsDb: db(sum / (RATE * sc.s)), firstDb: db(secs.slice(1, 6).reduce((a, b) => a + b, 0) / Math.min(5, sc.s - 1)), lastDb: db(secs.slice(-4).reduce((a, b) => a + b, 0) / 4), clipped: over, bad, voices, updateMs: +(cpu / n).toFixed(4), worstMs: +worst.toFixed(2), renderX: +((sc.s * 1000) / (performance.now() - t0)).toFixed(0), stats: h.stats(), wav: window.wantWav ? wav(L, R) : null };
+};
+/** each sound out of the bank: its length and level, the wait before it starts, the jump at a loop's seam against the largest inside */
+window.renderClips = async () => {
+  const bank = new Bank(new OfflineAudioContext(1, 1, RATE)), out = [];
+  for (const [name, d] of Object.entries(SOUNDS)) {
+    if (bank.source(name) !== name) continue;
+    bank.warm(name);
+    while (bank.pending) await new Promise((r) => setTimeout(r, 5));
+    for (let v = 0; v < bank.variants(name); v++) {
+      const b = bank.get(name, v);
+      if (!b) { out.push({ name, variant: v, silent: true }); continue; }
+      const x = b.getChannelData(0);
+      let peak = 0, sum = 0, bad = 0, jump = 0, lead = -1;
+      for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (!Number.isFinite(a)) bad++; peak = Math.max(peak, a); sum += a * a; if (i) jump = Math.max(jump, Math.abs(x[i] - x[i - 1])); }
+      for (let i = 0; i < x.length && lead < 0; i++) if (Math.abs(x[i]) > peak * 0.1) lead = Math.round((i / b.sampleRate) * 1000);
+      let w = null;
+      if (window.wantWav) { const c = new OfflineAudioContext(1, Math.ceil(b.duration * RATE), RATE), n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(); const y = (await c.startRendering()).getChannelData(0); w = wav(y, y); }
+      out.push({ name, variant: v, loop: !!d.loop, recorded: !!pack.sounds[name], seconds: b.duration, peak, rmsDb: +(10 * Math.log10(sum / x.length)).toFixed(1), bad, lead, seam: Math.abs(x[0] - x[x.length - 1]) / jump, wav: w });
+    }
+  }
+  return out;
 };
 window.scenes = Object.keys(SCENES);
 

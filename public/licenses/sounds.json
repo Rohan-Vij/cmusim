@@ -6,140 +6,301 @@
    "author": "Tim Fryer",
    "licence": "Public domain",
    "licenceUrl": "",
-   "page": "https://soundbible.com/2057-Footsteps-On-Cement.html"
+   "page": "https://soundbible.com/2057-Footsteps-On-Cement.html",
+   "sounds": [
+    "step_concrete"
+   ]
   },
   {
    "title": "Walking on gravel (Gravity Sound).mp3",
    "author": "Gravity Sound",
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Walking_on_gravel_(Gravity_Sound).mp3"
+   "page": "https://commons.wikimedia.org/wiki/File:Walking_on_gravel_(Gravity_Sound).mp3",
+   "sounds": [
+    "step_gravel"
+   ]
   },
   {
-   "title": "Walking through snow.mp3",
-   "author": "Lukas Beck",
-   "licence": "CC BY 4.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Walking_through_snow.mp3"
+   "title": "R10-44-Footsteps in Leaves",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Footsteps_2)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Footsteps_2",
+   "sounds": [
+    "step_grass"
+   ]
+  },
+  {
+   "title": "R19-07-Footsteps on wood with Leather",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Footsteps_4)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Footsteps_4",
+   "sounds": [
+    "step_wood"
+   ]
+  },
+  {
+   "title": "R10-35-Footsteps in Deep Snow",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Footsteps_2)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Footsteps_2",
+   "sounds": [
+    "step_snow"
+   ]
+  },
+  {
+   "title": "R10-31-Walking in Water",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Footsteps_2)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Footsteps_2",
+   "sounds": [
+    "step_wet"
+   ]
   },
   {
    "title": "WWS FSRTarpan239Dvandriving.ogg",
    "author": "Work With Sounds / Museum of Municipal Engineering",
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:WWS_FSRTarpan239Dvandriving.ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:WWS_FSRTarpan239Dvandriving.ogg",
+   "sounds": [
+    "car_drive"
+   ]
+  },
+  {
+   "title": "VEHCar_Car idles in garage_CS_USC",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (SSE_Library_VEHICLES)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/SSE_Library_VEHICLES",
+   "sounds": [
+    "car_idle"
+   ]
   },
   {
    "title": "WWS CityBusMANSG220engine.ogg",
    "author": "Work With Sounds / Technical Museum of Slovenia",
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg",
+   "sounds": [
+    "bus_drive",
+    "bus_idle"
+   ]
   },
   {
    "title": "WWS CityBusMANSG220dooropeningclosing.ogg",
    "author": "Work With Sounds / Technical Museum of Slovenia",
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220dooropeningclosing.ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220dooropeningclosing.ogg",
+   "sounds": [
+    "door"
+   ]
+  },
+  {
+   "title": "R12-45-Car Horn Beeps",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Bells_Horns_Whistles)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Bells_Horns_Whistles",
+   "sounds": [
+    "horn"
+   ]
+  },
+  {
+   "title": "R29-12-Large Constant Train Moving By",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Trains)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Trains",
+   "sounds": [
+    "train_roll"
+   ]
   },
   {
    "title": "WWS Locomotive664-11882118220REAGAN8221.ogg",
    "author": "Work With Sounds / Technical Museum of Slovenia",
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:WWS_Locomotive664-11882118220REAGAN8221.ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:WWS_Locomotive664-11882118220REAGAN8221.ogg",
+   "sounds": [
+    "loco"
+   ]
   },
   {
    "title": "Nathan P5.ogg",
    "author": "HarveyHenkelmann",
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "page": "https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg",
+   "sounds": [
+    "train_horn"
+   ]
+  },
+  {
+   "title": "OBJWhled_Cart rolling in hallway; 2 takes_CS_USC",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (SSE_Library_OBJECTS)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/SSE_Library_OBJECTS",
+   "sounds": [
+    "wheels"
+   ]
   },
   {
    "title": "American Robin (song), Hollowell Park Trail",
    "author": "National Park Service / J. Job",
    "licence": "Public domain (US government)",
    "licenceUrl": "https://www.nps.gov/subjects/sound/gallery.htm",
-   "page": "https://www.nps.gov/romo/learn/photosmultimedia/sounds-americanrobin.htm"
+   "page": "https://www.nps.gov/romo/learn/photosmultimedia/sounds-americanrobin.htm",
+   "sounds": [
+    "robin"
+   ]
   },
   {
    "title": "Northern Cardinal.ogg",
    "author": "G. McGrane",
    "licence": "Public domain",
    "licenceUrl": "",
-   "page": "https://commons.wikimedia.org/wiki/File:Northern_Cardinal.ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:Northern_Cardinal.ogg",
+   "sounds": [
+    "cardinal"
+   ]
   },
   {
    "title": "American Crow (call), Cub Lake Trail",
    "author": "National Park Service / J. Job",
    "licence": "Public domain (US government)",
    "licenceUrl": "https://www.nps.gov/subjects/sound/gallery.htm",
-   "page": "https://www.nps.gov/romo/learn/photosmultimedia/sounds-americancrow.htm"
+   "page": "https://www.nps.gov/romo/learn/photosmultimedia/sounds-americancrow.htm",
+   "sounds": [
+    "crow"
+   ]
   },
   {
    "title": "Blue Jay.ogg",
    "author": "G. McGrane",
    "licence": "Public domain",
    "licenceUrl": "",
-   "page": "https://commons.wikimedia.org/wiki/File:Blue_Jay.ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Jay.ogg",
+   "sounds": [
+    "jay"
+   ]
+  },
+  {
+   "title": "R01-28-Pigeon Coos",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Animals_Birds)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Animals_Birds",
+   "sounds": [
+    "pigeon"
+   ]
   },
   {
    "title": "Canada Geese",
    "author": "National Park Service & MSU Acoustic Atlas / Jennifer Jerrett",
    "licence": "Public domain (US government)",
    "licenceUrl": "https://www.nps.gov/subjects/sound/gallery.htm",
-   "page": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-canadagoose.htm"
+   "page": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-canadagoose.htm",
+   "sounds": [
+    "geese"
+   ]
   },
   {
    "title": "Crickets Chirping At Night",
    "author": "Lisa Redfern",
    "licence": "Public domain",
    "licenceUrl": "",
-   "page": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html"
+   "page": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html",
+   "sounds": [
+    "cricket"
+   ]
   },
   {
    "title": "Cicada",
    "author": "Mike Koenig",
    "licence": "CC BY 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
-   "page": "https://soundbible.com/920-Cicada.html"
+   "page": "https://soundbible.com/920-Cicada.html",
+   "sounds": [
+    "cicada"
+   ]
+  },
+  {
+   "title": "G55-13-Steady Wind",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (GOLD_TAPE_55_56_Weather-Wind)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind",
+   "sounds": [
+    "wind"
+   ]
   },
   {
    "title": "Rain (1).ogg",
    "author": "ezwa",
    "licence": "Public domain",
    "licenceUrl": "",
-   "page": "https://commons.wikimedia.org/wiki/File:Rain_(1).ogg"
+   "page": "https://commons.wikimedia.org/wiki/File:Rain_(1).ogg",
+   "sounds": [
+    "rain"
+   ]
+  },
+  {
+   "title": "R30-25a-Steady Heavy Rain",
+   "author": "USC Cinema / Sunset Editorial sound effects collection (Red_Library_Nature_Rain)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://archive.org/details/Red_Library_Nature_Rain",
+   "sounds": [
+    "rain_heavy"
+   ]
   },
   {
    "title": "Thunder",
    "author": "National Park Service",
    "licence": "Public domain (US government)",
    "licenceUrl": "https://www.nps.gov/subjects/sound/gallery.htm",
-   "page": "https://www.nps.gov/subjects/sound/sounds-thunder.htm"
+   "page": "https://www.nps.gov/subjects/sound/sounds-thunder.htm",
+   "sounds": [
+    "thunder_near"
+   ]
   },
   {
    "title": "Thunderstorm soundscape, Sunrise Site 2, 2016-06-07 (excerpt)",
    "author": "National Park Service / J. Job",
    "licence": "Public domain (US government)",
    "licenceUrl": "https://www.nps.gov/subjects/sound/gallery.htm",
-   "page": "https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm"
+   "page": "https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm",
+   "sounds": [
+    "thunder_far"
+   ]
   },
   {
    "title": "360703 eguobyte large-crowd-medium-distance-stereo.wav",
    "author": "eguobyte",
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "page": "https://commons.wikimedia.org/wiki/File:360703_eguobyte_large-crowd-medium-distance-stereo.wav"
+   "page": "https://commons.wikimedia.org/wiki/File:360703_eguobyte_large-crowd-medium-distance-stereo.wav",
+   "sounds": [
+    "crowd"
+   ]
   },
   {
    "title": "Water Fountain Noise",
    "author": "Caroline Ford",
    "licence": "CC BY 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
-   "page": "https://soundbible.com/1435-Water-Fountain-Noise.html"
+   "page": "https://soundbible.com/1435-Water-Fountain-Noise.html",
+   "sounds": [
+    "fountain"
+   ]
   }
  ]
 }

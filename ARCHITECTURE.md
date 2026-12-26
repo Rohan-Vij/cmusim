@@ -148,8 +148,8 @@ Shell and data
   Web Audio in it. `src/audio/sounds.ts` lists the sounds; `src/audio/bank.ts` readies each on first use, from the recordings in
   `public/audio/sounds.bin` (index `src/audio/pack.json`; both written by `scripts/sound-pack.mjs` from `data/sounds.json`) or from
   `src/audio/synth.ts` in `src/audio/synth.worker.ts`. A sound with neither stays silent.
-  `internetArchive` in `data/sounds.json` drops or allows every Internet Archive file (local testing only until the user agrees to
-  publish them); each sound then takes its next option, or synthesis. Repack after changing it.
+  `internetArchive` in `data/sounds.json` allows the Internet Archive files; to take them all out, set it to false and run
+  `node scripts/sound-pack.mjs` (it needs no originals for that): those sounds are then made in code.
   Checks: `node --test "src/audio/tests/*.test.mjs"`, `src/audio/tests/mix.browser.mjs` (offline renders: levels, clipping, CPU),
   `src/audio/tests/app.browser.mjs` (the real app).
 - `src/app/play.ts`: the play layer of the shell (Phase D2), its own chunk: `startPlay()` (called by `src/main.ts`

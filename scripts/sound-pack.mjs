@@ -1,6 +1,8 @@
 // Cuts the recordings of the sound engine into one small file (docs: ARCHITECTURE.md "Sound").
 //
 //   node scripts/sound-pack.mjs <dir with the originals> [--out <dir>]
+//   node scripts/sound-pack.mjs [--out <dir>]      without the originals: with "internetArchive": false in data/sounds.json,
+//                                                  takes the Internet Archive recordings out of the pack there is
 //
 // data/sounds.json says what is cut from where (its _doc explains the fields) and whether files from the Internet Archive may
 // be used ("internetArchive"). sources.json, in the dir or next to it, lists each original: { file, title, author, licence,
@@ -18,12 +20,33 @@ import { SOUNDS } from '../src/audio/sounds.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), args = process.argv.slice(2);
 const o = args.indexOf('--out'), OUT = o >= 0 ? path.resolve(args.splice(o, 2)[1]) : ROOT, dir = args[0];
-if (!dir) { console.error('usage: node scripts/sound-pack.mjs <dir> [--out <dir>]'); process.exit(2); }
 const { internetArchive, sounds: plan } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sounds.json'), 'utf8'));
+const write = (p, data) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
+const fromArchive = (page) => /(^|\.|\/)archive\.org\b/i.test(page);
+/** parts: the MP3s; sounds: name -> [offset, length] pairs; files: the credits */
+function save(parts, sounds, files) {
+  const bin = Buffer.concat(parts), alike = files.some((s) => /\bSA\b|share-?alike/i.test(s.licence));
+  write('public/audio/sounds.bin', bin);
+  write('src/audio/pack.json', JSON.stringify({ v: bin.length ? createHash('sha256').update(bin).digest('hex').slice(0, 10) : '', sounds }) + '\n');
+  const note = `Recordings used in CMU Sim. All of them were edited: cut, mixed to mono, filtered, levelled, compressed, and pitched in the game. ${alike ? 'The edited versions of the share-alike recordings stay under that same licence. ' : ''}The other sounds are made in code.`;
+  write('public/licenses/sounds.json', JSON.stringify({ note, files }, null, 1) + '\n');
+  console.log(`${path.join(OUT, 'public/audio/sounds.bin')}: ${(bin.length / 1024).toFixed(0)} kB from ${files.length} originals`);
+}
+
+if (!dir) {
+  if (internetArchive === true) { console.error('usage: node scripts/sound-pack.mjs <dir with the originals> [--out <dir>]'); process.exit(2); }
+  const read = (p) => fs.readFileSync(path.join(ROOT, p)), old = JSON.parse(read('src/audio/pack.json')), bin = read('public/audio/sounds.bin');
+  const files = JSON.parse(read('public/licenses/sounds.json')).files, out = files.filter((f) => fromArchive(f.page)).flatMap((f) => f.sounds);
+  const parts = [], sounds = {};
+  let size = 0;
+  for (const [name, clips] of Object.entries(old.sounds)) if (!out.includes(name)) sounds[name] = clips.map(([from, len]) => { parts.push(bin.subarray(from, from + len)); size += len; return [size - len, len]; });
+  console.log(`taken out: ${out.join(', ') || 'nothing'}`);
+  save(parts, sounds, files.filter((f) => !fromArchive(f.page)));
+  process.exit(0);
+}
 const listed = [path.join(dir, 'sources.json'), path.join(dir, '..', 'sources.json')].find((p) => fs.existsSync(p));
 if (!listed) throw new Error(`no sources.json in or next to ${dir}`);
 const sources = JSON.parse(fs.readFileSync(listed, 'utf8'));
-const fromArchive = (s) => /(^|\.|\/)archive\.org\b/i.test(s.page_url);
 
 const ffmpeg = (name, a, input) => {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...a], { input, maxBuffer: 1 << 28 });
@@ -56,10 +79,10 @@ for (const [name, options] of Object.entries(plan)) {
     if (!src) throw new Error(`${name}: ${opt.file} is not in sources.json: no licence, no use`);
     if (!src.licence || /\b(nc|nd)\b|non-?commercial|no-?deriv/i.test(src.licence)) throw new Error(`${name}: ${opt.file}: "${src.licence}" does not allow this`);
     return { opt, src };
-  }).find(({ src }) => internetArchive === true || !fromArchive(src));
+  }).find(({ src }) => internetArchive === true || !fromArchive(src.page_url));
   if (!usable) { made.push(name); continue; }
   const { opt, src } = usable;
-  used.set(opt.file, src);
+  used.set(opt.file, { src, sounds: [...(used.get(opt.file)?.sounds ?? []), name] });
   // (24 kHz and down use MPEG-2 frames, which are good at low bit rates)
   const rate = [48000, 44100, 32000, 24000, 22050, 16000].find((r) => r <= def.rate) ?? 16000, kbps = opt.kbps ?? (rate >= 32000 ? 56 : rate >= 24000 ? 40 : 24);
   sounds[name] = opt.cuts.map(([at, len]) => {
@@ -77,13 +100,7 @@ for (const [name, options] of Object.entries(plan)) {
     parts.push(mp3); size += mp3.length;
     return span;
   });
-  console.log(`${name.padEnd(14)} ${opt.file.padEnd(30)} ${String(opt.cuts.length).padStart(2)} x ${(opt.cuts.reduce((s, c) => s + c[1], 0) / opt.cuts.length).toFixed(2)} s  ${(sounds[name].reduce((s, p) => s + p[1], 0) / 1024).toFixed(1)} kB  ${src.licence}${fromArchive(src) ? '  [Internet Archive]' : ''}`);
+  console.log(`${name.padEnd(14)} ${opt.file.padEnd(30)} ${String(opt.cuts.length).padStart(2)} x ${(opt.cuts.reduce((s, c) => s + c[1], 0) / opt.cuts.length).toFixed(2)} s  ${(sounds[name].reduce((s, p) => s + p[1], 0) / 1024).toFixed(1)} kB  ${src.licence}${fromArchive(src.page_url) ? '  [Internet Archive]' : ''}`);
 }
-const write = (p, data) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
-const bin = Buffer.concat(parts), all = [...used.values()], alike = all.some((s) => /\bSA\b|share-?alike/i.test(s.licence));
-write('public/audio/sounds.bin', bin);
-write('src/audio/pack.json', JSON.stringify({ v: bin.length ? createHash('sha256').update(bin).digest('hex').slice(0, 10) : '', sounds }) + '\n');
-const note = `Recordings used in CMU Sim. All of them were edited: cut, mixed to mono, filtered, levelled, compressed, and pitched in the game. ${alike ? 'The edited versions of the share-alike recordings stay under that same licence. ' : ''}The other sounds are made in code.`;
-write('public/licenses/sounds.json', JSON.stringify({ note, files: all.map((s) => ({ title: s.title, author: s.author.replace(/^NPS\b/, 'National Park Service'), licence: s.licence, licenceUrl: s.licence_url, page: s.page_url })) }, null, 1) + '\n');
-console.log(`\nInternet Archive files: ${internetArchive === true ? 'USED (local testing only)' : 'dropped'}; without a recording: ${made.join(', ') || 'none'}`);
-console.log(`${path.join(OUT, 'public/audio/sounds.bin')}: ${(bin.length / 1024).toFixed(0)} kB from ${all.length} originals`);
+console.log(`\nInternet Archive files: ${internetArchive === true ? 'used' : 'dropped'}; without a recording: ${made.join(', ') || 'none'}`);
+save(parts, sounds, [...used.values()].map(({ src: s, sounds: n }) => ({ title: s.title, author: s.author.replace(/^NPS\b/, 'National Park Service'), licence: s.licence, licenceUrl: s.licence_url, page: s.page_url, sounds: n })));

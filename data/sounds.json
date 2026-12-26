@@ -1,7 +1,7 @@
 {
   "_doc": "What scripts/sound-pack.mjs cuts from the original recordings (not in the repo) for src/audio. Each sound has options in order of preference: the first whose file may be used wins; with none left it is made in code (src/audio/synth.ts), or silent when marked `real` in src/audio/sounds.ts. An option: file, cuts [[start s, length s], one per variation], hp / lp (Hz), fade [in, out] (s), flat (s: evens out the level of a loop), layers [[start s, speed], ...] (laid over the cut), kbps.",
-  "_archive": "Files from the Internet Archive are cleared for local testing only. true = use them, false = drop all of them. Then run the script again. Keep it false in anything that is published until the user has said yes.",
-  "internetArchive": false,
+  "_archive": "approved by the user on 2026-12-26, set to false to remove them all (then run scripts/sound-pack.mjs; it needs no originals for that)",
+  "internetArchive": true,
   "sounds": {
     "step_concrete": [{ "file": "footsteps-concrete-2.mp3", "cuts": [[2.113, 0.4], [3.093, 0.4], [4.053, 0.4], [6.508, 0.4], [7.043, 0.4], [22.503, 0.4]], "hp": 60 }],
     "step_gravel": [{ "file": "footsteps-gravel-2.mp3", "cuts": [[7.925, 0.42], [6.02, 0.42], [4.84, 0.42], [2.91, 0.44], [1.72, 0.46]], "hp": 60, "fade": [0.004, 0.06] }],
