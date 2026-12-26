@@ -47,7 +47,7 @@ export class MaskBoxes {
   add(key: number, tick: number, x: number, y: number, z: number, hx: number, hy: number, gf: number, gr: number, w: number, h: number, l: number) {
     if (this.n >= this.max || key >= this.tick.length) return;
     const d = this.now.array as Float32Array, b = this.was.array as Float32Array, L = this.last, o = this.n++ * 16, q = key * 16;
-    basis(d, o, x, y - 0.1, z, hx, hy, gf, gr, w + 0.3, h + 0.25, l + 0.3);
+    basis(d, o, x, y + 0.03, z, hx, hy, gf, gr, w + 0.3, h + 0.15, l + 0.3); // (nothing of the road inside)
     const from = this.tick[key] === tick - 1 ? L : d, f = from === L ? q : o;
     for (let i = 0; i < 16; i++) { b[o + i] = from[f + i]; }
     for (let i = 0; i < 16; i++) L[q + i] = d[o + i];
