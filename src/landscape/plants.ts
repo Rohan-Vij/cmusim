@@ -22,7 +22,10 @@ import { bbox, hashN, hashStr, inRings, rng, type Ground } from './util';
  * plant, scaled and tinted like the species (blooms tint it), two with small-only plants split off:
  * 'merged cells'. Buckets of only small plants (flowers, perennials, ferns, groundcover) have their own,
  * shorter view distance, and low / medium give little or no extra view distance to a camera high
- * above the beds. high / ultra draw exactly what they did before the budget pass.
+ * above the beds.
+ * Beyond `thin` metres a bed thins smoothly by plant (src/landscape/foliage.ts LS_FAR): a growing share of the plants
+ * shrinks away while the rest grow to keep the bed covered, and all shrink to nothing at the view distance, so neither
+ * thinning nor the edge of the view pops. Each bucket's `count` follows its nearest plant, so dropped ones cost nothing.
  *
  * low draws no scattered plants at all (`enabled: false`; hedges, walls and lawns are other modules), and
  * below ultra the whole scatter is skipped while flying (src/landscape/impostors.ts skipNearVegetation):
@@ -226,16 +229,18 @@ export interface PlantQuality {
   lite: number;
   /** cells at least this far (m, 3D to the cell's bounds) draw merged: one mesh per cell (Infinity = never) */
   merge: number;
+  /** [start m, end m, share of the plants left from there on]: smooth thinning by distance */
+  thin: [number, number, number];
   shadows: 'none' | 'near';
   /** casters only within this distance (m, 3D to the bucket's bounds); capped at SHADOW_MAX_DIST */
   shadowDist: number;
 }
 /** read as PLANT_QUALITY[q] ?? PLANT_QUALITY.high */
 export const PLANT_QUALITY: Record<string, PlantQuality> = {
-  low: { enabled: false, view: 50, smallView: 22, altitude: 0, density: 0.5, lite: 0, merge: 12, shadows: 'none', shadowDist: 0 },
-  medium: { enabled: true, view: 80, smallView: 40, altitude: 0.2, density: 0.7, lite: 18, merge: 40, shadows: 'near', shadowDist: 25 },
-  high: { enabled: true, view: 130, smallView: 130, altitude: 0.5, density: 1, lite: Infinity, merge: Infinity, shadows: 'near', shadowDist: 35 },
-  ultra: { enabled: true, view: 130, smallView: 130, altitude: 0.5, density: 1, lite: Infinity, merge: Infinity, shadows: 'near', shadowDist: 35 },
+  low: { enabled: false, view: 50, smallView: 22, altitude: 0, density: 0.5, lite: 0, merge: 12, thin: [30, 50, 1], shadows: 'none', shadowDist: 0 },
+  medium: { enabled: true, view: 80, smallView: 40, altitude: 0.2, density: 0.7, lite: 18, merge: 40, thin: [26, 70, 0.4], shadows: 'near', shadowDist: 25 },
+  high: { enabled: true, view: 130, smallView: 130, altitude: 0.5, density: 1, lite: 45, merge: Infinity, thin: [36, 100, 0.3], shadows: 'near', shadowDist: 35 },
+  ultra: { enabled: true, view: 130, smallView: 130, altitude: 0.5, density: 1, lite: Infinity, merge: Infinity, thin: [60, 130, 0.45], shadows: 'near', shadowDist: 35 },
 };
 const plantQuality = (q: string) => PLANT_QUALITY[q] ?? PLANT_QUALITY.high;
 
@@ -276,12 +281,13 @@ function topOf(g: THREE.BufferGeometry) {
   g.computeBoundingBox();
   return g.boundingBox!.max.y;
 }
-/** a geometry sharing `src`'s attributes / index plus a per-instance aLeaf */
-function withLeaf(src: THREE.BufferGeometry, leaf: THREE.InstancedBufferAttribute) {
+/** a geometry sharing `src`'s attributes / index plus per-instance aRank (and aLeaf) */
+function withInst(src: THREE.BufferGeometry, rank: THREE.InstancedBufferAttribute, leaf: THREE.InstancedBufferAttribute | null) {
   const g = new THREE.BufferGeometry();
   g.setIndex(src.index);
   for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a);
-  g.setAttribute('aLeaf', leaf);
+  g.setAttribute('aRank', rank);
+  if (leaf) g.setAttribute('aLeaf', leaf);
   g.boundingSphere = src.boundingSphere?.clone() ?? null;
   return g;
 }
@@ -338,6 +344,7 @@ export class PlantScatter {
   /** every bucket mesh; hidden while the preset disables plants or the camera is flying */
   private readonly scatter = new THREE.Group();
   private buckets: Bucket[] = [];
+  private readonly far = { uFar: { value: new THREE.Vector4() }, uFarUp: { value: 0 } };
   /** bounds of each cell's plants (all buckets of the cell) */
   private readonly cells: THREE.Sphere[] = [];
   /** per cell, this frame: 1 = draw the merged buckets, 0 = the species buckets */
@@ -449,9 +456,9 @@ export class PlantScatter {
     }
 
     const opts = { leafScale: 9, side: THREE.DoubleSide, clump: 0.7, twig: '#6e6156' };
-    const thinMat = foliageMaterial({ ...opts, thinning: true });
+    const thinMat = foliageMaterial({ ...opts, thinning: true, far: this.far });
     const thinDepth = foliageDepthMaterial({ ...opts, thinning: true });
-    const fullMat = foliageMaterial({ ...opts, thinning: false });
+    const fullMat = foliageMaterial({ ...opts, thinning: false, far: this.far });
     const fullDepth = foliageDepthMaterial({ ...opts, thinning: false });
 
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
@@ -466,12 +473,13 @@ export class PlantScatter {
       items.sort((a, b) => a.order - b.order);
       const casts = !isMerged && items.every((it) => it.look.casts);
       const thin = items.some((it) => it.look.leaf < FULL_LEAF);
+      const rank = new THREE.InstancedBufferAttribute(Float32Array.from(items, (_, k) => (k + 0.5) / items.length), 1);
       const aLeaf = thin ? new THREE.InstancedBufferAttribute(Float32Array.from(items, (it) => it.look.leaf), 1) : null;
       // [full, lite, thin]: both geometry variants share the instance data (matrices, colours, aLeaf)
       const layers: [THREE.BufferGeometry, THREE.BufferGeometry, boolean][] = [
-        aLeaf ? [withLeaf(geo.leaf, aLeaf), withLeaf(geo.liteLeaf, aLeaf), true] : [geo.leaf, geo.liteLeaf, false],
+        [withInst(geo.leaf, rank, aLeaf), withInst(geo.liteLeaf, rank, aLeaf), !!aLeaf],
       ];
-      if (geo.bloom) layers.push([geo.bloom, geo.liteBloom ?? geo.bloom, false]);
+      if (geo.bloom) layers.push([withInst(geo.bloom, rank, null), withInst(geo.liteBloom ?? geo.bloom, rank, null), false]);
       const small = items.every((it) => it.look.small);
       const cell = cellOf(cellKey);
       const bucket: Bucket = { meshes: [], geos: [], n: items.length, sphere: new THREE.Sphere(), casts, small, cell, merged: isMerged };
@@ -530,6 +538,8 @@ export class PlantScatter {
   setQuality(quality: string) {
     this.q = plantQuality(quality);
     this.qName = quality;
+    this.far.uFar.value.set(...this.q.thin, this.q.view);
+    this.far.uFarUp.value = this.q.altitude;
     for (const b of this.buckets) {
       const n = Math.min(b.n, Math.ceil(b.n * this.q.density));
       for (const im of b.meshes) {
@@ -573,9 +583,13 @@ export class PlantScatter {
       const d3 = Math.max(0, Math.sqrt(dx * dx + dy * dy + dz * dz) - b.sphere.radius);
       const cast = vis && shadows && b.casts && d3 < shadowDist;
       const lite = d3 >= q.lite ? 1 : 0;
+      // plants past the thinning share of the bucket's nearest one are all shrunk to nothing
+      const keep = 1 - (1 - q.thin[2]) * THREE.MathUtils.smoothstep(flat - Math.max(0, -dy + b.sphere.radius) * q.altitude, q.thin[0], q.thin[1]);
+      const n = Math.min(b.n, Math.ceil(b.n * Math.min(q.density, keep * 1.12)));
       for (let k = 0; k < b.meshes.length; k++) {
         const im = b.meshes[k];
-        im.visible = vis && im.count > 0;
+        im.count = n;
+        im.visible = vis && n > 0;
         if (vis) {
           const g = b.geos[k][lite];
           if (im.geometry !== g) im.geometry = g;

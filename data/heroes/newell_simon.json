@@ -27,9 +27,9 @@
   "metrics": {
     "iou": 0.8618,
     "roofMedian": 0.149,
-    "tris": 28533,
+    "tris": 28543,
     "calls": 16,
-    "kb": 668.6
+    "kb": 668.9
   },
   "sources": [
     "blender/newell_simon.blend, collection NEWELL_SIMON (scripts in blender/reference/newell_simon/src; NOTES.md, REVIEW.md)",

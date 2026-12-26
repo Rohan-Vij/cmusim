@@ -6,10 +6,13 @@
 //    per cooldownS; never below low; never up
 // 4. a short dip, lone stalls (compiles), a long gap (hidden tab), a blocked stretch (a panel, a switch compiling) and
 //    hold() don't step; a machine where every frame is long (0.5 fps) or slow play with stalls still steps
-// 5. the one-time hint: a steady fast frame rate on low, once
+// 5. measured Auto: a stored result only for the same build, GPU and window size; up one preset when predicted to hold
+//    upFps, down when the running one is under keepFps, never past the ceiling or AUTO.max, never oscillating
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { autoLevel, choiceLabel, resolveStartQuality, STEP_DOWN, StepDown, stepBelow } from '../qualityAuto.ts';
+import {
+  AUTO, autoLevel, choiceLabel, nextPreset, predictFps, QUALITY_ORDER, rank, readMeasured, resolveStartQuality, STEP_DOWN, StepDown, stepBelow, summarize,
+} from '../qualityAuto.ts';
 
 const start = (url, saved, stepped, detected = 'high') => resolveStartQuality({ url, saved, stepped, detected });
 
@@ -92,7 +95,7 @@ test('step-down: at most one step per cooldown, down to low and never below; nev
     assert.ok(steps[i].t - steps[i - 1].t >= STEP_DOWN.cooldownS - 1e-9, `steps ${steps[i - 1].t} → ${steps[i].t}`);
   }
   assert.equal(r.q, 'low');
-  // fast again on low: no step up (only, at most, the hint)
+  // fast again on low: this machine never steps up (measured Auto does)
   const fast = run(m, r.t, 120, 60, 'low');
   assert.ok(fast.events.every((e) => e.ev !== 'step'));
 });
@@ -181,15 +184,99 @@ test('step-down: on low, slow frames never step', () => {
   assert.deepEqual(run(m, 0, 300, 5, 'low').events, []);
 });
 
-test('hint: once, on low at a steady 60 for hintS; never on other presets; never twice', () => {
-  const m = new StepDown(0);
-  const r = run(m, 0, STEP_DOWN.graceS + STEP_DOWN.hintS + 1, 60, 'low');
-  assert.deepEqual(r.events.map((e) => e.ev), ['hint']);
-  assert.deepEqual(run(m, r.t, 200, 60, 'low').events, []);
-  assert.deepEqual(run(new StepDown(0), 0, 200, 60, 'medium').events, []);
-  assert.deepEqual(run(new StepDown(0, STEP_DOWN, true), 0, 200, 60, 'low').events, [], 'already hinted (localStorage)');
-  // 45 fps on low: no hint
-  assert.deepEqual(run(new StepDown(0), 0, 200, 45, 'low').events, []);
+const DAY = 864e5, HERE = { build: 'index-abc.js', gpu: 'GPU', pixels: 2e6, at: 100 * DAY };
+const RECORD = { ...HERE, preset: 'medium', ceiling: 'high' };
+
+test('measured: a stored result counts for the same build, GPU and window size only', () => {
+  const read = (over = {}, now = HERE) => readMeasured(JSON.stringify({ ...RECORD, ...over }), now);
+  assert.equal(read()?.preset, 'medium');
+  assert.equal(read({}, { ...HERE, build: 'index-def.js' }), null, 'a new build measures again');
+  assert.equal(read({}, { ...HERE, gpu: 'other' }), null);
+  assert.equal(read({}, { ...HERE, pixels: HERE.pixels * AUTO.pixels * 1.1 }), null);
+  assert.equal(read({}, { ...HERE, pixels: HERE.pixels * 1.1 })?.preset, 'medium');
+  assert.equal(read({ preset: 'high', ceiling: 'medium' })?.preset, 'medium', 'never above its ceiling');
+  for (const junk of [null, '', '{', 'null', '7', '"high"', '{}']) assert.equal(readMeasured(junk, HERE), null);
+  assert.equal(read({ preset: 'cinema' }), null);
+});
+
+test('measured: a preset that failed stays off for retryDays, and what ran well stays the start', () => {
+  const read = (days) => readMeasured(JSON.stringify({ ...RECORD, preset: 'medium', ceiling: 'medium' }), { ...HERE, at: HERE.at + days * DAY });
+  assert.equal(read(AUTO.retryDays - 1).ceiling, 'medium');
+  assert.equal(read(AUTO.retryDays + 1).ceiling, 'ultra');
+  assert.equal(read(AUTO.retryDays + 1).preset, 'medium');
+});
+
+test('measured: the slower of CPU and GPU sets the pace, the game\'s own time included', () => {
+  const p = { preset: 'medium', cpuMs: 4, totalMs: 22 };
+  assert.equal(predictFps({ ...p, logicMs: 5 }, 'medium'), predictFps(p, 'medium'), 'GPU-bound: the game runs alongside');
+  assert.ok(predictFps({ ...p, logicMs: 40 }, 'medium') < 1000 / 44, 'CPU-bound: a cheaper preset hardly helps');
+  assert.ok(predictFps({ ...p, logicMs: 40 }, 'low') < 1000 / 43);
+});
+
+test('measured: replaces the detected preset, under the URL, the saved choice and the session step-down', () => {
+  const s = (o) => resolveStartQuality({ url: null, saved: null, stepped: null, detected: 'low', measured: 'high', ...o });
+  assert.equal(s().quality, 'high');
+  assert.equal(s().choice, 'auto');
+  assert.equal(s({ stepped: 'medium' }).quality, 'medium');
+  assert.equal(s({ saved: 'low' }).quality, 'low');
+  assert.equal(s({ url: 'ultra' }).quality, 'ultra');
+  assert.equal(s({ measured: null }).quality, 'low');
+});
+
+/** a device: ms of CPU and GPU a frame costs on low; the probe sees the preset's true cost, `noise` off */
+const device = (cpu, gpu, noise = () => 1, cost = AUTO.cost) => (preset) => {
+  const c = cpu * cost[preset].cpu * noise(), g = gpu * cost[preset].gpu * noise();
+  return { preset, cpuMs: c, totalMs: c + g };
+};
+
+test('measured: a fast device climbs one preset per probe to AUTO.max, a slow one stays on low', () => {
+  const walk = (dev, q, ceiling = 'ultra', n = 6) => { const out = [q]; for (let i = 0; i < n; i++) out.push(q = nextPreset(dev(q), ceiling)); return out; };
+  assert.deepEqual(walk(device(1.5, 1), 'low').slice(0, 4), ['low', 'medium', 'high', 'high']);
+  assert.equal(walk(device(1.5, 1), 'low').at(-1), AUTO.max);
+  assert.ok(walk(device(5, 25), 'low').every((q) => q === 'low'));
+  assert.equal(walk(device(5, 25), 'high').at(-1), 'low', 'and one that starts too high comes down');
+  assert.equal(walk(device(1.5, 1), 'low', 'medium').at(-1), 'medium', 'the ceiling holds');
+});
+
+test('measured: settles, with 8 % noise, for any device', () => {
+  let seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let cpu = 1; cpu < 20; cpu += 1.5) for (let gpu = 0.5; gpu < 40; gpu *= 1.25) {
+    const dev = device(cpu, gpu, () => 0.92 + 0.16 * rnd());
+    for (const from of ['low', 'high']) {
+      let q = from, turns = 0, dir = 0;
+      for (let i = 0; i < 40; i++) {
+        const n = nextPreset(dev(q), 'ultra'), d = Math.sign(rank(n) - rank(q));
+        if (d && dir && d !== dir) turns++;
+        if (d) dir = d;
+        q = n;
+      }
+      assert.ok(turns <= 1, `cpu ${cpu} gpu ${gpu} from ${from}: ${turns} turns`);
+    }
+  }
+});
+
+test('measured: a wrong cost table cannot make it oscillate once the failed preset is the ceiling', () => {
+  const real = { ...AUTO.cost, medium: { cpu: 3, gpu: 8 } }; // medium is far dearer than AUTO.cost says
+  const dev = device(4, 4, undefined, real);
+  let q = 'low', ceiling = 'ultra', ups = 0;
+  for (let i = 0; i < 20; i++) {
+    const n = nextPreset(dev(q), ceiling);
+    if (rank(n) > rank(q)) ups++;
+    if (rank(n) < rank(q)) ceiling = n; // as src/render/qualityControl.ts does
+    q = n;
+  }
+  assert.equal(ups, 1);
+  assert.equal(q, 'low');
+});
+
+test('measured: the table is ordered, a junk probe changes nothing, and the summary drops the first frame', () => {
+  assert.ok(AUTO.upFps > AUTO.keepFps * 1.2);
+  for (let i = 1; i < QUALITY_ORDER.length; i++) assert.ok(AUTO.cost[QUALITY_ORDER[i]].gpu > AUTO.cost[QUALITY_ORDER[i - 1]].gpu);
+  assert.equal(nextPreset({ preset: 'medium', cpuMs: NaN, totalMs: 0 }, 'ultra'), 'medium');
+  assert.ok(predictFps({ preset: 'low', cpuMs: 5, totalMs: 15 }, 'high') < predictFps({ preset: 'low', cpuMs: 5, totalMs: 15 }, 'medium'));
+  assert.deepEqual(summarize([[90, 200], [3, 10], [5, 12], [4, 11]].map(([cpuMs, totalMs]) => ({ cpuMs, totalMs }))), { cpuMs: 4, totalMs: 11 });
+  assert.deepEqual(summarize([]), { cpuMs: 0, totalMs: 0 });
 });
 
 test('sample() allocates nothing per frame', () => {

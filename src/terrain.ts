@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import type { GroundFeature, Meta, Tree } from './data';
 import { GroundMap, groundMaterial } from './groundcover';
+import { gridHeight } from './heightGrid';
 import { onQuality } from './landscape/util';
 import { renderUniforms } from './render/materials';
+import { cutHole, type GroundHole } from './terrainHole';
 
 /**
  * Terrain tiles: TILE_CELLS x TILE_CELLS grid cells each (128 m at 1 m cells), so the tile count grows with the map
@@ -21,6 +23,10 @@ export const TERRAIN_LOD: Record<string, [number, number]> = {
   high: [200, 480],
   ultra: [280, 640],
 };
+
+/** drawn after every other opaque object (the default order, 0) and before the sky dome (1e6): three sorts opaque
+ *  objects by material before depth, so without this the ground is shaded behind buildings, trees and walls */
+const TERRAIN_ORDER = 100;
 
 const _camPos = new THREE.Vector3();
 
@@ -118,21 +124,19 @@ function stepIndices(i0: number, i1: number, step: number): number[] {
  */
 function tileGeometry(heights: Float32Array, normals: Float32Array, t: Meta['terrain'],
   i0: number, i1: number, j0: number, j1: number, step: number): THREE.BufferGeometry {
-  const { nx, ny, cell, x0, y0 } = t;
+  const { nx, cell, x0, y0 } = t;
   const is = stepIndices(i0, i1, step), js = stepIndices(j0, j1, step);
   const tw = is.length, th = js.length;
   const skirt = SKIRT[step] ?? 0;
   const ring = skirt ? 2 * (tw - 1) + 2 * (th - 1) : 0;
   const nv = tw * th + ring;
-  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+  const pos = new Float32Array(nv * 3), nrm = new Int16Array(nv * 4); // (the ground shader works from the position: no uv)
   const put = (v: number, gi: number, gj: number, drop: number) => {
     const k = gj * nx + gi;
     pos[v * 3] = x0 + gi * cell;
     pos[v * 3 + 1] = heights[k] - drop;
     pos[v * 3 + 2] = -(y0 + gj * cell);
-    nrm[v * 3] = normals[k * 3]; nrm[v * 3 + 1] = normals[k * 3 + 1]; nrm[v * 3 + 2] = normals[k * 3 + 2];
-    uv[v * 2] = gi / (nx - 1);
-    uv[v * 2 + 1] = gj / (ny - 1);
+    for (let a = 0; a < 3; a++) nrm[v * 4 + a] = Math.round(normals[k * 3 + a] * 32767);
   };
   for (let j = 0, v = 0; j < th; j++) for (let i = 0; i < tw; i++, v++) put(v, is[i], js[j], 0);
   const quads = (tw - 1) * (th - 1);
@@ -164,10 +168,9 @@ function tileGeometry(heights: Float32Array, normals: Float32Array, t: Meta['ter
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const nAttr = new THREE.BufferAttribute(nrm, 3);
+  const nAttr = new THREE.BufferAttribute(nrm, 4, true);
   releaseAfterUpload(nAttr);
   geo.setAttribute('normal', nAttr);
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
@@ -184,6 +187,8 @@ export class Terrain {
   /** heights as an R32F texture for vertex shaders (grass ring) */
   readonly heightTex: THREE.DataTexture;
   private readonly h: Float32Array;
+  /** tile edges in grid nodes along x and y */
+  private readonly cuts: [number[], number[]];
   private readonly t: Meta['terrain'];
 
   /** `ground` = OSM ground cover then hand-authored landscape surfaces (drawn in order, later on top). */
@@ -207,6 +212,7 @@ export class Terrain {
       return Array.from({ length: k + 1 }, (_, t) => Math.round((t * (n - 1)) / k));
     };
     const cutsX = cuts(nx), cutsY = cuts(ny);
+    this.cuts = [cutsX, cutsY];
     const tn = performance.now();
     const allNormals = gridNormals(heights, nx, ny, cell);
     performance.measure('cm:terrain-normals', { start: tn, end: performance.now() });
@@ -222,6 +228,7 @@ export class Terrain {
           const mesh = new THREE.Mesh(geo, material);
           mesh.name = level ? `terrain-tile-${tx}-${ty}:lod${level}` : `terrain-tile-${tx}-${ty}`;
           mesh.receiveShadow = true;
+          mesh.renderOrder = TERRAIN_ORDER;
           mesh.frustumCulled = true;
           mesh.matrixAutoUpdate = false;
           mesh.updateMatrix();
@@ -262,14 +269,36 @@ export class Terrain {
       const f = this.underground(x, y, z);
       if (f !== null) return f;
     }
-    const { nx, ny, cell, x0, y0 } = this.t;
-    const fx = Math.min(Math.max((x - x0) / cell, 0), nx - 1.001);
-    const fy = Math.min(Math.max((y - y0) / cell, 0), ny - 1.001);
-    const i = Math.floor(fx), j = Math.floor(fy);
-    const tx = fx - i, ty = fy - j;
-    const h = this.h;
-    const a = h[j * nx + i], b = h[j * nx + i + 1], c = h[(j + 1) * nx + i], e = h[(j + 1) * nx + i + 1];
-    return tx >= ty ? a + (b - a) * tx + (e - b) * ty : a + (e - c) * tx + (c - a) * ty;
+    return gridHeight(this.h, this.t, x, y);
+  }
+
+  /** How far (m, >= 0) the coarser drawn levels stand above the real ground at (x, y): what lies on it is lifted by it. */
+  coarseRise(x: number, y: number): number {
+    const { nx, ny, cell, x0, y0 } = this.t, h = this.h;
+    const fx = Math.min(Math.max((x - x0) / cell, 0), nx - 1.001), fy = Math.min(Math.max((y - y0) / cell, 0), ny - 1.001);
+    const cx = this.cuts[0], cy = this.cuts[1];
+    let u = Math.min(Math.floor(fx / (TILE_CELLS + 1)), cx.length - 2), v = Math.min(Math.floor(fy / (TILE_CELLS + 1)), cy.length - 2);
+    while (u < cx.length - 2 && fx >= cx[u + 1]) u++; // (no tile is wider than TILE_CELLS: the guess is never too far)
+    while (v < cy.length - 2 && fy >= cy[v + 1]) v++;
+    let top = -Infinity;
+    for (let l = 1; l < LOD_STEPS.length; l++) {
+      const step = LOD_STEPS[l];
+      const i0 = cx[u] + Math.floor((fx - cx[u]) / step) * step, i1 = Math.min(i0 + step, cx[u + 1]), tx = (fx - i0) / (i1 - i0);
+      const j0 = cy[v] + Math.floor((fy - cy[v]) / step) * step, j1 = Math.min(j0 + step, cy[v + 1]), ty = (fy - j0) / (j1 - j0);
+      const a = h[j0 * nx + i0], b = h[j0 * nx + i1], c = h[j1 * nx + i0], e = h[j1 * nx + i1];
+      top = Math.max(top, tx >= ty ? a + (b - a) * tx + (e - b) * ty : a + (e - c) * tx + (c - a) * ty);
+    }
+    return Math.max(0, top - gridHeight(h, this.t, x, y));
+  }
+
+  /** Leave a box out of the drawn ground (heightAt() is unchanged). Before the first frame. */
+  cut(hole: GroundHole) {
+    const reach = Math.hypot(Math.max(Math.abs(hole.u0), Math.abs(hole.u1)), hole.half);
+    for (const lod of this.tiles) {
+      const b = lod.bounds;
+      if (hole.x + reach < b.min.x || hole.x - reach > b.max.x || -hole.y + reach < b.min.z || -hole.y - reach > b.max.z) continue;
+      for (const l of lod.levels) cutHole((l.object as THREE.Mesh).geometry, hole);
+    }
   }
 
   bounds() {

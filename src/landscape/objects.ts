@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LandObject } from '../data';
 import { finalizeMaterial, landscapeMaterial } from '../render/materials';
+import { batchTwins } from '../render/drawBatch';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
-import { freeze, measureStep, onQuality, paint, rng, tile, TILE, tileLOD, type DrawClass, type Ground } from './util';
+import { freeze, measureStep, onQuality, paint, rng, tile, TILE, tileLOD, type DrawClass, flatNormals, type Ground } from './util';
 
 // campus banners (./banners.ts): their own chunk, requested as this module loads (long before the data is in)
 let banners: typeof import('./banners') | null = null;
@@ -30,6 +31,27 @@ const UP = V(0, 1, 0);
 const ONE = V(1, 1, 1);
 const WHITE = new THREE.Color(1, 1, 1);
 
+/** unit cylinders (height 1, no index) by radii, segments and caps: a site has thousands of rails and posts */
+const barShapes = new Map<string, Float32Array>();
+const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _d = new THREE.Vector3();
+
+/** A cylinder from `a` to `b` (radius `r` there, `rTop` at `b`): CylinderGeometry's triangles, positions only. */
+function barGeometry(a: THREE.Vector3, b: THREE.Vector3, len: number, rTop: number, r: number, seg: number, open: boolean): THREE.BufferGeometry {
+  const key = `${rTop}|${r}|${seg}|${open}`;
+  let unit = barShapes.get(key);
+  if (!unit) barShapes.set(key, (unit = new THREE.CylinderGeometry(rTop, r, 1, seg, 1, open).toNonIndexed().getAttribute('position').array as Float32Array));
+  const e = _m.makeRotationFromQuaternion(_q.setFromUnitVectors(UP, _d.subVectors(b, a).normalize())).elements;
+  const f = Math.fround, lo = f(f(-len / 2) + len / 2), hi = f(f(len / 2) + len / 2);
+  const out = new Float32Array(unit.length);
+  for (let i = 0; i < out.length; i += 3) {
+    const x = unit[i], y = unit[i + 1] > 0 ? hi : lo, z = unit[i + 2];
+    out[i] = f(e[0] * x + e[4] * y + e[8] * z) + a.x;
+    out[i + 1] = f(e[1] * x + e[5] * y + e[9] * z) + a.y;
+    out[i + 2] = f(e[2] * x + e[6] * y + e[10] * z) + a.z;
+  }
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(out, 3));
+}
+
 export class Kit {
   readonly parts: Record<PartKind, THREE.BufferGeometry[]> = { hard: [], emissive: [], glass: [], foliage: [] };
   add(geo: THREE.BufferGeometry, colour: string, kind: PartKind = 'hard', m?: THREE.Matrix4) {
@@ -52,9 +74,7 @@ export class Kit {
   bar(a: THREE.Vector3, b: THREE.Vector3, r: number, c: string, seg = 6, kind: PartKind = 'hard', r2 = r) {
     const len = a.distanceTo(b);
     if (len < 1e-4) return this;
-    const g = new THREE.CylinderGeometry(r2, r, len, seg, 1, false).translate(0, len / 2, 0);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, b.clone().sub(a).normalize())).translate(a.x, a.y, a.z);
-    return this.add(g, c, kind);
+    return this.add(barGeometry(a, b, len, r2, r, seg, false), c, kind);
   }
   /** continuous round rail through `pts`: inner joints are open tubes, only the two ends are capped */
   rail(pts: THREE.Vector3[], r: number, c: string, seg = 6, kind: PartKind = 'hard') {
@@ -62,9 +82,7 @@ export class Kit {
     for (let i = 0; i < n; i++) {
       const a = pts[i], b = pts[i + 1], len = a.distanceTo(b);
       if (len < 1e-4) continue;
-      const g = new THREE.CylinderGeometry(r, r, len, seg, 1, i > 0 && i < n - 1).translate(0, len / 2, 0);
-      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, b.clone().sub(a).normalize())).translate(a.x, a.y, a.z);
-      this.add(g, c, kind);
+      this.add(barGeometry(a, b, len, r, r, seg, i > 0 && i < n - 1), c, kind);
     }
     return this;
   }
@@ -88,7 +106,7 @@ export class Kit {
         return n;
       });
       const g = mergeGeometries(list, false)!;
-      g.computeVertexNormals();
+      flatNormals(g);
       g.computeBoundingSphere();
       out[k] = g;
     }
@@ -919,18 +937,24 @@ export function buildObjectGeometry(o: LandObject) {
 let mats: Record<PartKind, THREE.Material> | null = null;
 export function objectMaterials(): Record<PartKind, THREE.Material> {
   if (mats) return mats;
-  const emissive = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.4 });
-  emissive.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');
+  const emissive = () => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.4 });
+    m.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');
+    };
+    m.customProgramCacheKey = () => 'cmusim-emissive-vc';
+    return finalizeMaterial(m, 'emissive');
   };
-  emissive.customProgramCacheKey = () => 'cmusim-emissive-vc';
   const glass = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.35, roughness: 0.08, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
   mats = {
     hard: landscapeMaterial('object'),
-    emissive: finalizeMaterial(emissive, 'emissive'),
+    emissive: emissive(),
     glass: finalizeMaterial(glass, 'glass'),
     foliage: foliageMaterial({ leafScale: 6 }),
   };
+  // the opaque parts draw merged (src/render/drawBatch.ts)
+  batchTwins.set(mats.hard, landscapeMaterial('object'));
+  batchTwins.set(mats.emissive, emissive());
   return mats;
 }
 

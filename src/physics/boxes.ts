@@ -16,6 +16,9 @@ const F = 12; // floats per box: id, cx, cz, ax, az, hl, hw, y0, y1, vx, vz, om
 /** frames further apart than this (s: a stall, a hidden tab) measure no velocity */
 const MAX_DT = 0.5;
 
+/** what MovingBoxes.sweep met */
+export interface BoxHit { t: number; nx: number; nz: number; depth: number; id: number }
+
 export class MovingBoxes {
   private d = new Float64Array(F * 16);
   /** last frame's boxes (for the velocities) */
@@ -55,6 +58,13 @@ export class MovingBoxes {
       d[o + 11] = Math.atan2(cr, dot) / dt;
       break;
     }
+  }
+
+  /** Add every box of another set as it is this frame, velocities included. */
+  addAll(o: MovingBoxes) {
+    while ((this.n + o.n) * F > this.d.length) { const d = new Float64Array(this.d.length * 2); d.set(this.d); this.d = d; }
+    this.d.set(o.d.subarray(0, o.n * F), this.n * F);
+    this.n += o.n;
   }
 
   /**
@@ -102,6 +112,53 @@ export class MovingBoxes {
     }
     out[0] = x; out[1] = z;
     return moved;
+  }
+
+  /**
+   * Move an upright cylinder (axis at x, z, radius r, from y `lo` to `hi`) by the unit direction (vx, vz) for `max` m:
+   * the first box side it meets. `out` gets the distance until then (0 when it overlaps already), the outward normal,
+   * how deep it is in (m) and the box id. Boxes it moves away from don't count. max = 0: only what it overlaps, the
+   * deepest one. Swept, so nothing is stepped through at any speed.
+   */
+  sweep(x: number, z: number, vx: number, vz: number, max: number, lo: number, hi: number, r: number, out: BoxHit): boolean {
+    const d = this.d;
+    let found = false;
+    for (let o = 0; o < this.n * F; o += F) {
+      if (hi <= d[o + 7] || lo >= d[o + 8]) continue;
+      const ax = d[o + 3], az = d[o + 4], hl = d[o + 5], hw = d[o + 6], dx = x - d[o + 1], dz = z - d[o + 2];
+      const far = hl + hw + r + max;
+      if (Math.abs(dx) > far || Math.abs(dz) > far) continue;
+      const u = dx * ax + dz * az, w = -dx * az + dz * ax, du = vx * ax + vz * az, dw = -vx * az + vz * ax;
+      const cu = Math.max(-hl, Math.min(hl, u)), cw = Math.max(-hw, Math.min(hw, w)), gap = Math.hypot(u - cu, w - cw);
+      let t = 0, nu = 0, nw = 0, depth = 0;
+      if (gap < r) {
+        if (gap > 1e-9) { nu = (u - cu) / gap; nw = (w - cw) / gap; depth = r - gap; }
+        else if (hw - Math.abs(w) <= hl - Math.abs(u)) { nw = w < 0 ? -1 : 1; depth = hw - Math.abs(w) + r; } // inside: the nearer side
+        else { nu = u < 0 ? -1 : 1; depth = hl - Math.abs(u) + r; }
+        if (max > 0 && du * nu + dw * nw >= 0) continue;
+      } else {
+        // the box grown by r, then the round corners
+        let t1 = max, ok = max > 0;
+        for (const [p, v, h] of [[u, du, hl + r], [w, dw, hw + r]]) {
+          if (Math.abs(v) < 1e-9) { if (Math.abs(p) >= h) ok = false; continue; }
+          t = Math.max(t, (-Math.sign(v) * h - p) / v); t1 = Math.min(t1, (Math.sign(v) * h - p) / v);
+        }
+        if (!ok || t >= t1) continue;
+        const qu = u + du * t, qw = w + dw * t;
+        if (Math.abs(qu) > hl && Math.abs(qw) > hw) {
+          const eu = u - Math.sign(qu) * hl, ew = w - Math.sign(qw) * hw, b = eu * du + ew * dw, c = eu * eu + ew * ew - r * r, q = b * b - c;
+          if (b >= 0 || q < 0) continue;
+          t = -b - Math.sqrt(q);
+          if (t > max) continue;
+          nu = (eu + du * t) / r; nw = (ew + dw * t) / r;
+        } else if (Math.abs(qu) > hl) nu = Math.sign(qu); else nw = Math.sign(qw);
+      }
+      if (found && (t > out.t || (t === out.t && depth <= out.depth))) continue;
+      found = true;
+      out.t = t; out.depth = depth; out.id = d[o];
+      out.nx = nu * ax - nw * az; out.nz = nu * az + nw * ax;
+    }
+    return found;
   }
 
   /** The highest box top over (x, z) between `bottom` and `top`: its id and height in `out`, or false. */

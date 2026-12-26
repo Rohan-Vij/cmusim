@@ -272,7 +272,7 @@ glass naming ok. There are 182 mesh objects. Window rows are Array modifiers on 
   north entrance would not be legible in the obliques.
 
 ### Massing changes
-- The bar and pavilion prisms were inset by 0.30 m on every skinned face (`M_NorthBar` N/W/E, `M_NorthPavilionW/E` N/W/E,
+- The bar and pavilion prisms were inset by 0.30 m on every skinned face (`M_NorthBar` N/S/W/E, `M_NorthPavilionW` N/S/W/E, `M_NorthPavilionE` N/W/E,
   `M_SouthBar` S/W/E). The skins' outer faces stay on the lidar line.
 - The infill end polygons became glass. The roof undersides became soffit.
 - `M_InfillEast_Roof` top 14.25 → 13.95 (skylight spring, from the raw lidar).

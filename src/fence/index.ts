@@ -183,11 +183,8 @@ export async function installFence(app: FenceApp, opts: FenceOptions = {}): Prom
     () => (app.player as { collider?: { raycastFirst?: unknown } } | null)?.collider as never,
     app.player?.eye ? (() => app.player!.eye!(eyeAt)) : null);
 
-  // programs: the paint material (scene lights), the atlas passes and the tool helpers, before the first frame
+  // the atlas passes' programs; the group's and the tool helpers' compile with the scene's (render/pipeline.ts warmup)
   atlas.compile();
-  for (const h of tool.helpers) h.visible = true;
-  for (const o of [group, ...tool.helpers]) await app.renderer.compileAsync(o, app.camera, app.scene);
-  for (const h of tool.helpers) h.visible = false;
 
   // input
   const disposers: (() => void)[] = [];

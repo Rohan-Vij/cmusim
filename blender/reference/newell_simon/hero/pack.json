@@ -1,11 +1,11 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\newell_simon.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\newell_simon.glb",
- "inputKb": 2337.4,
- "kb": 668.6,
+ "inputKb": 2305.9,
+ "kb": 668.9,
  "meshes": 8,
  "primitives": 16,
- "tris": 28533,
+ "tris": 28543,
  "materials": 16,
  "materialNames": [
   "MAT_BridgeMetal",
@@ -29,7 +29,7 @@
   "nodes": 195,
   "meshes": 184,
   "primitives": 482,
-  "tris": 28533,
+  "tris": 28543,
   "materials": 16
  },
  "proxies": {
@@ -57,7 +57,7 @@
    "ok": true
   },
   "tris": {
-   "value": 28533,
+   "value": 28543,
    "max": 60000,
    "ok": true
   },
@@ -67,8 +67,8 @@
    "ok": true
   },
   "trisUnchanged": {
-   "value": 28533,
-   "was": 28533,
+   "value": 28543,
+   "was": 28543,
    "ok": true
   },
   "shadow": {

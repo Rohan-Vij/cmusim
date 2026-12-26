@@ -161,17 +161,20 @@ What the race shows you (solo time trials and multiplayer races alike):
 
 The weather and time panel (T) has a Graphics row: **Auto**, **Low**, **Med**, **High**, **Ultra** (Ultra is for powerful
 GPUs). On a touch screen it is Menu > GRAPHICS. The choice applies at once, without reloading. The new preset's shaders
-compile first: the button pulses and the panel says "applying …" for a moment (a few seconds on a slow machine, and the
-first time a preset is used), while the old preset keeps running. The choice is remembered between visits.
+compile first, while the old preset keeps running. When that takes longer than a moment (some 10 seconds on a slow
+machine, the first time a preset is used) the button pulses and the panel says "Preparing High…"; another choice in the
+meantime replaces it. The choice is remembered between visits.
 
-- **Auto** (the default) picks for the device: low on phones, tablets and integrated GPUs, high on other GPUs (Auto
-  never picks medium or ultra). The button shows what Auto picked, e.g. "Auto (low)".
+- **Auto** (the default) starts at low on phones, tablets and older integrated GPUs (Intel UHD / HD Graphics), at medium on faster
+  integrated ones (Radeon, Iris, Apple M) and at high on other GPUs. The first time
+  you stand still after everything has loaded it times a few frames, and moves one step up if the next preset should run
+  smoothly (or down if this one doesn't), with a note that offers UNDO. The new preset swaps in while you stand still. The
+  result is remembered for the device until the game is updated. Auto never picks ultra. The button shows what Auto picked, e.g. "Auto (low)".
 - In Auto, if the game runs under about 24 fps for 5 seconds, it drops one step (ultra, high, medium, low; never below
   low, at most one step every 30 seconds) and says so in a small note at the top of the screen: UNDO goes back up and
   KEEP stays down, and both make that a fixed choice. Ignore the note and Auto stays on. The first 10 seconds after
-  loading, a quality change, a teleport or switching tabs don't count, nor does the time while a panel is open. Auto
-  never steps back up by itself; a lowered level lasts until the tab is closed. On low at a steady 60 fps it may
-  suggest Medium once.
+  loading, a quality change, a teleport or switching tabs don't count, nor does the time while a panel is open. A
+  level lowered this way lasts until the tab is closed.
 - A preset you pick stays fixed: no automatic changes.
 - `?quality=low|medium|high|ultra` in the URL overrides the saved choice on every load (the picker still works).
 - Developers: `?slowframes=50` adds 50 ms to every frame (a slow GPU, to watch the step-down);

@@ -82,7 +82,7 @@
     {"osm": "way/331173863", "name": "Bellefield boiler plant lot", "kind": "commuter", "occupancy": 0.6},
     {"osm": "way/27630523", "name": "Cohon Center service lot", "kind": "commuter", "occupancy": 0.55, "note": "imagery: cars nose to the walls on three sides, the middle is the turning area"},
     {"osm": "way/27630566", "name": "Phipps visitor parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.7, "auto": false,
-     "note": "imagery and lidar: one row of 45 deg stalls on the median of Schenley Dr, kept off the race road. The phipps landscape spec paints the stalls (its rows get the cars), so the automatic row is off"},
+     "note": "imagery and lidar: perpendicular stalls on the median of Schenley Dr, two rows back to back where it is wide enough, one where it narrows. The phipps landscape spec paints the stalls (its rows get the cars), so the automatic row (layout / angle / lean here) is off"},
     {"osm": "way/27630571", "name": "Bigelow statue parking (Schenley Dr)", "kind": "visitor", "layout": "row", "angle": 45, "lean": -1, "occupancy": 0.65, "auto": false,
      "note": "the phipps landscape spec paints the stalls of the Bigelow oval (its rows get the cars), so the automatic row is off"},
     {"osm": "way/27630132", "name": "Alumni House lot", "kind": "commuter", "occupancy": 0.6},

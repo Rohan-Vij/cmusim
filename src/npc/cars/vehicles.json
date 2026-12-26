@@ -1,0 +1,16 @@
+{
+ "note": "Generic, unbranded road vehicles: sizes in metres. fo = front bumper to front axle, wb = wheelbase, joint / axle3 = articulated bus: front bumper to the joint and to the rear section's axle. weight = share of the traffic. Read by src/npc/cars/index.ts, its tests and blender/npc_vehicles/build_vehicles.py.",
+ "types": [
+  { "id": "compact", "kind": "car", "length": 4.15, "width": 1.74, "height": 1.46, "fo": 0.84, "wb": 2.56, "wheelR": 0.31, "weight": 14, "accel": 1.7, "rmin": 4.5 },
+  { "id": "sedan", "kind": "car", "length": 4.78, "width": 1.84, "height": 1.44, "fo": 0.93, "wb": 2.82, "wheelR": 0.335, "weight": 20, "accel": 1.8, "rmin": 4.8 },
+  { "id": "hatchback", "kind": "car", "length": 4.3, "width": 1.79, "height": 1.47, "fo": 0.87, "wb": 2.64, "wheelR": 0.32, "weight": 14, "accel": 1.8, "rmin": 4.6 },
+  { "id": "suv", "kind": "car", "length": 4.66, "width": 1.88, "height": 1.7, "fo": 0.92, "wb": 2.72, "wheelR": 0.365, "weight": 20, "accel": 1.7, "rmin": 4.8 },
+  { "id": "pickup", "kind": "car", "length": 5.75, "width": 1.98, "height": 1.88, "fo": 0.96, "wb": 3.62, "wheelR": 0.4, "weight": 8, "accel": 1.6, "rmin": 5.6 },
+  { "id": "minivan", "kind": "car", "length": 5.12, "width": 1.96, "height": 1.76, "fo": 0.97, "wb": 3.03, "wheelR": 0.345, "weight": 7, "accel": 1.6, "rmin": 5.2 },
+  { "id": "van", "kind": "van", "length": 5.95, "width": 2.06, "height": 2.62, "fo": 1.02, "wb": 3.66, "wheelR": 0.35, "weight": 6, "accel": 1.4, "rmin": 5.8 },
+  { "id": "boxtruck", "kind": "van", "length": 7.4, "width": 2.3, "height": 3.25, "fo": 1.1, "wb": 4.3, "wheelR": 0.42, "weight": 3, "accel": 1.2, "rmin": 7 },
+  { "id": "bus", "kind": "bus", "length": 12.2, "width": 2.55, "height": 3.1, "fo": 2.75, "wb": 6.1, "wheelR": 0.49, "weight": 4, "accel": 1.1, "rmin": 10 },
+  { "id": "articbus", "kind": "bus", "length": 18.3, "width": 2.55, "height": 3.1, "fo": 2.75, "wb": 5.75, "joint": 10.1, "axle3": 14.75, "wheelR": 0.49, "weight": 1.5, "accel": 1.0, "rmin": 13 },
+  { "id": "scooter", "kind": "bike", "length": 1.85, "width": 0.72, "height": 1.72, "fo": 0.27, "wb": 1.31, "wheelR": 0.245, "weight": 3, "accel": 2.0, "rmin": 3 }
+ ]
+}

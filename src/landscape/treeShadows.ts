@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { env, envUniforms } from '../env';
-import { bareMaterials } from './bareTrees';
 import { solidMesh } from './solidTrees';
 import type { TreeItem, TreeSet } from './trees';
 
 /**
- * Tree shadows at low and medium (src/landscape/treeLow.ts): real shadows only near the camera, a soft ground blob
+ * Tree shadows at low (src/landscape/treeLow.ts): real shadows only near the camera, a soft ground blob
  * for every other tree.
  *
- * Near casters: per caster kind (a solid crown form at low, an archetype's LOD0 crown, wood or bare wood at medium) one
- * InstancedMesh on SHADOW_PROXY_LAYER (3), which only the sun's shadow camera sees (contract C2), refilled with the
- * trees within `radius` m of the camera whenever the camera has moved 2 m. The cells' own tree meshes stop casting
- * (treeLow.ts flips their castShadow), so the shadow passes draw a few dozen trees instead of every cell in range.
+ * Near casters: per caster kind (a solid crown form) one InstancedMesh on SHADOW_PROXY_LAYER (3), which only the sun's
+ * shadow camera sees (contract C2), refilled with the trees within `radius` + `rest` m of the camera whenever the camera has
+ * moved half of `rest` (each refill makes the cached shadow tiles redraw over the next half second,
+ * src/render/shadowCascades.ts: `rest` is what a flight covers meanwhile, so a tree's real shadow is in the map before its
+ * blob goes). treeField.ts hides its own casters at low.
  *
  * Ground blobs: one instanced draw of draped quads (the C3 exception, like the string lights: 2 triangles a tree,
  * ~6k for the map, culling it per cell would cost more than drawing it). Each quad sits on the terrain's local
@@ -25,15 +25,7 @@ export interface CasterKind {
   items: TreeItem[];
   /** instance matrix of a tree (default its own matrix) */
   matrix?: (it: TreeItem, out: THREE.Matrix4) => THREE.Matrix4;
-  /** archetype crown: per-instance aLeaf with the thinned foliage depth material */
-  leaf?: boolean;
-  /** solid-crown kind (src/landscape/treeLow.ts): the solid material */
-  solid?: boolean;
-  /** leaf-off wood (src/landscape/bareTrees.ts): its material and depth variant (tertiary twigs don't cast) */
-  bare?: boolean;
 }
-
-const MOVE = 2;
 
 const BLOB_VERT = /* glsl */ `
 uniform vec3 uSunDir;
@@ -75,9 +67,10 @@ void main() {
 
 /** One per TreeSet: a THREE.LOD without levels, so the renderer calls update(camera) every frame. */
 export class TreeShadows extends THREE.LOD {
-  private readonly proxies = new Map<string, { kind: CasterKind; im: THREE.InstancedMesh; leaf?: THREE.InstancedBufferAttribute }>();
+  private readonly proxies = new Map<string, { kind: CasterKind; im: THREE.InstancedMesh }>();
   private active: CasterKind[] | null = null;
   private radius = 30;
+  private rest = 12;
   private warming = false;
   private readonly last = new THREE.Vector3(1e9, 0, 0);
   private readonly blob: THREE.Mesh;
@@ -85,7 +78,7 @@ export class TreeShadows extends THREE.LOD {
   private readonly cam = new THREE.Vector3();
   private readonly m = new THREE.Matrix4();
 
-  constructor(private readonly set: TreeSet) {
+  constructor(set: TreeSet) {
     super();
     this.name = 'trees:shadows';
     this.matrixAutoUpdate = false;
@@ -130,22 +123,9 @@ export class TreeShadows extends THREE.LOD {
 
   /** proxies for caster kinds (hidden until setActive names them) */
   addKinds(kinds: CasterKind[]) {
-    const mats = this.set.inner.mats;
     for (const kind of kinds) {
       const cap = Math.max(kind.items.length, 1);
-      let im: THREE.InstancedMesh, leaf: THREE.InstancedBufferAttribute | undefined;
-      if (kind.solid) im = solidMesh(kind.geo, cap);
-      else {
-        const g = new THREE.BufferGeometry();
-        g.setIndex(kind.geo.index);
-        for (const [k, a] of Object.entries(kind.geo.attributes)) g.setAttribute(k, a);
-        if (kind.leaf) g.setAttribute('aLeaf', (leaf = new THREE.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1)));
-        g.boundingSphere = kind.geo.boundingSphere?.clone() ?? null;
-        const bm = kind.bare ? bareMaterials() : null;
-        im = new THREE.InstancedMesh(g, kind.leaf ? mats.thinCrown : bm ? bm.wood : mats.wood, cap);
-        im.setColorAt(0, new THREE.Color(1, 1, 1)); // same program variant as the cell meshes
-        im.customDepthMaterial = kind.leaf ? mats.thinDepth : bm ? bm.depth : mats.fullDepth;
-      }
+      const im = solidMesh(kind.geo, cap);
       im.name = `trees:caster:${kind.name}`;
       im.layers.set(3);
       im.castShadow = true;
@@ -156,14 +136,15 @@ export class TreeShadows extends THREE.LOD {
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       this.add(im);
       im.updateMatrixWorld(true);
-      this.proxies.set(kind.name, { kind, im, leaf });
+      this.proxies.set(kind.name, { kind, im });
     }
   }
 
   /** the kinds that cast now (null: none, and no blobs) */
-  setActive(kinds: CasterKind[] | null, radius: number, warming: boolean) {
+  setActive(kinds: CasterKind[] | null, radius: number, rest: number, warming: boolean) {
     this.active = kinds;
     this.radius = radius;
+    this.rest = rest;
     this.warming = warming;
     this.blobU.uBlobNear.value.set(radius - 2, 6);
     this.last.set(1e9, 0, 0);
@@ -187,20 +168,19 @@ export class TreeShadows extends THREE.LOD {
     this.blobU.uBlobK.value = 0.4 * k;
     this.blob.visible = k > 0.02;
     const c = this.cam.setFromMatrixPosition(camera.matrixWorld);
-    if (c.distanceToSquared(this.last) < MOVE * MOVE) return;
+    if (c.distanceToSquared(this.last) < (this.rest / 2) ** 2) return;
     this.last.copy(c);
-    const r2 = this.radius * this.radius;
+    const r2 = (this.radius + this.rest) ** 2;
     for (const kind of this.active) {
       const p = this.proxies.get(kind.name);
       if (!p) continue;
-      const { im, leaf } = p;
+      const { im } = p;
       let n = 0;
       for (const it of kind.items) {
         const e = it.m.elements;
         const dx = e[12] - c.x, dy = e[13] + it.t.h * 0.5 - c.y, dz = e[14] - c.z;
         if (dx * dx + dy * dy + dz * dz > r2) continue;
         im.setMatrixAt(n, kind.matrix ? kind.matrix(it, this.m) : it.m);
-        if (leaf) leaf.setX(n, it.leaf);
         n++;
       }
       im.count = n;
@@ -209,7 +189,6 @@ export class TreeShadows extends THREE.LOD {
       im.instanceMatrix.clearUpdateRanges();
       im.instanceMatrix.addUpdateRange(0, n * 16);
       im.instanceMatrix.needsUpdate = true;
-      if (leaf) { leaf.clearUpdateRanges(); leaf.addUpdateRange(0, n); leaf.needsUpdate = true; }
       im.computeBoundingSphere();
     }
   }

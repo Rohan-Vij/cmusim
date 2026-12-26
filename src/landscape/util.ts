@@ -125,11 +125,32 @@ export function offsetPath(path: XY[], off: number): XY[] {
 // ---------------------------------------------------------------------------- triangle soup builder
 /** Non-indexed triangles with per-vertex colours (flat normals). Inputs are three.js coords. */
 export class GeoBuilder {
-  pos: number[] = [];
-  col: number[] = [];
+  /** x, y, z and r, g, b per vertex; the first `n` floats of each are in use */
+  private pos = new Float32Array(1152);
+  private col = new Float32Array(1152);
+  private n = 0;
+  /** room for `more` floats; returns where they go */
+  private room(more: number): number {
+    const at = this.n;
+    this.n += more;
+    if (this.n > this.pos.length) {
+      const size = Math.max(this.n, this.pos.length * 2);
+      const pos = new Float32Array(size), col = new Float32Array(size);
+      pos.set(this.pos);
+      col.set(this.col);
+      this.pos = pos;
+      this.col = col;
+    }
+    return at;
+  }
   tri(a: number[], b: number[], c: number[], ca: THREE.Color, cb = ca, cc = ca) {
-    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-    this.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b);
+    const o = this.room(9), p = this.pos, q = this.col;
+    p[o] = a[0]; p[o + 1] = a[1]; p[o + 2] = a[2];
+    p[o + 3] = b[0]; p[o + 4] = b[1]; p[o + 5] = b[2];
+    p[o + 6] = c[0]; p[o + 7] = c[1]; p[o + 8] = c[2];
+    q[o] = ca.r; q[o + 1] = ca.g; q[o + 2] = ca.b;
+    q[o + 3] = cb.r; q[o + 4] = cb.g; q[o + 5] = cb.b;
+    q[o + 6] = cc.r; q[o + 7] = cc.g; q[o + 8] = cc.b;
   }
   /** quad a,b,c,d counter-clockwise when seen from the outside */
   quad(a: number[], b: number[], c: number[], d: number[], colour: THREE.Color, c2?: THREE.Color) {
@@ -175,17 +196,17 @@ export class GeoBuilder {
     const gg = g.index ? g.toNonIndexed() : g.clone();
     if (m) gg.applyMatrix4(m);
     const p = gg.getAttribute('position'), c = gg.getAttribute('color');
-    for (let i = 0; i < p.count; i++) {
-      this.pos.push(p.getX(i), p.getY(i), p.getZ(i));
-      if (c) this.col.push(c.getX(i), c.getY(i), c.getZ(i)); else this.col.push(1, 1, 1);
+    for (let i = 0, o = this.room(p.count * 3); i < p.count; i++, o += 3) {
+      this.pos[o] = p.getX(i); this.pos[o + 1] = p.getY(i); this.pos[o + 2] = p.getZ(i);
+      this.col[o] = c ? c.getX(i) : 1; this.col[o + 1] = c ? c.getY(i) : 1; this.col[o + 2] = c ? c.getZ(i) : 1;
     }
   }
-  get empty() { return this.pos.length === 0; }
+  get empty() { return this.n === 0; }
   geometry() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-    g.computeVertexNormals();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, this.n), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col.slice(0, this.n), 3));
+    flatNormals(g);
     g.computeBoundingSphere();
     return g;
   }
@@ -274,7 +295,7 @@ export function shadowBySize(m: THREE.Mesh, ground: Ground, minH = 0.8, nearH = 
 
 // ---------------------------------------------------------------------------- quality-driven draw distance
 /** Hard-scape draw classes: how far a tile's content stays drawn (m from the tile centre), per quality. */
-export type DrawClass = 'small' | 'medium' | 'far' | 'paint' | 'detail' | 'always';
+export type DrawClass = 'small' | 'medium' | 'far' | 'lane' | 'paint' | 'detail' | 'always';
 const NEVER = 1e9;
 export const DRAW_DIST: Record<DrawClass, Record<string, number>> = {
   // metres from the camera to the nearest point of the tile content's bounds
@@ -284,7 +305,9 @@ export const DRAW_DIST: Record<DrawClass, Record<string, number>> = {
   medium: { low: 80, medium: 120, high: 180, ultra: NEVER },
   /** tall poles, lamps (they glow at night), shelters */
   far: { low: 200, medium: 320, high: 500, ultra: NEVER },
-  /** road paint, manholes, drains */
+  /** road paint with its wear: farPaint.ts has taken over at 70 m */
+  lane: { low: 75, medium: 75, high: 75, ultra: 75 },
+  /** manholes, drains */
   paint: { low: 90, medium: 150, high: 240, ultra: NEVER },
   /** curbs, rails, fences */
   detail: { low: 100, medium: 160, high: 260, ultra: NEVER },
@@ -332,7 +355,7 @@ export class TileLOD extends THREE.LOD {
       this.bounds.setFromObject(levels[0].object);
       this.boundsReady = !this.bounds.isEmpty();
     }
-    camera.getWorldPosition(_cam);
+    _cam.setFromMatrixPosition(camera.matrixWorld);
     const near = this.bounds.distanceToPoint(_cam) / ((camera as THREE.PerspectiveCamera).zoom ?? 1) < levels[1].distance;
     levels[0].object.visible = near;
     levels[1].object.visible = !near;
@@ -448,11 +471,25 @@ export function paint(geo: THREE.BufferGeometry, colour: string | THREE.Color): 
   return g;
 }
 
+/** computeVertexNormals() for triangle soup (no index): the same numbers, straight on the arrays. */
+export function flatNormals(g: THREE.BufferGeometry) {
+  const p = g.getAttribute('position').array as Float32Array, out = new Float32Array(p.length), f = Math.fround;
+  for (let o = 0; o < p.length; o += 9) {
+    const bx = p[o + 3], by = p[o + 4], bz = p[o + 5];
+    const cx = p[o + 6] - bx, cy = p[o + 7] - by, cz = p[o + 8] - bz, ax = p[o] - bx, ay = p[o + 1] - by, az = p[o + 2] - bz;
+    const x = f(cy * az - cz * ay), y = f(cz * ax - cx * az), z = f(cx * ay - cy * ax);
+    const k = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+    for (let v = o; v < o + 9; v += 3) { out[v] = x * k; out[v + 1] = y * k; out[v + 2] = z * k; }
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+}
+
 export function mergeAll(gs: THREE.BufferGeometry[]): THREE.BufferGeometry | null {
   const list = gs.filter((g) => g && g.getAttribute('position').count > 0);
   if (!list.length) return null;
   const g = mergeGeometries(list, false)!;
-  g.computeVertexNormals();
+  const p = g.getAttribute('position');
+  if (!g.index && p.array instanceof Float32Array && p.itemSize === 3) flatNormals(g); else g.computeVertexNormals();
   g.computeBoundingSphere();
   return g;
 }

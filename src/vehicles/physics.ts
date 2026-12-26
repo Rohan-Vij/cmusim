@@ -11,12 +11,14 @@
  * speed); over crests faster than gravity can follow the buggy leaves the ground and lands with a jolt.
  * Collisions are swept: the move of every substep (≤ 0.25 m) is raycast from probe points on the leading side
  * of the shell at two heights (walls, buildings, site objects in the ColliderSet), tested against curb lines
- * (src/vehicles/curbs.ts), against tree trunks and the other buggies as swept circles, then slides along what it hit.
+ * (src/vehicles/curbs.ts), against tree trunks, the other buggies and the moving boxes (NPC vehicles, the train) as swept
+ * circles, then slides along what it hit. A vehicle is never moved by a buggy; one that drives into a buggy shoves it aside.
  *
  * Pure: imports only three (and types), so the Node tests in src/vehicles/tests/ run it directly.
  * Frame: three.js world. yaw is rotation.y (0 = nose toward -z = north); forward = (-sin yaw, 0, -cos yaw).
  */
 import * as THREE from 'three';
+import type { BoxHit, MovingBoxes } from '../physics/boxes';
 import type { CurbQuery } from './curbs';
 import type { BuggySpec } from './specs';
 
@@ -35,6 +37,8 @@ export interface BuggyWorld {
   curbs?: CurbQuery | null;
   /** tree trunks (the walker's TrunkSet); a buggy hits them like walls */
   trunks?: TrunkQuery | null;
+  /** things that move on their own and that no buggy can move: NPC vehicles, the train (src/physics/boxes.ts) */
+  boxes?: MovingBoxes | null;
   /** all buggies (the stepping body skips itself) */
   bodies?: readonly BuggyBody[];
 }
@@ -67,6 +71,10 @@ const SUBSTEP_MOVE = 0.25;   // m per substep at most
 const MAX_SUBSTEPS = 12;
 const SKIN = 0.03;           // m kept from walls
 const RESTITUTION = 0.2;
+/** a vehicle's box this high over the road (m) meets the shell */
+const BODY_LO = 0.05, BODY_HI = 0.55;
+/** the most a moving vehicle sets a buggy going (m/s), and pushes it aside in one step (m) */
+const SHOVE_MAX = 3, SHOVE_STEP = 0.4;
 const STEP_UP = 0.06;        // collider tops this far above the wheel count as ground (bridge joints, plates)
 const AIR_GAP = 0.03;        // above the ground by more than this = airborne (no traction)
 const TIP_TIME = 0.5;        // s over the tipping limit before it goes over (a jerk of the wheel or a bump doesn't do it)
@@ -87,6 +95,7 @@ const _o = new THREE.Vector3();
 const _d = new THREE.Vector3();
 const _n = new THREE.Vector3();
 const _V = new THREE.Vector3();
+const _bh: BoxHit = { t: 0, nx: 0, nz: 0, depth: 0, id: 0 }, _bv = [0, 0];
 const _e = new THREE.Euler(0, 0, 0, 'YXZ');
 
 interface Probe { fwd: number; x: number; nf: number; nx: number }
@@ -232,6 +241,7 @@ export class BuggyBody {
     const speed = Math.max(Math.abs(this.v), Math.abs(this.vLat), Math.abs(this.vy));
     const n = Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil((speed * dt) / SUBSTEP_MOVE)));
     const h = dt / n;
+    if (world.boxes?.n) this.shoved(world);
     for (let i = 0; i < n; i++) this.substep(h, ctl, world);
     this.pushForce = 0;
     this.updateQuaternion();
@@ -399,13 +409,43 @@ export class BuggyBody {
     return worst;
   }
 
+  /** Out of a vehicle that has driven into the buggy since the last step: aside, unless a wall is there. */
+  private shoved(world: BuggyWorld) {
+    const b = world.boxes!, s = Math.sin(this.yaw), c = Math.cos(this.yaw);
+    let deep = 0, nx = 0, nz = 0, id = 0, at = 0;
+    for (const f of this.spec.circles) {
+      if (!b.sweep(this.pos.x - s * f, this.pos.z - c * f, 0, 0, 0, this.pos.y + BODY_LO, this.pos.y + BODY_HI, this.spec.radius, _bh) || _bh.depth <= deep) continue;
+      deep = _bh.depth; nx = _bh.nx; nz = _bh.nz; id = _bh.id; at = f;
+    }
+    if (!deep) return;
+    this.boxContact(b, id, nx, nz, at);
+    const k = Math.min(deep, SHOVE_STEP);
+    this.move(nx * k, nz * k, world);
+  }
+
+  /**
+   * The speed after touching box `id` with the circle at `f`: what comes in bounces off a little, a vehicle that comes
+   * on takes the buggy along at SHOVE_MAX at most. Only sideways and along the road: nothing is thrown into the air.
+   */
+  private boxContact(b: MovingBoxes, id: number, nx: number, nz: number, f: number) {
+    b.velocityAt(id, this.pos.x - Math.sin(this.yaw) * f, this.pos.z - Math.cos(this.yaw) * f, _bv);
+    this.velocity(_V);
+    const vn = _V.x * nx + _V.z * nz, on = _bv[0] * nx + _bv[1] * nz, rel = vn - on;
+    if (rel >= 0) return;
+    this.events.impact = Math.max(this.events.impact, -rel);
+    const to = Math.max(vn, Math.min(SHOVE_MAX, on - RESTITUTION * rel));
+    // scraping along it
+    const tx = _V.x - vn * nx, tz = _V.z - vn * nz, k = 1 - 0.3 * Math.min(1, -rel / Math.max(1e-3, Math.hypot(tx, tz)));
+    this.setVelocity(tx * k + to * nx, tz * k + to * nz);
+  }
+
   /** Sweep a horizontal move against the colliders, curbs and other buggies; slide along what it hits. */
   private move(dx: number, dz: number, world: BuggyWorld) {
     for (let iter = 0; iter < 3; iter++) {
       const len = Math.hypot(dx, dz);
       if (len < 1e-7) return;
       const ux = dx / len, uz = dz / len;
-      let tMin = len, nx = 0, nz = 0, other: BuggyBody | null = null, hit = false;
+      let tMin = len, nx = 0, nz = 0, other: BuggyBody | null = null, hit = false, box = -1, boxF = 0;
       const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
       const curbs = world.curbs;
       for (const p of this.probes) {
@@ -445,6 +485,14 @@ export class BuggyBody {
         const t = this.sweepTrunks(world.trunks, ux, uz, len);
         if (t && t.t < tMin) { tMin = t.t; nx = t.nx; nz = t.nz; other = null; hit = true; }
       }
+      // swept circles against vehicles
+      if (world.boxes?.n) {
+        for (const f of this.spec.circles) {
+          if (!world.boxes.sweep(this.pos.x - s * f, this.pos.z - c * f, ux, uz, len + SKIN, this.pos.y + BODY_LO, this.pos.y + BODY_HI, this.spec.radius, _bh)) continue;
+          const t = Math.max(0, _bh.t - SKIN);
+          if (t < tMin) { tMin = t; nx = _bh.nx; nz = _bh.nz; other = null; hit = true; box = _bh.id; boxF = f; }
+        }
+      }
       // swept circles against the other buggies
       if (world.bodies) {
         for (const ob of world.bodies) {
@@ -452,7 +500,7 @@ export class BuggyBody {
           const reach = (this.spec.length + ob.spec.length) * 0.5 + len;
           if (Math.abs(ob.pos.x - this.pos.x) > reach || Math.abs(ob.pos.z - this.pos.z) > reach) continue;
           const t = this.sweepBody(ob, ux, uz, len);
-          if (t && t.t < tMin) { tMin = t.t; nx = t.nx; nz = t.nz; other = ob; hit = true; }
+          if (t && t.t < tMin) { tMin = t.t; nx = t.nx; nz = t.nz; other = ob; hit = true; box = -1; }
         }
       }
       this.pos.x += ux * tMin;
@@ -461,7 +509,8 @@ export class BuggyBody {
       // velocity response
       this.velocity(_V);
       const vn = _V.x * nx + _V.z * nz;
-      if (vn < 0) {
+      if (box >= 0) this.boxContact(world.boxes!, box, nx, nz, boxF);
+      else if (vn < 0) {
         this.events.impact = Math.max(this.events.impact, -vn);
         if (other) {
           other.velocity(_o);

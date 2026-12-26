@@ -8,21 +8,21 @@
  * Cloud cost tiers (QualitySettings.skyClouds, src/render/quality.ts):
  * - 'live' (ultra): the cloud layer is ray-marched per sky pixel. March length and light taps are
  *   compile-time (#define CM_SKY_STEPS / CM_SKY_LIGHT_TAPS, SKY_TIERS or setSkySteps()).
- * - 'baked' (low, medium): the same march (always 20 steps / 3 light taps) runs into a 2048 × 512
- *   half-float panorama of the upper hemisphere (CloudBake), a band of rows per frame, so a full
+ * - 'baked' (low, medium, high): the same march (always 40 steps / 3 light taps: finer steps than live, so the
+ *   jitter's grain, which a texel magnifies, stays below the live dome's) runs into a half-float
+ *   panorama of the upper hemisphere (CloudBake; SKY_TIERS[q].pano: 2048 × 512, at high 3072 × 768, about
+ *   1.5 screen pixels a texel at 1080p, finer than the cloud noise it holds), a band of rows per frame, so a full
  *   refresh takes SKY_TIERS[q].frames frames; it only runs while the clouds' inputs change
- *   (weather, light, the noise texture), after ~300 m of drift or every 20 s. The dome samples the
+ *   (weather, light, the noise texture) and after SKY_TIERS[q].drift metres of wind or .age seconds. The dome samples the
  *   two newest panoramas, cross-fading between them and shifting each by the wind drift since it
  *   was baked (exact for the layer's base plane), so clouds keep moving smoothly between bakes.
  *   Sun, moon, stars, cirrus, haze, sunset colours and lightning stay per pixel.
- * - 'aerial' (high): live while on foot; baked while the camera is above AERIAL_ON (local y, m),
- *   with hysteresis, and a progressive pre-bake from AERIAL_PREBAKE so the switch never stalls.
  * - 'cinema' (the video-only tier): the live dome patched by src/atmosphere/cinemaClouds.ts (setSkyCinema, from the
  *   cinema chunk): volumetric clouds and soft cirrus. Until the patch arrives it renders as 'live'.
- * The dome program has two variants: baked-only (low / medium share it) and live with the baked
- * path behind a uniform branch (high / ultra share it), so neither weather nor flying compiles
- * anything. The bake program compiles in the loader's warm-up frame at every preset.
+ * The dome program has two variants, baked (low / medium / high share it) and live, so neither weather nor
+ * flying compiles anything. The bake program compiles in the loader's warm-up frame at every preset.
  */
+import { dryFrame } from '../render/compileGate';
 import * as THREE from 'three';
 import { defaultQuality, QUALITY, type QualitySettings } from '../render/quality';
 import { SCATTER_GLSL, MIE_G } from './scatter';
@@ -31,14 +31,8 @@ export const SKY_SCALE = 30;
 /** world size of one tile of the cloud-noise texture (metres) */
 export const CLOUD_TILE = 6000;
 
-/** cloud panorama size (texels): azimuth × elevation */
-const BAKE_W = 2048, BAKE_H = 512;
 /** elevation warp v = (el / 90°)^BAKE_EXP: more rows near the horizon, where clouds are compressed */
 const BAKE_EXP = 0.7;
-/** 'aerial' mode thresholds: camera height, three.js Y (m; campus terrain spans about -25 .. 53 m) */
-const AERIAL_ON = 80, AERIAL_OFF = 60, AERIAL_PREBAKE = 65;
-/** the bake refreshes after this much wind drift (m) or this long (s) even when nothing else changed */
-const BAKE_MAX_DRIFT = 300, BAKE_MAX_AGE = 20;
 
 /** per-vertex scattering integrals; the dome is pinned to the far plane */
 const vertex = /* glsl */ `
@@ -242,7 +236,7 @@ vec4 bakedClouds(vec3 dir) {
  * the horizon; twilight fill. Stars in the celestial frame (they wheel around Polaris; derivatives taken outside
  * the branch; skipped while uStarVis is 0). Moon disc with real phase (terminator from the sun direction). Sun disc
  * with limb darkening, attenuated by the view-ray transmittance. High cirrus (thin, wind-streaked, ~9 km). Main
- * cloud layer, live (CM_SKY_BAKED 0 and uBakeOn 0) or from the panorama, faded toward the horizon sky colour with
+ * cloud layer, live (CM_SKY_BAKED 0) or from the panorama, faded toward the horizon sky colour with
  * distance (baked: rgb is already faded by its exact distance, the haze share uses the layer's mean depth, and
  * the flash's ambient boost on the deck is added here because the panorama is baked between flashes). Lightning
  * lights the deck from inside. Horizon haze / fog converges on the scene fog colour (below the horizon = fogged
@@ -278,16 +272,16 @@ uniform float uMoonBright;
 uniform float uMoonIllum;
 uniform float uLightning;
 uniform vec3 uLightningDir;
-uniform float uBakeOn;
 
 vec3 hash33(vec3 p3) {
   p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
   p3 += dot(p3, p3.yxz + 33.33);
   return fract((p3.xxy + p3.yxx) * p3.zyx);
 }
-${PANO_GLSL}
 #if CM_SKY_BAKED == 0
 ${MARCH_GLSL}
+#else
+${PANO_GLSL}
 #endif
 
 void main() {
@@ -359,14 +353,14 @@ void main() {
   vec3 hazeCol = mix(sky, uFogColor, 0.6 + 0.4 * uCloudA.x);
   float ca = 0.0;
 #if CM_SKY_BAKED == 0
-  if (uBakeOn < 0.5) {
+  {
     float cdist;
     vec4 cl = cloudLayer(dir, hash13(vec3(gl_FragCoord.xy, 7.0)), cdist);
     float cfade = exp(-cdist / cfadeK);
     col = col * (1.0 - cl.a) + mix(hazeCol * cl.a, cl.rgb, cfade);
     ca = cl.a;
-  } else
-#endif
+  }
+#else
   if (uCloudA.x >= 0.01 && dir.y > 0.0) {
     vec4 cl = bakedClouds(dir);
     float dy = max(dir.y, 0.012);
@@ -375,6 +369,7 @@ void main() {
     col += uLightning * vec3(0.36, 0.38, 0.45) * (cl.a * cfade);
     ca = cl.a;
   }
+#endif
   float lmu = max(dot(dir, uLightningDir), 0.0);
   col += uLightning * vec3(0.72, 0.76, 1.0) * (0.06 + 0.45 * pow(lmu, 10.0) + 1.4 * pow(lmu, 80.0)) * (0.15 + ca);
 
@@ -402,7 +397,7 @@ void main() {
 
 /** one panorama texel: its direction, its footprint (the larger of its elevation and azimuth extent), the march */
 const bakeFragment = /* glsl */ `
-#define CM_SKY_STEPS 20
+#define CM_SKY_STEPS 40
 #define CM_SKY_LIGHT_TAPS 3
 float gPix;
 #define CM_PIX_ANGLE gPix
@@ -424,23 +419,30 @@ void main() {
 
 export type SkyQuality = 'low' | 'medium' | 'high' | 'ultra';
 export type SkyClouds = QualitySettings['skyClouds'];
-/** live cloud-march steps / light taps, and frames per full panorama refresh (baked clouds), per preset */
-export const SKY_TIERS: Record<SkyQuality, { steps: number; taps: number; frames: number }> = {
-  low: { steps: 8, taps: 1, frames: 32 },
-  medium: { steps: 12, taps: 2, frames: 24 },
-  high: { steps: 20, taps: 3, frames: 20 },
-  ultra: { steps: 20, taps: 3, frames: 20 },
+/**
+ * Per preset: live cloud-march steps / light taps; for baked clouds the panorama size (texels, azimuth × elevation),
+ * the frames a full refresh takes, and the wind drift (m) / time (s) after which it refreshes even when nothing else
+ * changed (the drift shift is exact at the cloud base only, so a shorter drift keeps the tops truer).
+ */
+export const SKY_TIERS: Record<SkyQuality, { steps: number; taps: number; frames: number; pano: [number, number]; drift: number; age: number }> = {
+  low: { steps: 8, taps: 1, frames: 64, pano: [2048, 512], drift: 300, age: 20 },
+  medium: { steps: 12, taps: 2, frames: 48, pano: [2048, 512], drift: 300, age: 20 },
+  high: { steps: 20, taps: 3, frames: 48, pano: [3072, 768], drift: 80, age: 8 },
+  ultra: { steps: 20, taps: 3, frames: 48, pano: [3072, 768], drift: 80, age: 8 },
 };
 const skyTier = (q: string) => SKY_TIERS[q as SkyQuality] ?? SKY_TIERS.high;
 const cloudsFor = (q: string): SkyClouds => QUALITY[q as SkyQuality]?.skyClouds ?? 'live';
 
-let skySteps = 20, skyTaps = 3, skyFrames = 20;
+let skySteps = 20, skyTaps = 3, skyFrames = 48;
+/** the active preset's panorama size and refresh limits */
+let skyBake = SKY_TIERS.high;
 let skyClouds: SkyClouds = 'live';
 /** dome tessellation: per-vertex scattering is smooth enough at half the segments on low */
 let skyLowRes = false;
 try {
   const q = defaultQuality(new URLSearchParams(location.search));
-  ({ steps: skySteps, taps: skyTaps, frames: skyFrames } = skyTier(q));
+  skyBake = skyTier(q);
+  ({ steps: skySteps, taps: skyTaps, frames: skyFrames } = skyBake);
   skyClouds = cloudsFor(q);
   skyLowRes = q === 'low';
 } catch { /* no DOM */ }
@@ -456,7 +458,7 @@ function setSkyLowRes(low: boolean) {
 /** the cinema tier's dome: a fragment patch and its extra uniforms (setSkyCinema) */
 let cinema: { patch: (fragment: string) => string; uniforms: Record<string, THREE.IUniform> } | null = null;
 
-/** Dome program variant: baked-only (no march; one program for low and medium) or live (+ baked by uniform). */
+/** Dome program variant: baked (no march; one program for low, medium and high) or live. */
 function domeDefines(): Record<string, number> {
   return skyClouds === 'baked'
     ? { CM_SKY_BAKED: 1 }
@@ -489,7 +491,7 @@ export function setSkySteps(steps: number, taps: number) {
   return { steps: s, taps: t };
 }
 
-/** Cloud mode on every sky dome ('baked' | 'aerial' | 'live'); a switch to or from 'baked' recompiles the dome once. */
+/** Cloud mode on every sky dome ('baked' | 'live'); a switch to or from 'baked' recompiles the dome once. */
 export function setSkyClouds(mode: SkyClouds, frames = skyFrames) {
   skyClouds = mode;
   skyFrames = Math.max(1, Math.round(frames));
@@ -501,7 +503,7 @@ if (typeof window !== 'undefined') {
     const d = (e as CustomEvent<{ quality?: string; settings?: Partial<QualitySettings> }>).detail;
     const q = d?.quality ?? (e as unknown as { quality?: string }).quality;
     if (!q) return;
-    const t = skyTier(q);
+    const t = (skyBake = skyTier(q));
     skySteps = t.steps; skyTaps = t.taps;
     setSkyClouds(d?.settings?.skyClouds ?? cloudsFor(q), t.frames);
     setSkyLowRes(q === 'low');
@@ -550,7 +552,6 @@ class CloudBake {
   /** next row of the refresh in progress (-1 = idle) */
   private row = -1;
   private fade = 1;
-  private aerial = false;
   private warm = true;
   /** bake the next refresh whole, in one frame, and show it without a cross-fade (rebake()) */
   private flush = false;
@@ -562,7 +563,7 @@ class CloudBake {
   constructor(private readonly dome: DomeUniforms) {
     const uniforms: Record<string, THREE.IUniform> = {
       uRows: { value: new THREE.Vector2(0, 1) },
-      uBakeSize: { value: new THREE.Vector2(BAKE_W, BAKE_H) },
+      uBakeSize: { value: new THREE.Vector2(1, 1) },
       uNoise: dome.uNoise,
     };
     for (const k of SNAP) uniforms[k] = { value: (dome[k].value as { clone(): unknown }).clone() };
@@ -581,10 +582,22 @@ class CloudBake {
     startTokenLoop();
   }
 
+  /** panorama size of the targets (texels) */
+  private w = 0;
+  private h = 0;
+
+  /** the three targets at the preset's size (a preset with another size starts over) */
   private ensureTargets() {
-    if (this.targets.length) return;
+    const [w, h] = skyBake.pano;
+    if (this.targets.length && this.w === w && this.h === h) return;
+    for (const t of this.targets) t.dispose();
+    this.targets.length = 0;
+    this.w = w; this.h = h;
+    this.have = 0;
+    this.row = -1;
+    (this.mat.uniforms.uBakeSize.value as THREE.Vector2).set(w, h);
     for (let i = 0; i < 3; i++) {
-      const rt = new THREE.WebGLRenderTarget(BAKE_W, BAKE_H, {
+      const rt = new THREE.WebGLRenderTarget(w, h, {
         type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false,
         minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false,
       });
@@ -626,9 +639,9 @@ class CloudBake {
       }
       return true;
     }
-    if (now - this.refTime > BAKE_MAX_AGE * 1000) return true;
+    if (now - this.refTime > skyBake.age * 1000) return true;
     const o = this.dome.uCloudOffset.value, s = this.snapOff[1];
-    return Math.hypot(wrapDelta(o.x - s.x), wrapDelta(o.y - s.y)) > BAKE_MAX_DRIFT;
+    return Math.hypot(wrapDelta(o.x - s.x), wrapDelta(o.y - s.y)) > skyBake.drift;
   }
 
   private start(now: number) {
@@ -643,7 +656,7 @@ class CloudBake {
   private band(renderer: THREE.WebGLRenderer, r0: number, r1: number) {
     const prev = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
     const autoClear = renderer.autoClear, xr = renderer.xr.enabled;
-    (this.mat.uniforms.uRows.value as THREE.Vector2).set(r0 / BAKE_H, r1 / BAKE_H);
+    (this.mat.uniforms.uRows.value as THREE.Vector2).set(r0 / this.h, r1 / this.h);
     renderer.autoClear = false;
     renderer.xr.enabled = false;
     try {
@@ -668,14 +681,13 @@ class CloudBake {
   }
 
   /** Called from the dome's onBeforeRender: advance the bake and point the dome at the panoramas. */
-  tick(renderer: THREE.WebGLRenderer, camY: number) {
-    const mode = skyClouds, u = this.dome;
-    let baking = mode === 'baked';
-    if (mode === 'aerial') {
-      if (camY > AERIAL_ON) this.aerial = true;
-      else if (camY < AERIAL_OFF) this.aerial = false;
-      baking = this.aerial || camY > AERIAL_PREBAKE;
-    } else this.aerial = false;
+  tick(renderer: THREE.WebGLRenderer) {
+    const u = this.dome, baking = skyClouds === 'baked';
+    if (dryFrame.on) { // the loader listing the programs of a frame: show it the bake's, nothing is drawn
+      this.ensureTargets();
+      this.band(renderer, 0, 1);
+      return;
+    }
     const now = performance.now();
     if (this.warm) {
       // the loader's warm-up frame: compile the bake program at every preset
@@ -687,7 +699,6 @@ class CloudBake {
       this.have = 0;
       this.row = -1;
       this.using = false;
-      u.uBakeOn.value = 0;
       return;
     }
     this.ensureTargets();
@@ -697,23 +708,22 @@ class CloudBake {
     if (this.flush) this.row = -1;
     if (this.row < 0 && (this.flush || this.have === 0 || (frame && u.uLightning.value <= 0.001 && this.stale(now)))) this.start(now);
     if (this.row >= 0) {
-      if (this.flush || (this.have === 0 && mode === 'baked')) {
+      if (this.flush || this.have === 0) {
         // nothing to show yet (load, the first frame after a switch) or asked for: the whole panorama now
-        this.band(renderer, this.row, BAKE_H);
+        this.band(renderer, this.row, this.h);
         this.complete();
         if (this.flush) { this.fade = 1; this.flush = false; }
       } else if (frame) {
-        const r1 = Math.min(BAKE_H, this.row + Math.ceil(BAKE_H / skyFrames));
+        const r1 = Math.min(this.h, this.row + Math.ceil(this.h / skyFrames));
         this.band(renderer, this.row, r1);
         this.row = r1;
-        if (r1 >= BAKE_H) this.complete();
+        if (r1 >= this.h) this.complete();
       }
     }
     // the cross-fade to the newest panorama lasts one refresh, so it ends as the next one lands
     if (frame && this.fade < 1) this.fade = Math.min(1, this.fade + 1 / skyFrames);
 
-    this.using = this.have > 0 && (mode === 'baked' || this.aerial);
-    u.uBakeOn.value = this.using ? 1 : 0;
+    this.using = this.have > 0;
     if (!this.using) return;
     u.uBakeA.value = this.targets[0].texture;
     u.uBakeB.value = this.targets[1].texture;
@@ -746,7 +756,7 @@ export class SkyDome {
     uTime: { value: number }; uNightSky: { value: THREE.Color }; uTwilight: { value: THREE.Color }; uCityGlow: { value: THREE.Color };
     uMoonBright: { value: number }; uMoonIllum: { value: number }; uLightning: { value: number };
     uLightningDir: { value: THREE.Vector3 };
-    uBakeOn: { value: number }; uBakeA: { value: THREE.Texture | null }; uBakeB: { value: THREE.Texture | null };
+    uBakeA: { value: THREE.Texture | null }; uBakeB: { value: THREE.Texture | null };
     uBakeDrift: { value: THREE.Vector4 }; uBakeMix: { value: number };
   };
   private readonly bake: CloudBake;
@@ -780,7 +790,6 @@ export class SkyDome {
       uMoonIllum: { value: 1 },
       uLightning: { value: 0 },
       uLightningDir: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
-      uBakeOn: { value: 0 },
       uBakeA: { value: null },
       uBakeB: { value: null },
       uBakeDrift: { value: new THREE.Vector4() },
@@ -807,7 +816,7 @@ export class SkyDome {
     this.mesh.renderOrder = 1e6; // last opaque: early-z skips sky pixels hidden by the city
     this.mesh.matrixAutoUpdate = true;
     // the cloud panorama advances right before the dome draws (once per displayed frame)
-    this.mesh.onBeforeRender = (renderer, _scene, camera) => this.bake.tick(renderer, camera.matrixWorld.elements[13]);
+    this.mesh.onBeforeRender = (renderer) => this.bake.tick(renderer);
   }
 
   /** Re-bake the cloud panorama whole on the next frame it is used, with no cross-fade (instant weather / time jumps, probes). */
