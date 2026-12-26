@@ -224,6 +224,17 @@ try {
 /** Materials outside finalizeMaterial that still follow CM_DETAIL (foliage depth materials). */
 const detailMaterials = new Set<THREE.Material>();
 
+/** Keep a finalized material at one tier on every preset: for what is too small on the screen to show the others. */
+export function fixShadingDetail<T extends THREE.Material>(mat: T, d: ShadingDetail): T {
+  mat.defines = { ...(mat.defines ?? {}), CM_DETAIL: d };
+  mat.userData.cmFixedDetail = true;
+  mat.needsUpdate = true;
+  return mat;
+}
+
+/** Does the preset's shading tier choose this material's program? */
+export const followsDetail = (m: THREE.Material) => !!m.defines && 'CM_DETAIL' in m.defines && !m.userData.cmFixedDetail;
+
 export function getShadingDetail(): ShadingDetail { return shadingDetail; }
 
 /** Register a material (e.g. a custom depth material) whose shader reads CM_DETAIL. */
@@ -243,8 +254,8 @@ export function setShadingDetail(d: ShadingDetail): ShadingDetail {
   shadingDetail = v;
   for (const set of [finalizedMaterials, detailMaterials]) {
     for (const m of set) {
-      if (!m.defines || !('CM_DETAIL' in m.defines)) continue;
-      m.defines.CM_DETAIL = v;
+      if (!followsDetail(m)) continue;
+      m.defines!.CM_DETAIL = v;
       m.needsUpdate = true;
     }
   }
