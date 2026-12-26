@@ -82,6 +82,7 @@ export class WeatherPanel {
         <input type="range" min="0" max="100" step="1" data-k="volume" aria-label="Sound volume" />
         <button type="button" class="wx-now-btn" data-mute title="Mute (U)"></button>
       </div>
+      <details class="wx-credits"><summary>Sound credits</summary><div data-k="credits"></div></details>
       <footer><span data-k="sun"></span><span><kbd>T</kbd> close</span></footer>`;
     document.body.append(this.button, this.panel);
     this.q = <T extends HTMLElement>(sel: string) => this.panel.querySelector(sel) as T;
@@ -106,6 +107,8 @@ export class WeatherPanel {
     volume.addEventListener('input', () => sound.setVolume(Number(volume.value) / 100));
     volume.addEventListener('change', () => volume.blur());
     sound.subscribe(() => this.refreshSound());
+    const credits = this.panel.querySelector<HTMLDetailsElement>('.wx-credits')!;
+    credits.addEventListener('toggle', () => { if (credits.open) void import('../audio/credits').then((m) => m.fillCredits(this.q('[data-k=credits]'))); });
     // keep the panel's clicks away from the "click to walk" overlay behind it
     for (const el of [this.panel, this.button]) el.addEventListener('pointerdown', (e) => e.stopPropagation());
     addEventListener('keydown', (e) => {

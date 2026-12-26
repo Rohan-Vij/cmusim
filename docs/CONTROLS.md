@@ -19,7 +19,7 @@ lobby, the full map, the tag box) is open, and come back when it closes. Switchi
 | Right side, two fingers | pinch: third-person camera zoom |
 | Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building; close at the top right (always on screen) or the system back gesture |
 | Weather button (top left) | the weather and time panel |
-| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), WATCH (N: sit and watch), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), FULL SCREEN (where the browser allows it) |
+| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), WATCH (N: sit and watch), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), SOUND on / off (U; the volume is in the weather panel), FULL SCREEN (where the browser allows it) |
 
 The buttons in the bottom-right corner change with what you are doing; each shows the key it stands for.
 
@@ -154,8 +154,9 @@ What the race shows you (solo time trials and multiplayer races alike):
 |---|---|
 | M | full campus map (Esc or M closes it) |
 | = / - | minimap zoom |
-| T | weather and time panel, with the graphics quality picker at the bottom |
+| T | weather and time panel, with the graphics quality picker and the sound volume at the bottom |
 | N | sit and watch: a slow camera tour of campus now (see below) |
+| U | sound off / on (see Sound below) |
 
 ## Graphics quality
 
@@ -178,6 +179,17 @@ first time a preset is used), while the old preset keeps running. The choice is 
 - Developers: `?slowframes=50` adds 50 ms to every frame (a slow GPU, to watch the step-down);
   `?autostep=on|off` forces the step-down on (it is off under `?bench`, `?stress`, `?cinematic` and automated browsers)
   or off. `cmusim.graphics.debug()` in the console shows the measured fps and the grace left.
+
+## Sound
+
+Sound starts with the click (or tap) that enters. U turns it off and on; the weather and time panel (T) has the volume
+slider, a mute button and the sound credits. Both are remembered between visits; while muted no sound is loaded at all.
+It is silent on the pause screen and in a hidden tab.
+
+You hear your steps (concrete, asphalt, brick, grass, gravel, wood, snow, wet ground; walking, running, crouching, landing), other
+people's steps near you, cars, buses and the train going by, the murmur where people gather, birds and insects by season and
+hour, wind, leaves, rain and thunder, buggy wheels, the web, the spray can, the fountains and the boiler plant's steam. The rush of air
+while flying settles after half a minute.
 
 ## Sit and watch
 
