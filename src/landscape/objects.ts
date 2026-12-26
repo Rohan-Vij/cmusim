@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { LandObject } from '../data';
+import type { LampHead, LandObject } from '../data';
 import { CM_LAMP_DECL, LENS, lensVertex } from '../render/lampChunk';
 import type { LampKind } from '../render/lampField';
 import { finalizeMaterial, landscapeMaterial } from '../render/materials';
@@ -176,6 +176,40 @@ function postFoot(k: Kit, c: string, r = 0.15) {
   k.cyl(r * 0.5, r * 0.7, 0.09, c, 0, 0.525, 0, 8);
 }
 
+/** post-top cylinder: a slim white glass between collar and flat cap (the paths around Morewood) */
+function cylinderHead(k: Kit, y: number, c: string) {
+  k.cyl(0.1, 0.07, 0.08, c, 0, y - 0.03, 0, 8);
+  k.cyl(0.095, 0.095, 0.52, GLOW, 0, y + 0.05, 0, 10, 'emissive');
+  k.cyl(0.11, 0.11, 0.09, c, 0, y + 0.57, 0, 10);
+}
+
+/** crook arm over a post top at `h`, with a bell-shaped lamp hanging from its end 1.6 m out (-Z): Forbes Ave along campus */
+function bellHead(k: Kit, h: number, c: string) {
+  const z = -BELL.out;
+  k.cyl(0.095, 0.095, 0.08, c, 0, h - 0.04, 0, 8);
+  k.cyl(0.012, 0.07, 0.24, c, 0, h + 0.04, 0, 6); // post finial
+  k.rail([V(0, h - 0.75, -0.07), V(0, h - 0.1, -0.2), V(0, h + 0.5, -0.55), V(0, h + 0.9, -1.0), V(0, h + 1.08, z)], 0.04, c, 6);
+  k.cyl(0.01, 0.05, 0.3, c, 0, h + 1.1, z, 6);
+  k.cyl(0.09, 0.12, 0.2, c, 0, h + 0.9, z, 8);
+  k.cyl(0.12, 0.17, 0.32, c, 0, h + 0.58, z, 10);
+  k.cyl(0.17, 0.3, 0.16, c, 0, h + 0.42, z, 10);
+  k.cyl(0.2, 0.09, 0.14, LENS.led, 0, h + 0.28, z, 10, 'emissive');
+}
+/** the bell's lens: metres out from the post and above its top */
+const BELL = { out: 1.6, up: 0.33 };
+
+/**
+ * Lamp heads seen in Street View (Nov 2024), for lamps whose spec has no `head` of its own: `x0, x1, y0, y1` in map metres.
+ * Only the stretch that the pictures show; the other lamps keep the plain form of their type.
+ */
+const SEEN_HEADS: { type: string; head: LampHead; box: readonly [number, number, number, number] }[] = [
+  { type: 'light_post_tall', head: 'bell', box: [75, 250, -65, -25] },
+  { type: 'lamp', head: 'cylinder', box: [210, 250, 15, 80] },
+];
+export function headOf(o: LandObject): LampHead | undefined {
+  return o.head ?? SEEN_HEADS.find(({ type, box: [x0, x1, y0, y1] }) => o.type === type && o.x >= x0 && o.x <= x1 && o.y >= y0 && o.y <= y1)?.head;
+}
+
 /** street-light head on the end of an arm, facing -Z: slim housing thinning to the tip, sensor on top, flat lens below */
 function cobraHead(k: Kit, y: number, z: number, c: string, lens: string, s = 1) {
   k.box(0.3 * s, 0.11 * s, 0.36 * s, c, 0, y, z + 0.2 * s);
@@ -257,7 +291,7 @@ const OBJECTS: Record<string, Builder> = {
     const h = o.height ?? 3.8, c = o.colour ?? METAL;
     postFoot(k, c);
     k.cyl(0.048, 0.065, h - 0.6, c, 0, 0.6, 0, 8);
-    lantern(k, h, c);
+    if (o.head === 'cylinder') cylinderHead(k, h, c); else lantern(k, h, c);
   },
   lamp_double: (k, o) => {
     const h = o.height ?? 4.2, c = o.colour ?? METAL;
@@ -267,9 +301,10 @@ const OBJECTS: Record<string, Builder> = {
     for (const x of [-0.6, 0.6]) { const sub = new Kit(); lantern(sub, 0, c); for (const kd of KINDS) for (const g of sub.parts[kd]) k.parts[kd].push(g.translate(x, h - 0.45, 0)); }
   },
   light_post_tall: (k, o) => {
-    const h = o.height ?? 9, c = o.colour ?? '#5b5f63';
+    const h = o.height ?? 9, bell = o.head === 'bell', c = o.colour ?? (bell ? METAL : '#5b5f63');
     k.cyl(0.22, 0.25, 0.6, CONC, 0, -0.1, 0, 8);
     k.cyl(0.075, 0.13, h, c, 0, 0.5, 0, 8);
+    if (bell) { bellHead(k, h + 0.5, c); return; }
     k.bar(V(0, h + 0.3, 0), V(0, h + 0.75, -0.7), 0.06, c, 6);
     k.bar(V(0, h + 0.75, -0.7), V(0, h + 0.82, -2.2), 0.055, c, 6);
     k.box(0.02, 0.22, 0.12, '#4a4d50', 0.125, 1.0, 0); // hand hole
@@ -871,6 +906,7 @@ function stripUndefined(o: LandObject): Partial<LandObject> {
 function canonical(o: LandObject): Canonical {
   const rep = { ...PARAM_DEFAULTS[o.type], ...stripUndefined(o), colour: undefined } as LandObject;
   if (o.type === 'flagpole') { delete rep.size; delete rep.flag; } // cloth options (./flags.ts) leave the pole as is
+  rep.head = headOf(o);
   const scale = new THREE.Vector3(1, 1, 1);
   let offsets = [new THREE.Vector3()];
   const sn = SNAP[o.type];
@@ -889,7 +925,7 @@ function canonical(o: LandObject): Canonical {
 
 // join() writes undefined / null as '' and a nested array (size) as 'w,d,h'
 const paramKey = (o: LandObject & { mount?: string; pole?: string }) =>
-  `${o.type}|${[o.size, o.rows, o.count, o.length, o.height, o.mount, o.pole, o.blade, o.light, o.pose, o.pedestal].join('|')}`;
+  `${o.type}|${[o.size, o.rows, o.count, o.length, o.height, o.mount, o.pole, o.blade, o.light, o.pose, o.pedestal, o.head].join('|')}`;
 
 /**
  * Tint analysis of a key's geometry: which vertices take the object's `colour` parameter. Built
@@ -997,7 +1033,8 @@ export function lampHeads(o: LandObject): THREE.Vector3[] | null {
   switch (o.type) {
     case 'lamp': return [V(0, (o.height ?? 3.8) + 0.33, 0)];
     case 'lamp_double': { const y = (o.height ?? 4.2) - 0.12; return [V(-0.6, y, 0), V(0.6, y, 0)]; }
-    case 'light_post_tall': return [V(0, (o.height ?? 9) + 0.71, -2.55)];
+    case 'light_post_tall': if (headOf(o) === 'bell') return [V(0, (o.height ?? 9) + 0.5 + BELL.up, -BELL.out)];
+      return [V(0, (o.height ?? 9) + 0.71, -2.55)];
     case 'bollard_light': return [V(0, 0.82, 0)];
     case 'field_light': return [V(0, (o.height ?? 24) + 1.0, -0.45)];
     case 'utility_pole': return o.light === false ? null : [V(0, (o.height ?? 11) - 2.68, -2.0)];
