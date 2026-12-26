@@ -419,6 +419,9 @@ Rendering
   tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.
   `src/render/shadowReceiver.ts`: the shader side, patched into three's `ShaderChunk` before anything compiles.
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
+- `src/render/sceneCull.ts`: `SceneCull` (`pipeline.cull`, `?cull=0` turns it off), flat pre-culled scene walks over the
+  frozen roots. `src/render/drawBatch.ts`: `DrawBatch`, static meshes that share a material drawn as one multi-draw
+  (see "Rendering services").
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
   SMAA / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
@@ -984,6 +987,17 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   `'cmusim:scene-changed'` and on the first night frame. `nearest(x, y, z, n, idx, d2)` fills preallocated
   arrays for the pooled point lights.
 - **ShadowPolicy** (`src/render/shadowPolicy.ts`) enforces C2 and exports `SHADOW_PROXY_LAYER = 3`.
+- **SceneCull** (`src/render/sceneCull.ts`) keeps the drawables of every frozen scene root (C5) in packed arrays. For the
+  length of a render it swaps `scene.children` for the ones that touch the frustum about to be walked (the camera, then
+  each shadow cascade); three's own tests still run on that list. Matrix updates only visit `userData.dynamic` and
+  auto-updating subtrees, so code that moves a frozen object must call `updateMatrixWorld(true)` on it. Adding or
+  removing a child re-lists its root; `castShadow`, `frustumCulled` and bounds are re-read on `'cmusim:scene-changed'`
+  and `'cmusim:quality'`. LODs in view update every frame, the others within 8 frames (at once after a jump).
+- **DrawBatch** (`src/render/drawBatch.ts`): a merged world-space copy of the frozen meshes that share a material. Picking,
+  colliders, layers and LODs keep using the meshes. A mesh that streams, or whose vertices, matrix or material change
+  after load, needs `userData.noBatch = true` before `cull.batchAll()` in `src/main.ts`; a temporary repaint can dispatch
+  `'cmusim:batching'` with `detail: false`. Batches merge when first drawn. The cached shadow tiles draw them through
+  `ShadowCascades.pack` (`SceneCull.pack`): some members have given up their CPU arrays and can't be drawn alone.
 - **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved

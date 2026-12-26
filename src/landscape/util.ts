@@ -353,7 +353,7 @@ export class TileLOD extends THREE.LOD {
       this.bounds.setFromObject(levels[0].object);
       this.boundsReady = !this.bounds.isEmpty();
     }
-    camera.getWorldPosition(_cam);
+    _cam.setFromMatrixPosition(camera.matrixWorld);
     const near = this.bounds.distanceToPoint(_cam) / ((camera as THREE.PerspectiveCamera).zoom ?? 1) < levels[1].distance;
     levels[0].object.visible = near;
     levels[1].object.visible = !near;

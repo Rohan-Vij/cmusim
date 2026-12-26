@@ -17,7 +17,9 @@ import type { Terrain } from '../terrain';
  * data/heroes/<slug>.json → building.hero.lighting (optional; the latter wins):
  *   { floorHeight?: m, spacing?: m, warm?: "#ffc58a", intensity?: n, litShare?: 0..1 (rooms lit, default 0.45), off?: bool }
  * Hero roots managed by HeroManager get the lighting through a mesh hook, so LOD0 levels that stream
- * in later are lit too; shared library materials are replaced by per-hero instances (same program).
+ * in later are lit too. The lighting data of all heroes sits in one float texture, a row per hero (`archTexture`),
+ * and each lit mesh names its row in an `archRow` attribute: so a library material has ONE lit instance that every
+ * hero shares, and heroes can draw in one batch (src/render/drawBatch.ts) and without material switches.
  * Glass classification uses the baked `archOpen` (from the glb's _GLASSID) when present; otherwise it
  * runs on the indexed geometry (vertices are split only where open and punched glass meet), and its
  * per-triangle result is kept per hero, so a LOD0 rebuilt after streaming out skips the grouping.
@@ -28,6 +30,45 @@ const OUTSET = 0.7;          // fixture distance outside the wall line (m)
 const POOL_EVERY = 3;        // every n-th fixture also feeds the real point-light pool
 /** glazing with no lit room behind it: opaque spandrel panels, glass guard rails, structural fins */
 export const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
+
+/** heroes the data texture has rows for */
+const ARCH_ROWS = 512;
+let archTex: THREE.DataTexture | null = null;
+let archRows = 0;
+/** per hero row: (fixture count, ground y, floor height, lit share), warm colour, then the fixtures */
+function archTexture(): THREE.DataTexture {
+  if (archTex) return archTex;
+  archTex = new THREE.DataTexture(new Float32Array((ARCH_MAX + 2) * ARCH_ROWS * 4), ARCH_MAX + 2, ARCH_ROWS, THREE.RGBAFormat, THREE.FloatType);
+  archTex.name = 'cm.arch-lights';
+  archTex.needsUpdate = true;
+  return archTex;
+}
+/** one lit material per (source material, open-glass flag), shared by all heroes */
+const lit = new Map<string, THREE.Material>();
+function litMaterial(mat: THREE.Material, openGlass: boolean): THREE.Material {
+  const kind = mat.userData.cmKind;
+  if ((kind !== 'glass' && kind !== 'facade') || mat.defines?.CM_ARCH !== undefined) return mat;
+  if (kind === 'glass' && UNLIT_GLASS.test(mat.name)) return mat;
+  const key = `${mat.uuid}|${openGlass}`;
+  let m = lit.get(key);
+  if (!m) {
+    m = isLibraryMaterial(mat) ? instanceMaterial(mat) : mat;
+    m.userData.uniforms = { ...(m.userData.uniforms ?? {}), uArchTex: { value: archTexture() } };
+    m.defines = { ...(m.defines ?? {}), CM_ARCH: '', CM_ARCH_MAX: ARCH_MAX };
+    if (kind === 'glass' && /vault|atrium/i.test(m.name)) m.defines.CM_ARCH_ATRIUM = '';
+    if (openGlass) m.defines.CM_ARCH_OPEN = '';
+    m.needsUpdate = true;
+    lit.set(key, m);
+  }
+  return m;
+}
+
+/** Name the hero's row on every vertex of a mesh that draws on its own (userData.archRow, set by the lighting hook). */
+export function setArchRow(mesh: THREE.Mesh) {
+  const g = mesh.geometry, row = mesh.userData.archRow as number | undefined;
+  if (row === undefined || g.getAttribute('archRow')) return;
+  g.setAttribute('archRow', new THREE.BufferAttribute(new Uint16Array(g.getAttribute('position').count).fill(row), 1));
+}
 
 interface LightingOptions { floorHeight?: number; spacing?: number; warm?: string; intensity?: number; litShare?: number; off?: boolean }
 
@@ -64,36 +105,24 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
   let ground = Infinity;
   for (const [x, y] of ccw) ground = Math.min(ground, terrain.heightAt(x, y));
 
-  const uniforms = {
-    uArchLights: { value: Array.from({ length: ARCH_MAX }, (_, i) => fixtures[i] ?? new THREE.Vector4()) },
-    uArchCount: { value: fixtures.length },
-    uArchGround: { value: ground },
-    uArchFloorH: { value: opt.floorHeight ?? 4.5 },
-    uArchWarm: { value: new THREE.Color(opt.warm ?? '#ffc58a') },
-    uArchLitShare: { value: Math.min(1, Math.max(0, opt.litShare ?? 0.45)) },
-  };
+  const row = archRows++;
+  if (row >= ARCH_ROWS) { console.warn(`hero lighting: more than ${ARCH_ROWS} heroes`); return null; }
+  const tex = archTexture(), data = tex.image.data as unknown as Float32Array, at = row * (ARCH_MAX + 2) * 4;
+  const warm = new THREE.Color(opt.warm ?? '#ffc58a');
+  data.set([fixtures.length, ground, opt.floorHeight ?? 4.5, Math.min(1, Math.max(0, opt.litShare ?? 0.45)), warm.r, warm.g, warm.b, 1], at);
+  fixtures.forEach((f, i) => f.toArray(data as unknown as number[], at + (i + 2) * 4));
+  tex.needsUpdate = true;
 
-  // one lit material per (source material, open-glass flag); library materials get per-hero instances
-  const lit = new Map<string, THREE.Material>();
-  const litMaterial = (mat: THREE.Material, openGlass: boolean): THREE.Material => {
-    const kind = mat.userData.cmKind;
-    if (kind !== 'glass' && kind !== 'facade') return mat;
-    if (kind === 'glass' && UNLIT_GLASS.test(mat.name)) return mat;
-    const key = `${mat.uuid}|${openGlass}`;
-    let m = lit.get(key);
-    if (!m) {
-      m = isLibraryMaterial(mat) ? instanceMaterial(mat) : mat;
-      m.userData.uniforms = { ...(m.userData.uniforms ?? {}), ...uniforms };
-      m.defines = { ...(m.defines ?? {}), CM_ARCH: '', CM_ARCH_MAX: ARCH_MAX };
-      if (kind === 'glass' && /vault|atrium/i.test(m.name)) m.defines.CM_ARCH_ATRIUM = '';
-      if (openGlass) m.defines.CM_ARCH_OPEN = '';
-      m.needsUpdate = true;
-      lit.set(key, m);
-    }
-    return m;
-  };
   const glass = new Map<string, Uint8Array>();
   const apply = (mesh: THREE.Mesh) => {
+    shade(mesh);
+    const arch = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).some((m) => m.defines?.CM_ARCH !== undefined);
+    const g = mesh.geometry; // (after shade(): splitting the glass vertices may have replaced it)
+    if (!arch) return;
+    mesh.userData.archRow = row;
+    if (!g.getAttribute('cmGlass')) setArchRow(mesh); // (the far shells get theirs in their draw batch)
+  };
+  const shade = (mesh: THREE.Mesh) => {
     if (Array.isArray(mesh.material)) { mesh.material = mesh.material.map((m) => litMaterial(m, false)); return; }
     const mat = mesh.material;
     const openGlass = mat.userData.cmKind === 'glass' && !UNLIT_GLASS.test(mat.name);

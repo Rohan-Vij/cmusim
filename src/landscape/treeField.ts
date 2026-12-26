@@ -479,6 +479,8 @@ export class TreeField extends THREE.LOD {
         im.matrixAutoUpdate = false;
         im.raycast = () => {};
         let packed = -1, from: Tile | null = null;
+        im.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); // it may hold any tree: render/sceneCull.ts leaves the test to it
+        let some = false;
         im.intersectsFrustum = (f) => {
           const t = 'planes' in f ? this.tile(f) : null;
           // a near-only caster is asked about one tile (render/shadowPolicy.ts), whichever slot that got
@@ -496,10 +498,11 @@ export class TreeField extends THREE.LOD {
               X[n * 2 + 1] = row[i];
               n++;
             }
-            im.count = n;
+            im.count = n || 1; // an empty mesh is not asked again (render/sceneCull.ts); it is not drawn either way
+            some = n > 0;
             if (n) { upload(im.instanceMatrix, n); upload(tree, n); }
           }
-          return im.count > 0;
+          return some;
         };
         this.casters.push(im);
         this.add(im);
