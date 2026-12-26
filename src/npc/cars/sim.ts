@@ -82,6 +82,8 @@ export class Car {
   wall = Infinity;
   arrived = -1;
   waited = 0;
+  /** `waited` when the last grant came, given back when it is revoked */
+  waitedFor = 0;
   /** standing for lack of room past the junction */
   noRoom = false;
   still = 0;
@@ -236,7 +238,7 @@ export class Traffic {
     c.ghost = null; c.route.length = 0; c.granted = 0; c.creeping = false;
     c.lat = c.latFrom = 0; c.latOdo = -1; c.curb = 0;
     c.leader = null; c.leaderGap = c.wall = Infinity;
-    c.arrived = -1; c.waited = c.still = c.blocker = c.honk = c.honked = 0; c.noRoom = false;
+    c.arrived = -1; c.waited = c.waitedFor = c.still = c.blocker = c.honk = c.honked = 0; c.noRoom = false;
     c.brake = c.hazard = false; c.signal = 0;
     c.stopAt = -1; c.stopLane = null; c.dwell = c.doors = 0; c.phase = Math.floor(this.rand() * 97); c.gone = false; c.spawned = this.time; c.courtesy = -1; c.courtesyT = 0; c.forPeople = 0;
     // its place in the lane's order
@@ -359,7 +361,7 @@ export class Traffic {
 
   /** what the vehicle means to do on the lane it has just entered */
   private enterLane(c: Car, lane: Track) {
-    c.arrived = -1; c.waited = 0; c.noRoom = false; c.courtesy = -1;
+    c.arrived = -1; c.waited = c.waitedFor = 0; c.noRoom = false; c.courtesy = -1;
     c.stopAt = -1; c.stopLane = null;
     const s = c.odo - c.on0[0];
     if (c.service) this.buses!.enterLane(c, lane);
@@ -575,12 +577,14 @@ export class Traffic {
     if (!c.granted) c.seq = this.seqNo++;
     for (const u of list) { u.holders.push(c); c.granted++; }
     c.creeping = false;
+    c.waitedFor = c.waited;
     c.waited = 0;
     this.counts.grants++;
     return true;
   }
 
   private revoke(c: Car) {
+    c.waited = Math.max(c.waited, c.waitedFor); // they still stand there: their turn is not lost with the light
     while (c.granted > 0) drop(c.route[--c.granted].holders, c);
   }
 

@@ -5,7 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { onQuality } from '../landscape/util';
 import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
-import { MotionLayer } from './procedural';
+import { aroundEye, MotionLayer } from './procedural';
 import {
   DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, slotColours, tartanOf, turbanOf,
   type Costume, type Tartan,
@@ -536,7 +536,8 @@ export class Avatar implements AvatarInstance {
     const leanTarget = state.mode === 'fly' ? Math.min(1.1, hs * 0.035) : 0;
     this.lean += (leanTarget - this.lean) * Math.min(1, dt * 4);
     this.model.rotation.set(this.lean + (motion ? motion.pitch * 0.4 : 0), this.yaw, motion ? motion.bank : 0, 'YXZ');
-    this.model.position.y = motion ? -motion.hold : 0;
+    this.model.position.set(0, motion ? -motion.hold : 0, 0);
+    if (this.firstPerson) aroundEye(this.model, this.lean);
 
     // clip with hysteresis: bumps of a few frames off the ground don't start a fall
     let want = (anim || animFor(state)) as AvatarAnim;

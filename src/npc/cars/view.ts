@@ -78,6 +78,7 @@ export class TrafficView {
   private readonly shade: Batch[] = [];
   /** model index per vehicle type; the articulated rear is the one after its front */
   private readonly model: number[] = [];
+  readonly solid: THREE.Material;
   private readonly ground: { mesh: THREE.InstancedMesh; a: THREE.InstancedInterleavedBuffer; data: Float32Array; max: number };
   private readonly range = { start: 0, count: 0 };
   private readonly seen: Seen[] = [];
@@ -99,6 +100,7 @@ export class TrafficView {
     this.group.userData.maskProxy = this.mask.mesh;
     const { solid, glass } = vehicleMaterials();
     this.materials.push(solid, glass);
+    this.solid = solid;
     const add = (b: Batch, order = 0) => { b.mesh.receiveShadow = order === 0; b.mesh.renderOrder = order; this.group.add(b.mesh); return b; };
     for (const t of types) {
       this.model.push(this.lod0.length);

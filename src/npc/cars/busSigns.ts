@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { env } from '../../env';
 import type { Sign } from './buses';
+import { basis } from './mask';
 import type { Pose } from './pose';
 
 /**
@@ -60,6 +61,7 @@ export class BusSigns {
   private readonly material: THREE.ShaderMaterial;
   private readonly map: THREE.DataTexture;
   private readonly rows: number;
+  private readonly stand = new Float32Array(16);
   private n = 0;
 
   /** when the font is there */
@@ -125,19 +127,21 @@ void main() {
   /** the panels of a bus as drawn: pose, road height h and slopes ahead and to the right, roll and pitch, clip planes (m behind the middle) */
   add(sign: number, p: Pose, h: number, gf: number, gr: number, roll: number, pitch: number, ahead: number, behind: number, dist: number, cx: number, cz: number) {
     if (dist > FAR) return;
-    const X = p.x, Z = -p.y, fx = p.hx, fz = -p.hy, rx = p.hy, rz = p.hx;
+    // stood on the road as the body is (the same matrix): on a slope its top leans, by more than a panel stands off it
+    const M = this.stand;
+    basis(M, 0, p.x, h, -p.y, p.hx, p.hy, gf, gr, 1, 1, 1);
     for (const q of PANELS) {
       if (this.n >= this.max || -q.f < ahead || -q.f > behind) continue;
-      const x = X + fx * q.f + rx * q.r, z = Z + fz * q.f + rz * q.r;
-      // its face away from the camera
-      const nx = q.run === 'left' ? fx : q.run === 'right' ? -fx : rx, nz = q.run === 'left' ? fz : q.run === 'right' ? -fz : rz;
+      const y = q.u + roll * q.r - pitch * q.f, x = M[12] + M[0] * q.r + M[4] * y - M[8] * q.f, z = M[14] + M[2] * q.r + M[6] * y - M[10] * q.f;
+      // its face away from the camera (the matrix: right, up, back)
+      const back = q.run === 'right' ? 1 : -1, nx = q.run === 'ahead' ? M[0] : back * M[8], nz = q.run === 'ahead' ? M[2] : back * M[10];
       if ((cx - x) * nx + (cz - z) * nz <= 0) continue;
-      const d = this.data, o = this.n++ * STRIDE, up = roll * q.r - pitch * q.f;
-      // the text's direction and its rise
-      const s = q.run === 'left' ? -1 : 1, ux = q.run === 'ahead' ? fx : rx * s, uz = q.run === 'ahead' ? fz : rz * s, uy = q.run === 'ahead' ? gf - pitch : (gr + roll) * s;
-      d[o] = x; d[o + 1] = h + q.u + gf * q.f + gr * q.r + up; d[o + 2] = z; d[o + 3] = sign + 0.5 * q.no;
-      d[o + 4] = ux * q.w; d[o + 5] = uy * q.w; d[o + 6] = uz * q.w; d[o + 7] = 0;
-      d[o + 8] = 0; d[o + 9] = q.h; d[o + 10] = 0; d[o + 11] = 0;
+      const d = this.data, o = this.n++ * STRIDE;
+      d[o] = x; d[o + 1] = M[13] + M[1] * q.r + M[5] * y - M[9] * q.f; d[o + 2] = z; d[o + 3] = sign + 0.5 * q.no;
+      // along the text (ahead, or across), and up
+      const k = q.run === 'ahead' ? 8 : 0, s = (q.run === 'right' ? 1 : -1) * q.w, rise = q.run === 'ahead' ? pitch : roll;
+      for (let a = 0; a < 3; a++) { d[o + 4 + a] = (M[k + a] + M[4 + a] * rise) * s; d[o + 8 + a] = M[4 + a] * q.h; }
+      d[o + 7] = d[o + 11] = 0;
     }
   }
 
