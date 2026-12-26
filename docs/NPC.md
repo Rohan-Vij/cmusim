@@ -45,9 +45,12 @@ packs it with the bodies. There is no other motion: what Rocketbox has no clip f
 - One spot per seat (`at` the middle of the seat, `heading` where the sitter looks, `z` the seat's height); seats of one bench
   or table share `ref`. A door's heading points out of the building.
 - `ground(x, y, near)`: pass the walker's present height, or a path under a bridge gives the deck.
+- `ground` does not know the floors of building models (arcades, slabs): `floor(x, y, top, reach)` casts a ray for those (15-30 us);
+  people go through `Floors` (`src/npc/people/floor.ts`), which remembers them.
+- People: every step goes through `PeopleSim.limit`, which keeps any two `APART` (0.4 m) or more between centres.
 
 ## Rebuilding
 `uv run python build_npc_nav.py` in `pipeline/` (about 3 min) after a change to streets, landscape, buildings, parked cars or
 bridges; `--plan out.png x y half` draws a place. The audit it prints lists what still fails: turns under 4 m radius at a few
-skewed corners, walks that pass within 0.25 m of a pole, and Forbes Avenue under the solid way/535897023 at the map's west edge.
+skewed corners, 38 walks within 0.25 m of an obstacle where there is no other way, and Forbes Avenue under the solid way/535897023 at the map's west edge.
 `node --test src/npc/tests/nav.test.mjs` checks the shipped file and the runtime queries.

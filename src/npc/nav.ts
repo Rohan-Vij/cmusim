@@ -396,7 +396,8 @@ export class Surface {
     this.grid = new Grid(b.x0, b.y0, b.nx, b.ny, entries);
   }
 
-  /** the highest walking surface at local (x, y) no more than a step (0.7 m) above `near`; the top one without it */
+  /** the highest walking surface at local (x, y) no more than a step (0.7 m) above `near`, or too low over the ground to
+   *  be walked under; the top one without `near` */
   height(x: number, y: number, near = Infinity): number {
     const ground = this.terrain(x, y);
     let best = ground;
@@ -428,7 +429,7 @@ export class Surface {
         const u = between(x, y, Q, o, 0, 6, 2, 4), Z = this.z;
         h = (Z[z] * (1 - u) + Z[z + 1] * u) * (1 - t) + (Z[z + 3] * (1 - u) + Z[z + 2] * u) * t;
       }
-      if (h > best && h <= near + 0.7) best = h;
+      if (h > best && (h <= near + 0.7 || h < ground + 1.9)) best = h;
     }
     return best;
   }

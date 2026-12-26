@@ -14,6 +14,9 @@ export const SPOT: Record<SpotKind, number> = { door: 0, bench: 1, cafe: 2, buss
 const COST = [1.05, 1, 0.95, 1.25, 1.15];
 const STEP = 1; // m between corridor samples
 
+/** cost a metre assumed for the rest of a route: high enough that long searches stay short; routes keep their length */
+const GUESS = 1.12;
+
 export class WalkGraph {
   readonly nNodes: number;
   readonly nEdges: number;
@@ -43,6 +46,10 @@ export class WalkGraph {
   private cor: Int8Array[] = [];
   /** 1: something solid stands across the whole width somewhere (found by the sweep): walked only when there is no other way */
   readonly bad: Uint8Array;
+  cliffs = 0;
+  /** 1: open ground beside it (no road, no bridge): people may step off it to pass each other */
+  readonly soft: Uint8Array;
+  private nav: NavData;
   /** result of at() / corridor() */
   x = 0; y = 0; tx = 0; ty = 1; lo = 0; hi = 0;
   // A*
@@ -62,7 +69,7 @@ export class WalkGraph {
     this.nx = new Float32Array(N); this.ny = new Float32Array(N);
     nav.nodes.forEach((p, i) => { this.nx[i] = p[0]; this.ny[i] = p[1]; });
     this.ea = new Int32Array(E); this.eb = new Int32Array(E); this.len = new Float32Array(E); this.kind = new Uint8Array(E);
-    this.width = new Float32Array(E); this.junction = new Int32Array(E).fill(-1); this.bad = new Uint8Array(E); this.p0 = new Int32Array(E + 1);
+    this.width = new Float32Array(E); this.junction = new Int32Array(E).fill(-1); this.bad = new Uint8Array(E); this.soft = new Uint8Array(E); this.nav = nav; this.p0 = new Int32Array(E + 1);
     let np = 0;
     nav.edges.forEach((e) => (np += Math.max(2, e.path.length)));
     this.px = new Float32Array(np); this.py = new Float32Array(np); this.ps = new Float32Array(np); this.pz = new Float32Array(np).fill(NaN); this.nz = new Float32Array(N).fill(NaN);
@@ -145,7 +152,33 @@ export class WalkGraph {
   }
 
   /** measures every corridor now (some 50 ms in all), in slices */
-  *prepare(): Generator<void> { for (let e = 0; e < this.nEdges; e++) { if (!this.cor[e]) this.sweep(e); if (e % 8 === 7) yield; } }
+  *prepare(ground?: (x: number, y: number) => number): Generator<void> {
+    // cells of 4 m that a lane or turn comes near: beside those nobody steps off the walk
+    const road = new Set<number>(), cell = (x: number, y: number) => (Math.floor(x / 4) + 2048) * 4096 + Math.floor(y / 4) + 2048;
+    let c = 0;
+    for (const l of [...this.nav.lanes, ...this.nav.turns]) {
+      for (let k = 1; k < l.path.length; k++) {
+        const [ax, ay] = l.path[k - 1], [bx, by] = l.path[k], n = Math.ceil(Math.hypot(bx - ax, by - ay) / 4);
+        for (let q = 0; q <= n; q++) { const x = ax + ((bx - ax) * q) / n, y = ay + ((by - ay) * q) / n; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) road.add(cell(x + i * 4, y + j * 4)); }
+      }
+      if (++c % 40 === 0) yield;
+    }
+    for (let e = 0; e < this.nEdges; e++) {
+      if ((this.kind[e] !== KIND.path && this.kind[e] !== KIND.plaza) || !Number.isNaN(this.pz[this.p0[e]])) continue;
+      let free = 1;
+      for (let s = 0; s <= this.len[e] + 3 && free; s += 4) { this.at(e * 2, s); if (road.has(cell(this.x, this.y))) free = 0; }
+      this.soft[e] = free;
+      if (e % 200 === 199) yield;
+    }
+    // a walk over the edge of a wall or down a cliff: only when there is no other way
+    if (ground) for (let e = 0; e < this.nEdges; e++) {
+      if (this.kind[e] === KIND.steps || !Number.isNaN(this.pz[this.p0[e]])) continue;
+      let last = NaN;
+      for (let s = 0; s <= this.len[e]; s += 1) { this.at(e * 2, s); const z = ground(this.x, this.y); if (Math.abs(z - last) > 1.5) { this.bad[e] = 1; this.cliffs++; break; } last = z; }
+      if (e % 60 === 59) yield;
+    }
+    for (let e = 0; e < this.nEdges; e++) { if (!this.cor[e]) this.sweep(e); if (e % 8 === 7) yield; }
+  }
 
   private row = new Uint8Array(80);
   private sweep(e: number): Int8Array {
@@ -195,9 +228,10 @@ export class WalkGraph {
 
   /**
    * A* from node `a` to node `b` into out[at ..]; returns the number of codes (0: unreachable or the same node), -n when the
-   * route was cut to `max` codes. `taste` makes walkers differ; `avoid` is a code not to start with (a U-turn).
+   * route was cut to `max` codes. `taste` makes walkers differ; `avoid` is a code not to start with (a U-turn);
+   * `roomy` keeps off walks narrower than about 2 m where it can (joggers).
    */
-  route(a: number, b: number, taste: number, avoid: number, out: Int32Array, at: number, max: number): number {
+  route(a: number, b: number, taste: number, avoid: number, out: Int32Array, at: number, max: number, roomy = false): number {
     if (a === b || this.comp[a] !== this.comp[b]) return 0;
     const { nx, ny, g, from, seen } = this, st = ++this.stamp, gx = nx[b], gy = ny[b];
     this.heapN = 0;
@@ -207,17 +241,18 @@ export class WalkGraph {
     while (this.heapN) {
       const k0 = this.key[0], n = this.pop();
       if (n === b) { found = true; break; }
-      if (k0 > g[n] + Math.hypot(nx[n] - gx, ny[n] - gy) * 0.8 + 0.01) continue; // stale
+      if (k0 > g[n] + Math.hypot(nx[n] - gx, ny[n] - gy) * GUESS + 0.01) continue; // stale
       for (let q = this.a0[n]; q < this.a0[n + 1]; q++) {
         const code = this.adj[q], e = code >> 1, m = this.end(code);
         let c = this.len[e] * COST[this.kind[e]] * (0.86 + 0.28 * hash01(e * 7919 + taste));
         if (n === a && code === avoid) c += 40;
         if (this.kind[e] === KIND.crosswalk) c += 6;
         if (this.bad[e]) c = c * 3 + 25;
+        if (roomy && this.width[e] < 2.1 && this.kind[e] !== KIND.crosswalk) c *= 3;
         const v = g[n] + c;
         if (seen[m] === st && v >= g[m]) continue;
         seen[m] = st; g[m] = v; from[m] = code;
-        this.push(m, v + Math.hypot(nx[m] - gx, ny[m] - gy) * 0.8);
+        this.push(m, v + Math.hypot(nx[m] - gx, ny[m] - gy) * GUESS);
       }
     }
     if (!found) return 0;

@@ -3,6 +3,7 @@ import { nyWallClock } from '../../atmosphere/astro';
 import { env } from '../../env';
 import type { Activity, Body, MakePart, NavData, NpcContext, NpcPart, PeopleState } from '../types';
 import type { PeopleEnv } from './demand';
+import { Floors } from './floor';
 import { WalkGraph } from './graph';
 import { ObstacleMask, type ObstacleSource, type ParkedCars } from './mask';
 import { PeopleSim } from './sim';
@@ -92,10 +93,12 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   };
   const m = mask, graph = new WalkGraph(ctx.nav, m ? (x, y) => m.blocked(x, y) : null);
   await idle();
-  await sliced(graph.prepare());
+  await sliced(graph.prepare(ctx.ground));
   await idle();
   const art = await renderers['./render.ts']?.();
+  const floors = new Floors(ctx, src?.buildings ?? []);
   const sim = new PeopleSim({
+    floors,
     activities: art?.SUPPORTED_ACTIVITIES,
     graph,
     nav: ctx.nav, signals: ctx.signals, ground: (x, y, n) => ctx.ground(x, y, n), time: () => ctx.time(), players,
@@ -122,7 +125,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     },
     near: (x, y, r, out) => sim.near(x, y, r, out),
     contacts: (add) => renderer?.contacts?.(add),
-    stats: () => ({ ...renderer?.stats(), ...sim.stats(), simMs: +ms.toFixed(3) }),
+    stats: () => ({ ...renderer?.stats(), ...sim.stats(), floorRays: floors.rays, simMs: +ms.toFixed(3) }),
     dispose() { renderer?.dispose(); group.removeFromParent(); },
   };
 };

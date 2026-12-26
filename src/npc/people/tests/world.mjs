@@ -15,6 +15,7 @@ registerHooks({
 export const { PeopleSim, ACT, MODE } = await import('../sim.ts');
 export const { ObstacleMask } = await import('../mask.ts');
 export const demand = await import('../demand.ts');
+export const { Floors } = await import('../floor.ts');
 export const { WalkGraph } = await import('../graph.ts');
 const { KIND } = await import('../graph.ts');
 
@@ -132,7 +133,7 @@ export function run(world, opts = {}) {
   const dt = opts.dt ?? 1 / 30, t0 = opts.t0 ?? 1000, mask = opts.mask ?? world.mask ?? (world.mask = buildMask(world.obstacles, world.nav));
   let t = 0, bodies = [];
   const clock = () => t0 + t, cars = opts.cars ? streetCars(clock) : null;
-  const sim = new PeopleSim({ nav: world.nav, signals: world.signals, ground: world.ground, time: clock, players: () => bodies, carsNear: opts.carsNear ?? (cars ? cars.near : undefined), mask, capacity: opts.capacity ?? 400, landmarks: opts.landmarks, activities: opts.activities, seed: opts.seed ?? 7 });
+  const sim = new PeopleSim({ nav: world.nav, signals: world.signals, ground: opts.ground ?? world.ground, time: clock, players: () => bodies, carsNear: opts.carsNear ?? (cars ? cars.near : undefined), mask, capacity: opts.capacity ?? 400, landmarks: opts.landmarks, activities: opts.activities, floors: opts.floors, seed: opts.seed ?? 7 });
   for (const _ of sim.graph.prepare());
   sim.density = opts.density ?? 1;
   const st = sim.state, C = st.capacity, seen = new Map();
@@ -194,7 +195,7 @@ export function run(world, opts = {}) {
       if (Math.hypot(st.x[i] - c[0], -st.z[i] - c[1]) > 45) continue;
       for (let j = i + 1; j < st.count; j++) {
         const q = Math.hypot(st.x[i] - st.x[j], st.z[i] - st.z[j]);
-        if (q > 0.45) { if (q < 2) saw.pairs++; continue; }
+        if (q > 0.38) { if (q < 2) saw.pairs++; continue; }
         saw.pairs++; saw.overlaps++;
         if (q < 0.22 && !nearDoor(world, st.x[i], -st.z[i], 1.6)) { saw.deep++; if (saw.deep < 8) saw.popList.push(['deep', t.toFixed(1), st.x[i].toFixed(1), (-st.z[i]).toFixed(1), q.toFixed(2), sim.mode[i], sim.mode[j]]); }
       }
