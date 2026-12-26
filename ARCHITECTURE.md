@@ -33,9 +33,10 @@ data/overrides.json     → public/models/*.glb                                 
   Parking lots (which lots get cars, their stall layout, occupancy, measured rows, garage roof decks): `data/parking.json`.
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
-  `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
+  `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
   `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
-  final trees), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
+  final trees), `pipeline/build_terrain.py` (after the ground and landscape, whose paving it evens, see "Even ground";
+  the steps before it read the raw lidar raster, not `terrain.bin`), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
   cuts the `streets.json` kerbs inside the deck footprints; `build_ground.py` already draws no kerb, and so no sidewalk
   band, across a carriageway where it runs onto a bridge), `pipeline/build_railway.py` (after the bridges: heights from
   the terrain, level crossings from the `streets.json` roads, the decks over the line from `bridges.json`) and
@@ -57,6 +58,19 @@ data/overrides.json     → public/models/*.glb                                 
   the others through `src/env.ts`, `window` events and `userData` flags (the frozen contracts below).
 - **Shell**: `index.html`, `src/main.ts` (boot order, render loop, `window.cmusim` test API),
   `src/ui/loading.ts`, `src/perf/`, `src/style.css` and `src/ui/theme.css`.
+
+## Even ground
+
+The 1 m lidar surface is noisy under paving: walls, banks and building edges bleed into the walks beside them.
+`pipeline/condition_terrain.py` (called by `pipeline/build_terrain.py` after `data/terrain_patches.json`) corrects it
+once, in the data, so everything that samples `terrain.heightAt()` moves together and nothing costs more at run time.
+One least-squares fit takes short waves (under about 16 m) out of walks and roads along their centre lines, gives walks a
+small cross slope, keeps squares gently planar, sets a walk 0.14 m over the gutter at a full kerb and ramps it about 1:12
+at a dropped one, and fades out over the lawn. A height moves at most 0.15 m; more (0.5 m, 1 m beside a building or on a
+bank) only for a recorded reason, which the build log counts. Held: stairs, ramps, bridge decks and their landings, the railway, water, the
+buggy course's roadway and authored terrain patches (inside their `blend`). Anchored: doors, stair ends, and the ground where hero
+models stand on it. `pipeline/ground_model.py` is the shared model of what is painted where;
+`pipeline/audit_walks.py` measures the result (bumps, cross slope, steps, kerb heights; `--compare old.bin`).
 
 ## Coordinate frame
 
@@ -305,11 +319,23 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   The distances come only from edges that really draw a boundary (the feature's class on exactly one side), and out
   to `G_CRISP` (1.1 m pixel footprint) flat slot colours with that exact edge replace the filtered colour map, so walk
   and lawn edges stay straight and sharp in the middle distance and from the air at every preset. Grass tufts next
-  to paving shrink to stay inside the lawn (`gEdgeM`). The material holds no `discard`: one
+  to paving stay inside the lawn (`gEdgeM`), and up close a lawn's edge is ragged: the soil gap opens and closes and the
+  grass creeps a few cm over the paving. The material holds no `discard`: one
   would turn off early depth rejection for all the ground hidden behind buildings.
 - `src/terrainHole.ts`: `cutHole()` splits a terrain tile's triangles along a box and leaves the inside out (the
   railway's tunnel opening, `Terrain.cut()`, before the first frame).
-- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
+- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and tufts per cell by preset). The vertex shader
+  places every tuft (a crown of six blades) by itself and sets its height, width, hue, dry blades, clover and flower heads,
+  and its wear along walks (`gLawnWear` on G of the canopy map: the share of walked paving around, `pavedMap()` in
+  `src/groundRaster.ts`; class flags `lawn` / `walk`). A blade pixel reads no noise (`CM_BLADE`). Outward, tufts drop out one
+  by one, the rest widen and take the lawn's plain colour, so the ring has no visible edge.
+- `src/landscape/lawn.ts`: what the lawn's ground and its tufts share, pure (tests: `src/landscape/tests/`): the grass tone and
+  wear GLSL, the tuft geometry, and the rasters of the two close-up tiles (mown turf from above, hedge leaves; mean light
+  fixed, so their mips keep the tone). `src/landscape/closeup.ts`: those tiles as textures, drawn in the ground worker, from
+  medium up; low never samples them.
+- `src/landscape/hedges.ts`: hedges, one clipped-box sweep each (`lines:hedge`: caster and collider; baked leaves on its face
+  from medium up, `LS_HEDGE` in foliage.ts, no sway), and `HedgeLeaves`: sprigs of real leaves on the faces within 12 m of
+  the camera, one instanced draw packed as the camera moves, with the plants' `LS_FAR` program. None at low.
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`). Beyond
   `PLANT_QUALITY.thin` beds thin smoothly by plant: some shrink away, the rest grow to keep the cover (`LS_FAR` in foliage.ts).
@@ -394,7 +420,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   wind: no `Math.random`. Weather: visible life and density follow the air's saturation deficit (`env.temperatureC`,
   humidity guessed from `env.weather`, `env.visibility` and the night), strong wind lays it over and dilutes it; lit by
   the scene's sun / moon, sky and ground colours and fogged like the rest. `?plume=0` leaves it out.
-- `src/landscape/lines.ts`: walls, hedges, fences (metal, picket, chain-link, split-rail, lattice screens through the
+- `src/landscape/lines.ts`: walls, fences (metal, picket, chain-link, split-rail, lattice screens through the
   chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
   `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
@@ -410,6 +436,11 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways, `soft` where a tree lawn is
   behind the kerb: a short steep back instead of the slope up to a sidewalk) with flared ramps.
+- Street paint of `streets.json` comes from `pipeline/road_paint.py` (called by `build_ground.py`): lines stop at the crossing
+  street, meet across way joints and at the ends of hand-placed lines; one stop bar per approach; arrows from OSM `turn:lanes`.
+  Its `section()` gives the NPC lanes the same lane edges (`npc_lanes.py`). Red bus lanes are a spec's `bus_lanes`
+  (`pipeline/bus_lanes.py`), a two-way bikeway is a road override (`bikeway`). `pipeline/audit_markings.py` checks the paint,
+  and the NPC lanes against it, by numbers: run it after a rebuild (`--list`, `--near x y r`).
 - Street sidewalks are ground classes, not meshes: `pipeline/sidewalks.py` (called by `build_ground.py`) walks every
   kerb run in 1 m stations, matches each to its street and side, and lays a band of that side's width behind its
   tree lawn (`data/sidewalks.json`, imagery-checked per street; presence from OSM sidewalk ways and tags), paved
@@ -448,7 +479,7 @@ Rendering
 - `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
   ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
-  The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
+  The grass tufts (`src/landscape/grass.ts`) read the same textures, per vertex: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
   `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).

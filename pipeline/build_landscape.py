@@ -47,6 +47,7 @@ Every field marked ? is optional; old specs stay valid.
                 #   traffic reads it, its length: bike ~1.8 m, sharrow ~3.4 m, arrow 2.4..7.5 m); "arrow": ARROWS
   "crosswalks": [{"id", "from": [x,y], "to": [x,y], "width"?: m (3), "style"?: "zebra"|"ladder"|"lines"}],
                 # from->to is the pedestrian path across the road; bars run parallel to traffic
+  "bus_lanes": [...]     # red bus lanes with their lettering, line and turn zones: see pipeline/bus_lanes.py
   "parking":  [{"id", "along": [[x,y],[x,y],...], "side"?: "left"|"right" (of the along direction),
                 "stall"?: m (2.7), "depth"?: m (5.5), "angle"?: deg (90 = perpendicular; 0 = parallel stalls along
                 the kerb: stall 6.4, depth 2.4, an outer edge line + ticks), "count"?: n,
@@ -106,7 +107,7 @@ Every field marked ? is optional; old specs stay valid.
                  {"style"?: "wrap" (trunk spiral + limbs + branch tips, default) | "canopy" (draped over the crown),
                   "colour"?: "#rrggbb" (default warm white "#ffd9a0"), "density"?: 0.3..3 (bulb spacing multiplier)}
                  or null to take lights off a tree another spec lit
-  "streets":  {"roads": [...], "suppress": [...], "split": [...]}   # corrections to the automatic OSM streetscape;
+  "streets":  {"roads": [...], "suppress": [...], "split": [...], "corners": [...]}   # corrections to the automatic OSM streetscape;
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
 Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover. A generated kerb-ramp tactile
@@ -133,6 +134,7 @@ from pathlib import Path
 import shapely
 from shapely.geometry import LineString, Point, Polygon
 
+import bus_lanes
 from config import AOI_TAG, OUT, ROOT, TREES_RAW, aoi_rect, in_aoi
 
 LANDSCAPE_DIR = ROOT / "data" / "landscape"
@@ -864,10 +866,21 @@ def validate(spec, buildings, rep, roads=None):
         for key in ("bike_lanes", "parking"):
             if key in r and r[key] not in ("none", "both", "north", "south", "east", "west"):
                 rep.err(f"{ctx}: {key} must be none|both|north|south|east|west")
+        if "bikeway" in r:
+            b = r["bikeway"]
+            if not isinstance(b, dict) or b.get("side") not in ("north", "south", "east", "west"):
+                rep.err(f"{ctx}: bikeway needs side north|south|east|west, width and buffer (m)")
+            else:
+                _num(b, "width", 1.2, 5, rep, ctx)
+                _num(b, "buffer", 0.3, 5, rep, ctx)
         if "centre" in r and r["centre"] not in ("double", "dashed", "none"):
             rep.err(f"{ctx}: centre must be double|dashed|none")
     for k, s in enumerate(st.get("split", [])):
         _xy(s.get("at"), rep, f"streets.split[{k}] at")
+    for k, c in enumerate(st.get("corners", [])):
+        _xy(c.get("at"), rep, f"streets.corners[{k}] at")
+        if not 3.0 < float(c.get("r", 0)) <= 20.0:
+            rep.err(f"streets.corners[{k}]: r must be between 3 and 20 m")
     for k, s in enumerate(st.get("suppress", [])):
         ctx = f"streets.suppress[{k}]"
         _pts(s.get("polygon", []), 3, rep, ctx)
@@ -1021,6 +1034,7 @@ def main(only=None, out_dir=None, raw_dir=None):
     for path in specs:
         spec = json.loads(path.read_text(encoding="utf-8"))
         spec.setdefault("area", path.stem)
+        spec = bus_lanes.expand(spec)
         rep = Report(spec["area"])
         part = validate(spec, buildings, rep, roads)
         trees, nrem = apply_tree_edits(trees, spec, rep)
@@ -1035,6 +1049,12 @@ def main(only=None, out_dir=None, raw_dir=None):
             print(f"  ERROR: {e}")
         failed |= bool(rep.errors)
     if only is None:
+        try:
+            generated = json.loads((out_dir / "streets.json").read_text())["crosswalks"]
+        except FileNotFoundError:
+            generated = []
+        merged["markings"], n = bus_lanes.off_crosswalks(merged["markings"], generated + merged["crosswalks"])
+        print(f"[crosswalks] {n} hand-placed lines cut where they ran through a crosswalk")
         n = lift_kerb_pads(merged["surfaces"], out_dir)
         print(f"[kerb_ramps] {n} tactile pads lifted over spec paving")
     if only in (None, "campus_paths"):

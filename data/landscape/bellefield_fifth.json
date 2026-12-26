@@ -3217,7 +3217,7 @@
     "near": [
      -491.8,
      194.7
-    ],
+    ], "parking": "both",
     "radius": 5,
     "width": 15.8,
     "note": "Bellefield to Dithridge: lidar kerb-to-kerb 15.5-16 m, on the OSM centreline. craig_fifth's 17.6 m / 1.1 m south fit applies east of the Dithridge split only."
