@@ -1,4 +1,4 @@
-"""Run the full data pipeline: fetch (cached) -> terrain -> lidar points -> buildings -> ground -> meta."""
+"""Run the full data pipeline: fetch (cached) -> rasters -> lidar points -> buildings -> ground -> landscape -> terrain -> meta."""
 import json
 import sys
 from datetime import datetime, timezone
@@ -15,13 +15,14 @@ import build_trees
 import fetch_lidar
 import fetch_osm
 import lidar_points
+import rasters
 from config import AOI_CENTER, AOI_HALF, ELEV_OFFSET, HALF_SIZE_M, LIDAR_PROJECT, ORIGIN_LAT, ORIGIN_LON, OUT
 
 
 def main():
     fetch_osm.main(force="--refresh-osm" in sys.argv)
     fetch_lidar.main()
-    terrain = build_terrain.main()
+    rasters.build_cache()
     if "--rebuild-points" in sys.argv or not lidar_points.CACHE.exists():
         lidar_points.build_cache()
     build_buildings.main()
@@ -30,6 +31,7 @@ def main():
     if not build_landscape.main():
         print("landscape validation errors (see above)")
     build_canopy.main()  # reads the final trees.json
+    terrain = build_terrain.main()  # evens the ground under the painted walks and roads: after ground and landscape
     build_bridges.main(terrain)  # reads the painted ground (ground + landscape) at the deck ends; trims streets.json kerbs
     build_railway.main(terrain)  # reads the terrain, the streets.json roads (level crossings) and bridges.json (decks over the line)
     build_parking.main()  # reads the final trees, landscape, ground and streets

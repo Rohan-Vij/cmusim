@@ -25,7 +25,7 @@
     "cell": 1.0,
     "x0": -920.0,
     "y0": -820.0,
-    "min": -31.325164794921875,
+    "min": -31.322402954101562,
     "max": 56.735015869140625,
     "source": "USGS 3DEP PA_17County_D24 OPR DEM 0.5 m (2024), bilinear to 1 m",
     "missingFraction": 0.0037502196274180524,
@@ -44,11 +44,12 @@
       "schenley_portal_cover (317 nodes)",
       "tennis_courts_floor (3607 nodes)",
       "phipps_welcome_court (391 nodes)",
-      "phipps_welcome_court_mouth (97 nodes)"
+      "phipps_welcome_court_mouth (97 nodes)",
+      "purnell_arcade_north (98 nodes)"
     ],
     "encoding": "u16-delta",
     "scale": 0.01,
-    "offset": -31.325164794921875,
+    "offset": -31.322402954101562,
     "float32File": "terrain.bin"
   }
 }
