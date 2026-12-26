@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { bakeLampField, fieldOn, KIND_NAMES, LAMP_KINDS, lampAt, lampOn, Solids, STREET } from '../lampField.ts';
+import { bakeLampField, bakeSteps, fieldOn, KIND_NAMES, LAMP_KINDS, lampAt, lampOn, Solids, STREET } from '../lampField.ts';
 import { litUse, sportsHours, Use, useOf, useShare } from '../lightHours.ts';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${msg ?? ''} ${a} should be about ${b}`);
@@ -77,6 +77,15 @@ test('the real campus: quick to bake, small, and dark inside the buildings', () 
   const f = bakeLampField(lamps, flat, solids), t2 = performance.now() - t;
   console.log(`${lamps.length} lamps: ${f.w} x ${f.h} texels of ${f.cell.toFixed(2)} m, ${(f.data.length / 1e6).toFixed(1)} MB; walls ${t1.toFixed(0)} ms, bake ${t2.toFixed(0)} ms`);
   assert.ok(f.data.length < 12e6);
+  // in slices, as after loading: the same field, and no step long enough to be felt (the median run of each step's three)
+  const runs = [0, 1, 2].map(() => {
+    const ms = [], steps = bakeSteps(lamps, flat, solids);
+    for (;;) { t = performance.now(); const s = steps.next(); ms.push(performance.now() - t); if (s.done) { assert.deepEqual(Buffer.compare(s.value.data, f.data), 0); return ms; } }
+  });
+  const longest = Math.max(...runs[0].map((_, i) => [runs[0][i], runs[1][i], runs[2][i]].sort((a, b) => a - b)[1]));
+  console.log(`${runs[0].length} steps, longest ${longest.toFixed(1)} ms`);
+  // (against the whole bake, so a busy machine doesn't fail it: 3 % of the 0.2 s it takes is 6 ms)
+  assert.ok(longest < 0.03 * runs[0].reduce((a, b) => a + b, 0), `a step of ${longest.toFixed(1)} ms`);
   // at least 6 m inside a footprint, away from any lamp that itself stands in one, there is no light
   let checked = 0, lit = 0;
   for (const name of ['Purnell Center for the Arts', 'Gates Center for Computer Science', 'Hunt Library']) for (const p of parts.filter((q) => q.name === name)) {
