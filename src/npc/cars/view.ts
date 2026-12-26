@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { env } from '../../env';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
+import { BusService } from './buses';
+import type { BusSigns } from './busSigns';
 import { groundMaterial, LAMP, STRIDE, vehicleMaterials } from './material';
 import { basis, MaskBoxes } from './mask';
 import type { VehicleModels } from './models';
@@ -84,6 +86,8 @@ export class TrafficView {
   private readonly pm = new THREE.Matrix4();
   private readonly materials: THREE.Material[] = [];
   private readonly mask: MaskBoxes;
+  /** the scheduled buses' destination signs */
+  signs: BusSigns | null = null;
   private nG = 0;
   private tick = 0;
   drawn = 0;
@@ -190,6 +194,7 @@ export class TrafficView {
     for (const b of this.shade) b.n = 0;
     this.nG = 0; this.drawn = 0; this.tick++;
     this.mask.begin();
+    this.signs?.begin();
     const night = env.night, rain = env.precipIntensity > 0.08 && env.precipitation !== 'none', planes = frustum.planes;
     // light on the road: as bright as the picture is exposed for
     const pool = 0.55 * Math.max(0, Math.min(1, (night - 0.15) * 1.6)) / Math.max(env.exposure, 0.2);
@@ -263,6 +268,7 @@ export class TrafficView {
         if (level < 2) {
           const B = level ? this.lod1 : this.lod0;
           this.put(B[m], X, h, Z, p1.hx, p1.hy, gf, gr, inv, inv, inv, wheel, p1.steer, bits, c.doors, s, ahead * U, behind * U, roll, s.pitch);
+          if (c.service) this.signs?.add(BusService.signNow(c.service), p1, h, gf, gr, roll, s.pitch, ahead, behind, dist, cx, cz);
           if (t.joint) {
             const z2 = sim.heightAt(c, t.axle3!), len = t.axle3! - t.joint, zj = h + gf * -(t.joint - back);
             this.put(B[m + 1], p2.x, zj, -p2.y, p2.hx, p2.hy, (zj - z2) / len, gr, inv, inv, inv, wheel, 0, bits, c.doors, s, ahead2 * U, back2 * U, roll * 0.7, 0);
@@ -293,6 +299,7 @@ export class TrafficView {
     for (const b of this.far) b.flush();
     for (const b of this.shade) b.flush();
     this.mask.end();
+    this.signs?.end();
     const G = this.ground;
     (G.mesh.geometry as unknown as THREE.InstancedBufferGeometry).instanceCount = this.nG;
     G.mesh.visible = this.nG > 0;
@@ -303,6 +310,7 @@ export class TrafficView {
 
   dispose() {
     this.mask.dispose();
+    this.signs?.dispose();
     for (const o of this.group.children) (o as THREE.Mesh).geometry.dispose();
     for (const m of this.materials) m.dispose();
   }

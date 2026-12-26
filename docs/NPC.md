@@ -78,5 +78,7 @@ bridges; `--plan out.png x y half` draws a place. The audit it prints lists what
 skewed corners, 38 walks within 0.25 m of an obstacle where there is no other way, and Forbes Avenue under the solid way/535897023 at the map's west edge.
 `node --test src/npc/tests/nav.test.mjs` checks the shipped file and the runtime queries.
 
+The buses run to a timetable on their real routes: docs/BUSES.md. After a rebuild also `node scripts/bus-corners.mjs`.
+
 After a rebuild that changes lanes or turns, or a change to buildings, walls or trees along a street: `npm run build`, then
 `node scripts/npc-fit.mjs --write` (about 3 min; what each vehicle type fits through, `src/npc/cars/clearance.ts`), build again and `--check`.
