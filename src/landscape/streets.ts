@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Crosswalk, Marking, Streets, XY } from '../data';
 import { finalizeMaterial } from '../render/materials';
+import { FarPaint, ROAD_PX, roadTest, uPaintFade, type PaintLine } from './farPaint';
 import { along, cumLen, drape, freeze, GLSL_NOISE, lodByTile, measureStep, offsetPath, slice, TiledBuilder, type Ground } from './util';
 
 /**
@@ -11,6 +12,7 @@ import { along, cumLen, drape, freeze, GLSL_NOISE, lodByTile, measureStep, offse
  * steep back instead). Curbs are continuous runs (rounded corner returns come from the pipeline); at crosswalks and
  * driveway mouths (`drops`) they flare down over FLARE m to a flush ramp with the tactile pad behind it, and open
  * ends taper into the ground.
+ * Beyond the paint tiles' range the lines come from one mesh for the whole map (farPaint.ts).
  * Every layer is split into 64 m tiles (`streets:<layer>:<i>,<j>`) with tight bounds, so only the
  * tiles in view are drawn; paths are draped adaptively (util.drape) instead of every metre.
  * Paint, decals and curbs are too thin to cast shadows.
@@ -21,7 +23,34 @@ const LIFT = 0.025;
 
 class Decals {
   gb = new TiledBuilder();
-  constructor(private ground: Ground) {}
+  /**
+   * `far`: the same paint for the air (farPaint.ts), `coarse` the lift that clears the terrain's coarse levels at a
+   * point. strip() copies its strips there; dashed lines and zebras go as one strip with a dash pattern instead.
+   */
+  constructor(private ground: Ground, private far: FarPaint | null = null, private coarse: Ground = () => 0) {}
+  /** set for the marking being drawn: how its strips look from the air (null: they were added as a whole) */
+  private farLine: PaintLine | null = {};
+  /** the far copy of a strip draped as `p` */
+  private farStrip(p: XY[], L: XY[], R: XY[], w: number, colour: THREE.Color, line: PaintLine) {
+    const P = (q: XY) => [q[0], this.ground(q[0], q[1]) + LIFT, -q[1]];
+    // a station's lift clears the ground half a segment either way, on both edges of a wide strip
+    const rise = new Array<number>(p.length).fill(0);
+    for (let i = 1; i < p.length; i++) {
+      const n = Math.max(2, Math.ceil(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])));
+      for (let k = 0; k <= n; k++) for (const [a, b] of w > 1 ? [[L[i - 1], L[i]], [R[i - 1], R[i]]] : [[p[i - 1], p[i]]]) {
+        const h = this.coarse(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n);
+        if (h > rise[i - 1]) rise[i - 1] = h;
+        if (h > rise[i]) rise[i] = h;
+      }
+    }
+    this.far!.strip(L.map(P), R.map(P), colour, line, rise);
+  }
+  /** a whole line for the far paint only: one strip with its dash pattern */
+  private farWhole(path: XY[], w: number, colour: THREE.Color, off: number, line: PaintLine) {
+    if (!this.far) return;
+    const p = drape(path, this.ground);
+    if (p.length > 1) this.farStrip(p, offsetPath(p, off - w / 2), offsetPath(p, off + w / 2), w, colour, line);
+  }
   /** strip of width w centred `off` m to the right of the path */
   strip(path: XY[], w: number, colour: THREE.Color, off = 0, lift = LIFT) {
     const p = drape(path, this.ground);
@@ -32,12 +61,18 @@ class Decals {
       // CCW seen from above in three coords
       this.gb.quad(P(L[i]), P(R[i]), P(R[i + 1]), P(L[i + 1]), colour);
     }
+    if (this.far && this.farLine) this.farStrip(p, L, R, w, colour, this.farLine);
   }
   dashed(path: XY[], w: number, colour: THREE.Color, on: number, off: number, lateral = 0) {
     const cum = cumLen(path), L = cum[cum.length - 1];
+    const line = this.farLine;
+    if (line) this.farWhole(path, w, colour, lateral, { ...line, dash: [on, off] });
+    this.farLine = null;
     for (let d = 0; d < L; d += on + off) this.strip(slice(path, cum, d, Math.min(d + on, L)), w, colour, lateral);
+    this.farLine = line;
   }
-  marking(m: Marking) {
+  marking(m: Marking, floor = 0) {
+    this.farLine = { floor: /^double/.test(m.style) ? floor * 0.7 : /^(solid|dashed|dotted)$/.test(m.style) ? floor : 0 };
     const c = new THREE.Color(PAINT[m.colour] ?? PAINT.white);
     const w = m.width || 0.12;
     const [on, off] = m.dash ?? (m.style === 'dotted' ? [0.4, 0.6] : [3, 9]);
@@ -133,6 +168,8 @@ class Decals {
       const cr = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]);
       const [p, q] = cr > 0 ? [B, D] : [D, B];
       this.gb.tri([A[0], z(A), -A[1]], [p[0], z(p), -p[1]], [q[0], z(q), -q[1]], c);
+      // from the air an arrow head is a stroke from its tip to its base, of its mean width
+      if (this.far) this.farWhole([A, [(B[0] + D[0]) / 2, (B[1] + D[1]) / 2]], Math.hypot(B[0] - D[0], B[1] - D[1]) / 2, c, 0, {});
     };
     const bike = (f0: number, len: number) => {
       // drawn in (forward f, up u) with u toward the left; 1.76 x 1.37 units, centred on the axis
@@ -195,12 +232,15 @@ class Decals {
       const bar = 0.6, gap = 0.6;
       const n = Math.max(1, Math.floor((L - 0.2 + gap) / (bar + gap)));
       const s0 = (L - (n * bar + (n - 1) * gap)) / 2;
+      this.farLine = null;
+      this.farWhole([[cw.a[0] + tx * s0, cw.a[1] + ty * s0], [cw.b[0] - tx * s0, cw.b[1] - ty * s0]], cw.width, c, 0, { dash: [bar, gap] });
       for (let k = 0; k < n; k++) {
         const s = s0 + k * (bar + gap) + bar / 2;
         const px = cw.a[0] + tx * s, py = cw.a[1] + ty * s;
         this.strip([[px - nx * hw, py - ny * hw], [px + nx * hw, py + ny * hw]], bar, c);
       }
     }
+    this.farLine = {};
     if (cw.style !== 'zebra') {
       for (const sgn of [-1, 1]) {
         const ox = nx * (hw + 0.15) * sgn, oy = ny * (hw + 0.15) * sgn;
@@ -226,13 +266,15 @@ class Decals {
 function paintMaterial() {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   mat.onBeforeCompile = (s) => {
+    s.uniforms.uPaintFade = uPaintFade;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPW;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vPW;\n${GLSL_NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vPW;\nuniform vec2 uPaintFade;\n${GLSL_NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         {
+          if (distance(vPW, cameraPosition) > uPaintFade.y) discard; // the far paint has taken over (farPaint.ts)
           vec2 p = vPW.xz;
           float wear = lsNoise(p * 0.9) * 0.6 + lsNoise(p * 7.0) * 0.4;
           float grit = lsHash12(floor(p * 70.0));
@@ -250,15 +292,19 @@ function decalMaterial() {
 
 export interface StreetOptions { markings: Marking[]; crosswalks: Crosswalk[] }
 
-export function buildStreets(streets: Streets, extra: StreetOptions, ground: Ground): THREE.Group {
+export function buildStreets(streets: Streets, extra: StreetOptions, ground: Ground, coarse?: Ground): THREE.Group {
   const t0 = performance.now();
   const g = new THREE.Group();
   g.name = 'streets';
-  const paint = new Decals(ground);
-  for (const m of [...streets.markings, ...extra.markings]) paint.marking(m);
+  const far = new FarPaint(), onRoad = roadTest(streets.roads);
+  const paint = new Decals(ground, far, coarse);
+  for (const m of streets.markings) paint.marking(m, ROAD_PX);
+  for (const m of extra.markings) paint.marking(m, m.path.length && m.path.every(onRoad) ? ROAD_PX : 0);
   for (const c of [...streets.crosswalks, ...extra.crosswalks]) paint.crosswalk(c);
-  // paint and iron decals fade out with distance (DRAW_DIST.paint per quality), curbs a little later
-  for (const l of lodByTile('streets:paint', paint.gb.meshes('streets:paint', paintMaterial(), false), 'paint')) g.add(l);
+  const air = far.mesh('streets:far');
+  if (air) g.add(air);
+  // worn paint near the camera only (DRAW_DIST.lane), iron decals and curbs by quality
+  for (const l of lodByTile('streets:paint', paint.gb.meshes('streets:paint', paintMaterial(), false), 'lane')) g.add(l);
 
   const iron = new Decals(ground);
   const ironC = new THREE.Color('#3a3a3c'), rim = new THREE.Color('#58585a'), slot = new THREE.Color('#151516');
