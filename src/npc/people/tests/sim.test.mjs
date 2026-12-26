@@ -123,9 +123,9 @@ test('a bus: people get on and off, and only then', () => {
   let here = false, before = -1;
   const near = (x, y, r, out) => { let n = 0; if (here) for (const b of bus) if (Math.hypot(b.x - x, b.y - y) < r) out[n++] = b; return n; };
   const r = run(w, { seconds: 420, density: 2, env: ENV({ hour: 17.3 }), carsNear: near, busesOk: true, onStep(sim, t) { here = t > 120 && (t % 90 > 30 && t % 90 < 55); if (t < 120) before = sim.count.boarded; } });
-  assert.equal(before, 0);
+  assert.equal(before, 0); // (four times a bus, three at most get off each)
   assert.ok(r.sim.count.boarded > 0, 'nobody boarded');
-  assert.ok(r.sim.count.alighted > 0 && r.sim.count.alighted <= 9, `${r.sim.count.alighted} got off`);
+  assert.ok(r.sim.count.alighted > 0 && r.sim.count.alighted <= 12, `${r.sim.count.alighted} got off`);
 });
 
 test('sitting: exactly on the seat, facing its way', () => {

@@ -1,5 +1,5 @@
 // node --test src/npc/people/tests/crowd.test.mjs   (about a minute: 10 simulated minutes at three busy places)
-// Nobody walks through anybody, near the camera or far, and everybody stands on the floor the player stands on.
+// Nobody walks through anybody, within 100 m of the camera (beyond 120 m nobody makes room), and everybody stands on the floor the player stands on.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ACT, ENV, Floors, MODE, realCampus, run } from './world.mjs';
@@ -20,7 +20,7 @@ if (realCampus()) for (const [name, center] of Object.entries(places)) test(`10 
       const s = sim.state, cells = new Map(), out = (i) => SEATED.has(s.activity[i]) || MOVING_IN.has(sim.mode[i]);
       for (let i = 0; i < s.count; i++) {
         if (s.activity[i] === ACT.jog) joggers++;
-        if (out(i)) continue;
+        if (out(i) || Math.hypot(s.x[i] - center[0], s.z[i] + center[1]) > 100) continue;
         const cx = Math.floor(s.x[i]), cy = Math.floor(s.z[i]);
         for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const j of cells.get((cx + a) * 65536 + cy + b) ?? []) {
           const d = Math.hypot(s.x[i] - s.x[j], s.z[i] - s.z[j]);

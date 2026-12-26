@@ -939,6 +939,7 @@ export class PeopleSim {
 
   /** eases overlapping bodies apart (never into a wall) */
   private press(i: number, dt: number) {
+    dt = Math.min(dt, 0.05); // (the first decision near the camera comes long after the last one)
     const m = hypot(this.sqx, this.sqy);
     if (m < 0.01) return;
     const k = Math.min(1, (0.7 * dt) / m, 6 * dt), x = this.px[i] + this.sqx * k, y = this.py[i] + this.sqy * k;
