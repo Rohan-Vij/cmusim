@@ -146,3 +146,37 @@ test('merged in steps, separate meshes until then', () => {
   assert.equal(c.touch(), null);
   assert.ok(!c.waiting);
 });
+
+test('what a triangle has one value of stays equal at its corners (flat varyings: building id, night row)', () => {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true });
+  // small and large: 16-bit and 32-bit indices, and no index at all (the procedural buildings)
+  for (const [detail, plain, unit] of [[8, false, 2], [120, false, 4], [8, true, 0]]) {
+    const list = Array.from({ length: 6 }, (_, i) => {
+      let g = coloured(new THREE.SphereGeometry(2, detail, detail));
+      if (plain) g = g.toNonIndexed();
+      const n = g.getAttribute('position').count;
+      // (two buildings in one mesh, the way buildings.ts writes them: whole triangles)
+      if (plain) g.setAttribute('bid', new THREE.BufferAttribute(Float32Array.from({ length: n }, (_, v) => i * 10 + (Math.floor(v / 3) % 2)), 1));
+      const m = place(new THREE.Mesh(g, mat), i);
+      m.userData.archRow = i + 3;
+      return m;
+    });
+    const [b] = buildBatches(list), ids = [0, 2, 5];
+    b.begin(1); for (const i of ids) b.push(1, i, 0);
+    const g = b.end(1).geometry, v = b.views[1];
+    assert.equal(g.index?.array.BYTES_PER_ELEMENT ?? 0, unit);
+    const rows = new Set(), bids = new Set();
+    for (let k = 0; k < v.n; k++) for (let j = 0, s = k && unit ? v.starts[k] / unit : v.starts[k]; j < v.counts[k]; j += 3) {
+      const c = [0, 1, 2].map((q) => (unit ? g.index.getX(s + j + q) : s + j + q));
+      for (const [name, set] of [['archRow', rows], ['bid', bids]]) {
+        const a = g.getAttribute(name);
+        if (!a) continue;
+        const x = c.map((q) => a.getX(q));
+        assert.ok(x[0] === x[1] && x[1] === x[2], `${name} ${x}`);
+        set.add(x[0]);
+      }
+    }
+    assert.deepEqual([...rows].sort((p, q) => p - q), ids.map((i) => i + 3));
+    if (plain) assert.deepEqual([...bids].sort((p, q) => p - q), ids.flatMap((i) => [i * 10, i * 10 + 1]));
+  }
+});
