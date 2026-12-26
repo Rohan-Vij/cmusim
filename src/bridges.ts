@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FarPaint } from './landscape/farPaint';
+import { FarPaint, ROAD_PX } from './landscape/farPaint';
 import { landscapeMaterial } from './render/materials';
 import { freeze, GeoBuilder, measureStep, TiledBuilder } from './landscape/util';
 import type { Terrain } from './terrain';
@@ -273,7 +273,7 @@ export function buildBridges(decks: BridgeDeck[], terrain: Terrain) {
           const a = at(i - 1, o, 0.012), b = at(i, o, 0.012), t = THREE.MathUtils.clamp((s - S[i - 1]) / ((S[i] - S[i - 1]) || 1), 0, 1);
           return a.map((v, k) => v + (b[k] - v) * t);
         });
-        lines.strip(edge(1), edge(-1), colour, { dash, floor: 0.45 });
+        lines.strip(edge(1), edge(-1), colour, { dash, floor: ROAD_PX * 0.7 });
       };
       const paint = d.paint ?? (d.kind === 'road' ? [{ off: [d.centre ?? 0, d.centre ?? 0], style: 'double', colour: 'yellow', width: 0.1 }] : []);
       for (const p of paint) {

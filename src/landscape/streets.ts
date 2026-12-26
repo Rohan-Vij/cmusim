@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Crosswalk, Marking, Streets, XY } from '../data';
 import { finalizeMaterial } from '../render/materials';
-import { FarPaint, roadTest, uPaintFade, type PaintLine } from './farPaint';
+import { FarPaint, ROAD_PX, roadTest, uPaintFade, type PaintLine } from './farPaint';
 import { along, cumLen, drape, freeze, GLSL_NOISE, lodByTile, measureStep, offsetPath, slice, TiledBuilder, type Ground } from './util';
 
 /**
@@ -298,8 +298,8 @@ export function buildStreets(streets: Streets, extra: StreetOptions, ground: Gro
   g.name = 'streets';
   const far = new FarPaint(), onRoad = roadTest(streets.roads);
   const paint = new Decals(ground, far, coarse);
-  for (const m of streets.markings) paint.marking(m, 0.55);
-  for (const m of extra.markings) paint.marking(m, m.path.length && m.path.every(onRoad) ? 0.55 : 0);
+  for (const m of streets.markings) paint.marking(m, ROAD_PX);
+  for (const m of extra.markings) paint.marking(m, m.path.length && m.path.every(onRoad) ? ROAD_PX : 0);
   for (const c of [...streets.crosswalks, ...extra.crosswalks]) paint.crosswalk(c);
   const air = far.mesh('streets:far');
   if (air) g.add(air);

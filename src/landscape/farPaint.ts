@@ -9,8 +9,8 @@ import { onQuality } from './util';
  * triangles it breaks up into crawling dots. Here a strip is grown by a pixel on every side in the vertex shader, and
  * the fragment shader works out how much of the pixel the paint really covers (a box filter over the line's width, its
  * ends and its dashes). That share is the alpha over the lit road below: lines get fainter with height instead of
- * breaking up, and dashes and zebra bars melt into their mean. Road lines (`floor`) count as at least about half a
- * pixel wide, up to MAX_W m, so a road keeps readable lines from high up.
+ * breaking up, and dashes and zebra bars melt into their mean. Road lines (`floor`) count as at least 0.7 px
+ * wide, up to MAX_W m, so a road keeps readable lines from high up.
  *
  * It fades in over the last part of the tiles' range, so the tiles end under paint that is already there. Vertices
  * are lifted over the terrain's coarse levels by `rise` (Terrain.coarseRise), which only shows in the distance.
@@ -21,7 +21,9 @@ const PAINT_END: Record<string, number> = { low: 90, medium: 150, high: 240, ult
 /** ... and where the hand-over starts, as a share of it */
 const FADE_FROM = 0.6;
 /** a road line is never widened beyond this (m): at 1-2 km the lines fade with the road */
-const MAX_W = 0.45;
+const MAX_W = 0.6;
+/** `floor` of a road's own lines (px); the two lines of a double one get 0.7 of it each */
+export const ROAD_PX = 0.7;
 
 /** x, y: hand-over start and end (m); shared with the near paint, which leaves out what lies beyond y */
 export const uPaintFade = { value: new THREE.Vector2(144, 240) };
