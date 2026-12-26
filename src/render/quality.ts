@@ -7,7 +7,8 @@ import { LS_CHOICE, LS_MEASURED, readMeasured, resolveStartQuality, SS_STEPPED, 
  *            integrated (Ryzen 4750U Vega 7)   mid desktop (GTX 1660 / RX 6600)
  *   low      46-60 fps                         ~ 3-4 ms   1.0x res, FXAA, 1024² cascades (120 m), major
  *                                                         casters, throttled atlas, no AO / bloom / lamps
- *   medium   35-41 fps                         ~ 5-7 ms   1.0x res, FXAA, 2048² cascades (300 m),
+ *   medium   33-41 fps                         ~ 5-7 ms   1.0x res, SMAA (FXAA breaks far lane lines
+ *                                                         into dashes), 2048² cascades (300 m),
  *                                                         half-res GTAO (8 samples; not from high up), bloom at
  *                                                         night, 4 lamp lights
  *   high     30-37 fps                         ~ 7-9 ms   1.0x res, SMAA, 2048² cascades (420 m),
@@ -91,7 +92,7 @@ export interface QualitySettings {
 
 export const QUALITY: Record<Quality, QualitySettings> = {
   low: { pixelRatio: 1, msaa: 0, aa: 'fxaa', lean: true, shadowMap: 1024, shadowFar: 120, shadowNear: 45, shadowReach: 170, shadowRadius: 1.5, ao: 'off', aoSamples: 0, bloom: false, lampLights: 0, envSize: 64, detail: 0.5, shading: 0, skyClouds: 'baked' },
-  medium: { pixelRatio: 1, msaa: 0, aa: 'fxaa', lean: true, shadowMap: 2048, shadowFar: 300, shadowNear: 105, shadowReach: 400, shadowRadius: 2, ao: 'half', aoSamples: 8, aoHeight: [35, 55], bloom: true, bloomNight: true, lampLights: 4, envSize: 128, detail: 1, shading: 1, skyClouds: 'baked' },
+  medium: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 300, shadowNear: 105, shadowReach: 400, shadowRadius: 2, ao: 'half', aoSamples: 8, aoHeight: [35, 55], bloom: true, bloomNight: true, lampLights: 4, envSize: 128, detail: 1, shading: 1, skyClouds: 'baked' },
   high: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 420, shadowNear: 130, shadowReach: 560, shadowRadius: 2.5, ao: 'half', aoSamples: 8, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'baked' },
   // the pre-rebalance 'high', verbatim (opt-in)
   ultra: { pixelRatio: 1.5, msaa: 4, aa: 'none', shadowMap: 2048, shadowFar: 420, shadowNear: 130, shadowReach: 560, shadowRadius: 2.5, ao: 'full', aoSamples: 16, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'live' },

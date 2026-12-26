@@ -45,7 +45,7 @@ export const AUTO = {
    *  medium's 1.5 less what its cuts saved, ultra's an estimate: Auto never picks it) */
   cost: {
     low: { cpu: 1, gpu: 1 },
-    medium: { cpu: 1.25, gpu: 1.4 },
+    medium: { cpu: 1.25, gpu: 1.45 },
     high: { cpu: 1.45, gpu: 1.6 },
     ultra: { cpu: 1.6, gpu: 4 },
   } as Record<Quality, { cpu: number; gpu: number }>,
