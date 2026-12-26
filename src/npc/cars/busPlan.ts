@@ -7,7 +7,7 @@ import type { Network, Swing, Track } from './tracks';
  * change lanes. The data name streets, the two map edges and the stops; the lanes are found here, so that a rebuilt
  * npc_nav.json needs nothing done to the routes. No three.js, no DOM.
  */
-export interface Stop { id: string; name: string; lane: Track; /** where the front bumper stops */ s: number; leg: number; index: number }
+export interface Stop { id: string; name: string; lane: Track; /** where the front bumper stops */ s: number; leg: number; index: number; /** and how far to the right of the lane's middle (m) */ pull: number }
 /** the state of a lane on the way: the street it is on is leg `leg` of the path */
 interface Option { cost: number; /** first lane to move over to */ to: Track | null; stop: Stop | null }
 
@@ -18,6 +18,8 @@ export const SHORT = 24;
 export const LENGTH = 12.2;
 /** what missing a stop is worth in metres of detour, and one lane change */
 const MISS = 900, MOVE = 25;
+/** a second lane change in the same block: in traffic it stands and waits for a gap, better one block earlier */
+const AGAIN = 60;
 /** and a lane change in less room than one likes */
 const HASTE = 200;
 const NONE: Option = { cost: Infinity, to: null, stop: null };
@@ -56,7 +58,8 @@ export class BusPlan {
     for (const id of p.stops) {
       const q = data.stops.find((o) => o.id === id)!;
       let best = 15, lane: Track | null = null, pos = 0, on = 0;
-      for (const l of mine) {
+      // (the second time round: a pole in front of the first metres of a street at the map's corner)
+      for (const behind of [14, 26]) if (!lane) for (const l of mine) {
         if (l.right) continue;
         const k = this.legFrom(l, leg);
         if (k < 0) continue;
@@ -64,7 +67,7 @@ export class BusPlan {
           l.at(i * l.ds, at);
           const dx = q.at[0] - at[0], dy = q.at[1] - at[1], right = dx * at[3] - dy * at[2], ahead = dx * at[2] + dy * at[3];
           // beside the lane, or a little past its end: a pole on the corner is served before the junction, one in the bend just after it
-          if (right < 1 || right > best || Math.abs(ahead) > (i === l.n - 1 && ahead > 0 && !l.edgeOut ? 26 : i === 0 && ahead < 0 && !l.edgeIn ? 14 : 2)) continue;
+          if (right < 1 || right > best || Math.abs(ahead) > (i === l.n - 1 && ahead > 0 && !l.edgeOut ? 26 : i === 0 && ahead < 0 && !l.edgeIn ? behind : 2)) continue;
           best = right; lane = l; pos = i * l.ds; on = k;
         }
       }
@@ -73,7 +76,7 @@ export class BusPlan {
       leg = on;
       const s = Math.min(lane.len - 1.5, Math.max(Math.min(LENGTH + 1.5, lane.len - 1.5), pos + 2));
       if (id === p.turn) (this as { turnAt: number }).turnAt = this.stops.length;
-      this.stops.push({ id, name: q.name, lane, s, leg, index: this.stops.length });
+      this.stops.push({ id, name: q.name, lane, s, leg, index: this.stops.length, pull: data.bays?.[`${path}:${id}`] ?? data.bays?.[id] ?? 0.35 });
     }
     for (const c of this.cost.values()) c.fill(Infinity);
     this.relax(mine);
@@ -185,7 +188,7 @@ export class BusPlan {
     for (const side of ['left', 'right'] as const) {
       let l = lane[side];
       for (let n = 1; l && usable(l) && n * SHORT + 2 <= lane.len - s; n++, l = l[side]) {
-        const c = this.stay(l, leg, s) + n * MOVE + (n * change + 2 > lane.len - s ? HASTE * n : 0);
+        const c = this.stay(l, leg, s) + n * MOVE + (n - 1) * AGAIN + (n * change + 2 > lane.len - s ? HASTE * n : 0);
         if (c < low - 1) { low = c; to = lane[side]; }
       }
     }
@@ -209,7 +212,9 @@ export class BusPlan {
   }
 }
 
-const usable = (l: Track) => l.takes >= 3 && l.width >= 2.8;
+/** lanes a 2.55 m wide bus fits (the narrowest of Fifth Avenue are 2.75 m) */
+export const NARROW = 2.7;
+const usable = (l: Track) => l.takes >= 3 && l.width >= NARROW;
 /** corners down to 5.5 m on the lane's middle: buses go round them on a wider line (`Track.swing`) */
 const drives = (t: Track) => (t.takes >= 3 || t.opened) && usable(t.to!) && (t.kind === 'straight' || t.rmin >= 5.5) && t.kind !== 'u';
 
@@ -231,4 +236,15 @@ export function swingAt(w: Swing, len: number, u: number): number {
   if (x <= 0 || x >= 1) return 0;
   const k = Math.sin((Math.PI / 2) * (x < w.peak ? x / w.peak : (1 - x) / (1 - w.peak)));
   return w.by * k * k;
+}
+
+/** A bus at its stop: the odometer reading there, how far it pulls over (m, + right), and over how many metres in and out. */
+export interface Bay { at: number; pull: number; ease: number }
+/** the metres it takes to pull over by `pull` */
+export const easing = (pull: number) => Math.max(8, Math.abs(pull) * 9);
+/** how far to the right it is at odometer reading `o`: all of it, tail too, is in when the front is there; the front leaves first */
+export function bayAt(b: Bay, o: number): number {
+  const u = o < b.at ? (o - (b.at - LENGTH - 0.5 - b.ease)) / b.ease : 1 - (o - b.at - 0.8) / b.ease;
+  if (u <= 0) return 0;
+  return u >= 1 ? b.pull : b.pull * u * u * (3 - 2 * u);
 }

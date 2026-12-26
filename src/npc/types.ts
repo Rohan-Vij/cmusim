@@ -75,10 +75,12 @@ export const ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 
 /** something people avoid and cars brake for */
 export interface Body { x: number; y: number; vx: number; vy: number; radius: number; /** height of the feet / wheels (three.js y); absent = on the ground */ z?: number; /** vehicles only: a bus standing with its doors open (true), or anything nobody can get on or off now (false); absent = judge by the radius */ open?: boolean;
   /** a vehicle's circles share the box they fill */ box?: BodyBox;
-  /** somebody who lets the vehicles go first (they are not to wait for them) */ yields?: boolean }
+  /** somebody who lets the vehicles go first (they are not to wait for them) */ yields?: boolean;
+  /** somebody on the way to a bus's open door */ boards?: boolean }
 
 /** the oriented box of a vehicle (section): middle, unit heading, half length and width */
-export interface BodyBox { x: number; y: number; hx: number; hy: number; hl: number; hw: number; /** seconds the vehicle has stood for people */ waited: number }
+export interface BodyBox { x: number; y: number; hx: number; hy: number; hl: number; hw: number; /** seconds the vehicle has stood for people */ waited: number;
+  /** a bus: its front and rear door on the right side, metres ahead of the box's middle; and when the next one can get on (0) or off (1) there, kept by the people */ doors?: readonly [number, number]; free?: [number, number] }
 
 /** given to every NPC part by src/npc/index.ts */
 export interface NpcContext {

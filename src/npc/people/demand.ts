@@ -87,6 +87,8 @@ export const presence = (e: PeopleEnv, density: number) => Math.max(outdoors(e) 
 export const dark = (e: PeopleEnv) => clamp01((-1 - e.sun) / 7);
 
 /** what someone chooses to do next; weights, not probabilities */
+/** when most people go by bus */
+export const rush = (h: number) => (h > 7 && h < 9.5) || (h > 15.5 && h < 18.5);
 export const WANT = { door: 0, bench: 1, laptop: 2, cafe: 3, lawn: 4, photo: 5, bus: 6, court: 7, edge: 8, stand: 9 } as const;
 export const WANTS = 10;
 export function wants(e: PeopleEnv, out: Float32Array): void {
@@ -99,7 +101,7 @@ export function wants(e: PeopleEnv, out: Float32Array): void {
   out[WANT.cafe] = 1.6 * seat * clamp01((t - 8) / 7) * (h > 7.5 && h < 20.5 ? 1 : 0) * (h > 11.3 && h < 13.8 ? 1.7 : 1);
   out[WANT.lawn] = 1.5 * seat * warm * day * clamp01(1.4 - e.cloud);
   out[WANT.photo] = 0.7 * dry * day * clamp01((t + 6) / 10);
-  out[WANT.bus] = h > 5.2 || h < 0.8 ? 1 : 0;
+  out[WANT.bus] = rush(h) ? 2.5 : h > 5.2 || h < 0.8 ? 1 : 0;
   out[WANT.court] = 0.8 * seat * clamp01((t - 9) / 6) * day;
   out[WANT.edge] = 1.7;
   out[WANT.stand] = 0.9 * dry * clamp01((t + 8) / 14) * (0.4 + 0.6 * day);

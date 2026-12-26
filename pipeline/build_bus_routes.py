@@ -42,7 +42,8 @@ def main():
     if refs - pos.keys():
         raise SystemExit(f"no OSM stop for {sorted(refs - pos.keys())}")
     # the lines round the corners are found by scripts/bus-corners.mjs on the built network: kept
-    corners = json.loads(DST.read_text("utf8")).get("corners", []) if DST.exists() else []
+    was = json.loads(DST.read_text("utf8")) if DST.exists() else {}
+    corners, bays = was.get("corners", []), was.get("bays", {})
     out = {
         "shape": d["shape"],
         "stops": [pos[r] for r in sorted(refs, key=int)],
@@ -51,6 +52,7 @@ def main():
         "routes": [{"no": r["no"], "name": r["name"], "every": [r["weekday"], r["saturday"], r["sunday"]], "span": [minutes(t) for t in r["span"]],
                     "phase": r["phase"], **({"flat": True} if r.get("flat") else {}), "go": r["go"]} for r in d["routes"]],
         "corners": corners,
+        "bays": bays,
     }
     DST.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), "utf8")
     print(f"{DST}: {len(out['routes'])} routes, {len(out['stops'])} stops, {DST.stat().st_size / 1e3:.1f} kB")

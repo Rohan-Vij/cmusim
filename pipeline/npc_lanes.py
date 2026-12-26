@@ -589,14 +589,15 @@ def turn_curve(p0, d0, p1, d1, kerbs=None):
     return best[1]
 
 
-def _turn_curve(p0, d0, p1, d1):
+def _turn_curve(p0, d0, p1, d1, back=False):
+    """(back: the end may lie a little behind the start, as with a square turn whose lane ends late)"""
     D = np.hypot(*(p1 - p0))
     best = None
     for fa in (0.28, 0.36, 0.44, 0.52, 0.62, 0.74):
         for fb in (0.28, 0.36, 0.44, 0.52, 0.62, 0.74):
             c = bezier(p0, d0, p1, d1, fa * D, fb * D, 33)
             v = np.diff(c, axis=0)
-            if (v @ d0 < -1e-6).any() and d0 @ d1 > 0:
+            if not back and (v @ d0 < -1e-6).any() and d0 @ d1 > 0:
                 continue
             h = np.unwrap(np.arctan2(v[:, 1], v[:, 0]))
             ds = np.hypot(v[:, 0], v[:, 1])
@@ -604,6 +605,8 @@ def _turn_curve(p0, d0, p1, d1):
             score = k.max() + 0.002 * ds.sum() + 0.15 * np.abs(np.diff(k)).max()
             if best is None or score < best[0]:
                 best = (score, c)
+    if best is None and not back and d0 @ d1 < 0.5:
+        return _turn_curve(p0, d0, p1, d1, True)
     return best if best else (1e9, np.array([p0, p1]))
 
 
