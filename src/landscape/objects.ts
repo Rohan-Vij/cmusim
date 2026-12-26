@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LandObject } from '../data';
+import { CM_LAMP_DECL, LENS, lensVertex } from '../render/lampChunk';
+import type { LampKind } from '../render/lampField';
 import { finalizeMaterial, landscapeMaterial } from '../render/materials';
 import { batchTwins } from '../render/drawBatch';
 import { foliageDepthMaterial, foliageMaterial } from './foliage';
@@ -25,7 +27,7 @@ export type PartKind = 'hard' | 'emissive' | 'glass' | 'foliage';
 const KINDS: PartKind[] = ['hard', 'emissive', 'glass', 'foliage'];
 
 const METAL = '#2c2f33', GALV = '#9a9ea2', WOOD = '#8b6647', CONC = '#bcb7ad', RED = '#c41230', ALU = '#b7bbbf';
-const GLOW = '#fff1d0', LEAF = '#4a7432';
+const GLOW = LENS.warm, LEAF = '#4a7432';
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 const ONE = V(1, 1, 1);
@@ -151,15 +153,35 @@ export class TiledKit extends Kit {
 type Builder = (k: Kit, o: LandObject) => void;
 
 
+/** post-top lantern: collar, glazed body narrowing downwards between four ribs, eave, two-step cap and finial */
 function lantern(k: Kit, y: number, pole = METAL) {
-  k.cyl(0.07, 0.1, 0.12, pole, 0, y, 0, 8);
-  k.cyl(0.16, 0.12, 0.42, GLOW, 0, y + 0.12, 0, 8, 'emissive');
+  k.cyl(0.055, 0.1, 0.07, pole, 0, y - 0.02, 0, 6);
+  k.cyl(0.135, 0.1, 0.06, pole, 0, y + 0.05, 0, 8);
+  k.cyl(0.17, 0.12, 0.43, GLOW, 0, y + 0.11, 0, 8, 'emissive');
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    k.bar(V(Math.cos(a) * 0.15, y + 0.12, Math.sin(a) * 0.15), V(Math.cos(a) * 0.19, y + 0.56, Math.sin(a) * 0.19), 0.012, pole, 4);
+    k.bar(V(Math.cos(a) * 0.13, y + 0.1, Math.sin(a) * 0.13), V(Math.cos(a) * 0.185, y + 0.55, Math.sin(a) * 0.185), 0.011, pole, 4);
   }
-  k.cyl(0.04, 0.3, 0.2, pole, 0, y + 0.54, 0, 8);
-  k.sphere(0.045, pole, 0, y + 0.8, 0);
+  k.cyl(0.235, 0.235, 0.025, pole, 0, y + 0.54, 0, 8);
+  k.cyl(0.1, 0.225, 0.13, pole, 0, y + 0.565, 0, 8);
+  k.cyl(0.035, 0.085, 0.07, pole, 0, y + 0.695, 0, 6);
+  k.sphere(0.035, pole, 0, y + 0.79, 0);
+}
+
+/** cast post foot: plinth, bell and two rings, up to 0.62 m */
+function postFoot(k: Kit, c: string, r = 0.15) {
+  k.cyl(r * 1.15, r * 1.2, 0.09, c, 0, 0, 0, 8);
+  k.cyl(r * 0.72, r, 0.4, c, 0, 0.09, 0, 8);
+  k.cyl(r * 0.82, r * 0.82, 0.035, c, 0, 0.49, 0, 8);
+  k.cyl(r * 0.5, r * 0.7, 0.09, c, 0, 0.525, 0, 8);
+}
+
+/** street-light head on the end of an arm, facing -Z: slim housing thinning to the tip, sensor on top, flat lens below */
+function cobraHead(k: Kit, y: number, z: number, c: string, lens: string, s = 1) {
+  k.box(0.3 * s, 0.11 * s, 0.36 * s, c, 0, y, z + 0.2 * s);
+  k.box(0.36 * s, 0.075 * s, 0.46 * s, c, 0, y - 0.005, z - 0.18 * s);
+  k.cyl(0.035 * s, 0.035 * s, 0.05 * s, '#4a4d50', 0, y + 0.05 * s, z + 0.2 * s, 6);
+  k.box(0.29 * s, 0.02, 0.4 * s, lens, 0, y - 0.05 * s, z - 0.18 * s, 'emissive');
 }
 
 function signalHead(k: Kit, x: number, y: number, z: number, face: 1 | -1 = 1) {
@@ -233,15 +255,14 @@ const OBJECTS: Record<string, Builder> = {
   },
   lamp: (k, o) => {
     const h = o.height ?? 3.8, c = o.colour ?? METAL;
-    k.cyl(0.11, 0.15, 0.55, c, 0, 0, 0, 10);
-    k.cyl(0.13, 0.13, 0.05, c, 0, 0.55, 0, 10);
-    k.cyl(0.05, 0.065, h - 0.6, c, 0, 0.6, 0, 8);
+    postFoot(k, c);
+    k.cyl(0.048, 0.065, h - 0.6, c, 0, 0.6, 0, 8);
     lantern(k, h, c);
   },
   lamp_double: (k, o) => {
     const h = o.height ?? 4.2, c = o.colour ?? METAL;
-    k.cyl(0.11, 0.15, 0.55, c, 0, 0, 0, 10);
-    k.cyl(0.055, 0.07, h - 0.4, c, 0, 0.55, 0, 8);
+    postFoot(k, c);
+    k.cyl(0.052, 0.07, h - 0.4, c, 0, 0.55, 0, 10);
     k.bar(V(-0.6, h + 0.1, 0), V(0.6, h + 0.1, 0), 0.03, c, 6);
     for (const x of [-0.6, 0.6]) { const sub = new Kit(); lantern(sub, 0, c); for (const kd of KINDS) for (const g of sub.parts[kd]) k.parts[kd].push(g.translate(x, h - 0.45, 0)); }
   },
@@ -251,8 +272,8 @@ const OBJECTS: Record<string, Builder> = {
     k.cyl(0.075, 0.13, h, c, 0, 0.5, 0, 8);
     k.bar(V(0, h + 0.3, 0), V(0, h + 0.75, -0.7), 0.06, c, 6);
     k.bar(V(0, h + 0.75, -0.7), V(0, h + 0.82, -2.2), 0.055, c, 6);
-    k.box(0.4, 0.16, 0.8, c, 0, h + 0.8, -2.55);
-    k.box(0.32, 0.03, 0.62, GLOW, 0, h + 0.71, -2.55, 'emissive');
+    k.box(0.02, 0.22, 0.12, '#4a4d50', 0.125, 1.0, 0); // hand hole
+    cobraHead(k, h + 0.8, -2.55, c, LENS.led, 1.15);
   },
   bollard: (k, o) => {
     const c = o.colour ?? '#34373a';
@@ -263,8 +284,10 @@ const OBJECTS: Record<string, Builder> = {
   bollard_light: (k, o) => {
     const c = o.colour ?? '#34373a';
     k.cyl(0.1, 0.11, 0.75, c, 0, 0, 0, 10);
-    k.cyl(0.095, 0.095, 0.14, GLOW, 0, 0.75, 0, 10, 'emissive');
-    k.cyl(0.12, 0.11, 0.06, c, 0, 0.89, 0, 10);
+    k.cyl(0.085, 0.085, 0.14, GLOW, 0, 0.75, 0, 10, 'emissive');
+    k.cyl(0.085, 0.112, 0.014, c, 0, 0.815, 0, 10); // louvre
+    k.cyl(0.1, 0.115, 0.05, c, 0, 0.89, 0, 10);
+    k.cyl(0.04, 0.1, 0.025, c, 0, 0.94, 0, 10);
   },
   field_light: (k, o) => {
     const h = o.height ?? 24, c = o.colour ?? '#8d9296';
@@ -276,7 +299,8 @@ const OBJECTS: Record<string, Builder> = {
       for (let i = 0; i < 4; i++) {
         const x = -1.2 + i * 0.8;
         k.box(0.55, 0.55, 0.35, '#5a5e62', x, y, -0.25, 'hard', 0, 0.35);
-        k.box(0.48, 0.48, 0.02, GLOW, x, y - 0.06, -0.44, 'emissive', 0, 0.35);
+        k.box(0.58, 0.02, 0.3, '#5a5e62', x, y + 0.24, -0.5, 'hard', 0, 0.35); // visor
+        k.box(0.48, 0.48, 0.02, LENS.sports, x, y - 0.06, -0.44, 'emissive', 0, 0.35);
       }
     }
   },
@@ -288,8 +312,7 @@ const OBJECTS: Record<string, Builder> = {
     k.cyl(0.25, 0.25, 0.9, '#7d8487', 0, h - 3.4, 0.3, 10);
     if (o.light === false) return; // a bare pole: no cobra-head street light
     k.bar(V(0, h - 3, 0), V(0, h - 2.6, -1.8), 0.04, GALV, 5);
-    k.box(0.3, 0.1, 0.5, '#7d8487', 0, h - 2.62, -2.0);
-    k.box(0.24, 0.02, 0.4, GLOW, 0, h - 2.68, -2.0, 'emissive');
+    cobraHead(k, h - 2.62, -2.0, '#7d8487', LENS.sodium);
   },
   /** pole, truck + gilt ball finial and base; the cloth (US flag by default, `flag`) is animated in ./flags.ts */
   flagpole: (k, o) => {
@@ -636,9 +659,8 @@ const OBJECTS: Record<string, Builder> = {
   /** cast post under a glowing globe (Holy Spirit's corner plaza); `height` = globe centre (default 3.6 m) */
   lamp_globe: (k, o) => {
     const h = o.height ?? 3.6, c = o.colour ?? METAL;
-    k.cyl(0.14, 0.18, 0.5, c, 0, 0, 0, 10);
-    k.cyl(0.15, 0.15, 0.05, c, 0, 0.5, 0, 10);
-    k.cyl(0.05, 0.07, h - 0.85, c, 0, 0.55, 0, 8);
+    postFoot(k, c, 0.17);
+    k.cyl(0.05, 0.07, h - 0.85, c, 0, 0.55, 0, 10);
     k.cyl(0.12, 0.06, 0.12, c, 0, h - 0.42, 0, 10);
     k.sphere(0.3, GLOW, 0, h, 0, 'emissive');
     k.cyl(0.04, 0.04, 0.06, c, 0, h + 0.29, 0, 6);
@@ -646,9 +668,8 @@ const OBJECTS: Record<string, Builder> = {
   /** ornamental post with a scrolled crook arm and a lantern hanging from it; `height` = arm (default 4.2 m) */
   pendant_lantern: (k, o) => {
     const h = o.height ?? 4.2, c = o.colour ?? METAL;
-    k.cyl(0.13, 0.17, 0.6, c, 0, 0, 0, 10);
-    k.cyl(0.14, 0.14, 0.05, c, 0, 0.6, 0, 10);
-    k.cyl(0.05, 0.065, h - 0.55, c, 0, 0.65, 0, 8);
+    postFoot(k, c, 0.16);
+    k.cyl(0.05, 0.065, h - 0.55, c, 0, 0.6, 0, 10);
     // crook: up from the post top, over a half circle, to the hook 0.64 m out in front
     const pts = [V(0, h - 0.1, 0)];
     for (let i = 0; i <= 8; i++) { const a = Math.PI * (1 - i / 8); pts.push(V(0, h + 0.1 + Math.sin(a) * 0.32, -0.32 - Math.cos(a) * 0.32)); }
@@ -937,12 +958,18 @@ export function buildObjectGeometry(o: LandObject) {
 let mats: Record<PartKind, THREE.Material> | null = null;
 export function objectMaterials(): Record<PartKind, THREE.Material> {
   if (mats) return mats;
+  const rgb = (hex: string) => new THREE.Color(hex).toArray();
+  const lens = lensVertex({ warm: rgb(LENS.warm), led: rgb(LENS.led), sodium: rgb(LENS.sodium), sports: rgb(LENS.sports) });
   const emissive = () => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.4 });
     m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');
+      // vLens: a lamp's lens is dark until its own lamp comes on (lampChunk.ts); 1 on everything else
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uNight;\nvarying float vLens;\n${CM_LAMP_DECL}`)
+        .replace('#include <project_vertex>', `#include <project_vertex>\n${lens}`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLens;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb * vLens;');
     };
-    m.customProgramCacheKey = () => 'cmusim-emissive-vc';
+    m.customProgramCacheKey = () => 'cmusim-emissive-lens';
     return finalizeMaterial(m, 'emissive');
   };
   const glass = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.35, roughness: 0.08, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
@@ -957,6 +984,13 @@ export function objectMaterials(): Record<PartKind, THREE.Material> {
   batchTwins.set(mats.emissive, emissive());
   return mats;
 }
+
+/** what kind of light each type gives (render/lampField.ts) */
+export const LAMP_KIND: Record<string, LampKind> = {
+  lamp: 'lantern', lamp_double: 'twin', pendant_lantern: 'lantern', lamp_globe: 'globe', light_post_tall: 'cobra', utility_pole: 'sodium',
+  gooseneck_light: 'gooseneck', bollard_light: 'bollard', field_light: 'sports',
+};
+const lampKind = (o: LandObject): LampKind => LAMP_KIND[o.type] ?? ((o as { pole?: string }).pole === 'globe' ? 'globe' : 'lantern');
 
 /** Object-space light positions (three coords, before heading rotation) for types that light the ground. */
 export function lampHeads(o: LandObject): THREE.Vector3[] | null {
@@ -1146,7 +1180,7 @@ export function buildObjects(objects: LandObject[], ground: Ground): { group: TH
         inst.userData.tile = [C.i, C.j];
         inst.userData.ids = C.ids; // spec object id per instance (feedback picking)
         if (tinted) inst.userData.tinted = true;
-        if (kind === 'emissive' && heads && !headsPlaced) { inst.userData.lampHeads = heads; headsPlaced = true; }
+        if (kind === 'emissive' && heads && !headsPlaced) { inst.userData.lampHeads = heads; inst.userData.lampKind = lampKind(K.rep); headsPlaced = true; }
         inst.computeBoundingBox();
         inst.computeBoundingSphere();
         content.add(freeze(inst, false));

@@ -43,7 +43,7 @@ varying float vCmH;
 #ifdef CM_ARCH
   attribute float archRow;           // this hero's row of uArchTex (archLighting.ts)
   uniform highp sampler2D uArchTex;
-  flat varying vec4 vArchA;          // texel 0 of the row: fixture count, ground, floor height, lit share
+  flat varying vec4 vArchA;          // texel 0 of the row: fixture count, ground, floor height, use + lit share
   flat varying highp float vArchRow;
 #endif
 uniform float uTime;
@@ -65,9 +65,9 @@ vec2 cmCrownLean( vec2 o, float above ) {
 }
 #endif
 #ifdef CM_PROC_FACADE
-  attribute float bid;
+  attribute float bid;    // building index + 4096 x its use (lightHours.ts Use)
   attribute float wallH;
-  flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
+  flat varying highp float vCmBidU; // flat: interpolation jitter would scramble the per-building hashes
   varying float vCmWallH;
   varying vec2 vCmFacade;
 #endif
@@ -151,7 +151,7 @@ vCmW = cmW.xyz;
 vec4 mvPosition = viewMatrix * cmW;
 gl_Position = projectionMatrix * mvPosition;
 #ifdef CM_PROC_FACADE
-  vCmBid = floor( bid + 0.5 );
+  vCmBidU = floor( bid + 0.5 );
   vCmWallH = wallH;
   vCmFacade = uv;
 #endif
@@ -192,6 +192,9 @@ uniform vec3 uSunColor;
 #if defined( CM_ARCH ) && defined( CM_ARCH_SHELL )
   varying float vCmGlass;
 #endif
+#if defined( CM_ARCH ) || defined( CM_PROC_FACADE )
+  uniform vec4 uLitUse; // share of lit rooms now against an evening's, per building use (lightHours.ts)
+#endif
 #ifdef CM_ARCH
   // one row per hero, so every hero shares its materials: texel 0 below, 1 = fixture colour (linear), 2.. = uplight
   // fixtures (xyz world, w intensity)
@@ -200,18 +203,13 @@ uniform vec3 uSunColor;
   flat varying highp float vArchRow;
   #define uArchGround vArchA.y               // world y of the lowest ground under the building
   #define uArchFloorH vArchA.z               // floor-to-floor height (m) for lit-interior rhythm
-  #define uArchLitShare vArchA.w             // share of punched-window rooms lit at night (0..1)
+  #define uArchLitShare min( fract( vArchA.w ) * uLitUse[ int( vArchA.w ) ], 1.0 ) // share of punched-window rooms lit now; w = use + the evening's share
 #endif
 #ifdef CM_PROC_FACADE
-  flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
+  flat varying highp float vCmBidU; // building index + 4096 x its use; flat: see above
   varying float vCmWallH;
   varying vec2 vCmFacade;
   uniform float uWindows;
-#endif
-#if CM_KIND == 0
-  uniform sampler2D uLampPool;   // baked street-lamp light pools (render/lamps.ts bakePools), sqrt-encoded
-  uniform vec4 uLampPoolBox;     // world x0, z0, 1 / width, 1 / depth
-  uniform vec3 uLampPoolK;       // x: real pooled lights on, y: their reach from the camera (m), z: gain
 #endif
 
 float cmHash11( float p ) { p = fract( p * 0.1031 ); p *= p + 33.33; p *= p + p; return fract( p ); }
@@ -376,12 +374,6 @@ export const CM_GROUND = /* glsl */ `
   }
   cmSnowBias = - 0.75 * asphalt + 0.08 * grass;
   cmSnowTint = mix( vec3( 1.0 ), vec3( 0.62, 0.63, 0.66 ), asphalt ); // ploughed roads: grey slush
-  // street-lamp pools at night: baked for every lamp; near the camera the real pooled point lights take over
-  if ( uNight > 0.01 ) {
-    float pool = texture( uLampPool, ( vCmW.xz - uLampPoolBox.xy ) * uLampPoolBox.zw ).r;
-    pool *= pool * uNight * mix( 1.0, smoothstep( uLampPoolK.y * 0.55, uLampPoolK.y, cmDist ), uLampPoolK.x );
-    cmEmit += diffuseColor.rgb * vec3( 1.0, 0.74, 0.46 ) * pool * uLampPoolK.z;
-  }
 }
 `;
 
@@ -394,6 +386,7 @@ export const CM_FACADE = /* glsl */ `
 #ifdef CM_PROC_FACADE
 {
   #define CM_IF( c ) if ( c )
+  float cmUse = floor( vCmBidU / 4096.0 ), vCmBid = vCmBidU - cmUse * 4096.0;
   #define cmFN( x, dx, dy ) cmTexNG( x, dx, dy )
   float bA = cmHash11( vCmBid * 0.6180 + 0.13 );
   float bB = cmHash11( vCmBid * 1.3247 + 0.71 );
@@ -538,7 +531,7 @@ export const CM_FACADE = /* glsl */ `
   wallRough = mix( wallRough, 0.75, glass * blind );
 
   // lit windows at night: stable per window, warm with a few cool fluorescent ones
-  float litFrac = 0.12 + 0.3 * bA;
+  float litFrac = ( 0.12 + 0.3 * bA ) * uLitUse[ int( cmUse ) ];
   float lit = step( wh, litFrac );
   vec3 warm = mix( vec3( 1.0, 0.52, 0.2 ), vec3( 0.62, 0.78, 1.0 ), step( 0.82, wh2 ) );
   float level = ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * ( 0.75 + 0.35 * wq.y );
@@ -914,16 +907,17 @@ export const CM_IBL_SCALE = /* glsl */ `
 `;
 
 /**
- * three's <lights_fragment_begin> with the pooled point lights (the pipeline's street lamps) behind uniform and
- * range branches: skipped by day (uNight is 0 exactly when the pool is dark), and at night a light out of reach
- * costs its distance only. The result is the same: those terms are zero. `chunk` = THREE.ShaderChunk's text.
+ * three's <lights_fragment_begin> with the pooled point lights (the nearest lamps) reduced to what the baked lamp field
+ * can't give: glints on smooth or wet surfaces. Rough ones, by far most of the screen, skip the loop, and by day
+ * everything does; what the lights add in diffuse is dropped, since CM_LAMPS (lampChunk.ts) has it for every lamp, near or
+ * far. `chunk` = THREE.ShaderChunk's text.
  */
 export function gatedLampLights(chunk: string): string {
   const from = chunk.indexOf('PointLight pointLight;'), endTag = '#pragma unroll_loop_end';
   const to = chunk.indexOf(endTag, from);
-  if (from < 0 || to < 0) return chunk; // another three version: ungated, still correct
+  if (from < 0 || to < 0) return chunk; // another three version: the lamps near the camera count twice, nothing breaks
   const end = to + endTag.length;
   const call = 'RE_Direct( directLight,';
   const loop = chunk.slice(from, end).replace(call, `if ( directLight.visible ) ${call}`);
-  return `${chunk.slice(0, from)}if ( uNight > 0.01 ) {\n${loop}\n}${chunk.slice(end)}`;
+  return `${chunk.slice(0, from)}if ( uNight > 0.01 && material.roughness < 0.55 ) {\nvec3 cmDiffuse = reflectedLight.directDiffuse;\n${loop}\nreflectedLight.directDiffuse = cmDiffuse;\n}${chunk.slice(end)}`;
 }

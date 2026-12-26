@@ -19,6 +19,7 @@ import { RENDERER_OPTIONS } from './render/quality';
 import { env, syncEnvUniforms } from './env';
 import { applyBenchDefaults, LoadTimer, Perf } from './perf';
 import { buildCollider, Player } from './player';
+import { doorLights, lampSolids } from './render/doorLights';
 import { lightHeroBuilding } from './render/archLighting';
 import { RenderPipeline } from './render/pipeline';
 import { graphics } from './render/qualityControl';
@@ -282,6 +283,8 @@ async function main() {
     }
     boot.log('model', `${b.hero?.short ?? (b.name || b.id)} | hand-built | **${fmt(Math.round(tris))}** tris`);
   }
+  pipeline.setLampSite((x, z) => terrain.heightAt(x, -z), lampSolids(data));
+  scene.add(doorLights(terrain));
   load.lap('buildings');
   const places = await placesPromise;
   const perf = new Perf({
