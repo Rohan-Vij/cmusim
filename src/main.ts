@@ -172,6 +172,10 @@ async function warmUp(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera:
 async function main() {
   const canvas = document.getElementById('scene') as HTMLCanvasElement;
   const renderer = new THREE.WebGLRenderer({ canvas, ...RENDERER_OPTIONS });
+  // `flat` varyings take a triangle's first vertex: from the last one, WebGL's default, Direct3D needs a geometry shader
+  // in every such draw (7 times the GPU time for a crowd). Set once, here: all of ours are equal at the three corners.
+  const pv = renderer.getContext().getExtension('WEBGL_provoking_vertex') as { provokingVertexWEBGL(mode: number): void; FIRST_VERTEX_CONVENTION_WEBGL: number } | null;
+  pv?.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
   performance.mark('cm:renderer');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
