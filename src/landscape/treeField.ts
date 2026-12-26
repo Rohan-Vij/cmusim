@@ -34,9 +34,10 @@ export interface TreeQuality {
   /** distance (m) to which the finer branches inside leafy crowns draw (leaf-off and thinned trees: to lod2) */
   inner: number;
 }
-/** read as TREE_QUALITY[q] ?? TREE_QUALITY.high */
+/** read as TREE_QUALITY[q] ?? TREE_QUALITY.high. Distances are per tree: a limit of D per 64 m cell drew about as many trees
+ * in 3D as D + 30 does here */
 export const TREE_QUALITY: Record<string, TreeQuality> = {
-  low: { lod2: 125, fade: 15, twigs: 0, inner: 0 },
+  low: { lod2: 110, fade: 15, twigs: 0, inner: 0 },
   medium: { lod2: 150, fade: 20, twigs: 55, inner: 30 },
   high: { lod2: 220, fade: 25, twigs: 85, inner: 50 },
   ultra: { lod2: 320, fade: 30, twigs: 120, inner: 70 },
@@ -80,8 +81,10 @@ interface Part {
 
 /** a leaf-off tree's finer branches cast this near (m); further away they are thinner than a shadow texel's blur */
 const FINE_CAST = 90;
-/** a cached tile is kept until the camera has moved about this far (m): its casters reach further by as much */
-const TILE_SLACK = 60;
+/** share of a cached tile's half-width the camera may move before the tile is redrawn (SLACK in render/shadowCascades.ts):
+ * its casters reach further by as much, at most TILE_SLACK_MAX m */
+const TILE_SLACK = 0.1;
+const TILE_SLACK_MAX = 60;
 /** cascade tiles the casters can serve in one frame (the sun has two) */
 const TILES = 3;
 interface Tile { frustum: THREE.Frustum; slot: number; version: number; used: number; n: number; close: number; ids: Int32Array; planes: Float64Array }
@@ -380,7 +383,7 @@ export class TreeField extends THREE.LOD {
         if (!this.items.some((it) => mine(it, thin))) continue;
         this.addPart(`crown:${tag}${thin ? ':thin' : ''}`, geo, crownMaterial(tex, thin), 'aTree', 2, 'full', d3,
           (it) => (mine(it, thin) ? { x: [it.leaf, row.get(it.arch)!] } : null), true);
-        cast.push({ mesh: thin ? geo : solid.geo, depth: crownDepthMaterial(thin ? tex : solid.tex, thin), pick: (it) => (mine(it, thin) ? row.get(it.arch)! : -1), near: false, tag: `crown:${tag}${thin ? ':thin' : ''}` });
+        cast.push({ mesh: solid.geo, depth: crownDepthMaterial(solid.tex, thin), pick: (it) => (mine(it, thin) ? row.get(it.arch)! : -1), near: false, tag: `crown:${tag}${thin ? ':thin' : ''}` });
       }
     }
 
@@ -529,7 +532,8 @@ export class TreeField extends THREE.LOD {
     if (same) return t;
     t.version++;
     t.n = t.close = 0;
-    const S = this.sphere, P = t.planes, eye = this.lastPos, reach = (this.q.lod2 + this.q.fade + TILE_SLACK) ** 2;
+    const S = this.sphere, P = t.planes, eye = this.lastPos, half = (P[3] + P[7]) / 2; // planes 0 and 1 face each other
+    const reach = (this.q.lod2 + this.q.fade + Math.min(half * TILE_SLACK, TILE_SLACK_MAX)) ** 2;
     for (const c of this.cells) {
       if (c.box.distanceToPoint(eye) ** 2 > reach || !f.intersectsBox(c.box)) continue;
       for (let j = 0; j < c.trees.length; j++) {
