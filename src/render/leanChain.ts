@@ -9,7 +9,7 @@ import { AO_AT, DISPLAY, displayUniforms, HalfAO, HDR, HEAD, pass, Quad, Quarter
  *
  *   scene (R11F_G11F_B10F + depth) → half-size AO → bloom from quarter size
  *         → one full-screen pass: AO, bloom, ACES, sRGB, grade, dither → RGBA8
- *         → SMAA or FXAA → canvas
+ *         → SMAA (weights only where there is an edge) or FXAA → canvas
  */
 const COMPOSE_FRAG = /* glsl */ `${HEAD}
 uniform sampler2D tColor, tDepth, tBloom;
@@ -31,6 +31,43 @@ void main() {
 type AAPass = SMAAPass | FXAAPass;
 /** what the pipeline needs of three's AA passes to draw them straight to a target */
 type AAInternals = { _edgesRT?: THREE.WebGLRenderTarget; _weightsRT?: THREE.WebGLRenderTarget; _materialBlend?: THREE.ShaderMaterial; material?: THREE.ShaderMaterial };
+
+/** what maskSmaa() needs of it besides */
+interface SMAAInternals {
+  _edgesRT: THREE.WebGLRenderTarget; _weightsRT: THREE.WebGLRenderTarget;
+  _materialEdges: THREE.ShaderMaterial; _materialWeights: THREE.ShaderMaterial; _materialBlend: THREE.ShaderMaterial;
+  _uniformsEdges: { tDiffuse: THREE.IUniform }; _uniformsBlend: { tColor: THREE.IUniform };
+  _fsQuad: { material: THREE.Material; render(r: THREE.WebGLRenderer): void };
+}
+const clearWas = new THREE.Color();
+
+/**
+ * SMAA's second pass (the blending weights) is the dear one, and only the pixels on an edge need it, about one in ten.
+ * The edge pass, which discards the others, marks them in a depth buffer that both passes share; the weights are drawn
+ * behind that mark, so the depth test drops all pixels without one before their shader runs. Same result.
+ */
+function maskSmaa(aa: SMAAPass) {
+  const a = aa as unknown as SMAAInternals, depth = new THREE.DepthTexture(1, 1);
+  for (const t of [a._edgesRT, a._weightsRT]) { t.depthBuffer = true; t.depthTexture = depth; }
+  Object.assign(a._materialEdges, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
+  Object.assign(a._materialWeights, { depthTest: true, depthWrite: false, depthFunc: THREE.GreaterDepth, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 4096 });
+  aa.render = (r, writeBuffer, readBuffer) => {
+    const draw = (m: THREE.Material, to: THREE.WebGLRenderTarget | null) => { a._fsQuad.material = m; r.setRenderTarget(to); a._fsQuad.render(r); };
+    const alpha = r.getClearAlpha();
+    r.getClearColor(clearWas);
+    r.setClearColor(0x000000, 0); // no edge, no weight
+    r.setRenderTarget(a._edgesRT);
+    r.clear(true, true, false);
+    a._uniformsEdges.tDiffuse.value = readBuffer.texture;
+    draw(a._materialEdges, a._edgesRT);
+    r.setRenderTarget(a._weightsRT);
+    r.clear(true, false, false);
+    draw(a._materialWeights, a._weightsRT);
+    r.setClearColor(clearWas, alpha);
+    a._uniformsBlend.tColor.value = readBuffer.texture;
+    draw(a._materialBlend, aa.renderToScreen ? null : writeBuffer);
+  };
+}
 
 export class LeanChain {
   w = 1;
@@ -66,6 +103,7 @@ export class LeanChain {
       // SMAA's edges and weights are 0..1: 8 bits, as its reference implementation has them
       for (const t of [a._edgesRT, a._weightsRT]) if (t) t.texture.type = THREE.UnsignedByteType;
       for (const m of Object.values(aa)) if ((m as THREE.ShaderMaterial)?.isShaderMaterial) (m as THREE.ShaderMaterial).depthTest = (m as THREE.ShaderMaterial).depthWrite = false;
+      if (a._weightsRT) maskSmaa(aa as SMAAPass);
     }
   }
 
