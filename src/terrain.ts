@@ -187,6 +187,8 @@ export class Terrain {
   /** heights as an R32F texture for vertex shaders (grass ring) */
   readonly heightTex: THREE.DataTexture;
   private readonly h: Float32Array;
+  /** tile edges in grid nodes along x and y */
+  private readonly cuts: [number[], number[]];
   private readonly t: Meta['terrain'];
 
   /** `ground` = OSM ground cover then hand-authored landscape surfaces (drawn in order, later on top). */
@@ -210,6 +212,7 @@ export class Terrain {
       return Array.from({ length: k + 1 }, (_, t) => Math.round((t * (n - 1)) / k));
     };
     const cutsX = cuts(nx), cutsY = cuts(ny);
+    this.cuts = [cutsX, cutsY];
     const tn = performance.now();
     const allNormals = gridNormals(heights, nx, ny, cell);
     performance.measure('cm:terrain-normals', { start: tn, end: performance.now() });
@@ -267,6 +270,26 @@ export class Terrain {
       if (f !== null) return f;
     }
     return gridHeight(this.h, this.t, x, y);
+  }
+
+  /** How far (m, >= 0) the coarser drawn levels stand above the real ground at (x, y): what lies on it is lifted by it. */
+  coarseRise(x: number, y: number): number {
+    const { nx, ny, cell, x0, y0 } = this.t, h = this.h;
+    const fx = Math.min(Math.max((x - x0) / cell, 0), nx - 1.001), fy = Math.min(Math.max((y - y0) / cell, 0), ny - 1.001);
+    const cell1 = (f: number, cuts: number[], step: number) => {
+      let t = Math.min(Math.floor((f / cuts[cuts.length - 1]) * (cuts.length - 1)), cuts.length - 2);
+      while (t > 0 && f < cuts[t]) t--;
+      while (t < cuts.length - 2 && f >= cuts[t + 1]) t++;
+      const a = cuts[t] + Math.floor((f - cuts[t]) / step) * step, b = Math.min(a + step, cuts[t + 1]);
+      return [a, b, (f - a) / (b - a)];
+    };
+    let top = -Infinity;
+    for (const step of LOD_STEPS.slice(1)) {
+      const [i0, i1, tx] = cell1(fx, this.cuts[0], step), [j0, j1, ty] = cell1(fy, this.cuts[1], step);
+      const a = h[j0 * nx + i0], b = h[j0 * nx + i1], c = h[j1 * nx + i0], e = h[j1 * nx + i1];
+      top = Math.max(top, tx >= ty ? a + (b - a) * tx + (e - b) * ty : a + (e - c) * tx + (c - a) * ty);
+    }
+    return Math.max(0, top - gridHeight(h, this.t, x, y));
   }
 
   /** Leave a box out of the drawn ground (heightAt() is unchanged). Before the first frame. */

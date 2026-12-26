@@ -305,8 +305,8 @@ export const DRAW_DIST: Record<DrawClass, Record<string, number>> = {
   medium: { low: 80, medium: 120, high: 180, ultra: NEVER },
   /** tall poles, lamps (they glow at night), shelters */
   far: { low: 200, medium: 320, high: 500, ultra: NEVER },
-  /** road paint, manholes, drains */
-  paint: { low: 90, medium: 150, high: 240, ultra: NEVER },
+  /** road paint, manholes, drains (paint goes on in farPaint.ts, whose PAINT_END has the same distances) */
+  paint: { low: 90, medium: 150, high: 240, ultra: 400 },
   /** curbs, rails, fences */
   detail: { low: 100, medium: 160, high: 260, ultra: NEVER },
   always: { low: NEVER, medium: NEVER, high: NEVER, ultra: NEVER },
