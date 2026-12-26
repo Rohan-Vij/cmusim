@@ -73,8 +73,11 @@ Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.jso
 A lidar tree's x, y is the crown's highest point, not its trunk. After the spec edits `build_landscape.py` runs
 `pipeline/tree_trunks.py`, which moves a trunk standing on walk or road paving, a stair or ramp, or at a door to a tree
 grate in reach, the nearest unpaved ground (3 m, then 5 m) or a kerb tree pit (a `mulch` surface of area `tree_pits`),
-keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. `pipeline/audit_streets.py` lists
-the trunks still in the way.
+keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. A last pass takes every trunk,
+added ones too, out of where cars drive (carriageways, crosswalks, painted road, service lanes): up to 14 m to clear
+ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, and
+`src/landscape/tests/treesOffRoad.test.mjs` checks the built data, parking bays included. `pipeline/audit_streets.py`
+lists the trunks still in the way of walks.
 
 | Where | Axes |
 |---|---|
