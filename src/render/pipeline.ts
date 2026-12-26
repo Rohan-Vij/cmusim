@@ -11,6 +11,7 @@ import type { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { env } from '../env';
 import { CompileGate } from './compileGate';
+import { fitDevice, type Device } from './deviceFit';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
@@ -21,7 +22,7 @@ import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Qual
 import type { ShadowCascades } from './shadowCascades';
 import { SceneCull } from './sceneCull';
 import './shadowReceiver';
-import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
+import { SHADOW_PROXY_LAYER, SHADOW_SLOTS, ShadowPolicy } from './shadowPolicy';
 
 export { SHADOW_PROXY_LAYER };
 
@@ -285,6 +286,7 @@ export class RenderPipeline {
     this.cinema = !opts.quality && params.get('quality') === 'cinema';
     if (this.cinema) void this.loadCinema();
     this.contentQuality = this.quality;
+    this.device = { maxTexture: r.capabilities.maxTextureSize };
     this.settings = { ...this.preset() };
     setActiveQuality(this.quality);
     this.sky = new SkyEnvironment(r, this.settings.envSize);
@@ -342,9 +344,12 @@ export class RenderPipeline {
   /** the active tier: the preset, or 'cinema' */
   get tier(): Tier { return this.cinema ? 'cinema' : this.quality; }
 
+  /** what the GPU can do: the presets are cut to it */
+  private device!: Device;
+
   private preset(q = this.quality, cinema = this.cinema): QualitySettings {
     const s = cinema ? CINEMA : QUALITY[q];
-    return CINEMATIC && s.lean ? { ...s, lean: false } : s;
+    return fitDevice(CINEMATIC && s.lean ? { ...s, lean: false } : s, this.device, cinema ? 2 : SHADOW_SLOTS); // (cinema: three's own two cascades)
   }
 
   /** fetch the cinema chunk once and install its sky, surface terms and sub-frame renderer */
