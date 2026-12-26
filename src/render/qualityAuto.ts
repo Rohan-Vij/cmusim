@@ -57,6 +57,8 @@ export const AUTO = {
   lead: 0.5,
   /** days until a preset that failed here is tried again (a new build tries at once) */
   retryDays: 7,
+  /** a raise counts as good once the new preset has run this long (s); until then the store says it failed */
+  trialS: 20,
   /** the dearest preset Auto picks (ultra stays opt-in) */
   max: 'high' as Quality,
   /** drawn pixels may change by this factor before a stored result is measured again */
@@ -182,6 +184,41 @@ export function nextPreset(p: Probe, ceiling: Quality, cfg: AutoConfig = AUTO): 
   const up = QUALITY_ORDER[rank(p.preset) + 1];
   if (up && rank(up) <= rank(minQuality(ceiling, cfg.max)) && predictFps(p, up, cfg) >= cfg.upFps) return up;
   return p.preset;
+}
+
+/**
+ * What Auto knows about this device, as it goes to the store (MeasuredRecord's preset, ceiling and at). A raise is stored
+ * as failed before it starts: if it takes the tab down (out of memory), the next visit starts at the old preset and does
+ * not try again for cfg.retryDays. It is stored as good once the new preset has run for cfg.trialS; leaving the page
+ * normally before that stores what was known before the raise.
+ */
+export class AutoMemory {
+  ceiling: Quality = 'ultra';
+  /** when the ceiling was last lowered (ms since 1970) */
+  at = 0;
+  /** the raise under way: `ran` counts the new preset's seconds, -1 while the old one still runs */
+  trial: { from: Quality; to: Quality; ran: number } | null = null;
+
+  private readonly cfg: AutoConfig;
+
+  constructor(cfg: AutoConfig = AUTO) { this.cfg = cfg; }
+
+  load(m: MeasuredRecord | null) { this.ceiling = m?.ceiling ?? 'ultra'; this.at = m?.at ?? 0; }
+  known(preset: Quality) { return { preset, ceiling: this.ceiling, at: this.at }; }
+  /** what is above `to` failed at `now` */
+  failed(to: Quality, now: number) { this.trial = null; this.ceiling = minQuality(this.ceiling, to); this.at = now; return this.known(to); }
+  raise(from: Quality, to: Quality, now: number) { this.trial = { from, to, ran: -1 }; return { preset: from, ceiling: minQuality(this.ceiling, from), at: now }; }
+  /** the new preset is on screen */
+  swapped() { if (this.trial) this.trial.ran = 0; }
+  /** a frame of `dt` seconds; what to store when the raise has proved itself */
+  frame(dt: number) {
+    const t = this.trial;
+    if (!t || t.ran < 0 || (t.ran += Math.min(dt, 0.25)) < this.cfg.trialS) return null;
+    this.trial = null;
+    return this.known(t.to);
+  }
+  /** the raise is called off, or the page closes before it has proved itself: no failure */
+  settle() { const t = this.trial; this.trial = null; return t && this.known(t.from); }
 }
 
 /** The middle of the timed frames, the first dropped: { cpuMs, totalMs }. */

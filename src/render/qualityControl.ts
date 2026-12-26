@@ -1,7 +1,7 @@
 import { panels } from '../ui/panels';
 import { detectQuality, measuredFor, startQuality, type Quality, type Tier } from './quality';
 import {
-  AUTO, choiceLabel, isChoice, LS_CHOICE, LS_MEASURED, minQuality, nextPreset, rank, readMeasured, SS_STEPPED, StepDown, summarize,
+  AUTO, AutoMemory, choiceLabel, isChoice, LS_CHOICE, LS_MEASURED, nextPreset, rank, readMeasured, SS_STEPPED, StepDown, summarize,
   type QualityChoice,
 } from './qualityAuto';
 
@@ -16,7 +16,8 @@ import {
  *   - subscribe(fn) for the pickers; window.cmusim.graphics in the console
  * Auto's probe: with every shader ready and the camera still for AUTO.stillS, one extra frame is timed in each of
  * AUTO.frames frames (RenderPipeline.probeFrame), and nextPreset() says whether to move one preset. The next preset compiles
- * in the background and is swapped in at the next still moment. The result is kept per device and build (LS_MEASURED).
+ * in the background and is swapped in at the next still moment; until then the old one plays on, step-down included.
+ * The result is kept per device and build (LS_MEASURED, AutoMemory).
  * A step-down is remembered for the session (sessionStorage) and announced by a small toast with UNDO (back up, as a
  * manual choice) and KEEP (this level, as a manual choice); it fades by itself and Auto stays on. Auto's step-down is
  * off under ?bench, ?stress, ?cinematic and automation (navigator.webdriver) unless ?autostep=on; ?autostep=off turns it off.
@@ -77,9 +78,9 @@ export class QualityControl {
   private probeAt = 0;
   private wait = AUTO.againS;
   private stillSince = Infinity;
-  private ceiling: Quality = 'ultra';
-  /** when the ceiling was last lowered (ms since 1970) */
-  private failedAt = 0;
+  private readonly memory = new AutoMemory();
+  /** the preset Auto is getting ready behind the running one, until the swap */
+  private pending: Quality | null = null;
   /** the game's own ms per frame (everything before the render), smoothed */
   private logicMs = 0;
   private lastProbe: { preset: Quality; cpuMs: number; totalMs: number; next: Quality } | null = null;
@@ -95,15 +96,14 @@ export class QualityControl {
     this.state = { choice: start.choice, quality: pipeline.quality, auto: start.auto, applying: null, url: start.source === 'url', autoStep };
     this.slowMs = Math.max(0, Math.min(1000, Number(params.get('slowframes')) || 0));
     this.monitor = new StepDown(performance.now() / 1000);
-    const known = readMeasured(lsGet(LS_MEASURED), measuredFor(pipeline.gpu));
-    this.ceiling = known?.ceiling ?? 'ultra';
-    this.failedAt = known?.at ?? 0;
+    this.memory.load(readMeasured(lsGet(LS_MEASURED), measuredFor(pipeline.gpu)));
     addEventListener('cmusim:quality', (e) => {
       const q = (e as CustomEvent<{ quality?: Quality }>).detail?.quality;
       if (q && q !== this.state.quality) { this.state.quality = q; this.emit(); }
     });
     // a hidden tab: rAF stops, and the first frames back are no measure
     document.addEventListener('visibilitychange', () => this.monitor?.hold(performance.now() / 1000));
+    addEventListener('pagehide', () => this.remember(this.memory.settle()));
     this.emit();
   }
 
@@ -124,6 +124,7 @@ export class QualityControl {
     this.state.choice = choice;
     this.state.url = false;
     lsSet(LS_CHOICE, choice);
+    this.remember(this.memory.settle());
     this.hideToast();
     this.monitor?.hold(performance.now() / 1000);
     this.emit();
@@ -132,32 +133,43 @@ export class QualityControl {
     else go();
   }
 
-  /** Switch the pipeline to `q`, showing the applying state while it compiles. */
-  private async apply(q: Quality, moment?: () => Promise<void>) {
+  /**
+   * Switch the pipeline to `q`, showing the applying state while it compiles. With `moment` it compiles unnoticed, and
+   * applying is only the swap once `moment` resolves. True when `q` runs in the end (not superseded, not failed).
+   */
+  private async apply(q: Quality, moment?: () => Promise<void>): Promise<boolean> {
     const p = this.pipeline;
-    if (!p) return;
+    if (!p) return false;
     const token = ++this.token;
-    if (p.quality === q && !p.cinema && !this.state.applying) { // (a switch in flight is superseded below instead)
+    if (p.quality === q && !p.cinema && !this.state.applying && !this.pending) { // (a switch in flight is superseded below instead)
       this.emit();
-      return;
+      return true;
     }
-    this.state.applying = q;
-    this.emit();
-    await nextFrame(); // the "applying" state paints before any compile work
-    await nextFrame();
-    if (token !== this.token) return;
+    const show = async () => {
+      if (token !== this.token) return;
+      this.pending = null;
+      this.state.applying = q;
+      this.emit();
+      await nextFrame(); // the "applying" state paints before any compile work
+      await nextFrame();
+    };
+    this.pending = moment ? q : null;
+    if (!moment) await show();
+    if (token !== this.token) return false;
     try {
-      await p.setQuality(q, moment);
+      await p.setQuality(q, moment && (async () => { await moment(); await show(); }));
       await nextFrame(); // the swap's first frames: content rebuilt for the preset compiles here
       await nextFrame();
     } catch (e) {
       console.warn('[graphics] quality switch failed', e);
     }
-    if (token !== this.token) return;
+    if (token !== this.token) return false;
+    this.pending = null;
     this.state.applying = null;
     this.state.quality = p.quality;
     this.monitor?.hold(performance.now() / 1000);
     this.emit();
+    return p.quality === q;
   }
 
   /**
@@ -176,11 +188,12 @@ export class QualityControl {
       if (dx * dx + dy * dy + dz * dz > 1e-6 || Math.abs(look - this.look) > 1e-4 || dt > 1) this.stillSince = now;
       else if (this.stillSince === Infinity) this.stillSince = now;
       this.px = x; this.py = y; this.pz = z; this.look = look;
+      if (this.memory.trial) this.remember(this.memory.frame(dt));
       if (this.state.choice === 'auto' && !p.cinema) {
         const blocked = this.state.applying !== null || panels.any() || document.hidden;
         const ev = m.sample(now, dt, p.quality, blocked);
         if (ev === 'step') this.stepDown(m.target);
-        else if (!blocked && !p.compiling && now >= this.probeAt && this.still(now)) this.probe(p, now);
+        else if (!blocked && !this.pending && !p.compiling && now >= this.probeAt && this.still(now)) this.probe(p, now);
         else if (this.frames.length) this.frames.length = 0; // moved off mid-probe: start again
       }
     }
@@ -194,8 +207,7 @@ export class QualityControl {
     const from = this.pipeline?.quality ?? 'high';
     ssSet(SS_STEPPED, to);
     this.state.auto = to;
-    this.failed(to);
-    this.remember(to); // or the next visit would start too high and stutter again
+    this.remember(this.memory.failed(to, Date.now())); // or the next visit would start too high and stutter again
     void this.apply(to);
     console.info(`[graphics] Auto: ${from} → ${to} (under ${this.monitor?.cfg.fps} fps)`);
     this.toast(`Lowered graphics to ${to} for smoother play`, [
@@ -204,14 +216,8 @@ export class QualityControl {
     ]);
   }
 
-  /** what is above `to` failed here: Auto leaves it alone for AUTO.retryDays, or until the next build */
-  private failed(to: Quality) {
-    this.ceiling = minQuality(this.ceiling, to);
-    this.failedAt = Date.now();
-  }
-
-  private remember(preset: Quality) {
-    if (this.pipeline) lsSet(LS_MEASURED, JSON.stringify({ ...measuredFor(this.pipeline.gpu), preset, ceiling: this.ceiling, at: this.failedAt }));
+  private remember(what: ReturnType<AutoMemory['known']> | null) {
+    if (what && this.pipeline) lsSet(LS_MEASURED, JSON.stringify({ ...measuredFor(this.pipeline.gpu), ...what }));
   }
 
   private still(now: number) { return now - this.stillSince >= AUTO.stillS; }
@@ -221,22 +227,21 @@ export class QualityControl {
     this.frames.push(p.probeFrame(this.frames.length * Math.PI / 2));
     this.monitor?.hold(now); // these frames are slow by our own doing
     if (this.frames.length < AUTO.frames) return;
-    const from = p.quality, m = { preset: from, logicMs: this.logicMs, ...summarize(this.frames) }, to = nextPreset(m, this.ceiling);
+    const from = p.quality, m = { preset: from, logicMs: this.logicMs, ...summarize(this.frames) }, to = nextPreset(m, this.memory.ceiling), up = rank(to) > rank(from), now0 = Date.now();
     this.frames.length = 0;
     this.lastProbe = { ...m, next: to };
-    if (rank(to) < rank(from)) this.failed(to);
     this.wait = to === from ? this.wait * 2 : AUTO.againS;
     this.probeAt = now + this.wait;
-    this.remember(to);
+    this.remember(up ? this.memory.raise(from, to, now0) : to === from ? this.memory.known(to) : this.memory.failed(to, now0));
     if (to === from) return;
-    this.state.auto = to;
-    if (rank(to) < rank(from)) ssSet(SS_STEPPED, to);
+    if (!up) { this.state.auto = to; ssSet(SS_STEPPED, to); }
     console.info(`[graphics] Auto: ${from} → ${to} (measured ${m.cpuMs.toFixed(1)} ms CPU, ${m.totalMs.toFixed(1)} ms with the GPU)`);
     const quiet = async () => { while (this.state.choice === 'auto' && !this.still(performance.now() / 1000) && !document.hidden) await nextFrame(); };
-    void this.apply(to, quiet).then(() => {
+    void this.apply(to, quiet).then((runs) => {
       this.probeAt = performance.now() / 1000 + AUTO.againS;
-      if (this.state.choice !== 'auto' || p.quality !== to) return;
-      this.toast(rank(to) > rank(from) ? `Graphics raised to ${to}: this device has room for it` : `Lowered graphics to ${to} for smoother play`, [
+      if (this.state.choice !== 'auto' || !runs) return;
+      if (up) { this.state.auto = to; this.memory.swapped(); this.emit(); }
+      this.toast(up ? `Graphics raised to ${to}: this device has room for it` : `Lowered graphics to ${to} for smoother play`, [
         ['UNDO', `Back to ${from}, and stay there`, () => this.choose(from)],
         ['KEEP', `Stay at ${to}`, () => this.choose(to)],
       ]);
@@ -280,7 +285,7 @@ export class QualityControl {
   /** console / tests: the monitor's numbers */
   debug() {
     const m = this.monitor, now = performance.now() / 1000;
-    return m ? { ...this.state, detected: this.detected, fps: +m.fps.toFixed(1), slowS: +m.slowS.toFixed(2), grace: +m.graceLeft(now).toFixed(1), stalls: m.stalls, holds: m.holds, teleports: this.teleports, slowframes: this.slowMs, ceiling: this.ceiling, probe: this.lastProbe } : null;
+    return m ? { ...this.state, detected: this.detected, fps: +m.fps.toFixed(1), slowS: +m.slowS.toFixed(2), grace: +m.graceLeft(now).toFixed(1), stalls: m.stalls, holds: m.holds, teleports: this.teleports, slowframes: this.slowMs, ceiling: this.memory.ceiling, probe: this.lastProbe } : null;
   }
 }
 
