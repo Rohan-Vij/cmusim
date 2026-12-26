@@ -307,11 +307,12 @@ const CURB_BANDS = [CURB_C.back, CURB_C.top, CURB_C.top, CURB_C.face, CURB_C.gut
  * Cross-section at raise k (1 = full 15 cm kerb, 0 = dropped flush), right (sidewalk) to left (road):
  * [lateral offset m, height above the terrain m]. Dropped, the back slope pulls in and sinks so the
  * tactile pad painted on the ground behind the ramp stays visible. With lawn behind it (g = 1) the back is short and
- * steep, so the grass meets the kerb instead of a concrete slope.
+ * steep, so the grass meets the kerb instead of a concrete slope. With paving behind it buildCurb() carries the top level
+ * to the walk instead of using these heights.
  */
 function curbProfile(k: number, g = 0): [number, number][] {
   const top = 0.016 + 0.154 * k, face = 0.014 + 0.136 * k;
-  const back = (0.3 + 0.55 * k) * (1 - g) + (0.2 + 0.1 * k) * g;
+  const back = (0.3 + 0.7 * k) * (1 - g) + (0.2 + 0.1 * k) * g;
   return [[back, -0.02 + 0.032 * k], [0.16, top], [0.03, top], [0.0, face], [-0.02, 0.012], [-0.42, 0.006]];
 }
 
@@ -376,10 +377,21 @@ function buildCurb(gb: TiledBuilder, c: CurbRun, ground: Ground) {
     const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
     return [x, ground(x, y) + profs[i][k][1], -y];
   };
+  // paving behind: the kerb's top runs level with the walk (the terrain rises to it under the kerb's back, see
+  // pipeline/condition_terrain.py), at least a low kerb over the gutter
+  const rows = path.map((p, i) => {
+    const row = profs[i].map((_, k) => V(i, k));
+    const g = 1 - away(ss[i], soft, SOFT_RAMP);
+    if (g < 1) {
+      const level = Math.max(row[0][1] + 0.006, ground(p[0], p[1]) + 0.016 + 0.09 * ks[i]);
+      for (const k of [1, 2, 3]) row[k][1] = row[k][1] * g + (level - (k === 3 ? 0.02 * ks[i] : 0)) * (1 - g);
+    }
+    return row;
+  });
   for (let i = 0; i < n - 1; i++) {
     for (let k = 0; k < P - 1; k++) {
       // profile runs right -> left over the top: (i,k),(i+1,k),(i+1,k+1),(i,k+1) is CCW from outside
-      gb.quad(V(i, k), V(i + 1, k), V(i + 1, k + 1), V(i, k + 1), CURB_BANDS[k]);
+      gb.quad(rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1], CURB_BANDS[k]);
     }
   }
 }
