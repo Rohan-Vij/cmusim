@@ -290,6 +290,7 @@ export class RenderPipeline {
     this.sky = new SkyEnvironment(r, this.settings.envSize);
     this.policy = new ShadowPolicy(this.scene, this.camera, this.sun);
     this.cull = new SceneCull(r, this.scene, this.sun);
+    this.cull.drawable = (m) => this.gate.isReady(m);
     if (params.get('cull') === '0') this.cull.enabled = false;
     this.lamps = new LampRegistry(this.scene, (m) => this.adoptStray(m));
     this.policy.visit = (m) => this.adoptStray(m);
