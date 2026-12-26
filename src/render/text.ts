@@ -7,8 +7,10 @@ import { finalizeMaterial } from './materials';
 /**
  * Sign text: real wording on signs, plaques, street-name blades and building lettering.
  *
- * One shared canvas atlas (2048², sRGB, mipmapped) holds every distinct sign face, rasterized once with
- * its background, border and lines. Faces are quads in a single shared material (MeshStandardMaterial,
+ * One shared atlas (4096², R8, mipmapped) holds the shape of every distinct wording: how much of each texel its
+ * letters (and frame) cover. The colours are the face's own, per vertex, and the shader puts them together, so faces in
+ * other colours or sizes share a cell. The atlas has room for every sign (npm run check:signs) and never grows; new
+ * cells go to the GPU a few per frame. Faces are quads in a single shared material (MeshStandardMaterial,
  * alpha-tested, finalized as 'emissive' so it takes the weather but no surface noise), so the whole
  * feature is one program, compiled with the landscape before the first frame.
  *
@@ -28,7 +30,7 @@ import { finalizeMaterial } from './materials';
  * is an authoring note and is not drawn.
  *
  * Fonts are the ground-text faces (groundText.ts fontCss: the sign faces plus roman, block, slab, athletic, ...).
- * Letter finishes are baked into the atlas (no extra program): style.effect 'carved' (incised in stone: the
+ * Letter finishes are the same letters sampled a little to the side (no extra program): style.effect 'carved' (incised in stone: the
  * cut in a darker tone with a light lip along the lower edges, lit from above) or 'raised' (applied metal or
  * stone letters: a bevel highlight on top, a soft cast shadow below right). style.glow lights the face at night
  * (illuminated letters, light boxes): a per-vertex flag the one shader turns into emission scaled by the
@@ -157,59 +159,65 @@ const HERO_SIGNS = (signData as unknown as { heroes?: Record<string, Record<stri
 const HERO_DEFAULT: TextStyle = { font: 'sans', colour: '#f2f2f2', background: 'none', align: 'center' };
 
 // ------------------------------------------------------------------------------------------ atlas
-/** atlas width and starting height (px); uv v is stored in units of this height, the shader rescales it */
-const ATLAS = 2048;
-/** the atlas doubles in height when full (faces registered late by lazily loaded chunks), up to this */
-const ATLAS_MAX_H = 4096;
-/** new cells sent to the GPU per text draw call at most */
+/** atlas width and height (px); v runs down */
+const ATLAS = 4096;
+/** new cells sent to the GPU per text draw call at most (all of them at the first one) */
 const UPLOADS = 4;
 const GUTTER = 6;
+/** widest cell (px) */
+const MAX_CELL_W = 2036;
 /** target pixel height of a full-size line (em) in the atlas */
 const LINE_PX = 56;
 /** ... for letters of 0.4 m em and more */
 const LINE_PX_FAR = 36;
 /** tallest cell (px): a face with much more background than text gets fewer pixels per letter, not more atlas */
 const MAX_CELL_H = 160;
+/** room around the letters of a cropped cell (em): the finishes reach 0.06 */
+const INK_MARGIN = 0.1;
 
-/** An atlas cell: its uv box, the letter size (m), and the part of the face it covers (face-normalized, y up). */
+type UV = [u0: number, v0: number, u1: number, v1: number];
+/** An atlas cell: its uv box (v0 below v1), the letter size (m), and the part of the face it covers (face-normalized, y up). */
 interface Rect {
   u0: number; v0: number; u1: number; v1: number; letter: number; fx0: number; fx1: number; fy0: number; fy1: number;
-  /** uv of a solid swatch of the face colour when the cell covers only the text block of a filled face */
-  bg?: [number, number];
+  /** offset of the letter finish (uv) */
+  d: number;
+  /** the cell covers only the text block of a filled face: the whole face is drawn in its plain colour first, or as `frame` */
+  plain?: boolean;
+  frame?: UV;
 }
 
 class TextAtlas {
-  canvas: HTMLCanvasElement | OffscreenCanvas;
-  private ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-  /** current height (px) */
-  height = ATLAS;
-  readonly texture: THREE.CanvasTexture;
+  /** one cell at a time is drawn here and read back (a CPU canvas: nothing waits for the GPU) */
+  private readonly ctx: CanvasRenderingContext2D;
+  readonly texture: THREE.DataTexture;
   /** skyline packing: the top edge of the used area as runs of [x, y, width], left to right */
   private readonly sky: [number, number, number][] = [[0, 0, ATLAS]];
   private readonly rects = new Map<string, Rect | null>();
-  private readonly swatches = new Map<string, [number, number] | null>();
+  /** drawn cells by what they show (wording, font, shape in em): faces of other sizes and colours share them; `px`: letter em (px) */
+  private readonly shared = new Map<string, { x: number; y: number; w: number; h: number; px: number }>();
   faces = 0;
-  /** the GPU has this canvas: from then on only new cells go up (a full upload is 32 MB plus its mip levels) */
+  /** cells the GPU doesn't have yet */
+  private readonly pending: { x: number; y: number; w: number; h: number; data: Uint8Array }[] = [];
   private live = false;
-  /** cells drawn since the last upload: [x, y, width, height] with their gutters */
-  private dirty: [number, number, number, number][] = [];
   /** cell sizes, largest first in signTextInfo() (diagnostics) */
   readonly cells: { text: string; w: number; h: number }[] = [];
   usedRows = 0;
 
   constructor() {
-    const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(ATLAS, ATLAS);
-    c.width = ATLAS;
-    c.height = ATLAS;
-    this.canvas = c;
-    this.ctx = c.getContext('2d') as CanvasRenderingContext2D;
-    this.texture = new THREE.CanvasTexture(c as HTMLCanvasElement);
-    this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.anisotropy = 8;
-    this.texture.generateMipmaps = true;
-    this.texture.minFilter = THREE.LinearMipmapLinearFilter;
-    this.texture.name = 'cm-sign-text';
-    this.texture.onUpdate = () => { this.live = true; this.dirty.length = 0; };
+    const c = document.createElement('canvas');
+    c.width = MAX_CELL_W + 2 * GUTTER;
+    c.height = MAX_CELL_H + 2 * GUTTER;
+    this.ctx = c.getContext('2d', { willReadFrequently: true })!;
+    const t = new THREE.DataTexture(null, ATLAS, ATLAS, THREE.RedFormat);
+    t.source.dataReady = false; // allocated (zeroed) without an upload; upload() fills it
+    t.unpackAlignment = 1;
+    t.anisotropy = 8;
+    t.generateMipmaps = true;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.name = 'cm-sign-text';
+    t.needsUpdate = true;
+    this.texture = t;
   }
 
   /** Rasterize one face (deduplicated by content); null when the text is empty or the atlas is full. */
@@ -218,54 +226,24 @@ class TextAtlas {
     if (this.rects.has(key)) return this.rects.get(key)!;
     const r = this.draw(lines, w, h, st);
     this.rects.set(key, r);
-    if (r) { this.faces++; if (!this.live) this.texture.needsUpdate = true; }
+    if (r) this.faces++;
     return r;
   }
 
   /** Before a text mesh draws: send the cells drawn since the last frame (a few per frame), one mip update for all of them. */
   upload(renderer: THREE.WebGLRenderer) {
-    if (!this.live || !this.dirty.length) return;
-    const t = this.texture, cells = this.dirty.splice(0, UPLOADS), at = new THREE.Vector2();
-    cells.forEach(([x, y, w, h], i) => {
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      c.getContext('2d')!.drawImage(this.canvas as HTMLCanvasElement, x, y, w, h, 0, 0, w, h);
-      const cell = new THREE.CanvasTexture(c);
+    if (!this.pending.length) return;
+    const t = this.texture, cells = this.pending.splice(0, this.live ? UPLOADS : Infinity), at = new THREE.Vector2();
+    cells.forEach(({ x, y, w, h, data }, i) => {
       t.mipmapsAutoUpdate = i === cells.length - 1;
-      renderer.copyTextureToTexture(cell, t, null, at.set(x, this.height - y - h)); // (texture rows count from the bottom)
+      renderer.copyTextureToTexture(new THREE.DataTexture(data, w, h, THREE.RedFormat), t, null, at.set(x, y));
     });
     t.mipmapsAutoUpdate = true;
-  }
-
-  /** Double the atlas height, keeping every cell where it is (uv v is rescaled by uTextVScale). */
-  private grow(): boolean {
-    if (this.height >= ATLAS_MAX_H) return false;
-    const H = this.height * 2;
-    const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(ATLAS, H);
-    c.width = ATLAS;
-    c.height = H;
-    const ctx = c.getContext('2d') as CanvasRenderingContext2D;
-    ctx.drawImage(this.canvas as HTMLCanvasElement, 0, 0);
-    this.canvas = c;
-    this.ctx = ctx;
-    this.height = H;
-    this.texture.image = c as HTMLCanvasElement;
-    this.live = false;
-    this.texture.dispose(); // reallocated at the new size on the next upload
-    this.texture.needsUpdate = true;
-    vScale.value = ATLAS / H;
-    console.info(`sign-text: atlas grown to ${ATLAS} x ${H}`);
-    return true;
+    this.live = true;
   }
 
   /** Top-left pixel of a free pw × ph cell (plus gutters), or null when the atlas is full (bottom-left skyline). */
   private alloc(pw: number, ph: number): [number, number] | null {
-    const at = this.place(pw, ph);
-    return at ?? (this.grow() ? this.place(pw, ph) : null);
-  }
-
-  private place(pw: number, ph: number): [number, number] | null {
     const W = pw + 2 * GUTTER, H = ph + 2 * GUTTER, sky = this.sky;
     let bi = -1, bx = 0, by = Infinity;
     for (let i = 0; i < sky.length; i++) {
@@ -274,7 +252,7 @@ class TextAtlas {
       // the cell rests on the highest run it spans
       let y = 0;
       for (let j = i, left = W; left > 0 && j < sky.length; j++) { y = Math.max(y, sky[j][1]); left -= sky[j][2]; }
-      if (y + H <= this.height && y < by) { by = y; bx = x; bi = i; }
+      if (y + H <= ATLAS && y < by) { by = y; bx = x; bi = i; }
     }
     if (bi < 0) return null;
     // replace the runs under [bx, bx + W) with one run at by + H
@@ -294,22 +272,37 @@ class TextAtlas {
       if (last && last[1] === r[1] && last[0] + last[2] === r[0]) last[2] += r[2]; else sky.push(r);
     }
     this.usedRows = Math.max(this.usedRows, by + H);
-    if (this.live) this.dirty.push([bx, by, W, H]);
     return [bx + GUTTER, by + GUTTER];
   }
 
-  /** uv of a small solid cell of one colour (the plain part of filled faces), shared by colour */
-  private swatch(colour: string): [number, number] | null {
-    if (this.swatches.has(colour)) return this.swatches.get(colour)!;
-    const at = this.alloc(4, 4);
-    let uv: [number, number] | null = null;
-    if (at) {
-      this.ctx.fillStyle = colour;
-      this.ctx.fillRect(at[0] - GUTTER, at[1] - GUTTER, 4 + 2 * GUTTER, 4 + 2 * GUTTER);
-      uv = [(at[0] + 2) / ATLAS, 1 - (at[1] + 2) / ATLAS]; // v in units of the starting height (see uTextVScale)
+  /**
+   * The cell for `key` with at least `px` pixels per em: an earlier one, or a new pw × ph one that `paint` covers (white on
+   * nothing, clipped to the cell; x and y are its corner on the canvas). Null when the atlas is full.
+   */
+  private cell(key: string, px: number, pw: number, ph: number, text: string, paint: (ctx: CanvasRenderingContext2D, x: number, y: number) => void) {
+    const same = this.shared.get(key);
+    if (same && same.px >= px * 0.97) return same;
+    const at = this.alloc(pw, ph);
+    if (!at) {
+      console.warn(`sign-text: atlas full, "${text}" not drawn`);
+      return null;
     }
-    this.swatches.set(colour, uv);
-    return uv;
+    const ctx = this.ctx, W = pw + 2 * GUTTER, H = ph + 2 * GUTTER;
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    ctx.beginPath();
+    ctx.rect(GUTTER, GUTTER, pw, ph);
+    ctx.clip();
+    ctx.fillStyle = ctx.strokeStyle = '#ffffff';
+    paint(ctx, GUTTER, GUTTER);
+    ctx.restore();
+    const rgba = ctx.getImageData(0, 0, W, H).data, data = new Uint8Array(W * H);
+    for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4 + 3];
+    this.pending.push({ x: at[0] - GUTTER, y: at[1] - GUTTER, w: W, h: H, data });
+    this.cells.push({ text: text.slice(0, 40), w: pw, h: ph });
+    const c = { x: at[0], y: at[1], w: pw, h: ph, px };
+    this.shared.set(key, c);
+    return c;
   }
 
   private font(f: TextFont, px: number) { return fontCss(f ?? 'sans', Math.max(1, Math.round(px))); }
@@ -325,9 +318,14 @@ class TextAtlas {
     const tr = st.tracking ?? 0;
     spacing(ctx, tr * 100);
     let wPerEm = 0, hEm = 0;
+    /** top and bottom of the letters themselves (em from the top of the text block) */
+    let ink0 = Infinity, ink1 = -Infinity;
     for (const l of lines) {
+      const t = ctx.measureText(l.s), base = hEm + 0.86 * l.k; // (the baseline drawn below)
       // canvas letter spacing also follows the last letter: take it off again
-      wPerEm = Math.max(wPerEm, ((ctx.measureText(l.s).width - tr * 100) / 100) * l.k);
+      wPerEm = Math.max(wPerEm, ((t.width - tr * 100) / 100) * l.k);
+      ink0 = Math.min(ink0, base - (t.actualBoundingBoxAscent / 100) * l.k);
+      ink1 = Math.max(ink1, base + (t.actualBoundingBoxDescent / 100) * l.k);
       hEm += 1.2 * l.k;
     }
     hEm -= 0.2 * lines[lines.length - 1].k; // no leading under the last line
@@ -340,87 +338,84 @@ class TextAtlas {
     // a filled face whose plain part dominates is drawn as a swatch quad under a cropped text cell (not when it
     // has a drawn frame)
     const framed = st.background !== 'none' && !!st.border && st.effect !== 'carved' && st.effect !== 'raised';
+    // (nor when the frame has the letters' colour: then one cell covers both)
     const blockArea = (wPerEm * em + em * 0.28) * (hEm * em + em * 0.28);
-    let bg: [number, number] | null = null;
-    if (st.background !== 'none' && !framed && w * h > 2 * blockArea) bg = this.swatch(st.background);
-    if (st.background === 'none' || bg) {
+    const ownFrame = framed && st.border!.toLowerCase() !== st.colour.toLowerCase();
+    const plain = st.background !== 'none' && !framed && w * h > 2 * blockArea;
+    // pixels per metre: LINE_PX per em, bounded by the atlas (and by the cell height, for the block with its leading)
+    // big letters (building names, read from metres away) get fewer pixels per em than plaques read up close
+    const cropped = st.background === 'none' || plain || ownFrame;
+    const linePx = LINE_PX - (LINE_PX - LINE_PX_FAR) * Math.min(1, Math.max(0, (em - 0.12) / 0.28));
+    let ppm = Math.min(linePx / em, 900);
+    const facePpm = Math.min(ppm, MAX_CELL_W / w, MAX_CELL_H / h);
+    /** a frame's line width and its distance from the edge, for a w × h px cell */
+    const line = (cw: number, ch: number) => Math.max(1.5, Math.min(cw, ch) * 0.045);
+    if (cropped) {
       const m = em * 0.14;
       rw = Math.min(w, wPerEm * em + 2 * m);
       rh = Math.min(h, hEm * em + 2 * m);
       rx = st.align === 'left' ? pad - m : st.align === 'right' ? w - pad + m - rw : (w - rw) / 2;
       rx = Math.min(Math.max(rx, 0), w - rw);
-      ry = (h - rh) / 2;
+      ppm = Math.min(ppm, MAX_CELL_H / rh);
+      // the cell holds the letters and INK_MARGIN for their finish, not the empty leading above and below them
+      const top = (h - hEm * em) / 2, y0 = Math.max(0, top + (ink0 - INK_MARGIN) * em), y1 = Math.min(h, top + (ink1 + INK_MARGIN) * em);
+      if (y1 > y0) { ry = y0; rh = y1 - y0; }
+      if (ownFrame) { // stay inside the frame
+        ppm = Math.min(ppm, facePpm);
+        const inset = (line(w * facePpm, h * facePpm) * 1.7 + 1) / facePpm;
+        const x0 = Math.max(rx, inset), x1 = Math.min(rx + rw, w - inset), t0 = Math.max(ry, inset), t1 = Math.min(ry + rh, h - inset);
+        rx = x0; rw = x1 - x0; ry = t0; rh = t1 - t0;
+      }
     }
-    // pixels per metre: LINE_PX per em, bounded by the atlas
-    // big letters (building names, read from metres away) get fewer pixels per em than plaques read up close
-    const linePx = LINE_PX - (LINE_PX - LINE_PX_FAR) * Math.min(1, Math.max(0, (em - 0.12) / 0.28));
-    let ppm = Math.min(linePx / em, 900);
-    ppm = Math.min(ppm, (ATLAS - 2 * GUTTER) / rw, MAX_CELL_H / rh);
+    ppm = Math.min(ppm, MAX_CELL_W / rw, MAX_CELL_H / rh);
     const pw = Math.ceil(rw * ppm), ph = Math.ceil(rh * ppm);
-    const at = this.alloc(pw, ph);
-    if (!at) {
-      console.warn(`sign-text: atlas full, "${rawLines.join(' / ')}" not drawn`);
-      return null;
-    }
-    const [x0, y0] = at;
-    this.cells.push({ text: rawLines.join(' / ').slice(0, 40), w: pw, h: ph });
-    // face origin in atlas pixels (the face may extend beyond the cell; drawing is clipped to the cell)
-    const fx = x0 - rx * ppm, fy = y0 - ry * ppm, fw = w * ppm, fh = h * ppm;
-
-    ctx.save();
-    ctx.clearRect(x0 - GUTTER, y0 - GUTTER, pw + 2 * GUTTER, ph + 2 * GUTTER);
-    if (st.background !== 'none') {
-      // fill the gutter too, so mip levels don't fade the face edge
-      ctx.fillStyle = st.background;
-      ctx.fillRect(x0 - GUTTER, y0 - GUTTER, pw + 2 * GUTTER, ph + 2 * GUTTER);
-      if (st.border && st.effect !== 'carved' && st.effect !== 'raised') {
-        const bw = Math.max(1.5, Math.min(pw, ph) * 0.045);
-        ctx.strokeStyle = st.border;
+    const emPx = em * ppm, text = rawLines.join(' / '), q = (v: number) => Math.round((v / em) * 100);
+    // the wording in its font at the same proportions: one cell, whatever the size and the colours
+    const key = JSON.stringify([rawLines, st.font, tr, st.align, framed && !ownFrame, q(rw), q(rh), q(rx + rw / 2 - w / 2), q(ry + rh / 2 - h / 2)]);
+    const c = this.cell(key, emPx, pw, ph, text, (ctx, x0, y0) => {
+      if (framed && !ownFrame) {
+        const bw = line(pw, ph);
         ctx.lineWidth = bw;
         ctx.strokeRect(x0 + bw * 1.2, y0 + bw * 1.2, pw - bw * 2.4, ph - bw * 2.4);
       }
-    }
-    ctx.textBaseline = 'alphabetic';
-    const emPx = em * ppm;
-    const blockH = hEm * emPx;
-    let yy = fy + (fh - blockH) / 2;
-    const padPx = pad * ppm + (st.border && st.background !== 'none' ? Math.min(pw, ph) * 0.05 : 0);
-    // finishes offset the letters a little: clip to the face so nothing bleeds into a neighbour
-    ctx.beginPath();
-    ctx.rect(x0, y0, pw, ph);
-    ctx.clip();
-    for (const l of lines) {
-      const fpx = emPx * l.k;
-      ctx.font = this.font(st.font, fpx);
-      spacing(ctx, tr * fpx);
-      ctx.textAlign = st.align === 'left' ? 'left' : st.align === 'right' ? 'right' : 'center';
-      // (the trailing letter space shifts centred and right-aligned lines: put it back)
-      const tx = st.align === 'left' ? fx + padPx : st.align === 'right' ? fx + fw - padPx + tr * fpx : fx + fw / 2 + (tr * fpx) / 2;
-      // baseline: cap height ≈ 0.72 em, centred in the 1.0 em band
-      const ty = yy + fpx * 0.86;
-      const d = Math.max(1, fpx * 0.04); // finish offset: ~4 % of the letter size
-      if (st.effect === 'carved') {
-        // incised: the lower walls of the cut catch the light (a light lip under each stroke)
-        ctx.fillStyle = st.border ?? tint(st.colour, 0.55);
-        ctx.fillText(l.s, tx, ty + d);
-      } else if (st.effect === 'raised') {
-        // applied letters: a soft cast shadow below right, a bevel highlight along the tops
-        ctx.fillStyle = st.border ?? 'rgba(0,0,0,0.55)';
-        ctx.fillText(l.s, tx + d, ty + d * 1.5);
-        ctx.fillStyle = tint(st.colour, 0.35);
-        ctx.fillText(l.s, tx, ty - d * 0.6);
+      ctx.textBaseline = 'alphabetic';
+      // face origin in canvas pixels (the face may extend beyond the cell)
+      const fx = x0 - rx * ppm, fw = w * ppm;
+      let yy = y0 - ry * ppm + (h * ppm - hEm * emPx) / 2;
+      const padPx = pad * ppm + (st.border && st.background !== 'none' ? Math.min(w, h) * ppm * 0.05 : 0);
+      for (const l of lines) {
+        const fpx = emPx * l.k;
+        ctx.font = this.font(st.font, fpx);
+        spacing(ctx, tr * fpx);
+        ctx.textAlign = st.align === 'left' ? 'left' : st.align === 'right' ? 'right' : 'center';
+        // (the trailing letter space shifts centred and right-aligned lines: put it back)
+        const tx = st.align === 'left' ? fx + padPx : st.align === 'right' ? fx + fw - padPx + tr * fpx : fx + fw / 2 + (tr * fpx) / 2;
+        // baseline: cap height ≈ 0.72 em, centred in the 1.0 em band
+        ctx.fillText(l.s, tx, yy + fpx * 0.86);
+        yy += fpx * 1.2;
       }
-      ctx.fillStyle = st.colour;
-      ctx.fillText(l.s, tx, ty);
-      yy += fpx * 1.2;
+    });
+    if (!c) return null;
+    let frame: UV | undefined;
+    if (ownFrame) {
+      const fw = Math.ceil(w * facePpm), fh = Math.ceil(h * facePpm);
+      const f = this.cell(`frame ${Math.round((w / h) * 100)}`, fh, fw, fh, `frame of ${text}`, (ctx, x0, y0) => {
+        const bw = line(fw, fh);
+        ctx.lineWidth = bw;
+        ctx.strokeRect(x0 + bw * 1.2, y0 + bw * 1.2, fw - bw * 2.4, fh - bw * 2.4);
+      });
+      if (f) frame = box(f);
     }
-    ctx.restore();
+    const [u0, v0, u1, v1] = box(c);
     return {
-      u0: x0 / ATLAS, u1: (x0 + pw) / ATLAS, v0: 1 - (y0 + ph) / ATLAS, v1: 1 - y0 / ATLAS, letter: em,
-      fx0: rx / w, fx1: (rx + rw) / w, fy0: 1 - (ry + rh) / h, fy1: 1 - ry / h, ...(bg ? { bg } : {}),
+      u0, v0, u1, v1, letter: em, fx0: rx / w, fx1: (rx + rw) / w, fy0: 1 - (ry + rh) / h, fy1: 1 - ry / h,
+      d: Math.max(1, c.px * 0.04) / ATLAS, // finish offset: ~4 % of the letter size
+      ...(frame ? { frame } : plain || ownFrame ? { plain: true } : {}),
     };
   }
 }
+
+const box = (c: { x: number; y: number; w: number; h: number }): UV => [c.x / ATLAS, (c.y + c.h) / ATLAS, (c.x + c.w) / ATLAS, c.y / ATLAS];
 
 /** Canvas letter spacing in px (where the browser supports it). */
 function spacing(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, px: number) {
@@ -433,9 +428,13 @@ function tint(hex: string, k: number): string {
   return `#${new THREE.Color(hex).lerp(new THREE.Color(1, 1, 1), k).getHexString()}`;
 }
 
+/** sRGB bytes of a CSS colour */
+function rgb(css: string): [number, number, number] {
+  const n = new THREE.Color(css).getHex();
+  return [n >> 16, (n >> 8) & 255, n & 255];
+}
+
 let atlas: TextAtlas | null = null;
-/** ATLAS / current atlas height: the vertex shader maps the stored v (units of ATLAS from the top) onto the texture */
-const vScale = { value: 1 };
 let material: THREE.MeshStandardMaterial | null = null;
 const distScale = { value: DIST_SCALE.high };
 
@@ -452,21 +451,36 @@ export function textMaterial(): THREE.MeshStandardMaterial {
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
   });
   m.name = 'cm-sign-text';
-  m.userData.uniforms = { uTextDistScale: distScale, uTextVScale: vScale };
+  m.userData.uniforms = { uTextDistScale: distScale };
+  m.onBeforeRender = (r) => textAtlas().upload(r); // (the material's hook: one on a mesh would keep it out of the draw batches)
   m.onBeforeCompile = (s) => {
+    const vary = 'varying vec4 vTextFg;\nvarying vec4 vTextBg;\nvarying vec4 vTextFin;\nvarying vec3 vTextMeta;\nvarying vec3 vTextW;';
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float textDist;\nattribute float textGlow;\nuniform float uTextVScale;\nvarying float vTextDist;\nvarying float vTextGlow;\nvarying vec3 vTextW;')
-      // the atlas grows downward: stored v counts ATLAS-px rows from the top
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y = 1.0 - ( 1.0 - vMapUv.y ) * uTextVScale;\n#endif')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvTextDist = textDist;\nvTextGlow = textGlow;\nvTextW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      .replace('#include <common>', `#include <common>\nattribute vec4 textFg;\nattribute vec4 textBg;\nattribute vec4 textFin;\nattribute vec3 textMeta;\n${vary}`)
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvTextFg = textFg;\nvTextBg = textBg;\nvTextFin = textFin;\nvTextMeta = textMeta;\nvTextW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTextDistScale;\nvarying float vTextDist;\nvarying float vTextGlow;\nvarying vec3 vTextW;')
+      .replace('#include <common>', `#include <common>\nuniform float uTextDistScale;\n${vary}`)
+      // the face put together from the letters' coverage, in sRGB as a canvas would: ground, finish, letters.
+      // textMeta: draw distance, finish offset (uv), 1 = raised letters
+      .replace('#include <map_fragment>', `{
+  float d = vTextMeta.y, raised = vTextMeta.z;
+  // carved: the lower walls of the cut catch the light (a lip under each stroke). raised: a soft shadow below right ...
+  float fin = texture2D( map, vMapUv - vec2( raised, 1.0 + 0.5 * raised ) * d ).r * vTextFin.a;
+  // ... and a bevel highlight along the tops
+  float hi = texture2D( map, vMapUv + vec2( 0.0, 0.6 * d ) ).r * raised;
+  float ink = texture2D( map, vMapUv ).r;
+  vec4 c = vec4( vTextBg.rgb, 1.0 ) * vTextBg.a;
+  c = mix( c, vec4( vTextFin.rgb, 1.0 ), fin );
+  c = mix( c, vec4( sRGBTransferOETF( vec4( mix( sRGBTransferEOTF( vec4( vTextFg.rgb, 1.0 ) ).rgb, vec3( 1.0 ), 0.35 ), 1.0 ) ).rgb, 1.0 ), hi );
+  c = mix( c, vec4( vTextFg.rgb, 1.0 ), ink );
+  diffuseColor *= vec4( sRGBTransferEOTF( vec4( c.rgb / max( c.a, 1e-3 ), 1.0 ) ).rgb, c.a );
+}`)
       // illuminated letters / light boxes: the face colour as emission, fading in with the night (uNight)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ( vTextGlow * 1.6 * smoothstep( 0.05, 0.5, uNight ) );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ( vTextFg.a * 1.6 * smoothstep( 0.05, 0.5, uNight ) );')
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
 {
   // dithered fade over the last 15 % of the face's draw distance (alpha-tested: no sorting, no blending)
-  float tdMax = vTextDist * uTextDistScale;
+  float tdMax = vTextMeta.x * uTextDistScale;
   float td = ( distance( vTextW, cameraPosition ) - 0.85 * tdMax ) / ( 0.15 * tdMax );
   float tdN = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
   if ( td > tdN ) discard;
@@ -483,33 +497,43 @@ class QuadBatch {
   readonly pos: number[] = [];
   readonly nrm: number[] = [];
   readonly uv: number[] = [];
-  readonly dist: number[] = [];
-  readonly glow: number[] = [];
+  readonly meta: number[] = [];
+  readonly fg: number[] = [];
+  readonly bg: number[] = [];
+  readonly fin: number[] = [];
   readonly idx: number[] = [];
   maxDist = 0;
   /** centre c, unit right r, unit up u, normal n (all in the batch frame), size w × h */
-  quad(c: THREE.Vector3, r: THREE.Vector3, u: THREE.Vector3, n: THREE.Vector3, w: number, h: number, rect: Rect, dist: number, glow = false) {
-    if (rect.bg) {
-      // the whole face in its plain colour, the text cell 2 mm in front of it
-      const [su, sv] = rect.bg;
-      this.corners(c, r, u, n, w, h, [[-0.5, -0.5, su, sv], [0.5, -0.5, su, sv], [0.5, 0.5, su, sv], [-0.5, 0.5, su, sv]], dist, glow);
+  quad(c: THREE.Vector3, r: THREE.Vector3, u: THREE.Vector3, n: THREE.Vector3, w: number, h: number, rect: Rect, dist: number, st: FaceStyle) {
+    const fg = rgb(st.colour), ground = st.background === 'none' ? null : rgb(st.background), glow = st.glow ? 255 : 0, none = [0, 0, 0, 0];
+    const bg = ground ? [...ground, 255] : none, whole: UV = [-0.5, -0.5, 0.5, 0.5];
+    if (ground && (rect.plain || rect.frame)) {
+      // the whole face in its plain colour (or with its frame), the text cell 2 mm in front of it
+      this.corners(c, r, u, n, w, h, whole, rect.frame ?? [0, 0, 0, 0], [dist, 0, 0], [...(rect.frame ? rgb(st.border!) : ground), glow], bg, none);
       c = c.clone().addScaledVector(n, 0.002);
     }
+    const raised = st.effect === 'raised', finish = raised || st.effect === 'carved';
+    // carved: a light lip; raised: a shadow
+    const fin = !finish ? none : st.border ? [...rgb(st.border), 255] : raised ? [0, 0, 0, 140] : [...rgb(tint(st.colour, 0.55)), 255];
     // the cell covers part of the face (letters-only faces are cropped to their text)
-    const a0 = rect.fx0 - 0.5, a1 = rect.fx1 - 0.5, b0 = rect.fy0 - 0.5, b1 = rect.fy1 - 0.5;
-    this.corners(c, r, u, n, w, h, [[a0, b0, rect.u0, rect.v0], [a1, b0, rect.u1, rect.v0], [a1, b1, rect.u1, rect.v1], [a0, b1, rect.u0, rect.v1]], dist, glow);
+    this.corners(c, r, u, n, w, h, [rect.fx0 - 0.5, rect.fy0 - 0.5, rect.fx1 - 0.5, rect.fy1 - 0.5], [rect.u0, rect.v0, rect.u1, rect.v1],
+      [dist, finish ? rect.d : 0, raised ? 1 : 0], [...fg, glow], bg, fin);
   }
-  private corners(c: THREE.Vector3, r: THREE.Vector3, u: THREE.Vector3, n: THREE.Vector3, w: number, h: number, corners: [number, number, number, number][], dist: number, glow: boolean) {
+  /** one quad over the part `at` of the face (left, bottom, right, top), with the uv box `uv` */
+  private corners(c: THREE.Vector3, r: THREE.Vector3, u: THREE.Vector3, n: THREE.Vector3, w: number, h: number, at: UV, uv: UV, meta: number[], fg: number[], bg: number[], fin: number[]) {
     const base = this.pos.length / 3;
-    for (const [a, b, uu, vv] of corners) {
-      this.pos.push(c.x + r.x * a * w + u.x * b * h, c.y + r.y * a * w + u.y * b * h, c.z + r.z * a * w + u.z * b * h);
+    for (const [i, j] of [[0, 1], [2, 1], [2, 3], [0, 3]]) {
+      const a = at[i] * w, b = at[j] * h;
+      this.pos.push(c.x + r.x * a + u.x * b, c.y + r.y * a + u.y * b, c.z + r.z * a + u.z * b);
       this.nrm.push(n.x, n.y, n.z);
-      this.uv.push(uu, vv);
-      this.dist.push(dist);
-      this.glow.push(glow ? 1 : 0);
+      this.uv.push(uv[i], uv[j]);
+      this.meta.push(...meta);
+      this.fg.push(...fg);
+      this.bg.push(...bg);
+      this.fin.push(...fin);
     }
     this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    this.maxDist = Math.max(this.maxDist, dist);
+    this.maxDist = Math.max(this.maxDist, meta[0]);
   }
   get empty() { return this.idx.length === 0; }
   geometry(): THREE.BufferGeometry {
@@ -517,8 +541,10 @@ class QuadBatch {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    g.setAttribute('textDist', new THREE.Float32BufferAttribute(this.dist, 1));
-    g.setAttribute('textGlow', new THREE.Float32BufferAttribute(this.glow, 1));
+    g.setAttribute('textMeta', new THREE.Float32BufferAttribute(this.meta, 3));
+    g.setAttribute('textFg', new THREE.Uint8BufferAttribute(this.fg, 4, true));
+    g.setAttribute('textBg', new THREE.Uint8BufferAttribute(this.bg, 4, true));
+    g.setAttribute('textFin', new THREE.Uint8BufferAttribute(this.fin, 4, true));
     g.setIndex(this.idx);
     g.computeBoundingBox();
     g.computeBoundingSphere();
@@ -533,7 +559,6 @@ function textMesh(g: THREE.BufferGeometry, name: string): THREE.Mesh {
   m.receiveShadow = true;
   m.userData.collider = false;
   m.userData.signText = true;
-  m.onBeforeRender = (r) => textAtlas().upload(r);
   m.updateMatrix();
   m.matrixAutoUpdate = false;
   return m;
@@ -616,7 +641,7 @@ export function buildSignText(land: Pick<Landscape, 'objects'>, ground: Ground):
       const large = rect.letter >= LARGE_LETTER;
       // cell-relative positions (the cell LOD sits at the cell centre)
       _c.x -= (i + 0.5) * TILE; _c.z += (j + 0.5) * TILE;
-      (large ? B.large : B.small).quad(_c, _r, _u, _n, f.w, f.h, rect, CLASS_DIST[large ? 'large' : 'small'], !!st.glow);
+      (large ? B.large : B.small).quad(_c, _r, _u, _n, f.w, f.h, rect, CLASS_DIST[large ? 'large' : 'small'], st);
       faces++;
     }
   }
@@ -785,7 +810,7 @@ export function attachHeroSigns(root: THREE.Object3D, manager: HeroManagerLike):
       for (const face of panelFaces(s, centre, entry.up, entry.face)) {
         const rect = textAtlas().face(lines, face.w, face.h, st);
         if (!rect) continue;
-        batch.quad(face.c, face.r, face.u, face.n, face.w, face.h, rect, CLASS_DIST[rect.letter >= LARGE_LETTER ? 'large' : 'small'], !!st.glow);
+        batch.quad(face.c, face.r, face.u, face.n, face.w, face.h, rect, CLASS_DIST[rect.letter >= LARGE_LETTER ? 'large' : 'small'], st);
         host ??= s;
       }
     }
@@ -815,6 +840,6 @@ export function signTextInfo() {
   const A = atlas;
   const big = [...(A?.cells ?? [])].sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 8);
   const area = (A?.cells ?? []).reduce((s, c) => s + (c.w + 2 * GUTTER) * (c.h + 2 * GUTTER), 0);
-  return { atlasFaces: A?.faces ?? 0, atlasRows: A?.usedRows ?? 0, atlasSize: ATLAS, atlasHeight: A?.height ?? ATLAS, fill: +(area / (ATLAS * (A?.height ?? ATLAS))).toFixed(3), distScale: distScale.value, big };
+  return { atlasFaces: A?.faces ?? 0, atlasRows: A?.usedRows ?? 0, atlasSize: ATLAS, fill: +(area / (ATLAS * ATLAS)).toFixed(3), distScale: distScale.value, big };
 }
 (globalThis as { cmusimSignText?: typeof signTextInfo }).cmusimSignText = signTextInfo;
