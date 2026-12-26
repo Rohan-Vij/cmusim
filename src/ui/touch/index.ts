@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sound } from '../../audio/settings';
 import { CHOICES } from '../../render/qualityAuto';
 import { graphics } from '../../render/qualityControl';
 import { panels } from '../panels';
@@ -32,7 +33,7 @@ import './touch.css';
  *   walk near the Fence: CAN (P) takes the can out
  * The menu (top right) holds the rest: map (M), view (V), weather (T), race lobby (R), buggy (B), spray can (P),
  * wardrobe (I), sit and watch (N), run lock, look speed, GRAPHICS (cycles Auto / Low / Medium / High / Ultra, applied once
- * the taps pause: src/render/qualityControl.ts), full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
+ * the taps pause: src/render/qualityControl.ts), SOUND on / off (U; its volume is in the weather panel), full screen, and the tag tool (G) where it exists. docs/CONTROLS.md lists it all.
  */
 
 type Mode = 'walk' | 'fly' | 'swing' | 'drive' | 'race' | 'spray';
@@ -126,7 +127,7 @@ const MENU: [string, string, string?][] = [
   ['map', 'MAP', 'KeyM'], ['view', 'VIEW', 'KeyV'], ['weather', 'WEATHER', 'KeyT'], ['race', 'RACE', 'KeyR'],
   ['buggy', 'BUGGY', 'KeyB'], ['spray', 'SPRAY CAN', 'KeyP'], ['bview', 'BUGGY VIEW', 'KeyC'], ['tag', 'TAG', 'KeyG'],
   ['wardrobe', 'WARDROBE', 'KeyI'], ['watch', 'WATCH', 'KeyN'],
-  ['run', 'RUN'], ['look', 'LOOK'], ['gfx', 'GRAPHICS'], ['full', 'FULL SCREEN'],
+  ['run', 'RUN'], ['look', 'LOOK'], ['gfx', 'GRAPHICS'], ['sound', 'SOUND', 'KeyU'], ['full', 'FULL SCREEN'],
 ];
 
 const KEY_NAMES: Record<string, string> = { Space: ' ', Escape: 'Escape' };
@@ -427,6 +428,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     item('look').querySelector('.t-cap')!.textContent = LOOK_NAMES[ctl.look];
     const g = graphics.state;
     item('gfx').querySelector('.t-cap')!.textContent = g.preparing ? 'PREPARING…' : graphics.label.toUpperCase();
+    item('sound').querySelector('.t-cap')!.textContent = sound.off ? 'OFF' : 'ON';
     item('race').querySelector('.t-l')!.textContent = mode === 'race' ? 'LOBBY' : 'RACE';
     item('bview').hidden = mode !== 'drive' && mode !== 'race';
     item('buggy').hidden = mode === 'race';
@@ -445,6 +447,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     if (id === 'run') { ctl.runLock = !ctl.runLock; lsSet(LS_RUN, ctl.runLock ? '1' : '0'); syncMenu(); return; }
     if (id === 'look') { ctl.look = (ctl.look + 1) % 3; lsSet(LS_LOOK, String(ctl.look)); syncMenu(); return; }
     if (id === 'gfx') { graphics.choose(CHOICES[(CHOICES.indexOf(graphics.state.choice) + 1) % CHOICES.length], GFX_SETTLE_MS); return; }
+    if (id === 'sound') { key('KeyU', true); key('KeyU', false); syncMenu(); return; }
     if (id === 'full') {
       if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
       else void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});

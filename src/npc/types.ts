@@ -120,5 +120,9 @@ export interface NpcPart { group: THREE.Object3D; update(dt: number): void; near
   /** boxes the players bump into and stand on, for what is near one; asked every frame after update() */
   boxes?(add: AddBox): void;
   /** shadow blobs under the people near the camera: for the collect callback of ContactBodies.update (src/landscape/contact.ts) */
-  contacts?(add: (x: number, y: number, z: number, radius: number, a: number) => void): void }
+  contacts?(add: (x: number, y: number, z: number, radius: number, a: number) => void): void;
+  /** people only: who walks within r of three.js x, z, for the sound of their steps (src/audio/world.ts) */
+  walkers?(x: number, z: number, r: number, add: AddWalker): void }
+/** somebody walking: a stable id, the feet (three.js world), the gait's phase (a foot lands at 0 and at 0.5) and the ground speed (m/s) */
+export type AddWalker = (uid: number, x: number, y: number, z: number, phase: number, speed: number) => void;
 export type MakePart = (ctx: NpcContext) => Promise<NpcPart>;
