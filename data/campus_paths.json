@@ -1,6 +1,8 @@
 {
   "_doc": "Corrections to the campus walks outside the hand-landscaped areas (pipeline/campus_paths.py; schema in its docstring). Local metres (x east, y north). Checked against current imagery (top-down, 3D and Street View) and the 2024 lidar ground; positions measured by right-click lat/lon with the imagery offset removed, never traced from imagery. `risers` on a steps way sets its 3D flight's stair count.",
   "ways": {
+    "1548308130": {"surface": "concrete", "why": "the bike lane is painted on the carriageway; what of this line falls behind the kerb is walk, not asphalt"},
+    "1548676570": {"surface": "concrete", "why": "the bike lane is painted on the carriageway; what of this line falls behind the kerb is walk, not asphalt"},
     "723284674": {"remove": true, "why": "runs on the curved plaza deck of the Tepper model, 12 m over the yard: nothing on the ground"},
     "723284677": {"remove": true, "why": "on the Tepper plaza deck (see 723284674)"},
     "723284679": {"remove": true, "why": "head of the west deck stair: on the Tepper model, not on the ground"},

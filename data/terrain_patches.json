@@ -109,6 +109,14 @@
       "z": [33.7470, 0.03364, 0.03137],
       "blend": 1.5,
       "polygon": [[-155.35, -641.55], [-151.02, -628.24], [-149.92, -628.65], [-148.85, -629.15], [-147.83, -629.74], [-146.86, -630.42], [-145.95, -631.17], [-145.11, -632.00], [-144.34, -632.90], [-143.65, -633.86], [-143.05, -634.87], [-142.53, -635.93], [-142.10, -637.03], [-141.77, -638.16]]
+    },
+    {
+      "id": "purnell_arcade_north",
+      "note": "North end of Purnell's Cut-front arcade: the model's slab is at 17.45, the lidar ground at its edge 17.11 (0.34-0.38 m lower, more than a walker climbs). A 7 percent fall from the slab edge (17.43) to the lidar ground 8 m north; blended at the sides and under the slab.",
+      "mode": "set",
+      "z": [12.786, -0.01903, -0.06996],
+      "blend": 1.5,
+      "polygon": [[203.82, -123.4], [206.7, -112.78], [198.21, -110.47], [195.33, -121.09]]
     }
   ]
 }
