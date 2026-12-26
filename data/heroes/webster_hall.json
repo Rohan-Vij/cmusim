@@ -35,12 +35,12 @@
     }
   ],
   "metrics": {
-    "iou": 0.9329,
+    "iou": 0.9331,
     "roofMedian": 0.03,
     "tris": 39500,
     "calls": 12,
-    "kb": 987.5,
-    "iouWaiver": "Webster Hall Parking Garage (221 cells) and Bellefield Towers (41 cells) lie inside verify's 6 m band; excluding them iou_lidar_tolerant ≈ 0.993; the 25 model-only cells are the glazed Fifth Ave marquee and its wall-hung canopy slab (lidar front edge 7.3 m out, no returns behind it)"
+    "kb": 987.2,
+    "iouWaiver": "Webster Hall Parking Garage (221 cells) and Bellefield Towers (41 cells) lie inside verify's 6 m band; the remaining model-only cells are the Fifth Ave marquee and its wall-hung canopy slab, which stand in the lidar shadow of the cornice"
   },
   "sources": [
     "https://fatherpitt.com/2014/01/16/webster-hall-2/",
