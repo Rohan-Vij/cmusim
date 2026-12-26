@@ -442,7 +442,8 @@ Rendering
   (see "Rendering services"). `src/render/depthFirst.ts`: depth-only twins of near building meshes, drawn first.
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
-  SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. On medium AO fades out with the
+  height over the terrain (`aoHeight`, `pipeline.groundAt`) and bloom only runs at night (`bloomNight`). `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
   `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
@@ -1076,7 +1077,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   least `DEPTH_SIZE` of its distance is also drawn before everything else into depth only, slightly behind its surface, so
   walls hidden by nearer ones are not shaded. A material opts in with `userData.depthFirst` and must never `discard` or
   move vertices in its shader. No twin is drawn while the material still compiles (its depth alone would be a hole).
-- **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
+- **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Mobile and older integrated GPUs (UHD / HD Graphics) start at `low`,
+  the faster integrated ones (Radeon, Iris, plain Apple M) at `medium`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
   choice (`startQuality()` / `defaultQuality()`; the rules in `src/render/qualityAuto.ts`). In Auto a sustained frame
@@ -1091,8 +1093,11 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
   hero shadow proxies need their own variant); `warmup(presets)` can warm other
   presets too, but the loader doesn't, to keep load time down. Night, shadows and weather must not compile new
-  programs. A switch to a preset that wasn't warmed compiles its programs in the background (`setQuality()`
-  keeps the current preset rendering and swaps when ready), so it never stalls a frame.
+  programs. A switch to a preset that wasn't warmed compiles its programs behind the current preset, which keeps
+  drawing (`precompilePreset()`): post passes, then the scene's and the casters' own depth programs a few per frame, then
+  the wait for the driver, then one off-screen run of the passes. Nothing of the next preset may be drawn before its
+  program is ready: that draw waits for everything queued before it (a freeze of 10 s once). The swap itself still
+  takes one long frame, some 0.2 s, and up to 0.7 s to ultra (Ryzen 4750U).
 
 ## Performance budgets
 
