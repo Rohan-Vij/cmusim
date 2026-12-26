@@ -25,7 +25,7 @@ const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.
 const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
 
 /** walls go back to the open light between these distances from the camera (m): most of a view's wall pixels lie beyond, and those read nothing */
-const FAR = { medium: [35, 55], high: [55, 85] };
+const FAR = { medium: [22, 38], high: [55, 85] };
 /** the ground likewise, much farther out: its shade between buildings shows from the air */
 const FAR_GROUND = { medium: [110, 170], high: [150, 230] };
 /** paving and other things of the grounds: with the terrain they lie on, on medium with the walls */
