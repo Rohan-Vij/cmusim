@@ -33,6 +33,10 @@ const CELL = 128;
 const RECHECK = 48, RECHECK_CHANGED = 240;
 /** frames in which every off-screen LOD is updated once; a camera step of JUMP metres updates them all */
 const LEVEL_FRAMES = 8, JUMP = 20;
+/** ms a frame for merging draw batches; frames between looks for more when none was left; how far ahead of a flight (frames) */
+const MERGE_MS = 2, WARM_IDLE = 30, AHEAD = 60;
+/** a near LOD level is merged when the camera comes this close (metres) to where it takes over */
+const LEVEL_MARGIN = 150;
 
 interface Root {
   root: THREE.Object3D;
@@ -96,15 +100,31 @@ function shown(o: THREE.Object3D, top: THREE.Object3D): boolean {
   return true;
 }
 
+/** can come into view at this quality: hidden by nothing but the level of a LOD */
+function reachable(o: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible && !(p.parent as THREE.LOD | null)?.isLOD) return false;
+  return true;
+}
+
 export class SceneCull {
   /** ?cull=0 or toggled off: three walks the whole graph again (attribution, comparison) */
   enabled = true;
   /** the frames being rendered are only recorded (src/render/compileGate.ts), nothing is drawn */
   dry = false;
+  /** merge draw batches ahead of time */
+  warming = true;
+  private warmed: DrawBatch | null = null;
+  private idle = 0;
+  /** what is left of this frame's MERGE_MS */
+  private budget = 0;
+  /** where the camera will be soon */
+  private readonly ahead = new THREE.Vector3();
+  /** batches whose members drew on their own */
+  private readonly loose = new Set<DrawBatch>();
   /** false: every mesh draws on its own again */
   batching = true;
   /** drawables in the static roots, what each walk of the last frame kept [camera, cascade 0, cascade 1], draw batches */
-  readonly stats = { leaves: 0, units: 0, kept: [0, 0, 0], batches: 0, batched: 0 };
+  readonly stats = { leaves: 0, units: 0, kept: [0, 0, 0], batches: 0, batched: 0, waiting: 0, singles: 0 };
   /** GPU memory of the batches merged so far, MB */
   get batchMB() { return this.batches.reduce((n, b) => n + b.bytes, 0) / 2 ** 20; }
   private readonly roots: Root[] = [];
@@ -181,6 +201,8 @@ export class SceneCull {
     }
     for (const b of this.enabled ? buildBatches(leaves) : []) {
       this.batches.push(b);
+      // (instanced members have no compiled program of their own to fall back on: those few, small batches merge now)
+      if ((b.members[0] as unknown as THREE.InstancedMesh).isInstancedMesh) b.warm();
       b.members.forEach((m, i) => this.batchOf.set(m, [b, i]));
       this.stats.batches++;
       this.stats.batched += b.members.length;
@@ -189,7 +211,7 @@ export class SceneCull {
     for (const o of leaves) {
       const cells = o.userData.batchOf as THREE.Object3D[] | undefined;
       const a = cells && this.batchOf.get(cells[0]), z = cells && this.batchOf.get(cells[cells.length - 1]);
-      if (a && z && a[0] === z[0] && z[1] - a[1] === cells.length - 1) this.batchOf.set(o, [a[0], a[0].alias(a[1], z[1])]);
+      if (a && z && a[0] === z[0] && z[1] - a[1] === cells.length - 1) this.batchOf.set(o, [a[0], a[0].alias(o, a[1], z[1])]);
     }
     for (const o of leaves) if (!this.batchOf.has(o)) setArchRow(o as THREE.Mesh);
     const hold = new THREE.Group();
@@ -364,6 +386,9 @@ export class SceneCull {
     this.full = this.scene.children;
     this.camera = camera;
     this.frame++;
+    this.budget = this.dry ? 0 : MERGE_MS;
+    this.stats.singles = 0;
+    for (const b of this.loose) if (b.settle()) this.loose.delete(b);
     for (const r of this.roots) {
       if (r.dirty) this.collect(r);
       else if (this.stale) { this.measure(r); this.group(r); }
@@ -376,6 +401,49 @@ export class SceneCull {
     _frustum.setFromProjectionMatrix(_m, camera.coordinateSystem, (camera as unknown as { reversedDepth?: boolean }).reversedDepth);
     this.select(_frustum, false, 0);
     this.levels(camera);
+    if (this.warming && this.batching && !this.dry) this.warm();
+  }
+
+  /** Merge b within what is left of this frame's budget; false when it needs more frames. */
+  private merged(b: DrawBatch): boolean {
+    if (b.ready) return true;
+    if (this.budget <= 0) return false;
+    const t = performance.now(), done = b.warm(t + this.budget);
+    this.budget -= performance.now() - t;
+    return done && b.ready;
+  }
+
+  /**
+   * Turning round or taking off must not merge and upload a whole district in one frame: the batches are merged before
+   * they are seen, a share per frame, the nearest to where the camera is going first. One is uploaded per frame, by an
+   * empty draw in this camera pass.
+   */
+  private warm() {
+    if (!this.warmed) {
+      if (this.idle-- > 0) return;
+      let best = Infinity, waiting = 0;
+      for (const b of this.batches) {
+        if (!b.waiting || !reachable(b.members[0])) continue;
+        const d = Math.min(b.distance(this.eye), b.distance(this.ahead));
+        if (d > b.reach + LEVEL_MARGIN) continue;
+        waiting++;
+        if (d < best) { best = d; this.warmed = b; }
+      }
+      this.stats.waiting = waiting;
+      if (!this.warmed) { this.idle = WARM_IDLE; return; }
+    }
+    if (!this.merged(this.warmed)) { if (!this.warmed.waiting) this.warmed = null; return; }
+    const m = this.warmed.touch();
+    this.warmed = null;
+    if (m) this.list.push(m);
+  }
+
+  /** a batch's members of this pass as separate draws, until it is merged */
+  private apart(b: DrawBatch, pass: number, out: THREE.Object3D[]) {
+    const n = out.length;
+    b.singles(pass, out);
+    this.stats.singles += out.length - n;
+    this.loose.add(b);
   }
 
   /**
@@ -383,7 +451,9 @@ export class SceneCull {
    * (shadowCascades.ts) ask for casters without a walk. A share of them per frame, all of them after a jump.
    */
   private levels(camera: THREE.Camera) {
-    const every = this.eye.distanceToSquared(this.lastEye) > JUMP * JUMP ? 1 : LEVEL_FRAMES, frame = this.frame;
+    const jump = this.eye.distanceToSquared(this.lastEye) > JUMP * JUMP, every = jump ? 1 : LEVEL_FRAMES, frame = this.frame;
+    this.ahead.copy(this.eye);
+    if (!jump) this.ahead.addScaledVector(this.eye, AHEAD).addScaledVector(this.lastEye, -AHEAD);
     this.lastEye.copy(this.eye);
     for (const r of this.roots) {
       for (let k = frame % every; k < r.lods.length; k += every) {
@@ -405,10 +475,14 @@ export class SceneCull {
     for (const b of this.batches) b.begin(1);
     for (const o of casters) {
       const hit = this.batchOf.get(o);
-      if (hit && (this.batching || hit[0].sole) && hit[0].usable()) hit[0].push(1, hit[1], 0);
+      if (hit && (this.batching || hit[0].sole) && !hit[0].off) hit[0].push(1, hit[1], 0);
       else out.push(o);
     }
-    for (const b of this.batches) { const m = b.end(1); if (m) out.push(m); }
+    for (const b of this.batches) {
+      if (b.shows(1) && !this.merged(b)) { this.apart(b, 1, out); continue; }
+      const m = b.end(1);
+      if (m) out.push(m);
+    }
     return out;
   }
 
@@ -472,7 +546,11 @@ export class SceneCull {
       }
       for (const o of r.atoms) if (shown(o, this.scene)) out.push(o);
     }
-    for (const b of this.batches) { const m = b.end(pass, this.dry); if (m) out.push(m); }
+    for (const b of this.batches) {
+      if (!this.dry && b.shows(pass) && !this.merged(b)) { this.apart(b, pass, out); continue; }
+      const m = b.end(pass, this.dry);
+      if (m) out.push(m);
+    }
     this.stats.kept[pass] = out.length;
     this.scene.children = out;
   }
