@@ -92,6 +92,9 @@ added ones too, out of where cars drive (carriageways, crosswalks, painted road,
 ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, and
 `src/landscape/tests/treesOffRoad.test.mjs` checks the built data, parking bays included. `pipeline/audit_streets.py`
 lists the trunks still in the way of walks.
+Last, `pipeline/walk_scraps.py` paves what is left bare between two pavings or between a walk and its kerb (specs drawn for
+an older kerb or stopping at their area's edge), like the walk beside it: surfaces `walk_scraps:<n>` under every spec
+surface. Run on its own it counts what is left.
 
 | Where | Axes |
 |---|---|
