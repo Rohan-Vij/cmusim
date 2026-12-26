@@ -348,7 +348,7 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
   }
 
   mat.defines = { ...(mat.defines ?? {}), CM_KIND: CM_KIND_IDS[kind], CM_DETAIL: shadingDetail };
-  if (kind === 'foliage' || kind === 'trunk' || kind === 'emissive' || kind === 'glass') mat.defines.CM_BOUNCE_VERTEX = ''; // (bounceChunk.ts)
+  if (kind === 'emissive') mat.defines.CM_BOUNCE_VERTEX = ''; // (bounceChunk.ts)
   if (kind === 'hard') {
     mat.defines.CM_LAMP_A = lampDefine(LAMP_GLOW_COLOURS[0]);
     mat.defines.CM_LAMP_B = lampDefine(LAMP_GLOW_COLOURS[1]);

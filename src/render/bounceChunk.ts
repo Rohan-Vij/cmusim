@@ -2,13 +2,19 @@ import { layerAt, LAYER_GLSL, LAYERS, LIT_MAX, REACH, TOP } from './bounceGrid';
 import { DEPTH, LIFT } from './bounceLight';
 
 /**
- * CM_BOUNCE: the baked bounced light (docs/BOUNCE_LIGHT.md) in every finalized material, after the IBL scaling. It
+ * CM_BOUNCE: the baked bounced light (docs/BOUNCE_LIGHT.md) in the finalized materials, after the IBL scaling. It
  * replaces the open-country ambient of a pixel by what the grid says is seen there: less sky where walls and roofs cover it,
  * and the light those throw back. The same arithmetic as relight() in bounceLight.ts, which the tests check.
  * Compiled at medium and up; a uniform branch until the grid is in (and with ?bounce=off). Two texture units: uBncVis
  * (RGBA8 3D, slice 0 = the base map) and uBncLit (RGBA8 3D, coarse), in the fragment shader of walls and paving only.
  */
 const f = (v: number) => v.toFixed(4);
+
+/**
+ * Crowns, plants, trunks and glass (CM_KIND 3, 4, 5) keep the open-country light: crowns stand clear of walls and have shade of
+ * their own, and their many vertices cost more than all the rest together; glass is nearly all reflection.
+ */
+const USED = 'CM_DETAIL >= 1 && CM_KIND != 3 && CM_KIND != 4 && CM_KIND != 5';
 
 /** the grid lookup at (world) p, height h over the base map: what the sky leaves and what comes back */
 const FETCH = (v: string, b: string, uv: string, h: string) => `
@@ -34,13 +40,13 @@ const UNIFORMS = `
   uniform vec3 uBncGround, uBncSky, uBncSun;`;
 
 /**
- * CM_BOUNCE_VERTEX (terrain, grass, crowns, trunks, people, glass): triangles no bigger than the grid's cells, which fill the
+ * CM_BOUNCE_VERTEX (terrain, grass, people and other small moving things): triangles no bigger than the grid's cells, which fill the
  * screen or lie on top of each other on it. All is worked out per vertex; the pixel gets one factor and one colour, and
  * needs no texture unit. The other kinds read the grid per pixel (their walls are single quads), with only the
  * base height from the vertices: it is as smooth as the ground along a wall.
  */
 export const CM_BOUNCE_VERT_PARS = /* glsl */ `
-#if CM_DETAIL >= 1
+#if ${USED}
   uniform highp sampler3D uBncVis;
   #ifdef CM_BOUNCE_VERTEX
   uniform highp sampler3D uBncLit;
@@ -51,7 +57,7 @@ export const CM_BOUNCE_VERT_PARS = /* glsl */ `
 #endif
 `;
 export const CM_BOUNCE_VERT = /* glsl */ `
-#if CM_DETAIL >= 1
+#if ${USED}
   #ifdef CM_BOUNCE_VERTEX
   vBnc = vec4( 0.0, 0.0, 0.0, 1.0 );
   if ( uBncK.x > 0.0 ) {
@@ -82,7 +88,7 @@ export const CM_BOUNCE_VERT = /* glsl */ `
 `;
 
 export const CM_BOUNCE_PARS = /* glsl */ `
-#if CM_DETAIL >= 1
+#if ${USED}
   #ifdef CM_BOUNCE_VERTEX
   varying vec4 vBnc;
   #else
@@ -96,7 +102,7 @@ export const CM_BOUNCE_PARS = /* glsl */ `
 `;
 
 export const CM_BOUNCE = /* glsl */ `
-#if CM_DETAIL >= 1 && defined( RE_IndirectDiffuse ) && defined( USE_ENVMAP )
+#if ${USED} && defined( RE_IndirectDiffuse ) && defined( USE_ENVMAP )
 #ifdef CM_BOUNCE_VERTEX
 {
   iblIrradiance = max( ( irradiance + iblIrradiance ) * vBnc.w + vBnc.rgb - irradiance, vec3( 0.0 ) );
