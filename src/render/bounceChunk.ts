@@ -22,8 +22,9 @@ const SAMPLERS = `
   uniform highp sampler3D uBncLit;`;
 
 /**
- * CM_BOUNCE_VERTEX (grass, crowns, trunks, people): small triangles, many of them on top of each other on screen, so the
- * grid is read per vertex and only the arithmetic is left to the pixel. They stand free of walls: no step along the normal.
+ * CM_BOUNCE_VERTEX (terrain, grass, crowns, trunks, people): triangles no bigger than the grid's cells that fill the screen or
+ * lie on top of each other on it, so the grid is read per vertex and only the arithmetic is left to the pixel. The terrain's
+ * pixels keep their two texture units free that way. All stand clear of walls: no step along the normal.
  */
 export const CM_BOUNCE_VERT_PARS = /* glsl */ `
 #if CM_DETAIL >= 1 && defined( CM_BOUNCE_VERTEX )
@@ -40,7 +41,7 @@ export const CM_BOUNCE_VERT = /* glsl */ `
   if ( uBncK.x > 0.0 ) {
     vec2 bUv = ( vCmW.xz - uBncBox.xy ) * uBncBox.zw;
   #if CM_KIND == 0
-    float bH = 1.0; // a blade on the ground
+    float bH = 1.0; // on the ground
   #else
     float bH = vCmW.y - ( ${BASE('bUv')} );
   #endif
