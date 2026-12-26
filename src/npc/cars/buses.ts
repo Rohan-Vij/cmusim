@@ -184,7 +184,17 @@ export class BusService {
         if (last - at < 1 && c.v < 1) s.waited += sim.beat;
         if (last > at - 2) return Math.max(0, last - at);
       }
-      // no way on from this lane: keep the room to move over
+      // no way on from this lane: keep the room to move over, for every lane there is to cross
+      const n = t.edgeOut ? 0 : plan.over(t, s.leg);
+      if (n) {
+        // past that point (it could not stop in time, or nobody let it in): over in shorter steps, at a crawl
+        const to = n > 0 ? t.right : t.left;
+        if (!o.to && !o.stop && to && at > 5 && !c.on[1]?.isLane) {
+          if (sim.moveOver(c, to, Math.max(9, Math.min(SHORT - 4, (t.len - at - 2) / Math.abs(n))), 0, 2.5)) return Infinity;
+          to.asked = c; to.askedTill = sim.time + 1;
+        }
+        return Math.max(0, t.len - at - Math.abs(n) * SHORT - 7);
+      }
       if (!t.edgeOut && !plan.turn(t, s.leg)) return Math.max(0, t.len - at - SHORT - 7);
     }
     // a stop just behind the next junction

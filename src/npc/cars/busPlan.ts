@@ -127,6 +127,18 @@ export class BusPlan {
     return best;
   }
 
+  /** how many lanes over (+ right, - left) the nearest one is that the way goes on from; 0: this one, or none */
+  over(lane: Track, leg: number): number {
+    if (this.turn(lane, leg)) return 0;
+    let l = lane.left, r = lane.right;
+    for (let n = 1; n < 5 && (l || r); n++) {
+      if (l && usable(l) && this.turn(l, leg)) return -n;
+      if (r && usable(r) && this.turn(r, leg)) return n;
+      l = l?.left ?? null; r = r?.right ?? null;
+    }
+    return 0;
+  }
+
   private turnCost(t: Track, leg: number) {
     if (!drives(t)) return Infinity;
     const k = this.legAfter(t, leg), c = k < 0 ? undefined : this.cost.get(t.to!);
