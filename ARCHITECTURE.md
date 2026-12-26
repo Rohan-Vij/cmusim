@@ -785,9 +785,11 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
 NPCs (docs/NPC.md)
 - `src/npc/types.ts`: the contracts between the NPC parts (navigation data, signals, people state, the part interface).
 - `src/npc/people/render.ts`: `PeopleRenderer`, draws a `PeopleState`: at most four draws (levels of detail)
-  plus one near-cascade shadow draw for the whole crowd, and one small pose pass per frame (run in `update`, before the scene).
+  plus one for whoever is changing between two (the only shader with a `discard`: in the others it cost half the GPU time), one
+  near-cascade shadow draw for the whole crowd, and one small pose pass per frame (run in `update`, before the scene).
   Draws have no vertex attributes: each index is `vertex | person row << 16`, so one draw mixes any clothes and props. The CPU
   writes roots each frame, clip tracks only when something changes, a person's triangles only when their level or props change.
+  `group.userData.maskProxy` holds a capsule round everybody on the move.
   `src/npc/people/shaders.ts`: its GLSL (pose, vertex, paint). `src/npc/people/look.ts`: seed + weather + activity → body, face,
   clothes, props and manner (pure). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
   `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin`: parts by `blender/npc_people/build_people.py`, clips
