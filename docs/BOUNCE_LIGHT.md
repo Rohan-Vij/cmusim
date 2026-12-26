@@ -14,7 +14,7 @@ The sun follows the clock and the weather is live, so a plain lightmap can't be 
 | Full 3D probe grid, 3 m, absolute heights (33 layers, est.) | 8+ MB | 25+ MB | 2 | 20+ min | good, most probes in the air or underground | low |
 | One 2D layer near the ground (est.) | 0.5 MB | 1.5 MB | 2 | 1–2 min | good on the ground, wrong up the walls and on decks | high at walls and roofs |
 | Values per vertex of the hero meshes (est.) | 5+ MB, all models exported again | 10+ MB | 0 | 10+ min | needs dense vertices; nothing for the ground, procedural buildings, people | none |
-| **Six layers that follow the ground (chosen)** | **1.89 MB** | **6.4 MB** | **2 on walls and paving, 0 elsewhere** | **4 min 40 s** | good; layers are close together near the ground | low (below) |
+| **Six layers that follow the ground (chosen)** | **1.89 MB** | **6.4 MB** | **2 on walls and paving (1 far away and on medium), 0 elsewhere** | **4 min 40 s** | good; layers are close together near the ground | low (below) |
 
 The chosen grid is the 3D grid with its probes only where people look: 0.6, 2.1, 4.7, 9.2, 17 and 31 m above a smoothed
 ground height. It fades out between 30 and 45 m, above which today's light stays.
@@ -47,9 +47,10 @@ Where that happens depends on the surface, for speed (measured per kind on the i
 - **Terrain and grass**: per vertex (the terrain has one every 1 to 4 m). Two reads, and no texture unit of the fragment shader.
   Fades out from 150 to 230 m (medium: 110 to 170 m); tufts that don't stand read nothing.
 - **People, vehicles, small lit things**: per vertex, three reads.
-- **Walls, roofs, paving, furniture**: per pixel, two reads, the height over the ground comes from the vertices.
-  Walls and people fade back to the open light from 80 to 120 m (medium: 45 to 70 m) and read nothing beyond. A wall that sees
-  within 2 % of its open share of the sky also keeps the open light and skips the second read; the grid is in full from 12 % on.
+- **Walls, roofs, paving, furniture**: per pixel, two reads (sky seen; light returned), the height over the ground comes from the vertices.
+  Walls and people fade back to the open light from 80 to 120 m (medium: 45 to 70 m) and read nothing beyond. The
+  second read costs most (0.2 of the 0.6 ms at the Mall), so from 30 to 45 m it gives way to the campus mean of the returned light, worked
+  out during the sun's blend. Medium has only that mean.
 - **Crowns, plants, trunks, glass**: not at all. Crowns stand clear of walls and have shade of their own, and their vertices cost more
   than everything else together. Glass is nearly all reflection.
 

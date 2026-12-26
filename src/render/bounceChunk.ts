@@ -6,7 +6,8 @@ import { DEPTH, LIFT } from './bounceLight';
  * replaces the open-country ambient of a pixel by what the grid says is seen there: less sky where walls and roofs cover it,
  * and the light those throw back. The same arithmetic as relight() in bounceLight.ts, which the tests check.
  * Compiled at medium and up; a uniform branch until the grid is in (and with ?bounce=off). Two texture units: uBncVis
- * (RGBA8 3D, slice 0 = the base map) and uBncLit (RGBA8 3D, coarse), in the fragment shader of walls and paving only.
+ * (RGBA8 3D, slice 0 = the base map) and uBncLit (RGBA8 3D, coarse), in the fragment shader of walls and paving only
+ * (medium: uBncVis alone).
  */
 const f = (v: number) => v.toFixed(4);
 
@@ -28,8 +29,11 @@ const FAR = { medium: [45, 70], high: [80, 120] };
 /** the ground likewise, much farther out: its shade between buildings shows from the air */
 const FAR_GROUND = { medium: [110, 170], high: [150, 230] };
 const near = (r: typeof FAR) => `( 1.0 - smoothstep( CM_DETAIL == 1 ? ${f(r.medium[0])} : ${f(r.high[0])}, CM_DETAIL == 1 ? ${f(r.medium[1])} : ${f(r.high[1])}, distance( vCmW, cameraPosition ) ) )`;
-/** a wall that sees nearly all it could of the sky (this share short of it, from .. to) keeps the open light and skips the second read */
-const SHUT = [0.02, 0.12];
+/**
+ * The second read, of what comes back, is most of the cost per pixel. Between these distances (m) walls and paving go over to the campus
+ * mean (uBncMean), and medium has nothing but that: a wall's own shade stays, only the light in it is no longer its neighbours'.
+ */
+const FINE = [30, 45];
 /** the layer (a fraction) a lookup from the ground falls on */
 const GROUND = layerAt(REACH);
 /** the arithmetic of relight(): needs bN (world normal) and bV, then bB; gives bOpen, bR, then bAdd */
@@ -43,6 +47,7 @@ const ADD = `
     vec3 bAdd = ( 1.0 - bVis ) * ${f(3 * LIT_MAX)} * bTint * ( bB.x * uBncSky + bB.y * uBncSun );`;
 const UNIFORMS = `
   uniform vec4 uBncBox;   // west / north edge (x, z), 1 / width, 1 / depth
+  uniform vec4 uBncMean;  // the mean of uBncLit near walls
   uniform vec4 uBncK;     // strength (0 = off), how much paler the colours are, base map: lowest height, range
   uniform vec3 uBncGround, uBncSky, uBncSun;`;
 
@@ -108,7 +113,9 @@ export const CM_BOUNCE_PARS = /* glsl */ `
   varying vec4 vBnc;
   #else
   uniform highp sampler3D uBncVis;
+  #if CM_DETAIL >= 2
   uniform highp sampler3D uBncLit;
+  #endif
   #if CM_KIND != 0 && ! defined( CM_MASONRY )
   varying float vBncBase;
   #endif${UNIFORMS}
@@ -145,18 +152,17 @@ if ( bNear > 0.0 ) {
     ${LAYER('bH')}
     vec4 bV = ${VIS('bUv')};
     ${TERMS}
-    #if CM_KIND == 1
-    bOn *= smoothstep( ${f(SHUT[0])}, ${f(SHUT[1])}, 1.0 - bVis / max( bOpen, 0.02 ) );
+    vec4 bB = uBncMean;
+    #if CM_DETAIL >= 2
+    float bFine = 1.0 - smoothstep( ${f(FINE[0])}, ${f(FINE[1])}, distance( vCmW, cameraPosition ) );
+    if ( bFine > 0.0 ) bB = mix( bB, ${LIT('bUv')}, bFine );
     #endif
-    if ( bOn > 0.0 ) {
-    vec4 bB = ${LIT('bUv')};
     ${ADD}
     vec3 bWas = irradiance + iblIrradiance, bNow = max( bWas - ( 1.0 - bOpen ) * uBncGround, vec3( 0.0 ) ) * bR + bAdd;
     iblIrradiance = max( iblIrradiance + bOn * ( bNow - bWas ), vec3( 0.0 ) );
   #if defined( RE_IndirectSpecular )
     radiance *= mix( 1.0, min( bR, 1.0 ), bOn * material.roughness );
   #endif
-    }
   }
 }
 #endif

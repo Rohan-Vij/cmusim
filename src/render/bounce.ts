@@ -32,6 +32,7 @@ export class BounceLighting {
   private slice = 0;
   private at = 0;   // probes worked out
   private sent = 0; // rows sent
+  private readonly mean = [0, 0, 0, 0, 0]; // sums over the probes worked out: the four values, the weight
   private busy = false;
   private readonly sun = new THREE.Vector3(0, 0, 0);
   private mix = new Float32Array(1);
@@ -86,14 +87,22 @@ export class BounceLighting {
       const slice = Math.floor(this.sent / h.lz), y = this.sent % h.lz, y1 = Math.min(y + ROWS, h.lz), need = slice * n + y1 * h.lx;
       if (this.at < need) {
         const end = film ? all : Math.min(this.at + CHUNK, need);
-        composeLit(this.g!.data as never, this.mix, (this.litSrc!.image as { data: Uint8Array }).data, this.at, end);
+        const px = (this.litSrc!.image as { data: Uint8Array }).data, m = this.mean;
+        composeLit(this.g!.data as never, this.mix, px, this.at, end);
+        // every 8th probe is plenty for the mean; the more it gets back, the nearer it stands to walls
+        for (let o = this.at * 4; o < end * 4; o += 32) { const w = px[o]; m[0] += w * w; m[1] += w * px[o + 1]; m[2] += w * px[o + 2]; m[3] += w * px[o + 3]; m[4] += w; }
         this.at = end;
       } else {
         this.put(this.litSrc!, this.lit!, slice, y, y1);
         this.sent += y1 - y;
       }
     } while (film && this.sent < h.lz * h.layers);
-    if (this.sent === h.lz * h.layers) { this.busy = false; this.blends++; }
+    if (this.sent === h.lz * h.layers) {
+      const m = this.mean, k = 1 / (255 * Math.max(m[4], 1));
+      renderUniforms.uBncMean.value.set(m[0] * k, m[1] * k, m[2] * k, m[3] * k);
+      this.busy = false;
+      this.blends++;
+    }
   }
 
   /** Per frame, after the pipeline has placed its key light: `dir` toward it, its colour and intensity. */
@@ -105,6 +114,7 @@ export class BounceLighting {
       this.sun.copy(dir);
       sunMix(this.g.data.h, dir.x, dir.y, dir.z, this.mix);
       this.at = this.sent = 0;
+      this.mean.fill(0);
       this.busy = true;
     }
     const film = getShadingDetail() >= 3; // cinema: frames may be slow, but none may show a half-done step

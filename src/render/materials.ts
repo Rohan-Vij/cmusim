@@ -62,6 +62,7 @@ export const renderUniforms = {
   uBncLit: { value: null as THREE.Data3DTexture | null },
   uBncBox: { value: new THREE.Vector4() },
   uBncK: { value: new THREE.Vector4() },
+  uBncMean: { value: new THREE.Vector4() },
   uBncGround: { value: new THREE.Vector3() },
   uBncSky: { value: new THREE.Vector3() },
   uBncSun: { value: new THREE.Vector3() },
