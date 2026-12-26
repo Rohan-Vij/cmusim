@@ -39,6 +39,9 @@ def main():
     d = json.loads(SRC.read_text("utf8"))
     refs = {s for p in d["paths"].values() for s in p["stops"]}
     pos = positions(refs)
+    for r, at in d.get("at", {}).items():
+        if r in pos:
+            pos[r] = {**pos[r], "at": at}
     if refs - pos.keys():
         raise SystemExit(f"no OSM stop for {sorted(refs - pos.keys())}")
     # the lines round the corners are found by scripts/bus-corners.mjs on the built network: kept
