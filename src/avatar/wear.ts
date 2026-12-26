@@ -453,6 +453,7 @@ export class WearBody {
     const { geometry, ranges } = wearGeometry(this.lib, c);
     this.geometry = geometry;
     this.ranges = ranges;
+    geometry.setDrawRange(...ranges.near); // (until the first update)
     return true;
   }
 
