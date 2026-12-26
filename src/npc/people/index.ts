@@ -93,7 +93,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   };
   const m = mask, graph = new WalkGraph(ctx.nav, m ? (x, y) => m.blocked(x, y) : null);
   await idle();
-  await sliced(graph.prepare(ctx.ground));
+  await sliced(graph.prepare());
   await idle();
   const art = await renderers['./render.ts']?.();
   const floors = new Floors(ctx, src?.buildings ?? []);

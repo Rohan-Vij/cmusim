@@ -19,6 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+import shapely
 from shapely.geometry import LineString, Polygon
 
 import npc_audit
@@ -87,6 +88,17 @@ def main():
             P, _ = npc_lanes.resample(np.round(e["P"], 2), 0.25)      # as it is written
             if W.look(W.solid, P[:, 0], P[:, 1]).any():
                 print(f"  dropped a path through a wall at {P[len(P) // 2].round()}")
+                del W.g.edges[k]
+    # over a retaining wall or down a cliff in the ground, with no steps, ramp or bridge there
+    built = shapely.unary_union([Polygon([*s["bottom"], *reversed(s["top"])]).buffer(0.5) for k in ("steps", "ramps") for s in data["landscape"][k]])
+    shapely.prepare(built)
+    for k, e in list(W.g.edges.items()):
+        if e["kind"] not in ("crosswalk", "steps") and e.get("z") is None:
+            P, _ = npc_lanes.resample(e["P"], 0.5)
+            fall = np.abs(np.diff(terrain.at(P[:, 0], P[:, 1])))
+            q = int(fall.argmax())
+            if fall[q] > 1.25 and not shapely.contains_xy(built, *P[q]):
+                print(f"  dropped a path down a cliff at {P[q].round()}: {fall[q]:.1f} m in 0.5 m")
                 del W.g.edges[k]
     m, ids = W.g.finish()
     spots = [{**s, "node": m[s["node"]]} for s in spots if s["node"] in m]

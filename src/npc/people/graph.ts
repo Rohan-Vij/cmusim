@@ -46,7 +46,6 @@ export class WalkGraph {
   private cor: Int8Array[] = [];
   /** 1: something solid stands across the whole width somewhere (found by the sweep): walked only when there is no other way */
   readonly bad: Uint8Array;
-  cliffs = 0;
   /** 1: open ground beside it (no road, no bridge): people may step off it to pass each other */
   readonly soft: Uint8Array;
   private nav: NavData;
@@ -152,7 +151,7 @@ export class WalkGraph {
   }
 
   /** measures every corridor now (some 50 ms in all), in slices */
-  *prepare(ground?: (x: number, y: number) => number): Generator<void> {
+  *prepare(): Generator<void> {
     // cells of 4 m that a lane or turn comes near: beside those nobody steps off the walk
     const road = new Set<number>(), cell = (x: number, y: number) => (Math.floor(x / 4) + 2048) * 4096 + Math.floor(y / 4) + 2048;
     let c = 0;
@@ -169,13 +168,6 @@ export class WalkGraph {
       for (let s = 0; s <= this.len[e] + 3 && free; s += 4) { this.at(e * 2, s); if (road.has(cell(this.x, this.y))) free = 0; }
       this.soft[e] = free;
       if (e % 200 === 199) yield;
-    }
-    // a walk over the edge of a wall or down a cliff: only when there is no other way
-    if (ground) for (let e = 0; e < this.nEdges; e++) {
-      if (this.kind[e] === KIND.steps || !Number.isNaN(this.pz[this.p0[e]])) continue;
-      let last = NaN;
-      for (let s = 0; s <= this.len[e]; s += 1) { this.at(e * 2, s); const z = ground(this.x, this.y); if (Math.abs(z - last) > 1.5) { this.bad[e] = 1; this.cliffs++; break; } last = z; }
-      if (e % 60 === 59) yield;
     }
     for (let e = 0; e < this.nEdges; e++) { if (!this.cor[e]) this.sweep(e); if (e % 8 === 7) yield; }
   }
