@@ -98,6 +98,8 @@ export class Car {
   spawned = 0;
   /** passes courtesy: a crosswalk it already waited at */
   courtesy = -1; courtesyT = 0;
+  /** seconds it has stood for people */
+  forPeople = 0;
 
   get front(): Track { return this.on[0]; }
   /** the front bumper's arc length on its track */
@@ -221,7 +223,7 @@ export class Traffic {
     c.leader = null; c.leaderGap = c.wall = Infinity;
     c.arrived = -1; c.waited = c.still = c.blocker = c.honk = c.honked = 0; c.noRoom = false;
     c.brake = c.hazard = false; c.signal = 0;
-    c.stopAt = -1; c.stopLane = null; c.dwell = c.doors = 0; c.phase = Math.floor(this.rand() * 97); c.gone = false; c.spawned = this.time; c.courtesy = -1; c.courtesyT = 0;
+    c.stopAt = -1; c.stopLane = null; c.dwell = c.doors = 0; c.phase = Math.floor(this.rand() * 97); c.gone = false; c.spawned = this.time; c.courtesy = -1; c.courtesyT = 0; c.forPeople = 0;
     // its place in the lane's order
     let i = 0;
     while (i < lane.cars.length && lane.cars[i].sOn(lane) > s) i++;
@@ -569,7 +571,7 @@ export class Traffic {
     const n = this.o.bodies(x0 + p[2] * look * 0.5, y0 + p[3] * look * 0.5, look * 0.5 + 5, this.out, t.z ? t.height(c.s, 0) : NaN);
     let best = Infinity;
     if (n) {
-      const half = c.type.width / 2 + 0.35;
+      const half = c.type.width / 2 + 0.3; // beside it there is room to walk past
       for (let d = 0.2; d < look && d < best; d += 1.1) {
         this.ahead(c, d);
         const eta = Math.min(2.2, d / Math.max(c.v, 1.5));
@@ -578,7 +580,7 @@ export class Traffic {
           for (let k = 0; k < 2; k++) {
             const bx = b.x + b.vx * eta * k - p[0], by = b.y + b.vy * eta * k - p[1];
             const across = Math.abs(bx * p[3] - by * p[2]), along = bx * p[2] + by * p[3];
-            if (across < half + b.radius && Math.abs(along) < 0.7 + b.radius) { best = d; break; }
+            if (across < (b.yields ? half - 0.15 : k ? half + 0.25 : half) && Math.abs(along) < 0.7 + b.radius) { best = d; break; }
           }
         }
       }
@@ -598,7 +600,9 @@ export class Traffic {
           const mine = (p[0] - w.ax) * ux + (p[1] - w.ay) * uy, reach = c.type.width / 2 + 0.7;
           let taken = d > best - 1.6; // stopped behind something past it already
           for (let i = 0; i < n && !taken; i++) {
-            const b = this.out[i], dx = b.x - w.ax, dy = b.y - w.ay, a = dx * ux + dy * uy;
+            const b = this.out[i];
+            if (b.yields) continue;
+            const dx = b.x - w.ax, dy = b.y - w.ay, a = dx * ux + dy * uy;
             if (a < -0.2 || a > L + 0.2 || Math.abs(dx * uy - dy * ux) > 2) continue;
             const off = a - mine, v = b.vx * ux + b.vy * uy;
             taken = Math.abs(off) < reach + b.radius || (off * v < 0 && Math.abs(off) - reach < Math.abs(v) * 3.5);
@@ -625,7 +629,7 @@ export class Traffic {
         let waiting = false;
         for (let i = 0; i < n && !waiting; i++) {
           const b = this.out[i];
-          if (b.vx * b.vx + b.vy * b.vy > 0.3) continue;
+          if (b.yields || b.vx * b.vx + b.vy * b.vy > 0.3) continue;
           waiting = (b.x - w.ax) ** 2 + (b.y - w.ay) ** 2 < 2 || (b.x - w.bx) ** 2 + (b.y - w.by) ** 2 < 2;
         }
         if (!waiting) continue;
@@ -813,6 +817,7 @@ export class Traffic {
     // people
     const ped = this.people(c);
     if (ped < wall) { wall = Math.max(0, ped); if (ped < 12) c.blocker = 3; }
+    if (c.v < 0.3) { if (c.blocker === 3) c.forPeople += THINK; } else if (c.v > 1.2) c.forPeople = 0;
     c.wall = wall;
 
     // indicators: the coming turn, the kerb, a lane change

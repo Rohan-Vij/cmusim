@@ -1,4 +1,4 @@
-import { ACTIVITIES, type Activity, type Body, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
+import { ACTIVITIES, type Activity, type Body, type BodyBox, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
 import { airTemp, classWave, defaultEnv, dogs, joggers, lateness, outdoors, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
 import { hash01, hypot, KIND, SPOT, WalkGraph } from './graph';
 import type { Floors } from './floor';
@@ -80,6 +80,19 @@ const INSTEAD: Record<number, number> = {
 };
 const SEATED = (a: number) => a === ACT.sit || a === ACT.sitLaptop || a === ACT.eat;
 
+/** how far along (da, dc) from (a, c) a box of half sizes EA, EC begins; 99 when it is missed */
+function enter(a: number, c: number, da: number, dc: number, EA: number, EC: number): number {
+  if (Math.abs(a) < EA && Math.abs(c) < EC) return (EA - Math.abs(a) < EC - Math.abs(c) ? a * da : c * dc) < -0.02 ? 0 : 99; // against its side: walking into it or away
+  let t0 = 0, t1 = 99;
+  for (let k = 0; k < 2; k++) {
+    const p = k ? c : a, d = k ? dc : da, E = k ? EC : EA;
+    if (Math.abs(d) < 1e-6) { if (Math.abs(p) >= E) return 99; continue; }
+    const u = (-E - p) / d, w = (E - p) / d;
+    t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w));
+  }
+  return t1 > t0 ? t0 : 99;
+}
+
 type Column = Float32Array | Int32Array | Uint32Array | Uint8Array | Int16Array;
 
 export class PeopleSim {
@@ -124,6 +137,8 @@ export class PeopleSim {
   private doT: Float32Array; private evT: Float32Array; private wait: Float32Array; readonly stuck: Float32Array; private ghost: Float32Array;
   /** seconds somebody has stood in the way */
   private touch: Float32Array;
+  /** vehicles: none near before carT, none to touch before hitT; waiting for one (s); letting them go until; getting off a bus until */
+  private carT: Float32Array; private hitT: Float32Array; private carWait: Float32Array; private yieldT: Float32Array; private passT: Float32Array;
   /** until then nobody can come near (`limit`) */
   private freeT: Float32Array;
   /** height of the model floor underfoot over the ground */
@@ -167,6 +182,7 @@ export class PeopleSim {
   /** the neighbours seen by `avoid`: metres ahead, to the right, their speed along our heading */
   private readonly around = new Float32Array(60);
   private readonly hood = new Int32Array(32); private readonly hoodX = new Float32Array(32); private readonly hoodY = new Float32Array(32); private nNear = 0; private mvx = 0; private mvy = 0;
+  private readonly vbox: BodyBox[] = new Array(12); private readonly vv = new Float32Array(12); private round = 0; private roundT = 0; private dirX = 0; private dirY = 1;
   private shift = 0; private cap_ = 99; private sqx = 0; private sqy = 0;
   // ---- seat pose result
   private qx = 0; private qy = 0; private qh = 0; private qa = 0; private qz = 0;
@@ -193,7 +209,7 @@ export class PeopleSim {
     this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
     this.ax = f(); this.ay = f(); this.phase = f();
-    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.touch = f(); this.freeT = f(); this.lift = f(); this.gateT = f();
+    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.touch = f(); this.freeT = f(); this.carT = f(); this.hitT = f(); this.carWait = f(); this.yieldT = f(); this.passT = f(); this.lift = f(); this.gateT = f();
     this.lead = i(); this.slot = b(); this.gsize = b(); this.friend = i();
     this.ccx = this.col(new Int16Array(C), 1); this.ccy = this.col(new Int16Array(C), 1);
     this.next = new Int16Array(C);
@@ -530,7 +546,12 @@ export class PeopleSim {
         if (!this.blocked(ax + c * SHOULDER, ay - q * SHOULDER) && !this.blocked(px[i] + c * SHOULDER, py[i] - q * SHOULDER)) offR = SHOULDER;
         if (!this.blocked(ax - c * SHOULDER, ay + q * SHOULDER) && !this.blocked(px[i] - c * SHOULDER, py[i] + q * SHOULDER)) offL = SHOULDER;
       }
+      g.at(code, s[i]);
+      this.dirX = g.tx; this.dirY = g.ty;
+      // somebody stands where the crosswalk ends: off it to the side
+      if (kind === KIND.crosswalk && this.touch[i] > 0.7) { offR = offL = 1.6; lo -= 1.6; hi += 1.6; }
       this.avoid(i, dt, Math.min(v, cap), hi - lat + offR, lat - lo + offL);
+      if (this.round > 0) hi = Math.max(hi, lat + this.round); else if (this.round < 0) lo = Math.min(lo, lat + this.round);
       if (this.shift > hi - lat && offR) hi = Math.min(hi + offR, lat + this.shift); else if (-this.shift > lat - lo && offL) lo = Math.max(lo - offL, lat + this.shift);
       if (this.cap_ < cap) cap = this.cap_;
       if (this.shift !== 0) { goalLat = lat + this.shift; this.hold[i] = 0.5; } else if ((this.hold[i] -= dt) > 0) goalLat = latT[i];
@@ -547,7 +568,10 @@ export class PeopleSim {
       this.wait[i] += dt;
       spd[i] = Math.max(0, spd[i] - 3 * dt);
       if (!end) { g.at(route[b + rPos[i] + 1], 0); const err = wrap(Math.atan2(g.tx, g.ty) - this.h[i]); if (Math.abs(err) > 0.2) this.rotate(i, err, dt, 1.8); else this.turn[i] = 0; }
-    } else this.steer(i, tx, ty, Math.min(v, cap), dt);
+    } else {
+      if (this.round !== 0 && this.roundT < 0.6) { tx = px[i] + this.dirY * this.round + this.dirX * 0.15; ty = py[i] - this.dirX * this.round + this.dirY * 0.15; } // along its side first
+      this.steer(i, tx, ty, Math.min(v, cap), dt);
+    }
     if (hi - lo > 0.45 && !tight) this.wall(i, every, tx, ty); // else: a gap the data knows better
     this.press(i, dt);
     // clip
@@ -595,7 +619,7 @@ export class PeopleSim {
   /** may this walker step onto the crosswalk `code` now? */
   private gate(i: number, code: number): boolean {
     const edge = code >> 1, light = this.lit[edge] === 1;
-    if (light && !this.o.signals.walk(edge, this.clock)) return false;
+    if (light && !this.o.signals.walk(edge, this.clock)) { this.yieldT[i] = this.now + 1.2; return false; } // nobody need stop for us
     if (!this.o.carsNear) return true;
     // no car on the crossing, and none that would reach our point of its lane about when we do
     const g = this.graph, L = g.len[edge];
@@ -605,6 +629,8 @@ export class PeopleSim {
     for (let k = 0; k < n; k++) {
       const c = this.carBuf[k], dx = c.x - x0, dy = c.y - y0, along = dx * tx + dy * ty, off = dx * ty - dy * tx, v = c.vx * ty - c.vy * tx; // off, v: along the road
       const reach = c.radius + 1.6;
+      // it has waited long enough: the next ones let it go
+      if (c.box && c.box.waited > 8 && this.wait[i] < 9 && Math.abs(off) < 12 && along > -2 && along < L + 2) { this.yieldT[i] = this.now + 1.2; return false; }
       if (Math.abs(v) < 0.7) { if (Math.abs(off) < c.radius + 0.3 && along > -1 && along < L + 1 && this.wait[i] < 14) return false; continue; }
       const eta = -off / v, pad = reach / Math.abs(v);
       if (eta < -pad) continue; // has passed
@@ -656,7 +682,7 @@ export class PeopleSim {
   /** a step along the heading; somebody in the way: along them, a little to the side, else not at all */
   private walkOn(i: number, dx: number, dy: number, v: number, dt: number) {
     const X = this.px[i], Y = this.py[i];
-    if (this.limit(i, dx, dy)) { this.px[i] = X + dx; this.py[i] = Y + dy; if (this.touch[i] > 0) this.touch[i] = Math.max(0, this.touch[i] - dt); return; }
+    if (this.step(i, dx, dy)) { this.px[i] = X + dx; this.py[i] = Y + dy; if (this.touch[i] > 0) this.touch[i] = Math.max(0, this.touch[i] - dt); return; }
     // the one in front: go round on the side where they are not, on the right when they are dead ahead
     let side = 1, best = 9;
     const hx = dx / v, hy = dy / v;
@@ -666,9 +692,9 @@ export class PeopleSim {
     }
     const q = side * Math.min(0.55 * dt, v);
     let mx = this.mvx, my = this.mvy;
-    this.limit(i, mx + hy * q, my - hx * q);
+    this.step(i, mx + hy * q, my - hx * q);
     if (hypot(this.mvx, this.mvy) > 1e-5 && (!this.blocked(X + this.mvx, Y + this.mvy) || this.blocked(X, Y))) { mx = this.mvx; my = this.mvy; }
-    else { this.limit(i, mx, my); mx = this.mvx; my = this.mvy; if (this.blocked(X + mx, Y + my) && !this.blocked(X, Y)) mx = my = 0; }
+    else { this.step(i, mx, my); mx = this.mvx; my = this.mvy; if (this.blocked(X + mx, Y + my) && !this.blocked(X, Y)) mx = my = 0; }
     this.px[i] = X + mx; this.py[i] = Y + my;
     const gone = Math.max(0, mx * hx + my * hy) / dt;
     if (gone < 0.5 * this.spd[i]) this.touch[i] += dt;
@@ -686,6 +712,110 @@ export class PeopleSim {
     this.freeGoal(i);
     this.route[b] = code ^ 1; this.rPos[i] = 0; this.rLen[i] = 1; this.s[i] = g.len[code >> 1] - this.s[i]; this.dest[i] = g.end(code ^ 1);
     this.latT[i] = -this.latT[i]; this.flags[i] = (this.flags[i] & ~(GATE | CUT)) | NEEDS; this.measure(i); this.count.turned++;
+  }
+
+  // ------------------------------------------------------------------------------------------------ vehicles
+
+  /** the boxes of the vehicles within about 12 m -> vbox, vv (their speed); 0 at once while none can be near */
+  private boxesNear(i: number): number {
+    if (!this.o.carsNear || this.now < this.carT[i]) return 0;
+    const X = this.px[i], Y = this.py[i], n = this.o.carsNear(X, Y, 24, this.carBuf), V = this.vbox;
+    let m = 0, near = 22;
+    for (let k = 0; k < n; k++) {
+      const c = this.carBuf[k], b = c.box;
+      if (!b || (m && V[m - 1] === b) || (c.z !== undefined && Math.abs(c.z - this.gy[i]) > 2.5)) continue;
+      const dx = X - b.x, dy = Y - b.y, d = hypot(Math.max(0, Math.abs(dx * b.hx + dy * b.hy) - b.hl), Math.max(0, Math.abs(dx * b.hy - dy * b.hx) - b.hw));
+      if (d < near) near = d;
+      if (d > 12 || m >= V.length) continue;
+      V[m] = b; this.vv[m++] = c.vx * b.hx + c.vy * b.hy;
+    }
+    // who comes at 15 m/s is not here before then: nothing to decide until carT, nothing to run into until hitT
+    this.carT[i] = near > 14 ? this.now + (near - 12) / 18 : 0;
+    this.hitT[i] = near > 2 ? this.now + (near - 1.5) / 18 : 0;
+    return near > 12 ? 0 : m;
+  }
+
+  /**
+   * Right of way, one rule for both sides (the other half is `people` in src/npc/cars/sim.ts). A vehicle is its box, never a
+   * row of circles. Standing in our way: round the end that is nearer (`round`), or wait for it to go on when neither end is
+   * free. Driving: let it pass, unless it is stopping for us or standing still would not help. Who has waited 3 s for a
+   * vehicle that stands says so (`yields`): then it goes. Returns the speed allowed.
+   */
+  private vehicles(i: number, v: number, road: boolean, dt: number): number {
+    this.round = 0;
+    const n = this.passT[i] > this.now || this.flags[i] & BOARD ? 0 : this.boxesNear(i);
+    let cap = 99, body = false;
+    const X = this.px[i], Y = this.py[i], hx = this.dirX, hy = this.dirY, vi = Math.max(0.9, Math.min(v, 1.6)), V = this.vbox;
+    for (let k = 0; k < n; k++) {
+      const b = V[k], cv = this.vv[k], dx = X - b.x, dy = Y - b.y, a = dx * b.hx + dy * b.hy, c = dx * b.hy - dy * b.hx, da = hx * b.hx + hy * b.hy, dc = hx * b.hy - hy * b.hx;
+      const EA = b.hl + 0.4, EC = b.hw + 0.4;
+      if (Math.abs(cv) < 0.5) {
+        const t = enter(a, c, da, dc, EA, EC);
+        if (t > (road ? 4 : 2.5)) continue;
+        // how far to the right of our line its corners lie
+        const ra = hy * b.hx - hx * b.hy, rc = hy * b.hy + hx * b.hx, off = -(a * ra + c * rc), w = Math.abs(EA * ra) + Math.abs(EC * rc), R1 = off + w + 0.05, L1 = off - w - 0.05;
+        const okR = R1 < 3.4 && this.gap(n, k, X + hx * t + hy * R1, Y + hy * t - hx * R1), okL = -L1 < 3.4 && this.gap(n, k, X + hx * t + hy * L1, Y + hy * t - hx * L1);
+        if (okR || okL) {
+          if (this.round === 0) { this.round = okR && (!okL || R1 <= -L1) ? R1 : L1; this.roundT = t; }
+          if (t < 0.5) cap = Math.min(cap, 0.9);
+        } else { cap = Math.min(cap, t < 0.4 ? 0 : Math.sqrt(1.6 * (t - 0.35))); if (t < 0.8) body = true; }
+        continue;
+      }
+      // driving: where both are over the next seconds
+      let hit = 9, still = false;
+      for (let t = 0.2; t < 2.7; t += 0.3) {
+        const q = a - cv * t;
+        if (hit === 9 && Math.abs(q + da * vi * t) < EA + 0.5 && Math.abs(c + dc * vi * t) < EC + 0.1) hit = t;
+        if (Math.abs(q) < EA && Math.abs(c) < EC) still = true;
+      }
+      if (hit === 9 || still) continue;
+      if (road && b.waited > 0 && cv < 1.2 && a > 0) continue; // it lets us go
+      cap = Math.min(cap, hit < 1.6 ? 0 : 0.5);
+    }
+    if (cap < 0.3) {
+      this.carWait[i] += dt;
+      if (body || this.carWait[i] > 3) this.yieldT[i] = this.now + 1.2;
+    } else this.carWait[i] = Math.max(0, this.carWait[i] - 2 * dt);
+    return cap;
+  }
+
+  /** nobody else's box over that point */
+  private gap(n: number, but: number, x: number, y: number): boolean {
+    for (let k = 0; k < n; k++) {
+      if (k === but) continue;
+      const b = this.vbox[k], dx = x - b.x, dy = y - b.y;
+      if (Math.abs(dx * b.hx + dy * b.hy) < b.hl + 0.3 && Math.abs(dx * b.hy - dy * b.hx) < b.hw + 0.3) return false;
+    }
+    return !this.blocked(x, y);
+  }
+
+  /** keeps the move (mvx, mvy) out of the vehicles: along their sides, never deeper in; false: it was changed */
+  private offCars(i: number): boolean {
+    const n = this.now < this.hitT[i] || this.passT[i] > this.now || this.flags[i] & BOARD ? 0 : this.boxesNear(i);
+    let free = true;
+    for (let k = 0; k < n; k++) {
+      const b = this.vbox[k], m = this.vv[k] > 0.3 ? 0.3 : 0.2, EA = b.hl + m, EC = b.hw + m, dx = this.px[i] - b.x, dy = this.py[i] - b.y;
+      const a = dx * b.hx + dy * b.hy, c = dx * b.hy - dy * b.hx;
+      let a1 = a + this.mvx * b.hx + this.mvy * b.hy, c1 = c + this.mvx * b.hy - this.mvy * b.hx;
+      if (Math.abs(a1) >= EA || Math.abs(c1) >= EC) continue;
+      if (Math.abs(c) >= EC) c1 = c > 0 ? EC : -EC;
+      else if (Math.abs(a) >= EA) a1 = a > 0 ? EA : -EA;
+      else if (Math.min(EA - Math.abs(a1), EC - Math.abs(c1)) <= Math.min(EA - Math.abs(a), EC - Math.abs(c))) continue;
+      else if (EC - Math.abs(c) < EA - Math.abs(a)) { if (c1 * c < c * c) c1 = c; } // never deeper, but along it
+      else if (a1 * a < a * a) a1 = a;
+      free = false;
+      const ma = a1 - a, mc = c1 - c;
+      this.mvx = ma * b.hx + mc * b.hy; this.mvy = ma * b.hy - mc * b.hx;
+    }
+    return free;
+  }
+
+  /** `limit`, and out of the vehicles */
+  private step(i: number, dx: number, dy: number): boolean {
+    const free = this.limit(i, dx, dy);
+    if (this.offCars(i)) return free;
+    if (!this.limit(i, this.mvx, this.mvy) || !this.offCars(i)) this.mvx = this.mvy = 0;
+    return false;
   }
 
   // ------------------------------------------------------------------------------------------------ avoidance
@@ -756,15 +886,8 @@ export class PeopleSim {
       if (right) sR = Math.max(sR, want * near); else sL = Math.max(sL, want * near);
       if (f < 0.9 && f > 0 && Math.abs(l) < need) cap = Math.min(cap, 0.25);
     }
-    if (crossingRoad && this.o.carsNear) {
-      const n = this.o.carsNear(X, Y, 11, this.carBuf);
-      for (let k = 0; k < n; k++) {
-        const c = this.carBuf[k], dx = c.x - X, dy = c.y - Y, f = dx * hx + dy * hy, l = dx * rx + dy * ry, cv = hypot(c.vx, c.vy);
-        if (cv < 0.5) { if (f > 0 && f < c.radius + 1 && Math.abs(l) < c.radius + 0.3) { if (l > 0) sL = Math.max(sL, c.radius + 0.4 - l); else sR = Math.max(sR, c.radius + 0.4 + l); } continue; }
-        const wf = c.vx * hx + c.vy * hy - vi, wl = c.vx * rx + c.vy * ry, t = clamp(-(f * wf + l * wl) / (wf * wf + wl * wl), 0, 3);
-        if (f > 0.5 && t < 2 && hypot(f + wf * t, l + wl * t) < c.radius + 0.6) cap = 0;
-      }
-    }
+    const car = this.vehicles(i, v, crossingRoad, dt);
+    if (car < cap) cap = car;
     let shift = 0;
     if (passV < 99) {
       // overtaking takes some seconds: only into a gap nobody else is in or comes into meanwhile
@@ -782,6 +905,7 @@ export class PeopleSim {
     } else if (sR > 0) shift = roomR >= sR * 0.6 ? sR : roomL > 0.9 ? -Math.min(roomL, 0.95) : sR;
     else if (sL > 0) shift = roomL >= sL * 0.6 ? -sL : roomR > 0.9 ? Math.min(roomR, 0.95) : -sL;
     if (Math.abs(shift) < 0.03) shift = 0;
+    if (this.round !== 0) shift = this.round;
     this.shift = shift; this.cap_ = cap;
     void dt;
   }
@@ -792,7 +916,7 @@ export class PeopleSim {
     if (m < 0.01) return;
     const k = Math.min(1, (0.7 * dt) / m, 6 * dt), x = this.px[i] + this.sqx * k, y = this.py[i] + this.sqy * k;
     if (this.blocked(x, y) && !this.blocked(this.px[i], this.py[i])) return;
-    this.limit(i, this.sqx * k, this.sqy * k);
+    this.step(i, this.sqx * k, this.sqy * k);
     this.px[i] += this.mvx; this.py[i] += this.mvy;
   }
 
@@ -964,12 +1088,14 @@ export class PeopleSim {
     }
     let ax = tx, ay = ty, cap = 99;
     {
+      this.dirX = dx / (d || 1); this.dirY = dy / (d || 1);
       this.avoid(i, dt, v, 1.2, 1.2);
       const inDoor = gone && last;
       if (this.shift !== 0 && d > 0.7 && !inDoor) { const hx = dx / d, hy = dy / d, q = Math.min(d, 1.6); ax = this.px[i] + hx * q + hy * this.shift; ay = this.py[i] + hy * q - hx * this.shift; }
       cap = inDoor ? Math.max(0.6, this.cap_) : this.cap_;
       if (stopAt && d < 0.6) cap = 99;
     }
+    if (this.round !== 0 && this.roundT < 0.6) { ax = this.px[i] + this.dirY * this.round + this.dirX * 0.15; ay = this.py[i] - this.dirX * this.round + this.dirY * 0.15; }
     this.steer(i, ax, ay, Math.min(v, cap), dt);
     if (!(gone && last) && !(this.after[i] === AFTER.seat && last) && this.after[i] !== AFTER.route) this.wall(i, every, tx, ty);
     this.press(i, dt);
@@ -1786,7 +1912,7 @@ export class PeopleSim {
       this.wx[b] = x + hx * 0.9 + hy * 1.5 * side; this.wx[b + 1] = y + hy * 0.9 - hx * 1.5 * side;
       this.wx[b + 2] = g.nx[node]; this.wx[b + 3] = g.ny[node]; this.wn[i] = 2;
       this.mode[i] = MODE.local; this.dest[i] = node; this.spd[i] = 0.6; this.flags[i] |= NEEDS;
-      this.count.alighted++;
+      this.count.alighted++; this.passT[i] = this.now + 10;
     }
   }
 
@@ -1872,8 +1998,8 @@ export class PeopleSim {
   private body(i: number, x: number, y: number, r: number, out: Body[], n: number): number {
     const dx = this.px[i] - x, dy = this.py[i] - y;
     if (dx * dx + dy * dy > r * r) return n;
-    const b = (out[n] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0 }), v = this.spd[i] || (this.mode[i] === MODE.route && this.wait[i] > 0.2 ? 0.5 : 0);
-    b.x = this.px[i]; b.y = this.py[i]; b.vx = Math.sin(this.h[i]) * v; b.vy = Math.cos(this.h[i]) * v; b.radius = 0.3; b.z = this.gy[i];
+    const b = (out[n] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0 }), yields = this.yieldT[i] > this.now, v = this.spd[i] || (!yields && this.mode[i] === MODE.route && this.wait[i] > 0.2 ? 0.5 : 0);
+    b.x = this.px[i]; b.y = this.py[i]; b.vx = Math.sin(this.h[i]) * v; b.vy = Math.cos(this.h[i]) * v; b.radius = 0.3; b.z = this.gy[i]; b.yields = yields;
     return n + 1;
   }
 

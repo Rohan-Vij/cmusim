@@ -1,4 +1,4 @@
-import type { AddBox, Body } from '../types';
+import type { AddBox, Body, BodyBox } from '../types';
 import { pose, posePart2, type Pose } from './pose';
 import type { Car, Traffic } from './sim';
 
@@ -22,12 +22,15 @@ export class Places {
   /** rise per metre ahead of the vehicle placed last */
   slope = 0;
   private readonly sim: Traffic;
+  private readonly box1: BodyBox[]; private readonly box2: BodyBox[];
 
   constructor(sim: Traffic, slots: number) {
     this.sim = sim; this.slots = slots;
     const f = () => new Float64Array(slots);
     this.x = f(); this.y = f(); this.z = f(); this.hx = f(); this.hy = f(); this.jx = f(); this.jy = f(); this.kx = f(); this.ky = f();
     this.id = new Int32Array(slots).fill(-1);
+    const b = () => Array.from({ length: slots }, () => ({ x: 0, y: 0, hx: 0, hy: 1, hl: 0, hw: 0, waited: 0 }));
+    this.box1 = b(); this.box2 = b();
   }
 
   /** p1 (and p2) and the arrays from the vehicle's present place */
@@ -48,10 +51,10 @@ export class Places {
       if (dx * dx + dy * dy > reach * reach || this.id[k] !== c.id) continue;
       const half = t.width / 2, rad = t.kind === 'bike' ? 0.4 : half, open = t.kind === 'bus' && c.doors > 0.6 && c.dwell > 1.4;
       const len = t.joint ?? t.length, o = t.fo + t.wb / 2 - len / 2;
-      n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c.v, this.z[k], open);
+      n = row(x, y, r, out, n, X[k] + this.hx[k] * o, Y[k] + this.hy[k] * o, this.hx[k], this.hy[k], len, half, rad, c, this.z[k], open, this.box1[k]);
       if (t.joint) {
         const h = (t.length - t.joint) / 2;
-        n = row(x, y, r, out, n, this.jx[k] - this.kx[k] * h, this.jy[k] - this.ky[k] * h, this.kx[k], this.ky[k], h * 2, half, rad, c.v, this.z[k], open);
+        n = row(x, y, r, out, n, this.jx[k] - this.kx[k] * h, this.jy[k] - this.ky[k] * h, this.kx[k], this.ky[k], h * 2, half, rad, c, this.z[k], open, this.box2[k]);
       }
     }
     return n;
@@ -87,14 +90,16 @@ export class Places {
 }
 
 /** a row of circles along a straight body */
-function row(x: number, y: number, r: number, out: Body[], n: number, mx: number, my: number, ax: number, ay: number, len: number, half: number, rad: number, v: number, z: number, open: boolean) {
+function row(x: number, y: number, r: number, out: Body[], n: number, mx: number, my: number, ax: number, ay: number, len: number, half: number, rad: number, c: Car, z: number, open: boolean, box: BodyBox) {
+  const v = c.v;
+  box.x = mx; box.y = my; box.hx = ax; box.hy = ay; box.hl = len / 2; box.hw = rad; box.waited = c.forPeople;
   // close enough together that the sides between them are covered too
   const span = Math.max(0, len / 2 - half), m = Math.ceil((2 * span) / (half * 1.2)) + 1;
   for (let k = 0; k < m; k++) {
     const o = m > 1 ? span * ((2 * k) / (m - 1) - 1) : 0, qx = mx + ax * o, qy = my + ay * o, dx = qx - x, dy = qy - y;
     if (dx * dx + dy * dy > r * r) continue;
     const b = (out[n++] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0, open: false });
-    b.x = qx; b.y = qy; b.vx = ax * v; b.vy = ay * v; b.radius = rad; b.z = z; b.open = open;
+    b.x = qx; b.y = qy; b.vx = ax * v; b.vy = ay * v; b.radius = rad; b.z = z; b.open = open; b.box = box;
   }
   return n;
 }
