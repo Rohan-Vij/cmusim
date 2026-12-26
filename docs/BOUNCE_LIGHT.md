@@ -50,7 +50,8 @@ Where that happens depends on the surface, for speed (measured per kind on the i
 - **Walls, roofs, paving, furniture**: per pixel, two reads (sky seen; light returned), the height over the ground comes from the vertices.
   Walls and people fade back to the open light from 55 to 85 m (medium: 22 to 38 m) and read nothing beyond. The
   second read costs most (0.2 of the 0.6 ms at the Mall), so from 14 to 26 m it gives way to the campus mean of the returned light, worked
-  out during the sun's blend. Medium has only that mean.
+  out during the sun's blend. Medium has only that mean. Deep
+  shade gets a smaller share of it (0.4 where no sky is seen, all of it from a quarter of the sky on), as in the baked grid.
   Paving fades with the terrain it lies on, on medium with the walls.
 - **Crowns, plants, trunks, glass**: not at all. Crowns stand clear of walls and have shade of their own, and their vertices cost more
   than everything else together. Glass is nearly all reflection.

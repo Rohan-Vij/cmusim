@@ -89,8 +89,8 @@ export class BounceLighting {
         const end = film ? all : Math.min(this.at + CHUNK, need);
         const px = (this.litSrc!.image as { data: Uint8Array }).data, m = this.mean;
         composeLit(this.g!.data as never, this.mix, px, this.at, end);
-        // every 8th probe is plenty for the mean; the more it gets back, the nearer it stands to walls
-        for (let o = this.at * 4; o < end * 4; o += 32) { const w = px[o]; m[0] += w * w; m[1] += w * px[o + 1]; m[2] += w * px[o + 2]; m[3] += w * px[o + 3]; m[4] += w; }
+        // every 8th probe of the four lower layers is plenty for the mean; those inside buildings get nothing back
+        for (let o = this.at * 4, to = Math.min(end, n * 4) * 4; o < to; o += 32) if (px[o]) { for (let c = 0; c < 4; c++) m[c] += px[o + c]; m[4]++; }
         this.at = end;
       } else {
         this.put(this.litSrc!, this.lit!, slice, y, y1);

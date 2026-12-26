@@ -34,6 +34,7 @@ const near = (r: typeof FAR, d = 'distance( vCmW, cameraPosition )') => `( 1.0 -
 /**
  * The second read, of what comes back, is most of the cost per pixel. Between these distances (m) walls and paving go over to the campus
  * mean (uBncMean), and medium has nothing but that: a wall's own shade stays, only the light in it is no longer its neighbours'.
+ * Less comes back in deep shade: over the baked grid this share of the mean, a line up to a quarter of the sky seen sideways.
  */
 const FINE = [14, 26];
 /** the layer (a fraction) a lookup from the ground falls on */
@@ -49,7 +50,7 @@ const ADD = `
     vec3 bAdd = ( 1.0 - bVis ) * ${f(3 * LIT_MAX)} * bTint * ( bB.x * uBncSky + bB.y * uBncSun );`;
 const UNIFORMS = `
   uniform vec4 uBncBox;   // west / north edge (x, z), 1 / width, 1 / depth
-  uniform vec4 uBncMean;  // the mean of uBncLit near walls
+  uniform vec4 uBncMean;  // the mean of uBncLit up to 10 m
   uniform vec4 uBncK;     // strength (0 = off), how much paler the colours are, base map: lowest height, range
   uniform vec3 uBncGround, uBncSky, uBncSun;`;
 
@@ -157,6 +158,7 @@ if ( bNear > 0.0 ) {
     vec4 bV = ${VIS('bUv')};
     ${TERMS}
     vec4 bB = uBncMean;
+    bB.xy *= min( 0.42 + 2.6 * bV.y, 1.07 );
     #if CM_DETAIL >= 2
     float bFine = 1.0 - smoothstep( ${f(FINE[0])}, ${f(FINE[1])}, bD );
     if ( bFine > 0.0 ) bB = mix( bB, ${LIT('bUv')}, bFine );
