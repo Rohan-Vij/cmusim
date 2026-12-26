@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import type { SceneColour } from './deviceFit';
 import { GradeShader } from './grade';
 
 /**
@@ -27,8 +28,13 @@ export const target = (name: string, o: THREE.RenderTargetOptions) => {
   t.texture.name = name;
   return t;
 };
-/** R11F_G11F_B10F: half the size of RGBA16F, no alpha, no negatives */
-export const HDR = { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat } as const;
+/** R11F_G11F_B10F: half the size of RGBA16F, no alpha, no negatives; useSceneColour() puts in what the device can draw to */
+export const HDR: { type: THREE.TextureDataType; format: THREE.PixelFormat } = { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat };
+/** Before the first chain is built (src/render/pipeline.ts). */
+export function useSceneColour(c: SceneColour) {
+  HDR.type = c === 'r11g11b10' ? THREE.UnsignedInt101111Type : c === 'rgba16f' ? THREE.HalfFloatType : THREE.UnsignedByteType;
+  HDR.format = c === 'r11g11b10' ? THREE.RGBFormat : THREE.RGBAFormat;
+}
 
 /** draws full-screen passes; the caller has autoClear off (every pass covers its target) */
 export class Quad {
@@ -122,7 +128,8 @@ void main() {
   ivec2 q = ip & 3;
   float k = float( ( ( q.x ^ q.y ) << 2 | q.y ) & 15 ), j = float( ( q.x * 5 + q.y * 10 + ( q.x ^ q.y ) * 3 ) & 15 );
   float ang0 = ( k + 0.5 ) / 16.0 * PI * 0.5, off = ( j + 0.5 ) / 16.0;
-  float reach = min( RADIUS, 72.0 / ppm );
+  // (the cap is only for what fills the screen: at 72 px walls a few metres away lost most of their shade)
+  float reach = min( RADIUS, 300.0 / ppm );
   float ao = 0.0;
   for ( int i = 0; i < 2; i++ ) {
     float a = ang0 + float( i ) * PI * 0.5;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
-import type { Caster, ShadowPolicy } from './shadowPolicy';
+import { SHADOW_SLOTS as SLOTS, type Caster, type ShadowPolicy } from './shadowPolicy';
 
 // The cached sun shadow of low / medium / high / ultra (src/render/pipeline.ts). Its own chunk: the pipeline imports it at
 // startup and runs three's own whole-atlas render until it arrives (warmup() waits for it).
@@ -19,8 +19,6 @@ type ShadowMapRender = (lights: unknown[], scene: unknown, camera: THREE.Camera)
 type ShadowMap = THREE.WebGLRenderer['shadowMap'] & { render: ShadowMapRender };
 
 export const CASCADES = 2;
-/** depth maps per set: one per cascade plus the one being built */
-const SLOTS = CASCADES + 1;
 /** a tile is split in GRID x GRID blocks to track what the moving casters drew over */
 const GRID = 32;
 const MAX_RECTS = GRID * GRID;

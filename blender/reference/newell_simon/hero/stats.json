@@ -12,9 +12,9 @@
   "NEWELL_SIMON_FACADE_EAST",
   "NEWELL_SIMON_FIXES"
  ],
- "objects": 193,
- "meshObjects": 193,
- "triangles": 28521,
+ "objects": 195,
+ "meshObjects": 195,
+ "triangles": 28543,
  "materials": 16,
  "materialNames": [
   "MAT_BridgeMetal",
@@ -55,35 +55,28 @@
   },
   "COLLIDER_NEWELL_SIMON": {
    "name": "COLLIDER_NEWELL_SIMON",
-   "budget": 8000,
-   "source": "render-minus-detail",
-   "sourceObjects": 169,
-   "smallObjects": "box",
-   "smallBelowM": 12.0,
-   "planarTris": 23176,
-   "steps": [
-    [
-     3.0,
-     15998
-    ],
-    [
-     6.0,
-     9458
-    ],
-    [
-     12.0,
-     7364
-    ]
-   ],
-   "usedObjects": 50,
-   "boxedObjects": 119,
-   "tris": 7364,
+   "budget": 16000,
+   "source": "render-minus-relief",
+   "sourceObjects": 195,
+   "usedObjects": 195,
+   "boxedObjects": 0,
+   "parts": 1379,
+   "reliefParts": 687,
+   "droppedFaces": 3359,
+   "trisAfterRelief": 21803,
+   "smallObjects": "upper decimated",
+   "planarTris": 21803,
+   "partSteps": [],
+   "walkZoneTris": 4196,
+   "upperTris": 3919,
+   "walkZoneM": 4.5,
+   "tris": 8115,
    "ok": true
   }
  },
  "checks": {
   "triangles": {
-   "value": 28521,
+   "value": 28543,
    "max": 60000,
    "ok": true
   },
@@ -105,8 +98,8 @@
    "ok": true
   },
   "COLLIDER_NEWELL_SIMON": {
-   "value": 7364,
-   "max": 8000,
+   "value": 8115,
+   "max": 16000,
    "ok": true
   }
  },

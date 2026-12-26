@@ -73,8 +73,11 @@ Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.jso
 A lidar tree's x, y is the crown's highest point, not its trunk. After the spec edits `build_landscape.py` runs
 `pipeline/tree_trunks.py`, which moves a trunk standing on walk or road paving, a stair or ramp, or at a door to a tree
 grate in reach, the nearest unpaved ground (3 m, then 5 m) or a kerb tree pit (a `mulch` surface of area `tree_pits`),
-keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. `pipeline/audit_streets.py` lists
-the trunks still in the way.
+keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. A last pass takes every trunk,
+added ones too, out of where cars drive (carriageways, crosswalks, painted road, service lanes): up to 14 m to clear
+ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, and
+`src/landscape/tests/treesOffRoad.test.mjs` checks the built data, parking bays included. `pipeline/audit_streets.py`
+lists the trunks still in the way of walks.
 
 | Where | Axes |
 |---|---|
@@ -118,6 +121,9 @@ Shell and data
 - `src/app/staleChunks.ts`: imported second by `src/main.ts`. After a deploy, a tab opened on the previous build still asks
   for that build's lazy chunks, which are gone; on Vite's `vite:preloadError` the page reloads once (a sessionStorage
   stamp stops a second reload within a minute, so a chunk that is really missing still shows its error). Built sites only.
+- `src/app/contextLoss.ts`: when the browser takes the graphics context away, a short message and a reload where the player
+  was (`?x= &y= ...`), once the context is back or after 5 s, never in a hidden tab, at most once a minute: much of the
+  scene's CPU data is let go after upload, so three cannot restore it.
 - `src/app/buildMode.ts`: the build environment (`BUILD_ENV`: production | dev | local, `DEV_TOOLS`, `DEFAULT_SERVER`;
   `vite.config.ts` defines them from `VITE_CMUSIM_ENV` / `--mode prod|dev`). Imported first by `src/main.ts`: in production
   it drops the developer URL flags (`?bench`, `?stress`, `?debug`, `?cinematic`, `?server`...) before anything reads them
@@ -375,6 +381,12 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
   `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
+- `src/landscape/farPaint.ts`: the same paint from the air. The worn paint tiles stop at 75 m on every
+  preset; from there one mesh for the whole map (`streets:far`) draws every line. Its vertex shader grows a strip by a
+  pixel, its fragment shader uses the share of the pixel the paint covers (width, ends, dashes, zebra bars) as alpha
+  over the lit road, so lines get fainter with height instead of breaking up; lines on roads count as at least
+  `ROAD_PX` wide. It fades in before the tiles end, and vertices are lifted over the coarse terrain levels
+  (`Terrain.coarseRise`). Bridge decks use it for their paint at every distance (`bridges:paint`).
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain; spec markings add
   hatched buffers / fills (stripes clipped to the polygon or following a band), painted kerbs (a thin skin over the
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
@@ -408,6 +420,8 @@ Rendering
   saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
   the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
+- `src/render/deviceFit.ts`: what a preset becomes on a lesser device: shadow tiles that fit `MAX_TEXTURE_SIZE`, half-float
+  or 8-bit scene targets (and no AO or MSAA) without `EXT_color_buffer_float`.
 - `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
@@ -416,6 +430,7 @@ Rendering
 - `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
   ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
+  The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
@@ -427,7 +442,7 @@ Rendering
   (see "Rendering services"). `src/render/depthFirst.ts`: depth-only twins of near building meshes, drawn first.
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
-  SMAA / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
   `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
@@ -616,6 +631,7 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   writes PlayerState; `ownsCamera`; `pushView` 0..1 pulls the chase camera back, up and to the left over a race
   pusher) and `exitPoint()`. `src/vehicles/contracts.ts`: re-exports of the D1 PlayerState /
   MovementMode / RemotePlayer interfaces and the `ModeHost` shape.
+- `src/vehicles/physics.ts` also sweeps the buggy against the moving boxes (NPC vehicles, the train: `MovingBoxes.sweep`), except on a race's ride.
 - `src/vehicles/physics.ts`: `BuggyBody`, gravity-only three-wheeler dynamics (Crr, aero drag, brake, low-speed push, steering lock
   fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests; `held` locks it on a
   race grid, `pushForce` is an external push for one step). Collisions are swept: probe rays into the
@@ -694,8 +710,8 @@ Parked cars (the surface lots and the East Campus Garage roof deck; `src/parking
   the deck and bakes into `public/models/east_campus_garage.glb` (the line renderer drapes on the terrain only):
   after a deck layout change re-run that script, then `node scripts/hero.mjs export|pack east_campus_garage`.
 - Check: `node --test src/parking/tests/lines.test.mjs` fails if any car's footprint crosses a painted line (the
-  landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, or if a stall lacks a
-  painted divider.
+  landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, if two cars overlap, or if
+  a stall lacks a painted divider.
 - `src/parking/data.ts`: `parkedCars()`, the one fetch of `parked_cars.json`, shared with the NPC people's obstacle map.
 - `src/parking/occupancy.ts`: pure. A stall shows its car while `u < occupancy(lot) × dayFactor(kind, hour, weekday)`
   (New York time from the sim clock `env.time`), so a stall fills and empties once a day and every player sharing the
@@ -841,6 +857,8 @@ NPCs (docs/NPC.md)
 - `src/npc/nav.ts`: `WalkGraph` (typed arrays, grid queries without allocation), `Router` (a shared next-step field per goal,
   computed within a per-frame budget, the least used reused), `Surface` (terrain, steps, ramps, bridge decks).
   `src/npc/kinds.ts`: the spot kinds by number.
+- `src/npc/closure.ts` (`RaceClosure`): while this player is in a buggy race there is no traffic (it goes at the cut to the grid and returns out of
+  sight) and nobody steps onto a crosswalk over the course.
 - `src/npc/signals.ts` (`SignalClock`): green / yellow / all red and the walk phases as a pure function of the wall clock.
   `src/npc/lamps.ts`: lights the right lens of the site's traffic and pedestrian signals, two instanced draws.
 - `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow.
