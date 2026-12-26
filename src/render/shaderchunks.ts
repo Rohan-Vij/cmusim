@@ -21,6 +21,7 @@
  */
 
 import { GLSL_GRASS_TONE } from '../landscape/lawn';
+import { ARCH_BOX, ARCH_CELL, ARCH_CELLS, ARCH_GRID, ARCH_MAX } from './archGrid';
 
 export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4, glass: 5, emissive: 6 } as const;
 
@@ -198,7 +199,6 @@ uniform vec3 uSunColor;
   uniform highp sampler2D uArchTex;
   flat varying vec4 vArchA;
   flat varying highp float vArchRow;
-  #define uArchCount vArchA.x
   #define uArchGround vArchA.y               // world y of the lowest ground under the building
   #define uArchFloorH vArchA.z               // floor-to-floor height (m) for lit-interior rhythm
   #define uArchLitShare vArchA.w             // share of punched-window rooms lit at night (0..1)
@@ -733,9 +733,15 @@ const CM_ARCH_FACADE = /* glsl */ `
     vec3 archWarm = texelFetch( uArchTex, ivec2( 1, archR ), 0 ).rgb;
     vec3 wash = vec3( 0.0 );
     vec2 nXZ = cmN.xz + vec2( 1e-4 );
-    for ( int i = 0; i < CM_ARCH_MAX; i ++ ) {
-      if ( float( i ) >= uArchCount ) break;
-      vec4 L = texelFetch( uArchTex, ivec2( i + 2, archR ), 0 );
+    // only the uplights that reach this cell of the hero's box (archGrid.ts), not the whole ring
+    vec4 archB = texelFetch( uArchTex, ivec2( ${ARCH_BOX}, archR ), 0 );
+    ivec2 archC = clamp( ivec2( floor( ( vCmW.xz - archB.xy ) * archB.zw ) ), ivec2( 0 ), ivec2( ${ARCH_GRID - 1} ) );
+    vec4 archIds = texelFetch( uArchTex, ivec2( ${ARCH_CELLS} + archC.y * ${ARCH_GRID} + archC.x, archR ), 0 );
+    for ( int i = 0; i < ${ARCH_CELL}; i ++ ) {
+      int archV = int( archIds[ i >> 1 ] + 0.5 );
+      archV = ( i & 1 ) == 0 ? archV & 63 : archV >> 6;
+      if ( archV > ${ARCH_MAX} ) break;
+      vec4 L = texelFetch( uArchTex, ivec2( archV + 2, archR ), 0 );
       vec3 d = vCmW - L.xyz;
       if ( d.y < - 0.3 || d.y > 20.0 ) continue;
       float horiz = length( d.xz );

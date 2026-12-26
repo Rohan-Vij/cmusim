@@ -1,10 +1,12 @@
 import { BOTTOM_COLOURS, HAIR_COLOURS, SHOE_COLOURS, SKIN_ORDER, SKIN_TONES, TOP_COLOURS } from '../../avatar/costume';
 import { ACTIVITIES, type Activity } from '../types';
+import { KIND, kindOf } from './seed';
 
 /**
  * Who somebody is: a 32-bit seed (PeopleState.look) plus the weather → body, face, clothes, things carried and manner of
  * moving. Pure and stable: the same seed in the same weather is the same person on every machine. The renderer calls it
- * once per person (and again when the weather turns or the activity needs a prop) and hands the numbers to the shaders
+ * once per person and again when the activity needs a prop; the activity changes what is carried (bag, cup, phone,
+ * umbrella) and nothing else: body, hair, clothes and colours hang on the seed and the weather. It hands the numbers to the shaders
  * (src/npc/people/shaders.ts reads LOOK_W texels: colours per slot 0..19, then the parameters).
  */
 export interface Climate { /** °C */ temp: number; rain: boolean; snow: boolean; /** bright enough for shades */ sunny: boolean }
@@ -71,7 +73,7 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   const row = (i: number, x: number, y: number, z: number, w: number) => { look[i * 4] = x; look[i * 4 + 1] = y; look[i * 4 + 2] = z; look[i * 4 + 3] = w; };
 
   // ---- who
-  const jogging = act === 'jog';
+  const jogging = kindOf(seed) === KIND.runner;
   const u = d('role');
   const role = u < 0.66 ? 'student' : u < 0.76 ? 'grad' : u < 0.86 ? 'prof' : u < 0.97 ? 'neighbour' : 'lab';
   const age = role === 'student' ? 18 + 5 * d('age') : role === 'grad' || role === 'lab' ? 23 + 10 * d('age') : role === 'prof' ? 34 + 34 * d('age') : 22 + 56 * d('age') ** 0.8;
@@ -80,7 +82,7 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   const soft = fem ? 0.75 + 0.45 * d('soft') : -0.20 + 0.45 * d('soft') ** 2;
   const heavy = Math.min(1.25, 0.95 * d('heavy') ** 2.2 + 0.25 * Math.max(0, (age - 30) / 40));
   const height = (fem ? 1.645 : 1.770) + (d('h1') + d('h2') + d('h3') - 1.5) * 0.145 - 0.05 * old;
-  const wheelchair = act !== 'jog' && act !== 'dogwalk' && d('chair') < 0.012;
+  const wheelchair = kindOf(seed) === KIND.other && d('chair') < 0.012;
   const scale = wheelchair ? 1 : height / 1.78;
 
   // ---- skin, hair, face
@@ -179,21 +181,23 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   }
   parts.push(top, bottom, shoes);
 
+  const topL = linear(topC, 0.9 + 0.2 * d('fade')), bottomL = linear(bottomC, 0.85 + 0.3 * d('wash'));
+
   // hair last decides around the hat, hood or covering
   let farHair: readonly number[] = hair, longHair = false;
   if (covering === 'hijab') { parts.push('hijab'); }
   else if (covering) { parts.push('hair_pagh', covering); }
   else {
-    if (hood) { parts.push('hood'); if (style !== 'none' && !big) parts.push(style === 'hair_long' || style === 'hair_bob' || style === 'hair_ponytail' ? 'hair_buzz' : style === 'hair_side' ? 'hair_short' : style); }
+    if (hood) { parts.push('hood'); if (style !== 'none' && !big) parts.push(style === 'hair_ring' ? style : 'hair_buzz'); }
     else {
-      if (style !== 'none') parts.push(style);
+      if (style !== 'none') parts.push(hat && style === 'hair_side' ? 'hair_short' : style); // (its quiff stands higher than a hat)
       if (hat) parts.push(hat);
       longHair = style === 'hair_long' || style === 'hair_locs';
     }
   }
   if (beardy) parts.push('beard');
   const hatC = covering ? pick('hatc', ['#22314f', '#1f1f23', '#6b1a2a', '#2f5b3d', '#c9b79a', '#a690c9', '#2a8a8a', '#e7a3b6', '#ecebe6', '#f29a1f']) : pick('hatc2', TOP_COLOURS)[0];
-  if (hood) farHair = linear(topC); else if (hat || covering) farHair = linear(hatC); else if (style === 'none') farHair = skin;
+  if (hood) farHair = topL; else if (hat || covering) farHair = linear(hatC); else if (style === 'none') farHair = skin; else if (style === 'hair_ring') farHair = hair.map((c, i) => c * 0.4 + skin[i] * 0.6);
 
   // ---- worn and carried
   const g = d('glasses');
@@ -203,12 +207,10 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   if (scarf) parts.push('scarf');
   const gloves = cl.temp < 2 && d('gloves') < 0.55;
   const bagU = d('bag');
-  let pack = false, tote = false;
+  // the bag is theirs whatever they do; seated it is off the shoulders
   const seated = act === 'sit' || act === 'sitLaptop' || act === 'eat';
-  if (!jogging && !seated && !wheelchair) {
-    pack = bagU < (role === 'student' ? 0.62 : role === 'grad' ? 0.55 : 0.12);
-    tote = !pack && bagU > (fem ? 0.80 : 0.94);
-  }
+  const owns = !jogging && !wheelchair, packer = owns && bagU < (role === 'student' ? 0.62 : role === 'grad' ? 0.55 : 0.12), toter = owns && !packer && bagU > (fem ? 0.80 : 0.94);
+  const pack = packer && !seated, tote = toter && !seated;
   if (pack) parts.push('backpack');
   if (tote) parts.push('tote');
   if (!hat && !covering && !hood && !big && d('phones') < (jogging ? 0.25 : role === 'student' ? 0.13 : 0.03)) parts.push('headphones');
@@ -216,7 +218,9 @@ export function person(seed: number, activity: number, cl: Climate): Person {
 
   let carry: Carry = 'none', propC = '#888888';
   const cu = d('carry');
-  if (!wheelchair && (act === 'walk' || act === 'stand' || act === 'dogwalk')) carry = cu < 0.12 ? 'cup' : cu < 0.19 && act === 'walk' ? 'phone' : cu < 0.22 ? 'call' : 'none';
+  const strolls = act === 'walk' || act === 'stand' || act === 'dogwalk';
+  // a cup stays in the hand through a chat or a rest; a phone goes away for them
+  if (!wheelchair && !jogging) carry = cu < 0.12 ? (strolls || act === 'talk' || act === 'sit' || act === 'wave' ? 'cup' : 'none') : !strolls ? 'none' : cu < 0.19 ? 'phone' : cu < 0.22 ? 'call' : 'none';
   if (act === 'eat') carry = 'cup';
   if (act === 'phone') carry = d('call') < 0.3 ? 'call' : 'phone';
   if (carry === 'cup') { parts.push('cup'); propC = pick('cupc', CUPS); }
@@ -227,15 +231,15 @@ export function person(seed: number, activity: number, cl: Climate): Person {
 
   // ---- colours
   set(SLOT.skin, skin); set(SLOT.hair, hair);
-  set(SLOT.top, linear(topC, 0.9 + 0.2 * d('fade'))); set(SLOT.accent, linear(accent));
-  set(SLOT.bottom, linear(bottomC, 0.85 + 0.3 * d('wash'))); set(SLOT.shoes, linear(shoeC)); set(SLOT.hat, linear(hatC));
+  set(SLOT.top, topL); set(SLOT.accent, linear(accent));
+  set(SLOT.bottom, bottomL); set(SLOT.shoes, linear(shoeC)); set(SLOT.hat, linear(hatC));
   set(SLOT.hand, gloves ? linear(pick('glovec', ['#1f2023', '#3a3f4a', '#6b2731', '#5a4a3c'])) : skin);
-  set(SLOT.inner, linear(inner)); set(SLOT.bag, linear(pack || !tote ? pick('bagc', BAGS) : pick('totec', TOTES)));
+  set(SLOT.inner, linear(inner)); set(SLOT.bag, linear(!toter ? pick('bagc', BAGS) : pick('totec', TOTES)));
   set(SLOT.scarf, linear(pick('scarfc', ['#a63a3a', '#3d5a45', '#c9b79a', '#2f4f7f', '#8a8f98', '#d9a52b', '#5b3a6e'])));
   set(SLOT.prop, linear(propC));
   const bareArms = top === 'top_tee' || top === 'top_shirt' || top === 'top_tank';
   const bareLegs = bottom === 'bottom_shorts' || bottom === 'bottom_skirt';
-  set(SLOT.sleeve, bareArms ? skin : linear(topC)); set(SLOT.shin, bareLegs ? skin : linear(bottomC)); set(SLOT.farHair, farHair);
+  set(SLOT.sleeve, bareArms ? skin : topL); set(SLOT.shin, bareLegs ? skin : bottomL); set(SLOT.farHair, farHair);
 
   // ---- shape, face
   const faceA = fem ? 0.55 + 0.65 * d('faceA') : -0.45 + 0.8 * d('faceA'), faceB = -0.35 + 1.05 * d('faceB') + 0.5 * heavy;
@@ -271,5 +275,5 @@ export function climateOf(e: { temperatureC: number | null; precipitation: strin
   if (snow) temp = Math.min(temp, -1);
   return { temp, rain: e.precipitation === 'rain' && e.precipIntensity > 0.05, snow, sunny: e.cloudCover < 0.6 && e.night < 0.2 };
 }
-/** people change clothes when this changes, not with every degree */
-export const climateKey = (c: Climate) => `${c.temp < 2 ? 0 : c.temp < 6 ? 1 : c.temp < 14 ? 2 : c.temp <= 23 ? 3 : 4}${c.rain ? 'r' : ''}${c.snow ? 's' : ''}`;
+/** the weather has really turned from `a` to `b`: worth other clothes (a degree up or down, or a cloud, is not) */
+export const turned = (a: Climate, b: Climate) => a.rain !== b.rain || a.snow !== b.snow || Math.abs(a.temp - b.temp) > 3;

@@ -23,6 +23,7 @@ import * as THREE from 'three';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const SIDE = new THREE.Vector3(1, 0, 0);
+const FRONT = new THREE.Vector3(0, 0, 1);
 const G = 9.81;
 const D = Math.PI / 180;
 
@@ -76,6 +77,7 @@ interface Joint {
   bone: THREE.Bone;
   up: THREE.Vector3;
   side: THREE.Vector3;
+  front: THREE.Vector3;
 }
 
 interface Leg {
@@ -111,6 +113,10 @@ export class MotionLayer {
   private lookPitch = 0;
   /** twist the upper body by this (rad) about the spine (first person: the legs go where the body moves) */
   twist = 0;
+  /** the look's (src/avatar/wearLook.ts bearing): arms held off a broad body or a coat, the left one also off a bag, a stoop (rad) */
+  spread = 0;
+  left = 0;
+  stoop = 0;
 
   private readonly hips: Joint | null;
   private readonly spine: Joint | null;
@@ -151,7 +157,7 @@ export class MotionLayer {
       const parent = bone.parent ?? root;
       parent.getWorldQuaternion(_q);
       _q.premultiply(_rootQ).invert();
-      return { bone, up: UP.clone().applyQuaternion(_q), side: SIDE.clone().applyQuaternion(_q) };
+      return { bone, up: UP.clone().applyQuaternion(_q), side: SIDE.clone().applyQuaternion(_q), front: FRONT.clone().applyQuaternion(_q) };
     };
     this.hips = joint('hips');
     this.spine = joint('spine');
@@ -284,6 +290,8 @@ export class MotionLayer {
     turn(this.neck, 'side', -0.35 * lp - c * 0.6);
     turn(this.head, 'up', 0.5 * ly);
     turn(this.head, 'side', -0.65 * lp - c * 0.4);
+    if (this.spread || this.left) for (let i = 0; i < this.arms.length; i++) turn(this.arms[i], 'front', i ? -this.spread : this.spread + this.left); // (left, right)
+    if (this.stoop) { turn(this.chest, 'side', this.stoop); turn(this.neck, 'side', -0.3 * this.stoop); turn(this.head, 'side', -0.6 * this.stoop); }
     if (c > 0) for (const arm of this.arms) turn(arm, 'side', -c * 1.2); // the arms come forward to balance
 
     // legs: a landing crouch and the slope, with the feet kept on their targets
@@ -322,7 +330,7 @@ export class MotionLayer {
   }
 }
 
-function turn(j: Joint | null, axis: 'up' | 'side', angle: number) {
+function turn(j: Joint | null, axis: 'up' | 'side' | 'front', angle: number) {
   if (!j || angle === 0) return;
   j.bone.quaternion.premultiply(_q2.setFromAxisAngle(j[axis], angle));
 }
@@ -369,4 +377,20 @@ function solveLeg(leg: Leg, side: THREE.Vector3, hipsQ: THREE.Quaternion) {
   thigh.quaternion.copy(_qp.invert().multiply(_qa));
   shin.quaternion.copy(_qf.copy(_qa).invert().multiply(_qb));
   foot.quaternion.copy(_qb.invert().multiply(leg.footQ));
+}
+
+/** the camera's height over the feet (src/player/motor.ts EYE) */
+const EYE = 1.65;
+const _eye = new THREE.Vector3();
+/**
+ * First person in flight: the lean turns the body about the eye instead of the feet, so it trails behind the camera.
+ * About the feet the headless shoulders would swing 1.5 m forward, into the view. Fades in with the lean (walking: none).
+ */
+export function aroundEye(model: THREE.Object3D, lean: number) {
+  const k = Math.min(1, Math.abs(lean) / 0.25);
+  if (k === 0) return;
+  _eye.set(0, EYE, 0).applyQuaternion(model.quaternion);
+  model.position.x -= _eye.x * k;
+  model.position.y += (EYE - _eye.y) * k;
+  model.position.z -= _eye.z * k;
 }

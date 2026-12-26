@@ -23,3 +23,10 @@ export function trafficShare(hour: number, weekday: number, snow = 0): number {
   for (let i = 0; i + 3 < k.length; i += 2) if (h <= k[i + 2]) { v = k[i + 1] + ((k[i + 3] - k[i + 1]) * (h - k[i])) / (k[i + 2] - k[i]); break; }
   return v * (1 - 0.35 * Math.min(Math.max(snow, 0), 1));
 }
+
+/** never less than this share of full traffic, at any hour, in any break: a car on Forbes or Fifth every little while */
+export const FEW_CARS = 0.3;
+/** cars out, 0..2, for a preset's and ?npc='s `factor`; the night's minimum is the same on every preset */
+export function traffic(factor: number, hour: number, weekday: number, snow = 0): number {
+  return Math.max(factor * trafficShare(hour, weekday, snow), Math.min(FEW_CARS, factor * 0.6));
+}

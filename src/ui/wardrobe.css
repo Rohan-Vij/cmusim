@@ -23,16 +23,17 @@
 #wardrobe .wd-frame { position: absolute; top: 10px; left: 10px; display: flex; gap: 4px; }
 #wardrobe .wd-frame .ui-btn { font-size: var(--ui-fs-sm); padding: 1px 8px; }
 #wardrobe .wd-acts { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; gap: 8px; }
-#wardrobe .wd-acts .ui-btn { min-height: 34px; padding: 3px 14px; background: rgba(12, 6, 7, 0.75); letter-spacing: 0.06em; }
+#wardrobe .wd-acts .ui-btn:disabled { opacity: 0.45; cursor: default; }
+#wardrobe .wd-acts .ui-btn { min-height: 34px; padding: 3px 12px; white-space: nowrap; background: rgba(12, 6, 7, 0.75); letter-spacing: 0.06em; }
 #wardrobe .wd-code { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: var(--ui-dim);
-  font: 400 var(--ui-fs-sm)/1 var(--ui-font); letter-spacing: 0.14em; user-select: all; }
+  font: 400 var(--ui-fs-sm)/1 var(--ui-font); letter-spacing: 0.06em; user-select: all; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 10px; }
 
 /* the side: category tabs and the rows of chips and swatches */
 #wardrobe .wd-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-#wardrobe .wd-tabs { display: flex; gap: 2px; padding: 10px 12px 0; border-bottom: 1px solid var(--ui-line); overflow-x: auto;
+#wardrobe .wd-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 2px; padding: 10px 12px 0; border-bottom: 1px solid var(--ui-line); overflow-x: auto;
   scrollbar-width: none; flex: none; }
 #wardrobe .wd-tab { font: 400 var(--ui-fs)/1 var(--ui-font); color: var(--ui-muted); background: none; cursor: pointer;
-  border: 1px solid transparent; border-bottom: 0; border-radius: var(--ui-r-sm) var(--ui-r-sm) 0 0; padding: 6px 12px 5px;
+  border: 1px solid transparent; border-bottom: 0; border-radius: var(--ui-r-sm) var(--ui-r-sm) 0 0; padding: 6px 4px 5px;
   text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; margin-bottom: -1px; }
 #wardrobe .wd-tab:hover { color: var(--ui-key); }
 #wardrobe .wd-tab.on { color: var(--ui-bright); border-color: var(--ui-line); background: linear-gradient(var(--ui-btn-on), rgba(12, 6, 7, 0.93));
@@ -43,6 +44,13 @@
 #wardrobe .wd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 #wardrobe .wd-chip { min-height: 34px; padding: 3px 13px; text-transform: lowercase; }
 #wardrobe .wd-chip.on { color: var(--ui-bright); text-shadow: 0 0 8px rgba(255, 43, 71, 0.6); }
+#wardrobe .wd-slides { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 24px; max-width: 540px; }
+#wardrobe .wd-slide > .ui-label { justify-content: space-between; margin-bottom: 0; }
+#wardrobe .wd-slide output { color: var(--ui-text); letter-spacing: 0.02em; text-transform: none; }
+#wardrobe .wd-slide input { display: block; width: 100%; height: 30px; margin: 0; cursor: pointer; touch-action: pan-y; }
+#wardrobe .wd-ends { display: flex; justify-content: space-between; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: 1; }
+#wardrobe .wd-lips { margin-top: 9px; }
+#wardrobe .wd-none { color: var(--ui-muted); background: none; box-shadow: none; font: 400 var(--ui-fs)/1 var(--ui-font); }
 #wardrobe .wd-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 9px; max-width: 540px; }
 #wardrobe .wd-sw { aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 50%; cursor: pointer; background: var(--sw);
   border: 2px solid rgba(255, 255, 255, 0.16); transition: transform 0.1s, border-color 0.1s, box-shadow 0.1s;
@@ -69,7 +77,18 @@
   #wardrobe .wd-stage { border-right: 0; border-bottom: 1px solid var(--ui-sep); }
   #wardrobe .wd-foot { display: none; }
 }
+@media (max-width: 720px), (max-height: 480px) {
+  #wardrobe .wd-tabs { padding: 6px 6px 0; }
+  #wardrobe .wd-tab { letter-spacing: 0; padding-inline: 1px; }
+  #wardrobe .wd-body { padding: 12px 12px 18px; }
+  #wardrobe .wd-acts { gap: 5px; }
+  #wardrobe .wd-acts .ui-btn { padding-inline: 8px; letter-spacing: 0; }
+}
+/* fingers: 44 px targets */
 html.touch #wardrobe .wd-swatches { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
-html.touch #wardrobe .wd-chip { min-height: 40px; }
+html.touch #wardrobe .wd-tartans { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+html.touch #wardrobe :is(.wd-chip, .wd-tab, .wd-acts .ui-btn, .wd-frame .ui-btn, .wd-x) { min-height: 44px; min-width: 44px; }
+html.touch #wardrobe .wd-tab { min-width: 0; }
+html.touch #wardrobe .wd-slide input { height: 44px; }
 html.touch #wardrobe .wd-foot span:first-child { display: none; }
 @media (prefers-reduced-motion: reduce) { #wardrobe .wd-panel { animation: none; } #wardrobe .wd-sw { transition: none; } }
