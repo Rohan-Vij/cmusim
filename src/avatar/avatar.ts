@@ -5,7 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { onQuality } from '../landscape/util';
 import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
-import { MotionLayer } from './procedural';
+import { aroundEye, MotionLayer } from './procedural';
 import {
   DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, isDetailed, scaleOf, slotColours, tartanOf, turbanOf,
   type Costume, type Tartan,
@@ -630,10 +630,11 @@ export class Avatar implements AvatarInstance {
     const leanTarget = state.mode === 'fly' ? Math.min(1.1, hs * 0.035) : 0;
     this.lean += (leanTarget - this.lean) * Math.min(1, dt * 4);
     this.model.rotation.set(this.lean + (motion ? motion.pitch * 0.4 : 0), this.yaw, motion ? motion.bank : 0, 'YXZ');
-    this.model.position.y = motion ? -motion.hold : 0;
+    this.model.position.set(0, motion ? -motion.hold : 0, 0);
     // height is the model's scale; in first person never over 1, or the shoulders reach the eye
-    const tall = this.firstPerson ? Math.min(1, this.tall) : this.tall;
-    this.model.scale.setScalar(tall);
+    this.model.scale.setScalar(this.firstPerson ? Math.min(1, this.tall) : this.tall);
+    // about the camera's height whatever the figure's own: a short one leans about the same eye
+    if (this.firstPerson) aroundEye(this.model, this.lean);
 
     // clip with hysteresis: bumps of a few frames off the ground don't start a fall
     let want = (anim || animFor(state)) as AvatarAnim;
@@ -673,7 +674,7 @@ export class Avatar implements AvatarInstance {
         c.weight += THREE.MathUtils.clamp(to - c.weight, -k, k);
       }
       if (this.level === 0) {
-        const sp = Math.max(state.speed, hs) / tall; // a shorter stride at the same speed is a quicker one
+        const sp = Math.max(state.speed, hs) / this.model.scale.x; // a shorter stride at the same speed is a quicker one
         const walk = pl.get('walk'), run = pl.get('run');
         // ground speed / authored speed (planted feet move with the ground); a fading clip follows the body to a stop
         const dir = this.backwards ? -1 : 1;

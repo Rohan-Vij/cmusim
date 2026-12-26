@@ -39,9 +39,11 @@ with it (fading out over 6 cm past a hem), and is drawn in by 5 to 30 mm. Pack, 
 trousers, hats and hoods press the hair. `node --test src/avatar/tests/wear.test.mjs` measures what comes through in every clip
 (`CLOTHES=all` for every top with every bottom). A broad build, a coat and a tote also hold the arms away from the body.
 
-The crowd's hijab and raised hood have their neck part inside out in `npc_people.bin`, so the crowd shows a bare neck there. Players'
-are turned the right way on loading (`turnOut()`); the crowd's needs a fix in `blender/npc_people/build_people.py` (`hijab()`, `hood_up()`: the order of the loft's
-rings).
+Older crowd files had the neck part of the hijab and the raised hood inside out. Loading turns only triangles that face inward
+(`turnOut()`), so a `wardrobe.bin` from before or after that fix looks the same.
+
+First person draws neither the head nor anything worn on it, never scales the body over 1, and in flight leans it about the
+camera's height (`aroundEye()`), whatever the figure's own; `src/avatar/tests/firstPerson.test.mjs` checks both bodies.
 
 ## Limits
 - Height 1.56 to 1.88 m, a scale of the model only. Capsule, eye height and camera do not change; the stride is matched to the
