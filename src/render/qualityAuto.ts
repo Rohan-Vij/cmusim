@@ -41,10 +41,11 @@ export const LS_MEASURED = 'cmusim:quality:measured';
 /** Every number of the measured Auto. Tune here. */
 export const AUTO = {
   /** cost of a frame relative to low, at the same window size: CPU ms and GPU ms, as the probe sees them (Ryzen 4750U at
-   *  1080p, people and traffic on, Forbes and above campus, 2026-12-26; ultra is an estimate, Auto never picks it) */
+   *  1080p, people and traffic on, Forbes and above campus, 2026-12-26; medium's is the former
+   *  medium's 1.5 less what its cuts saved, ultra's an estimate: Auto never picks it) */
   cost: {
     low: { cpu: 1, gpu: 1 },
-    medium: { cpu: 1.25, gpu: 1.5 },
+    medium: { cpu: 1.25, gpu: 1.4 },
     high: { cpu: 1.45, gpu: 1.6 },
     ultra: { cpu: 1.6, gpu: 4 },
   } as Record<Quality, { cpu: number; gpu: number }>,
