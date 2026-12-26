@@ -1,6 +1,6 @@
 import { ACTIVITIES, type Activity, type Body, type BodyBox, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
 import { KIND as SEED, seedOf } from './seed';
-import { airTemp, classWave, dark, defaultEnv, dogs, joggers, lateness, outdoors, presence, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
+import { airTemp, classWave, dark, defaultEnv, dogs, joggers, lateness, outdoors, presence, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv, rush } from './demand';
 import { hash01, hypot, KIND, SPOT, WalkGraph } from './graph';
 import type { Floors } from './floor';
 import type { ObstacleMask } from './mask';
@@ -258,6 +258,9 @@ export class PeopleSim {
       if (p.kind === 'stand') lms.forEach((l, q) => { if (hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
       kinds[this.spLm[k] >= 0 ? 8 : SPOT[p.kind]].push(k);
     });
+    // bus stops of the routes (npc_spots.py names them stop/<id>) and the shelters at them draw people, the others hardly
+    const served = sp.filter((p) => p.kind === 'busstop' && p.ref?.startsWith('stop/'));
+    if (served.length) for (const k of kinds[SPOT.busstop]) this.spW[k] = served.some((q) => hypot(q.at[0] - sp[k].at[0], q.at[1] - sp[k].at[1]) < 20) ? 2 : 0.3;
     const seats = new Map<string, number>();
     this.spSib = Int32Array.from({ length: S }, (_, k) => k);
     sp.forEach((p, k) => {
@@ -1859,19 +1862,20 @@ export class PeopleSim {
     let quota = this.perM * this.cellW[c];
     quota = Math.floor(quota) + (hash01(c * 733 + slot) < quota % 1 ? 1 : 0);
     let rest = Math.ceil(quota * 0.62);
-    for (let q = 0; q < L.length && rest > 0; q++) {
+    for (let q = 0; q < L.length; q++) {
       const p = L[(q + (hash01(c + slot) * L.length | 0)) % L.length], K = this.spKind[p];
-      if (K === SPOT.door || K === SPOT.edge || this.spOcc[p]) continue;
+      if (K === SPOT.door || K === SPOT.edge || this.spOcc[p] || (rest <= 0 && K !== SPOT.busstop)) continue;
       const t = K === SPOT.bench ? (hash01(p * 3 + slot) < w[WANT.laptop] / (w[WANT.bench] + w[WANT.laptop] + 0.01) ? WANT.laptop : WANT.bench) : K === SPOT.cafe ? WANT.cafe : K === SPOT.lawn ? WANT.lawn : K === SPOT.stand ? (this.spLm[p] >= 0 ? WANT.photo : WANT.stand) : K === SPOT.busstop ? WANT.bus : WANT.court;
-      const like = w[t] * busy * (K === SPOT.bench ? 0.3 : K === SPOT.cafe ? 0.32 : K === SPOT.lawn ? 0.5 : K === SPOT.busstop ? 0.45 : K === SPOT.court ? 0.6 : 0.35);
+      const like = w[t] * busy * (K === SPOT.bench ? 0.3 : K === SPOT.cafe ? 0.32 : K === SPOT.lawn ? 0.5 : K === SPOT.busstop ? (this.spW[p] > 1 ? (rush(e.hour) ? 0.28 : 0.45) : 0.1) : K === SPOT.court ? 0.6 : 0.35);
       if (!this.reachable(p)) continue;
       if (K === SPOT.lawn && hash01(p * 131 + slot) < like) this.style(p, 0);
       const pair = K === SPOT.court || (K === SPOT.lawn && this.spStyle[p] === 2);
       if (pair) { if (hash01(p * 131 + slot) < like && rest > 1) { for (let k = 0; k < 2; k++) if (this.settled(p, k, t)) rest--; this.vacate(p, 29); } continue; }
       if ((K === SPOT.lawn && this.spStyle[p] === 1) || (K === SPOT.stand && this.spLm[p] < 0)) { if (hash01(p * 131 + slot) < like) { const m = 2 + ((hash01(p * 7 + slot) * 3) | 0); for (let k = 0; k < m && rest > 0; k++) if (this.settled(p, k, t)) rest--; } continue; }
-      for (let k = 0; k < this.spCap[p] && rest > 0; k++) if (hash01(p * 131 + k * 17 + slot) < like && this.settled(p, k, t)) rest--;
+      // (those at a bus stop come on top: a stop without anybody looks closed)
+      for (let k = 0; k < this.spCap[p] && (rest > 0 || K === SPOT.busstop); k++) if (hash01(p * 131 + k * 17 + slot) < like && this.settled(p, k, t)) rest--;
     }
-    const walkers = quota - Math.ceil(quota * 0.62) + rest, A = this.cellAnchor[c];
+    const walkers = quota - Math.ceil(quota * 0.62) + Math.max(0, rest), A = this.cellAnchor[c];
     if (!A.length) return;
     for (let k = 0; k < walkers; k++) this.walker(A, 0);
   }
