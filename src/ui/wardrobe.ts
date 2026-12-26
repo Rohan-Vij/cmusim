@@ -178,15 +178,6 @@ class Wardrobe {
       this.renderBody();
       this.body.scrollTop = 0;
     }));
-    // tabs: arrows move between them
-    this.root.querySelector('.wd-tabs')!.addEventListener('keydown', (e) => {
-      const code = (e as KeyboardEvent).code, by = code === 'ArrowRight' ? 1 : code === 'ArrowLeft' ? -1 : 0;
-      if (!by) return;
-      const i = (CATS.findIndex(([id]) => id === this.cat) + by + CATS.length) % CATS.length;
-      const tab = this.root.querySelector<HTMLButtonElement>(`[data-cat="${CATS[i][0]}"]`)!;
-      tab.click();
-      tab.focus();
-    });
     this.root.querySelectorAll<HTMLButtonElement>('[data-frame]').forEach((b) => b.addEventListener('click', () => this.frameOn(b.dataset.frame === 'face')));
     this.body.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]');
@@ -270,10 +261,20 @@ class Wardrobe {
       return;
     }
     if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) this.undo();
+    if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') this.stepTab(e.code === 'ArrowRight' ? 1 : -1);
     // the panel's own keyboard use (focus, buttons) still works; the game gets nothing
     e.stopImmediatePropagation();
     if (!KEEP_KEYS.has(e.code)) e.preventDefault();
   };
+
+  /** arrows on a tab move between the tabs */
+  private stepTab(by: number) {
+    if (!(document.activeElement as HTMLElement | null)?.dataset?.cat) return;
+    const i = (CATS.findIndex(([id]) => id === this.cat) + by + CATS.length) % CATS.length;
+    const tab = this.root.querySelector<HTMLButtonElement>(`[data-cat="${CATS[i][0]}"]`)!;
+    tab.click();
+    tab.focus();
+  }
 
   /** wear it, everywhere; remember what was worn before (undo) */
   private set(c: Costume, remember = true, render = true) {

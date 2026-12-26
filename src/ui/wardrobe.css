@@ -26,7 +26,7 @@
 #wardrobe .wd-acts .ui-btn:disabled { opacity: 0.45; cursor: default; }
 #wardrobe .wd-acts .ui-btn { min-height: 34px; padding: 3px 12px; white-space: nowrap; background: rgba(12, 6, 7, 0.75); letter-spacing: 0.06em; }
 #wardrobe .wd-code { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: var(--ui-dim);
-  font: 400 var(--ui-fs-sm)/1 var(--ui-font); letter-spacing: 0.06em; user-select: all; overflow-wrap: anywhere; padding: 0 10px; }
+  font: 400 var(--ui-fs-sm)/1 var(--ui-font); letter-spacing: 0.06em; user-select: all; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 10px; }
 
 /* the side: category tabs and the rows of chips and swatches */
 #wardrobe .wd-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
@@ -83,7 +83,6 @@
   #wardrobe .wd-body { padding: 12px 12px 18px; }
   #wardrobe .wd-acts { gap: 5px; }
   #wardrobe .wd-acts .ui-btn { padding-inline: 8px; letter-spacing: 0; }
-  #wardrobe .wd-code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
 }
 /* fingers: 44 px targets */
 html.touch #wardrobe .wd-swatches { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
