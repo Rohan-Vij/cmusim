@@ -1,32 +1,29 @@
 import * as THREE from 'three';
 import type { XY } from '../data';
 import { finalizeMaterial } from '../render/materials';
-import { onQuality } from './util';
 
 /**
- * Road paint seen from the air. The 64 m paint tiles (streets.ts) stop at PAINT_END; from there on every line of the
- * map is drawn by one mesh and one draw. A painted line is thinner than a pixel from 100-300 m up, so drawn as plain
+ * Road paint seen from the air. The 64 m paint tiles (streets.ts) stop at 75 m; from there on every line of the
+ * map is drawn by one mesh and one draw. A painted line is thinner than a pixel from 100-150 m on, so drawn as plain
  * triangles it breaks up into crawling dots. Here a strip is grown by a pixel on every side in the vertex shader, and
  * the fragment shader works out how much of the pixel the paint really covers (a box filter over the line's width, its
  * ends and its dashes). That share is the alpha over the lit road below: lines get fainter with height instead of
  * breaking up, and dashes and zebra bars melt into their mean. Road lines (`floor`) count as at least 0.7 px
  * wide, up to MAX_W m, so a road keeps readable lines from high up.
  *
- * It fades in over the last part of the tiles' range, so the tiles end under paint that is already there. Vertices
+ * It fades in over FADE, inside the tiles' range, so the tiles end under paint that is already there. Vertices
  * are lifted over the terrain's coarse levels by `rise` (Terrain.coarseRise), which only shows in the distance.
  */
 
-/** distance (m) at which the near paint has handed over to this mesh, per quality preset */
-const PAINT_END: Record<string, number> = { low: 90, medium: 150, high: 240, ultra: 400 };
-/** ... and where the hand-over starts, as a share of it */
-const FADE_FROM = 0.6;
+/** hand-over from the near paint (m from the camera), on every preset: from about 70 m a 0.1 m line is under 1.5 px */
+const FADE: [number, number] = [30, 70];
 /** a road line is never widened beyond this (m): at 1-2 km the lines fade with the road */
 const MAX_W = 0.6;
 /** `floor` of a road's own lines (px); the two lines of a double one get 0.7 of it each */
 export const ROAD_PX = 0.7;
 
-/** x, y: hand-over start and end (m); shared with the near paint, which leaves out what lies beyond y */
-export const uPaintFade = { value: new THREE.Vector2(144, 240) };
+/** x, y: FADE; shared with the near paint, which leaves out what lies beyond y */
+export const uPaintFade = { value: new THREE.Vector2(...FADE) };
 const uPaintRes = { value: new THREE.Vector2(1920, 1080) };
 
 export interface PaintLine {
@@ -189,11 +186,6 @@ function farPaintMaterial(): THREE.MeshStandardMaterial {
   mat.customProgramCacheKey = () => 'cmusim-far-paint';
   return (material = finalizeMaterial(mat, 'ground'));
 }
-
-onQuality((q) => {
-  const end = PAINT_END[q] ?? PAINT_END.high;
-  uPaintFade.value.set(end * FADE_FROM, end * 0.95);
-});
 
 /** `path` runs along a road (within its width): its lines keep readable from high up, a car park's or a pitch's fade */
 export function roadTest(roads: { width: number; path: XY[] }[]): (p: XY) => boolean {

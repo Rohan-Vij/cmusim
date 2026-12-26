@@ -295,7 +295,7 @@ export function shadowBySize(m: THREE.Mesh, ground: Ground, minH = 0.8, nearH = 
 
 // ---------------------------------------------------------------------------- quality-driven draw distance
 /** Hard-scape draw classes: how far a tile's content stays drawn (m from the tile centre), per quality. */
-export type DrawClass = 'small' | 'medium' | 'far' | 'paint' | 'detail' | 'always';
+export type DrawClass = 'small' | 'medium' | 'far' | 'lane' | 'paint' | 'detail' | 'always';
 const NEVER = 1e9;
 export const DRAW_DIST: Record<DrawClass, Record<string, number>> = {
   // metres from the camera to the nearest point of the tile content's bounds
@@ -305,8 +305,10 @@ export const DRAW_DIST: Record<DrawClass, Record<string, number>> = {
   medium: { low: 80, medium: 120, high: 180, ultra: NEVER },
   /** tall poles, lamps (they glow at night), shelters */
   far: { low: 200, medium: 320, high: 500, ultra: NEVER },
-  /** road paint, manholes, drains (paint goes on in farPaint.ts, whose PAINT_END has the same distances) */
-  paint: { low: 90, medium: 150, high: 240, ultra: 400 },
+  /** road paint with its wear: farPaint.ts has taken over at 70 m */
+  lane: { low: 75, medium: 75, high: 75, ultra: 75 },
+  /** manholes, drains */
+  paint: { low: 90, medium: 150, high: 240, ultra: NEVER },
   /** curbs, rails, fences */
   detail: { low: 100, medium: 160, high: 260, ultra: NEVER },
   always: { low: NEVER, medium: NEVER, high: NEVER, ultra: NEVER },

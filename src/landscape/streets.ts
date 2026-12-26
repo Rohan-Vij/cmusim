@@ -303,8 +303,8 @@ export function buildStreets(streets: Streets, extra: StreetOptions, ground: Gro
   for (const c of [...streets.crosswalks, ...extra.crosswalks]) paint.crosswalk(c);
   const air = far.mesh('streets:far');
   if (air) g.add(air);
-  // paint and iron decals fade out with distance (DRAW_DIST.paint per quality), curbs a little later
-  for (const l of lodByTile('streets:paint', paint.gb.meshes('streets:paint', paintMaterial(), false), 'paint')) g.add(l);
+  // worn paint near the camera only (DRAW_DIST.lane), iron decals and curbs by quality
+  for (const l of lodByTile('streets:paint', paint.gb.meshes('streets:paint', paintMaterial(), false), 'lane')) g.add(l);
 
   const iron = new Decals(ground);
   const ironC = new THREE.Color('#3a3a3c'), rim = new THREE.Color('#58585a'), slot = new THREE.Color('#151516');

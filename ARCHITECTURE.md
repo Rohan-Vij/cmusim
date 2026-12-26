@@ -374,8 +374,8 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
   `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
-- `src/landscape/farPaint.ts`: the same paint from the air. The paint tiles stop at 90 / 150 / 240 m (low / medium /
-  high); from there one mesh for the whole map (`streets:far`) draws every line. Its vertex shader grows a strip by a
+- `src/landscape/farPaint.ts`: the same paint from the air. The worn paint tiles stop at 75 m on every
+  preset; from there one mesh for the whole map (`streets:far`) draws every line. Its vertex shader grows a strip by a
   pixel, its fragment shader uses the share of the pixel the paint covers (width, ends, dashes, zebra bars) as alpha
   over the lit road, so lines get fainter with height instead of breaking up; lines on roads count as at least
   `ROAD_PX` wide. It fades in before the tiles end, and vertices are lifted over the coarse terrain levels
