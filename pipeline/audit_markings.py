@@ -30,6 +30,7 @@ A street line is a `solid | dashed | double | double_dashed | dotted` marking ly
   npc_line       an NPC lane that runs over a painted line (between the junctions)
   npc_kerb       an NPC lane or turn whose middle line crosses a kerb or comes within NPC_KERB m of one
   npc_centre     an NPC lane more than NPC_OFF m from the middle of its painted lane
+  npc_lost       a street with fewer NPC lanes than its lane data, or whose cars cannot go straight on along it at a junction
 
   uv run python audit_markings.py                       # table; items -> data/landscape/_context/audit_markings.json
   uv run python audit_markings.py --list step,gap       # print those items (or "all")
@@ -51,6 +52,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
 
 from audit_streets import Ground
+from npc_lanes import LANES
 from config import OUT, ROOT, aoi_rect
 from osm import OsmData
 
@@ -64,7 +66,7 @@ CORE_NAMES = {"Forbes Avenue", "Fifth Avenue", "Morewood Avenue", "South Craig S
 CORE_BOX = box(-300, -560, 600, 280)
 ORDER = ["off_road", "over_kerb", "in_junction", "on_crosswalk", "crossing", "doubled", "step", "gap", "kink", "dash", "line_width",
          "lane_width", "lane_count", "invented", "bar_exit", "bar_missing", "bar_overlap", "bar_side", "arrow_missing",
-         "cw_junction", "cw_line", "deck_step", "npc_line", "npc_kerb", "npc_centre"]
+         "cw_junction", "cw_line", "deck_step", "npc_line", "npc_kerb", "npc_centre", "npc_lost"]
 
 
 def parts(g, kind="LineString"):
@@ -423,6 +425,48 @@ class Audit:
             flush("w"), flush("c")
 
     # ------------------------------------------------------------------ stop bars and arrows
+    def check_lost(self):
+        """Every lane of a street has its NPC lane, and a street that goes on beyond a junction is driven straight on."""
+        L = self.nav["lanes"]
+        G = [LineString(l["path"]) for l in L]
+        tree = shapely.STRtree(G)
+        for r in self.roads:
+            g = r["line"]
+            want = sum(LANES.get(r["id"]) or r["lanes"])
+            if g.length < 30 or not self.clip.contains(g.interpolate(0.5, normalized=True)):
+                continue
+            most = 0
+            for f in (0.3, 0.5, 0.7):
+                p, t = g.interpolate(f, normalized=True), tangent(g, f * g.length, 2)
+                n, h = (t[1], -t[0]), r["width"] / 2
+                bar = LineString([(p.x - n[0] * h, p.y - n[1] * h), (p.x + n[0] * h, p.y + n[1] * h)])
+                most = max(most, sum(angle(t, tangent(G[k], G[k].project(p), 2)) < 25 for k in tree.query(bar, predicate="intersects")))
+            if most < want:
+                self.add("npc_lost", g.interpolate(0.5, normalized=True), road=r, way=r["id"], lanes=most, want=want)
+        go = defaultdict(set)
+        for t in self.nav["turns"]:
+            if not t.get("bus"):
+                go[t["from"]].add(t["to"])
+        done = set()
+        for l in L:
+            if l.get("edgeOut") or l.get("bus") or l["id"] in done:
+                continue
+            e, d = G[l["id"]].coords[-1], tangent(G[l["id"]], G[l["id"]].length - 0.7)
+            def beside(m, at, v, reach):
+                q, u = G[m["id"]].coords[at], tangent(G[m["id"]], 0.7 if at == 0 else G[m["id"]].length - 0.7)
+                w = (q[0] - e[0], q[1] - e[1])
+                return m["road"] == l["road"] and not m.get("bus") and u[0] * d[0] + u[1] * d[1] > 0.77 and v[0] <= w[0] * d[0] + w[1] * d[1] <= v[1] \
+                    and abs(w[0] * d[1] - w[1] * d[0]) < reach
+            mine = [m["id"] for m in L if beside(m, -1, (-6, 6), 12)]
+            on = {m["id"] for m in L if beside(m, 0, (6, 50), 14)}
+            done.update(mine)
+            seen, front = set(mine), set(mine)       # through the short links inside a wide junction too
+            for _ in range(3):
+                front = {k for i in front for k in go[i] if L[k]["road"] == l["road"]} - seen
+                seen |= front
+            if on and not seen & on:
+                self.add("npc_lost", Point(e), on_street=l["road"], lanes=mine, on=sorted(on))
+
     def approaches(self):
         """Every way traffic arrives at a junction: (node, road, unit vector of travel at the junction, lanes)"""
         for n, v in self.nodes.items():
@@ -545,7 +589,7 @@ class Audit:
                         self.add("deck_step", q, road=road, colour=pa["colour"], deck=d["id"], off=round(min(c), 2) if c else None)
 
     def run(self):
-        for f in (self.check_lines, self.check_pairs, self.check_joins, self.check_roads, self.check_lanes, self.check_bars,
+        for f in (self.check_lines, self.check_pairs, self.check_joins, self.check_roads, self.check_lanes, self.check_lost, self.check_bars,
                   self.check_crosswalks, self.check_decks):
             f()
         return self.items

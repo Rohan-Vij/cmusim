@@ -630,6 +630,8 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
     net = Net(osm, streets, landscape, bridges, parked, service)
     at = net.node_segs()
     lanes, arms = [], defaultdict(list)     # arms: cluster -> [arm]
+    stops = [osm.xy(n["id"]) for n in osm.nodes.values() if n.get("tags", {}).get("highway") == "bus_stop" or n.get("tags", {}).get("public_transport") == "platform"]
+    stops = [p for p in stops if p]
     clip_edge = lambda n: isinstance(n, tuple) and n[0] == "edge"
     for k, q in enumerate(net.segs):
         if k in net.internal:
@@ -674,6 +676,14 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
                                       "rank": RANK[q.hw], "name": q.name, "turn": parse_turn_lanes(q, e, len(ids_f if e == 1 else ids_b))})
     # internal links: which nodes of a cluster lead to which
     junctions, turns = [], []
+
+    def turn(J, a, s, t, kind, bus=False):
+        p0, p1 = np.asarray(lanes[s]["pts"]), np.asarray(lanes[t]["pts"])
+        C = turn_curve(p0[-1], heading(p0, 1), p1[0], heading(p1, 0), net.kerbs)
+        T = {"id": len(turns), "from": s, "to": t, "pts": C, "kind": kind, "junction": J["id"], "arm": a, "bus": bus or lanes[s]["bus"] or lanes[t]["bus"]}
+        turns.append(T)
+        J["turns"].append(T["id"])
+
     sig_nodes = [osm.xy(n["id"]) for n in osm.nodes.values() if n.get("tags", {}).get("highway") == "traffic_signals" and osm.xy(n["id"])]
     sig_nodes += [(o["x"], o["y"]) for o in landscape["objects"] if o["type"] == "traffic_signal"]
     ped_sig = [(o["x"], o["y"]) for o in landscape["objects"] if o["type"] == "ped_signal"]
@@ -706,6 +716,7 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
             for i in a["in"]:
                 lanes[i]["junction"] = J["id"]
         J["turns"] = []
+        through = []      # (arm, its lanes that go straight on, the lanes ahead)
         for a in A:
             car_in = [i for i in a["in"] if not lanes[i]["bus"]]
             bus_in = [i for i in a["in"] if lanes[i]["bus"]]
@@ -780,13 +791,44 @@ def build(osm, streets, landscape, bridges, parked, log=print, service=()):
                 elif bus_in and outs:
                     pairs += [(i, outs[-1] if kind != "left" else outs[0], kind) for i in bus_in]
             for s, t, kind in dict.fromkeys(pairs):
-                p0, p1 = np.asarray(lanes[s]["pts"]), np.asarray(lanes[t]["pts"])
-                C = turn_curve(p0[-1], heading(p0, 1), p1[0], heading(p1, 0), net.kerbs)
-                T = {"id": len(turns), "from": s, "to": t, "pts": C, "kind": kind, "junction": J["id"], "arm": a, "bus": lanes[s]["bus"] or lanes[t]["bus"]}
-                turns.append(T)
-                J["turns"].append(T["id"])
+                turn(J, a, s, t, kind)
+            ahead = straight[1]["out"] if "straight" in have else []
+            if n and ahead and "straight" in set().union(*allow):
+                through.append((a, [car_in[i] for i in range(n) if "straight" in allow[i]], ahead))
+            # a bus stop beside a lane that only turns right: buses go straight on from it
+            if n and ahead and "straight" not in allow[-1] and bus_stop_beside(lanes[car_in[-1]]["pts"], stops):
+                turn(J, a, car_in[-1], ahead[-1], "straight", bus=True)
+        # every lane ahead is fed: one left without a way in would be pruned, and with it perhaps the only way on
+        fed = {turns[i]["to"] for i in J["turns"]}
+        for a, srcs, outs in through:
+            for t in outs:
+                if t not in fed and not lanes[t]["bus"]:
+                    p = np.asarray(lanes[t]["pts"][0])
+                    d = heading(np.asarray(lanes[srcs[0]]["pts"]), 1)
+                    side = lambda i: abs(float((np.asarray(lanes[i]["pts"][-1]) - p) @ np.array([d[1], -d[0]])))
+                    turn(J, a, min(srcs, key=side), t, "straight")
+                    fed.add(t)
         control(J, A, lanes, turns, sig_nodes, ped_sig, stop_nodes, stop_objs, net, osm)
     return net, lanes, turns, junctions
+
+
+def bus_stop_beside(P, stops):
+    """Whether a bus stop stands to the right of the lane P, on its last 60 m or just past its end."""
+    g, d = LineString(P), heading(np.asarray(P), 1)
+    e = np.asarray(P[-1], float)
+    for p in stops:
+        v = np.asarray(p) - e
+        if v @ d > 0:
+            if v @ d < 14 and 1 < v[0] * d[1] - v[1] * d[0] < 8:
+                return True
+            continue
+        s = g.project(Point(p))
+        if s < g.length - 60 or not 1 < g.distance(Point(p)) < 8:
+            continue
+        a, b = g.interpolate(max(s - 1, 0)), g.interpolate(min(s + 1, g.length))
+        if (p[0] - a.x) * (b.y - a.y) - (p[1] - a.y) * (b.x - a.x) > 0:
+            return True
+    return False
 
 
 def straight_pairs(srcs, outs, lanes, joint):
