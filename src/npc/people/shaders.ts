@@ -340,11 +340,13 @@ void npcPaint( inout vec4 diffuse ) {
   if ( kind == 1 ) { if ( w < 0.03 ) c = npcFacePaint( c, p, w ); npcRough = 0.56; }
   else if ( kind == 2 ) npcRough = 0.6;
   else if ( kind == 3 ) {
+    #ifndef NPC_FAR
     if ( w < 0.012 ) { // strands along the fall of the hair
     float a = atan( p.x, p.z - 0.01 );
     float s = npcNoise( vec2( a * 34.0 + p.x * 60.0, p.y * 9.0 ) ) * 0.6 + npcNoise( vec2( a * 90.0 + p.x * 160.0, p.y * 16.0 ) ) * 0.4;
     c *= mix( 1.0, 0.62 + 0.76 * s, 0.55 + 0.45 * fine );
     }
+    #endif
     npcRough = 0.52;
   } else if ( kind == 4 ) { npcRough = 0.35; npcMetal = 0.55; }
   else if ( kind == 6 ) npcRough = 0.08;
@@ -366,6 +368,7 @@ void npcPaint( inout vec4 diffuse ) {
       c = mix( c, c2 * min( 1.2, dot( vNpcCol, vec3( 1.0 ) ) / max( 0.02, dot( npcL( 3 ).rgb, vec3( 1.0 ) ) ) ), clamp( k, 0.0, 1.0 ) );
     }
   }
+  #ifndef NPC_FAR
   if ( kind == 8 ) {
     float wear = npcNoise( p.xy * 9.0 ) * 0.5 + 0.5 * smoothstep( 0.0, 0.07, p.z ) * smoothstep( 0.45, 0.62, p.y );
     c = mix( c, c * 1.45 + 0.012, 0.40 * wear );
@@ -377,6 +380,9 @@ void npcPaint( inout vec4 diffuse ) {
     float bend = slot == 5 && kind != 3 ? exp( - n * n ) + 0.5 * exp( - f * f ) : smoothstep( 0.185, 0.205, abs( p.x ) ) * exp( - e * e );
     c *= 1.0 + ( npcNoise( vec2( ( p.x - p.z ) * 15.0, p.y * 26.0 + p.z * 12.0 ) ) - 0.5 ) * ( 0.09 + 0.24 * bend );
   }
+  #else
+  if ( kind == 8 ) c *= 1.08; // the worn denim's mean
+  #endif
   diffuse.rgb = c;
 }
 `;
@@ -384,3 +390,5 @@ export const FRAG_COLOR = /* glsl */ `npcPaint( diffuseColor );`;
 export const FRAG_ROUGH = /* glsl */ `float roughnessFactor = npcRough;`;
 export const FRAG_METAL = /* glsl */ `float metalnessFactor = npcMetal;`;
 export const FRAG_GLOW = /* glsl */ `totalEmissiveRadiance = npcGlow;`;
+/** three's five shadow samples (each of them four filtered texels) reduced to one, for people some way off */
+export const oneShadowSample = (chunk: string) => chunk.replace(/shadow = \(\s*texture\([\s\S]*?\) \* 0\.2;/, 'shadow = texture( shadowMap, shadowCoord.xyz );');

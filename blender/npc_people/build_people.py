@@ -106,6 +106,10 @@ def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", l
         # a little off the scalp, so no skin shows through where the triangles are long
         for v, n in [(v, v.normal.copy()) for v in me.vertices]:
             v.co += n * 0.003
+    if name.startswith("bottom_"):   # the waistband keeps clear of the top's front when the belly folds
+        for v in me.vertices:
+            if v.co.y < 0:
+                v.co.y *= 1 - 0.22 * smooth(0.90, 0.95, v.co.z)
     # the shoulder's cap lies lower and closer than the student's puffed one: arms from motion capture hang straighter
     for v in me.vertices:
         arm = sum(g.weight for g in v.groups if GN[g.group].startswith("upper_arm"))
@@ -584,22 +588,29 @@ def skirt(z_hem, rows, legs):
     pl = lambda a: 1 + 0.030 * math.sin(a * 9)  # noqa: E731
     n = len(rows)
     rings = [((0, yc, z), (rx, 0, 0), (0, ry, 0), ns["DENIM"] if i > 0 else ns["DENIM_D"], w, (lambda a, k=1 - i / n: 1 + 0.045 * k * math.sin(a * 9))) for i, (z, rx, ry, yc) in enumerate(rows)]
-    rings.insert(0, ((0, rows[0][3], rows[0][0] + 0.004), (rows[0][1] - 0.010, 0, 0), (0, rows[0][2] - 0.010, 0), ns["DENIM_D"], w))
-    B.loft(rings, 26, cap0=False, cap1=True)
-    lining(rows[1], rows[0], w)
+    B.loft(lined(rings, rows[1], rows[0], w), 26, cap0=True, cap1=True)
     legs()
 
 
-def lining(row, hem, w):
-    """the inside of a skirt, from the hem up to a dark floor: nobody sees through it"""
+def lined(rings, row, hem, w):
+    """a skirt's outside rings, hem first, after its inside from a dark floor down to the hem: one closed shell, so
+    finish() turns the inside inwards (an open lining would be turned outwards, and so never drawn)"""
     z, rx, ry, yc = row
-    B.loft([((0, yc, z + 0.02), (rx * 0.95, 0, 0), (0, ry * 0.95, 0), ns["DENIM_D"], w), ((0, yc, z + 0.021), (rx * 0.5, 0, 0), (0, ry * 0.5, 0), T("bottom", 0.35), w)], 16, cap0=False, cap1=False)
-    B.loft([((0, hem[3], hem[0] + 0.004), (0.965 * hem[1], 0, 0), (0, -0.965 * hem[2], 0), T("bottom", 0.6), w), ((0, yc, z + 0.02), (0.95 * rx, 0, 0), (0, -0.95 * ry, 0), T("bottom", 0.35), w), ((0, yc, z + 0.022), (0.02, 0, 0), (0, -0.02, 0), T("bottom", 0.35), w)], 16, cap0=False, cap1=False)
+    D = T("bottom", 0.35)
+    inside = [((0, yc, z + 0.022), (0.02, 0, 0), (0, 0.02, 0), D, w), ((0, yc, z + 0.02), (0.95 * rx, 0, 0), (0, 0.95 * ry, 0), D, w),
+              ((0, hem[3], hem[0] + 0.004), (0.965 * hem[1], 0, 0), (0, 0.965 * hem[2], 0), T("bottom", 0.6), w)]
+    return inside + rings
 
 
 def short_skirt():
-    student("part_skirt")()
-    lining((0.600, 0.202, 0.155, -0.001), (0.530, 0.212, 0.166, -0.002), lambda co: ns["flare_w"](co, 1.0, 0.53))
+    """the student's skirt (part_skirt), lined"""
+    w = lambda co: ns["flare_w"](co, 1.0, 0.53)  # noqa: E731
+    rows = [(0.530, 0.212, 0.166, -0.002), (0.559, 0.208, 0.162, -0.002), (0.560, 0.208, 0.162, -0.002), (0.660, 0.196, 0.150, 0.0),
+            (0.800, 0.178, 0.124, 0.004), (0.930, 0.160, 0.100, 0.006), (1.000, 0.140, 0.092, 0.006)]
+    rings = [((0, yc, z), (rx, 0, 0), (0, ry, 0), ns["DENIM_D"] if i < 2 else ns["DENIM"], w) for i, (z, rx, ry, yc) in enumerate(rows)]
+    B.loft(lined(rings, (0.600, 0.202, 0.155, -0.001), rows[0], w), 20, cap0=True, cap1=True)
+    for s, sx in (("L", 1), ("R", -1)):
+        ns["bare_leg"](s, sx, 0.70)
 
 
 def long_skirt():

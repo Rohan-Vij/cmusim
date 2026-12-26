@@ -8,7 +8,7 @@ import { loadPeople, type ClipInfo, type PeopleData } from './data';
 import { climateKey, climateOf, person, type Climate, type Person } from './look';
 import { gaitFor, overlayOf, seatedClip, standingClip, stay } from './motion';
 import {
-  FRAG_COLOR, FRAG_GLOW, FRAG_METAL, FRAG_PARS, FRAG_ROUGH, LOOK_W, POSE_VERT, POSE_W, poseBones, poseFrag, STATE_W, VERTEX_BEGIN, VERTEX_END,
+  FRAG_COLOR, FRAG_GLOW, FRAG_METAL, FRAG_PARS, FRAG_ROUGH, LOOK_W, oneShadowSample, POSE_VERT, POSE_W, poseBones, poseFrag, STATE_W, VERTEX_BEGIN, VERTEX_END,
   VERTEX_NORMAL, vertexPars,
 } from './shaders';
 
@@ -46,12 +46,13 @@ export interface PeopleRendererOptions {
   climate?: () => Climate;
 }
 
-/** distances (m) where each level ends (nobody may be seen beyond the simulation's `show`, 230 m: it fills the map out
+/** distances (m) where each level ends, for a picture 1080 pixels high and a 62 degree lens (a person 14 m off is then
+ * 112 pixels tall): what counts is a figure's height on the screen, see `zoom` (nobody may be seen beyond the simulation's `show`, 230 m: it fills the map out
  * there), people at level 0 at most, shadow reach */
 const LEVELS: Record<string, { near: number; mid: number; far: number; cull: number; close: number; shadow: number }> = {
   low: { near: 7, mid: 24, far: 60, cull: 170, close: 10, shadow: 0 },
-  medium: { near: 11, mid: 34, far: 80, cull: 220, close: 24, shadow: 25 },
-  high: { near: 17, mid: 48, far: 110, cull: 220, close: 40, shadow: 35 },
+  medium: { near: 9, mid: 34, far: 80, cull: 220, close: 24, shadow: 25 },
+  high: { near: 14, mid: 48, far: 110, cull: 220, close: 40, shadow: 35 },
   ultra: { near: 24, mid: 65, far: 150, cull: 220, close: 48, shadow: 50 },
 };
 const FADE_S = 0.35;
@@ -158,7 +159,9 @@ export class PeopleRenderer {
   private readonly shade: Blocks;
   private readonly meshes: THREE.Mesh[] = [];
   private readonly caster: THREE.Mesh;
+  /** level 0 and, cheaper, the others: no cloth detail, one shadow sample */
   private readonly material: THREE.MeshStandardMaterial;
+  private readonly farMaterial: THREE.MeshStandardMaterial;
   private readonly depth: THREE.MeshDepthMaterial;
   private readonly uT = { value: 0 };
   private q = LEVELS.high;
@@ -182,11 +185,6 @@ export class PeopleRenderer {
   }
 
   private constructor(private readonly data: PeopleData, private readonly renderer: THREE.WebGLRenderer, private readonly o: PeopleRendererOptions) {
-    // On Direct3D (Chrome and Edge on Windows) `flat` varyings make ANGLE run a geometry shader in every draw, to take
-    // them from a triangle's last vertex: many times the cost of the whole vertex shader. From the first vertex they are
-    // free. A setting of the context; the other flat varyings of the app are the same at all three corners.
-    const pv = renderer.getContext().getExtension('WEBGL_provoking_vertex') as { provokingVertexWEBGL(mode: number): void; FIRST_VERTEX_CONVENTION_WEBGL: number } | null;
-    pv?.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
     this.state = o.state;
     this.people = o.state.capacity;
     const n = this.people;
@@ -224,21 +222,26 @@ export class PeopleRenderer {
       .replace('#include <begin_vertex>', shadow ? VERTEX_NORMAL + VERTEX_BEGIN : VERTEX_BEGIN)
       .replace('#include <color_vertex>', '')
       .replace(/\}\s*$/, `${VERTEX_END}\n}`);
-    this.material = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
-    this.material.name = 'NpcPeople';
-    this.material.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, uniforms);
-      // three takes a geometry without a normal attribute for a flat-shaded one
-      s.vertexShader = `#undef FLAT_SHADED\n${patch(s.vertexShader, false)}`;
-      s.fragmentShader = `#undef FLAT_SHADED\n${s.fragmentShader}`
-        .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
-        .replace('#include <color_fragment>', FRAG_COLOR)
-        .replace('#include <roughnessmap_fragment>', FRAG_ROUGH)
-        .replace('#include <metalnessmap_fragment>', FRAG_METAL)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAG_GLOW}`);
+    const make = (far: boolean) => {
+      const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
+      m.name = far ? 'NpcPeopleFar' : 'NpcPeople';
+      m.onBeforeCompile = (s) => {
+        Object.assign(s.uniforms, uniforms);
+        // three takes a geometry without a normal attribute for a flat-shaded one
+        s.vertexShader = `#undef FLAT_SHADED\n${patch(s.vertexShader, false)}`;
+        s.fragmentShader = `#undef FLAT_SHADED\n${far ? '#define NPC_FAR\n' : ''}${s.fragmentShader}`
+          .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
+          .replace('#include <color_fragment>', FRAG_COLOR)
+          .replace('#include <roughnessmap_fragment>', FRAG_ROUGH)
+          .replace('#include <metalnessmap_fragment>', FRAG_METAL)
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAG_GLOW}`)
+          .replace('#include <shadowmap_pars_fragment>', far ? oneShadowSample(THREE.ShaderChunk.shadowmap_pars_fragment) : '#include <shadowmap_pars_fragment>');
+      };
+      m.customProgramCacheKey = () => (far ? 'npc-people-far' : 'npc-people');
+      return finalizeMaterial(m, 'emissive'); // no surface noise of its own (it would swim over a moving body); weather applies
     };
-    this.material.customProgramCacheKey = () => 'npc-people';
-    finalizeMaterial(this.material, 'emissive'); // no surface noise of its own (it would swim over a moving body); weather applies
+    this.material = make(false);
+    this.farMaterial = make(true);
     this.depth = new THREE.MeshDepthMaterial();
     this.depth.name = 'npc-people-depth';
     this.depth.onBeforeCompile = (s) => { Object.assign(s.uniforms, uniforms); s.vertexShader = patch(s.vertexShader, true); };
@@ -251,7 +254,8 @@ export class PeopleRenderer {
     this.group.userData.dynamic = true;
     this.group.userData.collider = false;
     this.levels.forEach((b, i) => {
-      const m = new THREE.Mesh(b.geometry, this.material);
+      const m = new THREE.Mesh(b.geometry, i ? this.farMaterial : this.material);
+      m.renderOrder = i - 4; // near to far and before the scene: what they hide is never shaded
       m.name = `npc:people:${i}`;
       this.meshes.push(m);
     });
@@ -293,7 +297,8 @@ export class PeopleRenderer {
     }
     const cam = this.o.camera, e = cam.matrixWorld.elements;
     const cx = e[12], cy = e[13], cz = e[14];
-    const zoom = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / 0.6; // a longer lens sees detail from farther away
+    // a longer lens or a finer picture shows detail from farther away
+    const zoom = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / 0.6 * Math.max(0.6, Math.min(1.5, 1080 / this.renderer.domElement.height));
     const who = this.o.player ? this.o.player() : null;
     const look = this.look;
     if (who) look.set(who.x, who.y, who.z); else look.set(cx, cy, cz);
@@ -326,7 +331,7 @@ export class PeopleRenderer {
       this.act(r, s.activity[i], s.speed[i], s.since[i], dist, i, dt);
       this.place(r, i);
       if (dist < 9) this.notice(r, x, y, z, s.heading[i], dt, s.gaze ? -s.gaze[i] : undefined); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, dt);
-      this.level(r, dist, dist / zoom);
+      this.level(r, dist, Math.sqrt(dx * dx + dy * dy + dz * dz));
     }
     this.rootTop = top;
     if (!top) { for (const m of this.meshes) m.visible = false; this.caster.visible = false; return; }
@@ -760,6 +765,7 @@ export class PeopleRenderer {
     this.pose.dispose();
     this.poseMat.dispose();
     this.material.dispose();
+    this.farMaterial.dispose();
     this.depth.dispose();
   }
 }
