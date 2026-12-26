@@ -182,6 +182,11 @@ export class PeopleRenderer {
   }
 
   private constructor(private readonly data: PeopleData, private readonly renderer: THREE.WebGLRenderer, private readonly o: PeopleRendererOptions) {
+    // On Direct3D (Chrome and Edge on Windows) `flat` varyings make ANGLE run a geometry shader in every draw, to take
+    // them from a triangle's last vertex: many times the cost of the whole vertex shader. From the first vertex they are
+    // free. A setting of the context; the other flat varyings of the app are the same at all three corners.
+    const pv = renderer.getContext().getExtension('WEBGL_provoking_vertex') as { provokingVertexWEBGL(mode: number): void; FIRST_VERTEX_CONVENTION_WEBGL: number } | null;
+    pv?.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
     this.state = o.state;
     this.people = o.state.capacity;
     const n = this.people;

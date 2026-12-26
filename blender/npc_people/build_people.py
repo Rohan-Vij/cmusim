@@ -100,8 +100,9 @@ def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", l
             dome = lambda q: 0.085 * math.sqrt(max(0.0, 1 - (q / 0.112) ** 2))  # noqa: E731
             for v in me.vertices:
                 q = math.hypot(v.co.x, v.co.y - cy)
-                if q < r0 and v.co.z > z0:
-                    v.co.z = min(v.co.z, z0 + dome(q) - dome(r0) + 0.004)
+                if q < r0 and v.co.z > z0:   # (never into the scalp)
+                    scalp = max((h.co.z for h in PARTS["head"].vertices if math.hypot(h.co.x - v.co.x, h.co.y - v.co.y) < 0.025), default=0)
+                    v.co.z = min(v.co.z, max(z0 + dome(q) - dome(r0) + 0.004, scalp + 0.007))
         # a little off the scalp, so no skin shows through where the triangles are long
         for v, n in [(v, v.normal.copy()) for v in me.vertices]:
             v.co += n * 0.003
@@ -585,20 +586,20 @@ def skirt(z_hem, rows, legs):
     rings = [((0, yc, z), (rx, 0, 0), (0, ry, 0), ns["DENIM"] if i > 0 else ns["DENIM_D"], w, (lambda a, k=1 - i / n: 1 + 0.045 * k * math.sin(a * 9))) for i, (z, rx, ry, yc) in enumerate(rows)]
     rings.insert(0, ((0, rows[0][3], rows[0][0] + 0.004), (rows[0][1] - 0.010, 0, 0), (0, rows[0][2] - 0.010, 0), ns["DENIM_D"], w))
     B.loft(rings, 26, cap0=False, cap1=True)
-    lining(rows[1], w)
+    lining(rows[1], rows[0], w)
     legs()
 
 
-def lining(row, w):
-    """a dark floor inside a skirt: nobody sees through it from the hem"""
+def lining(row, hem, w):
+    """the inside of a skirt, from the hem up to a dark floor: nobody sees through it"""
     z, rx, ry, yc = row
     B.loft([((0, yc, z + 0.02), (rx * 0.95, 0, 0), (0, ry * 0.95, 0), ns["DENIM_D"], w), ((0, yc, z + 0.021), (rx * 0.5, 0, 0), (0, ry * 0.5, 0), T("bottom", 0.35), w)], 16, cap0=False, cap1=False)
-    B.loft([((0, yc, z + 0.02), (0.95 * rx, 0, 0), (0, -0.95 * ry, 0), T("bottom", 0.35), w), ((0, yc, z + 0.022), (0.02, 0, 0), (0, -0.02, 0), T("bottom", 0.35), w)], 16, cap0=False, cap1=False)
+    B.loft([((0, hem[3], hem[0] + 0.004), (0.965 * hem[1], 0, 0), (0, -0.965 * hem[2], 0), T("bottom", 0.6), w), ((0, yc, z + 0.02), (0.95 * rx, 0, 0), (0, -0.95 * ry, 0), T("bottom", 0.35), w), ((0, yc, z + 0.022), (0.02, 0, 0), (0, -0.02, 0), T("bottom", 0.35), w)], 16, cap0=False, cap1=False)
 
 
 def short_skirt():
     student("part_skirt")()
-    lining((0.600, 0.202, 0.155, -0.001), lambda co: ns["flare_w"](co, 1.0, 0.53))
+    lining((0.600, 0.202, 0.155, -0.001), (0.530, 0.212, 0.166, -0.002), lambda co: ns["flare_w"](co, 1.0, 0.53))
 
 
 def long_skirt():

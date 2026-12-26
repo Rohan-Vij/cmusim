@@ -326,8 +326,8 @@ def solve(src, size, loop, speed, seat=None, ear=False, upright=False):
                 gx, px = fk("head")
                 goal = wrist.lerp(px + gx @ (rel * 1.02 + (ear if ear and s == "R" else Vector())), near)
                 elbow = fr[fa][1] - (fr[ua][1] + fr[ha][1]) / 2
-                if ear:   # the elbow of a long call hangs
-                    elbow = elbow.normalized() * 0.4 - UP
+                if ear and s == "R":   # the elbow to the side and forward, not across the chest
+                    elbow = turn["chest"] @ Vector((-0.80, -0.55, -0.35))
                 g1, g2 = limb((ua, fa, ha), goal, elbow, "chest")
             elif thighs:
                 goal = clear_thighs(wrist, turn[ha], s, thighs)
