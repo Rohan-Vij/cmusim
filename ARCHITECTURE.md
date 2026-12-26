@@ -403,7 +403,7 @@ Rendering
   saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
   the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
-- `src/render/compileGate.ts`: `CompileGate`, leaves a draw out (or draws a stand-in) while its program still compiles.
+- `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
   Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit

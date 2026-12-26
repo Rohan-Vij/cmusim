@@ -22,6 +22,9 @@ export interface Recorded {
   passes: { object: THREE.Object3D; camera: THREE.Camera; material: THREE.Material; target: THREE.WebGLRenderTarget | null }[];
 }
 
+/** `on` while a frame is only noted (record()), not drawn: what renders to its own targets must not count it as done */
+export const dryFrame = { on: false };
+
 /** seconds over which a stand-in fades out over the finished material */
 const FADE_S = 0.6;
 
@@ -92,8 +95,10 @@ export class CompileGate {
     const out: Recorded = { view: new Map(), passes: [] }, was = this.direct !== null;
     this.install();
     this.recording = out;
+    dryFrame.on = true;
     try { render(); } finally {
       this.recording = null;
+      dryFrame.on = false;
       if (!was) this.uninstall();
     }
     return out;

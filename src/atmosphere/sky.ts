@@ -22,6 +22,7 @@
  * The dome program has two variants, baked (low / medium / high share it) and live, so neither weather nor
  * flying compiles anything. The bake program compiles in the loader's warm-up frame at every preset.
  */
+import { dryFrame } from '../render/compileGate';
 import * as THREE from 'three';
 import { defaultQuality, QUALITY, type QualitySettings } from '../render/quality';
 import { SCATTER_GLSL, MIE_G } from './scatter';
@@ -682,6 +683,11 @@ class CloudBake {
   /** Called from the dome's onBeforeRender: advance the bake and point the dome at the panoramas. */
   tick(renderer: THREE.WebGLRenderer) {
     const u = this.dome, baking = skyClouds === 'baked';
+    if (dryFrame.on) { // the loader listing the programs of a frame: show it the bake's, nothing is drawn
+      this.ensureTargets();
+      this.band(renderer, 0, 1);
+      return;
+    }
     const now = performance.now();
     if (this.warm) {
       // the loader's warm-up frame: compile the bake program at every preset
