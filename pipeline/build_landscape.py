@@ -47,6 +47,7 @@ Every field marked ? is optional; old specs stay valid.
                 #   traffic reads it, its length: bike ~1.8 m, sharrow ~3.4 m, arrow 2.4..7.5 m); "arrow": ARROWS
   "crosswalks": [{"id", "from": [x,y], "to": [x,y], "width"?: m (3), "style"?: "zebra"|"ladder"|"lines"}],
                 # from->to is the pedestrian path across the road; bars run parallel to traffic
+  "bus_lanes": [...]     # red bus lanes with their lettering, line and turn zones: see pipeline/bus_lanes.py
   "parking":  [{"id", "along": [[x,y],[x,y],...], "side"?: "left"|"right" (of the along direction),
                 "stall"?: m (2.7), "depth"?: m (5.5), "angle"?: deg (90 = perpendicular; 0 = parallel stalls along
                 the kerb: stall 6.4, depth 2.4, an outer edge line + ticks), "count"?: n,
@@ -106,7 +107,6 @@ Every field marked ? is optional; old specs stay valid.
                  {"style"?: "wrap" (trunk spiral + limbs + branch tips, default) | "canopy" (draped over the crown),
                   "colour"?: "#rrggbb" (default warm white "#ffd9a0"), "density"?: 0.3..3 (bulb spacing multiplier)}
                  or null to take lights off a tree another spec lit
-  "bus_lanes": [...]     # red bus lanes with their lettering, line and turn zones: see pipeline/bus_lanes.py
   "streets":  {"roads": [...], "suppress": [...], "split": [...]}   # corrections to the automatic OSM streetscape;
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
