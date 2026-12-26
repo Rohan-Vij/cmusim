@@ -283,7 +283,12 @@ vec3 cmBrickwork( vec3 base, vec2 q, vec2 k, inout float bumpH ) {
 // age 0..1 (heroes/surfaceAge.ts): 0 clean, 0.5 ordinary, towards 1 soot stays where the rain doesn't wash the wall.
 // poured = 1 for concrete: water runs further down it and marks it more.
 vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall, float age, float poured ) {
+#if CM_DETAIL >= 1
   float used = min( age * 2.0, 1.0 ), old = smoothstep( 0.55, 1.0, age );
+#else
+  const float used = 1.0, old = 0.0; // low: every wall an ordinary one, all of this folds away
+  poured = 0.0;
+#endif
   float km = max( k.x, k.y );
   float n1 = cmWN( vec2( q.x * 0.11, q.y * 0.17 ) + 3.1, km * 0.14 );
   c *= mix( vec3( 1.0 ), ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) ), 0.3 + 0.7 * used );
@@ -615,8 +620,10 @@ export const CM_FACADE = /* glsl */ `
   hng *= inversesqrt( max( dot( hng, hng ), 1e-30 ) );
   // Flat faces take the plane from their own normal: the one from derivatives carries rounding noise, and hundreds of
   // metres from the origin that throws the coursing and the streaks about by pixels. Curved ones (their normal changes) keep it.
+#if CM_DETAIL >= 1
   vec3 hnd = fwidth( cmN );
   if ( hnd.x + hnd.y + hnd.z < 2e-5 ) hng = cmN;
+#endif
   vec2 ht = vec2( - hng.z, hng.x );
   ht *= inversesqrt( max( dot( ht, ht ), 1e-12 ) );
   vec2 hq = vec2( dot( vCmW.xz, ht ), vCmW.y );
