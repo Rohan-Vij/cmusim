@@ -3396,6 +3396,76 @@
    "id": "t707",
    "heroClash": "crown-deep",
    "note": "hero clash (pipeline/tree_hero_clash.py) with winthrop_4609, kept: crown-deep (1.0 m into the 1.8 m crown, nearest 0.8 m, at 2-6 m). A small street tree in its pit between the wall and the kerb; there is no other room for it"
+  },
+  {
+   "id": "t3778",
+   "r": 6.1,
+   "note": "Ravine tree, crown came up through a bridge (footway, 10.5 m above its foot). r 10.3 -> 6.1: the crown stays beside the deck"
+  },
+  {
+   "id": "t5190",
+   "h": 12.2,
+   "note": "Ravine tree, crown came up through a bridge (Panther Hollow Bridge, 13.0 m above its foot). h 14.5 -> 12.2: the crown stays under the deck"
+  },
+  {
+   "id": "t1457",
+   "r": 7.8,
+   "note": "Ravine tree, crown came up through a bridge (footway, 7.4 m above its foot). r 11.5 -> 7.8: the crown stays beside the deck"
+  },
+  {
+   "id": "t1507",
+   "h": 22.3,
+   "note": "Ravine tree, crown came up through a bridge (footway, 23.1 m above its foot). h 25.2 -> 22.3: the crown stays under the deck"
+  },
+  {
+   "id": "t1516",
+   "h": 11.4,
+   "note": "Ravine tree, crown came up through a bridge (Schenley Drive, 12.2 m above its foot). h 18.3 -> 11.4: the crown stays under the deck"
+  },
+  {
+   "id": "t1527",
+   "h": 22.1,
+   "note": "Ravine tree, crown came up through a bridge (footway, 22.9 m above its foot). h 25.5 -> 22.1: the crown stays under the deck"
+  },
+  {
+   "id": "t2704",
+   "h": 10.8,
+   "note": "Ravine tree, crown came up through a bridge (footway, 11.6 m above its foot). h 13.0 -> 10.8: the crown stays under the deck"
+  },
+  {
+   "id": "t1481",
+   "r": 7.0,
+   "note": "Ravine tree, crown came up through a bridge (footway, 14.4 m above its foot). r 8.8 -> 7.0: the crown stays beside the deck"
+  },
+  {
+   "id": "t1555",
+   "h": 20.8,
+   "note": "Ravine tree, crown came up through a bridge (footway, 21.6 m above its foot). h 24.4 -> 20.8: the crown stays under the deck"
+  },
+  {
+   "id": "t414",
+   "h": 15.1,
+   "note": "Ravine tree, crown came up through a bridge (Forbes Avenue Bikelane WestBound, 15.9 m above its foot). h 18.1 -> 15.1: the crown stays under the deck"
+  },
+  {
+   "id": "t415",
+   "h": 12.9,
+   "note": "Ravine tree, crown came up through a bridge (Forbes Avenue Bikelane WestBound, 13.7 m above its foot). h 16.1 -> 12.9: the crown stays under the deck"
+  },
+  {
+   "id": "t431",
+   "r": 5.7,
+   "note": "Ravine tree, crown came up through a bridge (footway, 14.2 m above its foot). r 7.8 -> 5.7: the crown stays beside the deck"
+  },
+  {
+   "id": "t380",
+   "h": 15.4,
+   "note": "Ravine tree, crown came up through a bridge (Forbes Avenue, 16.2 m above its foot). h 18.6 -> 15.4: the crown stays under the deck"
+  },
+  {
+   "id": "t381",
+   "h": 15.0,
+   "note": "Ravine tree, crown came up through a bridge (Forbes Avenue, 15.8 m above its foot). h 17.7 -> 15.0: the crown stays under the deck"
   }
  ]
 }
