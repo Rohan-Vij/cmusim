@@ -422,6 +422,12 @@ async function main() {
   api.idle = idle;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
+  // people and traffic (own chunk, fetched after the first frames; docs/NPC.md): ?npc=off | <density 0..2>
+  let npc: import('./npc').NpcHandle | null = null;
+  if (params.get('npc') !== 'off' && (params.has('npc') || (!bench && !params.has('cinematic')))) {
+    void new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }).then(() => import('./npc')).then((m) => m.installNpcs(api, { params, data }))
+      .then((h) => { npc = h; api.npc = h; }).catch((e) => console.warn('people and traffic failed to load', e));
+  }
   if (bench) {
     overlay.hidden = true;
     void perf.runBench(api, () => { overlay.hidden = false; });
@@ -457,10 +463,11 @@ async function main() {
   const contact = new ContactBodies(terrain.ground, (x, z) => terrain.heightAt(x, -z));
   const collectBodies = (add: ContactBodies['add']) => {
     const f = player.feet;
-    if (player.modeId !== 'drive') add(f.x, f.y, f.z, 0.6, 0.42);
+    if (player.modeId !== 'drive') add(f.x, f.y, f.z, 0.6, 0.42, true);
     const others = social.net?.players?.list();
     if (others) for (const o of others) if (o.state.mode !== 'drive') add(o.state.position.x, o.state.position.y, o.state.position.z, 0.6, 0.42);
     for (const b of play.buggies.buggies) { const q = b.visual.root.position; add(q.x, q.y, q.z, 1.7, 0.5); }
+    npc?.parts.people?.contacts?.(add); // after the player's own: the nearest few win
   };
 
   const heroes = heroManager();
@@ -483,6 +490,7 @@ async function main() {
     contact.update(camera, collectBodies);
     birds.update(dt, camera);
     heroes.update(camera); // hero LOD0 streaming (every model root's userData.cmUpdate is this same call)
+    npc?.update(dt);
     pipeline.update(dt, player.feet);
     debug?.update(camera);
     updateHud(f0);
