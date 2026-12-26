@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { XY } from '../data';
-import { finalizeMaterial } from '../render/materials';
+import { finalizeMaterial, fixShadingDetail } from '../render/materials';
 
 /**
  * Road paint seen from the air. The 64 m paint tiles (streets.ts) stop at 75 m; from there on every line of the
@@ -184,7 +184,8 @@ function farPaintMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <color_fragment>', FRAG_COVER);
   };
   mat.customProgramCacheKey = () => 'cmusim-far-paint';
-  return (material = finalizeMaterial(mat, 'ground'));
+  // lean on every preset: lines a pixel or two wide show no surface detail
+  return (material = fixShadingDetail(finalizeMaterial(mat, 'ground'), 0));
 }
 
 /** `path` runs along a road (within its width): its lines keep readable from high up, a car park's or a pitch's fade */
