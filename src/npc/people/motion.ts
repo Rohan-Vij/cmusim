@@ -33,6 +33,12 @@ export function gaitFor(clips: Map<string, ClipInfo>, p: Person, speed: number, 
   return best;
 }
 
+/** The share of a clip's stride somebody takes at `k` times the clip's own speed: slower than it was made for, the steps get
+ * shorter as well as slower (never the long stride in slow motion). The pose pass bends the legs by that much less. */
+export const strideFor = (k: number) => (k >= 0.8 ? 1 : Math.max(0.25, (k / 0.8) ** 0.65));
+/** metres a foot goes round for every radian turned on the spot */
+export const PIVOT = 0.22;
+
 /** the whole body of somebody standing; `dice` 0..1 picks among the variants */
 export function standingClip(p: Person, a: Activity, dice: number): string {
   const s = p.sex;
