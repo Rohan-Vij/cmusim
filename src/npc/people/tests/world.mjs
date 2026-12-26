@@ -133,7 +133,7 @@ export function run(world, opts = {}) {
   const dt = opts.dt ?? 1 / 30, t0 = opts.t0 ?? 1000, mask = opts.mask ?? world.mask ?? (world.mask = buildMask(world.obstacles, world.nav));
   let t = 0, bodies = [];
   const clock = () => t0 + t, cars = opts.cars ? streetCars(clock) : null;
-  const sim = new PeopleSim({ nav: world.nav, signals: world.signals, ground: opts.ground ?? world.ground, time: clock, players: () => bodies, carsNear: opts.carsNear ?? (cars ? cars.near : undefined), mask, capacity: opts.capacity ?? 400, landmarks: opts.landmarks, activities: opts.activities, floors: opts.floors, seed: opts.seed ?? 7 });
+  const sim = new PeopleSim({ nav: world.nav, signals: world.signals, ground: opts.ground ?? world.ground, time: clock, players: () => bodies, carsNear: opts.carsNear ?? (cars ? cars.near : undefined), mask, capacity: opts.capacity ?? 400, landmarks: opts.landmarks, lamps: opts.lamps, activities: opts.activities, floors: opts.floors, seed: opts.seed ?? 7 });
   for (const _ of sim.graph.prepare());
   sim.density = opts.density ?? 1;
   const st = sim.state, C = st.capacity, seen = new Map();

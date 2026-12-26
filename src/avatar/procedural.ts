@@ -370,3 +370,19 @@ function solveLeg(leg: Leg, side: THREE.Vector3, hipsQ: THREE.Quaternion) {
   shin.quaternion.copy(_qf.copy(_qa).invert().multiply(_qb));
   foot.quaternion.copy(_qb.invert().multiply(leg.footQ));
 }
+
+/** the camera's height over the feet (src/player/motor.ts EYE) */
+const EYE = 1.65;
+const _eye = new THREE.Vector3();
+/**
+ * First person in flight: the lean turns the body about the eye instead of the feet, so it trails behind the camera.
+ * About the feet the headless shoulders would swing 1.5 m forward, into the view. Fades in with the lean (walking: none).
+ */
+export function aroundEye(model: THREE.Object3D, lean: number) {
+  const k = Math.min(1, Math.abs(lean) / 0.25);
+  if (k === 0) return;
+  _eye.set(0, EYE, 0).applyQuaternion(model.quaternion);
+  model.position.x -= _eye.x * k;
+  model.position.y += (EYE - _eye.y) * k;
+  model.position.z -= _eye.z * k;
+}

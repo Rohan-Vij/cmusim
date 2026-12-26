@@ -5,7 +5,7 @@ import { finalizeMaterial } from '../../render/materials';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
 import { ACTIVITIES, type Activity, type AddWalker, type PeopleState } from '../types';
 import { loadPeople, type ClipInfo, type PeopleData } from './data';
-import { climateKey, climateOf, person, type Climate, type Person } from './look';
+import { climateOf, person, SLOT, turned, type Climate, type Person } from './look';
 import { gaitFor, overlayOf, seatedClip, standingClip, stay } from './motion';
 import {
   FRAG_COLOR, FRAG_GLOW, FRAG_METAL, FRAG_PARS, FRAG_ROUGH, LOOK_W, oneShadowSample, POSE_VERT, POSE_W, poseBones, poseFrag, STATE_W, VERTEX_BEGIN, VERTEX_END,
@@ -58,6 +58,7 @@ const LEVELS: Record<string, { near: number; mid: number; far: number; cull: num
   ultra: { near: 24, mid: 65, far: 150, cull: 220, close: 48, shadow: 50 },
 };
 const FADE_S = 0.35;
+const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 /** beyond LAZY m a person's clothes and clips are looked at every 4th frame; place and level of detail every frame */
 const LAZY = 25;
 /** beyond LIMB m only their place is brought up to date in between; with nobody closer everything rests in between (update) */
@@ -130,7 +131,15 @@ class Row {
   rate = 0;
   level = GONE;
   fading = 0;
-  dressed = '';
+  /** the weather they dressed for, and the activity their hands and shoulders are laden for */
+  wear: Climate | null = null;
+  laden = -1;
+  /** until when things put away and taken out are in the fading draw (0: none), and all they have on after that */
+  swap = 0;
+  readonly swapAt = [-1, -1];
+  readonly swapN = [0, 0];
+  nextParts: string[] = [];
+  nextFar: string[] = [];
   look0 = 0; look1 = 0; want0 = 0; want1 = 0;
   waveUntil = 0; waveNext = 0;
   wheel = 0;
@@ -188,8 +197,8 @@ export class PeopleRenderer {
   private q = LEVELS.high;
   private t = 1;
   private frame = 0;
+  /** what newcomers dress for: follows the weather when it has really turned */
   private climate: Climate;
-  private climateId = '';
   private climateAt = 0;
   private rootTop = 0;
   /** people drawn in the last frame */
@@ -202,6 +211,14 @@ export class PeopleRenderer {
   private cpu = 0;
   private readonly look = new THREE.Vector3();
 
+  /** the pose program is compiled: until then `update` works everything out but the poses, which are not drawn yet */
+  ready: Promise<unknown> = Promise.resolve();
+  /** everybody but the closest: compiled and shown before the fine detail, the shadow and the fade between levels */
+  get first(): readonly THREE.Object3D[] { return this.meshes.slice(1); }
+  /** false while only `first` can be drawn: nobody is at level 0 then, and changes are made at once */
+  whole = true;
+  private posing = false;
+
   static async create(o: PeopleRendererOptions): Promise<PeopleRenderer> {
     const data = await loadPeople();
     const renderer = o.renderer ?? (window as unknown as { cmusim?: { renderer?: THREE.WebGLRenderer } }).cmusim?.renderer;
@@ -211,15 +228,14 @@ export class PeopleRenderer {
     // the pose program in the background, for its own target: the first update would wait for it otherwise
     const prev = renderer.getRenderTarget();
     renderer.setRenderTarget(p.pose);
-    const ready = renderer.compileAsync(p.poseScene, p.poseCam);
+    p.ready = renderer.compileAsync(p.poseScene, p.poseCam).then(() => { p.posing = true; });
     renderer.setRenderTarget(prev);
-    await ready;
     return p;
   }
 
   private constructor(private readonly data: PeopleData, private readonly renderer: THREE.WebGLRenderer, private readonly o: PeopleRendererOptions) {
     this.state = o.state;
-    this.people = o.state.capacity;
+    this.people = o.state.capacity + 1; // (row 0 stays empty: arrive)
     const n = this.people;
     for (let i = 0; i < n; i++) this.rows.push(new Row());
     this.slotOf = new Int32Array(this.people).fill(-1);
@@ -323,7 +339,6 @@ export class PeopleRenderer {
     for (let i = 0; i < n; i++) m4[i * 16] = m4[i * 16 + 5] = m4[i * 16 + 10] = m4[i * 16 + 15] = 1;
     this.group.userData.maskProxy = this.movers;
     this.climate = this.readClimate();
-    this.climateId = climateKey(this.climate);
     onQuality((q) => { this.q = LEVELS[q] ?? LEVELS.high; });
   }
 
@@ -347,8 +362,8 @@ export class PeopleRenderer {
     this.builds = this.arrivals = 0;
     if (t > this.climateAt) { // the weather, now and then
       this.climateAt = t + 3;
-      this.climate = this.readClimate();
-      this.climateId = climateKey(this.climate);
+      const now = this.readClimate();
+      if (turned(this.climate, now)) this.climate = now;
     }
     const cam = this.o.camera, e = cam.matrixWorld.elements;
     const cx = e[12], cy = e[13], cz = e[14];
@@ -397,7 +412,7 @@ export class PeopleRenderer {
             w.y = y;
           }
           R[o + 3] = s.heading[i];
-          if (w.fading) this.level(r, dist, real);
+          if (w.fading || w.swap) this.level(r, dist, real);
           continue;
         }
         this.place(r, i, dt);
@@ -405,7 +420,9 @@ export class PeopleRenderer {
         continue;
       }
       w.seen = s.activity[i];
-      this.dress(r, s.activity[i], s.look[i], dist);
+      // out of the picture: nobody sees them change (behind the camera, or not drawn at all)
+      const hidden = !shownYet || (w.level === GONE && !w.fading) || (dist > this.q.mid && dx * e[8] + dy * e[9] + dz * e[10] > 0);
+      this.dress(r, s.activity[i], s.look[i], hidden);
       this.act(r, s.activity[i], s.speed[i], s.since[i], dist, i, w.idle);
       this.place(r, i, dt);
       if (dist < 9) this.notice(r, x, y, z, s.heading[i], dt, s.gaze ? -s.gaze[i] : undefined); else if (w.look0 !== 0 || w.look1 !== 0) this.gaze(r, 0, 0, w.idle);
@@ -456,6 +473,7 @@ export class PeopleRenderer {
   }
 
   private renderPose(rows: number) {
+    if (!this.posing) return;
     const r = this.renderer, prev = r.getRenderTarget(), auto = r.autoClear, info = r.info.autoReset, shadow = r.shadowMap.autoUpdate;
     const need = r.shadowMap.needsUpdate;
     this.pose.viewport.set(0, 0, POSE_W, rows);
@@ -478,7 +496,7 @@ export class PeopleRenderer {
       const w = this.rows[r];
       if (w.uid >= 0) continue;
       w.uid = this.state.uid[i];
-      w.act = ''; w.posture = 'stand'; w.base = w.over = null; w.busy = w.next = 0; w.shot = false; w.rate = 0; w.level = GONE; w.fading = 0; w.dressed = ''; w.seen = -1; w.idle = 0; w.y = NaN;
+      w.act = ''; w.posture = 'stand'; w.base = w.over = null; w.busy = w.next = 0; w.shot = false; w.rate = 0; w.level = GONE; w.fading = w.swap = 0; w.wear = null; w.laden = -1; w.parts = []; w.far = []; w.seen = -1; w.idle = 0; w.y = NaN;
       w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.who = null; w.rising = w.jumped = false; w.shift = 0;
       this.byUid.set(w.uid, r);
       this.slotOf[i] = r;
@@ -496,6 +514,7 @@ export class PeopleRenderer {
     for (let k = 0; k < 4; k++) this.drop(w, k);
     this.dropShadow(w);
     this.dropFade(w);
+    this.dropSwap(w);
     this.byUid.delete(w.uid);
     w.uid = -1;
     w.who = null;
@@ -512,36 +531,100 @@ export class PeopleRenderer {
     this.lookTex.needsUpdate = true;
   }
 
-  /** Clothes and props for the activity and the weather; people change out of sight (or far off). */
-  private dress(r: number, activity: number, seed: number, dist: number) {
-    const w = this.rows[r];
-    const a = ACTIVITIES[activity] ?? 'stand';
-    if (w.who && w.dressed.endsWith(this.climateId) && w.act === a) return;
-    if (w.who && w.act === a && dist < this.q.mid) return; // only the weather changed: not in front of the camera
-    const key = `${a}|${this.climateId}`;
-    if (w.dressed === key) return;
-    w.dressed = key;
-    const p = person(seed, activity, this.climate);
+  /**
+   * Clothes and things to carry. The clothes are for the weather somebody came out in and stay on; after it has turned
+   * they change where nobody sees it. What is carried goes with the activity: put away and taken out by a dither.
+   */
+  private dress(r: number, activity: number, seed: number, hidden: boolean) {
+    const w = this.rows[r], wear = w.wear && !(hidden && w.wear !== this.climate) ? w.wear : this.climate;
+    if (wear === w.wear && w.laden === activity) return;
+    if (!hidden && (w.fading || w.swap)) return; // one change after the other
+    const p = person(seed, activity, wear), had = w.who;
+    w.wear = wear;
+    w.laden = activity;
+    if (had) { // a cup keeps its colour while it is put away
+      const none = (q: Person) => !q.wheelchair && !q.parts.includes('cup') && !q.parts.includes('umbrella');
+      if (none(p) && !none(had)) for (let k = SLOT.prop * 4; k < SLOT.prop * 4 + 3; k++) p.look[k] = had.look[k];
+    }
     w.who = p;
     this.writeLook(r, p.look);
-    const same = p.parts.length === w.parts.length && p.parts.every((x, i) => x === w.parts[i]);
-    w.parts = p.parts;
-    w.far = p.far;
-    if (!same) {
-      for (let k = 0; k < 4; k++) if (w.at[k] >= 0) { this.drop(w, k); this.build(r, k); }
-      if (w.shAt >= 0) this.dropShadow(w);
-      if (w.fading) {
-        const [a, b] = w.fadeLevel;
-        this.dropFade(w);
-        this.copyFade(r, a, b);
-      }
+    if (w.swap) this.dropSwap(w);
+    if (same(w.parts, p.parts) && same(w.far, p.far)) return;
+    if (hidden || !this.whole || w.level >= GONE || !this.swapProps(r, p)) this.wearNow(r, p.parts, p.far);
+  }
+
+  /** all of it at once */
+  private wearNow(r: number, parts: string[], far: string[]) {
+    const w = this.rows[r];
+    w.parts = parts;
+    w.far = far;
+    this.rebuild(r);
+    this.dropShadow(w);
+    if (w.fading) {
+      const [a, b] = w.fadeLevel;
+      this.dropFade(w);
+      this.copyFade(r, a, b);
     }
+  }
+
+  private rebuild(r: number) {
+    const w = this.rows[r];
+    for (let k = 0; k < 4; k++) if (w.at[k] >= 0) {
+      this.drop(w, k);
+      if (!this.build(r, k)) w.level = GONE; // no room: in again as a newcomer, at a level that has some
+    }
+  }
+
+  /** what they no longer carry goes and what they now carry comes, in the fading draw; false: no room there */
+  private swapProps(r: number, p: Person): boolean {
+    const w = this.rows[r], k = w.level, old = k < 2 ? w.parts : w.far, now = k < 2 ? p.parts : p.far;
+    const lists = [old.filter((x) => !now.includes(x)), now.filter((x) => !old.includes(x))];
+    if (!lists[0].length && !lists[1].length) return false; // nothing of it to be seen at this level
+    for (let j = 0; j < 2; j++) {
+      if (!lists[j].length) continue;
+      const n = this.trisOf(lists[j], k), at = this.fades.alloc(n);
+      if (at < 0) { this.dropSwap(w); return false; }
+      this.fill(this.fades, at, r, lists[j], k, j + 1);
+      this.fades.tris += n;
+      w.swapAt[j] = at;
+      w.swapN[j] = n;
+    }
+    const both = (a: string[], b: string[]) => b.filter((x) => a.includes(x));
+    w.nextParts = p.parts;
+    w.nextFar = p.far;
+    w.parts = both(w.parts, p.parts);
+    w.far = both(w.far, p.far);
+    this.rebuild(r);
+    const o = r * STATE_W * 4;
+    this.st[o] = this.t;
+    this.st[o + 1] = 1 / FADE_S;
+    this.wrote(r);
+    w.swap = this.t + FADE_S;
+    return true;
+  }
+
+  private swapped(r: number) {
+    const w = this.rows[r];
+    this.dropSwap(w);
+    this.wearNow(r, w.nextParts, w.nextFar);
+  }
+
+  private dropSwap(w: Row) {
+    for (let j = 0; j < 2; j++) {
+      if (w.swapAt[j] >= 0) this.fades.free(w.swapAt[j], w.swapN[j]);
+      w.swapAt[j] = -1;
+    }
+    w.swap = 0;
   }
 
   // ---------------------------------------------------------------------------------------------- levels of detail
   /** dist: scaled by the lens; real: metres */
   private level(r: number, dist: number, real: number) {
     const w = this.rows[r], q = this.q, t = this.t;
+    if (w.swap) {
+      if (t < w.swap) return;
+      this.swapped(r);
+    }
     if (w.fading) {
       if (t < w.fading) return;
       this.dropFade(w);
@@ -552,7 +635,7 @@ export class PeopleRenderer {
     // hysteresis: a step down only past the edge
     if (want > cur && cur < GONE && cur < 3 && dist < (cur === 0 ? q.near : cur === 1 ? q.mid : q.far) * h) want = cur;
     if (real > (cur < GONE ? q.cull : q.cull * 0.96)) want = GONE;
-    if (want === 0 && cur !== 0 && this.close >= q.close) want = 1;
+    if (want === 0 && cur !== 0 && (this.close >= q.close || !this.whole)) want = 1;
     // from one level to the next only, quicker when several are due (flying past)
     let fade = FADE_S;
     if (cur < GONE && Math.abs(want - cur) > 1) { want = cur + Math.sign(want - cur); fade = 0.12; }
@@ -563,7 +646,7 @@ export class PeopleRenderer {
       if (!this.build(r, want)) { if (want !== 0 || cur === 1 || !this.build(r, want = 1)) return; }
     }
     // during the change both levels are in the fading draw; no room there (very many at once): at once
-    if (!this.copyFade(r, cur, want)) fade = 1e-3;
+    if (!this.whole || !this.copyFade(r, cur, want)) fade = 1e-3;
     if (cur < GONE) this.drop(w, cur);
     // somebody new appears by the same dither
     const o = r * STATE_W * 4;
@@ -584,9 +667,9 @@ export class PeopleRenderer {
       const level = k ? b : a;
       w.fadeLevel[k] = level;
       if (level < 0 || level >= GONE) continue;
-      const n = this.trisOf(w, level), at = this.fades.alloc(n);
+      const list = level < 2 ? w.parts : w.far, n = this.trisOf(list, level), at = this.fades.alloc(n);
       if (at < 0) { this.dropFade(w); return false; }
-      this.fill(this.fades, at, r, w, level);
+      this.fill(this.fades, at, r, list, level);
       this.fades.tris += n;
       w.fadeAt[k] = at;
       w.fadeN[k] = n;
@@ -607,20 +690,20 @@ export class PeopleRenderer {
     this.close = n;
   }
 
-  private trisOf(w: Row, level: number): number {
+  /** list: parts for level 0 and 1, far pieces for 2 and 3 */
+  private trisOf(list: readonly string[], level: number): number {
     let n = 0;
-    if (level < 2) for (const p of w.parts) n += this.data.meta.parts[p][level][1];
-    else for (const p of w.far) n += this.data.meta.parts[`l${level}_${p}`][level][1];
+    for (const p of list) n += this.data.meta.parts[level < 2 ? p : `l${level}_${p}`][level][1];
     return n / 3;
   }
 
   /** Write a person's triangles for a level into free index memory. */
   private build(r: number, level: number): boolean {
-    const w = this.rows[r];
-    const n = this.trisOf(w, level);
+    const w = this.rows[r], list = level < 2 ? w.parts : w.far;
+    const n = this.trisOf(list, level);
     const at = this.levels[level].alloc(n);
     if (at < 0) return false;
-    this.fill(this.levels[level], at, r, w, level);
+    this.fill(this.levels[level], at, r, list, level);
     this.levels[level].tris += n;
     w.at[level] = at;
     w.n[level] = n;
@@ -628,11 +711,11 @@ export class PeopleRenderer {
     return true;
   }
 
-  private fill(b: Blocks, at: number, r: number, w: Row, level: number) {
-    const src = this.data.index, dst = b.attr.array as Uint32Array, parts = this.data.meta.parts, tag = r << 16;
+  /** prop: 1 being put away, 2 being taken out (shaders.ts) */
+  private fill(b: Blocks, at: number, r: number, list: readonly string[], level: number, prop = 0) {
+    const src = this.data.index, dst = b.attr.array as Uint32Array, parts = this.data.meta.parts, tag = r << 16 | prop << 26;
     const start = at * b.unit * 3;
     let o = start;
-    const list = level < 2 ? w.parts : w.far;
     for (let i = 0; i < list.length; i++) {
       const [a, n] = parts[level < 2 ? list[i] : `l${level}_${list[i]}`][level];
       for (let k = a; k < a + n; k++) dst[o++] = src[k] | tag;
@@ -652,9 +735,9 @@ export class PeopleRenderer {
     const w = this.rows[r];
     if (w.shAt >= 0) { if (dist > this.q.shadow * 1.1) this.dropShadow(w); return; }
     if (dist > this.q.shadow || this.builds >= 24) return;
-    const n = this.trisOf(w, 1), at = this.shade.alloc(n);
+    const n = this.trisOf(w.parts, 1), at = this.shade.alloc(n);
     if (at < 0) return;
-    this.fill(this.shade, at, r, w, 1);
+    this.fill(this.shade, at, r, w.parts, 1);
     this.shade.tris += n;
     w.shAt = at; w.shN = n;
     this.builds++;
@@ -849,9 +932,10 @@ export class PeopleRenderer {
     this.t = 1;
     for (let r = 0; r < this.rows.length; r++) {
       const o = r * STATE_W * 4, w = this.rows[r];
-      s[o + 16] -= d; s[o + 17] -= d; s[o + 22] -= d; s[o + 26] -= d;
+      s[o] -= d; s[o + 16] -= d; s[o + 17] -= d; s[o + 22] -= d; s[o + 26] -= d;
       w.busy -= d; w.next -= d; w.waveUntil -= d; w.waveNext -= d;
       if (w.fading) w.fading = Math.max(1e-6, w.fading - d);
+      if (w.swap) w.swap = Math.max(1e-6, w.swap - d);
     }
     this.climateAt = 0;
     this.stTex.clearUpdateRanges();

@@ -219,11 +219,11 @@ export class HalfAO {
 
   setSize(w: number, h: number) { for (const t of this.targets) t.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); }
 
-  /** AO of the scene drawn at rw × rh with the projection offset by `jx`, `jy` scene px; off: AO_AT answers 1 */
-  render(r: THREE.WebGLRenderer, q: Quad, cam: THREE.PerspectiveCamera, rw: number, rh: number, on: boolean, jx = 0, jy = 0) {
-    this.uniforms.uAO.value = on ? 0.8 : 0;
+  /** AO of the scene drawn at rw × rh with the projection offset by `jx`, `jy` scene px; `amount` 0..1 of its strength, 0: AO_AT answers 1 */
+  render(r: THREE.WebGLRenderer, q: Quad, cam: THREE.PerspectiveCamera, rw: number, rh: number, amount: number, jx = 0, jy = 0) {
+    this.uniforms.uAO.value = 0.8 * amount;
     (this.uniforms.uNF.value as THREE.Vector2).set(cam.near, cam.far);
-    if (!on) return;
+    if (amount <= 0) return;
     const aw = Math.ceil(rw / 2), ah = Math.ceil(rh / 2), P = cam.projectionMatrix.elements;
     for (const t of this.targets) t.viewport.set(0, 0, aw, ah);
     (this.uniforms.uAOSize.value as THREE.Vector2).set(aw, ah);

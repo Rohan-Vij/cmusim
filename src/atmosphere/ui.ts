@@ -201,11 +201,11 @@ export class WeatherPanel {
     const g = graphics.state;
     this.panel.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => {
       b.classList.toggle('on', b.dataset.q === g.choice);
-      b.classList.toggle('busy', g.applying !== null && b.dataset.q === g.choice);
+      b.classList.toggle('busy', g.preparing !== null && b.dataset.q === g.choice);
       if (b.dataset.q === 'auto') b.textContent = g.choice === 'auto' ? choiceLabel('auto', g.auto) : 'Auto';
     });
     let note: string;
-    if (g.applying) note = `applying ${g.applying}…`;
+    if (g.preparing) note = `Preparing ${g.preparing[0].toUpperCase()}${g.preparing.slice(1)}…`;
     else if (g.choice === 'ultra') note = 'for powerful GPUs';
     else if (g.choice === 'auto') note = g.autoStep ? 'detected, steps down if slow' : 'detected';
     else note = g.url ? 'set by ?quality= in the URL' : 'your choice';
