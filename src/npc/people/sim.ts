@@ -462,7 +462,7 @@ export class PeopleSim {
       const round = this.detT[i] > 0; // going round something solid
       if (round) this.detT[i] -= dt;
       err = wrap((round ? this.detA[i] : Math.atan2(dx, dy)) - this.h[i]);
-      if (this.spd[i] > 0.05 || v > 0.05) this.rotate(i, err, dt, this.role[i] === ROLE.jogger ? 3.4 : 3); else this.turn[i] = 0;
+      if (this.spd[i] > 0.05 || v > 0.05) this.rotate(i, err, dt, this.role[i] === ROLE.jogger ? 3.4 : this.spd[i] > 0.7 ? 2.1 : 3); else this.turn[i] = 0;
     }
     const a = Math.abs(err);
     v *= a > 1.3 ? 0.12 : a > 0.35 ? 1 - 0.85 * ((a - 0.35) / 0.95) : 1;
@@ -553,9 +553,15 @@ export class PeopleSim {
       const l = this.slotFor(this.lead[i]);
       if (l >= 0 && l !== i) {
         const behind = this.dest[i] === this.dest[l] ? this.rem[i] - (this.rem[l] + row * 1.05) : this.dest[i] < this.dest[l] ? 3 : -3;
-        const lv = this.mode[l] === MODE.route ? Math.max(this.spd[l], 0.5) : 0.9;
-        v = kind === KIND.crosswalk ? v : lv * (1 + clamp(behind * 0.45, -0.6, 0.45));
-        if (behind < -1.2 && kind !== KIND.crosswalk) cap = Math.min(cap, 0.35);
+        if (kind !== KIND.crosswalk) {
+          // at a walk or not at all: whoever is ahead of a lead who stands stands too, and far ahead waits for them
+          const lv = this.mode[l] === MODE.route ? this.spd[l] : 0.9;
+          v = Math.max(0.55, Math.max(lv, 0.5) * (1 + clamp(behind * 0.45, -0.4, 0.45)));
+          if (this.dest[i] === this.dest[l] && behind < (spd[i] < 0.1 ? (lv < 0.2 ? 0.5 : -0.8) : lv < 0.2 ? 0 : -3)) {
+            cap = 0;
+            if (this.stuck[i] > 8) { this.lead[i] = 0; this.gsize[i] = 1; this.slot[i] = 0; } // that takes too long: on alone
+          }
+        }
       } else if (l === i) {
         const lag = this.groupLag(i);
         if (lag > 2.5 && kind !== KIND.crosswalk) { v *= lag > 6 ? 0 : 0.6; if (lag > 6) { this.wait[i] += dt; waiting = true; if (this.wait[i] > 60) this.disband(i); } }
@@ -893,7 +899,7 @@ export class PeopleSim {
         if (t > 2.8) continue;
         const lc = l + wl * t, fc = f + wf * t;
         if (Math.abs(lc) >= need || Math.abs(fc) > need + 0.3) continue;
-        if (mates) { if (f > 0.15 && Math.abs(l) < 0.45 && f < 1.1) cap = Math.min(cap, Math.max(0.2, vj * 0.95)); continue; }
+        if (mates) { if (this.lead[i] !== uid[i] && f > 0.15 && Math.abs(l) < 0.45 && f < 1.1) cap = Math.min(cap, vj < 0.15 ? 0.2 : Math.max(0.5, vj * 0.95)); continue; }
         const near = t < 1.1 ? 1 : (2.8 - t) / 1.7;
         if (!still && vj > 0.25 && c > -0.5 && c < 0.6) {
           // crossing paths: one of the two gives way, both a little when it is too close
