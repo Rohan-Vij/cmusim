@@ -13,7 +13,8 @@ import { foliageDepthMaterial, foliageMaterial } from './foliage';
  *           bareTrees.ts SEG. Trunk and limbs (class 0) take the tree's full scale; finer wood stays round under it,
  *           bends its normals toward the crown's outside so it lights evenly, and narrows away once it would draw thinner
  *           than ~0.4 px, so it fades into the haze instead of aliasing; twigs (class 2) are gone by uTwigFar.y
- *   haze    the twig haze shell of a leaf-off crown: one alpha-blended layer (the near side), a cloud of fine twigs
+ *   haze    the twig haze shell of a leaf-off crown: alpha-blended, a cloud of fine twigs. Both its sides draw: the limbs stand
+ *           between them, so only half of the haze veils them
  */
 export const treeUniforms = {
   /** pixels per world unit at view distance 1 (set per frame by TreeField) */
@@ -22,7 +23,7 @@ export const treeUniforms = {
   uTwigFar: { value: new THREE.Vector2(50, 70) },
   /** distance band (m) over which a 3D crown morphs to the impostor's ellipsoid */
   uMorph: { value: new THREE.Vector2(1e6, 1e6 + 1) },
-  /** haze opacity per shell layer (two layers' worth is drawn at once) */
+  /** haze opacity per shell layer */
   uHazeA: { value: 0.34 },
 };
 
@@ -117,8 +118,9 @@ const TEX3 = `textureLod(uLsNoise3, (x) * ${(1 / NOISE3_CELLS).toFixed(8)}, 0.0)
 
 /** `tex`: haze shells in crown-box space (rows of positions and normals); the instance matrix maps the box to the crown */
 export function hazeMaterial(tex: THREE.Texture): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, transparent: true, depthWrite: false });
+  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   mat.name = 'cm-tree-haze';
+  mat.forceSinglePass = true; // one draw, not back + front passes: one even tone, the order hardly shows
   mat.userData.uniforms = { uPull: { value: tex }, uHazeA: treeUniforms.uHazeA, uLsNoise3: { get value() { return noise3Texture(); } } };
   mat.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
@@ -142,9 +144,8 @@ vec3 hR=vCmW-vHzC;vec2 hP=vec2(dot(hR,hX),dot(hR,hY))*vHzR.x;float rho=length(hP
 float sd=vHzR.y;
 float f=.6*hzN(vec3(hU*11.,rho*1.5+sd))+.4*hzN(vec3(hU*29.,rho*3.5+sd*1.7));
 float aa=clamp(1.-fwidth(f)*2.5,0.,1.)*smoothstep(.06,.3,rho);
-float fib=mix(.9,smoothstep(.3,.72,f)*1.9,aa*.6);
-float al=min(uHazeA*smoothstep(0.,.8,ndv)*fib,1.)*smoothstep(1.5,6.,hD);
-diffuseColor.a*=al*(2.-al);
+float fib=mix(.9,smoothstep(.3,.72,f)*1.9,aa);
+diffuseColor.a*=uHazeA*smoothstep(0.,.8,ndv)*fib*smoothstep(1.5,6.,hD);
 // light it as a cloud of fine twigs (mostly from above), not as the shell it is drawn on
 normal=normalize(normal*.35+(viewMatrix*vec4(0,1,0,0)).xyz*.65);}`);
   };
