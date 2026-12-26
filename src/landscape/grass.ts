@@ -169,15 +169,15 @@ export class GrassRing {
                 gwRot = h2.y * 6.2831;
                 gwWide = inversesqrt(share) * (1.0 + 0.05 * dist);
                 // the lawn's colour here, then the tuft's own share of it, which fades out toward the ring's edge
-                float nearK = 1.0 - smoothstep(0.3, 0.9, dist / uGrassR);
+                float nearK = 1.0 - smoothstep(0.12, 0.62, dist / uGrassR);
                 vec3 c = gLawnTone(gSlot(s, 0).rgb, n.x, n.y, look.z * n.z);
                 float tk = color.r;
-                float dry = 0.05 + 0.2 * smoothstep(0.55, 0.85, n.y) + 0.35 * wear;
+                float dry = 0.025 + 0.1 * smoothstep(0.55, 0.85, n.y) + 0.3 * wear;
                 vec3 own = c * (0.85 + 0.3 * h4.y) * mix(vec3(0.92, 0.99, 1.06), vec3(1.08, 1.01, 0.9), fract(h3.x * 9.7));
-                if (fract(h4.x * 7.3 + h3.y) < dry) own = gDry(c, 0.8) * 1.1;
+                if (fract(h4.x * 7.3 + h3.y) < dry) own = mix(c, vec3(1.25, 1.05, 0.42) * dot(c, vec3(0.3, 0.6, 0.1)), 0.65) * 1.1; // straw
                 if (gwKind > 0.5) own = c * vec3(0.72, 0.95, 0.78);
-                own *= mix(0.9, 1.35, tk) * mix(uGrassFoot, 1.0, 0.7 * tk);
-                c = mix(c, own, 0.2 + 0.8 * nearK);
+                own *= mix(0.95, 1.4, tk) * mix(uGrassFoot, 1.0, 0.7 * tk);
+                c = mix(c, own, 0.08 + 0.92 * nearK);
                 if (uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * look.y * (0.7 + 0.6 * gwDry(lp)));
                 c = cmGrassTone(c, n1, n.w, 1.0);
                 if (gwKind > 1.5) c = mix(vec3(0.62, 0.6, 0.55), vec3(0.8, 0.78, 0.74), tk);

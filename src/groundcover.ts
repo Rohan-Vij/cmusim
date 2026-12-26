@@ -642,6 +642,13 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             phi = dot(P, W);
             vec2 gphi = vec2(mix(P.y - P.x, P.w - P.z, f.y), mix(P.z - P.x, P.w - P.y, f.x));
             aa = abs(dot(gphi, gTcDx)) + abs(dot(gphi, gTcDy));
+            // the larger share is not always the side the pixel lies on (corners, bends): the distance decides, or the
+            // pixel would show the flat colour of the slot across the edge instead of its pattern
+            if (phi < 0.0) {
+              float s1 = best.x;
+              best = vec2(s2, s2 == S.x ? t0.g : s2 == S.y ? t1.g : s2 == S.z ? t2.g : t3.g);
+              s2 = s1; phi = -phi;
+            }
             sa = sf = int(best.x * 255.0 + 0.5); ga = best.y;
             // the class across the nearest edge: the other slot in this cell, else (a cell of one slot
             // near an edge) the across-slot stored with the nearest tap
@@ -691,14 +698,14 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
               if ((int(rv.w + 0.5) & ${G_NATURAL - 1}) == ${PAT.grass}) {
                 vec2 p = lp;
                 float rag = G_TUFT + 0.5 * G_CLUMP - 0.75;
-                d2 += rag * 0.09;
+                d2 += rag * 0.06;
                 float creep = smoothstep(0.0, 0.012 + aa, d2 - 0.012) * step(dl, 0.0) * edgeK;
-                c = mix(c, gDry(rv.rgb, uLsSeason.x) * (0.72 + 0.3 * G_TUFT), creep * 0.9);
+                c = mix(c, gDry(rv.rgb, uLsSeason.x) * (0.45 + gTurf(lp, gFp).r), creep * 0.9);
               }
               #endif
               float ew = max(aa, 0.004);
               float inV = smoothstep(-ew * 0.5, ew * 0.5, dl);
-              float gap = inV * (1.0 - smoothstep(0.03, 0.065 + ew, d2));
+              float gap = inV * (1.0 - smoothstep(0.02, 0.055 + ew, d2));
               float worn = inV * (1.0 - smoothstep(0.05, 0.28, d2));
               float wash = (1.0 - inV) * (1.0 - smoothstep(0.0, 0.05 + ew, -dl));
               c *= 1.0 - 0.14 * worn * edgeK;

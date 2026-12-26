@@ -29,8 +29,8 @@ float gCloverShare(float clover) { return smoothstep(0.55, 0.85, clover) * 0.6; 
 // trampling 0 .. 1: paved = share of walks around (groundRaster.ts pavedMap: about 0.5 along a straight edge, more in
 // the corner between two walks, where people cut across), n = patch noise: a trodden edge is never an even band
 float gLawnWear(float paved, float n) {
-  float w = smoothstep(0.25, 0.85, paved);
-  return w * smoothstep(0.3, 0.7, n + 0.45 * w);
+  float w = smoothstep(0.15, 0.7, paved);
+  return w * smoothstep(0.35, 0.75, n + 0.25 * w);
 }
 vec3 gDry(vec3 c, float amt) {
   vec3 straw = vec3(dot(c, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
