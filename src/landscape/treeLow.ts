@@ -26,7 +26,9 @@ import { bulbColour, TRUNK, windStrand, type ChunkLOD, type TreeItem, type TreeS
  *         blob offset along the sun (one instanced draw). high / ultra: unchanged.
  * Every program exists at load (warm stand-ins, and the warm-up sees every caster with its original flag).
  */
-const NEAR_CAST = 30;
+const NEAR_CAST = 60;
+/** m the casters reach further, by mode: the solid crowns are cheap, medium's real ones are not */
+const REST = { low: 60, near: 24, full: 0 };
 /** leaf density below which a deciduous tree draws as bare branch strokes at low */
 const BARE = 0.35;
 
@@ -255,7 +257,7 @@ export async function installTreeLow(set: TreeSet, quality: string) {
       for (const [im, i, m] of moved) { im.setMatrixAt(i, m); im.instanceMatrix.needsUpdate = true; }
       moved.length = 0;
     }
-    shadows.setActive(mode === 'full' ? null : low ? lowKinds : mode === 'near' ? nearKinds : null, NEAR_CAST, warming);
+    shadows.setActive(mode === 'full' ? null : low ? lowKinds : mode === 'near' ? nearKinds : null, NEAR_CAST, REST[mode], warming);
     dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'trees' } }));
   };
 

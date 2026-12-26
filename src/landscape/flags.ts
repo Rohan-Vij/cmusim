@@ -306,6 +306,7 @@ export function buildFlags(objects: FlagObject[], ground: Ground): { group: THRE
     const m = new THREE.Matrix4();
     c.pos.forEach((p, n) => inst.setMatrixAt(n, m.makeTranslation(p.x - lod.position.x, p.y - lod.position.y, p.z - lod.position.z)));
     inst.castShadow = true;
+    inst.userData.shadowDynamic = true; // C2: the cloth waves, so its shadow is drawn every frame
     inst.customDepthMaterial = depth;
     inst.receiveShadow = true;
     inst.name = 'objects:flagpole:flag';

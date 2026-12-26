@@ -15,8 +15,8 @@ import { LS_CHOICE, LS_MEASURED, readMeasured, resolveStartQuality, SS_STEPPED, 
  *                                                         full-res GTAO (16 samples), bloom, 8 lamp lights
  *
  * The cost is mostly fill rate (shadow atlas, full-screen passes) plus vegetation triangles. The shadow
- * atlas is only re-rendered when the camera, the sun or a dynamic caster moved (src/render/pipeline.ts),
- * throttled per cascade at low / medium (SHADOW_CADENCE).
+ * atlas is cached on every preset (src/render/shadowCascades.ts): static casters are redrawn a few per frame as the
+ * camera moves on, moving ones every frame.
  * Which preset a session starts at (startQuality, the rules in src/render/qualityAuto.ts): ?quality= wins, then the
  * choice saved by the Graphics picker (the weather & time panel, T; the touch menu's GRAPHICS), then Auto: the preset
  * measured on this device with this build, else the detected one (detectQuality: phones / tablets low;
@@ -48,12 +48,13 @@ export interface QualitySettings {
   lean?: boolean;
   /** per-cascade shadow map size (the sun uses a 2-cascade atlas) */
   shadowMap: number;
-  /** shadow distance from the camera (m) */
+  /** shadow distance of three's own cascade fit (m along the view; cinema only) */
   shadowFar: number;
+  /** distance from the camera (m, any direction) the sharp cascade and all shadows reach (src/render/shadowCascades.ts) */
+  shadowNear: number;
+  shadowReach: number;
   /** PCF filter radius (texels) */
   shadowRadius: number;
-  /** re-render the shadow atlas at most every N frames (and only when something moved) */
-  shadowInterval: number;
   ao: 'off' | 'half' | 'full';
   aoSamples: number;
   bloom: boolean;
@@ -63,12 +64,6 @@ export interface QualitySettings {
   envSize: number;
   /** shader micro-detail (0..1) */
   detail: number;
-  /** shadow cadence (SHADOW_CADENCE below; src/render/shadowPolicy.ts ShadowCascades): the far cascade's
-   *  shadowInterval (default shadowInterval) */
-  shadowFarInterval?: number;
-  /** cascade coverage padding (fraction of the fitted radius): slack that keeps a stale cascade tile valid
-   *  while the camera moves, for that much less texel density (default 0 = three's tight fit) */
-  shadowPad?: number;
   /** 'major': only buildings, hero proxies, bridges, trees, terrain, tall walls and large structures cast;
    *  the C2 small casters (plants, hedges, rails, low walls, steps, poles) don't (default 'all') */
   shadowCasters?: 'all' | 'major';
@@ -89,26 +84,16 @@ export interface QualitySettings {
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
-  low: { pixelRatio: 1, msaa: 0, aa: 'fxaa', lean: true, shadowMap: 1024, shadowFar: 120, shadowRadius: 1.5, shadowInterval: 2, ao: 'off', aoSamples: 0, bloom: false, lampLights: 0, envSize: 64, detail: 0.5, shading: 0, skyClouds: 'baked' },
-  medium: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 300, shadowRadius: 2, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 4, envSize: 128, detail: 1, shading: 1, skyClouds: 'baked' },
-  high: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'baked' },
+  low: { pixelRatio: 1, msaa: 0, aa: 'fxaa', lean: true, shadowMap: 1024, shadowFar: 120, shadowNear: 45, shadowReach: 170, shadowRadius: 1.5, ao: 'off', aoSamples: 0, bloom: false, lampLights: 0, envSize: 64, detail: 0.5, shading: 0, skyClouds: 'baked' },
+  medium: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 300, shadowNear: 105, shadowReach: 400, shadowRadius: 2, ao: 'half', aoSamples: 8, bloom: true, lampLights: 4, envSize: 128, detail: 1, shading: 1, skyClouds: 'baked' },
+  high: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 420, shadowNear: 130, shadowReach: 560, shadowRadius: 2.5, ao: 'half', aoSamples: 8, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'baked' },
   // the pre-rebalance 'high', verbatim (opt-in)
-  ultra: { pixelRatio: 1.5, msaa: 4, aa: 'none', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'full', aoSamples: 16, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'live' },
+  ultra: { pixelRatio: 1.5, msaa: 4, aa: 'none', shadowMap: 2048, shadowFar: 420, shadowNear: 130, shadowReach: 560, shadowRadius: 2.5, ao: 'full', aoSamples: 16, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'live' },
 };
 
-/**
- * Shadow cadence per preset, laid over QUALITY (its shadowInterval wins over the table above). At low /
- * medium the near cascade re-renders at most every 4th / 2nd frame while the view moves and the far one
- * every 8th / 4th, sooner when a tile stops covering the view; only major casters draw into the atlas.
- * high / ultra keep the per-frame atlas with every caster.
- */
-const SHADOW_CADENCE: Record<Quality, Pick<QualitySettings, 'shadowInterval' | 'shadowFarInterval' | 'shadowPad' | 'shadowCasters'>> = {
-  low: { shadowInterval: 4, shadowFarInterval: 8, shadowPad: 0.1, shadowCasters: 'major' },
-  medium: { shadowInterval: 2, shadowFarInterval: 4, shadowPad: 0.1, shadowCasters: 'major' },
-  high: { shadowInterval: 1, shadowFarInterval: 1, shadowPad: 0, shadowCasters: 'all' },
-  ultra: { shadowInterval: 1, shadowFarInterval: 1, shadowPad: 0, shadowCasters: 'all' },
-};
-for (const q of QUALITIES) Object.assign(QUALITY[q], SHADOW_CADENCE[q]);
+/** Caster set per preset. Cached shadows (src/render/shadowCascades.ts) make small casters nearly free per frame. */
+const SHADOW_CASTERS: Record<Quality, QualitySettings['shadowCasters']> = { low: 'major', medium: 'all', high: 'all', ultra: 'all' };
+for (const q of QUALITIES) QUALITY[q].shadowCasters = SHADOW_CASTERS[q];
 
 /**
  * The cinema tier (offline video only, never a default): ultra plus 4096² cascades with a tighter PCF (the sub-frames'
