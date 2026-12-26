@@ -89,7 +89,8 @@ export function solidCrown(crown: THREE.BufferGeometry, conifer: boolean, seed: 
   for (let s = 0; s < S; s++) idx.push(top, 1 + K * S + s, 1 + K * S + ((s + 1) % S));
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
+  // the rings run clockwise seen from outside: turn every triangle to face out
+  g.setIndex(idx.reverse());
   g.computeVertexNormals();
   // baked light: darker underneath and inside, a little per-vertex variation instead of a noise texture
   g.userData.hull = { y0, y1, dy, K, S, ring } satisfies Hull;
