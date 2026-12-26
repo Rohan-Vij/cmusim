@@ -45,7 +45,10 @@
       "tennis_courts_floor (3607 nodes)",
       "phipps_welcome_court (391 nodes)",
       "phipps_welcome_court_mouth (97 nodes)",
-      "purnell_arcade_north (98 nodes)"
+      "purnell_arcade_north (98 nodes)",
+      "alumni_lot_bays_west (196 nodes)",
+      "alumni_lot_bays_east (246 nodes)",
+      "tepper_east_posts (46 nodes)"
     ],
     "encoding": "u16-delta",
     "scale": 0.01,
