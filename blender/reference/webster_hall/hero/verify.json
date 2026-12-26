@@ -3,11 +3,11 @@
  "roof_residual_median_abs": 0.03,
  "roof_residual_p95_abs": 0.35,
  "roof_bias_median": -0.02,
- "iou_lidar": 0.8552,
- "iou_osm": 0.8803,
- "iou_lidar_tolerant": 0.9329,
- "cells_lidar_only_beyond_1m": 268,
- "cells_model_only_beyond_1m": 25,
+ "iou_lidar": 0.857,
+ "iou_osm": 0.8844,
+ "iou_lidar_tolerant": 0.9331,
+ "cells_lidar_only_beyond_1m": 272,
+ "cells_model_only_beyond_1m": 19,
  "lidar_only_sample_xy": [
   [
    -531.0,
@@ -61,51 +61,51 @@
  "model_only_sample_xy": [
   [
    -484.0,
-   204.0
+   206.0
   ],
   [
    -484.0,
-   206.0
-  ],
-  [
-   -483.0,
-   204.0
+   207.0
   ],
   [
    -483.0,
    206.0
   ],
   [
-   -482.0,
-   204.0
+   -483.0,
+   207.0
   ],
   [
    -482.0,
    206.0
+  ],
+  [
+   -482.0,
+   207.0
   ],
   [
    -481.0,
    206.0
   ],
   [
+   -481.0,
+   207.0
+  ],
+  [
    -480.0,
    206.0
+  ],
+  [
+   -480.0,
+   207.0
   ],
   [
    -479.0,
    206.0
   ],
   [
-   -478.0,
-   206.0
-  ],
-  [
-   -477.0,
-   206.0
-  ],
-  [
-   -477.0,
-   208.0
+   -479.0,
+   207.0
   ]
  ],
  "model_max_z": 59.45,
@@ -208,11 +208,11 @@
   "p95_abs": "<= 1.0 m"
  },
  "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\webster_hall\\ref.json",
- "iou_waiver": "Webster Hall Parking Garage (221 cells) and Bellefield Towers (41 cells) lie inside verify's 6 m band; excluding them iou_lidar_tolerant \u2248 0.993; the 25 model-only cells are the glazed Fifth Ave marquee and its wall-hung canopy slab (lidar front edge 7.3 m out, no returns behind it)",
+ "iou_waiver": "Webster Hall Parking Garage (221 cells) and Bellefield Towers (41 cells) lie inside verify's 6 m band; the remaining model-only cells are the Fifth Ave marquee and its wall-hung canopy slab, which stand in the lidar shadow of the cornice",
  "gate_missed": [],
  "targets_missed": [
-  "iou_lidar_tolerant 0.9329 (>= 0.97)",
-  "cells_model_only_beyond_1m 25 (<= 0)"
+  "iou_lidar_tolerant 0.9331 (>= 0.97)",
+  "cells_model_only_beyond_1m 19 (<= 0)"
  ],
  "ok": true,
  "slug": "webster_hall",

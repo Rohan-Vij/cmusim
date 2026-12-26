@@ -165,7 +165,7 @@ The massing stays the source for the shadow and the collider. Faces are grouped 
   which stands on slim posts. Its top is level with the base ledge. It is now a 0.42 m slab (14.85–15.27) with the same
   footprint as before.
 - **New `M_CanopyS`, the Fifth Ave entrance marquee.**
-  - Lidar: the front edge is at bar frame v 247.1 (7.3 m out from the wall), top 12.56–12.71, across u −461.6..−455.8.
+  - **Superseded, see "Canopy depth, Dec 2026" at the end.** Lidar: the front edge is at bar frame v 247.1 (7.3 m out from the wall), top 12.56–12.71, across u −461.6..−455.8.
   - The strip between that edge and the wall has no returns at all, not even ground. The likely reason is a glazed
     roof, so the top is `MAT_SkylightGlass`. The red fascia reads WEBSTER / HALL.
   - **It causes the 16 `cells_model_only_beyond_1m`.** For the review: this is a lidar shadow, not a model error.
@@ -249,7 +249,7 @@ With the two neighbours left out, the tolerant IoU is about 0.996. Suggested wai
 
 - **The rounded corner has no windows.** Street View shows a stack of windows on the curve. It is modelled as 8 flat
   segments of 0.5 m, too narrow for openings.
-- **Fifth Ave marquee depth** (7.3 m) rests on the lidar front edge alone. If the review judges it shallower, shorten
+- **Fifth Ave marquee depth** (settled Dec 2026, see the last section): 7.3 m rests on the lidar front edge alone. If the review judges it shallower, shorten
   `_cv0` in `massing.py`, which also clears the model-only cells.
 - **Assumed rather than measured:**
   - the base storey heights;
@@ -288,3 +288,20 @@ With the two neighbours left out, the tolerant IoU is about 0.996. Suggested wai
   gone (`F_WestAnnex_S2` is now a plain skin, `F_WestAnnex_S2_d` only carries the coping belt), and the annex is buff
   brick (`MAT_BuffBrick`) instead of `MAT_BrickRed`. Verify: `iou_lidar_tolerant` 0.9329 (0.9339 before; same waiver),
   roof median 0.03. Pack: 987.5 kB, 12 primitives, 39,500 triangles.
+
+## Canopy depth, Dec 2026
+
+The Fifth Ave marquee was 7.3 m deep (slab 7.5 m) and stood 2.3 m (slab 2.4 m) past our kerb line, over the road. It is
+now **4.0 m** deep (slab 4.2 m) from the massing wall: `_cv0` 247.1 → 250.4 in `massing.py`, and `facades.py` reads it from
+there for the slab, the tie rods and `SIGN_1`.
+
+- **The lidar edge was most likely a parked vehicle.** The 38 returns (one flight line) cover v 247.06–248.14,
+  u −460.4..−455.6, z 12.56–12.73: 4.8 m long, 2.95–3.1 m above the street, outer side 2.3 m from the kerb line, which is
+  where a van or box truck at the kerb would be. The class 2 ground returns beside them are carriageway: the cross-fall
+  goes on falling to v 247.0 with no kerb step. Not proof: the roof tilts 9 % down toward the wall.
+- **The real front edge is in the scan shadow.** From v 248.1 to the wall there are no returns of any class.
+- **The kerb line holds.** East of the entrance (u −440..−425) the ground returns step up at v 248.5–249; streets.json
+  and ground.json have 249.3–249.4 in front of the entrance.
+- **Imagery** (satellite and Street View): cars park in front of the marquee; its front edge ends about 1 m behind the
+  kerb; depth about 5 m, ± 0.5–1 m. The model has 5.05 m from wall to kerb, so 5 m of depth and 1 m of setback do not both
+  fit; the setback was kept. The red box ends 0.98–1.09 m behind the kerb, the slab 0.8–1.0 m.

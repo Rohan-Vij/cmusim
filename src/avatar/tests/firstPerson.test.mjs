@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { ClipPlayer } from '../clips.ts';
 import { aroundEye } from '../procedural.ts';
+import { openRig } from './wearRig.mjs';
 
 const buf = fs.readFileSync(new URL('../../../public/models/characters/student.glb', import.meta.url));
 await MeshoptDecoder.ready;
@@ -60,4 +61,47 @@ test('no lean: the body stands where it stood', () => {
   m.position.y = -0.1;
   aroundEye(m, 0);
   assert.deepEqual(m.position.toArray(), [0, -0.1, 0]);
+});
+
+test('the detailed body: nothing worn on the head is drawn, and it stays out of the view at every height', async () => {
+  const r = await openRig();
+  try {
+    const { costume: C, look, THREE: T } = r;
+    const looks = [
+      { top: 9, inner: 3, bag: 1, face: 1, hair: 7 }, { top: 10, build: 8, face: 1, beard: 1 }, { hat: 5, top: 6, bottom: 7, face: 1, bag: 2 },
+      { top: 11, hat: 6, face: 1 }, { top: 12, inner: 8, face: 1, hair: 9, lanyard: 1 }, { top: 5, face: 1, hair: 4, scarf: 3, headphones: 1 },
+      { top: 4, face: 1, hair: 8, glasses: 1 }, { top: 1, face: 1, hat: 1 },
+    ];
+    const rows = [], v = new T.Vector3(), model = new T.Object3D();
+    for (const [i, l] of looks.entries()) for (const height of [0, 8, 16]) {
+      const c = C.normalizeCostume({ ...C.DEFAULT_COSTUME, ...l, height }), d = r.dress(c), index = d.geometry.index.array;
+      const [skull, ...worn] = look.wearParts(c).head, onHead = new Set(worn);
+      for (const [a, n] of [d.ranges.nearBody, d.ranges.farBody]) {
+        assert.ok(n > 0);
+        for (let k = a; k < a + n; k++) assert.ok(!onHead.has(d.names[d.of[index[k]]]), `${d.names[d.of[index[k]]]} is drawn in first person`);
+      }
+      // of the head itself only the neck, so that the collar is not hollow
+      const [from, count] = d.ranges.nearBody, neck = [...index.slice(from, from + count)].filter((k) => d.names[d.of[k]] === skull);
+      assert.ok(neck.length > 30 && neck.length < 1500, `${neck.length / 3} triangles of the neck`);
+      const [a, n] = d.ranges.nearBody, used = [...new Set(index.slice(a, a + n))];
+      const poses = [0, 0.25, 0.5, 0.75].map((t) => r.pose(d, 'fall', t));
+      const share = (lean, pitch, bank = 0) => {
+        // as Avatar.update(): turned, scaled (never over 1 in first person), then about the camera's height
+        model.position.set(0, 0, 0);
+        model.rotation.set(lean, Math.PI, bank, 'YXZ');
+        model.scale.setScalar(Math.min(1, C.scaleOf(c)));
+        aroundEye(model, lean);
+        model.updateMatrixWorld(true);
+        const cam = new T.PerspectiveCamera(70, 16 / 9, 0.05, 100);
+        cam.position.y = 1.65;
+        cam.rotation.x = T.MathUtils.degToRad(pitch);
+        cam.updateMatrixWorld(true);
+        const f = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+        return Math.max(...poses.map((P) => used.filter((k) => f.containsPoint(v.fromArray(P, k * 3).applyMatrix4(model.matrixWorld))).length / used.length));
+      };
+      for (const pitch of [30, 0, -20, -40, -60, -85]) rows.push({ look: i, height, pitch, now: share(1.1, pitch), banked: share(1.1, pitch, 0.3), slow: share(0.35, pitch) });
+    }
+    if (process.env.SHOW) console.table(rows);
+    for (const w of rows) if (w.pitch >= -40) assert.ok(w.now < 0.02 && w.banked < 0.02, JSON.stringify(w));
+  } finally { await r.close(); }
 });

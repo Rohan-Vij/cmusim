@@ -106,6 +106,10 @@ def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", l
         # a little off the scalp, so no skin shows through where the triangles are long
         for v, n in [(v, v.normal.copy()) for v in me.vertices]:
             v.co += n * 0.003
+    if name in ("hat_cap", "hat_beanie"):   # the crown clears the hair under it
+        c = Vector((0, 0.014, 1.670))
+        for v in me.vertices:
+            v.co += (v.co - c).normalized() * 0.009 * smooth(1.68, 1.73, v.co.z)
     if name.startswith("bottom_"):   # the waistband keeps clear of the top's front when the belly folds
         for v in me.vertices:
             if v.co.y < 0:
@@ -374,7 +378,7 @@ def hood_up(slot="top"):
     C, D = T(slot), T(slot, 0.60)
     n = 15
     secs = [(-0.098, 0.090, 0.118, 1.672, 104), (-0.080, 0.104, 0.134, 1.672, 108), (-0.030, 0.112, 0.143, 1.668, 116), (0.030, 0.112, 0.141, 1.660, 124),
-            (0.085, 0.098, 0.120, 1.648, 138), (0.125, 0.066, 0.084, 1.630, 156), (0.142, 0.022, 0.030, 1.615, 170)]
+            (0.085, 0.098, 0.120, 1.648, 138), (0.125, 0.066, 0.084, 1.630, 156), (0.142, 0.022, 0.030, 1.615, 170), (0.146, 0.001, 0.001, 1.612, 179)]  # (closed at the back)
     outer, inner = [], []
     for y, rx, rz, zc, span in secs:
         ro, ri = [], []

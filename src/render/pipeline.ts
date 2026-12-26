@@ -1239,9 +1239,12 @@ export class RenderPipeline {
     r.setRenderTarget(this.chain.sceneRT);
     r.shadowMap.needsUpdate = true;
     if (this.cascades) this.cascades.native = true;
+    const copies = this.cascades?.warmMeshes() ?? [];
+    this.scene.add(...copies);
     try {
       r.render(this.scene, cam);
     } finally {
+      this.scene.remove(...copies);
       this.cull.bypass = false;
       if (this.cascades) this.cascades.native = false;
       r.setRenderTarget(prev);
