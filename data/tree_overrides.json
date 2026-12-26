@@ -2774,8 +2774,8 @@
   },
   {
    "id": "t4431",
-   "r": 2.8,
-   "note": "hero clash (pipeline/tree_hero_clash.py) with forbes_5218: crown-graze (0.9 m into the 3.7 m crown, nearest 2.8 m, at 2-3 m: the front stair cheek walls). The real yard tree before the porch (forbes_5218 NOTES); r 3.3 -> 2.8 keeps the drawn crown off the stair walls"
+   "r": 2.1,
+   "note": "hero clash (pipeline/tree_hero_clash.py) with forbes_5218: crown-graze (0.9 m into the 3.7 m crown, nearest 2.8 m, at 2-3 m: the front stair cheek walls). The real yard tree before the porch (forbes_5218 NOTES); r 3.3 -> 2.1 keeps the drawn crown off the stair walls (the trunk now stands 0.4 m nearer to them)"
   },
   {
    "id": "t1839",
@@ -3391,6 +3391,11 @@
    "id": "t5260",
    "remove": true,
    "note": "Not a tree, in a driveway: returns off the roof corner of the house beside it (flat, 10-11.3 m) (lidar points). Removed"
+  },
+  {
+   "id": "t707",
+   "heroClash": "crown-deep",
+   "note": "hero clash (pipeline/tree_hero_clash.py) with winthrop_4609, kept: crown-deep (1.0 m into the 1.8 m crown, nearest 0.8 m, at 2-6 m). A small street tree in its pit between the wall and the kerb; there is no other room for it"
   }
  ]
 }
