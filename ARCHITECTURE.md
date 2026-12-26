@@ -73,8 +73,11 @@ Lidar tree ids are kept stable across runs and AOI changes by `data/tree_ids.jso
 A lidar tree's x, y is the crown's highest point, not its trunk. After the spec edits `build_landscape.py` runs
 `pipeline/tree_trunks.py`, which moves a trunk standing on walk or road paving, a stair or ramp, or at a door to a tree
 grate in reach, the nearest unpaved ground (3 m, then 5 m) or a kerb tree pit (a `mulch` surface of area `tree_pits`),
-keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. `pipeline/audit_streets.py` lists
-the trunks still in the way.
+keeping the crown top in `top` and the method in `trunk`; spec-added trees stay put. A last pass takes every trunk,
+added ones too, out of where cars drive (carriageways, crosswalks, painted road, service lanes): up to 14 m to clear
+ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, and
+`src/landscape/tests/treesOffRoad.test.mjs` checks the built data, parking bays included. `pipeline/audit_streets.py`
+lists the trunks still in the way of walks.
 
 | Where | Axes |
 |---|---|
@@ -377,6 +380,12 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
   `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
+- `src/landscape/farPaint.ts`: the same paint from the air. The worn paint tiles stop at 75 m on every
+  preset; from there one mesh for the whole map (`streets:far`) draws every line. Its vertex shader grows a strip by a
+  pixel, its fragment shader uses the share of the pixel the paint covers (width, ends, dashes, zebra bars) as alpha
+  over the lit road, so lines get fainter with height instead of breaking up; lines on roads count as at least
+  `ROAD_PX` wide. It fades in before the tiles end, and vertices are lifted over the coarse terrain levels
+  (`Terrain.coarseRise`). Bridge decks use it for their paint at every distance (`bridges:paint`).
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain; spec markings add
   hatched buffers / fills (stripes clipped to the polygon or following a band), painted kerbs (a thin skin over the
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
@@ -694,8 +703,8 @@ Parked cars (the surface lots and the East Campus Garage roof deck; `src/parking
   the deck and bakes into `public/models/east_campus_garage.glb` (the line renderer drapes on the terrain only):
   after a deck layout change re-run that script, then `node scripts/hero.mjs export|pack east_campus_garage`.
 - Check: `node --test src/parking/tests/lines.test.mjs` fails if any car's footprint crosses a painted line (the
-  landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, or if a stall lacks a
-  painted divider.
+  landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, if two cars overlap, or if
+  a stall lacks a painted divider.
 - `src/parking/data.ts`: `parkedCars()`, the one fetch of `parked_cars.json`, shared with the NPC people's obstacle map.
 - `src/parking/occupancy.ts`: pure. A stall shows its car while `u < occupancy(lot) × dayFactor(kind, hour, weekday)`
   (New York time from the sim clock `env.time`), so a stall fills and empties once a day and every player sharing the
