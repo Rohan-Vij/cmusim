@@ -633,6 +633,7 @@ class StringLights {
     };
     pts.userData.lightPoints = [...this.pools.values()].sort((p, q) => q.n - p.n).slice(0, POOL_MAX)
       .map((p) => new THREE.Vector3(p.x / p.n, p.y / p.n + 2.6, p.z / p.n));
+    pts.userData.lampKind = 'string';
     pts.userData.stringLights = { bulbs: this.count, trees: this.trees };
     return pts;
   }

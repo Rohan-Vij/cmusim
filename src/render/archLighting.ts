@@ -4,6 +4,7 @@ import { instanceMaterial, isLibraryMaterial } from '../heroes/materialLibrary';
 import { heroManager } from '../models';
 import { copyPositions } from '../physics/colliders';
 import type { Terrain } from '../terrain';
+import { Use, useOf } from './lightHours';
 import { ARCH_MAX, ARCH_WIDTH, writeArchGrid } from './archGrid';
 
 /**
@@ -11,8 +12,8 @@ import { ARCH_MAX, ARCH_WIDTH, writeArchGrid } from './archGrid';
  *  - glass materials: lit interiors floor by floor; materials named *Vault* / *Atrium* glow fully
  *  - facade materials: warm uplight wash from fixtures placed every SPACING m around the footprint,
  *    plus recessed downlights in soffits / canopy undersides
- *  - a few fixtures are registered as real point-light candidates for the render pipeline's
- *    nearest-lamp pool (Object3D with userData.lightPoints), so the pavement around the building lights up
+ *  - what the fixtures spill goes into the lamp field (lampField.ts, through userData.lightPoints), so the pavement
+ *    around the building lights up
  * Everything fades in with env.night (uNight) — no cost by day beyond one branch.
  * Per-building options come from data/overrides.json → building.lighting, or from hero-kit's
  * data/heroes/<slug>.json → building.hero.lighting (optional; the latter wins):
@@ -27,7 +28,6 @@ import { ARCH_MAX, ARCH_WIDTH, writeArchGrid } from './archGrid';
  */
 const SPACING = 12;
 const OUTSET = 0.7;          // fixture distance outside the wall line (m)
-const POOL_EVERY = 3;        // every n-th fixture also feeds the real point-light pool
 /** glazing with no lit room behind it: opaque spandrel panels, glass guard rails, structural fins */
 export const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
 
@@ -35,7 +35,7 @@ export const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
 const ARCH_ROWS = 256;
 let archTex: THREE.DataTexture | null = null;
 let archRows = 0;
-/** per hero row: (fixture count, ground y, floor height, lit share), warm colour, the fixtures, then their grid (archGrid.ts) */
+/** per hero row: (fixture count, ground y, floor height, use + lit share), warm colour, the fixtures, then their grid (archGrid.ts) */
 function archTexture(): THREE.DataTexture {
   if (archTex) return archTex;
   archTex = new THREE.DataTexture(new Float32Array(ARCH_WIDTH * ARCH_ROWS * 4), ARCH_WIDTH, ARCH_ROWS, THREE.RGBAFormat, THREE.FloatType);
@@ -109,7 +109,8 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
   if (row >= ARCH_ROWS) { console.warn(`hero lighting: more than ${ARCH_ROWS} heroes`); return null; }
   const tex = archTexture(), data = tex.image.data as unknown as Float32Array, at = row * ARCH_WIDTH * 4;
   const warm = new THREE.Color(opt.warm ?? '#ffc58a');
-  data.set([fixtures.length, ground, opt.floorHeight ?? 4.5, Math.min(1, Math.max(0, opt.litShare ?? 0.45)), warm.r, warm.g, warm.b, 1], at);
+  const use = opt.litShare === 1 ? Use.always : useOf(building.type, building.name);
+  data.set([fixtures.length, ground, opt.floorHeight ?? 4.5, use + Math.min(0.995, Math.max(0, opt.litShare ?? 0.45)), warm.r, warm.g, warm.b, 1], at);
   fixtures.forEach((f, i) => f.toArray(data as unknown as number[], at + (i + 2) * 4));
   writeArchGrid(fixtures.flatMap((f) => [f.x, f.z]), data.subarray(at, at + ARCH_WIDTH * 4));
   tex.needsUpdate = true;
@@ -134,12 +135,11 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
     root.traverse((o) => { if ((o as THREE.Mesh).isMesh) apply(o as THREE.Mesh); });
   }
 
-  // real point lights near the player come from the pipeline's lamp pool
+  // what they spill on the paving comes from the lamp field
   const anchor = new THREE.Object3D();
   anchor.name = `archLights:${building.id}`;
-  anchor.userData.lightPoints = fixtures
-    .filter((_, i) => i % POOL_EVERY === 0)
-    .map((f) => new THREE.Vector3(f.x, f.y + 0.6, f.z));
+  anchor.userData.lightPoints = fixtures.map((f) => new THREE.Vector3(f.x, f.y + 0.6, f.z));
+  anchor.userData.lampKind = 'wash';
   return anchor;
 }
 

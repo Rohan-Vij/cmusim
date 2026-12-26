@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { Landscape, Streets, Tree } from './data';
 import { GrassRing } from './landscape/grass';
+import { prepareCloseUp } from './landscape/closeup';
+import { HedgeLeaves } from './landscape/hedges';
 import { buildLines } from './landscape/lines';
 import { buildObjects } from './landscape/objects';
 import { PlantScatter } from './landscape/plants';
@@ -18,7 +20,7 @@ import type { Terrain } from './terrain';
  *   ground surfaces  -> terrain class map + procedural shader (src/groundcover.ts)
  *   grass            -> GPU tuft ring around the camera (landscape/grass.ts)
  *   streets          -> OSM markings, crosswalks, curbs, manholes/drains + spec markings (landscape/streets.ts)
- *   lines            -> walls, hedges, fences, railings ... (landscape/lines.ts)
+ *   lines            -> walls, fences, railings ... (landscape/lines.ts), hedges (landscape/hedges.ts)
  *   steps / ramps    -> landscape/structures.ts
  *   objects          -> instanced furniture library (landscape/objects.ts)
  *   sign text        -> wording on signs, blades, plaques, lettering (render/text.ts)
@@ -54,6 +56,7 @@ export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Te
   const season = currentSeason();
   // duck-typed: defaultQuality(params) today, defaultQuality() returning the active preset later
   const quality = String((defaultQuality as (p?: URLSearchParams) => string)(params) ?? 'high');
+  if (quality !== 'low') prepareCloseUp(); // (their means; main.ts opens the drawing after loading)
   const group = new THREE.Group();
   group.name = 'landscape';
   const colliders: THREE.Mesh[] = [];
@@ -62,6 +65,8 @@ export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Te
   const lines = buildLines(land.lines, ground);
   for (const m of lines.meshes) group.add(m);
   colliders.push(...lines.colliders);
+  const hedgeLeaves = new HedgeLeaves(lines.hedges, ground, quality);
+  group.add(hedgeLeaves.mesh);
 
   const st = buildStructures(land.steps, land.ramps ?? [], ground);
   for (const m of st.meshes) group.add(m);
@@ -108,6 +113,7 @@ export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Te
   const setQuality = (q: string) => {
     plants?.setQuality(q);
     grass?.setQuality(q);
+    hedgeLeaves.setQuality(q);
     treeSet.setQuality(q);
   };
   addEventListener('cmusim:quality', (e) => {
@@ -123,6 +129,7 @@ export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Te
     update(camera) {
       camera.getWorldPosition(camPos);
       grass?.update(camPos);
+      hedgeLeaves.update(camPos);
       plants?.update(camPos);
     },
   };

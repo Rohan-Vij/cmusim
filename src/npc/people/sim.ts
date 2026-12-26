@@ -462,7 +462,7 @@ export class PeopleSim {
       const round = this.detT[i] > 0; // going round something solid
       if (round) this.detT[i] -= dt;
       err = wrap((round ? this.detA[i] : Math.atan2(dx, dy)) - this.h[i]);
-      if (this.spd[i] > 0.05 || v > 0.05) this.rotate(i, err, dt, this.role[i] === ROLE.jogger ? 3.4 : 3); else this.turn[i] = 0;
+      if (this.spd[i] > 0.05 || v > 0.05) this.rotate(i, err, dt, this.role[i] === ROLE.jogger ? 3.4 : this.spd[i] > 0.7 ? 2.1 : 3); else this.turn[i] = 0;
     }
     const a = Math.abs(err);
     v *= a > 1.3 ? 0.12 : a > 0.35 ? 1 - 0.85 * ((a - 0.35) / 0.95) : 1;
@@ -553,9 +553,15 @@ export class PeopleSim {
       const l = this.slotFor(this.lead[i]);
       if (l >= 0 && l !== i) {
         const behind = this.dest[i] === this.dest[l] ? this.rem[i] - (this.rem[l] + row * 1.05) : this.dest[i] < this.dest[l] ? 3 : -3;
-        const lv = this.mode[l] === MODE.route ? Math.max(this.spd[l], 0.5) : 0.9;
-        v = kind === KIND.crosswalk ? v : lv * (1 + clamp(behind * 0.45, -0.6, 0.45));
-        if (behind < -1.2 && kind !== KIND.crosswalk) cap = Math.min(cap, 0.35);
+        if (kind !== KIND.crosswalk) {
+          // at a walk or not at all: whoever is ahead of a lead who stands stands too, and far ahead waits for them
+          const lv = this.mode[l] === MODE.route ? this.spd[l] : 0.9;
+          v = Math.max(0.55, Math.max(lv, 0.5) * (1 + clamp(behind * 0.45, -0.4, 0.45)));
+          if (this.dest[i] === this.dest[l] && behind < (spd[i] < 0.1 ? (lv < 0.2 ? 0.5 : -0.8) : lv < 0.2 ? 0 : -3)) {
+            cap = 0;
+            if (this.stuck[i] > 8) { this.lead[i] = 0; this.gsize[i] = 1; this.slot[i] = 0; } // that takes too long: on alone
+          }
+        }
       } else if (l === i) {
         const lag = this.groupLag(i);
         if (lag > 2.5 && kind !== KIND.crosswalk) { v *= lag > 6 ? 0 : 0.6; if (lag > 6) { this.wait[i] += dt; waiting = true; if (this.wait[i] > 60) this.disband(i); } }
@@ -893,7 +899,7 @@ export class PeopleSim {
         if (t > 2.8) continue;
         const lc = l + wl * t, fc = f + wf * t;
         if (Math.abs(lc) >= need || Math.abs(fc) > need + 0.3) continue;
-        if (mates) { if (f > 0.15 && Math.abs(l) < 0.45 && f < 1.1) cap = Math.min(cap, Math.max(0.2, vj * 0.95)); continue; }
+        if (mates) { if (this.lead[i] !== uid[i] && f > 0.15 && Math.abs(l) < 0.45 && f < 1.1) cap = Math.min(cap, vj < 0.15 ? 0.2 : Math.max(0.5, vj * 0.95)); continue; }
         const near = t < 1.1 ? 1 : (2.8 - t) / 1.7;
         if (!still && vj > 0.25 && c > -0.5 && c < 0.6) {
           // crossing paths: one of the two gives way, both a little when it is too close
@@ -1952,10 +1958,12 @@ export class PeopleSim {
       for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = hypot(c.x - x, c.y - y); if (c.open !== false && c.radius >= BUS_R && d < bd && hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
       if (best < 0) continue;
       // three at most, then this stop rests until the next bus
-      const c = this.carBuf[best], left = this.spGot[p]++;
+      const c = this.carBuf[best], q = 0.4 / Math.max(bd, 0.5);
+      if (!this.open(c.x + (x - c.x) * q, c.y + (y - c.y) * q, 0.6)) { this.spT[p] = this.now + 0.4; continue; }
+      const left = this.spGot[p]++;
       if (left >= 3 || this.rnd() < 0.25) { this.spGot[p] = 0; this.spT[p] = this.now + 70; continue; }
       this.spT[p] = this.now + 1.6;
-      const q = 0.4 / Math.max(bd, 0.5), i = this.add(c.x + (x - c.x) * q, c.y + (y - c.y) * q, Math.atan2(x - c.x, y - c.y));
+      const i = this.add(c.x + (x - c.x) * q, c.y + (y - c.y) * q, Math.atan2(x - c.x, y - c.y));
       if (i < 0) return;
       if (this.role[i] === ROLE.jogger || this.role[i] === ROLE.dog) { this.role[i] = ROLE.student; this.recast(i); this.base[i] = 1.3; this.loops[i] = 0; this.walkAct(i); }
       this.homeward(i, p);
@@ -1987,7 +1995,9 @@ export class PeopleSim {
     this.reachable(p);
     this.outward(p);
     const ox = this.outX, oy = this.outY_;
-    const i = this.add(this.spX[p] - ox * this.spIn[p], this.spY[p] - oy * this.spIn[p], Math.atan2(ox, oy), g.nz[node]);
+    const x0 = this.spX[p] - ox * this.spIn[p], y0 = this.spY[p] - oy * this.spIn[p];
+    if (!this.open(x0, y0, 0.6)) { this.spT[p] = this.now + 0.4; return; } // somebody is passing right there: a moment later
+    const i = this.add(x0, y0, Math.atan2(ox, oy), g.nz[node]);
     if (i < 0) return;
     this.spT[p] = this.now + 1.4 + 1.5 * this.rnd();
     let size = 1;
@@ -2005,7 +2015,7 @@ export class PeopleSim {
     if (size > 1) {
       this.lead[i] = this.uid[i]; this.base[i] = 1.2;
       let made = 0;
-      for (let k = 1; k < size; k++) { const j = this.add(this.px[i], this.py[i], this.h[i], this.gy[i]); if (j < 0) break; this.companion(j, i, ++made); one(j, k); }
+      for (let k = 1; k < size; k++) { if (!this.open(this.px[i] - ox * 1.1 * k, this.py[i] - oy * 1.1 * k, 0.6)) break; const j = this.add(this.px[i], this.py[i], this.h[i], this.gy[i]); if (j < 0) break; this.companion(j, i, ++made); one(j, k); }
       for (let j = 0; j < this.n; j++) if (this.lead[j] === this.uid[i]) this.gsize[j] = made + 1;
       if (!made) this.lead[i] = 0;
       this.spT[p] += 1.5 * made;

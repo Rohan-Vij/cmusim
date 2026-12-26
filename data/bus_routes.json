@@ -1,0 +1,55 @@
+{
+  "note": "Pittsburgh Regional Transit routes through the map area, studied 2026-12-26 (docs/BUSES.md). Built into public/data/bus_routes.json by pipeline/build_bus_routes.py. Bound to street names, map-edge points and OSM stop refs, never to lane numbers.",
+  "sources": {
+    "headways": "https://pittsburgh.bostonlines.com/prt-bus-schedules/ (third party; edition 2026-10-18 to 2027-02-20)",
+    "stops": "https://transitapp.com/en/region/pittsburgh/prt (route pages, schedule of 2026-12-26; P3 2026-12-28)",
+    "geometry": "OpenStreetMap route relations and bus stops, Overpass, 2026-12-26",
+    "streets": "https://otmapgh.org/news/traffic/outboundeastbound-transit-vehicles-will-no-longer-use-fifth-ave-contraflow-bus-only-lan (2026-01)"
+  },
+  "assumed": [
+    "shape: only one weekday headway per route is published; peaks, evening and night factors are ours",
+    "Sunday headways: from the published number of trips; Saturday of the 54 as well (two branches)",
+    "patterns marked \"assumed\": the return paths of the 28X and the 58 (as in OSM), the streets of the 69 (OSM, older listing)",
+    "phase: where in its headway a route starts"
+  ],
+  "shape": {
+    "weekday": [[0, 2], [360, 1.2], [390, 0.8], [570, 1], [870, 0.8], [1110, 1], [1200, 1.5], [1320, 2]],
+    "weekend": [[0, 1.5], [480, 1], [1200, 1.3]]
+  },
+  "edges": { "forbesW": [-856, -274], "forbesE": [757, -380], "fifthW": [-917, -183], "fifthE": [752, 316], "craigN": [-341, 316], "nevilleN": [-180, 316], "beelerN": [757, -11] },
+  "paths": {
+    "forbes_out": { "from": "forbesW", "to": "forbesE", "streets": ["Forbes Avenue"], "stops": ["31", "2568", "7115", "7117", "7119", "18173"] },
+    "forbes_in": { "from": "forbesE", "to": "fifthW", "streets": ["Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue"], "stops": ["7102", "7103", "4407", "4409", "2638", "33", "34"] },
+    "craig_out": { "from": "forbesW", "to": "craigN", "streets": ["Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue", "North Craig Street"], "stops": ["31", "1173", "2571"] },
+    "craig_in": { "from": "craigN", "to": "fifthW", "streets": ["North Craig Street", "Fifth Avenue"], "stops": ["2635", "1171", "33", "34"] },
+    "fifth_out": { "from": "forbesW", "to": "fifthE", "streets": ["Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue"], "stops": ["31", "1173", "1174", "1175", "1176", "1177", "1178"] },
+    "fifth_in": { "from": "fifthE", "to": "fifthW", "streets": ["Fifth Avenue"], "stops": ["1165", "1166", "1167", "1169", "1170", "1171", "33", "34"] },
+    "neville_out": { "from": "forbesW", "to": "nevilleN", "streets": ["Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue", "North Neville Street"], "stops": ["31", "1173", "1174", "8169"] },
+    "neville_in": { "from": "nevilleN", "to": "fifthW", "streets": ["North Neville Street", "Fifth Avenue"], "stops": ["5127", "1170", "1171", "33", "34"] },
+    "airport_out": { "from": "forbesW", "to": "fifthE", "streets": ["Forbes Avenue", "Morewood Avenue", "Fifth Avenue"], "stops": ["31", "2568", "7115", "22641", "1178"] },
+    "airport_in": { "from": "fifthE", "to": "fifthW", "streets": ["Fifth Avenue", "Morewood Avenue", "Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue"], "stops": ["1165", "1166", "4407", "4409", "2638", "33", "34"], "assumed": true },
+    "greenfield": { "from": "forbesW", "to": "fifthW", "streets": ["Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue", "Morewood Avenue", "Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue"], "stops": ["31", "1173", "1174", "1175", "1176", "1177", "4407", "4409", "2638", "33", "34"], "turn": "4407", "assumed": true },
+    "beeler_out": { "from": "forbesW", "to": "beelerN", "streets": ["Forbes Avenue", "Beeler Street", "Wilkins Avenue"], "stops": ["31", "2568", "7115", "7117", "7672", "7673"] },
+    "beeler_in": { "from": "beelerN", "to": "fifthW", "streets": ["Wilkins Avenue", "Beeler Street", "Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue"], "stops": ["7653", "7654", "4407", "4409", "2638", "33", "34"] },
+    "oakhill": { "from": "forbesW", "to": "fifthW", "streets": ["Forbes Avenue", "South Bellefield Avenue", "Fifth Avenue"], "stops": ["31", "33", "34"] }
+  },
+  "routes": [
+    { "no": "61A", "name": "North Braddock", "weekday": 20, "saturday": 30, "sunday": 40, "span": ["4:21", "25:23"], "phase": 0, "go": [["forbes_out", "North Braddock"], ["forbes_in", "Downtown"]] },
+    { "no": "61B", "name": "Braddock-Swissvale", "weekday": 20, "saturday": 30, "sunday": 40, "span": ["4:16", "25:38"], "phase": 0.25, "go": [["forbes_out", "Braddock"], ["forbes_in", "Downtown"]] },
+    { "no": "61C", "name": "McKeesport-Homestead", "weekday": 20, "saturday": 30, "sunday": 40, "span": ["3:58", "25:30"], "phase": 0.5, "go": [["forbes_out", "McKeesport"], ["forbes_in", "Downtown"]] },
+    { "no": "61D", "name": "Murray Short", "weekday": 20, "saturday": 30, "sunday": 40, "span": ["4:32", "25:06"], "phase": 0.75, "go": [["forbes_out", "Waterfront"], ["forbes_in", "Oakland"]] },
+    { "no": "71A", "name": "Negley Short", "weekday": 20, "saturday": 30, "sunday": 40, "span": ["4:30", "25:28"], "phase": 0.12, "go": [["craig_out", "Highland Park"], ["craig_in", "Oakland"]] },
+    { "no": "71B", "name": "Highland Park", "weekday": 19, "saturday": 30, "sunday": 40, "span": ["4:28", "25:37"], "phase": 0.37, "go": [["fifth_out", "Highland Park"], ["fifth_in", "Downtown"]] },
+    { "no": "71C", "name": "Point Breeze Short", "weekday": 19, "saturday": 30, "sunday": 40, "span": ["4:30", "25:06"], "phase": 0.62, "go": [["craig_out", "Wilkinsburg"], ["craig_in", "Oakland"]] },
+    { "no": "71D", "name": "Hamilton Short", "weekday": 20, "saturday": 30, "sunday": 40, "span": ["4:21", "25:20"], "phase": 0.87, "go": [["fifth_out", "Wilkinsburg"], ["fifth_in", "Oakland"]] },
+    { "no": "28X", "name": "Airport Flyer", "weekday": 30, "saturday": 30, "sunday": 30, "span": ["3:30", "24:18"], "phase": 0.3, "flat": true, "go": [["airport_out", "East Liberty"], ["airport_in", "Airport"]] },
+    { "no": "54", "name": "North Side-Oakland-South Side", "weekday": 21, "saturday": 35, "sunday": 47, "span": ["3:44", "25:06"], "phase": 0.45, "go": [["craig_out", "North Side"], ["craig_in", "South Side"]] },
+    { "no": "58", "name": "Greenfield", "weekday": 56, "saturday": 90, "sunday": 95, "span": ["5:01", "21:35"], "phase": 0.2, "go": [["greenfield", "Carnegie Mellon", "Downtown"]] },
+    { "no": "67", "name": "Monroeville", "weekday": 43, "saturday": 65, "sunday": 75, "span": ["5:31", "24:02"], "phase": 0.6, "go": [["beeler_out", "Monroeville"], ["beeler_in", "Downtown"]] },
+    { "no": "69", "name": "Trafford", "weekday": 50, "saturday": 0, "sunday": 0, "span": ["4:32", "24:20"], "phase": 0.1, "assumed": true, "go": [["beeler_out", "Trafford"], ["beeler_in", "Downtown"]] },
+    { "no": "75", "name": "Ellsworth", "weekday": 16, "saturday": 40, "sunday": 45, "span": ["5:06", "23:31"], "phase": 0.55, "go": [["neville_out", "East Liberty"], ["neville_in", "South Side"]] },
+    { "no": "81", "name": "Oak Hill", "weekday": 32, "saturday": 45, "sunday": 50, "span": ["4:56", "23:38"], "phase": 0.7, "go": [["oakhill", "Oak Hill"]] },
+    { "no": "93", "name": "Lawrenceville-Hazelwood", "weekday": 32, "saturday": 65, "sunday": 80, "span": ["5:18", "22:22"], "phase": 0.8, "go": [["craig_out", "Lawrenceville"], ["craig_in", "Hazelwood"]] },
+    { "no": "P3", "name": "East Busway-Oakland", "weekday": 15, "saturday": 0, "sunday": 0, "span": ["5:36", "21:15"], "phase": 0.05, "go": [["neville_out", "Swissvale"], ["neville_in", "Oakland"]] }
+  ]
+}

@@ -189,6 +189,15 @@ body:has(#fence-panel:not([hidden])) #buggy-toast { bottom: 170px; } /* above th
 #mm-full .mmf-info b { font-weight: 400; font-size: var(--ui-fs-lg); color: var(--ui-bright); }
 #mm-full .mmf-info small { flex-basis: 100%; color: var(--ui-muted); font-size: 16px; }
 #mm-full .mmf-badge { color: var(--ui-key); border: 1px solid var(--ui-accent); border-radius: var(--ui-r-xs); padding: 0 5px; font-size: var(--ui-fs-sm); }
+/* the bus routes' legend (src/ui/busMap.ts): above the foot line; on a phone across the bottom */
+#mm-full .mmf-bus { position: absolute; left: 12px; bottom: 64px; z-index: 1; width: min(330px, calc(100vw - 24px)); padding: 7px 8px;
+  background: rgba(12, 6, 7, 0.88); border: 1px solid var(--ui-line-soft); border-left: 3px solid #a48bff; border-radius: var(--ui-r-sm); }
+#mm-full .mmf-bus[hidden], #mm-full button[hidden] { display: none; }
+#mm-full .mmf-bus-list { display: flex; flex-wrap: wrap; gap: 4px; }
+#mm-full .mmf-bus-list button { min-width: 42px; padding: 3px 5px; color: #ddd2ff; }
+#mm-full .mmf-bus-list button.on { color: #140b2a; background: #c9b8ff; border-color: #c9b8ff; }
+#mm-full .mmf-bus small { display: block; margin-top: 5px; font-size: 16px; color: var(--ui-text); }
+@media (pointer: coarse) { #mm-full .mmf-bus-list button { min-width: 46px; min-height: 36px; } }
 /* avatar */
 /* ---- name entry on the loading / enter screen (src/ui/nameEntry.ts): one terminal prompt line */
 #overlay .av-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; cursor: text;

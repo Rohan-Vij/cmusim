@@ -6,6 +6,8 @@ import { envUniforms } from './env';
 import { finalizeMaterial, NOISE_TEXELS_PER_CELL } from './render/materials';
 import { GLSL_GROUND_NOISE, groundNoiseUniforms } from './render/groundNoise';
 import { CM_NOISE_CELLS } from './render/shaderchunks';
+import { GLSL_TURF, turfUniforms } from './landscape/closeup';
+import { GLSL_LAWN } from './landscape/lawn';
 import { seasonUniforms } from './landscape/season';
 import { GLSL_NOISE } from './landscape/util';
 
@@ -25,7 +27,8 @@ import { GLSL_NOISE } from './landscape/util';
  * The shader evaluates per-slot procedural detail in
  * world space: paver/slab joint grids, running bond, herringbone, basketweave, flagstone,
  * asphalt grain + cracks (patches and utility cuts are areas of their own: src/landscape/wear.ts), mown lawn variation and stripes, mulch, gravel,
- * planks, track rubber, tactile domes, water ripples. Detail fades by pixel footprint into a
+ * planks, track rubber, tactile domes, water ripples. Mown grass takes its blades from a baked tile
+ * (src/landscape/closeup.ts) and is trodden along the walks (gLawnWear, src/landscape/lawn.ts). Detail fades by pixel footprint into a
  * mip-mapped 2048² average-colour map for distance (no shimmer, cheap far away).
  *
  * Feature order: OSM ground cover then landscape surfaces (later on top).
@@ -56,44 +59,48 @@ interface ClassDef {
   stripes?: number;
   /** grass blade height for the 3D grass ring (m); 0 = none */
   blade?: number;
+  /** a lawn people cross: clover in it, trodden along the walks (not sports turf, not meadow) */
+  lawn?: boolean;
+  /** paving people walk on: wears the lawn beside it */
+  walk?: boolean;
   /** natural vegetation (dries in winter, gets leaf litter, dark soil line at hard edges) */
   natural?: boolean;
 }
 
 export const GROUND_CLASSES: Record<string, ClassDef> = {
-  base: { colour: '#76924f', pattern: 'grass', blade: 0.1, natural: true },
-  grass: { colour: '#729a4c', pattern: 'grass', blade: 0.11, natural: true },
+  base: { colour: '#76924f', pattern: 'grass', blade: 0.085, natural: true, lawn: true },
+  grass: { colour: '#729a4c', pattern: 'grass', blade: 0.08, natural: true, lawn: true },
   forest: { colour: '#5a7440', pattern: 'forest', natural: true, blade: 0.14 },
   scrub: { colour: '#6f8a4a', pattern: 'forest', natural: true, blade: 0.16 },
   sand: { colour: '#d6c7a0', pattern: 'plain', rough: 1 },
   water: { colour: '#4f7f9e', pattern: 'water', rough: 0.06 },
-  paved_area: { colour: '#c6bfb3', pattern: 'slabs', unit: [1.5, 1.5], joint: '#8f897f', vary: 0.07 },
+  paved_area: { colour: '#c6bfb3', pattern: 'slabs', unit: [1.5, 1.5], joint: '#8f897f', vary: 0.07, walk: true },
   parking: { colour: '#55575b', pattern: 'asphalt', rough: 0.95 },
-  pitch: { colour: '#5b8f4b', pattern: 'grass', stripes: 5, blade: 0.06, natural: true },
+  pitch: { colour: '#5b8f4b', pattern: 'grass', stripes: 5, blade: 0.045, natural: true },
   road: { colour: '#4f5155', pattern: 'asphalt', rough: 0.95 },
   // street sidewalks and campus walks: poured concrete scored square across the walk every 1.5 m (the pipeline gives
   // each straight stretch the walk's own direction as its angle), no lengthwise joints: their lateral phase would not
   // follow the walk's edges
-  sidewalk: { colour: '#c5c0b6', pattern: 'slabs', unit: [1.5, 1000], joint: '#8c877e', vary: 0.06 },
-  path: { colour: '#c9c2b4', pattern: 'slabs', unit: [1.5, 1000], joint: '#908a80', vary: 0.06 },
-  steps: { colour: '#b8afa1', pattern: 'slabs', unit: [2.0, 0.35], joint: '#7e776c' },
+  sidewalk: { colour: '#c5c0b6', pattern: 'slabs', unit: [1.5, 1000], joint: '#8c877e', vary: 0.06, walk: true },
+  path: { colour: '#c9c2b4', pattern: 'slabs', unit: [1.5, 1000], joint: '#908a80', vary: 0.06, walk: true },
+  steps: { colour: '#b8afa1', pattern: 'slabs', unit: [2.0, 0.35], joint: '#7e776c', walk: true },
   // hand-authored landscape surfaces
-  lawn: { colour: '#6f9f49', pattern: 'grass', stripes: 2.2, blade: 0.12, natural: true },
+  lawn: { colour: '#6f9f49', pattern: 'grass', stripes: 2.2, blade: 0.075, natural: true, lawn: true },
   planting: { colour: '#4a3527', pattern: 'mulch', rough: 1, natural: true },
   mulch: { colour: '#654532', pattern: 'mulch', rough: 1, natural: true },
   flower_bed: { colour: '#463224', pattern: 'mulch', rough: 1, natural: true },
   groundcover: { colour: '#4b6a35', pattern: 'forest', rough: 1, natural: true },
   meadow: { colour: '#879c55', pattern: 'grass', blade: 0.3, natural: true },
-  pavers_light: { colour: '#d4cab8', pattern: 'running_bond', unit: [0.6, 0.3], joint: '#9c9486', vary: 0.1 },
-  pavers_dark: { colour: '#8b847b', pattern: 'running_bond', unit: [0.6, 0.3], joint: '#5e5953', vary: 0.12 },
-  pavers_red: { colour: '#a35b46', pattern: 'running_bond', unit: [0.2, 0.1], joint: '#8a8276', vary: 0.14 },
-  brick_pavers: { colour: '#a55d47', pattern: 'herringbone', unit: [0.2, 0.1], joint: '#8e8579', vary: 0.16 },
-  concrete: { colour: '#c9c4ba', pattern: 'slabs', unit: [1.5, 1.5], joint: '#8f8a81', vary: 0.05 },
-  asphalt: { colour: '#535559', pattern: 'asphalt', rough: 0.95 },
-  gravel: { colour: '#bfb397', pattern: 'gravel', rough: 1 },
-  stone: { colour: '#ada490', pattern: 'flagstone', unit: [0.7, 0.7], joint: '#7c7466', vary: 0.18 },
-  granite: { colour: '#a19d97', pattern: 'grid', unit: [0.9, 0.45], joint: '#6f6b66', vary: 0.1 },
-  cobble: { colour: '#878079', pattern: 'grid', unit: [0.12, 0.12], joint: '#5d5852', vary: 0.22 },
+  pavers_light: { colour: '#d4cab8', pattern: 'running_bond', unit: [0.6, 0.3], joint: '#9c9486', vary: 0.1, walk: true },
+  pavers_dark: { colour: '#8b847b', pattern: 'running_bond', unit: [0.6, 0.3], joint: '#5e5953', vary: 0.12, walk: true },
+  pavers_red: { colour: '#a35b46', pattern: 'running_bond', unit: [0.2, 0.1], joint: '#8a8276', vary: 0.14, walk: true },
+  brick_pavers: { colour: '#a55d47', pattern: 'herringbone', unit: [0.2, 0.1], joint: '#8e8579', vary: 0.16, walk: true },
+  concrete: { colour: '#c9c4ba', pattern: 'slabs', unit: [1.5, 1.5], joint: '#8f8a81', vary: 0.05, walk: true },
+  asphalt: { colour: '#535559', pattern: 'asphalt', rough: 0.95, walk: true },
+  gravel: { colour: '#bfb397', pattern: 'gravel', rough: 1, walk: true },
+  stone: { colour: '#ada490', pattern: 'flagstone', unit: [0.7, 0.7], joint: '#7c7466', vary: 0.18, walk: true },
+  granite: { colour: '#a19d97', pattern: 'grid', unit: [0.9, 0.45], joint: '#6f6b66', vary: 0.1, walk: true },
+  cobble: { colour: '#878079', pattern: 'grid', unit: [0.12, 0.12], joint: '#5d5852', vary: 0.22, walk: true },
   // Belgian block / granite setts: oblong blocks in courses across the street (angle = the road's direction + 90)
   setts: { colour: '#7b766f', pattern: 'running_bond', unit: [0.26, 0.14], joint: '#4c4945', vary: 0.24, rough: 0.9 },
   // rain garden: a sunken bed of dark wet soil and shredded mulch, planted with sedges, rushes and wet-meadow flowers
@@ -103,9 +110,9 @@ export const GROUND_CLASSES: Record<string, ClassDef> = {
   turf: { colour: '#4b984a', pattern: 'turf', stripes: 4.5, rough: 0.9 },
   track: { colour: '#9e4535', pattern: 'track', rough: 0.9 },
   rubber: { colour: '#5d6b4c', pattern: 'track', rough: 0.95 },
-  wood_deck: { colour: '#987150', pattern: 'planks', unit: [2.4, 0.14], joint: '#4a372a', vary: 0.18 },
-  tactile: { colour: '#d4ac33', pattern: 'tactile', unit: [0.6, 0.6], joint: '#9c8a50' },
-  dirt: { colour: '#7a6046', pattern: 'soil', rough: 1, natural: true },
+  wood_deck: { colour: '#987150', pattern: 'planks', unit: [2.4, 0.14], joint: '#4a372a', vary: 0.18, walk: true },
+  tactile: { colour: '#d4ac33', pattern: 'tactile', unit: [0.6, 0.6], joint: '#9c8a50', walk: true },
+  dirt: { colour: '#7a6046', pattern: 'soil', rough: 1, natural: true, walk: true },
 };
 
 interface Slot { key: string; cls: string; def: ClassDef; pattern: number; unit: [number, number]; colour: THREE.Color; joint: THREE.Color; stripes: number }
@@ -114,6 +121,8 @@ interface Slot { key: string; cls: string; def: ClassDef; pattern: number; unit:
 const CONTACT_RES = 4096;
 /** added to a slot's pattern id (slot table row 0, w) when its class is vegetated */
 const G_NATURAL = 64;
+/** ... and when it is a lawn people cross (ClassDef.lawn) */
+const G_LAWNS = 128;
 /** moving bodies with a contact disc (CONTACT_BODIES in src/landscape/contact.ts) */
 const G_OCC = 6;
 
@@ -160,8 +169,8 @@ export class GroundMap {
     this.colTex.minFilter = THREE.LinearMipmapLinearFilter;
     this.colTex.generateMipmaps = true;
     this.colTex.anisotropy = 8;
-    // soft tree-canopy coverage (shade + leaf litter under trees)
-    this.canopyTex = tex(CANOPY_RES, THREE.RedFormat, THREE.LinearFilter);
+    // R: soft tree-canopy coverage (shade + leaf litter under trees), G: share of walked paving (lawn wear)
+    this.canopyTex = tex(CANOPY_RES, THREE.RGFormat, THREE.LinearFilter);
 
     // slot table: 4 rows of RGBA float
     const n = 256;
@@ -169,10 +178,10 @@ export class GroundMap {
     features.forEach(({ onto }, i) => { if (onto) fs[i].onto = this.slots.flatMap((s, k) => (onto.includes(s.cls) ? [k] : [])); });
     this.slots.forEach((s, i) => {
       const put = (row: number, v: number[]) => st.set(v, (row * n + i) * 4);
-      put(0, [s.colour.r, s.colour.g, s.colour.b, s.pattern + (s.def.natural ? G_NATURAL : 0)]);
+      put(0, [s.colour.r, s.colour.g, s.colour.b, s.pattern + (s.def.natural ? G_NATURAL : 0) + (s.def.lawn ? G_LAWNS : 0)]);
       put(1, [s.joint.r, s.joint.g, s.joint.b, s.def.vary ?? 0.08]);
       put(2, [s.unit[0], s.unit[1], s.def.rough ?? 0.88, s.stripes]);
-      put(3, [s.def.blade ?? 0, s.def.natural ? 1 : 0, 0, 0]);
+      put(3, [s.def.blade ?? 0, s.def.natural ? 1 : 0, s.def.lawn ? 1 : 0, 0]);
     });
     this.slotTex = new THREE.DataTexture(st, n, 4, THREE.RGBAFormat, THREE.FloatType);
     this.slotTex.magFilter = this.slotTex.minFilter = THREE.NearestFilter;
@@ -183,7 +192,7 @@ export class GroundMap {
       const c = s.colour.clone().convertLinearToSRGB();
       lut.set([c.r * 255, c.g * 255, c.b * 255, s.def.natural ? 255 : 0], i * 4);
     });
-    this.ready = inGroundWorker('ground', { bounds: b, features: fs, lut, trees: Float64Array.from(trees.flatMap((t) => [t.x, t.y, t.r])) }, rasterGround).then((r) => {
+    this.ready = inGroundWorker('ground', { bounds: b, features: fs, lut, walk: Uint8Array.from({ length: 256 }, (_, i) => (this.slots[i]?.def.walk ? 1 : 0)), trees: Float64Array.from(trees.flatMap((t) => [t.x, t.y, t.r])) }, rasterGround).then((r) => {
       this.ids = r.ids;
       const show = (t: THREE.DataTexture, data: Uint8Array) => { t.image.data = data as Uint8Array<ArrayBuffer>; t.needsUpdate = true; };
       show(this.idTex, r.ids);
@@ -279,7 +288,8 @@ uniform float uGRes;
 #define G_EDGE_R ${EDGE_R}.0
 vec4 gSlot(int s, int row) { return texelFetch(uGSlots, ivec2(s, row), 0); }
 // ground slot at local (x, y); exact to the sub-texel edge (signed distance from the 4 nearest texels). Also sets
-// gEdgeM: the distance (m) from lp to the nearest class edge with no grass across it (paving), else 9
+// gEdgeM: the distance (m) from lp to the nearest class edge with no grass across it (paving), else 9 (a texel's
+// distance away from the edge, exact close to it)
 float gEdgeM;
 int gSlotAt(vec2 lp) {
   vec2 tc = (lp - uGBounds.xy) / uGBounds.zw * uGRes;
@@ -293,8 +303,11 @@ int gSlotAt(vec2 lp) {
     vec4 t = texelFetch(uGIds, clamp(ivec2(floor(c)) + ivec2(k & 1, k >> 1), ivec2(0), hi), 0);
     p[k] = int(t.r * 255.0 + 0.5) == s ? t.b : -t.b;
   }
-  if (mix(mix(p[0], p[1], f.x), mix(p[2], p[3], f.x), f.y) >= 0.0) return s;
-  return int(n.a * 255.0 + 0.5);
+  float e = mix(mix(p[0], p[1], f.x), mix(p[2], p[3], f.x), f.y);
+  int o = int(n.a * 255.0 + 0.5);
+  if (e < 0.0) { int q = s; s = o; o = q; }
+  gEdgeM = gSlot(o, 3).x > 0.0 ? 9.0 : abs(e) * G_EDGE_R * uGBounds.z / uGRes;
+  return s;
 }
 `;
 
@@ -322,10 +335,12 @@ uniform float uLsTime;
   #define gF(x, s) gTapF(x, s)
   #define gFn(x, s) gTapN(x, s)
   #define gLine(x, s) lsNoise(x)
+  #define gFp gFw
   #define G_LAWN gA.r
   #define G_DRY gA.g
   #define G_GRIME gA.b
   #define G_CLOVER gB.r
+  #define G_CLUMP gB.g
   #define G_ASPHALT gB.b
   #define G_WHEEL gB.a
   #define G_TUFT gC.g
@@ -347,6 +362,7 @@ uniform float uLsTime;
   #define G_DRY gN(p * 0.04 + 3.0, 0.04)
   #define G_GRIME gF(p * 0.025 + 7.0, 0.025)
   #define G_CLOVER gFn(p * 0.6 + 9.0, 0.6)
+  #define G_CLUMP gN(vec2(p.x, -p.y) * 0.7, 0.7)
   #define G_ASPHALT gF(p * 0.3, 0.3)
   #define G_WHEEL gFn(p * 0.15 + 4.0, 0.15)
   #define G_TUFT gFn(p * 7.0, 7.0)
@@ -363,10 +379,11 @@ uniform float uLsTime;
 // ... and out to which the class edges are rebuilt exactly from the id map (flat slot colours beyond G_NEAR)
 #define G_CRISP 1.1
 
-vec3 gDry(vec3 c, float amt) {
-  vec3 straw = vec3(dot(c, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
-  return mix(c, straw, clamp(amt, 0.0, 1.0));
-}
+${GLSL_LAWN}
+#if CM_DETAIL >= 1
+  ${GLSL_TURF}
+#endif
+float gPaved = 0.0; // share of walked paving around (lawn wear)
 
 // distance (m) to the nearest joint of a unit cell, fr = cell-local 0..1
 float gEdge(vec2 fr, vec2 unit) { vec2 d = min(fr, 1.0 - fr) * unit; return min(d.x, d.y); }
@@ -443,22 +460,48 @@ vec3 gPattern(int s, vec4 r0, vec2 p, float ang, float fp, out float rough, out 
   // blade / grit-sized noise under the camera: one hashed noise for the patterns that have it
   float grain = 0.5;
 #if CM_DETAIL >= 2
-  if (fineFade > 0.0 && (pat <= ${PAT.asphalt} || pat == ${PAT.turf} || pat == ${PAT.track}))
+  if (fineFade > 0.0 && (pat == ${PAT.plain} || pat == ${PAT.asphalt} || pat == ${PAT.turf} || pat == ${PAT.track}))
     grain = lsNoise(p * (pat == ${PAT.asphalt} ? 55.0 : pat == ${PAT.track} ? 80.0 : 70.0));
 #elif CM_DETAIL == 1
   float gs = pat == ${PAT.asphalt} ? 55.0 : pat == ${PAT.track} ? 80.0 : 70.0;
-  grain = gFn(p * gs, gs);
+  if (pat != ${PAT.grass}) grain = gFn(p * gs, gs);
 #endif
   if (pat == ${PAT.grass} || pat == ${PAT.turf}) {
-    c = base * (0.84 + 0.32 * G_LAWN);
-    if (pat == ${PAT.grass}) {
-      c = mix(c, c * vec3(1.16, 1.07, 0.7), smoothstep(0.5, 0.85, G_DRY) * 0.55);
-      c = mix(c, c * vec3(0.78, 0.9, 0.8), smoothstep(0.55, 0.9, G_CLOVER) * 0.35); // clover / weeds
+    if (pat == ${PAT.grass}) c = gLawnTone(base, G_LAWN, G_DRY, G_CLOVER);
+    else {
+      c = base * (0.84 + 0.32 * G_LAWN);
+#if CM_DETAIL >= 1
+      c *= 1.0 + (lsHash12(floor(p * 28.0)) - 0.5) * 0.36 * fineFade; // synthetic turf: coarse, even grain
+#endif
     }
     c *= 1.0 + (G_TUFT - 0.5) * 0.16 * detail;
     c *= 1.0 + (grain - 0.5) * 0.3 * fineFade;
     if (stripes > 0.0) { float band = smoothstep(0.42, 0.58, abs(fract(q.x / (2.0 * stripes)) - 0.5) * 2.0); c *= mix(0.94, 1.06, band); }
-    if (pat == ${PAT.grass} && uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * gN(p * 0.05, 0.05)));
+    if (pat == ${PAT.grass}) {
+#if CM_DETAIL >= 1
+      // up close the baked turf: blades over dark gaps, a yellow one here and there, clover leaves in its patches. Its
+      // light has mean 1 and its mips settle there, so the lawn keeps its tone from the feet to the horizon
+      bool lawn = r0.a > ${G_LAWNS - 0.5};
+      float turfK = 1.0 - smoothstep(0.014, 0.035, gFp);
+      vec4 turf = vec4(0.5, 0.5, 0.0, 0.6);
+      if (turfK > 0.0) {
+        turf = gTurf(p, gFp);
+        c *= 1.0 + (turf.r - 0.5) * 1.1 * turfK;
+        c = mix(c, c * vec3(1.2, 1.06, 0.62), smoothstep(0.8, 0.95, turf.g) * 0.7 * turfK);
+        if (lawn) c = mix(c, c * vec3(0.72, 0.95, 0.78) * (0.55 + 0.75 * turf.b), min(turf.b * 3.0, 1.0) * gCloverShare(G_CLOVER) * uLsSeason.w * turfK);
+        hgt = (turf.r - 0.5) * 0.006 * turfK;
+      }
+      if (uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * gN(p * 0.05, 0.05)));
+      if (lawn && gPaved > 0.2) {
+        // trodden: straw and packed soil between what is left of the grass
+        float w = gLawnWear(gPaved, G_CLUMP);
+        c = mix(c, gDry(c, 0.8), 0.6 * w);
+        c = mix(c, vec3(0.2, 0.145, 0.09) * (0.55 + 0.75 * turf.a), w * 0.75 * (1.0 - smoothstep(0.25, 0.75, turf.r + 0.25 * (1.0 - w))));
+      }
+#else
+      if (uLsSeason.x > 0.0) c = gDry(c, uLsSeason.x * (0.7 + 0.6 * gN(p * 0.05, 0.05)));
+#endif
+    }
     rough = 0.96;
   } else if (pat == ${PAT.asphalt}) {
     c = base * (0.88 + 0.22 * G_ASPHALT);
@@ -565,7 +608,7 @@ export interface GroundMaterialOptions { map: GroundMap }
 export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
   mat.defines = { CM_GROUND_NOISE: '' }; // CM_GROUND reads gA / gB / gC (render/groundNoise.ts)
-  const uniforms = { ...map.uniforms(), uLsSeason: seasonUniforms.uLsSeason, uLsTime: envUniforms.uTime, ...groundNoiseUniforms };
+  const uniforms = { ...map.uniforms(), uLsSeason: seasonUniforms.uLsSeason, uLsTime: envUniforms.uTime, ...groundNoiseUniforms, ...turfUniforms };
   mat.userData.groundUniforms = uniforms;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -582,7 +625,9 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           // id-map texel coordinates per screen pixel (taken here, in uniform control flow)
           vec2 gDx = dFdx(guv), gDy = dFdy(guv);
           vec2 gTcDx = gDx * uGRes, gTcDy = gDy * uGRes;
-          float canopy = texture(uGCanopy, guv).r;
+          vec2 around = texture(uGCanopy, guv).rg;
+          float canopy = around.r;
+          gPaved = around.g;
           // the colour map only shows from G_CRISP * 0.6 on: nearer pixels skip its (anisotropic) tap
           vec4 far = vec4(0.0);
           if (fp > G_CRISP * 0.6) far = textureGrad(uGCol, guv, gDx, gDy);
@@ -630,6 +675,13 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             phi = dot(P, W);
             vec2 gphi = vec2(mix(P.y - P.x, P.w - P.z, f.y), mix(P.z - P.x, P.w - P.y, f.x));
             aa = abs(dot(gphi, gTcDx)) + abs(dot(gphi, gTcDy));
+            // the larger share is not always the side the pixel lies on (corners, bends): the distance decides, or the
+            // pixel would show the flat colour of the slot across the edge instead of its pattern
+            if (phi < 0.0) {
+              float s1 = best.x;
+              best = vec2(s2, s2 == S.x ? t0.g : s2 == S.y ? t1.g : s2 == S.z ? t2.g : t3.g);
+              s2 = s1; phi = -phi;
+            }
             sa = sf = int(best.x * 255.0 + 0.5); ga = best.y;
             // the class across the nearest edge: the other slot in this cell, else (a cell of one slot
             // near an edge) the across-slot stored with the nearest tap
@@ -657,7 +709,8 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             float A = 3.14159265 * 255.0 / 256.0;
             vec3 c1 = gPattern(sa, ra, lp, ga * A, fp, r1, h1);
             vec3 c = c1; float rr = r1, hh = h1; float nat1 = step(63.5, ra.w), nat = nat1;
-            float nat2 = sb >= 0 ? step(63.5, gSlot(sb, 0).w) : nat1;
+            vec4 rb = sb >= 0 ? gSlot(sb, 0) : ra;
+            float nat2 = step(63.5, rb.w);
             bool soft = sb >= 0 && abs(nat1 - nat2) > 0.5; // lawn / bed against paving
             float edgeK = 1.0 - smoothstep(0.02, 0.12, fp);
             if (te < 0.999) {
@@ -670,12 +723,23 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
             }
             if (soft) {
               // + on the vegetated side: a dark soil gap at the cut edge, worn grass behind it, and soil
-              // washed a few cm onto the paving
-              float dl = nat1 > 0.5 ? phi : -phi;
+              // washed a few cm onto the paving. A lawn's edge is no ruled line: the gap opens and closes (d2) and
+              // in places the grass creeps a few cm over the paving
+              float dl = nat1 > 0.5 ? phi : -phi, d2 = dl;
+              vec4 rv = nat1 > 0.5 ? ra : rb;
+              #if CM_DETAIL >= 1
+              if ((int(rv.w + 0.5) & ${G_NATURAL - 1}) == ${PAT.grass}) {
+                vec2 p = lp;
+                float rag = G_TUFT + 0.5 * G_CLUMP - 0.75;
+                d2 += rag * 0.06;
+                float creep = smoothstep(0.0, 0.012 + aa, d2 - 0.012) * step(dl, 0.0) * edgeK;
+                c = mix(c, gDry(rv.rgb, uLsSeason.x) * (0.45 + G_TUFT), creep * 0.9);
+              }
+              #endif
               float ew = max(aa, 0.004);
               float inV = smoothstep(-ew * 0.5, ew * 0.5, dl);
-              float gap = inV * (1.0 - smoothstep(0.03, 0.065 + ew, dl));
-              float worn = inV * (1.0 - smoothstep(0.05, 0.28, dl));
+              float gap = inV * (1.0 - smoothstep(0.02, 0.055 + ew, d2));
+              float worn = inV * (1.0 - smoothstep(0.05, 0.28, d2));
               float wash = (1.0 - inV) * (1.0 - smoothstep(0.0, 0.05 + ew, -dl));
               c *= 1.0 - 0.14 * worn * edgeK;
               c = mix(c, vec3(0.13, 0.095, 0.065), gap * 0.75 * edgeK);
@@ -717,7 +781,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
           if (gRough < 0.5) roughnessFactor = min(roughnessFactor, gRough);
         }`);
   };
-  mat.customProgramCacheKey = () => 'cmusim-ground-v6';
+  mat.customProgramCacheKey = () => 'cmusim-ground-v7';
   return finalizeMaterial(mat, 'ground');
 }
 

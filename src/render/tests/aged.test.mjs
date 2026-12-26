@@ -140,8 +140,8 @@ test('patches lie whole on asphalt, are the same on every load and take two or t
   features.forEach((f, i) => { if (f.onto) fs2[i].onto = slots.flatMap((c, k) => (f.onto.includes(c) ? [k] : [])); });
   assert.ok(slots.length < 200, `${slots.length} slots`);
   const bounds = { x0: meta.x0, y0: meta.y0, w: (meta.nx - 1) * meta.cell, d: (meta.ny - 1) * meta.cell }, lut = new Float64Array(1024).fill(100);
-  const without = A.rasterGround({ bounds, features: fs2.filter((f) => !f.onto), lut, trees: new Float64Array(0) }).ids;
-  const t0 = performance.now(), r = A.rasterGround({ bounds, features: fs2, lut, trees: new Float64Array(0) }).ids;
+  const without = A.rasterGround({ bounds, features: fs2.filter((f) => !f.onto), lut, trees: new Float64Array(0), walk: new Uint8Array(256) }).ids;
+  const t0 = performance.now(), r = A.rasterGround({ bounds, features: fs2, lut, trees: new Float64Array(0), walk: new Uint8Array(256) }).ids;
   const ms = performance.now() - t0, asphalt = new Set(slots.flatMap((c, k) => (['road', 'parking', 'asphalt'].includes(c) ? [k] : [])));
   let road = 0, patched = 0;
   for (let o = 0; o < r.length; o += 4) {

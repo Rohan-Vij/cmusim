@@ -10,6 +10,7 @@ import { BuildingMeshes } from './buildings';
 import * as dataModule from './data';
 import type { DebugView } from './debug';
 import { buildLandscape } from './landscape';
+import { openCloseUp } from './landscape/closeup';
 import { setVegetationFlight } from './landscape/impostors';
 import { heroManager, loadModels } from './models';
 import { prefetchPack, releasePack } from './heroes/pack';
@@ -19,6 +20,7 @@ import { RENDERER_OPTIONS } from './render/quality';
 import { env, syncEnvUniforms } from './env';
 import { applyBenchDefaults, LoadTimer, Perf } from './perf';
 import { buildCollider, Player } from './player';
+import { doorLights, lampSolids } from './render/doorLights';
 import { lightHeroBuilding } from './render/archLighting';
 import { RenderPipeline } from './render/pipeline';
 import { graphics } from './render/qualityControl';
@@ -234,6 +236,7 @@ async function main() {
   boot.log('streets', `**${fmt(s.roads.length)}** roads, ${fmt(s.markings.length)} markings, ${fmt(s.crosswalks.length)} crosswalks, ${fmt(s.curbs.length)} curbs`);
   await boot.flush();
   const land = await buildLandscape(data.landscape, data.trees, terrain, data.streets, await signTextPromise);
+  readyWaiters.push({ n: 3, res: openCloseUp }); // the lawn's and hedges' close-up textures, after the first frames
   scene.add(land.group);
   pipeline.precompile(land.group);
   load.lap('landscape');
@@ -286,6 +289,8 @@ async function main() {
     }
     boot.log('model', `${b.hero?.short ?? (b.name || b.id)} | hand-built | **${fmt(Math.round(tris))}** tris`);
   }
+  pipeline.setLampSite((x, z) => terrain.heightAt(x, -z), lampSolids(data));
+  scene.add(doorLights(terrain));
   load.lap('buildings');
   const places = await placesPromise;
   const perf = new Perf({
