@@ -7,7 +7,7 @@ const { buildNetwork } = await import('../tracks.ts');
 const { BusService } = await import('../buses.ts');
 const { Traffic } = await import('../sim.ts');
 const { footprint, pose } = await import('../pose.ts');
-const { bayAt, easing } = await import('../busPlan.ts');
+const { bayAt, easing, NARROW } = await import('../busPlan.ts');
 const { DOORS } = await import('../places.ts');
 
 const load = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../../../../public/data', f), 'utf8'));
@@ -114,7 +114,7 @@ export function corners(data, log = () => {}) {
   const road = new Map(nav.lanes.map((l) => [l.id, l.road])), pairs = new Set();
   for (const p of Object.values(data.paths)) p.streets.forEach((s, i) => { pairs.add(`${s}>${s}`); if (i) pairs.add(`${p.streets[i - 1]}>${s}`); });
   for (const t of net.turns) {
-    if (t.kind === 'u' || t.from.takes < 3 || t.to.takes < 3 || t.to.width < 2.8 || !pairs.has(`${road.get(t.from.id)}>${road.get(t.to.id)}`)) continue;
+    if (t.kind === 'u' || t.from.takes < 3 || t.to.takes < 3 || t.to.width < NARROW || !pairs.has(`${road.get(t.from.id)}>${road.get(t.to.id)}`)) continue;
     const from = t.from, to = t.to;
     const c = { type: TYPES[BUS], service: {}, on: [to, t, from], on0: [from.len + t.len, from.len, 0], odo: 0, lat: 0, latOdo: -1, route: [], front: to, get s() { return this.odo - this.on0[0]; } };
     // room to go wide in the lanes before and after: only within them

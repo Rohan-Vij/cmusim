@@ -204,16 +204,17 @@ def route_stops(W, want, lines, buses):
     for q in (buses or {}).get("stops", []):
         roads = {r for p in buses["paths"].values() if q["id"] in p["stops"] for r in p["streets"]}
         best = None
-        for l, g in lines:
-            if l["road"] not in roads:
-                continue
-            u = g.project(Point(q["at"]))
-            a, b, c = g.interpolate(max(u - 1, 0)), g.interpolate(min(u + 1, g.length)), g.interpolate(u)
-            dx, dy = unit(b.x - a.x, b.y - a.y)
-            ex, ey = q["at"][0] - c.x, q["at"][1] - c.y
-            right, ahead = ex * dy - ey * dx, ex * dx + ey * dy
-            if 1 <= right < 14 and -14 < ahead < 26 and (best is None or right < best[0]):
-                best = (right, l, g, u, c)
+        for behind in (14, 26):          # the second time round: a pole in front of a street's first metres at the map's corner
+            for l, g in lines if best is None else ():
+                if l["road"] not in roads:
+                    continue
+                u = g.project(Point(q["at"]))
+                a, b, c = g.interpolate(max(u - 1, 0)), g.interpolate(min(u + 1, g.length)), g.interpolate(u)
+                dx, dy = unit(b.x - a.x, b.y - a.y)
+                ex, ey = q["at"][0] - c.x, q["at"][1] - c.y
+                right, ahead = ex * dy - ey * dx, ex * dx + ey * dy
+                if 1 <= right < 15 and -behind < ahead < 26 and (best is None or right < best[0]):
+                    best = (right, l, g, u, c)
         if best is None:
             continue
         _, l, g, u, _ = best
