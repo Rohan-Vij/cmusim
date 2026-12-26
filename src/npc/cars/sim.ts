@@ -149,6 +149,7 @@ export class Traffic {
   private readonly entryWeight: number[] = [];
   private readonly out: Body[] = Array.from({ length: 48 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, radius: 0.3 }));
   private readonly p = new Float64Array(4);
+  private readonly ways = new Map<VehicleType, Set<Track>>();
   private readonly walkAt = new Float64Array(8);
   private readonly box = new Float64Array(12);
   private readonly beside = new Int32Array(24);
@@ -177,7 +178,7 @@ export class Traffic {
 
   private pickType(lane: Track): number {
     let sum = 0;
-    const fits = (t: VehicleType) => (!lane.bus || t.kind === 'bus') && t.width + 0.35 <= lane.width && (t.kind !== 'bus' || (lane.speed > 9.5 && lane.width >= 2.85)) && (t.id !== 'boxtruck' || lane.width >= 2.9);
+    const fits = (t: VehicleType) => this.goes(t, lane) && (!lane.bus || t.kind === 'bus') && t.width + 0.35 <= lane.width && (t.kind !== 'bus' || (lane.speed > 9.5 && lane.width >= 2.85)) && (t.id !== 'boxtruck' || lane.width >= 2.9);
     for (const t of this.types) if (fits(t)) sum += t.weight;
     if (!sum) return -1;
     let r = this.rand() * sum;
@@ -185,10 +186,25 @@ export class Traffic {
     return -1;
   }
 
-  /** may this vehicle drive this turn and the lane after it? */
-  private fits(type: VehicleType, turn: Track) {
+  /** may this vehicle drive this turn and the lane after it, and get on from there? */
+  private fits(type: VehicleType, turn: Track) { return this.suits(type, turn) && this.goes(type, turn.to!); }
+
+  private suits(type: VehicleType, turn: Track) {
     const to = turn.to!;
-    return to.alive && (type.kind === 'bus' || !(turn.bus || to.bus)) && type.width + 0.3 <= to.width && (turn.rmin >= type.rmin * 0.8 || turn.kind === 'straight') && (type.kind !== 'bus' || (to.speed > 8 && to.width >= 2.85));
+    return to.alive && turn.takes >= sizeOf(type) && (type.kind === 'bus' || !(turn.bus || to.bus)) && type.width + 0.3 <= to.width && (turn.rmin >= type.rmin * 0.8 || turn.kind === 'straight') && (type.kind !== 'bus' || (to.speed > 8 && to.width >= 2.85));
+  }
+
+  /** the lanes from which a vehicle of this type always finds a way on that suits it */
+  private goes(type: VehicleType, lane: Track): boolean {
+    let ways = this.ways.get(type);
+    if (!ways) {
+      this.ways.set(type, (ways = new Set(this.net.lanes.filter((l) => l.alive && l.takes >= sizeOf(type)))));
+      for (let changed = true; changed;) {
+        changed = false;
+        for (const l of ways) if (!(l.edgeOut && !l.outs.length) && !l.outs.some((t) => ways!.has(t.to!) && this.suits(type, t))) { ways.delete(l); changed = true; }
+      }
+    }
+    return ways.has(lane);
   }
 
   private make(typeIndex: number, lane: Track, s: number, v: number): Car {
@@ -1040,6 +1056,9 @@ export class Traffic {
 }
 
 const turnBus = (t: Track) => t.bus || t.to!.bus;
+
+/** as Track.takes counts: 1 a car, 2 a van or truck, 3 a bus, 4 an articulated one */
+const sizeOf = (t: VehicleType) => (t.joint ? 4 : t.kind === 'bus' ? 3 : t.kind === 'van' ? 2 : 1);
 
 /** together too long for turns that only just clear each other: a bus with anyone, a truck with a pickup */
 const long = (a: Car, b: Car) => a.type.length + b.type.length > 13;

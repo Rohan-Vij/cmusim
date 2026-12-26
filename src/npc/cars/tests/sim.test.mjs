@@ -78,3 +78,9 @@ test('at dead-end streets vehicles come and go only while nobody looks, from the
   assert.ok(ends.length > 0 && unlooked > 0, 'they are used');
   assert.deepEqual(popped, []);
 });
+
+test('the clearance table belongs to this navigation', async () => {
+  const { CLEARANCE: c } = await import('../clearance.ts');
+  // written by scripts/npc-fit.mjs --write; counts that differ mean the table is ignored
+  assert.deepEqual(c.count, [nav.lanes.length, nav.turns.length], 'run node scripts/npc-fit.mjs --write');
+});

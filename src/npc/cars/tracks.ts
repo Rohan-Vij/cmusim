@@ -1,3 +1,4 @@
+import { CLEARANCE, type Clearance } from './clearance';
 import type { NavData, XY } from '../types';
 
 /**
@@ -50,6 +51,8 @@ export class Track {
   /** that end is a dead end inside the map, not its edge */
   innerIn = false;
   innerOut = false;
+  /** the largest vehicle that fits: 0 none, 1 cars, 2 trucks, 3 buses, 4 articulated ones too */
+  takes = 4;
   left: Track | null = null;
   right: Track | null = null;
   /** routes from here go on for ever or leave the map */
@@ -162,6 +165,33 @@ function tangents(t: Track) {
   return o;
 }
 
+/** a path led `by` m to the right between s0 and s1, eased in and out over EASE m */
+const EASE = 14;
+function aside(p: XY[], list: [number, number, number][]): XY[] {
+  let s = 0;
+  return p.map(([x, y], i): XY => {
+    if (i) s += Math.hypot(x - p[i - 1][0], y - p[i - 1][1]);
+    let by = 0;
+    for (const [s0, s1, m] of list) {
+      const k = Math.max(0, Math.min(1, Math.min(s - s0, s1 - s) / EASE + 1)), e = k * k * (3 - 2 * k) * m;
+      if (Math.abs(e) > Math.abs(by)) by = e;
+    }
+    if (!by) return [x, y];
+    const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [x + ((b[1] - a[1]) / l) * by, y - ((b[0] - a[0]) / l) * by];
+  });
+}
+
+/** a path without its first s m */
+function after(p: XY[], s: number): XY[] {
+  for (let i = 1; i < p.length; i++) {
+    const [ax, ay] = p[i - 1], [bx, by] = p[i], l = Math.hypot(bx - ax, by - ay);
+    if (s < l) return [[ax + ((bx - ax) * s) / l, ay + ((by - ay) * s) / l], ...p.slice(i)];
+    s -= l;
+  }
+  return p;
+}
+
 /** the stretches of a and b that come within `d` m of each other, or null */
 function overlap(a: Track, b: Track, d: number, ta: Float32Array, tb: Float32Array): Conflict | null {
   let a0 = Infinity, a1 = -1, b0 = Infinity, b1 = -1;
@@ -253,10 +283,13 @@ export function buildNetwork(nav: NavData): Network {
 }
 
 /** in slices of a few ms: about 0.3 s of work that must not stall a frame */
-export function* networkSteps(nav: NavData): Generator<void, Network> {
+export function* networkSteps(nav: NavData, clearance: Clearance = CLEARANCE): Generator<void, Network> {
   const tracks: Track[] = [], lanes: Track[] = [], turns: Track[] = [];
   const laneById = new Map<number, Track>(), turnById = new Map<number, Track>();
   const paths = yield* spread(nav);
+  const clear = clearance.count[0] === nav.lanes.length && clearance.count[1] === nav.turns.length ? clearance : null;
+  if (clear) for (const k in clear.shift) paths.lanes[k] = aside(paths.lanes[k], clear.shift[k]);
+  if (clear) for (const k in clear.from) paths.lanes[k] = after(paths.lanes[k], clear.from[k]);
   // the map's edge: lanes that begin or end elsewhere are dead ends (vehicles appear and vanish there only unseen)
   const b = [Infinity, Infinity, -Infinity, -Infinity];
   for (const l of nav.lanes) for (const [x, y] of l.path) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
@@ -264,7 +297,8 @@ export function* networkSteps(nav: NavData): Generator<void, Network> {
   for (let i = 0; i < nav.lanes.length; i++) {
     const l = nav.lanes[i];
     const t = new Track(tracks.length, l.id, true, paths.lanes[i], l.speed);
-    t.innerIn = l.edgeIn && !atEdge(l.path[0]); t.innerOut = l.edgeOut && !atEdge(l.path[l.path.length - 1]);
+    t.takes = clear?.lanes[l.id] ?? 4;
+    t.innerIn = l.edgeIn && (!atEdge(l.path[0]) || !!clear?.from[l.id]); t.innerOut = l.edgeOut && !atEdge(l.path[l.path.length - 1]);
     t.width = l.width; t.junction = l.junction; t.stops = [...(l.stops ?? [])].sort((p, q) => p - q);
     t.edgeIn = l.edgeIn; t.edgeOut = l.edgeOut; t.bus = l.bus ?? false;
     tracks.push(t); lanes.push(t); laneById.set(l.id, t);
@@ -278,6 +312,8 @@ export function* networkSteps(nav: NavData): Generator<void, Network> {
     const t = new Track(tracks.length, u.id, false, paths.turns[i], Math.min(from.speed, to.speed));
     t.from = from; t.to = to; t.kind = u.kind; t.bus = u.bus ?? false; t.junction = u.junction; t.width = Math.min(from.width, to.width);
     t.rank = u.kind === 'straight' ? 3 : u.kind === 'right' ? 2 : u.kind === 'left' ? 1 : 0;
+    t.takes = Math.min(clear?.turns[u.id] ?? 4, from.takes, to.takes);
+    if (!t.takes) continue;
     from.outs.push(t); to.ins.push(t);
     tracks.push(t); turns.push(t); turnById.set(u.id, t);
     junctions.get(u.junction)?.turns.push(t);
@@ -401,8 +437,8 @@ export function* networkSteps(nav: NavData): Generator<void, Network> {
   for (let changed = true; changed;) {
     changed = false;
     for (const l of lanes) {
-      if (!l.alive || l.edgeOut) continue;
-      if (!l.outs.some((t) => t.to!.alive && (l.bus || !(t.bus || t.to!.bus)))) { l.alive = false; changed = true; }
+      if (!l.alive || (l.edgeOut && l.takes)) continue;
+      if (!l.takes || !l.outs.some((t) => t.to!.alive && (l.bus || !(t.bus || t.to!.bus)))) { l.alive = false; changed = true; }
     }
   }
   return { tracks, lanes, turns, junctions, laneById, entries: lanes.filter((l) => l.edgeIn && l.alive), laneLength: lanes.reduce((n, l) => n + (l.alive ? l.len : 0), 0) };
