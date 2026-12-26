@@ -14,9 +14,9 @@ function fallBack() {
 
 /** Run `job` in the worker, or with `here` on this thread when workers are unavailable. */
 export function inGroundWorker<J, R>(kind: 'ground' | 'contact' | 'tiles', job: J, here: (job: J) => R): Promise<R> {
-  return new Promise<R>((resolve) => {
+  return new Promise<R>((resolve, reject) => {
     const id = nextId++;
-    waiting.set(id, { resolve, here: () => resolve(here(job)) });
+    waiting.set(id, { resolve, here: () => { try { resolve(here(job)); } catch (e) { reject(e); } } }); // (a failure must not leave loading waiting)
     clearTimeout(idle);
     try {
       if (!worker) {
