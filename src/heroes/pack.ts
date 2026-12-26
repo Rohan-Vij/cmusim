@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import manifest from 'virtual:hero-pack';
 import { classFor, resolveMaterial, shellClass } from './materialLibrary';
+import { streakMaterial, stripGeometry } from '../render/streaks';
 import { PACK_MAGIC, type MaterialRole, type PackGeometry, type PackHeader, type PackHero, type PackManifest, type PackMaterial, type PackMesh, type Stream } from './packFormat';
 import type { Lod0, SignInfo } from './proxies';
 
@@ -59,7 +60,7 @@ function glbMaterial(m: PackMaterial): THREE.Material {
 }
 
 const materialFor = (src: THREE.Material, role: MaterialRole) =>
-  (role === 'shell' ? shellClass().material : role === 'class' ? classFor(src).material : resolveMaterial(src).material);
+  (role === 'shell' ? shellClass().material : role === 'streaks' ? streakMaterial() : role === 'class' ? classFor(src).material : resolveMaterial(src).material);
 
 const decode = (f: PackFile, [at, bytes, count, stride, codec, filter]: Stream) =>
   decoder.decodeGltfBufferAsync(count, stride, f.body.subarray(at, at + bytes), codec ? 'TRIANGLES' : 'ATTRIBUTES', filter);
@@ -155,6 +156,16 @@ export async function packedLod0(id: string): Promise<Lod0 | null> {
   const group = new THREE.Group();
   group.name = `lod0:${id}`;
   for (const m of await Promise.all(l.meshes.map((x) => mesh(f, x, shared)))) group.add(m);
+  if (l.streaks) {
+    const b = await decode(f, l.streaks.s);
+    const m = new THREE.Mesh(stripGeometry(new Int32Array(b.buffer, b.byteOffset, b.byteLength / 4), l.streaks.strength), streakMaterial());
+    m.name = `${id}:streaks`;
+    m.userData.noBatch = true;
+    m.userData.collider = false;
+    m.raycast = () => {}; // (nothing to point at)
+    freeze(m);
+    group.add(m);
+  }
   freeze(group);
   return { group, signs: l.signs as SignInfo[] };
 }

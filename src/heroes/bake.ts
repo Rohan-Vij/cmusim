@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { classifyGlass, UNLIT_GLASS } from '../render/archLighting';
+import { STRIP_INTS } from '../render/streaks';
+import { ledgeStreaks } from './ledges';
 import { classFor, resolveMaterial, shellClass } from './materialLibrary';
 import { PACK_MAGIC, type MaterialRole, type PackAttr, type PackGeometry, type PackHeader, type PackHero, type PackMaterial, type PackMesh, type Stream } from './packFormat';
-import { buildLod0, buildProxies, warmGroup } from './proxies';
+import { buildLod0, buildProxies, collectItems, warmGroup } from './proxies';
+import { streakStrength, surfaceAge } from './surfaceAge';
 
 /**
  * Build-time half of the hero pack (Node only, run by scripts/vite-hero-pack.mjs): runs the same functions the app would
@@ -35,6 +38,9 @@ class Writer {
     this.bytes += data.byteLength;
     return [at, data.byteLength, count, stride, codec, filter];
   }
+
+  /** records of `n` integers each */
+  ints(a: Int32Array, n: number): Stream { return this.stream(new Uint8Array(a.buffer), a.length / n, n * 4, 0); }
 
   material(src: THREE.Material): number {
     const s = src as THREE.MeshStandardMaterial;
@@ -190,6 +196,8 @@ export async function bakeHeroes(heroes: BakeInput[], enc: Encoder): Promise<{ f
         return { name: m.name, mat: far.material(src), role, layout: Object.entries(m.geometry.attributes).map(([a, v]) => [a, v.itemSize] as [string, number]) };
       }),
     };
+    const strength = streakStrength(surfaceAge(h.id)), marks = strength > 0 ? ledgeStreaks(collectItems(gltf.scene, origin).visual) : null;
+    if (marks) hero.warm.push({ name: 'warm:streaks', mat: far.material(sources[0]), role: 'streaks', layout: [['position', 3], ['cmStreak', 2]] });
     far.header.heroes.push(hero);
 
     const near = new Writer(enc);
@@ -202,7 +210,7 @@ export async function bakeHeroes(heroes: BakeInput[], enc: Encoder): Promise<{ f
       if (h.lit && !Array.isArray(m.material) && mat.userData.cmKind === 'glass' && !UNLIT_GLASS.test(mat.name)) classifyGlass(m, new Map());
       return packMesh(near, m, sources);
     });
-    near.header.lod0 = { id: h.id, meshes, signs };
+    near.header.lod0 = { id: h.id, meshes, signs, ...(marks ? { streaks: { s: near.ints(marks, STRIP_INTS), strength } } : {}) };
     lod0.set(h.id, near.finish());
   }
   return { far: far.finish(), lod0 };

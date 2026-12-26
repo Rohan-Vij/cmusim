@@ -202,6 +202,11 @@ Terrain, buildings, models
   hero streaming, LODs, shared materials and the glb conventions (see "Hero runtime").
 - `src/heroes/packFormat.ts`, `src/heroes/bake.ts`, `src/heroes/pack.ts`, `src/virtual.d.ts`: the hero pack, what the
   manager builds from a glb baked at build time by `scripts/vite-hero-pack.mjs` (see "Hero runtime").
+- `src/heroes/surfaceAge.ts`: how weathered each hero's masonry is, 0 (new) .. 1 (a century of soot), packed with the
+  masonry code in `cmRM.z` and read by `cmWallWeather` (`src/render/shaderchunks.ts`). A new hero older or newer than an
+  ordinary building gets a line there. `src/heroes/ledges.ts` (build only) finds the wall under sills and ledges with
+  rays; the strips go into the LOD0 pack file (~11 bytes each) and `src/render/streaks.ts` draws them as one multiplied
+  mesh per near hero (gone past 85 m, off at low). The dev server has no pack, so no strips.
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`, its own chunk (`src/main.ts`
@@ -329,6 +334,9 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/groundRaster.ts`, `src/landscape/contactRaster.ts`: the class map's and the contact shadows' rasters, without three.js.
   `src/groundWorker.ts` runs them in `src/ground.worker.ts` (or here without workers) while the scene is built:
   `GroundMap.ready` before anything reads `classAt()`. `src/heightGrid.ts`: the height lookup they share with `Terrain`.
+- `src/landscape/wear.ts`: wear of roads and lots as data, free per pixel: asphalt patches and utility cuts as ground
+  features (`GroundFeature.onto`: painted last, dropped unless whole on asphalt) and oil / tyre marks in the contact texture.
+  A wear term must keep the mean colour and fade to it: `src/render/tests/aged.test.mjs` runs the GLSL in Node and checks.
 - `src/landscape/contact.ts`: contact shadows on every preset, drawn by the ground shader (no draw, no program).
   `bakeContactShadows()` (once, from `src/main.ts` when the hero models are in) rasterises soft darkening into the
   ground map's R8 contact texture (`GroundMap.contactTex`, 4096 texels across the terrain): a ~1.6 m wall-foot strip
