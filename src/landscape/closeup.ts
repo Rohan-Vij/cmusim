@@ -22,14 +22,12 @@ const texture = (name: string, d: Uint8Array<ArrayBuffer>, size: number) => {
   return t;
 };
 
-let started = false;
+let wanted = false, open = false, drawing = false;
 const tiles: Partial<Record<Name, THREE.DataTexture>> = {};
 
-/** Ask for the textures ahead of their first use. */
-export function prepareCloseUp() {
-  if (started) return;
-  started = true;
-  for (const n of ['turf', 'leaf'] as const) tiles[n] = texture(`cm-${n}`, new Uint8Array(n === 'turf' ? [128, 128, 40, 165] : [140, 128, 175, 255]), 1);
+function draw() {
+  if (!wanted || !open || drawing) return;
+  drawing = true;
   void inGroundWorker('tiles', null, drawCloseUp).then((r) => {
     for (const n of ['turf', 'leaf'] as const) {
       const old = tiles[n];
@@ -38,6 +36,18 @@ export function prepareCloseUp() {
     }
   });
 }
+
+/** Ask for the textures: their means now, the tiles once loading is over. */
+export function prepareCloseUp() {
+  if (wanted) return;
+  wanted = true;
+  for (const n of ['turf', 'leaf'] as const) tiles[n] = texture(`cm-${n}`, new Uint8Array(n === 'turf' ? [128, 128, 40, 165] : [140, 128, 175, 255]), 1);
+  draw();
+}
+
+/** Loading is over (src/main.ts): the tiles may take their 0.4 s of the worker now. The full ground's program is still
+ *  compiling then, so nobody sees the lawn without them. */
+export function openCloseUp() { open = true; draw(); }
 const lazy = (n: Name) => ({ get value() { prepareCloseUp(); return tiles[n]!; } });
 
 export const turfUniforms = { uGTurf: lazy('turf') };

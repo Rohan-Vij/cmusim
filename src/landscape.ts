@@ -56,7 +56,7 @@ export async function buildLandscape(land: Landscape, trees: Tree[], terrain: Te
   const season = currentSeason();
   // duck-typed: defaultQuality(params) today, defaultQuality() returning the active preset later
   const quality = String((defaultQuality as (p?: URLSearchParams) => string)(params) ?? 'high');
-  if (quality !== 'low') prepareCloseUp(); // queued behind the ground map in its worker
+  if (quality !== 'low') prepareCloseUp(); // (their means; main.ts opens the drawing after loading)
   const group = new THREE.Group();
   group.name = 'landscape';
   const colliders: THREE.Mesh[] = [];

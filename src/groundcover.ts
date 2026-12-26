@@ -705,7 +705,7 @@ export function groundMaterial({ map }: GroundMaterialOptions): THREE.MeshStanda
                 float rag = G_TUFT + 0.5 * G_CLUMP - 0.75;
                 d2 += rag * 0.06;
                 float creep = smoothstep(0.0, 0.012 + aa, d2 - 0.012) * step(dl, 0.0) * edgeK;
-                c = mix(c, gDry(rv.rgb, uLsSeason.x) * (0.45 + gTurf(lp, gFp).r), creep * 0.9);
+                c = mix(c, gDry(rv.rgb, uLsSeason.x) * (0.45 + G_TUFT), creep * 0.9);
               }
               #endif
               float ew = max(aa, 0.004);
