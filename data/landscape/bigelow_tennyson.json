@@ -2260,9 +2260,10 @@
     ],
     "radius": 2,
     "lanes_forward": 3,
-    "lanes_backward": 1,
-    "centre": "double",
-    "note": "the short piece of Fifth through the Bigelow junction (way 1548313198) between posvar_wpu's and cathedral_heinz's contraflow overrides"
+    "lanes_backward": 0,
+    "centre": "none",
+    "bikeway": {"side": "south", "width": 3.0, "buffer": 0.65},
+    "note": "one way inbound (west): 3 lanes, the right one the red bus lane (PRT, Aug 2026); the former contraflow bus lane along the south kerb (out of service since 4 Jan 2026) is the two-way bikeway, paved Nov 2026, closed until spring 2027 (PRT 20 Nov 2026, OTMA 11 Dec 2026). Bikeway and buffer widths are estimates within the old lane's 3.65 m"
    }
   ],
   "suppress": [],
