@@ -119,7 +119,10 @@ test('same seed and clock, same people', () => {
 });
 
 test('a bus: people get on and off, and only then', () => {
-  const w = worlds[0], bus = [-5, -2.5, 0, 2.5, 5].map((dx) => ({ x: 54 + dx, y: 4.6, vx: 0, vy: 0, radius: 1.3 }));
+  // it stands with its front door where the line at the stop begins
+  const w = worlds[0], [sx] = w.nav.spots.find((s) => s.kind === 'busstop').at, bx = sx + 4.9;
+  const box = { x: bx, y: 4.6, hx: -1, hy: 0, hw: 1.27, hl: 6.1, waited: 0, doors: [4.9, -0.3], free: [0, 0] };
+  const bus = [-5, -2.5, 0, 2.5, 5].map((dx) => ({ x: bx + dx, y: 4.6, vx: 0, vy: 0, radius: 1.3, open: true, box }));
   let here = false, before = -1;
   const near = (x, y, r, out) => { let n = 0; if (here) for (const b of bus) if (Math.hypot(b.x - x, b.y - y) < r) out[n++] = b; return n; };
   const r = run(w, { seconds: 420, density: 2, env: ENV({ hour: 17.3 }), carsNear: near, busesOk: true, onStep(sim, t) { here = t > 120 && (t % 90 > 30 && t % 90 < 55); if (t < 120) before = sim.count.boarded; } });

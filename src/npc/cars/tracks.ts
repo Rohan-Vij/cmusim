@@ -206,7 +206,7 @@ function after(p: XY[], s: number): XY[] {
 
 /**
  * Where one lane runs on as the next over a few metres (a crossing in mid-block) the two may lie a metre or so to the side of
- * each other: the step is spread over the lanes' ends, where the data has it all in the gap and cars would jerk aside.
+ * each other: the step is spread over the lanes' ends, where the data has it all in the gap and cars would jerk aside. (90 passes: 2 m aside takes some 25 m.)
  */
 function* join(nav: NavData, paths: { lanes: XY[][]; turns: XY[][] }): Generator<void> {
   const index = new Map(nav.lanes.map((l, i) => [l.id, i])), on = nav.turns.filter((u) => u.kind === 'straight');
@@ -220,7 +220,7 @@ function* join(nav: NavData, paths: { lanes: XY[][]; turns: XY[][] }): Generator
     const cut = (p: XY[], e: number) => { const r = resample(p, 1, 0), n = Math.max(1, Math.round((e / r.len) * (r.x.length - 1))); return Array.from({ length: n + 1 }, (_, i): XY => [r.x[i], r.y[i]]); };
     const A = cut(head, ea).reverse(), g = resample(mid, 1, 0), M = Array.from(g.x, (x, i): XY => [x, g.y[i]]), B = cut(paths.lanes[b], eb);
     let q = [...A, ...M.slice(1, -1), ...B];
-    for (let pass = 0; pass < 40; pass++) q = q.map((v, i): XY => (i && i < q.length - 1 ? [(q[i - 1][0] + 2 * v[0] + q[i + 1][0]) / 4, (q[i - 1][1] + 2 * v[1] + q[i + 1][1]) / 4] : v));
+    for (let pass = 0; pass < 90; pass++) q = q.map((v, i): XY => (i && i < q.length - 1 ? [(q[i - 1][0] + 2 * v[0] + q[i + 1][0]) / 4, (q[i - 1][1] + 2 * v[1] + q[i + 1][1]) / 4] : v));
     const i1 = A.length - 1, i2 = q.length - B.length;
     paths.lanes[a] = [...tail.slice(0, -1), ...q.slice(0, i1 + 1)];
     paths.turns[k] = q.slice(i1, i2 + 1);
