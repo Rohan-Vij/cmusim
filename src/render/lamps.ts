@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bakeLampField, duskOrder, glint, LAMP_KINDS, lampOn, type Lamp, type LampField, type LampKind, type Solids } from './lampField';
+import { bakeSteps, duskOrder, glint, KIND_NAMES, LAMP_KINDS, lampOn, type Lamp, type LampField, type LampKind, type Solids } from './lampField';
 
 /**
  * Lamp registry (contract C4): every lamp in the scene, the baked lamp field they give (lampField.ts) and the nearest
@@ -34,7 +34,10 @@ export class LampRegistry {
   private bestI = new Int32Array(0);
   /** the baked field: texture, world box (x0, z0, 1 / width, 1 / depth), and the height range of its lamps (y0, range) */
   readonly field = { texture: null as THREE.DataArrayTexture | null, box: new THREE.Vector4(), y0: 0, yr: 1, ms: 0 };
-  private fieldSig = -1;
+  private fieldSig = NaN;
+  private baking: Generator<void, LampField | null> | null = null;
+  /** bakes so far */
+  bakes = 0;
   /** the ground's height and the buildings that stop light (setSite); without them lamps stand on flat, open ground */
   private site: { ground: (x: number, z: number) => number; solids: Solids } | null = null;
 
@@ -50,7 +53,7 @@ export class LampRegistry {
 
   setSite(ground: (x: number, z: number) => number, solids: Solids) {
     this.site = { ground, solids };
-    this.fieldSig = -1;
+    this.fieldSig = NaN;
     this.dirty = true;
   }
 
@@ -107,14 +110,34 @@ export class LampRegistry {
     return o < 0 ? sports : lampOn(o, night);
   }
 
-  /** Bake the lamp field, only when the lamps have changed. Returns true when it did. */
+  /**
+   * Bake the lamp field, only when the lamps have changed (their order in the scene doesn't matter). The first one is done here
+   * and now, behind the loading screen, and returns true; a later one runs in slices (step) and the old field stays until it is done.
+   */
   bakeField(): boolean {
     let sum = this.lamps.length;
-    for (const l of this.lamps) sum = (sum * 31 + Math.round(l.x * 4) * 7 + Math.round(l.y * 4) * 3 + Math.round(l.z * 4) + l.kind.length) % 2147483647;
+    for (const l of this.lamps) {
+      const at = (Math.round(l.x * 4) * 73856093) ^ (Math.round(l.y * 4) * 19349663) ^ (Math.round(l.z * 4) * 83492791) ^ (KIND_NAMES.indexOf(l.kind) * 2654435);
+      sum = (sum + Math.imul(at ^ (at >>> 15), 0x2c1b3c6d)) | 0;
+    }
     if (sum === this.fieldSig) return false;
     this.fieldSig = sum;
+    this.bakes++;
+    this.baking = bakeSteps(this.lamps, this.site?.ground ?? null, this.site?.solids ?? null);
+    this.field.ms = 0;
+    return this.field.texture ? false : this.step(Infinity);
+  }
+
+  /** Go on with a bake for about `ms`. True when the new field has just come in. */
+  step(ms: number): boolean {
+    if (!this.baking) return false;
     const t0 = performance.now(), out = this.field;
-    const f: LampField | null = bakeLampField(this.lamps, this.site?.ground ?? null, this.site?.solids ?? null);
+    let s = this.baking.next();
+    while (!s.done && performance.now() - t0 < ms) s = this.baking.next();
+    out.ms += performance.now() - t0;
+    if (!s.done) return false;
+    this.baking = null;
+    const f: LampField | null = s.value;
     out.texture?.dispose();
     out.texture = null;
     if (f) {
@@ -130,7 +153,6 @@ export class LampRegistry {
       out.box.set(f.x0, f.z0, 1 / (f.w * f.cell), 1 / (f.h * f.cell));
       out.y0 = f.y0; out.yr = f.yr;
     }
-    out.ms = performance.now() - t0;
     return true;
   }
 
