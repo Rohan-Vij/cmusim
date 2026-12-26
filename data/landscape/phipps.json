@@ -28,7 +28,7 @@
   "USGS 3DEP 2024 DEM gutter profiles every 6-8 m across all three Schenley Dr carriageways; DSM car returns for the stall rows; DSM pole blobs for the light poles and the Burns pedestal",
   "blender/reference/phipps_conservatory NOTES.md + REVIEW.md (Welcome Center court / twin stairs hand-off), blender/reference/phipps_csl NOTES.md + REVIEW.md"
  ],
- "notes": "Schenley Dr roads are whole-way overrides: the SE-bound and NW-bound carriageways continue N of y -500 into engineering_quad (same profile holds there, DEM gutters checked to y -468), but the median asphalt / stall rows / kerb suppression stop at y -500. Welcome Center court: the court floor has only class-1 lidar returns (8.40-8.50), so the DEM is interpolated over it; terrain patches phipps_welcome_court (8.45) and phipps_welcome_court_mouth (4.6 % rise to the NE) hold the real floor. The lobby facade on the SW half is part of the phipps_conservatory hero; the twin stairs (lidar tread levels), outer court walls, aisle bands and cafe tables are here. EST: stall angle 60 deg, fan flower-strip positions (+-1.5 m), cafe furniture layout, Burns / Bigelow statue headings, Frew St Extension poles (lidar low-density returns, not seen in imagery), CSL lower-plaza stair not modelled (no imagery of it).",
+ "notes": "Schenley Dr roads are whole-way overrides: the SE-bound and NW-bound carriageways continue N of y -500 into engineering_quad (same profile holds there, DEM gutters checked to y -468), but the median asphalt / stall rows / kerb suppression stop at y -500. Welcome Center court: the court floor has only class-1 lidar returns (8.40-8.50), so the DEM is interpolated over it; terrain patches phipps_welcome_court (8.45) and phipps_welcome_court_mouth (4.6 % rise to the NE) hold the real floor. The lobby facade on the SW half is part of the phipps_conservatory hero; the twin stairs (lidar tread levels), outer court walls, aisle bands and cafe tables are here. Median stalls: perpendicular (heading 39.5 deg N of the Bigelow oval, 59 deg S of it), two rows back to back on a white spine line where the median is wide enough and one row where it narrows, inside the yellow edge lines; angle and 2.65 m pitch from top-down aerial imagery, placed on the 2024 lidar's parked cars. EST: fan flower-strip positions (+-1.5 m), cafe furniture layout, Burns / Bigelow statue headings, Frew St Extension poles (lidar low-density returns, not seen in imagery), CSL lower-plaza stair not modelled (no imagery of it).",
  "surfaces": [
   {
    "id": "schenley_median_lot",
@@ -4385,6 +4385,38 @@
    "width": 0.12
   },
   {
+   "id": "stalls_spine_north",
+   "path": [
+    [
+     -166.348,
+     -515.742
+    ],
+    [
+     -154.079,
+     -525.856
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1
+  },
+  {
+   "id": "stalls_spine_south",
+   "path": [
+    [
+     -135.418,
+     -540.698
+    ],
+    [
+     -121.809,
+     -563.437
+    ]
+   ],
+   "style": "solid",
+   "colour": "white",
+   "width": 0.1
+  },
+  {
    "id": "gore_hatch_0",
    "path": [
     [
@@ -4744,107 +4776,117 @@
  "crosswalks": [],
  "parking": [
   {
-   "id": "stalls_w_north",
+   "id": "stalls_n_single",
    "along": [
     [
-     -190.83,
-     -500.6
+     -178.467,
+     -501.281
     ],
     [
-     -181.77,
-     -508.4
-    ],
-    [
-     -181.58,
-     -508.57
-    ],
-    [
-     -168.01,
-     -521.5
+     -164.153,
+     -513.08
     ]
    ],
-   "side": "left",
-   "stall": 2.75,
+   "side": "right",
+   "stall": 2.65,
    "depth": 5.2,
-   "angle": 60,
+   "angle": 90,
+   "count": 7,
    "colour": "white"
   },
   {
-   "id": "stalls_w_south",
+   "id": "stalls_w_north",
    "along": [
     [
-     -145.44,
-     -543.5
+     -169.656,
+     -519.754
     ],
     [
-     -136.57,
-     -553.47
-    ],
-    [
-     -136.4,
-     -553.67
-    ],
-    [
-     -123.37,
-     -570.0
+     -157.387,
+     -529.868
     ]
    ],
    "side": "left",
-   "stall": 2.75,
+   "stall": 2.65,
    "depth": 5.2,
-   "angle": 60,
+   "angle": 90,
+   "count": 6,
    "colour": "white"
   },
   {
    "id": "stalls_e_north",
    "along": [
     [
-     -149.41,
-     -521.0
+     -163.04,
+     -511.729
     ],
     [
-     -151.31,
-     -519.5
+     -150.772,
+     -521.843
+    ]
+   ],
+   "side": "right",
+   "stall": 2.65,
+   "depth": 5.2,
+   "angle": 90,
+   "count": 6,
+   "colour": "white"
+  },
+  {
+   "id": "stalls_w_south",
+   "along": [
+    [
+     -139.88,
+     -543.369
     ],
     [
-     -179.19,
-     -500.6
+     -126.271,
+     -566.108
     ]
    ],
    "side": "left",
-   "stall": 2.75,
+   "stall": 2.65,
    "depth": 5.2,
-   "angle": 60,
+   "angle": 90,
+   "count": 10,
    "colour": "white"
   },
   {
    "id": "stalls_e_south",
    "along": [
     [
-     -112.99,
-     -575.0
+     -130.956,
+     -538.028
     ],
     [
-     -116.12,
-     -563.98
+     -117.347,
+     -560.767
+    ]
+   ],
+   "side": "right",
+   "stall": 2.65,
+   "depth": 5.2,
+   "angle": 90,
+   "count": 10,
+   "colour": "white"
+  },
+  {
+   "id": "stalls_s_single",
+   "along": [
+    [
+     -123.396,
+     -564.387
     ],
     [
-     -119.71,
-     -552.78
-    ],
-    [
-     -123.36,
-     -544.44
-    ],
-    [
-     -123.99,
-     -543.5
+     -119.314,
+     -571.209
     ]
    ],
    "side": "left",
-   "stall": 2.75,
+   "stall": 2.65,
    "depth": 5.2,
-   "angle": 60,
+   "angle": 90,
+   "count": 3,
    "colour": "white"
   }
  ],
