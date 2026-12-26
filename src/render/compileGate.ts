@@ -3,8 +3,9 @@ import { DEV_TOOLS } from '../app/buildMode';
 
 /**
  * Never wait for a shader: while programs compile in the background (the loader's tail, src/render/pipeline.ts warmup()),
- * this gate sits in front of renderer.renderBufferDirect and leaves out a draw whose program the driver hasn't finished,
- * or draws it with a stand-in material that is ready. Without it three blocks the frame on the first use of such a program
+ * this gate sits in front of renderer.renderBufferDirect and draws an object whose program the driver hasn't finished with a
+ * stand-in material that is ready (warmup() gives every material still compiling one, so nothing is missing from the
+ * picture). Without it three blocks the frame on the first use of such a program
  * (a link query waits for the compiler: seconds for the big ones). Once nothing is pending the gate takes itself out.
  *
  *   record(fn)     run fn with every draw noted instead of issued: what a view needs
@@ -22,6 +23,9 @@ export interface Recorded {
   passes: { object: THREE.Object3D; camera: THREE.Camera; material: THREE.Material; target: THREE.WebGLRenderTarget | null }[];
 }
 
+/** `on` while a frame is only noted (record()), not drawn: what renders to its own targets must not count it as done */
+export const dryFrame = { on: false };
+
 /** seconds over which a stand-in fades out over the finished material */
 const FADE_S = 0.6;
 
@@ -33,15 +37,9 @@ export class CompileGate {
   private readonly known = new WeakSet<Program>();
   private direct: Direct | null = null;
   private recording: Recorded | null = null;
-  private readonly stand = new Map<THREE.Material, { by: THREE.Material; fade: number }>();
-  /** draws left out so far */
+  private readonly stand = new Map<THREE.Material, { by: THREE.Material; fade: number; plain: boolean }>();
+  /** draws left out so far: a program still compiling and no stand-in for it (none expected after the loader) */
   skipped = 0;
-  /** stay in front of the renderer although nothing is compiling: programs are still to be started */
-  hold = false;
-  /** false: the programs this object needs were never started (it is noted in `missing`) */
-  started: ((object: THREE.Object3D) => boolean) | null = null;
-  readonly missing = new Set<THREE.Object3D>();
-  private cleared = new WeakSet<THREE.Object3D>();
 
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene, private readonly camera: THREE.Camera) {}
 
@@ -64,18 +62,15 @@ export class CompileGate {
       // the post passes (their own scenes) must draw; a wait there can't be avoided
       if (scene && scene !== this.scene) return direct.call(this.renderer, camera, scene, geometry, material, object, group);
       const s = this.stand.get(material);
-      let start = false;
-      if (scene && this.hold && this.started && !this.cleared.has(object)) {
-        if (this.started(object)) this.cleared.add(object);
-        else { this.missing.add(object); start = true; }
-      }
-      if (start || this.blocked(material)) {
+      if (this.blocked(material)) {
+        // (three draws double-sided glass twice, back faces first; its stand-in does both sides at once)
+        if (s?.plain && material.side === THREE.BackSide && s.by.side === THREE.DoubleSide) return;
         if (s && !this.blocked(s.by)) direct.call(this.renderer, camera, scene, geometry, s.by, object, group);
         else this.skipped++;
         return;
       }
       direct.call(this.renderer, camera, scene, geometry, material, object, group);
-      if (s && s.fade < 1 && scene === this.scene) direct.call(this.renderer, camera, scene, geometry, s.by, object, group);
+      if (s && !s.plain && s.fade < 1 && scene === this.scene) direct.call(this.renderer, camera, scene, geometry, s.by, object, group);
     };
   }
 
@@ -101,8 +96,10 @@ export class CompileGate {
     const out: Recorded = { view: new Map(), passes: [] }, was = this.direct !== null;
     this.install();
     this.recording = out;
+    dryFrame.on = true;
     try { render(); } finally {
       this.recording = null;
+      dryFrame.on = false;
       if (!was) this.uninstall();
     }
     return out;
@@ -147,14 +144,29 @@ export class CompileGate {
     by.blending = THREE.CustomBlending;
     by.blendSrc = THREE.SrcAlphaFactor;
     by.blendDst = THREE.OneMinusSrcAlphaFactor;
-    this.stand.set(material, { by, fade: 0 });
+    this.stand.set(material, { by, fade: 0, plain: false });
+  }
+
+  /**
+   * A stand-in for a material of finalizeMaterial() whose program is late: three's own standard shader with the same
+   * colours, maps and transparency, without the surface detail. It compiles in a fraction of the time and leaves in one
+   * frame, without a fade. Null for a material whose look or shape is made in its own shader.
+   */
+  plain(material: THREE.Material): THREE.Material | null {
+    const m = material as THREE.MeshStandardMaterial;
+    if (!m.isMeshStandardMaterial || !m.userData.cmPlain) return null;
+    const by = new THREE.MeshStandardMaterial({
+      name: `plain:${m.name}`, color: m.color, map: m.map, vertexColors: m.vertexColors, roughness: m.roughness, metalness: m.metalness,
+      emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, flatShading: m.flatShading, side: m.side,
+      transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, alphaMap: m.alphaMap, depthWrite: m.depthWrite,
+      polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, forceSinglePass: true,
+    });
+    this.stand.set(material, { by, fade: 0, plain: true });
+    return by;
   }
 
   /** the material drawn in place of `material` for now */
   standInOf(material: THREE.Material) { return this.stand.get(material)?.by; }
-
-  /** Put the gate up before anything is compiling (with `hold`). */
-  up() { this.hold = true; this.install(); }
 
   /** Is this material's program finished and ready to draw without a wait? */
   isReady(material: THREE.Material) { return !!this.programs(material)?.size && !this.blocked(material); }
@@ -170,23 +182,29 @@ export class CompileGate {
     }
     for (const [m, s] of this.stand) {
       if (!dt || !this.isReady(m)) continue;
-      s.fade += dt / FADE_S;
+      s.fade += s.plain ? 1 : dt / FADE_S;
       s.by.opacity = Math.max(0, 1 - s.fade);
       if (s.fade >= 1) { this.stand.delete(m); s.by.dispose(); }
     }
-    if (!this.pending && !this.stand.size && !this.hold) this.uninstall();
+    if (!this.pending && !this.stand.size) this.uninstall();
+  }
+
+  /** Before the first frame: a stand-in nobody has seen needs no fade when the real program is ready. */
+  settle() {
+    for (const [m, s] of this.stand) if (this.isReady(m)) { this.stand.delete(m); s.by.dispose(); }
+    if (!this.pending && !this.stand.size) this.uninstall();
   }
 
   /** programs not ready to draw with */
   get pending() { return this.waiting.size + this.finished.length; }
   get active() { return this.direct !== null; }
 
-  /** Resolve when every program of `materials` (default: all issued so far) can draw. */
-  async ready(materials?: Iterable<THREE.Material>) {
-    const list = materials ? [...materials] : null;
+  /** Resolve when every program of `materials` (default: all issued so far) can draw, or after `ms`. */
+  async ready(materials?: Iterable<THREE.Material>, ms = Infinity) {
+    const list = materials ? [...materials] : null, end = performance.now() + ms;
     for (;;) {
       this.poll(8);
-      if (list ? !list.some((m) => this.blocked(m)) : !this.pending) return;
+      if ((list ? !list.some((m) => this.blocked(m)) : !this.pending) || performance.now() > end) return;
       await new Promise((r) => setTimeout(r, 8));
     }
   }

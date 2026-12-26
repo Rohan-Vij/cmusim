@@ -161,6 +161,8 @@ const HERO_DEFAULT: TextStyle = { font: 'sans', colour: '#f2f2f2', background: '
 const ATLAS = 2048;
 /** the atlas doubles in height when full (faces registered late by lazily loaded chunks), up to this */
 const ATLAS_MAX_H = 4096;
+/** new cells sent to the GPU per text draw call at most */
+const UPLOADS = 4;
 const GUTTER = 6;
 /** target pixel height of a full-size line (em) in the atlas */
 const LINE_PX = 56;
@@ -187,6 +189,10 @@ class TextAtlas {
   private readonly rects = new Map<string, Rect | null>();
   private readonly swatches = new Map<string, [number, number] | null>();
   faces = 0;
+  /** the GPU has this canvas: from then on only new cells go up (a full upload is 32 MB plus its mip levels) */
+  private live = false;
+  /** cells drawn since the last upload: [x, y, width, height] with their gutters */
+  private dirty: [number, number, number, number][] = [];
   /** cell sizes, largest first in signTextInfo() (diagnostics) */
   readonly cells: { text: string; w: number; h: number }[] = [];
   usedRows = 0;
@@ -203,6 +209,7 @@ class TextAtlas {
     this.texture.generateMipmaps = true;
     this.texture.minFilter = THREE.LinearMipmapLinearFilter;
     this.texture.name = 'cm-sign-text';
+    this.texture.onUpdate = () => { this.live = true; this.dirty.length = 0; };
   }
 
   /** Rasterize one face (deduplicated by content); null when the text is empty or the atlas is full. */
@@ -211,8 +218,24 @@ class TextAtlas {
     if (this.rects.has(key)) return this.rects.get(key)!;
     const r = this.draw(lines, w, h, st);
     this.rects.set(key, r);
-    if (r) { this.faces++; this.texture.needsUpdate = true; }
+    if (r) { this.faces++; if (!this.live) this.texture.needsUpdate = true; }
     return r;
+  }
+
+  /** Before a text mesh draws: send the cells drawn since the last frame (a few per frame), one mip update for all of them. */
+  upload(renderer: THREE.WebGLRenderer) {
+    if (!this.live || !this.dirty.length) return;
+    const t = this.texture, cells = this.dirty.splice(0, UPLOADS), at = new THREE.Vector2();
+    cells.forEach(([x, y, w, h], i) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d')!.drawImage(this.canvas as HTMLCanvasElement, x, y, w, h, 0, 0, w, h);
+      const cell = new THREE.CanvasTexture(c);
+      t.mipmapsAutoUpdate = i === cells.length - 1;
+      renderer.copyTextureToTexture(cell, t, null, at.set(x, this.height - y - h)); // (texture rows count from the bottom)
+    });
+    t.mipmapsAutoUpdate = true;
   }
 
   /** Double the atlas height, keeping every cell where it is (uv v is rescaled by uTextVScale). */
@@ -228,6 +251,7 @@ class TextAtlas {
     this.ctx = ctx;
     this.height = H;
     this.texture.image = c as HTMLCanvasElement;
+    this.live = false;
     this.texture.dispose(); // reallocated at the new size on the next upload
     this.texture.needsUpdate = true;
     vScale.value = ATLAS / H;
@@ -270,6 +294,7 @@ class TextAtlas {
       if (last && last[1] === r[1] && last[0] + last[2] === r[0]) last[2] += r[2]; else sky.push(r);
     }
     this.usedRows = Math.max(this.usedRows, by + H);
+    if (this.live) this.dirty.push([bx, by, W, H]);
     return [bx + GUTTER, by + GUTTER];
   }
 
@@ -508,6 +533,7 @@ function textMesh(g: THREE.BufferGeometry, name: string): THREE.Mesh {
   m.receiveShadow = true;
   m.userData.collider = false;
   m.userData.signText = true;
+  m.onBeforeRender = (r) => textAtlas().upload(r);
   m.updateMatrix();
   m.matrixAutoUpdate = false;
   return m;

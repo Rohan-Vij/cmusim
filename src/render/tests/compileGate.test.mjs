@@ -12,12 +12,13 @@ const bundle = await rolldown({
 const { output } = await bundle.generate({ format: 'esm', codeSplitting: false });
 const { CompileGate, THREE } = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
 
+const gateProps = (gate) => gate.renderer.testProps;
 function setup() {
   const drawn = [], props = new Map(), scene = new THREE.Scene();
   const program = { ready: false, isReady() { return this.ready; }, getUniforms() {}, program: {}, name: 'p' };
   const renderer = {
     info: { programs: [] }, properties: { get: (m) => props.get(m) ?? {} }, getRenderTarget: () => null,
-    getContext: () => ({ getProgramParameter: () => true }),
+    testProps: props, getContext: () => ({ getProgramParameter: () => true }),
     renderBufferDirect: (_c, s, _g, m) => drawn.push([s === null ? 'shadow' : 'scene', m]),
   };
   const gate = new CompileGate(renderer, scene, new THREE.Camera()), material = new THREE.Material();
@@ -44,4 +45,24 @@ test('a shadow draw is never left out: the cached cascades would keep the hole',
   draw(null);
   assert.deepEqual(drawn.map((d) => d[0]), ['shadow']);
   assert.equal(gate.skipped, 0);
+});
+
+test('a late material draws its plain stand-in, once for double-sided glass, and hands over without a fade', () => {
+  const { gate, drawn, scene, program } = setup();
+  const glass = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.35, side: THREE.DoubleSide, color: '#204060' });
+  assert.equal(gate.plain(glass), null); // not one of finalizeMaterial()'s: its look may be made in its shader
+  glass.userData.cmPlain = true;
+  gateProps(gate).set(glass, { programs: new Map([['k', program]]) });
+  const by = gate.plain(glass);
+  assert.equal(by.opacity, 0.35);
+  assert.equal(by.transparent, true);
+  const draw = () => gate.renderer.renderBufferDirect(null, scene, null, glass, new THREE.Object3D(), null);
+  glass.side = THREE.BackSide; draw(); glass.side = THREE.FrontSide; draw(); glass.side = THREE.DoubleSide;
+  assert.deepEqual(drawn.map((d) => d[1]), [by]);
+  assert.equal(gate.skipped, 0);
+  program.ready = true;
+  gate.poll(1, 1 / 60);
+  draw();
+  assert.deepEqual(drawn.map((d) => d[1]), [by, glass]);
+  assert.equal(gate.active, false);
 });

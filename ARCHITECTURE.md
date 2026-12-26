@@ -403,7 +403,7 @@ Rendering
   saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
   the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
-- `src/render/compileGate.ts`: `CompileGate`, leaves a draw out (or draws a stand-in) while its program still compiles.
+- `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
   Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit
@@ -1004,9 +1004,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   the camera has been still for a few seconds, Auto also times a few frames and moves one preset up or down; the result is
   kept per GPU, build and window size. All its numbers are in `AUTO` (`src/render/qualityAuto.ts`).
 - **Programs.** The loader starts each part's programs as soon as it is built (`RenderPipeline.precompile()`), and
-  `warmup()` waits only for what the start position shows in any direction, the shadow depth and the post passes. The
-  rest compile during play behind `src/render/compileGate.ts`, which never lets a frame wait for one; the full ground
-  shader has a tier-0 stand-in that fades out (`standIn()`). `settled()` resolves when all are ready (in the shadow-depth pass each caster
+  `warmup()` starts all the others, nearest first, before the game is ready. It waits for what the start position shows in
+  any direction, the shadow depth and the post passes, and `TAIL_MS` for the rest; a material still compiling then draws
+  as a plain standard one (`src/render/compileGate.ts` `plain()`), so no object is ever missing and no frame waits. The full
+  ground shader has a tier-0 stand-in that fades out (`standIn()`). `settled()` resolves when all are ready (in the shadow-depth pass each caster
   re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
   hero shadow proxies need their own variant); `warmup(presets)` can warm other
   presets too, but the loader doesn't, to keep load time down. Night, shadows and weather must not compile new
