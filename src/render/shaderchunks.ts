@@ -20,6 +20,7 @@
  * pooled street-lamp lights (gatedLampLights): by day they cost one comparison.
  */
 
+import { GLSL_GRASS_TONE } from '../landscape/lawn';
 import { ARCH_BOX, ARCH_CELL, ARCH_CELLS, ARCH_GRID, ARCH_MAX } from './archGrid';
 
 export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4, glass: 5, emissive: 6 } as const;
@@ -212,6 +213,7 @@ uniform vec3 uSunColor;
   uniform sampler2D uLampPool;   // baked street-lamp light pools (render/lamps.ts bakePools), sqrt-encoded
   uniform vec4 uLampPoolBox;     // world x0, z0, 1 / width, 1 / depth
   uniform vec3 uLampPoolK;       // x: real pooled lights on, y: their reach from the camera (m), z: gain
+  ${GLSL_GRASS_TONE}
 #endif
 
 float cmHash11( float p ) { p = fract( p * 0.1031 ); p *= p + 33.33; p *= p + p; return fract( p ); }
@@ -320,6 +322,11 @@ export const CM_GROUND = /* glsl */ `
 {
   vec2 p = vCmW.xz;
   vec3 c = diffuseColor.rgb;
+#ifdef CM_BLADE
+  // a grass blade (landscape/grass.ts): the lawn's tone is in its vertex colours, and it needs no relief
+  float grass = 1.0, asphalt = 0.0;
+  vec3 g = c, pv = c;
+#else
   float grass = smoothstep( 0.025, 0.09, c.g - max( c.r, c.b ) );
   float asphalt = ( 1.0 - smoothstep( 0.08, 0.2, cmLum0 ) ) * ( 1.0 - grass );
   float nearF = 1.0 - smoothstep( 6.0, 22.0, cmDist );
@@ -333,24 +340,20 @@ export const CM_GROUND = /* glsl */ `
   float n1 = cmTexN2( p * 0.045 ), n2 = cmTexN( p * 0.7 ), n3 = cmTexNb( p * 3.3 );
   #endif
   float n4 = nearF > 0.0 ? cmHash12( floor( p * 28.0 ) ) : 0.5;
-  // grass: large mowing/dry patches, clumps, blades
-  vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
-  g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
-  g *= mix( 1.0, 0.82 + 0.36 * n4, nearF * uDetail );
+  // grass: large mowing/dry patches, clumps (its blades are the ground cover's, groundcover.ts)
+  vec3 g = cmGrassTone( c, n1, n2, midF );
   // paving: stains, grain, aggregate
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.93 + 0.12 * n3, midF * uDetail );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
-  cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF ) * midF * uDetail;
+  cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF * ( 1.0 - grass ) ) * midF * uDetail;
   cmBumpOn = 1.0;
 #elif CM_DETAIL == 1
   // medium: large patches + mid clumps (texture taps) + near aggregate hash; no fine grain, no bump
   float n1 = cmTexN2( p * 0.045 );
   float n2 = cmTexN( p * 0.7 );
   float n4 = cmHash12( floor( p * 28.0 ) );
-  vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
-  g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
-  g *= mix( 1.0, 0.82 + 0.36 * n4, nearF * uDetail );
+  vec3 g = cmGrassTone( c, n1, n2, midF );
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
 #else
@@ -360,11 +363,13 @@ export const CM_GROUND = /* glsl */ `
   g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
   vec3 pv = c * ( 0.92 + 0.12 * n1 );
 #endif
+#endif
   diffuseColor.rgb = mix( pv, g, grass );
   roughnessFactor = mix( 0.86, 0.97, grass ) - asphalt * 0.06;
   cmPorosity = mix( 0.72, 0.35, grass );
   cmWetRough = mix( 0.1, 0.42, grass );
   // puddles in flat, low-noise spots of hard ground (only once the ground is properly wet)
+#ifndef CM_BLADE
   if ( uWetness > 0.45 ) {
     float flatG = smoothstep( 0.97, 0.997, cmN.y );
   #if CM_DETAIL >= 2
@@ -374,6 +379,7 @@ export const CM_GROUND = /* glsl */ `
   #endif
     cmPuddle = smoothstep( 0.66, 0.71, pn + uWetness * 0.1 - 0.06 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
   }
+#endif
   cmSnowBias = - 0.75 * asphalt + 0.08 * grass;
   cmSnowTint = mix( vec3( 1.0 ), vec3( 0.62, 0.63, 0.66 ), asphalt ); // ploughed roads: grey slush
   // street-lamp pools at night: baked for every lamp; near the camera the real pooled point lights take over
