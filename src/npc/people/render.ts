@@ -25,8 +25,10 @@ import {
  *   changes level or props, not per frame.
  * - Posing is on the GPU (shaders.ts POSE): the CPU keeps two texels of a clip track per person and writes them only
  *   when something changes; a person walking at a steady speed costs one position a frame.
- * - Levels change by distance with hysteresis and a dither over FADE_S, never twice at once for one person.
- * - Shadows: the level 1 parts of people within SHADOW_DIST, near cascade only, on the shadow proxy layer.
+ * - Levels change by height on the screen with hysteresis and a dither over FADE_S, never twice at once for one person.
+ * - Levels beyond the first use a cheaper material (no cloth detail, one shadow sample). Near is drawn first, all before
+ *   the rest of the scene, so what people hide is not shaded.
+ * - Shadows: the level 1 parts of people within LEVELS.shadow, near cascade only, on the shadow proxy layer.
  *
  * Seats: a seated person's x, z is the middle of the seat and y the ground (PeopleState.seat gives its height, else SEAT).
  * The clips stand SIT_FRONT ahead of that origin at their standing end; when the simulation moves the origin by as much
