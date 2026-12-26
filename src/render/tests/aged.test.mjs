@@ -158,7 +158,7 @@ test('patches lie whole on asphalt, are the same on every load and take two or t
 test('oil and tyre marks: faint on the road, queues stand before their crosswalk, stall drips stay in their stall', () => {
   const parked = data('parked_cars.json'), stains = A.roadStains(streets, parked), n = A.roadStains(streets).length;
   assert.deepEqual(A.roadStains(streets, parked), stains);
-  assert.ok(stains.every((s) => s.a > 0 && s.a <= 0.35 && Math.abs(Math.hypot(s.ux, s.uy) - 1) < 1e-6));
+  assert.ok(stains.every((s) => s.a > 0 && s.a <= 0.45 && Math.abs(Math.hypot(s.ux, s.uy) - 1) < 1e-6));
   const F = parked.fields.indexOf('sx'), stalls = parked.stalls;
   for (const s of stains.slice(n)) assert.ok(stalls.some((q) => Math.hypot(q[F] - s.x, q[F + 1] - s.y) < 1.6));
   // the queue's marks run away from the crossing ahead of the bar
@@ -166,7 +166,7 @@ test('oil and tyre marks: faint on the road, queues stand before their crosswalk
   for (const m of streets.markings.filter((x) => x.style === 'solid' && x.colour === 'white' && x.width >= 0.4)) {
     const cx = (m.path[0][0] + m.path.at(-1)[0]) / 2, cy = (m.path[0][1] + m.path.at(-1)[1]) / 2;
     const c = streets.crosswalks.map((w) => [(w.a[0] + w.b[0]) / 2 - cx, (w.a[1] + w.b[1]) / 2 - cy]).sort((p, q) => Math.hypot(...p) - Math.hypot(...q))[0];
-    const q = stains.filter((s) => s.a === 0.22 && Math.hypot(s.x - cx, s.y - cy) < 4).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0];
+    const q = stains.filter((s) => s.a === 0.34 && Math.hypot(s.x - cx, s.y - cy) < 4).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0];
     if (!q || Math.hypot(...c) > 12) continue;
     const along = c[0] * q.ux + c[1] * q.uy;
     if (Math.abs(along) < 1) continue;
@@ -177,5 +177,5 @@ test('oil and tyre marks: faint on the road, queues stand before their crosswalk
   const S = 2048, k = S / 400, data2 = new Uint8Array(S * S), raster = { data: data2, w: S, h: S, x0: -200, y0: -200, sx: k, sy: k };
   A.rasterContact({ raster, heights: new Float32Array(4), grid: { nx: 2, ny: 2, cell: 1, x0: 0, y0: 0 }, buildings: [], walls: [], lines: [], objects: [], trees: [], stains });
   let sum = 0, max = 0; for (const v of data2) { sum += v; if (v > max) max = v; }
-  assert.ok(max > 30 && max < 95 && sum > 0);
+  assert.ok(max > 30 && max < 125 && sum > 0);
 });

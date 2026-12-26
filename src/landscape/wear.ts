@@ -90,7 +90,7 @@ export function roadPatches(streets: Pick<Streets, 'roads' | 'fixtures'>): Groun
 export interface Stalls { fields: string[]; stalls: (number | null)[][] }
 
 /** darkening of the strip between the wheel tracks: on the open road, and at a stop line (over the last QUEUE m) */
-const STRIP = 0.11, STRIP_STOP = 0.2, QUEUE = 14;
+const STRIP = 0.16, STRIP_STOP = 0.3, QUEUE = 14;
 /** a stop bar: a solid white line at least this wide (m) */
 const STOP_W = 0.4;
 
@@ -118,7 +118,7 @@ export function roadStains(streets: Pick<Streets, 'roads' | 'markings'>, parked?
         out.push({ x: x - ux * d, y: y - uy * d, ux, uy, hl: 0.8, hw: 0.2, r: 0.7, a: STRIP_STOP * (1 - d / QUEUE) * (0.75 + 0.5 * rnd()) });
       }
       // drips under the engine of the first cars in the queue
-      for (const d of [2.1, 8.6]) out.push({ x: x - ux * d + (rnd() - 0.5) * 0.5, y: y - uy * d + (rnd() - 0.5) * 0.5, ux, uy, hl: 0.25, hw: 0.12, r: 0.45, a: 0.22 });
+      for (const d of [2.1, 8.6]) out.push({ x: x - ux * d + (rnd() - 0.5) * 0.5, y: y - uy * d + (rnd() - 0.5) * 0.5, ux, uy, hl: 0.25, hw: 0.12, r: 0.45, a: 0.34 });
     }
   }
   if (parked) {
@@ -129,7 +129,7 @@ export function roadStains(streets: Pick<Streets, 'roads' | 'markings'>, parked?
       const h = ((s[F.sh] as number) * Math.PI) / 180, ux = Math.sin(h), uy = Math.cos(h), l = (s[F.sd] as number) * 0.22, side = (q - 0.5) * 0.5;
       // sx, sy is the middle of the stall; most park nose in
       const f = (e < 0.8 ? 1 : -1) * l;
-      out.push({ x: (s[F.sx] as number) + ux * f + uy * side, y: (s[F.sy] as number) + uy * f - ux * side, ux, uy, hl: 0.1 + 0.3 * e, hw: 0.08 + 0.1 * q, r: 0.4 + 0.2 * q, a: 0.12 + 0.2 * (p / 0.72) });
+      out.push({ x: (s[F.sx] as number) + ux * f + uy * side, y: (s[F.sy] as number) + uy * f - ux * side, ux, uy, hl: 0.1 + 0.3 * e, hw: 0.08 + 0.1 * q, r: 0.4 + 0.2 * q, a: 0.16 + 0.28 * (p / 0.72) });
     }
   }
   return out;
