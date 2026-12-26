@@ -238,7 +238,7 @@ export function bakeContactShadows(ground: GroundMap, input: ContactInput) {
 /**
  * Per-frame contact discs for moving bodies: the CONTACT_BODIES nearest to the camera (within 60 m) of what the
  * `collect` callback reports (avatars, buggies), each fading out as it rises off the ground. No allocation per
- * frame: `collect` fills a preallocated pool through `add(x, y, z, radius, darkening)` (three.js world, feet).
+ * frame: `collect` fills a preallocated pool through `add(x, y, z, radius, darkening)` (three.js world, feet); `first`: before anybody nearer.
  */
 export class ContactBodies {
   private readonly px = new Float32Array(32);
@@ -251,7 +251,7 @@ export class ContactBodies {
   private cz = 0;
   constructor(private readonly ground: GroundMap, private readonly groundAt: (x: number, z: number) => number) {}
 
-  readonly add = (x: number, y: number, z: number, radius: number, a: number) => {
+  readonly add = (x: number, y: number, z: number, radius: number, a: number, first = false) => {
     if (this.n >= this.px.length) return;
     // fade out as the body rises off the ground (a jump, flying, the web swing)
     const lift = Math.max(0, y - this.groundAt(x, z));
@@ -259,7 +259,7 @@ export class ContactBodies {
     if (k < 0.005) return;
     const i = this.n++;
     this.px[i] = x; this.pz[i] = z; this.pr[i] = radius; this.pa[i] = k;
-    this.d2[i] = (x - this.cx) ** 2 + (z - this.cz) ** 2;
+    this.d2[i] = first ? 0 : (x - this.cx) ** 2 + (z - this.cz) ** 2;
   };
 
   update(camera: THREE.Camera, collect: (add: ContactBodies['add']) => void) {

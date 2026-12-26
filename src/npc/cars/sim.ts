@@ -124,6 +124,8 @@ export interface SimOptions {
   /** people and players near a point (fills out, returns the count) */
   /** z: height of the road there (NaN: unknown) */
   bodies?: (x: number, y: number, r: number, out: Body[], z: number) => number;
+  /** too far away for its driving to be judged: decides half as often */
+  far?: (c: Car) => boolean;
   /** only vehicles this close to the focus look out for people */
   focus?: () => { x: number; y: number };
 }
@@ -159,6 +161,8 @@ export class Traffic {
   private readonly turnByLane: Track[] = [];
 
   private readonly o: SimOptions;
+  /** seconds between two decisions of the vehicle that is deciding */
+  private beat = THINK;
 
   constructor(o: SimOptions) {
     this.o = o;
@@ -563,6 +567,7 @@ export class Traffic {
   private people(c: Car): number {
     const f = this.o.focus?.();
     if (!f || !this.o.bodies) return Infinity;
+    if (this.o.far?.(c)) return Infinity;
     const t = c.front, p = this.p;
     t.at(c.s, p);
     const x0 = p[0], y0 = p[1];
@@ -633,7 +638,7 @@ export class Traffic {
           waiting = (b.x - w.ax) ** 2 + (b.y - w.ay) ** 2 < 2 || (b.x - w.bx) ** 2 + (b.y - w.by) ** 2 < 2;
         }
         if (!waiting) continue;
-        if (c.v < STOPPED) c.courtesyT += THINK;
+        if (c.v < STOPPED) c.courtesyT += this.beat;
         if (c.courtesyT > 5) { c.courtesy = w.edge; c.courtesyT = 0; continue; }
         best = Math.min(best, d + 1);
       }
@@ -644,7 +649,7 @@ export class Traffic {
 
   /** in a bend the rear cuts the corner: how far the body can go before its side reaches somebody */
   private swept(c: Car, best: number): number {
-    const box = this.box, far = Math.min(best, 1.2 + (c.v * c.v) / (2 * B_COMF) + c.v * THINK), R = c.type.length + 3 + far, p = this.p;
+    const box = this.box, far = Math.min(best, 1.2 + (c.v * c.v) / (2 * B_COMF) + c.v * this.beat), R = c.type.length + 3 + far, p = this.p;
     this.pathPoint(c, c.type.length / 2, p);
     const n = this.o.bodies!(p[0], p[1], R - c.type.length / 2, this.out, c.front.z ? this.heightAt(c, c.type.length / 2) : NaN);
     const m = Math.min(n, this.beside.length);
@@ -658,7 +663,7 @@ export class Traffic {
         const b = this.out[i];
         for (let q = 0; q < k; q++) {
           const o = q * 6, dx = b.x - box[o], dy = b.y - box[o + 1];
-          const in1 = box[o + 4] + 0.15 - Math.abs(dx * box[o + 2] + dy * box[o + 3]), in2 = box[o + 5] + 0.25 - Math.abs(dx * box[o + 3] - dy * box[o + 2]);
+          const in1 = box[o + 4] + 0.15 - Math.abs(dx * box[o + 2] + dy * box[o + 3]), in2 = box[o + 5] + (b.yields ? 0.2 : 0.25) - Math.abs(dx * box[o + 3] - dy * box[o + 2]);
           if (in1 < 0 || in2 < 0) continue;
           const deep = Math.min(in1, in2);
           if (d === 0) this.deep[j] = deep; // brushing already: go on only if that leads away
@@ -764,8 +769,8 @@ export class Traffic {
         c.curb = d < 22 ? side : 0;
         if (c.type.kind === 'van' && d < 35) c.hazard = true;
         if (d < 0.7 && c.v < 0.15) {
-          c.dwell -= THINK;
-          if (c.type.kind === 'bus' && c.dwell < 1.5 && c.doors > 0.5 && c.hold < 14 && this.boarding(c)) { c.dwell = 1.5; c.hold += THINK; }
+          c.dwell -= this.beat;
+          if (c.type.kind === 'bus' && c.dwell < 1.5 && c.doors > 0.5 && c.hold < 14 && this.boarding(c)) { c.dwell = 1.5; c.hold += this.beat; }
           if (c.dwell < 0 && c.doors <= 0) { c.stopLane = null; c.stopAt = -1; c.curb = 0; c.hazard = false; this.counts.served++; }
         }
       }
@@ -784,12 +789,12 @@ export class Traffic {
         if (!c.granted && toEnd < near && first && !c.stopLane) {
           if (t.sign === 'stop' && c.arrived < 0 && c.v < 0.6 && toEnd < 3.5) c.arrived = this.time;
           if (!this.request(c, toEnd)) {
-            if (toEnd < 14 && c.v < 1) c.waited += THINK;
+            if (toEnd < 14 && c.v < 1) c.waited += this.beat;
             // a left turn on green moves up into the junction (one at a time)
             if (c.blocker === 2 && !c.noRoom && turn.creep > 2.5 && c.type.length < 8 && toEnd < 9 && !turn.cars.length && !turn.holders.length &&
               this.net.junctions.get(turn.junction)?.control === 'signal' && this.o.signals.lane(t.id, this.time) === 'green' && this.room(turn.to!, c) > c.type.length + ROOM && this.standFree(turn, c)) c.creeping = true;
             else c.creeping = false;
-            if (c.waited > 14 && c.waited % 5 < THINK && c.noRoom && t.outs.length > 1) this.reroute(c, t);
+            if (c.waited > 14 && c.waited % 5 < this.beat && c.noRoom && t.outs.length > 1) this.reroute(c, t);
           }
         }
         if (!c.granted) wall = Math.min(wall, c.creeping ? toEnd + turn.creep - 0.2 : line);
@@ -802,7 +807,7 @@ export class Traffic {
     } else {
       if (c.creeping) {
         // route[0] is the turn after the next lane; this one is asked for from inside
-        if (!this.requestInside(c, t)) { c.waited += THINK; wall = Math.min(wall, Math.max(0, t.creep - 0.2 - s)); }
+        if (!this.requestInside(c, t)) { c.waited += this.beat; wall = Math.min(wall, Math.max(0, t.creep - 0.2 - s)); }
       }
       if (!c.creeping) {
         wall = Math.min(wall, this.crossing(c, t, -s));
@@ -817,7 +822,7 @@ export class Traffic {
     // people
     const ped = this.people(c);
     if (ped < wall) { wall = Math.max(0, ped); if (ped < 12) c.blocker = 3; }
-    if (c.v < 0.3) { if (c.blocker === 3) c.forPeople += THINK; } else if (c.v > 1.2) c.forPeople = 0;
+    if (c.v < 0.3) { if (c.blocker === 3) c.forPeople += this.beat; } else if (c.v > 1.2) c.forPeople = 0;
     c.wall = wall;
 
     // indicators: the coming turn, the kerb, a lane change
@@ -833,9 +838,9 @@ export class Traffic {
 
     // the horn (lights only): someone stands in the road
     if (c.blocker === 3 && c.v < STOPPED && ped < 7) {
-      c.honked += THINK;
+      c.honked += this.beat;
       if (c.honked > 3.5) { c.honk = 0.9; c.honked = -6 - this.rand() * 6; this.counts.honks++; }
-    } else if (c.honked > 0) c.honked = Math.max(0, c.honked - THINK);
+    } else if (c.honked > 0) c.honked = Math.max(0, c.honked - this.beat);
   }
 
   private ungrantedAhead(c: Car, t: Track) {
@@ -907,6 +912,9 @@ export class Traffic {
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i];
       if ((c.phase + this.tick) % groups !== 0) continue;
+      // far away half as often
+      this.beat = THINK;
+      if (this.o.far && c.v > 0 && this.o.far(c)) { if (((this.tick / groups | 0) + c.id) & 1) continue; this.beat = 2 * THINK; }
       // deep in a standing queue there is nothing to decide three times out of four
       if (c.still > 1 && c.leader && c.leaderGap < 4 && c.leader.still > 0.6 && !c.stopLane && c.blocker !== 3 && (this.tick / groups + c.id & 3) !== 0) continue;
       this.think(c);

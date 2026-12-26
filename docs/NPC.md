@@ -34,6 +34,24 @@ packs it with the bodies. There is no other motion: what Rocketbox has no clip f
 - A clip or body from elsewhere: an action or mesh in a .blend file on our skeleton; `blender/npc_people/library.py` documents
   bones, names, loop, speed, contacts, colour slots. The renderer needs no change to replace one.
 
+## People and vehicles: who goes
+
+A vehicle is its box plus a margin to a person (`Body.box`), never a row of circles. On a crosswalk with somebody on it or
+coming to it the vehicle waits; elsewhere, or when it cannot stop, the person does. Round a standing vehicle people take the
+nearer end when there is a gap, else they wait and say so (`Body.yields`); after 3 s of waiting they always do. A vehicle does
+not stop for those, and they step back from the side of one that waits for them (its tail swings out when it turns). After 8 s
+of a waiting vehicle the people at the kerb hold back. So no two can wait for each other for good:
+`passengers.test.mjs` runs a crowd at four times the density for it.
+
+## Seen from the air
+
+With the camera over 40 m above the ground, or for anybody beyond 120 m, `PeopleSim` moves people along their line every frame and
+decides for them about 7 times a second, without avoidance, walls or new floor rays; over ~245 m they stand still, unseen. The
+0.4 m between people is made good by the usual pushing apart when the camera comes down, never by a jump. Vehicles that far away
+decide 5 times a second, do not look for people and are drawn on straight for up to 1.5 m between two placements. With nobody
+within 60 m the renderer updates every 2nd or 3rd frame. Both simulations together: about 0.25 ms a frame in flight
+(`flight.test.mjs` checks that nobody in reach goes missing).
+
 ## Switches
 `?npc=off`, `?npc=<density 0..2>`; off under `?bench` and `?cinematic` unless `?npc=` is given.
 

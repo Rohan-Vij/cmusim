@@ -118,7 +118,7 @@ export class Track {
     const f = s / this.ds, i = Math.max(0, Math.min(this.n - 2, Math.floor(f))), k = f - i;
     const x0 = this.x[i], y0 = this.y[i], dx = this.x[i + 1] - x0, dy = this.y[i + 1] - y0;
     out[0] = x0 + dx * k; out[1] = y0 + dy * k;
-    const l = Math.hypot(dx, dy) || 1;
+    const l = Math.sqrt(dx * dx + dy * dy) || 1;
     out[2] = dx / l; out[3] = dy / l;
   }
 

@@ -17,6 +17,8 @@ export class Places {
   /** the vehicle placed there (its id), to tell a slot's new vehicle */
   readonly id: Int32Array;
   readonly slots: number;
+  /** odometer, side step and heading of the last full placement, what it found; frames drawn on from it */
+  private readonly odo: Float64Array; private readonly lat: Float64Array; private readonly steer: Float64Array; private readonly rise: Float64Array; private readonly on: Float64Array;
   readonly p1: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
   readonly p2: Pose = { x: 0, y: 0, hx: 0, hy: 1, steer: 0 };
   /** rise per metre ahead of the vehicle placed last */
@@ -28,18 +30,35 @@ export class Places {
     this.sim = sim; this.slots = slots;
     const f = () => new Float64Array(slots);
     this.x = f(); this.y = f(); this.z = f(); this.hx = f(); this.hy = f(); this.jx = f(); this.jy = f(); this.kx = f(); this.ky = f();
+    this.odo = f().fill(NaN); this.lat = f(); this.steer = f(); this.rise = f(); this.on = f();
     this.id = new Int32Array(slots).fill(-1);
     const b = () => Array.from({ length: slots }, () => ({ x: 0, y: 0, hx: 0, hy: 1, hl: 0, hw: 0, waited: 0 }));
     this.box1 = b(); this.box2 = b();
   }
 
-  /** p1 (and p2) and the arrays from the vehicle's present place */
-  place(c: Car) {
-    const { p1, p2 } = this, k = c.slot;
+  /**
+   * p1 (and p2) and the arrays from the vehicle's present place. One that has not moved is where it was; `rough` (far away):
+   * straight on from where it was placed last, for up to a metre and a half.
+   */
+  place(c: Car, rough = false) {
+    const { p1, p2 } = this, k = c.slot, moved = c.odo - this.odo[k];
+    if (this.id[k] === c.id && c.lat === this.lat[k] && (moved === 0 || (rough && moved > 0 && moved < 1.5))) {
+      const hx = this.hx[k], hy = this.hy[k];
+      p1.hx = hx; p1.hy = hy; p1.steer = this.steer[k]; this.slope = this.rise[k];
+      p1.x = this.x[k] + hx * (moved - this.on[k]); p1.y = this.y[k] + hy * (moved - this.on[k]);
+      if (moved !== this.on[k]) {
+        this.x[k] = p1.x; this.y[k] = p1.y; this.z[k] += this.slope * (moved - this.on[k]);
+        if (c.type.joint) { this.jx[k] += hx * (moved - this.on[k]); this.jy[k] += hy * (moved - this.on[k]); }
+        this.on[k] = moved;
+      }
+      if (c.type.joint) { p2.x = this.jx[k]; p2.y = this.jy[k]; p2.hx = this.kx[k]; p2.hy = this.ky[k]; }
+      return;
+    }
+    this.odo[k] = c.odo; this.lat[k] = c.lat; this.on[k] = 0;
     pose(this.sim, c, p1);
     this.x[k] = p1.x; this.y[k] = p1.y; this.hx[k] = p1.hx; this.hy[k] = p1.hy; this.id[k] = c.id;
     const t = c.type, front = this.sim.heightAt(c, t.fo), rear = this.sim.heightAt(c, t.fo + t.wb);
-    this.z[k] = (front + rear) / 2; this.slope = (front - rear) / t.wb;
+    this.z[k] = (front + rear) / 2; this.slope = this.rise[k] = (front - rear) / t.wb; this.steer[k] = p1.steer;
     if (c.type.joint) { posePart2(this.sim, c, p1, p2); this.jx[k] = p2.x; this.jy[k] = p2.y; this.kx[k] = p2.hx; this.ky[k] = p2.hy; }
   }
 

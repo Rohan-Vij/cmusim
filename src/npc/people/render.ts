@@ -34,7 +34,7 @@ import {
  * The clips stand SIT_FRONT ahead of that origin at their standing end; when the simulation moves the origin by as much
  * as somebody sits down or has got up, `shift` takes the jump out of the picture.
  */
-export const SIT_S = 1.3, SIT_FRONT = 0.36;
+export const SIT_S = 1.6, SIT_FRONT = 0.36;
 /** what there are clips for (Rocketbox motion); somebody told to do anything else just stands, walks or sits */
 export const SUPPORTED_ACTIVITIES: readonly Activity[] = ['walk', 'jog', 'stand', 'talk', 'phone', 'sit', 'eat', 'wave', 'umbrella'];
 export interface PeopleRendererOptions {
@@ -60,6 +60,8 @@ const LEVELS: Record<string, { near: number; mid: number; far: number; cull: num
 const FADE_S = 0.35;
 /** beyond LAZY m a person's clothes and clips are looked at every 4th frame; place and level of detail every frame */
 const LAZY = 25;
+/** beyond LIMB m only their place is brought up to date in between, and if nobody is closer the poses are too */
+const LIMB = 60;
 const GONE = 4;
 /** triangles a block unit holds, per level: blocks are whole units */
 const UNIT = [512, 128, 64, 32];
@@ -190,6 +192,10 @@ export class PeopleRenderer {
   private climateId = '';
   private climateAt = 0;
   private rootTop = 0;
+  /** people drawn in the last frame */
+  private drawn = 0;
+  /** frames and seconds since the last update, distance (as seen) of the nearest person drawn then */
+  private rest = 0; private owed = 0; private nearest = 0;
   private close = 0;
   private builds = 0;
   private arrivals = 0;
@@ -327,6 +333,12 @@ export class PeopleRenderer {
   update(dt: number) {
     const t0 = performance.now();
     const s = this.state;
+    // nobody within LIMB m: a walker moves less than half a pixel a frame there, so everything (places, levels, uploads,
+    // the pose pass) is done every 2nd frame, from twice as far (or with nobody in sight) every 3rd
+    this.owed += dt;
+    if (++this.rest < (this.nearest < LIMB ? 1 : this.nearest < 2 * LIMB ? 2 : 3)) { this.cpu += (performance.now() - t0 - this.cpu) * 0.05; return; }
+    this.rest = 0;
+    dt = this.owed; this.owed = 0;
     this.t += Math.min(dt, 0.25);
     if (this.t > REBASE) this.rebase();
     const t = this.uT.value = this.t;
@@ -357,7 +369,7 @@ export class PeopleRenderer {
       if (w.uid >= 0 && !w.live) this.leave(r);
       w.live = false;
     }
-    let top = 0;
+    let top = 0, close = 1e9, drawn = 0;
     this.movers.count = 0;
     for (let i = 0; i < count; i++) {
       let r = this.slotOf[i];
@@ -372,8 +384,21 @@ export class PeopleRenderer {
       w.x = x; w.z = z;
       const dx = x - cx, dy = y + 0.9 - cy, dz = z - cz;
       const real = Math.sqrt(dx * dx + dy * dy + dz * dz), dist = real * zoom;
+      const shown = w.level < GONE || w.fading > 0;
+      if (shown) { drawn++; if (dist < close) close = dist; }
       if (known && dist > LAZY && !w.jumped && this.frame + r & 3) {
-        if (w.level === GONE && !w.fading && real > this.q.cull) continue; // nobody to draw
+        if (!shown && real > this.q.cull) continue; // nobody to draw
+        if (dist > LIMB && shown && w.shift === 0) { // a few pixels: just where they are
+          const o = r * 4, R = this.root;
+          if (s.speed[i] > 0.12) {
+            const m = this.movers, k = m.count++ * 16 + 12, a = m.instanceMatrix.array;
+            a[k] = R[o] = x; a[k + 1] = R[o + 1] += y - w.y; a[k + 2] = R[o + 2] = z;
+            w.y = y;
+          }
+          R[o + 3] = s.heading[i];
+          if (w.fading) this.level(r, dist, real);
+          continue;
+        }
         this.place(r, i, dt);
         this.level(r, dist, real);
         continue;
@@ -387,13 +412,17 @@ export class PeopleRenderer {
       this.level(r, dist, real);
     }
     this.rootTop = top;
-    if (!top) { for (const m of this.meshes) m.visible = false; this.caster.visible = this.fader.visible = false; return; }
+    // (nobody in sight, as from high up: nothing to draw, upload or pose; the frame after somebody was, once more)
+    this.nearest = close;
+    const idle = !drawn && !this.drawn;
+    this.drawn = drawn;
+    if (!top || (idle && !this.builds)) { for (const m of this.meshes) m.visible = false; this.caster.visible = this.fader.visible = false; return; }
     this.rootTex.needsUpdate = true;
     this.movers.instanceMatrix.needsUpdate = true;
     for (let k = 0; k < 4; k++) this.meshes[k].visible = this.levels[k].top > 0;
     this.caster.visible = this.shade.top > 0;
     this.fader.visible = this.fades.top > 0;
-    this.renderPose(top);
+    this.renderPose(top, close < LIMB || (this.frame & (close < 2 * LIMB ? 1 : 3)) === 0 || this.builds > 0);
     this.cpu += (performance.now() - t0 - this.cpu) * 0.05;
   }
 
@@ -425,10 +454,11 @@ export class PeopleRenderer {
     }
   }
 
-  private renderPose(rows: number) {
+  /** `limbs`: whole poses; else only the columns with everybody's place and fade */
+  private renderPose(rows: number, limbs: boolean) {
     const r = this.renderer, prev = r.getRenderTarget(), auto = r.autoClear, info = r.info.autoReset, shadow = r.shadowMap.autoUpdate;
     const need = r.shadowMap.needsUpdate;
-    this.pose.viewport.set(0, 0, POSE_W, rows);
+    this.pose.viewport.set(limbs ? 0 : POSE_W - 3, 0, limbs ? POSE_W : 3, rows);
     r.autoClear = false;
     r.info.autoReset = false;
     r.shadowMap.autoUpdate = false;
@@ -836,7 +866,7 @@ export class PeopleRenderer {
       const w = this.rows[r];
       if (w.uid < 0 || w.level > 1) continue;
       const o = r * 4, dx = R[o] - e[12], dz = R[o + 2] - e[14];
-      if (dx * dx + dz * dz > 900) continue;
+      if (dx * dx + dz * dz > 225) continue; // (the ground takes six discs)
       add(R[o], R[o + 1], R[o + 2], w.posture === 'stand' ? 0.5 : 0.65, 0.40);
       n++;
     }

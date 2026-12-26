@@ -3,7 +3,7 @@ import type { Body, MakePart, NpcContext, NpcPart } from '../types';
 import { heights } from './heights';
 import { loadVehicles } from './models';
 import { Places } from './places';
-import { Traffic, type VehicleType } from './sim';
+import { type Car, Traffic, type VehicleType } from './sim';
 import { networkSteps } from './tracks';
 import vehicles from './vehicles.json';
 import { TrafficView } from './view';
@@ -59,8 +59,14 @@ export const makeCars: MakePart = async (ctx: NpcContext): Promise<NpcPart> => {
     }
     return n;
   };
-  const sim = new Traffic({ nav: ctx.nav, signals: ctx.signals, types, net, seed: (Math.random() * 4294967296) >>> 0, visible, bodies, focus: () => focus });
-  const places = new Places(sim, CAPACITY + 64);
+  let places: Places;
+  /** beyond 120 m of the camera, or seen from well above */
+  const far = (c: Car) => {
+    const k = c.slot, x = places.x[k] - camera.position.x, y = -places.y[k] - camera.position.z, z = camera.position.y - places.z[k];
+    return z > 40 || x * x + y * y + z * z > 120 * 120;
+  };
+  const sim = new Traffic({ nav: ctx.nav, signals: ctx.signals, types, net, seed: (Math.random() * 4294967296) >>> 0, visible, bodies, focus: () => focus, far });
+  places = new Places(sim, CAPACITY + 64);
   const view = new TrafficView(sim, places, types, models, CAPACITY);
   const perKm = (PER_KM * net.laneLength) / 1000;
   const target = () => Math.min(CAPACITY, Math.round(perKm * (ctx.traffic?.() ?? 1)));

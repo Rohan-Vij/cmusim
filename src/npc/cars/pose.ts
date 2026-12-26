@@ -18,7 +18,7 @@ export function pose(sim: Traffic, c: Car, out: Pose, on = 0) {
   const bus = t.kind === 'bus', tail = bus && !t.joint ? 1.3 : 0;
   sim.pathPoint(c, (bus ? 1.2 : t.fo) - on, f);
   sim.pathPoint(c, t.fo + t.wb + tail - on, r);
-  const dx = f[0] - r[0], dy = f[1] - r[1], l = Math.hypot(dx, dy) || 1;
+  const dx = f[0] - r[0], dy = f[1] - r[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
   out.hx = dx / l; out.hy = dy / l;
   out.x = r[0] + out.hx * (t.wb / 2 + tail); out.y = r[1] + out.hy * (t.wb / 2 + tail);
   // the path's direction at the front axle against the body's: what the front wheels show
@@ -32,7 +32,7 @@ export function posePart2(sim: Traffic, c: Car, p1: Pose, out: Pose, on = 0) {
   const back = t.joint! - t.fo - t.wb / 2;
   const jx = p1.x - p1.hx * back, jy = p1.y - p1.hy * back;
   sim.pathPoint(c, t.axle3! - on, r);
-  const dx = jx - r[0], dy = jy - r[1], l = Math.hypot(dx, dy) || 1;
+  const dx = jx - r[0], dy = jy - r[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
   out.x = jx; out.y = jy; out.hx = dx / l; out.hy = dy / l; out.steer = 0;
 }
 

@@ -24,6 +24,7 @@ const BODY = 0.12;
 
 /** both for `seconds` with the camera at `at`; watches everybody within 60 m of it */
 function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
+  const stood = new Map(); // how long each vehicle has stood for people
   const t0 = 1_800_000_000, dt = 1 / 30;
   const types = TYPES.map((t) => (t.kind === 'bus' ? { ...t, weight: t.weight * buses } : t));
   let people = null;
@@ -31,7 +32,7 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
   for (const _ of heights(sim.net.tracks, groundAt));
   const places = new Places(sim, 900);
   sim.target = cars; sim.fill(true); sim.target = cars;
-  const saw = { stops: 0, open: 0, boardedOpen: 0, boardedShut: 0, struck: [], walkedInto: [], turning: 0, waits: 0, onWalk: 0, hold: 0, compared: 0, brushed: 0, closest: 9 };
+  const saw = { stops: 0, open: 0, boardedOpen: 0, boardedShut: 0, struck: [], walkedInto: [], turning: 0, waits: 0, onWalk: 0, hold: 0, compared: 0, brushed: 0, closest: 9, standoff: 0, carWait: 0 };
   const box = new Float64Array(12), was = new Map(), touching = new Set();
   let boarded = 0, alighted = 0;
   world.center = at;
@@ -54,7 +55,11 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
           was.set(c.id, d);
         }
         if (!near) continue;
-        if (c.blocker === 3 && c.v < 0.3) saw.waits += dt;
+        if (c.blocker === 3 && c.v < 0.3) {
+          saw.waits += dt;
+          const w = stood.get(c.id) ?? 0;
+          stood.set(c.id, w + dt); saw.standoff = Math.max(saw.standoff, w);
+        } else if (c.v > 1.2) stood.delete(c.id);
         if (!c.front.isLane && c.front.kind !== 'straight' && c.v > 1) saw.turning += dt;
         // nobody inside the real body, driving or standing; only passengers in the open doorway of a standing bus
         const n = footprint(sim, c, box, 0), st = ps.state, doorway = c.type.kind === 'bus' && c.v < 0.05 && c.doors > 0;
@@ -80,6 +85,7 @@ function together({ at, seconds, cars, buses = 1, seed = 3, density = 1.6 }) {
       }
       const st = ps.state;
       for (let i = 0; i < st.count; i++) if (ps.crossingNow(i) >= 0) saw.onWalk += dt;
+      for (let i = 0; i < st.count; i++) if (Math.hypot(st.x[i] - at[0], -st.z[i] - at[1]) < 60) saw.carWait = Math.max(saw.carWait, ps.carWait[i]);
       if (ps.count.boarded > boarded) { if (open) saw.boardedOpen += ps.count.boarded - boarded; else saw.boardedShut += ps.count.boarded - boarded; }
       boarded = ps.count.boarded; alighted = ps.count.alighted ?? 0;
     },
@@ -119,4 +125,15 @@ for (const [at, seconds] of [[[-340, -88], 4800], [[336, -367], 2400], [[246, -4
   assert.ok(r.turning > 40 && r.onWalk > 60, 'both were there');
   assert.deepEqual(r.struck, [], 'nobody touched by a moving vehicle');
   assert.deepEqual(r.walkedInto, [], 'nobody walks through a standing one');
+});
+
+// a crowd: whoever waits, one side always goes in the end (a street without lights: nobody waits for a red one)
+test('a crowd at four times the density: nobody inside a vehicle, no standoff lasts', { timeout: 900000 }, (t) => {
+  const r = together({ at: [336, -367], seconds: 1500, cars: 230, buses: 2, seed: 21, density: 4 });
+  D(t, r);
+  assert.ok(r.compared > 1000 && r.onWalk > 60, 'people and vehicles did meet');
+  assert.deepEqual(r.struck, [], 'nobody touched by a moving vehicle');
+  assert.deepEqual(r.walkedInto, [], 'nobody walks through a standing one');
+  assert.ok(r.standoff < 20, `a vehicle stood ${r.standoff.toFixed(0)} s for people`);
+  assert.ok(r.carWait < 20, `somebody waited ${r.carWait.toFixed(0)} s for vehicles`);
 });

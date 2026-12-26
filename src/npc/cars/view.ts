@@ -205,7 +205,8 @@ export class TrafficView {
       const fresh = s.hx === 0 && s.hy === 0;
       if (!fresh) for (let q = 0; q < 6 && inside; q++) { const pl = planes[q], n = pl.normal; inside = n.x * places.x[k] + n.y * places.z[k] - n.z * places.y[k] + pl.constant > -R - 6; }
       if (!inside && away > 16000 && ((this.tick + k) & 3) !== 0) continue;
-      places.place(c);
+      const up = places.z[k] - cy;
+      places.place(c, !fresh && away + up * up > 120 * 120);
       const h = places.z[k], gf = places.slope;
       const hx0 = fresh ? p1.hx : s.hx, hy0 = fresh ? p1.hy : s.hy;
       s.hx = p1.hx; s.hy = p1.hy;
