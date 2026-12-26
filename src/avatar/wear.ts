@@ -74,11 +74,11 @@ export class WearLibrary {
     this.bones = new Uint8Array(data.meta.bones.map((n) => Math.max(0, skeleton.bones.findIndex((b) => b.name === n.replace('fingers', 'hand')))));
   }
 
-  has(name: string) { return name.startsWith('classic_') || name in this.data.meta.parts; }
+  has(name: string) { return name === 'hijab_in' || name.startsWith('classic_') || name in this.data.meta.parts; }
 
   piece(name: string): Piece {
     let p = this.pieces.get(name);
-    if (!p) this.pieces.set(name, p = name.startsWith('classic_') ? this.fromClassic(name.slice(8)) : this.unpack(name));
+    if (!p) this.pieces.set(name, p = name === 'hijab_in' ? tuckIn(this.piece('hijab')) : name.startsWith('classic_') ? this.fromClassic(name.slice(8)) : this.unpack(name));
     return p;
   }
 
@@ -88,10 +88,18 @@ export class WearLibrary {
     const key = names.join();
     let f = this.fits.get(key);
     if (!f) f = settle(names.map((name, i) => ({ name, piece: pieces[i] })), this.arms);
+    this.keep(key, f);
+    return f;
+  }
+  /** the same, in steps */
+  * settling(names: string[], pieces: Piece[]): Generator<void, void> {
+    const key = names.join();
+    if (!this.fits.has(key)) this.keep(key, yield* settleSteps(names.map((name, i) => ({ name, piece: pieces[i] })), this.arms));
+  }
+  private keep(key: string, f: Map<Piece, Skin>) {
     this.fits.delete(key); // (to the end: the oldest goes first)
     this.fits.set(key, f);
     if (this.fits.size > 24) this.fits.delete(this.fits.keys().next().value!);
-    return f;
   }
 
   private alloc(n: number): Omit<Piece, 'fine' | 'coarse' | 'u'> {
@@ -213,6 +221,19 @@ function turnOut(p: { pos: Float32Array; normal: Float32Array; tint: Uint8Array 
   for (const v of turned) if (p.normal[v * 3] * p.pos[v * 3] + p.normal[v * 3 + 2] * p.pos[v * 3 + 2] < 0) for (let j = 0; j < 3; j++) p.normal[v * 3 + j] *= -1;
 }
 
+/** The hijab worn inside a coat's collar: its drape drawn in to the width of the neck. */
+function tuckIn(p: Piece): Piece {
+  const pos = p.pos.slice(), Z = -0.02;
+  for (let i = 0; i < p.n; i++) {
+    const y = pos[i * 3 + 1], x = pos[i * 3], z = pos[i * 3 + 2] - Z, r = Math.hypot(x, z);
+    const most = 0.066 + 0.03 * Math.max(0, Math.min(1, (y - 1.47) / 0.07));
+    if (y > 1.54 || r <= most) continue;
+    pos[i * 3] = (x * most) / r;
+    pos[i * 3 + 2] = Z + (z * most) / r;
+  }
+  return { ...p, pos };
+}
+
 /** A hood's collar (all of it below 1.6 m) without its front and its lids, both sides drawn. */
 function openCollar(p: { pos: Float32Array }, l: Uint32Array) {
   const out: number[] = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
@@ -312,13 +333,20 @@ function trunkOf(p: Piece, arms: ReadonlySet<number>): MeshBVH {
  * result keep their own weights.
  */
 export function settle(all: readonly { name: string; piece: Piece }[], arms: ReadonlySet<number>): Map<Piece, Skin> {
+  const steps = settleSteps(all, arms);
+  for (;;) { const s = steps.next(); if (s.done) return s.value; }
+}
+function* settleSteps(all: readonly { name: string; piece: Piece }[], arms: ReadonlySet<number>): Generator<void, Map<Piece, Skin>> {
   const out = new Map<Piece, Skin>();
   const ray = new THREE.Ray(), o = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Vector3(), t = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const sum = new Float32Array(32);
-  const carry = (take: Piece, give: Piece, hangs: boolean, reach: number, tuck: number) => {
-    const bvh = trunkOf(give, arms), ix = bvh.geometry.index!.array, src: Skin = out.get(give) ?? give, old: Skin = out.get(take) ?? take;
+  const carry = function* (take: Piece, give: Piece, hangs: boolean, reach: number, tuck: number): Generator<void, void> {
+    const bvh = trunkOf(give, arms);
+    yield;
+    const ix = bvh.geometry.index!.array, src: Skin = out.get(give) ?? give, old: Skin = out.get(take) ?? take;
     const bone = old.bone.slice(), weight = old.weight.slice(), inward = tuck ? new Float32Array(take.n) : undefined;
     for (let i = 0; i < take.n; i++) {
+      if (i % 256 === 255) yield;
       let own = 0;
       for (let k = 0; k < 4; k++) if (arms.has(take.bone[i * 4 + k])) own += take.weight[i * 4 + k];
       if (own > 100) continue;
@@ -364,8 +392,8 @@ export function settle(all: readonly { name: string; piece: Piece }[], arms: Rea
   };
   const find = (x: string) => all.find((a) => a.name.startsWith(x))?.piece;
   const top = find('top_')!, bottom = find('bottom_') ?? find('classic_kilt')!;
-  for (const [name, reach, tuck] of OVER_TOP) { const p = find(name); if (p) carry(top, p, false, reach, tuck); }
-  carry(bottom, top, false, COVER, find('classic_kilt') ? TUCK_KILT : all.some((a) => /skirt/.test(a.name)) ? TUCK_SKIRT : TUCK);
+  for (const [name, reach, tuck] of OVER_TOP) { const p = find(name); if (p && !all.some((a) => a.name === 'hijab_in' && a.piece === p)) yield* carry(top, p, false, reach, tuck); }
+  yield* carry(bottom, top, false, COVER, find('classic_kilt') ? TUCK_KILT : all.some((a) => /skirt/.test(a.name)) ? TUCK_SKIRT : TUCK);
   // hair under a hat and the head under a hijab share the head's bone: they only make room
   const hooded = !!find('hood');
   const press = (take: Piece | undefined, give: Piece | undefined, depth: number, neck = 0) => {
@@ -380,11 +408,12 @@ export function settle(all: readonly { name: string; piece: Piece }[], arms: Rea
     }
     out.set(take, { bone: take.bone, weight: take.weight, tuck: inward });
   };
+  yield;
   const hair = find('hair_');
   press(hair, find('hat_') ?? find('classic_cap') ?? find('hood'), hooded || all.some((a) => /hair_(curly|bun|locs)/.test(a.name)) ? 0.016 : 0.005);
-  press(all.find((a) => a.name === 'head' || a.name === 'classic_head')?.piece, find('hijab'), 0.006, 0.024);
+  press(all.find((a) => a.name === 'head' || a.name === 'classic_head')?.piece, find('hijab'), 0.006, all.some((a) => a.name === 'hijab_in') ? 0.034 : 0.024);
   const lanyard = find('lanyard');
-  if (lanyard) carry(lanyard, top, true, 0.03, 0);
+  if (lanyard) yield* carry(lanyard, top, true, 0.03, 0);
   return out;
 }
 
@@ -398,17 +427,18 @@ function neckOf(p: Piece): Uint32Array {
   const known = necks.get(p);
   if (known) return known;
   const out: number[] = [], up = (v: number) => p.headW[v] > 0.99;
-  const at = (v: number) => `${Math.round(p.pos[v * 3] * 5000)},${Math.round(p.pos[v * 3 + 1] * 5000)},${Math.round(p.pos[v * 3 + 2] * 5000)}`;
+  const cell = (x: number) => Math.round(x * 5000) + 16384;
+  const at = (v: number) => (cell(p.pos[v * 3]) * 32768 + cell(p.pos[v * 3 + 1])) * 32768 + cell(p.pos[v * 3 + 2]);
   const edges = new Map<string, number[]>(); // (by place: the corners of a seam are several vertices)
   for (let i = 0; i < p.fine.length; i += 3) {
     const t = [p.fine[i], p.fine[i + 1], p.fine[i + 2]];
     if (!t.every(up)) out.push(t[0], t[1], t[2], t[0], t[2], t[1]);
     for (let j = 0; j < 3; j++) {
-      const a = t[j], b = t[(j + 1) % 3], key = [at(a), at(b)].sort().join();
+      const a = t[j], b = t[(j + 1) % 3], ka = at(a), kb = at(b), key = ka < kb ? `${ka} ${kb}` : `${kb} ${ka}`;
       if (edges.has(key)) edges.set(key, []); else edges.set(key, [a, b]);
     }
   }
-  const rim = new Map<string, number>();
+  const rim = new Map<number, number>();
   for (const e of edges.values()) for (const v of e) if (p.pos[v * 3 + 1] < 1.5 && !up(v)) rim.set(at(v), v);
   const ring = [...rim.values()], mid = (j: number) => ring.reduce((s, v) => s + p.pos[v * 3 + j], 0) / ring.length, x = mid(0), z = mid(2);
   const turn = (v: number) => Math.atan2(p.pos[v * 3] - x, p.pos[v * 3 + 2] - z);
@@ -473,7 +503,7 @@ export class WearBody {
   readonly material: THREE.MeshStandardMaterial;
   geometry = new THREE.BufferGeometry();
   /** see bearing() */
-  bearing = { spread: 0, left: 0, stoop: 0 };
+  bearing = { spread: 0, left: 0, run: 0, stoop: 0 };
   private ranges: Ranges | null = null;
   private key = '';
   private readonly look = new Float32Array(LOOK_W * 4);
@@ -495,10 +525,13 @@ export class WearBody {
     if (!plain) finalizeMaterial(m, 'emissive'); // as the crowd's: no surface noise, weather applies
   }
 
-  /** Unpack the clothes of a costume, the first half of the work of set(), to spread it over two frames. */
-  unpack(c: Costume) {
-    const { body, head } = wearParts(c);
-    for (const n of [...body, ...head]) this.lib.piece(n);
+  /** The slow half of set() in small steps: what it leaves is kept by the library, for this person and the next. */
+  * prepare(c: Costume): Generator<void, void> {
+    const { body, head } = wearParts(c), names = [...body, ...head];
+    for (const n of names) { this.lib.piece(n); yield; }
+    neckOf(this.lib.piece(head[0]));
+    yield;
+    yield* this.lib.settling(names, names.map((n) => this.lib.piece(n)));
   }
 
   /** Dress in a costume. True when the geometry is a new one. */

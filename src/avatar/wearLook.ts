@@ -48,6 +48,8 @@ export interface WearParts {
 
 /** hair too big for a hat of the usual size, for a hood, or for a headband */
 const bigHair = (c: Costume) => ['curly', 'bun', 'locs'].includes(HAIR_STYLES[c.hair]);
+/** wider than a hijab's drape: it goes inside the collar */
+const coatLike = (c: Costume) => ['blazer', 'coat', 'puffer', 'raincoat', 'labcoat'].includes(TOP_STYLES[c.top]);
 /** Why something chosen does not show, if so (the wardrobe says it). */
 export const phonesShow = (c: Costume) => c.headphones > 0 && !c.hat && !bigHair(c);
 export const scarfShows = (c: Costume) => c.scarf > 0 && HAT_STYLES[c.hat] !== 'hijab' && !hoodUp(c);
@@ -61,7 +63,7 @@ export function wearParts(c: Costume): WearParts {
   const head = [c.face ? 'head' : CLASSIC_PART('head')];
   const style = HAIR_STYLES[c.hair], hair = HAIR[style], hat = HAT_STYLES[c.hat], big = bigHair(c);
   if (turbanOf(c)) { if (hair) head.push('hair_pagh'); head.push(`hat_${hat}`); }
-  else if (hat === 'hijab') head.push('hijab');
+  else if (hat === 'hijab') head.push(coatLike(c) ? 'hijab_in' : 'hijab');
   else if (hoodUp(c)) {
     // what would come through the hood is shorter under it
     if (hair) head.push(big || style === 'long' || style === 'bob' || style === 'ponytail' ? 'hair_buzz' : style === 'side' ? 'hair_short' : hair);
@@ -120,11 +122,13 @@ export function wearLook(c: Costume, out = new Float32Array(LOOK_W * 4)): Float3
 }
 
 /** What of a look the skeleton has to know (rad): arms clear of a broad body or a coat, the left one also of a tote; a stoop. */
-export function bearing(c: Costume): { spread: number; left: number; stoop: number } {
+export function bearing(c: Costume): { spread: number; left: number; run: number; stoop: number } {
   const l = wearLook(c);
-  return { spread: l[22 * 4 + 3], left: BAGS[c.bag] === 'tote' ? TOTE_ARM : 0, stoop: l[22 * 4 + 2] };
+  return { spread: l[22 * 4 + 3], left: BAGS[c.bag] === 'tote' ? TOTE_ARM + 1.3 * l[22 * 4 + 3] : 0, run: BAGS[c.bag] === 'tote' ? TOTE_RUN : 0, stoop: l[22 * 4 + 2] };
 }
 const TOTE_ARM = 0.2;
+/** and so much more in a full run, whose forearm swings across it */
+const TOTE_RUN = 0.12;
 
 /** Does the geometry change between two costumes (or only colours)? */
 export function shapeKey(c: Costume): string {

@@ -5,7 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { onQuality } from '../landscape/util';
 import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
-import { aroundEye, MotionLayer } from './procedural';
+import { aroundEye, hangFromEye, MotionLayer } from './procedural';
 import {
   DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, isDetailed, scaleOf, slotColours, tartanOf, turbanOf,
   type Costume, type Tartan,
@@ -120,17 +120,25 @@ function callTailor(): Promise<void> {
   }).catch((e) => { tailoring = null; throw e; }));
 }
 
-/** In a running world one avatar is dressed per frame (15 to 90 ms of work each): a full server's players must not all land in one. */
-const fittings: (() => void)[] = [];
-function fitLater(job: () => void) {
+/**
+ * In a running world people are dressed in slices of a few ms per frame, one after the other: the first in a set of clothes
+ * is 100 ms of work or more, and a full server's players arrive together.
+ */
+const fittings: Generator<void, void>[] = [];
+const FIT_MS = 4;
+function fitLater(job: Generator<void, void>) {
   if (fittings.push(job) === 1) requestAnimationFrame(fitNext);
 }
 function fitNext() {
-  try { fittings[0](); } finally {
-    fittings.shift();
-    if (fittings.length) requestAnimationFrame(fitNext);
-  }
+  const end = performance.now() + FIT_MS;
+  do {
+    let done = true;
+    try { done = !!fittings[0].next().done; } catch (e) { console.warn(`[avatar] ${(e as Error).message}: the classic look stays`); }
+    if (done) fittings.shift();
+  } while (fittings.length && performance.now() < end);
+  if (fittings.length) requestAnimationFrame(fitNext);
 }
+const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
 let template: Template | null = null;
 let loading: Promise<Template> | null = null;
@@ -385,6 +393,7 @@ export interface AvatarOptions {
 }
 
 const _cam = new THREE.Vector3();
+const _neck = new THREE.Vector3();
 const _camQ = new THREE.Quaternion();
 
 export class Avatar implements AvatarInstance {
@@ -404,6 +413,7 @@ export class Avatar implements AvatarInstance {
   private tall = 1;
   private player: ClipPlayer | null = null;
   private head: THREE.Bone | null = null;
+  private neck: THREE.Bone | null = null;
   private camera: THREE.Camera | null;
   /** the clip playing (after hysteresis): what a multiplayer client sends */
   anim: AvatarAnim = 'idle';
@@ -489,6 +499,7 @@ export class Avatar implements AvatarInstance {
       }
       const b = o as THREE.Bone;
       if (b.isBone && b.name === 'head') this.head = b;
+      if (b.isBone && b.name === 'neck') this.neck = b;
     });
     this.applyShadow();
     this.motion = new MotionLayer(root); // reads the rest pose: before the model turns it or a clip plays
@@ -506,6 +517,16 @@ export class Avatar implements AvatarInstance {
 
   /** waiting for its turn to be dressed */
   private fitting = false;
+  private* fit(): Generator<void, void> {
+    try {
+      for (let l: Costume | null = null; l !== this.look && isDetailed(this.look) && !this.disposed;) { // (again if it changed meanwhile)
+        l = this.look;
+        yield* (this.wear ??= tailor!(this.uniforms, this.plain)).prepare(l);
+      }
+    } finally { this.fitting = false; }
+    this.dress(true);
+  }
+
   /** Put the detailed character on the skinned mesh, or take it off, as the costume asks. `now`: its turn has come. */
   private dress(now = false) {
     const mesh = this.skinned;
@@ -525,8 +546,7 @@ export class Avatar implements AvatarInstance {
         if (!this.wear) mesh.geometry = geometryFor(template, costumeParts(this.look)); // the classic look until its turn
         if (this.fitting) return;
         this.fitting = true;
-        fitLater(() => { if (isDetailed(this.look) && !this.disposed) (this.wear ??= tailor!(this.uniforms, this.plain)).unpack(this.look); });
-        fitLater(() => { this.fitting = false; this.dress(true); });
+        fitLater(this.fit());
         return;
       }
       const wear = (this.wear ??= tailor(this.uniforms, this.plain));
@@ -547,7 +567,19 @@ export class Avatar implements AvatarInstance {
         const probe = new THREE.SkinnedMesh(wear.geometry, wear.material);
         probe.bind(mesh.skeleton, mesh.bindMatrix);
         probe.castShadow = probe.receiveShadow = true;
-        pl.compileLate(probe).catch(() => { /* compiles when drawn */ }).then(() => { wearCompiled = true; on(); });
+        pl.compileLate(probe).catch(() => { /* compiles when drawn */ }).then(async () => {
+          // in the scene without a triangle for two frames: the program's uniforms and the buffers have frames of their own
+          const range = { ...wear.geometry.drawRange };
+          probe.castShadow = false;
+          probe.frustumCulled = false;
+          wear.geometry.setDrawRange(0, 0);
+          this.model.add(probe);
+          await frame(); await frame();
+          probe.removeFromParent();
+          probe.geometry.setDrawRange(range.start, range.count);
+          wearCompiled = true;
+          on();
+        });
       }
       return;
     }
@@ -646,6 +678,8 @@ export class Avatar implements AvatarInstance {
     if (motion) {
       const look = this.firstPerson || this.hideHead || (state.mode !== 'walk' && state.mode !== 'fly') ? 0 : 1;
       motion.twist = this.lowerYaw;
+      motion.crouching = !!state.crouching;
+      motion.upright = this.firstPerson;
       motion.sense(p, state.velocity, state.grounded, state.heading, state.pitch, this.yaw, state.mode === 'walk', look, dt);
     }
     // lean into flight, into turns, with the acceleration; held down at a take-off
@@ -709,20 +743,30 @@ export class Avatar implements AvatarInstance {
         if (st != null && run) { run.timeScale = 0; run.phase = st; }
         pl.update(dt);
         this.head?.scale.setScalar(this.firstPerson || this.hideHead ? 0.0001 : 1);
-        this.motion?.apply();
+        if (motion) {
+          if (motion.left && this.wear) motion.left = this.wear.bearing.left + this.wear.bearing.run * (run?.weight ?? 0);
+          motion.apply();
+          if (this.firstPerson && cam && state.mode === 'walk') this.hang(motion, _cam.y - p.y, Math.hypot(_cam.x - p.x, _cam.z - p.z));
+        }
         this.wear?.update(dt, this.firstPerson || this.hideHead, dist);
       }
     }
 
     // driving: the driver lies inside the buggy's shell (the buggy draws the helmet); only the name tag shows
     const driving = state.mode === 'drive';
-    // (crouched in first person the eye is inside the chest: a coat's lining would show)
-    const inside = !!this.wear && this.firstPerson && !!cam && _cam.y - p.y < 1.3;
-    this.model.visible = !this.hideBody && !driving && !inside;
+    this.model.visible = !this.hideBody && !driving;
     if (driving) this.far.visible = false;
     else if (!this.warm) this.far.visible = this.level === 1 || (!this.skinned && this.level === 0);
     const tagOn = !this.firstPerson && !this.hideHead && !this.hideBody && !this.hideTag && level < 2;
     this.tag.place(0, state.mode === 'drive' ? 0.7 : this.height, 0, dist, tagOn, _camQ);
+  }
+
+  /** First person, on foot: see hangFromEye(). */
+  private hang(motion: MotionLayer, eye: number, off: number) {
+    if (!this.neck || off > 0.4 || eye < 0.4 || eye > 2) return; // (another camera)
+    this.object.updateMatrixWorld(true);
+    _neck.setFromMatrixPosition(this.neck.matrixWorld).sub(this.object.position);
+    hangFromEye(this.model, _neck, eye, Math.min(1, motion.squat + motion.crouch / 0.1));
   }
 
   /**
