@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { envUniforms } from '../../env';
 import { finalizeMaterial } from '../../render/materials';
-import { PART } from './models';
+import { PART, SHORT } from './models';
 
 /**
  * The vehicles' one opaque material and its glass twin. Everything that moves or lights up on a vehicle is done in the
@@ -36,19 +36,19 @@ vec2 npcRot( vec2 v, float a ) { float s = sin( a ), c = cos( a ); return vec2( 
 
 // runs in <beginnormal_vertex>, before the normal is transformed
 const NORMAL = /* glsl */ `
-vec3 npcP = position;
-vec3 npcN = normal / 127.0;
-int npcMo = int( aMo + 0.5 );
-int npcPart = int( aPart + 0.5 );
+vec3 npcP = floor( position * ${SHORT}.0 + 0.5 ), npcPivot = floor( aPivot.xyz * ${SHORT}.0 + 0.5 );
+vec3 npcN = normal;
+int npcMo = int( aMo * ${SHORT}.0 + 0.5 );
+int npcPart = int( aPart * 127.0 + 0.5 );
 if ( npcMo == 1 || npcMo == 2 ) {
-  npcP -= aPivot.xyz;
+  npcP -= npcPivot;
   npcP.yz = npcRot( npcP.yz, - iA.x );
   npcN.yz = npcRot( npcN.yz, - iA.x );
   if ( npcMo == 1 ) { npcP.xz = npcRot( npcP.xz, iA.y ); npcN.xz = npcRot( npcN.xz, iA.y ); }
-  npcP += aPivot.xyz;
+  npcP += npcPivot;
 } else {
-  if ( npcMo == 3 ) npcP += vec3( aPivot.x * min( 1.0, iA.w * 4.0 ), 0.0, aPivot.z * iA.w );
-  if ( npcMo == 4 ) { npcP.xz = npcRot( npcP.xz - aPivot.xz, iA.y ) + aPivot.xz; npcN.xz = npcRot( npcN.xz, iA.y ); }
+  if ( npcMo == 3 ) npcP += vec3( npcPivot.x * min( 1.0, iA.w * 4.0 ), 0.0, npcPivot.z * iA.w );
+  if ( npcMo == 4 ) { npcP.xz = npcRot( npcP.xz - npcPivot.xz, iA.y ) + npcPivot.xz; npcN.xz = npcRot( npcN.xz, iA.y ); }
   npcP.y += iC.z * npcP.x + iC.w * npcP.z;
 }
 npcP.z = clamp( npcP.z, iC.x, iC.y );

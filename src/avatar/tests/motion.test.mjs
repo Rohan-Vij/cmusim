@@ -187,3 +187,27 @@ test('look: the head turns toward the view, not past the shoulder', () => {
   assert.ok(left > 0.6 && left < 1.4, `looks round to the left (${left.toFixed(2)} rad)`);
   assert.ok(Math.abs(back) < 0.05, `no twist looking backwards (${back.toFixed(3)})`);
 });
+
+test('crouching: the hips drop and stay down, the feet stay planted, and it stands up again', () => {
+  const { model, motion, player, bone } = rig();
+  const at = (n) => bone(n).getWorldPosition(new THREE.Vector3());
+  const step = (n) => {
+    for (let i = 0; i < n; i++) motion.sense(new THREE.Vector3(), new THREE.Vector3(), true, 0, 0, 0, true, 1, 1 / 60);
+    solo(player, 'idle', 1);
+    model.updateMatrixWorld(true);
+    const before = feet(bone);
+    motion.apply();
+    model.updateMatrixWorld(true);
+    const after = feet(bone);
+    return { head: at('head').y, drift: Math.max(before[0].distanceTo(after[0]), before[1].distanceTo(after[1])) };
+  };
+  const up = step(1);
+  motion.crouching = true;
+  const down = step(60), still = step(120);
+  // (the crouched collider is 1.25 m high, src/player/motor.ts; the crown is about 0.24 m over the head's joint)
+  assert.ok(down.head < 1.03 && down.head < up.head - 0.45, `head joint at ${down.head.toFixed(2)} m, standing ${up.head.toFixed(2)}`);
+  assert.ok(Math.abs(still.head - down.head) < 0.01, 'held');
+  assert.ok(down.drift < 0.01, `feet planted (${down.drift.toFixed(4)})`);
+  motion.crouching = false;
+  assert.ok(Math.abs(step(90).head - up.head) < 0.01, 'up again');
+});

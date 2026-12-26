@@ -32,6 +32,10 @@
 /models/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# the sound recordings: asked for with a content stamp (?v=, src/audio/pack.json)
+/audio/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # world data (JSON and terrain): regenerated with the content and read by the new code of the same deploy, so
 # kept short and never served stale (a revalidation that finds it unchanged is a cheap 304)
 /data/*

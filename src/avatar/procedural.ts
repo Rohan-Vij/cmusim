@@ -13,6 +13,7 @@ import * as THREE from 'three';
  *   (forward speeding up, back when stopping); returned as model angles (`bank`, `pitch`) plus a share on the spine.
  * - Landing: a crouch that scales with the fall speed (a hop dips a few cm, a drop from a height much deeper and
  *   slower), a critically damped spring; the hips drop and a two-bone IK keeps each foot where the clip put it.
+ * - Crouching: `squat` holds the same bend for as long as the player crouches.
  * - Take-off: `hold` (m) keeps the body on the ground for the first frames of a jump while the clip's crouch
  *   extends (the controller launches at once; the push-off is shown instead of skipped). The avatar lowers the model.
  * - Slopes: the grade along the travel, from the ground-height change per metre moved; the feet follow the slope
@@ -23,6 +24,7 @@ import * as THREE from 'three';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const SIDE = new THREE.Vector3(1, 0, 0);
+const FRONT = new THREE.Vector3(0, 0, 1);
 const G = 9.81;
 const D = Math.PI / 180;
 
@@ -34,6 +36,8 @@ const PITCH_DEAD = 0.12, PITCH_SHARE = 0.6, PITCH_MAX = 0.42;
 const BANK_SHARE = 0.55, BANK_MAX = 0.2, ACC_LEAN = 0.009, ACC_FWD = 0.13, ACC_BACK = 0.11;
 /** landing: fall speed (m/s) under which nothing shows, crouch depth (m) per m/s above it, deepest crouch (m) */
 const LAND_MIN = 1.6, LAND_PER = 0.023, LAND_MAX = 0.26;
+/** crouching (C / Ctrl): how far the hips drop (m), the fold of the back and how far the arms come forward (rad) */
+const SQUAT = 0.5, SQUAT_FOLD = 0.62, SQUAT_ARMS = 0.45;
 /** slope: the largest grade the feet follow */
 const GRADE_MAX = 0.45;
 
@@ -76,6 +80,7 @@ interface Joint {
   bone: THREE.Bone;
   up: THREE.Vector3;
   side: THREE.Vector3;
+  front: THREE.Vector3;
 }
 
 interface Leg {
@@ -103,6 +108,10 @@ export class MotionLayer {
   /** landing crouch (m) and its rate */
   crouch = 0;
   private crouchV = 0;
+  /** crouching: what it eases to (set each frame) and where it is, 0..1; `upright`: no fold (first person: the back would be in the view) */
+  crouching = false;
+  upright = false;
+  squat = 0;
   private crouchW = 14;
   /** grade along the travel (rise per metre) */
   grade = 0;
@@ -111,6 +120,10 @@ export class MotionLayer {
   private lookPitch = 0;
   /** twist the upper body by this (rad) about the spine (first person: the legs go where the body moves) */
   twist = 0;
+  /** the look's (src/avatar/wearLook.ts bearing): arms held off a broad body or a coat, the left one also off a bag, a stoop (rad) */
+  spread = 0;
+  left = 0;
+  stoop = 0;
 
   private readonly hips: Joint | null;
   private readonly spine: Joint | null;
@@ -151,7 +164,7 @@ export class MotionLayer {
       const parent = bone.parent ?? root;
       parent.getWorldQuaternion(_q);
       _q.premultiply(_rootQ).invert();
-      return { bone, up: UP.clone().applyQuaternion(_q), side: SIDE.clone().applyQuaternion(_q) };
+      return { bone, up: UP.clone().applyQuaternion(_q), side: SIDE.clone().applyQuaternion(_q), front: FRONT.clone().applyQuaternion(_q) };
     };
     this.hips = joint('hips');
     this.spine = joint('spine');
@@ -174,6 +187,7 @@ export class MotionLayer {
   /** Forget the motion history (a teleport, a new avatar). */
   reset() {
     this.primed = false;
+    this.squat = this.crouching ? 1 : 0;
     this.crouch = this.crouchV = this.hold = this.bank = this.pitch = this.omega = this.acc = 0;
     this.holdT = -1;
   }
@@ -236,6 +250,10 @@ export class MotionLayer {
     if (this.crouch < 0) { this.crouch = 0; this.crouchV = Math.max(0, this.crouchV); }
     if (Math.abs(this.crouch) < 1e-4 && Math.abs(this.crouchV) < 1e-3) this.crouch = this.crouchV = 0;
 
+    // (as the eye does: src/player/motor.ts cameraHeight)
+    this.squat += ((this.crouching && onFoot ? 1 : 0) - this.squat) * ease(12, dt);
+    if (this.squat < 1e-3 && !this.crouching) this.squat = 0;
+
     // take-off: hold the body down while the jump clip's crouch extends (the controller has already launched)
     if (!grounded && this.wasGrounded && onFoot && v.y > 1.5) { this.holdT = 0; this.holdY = p.y; }
     if (this.holdT >= 0) {
@@ -272,23 +290,26 @@ export class MotionLayer {
 
   /** Bend the bones the clips just posed (call after ClipPlayer.update, skinned level only). */
   apply() {
-    const ly = this.lookYaw, lp = this.lookPitch, tw = this.twist, c = this.crouch;
+    const ly = this.lookYaw, lp = this.lookPitch, tw = this.twist, sq = this.squat;
+    const c = this.crouch * (1 - 0.6 * sq), fold = sq * (this.upright ? 0.15 : SQUAT_FOLD);
     // upper body: the look (yaw shared chest / neck / head, pitch neck / head), the first-person twist, the
     // acceleration lean on the spine and the landing's forward fold
-    const lean = this.pitch * 0.6 + c * 1.6;
+    const lean = this.pitch * 0.6 + c * 1.6 + fold;
     turn(this.spine, 'up', -0.3 * tw);
     turn(this.spine, 'side', lean * 0.5);
     turn(this.chest, 'up', 0.18 * ly - 0.4 * tw);
     turn(this.chest, 'side', lean * 0.5);
     turn(this.neck, 'up', 0.32 * ly - 0.3 * tw);
-    turn(this.neck, 'side', -0.35 * lp - c * 0.6);
+    turn(this.neck, 'side', -0.35 * lp - c * 0.6 - fold * 0.35);
     turn(this.head, 'up', 0.5 * ly);
-    turn(this.head, 'side', -0.65 * lp - c * 0.4);
-    if (c > 0) for (const arm of this.arms) turn(arm, 'side', -c * 1.2); // the arms come forward to balance
+    turn(this.head, 'side', -0.65 * lp - c * 0.4 - fold * 0.55);
+    if (this.spread || this.left) for (let i = 0; i < this.arms.length; i++) turn(this.arms[i], 'front', i ? -this.spread : this.spread + this.left); // (left, right)
+    if (this.stoop) { turn(this.chest, 'side', this.stoop); turn(this.neck, 'side', -0.3 * this.stoop); turn(this.head, 'side', -0.6 * this.stoop); }
+    if (c > 0 || sq > 0) for (const arm of this.arms) turn(arm, 'side', -c * 1.2 - sq * SQUAT_ARMS); // the arms come forward to balance
 
     // legs: a landing crouch and the slope, with the feet kept on their targets
     const g = this.grade;
-    if (!this.hips || this.legs.length < 2 || (c < 1e-3 && Math.abs(g) < 0.02)) return;
+    if (!this.hips || this.legs.length < 2 || (c < 1e-3 && sq < 1e-3 && Math.abs(g) < 0.02)) return;
     const hips = this.hips.bone;
     const rig = hips.parent ?? this.root;
     // world matrices of the clip pose: the avatar and its parents, then every bone (read straight from matrixWorld
@@ -316,13 +337,13 @@ export class MotionLayer {
       if (planted > 0) leg.footQ.premultiply(_q.setFromAxisAngle(_side, -Math.atan(g) * planted));
     }
     // the hips drop for the crouch and to keep the lower foot in reach
-    hips.position.addScaledVector(this.hipsDown, c - low * 0.9);
+    hips.position.addScaledVector(this.hipsDown, c + sq * SQUAT - low * 0.9);
     hips.updateMatrixWorld(true);
     for (let i = 0; i < this.legs.length; i++) solveLeg(this.legs[i], _side, _qh);
   }
 }
 
-function turn(j: Joint | null, axis: 'up' | 'side', angle: number) {
+function turn(j: Joint | null, axis: 'up' | 'side' | 'front', angle: number) {
   if (!j || angle === 0) return;
   j.bone.quaternion.premultiply(_q2.setFromAxisAngle(j[axis], angle));
 }
@@ -369,4 +390,32 @@ function solveLeg(leg: Leg, side: THREE.Vector3, hipsQ: THREE.Quaternion) {
   thigh.quaternion.copy(_qp.invert().multiply(_qa));
   shin.quaternion.copy(_qf.copy(_qa).invert().multiply(_qb));
   foot.quaternion.copy(_qb.invert().multiply(leg.footQ));
+}
+
+/** the eye over the neck's joint when standing: the shoulders stay this far below it */
+const EYE_OVER_NECK = 0.2;
+/**
+ * First person on foot: the body hangs from the eye. Crouched (`bend` 0..1), or as a hard landing dips the eye, the shoulders
+ * stay under it (the feet may sink a little); the eye would look into the chest otherwise. `neck` and `eye` (its height): from the feet.
+ */
+export function hangFromEye(model: THREE.Object3D, neck: THREE.Vector3, eye: number, bend: number) {
+  model.position.y -= clamp(neck.y + EYE_OVER_NECK - eye, 0, 0.5);
+  model.position.x -= neck.x * bend;
+  model.position.z -= neck.z * bend;
+}
+
+/** the camera's height over the feet (src/player/motor.ts EYE) */
+const EYE = 1.65;
+const _eye = new THREE.Vector3();
+/**
+ * First person in flight: the lean turns the body about the eye instead of the feet, so it trails behind the camera.
+ * About the feet the headless shoulders would swing 1.5 m forward, into the view. Fades in with the lean (walking: none).
+ */
+export function aroundEye(model: THREE.Object3D, lean: number) {
+  const k = Math.min(1, Math.abs(lean) / 0.25);
+  if (k === 0) return;
+  _eye.set(0, EYE, 0).applyQuaternion(model.quaternion);
+  model.position.x -= _eye.x * k;
+  model.position.y += (EYE - _eye.y) * k;
+  model.position.z -= _eye.z * k;
 }

@@ -135,6 +135,23 @@ Shell and data
   players, the local clip as the sent animation, the costume from the name) and forwards name changes to the tag and
   the server. Per frame `social.update(dt, !benchDriving)` after `player.update(dt)`; `cmusim.teleport()` calls
   `social.teleported()`. `cmusim.avatar`, `cmusim.net` and `cmusim.players` (the minimap's `PlayersSource`) expose it.
+- `src/app/sound.ts`: sound, as the shell sees it. The AudioContext is made inside the click that enters (autoplay rules), then
+  `src/audio/index.ts` is fetched; nothing before, and nothing while muted. Key U, resume after an interruption, suspended in a
+  hidden tab, on the pause screen and when muted. `cmusim.sound.handle.stats()` gives ms, voices and what is playing.
+- `src/audio/settings.ts`: volume and mute (localStorage `cmusim:sound`), shared by the weather panel, the touch menu and key U;
+  the only audio code in the main chunk. `src/audio/credits.ts`: the panel's credits list, from `public/licenses/sounds.json`.
+- Sound (its own chunk). `src/audio/world.ts` reads the systems and never writes to them: the avatar's gait phase (`Avatar.gait`,
+  `gaitPhase`) for steps on `terrain.ground.classAt()`, `NpcPart.walkers` / `near` for people's steps and the murmur, the traffic's
+  cars, `trainLine`, buggies, birds, `env`. Steps and events run every frame, moving things at 20 Hz, beds and birds at 5 Hz.
+  `src/audio/engine.ts` is the mixer: 24 fixed voices (lowpass, gain, stereo pan) handed out by loudness, one volume, one limiter.
+  `src/audio/logic.ts` holds the decisions (surfaces, footfalls, falloff, Doppler, seasons, voice pool, loop crossfade) with no
+  Web Audio in it. `src/audio/sounds.ts` lists the sounds; `src/audio/bank.ts` readies each on first use, from the recordings in
+  `public/audio/sounds.bin` (index `src/audio/pack.json`; both written by `scripts/sound-pack.mjs` from `data/sounds.json`) or from
+  `src/audio/synth.ts` in `src/audio/synth.worker.ts`. A sound with neither stays silent.
+  `internetArchive` in `data/sounds.json` allows the Internet Archive files; to take them all out, set it to false and run
+  `node scripts/sound-pack.mjs` (it needs no originals for that): those sounds are then made in code.
+  Checks: `node --test "src/audio/tests/*.test.mjs"`, `src/audio/tests/mix.browser.mjs` (offline renders: levels, clipping, CPU),
+  `src/audio/tests/app.browser.mjs` (the real app).
 - `src/app/play.ts`: the play layer of the shell (Phase D2), its own chunk: `startPlay()` (called by `src/main.ts`
   after `startSocial()`, before the warm-up) loads the swing, vehicles, Fence, race and parked-car chunks in parallel and wires them
   onto the controller, the avatar and multiplayer: the swing's mode trigger (not while flying, with the spray can out or
@@ -172,8 +189,9 @@ Shell and data
   `> look [ wardrobe ]` line opens the wardrobe.
 - `src/ui/wardrobe.ts`: the wardrobe (character customization), its own chunk (JS and `src/ui/wardrobe.css`), opened
   by I in the world (`src/app/social.ts`), the loader's look line and the touch menu. A turntable preview in a small
-  renderer of its own (plain material, studio lights: it works on the loading screen), categories of style chips and
-  colour / tartan swatches, RANDOM and RESET. Each change is stored (localStorage `cmusim:costume`) and announced with
+  renderer of its own (plain material, studio lights: it works on the loading screen), categories (body, face, hair, top, bottoms, shoes,
+  extras) of style chips, colour / tartan swatches and sliders, RANDOM (somebody the crowd could have made:
+  `src/avatar/random.ts`), UNDO (Ctrl+Z) and RESET. Each change is stored (localStorage `cmusim:costume`) and announced with
   the `cmusim:costume` event, which `social.ts` applies to the local avatar and sends to the server (paced: the server
   rate-limits costumes with names). While open the game gets no keys or mouse; in the world it is a `panels` entry.
 - `src/ui/touch/index.ts`: on-screen controls for phones and tablets, its own chunk (JS and `src/ui/touch/touch.css`),
@@ -394,6 +412,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   over the lit road, so lines get fainter with height instead of breaking up; lines on roads count as at least
   `ROAD_PX` wide. It fades in before the tiles end, and vertices are lifted over the coarse terrain levels
   (`Terrain.coarseRise`). Bridge decks use it for their paint at every distance (`bridges:paint`).
+  Its shader stays on the lean shading tier on every preset (`fixShadingDetail`).
 - `src/landscape/streets.ts`: lane paint, crosswalks, curbs, manholes and drains draped on the terrain; spec markings add
   hatched buffers / fills (stripes clipped to the polygon or following a band), painted kerbs (a thin skin over the
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
@@ -439,6 +458,7 @@ Rendering
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
   The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
+  `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
   tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.
@@ -449,7 +469,8 @@ Rendering
   (see "Rendering services"). `src/render/depthFirst.ts`: depth-only twins of near building meshes, drawn first.
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
-  SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. On medium AO fades out with the
+  height over the terrain (`aoHeight`, `pipeline.groundAt`) and bloom only runs at night (`bloomNight`). `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
   `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
@@ -508,8 +529,8 @@ Characters
   per player with `SkeletonUtils`; the mesh holds every costume part (hair styles, tops, bottoms, hats, a Patiala Shahi
   pagh and a dumalla with the hair tied up under them, glasses: 27 parts, ~19k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
   (~4k tris for the default look, ~6k at most), so it stays one draw + one shadow draw;
-  `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 24 chars of
-  [a-z0-9], tag + base-36 digit fields, old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
+  `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 128 chars of
+  [a-z0-9], tag + base-36 digit fields, the classic ones first and ≤ 24 chars, docs/WARDROBE.md; old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
   `THREE.AnimationMixer`, which would put ~15 kB of three into the main chunk) cross-fades idle / walk / run / jump /
   fall / swing / drive from the `PlayerState`; per-vertex colour slots (skin, hair, top, accent, bottoms, shoes, hat) are
   painted in the vertex shader and the kilt's tartan woven in the fragment shader (per-avatar uniforms, one shared program); LOD:
@@ -525,6 +546,12 @@ Characters
   scale, eased) are set by `src/app/play.ts`. While `state.mode === 'drive'` an avatar shows only its name tag (the
   buggy draws the driver's helmet).
   `src/avatar/procedural.ts`: `MotionLayer`, per-avatar motion on top of the clips from its own position and velocity (lean into turns and acceleration, head/chest look, landing absorb, slope foot placement, idle variations; allocation-free; tests in `src/avatar/tests/motion.test.mjs`).
+  Detailed looks (docs/WARDROBE.md): a costume with anything from the crowd's wardrobe is drawn by `src/avatar/wear.ts`, a chunk of its
+  own with `public/models/characters/wardrobe.bin` (220 kB, cut from the crowd's file by `blender/characters/src/pack_wardrobe.mjs`), fetched when the
+  first such costume is worn (the nearest classic look shows until then): one geometry per avatar on the same skinned mesh, still one draw + one
+  shadow draw, the crowd's surface paint, half to a third of the triangles beyond 14 m; layers that cover each other share skin weights
+  (`settle()`), so nothing comes through in the player's own moves. `src/avatar/wearLook.ts` (pure): a costume's parts and shader numbers.
+  Tests: `src/avatar/tests/wear.test.mjs` (poses every clip on the CPU: `src/avatar/tests/wearRig.mjs`).
   `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
   `src/avatar/types.ts`: `AvatarInstance`, the shared avatar interface (dependency-free, so `src/net` and the server's
   typecheck use it without the loaders). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
@@ -840,7 +867,7 @@ NPCs (docs/NPC.md)
   writes roots each frame, clip tracks only when something changes, a person's triangles only when their level or props change.
   `group.userData.maskProxy` holds a capsule round everybody on the move.
   `src/npc/people/shaders.ts`: its GLSL (pose, vertex, paint). `src/npc/people/look.ts`: seed + weather + activity → body, face,
-  clothes, props and manner (pure). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
+  clothes, props and manner (pure); `src/npc/people/seed.ts`: what the seed says for life (a runner, somebody with a dog). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
   `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin`: parts by `blender/npc_people/build_people.py`, clips
   retargeted from Microsoft Rocketbox by `blender/npc_people/retarget.py` on the skeleton of `blender/npc_people/clips.py`, own clips or
   bodies from a .blend by `blender/npc_people/library.py` (its docstring is the how-to), packed by `blender/npc_people/pack_people.mjs`.
@@ -851,10 +878,10 @@ NPCs (docs/NPC.md)
   runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
   bitmap of footprints, trunks, furniture and parked cars. `src/npc/people/floor.ts` (`Floors`): floors of the building models from the
   player's collision world, a few rays a frame, remembered by cell. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
-  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
-- `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` after the first frames; `cmusim.npc`): loads
-  `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (compiled with
-  `pipeline.compileLate` before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing), `identity.test.mjs` (walking up to people: clothes, height and things stay theirs); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
+- `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` before the shader warm-up; `cmusim.npc`): loads
+  `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (side by side,
+  in the slices of `src/npc/slice.ts` while the loading screen is up; compiled with `pipeline.compileLate` after the first frames, before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
 - `src/npc/nav.ts`: `WalkGraph` (typed arrays, grid queries without allocation), `Router` (a shared next-step field per goal,
   computed within a per-frame budget, the least used reused), `Surface` (terrain, steps, ramps, bridge decks).
   `src/npc/kinds.ts`: the spot kinds by number.
@@ -862,7 +889,7 @@ NPCs (docs/NPC.md)
   sight) and nobody steps onto a crosswalk over the course.
 - `src/npc/signals.ts` (`SignalClock`): green / yellow / all red and the walk phases as a pure function of the wall clock.
   `src/npc/lamps.ts`: lights the right lens of the site's traffic and pedestrian signals, two instanced draws.
-- `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow.
+- `src/npc/density.ts`: densities per quality preset, `?npc=`, traffic by hour, weekday and snow, and its least at night (`src/npc/tests/night.test.mjs`).
 - `pipeline/build_npc_nav.py` (parts `npc_lanes.py`, `npc_walks.py`, `npc_spots.py`; checks `npc_audit.py`; `--plan` drawings
   `npc_plan.py`; hero collision meshes read by `scripts/npc-hero-mesh.mjs`) writes `npc_nav.json`; re-run it after a change to
   streets, landscape, buildings, parked cars or bridges.
@@ -1077,7 +1104,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   least `DEPTH_SIZE` of its distance is also drawn before everything else into depth only, slightly behind its surface, so
   walls hidden by nearer ones are not shaded. A material opts in with `userData.depthFirst` and must never `discard` or
   move vertices in its shader. No twin is drawn while the material still compiles (its depth alone would be a hole).
-- **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
+- **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Mobile and older integrated GPUs (UHD / HD Graphics) start at `low`,
+  the faster integrated ones (Radeon, Iris, plain Apple M) at `medium`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
   choice (`startQuality()` / `defaultQuality()`; the rules in `src/render/qualityAuto.ts`). In Auto a sustained frame
@@ -1092,8 +1120,11 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
   hero shadow proxies need their own variant); `warmup(presets)` can warm other
   presets too, but the loader doesn't, to keep load time down. Night, shadows and weather must not compile new
-  programs. A switch to a preset that wasn't warmed compiles its programs in the background (`setQuality()`
-  keeps the current preset rendering and swaps when ready), so it never stalls a frame.
+  programs. A switch to a preset that wasn't warmed compiles its programs behind the current preset, which keeps
+  drawing (`precompilePreset()`): post passes, then the scene's and the casters' own depth programs a few per frame, then
+  the wait for the driver, then one off-screen run of the passes. Nothing of the next preset may be drawn before its
+  program is ready: that draw waits for everything queued before it (a freeze of 10 s once). The swap itself still
+  takes one long frame, some 0.2 s, and up to 0.7 s to ultra (Ryzen 4750U).
 
 ## Performance budgets
 

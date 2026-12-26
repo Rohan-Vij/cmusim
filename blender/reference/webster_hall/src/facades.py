@@ -24,7 +24,7 @@
 #   Dec 2024 Fifth Ave west (40.44663, -79.95159) heading 40: square SW corner, one-storey stone block (west annex)
 #     with a dark door in front of the alley.
 # Lidar (src/_pts.npy): Dithridge brick face at 0.6 m inside the cornice line (z 16-36), ledge top 15.2 out 1.2 m from
-#   the wall, a band at 18.5-19.2; Fifth marquee front edge 7.3 m out at 12.6 (see massing.py).
+#   the wall, a band at 18.5-19.2; the Fifth marquee is in the scan shadow (see massing.py).
 import json
 import math
 
@@ -32,7 +32,7 @@ import bpy
 import bmesh
 from mathutils import Vector, Matrix
 
-ROOT = r"C:/Users/Rohan/Documents/code/2026/cmusim"
+ROOT = bpy.path.abspath("//..").replace("\\", "/").rstrip("/")   # the checkout that holds the opened .blend
 SLUG, TOP = "webster_hall", "WEBSTER_HALL"
 SRC = ROOT + f"/blender/reference/{SLUG}/src/"
 
@@ -871,16 +871,16 @@ def rod(mb, p0, p1, r, m):
 
 
 cd = MB()
-# Fifth Ave marquee: front fascia at bar-frame v 247.1, u -461.6..-455.8, z 12.25-12.68.
+# Fifth Ave marquee: front fascia at bar-frame v _cv0 (massing.py), u -461.6..-455.8, z 12.25-12.68.
 # Export pass (review defect 7, Dec 2024 Street View): the red box hangs under a thin grey flat canopy slab about 1.5x
 # its width, wall-hung on tie rods; no posts at the front (the two modelled posts are removed).
 tS = Vector((math.cos(math.radians(A_BAR)), math.sin(math.radians(A_BAR)), 0))
 nS = Vector((tS.y, -tS.x, 0))                                   # south (outward)
-pS = Vector((*B(-461.6, 247.1), 0))
+pS = Vector((*B(-461.6, MS["_cv0"]), 0))
 sign("SIGN_1", "WEBSTER\n^HALL", pS, tS, nS, 0.6, 5.2, 12.29, 12.64)
 _vw = S_WALL[0][0] * -math.sin(math.radians(A_BAR)) + S_WALL[0][1] * math.cos(math.radians(A_BAR))  # wall v
 pW = Vector((*B(U_ENT, _vw), 0))                                # entrance axis on the massing wall
-_dep = _vw - 247.1 + 0.15                                       # slab depth out from the wall
+_dep = _vw - MS["_cv0"] + 0.15                                       # slab depth out from the wall
 world_box(cd, pW, tS, nS, -4.25, 4.25, OFF, _dep, 12.68, 12.83, METAL, "FTDLR")
 for su in (-3.4, 0.0, 3.4):
     rod(cd, pW + tS * su + nS * (_dep - 0.25) + Vector((0, 0, 12.83)), pW + tS * su + nS * (OFF + 0.02) +

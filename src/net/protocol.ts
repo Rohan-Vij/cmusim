@@ -28,7 +28,9 @@ export type Mode = (typeof MODES)[number];
 
 export const NAME_MAX = 20;
 export const ANIM_MAX = 16;
-export const COSTUME_MAX = 24;
+export const COSTUME_MAX = 128;
+/** what servers before `Limits.costume` take */
+export const COSTUME_CLASSIC = 24;
 
 /**
  * Player state on the wire, all in three.js world space (metres; X east, Y up, Z south):
@@ -89,6 +91,8 @@ export interface Limits {
   maxSpeed: number;
   /** accepted teleports: one per this many ms, with a small burst */
   teleportEveryMs: number;
+  /** longest costume string (absent: COSTUME_CLASSIC) */
+  costume?: number;
 }
 
 /** WebSocket close codes the server uses (4000-4999 is the application range). */
@@ -147,6 +151,17 @@ export function sanitizeName(raw: unknown): string {
 export function sanitizeToken(raw: unknown, max: number, fallback: string): string {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > max) return fallback;
   return /^[a-z0-9_-]+$/i.test(raw) ? raw.toLowerCase() : fallback;
+}
+
+/**
+ * A costume string for a server that takes `max` characters: whole when it fits, else its classic part, the pairs before
+ * the first 'x' block (src/avatar/costume.ts), which every client understands.
+ */
+export function fitCostume(costume: string, max: number): string {
+  if (costume.length <= max) return costume;
+  let n = 0;
+  while (n + 1 < costume.length && costume[n] !== 'x') n += 2;
+  return n > 0 && n <= max ? costume.slice(0, n) : '';
 }
 
 /** Session tokens (issued by the server in 'welcome', sent back in 'hello'): 22-64 chars of base64url. */

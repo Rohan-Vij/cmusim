@@ -3,6 +3,7 @@ import './app/staleChunks'; // a tab opened before a deploy reloads once when th
 import * as THREE from 'three';
 import { installContextLoss, type Pose } from './app/contextLoss';
 import { installIdle } from './app/idle';
+import { installSound } from './app/sound';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
 import { BuildingMeshes } from './buildings';
@@ -221,6 +222,7 @@ async function main() {
   // the railway's bed cut into the heights first, so the terrain mesh, heightAt() and the minimap all agree
   (await railwayModule).carveTrackBed(data.heights, data.meta.terrain, await railwayData);
   const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces, ...roadPatches(data.streets)], data.trees);
+  pipeline.groundAt = (x, z) => terrain.heightAt(x, -z);
   scene.add(terrain.mesh);
   // shaders compile while the rest of the scene is built. The full ground takes the driver longest by far: a lean one
   // draws until it is ready (src/render/compileGate.ts)
@@ -359,6 +361,14 @@ async function main() {
   pipeline.cull.batchAll(); // static meshes that share a material become one draw
   load.lap('freeze');
 
+  // people and traffic (own chunk; docs/NPC.md): ?npc=off | <density 0..2>. Their data is made ready while the driver
+  // compiles below; they come into the scene after the first frames
+  const npcsWanted = params.get('npc') !== 'off' && (params.has('npc') || !(params.has('bench') || params.has('cinematic')));
+  const npcLoading = npcsWanted ? import('./npc').then((m) => m.installNpcs({
+    scene, camera, renderer, terrain, player, pipeline, buggies: play.buggies, race: play.race, get players() { return social.net?.players ?? null; },
+  }, { params, data, start: new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }) })) : null;
+  npcLoading?.catch((e) => console.warn('people and traffic failed to load', e));
+
   // compile every program now, for the real targets, so the first visible frame doesn't stall
   await boot.flush();
   const warmedBy = await warmUp(renderer, scene, camera, pipeline, player.feet);
@@ -372,6 +382,7 @@ async function main() {
   await player.ready; // the physics chunk: keyboard movement works on the first frame
   const bench = await perf.createBench();
   boot.ready();
+  performance.mark('cm:ready');
   if (bench) boot.log('bench', `${bench.seconds.toFixed(0)} s camera path | ${params.get('weather')} ${params.get('time')} | results in window.cmusim.benchResult`);
   overlay.addEventListener('click', () => player.controls.lock());
   player.controls.addEventListener('lock', () => (overlay.hidden = true));
@@ -446,14 +457,13 @@ async function main() {
     settled: () => player.state.grounded && Math.hypot(player.state.velocity.x, player.state.velocity.z) < 0.3,
   });
   api.idle = idle;
+  // sound: made in the click that enters, its engine and recordings fetched after it (src/app/sound.ts)
+  const sound = installSound({ app: Object.assign(api, { swing: play.swing }) as never, objects: data.landscape.objects, overlay, social });
+  api.sound = sound;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
-  // people and traffic (own chunk, fetched after the first frames; docs/NPC.md): ?npc=off | <density 0..2>
   let npc: import('./npc').NpcHandle | null = null;
-  if (params.get('npc') !== 'off' && (params.has('npc') || (!bench && !params.has('cinematic')))) {
-    void new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }).then(() => import('./npc')).then((m) => m.installNpcs(api, { params, data }))
-      .then((h) => { npc = h; api.npc = h; }).catch((e) => console.warn('people and traffic failed to load', e));
-  }
+  void npcLoading?.then((h) => { npc = h; api.npc = h; }, () => { /* said above */ });
   if (bench) {
     overlay.hidden = true;
     void perf.runBench(api, () => { overlay.hidden = false; });
@@ -463,7 +473,7 @@ async function main() {
   const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
   const CONTROLS: Record<string, string[]> = {
     walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
-      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch')],
+      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch'), k('U', 'mute')],
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
     drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
@@ -517,6 +527,7 @@ async function main() {
     birds.update(dt, camera);
     heroes.update(camera); // hero LOD0 streaming (every model root's userData.cmUpdate is this same call)
     npc?.update(dt);
+    sound.update(dt);
     pipeline.update(dt, player.feet);
     debug?.update(camera);
     updateHud(f0);

@@ -5,15 +5,16 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { onQuality } from '../landscape/util';
 import { finalizeMaterial } from '../render/materials';
 import { ClipPlayer } from './clips';
-import { MotionLayer } from './procedural';
+import { aroundEye, hangFromEye, MotionLayer } from './procedural';
 import {
-  DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, slotColours, tartanOf, turbanOf,
+  DEFAULT_COSTUME, SLOT_COUNT, costumeForSeed, costumeParts, decodeCostume, encodeCostume, isDetailed, scaleOf, slotColours, tartanOf, turbanOf,
   type Costume, type Tartan,
 } from './costume';
-import { farGeometry } from './lod';
+import { farExtras, farGeometry } from './lod';
 import { NameTag } from './nameTag';
 import type { PlayerState } from '../player/state';
 import type { AvatarInstance } from './types';
+import type { WearBody } from './wear';
 
 
 /**
@@ -46,6 +47,10 @@ import type { AvatarInstance } from './types';
  *   draw + one shadow draw. Colours: every vertex has a slot (cmTint.x: skin, hair, top, accent, bottoms, shoes,
  *   hat) and a shade (cmTint.y); the vertex shader paints slot colour * shade from per-avatar uniforms. The kilt's
  *   slot is the tartan: the fragment shader weaves the costume's sett (uTt*) at (cmTint.y, cmTint.z) = (u, v) m.
+ * - Detailed looks (docs/WARDROBE.md): a costume with anything from the crowd's wardrobe is drawn by src/avatar/wear.ts on
+ *   the same skeleton and skinned mesh (its own geometry and material). That chunk and its file are fetched when the
+ *   first such costume is worn; until then, and if it fails, the costume's nearest classic look shows. Height scales
+ *   the model of any costume (never over 1 in first person).
  * - Shadows (C2): the skinned mesh casts into cascade 0 only, within SHADOW_DIST[q] m of the camera; it is
  *   userData.dynamic (C5) so the static freeze skips it and the shadow cadence redraws for it.
  * - Warm-up: on 'cmusim:warmup' begin every level and the tag show so their programs compile in the loader.
@@ -91,6 +96,50 @@ interface Template {
   geometries: Map<string, THREE.BufferGeometry>;
 }
 
+/** the student's mesh as src/avatar/wear.ts needs it: its own pieces, and the space its vertices are bound in */
+export interface ClassicModel {
+  geometry: THREE.BufferGeometry;
+  parts: Map<string, number[]>;
+  skeleton: THREE.Skeleton;
+  /** rest * restInverse takes a vertex to metres (any bone's: they all agree at rest) */
+  rest: THREE.Matrix4;
+  restInverse: THREE.Matrix4;
+}
+let classic: ClassicModel | null = null;
+/** a new detailed dress for an avatar; null until loaded */
+let tailor: ((tartan: TartanUniforms, plain: boolean) => WearBody) | null = null;
+let tailoring: Promise<void> | null = null;
+/** its scene program has been compiled (the first one waits for the compiler in the background) */
+let wearCompiled = false;
+type Compiler = { compileLate?: (o: THREE.Object3D) => Promise<unknown> };
+
+function callTailor(): Promise<void> {
+  return (tailoring ??= Promise.all([import('./wear'), preloadAvatar()]).then(async ([m]) => {
+    const lib = await m.loadWardrobe(classic!);
+    tailor = (tartan, plain) => new m.WearBody(lib, tartan, plain);
+  }).catch((e) => { tailoring = null; throw e; }));
+}
+
+/**
+ * In a running world people are dressed in slices of a few ms per frame, one after the other: the first in a set of clothes
+ * is 100 ms of work or more, and a full server's players arrive together.
+ */
+const fittings: Generator<void, void>[] = [];
+const FIT_MS = 4;
+function fitLater(job: Generator<void, void>) {
+  if (fittings.push(job) === 1) requestAnimationFrame(fitNext);
+}
+function fitNext() {
+  const end = performance.now() + FIT_MS;
+  do {
+    let done = true;
+    try { done = !!fittings[0].next().done; } catch (e) { console.warn(`[avatar] ${(e as Error).message}: the classic look stays`); }
+    if (done) fittings.shift();
+  } while (fittings.length && performance.now() < end);
+  if (fittings.length) requestAnimationFrame(fitNext);
+}
+const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+
 let template: Template | null = null;
 let loading: Promise<Template> | null = null;
 let defaultCamera: THREE.Camera | null = null;
@@ -101,21 +150,28 @@ let qualityHooked = false;
 /** The camera that LOD, culling and tag sizing measure from (set once; createAvatar({camera}) overrides). */
 export function setAvatarCamera(camera: THREE.Camera) { defaultCamera = camera; }
 
+/** The loaded scene's skinned mesh, its attributes and parts made ready (exported for the tests, which load the file themselves). */
+export function prepareClassic(scene: THREE.Object3D): ClassicModel {
+  let found: ClassicModel | null = null;
+  scene.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh || found) return;
+    const parts = splitParts(m.geometry, String(m.userData.cm_parts ?? 'body').split(','));
+    fixedBounds(m.geometry);
+    scene.updateMatrixWorld(true);
+    found = { geometry: m.geometry, parts, skeleton: m.skeleton, rest: m.skeleton.bones[0].matrixWorld.clone(), restInverse: m.skeleton.boneInverses[0].clone() };
+  });
+  if (!found) throw new Error('avatar: no skinned mesh in the model');
+  return found;
+}
+
 /** Load the glb once (cached). Resolves when createAvatar() returns a fully built avatar. */
 export function preloadAvatar(url = AVATAR_URL): Promise<void> {
   loading ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((gltf) => {
     const t0 = performance.now();
     const scene = gltf.scene;
-    let base: THREE.BufferGeometry | null = null;
-    let parts = new Map<string, number[]>();
-    scene.traverse((o) => {
-      const m = o as THREE.SkinnedMesh;
-      if (!m.isSkinnedMesh || base) return;
-      parts = splitParts(m.geometry, String(m.userData.cm_parts ?? 'body').split(','));
-      base = m.geometry;
-      fixedBounds(base);
-    });
-    if (!base) throw new Error('avatar: no skinned mesh in ' + url);
+    classic = prepareClassic(scene);
+    const { geometry: base, parts } = classic;
     const clips = new Map(gltf.animations.map((c) => [c.name, c]));
     template = { scene, clips, base, parts, geometries: new Map() };
     performance.measure?.('cm:avatar', { start: t0, end: performance.now() });
@@ -213,13 +269,15 @@ function geometryFor(t: Template, parts: string[]): THREE.BufferGeometry {
   return g;
 }
 
-/** Per-avatar shader inputs: slot colours and the tartan (the same uniform objects every compile picks up). */
-interface AvatarUniforms {
-  uAvCol: { value: THREE.Color[] };
+export interface TartanUniforms {
   uTtCol: { value: THREE.Color[] };
   uTtEdge: { value: THREE.Vector4[] };
   /** x: half sett (threads), y: threads per metre, z: stripes */
   uTt: { value: THREE.Vector4 };
+}
+/** Per-avatar shader inputs: slot colours and the tartan (the same uniform objects every compile picks up). */
+interface AvatarUniforms extends TartanUniforms {
+  uAvCol: { value: THREE.Color[] };
 }
 
 const TINT_VERT_PARS = /* glsl */ `
@@ -237,7 +295,7 @@ vCmTartan = vec3( 0.0 );
 }
 #endif
 `;
-const TINT_FRAG_PARS = /* glsl */ `
+export const TARTAN_FRAG_PARS = /* glsl */ `
 varying vec3 vCmTartan;
 uniform vec3 uTtCol[${SETT_MAX}];
 uniform vec4 uTtEdge[${Math.ceil(SETT_MAX / 4)}];
@@ -277,7 +335,7 @@ function tintShader(this: THREE.Material, shader: THREE.WebGLProgramParametersWi
     .replace('#include <common>', `#include <common>${TINT_VERT_PARS}`)
     .replace('#include <color_vertex>', `#include <color_vertex>${TINT_VERT}`);
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>${TINT_FRAG_PARS}`)
+    .replace('#include <common>', `#include <common>${TARTAN_FRAG_PARS}`)
     .replace('#include <color_fragment>', `#include <color_fragment>${TINT_FRAG}`);
 }
 
@@ -335,6 +393,7 @@ export interface AvatarOptions {
 }
 
 const _cam = new THREE.Vector3();
+const _neck = new THREE.Vector3();
 const _camQ = new THREE.Quaternion();
 
 export class Avatar implements AvatarInstance {
@@ -348,8 +407,13 @@ export class Avatar implements AvatarInstance {
   private readonly uniforms = avatarUniforms();
   private look: Costume = { ...DEFAULT_COSTUME };
   private lookString = '';
+  /** the detailed character, while the costume needs it and it is loaded */
+  private wear: WearBody | null = null;
+  private readonly plain: boolean;
+  private tall = 1;
   private player: ClipPlayer | null = null;
   private head: THREE.Bone | null = null;
+  private neck: THREE.Bone | null = null;
   private camera: THREE.Camera | null;
   /** the clip playing (after hysteresis): what a multiplayer client sends */
   anim: AvatarAnim = 'idle';
@@ -390,6 +454,7 @@ export class Avatar implements AvatarInstance {
 
   constructor(opts: AvatarOptions) {
     this.camera = opts.camera ?? null;
+    this.plain = !!opts.plain;
     this.material = opts.plain ? previewMaterial(this.uniforms) : avatarMaterial(this.uniforms);
     this.object.name = 'avatar';
     this.object.userData.dynamic = true; // C5
@@ -434,6 +499,7 @@ export class Avatar implements AvatarInstance {
       }
       const b = o as THREE.Bone;
       if (b.isBone && b.name === 'head') this.head = b;
+      if (b.isBone && b.name === 'neck') this.neck = b;
     });
     this.applyShadow();
     this.motion = new MotionLayer(root); // reads the rest pose: before the model turns it or a clip plays
@@ -446,6 +512,87 @@ export class Avatar implements AvatarInstance {
     if (idle) idle.phase = this.random();
     this.nextIdle = 5 + 8 * this.random();
     this.player.update(0);
+    this.dress();
+  }
+
+  /** waiting for its turn to be dressed */
+  private fitting = false;
+  private* fit(): Generator<void, void> {
+    try {
+      for (let l: Costume | null = null; l !== this.look && isDetailed(this.look) && !this.disposed;) { // (again if it changed meanwhile)
+        l = this.look;
+        yield* (this.wear ??= tailor!(this.uniforms, this.plain)).prepare(l);
+      }
+    } finally { this.fitting = false; }
+    this.dress(true);
+  }
+
+  /** Put the detailed character on the skinned mesh, or take it off, as the costume asks. `now`: its turn has come. */
+  private dress(now = false) {
+    const mesh = this.skinned;
+    if (!mesh || !template || this.disposed) return;
+    if (!isDetailed(this.look)) {
+      mesh.geometry = geometryFor(template, costumeParts(this.look));
+      mesh.material = this.material;
+      this.wear?.dispose();
+      this.wear = null;
+    } else if (!tailor) {
+      mesh.geometry = geometryFor(template, costumeParts(this.look));
+      callTailor().then(() => this.dress()).catch((e) => console.warn(`[avatar] ${(e as Error).message}: the classic look stays`));
+      return;
+    } else {
+      const pl = (window as unknown as { cmusim?: { pipeline?: Compiler } }).cmusim?.pipeline;
+      if (!now && !this.plain && pl?.compileLate) {
+        if (!this.wear) mesh.geometry = geometryFor(template, costumeParts(this.look)); // the classic look until its turn
+        if (this.fitting) return;
+        this.fitting = true;
+        fitLater(this.fit());
+        return;
+      }
+      const wear = (this.wear ??= tailor(this.uniforms, this.plain));
+      const fresh = wear.set(this.look);
+      const on = () => {
+        if (this.wear !== wear || this.disposed) return;
+        fixedBounds(wear.geometry);
+        mesh.geometry = wear.geometry;
+        mesh.material = wear.material;
+        this.bear();
+      };
+      if (this.plain || wearCompiled || mesh.material === wear.material || !pl?.compileLate) {
+        if (!this.plain) wearCompiled = true;
+        on();
+      } else if (fresh) {
+        // the first one in a running world: its program compiles in the background, the classic look shows meanwhile
+        mesh.geometry = geometryFor(template, costumeParts(this.look));
+        const probe = new THREE.SkinnedMesh(wear.geometry, wear.material);
+        probe.bind(mesh.skeleton, mesh.bindMatrix);
+        probe.castShadow = probe.receiveShadow = true;
+        pl.compileLate(probe).catch(() => { /* compiles when drawn */ }).then(async () => {
+          // in the scene without a triangle for two frames: the program's uniforms and the buffers have frames of their own
+          const range = { ...wear.geometry.drawRange };
+          probe.castShadow = false;
+          probe.frustumCulled = false;
+          wear.geometry.setDrawRange(0, 0);
+          this.model.add(probe);
+          await frame(); await frame();
+          probe.removeFromParent();
+          probe.geometry.setDrawRange(range.start, range.count);
+          wearCompiled = true;
+          on();
+        });
+      }
+      return;
+    }
+    this.bear();
+  }
+
+  /** how the skeleton carries the look (src/avatar/wearLook.ts bearing) */
+  private bear() {
+    if (!this.motion) return;
+    const on = this.wear && this.skinned?.material === this.wear.material ? this.wear : null;
+    this.motion.spread = on?.bearing.spread ?? 0;
+    this.motion.left = on?.bearing.left ?? 0;
+    this.motion.stoop = on?.bearing.stoop ?? 0;
   }
 
   private applyShadow() {
@@ -479,8 +626,9 @@ export class Avatar implements AvatarInstance {
     this.look = c;
     this.lookString = encodeCostume(c);
     applyCostume(this.uniforms, c);
-    if (this.skinned && template) this.skinned.geometry = geometryFor(template, costumeParts(c));
-    this.far.geometry = farGeometry(turbanOf(c) ?? 'hair'); // a turban has its own far silhouette (same program)
+    this.tall = scaleOf(c);
+    this.far.geometry = farGeometry(turbanOf(c) ?? 'hair', farExtras(c)); // a turban has its own far silhouette (same program)
+    this.dress();
     return true;
   }
 
@@ -530,13 +678,19 @@ export class Avatar implements AvatarInstance {
     if (motion) {
       const look = this.firstPerson || this.hideHead || (state.mode !== 'walk' && state.mode !== 'fly') ? 0 : 1;
       motion.twist = this.lowerYaw;
+      motion.crouching = !!state.crouching;
+      motion.upright = this.firstPerson;
       motion.sense(p, state.velocity, state.grounded, state.heading, state.pitch, this.yaw, state.mode === 'walk', look, dt);
     }
     // lean into flight, into turns, with the acceleration; held down at a take-off
     const leanTarget = state.mode === 'fly' ? Math.min(1.1, hs * 0.035) : 0;
     this.lean += (leanTarget - this.lean) * Math.min(1, dt * 4);
     this.model.rotation.set(this.lean + (motion ? motion.pitch * 0.4 : 0), this.yaw, motion ? motion.bank : 0, 'YXZ');
-    this.model.position.y = motion ? -motion.hold : 0;
+    this.model.position.set(0, motion ? -motion.hold : 0, 0);
+    // height is the model's scale; in first person never over 1, or the shoulders reach the eye
+    this.model.scale.setScalar(this.firstPerson ? Math.min(1, this.tall) : this.tall);
+    // about the camera's height whatever the figure's own: a short one leans about the same eye
+    if (this.firstPerson) aroundEye(this.model, this.lean);
 
     // clip with hysteresis: bumps of a few frames off the ground don't start a fall
     let want = (anim || animFor(state)) as AvatarAnim;
@@ -576,7 +730,7 @@ export class Avatar implements AvatarInstance {
         c.weight += THREE.MathUtils.clamp(to - c.weight, -k, k);
       }
       if (this.level === 0) {
-        const sp = Math.max(state.speed, hs);
+        const sp = Math.max(state.speed, hs) / this.model.scale.x; // a shorter stride at the same speed is a quicker one
         const walk = pl.get('walk'), run = pl.get('run');
         // ground speed / authored speed (planted feet move with the ground); a fading clip follows the body to a stop
         const dir = this.backwards ? -1 : 1;
@@ -589,7 +743,12 @@ export class Avatar implements AvatarInstance {
         if (st != null && run) { run.timeScale = 0; run.phase = st; }
         pl.update(dt);
         this.head?.scale.setScalar(this.firstPerson || this.hideHead ? 0.0001 : 1);
-        this.motion?.apply();
+        if (motion) {
+          if (motion.left && this.wear) motion.left = this.wear.bearing.left + this.wear.bearing.run * (run?.weight ?? 0);
+          motion.apply();
+          if (this.firstPerson && cam && state.mode === 'walk') this.hang(motion, _cam.y - p.y, Math.hypot(_cam.x - p.x, _cam.z - p.z));
+        }
+        this.wear?.update(dt, this.firstPerson || this.hideHead, dist);
       }
     }
 
@@ -599,7 +758,15 @@ export class Avatar implements AvatarInstance {
     if (driving) this.far.visible = false;
     else if (!this.warm) this.far.visible = this.level === 1 || (!this.skinned && this.level === 0);
     const tagOn = !this.firstPerson && !this.hideHead && !this.hideBody && !this.hideTag && level < 2;
-    this.tag.place(0, state.mode === 'drive' ? 0.7 : 1.8, 0, dist, tagOn, _camQ);
+    this.tag.place(0, state.mode === 'drive' ? 0.7 : this.height, 0, dist, tagOn, _camQ);
+  }
+
+  /** First person, on foot: see hangFromEye(). */
+  private hang(motion: MotionLayer, eye: number, off: number) {
+    if (!this.neck || off > 0.4 || eye < 0.4 || eye > 2) return; // (another camera)
+    this.object.updateMatrixWorld(true);
+    _neck.setFromMatrixPosition(this.neck.matrixWorld).sub(this.object.position);
+    hangFromEye(this.model, _neck, eye, Math.min(1, motion.squat + motion.crouch / 0.1));
   }
 
   /**
@@ -668,8 +835,17 @@ export class Avatar implements AvatarInstance {
     }
   };
 
+  /** what the feet are doing, for the sound of the steps (src/audio/world.ts): the gait playing, or null */
+  get gait(): 'walk' | 'run' | 'turn' | null {
+    if (!this.player || this.level !== 0) return null;
+    if (this.clip === 'walk' || this.clip === 'run') return this.clip;
+    return this.clip === 'idle' && (this.player.get('turn')?.weight ?? 0) > 0.4 ? 'turn' : null;
+  }
+  /** and where in its cycle it is, 0..1 */
+  get gaitPhase(): number { const g = this.gait; return g ? this.player!.get(g)!.phase : 0; }
+
   /** Model-space height of the head top (m), for tags and cameras. */
-  get height() { return 1.8; }
+  get height() { return 1.8 * this.tall; }
 
   dispose() {
     if (this.disposed) return;
@@ -677,6 +853,7 @@ export class Avatar implements AvatarInstance {
     live.delete(this);
     removeEventListener('cmusim:warmup', this.onWarmup);
     this.material.dispose();
+    this.wear?.dispose();
     this.tag.dispose();
     this.object.removeFromParent();
     dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'avatar' } }));

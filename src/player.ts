@@ -248,6 +248,7 @@ export class Player implements PlayerStateSource {
 
   private syncCamera(dt: number) {
     if (!this.driveCamera || this.active?.ownsCamera) return;
+    this.state.crouching = !!this.motor?.crouching && this.state.mode === 'walk';
     const y = this.motor ? this.motor.cameraHeight(dt, this.state, !this.active && this.bob, this.last) : EYE;
     this.camera.position.set(this.feet.x, this.feet.y + y, this.feet.z);
   }

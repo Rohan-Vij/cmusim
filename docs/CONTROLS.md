@@ -19,7 +19,7 @@ lobby, the full map, the tag box) is open, and come back when it closes. Switchi
 | Right side, two fingers | pinch: third-person camera zoom |
 | Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building; close at the top right (always on screen) or the system back gesture |
 | Weather button (top left) | the weather and time panel |
-| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), WATCH (N: sit and watch), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), FULL SCREEN (where the browser allows it) |
+| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), WATCH (N: sit and watch), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), SOUND on / off (U; the volume is in the weather panel), FULL SCREEN (where the browser allows it) |
 
 The buttons in the bottom-right corner change with what you are doing; each shows the key it stands for.
 
@@ -55,7 +55,7 @@ There is no undo (nor on the desktop).
 | F | fly on / off | Space up, C down while flying; leaving flight slows you to a run and you steer freely until you land; no effect in a buggy or on a web |
 | Mouse | look | |
 | V | first / third person | remembered between visits |
-| I | wardrobe: your character's look | skin, hair style and colour, top, bottoms (a kilt in four tartans, Carnegie first), shoes, headwear (beanie, cap, a Sikh pagh in the Patiala Shahi style or a dumalla), glasses; a turning preview (drag it; BODY / FACE), RANDOM and RESET. Changes show at once, are remembered and other players see them. I, Esc or the X close it; the loading screen's `> look [ wardrobe ]` line opens it too |
+| I | wardrobe: your character's look | body (skin tone, height, build, shape, age), face, hair, top (with patterns), bottoms (a kilt in four tartans, Carnegie first), shoes, headwear (beanie, cap, a Sikh pagh in the Patiala Shahi style or a dumalla, hijab, a raised hood), glasses, bags, scarf, gloves, headphones, lanyard; a turning preview (drag it; BODY / FACE), RANDOM, UNDO (Ctrl+Z) and RESET. Changes show at once, are remembered and other players see them. I, Esc or the X close it; the loading screen's `> look [ wardrobe ]` line opens it too |
 | Wheel | third-person camera zoom | |
 
 ## Web swing
@@ -154,17 +154,20 @@ What the race shows you (solo time trials and multiplayer races alike):
 |---|---|
 | M | full campus map (Esc or M closes it) |
 | = / - | minimap zoom |
-| T | weather and time panel, with the graphics quality picker at the bottom |
+| T | weather and time panel, with the graphics quality picker and the sound volume at the bottom |
 | N | sit and watch: a slow camera tour of campus now (see below) |
+| U | sound off / on (see Sound below) |
 
 ## Graphics quality
 
 The weather and time panel (T) has a Graphics row: **Auto**, **Low**, **Med**, **High**, **Ultra** (Ultra is for powerful
 GPUs). On a touch screen it is Menu > GRAPHICS. The choice applies at once, without reloading. The new preset's shaders
-compile first: the button pulses and the panel says "applying …" for a moment (a few seconds on a slow machine, and the
-first time a preset is used), while the old preset keeps running. The choice is remembered between visits.
+compile first, while the old preset keeps running. When that takes longer than a moment (some 10 seconds on a slow
+machine, the first time a preset is used) the button pulses and the panel says "Preparing High…"; another choice in the
+meantime replaces it. The choice is remembered between visits.
 
-- **Auto** (the default) starts at low on phones, tablets and integrated GPUs and at high on other GPUs. The first time
+- **Auto** (the default) starts at low on phones, tablets and older integrated GPUs (Intel UHD / HD Graphics), at medium on faster
+  integrated ones (Radeon, Iris, Apple M) and at high on other GPUs. The first time
   you stand still after everything has loaded it times a few frames, and moves one step up if the next preset should run
   smoothly (or down if this one doesn't), with a note that offers UNDO. The new preset swaps in while you stand still. The
   result is remembered for the device until the game is updated. Auto never picks ultra. The button shows what Auto picked, e.g. "Auto (low)".
@@ -178,6 +181,17 @@ first time a preset is used), while the old preset keeps running. The choice is 
 - Developers: `?slowframes=50` adds 50 ms to every frame (a slow GPU, to watch the step-down);
   `?autostep=on|off` forces the step-down on (it is off under `?bench`, `?stress`, `?cinematic` and automated browsers)
   or off. `cmusim.graphics.debug()` in the console shows the measured fps and the grace left.
+
+## Sound
+
+Sound starts with the click (or tap) that enters. U turns it off and on; the weather and time panel (T) has the volume
+slider, a mute button and the sound credits. Both are remembered between visits; while muted no sound is loaded at all.
+It is silent on the pause screen and in a hidden tab.
+
+You hear your steps (concrete, asphalt, brick, grass, gravel, wood, snow, wet ground; walking, running, crouching, landing), other
+people's steps near you, cars, buses and the train going by, the murmur where people gather, birds and insects by season and
+hour, wind, leaves, rain and thunder, buggy wheels, the web, the spray can, the fountains and the boiler plant's steam. The rush of air
+while flying settles after half a minute.
 
 ## Sit and watch
 

@@ -106,6 +106,10 @@ def part(name, fn, kind="cloth", kinds=None, ratio=0.27, dens=DENS, ao="self", l
         # a little off the scalp, so no skin shows through where the triangles are long
         for v, n in [(v, v.normal.copy()) for v in me.vertices]:
             v.co += n * 0.003
+    if name in ("hat_cap", "hat_beanie"):   # the crown clears the hair under it
+        c = Vector((0, 0.014, 1.670))
+        for v in me.vertices:
+            v.co += (v.co - c).normalized() * 0.009 * smooth(1.68, 1.73, v.co.z)
     if name.startswith("bottom_"):   # the waistband keeps clear of the top's front when the belly folds
         for v in me.vertices:
             if v.co.y < 0:
@@ -374,7 +378,7 @@ def hood_up(slot="top"):
     C, D = T(slot), T(slot, 0.60)
     n = 15
     secs = [(-0.098, 0.090, 0.118, 1.672, 104), (-0.080, 0.104, 0.134, 1.672, 108), (-0.030, 0.112, 0.143, 1.668, 116), (0.030, 0.112, 0.141, 1.660, 124),
-            (0.085, 0.098, 0.120, 1.648, 138), (0.125, 0.066, 0.084, 1.630, 156), (0.142, 0.022, 0.030, 1.615, 170)]
+            (0.085, 0.098, 0.120, 1.648, 138), (0.125, 0.066, 0.084, 1.630, 156), (0.142, 0.022, 0.030, 1.615, 170), (0.146, 0.001, 0.001, 1.612, 179)]  # (closed at the back)
     outer, inner = [], []
     for y, rx, rz, zc, span in secs:
         ro, ri = [], []
@@ -390,7 +394,7 @@ def hood_up(slot="top"):
     B.grid(inner[:5][::-1], False)
     B.grid([inner[0], outer[0]], False)
     B.loft([((0, 0.020, 1.590), (0.094, 0, 0), (0, 0.098, 0), C, W(head=0.6, neck=0.4)), ((0, 0.016, 1.530), (0.080, 0, 0), (0, 0.084, 0), C, W(neck=0.8, chest=0.2)),
-            ((0, 0.013, 1.450), (0.104, 0, 0), (0, 0.090, 0), C, W(chest=0.8, neck=0.2))], 16, cap0=False, cap1=False)
+            ((0, 0.013, 1.450), (0.104, 0, 0), (0, 0.090, 0), C, W(chest=0.8, neck=0.2))], 16, cap0=True, cap1=True)  # (closed: finish() turns an open tube inside out)
 
 
 def hijab():
@@ -415,7 +419,7 @@ def hijab():
         w = W(head=0.8, neck=0.2) if z > 1.58 else W(neck=0.7, head=0.3) if z > 1.53 else W(neck=0.5, chest=0.5) if z > 1.48 else W(chest=1)
         r = (lambda a, i=i: 1 + 0.018 * math.sin(a * 6 + i * 1.3))
         rings.append(((0, yc, z), (rx, 0, 0), (0, ry, 0), D if i == 6 else C, w, r))
-    B.loft(rings, 20, cap0=False, cap1=False)
+    B.loft(rings, 20, cap0=True, cap1=True)  # (closed: finish() turns an open tube inside out)
 
 
 # ------------------------------------------------------------------------------------------------ coats

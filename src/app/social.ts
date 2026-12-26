@@ -9,6 +9,9 @@ import type { Terrain } from '../terrain';
 import type { NameEntry } from '../ui/nameEntry';
 import { DEFAULT_SERVER, DEV_TOOLS } from './buildMode';
 
+/** the animation id a crouching player sends */
+const CROUCH = 'crouch';
+
 /**
  * The people layer of the shell, kept out of the main chunk: the local character with its third-person camera
  * (src/avatar, V toggles first person), the name from the loader prompt (src/ui/nameEntry.ts) and, with
@@ -71,7 +74,12 @@ export async function startSocial(o: {
   const remoteAvatar = (opts: { name?: string; costume?: string }): AvatarInstance => {
     const av = createAvatar(opts);
     const update = av.update.bind(av);
-    av.update = (state, anim, dt) => { update(state, decode(anim), dt); for (const h of remoteHooks) h(av, anim); };
+    av.update = (state, anim, dt) => {
+      // crouching has no clip: the skeleton bends under whatever the state asks for (an older client shows idle)
+      state.crouching = anim === CROUCH;
+      update(state, state.crouching ? '' : decode(anim), dt);
+      for (const h of remoteHooks) h(av, anim);
+    };
     return av;
   };
   let net: Multiplayer | null = null;
@@ -87,7 +95,7 @@ export async function startSocial(o: {
       serverUrl = url;
       net = m.startMultiplayer({
         url, scene, camera, source: player, name: name || undefined, costume, createAvatar: remoteAvatar,
-        anim: (s) => sendAnim?.(s) || me.avatar.anim,
+        anim: (s) => sendAnim?.(s) || (s.crouching ? CROUCH : me.avatar.anim),
       });
       o.log('net', `multiplayer | ${url}`);
     }

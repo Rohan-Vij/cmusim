@@ -1,9 +1,10 @@
 /**
  * Weather panel (toggle with T or the corner button): live ⟷ manual, weather modes,
  * time of day + time speed, current conditions and last sync, and the Graphics quality picker
- * (Auto / Low / Medium / High / Ultra: src/render/qualityControl.ts). Never keeps keyboard focus,
+ * (Auto / Low / Medium / High / Ultra: src/render/qualityControl.ts) and the Sound row (src/audio/settings.ts). Never keeps keyboard focus,
  * so walking controls keep working; opening it with T releases the mouse.
  */
+import { sound } from '../audio/settings';
 import { env, fahrenheit } from '../env';
 import { choiceLabel, CHOICES, qualityTitle, type QualityChoice } from '../render/qualityAuto';
 import { graphics } from '../render/qualityControl';
@@ -76,6 +77,12 @@ export class WeatherPanel {
         <div class="wx-row"><span class="wx-label">Graphics</span><small class="wx-q-note" data-k="qnote"></small></div>
         <div class="wx-seg wx-q">${CHOICES.map((c) => `<button type="button" data-q="${c}"${c === 'ultra' ? ' title="Ultra: for powerful GPUs"' : ''}>${c === 'auto' ? 'Auto' : c === 'medium' ? 'Med' : qualityTitle(c)}</button>`).join('')}</div>
       </div>
+      <div class="wx-row wx-sound">
+        <span class="wx-label">Sound</span>
+        <input type="range" min="0" max="100" step="1" data-k="volume" aria-label="Sound volume" />
+        <button type="button" class="wx-now-btn" data-mute title="Mute (U)"></button>
+      </div>
+      <details class="wx-credits"><summary>Sound credits</summary><div data-k="credits"></div></details>
       <footer><span data-k="sun"></span><span><kbd>T</kbd> close</span></footer>`;
     document.body.append(this.button, this.panel);
     this.q = <T extends HTMLElement>(sel: string) => this.panel.querySelector(sel) as T;
@@ -88,6 +95,7 @@ export class WeatherPanel {
       else if (b.dataset.mode) this.atm.setMode(b.dataset.mode);
       else if (b.dataset.speed != null) this.atm.setTimeScale(Number(b.dataset.speed));
       else if (b.hasAttribute('data-now')) this.atm.setRealTime();
+      else if (b.hasAttribute('data-mute')) sound.toggle();
       else if (b.dataset.q) graphics.choose(b.dataset.q as QualityChoice);
       this.refresh();
     }));
@@ -95,6 +103,12 @@ export class WeatherPanel {
     const slider = this.q<HTMLInputElement>('[data-k=slider]');
     slider.addEventListener('input', () => { this.sliding = true; this.atm.setMinuteOfDay(Number(slider.value)); });
     slider.addEventListener('change', () => { this.sliding = false; slider.blur(); });
+    const volume = this.q<HTMLInputElement>('[data-k=volume]');
+    volume.addEventListener('input', () => sound.setVolume(Number(volume.value) / 100));
+    volume.addEventListener('change', () => volume.blur());
+    sound.subscribe(() => this.refreshSound());
+    const credits = this.panel.querySelector<HTMLDetailsElement>('.wx-credits')!;
+    credits.addEventListener('toggle', () => { if (credits.open) void import('../audio/credits').then((m) => m.fillCredits(this.q('[data-k=credits]'))); });
     // keep the panel's clicks away from the "click to walk" overlay behind it
     for (const el of [this.panel, this.button]) el.addEventListener('pointerdown', (e) => e.stopPropagation());
     addEventListener('keydown', (e) => {
@@ -169,6 +183,16 @@ export class WeatherPanel {
     const moon = ['New', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent'][Math.round(env.moonPhase * 8) % 8];
     this.q('[data-k=sun]').textContent = `Sun ${el >= 0 ? '+' : ''}${el.toFixed(0)}° | ${moon} moon`;
     this.refreshGraphics();
+    this.refreshSound();
+  }
+
+  /** the Sound row: the slider where the volume is (at zero while muted) */
+  private refreshSound() {
+    if (!this.open || !this.q) return;
+    this.q<HTMLInputElement>('[data-k=volume]').value = String(sound.muted ? 0 : Math.round(sound.volume * 100));
+    const b = this.q('[data-mute]');
+    b.textContent = sound.off ? 'Muted' : 'Mute';
+    b.classList.toggle('on', sound.off);
   }
 
   /** the Graphics row: the choice lit, what Auto resolved to, the preset compiling */
@@ -177,11 +201,11 @@ export class WeatherPanel {
     const g = graphics.state;
     this.panel.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => {
       b.classList.toggle('on', b.dataset.q === g.choice);
-      b.classList.toggle('busy', g.applying !== null && b.dataset.q === g.choice);
+      b.classList.toggle('busy', g.preparing !== null && b.dataset.q === g.choice);
       if (b.dataset.q === 'auto') b.textContent = g.choice === 'auto' ? choiceLabel('auto', g.auto) : 'Auto';
     });
     let note: string;
-    if (g.applying) note = `applying ${g.applying}…`;
+    if (g.preparing) note = `Preparing ${g.preparing[0].toUpperCase()}${g.preparing.slice(1)}…`;
     else if (g.choice === 'ultra') note = 'for powerful GPUs';
     else if (g.choice === 'auto') note = g.autoStep ? 'detected, steps down if slow' : 'detected';
     else note = g.url ? 'set by ?quality= in the URL' : 'your choice';

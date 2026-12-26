@@ -66,7 +66,7 @@ Client → server
 | `t` | Fields | |
 |---|---|---|
 | `hello` | `v` (protocol version, 1), `name?`, `costume?`, `tok?` (session token from an earlier `welcome`) | must be the first message, within 5 s |
-| `s` | `d` (StateTuple), `a` (anim id), `tp?` (1 = teleport) | local player, ≤ 15 Hz, only when the quantized state changed |
+| `s` | `d` (StateTuple), `a` (anim id), `tp?` (1 = teleport) | local player, ≤ 15 Hz, only when the quantized state changed. `a` is `crouch` while crouching (src/app/social.ts): not a clip, the receiver bends the skeleton; an older client shows idle |
 | `name` | `name` | rename (≤ 1 per 2 s) |
 | `costume` | `costume` | short token |
 | `ping` | `c` (client clock) | every 2 s; clock sync and RTT |
@@ -123,7 +123,7 @@ Close codes: 4002 protocol version, 4003 world full, 4004 no hello, 4005 malform
 | Teleports | 1 per 2 s, burst 3 | over that: `err speed`, state ignored (the client resumes once a teleport token is back) |
 | Names | NFKC; control, format and private-use characters, `<>"'\`` and backslash removed; whitespace collapsed; ≤ 20 code points; empty → "Guest N" | |
 | Name filter | `data/name_filter.json` through `src/net/nameFilter.ts` (leetspeak, accents, look-alikes, separators, repeats) | at hello "Guest N"; a rename is ignored + `err name` |
-| Anim / costume ids | `[a-z0-9_-]`, ≤ 16 / 24 chars | replaced by `idle` / dropped |
+| Anim / costume ids | `[a-z0-9_-]`, ≤ 16 / 128 chars (`limits.costume` in `welcome`; without it 24: the client then sends the costume's classic part, docs/WARDROBE.md) | replaced by `idle` / dropped |
 | Shared-state ops | per key spec (default 10/s per client, burst 2×), and 30/s (burst 60) per client across all keys, plus the key's validator | `sr rate` / `sr invalid` |
 | Shared-state keys | a client writes at most 32 distinct keys and holds at most 32 subscriptions; a `prefix:*` family holds at most `maxKeys` names (default 64, `counter:*` 16) | `sr limit` |
 | Liveness | WebSocket ping every 10 s | no pong by the next ping → terminated |

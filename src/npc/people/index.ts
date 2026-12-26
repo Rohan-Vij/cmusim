@@ -7,6 +7,7 @@ import type { PeopleEnv } from './demand';
 import { Floors } from './floor';
 import { WalkGraph } from './graph';
 import { ObstacleMask, type ObstacleSource, type ParkedCars } from './mask';
+import { sliced, turn } from '../slice';
 import { PeopleSim } from './sim';
 
 /**
@@ -17,12 +18,16 @@ import { PeopleSim } from './sim';
 /** what this module needs from src/npc/people/render.ts */
 interface Renderer {
   group: THREE.Object3D;
+  ready?: Promise<unknown>;
+  first?: readonly THREE.Object3D[];
+  whole?: boolean;
   update(dt: number): void;
   contacts?: NpcPart['contacts'];
+  walkers?: NpcPart['walkers'];
   stats(): Record<string, number>;
   dispose(): void;
 }
-type RendererModule = { /** what it has clips for; absent: everything */ SUPPORTED_ACTIVITIES?: readonly Activity[]; PeopleRenderer?: { create(o: { state: PeopleState; camera: THREE.PerspectiveCamera }): Promise<Renderer> } };
+type RendererModule = { /** what it has clips for; absent: everything */ SUPPORTED_ACTIVITIES?: readonly Activity[]; PeopleRenderer?: { create(o: { state: PeopleState; camera: THREE.PerspectiveCamera; renderer?: THREE.WebGLRenderer }): Promise<Renderer> } };
 const renderers = import.meta.glob<RendererModule>('./render.ts');
 
 /** most people at once: density 1 fills it on a busy noon */
@@ -31,13 +36,8 @@ const CAPACITY = 400;
 /** what visitors photograph: Walking to the Sky, the Fence, Dippy, the Mary Schenley fountain */
 const LANDMARKS = [{ x: 221.7, y: -95.3 }, { x: 174.5, y: -306.8 }, { x: -502, y: -159.1 }, { x: -542, y: -335 }];
 
-const idle = () => new Promise<void>((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 60 }); else setTimeout(r, 4); });
-
-/** runs a generator to its end, about 3 ms between frames at a time */
-async function sliced(work: Generator<void>) {
-  let until = performance.now() + 3;
-  while (!work.next().done) if (performance.now() > until) { await idle(); until = performance.now() + 3; }
-}
+/** site objects that light the ground */
+const LAMPS = new Set(['lamp', 'lamp_double', 'lamp_globe', 'light_post_tall', 'bollard_light', 'utility_pole']);
 
 type Source = ObstacleSource & { buildings?: readonly { id: string; type?: string; name?: string; model?: string }[] };
 
@@ -74,13 +74,13 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   const src = ctx.obstacles as Source | undefined;
   let mask: ObstacleMask | null = null;
   if (src) {
-    // some 150 ms of rasterising, spread over idle time
+    // some 150 ms of rasterising, in slices
     mask = new ObstacleMask();
     const parked = await parkedCars<ParkedCars>().catch(() => undefined);
     await sliced(mask.build({ ...src, parked }, ctx.nav));
     mask.disc(LANDMARKS[0].x, LANDMARKS[0].y, 0.6); // the pole of Walking to the Sky has no footprint
     mask.segment(166.5, -304.6, 182.4, -308.9, 0.25); // the Fence (data/fence/placement.json)
-    await idle();
+    await turn();
   }
 
   const cam = ctx.camera, near: Body[] = [];
@@ -93,9 +93,9 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     return near;
   };
   const m = mask, graph = new WalkGraph(ctx.nav, m ? (x, y) => m.blocked(x, y) : null);
-  await idle();
+  await turn();
   await sliced(graph.prepare());
-  await idle();
+  await turn();
   const art = await renderers['./render.ts']?.();
   const floors = new Floors(ctx, src?.buildings ?? []);
   const sim = new PeopleSim({
@@ -103,12 +103,14 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     activities: art?.SUPPORTED_ACTIVITIES,
     graph,
     nav: ctx.nav, signals: ctx.signals, ground: (x, y, n) => ctx.ground(x, y, n), time: () => ctx.time(), players,
-    carsNear: (x, y, r, out) => ctx.carsNear(x, y, r, out), mask, capacity: CAPACITY, landmarks: LANDMARKS, seed: 1 + (Math.floor(ctx.time() / 3600) % 9973),
+    carsNear: (x, y, r, out) => ctx.carsNear(x, y, r, out), mask, capacity: CAPACITY, lamps: src?.objects?.filter((o) => LAMPS.has(o.type)),
+    landmarks: LANDMARKS, seed: 1 + (Math.floor(ctx.time() / 3600) % 9973),
   });
   sim.setDoorWeights(doorWeights(ctx.nav, src?.buildings));
   readEnv(sim.env, true);
 
-  const renderer = (await art?.PeopleRenderer?.create({ state: sim.state, camera: cam })) ?? null;
+  const renderer = (await art?.PeopleRenderer?.create({ state: sim.state, camera: cam, renderer: ctx.renderer })) ?? null;
+  if (renderer) renderer.whole = false; // (src/npc/index.ts shows the plain ones first)
   const group = renderer?.group ?? new THREE.Group();
   group.name ||= 'npc-people';
   group.userData.dynamic = true;
@@ -116,6 +118,9 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   let clockT = 0, ms = 0, peopled = false;
   return {
     group,
+    ready: renderer?.ready,
+    first: renderer?.first,
+    whole() { if (renderer) renderer.whole = true; },
     update(dt) {
       if ((clockT -= dt) <= 0) { clockT = 1; readEnv(sim.env, true); } else readEnv(sim.env, false);
       sim.density = ctx.density?.() ?? 1;
@@ -127,7 +132,9 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     },
     near: (x, y, r, out) => sim.near(x, y, r, out),
     contacts: (add) => renderer?.contacts?.(add),
+    walkers: (x, z, r, add) => renderer?.walkers?.(x, z, r, add),
     stats: () => ({ ...renderer?.stats(), ...sim.stats(), floorRays: floors.rays, simMs: +ms.toFixed(3) }),
     dispose() { renderer?.dispose(); group.removeFromParent(); },
+    ...({ sim, renderer } as object),
   };
 };
