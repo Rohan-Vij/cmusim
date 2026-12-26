@@ -615,6 +615,7 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   writes PlayerState; `ownsCamera`; `pushView` 0..1 pulls the chase camera back, up and to the left over a race
   pusher) and `exitPoint()`. `src/vehicles/contracts.ts`: re-exports of the D1 PlayerState /
   MovementMode / RemotePlayer interfaces and the `ModeHost` shape.
+- `src/vehicles/physics.ts` also sweeps the buggy against the moving boxes (NPC vehicles, the train: `MovingBoxes.sweep`), except on a race's ride.
 - `src/vehicles/physics.ts`: `BuggyBody`, gravity-only three-wheeler dynamics (Crr, aero drag, brake, low-speed push, steering lock
   fading with speed, grip and tipping limits, wheel-plane terrain following, belly scrape, airborne crests; `held` locks it on a
   race grid, `pushForce` is an external push for one step). Collisions are swept: probe rays into the

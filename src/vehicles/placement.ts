@@ -6,8 +6,11 @@
  * Pure except for the duck-typed ground map (src/groundcover.ts GroundMap) and street data passed in.
  */
 import * as THREE from 'three';
+import type { BoxHit } from '../physics/boxes';
 import type { BuggyWorld } from './physics';
 import type { BuggySpec } from './specs';
+
+const _bh: BoxHit = { t: 0, nx: 0, nz: 0, depth: 0, id: 0 };
 
 /** GroundMap shape (src/groundcover.ts): RGBA texels, R = slot index into slots[].cls */
 export interface GroundClassMap {
@@ -105,6 +108,10 @@ export function checkPose(spec: BuggySpec, x: number, z: number, yaw: number, wo
       _d.set(0, 1, 0);
       if (world.raycast(_o, _d, 2.4)) return 'something overhead';
     }
+  }
+  // a vehicle standing or passing there
+  if (world.boxes?.n) {
+    for (const f of spec.circles) if (world.boxes.sweep(x - s * f, z - c * f, 0, 0, 0, y, y + 1, spec.radius + 0.3, _bh)) return 'a car is in the way';
   }
   // other buggies
   if (world.bodies) {

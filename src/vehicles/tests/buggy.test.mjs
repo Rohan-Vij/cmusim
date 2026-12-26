@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { MovingBoxes } from '../../physics/boxes.ts';
 import { CurbIndex } from '../curbs.ts';
 import { DriveMode } from '../drive.ts';
 import { BuggyBody, PUSH_MAX, RACE_PUSH_ACC, RACE_PUSH_MAX } from '../physics.ts';
@@ -490,4 +491,79 @@ test('race ride: W shoves as hard as reverse, and gives out at 15 mph', () => {
   // not on a free-play or non-race ride flag
   const off = race(); off.racePush = false; run(off, w, 1, W);
   assert.ok(Math.abs(off.v) < 0.01, 'racePush off: W does nothing on a race ride');
+});
+
+/** a car 4.6 x 1.8 m whose middle is at (x, z), heading along the unit (ax, az) at speed v: its boxes frame by frame */
+function traffic(x, z, ax, az, v = 0) {
+  const boxes = new MovingBoxes();
+  const car = { boxes, x, z, t: 0, tick(dt) {
+    car.t += dt; car.x += ax * v * dt; car.z += az * v * dt;
+    boxes.clear(car.t);
+    boxes.add(1000, car.x, car.z, ax, az, 2.3, 0.9, 0.1, 0.95);
+    boxes.add(1001, car.x, car.z, ax, az, 1, 0.72, 0.87, 1.45);
+  } };
+  car.tick(0); car.tick(1e-3);
+  return car;
+}
+/** how deep the buggy's circles are in the car (m) */
+function depthIn(b, car) {
+  const s = Math.sin(b.yaw), c = Math.cos(b.yaw), out = { t: 0, nx: 0, nz: 0, depth: 0, id: 0 };
+  let d = 0;
+  for (const f of b.spec.circles) if (car.boxes.sweep(b.pos.x - s * f, b.pos.z - c * f, 0, 0, 0, 0.05, 0.55, b.spec.radius, out)) d = Math.max(d, out.depth);
+  return d;
+}
+
+test('a standing car stops every buggy at any speed: no tunnelling, no launch, and the car stays put', () => {
+  for (const spec of BUGGY_SPECS) for (const [v, dt] of [[6, DT], [15, DT], [24, 1 / 30], [30, 1 / 20], [40, 0.1]]) for (const [ax, az, yaw] of [[1, 0, 0], [0, 1, 0], [0.8, 0.6, 0], [1, 0, 0.5]]) {
+    const car = traffic(yaw ? -10 : 0, -20, ax, az), w = world(flat, [], { boxes: car.boxes }), b = new BuggyBody(spec);
+    b.place(0, 0, yaw, w);
+    b.brakeHold = false; b.occupied = true; b.v = v;
+    let deepest = 0, impact = 0, high = 0, fast = 0;
+    run(b, w, 4, FREE, dt, () => { deepest = Math.max(deepest, depthIn(b, car)); impact = Math.max(impact, b.events.impact); high = Math.max(high, b.pos.y); fast = Math.max(fast, Math.hypot(b.v, b.vLat)); car.tick(dt); });
+    const at = `${spec.id} v ${v} dt ${dt.toFixed(3)} axis ${ax},${az} yaw ${yaw}`;
+    assert.ok(deepest < 0.05, `${at}: ${deepest.toFixed(3)} m into the car`);
+    assert.ok(impact > 1, `${at}: an impact was reported`);
+    assert.ok(high < 0.05 && fast <= v + 0.01, `${at}: thrown (y ${high.toFixed(2)}, ${fast.toFixed(1)} m/s)`);
+    assert.ok(car.x === (yaw ? -10 : 0) && car.z === -20);
+    if (!yaw && ax !== 0.8) assert.ok(b.pos.z > -20 && Math.abs(b.v) < 7, `${at}: still going (z ${b.pos.z.toFixed(1)}, v ${b.v.toFixed(1)})`);
+  }
+});
+
+test('a car that drives into a buggy shoves it along gently; against a wall it does not go through the wall', () => {
+  const car = traffic(-12, 0, 1, 0, 10), w = world(flat, [], { boxes: car.boxes }), b = new BuggyBody(buggySpec('viper'));
+  b.place(0, 0, 0, w);
+  b.occupied = true; b.brakeHold = false;
+  let fast = 0, high = 0;
+  run(b, w, 1.5, FREE, DT, () => { car.tick(DT); fast = Math.max(fast, Math.hypot(b.v, b.vLat)); high = Math.max(high, b.pos.y); });
+  assert.ok(b.pos.x > car.x + 2.2, `left behind or run through: buggy ${b.pos.x.toFixed(2)}, car ${car.x.toFixed(2)}`);
+  assert.ok(fast < 3.5 && high < 0.05, `launched: ${fast.toFixed(1)} m/s, y ${high.toFixed(2)}`);
+
+  const car2 = traffic(-12, 0, 1, 0, 10), wall = box(1, 10, 60, 1.5, 5, 0), w2 = world(flat, [wall], { boxes: car2.boxes }), b2 = new BuggyBody(buggySpec('viper'));
+  b2.place(0, 0, 0, w2);
+  b2.occupied = true; b2.brakeHold = false;
+  run(b2, w2, 1.5, FREE, DT, () => car2.tick(DT));
+  assert.ok(b2.pos.x < 1 && Number.isFinite(b2.pos.x) && b2.pos.y < 0.05, `x ${b2.pos.x}, y ${b2.pos.y}`);
+});
+
+test('behind a slower car the buggy takes its speed; a car on the bridge above is not in the way', () => {
+  const car = traffic(0, -8, 0, -1, 5), w = world(flat, [], { boxes: car.boxes }), b = new BuggyBody(buggySpec('viper'));
+  b.place(0, 0, 0, w);
+  b.brakeHold = false; b.occupied = true; b.v = 12;
+  run(b, w, 3, FREE, DT, () => { assert.ok(depthIn(b, car) < 0.1); car.tick(DT); });
+  assert.ok(b.v > 3 && b.v <= 5.2, `v ${b.v.toFixed(2)}`);
+  const up = new MovingBoxes();
+  up.add(1, 0, -8, 1, 0, 2.3, 0.9, 5.1, 6.5);
+  const b2 = new BuggyBody(buggySpec('viper')), w2 = world(flat, [], { boxes: up });
+  b2.place(0, 0, 0, w2);
+  b2.brakeHold = false; b2.occupied = true; b2.v = 12;
+  run(b2, w2, 2, FREE);
+  assert.ok(b2.pos.z < -15);
+});
+
+test('placement: not into a car', () => {
+  const car = traffic(0, 0, 1, 0), free = findSpawn(buggySpec('viper'), 0, 8, 0, world(flat, [], { boxes: car.boxes }));
+  assert.ok(!free.ok || Math.hypot(free.x, free.z) > 1.5);
+  const all = new MovingBoxes();
+  all.add(1, 0, 0, 1, 0, 30, 30, 0.1, 1);
+  assert.equal(findSpawn(buggySpec('viper'), 0, 0, 0, world(flat, [], { boxes: all })).reason, 'a car is in the way');
 });

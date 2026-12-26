@@ -21,7 +21,7 @@ import type { AddBox, Body, MakePart, NpcContext, NpcPart } from './types';
 type Data = Awaited<ReturnType<typeof loadAll>>;
 interface App {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; terrain: Terrain; player: Player; pipeline: RenderPipeline;
-  buggies?: { buggies: readonly { visual: { root: THREE.Object3D } }[] };
+  buggies?: { buggies: readonly { visual: { root: THREE.Object3D } }[]; driving?: { visual: { root: THREE.Object3D } } | null };
   players?: { list(): readonly { state: { position: THREE.Vector3; velocity?: THREE.Vector3; mode: string } }[] } | null;
 }
 type Parts = Record<string, () => Promise<Record<string, MakePart | undefined>>>;
@@ -82,10 +82,13 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
   };
   const collect = () => {
     bodies.length = 0;
+    // who plays in this window first: the vehicles' boxes are those around them (src/npc/cars/index.ts)
+    const mine = app.buggies?.driving;
+    if (mine) body(mine.visual.root.position, 1.2, mine);
     if (player.modeId !== 'drive') body(player.feet, 0.35, null, player.state.velocity.x, -player.state.velocity.z);
     const others = app.players?.list();
     if (others) for (const o of others) if (o.state.mode !== 'drive') body(o.state.position, 0.35, o);
-    for (const b of app.buggies?.buggies ?? []) body(b.visual.root.position, 1.2, b);
+    for (const b of app.buggies?.buggies ?? []) if (b !== mine) body(b.visual.root.position, 1.2, b);
   };
 
   const factor = npcParam(params.get('npc')) ?? 0;
