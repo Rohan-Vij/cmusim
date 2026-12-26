@@ -22,6 +22,7 @@ import { applyBenchDefaults, LoadTimer, Perf } from './perf';
 import { buildCollider, Player } from './player';
 import { doorLights, lampSolids } from './render/doorLights';
 import { lightHeroBuilding } from './render/archLighting';
+import { FramePacer } from './render/framePacer';
 import { RenderPipeline } from './render/pipeline';
 import { graphics } from './render/qualityControl';
 import { Terrain } from './terrain';
@@ -510,8 +511,10 @@ async function main() {
   const heroes = heroManager();
   const clock = new THREE.Clock();
   let firstFrame = true;
+  const pacer = new FramePacer(renderer.getContext() as WebGL2RenderingContext);
   renderer.setAnimationLoop(() => {
     const f0 = performance.now();
+    if (!pacer.ready(f0)) return; // the GPU is still busy with the last few: nothing advances, the next dt covers it
     perf.frameStart();
     const dt = clock.getDelta();
     const driven = perf.drive(dt);
@@ -536,6 +539,7 @@ async function main() {
     perf.gpuBegin();
     pipeline.render();
     perf.gpuEnd();
+    pacer.submitted(f0);
     for (let i = readyWaiters.length - 1; i >= 0; i--) {
       if (--readyWaiters[i].n <= 0) { readyWaiters[i].res(); readyWaiters.splice(i, 1); }
     }
