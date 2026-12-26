@@ -82,7 +82,7 @@ export class WalkGraph {
       const z = e.z && e.z.length === path.length ? e.z : null;
       let s = 0;
       path.forEach((p, j) => {
-        if (j) s += Math.hypot(p[0] - path[j - 1][0], p[1] - path[j - 1][1]);
+        if (j) s += hypot(p[0] - path[j - 1][0], p[1] - path[j - 1][1]);
         if (z) this.pz[k] = z[j];
         this.px[k] = p[0]; this.py[k] = p[1]; this.ps[k++] = s;
       });
@@ -126,7 +126,7 @@ export class WalkGraph {
     while (i < b - 1 && this.ps[i + 1] < q) i++;
     const dx = this.px[i + 1] - this.px[i], dy = this.py[i + 1] - this.py[i], l = this.ps[i + 1] - this.ps[i] || 1, u = (q - this.ps[i]) / l;
     this.x = this.px[i] + dx * u; this.y = this.py[i] + dy * u;
-    const sg = rev ? -1 : 1, d = Math.hypot(dx, dy) || 1;
+    const sg = rev ? -1 : 1, d = hypot(dx, dy) || 1;
     this.tx = (sg * dx) / d; this.ty = (sg * dy) / d;
   }
 
@@ -157,7 +157,7 @@ export class WalkGraph {
     let c = 0;
     for (const l of [...this.nav.lanes, ...this.nav.turns]) {
       for (let k = 1; k < l.path.length; k++) {
-        const [ax, ay] = l.path[k - 1], [bx, by] = l.path[k], n = Math.ceil(Math.hypot(bx - ax, by - ay) / 4);
+        const [ax, ay] = l.path[k - 1], [bx, by] = l.path[k], n = Math.ceil(hypot(bx - ax, by - ay) / 4);
         for (let q = 0; q <= n; q++) { const x = ax + ((bx - ax) * q) / n, y = ay + ((by - ay) * q) / n; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) road.add(cell(x + i * 4, y + j * 4)); }
       }
       if (++c % 40 === 0) yield;
@@ -233,7 +233,7 @@ export class WalkGraph {
     while (this.heapN) {
       const k0 = this.key[0], n = this.pop();
       if (n === b) { found = true; break; }
-      if (k0 > g[n] + Math.hypot(nx[n] - gx, ny[n] - gy) * GUESS + 0.01) continue; // stale
+      if (k0 > g[n] + hypot(nx[n] - gx, ny[n] - gy) * GUESS + 0.01) continue; // stale
       for (let q = this.a0[n]; q < this.a0[n + 1]; q++) {
         const code = this.adj[q], e = code >> 1, m = this.end(code);
         let c = this.len[e] * COST[this.kind[e]] * (0.86 + 0.28 * hash01(e * 7919 + taste));
@@ -244,7 +244,7 @@ export class WalkGraph {
         const v = g[n] + c;
         if (seen[m] === st && v >= g[m]) continue;
         seen[m] = st; g[m] = v; from[m] = code;
-        this.push(m, v + Math.hypot(nx[m] - gx, ny[m] - gy) * GUESS);
+        this.push(m, v + hypot(nx[m] - gx, ny[m] - gy) * GUESS);
       }
     }
     if (!found) return 0;
@@ -292,6 +292,9 @@ export class WalkGraph {
     return best;
   }
 }
+
+/** Math.hypot of two, several times faster (V8 does not inline that one) */
+export const hypot = (x: number, y: number) => Math.sqrt(x * x + y * y);
 
 /** a stable 0..1 number from an integer */
 export function hash01(n: number): number {

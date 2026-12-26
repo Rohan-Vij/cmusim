@@ -1,6 +1,6 @@
 import { ACTIVITIES, type Activity, type Body, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
 import { airTemp, classWave, defaultEnv, dogs, joggers, lateness, outdoors, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
-import { hash01, KIND, SPOT, WalkGraph } from './graph';
+import { hash01, hypot, KIND, SPOT, WalkGraph } from './graph';
 import type { Floors } from './floor';
 import type { ObstacleMask } from './mask';
 
@@ -124,6 +124,8 @@ export class PeopleSim {
   private doT: Float32Array; private evT: Float32Array; private wait: Float32Array; readonly stuck: Float32Array; private ghost: Float32Array;
   /** seconds somebody has stood in the way */
   private touch: Float32Array;
+  /** until then nobody can come near (`limit`) */
+  private freeT: Float32Array;
   /** height of the model floor underfoot over the ground */
   private lift: Float32Array;
   private gateT: Float32Array;
@@ -191,7 +193,7 @@ export class PeopleSim {
     this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
     this.ax = f(); this.ay = f(); this.phase = f();
-    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.touch = f(); this.lift = f(); this.gateT = f();
+    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.touch = f(); this.freeT = f(); this.lift = f(); this.gateT = f();
     this.lead = i(); this.slot = b(); this.gsize = b(); this.friend = i();
     this.ccx = this.col(new Int16Array(C), 1); this.ccy = this.col(new Int16Array(C), 1);
     this.next = new Int16Array(C);
@@ -227,9 +229,9 @@ export class PeopleSim {
         // the two ends of a tennis court face each other: nobody here has a racket, leave them empty
         const m = nets.get(p.ref);
         if (m === undefined) nets.set(p.ref, k);
-        else if (Math.abs(Math.cos(p.heading - sp[m].heading) + 1) < 0.02 && Math.abs(Math.hypot(p.at[0] - sp[m].at[0], p.at[1] - sp[m].at[1]) - 22.4) < 2) { this.spPath[m] = this.spPath[k] = 3; return; }
+        else if (Math.abs(Math.cos(p.heading - sp[m].heading) + 1) < 0.02 && Math.abs(hypot(p.at[0] - sp[m].at[0], p.at[1] - sp[m].at[1]) - 22.4) < 2) { this.spPath[m] = this.spPath[k] = 3; return; }
       }
-      if (p.kind === 'stand') lms.forEach((l, q) => { if (Math.hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
+      if (p.kind === 'stand') lms.forEach((l, q) => { if (hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
       kinds[this.spLm[k] >= 0 ? 8 : SPOT[p.kind]].push(k);
     });
     const seats = new Map<string, number>();
@@ -281,7 +283,7 @@ export class PeopleSim {
     for (const l of lms) {
       const used: number[] = [];
       for (let k = 0; k < g.nNodes && used.length < 4; k++) {
-        const dx = g.nx[k] - l.x, dy = g.ny[k] - l.y, d = Math.hypot(dx, dy), a = Math.atan2(dx, dy);
+        const dx = g.nx[k] - l.x, dy = g.ny[k] - l.y, d = hypot(dx, dy), a = Math.atan2(dx, dy);
         if (g.comp[k] !== g.main || d < 9 || d > 38 || used.some((q) => Math.cos(q - a) > 0.55)) continue;
         const r = Math.min(d - 1.2, 15);
         used.push(a);
@@ -404,7 +406,7 @@ export class PeopleSim {
 
   /** moves toward a point: heading, then speed (slower while turning hard) */
   private steer(i: number, tx: number, ty: number, v: number, dt: number) {
-    const dx = tx - this.px[i], dy = ty - this.py[i], d = Math.hypot(dx, dy);
+    const dx = tx - this.px[i], dy = ty - this.py[i], d = hypot(dx, dy);
     let err = 0;
     if (d <= 0.08) this.turn[i] = 0;
     else {
@@ -577,7 +579,7 @@ export class PeopleSim {
       if (this.lead[j] !== u || j === i) continue;
       const d = this.dest[j] === this.dest[i] ? this.rem[j] - this.rem[i] - 1 : 0;
       if (this.mode[j] === MODE.route && d > lag) lag = d;
-      if (this.mode[j] !== MODE.route) { const q = Math.hypot(this.px[j] - this.px[i], this.py[j] - this.py[i]); if (q > lag) lag = q; }
+      if (this.mode[j] !== MODE.route) { const q = hypot(this.px[j] - this.px[i], this.py[j] - this.py[i]); if (q > lag) lag = q; }
     }
     return lag;
   }
@@ -622,26 +624,30 @@ export class PeopleSim {
    * `avoid` is there so that it rarely has to act. False: somebody was in the way.
    */
   private limit(i: number, dx: number, dy: number): boolean {
+    if (this.now < this.freeT[i]) { this.mvx = dx; this.mvy = dy; return true; }
     const { px, py, fx, fy, gy, mode, head, next, hood, hoodX, hoodY } = this, X = px[i], Y = py[i], r = APART + 0.12 + Math.abs(dx) + Math.abs(dy);
-    const R0 = r + 0.6, x0 = Math.floor((X - R0) / 4), x1 = Math.floor((X + R0) / 4), y0 = Math.floor((Y - R0) / 4), y1 = Math.floor((Y + R0) / 4);
-    let n = 0, free = true;
+    const R0 = 3, x0 = Math.floor((X - R0) / 4), x1 = Math.floor((X + R0) / 4), y0 = Math.floor((Y - R0) / 4), y1 = Math.floor((Y + R0) / 4);
+    let n = 0, free = true, d2 = R0 * R0;
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++)
       for (let j = head[(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663)) & (HASH - 1)]; j >= 0; j = next[j]) {
         if (j === i || j >= this.n) continue;
         const up = mode[j] === MODE.rise, ox = (up ? fx[j] : px[j]) - X, oy = (up ? fy[j] : py[j]) - Y; // who gets up has the place they will stand on
+        d2 = Math.min(d2, ox * ox + oy * oy);
         if (Math.abs(ox) < r && Math.abs(oy) < r && Math.abs(gy[j] - gy[i]) < 1.6 && n < hood.length) { hood[n] = j; hoodX[n] = ox; hoodY[n++] = oy; }
       }
     this.nNear = n;
+    // nobody can be here before then: two at 4.2 m/s, one of them perhaps getting up from a seat 0.6 m off
+    this.freeT[i] = this.now + (Math.sqrt(d2) - APART - 0.65) / 8.5;
     for (let pass = 0; pass < 2 && n; pass++) for (let k = 0; k < n; k++) {
-      const ox = hoodX[k], oy = hoodY[k], ex = ox - dx, ey = oy - dy, d0 = Math.hypot(ox, oy), d1 = Math.hypot(ex, ey);
+      const ox = hoodX[k], oy = hoodY[k], ex = ox - dx, ey = oy - dy, d0 = hypot(ox, oy), d1 = hypot(ex, ey);
       if (d1 >= APART || d1 >= d0) continue;
       free = false;
       const nx = d0 > 1e-4 ? ox / d0 : 1, ny = d0 > 1e-4 ? oy / d0 : 0, over = dx * nx + dy * ny - Math.max(0, d0 - APART);
       if (over > 0) { dx -= nx * over; dy -= ny * over; }
     }
     if (!free) for (let k = 0; k < n; k++) {
-      const ox = hoodX[k], oy = hoodY[k], d1 = Math.hypot(ox - dx, oy - dy);
-      if (d1 < APART - 0.004 && d1 < Math.hypot(ox, oy) - 1e-5) { dx = dy = 0; break; }
+      const ox = hoodX[k], oy = hoodY[k], d1 = hypot(ox - dx, oy - dy);
+      if (d1 < APART - 0.004 && d1 < hypot(ox, oy) - 1e-5) { dx = dy = 0; break; }
     }
     this.mvx = dx; this.mvy = dy;
     return free;
@@ -655,13 +661,13 @@ export class PeopleSim {
     let side = 1, best = 9;
     const hx = dx / v, hy = dy / v;
     for (let k = 0; k < this.nNear; k++) {
-      const j = this.hood[k], ox = this.px[j] - X, oy = this.py[j] - Y, d = Math.hypot(ox, oy);
+      const j = this.hood[k], ox = this.px[j] - X, oy = this.py[j] - Y, d = hypot(ox, oy);
       if (d < best && ox * hx + oy * hy > 0) { best = d; side = ox * hy - oy * hx > 0.06 ? -1 : 1; }
     }
     const q = side * Math.min(0.55 * dt, v);
     let mx = this.mvx, my = this.mvy;
     this.limit(i, mx + hy * q, my - hx * q);
-    if (Math.hypot(this.mvx, this.mvy) > 1e-5 && (!this.blocked(X + this.mvx, Y + this.mvy) || this.blocked(X, Y))) { mx = this.mvx; my = this.mvy; }
+    if (hypot(this.mvx, this.mvy) > 1e-5 && (!this.blocked(X + this.mvx, Y + this.mvy) || this.blocked(X, Y))) { mx = this.mvx; my = this.mvy; }
     else { this.limit(i, mx, my); mx = this.mvx; my = this.mvy; if (this.blocked(X + mx, Y + my) && !this.blocked(X, Y)) mx = my = 0; }
     this.px[i] = X + mx; this.py[i] = Y + my;
     const gone = Math.max(0, mx * hx + my * hy) / dt;
@@ -753,10 +759,10 @@ export class PeopleSim {
     if (crossingRoad && this.o.carsNear) {
       const n = this.o.carsNear(X, Y, 11, this.carBuf);
       for (let k = 0; k < n; k++) {
-        const c = this.carBuf[k], dx = c.x - X, dy = c.y - Y, f = dx * hx + dy * hy, l = dx * rx + dy * ry, cv = Math.hypot(c.vx, c.vy);
+        const c = this.carBuf[k], dx = c.x - X, dy = c.y - Y, f = dx * hx + dy * hy, l = dx * rx + dy * ry, cv = hypot(c.vx, c.vy);
         if (cv < 0.5) { if (f > 0 && f < c.radius + 1 && Math.abs(l) < c.radius + 0.3) { if (l > 0) sL = Math.max(sL, c.radius + 0.4 - l); else sR = Math.max(sR, c.radius + 0.4 + l); } continue; }
         const wf = c.vx * hx + c.vy * hy - vi, wl = c.vx * rx + c.vy * ry, t = clamp(-(f * wf + l * wl) / (wf * wf + wl * wl), 0, 3);
-        if (f > 0.5 && t < 2 && Math.hypot(f + wf * t, l + wl * t) < c.radius + 0.6) cap = 0;
+        if (f > 0.5 && t < 2 && hypot(f + wf * t, l + wl * t) < c.radius + 0.6) cap = 0;
       }
     }
     let shift = 0;
@@ -782,7 +788,7 @@ export class PeopleSim {
 
   /** eases overlapping bodies apart (never into a wall) */
   private press(i: number, dt: number) {
-    const m = Math.hypot(this.sqx, this.sqy);
+    const m = hypot(this.sqx, this.sqy);
     if (m < 0.01) return;
     const k = Math.min(1, (0.7 * dt) / m, 6 * dt), x = this.px[i] + this.sqx * k, y = this.py[i] + this.sqy * k;
     if (this.blocked(x, y) && !this.blocked(this.px[i], this.py[i])) return;
@@ -815,13 +821,13 @@ export class PeopleSim {
     for (const p of this.bodies) {
       const dx = p.x - X, dy = p.y - Y, d2 = dx * dx + dy * dy;
       if (d2 > 900 || (p.z !== undefined && Math.abs(p.z - this.gy[i]) > 3.5)) continue;
-      const v = Math.hypot(p.vx, p.vy);
+      const v = hypot(p.vx, p.vy);
       if (v > 4.2 && (m === MODE.route || m === MODE.local || (m === MODE.act && !this.sitting(i)))) {
         // something fast: is it coming at us?
         const t = -(dx * p.vx + dy * p.vy) / (v * v);
         if (t > 0 && t < 1.15) {
           const cx = dx + p.vx * t, cy = dy + p.vy * t, side = cx * p.vy - cy * p.vx > 0 ? 1 : -1; // which side of its line we stand on
-          if (Math.hypot(cx, cy) < p.radius + 0.75) { this.dodge(i, p, v, side); return; }
+          if (hypot(cx, cy) < p.radius + 0.75) { this.dodge(i, p, v, side); return; }
         }
       }
       if (d2 > best || m === MODE.settle) continue;
@@ -912,7 +918,7 @@ export class PeopleSim {
       if (!this.social(i)) continue;
       for (let j = 0; j < n; j++) {
         if (j === i || !this.social(j)) continue;
-        const d = Math.hypot(px[j] - px[i], py[j] - py[i]);
+        const d = hypot(px[j] - px[i], py[j] - py[i]);
         if (d > 9 || d < 3) continue;
         const ci = this.route[i * R + this.rPos[i]], cj = this.route[j * R + this.rPos[j]];
         if (ci !== (cj ^ 1) || this.rnd() < 0.4) continue;
@@ -947,7 +953,7 @@ export class PeopleSim {
 
   private local(i: number, dt: number, every: number) {
     const b = i * 8, k = this.wi[i], last = k >= this.wn[i] - 1, tx = this.wx[b + k * 2], ty = this.wx[b + k * 2 + 1];
-    const dx = tx - this.px[i], dy = ty - this.py[i], d = Math.hypot(dx, dy), gone = this.after[i] === AFTER.gone;
+    const dx = tx - this.px[i], dy = ty - this.py[i], d = hypot(dx, dy), gone = this.after[i] === AFTER.gone;
     let v = Math.min(this.pace(i), this.role[i] === ROLE.jogger ? 2.4 : 1.7);
     const stopAt = last && this.after[i] !== AFTER.route && !gone;
     if (stopAt) v = Math.min(v, 0.28 + Math.sqrt(1.6 * d));
@@ -1080,8 +1086,8 @@ export class PeopleSim {
     let best = -1, bd = 1e9;
     for (let k = 0; k < n; k++) {
       const c = this.carBuf[k];
-      if (c.radius < BUS_R || Math.hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles
-      const d = Math.hypot(c.x - this.px[i], c.y - this.py[i]);
+      if (c.radius < BUS_R || hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles
+      const d = hypot(c.x - this.px[i], c.y - this.py[i]);
       if (d < bd) { bd = d; best = k; }
     }
     if (best < 0 || bd > 9 || this.flags[i] & BOARD) return;
@@ -1301,7 +1307,7 @@ export class PeopleSim {
       const x = this.fx[i], y = this.fy[i];
       for (let j = 0; j < this.n; j++) {
         const up = this.mode[j] === MODE.rise;
-        if (j !== i && (up || !this.sitting(j)) && Math.hypot((up ? this.fx[j] : this.px[j]) - x, (up ? this.fy[j] : this.py[j]) - y) < 0.5) { this.doT[i] = -1000; return; }
+        if (j !== i && (up || !this.sitting(j)) && hypot((up ? this.fx[j] : this.px[j]) - x, (up ? this.fy[j] : this.py[j]) - y) < 0.5) { this.doT[i] = -1000; return; }
       }
     }
     this.homeward(i, p);
@@ -1404,7 +1410,7 @@ export class PeopleSim {
         const g = this.graph;
         let best = -1, bv = -1;
         for (let k = 0; k < 10; k++) {
-          const e = (this.rnd() * g.nEdges) | 0, n = g.ea[e], d = Math.hypot(g.nx[n] - g.nx[from], g.ny[n] - g.ny[from]);
+          const e = (this.rnd() * g.nEdges) | 0, n = g.ea[e], d = hypot(g.nx[n] - g.nx[from], g.ny[n] - g.ny[from]);
           if (g.comp[n] !== g.main || d < 90 || d > (r === ROLE.jogger ? 700 : 260)) continue;
           const v = this.rnd() + (g.kind[e] === KIND.path ? 0.5 : 0);
           if (v > bv) { bv = v; best = n; }
@@ -1462,7 +1468,7 @@ export class PeopleSim {
     const L = this.byKind[SPOT.lawn], x = this.spX[p], y = this.spY[p], m = this.o.mask;
     let best = -1, bd = 15;
     for (let k = 0; k < L.length; k++) {
-      const q = L[k], d = Math.hypot(this.spX[q] - x, this.spY[q] - y);
+      const q = L[k], d = hypot(this.spX[q] - x, this.spY[q] - y);
       if (q === p || d < 8 || d >= bd || this.spPath[q] === 3 || (m && !m.clear(x, y, this.spX[q], this.spY[q])) || this.crossesRoad(x, y, this.spX[q], this.spY[q])) continue;
       best = q; bd = d;
     }
@@ -1487,7 +1493,7 @@ export class PeopleSim {
     let best = -1, bv = 0;
     const tries = Math.min(L.length * 2, 26);
     for (let k = 0; k < tries; k++) {
-      const p = L[(this.rnd() * L.length) | 0], d = Math.hypot(this.spX[p] - x, this.spY[p] - y);
+      const p = L[(this.rnd() * L.length) | 0], d = hypot(this.spX[p] - x, this.spY[p] - y);
       if (p === this.spot[i] || d < lo || d > (K === SPOT.edge ? 1200 : 700)) continue;
       if (K !== SPOT.door && K !== SPOT.edge) {
         let used = this.spOcc[p], c = 0, free = 0;
@@ -1523,7 +1529,7 @@ export class PeopleSim {
       B.t[k] -= dt;
       if (ready && B.phase[k] === 0 && B.t[k] <= 0) { B.phase[k] = 1; B.t[k] = THROW_RELEASE; this.set(a, ACT.throw); }
       else if (B.phase[k] === 1 && B.t[k] <= 0) {
-        B.phase[k] = 2; B.t[k] = Math.hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / DISC_SPEED;
+        B.phase[k] = 2; B.t[k] = hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / DISC_SPEED;
       } else if (B.phase[k] === 2) {
         if (B.t[k] <= CATCH_AT && this.act[b] !== ACT.catch) this.set(b, ACT.catch);
         if (B.t[k] <= 0) { const u = B.a[k]; B.a[k] = B.b[k]; B.b[k] = u; B.phase[k] = 3; B.t[k] = 0.75; this.standAct(a); }
@@ -1534,7 +1540,7 @@ export class PeopleSim {
   // ------------------------------------------------------------------------------------------------ population
 
   private track(dt: number, x: number, y: number) {
-    const jump = Number.isNaN(this.camX) ? Infinity : Math.hypot(x - this.camX, y - this.camY);
+    const jump = Number.isNaN(this.camX) ? Infinity : hypot(x - this.camX, y - this.camY);
     this.camX = x; this.camY = y;
     this.flew = jump > 100;
     this.camV += ((dt > 0 && !this.flew ? jump / dt : 0) - this.camV) * Math.min(1, dt * 3);
@@ -1553,7 +1559,7 @@ export class PeopleSim {
     }
     // people left behind, and in empty cells beyond sight
     if (all || this.frame % 4 === 0) for (let i = 0; i < this.n; i++) {
-      const d = Math.hypot(this.px[i] - this.camX, this.py[i] - this.camY);
+      const d = hypot(this.px[i] - this.camX, this.py[i] - this.camY);
       if (d > off + 20 || (d > this.show + 12 && !cellOn[this.cell(this.px[i], this.py[i])] && d > reach)) { this.remove(i--); this.count.recycled++; }
     }
     if (changed || all) this.listCells();
@@ -1578,14 +1584,14 @@ export class PeopleSim {
       while (this.budget >= 1) { this.budget -= 1; if (this.rnd() < 0.62) this.fromDoor(); else this.fromAfar(); }
     } else if (lack < -this.target * 0.15 - 3 && this.frame % 20 === 0) {
       // too many (rain began, night fell): the unseen ones go first
-      for (let k = 0; k < 8 && this.n; k++) { const i = (this.rnd() * this.n) | 0; if (Math.hypot(this.px[i] - this.camX, this.py[i] - this.camY) > this.show + 8) { this.remove(i); break; } }
+      for (let k = 0; k < 8 && this.n; k++) { const i = (this.rnd() * this.n) | 0; if (hypot(this.px[i] - this.camX, this.py[i] - this.camY) > this.show + 8) { this.remove(i); break; } }
     }
     if ((this.busT -= dt) <= 0) { this.busT = 0.9; this.alight(); }
     this.meetT -= dt;
     if (this.meetT <= 0) { this.meetT = 0.6; this.meet(); }
   }
   private cellDist(c: number) {
-    return Math.hypot(this.cx0 + ((c % this.cw) + 0.5) * CELL - this.camX, this.cy0 + (((c / this.cw) | 0) + 0.5) * CELL - this.camY);
+    return hypot(this.cx0 + ((c % this.cw) + 0.5) * CELL - this.camX, this.cy0 + (((c / this.cw) | 0) + 0.5) * CELL - this.camY);
   }
   private listCells() {
     let n = 0, d = 0;
@@ -1611,7 +1617,7 @@ export class PeopleSim {
     for (let i = 0; i < this.n; i++) { const dx = this.px[i] - x, dy = this.py[i] - y; if (dx * dx + dy * dy < r * r) return false; }
     return true;
   }
-  private hidden(x: number, y: number) { return this.flew || Math.hypot(x - this.camX, y - this.camY) > this.show; }
+  private hidden(x: number, y: number) { return this.flew || hypot(x - this.camX, y - this.camY) > this.show; }
 
   /** without a clip the wish goes to what is closest; who cannot sit on the grass stands around, takes a bench or strolls */
   private adapt(w: Float32Array) {
@@ -1667,7 +1673,7 @@ export class PeopleSim {
     const e = this.env, look = (this.look[i] = (this.rnd() * 4294967296) >>> 0);
     this.uid[i] = this.uidNext++;
     this.slotOf.set(this.uid[i], i);
-    this.px[i] = x; this.py[i] = y; this.h[i] = wrap(heading); this.gy[i] = this.floor(x, y, level); this.outY[i] = this.gy[i]; this.state.z[i] = -y;
+    this.px[i] = x; this.py[i] = y; this.h[i] = wrap(heading); this.gy[i] = this.floor(x, y, level); this.outY[i] = this.gy[i]; this.state.z[i] = -y; this.freeT.fill(0);
     this.goal[i] = this.goalNode[i] = this.gSeat[i] = this.spot[i] = -1; this.last[i] = this.now; this.gsize[i] = 1;
     this.pref[i] = 0.12 + 0.7 * hash01(look ^ 0x11); this.evT[i] = 6 + 50 * this.rnd();
     const u = this.rnd(), j = this.can[ACT.jog] ? joggers(e) : 0, d = dogs(e), alone = u >= j && u < j + d && !this.can[ACT.dogwalk]; // no dogs: they jog or stroll
@@ -1763,10 +1769,10 @@ export class PeopleSim {
     if (!this.o.carsNear || !L.length) return;
     for (let k = 0; k < Math.min(12, L.length); k++) {
       const p = L[(this.busAt = (this.busAt + 1) % L.length)], x = this.spX[p], y = this.spY[p];
-      if (this.now < this.spT[p] || this.spots[p].z !== undefined || Math.hypot(x - this.camX, y - this.camY) > this.show) continue;
+      if (this.now < this.spT[p] || this.spots[p].z !== undefined || hypot(x - this.camX, y - this.camY) > this.show) continue;
       const n = this.o.carsNear(x, y, 12, this.carBuf);
       let best = -1, bd = 9;
-      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = Math.hypot(c.x - x, c.y - y); if (c.radius >= BUS_R && d < bd && Math.hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
+      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = hypot(c.x - x, c.y - y); if (c.radius >= BUS_R && d < bd && hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
       if (best < 0) continue;
       // three at most, then this stop rests until the next bus
       const c = this.carBuf[best], left = this.spGot[p]++;
@@ -1800,7 +1806,7 @@ export class PeopleSim {
     }
     if (best < 0) return;
     const p = best, node = this.spNode[p], g = this.graph, edge = this.spKind[p] === SPOT.edge;
-    if (edge && !this.hidden(this.spX[p], this.spY[p]) && Math.hypot(this.spX[p] - this.camX, this.spY[p] - this.camY) < 60) return;
+    if (edge && !this.hidden(this.spX[p], this.spY[p]) && hypot(this.spX[p] - this.camX, this.spY[p] - this.camY) < 60) return;
     this.reachable(p);
     this.outward(p);
     const ox = this.outX, oy = this.outY_;
