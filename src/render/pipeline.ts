@@ -16,6 +16,7 @@ import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
 import { LeanChain } from './leanChain';
+import type { BounceLighting } from './bounce';
 import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
@@ -205,6 +206,8 @@ export class RenderPipeline {
   private readonly policy: ShadowPolicy;
   private cascades: ShadowCascades | null = null;
   private readonly lamps: LampRegistry;
+  /** the baked bounced light (src/render/bounce.ts); null until its chunk is in */
+  bounce: BounceLighting | null = null;
   private chain!: PostChain;
   private readonly chains = new Map<string, PostChain>();
   /** per-setting overrides on top of the preset (see override()) */
@@ -775,6 +778,7 @@ export class RenderPipeline {
     renderUniforms.uRain.value = env.precipitation === 'rain' ? env.precipIntensity : 0;
 
     if (this.sky.update(this.time)) this.scene.environment = this.sky.texture;
+    this.bounce?.update(dt, this.sun.position, this.sun.color, this.sun.intensity);
 
     // --- street lamps
     if (this.time >= this.lampUpdateAt) {

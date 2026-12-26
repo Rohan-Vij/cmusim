@@ -5,6 +5,7 @@ import {
   CM_NOISE_CELLS,
   CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER, gatedLampLights,
 } from './shaderchunks';
+import { CM_BOUNCE, CM_BOUNCE_PARS } from './bounceChunk';
 import { defaultQuality, isQuality, QUALITY } from './quality';
 
 /**
@@ -53,6 +54,14 @@ export const renderUniforms = {
   /** terrain heights + grid (x0, y0, cell) for the facades' wall-base grime (set by src/terrain.ts; cell 0 = none yet) */
   uCmHeights: { value: null as THREE.Texture | null },
   uCmHGrid: { value: new THREE.Vector4(0, 0, 0, 0) },
+  /** baked bounced light (bounceChunk.ts CM_BOUNCE; set by src/render/bounce.ts, strength 0 until it is in) */
+  uBncVis: { value: null as THREE.Data3DTexture | null },
+  uBncLit: { value: null as THREE.Data3DTexture | null },
+  uBncBox: { value: new THREE.Vector4() },
+  uBncK: { value: new THREE.Vector4() },
+  uBncGround: { value: new THREE.Vector3() },
+  uBncSky: { value: new THREE.Vector3() },
+  uBncSun: { value: new THREE.Vector3() },
 };
 
 /*
@@ -346,12 +355,12 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
     shader.vertexShader = vs;
 
     let fs = shader.fragmentShader;
-    fs = inject(fs, '#include <common>', CM_FRAG_PARS + cmCinema.pars);
+    fs = inject(fs, '#include <common>', CM_FRAG_PARS + CM_BOUNCE_PARS + cmCinema.pars);
     fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + cmCinema.surface + CM_ARCH_LIGHT + CM_WEATHER);
     fs = inject(fs, '#include <emissivemap_fragment>', CM_EMIT);
     fs = inject(fs, '#include <lights_physical_fragment>', CM_SPECULAR);
     fs = inject(fs, '#include <lights_fragment_begin>', gatedLampLights(THREE.ShaderChunk.lights_fragment_begin), 'replace');
-    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + cmCinema.ibl, 'replace');
+    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + CM_BOUNCE + cmCinema.ibl, 'replace');
     shader.fragmentShader = fs;
   };
   // the key never changes after finalizing (CM_DETAIL is a define, so three keys it itself): build it once

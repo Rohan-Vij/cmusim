@@ -436,6 +436,11 @@ async function main() {
   api.idle = idle;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
+  // the baked bounced light (own chunk and file, after the first frames; it fades in): ?bounce=off leaves it out
+  if (params.get('bounce') !== 'off') {
+    void new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }).then(() => import('./render/bounce'))
+      .then((m) => { pipeline.bounce = new m.BounceLighting(renderer); }).catch((e) => console.warn('bounced light failed to load', e));
+  }
   // people and traffic (own chunk, fetched after the first frames; docs/NPC.md): ?npc=off | <density 0..2>
   let npc: import('./npc').NpcHandle | null = null;
   if (params.get('npc') !== 'off' && (params.has('npc') || (!bench && !params.has('cinematic')))) {
