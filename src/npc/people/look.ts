@@ -188,9 +188,9 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   if (covering === 'hijab') { parts.push('hijab'); }
   else if (covering) { parts.push('hair_pagh', covering); }
   else {
-    if (hood) { parts.push('hood'); if (style !== 'none' && !big) parts.push(style === 'hair_long' || style === 'hair_bob' || style === 'hair_ponytail' ? 'hair_buzz' : style === 'hair_side' ? 'hair_short' : style); }
+    if (hood) { parts.push('hood'); if (style !== 'none' && !big) parts.push(style === 'hair_ring' ? style : 'hair_buzz'); }
     else {
-      if (style !== 'none') parts.push(style);
+      if (style !== 'none') parts.push(hat && style === 'hair_side' ? 'hair_short' : style); // (its quiff stands higher than a hat)
       if (hat) parts.push(hat);
       longHair = style === 'hair_long' || style === 'hair_locs';
     }
