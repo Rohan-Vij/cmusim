@@ -5,6 +5,7 @@ import {
   CM_NOISE_CELLS,
   CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER, gatedLampLights,
 } from './shaderchunks';
+import { CM_LAMPS, CM_LAMPS_PARS } from './lampChunk';
 import { defaultQuality, isQuality, QUALITY } from './quality';
 
 /**
@@ -43,11 +44,13 @@ export const renderUniforms = {
   uDetail: { value: 1 },
   /** 0 = summer foliage, 1 = autumn (hook for the atmosphere/season logic) */
   uSeason: { value: 0 },
-  /** baked street-lamp ground pools (render/lamps.ts bakePools; set by the pipeline) */
-  uLampPool: { value: null as THREE.Texture | null },
+  /** the baked lamp field (render/lampField.ts, read by CM_LAMPS; set by the pipeline) */
+  uLampPool: { value: null as THREE.DataArrayTexture | null },
   uLampPoolBox: { value: new THREE.Vector4() },
-  /** x: real pooled lamp lights on, y: their reach (m), z: gain */
-  uLampPoolK: { value: new THREE.Vector3() },
+  /** x: any lamp can be on, y: height (y) of the lowest lamp, z: range up to the highest, w: sports lights 0..1 */
+  uLampK: { value: new THREE.Vector4() },
+  /** share of lit rooms now against an evening's: teaching, homes, offices and shops, always lit (lightHours.ts) */
+  uLitUse: { value: new THREE.Vector4(1, 1, 1, 1) },
   /** shared tiling value-noise texture for the lean shading tiers (built on first upload, see noiseTexture()) */
   uCmNoise: { get value() { return noiseTexture(); } },
   /** terrain heights + grid (x0, y0, cell) for the facades' wall-base grime (set by src/terrain.ts; cell 0 = none yet) */
@@ -357,12 +360,12 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
     shader.vertexShader = vs;
 
     let fs = shader.fragmentShader;
-    fs = inject(fs, '#include <common>', CM_FRAG_PARS + cmCinema.pars);
+    fs = inject(fs, '#include <common>', CM_FRAG_PARS + CM_LAMPS_PARS + cmCinema.pars);
     fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + cmCinema.surface + CM_ARCH_LIGHT + CM_WEATHER);
     fs = inject(fs, '#include <emissivemap_fragment>', CM_EMIT);
     fs = inject(fs, '#include <lights_physical_fragment>', CM_SPECULAR);
     fs = inject(fs, '#include <lights_fragment_begin>', gatedLampLights(THREE.ShaderChunk.lights_fragment_begin), 'replace');
-    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + cmCinema.ibl, 'replace');
+    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + CM_LAMPS + cmCinema.ibl, 'replace');
     shader.fragmentShader = fs;
   };
   // the key never changes after finalizing (CM_DETAIL is a define, so three keys it itself): build it once

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Building, LandObject, LoadedData, Part, Tree, XY } from '../data';
+import { BID_USE } from '../buildings';
 import { inRings, ringArea } from '../landscape/util';
 import type { Owner, PickIdentity, LandscapeGroup, LandscapePick } from './types';
 
@@ -182,7 +183,7 @@ export class Picker {
   private identifyProceduralFace(hit: THREE.Intersection, face: number): PickResult {
     const mesh = hit.object as THREE.Mesh;
     const bidAttr = mesh.geometry.getAttribute('bid');
-    const bi = bidAttr ? bidAttr.getX(face * 3) : -1;
+    const bi = bidAttr ? bidAttr.getX(face * 3) % BID_USE : -1;
     const b = this.ctx.data.buildings[bi];
     const [x, y, z] = local(hit.point);
     const base = { ...this.base(hit), faceIndex: face };
@@ -194,7 +195,7 @@ export class Picker {
     const pos = mesh.geometry.getAttribute('position');
     const tris: number[] = [];
     for (let v = 0, n = bidAttr.count; v < n; v += 3) {
-      if (bidAttr.getX(v) !== bi) continue;
+      if (bidAttr.getX(v) % BID_USE !== bi) continue;
       for (let k = 0; k < 3; k++) tris.push(pos.getX(v + k), pos.getY(v + k), pos.getZ(v + k));
     }
     const overlay = { geometry: triGeometry(tris), matrix: mesh.matrixWorld.clone() };

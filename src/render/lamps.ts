@@ -1,12 +1,15 @@
 import * as THREE from 'three';
+import { bakeLampField, duskOrder, glint, LAMP_KINDS, lampOn, type Lamp, type LampField, type LampKind, type Solids } from './lampField';
 
 /**
- * Street-lamp / fixture registry for the pipeline's pooled point lights (contract C4).
+ * Lamp registry (contract C4): every lamp in the scene, the baked lamp field they give (lampField.ts) and the nearest
+ * ones for the pipeline's pooled point lights (glints on wet and smooth surfaces only; the field is the light itself).
  *
  * Lamps come only from scene metadata:
- *   - userData.lampHeads  on an InstancedMesh: object-space light positions, repeated per instance
- *                         (src/landscape/objects.ts)
- *   - userData.lightPoints on any Object3D: world-space points (src/render/archLighting.ts)
+ *   - userData.lampHeads  on an InstancedMesh: object-space light positions, repeated per instance, with
+ *                         userData.lampKind = their type (src/landscape/objects.ts); a head faces the object's front (-Z)
+ *   - userData.lightPoints on any Object3D: world-space points, with userData.lampKind (default 'string') or lampKinds
+ *                         (one per point) and userData.lightDirs = the way each faces (x, z) if it matters
  *
  * The scene is walked only when asked (construction, 'cmusim:scene-changed', a top-level object with lamps
  * that came or went, the first night frame) — never on a timer. The same walk hands every mesh
@@ -14,12 +17,11 @@ import * as THREE from 'three';
  *
  * nearest(): nearest-N by insertion into preallocated arrays (no per-call objects, no sort).
  */
-/** lamp pool bake: radius (m), head height above the ground (m), largest texture side (1 m texels) */
-const POOL_R = 15, POOL_HEAD = 4.5, POOL_MAX = 2048;
-
 export class LampRegistry {
-  /** packed world positions x,y,z */
+  lamps: Lamp[] = [];
+  /** the lamps that can glint: packed world positions x,y,z, and for each its colour, candela, range and dusk order */
   positions = new Float32Array(0);
+  looks: { colour: THREE.Color; cd: number; range: number; order: number }[] = [];
   count = 0;
   /** walks of the scene so far */
   scans = 0;
@@ -30,9 +32,11 @@ export class LampRegistry {
   private readonly v = new THREE.Vector3();
   private bestD = new Float64Array(0);
   private bestI = new Int32Array(0);
-  /** baked ground light pools (bakePools): texture and its world box (x0, z0, 1 / width, 1 / depth) */
-  readonly poolMap = { texture: null as THREE.DataTexture | null, box: new THREE.Vector4() };
-  private poolSig = -1;
+  /** the baked field: texture, world box (x0, z0, 1 / width, 1 / depth), and the height range of its lamps (y0, range) */
+  readonly field = { texture: null as THREE.DataArrayTexture | null, box: new THREE.Vector4(), y0: 0, yr: 1, ms: 0 };
+  private fieldSig = -1;
+  /** the ground's height and the buildings that stop light (setSite); without them lamps stand on flat, open ground */
+  private site: { ground: (x: number, z: number) => number; solids: Solids } | null = null;
 
   constructor(private readonly scene: THREE.Scene, private readonly visit?: (mesh: THREE.Mesh) => void) {
     addEventListener('cmusim:scene-changed', this.onChanged);
@@ -44,6 +48,12 @@ export class LampRegistry {
     removeEventListener('cmusim:scene-changed', this.onChanged);
   }
 
+  setSite(ground: (x: number, z: number) => number, solids: Solids) {
+    this.site = { ground, solids };
+    this.fieldSig = -1;
+    this.dirty = true;
+  }
+
   /** Does anything in these objects count as a lamp? */
   within(objects: THREE.Object3D[]): boolean {
     let found = false;
@@ -51,84 +61,76 @@ export class LampRegistry {
     return found;
   }
 
-  /** Walk the scene once: collect lamp positions and visit every mesh. */
+  /** Walk the scene once: collect the lamps and visit every mesh. */
   scan(night = false) {
-    const out: number[] = [];
+    const out: Lamp[] = [];
     const { m, v, visit } = this;
     this.scene.traverse((o) => {
       if (visit && (o as THREE.Mesh).isMesh) visit(o as THREE.Mesh);
-      const pts = o.userData.lightPoints as THREE.Vector3[] | undefined;
-      if (pts?.length) {
-        for (const p of pts) out.push(p.x, p.y, p.z);
+      const ud = o.userData as { lightPoints?: THREE.Vector3[]; lightDirs?: THREE.Vector2[]; lampKinds?: LampKind[]; lampKind?: LampKind; lampHeads?: THREE.Vector3[] };
+      if (ud.lightPoints?.length) {
+        ud.lightPoints.forEach((p, i) => {
+          const d = ud.lightDirs?.[i];
+          out.push({ x: p.x, y: p.y, z: p.z, kind: ud.lampKinds?.[i] ?? ud.lampKind ?? 'string', fx: d?.x, fz: d?.y });
+        });
         return;
       }
-      const heads = o.userData.lampHeads as THREE.Vector3[] | undefined;
       const im = o as THREE.InstancedMesh;
-      if (!heads?.length || !im.isInstancedMesh) return;
+      if (!ud.lampHeads?.length || !im.isInstancedMesh) return;
       im.updateWorldMatrix(true, false);
       for (let i = 0; i < im.count; i++) {
         im.getMatrixAt(i, m);
         m.premultiply(im.matrixWorld);
-        for (const h of heads) {
+        const e = m.elements, l = Math.hypot(e[8], e[10]) || 1;
+        for (const h of ud.lampHeads) {
           v.copy(h).applyMatrix4(m);
-          out.push(v.x, v.y, v.z);
+          out.push({ x: v.x, y: v.y, z: v.z, kind: ud.lampKind ?? 'lantern', fx: -e[8] / l, fz: -e[10] / l });
         }
       }
     });
-    this.positions = Float32Array.from(out);
-    this.count = out.length / 3;
+    this.lamps = out;
+    const near = out.filter((l) => LAMP_KINDS[l.kind].glint);
+    this.positions = Float32Array.from(near.flatMap((l) => [l.x, l.y, l.z]));
+    this.looks = near.map((l) => {
+      const g = glint(l, this.site ? Math.max(0.3, l.y - this.site.ground(l.x, l.z)) : LAMP_KINDS[l.kind].h);
+      return { colour: new THREE.Color(...LAMP_KINDS[l.kind].colour), ...g, order: l.kind === 'sports' ? -1 : duskOrder(l.x, l.z) };
+    });
+    this.count = near.length;
     this.scans++;
     this.dirty = false;
     if (night) this.nightScanned = true;
   }
 
-  /**
-   * Bake the ground light pools of every lamp into `map` (R8, 1 m texels over the lamps' bounds, sqrt-encoded
-   * so the faint tails don't band): the irradiance of a point light HEAD m above the ground, normalised to 1
-   * straight under it, summed and clamped. The ground shader adds it at night with one texture lookup
-   * (CM_GROUND), so streets read with no real-time lights (low has none) and beyond the pooled ones.
-   * Rebuilt only when the lamp set changes. Returns true when the map changed.
-   */
-  bakePools(): boolean {
-    const p = this.positions, n = this.count;
-    let sum = n;
-    for (let i = 0; i < p.length; i++) sum = (sum * 31 + Math.round(p[i] * 4)) % 2147483647;
-    if (sum === this.poolSig && this.poolMap.texture) return false;
-    this.poolSig = sum;
-    if (!n) { this.poolMap.box.set(0, 0, 0, 0); return true; }
-    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-    for (let i = 0; i < n; i++) {
-      x0 = Math.min(x0, p[i * 3]); x1 = Math.max(x1, p[i * 3]);
-      z0 = Math.min(z0, p[i * 3 + 2]); z1 = Math.max(z1, p[i * 3 + 2]);
+  /** how far glint lamp i is on, for a night and the sports lights' switch */
+  on(i: number, night: number, sports: number): number {
+    const o = this.looks[i].order;
+    return o < 0 ? sports : lampOn(o, night);
+  }
+
+  /** Bake the lamp field, only when the lamps have changed. Returns true when it did. */
+  bakeField(): boolean {
+    let sum = this.lamps.length;
+    for (const l of this.lamps) sum = (sum * 31 + Math.round(l.x * 4) * 7 + Math.round(l.y * 4) * 3 + Math.round(l.z * 4) + l.kind.length) % 2147483647;
+    if (sum === this.fieldSig) return false;
+    this.fieldSig = sum;
+    const t0 = performance.now(), out = this.field;
+    const f: LampField | null = bakeLampField(this.lamps, this.site?.ground ?? null, this.site?.solids ?? null);
+    out.texture?.dispose();
+    out.texture = null;
+    if (f) {
+      const t = new THREE.DataArrayTexture(f.data as Uint8Array<ArrayBuffer>, f.w, f.h, 2);
+      t.name = 'cm.lamp-field';
+      t.format = THREE.RGBAFormat;
+      t.type = THREE.UnsignedByteType;
+      t.magFilter = t.minFilter = THREE.LinearFilter;
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      t.generateMipmaps = false;
+      t.needsUpdate = true;
+      out.texture = t;
+      out.box.set(f.x0, f.z0, 1 / (f.w * f.cell), 1 / (f.h * f.cell));
+      out.y0 = f.y0; out.yr = f.yr;
     }
-    x0 -= POOL_R + 2; z0 -= POOL_R + 2; x1 += POOL_R + 2; z1 += POOL_R + 2;
-    const w = Math.min(POOL_MAX, Math.ceil(x1 - x0)), h = Math.min(POOL_MAX, Math.ceil(z1 - z0));
-    const sx = w / (x1 - x0), sz = h / (z1 - z0);
-    const acc = new Float32Array(w * h);
-    const r = Math.ceil(POOL_R * Math.max(sx, sz)), h2 = POOL_HEAD * POOL_HEAD;
-    for (let i = 0; i < n; i++) {
-      const cx = (p[i * 3] - x0) * sx, cz = (p[i * 3 + 2] - z0) * sz;
-      const ix = Math.floor(cx), iz = Math.floor(cz);
-      for (let v = Math.max(0, iz - r); v <= Math.min(h - 1, iz + r); v++) {
-        for (let u = Math.max(0, ix - r); u <= Math.min(w - 1, ix + r); u++) {
-          const dx = (u + 0.5 - cx) / sx, dz = (v + 0.5 - cz) / sz, d2 = dx * dx + dz * dz;
-          if (d2 >= POOL_R * POOL_R) continue;
-          const e = (h2 / (d2 + h2)) ** 1.5;                       // cos / d² of a light HEAD m up, 1 below it
-          const edge = 1 - d2 / (POOL_R * POOL_R);                 // smooth cut at POOL_R
-          acc[v * w + u] += e * edge * edge;
-        }
-      }
-    }
-    const data = new Uint8Array(w * h);
-    for (let i = 0; i < data.length; i++) data[i] = Math.round(Math.sqrt(Math.min(acc[i], 1)) * 255);
-    this.poolMap.texture?.dispose();
-    const t = new THREE.DataTexture(data, w, h, THREE.RedFormat, THREE.UnsignedByteType);
-    t.magFilter = t.minFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
-    t.needsUpdate = true;
-    this.poolMap.texture = t;
-    // uv = (world x - x0, world z - z0) * (1 / extent)
-    this.poolMap.box.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
+    out.ms = performance.now() - t0;
     return true;
   }
 
