@@ -17,7 +17,7 @@ const FAR = 190;
 const STRIDE = 12;
 /** panels on the body (m; right, up, ahead of the wheelbase's middle; blender/npc_vehicles bus): centre, half width, half height, the way the text runs, number alone */
 const PANELS = [
-  { r: 0, u: 2.775, f: 5.815, w: 0.885, h: 0.1475, run: 'left', no: 0 },
+  { r: 0, u: 2.775, f: 5.84, w: 0.885, h: 0.1475, run: 'left', no: 0 },
   { r: 1.29, u: 2.6, f: 3.05, w: 0.66, h: 0.11, run: 'ahead', no: 0 },
   { r: 0, u: 2.63, f: -6.415, w: 0.25, h: 0.125, run: 'right', no: 1 },
 ] as const;

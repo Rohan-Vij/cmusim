@@ -30,4 +30,4 @@ After a new network: the clearance table first (`npc-fit.mjs --write`), then `bu
 driven past, by route.
 
 ## Tests
-`node --test src/npc/cars/tests/buses.test.mjs` (a minute; `QUICK=1`: a quarter of it).
+`signs.test.mjs` checks that the signs stand outside both bus models. `node --test src/npc/cars/tests/buses.test.mjs` (a minute; `QUICK=1`: a quarter of it).
