@@ -438,6 +438,7 @@ Rendering
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
   The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
+  `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
   tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.

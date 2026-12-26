@@ -4,6 +4,7 @@ import { instanceMaterial, isLibraryMaterial } from '../heroes/materialLibrary';
 import { heroManager } from '../models';
 import { copyPositions } from '../physics/colliders';
 import type { Terrain } from '../terrain';
+import { ARCH_MAX, ARCH_WIDTH, writeArchGrid } from './archGrid';
 
 /**
  * Architectural night lighting for a hand-built hero building (any glTF model, not just Tepper):
@@ -24,7 +25,6 @@ import type { Terrain } from '../terrain';
  * runs on the indexed geometry (vertices are split only where open and punched glass meet), and its
  * per-triangle result is kept per hero, so a LOD0 rebuilt after streaming out skips the grouping.
  */
-export const ARCH_MAX = 48;
 const SPACING = 12;
 const OUTSET = 0.7;          // fixture distance outside the wall line (m)
 const POOL_EVERY = 3;        // every n-th fixture also feeds the real point-light pool
@@ -32,13 +32,13 @@ const POOL_EVERY = 3;        // every n-th fixture also feeds the real point-lig
 export const UNLIT_GLASS = /spandrel|rail|fin|balustrade/i;
 
 /** heroes the data texture has rows for */
-const ARCH_ROWS = 512;
+const ARCH_ROWS = 256;
 let archTex: THREE.DataTexture | null = null;
 let archRows = 0;
-/** per hero row: (fixture count, ground y, floor height, lit share), warm colour, then the fixtures */
+/** per hero row: (fixture count, ground y, floor height, lit share), warm colour, the fixtures, then their grid (archGrid.ts) */
 function archTexture(): THREE.DataTexture {
   if (archTex) return archTex;
-  archTex = new THREE.DataTexture(new Float32Array((ARCH_MAX + 2) * ARCH_ROWS * 4), ARCH_MAX + 2, ARCH_ROWS, THREE.RGBAFormat, THREE.FloatType);
+  archTex = new THREE.DataTexture(new Float32Array(ARCH_WIDTH * ARCH_ROWS * 4), ARCH_WIDTH, ARCH_ROWS, THREE.RGBAFormat, THREE.FloatType);
   archTex.name = 'cm.arch-lights';
   archTex.needsUpdate = true;
   return archTex;
@@ -54,7 +54,7 @@ function litMaterial(mat: THREE.Material, openGlass: boolean): THREE.Material {
   if (!m) {
     m = isLibraryMaterial(mat) ? instanceMaterial(mat) : mat;
     m.userData.uniforms = { ...(m.userData.uniforms ?? {}), uArchTex: { value: archTexture() } };
-    m.defines = { ...(m.defines ?? {}), CM_ARCH: '', CM_ARCH_MAX: ARCH_MAX };
+    m.defines = { ...(m.defines ?? {}), CM_ARCH: '' };
     if (kind === 'glass' && /vault|atrium/i.test(m.name)) m.defines.CM_ARCH_ATRIUM = '';
     if (openGlass) m.defines.CM_ARCH_OPEN = '';
     m.needsUpdate = true;
@@ -107,10 +107,11 @@ export function lightHeroBuilding(root: THREE.Object3D, building: Building, terr
 
   const row = archRows++;
   if (row >= ARCH_ROWS) { console.warn(`hero lighting: more than ${ARCH_ROWS} heroes`); return null; }
-  const tex = archTexture(), data = tex.image.data as unknown as Float32Array, at = row * (ARCH_MAX + 2) * 4;
+  const tex = archTexture(), data = tex.image.data as unknown as Float32Array, at = row * ARCH_WIDTH * 4;
   const warm = new THREE.Color(opt.warm ?? '#ffc58a');
   data.set([fixtures.length, ground, opt.floorHeight ?? 4.5, Math.min(1, Math.max(0, opt.litShare ?? 0.45)), warm.r, warm.g, warm.b, 1], at);
   fixtures.forEach((f, i) => f.toArray(data as unknown as number[], at + (i + 2) * 4));
+  writeArchGrid(fixtures.flatMap((f) => [f.x, f.z]), data.subarray(at, at + ARCH_WIDTH * 4));
   tex.needsUpdate = true;
 
   const glass = new Map<string, Uint8Array>();
