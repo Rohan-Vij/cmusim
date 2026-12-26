@@ -85,6 +85,8 @@ const EMPTY_LAYER = 30;
 const WARM_LAYER = 29;
 /** ms the loader waits for the programs the start view doesn't need; the late ones then begin with a plain stand-in */
 const TAIL_MS = 1500;
+/** ms a frame may spend on a new lamp field after loading (a step more at most: lampField.ts bakeSteps) */
+const BAKE_SLICE = 3;
 /** ms a frame gives to building the next preset's shaders (a quality switch); one program can take longer */
 const PRESET_SLICE_MS = 8;
 
@@ -672,13 +674,16 @@ export class RenderPipeline {
   private scanLamps() {
     const t0 = performance.now();
     this.lamps.scan(env.night > 0.01);
-    if (this.lamps.bakeField()) {
-      renderUniforms.uLampPool.value = this.lamps.field.texture;
-      renderUniforms.uLampPoolBox.value.copy(this.lamps.field.box);
-    }
+    if (this.lamps.bakeField()) this.useLampField();
     this.lampScans++;
     this.lampUpdateAt = 0;
     performance.measure('cm:lamp-scan', { start: t0 });
+  }
+
+  private useLampField() {
+    renderUniforms.uLampPool.value = this.lamps.field.texture;
+    renderUniforms.uLampPoolBox.value.copy(this.lamps.field.box);
+    this.lampUpdateAt = 0;
   }
 
   /** The ground's height and the buildings that stop lamp light (main.ts, once both are there). */
@@ -784,6 +789,7 @@ export class RenderPipeline {
     if (this.policy.check()) {
       if (!this.policy.changed || this.lamps.within(this.policy.changed)) this.lamps.dirty = true;
     } else if (this.lamps.dirty || (env.night > 0.01 && !this.lamps.nightScanned)) this.scanLamps();
+    else if (this.lamps.step(BAKE_SLICE)) this.useLampField();
 
     // --- key light: sun by day, moon by night (one cascaded shadow light)
     const moonLight = env.moonIntensity * 0.9;
@@ -827,8 +833,10 @@ export class RenderPipeline {
     }
     const lean = this.chain.lean;
     if (lean) {
-      const h = this.settings.aoHeight, p = this.camera.position;
-      lean.aoAmount = h && this.groundAt ? 1 - THREE.MathUtils.smoothstep(p.y - this.groundAt(p.x, p.z), h[0], h[1]) : 1;
+      const h = this.settings.aoHeight, p = this.camera.position, up = this.groundAt ? p.y - this.groundAt(p.x, p.z) : 0;
+      lean.aoAmount = h && this.groundAt ? 1 - THREE.MathUtils.smoothstep(up, h[0], h[1]) : 1;
+      // facades break up into dots seen from the air; at night a dot in the distance is a lamp or a window
+      lean.speck.value = THREE.MathUtils.smoothstep(up, 10, 35) * (1 - Math.min(1, env.night * 2));
       lean.bloomIdle = !!this.settings.bloomNight && env.night < 0.01 && flash <= 0;
     }
     const g = (lean ?? classic(this.chain)!).grade.uniforms;

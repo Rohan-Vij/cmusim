@@ -4665,6 +4665,24 @@
    "heading": 114.1
   },
   {
+   "id": "et_lawn_lamp_w", "note": "Black posts with a white glass cylinder on the lawn south of E-Tower (Street View, Forbes Ave, Nov 2024); placed by bearing and height, within about 5 m",
+   "type": "lamp", "head": "cylinder",
+   "x": 140.0,
+   "y": -19.0
+  },
+  {
+   "id": "et_lawn_lamp_m",
+   "type": "lamp", "head": "cylinder",
+   "x": 150.8,
+   "y": -17.0
+  },
+  {
+   "id": "et_lawn_lamp_e",
+   "type": "lamp", "head": "cylinder",
+   "x": 160.5,
+   "y": -23.5
+  },
+  {
    "id": "mg_lamp_s",
    "type": "lamp",
    "x": 236.18,

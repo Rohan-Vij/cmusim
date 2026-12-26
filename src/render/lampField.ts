@@ -64,7 +64,9 @@ export const DUSK = { first: 0.1, spread: 0.35, warm: 0.05 };
 /** brightest a surface close to a head gets */
 const NEAR_MAX = 6;
 /** the same for leaves: a crown beside a street light must not turn lime */
-const LEAF_MAX = 0.8;
+const LEAF_MAX = 0.55;
+/** how far lamp light on leaves goes towards white: warm light on green would come out a yellow green */
+const LEAF_PALE = 0.6;
 /** closest distance² (m²) a surface counts as being from a head */
 const NEAR2 = 0.6;
 /** how far the shader looks in front of a surface (m), so a wall never reads what is behind it */
@@ -190,6 +192,12 @@ export interface LampField {
 const MAX_SIDE = 2048, BAND = 64;
 
 export function bakeLampField(lamps: readonly Lamp[], ground: ((x: number, z: number) => number) | null, solids: Solids | null): LampField | null {
+  const steps = bakeSteps(lamps, ground, solids);
+  for (;;) { const s = steps.next(); if (s.done) return s.value; }
+}
+
+/** The same bake in small steps (a millisecond or two each), for when the lamps change while the player is moving. */
+export function* bakeSteps(lamps: readonly Lamp[], ground: ((x: number, z: number) => number) | null, solids: Solids | null): Generator<void, LampField | null> {
   if (!lamps.length) return null;
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const l of lamps) {
@@ -206,6 +214,7 @@ export function bakeLampField(lamps: readonly Lamp[], ground: ((x: number, z: nu
     const k = LAMP_KINDS[l.kind], H = ground ? Math.max(0.3, l.y - ground(l.x, l.z)) : k.h;
     return { l, k, cd: headCd(l.kind, H), foot: l.y - H, walls: !!solids?.any(l.x - k.r, l.z - k.r, l.x + k.r, l.z + k.r), order: l.kind === 'sports' ? 1 : duskOrder(l.x, l.z) * STREET };
   });
+  yield;
   const spread = (from: number, to: number) => { for (let c = 0; c < 4; c++) data[to + c] = data[from + c]; data[to - layer + 3] = data[from - layer + 3]; };
   // a band of rows at a time keeps the sums small: r g b, direction x z, height, y, order, weight
   const N = 9, acc = new Float32Array(w * BAND * N), floor = new Float32Array(w * BAND), touched = new Int32Array(w * BAND);
@@ -217,6 +226,7 @@ export function bakeLampField(lamps: readonly Lamp[], ground: ((x: number, z: nu
     for (const { l, k, cd, foot, walls, order } of info) {
       const u0 = Math.max(0, Math.floor((l.x - k.r - x0) / cell)), u1 = Math.min(w - 1, Math.ceil((l.x + k.r - x0) / cell));
       const v0 = Math.max(j0, Math.floor((l.z - k.r - z0) / cell)), v1 = Math.min(j0 + rows - 1, Math.ceil((l.z + k.r - z0) / cell));
+      if (v0 <= v1) yield;
       for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) {
         const x = x0 + (u + 0.5) * cell, z = z0 + (v + 0.5) * cell, dx = x - l.x, dz = z - l.z, at = (v - j0) * w + u;
         if (dx * dx + dz * dz >= k.r * k.r) continue;
@@ -231,6 +241,7 @@ export function bakeLampField(lamps: readonly Lamp[], ground: ((x: number, z: nu
       }
     }
     for (let t = 0; t < n; t++) {
+      if (t % 8192 === 0) yield;
       const i = touched[t], o = i * N, e = acc[o + 8], a = (j0 * w + i) * 4, b = a + layer;
       for (let c = 0; c < 3; c++) data[a + c] = Math.round(Math.sqrt(Math.min(1, acc[o + c] / E_MAX)) * 255);
       data[a + 3] = Math.round(acc[o + 7] / e * 255);
@@ -240,6 +251,7 @@ export function bakeLampField(lamps: readonly Lamp[], ground: ((x: number, z: nu
     }
     // the dark texels round a pool take its direction and height: the filter must not pull its edge towards zero
     for (let t = 0; t < n; t++) {
+      if (t % 8192 === 0) yield;
       const i = touched[t], u = i % w, b = layer + (j0 * w + i) * 4;
       if (u && !acc[(i - 1) * N + 8]) spread(b, b - 4);
       if (u < w - 1 && !acc[(i + 1) * N + 8]) spread(b, b + 4);
@@ -286,8 +298,9 @@ export function lampAt(f: LampField, p: readonly number[], n: readonly number[],
   const above = 0.3 + (0.03 - 0.3) * smooth(5, 8, H);
   const k = (ox * ox + oz * oz + H * H) / dy * nl / d2 * (above + (1 - above) * smooth(-0.1, 0.25, up));
   const top = Math.max(...E) * k, most = wrap ? LEAF_MAX : NEAR_MAX, cap = top > most ? most / top : 1;
-  return E.map((e) => e * k * cap) as [number, number, number];
+  const grey = (E[0] + E[1] + E[2]) / 3;
+  return E.map((e) => (wrap ? e + (grey - e) * LEAF_PALE : e) * k * cap) as [number, number, number];
 }
 /** what one pooled point light needs to stand for this lamp's glints: candela (half: the lens is no point) and range */
 export const glint = (l: Lamp, h: number) => ({ cd: l.kind === 'sports' ? 400 : headCd(l.kind, h) * 0.5, range: LAMP_KINDS[l.kind].r * 1.2 });
-export const FIELD_NEAR = { max: NEAR_MAX, leaf: LEAF_MAX, d2: NEAR2 };
+export const FIELD_NEAR = { max: NEAR_MAX, leaf: LEAF_MAX, pale: LEAF_PALE, d2: NEAR2 };
