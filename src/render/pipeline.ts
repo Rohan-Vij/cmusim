@@ -1121,7 +1121,9 @@ export class RenderPipeline {
     r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
     object.traverse((o) => { this.wants(o); });
     try {
-      return r.compileAsync(object, this.camera, this.scene);
+      // compile() walks the target scene for its lights only, and none of them is in a static root
+      const lights = Object.create(this.scene, { traverseVisible: { value: (f: (o: THREE.Object3D) => void) => this.cull.traverseMoving(f) } }) as THREE.Scene;
+      return r.compileAsync(object, this.camera, lights);
     } finally {
       this.gate.ignoreNew(); // the caller waits before it shows the object
       r.setRenderTarget(prev);
@@ -1171,15 +1173,15 @@ export class RenderPipeline {
     const camMask = cam.layers.mask, sunMask = sun.layers.mask;
     cam.layers.set(WARM_LAYER);
     sun.layers.enable(WARM_LAYER);
-    const prev = r.getRenderTarget(), cull = this.cull.enabled;
-    this.cull.enabled = false; // every caster itself, with its hook
+    const prev = r.getRenderTarget();
+    this.cull.bypass = true; // every caster itself, with its hook
     r.setRenderTarget(this.chain.sceneRT);
     r.shadowMap.needsUpdate = true;
     if (this.cascades) this.cascades.native = true;
     try {
       r.render(this.scene, cam);
     } finally {
-      this.cull.enabled = cull;
+      this.cull.bypass = false;
       if (this.cascades) this.cascades.native = false;
       r.setRenderTarget(prev);
       cam.layers.mask = camMask;
