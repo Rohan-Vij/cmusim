@@ -23,6 +23,8 @@ One weekday headway per route is published; the busier peaks and quieter evening
   by `bus-corners.mjs`, which keeps the wheels off the kerb and the body off poles and parked cars. The tail follows (`Buses.bay`).
 - People wait in a loose line from where the front door stops. `route_stops()` in `pipeline/npc_spots.py` puts that line at every
   route stop with room for it; 1165 and 7653, at the map's edge, have none.
+  Stops without a route draw hardly anybody; at the others most people wait in the rush hours. Whoever finds a player in the doorway
+  goes round them, and turns back when the doors shut.
 - They get on at the front door one after the other; those getting off use the rear door (`DOORS` in `places.ts`). Near the camera
   the doors stay open until 4 s after the last passenger, 40 s at most; elsewhere they go by the clock.
 - The bus leans 0.03 rad to the kerb while its doors are open.
