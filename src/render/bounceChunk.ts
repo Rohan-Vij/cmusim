@@ -1,4 +1,4 @@
-import { LAYER_GLSL, LAYERS, LIT_MAX, REACH, TOP } from './bounceGrid';
+import { layerAt, LAYER_GLSL, LAYERS, LIT_MAX, REACH, TOP } from './bounceGrid';
 import { DEPTH, LIFT } from './bounceLight';
 
 /**
@@ -18,6 +18,8 @@ const FETCH = (v: string, b: string, uv: string, h: string) => `
 const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.5 / (LAYERS + 1))} ), 0.0 ).r * uBncK.w`;
 const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
 
+/** the layer (a fraction) a lookup from the ground falls on */
+const GROUND = layerAt(REACH);
 /** the arithmetic of relight(): needs bN (world normal), bV, bB; gives bOpen, bR and bAdd */
 const TERMS = `
     float bUp = bN.y * bN.y, bTop = bN.y > 0.0 ? bUp : 0.0;
@@ -53,19 +55,25 @@ export const CM_BOUNCE_VERT = /* glsl */ `
   #ifdef CM_BOUNCE_VERTEX
   vBnc = vec4( 0.0, 0.0, 0.0, 1.0 );
   if ( uBncK.x > 0.0 ) {
+    #if CM_KIND == 0
+    // the ground faces up and is the base map, near enough: one place in the layers, one term of the four
+    vec2 bUv = ( vCmW.xz - uBncBox.xy ) * uBncBox.zw;
+    float bV = textureLod( uBncVis, vec3( bUv, ${f((GROUND + 1.5) / (LAYERS + 1))} ), 0.0 ).x;
+    vec4 bB = textureLod( uBncLit, vec3( bUv, ${f((GROUND + 0.5) / LAYERS)} ), 0.0 );
+    vec3 bTint = mix( vec3( bB.z, 1.0 - bB.z - bB.w, bB.w ), vec3( 0.3333 ), uBncK.y );
+    vBnc = vec4( ( uBncK.x * ( 1.0 - bV ) * ${f(3 * LIT_MAX)} ) * bTint * ( bB.x * uBncSky + bB.y * uBncSun ),
+      1.0 + uBncK.x * ( ${f(LIFT)} * ( 1.0 + ${f(DEPTH)} * ( bV - 1.0 ) ) - 1.0 ) );
+    #else
     vec3 bN = inverseTransformDirection( transformedNormal + vec3( 0.0, 1e-5, 0.0 ), viewMatrix ); // (normalized; never of zero length)
     vec3 bP = vCmW + bN * ${f(REACH)};
     vec2 bUv = ( bP.xz - uBncBox.xy ) * uBncBox.zw;
-    #if CM_KIND == 0
-    float bH = bN.y * ${f(REACH)}; // the ground is the base map, near enough
-    #else
     float bH = bP.y - ( ${BASE('bUv')} );
-    #endif
     float bOn = uBncK.x * ${FADE('bH')};
     vec4 bV, bB;
     ${FETCH('bV', 'bB', 'bUv', 'bH')}
     ${TERMS}
     vBnc = vec4( bOn * ( bAdd - ( 1.0 - bOpen ) * uBncGround * bR ), 1.0 + bOn * ( bR - 1.0 ) );
+    #endif
   }
   #elif CM_KIND != 0
   vBncBase = uBncK.x > 0.0 ? ${BASE('( vCmW.xz - uBncBox.xy ) * uBncBox.zw')} : 0.0;
