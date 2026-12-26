@@ -24,6 +24,9 @@ has bled into a walk, or where the paving itself is bent by noise.
 Needs the terrain-independent outputs of build_ground.py and build_landscape.py (ground_model.py).
 """
 import json
+import subprocess
+import tempfile
+from pathlib import Path
 
 import numpy as np
 import scipy.sparse as sp
@@ -38,6 +41,9 @@ from config import OUT, ROOT
 
 NX, NY = rasters.NX, rasters.NY
 HUBER = 0.03
+BLEED = 6.0                         # m from a building over which the lidar surface can be the slope from inside it
+FOOT = 0.06                         # m: a model whose foot is this close to the lidar ground stands on it
+SILL = {"collider": 0.12, "door": 0.25}     # and up to here it belongs to that ground: the height is kept
 WAVE = {"walk": 16.0, "road": 16.0, "square": 12.0}     # m: shorter waves are taken out
 CROSS, CROSS_WIDE = 0.02, 0.05      # steepest cross slope left on a walk; on paving 7 m wide and more
 RISE = 0.14                         # walk over gutter 1 m behind the kerb line
@@ -49,7 +55,7 @@ CLIFF = 1.0
 MOVE, MOVE_EDGE, MOVE_BANK = 0.15, 0.5, 1.0         # largest correction (m); MOVE_EDGE only with a reason: the lidar tilts a walk by more than
 TILT, NOISE = 0.10, 0.12            # TILT (a wall, a bank or a building edge bleeds in), or the paving bends by more than NOISE m
                                     # over 2 m either way (a car, a shrub, a smeared edge)
-ROUNDS = 6
+ROUNDS = 15
 
 
 class System:
@@ -87,6 +93,33 @@ class System:
 def lattice_wave(length, step):
     """Weight of a second difference over `step` that halves waves of `length` m against a data weight of 1."""
     return (length / (2 * np.pi * step)) ** 4
+
+
+def hero_feet(raw):
+    """[[x, y, z]]: the ground where the hand-built models end on it (posts, plinths) and at their door sills. A part within
+    FOOT of the lidar ground stands on it: the ground goes to the part. Farther off (SILL) it keeps the lidar's height."""
+    with tempfile.TemporaryDirectory() as t:
+        b, j = Path(t) / "hero.bin", Path(t) / "hero.json"
+        subprocess.run(["node", "scripts/npc-hero-mesh.mjs", str(b), str(j)], cwd=ROOT, check=True)
+        v = np.fromfile(b, "<f4").astype(float)
+        rows = json.loads(j.read_text(encoding="utf8"))
+    out, most = [], []
+    for r in rows:
+        if r["kind"] not in SILL:
+            continue
+        q = v[r["start"]:r["start"] + r["count"]].reshape(-1, 3)
+        _, i = np.unique(np.floor(q[:, :2] / 2).astype(int), axis=0, return_inverse=True)
+        o = np.lexsort((q[:, 2], i.ravel()))
+        out.append(q[o][np.r_[True, np.diff(i.ravel()[o]) > 0]])      # the lowest vertex of every 2 m cell
+        most.append(np.full(len(out[-1]), SILL[r["kind"]]))
+    out, most = np.concatenate(out), np.concatenate(most)
+    x0, y0 = rasters.X0 + 3, rasters.Y0 + 3
+    ok = (out[:, 0] > x0) & (out[:, 0] < x0 + NX - 6) & (out[:, 1] > y0) & (out[:, 1] < y0 + NY - 6)
+    out, most = out[ok], most[ok]
+    g = gm.height(raw, out[:, 0], out[:, 1])
+    gap = np.abs(out[:, 2] - g)
+    out[:, 2] = np.where(gap < FOOT, out[:, 2], g)
+    return out[gap < most]
 
 
 def door_points():
@@ -147,7 +180,7 @@ def across(m, walks, kerbs):
         w["lo"], w["hi"] = lo, hi
 
 
-def condition(raw, model=None, log=print, window=None):
+def condition(raw, model=None, log=print, window=None, reasons=None):
     """The corrected copy of `raw` ([NY][NX], local heights); `window` (x0, y0, x1, y1): only there (for trials)."""
     raw = raw.astype(np.float64)
     m = model or gm.GroundModel()
@@ -169,6 +202,14 @@ def condition(raw, model=None, log=print, window=None):
     wall = gm.burn([(LineString(l["path"]).buffer(max(l["width"] / 2, 0.3)), 1) for l in m.walls if len(l["path"]) > 1]).astype(bool)
     skip = gm.burn([(g.buffer(0.4), 1) for g in m.stairs + m.ramps] + [(g, 1) for g in m.decks]).astype(bool)
 
+    # the bare-earth model is interpolated through every building, and that slope runs on into the paving beside it: the
+    # nearer the wall, the less a height says (and the farther it may be corrected)
+    jj, ii = gm.cell_of(X, Y)
+    jj, ii = np.minimum(jj // 2, (gm.NYF - 1) // 2), np.minimum(ii // 2, (gm.NXF - 1) // 2)
+    to_wall = ndi.distance_transform_edt(~bmask[::2, ::2])[jj, ii] * 2 * gm.FINE
+    steep = ndi.maximum_filter(np.hypot(*np.gradient(ndi.uniform_filter(raw, 3))), 5) > 0.10
+    bleed = (to_wall < BLEED) & steep & paved & (kind != gm.ROAD)
+    trust = np.where(bleed, np.clip((to_wall - 0.5) / BLEED, 0.15, 1.0) ** 2, 1.0)
     # ---- along and across the walks
     near = lambda p, g=12.0: window is None or bool(((p[:, 0] > window[0] - g) & (p[:, 0] < window[2] + g)
                                                      & (p[:, 1] > window[1] - g) & (p[:, 1] < window[3] + g)).any())
@@ -186,7 +227,15 @@ def condition(raw, model=None, log=print, window=None):
         same_ = paved & np.roll(paved, 2, a) & np.roll(paved, -2, a)
         bend |= q & same_
     bend = ndi.binary_dilation(bend, iterations=2) & paved
-    limit = np.where(bend, MOVE_EDGE, MOVE).ravel()
+    limit = np.where(bend, MOVE_EDGE, MOVE)
+    limit = np.where(bleed, MOVE_BANK, limit)
+    # a road is measured well: only a spot that stands out of its own surroundings is noise
+    on_road = (kind == gm.ROAD).astype(float)
+    mean = ndi.gaussian_filter(raw * on_road, 4) / np.maximum(ndi.gaussian_filter(on_road, 4), 1e-3)
+    mean += ndi.gaussian_filter((raw - mean) * on_road, 4) / np.maximum(ndi.gaussian_filter(on_road, 4), 1e-3)
+    spike = ndi.binary_dilation((np.abs(raw - mean) > MOVE) & (kind == gm.ROAD), iterations=2)
+    limit = np.where((kind == gm.ROAD) & ~spike, MOVE, limit).ravel()
+    why = np.where(bleed, 1, np.where(kind == gm.ROAD, 2 * (spike & bend), 2 * bend)).ravel()
     for w in walks:
         p, n, lo, hi = w["p"], w["n"], w["lo"], w["hi"]
         at = lambda o: (p[:, 0] + n[:, 0] * o, p[:, 1] + n[:, 1] * o)
@@ -211,7 +260,9 @@ def condition(raw, model=None, log=print, window=None):
         for P in (A, B, C):
             for sel, most in ((tilt, MOVE_EDGE), (bank, MOVE_BANK)):
                 n_ = gm.triangle(P[0][sel], P[1][sel])[0].ravel()
+                n_ = n_[kind.ravel()[n_] != gm.ROAD]
                 limit[n_] = np.maximum(limit[n_], most)
+                why[n_] = np.where(why[n_] == 0, 3 if most == MOVE_EDGE else 4, why[n_])
         S.add([B, A], [1, -1], c * width, 20.0 * ok * np.minimum(1.5 / width, 2))
         S.add([A, B, C], [1, 1, -2], 0.0, 6.0 * ok)
         for P, k in ((A, .5), (C, 1.0), (B, .5)):     # second differences over 1 m, every half metre
@@ -266,7 +317,15 @@ def condition(raw, model=None, log=print, window=None):
     # ---- doors and stair ends stay where the models meet the ground
     door = door_points()
     if len(door):
-        S.add([door.T], [1], H(*door.T), 15.0)
+        # only where the ground in front is level: else the height at the door is the building's slope, not a threshold
+        ring = [H(door[:, 0] + 3 * np.cos(t), door[:, 1] + 3 * np.sin(t)) for t in np.arange(0, 6.28, 0.785)]
+        out = np.stack([np.where(bmask[gm.cell_of(door[:, 0] + 3 * np.cos(t), door[:, 1] + 3 * np.sin(t))], np.nan, z)
+                        for t, z in zip(np.arange(0, 6.28, 0.785), ring)])
+        z = H(*door.T)
+        level = np.nanmax(np.abs(np.where(np.isnan(out), z, out) - z), 0) < 0.3
+        S.add([door.T], [1], z, 15.0 * level)
+    feet = hero_feet(raw)
+    S.add([feet[:, :2].T], [1], feet[:, 2], 60.0)
     for st in m.L["steps"] + m.L["ramps"]:
         for edge, z in ((st["bottom"], st.get("zBottom")), (st["top"], st.get("zTop"))):
             other = st["top"] if edge is st["bottom"] else st["bottom"]
@@ -284,8 +343,7 @@ def condition(raw, model=None, log=print, window=None):
     lam = lattice_wave(WAVE["square"], 1.0)
     wallnode = wall[gm.cell_of(X, Y)]
     same = np.where(paved & ~inside & ~hold, np.where(kind == gm.ROAD, 1, np.where(kind == gm.WALK, 2, 3)), 0)
-    jj, ii = gm.cell_of(X, Y)       # half resolution: the distance transform is the memory peak
-    wide = ndi.distance_transform_edt(big[::2, ::2])[np.minimum(jj // 2, (gm.NYF - 1) // 2), np.minimum(ii // 2, (gm.NXF - 1) // 2)] * 2 * gm.FINE > 1.5
+    wide = ndi.distance_transform_edt(big[::2, ::2])[jj, ii] * 2 * gm.FINE > 1.5
     rows = []
     for a in ((0, 1), (1, 0)):
         c0 = node[a[0]:NY - a[0], a[1]:NX - a[1]].ravel()
@@ -317,7 +375,7 @@ def condition(raw, model=None, log=print, window=None):
     use = np.diff(A.tocsr().indptr) > 0
     b = t - (S_dot(S, r0))
     A, b, w = A.tocsr()[use], b[use], w[use]
-    data = np.where(paved & ~inside, 1.0, MU / FADE ** 2).ravel()[f]
+    data = np.where(paved & ~inside, trust, MU / FADE ** 2).ravel()[f]
     data = np.where(inside.ravel()[f], 0.02, data)
     on = (paved & ~inside).ravel()[f]
     K = (A.T @ sp.diags(w) @ A + L.T @ L).tocsr()
@@ -327,15 +385,26 @@ def condition(raw, model=None, log=print, window=None):
     log(f"  conditioning: {len(f)} nodes, {len(b)} equations, {len(walks)} walks; {cliffs / 2:.0f} m of walk on a real drop left alone")
     for it in range(ROUNDS):
         h = np.where(on, np.minimum(1.0, HUBER / np.maximum(np.abs(d), 1e-6)), 1.0)
-        h = np.maximum(h, 0.08) + np.where(np.abs(d) > lim, 12.0 * (1 - lim / np.maximum(np.abs(d), 1e-6)), 0) / data
-        M = K + sp.diags(data * h)
+        h = np.maximum(h, 0.08)
+        over = np.where(np.abs(d) > lim, 30.0, 0.0)     # past its limit a node is pulled back to the limit
+        M = K + sp.diags(data * h + over)
         di = 1 / M.diagonal()
-        d, info = cg(M, g, x0=d, rtol=1e-5, maxiter=1500, M=LinearOperator(M.shape, lambda v: di * v))
+        d0 = d
+        d, info = cg(M, g + over * np.sign(d) * lim, x0=d, rtol=1e-5, maxiter=1500, M=LinearOperator(M.shape, lambda v: di * v))
+        if it > 3 and np.percentile(np.abs(d - d0), 99.95) < 0.004:
+            break
+        log(f"    round {it + 1}: change p99.95 {np.percentile(np.abs(d - d0), 99.95) * 100:.1f} cm, over the limit {np.mean(np.abs(d) > lim + 0.01) * 100:.2f} %")
+    log(f"  {it + 1} rounds, last change p99.95 {np.percentile(np.abs(d - d0), 99.95) * 100:.1f} cm")
     d = np.clip(d, -lim, lim)
     out = raw.copy().ravel()
     out[f] += d
     log(f"  moved: {np.mean(np.abs(d[on]) > 0.15) * 100:.1f} % of the paved nodes by more than 0.15 m, median {np.median(np.abs(d[on])) * 100:.1f} cm, "
         f"p95 {np.percentile(np.abs(d[on]), 95) * 100:.1f} cm")
+    big = on & (np.abs(d) > MOVE + 0.01)
+    log("  why more than 0.15 m: " + ", ".join(f"{t} {int((big & (why[f] == k)).sum())}" for k, t in enumerate(
+        ("no reason", "slope running out of a building", "bent by noise", "walk tilted by an edge", "walk on a bank"))))
+    if reasons is not None:
+        reasons[:] = [why.reshape(NY, NX)]
     return out.reshape(NY, NX)
 
 
@@ -352,4 +421,6 @@ if __name__ == "__main__":
     h = rasters.load()["dem"] - ELEV_OFFSET
     build_terrain.apply_patches(h)
     win = [float(v) for v in sys.argv[2:6]] or None
-    condition(h, window=win).astype("<f4").tofile(sys.argv[1])
+    why = []
+    condition(h, window=win, reasons=why).astype("<f4").tofile(sys.argv[1])
+    why[0].astype("u1").tofile(sys.argv[1] + ".why")
