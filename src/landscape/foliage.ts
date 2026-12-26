@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { envUniforms } from '../env';
+import { LEAF_REPEAT, leafUniforms } from './closeup';
 import { finalizeMaterial, NOISE3_CELLS, noise3Texture, trackShadingDetail } from '../render/materials';
 import { GLSL_NOISE } from './util';
 
@@ -33,6 +34,9 @@ export interface FoliageOptions {
   /** thinning: bare / thin gaps show the twig network (default) or are simply discarded (tree crowns, whose bare
    *  trees draw real branches: src/landscape/bareTrees.ts). A uniform, so both share one program */
   twigs?: boolean;
+  /** the face of a clipped hedge (src/landscape/hedges.ts): attribute aHedge = metres (along, round it). From medium up
+   *  baked leaves (closeup.ts) instead of the fine noise; no wind sway: clipped twigs stand still */
+  hedge?: boolean;
   /** strength of clump shading 0..1 */
   clump?: number;
   /** pulled tree crowns (src/landscape/treeField.ts): the uniforms their vertex fetch needs (uPull, and uMorph in the
@@ -78,6 +82,9 @@ varying float vLeaf;
 #ifdef LS_FAR
 attribute float aRank; uniform vec4 uFar; uniform float uFarUp;
 #endif
+#ifdef LS_HEDGE
+attribute vec2 aHedge; varying vec2 vHedge;
+#endif
 `;
 const VERT_BODY = /* glsl */ `
 #ifdef USE_INSTANCING
@@ -93,6 +100,9 @@ const VERT_BODY = /* glsl */ `
 #endif
 #ifdef LS_THIN
   vLeaf = aLeaf;
+#endif
+#ifdef LS_HEDGE
+  vHedge = aHedge;
 #endif
 #ifdef LS_FAR
   {
@@ -122,6 +132,10 @@ varying float vLeaf;
 #endif
 #ifndef CM_DETAIL
   #define CM_DETAIL 2
+#endif
+#if defined( LS_HEDGE ) && CM_DETAIL >= 1
+  #define LS_LEAVES
+  uniform sampler2D uHedgeLeaf; varying vec2 vHedge; vec4 lsHl;
 #endif
 ${GLSL_NOISE}
 #if CM_DETAIL >= 3
@@ -160,7 +174,17 @@ function thinBlock(thinning: boolean) {
       // fwidth sums both axes (half of it is the footprint); one mip finer still keeps the leaf grain crisp
       lsLod0 = log2(max(lsPw * ${(LS_TEXELS / 4).toFixed(1)}, 1e-4));
     #endif`;
-  if (!thinning) return `${lod}\nfloat lsM = lsLeafMask(vLeafP);`;
+  if (!thinning) return `${lod}
+    #ifdef LS_LEAVES
+      lsHl = texture2D(uHedgeLeaf, vHedge * ${LEAF_REPEAT.toFixed(4)});
+      #if CM_DETAIL >= 3
+        float lsM = lsNoise3(vLeafP * 2.6);
+      #else
+        float lsM = lsTexN3(vLeafP * 2.6, 2.6);
+      #endif
+    #else
+      float lsM = lsLeafMask(vLeafP);
+    #endif`;
   return /* glsl */ `
     ${lod}
     #if CM_DETAIL < 3
@@ -229,7 +253,10 @@ function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Recor
     .replace('#include <color_fragment>', `#include <color_fragment>
       ${thinBlock(thinning)}
       diffuseColor.rgb *= mix(1.0, 0.62 + 0.75 * (1.0 - lsM), uClump);
-      #if CM_DETAIL >= 3
+      #ifdef LS_LEAVES
+        // each leaf its own light and hue, young ones yellower; dark between them (0.55 = the tile's mean light)
+        diffuseColor.rgb *= lsHl.r * 1.8 * mix(vec3(0.9, 0.96, 1.0), vec3(1.16, 1.06, 0.86), lsHl.g);
+      #elif CM_DETAIL >= 3
         diffuseColor.rgb *= 1.0 + (lsNoise3(vLeafP * uLeafScale * 6.0) - 0.5) * 0.25 * uClump;
       #elif CM_DETAIL >= 1
         diffuseColor.rgb *= 1.0 + (lsTexN3(vLeafP * uLeafScale * 6.0, uLeafScale * 6.0) - 0.5) * 0.25 * uClump;
@@ -242,7 +269,11 @@ function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Recor
       #if CM_DETAIL >= 1
       {
         // bumpy leaf clumps: perturb the normal by the clump mask
-        float lsH = lsM * 0.6 / uLeafScale * uClump;
+        #ifdef LS_LEAVES
+          float lsH = lsM * 0.05 + lsHl.b * 0.014;
+        #else
+          float lsH = lsM * 0.6 / uLeafScale * uClump;
+        #endif
         vec2 dH = vec2(dFdx(lsH), dFdy(lsH));
         vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
         vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
@@ -264,6 +295,7 @@ function makeUniforms(o: FoliageOptions) {
     uTwigOn: { value: o.twigs === false ? 0 : 1 },
     // built on first upload
     uLsNoise3: { get value() { return noise3Texture(); } },
+    ...(o.hedge ? leafUniforms : {}),
     ...o.pull,
     ...o.far,
   };
@@ -274,9 +306,9 @@ export function foliageMaterial(o: FoliageOptions = {}): THREE.MeshStandardMater
   const mat = new THREE.MeshStandardMaterial({ vertexColors: !pull, roughness: 0.85, metalness: 0, side: o.side ?? THREE.FrontSide });
   const uniforms = makeUniforms(o);
   const thin = !!o.thinning;
-  mat.defines = { ...(thin ? { LS_THIN: '' } : {}), ...(pull ? { LS_PULL: '' } : {}), ...(o.far ? { LS_FAR: '' } : {}) };
+  mat.defines = { ...(thin ? { LS_THIN: '' } : {}), ...(pull ? { LS_PULL: '' } : {}), ...(o.far ? { LS_FAR: '' } : {}), ...(o.hedge ? { LS_HEDGE: '', CM_NO_SWAY: '' } : {}) };
   mat.onBeforeCompile = (s) => patch(s, uniforms, false, thin, pull);
-  mat.customProgramCacheKey = () => `cmusim-foliage-${thin ? 1 : 0}${pull ? 'p' : ''}${o.far ? 'f' : ''}`;
+  mat.customProgramCacheKey = () => `cmusim-foliage-${thin ? 1 : 0}${pull ? 'p' : ''}${o.far ? 'f' : ''}${o.hedge ? 'h' : ''}`;
   mat.userData.foliageUniforms = uniforms;
   return finalizeMaterial(mat, 'foliage');
 }
