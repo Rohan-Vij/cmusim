@@ -20,7 +20,7 @@ RED = "#9c3a33"
 STRIPE = 1.0                # red and bare bands of a turn zone (m along the lane)
 LINE_W, LINE_DASH = 0.2, [1.0, 1.0]
 TEXT_FIRST, TEXT_EVERY = 9.0, 40.0
-UNCUT = ("frew_",)          # the lines of the buggy course on Frew Street stay as they are
+UNCUT = ("frew_", "scaife_fire_lane")   # the paint on Frew Street (buggy course) stays as it is
 
 
 def _pts(g):
