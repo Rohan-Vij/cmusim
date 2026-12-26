@@ -78,6 +78,12 @@ const HOOK = () => {
   const bd = WebGL2RenderingContext.prototype.bufferData;
   WebGL2RenderingContext.prototype.bufferData = function (t, d, ...r) { bytes.buf += typeof d === 'number' ? d : d?.byteLength ?? 0; return bd.call(this, t, d, ...r); };
   window.__bytes = bytes;
+  // what happened when, for the long frames of --after: main thread tasks, first draws of a program, streamed levels
+  const events = (window.__events = []), used = new WeakSet(), names = new WeakMap(), use = G.useProgram, lk = G.linkProgram;
+  G.linkProgram = function (p) { const n = window.__timeline.length, r = lk.call(this, p); names.set(p, window.__timeline[n]?.name); return r; };
+  G.useProgram = function (p) { if (p && !used.has(p)) { used.add(p); events.push([performance.now(), 'use', names.get(p)]); } return use.call(this, p); };
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) events.push([e.startTime, 'task', Math.round(e.duration)]); }).observe({ type: 'longtask' });
+  addEventListener('cmusim:scene-changed', (e) => events.push([performance.now(), 'scene', `${e.detail?.source}:${e.detail?.id ?? ''}`]));
 };
 
 function profileReport(p, top, from, to) {
@@ -114,7 +120,7 @@ try {
     const open = async () => {
       const page = await ctx.newPage();
       page.on('pageerror', (e) => console.log('page error:', String(e)));
-      page.on('console', (m) => { if ((m.type() === 'error' && !/404/.test(m.text())) || /\[graphics\]/.test(m.text())) console.log('console:', m.text().slice(0, 300)); });
+      page.on('console', (m) => { if ((m.type() === 'error' && !/404/.test(m.text())) || /\[graphics\]/.test(m.text())) console.log('console:', m.text().slice(0, 700)); });
       if (has('programs')) await page.addInitScript(() => { window.__serial = true; });
       await page.addInitScript(HOOK);
       let cdp = null;
@@ -142,11 +148,11 @@ try {
       for (const e of performance.getEntriesByType('measure')) if (e.name.startsWith('cm:')) { const k = e.name.slice(3); (m[k] ??= { n: 0, ms: 0, at: e.startTime }).n++; m[k].ms += e.duration; m[k].end = e.startTime + e.duration; }
       res.measures = m;
       res.timeline = window.__timeline.map((e) => ({ ...e }));
-      const dts = []; let last = 0; const at = [];
+      const dts = []; let last = 0, buf = window.__bytes.buf; const at = [], worst = [];
       if (walk) { c.teleport(-60, -60, 40, true); c.player.feet.y += 25; c.look(-12); }
       await new Promise((done) => {
         const f = (n) => {
-          if (last) { dts.push(n - last); if (n - last > 120) at.push([Math.round(n - t), Math.round(n - last)]); if (walk) { const s = (n - last) / 1000 * 9; c.player.feet.x += s; c.player.feet.z -= s * 0.6; c.camera.rotation.y += (n - last) / 1000 * 0.12; } }
+          if (last) { dts.push(n - last); if (n - last > 120) at.push([Math.round(n - t), Math.round(n - last)]); if (n - last > 700) worst.push({ from: last, to: n, mb: (window.__bytes.buf - buf) / 1e6 }); buf = window.__bytes.buf; if (walk) { const s = (n - last) / 1000 * 9; c.player.feet.x += s; c.player.feet.z -= s * 0.6; c.camera.rotation.y += (n - last) / 1000 * 0.12; } }
           last = n;
           if (n - t < secs * 1000) requestAnimationFrame(f); else done();
         };
@@ -154,6 +160,13 @@ try {
       });
       const s = [...dts].sort((a, b) => a - b);
       res.after = { frames: s.length, median: s[s.length >> 1], p95: s[Math.floor(s.length * 0.95)], worst: s[s.length - 1], hitches: at };
+      await new Promise((ok) => setTimeout(ok, 300)); // the last long tasks are reported late
+      const T = window.__timeline;
+      res.worst = worst.map((w) => {
+        const near = (x) => x >= w.from - 100 && x <= w.to;
+        return `${Math.round(w.from - t)}+${Math.round(w.to - w.from)} ms: ${w.mb.toFixed(1)} MB buffers, issued [${T.filter((e) => near(e.from)).map((e) => e.name)}], finished [${T.filter((e) => e.to && near(e.to)).map((e) => `${e.name} ${Math.round(e.to - e.from)}`)}], ` +
+          window.__events.filter((e) => near(e[0])).map((e) => `${e[1]} ${e[2]}@${Math.round(e[0] - w.from)}`).join(' ');
+      });
       res.lateLinks = window.__links.length - res.linksAtReady;
       res.q = c.pipeline.quality;
       return res;
@@ -166,6 +179,7 @@ try {
     console.log(`programs (issued to ready, in parallel): ${done.filter((e) => e.name === 'GROUND').map(at).join(', ') || 'GROUND not finished'} | all others ready at ${Math.max(...rest.map((e) => e.to)).toFixed(0)} | last: ${rest.sort((a, b) => b.to - a.to).slice(0, 4).map(at).join(', ')}`);
     console.log('measures', Object.entries(r.measures).sort((a, b) => a[1].at - b[1].at).map(([k, v]) => `${k}${v.n > 1 ? `×${v.n}` : ''} ${v.ms.toFixed(0)}@${v.at.toFixed(0)}-${v.end.toFixed(0)}`).join(' | '));
     console.log(`after: ${r.after.frames} frames, median ${r.after.median.toFixed(1)}, p95 ${r.after.p95.toFixed(1)}, worst ${r.after.worst.toFixed(0)} ms; >120 ms at [ms after ready, ms]: ${JSON.stringify(r.after.hitches)}`);
+    for (const w of r.after.worst > 700 ? r.worst : []) console.log(`  long frame ${w}`);
     if (has('programs')) {
       const pr = await page.evaluate(() => window.__progs);
       if (opt('dump', null)) fs.writeFileSync(opt('dump'), JSON.stringify(pr));

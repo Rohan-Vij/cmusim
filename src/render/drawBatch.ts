@@ -47,6 +47,13 @@ export function batchKey(o: THREE.Object3D): string | null {
 }
 
 /** starts, counts: the ranges of this frame; ids, keys: the visible members (camera pass: distance above ID_BITS) */
+/**
+ * Attributes that drop their CPU copy once uploaded (terrain normals, src/main.ts releaseAttributes): the batches take
+ * that over, so a single draw of a member during the warm-up can't take away what the merge still has to read.
+ */
+const kept = new Map<THREE.BufferAttribute, { drop: () => void; users: number }>();
+const noop = () => { /* taken over */ };
+
 interface View { mesh: THREE.Mesh; starts: Int32Array; counts: Int32Array; keys: Uint32Array; n: number }
 const ID_BITS = 14, ID_MASK = (1 << ID_BITS) - 1, DIST_MAX = 2 ** (32 - ID_BITS) - 1;
 
@@ -74,6 +81,11 @@ export class DrawBatch {
       const g = m.geometry, total = g.index ? g.index.count : g.attributes.position.count, s = Math.min(g.drawRange.start, total);
       this.range(Math.min(g.drawRange.count, total - s));
     }
+    for (const a of new Set(members.flatMap((m) => Object.values(m.geometry.attributes) as THREE.BufferAttribute[]))) {
+      const k = kept.get(a);
+      if (k) k.users++;
+      else if (Object.hasOwn(a, 'onUploadCallback')) { kept.set(a, { drop: a.onUploadCallback, users: 1 }); a.onUploadCallback = noop; }
+    }
     // stand-ins until the buffers are merged: three picks the program by the attributes
     for (const [k, a] of Object.entries(members[0].geometry.attributes)) this.geometry.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a.itemSize), a.itemSize));
     if (twin || members[0].geometry.index) this.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(3), 1));
@@ -94,7 +106,13 @@ export class DrawBatch {
     else this.bytes = this.merge(members);
     for (const v of this.views) if (v) this.adopt(v.mesh.geometry);
     // what drops its CPU copy once uploaded (terrain normals) is uploaded now, as part of the batch
-    for (const m of members) for (const a of Object.values(m.geometry.attributes) as THREE.BufferAttribute[]) { a.onUploadCallback?.(); if (!a.array) this.sole = true; }
+    for (const a of new Set(members.flatMap((m) => Object.values(m.geometry.attributes) as THREE.BufferAttribute[]))) {
+      const k = kept.get(a);
+      if (!k || --k.users > 0) continue;
+      kept.delete(a);
+      k.drop.call(a);
+      if (!a.array) this.sole = true;
+    }
     return true;
   }
 

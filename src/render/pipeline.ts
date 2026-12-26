@@ -908,8 +908,10 @@ export class RenderPipeline {
     const m = o as THREE.InstancedMesh & THREE.SkinnedMesh;
     if (!(m.isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) || !m.material) return false;
     if (m.isMesh) this.adoptStray(m);
+    if (!(o.layers.mask & this.camera.layers.mask)) return false; // never drawn (collision only)
+    // (a geometry without normals is shaded flat: another program)
     const g = m.geometry, key = `${m.isInstancedMesh ? (m.instanceColor ? 'ic' : 'i') : ''}${m.isSkinnedMesh ? 's' : ''}${(o as THREE.BatchedMesh).isBatchedMesh ? 'b' : ''}` +
-      `${g?.attributes.color?.itemSize === 4 ? 'a' : ''}${g?.attributes.tangent ? 't' : ''}${Object.keys(g?.morphAttributes ?? {}).join('')}`;
+      `${g?.attributes.color?.itemSize === 4 ? 'a' : ''}${g?.attributes.tangent ? 't' : ''}${g?.attributes.normal ? 'n' : ''}${Object.keys(g?.morphAttributes ?? {}).join('')}`;
     let fresh = false;
     for (const mat of [m.material].flat()) {
       const k = `${mat.id}|${mat.version}|${key}`;

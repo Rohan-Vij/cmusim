@@ -119,6 +119,24 @@ function freezeStatic(scene: THREE.Scene, roots: THREE.Object3D[]): number {
 }
 
 /**
+ * Drop the CPU copy of the static meshes' colours, normals and the like once they are on the GPU: nothing reads them
+ * back (raycasts, colliders and the contact shadows use positions and indices). Before the first draw.
+ */
+function releaseAttributes(roots: THREE.Object3D[]) {
+  const done = new Set<THREE.BufferAttribute>();
+  for (const root of roots) root.traverse((o) => {
+    const m = o as THREE.InstancedMesh;
+    if (!m.isMesh || m.isInstancedMesh || m.userData.dynamic) return;
+    for (const [name, a] of Object.entries(m.geometry.attributes)) {
+      const attr = a as THREE.BufferAttribute;
+      if (name === 'position' || !attr.isBufferAttribute || (attr as THREE.InstancedBufferAttribute).isInstancedBufferAttribute || done.has(attr)) continue;
+      done.add(attr);
+      attr.onUpload(() => { (attr as unknown as { array: null }).array = null; });
+    }
+  });
+}
+
+/**
  * Compile every program the session will need while the loading screen is still up.
  * pipeline.warmup() when the pipeline provides one; otherwise compileAsync with a HalfFloat render target bound
  * (the scene pass renders into one, so tone-mapping / colour-space variants match), then one real
@@ -309,6 +327,9 @@ async function main() {
   // static world: compose matrices once (atmosphere, player, perf/stress objects stay dynamic)
   const modelRoots = models.map((m) => m.root);
   const frozen = freezeStatic(scene, [terrain.mesh, procedural.mesh, bridges.group, railway.group, land.group, ...modelRoots]);
+  // (a hero's LOD0 goes back to the GPU after a stream-out, so it keeps its arrays: far shells only)
+  // (the procedural buildings keep theirs: the debug view draws them one by one, not from the merged buffers)
+  releaseAttributes([bridges.group, railway.group, ...models.map((m) => (m.root as THREE.LOD).levels[1].object)]);
   pipeline.cull.add(scene.children.filter((o) => !o.matrixAutoUpdate && !o.userData.dynamic)); // flat, pre-culled walks
   pipeline.cull.batchAll(); // static meshes that share a material become one draw
   load.lap('freeze');
