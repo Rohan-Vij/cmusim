@@ -38,6 +38,8 @@ const HEADWAY = 1.35, B_COMF = 2.0, B_MAX = 7;
 const THINK = 0.1;
 /** who has stood at a junction this long (s) is let in by crossing traffic that can stop for them */
 const PATIENCE = 40;
+/** seconds at the line after which a left turn is let through on the yellow */
+const GAPLESS = 8;
 
 export class Car {
   id = 0;
@@ -84,6 +86,8 @@ export class Car {
   waited = 0;
   /** `waited` when the last grant came, given back when it is revoked */
   waitedFor = 0;
+  /** no room only because cars keep driving through the short lane beyond, which has to be empty for a vehicle this long */
+  shut = false;
   /** standing for lack of room past the junction */
   noRoom = false;
   still = 0;
@@ -238,7 +242,7 @@ export class Traffic {
     c.ghost = null; c.route.length = 0; c.granted = 0; c.creeping = false;
     c.lat = c.latFrom = 0; c.latOdo = -1; c.curb = 0;
     c.leader = null; c.leaderGap = c.wall = Infinity;
-    c.arrived = -1; c.waited = c.waitedFor = c.still = c.blocker = c.honk = c.honked = 0; c.noRoom = false;
+    c.arrived = -1; c.waited = c.waitedFor = c.still = c.blocker = c.honk = c.honked = 0; c.noRoom = c.shut = false;
     c.brake = c.hazard = false; c.signal = 0;
     c.stopAt = -1; c.stopLane = null; c.dwell = c.doors = 0; c.phase = Math.floor(this.rand() * 97); c.gone = false; c.spawned = this.time; c.courtesy = -1; c.courtesyT = 0; c.forPeople = 0;
     // its place in the lane's order
@@ -361,7 +365,7 @@ export class Traffic {
 
   /** what the vehicle means to do on the lane it has just entered */
   private enterLane(c: Car, lane: Track) {
-    c.arrived = -1; c.waited = c.waitedFor = 0; c.noRoom = false; c.courtesy = -1;
+    c.arrived = -1; c.waited = c.waitedFor = 0; c.noRoom = c.shut = false; c.courtesy = -1;
     c.stopAt = -1; c.stopLane = null;
     const s = c.odo - c.on0[0];
     if (c.service) this.buses!.enterLane(c, lane);
@@ -478,7 +482,8 @@ export class Traffic {
     if (control === 'signal' && !inside && (k === 0 || from.len >= 14)) {
       const light = this.o.signals.lane(from.id, this.time);
       if (light === 'red') return 1;
-      if (light === 'yellow' && this.canStop(c, d, 2.6)) return 1;
+      // (a left turn that found no gap all through the green goes as the oncoming cars stop)
+      if (light === 'yellow' && this.canStop(c, d, 2.6) && !(k === 0 && u.kind === 'left' && c.waited > GAPLESS && d < 1.5 && this.o.signals.lane(from.id, this.time + 1.5) !== 'red')) return 1;
       // let into two junctions at once, there is no stopping between them: the second light must still be on by then
       if (k > 0 && this.o.signals.lane(from.id, this.time + d / Math.max(6, c.v)) === 'red') return 1;
     }
@@ -518,7 +523,7 @@ export class Traffic {
         if (b?.service && b.waited > 3 && b.route[0] === x.other && !b.noRoom && !b.stopLane && this.o.signals.lane(L.id, this.time) !== 'red') return 2;
       }
       const h = x.long ? undefined : headOf(L);
-      if (h && h !== c && h.waited > PATIENCE && h.waited > c.waited && h.route[0] === x.other && !h.noRoom && !h.granted && !h.stopLane &&
+      if (h && h !== c && h.waited > PATIENCE && h.waited > c.waited && h.route[0] === x.other && (!h.noRoom || h.shut) && !h.granted && !h.stopLane &&
         (control !== 'signal' || this.o.signals.lane(L.id, this.time) === 'green')) return 2;
     }
     // vehicles on their way that go first
@@ -535,7 +540,7 @@ export class Traffic {
         if (h.route[0] !== w) { if (!h.granted && h.v < 1 && L.len - h.s < 40) break; continue; } // the queue behind it is going nowhere
         seen++;
         if (h.granted) continue; // counted among the holders
-        if (h.v < 1 && (h.noRoom || (h.waited > 5 && c.waited > h.waited))) continue; // it can't go itself: the longer wait goes first
+        if (h.v < 1 && ((h.noRoom && !(h.shut && h.waited > PATIENCE)) || (h.waited > 5 && c.waited > h.waited))) continue; // it can't go itself: the longer wait goes first
         const dist = L.len - h.s;
         if (c.waited > PATIENCE && c.waited > h.waited && this.canStop(h, dist, 2)) continue; // they let us in
         if (control === 'signal' && this.o.signals.lane(L.id, this.time) === 'yellow' && this.canStop(h, dist, 2.6)) continue;
@@ -548,7 +553,7 @@ export class Traffic {
 
   /** ask for the next ungranted turn; true when it (and what must be taken with it) is granted */
   private request(c: Car, d: number): boolean {
-    c.noRoom = false;
+    c.noRoom = c.shut = false;
     const list = this.turnByLane;
     list.length = 0;
     let at = d;
@@ -564,14 +569,14 @@ export class Traffic {
       // a crosswalk on the way out is kept free: count on nobody ahead moving up
       if (u.walks.length && to.cars.length) { const l = to.cars[to.cars.length - 1] as Car; if (l !== c) room -= Math.min(6, l.v * 0.8) + 1; }
       if (to.len >= need) {
-        if (room < need) { c.noRoom = true; c.blocker = 2; return false; }
+        if (room < need) { c.noRoom = true; c.shut = to.len < need + 8 && to.cars.length > 0 && (to.cars[to.cars.length - 1] as Car).v > 1; c.blocker = 2; return false; }
         break;
       }
       if (to.edgeOut && !to.outs.length) break;
       // it just fits, with nobody else on it: it may stand there (a bus on the short links between two junctions)
       if (to.len >= c.type.length + SNUG && room >= to.len - 0.1) break;
       // shorter than the vehicle: only right through, and only when it is empty
-      if (room < to.len - 0.5) { c.noRoom = true; c.blocker = 2; return false; }
+      if (room < to.len - 0.5) { c.noRoom = c.shut = true; c.blocker = 2; return false; }
       at += u.len + to.len;
       if (k >= 3) break;
     }
@@ -849,8 +854,10 @@ export class Traffic {
     if (t.isLane) {
       if (turn) {
         // a light that changed while there is room to stop: the grant is off
-        if (c.granted && this.net.junctions.get(turn.junction)?.control === 'signal' && this.canStop(c, toEnd, 3) && toEnd > 0.1 &&
-          this.o.signals.lane(t.id, this.time) !== 'green') this.revoke(c);
+        if (c.granted && this.net.junctions.get(turn.junction)?.control === 'signal' && this.canStop(c, toEnd, 3) && toEnd > 0.1) {
+          const light = this.o.signals.lane(t.id, this.time);
+          if (light === 'red' || (light === 'yellow' && !(turn.kind === 'left' && c.waitedFor > GAPLESS && toEnd < 1.5))) this.revoke(c);
+        }
         const line = Math.max(0, toEnd - 0.5);
         const near = 8 + c.v * 1.2 + (c.v * c.v) / (2 * 1.5);
         const first = !this.ungrantedAhead(c, t);
@@ -1043,7 +1050,9 @@ export class Traffic {
         const g = c.leaderGap - 0.4;
         if (ds > g) { ds = Math.max(0, g); c.v = Math.min(c.v, Math.max(0, c.leader.v)); if (c.v > 1) this.counts.clamps++; }
       }
-      if (ds > c.wall) { ds = Math.max(0, c.wall); if (c.v > 1.2) this.counts.clamps++; c.v = 0; }
+      // somebody steps close to a vehicle that creeps along: stopped within a few centimetres, not from one frame to the next
+      if (ds > c.wall && c.blocker === 3 && c.v < 1.6) { c.v = Math.max(0, c.v - 9 * dt); ds = c.v * dt; }
+      else if (ds > c.wall) { ds = Math.max(0, c.wall); if (c.v > 1.2) this.counts.clamps++; c.v = 0; }
       c.odo += ds;
       c.wall -= ds;
       c.leaderGap -= ds;

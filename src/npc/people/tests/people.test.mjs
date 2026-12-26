@@ -15,7 +15,7 @@ const vite = await createServer({ root, logLevel: 'error', configFile: false, ca
 after(() => vite.close());
 const { decodePeople } = await vite.ssrLoadModule('/src/npc/people/data.ts');
 const { person } = await vite.ssrLoadModule('/src/npc/people/look.ts');
-const { gaitFor, overlayOf, seatedClip, standingClip } = await vite.ssrLoadModule('/src/npc/people/motion.ts');
+const { gaitFor, overlayOf, seatedClip, standingClip, strideFor } = await vite.ssrLoadModule('/src/npc/people/motion.ts');
 const { ACTIVITIES } = await vite.ssrLoadModule('/src/npc/types.ts');
 const { BONES, LOOK_W } = await vite.ssrLoadModule('/src/npc/people/shaders.ts');
 const file = fs.readFileSync(path.join(root, 'public/models/characters/npc_people.bin'));
@@ -88,6 +88,19 @@ test('people keep a natural tempo at every walking and running speed', () => {
       assert.ok(k > 0.7 && k < 1.5, `${c.name} at ${v} m/s: tempo ${k.toFixed(2)}`);
     }
   }
+});
+
+test('slow steps are short, never the long stride in slow motion', () => {
+  const clips = new Map(meta.clips.map((c) => [c.name, c])), p = person(5, 0, CLIMATES[2]);
+  let last = 0;
+  for (let v = 0.15; v < 1.6; v += 0.05) {
+    const c = clips.get(gaitFor(clips, p, v, null)), k = v / (c.stride / c.seconds), s = strideFor(k), step = s * c.stride;
+    assert.ok(s > 0.2 && s <= 1);
+    assert.ok(k / s > 0.42, `tempo ${(k / s).toFixed(2)} at ${v.toFixed(2)} m/s`);
+    assert.ok(step > last - 0.25, `stride falls from ${last.toFixed(2)} to ${step.toFixed(2)} m at ${v.toFixed(2)} m/s`);
+    last = step;
+  }
+  for (const k of [0.8, 1, 1.3]) assert.equal(strideFor(k), 1);
 });
 
 test('gaits plant their feet: the standing foot moves back at the ground speed', () => {
