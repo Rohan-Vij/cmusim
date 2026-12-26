@@ -92,6 +92,9 @@ added ones too, out of where cars drive (carriageways, crosswalks, painted road,
 ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, and
 `src/landscape/tests/treesOffRoad.test.mjs` checks the built data, parking bays included. `pipeline/audit_streets.py`
 lists the trunks still in the way of walks.
+Last, `pipeline/walk_scraps.py` paves what is left bare between two pavings or between a walk and its kerb (specs drawn for
+an older kerb or stopping at their area's edge), like the walk beside it: surfaces `walk_scraps:<n>` under every spec
+surface. Run on its own it counts what is left.
 
 | Where | Axes |
 |---|---|
@@ -471,8 +474,8 @@ Rendering
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
 - `src/render/deviceFit.ts`: what a preset becomes on a lesser device: shadow tiles that fit `MAX_TEXTURE_SIZE`, half-float
   or 8-bit scene targets (and no AO or MSAA) without `EXT_color_buffer_float`.
-- `src/render/framePacer.ts`: `FramePacer`, at most three frames wait for the GPU: `src/main.ts` leaves a screen refresh
-  out while they do. Without it a slow GPU let the page queue up to a second or two of frames, then stand still.
+- `src/render/framePacer.ts`: `FramePacer`: `src/main.ts` leaves a screen refresh out while over 150 ms of work
+  waits for the GPU (a fast GPU never gets there, whatever the screen's rate). Without it a slow GPU let the page queue up to a second or two of frames, then stand still.
 - `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.

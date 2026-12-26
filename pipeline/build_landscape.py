@@ -1149,6 +1149,11 @@ def main(only=None, out_dir=None, raw_dir=None):
         for t in tc["in_road"]:
             print(f"  ERROR: tree {t['id']} stands in the road at ({t['x']}, {t['y']})")
         failed |= bool(tc["in_road"])
+    # bare ground left between the pavings and at the kerbs, paved like the walk beside it (pipeline/walk_scraps.py)
+    import walk_scraps
+    fills, found = walk_scraps.pave(merged, trees, out_dir)
+    merged["surfaces"] = fills + merged["surfaces"]
+    print(f"[walk_scraps] {walk_scraps.summary(found)} paved")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "landscape.json").write_text(json.dumps(merged, separators=(",", ":")))
     (out_dir / "trees.json").write_text(json.dumps({"source": "lidar CHM + landscape specs", "trees": trees}, separators=(",", ":")))
