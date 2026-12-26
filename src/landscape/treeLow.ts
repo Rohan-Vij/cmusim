@@ -21,7 +21,9 @@ import { bulbColour, TRUNK, windStrand, type TreeItem, type TreeSet } from './tr
  * camera moves); every other tree gets a soft ground blob offset along the sun (one instanced draw).
  * Every program exists at load (warm stand-ins).
  */
-const NEAR_CAST = 30;
+const NEAR_CAST = 60;
+/** m the casters reach further (TreeShadows) */
+const REST = 60;
 /** leaf density below which a deciduous tree draws as bare branch strokes at low */
 const BARE = 0.35;
 
@@ -164,7 +166,7 @@ export async function installTreeLow(set: TreeSet, quality: string) {
     if (canopy) canopy.group.visible = low || warming;
     impostorUniforms.uImpSolid.value = low ? 1 : 0;
     if (lights && fullLights) lights.geometry = low && lowLights ? lowLights : fullLights;
-    shadows.setActive(low ? lowKinds : null, NEAR_CAST, warming);
+    shadows.setActive(low ? lowKinds : null, NEAR_CAST, REST, warming);
     dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'trees' } }));
   };
 

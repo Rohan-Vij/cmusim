@@ -9,13 +9,16 @@ import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js
 import type { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { env } from '../env';
+import { CompileGate } from './compileGate';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
+import { LeanChain } from './leanChain';
 import { finalizedMaterials, finalizeMaterial, getShadingDetail, renderUniforms, setShadingDetail } from './materials';
 import { CINEMA, defaultQuality, isQuality, QUALITY, setActiveQuality, type Quality, type QualitySettings, type Tier } from './quality';
 import type { ShadowCascades } from './shadowCascades';
+import './shadowReceiver';
 import { SHADOW_PROXY_LAYER, ShadowPolicy } from './shadowPolicy';
 
 export { SHADOW_PROXY_LAYER };
@@ -29,16 +32,16 @@ export { SHADOW_PROXY_LAYER };
  *         → OutputPass (ACES tone mapping, sRGB) → colour grade → SMAA/FXAA
  *   The post passes ping-pong between two single-sample HalfFloat targets without depth buffers;
  *   with msaa = 0 the scene draws straight into the first of them (which then carries the depth).
+ *   That classic chain serves ultra, cinema and ?cinematic. With `lean` (low, medium, high) src/render/leanChain.ts
+ *   does the same with half-size AO, quarter-size bloom and everything but the AA merged into one full-screen pass.
  *
  * Shadows: one SunLight (three r187 cascaded shadow light, 2 cascades in an atlas) that follows the
  * sun by day and the moon by night. sun.castShadow never changes after construction (flipping it
  * recompiles every program): a dim key light or switches.shadows = false clears the atlas once
- * instead. renderer.shadowMap.autoUpdate stays false; the atlas is re-rendered only when the camera,
- * the sun or a dynamic caster moved. With shadowInterval = shadowFarInterval = 1 (high, ultra) the whole
- * atlas redraws on such a frame. Above 1 (low, medium) each cascade tile is kept across frames
- * (src/render/shadowCascades.ts, its own chunk: padded, texel-snapped, world-locked fit) and redrawn alone, at most every
- * shadowInterval (near) / shadowFarInterval (far) frames, or at once when the view leaves what the tile
- * covers; a due far tile waits a frame when the near one redraws, so the two don't stack. Per-object
+ * instead. renderer.shadowMap.autoUpdate stays false. Static casters are cached (src/render/shadowCascades.ts, its own
+ * chunk): two tiles, near and far, each redrawn over several frames and only when the camera has used up its slack, the
+ * sun turned or a caster changed; moving casters are drawn over them every frame. Cinema, and the frames before the chunk
+ * arrives, use three's own whole-atlas render. The receiver shader is src/render/shadowReceiver.ts. Per-object
  * policy (cascade-0-only casters, distance-limited casters, layer-3 proxies, the 'major' caster set):
  * src/render/shadowPolicy.ts.
  *
@@ -47,10 +50,13 @@ export { SHADOW_PROXY_LAYER };
  *
  * Quality (contract C1): window 'cmusim:quality' {quality, settings} fires on construction, on every
  * setQuality / override and whenever 'cmusim:quality-request' arrives. setQuality() compiles the next
- * preset while the current one keeps rendering and swaps when ready. warmup() compiles everything
- * (scene, shadow depth, post passes; optionally other presets) so nothing compiles afterwards.
+ * preset while the current one keeps rendering and swaps when ready.
+ * Loading: precompile(object) starts an object's programs as soon as the loader has built it; warmup() then waits only
+ * for what the start position can show (every heading), the shadow depth and post programs. The rest compiles in the
+ * background a few objects per frame, behind src/render/compileGate.ts, which keeps a draw out until its program is
+ * ready instead of blocking the frame. settled() resolves when nothing is left.
  * Scene changes (contract C4): window 'cmusim:scene-changed' rescans shadow policy and lamps (and redraws the
- * atlas), except when only hero LOD0 levels streamed in / out and they hold nothing either scan acts on.
+ * tiles), except when only hero LOD0 levels streamed in / out and they hold nothing either scan acts on.
  *
  * Cinema (the video-only tier, ?quality=cinema or setQuality('cinema')): quality stays 'ultra' (what content builds
  * for), the settings are CINEMA, and the cinema chunk (./cinema, loaded on demand) patches the sky and the materials;
@@ -74,17 +80,15 @@ const LAMP_POOL_GAIN = LAMP_INTENSITY / (4.5 * 4.5 * Math.PI);
 const EMPTY_LAYER = 30;
 /** layer used while warming shadow-depth programs (the main pass sees nothing, the sun is on it) */
 const WARM_LAYER = 29;
-const DEG = Math.PI / 180;
-/** the SunLight's cascade count and the mask of all of them (src/render/shadowCascades.ts) */
-const CASCADES = 2;
-const ALL_CASCADES = 3;
+/** programs compiling at once behind the running game: the driver's compiler threads take cores from the frame loop */
+const BACKGROUND = 2;
 
 /**
  * Attribution switches (window.cmusim.pipeline.toggle(name, on?)). They survive quality changes.
  *   post         whole post chain (off = plain renderer.render, no tone-mapping pass)
  *   gtao, bloom, output, grade, aa   individual composer passes (skipped when off)
  *   shadows      sun/moon shadows (off = atlas cleared once, then never rendered; no recompile)
- *   shadowUpdate re-render the shadow atlas when the cadence asks (off = frozen map: isolates its cost)
+ *   shadowUpdate draw into the shadow maps (off = frozen maps: isolates its cost)
  *   lamps        pooled street-lamp point lights (off removes the lights: recompiles once)
  */
 export const PIPELINE_SWITCHES = ['post', 'gtao', 'bloom', 'output', 'grade', 'aa', 'shadows', 'shadowUpdate', 'lamps'] as const;
@@ -93,10 +97,17 @@ export type PipelineSwitch = (typeof PIPELINE_SWITCHES)[number];
 /** One post chain, cached per pass configuration so preset switches reuse its compiled programs. */
 interface PostChain {
   key: string;
+  /** the lean chain; the composer and its passes are then absent (see classic()) */
+  lean: LeanChain | null;
+  /** what the scene pass draws into (classic: === rt1 unless MSAA) */
+  sceneRT: THREE.WebGLRenderTarget;
+  w: number;
+  h: number;
+}
+interface ClassicChain extends PostChain {
+  lean: null;
   composer: EffectComposer;
   scenePass: RenderPass;
-  /** what the scene pass draws into (=== rt1 unless MSAA) */
-  sceneRT: THREE.WebGLRenderTarget;
   rt1: THREE.WebGLRenderTarget;
   rt2: THREE.WebGLRenderTarget;
   gtao: GTAOPass | null;
@@ -104,20 +115,19 @@ interface PostChain {
   output: OutputPass;
   grade: ShaderPass;
   aa: SMAAPass | FXAAPass | null;
-  w: number;
-  h: number;
 }
+const classic = (c: PostChain) => (c.lean ? null : (c as ClassicChain));
 
 export interface PipelineStats {
   /** PMREM regenerations since start */
   envRegens: number;
-  /** shadow-atlas renders requested by the cadence */
+  /** frames that drew into the shadow maps */
   shadowUpdates: number;
   /** one-off atlas clears (dim key light / shadows switched off) */
   atlasClears: number;
   /** meshes with a patched intersectsFrustum (shadowCascade / shadowMaxDist) */
   patchedCasters: number;
-  /** a userData.dynamic shadow caster exists (atlas re-renders every interval frame) */
+  /** a moving shadow caster exists (drawn every frame, see src/render/shadowPolicy.ts) */
   dynamicCasters: boolean;
   /** tile renders per cascade (near, far) since start */
   cascadeRenders: number[];
@@ -145,18 +155,20 @@ let extras: typeof import('./postExtras') | null = null;
 const extrasReady: Promise<void> = import('./postExtras')
   .then((m) => { extras = m; })
   .catch((e) => { console.warn('[pipeline] SMAA / GTAO chunk failed to load: FXAA and no AO instead', e); });
-/** Cascade tiles kept across frames (low / medium cadence); until this chunk arrives the whole atlas redraws. */
+/** Cached shadow tiles; until this chunk arrives three redraws the whole atlas. */
 let cascadesMod: typeof import('./shadowCascades') | null = null;
 const cascadesReady: Promise<void> = import('./shadowCascades')
   .then((m) => { cascadesMod = m; })
-  .catch((e) => { console.warn('[pipeline] shadow cascade chunk failed to load: whole-atlas cadence', e); });
+  .catch((e) => { console.warn('[pipeline] shadow cascade chunk failed to load: whole atlas every frame', e); });
 const effectiveAA = (s: QualitySettings) => (s.aa === 'smaa' && !extras ? 'fxaa' : s.aa);
-const effectiveAO = (s: QualitySettings) => (extras ? s.ao : 'off');
+const effectiveAO = (s: QualitySettings) => (extras || s.lean ? s.ao : 'off');
 
-const chainKey = (s: QualitySettings) => `${s.msaa}|${effectiveAA(s)}|${effectiveAO(s)}|${s.aoSamples}|${s.bloom ? 1 : 0}`;
+const chainKey = (s: QualitySettings) => s.lean ? `lean|${effectiveAA(s)}|${s.ao !== 'off' ? 1 : 0}|${s.bloom ? 1 : 0}` : `${s.msaa}|${effectiveAA(s)}|${effectiveAO(s)}|${s.aoSamples}|${s.bloom ? 1 : 0}`;
 
 /** Render targets owned by a post chain (its own + every pass's, one level of arrays deep). */
-function chainTargets(c: PostChain): THREE.WebGLRenderTarget[] {
+function chainTargets(chain: PostChain): THREE.WebGLRenderTarget[] {
+  const c = classic(chain);
+  if (!c) return chain.lean!.targets();
   const out = new Set<THREE.WebGLRenderTarget>([c.sceneRT, c.rt1, c.rt2]);
   for (const pass of c.composer.passes) {
     for (const v of Object.values(pass)) {
@@ -164,6 +176,17 @@ function chainTargets(c: PostChain): THREE.WebGLRenderTarget[] {
     }
   }
   return [...out];
+}
+
+/** ?cinematic: scripted captures keep the classic chain (src/cinematic/dof.ts inserts a pass into its composer) */
+const CINEMATIC = new URLSearchParams(location.search).has('cinematic');
+
+/** casters with the same key get the same shadow-depth program */
+function depthKind(o: THREE.Mesh): string {
+  const m = [o.material].flat()[0] as THREE.MeshStandardMaterial | undefined, g = o.geometry, i = o as unknown as THREE.InstancedMesh & THREE.SkinnedMesh;
+  const cut = !!m && (m.alphaTest > 0 || m.alphaToCoverage || !!m.displacementMap);
+  return [o.customDepthMaterial?.uuid, i.isInstancedMesh, !!i.instanceColor, i.isSkinnedMesh, (o as unknown as THREE.BatchedMesh).isBatchedMesh, (o as unknown as THREE.Points).isPoints, (o as unknown as THREE.Line).isLine,
+    m?.side, m?.shadowSide, cut && m.uuid, !!m?.map, !!m?.wireframe, Object.keys(g.morphAttributes).join(), Object.entries(g.attributes).map(([n, a]) => n + a.itemSize).join()].join('|');
 }
 
 const tick = () => new Promise<void>((res) => setTimeout(res, 16));
@@ -205,10 +228,6 @@ export class RenderPipeline {
   private clearAtlasPending = false;
   private shadowUpdates = 0;
   private atlasClears = 0;
-  /** view and sun at each cascade tile's last render (frame, camera position / rotation, sun direction) */
-  private readonly shTiles = Array.from({ length: CASCADES }, () => ({
-    frame: -Infinity, pos: new THREE.Vector3(Infinity, 0, 0), quat: new THREE.Quaternion(), sun: new THREE.Vector3(),
-  }));
   private depthWarmVersion = -1;
   /** hero ids of the 'heroes' / 'sign-text' scene changes since the last update(); otherChange: any other source */
   private readonly heroChanges = new Set<string>();
@@ -217,6 +236,11 @@ export class RenderPipeline {
   /** WebGL renderer string (WEBGL_debug_renderer_info) and the preset it maps to */
   readonly gpu: string;
   readonly gpuQuality: Quality;
+  private readonly gate: CompileGate;
+  /** objects whose programs still have to be started (warmup's tail), and materials x geometry layouts already started */
+  private compileQueue: THREE.Object3D[] = [];
+  private readonly compiled = new Set<string>();
+  private settleWaiters: (() => void)[] = [];
   quality: Quality;
   /** the cinema tier is on (quality is then 'ultra') */
   cinema = false;
@@ -234,6 +258,8 @@ export class RenderPipeline {
   constructor(opts: PipelineOptions) {
     ({ renderer: this.renderer, scene: this.scene, camera: this.camera } = opts);
     const r = this.renderer;
+    r.debug.checkShaderErrors = false; // it stalls on every program's first use; the compile gate reports failed links
+    this.gate = new CompileGate(r, this.scene, this.camera);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false; // the cadence in updateShadows() sets needsUpdate
@@ -309,13 +335,16 @@ export class RenderPipeline {
   /** the active tier: the preset, or 'cinema' */
   get tier(): Tier { return this.cinema ? 'cinema' : this.quality; }
 
-  private preset(): QualitySettings { return this.cinema ? CINEMA : QUALITY[this.quality]; }
+  private preset(q = this.quality, cinema = this.cinema): QualitySettings {
+    const s = cinema ? CINEMA : QUALITY[q];
+    return CINEMATIC && s.lean ? { ...s, lean: false } : s;
+  }
 
   /** fetch the cinema chunk once and install its sky, surface terms and sub-frame renderer */
   private loadCinema(): Promise<void> {
     return (this.cinemaReady ??= import('./cinema').then((m) => {
       this.cinemaFx = m.installCinema({
-        renderer: this.renderer, scene: this.scene, camera: this.camera, sun: this.sun, chain: () => this.chain,
+        renderer: this.renderer, scene: this.scene, camera: this.camera, sun: this.sun, chain: () => this.chain as ClassicChain, // the cinema tier never runs the lean chain
         once: () => this.renderOnce(), active: () => this.cinema && this.postEnabled, envSize: () => this.settings.envSize,
         samples: () => (this.cinema && this.accumulate && this.postEnabled ? this.settings.samples ?? 1 : 1),
         lit: () => this.switches.shadows && this.switches.shadowUpdate && this.sun.intensity > 0.01,
@@ -323,16 +352,16 @@ export class RenderPipeline {
     }).catch((e) => { console.warn('[pipeline] cinema chunk failed to load: ultra look instead', e); }));
   }
 
-  /** the active post chain's composer */
-  get composer(): EffectComposer { return this.chain.composer; }
-  private get gtao() { return this.chain.gtao; }
-  private get bloom() { return this.chain.bloom; }
-  private get aa() { return this.chain.aa; }
+  /** the active post chain's composer (null with the lean chain) */
+  get composer(): EffectComposer | null { return classic(this.chain)?.composer ?? null; }
+  private get gtao() { return this.chain.lean ? this.chain.lean.ao : classic(this.chain)!.gtao; }
+  private get bloom() { return this.chain.lean ? this.chain.lean.bloom : classic(this.chain)!.bloom; }
+  private get aa() { return this.chain.lean ? this.chain.lean.aa : classic(this.chain)!.aa; }
 
   get stats(): PipelineStats {
     return {
       envRegens: this.sky.regens,
-      shadowUpdates: this.shadowUpdates,
+      shadowUpdates: this.shadowUpdates + (this.cascades?.updates ?? 0),
       atlasClears: this.atlasClears,
       patchedCasters: this.policy.patched,
       dynamicCasters: this.policy.hasDynamic,
@@ -354,14 +383,15 @@ export class RenderPipeline {
    * post chain compile while the current one keeps rendering; the promise resolves once swapped.
    * A newer call supersedes a pending one.
    */
-  async setQuality(tier: Tier): Promise<void> {
+  async setQuality(tier: Tier, moment?: () => Promise<void>): Promise<void> {
     const cinema = tier === 'cinema', q = cinema ? 'ultra' : tier;
     if (!isQuality(q)) throw new Error(`unknown quality ${q} (low | medium | high | ultra | cinema)`);
     const token = ++this.qToken;
     const t0 = performance.now();
     if (cinema) await this.loadCinema();
-    const next = { ...(cinema ? CINEMA : QUALITY[q]), ...this.overrides };
-    await this.precompile(next);
+    const next = { ...this.preset(q, cinema), ...this.overrides };
+    await this.precompilePreset(next);
+    await moment?.(); // Auto swaps while the player stands still
     if (token !== this.qToken) return;
     this.quality = q;
     this.cinema = cinema;
@@ -407,7 +437,12 @@ export class RenderPipeline {
 
   private applySwitches() {
     const sw = this.switches;
-    const c = this.chain;
+    const c = classic(this.chain);
+    if (!c) {
+      const { gtao, bloom, output, grade, aa } = sw;
+      this.chain.lean!.on = { gtao, bloom, output, grade, aa };
+      return;
+    }
     if (c.gtao) c.gtao.enabled = sw.gtao;
     if (c.bloom) c.bloom.enabled = sw.bloom;
     if (c.aa) c.aa.enabled = sw.aa;
@@ -466,6 +501,12 @@ export class RenderPipeline {
 
   private buildChain(s: QualitySettings, w: number, h: number): PostChain {
     const r = this.renderer;
+    if (s.lean) {
+      const m = effectiveAA(s);
+      const lean = new LeanChain({ ao: s.ao !== 'off', bloom: s.bloom }, m === 'smaa' && extras ? new extras.SMAAPass() : m === 'fxaa' ? new FXAAPass() : null);
+      lean.setSize(w, h);
+      return { key: chainKey(s), lean, sceneRT: lean.sceneRT, w, h };
+    }
     const ms = s.msaa > 0;
     const ao = effectiveAO(s);
     const depthTex = ao !== 'off' || s.bloom; // GTAO and the bloom sky mask read the scene depth
@@ -561,14 +602,17 @@ export class RenderPipeline {
         }
       }
     }
-    return { key: chainKey(s), composer, scenePass, sceneRT, rt1, rt2, gtao, bloom, output, grade, aa, w, h };
+    const chain: ClassicChain = { key: chainKey(s), lean: null, composer, scenePass, sceneRT, rt1, rt2, gtao, bloom, output, grade, aa, w, h };
+    return chain;
   }
 
-  private sizeChain(c: PostChain, w: number, h: number) {
+  private sizeChain(chain: PostChain, w: number, h: number) {
+    chain.w = w;
+    chain.h = h;
+    const c = classic(chain);
+    if (!c) { chain.lean!.setSize(w, h); return; }
     c.composer.setSize(w, h); // rt1, rt2 and every pass
     if (c.sceneRT !== c.rt1) c.sceneRT.setSize(w, h);
-    c.w = w;
-    c.h = h;
   }
 
   /** An idle chain keeps its passes (so its programs stay compiled) but frees its GPU targets. */
@@ -641,93 +685,49 @@ export class RenderPipeline {
     }
   }
 
-  /** Create the cascade tiles once their chunk is in, and apply the preset's padding and cadence to them. */
+  /** Create the cached tiles once their chunk is in, and apply the preset to them. */
   private setupCascades() {
-    if (!this.cascades && cascadesMod) this.cascades = new cascadesMod.ShadowCascades(this.sun);
-    const c = this.cascades, s = this.settings;
-    if (!c) return;
-    c.pad = s.shadowPad ?? 0;
-    c.bypass = s.shadowInterval <= 1 && (s.shadowFarInterval ?? s.shadowInterval) <= 1;
-    c.invalidate();
+    if (!this.cascades && cascadesMod) this.cascades = new cascadesMod.ShadowCascades(this.renderer, this.scene, this.sun, this.policy);
+    const s = this.settings;
+    this.cascades?.configure({ size: s.shadowMap, near: s.shadowNear, far: s.shadowReach }, this.cinema);
     this.forceShadow = true;
   }
 
-  /** world-space texel size of cascade i as last fitted */
-  private texel(i: number) {
-    const sh = this.sun.shadow, c = sh.getCamera(i);
-    return (c.right - c.left) / sh.mapSize.x;
-  }
-
-  /** Shadow cadence: decide which cascade tiles are re-rendered this frame (see header). */
+  /** Per frame: hand the shadow pass its work (see header). */
   private updateShadows() {
     const sm = this.renderer.shadowMap;
     sm.autoUpdate = false;
+    if (!this.cascades && cascadesMod) this.setupCascades();
+    const tiles = this.cascades?.bypass ? null : this.cascades;
     const lit = this.switches.shadows && this.sun.intensity > 0.01;
     if (!lit) {
-      if (!this.atlasCleared) this.clearAtlasPending = true;
+      if (this.atlasCleared) return;
+      if (!tiles) { this.clearAtlasPending = true; return; }
+      tiles.clear = true;
+      sm.needsUpdate = true;
+      this.atlasCleared = true;
+      this.atlasClears++;
       return;
     }
-    if (!this.switches.shadowUpdate) return;
-    const s = this.settings;
-    const nearN = Math.max(1, s.shadowInterval);
-    const farN = Math.max(1, s.shadowFarInterval ?? s.shadowInterval);
-    if (!this.cascades && cascadesMod) this.setupCascades();
-    const tiles = this.cascades;
-    let mask = 0;
-    if (this.forceShadow || this.atlasCleared || this.sun.shadow.map === null) {
-      mask = ALL_CASCADES;
-    } else if (!tiles || tiles.bypass) {
-      // the whole atlas as soon as the view moved half a near texel (every nearN-th frame)
-      if (this.frame % nearN === 0 && this.tileMoved(0)) mask = ALL_CASCADES;
+    if (tiles) {
+      tiles.clear = false;
+      tiles.frozen = !this.switches.shadowUpdate;
+      if (this.forceShadow) tiles.sync = true;
+      sm.needsUpdate = true; // the tiles decide what, if anything, is drawn
     } else {
-      const cam = this.camera, sh = this.sun.shadow;
-      cam.updateMatrixWorld();
-      let urgent = 0;
-      for (let i = 0; i < CASCADES; i++) {
-        if (!this.tileMoved(i)) continue;
-        const bit = 1 << i;
-        // normal offset + PCF footprint must stay inside the tile
-        const margin = sh.normalBias + (sh.radius + 2) * this.texel(i);
-        if (!tiles.covers(i, cam, margin)) { mask |= bit; urgent |= bit; }
-        else if (this.frame - this.shTiles[i].frame >= (i === 0 ? nearN : farN)) mask |= bit;
-      }
-      // a far tile that is only due (still covers the view) waits for a frame without the near one
-      if ((mask & 1) && (mask & 2) && !(urgent & 2)) mask &= ~2;
-    }
-    if (!mask) return;
-    sm.needsUpdate = true;
-    if (tiles) tiles.mask = mask;
-    const cam = this.camera;
-    for (let i = 0; i < CASCADES; i++) {
-      if (!((mask >> i) & 1)) continue;
-      const t = this.shTiles[i];
-      t.frame = this.frame;
-      t.pos.copy(cam.position);
-      t.quat.copy(cam.quaternion);
-      t.sun.copy(this.sun.position);
+      if (!this.switches.shadowUpdate) return;
+      sm.needsUpdate = true;
+      this.shadowUpdates++;
     }
     this.forceShadow = false;
     this.atlasCleared = false;
-    this.shadowUpdates++;
-  }
-
-  /** Has the view (half a texel of cascade i, 0.2°), the sun (0.02°) or a dynamic caster moved since tile i was drawn? */
-  private tileMoved(i: number): boolean {
-    const t = this.shTiles[i];
-    const cam = this.camera;
-    const halfTexel = 0.5 * this.texel(i);
-    const q = cam.quaternion, lq = t.quat;
-    const dot = Math.min(1, Math.abs(q.x * lq.x + q.y * lq.y + q.z * lq.z + q.w * lq.w));
-    return cam.position.distanceToSquared(t.pos) > halfTexel * halfTexel
-      || 2 * Math.acos(dot) > 0.2 * DEG
-      || this.sun.position.angleTo(t.sun) > 0.02 * DEG
-      || this.policy.hasDynamic;
   }
 
   /** Called once per frame after Atmosphere.update(). */
   update(dt: number, focus: THREE.Vector3) {
     this.time += dt;
     this.frame++;
+    this.pumpCompiles(dt);
     void focus;
 
     // --- late scene changes (contract C4): shadow policy, lamp registry, stray materials
@@ -741,7 +741,6 @@ export class RenderPipeline {
     this.otherChange = false;
     if (this.policy.check()) {
       this.lamps.dirty = true;
-      this.forceShadow = true;
     }
     if (this.lamps.dirty || (env.night > 0.01 && !this.lamps.nightScanned)) this.scanLamps();
 
@@ -777,14 +776,14 @@ export class RenderPipeline {
 
     // --- exposure, bloom and grade follow the mood
     this.renderer.toneMappingExposure = env.exposure * (1 + flash * 0.6);
-    const bloom = this.chain.bloom;
+    const bloom = this.bloom;
     if (bloom) {
       // the HDR sky is several units bright by day: only sun glints / the sun disc may bloom then;
       // at night the threshold drops so lamps and lit windows glow
       bloom.strength = 0.35 + 0.1 * env.night + 0.4 * flash;
       bloom.threshold = THREE.MathUtils.lerp(6, 0.9, Math.pow(env.night, 0.5));
     }
-    const g = this.chain.grade.uniforms;
+    const g = (this.chain.lean ?? classic(this.chain)!).grade.uniforms;
     const gloom = Math.max(env.cloudCover * 0.6, env.wetness * 0.5, env.precipIntensity * 0.7);
     g.uContrast.value = 0.14 - 0.05 * gloom;
     g.uSaturation.value = 1.07 - 0.17 * gloom - 0.2 * env.night;
@@ -820,21 +819,19 @@ export class RenderPipeline {
       shLayers.set(EMPTY_LAYER);
       r.shadowMap.needsUpdate = true;
     }
-    // a partial atlas render (some cascades only) scissors the map to their tiles
-    const partial = r.shadowMap.needsUpdate && !clear;
-    if (partial) this.cascades?.beginPartial();
     try {
       if (!this.postEnabled) {
         r.render(this.scene, this.camera);
+      } else if (this.chain.lean) {
+        this.chain.lean.render(r, this.scene, this.camera);
       } else {
-        const c = this.chain;
+        const c = this.chain as ClassicChain;
         const comp = c.composer;
         comp.readBuffer = c.sceneRT;
         comp.writeBuffer = c.sceneRT === c.rt1 ? c.rt2 : c.rt1;
         comp.render();
       }
     } finally {
-      if (partial) this.cascades?.endPartial();
       if (clear) {
         shLayers.mask = mask;
         this.clearAtlasPending = false;
@@ -847,30 +844,205 @@ export class RenderPipeline {
   // ---------------------------------------------------------------- shader warm-up
 
   /**
-   * Compile everything the current preset can draw — scene materials exactly as the scene pass draws
-   * them (HDR target: no tone mapping, linear output), the shadow-depth variant of every caster and
-   * every post pass — so moving around, night, weather, shadow toggles and quality switches compile
-   * nothing later. `presets` are warmed too (silently: no 'cmusim:quality'); the active one is restored.
-   * Window 'cmusim:warmup' {phase: 'begin' | 'end'} brackets it: systems that hide objects at load
-   * (crowd cells, LODs) show everything they can draw on 'begin' and restore on 'end'.
+   * Start compiling what `roots` draw in the scene pass, without waiting: the loader calls it as soon as an object is
+   * in the scene, so the driver works while the rest is built. (Lights, fog and environment are fixed by then.)
+   */
+  precompile(...roots: THREE.Object3D[]) {
+    const list: THREE.Object3D[] = [];
+    for (const root of roots) root.traverse((o) => { if (this.wants(o)) list.push(o); });
+    this.issue(list);
+  }
+
+  /** What programs depend on besides the scene's objects: the late chunks. Before the first precompile(). */
+  async prepare(): Promise<void> {
+    await Promise.all([extrasReady, cascadesReady]);
+    if (this.cinema) await this.loadCinema();
+    this.setupCascades();
+    if (chainKey(this.settings) !== this.chain.key) this.applyQuality(); // built with the stand-ins
+  }
+
+  /** Draw `mesh`'s material as `quick` (a cheap version of it, tier 0) until its own program is ready, then fade over. */
+  standIn(mesh: THREE.Mesh, quick: THREE.Material) {
+    finalizedMaterials.delete(quick); // it keeps its own shading tier
+    quick.defines = { ...quick.defines, CM_DETAIL: 0 };
+    this.gate.standIn(mesh.material as THREE.Material, quick);
+    const as = new THREE.Mesh(mesh.geometry, quick);
+    as.receiveShadow = mesh.receiveShadow;
+    this.issue([as]);
+  }
+
+  /** Is this a drawable whose material and geometry layout haven't been started yet? (marks it) */
+  private wants(o: THREE.Object3D, mark = true): boolean {
+    const m = o as THREE.InstancedMesh & THREE.SkinnedMesh;
+    if (!(m.isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) || !m.material) return false;
+    if (m.isMesh) this.adoptStray(m);
+    if (!(o.layers.mask & this.camera.layers.mask)) return false; // never drawn (collision only)
+    // (a geometry without normals is shaded flat: another program)
+    const g = m.geometry, key = `${m.isInstancedMesh ? (m.instanceColor ? 'ic' : 'i') : ''}${m.isSkinnedMesh ? 's' : ''}${(o as THREE.BatchedMesh).isBatchedMesh ? 'b' : ''}` +
+      `${g?.attributes.color?.itemSize === 4 ? 'a' : ''}${g?.attributes.tangent ? 't' : ''}${g?.attributes.normal ? 'n' : ''}${Object.keys(g?.morphAttributes ?? {}).join('')}`;
+    let fresh = false;
+    for (const mat of [m.material].flat()) {
+      const k = `${mat.id}|${mat.version}|${key}`;
+      if (this.compiled.has(k)) continue;
+      fresh = true;
+      if (mark) this.compiled.add(k);
+    }
+    return fresh;
+  }
+
+  /** compile into the target the scene pass draws to (HDR: no tone mapping, linear output) */
+  private issue(list: Iterable<THREE.Object3D>, again = false) {
+    const r = this.renderer, prev = r.getRenderTarget();
+    r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
+    try { this.gate.issue(list, again); } finally { r.setRenderTarget(prev); }
+  }
+
+  /** What the camera's position shows in every direction (by material), without drawing it. */
+  private viewNeeds(): Map<THREE.Material, THREE.Object3D[]> {
+    const r = this.renderer, sm = r.shadowMap, prev = r.getRenderTarget(), pending = sm.needsUpdate;
+    const cam = this.camera.clone();
+    cam.fov = 100;
+    cam.aspect = 1;
+    cam.updateProjectionMatrix();
+    this.camera.getWorldPosition(cam.position);
+    sm.needsUpdate = false;
+    r.setRenderTarget(this.chain.sceneRT);
+    try {
+      return this.gate.record(() => {
+        for (let k = 0; k < 4; k++) {
+          cam.rotation.set(0, this.camera.rotation.y + k * Math.PI / 2, 0, 'YXZ');
+          cam.updateMatrixWorld(true);
+          r.render(this.scene, cam);
+        }
+      }).view;
+    } finally {
+      r.setRenderTarget(prev);
+      sm.needsUpdate = pending;
+    }
+  }
+
+  /** Start the post passes' programs: the full-screen draws of one dry frame (each pass has set its defines by then). */
+  private issuePost(): THREE.Material[] {
+    const r = this.renderer, prev = r.getRenderTarget(), sm = r.shadowMap, pending = sm.needsUpdate;
+    sm.needsUpdate = false;
+    const { passes } = this.gate.record(() => this.render());
+    sm.needsUpdate = pending;
+    for (const p of passes) {
+      r.setRenderTarget(p.target);
+      r.compile(new THREE.Mesh((p.object as THREE.Mesh).geometry, p.material), p.camera); // (a pass swaps its quad's material)
+    }
+    r.setRenderTarget(prev);
+    this.gate.track();
+    return passes.map((p) => p.material);
+  }
+
+  /**
+   * Ready the first frame: compile what the start position can show in every direction, the shadow-depth variant of
+   * every kind of caster and the post passes, and render one frame. Everything else the scene can draw (scene materials
+   * exactly as the scene pass draws them) compiles in the background afterwards (update(), settled()), so moving around,
+   * night, weather and shadow toggles find their programs made. With `presets`, everything is compiled here and now,
+   * those presets included (silently: no 'cmusim:quality'); the active one is restored.
+   * Window 'cmusim:warmup' {phase: 'begin' | 'end'} brackets the look at the whole scene: systems that hide objects at
+   * load (crowd cells, LODs) show everything they can draw on 'begin' and restore on 'end'.
    */
   async warmup(presets: Quality[] = []): Promise<void> {
     const t0 = performance.now();
+    await this.prepare();
+    this.policy.check();
+    this.scanLamps(); // adopts stray materials before anything compiles
+    if (presets.length || this.cinema) {
+      await this.warmEverything(presets);
+      performance.measure('cm:warmup', { start: t0 });
+      return;
+    }
+    const needs = this.viewNeeds();
+    const first: THREE.Object3D[] = [];
+    // (a material with a stand-in starts with the background ones, first: the ground alone keeps a core busy for seconds)
+    for (const [m, list] of needs) if (!this.gate.standInOf(m)) for (const o of list) if (this.wants(o)) first.push(o);
+    this.issue(first);
+    const wait = new Set<THREE.Material>(this.issuePost());
+    for (const m of needs.keys()) wait.add(this.gate.standInOf(m) ?? m);
+    performance.measure('cm:warm-needs', { start: t0 });
+    // the whole scene, noted now and compiled behind the running game
     dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
     try {
-      await extrasReady;
-      await cascadesReady;
-      if (this.cinema) await this.loadCinema();
-      this.setupCascades();
-      if (chainKey(this.settings) !== this.chain.key) this.applyQuality(); // built with the stand-ins
-      this.policy.check();
-      this.scanLamps(); // adopts stray materials before anything compiles
+      const t1 = performance.now();
+      this.warmShadowDepth();
+      this.depthWarmVersion = this.policy.version;
+      performance.measure('cm:warm-depth', { start: t1 });
+      this.scene.traverse((o) => { if ((o as THREE.Mesh).material) this.compileQueue.push(o); });
+    } finally {
+      dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
+    }
+    const t2 = performance.now();
+    await this.gate.ready(wait);
+    this.gate.started = (o) => !this.wants(o, false);
+    this.gate.up();
+    performance.measure('cm:warm-wait', { start: t2 });
+    const t3 = performance.now();
+    this.forceShadow = true;
+    this.updateShadows();
+    this.render();
+    performance.measure('cm:warm-frame', { start: t3 });
+    performance.measure('cm:warmup', { start: t0 });
+  }
+
+  /** warmup's tail, a slice per frame: start a few programs, take in the finished ones. */
+  private pumpCompiles(dt: number) {
+    if (!this.compileQueue.length && !this.gate.active) return;
+    const end = performance.now() + 2, batch: THREE.Object3D[] = [];
+    for (const o of this.gate.missing) if (this.wants(o)) batch.push(o); // on screen now: first
+    this.gate.missing.clear();
+    while (this.compileQueue.length && this.gate.pending < BACKGROUND && performance.now() < end) {
+      const o = this.compileQueue.pop()!;
+      if (!this.wants(o)) continue;
+      batch.push(o);
+      if (batch.length >= 2) break;
+    }
+    if (batch.length) this.issue(batch, true);
+    if (!this.compileQueue.length) this.gate.hold = false;
+    this.gate.poll(1, dt);
+    if (this.compiling) return;
+    for (const f of this.settleWaiters.splice(0)) f();
+  }
+
+  /**
+   * Time one frame of the running scene, turned `turn` radians from the camera's heading: CPU ms to submit it, and ms
+   * until the GPU finished it. Blocks for that long; call it before the frame's own render, which then replaces it.
+   */
+  probeFrame(turn: number): { cpuMs: number; totalMs: number } {
+    const gl = this.renderer.getContext(), cam = this.camera, px = new Uint8Array(4), q = cam.quaternion.clone();
+    const finish = () => { this.renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    finish(); // whatever was queued before
+    cam.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
+    cam.updateMatrixWorld();
+    const t0 = performance.now();
+    this.render();
+    const t1 = performance.now();
+    finish();
+    const t2 = performance.now();
+    cam.quaternion.copy(q);
+    cam.updateMatrixWorld();
+    return { cpuMs: t1 - t0, totalMs: t2 - t0 };
+  }
+
+  /** warmup's background tail is still running */
+  get compiling() { return this.compileQueue.length > 0 || this.gate.active; }
+
+  /** Resolves when every program the scene needs is ready (frames must keep rendering). */
+  settled(): Promise<void> {
+    return this.compiling ? new Promise((res) => this.settleWaiters.push(res)) : Promise.resolve();
+  }
+
+  private async warmEverything(presets: Quality[]) {
+    dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'begin' } }));
+    try {
       await this.warmCurrent();
       const home = this.quality;
       const others = [...new Set(presets)].filter((q) => isQuality(q) && q !== home);
       for (const q of others) {
         this.quality = q;
-        this.settings = { ...QUALITY[q], ...this.overrides };
+        this.settings = { ...this.preset(q, false), ...this.overrides };
         this.applyQuality();
         await this.warmCurrent();
       }
@@ -883,7 +1055,6 @@ export class RenderPipeline {
     } finally {
       dispatchEvent(new CustomEvent('cmusim:warmup', { detail: { phase: 'end' } }));
     }
-    performance.measure('cm:warmup', { start: t0 });
   }
 
   private async warmCurrent() {
@@ -921,9 +1092,11 @@ export class RenderPipeline {
   compileLate(object: THREE.Object3D): Promise<unknown> {
     const r = this.renderer, prev = r.getRenderTarget();
     r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
+    object.traverse((o) => { this.wants(o); });
     try {
       return r.compileAsync(object, this.camera, this.scene);
     } finally {
+      this.gate.ignoreNew(); // the caller waits before it shows the object
       r.setRenderTarget(prev);
     }
   }
@@ -942,14 +1115,20 @@ export class RenderPipeline {
     const r = this.renderer, cam = this.camera, sun = this.sun;
     const hidden: THREE.Object3D[] = [], culled: THREE.Object3D[] = [];
     const hooked: [THREE.Object3D, THREE.Object3D['onBeforeShadow'] | null][] = [];
+    const seen = new Set<string>(), skipped: THREE.Object3D[] = [];
     this.scene.traverse((o) => {
       if (!o.visible) { hidden.push(o); o.visible = true; }
       const drawable = (o as THREE.Mesh).isMesh || (o as THREE.Line).isLine || (o as THREE.Points).isPoints;
       if (o.castShadow && drawable) {
+        // one caster of each kind: what decides a depth program, and nothing of what it draws
+        const key = depthKind(o as THREE.Mesh);
+        if (seen.has(key)) { o.castShadow = false; skipped.push(o); return; }
+        seen.add(key);
         const own = o.onBeforeShadow;
         hooked.push([o, Object.prototype.hasOwnProperty.call(o, 'onBeforeShadow') ? own : null]);
         o.onBeforeShadow = function (...a: Parameters<THREE.Object3D['onBeforeShadow']>) {
           (a[5] as THREE.Material).needsUpdate = true; // the depth material: re-key its program for this caster
+          (a[5] as THREE.Material).colorWrite = false; // only depth is read
           own.apply(this, a);
         };
       }
@@ -964,12 +1143,15 @@ export class RenderPipeline {
     const prev = r.getRenderTarget();
     r.setRenderTarget(this.chain.sceneRT);
     r.shadowMap.needsUpdate = true;
+    if (this.cascades) this.cascades.native = true;
     try {
       r.render(this.scene, cam);
     } finally {
+      if (this.cascades) this.cascades.native = false;
       r.setRenderTarget(prev);
       cam.layers.mask = camMask;
       sun.layers.mask = sunMask;
+      for (const o of skipped) o.castShadow = true;
       for (const o of hidden) o.visible = false;
       for (const o of culled) o.frustumCulled = true;
       for (const [o, own] of hooked) {
@@ -985,7 +1167,7 @@ export class RenderPipeline {
    * rendering; the scene is back in its current state before control returns to the frame loop. Every material keeps
    * both programs, so the swap (announce() sets the next CM_DETAIL) finds the next one compiled instead of stalling.
    */
-  private async precompile(next: QualitySettings) {
+  private async precompilePreset(next: QualitySettings) {
     await extrasReady;
     const r = this.renderer;
     const before = new Set(r.info.programs ?? []);
@@ -1010,22 +1192,26 @@ export class RenderPipeline {
       r.setRenderTarget(chain.sceneRT);
       r.compile(this.scene, this.camera);
     } finally {
+      this.gate.ignoreNew(); // this function waits for them; the current preset keeps drawing
+      this.compileQueue.length = 0; // the next preset's programs are what counts now
       r.setRenderTarget(prev);
       this.setLampLightCount(lampCount);
       this.scene.environment = envTex;
       setShadingDetail(shading);
     }
     // post programs: run the next chain once off screen, without its scene pass
-    if (chain !== this.chain && this.switches.post) {
-      const comp = chain.composer;
-      chain.scenePass.enabled = false;
+    const off = chain !== this.chain && this.switches.post ? classic(chain) : null;
+    if (chain !== this.chain && this.switches.post) chain.lean?.warm(r, this.camera);
+    if (off) {
+      const comp = off.composer;
+      off.scenePass.enabled = false;
       comp.renderToScreen = false;
       comp.readBuffer = chain.sceneRT;
-      comp.writeBuffer = chain.sceneRT === chain.rt1 ? chain.rt2 : chain.rt1;
+      comp.writeBuffer = off.sceneRT === off.rt1 ? off.rt2 : off.rt1;
       try {
         comp.render();
       } finally {
-        chain.scenePass.enabled = true;
+        off.scenePass.enabled = true;
         comp.renderToScreen = true;
         r.setRenderTarget(prev);
       }

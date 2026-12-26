@@ -200,6 +200,8 @@ Terrain, buildings, models
   the hero manager (`heroManager()`).
 - `src/heroes/manager.ts`, `src/heroes/proxies.ts`, `src/heroes/materialLibrary.ts`, `src/heroes/conventions.ts`:
   hero streaming, LODs, shared materials and the glb conventions (see "Hero runtime").
+- `src/heroes/packFormat.ts`, `src/heroes/bake.ts`, `src/heroes/pack.ts`, `src/virtual.d.ts`: the hero pack, what the
+  manager builds from a glb baked at build time by `scripts/vite-hero-pack.mjs` (see "Hero runtime").
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`, its own chunk (`src/main.ts`
@@ -294,7 +296,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   pulls shapes from texture rows (`src/landscape/treeMaterials.ts`, attribute `aTree` = leaf density, row). Levels
   switch per tree and never pop: twigs narrow away, crowns morph to the impostor's ellipsoid, impostors dither in under
   the 3D tree. Shadow casters (layer 3) are packed per cascade tile, with
-  the trees in its frustum and within lod2 + fade, only when that tile is redrawn; branches cast as flat strips facing the sun.
+  the trees in its frustum and within lod2 + fade + the tile's slack, only when that tile is rebuilt (C2, self-packing casters); branches cast as flat strips facing the sun.
   Pulled geometry must keep a `normal` attribute (three goes FLAT_SHADED without one).
 - `src/landscape/impostors.ts`: tree impostor cards (a ray-cast ellipsoid crown and a trunk on two camera-facing
   cards, one static instanced draw per 512 m block, never casting; the shader drops trees nearer than `lod2`), plus
@@ -318,10 +320,13 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   `src/landscape/canopy.ts` loads `public/data/canopy.json` (built by `pipeline/build_canopy.py` from the lidar canopy height
   model: closed canopy at least 25 m from any path, road or building) and draws each wood as one lumpy shell with seasonal
   colour and a fake-AO skirt; the trees under a shell leave the solid crowns and the impostors.
-  `src/landscape/treeShadows.ts` (`TreeShadows`): at low the field's casters are hidden; trees within 30 m
+  `src/landscape/treeShadows.ts` (`TreeShadows`): at low the field's casters are hidden; trees within 60 m
   of the camera cast through shadow-only proxies on layer 3 (refilled as the camera moves), every other tree gets a soft
   ground blob pushed away from the sun, fading with sun elevation and intensity (one instanced draw for the whole map,
   a C3 exception like the string lights).
+- `src/groundRaster.ts`, `src/landscape/contactRaster.ts`: the class map's and the contact shadows' rasters, without three.js.
+  `src/groundWorker.ts` runs them in `src/ground.worker.ts` (or here without workers) while the scene is built:
+  `GroundMap.ready` before anything reads `classAt()`. `src/heightGrid.ts`: the height lookup they share with `Terrain`.
 - `src/landscape/contact.ts`: contact shadows on every preset, drawn by the ground shader (no draw, no program).
   `bakeContactShadows()` (once, from `src/main.ts` when the hero models are in) rasterises soft darkening into the
   ground map's R8 contact texture (`GroundMap.contactTex`, 4096 texels across the terrain): a ~1.6 m wall-foot strip
@@ -395,18 +400,29 @@ Rendering
   (GTAO, bloom, output, grade, SMAA/FXAA/MSAA), quality presets and pooled lamp lights.
 - `src/render/quality.ts`: the quality tables (C1). `src/render/environment.ts`: sky PMREM environment.
 - `src/render/qualityAuto.ts`: the Graphics picker's rules, pure (tests: `src/render/tests/qualityAuto.test.mjs`): the start
-  preset's precedence (`?quality=` > saved choice > Auto, capped by the session's step-down) and `StepDown`, Auto's
-  step-down state machine. `src/render/qualityControl.ts`: its runtime, `graphics` (also `window.cmusim.graphics`): the
+  preset's precedence (`?quality=` > saved choice > Auto, capped by the session's step-down), `StepDown`, Auto's
+  step-down state machine, and the measured Auto (`AUTO`, its one table of numbers; `nextPreset`). `src/render/qualityControl.ts`: its runtime, `graphics` (also `window.cmusim.graphics`): the
   saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
   the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
+- `src/render/compileGate.ts`: `CompileGate`, leaves a draw out (or draws a stand-in) while its program still compiles.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
+  Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit
+  LOD or gradient (`textureLod` / `textureGrad`), or the D3D compiler flattens the branch.
+- `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
+  ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
+  (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
-  `src/render/shadowCascades.ts`: `ShadowCascades`, cascade tiles kept across frames (padded, texel-snapped fit, per-cascade
-  redraws scissored into the atlas) for the low / medium shadow cadence; its own chunk, loaded at startup.
+  `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
+  tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.
+  `src/render/shadowReceiver.ts`: the shader side, patched into three's `ShaderChunk` before anything compiles.
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
+- `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
+  R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
+  SMAA / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
 - `src/render/cinema.ts`: the video-only `cinema` tier's look, its own chunk, imported only when the pipeline is asked
@@ -436,8 +452,8 @@ Rendering
   dithered out in the shader, worn paint (`opacity`) as discarded flecks. No shadows cast.
 
 Atmosphere (`src/atmosphere/index.ts`, `Atmosphere`, is the only writer of `env`)
-- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium), and at
-  'aerial' (high) above 80 m, the dome samples a 2048 × 512 cloud panorama the same march refreshes a band of
+- `src/atmosphere/sky.ts`: sky dome and the cloud raymarch. With `skyClouds` 'baked' (low, medium, high)
+  the dome samples a cloud panorama (2048 × 512, high 3072 × 768; `SKY_TIERS`) the same march refreshes a band of
   rows per frame (two panoramas, cross-faded and shifted by wind drift); sun, moon, stars, haze and lightning stay
   per pixel. `cloudStats()`, `rebakeClouds()` (called on instant weather switches). `src/atmosphere/scatter.ts`: single scattering.
 - `src/atmosphere/cinemaClouds.ts`: the cinema tier's dome patch (in the cinema chunk): volumetric clouds (the 2D noise
@@ -808,9 +824,26 @@ announces dispatches `'cmusim:quality-request'` (the `onQuality(fn)` helper in `
 **C2 Shadows.** `sun.castShadow` never flips (flipping recompiles every program). Per-object policy:
 - `userData.shadowCascade = 'near'` casts into cascade 0 only.
 - `userData.shadowMaxDist = <m>` casts only within that distance of the camera.
-- Both are enforced by patching `intersectsFrustum` for the shadow frusta. r187's `WebGLShadowMap` culls each
-  cascade with `intersectsFrustum(shadow.getFrustum(i))`, so meshes keep `frustumCulled = true` and the main
-  pass is untouched.
+- **Static casters** (everything not marked below) are cached: they are drawn into a tile once, over several frames, and
+  again only when the camera has used up the tile's slack (~14 m near, ~60 m far), the sun turned 0.04°, or a caster in
+  the tile changed (visibility, `castShadow`, instance count, `instanceMatrix.version`; noticed within ~1 s). A geometry
+  edited in place, or added / removed objects, need `'cmusim:scene-changed'`. A static caster that moves is
+  detected and treated as moving from then on.
+- **Moving casters** opt in with `userData.dynamic = true` (C5, inherited by children), or `userData.shadowDynamic = true`
+  for something that only deforms (a flag). They are drawn every frame: one draw per cascade they are in, plus a
+  depth copy of the 64-texel blocks their bounds covered in the frame before. So keep the bounds tight:
+  - a mesh: `boundingSphere` (its own, else the geometry's), which must hold every pose;
+  - an `InstancedMesh` (≤ 512 instances): one sphere per instance, `instanceMatrix` × the geometry's sphere;
+  - instances placed by your own vertex shader: `userData.shadowSpheres = { data, count }`, world-space x, y, z, r each,
+    updated by you before the render.
+  Crowds and traffic: one InstancedMesh per caster shape, `shadowCascade = 'near'` for people, a `shadowMaxDist` that
+  matches where the bodies are visible, and a plain low-poly proxy on layer 3 when the drawn mesh is heavy.
+- **Self-packing casters**: a static caster with an `intersectsFrustum` of its own chooses its instances per cascade. It is
+  asked once per tile build, always with the same `Frustum` object per cascade (near first), may refill itself then, and
+  must keep that set until it is asked again. Refilling does not count as a change.
+- Reach: `shadowNear` / `shadowReach` m from the camera in every direction, more from the air (`LEVELS`). Tune there.
+- `src/render/shadowPolicy.ts` sorts casters into the two sets on each scan; for three's own fit (cinema) it patches
+  `intersectsFrustum` for the shadow frusta, so meshes keep `frustumCulled = true` and the main pass is untouched.
 - Layer 3 (`SHADOW_PROXY_LAYER`) is seen only by the sun's shadow camera (layers 0 + 3). Put cheap stand-in
   casters there, and set `castShadow = false` on the detailed mesh.
 - Casters under 0.8 m never cast.
@@ -922,6 +955,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   `src/heroes/materialLibrary.ts` holds the shared canonical materials and merge classes.
   `src/heroes/proxies.ts` holds LOD0 merging, the warm stand-ins and proxy extraction; the manager imports it lazily
   (its own chunk).
+- **Hero pack.** A production build runs `src/heroes/bake.ts` over every hero (cached in `.vite/hero-pack`) and emits
+  meshopt-compressed files: the resident parts of all heroes in six files, nearest the spawn first, and one file per LOD0.
+  `src/heroes/pack.ts` decodes them in workers. Without a pack (the dev server) the manager reads the glbs as before.
+  Change `src/heroes/proxies.ts` or the glb conventions and the next build bakes again.
 - `ColliderSet` (`src/physics/colliders.ts`): one `MeshBVH` per source (`'procedural'`, `'landscape'`,
   `'bridges'`, `'railway'`, `'model:<osm>'`). API: `add(id, meshes, {sync?})`, `remove(id)`, `has(id)`,
   `raycastFirst(ray, side, near, far, filter?)`, `shapecast(callbacks)`, `ready`. BVHs are built in
@@ -931,10 +968,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 
 ## Rendering services
 
-- **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `shadowMap`,
-  `shadowFar`, `shadowRadius`, `shadowInterval`, `shadowFarInterval`, `shadowPad`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
+- **Quality tables (C1).** `src/render/quality.ts` has `QUALITY[q]`: `pixelRatio`, `msaa`, `aa`, `lean`, `shadowMap`,
+  `shadowNear`, `shadowReach`, `shadowFar` (cinema), `shadowRadius`, `shadowCasters`, `ao`, `aoSamples`, `bloom`, `lampLights`, `envSize`, `detail`,
   `shading` (the compiled `#define CM_DETAIL` tier: 0 low, lean texture noise, no bumps, cheap IBL; 1 medium; 2 high /
-  ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium, `'aerial'` high,
+  ultra, full procedural; 3 cinema, full plus the cinema terms), `skyClouds` (`'baked'` low / medium / high,
   `'live'` ultra, `'cinema'`; see `src/atmosphere/sky.ts`), `samples` (cinema sub-frames). `CINEMA` is the cinema tier's
   settings (ultra with 4096² cascades, 32 AO samples, a 512² IBL).
   `RenderPipeline.setQuality(q)` and `override({...})` change them. Content modules keep their own tables
@@ -951,9 +988,13 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
   choice (`startQuality()` / `defaultQuality()`; the rules in `src/render/qualityAuto.ts`). In Auto a sustained frame
-  rate under ~24 fps steps down one preset at runtime (`src/render/qualityControl.ts`); nothing steps up automatically.
-- **Programs.** Every shader variant of the active preset compiles in the loader: `RenderPipeline.warmup()`
-  (called by `src/main.ts`) warms the scene, shadow depth and post passes (in the shadow-depth pass each caster
+  rate under ~24 fps steps down one preset at runtime (`src/render/qualityControl.ts`). Once every shader is ready and
+  the camera has been still for a few seconds, Auto also times a few frames and moves one preset up or down; the result is
+  kept per GPU, build and window size. All its numbers are in `AUTO` (`src/render/qualityAuto.ts`).
+- **Programs.** The loader starts each part's programs as soon as it is built (`RenderPipeline.precompile()`), and
+  `warmup()` waits only for what the start position shows in any direction, the shadow depth and the post passes. The
+  rest compile during play behind `src/render/compileGate.ts`, which never lets a frame wait for one; the full ground
+  shader has a tier-0 stand-in that fades out (`standIn()`). `settled()` resolves when all are ready (in the shadow-depth pass each caster
   re-keys the shared depth material it is handed, because three doesn't re-key on normals alone: the positions-only
   hero shadow proxies need their own variant); `warmup(presets)` can warm other
   presets too, but the loader doesn't, to keep load time down. Night, shadows and weather must not compile new
@@ -1031,8 +1072,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
 4. `lightHeroBuilding` (`src/render/archLighting.ts`) runs per hero, uses `building.lighting`, and its anchor
    carries `userData.lightPoints`.
 5. `LampRegistry` and `ShadowPolicy` rescan on `'cmusim:scene-changed'`. Every late add or remove dispatches it.
-6. Shaders compile in the loader after all content exists (`RenderPipeline.warmup()`, which also warms shadow
-   depth and the post passes, and brackets itself with `'cmusim:warmup'`).
+6. Shaders the start needs compile in the loader, the others in the background (`RenderPipeline.warmup()`, which
+   brackets its look at the whole scene with `'cmusim:warmup'`).
 7. `public/data/places.json` drives spawn, `?place=` and the bench segments (`src/app/places.ts`).
 8. `cmusim.layers()` still lists the C6 names, and `performance.measure('cm:<step>')` covers each load step.
 9. Run `npx tsc --noEmit`, `npm run build` (main chunk budget), `npm run check:arch` (strict: nothing left under
@@ -1094,6 +1135,7 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   step-ups, falls, stops, airborne frames and jumps (render-locked).
 - `scripts/gpu-bench.mjs`: real-GPU cpu / gpu ms per place, per pass and layer (`--ab`) and along a flight (`--fly`), in a
   headless Chromium on the hardware GPU with serialized frames (takes the exclusive GPU lock itself). Use it for every before / after.
+- `scripts/load-bench.mjs`: real-GPU load time per phase, shader programs, memory and hitches after loading.
 - `scripts/render-lock.mjs`: the machine-wide render semaphore.
 - `scripts/progress_shot.py`: framed aerial EEVEE renders of work-in-progress .blend files.
 - `scripts/hero.mjs`, `scripts/model-pack.mjs`: the hero kit (above).

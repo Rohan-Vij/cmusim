@@ -7,8 +7,11 @@ import type { TreeItem, TreeSet } from './trees';
  * Tree shadows at low (src/landscape/treeLow.ts): real shadows only near the camera, a soft ground blob
  * for every other tree.
  *
- * Near casters: per caster kind (a solid crown form) one InstancedMesh on SHADOW_PROXY_LAYER (3), which only the sun's shadow camera sees (contract C2), refilled with the
- * trees within `radius` m of the camera whenever the camera has moved 2 m (treeField.ts hides its casters at low).
+ * Near casters: per caster kind (a solid crown form) one InstancedMesh on SHADOW_PROXY_LAYER (3), which only the sun's
+ * shadow camera sees (contract C2), refilled with the trees within `radius` + `rest` m of the camera whenever the camera has
+ * moved half of `rest` (each refill makes the cached shadow tiles redraw over the next half second,
+ * src/render/shadowCascades.ts: `rest` is what a flight covers meanwhile, so a tree's real shadow is in the map before its
+ * blob goes). treeField.ts hides its own casters at low.
  *
  * Ground blobs: one instanced draw of draped quads (the C3 exception, like the string lights: 2 triangles a tree,
  * ~6k for the map, culling it per cell would cost more than drawing it). Each quad sits on the terrain's local
@@ -23,8 +26,6 @@ export interface CasterKind {
   /** instance matrix of a tree (default its own matrix) */
   matrix?: (it: TreeItem, out: THREE.Matrix4) => THREE.Matrix4;
 }
-
-const MOVE = 2;
 
 const BLOB_VERT = /* glsl */ `
 uniform vec3 uSunDir;
@@ -69,6 +70,7 @@ export class TreeShadows extends THREE.LOD {
   private readonly proxies = new Map<string, { kind: CasterKind; im: THREE.InstancedMesh }>();
   private active: CasterKind[] | null = null;
   private radius = 30;
+  private rest = 12;
   private warming = false;
   private readonly last = new THREE.Vector3(1e9, 0, 0);
   private readonly blob: THREE.Mesh;
@@ -139,9 +141,10 @@ export class TreeShadows extends THREE.LOD {
   }
 
   /** the kinds that cast now (null: none, and no blobs) */
-  setActive(kinds: CasterKind[] | null, radius: number, warming: boolean) {
+  setActive(kinds: CasterKind[] | null, radius: number, rest: number, warming: boolean) {
     this.active = kinds;
     this.radius = radius;
+    this.rest = rest;
     this.warming = warming;
     this.blobU.uBlobNear.value.set(radius - 2, 6);
     this.last.set(1e9, 0, 0);
@@ -165,9 +168,9 @@ export class TreeShadows extends THREE.LOD {
     this.blobU.uBlobK.value = 0.4 * k;
     this.blob.visible = k > 0.02;
     const c = this.cam.setFromMatrixPosition(camera.matrixWorld);
-    if (c.distanceToSquared(this.last) < MOVE * MOVE) return;
+    if (c.distanceToSquared(this.last) < (this.rest / 2) ** 2) return;
     this.last.copy(c);
-    const r2 = this.radius * this.radius;
+    const r2 = (this.radius + this.rest) ** 2;
     for (const kind of this.active) {
       const p = this.proxies.get(kind.name);
       if (!p) continue;

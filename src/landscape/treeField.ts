@@ -20,7 +20,8 @@ import type { Archetype, TreeItem, TreeSet } from './trees';
  * Shadow casters are separate meshes on layer 3 (contract C2, seen by the sun only): 20-triangle versions of the crown's
  * own leaf blobs, the trunk and limbs, and, near cascade only, a leaf-off tree's finer branches. Each cascade tile gets
  * exactly the trees inside its frustum, packed when (and only when) three asks whether the caster is in it, so a cached
- * tile costs nothing. Trees cast as far as they are drawn in 3D (lod2 + fade).
+ * tile costs nothing. Trees cast as far as they are drawn in 3D (lod2 + fade), plus what the camera may
+ * move while src/render/shadowCascades.ts keeps a cached tile (C2, self-packing casters).
  * Low draws solid crowns instead (src/landscape/treeLow.ts), packed the same way through addSets().
  */
 export interface TreeQuality {
@@ -79,6 +80,8 @@ interface Part {
 
 /** a leaf-off tree's finer branches cast this near (m); further away they are thinner than a shadow texel's blur */
 const FINE_CAST = 90;
+/** a cached tile is kept until the camera has moved about this far (m): its casters reach further by as much */
+const TILE_SLACK = 60;
 /** cascade tiles the casters can serve in one frame (the sun has two) */
 const TILES = 3;
 interface Tile { frustum: THREE.Frustum; slot: number; version: number; used: number; n: number; close: number; ids: Int32Array; planes: Float64Array }
@@ -526,7 +529,7 @@ export class TreeField extends THREE.LOD {
     if (same) return t;
     t.version++;
     t.n = t.close = 0;
-    const S = this.sphere, P = t.planes, eye = this.lastPos, reach = (this.q.lod2 + this.q.fade) ** 2;
+    const S = this.sphere, P = t.planes, eye = this.lastPos, reach = (this.q.lod2 + this.q.fade + TILE_SLACK) ** 2;
     for (const c of this.cells) {
       if (c.box.distanceToPoint(eye) ** 2 > reach || !f.intersectsBox(c.box)) continue;
       for (let j = 0; j < c.trees.length; j++) {
@@ -616,6 +619,7 @@ export class TreeField extends THREE.LOD {
 
   private applyMode() {
     this.dirty = true;
+    for (const t of this.tiles) t.planes.fill(NaN); // the reach may have changed: pack again when next asked
     if (this.warming) return;
     for (const p of this.parts) if (p.mode !== this.mode) { p.im.visible = false; p.im.count = p.n = 0; }
     for (const c of this.casters) c.visible = this.mode === 'full';

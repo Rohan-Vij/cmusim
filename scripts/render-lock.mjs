@@ -112,8 +112,7 @@ async function acquireSlot(owner, timeoutS, turn) {
     const hs = holders();
     const mine = hs.find((h) => h.owner === owner && h.slot !== 'legacy');
     if (mine) { fs.writeFileSync(slotPath(mine.slot), stamp(owner)); return true; }
-    const first = turn.first(); // also refreshes our ticket, so ask even while the gpu lock is held
-    if (!g && first) {
+    if (!g && turn.first()) {
       const capacity = SLOTS - (hs.some((h) => h.slot === 'legacy') ? 1 : 0);
       const used = hs.filter((h) => h.slot !== 'legacy').length;
       if (used < capacity) {
