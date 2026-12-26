@@ -11,7 +11,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { createServer } from 'vite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const read = (f) => { const b = fs.readFileSync(path.join(root, 'public/models/characters', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const read = (f) => { const b = fs.readFileSync(path.resolve(root, 'public/models/characters', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 
 export async function openRig() {
   const vite = await createServer({ root, logLevel: 'error', configFile: false, cacheDir: path.join(os.tmpdir(), 'cmusim-wear-test-vite'), server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } });
@@ -22,7 +22,7 @@ export async function openRig() {
   await MeshoptDecoder.ready;
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(read('student.glb'), '');
   const classic = avatar.prepareClassic(gltf.scene);
-  const lib = new wear.WearLibrary(await wear.decodeWardrobe(read('wardrobe.bin')), classic);
+  const lib = new wear.WearLibrary(await wear.decodeWardrobe(read(process.env.WARDROBE ?? 'wardrobe.bin')), classic);
   const scene = gltf.scene, player = new ClipPlayer(scene, gltf.animations, new Set(['jump', 'idle_shift', 'idle_look']));
   for (const b of classic.skeleton.bones) { b.userData.q = b.quaternion.clone(); b.userData.p = b.position.clone(); }
   const motion = new MotionLayer(scene);

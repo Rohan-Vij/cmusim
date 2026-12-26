@@ -19,6 +19,21 @@ test('the file stays small', () => {
 });
 
 describe('dressing', () => {
+  // (WARDROBE=<file> runs all of this on another wardrobe.bin)
+  test('the hijab covers the neck, facing outward', () => {
+    const p = r.lib.piece('hijab'), P = (v) => new r.THREE.Vector3().fromArray(p.pos, v * 3);
+    for (const l of [p.fine, p.coarse]) {
+      let around = 0, inward = 0;
+      for (let i = 0; i < l.length; i += 3) {
+        const [a, b, c] = [P(l[i]), P(l[i + 1]), P(l[i + 2])], mid = a.clone().add(b).add(c).divideScalar(3);
+        if (mid.y > 1.56 || mid.y < 1.4) continue;
+        const d = b.sub(a).cross(c.sub(a)).normalize().dot(mid.setY(0).normalize());
+        if (d > 0.2) around++; else if (d < -0.2) inward++;
+      }
+      assert.ok(around > 10 && !inward, `${around} outward, ${inward} inward`);
+    }
+  });
+
   test('every option has its parts', () => {
     for (const key of ['hair', 'top', 'bottom', 'hat', 'glasses', 'shoeStyle', 'bag', 'scarf', 'headphones', 'lanyard', 'beard', 'face']) {
       for (let v = 0; v < C.COSTUME_RANGES[key]; v++) for (const more of [{}, { face: 1, hair: 4 }]) {

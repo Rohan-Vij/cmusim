@@ -121,14 +121,9 @@ export class WearLibrary {
     let fine = local(f0, fn), coarse = local(c0, cn);
     if (name === 'hijab') turnOut(p, fine, coarse);
     if (name === 'hood') {
-      // its collar: from outside at the back and the sides, from inside behind the neck; open under the chin
-      const both = (l: Uint32Array) => {
-        const t = l.slice();
-        turnOut(p, t);
-        const behind = (i: number) => Math.max(p.pos[t[i] * 3 + 2], p.pos[t[i + 1] * 3 + 2], p.pos[t[i + 2] * 3 + 2]) < 0.05;
-        return join(l, t.filter((_, i) => { const f = i - (i % 3); return t[f + 1] !== l[f + 1] && behind(f); }));
-      };
-      fine = both(fine); coarse = both(coarse);
+      // its collar: seen from outside at the back and the sides, from inside behind the neck; open under the chin
+      turnOut(p, fine, coarse);
+      fine = openCollar(p, fine); coarse = openCollar(p, coarse);
       const cap = closeHole(p, fine, -0.125);
       fine = join(fine, cap); coarse = join(coarse, cap);
     }
@@ -189,18 +184,34 @@ export class WearLibrary {
   }
 }
 
-/** The crowd file's hijab and hood have their lower half (neck and shoulders) inside out: from outside it is culled and the neck shows. */
+/**
+ * The hijab's and the hood's lower half (neck and shoulders) facing outward. Files cut before the crowd's own were mended have
+ * it inside out; in one that is right already nothing turns (the flat lids of the mended tubes face neither way).
+ */
 function turnOut(p: { pos: Float32Array; normal: Float32Array; tint: Uint8Array }, ...lists: Uint32Array[]) {
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), turned = new Set<number>();
   for (const l of lists) for (let i = 0; i < l.length; i += 3) {
     a.fromArray(p.pos, l[i] * 3); b.fromArray(p.pos, l[i + 1] * 3); c.fromArray(p.pos, l[i + 2] * 3);
     const y = (a.y + b.y + c.y) / 3, x = a.x + b.x + c.x, z = a.z + b.z + c.z;
-    if (y > 1.6 || b.sub(a).cross(c.sub(a)).dot(a.set(x, 0, z)) >= 0) continue;
+    if (y > 1.6 || b.sub(a).cross(c.sub(a)).normalize().dot(a.set(x, 0, z).normalize()) > -0.2) continue;
     [l[i + 1], l[i + 2]] = [l[i + 2], l[i + 1]];
     for (let j = 0; j < 3; j++) turned.add(l[i + j]);
   }
   for (const v of turned) p.tint[v * 4 + 3] = Math.max(p.tint[v * 4 + 3], 215); // (its shade was taken on the inside)
   for (const v of turned) if (p.normal[v * 3] * p.pos[v * 3] + p.normal[v * 3 + 2] * p.pos[v * 3 + 2] < 0) for (let j = 0; j < 3; j++) p.normal[v * 3 + j] *= -1;
+}
+
+/** A hood's collar (all of it below 1.6 m) without its front and its lids, both sides drawn. */
+function openCollar(p: { pos: Float32Array }, l: Uint32Array): Uint32Array {
+  const out: number[] = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < l.length; i += 3) {
+    a.fromArray(p.pos, l[i] * 3); b.fromArray(p.pos, l[i + 1] * 3); c.fromArray(p.pos, l[i + 2] * 3);
+    const z = Math.max(a.z, b.z, c.z), collar = Math.max(a.y, b.y, c.y) < 1.6 && Math.min(a.z, b.z, c.z) > -0.1;
+    if (collar && (z > 0.05 || Math.abs(b.sub(a).cross(c.sub(a)).normalize().y) > 0.9)) continue;
+    out.push(l[i], l[i + 1], l[i + 2]);
+    if (collar) out.push(l[i], l[i + 2], l[i + 1]);
+  }
+  return new Uint32Array(out);
 }
 
 const join = (a: Uint32Array, b: Uint32Array) => { const o = new Uint32Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
