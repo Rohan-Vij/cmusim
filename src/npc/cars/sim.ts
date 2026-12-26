@@ -107,6 +107,10 @@ export class Car {
   doors = 0;
   /** how long the doors were held for people still on their way (s) */
   hold = 0;
+  /** the lane whose queue it has left for a bus bay beside it (then it is in the lane's `bayed`, not in its `cars`) */
+  bayed: Track | null = null;
+  /** ready to drive out of the bay, and waiting for a gap (s) */
+  gapFor = 0;
   phase = 0;
   gone = false;
   spawned = 0;
@@ -244,6 +248,7 @@ export class Traffic {
     c.leader = null; c.leaderGap = c.wall = Infinity;
     c.arrived = -1; c.waited = c.waitedFor = c.still = c.blocker = c.honk = c.honked = 0; c.noRoom = c.shut = false;
     c.brake = c.hazard = false; c.signal = 0;
+    c.bayed = null; c.gapFor = 0;
     c.stopAt = -1; c.stopLane = null; c.dwell = c.doors = 0; c.phase = Math.floor(this.rand() * 97); c.gone = false; c.spawned = this.time; c.courtesy = -1; c.courtesyT = 0; c.forPeople = 0;
     // its place in the lane's order
     let i = 0;
@@ -319,6 +324,7 @@ export class Traffic {
     const c = this.cars[i];
     c.gone = true;
     for (const t of c.on) drop(t.cars, c);
+    if (c.bayed) { drop(c.bayed.bayed, c); c.bayed = null; }
     if (c.ghost) drop(c.ghost.cars, c);
     for (let k = 0; k < c.granted; k++) drop(c.route[k].holders, c);
     for (const t of c.on) if (!t.isLane) drop(t.holders, c);
@@ -368,7 +374,7 @@ export class Traffic {
     c.arrived = -1; c.waited = c.waitedFor = 0; c.noRoom = c.shut = false; c.courtesy = -1;
     c.stopAt = -1; c.stopLane = null;
     const s = c.odo - c.on0[0];
-    if (c.service) this.buses!.enterLane(c, lane);
+    if (c.service) this.buses!.enterLane(this, c, lane);
     else if (c.type.kind === 'bus') {
       for (const a of lane.stops) if (a > s + 18 && a < lane.len - 1) { c.stopAt = a; c.stopLane = lane; c.dwell = 9 + this.rand() * 13; c.hold = 0; break; }
     } else if (c.type.kind === 'van' && lane.left && !lane.right && lane.len > 75 && !c.hazard && this.rand() < 0.16) {
@@ -393,6 +399,8 @@ export class Traffic {
   private follow(c: Car) {
     c.leader = null; c.leaderGap = Infinity;
     const t = c.front, s = c.s;
+    if (c.service && c.stopLane === t) for (const l of t.bayed as Car[]) if (l !== c && l.sOn(t) > s) this.lead(c, l, l.rearOn(t) - s);
+    if (c.bayed) return;
     const i = t.cars.indexOf(c);
     if (i > 0) { const l = t.cars[i - 1] as Car; this.lead(c, l, l.rearOn(t) - s); }
     for (const b of t.siblings) for (const l of b.t.cars as Car[]) {
@@ -812,6 +820,27 @@ export class Traffic {
     }
   }
 
+  /** out of a bus bay: back into the lane's queue, if nobody is beside it and those behind can brake without haste */
+  private merge(c: Car): boolean {
+    const t = c.front, s = c.s, tail = s - c.type.length;
+    let k = 0, ok = true;
+    // (one that stands before it in the bay goes first)
+    for (const o of t.bayed as Car[]) if (o !== c && o.sOn(t) > s && o.rearOn(t) - s < 25) ok = false;
+    for (let i = 0; i < t.cars.length; i++) {
+      const o = t.cars[i] as Car, f = o.sOn(t);
+      if (f > s) k = i + 1;
+      if (f - o.type.length > s ? f - o.type.length - s < 2 : f > tail || tail - f < 3 + o.v * 1.2 + (o.v * o.v) / (2 * B_COMF)) ok = false;
+    }
+    if (!ok) {
+      // after a while somebody lets it out
+      if ((c.gapFor += this.beat) > 3) { t.asked = c; t.askedTill = this.time + 1; }
+      return false;
+    }
+    drop(t.bayed, c); c.bayed = null;
+    t.cars.splice(k, 0, c);
+    return true;
+  }
+
   // ---------------------------------------------------------------- deciding
 
   private think(c: Car) {
@@ -841,9 +870,10 @@ export class Traffic {
             if (busy) c.hold += this.beat;
             if (c.service) this.buses!.watched(c, busy, this.beat); else if (busy) c.dwell = 1.5;
           }
-          if (c.dwell < 0 && c.doors <= 0) { c.stopLane = null; c.stopAt = -1; c.curb = 0; c.hazard = false; this.counts.served++; if (c.service) this.buses!.served(c); }
+          if (c.dwell < 0 && c.doors <= 0 && (!c.bayed || this.merge(c))) { c.stopLane = null; c.stopAt = -1; c.curb = 0; c.hazard = false; this.counts.served++; if (c.service) this.buses!.served(c); }
         }
       }
+      if (c.service && !c.bayed && c.stopLane && this.buses!.aside(c)) { drop(t.cars, c); t.bayed.push(c); c.bayed = t; c.gapFor = 0; }
     } else c.curb = 0;
     const meant = c.service ? this.buses!.drive(this, c) : Infinity;
     if (c.front !== t) { this.speedUp(c); return; } // moved over: the rest at the next decision
@@ -908,6 +938,7 @@ export class Traffic {
     if (next && (t.isLane ? toEnd < 12 + c.v * 3.2 : true)) sig = next.kind === 'left' || next.kind === 'u' ? -1 : next.kind === 'right' ? 1 : 0;
     if (c.latOdo >= 0) sig = c.latFrom > 0 ? -1 : 1;
     if (c.type.kind === 'bus' && c.stopLane && c.stopAt - s < 30) sig = c.dwell > 1.5 ? 1 : -1;
+    if (c.service) sig = this.buses!.blink(c) || sig;
     if (!sig && c.service) for (const l of [t.left, t.right]) if (l?.asked === c && this.time < l.askedTill) sig = l === t.left ? -1 : 1;
     c.signal = sig as -1 | 0 | 1;
 
@@ -961,6 +992,7 @@ export class Traffic {
       const u = c.route[0];
       if (u) { const d = t.len - s, vt = u.v[0]; v0 = Math.min(v0, Math.sqrt(vt * vt + 2 * 1.7 * Math.max(0, d))); }
     }
+    if (c.service) v0 = Math.min(v0, this.buses!.pace(c));
     v0 = Math.max(1.5, v0 * (t.isLane ? c.factor : Math.min(1, c.factor)));
     if (c.type.kind === 'bus' || c.type.kind === 'van') v0 *= 0.93;
     const a0 = c.type.accel;

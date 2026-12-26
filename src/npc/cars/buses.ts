@@ -1,5 +1,5 @@
 import type { NavData } from '../types';
-import { type Bay, bayAt, BusPlan, easing, LENGTH, SHORT, type Stop, swingAt } from './busPlan';
+import { type Bay, bayAt, BEHIND, BusPlan, CLEAR, LENGTH, SHORT, type Stop, swingAt } from './busPlan';
 import type { Car, Traffic } from './sim';
 import { type BusData, headway, Timetable, type Trip, type Wall, weekdayOf } from './timetable';
 import { type Network, overlap, tangents, type Track } from './tracks';
@@ -150,20 +150,23 @@ export class BusService {
   }
 
   /** it has just come onto `lane` */
-  enterLane(c: Car, lane: Track) {
+  enterLane(sim: Traffic, c: Car, lane: Track) {
     const s = c.service!, from = c.on[1];
     if (from && !from.isLane && from.to === lane) s.leg = after(s.plan, from, s.leg);
-    this.aim(c, s.plan.best(lane, Math.max(0, c.s), s.leg, s.next).stop, lane);
+    this.aim(sim, c, s.plan.best(lane, Math.max(0, c.s), s.leg, s.next).stop, lane);
   }
 
-  private aim(c: Car, stop: Stop | null, lane: Track) {
+  private aim(sim: Traffic, c: Car, stop: Stop | null, lane: Track) {
     if (!stop || stop.lane !== lane) return;
     const s = c.service!;
     s.next = stop.index;
-    c.stopAt = stop.s; c.stopLane = lane; c.hold = 0; s.idle = 0;
+    // a bus stands there already, or is about to: behind it, if the bay is long enough
+    let pos = stop.s, whole = stop.ease, pull = stop.pull;
+    if (stop.ease2 && pos - BEHIND > c.s) for (const o of sim.cars) if (o !== c && o.service && o.stopLane === lane && Math.abs(o.stopAt - stop.s) < 0.5) { pos -= BEHIND; whole = stop.ease2; pull = stop.pull2; break; }
+    c.stopAt = pos; c.stopLane = lane; c.hold = 0; s.idle = 0;
     // over to the kerb from here on; with little road left, only as far as it comes round
-    const at = c.odo + stop.s - c.s, room = stop.s - c.s - LENGTH - 0.8, whole = easing(stop.pull), ease = Math.max(8, Math.min(whole, room));
-    s.bay = room < 8 ? null : { at, pull: stop.pull * Math.min(1, ease / whole), ease };
+    const at = c.odo + pos - c.s, room = pos - c.s - LENGTH - 0.8, ease = Math.max(8, Math.min(whole, room));
+    s.bay = room < 8 ? null : { at, pull: pull * Math.min(1, ease / whole), ease, out: stop.out };
     c.dwell = s.plan.turnAt === stop.index ? 26 : 9 + ((s.trip.seed >>> (stop.index * 3)) & 7);
   }
 
@@ -172,6 +175,29 @@ export class BusService {
 
   /** how far to the right of its line the bay takes it at odometer reading o */
   bay(c: Car, o: number): number { const b = c.service!.bay; return b ? bayAt(b, o) : 0; }
+
+  /** the whole of it, tail too, stands or rolls in a bay, clear of the lane */
+  aside(c: Car): boolean {
+    const b = c.service!.bay;
+    return b !== null && b.pull >= CLEAR && c.on.length === 1 && c.latOdo < 0 && !c.ghost && bayAt(b, c.odo) >= CLEAR && bayAt(b, c.odo - c.type.length) >= CLEAR;
+  }
+
+  /** the indicator on its way in to the kerb (1) and out again (-1), where that is more than a step to the side */
+  blink(c: Car): -1 | 0 | 1 {
+    const b = c.service!.bay;
+    if (!b || b.pull < 1 || c.latOdo >= 0) return 0;
+    if (c.stopLane) return c.dwell > 1.5 ? (c.odo > b.at - LENGTH - b.ease - 10 ? 1 : 0) : -1;
+    return c.odo >= b.at - 1 && c.odo < b.at + b.out ? -1 : 0;
+  }
+
+  /** the speed (m/s) at which it swings into a bay and out again: no faster than standing passengers like it */
+  pace(c: Car): number {
+    const b = c.service!.bay;
+    if (!b || b.pull < CLEAR) return Infinity;
+    const to = b.at - LENGTH - 0.5 - b.ease - c.odo;
+    if (c.odo < b.at) return Math.sqrt((0.25 * b.ease * b.ease) / b.pull + 2 * Math.max(0, to));
+    return c.odo < b.at + b.out + 4 ? (0.5 * b.out) / Math.sqrt(b.pull) : Infinity;
+  }
 
   /** Doors open, somebody near enough to see: they close once everybody is through, not by the clock. */
   watched(c: Car, busy: boolean, beat: number) {
@@ -188,7 +214,7 @@ export class BusService {
       const o = plan.best(t, Math.max(0, at), s.leg, s.next, SHORT), moving = c.latOdo >= 0;
       // lanes to cross before the way goes on at all; what there is no more room for is done in shorter steps, at a crawl
       const n = t.edgeOut ? 0 : plan.over(t, s.leg), to = o.to ?? (n && !o.stop ? (n > 0 ? t.right : t.left) : null);
-      if (o.stop && o.stop.lane === t) this.aim(c, o.stop, t);   // (the lane it moved to, once it is there)
+      if (o.stop && o.stop.lane === t) this.aim(sim, c, o.stop, t);   // (the lane it moved to, once it is there)
       // (its tail may still be in the junction it comes from)
       else if (to && !moving && at > 5 && !c.on[1]?.isLane) {
         // a move is over when the tail is across too

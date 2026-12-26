@@ -1,4 +1,9 @@
 {
+  "at": {
+    "note": "where OSM has the pole at the wrong end of a bus bay: 2 m behind where the front bumper stops (Street View Nov 2024: 61C standing beside the shelter at Cohon; flag at the west end of the bay at Morewood)",
+    "4407": [150.5, -28.9],
+    "7117": [260.5, -62.7]
+  },
   "note": "Pittsburgh Regional Transit routes through the map area, studied 2026-12-26 (docs/BUSES.md). Built into public/data/bus_routes.json by pipeline/build_bus_routes.py. Bound to street names, map-edge points and OSM stop refs, never to lane numbers.",
   "sources": {
     "headways": "https://pittsburgh.bostonlines.com/prt-bus-schedules/ (third party; edition 2026-10-18 to 2027-02-20)",
