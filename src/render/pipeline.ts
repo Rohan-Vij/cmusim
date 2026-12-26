@@ -397,7 +397,8 @@ export class RenderPipeline {
     const t0 = performance.now();
     if (cinema) await this.loadCinema();
     const next = { ...this.preset(q, cinema), ...this.overrides };
-    await this.precompilePreset(next);
+    // (the ground's noise in slices meanwhile: else its first use builds it, some 100 ms in the first frame after the swap)
+    await Promise.all([this.precompilePreset(next), next.shading >= 2 ? prepareGroundNoise() : null]);
     await moment?.(); // Auto swaps while the player stands still
     if (token !== this.qToken) {
       // another choice came in between: the chain compiled for this one must not keep its targets (4x MSAA on ultra)
