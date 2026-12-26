@@ -7,6 +7,8 @@ const { buildNetwork } = await import('../tracks.ts');
 const { BusService } = await import('../buses.ts');
 const { Traffic } = await import('../sim.ts');
 const { footprint, pose } = await import('../pose.ts');
+const { bayAt, easing } = await import('../busPlan.ts');
+const { DOORS } = await import('../places.ts');
 
 const load = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../../../../public/data', f), 'utf8'));
 export const BUS = TYPES.findIndex((t) => t.id === 'bus');
@@ -27,6 +29,23 @@ for (const o of load('landscape.json').objects) if (/signal|light_post|utility|b
 const trees = load('trees.json');
 for (const t of trees.trees ?? trees) put(poles, t.x, t.y, t.id);
 
+// parked cars as points round their sides
+const lot = load('parked_cars.json'), parked = new Map();
+for (const q of lot.stalls) {
+  const { length: L, width: W } = lot.types[q[6]], h = (q[10] * Math.PI) / 180, fx = Math.sin(h), fy = Math.cos(h);
+  for (let a = -L / 2; a <= L / 2 + 0.01; a += L / 6) for (const b of [-W / 2, W / 2]) put(parked, q[8] + fx * a + fy * b, q[9] + fy * a - fx * b, 'parked');
+}
+
+/** metres from a point to the kerb on its right, looking along (hx, hy); 9: none within 6 m */
+export function kerbAt(x, y, hx, hy) {
+  let best = 9;
+  for (let gx = Math.floor((x - 6) / G); gx <= (x + 6) / G; gx++) for (let gy = Math.floor((y - 6) / G); gy <= (y + 6) / G; gy++) for (const [px, py] of kerbs.get(`${gx},${gy}`) ?? []) {
+    const dx = px - x, dy = py - y, right = dx * hy - dy * hx;
+    if (Math.abs(dx * hx + dy * hy) < 0.4 && right > -1.5 && right < best) best = right;
+  }
+  return best;
+}
+
 /** the deepest point of `m` in a box (m; negative: how far off the nearest is) */
 function deepest(m, x, y, ax, ay, hl, hw) {
   let best = -3, who = '';
@@ -42,6 +61,51 @@ export function touches(sim, c) {
   footprint(sim, c, box, 0); pose(sim, c, P);
   // the tyres' outer faces, from a little before the front axle to a little behind the rear one
   return { kerb: deepest(kerbs, P.x, P.y, P.hx, P.hy, c.type.wb / 2 + 0.4, 1.2), pole: deepest(poles, box[0], box[1], box[2], box[3], box[4], box[5]) };
+}
+
+/** how close to the kerb a bus comes at every stop: its doors 0.3 m off, its wheels clear of the kerb all the way in and out */
+export function bays(data, log = () => {}) {
+  const { net, buses } = service({ ...data, bays: undefined }), sim = new Traffic({ nav, net, types: TYPES, signals: null, seed: 1 }), out = {}, T = TYPES[BUS];
+  let bay = null;
+  sim.buses = { bay: (c, o) => (bay ? bayAt(bay, o) : 0) };
+  for (const plan of buses.plans.values()) {
+    const way = plan.walk();
+    for (const [i, w] of way.entries()) {
+      const stop = w.stop;
+      if (!stop) continue;
+      const lane = stop.lane, before = way.slice(0, i).findLast((q) => q.turn?.to === lane), after = way.slice(i).find((q) => q.lane === lane && q.turn)?.turn;
+      const on = [...(after ? [after.to, after] : []), lane, ...(before ? [before.turn, before.lane] : [])], on0 = new Array(on.length), k0 = on.indexOf(lane);
+      let o = 0; for (let k = on.length - 1; k >= 0; k--) { on0[k] = o; o += on[k].len; }
+      const at = on0[k0] + stop.s;
+      const c = { type: T, service: {}, on, on0, odo: 0, lat: 0, latOdo: -1, route: [], front: on[0], get s() { return this.odo - this.on0[0]; } };
+      const side = () => { pose(sim, c, P); return DOORS.map((d) => { const f = T.fo + T.wb / 2 - d; return kerbAt(P.x + P.hx * f + P.hy * T.width / 2, P.y + P.hy * f - P.hx * T.width / 2, P.hx, P.hy); }); };
+      const run = (pull) => {
+        const ease = easing(pull), q = { kerb: -3, pole: -3, car: -3 };
+        bay = { at, pull, ease };
+        for (c.odo = Math.max(T.length + 0.1, at - 28 - ease); c.odo < Math.min(o - 0.1, at + 14 + ease); c.odo += 0.5) {
+          const d = touches(sim, c);
+          q.kerb = Math.max(q.kerb, d.kerb[0]); q.pole = Math.max(q.pole, d.pole[0]);
+          q.car = Math.max(q.car, deepest(parked, box[0], box[1], box[2], box[3], box[4], box[5])[0]);
+        }
+        return q;
+      };
+      const plain = run(0); c.odo = at; const g = side();
+      let pull = Math.min(...g) > 5 ? 0.35 : Math.max(-0.6, Math.min(3.8, Math.min(...g) - 0.3));
+      const want = pull, bad = (q) => q.kerb > Math.max(-0.12, plain.kerb) || q.pole > Math.max(-0.2, plain.pole) || q.car > Math.max(-0.3, plain.car);
+      let q = run(pull);
+      while (pull > 0 && bad(q)) { pull = Math.max(0, pull - 0.1); q = run(pull); }
+      c.odo = at; const now = side();
+      log(`${stop.id} ${stop.name} (${plan.path}): kerb ${g.map((v) => v.toFixed(2)).join(' ')} m off, over by ${pull.toFixed(2)}${pull < want ? ` of ${want.toFixed(2)}` : ''} -> ${now.map((v) => v.toFixed(2)).join(' ')}; wheels ${q.kerb.toFixed(2)} pole ${q.pole.toFixed(2)} parked ${q.car.toFixed(2)}`);
+      (out[stop.id] ??= {})[plan.path] = +pull.toFixed(2);
+    }
+  }
+  // the same for nearly every route; the ones that turn off right behind the stop have their own
+  const flat = {};
+  for (const [id, by] of Object.entries(out)) {
+    flat[id] = Math.max(...Object.values(by));
+    for (const [path, v] of Object.entries(by)) if (v < flat[id] - 0.05) flat[`${path}:${id}`] = v;
+  }
+  return flat;
 }
 
 /** the best line round every turn of the routes */

@@ -33,7 +33,7 @@ export interface VehicleType {
 /** speed under which a vehicle counts as standing */
 const STOPPED = 0.25;
 /** gap kept behind a standing vehicle, and room asked for past a junction */
-const GAP = 2.2, ROOM = 2.4;
+const GAP = 2.2, ROOM = 2.4, SNUG = 1.8;
 const HEADWAY = 1.35, B_COMF = 2.0, B_MAX = 7;
 const THINK = 0.1;
 /** who has stood at a junction this long (s) is let in by crossing traffic that can stop for them */
@@ -568,6 +568,8 @@ export class Traffic {
         break;
       }
       if (to.edgeOut && !to.outs.length) break;
+      // it just fits, with nobody else on it: it may stand there (a bus on the short links between two junctions)
+      if (to.len >= c.type.length + SNUG && room >= to.len - 0.1) break;
       // shorter than the vehicle: only right through, and only when it is empty
       if (room < to.len - 0.5) { c.noRoom = true; c.blocker = 2; return false; }
       at += u.len + to.len;
@@ -717,18 +719,24 @@ export class Traffic {
     return Infinity;
   }
 
+  /** close enough to the camera for the people around it to be there */
+  private near(c: Car): boolean {
+    const f = this.o.focus?.();
+    if (!f || !this.o.bodies) return false;
+    this.pathPoint(c, c.type.length * 0.45, this.p);
+    return Math.abs(this.p[0] - f.x) < this.awareness && Math.abs(this.p[1] - f.y) < this.awareness;
+  }
+
   /** is somebody still walking to the open doors (or just out of them)? */
   private boarding(c: Car): boolean {
-    const f = this.o.focus?.(), p = this.p, t = c.front, L = c.type.length;
-    if (!f || !this.o.bodies) return false;
+    const p = this.p, t = c.front, L = c.type.length;
     this.pathPoint(c, L * 0.45, p);
-    if (Math.abs(p[0] - f.x) > this.awareness || Math.abs(p[1] - f.y) > this.awareness) return false;
-    const n = this.o.bodies(p[0], p[1], L * 0.5 + 6, this.out, t.z ? t.height(c.s, 0) : NaN), half = c.type.width / 2;
+    const n = this.o.bodies!(p[0], p[1], L * 0.5 + 6, this.out, t.z ? t.height(c.s, 0) : NaN), half = c.type.width / 2;
     for (let i = 0; i < n; i++) {
       const b = this.out[i], dx = b.x - p[0], dy = b.y - p[1], side = dx * p[3] - dy * p[2], along = dx * p[2] + dy * p[3];
       if (Math.abs(along) > L * 0.5 + 2 || side > half + 5) continue;
-      // in the doorway, or on the kerb side and coming closer
-      if (Math.abs(side) < half + 0.35 || (side > 0 && b.vx * p[3] - b.vy * p[2] < -0.35)) return true;
+      // in the doorway, on the way to it, or on the kerb side and coming closer
+      if (b.boards || Math.abs(side) < half + 0.35 || (side > 0 && b.vx * p[3] - b.vy * p[2] < -0.35)) return true;
     }
     return false;
   }
@@ -742,7 +750,8 @@ export class Traffic {
       s -= t.len; t = nx;
     }
     t.at(s, this.p);
-    if (c.lat) { this.p[0] += this.p[3] * c.lat; this.p[1] -= this.p[2] * c.lat; }
+    const lat = c.lat + (c.service && this.buses ? this.buses.bay(c, c.odo + d) : 0);
+    if (lat) { this.p[0] += this.p[3] * lat; this.p[1] -= this.p[2] * lat; }
   }
 
   // ---------------------------------------------------------------- lane changes
@@ -815,14 +824,18 @@ export class Traffic {
       else {
         const d = c.stopAt - s;
         wall = Math.min(wall, Math.max(0, d));
-        const side = Math.max(0, Math.min(c.service ? 0.35 : c.type.kind === 'bus' ? 0.5 : 0.65, (t.width - c.type.width) / 2 - 0.1));
+        const side = c.service ? 0 : Math.max(0, Math.min(c.type.kind === 'bus' ? 0.5 : 0.65, (t.width - c.type.width) / 2 - 0.1));
         c.curb = d < 22 ? side : 0;
         if (c.type.kind === 'van' && d < 35) c.hazard = true;
         if (d < 0.7 && c.v < 0.15) {
           c.dwell -= this.beat;
           // a delivery with a queue as far back as the last junction moves on
           if (c.type.kind === 'van' && c.dwell > 2) { const l = t.cars[t.cars.length - 1] as Car; if (l !== c && l.v < 1 && l.rearOn(t) < 14) c.dwell = 2; }
-          if (c.type.kind === 'bus' && c.dwell < 1.5 && c.doors > 0.5 && c.hold < 14 && this.boarding(c)) { c.dwell = 1.5; c.hold += this.beat; }
+          if (c.type.kind === 'bus' && c.doors > 0.5 && this.near(c)) {
+            const busy = c.hold < 40 && (c.service || c.dwell < 1.5) && this.boarding(c);
+            if (busy) c.hold += this.beat;
+            if (c.service) this.buses!.watched(c, busy, this.beat); else if (busy) c.dwell = 1.5;
+          }
           if (c.dwell < 0 && c.doors <= 0) { c.stopLane = null; c.stopAt = -1; c.curb = 0; c.hazard = false; this.counts.served++; if (c.service) this.buses!.served(c); }
         }
       }
@@ -947,9 +960,10 @@ export class Traffic {
     let a = v < v0 ? a0 * (1 - Math.pow(v / v0, 4)) : Math.max(-2.5, (v0 - v) * 1.2);
     if (c.wall < 90) {
       // follow the curve of an even stop at the wall
-      const d = c.wall, vt = Math.sqrt(2 * 1.55 * Math.max(0, d - 0.05));
+      // (a bus coming in to its stop brakes for the people standing in it)
+      const d = c.wall, soft = c.service !== null && c.stopLane !== null && c.blocker !== 3 && Math.abs(c.stopAt - c.s - d) < 0.3, vt = Math.sqrt(2 * (soft ? 1.05 : 1.55) * Math.max(0, d - 0.05));
       if (v > vt * 0.9) { const need = (v * v) / (2 * Math.max(d, 0.12)); a = Math.min(a, v > vt ? -Math.min(B_MAX, need * 1.05) : (vt - v) * 1.5 - need * 0.8); }
-      if (d < 0.15) a = Math.min(a, v > 0 ? -3 : 0);
+      if (d < 0.15) a = Math.min(a, v > 0 ? (soft ? -1 : -3) : 0);
     }
     if (c.leader) {
       const l = c.leader, g = Math.max(0.05, c.leaderGap), dv = v - l.v;
@@ -1106,7 +1120,7 @@ export class Traffic {
       const k = Math.max(0, Math.min(1, (o - c.latOdo) / c.latLen));
       lat = o < c.latOn ? 0 : c.latFrom * (1 - k * k * (3 - 2 * k));
     }
-    if (c.service) lat += this.wide(c, o);
+    if (c.service) lat += this.wide(c, o) + (this.buses?.bay(c, o) ?? 0);
     if (lat) { out[0] += out[3] * lat; out[1] -= out[2] * lat; }
     return t;
   }

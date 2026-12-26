@@ -7,7 +7,7 @@ import type { Network, Swing, Track } from './tracks';
  * change lanes. The data name streets, the two map edges and the stops; the lanes are found here, so that a rebuilt
  * npc_nav.json needs nothing done to the routes. No three.js, no DOM.
  */
-export interface Stop { id: string; name: string; lane: Track; /** where the front bumper stops */ s: number; leg: number; index: number }
+export interface Stop { id: string; name: string; lane: Track; /** where the front bumper stops */ s: number; leg: number; index: number; /** and how far to the right of the lane's middle (m) */ pull: number }
 /** the state of a lane on the way: the street it is on is leg `leg` of the path */
 interface Option { cost: number; /** first lane to move over to */ to: Track | null; stop: Stop | null }
 
@@ -73,7 +73,7 @@ export class BusPlan {
       leg = on;
       const s = Math.min(lane.len - 1.5, Math.max(Math.min(LENGTH + 1.5, lane.len - 1.5), pos + 2));
       if (id === p.turn) (this as { turnAt: number }).turnAt = this.stops.length;
-      this.stops.push({ id, name: q.name, lane, s, leg, index: this.stops.length });
+      this.stops.push({ id, name: q.name, lane, s, leg, index: this.stops.length, pull: data.bays?.[`${path}:${id}`] ?? data.bays?.[id] ?? 0.35 });
     }
     for (const c of this.cost.values()) c.fill(Infinity);
     this.relax(mine);
@@ -231,4 +231,15 @@ export function swingAt(w: Swing, len: number, u: number): number {
   if (x <= 0 || x >= 1) return 0;
   const k = Math.sin((Math.PI / 2) * (x < w.peak ? x / w.peak : (1 - x) / (1 - w.peak)));
   return w.by * k * k;
+}
+
+/** A bus at its stop: the odometer reading there, how far it pulls over (m, + right), and over how many metres in and out. */
+export interface Bay { at: number; pull: number; ease: number }
+/** the metres it takes to pull over by `pull` */
+export const easing = (pull: number) => Math.max(8, Math.abs(pull) * 9);
+/** how far to the right it is at odometer reading `o`: all of it, tail too, is in when the front is there; the front leaves first */
+export function bayAt(b: Bay, o: number): number {
+  const u = o < b.at ? (o - (b.at - LENGTH - 0.5 - b.ease)) / b.ease : 1 - (o - b.at - 0.8) / b.ease;
+  if (u <= 0) return 0;
+  return u >= 1 ? b.pull : b.pull * u * u * (3 - 2 * u);
 }
