@@ -1485,12 +1485,12 @@
    "type": "meadow",
    "polygon": [
     [
-     369.5,
-     -66.88
+     369.12,
+     -68.54
     ],
     [
      420.0,
-     -78.35
+     -80.1
     ],
     [
      420.0,
@@ -2277,7 +2277,7 @@
   {"id": "fa_wb_bike", "path": [[307.5, -59.55], [305.7, -59.01]], "style": "bike", "colour": "white", "width": 0.15},
   {"id": "fa_eb_bike", "path": [[278.0, -61.37], [279.8, -61.76]], "style": "bike", "colour": "white", "width": 0.15},
   {"id": "fb_wb_bike_green", "path": [[299.5, -57.18], [305, -58.81], [310, -60.28], [315, -61.59], [320, -62.23], [321.5, -62.42]], "style": "dashed", "colour": "green", "width": 1.7, "dash": [0.6, 1.25]},
-  {"id": "fb_kerb_buffer", "path": [[314, -55.9], [322.8, -61.66], [328, -61.88], [334, -62.16], [340, -62.44]], "style": "solid", "colour": "white", "width": 0.15},
+  {"id": "fb_kerb_buffer", "path": [[315.8, -57.08], [322.8, -61.66], [328, -61.88], [334, -62.16], [340, -62.44]], "style": "solid", "colour": "white", "width": 0.15},
   {"id": "fb_wb_bike_line", "path": [[322.8, -63.25], [325, -63.41], [330, -63.72], [335, -63.95], [340, -64.19], [345, -65.23], [350, -66.25], [351.8, -66.61]], "style": "solid", "colour": "white", "width": 0.15},
   {"id": "fb_wb_bike_line_devon", "path": [[352.4, -66.65], [360, -68.35], [367.2, -69.9]], "style": "dashed", "colour": "white", "width": 0.15, "dash": [0.7, 1.6]},
   {"id": "fb_median_n", "path": [[321.5, -66.53], [325, -66.49], [330, -66.52], [335, -66.96], [340, -67.41], [345, -68.14], [350, -68.97], [351.6, -69.24]], "style": "double", "colour": "yellow", "width": 0.12},
@@ -2702,12 +2702,13 @@
      -77.5
     ],
     "radius": 3,
-    "width": 15.2,
+    "width": 13.4,
     "shift": [
-     0,
-     -0.4
+     -0.26,
+     -1.15
     ],
-    "markings": false
+    "markings": false,
+    "note": "x 352-418: lidar gutters at +4.2 / -6.3 m from the OSM line, as on the block to the east"
    }
   ],
   "suppress": [

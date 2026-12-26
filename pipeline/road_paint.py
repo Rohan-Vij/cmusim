@@ -135,7 +135,7 @@ class Paint:
     def __init__(self, osm, major, crosswalks, signals, stops, clip, specs):
         self.osm, self.major, self.cws, self.signals, self.stops, self.clip = osm, major, crosswalks, signals, stops, clip
         self.spec = [(g, m) for g, m in specs if float(m.get("width") or 0.12) <= 0.25 and g.length > 4]
-        self.spec_bars = [g for g, m in specs if float(m.get("width") or 0.12) >= 0.4]
+        self.spec_bars = [g for g, m in specs if float(m.get("width") or 0.12) >= 0.4 and (m.get("colour") or "white") == "white"]
         self.stree = shapely.STRtree([g for g, _ in self.spec]) if self.spec else None
         for r in major:
             r["lines"], r["edges"] = section(r["prof"])
