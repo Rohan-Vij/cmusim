@@ -118,6 +118,9 @@ Shell and data
 - `src/app/staleChunks.ts`: imported second by `src/main.ts`. After a deploy, a tab opened on the previous build still asks
   for that build's lazy chunks, which are gone; on Vite's `vite:preloadError` the page reloads once (a sessionStorage
   stamp stops a second reload within a minute, so a chunk that is really missing still shows its error). Built sites only.
+- `src/app/contextLoss.ts`: when the browser takes the graphics context away, a short message and a reload where the player
+  was (`?x= &y= ...`), once the context is back or after 5 s, never in a hidden tab, at most once a minute: much of the
+  scene's CPU data is let go after upload, so three cannot restore it.
 - `src/app/buildMode.ts`: the build environment (`BUILD_ENV`: production | dev | local, `DEV_TOOLS`, `DEFAULT_SERVER`;
   `vite.config.ts` defines them from `VITE_CMUSIM_ENV` / `--mode prod|dev`). Imported first by `src/main.ts`: in production
   it drops the developer URL flags (`?bench`, `?stress`, `?debug`, `?cinematic`, `?server`...) before anything reads them
@@ -407,6 +410,8 @@ Rendering
   saved choice, live switching through `RenderPipeline.setQuality` with an applying state, the per-frame step-down,
   the toast, `?slowframes=` / `?autostep=`. The pickers are the weather panel's Graphics row (`src/atmosphere/ui.ts`)
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
+- `src/render/deviceFit.ts`: what a preset becomes on a lesser device: shadow tiles that fit `MAX_TEXTURE_SIZE`, half-float
+  or 8-bit scene targets (and no AO or MSAA) without `EXT_color_buffer_float`.
 - `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
