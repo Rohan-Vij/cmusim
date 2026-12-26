@@ -423,7 +423,7 @@ Rendering
   `src/render/gpuTier.ts`: the default preset per GPU (see "Rendering services").
 - `src/render/sceneCull.ts`: `SceneCull` (`pipeline.cull`, `?cull=0` turns it off), flat pre-culled scene walks over the
   frozen roots. `src/render/drawBatch.ts`: `DrawBatch`, static meshes that share a material drawn as one multi-draw
-  (see "Rendering services").
+  (see "Rendering services"). `src/render/depthFirst.ts`: depth-only twins of near building meshes, drawn first.
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
   SMAA / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
@@ -1047,6 +1047,10 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   `'cmusim:batching'` with `detail: false`. `SceneCull` merges at most 2 ms a frame, nearest and ahead of the flight first, and
   uploads one waiting batch per frame; what is seen before its batch is ready draws as separate meshes. The cached shadow tiles draw them through
   `ShadowCascades.pack` (`SceneCull.pack`): some members have given up their CPU arrays and can't be drawn alone.
+- **Depth first** (`src/render/depthFirst.ts`): a building mesh drawn on its own (the streamed LOD0s) whose radius is at
+  least `DEPTH_SIZE` of its distance is also drawn before everything else into depth only, slightly behind its surface, so
+  walls hidden by nearer ones are not shaded. A material opts in with `userData.depthFirst` and must never `discard` or
+  move vertices in its shader. No twin is drawn while the material still compiles (its depth alone would be a hole).
 - **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
   (`detectQuality()` in `src/render/quality.ts`). That is Auto; `?quality=` wins, then the Graphics picker's saved
