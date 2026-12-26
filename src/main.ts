@@ -22,6 +22,8 @@ import { RenderPipeline } from './render/pipeline';
 import { graphics } from './render/qualityControl';
 import { Terrain } from './terrain';
 import { bakeContactShadows, ContactBodies } from './landscape/contact';
+import { roadPatches, roadStains, type Stalls } from './landscape/wear';
+import { parkedCars } from './parking/data';
 import { installBirds } from './landscape/birds';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
 import { panels } from './ui/panels';
@@ -215,7 +217,7 @@ async function main() {
   const surfaces = data.landscape.surfaces.map((s) => ({ ...s, cls: s.type }));
   // the railway's bed cut into the heights first, so the terrain mesh, heightAt() and the minimap all agree
   (await railwayModule).carveTrackBed(data.heights, data.meta.terrain, await railwayData);
-  const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces], data.trees);
+  const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces, ...roadPatches(data.streets)], data.trees);
   scene.add(terrain.mesh);
   // shaders compile while the rest of the scene is built. The full ground takes the driver longest by far: a lean one
   // draws until it is ready (src/render/compileGate.ts)
@@ -251,10 +253,12 @@ async function main() {
   const modelIds = new Set(models.map((m) => m.building.id));
   // contact shadows: soft darkening where walls, furniture and trunks meet the ground, baked into the ground map
   // (procedural buildings by their footprints, heroes by their collision proxies)
-  void bakeContactShadows(terrain.ground, {
+  // and the oil and tyre marks of roads and parking stalls
+  void parkedCars<Stalls>().catch(() => null).then((parked) => bakeContactShadows(terrain.ground, {
     buildings: data.buildings.filter((b) => !modelIds.has(b.id)), heroes: models.map((m) => m.root),
     heights: data.heights, grid: data.meta.terrain, landscape: data.landscape, trees: data.trees,
-  });
+    stains: roadStains(data.streets, parked),
+  }));
   const procedural = new BuildingMeshes(data.buildings, (b) => modelIds.has(b.id));
   scene.add(procedural.mesh);
   pipeline.precompile(procedural.mesh);

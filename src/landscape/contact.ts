@@ -6,6 +6,7 @@ import { inGroundWorker } from '../groundWorker';
 import type { HeightGrid } from '../heightGrid';
 import { rasterContact, type ContactJob } from './contactRaster';
 import { onQuality } from './util';
+import type { Stain } from './wear';
 
 /**
  * Contact shadows on the ground, on every preset (low included): soft ambient-occlusion darkening where things
@@ -18,7 +19,8 @@ import { onQuality } from './util';
  *   - a narrower band both sides of landscape walls, retaining / seat walls, planter edges and hedges,
  *   - a soft blob under site furniture (benches, bins, bollards, planters, tables, shelters, boxes, shrubs ...),
  *     its oriented footprint from the type (or the spec's `size`) and heading,
- *   - a small one round each tree trunk.
+ *   - a small one round each tree trunk,
+ *   - oil and tyre marks on the roads and in the parking lots (./wear.ts).
  * A texel holds the darkening (0..1, the strongest of the sources over it); bilinear filtering keeps it soft.
  *
  * Moving bodies (avatars, buggies): the CONTACT_BODIES nearest to the camera get a soft disc through a uniform array
@@ -38,6 +40,8 @@ export interface ContactInput {
   grid: HeightGrid;
   landscape: Landscape;
   trees: Tree[];
+  /** oil and tyre marks (./wear.ts), in the same texture */
+  stains?: Stain[];
 }
 
 /** Bake the static contact shadows into the ground map's contact texture (once, at load, in the ground worker). */
@@ -56,7 +60,7 @@ export function bakeContactShadows(ground: GroundMap, input: ContactInput): Prom
   const { heights, grid } = input;
   return inGroundWorker('contact', {
     raster: ground.contactRaster(), heights, grid, walls, lines: input.landscape.lines, objects: input.landscape.objects,
-    buildings: input.buildings.map(({ parts }) => ({ parts })), trees: input.trees.map(({ x, y, h }) => ({ x, y, h })),
+    buildings: input.buildings.map(({ parts }) => ({ parts })), trees: input.trees.map(({ x, y, h }) => ({ x, y, h })), stains: input.stains,
   }, rasterContact).then((data) => {
     ground.contactUploaded(data);
     try { performance.measure('cm:contact-shadows', { start: t0, end: performance.now() }); } catch { /* no User Timing L3 */ }

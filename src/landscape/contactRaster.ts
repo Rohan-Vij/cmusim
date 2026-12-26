@@ -1,5 +1,6 @@
 import type { Building, LandLine, LandObject, Tree, XY } from '../data';
 import { gridHeight, type HeightGrid } from '../heightGrid';
+import type { Stain } from './wear';
 
 /**
  * The static contact shadows' raster (what and why: ./contact.ts), without three.js or a DOM: src/ground.worker.ts runs it off
@@ -15,6 +16,8 @@ export interface ContactJob {
   lines: LandLine[];
   objects: LandObject[];
   trees: Pick<Tree, 'x' | 'y' | 'h'>[];
+  /** oil and tyre marks on the roads and lots (./wear.ts) */
+  stains?: Stain[];
 }
 
 /** darkening at the wall foot and band width (m) for building walls */
@@ -117,6 +120,21 @@ function box(r: Raster, cx: number, cy: number, hw: number, hd: number, headingD
   }
 }
 
+/** A soft oriented stain: `a` inside its half extents, 0 at `r` m outside them. */
+function stain(r: Raster, s: Stain) {
+  const m = Math.max(s.hl, s.hw) + s.r;
+  const i0 = Math.max(0, Math.floor((s.x - m - r.x0) * r.sx)), i1 = Math.min(r.w - 1, Math.ceil((s.x + m - r.x0) * r.sx));
+  const j0 = Math.max(0, Math.floor((s.y - m - r.y0) * r.sy)), j1 = Math.min(r.h - 1, Math.ceil((s.y + m - r.y0) * r.sy));
+  for (let j = j0; j <= j1; j++) {
+    const py = r.y0 + (j + 0.5) / r.sy - s.y;
+    for (let i = i0; i <= i1; i++) {
+      const px = r.x0 + (i + 0.5) / r.sx - s.x;
+      const l = Math.max(0, Math.abs(px * s.ux + py * s.uy) - s.hl), w = Math.max(0, Math.abs(py * s.ux - px * s.uy) - s.hw);
+      put(r, i, j, s.a * fall(Math.hypot(l, w) / s.r));
+    }
+  }
+}
+
 const ringArea = (ring: XY[]) => {
   let s = 0;
   for (let i = 0, n = ring.length; i < n; i++) { const [x0, y0] = ring[i], [x1, y1] = ring[(i + 1) % n]; s += x0 * y1 - x1 * y0; }
@@ -203,5 +221,6 @@ export function rasterContact(job: ContactJob): Uint8Array {
     const tr = 0.1 + 0.012 * (t.h || 8); // about the trunk src/landscape/trees.ts draws
     box(r, t.x, t.y, tr, tr, 0, TRUNK_AO, TRUNK_R);
   }
+  for (const s of job.stains ?? []) stain(r, s);
   return r.data;
 }

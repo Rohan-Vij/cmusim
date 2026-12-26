@@ -70,6 +70,8 @@ export interface GroundFeature {
   unit?: [number, number];
   colour?: string;
   stripes?: number;
+  /** paint it last, and only where it lies whole on these classes (a patch in the asphalt: src/landscape/wear.ts) */
+  onto?: string[];
 }
 
 export type TreeForm = 'round' | 'oval' | 'columnar' | 'vase' | 'weeping' | 'conifer' | 'ornamental' | 'spreading';
