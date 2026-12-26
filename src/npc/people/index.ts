@@ -23,6 +23,7 @@ interface Renderer {
   whole?: boolean;
   update(dt: number): void;
   contacts?: NpcPart['contacts'];
+  walkers?: NpcPart['walkers'];
   stats(): Record<string, number>;
   dispose(): void;
 }
@@ -131,6 +132,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
     },
     near: (x, y, r, out) => sim.near(x, y, r, out),
     contacts: (add) => renderer?.contacts?.(add),
+    walkers: (x, z, r, add) => renderer?.walkers?.(x, z, r, add),
     stats: () => ({ ...renderer?.stats(), ...sim.stats(), floorRays: floors.rays, simMs: +ms.toFixed(3) }),
     dispose() { renderer?.dispose(); group.removeFromParent(); },
     ...({ sim, renderer } as object),

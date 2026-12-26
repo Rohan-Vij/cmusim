@@ -835,6 +835,15 @@ export class Avatar implements AvatarInstance {
     }
   };
 
+  /** what the feet are doing, for the sound of the steps (src/audio/world.ts): the gait playing, or null */
+  get gait(): 'walk' | 'run' | 'turn' | null {
+    if (!this.player || this.level !== 0) return null;
+    if (this.clip === 'walk' || this.clip === 'run') return this.clip;
+    return this.clip === 'idle' && (this.player.get('turn')?.weight ?? 0) > 0.4 ? 'turn' : null;
+  }
+  /** and where in its cycle it is, 0..1 */
+  get gaitPhase(): number { const g = this.gait; return g ? this.player!.get(g)!.phase : 0; }
+
   /** Model-space height of the head top (m), for tags and cameras. */
   get height() { return 1.8 * this.tall; }
 
