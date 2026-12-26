@@ -823,8 +823,10 @@ export class RenderPipeline {
     }
     const lean = this.chain.lean;
     if (lean) {
-      const h = this.settings.aoHeight, p = this.camera.position;
-      lean.aoAmount = h && this.groundAt ? 1 - THREE.MathUtils.smoothstep(p.y - this.groundAt(p.x, p.z), h[0], h[1]) : 1;
+      const h = this.settings.aoHeight, p = this.camera.position, up = this.groundAt ? p.y - this.groundAt(p.x, p.z) : 0;
+      lean.aoAmount = h && this.groundAt ? 1 - THREE.MathUtils.smoothstep(up, h[0], h[1]) : 1;
+      // facades break up into dots seen from the air; at night a dot in the distance is a lamp or a window
+      lean.speck.value = THREE.MathUtils.smoothstep(up, 10, 35) * (1 - Math.min(1, env.night * 2));
       lean.bloomIdle = !!this.settings.bloomNight && env.night < 0.01 && flash <= 0;
     }
     const g = (lean ?? classic(this.chain)!).grade.uniforms;
