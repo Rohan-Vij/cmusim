@@ -10,7 +10,8 @@ import * as THREE from 'three';
  * The first range of a pass is a normal three draw of a view mesh (three binds the program, uniforms, state and vertex
  * array); the remaining ranges follow inside the same renderBufferDirect call (`installMultiDraw`), so whatever draws,
  * skips or draws twice with another material (src/render/compileGate.ts) does it to all ranges.
- * A batch merges its buffers when it is first seen and drops the CPU copy once uploaded; the members are never uploaded.
+ * A batch merges its buffers in small steps (`warm`, a share per frame, driven by sceneCull.ts) and drops the CPU copy
+ * once uploaded. What is seen before its batch is ready draws as separate meshes until then (`singles`, `settle`).
  * Big groups are split by place and LOD level, so what stays out of sight costs no memory, as with separate meshes.
  * Instanced meshes join in when their material has a twin (`batchTwins`, the same look for plain meshes): their instances
  * are baked into the buffer, welded and quantized.
@@ -56,13 +57,27 @@ const kept = new Map<THREE.BufferAttribute, { drop: () => void; users: number }>
 const noop = () => { /* taken over */ };
 
 interface View { mesh: THREE.Mesh; starts: Int32Array; counts: Int32Array; keys: Uint32Array; n: number }
+/** vertices handled between two looks at the clock */
+const STEP = 8192;
 const ID_BITS = 14, ID_MASK = (1 << ID_BITS) - 1, DIST_MAX = 2 ** (32 - ID_BITS) - 1;
 
 export class DrawBatch {
   /** first index (or vertex) and count of each member */
   private readonly start: number[] = [];
   private readonly count: number[] = [];
-  private readonly geometry = new THREE.BufferGeometry();
+  private geometry = new THREE.BufferGeometry();
+  /** the merged buffers while `job` fills them */
+  private readonly merged = new THREE.BufferGeometry();
+  private readonly names: string[];
+  private job: Generator<void, boolean> | null = null;
+  /** merged, but nothing has drawn (so uploaded) it yet */
+  private fresh = false;
+  private box: THREE.Box3 | null = null;
+  private far = 0;
+  /** what each member number stands for: the members, then the aliases */
+  private readonly objects: THREE.Object3D[];
+  /** members that drew on their own before the merge */
+  private readonly alone = new Set<BatchMesh>();
   private readonly views: View[] = [];
   /** GPU bytes, once merged */
   bytes = 0;
@@ -78,6 +93,8 @@ export class DrawBatch {
 
   constructor(members: BatchMesh[]) {
     this.members = members;
+    this.objects = [...members];
+    this.names = Object.keys(members[0].geometry.attributes);
     const twin = (members[0] as unknown as THREE.InstancedMesh).isInstancedMesh ? batchTwins.get(members[0].material) : undefined;
     this.material = twin ?? members[0].material;
     if (twin) {
@@ -102,13 +119,88 @@ export class DrawBatch {
     this.count.push(count);
   }
 
-  /** Merge the members' vertices; false when one has lost its CPU copy already (then they draw one by one). */
-  private build(): boolean {
-    this.built = true;
+  /**
+   * Merge the members' vertices until performance.now() reaches `until`; true when that is done (or can't be: a member has
+   * lost its CPU copy already, then they draw one by one).
+   */
+  warm(until = Infinity): boolean {
+    if (this.built) return true;
+    this.job ??= this.work();
+    do { if (this.job.next().done) return true; } while (performance.now() < until);
+    return false;
+  }
+
+  /** still to be merged, or to be uploaded */
+  get waiting() { return !this.off && (!this.built || this.fresh); }
+  get ready() { return this.built && !this.off; }
+
+  /** A draw of nothing for the camera pass: three uploads the merged buffers with it. Null when they are up already. */
+  touch(): THREE.Mesh | null {
+    if (!this.fresh || this.off) return null;
+    this.fresh = false;
+    const v = this.view(0);
+    v.n = 0;
+    v.mesh.geometry.setDrawRange(0, 0);
+    return v.mesh;
+  }
+
+  /** metres from which its members can show at all: a near level of a LOD only draws up to where the next one takes over */
+  get reach(): number {
+    if (this.far) return this.far;
+    for (const m of this.members) {
+      let d = Infinity;
+      for (let c: THREE.Object3D = m, q = m.parent; q; c = q, q = q.parent) {
+        const { isLOD, levels } = q as THREE.LOD;
+        if (isLOD) d = Math.min(d, levels[levels.findIndex((l) => l.object === c) + 1]?.distance ?? Infinity);
+      }
+      this.far = Math.max(this.far, d);
+    }
+    return this.far;
+  }
+
+  /** metres from p to the box around the members */
+  distance(p: THREE.Vector3): number {
+    if (!this.box) {
+      this.box = new THREE.Box3();
+      const one = new THREE.Box3(), sph = new THREE.Sphere();
+      for (const m of this.members) this.box.union(sph.copy(sphereOf(m)).applyMatrix4(m.matrixWorld).getBoundingBox(one));
+    }
+    return this.box.distanceToPoint(p);
+  }
+
+  /** member i as a mesh of its own, while the merge is still to do */
+  single(i: number): THREE.Object3D {
+    const o = this.objects[i] as BatchMesh, row = o.userData.archRow as number | undefined, g = o.geometry;
+    this.alone.add(o);
+    if (row !== undefined && !g.attributes.archRow) g.setAttribute('archRow', new THREE.BufferAttribute(new Uint16Array(g.attributes.position.count).fill(row), 1));
+    return o;
+  }
+
+  /** The members visible in this pass, one by one, onto `out`. */
+  singles(pass: number, out: THREE.Object3D[]) {
+    const v = this.views[pass];
+    for (let k = 0; k < v.n; k++) out.push(this.single(v.keys[k] & ID_MASK));
+    v.n = 0;
+  }
+
+  /** Merged now: the buffers of members that drew on their own go. Between frames. */
+  settle(): boolean {
+    if (!this.built) return false;
+    for (const m of this.alone) {
+      m.geometry.dispose(); // (frees the buffers of the attributes it has now)
+      if (!this.names.includes('archRow')) m.geometry.deleteAttribute('archRow');
+    }
+    this.alone.clear();
+    return true;
+  }
+
+  /** the merge, in steps of about STEP vertices */
+  private *work(): Generator<void, boolean> {
     const { members } = this;
-    for (const m of members) for (const a of Object.values(m.geometry.attributes) as THREE.BufferAttribute[]) if (!a.array) { this.off = true; return false; }
-    if ((members[0] as unknown as THREE.InstancedMesh).isInstancedMesh) this.bytes = this.bake(members as unknown as THREE.InstancedMesh[]);
-    else this.bytes = this.merge(members);
+    for (const m of members) for (const k of this.names) if (!(m.geometry.attributes[k] as THREE.BufferAttribute).array) { this.built = this.off = true; return false; }
+    this.bytes = (members[0] as unknown as THREE.InstancedMesh).isInstancedMesh ? yield* this.bake(members as unknown as THREE.InstancedMesh[]) : yield* this.merge(members);
+    this.geometry = this.merged;
+    this.built = this.fresh = true;
     for (const v of this.views) if (v) this.adopt(v.mesh.geometry);
     // what drops its CPU copy once uploaded (terrain normals) is uploaded now, as part of the batch
     for (const a of new Set(members.flatMap((m) => Object.values(m.geometry.attributes) as THREE.BufferAttribute[]))) {
@@ -126,7 +218,7 @@ export class DrawBatch {
     for (const [k, a] of Object.entries(this.geometry.attributes)) g.setAttribute(k, a);
   }
 
-  private merge(members: BatchMesh[]): number {
+  private *merge(members: BatchMesh[]): Generator<void, number> {
     const first = members[0].geometry, indexed = !!first.index;
     // vertex window of each member: its whole attribute, or (non-indexed draw ranges of a shared buffer) just its range
     const win = members.map((m) => {
@@ -143,11 +235,12 @@ export class DrawBatch {
     });
     let bytes = 0;
     const nm = new THREE.Matrix3();
-    for (const name of Object.keys(first.attributes)) {
+    for (const name of this.names) {
       const a0 = first.attributes[name] as THREE.BufferAttribute, w = a0.itemSize;
       const out = new (a0.array.constructor as Float32ArrayConstructor)(verts * w);
-      let o = 0;
-      members.forEach((m, i) => {
+      let o = 0, done = 0;
+      for (let i = 0; i < members.length; i++) {
+        const m = members[i];
         const src = (m.geometry.attributes[name] as THREE.BufferAttribute).array as Float32Array, [s, n] = win[i];
         out.set(src.subarray(s * w, (s + n) * w), o);
         const e = m.matrixWorld.elements;
@@ -168,20 +261,23 @@ export class DrawBatch {
           }
         }
         o += n * w;
-      });
+        if ((done += n) >= STEP) { done = 0; yield; }
+      }
       // (hero shells: their night-lighting row rides in the colour's spare component)
-      const rows = name === 'color' && first.attributes.archRow === undefined && members[0].userData.archRow !== undefined
+      const rows = name === 'color' && !this.names.includes('archRow') && members[0].userData.archRow !== undefined
         ? (vertex: Uint16Array) => { let v = 0; members.forEach((m, i) => { for (const end = v + win[i][1]; v < end; v++) vertex[v * 4 + 3] = m.userData.archRow; }); } : undefined;
-      bytes += this.put(name, out, w, a0.normalized, half(a0), rows);
+      bytes += yield* this.put(name, out, w, a0.normalized, half(a0), rows);
     }
     if (indexed) {
       const idx = new Uint32Array(indices);
-      let k = 0, v0 = 0;
-      members.forEach((m, i) => {
+      let k = 0, v0 = 0, done = 0;
+      for (let i = 0; i < members.length; i++) {
+        const m = members[i];
         const src = m.geometry.index!.array, s = m.geometry.drawRange.start;
         for (let j = 0; j < this.count[i]; j++) idx[k++] = src[s + j] + v0;
         v0 += win[i][1];
-      });
+        if ((done += this.count[i]) >= STEP) { done = 0; yield; }
+      }
       bytes += this.putIndex(idx, verts);
     }
     return bytes;
@@ -191,37 +287,43 @@ export class DrawBatch {
    * A merged attribute goes to the GPU in a compact format (8-bit normals, 16-bit colours, half-float flags) and its CPU
    * copy is dropped once uploaded: the members keep theirs for picking and collision, and never reach the GPU.
    */
-  private put(name: string, a: Float32Array, w: number, normalized: boolean, halves = false, rows?: (v: Uint16Array) => void): number {
+  private *put(name: string, a: Float32Array, w: number, normalized: boolean, halves = false, rows?: (v: Uint16Array) => void): Generator<void, number> {
     let data: THREE.TypedArray = a, size = w, stride = w;
     const float = a.constructor === Float32Array;
     if (float && name === 'normal') {
       const o = new Int8Array((a.length / w) * 4);
-      for (let i = 0, k = 0; i < a.length; i += w, k += 4) for (let c = 0; c < 3; c++) o[k + c] = Math.round(a[i + c] * 127);
+      for (let i = 0, k = 0; i < a.length; i += w, k += 4) {
+        for (let c = 0; c < 3; c++) o[k + c] = Math.round(a[i + c] * 127);
+        if (k % (STEP * 4) === 0) yield;
+      }
       data = o; stride = 4; size = 3; normalized = true;
     } else if (float && name === 'color' && w === 3 && (rows || a.every((x) => x >= 0 && x <= 1))) {
       const o = new Uint16Array((a.length / w) * 4);
-      for (let i = 0, k = 0; i < a.length; i += w, k += 4) for (let c = 0; c < w; c++) o[k + c] = Math.min(65535, Math.round(a[i + c] * 65535));
+      for (let i = 0, k = 0; i < a.length; i += w, k += 4) {
+        for (let c = 0; c < w; c++) o[k + c] = Math.min(65535, Math.round(a[i + c] * 65535));
+        if (k % (STEP * 4) === 0) yield;
+      }
       rows?.(o);
       data = o; stride = 4; normalized = true; // (still three components for the shader: a fourth switches vertex alpha on)
     }
     const buf = new THREE.InterleavedBuffer(data, stride);
     if (halves) (buf as unknown as { isFloat16BufferAttribute: boolean }).isFloat16BufferAttribute = true; // (three reads the GL type here)
     buf.onUpload(() => { (buf as unknown as { array: null }).array = null; });
-    this.geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buf, size, 0, normalized));
-    if (rows) this.geometry.setAttribute('archRow', new THREE.InterleavedBufferAttribute(buf, 1, 3, false));
+    this.merged.setAttribute(name, new THREE.InterleavedBufferAttribute(buf, size, 0, normalized));
+    if (rows) this.merged.setAttribute('archRow', new THREE.InterleavedBufferAttribute(buf, 1, 3, false));
     return data.byteLength;
   }
 
   private putIndex(wide: Uint32Array, verts: number): number {
-    const idx = verts < 65536 ? Uint16Array.from(wide) : wide, a = new THREE.BufferAttribute(idx, 1);
+    const idx = verts < 65536 ? new Uint16Array(wide) : wide, a = new THREE.BufferAttribute(idx, 1);
     this.indexBytes = idx.BYTES_PER_ELEMENT as 2 | 4;
     a.onUpload(() => { (a as unknown as { array: null }).array = null; });
-    this.geometry.setIndex(a);
+    this.merged.setIndex(a);
     return idx.byteLength;
   }
 
   /** Instances of small vertex-coloured parts (position, normal, colour), written out in world space. */
-  private bake(members: THREE.InstancedMesh[]): number {
+  private *bake(members: THREE.InstancedMesh[]): Generator<void, number> {
     let verts = 0, indices = 0;
     for (const m of members) {
       const w = welded(m.geometry);
@@ -230,7 +332,7 @@ export class DrawBatch {
     }
     const pos = new Float32Array(verts * 3), nrm = new Float32Array(verts * 3), col = new Float32Array(verts * 3), idx = new Uint32Array(indices);
     const mat = new THREE.Matrix4(), nm = new THREE.Matrix3(), tint = new THREE.Color(1, 1, 1);
-    let v = 0, k = 0;
+    let v = 0, k = 0, done = 0;
     for (const m of members) {
       const w = welded(m.geometry), n = w.pos.length / 3;
       for (let i = 0; i < m.count; i++) {
@@ -251,16 +353,21 @@ export class DrawBatch {
         }
         for (let j = 0; j < w.index.length; j++) idx[k++] = w.index[j] + v;
         v += n;
+        if ((done += n) >= STEP) { done = 0; yield; }
       }
     }
-    return this.put('position', pos, 3, false) + this.put('normal', nrm, 3, false) + this.put('color', col, 3, false) + this.putIndex(idx, verts);
+    let bytes = yield* this.put('position', pos, 3, false);
+    bytes += yield* this.put('normal', nrm, 3, false);
+    bytes += yield* this.put('color', col, 3, false);
+    return bytes + this.putIndex(idx, verts);
   }
 
   /** The mesh the renderer compiles for (it stays in a hidden group: three compiles hidden objects too). */
   get stand(): THREE.Mesh { return this.view(0).mesh; }
 
-  /** A further member that draws the ranges of members a..b (consecutive); returns its number. Before the first pass. */
-  alias(a: number, b: number): number {
+  /** A further member `o` that draws the ranges of members a..b (consecutive); returns its number. Before the first pass. */
+  alias(o: THREE.Object3D, a: number, b: number): number {
+    this.objects.push(o);
     this.start.push(this.start[a]);
     this.count.push(this.start[b] + this.count[b] - this.start[a]);
     return this.start.length - 1;
@@ -287,10 +394,10 @@ export class DrawBatch {
     return v;
   }
 
-  /** can it draw its members? Merges them if that is still to do. */
-  usable(): boolean { return (this.built || this.build()) && !this.off; }
-
   begin(pass: number) { this.view(pass).n = 0; }
+
+  /** is any member visible in this pass? */
+  shows(pass: number): boolean { return this.views[pass].n > 0; }
 
   /**
    * Member i is visible in this pass; d orders the camera pass's ranges (near first, so early-z works as with separate
@@ -301,10 +408,12 @@ export class DrawBatch {
     if (this.count[i]) v.keys[v.n++] = pass ? i : Math.min(DIST_MAX, Math.floor(Math.max(0, d) * 32)) * 2 ** ID_BITS + i;
   }
 
-  /** The mesh to draw for this pass, or null when no member is visible. `dry`: nothing will really draw, don't merge. */
+  /** The mesh to draw for this pass, or null when no member is visible. `dry`: nothing will really draw, don't merge.
+   *  Otherwise what isn't merged yet is now (callers with a budget look at `ready` first). */
   end(pass: number, dry = false): THREE.Mesh | null {
     const v = this.views[pass];
-    if (!v.n || (!this.built && !dry && !this.build())) return null;
+    if (!v.n || (!this.built && !dry && !this.warm()) || (this.off && !dry)) return null;
+    if (!dry) this.fresh = false;
     const { keys, starts, counts } = v;
     if (v.n > 1) keys.subarray(0, v.n).sort();
     for (let k = 0; k < v.n; k++) { const i = keys[k] & ID_MASK; starts[k] = this.start[i]; counts[k] = this.count[i]; }
@@ -394,14 +503,18 @@ function weld(g: THREE.BufferGeometry): Welded {
 const SPLIT_BYTES = 6 * 2 ** 20, REGION = 256;
 
 const _c = new THREE.Vector3();
+function sphereOf(o: BatchMesh): THREE.Sphere {
+  const i = o as unknown as THREE.InstancedMesh, g = o.geometry;
+  if (i.isInstancedMesh) { if (!i.boundingSphere) i.computeBoundingSphere(); return i.boundingSphere!; }
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  return g.boundingSphere!;
+}
 function regionOf(o: BatchMesh): string {
   let level = 0;
   for (let c: THREE.Object3D = o, p = o.parent; p; c = p, p = p.parent) {
     if ((p as THREE.LOD).isLOD) { level = (p as THREE.LOD).levels.findIndex((l) => l.object === c); break; }
   }
-  const i = o as unknown as THREE.InstancedMesh, g = o.geometry;
-  if (i.isInstancedMesh) { if (!i.boundingSphere) i.computeBoundingSphere(); } else if (!g.boundingSphere) g.computeBoundingSphere();
-  _c.copy((i.isInstancedMesh ? i.boundingSphere! : g.boundingSphere!).center).applyMatrix4(o.matrixWorld);
+  _c.copy(sphereOf(o).center).applyMatrix4(o.matrixWorld);
   return `${level}|${Math.floor(_c.x / REGION)}|${Math.floor(_c.z / REGION)}`;
 }
 const weight = (o: BatchMesh) => {

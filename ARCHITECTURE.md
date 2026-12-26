@@ -993,7 +993,8 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
 - **DrawBatch** (`src/render/drawBatch.ts`): a merged world-space copy of the frozen meshes that share a material. Picking,
   colliders, layers and LODs keep using the meshes. A mesh that streams, or whose vertices, matrix or material change
   after load, needs `userData.noBatch = true` before `cull.batchAll()` in `src/main.ts`; a temporary repaint can dispatch
-  `'cmusim:batching'` with `detail: false`. Batches merge when first drawn. The cached shadow tiles draw them through
+  `'cmusim:batching'` with `detail: false`. `SceneCull` merges at most 2 ms a frame, nearest and ahead of the flight first, and
+  uploads one waiting batch per frame; what is seen before its batch is ready draws as separate meshes. The cached shadow tiles draw them through
   `ShadowCascades.pack` (`SceneCull.pack`): some members have given up their CPU arrays and can't be drawn alone.
 - **gpuTier** (`src/render/gpuTier.ts`): default preset from the WebGL renderer string. Integrated GPUs start at `low`.
   Phones and tablets (a coarse primary pointer and no fine one) start at `low` whatever the string says
