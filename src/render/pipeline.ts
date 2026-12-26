@@ -13,6 +13,7 @@ import { nyOffsetMin } from '../atmosphere/astro';
 import { env } from '../env';
 import { CompileGate, type Recorded } from './compileGate';
 import { fitDevice, sceneColour, type Device } from './deviceFit';
+import type { BounceLighting } from './bounce';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
 import { createGradePass } from './grade';
@@ -209,6 +210,8 @@ export class RenderPipeline {
   private readonly policy: ShadowPolicy;
   private cascades: ShadowCascades | null = null;
   private readonly lamps: LampRegistry;
+  /** the baked bounced light (src/render/bounce.ts); null until its chunk is in */
+  bounce: BounceLighting | null = null;
   private chain!: PostChain;
   private readonly chains = new Map<string, PostChain>();
   /** terrain height at a position of the scene (main sets it); without one the camera counts as near the ground */
@@ -809,6 +812,7 @@ export class RenderPipeline {
     renderUniforms.uRain.value = env.precipitation === 'rain' ? env.precipIntensity : 0;
 
     if (this.sky.update(this.time)) this.scene.environment = this.sky.texture;
+    this.bounce?.update(dt, this.sun.position, this.sun.color, this.sun.intensity);
 
     // --- street lamps
     if (this.time >= this.lampUpdateAt) {
