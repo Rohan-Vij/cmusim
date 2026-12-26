@@ -19,6 +19,8 @@
     "check:arch:planned": "node scripts/check-architecture.mjs --allow-planned",
     "check:signs": "node scripts/sign-atlas.mjs",
     "check:bridges": "node scripts/bridge-joins.mjs --quiet",
+    "bake:bounce": "node scripts/bounce-bake.mjs",
+    "check:bounce": "node scripts/bounce-bake.mjs --check",
     "test:npc": "node --test --test-concurrency=3 \"src/npc/**/*.test.mjs\"",
     "server": "node server/launch.mjs",
     "test:server": "node server/launch.mjs --test",
