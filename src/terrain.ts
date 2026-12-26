@@ -276,16 +276,15 @@ export class Terrain {
   coarseRise(x: number, y: number): number {
     const { nx, ny, cell, x0, y0 } = this.t, h = this.h;
     const fx = Math.min(Math.max((x - x0) / cell, 0), nx - 1.001), fy = Math.min(Math.max((y - y0) / cell, 0), ny - 1.001);
-    const cell1 = (f: number, cuts: number[], step: number) => {
-      let t = Math.min(Math.floor((f / cuts[cuts.length - 1]) * (cuts.length - 1)), cuts.length - 2);
-      while (t > 0 && f < cuts[t]) t--;
-      while (t < cuts.length - 2 && f >= cuts[t + 1]) t++;
-      const a = cuts[t] + Math.floor((f - cuts[t]) / step) * step, b = Math.min(a + step, cuts[t + 1]);
-      return [a, b, (f - a) / (b - a)];
-    };
+    const cx = this.cuts[0], cy = this.cuts[1];
+    let u = Math.min(Math.floor(fx / (TILE_CELLS + 1)), cx.length - 2), v = Math.min(Math.floor(fy / (TILE_CELLS + 1)), cy.length - 2);
+    while (u < cx.length - 2 && fx >= cx[u + 1]) u++; // (no tile is wider than TILE_CELLS: the guess is never too far)
+    while (v < cy.length - 2 && fy >= cy[v + 1]) v++;
     let top = -Infinity;
-    for (const step of LOD_STEPS.slice(1)) {
-      const [i0, i1, tx] = cell1(fx, this.cuts[0], step), [j0, j1, ty] = cell1(fy, this.cuts[1], step);
+    for (let l = 1; l < LOD_STEPS.length; l++) {
+      const step = LOD_STEPS[l];
+      const i0 = cx[u] + Math.floor((fx - cx[u]) / step) * step, i1 = Math.min(i0 + step, cx[u + 1]), tx = (fx - i0) / (i1 - i0);
+      const j0 = cy[v] + Math.floor((fy - cy[v]) / step) * step, j1 = Math.min(j0 + step, cy[v + 1]), ty = (fy - j0) / (j1 - j0);
       const a = h[j0 * nx + i0], b = h[j0 * nx + i1], c = h[j1 * nx + i0], e = h[j1 * nx + i1];
       top = Math.max(top, tx >= ty ? a + (b - a) * tx + (e - b) * ty : a + (e - c) * tx + (c - a) * ty);
     }
