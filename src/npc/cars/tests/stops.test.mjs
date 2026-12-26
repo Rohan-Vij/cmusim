@@ -1,4 +1,4 @@
-// node --test src/npc/cars/tests/stops.test.mjs (a minute)
+// node --test src/npc/cars/tests/stops.test.mjs (a minute; stop 31 has most of the routes)
 // What somebody at a bus stop sees (stops.mjs has all the numbers)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { watch } from './stops.mjs';
 const { bayAt, easing } = await import('../busPlan.ts');
 
 test('a bus at its stop: at the kerb, soft on the brake, people through the doors only', { timeout: 600000 }, (t) => {
-  const r = watch('4409', 10), V = r.V.filter((v) => v.opened > 0 && v.shut > 0);
+  const r = watch('31', 10), V = r.V.filter((v) => v.opened > 0 && v.shut > 0);
   t.diagnostic(JSON.stringify(r.row));
   assert.ok(V.length >= 3, `${V.length} buses`);
   for (const v of V) {
