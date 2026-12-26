@@ -1,50 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FramePacer } from '../framePacer.ts';
+import { FramePacer, FRAMES_AHEAD, MAX_BACKLOG } from '../framePacer.ts';
 
-/** a GPU that finishes frames when told to */
-function gpu() {
-  const g = {
-    SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, lost: false, live: new Set(), flushes: 0,
-    fenceSync() { if (g.lost) return null; const s = { done: false }; g.live.add(s); return s; },
-    getSyncParameter: (s) => (s.done ? 3 : 0),
-    deleteSync: (s) => { g.live.delete(s); },
-    flush: () => { g.flushes++; },
-    isContextLost: () => g.lost,
-    finish: (n = 1) => { for (const s of g.live) if (!s.done && n-- > 0) s.done = true; },
+/** a `hz` screen on a GPU that needs `ms` a frame (give or take 30 %); the browser reports a finished frame `late` ms after it */
+function screen(hz, ms, late, refreshes = 3000) {
+  let now = 0, free = 0, seed = 7, after = false;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, live: 0, lost: false,
+    fenceSync() { gl.live++; return { at: free + late }; },
+    getSyncParameter: (s) => (now >= s.at ? 3 : 0),
+    deleteSync() { gl.live--; },
+    flush() {},
+    isContextLost: () => gl.lost,
   };
-  return g;
+  const p = new FramePacer(gl), r = { drawn: 0, held: 0, worst: 0, idle: 0, gl, p };
+  for (let k = 0; k < refreshes; k++) {
+    now = (k * 1000) / hz;
+    if (!p.ready(now)) { r.held++; after = true; continue; }
+    if (after) r.idle += Math.max(0, now - free); // time the GPU lost to a refresh left out
+    after = false;
+    free = Math.max(free, now) + ms * (0.7 + 0.6 * rnd());
+    p.submitted(now);
+    r.drawn++;
+    r.worst = Math.max(r.worst, free - now);
+  }
+  return r;
 }
 
-test('a slow GPU never has more than the limit waiting, and frames go on as it finishes them', () => {
-  const g = gpu(), p = new FramePacer(g, 3);
-  let drawn = 0, now = 0;
-  for (let i = 0; i < 60; i++, now += 16) {
-    if (i % 2) g.finish(); // half the screen's rate
-    if (p.ready(now)) { drawn++; p.submitted(now); }
-    assert.ok(g.live.size <= 3);
+test('a GPU that keeps up with its screen is never held back, however late its frames are reported', () => {
+  for (const hz of [60, 75, 120, 144, 165, 240]) for (const load of [0.2, 0.6, 0.75]) for (const late of [1, 8, 14, 20]) {
+    assert.equal(screen(hz, (load * 1000) / hz, late).held, 0, `${hz} Hz, load ${load}, ${late} ms late`);
   }
-  assert.ok(drawn >= 30 && drawn <= 33, `${drawn}`);
-  assert.equal(g.flushes, drawn);
 });
 
-test('a GPU that keeps up is never held back, even when its report comes a refresh late', () => {
-  const g = gpu(), p = new FramePacer(g, 3);
-  for (let i = 0; i < 50; i++) {
-    assert.ok(p.ready(i * 8));
-    g.finish(i > 1 ? 1 : 0);
-    p.submitted(i * 8);
+test('a slower GPU stays busy without a pause, and its queue stays short from the first frame on', () => {
+  for (const hz of [60, 144]) for (const ms of [20, 25, 35, 80, 200]) {
+    const r = screen(hz, ms, 8);
+    assert.ok(r.held > 0);
+    assert.equal(Math.round(r.idle), 0, `${hz} Hz, ${ms} ms a frame: idle ${r.idle} ms`);
+    assert.ok(r.worst <= 1.3 * Math.max(MAX_BACKLOG, FRAMES_AHEAD * ms) + 1.3 * ms + 40, `${hz} Hz, ${ms} ms a frame: ${r.worst} ms behind`);
   }
 });
 
 test('a fence that never reports, or a lost context, does not stop the picture for good', () => {
-  const g = gpu(), p = new FramePacer(g, 2);
-  p.submitted(0); p.submitted(1);
-  assert.equal(p.ready(100), false);
-  assert.equal(p.ready(4000), true);
-  p.submitted(4000); p.submitted(4001);
-  assert.equal(p.ready(4010), false);
-  g.lost = true;
-  assert.equal(p.ready(4020), true);
-  p.submitted(4020); // no fence to be had: no error
+  const { gl, p } = screen(60, 1, Infinity, FRAMES_AHEAD);
+  assert.equal(p.ready(500), false);
+  gl.lost = true;
+  assert.equal(p.ready(510), true);
+  const q = screen(60, 1, Infinity, FRAMES_AHEAD);
+  assert.equal(q.p.ready(500), false);
+  assert.equal(q.p.ready(4000), true);
+  assert.equal(q.gl.live, 0);
 });
