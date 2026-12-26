@@ -1,7 +1,7 @@
 import type { NavData } from '../types';
 import { type Bay, bayAt, BusPlan, easing, LENGTH, SHORT, type Stop, swingAt } from './busPlan';
 import type { Car, Traffic } from './sim';
-import { type BusData, headway, Timetable, type Trip, type Wall, weekdayOf } from './timetable';
+import { type BusData, Timetable, type Trip, type Wall } from './timetable';
 import { type Network, overlap, tangents, type Track } from './tracks';
 
 /**
@@ -226,20 +226,6 @@ export class BusService {
 
   /** what src/ui/busMap.ts draws */
   readonly map: BusMapSource = {
-    routes: () => this.data.routes.map((r) => ({ no: r.no, name: r.name, ends: [...new Set(r.go.flatMap((g) => g.slice(1) as string[]))], paths: r.go.map((g) => g[0]) })),
-    line: (path) => {
-      const out: number[] = [], add = (t: Track, a: number, b: number) => { for (let s = a, n = Math.max(1, Math.ceil((b - a) / 6)), i = 0; i <= n; i++) { t.at(s + ((b - a) * i) / n, this.p); out.push(this.p[0], this.p[1]); } };
-      for (const w of this.plans.get(path)?.walk() ?? []) { add(w.lane, w.from, w.to); if (w.turn) add(w.turn, 0, w.turn.len); }
-      return out;
-    },
-    stops: (path) => (this.plans.get(path)?.stops ?? []).map((q) => { q.lane.at(q.s - 2, this.p); return { name: q.name, x: this.p[0] + this.p[3] * 3, y: this.p[1] - this.p[2] * 3 }; }),
-    every: (no) => {
-      const l = this.last, r = this.data.routes.find((q) => q.no === no);
-      if (!l || !r) return 0;
-      // (the hours after midnight belong to the day before)
-      for (const [d, m] of [[l.day, l.minute], [l.day - 1, l.minute + 1440]]) if (m >= r.span[0] && m <= r.span[1]) return headway(this.data, r, weekdayOf(d), m);
-      return 0;
-    },
     live: () => this.shown,
   };
   private readonly shown: LiveBus[] = [];
@@ -259,12 +245,6 @@ export class BusService {
 
 export interface LiveBus { x: number; y: number; no: string }
 export interface BusMapSource {
-  routes(): { no: string; name: string; ends: string[]; paths: string[] }[];
-  /** x, y, x, y … of a path */
-  line(path: string): number[];
-  stops(path: string): { name: string; x: number; y: number }[];
-  /** minutes between buses now; 0: none run */
-  every(no: string): number;
   live(): readonly LiveBus[];
 }
 
