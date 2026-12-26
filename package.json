@@ -17,6 +17,7 @@
     "hero": "node scripts/hero.mjs",
     "check:arch": "node scripts/check-architecture.mjs",
     "check:arch:planned": "node scripts/check-architecture.mjs --allow-planned",
+    "check:signs": "node scripts/sign-atlas.mjs",
     "check:bridges": "node scripts/bridge-joins.mjs --quiet",
     "server": "node server/launch.mjs",
     "test:server": "node server/launch.mjs --test",

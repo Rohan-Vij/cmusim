@@ -435,15 +435,18 @@ Rendering
   surfaces, and, with `pipeline.accumulate` on (the capture), averages `CINEMA.samples` sub-frames per render, each with
   a sub-pixel projection jitter and the sun moved across its disc (true penumbrae), all recomputed inside the frame.
 - `src/render/text.ts`: sign text, its own chunk (`src/main.ts` fetches it alongside the data and passes it to
-  `buildLandscape`; `loadModels` imports it too). One shared canvas atlas and one alpha-tested material (one program) for the
+  `buildLandscape`; `loadModels` imports it too). One shared atlas and one alpha-tested material (one program) for the
   wording on landscape signs (`text` on sign-like objects; one merged mesh per 64 m cell and size class, named
   `sign-text`) and on hero `SIGN_<n>` panels (an overlay added to LOD0 through `HeroManager.addMeshHook`; text from
   glTF extras, else `data/signs.json`, whose `override` corrects glb wording without a re-export). Per-face draw
   distance, dithered out in the shader; no shadows. Faces use the ground-text fonts (`fontCss`: sans, serif, roman,
-  athletic, ...); letters-only faces are cropped to their text block, cells are at most 200 px tall and skyline-packed, so every hero's
-  signs fit the one atlas. Finishes are baked into the atlas: `effect` 'carved' (incised stone) or 'raised' (applied
-  letters with a cast shadow), `tracking` (letter spacing); `glow` lights a face at night through a per-vertex flag
-  scaled by `uNight` in the same program. A flat-lying panel (a ground plaque) takes text when its entry gives `up`.
+  athletic, ...); letters-only faces are cropped to their letters. The atlas (4096², R8, allocated once, never grown) holds only how much
+  of a texel the letters and frame cover; colours are per vertex and the shader mixes them, so faces of any size and
+  colour share the cell of their wording. New cells reach the GPU a few per frame. `npm run check:signs`
+  (`scripts/sign-atlas.mjs`, `scripts/sign-atlas.page.ts`) draws every landscape and hero sign and fails when one doesn't
+  fit: run it after adding signs. `effect` 'carved' (incised stone) or 'raised' (applied letters with a cast shadow)
+  samples the same letters a little to the side, `tracking` is letter spacing; `glow` lights a face at night through a
+  per-vertex flag scaled by `uNight` in the same program. A flat-lying panel (a ground plaque) takes text when its entry gives `up`.
 - `src/render/groundText.ts`: painted lettering flat on the ground (spec `ground_text`: end-zone wordmarks, yard and
   lane numbers, road legends), in the sign-text chunk (`text.ts` re-exports `buildGroundText`). Letters are real font
   glyphs, never line markings: each distinct (font, character) is rasterized by the canvas and turned into a signed
@@ -585,8 +588,7 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   and a floating arrow); one unlit transparent program compiled in the warm-up, hidden outside races (group
   `race-guide`).
 - `src/race/markers.ts`: start / finish gantries with banners, painted lines (start, finish, the white lines of each
-  hand-off zone), "HAND-OFF" lettered on the road in each zone when the shared sign-text atlas has room (a face of it,
-  `textAtlas()` / `textMaterial()`; the landscape's signs fill it at boot today, so the zones are the lines alone), gate cones, Chute hay bales and barriers (group `race`; one instanced draw per
+  hand-off zone), "HAND-OFF" lettered on the road in each zone (glyphs of `groundText.ts`), gate cones, Chute hay bales and barriers (group `race`; one instanced draw per
   64 m cell, shared landscape program).
   `src/race/dressing.ts` (`buildDressing`, called by markers.ts): the Raceday course furniture placed from course.json
   (hay bales, flex posts, the Hills 4-5 fence, stanchions, the gazebo, Jumbotrons, tents, ROAD CLOSED barricades).
