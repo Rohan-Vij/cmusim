@@ -160,10 +160,10 @@ export function startQuality(params: URLSearchParams, gpu?: string): StartQualit
   });
 }
 
-/** What a stored measurement holds for: this build (its entry script's hashed name), this GPU, this window size. */
+/** What a stored measurement holds for: this build (its entry script's hashed name), this GPU, this window size; and the time now. */
 export function measuredFor(gpu: string) {
   const src = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src ?? '';
-  return { build: src.slice(src.lastIndexOf('/') + 1), gpu, pixels: innerWidth * innerHeight * devicePixelRatio ** 2 };
+  return { build: src.slice(src.lastIndexOf('/') + 1), gpu, pixels: innerWidth * innerHeight * devicePixelRatio ** 2, at: Date.now() };
 }
 
 /**

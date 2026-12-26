@@ -12,10 +12,11 @@ import type { Quality } from './quality';
  *      stepped down to earlier this session (sessionStorage SS_STEPPED), so a reload doesn't start high again and stutter
  *
  * Measured Auto (AUTO, nextPreset): once the scene's shaders are all ready and the player is still or paused,
- * the running preset's frame is timed around the current position (CPU, and CPU + GPU to completion). AUTO.cost predicts the
- * other presets from it. Auto moves up one preset at a time, only when the prediction clears AUTO.upFps, and measures
- * again there; it moves down when the running preset itself measures under AUTO.keepFps. The gap between the two, one
- * step per measurement, and a ceiling under any preset that failed on this device keep it from oscillating.
+ * the running preset's frame is timed around the current position (CPU, and CPU + GPU to completion), next to the game's
+ * own time per frame (people, traffic, physics). AUTO.cost predicts the other presets from it. Auto moves up one preset at
+ * a time, only when the prediction clears AUTO.upFps, and measures again there; it moves down when the running preset
+ * itself measures under AUTO.keepFps: the best preset that holds about 30 fps. The gap between the two, one step per
+ * measurement, and a ceiling under any preset that failed on this device (AUTO.retryDays) keep it from oscillating.
  *
  * Auto's step-down (StepDown): only while the choice is Auto. A smoothed frame time slower than STEP_DOWN.fps for
  * STEP_DOWN.holdS seconds in a row steps down one preset (ultra → high → medium → low, never below low), at most one
@@ -50,8 +51,12 @@ export const AUTO = {
   upFps: 50,
   /** … and the running one is left for the next cheaper when it measures below this */
   keepFps: 33,
-  /** ms per frame the probe doesn't see (game logic, a shadow update, the browser) */
-  extraMs: 3,
+  /** ms per frame that neither the probe nor the game's own time shows (moving shadows, the browser) */
+  extraMs: 2,
+  /** the part of the CPU's submission during which the GPU isn't drawing yet: GPU ms = total - this x CPU */
+  lead: 0.5,
+  /** days until a preset that failed here is tried again (a new build tries at once) */
+  retryDays: 7,
   /** the dearest preset Auto picks (ultra stays opt-in) */
   max: 'high' as Quality,
   /** drawn pixels may change by this factor before a stored result is measured again */
@@ -65,8 +70,8 @@ export const AUTO = {
 };
 export type AutoConfig = typeof AUTO;
 
-/** One probe: the preset it ran on, the CPU ms to submit a frame and the ms until the GPU had finished it. */
-export interface Probe { preset: Quality; cpuMs: number; totalMs: number }
+/** One probe: the preset it ran on, the CPU ms to submit a frame, the ms until the GPU had finished it, and the game's own ms per frame. */
+export interface Probe { preset: Quality; cpuMs: number; totalMs: number; logicMs?: number }
 
 export interface MeasuredRecord {
   /** the build that measured (the entry chunk's hashed name): another build measures again */
@@ -77,6 +82,8 @@ export interface MeasuredRecord {
   preset: Quality;
   /** the dearest preset that hasn't failed here */
   ceiling: Quality;
+  /** when the last one failed (ms since 1970; 0: none did) */
+  at: number;
 }
 
 export const STEP_DOWN = {
@@ -147,21 +154,22 @@ export function resolveStartQuality(i: StartInputs): StartQuality {
 }
 
 /** The stored measurement when it still applies: same build, same GPU, about as many pixels. Junk reads as null. */
-export function readMeasured(json: string | null, now: { build: string; gpu: string; pixels: number }, cfg: AutoConfig = AUTO): MeasuredRecord | null {
+export function readMeasured(json: string | null, now: { build: string; gpu: string; pixels: number; at: number }, cfg: AutoConfig = AUTO): MeasuredRecord | null {
   let m: Partial<MeasuredRecord> | null = null;
   try { m = JSON.parse(json ?? 'null'); } catch { return null; }
   if (!m || typeof m !== 'object' || !isPreset(m.preset) || !isPreset(m.ceiling) || !(Number(m.pixels) > 0)) return null;
   if (m.build !== now.build || m.gpu !== now.gpu) return null;
   const k = now.pixels / m.pixels!;
   if (k > cfg.pixels || k < 1 / cfg.pixels) return null;
-  return { build: m.build, gpu: m.gpu, pixels: m.pixels!, preset: minQuality(m.preset, m.ceiling), ceiling: m.ceiling };
+  const at = Number(m.at) || 0, old = now.at - at > cfg.retryDays * 864e5;
+  return { build: m.build, gpu: m.gpu, pixels: m.pixels!, preset: minQuality(m.preset, m.ceiling), ceiling: old ? 'ultra' : m.ceiling, at };
 }
 
-/** Frames per second `q` should run at, from a probe of the running preset. */
+/** Frames per second `q` should run at, from a probe of the running preset: CPU and GPU work on neighbouring frames, the slower one sets the pace. */
 export function predictFps(p: Probe, q: Quality, cfg: AutoConfig = AUTO): number {
   const a = cfg.cost[p.preset], b = cfg.cost[q];
-  const gpu = Math.max(0, p.totalMs - p.cpuMs);
-  return 1000 / (p.cpuMs * (b.cpu / a.cpu) + gpu * (b.gpu / a.gpu) + cfg.extraMs);
+  const gpu = Math.max(0, p.totalMs - cfg.lead * p.cpuMs);
+  return 1000 / (Math.max((p.logicMs ?? 0) + p.cpuMs * (b.cpu / a.cpu), gpu * (b.gpu / a.gpu)) + cfg.extraMs);
 }
 
 /**

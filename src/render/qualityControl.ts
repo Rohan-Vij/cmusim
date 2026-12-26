@@ -78,6 +78,10 @@ export class QualityControl {
   private wait = AUTO.againS;
   private stillSince = Infinity;
   private ceiling: Quality = 'ultra';
+  /** when the ceiling was last lowered (ms since 1970) */
+  private failedAt = 0;
+  /** the game's own ms per frame (everything before the render), smoothed */
+  private logicMs = 0;
   private lastProbe: { preset: Quality; cpuMs: number; totalMs: number; next: Quality } | null = null;
 
   /** Bind the running pipeline (right after it is built: it started at startQuality()'s preset). */
@@ -91,7 +95,9 @@ export class QualityControl {
     this.state = { choice: start.choice, quality: pipeline.quality, auto: start.auto, applying: null, url: start.source === 'url', autoStep };
     this.slowMs = Math.max(0, Math.min(1000, Number(params.get('slowframes')) || 0));
     this.monitor = new StepDown(performance.now() / 1000);
-    this.ceiling = readMeasured(lsGet(LS_MEASURED), measuredFor(pipeline.gpu))?.ceiling ?? 'ultra';
+    const known = readMeasured(lsGet(LS_MEASURED), measuredFor(pipeline.gpu));
+    this.ceiling = known?.ceiling ?? 'ultra';
+    this.failedAt = known?.at ?? 0;
     addEventListener('cmusim:quality', (e) => {
       const q = (e as CustomEvent<{ quality?: Quality }>).detail?.quality;
       if (q && q !== this.state.quality) { this.state.quality = q; this.emit(); }
@@ -162,6 +168,7 @@ export class QualityControl {
     const m = this.monitor, p = this.pipeline;
     if (m && p && this.state.autoStep) {
       const now = nowMs / 1000;
+      this.logicMs += (Math.min(performance.now() - nowMs, 50) - this.logicMs) * 0.05;
       const dt = this.last ? now - this.last : 0;
       this.last = now;
       const dx = x - this.px, dy = y - this.py, dz = z - this.pz;
@@ -187,13 +194,24 @@ export class QualityControl {
     const from = this.pipeline?.quality ?? 'high';
     ssSet(SS_STEPPED, to);
     this.state.auto = to;
-    this.ceiling = minQuality(this.ceiling, to); // for this session: the next one may try again
+    this.failed(to);
+    this.remember(to); // or the next visit would start too high and stutter again
     void this.apply(to);
-    console.info(`[graphics] Auto: ${from} → ${to} (under 24 fps)`);
+    console.info(`[graphics] Auto: ${from} → ${to} (under ${this.monitor?.cfg.fps} fps)`);
     this.toast(`Lowered graphics to ${to} for smoother play`, [
       [`UNDO`, `Back to ${from}, and stay there`, () => this.choose(from)],
       ['KEEP', `Stay at ${to}`, () => this.choose(to)],
     ]);
+  }
+
+  /** what is above `to` failed here: Auto leaves it alone for AUTO.retryDays, or until the next build */
+  private failed(to: Quality) {
+    this.ceiling = minQuality(this.ceiling, to);
+    this.failedAt = Date.now();
+  }
+
+  private remember(preset: Quality) {
+    if (this.pipeline) lsSet(LS_MEASURED, JSON.stringify({ ...measuredFor(this.pipeline.gpu), preset, ceiling: this.ceiling, at: this.failedAt }));
   }
 
   private still(now: number) { return now - this.stillSince >= AUTO.stillS; }
@@ -203,13 +221,13 @@ export class QualityControl {
     this.frames.push(p.probeFrame(this.frames.length * Math.PI / 2));
     this.monitor?.hold(now); // these frames are slow by our own doing
     if (this.frames.length < AUTO.frames) return;
-    const from = p.quality, m = { preset: from, ...summarize(this.frames) }, to = nextPreset(m, this.ceiling);
+    const from = p.quality, m = { preset: from, logicMs: this.logicMs, ...summarize(this.frames) }, to = nextPreset(m, this.ceiling);
     this.frames.length = 0;
     this.lastProbe = { ...m, next: to };
-    if (rank(to) < rank(from)) this.ceiling = to; // it failed here: not again with this build
+    if (rank(to) < rank(from)) this.failed(to);
     this.wait = to === from ? this.wait * 2 : AUTO.againS;
     this.probeAt = now + this.wait;
-    lsSet(LS_MEASURED, JSON.stringify({ ...measuredFor(p.gpu), preset: to, ceiling: this.ceiling }));
+    this.remember(to);
     if (to === from) return;
     this.state.auto = to;
     if (rank(to) < rank(from)) ssSet(SS_STEPPED, to);
