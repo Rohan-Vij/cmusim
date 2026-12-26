@@ -190,6 +190,7 @@ export class PeopleRenderer {
   private rootTop = 0;
   private close = 0;
   private builds = 0;
+  private arrivals = 0;
   private cpu = 0;
   private readonly look = new THREE.Vector3();
 
@@ -198,7 +199,14 @@ export class PeopleRenderer {
     const renderer = o.renderer ?? (window as unknown as { cmusim?: { renderer?: THREE.WebGLRenderer } }).cmusim?.renderer;
     if (!renderer) throw new Error('people: no renderer');
     if (!renderer.extensions.has('EXT_color_buffer_float')) throw new Error('people: no float render targets here');
-    return new PeopleRenderer(data, renderer, o);
+    const p = new PeopleRenderer(data, renderer, o);
+    // the pose program in the background, for its own target: the first update would wait for it otherwise
+    const prev = renderer.getRenderTarget();
+    renderer.setRenderTarget(p.pose);
+    const ready = renderer.compileAsync(p.poseScene, p.poseCam);
+    renderer.setRenderTarget(prev);
+    await ready;
+    return p;
   }
 
   private constructor(private readonly data: PeopleData, private readonly renderer: THREE.WebGLRenderer, private readonly o: PeopleRendererOptions) {
@@ -321,7 +329,7 @@ export class PeopleRenderer {
     if (this.t > REBASE) this.rebase();
     const t = this.uT.value = this.t;
     this.frame++;
-    this.builds = 0;
+    this.builds = this.arrivals = 0;
     if (t > this.climateAt) { // the weather, now and then
       this.climateAt = t + 3;
       this.climate = this.readClimate();
@@ -351,7 +359,7 @@ export class PeopleRenderer {
     this.movers.count = 0;
     for (let i = 0; i < count; i++) {
       let r = this.slotOf[i];
-      if (r < 0) r = this.arrive(i);
+      if (r < 0 && this.arrivals++ < 32) r = this.arrive(i); // (the rest next frame)
       if (r < 0) continue;
       const w = this.rows[r];
       const x = s.x[i], y = s.y[i], z = s.z[i];
