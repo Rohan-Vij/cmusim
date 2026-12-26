@@ -400,7 +400,11 @@ export class Traffic {
     c.leader = null; c.leaderGap = Infinity;
     const t = c.front, s = c.s;
     if (c.service && c.stopLane === t) for (const l of t.bayed as Car[]) if (l !== c && l.sOn(t) > s) this.lead(c, l, l.rearOn(t) - s);
-    if (c.bayed) return;
+    if (c.bayed) {
+      // one that pulled out and stands at the light still has its tail in the bay
+      for (const o of t.cars as Car[]) if (o.service && o.sOn(t) > s && this.buses!.bay(o, o.odo - o.type.length) > 0.3) this.lead(c, o, o.rearOn(t) - s);
+      return;
+    }
     const i = t.cars.indexOf(c);
     if (i > 0) { const l = t.cars[i - 1] as Car; this.lead(c, l, l.rearOn(t) - s); }
     for (const b of t.siblings) for (const l of b.t.cars as Car[]) {
