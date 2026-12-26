@@ -19,6 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+import shapely
 from shapely.geometry import LineString, Polygon
 
 import npc_audit
@@ -45,12 +46,6 @@ def hero_meshes():
     return np.concatenate([get(r) for r in rows if r["kind"] == "collider"]), [(r["slug"], r["osm"], r["kind"], get(r)) for r in rows if r["kind"] != "collider"]
 
 
-def stalls(parked):
-    """Footprints of the kerbside parked cars."""
-    f = {n: i for i, n in enumerate(parked["fields"])}
-    return parked, f
-
-
 def r2(p):
     return [round(float(p[0]), 2), round(float(p[1]), 2)]
 
@@ -62,7 +57,7 @@ def main():
     data["buildings"] = load("buildings.json")["buildings"]
     data["trees"] = load("trees.json")["trees"]
     bridges = load("bridges.json")["bridges"]
-    parked = npc_spots.parked_boxes(load("parked_cars.json"))
+    data["parked"] = parked = npc_spots.parked_boxes(load("parked_cars.json"))
     terrain = npc_walks.Terrain(load("meta.json"), OUT / "terrain.bin")
     net, lanes, turns, junctions = npc_lanes.build(osm, data["streets"], data["landscape"], bridges, parked)
     print(f"lanes: {len(lanes)}, turns {len(turns)}, junctions {len(junctions)} ({time.time() - t0:.0f} s)")
@@ -87,11 +82,23 @@ def main():
     W.classify()
     spots = npc_spots.build(W, osm, data, parts, lanes, terrain, net)
     W.g.compact()
+    W.clear({s["node"] for s in spots})
     for k, e in list(W.g.edges.items()):         # straightened over a wall's corner, or a door behind a thin wall
         if e["kind"] != "crosswalk" and e.get("z") is None:
-            P, _ = npc_lanes.resample(e["P"], 0.25)
+            P, _ = npc_lanes.resample(np.round(e["P"], 2), 0.25)      # as it is written
             if W.look(W.solid, P[:, 0], P[:, 1]).any():
                 print(f"  dropped a path through a wall at {P[len(P) // 2].round()}")
+                del W.g.edges[k]
+    # over a retaining wall or down a cliff in the ground, with no steps, ramp or bridge there
+    built = shapely.unary_union([Polygon([*s["bottom"], *reversed(s["top"])]).buffer(0.5) for k in ("steps", "ramps") for s in data["landscape"][k]])
+    shapely.prepare(built)
+    for k, e in list(W.g.edges.items()):
+        if e["kind"] not in ("crosswalk", "steps") and e.get("z") is None:
+            P, _ = npc_lanes.resample(e["P"], 0.5)
+            fall = np.abs(np.diff(terrain.at(P[:, 0], P[:, 1])))
+            q = int(fall.argmax())
+            if fall[q] > 1.25 and not shapely.contains_xy(built, *P[q]):
+                print(f"  dropped a path down a cliff at {P[q].round()}: {fall[q]:.1f} m in 0.5 m")
                 del W.g.edges[k]
     m, ids = W.g.finish()
     spots = [{**s, "node": m[s["node"]]} for s in spots if s["node"] in m]
@@ -100,7 +107,7 @@ def main():
     lane_cw = npc_lanes.finish(net, lanes, turns, junctions, cws)
     nav = prune(output(W, lanes, turns, junctions, spots, lane_cw))
     out = OUT / "npc_nav.json"
-    out.write_text(lines(nav), encoding="utf-8")
+    out.write_text(lines(nav), encoding="utf-8", newline="\n")
     print(f"npc_nav.json {out.stat().st_size / 1024:.0f} KB ({time.time() - t0:.0f} s)")
     npc_audit.report(nav, W, net, parked)
     a = sys.argv[1:]

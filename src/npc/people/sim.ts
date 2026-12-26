@@ -1,6 +1,7 @@
-import type { Body, NavData, NavSpot, PeopleState, Signals } from '../types';
+import { ACTIVITIES, type Activity, type Body, type NavData, type NavSpot, type PeopleState, type Signals } from '../types';
 import { airTemp, classWave, defaultEnv, dogs, joggers, lateness, outdoors, sunbathing, umbrellas, WANT, WANTS, wants, type PeopleEnv } from './demand';
-import { hash01, KIND, SPOT, WalkGraph } from './graph';
+import { hash01, hypot, KIND, SPOT, WalkGraph } from './graph';
+import type { Floors } from './floor';
 import type { ObstacleMask } from './mask';
 
 /**
@@ -28,6 +29,10 @@ export interface SimOptions {
   mask?: ObstacleMask | null;
   /** built beforehand (it takes some ms) */
   graph?: WalkGraph;
+  /** floors of the building models (src/npc/people/floor.ts); without it people stand on `ground` */
+  floors?: Floors;
+  /** what the renderer has clips for; default: everything ('lie' needs 'sitGround' too: both happen on lawns). The rest is never planned nor written (see `INSTEAD`) */
+  activities?: readonly Activity[];
   capacity?: number;
   seed?: number;
   /** what visitors take pictures of (local x, y) */
@@ -49,6 +54,10 @@ export const MODE = { route: 0, local: 1, turn: 2, settle: 3, act: 4, rise: 5, d
 const AFTER = { seat: 0, stand: 1, gone: 2, route: 3, side: 4 } as const;
 const ROLE = { student: 0, staff: 1, jogger: 2, dog: 3, visitor: 4 } as const;
 
+/** nobody comes closer to anybody than this, centre to centre (seats and doors apart) */
+export const APART = 0.4;
+/** how far beside a walk people step on open ground (m) */
+const SHOULDER = 0.8;
 const R = 56; // route codes per agent
 const CELL = 50;
 const HASH = 2048;
@@ -63,12 +72,23 @@ const FAREND = 1 << 30;
 
 const wrap = (a: number) => (a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+/** what somebody does whose activity has no clip: the first supported one down the chain; walk and stand always are */
+const INSTEAD: Record<number, number> = {
+  [ACT.jog]: ACT.walk, [ACT.talk]: ACT.stand, [ACT.phone]: ACT.stand, [ACT.sit]: ACT.stand, [ACT.sitLaptop]: ACT.sit, [ACT.eat]: ACT.sit,
+  [ACT.lie]: ACT.sitGround, [ACT.sitGround]: ACT.stand, [ACT.wave]: ACT.stand, [ACT.photo]: ACT.phone, [ACT.throw]: ACT.stand, [ACT.catch]: ACT.stand,
+  [ACT.umbrella]: ACT.walk, [ACT.dogwalk]: ACT.walk,
+};
 const SEATED = (a: number) => a === ACT.sit || a === ACT.sitLaptop || a === ACT.eat;
 
 type Column = Float32Array | Int32Array | Uint32Array | Uint8Array | Int16Array;
 
 export class PeopleSim {
   readonly state: PeopleState;
+  /** per activity: is there a clip, and what to do instead (itself when there is) */
+  private readonly can: boolean[];
+  private readonly as: number[];
+  /** can people play frisbee? */
+  private readonly disc: boolean;
   readonly graph: WalkGraph;
   /** set by the owner before update() */
   env: PeopleEnv = defaultEnv();
@@ -102,6 +122,12 @@ export class PeopleSim {
   private sx: Float32Array; private sy: Float32Array; private fx: Float32Array; private fy: Float32Array; private faceH: Float32Array; private seatA: Uint8Array; private seatZ: Float32Array;
   private ax: Float32Array; private ay: Float32Array; private phase: Float32Array;
   private doT: Float32Array; private evT: Float32Array; private wait: Float32Array; readonly stuck: Float32Array; private ghost: Float32Array;
+  /** seconds somebody has stood in the way */
+  private touch: Float32Array;
+  /** until then nobody can come near (`limit`) */
+  private freeT: Float32Array;
+  /** height of the model floor underfoot over the ground */
+  private lift: Float32Array;
   private gateT: Float32Array;
   readonly lead: Int32Array; readonly slot: Uint8Array; private gsize: Uint8Array; readonly friend: Int32Array;
   private ccx: Int16Array; private ccy: Int16Array;
@@ -138,6 +164,9 @@ export class PeopleSim {
   private bodies: readonly Body[] = [];
   private carBuf: Body[] = [];
   // ---- avoidance result
+  /** the neighbours seen by `avoid`: metres ahead, to the right, their speed along our heading */
+  private readonly around = new Float32Array(60);
+  private readonly hood = new Int32Array(32); private readonly hoodX = new Float32Array(32); private readonly hoodY = new Float32Array(32); private nNear = 0; private mvx = 0; private mvy = 0;
   private shift = 0; private cap_ = 99; private sqx = 0; private sqy = 0;
   // ---- seat pose result
   private qx = 0; private qy = 0; private qh = 0; private qa = 0; private qz = 0;
@@ -146,7 +175,7 @@ export class PeopleSim {
   private ball = { n: 0, a: new Int32Array(MAXBALL), b: new Int32Array(MAXBALL), phase: new Uint8Array(MAXBALL), t: new Float32Array(MAXBALL) };
 
   // counters for stats() and the tests
-  readonly count = { spawned: 0, removed: 0, routes: 0, dodges: 0, meets: 0, waves: 0, boarded: 0, alighted: 0, unreachable: 0, recycled: 0 };
+  readonly count = { spawned: 0, removed: 0, routes: 0, dodges: 0, meets: 0, waves: 0, boarded: 0, alighted: 0, unreachable: 0, recycled: 0, held: 0, turned: 0 };
 
   constructor(o: SimOptions) {
     this.o = o;
@@ -164,7 +193,7 @@ export class PeopleSim {
     this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
     this.ax = f(); this.ay = f(); this.phase = f();
-    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.gateT = f();
+    this.doT = f(); this.evT = f(); this.wait = f(); this.stuck = f(); this.ghost = f(); this.touch = f(); this.freeT = f(); this.lift = f(); this.gateT = f();
     this.lead = i(); this.slot = b(); this.gsize = b(); this.friend = i();
     this.ccx = this.col(new Int16Array(C), 1); this.ccy = this.col(new Int16Array(C), 1);
     this.next = new Int16Array(C);
@@ -172,6 +201,10 @@ export class PeopleSim {
       count: 0, capacity: C, x: this.px, y: this.outY, z: new Float32Array(C), heading: this.h, speed: this.spd, activity: this.act, since: this.since,
       look: this.look, uid: this.uid, gaze: this.gaze, seat: this.seatH,
     };
+    const known = new Set(o.activities ?? ACTIVITIES);
+    this.can = ACTIVITIES.map((a, k) => k === ACT.walk || k === ACT.stand || known.has(a));
+    this.as = ACTIVITIES.map((_, k) => { while (!this.can[k]) k = INSTEAD[k]; return k; });
+    this.disc = this.can[ACT.throw] && this.can[ACT.catch];
     const m = o.mask ?? null;
     this.graph = o.graph ?? new WalkGraph(o.nav, m ? (x, y) => m.blocked(x, y) : null);
     this.lit = new Uint8Array(o.nav.edges.length); // crosswalks with a walk light
@@ -190,13 +223,15 @@ export class PeopleSim {
       this.spKind[k] = SPOT[p.kind]; this.spX[k] = p.at[0]; this.spY[k] = p.at[1]; this.spH[k] = p.heading; this.spNode[k] = p.node;
       this.spCap[k] = clamp(Math.round(p.capacity || 1), 1, 30); this.spW[k] = 1;
       if (this.graph.comp[p.node] !== this.graph.main) { this.spPath[k] = 3; return; }
+      // places nobody has the clips for
+      if (p.kind === 'court' ? !this.disc : !this.can[ACT.sit] && (p.kind === 'bench' || (p.kind === 'cafe' && !this.can[ACT.eat]) || (p.kind === 'busstop' && (p.z ?? 0) > 0.2))) { this.spPath[k] = 3; return; }
       if (p.kind === 'court' && p.ref) {
         // the two ends of a tennis court face each other: nobody here has a racket, leave them empty
         const m = nets.get(p.ref);
         if (m === undefined) nets.set(p.ref, k);
-        else if (Math.abs(Math.cos(p.heading - sp[m].heading) + 1) < 0.02 && Math.abs(Math.hypot(p.at[0] - sp[m].at[0], p.at[1] - sp[m].at[1]) - 22.4) < 2) { this.spPath[m] = this.spPath[k] = 3; return; }
+        else if (Math.abs(Math.cos(p.heading - sp[m].heading) + 1) < 0.02 && Math.abs(hypot(p.at[0] - sp[m].at[0], p.at[1] - sp[m].at[1]) - 22.4) < 2) { this.spPath[m] = this.spPath[k] = 3; return; }
       }
-      if (p.kind === 'stand') lms.forEach((l, q) => { if (Math.hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
+      if (p.kind === 'stand') lms.forEach((l, q) => { if (hypot(l.x - p.at[0], l.y - p.at[1]) < 40) this.spLm[k] = q; });
       kinds[this.spLm[k] >= 0 ? 8 : SPOT[p.kind]].push(k);
     });
     const seats = new Map<string, number>();
@@ -248,7 +283,7 @@ export class PeopleSim {
     for (const l of lms) {
       const used: number[] = [];
       for (let k = 0; k < g.nNodes && used.length < 4; k++) {
-        const dx = g.nx[k] - l.x, dy = g.ny[k] - l.y, d = Math.hypot(dx, dy), a = Math.atan2(dx, dy);
+        const dx = g.nx[k] - l.x, dy = g.ny[k] - l.y, d = hypot(dx, dy), a = Math.atan2(dx, dy);
         if (g.comp[k] !== g.main || d < 9 || d > 38 || used.some((q) => Math.cos(q - a) > 0.55)) continue;
         const r = Math.min(d - 1.2, 15);
         used.push(a);
@@ -281,7 +316,8 @@ export class PeopleSim {
     this.clock = this.o.time();
     this.bodies = this.o.players ? this.o.players() : [];
     this.track(dt, camX, camY);
-    const { px, py, h, spd, mode, since, uid, last, gy, vy, outY, turn } = this, z = this.state.z;
+    this.o.floors?.tick(dt);
+    const { px, py, h, spd, mode, since, uid, last, gy, vy, outY, turn, gT } = this, z = this.state.z;
     this.rehash();
     for (let i = 0; i < this.n; i++) {
       since[i] += dt;
@@ -290,10 +326,8 @@ export class PeopleSim {
       else {
         if (turn[i] !== 0) h[i] = wrap(h[i] + turn[i] * dt);
         const v = spd[i] * dt;
-        if (v > 0) {
-        px[i] += Math.sin(h[i]) * v; py[i] += Math.cos(h[i]) * v;
-        gy[i] += vy[i] * dt;
-        }
+        if (v > 0) this.walkOn(i, Math.sin(h[i]) * v, Math.cos(h[i]) * v, v, dt);
+        gy[i] += vy[i] * Math.min(dt, Math.max(0, gT[i] + 0.01 * dt - this.now)); // (not past the height aimed at)
       }
       const dx = px[i] - camX, dy = py[i] - camY, dz = gy[i] - camAlt, d2 = dx * dx + dy * dy + dz * dz;
       const every = d2 < NEAR * NEAR ? 1 : d2 < MID * MID ? 3 : 12;
@@ -301,7 +335,7 @@ export class PeopleSim {
         const el = Math.min(0.5, this.now - last[i]);
         last[i] = this.now;
         this.think(i, el, every);
-        if (this.after[i] === 255) { this.remove(i); i--; continue; }
+        if (this.after[i] === 255) { this.remove(i); i--; this.rehash(); continue; }
       }
     }
     this.catchBalls(dt);
@@ -350,20 +384,18 @@ export class PeopleSim {
     }
     // the ground ahead, a few times a second; the height moves toward it steadily (steps become a ramp)
     if (this.now >= this.gT[i]) {
-      const v = this.spd[i], step = every === 12 ? 0.35 : 0.12;
-      if (v > 0.05) {
-        const y = this.o.ground(this.px[i] + Math.sin(this.h[i]) * v * step, this.py[i] + Math.cos(this.h[i]) * v * step, this.gy[i]);
-        this.vy[i] = clamp((y - this.gy[i]) / step, -4, 4);
-      } else { this.vy[i] = 0; }
-      this.gT[i] = this.now + step;
+      const v = this.spd[i], tick = Math.max(1e-3, dt), step = Math.max(1, Math.ceil((v < 0.05 ? 0.5 : every === 12 ? 0.35 : 0.12) / tick - 0.05)) * tick;
+      const y = this.ground(i, this.px[i] + Math.sin(this.h[i]) * v * step, this.py[i] + Math.cos(this.h[i]) * v * step, this.gy[i], every < 12);
+      this.vy[i] = clamp((y - this.gy[i]) / step, -4, 4);
+      this.gT[i] = this.now + step - 0.01 * tick;
     }
   }
 
-  private set(i: number, a: number) { if (this.act[i] !== a) { this.act[i] = a; this.since[i] = 0; } }
+  private set(i: number, a: number) { a = this.as[a]; if (this.act[i] !== a) { this.act[i] = a; this.since[i] = 0; } }
   private standCode(i: number) { return this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.stand; }
   private standAct(i: number) { this.set(i, this.standCode(i)); }
   private walkAct(i: number) {
-    this.set(i, this.role[i] === ROLE.jogger || (this.flags[i] & LATE && this.spd[i] > (this.act[i] === ACT.jog ? 1.6 : 2.2)) ? ACT.jog : this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.walk);
+    this.set(i, this.role[i] === ROLE.jogger || (this.flags[i] & LATE && this.spd[i] > (this.act[i] === ACT.jog ? 1.6 : 2.2)) ? this.as[ACT.jog] : this.role[i] === ROLE.dog ? ACT.dogwalk : this.flags[i] & UMB ? ACT.umbrella : ACT.walk);
   }
 
   /** sets the turn rate (applied every frame) toward `err`: at most `max` rad/s, easing in and out */
@@ -374,7 +406,7 @@ export class PeopleSim {
 
   /** moves toward a point: heading, then speed (slower while turning hard) */
   private steer(i: number, tx: number, ty: number, v: number, dt: number) {
-    const dx = tx - this.px[i], dy = ty - this.py[i], d = Math.hypot(dx, dy);
+    const dx = tx - this.px[i], dy = ty - this.py[i], d = hypot(dx, dy);
     let err = 0;
     if (d <= 0.08) this.turn[i] = 0;
     else {
@@ -490,14 +522,22 @@ export class PeopleSim {
     const home = clamp(lo + w * (0.5 + 0.5 * this.pref[i]), lo + spread, hi - spread) + clamp(slotLat, -w / 2, w / 2);
     // others
     let goalLat = home;
-    if (every < 12) {
-      this.avoid(i, dt, Math.min(v, cap), hi - lat, lat - lo);
+    {
+      // beside a walk with open ground people may step off it to let others pass
+      let offR = 0, offL = 0;
+      if (g.soft[e] && slotN < 2) {
+        const c = Math.cos(this.h[i]), q = Math.sin(this.h[i]), ax = px[i] + q * 1.2, ay = py[i] + c * 1.2;
+        if (!this.blocked(ax + c * SHOULDER, ay - q * SHOULDER) && !this.blocked(px[i] + c * SHOULDER, py[i] - q * SHOULDER)) offR = SHOULDER;
+        if (!this.blocked(ax - c * SHOULDER, ay + q * SHOULDER) && !this.blocked(px[i] - c * SHOULDER, py[i] + q * SHOULDER)) offL = SHOULDER;
+      }
+      this.avoid(i, dt, Math.min(v, cap), hi - lat + offR, lat - lo + offL);
+      if (this.shift > hi - lat && offR) hi = Math.min(hi + offR, lat + this.shift); else if (-this.shift > lat - lo && offL) lo = Math.max(lo - offL, lat + this.shift);
       if (this.cap_ < cap) cap = this.cap_;
       if (this.shift !== 0) { goalLat = lat + this.shift; this.hold[i] = 0.5; } else if ((this.hold[i] -= dt) > 0) goalLat = latT[i];
     }
     goalLat = clamp(goalLat, lo, hi);
     const rate = (this.hold[i] > 0 ? 1.5 : 0.4) * dt;
-    if (every === 12) latT[i] = goalLat; else latT[i] = clamp(latT[i] + clamp(goalLat - latT[i], -rate, rate), lo, hi);
+    latT[i] = clamp(latT[i] + clamp(goalLat - latT[i], -rate, rate), lo, hi);
     g.at(cc, cs);
     let tx = g.x + g.ty * latT[i], ty = g.y - g.tx * latT[i];
     const over = cs - g.len[cc >> 1];
@@ -509,7 +549,7 @@ export class PeopleSim {
       if (!end) { g.at(route[b + rPos[i] + 1], 0); const err = wrap(Math.atan2(g.tx, g.ty) - this.h[i]); if (Math.abs(err) > 0.2) this.rotate(i, err, dt, 1.8); else this.turn[i] = 0; }
     } else this.steer(i, tx, ty, Math.min(v, cap), dt);
     if (hi - lo > 0.45 && !tight) this.wall(i, every, tx, ty); // else: a gap the data knows better
-    this.press(i, dt, every);
+    this.press(i, dt);
     // clip
     if (spd[i] > 0.3) { if (this.since[i] > 0.25 || spd[i] > 0.9) this.walkAct(i); if (!waiting) this.wait[i] = 0; }
     else if (spd[i] < 0.06 && this.since[i] > 0.35) {
@@ -522,6 +562,7 @@ export class PeopleSim {
       if (this.stuck[i] > 2 && this.ghost[i] <= 0) this.ghost[i] = 3;
     } else if (spd[i] > 0.4) this.stuck[i] = Math.max(0, this.stuck[i] - dt);
     if (this.ghost[i] > 0) this.ghost[i] -= dt;
+    if (this.touch[i] > 3 + 3 * hash01(this.look[i] ^ 0x88)) this.turnBack(i);
   }
 
   /** at the end of a route with no plan yet */
@@ -538,7 +579,7 @@ export class PeopleSim {
       if (this.lead[j] !== u || j === i) continue;
       const d = this.dest[j] === this.dest[i] ? this.rem[j] - this.rem[i] - 1 : 0;
       if (this.mode[j] === MODE.route && d > lag) lag = d;
-      if (this.mode[j] !== MODE.route) { const q = Math.hypot(this.px[j] - this.px[i], this.py[j] - this.py[i]); if (q > lag) lag = q; }
+      if (this.mode[j] !== MODE.route) { const q = hypot(this.px[j] - this.px[i], this.py[j] - this.py[i]); if (q > lag) lag = q; }
     }
     return lag;
   }
@@ -575,6 +616,78 @@ export class PeopleSim {
     return true;
   }
 
+  // ------------------------------------------------------------------------------------------------ keeping apart
+
+  /**
+   * The part of a move that brings nobody closer than APART to anybody (who is closer already may only get away) -> mvx, mvy.
+   * People move one after the other, so this holds for every pair at any speed and distance from the camera; the planning in
+   * `avoid` is there so that it rarely has to act. False: somebody was in the way.
+   */
+  private limit(i: number, dx: number, dy: number): boolean {
+    if (this.now < this.freeT[i]) { this.mvx = dx; this.mvy = dy; return true; }
+    const { px, py, fx, fy, gy, mode, head, next, hood, hoodX, hoodY } = this, X = px[i], Y = py[i], r = APART + 0.12 + Math.abs(dx) + Math.abs(dy);
+    const R0 = 3, x0 = Math.floor((X - R0) / 4), x1 = Math.floor((X + R0) / 4), y0 = Math.floor((Y - R0) / 4), y1 = Math.floor((Y + R0) / 4);
+    let n = 0, free = true, d2 = R0 * R0;
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++)
+      for (let j = head[(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663)) & (HASH - 1)]; j >= 0; j = next[j]) {
+        if (j === i || j >= this.n) continue;
+        const up = mode[j] === MODE.rise, ox = (up ? fx[j] : px[j]) - X, oy = (up ? fy[j] : py[j]) - Y; // who gets up has the place they will stand on
+        d2 = Math.min(d2, ox * ox + oy * oy);
+        if (Math.abs(ox) < r && Math.abs(oy) < r && Math.abs(gy[j] - gy[i]) < 1.6 && n < hood.length) { hood[n] = j; hoodX[n] = ox; hoodY[n++] = oy; }
+      }
+    this.nNear = n;
+    // nobody can be here before then: two at 4.2 m/s, one of them perhaps getting up from a seat 0.6 m off
+    this.freeT[i] = this.now + (Math.sqrt(d2) - APART - 0.65) / 8.5;
+    for (let pass = 0; pass < 2 && n; pass++) for (let k = 0; k < n; k++) {
+      const ox = hoodX[k], oy = hoodY[k], ex = ox - dx, ey = oy - dy, d0 = hypot(ox, oy), d1 = hypot(ex, ey);
+      if (d1 >= APART || d1 >= d0) continue;
+      free = false;
+      const nx = d0 > 1e-4 ? ox / d0 : 1, ny = d0 > 1e-4 ? oy / d0 : 0, over = dx * nx + dy * ny - Math.max(0, d0 - APART);
+      if (over > 0) { dx -= nx * over; dy -= ny * over; }
+    }
+    if (!free) for (let k = 0; k < n; k++) {
+      const ox = hoodX[k], oy = hoodY[k], d1 = hypot(ox - dx, oy - dy);
+      if (d1 < APART - 0.004 && d1 < hypot(ox, oy) - 1e-5) { dx = dy = 0; break; }
+    }
+    this.mvx = dx; this.mvy = dy;
+    return free;
+  }
+
+  /** a step along the heading; somebody in the way: along them, a little to the side, else not at all */
+  private walkOn(i: number, dx: number, dy: number, v: number, dt: number) {
+    const X = this.px[i], Y = this.py[i];
+    if (this.limit(i, dx, dy)) { this.px[i] = X + dx; this.py[i] = Y + dy; if (this.touch[i] > 0) this.touch[i] = Math.max(0, this.touch[i] - dt); return; }
+    // the one in front: go round on the side where they are not, on the right when they are dead ahead
+    let side = 1, best = 9;
+    const hx = dx / v, hy = dy / v;
+    for (let k = 0; k < this.nNear; k++) {
+      const j = this.hood[k], ox = this.px[j] - X, oy = this.py[j] - Y, d = hypot(ox, oy);
+      if (d < best && ox * hx + oy * hy > 0) { best = d; side = ox * hy - oy * hx > 0.06 ? -1 : 1; }
+    }
+    const q = side * Math.min(0.55 * dt, v);
+    let mx = this.mvx, my = this.mvy;
+    this.limit(i, mx + hy * q, my - hx * q);
+    if (hypot(this.mvx, this.mvy) > 1e-5 && (!this.blocked(X + this.mvx, Y + this.mvy) || this.blocked(X, Y))) { mx = this.mvx; my = this.mvy; }
+    else { this.limit(i, mx, my); mx = this.mvx; my = this.mvy; if (this.blocked(X + mx, Y + my) && !this.blocked(X, Y)) mx = my = 0; }
+    this.px[i] = X + mx; this.py[i] = Y + my;
+    const gone = Math.max(0, mx * hx + my * hy) / dt;
+    if (gone < 0.5 * this.spd[i]) this.touch[i] += dt;
+    this.spd[i] = Math.max(Math.min(this.spd[i], gone + 0.12), this.spd[i] - 5 * dt);
+    this.count.held++;
+  }
+
+  /** two who cannot pass each other in a gap: one goes back the way they came */
+  private turnBack(i: number) {
+    const b = i * R, g = this.graph, code = this.route[b + this.rPos[i]];
+    this.touch[i] = 0;
+    if (this.rPos[i] >= this.rLen[i] || g.kind[code >> 1] === KIND.crosswalk) return;
+    if (this.lead[i] === this.uid[i]) this.disband(i);
+    this.lead[i] = 0; this.gsize[i] = 1; this.slot[i] = 0;
+    this.freeGoal(i);
+    this.route[b] = code ^ 1; this.rPos[i] = 0; this.rLen[i] = 1; this.s[i] = g.len[code >> 1] - this.s[i]; this.dest[i] = g.end(code ^ 1);
+    this.latT[i] = -this.latT[i]; this.flags[i] = (this.flags[i] & ~(GATE | CUT)) | NEEDS; this.measure(i); this.count.turned++;
+  }
+
   // ------------------------------------------------------------------------------------------------ avoidance
 
   /**
@@ -584,7 +697,8 @@ export class PeopleSim {
   private avoid(i: number, dt: number, v: number, roomR: number, roomL: number) {
     const { px, py, h, spd, uid, ccx, ccy, head, next } = this;
     const hx = Math.sin(h[i]), hy = Math.cos(h[i]), rx = hy, ry = -hx, vi = Math.max(spd[i], 0.35 * v), X = px[i], Y = py[i];
-    let sR = 0, sL = 0, cap = 99;
+    let sR = 0, sL = 0, cap = 99, nA = 0, passV = 99, passL = 0, passF = 0;
+    const A = this.around;
     this.sqx = this.sqy = 0;
     const ghost = this.ghost[i] > 0, crossingRoad = this.mode[i] === MODE.route && this.graph.kind[this.route[i * R + this.rPos[i]] >> 1] === KIND.crosswalk;
     for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
@@ -600,6 +714,7 @@ export class PeopleSim {
           this.sqx -= (dx / d) * push; this.sqy -= (dy / d) * push;
         }
         const f = dx * hx + dy * hy, l = dx * rx + dy * ry;
+        if (nA < A.length) { A[nA] = f; A[nA + 1] = l; A[nA + 2] = spd[j] * Math.cos(h[j] - h[i]); nA += 3; }
         if (f < -0.25) continue;
         const vj = spd[j], c = Math.cos(h[j] - h[i]), wf = vj * c - vi, wl = vj * (Math.sin(h[j]) * rx + Math.cos(h[j]) * ry);
         const need = mates ? 0.5 : ghost ? 0.42 : 0.68;
@@ -623,6 +738,7 @@ export class PeopleSim {
         if (moving && c > 0.6 && f > 0.3) {
           // someone slower ahead: pass when there is room, else fall in behind
           if ((right ? roomR : roomL) < want && (right ? roomL : roomR) < need * 2 - want) cap = Math.min(cap, Math.max(0.15, vj * (f < 1 ? 0.85 : 1)));
+          else if (vj < passV) { passV = vj; passF = f; passL = l; }
         } else if (!ghost && f < 0.75 && f > 0 && Math.abs(l) < 0.42) cap = Math.min(cap, 0.3);
       }
     }
@@ -643,13 +759,22 @@ export class PeopleSim {
     if (crossingRoad && this.o.carsNear) {
       const n = this.o.carsNear(X, Y, 11, this.carBuf);
       for (let k = 0; k < n; k++) {
-        const c = this.carBuf[k], dx = c.x - X, dy = c.y - Y, f = dx * hx + dy * hy, l = dx * rx + dy * ry, cv = Math.hypot(c.vx, c.vy);
+        const c = this.carBuf[k], dx = c.x - X, dy = c.y - Y, f = dx * hx + dy * hy, l = dx * rx + dy * ry, cv = hypot(c.vx, c.vy);
         if (cv < 0.5) { if (f > 0 && f < c.radius + 1 && Math.abs(l) < c.radius + 0.3) { if (l > 0) sL = Math.max(sL, c.radius + 0.4 - l); else sR = Math.max(sR, c.radius + 0.4 + l); } continue; }
         const wf = c.vx * hx + c.vy * hy - vi, wl = c.vx * rx + c.vy * ry, t = clamp(-(f * wf + l * wl) / (wf * wf + wl * wl), 0, 3);
-        if (f > 0.5 && t < 2 && Math.hypot(f + wf * t, l + wl * t) < c.radius + 0.6) cap = 0;
+        if (f > 0.5 && t < 2 && hypot(f + wf * t, l + wl * t) < c.radius + 0.6) cap = 0;
       }
     }
     let shift = 0;
+    if (passV < 99) {
+      // overtaking takes some seconds: only into a gap nobody else is in or comes into meanwhile
+      const T = Math.min(3, (passF + 0.8) / Math.max(0.2, v - passV)), at = sR > sL ? sR : -sL;
+      for (let k = 0; k < nA; k += 3) {
+        const f = A[k], l = A[k + 1], f1 = f + (A[k + 2] - v) * T;
+        if (Math.abs(l - passL) < 0.05 && Math.abs(f - passF) < 0.05) continue;
+        if (Math.abs(l - at) < 0.6 && Math.min(f, f1) < 0.9 && Math.max(f, f1) > -0.6) { cap = Math.min(cap, Math.max(0.15, passV * (passF < 1.1 ? 0.85 : 1))); if (passF > 0.9) sR = sL = 0; break; }
+      }
+    }
     if (sR > 0 && sL > 0) {
       // squeezed from both sides: the freer side, slowly
       shift = sR <= sL && roomR > 0.2 ? Math.min(sR, 0.3) : -Math.min(sL, 0.3);
@@ -662,12 +787,13 @@ export class PeopleSim {
   }
 
   /** eases overlapping bodies apart (never into a wall) */
-  private press(i: number, dt: number, every: number) {
-    if (every === 12) return;
-    const m = Math.hypot(this.sqx, this.sqy);
+  private press(i: number, dt: number) {
+    const m = hypot(this.sqx, this.sqy);
     if (m < 0.01) return;
     const k = Math.min(1, (0.7 * dt) / m, 6 * dt), x = this.px[i] + this.sqx * k, y = this.py[i] + this.sqy * k;
-    if (!this.blocked(x, y) || this.blocked(this.px[i], this.py[i])) { this.px[i] = x; this.py[i] = y; }
+    if (this.blocked(x, y) && !this.blocked(this.px[i], this.py[i])) return;
+    this.limit(i, this.sqx * k, this.sqy * k);
+    this.px[i] += this.mvx; this.py[i] += this.mvy;
   }
 
   /** stops the coming step at a wall and turns along it */
@@ -695,13 +821,13 @@ export class PeopleSim {
     for (const p of this.bodies) {
       const dx = p.x - X, dy = p.y - Y, d2 = dx * dx + dy * dy;
       if (d2 > 900 || (p.z !== undefined && Math.abs(p.z - this.gy[i]) > 3.5)) continue;
-      const v = Math.hypot(p.vx, p.vy);
+      const v = hypot(p.vx, p.vy);
       if (v > 4.2 && (m === MODE.route || m === MODE.local || (m === MODE.act && !this.sitting(i)))) {
         // something fast: is it coming at us?
         const t = -(dx * p.vx + dy * p.vy) / (v * v);
         if (t > 0 && t < 1.15) {
           const cx = dx + p.vx * t, cy = dy + p.vy * t, side = cx * p.vy - cy * p.vx > 0 ? 1 : -1; // which side of its line we stand on
-          if (Math.hypot(cx, cy) < p.radius + 0.75) { this.dodge(i, p, v, side); return; }
+          if (hypot(cx, cy) < p.radius + 0.75) { this.dodge(i, p, v, side); return; }
         }
       }
       if (d2 > best || m === MODE.settle) continue;
@@ -713,6 +839,7 @@ export class PeopleSim {
       if (!(this.flags[i] & WAVED) && d2 < 42 && d2 > 4 && v < 3.2 && Math.abs(a) < 0.9) {
         this.flags[i] |= WAVED;
         const solo = this.gsize[i] < 2, chance = hash01(this.look[i] ^ (this.uid[i] * 31));
+        if (!this.can[ACT.wave]) continue;
         if (chance < 0.1 && solo && m === MODE.route && this.role[i] !== ROLE.jogger && !(this.flags[i] & (LATE | UMB)) && this.canStop(i)) {
           this.pause(i, ACT.wave, 2.3, Math.atan2(dx, dy), 0); this.count.waves++;
         } else if (chance < 0.16 && m === MODE.act && this.act[i] === ACT.stand) { this.set(i, ACT.wave); this.faceH[i] = Math.atan2(dx, dy); this.phase[i] = 2.3; this.count.waves++; }
@@ -759,7 +886,7 @@ export class PeopleSim {
   }
   /** stop on the way: `ahead` m further at the right edge, then `a` for `T` seconds facing `face` */
   private pause(i: number, a: number, T: number, face: number, ahead: number) {
-    this.seatA[i] = a; this.doT[i] = T; this.faceH[i] = wrap(face); this.after[i] = AFTER.side;
+    this.seatA[i] = this.as[a]; this.doT[i] = T; this.faceH[i] = wrap(face); this.after[i] = AFTER.side;
     if (ahead <= 0) { this.mode[i] = MODE.act; this.act[i] = this.standCode(i); this.since[i] = 0; return; }
     const g = this.graph, code = this.route[i * R + this.rPos[i]], s = this.s[i] + ahead;
     g.corridor(code, s);
@@ -791,7 +918,7 @@ export class PeopleSim {
       if (!this.social(i)) continue;
       for (let j = 0; j < n; j++) {
         if (j === i || !this.social(j)) continue;
-        const d = Math.hypot(px[j] - px[i], py[j] - py[i]);
+        const d = hypot(px[j] - px[i], py[j] - py[i]);
         if (d > 9 || d < 3) continue;
         const ci = this.route[i * R + this.rPos[i]], cj = this.route[j * R + this.rPos[j]];
         if (ci !== (cj ^ 1) || this.rnd() < 0.4) continue;
@@ -826,7 +953,7 @@ export class PeopleSim {
 
   private local(i: number, dt: number, every: number) {
     const b = i * 8, k = this.wi[i], last = k >= this.wn[i] - 1, tx = this.wx[b + k * 2], ty = this.wx[b + k * 2 + 1];
-    const dx = tx - this.px[i], dy = ty - this.py[i], d = Math.hypot(dx, dy), gone = this.after[i] === AFTER.gone;
+    const dx = tx - this.px[i], dy = ty - this.py[i], d = hypot(dx, dy), gone = this.after[i] === AFTER.gone;
     let v = Math.min(this.pace(i), this.role[i] === ROLE.jogger ? 2.4 : 1.7);
     const stopAt = last && this.after[i] !== AFTER.route && !gone;
     if (stopAt) v = Math.min(v, 0.28 + Math.sqrt(1.6 * d));
@@ -836,7 +963,7 @@ export class PeopleSim {
       return;
     }
     let ax = tx, ay = ty, cap = 99;
-    if (every < 12) {
+    {
       this.avoid(i, dt, v, 1.2, 1.2);
       const inDoor = gone && last;
       if (this.shift !== 0 && d > 0.7 && !inDoor) { const hx = dx / d, hy = dy / d, q = Math.min(d, 1.6); ax = this.px[i] + hx * q + hy * this.shift; ay = this.py[i] + hy * q - hx * this.shift; }
@@ -845,7 +972,7 @@ export class PeopleSim {
     }
     this.steer(i, ax, ay, Math.min(v, cap), dt);
     if (!(gone && last) && !(this.after[i] === AFTER.seat && last) && this.after[i] !== AFTER.route) this.wall(i, every, tx, ty);
-    this.press(i, dt, every);
+    this.press(i, dt);
     if (this.spd[i] > 0.25) { if (this.since[i] > 0.25 || this.spd[i] > 0.9) this.walkAct(i); } else if (this.spd[i] < 0.05 && this.since[i] > 0.35) this.standAct(i);
     this.stuck[i] += dt * (this.spd[i] < 0.2 ? 1 : 0.04);
     if (this.stuck[i] > 3 && this.ghost[i] <= 0) this.ghost[i] = 2.5;
@@ -886,7 +1013,7 @@ export class PeopleSim {
     this.mode[i] = MODE.settle; this.phase[i] = 0; this.h[i] = this.faceH[i];
     this.ax[i] = this.px[i] -= Math.sin(this.faceH[i]) * off; this.ay[i] = this.py[i] -= Math.cos(this.faceH[i]) * off;
     this.set(i, this.seatA[i]); this.spd[i] = 0; this.turn[i] = 0; this.vy[i] = 0;
-    this.gy[i] = this.o.ground(this.sx[i], this.sy[i], this.gy[i]); this.seatH[i] = this.seatZ[i];
+    this.gy[i] = this.ground(i, this.sx[i], this.sy[i], this.gy[i]); this.seatH[i] = this.seatZ[i];
   }
 
   private slide(i: number, dt: number) {
@@ -921,8 +1048,16 @@ export class PeopleSim {
     if (T === WANT.stand && !this.friend[i] && a === ACT.stand && this.since[i] > 2.5) this.set(i, ACT.phone);
     if (T === WANT.bus && !this.sitting(i)) {
       if (a !== ACT.wave && a !== ACT.phone && this.since[i] > 6 && !(this.flags[i] & UMB) && hash01(this.look[i] ^ 0x99) < 0.45) this.set(i, ACT.phone);
-    } else if (T === WANT.photo && a === ACT.photo && this.since[i] > 7) this.standAct(i);
+    } else if (T === WANT.photo && a === this.as[ACT.photo] && this.since[i] > 7) this.standAct(i);
     else if (T === WANT.photo && a === ACT.stand && this.since[i] > 4) this.set(i, ACT.photo);
+    if (this.since[i] > 20 && this.onFoot(this.spot[i])) { // the others have left the lawn: no reason to stand there alone
+      const f = this.slotFor(this.friend[i]);
+      if (f < 0 || this.mode[f] !== MODE.act || this.spot[f] !== this.spot[i]) {
+        let j = 0;
+        while (j < this.n && (j === i || this.spot[j] !== this.spot[i] || this.mode[j] !== MODE.act)) j++;
+        if (j < this.n) this.friend[i] = this.uid[j]; else this.doT[i] = Math.min(this.doT[i], 3);
+      }
+    }
     if (T === WANT.bus) { this.boarding(i, dt); if (this.mode[i] !== MODE.act) return; }
     if (this.friend[i] && T !== WANT.court && !this.sitting(i) && T !== WANT.bus && !(T === WANT.lawn && this.spStyle[this.spot[i]] === 2)) this.chat(i, dt);
     if (this.doT[i] <= 0) {
@@ -931,6 +1066,9 @@ export class PeopleSim {
       this.flags[i] |= NEEDS;
     }
   }
+
+  /** a lawn where people stand together, as there is no clip for sitting on the grass */
+  private onFoot(p: number) { return p >= 0 && !this.can[ACT.sitGround] && this.spKind[p] === SPOT.lawn && this.spStyle[p] !== 2; }
 
   /** talking and listening in turn */
   private chat(i: number, dt: number) {
@@ -948,8 +1086,8 @@ export class PeopleSim {
     let best = -1, bd = 1e9;
     for (let k = 0; k < n; k++) {
       const c = this.carBuf[k];
-      if (c.open === false || c.radius < BUS_R || Math.hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles, its doors open
-      const d = Math.hypot(c.x - this.px[i], c.y - this.py[i]);
+      if (c.open === false || c.radius < BUS_R || hypot(c.vx, c.vy) > 0.25) continue; // a bus is a row of wide circles, its doors open
+      const d = hypot(c.x - this.px[i], c.y - this.py[i]);
       if (d < bd) { bd = d; best = k; }
     }
     if (best < 0 || bd > 9 || this.flags[i] & BOARD) return;
@@ -999,7 +1137,7 @@ export class PeopleSim {
         const q = h + k * (n > 3 ? 2.4 : TAU / 3), r = n > 3 ? 2.1 * Math.sqrt(k + 0.2) : 1.05;
         x += Math.sin(q) * r; y += Math.cos(q) * r; face = h + (hash01(p * 13 + k) - 0.5) * 1.6;
       }
-      a = ACT.sitGround;
+      a = this.as[ACT.sitGround];
     }
     this.qx = x; this.qy = y; this.qh = wrap(face); this.qa = a; this.qz = z;
   }
@@ -1042,10 +1180,10 @@ export class PeopleSim {
     if (K === SPOT.bench && this.task[i] === WANT.laptop) a = ACT.sitLaptop;
     if (K === SPOT.lawn && a === ACT.sitGround) {
       const u = hash01(this.look[i] ^ 0x1234);
-      if (this.spStyle[p] === 0) a = sunbathing(e) && u < 0.5 ? ACT.lie : ACT.sitGround;
+      if (this.spStyle[p] === 0 && this.can[ACT.lie]) a = sunbathing(e) && u < 0.5 ? ACT.lie : ACT.sitGround;
     }
     if (a === ACT.stand) a = this.standCode(i);
-    this.sx[i] = this.qx; this.sy[i] = this.qy; this.faceH[i] = this.qh; this.seatA[i] = a; this.seatZ[i] = this.qz;
+    this.sx[i] = this.qx; this.sy[i] = this.qy; this.faceH[i] = this.qh; this.seatA[i] = this.as[a]; this.seatZ[i] = this.qz;
     // where to stand before sitting down: in front of a bench, behind a chair at a table
     let fx = this.qx, fy = this.qy;
     if (K === SPOT.bench || (K === SPOT.busstop && this.qz > 0)) { fx += Math.sin(this.qh) * SIT_FRONT; fy += Math.cos(this.qh) * SIT_FRONT; }
@@ -1102,6 +1240,7 @@ export class PeopleSim {
 
   private stay(t: number): number {
     const u = this.rnd();
+    if (t === WANT.lawn && !this.can[ACT.sitGround]) return 200 + 600 * u;
     return t === WANT.bench ? 60 + 240 * u : t === WANT.laptop ? 240 + 900 * u : t === WANT.cafe ? 180 + 600 * u : t === WANT.lawn ? 240 + 900 * u
       : t === WANT.photo ? 14 + 30 * u : t === WANT.stand ? 40 + 150 * u : t === WANT.bus ? 300 + 500 * u : t === WANT.court ? 180 + 400 * u : 20;
   }
@@ -1119,7 +1258,7 @@ export class PeopleSim {
         if (B.n < MAXBALL) { const k = B.n++; B.a[k] = this.uid[i]; B.b[k] = this.uid[j]; B.phase[k] = 0; B.t[k] = 1 + this.rnd(); }
         return;
       }
-      if (K === SPOT.stand ? this.task[i] === WANT.stand : this.lead[j] && this.lead[j] === this.lead[i]) { this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i]; return; }
+      if (K === SPOT.stand ? this.task[i] === WANT.stand : this.onFoot(p) ? this.spot[j] === p : this.lead[j] && this.lead[j] === this.lead[i]) { this.friend[i] = this.uid[j]; this.friend[j] = this.uid[i]; return; }
     }
   }
 
@@ -1164,6 +1303,13 @@ export class PeopleSim {
   private getUp(i: number) {
     const p = this.spot[i];
     if (p < 0) { this.mode[i] = MODE.route; return; }
+    if (this.sitting(i)) { // not while somebody stands right in front
+      const x = this.fx[i], y = this.fy[i];
+      for (let j = 0; j < this.n; j++) {
+        const up = this.mode[j] === MODE.rise;
+        if (j !== i && (up || !this.sitting(j)) && hypot((up ? this.fx[j] : this.px[j]) - x, (up ? this.fy[j] : this.py[j]) - y) < 0.5) { this.doT[i] = -1000; return; }
+      }
+    }
     this.homeward(i, p);
     this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.phase[i] = 0;
     this.freeSpot(i); this.friend[i] = 0;
@@ -1174,7 +1320,7 @@ export class PeopleSim {
 
   private plans() {
     if (!this.n) return;
-    let left = this.n > 0 ? 2 : 0;
+    let left = 1; // one route a frame
     for (let k = 0; k < this.n && left > 0; k++) {
       const i = (this.cursor = (this.cursor + 1) % this.n);
       if (this.flags[i] & NEEDS) { if (this.plan(i)) left--; }
@@ -1204,7 +1350,7 @@ export class PeopleSim {
     if (this.rPos[i] > 0) { this.route.copyWithin(b, b + this.rPos[i], b + this.rLen[i]); this.rPos[i] = 0; this.rLen[i] = keep; }
     if (to < 0) { this.flags[i] &= ~NEEDS; this.doT[i] = resting ? 20 : this.doT[i]; return true; }
     const last = keep ? this.route[b + keep - 1] : -1;
-    const n = to === from ? 0 : g.route(from, to, this.look[i] & 0xffff, last < 0 ? -1 : last ^ 1, this.route, b + keep, R - keep);
+    const n = to === from ? 0 : g.route(from, to, this.look[i] & 0xffff, last < 0 ? -1 : last ^ 1, this.route, b + keep, R - keep, this.role[i] === ROLE.jogger);
     this.count.routes++;
     if (n === 0 && to !== from) { this.drop(i); return true; }
     const add = Math.abs(n);
@@ -1214,7 +1360,7 @@ export class PeopleSim {
     if (!keep) this.s[i] = 0;
     this.measure(i);
     this.dest[i] = to;
-    if (lateness(this.env) && this.task[i] === WANT.door && this.role[i] === ROLE.student && this.gsize[i] < 2 && this.rnd() < 0.3) this.flags[i] |= LATE;
+    if (this.can[ACT.jog] && lateness(this.env) && this.task[i] === WANT.door && this.role[i] === ROLE.student && this.gsize[i] < 2 && this.rnd() < 0.3) this.flags[i] |= LATE;
     if (resting) this.doT[i] = -1000;
     if (l === i) this.shareRoute(i, keep, add);
     if (this.rLen[i] === 0 && !resting && this.goal[i] >= 0) this.approach(i, 1); // already there
@@ -1258,13 +1404,13 @@ export class PeopleSim {
   private choose(i: number, from: number) {
     const r = this.role[i], w = this.want, resting = this.spot[i] >= 0;
     let t: number = WANT.door;
-    if (r === ROLE.jogger || r === ROLE.dog) {
+    if (r === ROLE.jogger || r === ROLE.dog || this.loops[i] > 0) {
       // a loop: a few far corners, then home
       if (this.loops[i]-- > 0) {
         const g = this.graph;
         let best = -1, bv = -1;
         for (let k = 0; k < 10; k++) {
-          const e = (this.rnd() * g.nEdges) | 0, n = g.ea[e], d = Math.hypot(g.nx[n] - g.nx[from], g.ny[n] - g.ny[from]);
+          const e = (this.rnd() * g.nEdges) | 0, n = g.ea[e], d = hypot(g.nx[n] - g.nx[from], g.ny[n] - g.ny[from]);
           if (g.comp[n] !== g.main || d < 90 || d > (r === ROLE.jogger ? 700 : 260)) continue;
           const v = this.rnd() + (g.kind[e] === KIND.path ? 0.5 : 0);
           if (v > bv) { bv = v; best = n; }
@@ -1272,6 +1418,7 @@ export class PeopleSim {
         if (best >= 0) { this.freeGoal(i); this.goalNode[i] = best; this.task[i] = WANT.door; return; }
       }
       t = this.rnd() < 0.5 ? WANT.edge : WANT.door;
+      this.loops[i] = 0;
     } else if (!resting && this.gsize[i] > 1) {
       const pair = this.gsize[i] === 2;
       let u = this.rnd() * (w[WANT.lawn] * 2.5 + w[WANT.cafe] * 1.2 + w[WANT.bench] + w[WANT.stand] * 2 + (pair ? w[WANT.court] * 1.5 : 0) + w[WANT.door] * 1.3);
@@ -1284,6 +1431,7 @@ export class PeopleSim {
       for (let k = 0; k < WANTS; k++) { if (k === WANT.court) continue; u -= w[k] * (k === WANT.photo ? visit : 1); if (u <= 0) { t = k; break; } }
     } else t = this.rnd() < 0.2 ? WANT.edge : this.rnd() < 0.12 ? WANT.bus : WANT.door;
     if (this.env.storm && t !== WANT.edge) t = WANT.door;
+    if (t === WANT.lawn && !this.can[ACT.sitGround] && this.gsize[i] < 2) { this.stroll(i); this.choose(i, from); return; } // nobody stands on a lawn alone
     let p = this.pick(t, i, from);
     if (p < 0 && t !== WANT.door) p = this.pick((t = WANT.door), i, from);
     if (p < 0) p = this.pick((t = WANT.edge), i, from);
@@ -1300,11 +1448,17 @@ export class PeopleSim {
     this.goal[i] = p; this.goalNode[i] = this.spNode[p];
   }
 
+  /** a walk for its own sake: a few corners nearby at an easy pace, then on */
+  private stroll(i: number) {
+    this.loops[i] = 1 + ((hash01(this.look[i] ^ 0x66) * 3) | 0);
+    this.base[i] = 1 + 0.2 * hash01(this.look[i] ^ 0x33);
+  }
+
   /** how the people on a lawn arrange themselves this time: 0 on their own, 1 in a circle, 2 frisbee */
   private style(p: number, group: number) {
     const slot = Math.floor(this.clock / 1200);
-    this.spStyle[p] = group >= 2 ? 1 : 0;
-    const disc = this.want[WANT.court] > 0.05 && (group === 2 ? this.rnd() < 0.6 : group === 0 && hash01((p * 71 + slot) | 0) < 0.22 * Math.min(1, this.want[WANT.court]));
+    this.spStyle[p] = group >= 2 || !this.can[ACT.sitGround] ? 1 : 0;
+    const disc = this.disc && this.want[WANT.court] > 0.05 && (group === 2 ? this.rnd() < 0.6 : group === 0 && hash01((p * 71 + slot) | 0) < 0.22 * Math.min(1, this.want[WANT.court]));
     if (disc && this.partnerLawn(p) >= 0 && !this.spOcc[this.spMate[p]]) { this.spStyle[p] = 2; this.spOcc[this.spMate[p]] = FAREND; }
     else if (group === 0 && this.spCap[p] >= 3 && hash01((p * 37 + slot) | 0) < 0.45) this.spStyle[p] = 1;
   }
@@ -1314,7 +1468,7 @@ export class PeopleSim {
     const L = this.byKind[SPOT.lawn], x = this.spX[p], y = this.spY[p], m = this.o.mask;
     let best = -1, bd = 15;
     for (let k = 0; k < L.length; k++) {
-      const q = L[k], d = Math.hypot(this.spX[q] - x, this.spY[q] - y);
+      const q = L[k], d = hypot(this.spX[q] - x, this.spY[q] - y);
       if (q === p || d < 8 || d >= bd || this.spPath[q] === 3 || (m && !m.clear(x, y, this.spX[q], this.spY[q])) || this.crossesRoad(x, y, this.spX[q], this.spY[q])) continue;
       best = q; bd = d;
     }
@@ -1339,7 +1493,7 @@ export class PeopleSim {
     let best = -1, bv = 0;
     const tries = Math.min(L.length * 2, 26);
     for (let k = 0; k < tries; k++) {
-      const p = L[(this.rnd() * L.length) | 0], d = Math.hypot(this.spX[p] - x, this.spY[p] - y);
+      const p = L[(this.rnd() * L.length) | 0], d = hypot(this.spX[p] - x, this.spY[p] - y);
       if (p === this.spot[i] || d < lo || d > (K === SPOT.edge ? 1200 : 700)) continue;
       if (K !== SPOT.door && K !== SPOT.edge) {
         let used = this.spOcc[p], c = 0, free = 0;
@@ -1375,7 +1529,7 @@ export class PeopleSim {
       B.t[k] -= dt;
       if (ready && B.phase[k] === 0 && B.t[k] <= 0) { B.phase[k] = 1; B.t[k] = THROW_RELEASE; this.set(a, ACT.throw); }
       else if (B.phase[k] === 1 && B.t[k] <= 0) {
-        B.phase[k] = 2; B.t[k] = Math.hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / DISC_SPEED;
+        B.phase[k] = 2; B.t[k] = hypot(this.px[a] - this.px[b], this.py[a] - this.py[b]) / DISC_SPEED;
       } else if (B.phase[k] === 2) {
         if (B.t[k] <= CATCH_AT && this.act[b] !== ACT.catch) this.set(b, ACT.catch);
         if (B.t[k] <= 0) { const u = B.a[k]; B.a[k] = B.b[k]; B.b[k] = u; B.phase[k] = 3; B.t[k] = 0.75; this.standAct(a); }
@@ -1386,11 +1540,11 @@ export class PeopleSim {
   // ------------------------------------------------------------------------------------------------ population
 
   private track(dt: number, x: number, y: number) {
-    const jump = Number.isNaN(this.camX) ? Infinity : Math.hypot(x - this.camX, y - this.camY);
+    const jump = Number.isNaN(this.camX) ? Infinity : hypot(x - this.camX, y - this.camY);
     this.camX = x; this.camY = y;
     this.flew = jump > 100;
     this.camV += ((dt > 0 && !this.flew ? jump / dt : 0) - this.camV) * Math.min(1, dt * 3);
-    wants(this.env, this.want);
+    wants(this.env, this.want); this.adapt(this.want);
   }
 
   private population(dt: number) {
@@ -1405,7 +1559,7 @@ export class PeopleSim {
     }
     // people left behind, and in empty cells beyond sight
     if (all || this.frame % 4 === 0) for (let i = 0; i < this.n; i++) {
-      const d = Math.hypot(this.px[i] - this.camX, this.py[i] - this.camY);
+      const d = hypot(this.px[i] - this.camX, this.py[i] - this.camY);
       if (d > off + 20 || (d > this.show + 12 && !cellOn[this.cell(this.px[i], this.py[i])] && d > reach)) { this.remove(i--); this.count.recycled++; }
     }
     if (changed || all) this.listCells();
@@ -1430,14 +1584,14 @@ export class PeopleSim {
       while (this.budget >= 1) { this.budget -= 1; if (this.rnd() < 0.62) this.fromDoor(); else this.fromAfar(); }
     } else if (lack < -this.target * 0.15 - 3 && this.frame % 20 === 0) {
       // too many (rain began, night fell): the unseen ones go first
-      for (let k = 0; k < 8 && this.n; k++) { const i = (this.rnd() * this.n) | 0; if (Math.hypot(this.px[i] - this.camX, this.py[i] - this.camY) > this.show + 8) { this.remove(i); break; } }
+      for (let k = 0; k < 8 && this.n; k++) { const i = (this.rnd() * this.n) | 0; if (hypot(this.px[i] - this.camX, this.py[i] - this.camY) > this.show + 8) { this.remove(i); break; } }
     }
     if ((this.busT -= dt) <= 0) { this.busT = 0.9; this.alight(); }
     this.meetT -= dt;
     if (this.meetT <= 0) { this.meetT = 0.6; this.meet(); }
   }
   private cellDist(c: number) {
-    return Math.hypot(this.cx0 + ((c % this.cw) + 0.5) * CELL - this.camX, this.cy0 + (((c / this.cw) | 0) + 0.5) * CELL - this.camY);
+    return hypot(this.cx0 + ((c % this.cw) + 0.5) * CELL - this.camX, this.cy0 + (((c / this.cw) | 0) + 0.5) * CELL - this.camY);
   }
   private listCells() {
     let n = 0, d = 0;
@@ -1463,7 +1617,16 @@ export class PeopleSim {
     for (let i = 0; i < this.n; i++) { const dx = this.px[i] - x, dy = this.py[i] - y; if (dx * dx + dy * dy < r * r) return false; }
     return true;
   }
-  private hidden(x: number, y: number) { return this.flew || Math.hypot(x - this.camX, y - this.camY) > this.show; }
+  private hidden(x: number, y: number) { return this.flew || hypot(x - this.camX, y - this.camY) > this.show; }
+
+  /** without a clip the wish goes to what is closest; who cannot sit on the grass stands around, takes a bench or strolls */
+  private adapt(w: Float32Array) {
+    const c = this.can;
+    if (!c[ACT.sitLaptop]) { w[WANT.bench] += 0.6 * w[WANT.laptop]; w[WANT.laptop] = 0; }
+    if (!c[ACT.sit]) { w[WANT.stand] += 0.5 * w[WANT.bench]; w[WANT.bench] = w[WANT.laptop] = 0; if (!c[ACT.eat]) w[WANT.cafe] = 0; }
+    if (!c[ACT.sitGround]) { w[WANT.stand] += 0.5 * w[WANT.lawn]; if (c[ACT.sit]) w[WANT.bench] += 0.5 * w[WANT.lawn]; w[WANT.lawn] *= 0.9; }
+    if (!this.disc) w[WANT.court] = 0;
+  }
 
   /** puts people into a cell that just came into reach, in the middle of what they do */
   private fill(c: number) {
@@ -1493,6 +1656,14 @@ export class PeopleSim {
   private floor(x: number, y: number, level: number): number {
     return this.o.ground(x, y, Number.isNaN(level) ? this.o.ground(x, y, -1e6) + 0.6 : level + 0.3);
   }
+  /** what i stands on at (x, y), building models' floors included */
+  private ground(i: number, x: number, y: number, near: number, keen = true): number {
+    const f = this.o.floors;
+    if (!f) return this.o.ground(x, y, near);
+    const z = f.at(x, y, near, this.lift[i], keen);
+    this.lift[i] = f.lift;
+    return z;
+  }
 
   /** a new agent at (x, y), `level` = height of the deck they are on; everything reset; returns its slot or -1 when full */
   private add(x: number, y: number, heading: number, level = NaN): number {
@@ -1502,14 +1673,15 @@ export class PeopleSim {
     const e = this.env, look = (this.look[i] = (this.rnd() * 4294967296) >>> 0);
     this.uid[i] = this.uidNext++;
     this.slotOf.set(this.uid[i], i);
-    this.px[i] = x; this.py[i] = y; this.h[i] = wrap(heading); this.gy[i] = this.floor(x, y, level); this.outY[i] = this.gy[i]; this.state.z[i] = -y;
+    this.px[i] = x; this.py[i] = y; this.h[i] = wrap(heading); this.gy[i] = this.floor(x, y, level); this.outY[i] = this.gy[i]; this.state.z[i] = -y; this.freeT.fill(0);
     this.goal[i] = this.goalNode[i] = this.gSeat[i] = this.spot[i] = -1; this.last[i] = this.now; this.gsize[i] = 1;
     this.pref[i] = 0.12 + 0.7 * hash01(look ^ 0x11); this.evT[i] = 6 + 50 * this.rnd();
-    const u = this.rnd(), j = joggers(e), d = dogs(e);
-    const r = (this.role[i] = u < j ? ROLE.jogger : u < j + d ? ROLE.dog : u < j + d + 0.09 ? ROLE.visitor : u < j + d + 0.27 ? ROLE.staff : ROLE.student);
+    const u = this.rnd(), j = this.can[ACT.jog] ? joggers(e) : 0, d = dogs(e), alone = u >= j && u < j + d && !this.can[ACT.dogwalk]; // no dogs: they jog or stroll
+    const r = (this.role[i] = u < j ? ROLE.jogger : u < j + d ? (!alone ? ROLE.dog : this.can[ACT.jog] && hash01(look ^ 0x77) < 0.3 ? ROLE.jogger : ROLE.staff) : u < j + d + 0.09 ? ROLE.visitor : u < j + d + 0.27 ? ROLE.staff : ROLE.student);
     this.base[i] = r === ROLE.jogger ? 2.5 + 0.9 * hash01(look ^ 0x22) : (r === ROLE.dog ? 1.08 : r === ROLE.visitor ? 1.12 : 1.34) + 0.32 * (hash01(look ^ 0x33) - 0.5);
     this.loops[i] = r === ROLE.jogger ? 2 + ((this.rnd() * 3) | 0) : r === ROLE.dog ? 1 + ((this.rnd() * 3) | 0) : 0;
-    if (hash01(look ^ 0x44) < umbrellas(e) && r !== ROLE.jogger && r !== ROLE.dog) this.flags[i] |= UMB;
+    if (alone && r === ROLE.staff) this.stroll(i);
+    if (this.can[ACT.umbrella] && hash01(look ^ 0x44) < umbrellas(e) && r !== ROLE.jogger && r !== ROLE.dog) this.flags[i] |= UMB;
     if (hash01(look ^ 0x55) < 0.62) this.flags[i] |= GLANCE;
     this.after[i] = AFTER.stand;
     this.walkAct(i);
@@ -1523,7 +1695,7 @@ export class PeopleSim {
     if (!this.hidden(this.qx, this.qy) || this.spOcc[p] & (1 << k) || (this.qz === 0 && this.blocked(this.qx, this.qy)) || !this.open(this.qx, this.qy, 0.5)) return false;
     const lv = this.graph.nz[this.spNode[p]], i = this.add(this.qx, this.qy, this.qh, lv);
     if (i < 0) return false;
-    this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff;
+    this.role[i] = t === WANT.photo ? ROLE.visitor : hash01(this.look[i]) < 0.8 ? ROLE.student : ROLE.staff; this.loops[i] = 0;
     this.base[i] = 1.2 + 0.3 * hash01(this.look[i] ^ 0x33);
     this.spot[i] = p; this.seat[i] = k; this.spOcc[p] |= 1 << k; this.task[i] = t;
     this.pose(i);
@@ -1597,10 +1769,10 @@ export class PeopleSim {
     if (!this.o.carsNear || !L.length) return;
     for (let k = 0; k < Math.min(12, L.length); k++) {
       const p = L[(this.busAt = (this.busAt + 1) % L.length)], x = this.spX[p], y = this.spY[p];
-      if (this.now < this.spT[p] || this.spots[p].z !== undefined || Math.hypot(x - this.camX, y - this.camY) > this.show) continue;
+      if (this.now < this.spT[p] || this.spots[p].z !== undefined || hypot(x - this.camX, y - this.camY) > this.show) continue;
       const n = this.o.carsNear(x, y, 12, this.carBuf);
       let best = -1, bd = 9;
-      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = Math.hypot(c.x - x, c.y - y); if (c.open !== false && c.radius >= BUS_R && d < bd && Math.hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
+      for (let q = 0; q < n; q++) { const c = this.carBuf[q], d = hypot(c.x - x, c.y - y); if (c.open !== false && c.radius >= BUS_R && d < bd && hypot(c.vx, c.vy) < 0.2) { bd = d; best = q; } }
       if (best < 0) continue;
       // three at most, then this stop rests until the next bus
       const c = this.carBuf[best], left = this.spGot[p]++;
@@ -1634,7 +1806,7 @@ export class PeopleSim {
     }
     if (best < 0) return;
     const p = best, node = this.spNode[p], g = this.graph, edge = this.spKind[p] === SPOT.edge;
-    if (edge && !this.hidden(this.spX[p], this.spY[p]) && Math.hypot(this.spX[p] - this.camX, this.spY[p] - this.camY) < 60) return;
+    if (edge && !this.hidden(this.spX[p], this.spY[p]) && hypot(this.spX[p] - this.camX, this.spY[p] - this.camY) < 60) return;
     this.reachable(p);
     this.outward(p);
     const ox = this.outX, oy = this.outY_;

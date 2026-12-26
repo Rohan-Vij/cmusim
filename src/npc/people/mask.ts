@@ -10,7 +10,10 @@ export interface ObstacleSource {
   trees?: readonly { x: number; y: number; r: number }[];
   objects?: readonly { type: string; x: number; y: number; heading: number; size?: readonly number[] }[];
   lines?: readonly { type: string; path: readonly XY[]; width: number; closed: boolean }[];
+  /** public/data/parked_cars.json: every stall with a car type counts as full */
+  parked?: ParkedCars;
 }
+export interface ParkedCars { types: readonly { length: number; width: number }[]; fields: readonly string[]; stalls: readonly (readonly (number | null)[])[] }
 
 const RES = 0.25;
 const TILE = 256; // cells
@@ -143,11 +146,26 @@ export class ObstacleMask {
       if (typeof s === 'number' && !o.size) this.disc(o.x, o.y, s);
       else {
         const hw = o.size ? o.size[0] / 2 : (s as [number, number])[0], hd = o.size ? (o.size[1] || 0.1) / 2 : (s as [number, number])[1];
-        const h = (o.heading * Math.PI) / 180, fx = Math.sin(h), fy = Math.cos(h), rx = fy, ry = -fx;
-        this.polygon([[o.x + rx * hw + fx * hd, o.y + ry * hw + fy * hd], [o.x + rx * hw - fx * hd, o.y + ry * hw - fy * hd],
-          [o.x - rx * hw - fx * hd, o.y - ry * hw - fy * hd], [o.x - rx * hw + fx * hd, o.y - ry * hw + fy * hd]]);
+        this.box(o.x, o.y, o.heading, hw, hd);
       }
       if (++n % 40 === 0) yield;
     }
+    const cars = src.parked;
+    if (cars) {
+      const [T, X, Y, H, Z] = ['type', 'x', 'y', 'heading', 'z'].map((k) => cars.fields.indexOf(k));
+      for (const s of cars.stalls) {
+        const t = s[T] === null ? undefined : cars.types[s[T]!];
+        if (!t || s[X] === null || s[Y] === null || (s[Z] ?? 0) > 100) continue; // (on the garage's roof)
+        this.box(s[X]!, s[Y]!, s[H] ?? 0, t.width / 2, t.length / 2);
+        if (++n % 40 === 0) yield;
+      }
+    }
+  }
+
+  /** a rectangle by its middle, heading (degrees) and half extents */
+  private box(x: number, y: number, heading: number, hw: number, hd: number) {
+    const h = (heading * Math.PI) / 180, fx = Math.sin(h), fy = Math.cos(h), rx = fy, ry = -fx;
+    this.polygon([[x + rx * hw + fx * hd, y + ry * hw + fy * hd], [x + rx * hw - fx * hd, y + ry * hw - fy * hd],
+      [x - rx * hw - fx * hd, y - ry * hw - fy * hd], [x - rx * hw + fx * hd, y - ry * hw + fy * hd]]);
   }
 }

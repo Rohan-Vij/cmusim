@@ -664,6 +664,7 @@ Parked cars (the surface lots and the East Campus Garage roof deck; `src/parking
 - Check: `node --test src/parking/tests/lines.test.mjs` fails if any car's footprint crosses a painted line (the
   landscape markings and the roof-deck dividers), leaves its stall's lines or offset limits, or if a stall lacks a
   painted divider.
+- `src/parking/data.ts`: `parkedCars()`, the one fetch of `parked_cars.json`, shared with the NPC people's obstacle map.
 - `src/parking/occupancy.ts`: pure. A stall shows its car while `u < occupancy(lot) × dayFactor(kind, hour, weekday)`
   (New York time from the sim clock `env.time`), so a stall fills and empties once a day and every player sharing the
   clock sees the same cars. Re-evaluated every 2 s; a car due to arrive where the player stands waits until they leave.
@@ -783,6 +784,23 @@ Cinematic (the launch video; its own chunk, loaded only with `?cinematic`; see `
 
 NPCs (docs/NPC.md)
 - `src/npc/types.ts`: the contracts between the NPC parts (navigation data, signals, people state, the part interface).
+- `src/npc/people/render.ts`: `PeopleRenderer`, draws a `PeopleState`: at most four draws (levels of detail)
+  plus one near-cascade shadow draw for the whole crowd, and one small pose pass per frame (run in `update`, before the scene).
+  Draws have no vertex attributes: each index is `vertex | person row << 16`, so one draw mixes any clothes and props. The CPU
+  writes roots each frame, clip tracks only when something changes, a person's triangles only when their level or props change.
+  `src/npc/people/shaders.ts`: its GLSL (pose, vertex, paint). `src/npc/people/look.ts`: seed + weather + activity → body, face,
+  clothes, props and manner (pure). `src/npc/people/motion.ts`: activity + speed + manner → which clips play, blended how (pure).
+  `src/npc/people/data.ts`: loads `public/models/characters/npc_people.bin`: parts by `blender/npc_people/build_people.py`, clips
+  retargeted from Microsoft Rocketbox by `blender/npc_people/retarget.py` on the skeleton of `blender/npc_people/clips.py`, own clips or
+  bodies from a .blend by `blender/npc_people/library.py` (its docstring is the how-to), packed by `blender/npc_people/pack_people.mjs`.
+  `src/npc/people/harness.ts` and `scripts/npc-people/studio.html` (`scripts/npc-people/studio.ts`): development only, crowds without the
+  simulation. Tests: `src/npc/people/tests/people.test.mjs`.
+- `src/npc/people/index.ts`: `makePeople`, the people part (simulation + renderer), the weather and clock it runs on, door weights.
+  `src/npc/people/sim.ts`: `PeopleSim`, who is outdoors, their plans, steering, avoidance, crossing, population by 50 m cells (pure, Node
+  runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
+  bitmap of footprints, trunks, furniture and parked cars. `src/npc/people/floor.ts` (`Floors`): floors of the building models from the
+  player's collision world, a few rays a frame, remembered by cell. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
 - `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` after the first frames; `cmusim.npc`): loads
   `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (compiled with
   `pipeline.compileLate` before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
@@ -807,11 +825,6 @@ NPCs (docs/NPC.md)
   `src/npc/cars/material.ts`: the one vehicle shader. `src/npc/cars/models.ts`: loads `public/models/npc/vehicles.bin`.
   Sizes: `src/npc/cars/vehicles.json`; models: `blender/npc_vehicles/build_vehicles.py`. Tests: `node --test src/npc/cars/tests/sim.test.mjs
   src/npc/cars/tests/passengers.test.mjs`; one run by hand: `node src/npc/cars/tests/drive.mjs --nav public/data/npc_nav.json --cars 200`.
-- `src/npc/people/index.ts`: `makePeople`, the people part (simulation + renderer), the weather and clock it runs on, door weights.
-  `src/npc/people/sim.ts`: `PeopleSim`, who is outdoors, their plans, steering, avoidance, crossing, population by 50 m cells (pure, Node
-  runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
-  bitmap of footprints, trunks and furniture. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
-  Tests: `node --test src/npc/people/tests/sim.test.mjs`; plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
 
 Performance tooling (only loaded or active with a URL flag)
 - `src/perf/index.ts`: `Perf`, `LoadTimer` and the `?perf` / `?bench` / `?stress` / `?crowd` wiring.

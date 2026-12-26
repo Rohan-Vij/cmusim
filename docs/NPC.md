@@ -24,6 +24,16 @@ signals follow the shared wall clock so all players see the same lights.
   boxes far out, so streets look alive from the air. Flying costs at most 0.5 ms more than without NPCs.
 - Shader programs compile in the background (`pipeline.compileLate`) before a part is added to the scene.
 
+## People: motion and bodies
+The motion is Microsoft Rocketbox's (MIT; notice in `public/licenses/rocketbox.txt`): `python scripts/fetch_rocketbox.py`, then
+`blender -b --factory-startup --python blender/npc_people/build_people.py -- <raw dir>` retargets it
+(`blender/npc_people/retarget.py`) and `node blender/npc_people/pack_people.mjs <raw dir> public/models/characters/npc_people.bin`
+packs it with the bodies. There is no other motion: what Rocketbox has no clip for is not in `SUPPORTED_ACTIVITIES`
+(`src/npc/people/render.ts`).
+- Another Rocketbox clip: a line in `CLIPS` of `retarget.py`, then use the name in `src/npc/people/motion.ts`.
+- A clip or body from elsewhere: an action or mesh in a .blend file on our skeleton; `blender/npc_people/library.py` documents
+  bones, names, loop, speed, contacts, colour slots. The renderer needs no change to replace one.
+
 ## Switches
 `?npc=off`, `?npc=<density 0..2>`; off under `?bench` and `?cinematic` unless `?npc=` is given.
 
@@ -35,9 +45,12 @@ signals follow the shared wall clock so all players see the same lights.
 - One spot per seat (`at` the middle of the seat, `heading` where the sitter looks, `z` the seat's height); seats of one bench
   or table share `ref`. A door's heading points out of the building.
 - `ground(x, y, near)`: pass the walker's present height, or a path under a bridge gives the deck.
+- `ground` does not know the floors of building models (arcades, slabs): `floor(x, y, top, reach)` casts a ray for those (15-30 us);
+  people go through `Floors` (`src/npc/people/floor.ts`), which remembers them.
+- People: every step goes through `PeopleSim.limit`, which keeps any two `APART` (0.4 m) or more between centres.
 
 ## Rebuilding
 `uv run python build_npc_nav.py` in `pipeline/` (about 3 min) after a change to streets, landscape, buildings, parked cars or
 bridges; `--plan out.png x y half` draws a place. The audit it prints lists what still fails: turns under 4 m radius at a few
-skewed corners, walks that pass within 0.25 m of a pole, and Forbes Avenue under the solid way/535897023 at the map's west edge.
+skewed corners, 38 walks within 0.25 m of an obstacle where there is no other way, and Forbes Avenue under the solid way/535897023 at the map's west edge.
 `node --test src/npc/tests/nav.test.mjs` checks the shipped file and the runtime queries.

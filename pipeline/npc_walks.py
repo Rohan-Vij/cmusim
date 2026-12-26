@@ -9,6 +9,7 @@ edges, gaps across driveways and parking are bridged where nothing stands in the
 benches) push the paths aside.
 """
 import json
+import heapq
 import math
 from collections import defaultdict
 
@@ -378,6 +379,8 @@ class Walks:
                 continue
             g = LineString(l["path"] + ([l["path"][0]] if l.get("closed") else []))
             solid.geom(g.buffer(max(l.get("width", 0.2) / 2, 0.22), cap_style="flat"), 1)
+        for g in self.data["parked"]:            # nobody walks through a parked car, nor through a stall that may hold one
+            solid.geom(g, 1)
         building = solid.array() > 0
         building |= triangles_mask(hero, self.terrain, 0.45, 1.9)
         # the inside of a hero is not ground either: fill its footprint, less what is open to a walker all the way out
@@ -555,6 +558,75 @@ class Walks:
             e["P"][0], e["P"][-1] = a, b
         self.g = g
         return g
+
+    def clearance(self, P):
+        r, _ = resample(P, 0.25)
+        return float(self.look(self.full, r[:, 0], r[:, 1]).min())
+
+    def clear(self, used=(), least=0.25):
+        """Walks that brush past something: moved over, else dropped where there is another way round or where they lead to
+        nothing (no spot: `used` are the spots' nodes)."""
+        g = self.g
+        moved, dropped, kept = 0, 0, []
+        def other_way(k):
+            e = g.edges[k]
+            L = LineString(e["P"]).length
+            far = max(60.0, 6 * L)
+            d = g.degree()
+            best, st = {e["a"]: 0.0}, [(0.0, e["a"])]
+            while st:
+                c, n = heapq.heappop(st)
+                if n == e["b"]:
+                    return True
+                if c > best[n]:
+                    continue
+                for q in d[n]:
+                    if q == k:
+                        continue
+                    f = g.edges[q]
+                    m = f["b"] if f["a"] == n else f["a"]
+                    v = c + LineString(f["P"]).length
+                    if v < far and v < best.get(m, 1e9):
+                        best[m] = v
+                        heapq.heappush(st, (v, m))
+            return False
+        def scrap(k):
+            """the edges cut off without k, when they are a short dead end"""
+            e, d = g.edges[k], g.degree()
+            for start, stays in ((e["a"], e["b"]), (e["b"], e["a"])):
+                seen, st, L = {k}, [start], 0.0
+                while st and L < 40:
+                    for q in d[st.pop()]:
+                        if q not in seen:
+                            seen.add(q)
+                            L += LineString(g.edges[q]["P"]).length
+                            st += [g.edges[q]["a"], g.edges[q]["b"]]
+                if L < 40 and not any({g.edges[q]["a"], g.edges[q]["b"]} & used - {stays} or g.edges[q]["kind"] == "crosswalk" or g.edges[q].get("z") is not None for q in seen):
+                    return seen
+            return set()
+        for k, e in list(g.edges.items()):
+            if k not in g.edges or e["kind"] == "crosswalk" or e.get("z") is not None:
+                continue
+            c = self.clearance(e["P"])
+            if c >= least:
+                continue
+            Q = self.refine(resample(e["P"], 0.5)[0])
+            Q = np.concatenate([[g.nodes[e["a"]]], Q[1:-1], [g.nodes[e["b"]]]]) if len(Q) > 2 else e["P"]
+            if self.clearance(Q) > c + 0.02:
+                e["P"], c = Q, self.clearance(Q)
+                moved += 1
+            if c < least:
+                if other_way(k):
+                    del g.edges[k]
+                    dropped += 1
+                elif scrap(k):
+                    gone = scrap(k)
+                    dropped += len(gone)
+                    for q in gone:
+                        del g.edges[q]
+                else:
+                    kept.append((round(c, 2),) + tuple(int(v) for v in e["P"][len(e["P"]) // 2]))
+        self.log(f"  walks brushing something: {moved} moved over, {dropped} dropped, {len(kept)} kept as the only way {kept[:12]}")
 
     def classify(self):
         """Steps get their own edges; the rest is sidewalk, path or plaza by what it runs on."""

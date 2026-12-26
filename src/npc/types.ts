@@ -95,6 +95,9 @@ export interface NpcContext {
   density?(): number;
   /** footprints, trunks and furniture people must not walk through (the loaded buildings.json / trees.json / landscape.json) */
   obstacles?: import('./people/mask').ObstacleSource;
+  /** the highest floor of a building model or the site within `reach` m below `top` at local x, y in the player's collision
+   * world (no parked cars, no terrain); NaN: none */
+  floor?(x: number, y: number, top: number, reach: number): number;
   /** traffic density 0..2: quality, ?npc=, the hour, the weekday and the weather; absent = 1 */
   traffic?(): number;
 }

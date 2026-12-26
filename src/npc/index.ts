@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { DoubleSide, Ray, Vector3 } from 'three';
 import { nyWallClock } from '../atmosphere/astro';
 import type { loadAll } from '../data';
 import { env } from '../env';
@@ -29,6 +30,8 @@ const PARTS = [['cars', './cars/index.ts', 'makeCars'], ['people', './people/ind
 /** the vehicles' box ids start here (the train's cars are 0, 1, ...) */
 const BOX_ID = 1000;
 
+const ray = new Ray(new Vector3(), new Vector3(0, -1, 0));
+const isFloor = (id: string) => id.startsWith('model:') || id === 'landscape';
 const idle = () => new Promise<void>((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 200 }); else setTimeout(r, 8); });
 
 export interface NpcHandle {
@@ -91,6 +94,13 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
   const ctx: NpcContext & { obstacles: unknown } = {
     scene, camera, nav, signals,
     ground: (x, y, z) => surface.height(x, y, z),
+    floor: (x, y, top, reach) => {
+      const c = player.motor?.world?.collider as { raycastFirst(r: THREE.Ray, side: THREE.Side, near: number, far: number, only?: (id: string) => boolean): THREE.Intersection | null } | null;
+      if (!c) return NaN;
+      ray.origin.set(x, top, -y);
+      const hit = c.raycastFirst(ray, DoubleSide, 0, reach, isFloor);
+      return hit && Math.abs(hit.face?.normal.y ?? 1) > 0.6 ? hit.point.y : NaN;
+    },
     players: () => bodies,
     carsNear: near('cars'), peopleNear: near('people'),
     time: () => Date.now() / 1000,
