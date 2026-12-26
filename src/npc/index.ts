@@ -1,0 +1,170 @@
+import type * as THREE from 'three';
+import { nyWallClock } from '../atmosphere/astro';
+import type { loadAll } from '../data';
+import { env } from '../env';
+import { MovingBoxes } from '../physics/boxes';
+import type { Player } from '../player';
+import type { RenderPipeline } from '../render/pipeline';
+import type { Terrain } from '../terrain';
+import { CARS, npcParam, PEOPLE, trafficShare } from './density';
+import { makeLamps } from './lamps';
+import { parseNav, Surface, type DeckData } from './nav';
+import { SignalClock } from './signals';
+import type { AddBox, Body, MakePart, NpcContext, NpcPart } from './types';
+
+/**
+ * People and traffic (docs/NPC.md): fetched by src/main.ts after the first frames. Loads the navigation data, builds the
+ * context the parts share, compiles each part's programs in the background and only then shows it. A part that is not in
+ * the build is simply left out. `cmusim.npc` is the handle returned here.
+ */
+type Data = Awaited<ReturnType<typeof loadAll>>;
+interface App {
+  scene: THREE.Scene; camera: THREE.PerspectiveCamera; terrain: Terrain; player: Player; pipeline: RenderPipeline;
+  buggies?: { buggies: readonly { visual: { root: THREE.Object3D } }[] };
+  players?: { list(): readonly { state: { position: THREE.Vector3; velocity?: THREE.Vector3; mode: string } }[] } | null;
+}
+type Parts = Record<string, () => Promise<Record<string, MakePart | undefined>>>;
+const modules = import.meta.glob(['./cars/index.ts', './people/index.ts']) as Parts;
+const PARTS = [['cars', './cars/index.ts', 'makeCars'], ['people', './people/index.ts', 'makePeople']] as const;
+/** the vehicles' box ids start here (the train's cars are 0, 1, ...) */
+const BOX_ID = 1000;
+
+const idle = () => new Promise<void>((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 200 }); else setTimeout(r, 8); });
+
+export interface NpcHandle {
+  update(dt: number): void;
+  readonly parts: Partial<Record<'cars' | 'people', NpcPart>>;
+  readonly ctx: NpcContext;
+  /** ?npc=: scales both densities, 0..2 */
+  density: number;
+  /** ms per frame (smoothed) and every part's own numbers */
+  stats(): Record<string, unknown>;
+  dispose(): void;
+}
+
+export async function installNpcs(api: unknown, { params, data }: { params: URLSearchParams; data: Data }): Promise<NpcHandle> {
+  const app = api as App, { scene, camera, terrain, player, pipeline } = app;
+  await idle();
+  let slice = performance.now();
+  /** let a frame through once a slice of work has run 2 ms */
+  const pause = async () => { if (performance.now() - slice > 2) { await idle(); slice = performance.now(); } };
+  const res = await fetch(`${import.meta.env.BASE_URL}data/npc_nav.json`);
+  if (!res.ok) throw new Error(`npc_nav.json: ${res.status}`);
+  const nav = await parseNav(await res.text(), pause);
+  await idle();
+  const signals = new SignalClock(nav);
+  const flat = (x: number, y: number) => terrain.heightAt(x, y);
+  const surface = new Surface(flat, data.landscape.steps, data.landscape.ramps, data.bridges as unknown as DeckData[]);
+  await idle();
+
+  // the players and buggies, refreshed once a frame
+  const pool: Body[] = [], bodies: Body[] = [];
+  const last = new WeakMap<object, { x: number; y: number }>();
+  let dtNow = 0;
+  const body = (p: THREE.Vector3, radius: number, key: object | null, vx = 0, vy = 0) => {
+    const i = bodies.length, b = (pool[i] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0 });
+    b.x = p.x; b.y = -p.z; b.z = p.y; b.radius = radius; b.vx = vx; b.vy = vy;
+    if (key) {   // no velocity known: from the last frame's place
+      let l = last.get(key);
+      if (!l) last.set(key, (l = { x: b.x, y: b.y }));
+      if (dtNow > 1e-3) {
+        const ux = (b.x - l.x) / dtNow, uy = (b.y - l.y) / dtNow;
+        if (ux * ux + uy * uy < 1600) { b.vx = ux; b.vy = uy; }
+      }
+      l.x = b.x; l.y = b.y;
+    }
+    bodies.push(b);
+  };
+  const collect = () => {
+    bodies.length = 0;
+    if (player.modeId !== 'drive') body(player.feet, 0.35, null, player.state.velocity.x, -player.state.velocity.z);
+    const others = app.players?.list();
+    if (others) for (const o of others) if (o.state.mode !== 'drive') body(o.state.position, 0.35, o);
+    for (const b of app.buggies?.buggies ?? []) body(b.visual.root.position, 1.2, b);
+  };
+
+  const factor = npcParam(params.get('npc')) ?? 0;
+  let share = 1, quality = pipeline.quality, clockT = 0;
+  const parts: NpcHandle['parts'] = {};
+  const near = (k: 'cars' | 'people') => (x: number, y: number, r: number, out: Body[]) => parts[k]?.near(x, y, r, out) ?? 0;
+  const handle: NpcHandle = { update, parts, ctx: null as unknown as NpcContext, density: factor, stats, dispose };
+  const ctx: NpcContext & { obstacles: unknown } = {
+    scene, camera, nav, signals,
+    ground: (x, y, z) => surface.height(x, y, z),
+    players: () => bodies,
+    carsNear: near('cars'), peopleNear: near('people'),
+    time: () => Date.now() / 1000,
+    density: () => PEOPLE[quality] * handle.density,
+    traffic: () => CARS[quality] * handle.density * share,
+    // what people walk around (src/npc/people/mask.ts)
+    obstacles: { buildings: data.buildings, trees: data.trees, objects: data.landscape.objects, lines: data.landscape.lines },
+  };
+  (handle as { ctx: NpcContext }).ctx = ctx;
+
+  // vehicles as moving boxes for the player, beside the train's own (src/train/line.ts)
+  const boxes = new MovingBoxes();
+  let train: MovingBoxes | null = null;
+  const addBox: AddBox = (id, x, z, ax, az, hl, hw, y0, y1) => boxes.add(BOX_ID + id, x, z, ax, az, hl, hw, y0, y1);
+
+  const lamps = makeLamps(data.landscape.objects, nav, signals, flat, scene);
+  scene.add(lamps.group);
+  let ms = 0, worst = 0, gone = false;
+
+  function update(dt: number) {
+    if (gone) return;
+    const t0 = performance.now();
+    dtNow = dt;
+    if ((clockT -= dt) <= 0) {
+      clockT = 2;
+      quality = pipeline.quality;
+      const t = nyWallClock(env.time.getTime());
+      share = trafficShare(t.h + t.mi / 60, new Date(Date.UTC(t.y, t.mo - 1, t.d)).getUTCDay(), Math.max(env.snowCover, env.precipitation === 'snow' ? env.precipIntensity : 0));
+    }
+    collect();
+    const step = Math.min(dt, 0.1);
+    parts.cars?.update(step);
+    parts.people?.update(step);
+    const world = player.motor?.world;
+    if (world && parts.cars?.boxes) {
+      if (world.boxes !== boxes) { train = world.boxes; world.boxes = boxes; }
+      boxes.clear();
+      if (train) boxes.addAll(train);
+      parts.cars.boxes(addBox);
+    }
+    lamps.update(dt, ctx.time());
+    const d = performance.now() - t0;
+    ms += (d - ms) * 0.03;
+    worst = Math.max(worst * 0.995, d);
+  }
+  function stats() {
+    return { ms: +ms.toFixed(3), worstMs: +worst.toFixed(2), density: ctx.density!(), traffic: +ctx.traffic!().toFixed(2), signalHeads: lamps.heads, pedHeads: lamps.peds,
+      cars: parts.cars?.stats() ?? null, people: parts.people?.stats() ?? null };
+  }
+  function dispose() {
+    gone = true;
+    const world = player.motor?.world;
+    if (world?.boxes === boxes) world.boxes = train;
+    for (const p of [parts.cars, parts.people]) { p?.group.removeFromParent(); p?.dispose(); }
+    lamps.dispose();
+  }
+
+  // the parts one after the other, each shown once its programs are compiled
+  void (async () => {
+    for (const [name, path, make] of PARTS) {
+      const load = modules[path];
+      if (!load) continue;
+      try {
+        await idle();
+        const fn = (await load())[make];
+        const part = fn && (await fn(ctx));
+        if (!part) continue;
+        if (gone) { part.dispose(); return; }
+        await pipeline.compileLate(part.group);
+        part.group.userData.dynamic = true;
+        scene.add(part.group);
+        parts[name] = part;
+      } catch (e) { console.warn(`${name} failed to load`, e); }
+    }
+  })();
+  return handle;
+}
