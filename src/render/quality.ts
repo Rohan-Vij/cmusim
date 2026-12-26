@@ -41,6 +41,9 @@ export interface QualitySettings {
   /** MSAA samples on the HDR scene target (0 = off) */
   msaa: number;
   aa: 'none' | 'fxaa' | 'smaa';
+  /** the lean post chain (src/render/leanChain.ts): half-size AO, quarter-size bloom, merged passes; not with msaa.
+   *  Off: the classic composer chain (ultra, cinema, ?cinematic) */
+  lean?: boolean;
   /** per-cascade shadow map size (the sun uses a 2-cascade atlas) */
   shadowMap: number;
   /** shadow distance from the camera (m) */
@@ -84,9 +87,9 @@ export interface QualitySettings {
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
-  low: { pixelRatio: 1, msaa: 0, aa: 'fxaa', shadowMap: 1024, shadowFar: 120, shadowRadius: 1.5, shadowInterval: 2, ao: 'off', aoSamples: 0, bloom: false, lampLights: 0, envSize: 64, detail: 0.5, shading: 0, skyClouds: 'baked' },
-  medium: { pixelRatio: 1, msaa: 0, aa: 'smaa', shadowMap: 2048, shadowFar: 300, shadowRadius: 2, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 4, envSize: 128, detail: 1, shading: 1, skyClouds: 'baked' },
-  high: { pixelRatio: 1, msaa: 0, aa: 'smaa', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'baked' },
+  low: { pixelRatio: 1, msaa: 0, aa: 'fxaa', lean: true, shadowMap: 1024, shadowFar: 120, shadowRadius: 1.5, shadowInterval: 2, ao: 'off', aoSamples: 0, bloom: false, lampLights: 0, envSize: 64, detail: 0.5, shading: 0, skyClouds: 'baked' },
+  medium: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 300, shadowRadius: 2, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 4, envSize: 128, detail: 1, shading: 1, skyClouds: 'baked' },
+  high: { pixelRatio: 1, msaa: 0, aa: 'smaa', lean: true, shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'half', aoSamples: 8, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'baked' },
   // the pre-rebalance 'high', verbatim (opt-in)
   ultra: { pixelRatio: 1.5, msaa: 4, aa: 'none', shadowMap: 2048, shadowFar: 420, shadowRadius: 2.5, shadowInterval: 1, ao: 'full', aoSamples: 16, bloom: true, lampLights: 8, envSize: 256, detail: 1, shading: 2, skyClouds: 'live' },
 };
