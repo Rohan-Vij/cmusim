@@ -33,7 +33,7 @@
     "wind": [{ "file": "wind-steady-1.flac", "cuts": [[34, 22]], "hp": 60, "flat": 3, "kbps": 32 }],
     "rain": [{ "file": "rain-steady-1.ogg", "cuts": [[14, 16]], "hp": 260, "flat": 2, "kbps": 64 }],
     "rain_heavy": [{ "file": "heavy-rain-1.flac", "cuts": [[20, 14]], "hp": 80, "flat": 2, "kbps": 64 }],
-    "thunder_near": [{ "file": "thunder-near-1.mp3", "cuts": [[2.6, 17]], "hp": 30, "fade": [0.02, 5] }],
+    "thunder_near": [{ "file": "thunder-near-1.mp3", "cuts": [[3.12, 16.5]], "hp": 30, "fade": [0.02, 5] }],
     "thunder_far": [{ "file": "thunder-distant-1.mp3", "cuts": [[17, 24], [60, 28]], "hp": 28, "fade": [0.5, 5] }],
     "crowd": [{ "file": "crowd-murmur-2.wav", "cuts": [[2, 17]], "layers": [[21, 0.94], [38, 1.05]], "hp": 120, "lp": 1700, "flat": 2 }],
     "fountain": [{ "file": "fountain-1.mp3", "cuts": [[4, 11]], "hp": 120, "flat": 2, "kbps": 64 }]

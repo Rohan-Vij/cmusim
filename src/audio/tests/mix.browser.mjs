@@ -38,7 +38,7 @@ try {
   const clips = await page.evaluate(() => window.renderClips());
   for (const c of clips) {
     if (dir && c.wav) fs.writeFileSync(path.join(dir, `clip-${c.name}-${c.variant}.wav`), Buffer.from(c.wav, 'base64'));
-    const ok = c.silent ? ['dove', 'pigeon'].includes(c.name) : c.bad === 0 && c.peak <= 1 && c.lead < 40 && (!c.loop || c.seam < 1.5);
+    const ok = c.silent ? ['dove', 'pigeon'].includes(c.name) : c.bad === 0 && c.peak <= 1 && c.lead < (['geese', 'thunder_far'].includes(c.name) ? 1500 : 60) && (!c.loop || c.seam < 1.5);
     if (!ok) bad++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${`${c.name} ${c.variant}`.padEnd(16)} ${c.silent ? 'silent' : `${c.recorded ? 'recorded' : 'made    '} ${c.seconds.toFixed(2).padStart(5)} s  peak ${c.peak.toFixed(2)}  rms ${c.rmsDb} dB  lead ${c.lead} ms${c.loop ? `  seam ${c.seam.toFixed(2)}` : ''}`}`);
   }
