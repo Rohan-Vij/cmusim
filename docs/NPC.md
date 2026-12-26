@@ -54,3 +54,6 @@ packs it with the bodies. There is no other motion: what Rocketbox has no clip f
 bridges; `--plan out.png x y half` draws a place. The audit it prints lists what still fails: turns under 4 m radius at a few
 skewed corners, 38 walks within 0.25 m of an obstacle where there is no other way, and Forbes Avenue under the solid way/535897023 at the map's west edge.
 `node --test src/npc/tests/nav.test.mjs` checks the shipped file and the runtime queries.
+
+After a rebuild that changes lanes or turns, or a change to buildings, walls or trees along a street: `npm run build`, then
+`node scripts/npc-fit.mjs --write` (about 3 min; what each vehicle type fits through, `src/npc/cars/clearance.ts`), build again and `--check`.
