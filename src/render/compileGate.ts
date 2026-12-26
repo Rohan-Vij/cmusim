@@ -14,7 +14,7 @@ import { DEV_TOOLS } from '../app/buildMode';
  *   standIn(m, s)  draw m's meshes with s until m's program is ready, then fade s out over it
  */
 
-interface Program { isReady(): boolean; getUniforms(): unknown; program: WebGLProgram; name: string }
+interface Program { isReady(): boolean; getUniforms(): unknown; /** undefined once three has deleted it */ program: WebGLProgram | undefined; name: string }
 type Direct = THREE.WebGLRenderer['renderBufferDirect'];
 export interface Recorded {
   /** the scene's draws by material */
@@ -173,7 +173,9 @@ export class CompileGate {
 
   /** Per frame while pending: `reads` = programs whose uniforms may be read now, `dt` s since the last call. */
   poll(reads = 1, dt = 0) {
-    for (const p of this.waiting) if (p.isReady()) { this.waiting.delete(p); this.finished.push(p); }
+    // (a program deleted meanwhile, its material disposed, never reports ready: nothing draws with it any more)
+    for (const p of this.waiting) if (!p.program) this.waiting.delete(p); else if (p.isReady()) { this.waiting.delete(p); this.finished.push(p); }
+    for (let i = this.finished.length - 1; i >= 0; i--) if (!this.finished[i].program) this.finished.splice(i, 1);
     for (; reads > 0 && this.finished.length; reads--) {
       const p = this.finished[0];
       if (DEV_TOOLS) this.check(p);
@@ -212,7 +214,7 @@ export class CompileGate {
   /** three's own error check is off (it stalls on every first use): report a failed link here instead. */
   private check(p: Program) {
     const gl = this.renderer.getContext();
-    if (gl.getProgramParameter(p.program, gl.LINK_STATUS)) return;
+    if (!p.program || gl.getProgramParameter(p.program, gl.LINK_STATUS)) return;
     const logs = (gl.getAttachedShaders(p.program) ?? []).map((s) => gl.getShaderInfoLog(s)).join('\n');
     console.error(`shader ${p.name}: ${gl.getProgramInfoLog(p.program)}\n${logs}`);
   }

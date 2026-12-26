@@ -66,3 +66,27 @@ test('a late material draws its plain stand-in, once for double-sided glass, and
   assert.deepEqual(drawn.map((d) => d[1]), [by, glass]);
   assert.equal(gate.active, false);
 });
+
+test('a program deleted while it compiles does not keep the gate waiting', async () => {
+  const { gate, program } = setup();
+  gate.poll(1);
+  assert.equal(gate.active, true);
+  // as three's WebGLProgram.destroy() leaves it; a deleted program's completion status reads null for good
+  program.program = undefined;
+  program.isReady = () => null;
+  gate.poll(1);
+  assert.equal(gate.pending, 0);
+  assert.equal(gate.active, false);
+  await gate.ready();
+});
+
+test('nor does one deleted between its link and the read of its uniforms', () => {
+  const { gate, program } = setup();
+  program.ready = true;
+  gate.poll(0);
+  assert.equal(gate.pending, 1);
+  program.program = undefined;
+  program.getUniforms = () => { throw new Error('deleted'); };
+  gate.poll(1);
+  assert.equal(gate.active, false);
+});
