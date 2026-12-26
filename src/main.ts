@@ -118,15 +118,29 @@ function freezeStatic(scene: THREE.Scene, roots: THREE.Object3D[]): number {
   return frozen;
 }
 
+/** three's raycast also reads the normal and uv at a hit, which `releaseAttributes` has let go: a hit without them */
+function raycastPositions(this: THREE.Mesh, raycaster: THREE.Raycaster, hits: THREE.Intersection[]) {
+  const g = this.geometry, bare = new THREE.BufferGeometry();
+  bare.setIndex(g.index).setAttribute('position', g.attributes.position);
+  bare.groups = g.groups;
+  bare.drawRange = g.drawRange;
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  bare.boundingSphere = g.boundingSphere;
+  bare.boundingBox = g.boundingBox;
+  this.geometry = bare;
+  try { THREE.Mesh.prototype.raycast.call(this, raycaster, hits); } finally { this.geometry = g; }
+}
+
 /**
  * Drop the CPU copy of the static meshes' colours, normals and the like once they are on the GPU: nothing reads them
- * back (raycasts, colliders and the contact shadows use positions and indices). Before the first draw.
+ * back (colliders and the contact shadows use positions and indices; raycasts are told to). Before the first draw.
  */
 function releaseAttributes(roots: THREE.Object3D[]) {
   const done = new Set<THREE.BufferAttribute>();
   for (const root of roots) root.traverse((o) => {
     const m = o as THREE.InstancedMesh;
     if (!m.isMesh || m.isInstancedMesh || m.userData.dynamic) return;
+    m.raycast = raycastPositions;
     for (const [name, a] of Object.entries(m.geometry.attributes)) {
       const attr = a as THREE.BufferAttribute;
       if (name === 'position' || !attr.isBufferAttribute || (attr as THREE.InstancedBufferAttribute).isInstancedBufferAttribute || done.has(attr)) continue;
