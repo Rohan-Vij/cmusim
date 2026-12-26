@@ -4,6 +4,7 @@ import { GroundMap, groundMaterial } from './groundcover';
 import { gridHeight } from './heightGrid';
 import { onQuality } from './landscape/util';
 import { renderUniforms } from './render/materials';
+import { cutHole, type GroundHole } from './terrainHole';
 
 /**
  * Terrain tiles: TILE_CELLS x TILE_CELLS grid cells each (128 m at 1 m cells), so the tile count grows with the map
@@ -266,6 +267,16 @@ export class Terrain {
       if (f !== null) return f;
     }
     return gridHeight(this.h, this.t, x, y);
+  }
+
+  /** Leave a box out of the drawn ground (heightAt() is unchanged). Before the first frame. */
+  cut(hole: GroundHole) {
+    const reach = Math.hypot(Math.max(Math.abs(hole.u0), Math.abs(hole.u1)), hole.half);
+    for (const lod of this.tiles) {
+      const b = lod.bounds;
+      if (hole.x + reach < b.min.x || hole.x - reach > b.max.x || -hole.y + reach < b.min.z || -hole.y - reach > b.max.z) continue;
+      for (const l of lod.levels) cutHole((l.object as THREE.Mesh).geometry, hole);
+    }
   }
 
   bounds() {

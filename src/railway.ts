@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { setGroundHoles } from './groundcover';
 import { landscapeMaterial } from './render/materials';
 import { freeze, GeoBuilder, hashN, lodByTile, measureStep, TiledBuilder } from './landscape/util';
 import type { Terrain } from './terrain';
@@ -17,7 +16,7 @@ import type { Terrain } from './terrain';
  *             ('railway:track:i,j', 'detail'). Nothing here is 0.8 m tall: none of it casts a shadow (C2).
  *   portal    the tunnel's stone headwall (coursed ashlar, a projecting ring of voussoirs, coping). The terrain
  *             over the first metres of the bore is raised by data/terrain_patches.json; the one-cell step inside
- *             the opening is cut out of the ground (setGroundHoles).
+ *             the opening is cut out of the ground (Terrain.cut).
  *   bore      the lined vault (walls on the jambs, a semicircular crown, a floor under the ballast) swept along the
  *             track from the face to its end at the map edge (`depth` m), on the headwall's axis through the wall
  *             and onto the track's curve within BORE_BLEND m; per 64 m tile ('railway:bore:i,j', 'far', no
@@ -318,7 +317,7 @@ export function buildRailway(data: RailwayData | null, terrain: Terrain) {
   // ---- the portal and the bore
   const portalLine = data.portal ? lines.get(data.portal.track) : undefined;
   if (data.portal && portalLine) {
-    const portal = buildPortal(data.portal, portalLine);
+    const portal = buildPortal(data.portal, portalLine, terrain);
     group.add(portal.mesh);
     const boreMeshes = portal.bore.meshes('railway:bore', mat, false);
     for (const m of boreMeshes) { m.userData.collider = false; stats.tris += m.geometry.getAttribute('position').count / 3; stats.meshes++; }
@@ -363,7 +362,7 @@ interface BoreFrame { x: number; y: number; nx: number; ny: number; z: number }
  * volume for the terrain (Terrain.underground). Portal frame: u m into the hill along `dir` from the face, v m to the
  * left of `dir`, z local.
  */
-function buildPortal(p: RailPortal, line: TrackLine) {
+function buildPortal(p: RailPortal, line: TrackLine, terrain: Terrain) {
   const g = new GeoBuilder();
   const dx = p.dir[0], dy = p.dir[1], nx = -dy, ny = dx;
   const Q = (u: number, v: number, z: number) => P(p.x + dx * u + nx * v, p.y + dy * u + ny * v, z);
@@ -491,7 +490,7 @@ function buildPortal(p: RailPortal, line: TrackLine) {
   mesh.name = 'railway:portal';
   mesh.userData.collider = false;
   // the opening's share of the terrain's step (data/terrain_patches.json schenley_portal_*) is cut out of the ground
-  setGroundHoles([{ x: p.x, y: p.y, dx, dy, u0: 0, u1: p.thick + 1, half: r + 0.05, zTop: crown + 0.3 }]);
+  terrain.cut({ x: p.x, y: p.y, dx, dy, u0: 0, u1: p.thick + 1, half: r + 0.05, zTop: crown + 0.3 });
 
   // collider proxy: the headwall round the opening (both faces, sides, top) and the vault's walls, crown and end
   const pg = new GeoBuilder();
