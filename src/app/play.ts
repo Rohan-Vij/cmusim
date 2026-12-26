@@ -94,7 +94,7 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
 
   // ---- buggies: the 'drive' mode registers itself with the controller (host)
   const buggies = vehiclesMod.createBuggySystem({
-    scene, camera, terrain, streets: d.data.streets, collider: () => player.collider, trunks: () => player.motor?.world.trunks,
+    scene, camera, terrain, streets: d.data.streets, collider: () => player.collider, trunks: () => player.motor?.world.trunks, boxes: () => player.motor?.world.boxes,
     host: player, player, players: net?.players ?? null,
   });
   const preload = buggies.preload();

@@ -25,7 +25,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-ROOT = Path(r"C:/Users/Rohan/Documents/code/2026/cmusim")
+ROOT = Path(__file__).resolve().parents[4]        # the checkout this script lives in
 TH = -15.6
 C_, S_ = math.cos(math.radians(TH)), math.sin(math.radians(TH))
 D = 0.30
@@ -384,6 +384,7 @@ OVH = 1.65
 FLOORS = [-8.50, -4.83, -1.17, 2.50, 6.17, 9.83]
 BASE_FLOORS = FLOORS[:4]
 TRANS = 6.05                                # top of the cast-stone band where block base meets brick
+TRANS_LAP = 0.02                            # ... the band laps the brick by this, so it hides the block / brick joint
 BASE_SILL, BASE_H, BASE_W, BASE_GAP = 0.95, 1.50, 0.75, 0.50
 UP_ROWS = [(7.00, 2.30), (10.70, 1.90)]     # (sill, height) of the two brick storeys
 UP_W = 1.70
@@ -398,13 +399,16 @@ def base_pairs(c):
     return (c - h, c + h)
 
 
-def bands(w, ua, ub, floors):
-    """Smooth cast-stone sill and head bands on the block base + the base/brick transition band."""
+def bands(w, ua, ub, floors, gap=None, ub_pad=0.05):
+    """Smooth cast-stone sill and head bands on the block base + the base/brick transition band.
+    gap (u0, u1, ztop): sill and head bands below ztop stop either side of u0..u1 (an opening such as the arch).
+    ub_pad: how far the transition band runs past ub (round the corner; negative where another part stands there)."""
     for F in floors:
         for z0, z1 in ((F + BASE_SILL - 0.18, F + BASE_SILL), (F + BASE_SILL + BASE_H, F + BASE_SILL + BASE_H + 0.15)):
             if z1 > w.zmin + 0.2 and z1 < TRANS - 0.3:
-                w.trim.box(ua, ub, 0, 0.035, max(z0, w.zbot), z1, "MAT_CastStone", "FTD")
-    w.trim.box(ua - 0.05, ub + 0.05, 0, 0.06, TRANS - 0.30, TRANS, "MAT_CastStone", "FTDLR")
+                for a, b in ((ua, gap[0]), (gap[1], ub)) if gap and z1 < gap[2] else ((ua, ub),):
+                    w.trim.box(a, b, 0, 0.035, max(z0, w.zbot), z1, "MAT_CastStone", "FTD")
+    w.trim.box(ua - 0.05, ub + ub_pad, 0, 0.06, TRANS - 0.30, TRANS + TRANS_LAP, "MAT_CastStone", "FTDLR")
 
 
 def downspouts(w, us, top):
@@ -425,7 +429,7 @@ def brackets(wall, key, ranges, soffit_z, ovh=OVH, spacing=0.9):
 
 
 def masonry_face(w, key, ua, ub, top, cols_base, cols_up, end_caps=(True, True), up_skip=(), extra_holes=(),
-                 base_skip=()):
+                 base_skip=(), band_gap=None, band_pad=0.05):
     """Block base (zbot..TRANS) + brick (TRANS..top) with base window pairs and brick windows."""
     holes = list(extra_holes)
     n = 0
@@ -437,7 +441,7 @@ def masonry_face(w, key, ua, ub, top, cols_base, cols_up, end_caps=(True, True),
         n += window_row(w, key, f"U{i}", us, UP_W, s, h, 2, 2, holes)
     skin(w.mb, ua, ub, w.zbot, TRANS, holes, m="MAT_SplitFaceBlock", end_caps=end_caps)
     skin(w.mb, ua, ub, TRANS, top, holes, m="MAT_BuffBrick", end_caps=end_caps)
-    bands(w, ua, ub, BASE_FLOORS)
+    bands(w, ua, ub, BASE_FLOORS, band_gap, band_pad)
     return n
 
 
@@ -480,7 +484,9 @@ def face_material(name, pick, matname):
 
 def massing_edits():
     inset_prism("M_NorthBar", NB, "NSWE")       # S: the west-notch skin (fix 4)
-    inset_prism("M_NorthPavilionW", PW, "NWE")
+    # S: the pavilion prism runs through to the bar's south face, so its uncut brick wall lay on the west-notch skin
+    # (block base, brick, windows) within the glb's position step and flickered through it
+    inset_prism("M_NorthPavilionW", PW, "NSWE")
     inset_prism("M_NorthPavilionE", PE, "NWE")
     inset_prism("M_SouthBar", SB, "SWE")
     # infill end walls are glass curtain walls (Google 3D, W and E obliques)
@@ -521,8 +527,8 @@ COUNT["S"] = masonry_face(w, "SOUTH", 0, w.L, TOP_S, us, us, end_caps=(False, Fa
 # louvred intake grilles low in the block base either side of the bridge (Street View)
 for gc in (39.6, 47.2):
     uc = w.u(gc)
-    w.trim.box(uc - 0.9, uc + 0.9, 0, 0.05, max(w.grade_at(uc), w.zbot) + 0.3, max(w.grade_at(uc), w.zbot) + 2.3,
-               "MAT_Louvre", "FTDLR")
+    zl = max(w.grade_at(uc), w.zbot)                # the grille stops under the lowest sill band and window sills
+    w.trim.box(uc - 0.9, uc + 0.9, 0, 0.05, zl + 0.3, min(zl + 2.3, FLOORS[0] + BASE_SILL - 0.18), "MAT_Louvre", "FTDLR")
 downspouts(w, [w.u(g) for g in (10.9, 40.5, 46.3, 71.15)], TOP_S - 0.3)
 finish(w, "SOUTH")
 brackets(w, "SOUTH", [(0 - OVH, w.u(BR_U[0]) - 0.2), (w.u(BR_U[1]) + 0.2, w.L + OVH)], TOP_S - 0.01)
@@ -606,12 +612,15 @@ for nm, R, key in (("NorthEndW", NEND, "WEST"), ("SouthEndW", SB, "WEST"), ("Nor
     # end caps only where no other skin meets the corner (review fix 9: coplanar caps at convex corners)
     caps = {"NorthEndW": (False, False), "NorthEndE": (True, False),
             "SouthEndW": (True, False), "SouthEndE": (False, True)}[nm]
-    bskip = ()
+    bskip, bgap = (), None
     if nm == "NorthEndW":
         ac = w.u(ARCH_NW["vc"])
         crown = w.grade_at(ac, 0.5) + ARCH_NW["height"]
         bskip = {(i, round(ac, 2)) for i, F in enumerate(BASE_FLOORS) if F + BASE_SILL < crown + 0.3}
-    COUNT[nm] = masonry_face(w, key, 0, w.L, top, us, us, up_skip=skip, end_caps=caps, base_skip=bskip)
+        # the bands stop inside the arch's voussoir ring / jamb piers (fixes.py), not across its glass
+        bgap = (ac - ARCH_NW["half"] - 0.25, ac + ARCH_NW["half"] + 0.25, crown)
+    COUNT[nm] = masonry_face(w, key, 0, w.L, top, us, us, up_skip=skip, end_caps=caps, base_skip=bskip,
+                             band_gap=bgap)
     downspouts(w, [0.5, w.L - 0.5], top - 0.3)
     finish(w, key)
     brackets(w, key, [(-OVH, w.L + OVH)], top - 0.01)
@@ -619,7 +628,8 @@ for nm, R, key in (("NorthEndW", NEND, "WEST"), ("SouthEndW", SB, "WEST"), ("Nor
 # north bar south face in the west notch (u 4.2..11.0): one window column; the rest is behind the infills
 w = Wall("NorthBarS_Notch", NB, "S")
 ua, ub = w.urange(4.2, 11.0)
-COUNT["Notch"] = masonry_face(w, "WEST", ua, ub, TOP_N, [w.u(7.6)], [w.u(7.6)], end_caps=(False, True))
+# the transition band ends against the corner mullion of the west infill (0.14 m proud of u 11.0)
+COUNT["Notch"] = masonry_face(w, "WEST", ua, ub, TOP_N, [w.u(7.6)], [w.u(7.6)], end_caps=(False, True), band_pad=-0.14)
 finish(w, "WEST")
 brackets(w, "WEST", [(ua - OVH + 0.4, ub)], TOP_N - 0.01)
 
@@ -630,7 +640,7 @@ def curtain(nm, R, side, key, top, ncol, rowh, base_dark=None, base_solid=None):
     mb = MB()
     z0 = w.zmin
     if base_solid is not None:          # solid block base storey under the glass (Google 3D west oblique)
-        mb.box(0, w.L, 0, 0.08, w.zbot, base_solid, "MAT_SplitFaceBlock", "FTLR")
+        mb.box(0, w.L, 0, 0.08, w.zbot, base_solid, "MAT_SplitFaceBlock", "FLR")      # top: the cast stone
         mb.box(-0.05, w.L + 0.05, 0, 0.12, base_solid - 0.30, base_solid, "MAT_CastStone", "FTDLR")
         z0 = base_solid
     mb.box(0, w.L, 0, 0.14, top - 0.45, top, "MAT_WhiteSteel", "FTD")                 # head / roof edge

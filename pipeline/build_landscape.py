@@ -1070,6 +1070,14 @@ def main(only=None, out_dir=None, raw_dir=None):
         for it in left:
             print(f"  left: {it['id']} at ({it['x']}, {it['y']}) on {it['on']}" +
                   (f" ({it.get('added') or it.get('edited')})" if it.get("added") or it.get("edited") else ""))
+        for t in tc["road_moved"]:
+            print(f"  out of the road: {t['id']} {t['top']} -> ({t['x']}, {t['y']}) {t['trunk']}, "
+                  f"{math.hypot(t['x'] - t['top'][0], t['y'] - t['top'][1]):.1f} m, r {t['r']}")
+        for t in tc["road_removed"]:
+            print(f"  removed, in the road with no spot in reach: {t['id']} at ({t['x']}, {t['y']})")
+        for t in tc["in_road"]:
+            print(f"  ERROR: tree {t['id']} stands in the road at ({t['x']}, {t['y']})")
+        failed |= bool(tc["in_road"])
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "landscape.json").write_text(json.dumps(merged, separators=(",", ":")))
     (out_dir / "trees.json").write_text(json.dumps({"source": "lidar CHM + landscape specs", "trees": trees}, separators=(",", ":")))
