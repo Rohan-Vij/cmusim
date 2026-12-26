@@ -151,6 +151,7 @@ export class PeopleSim {
   /** height of the model floor underfoot over the ground */
   private lift: Float32Array;
   private gateT: Float32Array;
+  private line: Int32Array; // the bus stop somebody on the way to the door waited at
   readonly lead: Int32Array; readonly slot: Uint8Array; private gsize: Uint8Array; readonly friend: Int32Array;
   private ccx: Int16Array; private ccy: Int16Array;
 
@@ -212,7 +213,7 @@ export class PeopleSim {
     this.outY = f(); this.gy = f(); this.vy = f(); this.gT = f(); this.turn = f(); this.last = f();
     this.role = b(); this.flags = i(); this.route = i(R); this.rPos = i(); this.rLen = i();
     this.s = f(); this.rem = f(); this.latT = f(); this.pref = f(); this.hold = f(); this.base = f();
-    this.goal = i(); this.goalNode = i(); this.spot = i(); this.seat = i(); this.gSeat = i(); this.loops = i(); this.dest = i();
+    this.goal = i(); this.goalNode = i(); this.spot = i(); this.seat = i(); this.gSeat = i(); this.line = i(); this.loops = i(); this.dest = i();
     this.wx = f(8); this.detA = f(); this.detT = f(); this.wn = b(); this.wi = b(); this.after = b();
     this.sx = f(); this.sy = f(); this.fx = f(); this.fy = f(); this.faceH = f(); this.seatA = b(); this.seatZ = f();
     this.ax = f(); this.ay = f(); this.phase = f();
@@ -1148,6 +1149,7 @@ export class PeopleSim {
     }
     if (this.spd[i] > 0.25) { if (this.since[i] > 0.25 || this.spd[i] > 0.9) this.walkAct(i); } else if (this.spd[i] < 0.05 && this.since[i] > 0.35) this.standAct(i);
     this.stuck[i] += dt * (this.spd[i] < 0.2 ? 1 : 0.04);
+    if (this.flags[i] & BOARD && k === 0) this.giveUp(i, dt);
     if (this.stuck[i] > 3 && this.ghost[i] <= 0) this.ghost[i] = 2.5;
     if (this.ghost[i] > 0) this.ghost[i] -= dt;
     if (this.stuck[i] > 9 && this.after[i] === AFTER.seat && this.spot[i] >= 0) { this.stuck[i] = 0; this.leaveSpot(i, true); }
@@ -1264,15 +1266,35 @@ export class PeopleSim {
     b.free![0] = there + 1.5;
     const seated = this.sitting(i);
     if (seated) { this.ax[i] = this.px[i]; this.ay[i] = this.py[i]; this.phase[i] = 0; }
+    this.line[i] = this.spot[i];
     this.leaveSpot(i, false); // (it writes a way home: ours comes after)
     const w = i * 8;
+    const by = this.pastPlayer(b);
     this.doorway(b, 0, 0.9);
-    this.wx[w] = this.qx; this.wx[w + 1] = this.qy;
+    this.wx[w] = this.qx + b.hx * by; this.wx[w + 1] = this.qy + b.hy * by;
     this.doorway(b, 0, -0.7);
-    this.wx[w + 2] = this.qx; this.wx[w + 3] = this.qy;
+    this.wx[w + 2] = this.qx + b.hx * by * 0.3; this.wx[w + 3] = this.qy + b.hy * by * 0.3;
     this.wn[i] = 2; this.wi[i] = 0; this.after[i] = AFTER.gone; this.stuck[i] = 0;
     if (seated) { this.mode[i] = MODE.rise; this.standAct(i); } else { this.mode[i] = MODE.local; this.seatZ[i] = 0; }
     this.flags[i] |= BOARD; this.count.boarded++;
+  }
+
+  /** on the way to the door, and it shuts or somebody stays in the way: back to the walk */
+  private giveUp(i: number, dt: number) {
+    if ((this.gateT[i] -= dt) > 0) return;
+    this.gateT[i] = 0.3;
+    if (this.stuck[i] < 6 && this.openBus(this.px[i], this.py[i], 14)) return;
+    this.flags[i] &= ~BOARD; this.count.boarded--;
+    this.homeward(i, this.line[i]);
+  }
+  /** a player stands before the front door: metres along the bus to go past on the side with more room (0: nobody there) */
+  private pastPlayer(b: BodyBox): number {
+    this.doorway(b, 0, 0.6);
+    for (const q of this.bodies) {
+      const dx = q.x - this.qx, dy = q.y - this.qy, along = dx * b.hx + dy * b.hy;
+      if (hypot(dx, dy) < 0.9) return along > 0 ? along - 0.75 : along + 0.75;
+    }
+    return 0;
   }
 
   /** the nearest bus that stands with its doors open within r of (x, y) */

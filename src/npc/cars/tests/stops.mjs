@@ -117,7 +117,7 @@ export function watch(id, minutes = 20, player = 'none', { seed = 3, day = 20815
     'doors open after, s': f(med(V.map((v) => v.opened - v.stopped)), 1), 'moves after shut, s': f(med(V.map((v) => (v.go ?? NaN) - v.shut).filter(Number.isFinite)), 1), 'doors open, s': `${f(med(V.map((v) => v.shut - v.opened)), 0)} (${f(Math.min(...V.map((v) => v.shut - v.opened)), 0)}..${f(max(V.map((v) => v.shut - v.opened)), 0)})`,
     'open with nobody at them, s': f(med(free), 0), on: V.reduce((a, v) => a + v.on, 0), off: V.reduce((a, v) => a + v.off, 0), 'waited there / left behind': `${V.reduce((a, v) => a + v.wait, 0)} / ${V.reduce((a, v) => a + v.left, 0)}`,
     'got on away from a door, median / most m': `${f(med(saw.bySide))} / ${f(max(saw.bySide))}`, 'got off away from a door': `${f(med(saw.offSide))} / ${f(max(saw.offSide))}`, 'walked through the bus': saw.through, 'vanished outside': saw.pops, 'most in the doorways at once': max(V.map((v) => v.doorway)), 'inside each other, s': f(saw.meet, 1),
-    'cars held behind, most': max(V.map((v) => v.held)), 'came while another stood': pairs, reopened: V.reduce((a, v) => a + v.reopen, 0), ...(player === 'none' ? {} : { 'player touched, s': f(saw.touch, 1), 'moved with the player there, s': f(saw.driven ?? 0, 1), honks: saw.honks }),
+    'cars held behind, most': max(V.map((v) => v.held)), 'came while another stood': pairs, reopened: V.reduce((a, v) => a + v.reopen, 0), ...(player === 'none' ? {} : { 'player touched, s': f(saw.touch, 1), 'moved with the player there, s': f(saw.driven ?? 0, 1), 'honks on the whole map': saw.honks }),
   } };
 }
 
