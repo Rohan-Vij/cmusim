@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { envUniforms } from '../env';
 import { GLSL_GROUND_DECL } from '../groundcover';
+import { GLSL_GROUND_NOISE, groundNoiseUniforms } from '../render/groundNoise';
 import { finalizeMaterial } from '../render/materials';
 import type { Terrain } from '../terrain';
 import { skipNearVegetation } from './impostors';
@@ -19,6 +20,10 @@ import { GLSL_NOISE } from './util';
  * do the blades drawn per tuft (GRASS_BLADES: a draw range over the same tuft, no rebuild); the
  * ring hides when the camera is more than 25 m above the ground, and below ultra while flying (the player's fly
  * mode, src/landscape/impostors.ts skipNearVegetation). low has no ring at all. update() is allocation-free.
+ *
+ * Colour: a blade must follow the lawn under it, patch by patch, so at the full tier it reads the ground's own baked
+ * noise (render/groundNoise.ts, CM_GROUND_NOISE), as the terrain does; another noise would put light tufts on dark
+ * patches and the blades would melt into the lawn.
  */
 const FINE = 0.25;
 const COARSE = 0.5;
@@ -34,6 +39,11 @@ const grassRadius = (q: string) => GRASS_QUALITY[q] ?? GRASS_QUALITY.high;
 /** blades drawn per tuft (of TUFT_BLADES) per quality preset, read as GRASS_BLADES[q] ?? GRASS_BLADES.high */
 export const GRASS_BLADES: Record<string, number> = { low: 4, medium: 4, high: 6, ultra: 6 };
 const TUFT_BLADES = 6;
+/**
+ * What the half-size AO of medium and high (render/postPasses.ts HalfAO) misses on something a pixel or two wide, as a
+ * factor on the blade's colour at its foot (30 % of it left at the tip). ultra's full AO sees the blades itself.
+ */
+const GRASS_OCCLUSION: Record<string, number> = { medium: 0.8, high: 0.78 };
 /** indices per blade (three triangles over its five vertices) */
 const BLADE_VERTS = 9;
 
@@ -92,11 +102,14 @@ export class GrassRing {
       uGrassCentre: { value: this.centre },
       uGrassSnap: { value: this.snap },
       uGrassR: { value: 1 },
+      uGrassFoot: { value: 1 },
       uLsSeason: seasonUniforms.uLsSeason,
       uLsTime: envUniforms.uTime,
       uLsWind: envUniforms.uWind,
+      ...groundNoiseUniforms,
     };
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
+    mat.defines = { CM_GROUND_NOISE: '' }; // CM_GROUND reads gA / gB / gC, set below
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.uniforms);
       s.vertexShader = s.vertexShader
@@ -104,8 +117,11 @@ export class GrassRing {
           ${GLSL_NOISE}
           ${GLSL_GROUND_DECL}
           uniform sampler2D uHeights; uniform vec4 uHGrid;
-          uniform vec2 uGrassCentre, uGrassSnap; uniform float uGrassR;
+          uniform vec2 uGrassCentre, uGrassSnap; uniform float uGrassR, uGrassFoot;
           uniform vec4 uLsSeason; uniform float uLsTime; uniform vec2 uLsWind;
+          #if CM_DETAIL >= 2
+            ${GLSL_GROUND_NOISE}
+          #endif
           attribute vec4 aGrassPatch;
           float gTerrain(vec2 lp) {
             vec2 f = (lp - uHGrid.xy) / uHGrid.z;
@@ -138,8 +154,14 @@ export class GrassRing {
             vec3 base = gSlot(s, 0).rgb;
             float dry = uLsSeason.x * gSlot(s, 3).y * (0.7 + 0.6 * lsNoise(lp * 0.05));
             vec3 straw = vec3(dot(base, vec3(0.45, 0.45, 0.1))) * vec3(1.32, 1.12, 0.66);
-            gwTint = mix(base, straw, clamp(dry, 0.0, 1.0)) * (0.85 + 0.3 * lsNoise(lp * 0.13));
-            vColor.rgb = gwTint * mix(0.55, 1.18, vColor.r);
+            #if CM_DETAIL >= 2
+              gFw = 0.0;
+              float lawn = gNoiseA(lp).r;                                    // the lawn's own tone here (groundcover.ts G_LAWN)
+            #else
+              float lawn = lsNoise(lp * 0.13);
+            #endif
+            gwTint = mix(base, straw, clamp(dry, 0.0, 1.0)) * (0.85 + 0.3 * lawn);
+            vColor.rgb = gwTint * mix(0.55, 1.18, vColor.r) * mix(uGrassFoot, 1.0, 0.7 * vColor.r);
           }`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           {
@@ -158,7 +180,22 @@ export class GrassRing {
     const prevCompile = mat.onBeforeCompile;
     mat.onBeforeCompile = (s, r) => {
       prevCompile.call(mat, s, r);
-      s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', `#include <common>
+          #if CM_DETAIL >= 2
+            ${GLSL_GROUND_NOISE}
+            float gH = 0.0;
+          #endif`)
+        .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+          normal = normalize(vNormal);
+          #if CM_DETAIL >= 2
+          {
+            // the footprint on the lawn, not the blade's own derivatives: a blade stands on edge over the ground plan
+            vec2 lp = vec2(vCmW.x, -vCmW.z);
+            gFw = distance(vCmW, cameraPosition) * 0.0015;
+            gA = gNoiseA(lp); gB = gNoiseB(lp); gC = gNoiseC(lp);
+          }
+          #endif`);
     };
     mat.customProgramCacheKey = () => 'cmusim-grass-ring-patches';
     // 'ground' kind: wet / snow response like the lawn under it, and no instance-less foliage sway
@@ -192,6 +229,7 @@ export class GrassRing {
     this.quality = quality;
     const blades = Math.min(TUFT_BLADES, Math.max(1, Math.round(GRASS_BLADES[quality] ?? GRASS_BLADES.high)));
     for (const p of this.patches) p.mesh.geometry.setDrawRange(0, blades * BLADE_VERTS);
+    this.uniforms.uGrassFoot.value = GRASS_OCCLUSION[quality] ?? 1;
     this.setRadius(grassRadius(quality));
   }
 
