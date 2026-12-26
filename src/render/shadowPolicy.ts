@@ -40,8 +40,8 @@ import type { SunLight } from 'three/examples/jsm/lights/SunLight.js';
  * instanceMatrix.version is noticed within WATCH frames and redraws the tile; a static caster whose matrixWorld moves
  * becomes dynamic. Changes nothing of that shows (geometry edited in place) need 'cmusim:scene-changed'.
  *
- * Scans: on construction, on window 'cmusim:scene-changed', and whenever scene.children.length
- * changes (check() is a length compare, cheap enough for every frame).
+ * Scans: on construction and on window 'cmusim:scene-changed' the whole scene; when only scene.children.length
+ * changed (a compare every frame), just the top-level objects that came or went.
  */
 export const SHADOW_PROXY_LAYER = 3;
 
@@ -119,7 +119,11 @@ export class ShadowPolicy {
   /** ShadowCascades is drawing a list it has already chosen: the patched tests only cull */
   building = false;
   private dirty = true;
-  private lastChildren = -1;
+  /** the top-level objects of the last scan, and those that came or went since; null: everything was scanned */
+  private tops = new Set<THREE.Object3D>();
+  changed: THREE.Object3D[] | null = null;
+  /** called with every mesh a scan passes (the pipeline adopts stray materials) */
+  visit: ((mesh: THREE.Mesh) => void) | null = null;
   private readonly done = new WeakSet<THREE.Object3D>();
   private readonly known = new WeakMap<THREE.Object3D, Caster>();
   private readonly promoted = new WeakSet<THREE.Object3D>();
@@ -151,40 +155,56 @@ export class ShadowPolicy {
 
   /** Per frame: rescan if the scene changed. Returns true when it did. */
   check(): boolean {
-    if (!this.dirty && this.scene.children.length === this.lastChildren) return false;
-    this.scan();
+    const ch = this.scene.children;
+    if (!this.dirty && ch.length === this.tops.size) return false;
+    if (this.dirty) { this.scan(); return true; }
+    const now = new Set(ch), came = ch.filter((o) => !this.tops.has(o)), went = [...this.tops].filter((o) => !now.has(o));
+    this.tops = now;
+    this.changed = [...came, ...went];
+    const before = this.statics.length;
+    if (went.length) {
+      const here = (c: Caster) => { let o: THREE.Object3D | null = c.o; while (o && o !== this.scene) o = o.parent; return !!o; };
+      this.statics = this.statics.filter(here);
+      this.dynamics = this.dynamics.filter(here);
+    }
+    const left = this.statics.length;
+    for (const o of came) this.walk(o, false);
+    // (what only moves is not in the cached tiles: they stay)
+    if (left !== before || this.statics.length !== left) this.version++;
     return true;
   }
 
   scan() {
     this.dirty = false;
-    this.lastChildren = this.scene.children.length;
+    this.tops = new Set(this.scene.children);
+    this.changed = null;
     this.version++;
-    const statics: Caster[] = [], dynamics: Caster[] = [];
-    const walk = (o: THREE.Object3D, dyn: boolean) => {
-      const ud = o.userData;
-      const d = dyn || ud.dynamic === true;
-      const m = o as THREE.Mesh;
-      const opts = ud.shadowCascade === 'near' || typeof ud.shadowMaxDist === 'number';
-      const minor = opts && !d && !o.name.startsWith('trees:');
-      // meshes that may cast later (tree and crowd levels flip castShadow) are kept too: state() tells
-      if (m.isMesh && (o.castShadow || opts || ud.cast0)) {
-        let c = this.known.get(o);
-        if (!c || c.near !== (ud.shadowCascade === 'near') || c.minor !== minor) this.known.set(o, (c = new Caster(m, minor, c ? c.own : !d && Object.prototype.hasOwnProperty.call(o, 'intersectsFrustum'))));
-        (d || ud.shadowDynamic === true || this.promoted.has(o) ? dynamics : statics).push(c);
-        const mat = m.material as THREE.Material;
-        if ((m as THREE.SkinnedMesh).isSkinnedMesh && !m.customDepthMaterial && !Array.isArray(mat) && !(mat.alphaTest > 0)) {
-          m.customDepthMaterial = skinnedDepth ??= new THREE.MeshDepthMaterial({ name: 'cm-skinned-depth' });
-        }
-        if (m.customDepthMaterial) m.customDepthMaterial.colorWrite = false;
+    this.statics = [];
+    this.dynamics = [];
+    this.walk(this.scene, false);
+  }
+
+  private walk(o: THREE.Object3D, dyn: boolean) {
+    const ud = o.userData;
+    const d = dyn || ud.dynamic === true;
+    const m = o as THREE.Mesh;
+    if (m.isMesh) this.visit?.(m);
+    const opts = ud.shadowCascade === 'near' || typeof ud.shadowMaxDist === 'number';
+    const minor = opts && !d && !o.name.startsWith('trees:');
+    // meshes that may cast later (tree and crowd levels flip castShadow) are kept too: state() tells
+    if (m.isMesh && (o.castShadow || opts || ud.cast0)) {
+      let c = this.known.get(o);
+      if (!c || c.near !== (ud.shadowCascade === 'near') || c.minor !== minor) this.known.set(o, (c = new Caster(m, minor, c ? c.own : !d && Object.prototype.hasOwnProperty.call(o, 'intersectsFrustum'))));
+      (d || ud.shadowDynamic === true || this.promoted.has(o) ? this.dynamics : this.statics).push(c);
+      const mat = m.material as THREE.Material;
+      if ((m as THREE.SkinnedMesh).isSkinnedMesh && !m.customDepthMaterial && !Array.isArray(mat) && !(mat.alphaTest > 0)) {
+        m.customDepthMaterial = skinnedDepth ??= new THREE.MeshDepthMaterial({ name: 'cm-skinned-depth' });
       }
-      if (opts && !this.done.has(o)) this.patch(o as Cullable, minor);
-      const ch = o.children;
-      for (let i = 0; i < ch.length; i++) walk(ch[i], d);
-    };
-    walk(this.scene, false);
-    this.statics = statics;
-    this.dynamics = dynamics;
+      if (m.customDepthMaterial) m.customDepthMaterial.colorWrite = false;
+    }
+    if (opts && !this.done.has(o)) this.patch(o as Cullable, minor);
+    const ch = o.children;
+    for (let i = 0; i < ch.length; i++) this.walk(ch[i], d);
   }
 
   get hasDynamic() { return this.dynamics.length > 0; }

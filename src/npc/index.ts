@@ -29,6 +29,8 @@ const modules = import.meta.glob(['./cars/index.ts', './people/index.ts']) as Pa
 const PARTS = [['cars', './cars/index.ts', 'makeCars'], ['people', './people/index.ts', 'makePeople']] as const;
 /** the vehicles' box ids start here (the train's cars are 0, 1, ...) */
 const BOX_ID = 1000;
+/** updates a part runs for before it is shown */
+const SETTLE = 40;
 
 const ray = new Ray(new Vector3(), new Vector3(0, -1, 0));
 const isFloor = (id: string) => id.startsWith('model:') || id === 'landscape';
@@ -118,13 +120,18 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
 
   const lamps = makeLamps(data.landscape.objects, nav, signals, flat, scene);
   scene.add(lamps.group);
-  let ms = 0, worst = 0, gone = false;
+  let ms = 0, worst = 0, gone = false, ticks = 0;
+  const pending: { at: number; go: () => void }[] = [];
+  /** resolves n updates from now */
+  const updates = (n: number) => new Promise<void>((go) => { pending.push({ at: ticks + n, go }); });
   /** the time the vehicles have moved for (s): stamps their boxes, so that a rider leaves with exactly their speed */
   let clock = 0;
 
   function update(dt: number) {
     if (gone) return;
     const t0 = performance.now();
+    ticks++;
+    while (pending.length && pending[0].at <= ticks) pending.shift()!.go();
     dtNow = dt;
     if ((clockT -= dt) <= 0) {
       clockT = 2;
@@ -174,8 +181,9 @@ export async function installNpcs(api: unknown, { params, data }: { params: URLS
         if (gone) { part.dispose(); return; }
         await pipeline.compileLate(part.group);
         part.group.userData.dynamic = true;
-        scene.add(part.group);
         parts[name] = part;
+        await updates(SETTLE); // everybody finds a place and a look first: not in the frame that also draws them first
+        if (!gone) scene.add(part.group);
       } catch (e) { console.warn(`${name} failed to load`, e); }
     }
   })();

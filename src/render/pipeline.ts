@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { prepareGroundNoise } from './groundNoise';
 import { SunLight } from 'three/examples/jsm/lights/SunLight.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { FXAAPass } from 'three/examples/jsm/postprocessing/FXAAPass.js';
@@ -291,6 +292,7 @@ export class RenderPipeline {
     this.cull = new SceneCull(r, this.scene, this.sun);
     if (params.get('cull') === '0') this.cull.enabled = false;
     this.lamps = new LampRegistry(this.scene, (m) => this.adoptStray(m));
+    this.policy.visit = (m) => this.adoptStray(m);
     this.applyQuality();
     addEventListener('cmusim:quality-request', this.onQualityRequest);
     addEventListener('cmusim:scene-changed', this.onSceneChanged);
@@ -746,10 +748,10 @@ export class RenderPipeline {
     }
     this.heroChanges.clear();
     this.otherChange = false;
+    // (a whole-scene walk each: not both in one frame. The policy's hands the stray materials over in time)
     if (this.policy.check()) {
-      this.lamps.dirty = true;
-    }
-    if (this.lamps.dirty || (env.night > 0.01 && !this.lamps.nightScanned)) this.scanLamps();
+      if (!this.policy.changed || this.lamps.within(this.policy.changed)) this.lamps.dirty = true;
+    } else if (this.lamps.dirty || (env.night > 0.01 && !this.lamps.nightScanned)) this.scanLamps();
 
     // --- key light: sun by day, moon by night (one cascaded shadow light)
     const moonLight = env.moonIntensity * 0.9;
@@ -967,6 +969,7 @@ export class RenderPipeline {
       performance.measure('cm:warmup', { start: t0 });
       return;
     }
+    if (this.settings.shading >= 2) void prepareGroundNoise(); // while the driver compiles
     const needs = this.viewNeeds(), ground = [...needs.keys()].filter((m) => this.gate.standInOf(m));
     const first: THREE.Object3D[] = [], rest: THREE.Object3D[] = [];
     for (const list of needs.values()) for (const o of list) if (this.wants(o)) first.push(o);
@@ -1119,11 +1122,26 @@ export class RenderPipeline {
   compileLate(object: THREE.Object3D): Promise<unknown> {
     const r = this.renderer, prev = r.getRenderTarget();
     r.setRenderTarget(this.postEnabled ? this.chain.sceneRT : null);
-    object.traverse((o) => { this.wants(o); });
+    const depth: THREE.Object3D[] = [];
+    object.traverse((o) => {
+      this.wants(o);
+      // a caster's own depth material: otherwise its first shadow waits for the compiler. As WebGLShadowMap sets it up
+      const m = o as THREE.Mesh, d = m.customDepthMaterial as THREE.MeshDepthMaterial | undefined, mat = m.material as THREE.MeshStandardMaterial;
+      if (!m.isMesh || !m.castShadow || !d || Array.isArray(mat)) return;
+      d.side = mat.shadowSide ?? (mat.side === THREE.FrontSide ? THREE.BackSide : mat.side === THREE.BackSide ? THREE.FrontSide : THREE.DoubleSide);
+      d.alphaMap = mat.alphaMap;
+      d.alphaTest = mat.alphaToCoverage ? 0.5 : mat.alphaTest;
+      d.map = mat.map;
+      depth.push(Object.create(m, { material: { value: d } }) as THREE.Object3D);
+    });
     try {
       // compile() walks the target scene for its lights only, and none of them is in a static root
-      const lights = Object.create(this.scene, { traverseVisible: { value: (f: (o: THREE.Object3D) => void) => this.cull.traverseMoving(f) } }) as THREE.Scene;
-      return r.compileAsync(object, this.camera, lights);
+      const only = { traverseVisible: { value: (f: (o: THREE.Object3D) => void) => this.cull.traverseMoving(f) } };
+      const scene = r.compileAsync(object, this.camera, Object.create(this.scene, only) as THREE.Scene);
+      if (!depth.length) return scene;
+      // (the shadow pass draws without a scene: no fog, no environment)
+      const list = { traverse: (f: (o: THREE.Object3D) => void) => depth.forEach(f), traverseVisible: () => { /* no lights in it */ } } as unknown as THREE.Object3D;
+      return Promise.all([scene, r.compileAsync(list, this.camera, Object.create(new THREE.Scene(), only) as THREE.Scene)]);
     } finally {
       this.gate.ignoreNew(); // the caller waits before it shows the object
       r.setRenderTarget(prev);

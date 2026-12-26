@@ -336,7 +336,8 @@ export class PeopleRenderer {
     // nobody within LIMB m: a walker moves less than half a pixel a frame there, so everything (places, levels, uploads,
     // the pose pass) is done every 2nd frame, from twice as far (or with nobody in sight) every 3rd
     this.owed += dt;
-    if (++this.rest < (this.nearest < LIMB ? 1 : this.nearest < 2 * LIMB ? 2 : 3)) { this.cpu += (performance.now() - t0 - this.cpu) * 0.05; return; }
+    const shownYet = this.group.parent !== null; // (before that a few newcomers in every update, so no frame takes them all)
+    if (++this.rest < (!shownYet || this.nearest < LIMB ? 1 : this.nearest < 2 * LIMB ? 2 : 3)) { this.cpu += (performance.now() - t0 - this.cpu) * 0.05; return; }
     this.rest = 0;
     dt = this.owed; this.owed = 0;
     this.t += Math.min(dt, 0.25);
@@ -373,7 +374,7 @@ export class PeopleRenderer {
     this.movers.count = 0;
     for (let i = 0; i < count; i++) {
       let r = this.slotOf[i];
-      if (r < 0 && this.arrivals++ < 32) r = this.arrive(i); // (the rest next frame)
+      if (r < 0 && this.arrivals++ < (shownYet ? 32 : 10)) r = this.arrive(i); // (the rest next frame)
       if (r < 0) continue;
       const w = this.rows[r];
       const x = s.x[i], y = s.y[i], z = s.z[i];

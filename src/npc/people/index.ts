@@ -113,7 +113,7 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
   group.name ||= 'npc-people';
   group.userData.dynamic = true;
 
-  let clockT = 0, ms = 0;
+  let clockT = 0, ms = 0, peopled = false;
   return {
     group,
     update(dt) {
@@ -122,7 +122,8 @@ export const makePeople: MakePart = async (ctx: NpcContext): Promise<NpcPart> =>
       const t = performance.now();
       sim.update(dt, cam.position.x, -cam.position.z, cam.position.y);
       ms += (performance.now() - t - ms) * 0.05;
-      renderer?.update(dt);
+      if (peopled) renderer?.update(dt);
+      peopled = true; // (the first step fills the neighbourhood: enough for one frame)
     },
     near: (x, y, r, out) => sim.near(x, y, r, out),
     contacts: (add) => renderer?.contacts?.(add),
