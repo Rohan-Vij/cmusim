@@ -28,6 +28,39 @@ function bot(url: string, name: string, at?: THREE.Vector3) {
   return b;
 }
 
+describe('costumes', () => {
+  const LONG = 's4h1d2t3c4b1x1i4r1u1v3w2y1x2e8i5j6l1w7';
+  test('a detailed look (docs/WARDROBE.md) reaches the others whole', async () => {
+    const s = await server({ dataDir: null });
+    const url = `ws://127.0.0.1:${s.port}`;
+    const a = bot(url, 'Alice');
+    a.client.setCostume(LONG); // before the connection: the hello carries the classic part
+    const b = bot(url, 'Bob', new THREE.Vector3(5, 0, 0));
+    await waitFor(() => b.client.players.list().find((p) => p.name === 'Alice' && p.costume === LONG), 5000, 'B sees the whole costume');
+    const c = bot(url, 'Carol', new THREE.Vector3(5, 0, 0));
+    await waitFor(() => c.client.players.list().find((p) => p.costume === LONG), 5000, 'and so does a later one, from the roster');
+  });
+
+  test('a server without the longer limit gets the classic part only', async () => {
+    const { WebSocketServer } = await import('ws');
+    const wss = new WebSocketServer({ port: 0 });
+    const got: string[] = [];
+    wss.on('connection', (ws) => ws.on('message', (d) => {
+      const m = JSON.parse(String(d)) as { t: string; costume?: string };
+      if (m.costume) got.push(`${m.t} ${m.costume}`);
+      if (m.t === 'hello') ws.send(JSON.stringify({ t: 'welcome', id: 1, uid: 'u', tok: '', name: 'A', ts: 0, hz: 15, send: 15, players: [], limits: { maxPlayers: 1 } }));
+    }));
+    const a = bot(`ws://127.0.0.1:${(wss.address() as { port: number }).port}`, 'A');
+    a.client.setCostume(LONG);
+    await waitFor(() => got.length >= 2, 5000, 'hello and costume');
+    a.client.setCostume('s1h1');
+    await waitFor(() => got.length >= 3, 5000, 'a classic costume');
+    assert.deepEqual(got, ['hello s4h1d2t3c4b1', 'costume s4h1d2t3c4b1', 'costume s1h1']);
+    a.close();
+    wss.close();
+  });
+});
+
 describe('world sync', () => {
   test('join, names, interpolated movement, interest management, rename, leave', async () => {
     const s = await server({ dataDir: null });
