@@ -8,14 +8,15 @@ import type { Quality } from './quality';
  *   1. ?quality= in the URL (low | medium | high | ultra; cinema runs ultra's content)
  *   2. the choice saved by the picker (localStorage LS_CHOICE: 'auto' or a preset)
  *   3. Auto: the preset measured on this device with this build (localStorage LS_MEASURED), else the detected one
- *      (phones / tablets and integrated GPUs low, other GPUs high; src/render/gpuTier.ts), capped by the level Auto
+ *      (phones / tablets and older integrated GPUs low, newer integrated ones medium, others high; src/render/gpuTier.ts), capped by the level Auto
  *      stepped down to earlier this session (sessionStorage SS_STEPPED), so a reload doesn't start high again and stutter
  *
  * Measured Auto (AUTO, nextPreset): once the scene's shaders are all ready and the player is still or paused,
- * the running preset's frame is timed around the current position (CPU, and CPU + GPU to completion). AUTO.cost predicts the
- * other presets from it. Auto moves up one preset at a time, only when the prediction clears AUTO.upFps, and measures
- * again there; it moves down when the running preset itself measures under AUTO.keepFps. The gap between the two, one
- * step per measurement, and a ceiling under any preset that failed on this device keep it from oscillating.
+ * the running preset's frame is timed around the current position (CPU, and CPU + GPU to completion), next to the game's
+ * own time per frame (people, traffic, physics). AUTO.cost predicts the other presets from it. Auto moves up one preset at
+ * a time, only when the prediction clears AUTO.upFps, and measures again there; it moves down when the running preset
+ * itself measures under AUTO.keepFps: the best preset that holds about 30 fps. The gap between the two, one step per
+ * measurement, and a ceiling under any preset that failed on this device (AUTO.retryDays) keep it from oscillating.
  *
  * Auto's step-down (StepDown): only while the choice is Auto. A smoothed frame time slower than STEP_DOWN.fps for
  * STEP_DOWN.holdS seconds in a row steps down one preset (ultra → high → medium → low, never below low), at most one
@@ -39,19 +40,27 @@ export const LS_MEASURED = 'cmusim:quality:measured';
 
 /** Every number of the measured Auto. Tune here. */
 export const AUTO = {
-  /** cost of a frame relative to low, at the same window size: CPU ms and GPU ms (scripts/gpu-bench.mjs per preset) */
+  /** cost of a frame relative to low, at the same window size: CPU ms and GPU ms, as the probe sees them (Ryzen 4750U at
+   *  1080p, people and traffic on, Forbes and above campus, 2026-12-26; medium's is the former
+   *  medium's 1.5 less what its cuts saved, ultra's an estimate: Auto never picks it) */
   cost: {
     low: { cpu: 1, gpu: 1 },
-    medium: { cpu: 1.15, gpu: 1.7 },
-    high: { cpu: 1.35, gpu: 3.4 },
-    ultra: { cpu: 1.45, gpu: 7 },
+    medium: { cpu: 1.25, gpu: 1.45 },
+    high: { cpu: 1.45, gpu: 1.6 },
+    ultra: { cpu: 1.6, gpu: 4 },
   } as Record<Quality, { cpu: number; gpu: number }>,
   /** a dearer preset is taken when it is predicted to run at this rate or better … */
-  upFps: 50,
+  upFps: 33,
   /** … and the running one is left for the next cheaper when it measures below this */
-  keepFps: 33,
-  /** ms per frame the probe doesn't see (game logic, a shadow update, the browser) */
-  extraMs: 3,
+  keepFps: 27,
+  /** ms per frame that neither the probe nor the game's own time shows (moving shadows, the browser) */
+  extraMs: 2,
+  /** the part of the CPU's submission during which the GPU isn't drawing yet: GPU ms = total - this x CPU */
+  lead: 0.5,
+  /** days until a preset that failed here is tried again (a new build tries at once) */
+  retryDays: 7,
+  /** a raise counts as good once the new preset has run this long (s); until then the store says it failed */
+  trialS: 20,
   /** the dearest preset Auto picks (ultra stays opt-in) */
   max: 'high' as Quality,
   /** drawn pixels may change by this factor before a stored result is measured again */
@@ -65,8 +74,8 @@ export const AUTO = {
 };
 export type AutoConfig = typeof AUTO;
 
-/** One probe: the preset it ran on, the CPU ms to submit a frame and the ms until the GPU had finished it. */
-export interface Probe { preset: Quality; cpuMs: number; totalMs: number }
+/** One probe: the preset it ran on, the CPU ms to submit a frame, the ms until the GPU had finished it, and the game's own ms per frame. */
+export interface Probe { preset: Quality; cpuMs: number; totalMs: number; logicMs?: number }
 
 export interface MeasuredRecord {
   /** the build that measured (the entry chunk's hashed name): another build measures again */
@@ -77,6 +86,8 @@ export interface MeasuredRecord {
   preset: Quality;
   /** the dearest preset that hasn't failed here */
   ceiling: Quality;
+  /** when the last one failed (ms since 1970; 0: none did) */
+  at: number;
 }
 
 export const STEP_DOWN = {
@@ -147,21 +158,22 @@ export function resolveStartQuality(i: StartInputs): StartQuality {
 }
 
 /** The stored measurement when it still applies: same build, same GPU, about as many pixels. Junk reads as null. */
-export function readMeasured(json: string | null, now: { build: string; gpu: string; pixels: number }, cfg: AutoConfig = AUTO): MeasuredRecord | null {
+export function readMeasured(json: string | null, now: { build: string; gpu: string; pixels: number; at: number }, cfg: AutoConfig = AUTO): MeasuredRecord | null {
   let m: Partial<MeasuredRecord> | null = null;
   try { m = JSON.parse(json ?? 'null'); } catch { return null; }
   if (!m || typeof m !== 'object' || !isPreset(m.preset) || !isPreset(m.ceiling) || !(Number(m.pixels) > 0)) return null;
   if (m.build !== now.build || m.gpu !== now.gpu) return null;
   const k = now.pixels / m.pixels!;
   if (k > cfg.pixels || k < 1 / cfg.pixels) return null;
-  return { build: m.build, gpu: m.gpu, pixels: m.pixels!, preset: minQuality(m.preset, m.ceiling), ceiling: m.ceiling };
+  const at = Number(m.at) || 0, old = now.at - at > cfg.retryDays * 864e5;
+  return { build: m.build, gpu: m.gpu, pixels: m.pixels!, preset: minQuality(m.preset, m.ceiling), ceiling: old ? 'ultra' : m.ceiling, at };
 }
 
-/** Frames per second `q` should run at, from a probe of the running preset. */
+/** Frames per second `q` should run at, from a probe of the running preset: CPU and GPU work on neighbouring frames, the slower one sets the pace. */
 export function predictFps(p: Probe, q: Quality, cfg: AutoConfig = AUTO): number {
   const a = cfg.cost[p.preset], b = cfg.cost[q];
-  const gpu = Math.max(0, p.totalMs - p.cpuMs);
-  return 1000 / (p.cpuMs * (b.cpu / a.cpu) + gpu * (b.gpu / a.gpu) + cfg.extraMs);
+  const gpu = Math.max(0, p.totalMs - cfg.lead * p.cpuMs);
+  return 1000 / (Math.max((p.logicMs ?? 0) + p.cpuMs * (b.cpu / a.cpu), gpu * (b.gpu / a.gpu)) + cfg.extraMs);
 }
 
 /**
@@ -174,6 +186,41 @@ export function nextPreset(p: Probe, ceiling: Quality, cfg: AutoConfig = AUTO): 
   const up = QUALITY_ORDER[rank(p.preset) + 1];
   if (up && rank(up) <= rank(minQuality(ceiling, cfg.max)) && predictFps(p, up, cfg) >= cfg.upFps) return up;
   return p.preset;
+}
+
+/**
+ * What Auto knows about this device, as it goes to the store (MeasuredRecord's preset, ceiling and at). A raise is stored
+ * as failed before it starts: if it takes the tab down (out of memory), the next visit starts at the old preset and does
+ * not try again for cfg.retryDays. It is stored as good once the new preset has run for cfg.trialS; leaving the page
+ * normally before that stores what was known before the raise.
+ */
+export class AutoMemory {
+  ceiling: Quality = 'ultra';
+  /** when the ceiling was last lowered (ms since 1970) */
+  at = 0;
+  /** the raise under way: `ran` counts the new preset's seconds, -1 while the old one still runs */
+  trial: { from: Quality; to: Quality; ran: number } | null = null;
+
+  private readonly cfg: AutoConfig;
+
+  constructor(cfg: AutoConfig = AUTO) { this.cfg = cfg; }
+
+  load(m: MeasuredRecord | null) { this.ceiling = m?.ceiling ?? 'ultra'; this.at = m?.at ?? 0; }
+  known(preset: Quality) { return { preset, ceiling: this.ceiling, at: this.at }; }
+  /** what is above `to` failed at `now` */
+  failed(to: Quality, now: number) { this.trial = null; this.ceiling = minQuality(this.ceiling, to); this.at = now; return this.known(to); }
+  raise(from: Quality, to: Quality, now: number) { this.trial = { from, to, ran: -1 }; return { preset: from, ceiling: minQuality(this.ceiling, from), at: now }; }
+  /** the new preset is on screen */
+  swapped() { if (this.trial) this.trial.ran = 0; }
+  /** a frame of `dt` seconds; what to store when the raise has proved itself */
+  frame(dt: number) {
+    const t = this.trial;
+    if (!t || t.ran < 0 || (t.ran += Math.min(dt, 0.25)) < this.cfg.trialS) return null;
+    this.trial = null;
+    return this.known(t.to);
+  }
+  /** the raise is called off, or the page closes before it has proved itself: no failure */
+  settle() { const t = this.trial; this.trial = null; return t && this.known(t.from); }
 }
 
 /** The middle of the timed frames, the first dropped: { cpuMs, totalMs }. */
