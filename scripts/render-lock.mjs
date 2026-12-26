@@ -112,7 +112,8 @@ async function acquireSlot(owner, timeoutS, turn) {
     const hs = holders();
     const mine = hs.find((h) => h.owner === owner && h.slot !== 'legacy');
     if (mine) { fs.writeFileSync(slotPath(mine.slot), stamp(owner)); return true; }
-    if (!g && turn.first()) {
+    const first = turn.first(); // (also while a GPU job runs: the ticket must not go stale)
+    if (!g && first) {
       const capacity = SLOTS - (hs.some((h) => h.slot === 'legacy') ? 1 : 0);
       const used = hs.filter((h) => h.slot !== 'legacy').length;
       if (used < capacity) {
