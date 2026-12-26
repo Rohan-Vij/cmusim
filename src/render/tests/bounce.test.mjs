@@ -123,16 +123,18 @@ function preprocess(src, defines) {
   return out.join('\n');
 }
 
-test('the ground, the hungriest material, stays inside 16 texture units with room for one more', async () => {
+test('ground, procedural facades and heroes stay inside 16 texture units at every level, cinema and the lamp field included', async () => {
   Object.assign(globalThis, { self: globalThis, window: globalThis, addEventListener() {}, dispatchEvent: () => true, location: { search: '' } });
   const { runnerImport } = await import('vite');
   const { module } = await runnerImport(path.join(ROOT, 'src/render/tests/bounceShader.ts'), { root: ROOT, configFile: false, logLevel: 'error' });
-  for (const detail of [0, 1, 2]) {
-    const src = preprocess(module.groundFragment(), { CM_DETAIL: detail, CM_KIND: 0, CM_GROUND_NOISE: '', STANDARD: '', USE_ENVMAP: '', ENVMAP_TYPE_PMREM: '', ENVMAP_TYPE_CUBE: '', USE_SHADOWMAP: '', USE_FOG: '', FOG_EXP2: '', NUM_SUN_LIGHTS: 1, NUM_SUN_LIGHT_SHADOWS: 1, NUM_DIR_LIGHTS: 0, NUM_HEMI_LIGHTS: 1, NUM_POINT_LIGHTS: 8, NUM_SPOT_LIGHTS: 0, NUM_RECT_AREA_LIGHTS: 0 });
+  const base = { CM_GROUND_NOISE: '', STANDARD: '', USE_ENVMAP: '', ENVMAP_TYPE_PMREM: '', ENVMAP_TYPE_CUBE: '', USE_SHADOWMAP: '', USE_FOG: '', FOG_EXP2: '', NUM_SUN_LIGHTS: 1, NUM_SUN_LIGHT_SHADOWS: 1, NUM_DIR_LIGHTS: 0, NUM_HEMI_LIGHTS: 1, NUM_POINT_LIGHTS: 8, NUM_SPOT_LIGHTS: 0, NUM_RECT_AREA_LIGHTS: 0 };
+  for (const detail of [0, 1, 2, 3]) for (const what of ['ground', 'facade', 'hero']) {
+    const { src: raw, defines } = module.fragment(what, detail === 3), src = preprocess(raw, { ...base, ...defines, CM_DETAIL: detail });
     const units = [...src.matchAll(/uniform\s+(?:(?:low|medium|high)p\s+)?\w*sampler\w+\s+([^;]+);/g)].flatMap((m) => m[1].split(',').map((s) => s.trim()));
-    assert.ok(units.length <= 15, `detail ${detail}: ${units.join(', ')}`);
-    assert.equal(units.includes('uBncVis'), detail > 0, `detail ${detail}`);
+    assert.ok(units.length <= 16, `${what}, detail ${detail}: ${units.join(', ')}`);
+    assert.equal(units.includes('uBncVis') && units.includes('uBncLit'), detail > 0, `${what}, detail ${detail}`);
     assert.equal(/uBnc/.test(src), detail > 0);
-    console.log(`detail ${detail}: ${units.length} texture units (${units.join(', ')})`);
+    if (detail === 3) assert.ok(units.includes('uCineProbe'));
+    console.log(`${what}, detail ${detail}: ${units.length} texture units (${units.join(', ')})`);
   }
 });
