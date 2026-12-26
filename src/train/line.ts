@@ -32,6 +32,7 @@ interface LineData {
 interface LineApi {
   scene: THREE.Scene;
   camera: THREE.Camera;
+  pipeline?: { compileLate(o: THREE.Object3D): Promise<unknown> };
   player?: { ready?: Promise<{ world: { boxes: MovingBoxes | null } } | unknown> };
   [k: string]: unknown;
 }
@@ -59,6 +60,7 @@ export async function runTrainLine(api: LineApi, data: LineData | null, params =
   const fromTunnel = new TrackLine(top);                // southbound
   const train: Train = await createTrain({ consist: 'manifest', line: toTunnel, head: 0 });
   train.root.name = 'train:line';
+  await api.pipeline?.compileLate(train.root).catch(() => { /* then on its first draw */ }); // (drawn uncompiled it froze the page for seconds)
   api.scene.add(train.root);
 
   // the cut-offs (three.js ground coords: x, -y)

@@ -3,7 +3,7 @@ import { env } from '../../env';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
 import { groundMaterial, LAMP, STRIDE, vehicleMaterials } from './material';
 import { basis, MaskBoxes } from './mask';
-import type { VehicleModels } from './models';
+import { SHORT, type VehicleModels } from './models';
 import type { Places } from './places';
 import type { Car, Traffic, VehicleType } from './sim';
 
@@ -76,6 +76,7 @@ export class TrafficView {
   private readonly shade: Batch[] = [];
   /** model index per vehicle type; the articulated rear is the one after its front */
   private readonly model: number[] = [];
+  readonly solid: THREE.Material;
   private readonly ground: { mesh: THREE.InstancedMesh; a: THREE.InstancedInterleavedBuffer; data: Float32Array; max: number };
   private readonly range = { start: 0, count: 0 };
   private readonly seen: Seen[] = [];
@@ -95,6 +96,7 @@ export class TrafficView {
     this.group.userData.maskProxy = this.mask.mesh;
     const { solid, glass } = vehicleMaterials();
     this.materials.push(solid, glass);
+    this.solid = solid;
     const add = (b: Batch, order = 0) => { b.mesh.receiveShadow = order === 0; b.mesh.renderOrder = order; this.group.add(b.mesh); return b; };
     for (const t of types) {
       this.model.push(this.lod0.length);
@@ -278,7 +280,8 @@ export class TrafficView {
       // far shapes: the last level, and the shadow of the near ones
       const box = t.kind === 'van' || t.kind === 'bus' ? 1 : 0;
       for (let pass = level === 2 && inside ? 0 : 1; pass < (near ? 2 : 1); pass++) {
-        const B = pass ? this.shade[box] : this.far[box], L = t.joint ?? t.length, mid = back - L / 2;
+        // (the shadow is drawn with three's own depth material, which takes the positions as they are: SHORT goes into the matrix)
+        const B = pass ? this.shade[box] : this.far[box], L = t.joint ?? t.length, mid = back - L / 2, inv = (pass ? SHORT : 1) / U;
         this.put(B, X + p1.hx * mid, h + gf * mid, Z - p1.hy * mid, p1.hx, p1.hy, gf, gr, t.width * inv, t.height * inv, L * inv, 0, 0, bits, 0, s,
           ((ahead + mid) / L) * U, ((behind + mid) / L) * U, 0, 0);
         if (t.joint) {
