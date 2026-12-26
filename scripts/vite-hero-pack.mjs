@@ -10,7 +10,7 @@ import { runnerImport } from 'vite';
 
 const ID = 'virtual:hero-pack', RESOLVED = '\0' + ID;
 const FAR_FILES = 6;
-const SOURCES = ['src/heroes', 'src/render/archLighting.ts', 'src/render/materials.ts', 'src/physics/colliders.ts', 'scripts/vite-hero-pack.mjs'];
+const SOURCES = ['src/heroes', 'src/render/archLighting.ts', 'src/render/materials.ts', 'src/render/streaks.ts', 'src/physics/colliders.ts', 'scripts/vite-hero-pack.mjs'];
 
 const files = (root, p) => {
   const f = path.join(root, p);

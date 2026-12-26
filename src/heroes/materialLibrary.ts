@@ -29,7 +29,7 @@ export interface Resolved {
   opacity: number;
   roughness: number;
   metalness: number;
-  /** masonryCode(name): 1 brick, 2 stone etc., 0 none */
+  /** masonryCode(name): 1 brick, 2 stone, 3 concrete, 0 none */
   masonry: number;
 }
 
@@ -40,7 +40,7 @@ export interface MergeClass {
   role: GlazingRole;
   /** geometry carries a `color` attribute (rgb, or rgba when transparent) */
   vertexColour: boolean;
-  /** geometry carries a `cmRM` attribute (roughness, metalness, masonry code, metres below the wall's top) */
+  /** geometry carries a `cmRM` attribute (roughness, metalness, masonry code + age (surfaceAge.ts), metres below the wall's top) */
   vertexRM: boolean;
   alpha: boolean;
   /** geometry keeps uv (the material has maps) */
@@ -51,13 +51,14 @@ const q = (v: number, step: number) => Math.round(v / step);
 
 /**
  * Masonry class of a glb material by name, for the facade shader's brickwork and weathering (cmRM.z per vertex):
- * 1 brick, 2 stone / terracotta / cast stone / concrete / render (weathering only), 0 everything else (glass,
- * metal, paint, roofs, wood, signs, glazed or painted brick, pavers).
+ * 1 brick, 2 stone / terracotta / cast stone (weathering only), 3 concrete / precast / render (the same with longer
+ * runs of water), 0 everything else (glass, metal, paint, roofs, wood, signs, glazed or painted brick, pavers).
  */
-export function masonryCode(name: string): 0 | 1 | 2 {
+export function masonryCode(name: string): 0 | 1 | 2 | 3 {
   if (/glass|paint|glaze|paver|metal|steel|alumin|zinc|copper|bronze|iron|roof|sign|door|trim|siding|wood|tile|joint|polish|larvik|sash|frame(?!terra)|mullion/i.test(name)) return 0;
   if (/brick/i.test(name)) return 1;
-  if (/stone|lime|sand|granite|terra|cotta|precast|concrete|masonry|stucco|block|ashlar|plaster|render|marble|coping|aggregate|cast/i.test(name)) return 2;
+  if (/stone|lime|sand|granite|terra|cotta|masonry|ashlar|marble|coping/i.test(name)) return 2;
+  if (/precast|concrete|stucco|block|plaster|render|aggregate|cast/i.test(name)) return 3;
   return 0;
 }
 const resolved = new WeakMap<THREE.Material, Resolved>();

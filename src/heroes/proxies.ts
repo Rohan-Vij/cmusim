@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { attrView, copyPositions } from '../physics/colliders';
 import { GLASS_ID_ATTRIBUTE, nodeRole, SHADOW_PROXY_LAYER } from './conventions';
 import { classFor, resolveMaterial, shellClass, type MergeClass, type Resolved } from './materialLibrary';
+import { DEFAULT_AGE, packMasonry, surfaceAge } from './surfaceAge';
 
 /**
  * Geometry side of a hero building:
@@ -23,7 +24,7 @@ import { classFor, resolveMaterial, shellClass, type MergeClass, type Resolved }
 
 export interface SourceRange { node: string; material: string; start: number; count: number }
 
-interface Item {
+export interface Item {
   mesh: THREE.Mesh;
   material: THREE.Material;
   /** index (or vertex, when non-indexed) range */
@@ -77,8 +78,9 @@ function glassCode(r: Resolved): number {
  * Merge items into one indexed geometry. `cls` decides the extra attributes: vertex colour (+alpha),
  * per-vertex roughness/metalness (cmRM), uv; null = positions only (collision). `look` may restyle a
  * source material for this merge (the LOD1 shell tints its glazing); `glass` adds the shell's `cmGlass`.
+ * `age`: how weathered its masonry is (surfaceAge.ts).
  */
-export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) => Look = asIs, glass = false): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
+export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) => Look = asIs, glass = false, age = DEFAULT_AGE): { geometry: THREE.BufferGeometry; sources: SourceRange[] } {
   // vertex windows per item (whole geometry, or the vertices a group references)
   const win = items.map((it) => {
     const g = it.mesh.geometry, idx = g.index;
@@ -139,7 +141,8 @@ export function bake(items: Item[], cls: MergeClass | null, look: (r: Resolved) 
       }
     }
     if (rm && l && r) {
-      for (let k = 0, o = vo * 4; k < n; k++, o += 4) { rm[o] = l.roughness; rm[o + 1] = l.metalness; rm[o + 2] = r.masonry; }
+      const masonry = packMasonry(r.masonry, age);
+      for (let k = 0, o = vo * 4; k < n; k++, o += 4) { rm[o] = l.roughness; rm[o + 1] = l.metalness; rm[o + 2] = masonry; }
     }
     if (uv) {
       const u = g.getAttribute('uv') as THREE.BufferAttribute | undefined;
@@ -246,7 +249,7 @@ export function* lod0Steps(scene: THREE.Object3D, origin: THREE.Vector3, id: str
   const group = new THREE.Group();
   group.name = `lod0:${id}`;
   for (const { cls, items } of buckets.values()) {
-    const { geometry, sources } = bake(items, cls);
+    const { geometry, sources } = bake(items, cls, undefined, false, surfaceAge(id));
     const mesh = new THREE.Mesh(geometry, cls.material);
     mesh.name = `${id}:${cls.material.name}`;
     mesh.castShadow = false;
@@ -366,7 +369,7 @@ export function buildProxies(scene: THREE.Object3D, origin: THREE.Vector3, id: s
     const r = resolveMaterial(it.material);
     return !(r.material.transparent && r.opacity < SHELL_MIN_OPACITY);
   });
-  const full = bake(shellItems.length ? shellItems : visual, shell, shellLook, true);
+  const full = bake(shellItems.length ? shellItems : visual, shell, shellLook, true, surfaceAge(id));
   const glazing = (shellItems.length ? shellItems : visual).map((it) => resolveMaterial(it.material).kind === 'glass');
   let { geometry, sources } = full;
   for (const thin of SHELL_THIN) {

@@ -11,7 +11,11 @@ export const EDGE_R = 2;
 export const CANOPY_RES = 1024;
 
 /** a feature with its material slot and pattern angle (0..255) worked out */
-export interface RasterFeature { slot: number; ang: number; rings: [number, number][][] }
+export interface RasterFeature {
+  slot: number; ang: number; rings: [number, number][][];
+  /** slots it may cover: painted after all others, and dropped unless it lies whole on them */
+  onto?: number[];
+}
 export interface GroundJob {
   bounds: GroundBounds;
   features: RasterFeature[];
@@ -44,9 +48,31 @@ export function rasterGround(job: GroundJob): GroundRasters {
   // everything starts as base, far from any edge
   if (ids32) ids32.fill(255 << 16);
   else for (let o = 0; o < ids.length; o += 4) ids[o + 2] = 255;
-  for (const f of job.features) fill(ids, ids32, job.bounds, f);
-  for (const f of job.features) edges(ids, job.bounds, f);
+  for (const f of job.features) if (!f.onto) fill(ids, ids32, job.bounds, f);
+  const patches = job.features.filter((f) => f.onto && liesOn(ids, job.bounds, f.rings[0], f.onto));
+  for (const f of patches) fill(ids, ids32, job.bounds, f);
+  for (const f of job.features) if (!f.onto) edges(ids, job.bounds, f);
+  for (const f of patches) edges(ids, job.bounds, f);
   return { ids, colour: colourMap(ids, job.lut), canopy: pavedMap(canopyMap(job.trees, job.bounds), ids, job.walk) };
+}
+
+/** room a patch keeps from the edge of what it lies on (m): over EDGE_R texels, so the two edges never share a texel */
+const PATCH_ROOM = 1;
+/** Is everything along `ring`, and PATCH_ROOM outside it, one of the slots `on`? (tested every ~0.6 m) */
+function liesOn(ids: Uint8Array, b: GroundBounds, ring: [number, number][], on: number[]): boolean {
+  let cx = 0, cy = 0;
+  for (const [x, y] of ring) { cx += x / ring.length; cy += y / ring.length; }
+  for (let k = 0; k < ring.length; k++) {
+    const [x0, y0] = ring[k], [x1, y1] = ring[(k + 1) % ring.length], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.6);
+    for (let s = 0; s < n; s++) {
+      const x = x0 + ((x1 - x0) * s) / n, y = y0 + ((y1 - y0) * s) / n, r = Math.hypot(x - cx, y - cy) || 1;
+      for (const grow of [0, PATCH_ROOM / r]) {
+        const i = Math.floor(((x + (x - cx) * grow - b.x0) / b.w) * RES), j = Math.floor(((y + (y - cy) * grow - b.y0) / b.d) * RES);
+        if (i < 0 || j < 0 || i >= RES || j >= RES || !on.includes(ids[(j * RES + i) * 4])) return false;
+      }
+    }
+  }
+  return true;
 }
 
 /** Exact even-odd scanline fill of a feature's rings (pixel centres). Allocation-free per row. */

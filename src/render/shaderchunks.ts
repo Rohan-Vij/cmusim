@@ -280,21 +280,35 @@ vec3 cmBrickwork( vec3 base, vec2 q, vec2 k, inout float bumpH ) {
 // Weathering of a masonry wall. hG = metres above the ground, hT = metres below the wall's top (< 0: unknown),
 // q / k as above, wall = 1 on vertical faces. A gentle large-scale colour drift, grime splashed up the first
 // 0.5-1 m, soft streaks where water runs off the coping / cornice, and a little shade right under the top.
-vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall ) {
+// age 0..1 (heroes/surfaceAge.ts): 0 clean, 0.5 ordinary, towards 1 soot stays where the rain doesn't wash the wall.
+// poured = 1 for concrete: water runs further down it and marks it more.
+vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall, float age, float poured ) {
+#if CM_DETAIL >= 3
+  float used = min( age * 2.0, 1.0 ), old = smoothstep( 0.55, 1.0, age );
+#else
+  const float used = 1.0, old = 0.0; // up to high every wall is an ordinary one and all of this folds away (it cost 0.6 ms from the air); cinema has it
+  poured = 0.0;
+#endif
   float km = max( k.x, k.y );
   float n1 = cmWN( vec2( q.x * 0.11, q.y * 0.17 ) + 3.1, km * 0.14 );
-  c *= ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) );
-  float n2 = cmWN( vec2( q.x * 0.8, 7.7 ), k.x * 0.8 );
-  float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
-  c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall );
+  c *= mix( vec3( 1.0 ), ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) ), 0.3 + 0.7 * used );
+#if CM_DETAIL >= 3
+  if ( old > 0.0 ) c = mix( c, vec3( 0.72 * dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.45 * old * wall * smoothstep( 0.35, 0.65, n1 ) );
+#endif
+  if ( hG < 1.0 ) { // (no grime above: most of a wall saves the tap)
+    float n2 = cmWN( vec2( q.x * 0.8, 7.7 ), k.x * 0.8 );
+    float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
+    c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall * used * ( 1.0 + 0.25 * old ) );
+  }
+  float s = 0.24;
 #if CM_DETAIL >= 1
-  float s = smoothstep( 0.5, 0.85, cmWN( vec2( q.x * 2.3, q.y * 0.06 + q.x * 0.05 + 1.9 ), k.x * 2.3 ) ); // the slant keeps the texture's period from repeating the streaks
-  s = mix( s, 0.3, smoothstep( 0.05, 0.2, k.x * 2.3 ) ); // sub-pixel streaks fade to their mean
-#else
-  float s = 0.3;
+  if ( hT >= 0.0 && k.x < 0.087 ) { // sub-pixel streaks have faded to their mean; from the air that saves the tap
+    float n3 = cmWN( vec2( q.x * 2.3, q.y * 0.06 + q.x * 0.05 + 1.9 ), k.x * 2.3 ); // the slant keeps the texture's period from repeating the streaks
+    s = mix( smoothstep( 0.5, 0.85, n3 ), 0.24, smoothstep( 0.05, 0.2, k.x * 2.3 ) );
+  }
 #endif
   float top = max( hT, 0.0 );
-  c *= 1.0 - wall * step( 0.0, hT ) * ( 0.17 * s * exp( - top / 3.0 ) + 0.1 * ( 1.0 - smoothstep( 0.0, 0.7, top ) ) );
+  c *= 1.0 - wall * step( 0.0, hT ) * ( 0.17 * used * ( 1.0 + 0.4 * old + 0.35 * poured ) * s * exp( - top / mix( 3.0, 8.0, poured ) ) + 0.1 * ( 0.4 + 0.6 * used ) * ( 1.0 - smoothstep( 0.0, 0.7, top ) ) );
   return c;
 }
 #endif
@@ -346,6 +360,9 @@ export const CM_GROUND = /* glsl */ `
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.93 + 0.12 * n3, midF * uDetail );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
+  #ifndef CM_GROUND_NOISE
+  pv *= 1.0 - 0.24 * step( 0.3, cmLum0 ) * mix( 0.34, smoothstep( 0.42, 0.72, n1 * 0.4 + n2 * 0.6 ), midF ); // paint: worn stretches
+  #endif
   cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF * ( 1.0 - grass ) ) * midF * uDetail;
   cmBumpOn = 1.0;
 #elif CM_DETAIL == 1
@@ -356,6 +373,9 @@ export const CM_GROUND = /* glsl */ `
   vec3 g = cmGrassTone( c, n1, n2, midF );
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
+  #ifndef CM_GROUND_NOISE
+  pv *= 1.0 - 0.24 * step( 0.3, cmLum0 ) * mix( 0.34, smoothstep( 0.42, 0.72, n1 * 0.4 + n2 * 0.6 ), midF ); // paint: worn stretches
+  #endif
 #else
   // low: one texture tap for the large patches
   float n1 = cmTexN2( p * 0.045 );
@@ -444,7 +464,7 @@ export const CM_FACADE = /* glsl */ `
   }
   masonry *= 0.94 + 0.12 * cmFN( f * vec2( 0.13, 0.35 ) + vCmBid, fdx * vec2( 0.13, 0.35 ), fdy * vec2( 0.13, 0.35 ) );
   // grime at the base, streaks off the coping, shade under it (cmWallWeather), from the terrain under the wall
-  masonry = cmWallWeather( masonry, vCmGround, wallH - f.y, f + vec2( vCmBid * 1.37, 0.0 ), fk, 1.0 );
+  masonry = cmWallWeather( masonry, vCmGround, wallH - f.y, f + vec2( vCmBid * 1.37, 0.0 ), fk, 1.0, 0.4 + 0.35 * bC, 0.0 );
 
   // ---- windows
   float ribbon = step( bB, 0.22 );
@@ -592,12 +612,18 @@ export const CM_FACADE = /* glsl */ `
 }
 #elif defined( CM_HERO_RM )
 {
-  // hero masonry (heroes/materialLibrary.ts masonryCode, per vertex in cmRM.z: 1 brick, 2 stone / terracotta /
-  // concrete; cmRM.w = metres below the wall's top). Wall-plane coordinates from the face's own plane, in world
+  // hero masonry (heroes/materialLibrary.ts masonryCode, per vertex in cmRM.z: 1 brick, 2 stone / terracotta,
+  // 3 concrete, with the building's age as the fraction (heroes/surfaceAge.ts); cmRM.w = metres below the wall's top). Wall-plane coordinates from the face's own plane, in world
   // space, so the coursing is stable as the camera moves. Derivatives first, in uniform control flow.
   vec3 hdx = dFdx( vCmW ), hdy = dFdy( vCmW );
   vec3 hng = cross( hdx, hdy );
   hng *= inversesqrt( max( dot( hng, hng ), 1e-30 ) );
+  // Flat faces take the plane from their own normal: the one from derivatives carries rounding noise, and hundreds of
+  // metres from the origin that throws the coursing and the streaks about by pixels. Curved ones (their normal changes) keep it.
+#if CM_DETAIL >= 3
+  vec3 hnd = fwidth( cmN );
+  if ( hnd.x + hnd.y + hnd.z < 2e-5 ) hng = cmN;
+#endif
   vec2 ht = vec2( - hng.z, hng.x );
   ht *= inversesqrt( max( dot( ht, ht ), 1e-12 ) );
   vec2 hq = vec2( dot( vCmW.xz, ht ), vCmW.y );
@@ -606,8 +632,18 @@ export const CM_FACADE = /* glsl */ `
   if ( hcode > 0.5 ) {
     float hwall = 1.0 - smoothstep( 0.45, 0.75, abs( hng.y ) );
     vec3 hc = diffuseColor.rgb;
+    float hage = clamp( ( vCmRM.z - hcode ) * 1.25 + 0.5, 0.0, 1.0 );
     if ( hcode < 1.5 && hwall > 0.01 ) hc = mix( hc, cmBrickwork( hc, hq, hk, cmBumpH ), hwall );
-    diffuseColor.rgb = cmWallWeather( hc, vCmGround, vCmRM.w, hq, hk, hwall );
+#if CM_DETAIL >= 3
+    else if ( hcode < 2.5 && hage > 0.55 && hk.x < 0.36 && hk.y < 0.18 ) {
+      // old ashlar: the blocks took the soot unevenly (a tone per 0.9 x 0.45 m block, none once a block is a few pixels)
+      vec2 sb = hq / vec2( 0.9, 0.45 );
+      float sr = floor( sb.y );
+      sb.x += 0.5 * mod( sr, 2.0 );
+      hc *= 1.0 + ( cmHash12( vec2( floor( sb.x ), sr ) + 3.7 ) - 0.5 ) * 0.09 * hwall * smoothstep( 0.55, 0.8, hage ) * ( 1.0 - smoothstep( 0.15, 0.4, max( hk.x / 0.9, hk.y / 0.45 ) ) );
+    }
+#endif
+    diffuseColor.rgb = cmWallWeather( hc, vCmGround, vCmRM.w, hq, hk, hwall, hage, step( 2.5, hcode ) );
     cmBumpOn = 1.0;
   }
 }
@@ -618,12 +654,14 @@ export const CM_FACADE = /* glsl */ `
 export const CM_HARD = /* glsl */ `
 {
   vec3 p = vCmW;
-#if CM_DETAIL >= 1
-  float n = cmTexN( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmTexNb( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
-#else
-  float n = cmTexN( p.xz * 0.8 + p.y * 0.6 );
-#endif
   float leafy = smoothstep( 0.02, 0.07, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );
+  // on upright concrete and stone the coarse noise is drawn out downwards: the marks of running water
+  float run = abs( cmN.y ) < 0.5 && leafy < 0.5 ? 0.05 : 0.6;
+#if CM_DETAIL >= 1
+  float n = cmTexN( p.xz * 0.8 + p.y * run ) * 0.6 + cmTexNb( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
+#else
+  float n = cmTexN( p.xz * 0.8 + p.y * run );
+#endif
   diffuseColor.rgb *= mix( 0.9 + 0.2 * n, 0.72 + 0.5 * n, leafy );
   cmPorosity = mix( 0.55, 0.4, leafy );
   cmWetRough = mix( 0.2, 0.45, leafy );
