@@ -1,7 +1,7 @@
 {
  "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\public\\models\\newell_simon.raw.glb",
  "objects": 195,
- "triangles": 28533,
+ "triangles": 28543,
  "materials": 16,
  "proxies": {
   "SHADOW_NEWELL_SIMON": {
@@ -24,21 +24,21 @@
    "sourceObjects": 195,
    "usedObjects": 195,
    "boxedObjects": 0,
-   "parts": 1380,
+   "parts": 1379,
    "reliefParts": 687,
    "droppedFaces": 3359,
-   "trisAfterRelief": 21793,
+   "trisAfterRelief": 21803,
    "smallObjects": "upper decimated",
-   "planarTris": 21793,
+   "planarTris": 21803,
    "partSteps": [],
-   "walkZoneTris": 4186,
+   "walkZoneTris": 4196,
    "upperTris": 3919,
    "walkZoneM": 4.5,
-   "tris": 8105,
+   "tris": 8115,
    "ok": true
   }
  },
- "kb": 2337.4,
+ "kb": 2338.4,
  "ok": true,
  "slug": "newell_simon",
  "command": "export"

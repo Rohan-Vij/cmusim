@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import type { SceneColour } from './deviceFit';
 import { GradeShader } from './grade';
 
 /**
@@ -27,8 +28,13 @@ export const target = (name: string, o: THREE.RenderTargetOptions) => {
   t.texture.name = name;
   return t;
 };
-/** R11F_G11F_B10F: half the size of RGBA16F, no alpha, no negatives */
-export const HDR = { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat } as const;
+/** R11F_G11F_B10F: half the size of RGBA16F, no alpha, no negatives; useSceneColour() puts in what the device can draw to */
+export const HDR: { type: THREE.TextureDataType; format: THREE.PixelFormat } = { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat };
+/** Before the first chain is built (src/render/pipeline.ts). */
+export function useSceneColour(c: SceneColour) {
+  HDR.type = c === 'r11g11b10' ? THREE.UnsignedInt101111Type : c === 'rgba16f' ? THREE.HalfFloatType : THREE.UnsignedByteType;
+  HDR.format = c === 'r11g11b10' ? THREE.RGBFormat : THREE.RGBAFormat;
+}
 
 /** draws full-screen passes; the caller has autoClear off (every pass covers its target) */
 export class Quad {

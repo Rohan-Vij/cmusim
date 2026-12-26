@@ -241,3 +241,26 @@ The pass-3 files are not kept in the repo.
 - Output: `public/models/newell_simon.glb` from export_glb.py and gltf-transform optimize (meshopt). 539.7 KB, 14 meshes / 16 primitives (draw calls), 28,533 triangles.
 - hideProcedural: none. No other OSM building way overlaps the model, the Wean bridge or the Gates skybridge. The only overlaps are NSH's own way/27551590 and the neighbouring Wean / Gates / FMS outlines, which keep their own meshes.
 - Checked in WORKBENCH close views from N, W and NW: deck and parapets, arch, infill base, north base windows, pavilion corners to grade.
+
+## Coplanar surfaces (2026-12-26)
+
+The west-notch wall (x -41.5...-35.9) still flickered in bands: fix 4 pulled `M_NorthBar` back from the notch skin, but
+`M_NorthPavilionW` has its south wall on the same plane (G v -172.55). Its plain brick lay on the split-face block, the
+upper brick and the windows of `FAC_NorthBarS_Notch_Skin` and hid the windows. All in `facades.py` / `fixes.py`:
+
+| Where | Change |
+|---|---|
+| West notch | `M_NorthPavilionW` is inset 0.30 m on its south face too (`NSWE`). The wall now shows block base, brick storeys and one window column, as in NOTES.md. |
+| Block / brick joint, all faces | The transition band laps the brick by 2 cm (top 6.07), because the two skins overlapped by a few mm at 6.05 after quantization. |
+| West-end arch | The sill and head bands stop inside the voussoir ring instead of crossing 5 mm in front of the glass. Radial bars 5.5 cm out (was 5). |
+| West infill base | The block's top face under the cast-stone cap is gone. |
+| Notch / infill corner | The transition band ends at the infill's corner mullion. |
+| South louvre by the bridge | Its top stops under the lowest sill band (-7.73, was -7.57); it ran 1-2 cm from the band and a window sill. |
+| `FIX_Roof_EastSeamFill` | Top 13.87 (was 13.90); underside of the south strip 13.53 (was 13.50). |
+
+Overlaps of two materials within 2 cm that can be seen from outside: 75.4 m2 before, 0.12 m2 after (edge slivers a few
+mm wide). What is left between equal materials (roof planes, hidden core walls) has the same colour, normal and UVs.
+
+`COLLIDER_NEWELL_SIMON` is the previous one, copied with `src/keep_collider.mjs` between export and pack, so
+`export.json` / `stats.json` list the collider the kit would build (8,115) and `pack.json` the one shipped (8,105).
+A plain re-export moves the notch's collision surface up to 0.3 m into the wall. The lidar check is unchanged.
