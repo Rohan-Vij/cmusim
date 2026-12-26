@@ -89,7 +89,7 @@ def build(W, osm, data, parts, lanes, terrain, net):
             want.append({"kind": "busstop", "at": local(o, 0, d / 2 + 0.5), "heading": H, "capacity": 5, "ref": o["id"], "from": None})
         elif t == "bus_stop_pole":
             want.append({"kind": "busstop", "at": None, "pole": (o["x"], o["y"]), "heading": 0.0, "capacity": 5, "ref": o["id"], "from": None})
-    stops(W, want, lanes, osm)
+    stops(W, want, lanes, osm, data)
     doors(W, want, osm, data, parts, terrain)
     courts(W, want, L)
     lawns(W, want, terrain, L)
@@ -141,11 +141,12 @@ def build(W, osm, data, parts, lanes, terrain, net):
     return spots
 
 
-def stops(W, want, lanes, osm):
+def stops(W, want, lanes, osm, data):
     """Bus stops: where the bus stops on its lane, and where people wait: on the paving beside the pole, facing the road."""
     lines = [(l, LineString(l["pts"])) for l in lanes]
-    poles = [(s, s["pole"]) for s in want if s.get("pole")] + [(s, s["at"]) for s in want if s["kind"] == "busstop" and s["at"] and s["capacity"] > 1]
-    have = [p for _, p in poles]
+    mine = route_stops(W, want, lines, data.get("buses"))
+    poles = [(s, s["pole"]) for s in want if s.get("pole")] + [(s, s["at"]) for s in want if s["kind"] == "busstop" and s["at"] and s["capacity"] > 1 and s not in mine]
+    have = [p for _, p in poles] + [s["at"] for s in mine]
     for n in osm.nodes.values():
         t = n.get("tags", {})
         p = osm.xy(n["id"])
@@ -190,6 +191,67 @@ def stops(W, want, lanes, osm):
             else:
                 s["at"] = p
     want[:] = [s for s in want if not s.get("drop")]
+
+
+BUS, DOOR = 12.2, 1.24     # length of a route's bus, middle of its front door behind the front bumper (src/npc/cars/places.ts)
+
+
+def route_stops(W, want, lines, buses):
+    """Where people wait for the buses of public/data/bus_routes.json: in a loose line along the kerb, from where the front
+    door comes to stand (as src/npc/cars/busPlan.ts puts it) back along the bus, off the middle of the walk, facing the
+    street. It takes the place of the standing room at any pole or shelter of the same stop; the shelter's seats stay."""
+    out = []
+    for q in (buses or {}).get("stops", []):
+        roads = {r for p in buses["paths"].values() if q["id"] in p["stops"] for r in p["streets"]}
+        best = None
+        for l, g in lines:
+            if l["road"] not in roads:
+                continue
+            u = g.project(Point(q["at"]))
+            a, b, c = g.interpolate(max(u - 1, 0)), g.interpolate(min(u + 1, g.length)), g.interpolate(u)
+            dx, dy = unit(b.x - a.x, b.y - a.y)
+            ex, ey = q["at"][0] - c.x, q["at"][1] - c.y
+            right, ahead = ex * dy - ey * dx, ex * dx + ey * dy
+            if 1 <= right < 14 and -14 < ahead < 26 and (best is None or right < best[0]):
+                best = (right, l, g, u, c)
+        if best is None:
+            continue
+        _, l, g, u, _ = best
+        front = min(g.length - 1.5, max(min(BUS + 1.5, g.length - 1.5), u + 2))
+        place = None
+        for back in (0.75, 1.0, 1.3, 1.7, 2.2):          # behind the kerb: as near as there is room for a line
+            row = []
+            for k in range(6):
+                s = max(front - DOOR - 0.85 * k, 0.0)
+                a, b, c = g.interpolate(max(s - 0.5, 0)), g.interpolate(min(s + 0.5, g.length)), g.interpolate(s)
+                dx, dy = unit(b.x - a.x, b.y - a.y)
+                kerb = next((o for o in np.arange(1.3, 9.0, 0.1) if W.look(W.open, c.x + dy * o, c.y - dx * o) and W.look(W.open, c.x + dy * (o + 0.3), c.y - dx * (o + 0.3))), None)
+                p = None if kerb is None else (c.x + dy * (kerb + back), c.y - dx * (kerb + back))
+                if p is None or not W.look(W.open & ~W.small, *p) or W.look(W.full, *p) < 0.3:
+                    break
+                row.append((p, math.atan2(-dy, dx)))
+            if place is None or len(row) > len(place):
+                place = row
+            if len(row) >= 5:
+                break
+        if not place:
+            W.log(f"  no room to wait at stop {q['id']} {q['name']}")
+            continue
+        at, h = place[0]
+        want[:] = [s for s in want if not (s["kind"] == "busstop" and s["capacity"] > 1 and math.dist(s.get("pole") or s["at"], at) < 30 and side(s.get("pole") or s["at"], at, h))]
+        s = {"kind": "busstop", "at": at, "heading": h, "capacity": len(place), "ref": f"stop/{q['id']}", "from": None}
+        want.append(s)
+        out.append(s)
+        l.setdefault("stops", [])
+        if all(abs(front - v) > 20 for v in l["stops"]):
+            l["stops"].append(front)
+    W.log(f"  waiting places at {len(out)} of {len((buses or {}).get('stops', []))} route stops")
+    return out
+
+
+def side(p, at, h):
+    """on the same pavement: no further than 9 m off the line of people"""
+    return abs((p[0] - at[0]) * math.sin(h) + (p[1] - at[1]) * math.cos(h)) < 9
 
 
 def door_clusters(T, terrain, gap=0.35):

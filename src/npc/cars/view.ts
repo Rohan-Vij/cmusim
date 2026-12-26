@@ -255,7 +255,8 @@ export class TrafficView {
         s.pitchV += ((wantP - s.pitch) * 55 - s.pitchV * 7) * h1; s.pitch += s.pitchV * h1;
       } else { s.roll = s.pitch = s.rollV = s.pitchV = 0; }
       const wheel = (c.odo / t.wheelR) % 6.2831853, m = this.model[c.typeIndex];
-      const roll = t.kind === 'bike' ? 0 : s.roll;
+      // (a bus kneels to the kerb while its doors are open)
+      const roll = t.kind === 'bike' ? 0 : c.service ? s.roll - 0.03 * c.doors : s.roll;
 
       if (inside) {
         this.drawn++;

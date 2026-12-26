@@ -1310,8 +1310,9 @@ export class PeopleSim {
     } else if (K === SPOT.busstop && seat !== undefined && seat > 0.2) {
       z = seat; a = ACT.sit;
     } else if (K === SPOT.busstop) {
-      const o = (((k + 1) >> 1) * (k & 1 ? 1 : -1)) * 0.85, back = hash01(p * 91 + k) * 0.5;
-      x += rx * o - fx * back; y += ry * o - fy * back; face = h + (hash01(look ^ k) - 0.5) * 0.9;
+      // a loose line back along the kerb from where the front door will be (npc_spots.py), a little uneven, looking up the street or across
+      const o = -0.85 * k + (hash01(p * 57 + k) - 0.5) * 0.3, back = hash01(p * 91 + k) * 0.35;
+      x += rx * o - fx * back; y += ry * o - fy * back; face = h + (hash01(look ^ k) - 0.65) * 1.1;
     } else if (K === SPOT.stand && this.spLm[p] >= 0) { // a view worth a picture
       const o = (((k + 1) >> 1) * (k & 1 ? 1 : -1)) * 0.95, l = this.o.landmarks![this.spLm[p]];
       x += rx * o; y += ry * o; a = ACT.photo; face = Math.atan2(l.x - x, l.y - y);

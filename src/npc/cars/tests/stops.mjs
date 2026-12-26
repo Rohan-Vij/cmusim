@@ -110,7 +110,7 @@ export function watch(id, minutes = 20, player = 'none', { seed = 3, day = 20815
   const free = V.map((v) => v.shut - Math.max(v.opened, v.used ?? 0));
   // one bus that opens its doors behind another that has them open
   let pairs = 0; for (const a of V) for (const b of V) if (a !== b && b.t > a.t && b.t < a.shut) pairs++;
-  return { stop: `${id} ${stop.name}`, visits: V.length, V, row: {
+  return { stop: `${id} ${stop.name}`, visits: V.length, V, saw, row: {
     'bus to kerb at the front door, m': `${f(med(g))} (${f(Math.min(...g))}..${f(max(g))})`, 'rear door': f(med(V.map((v) => v.gap[1]))), 'angle, deg': `${f(med(V.map((v) => Math.abs(v.angle))), 1)} / ${f(max(V.map((v) => Math.abs(v.angle))), 1)}`,
     'stops short by, m': f(max(V.map((v) => v.short))), 'braking median / most, m/s2': `${f(med(V.map((v) => v.brake)))} / ${f(max(V.map((v) => v.brake)))}`, 'pulling away, m/s2': f(max(V.map((v) => v.up ?? NaN).filter(Number.isFinite))),
     'doors open after, s': f(med(V.map((v) => v.opened - v.stopped)), 1), 'moves after shut, s': f(med(V.map((v) => (v.go ?? NaN) - v.shut).filter(Number.isFinite)), 1), 'doors open, s': `${f(med(V.map((v) => v.shut - v.opened)), 0)} (${f(Math.min(...V.map((v) => v.shut - v.opened)), 0)}..${f(max(V.map((v) => v.shut - v.opened)), 0)})`,
