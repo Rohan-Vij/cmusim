@@ -65,6 +65,7 @@ Every field marked ? is optional; old specs stay valid.
                (default 1.9), "pose"?: "standing" (default) | "seated", "pedestal"?: "block" (dressed stone, default) | "rock"
                (rough granite boulder), "colour"?: the figure (bronze default); the figure faces heading.
                column: "size"?: [w, d, h] tapering monumental shaft (default [1.2, 1.2, 12] weathering steel).
+               lamp: "head": "cylinder" (white glass cylinder, no lantern); light_post_tall: "head": "bell" (bell lamp on a crook arm).
                cross: wooden three-bar cross, "height"? (3). utility_pole: "light": false = a bare pole (no cobra-head arm).
                flex_post: delineator, "colour" "#f2f2ee" white (default) or yellow, e.g. "#e6b520"; put a row on "along".
                dumpster / concrete_block / playground / gazebo ("size": [diameter, 0, eave h]): "size"?: [w, d, h].
@@ -188,6 +189,7 @@ SIZED = {"stands", "bleachers", "scoreboard", "pergola", "canopy", "kiosk", "fou
          "dumpster", "playground", "gazebo", "concrete_block"}
 STATUE_POSES = {"standing", "seated"}
 STATUE_PEDESTALS = {"block", "rock"}
+LAMP_HEADS = {"lamp": "cylinder", "light_post_tall": "bell"}
 # banner fields (src/landscape/banners.ts): design id, mount, optional post where the data has no lamp
 BANNER_DESIGNS = {"cmu_red", "cmu_mark", "cmu_tartan", "event_white", "we_cultivate", "doherty_entrance"}
 BANNER_MOUNTS = {"pole", "blade", "wall"}
@@ -740,6 +742,11 @@ def validate(spec, buildings, rep, roads=None):
                 rep.err(f"{ctx}: light must be true or false, and only on a utility_pole")
             elif not o["light"]:
                 p["light"] = False
+        if "head" in o:
+            if LAMP_HEADS.get(o["type"]) != o["head"]:
+                rep.err(f"{ctx}: head {o['head']!r} does not go with {o['type']} (only {LAMP_HEADS})")
+            else:
+                p["head"] = o["head"]
         for key, allowed in (("pose", STATUE_POSES), ("pedestal", STATUE_PEDESTALS)):
             if key in o:
                 if o["type"] != "statue":
