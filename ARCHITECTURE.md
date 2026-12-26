@@ -426,7 +426,7 @@ Rendering
   (see "Rendering services"). `src/render/depthFirst.ts`: depth-only twins of near building meshes, drawn first.
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
-  SMAA / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
   `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
