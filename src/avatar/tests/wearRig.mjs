@@ -39,14 +39,14 @@ export async function openRig() {
   }
 
   /** pose: clip at phase (null: rest); crouch: a landing's depth (m) */
-  function pose(d, clip, phase, { crouch = 0, twist = 0, lookYaw = 0, lookPitch = 0 } = {}) {
+  function pose(d, clip, phase, { crouch = 0, squat = 0, upright = false, twist = 0, lookYaw = 0, lookPitch = 0 } = {}) {
     for (const b of bones) { b.quaternion.copy(b.userData.q); b.position.copy(b.userData.p); }
     if (clip) {
       for (const c of player.list) c.weight = c.name === clip ? 1 : 0;
       const c = player.get(clip);
       c.timeScale = 1; c.time = 0; c.advance(c.duration * Math.min(phase, 0.999));
       player.update(0);
-      motion.spread = d.spread; motion.left = d.left; motion.stoop = d.stoop; motion.crouch = crouch; motion.twist = twist;
+      motion.spread = d.spread; motion.left = d.left + (clip === 'run' ? d.run : 0); motion.stoop = d.stoop; motion.crouch = crouch; motion.squat = squat; motion.upright = upright; motion.twist = twist;
       motion.lookYaw = lookYaw; motion.lookPitch = lookPitch;
       motion.apply();
     }
