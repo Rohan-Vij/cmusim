@@ -443,7 +443,12 @@ vec3 gPattern(int s, vec4 r0, vec2 p, float ang, float fp, out float rough, out 
 #endif
   if (pat == ${PAT.grass} || pat == ${PAT.turf}) {
     if (pat == ${PAT.grass}) c = gLawnTone(base, G_LAWN, G_DRY, G_CLOVER);
-    else c = base * (0.84 + 0.32 * G_LAWN);
+    else {
+      c = base * (0.84 + 0.32 * G_LAWN);
+#if CM_DETAIL >= 1
+      c *= 1.0 + (lsHash12(floor(p * 28.0)) - 0.5) * 0.36 * fineFade; // synthetic turf: coarse, even grain
+#endif
+    }
     c *= 1.0 + (G_TUFT - 0.5) * 0.16 * detail;
     c *= 1.0 + (grain - 0.5) * 0.3 * fineFade;
     if (stripes > 0.0) { float band = smoothstep(0.42, 0.58, abs(fract(q.x / (2.0 * stripes)) - 0.5) * 2.0); c *= mix(0.94, 1.06, band); }
