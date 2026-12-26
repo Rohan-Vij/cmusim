@@ -21,7 +21,7 @@ test('a bus at its stop: at the kerb, soft on the brake, people through the door
 });
 
 test('the way in to the kerb is smooth and has the tail in too', () => {
-  const b = { at: 100, pull: 2.4, ease: easing(2.4) };
+  const b = { at: 100, pull: 2.4, ease: easing(2.4), out: easing(2.4) };
   for (let o = 40; o < 140; o += 0.1) assert.ok(Math.abs(bayAt(b, o + 0.1) - bayAt(b, o)) < 0.1 * 0.18, `at ${o}`);
   for (const o of [87.8, 94, 100]) assert.equal(bayAt(b, o), 2.4);
   assert.equal(bayAt(b, 60), 0); assert.equal(bayAt(b, 130), 0);

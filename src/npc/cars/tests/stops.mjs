@@ -9,6 +9,7 @@ const { run, realCampus, MODE } = await import('../../people/tests/world.mjs');
 const { Traffic } = await import('../sim.ts');
 const { DOORS, Places } = await import('../places.ts');
 const { heights } = await import('../heights.ts');
+const { BEHIND } = await import('../busPlan.ts');
 const { pose } = await import('../pose.ts');
 
 const T = TYPES[BUS], HW = T.width / 2, BOARD = 64, WAITING = 6;
@@ -45,7 +46,7 @@ export function watch(id, minutes = 20, player = 'none', { seed = 3, day = 20815
       const st = ps.state, wall = { day, minute: minute + t / 60 };
       buses.step(sim, dt, wall); sim.step(dt, t0 + t + dt);
       for (const c of sim.cars) places.place(c, far(c));
-      const here = sim.cars.filter((c) => c.service && c.stopLane === stop.lane && Math.abs(c.stopAt - stop.s) < 0.5 && stop.s - c.s < 60);
+      const here = sim.cars.filter((c) => c.service && c.stopLane === stop.lane && (Math.abs(c.stopAt - stop.s) < 0.5 || Math.abs(c.stopAt + BEHIND - stop.s) < 0.5) && stop.s - c.s < 60);
       for (const c of here) if (!open.has(c.id)) { const v = { c, bus: buses.routeOf(c.service).no, t, brake: 0, jerk: 0, a: c.a, stopped: -1, opened: -1, shut: -1, on: 0, off: 0, idle: 0, held: 0, doorway: 0, left: 0, wait: 0, creep: 0, reopen: 0 }; open.set(c.id, v); visits.push(v); }
       for (const v of open.values()) {
         const c = v.c;
@@ -54,10 +55,10 @@ export function watch(id, minutes = 20, player = 'none', { seed = 3, day = 20815
         if (v.stopped < 0) { v.brake = Math.max(v.brake, -c.a); v.jerk = Math.max(v.jerk, Math.abs(c.a - v.a) / dt); }
         else if (v.shut > 0 && c.v > 0.05) { v.go ??= t; v.up = Math.max(v.up ?? 0, c.a); }
         v.a = c.a;
-        if (v.stopped < 0 && c.v < 0.05 && stop.s - c.s < 0.8) {
+        if (v.stopped < 0 && c.v < 0.05 && c.stopAt - c.s < 0.8) {
           v.stopped = t;
           const k = c.slot, hx = places.hx[k], hy = places.hy[k], side = (b) => { const o = T.fo + T.wb / 2 - b; return kerbAt(places.x[k] + hx * o + hy * HW, places.y[k] + hy * o - hx * HW, hx, hy); };
-          v.gap = [side(DOORS[0]), side(DOORS[1]), side(10.5)]; v.angle = (Math.atan2(v.gap[1] - v.gap[0], DOORS[1] - DOORS[0]) * 180) / Math.PI; v.short = stop.s - c.s;
+          v.gap = [side(DOORS[0]), side(DOORS[1]), side(10.5)]; v.angle = (Math.atan2(v.gap[1] - v.gap[0], DOORS[1] - DOORS[0]) * 180) / Math.PI; v.short = c.stopAt - c.s;
         }
         if (c.v < 0.05 && v.stopped > 0) v.still = t;
         if (c.doors > 0.6 && v.opened < 0) { v.opened = t; for (let i = 0; i < st.count; i++) if (ps.task[i] === WAITING && Math.hypot(st.x[i] - places.x[c.slot], -st.z[i] - places.y[c.slot]) < 10) v.wait++; }

@@ -23,7 +23,7 @@ export interface BusData {
   /** the line round the corners (scripts/bus-corners.mjs): the turn's two ends, [by, lead, tail, peak] of its Swing, what it still takes from the kerb (m), and whether it only fits this way */
   corners?: { a: [number, number]; b: [number, number]; swing: [number, number, number, number]; scrape?: number; only?: boolean }[];
   /** how far to the right of its lane's middle a bus stands at a stop, so that its doors are at the kerb (m; bus-corners.mjs) */
-  bays?: Record<string, number>;
+  bays?: Record<string, number | [pull: number, ease: number, out: number, pull2: number, ease2: number]>;
   routes: RouteData[];
 }
 /** a New York wall clock reading: days since 1970-01-01 of its date, minutes since its midnight */

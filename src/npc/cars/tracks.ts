@@ -65,6 +65,8 @@ export class Track {
 
   /** a scheduled bus beside this lane that has to get in, and until when it asks: the next one behind lets it */
   asked: any = null;
+  /** buses that stand in a bay beside the lane: not in `cars`, the traffic drives past */
+  readonly bayed: any[] = [];
   askedTill = 0;
 
   // ---- turns

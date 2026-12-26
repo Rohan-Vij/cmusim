@@ -21,6 +21,13 @@ One weekday headway per route is published; the busier peaks and quieter evening
 ## At a stop
 - The bus pulls over to the kerb: `bays` in `public/data/bus_routes.json` holds the metres to the right per route and stop, written
   by `bus-corners.mjs`, which keeps the wheels off the kerb and the body off poles and parked cars. The tail follows (`Buses.bay`).
+- Bus bays: 4407 (Morewood westbound) and 7117 (in front of the Cohon Center); no other route stop has one (satellite and Street
+  View, December 2026). Their outline is `streets.bays` in `data/landscape/forbes_corridor.json`: part of the carriageway, so kerb,
+  step and walk follow. A stop with 2.9 m or more to the kerb (these two and 2638, a wide kerb lane) is listed as
+  `[metres over, over how many m in, out, metres over and m in for a second bus behind the first]`. A bus that is clear of the lane
+  leaves its queue (`Car.bayed`, `Track.bayed`), the traffic drives past, and `Traffic.merge` lets it out through a gap; after 3 s
+  somebody gives way. A bus coming out indicates left until it is in the lane.
+- `at` in `data/bus_routes.json` corrects where a stop is, 2 m behind the front bumper's place.
 - People wait in a loose line from where the front door stops. `route_stops()` in `pipeline/npc_spots.py` puts that line at every
   route stop with room for it; 1165 and 7653, at the map's edge, have none.
   Stops without a route draw hardly anybody; at the others most people wait in the rush hours. Whoever finds a player in the doorway
@@ -33,11 +40,13 @@ One weekday headway per route is published; the busier peaks and quieter evening
 - 2571: at the edge of the map.
 - Left out: 83, 82, 64, and the CMU and Pitt shuttles.
 
-After a new network: the clearance table first (`npc-fit.mjs --write`), then `bus-corners.mjs`, then the tests. They print the stops
+After a changed kerb or bay: `build_ground`, `build_landscape`, `build_bridges`, `patch_terrain.py <window>` (only there; the rest of the
+terrain keeps its bytes), `build_npc_nav`. After a new network: the clearance table first (`npc-fit.mjs --write`), then `bus-corners.mjs`, then the tests. They print the stops
 driven past, by route.
 
 ## Tests
 - `node --test src/npc/cars/tests/buses.test.mjs`: routes and a rush hour (a minute; `QUICK=1`: a quarter of it).
+- `bays.test.mjs`: the bus bays in rush hour. `node src/npc/cars/tests/bays.mjs [--drive]` prints every stop's share in the lane.
 - `stops.test.mjs`: the way in to the kerb, and people at a busy stop. `signs.test.mjs`: the signs stand outside both bus models.
 - `node src/npc/cars/tests/stops.mjs [stops] [minutes] [none|front|door] [--list]` measures stops: gap and angle to the kerb,
   braking, doors, people. `front` and `door` put the player in the bus's way or in its doorway.
