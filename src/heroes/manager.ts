@@ -82,6 +82,7 @@ export class HeroLOD extends THREE.LOD {
     const was0 = this.getCurrentLevel() === 0 && lv[0].object.visible;
     const near = ready && d < this.lod1Distance * (was0 ? 1 + HYST : 1 - HYST);
     lv[0].object.visible = near;
+    if (near) for (const m of lv[0].object.children) if (m.userData.cmFar) m.visible = d < m.userData.cmFar; // (water marks: src/render/streaks.ts)
     lv[1].object.visible = !near;
     (this as unknown as { _currentLevel: number })._currentLevel = near ? 0 : 1;
   }

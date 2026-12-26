@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import manifest from 'virtual:hero-pack';
 import { classFor, resolveMaterial, shellClass } from './materialLibrary';
-import { streakMaterial, stripGeometry } from '../render/streaks';
+import { FAR, streakMaterial, stripGeometry } from '../render/streaks';
 import { PACK_MAGIC, type MaterialRole, type PackGeometry, type PackHeader, type PackHero, type PackManifest, type PackMaterial, type PackMesh, type Stream } from './packFormat';
 import type { Lod0, SignInfo } from './proxies';
 
@@ -162,6 +162,7 @@ export async function packedLod0(id: string): Promise<Lod0 | null> {
     m.name = `${id}:streaks`;
     m.userData.noBatch = true;
     m.userData.collider = false;
+    m.userData.cmFar = FAR; // no draw at all from further off (HeroLOD.update)
     m.raycast = () => {}; // (nothing to point at)
     freeze(m);
     group.add(m);

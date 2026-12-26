@@ -7,7 +7,8 @@ import { NOISE_CELLS, renderUniforms } from './materials';
  * snow or wetness of their own and look right at any hour; one tap of the shared noise makes the runs. Past FAR m the
  * vertex shader drops them, so a far wall pays nothing, and they are off at low.
  */
-const NEAR = 40, FAR = 85;
+const NEAR = 40;
+export const FAR = 85;
 
 const VERT = /* glsl */ `
 attribute vec4 cmStreak;
