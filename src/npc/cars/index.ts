@@ -54,7 +54,7 @@ export const makeCars: MakePart = async (ctx: NpcContext): Promise<NpcPart> => {
       if (b.z !== undefined && z === z && Math.abs(b.z - z) > 1.05 + 0.12 * r) continue;
       if (b.z !== undefined && b.z - ctx.ground(b.x, b.y, b.z) > 1) continue;
       const o = (out[n++] ??= { x: 0, y: 0, vx: 0, vy: 0, radius: 0, z: 0 });
-      o.x = b.x; o.y = b.y; o.vx = b.vx; o.vy = b.vy; o.radius = b.radius; o.z = b.z; o.yields = false;
+      o.x = b.x; o.y = b.y; o.vx = b.vx; o.vy = b.vy; o.radius = b.radius; o.z = b.z; o.yields = false; o.boards = false;
     }
     return n;
   };

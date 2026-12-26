@@ -33,9 +33,10 @@ data/overrides.json     → public/models/*.glb                                 
   Parking lots (which lots get cars, their stall layout, occupancy, measured rows, garage roof decks): `data/parking.json`.
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
-  `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
+  `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
   `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
-  final trees), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
+  final trees), `pipeline/build_terrain.py` (after the ground and landscape, whose paving it evens, see "Even ground";
+  the steps before it read the raw lidar raster, not `terrain.bin`), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
   cuts the `streets.json` kerbs inside the deck footprints; `build_ground.py` already draws no kerb, and so no sidewalk
   band, across a carriageway where it runs onto a bridge), `pipeline/build_railway.py` (after the bridges: heights from
   the terrain, level crossings from the `streets.json` roads, the decks over the line from `bridges.json`) and
@@ -57,6 +58,19 @@ data/overrides.json     → public/models/*.glb                                 
   the others through `src/env.ts`, `window` events and `userData` flags (the frozen contracts below).
 - **Shell**: `index.html`, `src/main.ts` (boot order, render loop, `window.cmusim` test API),
   `src/ui/loading.ts`, `src/perf/`, `src/style.css` and `src/ui/theme.css`.
+
+## Even ground
+
+The 1 m lidar surface is noisy under paving: walls, banks and building edges bleed into the walks beside them.
+`pipeline/condition_terrain.py` (called by `pipeline/build_terrain.py` after `data/terrain_patches.json`) corrects it
+once, in the data, so everything that samples `terrain.heightAt()` moves together and nothing costs more at run time.
+One least-squares fit takes short waves (under about 16 m) out of walks and roads along their centre lines, gives walks a
+small cross slope, keeps squares gently planar, sets a walk 0.14 m over the gutter at a full kerb and ramps it about 1:12
+at a dropped one, and fades out over the lawn. A height moves at most 0.15 m; more (0.5 m, 1 m beside a building or on a
+bank) only for a recorded reason, which the build log counts. Held: stairs, ramps, bridge decks and their landings, the railway, water, the
+buggy course's roadway and authored terrain patches (inside their `blend`). Anchored: doors, stair ends, and the ground where hero
+models stand on it. `pipeline/ground_model.py` is the shared model of what is painted where;
+`pipeline/audit_walks.py` measures the result (bumps, cross slope, steps, kerb heights; `--compare old.bin`).
 
 ## Coordinate frame
 
@@ -430,6 +444,11 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways, `soft` where a tree lawn is
   behind the kerb: a short steep back instead of the slope up to a sidewalk) with flared ramps.
+- Street paint of `streets.json` comes from `pipeline/road_paint.py` (called by `build_ground.py`): lines stop at the crossing
+  street, meet across way joints and at the ends of hand-placed lines; one stop bar per approach; arrows from OSM `turn:lanes`.
+  Its `section()` gives the NPC lanes the same lane edges (`npc_lanes.py`). Red bus lanes are a spec's `bus_lanes`
+  (`pipeline/bus_lanes.py`), a two-way bikeway is a road override (`bikeway`). `pipeline/audit_markings.py` checks the paint,
+  and the NPC lanes against it, by numbers: run it after a rebuild (`--list`, `--near x y r`).
 - Street sidewalks are ground classes, not meshes: `pipeline/sidewalks.py` (called by `build_ground.py`) walks every
   kerb run in 1 m stations, matches each to its street and side, and lays a band of that side's width behind its
   tree lawn (`data/sidewalks.json`, imagery-checked per street; presence from OSM sidewalk ways and tags), paved

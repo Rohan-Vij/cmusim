@@ -30,13 +30,30 @@ test('the day is as it was, the night has a floor', () => {
   assert.equal(traffic(0, 2.4, 6), 0);
 });
 
+/** the share of 20 s windows in five minutes with a car within 70 m of (x, y), over six starts: one alone is luck */
+function carsBy(x, y) {
+  const at = [0, 0];
+  let windows = 0, passed = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const sim = new Traffic({ nav: world.nav, signals: new SignalClock(world.nav), types: TYPES, seed, visible: (a, b) => Math.hypot(a - x, b - y) < 200, focus: () => ({ x, y }) });
+    sim.target = Math.round(6 * sim.net.laneLength / 1000 * traffic(CARS.medium, 2.4, 6));
+    sim.fill(true);
+    let any = false;
+    for (let k = 1; k <= 9000; k++) {
+      sim.step(1 / 30, 1.8e9 + k / 30);
+      if (k % 15 === 0) any ||= sim.cars.some((c) => { c.front.at(Math.max(0, c.s), at); return Math.hypot(at[0] - x, at[1] - y) < 70; });
+      if (k % 600 === 0) { windows++; if (any) passed++; any = false; }
+    }
+  }
+  return passed / windows;
+}
+
 for (const [name, x, y, cars] of [['Forbes', -6, -59, true], ['the Cut', 222, -122, false], ['Craig', -268, -40, true], ['Fifth', -28, 239, true]]) {
   test(`${name} at 2:24 on 26 December`, () => {
     const sim = new Traffic({ nav: world.nav, signals: world.signals, types: TYPES, seed: 4, visible: (a, b) => Math.hypot(a - x, b - y) < 200, focus: () => ({ x, y }) });
     sim.target = Math.round(6 * sim.net.laneLength / 1000 * traffic(CARS.medium, 2.4, 6));
     sim.fill(true);
-    const at = [0, 0], away = (c) => { c.front.at(Math.max(0, c.s), at); return Math.hypot(at[0] - x, at[1] - y); };
-    let people = 0, steps = 0, none = 0, longest = 0, last = 0, windows = 0, passed = 0, any = false;
+    let people = 0, steps = 0, longest = 0, last = 0;
     world.center = [x, y];
     const r = run(world, {
       seconds: 300, density: PEOPLE.medium, capacity: 400, lamps, cam: () => [x, y, groundAt(x, y) + 1.7], env: NIGHT, watch: false,
@@ -47,15 +64,14 @@ for (const [name, x, y, cars] of [['Forbes', -6, -59, true], ['the Cut', 222, -1
         let n = 0;
         for (let i = 0; i < S.state.count; i++) if (Math.hypot(S.state.x[i] - x, -S.state.z[i] - y) < 70) n++;
         people += n; steps++;
-        if (n) last = t; else { none++; longest = Math.max(longest, t - last); }
-        any ||= sim.cars.some((c) => away(c) < 70);
-        if (steps % 40 === 0) { windows++; if (any) passed++; any = false; }
+        if (n) last = t; else longest = Math.max(longest, t - last);
       },
     });
-    const say = `${(people / steps).toFixed(1)} people within 70 m, nobody for ${longest.toFixed(0)} s at most, cars in ${passed} of ${windows} times 20 s, ${r.sim.state.count} people and ${sim.cars.length} cars in all`;
+    const share = cars ? carsBy(x, y) : 0;
+    const say = `${(people / steps).toFixed(1)} people within 70 m, nobody for ${longest.toFixed(0)} s at most, cars in ${Math.round(share * 100)}% of the times 20 s, ${r.sim.state.count} people and ${sim.cars.length} cars in all`;
     assert.ok(longest <= 10, say);
     assert.ok(people / steps > 2 && r.sim.state.count < 130, say);
-    if (cars) assert.ok(passed >= windows * 0.75, say);
+    if (cars) assert.ok(share >= 0.75, say);
     console.log(`${name}: ${say}`);
   });
 }
