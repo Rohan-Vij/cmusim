@@ -36,8 +36,8 @@ export interface BuggyWorld {
   /** first hit along a ray (dir normalized) within max, or null; both sides of a triangle count */
   raycast?: ((origin: THREE.Vector3, dir: THREE.Vector3, max: number) => RayHit | null) | null;
   curbs?: CurbQuery | null;
-  /** grip of the ground at three.js (x, z) with today's weather at this speed (m/s), 1 = dry asphalt (the race car's tyres) */
-  gripAt?: ((x: number, z: number, speed: number) => number) | null;
+  /** grip under a car at three.js (x, y, z) with today's weather at this speed (m/s), 1 = dry asphalt (the race car's tyres); well above the ground is a bridge deck */
+  gripAt?: ((x: number, y: number, z: number, speed: number) => number) | null;
   /** tree trunks (the walker's TrunkSet); a buggy hits them like walls */
   trunks?: TrunkQuery | null;
   /** things that move on their own and that no buggy can move: NPC vehicles, the train (src/physics/boxes.ts) */
@@ -244,7 +244,7 @@ export class BuggyBody {
     this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.v = speed;
     if (this.spec.tyres) {
       // another player's car: how far it slides shows in where it goes against where it points
-      this.vLat = aside; this.grip = world.gripAt?.(x, z, this.speed) ?? 1;
+      this.vLat = aside; this.grip = world.gripAt?.(x, this.pos.y, z, this.speed) ?? 1;
       const slip = Math.abs(speed) + Math.abs(aside) > 4 ? clamp((Math.atan2(Math.abs(aside), Math.abs(speed)) - 0.16) / 0.3, 0, 1) : 0;
       this.tyres.rear += (slip - this.tyres.rear) * Math.min(1, dt * 10); this.tyres.front = this.tyres.rear * 0.6;
     }
@@ -315,9 +315,8 @@ export class BuggyBody {
     const h = dt / n;
     if (world.boxes?.n) this.shoved(world);
     if (this.spec.tyres) {
-      // (on a deck the ground below doesn't count)
-      const p = this.pos, up = p.y > world.heightAt(p.x, p.z) + 0.4;
-      this.grip = up ? 1 : world.gripAt?.(p.x, p.z, this.speed) ?? 1;
+      const p = this.pos;
+      this.grip = world.gripAt?.(p.x, p.y, p.z, this.speed) ?? 1;
     }
     for (let i = 0; i < n; i++) this.substep(h, ctl, world);
     this.pushForce = 0;

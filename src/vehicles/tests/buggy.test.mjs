@@ -719,7 +719,7 @@ test('active aero: flat on the straight, closed in a corner, up when braking; it
 
 /** the race car at v m/s on a road of this grip (or a rule for it), through steps of [seconds, controls]; what it did in each */
 function drive(v, steps, grip = 1, spec = RACECAR, dt = DT) {
-  const w = world(flat, [], { gripAt: (x, z, speed) => typeof grip === 'number' ? grip : grip(speed) }), b = new BuggyBody(spec);
+  const w = world(flat, [], { gripAt: (x, y, z, speed) => typeof grip === 'number' ? grip : grip(speed) }), b = new BuggyBody(spec);
   b.place(0, 0, 0, w); b.occupied = true; b.brakeHold = false; b.freePlay = true; b.v = v;
   const out = steps.map(([t, c]) => {
     const r = { front: 0, rear: 0, slip: 0 };

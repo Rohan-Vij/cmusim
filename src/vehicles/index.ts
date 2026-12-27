@@ -140,7 +140,8 @@ export class BuggySystem {
       // (not on a race's ride: its result never depends on the traffic, which is off the course then: src/npc/closure.ts)
       get boxes() { return exitLocked() ? null : opts.boxes?.() ?? null; },
       bodies: this.bodies,
-      gripAt: (x, z, speed) => groundGrip(classAt(terrain.ground, x, z), env.wetness, env.snowCover, speed),
+      // (on a deck the ground below doesn't count, the weather does)
+      gripAt: (x, y, z, speed) => groundGrip(y > terrain.heightAt(x, -z) + 0.4 ? null : classAt(terrain.ground, x, z), env.wetness, env.snowCover, speed),
     };
     this.mode.world = this.world;
     this.remote = new RemoteBuggies(this.models, () => this.world);
