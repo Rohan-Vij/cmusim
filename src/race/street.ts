@@ -3,7 +3,7 @@ import streetData from '../../data/race/street_course.json';
 import type { MapCourse } from '../ui/minimap';
 import type { BuggyHandle, PlayersSource, SharedStateClient, SpawnBuggy } from './contracts';
 import { Course, fmtTime, standings, type CourseData, type Race, type RaceOp, type RaceState } from './core';
-import type { CourseGuide } from './guide';
+import type { CourseGuide, GuideStyle } from './guide';
 import type { LobbyView, RaceHud, SplitRow } from './hud';
 import { LocalRaceStore } from './localShared';
 import type { RaceApp } from './session';
@@ -34,7 +34,7 @@ export interface StreetOptions {
   hud: RaceHud;
   /** the height of the road at local x, y, from about `near`: decks too */
   road: (x: number, y: number, near: number) => number;
-  guide: (course: Course, ground: (x: number, y: number) => number) => CourseGuide;
+  guide: (course: Course, ground: (x: number, y: number) => number, style: GuideStyle) => CourseGuide;
   clearTraffic?: (x: number, y: number, r: number) => void;
   /** the lobby is to be drawn again */
   changed: () => void;
@@ -72,7 +72,7 @@ export class StreetRace {
 
   constructor(private readonly app: RaceApp, private readonly o: StreetOptions) {
     this.local = new LocalRaceStore(this.course, () => Date.now(), STREET_KEY, OFFLINE);
-    this.guide = o.guide(this.course, (x, y) => this.ground(x, y));
+    this.guide = o.guide(this.course, (x, y) => this.ground(x, y), 'paint');
     const listen = (src: SharedStateClient) => src.subscribe(STREET_KEY, (value, op) => {
       if (src !== this.store) return;
       const st = value as RaceState | undefined;

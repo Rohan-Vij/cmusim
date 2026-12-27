@@ -54,7 +54,7 @@ export function installRace(app: RaceApp, opts: RaceOptions & { street?: Pick<St
   controller.setGuide(guide);
   const street = opts.street ? new StreetRace(app, {
     ...opts.street, shared: opts.shared, players: opts.players, name: opts.name ?? (() => 'Racer'), hud: controller.hud,
-    guide: (sc, ground) => { const g = buildGuide(sc, ground); app.scene.add(g.group); return g; }, changed: () => controller.refreshLobby(),
+    guide: (sc, ground, style) => { const g = buildGuide(sc, ground, style); app.scene.add(g.group); return g; }, changed: () => controller.refreshLobby(),
   }) : null;
   controller.street = street;
   if (new URLSearchParams(location.search).has('raceline')) markers.showLine(true);

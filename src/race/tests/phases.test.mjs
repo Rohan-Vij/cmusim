@@ -6,6 +6,7 @@
 // 3. jitter: progress oscillating around each boundary (checkpoint noise, rolling back) never fires a phase twice
 // 4. a detour far off the line fires nothing until the racer is back; then the missed phases follow in order
 // 5. the guide's chevrons stay inside the kerb-free corridor (COURSE_KERB_FREE) on the whole course
+// 6. the street race's guide: flat, few on a straight, a sign over each turn that points the way it goes
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -145,4 +146,32 @@ test('lanes: three 7 ft lanes, Lane 1 on the right, staggered starts, the grid b
     assert.ok(g.s < gates[0].s, `slot ${k} behind the start gate`);
   }
   assert.ok(course.laneLat(0, course.start) < course.laneLat(2, course.start), 'Lane 1 right of Lane 3');
+});
+
+test('street race guide: lies on the road, thins out on straights, points each turn the right way', async () => {
+  globalThis.addEventListener ??= () => {};
+  globalThis.removeEventListener ??= () => {};
+  const { buildGuide, findBends, PAINT_FAR } = await import('../guide.ts');
+  const c = new Course(JSON.parse(readFileSync(new URL('../../../data/race/street_course.json', import.meta.url), 'utf8')));
+  const turns = findBends(c).filter((b) => Math.abs(b.turn) > 0.6);
+  assert.ok(turns.length >= 8 && turns.length <= 14, `${turns.length} turns`);
+  const g = buildGuide(c, () => 0, 'paint'), signs = g.group.getObjectByName('race-guide:signs'), chev = g.group.getObjectByName('race-guide:chevrons');
+  g.setVisible(true);
+  chev.geometry.computeBoundingBox();
+  assert.ok(chev.geometry.boundingBox.max.y - chev.geometry.boundingBox.min.y < 1e-6, 'flat');
+  for (const b of turns) {
+    g.update(b.from - 40, 1, 0);
+    assert.ok(signs.count >= 3);
+    const near = g.chevrons.length, m = signs.instanceMatrix.array;
+    assert.ok(near >= 6 && g.chevrons.every((q) => q.s - (b.from - 40) <= PAINT_FAR && q.fade <= 0.6));
+    // the first sign's chevrons point (+Z of each) to the side the road goes; all of it over 3.5 m up
+    const p = c.sample(b.from), right = m[8] * p.ty + m[10] * p.tx;
+    assert.ok(b.turn < 0 ? right > 0.99 : right < -0.99, `turn at ${b.from}`);
+    assert.ok(m[13] - 0.75 > 3.5);
+  }
+  // Fifth Ave: a straight
+  g.update(1450, 3, 0);
+  assert.equal(signs.count, 0);
+  assert.ok(g.chevrons.length <= 4, `${g.chevrons.length} on a straight`);
+  g.dispose();
 });

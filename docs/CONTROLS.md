@@ -105,7 +105,7 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 |---|---|
 | R | open / close the race lobby (solo time trial, create, join, start, leave, leaderboard). The lobby frees the mouse |
 | Esc | close the lobby |
-| CMR street race (lobby tab) | one 2.5 mile lap for the race car through Oakland and campus, in real traffic: Forbes, Morewood, Fifth, Bigelow, Schenley Dr, Tech St, Margaret Morrison. You drive as usual; pass each lit gate in order. E puts you back on the road at a standstill, R > Leave ends it. The traffic is each player's own, so racers do not meet the same cars |
+| CMR street race (lobby tab) | one 2.5 mile lap for the race car through Oakland and campus, in real traffic: Forbes, Morewood, Fifth, Bigelow, Schenley Dr, Tech St, Margaret Morrison. You drive as usual; pass each lit gate in order. Red arrows lie on the road (every 20 m on a straight, every 5 m into a turn) and amber arrows hang over each turn, above the traffic. E puts you back on the road at a standstill, R > Leave ends it. The traffic is each player's own, so racers do not meet the same cars |
 | W | while a pusher has the bar: tap on each beat of their stride (the beat meter at the bottom shows the beats coming); the green beat in a hand-off zone hands the buggy to the next pusher. With no pusher on: hold to push yourself along, under 15 mph |
 
 On the grid you sit in a buggy, held until GO. A/D steer, Space brakes, S brakes then backs up once stopped; the pushers push on the hills.
