@@ -160,6 +160,8 @@ Shell and data
 - Sound (its own chunk). `src/audio/world.ts` reads the systems and never writes to them: the avatar's gait phase (`Avatar.gait`,
   `gaitPhase`) for steps on `terrain.ground.classAt()`, `NpcPart.walkers` / `near` for people's steps and the murmur, the traffic's
   cars, `trainLine`, buggies, birds, `env`. Steps and events run every frame, moving things at 20 Hz, beds and birds at 5 Hz.
+  `src/audio/raceCar.ts` is the electric race car: motor layers (power, power off, inverter) by speed and load, road, brakes, tyres by grip and
+  weather, one-shots for getting in and out, flaps, kerbs and crashes; the nearest three other players' cars from their speed and velocity alone.
   `src/audio/engine.ts` is the mixer: 24 fixed voices (lowpass, gain, stereo pan) handed out by loudness, one volume, one limiter.
   `src/audio/logic.ts` holds the decisions (surfaces, footfalls, falloff, Doppler, seasons, voice pool, loop crossfade) with no
   Web Audio in it. `src/audio/sounds.ts` lists the sounds; `src/audio/bank.ts` readies each on first use, from the recordings in
@@ -723,7 +725,7 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   grade, clearance, line of sight, other buggies; aligns with the road).
 - `src/vehicles/tyres.ts`: pure: the race car's grip (`BuggySpec.tyres`): each axle's slip angle and limit, shared by steering, power and brakes, weight transfer,
   handbrake and locked wheels; road grip from the ground class and the weather (`BuggyWorld.gripAt`). Buggies have none and keep the simple rule in physics.ts,
-  so races on them are unchanged. `src/vehicles/skids.ts`: tyre marks and smoke, for remote cars too; the squeal is in `src/audio/world.ts`.
+  so races on them are unchanged. `src/vehicles/skids.ts`: tyre marks and smoke, for remote cars too; the squeal is in `src/audio/raceCar.ts`.
 - `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights whose
   light follows the ground and climbs walls: `src/vehicles/beam.ts`, tail and brake lights; five shared lamp materials); `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).
   Active aero: `BuggyBody.flap` (1 flat, 0 grip, -1 air brake; `trim()`) changes drag and tyre load and turns the glb's FLAP_* nodes.

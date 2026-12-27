@@ -169,9 +169,9 @@ export class Pool {
 /**
  * Ready a decoded or made sound for playing: a loop's end is laid over its start (equal power), so it repeats without a
  * seam and MP3 padding does not matter; a one-shot loses the silence before it (some decoders keep the encoder's delay)
- * and gets a short fade at the end. Loops are brought to an RMS of 0.1, one-shots to a peak of 0.5.
+ * and gets a short fade at the end. `exact`: a loop that already closes on itself, only levelled. Loops are brought to an RMS of 0.1, one-shots to a peak of 0.5.
  */
-export function finish(x: Float32Array, rate: number, loop: boolean): Float32Array<ArrayBuffer> {
+export function finish(x: Float32Array, rate: number, loop: boolean, exact = false): Float32Array<ArrayBuffer> {
   let out: Float32Array<ArrayBuffer>;
   const n = x.length;
   let top = 0;
@@ -180,9 +180,9 @@ export function finish(x: Float32Array, rate: number, loop: boolean): Float32Arr
   if (loop) {
     // (an encoder's padding: silence at either end)
     let a = 0, b = n;
-    while (a < n / 4 && Math.abs(x[a]) < top * 1e-3) a++;
-    while (b > (3 * n) / 4 && Math.abs(x[b - 1]) < top * 1e-3) b--;
-    const len = b - a, f = Math.floor(Math.min(len * 0.25, rate * 0.6));
+    if (!exact) while (a < n / 4 && Math.abs(x[a]) < top * 1e-3) a++;
+    if (!exact) while (b > (3 * n) / 4 && Math.abs(x[b - 1]) < top * 1e-3) b--;
+    const len = b - a, f = exact ? 0 : Math.floor(Math.min(len * 0.25, rate * 0.6));
     out = new Float32Array(len - f);
     for (let i = 0; i < out.length; i++) out[i] = x[a + i];
     for (let i = 0; i < f; i++) { const t = (i / f) * (Math.PI / 2); out[i] = x[a + i] * Math.sin(t) + x[a + len - f + i] * Math.cos(t); }
