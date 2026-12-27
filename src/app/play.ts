@@ -128,7 +128,7 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   };
   const carLock = { toast: '', car: () => race.street?.reset() };
   const ride = (lock: NonNullable<typeof buggies.exitLock>, variant?: string) => (at: THREE.Vector3, headingDeg: number): RaceBuggy => {
-    const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG, variant)!;
+    const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG, variant, { keep: true })!;
     const body = h.body;
     const state = { position: body.pos, velocity: new THREE.Vector3(), speed: 0 };
     const release = () => {

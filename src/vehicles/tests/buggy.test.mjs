@@ -12,6 +12,7 @@ import { Beam } from '../beam.ts';
 import { CM_HEAD_DECL, CM_HEADLIGHTS, HEAD_COLS, HEAD_MAX, HEAD_FLOATS, Headlights, headUniforms } from '../../render/headlights.ts';
 import { Pack, dashBars, lampsWanted } from '../dash.ts';
 import { DriveMode } from '../drive.ts';
+import { PARKED, overdue } from '../parked.ts';
 import { BuggyBody, PUSH_MAX, RACE_PUSH_ACC, RACE_PUSH_MAX } from '../physics.ts';
 import { findSpawn } from '../placement.ts';
 import { BUGGY_IDS, BUGGY_SPECS, FREE_RIDE, RACECAR, VEHICLE_IDS, buggySpec } from '../specs.ts';
@@ -895,4 +896,10 @@ test('springs: creases in the road stay in the wheels, it keeps its grip, and it
     assert.ok(b.sleeping && Math.abs(b.pos.y - 0.15) < 0.005 && Math.abs(b.pitch) < 0.004, `${b.sleeping} ${b.pos.y} ${b.pitch}`);
     assert.ok(b.travel.every((t) => Math.abs(t) < 0.01));
   }
+});
+
+test('parked cars go by themselves: sooner when you are far, never from under your hand', () => {
+  assert.ok(!overdue(PARKED.away - 1, 500) && overdue(PARKED.away + 1, 500));
+  assert.ok(!overdue(PARKED.away + 1, 20) && overdue(PARKED.near + 1, 20));
+  assert.ok(!overdue(1e6, 2));
 });

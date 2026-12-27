@@ -26,6 +26,7 @@ import { BuggyModels, type BuggyVisual } from './model';
 import { BuggyBody, type BuggyWorld, type RayHit, type TrunkQuery } from './physics';
 import { classAt, findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
 import { Mirror } from './mirror';
+import { PARKED, overdue } from './parked';
 import { RemoteBuggies } from './remote';
 import { Skids } from './skids';
 import { groundGrip } from './tyres';
@@ -66,7 +67,7 @@ export interface BuggySystemOptions {
   spawnKey?: string;
   /** where buggy_<id>.glb live (default <base>models/vehicles/) */
   baseUrl?: string;
-  /** spawned buggies kept at once (the oldest empty one goes) */
+  /** empty ones kept at once (the oldest goes; default PARKED.most) */
   maxBuggies?: number;
 }
 
@@ -80,7 +81,11 @@ export interface BuggyHandle {
   remove(): void;
 }
 
-interface Buggy extends BuggyHandle { setOccupied(on: boolean): void; sync(): void; born: number }
+interface Buggy extends BuggyHandle {
+  setOccupied(on: boolean): void; sync(): void; born: number;
+  /** s since somebody sat in it (parked.ts); `kept`: a race's own, only the race takes it away */
+  empty: number; kept: boolean;
+}
 
 const ENTER_DIST = 2.2;
 const DRAW_DIST = 300;
@@ -93,6 +98,7 @@ export class BuggySystem {
   readonly remote: RemoteBuggies;
   readonly world: BuggyWorld;
   readonly buggies: Buggy[] = [];
+  private readonly going: { visual: BuggyVisual; t: number }[] = [];
   /** tyre marks and smoke of the race cars */
   readonly skids = new Skids();
   /** the race car's rear-view mirror (src/main.ts lets the pipeline draw it) */
@@ -216,7 +222,7 @@ export class BuggySystem {
    * Put a buggy at three.js (x, z) facing `yaw` (radians, three.js rotation.y), on the ground, parking brake on.
    * No placement check unless opts.validate (race grids place their own).
    */
-  spawnBuggy(at: { x: number; z: number }, yaw: number, variant?: string, opts: { validate?: boolean } = {}): BuggyHandle | null {
+  spawnBuggy(at: { x: number; z: number }, yaw: number, variant?: string, opts: { validate?: boolean; keep?: boolean } = {}): BuggyHandle | null {
     const spec = buggySpec(variant ?? BUGGY_IDS[this.nextVariant++ % BUGGY_IDS.length]);
     if (opts.validate) {
       const r = findSpawn(spec, at.x, at.z, yaw, this.world, this.placementOpts());
@@ -230,7 +236,7 @@ export class BuggySystem {
     const id = this.nextId++;
     const self = this;
     const b: Buggy = {
-      id, variant: spec.id, body, visual, born: performance.now(),
+      id, variant: spec.id, body, visual, born: performance.now(), empty: 0, kept: !!opts.keep,
       release() { body.brakeHold = false; body.wake(); },
       remove() { self.remove(b); },
       setOccupied(on: boolean) { visual.setOccupied(on); },
@@ -257,22 +263,53 @@ export class BuggySystem {
     return b;
   }
 
-  remove(h: BuggyHandle) {
+  remove(h: BuggyHandle, slowly = false) {
     const i = this.buggies.indexOf(h as Buggy);
     if (i < 0) return;
     if (this.driving === h) this.exit();
     this.buggies.splice(i, 1);
     this.bodies.splice(this.bodies.indexOf(h.body), 1);
-    h.visual.dispose();
+    if (slowly) this.going.push({ visual: h.visual, t: 0 });
+    else h.visual.dispose();
     dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'vehicles', id: `buggy:${h.id}` } }));
   }
 
   private trim() {
-    const max = this.opts.maxBuggies ?? 8;
-    while (this.buggies.length >= max) {
-      const old = this.buggies.filter((b) => b !== this.driving).sort((a, b) => a.born - b.born)[0];
-      if (!old) break;
-      this.remove(old);
+    const spare = this.spare().sort((a, b) => b.empty - a.empty), max = this.opts.maxBuggies ?? PARKED.most;
+    while (spare.length >= max) this.fade(spare.shift()!);
+  }
+
+  /** the ones nobody sits in and no race owns */
+  private spare() { return this.buggies.filter((b) => b !== this.driving && !b.kept && !b.body.occupied); }
+
+  /** Every empty car goes now (Backspace, the phone's CLEAR CARS); returns how many. */
+  clearParked(): number {
+    const gone = this.spare();
+    for (const b of gone) this.fade(b);
+    this.toast(gone.length ? `Cleared ${gone.length} parked car${gone.length > 1 ? 's' : ''}` : 'No parked cars to clear');
+    return gone.length;
+  }
+
+  /** Out of the way at once, out of sight in a moment. */
+  private fade(b: Buggy) {
+    this.remove(b, b.visual.root.visible);
+  }
+
+  /** What stood about too long goes; what is going shrinks. */
+  private tidy(dt: number) {
+    if (this.buggies.length) {
+      const { pos } = this.viewer();
+      for (const b of this.spare()) {
+        b.empty += dt;
+        if (overdue(b.empty, Math.hypot(b.body.pos.x - pos.x, b.body.pos.z - pos.z))) this.fade(b);
+      }
+      if (this.driving) this.driving.empty = 0;
+    }
+    for (let i = this.going.length - 1; i >= 0; i--) {
+      const g = this.going[i];
+      g.t += dt / 0.35;
+      if (g.t < 1) g.visual.root.scale.setScalar(1 - g.t * g.t);
+      else { g.visual.dispose(); this.going.splice(i, 1); }
     }
   }
 
@@ -379,6 +416,7 @@ export class BuggySystem {
     }
     const seat = this.driving?.visual.live && this.mode.view === 'driver' ? this.driving : null;
     this.mirror.update(seat?.body ?? null, seat?.visual.root ?? null);
+    this.tidy(dt);
     this.dt = dt;
     this.remote.update(dt);
     headlights.update(this.opts.camera.position);
@@ -438,6 +476,7 @@ export class BuggySystem {
       this.keys.add(e.code);
       if (e.repeat) return;
       if (e.code === spawnKey) this.spawnInFront();
+      else if (e.code === 'Backspace') this.clearParked();
       else if (e.code === 'KeyE') { if (this.driving) this.requestExit(); else this.enterNearest(); }
       else if (e.code === 'KeyH' && this.driving) this.driving.visual.live?.toggleLights();
       else if (e.code === 'KeyC' && this.driving) this.mode.view = this.mode.view === 'chase' ? 'driver' : 'chase';
@@ -501,6 +540,7 @@ export class BuggySystem {
     if (this.driving) this.exit();
     for (const [t, fn] of this.listeners) removeEventListener(t, fn);
     for (const b of [...this.buggies]) this.remove(b);
+    for (const g of this.going) g.visual.dispose();
     this.remote.dispose();
     this.skids.dispose();
     this.mirror.dispose();

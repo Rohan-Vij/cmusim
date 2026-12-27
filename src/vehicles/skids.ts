@@ -1,5 +1,5 @@
 /**
- * What sliding tyres leave: black marks on the road (one ring of quads, the oldest go first) and puffs of smoke (one instanced
+ * What sliding tyres leave: black marks on the road (one ring of quads, the oldest go first; each fades after a minute and a half) and puffs of smoke (one instanced
  * draw). One Skids serves every race car near you, your own and other players'. Nothing is drawn or updated while nobody slides.
  */
 import * as THREE from 'three';
@@ -7,6 +7,8 @@ import { env } from '../env';
 import type { BuggyBody, BuggyWorld } from './physics';
 
 const QUADS = 1400, HALF = 0.085, STEP = 0.16, PUFFS = 40, LIFE = 0.9;
+/** s a mark lies there, and how long its fading takes */
+const STAY = 60, FADE = 30;
 interface Trail { x: number; y: number; z: number; nx: number; nz: number; a: number; on: boolean }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 
@@ -14,6 +16,9 @@ export class Skids {
   readonly group = new THREE.Group();
   private readonly pos = new Float32Array(QUADS * 12);
   private readonly alpha = new Float32Array(QUADS * 4);
+  private readonly born = new Float32Array(QUADS * 4);
+  private readonly now = { value: 0 };
+  private last = 0;
   private readonly marks: THREE.Mesh;
   private next = 0;
   private count = 0;
@@ -30,12 +35,14 @@ export class Skids {
     for (let i = 0; i < QUADS; i++) idx.set([0, 1, 2, 2, 1, 3].map((k) => i * 4 + k), i * 6);
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('alpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('born', new THREE.BufferAttribute(this.born, 1).setUsage(THREE.DynamicDrawUsage));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]);
+    uniforms.uNow = this.now;
     // it darkens what is there: no light of its own to work out
     this.marks = new THREE.Mesh(g, new THREE.ShaderMaterial({
       name: 'skid-marks', uniforms, fog: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3,
-      vertexShader: 'attribute float alpha;\nvarying float vA;\n#include <fog_pars_vertex>\nvoid main() {\n  vA = alpha;\n  vec4 mvPosition = viewMatrix * vec4( position, 1.0 );\n  gl_Position = projectionMatrix * mvPosition;\n  #include <fog_vertex>\n}',
+      vertexShader: `attribute float alpha;\nattribute float born;\nuniform float uNow;\nvarying float vA;\n#include <fog_pars_vertex>\nvoid main() {\n  vA = alpha * clamp( ( ${STAY + FADE}.0 - uNow + born ) / ${FADE}.0, 0.0, 1.0 );\n  vec4 mvPosition = viewMatrix * vec4( position, 1.0 );\n  gl_Position = projectionMatrix * mvPosition;\n  #include <fog_vertex>\n}`,
       fragmentShader: 'varying float vA;\n#include <fog_pars_fragment>\nvoid main() {\n  float a = vA;\n#if defined( USE_FOG ) && defined( FOG_EXP2 )\n  a *= exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n#endif\n  gl_FragColor = vec4( 0.004, 0.004, 0.005, a );\n}',
     }));
     this.marks.frustumCulled = false; this.marks.visible = false; this.marks.renderOrder = 2;
@@ -88,9 +95,10 @@ export class Skids {
     p[o + 6] = x - nx * HALF; p[o + 7] = y; p[o + 8] = z - nz * HALF;
     p[o + 9] = x + nx * HALF; p[o + 10] = y; p[o + 11] = z + nz * HALF;
     this.alpha[i * 4] = this.alpha[i * 4 + 1] = t.a; this.alpha[i * 4 + 2] = this.alpha[i * 4 + 3] = a;
-    const g = this.marks.geometry, pa = g.getAttribute('position') as THREE.BufferAttribute, al = g.getAttribute('alpha') as THREE.BufferAttribute;
-    pa.addUpdateRange(o, 12); al.addUpdateRange(i * 4, 4);
-    pa.needsUpdate = al.needsUpdate = true;
+    this.born.fill(this.now.value, i * 4, i * 4 + 4); this.last = this.now.value;
+    const g = this.marks.geometry, bo = g.getAttribute('born') as THREE.BufferAttribute, pa = g.getAttribute('position') as THREE.BufferAttribute, al = g.getAttribute('alpha') as THREE.BufferAttribute;
+    pa.addUpdateRange(o, 12); al.addUpdateRange(i * 4, 4); bo.addUpdateRange(i * 4, 4);
+    bo.needsUpdate = pa.needsUpdate = al.needsUpdate = true;
     g.setDrawRange(0, this.count * 6);
     this.marks.visible = true;
   }
@@ -98,6 +106,8 @@ export class Skids {
   /** Once a frame, after the cars. */
   update(dt: number, cam: THREE.Camera) {
     let live = false;
+    this.now.value += dt;
+    if (this.count && this.now.value - this.last > STAY + FADE) { this.marks.visible = false; this.count = this.next = 0; }
     for (let i = 0; i < PUFFS; i++) {
       const p = this.puffs[i];
       if (p.t >= LIFE) { if (this.smoke.visible) this.smoke.setMatrixAt(i, _m.makeScale(0, 0, 0)); continue; }

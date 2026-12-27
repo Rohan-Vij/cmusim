@@ -75,6 +75,7 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 | Key | Does |
 |---|---|
 | B | put Carnegie Mellon Racing's electric race car in front of you (on a road, path or plaza; it lines up with the road). Buggies are for the race (R) |
+| Backspace (phone: Menu > CLEAR CARS) | clear every empty car. They also go by themselves: 45 s after you leave one more than 40 m behind, 3 minutes when you stay nearer (never within 6 m), and the oldest when a fourth would stand about. Tyre marks fade after a minute. A race's own cars stay |
 | E | get in (within about 2 m) / get out. E on a tipped buggy stands it back up first |
 | W | drive: the race car pulls to about 70 mph and rides up curbs. Its wing flaps move by themselves: flat on a straight (less drag), closed in corners (more grip), up as an air brake. Rolling backwards in free play, W brakes the roll and pulls forward |
 | S | brake; once stopped, hold to back up (up to 3 m/s; in a race too) |

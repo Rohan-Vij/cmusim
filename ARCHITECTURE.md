@@ -732,6 +732,7 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   grade, clearance, line of sight, other buggies; aligns with the road).
   The race car's body rides on springs over the wheels' plane (`BuggySpec.ride`, `spring()`): the 1 m ground triangles crease at every metre, which stays in the
   wheels (`travel`, drawn by model.ts). The buggies have none: races are run on their rule.
+- `src/vehicles/parked.ts`: pure: when an empty car goes away by itself (`BuggySystem.tidy`; `keep` on spawnBuggy exempts a race's).
 - `src/vehicles/tyres.ts`: pure: the race car's grip (`BuggySpec.tyres`): each axle's slip angle and limit, shared by steering, power and brakes, weight transfer,
   handbrake and locked wheels. Friction is worked out from materials (brush model, less with sliding speed and load; `groundGrip()`: a dry and wet value for every
   class of `src/groundcover.ts`, snow, water that lifts the tyre with speed; reached through `BuggyWorld.gripAt`): derivation, sources and the named playability
