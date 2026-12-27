@@ -30,11 +30,11 @@ test('the day is as it was, the night has a floor', () => {
   assert.equal(traffic(0, 2.4, 6), 0);
 });
 
-/** the share of 20 s windows in five minutes with a car within 70 m of (x, y), over six starts: one alone is luck */
+/** the share of 20 s windows in five minutes with a car within 70 m of (x, y), over twelve starts: fewer are luck */
 function carsBy(x, y) {
   const at = [0, 0];
   let windows = 0, passed = 0;
-  for (let seed = 1; seed <= 6; seed++) {
+  for (let seed = 1; seed <= 12; seed++) {
     const sim = new Traffic({ nav: world.nav, signals: new SignalClock(world.nav), types: TYPES, seed, visible: (a, b) => Math.hypot(a - x, b - y) < 200, focus: () => ({ x, y }) });
     sim.target = Math.round(6 * sim.net.laneLength / 1000 * traffic(CARS.medium, 2.4, 6));
     sim.fill(true);
