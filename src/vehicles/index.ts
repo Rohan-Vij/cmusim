@@ -26,7 +26,7 @@ import { BuggyBody, type BuggyWorld, type RayHit, type TrunkQuery } from './phys
 import { classAt, findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
 import { RemoteBuggies } from './remote';
 import { Skids } from './skids';
-import { surfaceGrip, weatherGrip } from './tyres';
+import { groundGrip } from './tyres';
 import { env } from '../env';
 import { BUGGY_IDS, FREE_RIDE, VEHICLE_IDS, buggySpec } from './specs';
 export { FREE_RIDE };
@@ -140,7 +140,7 @@ export class BuggySystem {
       // (not on a race's ride: its result never depends on the traffic, which is off the course then: src/npc/closure.ts)
       get boxes() { return exitLocked() ? null : opts.boxes?.() ?? null; },
       bodies: this.bodies,
-      gripAt: (x, z) => surfaceGrip(classAt(terrain.ground, x, z)) * weatherGrip(env.wetness, env.snowCover),
+      gripAt: (x, z, speed) => groundGrip(classAt(terrain.ground, x, z), env.wetness, env.snowCover, speed),
     };
     this.mode.world = this.world;
     this.remote = new RemoteBuggies(this.models, () => this.world);

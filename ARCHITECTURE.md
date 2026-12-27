@@ -722,7 +722,9 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   `Course.corridor(COURSE_KERB_FREE)` from `src/race/core.ts`, so no kerb lies across the Sweepstakes line). `src/vehicles/placement.ts`: spawn validation (rideable ground class or road,
   grade, clearance, line of sight, other buggies; aligns with the road).
 - `src/vehicles/tyres.ts`: pure: the race car's grip (`BuggySpec.tyres`): each axle's slip angle and limit, shared by steering, power and brakes, weight transfer,
-  handbrake and locked wheels; road grip from the ground class and the weather (`BuggyWorld.gripAt`). Buggies have none and keep the simple rule in physics.ts,
+  handbrake and locked wheels. Friction is worked out from materials (brush model, less with sliding speed and load; `groundGrip()`: a dry and wet value for every
+  class of `src/groundcover.ts`, snow, water that lifts the tyre with speed; reached through `BuggyWorld.gripAt`): derivation, sources and the named playability
+  factors (`TyreSpec.help`, `SNOW_HELP`) in `docs/TYRES.md`. A new ground class needs a line in `GROUND_GRIP` (a test checks). Buggies have none and keep the simple rule in physics.ts,
   so races on them are unchanged. `src/vehicles/skids.ts`: tyre marks and smoke, for remote cars too; the squeal is in `src/audio/world.ts`.
 - `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights whose
   light follows the ground and climbs walls: `src/vehicles/beam.ts`, tail and brake lights; five shared lamp materials); `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).

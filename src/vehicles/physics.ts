@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import type { BoxHit, MovingBoxes } from '../physics/boxes';
 import type { CurbQuery } from './curbs';
 import type { BuggySpec } from './specs';
-import { Tyres, type Motion } from './tyres.ts';
+import { Tyres, slideGrip, slowness, type Motion } from './tyres.ts';
 
 export interface RayHit { point: THREE.Vector3; normal: THREE.Vector3; distance: number; object?: THREE.Object3D }
 
@@ -36,8 +36,8 @@ export interface BuggyWorld {
   /** first hit along a ray (dir normalized) within max, or null; both sides of a triangle count */
   raycast?: ((origin: THREE.Vector3, dir: THREE.Vector3, max: number) => RayHit | null) | null;
   curbs?: CurbQuery | null;
-  /** grip of the ground at three.js (x, z) with today's weather, 1 = dry asphalt (the race car's tyres) */
-  gripAt?: ((x: number, z: number) => number) | null;
+  /** grip of the ground at three.js (x, z) with today's weather at this speed (m/s), 1 = dry asphalt (the race car's tyres) */
+  gripAt?: ((x: number, z: number, speed: number) => number) | null;
   /** tree trunks (the walker's TrunkSet); a buggy hits them like walls */
   trunks?: TrunkQuery | null;
   /** things that move on their own and that no buggy can move: NPC vehicles, the train (src/physics/boxes.ts) */
@@ -244,7 +244,7 @@ export class BuggyBody {
     this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.v = speed;
     if (this.spec.tyres) {
       // another player's car: how far it slides shows in where it goes against where it points
-      this.vLat = aside; this.grip = world.gripAt?.(x, z) ?? 1;
+      this.vLat = aside; this.grip = world.gripAt?.(x, z, this.speed) ?? 1;
       const slip = Math.abs(speed) + Math.abs(aside) > 4 ? clamp((Math.atan2(Math.abs(aside), Math.abs(speed)) - 0.16) / 0.3, 0, 1) : 0;
       this.tyres.rear += (slip - this.tyres.rear) * Math.min(1, dt * 10); this.tyres.front = this.tyres.rear * 0.6;
     }
@@ -280,8 +280,8 @@ export class BuggyBody {
     this.tyres.step(h, m, {
       steer: this.steer, motor: motor * down, brake: brake * sp.brake * down, hand: (ctl.hand ?? 0) * t.hand * down,
       hill: -G * sinP * down, side: G * Math.sin(this.roll) * down, drag: (sp.crr * G + (0.5 * RHO * cdA * this.v * this.v) / sp.mass) * (down || 0.5),
-      load: G * Math.cos(this.pitch) * Math.cos(this.roll) * load * down, mu: sp.mu * this.grip,
-    }, t, sp.frontFwd, sp.wheelbase);
+      load: G * Math.cos(this.pitch) * Math.cos(this.roll) * load * down, mu: sp.mu, grip: this.grip,
+    }, t, sp.frontFwd, sp.wheelbase, sp.track);
     const lat = (m.vLat - this.vLat) / h + m.w * m.v;
     this.v = m.v; this.vLat = m.vLat; this.turn = m.w;
     this.yaw -= this.turn * h;
@@ -317,7 +317,7 @@ export class BuggyBody {
     if (this.spec.tyres) {
       // (on a deck the ground below doesn't count)
       const p = this.pos, up = p.y > world.heightAt(p.x, p.z) + 0.4;
-      this.grip = up ? 1 : world.gripAt?.(p.x, p.z) ?? 1;
+      this.grip = up ? 1 : world.gripAt?.(p.x, p.z, this.speed) ?? 1;
     }
     for (let i = 0; i < n; i++) this.substep(h, ctl, world);
     this.pushForce = 0;
@@ -337,9 +337,17 @@ export class BuggyBody {
     if (slides) {
       // full lock is a little more than the tightest bend the tyres can hold at this speed: held, it washes out. The wheels
       // trail the way the car really moves, as a kart's do in loose hands: that is most of the countersteer in a slide
-      const most = Math.min(sp.maxSteer, Math.atan((sp.wheelbase * sp.mu * this.grip * G) / Math.max(1, this.v * this.v)) + slides.over);
-      const trail = this.v > 3 ? Math.atan2(this.vLat + this.turn * (sp.frontFwd - slides.cg), this.v) * 0.75 * Math.min(1, (this.v - 3) / 4) : 0;
-      steerTarget = clamp(clamp(ctl.steer, -1, 1) * most + trail, -sp.maxSteer, sp.maxSteer);
+      const most = Math.min(sp.maxSteer, Math.atan((sp.wheelbase * sp.mu * this.grip * slideGrip(Math.abs(this.v) * this.tyres.best) * G) / Math.max(1, this.v * this.v)) + slides.over);
+      const path = this.v > 0 ? Math.atan2(this.vLat + this.turn * (sp.frontFwd - slides.cg), Math.max(3, this.v)) : 0;
+      const trail = this.v > 3 ? path * 0.75 * Math.min(1, (this.v - 3) / 4) : 0;
+      steerTarget = clamp(ctl.steer, -1, 1) * most + trail;
+      // in slow bends the wheels turn no further into the bend than where the front tyres grip best (a driver feels that, a key doesn't)
+      const slow = slowness(this.speed, slides), side = Math.sign(ctl.steer);
+      if (slow > 0 && side && this.v > 0) {
+        const far = this.tyres.best * slides.help.hold + 0.2 * (1 / slow - 1) + 0.2 * Math.max(0, 4 - this.v);
+        steerTarget = side * Math.min(side * steerTarget, side * path + far);
+      }
+      steerTarget = clamp(steerTarget, -sp.maxSteer, sp.maxSteer);
       rate *= 1.6;
     }
     this.steer += clamp(steerTarget - this.steer, -rate * h, rate * h);
