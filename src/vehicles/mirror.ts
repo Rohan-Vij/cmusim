@@ -22,7 +22,7 @@ import type { BuggyBody } from './physics';
  * smallest thing drawn (radius over distance; 0.007 is about a pixel and a half of the strip) and how far it sees (m).
  */
 const LOOK: Record<Quality, { every: number; small: number; far: number }> = {
-  low: { every: 70, small: 0.018, far: 300 }, medium: { every: 52, small: 0.015, far: 400 }, high: { every: 45, small: 0.01, far: 600 }, ultra: { every: 28, small: 0.004, far: 1500 },
+  low: { every: 70, small: 0.018, far: 300 }, medium: { every: 52, small: 0.015, far: 400 }, high: { every: 45, small: 0.012, far: 500 }, ultra: { every: 28, small: 0.004, far: 1500 },
 };
 /** degrees across, and how far it looks down: the road, and less sky */
 const ACROSS = 58, DOWN = 2.2;

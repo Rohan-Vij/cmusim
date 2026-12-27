@@ -1128,7 +1128,8 @@ export class RenderPipeline {
    * until the GPU finished it. Blocks for that long; call it before the frame's own render, which then replaces it.
    */
   probeFrame(turn: number): { cpuMs: number; totalMs: number } {
-    const gl = this.renderer.getContext(), cam = this.camera, px = new Uint8Array(4), q = cam.quaternion.clone();
+    const gl = this.renderer.getContext(), cam = this.camera, px = new Uint8Array(4), q = cam.quaternion.clone(), over = this.over;
+    this.over = null; // (the mirror takes a picture only now and then: it would blur what a preset costs)
     const finish = () => { this.renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
     finish(); // whatever was queued before
     cam.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
@@ -1138,6 +1139,7 @@ export class RenderPipeline {
     const t1 = performance.now();
     finish();
     const t2 = performance.now();
+    this.over = over;
     cam.quaternion.copy(q);
     cam.updateMatrixWorld();
     return { cpuMs: t1 - t0, totalMs: t2 - t0 };
