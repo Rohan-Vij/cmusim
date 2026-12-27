@@ -31,15 +31,15 @@
       "heading": 246,
       "pitch": 8,
       "alt": 0,
-      "note": "NE corner at Forbes / Beeler: the east entrance (beam, column, bollards, DO NOT ENTER banner) and the east face's tall 4-column screens"
+      "note": "NE corner at Forbes / Beeler: the east entrance (three open bays under DO NOT ENTER / ENTRANCE boards, clearance bar) and the east face's screens"
     }
   ],
   "metrics": {
     "iou": 0.9613,
     "roofMedian": 0.042,
-    "tris": 21376,
-    "calls": 10,
-    "kb": 586.8
+    "tris": 23755,
+    "calls": 14,
+    "kb": 646.7
   },
   "sources": [
     "https://www.cmu.edu/cdfd/about/greenaway.html",
@@ -47,5 +47,5 @@
     "https://www.cmu.edu/transportation/park/parking-policies.pdf",
     "https://support.parkmobile.io/hc/en-us/articles/36854434843163-Carnegie-Mellon-University-Campus-Events-Pittsburgh-PA"
   ],
-  "note": "East Campus Garage (1990, East Campus Project with Gesling Stadium). Three blocks (west, middle projecting 3.2 m on Forbes, east), two stair towers against the grandstand ends, roof deck heightfield and open speed ramp lidar-fit in the Gesling Stadium frame G, so the shared edge v = 0 matches the stadium's deck strip (no parapet on that side). The ramp's low end runs under the roof slab into level 3 (4 m recess). Verify uses ref_masked.json (grandstand masked); the 0.961 tolerant IoU misses the 0.97 target only on tree crowns and Forbes street trees / lamp posts. At integrate: (1) gesling_stadium's deck strips and RAMP step at u 55.0 while this ramp edge is at u 54.2 (a 0.6 x 0.8 m post at the ramp corner): change 55.0 -> 54.2 in gesling_stadium/src/massing.py and re-export it; (2) tree_hero_clash --hero east_campus_garage: expect t2010/t2008/t2006/t2005 (east block south face) and t2028/t2023 (west block south face), real trees: shrink r rather than remove."
+  "note": "East Campus Garage (1990, East Campus Project with Gesling Stadium). Three blocks (west, middle projecting 3.2 m on Forbes, east), two stair towers against the grandstand ends, roof deck heightfield and open speed ramp lidar-fit in the Gesling Stadium frame G, so the shared edge v = 0 matches the stadium's deck strip (no parapet on that side). East entrance: three real openings on the Forbes face at the NE corner (u 119.7-141.7) into a walkable level-1 hall 16 m deep, closed by a low wall. The ramp's low end runs under the roof slab into level 3 (4 m recess). Verify uses ref_masked.json (grandstand masked); the 0.961 tolerant IoU misses the 0.97 target only on tree crowns and Forbes street trees / lamp posts. At integrate: (1) gesling_stadium's deck strips and RAMP step at u 55.0 while this ramp edge is at u 54.2 (a 0.6 x 0.8 m post at the ramp corner): change 55.0 -> 54.2 in gesling_stadium/src/massing.py and re-export it; (2) tree_hero_clash --hero east_campus_garage: expect t2010/t2008/t2006/t2005 (east block south face) and t2028/t2023 (west block south face), real trees: shrink r rather than remove."
 }

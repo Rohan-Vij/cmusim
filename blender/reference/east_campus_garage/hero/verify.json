@@ -3,8 +3,8 @@
  "roof_residual_median_abs": 0.042,
  "roof_residual_p95_abs": 0.098,
  "roof_bias_median": -0.042,
- "iou_lidar": 0.9341,
- "iou_osm": 0.9633,
+ "iou_lidar": 0.9342,
+ "iou_osm": 0.9631,
  "iou_lidar_tolerant": 0.9613,
  "cells_lidar_only_beyond_1m": 277,
  "cells_model_only_beyond_1m": 0,
@@ -158,7 +158,7 @@
   "median_abs": "<= 0.3 m",
   "p95_abs": "<= 1.0 m"
  },
- "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\\blender\\reference\\east_campus_garage\\ref_masked.json",
+ "ref": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a6d47abf81f273234\\blender\\reference\\east_campus_garage\\ref_masked.json",
  "gate_missed": [],
  "targets_missed": [
   "iou_lidar_tolerant 0.9613 (>= 0.97)"

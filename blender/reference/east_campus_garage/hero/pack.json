@@ -1,40 +1,44 @@
 {
- "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a509339e92ce9a317\\public\\models\\east_campus_garage.raw.glb",
- "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a509339e92ce9a317\\public\\models\\east_campus_garage.glb",
- "inputKb": 2202.7,
- "kb": 596.2,
+ "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a6d47abf81f273234\\public\\models\\east_campus_garage.raw.glb",
+ "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a6d47abf81f273234\\public\\models\\east_campus_garage.glb",
+ "inputKb": 2391.8,
+ "kb": 646.7,
  "meshes": 8,
- "primitives": 10,
- "tris": 22256,
- "materials": 10,
+ "primitives": 14,
+ "tris": 23755,
+ "materials": 14,
  "materialNames": [
   "MAT_BuffBrick",
   "MAT_CastStone",
   "MAT_Concrete",
+  "MAT_ConcreteHall",
   "MAT_DoorGreen",
+  "MAT_GlassAtriumLens",
   "MAT_MetalPanelDark",
   "MAT_ParkingDeck",
   "MAT_SafetyYellow",
+  "MAT_SignBlue",
+  "MAT_SignRed",
   "MAT_SteelGalv",
   "MAT_Void",
   "MAT_WhiteMetal"
  ],
  "input_": {
-  "nodes": 34,
-  "meshes": 34,
-  "primitives": 90,
-  "tris": 22256,
-  "materials": 10
+  "nodes": 47,
+  "meshes": 47,
+  "primitives": 125,
+  "tris": 23755,
+  "materials": 14
  },
  "proxies": {
   "COLLIDER_EAST_CAMPUS_GARAGE": {
    "role": "collider",
-   "tris": 10112,
+   "tris": 11089,
    "primitives": 1
   },
   "SHADOW_EAST_CAMPUS_GARAGE": {
    "role": "shadow",
-   "tris": 392,
+   "tris": 550,
    "primitives": 1
   }
  },
@@ -53,9 +57,23 @@
    "name": "SIGN_3",
    "tris": 12,
    "text": "(door signs)"
+  },
+  {
+   "name": "SIGN_4",
+   "tris": 12,
+   "text": "DO NOT ENTER"
+  },
+  {
+   "name": "SIGN_5",
+   "tris": 12,
+   "text": "ENTRANCE"
   }
  ],
- "glassId": false,
+ "glassId": {
+  "prims": 1,
+  "open": 0,
+  "punched": 120
+ },
  "budgets": {
   "meshes": {
    "value": 8,
@@ -63,29 +81,29 @@
    "ok": true
   },
   "tris": {
-   "value": 22256,
+   "value": 23755,
    "max": 60000,
    "ok": true
   },
   "materialsUnchanged": {
-   "value": 10,
-   "was": 10,
+   "value": 14,
+   "was": 14,
    "ok": true
   },
   "trisUnchanged": {
-   "value": 22256,
-   "was": 22256,
+   "value": 23755,
+   "was": 23755,
    "ok": true
   },
   "shadow": {
    "name": "SHADOW_EAST_CAMPUS_GARAGE",
-   "value": 392,
+   "value": 550,
    "max": 3000,
    "ok": true
   },
   "collider": {
    "name": "COLLIDER_EAST_CAMPUS_GARAGE",
-   "value": 10112,
+   "value": 11089,
    "max": 16000,
    "ok": true
   }
