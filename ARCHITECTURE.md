@@ -94,7 +94,9 @@ ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, 
 lists the trunks still in the way of walks.
 Last, `pipeline/walk_scraps.py` paves what is left bare between two pavings or between a walk and its kerb (specs drawn for
 an older kerb or stopping at their area's edge), like the walk beside it: surfaces `walk_scraps:<n>` under every spec
-surface. Run on its own it counts what is left.
+surface. Run on its own it counts what is left. `pipeline/audit_joins.py` lists where walks, kerbs and crosswalks do not line up
+(walks offset or ending half against each other, ends short of a walk, crosswalks short of or beside their walk, kerbs
+across a walk): `--core` for the campus, `--near x y r` for one place.
 
 | Where | Axes |
 |---|---|

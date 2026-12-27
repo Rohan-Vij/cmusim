@@ -18,6 +18,8 @@ rounded corner returns and its drops exactly instead of OSM's hand-traced offset
             metres off the kerb, imagery mostly shows it against the kerb.
   corners   no tree lawn within CORNER_EXT m of a corner return: the corner is paved from the kerb to the back
             of the sidewalk, as one pad, so the crosswalk ramps land on paving.
+  shifts    where the band moves between the kerb and a tree lawn, so that its two parts would only touch, it is paved
+            across over SHIFT_L m.
   joins     driveway aprons: where a minor drivable way crosses the tree lawn it is paved, and the sidewalk runs
             on across the driveway (it is drawn over the minor carriageway). Crosswalk landings pave the lawn in
             front of the ramp. The band stops at buildings and at the major carriageway.
@@ -58,6 +60,8 @@ MARGIN = 1.5        # and a leftover piece lying wholly within this of that corr
 ANGLE_TOL = 15.0    # a new joint direction where the kerb turns by more than this (deg)
 BLD_GAP = 10.0      # a building footprint within 1.5 m of the kerb for up to this long doesn't break the sidewalk
 SPEC_PROBE = 6.0    # a kerb is left to a landscape spec that authors any surface this close behind it
+SHIFT_LAP = 1.2     # where the band moves sideways and its two parts overlap by less than this, it is paved across ...
+SHIFT_L = 3.0       # ... over this length along the kerb (m)
 LANDING_W = 2.0     # depth of a crosswalk landing pad on a side without a sidewalk
 FOOT = {"footway", "path", "pedestrian", "cycleway"}
 
@@ -537,6 +541,15 @@ def build(osm, curbs, major, roads, crosswalks, major_carriage, buildings, clip)
                 a = st[k % m]["s"] + Lr * (k // m) - ds / 2 - 0.3
                 b = st[j % m]["s"] + Lr * (j // m) + ds / 2 + 0.3
                 sub = _sub(line, a, b, closed)
+                if k > i0:
+                    # the sidewalk moves in or out between the kerb and a tree lawn: paved across at the change
+                    was = st[(k - 1) % m]
+                    lo, hi = min(was["lawn"], prof[0]), max(was["lawn"] + was["width"], sum(prof))
+                    if min(was["lawn"] + was["width"], sum(prof)) - max(was["lawn"], prof[0]) < SHIFT_LAP:
+                        at = _sub(line, a - SHIFT_L / 2, a + SHIFT_L / 2, closed)
+                        if at.length > 0.5:
+                            across = at.buffer(-hi, single_sided=True, join_style="round")
+                            run_bands.append(across.difference(at.buffer(-lo, single_sided=True, join_style="round")) if lo > 0 else across)
                 if sub.length > 0.2:
                     lawn, width = prof
                     outer = sub.buffer(-(lawn + width), single_sided=True, join_style="round")

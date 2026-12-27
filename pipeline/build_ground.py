@@ -15,7 +15,8 @@ Outputs
                    style: zebra (continental bars) | lines (two transverse lines) | ladder (both). Kerb to kerb: a
                    crossing OSM splits on the centreline is joined into one, an end OSM stops short of our kerb is
                    carried on to it (up to REACH m), and one across a driveway / side road mouth that OSM draws off the
-                   sidewalk line is moved onto the generated sidewalk (onto_sidewalk)
+                   sidewalk line is moved onto the generated sidewalk (onto_sidewalk), else at least back behind the
+                   street's kerb (_clear_of_kerb); a piece running along the roadway is none (_along_road)
      "curbs":      [{"path", "closed"?, "drops"?}]   the major carriageway's edge (rounded corner returns at
                    junctions), one continuous line per kerb run; the roadway is on the LEFT of the path.
                    "drops": [[s0, s1, "crosswalk" | "driveway"], ...] arc-length intervals (m) where the kerb
@@ -56,7 +57,7 @@ import shapely
 from shapely.affinity import translate
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
-from shapely.ops import substring, unary_union
+from shapely.ops import nearest_points, substring, unary_union
 
 import campus_paths
 import rasters
@@ -348,6 +349,8 @@ def _drop_intervals(line, zones, tree):
     return [[round(a, 2), round(b, 2), kind] for a, b, kind in merged]
 
 
+CORNER_REACH = 3.0  # and at a corner, sideways to the nearest kerb, up to this far (m)
+MOUTH_W = 2.2       # a crosswalk across a driveway mouth fits in the sidewalk (m)
 REACH = 6.0   # a crosswalk that stops inside the carriageway is carried on to the kerb, up to this far (m)
 
 
@@ -386,7 +389,8 @@ def _join_crossings(cws):
 def _reach_kerbs(line, major_b):
     """Carry an end that stops inside the kerbed carriageway (`major_b`: the major roads' carriageway + 0.3 m; an OSM
     crossing way drawn short of our kerb, or ending on the centreline) straight on to the kerb, if the kerb is within
-    REACH m; else leave it."""
+    REACH m. An end near a corner can point along the other street, past the corner: it goes to the nearest kerb within
+    CORNER_REACH m that is not behind it. Else leave it."""
     c = list(line.coords)
     edge = major_b.boundary
     for end, inner in ((0, 1), (-1, -2)):
@@ -401,7 +405,48 @@ def _reach_kerbs(line, major_b):
         if pts:
             q = min(pts, key=p.distance)
             c[end] = (q.x, q.y)
+        elif edge.distance(p) <= CORNER_REACH:
+            q = nearest_points(edge, p)[0]
+            if (q.x - p.x) * ux + (q.y - p.y) * uy > -0.2 * d * p.distance(q):
+                c[end] = (q.x, q.y)
     return LineString(c)
+
+
+def _along_road(line, major, major_b):
+    """A crossing way's piece that lies in the roadway from end to end and runs along the street instead of across it
+    (OSM draws the walk beside a side road's mouth inside our wider carriageway): no crosswalk."""
+    return major_b.buffer(-0.8).contains(line) and _parallel(line, major)
+
+
+def _parallel(line, major):
+    """Does it run along the nearest street (<30 deg), so that it crosses a mouth and not the street?"""
+    m = line.interpolate(0.5, normalized=True)
+    r = min(major, key=lambda r: r["line"].distance(m))
+    s = r["line"].project(m)
+    a, b = r["line"].interpolate(max(s - 2, 0)), r["line"].interpolate(min(s + 2, r["line"].length))
+    (x0, y0), (x1, y1) = line.coords[0], line.coords[-1]
+    dot = abs((b.x - a.x) * (x1 - x0) + (b.y - a.y) * (y1 - y0))
+    return dot > math.cos(math.radians(30)) * a.distance(b) * line.length
+
+
+def _clear_of_kerb(c, major_carriage):
+    """A crosswalk across a driveway or side road mouth runs along the street's sidewalk, not over its kerb: where OSM's
+    line is too close to the kerb for the painted width, narrow it to MOUTH_W m and move it back behind the kerb."""
+    line, w = c["line"], c["width"]
+    if not c["mouth"] or line.distance(major_carriage) >= w / 2:
+        return
+    mid = line.interpolate(0.5, normalized=True)
+    q = nearest_points(major_carriage, mid)[0]
+    (x0, y0), (x1, y1) = line.coords[0], line.coords[-1]
+    nx, ny = -(y1 - y0) / line.length, (x1 - x0) / line.length
+    side = 1.0 if (mid.x - q.x) * nx + (mid.y - q.y) * ny > 0 or major_carriage.contains(
+        Point(mid.x - nx * 1.5, mid.y - ny * 1.5)) else -1.0
+    w = min(w, MOUTH_W)
+    for k in range(1, 26):
+        moved = translate(line, nx * side * k * 0.1, ny * side * k * 0.1)
+        if moved.buffer(w / 2, cap_style="flat").intersection(major_carriage).area < 0.05:
+            c["line"], c["width"] = moved, w
+            return
 
 
 def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
@@ -512,7 +557,12 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
         piece = _reach_kerbs(piece, major_b)
         signal = t.get("crossing") == "traffic_signals"
         crosswalks.append({"line": piece, "width": 3.0 if signal else 2.6, "style": style, "signal": signal})
+    crosswalks = [c for c in crosswalks if not _along_road(c["line"], major, major_b)]
     for c in crosswalks:
+        # "mouth": it crosses a driveway or side road beside the street, not the street itself
+        inside = c["line"].intersection(major_carriage).length
+        c["mouth"] = inside < 1.0 or (inside < 0.9 * c["line"].length and _parallel(c["line"], major))
+        _clear_of_kerb(c, major_carriage)
         c["poly"] = c["line"].buffer(c["width"] / 2, cap_style="flat")
 
     # lane lines, stop bars, lane-use arrows (pipeline/road_paint.py)
@@ -535,7 +585,7 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
             if line is not None:
                 cuts.append(line.buffer((parse_length(t.get("width")) or HIGHWAY_WIDTH.get(t["highway"], 8.0)) / 2 + 1.5))
     edge = major_carriage.boundary.difference(unary_union(cuts)) if cuts else major_carriage.boundary
-    zones = [(c["poly"].buffer(DROP_PAD, cap_style="flat"), "crosswalk") for c in crosswalks]
+    zones = [(c["poly"].buffer(DROP_PAD, cap_style="flat"), "crosswalk") for c in crosswalks if not c["mouth"]]
     zones += [(r["poly"].buffer(DROP_PAD), "driveway") for r in roads if r["hw"] not in MAJOR]
     tree = shapely.STRtree([z[0] for z in zones])
     tactile_specs = unary_union(list(tactile_specs)).buffer(2.0) if tactile_specs else Polygon()
@@ -761,6 +811,10 @@ def main():
     paving = unary_union([sw.band, sidewalks.spec_zones(paving_only=True), *plazas,
                           *[g for g, _, _ in campus_paths.areas(paths_table)]])
     joins = campus_paths.connect(walks, paving, unary_union([bld_union, kerbed]), bld_union, kerbed)
+    spec_walks = sidewalks.spec_zones(paving_only=True)
+    drives = unary_union([carriage, *[Polygon(f["rings"][0], f["rings"][1:]).buffer(0) for f in feats if f["cls"] == "parking"]])
+    shapely.prepare(drives)
+    pieces = []
     for g, lcls, ang, width, crossing in campus_paths.strips(walks):
         # paths and sidewalks stop at the kerb line: the carriageway (and its crosswalk paint)
         # runs right up to the curb instead of paving spilling past it into the road. A footway
@@ -781,6 +835,15 @@ def main():
             # and stop at the hand-landscaped surfaces (drawn over them anyway): their edges meet exactly, with no
             # sliver of walk showing beside a spec's own paving or lawn
             g = shapely.difference(shapely.make_valid(g), unary_union(near), grid_size=0.01)
+        if crossing and lcls == "asphalt":
+            # OSM's crossing way runs on behind the kerb to the sidewalk's middle: asphalt on the roadway, walk beyond it
+            pieces.append([lcls, g.intersection(drives), ang, width])
+            lcls, g = "sidewalk", g.difference(drives)
+        pieces.append([lcls, g, ang, width])
+    stairs = [osm.way_line(w) for w in osm.ways.values() if w.get("tags", {}).get("highway") == "steps"]
+    n_beside, n_nubs = campus_paths.tidy(pieces, spec_walks, unary_union([sw.band, *plazas]), carriage,
+                                         unary_union([bld_union, *[s for s in stairs if s is not None]]))
+    for lcls, g, ang, _ in pieces:
         add(lcls, g, ang)
     for g, lcls, ang in campus_paths.areas(paths_table):
         add(lcls, sw.cut(g.difference(kerbed)), ang)
@@ -810,7 +873,8 @@ def main():
     print(f"streets: {len(streets['roads'])} roads, {len(streets['markings'])} markings, {len(streets['crosswalks'])} crosswalks, "
           f"{len(streets['curbs'])} curbs ({kerb_m:.0f} m, {n_drops} drops, {len(pads)} tactile pads), {len(streets['fixtures'])} fixtures")
     print(f"sidewalks: {sw.stats}")
-    print(f"walk joins: {joins}; driveway crosswalks moved onto the sidewalk line: {n_moved}")
+    print(f"walk joins: {joins}; driveway crosswalks moved onto the sidewalk line: {n_moved}; "
+          f"leftovers beside a spec's walk: {n_beside}, stubs: {n_nubs}")
     for r in streets["roads"]:
         if r["name"] and "override" in r:
             print(f"  road override [{r['override']}]: {r['name']} way {r['id']} width {r['width']}")
