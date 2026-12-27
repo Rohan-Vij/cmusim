@@ -25,7 +25,7 @@ const BASE = (uv: string) => `uBncK.z + textureLod( uBncVis, vec3( ${uv}, ${f(0.
 const FADE = (h: string) => `( 1.0 - smoothstep( ${f(TOP[0])}, ${f(TOP[1])}, ${h} ) )`;
 
 /** walls go back to the open light between these distances from the camera (m): most of a view's wall pixels lie beyond, and those read nothing */
-const FAR = { medium: [22, 38], high: [55, 85] };
+const FAR = { medium: [22, 38], high: [40, 62] };
 /** the ground likewise, much farther out: its shade between buildings shows from the air */
 const FAR_GROUND = { medium: [110, 170], high: [150, 230] };
 /** paving and other things of the grounds: with the terrain they lie on, on medium with the walls */
@@ -36,7 +36,7 @@ const near = (r: typeof FAR, d = 'distance( vCmW, cameraPosition )') => `( 1.0 -
  * mean (uBncMean), and medium has nothing but that: a wall's own shade stays, only the light in it is no longer its neighbours'.
  * Less comes back in deep shade: over the baked grid this share of the mean, a line up to a quarter of the sky seen sideways.
  */
-const FINE = [14, 26];
+const FINE = [9, 17];
 /** the layer (a fraction) a lookup from the ground falls on */
 const GROUND = layerAt(REACH);
 /** the arithmetic of relight(): needs bN (world normal) and bV, then bB; gives bOpen, bR, then bAdd */
