@@ -80,12 +80,15 @@ vec3 posAt( Track t, int k ) {
   return mix( vec3( texelFetch( tClip, ivec2( ${BONES} + k, t.r0 ), 0 ).xyz ), vec3( texelFetch( tClip, ivec2( ${BONES} + k, t.r1 ), 0 ).xyz ), t.f ) * 1e-4;
 }
 Track A, B, C;
-float wB, wC, look0, look1;
+float wB, wC, look0, look1, stepA, stepB;
 int mask;
 vec4 size, shape, form;
+const vec4 REST = vec4( 0.0, 0.0, 0.0, 1.0 );
 vec4 local( int n ) {
   vec4 q = rotAt( A, n );
-  if ( wB > 0.0 ) q = qmix( q, rotAt( B, n ), wB );
+  bool leg = n >= 13 && n <= 20;
+  if ( leg && stepA < 1.0 ) q = qmix( REST, q, stepA ); // shorter steps: the legs swing and bend less
+  if ( wB > 0.0 ) { vec4 b = rotAt( B, n ); if ( leg && stepB < 1.0 ) b = qmix( REST, b, stepB ); q = qmix( q, b, wB ); }
   if ( wC > 0.0 ) {
     int bit = n >= 5 && n <= 8 ? 1 : n >= 9 && n <= 12 ? 2 : n == 3 || n == 4 ? 4 : n == 1 || n == 2 ? 8 : 0;
     if ( ( mask & bit ) != 0 ) q = qmix( q, rotAt( C, n ), wC );
@@ -133,6 +136,8 @@ void main() {
   mask = flags & 15;
   shape = K( 20 ); size = K( 21 ); form = K( 22 );
   look0 = s7.x; look1 = s7.y;
+  // the stride's share taken away (motion.ts strideFor), of the playing clip and, whole hundredths above 1, of the one before
+  stepB = 1.0 - floor( s7.z ) * 0.01; stepA = 1.0 - fract( s7.z );
   int bone = col >> 1;
   vec4 q = vec4( 0.0, 0.0, 0.0, 1.0 );
   vec3 p = vec3( 0.0 );
@@ -147,12 +152,14 @@ void main() {
   // the root of the chain: the hips (or a prop on its own)
   int which = top >= 21 ? top - 20 : 0;
   vec3 a = posAt( A, which ), c = wB > 0.0 ? posAt( B, which ) : a;
+  if ( which == 0 ) { a.yz *= stepA; if ( wB > 0.0 ) c.yz *= stepB; else c = a; }
   // standing people keep their soles on the ground whatever the length of their legs; seated ones keep the seat
   float h = which == 0 ? uOff[ 0 ].y : 0.0, s = size.x;
   if ( which == 0 ) {
     float ya = h + a.y, yc = h + c.y; // seated clips change from one rule to the other on the way down
     a.y = mix( ya / s, 0.085 + ( ya - 0.085 ) * size.y, A.stand ? 1.0 : smoothstep( 0.62, 0.86, ya ) ) - h;
     c.y = mix( yc / s, 0.085 + ( yc - 0.085 ) * size.y, B.stand ? 1.0 : smoothstep( 0.62, 0.86, yc ) ) - h;
+    a.y += 0.056 * stepA * ( 1.0 - stepA ); c.y += 0.056 * stepB * ( 1.0 - stepB ); // (straighter legs reach lower)
   } else { if ( ! A.stand ) a.y /= s; if ( ! B.stand ) c.y /= s; }
   p += mix( a, c, wB );
   if ( top == 22 && ( flags & 32 ) != 0 ) { q = qaxis( vec3( 1, 0, 0 ), s7.w ); p = vec3( 0.0, ${m.wheel.toFixed(3)}, - 0.02 ); } // the wheelchair's wheels

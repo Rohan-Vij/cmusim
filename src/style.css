@@ -108,6 +108,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 #wx-panel .wx-speeds { display: flex; gap: 4px; }
 #wx-panel .wx-speeds button { flex: 1; height: 24px; font-size: var(--ui-fs-sm); padding: 0; white-space: nowrap; }
 /* the Graphics picker (src/render/qualityControl.ts): Auto (with what it resolved to) wider than the presets */
+#wx-panel .wx-sound { margin: 8px 0 2px; }
+#wx-panel .wx-sound input[type=range] { flex: 1; width: auto; min-width: 0; margin: 0; }
+#wx-panel .wx-sound button { min-width: 58px; }
+#wx-panel .wx-credits { color: var(--ui-muted); font-size: var(--ui-fs-sm); }
+#wx-panel .wx-credits summary { cursor: pointer; text-align: right; }
+#wx-panel .wx-credits > div { max-height: 130px; overflow-y: auto; overflow-wrap: anywhere; }
+#wx-panel .wx-credits p { margin: 4px 0 0; }
+#wx-panel .wx-credits a { color: inherit; }
 #wx-panel .wx-gfx { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--ui-sep); }
 #wx-panel .wx-gfx .wx-row { margin: 0 0 5px; }
 #wx-panel .wx-gfx .wx-label { width: auto; }
@@ -181,6 +189,7 @@ body:has(#fence-panel:not([hidden])) #buggy-toast { bottom: 170px; } /* above th
 #mm-full .mmf-info b { font-weight: 400; font-size: var(--ui-fs-lg); color: var(--ui-bright); }
 #mm-full .mmf-info small { flex-basis: 100%; color: var(--ui-muted); font-size: 16px; }
 #mm-full .mmf-badge { color: var(--ui-key); border: 1px solid var(--ui-accent); border-radius: var(--ui-r-xs); padding: 0 5px; font-size: var(--ui-fs-sm); }
+#mm-full button[hidden] { display: none; }
 /* avatar */
 /* ---- name entry on the loading / enter screen (src/ui/nameEntry.ts): one terminal prompt line */
 #overlay .av-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; cursor: text;

@@ -1,16 +1,16 @@
 {
  "tris_default": 4033,
- "tris_max": 6075,
+ "tris_max": 7245,
  "max_parts": [
   "body",
   "top_hoodie",
   "bottom_kilt",
   "glasses_shades",
   "hair_pagh",
-  "hat_dumalla"
+  "hat_pagh"
  ],
- "tris_all_parts": 19217,
- "verts_all_parts": 10365,
+ "tris_all_parts": 21229,
+ "verts_all_parts": 11376,
  "parts": {
   "body": {
    "tris": 1702,
@@ -101,12 +101,12 @@
    "verts": 177
   },
   "hat_pagh": {
-   "tris": 928,
-   "verts": 502
+   "tris": 2106,
+   "verts": 1093
   },
   "hat_dumalla": {
-   "tris": 936,
-   "verts": 481
+   "tris": 1770,
+   "verts": 901
   },
   "glasses_round": {
    "tris": 264,

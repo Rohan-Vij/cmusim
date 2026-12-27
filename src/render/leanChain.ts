@@ -69,6 +69,56 @@ function maskSmaa(aa: SMAAPass) {
   };
 }
 
+/**
+ * Specks. A sunlit ledge, sill or mullion thinner than a pixel shows only where a pixel centre happens to hit it: far
+ * facades break up into scattered dots that jump as the camera moves, and SMAA, which looks for lines, leaves them alone.
+ * SMAA's last pass takes them out: a far pixel brighter (or darker) than all but one of its eight neighbours is drawn
+ * towards their average until it is level with the second one. A line has two such neighbours along itself, so lane lines,
+ * wires and edges stay as they are. It runs where SMAA blends anyway (about one pixel in ten).
+ */
+function despeckle(aa: SMAAPass, depth: THREE.DepthTexture, near: THREE.IUniform, amount: THREE.IUniform) {
+  const a = aa as unknown as SMAAInternals, m = a._materialBlend, main = 'return mixed;';
+  if (!m.fragmentShader.includes(main)) { console.warn('[pipeline] three changed its SMAA shader: far specks stay'); return; }
+  Object.assign(m.uniforms, { tDepth: { value: depth }, uNF: near, uSpeck: amount });
+  m.fragmentShader = m.fragmentShader.replace('vec4 SMAANeighborhoodBlendingPS(', /* glsl */ `
+    uniform highp sampler2D tDepth;
+    uniform vec2 uNF;
+    uniform float uSpeck;
+    float cmLuma( vec3 c ) { return dot( c, vec3( 0.299, 0.587, 0.114 ) ); }
+    float cmViewZ( ivec2 p ) { return uNF.x * uNF.y / ( uNF.y - texelFetch( tDepth, p, 0 ).x * ( uNF.y - uNF.x ) ); }
+    vec3 cmDespeckle( vec3 c ) {
+      ivec2 p = ivec2( gl_FragCoord.xy );
+      // the four neighbours beside it settle nearly every edge pixel: a speck differs from three of them
+      vec3 w = texelFetch( tColor, p - ivec2( 1, 0 ), 0 ).rgb, e = texelFetch( tColor, p + ivec2( 1, 0 ), 0 ).rgb;
+      vec3 s = texelFetch( tColor, p - ivec2( 0, 1 ), 0 ).rgb, n = texelFetch( tColor, p + ivec2( 0, 1 ), 0 ).rgb;
+      vec4 q = vec4( cmLuma( w ), cmLuma( e ), cmLuma( s ), cmLuma( n ) );
+      vec2 xa = vec2( min( q.x, q.y ), max( q.x, q.y ) ), ya = vec2( min( q.z, q.w ), max( q.z, q.w ) );
+      vec2 hi = vec2( max( xa.y, ya.y ), max( min( xa.y, ya.y ), max( xa.x, ya.x ) ) ); // the two brightest neighbours
+      vec2 lo = vec2( min( xa.x, ya.x ), min( max( xa.x, ya.x ), min( xa.y, ya.y ) ) ); // the two darkest
+      float l = cmLuma( c );
+      if ( l < hi.y + 0.02 && l > lo.y - 0.02 ) return c;
+      float far = uSpeck * smoothstep( ${SPECK_FROM[0].toFixed(1)}, ${SPECK_FROM[1].toFixed(1)}, cmViewZ( p ) );
+      // (against the sky: a bird, a mast, a wire)
+      if ( far <= 0.0 || texelFetch( tDepth, p - ivec2( 1, 0 ), 0 ).x >= 1.0 || texelFetch( tDepth, p + ivec2( 1, 0 ), 0 ).x >= 1.0 ) return c;
+      vec3 sum = w + e + s + n;
+      for ( int i = 0; i < 4; i ++ ) {
+        vec3 d = texelFetch( tColor, p + ivec2( ( i & 1 ) * 2 - 1, ( i >> 1 ) * 2 - 1 ), 0 ).rgb;
+        float v = cmLuma( d );
+        sum += d;
+        hi = v > hi.x ? vec2( v, hi.x ) : vec2( hi.x, max( hi.y, v ) );
+        lo = v < lo.x ? vec2( v, lo.x ) : vec2( lo.x, min( lo.y, v ) );
+      }
+      vec3 mean = sum / 8.0;
+      float m = cmLuma( mean );
+      float k = l > hi.y ? ( l - hi.y ) / max( l - m, 1e-3 ) : l < lo.y ? ( lo.y - l ) / max( m - l, 1e-3 ) : 0.0;
+      return mix( c, mean, far * min( k, 1.0 ) );
+    }
+    vec4 SMAANeighborhoodBlendingPS(`).replace(main, `if ( uSpeck > 0.0 ) mixed.rgb = cmDespeckle( mixed.rgb );
+                ${main}`);
+}
+/** specks are taken out from here on, fully from there on (m) */
+const SPECK_FROM = [35, 80];
+
 export class LeanChain {
   w = 1;
   h = 1;
@@ -84,6 +134,8 @@ export class LeanChain {
   aoAmount = 1;
   /** nothing in the scene can bloom now: its passes don't run */
   bloomIdle = false;
+  /** how far specks are taken out (0..1; the pipeline: from the air, by day); 0 costs nothing */
+  readonly speck: THREE.IUniform<number> = { value: 0 };
   private readonly ldr = target('cm.ldr', {});
   private readonly quad = new Quad();
   private readonly compose: THREE.RawShaderMaterial;
@@ -107,7 +159,10 @@ export class LeanChain {
       // SMAA's edges and weights are 0..1: 8 bits, as its reference implementation has them
       for (const t of [a._edgesRT, a._weightsRT]) if (t) t.texture.type = THREE.UnsignedByteType;
       for (const m of Object.values(aa)) if ((m as THREE.ShaderMaterial)?.isShaderMaterial) (m as THREE.ShaderMaterial).depthTest = (m as THREE.ShaderMaterial).depthWrite = false;
-      if (a._weightsRT) maskSmaa(aa as SMAAPass);
+      if (a._weightsRT) {
+        maskSmaa(aa as SMAAPass);
+        despeckle(aa as SMAAPass, depthTexture, this.compose.uniforms.uNF, this.speck);
+      }
     }
   }
 
@@ -148,6 +203,7 @@ export class LeanChain {
     const bloom = on.bloom && !this.bloomIdle ? this.bloom : null;
     bloom?.render(r, q, this.sceneRT.texture, 1, 1, this.w, this.h);
     (u.uOut.value as THREE.Vector2).set(this.w, this.h);
+    (u.uNF.value as THREE.Vector2).set(cam.near, cam.far); // (without AO nobody else sets it)
     u.uBloom.value = bloom?.strength ?? 0;
     u.uExposure.value = r.toneMappingExposure;
     u.uOutput.value = on.output ? 1 : 0;

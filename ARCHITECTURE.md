@@ -33,9 +33,10 @@ data/overrides.json     → public/models/*.glb                                 
   Parking lots (which lots get cars, their stall layout, occupancy, measured rows, garage roof decks): `data/parking.json`.
   Raw downloads (OSM, lidar) live in `data/raw` (git-ignored; `npm run data:fetch`).
 - **Pipeline** turns authoring plus raw data into static files. `pipeline/build_all.py` (`npm run data`) runs
-  `pipeline/build_terrain.py`, `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
+  `pipeline/build_buildings.py`, `pipeline/build_ground.py`,
   `pipeline/build_trees.py`, `pipeline/build_landscape.py`, `pipeline/build_canopy.py` (after the landscape: it reads the
-  final trees), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
+  final trees), `pipeline/build_terrain.py` (after the ground and landscape, whose paving it evens, see "Even ground";
+  the steps before it read the raw lidar raster, not `terrain.bin`), `pipeline/build_bridges.py` (after the landscape: it reads the painted ground at the deck ends, and it
   cuts the `streets.json` kerbs inside the deck footprints; `build_ground.py` already draws no kerb, and so no sidewalk
   band, across a carriageway where it runs onto a bridge), `pipeline/build_railway.py` (after the bridges: heights from
   the terrain, level crossings from the `streets.json` roads, the decks over the line from `bridges.json`) and
@@ -58,6 +59,19 @@ data/overrides.json     → public/models/*.glb                                 
 - **Shell**: `index.html`, `src/main.ts` (boot order, render loop, `window.cmusim` test API),
   `src/ui/loading.ts`, `src/perf/`, `src/style.css` and `src/ui/theme.css`.
 
+## Even ground
+
+The 1 m lidar surface is noisy under paving: walls, banks and building edges bleed into the walks beside them.
+`pipeline/condition_terrain.py` (called by `pipeline/build_terrain.py` after `data/terrain_patches.json`) corrects it
+once, in the data, so everything that samples `terrain.heightAt()` moves together and nothing costs more at run time.
+One least-squares fit takes short waves (under about 16 m) out of walks and roads along their centre lines, gives walks a
+small cross slope, keeps squares gently planar, sets a walk 0.14 m over the gutter at a full kerb and ramps it about 1:12
+at a dropped one, and fades out over the lawn. A height moves at most 0.15 m; more (0.5 m, 1 m beside a building or on a
+bank) only for a recorded reason, which the build log counts. Held: stairs, ramps, bridge decks and their landings, the railway, water, the
+buggy course's roadway and authored terrain patches (inside their `blend`). Anchored: doors, stair ends, and the ground where hero
+models stand on it. `pipeline/ground_model.py` is the shared model of what is painted where;
+`pipeline/audit_walks.py` measures the result (bumps, cross slope, steps, kerb heights; `--compare old.bin`).
+
 ## Coordinate frame
 
 One local frame everywhere: a transverse-Mercator projection centred on the Tepper Quad lawn
@@ -78,6 +92,9 @@ added ones too, out of where cars drive (carriageways, crosswalks, painted road,
 ground or a pit, else the tree goes. `build_landscape.py` fails if one is left, and
 `src/landscape/tests/treesOffRoad.test.mjs` checks the built data, parking bays included. `pipeline/audit_streets.py`
 lists the trunks still in the way of walks.
+Last, `pipeline/walk_scraps.py` paves what is left bare between two pavings or between a walk and its kerb (specs drawn for
+an older kerb or stopping at their area's edge), like the walk beside it: surfaces `walk_scraps:<n>` under every spec
+surface. Run on its own it counts what is left.
 
 | Where | Axes |
 |---|---|
@@ -135,6 +152,23 @@ Shell and data
   players, the local clip as the sent animation, the costume from the name) and forwards name changes to the tag and
   the server. Per frame `social.update(dt, !benchDriving)` after `player.update(dt)`; `cmusim.teleport()` calls
   `social.teleported()`. `cmusim.avatar`, `cmusim.net` and `cmusim.players` (the minimap's `PlayersSource`) expose it.
+- `src/app/sound.ts`: sound, as the shell sees it. The AudioContext is made inside the click that enters (autoplay rules), then
+  `src/audio/index.ts` is fetched; nothing before, and nothing while muted. Key U, resume after an interruption, suspended in a
+  hidden tab, on the pause screen and when muted. `cmusim.sound.handle.stats()` gives ms, voices and what is playing.
+- `src/audio/settings.ts`: volume and mute (localStorage `cmusim:sound`), shared by the weather panel, the touch menu and key U;
+  the only audio code in the main chunk. `src/audio/credits.ts`: the panel's credits list, from `public/licenses/sounds.json`.
+- Sound (its own chunk). `src/audio/world.ts` reads the systems and never writes to them: the avatar's gait phase (`Avatar.gait`,
+  `gaitPhase`) for steps on `terrain.ground.classAt()`, `NpcPart.walkers` / `near` for people's steps and the murmur, the traffic's
+  cars, `trainLine`, buggies, birds, `env`. Steps and events run every frame, moving things at 20 Hz, beds and birds at 5 Hz.
+  `src/audio/engine.ts` is the mixer: 24 fixed voices (lowpass, gain, stereo pan) handed out by loudness, one volume, one limiter.
+  `src/audio/logic.ts` holds the decisions (surfaces, footfalls, falloff, Doppler, seasons, voice pool, loop crossfade) with no
+  Web Audio in it. `src/audio/sounds.ts` lists the sounds; `src/audio/bank.ts` readies each on first use, from the recordings in
+  `public/audio/sounds.bin` (index `src/audio/pack.json`; both written by `scripts/sound-pack.mjs` from `data/sounds.json`) or from
+  `src/audio/synth.ts` in `src/audio/synth.worker.ts`. A sound with neither stays silent.
+  `internetArchive` in `data/sounds.json` allows the Internet Archive files; to take them all out, set it to false and run
+  `node scripts/sound-pack.mjs` (it needs no originals for that): those sounds are then made in code.
+  Checks: `node --test "src/audio/tests/*.test.mjs"`, `src/audio/tests/mix.browser.mjs` (offline renders: levels, clipping, CPU),
+  `src/audio/tests/app.browser.mjs` (the real app).
 - `src/app/play.ts`: the play layer of the shell (Phase D2), its own chunk: `startPlay()` (called by `src/main.ts`
   after `startSocial()`, before the warm-up) loads the swing, vehicles, Fence, race and parked-car chunks in parallel and wires them
   onto the controller, the avatar and multiplayer: the swing's mode trigger (not while flying, with the spray can out or
@@ -172,8 +206,9 @@ Shell and data
   `> look [ wardrobe ]` line opens the wardrobe.
 - `src/ui/wardrobe.ts`: the wardrobe (character customization), its own chunk (JS and `src/ui/wardrobe.css`), opened
   by I in the world (`src/app/social.ts`), the loader's look line and the touch menu. A turntable preview in a small
-  renderer of its own (plain material, studio lights: it works on the loading screen), categories of style chips and
-  colour / tartan swatches, RANDOM and RESET. Each change is stored (localStorage `cmusim:costume`) and announced with
+  renderer of its own (plain material, studio lights: it works on the loading screen), categories (body, face, hair, top, bottoms, shoes,
+  extras) of style chips, colour / tartan swatches and sliders, RANDOM (somebody the crowd could have made:
+  `src/avatar/random.ts`), UNDO (Ctrl+Z) and RESET. Each change is stored (localStorage `cmusim:costume`) and announced with
   the `cmusim:costume` event, which `social.ts` applies to the local avatar and sends to the server (paced: the server
   rate-limits costumes with names). While open the game gets no keys or mouse; in the world it is a `panels` entry.
 - `src/ui/touch/index.ts`: on-screen controls for phones and tablets, its own chunk (JS and `src/ui/touch/touch.css`),
@@ -208,6 +243,12 @@ Terrain, buildings, models
   hero streaming, LODs, shared materials and the glb conventions (see "Hero runtime").
 - `src/heroes/packFormat.ts`, `src/heroes/bake.ts`, `src/heroes/pack.ts`, `src/virtual.d.ts`: the hero pack, what the
   manager builds from a glb baked at build time by `scripts/vite-hero-pack.mjs` (see "Hero runtime").
+- `src/heroes/surfaceAge.ts`: how weathered each hero's masonry is, 0 (new) .. 1 (a century of soot), packed with the
+  masonry code in `cmRM.z` and read by `cmWallWeather` (`src/render/shaderchunks.ts`). Walls use it, and slabs their wear
+  (`gUsedSlab`), in cinema only: on high the two cost 0.6 ms from the air. The strips read it at every level that has them. A new hero older or newer than an
+  ordinary building gets a line there. `src/heroes/ledges.ts` (build only) finds the wall under sills and ledges with
+  rays; the strips go into the LOD0 pack file (~11 bytes each) and `src/render/streaks.ts` draws them as one multiplied
+  mesh per near hero (gone past 85 m, off at low). The dev server has no pack, so no strips.
 - `src/physics/colliders.ts`, `src/physics/bvhWorker.ts`: `ColliderSet`, one BVH per source, built off the
   main thread (see "Hero runtime").
 - `src/bridges.ts`: bridge decks, parapets and piers from `public/data/bridges.json`, its own chunk (`src/main.ts`
@@ -287,11 +328,23 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   The distances come only from edges that really draw a boundary (the feature's class on exactly one side), and out
   to `G_CRISP` (1.1 m pixel footprint) flat slot colours with that exact edge replace the filtered colour map, so walk
   and lawn edges stay straight and sharp in the middle distance and from the air at every preset. Grass tufts next
-  to paving shrink to stay inside the lawn (`gEdgeM`). The material holds no `discard`: one
+  to paving stay inside the lawn (`gEdgeM`), and up close a lawn's edge is ragged: the soil gap opens and closes and the
+  grass creeps a few cm over the paving. The material holds no `discard`: one
   would turn off early depth rejection for all the ground hidden behind buildings.
 - `src/terrainHole.ts`: `cutHole()` splits a terrain tile's triangles along a box and leaves the inside out (the
   railway's tunnel opening, `Terrain.cut()`, before the first frame).
-- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and blades per tuft by preset).
+- `src/landscape/grass.ts`: GPU grass tuft ring around the camera (radius and tufts per cell by preset). The vertex shader
+  places every tuft (a crown of six blades) by itself and sets its height, width, hue, dry blades, clover and flower heads,
+  and its wear along walks (`gLawnWear` on G of the canopy map: the share of walked paving around, `pavedMap()` in
+  `src/groundRaster.ts`; class flags `lawn` / `walk`). A blade pixel reads no noise (`CM_BLADE`). Outward, tufts drop out one
+  by one, the rest widen and take the lawn's plain colour, so the ring has no visible edge.
+- `src/landscape/lawn.ts`: what the lawn's ground and its tufts share, pure (tests: `src/landscape/tests/`): the grass tone and
+  wear GLSL, the tuft geometry, and the rasters of the two close-up tiles (mown turf from above, hedge leaves; mean light
+  fixed, so their mips keep the tone). `src/landscape/closeup.ts`: those tiles as textures, drawn in the ground worker, from
+  medium up; low never samples them.
+- `src/landscape/hedges.ts`: hedges, one clipped-box sweep each (`lines:hedge`: caster and collider; baked leaves on its face
+  from medium up, `LS_HEDGE` in foliage.ts, no sway), and `HedgeLeaves`: sprigs of real leaves on the faces within 12 m of
+  the camera, one instanced draw packed as the camera moves, with the plants' `LS_FAR` program. None at low.
 - `src/landscape/plants.ts`: instanced shrubs, perennials and flowers per bed, in 64 m cells (C3). At low / medium it
   draws lite geometry, merges far cells into one mesh and culls small plants sooner (`PLANT_QUALITY`). Beyond
   `PLANT_QUALITY.thin` beds thin smoothly by plant: some shrink away, the rest grow to keep the cover (`LS_FAR` in foliage.ts).
@@ -335,6 +388,9 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
 - `src/groundRaster.ts`, `src/landscape/contactRaster.ts`: the class map's and the contact shadows' rasters, without three.js.
   `src/groundWorker.ts` runs them in `src/ground.worker.ts` (or here without workers) while the scene is built:
   `GroundMap.ready` before anything reads `classAt()`. `src/heightGrid.ts`: the height lookup they share with `Terrain`.
+- `src/landscape/wear.ts`: wear of roads and lots as data, free per pixel: asphalt patches and utility cuts as ground
+  features (`GroundFeature.onto`: painted last, dropped unless whole on asphalt) and oil / tyre marks in the contact texture.
+  A wear term must keep the mean colour and fade to it: `src/render/tests/aged.test.mjs` runs the GLSL in Node and checks.
 - `src/landscape/contact.ts`: contact shadows on every preset, drawn by the ground shader (no draw, no program).
   `bakeContactShadows()` (once, from `src/main.ts` when the hero models are in) rasterises soft darkening into the
   ground map's R8 contact texture (`GroundMap.contactTex`, 4096 texels across the terrain): a ~1.6 m wall-foot strip
@@ -351,7 +407,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   'hard' material with instanceColor, so no program of their own; the wings are rigid instances flapped on the CPU
   (matrices only, no allocation per frame). `userData.dynamic`, never cast.
 - `src/landscape/objects.ts`: about 75 low-poly site-object types (monuments, lights, street furniture, play and garden
-  structures), instanced per type. Lamps carry `userData.lampHeads`.
+  structures), instanced per type. Lamps carry `userData.lampHeads` and `lampKind`.
 - `src/landscape/banners.ts`: campus banners (`banner` objects: on lamp posts, projecting from walls or flat on facades),
   its own chunk, requested when `objects.ts` loads. `objects.ts` instances the brackets (and the post a banner brings
   where the data has no lamp) through `bannerKit`; the fabric is one instanced draw per 64 m cell for all designs (a
@@ -376,7 +432,7 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   wind: no `Math.random`. Weather: visible life and density follow the air's saturation deficit (`env.temperatureC`,
   humidity guessed from `env.weather`, `env.visibility` and the night), strong wind lays it over and dilutes it; lit by
   the scene's sun / moon, sky and ground colours and fogged like the rest. `?plume=0` leaves it out.
-- `src/landscape/lines.ts`: walls, hedges, fences (metal, picket, chain-link, split-rail, lattice screens through the
+- `src/landscape/lines.ts`: walls, fences (metal, picket, chain-link, split-rail, lattice screens through the
   chain-link cut-out material with a slat texture), gabion walls, gates between piers, rails, curbs.
   `src/landscape/structures.ts`: stairs and ramps (one mesh per
   64 m tile, drawn out to the `detail` distance like curbs and rails; their colliders always stay).
@@ -392,6 +448,11 @@ Landscape (`src/landscape.ts` builds the group and owns per-frame updates)
   kerb face and top) and symbols (bike, sharrow, lane arrows) as paint strips and triangles in the same tiles. Curbs are
   continuous runs (`CurbRun`: optional `closed`, `drops` at crosswalks and driveways, `soft` where a tree lawn is
   behind the kerb: a short steep back instead of the slope up to a sidewalk) with flared ramps.
+- Street paint of `streets.json` comes from `pipeline/road_paint.py` (called by `build_ground.py`): lines stop at the crossing
+  street, meet across way joints and at the ends of hand-placed lines; one stop bar per approach; arrows from OSM `turn:lanes`.
+  Its `section()` gives the NPC lanes the same lane edges (`npc_lanes.py`). Red bus lanes are a spec's `bus_lanes`
+  (`pipeline/bus_lanes.py`), a two-way bikeway is a road override (`bikeway`). `pipeline/audit_markings.py` checks the paint,
+  and the NPC lanes against it, by numbers: run it after a rebuild (`--list`, `--near x y r`).
 - Street sidewalks are ground classes, not meshes: `pipeline/sidewalks.py` (called by `build_ground.py`) walks every
   kerb run in 1 m stations, matches each to its street and side, and lays a band of that side's width behind its
   tree lawn (`data/sidewalks.json`, imagery-checked per street; presence from OSM sidewalk ways and tags), paved
@@ -422,17 +483,30 @@ Rendering
   and the touch menu's GRAPHICS (`src/ui/touch/index.ts`).
 - `src/render/deviceFit.ts`: what a preset becomes on a lesser device: shadow tiles that fit `MAX_TEXTURE_SIZE`, half-float
   or 8-bit scene targets (and no AO or MSAA) without `EXT_color_buffer_float`.
+- `src/render/framePacer.ts`: `FramePacer`: `src/main.ts` leaves a screen refresh out while over 150 ms of work
+  waits for the GPU (a fast GPU never gets there, whatever the screen's rate). Without it a slow GPU let the page queue up to a second or two of frames, then stand still.
 - `src/render/compileGate.ts`: `CompileGate`, draws a stand-in while a program still compiles; `dryFrame.on` marks a frame that is only noted.
 - `src/render/materials.ts`: the material factory (`finalizeMaterial`, `facadeMaterial`, `upgradeModelMaterial`).
   `src/render/shaderchunks.ts`: the injected GLSL. `src/render/grade.ts`: the display grade pass.
   Shader rules: point lights loop only at night (`gatedLampLights`); a texture read inside a branch takes an explicit
   LOD or gradient (`textureLod` / `textureGrad`), or the D3D compiler flattens the branch.
+- Bounced light (`docs/BOUNCE_LIGHT.md`): `public/data/bounce.bin`, a baked grid of how much sky each place sees and what its
+  surroundings throw back, relit by the live sun and weather. `src/render/bounce.ts`: `BounceLighting` (`pipeline.bounce`), its own
+  chunk, imported after the first frames: load, slice uploads, the blend for the sun's direction, the fade-in, the per-frame
+  uniforms; `src/render/bounce.worker.ts` and `src/render/bounceLoad.ts` fetch and unpack the file.
+  `src/render/bounceChunk.ts`: `CM_BOUNCE`, the shader chunks (medium and up; two texture units on walls and paving, none on the terrain). Without three.js, shared with
+  the bake: `src/render/bounceGrid.ts` (grid, file format, lookups) and `src/render/bounceLight.ts` (gains from the
+  weather). `?bounce=off` leaves it out. Tests: `src/render/tests/bounce.test.mjs`, with `src/render/tests/bounceShader.ts`.
 - `src/render/groundNoise.ts`: three tiling mipmapped noise textures (built on first use) and the GLSL taps the
   ground shader reads instead of procedural noise at high and up. The terrain draws after the other opaque meshes
   (`TERRAIN_ORDER` in `src/terrain.ts`), so what buildings and trees cover is never shaded.
-  The grass blades (`src/landscape/grass.ts`) read the same textures: a blade must share the tone of the lawn under it.
+  The grass tufts (`src/landscape/grass.ts`) read the same textures, per vertex: a blade must share the tone of the lawn under it.
 - `src/render/archLighting.ts`: night lighting for hero buildings (lit glazing, facade uplights; `lightPoints`).
   `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
+- `src/render/lampField.ts`: the light of every lamp by type (`LAMP_KINDS`), stopped by buildings and baked once into a two-layer
+  texture; `src/render/lampChunk.ts`: the shader that reads it, and the lenses that switch on with their lamp.
+- `src/render/lightHours.ts`: which rooms are lit at which hour, by building use; sports lights' hours.
+- `src/render/doorLights.ts` (+ `doorLights.json`, written by `scripts/door-lights.mjs`): a light at every entrance.
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
   `src/render/shadowCascades.ts`: `ShadowCascades`, the cached sun shadow of every preset but cinema (static casters in two
   tiles redrawn a few casters per frame, moving casters over them every frame; C2); its own chunk, loaded at startup.
@@ -444,7 +518,8 @@ Rendering
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
   SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. On medium AO fades out with the
-  height over the terrain (`aoHeight`, `pipeline.groundAt`) and bloom only runs at night (`bloomNight`). `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
+  height over the terrain (`aoHeight`, `pipeline.groundAt`) and bloom only runs at night (`bloomNight`). From the air by day
+  SMAA's last pass also takes out far specks (`speck`): ledges and mullions thinner than a pixel, which show as dots. `src/render/postPasses.ts`: its parts (`HalfAO`, `QuarterBloom`, the display GLSL). Ultra, cinema and
   `?cinematic` keep the classic composer chain.
 - `src/render/postExtras.ts`: SMAA and GTAO, a chunk the pipeline imports dynamically at startup (low uses
   neither); a chain built before it arrives stands in FXAA and no AO, and `warmup()` / `setQuality()` wait for it.
@@ -501,10 +576,10 @@ Characters
   `ThirdPersonCamera`, `animFor`, costumes). `src/avatar/avatar.ts`: the CMU student
   (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, 19 bones), cloned
   per player with `SkeletonUtils`; the mesh holds every costume part (hair styles, tops, bottoms, hats, a Patiala Shahi
-  pagh and a dumalla with the hair tied up under them, glasses: 27 parts, ~19k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
+  pagh and a dumalla with the hair tied up under them, glasses: 27 parts, ~21k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
   (~4k tris for the default look, ~6k at most), so it stays one draw + one shadow draw;
-  `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 24 chars of
-  [a-z0-9], tag + base-36 digit fields, old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
+  `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 128 chars of
+  [a-z0-9], tag + base-36 digit fields, the classic ones first and ≤ 24 chars, docs/WARDROBE.md; old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of
   `THREE.AnimationMixer`, which would put ~15 kB of three into the main chunk) cross-fades idle / walk / run / jump /
   fall / swing / drive from the `PlayerState`; per-vertex colour slots (skin, hair, top, accent, bottoms, shoes, hat) are
   painted in the vertex shader and the kilt's tartan woven in the fragment shader (per-avatar uniforms, one shared program); LOD:
@@ -520,6 +595,12 @@ Characters
   scale, eased) are set by `src/app/play.ts`. While `state.mode === 'drive'` an avatar shows only its name tag (the
   buggy draws the driver's helmet).
   `src/avatar/procedural.ts`: `MotionLayer`, per-avatar motion on top of the clips from its own position and velocity (lean into turns and acceleration, head/chest look, landing absorb, slope foot placement, idle variations; allocation-free; tests in `src/avatar/tests/motion.test.mjs`).
+  Detailed looks (docs/WARDROBE.md): a costume with anything from the crowd's wardrobe is drawn by `src/avatar/wear.ts`, a chunk of its
+  own with `public/models/characters/wardrobe.bin` (220 kB, cut from the crowd's file by `blender/characters/src/pack_wardrobe.mjs`), fetched when the
+  first such costume is worn (the nearest classic look shows until then): one geometry per avatar on the same skinned mesh, still one draw + one
+  shadow draw, the crowd's surface paint, half to a third of the triangles beyond 14 m; layers that cover each other share skin weights
+  (`settle()`), so nothing comes through in the player's own moves. `src/avatar/wearLook.ts` (pure): a costume's parts and shader numbers.
+  Tests: `src/avatar/tests/wear.test.mjs` (poses every clip on the CPU: `src/avatar/tests/wearRig.mjs`).
   `src/avatar/nameTag.ts`: depth-tested canvas sprite name tags, distance-scaled, hidden beyond 40 m.
   `src/avatar/types.ts`: `AvatarInstance`, the shared avatar interface (dependency-free, so `src/net` and the server's
   typecheck use it without the loaders). Built by `blender/characters/src/build_student.py` (headless Blender: mesh, rig, actions,
@@ -846,7 +927,7 @@ NPCs (docs/NPC.md)
   runs it). `src/npc/people/graph.ts`: the walking graph, A* and the measured corridor of every edge. `src/npc/people/mask.ts`: 0.25 m
   bitmap of footprints, trunks, furniture and parked cars. `src/npc/people/floor.ts` (`Floors`): floors of the building models from the
   player's collision world, a few rays a frame, remembered by cell. `src/npc/people/demand.ts`: people outdoors and what they want by hour, season and weather.
-  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing), `identity.test.mjs` (walking up to people: clothes, height and things stay theirs); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`.
+  Tests: `node --test src/npc/people/tests/sim.test.mjs`, `crowd.test.mjs` (nobody through anybody, 10 minutes at three places), `flight.test.mjs` (flying: nobody in reach goes missing), `identity.test.mjs` (walking up to people: clothes, height and things stay theirs); plan-view picture: `node src/npc/people/tests/trace.mjs out.png`. What looks wrong to a passer-by, counted: `node src/npc/tests/audit.mjs [place|all] [minutes] [hour] [seed] --list`.
 - `src/npc/index.ts` (`installNpcs`, imported by `src/main.ts` before the shader warm-up; `cmusim.npc`): loads
   `public/data/npc_nav.json`, builds the shared context, makes the cars and people parts it finds in the build (side by side,
   in the slices of `src/npc/slice.ts` while the loading screen is up; compiled with `pipeline.compileLate` after the first frames, before they show), and puts the vehicles' boxes in the player's `MovingBoxes` beside the train's.
@@ -867,6 +948,10 @@ NPCs (docs/NPC.md)
   `src/npc/cars/clearance.ts`: which lanes and turns a car, truck or bus does not fit through, generated by `scripts/npc-fit.mjs` (drives every type
   over the network against the app's collision world; `--write` renews the table, `--check` tests it; run it after the network or the scene changes).
   `src/npc/cars/sim.ts`: `Traffic`, following, junction grants, stops, lane changes, arrivals (pure, Node runs it).
+  `src/npc/cars/buses.ts`: `BusService`, the scheduled buses: lets them in, says which turn, lane and stop is theirs (docs/BUSES.md).
+  `src/npc/cars/busPlan.ts`: a route on the lanes (`BusPlan`), wider lines round corners. `src/npc/cars/timetable.ts`: departures from the date, `BusClock`.
+  `src/npc/cars/busSigns.ts`: their destination signs, one draw. Data: `public/data/bus_routes.json` from `data/bus_routes.json` by
+  `pipeline/build_bus_routes.py` (stops: `pipeline/fetch_bus_routes.py`) and `scripts/bus-corners.mjs`. On the maps: `src/ui/busMap.ts`.
   `src/npc/cars/pose.ts`: body poses from the axles, footprints. `src/npc/cars/places.ts`: where every vehicle is, `near` circles and `boxes`.
   `src/npc/cars/view.ts`: `TrafficView`, instanced levels, lamps, springs, shadows, contact patches and light pools.
   `src/npc/cars/mask.ts`: boxes around rolling vehicles for the temporal resolve (`userData.maskProxy`), with last frame's matrices (`instanceMatrixWas`).
@@ -1181,6 +1266,8 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
     `public/data/railway.json` reads the terrain, `streets.json` and `bridges.json`: after a terrain change in Junction
     Hollow (the `schenley_portal_*` patches included) or a change to `data/railway.json`, rerun
     `uv run python build_railway.py`.
+    `public/data/bounce.bin` reads the terrain, ground colours, buildings, hero models, landscape walls, trees and bridges:
+    run `npm run bake:bounce` last, after all the others (`npm run check:bounce` says whether it is stale).
 11. Avatar and multiplayer: `startSocial()` (`src/app/social.ts`) runs before the warm-up, builds the `LocalAvatar` and,
     only with a built-in server (`src/app/buildMode.ts`) or, in dev and local builds, `?server=`, `startMultiplayer()`; `social.update(dt, …)` follows `player.update(dt)`
     in the loop, `cmusim.teleport()` calls `social.teleported()`, and `cmusim.avatar` / `cmusim.net` / `cmusim.players`
@@ -1226,6 +1313,10 @@ The duck-typed wiring points to check after merging packages (in `src/main.ts` u
   `scripts/bridge-joins.browser.mjs --port <p>` checks the same joins in the app against the whole ColliderSet (hero
   landings and facades), then walks the player and drives a buggy across every bridge with scripted input and logs
   step-ups, falls, stops, airborne frames and jumps (render-locked).
+- `scripts/bounce-bake.mjs`: bakes `public/data/bounce.bin` (`npm run bake:bounce`, no GPU, two low-priority threads; `--area x,y,r`
+  for a small piece, `--check` for staleness) from the world `scripts/bounce-scene.ts` builds with the app's own modules, with the
+  ray tracer in `scripts/bounce-trace.mjs`. `scripts/bounce-check.mjs` compares the grid with traced light at random
+  places a walker sees: error, leaks, and how much the ambient light changes.
 - `scripts/gpu-bench.mjs`: real-GPU cpu / gpu ms per place, per pass and layer (`--ab`) and along a flight (`--fly`), in a
   headless Chromium on the hardware GPU with serialized frames (takes the exclusive GPU lock itself). Use it for every before / after.
 - `scripts/load-bench.mjs`: real-GPU load time per phase, shader programs, memory and hitches after loading.

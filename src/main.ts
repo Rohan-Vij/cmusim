@@ -3,12 +3,14 @@ import './app/staleChunks'; // a tab opened before a deploy reloads once when th
 import * as THREE from 'three';
 import { installContextLoss, type Pose } from './app/contextLoss';
 import { installIdle } from './app/idle';
+import { installSound } from './app/sound';
 import { loadPlaces, resolveStart } from './app/places';
 import { Atmosphere } from './atmosphere';
 import { BuildingMeshes } from './buildings';
 import * as dataModule from './data';
 import type { DebugView } from './debug';
 import { buildLandscape } from './landscape';
+import { openCloseUp } from './landscape/closeup';
 import { setVegetationFlight } from './landscape/impostors';
 import { heroManager, loadModels } from './models';
 import { prefetchPack, releasePack } from './heroes/pack';
@@ -18,11 +20,15 @@ import { RENDERER_OPTIONS } from './render/quality';
 import { env, syncEnvUniforms } from './env';
 import { applyBenchDefaults, LoadTimer, Perf } from './perf';
 import { buildCollider, Player } from './player';
+import { doorLights, lampSolids } from './render/doorLights';
 import { lightHeroBuilding } from './render/archLighting';
+import { FramePacer } from './render/framePacer';
 import { RenderPipeline } from './render/pipeline';
 import { graphics } from './render/qualityControl';
 import { Terrain } from './terrain';
 import { bakeContactShadows, ContactBodies } from './landscape/contact';
+import { roadPatches, roadStains, type Stalls } from './landscape/wear';
+import { parkedCars } from './parking/data';
 import { installBirds } from './landscape/birds';
 import { fmt, LoadingScreen, seasonLabel } from './ui/loading';
 import { panels } from './ui/panels';
@@ -218,7 +224,7 @@ async function main() {
   const surfaces = data.landscape.surfaces.map((s) => ({ ...s, cls: s.type }));
   // the railway's bed cut into the heights first, so the terrain mesh, heightAt() and the minimap all agree
   (await railwayModule).carveTrackBed(data.heights, data.meta.terrain, await railwayData);
-  const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces], data.trees);
+  const terrain = new Terrain(data.meta, data.heights, [...data.ground, ...surfaces, ...roadPatches(data.streets)], data.trees);
   pipeline.groundAt = (x, z) => terrain.heightAt(x, -z);
   scene.add(terrain.mesh);
   // shaders compile while the rest of the scene is built. The full ground takes the driver longest by far: a lean one
@@ -231,6 +237,7 @@ async function main() {
   boot.log('streets', `**${fmt(s.roads.length)}** roads, ${fmt(s.markings.length)} markings, ${fmt(s.crosswalks.length)} crosswalks, ${fmt(s.curbs.length)} curbs`);
   await boot.flush();
   const land = await buildLandscape(data.landscape, data.trees, terrain, data.streets, await signTextPromise);
+  readyWaiters.push({ n: 3, res: openCloseUp }); // the lawn's and hedges' close-up textures, after the first frames
   scene.add(land.group);
   pipeline.precompile(land.group);
   load.lap('landscape');
@@ -255,10 +262,12 @@ async function main() {
   const modelIds = new Set(models.map((m) => m.building.id));
   // contact shadows: soft darkening where walls, furniture and trunks meet the ground, baked into the ground map
   // (procedural buildings by their footprints, heroes by their collision proxies)
-  void bakeContactShadows(terrain.ground, {
+  // and the oil and tyre marks of roads and parking stalls
+  void parkedCars<Stalls>().catch(() => null).then((parked) => bakeContactShadows(terrain.ground, {
     buildings: data.buildings.filter((b) => !modelIds.has(b.id)), heroes: models.map((m) => m.root),
     heights: data.heights, grid: data.meta.terrain, landscape: data.landscape, trees: data.trees,
-  });
+    stains: roadStains(data.streets, parked),
+  }));
   const procedural = new BuildingMeshes(data.buildings, (b) => modelIds.has(b.id));
   scene.add(procedural.mesh);
   pipeline.precompile(procedural.mesh);
@@ -281,6 +290,8 @@ async function main() {
     }
     boot.log('model', `${b.hero?.short ?? (b.name || b.id)} | hand-built | **${fmt(Math.round(tris))}** tris`);
   }
+  pipeline.setLampSite((x, z) => terrain.heightAt(x, -z), lampSolids(data));
+  scene.add(doorLights(terrain));
   load.lap('buildings');
   const places = await placesPromise;
   const perf = new Perf({
@@ -452,8 +463,16 @@ async function main() {
     settled: () => player.state.grounded && Math.hypot(player.state.velocity.x, player.state.velocity.z) < 0.3,
   });
   api.idle = idle;
+  // sound: made in the click that enters, its engine and recordings fetched after it (src/app/sound.ts)
+  const sound = installSound({ app: Object.assign(api, { swing: play.swing }) as never, objects: data.landscape.objects, overlay, social });
+  api.sound = sound;
   // corner minimap + full map (M), own chunk; other players come from api.players
   if (!bench) void import('./ui/minimap').then((m) => m.installMinimap(api, { railway: railwayData as never }));
+  // the baked bounced light (own chunk and file, after the first frames; it fades in): ?bounce=off leaves it out
+  if (params.get('bounce') !== 'off') {
+    void new Promise<void>((res) => { readyWaiters.push({ n: 3, res }); }).then(() => import('./render/bounce'))
+      .then((m) => { pipeline.bounce = new m.BounceLighting(renderer); }).catch((e) => console.warn('bounced light failed to load', e));
+  }
   let npc: import('./npc').NpcHandle | null = null;
   void npcLoading?.then((h) => { npc = h; api.npc = h; }, () => { /* said above */ });
   if (bench) {
@@ -465,7 +484,7 @@ async function main() {
   const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
   const CONTROLS: Record<string, string[]> = {
     walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
-      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch')],
+      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch'), k('U', 'mute')],
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
     drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
@@ -501,8 +520,10 @@ async function main() {
   const heroes = heroManager();
   const clock = new THREE.Clock();
   let firstFrame = true;
+  const pacer = new FramePacer(renderer.getContext() as WebGL2RenderingContext);
   renderer.setAnimationLoop(() => {
     const f0 = performance.now();
+    if (!pacer.ready(f0)) return; // the GPU is still busy with the last few: nothing advances, the next dt covers it
     perf.frameStart();
     const dt = clock.getDelta();
     const driven = perf.drive(dt);
@@ -519,6 +540,7 @@ async function main() {
     birds.update(dt, camera);
     heroes.update(camera); // hero LOD0 streaming (every model root's userData.cmUpdate is this same call)
     npc?.update(dt);
+    sound.update(dt);
     pipeline.update(dt, player.feet);
     debug?.update(camera);
     updateHud(f0);
@@ -526,6 +548,7 @@ async function main() {
     perf.gpuBegin();
     pipeline.render();
     perf.gpuEnd();
+    pacer.submitted(f0);
     for (let i = readyWaiters.length - 1; i >= 0; i--) {
       if (--readyWaiters[i].n <= 0) { readyWaiters[i].res(); readyWaiters.splice(i, 1); }
     }

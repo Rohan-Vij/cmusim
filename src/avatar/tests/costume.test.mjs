@@ -7,9 +7,9 @@ import {
   decodeCostume, encodeCostume, normalizeCostume, randomCostume, slotColours, tartanAverage, tartanOf,
 } from '../costume.ts';
 
-// the server's check (src/net/protocol.ts sanitizeToken with COSTUME_MAX = 24)
+// the server's check (src/net/protocol.ts sanitizeToken with COSTUME_MAX)
 const TOKEN = /^[a-z0-9_-]+$/;
-const COSTUME_MAX = 24;
+const { COSTUME_MAX, COSTUME_CLASSIC, fitCostume, sanitizeToken } = await import('../../net/protocol.ts');
 
 /** a seeded generator, so failures reproduce */
 function rng(seed) {
@@ -26,7 +26,7 @@ test('round trip: every random costume encodes to a valid token and decodes to i
   for (let i = 0; i < 5000; i++) {
     const c = randomCostume(r);
     const s = encodeCostume(c);
-    assert.ok(s.length >= 4 && s.length <= COSTUME_MAX, `length ${s.length}: ${s}`);
+    assert.ok(s.length >= 4 && s.length <= COSTUME_CLASSIC, `length ${s.length}: ${s}`);
     assert.match(s, TOKEN);
     assert.equal(s, s.toLowerCase());
     assert.deepEqual(decodeCostume(s), c, s);
@@ -204,4 +204,99 @@ test('old strings decode exactly as before the turbans', () => {
   // their parts too (no turban, the same hats)
   assert.deepEqual(costumeParts(decodeCostume('s0h1a1kd')), ['body', 'top_hoodie', 'bottom_jeans', 'hair_short', 'hat_beanie']);
   assert.deepEqual(costumeParts(decodeCostume('s9h3d4a2')), ['body', 'top_hoodie', 'bottom_jeans', 'hair_curly', 'hat_cap_big']);
+});
+
+// ---- the detailed character's fields (docs/WARDROBE.md)
+const {
+  ALL_TOP_COLOURS, ALL_HAIR_COLOURS, ALL_BOTTOM_COLOURS, ALL_SHOE_COLOURS, CLASSIC, TOP_COLOURS, TOP_STYLES, BOTTOM_COLOURS, SHOE_COLOURS, classicOf, heightOf, isDetailed, scaleOf,
+} = await import('../costume.ts');
+
+/** the decoder as it shipped before the blocks: what a client that was never updated reads */
+function oldDecode(raw) {
+  const F = [['s', 'skin', 10], ['h', 'hairColour', 12], ['d', 'hair', 7], ['t', 'top', 5], ['c', 'topColour', 16], ['b', 'bottom', 5], ['p', 'bottomColour', 12],
+    ['f', 'shoes', 8], ['a', 'hat', 5], ['k', 'hatColour', 16], ['g', 'glasses', 4]];
+  const D = { skin: 2, hairColour: 0, hair: 0, top: 0, topColour: 0, bottom: 0, bottomColour: 0, shoes: 0, hat: 0, hatColour: 0, glasses: 0 };
+  const str = raw.toLowerCase();
+  const old = /^s(\d+)h(\d+)$/.exec(str);
+  if (old && str.length > 4) return { ...D, skin: Math.min(Number(old[1]), 5), hairColour: Math.min(Number(old[2]), 5) };
+  const out = { ...D };
+  let found = false;
+  for (let i = 0; i + 1 < str.length; i += 2) {
+    const f = F.find((x) => x[0] === str[i]);
+    if (!f) continue;
+    const v = parseInt(str[i + 1], 36);
+    if (!Number.isInteger(v) || v < 0 || v >= f[2]) continue;
+    out[f[1]] = v;
+    found = true;
+  }
+  return found ? out : null;
+}
+const OLD_KEYS = Object.keys(CLASSIC);
+const oldPart = (c) => Object.fromEntries(OLD_KEYS.map((k) => [k, c[k]]));
+const anyCostume = (r) => normalizeCostume(Object.fromEntries(Object.entries(COSTUME_RANGES).map(([k, n]) => [k, Math.floor(r() * n)])));
+
+test('any detailed look: round trip, server rules, and an older client reads its nearest classic look', () => {
+  const r = rng(21);
+  let longest = 0;
+  for (let i = 0; i < 20000; i++) {
+    const c = anyCostume(r);
+    const s = encodeCostume(c);
+    longest = Math.max(longest, s.length);
+    assert.equal(sanitizeToken(s, COSTUME_MAX, ''), s);
+    assert.deepEqual(decodeCostume(s), c, s);
+    const seen = oldDecode(s);
+    assert.deepEqual(seen, oldPart(classicOf(c)), s);
+    // what a server from before the limit passes on is that classic look too
+    const cut = fitCostume(s, COSTUME_CLASSIC);
+    assert.ok(cut.length <= COSTUME_CLASSIC && sanitizeToken(cut, COSTUME_CLASSIC, '') === cut);
+    assert.deepEqual(oldDecode(cut), seen);
+    assert.equal(isDetailed(decodeCostume(cut)), false);
+  }
+  assert.ok(longest <= 100, `longest ${longest}`);
+});
+
+test('every classic look encodes as it always did, and decodes to the same person in the old and new clients', () => {
+  const r = rng(5);
+  for (let i = 0; i < 20000; i++) {
+    const c = { ...DEFAULT_COSTUME };
+    for (const k of OLD_KEYS) c[k] = Math.floor(r() * CLASSIC[k]);
+    const s = encodeCostume(c);
+    assert.ok(!s.includes('x') && s.length <= 22, s);
+    assert.equal(isDetailed(c), false);
+    assert.deepEqual(oldDecode(s), oldPart(c));
+    assert.deepEqual(decodeCostume(s), c);
+    assert.deepEqual(oldPart(classicOf(c)), oldPart(c));
+    assert.equal(fitCostume(s, COSTUME_CLASSIC), s);
+  }
+});
+
+test('the crowd draws from the classic palettes by position: they must not grow', () => {
+  assert.deepEqual([HAIR_COLOURS.length, TOP_COLOURS.length, BOTTOM_COLOURS.length, SHOE_COLOURS.length, SKIN_TONES.length], [12, 16, 12, 8, 10]);
+  assert.equal(COSTUME_RANGES.topColour, ALL_TOP_COLOURS.length);
+  assert.equal(COSTUME_RANGES.hairColour, ALL_HAIR_COLOURS.length);
+  assert.equal(COSTUME_RANGES.bottomColour, ALL_BOTTOM_COLOURS.length);
+  assert.equal(COSTUME_RANGES.shoes, ALL_SHOE_COLOURS.length);
+  for (const k of ['hair', 'top', 'bottom', 'hat']) assert.equal(COSTUME_RANGES[k], { hair: HAIR_STYLES, top: TOP_STYLES, bottom: BOTTOM_STYLES, hat: HAT_STYLES }[k].length);
+});
+
+test('fields of later versions are skipped, and a block needs its header', () => {
+  assert.deepEqual(decodeCostume('s2h0x1r1x7r2zzx2l1'), { ...DEFAULT_COSTUME, shoeStyle: 1, face: 1 });
+  assert.deepEqual(decodeCostume('s2h0r1'), { ...DEFAULT_COSTUME });
+  assert.deepEqual(decodeCostume('s2h0x1r9'), { ...DEFAULT_COSTUME });
+});
+
+test('height stays in its range and is a classic look by itself', () => {
+  assert.equal(scaleOf(DEFAULT_COSTUME), 1);
+  assert.equal(heightOf({ ...DEFAULT_COSTUME, height: 0 }).toFixed(2), '1.56');
+  assert.equal(heightOf({ ...DEFAULT_COSTUME, height: COSTUME_RANGES.height - 1 }).toFixed(2), '1.88');
+  assert.equal(isDetailed({ ...DEFAULT_COSTUME, height: 3 }), false);
+});
+
+test('the fifty: a colour of its own under a pagh', async () => {
+  const { FIFTY_COLOURS, encodeCostume, decodeCostume, isDetailed } = await import('../costume.ts');
+  for (let fifty = 0; fifty <= FIFTY_COLOURS.length; fifty++) {
+    const c = { ...DEFAULT_COSTUME, hat: PAGH, hatColour: 14, fifty };
+    assert.equal(decodeCostume(encodeCostume(c)).fifty, fifty);
+    assert.equal(isDetailed(c), fifty > 0);
+  }
 });

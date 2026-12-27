@@ -1808,8 +1808,8 @@
   {
    "id": "mm_pole_1",
    "type": "utility_pole",
-   "x": 472.0,
-   "y": -377.8,
+   "x": 472.4,
+   "y": -378.5,
    "heading": 150,
    "height": 11.0,
    "note": "lidar 11.7 m column at the kerb (was tree t1698); Street View: wooden pole with a no-parking sign"
@@ -1817,8 +1817,8 @@
   {
    "id": "mm_pole_2",
    "type": "utility_pole",
-   "x": 501.0,
-   "y": -361.0,
+   "x": 501.59,
+   "y": -362.05,
    "heading": 150,
    "height": 11.0,
    "note": "lidar 14 m column at the kerb (was tree t1741)"
@@ -1928,8 +1928,8 @@
   {
    "id": "skibo_stop",
    "type": "stop_sign",
-   "x": 455.6,
-   "y": -391.9,
+   "x": 456.28,
+   "y": -391.26,
    "heading": 136
   },
   {
@@ -1953,8 +1953,8 @@
   {
    "id": "forbes_mm_ped_1",
    "type": "ped_signal",
-   "x": 662.4,
-   "y": -268.3,
+   "x": 663.43,
+   "y": -270.1,
    "heading": 330
   },
   {
@@ -1974,8 +1974,8 @@
   {
    "id": "forbes_mm_ped_4",
    "type": "ped_signal",
-   "x": 679.0,
-   "y": -263.0,
+   "x": 680.54,
+   "y": -261.91,
    "heading": 230
   },
   {
@@ -2013,8 +2013,8 @@
   {
    "id": "forbes_w_pole_2",
    "type": "utility_pole",
-   "x": 707.1,
-   "y": -321.2,
+   "x": 706.09,
+   "y": -321.9,
    "heading": 54,
    "height": 11.5,
    "note": "lidar 11.6-11.9 m poles; Street View: wooden poles carrying cobra-head street lights"

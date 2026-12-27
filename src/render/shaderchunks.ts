@@ -20,6 +20,7 @@
  * pooled street-lamp lights (gatedLampLights): by day they cost one comparison.
  */
 
+import { GLSL_GRASS_TONE } from '../landscape/lawn';
 import { ARCH_BOX, ARCH_CELL, ARCH_CELLS, ARCH_GRID, ARCH_MAX } from './archGrid';
 
 export const CM_KIND_IDS = { ground: 0, facade: 1, hard: 2, foliage: 3, trunk: 4, glass: 5, emissive: 6 } as const;
@@ -43,7 +44,7 @@ varying float vCmH;
 #ifdef CM_ARCH
   attribute float archRow;           // this hero's row of uArchTex (archLighting.ts)
   uniform highp sampler2D uArchTex;
-  flat varying vec4 vArchA;          // texel 0 of the row: fixture count, ground, floor height, lit share
+  flat varying vec4 vArchA;          // texel 0 of the row: fixture count, ground, floor height, use + lit share
   flat varying highp float vArchRow;
 #endif
 uniform float uTime;
@@ -65,9 +66,9 @@ vec2 cmCrownLean( vec2 o, float above ) {
 }
 #endif
 #ifdef CM_PROC_FACADE
-  attribute float bid;
+  attribute float bid;    // building index + 4096 x its use (lightHours.ts Use)
   attribute float wallH;
-  flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
+  flat varying highp float vCmBidU; // flat: interpolation jitter would scramble the per-building hashes
   varying float vCmWallH;
   varying vec2 vCmFacade;
 #endif
@@ -151,7 +152,7 @@ vCmW = cmW.xyz;
 vec4 mvPosition = viewMatrix * cmW;
 gl_Position = projectionMatrix * mvPosition;
 #ifdef CM_PROC_FACADE
-  vCmBid = floor( bid + 0.5 );
+  vCmBidU = floor( bid + 0.5 );
   vCmWallH = wallH;
   vCmFacade = uv;
 #endif
@@ -192,6 +193,9 @@ uniform vec3 uSunColor;
 #if defined( CM_ARCH ) && defined( CM_ARCH_SHELL )
   varying float vCmGlass;
 #endif
+#if defined( CM_ARCH ) || defined( CM_PROC_FACADE )
+  uniform vec4 uLitUse; // share of lit rooms now against an evening's, per building use (lightHours.ts)
+#endif
 #ifdef CM_ARCH
   // one row per hero, so every hero shares its materials: texel 0 below, 1 = fixture colour (linear), 2.. = uplight
   // fixtures (xyz world, w intensity)
@@ -200,18 +204,16 @@ uniform vec3 uSunColor;
   flat varying highp float vArchRow;
   #define uArchGround vArchA.y               // world y of the lowest ground under the building
   #define uArchFloorH vArchA.z               // floor-to-floor height (m) for lit-interior rhythm
-  #define uArchLitShare vArchA.w             // share of punched-window rooms lit at night (0..1)
+  #define uArchLitShare min( fract( vArchA.w ) * uLitUse[ int( vArchA.w ) ], 1.0 ) // share of punched-window rooms lit now; w = use + the evening's share
 #endif
 #ifdef CM_PROC_FACADE
-  flat varying float vCmBid; // flat: interpolation jitter would scramble the per-building hashes
+  flat varying highp float vCmBidU; // building index + 4096 x its use; flat: see above
   varying float vCmWallH;
   varying vec2 vCmFacade;
   uniform float uWindows;
 #endif
 #if CM_KIND == 0
-  uniform sampler2D uLampPool;   // baked street-lamp light pools (render/lamps.ts bakePools), sqrt-encoded
-  uniform vec4 uLampPoolBox;     // world x0, z0, 1 / width, 1 / depth
-  uniform vec3 uLampPoolK;       // x: real pooled lights on, y: their reach from the camera (m), z: gain
+  ${GLSL_GRASS_TONE}
 #endif
 
 float cmHash11( float p ) { p = fract( p * 0.1031 ); p *= p + 33.33; p *= p + p; return fract( p ); }
@@ -278,21 +280,35 @@ vec3 cmBrickwork( vec3 base, vec2 q, vec2 k, inout float bumpH ) {
 // Weathering of a masonry wall. hG = metres above the ground, hT = metres below the wall's top (< 0: unknown),
 // q / k as above, wall = 1 on vertical faces. A gentle large-scale colour drift, grime splashed up the first
 // 0.5-1 m, soft streaks where water runs off the coping / cornice, and a little shade right under the top.
-vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall ) {
+// age 0..1 (heroes/surfaceAge.ts): 0 clean, 0.5 ordinary, towards 1 soot stays where the rain doesn't wash the wall.
+// poured = 1 for concrete: water runs further down it and marks it more.
+vec3 cmWallWeather( vec3 c, float hG, float hT, vec2 q, vec2 k, float wall, float age, float poured ) {
+#if CM_DETAIL >= 3
+  float used = min( age * 2.0, 1.0 ), old = smoothstep( 0.55, 1.0, age );
+#else
+  const float used = 1.0, old = 0.0; // up to high every wall is an ordinary one and all of this folds away (it cost 0.6 ms from the air); cinema has it
+  poured = 0.0;
+#endif
   float km = max( k.x, k.y );
   float n1 = cmWN( vec2( q.x * 0.11, q.y * 0.17 ) + 3.1, km * 0.14 );
-  c *= ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) );
-  float n2 = cmWN( vec2( q.x * 0.8, 7.7 ), k.x * 0.8 );
-  float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
-  c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall );
+  c *= mix( vec3( 1.0 ), ( 0.94 + 0.12 * n1 ) * mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.95 ), smoothstep( 0.6, 0.85, n1 ) ), 0.3 + 0.7 * used );
+#if CM_DETAIL >= 3
+  if ( old > 0.0 ) c = mix( c, vec3( 0.72 * dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.45 * old * wall * smoothstep( 0.35, 0.65, n1 ) );
+#endif
+  if ( hG < 1.0 ) { // (no grime above: most of a wall saves the tap)
+    float n2 = cmWN( vec2( q.x * 0.8, 7.7 ), k.x * 0.8 );
+    float g = 1.0 - smoothstep( 0.0, 0.5 + 0.5 * n2, hG );
+    c *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.72 ), g * g * ( 3.0 - 2.0 * g ) * wall * used * ( 1.0 + 0.25 * old ) );
+  }
+  float s = 0.24;
 #if CM_DETAIL >= 1
-  float s = smoothstep( 0.5, 0.85, cmWN( vec2( q.x * 2.3, q.y * 0.06 + q.x * 0.05 + 1.9 ), k.x * 2.3 ) ); // the slant keeps the texture's period from repeating the streaks
-  s = mix( s, 0.3, smoothstep( 0.05, 0.2, k.x * 2.3 ) ); // sub-pixel streaks fade to their mean
-#else
-  float s = 0.3;
+  if ( hT >= 0.0 && k.x < 0.087 ) { // sub-pixel streaks have faded to their mean; from the air that saves the tap
+    float n3 = cmWN( vec2( q.x * 2.3, q.y * 0.06 + q.x * 0.05 + 1.9 ), k.x * 2.3 ); // the slant keeps the texture's period from repeating the streaks
+    s = mix( smoothstep( 0.5, 0.85, n3 ), 0.24, smoothstep( 0.05, 0.2, k.x * 2.3 ) );
+  }
 #endif
   float top = max( hT, 0.0 );
-  c *= 1.0 - wall * step( 0.0, hT ) * ( 0.17 * s * exp( - top / 3.0 ) + 0.1 * ( 1.0 - smoothstep( 0.0, 0.7, top ) ) );
+  c *= 1.0 - wall * step( 0.0, hT ) * ( 0.17 * used * ( 1.0 + 0.4 * old + 0.35 * poured ) * s * exp( - top / mix( 3.0, 8.0, poured ) ) + 0.1 * ( 0.4 + 0.6 * used ) * ( 1.0 - smoothstep( 0.0, 0.7, top ) ) );
   return c;
 }
 #endif
@@ -320,6 +336,11 @@ export const CM_GROUND = /* glsl */ `
 {
   vec2 p = vCmW.xz;
   vec3 c = diffuseColor.rgb;
+#ifdef CM_BLADE
+  // a grass blade (landscape/grass.ts): the lawn's tone is in its vertex colours, and it needs no relief
+  float grass = 1.0, asphalt = 0.0;
+  vec3 g = c, pv = c;
+#else
   float grass = smoothstep( 0.025, 0.09, c.g - max( c.r, c.b ) );
   float asphalt = ( 1.0 - smoothstep( 0.08, 0.2, cmLum0 ) ) * ( 1.0 - grass );
   float nearF = 1.0 - smoothstep( 6.0, 22.0, cmDist );
@@ -333,26 +354,28 @@ export const CM_GROUND = /* glsl */ `
   float n1 = cmTexN2( p * 0.045 ), n2 = cmTexN( p * 0.7 ), n3 = cmTexNb( p * 3.3 );
   #endif
   float n4 = nearF > 0.0 ? cmHash12( floor( p * 28.0 ) ) : 0.5;
-  // grass: large mowing/dry patches, clumps, blades
-  vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
-  g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
-  g *= mix( 1.0, 0.82 + 0.36 * n4, nearF * uDetail );
+  // grass: large mowing/dry patches, clumps (its blades are the ground cover's, groundcover.ts)
+  vec3 g = cmGrassTone( c, n1, n2, midF );
   // paving: stains, grain, aggregate
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.93 + 0.12 * n3, midF * uDetail );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
-  cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF ) * midF * uDetail;
+  #ifndef CM_GROUND_NOISE
+  pv *= 1.0 - 0.24 * step( 0.3, cmLum0 ) * mix( 0.34, smoothstep( 0.42, 0.72, n1 * 0.4 + n2 * 0.6 ), midF ); // paint: worn stretches
+  #endif
+  cmBumpH = ( n3 * 0.012 * ( 1.0 + grass ) + n4 * 0.004 * nearF * ( 1.0 - grass ) ) * midF * uDetail;
   cmBumpOn = 1.0;
 #elif CM_DETAIL == 1
   // medium: large patches + mid clumps (texture taps) + near aggregate hash; no fine grain, no bump
   float n1 = cmTexN2( p * 0.045 );
   float n2 = cmTexN( p * 0.7 );
   float n4 = cmHash12( floor( p * 28.0 ) );
-  vec3 g = c * ( 0.8 + 0.34 * n1 ) * mix( 1.0, 0.86 + 0.28 * n2, midF );
-  g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
-  g *= mix( 1.0, 0.82 + 0.36 * n4, nearF * uDetail );
+  vec3 g = cmGrassTone( c, n1, n2, midF );
   vec3 pv = c * ( 0.92 + 0.12 * n1 ) * mix( 1.0, 0.93 + 0.12 * n2, midF );
   pv *= mix( 1.0, 0.9 + 0.2 * n4, nearF * uDetail * ( 0.5 + asphalt ) );
+  #ifndef CM_GROUND_NOISE
+  pv *= 1.0 - 0.24 * step( 0.3, cmLum0 ) * mix( 0.34, smoothstep( 0.42, 0.72, n1 * 0.4 + n2 * 0.6 ), midF ); // paint: worn stretches
+  #endif
 #else
   // low: one texture tap for the large patches
   float n1 = cmTexN2( p * 0.045 );
@@ -360,11 +383,13 @@ export const CM_GROUND = /* glsl */ `
   g = mix( g, g * vec3( 1.22, 1.08, 0.62 ), smoothstep( 0.62, 0.9, n1 ) * 0.55 );
   vec3 pv = c * ( 0.92 + 0.12 * n1 );
 #endif
+#endif
   diffuseColor.rgb = mix( pv, g, grass );
   roughnessFactor = mix( 0.86, 0.97, grass ) - asphalt * 0.06;
   cmPorosity = mix( 0.72, 0.35, grass );
   cmWetRough = mix( 0.1, 0.42, grass );
   // puddles in flat, low-noise spots of hard ground (only once the ground is properly wet)
+#ifndef CM_BLADE
   if ( uWetness > 0.45 ) {
     float flatG = smoothstep( 0.97, 0.997, cmN.y );
   #if CM_DETAIL >= 2
@@ -374,14 +399,9 @@ export const CM_GROUND = /* glsl */ `
   #endif
     cmPuddle = smoothstep( 0.66, 0.71, pn + uWetness * 0.1 - 0.06 ) * flatG * ( 1.0 - grass ) * smoothstep( 0.45, 1.0, uWetness );
   }
+#endif
   cmSnowBias = - 0.75 * asphalt + 0.08 * grass;
   cmSnowTint = mix( vec3( 1.0 ), vec3( 0.62, 0.63, 0.66 ), asphalt ); // ploughed roads: grey slush
-  // street-lamp pools at night: baked for every lamp; near the camera the real pooled point lights take over
-  if ( uNight > 0.01 ) {
-    float pool = texture( uLampPool, ( vCmW.xz - uLampPoolBox.xy ) * uLampPoolBox.zw ).r;
-    pool *= pool * uNight * mix( 1.0, smoothstep( uLampPoolK.y * 0.55, uLampPoolK.y, cmDist ), uLampPoolK.x );
-    cmEmit += diffuseColor.rgb * vec3( 1.0, 0.74, 0.46 ) * pool * uLampPoolK.z;
-  }
 }
 `;
 
@@ -394,6 +414,7 @@ export const CM_FACADE = /* glsl */ `
 #ifdef CM_PROC_FACADE
 {
   #define CM_IF( c ) if ( c )
+  float cmUse = floor( vCmBidU / 4096.0 ), vCmBid = vCmBidU - cmUse * 4096.0;
   #define cmFN( x, dx, dy ) cmTexNG( x, dx, dy )
   float bA = cmHash11( vCmBid * 0.6180 + 0.13 );
   float bB = cmHash11( vCmBid * 1.3247 + 0.71 );
@@ -443,7 +464,7 @@ export const CM_FACADE = /* glsl */ `
   }
   masonry *= 0.94 + 0.12 * cmFN( f * vec2( 0.13, 0.35 ) + vCmBid, fdx * vec2( 0.13, 0.35 ), fdy * vec2( 0.13, 0.35 ) );
   // grime at the base, streaks off the coping, shade under it (cmWallWeather), from the terrain under the wall
-  masonry = cmWallWeather( masonry, vCmGround, wallH - f.y, f + vec2( vCmBid * 1.37, 0.0 ), fk, 1.0 );
+  masonry = cmWallWeather( masonry, vCmGround, wallH - f.y, f + vec2( vCmBid * 1.37, 0.0 ), fk, 1.0, 0.4 + 0.35 * bC, 0.0 );
 
   // ---- windows
   float ribbon = step( bB, 0.22 );
@@ -538,7 +559,7 @@ export const CM_FACADE = /* glsl */ `
   wallRough = mix( wallRough, 0.75, glass * blind );
 
   // lit windows at night: stable per window, warm with a few cool fluorescent ones
-  float litFrac = 0.12 + 0.3 * bA;
+  float litFrac = ( 0.12 + 0.3 * bA ) * uLitUse[ int( cmUse ) ];
   float lit = step( wh, litFrac );
   vec3 warm = mix( vec3( 1.0, 0.52, 0.2 ), vec3( 0.62, 0.78, 1.0 ), step( 0.82, wh2 ) );
   float level = ( 0.55 + 0.45 * fract( wh * 13.7 ) ) * ( 0.75 + 0.35 * wq.y );
@@ -591,12 +612,18 @@ export const CM_FACADE = /* glsl */ `
 }
 #elif defined( CM_HERO_RM )
 {
-  // hero masonry (heroes/materialLibrary.ts masonryCode, per vertex in cmRM.z: 1 brick, 2 stone / terracotta /
-  // concrete; cmRM.w = metres below the wall's top). Wall-plane coordinates from the face's own plane, in world
+  // hero masonry (heroes/materialLibrary.ts masonryCode, per vertex in cmRM.z: 1 brick, 2 stone / terracotta,
+  // 3 concrete, with the building's age as the fraction (heroes/surfaceAge.ts); cmRM.w = metres below the wall's top). Wall-plane coordinates from the face's own plane, in world
   // space, so the coursing is stable as the camera moves. Derivatives first, in uniform control flow.
   vec3 hdx = dFdx( vCmW ), hdy = dFdy( vCmW );
   vec3 hng = cross( hdx, hdy );
   hng *= inversesqrt( max( dot( hng, hng ), 1e-30 ) );
+  // Flat faces take the plane from their own normal: the one from derivatives carries rounding noise, and hundreds of
+  // metres from the origin that throws the coursing and the streaks about by pixels. Curved ones (their normal changes) keep it.
+#if CM_DETAIL >= 3
+  vec3 hnd = fwidth( cmN );
+  if ( hnd.x + hnd.y + hnd.z < 2e-5 ) hng = cmN;
+#endif
   vec2 ht = vec2( - hng.z, hng.x );
   ht *= inversesqrt( max( dot( ht, ht ), 1e-12 ) );
   vec2 hq = vec2( dot( vCmW.xz, ht ), vCmW.y );
@@ -605,8 +632,18 @@ export const CM_FACADE = /* glsl */ `
   if ( hcode > 0.5 ) {
     float hwall = 1.0 - smoothstep( 0.45, 0.75, abs( hng.y ) );
     vec3 hc = diffuseColor.rgb;
+    float hage = clamp( ( vCmRM.z - hcode ) * 1.25 + 0.5, 0.0, 1.0 );
     if ( hcode < 1.5 && hwall > 0.01 ) hc = mix( hc, cmBrickwork( hc, hq, hk, cmBumpH ), hwall );
-    diffuseColor.rgb = cmWallWeather( hc, vCmGround, vCmRM.w, hq, hk, hwall );
+#if CM_DETAIL >= 3
+    else if ( hcode < 2.5 && hage > 0.55 && hk.x < 0.36 && hk.y < 0.18 ) {
+      // old ashlar: the blocks took the soot unevenly (a tone per 0.9 x 0.45 m block, none once a block is a few pixels)
+      vec2 sb = hq / vec2( 0.9, 0.45 );
+      float sr = floor( sb.y );
+      sb.x += 0.5 * mod( sr, 2.0 );
+      hc *= 1.0 + ( cmHash12( vec2( floor( sb.x ), sr ) + 3.7 ) - 0.5 ) * 0.09 * hwall * smoothstep( 0.55, 0.8, hage ) * ( 1.0 - smoothstep( 0.15, 0.4, max( hk.x / 0.9, hk.y / 0.45 ) ) );
+    }
+#endif
+    diffuseColor.rgb = cmWallWeather( hc, vCmGround, vCmRM.w, hq, hk, hwall, hage, step( 2.5, hcode ) );
     cmBumpOn = 1.0;
   }
 }
@@ -617,12 +654,14 @@ export const CM_FACADE = /* glsl */ `
 export const CM_HARD = /* glsl */ `
 {
   vec3 p = vCmW;
-#if CM_DETAIL >= 1
-  float n = cmTexN( p.xz * 0.8 + p.y * 0.6 ) * 0.6 + cmTexNb( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
-#else
-  float n = cmTexN( p.xz * 0.8 + p.y * 0.6 );
-#endif
   float leafy = smoothstep( 0.02, 0.07, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );
+  // on upright concrete and stone the coarse noise is drawn out downwards: the marks of running water
+  float run = abs( cmN.y ) < 0.5 && leafy < 0.5 ? 0.05 : 0.6;
+#if CM_DETAIL >= 1
+  float n = cmTexN( p.xz * 0.8 + p.y * run ) * 0.6 + cmTexNb( p.xz * 3.1 + p.y * 2.3 ) * 0.4;
+#else
+  float n = cmTexN( p.xz * 0.8 + p.y * run );
+#endif
   diffuseColor.rgb *= mix( 0.9 + 0.2 * n, 0.72 + 0.5 * n, leafy );
   cmPorosity = mix( 0.55, 0.4, leafy );
   cmWetRough = mix( 0.2, 0.45, leafy );
@@ -914,16 +953,17 @@ export const CM_IBL_SCALE = /* glsl */ `
 `;
 
 /**
- * three's <lights_fragment_begin> with the pooled point lights (the pipeline's street lamps) behind uniform and
- * range branches: skipped by day (uNight is 0 exactly when the pool is dark), and at night a light out of reach
- * costs its distance only. The result is the same: those terms are zero. `chunk` = THREE.ShaderChunk's text.
+ * three's <lights_fragment_begin> with the pooled point lights (the nearest lamps) reduced to what the baked lamp field
+ * can't give: glints on smooth or wet surfaces. Rough ones, by far most of the screen, skip the loop, and by day
+ * everything does; what the lights add in diffuse is dropped, since CM_LAMPS (lampChunk.ts) has it for every lamp, near or
+ * far. `chunk` = THREE.ShaderChunk's text.
  */
 export function gatedLampLights(chunk: string): string {
   const from = chunk.indexOf('PointLight pointLight;'), endTag = '#pragma unroll_loop_end';
   const to = chunk.indexOf(endTag, from);
-  if (from < 0 || to < 0) return chunk; // another three version: ungated, still correct
+  if (from < 0 || to < 0) return chunk; // another three version: the lamps near the camera count twice, nothing breaks
   const end = to + endTag.length;
   const call = 'RE_Direct( directLight,';
   const loop = chunk.slice(from, end).replace(call, `if ( directLight.visible ) ${call}`);
-  return `${chunk.slice(0, from)}if ( uNight > 0.01 ) {\n${loop}\n}${chunk.slice(end)}`;
+  return `${chunk.slice(0, from)}if ( uNight > 0.01 && material.roughness < 0.55 ) {\nvec3 cmDiffuse = reflectedLight.directDiffuse;\n${loop}\nreflectedLight.directDiffuse = cmDiffuse;\n}${chunk.slice(end)}`;
 }

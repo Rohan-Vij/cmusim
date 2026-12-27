@@ -1,5 +1,5 @@
 {
-  "_doc": "Hand-authored corrections to the lidar DEM, applied by pipeline/build_terrain.py to the 1 m terrain grid (public/data/terrain.bin). Each patch edits the grid nodes inside `polygon` (local x/y metres): mode 'min' lowers nodes to at most z, 'max' raises them to at least z, 'set' replaces them. z is a number or a plane [a, b, c] meaning z = a + b*x + c*y. Use them where a hand-built model has vertical walls that the 1 m DEM smears into a slope (the model must then hide the one-cell step inside a wall at least 1 m thick), or where the 2024 DEM shows a construction site whose finished grade is known (the rkm_* patches round the Richard King Mellon Hall of Sciences). Optional 'blend' (m): nodes inside the polygon within that distance of its edge mix the patched value with the terrain under them (0 at the edge, 1 at `blend` m in), so a patch meets the ground round it without a step; nodes outside a polygon never change. Patches apply in file order, each on top of the ones before. Keys starting with '_' are ignored.",
+  "_doc": "Hand-authored corrections to the lidar DEM, applied by pipeline/build_terrain.py to the 1 m terrain grid (public/data/terrain.bin). Each patch edits the grid nodes inside `polygon` (local x/y metres): mode 'min' lowers nodes to at most z, 'max' raises them to at least z, 'set' replaces them. z is a number or a plane [a, b, c] meaning z = a + b*x + c*y. Use them where a hand-built model has vertical walls that the 1 m DEM smears into a slope (the model must then hide the one-cell step inside a wall at least 1 m thick), or where the 2024 DEM shows a construction site whose finished grade is known (the rkm_* patches round the Richard King Mellon Hall of Sciences). Optional 'blend' (m): nodes inside the polygon within that distance of its edge mix the patched value with the terrain under them (0 at the edge, 1 at `blend` m in), so a patch meets the ground round it without a step; nodes outside a polygon never change. Terrain conditioning keeps a patch without a blend, and 1 m round it, as it is; optional 'hold' (m) changes that margin (0: the ground beside it may still be levelled). Patches apply in file order, each on top of the ones before. Keys starting with '_' are ignored.",
   "patches": [
     {
       "id": "tepper_west_street_and_yard",
@@ -109,6 +109,38 @@
       "z": [33.7470, 0.03364, 0.03137],
       "blend": 1.5,
       "polygon": [[-155.35, -641.55], [-151.02, -628.24], [-149.92, -628.65], [-148.85, -629.15], [-147.83, -629.74], [-146.86, -630.42], [-145.95, -631.17], [-145.11, -632.00], [-144.34, -632.90], [-143.65, -633.86], [-143.05, -634.87], [-142.53, -635.93], [-142.10, -637.03], [-141.77, -638.16]]
+    },
+    {
+      "id": "purnell_arcade_north",
+      "note": "North end of Purnell's Cut-front arcade: the model's slab is at 17.45, the lidar ground at its edge 17.11 (0.34-0.38 m lower, more than a walker climbs). A 7 percent fall from the slab edge (17.43) to the lidar ground 8 m north; blended at the sides and under the slab.",
+      "mode": "set",
+      "z": [12.786, -0.01903, -0.06996],
+      "blend": 1.5,
+      "polygon": [[203.82, -123.4], [206.7, -112.78], [198.21, -110.47], [195.33, -121.09]]
+    },
+    {
+      "id": "alumni_lot_bays_west",
+      "note": "Lot below the TCS walk: the row of bays at its north edge lies on the lot's own plane (fitted to the 6 m of lidar south of it, residual 2-6 cm). The bank above is smeared over the bays' heads in the lidar, which stood the cars on it; the drop belongs at the walk's edge.",
+      "mode": "set",
+      "hold": 0,
+      "z": [-7.48354, 0.00381, 0.0383],
+      "polygon": [[-76.67, 129.07], [-45.27, 139.85], [-47.2, 145.48], [-78.6, 134.7]]
+    },
+    {
+      "id": "alumni_lot_bays_east",
+      "note": "Lot below the TCS walk: the row of bays at its north edge lies on the lot's own plane (fitted to the 6 m of lidar south of it, residual 2-6 cm). The bank above is smeared over the bays' heads in the lidar, which stood the cars on it; the drop belongs at the walk's edge.",
+      "mode": "set",
+      "hold": 0,
+      "z": [-7.93491, -0.00982, 0.0376],
+      "polygon": [[-45.38, 140.8], [-4.84, 150.14], [-6.18, 155.94], [-46.72, 146.6]]
+    },
+    {
+      "id": "tepper_east_posts",
+      "note": "East plaza: the model's row of posts ends at 9.25 all along; the lidar falls away to 9.13 at its north end.",
+      "mode": "set",
+      "z": 9.25,
+      "blend": 1.3,
+      "polygon": [[47.95, 21.82], [52.57, 19.42], [56.91, 27.77], [52.29, 30.17]]
     }
   ]
 }

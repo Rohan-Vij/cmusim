@@ -3,10 +3,10 @@ import { env } from '../../env';
 import { onQuality } from '../../landscape/util';
 import { finalizeMaterial } from '../../render/materials';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
-import { ACTIVITIES, type Activity, type PeopleState } from '../types';
+import { ACTIVITIES, type Activity, type AddWalker, type PeopleState } from '../types';
 import { loadPeople, type ClipInfo, type PeopleData } from './data';
 import { climateOf, person, SLOT, turned, type Climate, type Person } from './look';
-import { gaitFor, overlayOf, seatedClip, standingClip, stay } from './motion';
+import { gaitFor, overlayOf, PIVOT, seatedClip, standingClip, stay, strideFor } from './motion';
 import {
   FRAG_COLOR, FRAG_GLOW, FRAG_METAL, FRAG_PARS, FRAG_ROUGH, LOOK_W, oneShadowSample, POSE_VERT, POSE_W, poseBones, poseFrag, STATE_W, VERTEX_BEGIN, VERTEX_END,
   VERTEX_NORMAL, vertexPars,
@@ -159,7 +159,11 @@ class Row {
   jumped = false;
   /** metres along the heading that fade out with the last clip */
   shift = 0;
-  x = 0; z = 0;
+  x = 0; z = 0; h = NaN;
+  /** how fast the feet have to go for what the body does (m/s): on, aside, or round on the spot */
+  go = 0; steps = false;
+  /** the share of the stride taken away (motion.ts strideFor) */
+  less = 0;
   /** the ground they are drawn on: eased over a step's riser (place) */
   y = NaN;
 }
@@ -397,7 +401,12 @@ export class PeopleRenderer {
       w.idle += dt;
       const known = w.who !== null && w.seen === s.activity[i];
       w.jumped = w.base !== null && Math.abs(x - w.x) + Math.abs(z - w.z) > 0.25;
-      w.x = x; w.z = z;
+      if (w.jumped || !(dt > 0) || w.h !== w.h) w.go = s.speed[i];
+      else {
+        const mx = x - w.x, mz = z - w.z, a = s.heading[i] - w.h, round = Math.abs(a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a) * PIVOT;
+        w.go += (Math.max(Math.sqrt(mx * mx + mz * mz), round) / dt - w.go) * Math.min(1, dt * 12);
+      }
+      w.x = x; w.z = z; w.h = s.heading[i];
       const dx = x - cx, dy = y + 0.9 - cy, dz = z - cz;
       const real = Math.sqrt(dx * dx + dy * dy + dz * dz), dist = real * zoom;
       const shown = w.level < GONE || w.fading > 0;
@@ -497,7 +506,7 @@ export class PeopleRenderer {
       if (w.uid >= 0) continue;
       w.uid = this.state.uid[i];
       w.act = ''; w.posture = 'stand'; w.base = w.over = null; w.busy = w.next = 0; w.shot = false; w.rate = 0; w.level = GONE; w.fading = w.swap = 0; w.wear = null; w.laden = -1; w.parts = []; w.far = []; w.seen = -1; w.idle = 0; w.y = NaN;
-      w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.who = null; w.rising = w.jumped = false; w.shift = 0;
+      w.look0 = w.look1 = 0; w.waveUntil = 0; w.waveNext = this.t + 4; w.wheel = 0; w.who = null; w.rising = w.jumped = w.steps = false; w.shift = 0; w.h = NaN; w.go = w.less = 0;
       this.byUid.set(w.uid, r);
       this.slotOf[i] = r;
       const o = r * STATE_W * 4;
@@ -759,7 +768,7 @@ export class PeopleRenderer {
     s[o + 16] = this.t;
   }
 
-  private play(r: number, c: ClipInfo, phase: number, rate: number, fade: number) {
+  private play(r: number, c: ClipInfo, phase: number, rate: number, fade: number, less = 0) {
     const w = this.rows[r], s = this.st, o = r * STATE_W * 4;
     this.settle(o);
     for (let k = 0; k < 4; k++) s[o + 8 + k] = s[o + 4 + k]; // what played goes on under the fade
@@ -767,6 +776,8 @@ export class PeopleRenderer {
     s[o + 5] = c.loop ? c.frames : -c.frames;
     s[o + 6] = phase;
     s[o + 7] = rate;
+    s[o + 30] = Math.round(w.less * 100) + less;
+    w.less = less;
     s[o + 17] = w.base ? this.t : this.t - 10; // the first clip starts whole
     s[o + 18] = 1 / fade;
     w.base = c;
@@ -848,17 +859,18 @@ export class PeopleRenderer {
     if (w.rising && (w.jumped || t >= w.busy)) { w.rising = false; w.busy = 0; jump = w.jumped; }
     if (w.shot && moving && posture === 'stand') { w.shot = false; w.busy = 0; } // already on the way
     if (t < w.busy) return;
+    const steps = w.steps = posture === 'stand' && w.go > (w.steps ? 0.07 : 0.12);
     const landed = w.shot;
     w.shot = false;
 
-    if (moving && posture === 'stand') {
-      const c = this.clip(gaitFor(this.data.clips, p, speed / (p.scale * p.leg), w.base?.kind === 'gait' ? w.base : null));
-      const pace = speed / (c.stride * p.scale * p.leg);
+    if (steps) {
+      const c = this.clip(gaitFor(this.data.clips, p, w.go / (p.scale * p.leg), w.base?.kind === 'gait' ? w.base : null));
+      const full = w.go / (c.stride * p.scale * p.leg), stride = strideFor(full * c.seconds), pace = full / stride;
       if (w.base !== c) {
         // every gait begins at the left foot's landing: in step with the last one, or off on the left foot
         const phase = w.base?.kind === 'gait' ? this.st[S + 6] + this.st[S + 7] * (t - this.st[S + 16]) : first ? this.random(r, 5) : 0.5;
-        this.play(r, c, phase, pace, first ? 0.01 : 0.28);
-      } else this.pace(r, w, pace);
+        this.play(r, c, phase, pace, first ? 0.01 : 0.28, 1 - stride);
+      } else this.pace(r, w, pace, 1 - stride);
     } else {
       let name = w.base && w.base.kind !== 'gait' && w.next > t ? w.base.name : '', now = 0;
       if (!name) {
@@ -871,7 +883,7 @@ export class PeopleRenderer {
       if (now) w.next = t + now;
     }
     if (jump && t < w.busy) w.shift = -SIT_FRONT;
-    this.arms(r, a, p, moving || posture === 'sit');
+    this.arms(r, a, p, steps || posture === 'sit');
   }
 
   /** The arms' own clip over whatever the legs do: a cup, a phone, an umbrella, a wave. */
@@ -881,11 +893,13 @@ export class PeopleRenderer {
   }
 
   /** keep a gait at the ground's speed; small changes wait */
-  private pace(r: number, w: Row, rate: number) {
+  private pace(r: number, w: Row, rate: number, less: number) {
     const o = r * STATE_W * 4;
-    if (Math.abs(rate - w.rate) < 0.012 * w.rate) return;
+    if (Math.abs(rate - w.rate) < 0.012 * w.rate && Math.abs(less - w.less) < 0.01) return;
     this.settle(o);
     this.st[o + 7] = rate;
+    this.st[o + 30] = Math.floor(this.st[o + 30]) + less;
+    w.less = less;
     w.rate = rate;
     this.wrote(r);
   }
@@ -953,6 +967,19 @@ export class PeopleRenderer {
       if (dx * dx + dz * dz > 225) continue; // (the ground takes six discs)
       add(R[o], R[o + 1], R[o + 2], w.posture === 'stand' ? 0.5 : 0.65, 0.40);
       n++;
+    }
+  }
+
+  /** Who walks within r of (x, z), with the phase of their gait: for the sound of their steps (src/audio/world.ts). */
+  walkers(x: number, z: number, r: number, add: AddWalker) {
+    const R = this.root, s = this.st;
+    for (let k = 1; k < this.rootTop; k++) {
+      const w = this.rows[k], c = w.base;
+      if (w.uid < 0 || w.level > 1 || c?.kind !== 'gait' || !w.who) continue;
+      const o = k * 4, dx = R[o] - x, dz = R[o + 2] - z;
+      if (dx * dx + dz * dz > r * r) continue;
+      const S = k * STATE_W * 4, p = s[S + 6] + s[S + 7] * (this.t - s[S + 16]);
+      add(w.uid, R[o], R[o + 1], R[o + 2], p - Math.floor(p), w.rate * c.stride * w.who.scale * w.who.leg);
     }
   }
 

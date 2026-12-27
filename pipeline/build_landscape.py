@@ -47,6 +47,7 @@ Every field marked ? is optional; old specs stay valid.
                 #   traffic reads it, its length: bike ~1.8 m, sharrow ~3.4 m, arrow 2.4..7.5 m); "arrow": ARROWS
   "crosswalks": [{"id", "from": [x,y], "to": [x,y], "width"?: m (3), "style"?: "zebra"|"ladder"|"lines"}],
                 # from->to is the pedestrian path across the road; bars run parallel to traffic
+  "bus_lanes": [...]     # red bus lanes with their lettering, line and turn zones: see pipeline/bus_lanes.py
   "parking":  [{"id", "along": [[x,y],[x,y],...], "side"?: "left"|"right" (of the along direction),
                 "stall"?: m (2.7), "depth"?: m (5.5), "angle"?: deg (90 = perpendicular; 0 = parallel stalls along
                 the kerb: stall 6.4, depth 2.4, an outer edge line + ticks), "count"?: n,
@@ -65,8 +66,10 @@ Every field marked ? is optional; old specs stay valid.
                (default 1.9), "pose"?: "standing" (default) | "seated", "pedestal"?: "block" (dressed stone, default) | "rock"
                (rough granite boulder), "colour"?: the figure (bronze default); the figure faces heading.
                column: "size"?: [w, d, h] tapering monumental shaft (default [1.2, 1.2, 12] weathering steel).
+               lamp: "head": "cylinder" (white glass cylinder, no lantern); light_post_tall: "head": "bell" (bell lamp on a crook arm).
                cross: wooden three-bar cross, "height"? (3). utility_pole: "light": false = a bare pole (no cobra-head arm).
                flex_post: delineator, "colour" "#f2f2ee" white (default) or yellow, e.g. "#e6b520"; put a row on "along".
+               "on_road": true on an object or line says it is meant to stand in a carriageway (else the build warns).
                dumpster / concrete_block / playground / gazebo ("size": [diameter, 0, eave h]): "size"?: [w, d, h].
                banner (src/landscape/banners.ts): "design": BANNER_DESIGNS, "mount"?: "pole" (on a lamp post at x, y;
                panels out along heading + 90, "count": 2 = double) | "blade" (projecting from a wall) | "wall" (flat on a
@@ -106,7 +109,7 @@ Every field marked ? is optional; old specs stay valid.
                  {"style"?: "wrap" (trunk spiral + limbs + branch tips, default) | "canopy" (draped over the crown),
                   "colour"?: "#rrggbb" (default warm white "#ffd9a0"), "density"?: 0.3..3 (bulb spacing multiplier)}
                  or null to take lights off a tree another spec lit
-  "streets":  {"roads": [...], "suppress": [...], "split": [...]}   # corrections to the automatic OSM streetscape;
+  "streets":  {"roads": [...], "suppress": [...], "split": [...], "corners": [...], "bays": [...]}   # corrections to the automatic OSM streetscape;
                                                    # see pipeline/build_ground.py (re-run it after editing)
 }
 Later specs win on overlap; surfaces are drawn in file order on top of OSM ground cover. A generated kerb-ramp tactile
@@ -133,6 +136,7 @@ from pathlib import Path
 import shapely
 from shapely.geometry import LineString, Point, Polygon
 
+import bus_lanes
 from config import AOI_TAG, OUT, ROOT, TREES_RAW, aoi_rect, in_aoi
 
 LANDSCAPE_DIR = ROOT / "data" / "landscape"
@@ -188,6 +192,7 @@ SIZED = {"stands", "bleachers", "scoreboard", "pergola", "canopy", "kiosk", "fou
          "dumpster", "playground", "gazebo", "concrete_block"}
 STATUE_POSES = {"standing", "seated"}
 STATUE_PEDESTALS = {"block", "rock"}
+LAMP_HEADS = {"lamp": "cylinder", "light_post_tall": "bell"}
 # banner fields (src/landscape/banners.ts): design id, mount, optional post where the data has no lamp
 BANNER_DESIGNS = {"cmu_red", "cmu_mark", "cmu_tartan", "event_white", "we_cultivate", "doherty_entrance"}
 BANNER_MOUNTS = {"pole", "blade", "wall"}
@@ -360,6 +365,47 @@ def load_roads(out_dir=None):
             roads = json.loads(p.read_text())["roads"]
             return [(r["name"], LineString(r["path"])) for r in roads if r.get("name") and len(r.get("path", [])) >= 2]
     return []
+
+
+LIES_ON_ROAD = {"flex_post", "manhole", "drain", "wheel_stop"}     # objects that belong on a carriageway
+
+
+def load_carriageways(out_dir=None):
+    """[(name, polygon)] of the streets.json roads."""
+    for d in (Path(out_dir) if out_dir else None, OUT):
+        p = d / "streets.json" if d else None
+        if p and p.exists():
+            return [(r["name"] or r["cls"], LineString(r["path"]).buffer(r["width"] / 2, cap_style="flat"))
+                    for r in json.loads(p.read_text())["roads"] if len(r.get("path", [])) >= 2]
+    return []
+
+
+def warn_on_road(part, spec, carriageways, rep, inside=0.25):
+    """Things that stand in a carriageway by more than `inside` m: a slip of the spec unless it says "on_road": true."""
+    meant = {str(o.get("id")) for k in ("objects", "lines") for o in spec.get(k, []) if o.get("on_road")}
+    own = lambda i: str(i).split(":")[-1].split(".")[0]
+    tree = shapely.STRtree([g for _, g in carriageways]) if carriageways else None
+    if tree is None:
+        return
+    for o in part["objects"]:
+        if o["type"] in LIES_ON_ROAD or own(o["id"]) in meant:
+            continue
+        p = Point(o["x"], o["y"])
+        for j in tree.query(p, predicate="intersects"):
+            name, g = carriageways[j]
+            d = g.boundary.distance(p)
+            if d > inside:
+                rep.warn(f"object {o['id']}: a {o['type']} {d:.1f} m inside the carriageway of {name} at ({p.x:.1f}, {p.y:.1f})")
+                break
+    for o in part["lines"]:
+        if o["type"] in ("curb", "lawn_edge") or own(o["id"]) in meant or len(o["path"]) < 2:
+            continue
+        line = LineString(o["path"])
+        for j in tree.query(line, predicate="intersects"):
+            name, g = carriageways[j]
+            n = line.intersection(g.buffer(-inside)).length
+            if n > 1:
+                rep.warn(f"line {o['id']}: {n:.1f} m of {o['type']} inside the carriageway of {name}")
 
 
 def street_names(x, y, heading, roads, radius=35.0):
@@ -740,6 +786,11 @@ def validate(spec, buildings, rep, roads=None):
                 rep.err(f"{ctx}: light must be true or false, and only on a utility_pole")
             elif not o["light"]:
                 p["light"] = False
+        if "head" in o:
+            if LAMP_HEADS.get(o["type"]) != o["head"]:
+                rep.err(f"{ctx}: head {o['head']!r} does not go with {o['type']} (only {LAMP_HEADS})")
+            else:
+                p["head"] = o["head"]
         for key, allowed in (("pose", STATUE_POSES), ("pedestal", STATUE_PEDESTALS)):
             if key in o:
                 if o["type"] != "statue":
@@ -864,10 +915,23 @@ def validate(spec, buildings, rep, roads=None):
         for key in ("bike_lanes", "parking"):
             if key in r and r[key] not in ("none", "both", "north", "south", "east", "west"):
                 rep.err(f"{ctx}: {key} must be none|both|north|south|east|west")
+        if "bikeway" in r:
+            b = r["bikeway"]
+            if not isinstance(b, dict) or b.get("side") not in ("north", "south", "east", "west"):
+                rep.err(f"{ctx}: bikeway needs side north|south|east|west, width and buffer (m)")
+            else:
+                _num(b, "width", 1.2, 5, rep, ctx)
+                _num(b, "buffer", 0.3, 5, rep, ctx)
         if "centre" in r and r["centre"] not in ("double", "dashed", "none"):
             rep.err(f"{ctx}: centre must be double|dashed|none")
     for k, s in enumerate(st.get("split", [])):
         _xy(s.get("at"), rep, f"streets.split[{k}] at")
+    for k, c in enumerate(st.get("corners", [])):
+        _xy(c.get("at"), rep, f"streets.corners[{k}] at")
+        if not 3.0 < float(c.get("r", 0)) <= 20.0:
+            rep.err(f"streets.corners[{k}]: r must be between 3 and 20 m")
+    for k, b in enumerate(st.get("bays", [])):
+        _pts(b.get("polygon", []), 4, rep, f"streets.bays[{k}]")
     for k, s in enumerate(st.get("suppress", [])):
         ctx = f"streets.suppress[{k}]"
         _pts(s.get("polygon", []), 3, rep, ctx)
@@ -1009,6 +1073,7 @@ def main(only=None, out_dir=None, raw_dir=None):
         trees = apply_overrides(trees)
     buildings = load_buildings()
     roads = load_roads(out_dir)
+    carriageways = load_carriageways(out_dir)
     merged = {k: [] for k in KEYS}
     merged["areas"] = []
     failed = False
@@ -1021,8 +1086,10 @@ def main(only=None, out_dir=None, raw_dir=None):
     for path in specs:
         spec = json.loads(path.read_text(encoding="utf-8"))
         spec.setdefault("area", path.stem)
+        spec = bus_lanes.expand(spec)
         rep = Report(spec["area"])
         part = validate(spec, buildings, rep, roads)
+        warn_on_road(part, spec, carriageways, rep)
         trees, nrem = apply_tree_edits(trees, spec, rep)
         for k in KEYS:
             merged[k] += part[k]
@@ -1035,6 +1102,12 @@ def main(only=None, out_dir=None, raw_dir=None):
             print(f"  ERROR: {e}")
         failed |= bool(rep.errors)
     if only is None:
+        try:
+            generated = json.loads((out_dir / "streets.json").read_text())["crosswalks"]
+        except FileNotFoundError:
+            generated = []
+        merged["markings"], n = bus_lanes.off_crosswalks(merged["markings"], generated + merged["crosswalks"])
+        print(f"[crosswalks] {n} hand-placed lines cut where they ran through a crosswalk")
         n = lift_kerb_pads(merged["surfaces"], out_dir)
         print(f"[kerb_ramps] {n} tactile pads lifted over spec paving")
     if only in (None, "campus_paths"):
@@ -1078,6 +1151,11 @@ def main(only=None, out_dir=None, raw_dir=None):
         for t in tc["in_road"]:
             print(f"  ERROR: tree {t['id']} stands in the road at ({t['x']}, {t['y']})")
         failed |= bool(tc["in_road"])
+    # bare ground left between the pavings and at the kerbs, paved like the walk beside it (pipeline/walk_scraps.py)
+    import walk_scraps
+    fills, found = walk_scraps.pave(merged, trees, out_dir)
+    merged["surfaces"] = fills + merged["surfaces"]
+    print(f"[walk_scraps] {walk_scraps.summary(found)} paved")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "landscape.json").write_text(json.dumps(merged, separators=(",", ":")))
     (out_dir / "trees.json").write_text(json.dumps({"source": "lidar CHM + landscape specs", "trees": trees}, separators=(",", ":")))

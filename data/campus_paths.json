@@ -1,6 +1,11 @@
 {
   "_doc": "Corrections to the campus walks outside the hand-landscaped areas (pipeline/campus_paths.py; schema in its docstring). Local metres (x east, y north). Checked against current imagery (top-down, 3D and Street View) and the 2024 lidar ground; positions measured by right-click lat/lon with the imagery offset removed, never traced from imagery. `risers` on a steps way sets its 3D flight's stair count.",
   "ways": {
+    "1548308130": {"surface": "concrete", "why": "the bike lane is painted on the carriageway; what of this line falls behind the kerb is walk, not asphalt"},
+    "1548676570": {"surface": "concrete", "why": "the bike lane is painted on the carriageway; what of this line falls behind the kerb is walk, not asphalt"},
+    "723284674": {"remove": true, "why": "runs on the curved plaza deck of the Tepper model, 12 m over the yard: nothing on the ground"},
+    "723284677": {"remove": true, "why": "on the Tepper plaza deck (see 723284674)"},
+    "723284679": {"remove": true, "why": "head of the west deck stair: on the Tepper model, not on the ground"},
     "27630061": {"path": [[259.2, 55.0], [344.6, 15.8]], "why": "Greek Quad main walk: the paved centreline runs 1.4 m north of OSM (at x 293.4 the walk spans y 38.1-40.2)"},
     "27630072": {"path": [[311.0, 32.0], [314.4, 42.2], [332.9, 70.7], [332.9, 78.7]], "why": "Greek Quad walk to Pi Kappa Alpha leaves the main walk at x 311.4 and climbs steeper; OSM is 5 m east at y 38 (north of y 42 under canopy, kept)"},
     "27591320": {"path": [[415.0, -287.8], [411.6, -298.5]], "risers": 18, "why": "Long stair from the Mall-level walk down to Donner Ditch: 3-4 m west of OSM and 10.6 m long; 18 risers (OSM step_count, 3.0 m of lidar rise)"},

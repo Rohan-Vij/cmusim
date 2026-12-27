@@ -70,6 +70,8 @@ export interface GroundFeature {
   unit?: [number, number];
   colour?: string;
   stripes?: number;
+  /** paint it last, and only where it lies whole on these classes (a patch in the asphalt: src/landscape/wear.ts) */
+  onto?: string[];
 }
 
 export type TreeForm = 'round' | 'oval' | 'columnar' | 'vase' | 'weeping' | 'conifer' | 'ornamental' | 'spreading';
@@ -118,6 +120,9 @@ export interface Marking {
   arrow?: 'straight' | 'left' | 'right' | 'straight_left' | 'straight_right' | 'left_right';
 }
 export interface Crosswalk { id?: string; a: XY; b: XY; width: number; style: 'zebra' | 'ladder' | 'lines' }
+/** lamp head other than the plain form of its type */
+export type LampHead = 'bell' | 'cylinder';
+
 export interface LandObject {
   id: string; type: string; x: number; y: number; heading: number;
   size?: [number, number, number]; rows?: number; count?: number; length?: number; height?: number; colour?: string;
@@ -127,6 +132,8 @@ export interface LandObject {
   flag?: string;
   /** utility_pole: false = a bare pole without the cobra-head street light */
   light?: boolean;
+  /** lamp: 'cylinder', light_post_tall: 'bell'; without one, the place decides (headOf in src/landscape/objects.ts) */
+  head?: LampHead;
   /** statue: the figure's pose (default standing) */
   pose?: 'standing' | 'seated';
   /** statue: dressed stone die (default) or a rough granite boulder */

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Building, HeightSource, Part, XY, XYZ } from './data';
 import { onQuality } from './landscape/util';
+import { useOf } from './render/lightHours';
 import { facadeMaterial } from './render/materials';
 
 export const SOURCE_COLOURS: Record<HeightSource | 'model', string> = {
@@ -32,6 +33,9 @@ export const BUILDING_FAR: Record<string, number> = { low: 160, medium: 220, hig
  * serves collision and picking. Its descendants on layer 0 are what is drawn.
  */
 const COLLISION_ONLY_LAYER = 30;
+
+/** the `bid` attribute = building index + BID_USE x the building's use (render/lightHours.ts), as the facade shader reads it */
+export const BID_USE = 4096;
 
 const _cam = new THREE.Vector3();
 
@@ -107,6 +111,7 @@ export class BuildingMeshes {
     for (const { key, block, list } of order) {
       const start = pos.length / 3;
       for (const bi of list) {
+        const use = useOf(buildings[bi].type, buildings[bi].name) * BID_USE;
         for (const p of buildings[bi].parts) {
           d.set(SOURCE_COLOURS[p.heightSource] ?? '#888');
           const emit = (v: XYZ, colour: THREE.Color, u: number, w: number, top = 0) => {
@@ -115,7 +120,7 @@ export class BuildingMeshes {
             col.push(colour.r, colour.g, colour.b);
             dbg.push(d.r, d.g, d.b);
             uv.push(u, w);
-            bid.push(bi);
+            bid.push(bi + use);
             wallH.push(top);
           };
           c.set(p.colour);
@@ -212,7 +217,7 @@ export class BuildingMeshes {
   buildingAt(faceIndex: number, cell?: THREE.Object3D): Building | undefined {
     const start = (cell?.userData.vertexStart as number | undefined) ?? 0;
     const bid = this.mesh.geometry.getAttribute('bid');
-    return this.buildings[bid.getX(start + faceIndex * 3)];
+    return this.buildings[bid.getX(start + faceIndex * 3) % BID_USE];
   }
 }
 

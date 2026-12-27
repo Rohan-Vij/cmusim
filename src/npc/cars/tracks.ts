@@ -16,7 +16,10 @@ const CLEAR = 2.75;
 /** sideways acceleration drivers accept in a curve (m/s²) and the braking they plan with */
 const A_LAT = 2.1, B_PLAN = 1.7;
 
-export interface Conflict { other: Track; /** this track's stretch where the two overlap */ a0: number; a1: number; /** the other's */ b0: number; b1: number; /** this track gives way to the other */ yields: boolean; /** apart for cars, but two long vehicles would touch in the bend */ long?: boolean }
+export interface Conflict { other: Track; /** this track's stretch where the two overlap */ a0: number; a1: number; /** the other's */ b0: number; b1: number; /** this track gives way to the other */ yields: boolean; /** apart for cars, but two long vehicles would touch in the bend */ long?: boolean; /** they touch on the wider line a scheduled bus takes round this turn */ wide?: Track; /** and only then */ only?: boolean }
+
+/** A bus goes wide round a corner: up to `by` m to the right of the turn's line, from `lead` m before it to `tail` m after it, most at `peak` (0..1) of that. */
+export interface Swing { by: number; lead: number; tail: number; peak: number }
 
 export class Track {
   readonly x: Float32Array;
@@ -60,6 +63,12 @@ export class Track {
   /** crosswalks over this track: arc length, and the two ends */
   readonly walks: { s: number; edge: number; ax: number; ay: number; bx: number; by: number }[] = [];
 
+  /** a scheduled bus beside this lane that has to get in, and until when it asks: the next one behind lets it */
+  asked: any = null;
+  /** buses that stand in a bay beside the lane: not in `cars`, the traffic drives past */
+  readonly bayed: any[] = [];
+  askedTill = 0;
+
   // ---- turns
   from: Track | null = null;
   to: Track | null = null;
@@ -73,6 +82,11 @@ export class Track {
   creep = 0;
   /** vehicles allowed onto this turn and not yet clear of it */
   readonly holders: any[] = [];
+  /** the wider line of the scheduled buses round this corner; one the clearance table bars for the plain line may be open with it (buses.ts) */
+  swing: Swing | null = null;
+  opened = false;
+  /** what even that line takes from the kerb (m): routes go another way if there is one */
+  scrape = 0;
 
   readonly index: number;
   /** the lane's or turn's id in the nav data */
@@ -156,7 +170,7 @@ function resample(path: XY[], step = 1, passes = 6) {
   return { x: Float32Array.from(x), y: Float32Array.from(y), len };
 }
 
-function tangents(t: Track) {
+export function tangents(t: Track) {
   const o = new Float32Array(t.n * 2);
   for (let i = 0; i < t.n; i++) {
     const a = Math.max(0, i - 1), b = Math.min(t.n - 1, i + 1), x = t.x[b] - t.x[a], y = t.y[b] - t.y[a], l = Math.hypot(x, y) || 1;
@@ -192,8 +206,33 @@ function after(p: XY[], s: number): XY[] {
   return p;
 }
 
+/**
+ * Where one lane runs on as the next over a few metres (a crossing in mid-block) the two may lie a metre or so to the side of
+ * each other: the step is spread over the lanes' ends, where the data has it all in the gap and cars would jerk aside. (90 passes: 2 m aside takes some 25 m.)
+ */
+function* join(nav: NavData, paths: { lanes: XY[][]; turns: XY[][] }): Generator<void> {
+  const index = new Map(nav.lanes.map((l, i) => [l.id, i])), on = nav.turns.filter((u) => u.kind === 'straight');
+  const length = (p: XY[]) => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+  for (let k = 0; k < nav.turns.length; k++) {
+    const u = nav.turns[k], a = index.get(u.from) ?? -1, b = index.get(u.to) ?? -1, mid = paths.turns[k];
+    if (u.kind !== 'straight' || a < 0 || b < 0 || a === b || length(mid) > 8 || on.some((o) => o !== u && (o.from === u.from || o.to === u.to))) continue;
+    const la = length(paths.lanes[a]), lb = length(paths.lanes[b]), ea = Math.min(16, la * 0.45), eb = Math.min(16, lb * 0.45);
+    const head = [...paths.lanes[a]].reverse(), tail = after(head, ea).reverse(), rest = after(paths.lanes[b], eb);
+    // both ends and the gap between them, a point a metre, evened out
+    const cut = (p: XY[], e: number) => { const r = resample(p, 1, 0), n = Math.max(1, Math.round((e / r.len) * (r.x.length - 1))); return Array.from({ length: n + 1 }, (_, i): XY => [r.x[i], r.y[i]]); };
+    const A = cut(head, ea).reverse(), g = resample(mid, 1, 0), M = Array.from(g.x, (x, i): XY => [x, g.y[i]]), B = cut(paths.lanes[b], eb);
+    let q = [...A, ...M.slice(1, -1), ...B];
+    for (let pass = 0; pass < 90; pass++) q = q.map((v, i): XY => (i && i < q.length - 1 ? [(q[i - 1][0] + 2 * v[0] + q[i + 1][0]) / 4, (q[i - 1][1] + 2 * v[1] + q[i + 1][1]) / 4] : v));
+    const i1 = A.length - 1, i2 = q.length - B.length;
+    paths.lanes[a] = [...tail.slice(0, -1), ...q.slice(0, i1 + 1)];
+    paths.turns[k] = q.slice(i1, i2 + 1);
+    paths.lanes[b] = [...q.slice(i2), ...rest.slice(1)];
+    yield;
+  }
+}
+
 /** the stretches of a and b that come within `d` m of each other, or null */
-function overlap(a: Track, b: Track, d: number, ta: Float32Array, tb: Float32Array): Conflict | null {
+export function overlap(a: Track, b: Track, d: number, ta: Float32Array, tb: Float32Array): Conflict | null {
   let a0 = Infinity, a1 = -1, b0 = Infinity, b1 = -1;
   for (let i = 0; i < a.n; i++) {
     for (let j = 0; j < b.n; j++) {
@@ -290,6 +329,7 @@ export function* networkSteps(nav: NavData, clearance: Clearance = CLEARANCE): G
   const clear = clearance.count[0] === nav.lanes.length && clearance.count[1] === nav.turns.length ? clearance : null;
   if (clear) for (const k in clear.shift) paths.lanes[k] = aside(paths.lanes[k], clear.shift[k]);
   if (clear) for (const k in clear.from) paths.lanes[k] = after(paths.lanes[k], clear.from[k]);
+  yield* join(nav, paths);
   // the map's edge: lanes that begin or end elsewhere are dead ends (vehicles appear and vanish there only unseen)
   const b = [Infinity, Infinity, -Infinity, -Infinity];
   for (const l of nav.lanes) for (const [x, y] of l.path) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }

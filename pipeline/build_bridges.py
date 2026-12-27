@@ -1144,7 +1144,8 @@ def cut_curbs(decks):
         if not rest.is_empty and rest.geom_type == "MultiLineString":
             rest = linemerge(rest)
         parts = [rest] if rest.geom_type == "LineString" else list(getattr(rest, "geoms", []))
-        drops = [(substring(line, a, b), kind) for a, b, kind in cb.get("drops", [])]
+        marks = [("drops", substring(line, a, b), [kind]) for a, b, kind in cb.get("drops", [])]
+        marks += [("soft", substring(line, a, b), []) for a, b in cb.get("soft", [])]     # the lawn behind it stays
         for part in parts:
             if part.geom_type != "LineString" or part.length < 1.5:
                 continue
@@ -1152,15 +1153,15 @@ def cut_curbs(decks):
             if part.is_ring and cb.get("closed"):
                 c["closed"] = True
                 c["path"] = c["path"][:-1]
-            dd = []
-            for seg, kind in drops:
+            kept = {}
+            for key, seg, kind in marks:
                 ov = seg.intersection(part.buffer(0.01, cap_style="flat"))
                 if ov.is_empty or ov.length < 0.05:
                     continue
                 cs = [part.project(Point(p)) for g in (getattr(ov, "geoms", None) or [ov]) for p in g.coords]
-                dd.append([round(min(cs), 2), round(max(cs), 2), kind])
-            if dd:
-                c["drops"] = sorted(dd)
+                kept.setdefault(key, []).append([round(min(cs), 2), round(max(cs), 2), *kind])
+            for key, v in kept.items():
+                c[key] = sorted(v)
             curbs.append(c)
     streets["curbs"] = curbs
     sp.write_text(json.dumps(streets, separators=(",", ":")))

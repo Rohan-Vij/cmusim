@@ -25,8 +25,8 @@ export interface PackMaterial {
   opacity: number; transparent: boolean; alphaTest: number; side: number; depthWrite: boolean;
 }
 
-/** how a mesh's material comes from its glb material: its merge class, its canonical self, or the shared LOD1 shell class */
-export type MaterialRole = 'class' | 'canonical' | 'shell';
+/** how a mesh's material comes from its glb material: its merge class, its canonical self, the shared LOD1 shell class, or the water marks' (any glb material) */
+export type MaterialRole = 'class' | 'canonical' | 'shell' | 'streaks';
 
 export interface PackMesh {
   name: string; geo: number; mat: number; role: MaterialRole;
@@ -52,7 +52,11 @@ export interface PackHero {
   warm: PackWarm[];
 }
 
-export interface PackLod0 { id: string; meshes: PackMesh[]; signs: unknown[] }
+export interface PackLod0 {
+  id: string; meshes: PackMesh[]; signs: unknown[];
+  /** water marks under its ledges (records of src/render/streaks.ts stripGeometry) and how dark they are */
+  streaks?: { s: Stream; strength: number };
+}
 
 export interface PackHeader {
   materials: PackMaterial[];

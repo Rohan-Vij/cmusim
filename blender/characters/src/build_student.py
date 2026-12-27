@@ -1144,127 +1144,180 @@ def part_cap(name, big=False):
 
 # ---------------------------------------------------------------------------------------------- pagh / dastar
 # Sikh turbans, tied over the hair in a joora (a knot on the crown), which hides all of it.
-#  Patiala Shahi pagh: the layers (larr) are built up on both sides and cross at the front, where they make the
-#  nok, a point at the middle of the forehead over the fifty (the under-band, a thin strip under the front edge);
-#  from the nok the edge rises a little to the temples, then runs down over the ear tops (the lobes show) to the
-#  back of the head, low above the nape. Round from the front and the sides, a flat back, the crown fully covered.
-#  The layers follow the edge, so on the sides they run diagonally, low at the back and high at the front.
-#  Dumalla: a rounder, taller wrap, the layers going round almost level, the edge straight across the forehead.
+#  Patiala Shahi pagh: a full, round shape, wider than the face. The front edge is an upside-down V: from its peak over the
+#  middle of the forehead it runs down past the ends of the brows, over the ears and to the nape. Under the peak shows a
+#  triangle of the fifty (the under-band, mostly in another colour). The layers (larr) of both sides start from one
+#  point, a little above the peak, fan out over the sides and gather again low at the back: lines of longitude of an egg
+#  with its poles at that point and at the nape. The crown between them is one smooth cloth.
+#  Dumalla: a taller dome of many thin wraps, each tied at a tilt of its own, the edge almost straight over the forehead.
 def angle_from_front(a):
     """0 at the front (-y), pi at the back, for the ring angle a (front = -pi/2)."""
     return abs((a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)
 
 
 PAGH_STYLES = {
-    # edge heights: nok (front centre), temple (and where), ear (side), back; shoulder (top of the layers) front / back,
-    # crown top; the oval at the widest: half-width, front and back reach, centre y; super-ellipse exponents front /
-    # back (higher = flatter); the front crease; layers
-    # edge: down to the ear tops by ear_d (angle from the front), level over them, down to the back; fan: how much
-    # the layers crowd into the nok at the front (chevrons); back_grow: the cloth's thickness at the nape
-    "pagh": dict(nok=1.706, temple=1.713, temple_d=0.45, ear=1.650, ear_d=1.22, back=1.586, sh_f=1.806, sh_b=1.792,
-                 top=1.828, X=0.121, Yf=0.130, Yb=0.112, yc=0.014, nf=2.2, nb=3.4, crease=0.05, larr=7, lip=0.0036,
-                 flare=1.0, fan=1.3, back_grow=0.016, cap_r=0.75, cap_z=0.8),
-    "dumalla": dict(nok=1.716, temple=1.718, temple_d=0.60, ear=1.640, ear_d=1.32, back=1.590, sh_f=1.812, sh_b=1.806,
-                    top=1.912, X=0.124, Yf=0.130, Yb=0.124, yc=0.014, nf=2.1, nb=2.4, crease=0.012, larr=8, lip=0.0032,
-                    flare=0.62, fan=0.25, back_grow=0.012, cap_r=1.0, cap_z=1.0),
+    # rim: the edge's height by the angle from the front; the egg: half-width, front and back reach, height above and below its
+    # centre (yc, zc), exponent of its outline from above (more = boxier)
+    "pagh": dict(rim=((0.0, 1.746), (0.30, 1.727), (0.62, 1.698), (1.00, 1.662), (1.35, 1.634), (1.70, 1.624), (2.30, 1.600), (math.pi, 1.580)),
+                 X=0.127, Yf=0.124, Yb=0.134, up=0.128, down=0.192, yc=0.022, zc=1.752, n=2.15),
+    "dumalla": dict(rim=((0.0, 1.720), (0.40, 1.714), (0.75, 1.686), (1.05, 1.655), (1.35, 1.632), (1.75, 1.620), (2.30, 1.598), (math.pi, 1.580)),
+                    X=0.128, Yf=0.122, Yb=0.136, up=0.130, down=0.235, yc=0.024, zc=1.774, n=2.05),
 }
 
 
 def pagh_rim(a, st):
     """The lower edge's height at ring angle a."""
-    d = angle_from_front(a)
-    if d <= st["temple_d"]:
-        return st["nok"] + (st["temple"] - st["nok"]) * math.sin(d / st["temple_d"] * math.pi / 2)
-    if d <= math.pi / 2:
-        return st["temple"] + (st["ear"] - st["temple"]) * smooth(st["temple_d"], st["ear_d"], d)
-    return st["ear"] + (st["back"] - st["ear"]) * smooth(math.pi / 2, math.pi, d)
+    d, rim = angle_from_front(a), st["rim"]
+    for (d0, z0), (d1, z1) in zip(rim, rim[1:]):
+        if d <= d1:
+            return z0 + (z1 - z0) * (d - d0) / (d1 - d0)
+    return rim[-1][1]
 
 
-def pagh_oval(a, st, k=1.0):
-    """The turban's widest outline at ring angle a (a super-ellipse, flatter at the back, creased at the nok)."""
-    c, s = math.cos(a), math.sin(a)
-    n = st["nf"] if s < 0 else st["nb"]
-    e = 2.0 / n
-    x = st["X"] * math.copysign(abs(c) ** e, c)
-    y = (st["Yf"] if s < 0 else st["Yb"]) * math.copysign(abs(s) ** e, s)
-    d = angle_from_front(a)
-    ridge = 1 + st["crease"] * max(0.0, 1 - d / 0.40) ** 2  # the layers meet at the front in a crease
-    return Vector((x * k * ridge, st["yc"] + y * k * ridge))
+def egg_hit(o, r, st):
+    """Where the ray from o (inside) along r leaves the turban's egg."""
+    def outside(p):
+        x, y, z = abs(p.x) / st["X"], p.y - st["yc"], p.z - st["zc"]
+        y = abs(y) / (st["Yf"] if y < 0 else st["Yb"])
+        z = abs(z) / (st["up"] if z > 0 else st["down"])
+        return (x ** st["n"] + y ** st["n"]) ** (2 / st["n"]) + z ** 2 > 1
+    lo, hi = 0.0, 0.5
+    for _ in range(26):
+        m = (lo + hi) / 2
+        lo, hi = (lo, m) if outside(o + r * m) else (m, hi)
+    return o + r * lo
 
 
-def ear_bulge(a):
-    """Extra room over the ear tops (the cloth goes over them)."""
-    d = angle_from_front(a)
-    return 0.010 * max(0.0, 1 - abs(d - math.pi / 2) / 0.45) ** 1.5
+def ring_angle(p):
+    return math.atan2(p.y - 0.012, p.x)
+
+
+def pagh_lip(edge, closed):
+    """Under the edge: the cloth's thickness, then in to the head (the eye never sees inside)."""
+    roll, inner = [], []
+    for p in edge:
+        a = ring_angle(p)
+        h = head_point(a, min(p.z + 0.006, 1.775), 0.985)
+        q = p.lerp(Vector((h.x, h.y, p.z)), 0.22)
+        roll.append(B.vert((q.x, q.y, p.z - 0.0035), LARR_TUCK, W(head=1)))
+        inner.append(B.vert(h, HAT_UNDER, W(head=1)))
+    return [inner, roll]
+
+
+def part_patiala(st):
+    larr = 7                    # layers a side
+    front = Vector((0.004, 0, 1.796))
+    back = Vector((0, 0, 1.604))
+    c = Vector((0, st["yc"], 0))
+    F = egg_hit(Vector((0, st["yc"], front.z)), Vector((0.03, -1, 0)).normalized(), st)
+    N = egg_hit(Vector((0, st["yc"], back.z)), Vector((0, 1, 0)), st)
+    axis = (N - F).normalized()
+    down = (Vector((0, 0, -1)) - axis * axis.dot(Vector((0, 0, -1)))).normalized()
+    side = Vector((1, 0, 0))
+    side = (side - axis * axis.dot(side)).normalized()
+    # across a layer: (where, how far it stands out, shade): a crease, a round fold, and falling away under the next one up
+    FOLD = ((0.0, -0.0030, 0.62), (0.13, 0.0050, 1.0), (0.45, 0.0062, 1.0), (0.80, 0.0030, 0.94))
+    stations = [0.5 - 0.5 * math.cos(math.pi * (0.030 + 0.925 * j / 15)) for j in range(16)]
+    rows = []
+    for t in stations:
+        o = F.lerp(N, t)
+        at = lambda ph, o=o: egg_hit(o, down * math.cos(ph) + side * math.sin(ph), st)  # noqa: E731
+        amp = min(1.0, (t / 0.17) ** 0.8, ((1 - t) / 0.10) ** 0.75)
+        halves = []
+        for sg in (1, -1):
+            lo, hi = 0.0, math.pi * 0.72
+            for _ in range(24):  # the edge: where the egg is as high as the rim
+                m = (lo + hi) / 2
+                p = at(sg * m)
+                lo, hi = (m, hi) if p.z < pagh_rim(ring_angle(p), st) else (lo, m)
+            top = math.pi - (0.30 if sg > 0 else 0.16)
+            col = []
+            for i in range(larr):
+                for f, h, sh in FOLD:
+                    if i == 0 and f == 0.0:
+                        h, sh = 0.0015, 0.9   # the first layer's lower edge is the turban's own
+                    ph = lo + (top - lo) * ((i + f) / larr) ** 0.94
+                    p = at(sg * ph)
+                    n = (p - o).normalized()
+                    col.append((p + n * h * amp, 1 - (1 - sh) * min(1.0, amp * 1.4)))
+            halves.append((col, sg * top))
+        (right, a1), (left, a0) = halves
+        crown = []
+        for k, (h, sh) in enumerate(((-0.0026, 0.66), (0.0046, 1.0), (0.0062, 1.0), (0.0046, 1.0), (-0.0026, 0.66))):
+            ph = a1 + (2 * math.pi + a0 - a1) * k / 4
+            p = at(ph)
+            crown.append((p + (p - o).normalized() * h * amp, 1 - (1 - sh) * min(1.0, amp * 1.4)))
+        rows.append(right + crown + left[::-1])
+    grid = [[B.vert(p, tint(S_HAT, sh), W(head=1)) for p, sh in r] for r in rows]
+    B.grid(grid, False)
+    # the poles: the layers run together into a small knot, tucked in
+    for row, pole, o, flip in ((rows[0], F, rows[0], False), (rows[-1], N, rows[-1], True)):
+        g = grid[0] if not flip else grid[-1]
+        mid = sum((p for p, _ in row), Vector()) / len(row)
+        v = B.vert(mid.lerp(pole, 0.5), tint(S_HAT, 0.70), W(head=1))
+        for k in range(len(g)):
+            k2 = (k + 1) % len(g)
+            B.face([g[k], g[k2], v] if flip else [g[k2], g[k], v])
+    # the edge, right side front to back, then the left one
+    for k in (0, -1):
+        inner, roll = pagh_lip([r[k][0] for r in rows], False)
+        edge = [g[k] for g in grid]
+        B.grid([inner, roll, edge] if k == 0 else [edge, roll, inner], False)
+    # the fifty: the under-band, seen under the peak
+    cols = [-math.pi / 2 + 0.62 * k / 8 for k in range(-8, 9)]
+    strip = []
+    for dz, grow, colour in ((None, 0.0080, FIFTY), (0.0, 0.0072, FIFTY), (-0.0035, 0.0010, FIFTY)):
+        row = []
+        for a in cols:
+            z = 1.7135 + 0.002 * math.cos(angle_from_front(a) * 2)
+            row.append(B.vert(head_point(a, max(pagh_rim(a, st) + 0.020, z + 0.004) if dz is None else z + dz, 1.0, grow), colour, W(head=1)))
+        strip.append(row)
+    B.grid(strip, closed=False)
+
+
+def part_dumalla(st):
+    sides, wraps = 30, 13
+    angles = [-math.pi / 2 + 2 * math.pi * k / sides for k in range(sides)]
+    C = Vector((0, st["yc"], st["zc"]))
+    rnd = [(math.sin(i * 2.4) * 0.5 + 0.5, math.sin(i * 1.7 + 0.6), i * 2.1) for i in range(wraps + 1)]
+    top = lambda a: st["zc"] + st["up"] * (0.80 - 0.13 * math.sin(a))  # noqa: E731  (the last wraps lie higher at the front)
+
+    def wall(a, t, i, out):
+        """t: from the edge (0) to the last wrap (1); every wrap goes round at a tilt of its own, so they cross"""
+        z0 = pagh_rim(a, st)
+        t += (0.036 * rnd[i][1] * math.sin(a + 3 * rnd[i][0]) + 0.018 * math.cos(2 * a + rnd[i][2])) * math.sin(math.pi * t)
+        p = egg_hit(Vector((0, st["yc"], z0 + (top(a) - z0) * t)), Vector((math.cos(a), math.sin(a), 0)), st)
+        return p + (Vector((p.x, p.y - C.y, (p.z - C.z) * 0.6)).normalized()) * out
+
+    rows = []
+    for i in range(wraps):
+        crease, puff = [], []
+        for a in angles:
+            deep = 0.25 + 0.75 * math.sin(a * 1.5 + rnd[i][2]) ** 2 if i else 0.3  # a fold comes and goes on its way round
+            crease.append(B.vert(wall(a, i / wraps, i, 0.0012 - 0.0030 * deep), tint(S_HAT, 1 - 0.34 * deep), W(head=1)))
+            puff.append(B.vert(wall(a, (i + 0.42) / wraps, i, 0.0016 + 0.0026 * deep), tint(S_HAT, 1.0), W(head=1)))
+        rows += [crease, puff]
+    B.grid(rows, True)
+    # the crown: one cloth over the top
+    apex = C + Vector((0, 0, st["up"]))
+    cap = [rows[-1]]
+    for q in (0.30, 0.65):
+        row = []
+        for a in angles:
+            ring = wall(a, 1.0, 0, 0.0)
+            row.append(B.vert(egg_hit(C, (ring.lerp(apex, q) - C).normalized(), st), tint(S_HAT, 1.0), W(head=1)))
+        cap.append(row)
+    B.grid(cap, True)
+    v = B.vert(apex, tint(S_HAT, 1.0), W(head=1))
+    for k in range(sides):
+        B.face([cap[-1][(k + 1) % sides], cap[-1][k], v])
+    inner, roll = pagh_lip([wall(a, 0.0, 0, 0.001) for a in angles], True)
+    B.grid([inner, roll, rows[0]], True)
 
 
 def part_pagh(name, style):
     B.begin(name)
-    st = PAGH_STYLES[style]
-    sides = 24
-    angles = [-math.pi / 2 + 2 * math.pi * k / sides for k in range(sides)]  # k = 0: the front centre (the nok)
-    sh = lambda a: st["sh_b"] + (st["sh_f"] - st["sh_b"]) * max(0.0, -math.sin(a))  # noqa: E731
-
-    def wall(a, t, out=0.0):
-        z0 = pagh_rim(a, st)
-        d = angle_from_front(a)
-        fan = 1 + st["fan"] * max(0.0, 1 - d / 0.62) ** 1.5  # the layers crowd into the nok: chevrons at the front
-        z = z0 + (sh(a) - z0) * t ** fan
-        p0 = head_point(a, z0, 1.0, 0.008 + ear_bulge(a) + st["back_grow"] * smooth(math.pi / 2, math.pi, d))
-        pm = pagh_oval(a, st)
-        w = math.sin(t * math.pi / 2) ** st["flare"]  # how fast the layers stand out from the head
-        x, y = p0.x + (pm.x - p0.x) * w, p0.y + (pm.y - p0.y) * w
-        if out:
-            r = Vector((x, y - st["yc"]))
-            if r.length > 1e-6:
-                r = r.normalized() * out
-                x, y = x + r.x, y + r.y
-        return Vector((x, y, z))
-
-    # the layers: each a band from its lower edge (standing proud: the fold) up to where the next one covers it
-    n = st["larr"]
-    rows = []
-    for i in range(n):
-        t0, t1 = i / n, (i + 1) / n
-        rows.append(("edge", [B.vert(wall(a, t0, st["lip"]), PAGH_C, W(head=1)) for a in angles]))
-        rows.append(("tuck", [B.vert(wall(a, t1, 0.0), LARR_TUCK, W(head=1)) for a in angles]))
-    for (ka, ra), (kb, rb) in zip(rows, rows[1:]):
-        ledge = ka == "tuck"  # under the next layer's fold: a small step, hard-edged so the fold reads
-        for k in range(sides):
-            k2 = (k + 1) % sides
-            f = B.face([ra[k], ra[k2], rb[k2], rb[k]], not ledge)
-            if f and ledge:
-                B.flat_faces.append(f)
-    # the crown: rounds over from the top layer to the middle (super-ellipse: a flattish top)
-    top_rows = [rows[-1][1]]
-    for th in (0.45, 0.88, 1.28):
-        cth, sth = math.cos(th), math.sin(th)
-        row = []
-        for a in angles:
-            pm = pagh_oval(a, st, cth ** st["cap_r"])
-            zs = sh(a)
-            z = zs + (st["top"] - zs) * sth ** st["cap_z"]
-            row.append(B.vert((pm.x, pm.y, z), PAGH_C if th < 1.2 else LARR_TUCK, W(head=1)))
-        top_rows.append(row)
-    B.grid(top_rows, True)
-    centre = B.vert((0, st["yc"] - 0.004, st["top"] + 0.002), LARR_TUCK, W(head=1))
-    for k in range(sides):
-        B.face([top_rows[-1][(k + 1) % sides], top_rows[-1][k], centre])
-    # under the edge: a lip in to the head (the eye never sees inside)
-    lip = [B.vert(head_point(a, min(pagh_rim(a, st) + 0.010, 1.77), 0.985), HAT_UNDER, W(head=1)) for a in angles]
-    B.grid([lip, rows[0][1]], True)  # (rows[0][1]: the first layer's lower edge)
-    # the fifty: a thin strip of the under-band below the front edge, temple to temple
-    if style == "pagh":
-        cols = [a for a in (-math.pi / 2 + 2 * math.pi * k / 48 for k in range(-11, 12))]
-        strip = []
-        for j, (dz, grow) in enumerate(((0.004, 0.0045), (-0.0035, 0.0040), (-0.0062, 0.0012))):
-            row = []
-            for a in cols:
-                taper = smooth(0.95, 0.70, angle_from_front(a))
-                z = pagh_rim(a, st) + (dz if j == 0 else dz * (0.35 + 0.65 * taper))
-                row.append(B.vert(head_point(a, z, 1.0, grow), FIFTY, W(head=1)))
-            strip.append(row)
-        B.grid(strip, closed=False)
+    (part_patiala if style == "pagh" else part_dumalla)(PAGH_STYLES[style])
 
 
 def part_hair_pagh():

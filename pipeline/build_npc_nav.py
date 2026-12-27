@@ -58,6 +58,7 @@ def main():
     data["trees"] = load("trees.json")["trees"]
     bridges = load("bridges.json")["bridges"]
     data["parked"] = parked = npc_spots.parked_boxes(load("parked_cars.json"))
+    data["buses"] = load("bus_routes.json") if (OUT / "bus_routes.json").exists() else None
     terrain = npc_walks.Terrain(load("meta.json"), OUT / "terrain.bin")
     net, lanes, turns, junctions = npc_lanes.build(osm, data["streets"], data["landscape"], bridges, parked)
     print(f"lanes: {len(lanes)}, turns {len(turns)}, junctions {len(junctions)} ({time.time() - t0:.0f} s)")

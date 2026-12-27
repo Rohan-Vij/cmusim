@@ -1360,59 +1360,9 @@
   }
  ],
  "markings": [
-  {
-   "id": "rof_dropoff_kerb_w",
-   "path": [
-    [
-     -124.6,
-     222.82
-    ],
-    [
-     -122.5,
-     221.31
-    ],
-    [
-     -121.6,
-     219.29
-    ]
-   ],
-   "colour": "yellow",
-   "width": 0.15
-  },
-  {
-   "id": "rof_dropoff_kerb_e",
-   "path": [
-    [
-     -94.9,
-     225.69
-    ],
-    [
-     -96.6,
-     223.81
-    ],
-    [
-     -97.5,
-     221.62
-    ]
-   ],
-   "colour": "yellow",
-   "width": 0.15
-  },
-  {
-   "id": "rof_dropoff_kerb_road",
-   "path": [
-    [
-     -124.0,
-     225.08
-    ],
-    [
-     -95.5,
-     227.84
-    ]
-   ],
-   "colour": "yellow",
-   "width": 0.12
-  }
+  {"id": "rof_dropoff_kerb_w", "path": [[-124.6, 222.82], [-122.5, 221.31], [-121.6, 219.29]], "colour": "yellow", "width": 0.15, "style": "kerb"},
+  {"id": "rof_dropoff_kerb_e", "path": [[-94.9, 225.69], [-96.6, 223.81], [-97.5, 221.62]], "colour": "yellow", "width": 0.15, "style": "kerb"},
+  {"id": "rof_dropoff_kerb_road", "path": [[-124.0, 225.08], [-95.5, 227.84]], "colour": "yellow", "width": 0.12, "style": "kerb"}
  ],
  "objects": [
   {
@@ -1598,8 +1548,8 @@
   {
    "id": "sig_fifth_neville_sw",
    "type": "traffic_signal",
-   "x": -158.2,
-   "y": 222.7,
+   "x": -158.45,
+   "y": 220.3,
    "heading": 354,
    "length": 9
   },
@@ -1614,8 +1564,8 @@
   {
    "id": "ped_fifth_neville_sw",
    "type": "ped_signal",
-   "x": -157.2,
-   "y": 221.9,
+   "x": -157.38,
+   "y": 220.19,
    "heading": 45
   },
   {
@@ -1635,15 +1585,15 @@
   {
    "id": "ped_fifth_neville_se",
    "type": "ped_signal",
-   "x": -144.6,
-   "y": 223.6,
+   "x": -142.36,
+   "y": 221.99,
    "heading": 315
   },
   {
    "id": "sign_fifth_neville",
    "type": "street_sign",
-   "x": -145.3,
-   "y": 223.1,
+   "x": -142.51,
+   "y": 221.74,
    "heading": 315
   },
   {
@@ -1721,8 +1671,8 @@
   {
    "id": "sneville_util_1",
    "type": "utility_pole",
-   "x": -140.0,
-   "y": 170.0,
+   "x": -140.31,
+   "y": 171.81,
    "heading": 0
   },
   {

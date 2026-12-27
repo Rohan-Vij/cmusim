@@ -11,12 +11,18 @@ export const EDGE_R = 2;
 export const CANOPY_RES = 1024;
 
 /** a feature with its material slot and pattern angle (0..255) worked out */
-export interface RasterFeature { slot: number; ang: number; rings: [number, number][][] }
+export interface RasterFeature {
+  slot: number; ang: number; rings: [number, number][][];
+  /** slots it may cover: painted after all others, and dropped unless it lies whole on them */
+  onto?: number[];
+}
 export interface GroundJob {
   bounds: GroundBounds;
   features: RasterFeature[];
   /** per slot: sRGB colour (0..255, fractional), 255 where it is natural ground */
   lut: Float64Array;
+  /** per slot: 1 where people walk on it (paving, not roads): the lawn beside it is trodden */
+  walk: Uint8Array;
   /** x, y, crown radius per tree */
   trees: Float64Array;
 }
@@ -28,6 +34,7 @@ export interface GroundRasters {
    */
   ids: Uint8Array<ArrayBuffer>;
   colour: Uint8Array<ArrayBuffer>;
+  /** RG per texel: tree canopy, share of walked paving */
   canopy: Uint8Array<ArrayBuffer>;
 }
 
@@ -41,9 +48,31 @@ export function rasterGround(job: GroundJob): GroundRasters {
   // everything starts as base, far from any edge
   if (ids32) ids32.fill(255 << 16);
   else for (let o = 0; o < ids.length; o += 4) ids[o + 2] = 255;
-  for (const f of job.features) fill(ids, ids32, job.bounds, f);
-  for (const f of job.features) edges(ids, job.bounds, f);
-  return { ids, colour: colourMap(ids, job.lut), canopy: canopyMap(job.trees, job.bounds) };
+  for (const f of job.features) if (!f.onto) fill(ids, ids32, job.bounds, f);
+  const patches = job.features.filter((f) => f.onto && liesOn(ids, job.bounds, f.rings[0], f.onto));
+  for (const f of patches) fill(ids, ids32, job.bounds, f);
+  for (const f of job.features) if (!f.onto) edges(ids, job.bounds, f);
+  for (const f of patches) edges(ids, job.bounds, f);
+  return { ids, colour: colourMap(ids, job.lut), canopy: pavedMap(canopyMap(job.trees, job.bounds), ids, job.walk) };
+}
+
+/** room a patch keeps from the edge of what it lies on (m): over EDGE_R texels, so the two edges never share a texel */
+const PATCH_ROOM = 1;
+/** Is everything along `ring`, and PATCH_ROOM outside it, one of the slots `on`? (tested every ~0.6 m) */
+function liesOn(ids: Uint8Array, b: GroundBounds, ring: [number, number][], on: number[]): boolean {
+  let cx = 0, cy = 0;
+  for (const [x, y] of ring) { cx += x / ring.length; cy += y / ring.length; }
+  for (let k = 0; k < ring.length; k++) {
+    const [x0, y0] = ring[k], [x1, y1] = ring[(k + 1) % ring.length], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.6);
+    for (let s = 0; s < n; s++) {
+      const x = x0 + ((x1 - x0) * s) / n, y = y0 + ((y1 - y0) * s) / n, r = Math.hypot(x - cx, y - cy) || 1;
+      for (const grow of [0, PATCH_ROOM / r]) {
+        const i = Math.floor(((x + (x - cx) * grow - b.x0) / b.w) * RES), j = Math.floor(((y + (y - cy) * grow - b.y0) / b.d) * RES);
+        if (i < 0 || j < 0 || i >= RES || j >= RES || !on.includes(ids[(j * RES + i) * 4])) return false;
+      }
+    }
+  }
+  return true;
 }
 
 /** Exact even-odd scanline fill of a feature's rings (pixel centres). Allocation-free per row. */
@@ -213,9 +242,31 @@ function colourMap(ids: Uint8Array, lut: Float64Array): Uint8Array<ArrayBuffer> 
   return out;
 }
 
-/** Soft tree-canopy coverage (shade + leaf litter under trees). */
+/**
+ * G of the canopy map: how much of each of its texels (4 x 4 id texels) is paving people walk on. Read bilinearly it is
+ * about half along a walk's straight edge, nothing a texel away, and more than half in the corner between two walks,
+ * where they cut across: what lawn wear follows (gLawnWear in landscape/lawn.ts).
+ */
+export function pavedMap(out: Uint8Array<ArrayBuffer>, ids: Uint8Array, walk: Uint8Array): Uint8Array<ArrayBuffer> {
+  const K = RES / CANOPY_RES, A = K * K;
+  for (let j = 0; j < CANOPY_RES; j++) {
+    for (let i = 0; i < CANOPY_RES; i++) {
+      const at = (j * CANOPY_RES + i) * 2 + 1, solid = ((j * K + 1) * RES + i * K + 1) * 4;
+      // (a 255 distance: no edge within two texels of its neighbours either, so the whole block is one slot)
+      if (ids[solid + 2] === 255) { out[at] = walk[ids[solid]] * 255; continue; }
+      let n = 0;
+      for (let v = 0; v < K; v++) {
+        for (let o = ((j * K + v) * RES + i * K) * 4, e = o + K * 4; o < e; o += 4) n += walk[ids[o]];
+      }
+      out[at] = Math.round((n / A) * 255);
+    }
+  }
+  return out;
+}
+
+/** Soft tree-canopy coverage (shade + leaf litter under trees), in R of an RG map. */
 function canopyMap(trees: Float64Array, b: GroundBounds): Uint8Array<ArrayBuffer> {
-  const out = new Uint8Array(CANOPY_RES * CANOPY_RES);
+  const out = new Uint8Array(CANOPY_RES * CANOPY_RES * 2);
   const { x0, y0, w, d } = b;
   const sx = CANOPY_RES / w, sy = CANOPY_RES / d;
   for (let t = 0; t < trees.length; t += 3) {
@@ -226,7 +277,7 @@ function canopyMap(trees: Float64Array, b: GroundBounds): Uint8Array<ArrayBuffer
         const q = Math.hypot(i + 0.5 - ci, j + 0.5 - cj) / rp;
         if (q >= 1) continue;
         const v = Math.round(255 * (1 - q * q));
-        const o = j * CANOPY_RES + i;
+        const o = (j * CANOPY_RES + i) * 2;
         if (v > out[o]) out[o] = v;
       }
     }
