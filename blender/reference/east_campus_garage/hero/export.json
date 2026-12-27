@@ -1,7 +1,7 @@
 {
  "file": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a6d47abf81f273234\\public\\models\\east_campus_garage.raw.glb",
  "objects": 52,
- "triangles": 23815,
+ "triangles": 23803,
  "materials": 14,
  "proxies": {
   "SHADOW_EAST_CAMPUS_GARAGE": {
@@ -27,14 +27,14 @@
    "parts": 2000,
    "reliefParts": 1454,
    "droppedFaces": 5778,
-   "trisAfterRelief": 11089,
+   "trisAfterRelief": 11067,
    "smallObjects": "relief-dropped",
-   "planarTris": 11089,
-   "tris": 11089,
+   "planarTris": 11067,
+   "tris": 11067,
    "ok": true
   }
  },
- "kb": 2391.8,
+ "kb": 2389.7,
  "ok": true,
  "slug": "east_campus_garage",
  "command": "export"

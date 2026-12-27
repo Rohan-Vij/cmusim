@@ -37,9 +37,9 @@
   "metrics": {
     "iou": 0.9613,
     "roofMedian": 0.042,
-    "tris": 23755,
+    "tris": 23743,
     "calls": 14,
-    "kb": 646.7
+    "kb": 646.3
   },
   "sources": [
     "https://www.cmu.edu/cdfd/about/greenaway.html",

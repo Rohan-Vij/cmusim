@@ -1,11 +1,11 @@
 {
  "input": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a6d47abf81f273234\\public\\models\\east_campus_garage.raw.glb",
  "output": "C:\\Users\\Rohan\\Documents\\code\\2026\\cmusim\tools\\worktrees\\agent-a6d47abf81f273234\\public\\models\\east_campus_garage.glb",
- "inputKb": 2391.8,
- "kb": 646.7,
+ "inputKb": 2389.7,
+ "kb": 646.3,
  "meshes": 8,
  "primitives": 14,
- "tris": 23755,
+ "tris": 23743,
  "materials": 14,
  "materialNames": [
   "MAT_BuffBrick",
@@ -27,13 +27,13 @@
   "nodes": 47,
   "meshes": 47,
   "primitives": 125,
-  "tris": 23755,
+  "tris": 23743,
   "materials": 14
  },
  "proxies": {
   "COLLIDER_EAST_CAMPUS_GARAGE": {
    "role": "collider",
-   "tris": 11089,
+   "tris": 11067,
    "primitives": 1
   },
   "SHADOW_EAST_CAMPUS_GARAGE": {
@@ -81,7 +81,7 @@
    "ok": true
   },
   "tris": {
-   "value": 23755,
+   "value": 23743,
    "max": 60000,
    "ok": true
   },
@@ -91,8 +91,8 @@
    "ok": true
   },
   "trisUnchanged": {
-   "value": 23755,
-   "was": 23755,
+   "value": 23743,
+   "was": 23743,
    "ok": true
   },
   "shadow": {
@@ -103,7 +103,7 @@
   },
   "collider": {
    "name": "COLLIDER_EAST_CAMPUS_GARAGE",
-   "value": 11089,
+   "value": 11067,
    "max": 16000,
    "ok": true
   }

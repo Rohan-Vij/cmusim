@@ -389,12 +389,15 @@ def slope_box(mb, a0, a1, v0, v1, base, zf, m, skip=()):
     mb.hexa([(*G(*p), base) for p in R] + [(*G(*p), zf(*p)) for p in R], m, skip)
 
 
-def prism(mb, ring, z0, z1, side, topm):
-    """kerbed island: ring of (u, v), CCW from above; z1 = a height or a function of (u, v), planar over the ring"""
+def prism(mb, ring, z0, z1, side, topm, cuts=()):
+    """kerbed island: ring of (u, v), CCW from above; z1 = a height or a function of (u, v), planar over the ring;
+    no side along the v lines in `cuts` (where two pieces of one island meet)"""
     top_z = z1 if callable(z1) else (lambda u, v: z1)
     n = len(ring)
     for i in range(n):
         p, q = ring[i], ring[(i + 1) % n]
+        if any(abs(p[1] - c) < 1e-6 and abs(q[1] - c) < 1e-6 for c in cuts):
+            continue
         i0 = len(mb.v)
         mb.v += [(*G(*p), z0), (*G(*q), z0), (*G(*q), top_z(*q)), (*G(*p), top_z(*p))]
         mb.f.append((i0, i0 + 1, i0 + 2, i0 + 3))
@@ -488,7 +491,7 @@ ISLAND = [(hu0, hv0 + 0.25), (134.9, hv0 + 0.25), (134.9, 21.6), (134.4, 23.2), 
 for v0, v1 in zip(HALL_VS, HALL_VS[1:]):                # cut at the floor's profile nodes, so the kerb follows its fall
     ring = clip_v(ISLAND, v0, v1)
     if len(ring) > 2:
-        prism(hall, ring, zf0, lambda u, v: zfl(v) + 0.15, YELLOW, HCONC)
+        prism(hall, ring, zf0, lambda u, v: zfl(v) + 0.15, YELLOW, HCONC, cuts=HALL_VS[1:-1])
 for u, v in ((122.6, 24.5), (127.9, 24.6), (133.0, 23.9)):
     bollard(u, v, zfl(v) + 0.15)
 

@@ -248,7 +248,7 @@ with the field behind it, the walk, a yellow-kerbed island with posts, light-col
 the depth (16 m), the island's outline, columns, double-tee stems, ceiling lights, and the back wall (1.1 m concrete with a
 dark level beyond), which is where a walker stops.
 
-After this change: 23,755 triangles, 646.7 kB, SHADOW 550, COLLIDER 11,089; the roof and the lidar check are unchanged.
+After this change: 23,743 triangles, 646.3 kB, SHADOW 550, COLLIDER 11,067; the roof and the lidar check are unchanged.
 `MAT_ConcreteHall` is dark on purpose: nothing in the renderer shades a deep room, so pale concrete reads as sunlit.
 Not modelled: the red and grey garage totem and the maroon board on the street side (landscape), the pier notice.
 

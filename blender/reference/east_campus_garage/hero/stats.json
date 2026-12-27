@@ -17,7 +17,7 @@
  ],
  "objects": 52,
  "meshObjects": 52,
- "triangles": 23815,
+ "triangles": 23803,
  "materials": 14,
  "materialNames": [
   "MAT_BuffBrick",
@@ -69,16 +69,16 @@
    "parts": 2000,
    "reliefParts": 1454,
    "droppedFaces": 5778,
-   "trisAfterRelief": 11089,
+   "trisAfterRelief": 11067,
    "smallObjects": "relief-dropped",
-   "planarTris": 11089,
-   "tris": 11089,
+   "planarTris": 11067,
+   "tris": 11067,
    "ok": true
   }
  },
  "checks": {
   "triangles": {
-   "value": 23815,
+   "value": 23803,
    "max": 60000,
    "ok": true
   },
@@ -100,7 +100,7 @@
    "ok": true
   },
   "COLLIDER_EAST_CAMPUS_GARAGE": {
-   "value": 11089,
+   "value": 11067,
    "max": 16000,
    "ok": true
   }
