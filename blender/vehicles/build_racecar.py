@@ -27,7 +27,10 @@ AXLES = (1.55, 0.0)    # front, rear (CAD x)
 R, W, TX = 0.203, 0.19, 0.6245
 RED, CARBON, WHITE, BLACK = "#b3121d", "#17181b", "#eceae4", "#0c0d0f"
 STEEL, TUBE, ALU, RUBBER = "#5b5f66", "#1f2024", "#a9adb3", "#151515"
-BUDGET = dict(tub=6000, floor=2600, front=3000, rear=1700, tubes=4200, cockpit=700, driver=900)
+BUDGET = dict(tub=6000, floor=2600, front=3000, rear=1700, tubes=4200, cockpit=700, driver=900,
+              flap1=300, flap2=380, flapf1=320, flapf2=360)
+# the moving wing elements (active aero): glb node and its hinge, the leading edge (y ahead of the car's middle, z up)
+FLAPS = dict(flap1=("FLAP_R1", -1.255, .892), flap2=("FLAP_R2", -1.345, 1.022), flapf1=("FLAP_F1", .968, .199), flapf2=("FLAP_F2", 1.105, .120))
 
 
 def lin(h):
@@ -56,6 +59,11 @@ faces = [d[f"f{i}"] for i in range(n)]
 
 def part(lo, hi):
     ax = max(abs(lo[0]), abs(hi[0])); inn = min(abs(lo[0]), abs(hi[0])) if lo[0] * hi[0] > 0 else 0
+    a, b = lo[1] - MID, hi[1] - MID
+    if hi[0] - lo[0] > .3 and ax < .5 and b < -1.24:
+        if lo[2] > .88 and hi[2] < 1.0185 and a > -1.37: return "flap1"
+        if lo[2] > 1.015: return "flap2"
+    if inn > .29 and ax < .43 and a > .88 and b < 1.12 and hi[2] < .26: return "flapf1" if lo[2] > .19 else "flapf2"
     if inn >= .528 and hi[2] < .408 and any(lo[1] > a - .206 and hi[1] < a + .206 for a in AXLES): return None          # wheels, pads
     if ax <= .2 and lo[2] >= .615 and hi[2] < .91 and hi[1] > .55 and lo[1] > .29: return "driver"                       # helmet
     if ax <= .23 and lo[1] >= .364 and hi[1] <= .635 and lo[2] >= .372 and hi[2] <= .63: return "driver"                 # neck, chest
@@ -132,11 +140,12 @@ def tub_colour(c, nn):
 
 
 paint(tub, tub_colour, PAINT)
-fw = obs["front"]
-bm = bmesh.new(); bm.from_mesh(fw.data)
-for y in (1.02, 1.13): cut(bm, (0, y, 0), Vector((0, 1, 0)))
-bm.to_mesh(fw.data); bm.free()
-paint(fw, lambda c, nn: RED if 1.02 < c.y < 1.13 and nn.z > .15 and abs(c.x) > .24 else CARBON, PAINT)
+for fw in (obs["flapf1"], obs["flapf2"], obs["front"]):
+    bm = bmesh.new(); bm.from_mesh(fw.data)
+    for y in (1.02, 1.13): cut(bm, (0, y, 0), Vector((0, 1, 0)))
+    bm.to_mesh(fw.data); bm.free()
+    paint(fw, lambda c, nn: RED if 1.02 < c.y < 1.13 and nn.z > .15 and abs(c.x) > .24 else CARBON, PAINT)
+paint(obs["flap1"], lambda c, nn: CARBON, PAINT); paint(obs["flap2"], lambda c, nn: RED, PAINT)
 paint(obs["rear"], lambda c, nn: CARBON, PAINT)
 paint(obs["floor"], lambda c, nn: RED if abs(c.x) > .655 else CARBON, PAINT)
 paint(obs["cockpit"], lambda c, nn: BLACK, PAINT)
@@ -376,6 +385,8 @@ bodies = [tub, fw, obs["rear"], obs["floor"], obs["tubes"], obs["cockpit"], cock
 for o in bodies: o.select_set(True)
 bpy.context.view_layer.objects.active = tub; bpy.ops.object.join(); tub.name = "BODY"; drv.name = "DRIVER"
 root = link("BUGGY_RACECAR", None)
+for k, (name, y, z) in FLAPS.items():
+    o = obs[k]; o.data.transform(Matrix.Translation((0, -y, -z))); o.location = (0, y, z); o.name = name; ws.append(o)
 for o in [tub, drv, *ws]: o.parent = root
 tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
 print("CMUSIM_RESULT", json.dumps({o.name: tri(o) for o in [tub, drv, *ws]}))

@@ -294,11 +294,17 @@ function paintDash(c: CanvasRenderingContext2D, body: BuggyBody, pack: Pack, lit
   const regen = pack.kw < -0.5;
   gauge(152, String(Math.round(pack.charge * 100)), '%', pack.charge, pack.charge > 0.2 ? '#35d05a' : '#ff3524');
   gauge(822, String(Math.abs(Math.round(pack.kw))), regen ? 'kW IN' : 'kW', d.power, regen ? '#38a5ff' : '#ffb21e');
+  // the aero's state, under a small stop light
+  const half = (y: number, s: string, col: string) => {
+    c.fillStyle = col; c.fillRect(W - 124, y, 112, 68);
+    text(s, W - 68, y + 46, 34, col === '#11151a' ? '#46505b' : '#ffffff', 'center');
+  };
   const lamp = (x: number, a: string, b: string, on: boolean, col: string) => {
     c.fillStyle = on ? col : '#11151a'; c.fillRect(x, 40, 112, 146);
     text(a, x + 56, 104, 38, on ? '#ffffff' : '#46505b', 'center');
     text(b, x + 56, 150, 38, on ? '#ffffff' : '#46505b', 'center');
   };
   lamp(12, 'HEAD', 'LTS', lit, '#1b7f4d');
-  lamp(W - 124, 'STOP', 'LTS', body.braking, '#d11a1a');
+  half(40, 'STOP', body.braking ? '#d11a1a' : '#11151a');
+  half(118, body.flap > 0.5 ? 'OPEN' : body.flap < -0.5 ? 'BRAKE' : 'GRIP', body.flap > 0.5 ? '#1b7f4d' : body.flap < -0.5 ? '#d11a1a' : '#1f5fa8');
 }

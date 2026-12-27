@@ -140,6 +140,8 @@ export class BuggyBody {
   braking = false;
   /** 0..1: the W pedal of the last step */
   throttle = 0;
+  /** active aero (spec.aero): 1 flaps flat for the straight, 0 closed for grip, -1 standing up as an air brake */
+  flap = 0;
   private slowing = 0;
   /** wheel rotation (rad), one per spec wheel */
   readonly spin: number[];
@@ -222,6 +224,7 @@ export class BuggyBody {
       this.slowing += (clamp(-a, -20, 20) - this.slowing) * Math.min(1, dt * 7);
       this.braking = this.slowing > (this.braking ? 1 : 3);
     }
+    if (dt > 0) this.trim(dt, speed * Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw)) / dt, this.slowing < 0.5);
     this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.v = speed;
     this.attitude(world);
     this.pos.y = y ?? this.groundY;
@@ -232,6 +235,14 @@ export class BuggyBody {
   /** Stand a tipped buggy back on its wheels. */
   rightUp(world: BuggyWorld) {
     this.place(this.pos.x, this.pos.z, this.yaw, world);
+  }
+
+  /** Move the flaps to what the car is doing: braking, pulling along a straight, or anything else. `lat` = sideways acceleration. */
+  private trim(h: number, lat: number, pulling: boolean) {
+    if (!this.spec.aero) return;
+    const open = this.flap > 0.5; // (a little slack, so they don't flutter)
+    const want = this.braking && this.v > 7 ? -1 : pulling && !this.braking && this.v > (open ? 11 : 14) && Math.abs(lat) < (open ? 4 : 2.5) ? 1 : 0;
+    this.flap += clamp(want - this.flap, -7 * h, 7 * h);
   }
 
   /** the ground or deck under (x, z), from about the height `ref` (the headlight beam lies on it) */
@@ -288,6 +299,13 @@ export class BuggyBody {
     const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), pushBrake, this.brakeHold && !this.occupied ? 1 : 0);
     this.braking = this.occupied && brake > 0.05;
     this.throttle = this.occupied && !this.braking ? clamp(backing ? ctl.reverse ?? 0 : ctl.push, 0, 1) : 0;
+    let cdA = sp.cdA, load = 1; // load: weight on the tyres with the wings' downforce, 1 = the car's own
+    if (sp.aero) {
+      this.trim(h, this.v * this.v * Math.tan(this.steer) / sp.wheelbase, this.throttle > 0.2);
+      const f = this.flap, a = sp.aero;
+      cdA += (f > 0 ? a.open - cdA : a.brake - cdA) * Math.abs(f);
+      if (this.v > 0) load += 0.5 * RHO * (a.grip + (a.low - a.grip) * Math.max(0, f)) * this.v * this.v / (sp.mass * G);
+    }
     let drive = -G * sinP;
     let resist: number;
     if (this.tipped) {
@@ -303,7 +321,7 @@ export class BuggyBody {
         drive += clamp(ctl.push, 0, 1) * RACE_PUSH_ACC * clamp((RACE_PUSH_MAX - Math.max(0, this.v)) / RACE_PUSH_FADE, 0, 1);
       }
       if (backing) drive -= clamp(ctl.reverse ?? 0, 0, 1) * REV_ACC * (1 - Math.min(1, Math.max(0, -this.v) / REV_MAX));
-      resist = sp.crr * G * cosP + (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass + brake * sp.brake;
+      resist = sp.crr * G * cosP + (0.5 * RHO * cdA * this.v * this.v) / sp.mass + brake * sp.brake;
     } else {
       drive = 0;
       resist = (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass;
@@ -314,7 +332,7 @@ export class BuggyBody {
     if (traction) {
       let k = Math.tan(this.steer) / sp.wheelbase;            // curvature (+ = turning right)
       const gLat = G * Math.sin(this.roll);                   // + = road falls away to the right
-      const grip = sp.mu * G * Math.cos(this.roll);
+      const grip = sp.mu * G * Math.cos(this.roll) * load;
       let aLat = this.v * this.v * k;                          // centripetal, + = toward the right
       const need = aLat - gLat;                                // what the tyres must supply
       if (Math.abs(need) > grip && Math.abs(this.v) > 0.5) {
@@ -327,7 +345,7 @@ export class BuggyBody {
       }
       this.yaw -= this.v * k * h;
       const demand = aLat - gLat;
-      const ratio = demand / (sp.tipAccel * TIP_MARGIN);
+      const ratio = demand / (sp.tipAccel * TIP_MARGIN * load);
       this.lean = Math.abs(ratio) > 0.7 ? -Math.sign(ratio) * Math.min(1, (Math.abs(ratio) - 0.7) / 0.3) * 0.06 : this.lean * 0.9;
       if (Math.abs(ratio) > 1) {
         this.tipTimer += h;

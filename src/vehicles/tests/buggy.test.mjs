@@ -581,7 +581,7 @@ test('the race car: B gives it, races do not; it pulls to about 70 mph, brakes h
   let t60 = 0;
   run(b, w, 12, { steer: 0, brake: 0, push: 1 }, DT, (bb, i) => { if (!t60 && bb.v > 20) t60 = i * DT; });
   assert.ok(t60 > 1.5 && t60 < 5, `45 mph after ${t60.toFixed(1)} s`);
-  assert.ok(b.v > 30 && b.v < 32, `${b.v.toFixed(1)} m/s flat out`);
+  assert.ok(b.v > 30 && b.v < 34, `${b.v.toFixed(1)} m/s flat out`);
   const z = b.pos.z;
   run(b, w, 4, { steer: 0, brake: 1, push: 0 });
   assert.equal(b.v, 0);
@@ -692,4 +692,25 @@ test('the headlight beam lies on the ground up and down hills, and stops at a wa
   }
   assert.ok(climbs > 5);
   assert.ok(beam.count < beam.index.length, 'nothing hangs between the wall and the street beside it');
+});
+
+test('active aero: flat on the straight, closed in a corner, up when braking; it goes faster, holds more and stops shorter with it', () => {
+  const w = world(flat), fixed = { ...RACECAR, aero: undefined };
+  const go = (spec) => { const b = new BuggyBody(spec); b.place(0, 0, 0, w); b.occupied = true; b.brakeHold = false; b.freePlay = true; return b; };
+  const a = go(RACECAR), f = go(fixed);
+  for (const b of [a, f]) run(b, w, 15, { steer: 0, brake: 0, push: 1 });
+  assert.equal(a.flap, 1); assert.equal(f.flap, 0);
+  assert.ok(a.v > f.v + 0.8, `${a.v.toFixed(1)} and ${f.v.toFixed(1)} m/s`);
+  a.v = f.v = 28;
+  const za = a.pos.z, zf = f.pos.z;
+  run(a, w, 0.5, { steer: 0, brake: 1, push: 0 });
+  assert.equal(a.flap, -1);
+  run(f, w, 0.5, { steer: 0, brake: 1, push: 0 });
+  for (const b of [a, f]) run(b, w, 5, { steer: 0, brake: 1, push: 0 });
+  assert.ok(za - a.pos.z < zf - f.pos.z - 0.5);
+  assert.ok(Math.abs(a.flap) < 1e-6, 'closed at rest');
+  for (const b of [a, f]) { b.place(0, 0, 0, w); b.v = 22; run(b, w, 1, { steer: 1, brake: 0, push: 1 }); }
+  assert.ok(Math.abs(a.flap) < 1e-6 && Math.abs(a.yaw) > Math.abs(f.yaw) * 1.05, `turned ${a.yaw.toFixed(2)} and ${f.yaw.toFixed(2)}`);
+  assert.equal(a.tipped, 0);
+  assert.ok(BUGGY_SPECS.every((s) => !s.aero));
 });

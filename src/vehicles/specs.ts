@@ -62,6 +62,8 @@ export interface BuggySpec extends VariantDef {
   live?: boolean;
   /** rides up kerbs and low edges (a buggy stops at them) */
   climbsKerbs?: boolean;
+  /** wing flaps that move (physics.ts trim): drag area open, and as an air brake (cdA is closed); downforce area closed and open (m²) */
+  aero?: { open: number; brake: number; grip: number; low: number };
   /** the chase camera, back and up (absent: the buggies') */
   chase?: { back: number; up: number };
   /** shell section at length fraction s (0 nose .. 1 tail), in metres above the road */
@@ -174,6 +176,7 @@ export const RACECAR: BuggySpec = {
   eye: { up: 0.775, fwd: -0.47, down: 0.13 },
   live: true,
   climbsKerbs: true,
+  aero: { open: 0.95, brake: 2.3, grip: 3, low: 1.1 },
   chase: { back: 4.9, up: 1.55 },
   section: racecarSection,
 };

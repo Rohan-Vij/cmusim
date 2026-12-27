@@ -5,7 +5,7 @@
  * a visual shows a procedural stand-in lofted from the same section function, so spawning never waits.
  *
  * glb nodes (see build_buggies.py): BODY, WINDSHIELD, DRIVER (helmet, shown while someone drives) and
- * WHEEL_* with the origin on the axle: rotation.x spins, rotation.y steers.
+ * FLAP_* (the race car's moving wing elements) and WHEEL_* with the origin on the axle: rotation.x spins, rotation.y steers.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -80,12 +80,15 @@ function prepareTemplate(root: THREE.Object3D) {
     if (!mesh.isMesh) return;
     const name = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material)?.name ?? '';
     mesh.material = /glass/i.test(name) ? m.glass : /rubber/i.test(name) ? m.rubber : m.paint;
-    const body = /^BODY/.test(mesh.name) || /^BODY/.test(mesh.parent?.name ?? '');
+    const body = /^(BODY|FLAP_R)/.test(mesh.name) || /^BODY/.test(mesh.parent?.name ?? '');
     mesh.castShadow = body;                       // C2: wheels, helmet and screen are tiny
     mesh.receiveShadow = true;
     mesh.userData.collider = false;
   });
 }
+
+/** the race car's wing flaps (glb nodes, hinged at the leading edge): turned back this far when open, and forward as an air brake (rad) */
+const FLAPS: Record<string, [open: number, brake: number]> = { FLAP_R1: [0.72, -0.3], FLAP_R2: [0.95, -0.35], FLAP_F1: [0.5, -0.3], FLAP_F2: [0.28, -0.2] };
 
 export class BuggyVisual {
   readonly root = new THREE.Group();
@@ -95,6 +98,7 @@ export class BuggyVisual {
   readonly live: RaceCarLive | null;
   private wheels: { node: THREE.Object3D; index: number; steer: boolean }[] = [];
   private driver: THREE.Object3D | null = null;
+  private flaps: { node: THREE.Object3D; open: number; brake: number }[] = [];
   private occupied = false;
   private model: THREE.Object3D | null = null;
 
@@ -113,11 +117,14 @@ export class BuggyVisual {
     this.root.add(model);
     this.wheels = [];
     this.driver = null;
+    this.flaps = [];
     model.traverse((o) => {
       const base = o.name.replace(/[._]\d+$/, '');
       const i = this.spec.wheels.findIndex((w) => w.name === base);
       if (i >= 0 && !this.wheels.some((w) => w.index === i)) this.wheels.push({ node: o, index: i, steer: this.spec.wheels[i].steer });
       if (base === 'DRIVER') this.driver = o;
+      const f = FLAPS[base];
+      if (f) this.flaps.push({ node: o, open: f[0], brake: f[1] });
       o.userData.dynamic = true;
     });
     for (const w of this.wheels) w.node.rotation.order = 'YXZ';
@@ -137,6 +144,7 @@ export class BuggyVisual {
       w.node.rotation.x = -body.spin[w.index];
       w.node.rotation.y = w.steer ? -body.steer : 0;
     }
+    for (const f of this.flaps) f.node.rotation.x = body.flap > 0 ? body.flap * f.open : -body.flap * f.brake;
     this.live?.update(body);
   }
 
