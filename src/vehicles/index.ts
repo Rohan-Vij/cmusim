@@ -490,7 +490,7 @@ export class BuggySystem {
       // keys live in the bottom controls strip; in a race the race HUD shows the speed, so only a state is worth a panel
       const text = `${b.spec.name}  ${kmh.toFixed(0).padStart(3)} km/h ${(kmh / 1.609).toFixed(0).padStart(3)} mph` +
         `${state ? `  [${state}]` : ''}`;
-      this.hud.hidden = Boolean(this.exitLock) && !state;
+      this.hud.hidden = Boolean(this.exitLock) && !(this.exitLock!.car ? b.tipped : state); // (the race car's dash has the rest, and it leaves the ground often)
       if (this.hud.textContent !== text) this.hud.textContent = text;
     } else if (!this.driving && this.buggies.length && this.nearest()) {
       if (this.toastEl && (this.toastEl.hidden || now > this.toastUntil - 2000)) this.toast(this.nearest()!.body.tipped ? 'E to stand it up' : 'E to get in', 400);
