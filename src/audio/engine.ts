@@ -33,6 +33,8 @@ export class Engine {
   readonly ear = { x: 0, y: 0, z: 0, rx: 1, rz: 0, vx: 0, vy: 0, vz: 0 };
   // what place() worked out
   gain = 1; pan = 0; cutoff = 18000; pitch = 1; dist = 0;
+  /** m/s, + = coming nearer */
+  closing = 0;
 
   constructor(readonly ctx: BaseAudioContext) {
     this.bank = new Bank(ctx);
@@ -66,7 +68,8 @@ export class Engine {
     const k = 1 / Math.max(0.01, d), side = (dx * e.rx + dz * e.rz) * k, ahead = (dx * e.rz - dz * e.rx) * k;
     this.pan = side * 0.85 * (d / (d + 1.5));
     this.cutoff = airCutoff(d) * (ahead < 0 ? 1 + 0.35 * ahead : 1); // a little duller from behind
-    this.pitch = doppler(((e.vx - vx) * dx + (e.vy - vy) * dy + (e.vz - vz) * dz) * k);
+    this.closing = ((e.vx - vx) * dx + (e.vy - vy) * dy + (e.vz - vz) * dz) * k;
+    this.pitch = doppler(this.closing);
     return true;
   }
 

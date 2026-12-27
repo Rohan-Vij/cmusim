@@ -28,7 +28,7 @@ function spectrum(x, sr) {
 const made = {}, ms = {};
 for (const [name, d] of Object.entries(SOUNDS)) {
   const t = performance.now(), raw = synth(name, 0);
-  if (raw) made[name] = finish(raw, d.rate, !!d.loop);
+  if (raw) made[name] = finish(raw, d.rate, !!d.loop, d.exact);
   ms[name] = performance.now() - t;
 }
 const spec = Object.fromEntries(Object.entries(made).map(([n, x]) => [n, spectrum(x, SOUNDS[n].rate)]));

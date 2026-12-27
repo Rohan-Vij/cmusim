@@ -8,6 +8,6 @@ export interface SoundJob { name: SoundName; variant: number; /** a decoded reco
 addEventListener('message', (e: MessageEvent<SoundJob>) => {
   const { name, variant, x: given, rate } = e.data, d = defOf(name);
   let x: Float32Array<ArrayBuffer> | null = null;
-  try { const raw = given ?? synth(name, variant); x = raw && finish(raw, rate ?? d.rate, !!d.loop); } catch { /* stays silent */ }
+  try { const raw = given ?? synth(name, variant); x = raw && finish(raw, rate ?? d.rate, !!d.loop, !given && d.exact); } catch { /* stays silent */ }
   (postMessage as (m: unknown, t: Transferable[]) => void)(x, x ? [x.buffer] : []);
 });

@@ -4,7 +4,7 @@
  * plays another name's at a rate and brightness, else src/audio/synth.ts makes it if it can, else it stays silent.
  * No imports: the pack script, the worker and the Node tests read it too.
  */
-export interface SoundDef { n: number; loop?: boolean; rate: number; from?: [name: string, rate: number]; /** no synthesis worth hearing: silent without a recording */ real?: boolean }
+export interface SoundDef { n: number; loop?: boolean; rate: number; from?: [name: string, rate: number]; /** no synthesis worth hearing: silent without a recording */ real?: boolean; /** made as exactly one round: its end already meets its start */ exact?: boolean }
 
 export const SOUNDS = {
   step_concrete: { n: 6, rate: 32000 },
@@ -48,8 +48,21 @@ export const SOUNDS = {
   fountain: { n: 1, loop: true, rate: 32000 },
   shake: { n: 1, rate: 32000 },
   // synthesis suits these best
-  motor: { n: 1, loop: true, rate: 24000 },
+  // (the race car: src/audio/raceCar.ts)
+  ev_drive: { n: 1, loop: true, exact: true, rate: 32000 },
+  ev_regen: { n: 1, loop: true, exact: true, rate: 32000 },
+  ev_whistle: { n: 1, loop: true, exact: true, rate: 24000 },
+  car_road: { n: 1, loop: true, rate: 24000 },
+  car_rough: { n: 1, loop: true, rate: 24000 },
+  car_brake: { n: 1, loop: true, rate: 24000 },
   squeal: { n: 1, loop: true, rate: 24000 },
+  scrub: { n: 1, loop: true, rate: 24000 },
+  skid_wet: { n: 1, loop: true, rate: 24000 },
+  car_on: { n: 1, rate: 32000 },
+  car_off: { n: 1, rate: 24000 },
+  aero: { n: 2, rate: 24000 },
+  car_thump: { n: 3, rate: 24000 },
+  car_crash: { n: 3, rate: 32000 },
   air: { n: 1, loop: true, rate: 24000 },
   spray: { n: 1, loop: true, rate: 32000 },
   plume: { n: 1, loop: true, rate: 16000 },

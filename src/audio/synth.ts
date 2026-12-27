@@ -35,6 +35,23 @@ function drift(r: () => number, sr: number, hz: number, depth: number) {
   return () => { if ((t += d) >= 1) { t -= 1; a = b; b = r(); } const k = t * t * (3 - 2 * t); return 1 + depth * (2 * (a + (b - a) * k) - 1); };
 }
 
+const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+/** random movement (around 0, `depth` 1; around 1 otherwise) that comes round after n samples, up to `top` cycles a round */
+function waver(r: () => number, n: number, top: number, depth: number) {
+  const at = depth === 1 ? 0 : 1, l = Array.from({ length: 5 }, () => ({ k: (TAU * (1 + Math.floor(top * r()))) / n, p: TAU * r(), g: (0.5 + r()) / 5 }));
+  return (i: number) => { let s = 0; for (const c of l) s += c.g * Math.sin(c.k * i + c.p); return at + depth * s; };
+}
+/** band noise, sample by sample */
+function noiseBand(w: () => number, sr: number, f: number, q: number) { const b = filter('bp', sr, f, q); return () => b(w()); }
+/** n samples of a noise that meet end to start (equal power over a quarter) */
+function ring(n: number, f: () => number): Buf {
+  const o = new Float32Array(n), m = n >> 2;
+  for (let i = 0; i < 2000; i++) f(); // (the filter settles)
+  for (let i = 0; i < n; i++) o[i] = f();
+  for (let i = 0; i < m; i++) { const t = (i / m) * (Math.PI / 2); o[i] = o[i] * Math.sin(t) + f() * Math.cos(t); }
+  return o;
+}
+
 export function synth(name: SoundName, variant: number, sr = SOUNDS[name].rate): Buf | null {
   const r = dice(variant * 131 + name.length * 17 + name.charCodeAt(0) * 7 + name.charCodeAt(name.length - 1));
   const w = () => 2 * r() - 1;
@@ -136,17 +153,100 @@ export function synth(name: SoundName, variant: number, sr = SOUNDS[name].rate):
       const e = make(8); engine(e, 58, 420, 0.12, 1);
       return each(o, (_, i) => e[i] * 0.35);
     }
-    case 'motor': {
-      // an electric racer: the motor's whine with its gear mesh over it, a little rough; pitched with the speed
-      const o = make(5), n1 = filter('bp', sr, 1300, 1.6), m = drift(r, sr, 6, 0.1), wob = drift(r, sr, 2, 0.004);
-      let p = 0;
-      return each(o, () => { p += (TAU * 310 * wob()) / sr; return (Math.sin(p) + 0.5 * Math.sin(2 * p) + 0.34 * Math.sin(5 * p + 0.4) + 0.2 * Math.sin(7.02 * p) + 0.5 * n1(w())) * m(); });
+    // ---------------------------------------------------------------- the electric race car: motor loops at 20 m/s, 55 turns a second
+    case 'ev_drive': {
+      // pulling: the pole passing (8 a turn) with its gear mesh, uneven once a turn, driven into a growl
+      const o = make(4), sway = waver(r, o.length, 9, 1), am = waver(r, o.length, 23, 0.1), grit = ring(o.length, noiseBand(w, sr, 1500, 0.9));
+      return each(o, (t, i) => {
+        const p = TAU * 55 * t + 0.12 * sway(i), turn = 1 + 0.26 * Math.sin(p) + 0.16 * Math.sin(2 * p + 1);
+        const x = 0.4 * Math.sin(2 * p) + 0.62 * Math.sin(4 * p + 0.5) + turn * (Math.sin(8 * p) + 0.42 * Math.sin(16 * p + 0.8) + 0.22 * Math.sin(24 * p) + 0.09 * Math.sin(38 * p + 2));
+        return (Math.tanh(1.35 * x) + 0.22 * grit[i] * turn) * am(i);
+      });
+    }
+    case 'ev_regen': {
+      // power off: hollow, no growl, two close orders beating as they fall
+      const o = make(4), sway = waver(r, o.length, 13, 1), am = waver(r, o.length, 17, 0.16), hiss = ring(o.length, noiseBand(w, sr, 2100, 1.4));
+      return each(o, (t, i) => {
+        const p = TAU * 55 * t + 0.1 * sway(i);
+        return (0.55 * Math.sin(4 * p) + Math.sin(12 * p) + 0.5 * Math.sin(12.1 * p + 1) + 0.24 * Math.sin(18 * p) + 0.13 * Math.sin(24 * p + 0.6) + 0.14 * hiss[i]) * am(i) * (1 + 0.12 * Math.sin(p));
+      });
+    }
+    case 'ev_whistle': {
+      // the inverter's switching, spread to either side
+      const o = make(3), sway = waver(r, o.length, 21, 1), am = waver(r, o.length, 31, 0.2);
+      return each(o, (t, i) => { const p = TAU * t, s = 0.5 * sway(i); return (Math.sin(1180 * p + s) + 0.5 * Math.sin(1070 * p + s + 1) + 0.5 * Math.sin(1290 * p + s + 2) + 0.22 * Math.sin(960 * p + 3) + 0.16 * Math.sin(2360 * p + 2 * s)) * am(i); });
+    }
+    case 'car_road': {
+      const o = make(7), a = filter('lp', sr, 150), b = filter('bp', sr, 430, 0.7), c = filter('bp', sr, 1250, 0.7), m = drift(r, sr, 4, 0.14), g = drift(r, sr, 38, 0.3);
+      return each(o, () => { const n = w(); return (a(n) * 1.5 + b(n) * 0.75 * g() + c(n) * 0.16) * m(); });
+    }
+    case 'car_rough': {
+      // the floor drumming, stones under it, and everything bolted on
+      const o = make(7), a = filter('lp', sr, 130), b = filter('bp', sr, 520, 0.7), m = drift(r, sr, 17, 0.6), g = drift(r, sr, 60, 0.5);
+      each(o, () => { const n = w(); return a(n) * 1.6 * m() + b(n) * 0.6 * g(); });
+      for (let k = 0; k < 240; k++) burst(o, 6.9 * r(), 0.0006, 0.002 + 0.004 * r(), 900 + 2300 * r(), 2.2, 0.9 * r() ** 2);
+      for (let k = 0; k < 70; k++) { const at = 6.9 * r(), g2 = 0.16 * r(); tone(o, at, 0.012, 410 + 60 * r(), 400, g2); tone(o, at, 0.006, 1330, 1300, g2 * 0.6); }
+      return o;
+    }
+    case 'car_brake': {
+      // pads on steel, round once a turn of the wheel
+      const o = make(4), a = filter('bp', sr, 1900, 1.1), b = filter('bp', sr, 760, 1.2), m = drift(r, sr, 11, 0.25);
+      return each(o, (t) => { const n = w(), turn = 1 + 0.32 * Math.sin(TAU * 15.7 * t) + 0.12 * Math.sin(TAU * 47.1 * t); return (a(n) + 0.7 * b(n)) * m() * turn; });
     }
     case 'squeal': {
-      // rubber sliding on asphalt: a wavering, slightly split howl in a bed of hiss
-      const o = make(4), hiss = filter('bp', sr, 1500, 0.8), rub = filter('bp', sr, 820, 5), wob = drift(r, sr, 9, 0.035), m = drift(r, sr, 14, 0.3);
+      // rubber letting go and catching again: a howl that never holds its note, split in two, over the rub
+      const o = make(5), slip = filter('lp', sr, 55), hiss = filter('bp', sr, 1700, 0.7), rub = filter('bp', sr, 760, 3), wob = drift(r, sr, 5, 0.06), m = drift(r, sr, 11, 0.35), two = drift(r, sr, 2.5, 0.9);
       let p = 0, q = 0;
-      return each(o, () => { const k = wob(), n = w(); p += (TAU * 830 * k) / sr; q += (TAU * 1010 * k) / sr; return (Math.sin(p + 0.7 * Math.sin(2 * p)) + 0.55 * Math.sin(q) + 0.3 * Math.sin(2 * p) + 0.5 * hiss(n) + 1.6 * rub(n)) * m(); });
+      return each(o, () => {
+        const n = w(), k = wob() * (1 + 0.5 * slip(w())); p += (TAU * 720 * k) / sr; q += (TAU * 905 * k) / sr;
+        return (Math.tanh(1.5 * (Math.sin(p + 0.5 * Math.sin(2 * p)) + 0.5 * two() * Math.sin(q))) * 0.8 + 0.5 * hiss(n) + 1.3 * rub(n)) * m();
+      });
+    }
+    case 'scrub': {
+      // the front tyres pushed sideways: lower, dull, juddering
+      const o = make(5), a = filter('bp', sr, 470, 3.5), b = filter('bp', sr, 1050, 1), slip = filter('lp', sr, 90), wob = drift(r, sr, 6, 0.08), m = drift(r, sr, 9, 0.3);
+      let p = 0, q = 0;
+      return each(o, () => { const n = w(), k = wob(); p += (TAU * 440 * k * (1 + 0.9 * slip(w()))) / sr; q += (TAU * 27 * k) / sr; const j = 0.62 + 0.38 * Math.sin(q); return ((Math.sin(p) + 0.3 * Math.sin(2 * p)) * 0.4 + 2 * a(n) + 0.5 * b(n)) * j * m(); });
+    }
+    case 'skid_wet': { const o = make(6), a = filter('bp', sr, 1700, 0.5), b = filter('hp', sr, 4200), c = filter('lp', sr, 320), m = drift(r, sr, 8, 0.25), g = drift(r, sr, 45, 0.3); return each(o, () => { const n = w(); return (a(n) + 0.12 * b(n) + 0.8 * c(n)) * m() * g(); }); }
+    case 'car_on': {
+      // the contactors, the capacitors charging, then "ready to drive"
+      const o = make(2.7);
+      for (const [at, g] of [[0, 1], [0.34, 0.75]]) { tone(o, at, 0.022, 160, 105, 0.7 * g); burst(o, at, 0.0008, 0.007, 1500, 1.1, 0.9 * g); burst(o, at + 0.018, 0.0008, 0.005, 2400, 1.4, 0.35 * g); }
+      let p = 0;
+      each(o, (t) => { const u = clamp01((t - 0.38) / 0.85); p += (TAU * (130 + 520 * u * u)) / sr; const g = Math.min(1, u * 5) * clamp01((1.36 - t) / 0.16); return g > 0 && u > 0 ? 0.13 * g * (Math.sin(p) + 0.4 * Math.sin(2 * p) + 0.25 * Math.sin(3.01 * p)) : 0; });
+      [[1.3, 587.3], [1.46, 880], [1.62, 1174.7]].forEach(([at, f], k) => { tone(o, at, k === 2 ? 0.19 : 0.13, f, f, 0.34, 0.006); tone(o, at, 0.07, f * 2, f * 2, 0.1, 0.004); tone(o, at, 0.16, f / 2, f / 2, 0.12, 0.008); });
+      return o;
+    }
+    case 'car_off': {
+      const o = make(0.9); tone(o, 0, 0.024, 150, 95, 0.8); burst(o, 0, 0.0008, 0.008, 1300, 1.1, 0.9);
+      let p = 0;
+      return each(o, (t) => { p += (TAU * (90 + 430 * Math.exp(-t / 0.25))) / sr; return 0.16 * Math.min(1, t / 0.03) * Math.exp(-t / 0.2) * (Math.sin(p) + 0.4 * Math.sin(2 * p)); });
+    }
+    case 'aero': {
+      // a servo's run, and the flap against its stop
+      const o = make(0.4), f = 470 + 40 * variant, end = 0.17;
+      let p = 0;
+      each(o, (t) => { if (t > end) return 0; const u = t / end; p += (TAU * f * (0.75 + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.2)))) / sr; return 0.3 * Math.sin(Math.PI * u) ** 0.5 * Math.tanh(2 * Math.sin(p) + 0.7 * Math.sin(3 * p + 0.4)) * (0.8 + 0.2 * w()); });
+      tone(o, end, 0.018, 250, 190, 0.55); burst(o, end, 0.0008, 0.007, 1150, 1.2, 0.8); burst(o, end + 0.03, 0.0008, 0.005, 1700, 1.2, 0.25);
+      return o;
+    }
+    case 'car_thump': {
+      // a wheel over a kerb: the tub booms, the bodywork slaps, something rattles after
+      const o = make(0.55), j = 0.9 + 0.2 * r();
+      tone(o, 0, 0.05, 105 * j, 58, 1, 0.003); tone(o, 0.002, 0.03, 215 * j, 170, 0.35); burst(o, 0, 0.002, 0.022, 480 * j, 0.9, 4); burst(o, 0.004, 0.001, 0.01, 1300 * j, 1, 2.6);
+      grains(o, 0.05, 0.28, 14, 700, 2300, 0.004, 1.3);
+      return o;
+    }
+    case 'car_crash': {
+      // the blow, carbon cracking, the tubes ringing, bits coming down
+      const o = make(1.7), j = 0.9 + 0.2 * r();
+      tone(o, 0, 0.09, 120 * j, 42, 1.2, 0.002); burst(o, 0, 0.001, 0.055, 330 * j, 0.7, 2.2, 'lp'); burst(o, 0, 0.0006, 0.04, 1500 * j, 0.6, 3.2);
+      for (let k = 0; k < 9; k++) burst(o, 0.13 * r() ** 1.5, 0.0004, 0.004 + 0.007 * r(), 900 + 2600 * r(), 1.6, 3 * (0.4 + 0.6 * r()));
+      for (const [f, d, g] of [[287, 0.13, 0.22], [463, 0.1, 0.18], [811, 0.075, 0.13], [1270, 0.05, 0.08]]) tone(o, 0.004, d, f * j, f * j * 0.99, g);
+      grains(o, 0.08, 1.1, 60, 600, 3600, 0.006, 1.6);
+      for (let k = 0; k < 7; k++) { const at = 0.2 + 1.1 * r(), f = 500 + 1300 * r(); tone(o, at, 0.02, f, f * 0.98, 0.12 * (1.4 - at)); }
+      return o;
     }
     case 'car_idle': { const o = make(5); engine(o, 27, 260, 0.2, 1); const h = filter('bp', sr, 900, 0.6); return each(o, () => h(w()) * 0.05); }
     case 'bus_drive': {
