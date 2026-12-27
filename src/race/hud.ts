@@ -133,6 +133,9 @@ export interface LobbyView {
   current: Race | null;
   leaderboard: LeaderEntry[];
   driveKeys: string;
+  title?: string;
+  /** the races to choose from (none while you are in one) */
+  tabs?: { id: string; label: string; on: boolean }[];
 }
 export interface LobbyActions {
   solo(): void;
@@ -141,6 +144,7 @@ export interface LobbyActions {
   start(): void;
   leave(): void;
   close(): void;
+  tab(id: string): void;
 }
 
 export class RaceHud {
@@ -222,6 +226,7 @@ export class RaceHud {
       else if (a === 'start') actions.start();
       else if (a === 'leave') actions.leave();
       else if (a === 'close') actions.close();
+      else if (a === 'tab') actions.tab(b.dataset.id!);
     });
     this.push = new PushHud();
   }
@@ -361,8 +366,9 @@ export class RaceHud {
     const open = v.races.filter((r) => r.status === 'lobby' && !r.solo && r !== cur);
     const live = v.races.filter((r) => r.status === 'countdown' || r.status === 'running');
     this.lobby.innerHTML = `
-      <header><div><h2 class="ui-title">SWEEPSTAKES</h2><div class="sub">${esc(v.courseLine)}</div></div>
+      <header><div><h2 class="ui-title">${esc(v.title ?? 'SWEEPSTAKES')}</h2><div class="sub">${esc(v.courseLine)}</div></div>
         <span class="ui-chip net${v.online ? ' on' : ''}">${v.online ? 'online' : 'offline'}</span></header>
+      ${v.tabs?.length ? `<section><div class="actions">${v.tabs.map((t) => `<button class="ui-btn${t.on ? ' primary' : ''}" data-act="tab" data-id="${t.id}" aria-pressed="${t.on}">${esc(t.label)}</button>`).join('')}</div></section>` : ''}
       ${cur ? `<section><h3 class="ui-label">${cur.solo ? 'Time trial' : `Race ${esc(cur.id)}`} | ${cur.status}</h3><div class="list">${cur.racers.map(racerRow).join('')}</div>
         <div class="actions" style="margin-top:8px">
           ${cur.status === 'lobby' ? `<button class="ui-btn primary" data-act="start" ${amHost ? '' : 'disabled'}>${amHost ? 'Start countdown' : 'Waiting for host'}</button>` : ''}
@@ -377,7 +383,7 @@ export class RaceHud {
         ${live.length ? `<div class="muted" style="margin-top:6px">${live.length} race${live.length === 1 ? '' : 's'} on the course now</div>` : ''}</section>` : ''}
       <section><h3 class="ui-label">Leaderboard${v.online ? '' : ' (this browser)'}</h3>${v.leaderboard.length ? `<table>${v.leaderboard.slice(0, 10).map((e, i) =>
         `<tr><td>${i + 1}</td><td>${esc(e.name)}</td><td class="muted">${e.solo ? 'TT' : 'race'}</td><td>${fmtTime(e.ms)}</td></tr>`).join('')}</table>` : '<span class="muted">no times yet</span>'}</section>
-      <div class="keys">${esc(v.driveKeys)}</div>
+      <div class="keys${v.title ? ' street' : ''}">${esc(v.driveKeys)}</div>
       <div class="actions" style="margin-top:10px;justify-content:flex-end"><button class="ui-btn" data-act="close">Close (Esc)</button></div>`;
   }
 

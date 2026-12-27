@@ -25,8 +25,8 @@ export class Pack {
   }
 }
 
-export function dashBars(body: Pick<BuggyBody, 'v' | 'spec'>, pack: Pack) {
-  const v = Math.abs(body.v);
+export function dashBars(body: Pick<BuggyBody, 'v' | 'spec'> & { speed?: number }, pack: Pack) {
+  const v = body.speed ?? Math.abs(body.v);
   return {
     mph: Math.round(v * 2.23694),
     leds: Math.min(LEDS, Math.round((v / ((body.spec.motor?.max ?? 31) * 0.78)) * LEDS)),

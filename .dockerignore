@@ -6,6 +6,7 @@
 !src/race/core.ts
 !src/fence/core.ts
 !data/race/course.json
+!data/race/street_course.json
 !data/fence/placement.json
 !data/name_filter.json
 

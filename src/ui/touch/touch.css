@@ -94,10 +94,12 @@ html.touch #race-lobby .item { min-height: 48px; }
 html.touch #race-lobby .keys { font-size: 0; }
 html.touch #race-lobby .keys::after { font-size: var(--ui-fs-sm);
   content: "Left stick: steer | STRIDE: tap on each beat of your pusher | HAND-OFF: when the marker is in the green | BRAKE | menu > LOBBY to leave"; }
+html.touch #race-lobby .keys.street::after { content: "Left stick: steer | DRIVE | BRAKE, then back up | DRIFT: handbrake | RESET: back on the road | menu > RACE to leave. The traffic is real and does not know about the race."; }
 html.touch #race-hud { top: var(--t-st); }
 @media (max-width: 640px) {
   html.touch #race-hud { top: calc(var(--t-st) + 56px); }
   html.touch #race-splits, html.touch #race-warn, html.touch #race-toast { top: calc(var(--t-st) + 56px + 2 * 46px + 14px); }
+  html.touch[data-street] #minimap { top: calc(var(--t-st) + 56px + 2 * 46px + 14px); }
 }
 html.touch #race-beat { bottom: calc(48px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }
 html.touch #race-ho { bottom: calc(48px + 66px + 8px + var(--t-clear) + env(safe-area-inset-bottom, 0px)); }

@@ -6,8 +6,9 @@
 // 3. two clients racing through an in-memory server (JSON over a simulated network with latency): both end
 //    with the same results; the persisted state reloads with its leaderboard
 import assert from 'node:assert/strict';
-import { register, loadCourse } from './race.mjs';
-import { applyRaceOp, initialRaceState, standings, validateRaceOp, RACE, fmtTime } from '../../src/race/core.ts';
+import fs from 'node:fs';
+import { register, registerStreet, loadCourse } from './race.mjs';
+import { Course, applyRaceOp, initialRaceState, standings, validateRaceOp, RACE, fmtTime } from '../../src/race/core.ts';
 import { BuggySim, BotDriver, runBot, PUSHER } from '../../src/race/physics.ts';
 
 const course = loadCourse();
@@ -197,6 +198,30 @@ test('leaving: lobby hands the host on; leaving a running race is a DNF', () => 
   T += 6000;
   st = apply(st, { t: 'leave', race: id }, 'j');
   assert.equal(st.races[0].racers.find((r) => r.id === 'j').status, 'dnf');
+});
+
+test('street race: its own key, limits and leaderboard, beside the buggy race', () => {
+  const street = new Course(JSON.parse(fs.readFileSync(new URL('../../data/race/street_course.json', import.meta.url), 'utf8'))), g = street.gates;
+  assert.ok(street.length > 3500 && street.length < 4500, `length ${street.length}`);
+  for (let i = 1; i < g.length; i++) assert.ok(g[i].s > g[i - 1].s);
+  const srv = memoryServer(clock);
+  register(srv.registry, { clock }); registerStreet(srv.registry, { clock });
+  const c = srv.connect('driver'), tick = () => { for (let i = 0; i < 4; i++) c.pump(); }, send = (op) => { c.send('street-race', op); tick(); };
+  const race = () => srv.states.get('street-race').races.at(-1);
+  const lap = (v) => {
+    send({ t: 'create', name: 'Driver', solo: true }); send({ t: 'start', race: race().id });
+    const go = race().goAt, id = race().id;
+    for (const q of g) { T = go + 100 + ((q.s - g[0].s) / v) * 1000; send({ t: 'cp', race: id, i: q.i, x: q.x, y: q.y }); }
+    return srv.states.get('street-race').races.find((r) => r.id === id).racers[0];
+  };
+  // faster than a buggy may go, as the car is
+  const ok = lap(31);
+  assert.equal(ok.status, 'finished', ok.reason);
+  assert.ok(Math.abs(ok.finishMs - (street.length / 31) * 1000) < 300);
+  assert.equal(srv.states.get('street-race').leaderboard.length, 1);
+  assert.equal(srv.states.get('race').leaderboard.length, 0);
+  T += 60000;
+  assert.notEqual(lap(60).status, 'finished');
 });
 
 // ---------------------------------------------------------------------------------------------- 2. bot

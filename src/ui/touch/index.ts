@@ -57,7 +57,7 @@ export interface TouchDeps {
   };
   /** the third-person camera rig (pinch zoom) */
   rig?: { mode: string; zoom(f: number): void } | null;
-  buggies: { driving: unknown; exitLock: unknown; buggies: readonly unknown[]; nearest(): unknown };
+  buggies: { driving: { variant: string } | null; buggyRace: boolean; exitLock: { car?: unknown } | null; buggies: readonly unknown[]; nearest(): unknown };
   race: { controller: { phase: string; manualPush: boolean; shoveOn: boolean; beatOn: boolean } };
   fence: {
     tool: {
@@ -465,7 +465,7 @@ export function installTouch(d: TouchDeps): TouchControls {
   let ctxAt = 0;
   function currentMode(): Mode {
     if (d.fence.tool.equipped) return 'spray';
-    if (player.modeId === 'drive') return d.buggies.exitLock ? 'race' : 'drive';
+    if (player.modeId === 'drive') return d.buggies.buggyRace ? 'race' : 'drive';
     if (player.modeId === 'swing') return 'swing';
     return player.fly ? 'fly' : 'walk';
   }
@@ -519,6 +519,13 @@ export function installTouch(d: TouchDeps): TouchControls {
       const use = els.get('use')!;
       if (!held.has('use')) use.hidden = !near;
       if (!held.has('can')) els.get('can')!.hidden = !d.fence.near();
+    } else if (mode === 'drive') {
+      // the race car: Space is its handbrake and S its brake, which gets the bigger button; in its race E puts it back on the road
+      const car = d.buggies.driving?.variant === 'racecar', label = (id: string, t: string) => { const l = els.get(id)!.querySelector('.t-l')!; if (l.textContent !== t) l.textContent = t; };
+      label('brake', car ? 'DRIFT' : 'BRAKE'); label('rev', car ? 'BRAKE' : 'REVERSE');
+      const at = (id: string, p: [number, number, number, string?]) => ['--x', '--y', '--s'].forEach((k, i) => els.get(id)!.style.setProperty(k, String(p[i])));
+      at('brake', car ? LAYOUT.drive.rev : LAYOUT.drive.brake); at('rev', car ? LAYOUT.drive.brake : LAYOUT.drive.rev);
+      label('use', d.buggies.exitLock?.car ? 'RESET' : 'GET OUT');
     } else if (mode === 'race') {
       const rc = d.race.controller, manual = rc.manualPush;
       // PUSH counts under 15 mph (the racer's own shove) or while a pusher's beat is on

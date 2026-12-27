@@ -36,7 +36,7 @@ const walk = (w, dt, gait, v) => { w.gait = gait; w.phase = (w.phase + (dt * (v 
 const traffic = (w) => { [[-60, -7, 1, 12], [-95, -7, 1, 13], [80, -10.5, -1, 11], [120, -10.5, -1, 13], [-140, -7, 1, 10], [30, -7, 1, 0], [38, -7, 1, 0]].forEach(([x, y, h, v], k) => w.car(k, CARS[k === 4 ? 2 : k % 2], x, y, h, 0, v)); };
 const drive = (w, dt) => { for (const c of w.npc.parts.cars.sim.cars) w.places.x[c.slot] += w.places.hx[c.slot] * c.v * dt; };
 const crowd = (w, n, r) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = 3 + (r - 3) * Math.sqrt((i + 0.5) / n); w.people.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, z: 0, vx: 0, vy: 0, radius: 0.3 }); } };
-const buggy = (w, v) => { const b = { id: 1, body: { pos: { x: 0, y: 0, z: 0 }, v, vLat: 0, grounded: true, tipped: 0, yaw: 0, events: { impact: 0, skid: 0 } } }; w.buggies.buggies.push(b); w.buggies.driving = b; w.player.state.mode = 'drive'; };
+const buggy = (w, v, more = {}) => { const b = { id: 1, variant: more.variant, body: { tyres: more.tyres, speed: v, velocity: (o) => o.set(0, 0, -v), pos: { x: 0, y: 0, z: 0 }, v, vLat: 0, grounded: true, tipped: 0, yaw: 0, events: { impact: 0, skid: 0 } } }; w.buggies.buggies.push(b); w.buggies.driving = b; w.player.state.mode = 'drive'; };
 
 const surfaces = { concrete: 'sidewalk', asphalt: 'road', brick: 'brick_pavers', grass: 'lawn', gravel: 'gravel', wood: 'wood_deck' };
 export const SCENES = {
@@ -49,6 +49,7 @@ export const SCENES = {
   crowd: { s: 12, init: (w) => crowd(w, 30, 25), each: () => {} },
   flight: { s: 60, each: (w, t) => { w.player.fly = true; w.player.state.mode = 'fly'; w.ear(0, 60, -45 * t); } },
   buggy: { s: 10, init: (w) => { w.cls = 'road'; buggy(w, 14); }, each: () => {} },
+  race_car_slide: { s: 8, init: (w) => { w.cls = 'road'; buggy(w, 18, { variant: 'racecar', tyres: { front: 0.6, rear: 1 } }); }, each: () => {} },
   spray: { s: 5, each: (w, t) => { w.fence.tool.equipped = true; w.fence.tool.spraying = t % 2 > 0.6; } },
   rain: { s: 12, env: { precipitation: 'rain', precipIntensity: 0.6, wetness: 1, sunElevation: 20 }, each: () => {} },
   summer_night: { s: 12, doy: '07-30', env: { sunElevation: -25, temperatureC: 24 }, each: () => {} },

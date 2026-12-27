@@ -44,6 +44,8 @@ export interface CourseMarkers {
   group: THREE.Group;
   /** a draped translucent line along the course (overlay / debug), created on first call */
   showLine(on: boolean): void;
+  /** the barricades across the course's side streets */
+  showBarricades(on: boolean): void;
   dispose(): void;
 }
 
@@ -206,6 +208,11 @@ export function buildMarkers(course: Course, ground: Ground, zones: readonly Han
   let line: THREE.Mesh | null = null;
   return {
     group,
+    showBarricades(on: boolean) {
+      if (dressing.barricades.visible === on) return;
+      dressing.barricades.visible = on;
+      dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'race', id: 'barricades' } }));
+    },
     showLine(on: boolean) {
       if (on && !line) {
         const pos: number[] = [];

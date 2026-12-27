@@ -43,6 +43,8 @@ export interface PlayDeps {
     streets: Parameters<typeof import('../vehicles').createBuggySystem>[0]['streets'];
   };
   log: (tag: string, text: string) => void;
+  /** take the vehicles within r of local x, y off the road (a race's grid forms there) */
+  clearTraffic?: (x: number, y: number, r: number) => void;
 }
 
 export interface Play {
@@ -114,12 +116,13 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   const raceLock = {
     toast: 'In a race: press R and Leave to get out',
   };
-  const spawnBuggy = (at: THREE.Vector3, headingDeg: number): RaceBuggy => {
-    const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG)!;
+  const carLock = { toast: '', car: () => race.street?.reset() };
+  const ride = (lock: NonNullable<typeof buggies.exitLock>, variant?: string) => (at: THREE.Vector3, headingDeg: number): RaceBuggy => {
+    const h = buggies.spawnBuggy({ x: at.x, z: at.z }, -headingDeg * DEG, variant)!;
     const body = h.body;
     const state = { position: body.pos, velocity: new THREE.Vector3(), speed: 0 };
     const release = () => {
-      if (buggies.exitLock === raceLock && (!buggies.driving || buggies.driving === h)) buggies.exitLock = null;
+      if (buggies.exitLock === lock && (!buggies.driving || buggies.driving === h)) buggies.exitLock = null;
       if (!buggies.driving || buggies.driving === h) { buggies.mode.pushView = 0; buggies.mode.assist = 0; }
     };
     // the push bar's handle in the body frame (blender/vehicles/build_buggies.py build_pushbar: a post 0.24 m long
@@ -128,12 +131,12 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
     const bar = new THREE.Vector3(0, sec.zc + sec.up - 0.01 + 0.235 * Math.cos(lean), sp.length * 0.4 + 0.04 + 0.235 * Math.sin(lean));
     return {
       object: h.visual.root,
-      getState: () => { state.speed = Math.abs(body.v); body.velocity(state.velocity); return state; },
-      place: (p, hd) => { body.place(p.x, p.z, -hd * DEG, buggies.world); h.visual.sync(body); },
+      getState: () => { state.speed = body.speed; body.velocity(state.velocity); return state; },
+      place: (p, hd) => { body.place(p.x, p.z, -hd * DEG, buggies.world, p.y); h.visual.sync(body); },
       enter: () => {
         if (buggies.driving && buggies.driving !== h) { buggies.exitLock = null; buggies.exit(); }
         if (buggies.driving !== h) buggies.enter(h);
-        if (buggies.driving === h) buggies.exitLock = raceLock;
+        if (buggies.driving === h) buggies.exitLock = lock;
       },
       exit: () => { release(); if (buggies.driving === h) buggies.exit(); },
       hold: (on) => { body.held = on; if (!on) body.wake(); },
@@ -143,11 +146,21 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
       pushView: (k) => { if (buggies.driving === h) buggies.mode.pushView = k; },
       assist: (k) => { if (buggies.driving === h) buggies.mode.assist = k; },
       shove: (on) => { body.racePush = on && buggies.driving === h; },
+      release,
       dispose: () => { release(); h.remove(); },
     };
   };
+  const spawnBuggy = ride(raceLock);
   const race = raceMod.installRace({ scene, camera, terrain, player }, {
     shared: net?.shared ?? null, players: net?.players ?? null, spawnBuggy, name: () => social.name() || 'Racer',
+    street: {
+      spawnCar: ride(carLock, vehiclesMod.FREE_RIDE), clearTraffic: d.clearTraffic,
+      // (from a step below the deck's height so far: its own surface, not what crosses over it)
+      road: (x, y, near) => {
+        const g = terrain.heightAt(x, y), hit = buggies.world.raycast?.(new THREE.Vector3(x, Math.max(g, near) + 0.8, -y), new THREE.Vector3(0, -1, 0), 1.8);
+        return hit && hit.normal.y > 0.6 && hit.point.y > g ? hit.point.y : g;
+      },
+    },
   });
   // no kerb across the race line: the street data closes a corner island over the Chute apex
   buggies.openCurbs(race.course.corridor(raceMod.COURSE_KERB_FREE));

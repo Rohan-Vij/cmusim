@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import plumes from '../../data/plumes.json';
 import { env } from '../env';
 import { seasonDoy } from '../landscape/season';
@@ -20,8 +21,14 @@ import {
  */
 interface CarLike { id: number; slot: number; v: number; a: number; look: number; honk: number; doors: number; type: { kind: string; id: string } }
 interface CarsPart { sim?: { cars: readonly CarLike[] }; places?: { x: Float64Array; y: Float64Array; z: Float64Array; hx: Float64Array; hy: Float64Array; id: Int32Array } }
+/** how far a remote race car's tyres slide (0..1), from the way it moves against the way it points */
+const slideOf = (s: { heading: number; velocity: Vec }) => {
+  const sin = Math.sin(s.heading), cos = Math.cos(s.heading);
+  return smooth(0.06, 0.35, Math.atan2(Math.abs(s.velocity.x * cos - s.velocity.z * sin), Math.abs(s.velocity.x * sin + s.velocity.z * cos)));
+};
+
 interface Vec { x: number; y: number; z: number }
-interface BuggyLike { id: number; variant?: string; body: { pos: Vec; v: number; vLat: number; grounded: boolean; tipped: number; yaw: number; events: { impact: number; skid: number } } }
+interface BuggyLike { id: number; variant?: string; body: { pos: Vec; v: number; vLat: number; grounded: boolean; tipped: number; yaw: number; speed: number; velocity(out: Vec): Vec; tyres?: { front: number; rear: number } | null; events: { impact: number; skid: number } } }
 interface TrainLike { train: { length: number; poses: readonly { position: readonly number[]; heading: number }[] }; run: number; state(): { phase: string; head: number } }
 interface Remote { anim?: string; id: string; state: PlayerState }
 
@@ -298,19 +305,29 @@ export class World {
   private buggies() {
     const e = this.e, B = this.w.buggies;
     if (B) for (let i = 0; i < B.buggies.length && i < 6; i++) {
-      const b = B.buggies[i].body, mine = B.driving === B.buggies[i], v = Math.abs(b.v);
+      const b = B.buggies[i].body, mine = B.driving === B.buggies[i], v = b.speed, car = B.buggies[i].variant === 'racecar';
       if (mine && b.events.impact > 1) { e.flat(); if (this.t - this.bumpT > 0.4) { this.bumpT = this.t; e.play('step_wood', clamp(b.events.impact / 12, 0.1, 0.5), 0.7); } }
       if (v < 0.25 || !b.grounded || b.tipped) continue;
-      this.roll(i, b.pos.x, b.pos.y, b.pos.z, v, -Math.sin(b.yaw) * b.v, -Math.cos(b.yaw) * b.v, mine);
-      if (mine && B.buggies[i].variant === 'racecar') this.motor(32 + i, v, true);
+      b.velocity(this.vel);
+      this.roll(i, b.pos.x, b.pos.y, b.pos.z, v, this.vel.x, this.vel.z, mine);
+      if (mine && car) this.motor(32 + i, Math.abs(b.v), true);
+      if (car && b.tyres) this.squeal(64 + i, Math.max(b.tyres.front * 0.8, b.tyres.rear), v, b.pos, mine);
     }
     const others = this.w.players?.list();
     if (others) for (let i = 0, n = 0; i < others.length && n < 3; i++) {
       const s = others[i].state;
-      if (s.mode === 'drive' && s.speed > 0.25) { n++; this.roll(16 + i, s.position.x, s.position.y, s.position.z, s.speed, s.velocity.x, s.velocity.z, false); if (others[i].anim === 'drive-racecar') this.motor(48 + i, s.speed, false); }
+      if (s.mode === 'drive' && s.speed > 0.25) { n++; this.roll(16 + i, s.position.x, s.position.y, s.position.z, s.speed, s.velocity.x, s.velocity.z, false); if (others[i].anim === 'drive-racecar') { this.motor(48 + i, s.speed, false); this.squeal(80 + i, slideOf(s), s.speed, s.position, false); } }
     }
   }
   private bumpT = -9;
+  private readonly vel = new Vector3();
+  /** tyres sliding (0..1) on something hard, where the last roll() was placed */
+  private squeal(id: number, slide: number, v: number, p: Vec, mine: boolean) {
+    const k = smooth(0.25, 0.9, slide) * smooth(2, 8, v);
+    if (k < 0.03 || roughRoll(this.surface(p.x, p.y, p.z))) return;
+    // (wet or snowed over, they hiss more than they howl)
+    this.e.loop(id, 'squeal', (mine ? 0.13 : 0.2) * k * (1 - 0.7 * Math.min(1, env.wetness + env.snowCover)), 0.82 + 0.3 * clamp(v / 30, 0, 1) - 0.1 * slide, 0.05);
+  }
   /** the race car's electric whine, where the last roll() was placed */
   private motor(id: number, v: number, mine: boolean) {
     this.e.loop(id, 'motor', (mine ? 0.1 : 0.16) * (0.25 + 0.75 * clamp(v / 25, 0, 1)), 0.4 + 0.052 * Math.min(v, 38), 0.08);

@@ -65,8 +65,12 @@ export class RemoteBuggies {
       }
       e.seen = f;
       const st = p.state;
-      const v = Math.sign(st.velocity.x * -Math.sin(st.heading) + st.velocity.z * -Math.cos(st.heading) || 1) * (st.speed ?? 0);
-      e.body.pose(st.position.x, st.position.y, st.position.z, st.heading, v, dt, world);
+      const sn = Math.sin(st.heading), cs = Math.cos(st.heading), along = -st.velocity.x * sn - st.velocity.z * cs, aside = st.velocity.x * cs - st.velocity.z * sn;
+      // (the speed that is sent is over the ground; the race car's splits into along and aside)
+      const slides = !!e.body.spec.tyres && Math.abs(aside) > 1;
+      const v = slides ? along : Math.sign(along || 1) * (st.speed ?? 0);
+      e.body.pose(st.position.x, st.position.y, st.position.z, st.heading, v, dt, world, slides ? aside : 0);
+      if (e.body.spec.tyres) this.onSlide?.(e.body);
       e.vis.sync(e.body);
     }
     for (const [id, e] of this.entries) {
@@ -74,6 +78,9 @@ export class RemoteBuggies {
     }
     if (changed) dispatchEvent(new CustomEvent('cmusim:scene-changed', { detail: { source: 'vehicles' } }));
   }
+
+  /** each race car, once a frame (tyre marks) */
+  onSlide: ((b: BuggyBody) => void) | null = null;
 
   get count() { return this.entries.size; }
 

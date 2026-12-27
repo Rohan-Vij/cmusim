@@ -714,3 +714,48 @@ test('active aero: flat on the straight, closed in a corner, up when braking; it
   assert.equal(a.tipped, 0);
   assert.ok(BUGGY_SPECS.every((s) => !s.aero));
 });
+
+/** the race car at v m/s on a road of this grip, through steps of [seconds, controls]; what it did in each */
+function drive(v, steps, grip = 1) {
+  const w = world(flat, [], { gripAt: () => grip }), b = new BuggyBody(RACECAR);
+  b.place(0, 0, 0, w); b.occupied = true; b.brakeHold = false; b.freePlay = true; b.v = v;
+  const out = steps.map(([t, c]) => {
+    const r = { front: 0, rear: 0, slip: 0 };
+    run(b, w, t, { ...FREE, ...c }, DT, () => { r.front = Math.max(r.front, b.tyres.front); r.rear = Math.max(r.rear, b.tyres.rear); r.slip = Math.max(r.slip, Math.abs(Math.atan2(b.vLat, Math.abs(b.v)))); });
+    return r;
+  });
+  return { b, out };
+}
+
+test('grip: too much steering at speed runs wide, a gentle bend does not slide', () => {
+  const hard = drive(14, [[1, { steer: 1 }]]), easy = drive(14, [[1, { steer: 0.35 }]]), crawl = drive(3, [[1, { steer: 1 }]]);
+  assert.ok(hard.out[0].front > 0.4, `front ${hard.out[0].front.toFixed(2)}`);
+  assert.ok(easy.out[0].front < 0.1 && easy.out[0].rear < 0.1);
+  assert.ok(crawl.out[0].rear < 0.1);
+  assert.equal(hard.b.tipped, 0);
+});
+
+test('grip: the brake in a bend loosens the tail, the handbrake swings it round, and it comes back', () => {
+  const steady = drive(22, [[0.7, { steer: 1 }], [0.8, { steer: 1 }]]), braked = drive(22, [[0.7, { steer: 1 }], [0.8, { steer: 1, brake: 1 }]]);
+  assert.ok(braked.out[1].slip > steady.out[1].slip + 0.1, `${braked.out[1].slip.toFixed(2)} and ${steady.out[1].slip.toFixed(2)}`);
+  const hand = drive(14, [[0.3, { steer: 1 }], [0.6, { steer: 1, hand: 1 }], [2.5, { push: 1 }]]);
+  assert.ok(hand.out[1].rear > 0.7 && hand.out[1].slip > 0.5, `slid ${hand.out[1].slip.toFixed(2)}`);
+  assert.ok(hand.b.tyres.rear < 0.2 && Math.abs(hand.b.vLat) < 1, 'straight again');
+});
+
+test('grip: a wet road stops it later and slides it sooner', () => {
+  const far = (g) => { const { b } = drive(20, [[6, { brake: 1 }]], g); assert.ok(Math.abs(b.v) < 0.1); return -b.pos.z; };
+  assert.ok(far(0.68) > far(1) * 1.2);
+  const wet = drive(14, [[2, { steer: 1, push: 1 }]], 0.68).out[0], dry = drive(14, [[2, { steer: 1, push: 1 }]]).out[0];
+  assert.ok(wet.slip > dry.slip, `${wet.slip.toFixed(2)} and ${dry.slip.toFixed(2)}`);
+});
+
+test('grip: the buggies keep their own rule (races are run on it)', () => {
+  assert.ok(BUGGY_SPECS.every((s) => !s.tyres));
+  const w = (g) => world(flat, [], { gripAt: () => g }), ends = [1, 0.5].map((g) => {
+    const b = new BuggyBody(buggySpec(BUGGY_IDS[0])), q = w(g); b.place(0, 0, 0, q); b.occupied = true; b.brakeHold = false; b.v = 9;
+    run(b, q, 2, { steer: 0.6, brake: 0.2, push: 0 });
+    return [b.pos.x, b.pos.z, b.yaw];
+  });
+  assert.deepEqual(ends[0], ends[1]);
+});

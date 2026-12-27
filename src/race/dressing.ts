@@ -330,6 +330,8 @@ function hydrant(): THREE.BufferGeometry {
 // ------------------------------------------------------------------------------------------ build
 export interface CourseDressing {
   group: THREE.Group;
+  /** the Type III barricades, in `group` */
+  barricades: THREE.Group;
   /** what it costs: meshes (draws when all in view) and triangles */
   stats: { meshes: number; triangles: number; bales: number; flexPosts: number; stanchions: number };
   dispose(): void;
@@ -508,6 +510,10 @@ export function buildDressing(course: Course, ground: Ground, hard: THREE.Materi
     const p = at(s, half(s) + 2.6);
     closures.push({ x: p.x, y: p.y, heading: (Math.atan2(-p.ty, p.tx) * 180) / Math.PI, width: 5.5, s, note: 'Scaife driveway' });
   }
+  // (a group of their own: the street race runs down some of the streets they close)
+  const barricades = new THREE.Group(), frames = new Buckets();
+  barricades.name = 'race:barricades';
+  group.add(barricades);
   for (const cl of closures) {
     // the barricade runs across the side street: perpendicular to its heading
     const h = (cl.heading * Math.PI) / 180;
@@ -519,7 +525,7 @@ export function buildDressing(course: Course, ground: Ground, hard: THREE.Materi
       const o = (i + 0.5) * (cl.width / n) - cl.width / 2;
       const cx = cl.x + ax * o, cy = cl.y + ay * o;
       const g0 = ground(cx, cy);
-      solid.add(typeIIIFrame(len), pose(ground, cx, cy, ax, ay));
+      frames.add(typeIIIFrame(len), pose(ground, cx, cy, ax, ay));
       const A: [number, number] = [cx - (ax * len) / 2, cy - (ay * len) / 2], B: [number, number] = [cx + (ax * len) / 2, cy + (ay * len) / 2];
       for (const y of [0.42, 0.85, 1.28]) texQuad(ground, A, B, y, y + 0.2, [0, len / RAIL_M], [RAIL_V[0], RAIL_V[1]], tex, g0);
       if (i === Math.floor((n - 1) / 2)) {
@@ -544,9 +550,10 @@ export function buildDressing(course: Course, ground: Ground, hard: THREE.Materi
     m.userData.shadowMaxDist = 100;
     m.customDepthMaterial = plainDepth();
     m.userData.collider = false;
-    group.add(m);
+    barricades.add(m);
   }
 
+  for (const m of frames.meshes('race:barricades', hard, true)) barricades.add(m);
   for (const m of solid.meshes('race:furniture', hard, true)) group.add(m);
 
   let meshes = 0, triangles = 0;
@@ -561,6 +568,7 @@ export function buildDressing(course: Course, ground: Ground, hard: THREE.Materi
   group.userData.stats = stats;
   return {
     group,
+    barricades,
     stats,
     dispose() {
       signTex.dispose();

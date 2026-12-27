@@ -142,6 +142,12 @@ export function synth(name: SoundName, variant: number, sr = SOUNDS[name].rate):
       let p = 0;
       return each(o, () => { p += (TAU * 310 * wob()) / sr; return (Math.sin(p) + 0.5 * Math.sin(2 * p) + 0.34 * Math.sin(5 * p + 0.4) + 0.2 * Math.sin(7.02 * p) + 0.5 * n1(w())) * m(); });
     }
+    case 'squeal': {
+      // rubber sliding on asphalt: a wavering, slightly split howl in a bed of hiss
+      const o = make(4), hiss = filter('bp', sr, 1500, 0.8), rub = filter('bp', sr, 820, 5), wob = drift(r, sr, 9, 0.035), m = drift(r, sr, 14, 0.3);
+      let p = 0, q = 0;
+      return each(o, () => { const k = wob(), n = w(); p += (TAU * 830 * k) / sr; q += (TAU * 1010 * k) / sr; return (Math.sin(p + 0.7 * Math.sin(2 * p)) + 0.55 * Math.sin(q) + 0.3 * Math.sin(2 * p) + 0.5 * hiss(n) + 1.6 * rub(n)) * m(); });
+    }
     case 'car_idle': { const o = make(5); engine(o, 27, 260, 0.2, 1); const h = filter('bp', sr, 900, 0.6); return each(o, () => h(w()) * 0.05); }
     case 'bus_drive': {
       const o = make(7); engine(o, 47, 560, 0.4, 1);

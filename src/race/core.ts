@@ -59,10 +59,13 @@ export interface CourseData {
   /** the Chute's hay-bale walls: [from, to] runs (m) along the left and right curbs */
   bales?: { left: [number, number][]; right: [number, number][] };
   osmWays?: number[];
+  /** this course's own limits instead of RACE's (the race car's: src/race/street.ts); slack: GATE_SLACK's */
+  limits?: RaceLimits;
   startWgs?: [number, number];
   finishWgs?: [number, number];
 }
 
+export interface RaceLimits { maxSpeed?: number; runTtlMs?: number; slack?: number }
 export interface CourseSample { x: number; y: number; z: number; tx: number; ty: number; w: number; s: number }
 export interface Projection { s: number; /** + = left of the direction of travel */ lat: number; d: number }
 export interface Gate { i: number; id: string; name: string; s: number; x: number; y: number; tx: number; ty: number; hw: number }
@@ -96,7 +99,7 @@ export class Course {
     }
     this.gates = data.checkpoints.map((c, i) => {
       const p = this.sample(c.s);
-      return { i, id: c.id, name: c.name, s: c.s, x: p.x, y: p.y, tx: p.tx, ty: p.ty, hw: p.w / 2 + GATE_SLACK };
+      return { i, id: c.id, name: c.name, s: c.s, x: p.x, y: p.y, tx: p.tx, ty: p.ty, hw: p.w / 2 + (data.limits?.slack ?? GATE_SLACK) };
     });
   }
 
@@ -393,10 +396,10 @@ function closeIfDone(race: Race, now: number) {
 }
 
 /** Time-driven transitions: countdown -> running at the go signal, stale races closed or dropped. */
-export function refreshRaces(state: RaceState, now: number): void {
+export function refreshRaces(state: RaceState, now: number, lim?: RaceLimits): void {
   for (const race of state.races) {
     if (race.status === 'countdown' && race.goAt != null && now >= race.goAt) race.status = 'running';
-    if (race.status === 'running' && race.goAt != null && now - race.goAt > RACE.runTtlMs) {
+    if (race.status === 'running' && race.goAt != null && now - race.goAt > (lim?.runTtlMs ?? RACE.runTtlMs)) {
       for (const r of race.racers) if (r.status === 'racing') { r.status = 'dnf'; r.reason = 'time limit'; }
       race.status = 'finished';
       race.endedAt = now;
@@ -431,10 +434,10 @@ function dsq(race: Race, r: Racer, reason: string, now: number) {
  * one disqualifies), each split must be physically possible (course distance / RACE.maxSpeed) and the reported
  * crossing point must lie on the gate.
  */
-export function applyRaceOp(state: RaceState, op: StampedOp, gates: Gate[]): RaceState {
+export function applyRaceOp(state: RaceState, op: StampedOp, gates: Gate[], lim?: RaceLimits): RaceState {
   const now = op.at;
   state.now = Math.max(state.now, now);
-  refreshRaces(state, now);
+  refreshRaces(state, now, lim);
   const race = 'race' in op ? state.races.find((r) => r.id === op.race) : undefined;
   switch (op.t) {
     case 'create': {
@@ -489,7 +492,7 @@ export function applyRaceOp(state: RaceState, op: StampedOp, gates: Gate[]): Rac
         t = Math.max(0, t);
       } else {
         const prevT = r.splits[op.i - 1] ?? 0;
-        const minDt = ((g.s - gates[op.i - 1].s) / RACE.maxSpeed) * 1000;
+        const minDt = ((g.s - gates[op.i - 1].s) / (lim?.maxSpeed ?? RACE.maxSpeed)) * 1000;
         if (t - prevT < minDt) { dsq(race, r, `impossible split to ${g.name}`, now); return state; }
       }
       r.splits[op.i] = t;
@@ -548,11 +551,11 @@ export function standings(race: Race, progress?: (id: string) => number | undefi
  * a second 'start', a 'create' when the list is full... change nothing, and the key's validate refuses them, so they
  * are neither logged nor broadcast (and the sender hears 'invalid').
  */
-export function raceOpChanges(state: RaceState, op: StampedOp, gates: Gate[]): boolean {
+export function raceOpChanges(state: RaceState, op: StampedOp, gates: Gate[], lim?: RaceLimits): boolean {
   const before = JSON.parse(JSON.stringify(state)) as RaceState;
-  refreshRaces(before, op.at);
+  refreshRaces(before, op.at, lim);
   const after = JSON.parse(JSON.stringify(state)) as RaceState;
-  applyRaceOp(after, JSON.parse(JSON.stringify(op)) as StampedOp, gates);
+  applyRaceOp(after, JSON.parse(JSON.stringify(op)) as StampedOp, gates, lim);
   before.now = after.now = 0;
   return JSON.stringify(before) !== JSON.stringify(after);
 }
@@ -568,7 +571,7 @@ export function raceKey(course: Course, clock: () => number = Date.now) {
   return {
     initial: initialRaceState(),
     validate: (op: unknown, client?: RaceClient, state?: RaceState) =>
-      validateRaceOp(op, client, clock()) && (state == null || raceOpChanges(state, op, course.gates)),
+      validateRaceOp(op, client, clock()) && (state == null || raceOpChanges(state, op, course.gates, course.data.limits)),
     apply: (state: RaceState, op: unknown, client?: RaceClient) => {
       const o = op as StampedOp;
       // registries that hand apply() a copy of the op lose the stamp: take it from the client argument / clock
@@ -576,7 +579,7 @@ export function raceKey(course: Course, clock: () => number = Date.now) {
       if (o.by == null && who != null) o.by = String(who);
       if (typeof o.at !== 'number') o.at = clock();
       if (o.by == null) return state;
-      return applyRaceOp(state ?? initialRaceState(), o, course.gates);
+      return applyRaceOp(state ?? initialRaceState(), o, course.gates, course.data.limits);
     },
     maxOpsPerSec: RACE.opsPerSec,
     persist: true,

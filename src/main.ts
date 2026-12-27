@@ -334,6 +334,7 @@ async function main() {
   const play = await (await playModule).startPlay({
     scene, camera, renderer, terrain, player, social, data: { trees: data.trees, streets: data.streets },
     log: (tag, text) => boot.log(tag, text),
+    clearTraffic: (x, y, r) => (api.npc as import('./npc').NpcHandle | null | undefined)?.parts.cars?.clear?.(x, y, r),
   });
 
   // height-source debug view: its own chunk, loaded on ?debug or the first ` press (B spawns a buggy)
@@ -403,7 +404,7 @@ async function main() {
   addEventListener('keydown', (e) => {
     if (DEV_TOOLS && e.code === 'Backquote') void loadDebug().then((d) => d.toggle());
     // (not during a race run: no flying off the course)
-    if (e.code === 'KeyF' && play.race.controller.phase === 'idle') player.fly = !player.fly;
+    if (e.code === 'KeyF' && !play.race.busy) player.fly = !player.fly;
   });
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
@@ -458,7 +459,7 @@ async function main() {
   const idle = installIdle({
     params, camera, player, rig: social.me.rig, terrain, places: places.viewpoints, heroes: heroManager(), crowns: play.crowns,
     eligible: () => overlay.hidden && player.controls.isLocked && !panels.any() && !document.hidden && !bench && !params.has('cinematic') &&
-      player.modeId === 'walk' && !play.buggies.driving && play.race.controller.phase === 'idle' &&
+      player.modeId === 'walk' && !play.buggies.driving && !play.race.busy &&
       !(play.fence as { tool?: { equipped?: boolean } } | null)?.tool?.equipped,
     settled: () => player.state.grounded && Math.hypot(player.state.velocity.x, player.state.velocity.z) < 0.3,
   });
@@ -484,10 +485,11 @@ async function main() {
   const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
   const CONTROLS: Record<string, string[]> = {
     walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
-      k('B', 'race car'), k('R', 'buggy race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch'), k('U', 'mute')],
+      k('B', 'race car'), k('R', 'races'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch'), k('U', 'mute')],
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
-    drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'drive'), k('C', 'camera'), k('H', 'lights'), k('E', 'get out'), k('R', 'buggy race')],
+    drive: [k('A/D', 'steer'), k('W', 'drive'), k('S', 'brake'), k('Space', 'handbrake'), k('C', 'camera'), k('H', 'lights'), k('E', 'get out'), k('R', 'races')],
+    street: [k('A/D', 'steer'), k('W', 'drive'), k('S', 'brake'), k('Space', 'handbrake'), k('E', 'back on the road'), k('C', 'camera'), k('H', 'lights'), k('R', 'lobby / leave'), k('M', 'map')],
     race: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'on the footfalls'), k('F', 'hand-off'), k('C', 'camera'), k('R', 'lobby / leave'), k('M', 'map')],
     spray: [k('Hold LMB', 'spray'), k('Wheel', 'nozzle'), k('1-9', 'colour'), k('P', 'put away'), k('WASD', 'move')],
   };
@@ -499,7 +501,7 @@ async function main() {
     fpsSince = now; fpsFrames = 0;
     hudAt = now + 500;
     const mode = (play.fence as { tool?: { equipped?: boolean } } | null)?.tool?.equipped ? 'spray'
-      : player.modeId === 'drive' ? (play.buggies.exitLock ? 'race' : 'drive')
+      : player.modeId === 'drive' ? (play.buggies.buggyRace ? 'race' : play.race.busy ? 'street' : 'drive')
       : player.modeId === 'swing' ? 'swing' : player.fly ? 'fly' : 'walk';
     const text = `<span class="hud-fps">${fps ? Math.round(fps) : '--'} fps</span><span class="hud-sep">|</span>` +
       (CONTROLS[mode] ?? CONTROLS.walk).join('<span class="hud-sep">|</span>');

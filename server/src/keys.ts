@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { register as registerFence, type FenceStoreHandle } from '../keys/fence.mjs';
-import { register as registerRace } from '../keys/race.mjs';
+import { register as registerRace, registerStreet } from '../keys/race.mjs';
 import type { SharedStore } from './store.ts';
 
 /** Feature keys that keep their own files or serve HTTP (the Fence). */
@@ -44,6 +44,8 @@ export function registerKeys(store: SharedStore, opts: { dataDir?: string | null
 
   // race: lobbies, server-timed checkpoints, finish order, leaderboard (server/keys/race.mjs, rules in src/race/core.ts)
   registerRace(store);
+  // street-race: the same for the race car's course
+  registerStreet(store);
 
   // fence: spray paint (server/keys/fence.mjs). It persists itself under <data>/fence (log, raster, PNG snapshot);
   // memory-only servers (tests) get a throwaway directory. Strokes broadcast as deltas (the client folds them into

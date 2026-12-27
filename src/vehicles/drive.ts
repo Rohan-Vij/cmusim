@@ -109,7 +109,10 @@ export class DriveMode implements MovementMode {
       this.controls.steer = clamp(this.controls.steer + help * (1 - Math.min(1, Math.abs(this.controls.steer))), -1, 1);
     }
     this.controls.push = Math.max(0, inp.forward);
-    this.controls.brake = Math.max(0, -inp.forward, inp.jump ? 1 : 0);
+    // (the race car: Space is a handbrake on the rear wheels, with a little of the pedal)
+    const hand = inp.jump && !!body.spec.tyres;
+    this.controls.hand = hand ? 1 : 0;
+    this.controls.brake = Math.max(0, -inp.forward, hand ? 0.25 : inp.jump ? 1 : 0);
     // S also backs up once stopped (physics.ts); Space only brakes
     this.controls.reverse = Math.max(0, -inp.forward);
     if (inp.jump && !this.wasJump && body.tipped && Math.abs(body.v) < 0.3) body.rightUp(world);
@@ -152,7 +155,7 @@ export class DriveMode implements MovementMode {
     s.pitch = body.pitch;
     s.grounded = body.grounded;
     s.mode = 'drive';
-    s.speed = Math.abs(body.v);
+    s.speed = body.speed;
   }
 
   private updateCamera(dt: number, ctx: ModeContext, world: BuggyWorld) {

@@ -15,7 +15,7 @@ RUN cd server && npm ci --omit=dev --no-audit --no-fund && npm cache clean --for
 COPY src/net/protocol.ts src/net/nameFilter.ts src/net/
 COPY src/race/core.ts src/race/
 COPY src/fence/core.ts src/fence/
-COPY data/race/course.json data/race/
+COPY data/race/course.json data/race/street_course.json data/race/
 COPY data/fence/placement.json data/fence/
 COPY data/name_filter.json data/
 COPY server server

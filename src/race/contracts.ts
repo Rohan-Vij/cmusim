@@ -45,6 +45,8 @@ export interface BuggyHandle {
   assist?(curvature: number): void;
   /** the racer's own W shove works this frame (no pusher on the bar: W is the stride key then) */
   shove?(on: boolean): void;
+  /** the race is over: the ride is the driver's own again */
+  release?(): void;
   dispose?(): void;
 }
 

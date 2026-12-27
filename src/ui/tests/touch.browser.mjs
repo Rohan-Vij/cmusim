@@ -494,7 +494,7 @@ async function iphone(browser) {
   const driveLayout = await layoutCheck(page, ['#buggy-hud']);
   check('iphone: drive layout holds (clear of the buggy readout)', layoutOk(driveLayout), driveLayout);
   await shot(page, 'iphone-portrait-drive');
-  const pushAt = await centre(page, '#touch [data-b=push]'), brakeAt = await centre(page, '#touch [data-b=brake]');
+  const pushAt = await centre(page, '#touch [data-b=push]'), brakeAt = await centre(page, '#touch [data-b=rev]'); // the race car's BRAKE is S (Space is its handbrake)
   await f.start(5, stick.x, stick.y);
   await f.move(5, stick.x + 60, stick.y - 40);
   await f.start(6, pushAt.x, pushAt.y);
@@ -507,6 +507,7 @@ async function iphone(browser) {
     return { v: body.v, moved: body.pos.distanceTo(p0), dYaw: body.yaw - yaw0, push, steer, stickForward: fwd };
   });
   await f.end(6);
+  await f.end(5); // (scripted touches only lift all together)
   check('iphone: in the buggy the stick steers (sideways only) and PUSH pushes', drove.push === 1 && drove.steer > 0.5 && drove.stickForward === 0 && Math.abs(drove.v) > 0.3 && Math.abs(drove.dYaw) > 0.02, drove);
   await f.start(7, brakeAt.x, brakeAt.y);
   const braked = await page.evaluate(() => {
@@ -517,7 +518,6 @@ async function iphone(browser) {
     return { v0, v: Math.abs(body.v), brake };
   });
   await f.end(7);
-  await f.end(5);
   check('iphone: BRAKE brakes (at least 1 m/s² off the speed)', braked.brake === 1 && braked.v < braked.v0 - 1.5, braked);
   const outAt = await centre(page, '#touch [data-b=use]');
   await page.touchscreen.tap(outAt.x, outAt.y);

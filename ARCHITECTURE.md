@@ -680,6 +680,11 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   line on the full map outside races). `src/race/localShared.ts`: `LocalRaceStore`, the offline 'race' store (same
   rules, leaderboard in localStorage). `src/race/hud.ts`: lobby, HUD, splits, countdown, the callout banner and
   the warning (DOM; its CSS is injected from there and uses the `src/ui/theme.css` tokens).
+- `src/race/street.ts`: `StreetRace`, the race car's race: a 4 km lap through Oakland and campus (`data/race/street_course.json`, built by
+  `data/race/build_street_course.mjs` from the traffic's own lanes and turns) with the traffic left on the road. The rules, server timing and
+  leaderboard are core.ts's under the key `street-race` (`limits` in the course file replace RACE's speed and time limits); lobby (tabs), HUD and guide
+  are shared with the buggy race. `BuggySystem.exitLock.car` marks it: own motor, traffic and its boxes stay, E puts the car back on the line.
+  Traffic near the grid is cleared as it forms (`NpcPart.clear`); it is local to each player.
 - `src/race/phases.ts`: pure: `racePhases(course)` (START = Hill 1 at the go signal, Hill 2, the free roll, the
   Chute's flagger, its turn-in (`chuteTurnIn`), the rollout from Window 0, Hills 3-5, the final push `FINAL_PUSH` m
   before the finish; all from the course data) and `PhaseTracker` (forward only, each phase once per run,
@@ -716,6 +721,9 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   buggies from the road side; drops are open, and so is an `open` mask: `BuggySystem.openCurbs()` gets the race corridor,
   `Course.corridor(COURSE_KERB_FREE)` from `src/race/core.ts`, so no kerb lies across the Sweepstakes line). `src/vehicles/placement.ts`: spawn validation (rideable ground class or road,
   grade, clearance, line of sight, other buggies; aligns with the road).
+- `src/vehicles/tyres.ts`: pure: the race car's grip (`BuggySpec.tyres`): each axle's slip angle and limit, shared by steering, power and brakes, weight transfer,
+  handbrake and locked wheels; road grip from the ground class and the weather (`BuggyWorld.gripAt`). Buggies have none and keep the simple rule in physics.ts,
+  so races on them are unchanged. `src/vehicles/skids.ts`: tyre marks and smoke, for remote cars too; the squeal is in `src/audio/world.ts`.
 - `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights whose
   light follows the ground and climbs walls: `src/vehicles/beam.ts`, tail and brake lights; five shared lamp materials); `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).
   Active aero: `BuggyBody.flap` (1 flat, 0 grip, -1 air brake; `trim()`) changes drag and tyre load and turns the glb's FLAP_* nodes.

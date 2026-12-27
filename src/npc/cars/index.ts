@@ -110,6 +110,7 @@ export const makeCars: MakePart = async (ctx: NpcContext): Promise<NpcPart> => {
       ms += (t2 - t0 - ms) * 0.03;
     },
     near: (x, y, r, out) => places.near(x, y, r, out),
+    clear: (x, y, r) => sim.removeAll((c) => Math.hypot(places.x[c.slot] - x, places.y[c.slot] - y) < r),
     boxes(add) {
       // the player in this window comes first; the others bump into boxes in their own
       const p = ctx.players()[0];

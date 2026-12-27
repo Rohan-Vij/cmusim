@@ -9,6 +9,7 @@ import { spawnMockBuggy, type MockBuggy } from './mockBuggy';
 import { PhaseTracker, racePhases, rolloutMark, type RacePhase } from './phases';
 import { gradeBeatHandoff, HANDOFF_GREEN, HANDOFF_PROMPT, HandoffTracker, handoffZones, type HandoffEvent } from './handoff';
 import { SteerAssist, assistSteer } from './assist';
+import type { StreetRace } from './street';
 import { BotDriver, BUGGY, DRIVER_PUSH, driverPush, PUSHER, pusherForce, pusherOn, rolloutPickup, type BuggyInput } from './physics';
 import { PusherCrew, type CrewFrame } from './pushers';
 import { BEAT_STEPS, beatOffset, cadence, DEFAULT_EFFORT, isBeat, perfectFor, pusherForm, RhythmMeter, STRIDE_KEY, StrideClock, windowFor } from './rhythm';
@@ -186,11 +187,12 @@ export class RaceController {
     this.spawnBuggy = opts.spawnBuggy ?? null;
     this.name = opts.name ?? (() => { try { return localStorage.getItem('cmusim:name') || 'Racer'; } catch { return 'Racer'; } });
     this.hud = new RaceHud({
-      solo: () => this.solo(),
-      create: () => this.send({ t: 'create', name: this.name() }),
-      join: (id) => this.send({ t: 'join', race: id, name: this.name() }),
-      start: () => this.raceId && this.send({ t: 'start', race: this.raceId }),
-      leave: () => this.leave(),
+      solo: () => (this.side ?? this).solo(),
+      create: () => (this.side ? this.side.create() : this.send({ t: 'create', name: this.name() })),
+      join: (id) => (this.side ? this.side.join(id) : this.send({ t: 'join', race: id, name: this.name() })),
+      start: () => { if (this.side) this.side.start(); else if (this.raceId) this.send({ t: 'start', race: this.raceId }); },
+      leave: () => (this.side ?? this).leave(),
+      tab: (id) => { this.tab = id; this.renderLobby(true); },
       close: () => this.closeLobby(),
     });
     this.crew = new PusherCrew(course, (x, y) => app.terrain.heightAt(x, y), app.camera, zones);
@@ -275,6 +277,20 @@ export class RaceController {
     return mine.find((r) => r.status !== 'finished') ?? (this.raceId ? mine.find((r) => r.id === this.raceId) ?? null : null);
   }
 
+  /** the race car's race (src/race/street.ts): it shares this lobby and HUD */
+  street: StreetRace | null = null;
+  private tab = 'buggy';
+  /** whose lobby it is: the race you are in, else the tab picked */
+  private get side(): StreetRace | null {
+    const s = this.street;
+    if (!s) return null;
+    if (s.engaged) return s;
+    const r = this.myRace();
+    return this.phase !== 'idle' || (r && r.status !== 'finished') ? null : this.tab === 'street' ? s : null;
+  }
+  /** the street race has news */
+  refreshLobby() { this.renderLobby(this.hud.lobbyOpen); }
+
   solo() { this.send({ t: 'create', name: this.name(), solo: true }); }
 
   toggleLobby() { if (this.hud.lobbyOpen) this.closeLobby(); else this.openLobby(); }
@@ -306,8 +322,12 @@ export class RaceController {
 
   private renderLobby(open: boolean) {
     if (!open) return;
-    const st = this.state;
+    const st = this.state, side = this.side, live = this.myRace();
+    const tabs = !this.street || this.street.engaged || this.phase !== 'idle' || (live && live.status !== 'finished') ? undefined
+      : [{ id: 'buggy', label: 'Buggy Sweepstakes', on: !side }, { id: 'street', label: 'CMR street race', on: !!side }];
+    if (side) { this.hud.showLobby({ ...side.view(), tabs }); return; }
     this.hud.showLobby({
+      tabs,
       online: this.online,
       me: this.me,
       courseLine: `${(this.course.length / 1609.344).toFixed(2)} mi | Tech St, Schenley Dr, the Chute, Frew St | 5 hills`,
@@ -503,6 +523,7 @@ export class RaceController {
    * line on the full map otherwise. The minimap is its own chunk and installs after the race: looked up until found.
    */
   private syncMap() {
+    if (this.street && this.street.phase !== 'idle') { this.mapKey = ''; return; }
     if (!this.map) {
       const m = (globalThis as { cmusim?: { minimap?: { setCourse?: unknown } } }).cmusim?.minimap;
       if (!m || typeof m.setCourse !== 'function') return;

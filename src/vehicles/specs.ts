@@ -8,6 +8,7 @@
  * Body frame (three.js): origin on the road under the middle of the shell, x = right, y = up, nose toward -z.
  * `fwd` distances below are measured forward from the origin (fwd = -z).
  */
+import type { TyreSpec } from './tyres';
 import variantsJson from './variants.json' with { type: 'json' };
 
 export interface VariantDef {
@@ -64,6 +65,8 @@ export interface BuggySpec extends VariantDef {
   climbsKerbs?: boolean;
   /** wing flaps that move (physics.ts trim): drag area open, and as an air brake (cdA is closed); downforce area closed and open (m²) */
   aero?: { open: number; brake: number; grip: number; low: number };
+  /** grip axle by axle (tyres.ts): it can slide and spin; absent: the buggies' simple rule */
+  tyres?: TyreSpec;
   /** the chase camera, back and up (absent: the buggies') */
   chase?: { back: number; up: number };
   /** shell section at length fraction s (0 nose .. 1 tail), in metres above the road */
@@ -177,6 +180,7 @@ export const RACECAR: BuggySpec = {
   live: true,
   climbsKerbs: true,
   aero: { open: 0.95, brake: 2.3, grip: 3, low: 1.1 },
+  tyres: { cg: -0.24, cgUp: 0.28, kz2: 0.66, peak: 0.13, bias: 0.76, hand: 11, rear: 1.08, tc: 0.76, calm: 1.9, over: 0.16 },
   chase: { back: 4.9, up: 1.55 },
   section: racecarSection,
 };

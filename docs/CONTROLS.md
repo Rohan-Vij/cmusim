@@ -28,7 +28,7 @@ The buttons in the bottom-right corner change with what you are doing; each show
 | On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy), CAN (P: shows beside the Fence) |
 | Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
 | On a web | BOOST (Space), SWING (keep holding), ZIP |
-| In the race car | the stick only steers; DRIVE (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped; DRIVE while rolling backwards stops it and pulls forward), GET OUT (E); Menu > CAR VIEW (C) switches the camera, CAR LIGHTS (H) the headlights |
+| In the race car | the stick only steers; DRIVE (W), BRAKE (S: brake, then back up once stopped; DRIVE while rolling backwards stops it and pulls forward), DRIFT (Space: the handbrake), GET OUT (E; in a street race RESET, back on the road); Menu > CAR VIEW (C) switches the camera, CAR LIGHTS (H) the headlights |
 | Racing | the stick steers (the buggy holds its line while a pusher has it); PUSH (W): tap on each beat while a pusher has the bar, and it pulses green in a hand-off zone's green, where the green beat hands off; with no pusher, hold it to push yourself along under 15 mph. BRAKE (Space), REVERSE (S: brake, then back up once stopped). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
 | Spray can | SPRAY (hold to spray at the ring; drag on it to aim, at half the look speed), COLOUR (shows the paint colour; opens the tray), JUMP, DONE (P: put the can away) |
 
@@ -78,9 +78,10 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 | E | get in (within about 2 m) / get out. E on a tipped buggy stands it back up first |
 | W | drive: the race car pulls to about 70 mph and rides up curbs. Its wing flaps move by themselves: flat on a straight (less drag), closed in corners (more grip), up as an air brake. Rolling backwards in free play, W brakes the roll and pulls forward |
 | S | brake; once stopped, hold to back up (up to 3 m/s; in a race too) |
-| Space | brake |
+| Space | the race car's handbrake: locks the rear wheels and swings the tail round; a buggy's brake |
 | A / D | steer |
 | C | chase camera / driver's eye. The race car always starts in the driver's eye; the buggies start behind |
+| Grip | the race car's tyres can only do so much at once. Turn too hard for your speed and the front runs wide; brake or lift in a bend and the tail comes loose. Rain, snow, grass and gravel have less grip |
 | H | the race car's headlights on / off; until you press it they come on by themselves at dusk and in rain or snow |
 | Mouse | swing the chase camera around (it settles back behind) |
 
@@ -104,6 +105,7 @@ Paint is shared through the multiplayer server and kept there; offline it stays 
 |---|---|
 | R | open / close the race lobby (solo time trial, create, join, start, leave, leaderboard). The lobby frees the mouse |
 | Esc | close the lobby |
+| CMR street race (lobby tab) | one 2.5 mile lap for the race car through Oakland and campus, in real traffic: Forbes, Morewood, Fifth, Bigelow, Schenley Dr, Tech St, Margaret Morrison. You drive as usual; pass each lit gate in order. E puts you back on the road at a standstill, R > Leave ends it. The traffic is each player's own, so racers do not meet the same cars |
 | W | while a pusher has the bar: tap on each beat of their stride (the beat meter at the bottom shows the beats coming); the green beat in a hand-off zone hands the buggy to the next pusher. With no pusher on: hold to push yourself along, under 15 mph |
 
 On the grid you sit in a buggy, held until GO. A/D steer, Space brakes, S brakes then backs up once stopped; the pushers push on the hills.

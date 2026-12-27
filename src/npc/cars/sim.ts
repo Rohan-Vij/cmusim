@@ -320,6 +320,11 @@ export class Traffic {
     for (let k = 0; k < this.target * 12 && this.cars.length < this.target; k++) this.spawnInside(anywhere);
   }
 
+  /** Take those `which` says off the map now. */
+  removeAll(which: (c: Car) => boolean) {
+    for (let i = this.cars.length - 1; i >= 0; i--) if (which(this.cars[i])) this.remove(i);
+  }
+
   private remove(i: number) {
     const c = this.cars[i];
     c.gone = true;

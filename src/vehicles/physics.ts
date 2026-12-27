@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import type { BoxHit, MovingBoxes } from '../physics/boxes';
 import type { CurbQuery } from './curbs';
 import type { BuggySpec } from './specs';
+import { Tyres, type Motion } from './tyres.ts';
 
 export interface RayHit { point: THREE.Vector3; normal: THREE.Vector3; distance: number; object?: THREE.Object3D }
 
@@ -35,6 +36,8 @@ export interface BuggyWorld {
   /** first hit along a ray (dir normalized) within max, or null; both sides of a triangle count */
   raycast?: ((origin: THREE.Vector3, dir: THREE.Vector3, max: number) => RayHit | null) | null;
   curbs?: CurbQuery | null;
+  /** grip of the ground at three.js (x, z) with today's weather, 1 = dry asphalt (the race car's tyres) */
+  gripAt?: ((x: number, z: number) => number) | null;
   /** tree trunks (the walker's TrunkSet); a buggy hits them like walls */
   trunks?: TrunkQuery | null;
   /** things that move on their own and that no buggy can move: NPC vehicles, the train (src/physics/boxes.ts) */
@@ -52,6 +55,8 @@ export interface BuggyControls {
   push: number;
   /** 0..1: back up (S held once the buggy has stopped; until then S brakes) */
   reverse?: number;
+  /** 0..1: the race car's handbrake, on its rear wheels */
+  hand?: number;
 }
 
 export const G = 9.81;
@@ -142,6 +147,13 @@ export class BuggyBody {
   throttle = 0;
   /** active aero (spec.aero): 1 flaps flat for the straight, 0 closed for grip, -1 standing up as an air brake */
   flap = 0;
+  /** turning rate (rad/s, + = right) and the state of the tyres: the race car's (spec.tyres) */
+  turn = 0;
+  readonly tyres = new Tyres();
+  private pedal = 0;
+  /** grip of the ground under the car (BuggyWorld.gripAt) */
+  grip = 1;
+  private readonly motion: Motion = { v: 0, vLat: 0, w: 0 };
   private slowing = 0;
   /** wheel rotation (rad), one per spec wheel */
   readonly spin: number[];
@@ -204,10 +216,11 @@ export class BuggyBody {
   }
 
   /** Put the buggy at rest at (x, z) facing yaw, on the ground. */
-  place(x: number, z: number, yaw: number, world: BuggyWorld) {
-    this.pos.set(x, 0, z);
+  place(x: number, z: number, yaw: number, world: BuggyWorld, near = 0) {
+    this.pos.set(x, near, z);
     this.yaw = yaw;
-    this.v = this.vLat = this.vy = this.steer = this.lean = 0;
+    this.v = this.vLat = this.vy = this.steer = this.lean = this.turn = this.pedal = 0;
+    this.tyres.reset();
     this.tipped = 0; this.tipAngle = 0; this.tipTimer = 0;
     this.sleeping = false;
     this.attitude(world);
@@ -216,8 +229,11 @@ export class BuggyBody {
     this.updateQuaternion();
   }
 
-  /** Set the pose directly (remote players): ground attitude from the world, no dynamics. */
-  pose(x: number, y: number | null, z: number, yaw: number, speed: number, dt: number, world: BuggyWorld) {
+  /** speed over the ground (m/s): in a slide the car doesn't move the way it points */
+  get speed() { return this.spec.tyres ? Math.hypot(this.v, this.vLat) : Math.abs(this.v); }
+
+  /** Set the pose directly (remote players): ground attitude from the world, no dynamics. `aside`: its speed sideways (+ = right). */
+  pose(x: number, y: number | null, z: number, yaw: number, speed: number, dt: number, world: BuggyWorld, aside = 0) {
     if (dt > 0) {
       // (positions come in steps: smoothed, and on until it is clearly over)
       const a = (Math.abs(speed) - Math.abs(this.v)) / dt;
@@ -226,6 +242,12 @@ export class BuggyBody {
     }
     if (dt > 0) this.trim(dt, speed * Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw)) / dt, this.slowing < 0.5);
     this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.v = speed;
+    if (this.spec.tyres) {
+      // another player's car: how far it slides shows in where it goes against where it points
+      this.vLat = aside; this.grip = world.gripAt?.(x, z) ?? 1;
+      const slip = Math.abs(speed) + Math.abs(aside) > 4 ? clamp((Math.atan2(Math.abs(aside), Math.abs(speed)) - 0.16) / 0.3, 0, 1) : 0;
+      this.tyres.rear += (slip - this.tyres.rear) * Math.min(1, dt * 10); this.tyres.front = this.tyres.rear * 0.6;
+    }
     this.attitude(world);
     this.pos.y = y ?? this.groundY;
     for (let i = 0; i < this.spin.length; i++) this.spin[i] += (speed * dt) / this.spec.wheelRadius;
@@ -245,6 +267,29 @@ export class BuggyBody {
     this.flap += clamp(want - this.flap, -7 * h, 7 * h);
   }
 
+  /** One step on the race car's tyres (tyres.ts): speeds, turning rate and heading. Returns how far the centre of mass is behind the origin. */
+  private slide(h: number, t: NonNullable<BuggySpec['tyres']>, ctl: BuggyControls, cdA: number, load: number, brake: number, backing: boolean) {
+    const sp = this.spec, m = this.motion, sinP = Math.sin(this.pitch), down = this.grounded ? 1 : 0;
+    // a key is all or nothing, a foot is not
+    this.pedal += clamp(this.throttle - this.pedal, -8 * h, 4 * h);
+    const max = sp.motor!.max;
+    let motor = backing ? -(ctl.reverse ?? 0) * REV_ACC * (1 - Math.min(1, Math.max(0, -this.v) / REV_MAX))
+      : this.freePlay && this.driverPush ? this.pedal * sp.motor!.acc * Math.max(0, 1 - Math.max(0, this.v) / max) * clamp(1 - Math.max(0, sinP) / FREE_GRADE, 0, 1) : 0;
+    motor += this.pushForce / sp.mass;
+    m.v = this.v; m.vLat = this.vLat; m.w = this.turn;
+    this.tyres.step(h, m, {
+      steer: this.steer, motor: motor * down, brake: brake * sp.brake * down, hand: (ctl.hand ?? 0) * t.hand * down,
+      hill: -G * sinP * down, side: G * Math.sin(this.roll) * down, drag: (sp.crr * G + (0.5 * RHO * cdA * this.v * this.v) / sp.mass) * (down || 0.5),
+      load: G * Math.cos(this.pitch) * Math.cos(this.roll) * load * down, mu: sp.mu * this.grip,
+    }, t, sp.frontFwd, sp.wheelbase);
+    const lat = (m.vLat - this.vLat) / h + m.w * m.v;
+    this.v = m.v; this.vLat = m.vLat; this.turn = m.w;
+    this.yaw -= this.turn * h;
+    this.events.skid = Math.max(this.events.skid, this.tyres.front, this.tyres.rear);
+    this.lean += (clamp(-lat * 0.0022, -0.05, 0.05) - this.lean) * Math.min(1, h * 8);
+    return -t.cg;
+  }
+
   /** the ground or deck under (x, z), from about the height `ref` (the headlight beam lies on it) */
   groundAt(world: BuggyWorld, x: number, z: number, ref: number) { return groundAt(world, x, z, ref); }
 
@@ -256,7 +301,7 @@ export class BuggyBody {
     ev.impact = 0; ev.bump = 0; ev.scrape = 0; ev.skid = 0; ev.tipped = false;
     if (dt <= 0) return;
     if (this.held) {
-      this.v = this.vLat = this.vy = 0;
+      this.v = this.vLat = this.vy = this.turn = 0;
       this.pushForce = 0;
       this.updateQuaternion();
       return;
@@ -269,6 +314,11 @@ export class BuggyBody {
     const n = Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil((speed * dt) / SUBSTEP_MOVE)));
     const h = dt / n;
     if (world.boxes?.n) this.shoved(world);
+    if (this.spec.tyres) {
+      // (on a deck the ground below doesn't count)
+      const p = this.pos, up = p.y > world.heightAt(p.x, p.z) + 0.4;
+      this.grip = up ? 1 : world.gripAt?.(p.x, p.z) ?? 1;
+    }
     for (let i = 0; i < n; i++) this.substep(h, ctl, world);
     this.pushForce = 0;
     this.updateQuaternion();
@@ -282,8 +332,17 @@ export class BuggyBody {
     const sp = this.spec;
     // ---- steering (driver's cable steering: limited lock, less at speed)
     const lock = sp.maxSteer / (1 + (this.v / sp.steerFade) ** 2);
-    const steerTarget = this.tipped ? 0 : clamp(ctl.steer, -1, 1) * lock;
-    this.steer += clamp(steerTarget - this.steer, -(sp.steerRate ?? STEER_RATE) * h, (sp.steerRate ?? STEER_RATE) * h);
+    const slides = sp.tyres && this.occupied && !this.tipped ? sp.tyres : null;
+    let steerTarget = this.tipped ? 0 : clamp(ctl.steer, -1, 1) * lock, rate = sp.steerRate ?? STEER_RATE;
+    if (slides) {
+      // full lock is a little more than the tightest bend the tyres can hold at this speed: held, it washes out. The wheels
+      // trail the way the car really moves, as a kart's do in loose hands: that is most of the countersteer in a slide
+      const most = Math.min(sp.maxSteer, Math.atan((sp.wheelbase * sp.mu * this.grip * G) / Math.max(1, this.v * this.v)) + slides.over);
+      const trail = this.v > 3 ? Math.atan2(this.vLat + this.turn * (sp.frontFwd - slides.cg), this.v) * 0.75 * Math.min(1, (this.v - 3) / 4) : 0;
+      steerTarget = clamp(clamp(ctl.steer, -1, 1) * most + trail, -sp.maxSteer, sp.maxSteer);
+      rate *= 1.6;
+    }
+    this.steer += clamp(steerTarget - this.steer, -rate * h, rate * h);
 
     // ---- ground attitude here
     this.attitude(world);
@@ -297,7 +356,7 @@ export class BuggyBody {
     // (races: the pushers push, and W adds the driver's own shove under 15 mph: racePush)
     const pushBrake = this.freePlay && this.driverPush && ctl.push > 0 && this.v < 0 ? clamp(ctl.push, 0, 1) : 0;
     const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), pushBrake, this.brakeHold && !this.occupied ? 1 : 0);
-    this.braking = this.occupied && brake > 0.05;
+    this.braking = this.occupied && (brake > 0.05 || (!!sp.tyres && (ctl.hand ?? 0) > 0));
     this.throttle = this.occupied && !this.braking ? clamp(backing ? ctl.reverse ?? 0 : ctl.push, 0, 1) : 0;
     let cdA = sp.cdA, load = 1; // load: weight on the tyres with the wings' downforce, 1 = the car's own
     if (sp.aero) {
@@ -326,10 +385,11 @@ export class BuggyBody {
       drive = 0;
       resist = (0.5 * RHO * sp.cdA * this.v * this.v) / sp.mass;
     }
-    this.v = resisted(this.v, drive, resist, h);
+    const swing = slides ? this.slide(h, slides, ctl, cdA, load, brake, backing) : 0;
+    if (!slides) { this.v = resisted(this.v, drive, resist, h); this.turn = 0; this.tyres.reset(); }
 
     // ---- yaw, grip, tipping
-    if (traction) {
+    if (traction && !slides) {
       let k = Math.tan(this.steer) / sp.wheelbase;            // curvature (+ = turning right)
       const gLat = G * Math.sin(this.roll);                   // + = road falls away to the right
       const grip = sp.mu * G * Math.cos(this.roll) * load;
@@ -363,17 +423,20 @@ export class BuggyBody {
     }
     // tyres (or the shell) kill sideways slip
     const latDamp = this.tipped ? SCRAPE_MU * G : traction ? sp.mu * G : 0;
-    this.vLat = resisted(this.vLat, 0, latDamp, h);
+    if (!slides) this.vLat = resisted(this.vLat, 0, latDamp, h);
 
     // ---- move with swept collisions
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
-    const dx = (-s * this.v + c * this.vLat) * h;
-    const dz = (-c * this.v - s * this.vLat) * h;
+    // (it turns about its centre of mass, which is `swing` behind the origin)
+    const s0 = Math.sin(this.yaw + this.turn * h), c0 = Math.cos(this.yaw + this.turn * h);
+    const dx = (-s * this.v + c * this.vLat) * h - swing * (s - s0);
+    const dz = (-c * this.v - s * this.vLat) * h - swing * (c - c0);
     const x0 = this.pos.x, z0 = this.pos.z;
     this.move(dx, dz, world);
     const moved = Math.hypot(this.pos.x - x0, this.pos.z - z0) * Math.sign(this.v || 1);
     this.odometer += Math.abs(moved);
-    if (!this.tipped) for (let i = 0; i < this.spin.length; i++) this.spin[i] += moved / sp.wheelRadius;
+    if (slides) sp.wheels.forEach((w, i) => { if (!(w.steer ? this.tyres.lockedF : this.tyres.lockedR)) this.spin[i] += (this.v * h) / sp.wheelRadius; });
+    else if (!this.tipped) for (let i = 0; i < this.spin.length; i++) this.spin[i] += moved / sp.wheelRadius;
 
     // ---- vertical: follow the wheel plane, bottom out on the belly, fly over sharp crests
     const prevGround = this.groundY;

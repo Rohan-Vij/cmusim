@@ -49,6 +49,7 @@ export const SOUNDS = {
   shake: { n: 1, rate: 32000 },
   // synthesis suits these best
   motor: { n: 1, loop: true, rate: 24000 },
+  squeal: { n: 1, loop: true, rate: 24000 },
   air: { n: 1, loop: true, rate: 24000 },
   spray: { n: 1, loop: true, rate: 32000 },
   plume: { n: 1, loop: true, rate: 16000 },

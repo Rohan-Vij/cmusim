@@ -23,9 +23,13 @@ import { CurbIndex, type CurbRunLike } from './curbs';
 import { DriveMode, type CameraView } from './drive';
 import { BuggyModels, type BuggyVisual } from './model';
 import { BuggyBody, type BuggyWorld, type RayHit, type TrunkQuery } from './physics';
-import { findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
+import { classAt, findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
 import { RemoteBuggies } from './remote';
+import { Skids } from './skids';
+import { surfaceGrip, weatherGrip } from './tyres';
+import { env } from '../env';
 import { BUGGY_IDS, FREE_RIDE, VEHICLE_IDS, buggySpec } from './specs';
+export { FREE_RIDE };
 
 export { DriveMode } from './drive';
 export { BuggyBody } from './physics';
@@ -87,6 +91,8 @@ export class BuggySystem {
   readonly remote: RemoteBuggies;
   readonly world: BuggyWorld;
   readonly buggies: Buggy[] = [];
+  /** tyre marks and smoke of the race cars */
+  readonly skids = new Skids();
   /** the buggy being driven, if any */
   driving: Buggy | null = null;
   /** last spawn attempt */
@@ -95,7 +101,9 @@ export class BuggySystem {
    * set by whoever owns the ride (race mode): E doesn't get out, it shows `toast`; the HUD shows `keys` instead of
    * the free-drive keys. exit() still works (the owner leaves through it).
    */
-  exitLock: { toast: string } | null = null;
+  exitLock: { toast: string; /** a race car's race: its own motor, the traffic stays, and E does this */ car?: () => void } | null = null;
+  /** a buggy race owns the ride: gravity and pushers, no traffic */
+  get buggyRace() { return !!this.exitLock && !this.exitLock.car; }
 
   private readonly opts: BuggySystemOptions;
   private readonly bodies: BuggyBody[] = [];
@@ -123,7 +131,7 @@ export class BuggySystem {
     opts.scene.add(this.group);
     this.models = new BuggyModels(opts.baseUrl);
     const curbs = opts.streets?.curbs?.length ? new CurbIndex(opts.streets.curbs) : null;
-    const terrain = opts.terrain, exitLocked = () => this.exitLock !== null;
+    const terrain = opts.terrain, exitLocked = () => this.buggyRace;
     this.world = {
       heightAt: (x, z) => terrain.heightAt(x, -z),
       raycast: (o, d, max) => this.raycast(o, d, max),
@@ -132,10 +140,12 @@ export class BuggySystem {
       // (not on a race's ride: its result never depends on the traffic, which is off the course then: src/npc/closure.ts)
       get boxes() { return exitLocked() ? null : opts.boxes?.() ?? null; },
       bodies: this.bodies,
+      gripAt: (x, z) => surfaceGrip(classAt(terrain.ground, x, z)) * weatherGrip(env.wetness, env.snowCover),
     };
     this.mode.world = this.world;
     this.remote = new RemoteBuggies(this.models, () => this.world);
-    this.group.add(this.remote.group);
+    this.group.add(this.remote.group, this.skids.group);
+    this.remote.onSlide = (b) => this.leave(b, this.dt);
     if (opts.players) this.remote.attach(opts.players);
     const host = opts.host;
     if (host?.registerMode) host.registerMode(this.mode);
@@ -191,8 +201,9 @@ export class BuggySystem {
       // in front of the camera so the warm-up render sees it
       const cam = this.opts.camera;
       cam.getWorldDirection(this.scratch);
+      this.skids.warm(true);
       for (const w of this.warm) { w.root.position.copy(cam.position).addScaledVector(this.scratch, 4); w.root.visible = true; }
-    } else if (phase === 'end') for (const w of this.warm) w.root.visible = false;
+    } else if (phase === 'end') { this.skids.warm(false); for (const w of this.warm) w.root.visible = false; }
   }
 
   /**
@@ -302,6 +313,7 @@ export class BuggySystem {
   /** E while driving: get out, unless a race owns the buggy (then say how to leave instead) */
   requestExit(): boolean {
     if (!this.driving) return false;
+    if (this.exitLock?.car) { this.exitLock.car(); return false; }
     if (this.exitLock) { this.toast(this.exitLock.toast, 3000); return false; }
     this.exit();
     return true;
@@ -345,9 +357,9 @@ export class BuggySystem {
       this.opts.player?.feet.copy(this.driving.body.pos);
     }
     if (this.driving) {
-      this.driving.body.freePlay = !this.exitLock; // race-owned rides stay gravity + pushers
-      this.driving.body.driverPush = !this.exitLock; // (W there is the race's own shove, under 15 mph, and its stride key)
-      this.driving.body.racePush = !!this.exitLock;
+      this.driving.body.freePlay = !this.buggyRace; // race-owned rides stay gravity + pushers
+      this.driving.body.driverPush = !this.buggyRace; // (W there is the race's own shove, under 15 mph, and its stride key)
+      this.driving.body.racePush = this.buggyRace;
     }
     const none = { steer: 0, brake: 0, push: 0 };
     const cam = this.opts.camera.position;
@@ -357,9 +369,19 @@ export class BuggySystem {
       const far = Math.hypot(b.body.pos.x - cam.x, b.body.pos.z - cam.z) > DRAW_DIST;
       b.visual.root.visible = !far;
       if (!far) b.sync();
+      if (b.body.occupied && b.body.spec.tyres) this.leave(b.body, dt);
     }
+    this.dt = dt;
     this.remote.update(dt);
+    this.skids.update(dt, this.opts.camera);
     this.updateHud();
+  }
+
+  private dt = 0;
+  /** what its tyres leave on the road, near enough to see */
+  private leave(b: BuggyBody, dt: number) {
+    const c = this.opts.camera.position;
+    if (Math.hypot(b.pos.x - c.x, b.pos.z - c.z) < 120) this.skids.add(b, this.world, dt);
   }
 
   private viewer(): { pos: THREE.Vector3; yaw: number } {
@@ -454,7 +476,7 @@ export class BuggySystem {
     this.hudAt = now + 250;
     if (this.driving && this.hud) {
       const b = this.driving.body;
-      const kmh = Math.abs(b.v) * 3.6;
+      const kmh = b.speed * 3.6;
       const state = b.tipped ? (Math.abs(b.v) < 0.3 ? 'TIPPED: Space to stand it up' : 'TIPPED') : !b.grounded ? 'airborne' : b.events.scrape > 0 ? 'scraping' : '';
       // keys live in the bottom controls strip; in a race the race HUD shows the speed, so only a state is worth a panel
       const text = `${b.spec.name}  ${kmh.toFixed(0).padStart(3)} km/h ${(kmh / 1.609).toFixed(0).padStart(3)} mph` +
@@ -471,6 +493,7 @@ export class BuggySystem {
     for (const [t, fn] of this.listeners) removeEventListener(t, fn);
     for (const b of [...this.buggies]) this.remove(b);
     this.remote.dispose();
+    this.skids.dispose();
     this.hud?.remove();
     this.toastEl?.remove();
     this.group.removeFromParent();

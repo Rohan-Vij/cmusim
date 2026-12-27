@@ -14,6 +14,13 @@ import { Course, RACE, raceKey } from '../../src/race/core.ts';
 
 const COURSE_JSON = fileURLToPath(new URL('../../data/race/course.json', import.meta.url));
 
+const STREET_JSON = fileURLToPath(new URL('../../data/race/street_course.json', import.meta.url));
+
+/** The race car's street race (src/race/street.ts): the same rules on its own course, under its own key and leaderboard. */
+export function registerStreet(registry, { course = loadCourse(STREET_JSON), clock = Date.now } = {}) {
+  return register(registry, { course, clock, key: 'street-race' });
+}
+
 /** The course the server times against (data/race/course.json, built by data/race/build_course.py). */
 export function loadCourse(path = COURSE_JSON) {
   return new Course(JSON.parse(readFileSync(path, 'utf8')));
@@ -26,7 +33,7 @@ export function loadCourse(path = COURSE_JSON) {
  * global list), judged by the IP each host last sent from (in memory: after a restart, hosts that don't come back are
  * swept out by the World anyway).
  */
-export function register(registry, { course = loadCourse(), clock = Date.now } = {}) {
+export function register(registry, { course = loadCourse(), clock = Date.now, key = 'race' } = {}) {
   const def = raceKey(course, clock);
   /** identity -> the IP it last sent an op from */
   const ipOf = new Map();
@@ -46,7 +53,7 @@ export function register(registry, { course = loadCourse(), clock = Date.now } =
     return true;
   };
   const spec = { ...def, validate };
-  registry.registerKey('race', spec);
+  registry.registerKey(key, spec);
   return spec;
 }
 
