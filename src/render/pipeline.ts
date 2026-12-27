@@ -16,6 +16,7 @@ import { fitDevice, sceneColour, type Device } from './deviceFit';
 import type { BounceLighting } from './bounce';
 import { SkyEnvironment } from './environment';
 import { gpuTier, rendererString } from './gpuTier';
+import { rearView } from './rearView';
 import { createGradePass } from './grade';
 import { LampRegistry } from './lamps';
 import { lampOn, type Solids } from './lampField';
@@ -862,6 +863,32 @@ export class RenderPipeline {
 
   render() {
     if (!this.cinemaFx?.render()) this.renderOnce();
+    this.over?.(this, this.renderer);
+  }
+
+  /** draws over the finished frame (the race car's mirror, src/vehicles/mirror.ts) */
+  over: ((p: RenderPipeline, r: THREE.WebGLRenderer) => void) | null = null;
+
+  /** the display grade's uniforms, for what draws over the frame */
+  get grade(): Record<string, THREE.IUniform> { return (this.chain.lean ?? classic(this.chain)!).grade.uniforms; }
+
+  /**
+   * A small extra view of the scene into `to`, after the frame's own (render()): the frame's shadow maps, lights and
+   * matrices as they are, linear colour, nothing smaller than `small` (radius over distance; > 0).
+   */
+  glance(cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget, small: number) {
+    const r = this.renderer, sm = r.shadowMap, scene = this.scene, had = r.getRenderTarget(), pending = sm.needsUpdate, auto = scene.matrixWorldAutoUpdate;
+    sm.needsUpdate = false;
+    scene.matrixWorldAutoUpdate = false;
+    cam.layers.mask = this.camera.layers.mask;
+    const undo = rearView.hooks.map((f) => f());
+    r.setRenderTarget(to);
+    try { this.cull.glance(small, () => r.render(scene, cam)); } finally {
+      for (const f of undo) f();
+      scene.matrixWorldAutoUpdate = auto;
+      sm.needsUpdate = pending;
+      r.setRenderTarget(had);
+    }
   }
 
   /** one pass of the scene and the post chain (render(); the cinema sub-frames call it once per sub-frame) */
@@ -1101,7 +1128,8 @@ export class RenderPipeline {
    * until the GPU finished it. Blocks for that long; call it before the frame's own render, which then replaces it.
    */
   probeFrame(turn: number): { cpuMs: number; totalMs: number } {
-    const gl = this.renderer.getContext(), cam = this.camera, px = new Uint8Array(4), q = cam.quaternion.clone();
+    const gl = this.renderer.getContext(), cam = this.camera, px = new Uint8Array(4), q = cam.quaternion.clone(), over = this.over;
+    this.over = null; // (the mirror takes a picture only now and then: it would blur what a preset costs)
     const finish = () => { this.renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
     finish(); // whatever was queued before
     cam.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
@@ -1111,6 +1139,7 @@ export class RenderPipeline {
     const t1 = performance.now();
     finish();
     const t2 = performance.now();
+    this.over = over;
     cam.quaternion.copy(q);
     cam.updateMatrixWorld();
     return { cpuMs: t1 - t0, totalMs: t2 - t0 };

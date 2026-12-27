@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bareSegments, hazeColour, hazeShellGeometry, SEG } from './bareTrees';
+import { rearView } from '../render/rearView';
 import { impostorGeometry, impostorMaterial, impostorUniforms } from './impostors';
 import { crownDepthMaterial, crownMaterial, hazeMaterial, treeUniforms, woodDepthMaterial, woodMaterial } from './treeMaterials';
 import type { Archetype, TreeItem, TreeSet } from './trees';
@@ -265,6 +266,7 @@ export class TreeField extends THREE.LOD {
     this.name = 'trees:field';
     this.matrixAutoUpdate = false;
     this.q = treeQuality(quality);
+    rearView.hooks.push(() => this.asCards());
     const inner = set.inner;
     for (const key of [...inner.cells.keys()].sort()) {
       const list = inner.cells.get(key)!;
@@ -300,6 +302,14 @@ export class TreeField extends THREE.LOD {
       if (this.warming) for (const m of [...this.parts.map((p) => p.im), ...this.far, ...this.casters]) m.visible = true;
       else this.applyMode();
     });
+  }
+
+  /** the car's mirror looks where no 3D tree is packed: there the cards draw them all, from close by on */
+  private asCards() {
+    const fade = impostorUniforms.uImpFade.value, x = fade.x, y = fade.y, shown = this.parts.filter((p) => p.im.visible);
+    fade.set(5, 3);
+    for (const p of shown) p.im.visible = false;
+    return () => { fade.set(x, y); for (const p of shown) p.im.visible = true; };
   }
 
   // ------------------------------------------------------------------ parts

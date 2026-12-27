@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { nyOffsetMin } from '../../atmosphere/astro';
 import { env } from '../../env';
+import { rearView } from '../../render/rearView';
 import type { Body, MakePart, NpcContext, NpcPart } from '../types';
 import { BusService } from './buses';
 import { BusSigns } from './busSigns';
@@ -40,7 +41,7 @@ export const makeCars: MakePart = async (ctx: NpcContext): Promise<NpcPart> => {
     if (d < close * close) return true;
     if (d > notice * notice) return false;
     ball.center.set(x, ctx.ground(x, y) + 1.5, -y);
-    return frustum.intersectsSphere(ball);
+    return frustum.intersectsSphere(ball) || rearView.sees(x, ball.center.y, -y, ball.radius);
   };
   const look = () => { camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); };
   const focus = { x: 0, y: 0 };

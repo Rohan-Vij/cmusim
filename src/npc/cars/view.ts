@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { env } from '../../env';
+import { rearView } from '../../render/rearView';
 import { SHADOW_PROXY_LAYER } from '../../render/shadowPolicy';
 import { BusService } from './buses';
 import type { BusSigns } from './busSigns';
@@ -211,6 +212,9 @@ export class TrafficView {
       let inside = true;
       const fresh = s.hx === 0 && s.hy === 0;
       if (!fresh) for (let q = 0; q < 6 && inside; q++) { const pl = planes[q], n = pl.normal; inside = n.x * places.x[k] + n.y * places.z[k] - n.z * places.y[k] + pl.constant > -R - 6; }
+      // (or in the race car's mirror, where it is small)
+      const mirrored = !inside && rearView.sees(places.x[k], places.z[k], -places.y[k], R + 6);
+      inside ||= mirrored;
       if (!inside && away > 16000 && ((this.tick + k) & 3) !== 0) continue;
       const up = places.z[k] - cy;
       places.place(c, !fresh && away + up * up > 120 * 120);
@@ -233,7 +237,7 @@ export class TrafficView {
 
       // level, with some give so that it does not flicker between two
       const L0 = levels.near * (s.level === 0 ? 1.08 : 1), L1 = levels.mid * (s.level <= 1 ? 1.06 : 1);
-      const level = dist < L0 ? 0 : dist < L1 ? 1 : 2;
+      const level = mirrored ? (dist < L1 * rearView.scale ? 1 : 2) : dist < L0 ? 0 : dist < L1 ? 1 : 2;
       s.level = level;
 
       // lamps

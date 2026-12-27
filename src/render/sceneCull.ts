@@ -38,6 +38,8 @@ const LEVEL_FRAMES = 8, JUMP = 20;
 const MERGE_MS = 2, WARM_IDLE = 30, AHEAD = 60;
 /** smaller ones hide too little to be worth a second draw */
 const DEPTH_SIZE = 0.3;
+/** m: bigger objects are tested by their box too in a glance(). Their balls reach round a camera that stands beside them */
+const BOXED = 12;
 /** a near LOD level is merged when the camera comes this close (metres) to where it takes over */
 const LEVEL_MARGIN = 150;
 
@@ -139,7 +141,7 @@ export class SceneCull {
   /** can this material draw now? One still compiling is left out of the frame, and its depth alone would be a hole */
   drawable: (m: THREE.Material) => boolean = () => true;
   /** drawables in the static roots, what each walk of the last frame kept [camera, cascade 0, cascade 1], draw batches */
-  readonly stats = { leaves: 0, units: 0, kept: [0, 0, 0], batches: 0, batched: 0, waiting: 0, singles: 0 };
+  readonly stats = { leaves: 0, units: 0, kept: [0, 0, 0], batches: 0, batched: 0, waiting: 0, singles: 0, glance: 0 };
   /** GPU memory of the batches merged so far, MB */
   get batchMB() { return this.batches.reduce((n, b) => n + b.bytes, 0) / 2 ** 20; }
   private readonly roots: Root[] = [];
@@ -159,6 +161,8 @@ export class SceneCull {
   private cursor = 0;
   private cursorLeaf = 0;
   private camera!: THREE.Camera;
+  /** inside glance(): what is smaller than this (radius over distance) stays out; 0 otherwise */
+  private small = 0;
 
   constructor(renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene, sun: SunLight) {
     installMultiDraw(renderer);
@@ -396,10 +400,25 @@ export class SceneCull {
 
   // ---------------------------------------------------------------- per render
 
+  /**
+   * One more look at the scene after this frame's own render (the race car's mirror), from close to its camera. Nothing
+   * the next frame builds on moves: LODs keep the level the main camera gave them, no draw batch is merged or uploaded
+   * for it (what isn't yet stays out), and what is small in it is left out.
+   */
+  glance(small: number, render: () => void) {
+    this.small = small;
+    try { render(); } finally { this.end(); this.small = 0; }
+  }
+
   private begin(camera: THREE.Camera) {
     if (!this.on || this.bypass || this.full || !this.roots.length) return;
     this.full = this.scene.children;
     this.camera = camera;
+    if (this.small) {
+      for (const r of this.roots) for (const p of r.parents) { this.saved.push(p.children); p.children = NONE; }
+      this.look(camera);
+      return;
+    }
     this.frame++;
     this.budget = this.dry ? 0 : MERGE_MS;
     this.stats.singles = 0;
@@ -411,12 +430,40 @@ export class SceneCull {
     }
     if (!this.stale) this.recheck();
     this.stale = false;
+    this.look(camera);
+    this.levels(camera);
+    if (this.warming && this.batching && !this.dry) this.warm();
+  }
+
+  private readonly boxes = new WeakMap<THREE.Object3D, THREE.Box3 | null>();
+  /** does the world box of a (frozen) object touch the planes P? */
+  private boxIn(o: THREE.Object3D): boolean {
+    let b = this.boxes.get(o);
+    if (b === undefined) {
+      const m = o as THREE.InstancedMesh, g = m.geometry;
+      const own = m.isInstancedMesh ? m.boundingBox : g.boundingBox;
+      if (!own && !m.isInstancedMesh && (g.attributes.position as THREE.BufferAttribute).array) {
+        if (performance.now() > this.boxUntil) return true; // the rest in the next looks
+        g.computeBoundingBox();
+      }
+      const from = own ?? (m.isInstancedMesh ? null : g.boundingBox);
+      this.boxes.set(o, b = from ? from.clone().applyMatrix4(o.matrixWorld) : null);
+    }
+    if (!b) return true;
+    const { min, max } = b;
+    for (let p = 0; p < 24; p += 4) {
+      if (P[p] * (P[p] > 0 ? max.x : min.x) + P[p + 1] * (P[p + 1] > 0 ? max.y : min.y) + P[p + 2] * (P[p + 2] > 0 ? max.z : min.z) + P[p + 3] < 0) return false;
+    }
+    return true;
+  }
+  private boxUntil = 0;
+
+  private look(camera: THREE.Camera) {
+    this.boxUntil = performance.now() + 0.5;
     this.eye.setFromMatrixPosition(camera.matrixWorld);
     _m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     _frustum.setFromProjectionMatrix(_m, camera.coordinateSystem, (camera as unknown as { reversedDepth?: boolean }).reversedDepth);
     this.select(_frustum, false, 0);
-    this.levels(camera);
-    if (this.warming && this.batching && !this.dry) this.warm();
   }
 
   /** Merge b within what is left of this frame's budget; false when it needs more frames. */
@@ -527,7 +574,13 @@ export class SceneCull {
     }
     for (const b of this.batches) b.begin(pass);
     const ex = this.eye.x, ey = this.eye.y, ez = this.eye.z;
-    const depthFirst = !casters && this.depthSize < Infinity && !this.scene.overrideMaterial, size2 = this.depthSize * this.depthSize;
+    const small = this.small, small2 = small * small;
+    /** too small to see in a glance */
+    const tiny = (a: Float32Array, k: number) => {
+      const dx = a[k] - ex, dy = a[k + 1] - ey, dz = a[k + 2] - ez;
+      return a[k + 3] * a[k + 3] < small2 * (dx * dx + dy * dy + dz * dz);
+    };
+    const depthFirst = !casters && !small && this.depthSize < Infinity && !this.scene.overrideMaterial, size2 = this.depthSize * this.depthSize;
     for (let c = 0; c < all.length; c++) {
       const r = this.byRoot.get(all[c]);
       if (!r) { out.push(all[c]); continue; }
@@ -543,7 +596,8 @@ export class SceneCull {
           const uf = uflags[u];
           const ut = casters && !(uf & CASTERS) ? 0 : ct === 2 ? 2 : test(bounds, u * 4) || (uf & UNCULLED ? 1 : 0);
           if (!ut || !shown(nodes[u], parent[u])) { u = next[u]; continue; }
-          if ((uf & LOD) && stamp[u] !== frame) {
+          if (small && !(uf & UNCULLED) && tiny(bounds, u * 4)) { u = next[u]; continue; }
+          if ((uf & LOD) && stamp[u] !== frame && !small) {
             stamp[u] = frame;
             const lod = nodes[u] as THREE.LOD;
             if (lod.autoUpdate && lod.layers.test(camera.layers)) lod.update(camera);
@@ -554,6 +608,7 @@ export class SceneCull {
             if (casters && !(fl & CASTERS)) continue;
             if (!sure && !(fl & UNCULLED) && !test(spheres, k)) continue;
             const o = leaves[l];
+            if (small && !(fl & UNCULLED) && (tiny(spheres, k) || (spheres[k + 3] > BOXED && !this.boxIn(o)))) continue;
             if (seen[l] < frame * 2) seen[l] = frame * 2 + (shown(o, nodes[u]) && (o as THREE.InstancedMesh).count !== 0 ? 1 : 0);
             if (seen[l] === frame * 2) continue;
             const b = batch[l];
@@ -575,11 +630,12 @@ export class SceneCull {
       for (const o of r.atoms) if (shown(o, this.scene)) out.push(o);
     }
     for (const b of this.batches) {
+      if (small && b.waiting) continue;
       if (!this.dry && b.shows(pass) && !this.merged(b)) { this.apart(b, pass, out); continue; }
       const m = b.end(pass, this.dry);
       if (m) out.push(m);
     }
-    this.stats.kept[pass] = out.length;
+    if (small) this.stats.glance = out.length; else this.stats.kept[pass] = out.length;
     this.scene.children = out;
   }
 }

@@ -337,6 +337,9 @@ async function main() {
     clearTraffic: (x, y, r) => (api.npc as import('./npc').NpcHandle | null | undefined)?.parts.cars?.clear?.(x, y, r),
   });
 
+  pipeline.over = play.buggies.mirror.draw;
+  addEventListener('cmusim:warmup', (e) => { if ((e as CustomEvent).detail?.phase === 'begin') play.buggies.mirror.warm(renderer); });
+
   // height-source debug view: its own chunk, loaded on ?debug or the first ` press (B spawns a buggy)
   let debug: DebugView | null = null;
   let debugLoading: Promise<DebugView> | null = null;

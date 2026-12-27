@@ -96,6 +96,11 @@ html.touch #race-lobby .keys::after { font-size: var(--ui-fs-sm);
   content: "Left stick: steer | STRIDE: tap on each beat of your pusher | HAND-OFF: when the marker is in the green | BRAKE | menu > LOBBY to leave"; }
 html.touch #race-lobby .keys.street::after { content: "Left stick: steer | DRIVE | BRAKE, then back up | DRIFT: handbrake | RESET: back on the road | menu > RACE to leave. The traffic is real and does not know about the race."; }
 html.touch #race-hud { top: var(--t-st); }
+html.touch #car-mirror { top: var(--t-st); }
+html.touch body:has(#race-hud:not([hidden])) #car-mirror { top: calc(var(--t-st) + 56px + 6px); }
+@media (max-width: 640px) {
+  html.touch #car-mirror, html.touch body:has(#race-hud:not([hidden])) #car-mirror { top: var(--t-st); left: calc(var(--t-sl) + 88px); right: calc(var(--t-sr) + 56px); height: 48px; }
+}
 @media (max-width: 640px) {
   html.touch #race-hud { top: calc(var(--t-st) + 56px); }
   html.touch #race-splits, html.touch #race-warn, html.touch #race-toast { top: calc(var(--t-st) + 56px + 2 * 46px + 14px); }
