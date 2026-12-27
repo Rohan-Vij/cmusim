@@ -39,34 +39,30 @@ export const CM_HEAD_DECL = /* glsl */ `
 uniform int uHeadN;
 uniform vec4 uHead[ ${HEAD_MAX * HEAD_VECS} ];
 const vec3 CM_HEAD_COLOUR = vec3( 0.93, 0.98, 1.0 );
+float cmHeadStop( int i, int j ) { return dot( uHead[ i + 2 + ( j >> 2 ) ], vec4( equal( ivec4( j & 3 ), ivec4( 0, 1, 2, 3 ) ) ) ); }
 float cmHeadAt( int i, vec3 p, out vec3 l ) {
-  vec4 a = uHead[ i ], b = uHead[ i + 1 ];
-  vec3 d = p - a.xyz;
-  l = vec3( 0.0, 1.0, 0.0 );
-  float z = dot( d, b.xyz );
-  if ( z < 0.1 || z > ${f(HEAD_REACH)} ) return 0.0;
-  vec2 r = normalize( vec2( - b.z, b.x ) );
-  float x = dot( d.xz, r );
-  if ( abs( x ) > z * ${f(HEAD_WIDE)} + 0.3 ) return 0.0;
-  vec3 up = cross( vec3( r.x, 0.0, r.y ), b.xyz );
-  float az = x / ( z + 0.35 ), e = dot( d, up ) / z;
-  // what stands in the way: 1 / distance runs straight along a flat wall
-  float c = clamp( az * ${f(0.5 / HEAD_WIDE)} + 0.5, 0.0, 1.0 ) * ${f(HEAD_COLS - 1)};
-  int j = min( int( c ), ${HEAD_COLS - 2} );
-  float s = mix( uHead[ i + 2 + ( j >> 2 ) ][ j & 3 ], uHead[ i + 2 + ( ( j + 1 ) >> 2 ) ][ ( j + 1 ) & 3 ], c - float( j ) );
-  float open = 1.0 - smoothstep( 1.0, 1.25, ( z - 0.45 ) * s );
-  if ( open <= 0.0 ) return 0.0;
-  // two lamps, side by side up close and one further on
-  vec2 t = ( vec2( x ) + vec2( ${f(HEAD_APART)}, - ${f(HEAD_APART)} ) ) / z, t2 = t * t;
-  vec2 lobe = 0.5 * exp( - 3.6 * t2 ) + 0.5 * exp( - 45.0 * ( t - 0.03 ) * ( t - 0.03 ) );
-  float across = 0.5 * ( lobe.x + lobe.y ) * ( 1.0 - smoothstep( 0.6, ${f(HEAD_WIDE)}, abs( az ) ) );
-  float edge = 0.012 + 0.045 * smoothstep( 0.03, 0.22, az );
-  float below = 1.0 - smoothstep( edge - 0.01, edge + 0.012, e );
-  float stray = 0.15 * exp( - 5.0 * max( e, 0.0 ) );
-  // (little goes down in front of the car, so the road is lit evenly, and a wall up close doesn't burn out)
-  float near = z * z / ( z * z + 38.0 ), far = 1.0 - smoothstep( ${f(HEAD_REACH * 0.5)}, ${f(HEAD_REACH)}, z );
+  vec4 a = uHead[ i ];
+  vec3 b = uHead[ i + 1 ].xyz, d = p - a.xyz;
   l = - normalize( d );
-  return a.w * across * mix( stray, 1.0, below ) * open * near * far / ( 1.0 + z * z * 0.002 );
+  vec2 r = normalize( vec2( - b.z, b.x ) );
+  float z = dot( d, b ), x = dot( d.xz, r ), k = 0.0;
+  if ( z > 0.1 && z < ${f(HEAD_REACH)} && abs( x ) < z * ${f(HEAD_WIDE)} + 0.3 ) { // (one block, no early returns: the D3D compiler takes far longer over those)
+    float az = x / ( z + 0.35 ), e = dot( d, cross( vec3( r.x, 0.0, r.y ), b ) ) / z;
+    // what stands in the way: 1 / distance runs straight along a flat wall
+    float c = clamp( az * ${f(0.5 / HEAD_WIDE)} + 0.5, 0.0, 1.0 ) * ${f(HEAD_COLS - 1)};
+    int j = min( int( c ), ${HEAD_COLS - 2} );
+    float open = 1.0 - smoothstep( 1.0, 1.25, ( z - 0.45 ) * mix( cmHeadStop( i, j ), cmHeadStop( i, j + 1 ), c - float( j ) ) );
+    // two lamps, side by side up close and one further on
+    vec2 t = ( vec2( x ) + vec2( ${f(HEAD_APART)}, - ${f(HEAD_APART)} ) ) / z, u = t - 0.03;
+    float across = 0.25 * dot( exp( - 3.6 * t * t ) + exp( - 45.0 * u * u ), vec2( 1.0 ) ) * ( 1.0 - smoothstep( 0.6, ${f(HEAD_WIDE)}, abs( az ) ) );
+    float edge = 0.012 + 0.045 * smoothstep( 0.03, 0.22, az );
+    float below = 1.0 - smoothstep( edge - 0.01, edge + 0.012, e );
+    float stray = 0.15 * exp( - 5.0 * max( e, 0.0 ) );
+    // (little goes down in front of the car, so the road is lit evenly, and a wall up close doesn't burn out)
+    float far = ( 1.0 - smoothstep( ${f(HEAD_REACH * 0.5)}, ${f(HEAD_REACH)}, z ) ) / ( 1.0 + z * z * 0.002 );
+    k = a.w * across * mix( stray, 1.0, below ) * open * far * z * z / ( z * z + 38.0 );
+  }
+  return k;
 }
 `;
 
