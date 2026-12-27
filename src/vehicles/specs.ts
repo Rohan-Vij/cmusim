@@ -60,6 +60,8 @@ export interface BuggySpec extends VariantDef {
   eye?: { up: number; fwd: number; /** looks down by (rad) */ down?: number };
   /** has raceCarLive.ts: lamps, a steering wheel that turns, a dash */
   live?: boolean;
+  /** rides up kerbs and low edges (a buggy stops at them) */
+  climbsKerbs?: boolean;
   /** the chase camera, back and up (absent: the buggies') */
   chase?: { back: number; up: number };
   /** shell section at length fraction s (0 nose .. 1 tail), in metres above the road */
@@ -167,10 +169,11 @@ export const RACECAR: BuggySpec = {
   // slicks let go long before it lifts a wheel
   tipAccel: 9.81 * (TRACK / 2) / 0.28,
   circles: [REACH, REACH / 3, -REACH / 3, -REACH], radius: RADIUS,
-  motor: { max: 31, acc: 11 },
+  motor: { max: 38.8, acc: 13.2 },
   steerRate: 2.2,
   eye: { up: 0.775, fwd: -0.47, down: 0.13 },
   live: true,
+  climbsKerbs: true,
   chase: { back: 4.9, up: 1.55 },
   section: racecarSection,
 };

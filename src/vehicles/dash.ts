@@ -8,6 +8,8 @@ export function lampsWanted(s: LightSwitch, occupied: boolean, night: number, we
   return occupied && (s === 'on' || (s === 'auto' && (night > 0.2 || wet > 0.08)));
 }
 
+/** lights in the row along the top */
+export const LEDS = 24;
 const KWH = 6.5;
 /** The battery: power drawn from throttle and speed, some of it won back by braking. It never strands you. */
 export class Pack {
@@ -27,8 +29,8 @@ export function dashBars(body: Pick<BuggyBody, 'v' | 'spec'>, pack: Pack) {
   const v = Math.abs(body.v);
   return {
     mph: Math.round(v * 2.23694),
-    leds: Math.min(14, Math.round((v / ((body.spec.motor?.max ?? 31) * 0.92)) * 14)),
-    power: Math.abs(pack.kw) / 28,
+    leds: Math.min(LEDS, Math.round((v / ((body.spec.motor?.max ?? 31) * 0.78)) * LEDS)),
+    power: Math.abs(pack.kw) / 40,
     gear: body.v < -0.15 ? 'R' : v < 0.15 ? 'N' : 'D',
   };
 }

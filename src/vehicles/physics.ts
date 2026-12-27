@@ -69,6 +69,8 @@ const FREE_GRADE = 0.35;    // the motor fades out on grades steeper than this
 const STEER_RATE = 0.9;      // rad/s at the wheels
 const SUBSTEP_MOVE = 0.25;   // m per substep at most
 const MAX_SUBSTEPS = 12;
+/** where the race car feels for walls (m up): a kerb or a low edge goes under, its wheels ride up onto what is lower than the first */
+const OVER_KERBS = [0.24, 0.4];
 const SKIN = 0.03;           // m kept from walls
 const RESTITUTION = 0.2;
 /** a vehicle's box this high over the road (m) meets the shell */
@@ -232,6 +234,9 @@ export class BuggyBody {
     this.place(this.pos.x, this.pos.z, this.yaw, world);
   }
 
+  /** the ground or deck under (x, z), from about the height `ref` (the headlight beam lies on it) */
+  groundAt(world: BuggyWorld, x: number, z: number, ref: number) { return groundAt(world, x, z, ref); }
+
   wake() { this.sleeping = false; }
 
   /** Advance dt seconds (substepped so no move is longer than SUBSTEP_MOVE). */
@@ -394,7 +399,7 @@ export class BuggyBody {
       const w = ws[i];
       const x = this.pos.x - s * w.fwd + c * w.x;
       const z = this.pos.z - c * w.fwd - s * w.x;
-      this.wheelH[i] = groundAt(world, x, z, ref);
+      this.wheelH[i] = groundAt(world, x, z, ref, sp.climbsKerbs ? OVER_KERBS[0] : STEP_UP);
     }
     if (ws.length === 4) {
       // the race car: FL, FR, RL, RR; the plane through the axles' middles, tilted by the mean of both sides
@@ -480,7 +485,7 @@ export class BuggyBody {
         if (wnx * ux + wnz * uz < 0.15) continue;
         const px = this.pos.x - s * p.fwd + c * p.x, pz = this.pos.z - c * p.fwd - s * p.x;
         if (world.raycast) {
-          for (const hgt of [0.09, 0.32]) {
+          for (const hgt of this.spec.climbsKerbs ? OVER_KERBS : [0.09, 0.32]) {
             _o.set(px, this.pos.y + hgt + p.fwd * Math.tan(this.pitch), pz);
             _d.set(ux, 0, uz);
             const r = world.raycast(_o, _d, len + SKIN);
@@ -496,11 +501,11 @@ export class BuggyBody {
         if (curbs) {
           const ch = curbs.cross(px, pz, px + ux * (len + SKIN), pz + uz * (len + SKIN));
           if (ch) {
-            if (ch.up) {
+            if (ch.up && !this.spec.climbsKerbs) {
               const t = Math.max(0, ch.t * (len + SKIN) - SKIN);
               if (t < tMin) { tMin = t; nx = ch.nx; nz = ch.nz; other = null; hit = true; }
             } else if (p.nf > 0.5) {
-              // nose drops off a kerb: a jolt
+              // the nose drops off a kerb, or the race car's rides up one: a jolt
               this.events.bump = Math.max(this.events.bump, 1.5);
             }
           }
@@ -651,14 +656,14 @@ export class BuggyBody {
 }
 
 /** Ground under a wheel: terrain, or a collider top within STEP_UP above it (bridges, decks, plates). */
-function groundAt(world: BuggyWorld, x: number, z: number, ref: number): number {
+function groundAt(world: BuggyWorld, x: number, z: number, ref: number, step = STEP_UP): number {
   let h = world.heightAt(x, z);
   if (world.raycast) {
-    const top = Math.max(h, ref) + STEP_UP + 0.25;
+    const top = Math.max(h, ref) + step + 0.25;
     _o.set(x, top, z);
     _d.set(0, -1, 0);
     const r = world.raycast(_o, _d, top - h + 0.5);
-    if (r && r.normal.y > 0.6 && r.point.y > h && r.point.y <= Math.max(h, ref) + STEP_UP) h = r.point.y;
+    if (r && r.normal.y > 0.6 && r.point.y > h && r.point.y <= Math.max(h, ref) + step) h = r.point.y;
   }
   return h;
 }

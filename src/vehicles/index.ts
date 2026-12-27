@@ -209,6 +209,7 @@ export class BuggySystem {
     const body = new BuggyBody(spec);
     body.place(at.x, at.z, yaw, this.world);
     const visual = this.models.create(spec.id);
+    if (visual.live) visual.live.world = this.world;
     const id = this.nextId++;
     const self = this;
     const b: Buggy = {

@@ -313,7 +313,7 @@ export class World {
   private bumpT = -9;
   /** the race car's electric whine, where the last roll() was placed */
   private motor(id: number, v: number, mine: boolean) {
-    this.e.loop(id, 'motor', (mine ? 0.1 : 0.16) * (0.25 + 0.75 * clamp(v / 25, 0, 1)), 0.4 + 0.062 * Math.min(v, 32), 0.08);
+    this.e.loop(id, 'motor', (mine ? 0.1 : 0.16) * (0.25 + 0.75 * clamp(v / 25, 0, 1)), 0.4 + 0.052 * Math.min(v, 38), 0.08);
   }
   private roll(id: number, x: number, y: number, z: number, v: number, vx: number, vz: number, mine: boolean) {
     const e = this.e;

@@ -76,7 +76,7 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 |---|---|
 | B | put Carnegie Mellon Racing's electric race car in front of you (on a road, path or plaza; it lines up with the road). Buggies are for the race (R) |
 | E | get in (within about 2 m) / get out. E on a tipped buggy stands it back up first |
-| W | drive: the race car pulls to about 65 mph. Rolling backwards in free play, W brakes the roll and pulls forward |
+| W | drive: the race car pulls to about 70 mph and rides up curbs. Rolling backwards in free play, W brakes the roll and pulls forward |
 | S | brake; once stopped, hold to back up (up to 3 m/s; in a race too) |
 | Space | brake |
 | A / D | steer |

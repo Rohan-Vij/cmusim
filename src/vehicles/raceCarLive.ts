@@ -4,7 +4,8 @@
  * BuggyVisual makes one per race car (own, parked and remote) and calls update() from sync().
  *
  * Lamps share five materials between all cars, of the paint's own program (only the emission differs); a lamp changes state by
- * taking another one. The light on the road is the traffic's (src/npc/cars/material.ts groundMaterial). Places are in the car's
+ * taking another one. The light on the road has the traffic's look (src/npc/cars/material.ts groundMaterial), laid over the ground and
+ * up what stands in its way (beam.ts). Places are in the car's
  * frame, three.js axes: x right, y up, -z ahead; they fit blender/vehicles/build_racecar.py.
  */
 import * as THREE from 'three';
@@ -13,19 +14,21 @@ import { env } from '../env';
 import { groundMaterial } from '../npc/cars/material';
 import { fontCss } from '../render/groundText';
 import { finalizeMaterial } from '../render/materials';
-import { Pack, dashBars, lampsWanted, type LightSwitch } from './dash';
-import type { BuggyBody } from './physics';
+import { Beam } from './beam';
+import { LEDS, Pack, dashBars, lampsWanted, type LightSwitch } from './dash';
+import type { BuggyBody, BuggyWorld } from './physics';
 
-const WHEEL = new THREE.Vector3(0, 0.557, 0.125);
+const WHEEL = new THREE.Vector3(0, 0.538, 0.128);
 /** the steering column leans back: the wheel's face looks up at the driver */
 const WHEEL_TILT = -28 * Math.PI / 180;
 /** turns of the steering wheel per turn of the road wheels */
-const RATIO = 2;
+const RATIO = 1.6;
 const ELBOW = [new THREE.Vector3(-0.235, 0.465, 0.36), new THREE.Vector3(0.235, 0.465, 0.36)];
 const GRIP = [new THREE.Vector3(-0.118, 0, 0.012), new THREE.Vector3(0.118, 0, 0.012)];
-const DASH = { y: 0.672, z: -0.02, w: 0.215, h: 0.1, tilt: -14 * Math.PI / 180 };
+/** a low strip under the line of sight: the road shows right above the nose */
+const DASH = { y: 0.632, z: -0.02, w: 0.336, h: 0.056, tilt: -16 * Math.PI / 180 };
 const NOSE = 1.05;
-const TEX_W = 688, TEX_H = 320;
+const TEX_W = 1200, TEX_H = 200;
 const UP = new THREE.Vector3(0, 1, 0);
 
 // ------------------------------------------------------------------------------------------------ geometry
@@ -81,15 +84,14 @@ function build() {
   const housing = merge(
     ...pod(-1), ...pod(1),
     part(box(0.3, 0.045, 0.016), dark, at(0, 0.31, 1.069)),
-    part(box(DASH.w + 0.02, DASH.h + 0.02, 0.018), dark, at(0, DASH.y, DASH.z - 0.0105, DASH.tilt)),
-    part(box(0.05, 0.07, 0.014), dark, at(0, 0.592, DASH.z - 0.018)),
+    part(box(DASH.w + 0.012, DASH.h + 0.01, 0.018), dark, at(0, DASH.y, DASH.z - 0.0105, DASH.tilt)),
+    part(box(0.09, 0.05, 0.014), dark, at(0, 0.588, DASH.z - 0.018)),
   );
   const lens = merge(...[-1, 1].map((s) => part(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 14), '#f4f2ea', at(s * 0.228, 0.385, -NOSE - 0.014, Math.PI / 2))));
   const strips = merge(...[-1, 1].map((s) => part(box(0.014, 0.24, 0.014), '#7a0f14', at(s * 0.5, 0.93, 1.441))));
   const bar = part(box(0.27, 0.026, 0.01), '#7a0f14', at(0, 0.31, 1.079));
   const screen = new THREE.PlaneGeometry(DASH.w, DASH.h);
-  const pool = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-  return { wheel, hands, arm, housing, lens, strips, bar, screen, pool };
+  return { wheel, hands, arm, housing, lens, strips, bar, screen };
 }
 
 // ------------------------------------------------------------------------------------------------ shared materials
@@ -109,7 +111,29 @@ function shared(paint: THREE.Material): Kit {
     m.name = `RaceCar:${k}`;
     lamps[k] = finalizeMaterial(m, 'emissive');
   }
-  return kit = { geo: build(), paint, lamps, ground: groundMaterial() };
+  return kit = { geo: build(), paint, lamps, ground: beamMaterial() };
+}
+
+/** the traffic's pool of light, on points of its own (beam.ts) instead of a flat patch */
+function beamMaterial() {
+  const m = groundMaterial();
+  m.name = 'racecar-beam';
+  m.side = THREE.DoubleSide;
+  m.vertexShader = /* glsl */ `
+attribute vec3 aLook;
+varying vec2 vUv2;
+varying vec3 vK;
+uniform float uGlow;
+#include <fog_pars_vertex>
+void main() {
+  vUv2 = aLook.xy;
+  vK = vec3( 0.0, uGlow * aLook.z, 0.0 );
+  vec4 mvPosition = viewMatrix * vec4( position, 1.0 );
+  gl_Position = projectionMatrix * mvPosition;
+  #include <fog_vertex>
+}`;
+  m.uniforms.uGlow = { value: 0 };
+  return m;
 }
 
 // ------------------------------------------------------------------------------------------------ one car
@@ -128,8 +152,9 @@ export class RaceCarLive {
   private readonly strips: THREE.Mesh;
   private readonly bar: THREE.Mesh;
   private readonly pool: THREE.Mesh;
-  private readonly poolData = new Float32Array(12);
-  private readonly poolBuffer: THREE.InstancedInterleavedBuffer;
+  private readonly beam = new Beam();
+  /** what the headlights fall on (set by whoever puts the car on the road) */
+  world: BuggyWorld | null = null;
   private readonly screen: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private canvas: CanvasRenderingContext2D | null = null;
   private drawnAt = -1e9;
@@ -157,14 +182,10 @@ export class RaceCarLive {
     this.screen.position.set(0, DASH.y, DASH.z);
     this.screen.rotation.x = DASH.tilt;
 
-    const b = this.poolBuffer = new THREE.InstancedInterleavedBuffer(this.poolData, 12, 1);
-    b.setUsage(THREE.DynamicDrawUsage);
-    const pg = new THREE.InstancedBufferGeometry();
-    pg.setIndex(g.pool.index); pg.setAttribute('position', g.pool.getAttribute('position'));
-    pg.setAttribute('gA', new THREE.InterleavedBufferAttribute(b, 4, 0));
-    pg.setAttribute('gB', new THREE.InterleavedBufferAttribute(b, 4, 4));
-    pg.setAttribute('gC', new THREE.InterleavedBufferAttribute(b, 4, 8));
-    pg.instanceCount = 1;
+    const pg = new THREE.BufferGeometry(), dyn = (a: THREE.BufferAttribute) => a.setUsage(THREE.DynamicDrawUsage);
+    pg.setAttribute('position', dyn(new THREE.BufferAttribute(this.beam.pos, 3)));
+    pg.setAttribute('aLook', dyn(new THREE.BufferAttribute(this.beam.look, 3)));
+    pg.setIndex(dyn(new THREE.BufferAttribute(this.beam.index, 1)));
     this.pool = add(new THREE.Mesh(pg, k.ground), 'headlight-pool');
     this.pool.frustumCulled = false; this.pool.renderOrder = 1; this.pool.visible = false;
     this.group.traverse((o) => { o.userData.dynamic = true; o.userData.collider = false; });
@@ -206,15 +227,13 @@ export class RaceCarLive {
     this.bar.material = body.braking ? L.brake : L.tailOff;
 
     const glow = 0.8 * Math.max(0, Math.min(1, (env.night - 0.1) * 1.6)) / Math.max(env.exposure, 0.2);
-    this.pool.visible = lit && glow > 0.01 && !body.tipped;
+    this.pool.visible = lit && glow > 0.01 && !body.tipped && this.world !== null;
     if (this.pool.visible) {
-      const reach = 8.5, fx = -Math.sin(body.yaw), fz = -Math.cos(body.yaw), q = NOSE + 0.35 + reach;
-      const rise = Math.tan(body.pitch);
-      const d = this.poolData;
-      d[0] = body.pos.x + fx * q; d[1] = body.pos.y + rise * q; d[2] = body.pos.z + fz * q; d[3] = -body.yaw;
-      d[4] = reach; d[5] = 3.6; d[6] = rise; d[7] = Math.tan(body.roll) * -1;
-      d[8] = 0; d[9] = glow; d[10] = 0; d[11] = 0;
-      this.poolBuffer.needsUpdate = true;
+      this.beam.lay(body, this.world!);
+      this.kit.ground.uniforms.uGlow.value = glow;
+      const g = this.pool.geometry;
+      g.getAttribute('position').needsUpdate = g.getAttribute('aLook').needsUpdate = g.index!.needsUpdate = true;
+      g.setDrawRange(0, this.beam.count);
     }
     if (this.occupied) this.pack.step(dt, body);
     if (this.dashOn && now - this.drawnAt > 66) { this.drawnAt = now; this.drawDash(body); }
@@ -250,35 +269,36 @@ function blank() {
 }
 
 function paintDash(c: CanvasRenderingContext2D, body: BuggyBody, pack: Pack, lit: boolean) {
-  const W = TEX_W, H = TEX_H, d = dashBars(body, pack), font = (px: number) => fontCss('sans-bold', px);
+  const W = TEX_W, H = TEX_H, d = dashBars(body, pack), GREY = '#97a1ad', PALE = '#f4f6f8', OFF = '#1a1e24';
   c.fillStyle = '#06080b'; c.fillRect(0, 0, W, H);
-  // the row of lights: speed towards the top end
-  for (let i = 0; i < 14; i++) {
-    c.fillStyle = i < d.leds ? (i < 7 ? '#35d05a' : i < 11 ? '#ffb21e' : '#ff3524') : '#1a1e24';
-    c.beginPath(); c.arc(W / 2 + (i - 6.5) * 44, 24, 12, 0, 7); c.fill();
+  // along the top: a strip that fills with speed
+  const step = W / LEDS;
+  for (let i = 0; i < LEDS; i++) {
+    c.fillStyle = i < d.leds ? (i < LEDS * 0.5 ? '#35d05a' : i < LEDS * 0.8 ? '#ffb21e' : '#ff3524') : OFF;
+    c.fillRect(i * step + 4, 6, step - 8, 18);
   }
-  const text = (s: string, x: number, y: number, px: number, col: string, align: CanvasTextAlign = 'center') => {
-    c.font = font(px); c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y);
+  const text = (s: string, x: number, y: number, px: number, col: string, align: CanvasTextAlign = 'left') => {
+    c.font = fontCss('sans-bold', px); c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y);
   };
-  text(String(d.mph), W / 2, 208, 178, '#f4f6f8');
-  text('MPH', W / 2, 246, 30, '#8d97a3');
-  const meter = (x: number, label: string, value: string, k: number, col: string) => {
-    text(label, x, 74, 26, '#8d97a3', 'left');
-    text(value, x, 122, 46, '#f4f6f8', 'left');
-    c.fillStyle = '#1a1e24'; c.fillRect(x, 140, 168, 26);
-    c.fillStyle = col; c.fillRect(x, 140, 168 * Math.max(0, Math.min(1, k)), 26);
+  // speed in the middle, a gauge on each side, then the gear, and the lamps at the ends
+  text(String(d.mph), W / 2 + 18, 182, 176, PALE, 'right');
+  text('MPH', W / 2 + 34, 182, 46, GREY);
+  text(d.gear, W / 2 + 84, 122, 84, pack.kw < -0.5 ? '#38a5ff' : PALE, 'center');
+  const gauge = (x: number, value: string, unit: string, k: number, col: string) => {
+    text(value, x, 112, 76, PALE);
+    const w = c.measureText(value).width;
+    text(unit, x + w + 8, 112, 40, GREY);
+    c.fillStyle = OFF; c.fillRect(x, 136, 226, 42);
+    c.fillStyle = col; c.fillRect(x, 136, 226 * Math.max(0, Math.min(1, k)), 42);
   };
-  meter(18, 'BATTERY', `${Math.round(pack.charge * 100)}%`, pack.charge, pack.charge > 0.2 ? '#35d05a' : '#ff3524');
-  meter(502, pack.kw < -0.5 ? 'REGEN' : 'POWER', `${Math.abs(Math.round(pack.kw))} kW`, d.power, pack.kw < -0.5 ? '#38a5ff' : '#ffb21e');
-  text('TRIP', 18, 204, 26, '#8d97a3', 'left');
-  text(`${(body.odometer / 1609.34).toFixed(2)} mi`, 18, 242, 34, '#f4f6f8', 'left');
-  text('GEAR', 502, 204, 26, '#8d97a3', 'left');
-  text(d.gear, 502, 244, 40, '#f4f6f8', 'left');
-  const tag = (x: number, w: number, s: string, on: boolean, col: string) => {
-    c.fillStyle = on ? col : '#12161b'; c.fillRect(x, 262, w, 44);
-    text(s, x + w / 2, 294, 28, on ? '#ffffff' : '#39414b');
+  const regen = pack.kw < -0.5;
+  gauge(152, String(Math.round(pack.charge * 100)), '%', pack.charge, pack.charge > 0.2 ? '#35d05a' : '#ff3524');
+  gauge(822, String(Math.abs(Math.round(pack.kw))), regen ? 'kW IN' : 'kW', d.power, regen ? '#38a5ff' : '#ffb21e');
+  const lamp = (x: number, a: string, b: string, on: boolean, col: string) => {
+    c.fillStyle = on ? col : '#11151a'; c.fillRect(x, 40, 112, 146);
+    text(a, x + 56, 104, 38, on ? '#ffffff' : '#46505b', 'center');
+    text(b, x + 56, 150, 38, on ? '#ffffff' : '#46505b', 'center');
   };
-  tag(18, 206, 'LIGHTS', lit, '#1b7f4d');
-  tag(241, 206, 'BRAKE', body.braking, '#d11a1a');
-  tag(464, 206, 'CMR 46', true, '#8f1a22');
+  lamp(12, 'HEAD', 'LTS', lit, '#1b7f4d');
+  lamp(W - 124, 'STOP', 'LTS', body.braking, '#d11a1a');
 }

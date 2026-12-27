@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { MovingBoxes } from '../../physics/boxes.ts';
 import { CurbIndex } from '../curbs.ts';
+import { Beam, COLS, ROWS } from '../beam.ts';
 import { Pack, dashBars, lampsWanted } from '../dash.ts';
 import { DriveMode } from '../drive.ts';
 import { BuggyBody, PUSH_MAX, RACE_PUSH_ACC, RACE_PUSH_MAX } from '../physics.ts';
@@ -570,7 +571,7 @@ test('placement: not into a car', () => {
   assert.equal(findSpawn(buggySpec('viper'), 0, 0, 0, world(flat, [], { boxes: all })).reason, 'a car is in the way');
 });
 
-test('the race car: B gives it, races do not; it pulls to 60 mph, brakes hard, turns tight and stays on its wheels', () => {
+test('the race car: B gives it, races do not; it pulls to about 70 mph, brakes hard, turns tight and stays on its wheels', () => {
   assert.equal(FREE_RIDE, 'racecar');
   assert.ok(!BUGGY_IDS.includes('racecar') && VEHICLE_IDS.includes('racecar'));
   assert.equal(buggySpec('racecar'), RACECAR);
@@ -580,11 +581,11 @@ test('the race car: B gives it, races do not; it pulls to 60 mph, brakes hard, t
   let t60 = 0;
   run(b, w, 12, { steer: 0, brake: 0, push: 1 }, DT, (bb, i) => { if (!t60 && bb.v > 20) t60 = i * DT; });
   assert.ok(t60 > 1.5 && t60 < 5, `45 mph after ${t60.toFixed(1)} s`);
-  assert.ok(b.v > 24 && b.v < 31, `${b.v.toFixed(1)} m/s flat out`);
+  assert.ok(b.v > 30 && b.v < 32, `${b.v.toFixed(1)} m/s flat out`);
   const z = b.pos.z;
   run(b, w, 4, { steer: 0, brake: 1, push: 0 });
   assert.equal(b.v, 0);
-  assert.ok(z - b.pos.z < 40, `stops in ${(z - b.pos.z).toFixed(0)} m`);
+  assert.ok(z - b.pos.z < 48, `stops in ${(z - b.pos.z).toFixed(0)} m`);
   // full lock at any speed: it slides, it never rolls over
   for (const v of [4, 12, 28]) { b.place(0, 0, 0, w); b.v = v; run(b, w, 4, { steer: 1, brake: 0, push: 1 }); assert.equal(b.tipped, 0, `upright at ${v} m/s`); }
   // a tight walking-pace turn: under 5 m radius
@@ -662,4 +663,33 @@ test('the race car: lamps by themselves in the dark and the wet, by hand otherwi
   assert.equal(p.charge, 0.05);
   assert.deepEqual(dashBars(at({ v: -1 }), p).gear, 'R');
   assert.equal(dashBars(at({ v: 22.352 }), p).mph, 50);
+});
+
+test('the headlight beam lies on the ground up and down hills, and stops at a wall and climbs it', () => {
+  // flat, then a bank up from z = -6, and a crest further on
+  const hill = (x, z) => { const f = -z; return f < 6 ? 0 : f < 11 ? (f - 6) * 0.25 : 1.25 - (f - 11) * 0.2; };
+  const b = new BuggyBody(RACECAR), beam = new Beam(), w = world(hill);
+  b.place(0, 0, 0, w);
+  beam.lay(b, w);
+  for (let i = 0; i < ROWS * COLS; i++) {
+    const [x, y, z] = beam.pos.subarray(i * 3, i * 3 + 3), up = y - hill(x, z);
+    assert.ok(up > 0.02 && up < 0.1, `${up.toFixed(3)} m over the ground at ${(-z).toFixed(1)} m`);
+  }
+  assert.equal(beam.count, beam.index.length);
+  // a wall across the left half, 8 m ahead
+  const wall = { heightAt: flat, raycast(o, d, max) {
+    if (d.z >= 0) return null;
+    const t = (-8 - o.z) / d.z, x = o.x + d.x * t;
+    return t >= 0 && t <= max && x < 0 ? { point: new THREE.Vector3(x, o.y + d.y * t, -8), normal: new THREE.Vector3(0, 0, 1), distance: t } : null;
+  } };
+  b.place(0, 0, 0, wall);
+  beam.lay(b, wall);
+  let climbs = 0;
+  for (let i = 0; i < ROWS * COLS; i++) {
+    const [x, y, z] = beam.pos.subarray(i * 3, i * 3 + 3);
+    if (x < -0.01) assert.ok(z > -8.001, `goes through the wall: ${z}`);
+    if (y > 0.5) { climbs++; assert.ok(x < 0 && z < -7.8); }
+  }
+  assert.ok(climbs > 5);
+  assert.ok(beam.count < beam.index.length, 'nothing hangs between the wall and the street beside it');
 });

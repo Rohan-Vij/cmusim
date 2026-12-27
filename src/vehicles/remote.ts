@@ -57,6 +57,7 @@ export class RemoteBuggies {
       if (!e) {
         const vis = this.models.create(variant);
         vis.setOccupied(true);
+        if (vis.live) vis.live.world = world;
         this.group.add(vis.root);
         e = { vis, body: new BuggyBody(buggySpec(variant)), seen: f };
         this.entries.set(p.id, e);

@@ -716,8 +716,8 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   buggies from the road side; drops are open, and so is an `open` mask: `BuggySystem.openCurbs()` gets the race corridor,
   `Course.corridor(COURSE_KERB_FREE)` from `src/race/core.ts`, so no kerb lies across the Sweepstakes line). `src/vehicles/placement.ts`: spawn validation (rideable ground class or road,
   grade, clearance, line of sight, other buggies; aligns with the road).
-- `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights with the
-  traffic's road pool, tail and brake lights; five shared lamp materials); `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).
+- `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights whose
+  light follows the ground and climbs walls: `src/vehicles/beam.ts`, tail and brake lights; five shared lamp materials); `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).
   `BuggyBody.braking` drives the brake light; a remote car's is read from how it slows, so nothing extra is sent.
 - `src/vehicles/specs.ts`: variant specs derived from `src/vehicles/variants.json`, which `blender/vehicles/build_buggies.py`
   also reads (`blender/vehicles/NOTES.md`: sources and dimensions). `src/vehicles/model.ts`: loads

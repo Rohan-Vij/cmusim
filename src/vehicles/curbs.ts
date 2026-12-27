@@ -2,7 +2,7 @@
  * Curb faces for the buggy. Curbs are drawn by src/landscape/streets.ts but are not in the ColliderSet (the
  * walker steps over a 15 cm kerb). A buggy cannot: its wheels are ~15 cm across and the belly rides a few
  * centimetres off the road, so a full-height kerb is a wall from the road side and a drop from the sidewalk
- * side. Dropped stretches (crosswalk ramps, driveways: `drops` in streets.json) are open.
+ * side. (The race car rides up them: BuggySpec.climbsKerbs.) Dropped stretches (crosswalk ramps, driveways: `drops` in streets.json) are open.
  *
  * Pure: imports nothing at runtime. Coordinates in and out are three.js (x, z); the index works in the local
  * frame (east, north = -z) like streets.json.
