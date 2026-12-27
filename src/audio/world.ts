@@ -21,9 +21,9 @@ import {
 interface CarLike { id: number; slot: number; v: number; a: number; look: number; honk: number; doors: number; type: { kind: string; id: string } }
 interface CarsPart { sim?: { cars: readonly CarLike[] }; places?: { x: Float64Array; y: Float64Array; z: Float64Array; hx: Float64Array; hy: Float64Array; id: Int32Array } }
 interface Vec { x: number; y: number; z: number }
-interface BuggyLike { id: number; body: { pos: Vec; v: number; vLat: number; grounded: boolean; tipped: number; yaw: number; events: { impact: number; skid: number } } }
+interface BuggyLike { id: number; variant?: string; body: { pos: Vec; v: number; vLat: number; grounded: boolean; tipped: number; yaw: number; events: { impact: number; skid: number } } }
 interface TrainLike { train: { length: number; poses: readonly { position: readonly number[]; heading: number }[] }; run: number; state(): { phase: string; head: number } }
-interface Remote { id: string; state: PlayerState }
+interface Remote { anim?: string; id: string; state: PlayerState }
 
 export interface SoundWorld {
   camera: { matrixWorld: { elements: ArrayLike<number> } };
@@ -302,14 +302,19 @@ export class World {
       if (mine && b.events.impact > 1) { e.flat(); if (this.t - this.bumpT > 0.4) { this.bumpT = this.t; e.play('step_wood', clamp(b.events.impact / 12, 0.1, 0.5), 0.7); } }
       if (v < 0.25 || !b.grounded || b.tipped) continue;
       this.roll(i, b.pos.x, b.pos.y, b.pos.z, v, -Math.sin(b.yaw) * b.v, -Math.cos(b.yaw) * b.v, mine);
+      if (mine && B.buggies[i].variant === 'racecar') this.motor(32 + i, v, true);
     }
     const others = this.w.players?.list();
     if (others) for (let i = 0, n = 0; i < others.length && n < 3; i++) {
       const s = others[i].state;
-      if (s.mode === 'drive' && s.speed > 0.25) { n++; this.roll(16 + i, s.position.x, s.position.y, s.position.z, s.speed, s.velocity.x, s.velocity.z, false); }
+      if (s.mode === 'drive' && s.speed > 0.25) { n++; this.roll(16 + i, s.position.x, s.position.y, s.position.z, s.speed, s.velocity.x, s.velocity.z, false); if (others[i].anim === 'drive-racecar') this.motor(48 + i, s.speed, false); }
     }
   }
   private bumpT = -9;
+  /** the race car's electric whine, where the last roll() was placed */
+  private motor(id: number, v: number, mine: boolean) {
+    this.e.loop(id, 'motor', (mine ? 0.1 : 0.16) * (0.25 + 0.75 * clamp(v / 25, 0, 1)), 0.4 + 0.062 * Math.min(v, 32), 0.08);
+  }
   private roll(id: number, x: number, y: number, z: number, v: number, vx: number, vz: number, mine: boolean) {
     const e = this.e;
     if (mine) e.flat(); else if (!e.place(x, y, z, 4, 90, vx, 0, vz)) return;

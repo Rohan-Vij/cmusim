@@ -7,10 +7,11 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { MovingBoxes } from '../../physics/boxes.ts';
 import { CurbIndex } from '../curbs.ts';
+import { Pack, dashBars, lampsWanted } from '../dash.ts';
 import { DriveMode } from '../drive.ts';
 import { BuggyBody, PUSH_MAX, RACE_PUSH_ACC, RACE_PUSH_MAX } from '../physics.ts';
 import { findSpawn } from '../placement.ts';
-import { BUGGY_SPECS, buggySpec } from '../specs.ts';
+import { BUGGY_IDS, BUGGY_SPECS, FREE_RIDE, RACECAR, VEHICLE_IDS, buggySpec } from '../specs.ts';
 
 const DT = 1 / 60;
 const FREE = { steer: 0, brake: 0, push: 0 };
@@ -567,4 +568,98 @@ test('placement: not into a car', () => {
   const all = new MovingBoxes();
   all.add(1, 0, 0, 1, 0, 30, 30, 0.1, 1);
   assert.equal(findSpawn(buggySpec('viper'), 0, 0, 0, world(flat, [], { boxes: all })).reason, 'a car is in the way');
+});
+
+test('the race car: B gives it, races do not; it pulls to 60 mph, brakes hard, turns tight and stays on its wheels', () => {
+  assert.equal(FREE_RIDE, 'racecar');
+  assert.ok(!BUGGY_IDS.includes('racecar') && VEHICLE_IDS.includes('racecar'));
+  assert.equal(buggySpec('racecar'), RACECAR);
+  const w = world(flat), b = new BuggyBody(RACECAR);
+  b.place(0, 0, 0, w);
+  b.occupied = true; b.brakeHold = false; b.freePlay = true;
+  let t60 = 0;
+  run(b, w, 12, { steer: 0, brake: 0, push: 1 }, DT, (bb, i) => { if (!t60 && bb.v > 20) t60 = i * DT; });
+  assert.ok(t60 > 1.5 && t60 < 5, `45 mph after ${t60.toFixed(1)} s`);
+  assert.ok(b.v > 24 && b.v < 31, `${b.v.toFixed(1)} m/s flat out`);
+  const z = b.pos.z;
+  run(b, w, 4, { steer: 0, brake: 1, push: 0 });
+  assert.equal(b.v, 0);
+  assert.ok(z - b.pos.z < 40, `stops in ${(z - b.pos.z).toFixed(0)} m`);
+  // full lock at any speed: it slides, it never rolls over
+  for (const v of [4, 12, 28]) { b.place(0, 0, 0, w); b.v = v; run(b, w, 4, { steer: 1, brake: 0, push: 1 }); assert.equal(b.tipped, 0, `upright at ${v} m/s`); }
+  // a tight walking-pace turn: under 5 m radius
+  b.place(0, 0, 0, w); b.v = 2;
+  let x1 = 0;
+  run(b, w, 8, { steer: 1, brake: 0, push: 0.1 }, DT, (bb) => { x1 = Math.max(x1, Math.abs(bb.pos.x)); });
+  assert.ok(x1 < 10, `turns within ${x1.toFixed(1)} m`);
+});
+
+test('the race car sits on its four wheels on a slope along and across, and a parked one stays put', () => {
+  const w = world((x, z) => 0.06 * x - 0.08 * z), b = new BuggyBody(RACECAR);
+  b.place(5, 5, 0, w);
+  assert.ok(Math.abs(b.pitch - Math.atan(0.08)) < 1e-6 && Math.abs(b.roll + Math.atan(0.06)) < 1e-6, `pitch ${b.pitch}, roll ${b.roll}`);
+  assert.ok(Math.abs(b.pos.y - (0.3 - 0.4)) < 1e-6);
+  run(b, w, 3);
+  assert.ok(Math.hypot(b.pos.x - 5, b.pos.z - 5) < 1e-3);
+});
+
+test('the race car opens in first person every time; the buggies keep the view last chosen for them', () => {
+  const mode = new DriveMode(), w = world(flat);
+  const ctx = { input: { interact: false, jump: false }, state: { position: new THREE.Vector3(), velocity: new THREE.Vector3() }, heightAt: () => 0, raycast: () => null };
+  mode.world = w;
+  const drive = (spec, during) => {
+    const body = new BuggyBody(spec);
+    body.place(0, 0, 0, w);
+    mode.target = { body, setOccupied() {} };
+    mode.enter(ctx);
+    const at = mode.view;
+    during?.();
+    mode.exit(ctx);
+    return at;
+  };
+  assert.equal(drive(BUGGY_SPECS[0]), 'chase');
+  assert.equal(drive(RACECAR, () => { mode.view = 'chase'; }), 'driver');
+  assert.equal(drive(RACECAR), 'driver');
+  assert.equal(drive(BUGGY_SPECS[0]), 'chase');
+});
+
+test('the race car: brake light with the brake, not while reversing or parked; a remote one from how it slows', () => {
+  const w = world(flat), b = new BuggyBody(RACECAR);
+  b.place(0, 0, 0, w); b.occupied = true; b.brakeHold = false; b.freePlay = true;
+  run(b, w, 2, { steer: 0, brake: 0, push: 1 });
+  assert.ok(!b.braking && b.throttle === 1);
+  run(b, w, 0.2, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(b.braking && b.throttle === 0 && b.v > 1);
+  run(b, w, 5, { steer: 0, brake: 1, push: 0, reverse: 1 });
+  assert.ok(!b.braking && b.v < 0, 'backing up');
+  b.occupied = false; b.brakeHold = true;
+  run(b, w, 1);
+  assert.ok(!b.braking, 'parked');
+  const r = new BuggyBody(RACECAR);
+  let z = 0, on = 0, off = 0;
+  const drive = (v0, v1, t) => { for (let i = 0; i < t * 60; i++) { const v = v0 + (v1 - v0) * i / (t * 60); z -= v / 60; r.pose(0, null, z, 0, v, 1 / 60, w); if (r.braking) on++; else off++; } };
+  drive(0, 0, 1); on = off = 0;
+  drive(0, 20, 3); drive(20, 20, 1); assert.equal(on, 0);
+  drive(20, 18, 2); assert.equal(on, 0, 'coasting');
+  off = 0; drive(18, 0, 1.6); assert.ok(on > 70, `${on} frames lit`);
+  drive(0, 0, 1); assert.ok(!r.braking);
+});
+
+test('the race car: lamps by themselves in the dark and the wet, by hand otherwise; the battery drains, wins some back and never strands you', () => {
+  assert.equal(lampsWanted('auto', true, 0, 0), false);
+  assert.equal(lampsWanted('auto', true, 0.6, 0), true);
+  assert.equal(lampsWanted('auto', true, 0, 0.5), true);
+  assert.equal(lampsWanted('off', true, 1, 1), false);
+  assert.equal(lampsWanted('on', true, 0, 0), true);
+  assert.equal(lampsWanted('on', false, 1, 0), false);
+  const p = new Pack(), at = (o) => ({ spec: RACECAR, v: 15, throttle: 0, braking: false, ...o });
+  for (let i = 0; i < 600; i++) p.step(0.1, at({ throttle: 1 }));
+  assert.ok(p.kw > 15 && p.kw < 40 && p.charge < 0.95 && p.charge > 0.8, `${p.kw} kW, ${p.charge}`);
+  const c = p.charge;
+  for (let i = 0; i < 20; i++) p.step(0.1, at({ braking: true }));
+  assert.ok(p.kw < 0 && p.charge > c);
+  for (let i = 0; i < 40000; i++) p.step(0.1, at({ throttle: 1 }));
+  assert.equal(p.charge, 0.05);
+  assert.deepEqual(dashBars(at({ v: -1 }), p).gear, 'R');
+  assert.equal(dashBars(at({ v: 22.352 }), p).mph, 50);
 });

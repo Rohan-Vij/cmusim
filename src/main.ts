@@ -484,10 +484,10 @@ async function main() {
   const k = (key: string, what: string) => `<kbd>${key}</kbd> ${what}`;
   const CONTROLS: Record<string, string[]> = {
     walk: [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Hold LMB', 'swing'), k('RMB', 'zip'), k('F', 'fly'),
-      k('B', 'buggy'), k('R', 'race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch'), k('U', 'mute')],
+      k('B', 'race car'), k('R', 'buggy race'), k('V', 'camera'), k('M', 'map'), k('T', 'weather'), k('I', 'wardrobe'), k('N', 'watch'), k('U', 'mute')],
     fly: [k('WASD', 'move'), k('Space', 'up'), k('C', 'down'), k('Shift', 'fast'), k('F', 'land'), k('M', 'map'), k('T', 'weather')],
     swing: [k('Hold LMB', 'keep swinging'), k('Release', 'let go'), k('Space', 'boost'), k('RMB', 'zip'), k('WASD', 'steer')],
-    drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'push'), k('C', 'camera'), k('E', 'get out'), k('R', 'race')],
+    drive: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'drive'), k('C', 'camera'), k('H', 'lights'), k('E', 'get out'), k('R', 'buggy race')],
     race: [k('A/D', 'steer'), k('S / Space', 'brake'), k('W', 'on the footfalls'), k('F', 'hand-off'), k('C', 'camera'), k('R', 'lobby / leave'), k('M', 'map')],
     spray: [k('Hold LMB', 'spray'), k('Wheel', 'nozzle'), k('1-9', 'colour'), k('P', 'put away'), k('WASD', 'move')],
   };

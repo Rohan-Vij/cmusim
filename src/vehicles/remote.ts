@@ -11,13 +11,13 @@ import * as THREE from 'three';
 import type { PlayersSource, RemotePlayer } from './contracts';
 import type { BuggyModels, BuggyVisual } from './model';
 import { BuggyBody, type BuggyWorld } from './physics';
-import { BUGGY_IDS, buggySpec } from './specs';
+import { BUGGY_IDS, VEHICLE_IDS, buggySpec } from './specs';
 
 interface Entry { vis: BuggyVisual; body: BuggyBody; seen: number }
 
 export function defaultVariantOf(p: RemotePlayer): string {
   const m = /^drive[-:]([a-z]+)/.exec(p.anim ?? '');
-  if (m && BUGGY_IDS.includes(m[1])) return m[1];
+  if (m && VEHICLE_IDS.includes(m[1])) return m[1];
   let h = 0;
   for (let i = 0; i < p.id.length; i++) h = (h * 31 + p.id.charCodeAt(i)) | 0;
   return BUGGY_IDS[Math.abs(h) % BUGGY_IDS.length];

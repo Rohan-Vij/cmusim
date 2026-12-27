@@ -134,6 +134,11 @@ export class BuggyBody {
   tipped = 0;
   tipAngle = 0;
   grounded = true;
+  /** the driver is on the brake (the race car's lights); a remote car's is read from how it slows (pose) */
+  braking = false;
+  /** 0..1: the W pedal of the last step */
+  throttle = 0;
+  private slowing = 0;
   /** wheel rotation (rad), one per spec wheel */
   readonly spin: number[];
   /** parking brake: holds the buggy while nobody drives it */
@@ -209,6 +214,12 @@ export class BuggyBody {
 
   /** Set the pose directly (remote players): ground attitude from the world, no dynamics. */
   pose(x: number, y: number | null, z: number, yaw: number, speed: number, dt: number, world: BuggyWorld) {
+    if (dt > 0) {
+      // (positions come in steps: smoothed, and on until it is clearly over)
+      const a = (Math.abs(speed) - Math.abs(this.v)) / dt;
+      this.slowing += (clamp(-a, -20, 20) - this.slowing) * Math.min(1, dt * 7);
+      this.braking = this.slowing > (this.braking ? 1 : 3);
+    }
     this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.v = speed;
     this.attitude(world);
     this.pos.y = y ?? this.groundY;
@@ -256,7 +267,7 @@ export class BuggyBody {
     // ---- steering (driver's cable steering: limited lock, less at speed)
     const lock = sp.maxSteer / (1 + (this.v / sp.steerFade) ** 2);
     const steerTarget = this.tipped ? 0 : clamp(ctl.steer, -1, 1) * lock;
-    this.steer += clamp(steerTarget - this.steer, -STEER_RATE * h, STEER_RATE * h);
+    this.steer += clamp(steerTarget - this.steer, -(sp.steerRate ?? STEER_RATE) * h, (sp.steerRate ?? STEER_RATE) * h);
 
     // ---- ground attitude here
     this.attitude(world);
@@ -270,6 +281,8 @@ export class BuggyBody {
     // (races: the pushers push, and W adds the driver's own shove under 15 mph: racePush)
     const pushBrake = this.freePlay && this.driverPush && ctl.push > 0 && this.v < 0 ? clamp(ctl.push, 0, 1) : 0;
     const brake = backing ? 0 : Math.max(clamp(ctl.brake, 0, 1), pushBrake, this.brakeHold && !this.occupied ? 1 : 0);
+    this.braking = this.occupied && brake > 0.05;
+    this.throttle = this.occupied && !this.braking ? clamp(backing ? ctl.reverse ?? 0 : ctl.push, 0, 1) : 0;
     let drive = -G * sinP;
     let resist: number;
     if (this.tipped) {
@@ -277,7 +290,7 @@ export class BuggyBody {
       drive *= 0.6;
     } else if (traction) {
       const grade = Math.max(0, sinP);
-      const pmax = this.freePlay ? FREE_MAX : PUSH_MAX, pacc = this.freePlay ? FREE_ACC : PUSH_ACC, pgrade = this.freePlay ? FREE_GRADE : PUSH_GRADE;
+      const pmax = this.freePlay ? sp.motor?.max ?? FREE_MAX : PUSH_MAX, pacc = this.freePlay ? sp.motor?.acc ?? FREE_ACC : PUSH_ACC, pgrade = this.freePlay ? FREE_GRADE : PUSH_GRADE;
       const pushOk = ctl.push > 0 && this.driverPush && (this.freePlay || this.v > -0.3) && this.v < pmax;
       if (pushOk) drive += clamp(ctl.push, 0, 1) * pacc * (1 - Math.max(0, this.v) / pmax) * clamp(1 - grade / pgrade, 0, 1);
       if (this.pushForce > 0) drive += this.pushForce / sp.mass;
@@ -383,6 +396,13 @@ export class BuggyBody {
       const z = this.pos.z - c * w.fwd - s * w.x;
       this.wheelH[i] = groundAt(world, x, z, ref);
     }
+    if (ws.length === 4) {
+      // the race car: FL, FR, RL, RR; the plane through the axles' middles, tilted by the mean of both sides
+      const [fl, fr, rl, rr] = this.wheelH;
+      const front = (fl + fr) * 0.5, rear = (rl + rr) * 0.5;
+      const slope = (front - rear) / (ws[0].fwd - ws[2].fwd);
+      return this.settle(world, rear - slope * ws[2].fwd, slope, (fl + rl - fr - rr) * 0.5, ws[1].x - ws[0].x);
+    }
     // pair and single wheel
     const pair: number[] = [], single: number[] = [];
     ws.forEach((w, i) => (w.x === 0 ? single : pair).push(i));
@@ -392,9 +412,15 @@ export class BuggyBody {
     const fPair = ws[a].fwd, fSingle = ws[single[0]].fwd;
     const slope = (hPair - hSingle) / (fPair - fSingle);       // rise per metre forward
     const ground = hSingle + slope * (0 - fSingle);
+    return this.settle(world, ground, slope, this.wheelH[a] - this.wheelH[b], ws[b].x - ws[a].x);
+  }
+
+  /** Take the wheel plane (height at the origin, rise per metre forward, drop left to right over `across`); returns the belly's penetration. */
+  private settle(world: BuggyWorld, ground: number, slope: number, drop: number, across: number): number {
+    const sp = this.spec, s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     this.groundY = ground;
     this.pitch = Math.atan(slope);
-    this.roll = Math.atan2(this.wheelH[a] - this.wheelH[b], ws[b].x - ws[a].x);
+    this.roll = Math.atan2(drop, across);
     // belly line vs the terrain between the wheels
     let worst = 0;
     const L = sp.length;

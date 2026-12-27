@@ -1,9 +1,11 @@
 /**
  * CMU buggies you can spawn and drive (Phase D2 "buggy"). Its own chunk: src/main.ts imports it lazily.
  *
- *   B   spawn a buggy in front of you (on a road / path / plaza; it lines up with the road)
+ *   B   put Carnegie Mellon Racing's electric race car in front of you (on a road / path / plaza; it lines up with the road);
+ *       races put their buggies on the grid themselves (spawnBuggy)
  *   E   get in (within ~2 m of a buggy) / get out; on a tipped buggy, E first stands it back up
- *   while driving: W push (only at low speed), S or Space brake, A / D steer, C chase / driver's-eye camera,
+ *   while driving: W push (only at low speed), S or Space brake, A / D steer, C chase / driver's-eye camera, H the race
+ *   car's headlights (they come on by themselves in the dark and the wet),
  *   Space on a tipped buggy that has stopped stands it up
  *
  * The 'drive' MovementMode (src/vehicles/drive.ts) plugs into the D1 player controller (registerMode /
@@ -23,7 +25,7 @@ import { BuggyModels, type BuggyVisual } from './model';
 import { BuggyBody, type BuggyWorld, type RayHit, type TrunkQuery } from './physics';
 import { findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
 import { RemoteBuggies } from './remote';
-import { BUGGY_IDS, buggySpec } from './specs';
+import { BUGGY_IDS, FREE_RIDE, VEHICLE_IDS, buggySpec } from './specs';
 
 export { DriveMode } from './drive';
 export { BuggyBody } from './physics';
@@ -109,7 +111,7 @@ export class BuggySystem {
   private toastEl: HTMLElement | null = null;
   private toastUntil = 0;
   private hudAt = 0;
-  private warm: BuggyVisual | null = null;
+  private warm: BuggyVisual[] = [];
   private readonly listeners: [string, EventListener][] = [];
   private readonly scratch = new THREE.Vector3();
 
@@ -170,25 +172,27 @@ export class BuggySystem {
   // ------------------------------------------------------------------------------------------ spawning
   /** Load every variant's glb and keep one hidden instance for the loader's shader warm-up. */
   async preload(): Promise<void> {
-    await Promise.all(BUGGY_IDS.map((id) => this.models.load(id)));
-    if (!this.warm) {
-      this.warm = this.models.create(BUGGY_IDS[0]);
-      this.warm.setOccupied(true);
-      this.warm.root.visible = false;
-      this.warm.root.name = 'vehicles:warmup';
-      this.group.add(this.warm.root);
+    await Promise.all(VEHICLE_IDS.map((id) => this.models.load(id)));
+    if (!this.warm.length) {
+      this.warm = [BUGGY_IDS[0], FREE_RIDE].map((id) => {
+        const w = this.models.create(id);
+        w.setOccupied(true);
+        w.live?.warm();
+        w.root.visible = false;
+        w.root.name = 'vehicles:warmup';
+        this.group.add(w.root);
+        return w;
+      });
     }
   }
 
   private onWarmup(phase: string | undefined) {
-    if (!this.warm) return;
     if (phase === 'begin') {
       // in front of the camera so the warm-up render sees it
       const cam = this.opts.camera;
       cam.getWorldDirection(this.scratch);
-      this.warm.root.position.copy(cam.position).addScaledVector(this.scratch, 4);
-      this.warm.root.visible = true;
-    } else if (phase === 'end') this.warm.root.visible = false;
+      for (const w of this.warm) { w.root.position.copy(cam.position).addScaledVector(this.scratch, 4); w.root.visible = true; }
+    } else if (phase === 'end') for (const w of this.warm) w.root.visible = false;
   }
 
   /**
@@ -222,15 +226,14 @@ export class BuggySystem {
     return b;
   }
 
-  /** B: a buggy in front of the player, on a valid spot. */
-  spawnInFront(variant?: string): BuggyHandle | null {
+  /** B: the race car in front of the player, on a valid spot. */
+  spawnInFront(variant: string = FREE_RIDE): BuggyHandle | null {
     if (this.driving) return null;
     const { pos, yaw } = this.viewer();
-    const spec = buggySpec(variant ?? BUGGY_IDS[this.nextVariant % BUGGY_IDS.length]);
+    const spec = buggySpec(variant);
     const r = findSpawn(spec, pos.x, pos.z, yaw, this.world, this.placementOpts());
     this.lastPlacement = r;
-    if (!r.ok) { this.toast(`Can't put a buggy here: ${r.reason}`); return null; }
-    if (!variant) this.nextVariant++;
+    if (!r.ok) { this.toast(`Can't put the ${spec.name} here: ${r.reason}`); return null; }
     const b = this.spawnBuggy({ x: r.x, z: r.z }, r.yaw, spec.id);
     if (b) this.toast(`${spec.name} on the ${r.surface ?? 'ground'}. Walk up and press E to get in`);
     return b;
@@ -274,7 +277,7 @@ export class BuggySystem {
   /** E: get into the nearest buggy (a tipped one is stood up first). */
   enterNearest(): boolean {
     const b = this.nearest();
-    if (!b) { this.toast('No buggy within reach'); return false; }
+    if (!b) { this.toast('Nothing to drive within reach'); return false; }
     if (b.body.tipped) { b.body.rightUp(this.world); b.sync(); this.toast('Stood it back up. E again to get in'); return false; }
     return this.enter(b);
   }
@@ -348,6 +351,7 @@ export class BuggySystem {
     const none = { steer: 0, brake: 0, push: 0 };
     const cam = this.opts.camera.position;
     for (const b of this.buggies) {
+      if (b.visual.live) b.visual.live.dashOn = b === this.driving && this.mode.view === 'driver';
       if (b !== this.driving) b.body.step(Math.min(dt, 0.05), none, this.world);
       const far = Math.hypot(b.body.pos.x - cam.x, b.body.pos.z - cam.z) > DRAW_DIST;
       b.visual.root.visible = !far;
@@ -403,6 +407,7 @@ export class BuggySystem {
       if (e.repeat) return;
       if (e.code === spawnKey) this.spawnInFront();
       else if (e.code === 'KeyE') { if (this.driving) this.requestExit(); else this.enterNearest(); }
+      else if (e.code === 'KeyH' && this.driving) this.driving.visual.live?.toggleLights();
       else if (e.code === 'KeyC' && this.driving) this.mode.view = this.mode.view === 'chase' ? 'driver' : 'chase';
     });
     this.on('keyup', (e) => this.keys.delete((e as KeyboardEvent).code));
@@ -456,7 +461,7 @@ export class BuggySystem {
       this.hud.hidden = Boolean(this.exitLock) && !state;
       if (this.hud.textContent !== text) this.hud.textContent = text;
     } else if (!this.driving && this.buggies.length && this.nearest()) {
-      if (this.toastEl && (this.toastEl.hidden || now > this.toastUntil - 2000)) this.toast(this.nearest()!.body.tipped ? 'E to stand the buggy up' : 'E to get in', 400);
+      if (this.toastEl && (this.toastEl.hidden || now > this.toastUntil - 2000)) this.toast(this.nearest()!.body.tipped ? 'E to stand it up' : 'E to get in', 400);
     }
   }
 

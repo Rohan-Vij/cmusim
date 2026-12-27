@@ -52,6 +52,16 @@ export interface BuggySpec extends VariantDef {
   tipAccel: number;
   /** collision circles along the body: forward offsets and radius */
   circles: number[]; radius: number;
+  /** a motor of its own in free play: top speed (m/s) and pull at rest (m/s²); absent: the buggies' (physics.ts FREE_*) */
+  motor?: { max: number; acc: number };
+  /** how fast the wheels turn to the asked angle (rad/s) */
+  steerRate?: number;
+  /** the driver's eye, up and forward of the origin (absent: over the front of the windscreen) */
+  eye?: { up: number; fwd: number; /** looks down by (rad) */ down?: number };
+  /** has raceCarLive.ts: lamps, a steering wheel that turns, a dash */
+  live?: boolean;
+  /** the chase camera, back and up (absent: the buggies') */
+  chase?: { back: number; up: number };
   /** shell section at length fraction s (0 nose .. 1 tail), in metres above the road */
   section(s: number): Section;
 }
@@ -120,9 +130,60 @@ function derive(v: VariantDef): BuggySpec {
   };
 }
 
+const LENGTH = 2.876, FRONT = 0.555, REAR = -0.995, TRACK = 1.249, RADIUS = 0.62, REACH = LENGTH / 2 - RADIUS;
+
+/** half width, and top height, along the car: front wing, nose between the wheels, floor, rear wing (for collision and the camera) */
+function racecarSection(s: number): Section {
+  const hw = s < 0.2 ? 0.7 : s < 0.8 ? 0.72 : 0.5;
+  const top = s < 0.2 ? 0.34 : s < 0.45 ? 0.57 : s < 0.62 ? 0.6 : 1.1;
+  const low = 0.04;
+  return { hw, zc: (top + low) / 2, up: (top - low) / 2, down: (top - low) / 2 };
+}
+
+/**
+ * Carnegie Mellon Racing's electric Formula SAE car: what B puts in front of you outside a race. It rides on the buggy
+ * dynamics (physics.ts) with four wheels, a motor of its own, slicks and real brakes. The model comes from the team's CAD
+ * (blender/vehicles/build_racecar.py); wheelbase, track and tyre size are measured from it.
+ */
+export const RACECAR: BuggySpec = {
+  id: 'racecar', name: 'CMR race car', layout: 'forward',
+  length: LENGTH, width: 1.44, height: 1.15, clearance: 0.04,
+  wheelRadius: 0.203, wheelWidth: 0.19, frontAxle: LENGTH / 2 - FRONT, wheelbase: FRONT - REAR, track: TRACK,
+  widthMaxAt: 0.5, heightMaxAt: 0.8, nose: 2, tailWidth: 0.7, tailHeight: 1,
+  windshield: [0.4, 0.6], cg: 0.53, cgHeight: 0.28,
+  shellMass: 215, driverMass: 68, cd: 1.3,
+  livery: { pattern: 'racecar', base: '#b3121d', stripe: '#17181b', accent: '#eceae4', helmet: '#eceae4' },
+  wheels: [
+    { name: 'WHEEL_FL', x: -TRACK / 2, fwd: FRONT, steer: true }, { name: 'WHEEL_FR', x: TRACK / 2, fwd: FRONT, steer: true },
+    { name: 'WHEEL_RL', x: -TRACK / 2, fwd: REAR, steer: false }, { name: 'WHEEL_RR', x: TRACK / 2, fwd: REAR, steer: false },
+  ],
+  frontFwd: FRONT, rearFwd: REAR,
+  mass: 283,
+  cdA: 1.3,
+  crr: 0.015,
+  mu: 1.5,
+  brake: 13,
+  maxSteer: 0.42, steerFade: 11,
+  // slicks let go long before it lifts a wheel
+  tipAccel: 9.81 * (TRACK / 2) / 0.28,
+  circles: [REACH, REACH / 3, -REACH / 3, -REACH], radius: RADIUS,
+  motor: { max: 31, acc: 11 },
+  steerRate: 2.2,
+  eye: { up: 0.775, fwd: -0.47, down: 0.13 },
+  live: true,
+  chase: { back: 4.9, up: 1.55 },
+  section: racecarSection,
+};
+
 export const BUGGY_SPECS: BuggySpec[] = DEFS.map(derive);
 export const BUGGY_IDS = BUGGY_SPECS.map((s) => s.id);
 
+/** what B puts in front of you outside a race */
+export const FREE_RIDE = RACECAR.id;
+/** everything that can be driven: the buggies (races) and the race car */
+export const VEHICLE_IDS = [...BUGGY_IDS, RACECAR.id];
+
 export function buggySpec(id?: string): BuggySpec {
+  if (id === RACECAR.id) return RACECAR;
   return BUGGY_SPECS.find((s) => s.id === id) ?? BUGGY_SPECS[0];
 }

@@ -103,7 +103,7 @@ const BUTTONS: Btn[] = [
   { id: 'up', label: 'UP', cap: 'Space', code: 'Space', primary: true },
   { id: 'down', label: 'DOWN', cap: 'C', code: 'KeyC' },
   { id: 'fast', label: 'FAST', cap: 'Shift' },
-  { id: 'push', label: 'PUSH', cap: 'W', code: 'KeyW', primary: true },
+  { id: 'push', label: 'DRIVE', cap: 'W', code: 'KeyW', primary: true },
   { id: 'brake', label: 'BRAKE', cap: 'Space', code: 'Space' },
   { id: 'rev', label: 'REVERSE', cap: 'S', code: 'KeyS' },
   { id: 'stride', label: 'STRIDE', cap: 'W', code: 'KeyW', primary: true },
@@ -125,7 +125,7 @@ const LAYOUT: Record<Mode, Record<string, [number, number, number, string?]>> = 
 /** menu items: [id, label, key] (the key is sent as a tap) */
 const MENU: [string, string, string?][] = [
   ['map', 'MAP', 'KeyM'], ['view', 'VIEW', 'KeyV'], ['weather', 'WEATHER', 'KeyT'], ['race', 'RACE', 'KeyR'],
-  ['buggy', 'BUGGY', 'KeyB'], ['spray', 'SPRAY CAN', 'KeyP'], ['bview', 'BUGGY VIEW', 'KeyC'], ['tag', 'TAG', 'KeyG'],
+  ['buggy', 'RACE CAR', 'KeyB'], ['spray', 'SPRAY CAN', 'KeyP'], ['bview', 'CAR VIEW', 'KeyC'], ['blights', 'CAR LIGHTS', 'KeyH'], ['tag', 'TAG', 'KeyG'],
   ['wardrobe', 'WARDROBE', 'KeyI'], ['watch', 'WATCH', 'KeyN'],
   ['run', 'RUN'], ['look', 'LOOK'], ['gfx', 'GRAPHICS'], ['sound', 'SOUND', 'KeyU'], ['full', 'FULL SCREEN'],
 ];
@@ -431,6 +431,7 @@ export function installTouch(d: TouchDeps): TouchControls {
     item('sound').querySelector('.t-cap')!.textContent = sound.off ? 'OFF' : 'ON';
     item('race').querySelector('.t-l')!.textContent = mode === 'race' ? 'LOBBY' : 'RACE';
     item('bview').hidden = mode !== 'drive' && mode !== 'race';
+    item('blights').hidden = mode !== 'drive';
     item('buggy').hidden = mode === 'race';
     els.get('fast')!.classList.toggle('lit', ctl.runLock);
   }

@@ -12,6 +12,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { finalizeMaterial } from '../render/materials';
 import type { BuggyBody } from './physics';
+import { RaceCarLive } from './raceCarLive';
 import { buggySpec, type BuggySpec } from './specs';
 
 let mats: { paint: THREE.MeshStandardMaterial; rubber: THREE.MeshStandardMaterial; glass: THREE.MeshStandardMaterial } | null = null;
@@ -90,6 +91,8 @@ export class BuggyVisual {
   readonly root = new THREE.Group();
   readonly spec: BuggySpec;
   disposed = false;
+  /** the race car's lamps, steering wheel and dash */
+  readonly live: RaceCarLive | null;
   private wheels: { node: THREE.Object3D; index: number; steer: boolean }[] = [];
   private driver: THREE.Object3D | null = null;
   private occupied = false;
@@ -100,6 +103,8 @@ export class BuggyVisual {
     this.root.name = `vehicle:buggy:${spec.id}`;
     this.root.userData.dynamic = true;       // C5
     this.root.userData.collider = false;
+    this.live = spec.live ? new RaceCarLive(buggyMaterials().paint) : null;
+    if (this.live) this.root.add(this.live.group);
   }
 
   setModel(model: THREE.Object3D) {
@@ -122,6 +127,7 @@ export class BuggyVisual {
   setOccupied(on: boolean) {
     this.occupied = on;
     if (this.driver) this.driver.visible = on;
+    this.live?.setOccupied(on);
   }
 
   sync(body: BuggyBody) {
@@ -131,10 +137,12 @@ export class BuggyVisual {
       w.node.rotation.x = -body.spin[w.index];
       w.node.rotation.y = w.steer ? -body.steer : 0;
     }
+    this.live?.update(body);
   }
 
   dispose() {
     this.disposed = true;
+    this.live?.dispose();
     this.root.removeFromParent();
   }
 }

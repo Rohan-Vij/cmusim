@@ -68,6 +68,8 @@ export class DriveMode implements MovementMode {
   /** where the player ended up on exit (three.js feet) */
   readonly exitPoint = new THREE.Vector3();
 
+  /** the buggies' view, kept while the race car (always first person when you get in) is driven */
+  private buggyView: CameraView | null = null;
   private camYaw = 0;
   private camY = 0;
   private orbit = 0;
@@ -84,6 +86,7 @@ export class DriveMode implements MovementMode {
     t.body.brakeHold = false;
     t.body.wake();
     t.setOccupied(true);
+    if (t.body.spec.motor) { this.buggyView ??= this.view; this.view = 'driver'; }
     this.camInit = false;
     this.orbit = 0;
     this.lastYaw = null;
@@ -127,6 +130,7 @@ export class DriveMode implements MovementMode {
     body.occupied = false;
     body.brakeHold = true;
     t.setOccupied(false);
+    if (this.buggyView) { this.view = this.buggyView; this.buggyView = null; }
     exitPoint(body, world, this.exitPoint);
     const s = ctx.state;
     s.position.copy(this.exitPoint);
@@ -171,9 +175,11 @@ export class DriveMode implements MovementMode {
       const s = sw[0] + 0.25 * (sw[1] - sw[0]);
       const sec = sp.section(s);
       const fwd = sp.length * (0.5 - s);
-      _a.set(0, sec.zc + sec.up + 0.07, -fwd).applyQuaternion(body.quaternion).add(body.pos);
+      if (sp.eye) _a.set(0, sp.eye.up, -sp.eye.fwd);
+      else _a.set(0, sec.zc + sec.up + 0.07, -fwd);
+      _a.applyQuaternion(body.quaternion).add(body.pos);
       cam.position.copy(_a);
-      _e.set(-0.05, this.orbit, 0, 'YXZ');
+      _e.set(-(sp.eye?.down ?? 0.05), this.orbit, 0, 'YXZ');
       _q.setFromEuler(_e);
       cam.quaternion.copy(body.quaternion).multiply(_q);
       this.camInit = false;
@@ -186,7 +192,8 @@ export class DriveMode implements MovementMode {
     this.camY += (body.pos.y - this.camY) * (1 - Math.exp(-8 * dt));
     const s = Math.sin(this.camYaw), c = Math.cos(this.camYaw);
     const k = clamp(this.pushView, 0, 1);
-    const back = CHASE_BACK + (PUSH_BACK - CHASE_BACK) * k, up = CHASE_UP + (PUSH_UP - CHASE_UP) * k;
+    const back0 = body.spec.chase?.back ?? CHASE_BACK, up0 = body.spec.chase?.up ?? CHASE_UP;
+    const back = back0 + (PUSH_BACK - back0) * k, up = up0 + (PUSH_UP - up0) * k;
     // pivot over the buggy, camera behind it
     const pivot = _a.set(body.pos.x, this.camY + 0.6, body.pos.z);
     const side = PUSH_SIDE * k;

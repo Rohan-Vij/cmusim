@@ -700,7 +700,7 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   `BuggyHandle` (implemented over `src/vehicles` by `src/app/play.ts`).
 
 Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `src/app/play.ts`)
-- `src/vehicles/index.ts`: `BuggySystem` / `createBuggySystem(opts)`. B spawns a buggy in front of the player, E gets in
+- `src/vehicles/index.ts`: `BuggySystem` / `createBuggySystem(opts)`. B puts the race car (`FREE_RIDE`) in front of the player; the race spawns buggies, E gets in
   and out, C switches the camera. Also `spawnBuggy(at, yaw, variant?)` (the race-mode API), `preload()` (glbs, plus a hidden
   instance for the loader warm-up), `update(dt)` and a `RemoteBuggies` for remote players in mode 'drive'. One `vehicles`
   group (`userData.dynamic`); it dispatches `'cmusim:scene-changed'` on adds and removes. Buggies are never in the ColliderSet.
@@ -716,10 +716,15 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   buggies from the road side; drops are open, and so is an `open` mask: `BuggySystem.openCurbs()` gets the race corridor,
   `Course.corridor(COURSE_KERB_FREE)` from `src/race/core.ts`, so no kerb lies across the Sweepstakes line). `src/vehicles/placement.ts`: spawn validation (rideable ground class or road,
   grade, clearance, line of sight, other buggies; aligns with the road).
+- `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights with the
+  traffic's road pool, tail and brake lights; five shared lamp materials); `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).
+  `BuggyBody.braking` drives the brake light; a remote car's is read from how it slows, so nothing extra is sent.
 - `src/vehicles/specs.ts`: variant specs derived from `src/vehicles/variants.json`, which `blender/vehicles/build_buggies.py`
   also reads (`blender/vehicles/NOTES.md`: sources and dimensions). `src/vehicles/model.ts`: loads
   `public/models/vehicles/buggy_<id>.glb` (BODY, WINDSHIELD, DRIVER, WHEEL_* nodes) with shared materials (2 programs), plus a procedural stand-in.
   `src/vehicles/remote.ts`: `RemoteBuggies` (variant from the sender's `drive-<variant>` animation id, else a hash of its id).
+- Carnegie Mellon Racing's car: `RACECAR` in `specs.ts` (four wheels, own motor, grip, brake, cameras), model `buggy_racecar.glb` from the team's CAD by
+  `blender/vehicles/build_racecar.py` + `pack_racecar.mjs`. The CAD itself stays out of the repository (`data/raw/cmr/`). `BUGGY_IDS` are the race's buggies, `VEHICLE_IDS` everything.
 - Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
   `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
 

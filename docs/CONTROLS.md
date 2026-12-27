@@ -19,7 +19,7 @@ lobby, the full map, the tag box) is open, and come back when it closes. Switchi
 | Right side, two fingers | pinch: third-person camera zoom |
 | Minimap (top left) | tap: full map; drag to pan, pinch to zoom, tap a building; close at the top right (always on screen) or the system back gesture |
 | Weather button (top left) | the weather and time panel |
-| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), BUGGY spawn (B), SPRAY CAN (P), BUGGY VIEW (C, in a buggy), TAG (G, where the tag tool is), WARDROBE (I), WATCH (N: sit and watch), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), SOUND on / off (U; the volume is in the weather panel), FULL SCREEN (where the browser allows it) |
+| Menu (top right) | MAP (M), VIEW first / third person (V), WEATHER (T), RACE lobby (R), RACE CAR (B), SPRAY CAN (P), CAR VIEW (C, in the car), TAG (G, where the tag tool is), WARDROBE (I), WATCH (N: sit and watch), RUN lock, LOOK speed, GRAPHICS (tap to cycle Auto / Low / Medium / High / Ultra; it applies once you stop tapping, see Graphics quality below), SOUND on / off (U; the volume is in the weather panel), FULL SCREEN (where the browser allows it) |
 
 The buttons in the bottom-right corner change with what you are doing; each shows the key it stands for.
 
@@ -28,7 +28,7 @@ The buttons in the bottom-right corner change with what you are doing; each show
 | On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy), CAN (P: shows beside the Fence) |
 | Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
 | On a web | BOOST (Space), SWING (keep holding), ZIP |
-| In a buggy | the stick only steers; PUSH (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped; PUSH while rolling backwards stops it and pulls forward), GET OUT (E); Menu > BUGGY VIEW (C) switches the camera |
+| In the race car | the stick only steers; DRIVE (W), BRAKE (Space; stands a tipped buggy up), REVERSE (S: brake, then back up once stopped; DRIVE while rolling backwards stops it and pulls forward), GET OUT (E); Menu > CAR VIEW (C) switches the camera, CAR LIGHTS (H) the headlights |
 | Racing | the stick steers (the buggy holds its line while a pusher has it); PUSH (W): tap on each beat while a pusher has the bar, and it pulses green in a hand-off zone's green, where the green beat hands off; with no pusher, hold it to push yourself along under 15 mph. BRAKE (Space), REVERSE (S: brake, then back up once stopped). Menu > LOBBY to leave. The beat meter and the hand-off prompt sit above the buttons in portrait and between the thumbs in landscape |
 | Spray can | SPRAY (hold to spray at the ring; drag on it to aim, at half the look speed), COLOUR (shows the paint colour; opens the tray), JUMP, DONE (P: put the can away) |
 
@@ -74,13 +74,14 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 
 | Key | Does |
 |---|---|
-| B | spawn a buggy in front of you (on a road, path or plaza; it lines up with the road) |
+| B | put Carnegie Mellon Racing's electric race car in front of you (on a road, path or plaza; it lines up with the road). Buggies are for the race (R) |
 | E | get in (within about 2 m) / get out. E on a tipped buggy stands it back up first |
-| W | push (only at walking pace: buggies roll on gravity). Rolling backwards in free play, W brakes the roll and pulls forward |
+| W | drive: the race car pulls to about 65 mph. Rolling backwards in free play, W brakes the roll and pulls forward |
 | S | brake; once stopped, hold to back up (up to 3 m/s; in a race too) |
 | Space | brake |
 | A / D | steer |
-| C | chase camera / driver's eye |
+| C | chase camera / driver's eye. The race car always starts in the driver's eye; the buggies start behind |
+| H | the race car's headlights on / off; until you press it they come on by themselves at dusk and in rain or snow |
 | Mouse | swing the chase camera around (it settles back behind) |
 
 ## The Fence (on the Cut)
