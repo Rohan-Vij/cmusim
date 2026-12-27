@@ -25,7 +25,7 @@ The buttons in the bottom-right corner change with what you are doing; each show
 
 | Mode | Buttons |
 |---|---|
-| On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy), CAN (P: shows beside the Fence) |
+| On foot | JUMP (Space), SWING (hold: web swing; drag on it to aim; let go to release), ZIP (right mouse), FLY (F), GET IN (E: shows beside a buggy; JOIN at the racing club's booth), CAN (P: shows beside the Fence) |
 | Flying | UP (Space), DOWN (C), LAND (F), FAST (Shift, a toggle) |
 | On a web | BOOST (Space), SWING (keep holding), ZIP |
 | In the race car | the stick only steers; DRIVE (W), BRAKE (S: brake, then back up once stopped; DRIVE while rolling backwards stops it and pulls forward), DRIFT (Space: the handbrake), GET OUT (E; in a street race RESET, back on the road); Menu > CAR VIEW (C) switches the camera, CAR LIGHTS (H) the headlights |
@@ -98,6 +98,17 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 The can is in your avatar's right hand (first person: at the lower right of the view) and the spray flies from its
 nozzle to where you aim; the aim itself is the crosshair. Other players spraying hold a can and spray in their colour.
 Paint is shared through the multiplayer server and kept there; offline it stays on your screen.
+
+## The Carnegie Mellon Racing booth (on the Cut)
+
+A table under a black and red canopy on the lawn south of Walking to the Sky, by the walk that crosses the Cut.
+
+| Key | Does |
+|---|---|
+| E | near the table or the sign: open the club's panel (a car within reach comes first: E gets in) |
+| in the panel | the "Open the join page" link opens https://www.carnegiemellonracing.org/join-us in a new tab, only when you press it. Tab and Enter work. B ("Drive the car") puts a race car on the walk before the table and turns you to it; Esc, E, the X or a click beside the panel close it |
+
+The address is the "Join us" page in the menu of the club's own site. The QR code on the sign holds the same address.
 
 ## Race mode (the Sweepstakes course in Schenley Park)
 

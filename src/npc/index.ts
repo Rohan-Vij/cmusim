@@ -3,6 +3,7 @@ import { DoubleSide, Frustum, Matrix4, Ray, Sphere, Vector3 } from 'three';
 import { nyWallClock } from '../atmosphere/astro';
 import type { loadAll } from '../data';
 import { env } from '../env';
+import { BOOTH_OBSTACLES } from '../booth/place';
 import { MovingBoxes } from '../physics/boxes';
 import type { Player } from '../player';
 import type { RenderPipeline } from '../render/pipeline';
@@ -131,7 +132,7 @@ export async function installNpcs(app: App, { params, data, start }: { params: U
     density: () => PEOPLE[quality] * handle.density,
     traffic: () => (closure.empty ? 0 : traffic(CARS[quality] * handle.density, hour, weekday, snow)),
     // what people walk around (src/npc/people/mask.ts)
-    obstacles: { buildings: data.buildings, trees: data.trees, objects: data.landscape.objects, lines: data.landscape.lines },
+    obstacles: { buildings: data.buildings, trees: data.trees, objects: [...data.landscape.objects, ...BOOTH_OBSTACLES], lines: data.landscape.lines },
   };
   (handle as { ctx: NpcContext }).ctx = ctx;
 

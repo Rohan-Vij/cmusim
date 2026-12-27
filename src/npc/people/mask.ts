@@ -29,7 +29,7 @@ const SHAPE: Record<string, number | [number, number]> = {
   pay_station: 0.25, stop_sign: 0.06, street_sign: 0.06, sign: 0.06, bus_stop_pole: 0.06, bollard: 0.14, bollard_light: 0.12, flagpole: 0.15,
   info_board: [0.7, 0.12], fountain: 1, sculpture: 1, dumpster: [0.9, 0.6], emergency_phone: 0.22, boulder: 0.5, cross: 0.3, plaque: 0.25,
   electrical_box: [0.4, 0.3], field_light: 0.25, statue: 0.8, column: 0.8, newspaper_box: 0.25, bike_repair_station: 0.25, scoreboard: [1.8, 0.2],
-  bleachers: [4, 1.7], soccer_goal: [3.7, 1], shrub: 0.4,
+  booth: [1.6, 1.6], bleachers: [4, 1.7], soccer_goal: [3.7, 1], shrub: 0.4,
 };
 const WALLS = new Set(['retaining_wall', 'wall', 'fence', 'hedge', 'railing', 'seat_wall', 'guardrail', 'chainlink_fence', 'split_rail_fence', 'lattice_screen', 'tennis_net', 'picket_fence']);
 

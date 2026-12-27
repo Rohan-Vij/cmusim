@@ -901,6 +901,21 @@ The Fence (shared spray paint, its own chunk: `installFence(app, { shared })` fr
   rate limits, append-only `log.jsonl`, CPU raster + PNG snapshots, admin repaint / rollback with
   `FENCE_ADMIN_TOKEN`), tests in `server/keys/fence.test.mjs` with the mock registry `server/keys/fence.mock.mjs`.
 
+Carnegie Mellon Racing's booth (a recruiting table on the Cut, its own chunk: `installBooth(app, { car, busy })` from
+`src/booth/index.ts`, installed by `src/app/play.ts` after the vehicles and the Fence)
+- `src/booth/place.ts`: where it stands (`BOOTH`, the one place to move it), the club's join address, the prompt's reach, and the
+  boxes the crowd walks round (`src/npc/index.ts`). Pure numbers: the minimap's label and the tests read it too.
+- `src/booth/geometry.ts`: canopy, table, pull-up sign, laptop, helmet, flyers, chairs and spare wheel as one mesh (one draw), with a plain
+  shadow caster on layer 3 and the collision solids. Its attribute `booth` = (weather that reaches it, glow at night): the material
+  in `src/booth/index.ts` keeps rain and snow off what the canopy covers. The lamp is a `lightPoints` entry (C4), not a light.
+- `src/booth/art.ts`: every print on one canvas, real glyphs, no logos; `src/booth/qr.ts`: the QR code of the join address (version 4-M).
+- `src/booth/car.ts`: the race car's model merged into two still meshes. Scenery: `src/vehicles` doesn't know it.
+- `src/booth/panel.ts` (+ `src/booth/booth.css`): the panel (E near the table; JOIN on touch): two lines on the club, an `<a target="_blank"
+  rel="noopener noreferrer">` to its join page, and B for a race car on the walk (`spawnInFront` from a given spot). It takes the mouse through `src/ui/panels.ts`. E is caught in the
+  capture phase, only while the prompt shows, so the vehicles' E never sees it; a car within reach wins.
+- Two LODs hide it beyond 260 m (the car 130 m). Tests: `node --test src/booth/tests/booth.test.mjs` (place, address, QR code read back, reach) and
+  `node src/booth/tests/booth.browser.mjs --port <p>` (prompt, panel, focus, link, B, collision, touch, in the app).
+
 Dev tools
 - `src/feedback/index.ts`: feedback tagging tool (`installFeedback(app)`; G or middle-click pins what is under the
   crosshair, L lists tags). No per-frame hook; its `feedback` scene group appears on first use.

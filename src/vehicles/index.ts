@@ -245,9 +245,9 @@ export class BuggySystem {
   }
 
   /** B: the race car in front of the player, on a valid spot. */
-  spawnInFront(variant: string = FREE_RIDE): BuggyHandle | null {
+  spawnInFront(variant: string = FREE_RIDE, from: { pos: { x: number; z: number }; yaw: number } = this.viewer()): BuggyHandle | null {
     if (this.driving) return null;
-    const { pos, yaw } = this.viewer();
+    const { pos, yaw } = from;
     const spec = buggySpec(variant);
     const r = findSpawn(spec, pos.x, pos.z, yaw, this.world, this.placementOpts());
     this.lastPlacement = r;
