@@ -576,7 +576,7 @@ Characters
   `ThirdPersonCamera`, `animFor`, costumes). `src/avatar/avatar.ts`: the CMU student
   (`public/models/characters/student.glb`, one skinned mesh, one vertex-coloured material, 19 bones), cloned
   per player with `SkeletonUtils`; the mesh holds every costume part (hair styles, tops, bottoms, hats, a Patiala Shahi
-  pagh and a dumalla with the hair tied up under them, glasses: 27 parts, ~19k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
+  pagh and a dumalla with the hair tied up under them, glasses: 27 parts, ~21k tris in all) sharing one set of vertex buffers, and an avatar draws one cached index buffer of its costume's parts
   (~4k tris for the default look, ~6k at most), so it stays one draw + one shadow draw;
   `src/avatar/costume.ts` (dependency-free) holds the options, palettes, tartans and the costume string (≤ 128 chars of
   [a-z0-9], tag + base-36 digit fields, the classic ones first and ≤ 24 chars, docs/WARDROBE.md; old `s<n>h<n>` strings still read; tests in `src/avatar/tests/costume.test.mjs`); `src/avatar/clips.ts` (`ClipPlayer`, a small clip blender used instead of

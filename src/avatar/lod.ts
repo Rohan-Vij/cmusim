@@ -65,10 +65,10 @@ export function farGeometry(head: FarHead = 'hair', extras: readonly FarExtra[] 
     part(cyl(0.05, 0.05, 0.12), '#c8946e', SLOT.skin, 0, 1.52, 0),                             // neck
     part(new THREE.IcosahedronGeometry(0.11, 0), '#c8946e', SLOT.skin, 0, 1.66, 0, 0.78, 1.12, 0.92), // head
     head === 'pagh'
-      // the Patiala Shahi pagh: wider at the top, low at the back (tilted), front reaching over the forehead
-      ? part(cyl(0.118, 0.094, 0.16, 8).rotateX(-0.22), '#22314f', SLOT.farHair, 0, 1.742, 0.0, 1, 1, 1.06)
+      // the Patiala Shahi pagh: round, wider than the face, low at the back
+      ? part(new THREE.IcosahedronGeometry(0.125, 0).rotateX(-0.35), '#22314f', SLOT.farHair, 0, 1.765, -0.030, 1.0, 1.05, 1.0)
       : head === 'dumalla'
-        ? part(new THREE.IcosahedronGeometry(0.12, 0), '#22314f', SLOT.farHair, 0, 1.770, -0.008, 1.02, 1.12, 1.08)
+        ? part(new THREE.IcosahedronGeometry(0.12, 0), '#22314f', SLOT.farHair, 0, 1.775, -0.028, 1.04, 1.20, 1.04)
         : part(new THREE.IcosahedronGeometry(0.12, 0), '#3a271b', SLOT.farHair, 0, 1.71, -0.012, 0.75, 0.75, 0.88), // hair
     ...extras.map((e) => e === 'coat' ? part(cyl(0.185, 0.225, 0.38, 8, true), '#c41230', SLOT.top, 0, 0.77, 0, 1, 1, 0.75)
       : e === 'skirt' ? part(cyl(0.18, 0.26, 0.64, 8, true), '#3d5e8c', SLOT.bottom, 0, 0.6, 0, 1, 1, 0.85)

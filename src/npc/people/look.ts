@@ -27,7 +27,10 @@ export interface Person {
   wheelchair: boolean; waves: boolean;
 }
 
-export const SLOT = { fixed: 0, skin: 1, hair: 2, top: 3, accent: 4, bottom: 5, shoes: 6, hat: 7, hand: 8, inner: 9, bag: 10, scarf: 11, prop: 12, sleeve: 17, shin: 18, farHair: 19 } as const;
+const FIFTIES = ['#ecebe6', '#1f1f23', '#c41230', '#f29a1f', '#f0c93a', '#2f5fb4'];
+/** an under-band of the pagh's own colour lies in its shadow */
+export const FIFTY_SHADE = 0.45;
+export const SLOT = { fixed: 0, skin: 1, hair: 2, top: 3, accent: 4, bottom: 5, shoes: 6, hat: 7, hand: 8, inner: 9, bag: 10, scarf: 11, prop: 12, fifty: 13, sleeve: 17, shin: 18, farHair: 19 } as const;
 const W = 28;
 
 /** linear rgb of an sRGB hex */
@@ -237,6 +240,8 @@ export function person(seed: number, activity: number, cl: Climate): Person {
   set(SLOT.inner, linear(inner)); set(SLOT.bag, linear(!toter ? pick('bagc', BAGS) : pick('totec', TOTES)));
   set(SLOT.scarf, linear(pick('scarfc', ['#a63a3a', '#3d5a45', '#c9b79a', '#2f4f7f', '#8a8f98', '#d9a52b', '#5b3a6e'])));
   set(SLOT.prop, linear(propC));
+  // the under-band of a pagh: the pagh's colour, or one that stands out from it
+  set(SLOT.fifty, d('fifty') < 0.4 ? linear(hatC).map((x) => x * FIFTY_SHADE) : linear(pick('fiftyc', FIFTIES.filter((x) => x !== hatC))));
   const bareArms = top === 'top_tee' || top === 'top_shirt' || top === 'top_tank';
   const bareLegs = bottom === 'bottom_shorts' || bottom === 'bottom_skirt';
   set(SLOT.sleeve, bareArms ? skin : topL); set(SLOT.shin, bareLegs ? skin : bottomL); set(SLOT.farHair, farHair);

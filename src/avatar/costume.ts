@@ -138,6 +138,8 @@ export const BAGS = ['none', 'backpack', 'tote'] as const;
 export const BAG_COLOURS = ['#22242a', '#2d3f5e', '#6b2731', '#4c5a41', '#8b8f96', '#a87c4f', '#2f6f73', '#c65a3a', '#e6dcc4', '#7e8a6a'] as const;
 /** worn when the field is not 0: colour field - 1 */
 export const SCARF_COLOURS = ['#a63a3a', '#3d5a45', '#c9b79a', '#2f4f7f', '#8a8f98', '#d9a52b', '#5b3a6e'] as const;
+/** the fifty: the under-band whose triangle shows under a pagh's front (0 in the costume: the pagh's own colour) */
+export const FIFTY_COLOURS = ['#ecebe6', '#1f1f23', '#c41230', '#f29a1f', '#f0c93a', '#2f5fb4', '#22314f', '#6b1a2a', '#e7a3b6'] as const;
 export const GLOVE_COLOURS = ['#1f2023', '#3a3f4a', '#6b2731', '#5a4a3c'] as const;
 export const PATTERNS = ['plain', 'fine stripes', 'stripes', 'wide stripes', 'small checks', 'checks', 'large checks'] as const;
 /** the tops a pattern shows on */
@@ -189,6 +191,8 @@ export interface Costume {
   pattern: number;
   patternColour: number;
   inner: number;
+  /** 0 the pagh's colour, else 1 + the colour */
+  fifty: number;
   /** 0 .. 16: 1.56 .. 1.88 m (heightOf) */
   height: number;
   /** slim .. broad, straight .. curved: DEFAULT is the student's body */
@@ -216,7 +220,7 @@ export interface Costume {
 /** the plain look: middle skin tone, short dark-brown hair, the red CMU hoodie, jeans, white sneakers */
 export const DEFAULT_COSTUME: Readonly<Costume> = Object.freeze({
   skin: 2, hairColour: 0, hair: 0, top: 0, topColour: 0, bottom: 0, bottomColour: 0, shoes: 0, hat: 0, hatColour: 0, glasses: 0,
-  shoeStyle: 0, bag: 0, bagColour: 0, scarf: 0, gloves: 0, headphones: 0, lanyard: 0, pattern: 0, patternColour: 0, inner: 0,
+  shoeStyle: 0, bag: 0, bagColour: 0, scarf: 0, gloves: 0, headphones: 0, lanyard: 0, pattern: 0, patternColour: 0, inner: 0, fifty: 0,
   height: 11, build: 2, curves: 2, face: 0, jaw: 5, faceWidth: 3, eyeColour: 0, eyeSize: 3, eyeSlant: 3, browWeight: 2,
   browHeight: 3, smile: 4, lips: 0, blush: 2, stubble: 0, beard: 0, age: 0, lashes: 1,
 });
@@ -266,6 +270,7 @@ const EXTRA: readonly (readonly [1 | 2, string, keyof Costume, number])[] = [
   [1, '1', 'pattern', PATTERNS.length],
   [1, '2', 'patternColour', PATTERN_COLOURS.length],
   [1, '3', 'inner', INNER_COLOURS.length],
+  [1, '4', 'fifty', FIFTY_COLOURS.length + 1],
   [2, 'e', 'height', 17],
   [2, 'i', 'build', 11],
   [2, 'j', 'curves', 11],

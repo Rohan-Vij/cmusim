@@ -34,6 +34,13 @@ describe('dressing', () => {
     }
   });
 
+  test('left alone, the fifty is the colour of the pagh, darker', () => {
+    const l = r.look.wearLook(C.normalizeCostume({ hat: C.HAT_STYLES.indexOf('pagh'), hatColour: 14 }));
+    for (let i = 0; i < 3; i++) assert.ok(l[13 * 4 + i] < l[7 * 4 + i]);
+    const w = r.look.wearLook(C.normalizeCostume({ hat: C.HAT_STYLES.indexOf('pagh'), hatColour: 14, fifty: 1 }));
+    assert.ok(w[13 * 4 + 2] > 0.6);
+  });
+
   test('every option has its parts', () => {
     for (const key of ['hair', 'top', 'bottom', 'hat', 'glasses', 'shoeStyle', 'bag', 'scarf', 'headphones', 'lanyard', 'beard', 'face']) {
       for (let v = 0; v < C.COSTUME_RANGES[key]; v++) for (const more of [{}, { face: 1, hair: 4 }]) {

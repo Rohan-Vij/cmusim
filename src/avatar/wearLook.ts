@@ -1,9 +1,9 @@
 import {
-  ALL_BOTTOM_COLOURS, ALL_HAIR_COLOURS, ALL_SHOE_COLOURS, ALL_TOP_COLOURS, BAG_COLOURS, BAGS, BOTTOM_STYLES, DEFAULT_COSTUME, EYE_COLOURS, GLASSES, GLOVE_COLOURS,
+  ALL_BOTTOM_COLOURS, ALL_HAIR_COLOURS, ALL_SHOE_COLOURS, ALL_TOP_COLOURS, BAG_COLOURS, BAGS, BOTTOM_STYLES, DEFAULT_COSTUME, EYE_COLOURS, FIFTY_COLOURS, GLASSES, GLOVE_COLOURS,
   HAIR_STYLES, HAT_COLOURS, HAT_STYLES, INNER_COLOURS, LIP_COLOURS, PATTERN_COLOURS, PATTERNED, SCARF_COLOURS, SHOE_STYLES, SKIN_TONES, TOP_STYLES, heightOf, hoodUp,
   tartanAverage, tartanOf, turbanOf, type Costume,
 } from './costume';
-import { linear, SLOT } from '../npc/people/look';
+import { FIFTY_SHADE, linear, SLOT } from '../npc/people/look';
 
 /**
  * What a costume is on the detailed character (src/avatar/wear.ts): the parts it draws and the numbers its shader reads,
@@ -102,6 +102,7 @@ export function wearLook(c: Costume, out = new Float32Array(LOOK_W * 4)): Float3
   set(SLOT.hat, linear(HAT_COLOURS[c.hatColour][0]));
   set(SLOT.hand, c.gloves ? linear(GLOVE_COLOURS[c.gloves - 1]) : skin);
   set(SLOT.inner, linear(INNER_COLOURS[c.inner]));
+  set(SLOT.fifty, c.fifty ? linear(FIFTY_COLOURS[c.fifty - 1]) : linear(HAT_COLOURS[c.hatColour][0]).map((x) => x * FIFTY_SHADE));
   set(SLOT.bag, linear(BAG_COLOURS[c.bagColour]));
   set(SLOT.scarf, linear(SCARF_COLOURS[Math.max(0, c.scarf - 1)]));
   // shape, face: person()'s rows

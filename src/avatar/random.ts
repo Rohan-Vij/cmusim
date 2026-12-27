@@ -1,9 +1,9 @@
 import {
-  ALL_BOTTOM_COLOURS, ALL_HAIR_COLOURS, ALL_SHOE_COLOURS, ALL_TOP_COLOURS, BAG_COLOURS, BOTTOM_STYLES, COSTUME_RANGES, EYE_COLOURS, GLOVE_COLOURS, HAIR_STYLES,
+  ALL_BOTTOM_COLOURS, ALL_HAIR_COLOURS, ALL_SHOE_COLOURS, ALL_TOP_COLOURS, BAG_COLOURS, BOTTOM_STYLES, COSTUME_RANGES, EYE_COLOURS, FIFTY_COLOURS, GLOVE_COLOURS, HAIR_STYLES,
   HAT_COLOURS, HAT_STYLES, INNER_COLOURS, LIP_COLOURS, PATTERNED, PATTERN_COLOURS, SCARF_COLOURS, SHOE_STYLES, SKIN_TONES, TOP_STYLES, normalizeCostume, type Costume,
 } from './costume';
 import { STEPS, type Stepped } from './wearLook';
-import { linear, person, SLOT, type Climate } from '../npc/people/look';
+import { FIFTY_SHADE, linear, person, SLOT, type Climate } from '../npc/people/look';
 import { ACTIVITIES } from '../npc/types';
 
 /**
@@ -68,6 +68,7 @@ export function randomPerson(seed: number): Costume {
     lanyard: has('lanyard') ? 1 : 0,
     pattern,
     patternColour: nearest(rgb(27), PATTERN_COLOURS),
+    fifty: hat === 'pagh' && Math.abs(at(SLOT.fifty, 0) - at(SLOT.hat, 0) * FIFTY_SHADE) + Math.abs(at(SLOT.fifty, 2) - at(SLOT.hat, 2) * FIFTY_SHADE) > 1e-4 ? 1 + nearest(rgb(SLOT.fifty), FIFTY_COLOURS) : 0,
     inner: nearest(rgb(SLOT.inner), INNER_COLOURS),
     height: Math.max(0, Math.min(COSTUME_RANGES.height - 1, Math.round((p.scale * 1.78 - 1.56) / 0.02))),
     build: step('build', at(20, 1)), curves: step('curves', at(20, 0)),

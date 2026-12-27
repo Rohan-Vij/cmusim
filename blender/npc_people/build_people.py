@@ -49,10 +49,10 @@ ns["BONE_NAMES"] = BONES
 NB = len(BONES)
 
 # ------------------------------------------------------------------------------------------------ colour slots, kinds
-SLOTS = dict(fixed=0, skin=1, hair=2, top=3, accent=4, bottom=5, shoes=6, hat=7, hand=8, inner=9, bag=10, scarf=11, prop=12,
+SLOTS = dict(fixed=0, skin=1, hair=2, top=3, accent=4, bottom=5, shoes=6, hat=7, hand=8, inner=9, bag=10, scarf=11, prop=12, fifty=13,
              sleeve=17, shin=18, farHair=19)
 KIND = dict(cloth=0, face=1, skin=2, hair=3, metal=4, glass=6, screen=7, denim=8, knit=9, shiny=10, leather=11)
-for k in ("hand", "inner", "bag", "scarf", "prop", "sleeve", "shin", "farHair"):
+for k in ("hand", "inner", "bag", "scarf", "prop", "fifty", "sleeve", "shin", "farHair"):
     ns["KEYS"][SLOTS[k]] = "#%02X%02X%02X" % (90 + SLOTS[k] * 5, 200 - SLOTS[k] * 7, 40 + SLOTS[k] * 9)
 
 
@@ -60,6 +60,7 @@ def T(slot, shade=1.0):
     return ns["tint"](SLOTS[slot], shade)
 
 
+ns["FIFTY"] = T("fifty")  # a colour of its own
 SKIN, HAIR, HAIR_D, TOP, SOLE, METAL = ns["SKIN"], ns["HAIR"], ns["HAIR_D"], ns["HOODIE"], ns["SOLE"], ns["METAL"]
 DARK, WHITE, SCREEN, BREAD, LEAF, HAM, PAPER, RUBBER = (lin(h) for h in (
     "#1B1C20", "#F2F1EC", "#9FC4E8", "#C99A5B", "#6E9A3C", "#D98A7A", "#EFEBDD", "#202124"))

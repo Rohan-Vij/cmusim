@@ -291,3 +291,12 @@ test('height stays in its range and is a classic look by itself', () => {
   assert.equal(heightOf({ ...DEFAULT_COSTUME, height: COSTUME_RANGES.height - 1 }).toFixed(2), '1.88');
   assert.equal(isDetailed({ ...DEFAULT_COSTUME, height: 3 }), false);
 });
+
+test('the fifty: a colour of its own under a pagh', async () => {
+  const { FIFTY_COLOURS, encodeCostume, decodeCostume, isDetailed } = await import('../costume.ts');
+  for (let fifty = 0; fifty <= FIFTY_COLOURS.length; fifty++) {
+    const c = { ...DEFAULT_COSTUME, hat: PAGH, hatColour: 14, fifty };
+    assert.equal(decodeCostume(encodeCostume(c)).fifty, fifty);
+    assert.equal(isDetailed(c), fifty > 0);
+  }
+});

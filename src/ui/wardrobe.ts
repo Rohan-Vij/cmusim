@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { createAvatar, preloadAvatar, type Avatar } from '../avatar/avatar';
 import {
   ALL_BOTTOM_COLOURS, ALL_HAIR_COLOURS, ALL_SHOE_COLOURS, ALL_TOP_COLOURS, BAG_COLOURS, BAGS, BOTTOM_STYLES, COSTUME_EVENT, COSTUME_RANGES, DEFAULT_COSTUME,
-  EYE_COLOURS, GLASSES, GLOVE_COLOURS, HAIR_NAMES, HAT_COLOURS, HAT_NAMES, HAT_STYLES, HOODED, INNER_COLOURS, LIP_COLOURS, OPEN_TOPS, PATTERNED,
+  EYE_COLOURS, FIFTY_COLOURS, GLASSES, GLOVE_COLOURS, HAIR_NAMES, HAT_COLOURS, HAT_NAMES, HAT_STYLES, HOODED, INNER_COLOURS, LIP_COLOURS, OPEN_TOPS, PATTERNED,
   PATTERNS, PATTERN_COLOURS, SCARF_COLOURS, SHOE_STYLES, SKIN_ORDER, SKIN_TONES, TARTANS, TOP_NAMES, TOP_STYLES, costumeForSeed,
   decodeCostume, encodeCostume, heightOf, loadCostume, saveCostume, scaleOf, turbanOf, type Costume, type Tartan,
 } from '../avatar/costume';
@@ -50,6 +50,7 @@ const SKIN_NAMES = ['light', 'light-medium', 'medium', 'medium-tan', 'tan-brown'
 const HAIR_MORE = ['grey', 'white', 'copper', 'wine'];
 const BAG_NAMES = ['black', 'navy', 'maroon', 'army green', 'grey', 'tan', 'teal', 'rust', 'canvas', 'sage'];
 const SCARF_NAMES = ['brick', 'forest', 'sand', 'blue', 'grey', 'mustard', 'plum'];
+const FIFTY_NAMES = ['white', 'black', 'red', 'kesri', 'yellow', 'royal blue', 'navy', 'maroon', 'pink'];
 const GLOVE_NAMES = ['black', 'slate', 'maroon', 'brown'];
 const INNER_NAMES = ['white', 'pale blue', 'black', 'Carnegie red', 'navy', 'olive', 'grey', 'sand', 'sky blue'];
 const PATTERN_NAMES = ['white', 'navy', 'black', 'Carnegie red', 'mustard', 'camel'];
@@ -343,8 +344,8 @@ class Wardrobe {
       `<div class="wd-ends" aria-hidden="true"><span>${low}</span><span>${high}</span></div></div>`;
     const sliders = (html: string) => `<div class="wd-slides">${html}</div>`;
     /** worn or not, and in which colour: value 0 is none */
-    const worn = (key: keyof Costume, hexes: readonly string[], names: readonly string[]) =>
-      `<div class="wd-swatches">${['', ...hexes].map((hex, i) => `<button type="button" class="wd-sw${i ? '' : ' wd-none'}${c[key] === i ? ' on' : ''}" data-k="${key}" data-v="${i}"${i ? ` style="--sw:${hex}"` : ''} title="${i ? names[i - 1] : 'none'}" aria-label="${i ? names[i - 1] : 'none'}" aria-pressed="${c[key] === i}">${i ? '' : '✕'}</button>`).join('')}</div>`;
+    const worn = (key: keyof Costume, hexes: readonly string[], names: readonly string[], none = 'none') =>
+      `<div class="wd-swatches">${['', ...hexes].map((hex, i) => `<button type="button" class="wd-sw${i ? '' : ' wd-none'}${c[key] === i ? ' on' : ''}" data-k="${key}" data-v="${i}"${i ? ` style="--sw:${hex}"` : ''} title="${i ? names[i - 1] : none}" aria-label="${i ? names[i - 1] : none}" aria-pressed="${c[key] === i}">${i ? '' : '✕'}</button>`).join('')}</div>`;
     const row = (label: string, html: string, note = '') => `<div class="wd-row"><div class="ui-label">${label}${note ? `<span>${note}</span>` : ''}</div>${html}</div>`;
     let html = '';
     switch (this.cat) {
@@ -397,6 +398,7 @@ class Wardrobe {
         html = row('Headwear', chips('hat', HOODED.includes(TOP_STYLES[c.top]) ? HAT_NAMES : HAT_NAMES.slice(0, -1)), turbanOf(c) === 'pagh' ? 'Patiala Shahi style' : '') +
           (c.hat && HAT_STYLES[c.hat] !== 'hood' ? row(turbanOf(c) ? `${HAT_STYLES[c.hat] === 'pagh' ? 'Pagh' : 'Dumalla'} colour` : HAT_STYLES[c.hat] === 'hijab' ? 'Hijab colour' : 'Hat colour',
             swatches('hatColour', HAT_COLOURS.map((x) => x[0]), TOP_COLOUR_NAMES)) : '') +
+          (turbanOf(c) === 'pagh' ? row('Fifty', worn('fifty', FIFTY_COLOURS, FIFTY_NAMES, 'like the pagh'), 'the band under the front') : '') +
           row('Glasses', chips('glasses', GLASSES)) +
           row('Bag', chips('bag', BAGS)) + (c.bag ? row('Bag colour', swatches('bagColour', BAG_COLOURS, BAG_NAMES)) : '') +
           row('Scarf', worn('scarf', SCARF_COLOURS, SCARF_NAMES), c.scarf && !scarfShows(c) ? `the ${HAT_STYLES[c.hat]} covers it` : '') +
