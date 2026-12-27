@@ -24,6 +24,7 @@ import { DriveMode, type CameraView } from './drive';
 import { BuggyModels, type BuggyVisual } from './model';
 import { BuggyBody, type BuggyWorld, type RayHit, type TrunkQuery } from './physics';
 import { classAt, findSpawn, type GroundClassMap, type Placement, type RoadLike } from './placement';
+import { Mirror } from './mirror';
 import { RemoteBuggies } from './remote';
 import { Skids } from './skids';
 import { surfaceGrip, weatherGrip } from './tyres';
@@ -93,6 +94,8 @@ export class BuggySystem {
   readonly buggies: Buggy[] = [];
   /** tyre marks and smoke of the race cars */
   readonly skids = new Skids();
+  /** the race car's rear-view mirror (src/main.ts lets the pipeline draw it) */
+  readonly mirror: Mirror;
   /** the buggy being driven, if any */
   driving: Buggy | null = null;
   /** last spawn attempt */
@@ -129,6 +132,7 @@ export class BuggySystem {
     this.group.userData.dynamic = true;
     this.group.userData.collider = false;
     opts.scene.add(this.group);
+    this.mirror = new Mirror(opts.scene);
     this.models = new BuggyModels(opts.baseUrl);
     const curbs = opts.streets?.curbs?.length ? new CurbIndex(opts.streets.curbs) : null;
     const terrain = opts.terrain, exitLocked = () => this.buggyRace;
@@ -371,6 +375,8 @@ export class BuggySystem {
       if (!far) b.sync();
       if (b.body.occupied && b.body.spec.tyres) this.leave(b.body, dt);
     }
+    const seat = this.driving?.visual.live && this.mode.view === 'driver' ? this.driving : null;
+    this.mirror.update(seat?.body ?? null, seat?.visual.root ?? null);
     this.dt = dt;
     this.remote.update(dt);
     this.skids.update(dt, this.opts.camera);
@@ -494,6 +500,7 @@ export class BuggySystem {
     for (const b of [...this.buggies]) this.remove(b);
     this.remote.dispose();
     this.skids.dispose();
+    this.mirror.dispose();
     this.hud?.remove();
     this.toastEl?.remove();
     this.group.removeFromParent();

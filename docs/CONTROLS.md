@@ -80,7 +80,7 @@ Landing hands you back to walking. Not while flying, with the spray can out or w
 | S | brake; once stopped, hold to back up (up to 3 m/s; in a race too) |
 | Space | the race car's handbrake: locks the rear wheels and swings the tail round; a buggy's brake |
 | A / D | steer |
-| C | chase camera / driver's eye. The race car always starts in the driver's eye; the buggies start behind |
+| C | chase camera / driver's eye. The race car always starts in the driver's eye, which has a rear-view mirror at the top; the chase camera has none. The buggies start behind |
 | Grip | the race car's tyres can only do so much at once. Turn too hard for your speed and the front runs wide; brake or lift in a bend and the tail comes loose. Rain, snow, grass and gravel have less grip |
 | H | the race car's headlights on / off; until you press it they come on by themselves at dusk and in rain or snow |
 | Mouse | swing the chase camera around (it settles back behind) |

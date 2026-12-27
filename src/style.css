@@ -127,6 +127,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
 @media (prefers-reduced-motion: reduce) { #wx-panel .wx-q button.busy { animation: none; border-style: dashed; } }
 #wx-panel footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--ui-muted); font-size: var(--ui-fs-sm); }
 
+/* ---- the race car's rear-view mirror (src/vehicles/mirror.ts draws the picture inside the frame, on the scene's canvas):
+   top centre, under the race row in a race; what else shows up there (warnings, callouts) moves below it. On a narrow
+   screen it takes the gap between the weather button and the menu */
+#car-mirror { --mw: min(34vw, 62vh, 470px); position: fixed; left: 50%; top: var(--ui-gap); z-index: 15; transform: translateX(-50%); pointer-events: none;
+  width: var(--mw); height: calc(var(--mw) * 0.215); border: 5px solid #131418; border-radius: 15px / 17px;
+  box-shadow: 0 0 0 1px #3a3c43, 0 5px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.75), inset 0 2px 7px rgba(0, 0, 0, 0.45); }
+#car-mirror[hidden] { display: none; }
+body:has(#race-hud:not([hidden])) #car-mirror { top: calc(var(--ui-gap) + 56px + 8px); }
+@media (min-width: 641px) {
+  html[data-mirror] { --mir-end: calc(var(--ui-gap) + 56px + 8px + min(34vw, 62vh, 470px) * 0.215 + 8px); }
+  html[data-mirror] #race-warn, html[data-mirror] #race-toast, html[data-mirror] #race-callout { top: var(--mir-end); }
+}
+@media (max-width: 640px) {
+  #car-mirror, body:has(#race-hud:not([hidden])) #car-mirror { left: 100px; right: var(--ui-gap); top: var(--ui-gap); transform: none; width: auto; height: 36px; border-width: 3px; }
+}
+
 /* ---- buggy HUD and prompts (src/vehicles/index.ts): bottom centre, above the HUD line, clear of the minimap */
 #buggy-hud, #buggy-toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 20; pointer-events: none;
   width: max-content; max-width: calc(100vw - 2 * var(--ui-mm-side)); white-space: pre-wrap; text-align: center; }

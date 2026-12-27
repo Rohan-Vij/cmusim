@@ -515,6 +515,8 @@ Rendering
 - `src/render/sceneCull.ts`: `SceneCull` (`pipeline.cull`, `?cull=0` turns it off), flat pre-culled scene walks over the
   frozen roots. `src/render/drawBatch.ts`: `DrawBatch`, static meshes that share a material drawn as one multi-draw
   (see "Rendering services"). `src/render/depthFirst.ts`: depth-only twins of near building meshes, drawn first.
+- `src/render/rearView.ts`: `rearView`, the camera of the race car's mirror and who asks about it: the traffic keeps what it `sees` drawn, the tree
+  field draws its cards for all trees in that pass (`hooks`). `RenderPipeline.glance(camera, target, small)` renders such an extra view.
 - `src/render/leanChain.ts`: `LeanChain`, the post chain of low, medium and high (`lean: true`): the scene in
   R11F_G11F_B10F, half-size AO, bloom from quarter size, one full-screen pass (AO, bloom, ACES, sRGB, grade, dither) and
   SMAA (its weights pass masked by depth to the pixels on an edge) / FXAA. On medium AO fades out with the
@@ -734,6 +736,8 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
   `src/vehicles/remote.ts`: `RemoteBuggies` (variant from the sender's `drive-<variant>` animation id, else a hash of its id).
 - Carnegie Mellon Racing's car: `RACECAR` in `specs.ts` (four wheels, own motor, grip, brake, cameras), model `buggy_racecar.glb` from the team's CAD by
   `blender/vehicles/build_racecar.py` + `pack_racecar.mjs`. The CAD itself stays out of the repository (`data/raw/cmr/`). `BUGGY_IDS` are the race's buggies, `VEHICLE_IDS` everything.
+- `src/vehicles/mirror.ts`: `Mirror`, the race car's rear-view mirror (driver's view only): a small second render looking back, refreshed about
+  15 times a second (every second or third frame), drawn over the finished frame through `pipeline.over`; its frame is `#car-mirror` (src/style.css).
 - Tests: `node --test src/vehicles/tests/buggy.test.mjs` (deterministic physics, collisions, enter / exit, placement), and
   `src/vehicles/tests/inapp.probe.js`, a body for `scripts/probe.mjs` that runs the system in the real app.
 
@@ -1161,6 +1165,9 @@ fallbacks (every visual triangle as shadow caster and collider), but that breaks
   auto-updating subtrees, so code that moves a frozen object must call `updateMatrixWorld(true)` on it. Adding or
   removing a child re-lists its root; `castShadow`, `frustumCulled` and bounds are re-read on `'cmusim:scene-changed'`
   and `'cmusim:quality'`. LODs in view update every frame, the others within 8 frames (at once after a jump).
+  A second camera in the same frame goes through `pipeline.glance()` (`SceneCull.glance`), after `render()`: a plain `renderer.render(scene, other)`
+  would update LODs, merge batches and spend the shadow update for that camera. A new system that draws only what the main camera
+  sees must ask `rearView` too, or it is missing in the mirror.
 - **DrawBatch** (`src/render/drawBatch.ts`): a merged world-space copy of the frozen meshes that share a material. Picking,
   colliders, layers and LODs keep using the meshes. A mesh that streams, or whose vertices, matrix or material change
   after load, needs `userData.noBatch = true` before `cull.batchAll()` in `src/main.ts`; a temporary repaint can dispatch
