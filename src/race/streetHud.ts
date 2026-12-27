@@ -22,7 +22,7 @@ const CSS = `
 #sr-time .now { display: flex; justify-content: space-between; align-items: baseline; }
 #sr-time .now b { font-weight: 400; font-size: 44px; line-height: 40px; color: var(--ui-bright); }
 #sr-time .now i { font-style: normal; font-size: 26px; }
-#sr-time .s { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; }
+#sr-time .s { display: flex; gap: 14px; } #sr-time .s > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } #sr-time .s > :last-child { min-width: 52px; }
 #sr-time .s > :empty { display: none; }
 #sr-time .s > :not(:first-child) { text-align: right; }
 #sr-time .s:first-child { margin-top: 6px; }
@@ -45,10 +45,10 @@ html[data-street]:root #race-warn, html[data-street]:root #race-toast, html[data
   #sr-board .r { gap: 5px; padding: 0 7px; grid-template-columns: 12px minmax(0, 1fr) auto; }
   #sr-time { width: 176px; padding: 5px 9px; font-size: 17px; line-height: 20px; }
   #sr-time .now b { font-size: 30px; line-height: 28px; } #sr-time .now i { font-size: 20px; }
-  #sr-time .s { grid-template-columns: minmax(0, 1fr) auto; } #sr-time .s > :last-child { display: none; }
+  #sr-time .s > :last-child { display: none; }
   #sr-time .s:not(:last-child) { display: none; } #sr-time .s { margin-top: 0 !important; }
   #sr-turn { height: 30px; font-size: 20px; padding: 0 10px; }
-  html[data-street]:root #race-warn, html[data-street]:root #race-toast { max-width: min(360px, calc(100vw - 24px)); white-space: normal; text-align: center; font-size: 18px; }
+  html[data-street]:root #race-warn, html[data-street]:root #race-toast { max-width: min(280px, calc(100vw - 24px)); white-space: normal; text-align: center; font-size: 18px; }
 }
 html.touch #sr-board { left: calc(var(--t-sl) + 112px * var(--tk, 1) + 14px); top: calc(var(--t-st) + 56px); }
 html.touch #sr-time { right: var(--t-sr); top: calc(var(--t-st) + 56px); }

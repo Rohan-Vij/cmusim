@@ -689,8 +689,8 @@ Race (buggy Sweepstakes; its own chunk, `installRace()` before the warm-up)
   the warning (DOM; its CSS is injected from there and uses the `src/ui/theme.css` tokens).
 - `src/race/street.ts`: `StreetRace`, the race car's race: a 4 km lap through Oakland and campus (`data/race/street_course.json`, built by
   `data/race/build_street_course.mjs` from the traffic's own lanes and turns) with the traffic left on the road. The rules, server timing and
-  leaderboard are core.ts's under the key `street-race` (`limits` in the course file replace RACE's speed and time limits); lobby (tabs), HUD and guide
-  are shared with the buggy race. `BuggySystem.exitLock.car` marks it: own motor, traffic and its boxes stay, E puts the car back on the line.
+  leaderboard are core.ts's under the key `street-race` (`limits` in the course file replace RACE's speed and time limits); lobby (tabs), countdown, banners and guide
+  are shared with the buggy race; the panels while racing are `src/race/streetHud.ts` (leaderboard, time and splits, next turn), their numbers `src/race/gaps.ts` (pure). `BuggySystem.exitLock.car` marks it: own motor, traffic and its boxes stay, E puts the car back on the line.
   Traffic near the grid is cleared as it forms (`NpcPart.clear`); it is local to each player.
 - `src/race/phases.ts`: pure: `racePhases(course)` (START = Hill 1 at the go signal, Hill 2, the free roll, the
   Chute's flagger, its turn-in (`chuteTurnIn`), the rollout from Window 0, Hills 3-5, the final push `FINAL_PUSH` m
