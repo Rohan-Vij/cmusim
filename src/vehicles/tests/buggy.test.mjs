@@ -862,3 +862,37 @@ test('grip: the buggies keep their own rule (races are run on it)', () => {
   });
   assert.deepEqual(ends[0], ends[1]);
 });
+
+test('springs: creases in the road stay in the wheels, it keeps its grip, and it settles at 60 and at 20 frames a second', () => {
+  // the ground is flat triangles a metre long: a crease of a centimetre or so at every one
+  const at = (i) => 0.012 * Math.sin(i * 12.9898) + 0.006 * Math.sin(i * 4.1);
+  const creased = (x, z) => { const i = Math.floor(-z), f = -z - i; return at(i) * (1 - f) + at(i + 1) * f; };
+  const shake = (spec, dt) => {
+    const w = world(creased), b = new BuggyBody(spec);
+    b.place(0, 0, 0, w); b.occupied = true; b.brakeHold = false; b.freePlay = true; b.v = 25;
+    let y = b.pos.y, vy = 0, sum = 0, n = 0, air = 0, tilt = 0, p = b.pitch;
+    run(b, w, 6, { ...FREE, push: 0.4 }, dt, (q, i) => {
+      const v = (q.pos.y - y) / dt;
+      if (i > 5) { sum += ((v - vy) / dt) ** 2; tilt += ((q.pitch - p) / dt) ** 2; n++; if (!q.grounded) air++; }
+      y = q.pos.y; vy = v; p = q.pitch;
+    });
+    return { g: Math.sqrt(sum / n) / 9.81, tilt: Math.sqrt(tilt / n), air: air / n };
+  };
+  for (const dt of [1 / 60, 1 / 20]) { // (20 looks a second miss part of the stiff one's shaking)
+    const soft = shake(RACECAR, dt), stiff = shake({ ...RACECAR, ride: undefined }, dt);
+    assert.ok(soft.g < stiff.g * (dt < 0.03 ? 0.5 : 0.75) && soft.tilt < stiff.tilt * 0.5, `dt ${dt}: ${JSON.stringify({ soft, stiff })}`);
+    assert.equal(soft.air, 0);
+  }
+  // up a kerb-high step and on: no hop, back at rest on the ground, then asleep
+  for (const dt of [1 / 60, 1 / 20]) {
+    const w = world((x, z) => (z < -10 ? 0.15 : 0)), b = new BuggyBody(RACECAR);
+    b.place(0, 0, 0, w); b.occupied = true; b.brakeHold = false; b.v = 8;
+    let top = 0;
+    run(b, w, 3, FREE, dt, (q) => { top = Math.max(top, q.pos.y); });
+    assert.ok(top < 0.3, `hop ${top}`);
+    b.v = 0; b.occupied = false; b.brakeHold = true;
+    run(b, w, 4, FREE, dt);
+    assert.ok(b.sleeping && Math.abs(b.pos.y - 0.15) < 0.005 && Math.abs(b.pitch) < 0.004, `${b.sleeping} ${b.pos.y} ${b.pitch}`);
+    assert.ok(b.travel.every((t) => Math.abs(t) < 0.01));
+  }
+});

@@ -67,6 +67,8 @@ export interface BuggySpec extends VariantDef {
   aero?: { open: number; brake: number; grip: number; low: number };
   /** grip axle by axle (tyres.ts): it can slide and spin; absent: the buggies' simple rule */
   tyres?: TyreSpec;
+  /** springs and dampers: body bounce (Hz), damping ratio, how far a wheel moves up and down (m); absent: the body is on the road */
+  ride?: { hz: number; damp: number; travel: number };
   /** the chase camera, back and up (absent: the buggies') */
   chase?: { back: number; up: number };
   /** shell section at length fraction s (0 nose .. 1 tail), in metres above the road */
@@ -182,6 +184,7 @@ export const RACECAR: BuggySpec = {
   aero: { open: 0.95, brake: 2.3, grip: 3, low: 1.1 },
   tyres: { cg: -0.24, cgUp: 0.28, kz2: 0.66, slip: 0.17, bias: 0.7, hand: 11, rear: 1.08, tc: 0.84, over: 0.16,
     help: { full: 9, none: 16, ease: 0.5, hold: 1.05, calm: 1.9, calmSlow: 0.6 } },
+  ride: { hz: 1.6, damp: 0.85, travel: 0.07 },
   chase: { back: 4.9, up: 1.55 },
   section: racecarSection,
 };

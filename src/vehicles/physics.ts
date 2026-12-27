@@ -182,6 +182,14 @@ export class BuggyBody {
 
   private tipTimer = 0;
   private groundY = 0;
+  /** the wheels' plane (rad), which a sprung body follows, how fast it does (rad/s), and the road's climb as the dampers feel it (m/s) */
+  private roadPitch = 0;
+  private roadRoll = 0;
+  private pitchV = 0;
+  private rollV = 0;
+  private climb = 0;
+  /** each wheel against the body (m, + = pushed up): what the springs take up, for the model */
+  readonly travel: number[];
   private readonly probes: Probe[];
   private readonly wheelH: number[];
 
@@ -189,6 +197,7 @@ export class BuggyBody {
     this.spec = spec;
     this.spin = spec.wheels.map(() => 0);
     this.wheelH = spec.wheels.map(() => 0);
+    this.travel = spec.wheels.map(() => 0);
     // probe points around the plan outline (fwd, right) with outward plan normals
     const L = spec.length;
     const probes: Probe[] = [{ fwd: L * 0.5, x: 0, nf: 1, nx: 0 }, { fwd: -L * 0.5, x: 0, nf: -1, nx: 0 }];
@@ -225,6 +234,7 @@ export class BuggyBody {
     this.sleeping = false;
     this.attitude(world);
     this.pos.y = this.groundY;
+    this.rest();
     this.grounded = true;
     this.updateQuaternion();
   }
@@ -250,6 +260,11 @@ export class BuggyBody {
     }
     this.attitude(world);
     this.pos.y = y ?? this.groundY;
+    if (this.spec.ride) {
+      const k = dt > 0 ? 1 - Math.exp(-dt * 9) : 1;
+      this.pitch += (this.roadPitch - this.pitch) * k; this.roll += (this.roadRoll - this.roll) * k;
+      this.wheelTravel(this.spec.ride.travel);
+    }
     for (let i = 0; i < this.spin.length; i++) this.spin[i] += (speed * dt) / this.spec.wheelRadius;
     this.updateQuaternion();
   }
@@ -320,7 +335,7 @@ export class BuggyBody {
     for (let i = 0; i < n; i++) this.substep(h, ctl, world);
     this.pushForce = 0;
     this.updateQuaternion();
-    if (!this.occupied && this.brakeHold && this.grounded && Math.abs(this.v) < 0.01 && Math.abs(this.vLat) < 0.01 && Math.abs(this.vy) < 0.05) {
+    if (!this.occupied && this.brakeHold && this.grounded && Math.abs(this.v) < 0.01 && Math.abs(this.vLat) < 0.01 && Math.abs(this.vy) < 0.05 && this.settled()) {
       this.v = this.vLat = this.vy = 0;
       this.sleeping = true;
     }
@@ -457,6 +472,7 @@ export class BuggyBody {
       target += sp.section(0.3).hw * Math.sin(this.tipAngle) * 0.8;
     }
     const groundVy = clamp((this.groundY - prevGround) / h, -6, 6);
+    if (sp.ride && !this.tipped) { this.spring(sp.ride, target, groundVy, h); return; }
     this.vy -= G * h;
     this.pos.y += this.vy * h;
     if (this.pos.y <= target) {
@@ -471,6 +487,49 @@ export class BuggyBody {
     } else {
       this.grounded = this.pos.y - target < AIR_GAP;
     }
+  }
+
+  /**
+   * The body on its springs over the wheels' plane: short bumps stay in the wheels, hills carry it. The tyres never pull it
+   * down (past the droop it flies), and at the end of the travel the road lifts it.
+   */
+  private spring(r: NonNullable<BuggySpec['ride']>, road: number, roadVy: number, h: number) {
+    const w = 2 * Math.PI * r.hz, c = 2 * r.damp * w;
+    this.climb += (roadVy - this.climb) * (1 - Math.exp(-h / 0.06));
+    const gap = this.pos.y - road;
+    this.vy += (gap > r.travel ? -G : Math.max(-G, -(w * w * gap + c * (this.vy - this.climb)))) * h;
+    this.pos.y += this.vy * h;
+    const least = road - r.travel;
+    if (this.pos.y < least) {
+      const into = roadVy - this.vy;
+      if (into > 1.2) {
+        this.events.bump = Math.max(this.events.bump, into);
+        this.v *= 1 - Math.min(0.2, (into - 1.2) * 0.04);
+      }
+      this.pos.y = least;
+      this.vy = Math.max(this.vy, Math.min(roadVy, 3));
+    }
+    this.grounded = this.pos.y - road < r.travel + AIR_GAP;
+    this.pitchV += (w * w * (this.roadPitch - this.pitch) - c * this.pitchV) * h;
+    this.rollV += (w * w * (this.roadRoll - this.roll) - c * this.rollV) * h;
+    this.pitch += this.pitchV * h; this.roll += this.rollV * h;
+    this.wheelTravel(r.travel);
+  }
+
+  private wheelTravel(most: number) {
+    const up = Math.tan(this.pitch), over = Math.tan(this.roll);
+    this.spec.wheels.forEach((w, i) => { this.travel[i] = clamp(this.wheelH[i] - (this.pos.y + up * w.fwd - over * w.x), -most, most * 1.6); });
+  }
+
+  /** the springs at rest on this ground */
+  private rest() {
+    this.pitch = this.roadPitch; this.roll = this.roadRoll;
+    this.pitchV = this.rollV = this.climb = 0;
+    this.travel.fill(0);
+  }
+
+  private settled() {
+    return !this.spec.ride || (Math.abs(this.pos.y - this.groundY) < 0.004 && Math.abs(this.pitch - this.roadPitch) < 0.003 && Math.abs(this.roll - this.roadRoll) < 0.003);
   }
 
   /** mean of the ground under the left and the right wheels: two wheels on the grass cost half of what four do */
@@ -518,8 +577,9 @@ export class BuggyBody {
   private settle(world: BuggyWorld, ground: number, slope: number, drop: number, across: number): number {
     const sp = this.spec, s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     this.groundY = ground;
-    this.pitch = Math.atan(slope);
-    this.roll = Math.atan2(drop, across);
+    this.roadPitch = Math.atan(slope);
+    this.roadRoll = Math.atan2(drop, across);
+    if (!sp.ride || this.tipped) { this.pitch = this.roadPitch; this.roll = this.roadRoll; }
     // belly line vs the terrain between the wheels
     let worst = 0;
     const L = sp.length;

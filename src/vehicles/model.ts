@@ -96,7 +96,7 @@ export class BuggyVisual {
   disposed = false;
   /** the race car's lamps, steering wheel and dash */
   readonly live: RaceCarLive | null;
-  private wheels: { node: THREE.Object3D; index: number; steer: boolean }[] = [];
+  private wheels: { node: THREE.Object3D; index: number; steer: boolean; y: number }[] = [];
   private driver: THREE.Object3D | null = null;
   private flaps: { node: THREE.Object3D; open: number; brake: number }[] = [];
   private occupied = false;
@@ -121,7 +121,7 @@ export class BuggyVisual {
     model.traverse((o) => {
       const base = o.name.replace(/[._]\d+$/, '');
       const i = this.spec.wheels.findIndex((w) => w.name === base);
-      if (i >= 0 && !this.wheels.some((w) => w.index === i)) this.wheels.push({ node: o, index: i, steer: this.spec.wheels[i].steer });
+      if (i >= 0 && !this.wheels.some((w) => w.index === i)) this.wheels.push({ node: o, index: i, steer: this.spec.wheels[i].steer, y: o.position.y });
       if (base === 'DRIVER') this.driver = o;
       const f = FLAPS[base];
       if (f) this.flaps.push({ node: o, open: f[0], brake: f[1] });
@@ -142,6 +142,7 @@ export class BuggyVisual {
     this.root.quaternion.copy(body.quaternion);
     for (const w of this.wheels) {
       w.node.rotation.x = -body.spin[w.index];
+      if (this.spec.ride) w.node.position.y = w.y + body.travel[w.index];
       w.node.rotation.y = w.steer ? -body.steer : 0;
     }
     for (const f of this.flaps) f.node.rotation.x = body.flap > 0 ? body.flap * f.open : -body.flap * f.brake;
