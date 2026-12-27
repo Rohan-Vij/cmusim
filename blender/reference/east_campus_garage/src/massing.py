@@ -21,18 +21,22 @@
 #   M_Recess_*      the ramp's low end runs on under the roof slab into level 3 (review defect 1, Google 3D h286 / h16):
 #                   a 4 m deep opening u 50.2-54.2, v 0.3-13.8 with the slab (soffit 26.75) over a floor that continues
 #                   the ramp plane; the roof top above it is unchanged, so the lidar check does not move
+#   M_Entry_*       the east entrance hall: level 1 behind the three Forbes openings at the NE corner is hollow (u 118.7-
+#                   142.9, v 15-31.4, floor on the DEM, soffit 21.34). M_Deck_E keeps the whole roof but ends at that soffit;
+#                   these boxes are the walls, piers and floor under it. The roof is unchanged, so is the lidar check.
 #   M_Parapet_*     perimeter parapet, 0.3 m, top 28.08 (the edge returns are 28.0-28.1 all round)
 #   M_Tower_W/E     the two stair (and elevator) towers at the ends of the grandstand, flat roofs 31.70
 # Not here: the stadium's back wall / garage parapet strip v -1.3..0 along u 0..99.9 (gesling_stadium models it at
 # the garage deck height), light poles, pilasters, openings, signs (facade pass).
 import json
 import math
+import os
 
 import bmesh
 import bpy
 import numpy as np
 
-ROOT = r"C:/Users/Rohan/Documents/code/2026/cmusim"
+ROOT = os.environ.get("CMUSIM_ROOT", r"C:/Users/Rohan/Documents/code/2026/cmusim")
 SLUG, TOP, COLL = "east_campus_garage", "EAST_CAMPUS_GARAGE", "EAST_CAMPUS_GARAGE_MASSING"
 
 OX, OY = 411.95, -131.83
@@ -93,6 +97,17 @@ TILES = {
     "M_Deck_ME": (U_STAND1, U_JOG_E, TOWER_E[3], V_N_M),      # behind (north of) the E tower
     "M_Deck_E": (U_JOG_E, U_E, V_S_E, V_N_E),                 # east block
 }
+# east entrance hall (level 1, NE corner). Forbes piers stand under every other pilaster (Street View Nov 2024):
+# three openings of two bays each between them, the outer jamb of the easternmost on the NE corner pier.
+Z_HALL = 21.34                                        # soffit = underside of the brick band under the screen sill
+HALL = (118.7, U_E - 0.3, 15.0, V_N_E)                # u0, u1, v0, v1 (inner faces; v1 = the Forbes face)
+_PNE = [111.4 + k * (142.3 - 111.4) / 8 for k in range(9)]        # east-block pilaster centres (facades.py PIL_NE)
+HALL_PIERS = [(HALL[0], _PNE[2] + 0.6), (_PNE[4] - 0.6, _PNE[4] + 0.6), (_PNE[6] - 0.6, _PNE[6] + 0.6),
+              (_PNE[8] - 0.6, HALL[1])]
+HALL_PIER_D = 0.6
+HALL_VS = [15.0, 18.0, 21.0, 24.0, 27.0, 30.0, V_N_E]                            # floor profile nodes
+HALL_WIN = (17.3, 27.5, 18.80, 21.22)                 # open level-1 grille in the east wall: v0, v1, z0, z1
+
 V_BREAKS = [-2.0, 1.0, 5.0, 9.0, 14.5, 20.0, 26.0, 31.0]   # deck cross-section breakpoints (valley at 14.5)
 U_STEP = 6.0
 
@@ -118,6 +133,15 @@ def deck_z(u, v, tile):
         if m.sum() >= 20:
             return float(np.percentile(PZ[m], 35))
     raise RuntimeError(f"no deck returns near u {u:.1f} v {v:.1f}")
+
+
+def gz_at(u, v):
+    """DEM height, bilinear"""
+    x, y = G(u, v)
+    fx, fy = (x - X0) / CELL, (y - Y0) / CELL
+    i, j = int(fx), int(fy)
+    a, b = fx - i, fy - j
+    return float((DZ[j, i] * (1 - a) + DZ[j, i + 1] * a) * (1 - b) + (DZ[j + 1, i] * (1 - a) + DZ[j + 1, i + 1] * a) * b)
 
 
 def ground_min(ring, buf=1.0):
@@ -147,6 +171,7 @@ for o in list(coll.objects):
 MATS = {
     "MAT_BuffBrick": ((0.80, 0.71, 0.55, 1), 0.85, 0.0),   # buff brick walls, cast-stone caps (Street View 2024 Forbes)
     "MAT_Concrete": ((0.62, 0.60, 0.56, 1), 0.9, 0.0),     # slab soffits, tower roofs (same as gesling_stadium)
+    "MAT_ConcreteHall": ((0.17, 0.165, 0.155, 1), 0.9, 0.0),  # concrete inside the entrance hall: dark, tyre-stained, unlit
     "MAT_ParkingDeck": ((0.70, 0.64, 0.52, 1), 0.9, 0.0),  # warm tan driving surface: deck and ramp tops only (review 4)
 }
 for n, (col, rough, met) in MATS.items():
@@ -231,10 +256,41 @@ built = []
 node_report = {}
 for name, tile in TILES.items():
     zf = (lambda tl: (lambda u, v: deck_z(u, v, tl)))(tile)
-    ob = heightfield(name, tile, zf)
+    ob = heightfield(name, tile, zf, z0=Z_HALL if name == "M_Deck_E" else None)
     zs = [v.co.z for v in ob.data.vertices if v.co.z > 26]
     node_report[name] = (round(min(zs), 2), round(max(zs), 2))
     built.append((name, ob["z_base"], ob["z_top"]))
+
+# east block below the hall soffit: solid west and south of the hall, walls and piers round it, a floor on grade
+h0, h1, hv0, hv1 = HALL
+_us = [h0 + (h1 - h0) * k / 12 for k in range(13)]
+
+
+def hall_floor(v):
+    """hall floor height: 5 cm over the highest DEM node across the hall, so it falls ~4 % from the street like the grade
+    (and somebody put down at terrain height inside stands on it, not under it)"""
+    return max(gz_at(u, v) for u in _us) + 0.05
+
+
+w0, w1, wz0, wz1 = HALL_WIN
+z_floor_front = lambda u: gz_at(u, hv1 + 0.05) + 0.03
+ENTRY = {
+    "M_Entry_SolidW": ((U_JOG_E, h0, V_S_E, V_N_E), None, Z_HALL),
+    "M_Entry_SolidS": ((h0, U_E, V_S_E, hv0), None, Z_HALL),
+    "M_Entry_WallE_S": ((h1, U_E, hv0, w0), None, Z_HALL),
+    "M_Entry_WallE_N": ((h1, U_E, w1, hv1), None, Z_HALL),
+    "M_Entry_WallE_Sill": ((h1, U_E, w0, w1), None, wz0),
+    "M_Entry_WallE_Head": ((h1, U_E, w0, w1), wz1, Z_HALL),
+}
+for k, (p0, p1) in enumerate(HALL_PIERS):
+    ENTRY[f"M_Entry_Pier_{k}"] = ((p0, p1, hv1 - HALL_PIER_D, hv1), None, Z_HALL)
+for name, (r, z0, z1) in ENTRY.items():
+    ob = box(name, rect(*r), z1, "ground" if z0 is None else z0)
+    built.append((name, ob["z_base"], ob["z_top"]))
+ob = heightfield("M_Entry_Floor", HALL, lambda u, v: z_floor_front(u) if v > hv1 - 0.01 else hall_floor(v), us=_us, vs=HALL_VS)
+ob.data.materials[2] = bpy.data.materials["MAT_ConcreteHall"]
+bpy.data.objects["M_Deck_E"].data.materials[1] = bpy.data.materials["MAT_ConcreteHall"]       # the hall's soffit
+built.append(("M_Entry_Floor", ob["z_base"], ob["z_top"]))
 
 ob = heightfield("M_Ramp", (RAMP_U0, RAMP_U1, 0.0, RAMP_V1), ramp_z, us=[RAMP_U0, RAMP_U1], vs=[0.0, RAMP_V1])
 built.append(("M_Ramp", ob["z_base"], ob["z_top"]))
