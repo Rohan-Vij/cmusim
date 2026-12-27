@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import type { MovingBoxes } from '../physics/boxes';
 import type { ModeContext, ModeHost, ModeInput, PlayerState, PlayerStateSource, PlayersSource } from './contracts';
 import { CurbIndex, type CurbRunLike } from './curbs';
+import { headlights } from '../render/headlights';
 import { DriveMode, type CameraView } from './drive';
 import { BuggyModels, type BuggyVisual } from './model';
 import { BuggyBody, type BuggyWorld, type RayHit, type TrunkQuery } from './physics';
@@ -373,6 +374,7 @@ export class BuggySystem {
     }
     this.dt = dt;
     this.remote.update(dt);
+    headlights.update(this.opts.camera.position);
     this.skids.update(dt, this.opts.camera);
     this.updateHud();
   }

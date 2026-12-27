@@ -4,6 +4,7 @@
  * never need CPU updates — the CPU only advances a wrapped fall offset each frame.
  */
 import * as THREE from 'three';
+import { CM_HEAD_DECL, HEAD_VECS, headUniforms } from '../render/headlights';
 
 const RAIN_MAX = 24000;
 const SNOW_MAX = 22000;
@@ -15,6 +16,15 @@ uniform vec3 uOffset;
 uniform vec3 uCam;
 varying float vAlpha;
 varying vec2 vQuad;
+varying vec3 vHead;
+${CM_HEAD_DECL}
+// what a race car's headlights add to a drop or a flake at p
+vec3 headLit(vec3 p) {
+  float k = 0.0;
+  vec3 l;
+  for (int i = 0; i < uHeadN; i++) k += cmHeadAt(i * ${HEAD_VECS}, p, l);
+  return CM_HEAD_COLOUR * k;
+}
 vec3 wrapPos() {
   vec3 p = aSeed.xyz * uBox + uOffset;
   return mod(p - uCam + uBox * 0.5, uBox) - uBox * 0.5 + uCam;
@@ -42,6 +52,7 @@ void main() {
   p += side * position.x * w;
   vAlpha = edgeFade(head) * smoothstep(0.4, 2.0, dist) * sqrt(uWidth / w) * (0.55 + 0.45 * aSeed.w);
   vQuad = position.xy;
+  vHead = headLit(head) * 0.12;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`;
 
@@ -50,13 +61,14 @@ uniform vec3 uColor;
 uniform float uOpacity;
 varying float vAlpha;
 varying vec2 vQuad;
+varying vec3 vHead;
 void main() {
   // soft across the streak, tapered at both ends (motion-blur look)
   float across = 1.0 - abs(vQuad.x) * 2.0;
   float along = smoothstep(0.0, 0.25, vQuad.y) * (1.0 - smoothstep(0.55, 1.0, vQuad.y));
   float a = across * along * vAlpha * uOpacity;
   if (a < 0.003) discard;
-  gl_FragColor = vec4(uColor, a);
+  gl_FragColor = vec4(uColor + vHead, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -79,6 +91,7 @@ void main() {
   mv.xy += position.xy * sz;
   vAlpha = edgeFade(c) * smoothstep(0.25, 1.2, dist) * (s / sz) * (s / sz) * (0.6 + 0.4 * aSeed.y);
   vQuad = position.xy;
+  vHead = headLit(c) * 0.15;
   gl_Position = projectionMatrix * mv;
 }`;
 
@@ -87,11 +100,12 @@ uniform vec3 uColor;
 uniform float uOpacity;
 varying float vAlpha;
 varying vec2 vQuad;
+varying vec3 vHead;
 void main() {
   float r = length(vQuad) * 2.0;
   float a = (1.0 - smoothstep(0.3, 1.0, r)) * vAlpha * uOpacity;
   if (a < 0.003) discard;
-  gl_FragColor = vec4(uColor, a);
+  gl_FragColor = vec4(uColor + vHead, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -130,6 +144,7 @@ export class Precipitation {
         name: 'Rain', vertexShader: rainVert, fragmentShader: rainFrag, transparent: true, depthWrite: false, fog: false,
         side: THREE.DoubleSide, // streak quads are built in world space; winding depends on the view
         uniforms: {
+          ...headUniforms,
           uBox: { value: rainBox }, uOffset: { value: this.rainOffset }, uCam: { value: cam }, uVel: { value: this.rainVel },
           uLen: { value: 0.55 }, uWidth: { value: 0.006 }, uColor: { value: new THREE.Color(0.7, 0.75, 0.8) }, uOpacity: { value: 0.5 },
         },
@@ -140,6 +155,7 @@ export class Precipitation {
       new THREE.ShaderMaterial({
         name: 'Snow', vertexShader: snowVert, fragmentShader: snowFrag, transparent: true, depthWrite: false, fog: false,
         uniforms: {
+          ...headUniforms,
           uBox: { value: snowBox }, uOffset: { value: this.snowOffset }, uCam: { value: cam }, uTime: { value: 0 },
           uSize: { value: 0.042 }, uColor: { value: new THREE.Color(1, 1, 1) }, uOpacity: { value: 0.9 },
         },

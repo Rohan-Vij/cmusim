@@ -505,6 +505,9 @@ Rendering
   `src/render/archGrid.ts`: which of a hero's uplights reach a wall pixel (a 16 x 16 grid in the hero's row of the data texture).
 - `src/render/lampField.ts`: the light of every lamp by type (`LAMP_KINDS`), stopped by buildings and baked once into a two-layer
   texture; `src/render/lampChunk.ts`: the shader that reads it, and the lenses that switch on with their lamp.
+- `src/render/headlights.ts`: the race cars' low beam, per pixel in every finalized material (`CM_HEADLIGHTS`, after the street lamps) and per
+  drop or flake in `src/atmosphere/precip.ts`: the `HEAD_MAX` lit cars nearest the camera, no light objects or shadow maps; with none lit
+  it is one comparison with a uniform (`uHeadN`). `headlights.update()` runs once a frame, from `BuggySystem.update`.
 - `src/render/lightHours.ts`: which rooms are lit at which hour, by building use; sports lights' hours.
 - `src/render/doorLights.ts` (+ `doorLights.json`, written by `scripts/door-lights.mjs`): a light at every entrance.
 - `src/render/lamps.ts`: `LampRegistry`. `src/render/shadowPolicy.ts`: `ShadowPolicy` (C2).
@@ -724,8 +727,9 @@ Vehicles (CMU buggies; `src/vehicles/index.ts` is its own chunk, imported by `sr
 - `src/vehicles/tyres.ts`: pure: the race car's grip (`BuggySpec.tyres`): each axle's slip angle and limit, shared by steering, power and brakes, weight transfer,
   handbrake and locked wheels; road grip from the ground class and the weather (`BuggyWorld.gripAt`). Buggies have none and keep the simple rule in physics.ts,
   so races on them are unchanged. `src/vehicles/skids.ts`: tyre marks and smoke, for remote cars too; the squeal is in `src/audio/world.ts`.
-- `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights whose
-  light follows the ground and climbs walls: `src/vehicles/beam.ts`, tail and brake lights; five shared lamp materials); `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).
+- `src/vehicles/raceCarLive.ts`: the race car's moving and lit parts on top of its glb (steering wheel and hands, dash canvas, headlights,
+  tail and brake lights; five shared lamp materials); `src/vehicles/beam.ts`: where its headlights are, their direction, and how far they get in 16 directions
+  (rays each frame against walls, parked cars and traffic) for `src/render/headlights.ts`; `src/vehicles/lampGlow.ts`: the glare of the lamps and the beam in rain, snow and fog; `src/vehicles/dash.ts`: its pure part (battery, readouts, when lamps are on).
   Active aero: `BuggyBody.flap` (1 flat, 0 grip, -1 air brake; `trim()`) changes drag and tyre load and turns the glb's FLAP_* nodes.
   `BuggyBody.braking` drives the brake light; a remote car's is read from how it slows, so nothing extra is sent.
 - `src/vehicles/specs.ts`: variant specs derived from `src/vehicles/variants.json`, which `blender/vehicles/build_buggies.py`
