@@ -161,7 +161,7 @@ Re-run it (from pipeline/) whenever `ref.json` is regenerated.
 ## Uncertainties
 
 - Levels below the roof (L1-L3) are estimates from the ramp and the grades; no section was found.
-- Positions of the east entrance bay, the west entrance opening and the tower doors are not measured.
+- Positions of the west entrance opening and the tower doors are not measured.
 - The north-face screens: open steel grilles or glazing? Street View reads them as dark-green steel grids with the
   parking visible behind; treat them as open grilles (no `Glass` material) unless a closer look says otherwise.
 - The deck heightfield is accurate to ~0.05 m (median), but crowns between nodes are linear.
@@ -181,7 +181,7 @@ south lawn of the west block.
 
 | collection | what | collide |
 |---|---|---|
-| `_FACADE_N` | Forbes pilasters (1.2 m, 0.3 m proud, centre reveal, two-step cast-stone cap to 28.32 just above the parapet), white uplight sconces at 23.3, cast-stone sill 21.82-22.05, white frieze 27.2-27.7, basement-window sills, east entrance beam / centre column / apron / bollards | yes |
+| `_FACADE_N` | Forbes pilasters (1.2 m, 0.3 m proud, centre reveal, two-step cast-stone cap to 28.32 just above the parapet), white uplight sconces at 23.3, cast-stone sill 21.82-22.05, white frieze 27.2-27.7, basement-window sills, the east entrance (see "East entrance") | yes |
 | `_FACADE_W` | west face: corner piers, two white-framed 3-panel screens (v 18.3-27.4, 3.7-10.6), vehicle entrance under the north one (v 18.8-26.9: white gate frame, lane post, header, 1.4 m white canopy), L1 opening with yellow bollards under the south one, SW corner white door | yes |
 | `_FACADE_E` | east face: corner piers, two white-framed upper screens (v 17.3-27.5, 4.1-14.3), SE corner white service door + dark steel door, grilled window | yes |
 | `_FACADE_S` | south faces of the end blocks: brick piers on the Forbes rhythm, grey louvred L1 panels, vents, L2 grilled openings, L3 open slots with sills | yes |
@@ -191,8 +191,8 @@ south lawn of the west block.
 | `_RAIL_DETAIL` | galvanised two-rail pipe rail on every outer parapet (posts ~2.4 m), guard rails across the L3 slots | `cm_collide 0` |
 | `_ROOF_DETAIL` | the 20 light poles (heads 32.45; two-arm heads on the centre row), 186 yellow stall dividers (2.75 m stalls; `../roof_stalls.json`, see Roof-deck parking below; draped on the deck by ray cast) | `cm_collide 0` |
 
-Signs: `SIGN_1` "P" (blue, west face pier), `SIGN_2` "DO NOT ENTER" (red banner under the east entrance beam over the
-exit lane), `SIGN_3` "(door signs)" (note, not drawn: red signs on the W tower's field door, illegible).
+Signs: `SIGN_1` "P" (blue, west face pier), `SIGN_2` / `SIGN_4` "DO NOT ENTER" and `SIGN_5` "ENTRANCE" (white boards under the east
+entrance lintels, style in data/signs.json), `SIGN_3` "(door signs)" (note, not drawn: red signs on the W tower's field door, illegible).
 
 Materials: `MAT_BuffBrick` (set to the shared 0.80/0.72/0.56; massing.py alone writes 0.80/0.71/0.55),
 `MAT_Concrete`, `MAT_CastStone`, `MAT_DoorGreen`, `MAT_Void`, `MAT_WhiteMetal`, `MAT_SteelGalv`,
@@ -210,7 +210,7 @@ street furniture, see above), `iou_osm` 0.9617 (was 0.9725: the pilasters, canop
 the OSM outline), `model_max_z` 32.45 (pole heads). `hero.mjs stats`: ok, SHADOW 342 / 3000, COLLIDER 10,290 / 16,000.
 
 **Estimated, not measured** (check in review): the west entrance and L1 opening extents (from one oblique photo),
-which west opening is the way in, the east entrance span (the two Forbes bays at the NE corner), the east-face
+which west opening is the way in, the east-face
 screen extents and the SE doors, the south-face L1/L2/L3 bay treatment (one 2013 photo through trees), the tower
 stair windows and doors, sconce height. (The stall layout is now measured: see Roof-deck parking.)
 Not modelled: the free-standing red CMU garage sign near the NW corner, the orange crosswalk and direction arrows on
@@ -220,6 +220,37 @@ the deck, gate arms / ticket machines (none seen).
 edge at u 54.2 (one-line fix in gesling_stadium/src/massing.py). The south-row light poles at u 15.3 / 38.7 / 62.1 /
 85.4 were moved from the lidar v ~ -0.1 (inside the stadium's parapet strip) to v 0.3 so they stand on this hero's
 deck / ramp.
+
+## East entrance (rebuilt Dec 2026; replaces the painted dark panel of the facade pass)
+
+**Where it is.** On the Forbes face of the east block, next to the NE corner, not on the Beeler-side face (u 143.2), which
+has only level-1 grilles and the SE service doors. OSM agrees: the `parking_entrance` node 12445628579 is at u 130.5,
+v 31.4 and the service way 158266680 runs to it. Street View Nov 2024 (three panos at 5093 / 5094 Forbes) and the May 2022
+photo show **three openings of two bays each**, between brick piers under every other pilaster; the first pass had one
+opening over the two bays at the corner.
+
+| opening | u | board | use |
+|---|---|---|---|
+| east | 135.18 .. 141.70 | DO NOT ENTER | exit; a walk behind a yellow kerb and bollards runs in along the corner pier |
+| middle | 127.45 .. 133.98 | DO NOT ENTER | exit |
+| west | 119.73 .. 126.25 | ENTRANCE (access symbols) | the way in, under a clearance bar |
+
+**Sizes.** Openings 6.5 m wide; brick band 21.34..21.82; concrete lintel haunched from 21.10 mid-span to 20.76 at the
+jambs (heights scaled in the panos from the grade 18.4 and the sill 21.82, about 0.1 m); clear height about 2.65 m, 2.35 m
+under the boards. Boards 3.0 x 0.42 m. Gantry post (123.8, 37.0), arm to (126.9, 33.55), from two panos whose sight lines
+cross there within about 0.5 m; the bar hangs 2.0-2.2 m over the ground (ParkMobile lists 6 ft 8 in). Kerbed nose with the
+keep-right sign outside the pier at u 126.85.
+
+**The hall** (`M_Entry_*` in massing.py, u 118.7..142.9, v 15..31.4): `M_Deck_E` keeps the roof and ends at the soffit
+(21.34); the floor lies 3-5 cm over the DEM (18.45 at the threshold, 17.9 at the back; a flat slab would trap anybody put
+down at terrain height inside). Seen in the imagery: the level-1 grille in the east wall
+with the field behind it, the walk, a yellow-kerbed island with posts, light-coloured low walls deeper in. **Estimated**:
+the depth (16 m), the island's outline, columns, double-tee stems, ceiling lights, and the back wall (1.1 m concrete with a
+dark level beyond), which is where a walker stops.
+
+After this change: 23,743 triangles, 646.3 kB, SHADOW 550, COLLIDER 11,067; the roof and the lidar check are unchanged.
+`MAT_ConcreteHall` is dark on purpose: nothing in the renderer shades a deep room, so pale concrete reads as sunlit.
+Not modelled: the red and grey garage totem and the maroon board on the street side (landscape), the pier notice.
 
 ## Roof-deck parking (stall lines and parked cars)
 

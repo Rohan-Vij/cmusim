@@ -208,6 +208,11 @@
       "SIGN_2": { "style": { "font": "sans-bold", "colour": "#2e2e2c", "background": "none", "align": "center" }, "source": "307: dark numerals on the light concrete plaque on the pier (Street View Nov 2024, S Dithridge St)" },
       "SIGN_3": { "style": { "font": "sans-bold", "colour": "#2e2e2c", "background": "none", "align": "center" }, "source": "307: dark numerals on the light concrete plaque on the other pier (Street View Nov 2024, S Dithridge St)" }
     },
+    "east_campus_garage": {
+      "SIGN_2": { "style": { "font": "sans-bold", "colour": "#1b1b1b", "background": "none", "align": "center" }, "source": "Street View Nov 2024 / photo May 2022: DO NOT ENTER, black capitals on the white board under the east opening (the red discs are modelled)" },
+      "SIGN_4": { "style": { "font": "sans-bold", "colour": "#1b1b1b", "background": "none", "align": "center" }, "source": "Street View Nov 2024: the same board under the middle opening" },
+      "SIGN_5": { "style": { "font": "sans-bold", "colour": "#1b1b1b", "background": "none", "align": "center" }, "source": "Street View Nov 2024: ENTRANCE, black capitals on the white board under the west opening (the blue access symbols are modelled)" }
+    },
     "webster_hall_garage": {
       "SIGN_1": { "style": { "font": "sans-bold", "colour": "#4a2a1c", "background": "none", "align": "center" }, "source": "WEBSTER HALL - PARKING GARAGE: dark brown letters on the cream board over the Dithridge door (Street View; blender/reference/webster_hall_garage/NOTES.md hand-off)" },
       "SIGN_2": { "style": { "font": "sans-bold", "colour": "#4a2a1c", "background": "none", "align": "center" }, "source": "PERMIT PARKING ONLY: dark brown letters on the small cream plate between the board and the door (blender/reference/webster_hall_garage/NOTES.md hand-off)" },
