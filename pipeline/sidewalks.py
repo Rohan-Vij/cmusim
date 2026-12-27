@@ -82,9 +82,9 @@ SPEC_PAVING = {"concrete", "pavers_light", "pavers_dark", "pavers_red", "brick_p
                "cobble", "gravel", "wood_deck", "tactile", "crosswalk", "setts"}
 
 
-def spec_zones(paving_only=False):
+def spec_zones(paving_only=False, but=()):
     """What the hand-landscaped areas author on the ground: their surfaces, steps and ramps (only the walkable paving
-    with `paving_only`)."""
+    with `paving_only`, without the types in `but`)."""
     zones = []
     for path in sorted(LANDSCAPE_DIR.glob("*.json")):
         try:
@@ -92,7 +92,7 @@ def spec_zones(paving_only=False):
         except Exception:
             continue
         for sf in spec.get("surfaces", []):
-            if paving_only and sf.get("type") not in SPEC_PAVING:
+            if paving_only and (sf.get("type") not in SPEC_PAVING or sf["type"] in but):
                 continue
             try:
                 zones.append(Polygon(sf["polygon"], sf.get("holes") or []).buffer(0))

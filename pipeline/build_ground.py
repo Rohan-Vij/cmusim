@@ -16,7 +16,7 @@ Outputs
                    crossing OSM splits on the centreline is joined into one, an end OSM stops short of our kerb is
                    carried on to it (up to REACH m), and one across a driveway / side road mouth that OSM draws off the
                    sidewalk line is moved onto the generated sidewalk (onto_sidewalk), else at least back behind the
-                   street's kerb (_clear_of_kerb); a piece running along the roadway is none (_along_road)
+                   street's kerb (_clear_of_kerb); it spans the mouth from walk to walk (trim_mouths); a piece running along the roadway is none (_along_road)
      "curbs":      [{"path", "closed"?, "drops"?}]   the major carriageway's edge (rounded corner returns at
                    junctions), one continuous line per kerb run; the roadway is on the LEFT of the path.
                    "drops": [[s0, s1, "crosswalk" | "driveway"], ...] arc-length intervals (m) where the kerb
@@ -679,6 +679,24 @@ def build_streets(osm, clip, overrides, suppress, tactile_specs=()):
     return out, carriage, pads, major_carriage, ctx
 
 
+def trim_mouths(streets, kerbed, band, spec_walks):
+    """A crosswalk across a driveway or side road mouth ends where the walks begin: OSM's crossing way (or its node)
+    often runs on over the sidewalk. Returns the painted areas of these crosswalks."""
+    walks, out = unary_union([band, spec_walks]), []
+    for cw in streets["crosswalks"]:
+        line = LineString([cw["a"], cw["b"]])
+        if line.length < 1 or line.intersection(kerbed).length >= 1.0:
+            continue
+        free = line.difference(walks)
+        run = max(getattr(free, "geoms", [free]), key=lambda g: g.length)
+        if run.length >= 3.0 and run.length < line.length - 0.6:
+            a, b = sorted(line.project(Point(c)) for c in (run.coords[0], run.coords[-1]))
+            line = substring(line, max(a - 0.2, 0), min(b + 0.2, line.length))
+            cw["a"], cw["b"] = ([round(v, 2) for v in c] for c in (line.coords[0], line.coords[-1]))
+        out.append(line.buffer(cw["width"] / 2 + 0.1, cap_style="flat"))
+    return out
+
+
 def onto_sidewalk(streets, roads, kerbed, band):
     """A crosswalk across a driveway or side road mouth (no major carriageway under it) runs along the street's
     sidewalk. OSM often draws it a few metres off the kerb, where its old sidewalk line ran; the generated sidewalk is
@@ -774,6 +792,10 @@ def main():
         add("sidewalk", poly, ang)
     streets["sidewalks"] = sw.model
     n_moved = onto_sidewalk(streets, ctx["roads"], kerbed, sw.band)
+    spec_walks = sidewalks.spec_zones(paving_only=True)
+    mouths = trim_mouths(streets, kerbed, sw.band, sidewalks.spec_zones(paving_only=True, but={"asphalt", "cobble", "setts", "gravel"}))
+    for g in mouths:   # the driveway's flare under the paint, where the drive is drawn narrower than its crosswalk
+        add("asphalt", g.difference(unary_union([kerbed, carriage, sw.band, spec_walks])))
     for pad, ang in pads:
         add("tactile", pad, ang)
     plazas = []   # OSM paved areas, which the walks join like any other paving
@@ -811,8 +833,10 @@ def main():
     paving = unary_union([sw.band, sidewalks.spec_zones(paving_only=True), *plazas,
                           *[g for g, _, _ in campus_paths.areas(paths_table)]])
     joins = campus_paths.connect(walks, paving, unary_union([bld_union, kerbed]), bld_union, kerbed)
-    spec_walks = sidewalks.spec_zones(paving_only=True)
-    drives = unary_union([carriage, *[Polygon(f["rings"][0], f["rings"][1:]).buffer(0) for f in feats if f["cls"] == "parking"]])
+    lots = [osm.relation_polygon(r) for r in osm.rels.values()
+            if r.get("tags", {}).get("type") == "multipolygon" and "building" not in r["tags"] and classify_area(r["tags"]) == "parking"]
+    drives = unary_union([carriage, *[g for g in lots if g is not None],
+                          *[Polygon(f["rings"][0], f["rings"][1:]).buffer(0) for f in feats if f["cls"] == "parking"]])
     shapely.prepare(drives)
     pieces = []
     for g, lcls, ang, width, crossing in campus_paths.strips(walks):

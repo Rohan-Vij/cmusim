@@ -7,6 +7,8 @@ not see. Reads the built files only and takes about a minute.
   dead_end     a square end on open ground with other paving in reach (REACH m) ahead of it or beside it
   cw_short     a painted crosswalk that stops in the roadway: road or parking beyond its end, no walk within CW_GAP m
   cw_beside    a crosswalk whose end meets paving over less than CW_COVER of its width: it lands beside the walk
+  cw_soft      crosswalk paint over lawn, planting or bare ground (more than CW_SOFT of it)
+  cw_long      a crosswalk painted on over the walk (or past the kerb of a driveway) by CW_OVER m or more
   curb_across  a spec's `curb` line drawn across a walk (paving on both sides of it)
 
   uv run python audit_joins.py                      the counts
@@ -35,8 +37,9 @@ WALK = au.PED - {"asphalt", "dirt"}     # asphalt is a drive in some specs and a
 OFFSET, HALF, REACH = 0.5, 0.7, 4.0
 CAP_MIN, CAP_MAX = 1.0, 5.0
 CW_GAP, CW_COVER = 1.0, 0.7
+CW_SOFT, CW_OVER = 0.03, 1.5
 CORE = (-330, -560, 600, 280)
-KINDS = ["offset", "half_end", "dead_end", "cw_short", "cw_beside", "curb_across"]
+KINDS = ["offset", "half_end", "dead_end", "cw_short", "cw_beside", "cw_soft", "cw_long", "curb_across"]
 
 
 def caps(poly):
@@ -152,6 +155,18 @@ def main():
                 add("cw_short", end, gap, on=on, src=src)
             elif cover < CW_COVER:
                 add("cw_beside", end, 1 - cover, on=on, src=src)
+        n = np.hypot(*(b - a)) or 1
+        o = (b - a) / n
+        u = np.array([-o[1], o[0]])
+        s = np.arange(0.25, n, 0.25)
+        soft = [np.mean([c[0] in au.NATURAL | {"base"} for c in ground.top([a + o * d + u * k * w for d in s])]) for k in (-0.45, -0.2, 0, 0.2, 0.45)]
+        if clip.contains(Point((a + b) / 2)) and len(s):
+            if np.mean(soft) > CW_SOFT:
+                add("cw_soft", (a + b) / 2, np.mean(soft), src=src)
+            on = walk([a + o * d for d in s])
+            over = 0.25 * max(int(np.argmin(on)) if not on.all() else 0, int(np.argmin(on[::-1])) if not on.all() else 0)
+            if over >= CW_OVER:
+                add("cw_long", (a + b) / 2, over, src=src)
     for l in L["lines"]:
         if l["type"] != "curb" or len(l["path"]) < 2:
             continue

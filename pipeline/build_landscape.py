@@ -135,6 +135,7 @@ from pathlib import Path
 
 import shapely
 from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 
 import bus_lanes
 from config import AOI_TAG, OUT, ROOT, TREES_RAW, aoi_rect, in_aoi
@@ -1028,6 +1029,44 @@ KERB_PAVING = {"concrete", "pavers_light", "pavers_dark", "pavers_red", "brick_p
                "setts"}
 
 
+SPILL_KEEP = {"asphalt", "cobble", "setts", "sports", "crosswalk", "water"}   # paving of the roadway itself
+SPILL_SHARE = 0.85   # a surface lying in the roadway by more than this is meant to
+
+
+def clip_to_kerb(surfaces, out_dir):
+    """The walks, lawns and beds of the specs end at the kerb. Many were traced beside an older carriageway and ran on
+    over today's kerb, so paving (and the end of a crosswalk) lay on the roadway beyond it: cut there. Streets paved by a
+    spec, and surfaces lying in the roadway on purpose, stay. Frew Street is left as it is. Returns (surfaces cut, m2)."""
+    try:
+        roads = json.loads((out_dir / "streets.json").read_text())["roads"]
+    except FileNotFoundError:
+        return 0, 0.0
+    poly = lambda r: LineString(r["path"]).buffer(r["width"] / 2, cap_style="flat", join_style="round")
+    rounded = lambda g, r: g.buffer(r).buffer(-r)
+    major = unary_union([poly(r) for r in roads])
+    tight = [Point(c["at"]).buffer(c["r"] + 4) for p in sorted(LANDSCAPE_DIR.glob("*.json"))    # corners of a measured radius
+             for c in json.loads(p.read_text(encoding="utf-8")).get("streets", {}).get("corners", [])]
+    major = unary_union([rounded(major, 3.0).difference(unary_union(tight)), rounded(major, 1.0)])   # CORNER_R of build_ground
+    frew = [poly(r).buffer(3.0) for r in roads if r["name"] == "Frew Street"]
+    major = major.difference(unary_union(frew)) if frew else major
+    shapely.prepare(major)
+    n, area, out = 0, 0.0, []
+    for s in surfaces:
+        g = Polygon(s["rings"][0], s["rings"][1:]).buffer(0)
+        over = g.intersection(major).area if s["type"] not in SPILL_KEEP and major.intersects(g) else 0.0
+        if over < 0.05 or over > SPILL_SHARE * g.area:
+            out.append(s)
+            continue
+        n, area = n + 1, area + over
+        rest = g.difference(major)
+        parts = [p for p in getattr(rest, "geoms", [rest]) if p.geom_type == "Polygon" and p.area > 0.2]
+        for i, p in enumerate(sorted(parts, key=lambda p: -p.area)):
+            rings = [[[round(x, 2), round(y, 2)] for x, y in r.coords[:-1]] for r in (p.exterior, *p.interiors)]
+            out.append({**s, "id": s["id"] + (f":{i}" if i else ""), "rings": rings})
+    surfaces[:] = out
+    return n, area
+
+
 def lift_kerb_pads(surfaces, out_dir):
     """The tactile warning pads build_ground.py puts behind every crosswalk kerb drop are painted in ground.json, under
     the spec surfaces. Where a spec paves over one (its own walk reaching the kerb, with no pad of its own there: a spec
@@ -1108,6 +1147,8 @@ def main(only=None, out_dir=None, raw_dir=None):
             generated = []
         merged["markings"], n = bus_lanes.off_crosswalks(merged["markings"], generated + merged["crosswalks"])
         print(f"[crosswalks] {n} hand-placed lines cut where they ran through a crosswalk")
+        n, spill = clip_to_kerb(merged["surfaces"], out_dir)
+        print(f"[kerbs] {n} spec surfaces cut at the kerb ({spill:.0f} m2 lay in the roadway)")
         n = lift_kerb_pads(merged["surfaces"], out_dir)
         print(f"[kerb_ramps] {n} tactile pads lifted over spec paving")
     if only in (None, "campus_paths"):
