@@ -168,7 +168,7 @@ export const RACECAR: BuggySpec = {
   mass: 283,
   cdA: 1.3,
   crr: 0.015,
-  mu: 1.5,
+  mu: 1.6,
   brake: 13,
   maxSteer: 0.42, steerFade: 11,
   // slicks let go long before it lifts a wheel
@@ -180,7 +180,8 @@ export const RACECAR: BuggySpec = {
   live: true,
   climbsKerbs: true,
   aero: { open: 0.95, brake: 2.3, grip: 3, low: 1.1 },
-  tyres: { cg: -0.24, cgUp: 0.28, kz2: 0.66, peak: 0.13, bias: 0.76, hand: 11, rear: 1.08, tc: 0.76, calm: 1.9, over: 0.16 },
+  tyres: { cg: -0.24, cgUp: 0.28, kz2: 0.66, slip: 0.17, bias: 0.7, hand: 11, rear: 1.08, tc: 0.84, over: 0.16,
+    help: { full: 9, none: 16, ease: 0.5, hold: 1.05, calm: 1.9, calmSlow: 0.6 } },
   chase: { back: 4.9, up: 1.55 },
   section: racecarSection,
 };

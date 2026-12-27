@@ -3,6 +3,7 @@
 //   node --test src/vehicles/tests/buggy.test.mjs
 // Every scenario steps update(1/60) (or a coarser dt where it says so) in a loop: no clocks, no randomness.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { MovingBoxes } from '../../physics/boxes.ts';
@@ -13,6 +14,7 @@ import { DriveMode } from '../drive.ts';
 import { BuggyBody, PUSH_MAX, RACE_PUSH_ACC, RACE_PUSH_MAX } from '../physics.ts';
 import { findSpawn } from '../placement.ts';
 import { BUGGY_IDS, BUGGY_SPECS, FREE_RIDE, RACECAR, VEHICLE_IDS, buggySpec } from '../specs.ts';
+import { FLOAT, FLOAT_DEEP, GROUND_GRIP, brush, groundGrip, loadGrip, slideGrip } from '../tyres.ts';
 
 const DT = 1 / 60;
 const FREE = { steer: 0, brake: 0, push: 0 };
@@ -715,13 +717,13 @@ test('active aero: flat on the straight, closed in a corner, up when braking; it
   assert.ok(BUGGY_SPECS.every((s) => !s.aero));
 });
 
-/** the race car at v m/s on a road of this grip, through steps of [seconds, controls]; what it did in each */
-function drive(v, steps, grip = 1) {
-  const w = world(flat, [], { gripAt: () => grip }), b = new BuggyBody(RACECAR);
+/** the race car at v m/s on a road of this grip (or a rule for it), through steps of [seconds, controls]; what it did in each */
+function drive(v, steps, grip = 1, spec = RACECAR, dt = DT) {
+  const w = world(flat, [], { gripAt: (x, z, speed) => typeof grip === 'number' ? grip : grip(speed) }), b = new BuggyBody(spec);
   b.place(0, 0, 0, w); b.occupied = true; b.brakeHold = false; b.freePlay = true; b.v = v;
   const out = steps.map(([t, c]) => {
     const r = { front: 0, rear: 0, slip: 0 };
-    run(b, w, t, { ...FREE, ...c }, DT, () => { r.front = Math.max(r.front, b.tyres.front); r.rear = Math.max(r.rear, b.tyres.rear); r.slip = Math.max(r.slip, Math.abs(Math.atan2(b.vLat, Math.abs(b.v)))); });
+    run(b, w, t, { ...FREE, ...c }, dt, () => { r.front = Math.max(r.front, b.tyres.front); r.rear = Math.max(r.rear, b.tyres.rear); r.slip = Math.max(r.slip, Math.abs(Math.atan2(b.vLat, Math.abs(b.v)))); });
     return r;
   });
   return { b, out };
@@ -748,6 +750,76 @@ test('grip: a wet road stops it later and slides it sooner', () => {
   assert.ok(far(0.68) > far(1) * 1.2);
   const wet = drive(14, [[2, { steer: 1, push: 1 }]], 0.68).out[0], dry = drive(14, [[2, { steer: 1, push: 1 }]]).out[0];
   assert.ok(wet.slip > dry.slip, `${wet.slip.toFixed(2)} and ${dry.slip.toFixed(2)}`);
+});
+
+const WET = (v) => groundGrip('road', 1, 0, v), SNOW = (v) => groundGrip('road', 0, 1, v);
+
+test('tyre model: rubber grips less the faster it slides, and less per kilo the harder it is pressed', () => {
+  let last = Infinity;
+  for (let v = 0; v < 40; v += 0.25) { const g = slideGrip(v); assert.ok(g < last && last - g < 0.2 || last === Infinity); last = g; }
+  assert.ok(Math.abs(slideGrip(1.8) - 1) < 1e-9 && slideGrip(0) < 1.4);
+  // a stopped wheel at 50 km/h against the best a rolling one does: 0.75 / 0.85 on ordinary tyres, less on harder data
+  assert.ok(slideGrip(14) > 0.65 && slideGrip(14) < 0.88);
+  const q = 9.81 / 4;
+  assert.ok(Math.abs(loadGrip(q, q) - 1) < 1e-9);
+  assert.ok(Math.abs(loadGrip(2 * q, 2 * q) - 0.97 / 1.1) < 0.01, 'twice the load: as measured');
+  assert.ok(loadGrip(1.6 * q, 0.4 * q) < 0.98, 'weight on one side costs grip');
+  assert.ok(brush(0) === 0 && brush(1) === 1 && brush(2) === 1 && brush(-0.5) === -brush(0.5) && brush(0.3) > 0.6);
+});
+
+test('ground: every class has its friction, in the right order, and water costs more the faster it goes', () => {
+  const src = readFileSync(new URL('../../groundcover.ts', import.meta.url), 'utf8'), from = src.indexOf('GROUND_CLASSES');
+  const classes = [...src.slice(from, src.indexOf('\n};', from)).matchAll(/^  (\w+): \{/gm)].map((m) => m[1]);
+  assert.ok(classes.length > 30);
+  assert.deepEqual(classes.filter((c) => !GROUND_GRIP[c]), []);
+  for (const c of classes) for (const v of [0, 15, 32]) {
+    const d = groundGrip(c, 0, 0, v), w = groundGrip(c, 1, 0, v), s = groundGrip(c, 0, 1, v);
+    assert.ok(d <= 1 && w <= d && s <= d && Math.min(w, s) > 0.1, `${c} at ${v}: ${d} ${w} ${s}`);
+  }
+  const order = (...g) => g.forEach((x, i) => assert.ok(!i || x < g[i - 1], g.join(' ')));
+  order(groundGrip('road'), groundGrip('brick_pavers'), groundGrip('setts'), groundGrip('gravel'), groundGrip('lawn'));
+  order(groundGrip('concrete', 1), groundGrip('road', 1), groundGrip('crosswalk', 1), groundGrip('setts', 1), groundGrip('lawn', 1));
+  order(groundGrip('road'), groundGrip('road', 1), groundGrip('road', 0, 1));
+  order(...[0, 10, 20, 30].map(WET));
+  assert.equal(groundGrip(null), 1);
+  assert.ok(Math.abs(FLOAT_DEEP - 16) < 0.1 && FLOAT > FLOAT_DEEP);
+});
+
+test('grip: slow bends turn in, power and all, without the front letting go', () => {
+  const turned = (v, push, g) => { const { b, out } = drive(v, [[1, { steer: 1, push }]], g); return [-b.yaw * 180 / Math.PI, out[0].front, out[0].rear]; };
+  // (what it did before the model, with everything else the same: 60 and 50 degrees under power, 81 coasting from 8 m/s)
+  for (const [v, push, least] of [[5, 1, 80], [8, 1, 70], [8, 0, 88]]) {
+    const [yaw, front, rear] = turned(v, push, 1);
+    assert.ok(yaw > least && front < 0.6 && rear < 0.1, `${v} m/s, power ${push}: ${yaw.toFixed(0)} degrees, front ${front.toFixed(2)}, rear ${rear.toFixed(2)}`);
+    assert.ok(turned(v, push, SNOW)[0] < turned(v, push, WET)[0] && turned(v, push, WET)[0] < yaw * 0.95);
+  }
+});
+
+test('grip: no step in it as the speed changes and no wobble, at 60 and at 20 frames a second', () => {
+  for (const dt of [1 / 60, 1 / 20]) for (const g of [1, WET, SNOW]) {
+    for (const push of [0, 1]) {
+      let last = null;
+      for (let v = 3; v <= 28; v += 0.5) {
+        const yaw = -drive(v, [[1, { steer: 1, push }]], g, RACECAR, dt).b.yaw;
+        if (last !== null) assert.ok(Math.abs(yaw - last) < 0.13, `${((yaw - last) * 57.3).toFixed(1)} degrees at ${v} m/s`);
+        last = yaw;
+      }
+    }
+    // left, right, left, then hands off: straight again
+    for (const v of [5, 9, 13, 20]) {
+      const c = (steer) => ({ steer, push: 0.3 }), { b, out } = drive(v, [[0.4, c(1)], [0.4, c(-1)], [0.4, c(1)], [2, c(0)]], g, RACECAR, dt);
+      assert.ok(Math.abs(b.turn) < 0.02 && Math.abs(b.vLat) < 0.05 && out.every((o) => o.slip < 0.3), `${v} m/s`);
+    }
+  }
+});
+
+test('grip: it still pulls away, tops out, corners and stops like a formula student car', () => {
+  const { b } = drive(0, [[2.4, { push: 1 }]]);
+  assert.ok(Math.abs(b.v / 0.44704 - 45) < 1.2, `${(b.v / 0.44704).toFixed(1)} mph after 2.4 s`);
+  run(b, world(flat), 20, { steer: 0, brake: 0, push: 1 });
+  assert.ok(Math.abs(b.v / 0.44704 - 72) < 0.5);
+  const stop = (g) => -drive(20, [[8, { brake: 1 }]], g).b.pos.z;
+  assert.ok(stop(1) > 12 && stop(1) < 16 && stop(WET) > stop(1) * 1.15 && stop(SNOW) > stop(WET) * 1.3);
 });
 
 test('grip: the buggies keep their own rule (races are run on it)', () => {
