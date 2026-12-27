@@ -1,21 +1,22 @@
 /**
  * What moves and lights up on the race car, on top of its glb: the steering wheel with the driver's hands and forearms on
- * it, the dash (a canvas texture, real glyphs), headlights with their pool on the road, tail lights and the brake bar.
+ * it, the dash (a canvas texture, real glyphs), headlights, tail lights and the brake bar.
  * BuggyVisual makes one per race car (own, parked and remote) and calls update() from sync().
  *
  * Lamps share five materials between all cars, of the paint's own program (only the emission differs); a lamp changes state by
- * taking another one. The light on the road has the traffic's look (src/npc/cars/material.ts groundMaterial), laid over the ground and
- * up what stands in its way (beam.ts). Places are in the car's
- * frame, three.js axes: x right, y up, -z ahead; they fit blender/vehicles/build_racecar.py.
+ * taking another one. What the headlights shine on is lit in the materials' own shader (beam.ts, src/render/headlights.ts); the glare
+ * of the lamps and the beam in the air are lampGlow.ts. Places are in the car's frame, three.js axes: x right, y up, -z ahead; they
+ * fit blender/vehicles/build_racecar.py.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { env } from '../env';
-import { groundMaterial } from '../npc/cars/material';
 import { fontCss } from '../render/groundText';
+import { headlights } from '../render/headlights';
 import { finalizeMaterial } from '../render/materials';
 import { Beam } from './beam';
 import { LEDS, Pack, dashBars, lampsWanted, type LightSwitch } from './dash';
+import { LampGlow } from './lampGlow';
 import type { BuggyBody, BuggyWorld } from './physics';
 
 const WHEEL = new THREE.Vector3(0, 0.538, 0.128);
@@ -98,10 +99,10 @@ function build() {
 type Lamp = 'headOff' | 'headOn' | 'tailOff' | 'tailOn' | 'brake';
 /** emission, as the traffic's lamps have it (src/npc/cars/material.ts) */
 const LAMPS: Record<Lamp, [string, number]> = {
-  headOff: ['#fff6e2', 0.12], headOn: ['#fff6e2', 6], tailOff: ['#ff0a05', 0.02], tailOn: ['#ff0a05', 0.45], brake: ['#ff0a05', 1.5],
+  headOff: ['#f2f7ff', 0.08], headOn: ['#f2f7ff', 9], tailOff: ['#ff0a05', 0.02], tailOn: ['#ff0a05', 0.45], brake: ['#ff0a05', 1.5],
 };
 
-interface Kit { geo: ReturnType<typeof build>; paint: THREE.Material; lamps: Record<Lamp, THREE.MeshStandardMaterial>; ground: THREE.ShaderMaterial }
+interface Kit { geo: ReturnType<typeof build>; paint: THREE.Material; lamps: Record<Lamp, THREE.MeshStandardMaterial> }
 let kit: Kit | null = null;
 function shared(paint: THREE.Material): Kit {
   if (kit) return kit;
@@ -111,30 +112,11 @@ function shared(paint: THREE.Material): Kit {
     m.name = `RaceCar:${k}`;
     lamps[k] = finalizeMaterial(m, 'emissive');
   }
-  return kit = { geo: build(), paint, lamps, ground: beamMaterial() };
+  return kit = { geo: build(), paint, lamps };
 }
 
-/** the traffic's pool of light, on points of its own (beam.ts) instead of a flat patch */
-function beamMaterial() {
-  const m = groundMaterial();
-  m.name = 'racecar-beam';
-  m.side = THREE.DoubleSide;
-  m.vertexShader = /* glsl */ `
-attribute vec3 aLook;
-varying vec2 vUv2;
-varying vec3 vK;
-uniform float uGlow;
-#include <fog_pars_vertex>
-void main() {
-  vUv2 = aLook.xy;
-  vK = vec3( 0.0, uGlow * aLook.z, 0.0 );
-  vec4 mvPosition = viewMatrix * vec4( position, 1.0 );
-  gl_Position = projectionMatrix * mvPosition;
-  #include <fog_vertex>
-}`;
-  m.uniforms.uGlow = { value: 0 };
-  return m;
-}
+/** the light in the hot spot, in the street lamps' units (src/render/lampField.ts: under one it is 1 to 4) */
+const HEAD_E = 30;
 
 // ------------------------------------------------------------------------------------------------ one car
 export class RaceCarLive {
@@ -151,7 +133,7 @@ export class RaceCarLive {
   private readonly lens: THREE.Mesh;
   private readonly strips: THREE.Mesh;
   private readonly bar: THREE.Mesh;
-  private readonly pool: THREE.Mesh;
+  private readonly glow = new LampGlow();
   private readonly beam = new Beam();
   /** what the headlights fall on (set by whoever puts the car on the road) */
   world: BuggyWorld | null = null;
@@ -182,12 +164,8 @@ export class RaceCarLive {
     this.screen.position.set(0, DASH.y, DASH.z);
     this.screen.rotation.x = DASH.tilt;
 
-    const pg = new THREE.BufferGeometry(), dyn = (a: THREE.BufferAttribute) => a.setUsage(THREE.DynamicDrawUsage);
-    pg.setAttribute('position', dyn(new THREE.BufferAttribute(this.beam.pos, 3)));
-    pg.setAttribute('aLook', dyn(new THREE.BufferAttribute(this.beam.look, 3)));
-    pg.setIndex(dyn(new THREE.BufferAttribute(this.beam.index, 1)));
-    this.pool = add(new THREE.Mesh(pg, k.ground), 'headlight-pool');
-    this.pool.frustumCulled = false; this.pool.renderOrder = 1; this.pool.visible = false;
+    this.group.add(this.glow.group);
+    headlights.add(this.beam);
     this.group.traverse((o) => { o.userData.dynamic = true; o.userData.collider = false; });
     this.setOccupied(false);
     this.steer(0);
@@ -205,7 +183,7 @@ export class RaceCarLive {
   toggleLights() { this.lights = this.lit ? 'off' : 'on'; return this.lit; }
 
   /** everything on, for the loader's shader warm-up */
-  warm() { this.setOccupied(true); this.pool.visible = true; this.drawDash(null); }
+  warm() { this.setOccupied(true); this.glow.warm(); this.drawDash(null); }
 
   private steer(angle: number) {
     this.wheel.rotation.z = -angle * RATIO;
@@ -226,15 +204,11 @@ export class RaceCarLive {
     this.strips.material = body.braking ? L.brake : lit ? L.tailOn : L.tailOff;
     this.bar.material = body.braking ? L.brake : L.tailOff;
 
-    const glow = 0.8 * Math.max(0, Math.min(1, (env.night - 0.1) * 1.6)) / Math.max(env.exposure, 0.2);
-    this.pool.visible = lit && glow > 0.01 && !body.tipped && this.world !== null;
-    if (this.pool.visible) {
-      this.beam.lay(body, this.world!);
-      this.kit.ground.uniforms.uGlow.value = glow;
-      const g = this.pool.geometry;
-      g.getAttribute('position').needsUpdate = g.getAttribute('aLook').needsUpdate = g.index!.needsUpdate = true;
-      g.setDrawRange(0, this.beam.count);
-    }
+    // (by day the lamps show, what they add to the light doesn't)
+    const dark = Math.max(0, Math.min(1, (env.night - 0.1) * 1.6)), shines = lit && !body.tipped && this.world !== null;
+    if (shines && dark > 0.01) this.beam.lay(body, this.world!, HEAD_E * dark);
+    else this.beam.reset();
+    this.glow.update(shines, dark);
     if (this.occupied) this.pack.step(dt, body);
     if (this.dashOn && now - this.drawnAt > 66) { this.drawnAt = now; this.drawDash(body); }
   }
@@ -255,7 +229,8 @@ export class RaceCarLive {
   }
 
   dispose() {
-    this.pool.geometry.dispose();
+    headlights.drop(this.beam);
+    this.glow.dispose();
     this.screen.material.map?.dispose();
     this.screen.material.dispose();
   }

@@ -6,6 +6,7 @@ import {
   CM_PROJECT_VERTEX, CM_SPECULAR, CM_SURFACE_BEGIN, CM_TRUNK, CM_VERT_PARS, CM_WEATHER, gatedLampLights,
 } from './shaderchunks';
 import { CM_BOUNCE, CM_BOUNCE_PARS, CM_BOUNCE_VERT, CM_BOUNCE_VERT_PARS } from './bounceChunk';
+import { CM_HEAD_DECL, CM_HEADLIGHTS, headUniforms } from './headlights';
 import { CM_LAMPS, CM_LAMPS_PARS } from './lampChunk';
 import { defaultQuality, isQuality, QUALITY } from './quality';
 
@@ -364,19 +365,19 @@ export function finalizeMaterial<T extends THREE.Material>(mat: T, kind: Surface
   const prevSrc = prev === THREE.Material.prototype.onBeforeCompile ? '' : prev.toString();
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevSrc) prev.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, envUniforms, renderUniforms, cmCinema.uniforms(mat), mat.userData.uniforms ?? {});
+    Object.assign(shader.uniforms, envUniforms, renderUniforms, headUniforms, cmCinema.uniforms(mat), mat.userData.uniforms ?? {});
     let vs = shader.vertexShader;
     vs = inject(vs, '#include <common>', CM_VERT_PARS + CM_BOUNCE_VERT_PARS);
     vs = inject(vs, '#include <project_vertex>', CM_PROJECT_VERTEX + CM_BOUNCE_VERT, 'replace');
     shader.vertexShader = vs;
 
     let fs = shader.fragmentShader;
-    fs = inject(fs, '#include <common>', CM_FRAG_PARS + CM_BOUNCE_PARS + CM_LAMPS_PARS + cmCinema.pars);
+    fs = inject(fs, '#include <common>', CM_FRAG_PARS + CM_BOUNCE_PARS + CM_LAMPS_PARS + CM_HEAD_DECL + cmCinema.pars);
     fs = inject(fs, '#include <normal_fragment_maps>', CM_SURFACE_BEGIN + KIND_BLOCK[kind] + cmCinema.surface + CM_ARCH_LIGHT + CM_WEATHER);
     fs = inject(fs, '#include <emissivemap_fragment>', CM_EMIT);
     fs = inject(fs, '#include <lights_physical_fragment>', CM_SPECULAR);
     fs = inject(fs, '#include <lights_fragment_begin>', gatedLampLights(THREE.ShaderChunk.lights_fragment_begin), 'replace');
-    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + CM_BOUNCE + CM_LAMPS + cmCinema.ibl, 'replace');
+    fs = inject(fs, '#include <lights_fragment_maps>', CM_ENV_MAPS + CM_IBL_SCALE + CM_BOUNCE + CM_LAMPS + CM_HEADLIGHTS + cmCinema.ibl, 'replace');
     shader.fragmentShader = fs;
   };
   // the key never changes after finalizing (CM_DETAIL is a define, so three keys it itself): build it once

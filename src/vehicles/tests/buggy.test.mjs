@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { MovingBoxes } from '../../physics/boxes.ts';
 import { CurbIndex } from '../curbs.ts';
-import { Beam, COLS, ROWS } from '../beam.ts';
+import { Beam } from '../beam.ts';
+import { CM_HEAD_DECL, CM_HEADLIGHTS, HEAD_COLS, HEAD_MAX, HEAD_FLOATS, Headlights, headUniforms } from '../../render/headlights.ts';
 import { Pack, dashBars, lampsWanted } from '../dash.ts';
 import { DriveMode } from '../drive.ts';
 import { BuggyBody, PUSH_MAX, RACE_PUSH_ACC, RACE_PUSH_MAX } from '../physics.ts';
@@ -667,33 +668,58 @@ test('the race car: lamps by themselves in the dark and the wet, by hand otherwi
   assert.equal(dashBars(at({ v: 22.352 }), p).mph, 50);
 });
 
-test('the headlight beam lies on the ground up and down hills, and stops at a wall and climbs it', () => {
-  // flat, then a bank up from z = -6, and a crest further on
-  const hill = (x, z) => { const f = -z; return f < 6 ? 0 : f < 11 ? (f - 6) * 0.25 : 1.25 - (f - 11) * 0.2; };
-  const b = new BuggyBody(RACECAR), beam = new Beam(), w = world(hill);
-  b.place(0, 0, 0, w);
-  beam.lay(b, w);
-  for (let i = 0; i < ROWS * COLS; i++) {
-    const [x, y, z] = beam.pos.subarray(i * 3, i * 3 + 3), up = y - hill(x, z);
-    assert.ok(up > 0.02 && up < 0.1, `${up.toFixed(3)} m over the ground at ${(-z).toFixed(1)} m`);
-  }
-  assert.equal(beam.count, beam.index.length);
-  // a wall across the left half, 8 m ahead
+test('the headlight beam follows the road up and down hills, and a wall or a vehicle stops it', () => {
+  const b = new BuggyBody(RACECAR), beam = new Beam(), stops = () => Array.from({ length: HEAD_COLS }, (_, j) => beam.stop(j));
+  const go = (w, k = 1) => { b.place(0, 0, 0, w); beam.reset(); beam.lay(b, w, k); return beam.data; };
+  // level road: straight ahead (-z) from the lamps, nothing in the way
+  const d = go(world(flat), 7);
+  assert.ok(Math.abs(d[0]) < 1e-6 && d[1] > 0.3 && d[1] < 0.5 && d[2] < -1 && d[3] === 7);
+  assert.ok(Math.abs(d[4]) < 1e-6 && Math.abs(d[5]) < 1e-3 && Math.abs(d[6] + 1) < 1e-3);
+  assert.ok(stops().every((s) => s === 0));
+  // all of one slope: along it; a hill ahead lifts it, a drop ahead lowers it, neither by much
+  const up = go(world((x, z) => -z * 0.1))[5];
+  assert.ok(Math.abs(up - Math.sin(Math.atan(0.1))) < 0.01, `${up}`);
+  const hill = go(world((x, z) => Math.max(0, -z - 6) * 0.15))[5], drop = go(world((x, z) => -Math.max(0, -z - 6) * 0.15))[5];
+  assert.ok(hill > 0.02 && hill < 0.06 && drop < -0.02 && drop > -0.06, `${hill} ${drop}`);
+  // a wall across the left half, 8 m ahead of the car: 1 / distance is the same all along it
   const wall = { heightAt: flat, raycast(o, d, max) {
     if (d.z >= 0) return null;
     const t = (-8 - o.z) / d.z, x = o.x + d.x * t;
     return t >= 0 && t <= max && x < 0 ? { point: new THREE.Vector3(x, o.y + d.y * t, -8), normal: new THREE.Vector3(0, 0, 1), distance: t } : null;
   } };
-  b.place(0, 0, 0, wall);
-  beam.lay(b, wall);
-  let climbs = 0;
-  for (let i = 0; i < ROWS * COLS; i++) {
-    const [x, y, z] = beam.pos.subarray(i * 3, i * 3 + 3);
-    if (x < -0.01) assert.ok(z > -8.001, `goes through the wall: ${z}`);
-    if (y > 0.5) { climbs++; assert.ok(x < 0 && z < -7.8); }
+  go(wall);
+  const ahead = 1 / (8 + beam.data[2]);
+  stops().forEach((s, j) => assert.ok(j < HEAD_COLS / 2 ? Math.abs(s - ahead) < 1e-4 : s === 0, `column ${j}: ${s}`));
+  // it goes away: the light comes back over a few frames, not at once
+  const open = world(flat);
+  beam.lay(b, open, 1); beam.lay(b, open, 1);
+  assert.ok(beam.stop(2) > 0 && beam.stop(2) < ahead);
+  for (let i = 0; i < 60; i++) beam.lay(b, open, 1);
+  assert.ok(beam.stop(2) < 1e-3);
+  // a vehicle 6 m ahead
+  const boxes = { n: 1, raycast: (ox, oy, oz, vx, vy, vz) => { const t = (-8 - oz) / vz; return Math.abs(ox + vx * t) < 0.9 ? t : -1; } };
+  go({ ...world(flat), boxes });
+  assert.ok(beam.stop(HEAD_COLS / 2) > 0.1 && beam.stop(0) === 0 && beam.stop(HEAD_COLS - 1) === 0);
+});
+
+test('the shaders get the lit cars nearest the camera, and none that went dark', () => {
+  const h = new Headlights(), eye = new THREE.Vector3(), n = headUniforms.uHeadN, out = headUniforms.uHead.value;
+  const cars = Array.from({ length: HEAD_MAX + 2 }, (_, i) => { const data = new Float32Array(HEAD_FLOATS); data[0] = 100 - i * 20; data[3] = 5; return { data, stamp: 0 }; });
+  for (const c of cars) h.add(c);
+  h.update(eye);
+  assert.equal(n.value, 0);
+  const lit = (...on) => { for (const i of on) cars[i].stamp++; h.update(eye); return Array.from({ length: n.value }, (_, i) => out[i * HEAD_FLOATS]); };
+  assert.deepEqual(lit(0, 1, 2, 3, 4), [20, 40, 60]);
+  assert.deepEqual(lit(1), [80]);
+  assert.equal(out[3], 5);
+  h.drop(cars[1]);
+  assert.deepEqual(lit(1), []);
+  for (const s of [CM_HEAD_DECL, CM_HEADLIGHTS]) {
+    const count = (re) => (s.match(re) ?? []).length;
+    assert.equal(count(/{/g), count(/}/g));
+    assert.equal(count(/^\s*#if/gm), count(/^\s*#endif/gm));
+    assert.ok(!/undefined|NaN|\$\{/.test(s));
   }
-  assert.ok(climbs > 5);
-  assert.ok(beam.count < beam.index.length, 'nothing hangs between the wall and the street beside it');
 });
 
 test('active aero: flat on the straight, closed in a corner, up when braking; it goes faster, holds more and stops shorter with it', () => {
