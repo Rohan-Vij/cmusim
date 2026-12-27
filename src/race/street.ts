@@ -3,15 +3,18 @@ import streetData from '../../data/race/street_course.json';
 import type { MapCourse } from '../ui/minimap';
 import type { BuggyHandle, PlayersSource, SharedStateClient, SpawnBuggy } from './contracts';
 import { Course, fmtTime, standings, type CourseData, type Race, type RaceOp, type RaceState } from './core';
-import type { CourseGuide, GuideStyle } from './guide';
-import type { LobbyView, RaceHud, SplitRow } from './hud';
+import { boardRows, Gaps, gapText, turnList } from './gaps';
+import { findBends, SIGN_TURN, type CourseGuide, type GuideStyle } from './guide';
+import type { LobbyView, RaceHud } from './hud';
 import { LocalRaceStore } from './localShared';
 import type { RaceApp } from './session';
+import { StreetHud } from './streetHud';
 
 /**
  * The race car's race: one lap through Oakland and campus (data/race/street_course.json) with the city's traffic left where it
  * is. The rules, the server's timing and the leaderboard are the buggy race's own (src/race/core.ts) under a second key,
- * 'street-race'; so are the lobby, HUD (the same RaceHud: only one race is on at a time) and the guide on the road.
+ * 'street-race'; so are the lobby, countdown, banners and warnings (the same RaceHud: only one race is on at a time) and the
+ * guide on the road. What stands on the screen while racing is its own: src/race/streetHud.ts.
  * Vehicles near the grid are taken off as the view cuts to it; after that they are nobody's: they brake for you when they can.
  * The traffic is each player's own, so racers do not meet the same cars.
  */
@@ -69,6 +72,10 @@ export class StreetRace {
   private mapKey = '';
   private mapLine: Float32Array | null = null;
   private readonly f = new THREE.Vector3();
+  private readonly panels = new StreetHud();
+  private readonly gaps = new Gaps();
+  private readonly turns = turnList(findBends(this.course), this.course.data.sections, SIGN_TURN);
+  private boardT = 0;
 
   constructor(private readonly app: RaceApp, private readonly o: StreetOptions) {
     this.local = new LocalRaceStore(this.course, () => Date.now(), STREET_KEY, OFFLINE);
@@ -166,7 +173,8 @@ export class StreetRace {
     this.phase = 'grid'; this.next = 0; this.s = slot.s; this.at.x = slot.x; this.at.y = slot.y;
     this.splits = []; this.go = this.held = this.offT = this.wrongT = 0;
     hud.showLobby(null);
-    hud.showHud(true);
+    this.gaps.clear(); this.boardT = 0;
+    this.panels.show(true);
     document.documentElement.dataset.street = ''; // (small screens: the map goes below the panel)
     this.guide.setVisible(true);
   }
@@ -194,7 +202,8 @@ export class StreetRace {
   private over() {
     this.phase = 'done'; this.doneAt = performance.now();
     this.guide.setVisible(false);
-    this.o.hud.setWarning(null); this.o.hud.setNext(null); this.o.hud.setCountdown(null);
+    this.panels.hideTurn();
+    this.o.hud.setWarning(null); this.o.hud.setCountdown(null);
   }
 
   /** the race lets go of the car: you stay in it */
@@ -206,7 +215,8 @@ export class StreetRace {
     this.car = null;
     this.guide.setVisible(false);
     this.o.hud.setCountdown(null);
-    this.o.hud.showHud(false);
+    this.o.hud.setWarning(null);
+    this.panels.show(false);
     delete document.documentElement.dataset.street;
     this.map(null);
   }
@@ -237,21 +247,45 @@ export class StreetRace {
     this.at.x = x; this.at.y = y;
 
     const mine = race.racers.find((r) => r.id === this.me), running = this.phase === 'racing', g = this.phase === 'done' ? undefined : c.gates[this.next];
-    hud.setTimer(mine?.finishMs ?? (running ? t - this.goLocal : null));
-    hud.setSpeed(st.speed ?? 0);
-    hud.setPhase(this.phase === 'grid' ? 'On the grid' : c.sectionAt(this.s)?.name ?? 'Finish', this.phase === 'done' ? 'end' : null);
-    hud.setNext(g ? g.name : null, g ? g.s - this.s : 0);
+    if (this.phase !== 'done') {
+      const turn = this.turns.find((q) => (q.from + q.to) / 2 > this.s) ?? null;
+      this.panels.setTurn(turn, (turn ? turn.from : c.finish) - this.s, (st.speed ?? 0) * 2.23694);
+    }
     if (this.phase !== 'done') this.guide.update(this.s, g ? this.next : -1, t / 1000);
     if (running) this.warn(dt, pr.d, pr.lat, st);
-    const order = standings(race, (id) => (id === this.me ? this.s : this.progress(id)));
-    hud.setPosition(Math.max(1, order.findIndex((r) => r.id === this.me) + 1), race.racers.length);
-    const best = this.best(), rows: SplitRow[] = c.gates.slice(1).map((q) => {
-      const ms = mine?.splits[q.i] ?? this.splits[q.i] ?? null, b = best?.splits[q.i];
-      return { name: q.name, ms, delta: ms != null && b != null ? ms - b : null };
-    });
-    hud.setSplits(best ? `SPLITS | best ${fmtTime(best.ms)}` : 'SPLITS', rows);
+    const best = this.best();
+    this.panels.setTime(mine?.finishMs ?? (running ? t - this.goLocal : null), c.gates.slice(1).flatMap((q) => {
+      const ms = mine?.splits[q.i] ?? this.splits[q.i], b = best?.splits[q.i];
+      return ms == null ? [] : [{ name: q.name, ms, delta: b != null ? ms - b : null }];
+    }));
+    this.leaderboard(race, t / 1000, best?.ms ?? null);
     this.map(g && this.next > 0 && this.next < c.gates.length - 1 ? g : null);
     if (this.phase === 'done' && t - this.doneAt > 5000) this.end();
+  }
+
+  /** who is where, a few times a second; alone: the times to beat */
+  private leaderboard(race: Race, t: number, best: number | null) {
+    if (t < this.boardT) return;
+    this.boardT = t + 0.25;
+    if (race.racers.length < 2) {
+      const top = this.state?.leaderboard[0];
+      this.panels.setBoard([{ place: '', name: 'Time trial', gap: '', me: true }, { place: '', name: 'Your best', gap: best != null ? fmtTime(best) : 'none yet' },
+        ...(top ? [{ place: '', name: `Record: ${top.name}`, gap: fmtTime(top.ms) }] : [])]);
+      return;
+    }
+    const at = new Map<string, number>(), live = this.phase !== 'grid';
+    for (const r of race.racers) {
+      const s = r.id === this.me ? this.s : this.progress(r.id);
+      if (s == null) continue;
+      at.set(r.id, s);
+      if (live && r.status === 'racing') this.gaps.note(r.id, s, t);
+    }
+    const order = standings(race, (id) => at.get(id)), me = Math.max(0, order.findIndex((r) => r.id === this.me)), shown = boardRows(order.length, me, this.panels.rows);
+    this.panels.setBoard(shown.map((i, k) => {
+      const r = order[i], s = at.get(r.id);
+      return { place: String(i + 1), name: r.id === this.me ? 'You' : r.name, me: r.id === this.me, skip: k > 0 && i > shown[k - 1] + 1,
+        gap: live ? gapText(r, i, order[0], i && s != null ? this.gaps.behind(order[0].id, s, t) : null) : '' };
+    }));
   }
 
   private warn(dt: number, d: number, lat: number, st: { velocity?: THREE.Vector3; speed?: number }) {
@@ -291,5 +325,5 @@ export class StreetRace {
     m.setCourse({ line: this.mapLine, mode: 'race', marks: [{ x: st.x, y: st.y, kind: 'start', label: 'START / FINISH' }, ...(next ? [{ x: next.x, y: next.y, kind: 'next' as const, label: next.name }] : [])] });
   }
 
-  dispose() { this.end(); for (const f of this.offs) f(); this.guide.dispose(); }
+  dispose() { this.end(); for (const f of this.offs) f(); this.guide.dispose(); this.panels.dispose(); }
 }

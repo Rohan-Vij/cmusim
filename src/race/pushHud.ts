@@ -44,7 +44,7 @@ const CSS = `
 #race-ho .rho-key { position: relative; width: 56px; height: 56px; display: grid; place-items: center; }
 #race-ho .rho-key canvas { position: absolute; inset: 0; width: 56px; height: 56px; }
 #race-ho .rho-key kbd { position: relative; font-size: 22px; min-width: 34px; height: 34px; line-height: 34px; padding: 0; text-align: center;
-  border-radius: 8px; transition: background .08s, color .08s, transform .08s; }
+  border-radius: var(--ui-r); transition: background .08s, color .08s, transform .08s; }
 #race-ho[data-st=wait] .rho-key kbd { opacity: .55; }
 #race-ho[data-st=go] .rho-key kbd { background: #ffc24d; color: #0c0607; }
 #race-ho[data-st=now] .rho-key kbd { background: #4fe07f; color: #0c0607; animation: rho-pulse .32s ease-in-out infinite alternate; box-shadow: 0 0 18px rgba(79, 224, 127, .8); }

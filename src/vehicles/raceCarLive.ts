@@ -252,8 +252,12 @@ function paintDash(c: CanvasRenderingContext2D, body: BuggyBody, pack: Pack, lit
     c.fillStyle = i < d.leds ? (i < LEDS * 0.5 ? '#35d05a' : i < LEDS * 0.8 ? '#ffb21e' : '#ff3524') : OFF;
     c.fillRect(i * step + 4, 6, step - 8, 18);
   }
-  const text = (s: string, x: number, y: number, px: number, col: string, align: CanvasTextAlign = 'left') => {
-    c.font = fontCss('sans-bold', px); c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y);
+  // (`most`: a word wider than this is set smaller, so it stays in its box)
+  const text = (s: string, x: number, y: number, px: number, col: string, align: CanvasTextAlign = 'left', most = 0) => {
+    c.font = fontCss('sans-bold', px);
+    const w = most ? c.measureText(s).width : 0;
+    if (w > most) { y -= (px - (px * most) / w) * 0.36; c.font = fontCss('sans-bold', (px * most) / w); }
+    c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y);
   };
   // speed in the middle, a gauge on each side, then the gear, and the lamps at the ends
   text(String(d.mph), W / 2 + 18, 182, 176, PALE, 'right');
@@ -272,12 +276,12 @@ function paintDash(c: CanvasRenderingContext2D, body: BuggyBody, pack: Pack, lit
   // the aero's state, under a small stop light
   const half = (y: number, s: string, col: string) => {
     c.fillStyle = col; c.fillRect(W - 124, y, 112, 68);
-    text(s, W - 68, y + 46, 34, col === '#11151a' ? '#46505b' : '#ffffff', 'center');
+    text(s, W - 68, y + 46, 34, col === '#11151a' ? '#46505b' : '#ffffff', 'center', 96);
   };
   const lamp = (x: number, a: string, b: string, on: boolean, col: string) => {
     c.fillStyle = on ? col : '#11151a'; c.fillRect(x, 40, 112, 146);
-    text(a, x + 56, 104, 38, on ? '#ffffff' : '#46505b', 'center');
-    text(b, x + 56, 150, 38, on ? '#ffffff' : '#46505b', 'center');
+    text(a, x + 56, 104, 38, on ? '#ffffff' : '#46505b', 'center', 96);
+    text(b, x + 56, 150, 38, on ? '#ffffff' : '#46505b', 'center', 96);
   };
   lamp(12, 'HEAD', 'LTS', lit, '#1b7f4d');
   half(40, 'STOP', body.braking ? '#d11a1a' : '#11151a');

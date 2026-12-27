@@ -131,7 +131,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c3d8; col
    top centre, under the race row in a race; what else shows up there (warnings, callouts) moves below it. On a narrow
    screen it takes the gap between the weather button and the menu */
 #car-mirror { --mw: min(34vw, 62vh, 470px); position: fixed; left: 50%; top: var(--ui-gap); z-index: 15; transform: translateX(-50%); pointer-events: none;
-  width: var(--mw); height: calc(var(--mw) * 0.215); border: 5px solid #131418; border-radius: 15px / 17px;
+  width: var(--mw); height: calc(var(--mw) * 0.215); border: 5px solid #131418;
   box-shadow: 0 0 0 1px #3a3c43, 0 5px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.75), inset 0 2px 7px rgba(0, 0, 0, 0.45); }
 #car-mirror[hidden] { display: none; }
 body:has(#race-hud:not([hidden])) #car-mirror { top: calc(var(--ui-gap) + 56px + 8px); }

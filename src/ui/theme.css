@@ -1,6 +1,6 @@
 /* ---- in-game UI theme: tokens and shared classes, taken from the minimap and the full map (src/ui/minimap.ts).
    Every in-game panel, button, label, key hint and toast draws from these, so they read as one family with the map:
-   VT323 on a near-black red-tinted panel, a CMU red hairline, phosphor-red keys and labels, square-ish corners.
+   VT323 on a near-black red-tinted panel, a CMU red hairline, phosphor-red keys and labels, square corners.
    The loading / pause screen (#overlay, src/ui/loading.ts) keeps its own terminal palette (--phos*). */
 :root {
   --ui-font: "VT323", ui-monospace, Consolas, monospace;
@@ -33,9 +33,9 @@
   --ui-btn-on: rgba(196, 18, 48, 0.3);
   --ui-focus: #fff;
 
-  --ui-r: 6px;     /* panels */
-  --ui-r-sm: 4px;  /* buttons, cards */
-  --ui-r-xs: 3px;  /* chips, key caps, tooltips */
+  --ui-r: 0;     /* panels: square corners everywhere */
+  --ui-r-sm: 0;  /* buttons, cards */
+  --ui-r-xs: 0;  /* chips, key caps, tooltips */
   --ui-gap: 12px;  /* screen edge inset */
 
   /* the corner minimap's footprint (bottom-left), so other bottom / left UI can keep clear of it */

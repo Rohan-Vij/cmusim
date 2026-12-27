@@ -49,7 +49,7 @@ const SIGN_FAR = 130, SIGN_CLEAR = 3.7, SIGN_N = 3, SIGN_H = 1.5, SIGN_PITCH = 1
 /** how far past the entry of the bend, straight on, a sign hangs (m): it stays in sight while you turn in */
 const SIGN_ON = 5;
 /** a bend with a sign: turns more than this (rad) */
-const SIGN_TURN = 0.6;
+export const SIGN_TURN = 0.6;
 
 export type GuideStyle = 'standing' | 'paint';
 
