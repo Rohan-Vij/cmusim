@@ -15,6 +15,30 @@
    -135.0
   ],
   [
+   562.0,
+   -135.0
+  ],
+  [
+   560.5,
+   -139.7
+  ],
+  [
+   557.45,
+   -141.15
+  ],
+  [
+   555.3,
+   -141.45
+  ],
+  [
+   534.9,
+   -135.6
+  ],
+  [
+   534.8,
+   -135.0
+  ],
+  [
    422.85,
    -135.0
   ],
@@ -33,6 +57,7 @@
  "notes": "Kerbs are from lidar gutter/kerb steps, so Forbes is 13.4-15.3 m between kerbs (OSM 10.6-14) with a parking lay-by (x 497-526) and a set-back market frontage (x 537-566) on the north side. Lane paint is hand-drawn (the four Forbes ways have markings off): EB bike lane + 1 lane, hatched median and WB bike lane west of x ~470, then EB 2 lanes and a buffered WB bike lane; exact lane widths are estimates from top-down imagery. Imagery georeferencing is a few metres off near the FBA porch, so the plaza layout follows the hero outline and the lidar steps (porch terrace +0.6 m). Species of the young street trees (honey locust) are a best guess from Nov 2024 foliage. Beeler front walks for the non-hero houses are generic (straight walk to the middle of the street face) except 5111 / 5126. The south-corner mast arm of the intersection that reaches over the Forbes SE leg stands just outside the box (y < -135) and is not drawn. Not covered: the FBA hill-side parking lot and the path north of the bar, Dorset St / Parish Ln / Holyrood Rd edges and the private gardens along Penton Rd (no imagery at eye level).",
  "streets": {
   "roads": [
+   {"near": [548.3, -133.0], "radius": 1.5, "width": 14.0, "note": "East Campus Garage east drive: about 15 m wide where it meets Forbes (imagery 2026, lidar)"},
    {
     "name": "Forbes Avenue",
     "near": [
@@ -1339,6 +1364,178 @@
    "unit": [
     1.5,
     1.5
+   ]
+  },
+  {
+   "id": "garage_e_corner_w",
+   "type": "concrete",
+   "polygon": [
+    [
+     542.75,
+     -124.68
+    ],
+    [
+     543.25,
+     -126.9
+    ],
+    [
+     542.9,
+     -128.2
+    ],
+    [
+     536.3,
+     -126.3
+    ],
+    [
+     537.2,
+     -122.3
+    ],
+    [
+     542.09,
+     -123.41
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garage_e_corner_e",
+   "type": "concrete",
+   "polygon": [
+    [
+     558.01,
+     -132.03
+    ],
+    [
+     559.24,
+     -130.3
+    ],
+    [
+     561.33,
+     -128.83
+    ],
+    [
+     561.69,
+     -127.85
+    ],
+    [
+     567.44,
+     -129.16
+    ],
+    [
+     568.02,
+     -129.02
+    ],
+    [
+     568.5,
+     -129.0
+    ],
+    [
+     567.4,
+     -132.0
+    ],
+    [
+     566.3,
+     -134.6
+    ],
+    [
+     560.86,
+     -134.6
+    ],
+    [
+     560.31,
+     -132.7
+    ],
+    [
+     557.75,
+     -132.95
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garage_e_walk",
+   "type": "concrete",
+   "polygon": [
+    [
+     555.45,
+     -140.82
+    ],
+    [
+     557.65,
+     -141.05
+    ],
+    [
+     560.31,
+     -132.7
+    ],
+    [
+     558.01,
+     -132.03
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "garage_e_forecourt",
+   "type": "asphalt",
+   "polygon": [
+    [
+     561.33,
+     -128.83
+    ],
+    [
+     559.24,
+     -130.3
+    ],
+    [
+     558.01,
+     -132.03
+    ],
+    [
+     555.33,
+     -141.2
+    ],
+    [
+     535.55,
+     -135.45
+    ],
+    [
+     537.75,
+     -133.64
+    ],
+    [
+     540.51,
+     -131.31
+    ],
+    [
+     542.75,
+     -128.63
+    ],
+    [
+     543.25,
+     -126.9
+    ],
+    [
+     542.75,
+     -124.68
+    ],
+    [
+     542.08,
+     -123.39
+    ],
+    [
+     561.69,
+     -127.84
+    ]
    ]
   },
   {
@@ -6872,6 +7069,66 @@
    "material": "concrete"
   },
   {
+   "id": "garage_e_curb_w",
+   "type": "curb",
+   "path": [
+    [
+     535.67,
+     -135.06
+    ],
+    [
+     537.75,
+     -133.64
+    ],
+    [
+     540.51,
+     -131.31
+    ],
+    [
+     542.75,
+     -128.63
+    ],
+    [
+     543.25,
+     -126.9
+    ],
+    [
+     542.75,
+     -124.68
+    ],
+    [
+     542.08,
+     -123.39
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15
+  },
+  {
+   "id": "garage_e_curb_e",
+   "type": "curb",
+   "path": [
+    [
+     555.45,
+     -140.82
+    ],
+    [
+     558.01,
+     -132.03
+    ],
+    [
+     559.24,
+     -130.3
+    ],
+    [
+     561.33,
+     -128.83
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15
+  },
+  {
    "id": "forbes_n_market_planter_edge",
    "type": "planter_edge",
    "path": [
@@ -9250,14 +9507,14 @@
   {
    "id": "garage_east_drive_crosswalk",
    "from": [
-    539.5,
-    -124.56
+    543.2,
+    -125.2
    ],
    "to": [
-    563.5,
-    -130.0
+    558.5,
+    -130.8
    ],
-   "width": 2.6,
+   "width": 2.8,
    "style": "zebra"
   }
  ],
@@ -9642,7 +9899,8 @@
    "t2073",
    "t4546",
    "t4556",
-   "t4564"
+   "t4564",
+    "t2038"
   ],
   "edit": [
    {

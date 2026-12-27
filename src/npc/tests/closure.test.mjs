@@ -45,7 +45,7 @@ test('nobody steps onto a crosswalk over the course during a race; they cross be
     onStep(sim, t) {
       race.controller.phase = t > 120 && t < 260 ? 'racing' : 'idle';
       c.update(1 / 30);
-      const when = t < 120 ? 'before' : t < 135 ? '' : t < 260 ? 'during' : 'after'; // (15 s to finish crossing)
+      const when = t < 120 ? 'before' : t < 140 ? '' : t < 260 ? 'during' : 'after'; // (20 s to finish crossing: the longest is 22 m)
       if (when) for (let i = 0; i < sim.state.count; i++) if (ids.has(sim.crossingNow(i))) on[when]++;
     },
   });

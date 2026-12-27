@@ -55,12 +55,20 @@
    140
   ],
   [
-   196,
-   114
+   165,
+   122
   ],
   [
-   200,
-   100
+   165,
+   112
+  ],
+  [
+   176,
+   94.5
+  ],
+  [
+   198,
+   94
   ],
   [
    196,
@@ -77,7 +85,7 @@
   "Street View Apr 2023: 1099 Morewood (NW corner, h20), 1085 Morewood (h25), 1079 Morewood (h205), 1052 Morewood (h215), 1060 Morewood shuttle lay-by (h290)",
   "2024 lidar DEM/DSM (bank, forecourt and drive levels; pole false positives) and OSM sidewalks/paths"
  ],
- "notes": "Morewood Ave: kept OSM centreline/width 10.4 m (SV fits 2 SB + 1 NB lanes south of the forecourt, 1+1 with a hatched yellow median north of it); automatic paint suppressed s 21..170 and redrawn (Forbes stop bar and crosswalk kept). Lane-line position (+1.75 m) and median taper ends are estimates; the SB curb lane near Forbes may be a bike/right-turn lane. Wooden utility poles with cobra heads replace 7 lidar 'trees'. Shuttle lay-by: red brick running bond, yellow island curb, glass shelter, lamps; positions +-1.5 m. Forecourt: lawn panel framed by 2 m walks with two flush stone rings (satellite), foundation shrubs. The 'path' between Morewood Gardens and Stever House is really a two-way access drive (yellow centre, STOP) - drawn as asphalt + curbs + walks; its west end into the surface lot is not detailed. E-Tower courtyard walks/steps from OSM + DEM (canopy hides them); Forbes stair flight counts are estimates. Stever House frontage (boundary extended to y 170): the brick walk along the east face really runs straight north from the corner diagonal, parallel to Morewood Ave, about 2 m east of the OSM walk (2D satellite measured against the lidar street trees; OSM walk covered with beds / lawn); it widens into a brick entry plaza out to the two precast planters (lidar 0.7 m boxes at x 259) and up to the doors at grade (lidar ground 12.85-12.95, no step or ramp). Raised bed behind a 0.9 m cast-stone wall in front of the stair bay (lidar 0.9-1.0 m line), bike rack by the stair-bay pier, hydrangea beds against the wing, two green globe lamps at the back of the sidewalk flanking the entrance (Street View Sep 2023; positions +-1 m). Not covered: the surface lot west of Morewood Gardens (stall lines), the east side beyond the sidewalk (Greek houses).",
+ "notes": "Morewood Ave: kept OSM centreline/width 10.4 m (SV fits 2 SB + 1 NB lanes south of the forecourt, 1+1 with a hatched yellow median north of it); automatic paint suppressed s 21..170 and redrawn (Forbes stop bar and crosswalk kept). Lane-line position (+1.75 m) and median taper ends are estimates; the SB curb lane near Forbes may be a bike/right-turn lane. Wooden utility poles with cobra heads replace 7 lidar 'trees'. Shuttle lay-by: red brick running bond, yellow island curb, glass shelter, lamps; positions +-1.5 m. Forecourt: lawn panel framed by 2 m walks with two flush stone rings (satellite), foundation shrubs. The 'path' between Morewood Gardens and Stever House is really a two-way access drive (yellow centre, STOP) - drawn as asphalt + curbs, one continuous walk on its north side (kerb line at the west end about 2 m south of the first reading: OSM footway, imagery and the narrow gap to Stever House agree) that turns the corner at the lot and runs on along the lot to the crosswalk, and a mulch bed / lawn on its south side (Street View Sep 2023: no walk there). E-Tower courtyard walks/steps from OSM + DEM (canopy hides them); Forbes stair flight counts are estimates. Stever House frontage (boundary extended to y 170): the brick walk along the east face really runs straight north from the corner diagonal, parallel to Morewood Ave, about 2 m east of the OSM walk (2D satellite measured against the lidar street trees; OSM walk covered with beds / lawn); it widens into a brick entry plaza out to the two precast planters (lidar 0.7 m boxes at x 259) and up to the doors at grade (lidar ground 12.85-12.95, no step or ramp). Raised bed behind a 0.9 m cast-stone wall in front of the stair bay (lidar 0.9-1.0 m line), bike rack by the stair-bay pier, hydrangea beds against the wing, two green globe lamps at the back of the sidewalk flanking the entrance (Street View Sep 2023; positions +-1 m). Not covered: the surface lot west of Morewood Gardens (stall lines), the east side beyond the sidewalk (Greek houses).",
  "surfaces": [
   {
    "id": "mg_court_lawn",
@@ -173,6 +181,28 @@
     ]
    ],
    "stripes": 0
+  },
+  {
+   "id": "mg_etower_gap_lawn",
+   "type": "lawn",
+   "polygon": [
+    [
+     225.4,
+     46.5
+    ],
+    [
+     239.46,
+     40.13
+    ],
+    [
+     238.8,
+     38.8
+    ],
+    [
+     228.4,
+     43.4
+    ]
+   ]
   },
   {
    "id": "mw_w_sidewalk_s",
@@ -2272,31 +2302,69 @@
    "colour": "#a9675a"
   },
   {
+   "id": "mg_layby_walk_tip",
+   "type": "concrete",
+   "polygon": [
+    [
+     234.69,
+     46.1
+    ],
+    [
+     236.51,
+     45.29
+    ],
+    [
+     240.89,
+     43.33
+    ],
+    [
+     242.0,
+     41.8
+    ],
+    [
+     239.5,
+     36.2
+    ],
+    [
+     237.7,
+     34.2
+    ],
+    [
+     236.9,
+     35.7
+    ],
+    [
+     235.3,
+     41.5
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
    "id": "mg_layby_apron_s",
    "polygon": [
     [
-     242.86,
-     41.35
+     236.51,
+     45.29
     ],
     [
-     243.88,
-     43.63
+     240.89,
+     43.33
     ],
     [
-     244.9,
-     45.91
+     239.9,
+     41.6
     ],
     [
-     242.53,
-     46.98
+     238.7,
+     39.7
     ],
     [
-     241.51,
-     44.7
-    ],
-    [
-     240.48,
-     42.41
+     237.8,
+     40.7
     ]
    ],
    "type": "brick_pavers",
@@ -2446,10 +2514,6 @@
    "type": "lawn",
    "polygon": [
     [
-     258.05,
-     81.66
-    ],
-    [
      242.11,
      86.7
     ],
@@ -2458,16 +2522,40 @@
      98.31
     ],
     [
-     247.5,
-     103.2
+     246.51,
+     98.71
+    ],
+    [
+     246.6,
+     104.03
+    ],
+    [
+     247.37,
+     103.95
+    ],
+    [
+     250.93,
+     103.01
     ],
     [
      258.5,
      102.6
     ],
     [
+     260.19,
+     99.86
+    ],
+    [
+     262.2,
+     99.0
+    ],
+    [
      263.1,
      95.16
+    ],
+    [
+     258.05,
+     81.66
     ]
    ],
    "stripes": 0
@@ -2477,20 +2565,92 @@
    "type": "asphalt",
    "polygon": [
     [
-     236.28,
-     112.09
+     191.5,
+     105.6
     ],
     [
-     248.63,
-     110.65
+     191.6,
+     105.6
     ],
     [
-     257.07,
+     193.1,
+     105.6
+    ],
+    [
+     193.19,
+     105.6
+    ],
+    [
+     193.28,
+     105.62
+    ],
+    [
+     193.37,
+     105.64
+    ],
+    [
+     193.46,
+     105.67
+    ],
+    [
+     193.55,
+     105.7
+    ],
+    [
+     193.63,
+     105.75
+    ],
+    [
+     197.75,
+     108.3
+    ],
+    [
+     201.56,
+     109.83
+    ],
+    [
+     206.52,
+     110.51
+    ],
+    [
+     212.07,
+     111.1
+    ],
+    [
+     223.02,
+     111.3
+    ],
+    [
+     229.0,
+     110.55
+    ],
+    [
+     238.5,
+     110.55
+    ],
+    [
+     248.38,
+     110.55
+    ],
+    [
+     248.4,
+     110.55
+    ],
+    [
+     248.42,
+     110.55
+    ],
+    [
+     256.87,
+     108.46
+    ],
+    [
+     256.93,
      108.44
     ],
     [
      263.17,
-     105.99
+     106.1
     ],
     [
      269.08,
@@ -2501,79 +2661,57 @@
      97.57
     ],
     [
-     260.83,
-     99.61
-    ],
-    [
-     254.93,
-     101.96
-    ],
-    [
-     247.37,
-     103.95
-    ],
-    [
-     235.72,
-     105.31
-    ],
-    [
-     199.84,
-     107.0
-    ],
-    [
-     200.16,
-     113.8
-    ]
-   ]
-  },
-  {
-   "id": "drive_walk_s",
-   "type": "concrete",
-   "polygon": [
-    [
-     235.72,
-     105.31
-    ],
-    [
-     247.37,
-     103.95
-    ],
-    [
-     254.93,
-     101.96
+     260.92,
+     99.57
     ],
     [
      260.74,
      99.64
     ],
     [
-     259.99,
-     97.79
+     254.93,
+     101.96
     ],
     [
-     254.31,
-     100.06
+     247.37,
+     103.95
     ],
     [
-     247.0,
-     101.98
+     235.72,
+     105.2
     ],
     [
-     235.56,
-     103.31
+     223.0,
+     105.2
     ],
     [
-     199.75,
-     105.01
+     213.0,
+     104.85
     ],
     [
-     199.84,
-     107.0
+     206.7,
+     104.6
+    ],
+    [
+     203.9,
+     104.0
+    ],
+    [
+     201.6,
+     102.6
+    ],
+    [
+     200.1,
+     100.7
+    ],
+    [
+     199.2,
+     99.3
+    ],
+    [
+     193.5,
+     102.5
     ]
-   ],
-   "unit": [
-    1.5,
-    2.0
    ]
   },
   {
@@ -2581,74 +2719,316 @@
    "type": "concrete",
    "polygon": [
     [
-     236.27,
-     114.09
+     263.59,
+     108.08
     ],
     [
-     236.61,
-     114.07
+     266.6,
+     108.9
     ],
     [
-     248.66,
-     112.66
+     269.39,
+     108.18
     ],
     [
-     249.34,
-     112.53
+     268.61,
+     104.19
     ],
     [
-     257.4,
-     110.42
+     263.17,
+     106.1
     ],
     [
-     257.98,
-     110.23
+     256.93,
+     108.44
     ],
     [
-     264.01,
-     107.81
+     248.42,
+     110.55
     ],
     [
-     263.26,
-     105.96
+     238.5,
+     110.55
     ],
     [
-     257.29,
-     108.35
+     223.02,
+     111.3
     ],
     [
-     256.83,
-     108.5
+     212.07,
+     111.1
     ],
     [
-     248.9,
-     110.58
+     206.52,
+     110.51
     ],
     [
-     248.36,
-     110.68
+     201.56,
+     109.83
     ],
     [
-     236.41,
-     112.08
+     197.75,
+     108.3
     ],
     [
-     236.14,
-     112.1
+     193.38,
+     105.6
     ],
     [
-     200.16,
-     113.8
+     191.35,
+     105.6
     ],
     [
-     200.25,
-     115.79
+     186.94,
+     107.91
+    ],
+    [
+     169.66,
+     116.75
+    ],
+    [
+     165.78,
+     117.62
+    ],
+    [
+     166.22,
+     119.58
+    ],
+    [
+     170.34,
+     118.65
+    ],
+    [
+     187.86,
+     109.69
+    ],
+    [
+     191.85,
+     107.6
+    ],
+    [
+     192.82,
+     107.6
+    ],
+    [
+     196.85,
+     110.1
+    ],
+    [
+     201.04,
+     111.77
+    ],
+    [
+     206.28,
+     112.49
+    ],
+    [
+     211.93,
+     113.1
+    ],
+    [
+     222.97,
+     113.55
+    ],
+    [
+     229.99,
+     113.6
+    ],
+    [
+     237.16,
+     113.59
+    ],
+    [
+     248.73,
+     112.52
+    ],
+    [
+     257.41,
+     110.38
     ]
    ],
    "unit": [
     1.5,
     2.0
    ]
+  },
+  {
+   "id": "lot_island_tip",
+   "type": "concrete",
+   "polygon": [
+    [
+     177.2,
+     97.4
+    ],
+    [
+     178.9,
+     99.4
+    ],
+    [
+     183.3,
+     97.15
+    ],
+    [
+     183.9,
+     95.6
+    ],
+    [
+     181.3,
+     95.2
+    ],
+    [
+     180.5,
+     96.0
+    ],
+    [
+     178.2,
+     97.1
+    ]
+   ],
+   "unit": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "lot_crossing_pad",
+   "type": "tactile",
+   "polygon": [
+    [
+     188.64,
+     107.81
+    ],
+    [
+     188.36,
+     107.28
+    ],
+    [
+     185.61,
+     108.71
+    ],
+    [
+     185.88,
+     109.24
+    ]
+   ],
+   "colour": "#8d9092"
+  },
+  {
+   "id": "drive_corner_s",
+   "type": "concrete",
+   "polygon": [
+    [
+     261.75,
+     98.2
+    ],
+    [
+     262.14,
+     99.16
+    ],
+    [
+     266.73,
+     97.63
+    ],
+    [
+     265.69,
+     94.76
+    ],
+    [
+     263.27,
+     95.63
+    ]
+   ],
+   "unit": [
+    1.5,
+    2.0
+   ]
+  },
+  {
+   "id": "drive_bed_s",
+   "type": "mulch",
+   "polygon": [
+    [
+     203.9,
+     104.0
+    ],
+    [
+     206.7,
+     104.6
+    ],
+    [
+     223.0,
+     105.2
+    ],
+    [
+     235.72,
+     105.2
+    ],
+    [
+     246.6,
+     104.03
+    ],
+    [
+     246.6,
+     99.22
+    ],
+    [
+     246.4,
+     98.32
+    ],
+    [
+     235.96,
+     102.98
+    ],
+    [
+     233.39,
+     98.08
+    ],
+    [
+     227.75,
+     100.6
+    ],
+    [
+     228.09,
+     101.35
+    ],
+    [
+     223.13,
+     103.35
+    ],
+    [
+     220.78,
+     97.44
+    ],
+    [
+     206.15,
+     103.94
+    ],
+    [
+     201.88,
+     94.4
+    ],
+    [
+     201.69,
+     94.48
+    ],
+    [
+     199.2,
+     99.3
+    ],
+    [
+     200.1,
+     100.7
+    ],
+    [
+     201.6,
+     102.6
+    ]
+   ],
+   "mix": {
+    "shrub": 3,
+    "groundcover": 1
+   },
+   "density": 0.5
   },
   {
    "id": "stever_brick_walk",
@@ -2663,12 +3043,12 @@
      112.36
     ],
     [
-     267.37,
-     107.0
+     266.4,
+     108.75
     ],
     [
-     265.47,
-     105.9
+     264.15,
+     108.05
     ],
     [
      262.72,
@@ -2699,32 +3079,32 @@
    "type": "mulch",
    "polygon": [
     [
-     249.5,
-     113.6
+     249.0,
+     115.1
     ],
     [
-     257.0,
-     112.0
+     257.64,
+     112.96
     ],
     [
-     262.0,
-     109.6
+     262.72,
+     110.64
     ],
     [
-     264.5,
-     106.4
+     264.05,
+     108.23
     ],
     [
-     260.0,
-     106.6
+     263.59,
+     108.09
     ],
     [
-     255.0,
-     109.2
+     257.41,
+     110.39
     ],
     [
      249.0,
-     110.4
+     112.47
     ]
    ],
    "mix": {
@@ -3882,36 +4262,133 @@
    "type": "curb",
    "path": [
     [
-     200.16,
-     113.8
+     188.44,
+     107.13
     ],
     [
-     236.16,
-     112.1
+     191.14,
+     105.71
     ],
     [
-     236.39,
-     112.08
+     191.22,
+     105.67
     ],
     [
-     248.39,
-     110.68
+     191.31,
+     105.64
     ],
     [
-     248.86,
-     110.59
+     191.41,
+     105.62
     ],
     [
-     256.86,
-     108.49
+     191.5,
+     105.6
     ],
     [
-     257.26,
-     108.36
+     191.6,
+     105.6
+    ],
+    [
+     193.1,
+     105.6
+    ],
+    [
+     193.19,
+     105.6
+    ],
+    [
+     193.28,
+     105.62
+    ],
+    [
+     193.37,
+     105.64
+    ],
+    [
+     193.46,
+     105.67
+    ],
+    [
+     193.55,
+     105.7
+    ],
+    [
+     193.63,
+     105.75
+    ],
+    [
+     197.75,
+     108.3
+    ],
+    [
+     201.56,
+     109.83
+    ],
+    [
+     206.52,
+     110.51
+    ],
+    [
+     212.07,
+     111.1
+    ],
+    [
+     223.02,
+     111.3
+    ],
+    [
+     229.0,
+     110.55
+    ],
+    [
+     238.5,
+     110.55
+    ],
+    [
+     248.38,
+     110.55
+    ],
+    [
+     248.4,
+     110.55
+    ],
+    [
+     248.42,
+     110.55
+    ],
+    [
+     256.87,
+     108.46
+    ],
+    [
+     256.93,
+     108.44
     ],
     [
      263.17,
-     105.99
+     106.1
+    ]
+   ],
+   "height": 0.15,
+   "width": 0.15,
+   "material": "concrete"
+  },
+  {
+   "id": "lot_curb_n",
+   "type": "curb",
+   "path": [
+    [
+     165.78,
+     117.62
+    ],
+    [
+     169.66,
+     116.75
+    ],
+    [
+     185.43,
+     108.68
     ]
    ],
    "height": 0.15,
@@ -3923,12 +4400,36 @@
    "type": "curb",
    "path": [
     [
-     199.84,
-     107.0
+     199.2,
+     99.3
+    ],
+    [
+     200.1,
+     100.7
+    ],
+    [
+     201.6,
+     102.6
+    ],
+    [
+     203.9,
+     104.0
+    ],
+    [
+     206.7,
+     104.6
+    ],
+    [
+     213,
+     104.85
+    ],
+    [
+     223,
+     105.2
     ],
     [
      235.72,
-     105.31
+     105.2
     ],
     [
      247.37,
@@ -4103,23 +4604,43 @@
    "id": "drive_centre",
    "path": [
     [
-     200.0,
-     110.4
+     198.6,
+     105.0
     ],
     [
-     236.0,
-     108.7
+     202,
+     106.6
     ],
     [
-     248.0,
-     107.3
+     206,
+     107.5
     ],
     [
-     256.0,
+     213,
+     107.9
+    ],
+    [
+     223,
+     108.15
+    ],
+    [
+     230,
+     107.95
+    ],
+    [
+     236,
+     107.95
+    ],
+    [
+     248,
+     107.2
+    ],
+    [
+     256,
      105.2
     ],
     [
-     262.0,
+     262,
      102.8
     ]
    ],
@@ -4136,6 +4657,21 @@
     [
      259.72,
      100.27
+    ]
+   ],
+   "colour": "white",
+   "width": 0.45
+  },
+  {
+   "id": "drive_stop_bar_w",
+   "path": [
+    [
+     195.55,
+     107.0
+    ],
+    [
+     197.6,
+     104.4
     ]
    ],
    "colour": "white",
@@ -4618,15 +5154,28 @@
   {
    "id": "cw_morewood_pl_s",
    "from": [
-    242.98,
-    11.64
+    243.25,
+    12.2
    ],
    "to": [
-    246.73,
-    19.82
+    246.5,
+    19.35
    ],
    "width": 2.2,
    "style": "zebra"
+  },
+  {
+   "id": "lot_crosswalk",
+   "from": [
+    186.35,
+    107.95
+   ],
+   "to": [
+    181.15,
+    98.3
+   ],
+   "width": 3.4,
+   "style": "ladder"
   }
  ],
  "parking": [],
@@ -4903,6 +5452,7 @@
  "streets": {
   "roads": [],
   "suppress": [
+   {"polygon": [[181, 102], [184, 107], [188, 105], [185, 100]], "what": ["crosswalks"]},
    {
     "polygon": [
      [

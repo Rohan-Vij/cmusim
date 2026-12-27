@@ -28,6 +28,7 @@ RES = 0.25
 NX, NY = int((CLIP[2] - CLIP[0]) / RES), int((CLIP[3] - CLIP[1]) / RES)
 WALK = PED | {"rubber", "setts"}
 CLOSED = {"planting", "mulch", "flower_bed", "groundcover", "rain_garden", "water", "scrub", "hedge"}   # no walking through
+KERBED = 5.0     # a kerb line this close to a service way's centre line is that drive's kerb (m)
 LOW = {"curb", "lawn_edge"}
 # radius (m) of the objects paths keep clear of
 OBJECT_R = {"bench": 0.75, "bench_backless": 0.7, "cafe_set": 1.0, "planter": 0.6, "planter_round": 0.6, "bike_rack": 0.7, "picnic_table": 1.0,
@@ -363,7 +364,21 @@ class Walks:
             if r["bridge"] is None and r["hw"] == "service":
                 continue
         self.major = mj.array() > 0
-        self.service = lut({"road", "parking"}) & ~self.major
+        # a service drive between kerbs that a landscape spec paves in asphalt is a drive too: people keep to the walk beside it
+        curbs = shapely.union_all([LineString(l["path"]) for l in L["lines"] if l["type"] == "curb"])
+        shapely.prepare(curbs)
+        kerbed = Paint()
+        for w in self.net.osm.ways.values():
+            tags = w.get("tags", {})
+            line = self.net.osm.way_line(w) if tags.get("highway") == "service" and "bridge" not in tags and "tunnel" not in tags else None
+            if line is not None:
+                pts = shapely.line_interpolate_point(line, np.arange(0, line.length, 1.0))
+                near = pts[shapely.distance(curbs, pts) < KERBED]
+                if len(near):
+                    kerbed.geom(shapely.union_all(shapely.buffer(near, KERBED)), 1)
+        kerbed = (kerbed.array() > 0) & lut({"asphalt"})
+        walk &= ~kerbed
+        self.service = (lut({"road", "parking"}) | kerbed) & ~self.major
         # solid things
         solid = Paint()
         heroes = {b["id"] for b in B if b.get("model")}

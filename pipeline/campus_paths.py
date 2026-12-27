@@ -13,6 +13,9 @@ The network
   overlapping round caps. Strips are split where they turn (sidewalks.angled_pieces) so the scored joints stay square
   to the walk.
 
+  tidy()    clears what a hand-landscaped area leaves of the OSM strips round it: slivers beside a spec's own walk and
+            short stubs behind the joint of two pavings. A crossing way is asphalt on the roadway only (build_ground).
+
   surface   the ground class comes from the way's OSM `surface` (SURFACE), else `path`; a correction's `surface` wins
             (an added walk of kind "steps" is the painted `steps` class). A stair way is paved like a walk: its steps
             are the 3D flight flights() puts where the ground climbs. The classes are GROUND_CLASSES in
@@ -34,7 +37,7 @@ import math
 
 import shapely
 from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Polygon
-from shapely.ops import nearest_points, substring
+from shapely.ops import nearest_points, substring, unary_union
 
 from config import ROOT, aoi_rect
 from osm import parse_length
@@ -426,6 +429,59 @@ def strips(walks):
 
 RISER = 0.16        # riser height the stair count is estimated with (m)
 FLIGHT_TREAD = 0.34  # a flight on a long, gentle steps way is this deep per tread, on its steepest stretch (m)
+
+
+def _parts(g):
+    return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and not p.is_empty]
+
+
+def tidy(pieces, spec_walks, paving, carriage, keep):
+    """What is left of the walks round a hand-landscaped area, cleaned up in place (`pieces`: [cls, polygon, angle,
+    width]): a spec draws a walk a little beside OSM's line, and the rest of the OSM strip showed as a second, narrow
+    walk along it; and where a spec's paving meets the street sidewalk, the end of an OSM sidewalk poked out behind both.
+
+      beside   the part of a strip narrower than BESIDE of its width that runs along a spec's walk (`spec_walks`): dropped,
+               unless it is where the strip itself runs in under the spec's walk at a shallow angle (a taper)
+      stub     a leftover up to STUB m² touching only one connected piece of paving (the specs', the sidewalks', the
+               plazas'), away from buildings and stairs (`keep`) and from any road (`carriage`): dropped"""
+    n_beside = n_stubs = 0
+    shapely.prepare(spec_walks)
+    for pc in pieces:
+        g, width = pc[1], pc[3]
+        if g.is_empty or not spec_walks.intersects(g.buffer(0.05)):
+            continue
+        r = width * BESIDE / 2
+        whole = g.buffer(-r, join_style="mitre").buffer(r + 0.02, join_style="mitre")
+        thin = g.difference(whole)
+        near = spec_walks.intersection(g.buffer(1.0)).buffer(0.06)
+        for t in _parts(thin):
+            taper = t.exterior.intersection(whole.buffer(0.03)).length > TAPER * width * BESIDE
+            if not taper and t.length / 2 > 2.5 and t.exterior.intersection(near).length > 0.35 * t.exterior.length:
+                g = g.difference(t.buffer(0.01, join_style="mitre"))
+                n_beside += 1
+        pc[1] = g
+    rest = unary_union([pc[1].buffer(0.05, join_style="mitre") for pc in pieces if not pc[1].is_empty])
+    around = unary_union([paving, spec_walks])
+    shapely.prepare(around)
+    drop = []
+    for c in _parts(rest):
+        if c.area > STUB or keep.distance(c) < 1.5 or carriage.distance(c) < 0.4 or not spec_walks.intersects(c.buffer(0.3)):
+            continue
+        touch = [t for t in _parts(around.intersection(c.buffer(0.5)).buffer(0.03)) if t.distance(c) < 0.15]
+        if len(touch) == 1:
+            drop.append(c)
+    if drop:
+        n_stubs, gone = len(drop), unary_union(drop).buffer(0.01)
+        shapely.prepare(gone)
+        for pc in pieces:
+            if gone.intersects(pc[1]):
+                pc[1] = pc[1].difference(gone)
+    return n_beside, n_stubs
+
+
+BESIDE = 0.7       # a leftover narrower than this share of its walk's width is no walk of its own
+TAPER = 0.85       # a leftover joined to the rest of its strip over this share of that width tapers off
+STUB = 10.0        # m²
 
 
 def _hand_zone(specs):
