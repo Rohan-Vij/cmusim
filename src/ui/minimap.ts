@@ -1,3 +1,4 @@
+import { BOOTH } from '../booth/place';
 import { panels } from './panels';
 import type { BridgeDeck } from '../bridges';
 import type { BusMapSource } from '../npc/cars/buses';
@@ -681,6 +682,7 @@ export class Minimap {
       }
       out.push({ text, x, y, prio: 4e6, kind: 'place' });
     }
+    out.push({ text: 'CMR booth', x: BOOTH.x, y: BOOTH.y, prio: 2.9e6, kind: 'place' });
     // roads: one label per name, on the longest piece
     const longest = new Map<string, { len: number; path: XY[] }>();
     for (const r of this.data.streets.roads) {

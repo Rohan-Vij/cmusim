@@ -20,7 +20,7 @@ import './touch.css';
  * while anything has it. The mouse look of PointerLockControls is switched off.
  *
  * Layout per mode (CSS in touch.css; positions are centres from the bottom-right corner, px at scale 1):
- *   walk   JUMP, SWING (hold: web swing, drag on it to aim), ZIP, FLY, GET IN (near a buggy)
+ *   walk   JUMP, SWING (hold: web swing, drag on it to aim), ZIP, FLY, GET IN (near a buggy; JOIN at the racing club's booth)
  *   fly    UP, DOWN, LAND, FAST (run lock)
  *   swing  BOOST (Space), SWING (hold), ZIP
  *   drive  PUSH (W), BRAKE (Space), REVERSE (S), GET OUT (E); the stick only steers (BUGGY VIEW, C, is in the menu)
@@ -67,6 +67,8 @@ export interface TouchDeps {
     };
     near(): boolean;
   };
+  /** the racing club's booth: E opens its panel when near */
+  booth?: { near(): boolean } | null;
   /** a line on the loading screen */
   log(tag: string, text: string): void;
   /** the tag tool (G) is in this build */
@@ -515,8 +517,9 @@ export function installTouch(d: TouchDeps): TouchControls {
     ctxAt = now + 100;
     // context: GET IN only beside a buggy; PUSH only when it counts
     if (mode === 'walk') {
-      const near = d.buggies.buggies.length > 0 && !!d.buggies.nearest();
-      const use = els.get('use')!;
+      const join = !!d.booth?.near(), near = join || (d.buggies.buggies.length > 0 && !!d.buggies.nearest());
+      const use = els.get('use')!, l = use.querySelector('.t-l')!, what = join ? 'JOIN' : 'GET IN';
+      if (l.textContent !== what) l.textContent = what;
       if (!held.has('use')) use.hidden = !near;
       if (!held.has('can')) els.get('can')!.hidden = !d.fence.near();
     } else if (mode === 'drive') {

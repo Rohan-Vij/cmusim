@@ -519,6 +519,7 @@ async function main() {
     const others = social.net?.players?.list();
     if (others) for (const o of others) if (o.state.mode !== 'drive') add(o.state.position.x, o.state.position.y, o.state.position.z, 0.6, 0.42);
     for (const b of play.buggies.buggies) { const q = b.visual.root.position; add(q.x, q.y, q.z, 1.7, 0.5); }
+    play.booth?.contacts(add);
     npc?.parts.people?.contacts?.(add); // after the player's own: the nearest few win
   };
 

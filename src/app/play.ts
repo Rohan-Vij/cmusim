@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { BoothHandle } from '../booth';
 import type { FenceHandle } from '../fence';
 import type { SwingInstall } from '../movement/swing';
 import type { Parking } from '../parking';
@@ -25,6 +26,7 @@ import { DEV_TOOLS } from './buildMode';
  * - buggies ('drive' mode, owns the camera): B spawns, E gets in / out, C switches the view; remote drivers get a
  *   buggy (RemoteBuggies) whose variant travels as 'drive-<variant>'.
  * - the Fence: P equips the can; strokes go through shared key 'fence' (server/keys/fence.mjs) when online.
+ * - the Carnegie Mellon Racing booth on the Cut: scenery with a prompt (E) and a panel that links to the club's join page.
  * - race mode: R opens the lobby; the start grid spawns a real buggy through the adapter below (hold on the grid,
  *   pushers on the hills); shared key 'race' (server/keys/race.mjs) when online, an offline time trial otherwise.
  * - touch controls (src/ui/touch, own chunk): on phones and tablets only (a coarse primary pointer; ?touch forces them,
@@ -52,6 +54,8 @@ export interface Play {
   buggies: BuggySystem;
   fence: FenceHandle;
   race: RaceInstall;
+  /** the racing club's booth on the Cut (null if its chunk failed) */
+  booth: BoothHandle | null;
   /** parked cars in the surface lots (null if their data failed to load) */
   parking: Parking | null;
   /** per frame, after player.update(dt) and social.update() */
@@ -110,6 +114,12 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   const swing = swingMod.createSwing({ scene, trees: d.data.trees, host: player, buttons: { swing: 'fire', zip: 'altFire' } });
 
   const [fence, parking] = await Promise.all([fencePromise, parkingPromise, preload]);
+
+  // ---- Carnegie Mellon Racing's booth on the Cut, with the race car's model (loaded above) on show
+  const booth = await import('../booth').then((m) => m.installBooth({ scene, camera, terrain, player }, {
+    car: buggies.models.create(vehiclesMod.FREE_RIDE), busy: () => fence.tool.equipped || !!buggies.nearest(),
+    drive: (pos, yaw) => buggies.spawnInFront(vehiclesMod.FREE_RIDE, { pos, yaw }),
+  })).catch((e: unknown) => { console.warn('the booth:', e); return null; });
 
   // ---- race mode, with real buggies on the grid
   // while the race owns the buggy, E doesn't get out (R -> Leave does) and the HUD shows the race keys
@@ -232,7 +242,7 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
 
   // ---- touch controls: they replace the pointer lock, so before the loader offers to enter
   const touch = touchModule ? (await touchModule).installTouch({
-    camera, player, rig: social.me.rig, buggies, race, fence, log: d.log, tags: DEV_TOOLS,
+    camera, player, rig: social.me.rig, buggies, race, fence, booth, log: d.log, tags: DEV_TOOLS,
     hidden: new URLSearchParams(location.search).has('nohud'),
   }) : null;
 
@@ -241,12 +251,13 @@ export async function startPlay(d: PlayDeps): Promise<Play> {
   performance.measure('cm:play', { start: t0, end: performance.now() });
 
   return {
-    swing, buggies, fence, race, parking, cinematicActors, crowns, touch,
+    swing, buggies, fence, race, booth, parking, cinematicActors, crowns, touch,
     update(dt: number) {
       touch?.update(dt);
       parking?.update(dt);
       buggies.update(dt);
       fence.update(dt);
+      booth?.update();
       race.update(dt);
       webs?.update(dt);
     },
