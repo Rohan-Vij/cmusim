@@ -822,6 +822,11 @@ test('grip: it still pulls away, tops out, corners and stops like a formula stud
   assert.ok(stop(1) > 12 && stop(1) < 16 && stop(WET) > stop(1) * 1.15 && stop(SNOW) > stop(WET) * 1.3);
 });
 
+test('grip: two wheels on the grass cost half of what four do, whichever way it points', () => {
+  const at = (x, yaw) => { const w = world(flat, [], { gripAt: (px) => px > 0 ? 0.5 : 1 }), b = new BuggyBody(RACECAR); b.place(x, 0, yaw, w); b.occupied = true; run(b, w, DT, { ...FREE }); return b.grip; };
+  assert.deepEqual([at(-3, 0), at(0, 0), at(0, Math.PI), at(3, 0)], [1, 0.75, 0.75, 0.5]);
+});
+
 test('grip: the buggies keep their own rule (races are run on it)', () => {
   assert.ok(BUGGY_SPECS.every((s) => !s.tyres));
   const w = (g) => world(flat, [], { gripAt: () => g }), ends = [1, 0.5].map((g) => {

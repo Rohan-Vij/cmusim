@@ -76,6 +76,9 @@ speed goes with the water's depth to the power −1/6 [16*], so on the half mill
 the grooves leave (fitted to a new tyre: 0.65 of its dry grip on 1 mm at 50 km/h, 0.38 at 90 [1, Bosch]; the film here is between that and 0.2 mm). So on wet asphalt: 0.77 at rest, 0.70 at 14 m/s, 0.60 at 22, 0.45 at 30.
 The car is taken to be on rain tyres in the wet, though it is drawn on slicks: a bald tyre keeps 0.21 at 90 km/h even on 0.2 mm [1, Bosch].
 
+The car takes the mean of the ground under its left and right wheels, so two wheels on the grass cost half of what four do.
+On a bridge deck the ground below does not count, but the weather does.
+
 ## Not physics: there for the fun
 
 By name in the code, so nobody takes them for measurements:

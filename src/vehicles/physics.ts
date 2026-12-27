@@ -151,7 +151,7 @@ export class BuggyBody {
   turn = 0;
   readonly tyres = new Tyres();
   private pedal = 0;
-  /** grip of the ground under the car (BuggyWorld.gripAt) */
+  /** grip of the ground under the car (gripUnder) */
   grip = 1;
   private readonly motion: Motion = { v: 0, vLat: 0, w: 0 };
   private slowing = 0;
@@ -244,7 +244,7 @@ export class BuggyBody {
     this.pos.x = x; this.pos.z = z; this.yaw = yaw; this.v = speed;
     if (this.spec.tyres) {
       // another player's car: how far it slides shows in where it goes against where it points
-      this.vLat = aside; this.grip = world.gripAt?.(x, this.pos.y, z, this.speed) ?? 1;
+      this.vLat = aside; this.grip = this.gripUnder(world);
       const slip = Math.abs(speed) + Math.abs(aside) > 4 ? clamp((Math.atan2(Math.abs(aside), Math.abs(speed)) - 0.16) / 0.3, 0, 1) : 0;
       this.tyres.rear += (slip - this.tyres.rear) * Math.min(1, dt * 10); this.tyres.front = this.tyres.rear * 0.6;
     }
@@ -315,8 +315,7 @@ export class BuggyBody {
     const h = dt / n;
     if (world.boxes?.n) this.shoved(world);
     if (this.spec.tyres) {
-      const p = this.pos;
-      this.grip = world.gripAt?.(p.x, p.y, p.z, this.speed) ?? 1;
+      this.grip = this.gripUnder(world);
     }
     for (let i = 0; i < n; i++) this.substep(h, ctl, world);
     this.pushForce = 0;
@@ -472,6 +471,13 @@ export class BuggyBody {
     } else {
       this.grounded = this.pos.y - target < AIR_GAP;
     }
+  }
+
+  /** mean of the ground under the left and the right wheels: two wheels on the grass cost half of what four do */
+  private gripUnder(world: BuggyWorld): number {
+    if (!world.gripAt) return 1;
+    const p = this.pos, x = Math.cos(this.yaw) * 0.6, z = -Math.sin(this.yaw) * 0.6, v = this.speed;
+    return (world.gripAt(p.x + x, p.y, p.z + z, v) + world.gripAt(p.x - x, p.y, p.z - z, v)) / 2;
   }
 
   /**
