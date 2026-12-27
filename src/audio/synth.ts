@@ -215,7 +215,7 @@ export function synth(name: SoundName, variant: number, sr = SOUNDS[name].rate):
       for (const [at, g] of [[0, 1], [0.34, 0.75]]) { tone(o, at, 0.022, 160, 105, 0.7 * g); burst(o, at, 0.0008, 0.007, 1500, 1.1, 0.9 * g); burst(o, at + 0.018, 0.0008, 0.005, 2400, 1.4, 0.35 * g); }
       let p = 0;
       each(o, (t) => { const u = clamp01((t - 0.38) / 0.85); p += (TAU * (130 + 520 * u * u)) / sr; const g = Math.min(1, u * 5) * clamp01((1.36 - t) / 0.16); return g > 0 && u > 0 ? 0.13 * g * (Math.sin(p) + 0.4 * Math.sin(2 * p) + 0.25 * Math.sin(3.01 * p)) : 0; });
-      [[1.3, 587.3], [1.46, 880], [1.62, 1174.7]].forEach(([at, f], k) => { tone(o, at, k === 2 ? 0.19 : 0.13, f, f, 0.34, 0.006); tone(o, at, 0.07, f * 2, f * 2, 0.1, 0.004); tone(o, at, 0.16, f / 2, f / 2, 0.12, 0.008); });
+      [[1.3, 293.7], [1.48, 440], [1.66, 587.3]].forEach(([at, f], k) => { tone(o, at, k === 2 ? 0.24 : 0.17, f, f, 0.17, 0.03); tone(o, at, 0.2, f / 2, f / 2, 0.09, 0.035); });
       return o;
     }
     case 'car_off': {
